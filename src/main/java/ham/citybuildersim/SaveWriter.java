@@ -43,6 +43,12 @@ public final class SaveWriter {
     /** The least real time, in seconds, between two autosaves (Jerus, 2026-10-22: "At most every 30 s"); a month due inside it waits for the next due month past it. */
     public static final double FLOOR_SECONDS = 30;
 
+    /** A job's condition on what its slot holds when its turn comes (Job.onlyIf): the refusal's words for the player, or null to write. */
+    @FunctionalInterface
+    public interface Precondition {
+        String refusal(GameFiles files, int slot);
+    }
+
     /**
      * Anything the one writer writes (TR1, 2026-10-31): the autosave's Job, and a recording's month or history (Recording). Two
      * tasks for one target never run beside each other, and each is written in its turn (SVS1) - the recording rides the
@@ -73,6 +79,8 @@ public final class SaveWriter {
         private final String pairToken = java.util.UUID.randomUUID().toString();
         private final SavedTimeline.Ticket ticket;
         private HistorySave preparedHistory;
+        /** What the slot must hold for this job to write, or null for no condition (onlyIf). */
+        private volatile Precondition precondition;
         /** The public synchronous Save constructs its own Job; capture its calling thread's scoped fixture once. */
         static final ThreadLocal<Consumer<String>> stagesForChecks = new ThreadLocal<>();
         transient Consumer<String> stageForChecks = stagesForChecks.get();
@@ -107,6 +115,16 @@ public final class SaveWriter {
         /** For SaveSlotCheck: the save this job writes. */
         DataSave data() { return data; }
         SavedTimeline.Ticket ticket() { return ticket; }
+
+        /**
+         * Writes only if {@code check} finds the slot as its caller needs it, read under the slot's write lock before anything of
+         * the slot is touched (REV-SVS1 #3: the autosave never writes over another city put there from outside this game; #4:
+         * Keep writes only to a slot still empty, from the autosave the player was shown). Returns this job.
+         */
+        Job onlyIf(Precondition check) {
+            precondition = check;
+            return this;
+        }
 
         /** For SaveSlotCheck: the history this job writes (copied now, on the calling thread, if the writer has not yet). */
         synchronized HistorySave history() {
@@ -159,6 +177,9 @@ public final class SaveWriter {
                 // The history's copy first (GT1): the clock waits for it, if at all, only until the next month is recorded.
                 HistorySave toWrite = history();
                 return SavedGenerations.withLock(files.getDirectory(), resolvedTarget, () -> files.withWriteLock(resolvedTarget, () -> {
+                    // (REV-SVS1 #3, #4) What the slot must hold for this write, read under its write lock before anything is touched.
+                    String refusal = precondition == null ? null : precondition.refusal(files, slot);
+                    if (refusal != null) return GameFiles.Result.refused(resolvedTarget, refusal);
                     synchronized (ticket.session().writer()) {
                         SavedGenerations.Publication publication;
                         PendingHistories pending = new PendingHistories(files.getDirectory(), resolvedTarget);

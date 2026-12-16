@@ -4655,6 +4655,8 @@ public class SaveFileCheck {
         static {
             named("files, writers and what a screen counts: not the city", "gameFiles", "dataSave", "historySave", "saveWriter", "playerSavesInWriter",
                     "recordingTimeline", "lastSaveResult", "autosavedYet", "lastAutosaveAt", "mapAtSeaStale", "mapGeneration");
+            named("which autosave this game may write over: what slot 0 held as the city began, what this game wrote there, a refusal's pause (REV-SVS1 #3): this session's folder, not the city",
+                    "autosaveFoundHere", "autosaveWrittenHere", "autosaveHeldElsewhere");
             named("the load's separate graph-generation selector, never model history", "earlierHistories");
             named("the last order's receipt, shown once and saved by nothing", "hasNewReceipt", "lastBuildQuantity", "lastBuildingName", "lastLandReceipt", "lastLandReceiptMonth", "receiptMaterials",
                     "receiptSerial", "totalBuildingCost", "economyManager.sectors.construction.billedPoints");

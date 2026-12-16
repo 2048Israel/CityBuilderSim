@@ -8,9 +8,12 @@ import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintStream;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -175,6 +178,16 @@ public class SaveSafetyCheck {
         }
     }
 
+    /** The first top-level key, past what every write stamps (GameFiles.WRITE_STAMPS), whose value differs between two saves; "none" when none does. */
+    static String firstDifference(Path a, Path b) {
+        JsonObject x = parsed(a), y = parsed(b);
+        if (x == null || y == null) return "an unreadable file";
+        for (String key : x.keySet())
+            if (!GameFiles.WRITE_STAMPS.contains(key) && !x.get(key).equals(y.get(key))) return key;
+        for (String key : y.keySet()) if (!x.has(key) && !GameFiles.WRITE_STAMPS.contains(key)) return key;
+        return "none";
+    }
+
     static String describe(Path save) {
         return save.getFileName() + " month " + monthOf(save) + " city " + cityIdOf(save) + " " + size(save) + " bytes";
     }
@@ -188,6 +201,78 @@ public class SaveSafetyCheck {
         Game g = new Game(files);
         g.loadGameSave(slot);
         return g;
+    }
+
+    /** The shared city with its autosaves running: a new city in the same game when an earlier section latched them off (8b, REV 3). */
+    static Game cityAutosaving() {
+        Game g = sharedCity();
+        if (!g.autosaveStatus().equals(AUTOSAVED)) g.newGame();
+        return g;
+    }
+
+    /** The money the other city is founded with: not the default city's, so a window left writing it is seen (REV 19). */
+    static final Currency OTHER_MONEY = new Currency("Crown", "Crowns", "CRN", "Kr", "CRN Kr");
+
+    /** The folder of another city, founded with OTHER_MONEY and autosaved once: what a sync program or another build puts in the player's folder. */
+    static GameFiles otherFiles;
+
+    /** Another city's folder (REV 3, 4, 19), founded on the first call. */
+    static GameFiles otherCity() {
+        if (otherFiles == null) {
+            GameFiles files = scratch();
+            Game o = new Game(files);
+            o.newGame(Founding.defaults().withCurrency(OTHER_MONEY));
+            o.autosave("the other city");
+            o.awaitSaves();
+            otherFiles = files;
+        }
+        return otherFiles;
+    }
+
+    /** A slot's three files put over another slot's, as a sync program puts them: the city, its history and its map (one it lacks is removed). */
+    static void syncSlot(GameFiles from, int fromSlot, GameFiles to, int toSlot) throws IOException {
+        Files.createDirectories(to.savesDirectory());
+        copyOver(from.saveFile(fromSlot), to.saveFile(toSlot));
+        copyOver(from.historyFile(fromSlot), to.historyFile(toSlot));
+        copyOver(from.mapFile(fromSlot), to.mapFile(toSlot));
+    }
+
+    static void copyOver(Path from, Path to) throws IOException {
+        if (Files.exists(from)) Files.copy(from, to, StandardCopyOption.REPLACE_EXISTING);
+        else Files.deleteIfExists(to);
+    }
+
+    /** A file's content hash, or "missing" / "unreadable". */
+    static String hashOf(Path file) {
+        if (!Files.exists(file)) return "missing";
+        try { return GameFiles.fileHash(file); }
+        catch (IOException e) { return "unreadable"; }
+    }
+
+    /** Whether this game can read a file's bytes now. */
+    static boolean readable(Path file) {
+        try { Files.readAllBytes(file); return true; }
+        catch (IOException e) { return false; }
+    }
+
+    /**
+     * Holds a file as a sync program does while it uploads it: another handle's lock over all of it, so this game's reads of it fail
+     * on Windows until it is closed. Each section asserts that premise, so on a system whose locks only advise it says so and fails.
+     */
+    static FileChannel holdLikeSync(Path file) throws IOException {
+        FileChannel channel = FileChannel.open(file, StandardOpenOption.READ, StandardOpenOption.WRITE);
+        channel.lock();
+        return channel;
+    }
+
+    /** The autosave's only copy as autosaveOnlyCopy() names it, or null. */
+    static SaveHeader onlyCopy(GameFiles files) {
+        return files.autosaveOnlyCopy().onlyCopy();
+    }
+
+    /** Whether autosaveOnlyCopy() tells the window there is nothing in the autosave to keep. */
+    static boolean nothingToKeep(GameFiles files) {
+        return files.autosaveOnlyCopy().nothingToKeep();
     }
 
     /** What the second program a player starts on the same folder did: its lines, how it ended and how long it took. */
@@ -395,12 +480,13 @@ public class SaveSafetyCheck {
         GameFiles files = cityFiles;
         String cityA = cityOf(g);
         Path auto = files.saveFile(GameFiles.AUTOSAVE_SLOT);
-        if (!cityA.equals(cityIdOf(auto)) || monthOf(auto) != 5) {   // section 6 leaves it so: the autosave is not written twice
-            playTo(g, 5);
-            g.autosave("section 7, A at 5");
-            g.awaitSaves();
-        }
-        SaveHeader only = files.autosaveOnlyCopy();
+        // The window's order (UserInterface.beforeAnotherCity): the city in play is autosaved as it stands, then the window asks. Section 6's
+        // retry left slot 0 at month 5 with the inbox from before that exit's own report settled its failure notice, which no numbered
+        // save then holds (REV-SVS1 #2: a copy is proved key for key, and the notices are the city's).
+        playTo(g, 5);
+        GameFiles.Result asItStands = g.saveBeforeAnotherCity();
+        check("fixture: city A at month 5 is autosaved as it stands, as the window does before it asks", asItStands != null && asItStands.whole());
+        SaveHeader only = onlyCopy(files);
         figure("city A is " + cityA + "; autosaveOnlyCopy(): " + (only == null ? "none" : "city " + only.getCityId() + " month " + only.getMonth())
                 + "; first empty slot " + files.firstEmptySlot());
         check("with nothing kept, the autosave is city A's only copy, at month 5",
@@ -410,7 +496,9 @@ public class SaveSafetyCheck {
         GameFiles.Result kept = g.keepAutosaveIn(SLOT, only);
         figure("keepAutosaveIn(" + SLOT + "): " + result(kept));
         check("keeping the autosave in slot " + SLOT + " is a whole save", kept.whole());
-        check("...and the autosave is then no longer city A's only copy", files.autosaveOnlyCopy() == null);
+        check("...and the autosave is then no longer city A's only copy", nothingToKeep(files));
+        figure("slot 0 against slot " + SLOT + ": city differs at " + firstDifference(auto, files.saveFile(SLOT))
+                + ", history at " + firstDifference(files.historyFile(GameFiles.AUTOSAVE_SLOT), files.historyFile(SLOT)));
 
         g.newGame();
         String cityB = cityOf(g);
@@ -432,7 +520,7 @@ public class SaveSafetyCheck {
         Files.createDirectories(cold.savesDirectory());
         for (Path from : List.of(auto, files.historyFile(GameFiles.AUTOSAVE_SLOT), files.mapFile(GameFiles.AUTOSAVE_SLOT)))
             if (Files.exists(from)) Files.copy(from, cold.savesDirectory().resolve(from.getFileName()));
-        SaveHeader waiting = cold.autosaveOnlyCopy();
+        SaveHeader waiting = onlyCopy(cold);
         check("a cold start on the copied folder: the autosave is city B's only copy", waiting != null && cityB.equals(waiting.getCityId()));
         if (waiting == null) return;
         Game coldGame = new Game(cold);
@@ -499,6 +587,256 @@ public class SaveSafetyCheck {
         check("...and the status does not say \"" + AUTOSAVED + "\"", !g.autosaveStatus().equals(AUTOSAVED));
     }
 
+    /**
+     * REV 2 (REV-SVS1 #2). The city is saved to slot 10 and autosaved as it stands (the control: a copy is a copy, so the window does
+     * not ask too often); then the sales tax is moved with the clock paused, as Policy > Taxes moves it, and another city is asked for,
+     * which autosaves first. Slot 10 is the same city at the same month without the edit. Then slot 10 is a later month of another branch
+     * (slot 10 loaded, played a month, saved), then a whole copy again whose history a sync program holds so it cannot be read just now.
+     */
+    static void rev2() throws Exception {
+        out.println("--- REV 2. a numbered slot keeps the autosave's city only when it holds it whole, as the autosave does ---");
+        Game g = cityAutosaving();
+        GameFiles files = cityFiles;
+        Path auto = files.saveFile(GameFiles.AUTOSAVE_SLOT);
+        Path kept = files.saveFile(SLOT);
+        GameFiles.Result saved = g.saveGame(SLOT, "rev 2");
+        GameFiles.Result asItStands = g.saveBeforeAnotherCity();
+        figure("slot " + SLOT + ": " + result(saved) + "; then the autosave: " + result(asItStands));
+        check("fixture: the city is saved to slot " + SLOT + " and then autosaved as it stands, both whole",
+                saved.whole() && asItStands != null && asItStands.whole());
+        check("control: an autosave with nothing changed since the numbered save is kept there, so the window has nothing to ask", nothingToKeep(files));
+
+        TaxPolicy tax = g.getEconomyManager().getTaxPolicy();
+        double was = tax.getSalesTaxRate();
+        tax.setSalesTaxRate(was + 0.01);
+        GameFiles.Result edited = g.saveBeforeAnotherCity();
+        SaveHeader only = onlyCopy(files);
+        figure("sales tax " + was + " -> " + tax.getSalesTaxRate() + " at month " + g.getMonth() + "; the autosave: " + result(edited)
+                + "; slot 0 month " + monthOf(auto) + ", slot " + SLOT + " month " + monthOf(kept)
+                + "; autosaveOnlyCopy(): " + (only == null ? "none" : "city " + only.getCityId() + " month " + only.getMonth()));
+        check("fixture: the tax moved with the clock paused, and the autosave holds it at the month slot " + SLOT + " has",
+                tax.getSalesTaxRate() != was && edited != null && edited.whole() && monthOf(auto) == monthOf(kept));
+        check("a tax moved while paused after the numbered save: the autosave is the only copy of it, and the window is told",
+                only != null && cityOf(g).equals(only.getCityId()));
+
+        Game branch = loaded(files, SLOT);
+        playTo(branch, branch.getMonth() + 1);
+        GameFiles.Result later = branch.saveGame(SLOT, "rev 2 branch");
+        SaveHeader divergent = onlyCopy(files);
+        figure("slot " + SLOT + " loaded, played to month " + branch.getMonth() + " without the edit and saved: " + result(later)
+                + "; autosaveOnlyCopy(): " + (divergent == null ? "none" : "month " + divergent.getMonth()));
+        check("fixture: slot " + SLOT + " is the same city a month later on another branch", later.whole()
+                && cityOf(g).equals(cityIdOf(kept)) && monthOf(kept) == monthOf(auto) + 1);
+        check("a later month of another branch does not keep the autosave's edit: the window is told", divergent != null);
+
+        GameFiles.Result again = g.saveGame(SLOT, "rev 2 again");
+        check("control: slot " + SLOT + " saved again as the city stands is a copy of the autosave", again.whole() && nothingToKeep(files));
+        try (FileChannel held = holdLikeSync(files.historyFile(SLOT))) {
+            boolean premise = !readable(files.historyFile(SLOT));
+            SaveHeader unloadable = onlyCopy(files);
+            figure("slot " + SLOT + "'s history held by another program: readable " + !premise
+                    + "; autosaveOnlyCopy(): " + (unloadable == null ? "none" : "month " + unloadable.getMonth()));
+            check("fixture: slot " + SLOT + "'s history cannot be read while another program holds it", premise);
+            check("a slot whose history cannot be read just now is not a copy: the window is told", unloadable != null);
+        }
+    }
+
+    /**
+     * REV 3 (REV-SVS1 #3). 3a: the autosave is held by a sync program while the window asks. 3c: the city's own autosave while it is
+     * held, then once it is free. 3b: a sync program puts another city's autosave (another folder's, whole) in slot 0, and the city in
+     * play autosaves twice - once moved the last city to the backup, twice moved it out of it - and its close then tries again.
+     */
+    static void rev3() throws Exception {
+        out.println("--- REV 3a. an autosave that cannot be read just now is not 'nothing to keep' ---");
+        Game g = cityAutosaving();
+        GameFiles files = cityFiles;
+        Path auto = files.saveFile(GameFiles.AUTOSAVE_SLOT);
+        Path bak = auto.resolveSibling(auto.getFileName() + ".bak");
+        g.autosave("rev 3");
+        g.awaitSaves();
+        String whole = hashOf(auto);
+        String listed = listing(files, GameFiles.AUTOSAVE_SLOT);
+        try (FileChannel held = holdLikeSync(auto)) {
+            check("fixture: the autosave cannot be read while another program holds it", !readable(auto));
+            boolean nothing = nothingToKeep(files);
+            figure("autosave held: autosaveOnlyCopy() says nothing to keep: " + nothing);
+            check("the autosave held by another program is not read as nothing to keep", !nothing);
+            String why = files.autosaveOnlyCopy().unreadable();
+            figure("autosaveOnlyCopy().unreadable(): " + why);
+            check("...the window is told it could not be read just now, in the model's words", GameFiles.AUTOSAVE_UNREADABLE.equals(why));
+
+            out.println("--- REV 3c. the city's autosave over an autosave it cannot read is refused, and the next one lands ---");
+            g.autosave("rev 3c, held");
+            g.awaitSaves();
+            figure("autosave while held: " + g.autosaveStatus() + "; slot 0 " + listing(files, GameFiles.AUTOSAVE_SLOT) + " (was " + listed + ")");
+            check("...the status says the last autosave could not be written", g.autosaveStatus().startsWith(AUTOSAVE_FAILED));
+        }
+        figure("slot 0 once free: " + listing(files, GameFiles.AUTOSAVE_SLOT) + "; city " + (whole.equals(hashOf(auto)) ? "as it was" : "changed"));
+        check("...nothing of slot 0 was rotated or replaced: its files and its city are as they were",
+                listed.equals(listing(files, GameFiles.AUTOSAVE_SLOT)) && whole.equals(hashOf(auto)));
+        playTo(g, g.getMonth() + 1);
+        g.autosave("rev 3c, free");
+        g.awaitSaves();
+        check("...the next autosave, once the file is free, lands: slot 0 is this city's month " + g.getMonth(),
+                monthOf(auto) == g.getMonth() && cityOf(g).equals(cityIdOf(auto)) && g.autosaveStatus().equals(AUTOSAVED));
+
+        out.println("--- REV 3b. another city put in the autosave from outside this game is never written over ---");
+        GameFiles other = otherCity();
+        String otherId = cityIdOf(other.saveFile(GameFiles.AUTOSAVE_SLOT));
+        syncSlot(other, GameFiles.AUTOSAVE_SLOT, files, GameFiles.AUTOSAVE_SLOT);
+        String theirs = hashOf(auto);
+        String theirBackup = hashOf(bak);
+        check("fixture: slot 0 holds another city, put there by a sync", otherId != null && otherId.equals(cityIdOf(auto)) && !otherId.equals(cityOf(g)));
+        playTo(g, g.getMonth() + 1);
+        g.autosave("rev 3b first");
+        g.awaitSaves();
+        String afterFirst = describe(auto) + "; backup " + describe(bak);
+        g.autosave("rev 3b second");
+        g.awaitSaves();
+        figure("after one autosave: slot 0 " + afterFirst);
+        figure("after two: slot 0 " + describe(auto) + "; backup " + describe(bak));
+        figure("autosaveStatus(): " + g.autosaveStatus());
+        check("two autosaves later the other city is in slot 0, byte for byte", theirs.equals(hashOf(auto)));
+        check("...and slot 0's backup is as it was", theirBackup.equals(hashOf(bak)));
+        check("...and the status says autosaves are off", g.autosaveStatus().startsWith(AUTOSAVES_OFF));
+        List<String> paused = new ArrayList<>();
+        for (Notice n : g.getInbox().all())
+            if (n.getKey().equals(PAUSED_KEY) && !n.isResolved()) paused.add(n.getTitle());
+        check("...and the inbox holds the \"" + AUTOSAVES_OFF + "\" notice", paused.contains(AUTOSAVES_OFF));
+        GameFiles.Result close = g.saveForClose();
+        figure("saveForClose(): " + result(close));
+        check("the close tries the autosave, is refused, and does not let the window go", close != null && !Game.exitAllowed(close));
+        check("...and the other city is still in slot 0", theirs.equals(hashOf(auto)));
+    }
+
+    /**
+     * REV 4 (REV-SVS1 #4). A folder whose autosave is the other city's only copy, with an old build's single save beside it (imported
+     * into Slot 1 once and since deleted), and a game with no city in play: the window is shown the autosave, then a sync fills slot 10
+     * (4a), or a sync replaces the autosave with another city (4b), before Keep.
+     */
+    static void rev4() throws Exception {
+        out.println("--- REV 4a. Keep writes only to a slot still empty, and its throwaway game brings no old save over ---");
+        GameFiles other = otherCity();
+        Game g = sharedCity();
+        if (!Files.exists(cityFiles.saveFile(SLOT))) g.saveGame(SLOT, "rev 4");
+        GameFiles k = scratch();
+        syncSlot(other, GameFiles.AUTOSAVE_SLOT, k, GameFiles.AUTOSAVE_SLOT);
+        copyOver(cityFiles.saveFile(SLOT), k.legacyFlatSave());
+        Game cold = new Game(k);
+        SaveHeader shown = onlyCopy(k);
+        String otherId = cityIdOf(other.saveFile(GameFiles.AUTOSAVE_SLOT));
+        check("fixture: the window is shown the other city as the autosave's only copy, Slot 1 is empty and slot " + SLOT + " is free",
+                shown != null && otherId.equals(shown.getCityId()) && k.slotIsEmpty(1) && k.slotIsEmpty(SLOT));
+        if (shown == null) return;
+        syncSlot(cityFiles, SLOT, k, SLOT);
+        String filled = hashOf(k.saveFile(SLOT));
+        GameFiles.Result kept = cold.keepAutosaveIn(SLOT, shown);
+        figure("keepAutosaveIn(" + SLOT + ") after a sync filled it: " + result(kept) + "; slot " + SLOT + " " + describe(k.saveFile(SLOT)));
+        figure("Slot 1 after Keep: " + (k.slotIsEmpty(1) ? "empty" : describe(k.saveFile(1))));
+        check("Keep into a slot filled since the window asked is refused, and says so", !kept.ok && kept.message().contains("no longer empty"));
+        check("...and that slot's city is as the sync left it, byte for byte", filled.equals(hashOf(k.saveFile(SLOT))));
+        check("Keep's throwaway game brings no old single save into Slot 1", k.slotIsEmpty(1));
+
+        out.println("--- REV 4b. Keep saves only the autosave the player was shown ---");
+        GameFiles k2 = scratch();
+        syncSlot(other, GameFiles.AUTOSAVE_SLOT, k2, GameFiles.AUTOSAVE_SLOT);
+        Game cold2 = new Game(k2);
+        SaveHeader shown2 = onlyCopy(k2);
+        syncSlot(cityFiles, SLOT, k2, GameFiles.AUTOSAVE_SLOT);
+        check("fixture: shown the other city, the autosave then holds another", shown2 != null && otherId.equals(shown2.getCityId())
+                && !otherId.equals(cityIdOf(k2.saveFile(GameFiles.AUTOSAVE_SLOT))));
+        if (shown2 == null) return;
+        GameFiles.Result kept2 = cold2.keepAutosaveIn(SLOT, shown2);
+        figure("keepAutosaveIn(" + SLOT + ") after the autosave changed: " + result(kept2) + "; slot " + SLOT + " "
+                + (k2.slotIsEmpty(SLOT) ? "empty" : describe(k2.saveFile(SLOT))));
+        check("Keep after the autosave changed is refused, and says so", !kept2.ok && kept2.message().contains("changed since you were asked"));
+        check("...and slot " + SLOT + " is still empty: no other city was kept as the one shown", k2.slotIsEmpty(SLOT));
+    }
+
+    /**
+     * REV 16 (REV-SVS1 #16). Two recorded months, each a month file and a history (both histories to one file), are handed to the
+     * shared writer while it is held. The month's second write waits inside its write until the backlog has been read with the
+     * month's first landed, and the next month's first write waits until it has been read with the first month all landed.
+     */
+    static void rev16() throws Exception {
+        out.println("--- REV 16. the recording's backlog counts recorded months in the writer's hands, a month's two writes as one ---");
+        Game g = sharedCity();
+        Path folder = cityFiles.recordingsDirectory().resolve("rev16");
+        CountDownLatch firstMonthSecondWriting = new CountDownLatch(1), firstMonthSecondMayLand = new CountDownLatch(1);
+        CountDownLatch secondMonthFirstWriting = new CountDownLatch(1), secondMonthFirstMayLand = new CountDownLatch(1);
+        SaveWriter writer = SaveWriter.shared();
+        writer.awaitIdle();
+        int before = g.recordingBacklog();
+        int queued;
+        boolean twoMonths;
+        writer.hold();
+        try {
+            Game.RecordedMonth first = g.submitRecording(0, recordingWrite(folder.resolve("month-1.json"), null, null), null);
+            Game.RecordedMonth firstAgain = g.submitRecording(0,
+                    recordingWrite(folder.resolve("history.json"), firstMonthSecondWriting, firstMonthSecondMayLand), first);
+            Game.RecordedMonth second = g.submitRecording(0,
+                    recordingWrite(folder.resolve("month-2.json"), secondMonthFirstWriting, secondMonthFirstMayLand), null);
+            Game.RecordedMonth secondAgain = g.submitRecording(0, recordingWrite(folder.resolve("history.json"), null, null), second);
+            twoMonths = first == firstAgain && second == secondAgain && first != second;
+            queued = g.recordingBacklog();
+        } finally {
+            writer.release();
+        }
+        boolean halfWritten = firstMonthSecondWriting.await(CHILD_SECONDS, TimeUnit.SECONDS);
+        int firstHalfLanded = g.recordingBacklog();
+        firstMonthSecondMayLand.countDown();
+        boolean nextWriting = secondMonthFirstWriting.await(CHILD_SECONDS, TimeUnit.SECONDS);
+        int firstMonthLanded = g.recordingBacklog();
+        secondMonthFirstMayLand.countDown();
+        writer.awaitIdle();
+        int bothLanded = g.recordingBacklog();
+        figure("backlog before " + before + ", two months queued " + queued + ", the first month's first write landed " + firstHalfLanded
+                + ", the first month landed " + firstMonthLanded + ", both landed " + bothLanded + " (RECORD_BACKLOG " + Game.RECORD_BACKLOG + ")");
+        check("fixture: nothing of the recording is in the writer's hands before", before == 0);
+        check("fixture: each month's second write joins its own month, and the two months are two", twoMonths);
+        check("two recorded months of two writes each behind a held writer: the backlog is 2", queued == 2);
+        check("...still 2 once the first month's file has landed and its history is being written", halfWritten && firstHalfLanded == 2);
+        check("...1 once both of the first month's writes have landed", nextWriting && firstMonthLanded == 1);
+        check("...0 once both months have landed", bothLanded == 0);
+    }
+
+    /** A recording write that lands at once, or ({@code writing} and {@code mayLand} given) says it is writing and waits to land. */
+    private static SaveWriter.Task recordingWrite(Path target, CountDownLatch writing, CountDownLatch mayLand) {
+        return new SaveWriter.Task() {
+            @Override public Path target() { return target; }
+            @Override public GameFiles.Result write() {
+                if (writing != null) {
+                    writing.countDown();
+                    try { mayLand.await(CHILD_SECONDS, TimeUnit.SECONDS); }
+                    catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+                }
+                return GameFiles.Result.succeeded(target);
+            }
+        };
+    }
+
+    /**
+     * REV 19 (REV-SVS1 #19). The window shows the shared city; a sync has put the other city (another money) in its autosave and slot
+     * 10 holds a city, so Keep's throwaway game loads the other city and the keep is refused - the player then cancels.
+     */
+    static void rev19() throws Exception {
+        out.println("--- REV 19. a Keep of another city's autosave leaves the window writing the money of the city in play ---");
+        Game g = sharedCity();
+        GameFiles other = otherCity();
+        if (!Files.exists(cityFiles.saveFile(SLOT))) g.saveGame(SLOT, "rev 19");
+        syncSlot(other, GameFiles.AUTOSAVE_SLOT, cityFiles, GameFiles.AUTOSAVE_SLOT);
+        Currency.use(g.getCurrency());
+        String mine = Currency.writing().code();
+        SaveHeader shown = onlyCopy(cityFiles);
+        check("fixture: the window writes the city in play's money, not the other city's, and is shown the other city",
+                !mine.equals(OTHER_MONEY.code()) && shown != null && !cityOf(g).equals(shown.getCityId()));
+        if (shown == null) return;
+        GameFiles.Result kept = g.keepAutosaveIn(SLOT, shown);
+        figure("keepAutosaveIn(" + SLOT + "): " + result(kept) + "; the window writes " + Currency.writing().code() + " (the city in play's: " + mine + ")");
+        check("after Keep's throwaway game loaded the other city, the window still writes the city in play's money",
+                Currency.writing().code().equals(mine));
+    }
+
     public static void main(String[] args) throws Exception {
         PrintStream real = System.out;
         out = real;
@@ -516,6 +854,11 @@ public class SaveSafetyCheck {
         section("6", SaveSafetyCheck::quitWithFailingSave);
         section("7", SaveSafetyCheck::oneAutosavePerCity);
         section("8", SaveSafetyCheck::monthThatThrows);
+        section("REV2", SaveSafetyCheck::rev2);
+        section("REV3", SaveSafetyCheck::rev3);
+        section("REV4", SaveSafetyCheck::rev4);
+        section("REV16", SaveSafetyCheck::rev16);
+        section("REV19", SaveSafetyCheck::rev19);
 
         out.printf("SaveSafetyCheck: %d failed, %.1f s%n", fails, (System.nanoTime() - began) / 1e9);
         System.exit(fails > 0 ? 1 : 0);

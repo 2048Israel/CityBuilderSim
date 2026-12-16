@@ -430,18 +430,104 @@ public final class GameFiles {
      */
 
     /**
-     * The autosave's city when the autosave is its only copy: slot 0 holds a city this build can open, and no numbered slot
-     * holds the same founded city at the same month or later. Null otherwise - nothing there, a file that cannot be read, one
-     * from another build's format, or one a numbered slot already keeps.
+     * What the window is told before another city's autosaves take slot 0: the autosave's city when the autosave is its only
+     * copy, or why slot 0 could not be read (REV-SVS1 #3: a file held by a sync program for a moment read as "nothing to keep",
+     * and the window let the next city's autosaves take it). At most one of the two is set.
      */
-    public SaveHeader autosaveOnlyCopy() {
+    public record AutosaveToKeep(SaveHeader onlyCopy, String unreadable) {
+        /** Nothing to ask: no file, one from a newer build's format (SAVE1 keeps its bytes), or a city a numbered slot holds whole. */
+        public boolean nothingToKeep() { return onlyCopy == null && unreadable == null; }
+    }
+
+    /** What the window is told when slot 0 holds a file this game could not read just now (REV-SVS1 #3). */
+    public static final String AUTOSAVE_UNREADABLE = "The autosave could not be read just now, so the game cannot tell whether it holds a city no slot has.";
+
+    /**
+     * The autosave's city when the autosave is its only copy: slot 0 holds a city this build can open, and no numbered slot
+     * holds it whole (keepsWhole). Nothing to keep when there is nothing there, a file from another build's format, or a city a
+     * numbered slot keeps; a file that is there and cannot be read is said so, never taken for nothing.
+     */
+    public AutosaveToKeep autosaveOnlyCopy() {
         SaveHeader autosave = readHeader(AUTOSAVE_SLOT);
-        if (autosave == null || !autosave.isReadableHere()) return null;
-        for (int slot = 1; slot <= SLOT_COUNT; slot++) {
-            SaveHeader kept = readHeader(slot);
-            if (kept != null && kept.isReadableHere() && autosave.sameCityAs(kept) && kept.getMonth() >= autosave.getMonth()) return null;
+        if (autosave == null) return new AutosaveToKeep(null, slotIsEmpty(AUTOSAVE_SLOT) ? null : AUTOSAVE_UNREADABLE);
+        if (!autosave.isReadableHere()) return new AutosaveToKeep(null, null);
+        for (int slot = 1; slot <= SLOT_COUNT; slot++)
+            if (keepsWhole(slot, autosave)) return new AutosaveToKeep(null, null);
+        return new AutosaveToKeep(autosave, null);
+    }
+
+    /*
+     * A COPY IS PROVED, NOT GUESSED (REV-SVS1 #2, 2026-12-16). The city's identity and its month were taken for a copy: a tax
+     * moved while paused after a numbered save, a later month of another branch and a slot that could not be loaded all
+     * "kept" the autosave, the window did not ask, and the next city's two autosaves erased the only copy (SaveSafetyCheck REV
+     * 2). A numbered slot keeps the autosave only when its city file and its history are the autosave's, key for key, apart
+     * from what every write stamps afresh. The history is compared too: a numbered save whose history did not land (Job.write
+     * carries it as historyError and keeps the city) holds the city beside an older history, so the city file alone does not
+     * prove the graphs are kept. The map's sidecar is not compared: the city's mapStamp, which is, is its proof. Read streaming,
+     * nothing added to a save.
+     */
+
+    /** The top-level keys every write stamps afresh into a city file or its history (SaveWriter.Job, Game.fillSave, SavedTimeline): the write's token, when and by which build, the slot's name, the timeline stamps. */
+    static final java.util.Set<String> WRITE_STAMPS = java.util.Set.of(
+            "savePairToken", "savedAt", "gameVersion", "slotName", "timelineId", "timelineAncestors", "historyOrigin");
+
+    /** Whether numbered slot {@code slot} holds the autosave's city whole: the same city, loadable here, its city and history the autosave's apart from WRITE_STAMPS. Unsure is no. */
+    @OptionalReads.Entry
+    boolean keepsWhole(int slot, SaveHeader autosave) {
+        SaveHeader kept = readHeader(slot);
+        if (kept == null || !kept.isReadableHere() || !autosave.sameCityAs(kept) || kept.getMonth() != autosave.getMonth()) return false;
+        return Boolean.TRUE.equals(OptionalReads.read("save copy", directory, () ->
+                sameApartFromStamps(saveFile(AUTOSAVE_SLOT), saveFile(slot))
+                        && sameApartFromStamps(historyFile(AUTOSAVE_SLOT), historyFile(slot))).value());
+    }
+
+    /** Two JSON objects the same key for key, in the same order, apart from the top-level WRITE_STAMPS; two absent files are the same. */
+    static boolean sameApartFromStamps(Path a, Path b) throws IOException {
+        boolean hasA = !OptionalReads.absent(a), hasB = !OptionalReads.absent(b);
+        if (!hasA || !hasB) return hasA == hasB;
+        try (var ra = new com.google.gson.stream.JsonReader(Files.newBufferedReader(a));
+             var rb = new com.google.gson.stream.JsonReader(Files.newBufferedReader(b))) {
+            ra.setLenient(true);                      // a history may carry NaN, as Gson wrote it
+            rb.setLenient(true);
+            ra.beginObject();
+            rb.beginObject();
+            while (true) {
+                String na = nextUnstamped(ra), nb = nextUnstamped(rb);
+                if (na == null || nb == null) return na == null && nb == null;
+                if (!na.equals(nb) || !sameValue(ra, rb)) return false;
+            }
         }
-        return autosave;
+    }
+
+    /** The next top-level key that is not a write's stamp (its value skipped), or null at the object's end. */
+    private static String nextUnstamped(com.google.gson.stream.JsonReader r) throws IOException {
+        while (r.hasNext()) {
+            String name = r.nextName();
+            if (!WRITE_STAMPS.contains(name)) return name;
+            r.skipValue();
+        }
+        return null;
+    }
+
+    /** One value of each reader, token for token: numbers as written, so a figure that differs in its last digit differs. */
+    private static boolean sameValue(com.google.gson.stream.JsonReader a, com.google.gson.stream.JsonReader b) throws IOException {
+        int depth = 0;
+        do {
+            var token = a.peek();
+            if (token != b.peek()) return false;
+            switch (token) {
+                case BEGIN_OBJECT -> { a.beginObject(); b.beginObject(); depth++; }
+                case END_OBJECT -> { a.endObject(); b.endObject(); depth--; }
+                case BEGIN_ARRAY -> { a.beginArray(); b.beginArray(); depth++; }
+                case END_ARRAY -> { a.endArray(); b.endArray(); depth--; }
+                case NAME -> { if (!a.nextName().equals(b.nextName())) return false; }
+                case STRING, NUMBER -> { if (!a.nextString().equals(b.nextString())) return false; }
+                case BOOLEAN -> { if (a.nextBoolean() != b.nextBoolean()) return false; }
+                case NULL -> { a.nextNull(); b.nextNull(); }
+                default -> { return false; }
+            }
+        } while (depth > 0);
+        return true;
     }
 
     /** The first numbered slot with nothing in it, or -1 when all of them hold something. */

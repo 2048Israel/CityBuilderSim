@@ -4743,7 +4743,7 @@ public class UserInterface extends Application {
 
     /** The autosave's only copy of a city, offered a numbered slot before another city replaces it; {@code proceed} when nothing is in the way. */
     private void keepTheAutosave(Runnable proceed) {
-        SaveHeader only = game.getGameFiles().autosaveOnlyCopy();
+        SaveHeader only = game.getGameFiles().autosaveOnlyCopy().onlyCopy();
         if (only == null) {
             proceed.run();
             return;

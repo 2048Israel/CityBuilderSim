@@ -1304,13 +1304,24 @@ public final class SaveCompatibilityCheck {
         Path recordedFolder = b.recordingFolder();
         byte[] recordedB = Files.readAllBytes(recordedFolder.resolve(Recording.HISTORY_FILE));
         String recordedDigest = historyDigest(b.getHistorySave());
+        HistorySave recordedHistory = b.getHistorySave().snapshot();
         check("recorded independent B keeps its complete native month 22 history before the actual failure",
                 Recording.at(recordedFolder).lastMonth() == 22
                         && recordedDigest.equals(historyDigest(Recording.at(recordedFolder).history()))
                         && b.getHistorySave().months() > 2);
+        // The order a player reaches (REV-SVS1 #3): an autosave replaces another city in slot 0 only when its own city was founded
+        // or loaded after that city's write (the window asks about the autosave first). B keeps itself in slot 10, A takes the
+        // autosave, and B is loaded back in the same window: the failover below is then a write the game makes.
+        check("independent B keeps its month 22 in a numbered slot before A occupies its autosave",
+                quiet(() -> b.saveGame(10, "SAVE1 independent B month 22")).ok);
         check("actual A pair is written into B's autosave before the failed B history write", quiet(() ->
                 new SaveWriter.Job(bFiles, 0, snapshotA.data(), snapshotA.history(), snapshotA.map()).write().whole()));
         byte[] autosaveA = Files.readAllBytes(bFiles.saveFile(0)), autosaveHistoryA = Files.readAllBytes(bFiles.historyFile(0));
+        quiet(() -> { b.loadGameSave(10); return null; });
+        check("independent B is loaded at month 22 after A's autosave, with its figures, graphs and recording as it kept them",
+                b.getLoadFailure() == null && expectedB.equals(figures(b)) && recordedDigest.equals(historyDigest(b.getHistorySave()))
+                        && b.isRecording() && recordedFolder.equals(b.recordingFolder())
+                        && Arrays.equals(autosaveA, Files.readAllBytes(bFiles.saveFile(0))));
         try (HistoryInstallFailure failure = new HistoryInstallFailure(bFiles, 0)) {
             quiet(() -> { failure.queued(b, () -> b.autosave("SAVE1 independent B city alone")); return null; });
             check("independent B fixture reaches the actual obstructed final history install", failure.attempts() == 1);
@@ -1322,7 +1333,7 @@ public final class SaveCompatibilityCheck {
                 && Arrays.equals(autosaveHistoryA, Files.readAllBytes(bFiles.historyFile(0)))
                 && independentCityIds(object(saveA), object(saveB)));
         recordedB = Files.readAllBytes(recordedFolder.resolve(Recording.HISTORY_FILE));
-        recordedHistoryRecoveryChecks(bFiles, b, snapshotA, recordedB, recordedDigest, expectedB);
+        recordedHistoryRecoveryChecks(bFiles, b, snapshotA, recordedHistory, recordedB, recordedDigest, expectedB);
         historyA = autosaveHistoryA;
         GameFiles files = conversionSource("SAVE1-foreign-history-economy", saveB, historyA, map);
         Game city = new Game(files);
@@ -1367,11 +1378,14 @@ public final class SaveCompatibilityCheck {
         freshWriterHistoryChecks("foreign", saveB, historyA, map, city.prepareSaveForChecks(0, "SAVE1 clean foreign replacement"));
     }
 
-    /** Resume must recover B's own complete recording before a short fresh history can erase it. */
-    private static void recordedHistoryRecoveryChecks(GameFiles files, Game b, SaveWriter.Job a,
+    /**
+     * Resume must recover B's own complete recording before a short fresh history can erase it. {@code recorded} is the history B
+     * held as it recorded it, of the recording's own timeline: B's load since starts a timeline of its own (REV-SVS1 #3's order).
+     */
+    private static void recordedHistoryRecoveryChecks(GameFiles files, Game b, SaveWriter.Job a, HistorySave recorded,
             byte[] recordedB, String recordedDigest, JsonObject expectedB) throws Exception {
         Path folder = b.recordingFolder(), path = folder.resolve(Recording.HISTORY_FILE);
-        HistorySave complete = b.getHistorySave().snapshot();
+        HistorySave complete = recorded.snapshot();
         recordedOverlayChecks(folder, a, 22);
         Game resumed = new Game(files);
         quiet(() -> { resumed.loadGameSave(0); resumed.resumeGame(); return null; });

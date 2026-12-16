@@ -73,6 +73,9 @@ public class SaveHeader {
     /** The founded city's stable identity (DataSave's key of that name, SAVE1): which city a slot holds (SVS1); null on an older save. */
     private String cityId;
 
+    /** The write this file is (DataSave's key of that name, SAVE1): the generation the player was shown, for Keep and the autosave's guard (REV-SVS1 #3, #4). */
+    private String savePairToken;
+
     /**
      * The world's seed (DataSave's key of that name; LB4): with the name, the founding a slot shares with the city in play. Null on a save that has none,
      * which never matches: DataSave.getFounding derives a seed for an old save at load and this header cannot, so a match there would be a guess.
@@ -140,6 +143,9 @@ public class SaveHeader {
 
     /** The founded city's identity, or null on a save from before SAVE1. */
     public String getCityId() { return cityId; }
+
+    /** Which write put this file here (DataSave's key of that name, SAVE1; a new one every write), or null on an older save. */
+    public String getSavePairToken() { return savePairToken; }
 
     /**
      * Whether {@code other} holds the same founded city (SVS1, finding 7's only-copy reading): by the city's identity when both
