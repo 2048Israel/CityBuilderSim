@@ -1,4 +1,4 @@
-# CentralBankScreen.java - 1,311 lines · 83 methods · 13 constants · interface
+# CentralBankScreen.java - 1,315 lines · 84 methods · 13 constants · interface
 
 `ham/citybuildersim/ui/CentralBankScreen.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -26,7 +26,7 @@
 > nothing on it is one line now and a chip only once it has something, the dials are one page, and what is in danger is coloured by
 > the model's own lines ({@link Danger}).
 
-**Uses:** [Palette](Palette.md) (152), [Kept](Kept.md) (98), [CentralBankStatements](CentralBankStatements.md) (49), [CentralBank](CentralBank.md) (47), [PanelPieces](PanelPieces.md) (47), [Danger](Danger.md) (36), [Icons](Icons.md) (31), [CentralDials](CentralDials.md) (25), [DebtManager](DebtManager.md) (25), [SectorStatements](SectorStatements.md) (17), [StatementView](StatementView.md) (16), [FinancesScreen](FinancesScreen.md) (12), [BankScreen](BankScreen.md) (9), [Expectations](Expectations.md) (9), [PolicyScreen](PolicyScreen.md) (9), [Pieces](Pieces.md) (6), [Formats](Formats.md) (6), [PriceIndex](PriceIndex.md) (5), [SectorScreen](SectorScreen.md) (5), [CityCalendar](CityCalendar.md) (4), [TimeChart](TimeChart.md) (4), [HistorySave](HistorySave.md) (3), [UserInterface](UserInterface.md) (2), [Game](Game.md) (2), [HistoryScreen](HistoryScreen.md) (2)
+**Uses:** [Palette](Palette.md) (152), [Kept](Kept.md) (98), [CentralBank](CentralBank.md) (48), [PanelPieces](PanelPieces.md) (47), [CentralBankStatements](CentralBankStatements.md) (46), [Danger](Danger.md) (36), [Icons](Icons.md) (31), [CentralDials](CentralDials.md) (25), [DebtManager](DebtManager.md) (25), [SectorStatements](SectorStatements.md) (18), [StatementView](StatementView.md) (16), [FinancesScreen](FinancesScreen.md) (12), [BankScreen](BankScreen.md) (9), [Expectations](Expectations.md) (9), [PolicyScreen](PolicyScreen.md) (9), [Pieces](Pieces.md) (6), [Formats](Formats.md) (6), [PriceIndex](PriceIndex.md) (5), [SectorScreen](SectorScreen.md) (5), [CityCalendar](CityCalendar.md) (4), [TimeChart](TimeChart.md) (4), [HistorySave](HistorySave.md) (3), [UserInterface](UserInterface.md) (2), [Game](Game.md) (2), [HistoryScreen](HistoryScreen.md) (2)
 
 **Used by (14):** [BankPanel](BankPanel.md), [BankScreen](BankScreen.md), [CentralDials](CentralDials.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md), [GovernmentScreen](GovernmentScreen.md), [KeptBench](KeptBench.md), [MoneyBench](MoneyBench.md), [PagePictures](PagePictures.md), [PolicyScreen](PolicyScreen.md), [SectorScreen](SectorScreen.md), [SummaryScreen](SummaryScreen.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md)
 
@@ -38,12 +38,12 @@
 | 286 | · the pieces of its pages |
 | 309 | THE OVERVIEW (CBK1, 2026-11-26; UX12; mockup 12 of study UX19C since UX22) |
 | 621 | ITS BOOKS (CBK1, 2026-11-26; one page, Picture \| Statement, UX22: |
-| 712 | · the Picture: what each of the three pages drew over its statement |
-| 762 | · the Statement: the three CentralBankStatements tables, each against the comparison its model carries |
-| 977 | HOLDINGS (CBK1, 2026-11-26) |
-| 1124 | MONEY'S CARDS (CBK1, 2026-11-26; the statement of it since UX12; Its books' Picture since UX22) |
-| 1176 | · what the public holds (UX22, from Finances' Money) |
-| 1256 | HISTORY (CBK1, 2026-11-26) |
+| 716 | · the Picture: what each of the three pages drew over its statement |
+| 766 | · the Statement: the three CentralBankStatements tables, each against the comparison its model carries |
+| 981 | HOLDINGS (CBK1, 2026-11-26) |
+| 1128 | MONEY'S CARDS (CBK1, 2026-11-26; the statement of it since UX12; Its books' Picture since UX22) |
+| 1180 | · what the public holds (UX22, from Finances' Money) |
+| 1260 | HISTORY (CBK1, 2026-11-26) |
 
 ## Constants
 
@@ -60,8 +60,8 @@
 | 108 | `CentralBankScreen.JUMP_ICONS` | `{ Icons.COIN, Icons.FINANCES, Icons.BANKNOTE }` |  |
 | 111 | `CentralBankScreen.NIL_INCOME` | `"cbooks:nil:income", NIL_SHEET = "cbooks:nil:sheet", NIL_MONEY = "cbooks:nil:...` | The keys of the three statements' "lines at nothing", in the screen's open set: closed until the player opens them, kept through a redraw. |
 | 114 | `CentralBankScreen.PAGE_INFO` | `{ "The central bank at a glance: inflation against its target on one scale wi...` | Each page's (i), in PAGES' order. |
-| 992 | `CentralBankScreen.CURVE_TERMS` | `{ 12, 60, 120, 360 }` | The terms whose premium and compression the Holdings page lists, in months: a year, five, ten and thirty. |
-| 1268 | `CentralBankScreen.CHART_WIDE` | `560, CHART_TALL = 140` | How wide and how tall a chart of its History is on the wide page; down the panel it is the card's width. |
+| 996 | `CentralBankScreen.CURVE_TERMS` | `{ 12, 60, 120, 360 }` | The terms whose premium and compression the Holdings page lists, in months: a year, five, ten and thirty. |
+| 1272 | `CentralBankScreen.CHART_WIDE` | `560, CHART_TALL = 140` | How wide and how tall a chart of its History is on the wide page; down the panel it is the card's width. |
 
 ## Fields (state)
 
@@ -78,7 +78,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 55 | 1257 | **type** `final class CentralBankScreen` | The central bank's pages in the Bank tab: six figures at the top of each - its money, its equity, its month, the rate, inflation and trust - and under them the Overview (UX22, mockup 12: inflation against the target o... |
+| 55 | 1261 | **type** `final class CentralBankScreen` | The central bank's pages in the Bank tab: six figures at the top of each - its money, its equity, its month, the rate, inflation and trust - and under them the Overview (UX22, mockup 12: inflation against the target o... |
 | 66 | 5 | `CentralBankScreen(UserInterface ui, BankScreen bank)` |  |
 
 ### THE FRAME (CBK1, 2026-11-26; its six pages and its figures UX12) (lines 72-285)
@@ -132,7 +132,7 @@
 | 586 | 12 | `private VBox doorTile(String icon, String name, String headline, String sub, Runnable go)` | One door: its icon and its headline, its name, and a line of what is behind it. |
 | 604 | 16 | `private VBox moneyDock(CentralBank cb, boolean docked)` | MONEY, docked (mockup 12, moved from Finances): what the public holds and what the central bank has made, the month's, as figures; what the public holds as a bar of its parts; and the month's M0 made and destroyed, wi... |
 
-### ITS BOOKS (CBK1, 2026-11-26; one page, Picture | Statement, UX22: (lines 621-711)
+### ITS BOOKS (CBK1, 2026-11-26; one page, Picture | Statement, UX22: (lines 621-715)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -142,75 +142,76 @@
 | 673 | 6 | `private VBox jumpRow()` | The chips that jump to each part - Profit, The sheet, Money (Profit or loss and Financial position over the Statement) - the one last landed on lit. |
 | 681 | 3 | `private SectorStatements.Table incomeTable(CentralBank cb)` | The income statement as its page passes it: what it earned and paid, the vault's interest beside it. |
 | 686 | 3 | `private SectorStatements.Table sheetTable(CentralBank cb, DebtManager ledger)` | The balance sheet as its page passes it: the paper at the market's price, and the mark between that and face. |
-| 691 | 3 | `private static boolean holdsOrOwes(SectorStatements.Table t)` | Whether it holds something or owes something, this month or a year ago: with neither its sheet is a line of words. |
-| 696 | 3 | `private static boolean madeOrDestroyed(SectorStatements.Table t)` | Whether it made or destroyed any money, this month or last: with none its money is a line of words. |
-| 701 | 10 | `private VBox nothingEarned(CentralBank cb, SectorStatements.Table t)` | What the income statement is when nothing was earned or paid: one line, and the few figures there still are (a loss carried, the vault's interest, what it remitted). |
+| 690 | 3 | `private SectorStatements.Table moneyTable(CentralBank cb)` |  |
+| 695 | 3 | `private static boolean holdsOrOwes(SectorStatements.Table t)` | Whether it holds something or owes something, this month or a year ago: with neither its sheet is a line of words. |
+| 700 | 3 | `private static boolean madeOrDestroyed(SectorStatements.Table t)` | Whether it made or destroyed any money, this month or last: with none its money is a line of words. |
+| 705 | 10 | `private VBox nothingEarned(CentralBank cb, SectorStatements.Table t)` | What the income statement is when nothing was earned or paid: one line, and the few figures there still are (a loss carried, the vault's interest, what it remitted). |
 
-### the Picture: what each of the three pages drew over its statement (lines 712-761)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 715 | 8 | `private VBox profitPicture(CentralBank cb)` | Its profit, the Picture's first part: its ratios; one line with nothing earned or paid. |
-| 725 | 7 | `private VBox sheetPicture(CentralBank cb, DebtManager ledger)` | Its sheet, the Picture's second part: its ratios; one line while it holds and owes nothing. |
-| 734 | 27 | `private VBox moneyPicture(CentralBank cb, DebtManager ledger, boolean narrow)` | Its money, the Picture's third part: its ratios, then the cards - M0 in its parts, M2 against M0, what the public holds, M2 and M0 as a chart, the vault's and the gold's once they have something, and since founding. |
-
-### the Statement: the three CentralBankStatements tables, each against the comparison its model carries (lines 762-976)
+### the Picture: what each of the three pages drew over its statement (lines 716-765)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 765 | 12 | `private VBox profitStatement(CentralBank cb)` | The income statement, against last month, its ratios beside it; one line with nothing earned or paid. |
-| 779 | 12 | `private VBox sheetStatement(CentralBank cb, DebtManager ledger)` | The balance sheet, against a year ago, its ratios beside it; one line while it holds and owes nothing. |
-| 793 | 12 | `private VBox moneyStatement(CentralBank cb)` | The money made and destroyed, against last month as money(cb) has it, its ratios beside it; one line with none made or destroyed. |
-| 811 | 17 | `private VBox statementBlock(SectorStatements.Table t, String key, String nilKey, String thenWord, String shareWord, String base...` | A statement as the commercial bank's Statement draws its own (BankScreen.statementBlock()): the title block, the toolbar (the change and the share, Wide) and the table in a card, under it "lines at nothing" - how many... |
-| 830 | 11 | `private Button nilButton(String key, int count, boolean open)` | A statement's "lines at nothing": how many it leaves off, and the press that shows them dimmed in their places (and puts them away again). |
-| 843 | 3 | `private static String of(double part, double whole)` | A part over its whole as a share, "—" with no whole. |
-| 851 | 28 | `private VBox incomeRatios(CentralBank cb, SectorStatements.Table t)` | The income statement's ratios: its return on what it holds, each source's share of what it earned, what its reserves cost, how much of the profit goes to the treasury, and the loss it still carries. |
-| 881 | 20 | `private VBox sheetRatios(CentralBank cb, DebtManager ledger)` | The balance sheet's ratios: its equity and its paper over its assets, its draw on the treasury's ceiling, the parts of M0, its vault, and the market's mark on its paper. |
-| 903 | 10 | `private VBox moneyRatios(CentralBank cb)` | The money statement's ratios: what was made and what was destroyed against the M0 the month opened with, and what M0 moved by. |
-| 915 | 4 | `private void ratio(List<Node> rows, double amount, String name, String value, String tone, String info)` | One of a book's ratios; in the panel one of nothing is left out (UX12), as its statement's lines of nothing are. |
-| 921 | 4 | `private VBox ratios(List<Node> rows)` | A book's ratios in their column: the panel's whole width, or beside the statement. |
-| 927 | 19 | `private static String incomeSaid(String id)` | An (i) for a row of the income statement, by its id; null for a row that needs none. |
-| 948 | 12 | `private static String sheetSaid(String id)` | An (i) for a row of the balance sheet, by its id; null for a row that needs none. |
-| 962 | 8 | `private static String moneySaid(String id)` | An (i) for a row of the money statement, by its id; null for a row that needs none. |
-| 972 | 4 | `private static String monthsLeft(double months)` | Months left in words: "7.5 months", "4.2 years"; "—" with none. |
+| 719 | 8 | `private VBox profitPicture(CentralBank cb)` | Its profit, the Picture's first part: its ratios; one line with nothing earned or paid. |
+| 729 | 7 | `private VBox sheetPicture(CentralBank cb, DebtManager ledger)` | Its sheet, the Picture's second part: its ratios; one line while it holds and owes nothing. |
+| 738 | 27 | `private VBox moneyPicture(CentralBank cb, DebtManager ledger, boolean narrow)` | Its money, the Picture's third part: its ratios, then the cards - M0 in its parts, M2 against M0, what the public holds, M2 and M0 as a chart, the vault's and the gold's once they have something, and since founding. |
 
-### HOLDINGS (CBK1, 2026-11-26) (lines 977-1123)
+### the Statement: the three CentralBankStatements tables, each against the comparison its model carries (lines 766-980)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 995 | 18 | `private void holdingsPage(VBox p, boolean narrow)` | The Holdings page: its figures, the ladder, then the cards there is something on. |
-| 1015 | 8 | `private List<PanelPieces.Figure> holdingsFigures(CentralBank cb, DebtManager ledger)` | What it holds at face and of the city's paper, and where its dial aims: the Holdings page's four. |
-| 1025 | 11 | `private VBox ladderCard(DebtManager ledger)` | ITS PAPER, BY WHEN IT MATURES: the ladder as a table. |
-| 1038 | 17 | `private static GridPane ladderTable(List<CentralBankStatements.Rung> rungs, Formats.Unit unit)` | The ladder: a row to a rung, the last "Every piece", in the table pieces the commercial bank's lending tables use. |
-| 1057 | 12 | `private VBox bookCard(CentralBank cb, DebtManager ledger)` | ITS BOOK AT MARKET: its paper at face and at market, the mark between, the months left on average. |
-| 1071 | 20 | `private VBox boughtThisMonthCard(CentralBank cb)` | BOUGHT AND SOLD THIS MONTH: what it paid for paper and from whom, what it sold, what the paper paid it, and the gains: the lines there is something on. |
-| 1093 | 11 | `private VBox boughtSinceFoundingCard(CentralBank cb)` | SINCE FOUNDING: what it paid for paper and was paid for it, and of the buying from the families and the treasury at issue. |
-| 1106 | 17 | `private VBox curveCard(DebtManager ledger)` | WHAT IT TAKES OFF THE CURVE: for a year, five, ten and thirty, the term premium and what its holdings take off it. |
+| 769 | 12 | `private VBox profitStatement(CentralBank cb)` | The income statement, against last month, its ratios beside it; one line with nothing earned or paid. |
+| 783 | 12 | `private VBox sheetStatement(CentralBank cb, DebtManager ledger)` | The balance sheet, against a year ago, its ratios beside it; one line while it holds and owes nothing. |
+| 797 | 12 | `private VBox moneyStatement(CentralBank cb)` | The money made and destroyed, against last month as money(cb) has it, its ratios beside it; one line with none made or destroyed. |
+| 815 | 17 | `private VBox statementBlock(SectorStatements.Table t, String key, String nilKey, String thenWord, String shareWord, String base...` | A statement as the commercial bank's Statement draws its own (BankScreen.statementBlock()): the title block, the toolbar (the change and the share, Wide) and the table in a card, under it "lines at nothing" - how many... |
+| 834 | 11 | `private Button nilButton(String key, int count, boolean open)` | A statement's "lines at nothing": how many it leaves off, and the press that shows them dimmed in their places (and puts them away again). |
+| 847 | 3 | `private static String of(double part, double whole)` | A part over its whole as a share, "—" with no whole. |
+| 855 | 28 | `private VBox incomeRatios(CentralBank cb, SectorStatements.Table t)` | The income statement's ratios: its return on what it holds, each source's share of what it earned, what its reserves cost, how much of the profit goes to the treasury, and the loss it still carries. |
+| 885 | 20 | `private VBox sheetRatios(CentralBank cb, DebtManager ledger)` | The balance sheet's ratios: its equity and its paper over its assets, its draw on the treasury's ceiling, the parts of M0, its vault, and the market's mark on its paper. |
+| 907 | 10 | `private VBox moneyRatios(CentralBank cb)` | The money statement's ratios: what was made and what was destroyed against the M0 the month opened with, and what M0 moved by. |
+| 919 | 4 | `private void ratio(List<Node> rows, double amount, String name, String value, String tone, String info)` | One of a book's ratios; in the panel one of nothing is left out (UX12), as its statement's lines of nothing are. |
+| 925 | 4 | `private VBox ratios(List<Node> rows)` | A book's ratios in their column: the panel's whole width, or beside the statement. |
+| 931 | 19 | `private static String incomeSaid(String id)` | An (i) for a row of the income statement, by its id; null for a row that needs none. |
+| 952 | 12 | `private static String sheetSaid(String id)` | An (i) for a row of the balance sheet, by its id; null for a row that needs none. |
+| 966 | 8 | `private static String moneySaid(String id)` | An (i) for a row of the money statement, by its id; null for a row that needs none. |
+| 976 | 4 | `private static String monthsLeft(double months)` | Months left in words: "7.5 months", "4.2 years"; "—" with none. |
 
-### MONEY'S CARDS (CBK1, 2026-11-26; the statement of it since UX12; Its books' Picture since UX22) (lines 1124-1175)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1136 | 3 | `private static String timesWords(double times)` | M2 over M0 as "3.4 times", to two places under one ("0.02 times"); "—" with no M0. |
-| 1141 | 5 | `private static Node m0Bar(CentralBank cb)` | M0 in its two parts. |
-| 1148 | 11 | `private VBox partsCard(CentralBank cb)` | M0 IN ITS PARTS: reserves and currency as a bar and as lines, each of M0. |
-| 1161 | 4 | `private Node part(String name, double held, CentralBank cb)` | One of M0's parts and its share; nothing in the panel for a part of nothing. |
-| 1167 | 8 | `private VBox againstM2Card(CentralBank cb)` | M2 AGAINST M0: what the public holds, what the central bank made, and how many times as much. |
-
-### what the public holds (UX22, from Finances' Money) (lines 1176-1255)
+### HOLDINGS (CBK1, 2026-11-26) (lines 981-1127)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1179 | 6 | `private VBox publicCard(CentralBank cb)` | WHAT THE PUBLIC HOLDS - M2: M2 as a bar of its four parts and a line each, the households', the businesses' and the world's deposits and the currency (the card Finances' Money page had). |
-| 1187 | 26 | `private List<Node> publicRows(CentralBank cb)` | The card's lines without its head - M2, its bar, its key and a line a part - which the Overview's docked Money card draws under a head of its own. |
-| 1215 | 15 | `private VBox vaultCard(CentralBank cb, DebtManager ledger)` | THE VAULT: the foreign reserves at today's rate, how much of it is money this bank made, and what defending the currency has spent. |
-| 1232 | 11 | `private VBox goldCard(CentralBank cb)` | GOLD: what the mint paid out, what the gold it paid retired, and what is still to retire. |
-| 1245 | 10 | `private VBox madeSinceFoundingCard(CentralBank cb)` | SINCE FOUNDING: the money it made and destroyed, what it printed for the treasury, what it remitted, and M0 now. |
+| 999 | 18 | `private void holdingsPage(VBox p, boolean narrow)` | The Holdings page: its figures, the ladder, then the cards there is something on. |
+| 1019 | 8 | `private List<PanelPieces.Figure> holdingsFigures(CentralBank cb, DebtManager ledger)` | What it holds at face and of the city's paper, and where its dial aims: the Holdings page's four. |
+| 1029 | 11 | `private VBox ladderCard(DebtManager ledger)` | ITS PAPER, BY WHEN IT MATURES: the ladder as a table. |
+| 1042 | 17 | `private static GridPane ladderTable(List<CentralBankStatements.Rung> rungs, Formats.Unit unit)` | The ladder: a row to a rung, the last "Every piece", in the table pieces the commercial bank's lending tables use. |
+| 1061 | 12 | `private VBox bookCard(CentralBank cb, DebtManager ledger)` | ITS BOOK AT MARKET: its paper at face and at market, the mark between, the months left on average. |
+| 1075 | 20 | `private VBox boughtThisMonthCard(CentralBank cb)` | BOUGHT AND SOLD THIS MONTH: what it paid for paper and from whom, what it sold, what the paper paid it, and the gains: the lines there is something on. |
+| 1097 | 11 | `private VBox boughtSinceFoundingCard(CentralBank cb)` | SINCE FOUNDING: what it paid for paper and was paid for it, and of the buying from the families and the treasury at issue. |
+| 1110 | 17 | `private VBox curveCard(DebtManager ledger)` | WHAT IT TAKES OFF THE CURVE: for a year, five, ten and thirty, the term premium and what its holdings take off it. |
 
-### HISTORY (CBK1, 2026-11-26) (lines 1256-1311)
+### MONEY'S CARDS (CBK1, 2026-11-26; the statement of it since UX12; Its books' Picture since UX22) (lines 1128-1179)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1271 | 16 | `private void historyPage(VBox p, boolean narrow)` | The History page: the charts - or a line saying the history is too young. |
-| 1289 | 22 | `private void chart(List<VBox> out, String key, String title, HistorySave h, String[] keys, String[] names, String[] colours, St...` | One chart, the last ten years or the whole history while it is younger, in the width there is; none of a series of money that has never left nothing. |
+| 1140 | 3 | `private static String timesWords(double times)` | M2 over M0 as "3.4 times", to two places under one ("0.02 times"); "—" with no M0. |
+| 1145 | 5 | `private static Node m0Bar(CentralBank cb)` | M0 in its two parts. |
+| 1152 | 11 | `private VBox partsCard(CentralBank cb)` | M0 IN ITS PARTS: reserves and currency as a bar and as lines, each of M0. |
+| 1165 | 4 | `private Node part(String name, double held, CentralBank cb)` | One of M0's parts and its share; nothing in the panel for a part of nothing. |
+| 1171 | 8 | `private VBox againstM2Card(CentralBank cb)` | M2 AGAINST M0: what the public holds, what the central bank made, and how many times as much. |
+
+### what the public holds (UX22, from Finances' Money) (lines 1180-1259)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1183 | 6 | `private VBox publicCard(CentralBank cb)` | WHAT THE PUBLIC HOLDS - M2: M2 as a bar of its four parts and a line each, the households', the businesses' and the world's deposits and the currency (the card Finances' Money page had). |
+| 1191 | 26 | `private List<Node> publicRows(CentralBank cb)` | The card's lines without its head - M2, its bar, its key and a line a part - which the Overview's docked Money card draws under a head of its own. |
+| 1219 | 15 | `private VBox vaultCard(CentralBank cb, DebtManager ledger)` | THE VAULT: the foreign reserves at today's rate, how much of it is money this bank made, and what defending the currency has spent. |
+| 1236 | 11 | `private VBox goldCard(CentralBank cb)` | GOLD: what the mint paid out, what the gold it paid retired, and what is still to retire. |
+| 1249 | 10 | `private VBox madeSinceFoundingCard(CentralBank cb)` | SINCE FOUNDING: the money it made and destroyed, what it printed for the treasury, what it remitted, and M0 now. |
+
+### HISTORY (CBK1, 2026-11-26) (lines 1260-1315)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1275 | 16 | `private void historyPage(VBox p, boolean narrow)` | The History page: the charts - or a line saying the history is too young. |
+| 1293 | 22 | `private void chart(List<VBox> out, String key, String title, HistorySave h, String[] keys, String[] names, String[] colours, St...` | One chart, the last ten years or the whole history while it is younger, in the width there is; none of a series of money that has never left nothing. |
 

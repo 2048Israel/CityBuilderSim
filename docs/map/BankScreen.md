@@ -1,4 +1,4 @@
-# BankScreen.java - 6,286 lines · 267 methods · 61 constants · interface
+# BankScreen.java - 6,281 lines · 267 methods · 61 constants · interface
 
 `ham/citybuildersim/ui/BankScreen.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 > pages are CentralBankScreen's, behind "Bank › The central bank". SINCE UX22
 > ... (4 more lines in the source)
 
-**Uses:** [Palette](Palette.md) (753), [Bank](Bank.md) (455), [Kept](Kept.md) (366), [Icons](Icons.md) (100), [PanelPieces](PanelPieces.md) (71), [Formats](Formats.md) (48), [BusinessDebtManager](BusinessDebtManager.md) (29), [SectorStatements](SectorStatements.md) (27), [Equity](Equity.md) (26), [Exchange](Exchange.md) (25), [TimeChart](TimeChart.md) (20), [SectorScreen](SectorScreen.md) (16), [Money](Money.md) (15), [Danger](Danger.md) (14), [Ladder](Ladder.md) (14), [CityCalendar](CityCalendar.md) (13), [HistorySave](HistorySave.md) (13), [StatementView](StatementView.md) (11), [Pieces](Pieces.md) (11), [Sectors](Sectors.md) (11), [HousingView](HousingView.md) (11), [LoanPackage](LoanPackage.md) (11), [CityNeeds](CityNeeds.md) (10), [Game](Game.md) (9), [CentralBankScreen](CentralBankScreen.md) (7), [SankeyPane](SankeyPane.md) (7), [Sankey](Sankey.md) (7), [BuildScreen](BuildScreen.md) (7), [Mortgage](Mortgage.md) (7), [ChartModel](ChartModel.md) (6)... and 30 more
+**Uses:** [Palette](Palette.md) (753), [Bank](Bank.md) (451), [Kept](Kept.md) (366), [Icons](Icons.md) (100), [PanelPieces](PanelPieces.md) (71), [Formats](Formats.md) (48), [BusinessDebtManager](BusinessDebtManager.md) (29), [SectorStatements](SectorStatements.md) (27), [Equity](Equity.md) (26), [Exchange](Exchange.md) (25), [TimeChart](TimeChart.md) (20), [SectorScreen](SectorScreen.md) (16), [Money](Money.md) (16), [Danger](Danger.md) (14), [Ladder](Ladder.md) (14), [CityCalendar](CityCalendar.md) (13), [HistorySave](HistorySave.md) (13), [StatementView](StatementView.md) (11), [Pieces](Pieces.md) (11), [HousingView](HousingView.md) (11), [LoanPackage](LoanPackage.md) (11), [CityNeeds](CityNeeds.md) (10), [Sectors](Sectors.md) (9), [Game](Game.md) (9), [CentralBankScreen](CentralBankScreen.md) (7), [SankeyPane](SankeyPane.md) (7), [Sankey](Sankey.md) (7), [BuildScreen](BuildScreen.md) (7), [Mortgage](Mortgage.md) (7), [BankView](BankView.md) (7)... and 31 more
 
 **Used by (12):** [BankPanel](BankPanel.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md), [KeptBench](KeptBench.md), [MapCards](MapCards.md), [MoneyBench](MoneyBench.md), [SectorScreen](SectorScreen.md), [SheetTable](SheetTable.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md)
 
@@ -92,57 +92,57 @@
 | 2377 | · the four cards |
 | 2429 | · the trading desk |
 | 2562 | · the statement, under details |
-| 2656 | · · and what it did with it |
-| 2664 | · · the last twelve months |
-| 2685 | · · as ratios |
-| 2863 | BALANCE SHEET (0.7.13) |
-| 3267 | · beside the sheet |
-| 3306 | · its equity in parts |
-| 3377 | · the statement, under details |
-| 3389 | · · what it owns |
-| 3415 | · · what it owes |
-| 3432 | · · what is left |
-| 3464 | · · beside the sheet |
-| 3496 | LENDING |
-| 3579 | · the book |
-| 3646 | · the borrowers |
-| 3698 | · who owes it, as rows (UX22; mockup 8 of study UX19C) |
-| 4158 | THE CARD AND THE MORTGAGE BOOKS (HO5; docs/studies/spec-credit-housing.md 7, HO3's row) |
-| 4258 | THE LOANS THE BANK SOLD (LP1; docs/studies/spec-credit-housing.md 2.5) |
-| 4324 | · set aside, written off |
-| 4361 | · how the next loan is priced |
-| 4437 | · the tables, under details |
-| 4448 | · · the businesses |
-| 4501 | · · who has stopped paying |
-| 4545 | · · what it lent this month |
-| 4562 | · · how the next loan is priced |
-| 4615 | · · what the book weighs |
-| 4645 | · · what concentration costs (0.7.12) |
-| 4732 | FUNDING |
-| 4898 | · the three cards |
-| 5036 | · the branches |
-| 5174 | · the lines, under details |
-| 5180 | · · what is banked |
-| 5189 | · · what it can lend against (0.7.19) |
-| 5197 | · · what it pays savers |
-| 5215 | · · its account at the central bank |
-| 5231 | · · how it is funded |
-| 5242 | · · what it can carry |
-| 5264 | · · its branches |
-| 5300 | CAPITAL & OWNERS |
-| 5549 | · payout, and how its equity moved |
-| 5644 | · rescues, and the city's preferred |
-| 5758 | · the lines, under details |
-| 5765 | · · its capital |
-| 5779 | · · ...and against everything it has lent (0.7.11, round 2) |
-| 5790 | · · what it does with its profit |
-| 5811 | · · how its equity moved |
-| 5850 | · · its owners |
-| 5856 | · · its rescues |
-| 5877 | · · the city's preferred |
-| 5900 | THE RESCUE, WHEREVER THE PLAYER IS LOOKING. |
-| 5964 | THE BANK ASKS FOR PREFERRED (0.7.14) |
-| 6080 | HISTORY |
+| 2655 | · · and what it did with it |
+| 2663 | · · the last twelve months |
+| 2684 | · · as ratios |
+| 2862 | BALANCE SHEET (0.7.13) |
+| 3262 | · beside the sheet |
+| 3301 | · its equity in parts |
+| 3372 | · the statement, under details |
+| 3384 | · · what it owns |
+| 3410 | · · what it owes |
+| 3427 | · · what is left |
+| 3459 | · · beside the sheet |
+| 3491 | LENDING |
+| 3574 | · the book |
+| 3641 | · the borrowers |
+| 3693 | · who owes it, as rows (UX22; mockup 8 of study UX19C) |
+| 4153 | THE CARD AND THE MORTGAGE BOOKS (HO5; docs/studies/spec-credit-housing.md 7, HO3's row) |
+| 4253 | THE LOANS THE BANK SOLD (LP1; docs/studies/spec-credit-housing.md 2.5) |
+| 4319 | · set aside, written off |
+| 4356 | · how the next loan is priced |
+| 4432 | · the tables, under details |
+| 4443 | · · the businesses |
+| 4496 | · · who has stopped paying |
+| 4540 | · · what it lent this month |
+| 4557 | · · how the next loan is priced |
+| 4610 | · · what the book weighs |
+| 4640 | · · what concentration costs (0.7.12) |
+| 4727 | FUNDING |
+| 4893 | · the three cards |
+| 5031 | · the branches |
+| 5169 | · the lines, under details |
+| 5175 | · · what is banked |
+| 5184 | · · what it can lend against (0.7.19) |
+| 5192 | · · what it pays savers |
+| 5210 | · · its account at the central bank |
+| 5226 | · · how it is funded |
+| 5237 | · · what it can carry |
+| 5259 | · · its branches |
+| 5295 | CAPITAL & OWNERS |
+| 5544 | · payout, and how its equity moved |
+| 5639 | · rescues, and the city's preferred |
+| 5753 | · the lines, under details |
+| 5760 | · · its capital |
+| 5774 | · · ...and against everything it has lent (0.7.11, round 2) |
+| 5785 | · · what it does with its profit |
+| 5806 | · · how its equity moved |
+| 5845 | · · its owners |
+| 5851 | · · its rescues |
+| 5872 | · · the city's preferred |
+| 5895 | THE RESCUE, WHEREVER THE PLAYER IS LOOKING. |
+| 5959 | THE BANK ASKS FOR PREFERRED (0.7.14) |
+| 6075 | HISTORY |
 
 ## Constants
 
@@ -185,30 +185,30 @@
 | 2220 | `BankScreen.NOTHING` | `.0005` | Foundation for the half-dollar fold in the walk and bank details. |
 | 2332 | `BankScreen.PROVISIONS_INFO` | `"A provision is money set aside for loans expected to go bad: a year's " + "e...` | The provisions' note (the spec's T, Profit 790), behind the step's tooltip and the statement's line. |
 | 2380 | `BankScreen.RATIOS_INFO` | `"The margin is what it charges less what it pays for its money, on everything...` | The ratios' note (Profit 874), behind MARGIN's and COSTS' (i). |
-| 2720 | `BankScreen.OFF_THE_STATEMENT` | `java.util.EnumSet.of(Bank.Line.BOOK, Bank.Line.EQUITY, Bank.Line.REVENUE, Ban...` | The lines the bank's books keep that the income statement has no row for: its book and its equity are what it has and not what a month brought, and would choose a unit its income is nothing in. |
-| 2911 | `BankScreen.OWNS` | `List.of(new SheetPart(Bank.Sheet.BUSINESS_LOANS, "Loans to the businesses", P...` | What it owns, in the bars' order (the spec's section 3): the businesses' loans first, its reserves last; the allowance is the net tick. |
-| 2923 | `BankScreen.OWES` | `List.of(new SheetPart(Bank.Sheet.DEPOSIT_FUNDING, "Net funding outside settle...` | ...and what it owes, then its owners' (equity last). |
-| 3060 | `BankScreen.PANEL_BAR_WORDS` | `150` | What the words at the left of each bar have in the panel (px), so the bars have the rest of the card. |
-| 3270 | `BankScreen.BESIDE_INFO` | `"Counted for what it can lend and not held on its sheet in full: the families...` | BESIDE THE SHEET's (i) (Balance sheet 1161). |
-| 3604 | `BankScreen.BOOK_INFO` | `"Everything it has lent, by who owes it: the businesses' loans and the bonds ...` | Who-owes-it note (Lending 1225), behind THE BOOK's (i). |
-| 3701 | `BankScreen.LENDING_BY` | `{ "Stage", "Owes", "Rate" }` | The orders Lending's rows can be in (UX22): the worst first by stage, the most owed first, the dearest first. |
-| 3713 | `BankScreen.CREDIT_STAGE` | `"credit-stage", CREDIT_TITLE = "THE MAP, BY CREDIT STAGE"` | The key and the title of the map by credit stage (MapBuildings.inTone(), the legend's head). |
-| 3716 | `BankScreen.OVERVIEW_DOCK` | `"bank-overview", LENDING_DOCK = "bank-lending"` | The keys of the cards each page docks beside the panel (PageDock.show()): the Overview's trading desk, Lending's borrower. |
-| 3829 | `BankScreen.BORROWERS_LISTED` | `8` | The most borrowers the panel lists one by one; the rest are folded under them, in the order asked. |
-| 3832 | `BankScreen.CARD_BESIDE` | `384` | The width of the card docked for a borrower, laid beside the rows on the wide page (px). |
-| 4025 | `BankScreen.LEVERAGE_BAR` | `84` | The width of a row's leverage bar (px). |
-| 4164 | `BankScreen.CARD_BOOK_INFO` | `"The families' credit lines, as one book.A family draws on its card when it c...` | The (i) of the card's book: what the card is, and what its rate is made of. |
-| 4169 | `BankScreen.MORTGAGE_BOOK_INFO` | `"What the families owe the bank on the homes they bought, paid down each mont...` | The (i) of the mortgage book: whose it is, and who bears a loss. |
-| 4174 | `BankScreen.SOME_HOMES` | `.05` | The least count of homes a line of homes says: under it PeopleScreen.homeCount() would print 0.0, its least step a tenth. |
-| 4266 | `BankScreen.SOLD_LOANS_INFO` | `"The bank sells shares of its new mortgages and card balances to the city's f...` | The (i) of the card of the loans the bank sold: what selling is, what is passed on, and what it does to how it lends. |
-| 4347 | `BankScreen.SPARK_PAIR` | `196` | The width of the written-off card's sparkline in the panel, where two cards stand side by side (px). |
-| 4775 | `BankScreen.LEND_AGAINST_INFO` | `"Savings reach the bank wherever its branches are - online - so it lends " + ...` | What it can lend against (Funding 1681), behind the banked bar's (i). |
-| 5477 | `BankScreen.STAKE_INFO` | `"A resolution makes every share the city's, in its fund's rescue book, which ...` | The city's stake's note (Capital 2002). |
-| 5583 | `BankScreen.MOVED_INFO` | `"Equity moves by what it earned, what it was given and what it paid out, and ...` | The equity's note (Capital 1990): Jerus's rule on a plug. |
-| 5619 | `BankScreen.COLUMNS_FIT` | `5` | The most steps of how its equity moved the panel draws as columns (the card's 494 px): more are a row each. |
-| 5647 | `BankScreen.RESCUES_INFO` | `"When a bank loses more than it owns, the city resolves it: the old owners lo...` | The rescues' note (Capital 2027). |
-| 5919 | `BankScreen.RESCUE_INFO` | `"Its owners lose everything: the households' shares and the world's pass to t...` | The rescue's note (Rescue 2119). |
-| 6111 | `BankScreen.RATES_TALL` | `200` | How tall the rates chart is drawn in the panel (px). |
+| 2719 | `BankScreen.OFF_THE_STATEMENT` | `java.util.EnumSet.of(Bank.Line.BOOK, Bank.Line.EQUITY, Bank.Line.REVENUE, Ban...` | The lines the bank's books keep that the income statement has no row for: its book and its equity are what it has and not what a month brought, and would choose a unit its income is nothing in. |
+| 2910 | `BankScreen.OWNS` | `List.of(new SheetPart(Bank.Sheet.BUSINESS_LOANS, "Loans to the businesses", P...` | What it owns, in the bars' order (the spec's section 3): the businesses' loans first, its reserves last; the allowance is the net tick. |
+| 2922 | `BankScreen.OWES` | `List.of(new SheetPart(Bank.Sheet.DEPOSIT_FUNDING, "Net funding outside settle...` | ...and what it owes, then its owners' (equity last). |
+| 3059 | `BankScreen.PANEL_BAR_WORDS` | `150` | What the words at the left of each bar have in the panel (px), so the bars have the rest of the card. |
+| 3265 | `BankScreen.BESIDE_INFO` | `"Counted for what it can lend and not held on its sheet in full: the families...` | BESIDE THE SHEET's (i) (Balance sheet 1161). |
+| 3599 | `BankScreen.BOOK_INFO` | `"Everything it has lent, by who owes it: the businesses' loans and the bonds ...` | Who-owes-it note (Lending 1225), behind THE BOOK's (i). |
+| 3696 | `BankScreen.LENDING_BY` | `{ "Stage", "Owes", "Rate" }` | The orders Lending's rows can be in (UX22): the worst first by stage, the most owed first, the dearest first. |
+| 3708 | `BankScreen.CREDIT_STAGE` | `"credit-stage", CREDIT_TITLE = "THE MAP, BY CREDIT STAGE"` | The key and the title of the map by credit stage (MapBuildings.inTone(), the legend's head). |
+| 3711 | `BankScreen.OVERVIEW_DOCK` | `"bank-overview", LENDING_DOCK = "bank-lending"` | The keys of the cards each page docks beside the panel (PageDock.show()): the Overview's trading desk, Lending's borrower. |
+| 3824 | `BankScreen.BORROWERS_LISTED` | `8` | The most borrowers the panel lists one by one; the rest are folded under them, in the order asked. |
+| 3827 | `BankScreen.CARD_BESIDE` | `384` | The width of the card docked for a borrower, laid beside the rows on the wide page (px). |
+| 4020 | `BankScreen.LEVERAGE_BAR` | `84` | The width of a row's leverage bar (px). |
+| 4159 | `BankScreen.CARD_BOOK_INFO` | `"The families' credit lines, as one book.A family draws on its card when it c...` | The (i) of the card's book: what the card is, and what its rate is made of. |
+| 4164 | `BankScreen.MORTGAGE_BOOK_INFO` | `"What the families owe the bank on the homes they bought, paid down each mont...` | The (i) of the mortgage book: whose it is, and who bears a loss. |
+| 4169 | `BankScreen.SOME_HOMES` | `.05` | The least count of homes a line of homes says: under it PeopleScreen.homeCount() would print 0.0, its least step a tenth. |
+| 4261 | `BankScreen.SOLD_LOANS_INFO` | `"The bank sells shares of its new mortgages and card balances to the city's f...` | The (i) of the card of the loans the bank sold: what selling is, what is passed on, and what it does to how it lends. |
+| 4342 | `BankScreen.SPARK_PAIR` | `196` | The width of the written-off card's sparkline in the panel, where two cards stand side by side (px). |
+| 4770 | `BankScreen.LEND_AGAINST_INFO` | `"Savings reach the bank wherever its branches are - online - so it lends " + ...` | What it can lend against (Funding 1681), behind the banked bar's (i). |
+| 5472 | `BankScreen.STAKE_INFO` | `"A resolution makes every share the city's, in its fund's rescue book, which ...` | The city's stake's note (Capital 2002). |
+| 5578 | `BankScreen.MOVED_INFO` | `"Equity moves by what it earned, what it was given and what it paid out, and ...` | The equity's note (Capital 1990): Jerus's rule on a plug. |
+| 5614 | `BankScreen.COLUMNS_FIT` | `5` | The most steps of how its equity moved the panel draws as columns (the card's 494 px): more are a row each. |
+| 5642 | `BankScreen.RESCUES_INFO` | `"When a bank loses more than it owns, the city resolves it: the old owners lo...` | The rescues' note (Capital 2027). |
+| 5914 | `BankScreen.RESCUE_INFO` | `"Its owners lose everything: the households' shares and the world's pass to t...` | The rescue's note (Rescue 2119). |
+| 6106 | `BankScreen.RATES_TALL` | `200` | How tall the rates chart is drawn in the panel (px). |
 
 ## Fields (state)
 
@@ -230,15 +230,15 @@
 | 243 | `javafx.scene.control.ScrollPane body` | The page's scroller. |
 | 246 | `private final ChartModel historyWindow` | History's window, shared by its charts and kept across the month's redraw, for a chart dragged back to stay where it was put - though no chart here takes a drag (a small TimeChart does not pan; 0.7.38 took "Drag to lo... |
 | 249 | `private int drawnMonth` | The month the tab last drew: a new month landing is when its figures pop and its gauge grows. |
-| 3704 | `String lendingBy` | The order the rows are in, kept through a redraw. |
-| 3707 | `String borrowerPicked` | The business whose card is docked on Lending, by its key, kept through a redraw; null or one that is not a row: the worst. |
-| 3710 | `boolean creditLit` | Whether the map is lit by credit stage (UX22): the switch on Lending's rows and its docked card, kept through a redraw. |
+| 3699 | `String lendingBy` | The order the rows are in, kept through a redraw. |
+| 3702 | `String borrowerPicked` | The business whose card is docked on Lending, by its key, kept through a redraw; null or one that is not a row: the worst. |
+| 3705 | `boolean creditLit` | Whether the map is lit by credit stage (UX22): the switch on Lending's rows and its docked card, kept through a redraw. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 97 | 6190 | **type** `final class BankScreen` | The bank tab: whether the city's bank is healthy and what it charges, on an Overview - its state in a sentence, its capital in its band, eight figures and the ladder of its rates drawn in their parts - with its profit... |
+| 97 | 6185 | **type** `final class BankScreen` | The bank tab: whether the city's bank is healthy and what it charges, on an Overview - its state in a sentence, its capital in its band, eight figures and the ladder of its rates drawn in their parts - with its profit... |
 | 102 | 4 | `BankScreen(UserInterface ui)` |  |
 | 117 | 3 | `void forget()` | Every node is made new at the next draw - the History charts with them: another city opened (UserInterface.anotherCity()). |
 | 122 | 8 | `void leaveCity()` | Another city opened (UserInterface.leaveTheLastCity()): no month of it has been drawn, the charts are back on their range and the sheet's Sankey at fit. |
@@ -480,260 +480,260 @@
 | 2528 | 4 | `private static void deskLine(VBox lines, String label, double amount, String figure, String tone)` |  |
 | 2534 | 27 | `String deskInfo(Bank bank)` | The desk card's (i): its orders on the book and, when it lost on the re-mark, why (Profit 968-997). |
 
-### the statement, under details (lines 2562-2862)
+### the statement, under details (lines 2562-2861)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2571 | 135 | `VBox profitStatement(Bank bank)` | The income statement as the page printed it until 0.7.33, verbatim (the spec's R1-R12, D15): this month against last, every line opening into what it is made of, then what it did with it, the last twelve months, and t... |
-| 2708 | 4 | `HBox line(Bank bank, String label, Bank.Line which, boolean known, boolean out, Formats.Unit unit)` | One statement line, this month and last - negated for money going out. |
-| 2714 | 4 | `VBox total(Bank bank, String label, Bank.Line which, boolean known, Formats.Unit unit)` | One total, this month and last. |
-| 2724 | 9 | `static Formats.Unit profitUnit(Bank bank)` | The one unit the income statement's two columns take (UX8): what the largest of its rows in either month needs. |
-| 2735 | 9 | `static Formats.Unit sheetUnit(Bank bank)` | The one unit the balance sheet's columns take (UX8), its key's and the statement's: what the largest of its rows needs, now or a year ago. |
-| 2746 | 5 | `private static Formats.Unit sheetUnit(double[] now, double[] then, double...beside)` | ...of these rows, in Bank.Sheet's order, and the totals and the line beside them, in thousands. |
-| 2753 | 4 | `void year(VBox column, Bank bank, String label, Bank.Line which, boolean out)` | One line of the year, negated for money going out. |
-| 2767 | 95 | `VBox deskDetail(Bank bank)` | THE TRADING DESK, opened (2026-09-18, and so it foots). |
+| 2571 | 134 | `VBox profitStatement(Bank bank)` | The income statement as the page printed it until 0.7.33, verbatim (the spec's R1-R12, D15): this month against last, every line opening into what it is made of, then what it did with it, the last twelve months, and t... |
+| 2707 | 4 | `HBox line(Bank bank, String label, Bank.Line which, boolean known, boolean out, Formats.Unit unit)` | One statement line, this month and last - negated for money going out. |
+| 2713 | 4 | `VBox total(Bank bank, String label, Bank.Line which, boolean known, Formats.Unit unit)` | One total, this month and last. |
+| 2723 | 9 | `static Formats.Unit profitUnit(Bank bank)` | The one unit the income statement's two columns take (UX8): what the largest of its rows in either month needs. |
+| 2734 | 9 | `static Formats.Unit sheetUnit(Bank bank)` | The one unit the balance sheet's columns take (UX8), its key's and the statement's: what the largest of its rows needs, now or a year ago. |
+| 2745 | 5 | `private static Formats.Unit sheetUnit(double[] now, double[] then, double...beside)` | ...of these rows, in Bank.Sheet's order, and the totals and the line beside them, in thousands. |
+| 2752 | 4 | `void year(VBox column, Bank bank, String label, Bank.Line which, boolean out)` | One line of the year, negated for money going out. |
+| 2766 | 95 | `VBox deskDetail(Bank bank)` | THE TRADING DESK, opened (2026-09-18, and so it foots). |
 
-### BALANCE SHEET (0.7.13) (lines 2863-3266)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2893 | 13 | `VBox sheetPart(Bank bank)` | Its sheet, the second part of Its books' Picture (UX22, mockups 11 and 18): the sheet as one flow, the deposits it holds beside it and its equity in parts; the year ago is docked beside the panel, and a card of the wi... |
-| 2908 | 1 | **type** `record SheetPart(Bank.Sheet line, String name, String colour, boolean ghost)` | One line of the sheet as the bars and the key draw it: the line, its name, its colour, whether it is outlined. |
-| 2933 | 2 | **type** `record SheetBars(List<Segment> owns, List<Tick> ownsTicks, List<Segment> owes, List<Tick> owesTicks, double...` | The two bars worked out without drawing them (pure: the probe reads them): their segments and ticks, their words, and the one scale. |
-| 2937 | 71 | `SheetBars sheetSegments()` | WHAT IT OWNS · WHAT IT OWES, AND WHAT IS ITS OWNERS' (pure; the spec's D6). |
-| 3010 | 9 | `String sheetInfo(Bank bank)` | The hero's (i): what the two bars are, and the year ago's note when it is not on file (the spec's B7). |
-| 3021 | 37 | `VBox sheetHero(Bank bank)` | The hero card: the two bars and, under them, every line in two columns. |
-| 3063 | 14 | `private VBox panelKey(Bank bank, Formats.Unit unit)` | The key in the panel (UX12): what it has, then what it owes and its own, each line its name and its figure, those at nothing left out. |
-| 3079 | 13 | `private void keyLine(VBox into, Bank bank, SheetPart p, Formats.Unit unit)` | One line of the panel's key, in a scope keyed by its sheet line; nothing at all for a line that shows as nothing. |
-| 3093 | 3 | `private static HBox keyTotal(String label, double now, Formats.Unit unit)` |  |
-| 3098 | 9 | `private static Region sheetSwatch(SheetPart p)` | A key line's swatch: the colour of its part of the bar, outlined where the part is. |
-| 3113 | 8 | `static Label moveFigure(String words)` | A line's move as the key writes it, at the right of its figure. |
-| 3123 | 7 | `static String moved(double now, double then, boolean known, Formats.Unit unit)` | A line's move on a year ago: "▲ 1.2", "▼ 3.4" in the key's unit, nothing when none is on file or it did not move. |
-| 3132 | 34 | `Node legendRow(Bank bank, SheetPart p, boolean known, Formats.Unit unit)` | One line of the key: its swatch, its name with its sentence behind an (i), its figure now and its move on a year ago; the loans and the interim financing open by sector in place. |
-| 3168 | 11 | `Node legendTotal(String label, double now, double then, boolean known, Formats.Unit unit)` | A total under a column of the key. |
-| 3181 | 21 | `VBox bySector(Bank bank, Bank.Sheet line, boolean known, Formats.Unit unit)` | The loans or the interim financing by sector, this month and a year ago - null for a line that does not open. |
-| 3204 | 62 | `String sheetSaid(Bank bank, Bank.Sheet line)` | Each line's sentence (the statement's said()s, Balance sheet 1029-1130): the key's (i)s and the statement's openings. |
-
-### beside the sheet (lines 3267-3305)
+### BALANCE SHEET (0.7.13) (lines 2862-3261)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3276 | 29 | `VBox besideTheSheet(Bank bank)` | BESIDE THE SHEET: the city's own deposits as one bar, what it has lent on them, and how big they are against the sheet. |
+| 2892 | 13 | `VBox sheetPart(Bank bank)` | Its sheet, the second part of Its books' Picture (UX22, mockups 11 and 18): the sheet as one flow, the deposits it holds beside it and its equity in parts; the year ago is docked beside the panel, and a card of the wi... |
+| 2907 | 1 | **type** `record SheetPart(Bank.Sheet line, String name, String colour, boolean ghost)` | One line of the sheet as the bars and the key draw it: the line, its name, its colour, whether it is outlined. |
+| 2932 | 2 | **type** `record SheetBars(List<Segment> owns, List<Tick> ownsTicks, List<Segment> owes, List<Tick> owesTicks, double...` | The two bars worked out without drawing them (pure: the probe reads them): their segments and ticks, their words, and the one scale. |
+| 2936 | 71 | `SheetBars sheetSegments()` | WHAT IT OWNS · WHAT IT OWES, AND WHAT IS ITS OWNERS' (pure; the spec's D6). |
+| 3009 | 9 | `String sheetInfo(Bank bank)` | The hero's (i): what the two bars are, and the year ago's note when it is not on file (the spec's B7). |
+| 3020 | 37 | `VBox sheetHero(Bank bank)` | The hero card: the two bars and, under them, every line in two columns. |
+| 3062 | 14 | `private VBox panelKey(Bank bank, Formats.Unit unit)` | The key in the panel (UX12): what it has, then what it owes and its own, each line its name and its figure, those at nothing left out. |
+| 3078 | 13 | `private void keyLine(VBox into, Bank bank, SheetPart p, Formats.Unit unit)` | One line of the panel's key, in a scope keyed by its sheet line; nothing at all for a line that shows as nothing. |
+| 3092 | 3 | `private static HBox keyTotal(String label, double now, Formats.Unit unit)` |  |
+| 3097 | 9 | `private static Region sheetSwatch(SheetPart p)` | A key line's swatch: the colour of its part of the bar, outlined where the part is. |
+| 3112 | 8 | `static Label moveFigure(String words)` | A line's move as the key writes it, at the right of its figure. |
+| 3122 | 7 | `static String moved(double now, double then, boolean known, Formats.Unit unit)` | A line's move on a year ago: "▲ 1.2", "▼ 3.4" in the key's unit, nothing when none is on file or it did not move. |
+| 3131 | 34 | `Node legendRow(Bank bank, SheetPart p, boolean known, Formats.Unit unit)` | One line of the key: its swatch, its name with its sentence behind an (i), its figure now and its move on a year ago; the loans and the interim financing open by sector in place. |
+| 3167 | 11 | `Node legendTotal(String label, double now, double then, boolean known, Formats.Unit unit)` | A total under a column of the key. |
+| 3180 | 17 | `VBox bySector(Bank bank, Bank.Sheet line, boolean known, Formats.Unit unit)` | The loans or the interim financing by sector, this month and a year ago - null for a line that does not open. |
+| 3199 | 62 | `String sheetSaid(Bank bank, Bank.Sheet line)` | Each line's sentence (the statement's said()s, Balance sheet 1029-1130): the key's (i)s and the statement's openings. |
 
-### its equity in parts (lines 3306-3376)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3309 | 60 | `VBox equityParts(Bank bank)` | ITS EQUITY IN PARTS: the city's preferred, paid in and retained, now and a year ago, on one scale; a part below nothing drawn leftward in the spent grey. |
-| 3371 | 5 | `private static Pieces.RankBar rank(double amount, double pos, double neg, String colour)` | A bar of the equity's parts on the card's one scale, kept: told its figures. |
-
-### the statement, under details (lines 3377-3495)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3380 | 101 | `VBox sheetStatement(Bank bank)` | The balance sheet as the page printed it until 0.7.33, verbatim (the spec's B1-B7, D15). |
-| 3483 | 3 | `VBox sheetLine(Bank bank, String label, Bank.Sheet line, boolean known, VBox detail, Formats.Unit unit)` | One line of the balance sheet, this month and a year ago, opening into its detail. |
-| 3487 | 3 | `VBox sheetLine(Bank bank, String label, Bank.Sheet line, boolean known, VBox detail, String word, Formats.Unit unit)` |  |
-| 3492 | 3 | `static VBox said(String text)` | A line's detail that is a sentence. |
-
-### LENDING (lines 3496-3578)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3514 | 44 | `void lendingPage(VBox page)` |  |
-| 3560 | 7 | `String stanceInfo(Bank bank)` | The capital-lets-it-lend note (Lending 1449), behind the tip of the figure that says it (UX22). |
-| 3569 | 9 | `private String[] stanceParts(Bank bank)` | The stance's word and its words: what the book's "IT LENDS" figure says and its tip (UX22; the stance row and its panel form are gone). |
-
-### the book (lines 3579-3645)
+### beside the sheet (lines 3262-3300)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3582 | 1 | **type** `record BookPart(String name, double amount, String colour)` | One borrower's part of the book (pure). |
-| 3585 | 17 | `List<BookPart> bookParts()` | THE BOOK by borrower (pure): the sheet's loan lines, the bonds among them, so they foot to Bank.getBook() (B3). |
-| 3610 | 35 | `VBox bookCard(Bank bank)` |  |
+| 3271 | 29 | `VBox besideTheSheet(Bank bank)` | BESIDE THE SHEET: the city's own deposits as one bar, what it has lent on them, and how big they are against the sheet. |
 
-### the borrowers (lines 3646-3697)
+### its equity in parts (lines 3301-3371)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3649 | 3 | **type** `record Borrower(String key, boolean shut, int blockedMonths, double rate, double spread, double owesBank, d...` | One business as its card shows it (pure: the probe reads them). |
-| 3654 | 21 | `List<Borrower> borrowers()` | The businesses the old table listed (Lending 1243): owing, shut out, set aside against, or written off this month. |
-| 3677 | 20 | `static String borrowersInfo()` | The businesses' note (Lending 1280): its short line on the section's head, and the whole behind its (i). |
+| 3304 | 60 | `VBox equityParts(Bank bank)` | ITS EQUITY IN PARTS: the city's preferred, paid in and retained, now and a year ago, on one scale; a part below nothing drawn leftward in the spent grey. |
+| 3366 | 5 | `private static Pieces.RankBar rank(double amount, double pos, double neg, String colour)` | A bar of the equity's parts on the card's one scale, kept: told its figures. |
 
-### who owes it, as rows (UX22; mockup 8 of study UX19C) (lines 3698-4157)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3719 | 12 | `List<Borrower> ordered(List<Borrower> owing)` | The borrowers in the order the player asked, the worst first by default: a business in stage 2, then one shut out, then the more it is leveraged. |
-| 3733 | 4 | `Borrower pickedBorrower(List<Borrower> rows)` | The borrower whose card is docked: the one picked while it is a row, else the first row. |
-| 3739 | 6 | `java.util.Set<String> stageTwo()` | The sectors whose borrowing is in stage 2, in the registry's order: what the map by credit stage lights. |
-| 3750 | 5 | `MapBuildings.Lit litSet()` | What Lending lights on the map while its switch is on and the page is in the panel (MapCards.pageSet()): the buildings of every borrower in stage 2, in amber, the sound ones not lit. |
-| 3757 | 4 | `List<String> creditLegend()` | The map's legend lines under its kinds (MapCards.toneLines()): which sectors are lit, and that the sound ones are not. |
-| 3763 | 1 | `boolean lendingOpen()` | Whether the commercial bank's Lending is the page open. |
-| 3766 | 3 | `static String leverageWords(double leverage)` | A business's leverage in its row: a figure too small for two decimals is "under 0.01×", as its bar draws it. |
-| 3771 | 3 | `static String leverageTone(double leverage)` | A business's leverage against the model's two lines: red at the default point, amber past the watch line, else no verdict. |
-| 3776 | 3 | `static String stageTone(Borrower b)` | A business's colour by its stage: red shut out, amber in stage 2, else the businesses'. |
-| 3781 | 14 | `List<Cell> lendingCells()` | The four figures at the head of Lending, worked out without drawing them (pure: the probe reads them): the book, what is set aside, the losses as a rate, and whether it lends. |
-| 3797 | 3 | `private Runnable[] lendingDoors()` | Where each of Lending's four goes. |
-| 3802 | 11 | `List<PanelPieces.Figure> lendingFigures()` | Lending's four in the panel: the cells as the panel's figures, each a door, the stance's whole sentence and its (i) behind "IT LENDS". |
-| 3815 | 12 | `HBox lendingStrip()` | Lending's four wide, as the status strip stands under the head of the bank's other pages. |
-| 3839 | 87 | `VBox borrowersSection(Bank bank)` | WHO OWES IT (UX22, mockup 8): a row a business, in the order the switch has - the worst first, by stage - each with its sector's icon, what it pays over prime, its leverage on a small bar with the model's two lines, w... |
-| 3928 | 9 | `private HBox tintRow()` | The switch that lights the map by credit stage, in the panel under the rows' head: on, it says which borrowers are lit. |
-| 3939 | 12 | `private Label tintSwitch()` | "Its buildings lit" (Icons.MAPTINT): the switch of the map by credit stage, amber while it is on; pressed it is on or off, the page drawn again. |
-| 3953 | 9 | `private static String borrowerSays(Borrower b)` | A borrower's sentence under its name: what its firms do, its bonds, how often it went under, how long it has been shut out. |
-| 3964 | 5 | `private static Label stageChip(Borrower b)` | A borrower's stage as its row says it: "shut" past the whole write-down, else "stage 2 · 99%" with the share of its firms past the line, or "stage 1". |
-| 3974 | 49 | `private HBox lendingRow(Borrower b, boolean first, boolean picked)` | One borrower as a row: its sector's icon, its name over what it says, what it pays and over prime, its leverage on a bar with the model's two lines (the watch line and the default point), what it owes over its stage. |
-| 4028 | 12 | `private static Label stageStep(String words, boolean on, String tone)` | One step of a stage's scale: its words in a box, lit in the stage's tone while the borrower is in it. |
-| 4047 | 39 | `VBox borrowerDock(Borrower b, boolean docked)` | A borrower's card as the dock shape has it (UX22, mockup 8): its owing, its price over prime, its leverage and its defaults as four figures; its stage on a scale of three steps - sound, past the line, shut out (the mo... |
-| 4088 | 44 | `VBox landlordsCard(Bank bank)` | THE LANDLORDS: their insured mortgages (Lending 1309-1344), part of what the businesses owe. |
-| 4134 | 4 | `private static void moneyLine(boolean narrow, VBox c, String label, double amount, String tone)` | A card's line of money: on the wide page always, in the panel only when it is something (UX12). |
-| 4144 | 13 | `VBox familiesCard(Bank bank)` | THE FAMILIES: what they owe in all (Lending 1347-1369) and, since HO1, what of it is on their homes and insured, shown while they owe or something is set aside. |
-
-### THE CARD AND THE MORTGAGE BOOKS (HO5; docs/studies/spec-credit-housing.md 7, HO3's row) (lines 4158-4257)
+### the statement, under details (lines 3372-3490)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4177 | 5 | `static boolean cardBookShows(HousingView.Credit k)` | The families' cards draw while the book, what is late or set aside, or the month's drawing, repaying or discharge is something (REV-HO5). |
-| 4187 | 6 | `static boolean mortgageBookShows(HousingView.Credit k, HousingView.Owning o)` | ...and the families' mortgages while the book, what the owners or the cohorts owe, the arrears, or the month's lending, repaying, interest, loss, claim or default sales are something; owners who owe nothing on their h... |
-| 4195 | 7 | `private static void wordsLine(boolean narrow, VBox c, String label, boolean shown, String value, String tone)` | A card's line of words: on the wide page always, in the panel only when `shown` (UX12). |
-| 4204 | 17 | `VBox cardBookCard(HousingView.Homes h)` | THE FAMILIES' CARDS: what they owe on the card, its rate under the cap, what is late, set aside, drawn and repaid, and what was discharged. |
-| 4226 | 31 | `VBox mortgageBookCard(HousingView.Homes h)` | THE FAMILIES' MORTGAGES: what they owe on their homes, insured and not, who owes it, its rate and a new loan's, the loan to value, the homes behind, the month's lending and what the defaults cost. |
+| 3375 | 101 | `VBox sheetStatement(Bank bank)` | The balance sheet as the page printed it until 0.7.33, verbatim (the spec's B1-B7, D15). |
+| 3478 | 3 | `VBox sheetLine(Bank bank, String label, Bank.Sheet line, boolean known, VBox detail, Formats.Unit unit)` | One line of the balance sheet, this month and a year ago, opening into its detail. |
+| 3482 | 3 | `VBox sheetLine(Bank bank, String label, Bank.Sheet line, boolean known, VBox detail, String word, Formats.Unit unit)` |  |
+| 3487 | 3 | `static VBox said(String text)` | A line's detail that is a sentence. |
 
-### THE LOANS THE BANK SOLD (LP1; docs/studies/spec-credit-housing.md 2.5) (lines 4258-4323)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4271 | 6 | `static boolean soldLoansShow(Bank bank)` | The card of the loans sold draws while the buyers are owed something, or the month has a sale, servicing, interest passed on or a loss the buyers bore (LP1). |
-| 4279 | 6 | `static String buyersSay(LoanPackage.Book sold, LoanPackage.Kind kind, String loans)` | What the card says of a kind whose buyers stay away (appetite 0), or take less of what the bank offers (under 1); null where they take all. |
-| 4287 | 21 | `VBox soldLoansCard(Bank bank)` | THE LOANS THE BANK SOLD: what the buyers are still owed, by kind and by buyer, and the month's sales, gain, servicing, interest passed on and losses borne. |
-| 4310 | 13 | `VBox carryCard(Bank bank)` | THE CARRY TRADE: what foreigners have borrowed here to hold abroad (the Overview's rung, Balance sheet's line). |
-
-### set aside, written off (lines 4324-4360)
+### LENDING (lines 3491-3573)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4326 | 19 | `VBox setAsideCard(Bank bank)` |  |
-| 4349 | 11 | `VBox writtenOffCard(Bank bank)` |  |
+| 3509 | 44 | `void lendingPage(VBox page)` |  |
+| 3555 | 7 | `String stanceInfo(Bank bank)` | The capital-lets-it-lend note (Lending 1449), behind the tip of the figure that says it (UX22). |
+| 3564 | 9 | `private String[] stanceParts(Bank bank)` | The stance's word and its words: what the book's "IT LENDS" figure says and its tip (UX22; the stance row and its panel form are gone). |
 
-### how the next loan is priced (lines 4361-4436)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4364 | 20 | `String pricingInfo(Bank bank)` | Prime's note and the quotes' note (Lending 1470, 1515), behind HOW THE NEXT LOAN IS PRICED's (i). |
-| 4386 | 9 | `private static HBox swatchLine(String colour, String name, String figure)` | A line of a panel card's key: the swatch of a part, its name at the left and its figure at the right (UX12). |
-| 4397 | 39 | `VBox pricingCard(Bank bank)` | HOW THE NEXT LOAN IS PRICED: prime as its four parts, each named, then a row a borrower. |
-
-### the tables, under details (lines 4437-4731)
+### the book (lines 3574-3640)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4444 | 236 | `VBox lendingTables(Bank bank)` | The old page's tables and lines, verbatim (the spec's N2, N6, N7, N9, N11; D15), with B9's fix - the businesses' first column is what each owes THE BANK - and B2's: no green or amber on what is not a verdict. |
-| 4682 | 12 | `static String bookName(Bank.Book book)` | What the weight table calls each book. |
-| 4696 | 35 | `VBox bondsHeld(Bank bank)` | THE BUSINESSES' BONDS IT HOLDS (0.7.12), verbatim, under their own fold - the Overview's bond rungs open it. |
+| 3577 | 1 | **type** `record BookPart(String name, double amount, String colour)` | One borrower's part of the book (pure). |
+| 3580 | 17 | `List<BookPart> bookParts()` | THE BOOK by borrower (pure): the sheet's loan lines, the bonds among them, so they foot to Bank.getBook() (B3). |
+| 3605 | 35 | `VBox bookCard(Bank bank)` |  |
 
-### FUNDING (lines 4732-4897)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4750 | 23 | `void fundingPage(VBox page)` |  |
-| 4780 | 2 | **type** `record FundingBars(List<Segment> banked, List<Tick> bankedTicks, List<Segment> funds, String bankedWords, S...` | The two bars worked out without drawing them (pure: the probe reads them). |
-| 4784 | 38 | `FundingBars fundingBars()` | WHAT THE CITY HAS BANKED and WHAT FUNDS ITS BOOK (pure), each on its own scale. |
-| 4824 | 38 | `VBox fundingHero(Bank bank, Bank.Ladder l)` | The hero: the two bars, each with its words at the left and its key under it. |
-| 4864 | 3 | `private HBox ownUnder(Bank bank)` | The legend's line of a capital under nothing, in red. |
-| 4869 | 11 | `private HBox foreignLine(Bank bank)` | The money from abroad in its funding, in the model's own tone (Danger.foreignFunding) with a door to Trade's reserves: the line that replaces the amber card (UX12). |
-| 4882 | 3 | `static HBox fundingRow(String words, Node bar)` | One of the hero's rows: its words in a column at the left, the bar taking the rest. |
-| 4887 | 10 | `static HBox fundingRow(String words, Node bar, double wide)` | ...with the column `wide` px (the panel's is narrower). |
-
-### the three cards (lines 4898-5035)
+### the borrowers (lines 3641-3692)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4901 | 6 | `static String saversShareInfo()` | What savers are paid's note (Funding 1712). |
-| 4909 | 33 | `VBox saversCard(Bank bank, Bank.Ladder l)` | SAVERS: the policy rate, the share its funding asks it to pass on, the rate it chose and what it paid - a ladder of four - and what that paid this month. |
-| 4944 | 5 | `static VBox saversStep(String what, String figure, String under)` | One step of the savers' ladder: its words over its figure. |
-| 4951 | 16 | `VBox centralBankCard(Bank bank, Bank.Ladder l)` | THE CENTRAL BANK: its reserves there and what they earned, and what it borrowed overnight and what that cost - red while it borrows. |
-| 4969 | 23 | `private VBox centralBankPanel(Bank bank, Bank.Ladder l)` | THE CENTRAL BANK in the panel (UX12): the two rates always, the lines of what it holds or borrowed there when they are something, and one line when there is nothing at all. |
-| 4994 | 32 | `VBox canCarryCard(Bank bank)` | WHAT IT CAN CARRY: what its capital carries and what its deposits carry on one scale, the tighter marked BINDS, its weighed book against them, and how full that is. |
-| 5028 | 7 | `static VBox carryLine(String words, double amount, double scale, boolean binds, List<Tick> ticks)` | One of what it can carry's two bars: its words, the bar on the card's scale with the book's weight ticked, and BINDS on the tighter. |
+| 3644 | 3 | **type** `record Borrower(String key, boolean shut, int blockedMonths, double rate, double spread, double owesBank, d...` | One business as its card shows it (pure: the probe reads them). |
+| 3649 | 21 | `List<Borrower> borrowers()` | The businesses the old table listed (Lending 1243): owing, shut out, set aside against, or written off this month. |
+| 3672 | 20 | `static String borrowersInfo()` | The businesses' note (Lending 1280): its short line on the section's head, and the whole behind its (i). |
 
-### the branches (lines 5036-5173)
+### who owes it, as rows (UX22; mockup 8 of study UX19C) (lines 3693-4152)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5039 | 1 | **type** `record Verdict(String words, String tone, boolean build)` | The branch verdict worked out without drawing it (pure: the probe reads it, BankCheck asserts the planner it reads). |
-| 5048 | 8 | `Verdict branchVerdict()` | WOULD ANOTHER ONE PAY? |
-| 5058 | 14 | `String branchesInfo()` | The branches' notes (Funding 1801, 1848): a branch's cost, and the test run the other way. |
-| 5080 | 83 | `VBox branchesCard(Bank bank)` | ITS BRANCHES, BY THEIR CUSTOMERS (0.7.19) as a card: the customers a branch against what one serves as a ring; a branch's fees against what one past the first costs; the two questions, the investors' verdict, whether ... |
-| 5165 | 8 | `static HBox question(String words, boolean yes)` | One of the branch questions: a tick or a cross, and the words. |
+| 3714 | 12 | `List<Borrower> ordered(List<Borrower> owing)` | The borrowers in the order the player asked, the worst first by default: a business in stage 2, then one shut out, then the more it is leveraged. |
+| 3728 | 4 | `Borrower pickedBorrower(List<Borrower> rows)` | The borrower whose card is docked: the one picked while it is a row, else the first row. |
+| 3734 | 6 | `java.util.Set<String> stageTwo()` | The sectors whose borrowing is in stage 2, in the registry's order: what the map by credit stage lights. |
+| 3745 | 5 | `MapBuildings.Lit litSet()` | What Lending lights on the map while its switch is on and the page is in the panel (MapCards.pageSet()): the buildings of every borrower in stage 2, in amber, the sound ones not lit. |
+| 3752 | 4 | `List<String> creditLegend()` | The map's legend lines under its kinds (MapCards.toneLines()): which sectors are lit, and that the sound ones are not. |
+| 3758 | 1 | `boolean lendingOpen()` | Whether the commercial bank's Lending is the page open. |
+| 3761 | 3 | `static String leverageWords(double leverage)` | A business's leverage in its row: a figure too small for two decimals is "under 0.01×", as its bar draws it. |
+| 3766 | 3 | `static String leverageTone(double leverage)` | A business's leverage against the model's two lines: red at the default point, amber past the watch line, else no verdict. |
+| 3771 | 3 | `static String stageTone(Borrower b)` | A business's colour by its stage: red shut out, amber in stage 2, else the businesses'. |
+| 3776 | 14 | `List<Cell> lendingCells()` | The four figures at the head of Lending, worked out without drawing them (pure: the probe reads them): the book, what is set aside, the losses as a rate, and whether it lends. |
+| 3792 | 3 | `private Runnable[] lendingDoors()` | Where each of Lending's four goes. |
+| 3797 | 11 | `List<PanelPieces.Figure> lendingFigures()` | Lending's four in the panel: the cells as the panel's figures, each a door, the stance's whole sentence and its (i) behind "IT LENDS". |
+| 3810 | 12 | `HBox lendingStrip()` | Lending's four wide, as the status strip stands under the head of the bank's other pages. |
+| 3834 | 87 | `VBox borrowersSection(Bank bank)` | WHO OWES IT (UX22, mockup 8): a row a business, in the order the switch has - the worst first, by stage - each with its sector's icon, what it pays over prime, its leverage on a small bar with the model's two lines, w... |
+| 3923 | 9 | `private HBox tintRow()` | The switch that lights the map by credit stage, in the panel under the rows' head: on, it says which borrowers are lit. |
+| 3934 | 12 | `private Label tintSwitch()` | "Its buildings lit" (Icons.MAPTINT): the switch of the map by credit stage, amber while it is on; pressed it is on or off, the page drawn again. |
+| 3948 | 9 | `private static String borrowerSays(Borrower b)` | A borrower's sentence under its name: what its firms do, its bonds, how often it went under, how long it has been shut out. |
+| 3959 | 5 | `private static Label stageChip(Borrower b)` | A borrower's stage as its row says it: "shut" past the whole write-down, else "stage 2 · 99%" with the share of its firms past the line, or "stage 1". |
+| 3969 | 49 | `private HBox lendingRow(Borrower b, boolean first, boolean picked)` | One borrower as a row: its sector's icon, its name over what it says, what it pays and over prime, its leverage on a bar with the model's two lines (the watch line and the default point), what it owes over its stage. |
+| 4023 | 12 | `private static Label stageStep(String words, boolean on, String tone)` | One step of a stage's scale: its words in a box, lit in the stage's tone while the borrower is in it. |
+| 4042 | 39 | `VBox borrowerDock(Borrower b, boolean docked)` | A borrower's card as the dock shape has it (UX22, mockup 8): its owing, its price over prime, its leverage and its defaults as four figures; its stage on a scale of three steps - sound, past the line, shut out (the mo... |
+| 4083 | 44 | `VBox landlordsCard(Bank bank)` | THE LANDLORDS: their insured mortgages (Lending 1309-1344), part of what the businesses owe. |
+| 4129 | 4 | `private static void moneyLine(boolean narrow, VBox c, String label, double amount, String tone)` | A card's line of money: on the wide page always, in the panel only when it is something (UX12). |
+| 4139 | 13 | `VBox familiesCard(Bank bank)` | THE FAMILIES: what they owe in all (Lending 1347-1369) and, since HO1, what of it is on their homes and insured, shown while they owe or something is set aside. |
 
-### the lines, under details (lines 5174-5299)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5177 | 122 | `VBox fundingLines(Bank bank, Bank.Ladder l)` | The Funding page's lines as it printed them until 0.7.33, verbatim (the spec's F1-F7), with B2's colours and B6's verdict. |
-
-### CAPITAL & OWNERS (lines 5300-5548)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5321 | 33 | `VBox capitalPart(Bank bank)` | Its capital and its owners, the third part of Its books' Picture (UX22, mockup 11): both ratios on their bands, what it does with its profit and how its equity moved, then - on the wide page, in its own column - its o... |
-| 5356 | 6 | `private HBox stakeRow()` | The city's stake in the bank as a line: a chip, what it is and its (i) (Capital 2002). |
-| 5367 | 79 | `VBox ownersDock(Bank bank)` | ITS OWNERS docked beside the panel (UX22, mockup 11; a card of Capital & owners in the panel until then): who holds the shares, the market as figures in two rows, the price chart at the card's width, and the city's st... |
-| 5451 | 24 | `VBox sharePriceCard()` | WHAT A SHARE HAS BEEN WORTH, on the panel's page under the capital (UX22): the quote against what the register reckons, and the way to the order book. |
-| 5483 | 4 | `static String bandInfo()` | The band's note (Capital 1896). |
-| 5489 | 8 | `static String leverageInfo(Bank bank)` | The leverage measure's note (Capital 1910). |
-| 5499 | 28 | `Gauge measureGauge(boolean leverage)` | One of the two gauges, worked out without drawing it (pure: the probe reads them): the risk-weighted ratio, or the leverage ratio when `leverage`. |
-| 5529 | 19 | `VBox gaugeCard(Bank bank, boolean leverage)` | A gauge's card: its caption with BINDS on the larger requirement, the ratio, the bar in its band, the key, what it is of, and why the target is where it is. |
-
-### payout, and how its equity moved (lines 5549-5643)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5552 | 9 | `static String payoutInfo()` | The payout rule (Capital 1948). |
-| 5563 | 18 | `VBox payoutCard(Bank bank)` | PAYOUT: its decision; last month's profit after tax with what it paid and bought back on it; what it held over its target and the top; the year's. |
-| 5587 | 30 | `List<Step> equitySteps()` | HOW ITS EQUITY MOVED, worked out without drawing it (pure): each cause as a step, at nothing left off, "Not accounted for" always. |
-| 5621 | 22 | `VBox equityMovedCard(Bank bank)` |  |
-
-### rescues, and the city's preferred (lines 5644-5757)
+### THE CARD AND THE MORTGAGE BOOKS (HO5; docs/studies/spec-credit-housing.md 7, HO3's row) (lines 4153-4252)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5652 | 5 | `VBox rescuesCard(Bank bank)` |  |
-| 5662 | 8 | `VBox recordDock(Bank bank)` | ITS RECORD docked beside the panel (UX22, mockup 11; the rescues' card of Capital & owners in the panel until then): what it has been rescued for, with the month's decision, and the resolutions, as the wide page's res... |
-| 5672 | 29 | `private List<Node> rescueLines(Bank bank, boolean narrow)` | The rescues' lines, for the card and the dock: times it has failed, what the city paid, what its creditors absorbed and the last five resolutions. |
-| 5703 | 6 | `Label bankDecisionChip()` | The bank's first decision this month, in the order they were made - a rescue, the preferred offer - as a chip (the spec's section 5), or null. |
-| 5711 | 5 | `static boolean preferredHasHistory(Bank bank)` | Whether the city's preferred has any history to show. |
-| 5718 | 8 | `static String preferredInfo()` | The preferred's note (Capital 2046). |
-| 5727 | 30 | `VBox preferredCard(Bank bank)` |  |
+| 4172 | 5 | `static boolean cardBookShows(HousingView.Credit k)` | The families' cards draw while the book, what is late or set aside, or the month's drawing, repaying or discharge is something (REV-HO5). |
+| 4182 | 6 | `static boolean mortgageBookShows(HousingView.Credit k, HousingView.Owning o)` | ...and the families' mortgages while the book, what the owners or the cohorts owe, the arrears, or the month's lending, repaying, interest, loss, claim or default sales are something; owners who owe nothing on their h... |
+| 4190 | 7 | `private static void wordsLine(boolean narrow, VBox c, String label, boolean shown, String value, String tone)` | A card's line of words: on the wide page always, in the panel only when `shown` (UX12). |
+| 4199 | 17 | `VBox cardBookCard(HousingView.Homes h)` | THE FAMILIES' CARDS: what they owe on the card, its rate under the cap, what is late, set aside, drawn and repaid, and what was discharged. |
+| 4221 | 31 | `VBox mortgageBookCard(HousingView.Homes h)` | THE FAMILIES' MORTGAGES: what they owe on their homes, insured and not, who owes it, its rate and a new loan's, the loan to value, the homes behind, the month's lending and what the defaults cost. |
 
-### the lines, under details (lines 5758-5899)
+### THE LOANS THE BANK SOLD (LP1; docs/studies/spec-credit-housing.md 2.5) (lines 4253-4318)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5761 | 132 | `VBox capitalLines(Bank bank)` | The Capital & owners page's lines as it printed them until 0.7.33, verbatim (the spec's C1-C8), with B2's colours. |
-| 5895 | 4 | `void moved(VBox column, String label, double amount)` | One cause of the equity's movement, printed only when it moved it - plain since 0.7.33 (B2: it was green in and amber out). |
+| 4266 | 6 | `static boolean soldLoansShow(Bank bank)` | The card of the loans sold draws while the buyers are owed something, or the month has a sale, servicing, interest passed on or a loss the buyers bore (LP1). |
+| 4274 | 6 | `static String buyersSay(LoanPackage.Book sold, LoanPackage.Kind kind, String loans)` | What the card says of a kind whose buyers stay away (appetite 0), or take less of what the bank offers (under 1); null where they take all. |
+| 4282 | 21 | `VBox soldLoansCard(Bank bank)` | THE LOANS THE BANK SOLD: what the buyers are still owed, by kind and by buyer, and the month's sales, gain, servicing, interest passed on and losses borne. |
+| 4305 | 13 | `VBox carryCard(Bank bank)` | THE CARRY TRADE: what foreigners have borrowed here to hold abroad (the Overview's rung, Balance sheet's line). |
 
-### THE RESCUE, WHEREVER THE PLAYER IS LOOKING. (lines 5900-5963)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5925 | 33 | `VBox bankRescue()` |  |
-| 5960 | 3 | `static VBox rescueFigure(String caption, String value, String tone)` | One of the rescue's four figures: its caption over it. |
-
-### THE BANK ASKS FOR PREFERRED (0.7.14) (lines 5964-6079)
+### set aside, written off (lines 4319-4355)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5980 | 99 | `VBox preferredOffer()` |  |
+| 4321 | 19 | `VBox setAsideCard(Bank bank)` |  |
+| 4344 | 11 | `VBox writtenOffCard(Bank bank)` |  |
 
-### HISTORY (lines 6080-6286)
+### how the next loan is priced (lines 4356-4431)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6113 | 117 | `void historyPage(VBox page)` |  |
-| 6232 | 4 | `TimeChart.Line percentLine(HistorySave h, String key, String name, String colour)` | A line of a History series in per cent, read out as a rate. |
-| 6238 | 4 | `TimeChart.Line moneyLine(HistorySave h, String key, String name, String colour)` | ...in money. |
-| 6244 | 6 | `static TimeChart.Line flatLine(HistorySave h, String key, String name, double level, String colour, String unit)` | A reference line at one level for every month: what its owners want, the 100% line. |
-| 6256 | 9 | `TimeChart chart(HistorySave h, List<TimeChart.Line> lines, String unit, List<YearBook.Band> bands, List<ChartModel.Flag> flags,...` | One of the charts, on the tab's window (it follows `leader` when there is one), without controls. |
-| 6267 | 18 | `VBox smallCard(String title, String info, String unit, TimeChart leader, HistorySave h, List<YearBook.Band> bands, List<TimeCha...` | A small chart's card: its title and (i), the chart following the rates' window, its key, and its statistics as chips - made in the card's own scope, which is keyed by its title. |
+| 4359 | 20 | `String pricingInfo(Bank bank)` | Prime's note and the quotes' note (Lending 1470, 1515), behind HOW THE NEXT LOAN IS PRICED's (i). |
+| 4381 | 9 | `private static HBox swatchLine(String colour, String name, String figure)` | A line of a panel card's key: the swatch of a part, its name at the left and its figure at the right (UX12). |
+| 4392 | 39 | `VBox pricingCard(Bank bank)` | HOW THE NEXT LOAN IS PRICED: prime as its four parts, each named, then a row a borrower. |
+
+### the tables, under details (lines 4432-4726)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4439 | 236 | `VBox lendingTables(Bank bank)` | The old page's tables and lines, verbatim (the spec's N2, N6, N7, N9, N11; D15), with B9's fix - the businesses' first column is what each owes THE BANK - and B2's: no green or amber on what is not a verdict. |
+| 4677 | 12 | `static String bookName(Bank.Book book)` | What the weight table calls each book. |
+| 4691 | 35 | `VBox bondsHeld(Bank bank)` | THE BUSINESSES' BONDS IT HOLDS (0.7.12), verbatim, under their own fold - the Overview's bond rungs open it. |
+
+### FUNDING (lines 4727-4892)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4745 | 23 | `void fundingPage(VBox page)` |  |
+| 4775 | 2 | **type** `record FundingBars(List<Segment> banked, List<Tick> bankedTicks, List<Segment> funds, String bankedWords, S...` | The two bars worked out without drawing them (pure: the probe reads them). |
+| 4779 | 38 | `FundingBars fundingBars()` | WHAT THE CITY HAS BANKED and WHAT FUNDS ITS BOOK (pure), each on its own scale. |
+| 4819 | 38 | `VBox fundingHero(Bank bank, Bank.Ladder l)` | The hero: the two bars, each with its words at the left and its key under it. |
+| 4859 | 3 | `private HBox ownUnder(Bank bank)` | The legend's line of a capital under nothing, in red. |
+| 4864 | 11 | `private HBox foreignLine(Bank bank)` | The money from abroad in its funding, in the model's own tone (Danger.foreignFunding) with a door to Trade's reserves: the line that replaces the amber card (UX12). |
+| 4877 | 3 | `static HBox fundingRow(String words, Node bar)` | One of the hero's rows: its words in a column at the left, the bar taking the rest. |
+| 4882 | 10 | `static HBox fundingRow(String words, Node bar, double wide)` | ...with the column `wide` px (the panel's is narrower). |
+
+### the three cards (lines 4893-5030)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4896 | 6 | `static String saversShareInfo()` | What savers are paid's note (Funding 1712). |
+| 4904 | 33 | `VBox saversCard(Bank bank, Bank.Ladder l)` | SAVERS: the policy rate, the share its funding asks it to pass on, the rate it chose and what it paid - a ladder of four - and what that paid this month. |
+| 4939 | 5 | `static VBox saversStep(String what, String figure, String under)` | One step of the savers' ladder: its words over its figure. |
+| 4946 | 16 | `VBox centralBankCard(Bank bank, Bank.Ladder l)` | THE CENTRAL BANK: its reserves there and what they earned, and what it borrowed overnight and what that cost - red while it borrows. |
+| 4964 | 23 | `private VBox centralBankPanel(Bank bank, Bank.Ladder l)` | THE CENTRAL BANK in the panel (UX12): the two rates always, the lines of what it holds or borrowed there when they are something, and one line when there is nothing at all. |
+| 4989 | 32 | `VBox canCarryCard(Bank bank)` | WHAT IT CAN CARRY: what its capital carries and what its deposits carry on one scale, the tighter marked BINDS, its weighed book against them, and how full that is. |
+| 5023 | 7 | `static VBox carryLine(String words, double amount, double scale, boolean binds, List<Tick> ticks)` | One of what it can carry's two bars: its words, the bar on the card's scale with the book's weight ticked, and BINDS on the tighter. |
+
+### the branches (lines 5031-5168)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5034 | 1 | **type** `record Verdict(String words, String tone, boolean build)` | The branch verdict worked out without drawing it (pure: the probe reads it, BankCheck asserts the planner it reads). |
+| 5043 | 8 | `Verdict branchVerdict()` | WOULD ANOTHER ONE PAY? |
+| 5053 | 14 | `String branchesInfo()` | The branches' notes (Funding 1801, 1848): a branch's cost, and the test run the other way. |
+| 5075 | 83 | `VBox branchesCard(Bank bank)` | ITS BRANCHES, BY THEIR CUSTOMERS (0.7.19) as a card: the customers a branch against what one serves as a ring; a branch's fees against what one past the first costs; the two questions, the investors' verdict, whether ... |
+| 5160 | 8 | `static HBox question(String words, boolean yes)` | One of the branch questions: a tick or a cross, and the words. |
+
+### the lines, under details (lines 5169-5294)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5172 | 122 | `VBox fundingLines(Bank bank, Bank.Ladder l)` | The Funding page's lines as it printed them until 0.7.33, verbatim (the spec's F1-F7), with B2's colours and B6's verdict. |
+
+### CAPITAL & OWNERS (lines 5295-5543)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5316 | 33 | `VBox capitalPart(Bank bank)` | Its capital and its owners, the third part of Its books' Picture (UX22, mockup 11): both ratios on their bands, what it does with its profit and how its equity moved, then - on the wide page, in its own column - its o... |
+| 5351 | 6 | `private HBox stakeRow()` | The city's stake in the bank as a line: a chip, what it is and its (i) (Capital 2002). |
+| 5362 | 79 | `VBox ownersDock(Bank bank)` | ITS OWNERS docked beside the panel (UX22, mockup 11; a card of Capital & owners in the panel until then): who holds the shares, the market as figures in two rows, the price chart at the card's width, and the city's st... |
+| 5446 | 24 | `VBox sharePriceCard()` | WHAT A SHARE HAS BEEN WORTH, on the panel's page under the capital (UX22): the quote against what the register reckons, and the way to the order book. |
+| 5478 | 4 | `static String bandInfo()` | The band's note (Capital 1896). |
+| 5484 | 8 | `static String leverageInfo(Bank bank)` | The leverage measure's note (Capital 1910). |
+| 5494 | 28 | `Gauge measureGauge(boolean leverage)` | One of the two gauges, worked out without drawing it (pure: the probe reads them): the risk-weighted ratio, or the leverage ratio when `leverage`. |
+| 5524 | 19 | `VBox gaugeCard(Bank bank, boolean leverage)` | A gauge's card: its caption with BINDS on the larger requirement, the ratio, the bar in its band, the key, what it is of, and why the target is where it is. |
+
+### payout, and how its equity moved (lines 5544-5638)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5547 | 9 | `static String payoutInfo()` | The payout rule (Capital 1948). |
+| 5558 | 18 | `VBox payoutCard(Bank bank)` | PAYOUT: its decision; last month's profit after tax with what it paid and bought back on it; what it held over its target and the top; the year's. |
+| 5582 | 30 | `List<Step> equitySteps()` | HOW ITS EQUITY MOVED, worked out without drawing it (pure): each cause as a step, at nothing left off, "Not accounted for" always. |
+| 5616 | 22 | `VBox equityMovedCard(Bank bank)` |  |
+
+### rescues, and the city's preferred (lines 5639-5752)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5647 | 5 | `VBox rescuesCard(Bank bank)` |  |
+| 5657 | 8 | `VBox recordDock(Bank bank)` | ITS RECORD docked beside the panel (UX22, mockup 11; the rescues' card of Capital & owners in the panel until then): what it has been rescued for, with the month's decision, and the resolutions, as the wide page's res... |
+| 5667 | 29 | `private List<Node> rescueLines(Bank bank, boolean narrow)` | The rescues' lines, for the card and the dock: times it has failed, what the city paid, what its creditors absorbed and the last five resolutions. |
+| 5698 | 6 | `Label bankDecisionChip()` | The bank's first decision this month, in the order they were made - a rescue, the preferred offer - as a chip (the spec's section 5), or null. |
+| 5706 | 5 | `static boolean preferredHasHistory(Bank bank)` | Whether the city's preferred has any history to show. |
+| 5713 | 8 | `static String preferredInfo()` | The preferred's note (Capital 2046). |
+| 5722 | 30 | `VBox preferredCard(Bank bank)` |  |
+
+### the lines, under details (lines 5753-5894)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5756 | 132 | `VBox capitalLines(Bank bank)` | The Capital & owners page's lines as it printed them until 0.7.33, verbatim (the spec's C1-C8), with B2's colours. |
+| 5890 | 4 | `void moved(VBox column, String label, double amount)` | One cause of the equity's movement, printed only when it moved it - plain since 0.7.33 (B2: it was green in and amber out). |
+
+### THE RESCUE, WHEREVER THE PLAYER IS LOOKING. (lines 5895-5958)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5920 | 33 | `VBox bankRescue()` |  |
+| 5955 | 3 | `static VBox rescueFigure(String caption, String value, String tone)` | One of the rescue's four figures: its caption over it. |
+
+### THE BANK ASKS FOR PREFERRED (0.7.14) (lines 5959-6074)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5975 | 99 | `VBox preferredOffer()` |  |
+
+### HISTORY (lines 6075-6281)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6108 | 117 | `void historyPage(VBox page)` |  |
+| 6227 | 4 | `TimeChart.Line percentLine(HistorySave h, String key, String name, String colour)` | A line of a History series in per cent, read out as a rate. |
+| 6233 | 4 | `TimeChart.Line moneyLine(HistorySave h, String key, String name, String colour)` | ...in money. |
+| 6239 | 6 | `static TimeChart.Line flatLine(HistorySave h, String key, String name, double level, String colour, String unit)` | A reference line at one level for every month: what its owners want, the 100% line. |
+| 6251 | 9 | `TimeChart chart(HistorySave h, List<TimeChart.Line> lines, String unit, List<YearBook.Band> bands, List<ChartModel.Flag> flags,...` | One of the charts, on the tab's window (it follows `leader` when there is one), without controls. |
+| 6262 | 18 | `VBox smallCard(String title, String info, String unit, TimeChart leader, HistorySave h, List<YearBook.Band> bands, List<TimeCha...` | A small chart's card: its title and (i), the chart following the rates' window, its key, and its statistics as chips - made in the card's own scope, which is keyed by its title. |
 

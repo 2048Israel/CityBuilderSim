@@ -54,7 +54,7 @@
 
 **Uses:** [HousingChoice](HousingChoice.md) (65), [PartnerTrade](PartnerTrade.md) (52), [Game](Game.md) (45), [TradeLanes](TradeLanes.md) (32), [LongPlaytest](LongPlaytest.md) (18), [Equity](Equity.md) (17), [HousingInventory](HousingInventory.md) (13), [HouseholdBalance](HouseholdBalance.md) (11), [Household](Household.md) (8), [Sector](Sector.md) (8), [CityCalendar](CityCalendar.md) (8), [Good](Good.md) (7), [ExchangeCheck](ExchangeCheck.md) (7), [Motoring](Motoring.md) (6), [Denomination](Denomination.md) (6), [Nations](Nations.md) (6), [WorldData](WorldData.md) (5), [GameFiles](GameFiles.md) (4), [WorldMarket](WorldMarket.md) (4), [Founding](Founding.md) (3), [PriceLevel](PriceLevel.md) (3), [FamilyStructure](FamilyStructure.md) (2), [PayTier](PayTier.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [WorkingHousehold](WorkingHousehold.md) (2), [TaxPolicy](TaxPolicy.md) (2), [Currency](Currency.md) (2), [Sectors](Sectors.md) (2), [ReformPayments](ReformPayments.md) (2), [ReformFields](ReformFields.md) (2)... and 11 more
 
-**Used by (7):** [FinancialOwnerFinding](FinancialOwnerFinding.md), [PackageCheck](PackageCheck.md), [ReformFields](ReformFields.md), [ReformFlowTwin](ReformFlowTwin.md), [ReformPayments](ReformPayments.md), [ReformTwin](ReformTwin.md), [ScaleCheck](ScaleCheck.md)
+**Used by (8):** [FinancialOwnerFinding](FinancialOwnerFinding.md), [PackageCheck](PackageCheck.md), [ReformFields](ReformFields.md), [ReformFlowTwin](ReformFlowTwin.md), [ReformPanelTwin](ReformPanelTwin.md), [ReformPayments](ReformPayments.md), [ReformTwin](ReformTwin.md), [ScaleCheck](ScaleCheck.md)
 
 ## Sections
 

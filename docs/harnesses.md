@@ -2,7 +2,7 @@
 
 Generated 2026-12-15 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 41,362 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 41,366 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -31,6 +31,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BankRulesPane](map/BankRulesPane.md) | **none** |
 | [BankScreen](map/BankScreen.md) | **none** |
 | [BankSheetFlow](map/BankSheetFlow.md) | MoneyPagesCheck, SankeyCheck |
+| [BankView](map/BankView.md) | **none** |
 | [BoatSchedule](map/BoatSchedule.md) | FreightViewCheck, LongPlaytest, MapCheck, PartnerCallsCheck, PortCheck, QuayCraneCheck, ReadPathCheck |
 | [BondFaces](map/BondFaces.md) | BondFacesCheck |
 | [BondMarket](map/BondMarket.md) | BankFailureCheck, BondCheck, BorrowCheck, CapitalGainsCheck, CurveCheck, FinancesPanelCheck, FundCheck, FundLedgerCheck, HoldersCheck, IssueCapCheck, KeptCheck, LandCheck, LargeExposureCheck, LongPlaytest, MapCheck, MoneyPagesCheck, MortgageCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, StepsCheck |
@@ -130,7 +131,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [DemoCap](map/DemoCap.md) | DemoCapCheck |
 | [DemoEndScreen](map/DemoEndScreen.md) | **none** |
 | [DemolitionLog](map/DemolitionLog.md) | BuildingStackCheck, CalendarCheck, HouseholdCheck, MoneyWordsCheck, MortgageCheck |
-| [Denomination](map/Denomination.md) | DenominationCheck, FundLedgerCheck, MoneyPagesCheck, NewGameCheck, SaveFileCheck, StepsCheck, VaultMoneysCheck |
+| [Denomination](map/Denomination.md) | DenominationCheck, FundLedgerCheck, MoneyPagesCheck, NewGameCheck, SaveFileCheck, SectorsViewCheck, StepsCheck, VaultMoneysCheck |
 | [Deposit](map/Deposit.md) | BuildCardCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, ForestryCheck, GoldMiningCheck, GroundInputCheck, HistoricalRecipeCheck, IndustryViewCheck, LandCheck, LandmassCheck, LicenceFeesCheck, MapCheck, MapWaitCheck, MaterialsCheck, MiningCheck, OilCheck, PowerDrawCheck, QuarryingCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, SaveFileCheck, SulphideLeachCheck, WellCheck, WorldCheck |
 | [DepositMarks](map/DepositMarks.md) | MapCheck, MapHooksCheck, MapWaitCheck |
 | [Dials](map/Dials.md) | ResearchPreviewCheck |
@@ -237,7 +238,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Household](map/Household.md) | AshbourneCheck, AuctionCheck, BankCheck, BasketYearCheck, BondCheck, BondFacesCheck, BusinessServicesCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CreditCrunchCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, FloatLinkCheck, Forms1900Check, FundCheck, FundLedgerCheck, GroceryCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRowsCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdStageCheck, HousingMarketCheck, HousingViewCheck, InvestCheck, IssueCapCheck, KeptCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PolicyOpenCheck, PrizeCheck, RES5Check, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck |
 | [HouseholdAccounts](map/HouseholdAccounts.md) | BankCheck, EducationCheck, Forms1900Check, HealthCheck, HomeMarketCheck, HomePowerCheck, HouseholdCheck, HousingCheck, HousingMarketCheck, HousingViewCheck, KeptCheck, LongPlaytest, OilCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, PolicyPagesCheck, PolicyPreviewCheck, ReadPathCheck, SankeyCheck, SaveFileCheck |
 | [HouseholdBalance](map/HouseholdBalance.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BasketYearCheck, BondCheck, BondFacesCheck, BondPremiumCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CentralBankPaceCheck, CoalMiningCheck, CopperMiningCheck, CrimeCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, FloatLinkCheck, ForestryCheck, FundCheck, GoldStandardCheck, GroceryCheck, HealthCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdStageCheck, HousingChoiceCheck, HousingMarketCheck, HousingViewCheck, HungerCheck, IssueCapCheck, LongPlaytest, LuxuryRetailCheck, MarketCheck, MaterialsCheck, MoneyWordsCheck, MortgageCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PowerPriceCheck, PrizeCheck, QuarryingCheck, RES5Check, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck, WoodProductsCheck |
-| [HouseholdBooks](map/HouseholdBooks.md) | PanelPagesCheck |
+| [HouseholdBooks](map/HouseholdBooks.md) | MoneyWordsCheck, PanelPagesCheck |
 | [HouseholdDebtPanel](map/HouseholdDebtPanel.md) | **none** |
 | [HouseholdFlow](map/HouseholdFlow.md) | HomePowerCheck, HouseholdCheck, KeptCheck, OutsideCheck, PanelPagesCheck, SankeyCheck |
 | [HousingChoice](map/HousingChoice.md) | DenominationCheck, HomeMarketCheck, HomePowerCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, HousingViewCheck, LongPlaytest, MonetaryCheck, ParkingCheck, Village1900Check |
@@ -328,7 +329,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [MiniMapFrame](map/MiniMapFrame.md) | MapCheck |
 | [Mining](map/Mining.md) | BuildCardCheck, BuildingDataCheck, CopperMiningCheck, DenominationCheck, ForestryCheck, GatewayCheck, GroundInputCheck, HaulageCheck, HomeRailCheck, IndustryViewCheck, InvestCheck, LandCheck, LandClassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MaterialsCheck, MiningCheck, OilCheck, PlanCheck, PowerDrawCheck, PriceLevelCheck, RailDepotCheck, RailDrawCheck, ReadPathCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, TradeCostCheck, TruckRouteCheck, WellCheck |
 | [Money](map/Money.md) | AlertsCheck, ConstructionPageCheck, DrawnEdgeCheck, FinancesPanelCheck, KeptCheck, LandClassCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, NewUnitCheck, OpeningPoliciesCheck, PanelPagesCheck, PolicyPagesCheck, PolicyPreviewCheck, PriceLevelCheck, RankingsCheck, RunWorksCheck, TradeBandCheck, WorldDataCheck |
-| [MoneyAudit](map/MoneyAudit.md) | AshbourneCheck, AskProceedsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BondPremiumCheck, BorrowCheck, BuildersFirstCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DiscoveryCheck, ER1Check, EducationCheck, ExchangeCheck, ExchangeRateCheck, FarmlandReserveCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FundCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GroceryCheck, HistoricalLicenceCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HouseholdStageCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, InterestAbroadCheck, InvestCheck, IssueCapCheck, LandCheck, LargeExposureCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, MaterialsCheck, MoneyDatesCheck, MortgageCheck, NewGameCheck, OilCheck, OrderBookCheck, OutsideCheck, PackageCheck, ParkingCheck, PlantFreightCheck, PortCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RateRuleCheck, RefineryCheck, RoadCheck, SaveFileCheck, ScaleCheck, SectorsViewCheck, ShortSellingCheck, SkipReportCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TreasuryCheck, VaultMoneysCheck, WaterFirstCheck, WaterPowerCheck, WholesaleFundingCheck, WoodProductsCheck |
+| [MoneyAudit](map/MoneyAudit.md) | AshbourneCheck, AskProceedsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BondPremiumCheck, BorrowCheck, BuildersFirstCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DiscoveryCheck, ER1Check, EducationCheck, ExchangeCheck, ExchangeRateCheck, FarmlandReserveCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FundCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GroceryCheck, HistoricalLicenceCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HouseholdStageCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, InterestAbroadCheck, InvestCheck, IssueCapCheck, LandCheck, LargeExposureCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, MaterialsCheck, MoneyDatesCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, OilCheck, OrderBookCheck, OutsideCheck, PackageCheck, ParkingCheck, PlantFreightCheck, PortCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RateRuleCheck, RefineryCheck, RoadCheck, SaveFileCheck, ScaleCheck, SectorsViewCheck, ShortSellingCheck, SkipReportCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TreasuryCheck, VaultMoneysCheck, WaterFirstCheck, WaterPowerCheck, WholesaleFundingCheck, WoodProductsCheck |
 | [MoneyBench](map/MoneyBench.md) | MoneyPagesCheck, PolicyPagesCheck |
 | [MoneyRules](map/MoneyRules.md) | MoneyWordsCheck |
 | [MoneyText](map/MoneyText.md) | BuildCardCheck, FormatsCheck |
@@ -407,6 +408,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [ReformDials](map/ReformDials.md) | MoneyWordsCheck |
 | [ReformFields](map/ReformFields.md) | DenominationCheck |
 | [ReformFlowTwin](map/ReformFlowTwin.md) | **none** |
+| [ReformPanelTwin](map/ReformPanelTwin.md) | **none** |
 | [ReformPayments](map/ReformPayments.md) | DenominationCheck |
 | [ReformTwin](map/ReformTwin.md) | DenominationCheck |
 | [ReliefRenders](map/ReliefRenders.md) | **none** |
@@ -25091,143 +25093,143 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L836 the page writes
   - L840 ...the last says
   - L849 ...and each of the first lines says its row's seller, form, homes and months
-  - L852 a view of three rows has three lines and none summing the rest (
-  - L857 the strip says the rows'
-  - L891 the listings' homes past Real Estate's ordinary lots are the exits' and the cohorts' (
-  - L894 ...and its ordinary lots are Real Estate's listings in the inventory of the classes no exit is listed in (
-  - L912 every listing's seller, class, ask and age are a model row's, with the homes of the rows that share them
-  - L913 ...and every model row is listed, none twice (
-  - L917 ...each ask is struck, as the month's listing strikes it at the quote
-  - L927 listings add no door: every form's parts still add to its homes (
-  - L932 ...and the bars add to the city's homes times the scale (
-  - L952 a class with an exit lists its exit's homes in the inventory and no ordinary lot beside it (list()'s own rule)
-  - L953 ...and the estates' and the leavers' cohorts' homes are listed vacant to their owners, as far as they hold them
-  - L971 the inventory's listings past the households' own (
-  - L973 ...and the households' own listings are the For sale cell's \"listed by owners\" (
-  - L975 ...and no owner lists more of a class than it holds
-  - L992 fixture: a common form stands with no tenant of Real Estate's (recipe
-  - L999 fixture: Real Estate holds the whole form and its households none (
-  - L1001 before the gift the owners' due is nothing and Real Estate's unsold homes carry the budget (
-  - L1002 ...the view says the same of the form (
-  - L1011 after the gift Real Estate's unsold homes carry nothing and the owners carry the budget (
-  - L1012 ...the month's budget is conserved between them:
-  - L1013 ...and all of it is the owners' now: what Real Estate carried was
-  - L1017 the common account is settled: it exists and Real Estate was paid
-  - L1020 right after the settlement the owners' due is the account's due
-  - L1024 Real Estate holds none of
-  - L1025 ...its households hold all
-  - L1026 its common account is in the view
-  - L1029 ...its share is the whole
-  - L1030 ...Real Estate's due is nothing (
-  - L1031 ...and as struck now it is the due the account settled at
-  - L1032 ...the account's saved figures are the account's own (cash
-  - L1038 the picture draws its bar as its owners' homes alone: no box for Real Estate's let or empty homes
-  - L1042 ...the owners' boxes fill the form's whole bar (
-  - L1045 the strip's common accounts name the form with its owners' whole share: \"
-  - L1109 fixture:
-  - L1111 the loaded city draws the same forms, counts, tenures, class markets, parking pools and common accounts' saved figures as the city that saved:
-  - L1114 ...the same listings, sales and left-out households:
-  - L1116 ...the same books, accounts' cash and arrears:
-  - L1118 ...nothing differs but the live ones: the owners' bills, the common accounts' ownersDue and realEstateDue, and the books' monthsOnSite (
-  - L1133 fixture:
-  - L1135 the loaded city reads the same owners (HousingView.owning()):
-  - L1137 ...the same market (HousingView.market()):
-  - L1139 ...the same bank's books (HousingView.credit()):
-  - L1141 ...nothing of the households' homes differs but the live ones (
-  - L1154 a count keeps a tenth below ten: 0.4 reads \"
-  - L1157 ...a part under a tenth reads \"
-  - L1159 ...the strip's
-  - L1161 the strip says S
-  - L1162 ...homes on site
-  - L1163 ...buildings on site
-  - L1165 ...Real Estate's homes let
-  - L1168 ...homes sold \"
-  - L1169 ...rent billed
-  - L1170 ...the owners' bills: billed
-  - L1173 ...net income
-  - L1176 ...the accounts' cash
-  - L1179 ...those left out: kept
-  - L1186 the table has one line a form and one a class:
-  - L1203 each form's line, then each of its classes', says its homes, homes on site, let, empty and listed as the view counts them
-  - L1217 fixture: an established cell owns homes with more bedrooms than the door its retired cells would choose
-  - L1242 ...and changes no home market, parking, housing market, title, position, contract, cash or bank figure of the ledger
-  - L1243 ...the parts alone read the same as the parts of the whole
-  - L1254 fixture:
-  - L1275 ...owners are HouseholdBalance.ownerHouseholds()
-  - L1276 ...the young
-  - L1277 ...the young who own
-  - L1278 ...the established
-  - L1279 ...the established who own
-  - L1280 ...the retired (senior and elder)
-  - L1281 ...the retired who own
-  - L1282 ...the rest, who neither buy nor sell
-  - L1283 ...the rest who own
-  - L1284 ...the four stages add to the households
-  - L1285 ...and their owners to the owners
-  - L1286 ...no stage has more owners than households (young
-  - L1290 ...the insured loans owed are HouseholdBalance.homeMortgageBalance(true)
-  - L1291 ...the uninsured loans owed are homeMortgageBalance(false)
-  - L1292 ...of which on homes that are gone, lostHomeBalance()
-  - L1293 ...what is owed on homes that are gone is part of the uninsured loans (
-  - L1294 ...the positions' rate x balance, every loan
-  - L1295 ...the loans' level payments a month
-  - L1305 ...the households' homes are a share of the homes standing, behind a share of those (
-  - L1315 the owned share is the owners over the households
-  - L1316 ...renters are the households that own no home
-  - L1317 ...the young's share
-  - L1318 ...the established's share
-  - L1319 ...the retired's share
-  - L1320 ...owed is the insured and the uninsured loans
-  - L1321 ...owed on the homes they still hold is what is owed less what a gone home leaves
-  - L1322 ...the book's rate is the rate x balance over what is owed
-  - L1323 ...and it is a rate a year (
-  - L1324 ...the behind share is the homes behind over the homes owned
-  - L1325 ...loan to value is what is owed on the homes held over what they are worth
-  - L1357 ...and what they fetched is every seller's closed value
-  - L1358 ...what a home sold for is the value over the homes
-  - L1359 ...the homes listed are the view's listed homes
-  - L1360 ...a household's pay a year is the month's wages and pensions x 12 over the households
-  - L1361 ...the price over the pay is the years of pay a home costs
-  - L1364 ...a new mortgage's rate, insured, is HomeMarket.rate()
-  - L1365 ...and uninsured
-  - L1367 the homes the movers carried into the cells that buy are HomeMarket.STAGE_HOMES
-  - L1368 ...the homes the traders sought, TRADERS_SEEKING
-  - L1369 ...bought, TRADERS_BOUGHT
-  - L1370 ...traders who kept their homes, TRADERS_KEPT
-  - L1371 ...homes put up to trade up, TRADED_UP
-  - L1372 ...to trade down, TRADED_DOWN
-  - L1373 ...and what their sales left the sellers, NET_TRADE
-  - L1391 fixture: the empty city sold no home this month (
-  - L1394 an empty city's homes are read without a figure for what no home is: priced
-  - L1396 ...no home sold: months' supply is infinite (
-  - L1397 ...no price over the pay either (
-  - L1398 ...no stage trader (
-  - L1399 ...and no home owned (
-  - L1419 fixture:
-  - L1433 ...and it is no home owned
-  - L1434 ...nor a home behind
-  - L1435 ...nor a home worth anything
-  - L1439 ...and taken away, the arrears are as they were
-  - L1448 ...the card's rate a year is Bank.cardRate() at the policy rate
-  - L1449 ...under the city's cap, CreditRules' cardRateCap()
-  - L1450 ...the card debt of the families late, getHouseholdWatchedDebt()
-  - L1451 ...set aside against it, getHouseholdAllowance()
-  - L1452 ...drawn this month, getLentToHouseholds()
-  - L1453 ...repaid, getRepaidByHouseholds()
-  - L1454 ...discharged in bankruptcy, HouseholdBalance.getWrittenOff()
-  - L1455 ...the households' stage, getHouseholdStage() (
-  - L1456 the home mortgage book is Bank.getHomeMortgageBook()
-  - L1457 ...of it insured, getInsuredHomeMortgageBook()
-  - L1458 ...what the cohorts still owe is cohortLoans(true) and (false)
-  - L1459 ...lent on homes this month, getHomeLent()
-  - L1460 ...repaid, getHomeRepaid()
-  - L1461 ...interest paid, getHomeInterest()
-  - L1462 ...the bank's loss on homes not insured, getHomeWrittenOff()
-  - L1463 ...what the treasury paid for insured losses, HomeMarket.insuranceClaimed()
-  - L1464 ...the homes sold because their owners defaulted, closedHomes() of the default seller
-  - L1465 ...the book not insured is the book less the insured
-  - L1466 ...the late share of the card is the late debt over the book
-  - L1536 ...and the sale is in the month's sales as the market has it (sold
+  - L853 a view of three rows has three lines and none summing the rest (
+  - L858 the strip says the rows'
+  - L892 the listings' homes past Real Estate's ordinary lots are the exits' and the cohorts' (
+  - L895 ...and its ordinary lots are Real Estate's listings in the inventory of the classes no exit is listed in (
+  - L913 every listing's seller, class, ask and age are a model row's, with the homes of the rows that share them
+  - L914 ...and every model row is listed, none twice (
+  - L918 ...each ask is struck, as the month's listing strikes it at the quote
+  - L928 listings add no door: every form's parts still add to its homes (
+  - L933 ...and the bars add to the city's homes times the scale (
+  - L953 a class with an exit lists its exit's homes in the inventory and no ordinary lot beside it (list()'s own rule)
+  - L954 ...and the estates' and the leavers' cohorts' homes are listed vacant to their owners, as far as they hold them
+  - L972 the inventory's listings past the households' own (
+  - L974 ...and the households' own listings are the For sale cell's \"listed by owners\" (
+  - L976 ...and no owner lists more of a class than it holds
+  - L993 fixture: a common form stands with no tenant of Real Estate's (recipe
+  - L1000 fixture: Real Estate holds the whole form and its households none (
+  - L1002 before the gift the owners' due is nothing and Real Estate's unsold homes carry the budget (
+  - L1003 ...the view says the same of the form (
+  - L1012 after the gift Real Estate's unsold homes carry nothing and the owners carry the budget (
+  - L1013 ...the month's budget is conserved between them:
+  - L1014 ...and all of it is the owners' now: what Real Estate carried was
+  - L1018 the common account is settled: it exists and Real Estate was paid
+  - L1021 right after the settlement the owners' due is the account's due
+  - L1025 Real Estate holds none of
+  - L1026 ...its households hold all
+  - L1027 its common account is in the view
+  - L1030 ...its share is the whole
+  - L1031 ...Real Estate's due is nothing (
+  - L1032 ...and as struck now it is the due the account settled at
+  - L1033 ...the account's saved figures are the account's own (cash
+  - L1039 the picture draws its bar as its owners' homes alone: no box for Real Estate's let or empty homes
+  - L1043 ...the owners' boxes fill the form's whole bar (
+  - L1046 the strip's common accounts name the form with its owners' whole share: \"
+  - L1110 fixture:
+  - L1112 the loaded city draws the same forms, counts, tenures, class markets, parking pools and common accounts' saved figures as the city that saved:
+  - L1115 ...the same listings, sales and left-out households:
+  - L1117 ...the same books, accounts' cash and arrears:
+  - L1119 ...nothing differs but the live ones: the owners' bills, the common accounts' ownersDue and realEstateDue, and the books' monthsOnSite (
+  - L1134 fixture:
+  - L1136 the loaded city reads the same owners (HousingView.owning()):
+  - L1138 ...the same market (HousingView.market()):
+  - L1140 ...the same bank's books (HousingView.credit()):
+  - L1142 ...nothing of the households' homes differs but the live ones (
+  - L1155 a count keeps a tenth below ten: 0.4 reads \"
+  - L1158 ...a part under a tenth reads \"
+  - L1160 ...the strip's
+  - L1162 the strip says S
+  - L1163 ...homes on site
+  - L1164 ...buildings on site
+  - L1166 ...Real Estate's homes let
+  - L1169 ...homes sold \"
+  - L1170 ...rent billed
+  - L1171 ...the owners' bills: billed
+  - L1174 ...net income
+  - L1177 ...the accounts' cash
+  - L1180 ...those left out: kept
+  - L1187 the table has one line a form and one a class:
+  - L1204 each form's line, then each of its classes', says its homes, homes on site, let, empty and listed as the view counts them
+  - L1218 fixture: an established cell owns homes with more bedrooms than the door its retired cells would choose
+  - L1243 ...and changes no home market, parking, housing market, title, position, contract, cash or bank figure of the ledger
+  - L1244 ...the parts alone read the same as the parts of the whole
+  - L1255 fixture:
+  - L1276 ...owners are HouseholdBalance.ownerHouseholds()
+  - L1277 ...the young
+  - L1278 ...the young who own
+  - L1279 ...the established
+  - L1280 ...the established who own
+  - L1281 ...the retired (senior and elder)
+  - L1282 ...the retired who own
+  - L1283 ...the rest, who neither buy nor sell
+  - L1284 ...the rest who own
+  - L1285 ...the four stages add to the households
+  - L1286 ...and their owners to the owners
+  - L1287 ...no stage has more owners than households (young
+  - L1291 ...the insured loans owed are HouseholdBalance.homeMortgageBalance(true)
+  - L1292 ...the uninsured loans owed are homeMortgageBalance(false)
+  - L1293 ...of which on homes that are gone, lostHomeBalance()
+  - L1294 ...what is owed on homes that are gone is part of the uninsured loans (
+  - L1295 ...the positions' rate x balance, every loan
+  - L1296 ...the loans' level payments a month
+  - L1306 ...the households' homes are a share of the homes standing, behind a share of those (
+  - L1316 the owned share is the owners over the households
+  - L1317 ...renters are the households that own no home
+  - L1318 ...the young's share
+  - L1319 ...the established's share
+  - L1320 ...the retired's share
+  - L1321 ...owed is the insured and the uninsured loans
+  - L1322 ...owed on the homes they still hold is what is owed less what a gone home leaves
+  - L1323 ...the book's rate is the rate x balance over what is owed
+  - L1324 ...and it is a rate a year (
+  - L1325 ...the behind share is the homes behind over the homes owned
+  - L1326 ...loan to value is what is owed on the homes held over what they are worth
+  - L1358 ...and what they fetched is every seller's closed value
+  - L1359 ...what a home sold for is the value over the homes
+  - L1360 ...the homes listed are the view's listed homes
+  - L1361 ...a household's pay a year is the month's wages and pensions x 12 over the households
+  - L1362 ...the price over the pay is the years of pay a home costs
+  - L1365 ...a new mortgage's rate, insured, is HomeMarket.rate()
+  - L1366 ...and uninsured
+  - L1368 the homes the movers carried into the cells that buy are HomeMarket.STAGE_HOMES
+  - L1369 ...the homes the traders sought, TRADERS_SEEKING
+  - L1370 ...bought, TRADERS_BOUGHT
+  - L1371 ...traders who kept their homes, TRADERS_KEPT
+  - L1372 ...homes put up to trade up, TRADED_UP
+  - L1373 ...to trade down, TRADED_DOWN
+  - L1374 ...and what their sales left the sellers, NET_TRADE
+  - L1392 fixture: the empty city sold no home this month (
+  - L1395 an empty city's homes are read without a figure for what no home is: priced
+  - L1397 ...no home sold: months' supply is infinite (
+  - L1398 ...no price over the pay either (
+  - L1399 ...no stage trader (
+  - L1400 ...and no home owned (
+  - L1420 fixture:
+  - L1434 ...and it is no home owned
+  - L1435 ...nor a home behind
+  - L1436 ...nor a home worth anything
+  - L1440 ...and taken away, the arrears are as they were
+  - L1449 ...the card's rate a year is Bank.cardRate() at the policy rate
+  - L1450 ...under the city's cap, CreditRules' cardRateCap()
+  - L1451 ...the card debt of the families late, getHouseholdWatchedDebt()
+  - L1452 ...set aside against it, getHouseholdAllowance()
+  - L1453 ...drawn this month, getLentToHouseholds()
+  - L1454 ...repaid, getRepaidByHouseholds()
+  - L1455 ...discharged in bankruptcy, HouseholdBalance.getWrittenOff()
+  - L1456 ...the households' stage, getHouseholdStage() (
+  - L1457 the home mortgage book is Bank.getHomeMortgageBook()
+  - L1458 ...of it insured, getInsuredHomeMortgageBook()
+  - L1459 ...what the cohorts still owe is cohortLoans(true) and (false)
+  - L1460 ...lent on homes this month, getHomeLent()
+  - L1461 ...repaid, getHomeRepaid()
+  - L1462 ...interest paid, getHomeInterest()
+  - L1463 ...the bank's loss on homes not insured, getHomeWrittenOff()
+  - L1464 ...what the treasury paid for insured losses, HomeMarket.insuranceClaimed()
+  - L1465 ...the homes sold because their owners defaulted, closedHomes() of the default seller
+  - L1466 ...the book not insured is the book less the insured
+  - L1467 ...the late share of the card is the late debt over the book
+  - L1537 ...and the sale is in the month's sales as the market has it (sold
 
 ## HungerCheck.java - 101 labelled assertions
 
@@ -34411,7 +34413,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L400 ...whichever that was: a drawing of the \"$\" inside a krona's window
   - L407 ...also when the drawing throws, and the throw is the caller's
 
-## MoneyWordsCheck.java - 82 labelled assertions
+## MoneyWordsCheck.java - 85 labelled assertions
 
 > The words of every page, read off the nodes, in a city whose money is written after the figure (FM1). Not part of the game.
 > 
@@ -34427,96 +34429,100 @@ _(this harness does not label its checks through a helper - it prints its findin
 >   1. The fixture: the same pages of a "$" city show "$", and the Krona's show " kr" - a page that draws nothing would pass
 > ...
 
-- **L284 MoneyWordsCheck: every word of every page, in a city whose money is written \"2.6M kr\" (FM1)**
-  - L310 money source rule
-  - L332 the source rules allow money formatting, foreign figures, ratios, and typed steps
-  - L341 the source rules allow scaled floors and relative cash tolerances
-  - L355 source rule
-- **L369 1**
-  - L377 the Krona's money is the one founded: written after the figure, \"kr\"
-  - L378 both cities drew the same pages
-  - L379 the \"$\" city's pages show \"$\" (at least
-  - L380 the Krona's pages show \" kr\" (at least
-- **L382 2**
-  - L400 no string of any page holds a \"$\" that is not a foreign mark's
-- **L426 5. one way on every page: the city's one sign, the minus before it, its unit, and a foreign sign only where two moneys meet**
-  - L428 fixture: the \"$\" city's money has a qualified sign of its own, \"
-  - L429 the \"$\" city writes its money \"$\" on every page, never \"
-  - L430 the minus is before the sign, and a true one: no \"$-5\", no \"$−5\", no \"-$5\"
-  - L432 ...on the Krona's: no \"-5 kr\" with a hyphen for a minus
-  - L433 no figure is in a unit past T, nor four digits of a unit under it: no \"$2.2Q\", \"$14,155,161.0k\", \"$4000B\"
-  - L449 fixture: prices of one thing from $10,000 to $1M are on the pages, every dollar of each:
-  - L450 ...nor any other figure in text of ten thousand dollars with every digit: no total of \"$948,454\"
-  - L464 fixture: the pages where two moneys meet show \"
-  - L466 ...and no other page does
-  - L484 fixture:
-  - L485 ...and each such page says its figures are rounded
-- **L534 4. the builders' tooltip (FC2) takes a typed name with a \"%\" in it as a word, never as a format**
-  - L536 fixture: \"100% Crown\" is a money the player may type, a \"%\" in its name
-  - L544 the tooltip is written whole
-  - L545 ...and names the money as typed: \"a strong 100% Crown makes them cheaper\"
-- **L551 3. household money by stage, former tier, owners, estates and investment taxes (HS3)**
-  - L592 two former tiers survive the estate month
-  - L593 dying alone caused estate cash, repayment and write-off
-  - L611 the census supplied an investor at the elite tier
-  - L618 the investor actually buys the lot
-  - L621 the investor actually sells at a gain
-  - L623 the fills and dividend cause both tax lines
-  - L640 the page names
-  - L642 the stage has its own clickable cell:
-  - L645 opening the stage shows its own ledger
-  - L647 the stage's statement count is its model census
-  - L649 the stage's open ledger shows its own savings
-  - L655 both former tiers are named on the page, each its own retired cell
-  - L657 the owner family has its own line
-  - L668 the longest shape, tier and stage caption is shown in full with the books stacked
-  - L673 the open ledger shows the model's savings for
-  - L680 the page shows the model's
-  - L682 the fixture records a yearly debt survey
-  - L692 debt table names the kinds and the holder median,
-  - L695 debt burden uses the selected tier and stage's model
-  - L700 the untiered stage filter uses its own population
-  - L706 yearly view reads the saved survey instead of today's changed book
-  - L719 the stage page kept equals the page built new
-  - L736 the real redraw keeps the same scroller and its position
-  - L739 the redraw updates the estate line to the new month's model: with nothing in it, out of the rows and named in the one line
-  - L747 the redraw retains the month's disclosure nodes, but for the rows of the lines with nothing in them now (
-- **L759 6. the automatic order's land price through a 100:1 currency reform and reload**
-  - L779 fixture: automatic building bought ground for an order visible on Build
-  - L789 fixture: the two prices are distinct in the displayed units
-  - L806 the city was reformed 100:1
-  - L807 the current month's receipt keeps both plots and the US dollars and shows the new local price and rate
-  - L809 the retained demolition payment is in the new unit and keeps its other details
-  - L816 the reformed city saves and reloads from slot 10
-  - L818 the land receipt is gone when the city is reloaded
-  - L819 the retained demolition payment reloads in the new unit
-  - L831 fixture: the land office lists two plots
-  - L837 fixture: both plots were bought by converting cash
-  - L851 the purchase receipt gives the original US dollar total, local price and exchange rate
-  - L855 fixture: the reform changes the written receipt
-- **L885 7. a treasury-short fitting on Investors through currency reform and reload**
-  - L911 fixture: a Bakery stands on the scratch city's ground
-  - L922 fixture: the known drive has a price and the treasury has some of the cash it needs
-  - L930 fixture: the city's fitting quote and the private verdict round to different prices
-  - L945 before reform the Fit pill shows
-  - L948 pressing Fit refused the order without taking cash or adding a fitting
-  - L952 before reform the pill and its treasury refusal both show the old unit
-  - L956 fixture: the
-  - L962 fixture: the old and new pill and refusal strings differ
-  - L965 fixture: the
-  - L967 the
-  - L969 fixture: the
-  - L977 after
-  - L978 after
-  - L981 after reform the sector page has neither old-unit Fit string
-  - L994 the
-  - L1005 after
-  - L1006 the refusal is absent on reload
-  - L1012 pressing Fit after
-  - L1013 the reloaded refusal leaves cash and fittings intact
-  - L1019 the reloaded quote retains its full precision
-  - L1023 the funded
-  - L1028 after the funded press the refusal clears and no Fit pill offers a second booking
+- **L285 MoneyWordsCheck: every word of every page, in a city whose money is written \"2.6M kr\" (FM1)**
+  - L311 money source rule
+  - L319 formatting and rounding rules both reject an invoice rounded before display
+  - L366 the source rules allow money formatting, foreign figures, ratios, and typed steps
+  - L395 the source rules allow scaled floors and relative cash tolerances
+  - L400 source rule
+- **L414 1**
+  - L422 the Krona's money is the one founded: written after the figure, \"kr\"
+  - L423 both cities drew the same pages
+  - L424 the \"$\" city's pages show \"$\" (at least
+  - L425 the Krona's pages show \" kr\" (at least
+- **L427 2**
+  - L445 no string of any page holds a \"$\" that is not a foreign mark's
+- **L472 5. one way on every page: the city's one sign, the minus before it, its unit, and a foreign sign only where two moneys meet**
+  - L474 fixture: the \"$\" city's money has a qualified sign of its own, \"
+  - L475 the \"$\" city writes its money \"$\" on every page, never \"
+  - L476 the minus is before the sign, and a true one: no \"$-5\", no \"$−5\", no \"-$5\"
+  - L478 ...on the Krona's: no \"-5 kr\" with a hyphen for a minus
+  - L479 no figure is in a unit past T, nor four digits of a unit under it: no \"$2.2Q\", \"$14,155,161.0k\", \"$4000B\"
+  - L495 fixture: prices of one thing from $10,000 to $1M are on the pages, every dollar of each:
+  - L496 ...nor any other figure in text of ten thousand dollars with every digit: no total of \"$948,454\"
+  - L510 fixture: the pages where two moneys meet show \"
+  - L512 ...and no other page does
+  - L530 fixture:
+  - L531 ...and each such page says its figures are rounded
+- **L580 4. the builders' tooltip (FC2) takes a typed name with a \"%\" in it as a word, never as a format**
+  - L582 fixture: \"100% Crown\" is a money the player may type, a \"%\" in its name
+  - L590 the tooltip is written whole
+  - L591 ...and names the money as typed: \"a strong 100% Crown makes them cheaper\"
+- **L597 3. household money by stage, former tier, owners, estates and investment taxes (HS3)**
+  - L638 two former tiers survive the estate month
+  - L639 dying alone caused estate cash, repayment and write-off
+  - L657 the census supplied an investor at the elite tier
+  - L664 the investor actually buys the lot
+  - L667 the investor actually sells at a gain
+  - L669 the fills and dividend cause both tax lines
+  - L686 the page names
+  - L688 the stage has its own clickable cell:
+  - L691 opening the stage shows its own ledger
+  - L693 the stage's statement count is its model census
+  - L695 the stage's open ledger shows its own savings
+  - L701 both former tiers are named on the page, each its own retired cell
+  - L703 the owner family has its own line
+  - L714 the longest shape, tier and stage caption is shown in full with the books stacked
+  - L719 the open ledger shows the model's savings for
+  - L726 the page shows the model's
+  - L728 the fixture records a yearly debt survey
+  - L738 debt table names the kinds and the holder median,
+  - L741 debt burden uses the selected tier and stage's model
+  - L746 the untiered stage filter uses its own population
+  - L752 yearly view reads the saved survey instead of today's changed book
+  - L765 the stage page kept equals the page built new
+  - L782 the real redraw keeps the same scroller and its position
+  - L785 the redraw updates the estate line to the new month's model: with nothing in it, out of the rows and named in the one line
+  - L793 the redraw retains the month's disclosure nodes, but for the rows of the lines with nothing in them now (
+- **L805 9. Household money and Trade keep small local details through a reform**
+  - L823 the fixture booked a vault revaluation and claims written off above five founding dollars
+  - L864 the city reformed and its vault's dollars held steady
+- **L874 6. the automatic order's land price through a 100:1 currency reform and reload**
+  - L894 fixture: automatic building bought ground for an order visible on Build
+  - L904 fixture: the two prices are distinct in the displayed units
+  - L921 the city was reformed 100:1
+  - L922 the current month's receipt keeps both plots and the US dollars and shows the new local price and rate
+  - L924 the retained demolition payment is in the new unit and keeps its other details
+  - L931 the reformed city saves and reloads from slot 10
+  - L933 the land receipt is gone when the city is reloaded
+  - L934 the retained demolition payment reloads in the new unit
+  - L946 fixture: the land office lists two plots
+  - L952 fixture: both plots were bought by converting cash
+  - L966 the purchase receipt gives the original US dollar total, local price and exchange rate
+  - L970 fixture: the reform changes the written receipt
+- **L1000 7. a treasury-short fitting on Investors through currency reform and reload**
+  - L1026 fixture: a Bakery stands on the scratch city's ground
+  - L1037 fixture: the known drive has a price and the treasury has some of the cash it needs
+  - L1045 fixture: the city's fitting quote and the private verdict round to different prices
+  - L1060 before reform the Fit pill shows
+  - L1063 pressing Fit refused the order without taking cash or adding a fitting
+  - L1067 before reform the pill and its treasury refusal both show the old unit
+  - L1071 fixture: the
+  - L1077 fixture: the old and new pill and refusal strings differ
+  - L1080 fixture: the
+  - L1082 the
+  - L1084 fixture: the
+  - L1092 after
+  - L1093 after
+  - L1096 after reform the sector page has neither old-unit Fit string
+  - L1109 the
+  - L1120 after
+  - L1121 the refusal is absent on reload
+  - L1127 pressing Fit after
+  - L1128 the reloaded refusal leaves cash and fittings intact
+  - L1134 the reloaded quote retains its full precision
+  - L1138 the funded
+  - L1143 after the funded press the refusal clears and no Fit pill offers a second booking
 
 ## MonthPostsCheck.java - 0 labelled assertions
 
@@ -37107,102 +37113,102 @@ _(no printed sections or labelled assertions found)_
   - L3541 ordinary at
   - L3543 ordinary at
   - L3546 ordinary at
-  - L3557 ordinary at
-  - L3573 a window narrowed from
-  - L3584 fixture: the well-off family holds money abroad, the city's paper and the businesses' bonds, each paying this month, a small card balance, the student loan a...
-  - L3591 well-off at
-  - L3595 well-off at
-  - L3616 well-off at
-  - L3619 well-off at
-  - L3623 ...the money abroad is HouseholdBalance.abroadValue(), at the closing rate (
-  - L3638 fixture: the books open with \"
-  - L3647 fixture: the next month's THIS MONTH has all five rows (Food voucher, Could not fund, Drawn from savings, Borrowed, Put into savings)
-  - L3648 well-off at
-  - L3668 fixture: a retired cell with households
-  - L3677 the retired (OUT:
-  - L3692 ordinary at
-  - L3694 ordinary at
-  - L3942 fixture: the town has people outside the families
-  - L3984 fixture: the town has households of several shapes
-- **L4038 13. the Land office**
-  - L4044 fixture: the town has offers on the market to read
-  - L4047 land: in the panel the map is on the ground and no canvas is in the page
-  - L4055 land: the figures row holds the ground free first (
-  - L4058 land: the cheapest says how many plots are offered (
-  - L4062 land: four sides, a tab each
-  - L4070 land
-  - L4073 land
-  - L4075 land
+  - L3558 ordinary at
+  - L3574 a window narrowed from
+  - L3585 fixture: the well-off family holds money abroad, the city's paper and the businesses' bonds, each paying this month, a small card balance, the student loan a...
+  - L3592 well-off at
+  - L3596 well-off at
+  - L3617 well-off at
+  - L3620 well-off at
+  - L3624 ...the money abroad is HouseholdBalance.abroadValue(), at the closing rate (
+  - L3639 fixture: the books open with \"
+  - L3648 fixture: the next month's THIS MONTH has all five rows (Food voucher, Could not fund, Drawn from savings, Borrowed, Put into savings)
+  - L3649 well-off at
+  - L3669 fixture: a retired cell with households
+  - L3678 the retired (OUT:
+  - L3693 ordinary at
+  - L3695 ordinary at
+  - L3943 fixture: the town has people outside the families
+  - L3985 fixture: the town has households of several shapes
+- **L4039 13. the Land office**
+  - L4045 fixture: the town has offers on the market to read
+  - L4048 land: in the panel the map is on the ground and no canvas is in the page
+  - L4056 land: the figures row holds the ground free first (
+  - L4059 land: the cheapest says how many plots are offered (
+  - L4063 land: four sides, a tab each
+  - L4071 land
+  - L4074 land
   - L4076 land
-  - L4082 land
-  - L4084 land
-  - L4090 land: THE BEST OFFERS is a heading, the count (
-  - L4092 ...and the button says
-  - L4094 land: the stepper's buttons are bordered buttons 26 px or more each way
-  - L4099 land: + moves the best N to
-  - L4103 land: − brings it back to
-  - L4108 land: the ground says
-  - L4111 land: the strip's other figures are a second row:
-  - L4114 land: the worth cards' figures are on the page:
-  - L4116 land:
-  - L4118 land:
-  - L4120 land: Margin and On top of the build are cards of the page
-  - L4130 land: the shares in words of a row add to 100%
-  - L4131 land (the best offers, the ground, what it is worth)
-  - L4135 land: nobody waits, and the line on top says it with what the best offers add to the room (the head's, above the pay toggle)
-  - L4141 land: the best buy is a card of its own, \"
-  - L4144 land: the ground the best offers add is their bar, inside them: the ground's words come after THE BEST OFFERS and before the sides
-  - L4159 land
-  - L4161 land: the best plot's row is green (its number), as its card is
-  - L4171 fixture: an offer to click
-  - L4176 land: a click on offer
-  - L4177 ...its row is lit (its number in the building pink)
-  - L4178 ...and the panel is still the panel, the map on the ground
-  - L4182 land: the pointer on offer
-  - L4185 land: ...and the next page has no offer lit
-  - L4188 land: ...nor the office opened again, the pointer on no row
-  - L4190 land: a click on the city's own ground picks no offer
-  - L4198 fixture: the treasury is empty and an offer needs funding
-  - L4203 land: an offer the city cannot pay says
-  - L4204 land: its price is red and says why, the money held being
-  - L4208 fixture: the vault is empty and the offer needs funding from it
-  - L4211 land: from the vault the figure is the vault's, in dollars (
-  - L4217 fixture: a row of the wide table is short of the vault by a figure as long as they are (
-  - L4218 land wide, from the vault
-  - L4225 fixture: the best five need funding
-  - L4228 land funding: the door opens the office itself, drawn in the panel, the map on the ground
-  - L4230 land funding: it says the gap,
-  - L4233 land funding: every offer's name is on it (
-  - L4234 land funding: no page of its own (no Funding in the path line), and Cancel is on it, under THE BEST OFFERS and over the sides
-  - L4236 land funding: the office says it is unfolded and the best offers keep their stepper and button
-  - L4237 land funding
-  - L4239 land funding: Cancel folds it, the office stays in the panel, the map on the ground
-  - L4243 fixture: the best plot needs funding
-  - L4248 land funding: one plot's funding is in its own row - its side and place picked, the gap
-  - L4251 land funding: the row's offer
-  - L4253 land funding: Cancel folds the row's funding
-  - L4259 land short: the old door shows the office with the red line - the same words, 2 of 5 plots bought - and no page of its own
-  - L4262 land short: it is under THE BEST OFFERS, over the sides
-  - L4264 land short: a draw again keeps it
-  - L4266 land short: let go, it is gone
-  - L4270 land wide: the hero holds the map and nothing is on the ground
-  - L4271 land wide
-  - L4273 land: Esc folds it to the panel, the map on the ground again
-  - L4277 land: Pick on the map lays the map's buying tools over the ground
-  - L4279 land: Esc takes the tools away, to the office in the panel with the map on the ground
-  - L4282 land: the next page has the map on the ground
-  - L4286 land zoning: the tab opens in the office, the strip of the two tabs over it
-  - L4289 land zoning: a zone's page is the same tab with its way back (‹ Zoning), the strip still over it
-  - L4291 land zoning: Buy ground draws the page again, its best offers and its sides
-  - L4295 fixture: no ground is free
-  - L4297 land: with no ground free the figure is bad and the alarm is a sentence
-  - L4299 ...and it stands above the pay toggle
-  - L4300 land: the alarm is the ground's own verdict, red, as its circle and the Land alert are
-  - L4303 land:
-  - L4304 land: nobody waits, and the alarm names nobody
-  - L4311 fixture: ground is free, the Land circle is green and
-  - L4314 land: the alarm that it waits is amber, as its mark is
-  - L4315 land: ...and the figure that counts it, its row and its card's mark
+  - L4077 land
+  - L4083 land
+  - L4085 land
+  - L4091 land: THE BEST OFFERS is a heading, the count (
+  - L4093 ...and the button says
+  - L4095 land: the stepper's buttons are bordered buttons 26 px or more each way
+  - L4100 land: + moves the best N to
+  - L4104 land: − brings it back to
+  - L4109 land: the ground says
+  - L4112 land: the strip's other figures are a second row:
+  - L4115 land: the worth cards' figures are on the page:
+  - L4117 land:
+  - L4119 land:
+  - L4121 land: Margin and On top of the build are cards of the page
+  - L4131 land: the shares in words of a row add to 100%
+  - L4132 land (the best offers, the ground, what it is worth)
+  - L4136 land: nobody waits, and the line on top says it with what the best offers add to the room (the head's, above the pay toggle)
+  - L4142 land: the best buy is a card of its own, \"
+  - L4145 land: the ground the best offers add is their bar, inside them: the ground's words come after THE BEST OFFERS and before the sides
+  - L4160 land
+  - L4162 land: the best plot's row is green (its number), as its card is
+  - L4172 fixture: an offer to click
+  - L4177 land: a click on offer
+  - L4178 ...its row is lit (its number in the building pink)
+  - L4179 ...and the panel is still the panel, the map on the ground
+  - L4183 land: the pointer on offer
+  - L4186 land: ...and the next page has no offer lit
+  - L4189 land: ...nor the office opened again, the pointer on no row
+  - L4191 land: a click on the city's own ground picks no offer
+  - L4199 fixture: the treasury is empty and an offer needs funding
+  - L4204 land: an offer the city cannot pay says
+  - L4205 land: its price is red and says why, the money held being
+  - L4209 fixture: the vault is empty and the offer needs funding from it
+  - L4212 land: from the vault the figure is the vault's, in dollars (
+  - L4218 fixture: a row of the wide table is short of the vault by a figure as long as they are (
+  - L4219 land wide, from the vault
+  - L4226 fixture: the best five need funding
+  - L4229 land funding: the door opens the office itself, drawn in the panel, the map on the ground
+  - L4231 land funding: it says the gap,
+  - L4234 land funding: every offer's name is on it (
+  - L4235 land funding: no page of its own (no Funding in the path line), and Cancel is on it, under THE BEST OFFERS and over the sides
+  - L4237 land funding: the office says it is unfolded and the best offers keep their stepper and button
+  - L4238 land funding
+  - L4240 land funding: Cancel folds it, the office stays in the panel, the map on the ground
+  - L4244 fixture: the best plot needs funding
+  - L4249 land funding: one plot's funding is in its own row - its side and place picked, the gap
+  - L4252 land funding: the row's offer
+  - L4254 land funding: Cancel folds the row's funding
+  - L4260 land short: the old door shows the office with the red line - the same words, 2 of 5 plots bought - and no page of its own
+  - L4263 land short: it is under THE BEST OFFERS, over the sides
+  - L4265 land short: a draw again keeps it
+  - L4267 land short: let go, it is gone
+  - L4271 land wide: the hero holds the map and nothing is on the ground
+  - L4272 land wide
+  - L4274 land: Esc folds it to the panel, the map on the ground again
+  - L4278 land: Pick on the map lays the map's buying tools over the ground
+  - L4280 land: Esc takes the tools away, to the office in the panel with the map on the ground
+  - L4283 land: the next page has the map on the ground
+  - L4287 land zoning: the tab opens in the office, the strip of the two tabs over it
+  - L4290 land zoning: a zone's page is the same tab with its way back (‹ Zoning), the strip still over it
+  - L4292 land zoning: Buy ground draws the page again, its best offers and its sides
+  - L4296 fixture: no ground is free
+  - L4298 land: with no ground free the figure is bad and the alarm is a sentence
+  - L4300 ...and it stands above the pay toggle
+  - L4301 land: the alarm is the ground's own verdict, red, as its circle and the Land alert are
+  - L4304 land:
+  - L4305 land: nobody waits, and the alarm names nobody
+  - L4312 fixture: ground is free, the Land circle is green and
+  - L4315 land: the alarm that it waits is amber, as its mark is
+  - L4316 land: ...and the figure that counts it, its row and its card's mark
 
 ## ParkingCheck.java - 270 labelled assertions
 
@@ -46085,7 +46091,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1517 Construction's struck materials are the row as it stood at the strike, and cross a save
   - L1528 ...and a save from before them loads them as not counted, not as nothing
 
-## SectorsViewCheck.java - 29 labelled assertions
+## SectorsViewCheck.java - 30 labelled assertions
 
 > The Sectors list's model, checked (UX21): SectorsView's rows are the getters' figures, its three orders are permutations
 > in their orders, the gate it says once is the one the most standing rows name, the cause it says once the word kind the
@@ -46098,35 +46104,36 @@ _(this harness does not label its checks through a helper - it prints its findin
 > hand, and what it reads off a city is held to the model's own getters, on the playtest's young town and on the city of
 > millions (SankeyCheck's second city).
 
-  - L94 the city of millions: its people are a number a month after the jump (
-  - L95 the city of millions: no family cell holds a residue of households, a count under 1e-100 that is not none
-  - L97 the city of millions: ...and its money audit closed on the month
-  - L275 the city has sectors enough to make the hand-made rows
-  - L286 HELD_LEAST - 1 (
-  - L288 HELD_LEAST (
-  - L290 two gates held by HELD_LEAST plants each: a tie, none is said
-  - L292 one more plant on one of the two: it is said, with the
-  - L293 HELD_LEAST rows with a gate and nothing standing: none is said
-  - L294 HELD_LEAST rows standing with no gate (-1): none is said
-  - L295 no rows: none is said
-  - L334 the city has sectors enough to make the hand-made words
-  - L344 CAUSE_LEAST - 1 (
-  - L346 CAUSE_LEAST (
-  - L349 ...their words unlike: the kind's own word, SectorsView.kindWord()
-  - L351 two kinds shared by CAUSE_LEAST sectors each: the earlier kind of BuildCard.WordKind is said (
-  - L354 one sector more on one of the two kinds: that kind is said
-  - L358 a kind that is no cause (
-  - L363 one of each of two kinds: none is said while CAUSE_LEAST is
-  - L364 no words: none is said
-  - L438 a second reading in the month hands back the very building the first weighed, for each of the
-  - L439 ...and each held building says the reason the bare reading says
-  - L453 a month on, each of the
-  - L454 ...and says the reason the bare reading says that month
-  - L499 fixture: a sector whose best building needs ground and meets no gate before the land's (
-  - L517 ...where the bare reading says it meets the
-  - L519 after the rezone the held reading is weighed afresh and says the same (
-  - L544 ...where the bare reading no longer says the
-  - L546 after the buy the held reading is weighed afresh and says the same (
+  - L99 the city of millions: its people are a number a month after the jump (
+  - L100 the city of millions: no family cell holds a residue of households, a count under 1e-100 that is not none
+  - L102 the city of millions: ...and its money audit closed on the month
+  - L282 the city has sectors enough to make the hand-made rows
+  - L293 HELD_LEAST - 1 (
+  - L295 HELD_LEAST (
+  - L297 two gates held by HELD_LEAST plants each: a tie, none is said
+  - L299 one more plant on one of the two: it is said, with the
+  - L300 HELD_LEAST rows with a gate and nothing standing: none is said
+  - L301 HELD_LEAST rows standing with no gate (-1): none is said
+  - L302 no rows: none is said
+  - L341 the city has sectors enough to make the hand-made words
+  - L351 CAUSE_LEAST - 1 (
+  - L353 CAUSE_LEAST (
+  - L356 ...their words unlike: the kind's own word, SectorsView.kindWord()
+  - L358 two kinds shared by CAUSE_LEAST sectors each: the earlier kind of BuildCard.WordKind is said (
+  - L361 one sector more on one of the two kinds: that kind is said
+  - L365 a kind that is no cause (
+  - L370 one of each of two kinds: none is said while CAUSE_LEAST is
+  - L371 no words: none is said
+  - L445 a second reading in the month hands back the very building the first weighed, for each of the
+  - L446 ...and each held building says the reason the bare reading says
+  - L460 a month on, each of the
+  - L461 ...and says the reason the bare reading says that month
+  - L506 fixture: a sector whose best building needs ground and meets no gate before the land's (
+  - L524 ...where the bare reading says it meets the
+  - L526 after the rezone the held reading is weighed afresh and says the same (
+  - L551 ...where the bare reading no longer says the
+  - L553 after the buy the held reading is weighed afresh and says the same (
+  - L653 after reform the row and strip agree on the movement and the strip counts material losses
 
 ## ShortSellingCheck.java - 282 labelled assertions
 
