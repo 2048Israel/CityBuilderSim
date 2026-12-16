@@ -567,7 +567,7 @@ public final class CardCheck {
         var beforeLive = gson.toJsonTree(live.prepareSaveForChecks(10, "continuation").data()).getAsJsonObject();
         var beforeLoaded = gson.toJsonTree(loaded.prepareSaveForChecks(10, "continuation").data()).getAsJsonObject();
         var openingFields = SaveFileCheck.jsonDiff(beforeLive, beforeLoaded, java.util.Set.of("savedAt", "savePairToken",
-                "timelineId", "timelineAncestors", "historyOrigin", "historyOriginHashes", "historyWitnesses"));
+                "timelineId", "timelineAncestors", "historyOrigin"));
         boolean same = openingFields.isEmpty();
         // Freight buys fuel before the next goods clearing. Its opening band is
         // derived from the saved shares, so a fixture that edits those shares must

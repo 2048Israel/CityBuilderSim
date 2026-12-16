@@ -3464,15 +3464,11 @@ public class UserInterface extends Application {
 
     /** A slot's header, read again only when its file has changed; null for an empty or unreadable slot. */
     SaveHeader headerOf(int slot) {
-        return ham.citybuildersim.SaveInputs.optional("save menu header", game.getGameFiles().getDirectory(), () -> headerOfInputs(slot));
-    }
-
-    SaveHeader headerOfInputs(int slot) {
         try {
             java.nio.file.Path file = game.getGameFiles().saveFile(slot);
-            if (!ham.citybuildersim.SaveInputs.isRegularFile(file)) { knownSaves.remove(slot); return null; }
-            long modified = ham.citybuildersim.SaveInputs.getLastModifiedTime(file).toMillis();
-            long size = ham.citybuildersim.SaveInputs.size(file);
+            if (!java.nio.file.Files.isRegularFile(file)) { knownSaves.remove(slot); return null; }
+            long modified = java.nio.file.Files.getLastModifiedTime(file).toMillis();
+            long size = java.nio.file.Files.size(file);
             KnownSave known = knownSaves.get(slot);
             if (known != null && known.modified() == modified && known.size() == size) return known.header();
             SaveHeader header = game.getGameFiles().readHeader(slot);
@@ -3706,13 +3702,8 @@ public class UserInterface extends Application {
 
     /** Whether the save folder holds a save file in any slot, the autosave included, readable here or not (TOUR2): a player with one, even one too old to load, is not new. */
     boolean anySaveFile() {
-        Boolean result = ham.citybuildersim.SaveInputs.optional("save menu slots", game.getGameFiles().getDirectory(), this::anySaveFileInputs);
-        return Boolean.TRUE.equals(result);
-    }
-
-    private boolean anySaveFileInputs() throws java.io.IOException {
         for (int slot = GameFiles.AUTOSAVE_SLOT; slot <= GameFiles.SLOT_COUNT; slot++)
-            if (ham.citybuildersim.SaveInputs.isRegularFile(game.getGameFiles().saveFile(slot))) return true;
+            if (java.nio.file.Files.isRegularFile(game.getGameFiles().saveFile(slot))) return true;
         return false;
     }
 

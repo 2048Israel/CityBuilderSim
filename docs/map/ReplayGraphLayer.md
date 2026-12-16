@@ -1,4 +1,4 @@
-# ReplayGraphLayer.java - 233 lines · 10 methods · 6 constants · interface
+# ReplayGraphLayer.java - 225 lines · 10 methods · 6 constants · interface
 
 `ham/citybuildersim/ui/ReplayGraphLayer.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -15,7 +15,7 @@
 > WHY (TR1): Jerus's trailer wants "GDP and population graphs rising faintly behind" the city while it expands; the screens' own
 > charts are for reading, and these are for looking at.
 
-**Uses:** [ReplayGraphs](ReplayGraphs.md) (7), [Palette](Palette.md) (4), [ReplayMode](ReplayMode.md) (2), [UserInterface](UserInterface.md) (2), [ReplayCity](ReplayCity.md) (2), [HistorySave](HistorySave.md) (2), [Money](Money.md) (2)
+**Uses:** [ReplayGraphs](ReplayGraphs.md) (7), [Palette](Palette.md) (3), [ReplayMode](ReplayMode.md) (2), [UserInterface](UserInterface.md) (2), [ReplayCity](ReplayCity.md) (2), [HistorySave](HistorySave.md) (2), [Money](Money.md) (2)
 
 **Used by (1):** [ReplayMode](ReplayMode.md)
 
@@ -53,7 +53,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 32 | 202 | **type** `final class ReplayGraphLayer` | The faint GDP and population lines behind the city in a replay (TR1, 2026-10-31): one mouse-transparent canvas laid over the window's content and under the time bar, drawn from the recording's first month to the month... |
+| 32 | 194 | **type** `final class ReplayGraphLayer` | The faint GDP and population lines behind the city in a replay (TR1, 2026-10-31): one mouse-transparent canvas laid over the window's content and under the time bar, drawn from the recording's first month to the month... |
 | 66 | 4 | `ReplayGraphLayer(ReplayMode mode, UserInterface ui)` |  |
 | 71 | 1 | `boolean isOn()` |  |
 | 74 | 9 | `void load(ReplayCity city)` | The recording's bounds stay fixed; its full graph source must belong to the loaded city. |
@@ -63,5 +63,5 @@
 | 132 | 1 | `Node layer()` | The canvas, or null before the graphs were first switched on (ReplayMode tells the Reenactor never to pick it). |
 | 135 | 11 | `void keepUnder(Node bar)` | The canvas kept just under the node it is given (the ghost layer, which lies just under the time bar) in the window's stack, above the content and the expanded map. |
 | 148 | 13 | `void frame(int month, double barRoom)` | A frame: the lines drawn again if the month on screen, the window or the bar's room moved. |
-| 162 | 71 | `private void draw(int month, double w, double h)` |  |
+| 162 | 63 | `private void draw(int month, double w, double h)` |  |
 

@@ -2779,7 +2779,7 @@ public class Game {
     /** Purchases since the map was last reconciled, coalesced until a map request, save or month end. */
     private boolean mapLandDirty;
 
-    private record PendingMap(byte[] bytes, long stamp, int month, Notice.SaveContext context) {
+    private record PendingMap(byte[] bytes, long stamp, int month) {
         PendingMap { bytes = bytes.clone(); }
         @Override public byte[] bytes() { return bytes.clone(); }
         CityMap read(CityLand land, java.util.function.Function<Resource, double[]> remaining,
@@ -2794,24 +2794,14 @@ public class Game {
         PendingMap pending = pendingCityMap;
         if (pending == null) return false;
         pendingCityMap = null;
-        OptionalReads.Issue unavailable = null;
         try {
-            var restored = OptionalReads.read("saved map", gameFiles.getDirectory(), () -> {
-                CityMap map = pending.read(landManager.getCityLand(), landManager::remainingByHolding,
-                        getMapTypes(), getLandmassPicture(), getBridgePicture());
-                if (map == null) throw new IOException("The saved city map could not be restored and will be drawn again.");
-                return map;
-            });
-            cityMap = restored.value();
-            unavailable = restored.issue();
+            cityMap = pending.read(landManager.getCityLand(), landManager::remainingByHolding,
+                    getMapTypes(), getLandmassPicture(), getBridgePicture());
             if (cityMap != null && pending.month() != month) reconcileMap();
-        } catch (RuntimeException | OutOfMemoryError e) {
+        } catch (IOException | RuntimeException | OutOfMemoryError e) {
             cityMap = null;
-            unavailable = new OptionalReads.Issue(gameFiles.getDirectory(), "saved map",
-                    "The saved city map could not be restored and will be drawn again.");
             System.out.println("The city map could not be read, and will be drawn when asked for: " + e);
         }
-        if (unavailable != null) inbox.optionalAvailability(month, List.of(unavailable), pending.context());
         mapAtSeaStale = true;
         return true;
     }
@@ -3561,7 +3551,7 @@ public class Game {
     private static final java.util.Map<Path, WorldData> LAND_FILES = new java.util.HashMap<>();
 
     private static synchronized WorldData landFile(Path path) throws IOException {
-        Path key = SavePaths.absolute(path);
+        Path key = path.toAbsolutePath().normalize();
         WorldData open = LAND_FILES.get(key);
         if (open == null) {
             open = WorldData.open(key);
@@ -19027,7 +19017,7 @@ public class Game {
     SavedTimeline.Context savedTimeline() {
         dataSave.projectWriteSession(historySave);
         return new SavedTimeline.Context(dataSave.getCityId(), dataSave.getTimelineId(), dataSave.getSavePairToken(),
-                dataSave.getTimelineAncestors(), month, dataSave.getHistoryOriginHashes(), dataSave.getHistoryWitnesses());
+                dataSave.getTimelineAncestors(), month);
     }
 
     /** A separate, lazy graph source; model readers continue to see only getHistorySave(). */
@@ -19729,7 +19719,6 @@ public class Game {
          */
         dataSave.setSectors(economyManager.getSectorStates());
         dataSave.setMarkets(economyManager.getMarketStates());
-        dataSave.setFoodBasket(getSectors().retail().getBasket());
 
         // Policy: the rates, every offset, the protected sectors, and the
         // month's VAT ledger.
@@ -20227,23 +20216,7 @@ public class Game {
      * on the next month (TR2). {@code autosaved} is the job this month's autosave made, or null: the month's fill is then taken
      * once and the recording's snapshot is a copy of the autosave's, not a second fill (TR2).
      */
-    @OptionalReads.Entry
     private void recordForReplay(SaveWriter.Job autosaved) {
-        var observed = OptionalReads.read("recording", gameFiles.getDirectory(), () -> {
-            recordForReplayInputs(autosaved);
-            return true;
-        });
-        if (!observed.available()) unavailableRecording(observed.issue());
-    }
-
-    private void unavailableRecording(OptionalReads.Issue issue) {
-        recording = false;
-        recordedSinceLoad = false;
-        recordingStartQueued = false;
-        inbox.optionalAvailability(month, java.util.List.of(issue), null);
-    }
-
-    private void recordForReplayInputs(SaveWriter.Job autosaved) {
         if (!recording || replayCopy || recordingId == null) return;
         if (brokenTimelines.contains(recordingTimeline)) {
             recording = false;
@@ -20311,14 +20284,9 @@ public class Game {
     }
 
     /** The autosave's history, handed to the recording from the snapshot the save made (autosave()); only once a month of this timeline is on disk. */
-    @OptionalReads.Entry
     private void recordHistoryFrom(SaveWriter.Job job) {
-        var observed = OptionalReads.read("recording", gameFiles.getDirectory(), () -> {
-            if (recording && !replayCopy && recordingFolder() != null && (recordedSinceLoad || recordingStartQueued))
-                submitRecording(recordingTimeline, Recording.historyTask(gameFiles, recordingFolder(), job.history(), job.ticket()));
-            return true;
-        });
-        if (!observed.available()) unavailableRecording(observed.issue());
+        if (!recording || replayCopy || recordingFolder() == null || !recordedSinceLoad && !recordingStartQueued) return;
+        submitRecording(recordingTimeline, Recording.historyTask(gameFiles, recordingFolder(), job.history(), job.ticket()));
     }
 
     /** Makes this game the replay's throwaway copy: recording off, and never on again. Never undone. */
@@ -23890,13 +23858,13 @@ public class Game {
             Path source = gameFiles.mapFile(slot);
             Runnable seam = testingMapRead;
             if (seam != null) seam.run();
-            long size = SaveInputs.size(source);
+            long size = Files.size(source);
             if (size > MAX_PENDING_MAP_BYTES) throw new IOException("The compressed city map exceeds " + MAX_PENDING_MAP_BYTES + " bytes");
             byte[] bytes;
-            try (var input = SaveInputs.newInputStream(source)) {
+            try (var input = Files.newInputStream(source)) {
                 bytes = input.readNBytes(MAX_PENDING_MAP_BYTES + 1);
             }
-            if (bytes.length > MAX_PENDING_MAP_BYTES || bytes.length != size || SaveInputs.size(source) != size)
+            if (bytes.length > MAX_PENDING_MAP_BYTES || bytes.length != size || Files.size(source) != size)
                 throw new IOException("The compressed city map changed size while being read: " + source);
             return bytes;
         });
@@ -23915,7 +23883,7 @@ public class Game {
         try {
             var captured = captureSavedMap(slot);
             unavailable = captured.issue();
-            if (captured.available()) pendingCityMap = new PendingMap(captured.value(), stamp, month, context);
+            if (captured.available()) pendingCityMap = new PendingMap(captured.value(), stamp, month);
         } catch (OutOfMemoryError resource) {
             // This bounded optional picture has always been dispensable after the active city restore.
             // The shared boundary still rethrows resource identity; this consumer alone drops the map.
@@ -23923,18 +23891,6 @@ public class Game {
             System.out.println("The city map could not be read, and will be drawn when asked for: " + resource);
         }
         if (unavailable != null) inbox.optionalAvailability(month, List.of(unavailable), context);
-    }
-
-    /** A persisted recording id names earlier observations; an unrequested catalogue may simply be empty. */
-    private void readTheRecording(Notice.SaveContext context) {
-        Path folder = recordingFolder();
-        if (folder == null || validatingSave || replayCopy) return;
-        var available = OptionalReads.read("saved recording", folder, () -> {
-            if (OptionalReads.missingDirectory(folder) || Recording.at(folder).meta() == null)
-                throw new IOException("The recording named by this saved city is not available.");
-            return true;
-        });
-        if (available.issue() != null) inbox.optionalAvailability(month, List.of(available.issue()), context);
     }
 
     /**
@@ -24037,8 +23993,6 @@ public class Game {
             dataSave.setCityId(loaded.getCityId());
             dataSave.setTimeline(loaded.getTimelineId(), loaded.getTimelineAncestors());
             dataSave.setHistoryOrigin(loaded.getHistoryOrigin());
-            dataSave.setHistoryOriginHashes(loaded.getHistoryOriginHashes());
-            dataSave.setHistoryWitnesses(loaded.getHistoryWitnesses());
             dataSave.setInterpretedHistorySources(loaded.interpretedHistorySources());
             // The yard, in units. One unit has been $18,000 since format 20,
             // and every save this build reads is 21 or later.
@@ -24795,7 +24749,6 @@ public class Game {
             // The city map (0.7.60), after the buildings and the land it is
             // drawn from: THE CITY MAP.
             readTheMap(slot, loaded.getMapStamp(), Notice.SaveContext.of(prepared.sourcePath(), dataSave.getCityId()));
-            readTheRecording(Notice.SaveContext.of(prepared.sourcePath(), dataSave.getCityId()));
 
             TaxPolicy policy = economyManager.getTaxPolicy();
             // The one income rate, for a save whose policy array was not read
@@ -25444,15 +25397,6 @@ public class Game {
                     restoredFlows.getFamilies());
             // ...and the owner adults again: this restore clears them like the rest (BO1).
             families.restoreOwnerAdults(restoredFlows.getOwnerAdults());
-            // The held basket belongs to the saved month. Its cell weights
-            // cannot be reproduced from the rebuild's census; keep its exact
-            // ingredients and the ordinary food-price formula. The next
-            // month's ledger sets a new basket through these same setters.
-            var savedBasket = restoredFlows.getFoodBasket();
-            if (savedBasket != null) {
-                getSectors().retail().setBasket(savedBasket);
-                getSectors().restaurants().setBasket(savedBasket);
-            }
         }
 
         /*

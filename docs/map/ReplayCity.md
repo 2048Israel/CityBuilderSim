@@ -1,4 +1,4 @@
-# ReplayCity.java - 232 lines · 22 methods · 1 constants · model
+# ReplayCity.java - 223 lines · 21 methods · 1 constants · model
 
 `ham/citybuildersim/ReplayCity.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -39,39 +39,37 @@
 | 34 | `private HistorySave graphMaster` |  |
 | 35 | `private SavedTimeline.Context shownCheckpoint, graphCheckpoint` |  |
 | 36 | `private String graphSourceHash` |  |
-| 37 | `private String graphNotice` |  |
-| 38 | `private int shown` |  |
-| 39 | `private boolean whole` |  |
-| 40 | `private double lastLoadMs` |  |
-| 41 | `private double lastStepMs` |  |
-| 45 | `private HashMap<Integer, Prepared> prepared` |  |
+| 37 | `private int shown` |  |
+| 38 | `private boolean whole` |  |
+| 39 | `private double lastLoadMs` |  |
+| 40 | `private double lastStepMs` |  |
+| 44 | `private HashMap<Integer, Prepared> prepared` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 24 | 209 | **type** `public final class ReplayCity` | The throwaway copy of a recorded city that replay shows (TR1, 2026-10-31): a Game of its own, in a scratch folder, that loads any recorded month and is marked a replay copy (Game.markReplayCopy) so that it never recor... |
-| 44 | 1 | **type** `private record Prepared(Game game, Game.ReplayMap map, SavedTimeline.Context checkpoint)` | A loaded move's maps, and the whole copy each land epoch needs. |
-| 48 | 4 | `public void beginMove()` | Begins retaining months for a camera move; ordinary replay steps keep their existing load path (CM2). |
-| 54 | 1 | `public void endMove()` | Releases the move's maps and other land epochs on finish, refusal, replacement or cancellation. |
-| 57 | 1 | `public int preparedMonths()` | The distinct months held by the loaded move, for ReplayCheck's fixture. |
-| 60 | 3 | `public int preparedContexts()` | The distinct land contexts actually retained, for the real land-change glide fixture (CM2). |
-| 64 | 3 | `private void keepMonth(int month)` |  |
-| 69 | 4 | `public ReplayCity(Recording recording)` | A replay of {@code recording}: the copy's folder is made now, the copy itself on the first load. |
-| 74 | 1 | `public Recording recording()` |  |
-| 77 | 1 | `public Game game()` | The copy, or null before the first load. |
-| 80 | 1 | `GameFiles files()` | The copy's own folder: where loadWhole writes (for a check that nothing else is). |
-| 83 | 1 | `public int[] months()` | The months the recording holds, ascending. |
-| 86 | 1 | `public int shown()` | The month on screen, or -1 before the first. |
-| 89 | 1 | `public boolean wholeMonth()` | Whether the month on screen was loaded in full (false after a quick step, which swapped only the map). |
-| 92 | 1 | `public double lastLoadMs()` | How long the last loadWhole took, in milliseconds. |
-| 95 | 1 | `public double lastStepMs()` | How long the last stepQuick took, in milliseconds. |
-| 104 | 34 | `public String loadWhole(int month)` | Loads a recorded month in full: its save and map written to the copy's folder as slot {@link #SLOT} (the history file deleted), loaded as the Load menu loads a save, then the recording's history cut at the month. |
-| 143 | 29 | `public boolean stepQuick(int month)` | Swaps only the map to a recorded month's: false, and nothing changed, when the month has no map, there is no copy yet, or the land is not the one the map was drawn on (a purchase between) - the caller then loads the m... |
-| 174 | 7 | `public HistorySave master()` | The recording's history, parsed once; null when the recording has none. |
-| 183 | 21 | `public HistorySave graphHistory()` | Full-range scaling follows the verified checkpoint on show, including map-only and prepared steps. |
-| 206 | 4 | `public String graphNotice()` | Shown beside the replay overlay when its earlier recording cannot be authenticated. |
-| 212 | 6 | `public HistorySave historyAt(int month)` | The history as it stood at {@code month} (HistorySave.cutAt); an empty history when the recording has none. |
-| 220 | 3 | `public void showHistoryAt(int month)` | Puts the history at {@code month} in the copy's charts: what a quick step leaves to its caller, because the cut is a copy of the whole history. |
-| 225 | 7 | `public int nearest(int month)` | The recorded month nearest {@code month} (the earlier of two equally near), or -1 for a recording with none: a month the recorder could not keep is a gap. |
+| 24 | 200 | **type** `public final class ReplayCity` | The throwaway copy of a recorded city that replay shows (TR1, 2026-10-31): a Game of its own, in a scratch folder, that loads any recorded month and is marked a replay copy (Game.markReplayCopy) so that it never recor... |
+| 43 | 1 | **type** `private record Prepared(Game game, Game.ReplayMap map, SavedTimeline.Context checkpoint)` | A loaded move's maps, and the whole copy each land epoch needs. |
+| 47 | 4 | `public void beginMove()` | Begins retaining months for a camera move; ordinary replay steps keep their existing load path (CM2). |
+| 53 | 1 | `public void endMove()` | Releases the move's maps and other land epochs on finish, refusal, replacement or cancellation. |
+| 56 | 1 | `public int preparedMonths()` | The distinct months held by the loaded move, for ReplayCheck's fixture. |
+| 59 | 3 | `public int preparedContexts()` | The distinct land contexts actually retained, for the real land-change glide fixture (CM2). |
+| 63 | 3 | `private void keepMonth(int month)` |  |
+| 68 | 4 | `public ReplayCity(Recording recording)` | A replay of {@code recording}: the copy's folder is made now, the copy itself on the first load. |
+| 73 | 1 | `public Recording recording()` |  |
+| 76 | 1 | `public Game game()` | The copy, or null before the first load. |
+| 79 | 1 | `GameFiles files()` | The copy's own folder: where loadWhole writes (for a check that nothing else is). |
+| 82 | 1 | `public int[] months()` | The months the recording holds, ascending. |
+| 85 | 1 | `public int shown()` | The month on screen, or -1 before the first. |
+| 88 | 1 | `public boolean wholeMonth()` | Whether the month on screen was loaded in full (false after a quick step, which swapped only the map). |
+| 91 | 1 | `public double lastLoadMs()` | How long the last loadWhole took, in milliseconds. |
+| 94 | 1 | `public double lastStepMs()` | How long the last stepQuick took, in milliseconds. |
+| 103 | 34 | `public String loadWhole(int month)` | Loads a recorded month in full: its save and map written to the copy's folder as slot {@link #SLOT} (the history file deleted), loaded as the Load menu loads a save, then the recording's history cut at the month. |
+| 142 | 29 | `public boolean stepQuick(int month)` | Swaps only the map to a recorded month's: false, and nothing changed, when the month has no map, there is no copy yet, or the land is not the one the map was drawn on (a purchase between) - the caller then loads the m... |
+| 173 | 7 | `public HistorySave master()` | The recording's history, parsed once; null when the recording has none. |
+| 182 | 19 | `public HistorySave graphHistory()` | Full-range scaling follows the verified checkpoint on show, including map-only and prepared steps. |
+| 203 | 6 | `public HistorySave historyAt(int month)` | The history as it stood at {@code month} (HistorySave.cutAt); an empty history when the recording has none. |
+| 211 | 3 | `public void showHistoryAt(int month)` | Puts the history at {@code month} in the copy's charts: what a quick step leaves to its caller, because the cut is a copy of the whole history. |
+| 216 | 7 | `public int nearest(int month)` | The recorded month nearest {@code month} (the earlier of two equally near), or -1 for a recording with none: a month the recorder could not keep is a gap. |
 

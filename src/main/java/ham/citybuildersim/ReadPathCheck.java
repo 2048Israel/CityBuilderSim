@@ -84,9 +84,6 @@ public class ReadPathCheck {
             into.put(key + ".owned", row.owned); into.put(key + ".occupied", row.occupied);
             into.put(key + ".listedVacant", row.listedVacant); into.put(key + ".listedOccupied", row.listedOccupied);
         }
-        var retail = g.getSectors().retail();
-        into.put("retail.foodPrice", retail.getFoodPrice());
-        for (Good good : Good.values()) into.put("retail.basket." + good.name(), retail.kgPerHead(good));
         Bank b = g.getBank();
         into.put("bank.cash", b.getCash());
         into.put("bank.depositRate", b.depositRate());

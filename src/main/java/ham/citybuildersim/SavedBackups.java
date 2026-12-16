@@ -24,24 +24,24 @@ final class SavedBackups {
 
     private static Path journal(GameFiles files, int slot) {
         Path city = files.saveFile(slot);
-        return SavePaths.bounded(files.savesDirectory(), city.resolveSibling(city.getFileName() + ".backup-pending.json"));
+        return SavePaths.bounded(files.getDirectory(), city.resolveSibling(city.getFileName() + ".backup-pending.json"));
     }
 
     private static Path source(GameFiles files, Member member) throws IOException {
         Path relative = Path.of(member.source());
         Path root = SavePaths.canonical(files.savesDirectory());
         Path path = SavePaths.relative(root, member.source());
-        if (relative.isAbsolute() || !SavePaths.contains(root.resolve(".backup-bundles"), path))
+        if (relative.isAbsolute() || !path.startsWith(SavePaths.canonical(root.resolve(".backup-bundles"))))
             throw new IOException("The backup bundle source is invalid.");
-        if (!SaveInputs.isRegularFile(path, LinkOption.NOFOLLOW_LINKS) || !member.hash().equals(GameFiles.fileHash(path)))
+        if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS) || !member.hash().equals(GameFiles.fileHash(path)))
             throw new IOException("The staged backup bundle changed.");
         return path;
     }
 
     private static Journal read(GameFiles files, int slot) throws IOException {
         Path journal = journal(files, slot);
-        if (SaveInputs.notExists(journal, LinkOption.NOFOLLOW_LINKS)) return null;
-        try (var in = SaveInputs.newBufferedReader(journal, StandardCharsets.UTF_8)) {
+        if (Files.notExists(journal, LinkOption.NOFOLLOW_LINKS)) return null;
+        try (var in = Files.newBufferedReader(journal, StandardCharsets.UTF_8)) {
             Journal state = GSON.fromJson(in, Journal.class);
             if (state == null || state.members() == null || state.members().size() != 3)
                 throw new IOException("The backup bundle journal is damaged.");
@@ -88,7 +88,7 @@ final class SavedBackups {
         OptionalReads.backup(city, () -> {
             for (Path member : List.of(files.saveFile(slot), files.mapFile(slot), files.historyFile(slot))) {
                 Path backup = member.resolveSibling(member.getFileName() + ".bak");
-                if (!SaveInputs.notExists(backup, LinkOption.NOFOLLOW_LINKS)) GameFiles.fileHash(backup);
+                if (!Files.notExists(backup, LinkOption.NOFOLLOW_LINKS)) GameFiles.fileHash(backup);
             }
             Journal journal = read(files, slot);
             if (journal != null) for (Member member : journal.members()) if (member.source() != null) source(files, member);
@@ -132,16 +132,15 @@ final class SavedBackups {
             var staged = OptionalReads.backup(files.saveFile(slot), () -> {
               for (Member member : state.members()) if (member.source() != null) source(files, member);
               for (Member member : state.members()) {
-                Path target = SavePaths.within(files.savesDirectory(), root.resolve(member.target()));
-                if (SaveInputs.exists(target, LinkOption.NOFOLLOW_LINKS) && (!SaveInputs.isRegularFile(target, LinkOption.NOFOLLOW_LINKS) || !SaveInputs.isWritable(target)))
+                Path target = SavePaths.within(files.getDirectory(), root.resolve(member.target()));
+                if (Files.exists(target, LinkOption.NOFOLLOW_LINKS) && (!Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS) || !Files.isWritable(target)))
                     throw new IOException("The backup destination cannot be replaced: " + target);
                 if (member.source() == null) { ready.add(null); continue; }
                 Path tmp = Files.createTempFile(root, ".backup-install-", ".tmp");
                 ready.add(tmp);
-                SaveInputs.copy(source(files, member), tmp, StandardCopyOption.REPLACE_EXISTING);
-                if (!member.hash().equals(SaveInputs.required(SaveInputs.Role.REQUIRED_CURRENT_OUTPUT, "private backup install staging", tmp,
-                        () -> GameFiles.fileHash(tmp)))) throw new IOException("The backup install changed.");
-                try (FileChannel channel = SaveInputs.outputChannel(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
+                Files.copy(source(files, member), tmp, StandardCopyOption.REPLACE_EXISTING);
+                if (!member.hash().equals(GameFiles.fileHash(tmp))) throw new IOException("The backup install changed.");
+                try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
               }
               return true;
             });
@@ -150,13 +149,13 @@ final class SavedBackups {
                 Path journal = journal(files, slot), tmp = Files.createTempFile(journal.getParent(), ".backup-journal-", ".tmp");
                 try {
                     Files.writeString(tmp, GSON.toJson(state), StandardCharsets.UTF_8);
-                    try (FileChannel channel = SaveInputs.outputChannel(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
+                    try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
                     GameFiles.moveOver(tmp, journal);
                 } finally { Files.deleteIfExists(tmp); }
             }
             // Every copy and force has completed before a published backup changes.
             for (int i = 0; i < state.members().size(); i++) {
-                Path target = SavePaths.within(files.savesDirectory(), root.resolve(state.members().get(i).target()));
+                Path target = SavePaths.within(files.getDirectory(), root.resolve(state.members().get(i).target()));
                 if (ready.get(i) == null) Files.deleteIfExists(target);
                 else GameFiles.moveOver(ready.get(i), target);
             }
@@ -172,7 +171,7 @@ final class SavedBackups {
         for (Member member : state.members()) if (member.source() != null) {
             try {
                 Path path = SavePaths.relative(files.savesDirectory(), member.source());
-                if (!SavePaths.contains(files.savesDirectory().resolve(".backup-bundles"), path)) continue;
+                if (!path.startsWith(SavePaths.canonical(files.savesDirectory().resolve(".backup-bundles")))) continue;
                 folder = path.getParent(); Files.deleteIfExists(path);
             } catch (IOException ignored) { }
         }
@@ -204,11 +203,12 @@ final class SavedBackups {
         /** This operation stages only the optional backup; current conservation is checked separately. */
         private Journal prepare() throws IOException {
             Path city = files.saveFile(slot), history = files.historyFile(slot), map = files.mapFile(slot);
-            if (SaveInputs.notExists(city, LinkOption.NOFOLLOW_LINKS)) return null;
+            if (Files.notExists(city, LinkOption.NOFOLLOW_LINKS)) return null;
             SavedHistory.Metadata saved = SavedHistory.read(city, false);
             if (saved.cityMonth == null) return null;
             String owner = saved.cityId != null ? saved.cityId : saved.legacyCityId;
-            SavedTimeline.Context context = SavedTimeline.context(saved, saved.cityMonth);
+            SavedTimeline.Context context = new SavedTimeline.Context(owner, saved.timelineId, saved.pairToken,
+                    saved.timelineAncestors, saved.cityMonth);
             SavedGenerations.AcceptedHistory pending = new SavedGenerations(files.getDirectory(), true)
                     .acceptedPendingHistory(city, context, saved.sourceHash);
             Path logicalHistory = pending == null ? history : pending.path();
@@ -220,47 +220,32 @@ final class SavedBackups {
             // A rotating backup may itself contain the last complete older branch or wider prefix.
             Path oldBackup = logical(files, slot, history);
             SavedHistory.Metadata oldGraphs = oldBackup == null ? null : SavedHistory.optionalBackup(oldBackup, false, history);
-            if (oldGraphs != null) {
-                // Matching ownership and months do not prove that the observations can be read.
-                var validated = OptionalReads.backup(history, () -> {
-                    SavedHistory.Reference reference = SavedHistory.Reference.capture(oldBackup, false);
-                    if (!oldGraphs.sourceHash.equals(reference.hash))
-                        throw new IOException("The previous backup changed while validating its observations.");
-                    reference.load();
-                    return true;
-                });
-                if (!validated.available()) return null;
-            }
             if (oldGraphs != null && (!SavedTimeline.same(graphs.cityId, graphs.timelineId, graphs.pairToken,
                     oldGraphs.cityId, oldGraphs.timelineId, oldGraphs.pairToken) || !graphs.contains(oldGraphs))
                     && (files.coverage() == null || !files.coverage().covers(oldBackup, false)))
                 files.preserveBackupHistory(slot, oldBackup, oldGraphs.sourceHash);
             if (OptionalReads.frozen(city)) return null;
             Path root = SavePaths.canonical(files.savesDirectory());
-            Path bundles = SavePaths.within(files.savesDirectory(), root.resolve(".backup-bundles"));
+            Path bundles = SavePaths.within(files.getDirectory(), root.resolve(".backup-bundles"));
             Files.createDirectories(bundles);
             Path folder = Files.createDirectory(bundles.resolve(city.getFileName() + "-" + java.util.UUID.randomUUID()));
             List<Member> members = new ArrayList<>();
             try {
                 for (Path original : List.of(city, map, history)) {
-                    Path input = SavePaths.same(original, history) ? logicalHistory : original;
-                    boolean absent = SavePaths.same(original, map) && saved.mapStamp == null;
+                    Path input = original.equals(history) ? logicalHistory : original;
+                    boolean absent = original.equals(map) && saved.mapStamp == null;
                     String target = original.getFileName() + ".bak";
                     if (absent) { members.add(new Member(target, null, null)); continue; }
                     String hash = GameFiles.fileHash(input);
                     Path copy = folder.resolve(original.getFileName());
-                    SaveInputs.copy(input, copy);
-                    if (!hash.equals(SaveInputs.required(SaveInputs.Role.REQUIRED_CURRENT_OUTPUT, "private backup bundle staging", copy,
-                            () -> GameFiles.fileHash(copy)))) throw new IOException("The previous save changed while staging its backup.");
-                    try (FileChannel channel = SaveInputs.outputChannel(copy, StandardOpenOption.WRITE)) { channel.force(true); }
-                    members.add(new Member(target, SavePaths.reference(root, copy), hash));
+                    Files.copy(input, copy);
+                    if (!hash.equals(GameFiles.fileHash(copy))) throw new IOException("The previous save changed while staging its backup.");
+                    try (FileChannel channel = FileChannel.open(copy, StandardOpenOption.WRITE)) { channel.force(true); }
+                    members.add(new Member(target, root.relativize(copy).toString().replace('\\', '/'), hash));
                 }
                 return new Journal(List.copyOf(members));
             } catch (IOException | RuntimeException failure) {
-                SaveInputs.required(SaveInputs.Role.REQUIRED_CURRENT_OUTPUT, "private staged backup cleanup", folder, () -> {
-                    try (var entries = SaveInputs.newDirectoryStream(folder)) { for (Path entry : entries) Files.deleteIfExists(entry); }
-                    return true;
-                });
+                try (var entries = Files.newDirectoryStream(folder)) { for (Path entry : entries) Files.deleteIfExists(entry); }
                 Files.deleteIfExists(folder);
                 throw failure;
             }
@@ -268,9 +253,9 @@ final class SavedBackups {
 
         boolean handles(Path path) {
             Path target = SavePaths.canonical(path);
-            return SavePaths.same(target, files.saveFile(slot))
-                    || SavePaths.same(target, files.mapFile(slot))
-                    || SavePaths.same(target, files.historyFile(slot));
+            return target.equals(SavePaths.canonical(files.saveFile(slot)))
+                    || target.equals(SavePaths.canonical(files.mapFile(slot)))
+                    || target.equals(SavePaths.canonical(files.historyFile(slot)));
         }
 
         void install() throws IOException {
@@ -293,7 +278,7 @@ final class SavedBackups {
     }
 
     private static boolean matchesMap(Path path, long expected, int month) throws IOException {
-        try (var in = new DataInputStream(new InflaterInputStream(SaveInputs.newInputStream(path)))) {
+        try (var in = new DataInputStream(new InflaterInputStream(Files.newInputStream(path)))) {
             in.skipNBytes(CityMap.STAMP_AT - Integer.BYTES);
             return in.readInt() == month && in.readLong() == expected;
         }

@@ -1,4 +1,4 @@
-# Credits.java - 439 lines · 23 methods · 22 constants · model
+# Credits.java - 434 lines · 22 methods · 22 constants · model
 
 `ham/citybuildersim/Credits.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -21,7 +21,7 @@
 > There is one source of each text and a page that drifts from the file is not possible.
 > CreditsCheck holds that; PackagingCheck holds the built image to the same files.
 
-**Uses:** [SaveInputs](SaveInputs.md) (8), [SavePaths](SavePaths.md) (6), [GameVersion](GameVersion.md) (2)
+**Uses:** [GameVersion](GameVersion.md) (2)
 
 **Used by (7):** [CreditsCheck](CreditsCheck.md), [Packaging](Packaging.md), [PackagingCheck](PackagingCheck.md), [Sound](Sound.md), [SoundBench](SoundBench.md), [SoundCheck](SoundCheck.md), [UserInterface](UserInterface.md)
 
@@ -30,8 +30,8 @@
 | line | section |
 |---:|---|
 | 251 | · the Java runtime's legal folder (CR1-J) |
-| 362 | · the source archives (CR1-J) |
-| 409 | · the screen |
+| 357 | · the source archives (CR1-J) |
+| 404 | · the screen |
 
 ## Constants
 
@@ -64,7 +64,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 39 | 401 | **type** `public final class Credits` | The Credits page's sections: the Earth data's attribution, the nations' attribution, the fonts', icons' and libraries' notices with their licences, the Java runtime's legal folder, Microsoft's runtime libraries' terms... |
+| 39 | 396 | **type** `public final class Credits` | The Credits page's sections: the Earth data's attribution, the nations' attribution, the fonts', icons' and libraries' notices with their licences, the Java runtime's legal folder, Microsoft's runtime libraries' terms... |
 | 41 | 1 | `private Credits()` |  |
 | 44 | 4 | **type** `public record Section(String title, String resource, String besideExe, String lead, String text)` | One block of the page: its heading, where its text is, the file that ships beside the exe, the line above it, and the text itself. |
 | 46 | 1 | `public boolean missing()` _(in Credits.Section)_ | True when this build carries no copy of the text; the page then says where the file is. |
@@ -82,29 +82,28 @@
 | 235 | 9 | `static String readResource(String path)` | A classpath file as UTF-8 text, unchanged but for a leading byte-order mark; null when it is not there or cannot be read. |
 | 246 | 4 | `static String text(byte[] bytes)` | Bytes as UTF-8 text, unchanged but for a leading byte-order mark. |
 
-### the Java runtime's legal folder (CR1-J) (lines 251-361)
+### the Java runtime's legal folder (CR1-J) (lines 251-356)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 258 | 1 | **type** `public record LegalFile(String name, String text, String refersTo)` | One file the runtime ships as a notice: its name under the runtime folder ("NOTICE", or legal/module/file), its text in full, and the file it refers to, as a name of the same kind, when it is one of jlink's "Please se... |
-| 273 | 4 | `public static List<LegalFile> runtimeLegal(Path runtime, List<String> problems)` | The notices a runtime folder ships: its NOTICE, when it has one (Temurin's distribution notice, which Build EXE.bat puts beside the linked runtime's release file), then every file under legal/, java.base's first and t... |
-| 278 | 50 | `public static List<LegalFile> runtimeLegalResource(Path runtime, List<String> problems) throws java.io.IOException` |  |
-| 330 | 8 | `private static String readFile(Path file, List<String> problems)` | A file's text, or null with a problem added. |
-| 340 | 8 | `static String joined(List<LegalFile> files)` | Each file under its name, in order, as the page shows them. |
-| 350 | 11 | `static String runtimeLead(List<LegalFile> files)` | The line above the runtime's notices: whose runtime, which version, and how many files follow. |
+| 273 | 50 | `public static List<LegalFile> runtimeLegal(Path runtime, List<String> problems)` | The notices a runtime folder ships: its NOTICE, when it has one (Temurin's distribution notice, which Build EXE.bat puts beside the linked runtime's release file), then every file under legal/, java.base's first and t... |
+| 325 | 8 | `private static String readFile(Path file, List<String> problems)` | A file's text, or null with a problem added. |
+| 335 | 8 | `static String joined(List<LegalFile> files)` | Each file under its name, in order, as the page shows them. |
+| 345 | 11 | `static String runtimeLead(List<LegalFile> files)` | The line above the runtime's notices: whose runtime, which version, and how many files follow. |
 
-### the source archives (CR1-J) (lines 362-408)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 365 | 9 | `public static Properties properties(String text)` | A properties text as Properties. |
-| 376 | 5 | `public static List<String> archives(Properties pins)` | The archives the pins name, in their order ("archives=openjfx,runtime"). |
-| 386 | 22 | `public static String sourceReadme(Properties pins)` | The README beside the archives, and the page's section: what the archives are, why they ship, and each one's file, version, origin and SHA-256. |
-
-### the screen (lines 409-439)
+### the source archives (CR1-J) (lines 357-403)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 416 | 16 | `public static List<String> paragraphs(String text)` | The text cut on its blank lines (empty or whitespace), each paragraph keeping its own line breaks, with \r removed and no blank paragraph at either end; empty for null. |
-| 434 | 5 | `public static String missingNote(Section s)` | What the page says for a section this build lacks: where the file is. |
+| 360 | 9 | `public static Properties properties(String text)` | A properties text as Properties. |
+| 371 | 5 | `public static List<String> archives(Properties pins)` | The archives the pins name, in their order ("archives=openjfx,runtime"). |
+| 381 | 22 | `public static String sourceReadme(Properties pins)` | The README beside the archives, and the page's section: what the archives are, why they ship, and each one's file, version, origin and SHA-256. |
+
+### the screen (lines 404-434)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 411 | 16 | `public static List<String> paragraphs(String text)` | The text cut on its blank lines (empty or whitespace), each paragraph keeping its own line breaks, with \r removed and no blank paragraph at either end; empty for null. |
+| 429 | 5 | `public static String missingNote(Section s)` | What the page says for a section this build lacks: where the file is. |
 

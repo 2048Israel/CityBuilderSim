@@ -73,7 +73,6 @@ public final class SaveWriter {
         /** The public synchronous Save constructs its own Job; capture its calling thread's scoped fixture once. */
         static final ThreadLocal<Consumer<String>> stagesForChecks = new ThreadLocal<>();
         transient Consumer<String> stageForChecks = stagesForChecks.get();
-        private final SaveInputs.Context inputContext = SaveInputs.capture();
 
         /** Copies both DTOs before stamping; {@code map} is the city map's sidecar bytes, or null when the city has none. */
         public Job(GameFiles files, int slot, DataSave data, HistorySave history, byte[] map) {
@@ -129,9 +128,9 @@ public final class SaveWriter {
 
         /** These paths name the required current outputs, rather than optional graph candidates. */
         private OutputPaths requiredOutputs() throws java.io.IOException {
-            Path city = SavePaths.within(files.savesDirectory(), target());
-            Path history = files.historyFile(slot);
-            Path map = files.mapFile(slot);
+            Path city = SavePaths.within(files.getDirectory(), target());
+            Path history = SavePaths.within(files.getDirectory(), files.historyFile(slot));
+            Path map = SavePaths.within(files.getDirectory(), files.mapFile(slot));
             return new OutputPaths(city, history, map);
         }
 
@@ -142,16 +141,12 @@ public final class SaveWriter {
          */
         @Override
         public GameFiles.Result write() {
-            try (SaveInputs.Scope inputs = SaveInputs.inherit(inputContext)) { return writeObserved(); }
-        }
-
-        private GameFiles.Result writeObserved() {
             Path requestedTarget = null;
             final Path resolvedTarget;
             final OutputPaths outputs;
             try {
                 requestedTarget = files.requestedSaveFile(slot);
-                outputs = SaveInputs.required(SaveInputs.Role.REQUIRED_CURRENT_OUTPUT, "native save outputs", requestedTarget, this::requiredOutputs);
+                outputs = requiredOutputs();
                 resolvedTarget = outputs.city();
             } catch (java.io.IOException | RuntimeException failure) {
                 return GameFiles.Result.refused(requestedTarget, failure.getMessage());
@@ -174,13 +169,9 @@ public final class SaveWriter {
                             String historyProblem = toWrite.writeProblem(data.getMonth());
                             if (historyProblem == null) {
                                 files.preflightHistory(slot, toWrite);
-                                PendingHistories staging = pending;
-                                var preparedHistory = OptionalReads.read("current saved graphs", outputs.history(), () -> staging.stage(toWrite));
-                                staged = preparedHistory.value();
-                                if (!preparedHistory.available()) historyProblem = preparedHistory.issue().detail();
+                                staged = pending.stage(toWrite);
                                 publication.stagedHistory(staged);
                             } else files.protectPendingHistory(slot, null);
-                            String reportedHistoryProblem = historyProblem;
                             SavedGenerations.StagedHistory ready = staged;
                             PendingHistories prepared = pending;
                             return files.withCoverage(ready == null ? null : coverage, () -> files.withNativeBackups(slot, toWrite, () -> {
@@ -198,7 +189,7 @@ public final class SaveWriter {
                                 stage("afterMap");
 
                                 GameFiles.Result historyResult = ready != null ? files.installNativeHistory(slot, ready)
-                                        : GameFiles.Result.failed(outputs.history(), reportedHistoryProblem);
+                                        : GameFiles.Result.failed(outputs.history(), historyProblem);
                                 if (!historyResult.ok) System.out.println(historyResult.message());
                                 if (result.ok || historyResult.ok) {
                                     try { prepared.settle(outputs.history()); }
@@ -232,7 +223,6 @@ public final class SaveWriter {
         final Task job;
         final Consumer<GameFiles.Result> done;
         final Path target;
-        final SaveInputs.Context inputContext = SaveInputs.capture();
 
         Waiting(Task job, Consumer<GameFiles.Result> done, Path target) {
             this.job = job;
@@ -293,7 +283,7 @@ public final class SaveWriter {
 
     /** Queue identity is the required destination supplied by the task. */
     private static Path requiredTarget(Task job) {
-        return SavePaths.currentOutput(job.target());
+        return SavePaths.canonical(job.target());
     }
 
     /** Blocks until nothing is waiting and nothing is being written. If interrupted it keeps the flag and returns. */
@@ -369,7 +359,7 @@ public final class SaveWriter {
                 }
 
                 GameFiles.Result result;
-                try (SaveInputs.Scope inputs = SaveInputs.inherit(next.inputContext)) {
+                try {
                     result = next.job.write();
                 } catch (Throwable t) {
                     System.out.println("A save could not be written: " + t);

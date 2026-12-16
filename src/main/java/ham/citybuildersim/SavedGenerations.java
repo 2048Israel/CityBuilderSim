@@ -36,10 +36,7 @@ final class SavedGenerations {
         boolean unresolved() { return UNRESOLVED.equals(writer); }
         boolean accepts(SavedTimeline.Loaded loaded) {
             return loaded != null && !unresolved()
-                    && witnesses.stream().anyMatch(witness -> Objects.equals(witness.cityHash(), loaded.cityHash())
-                    && sameTimeline(witness.city(), loaded.city()) && witness.city().month() == loaded.city().month()
-                    && Objects.equals(witness.city().pairToken(), loaded.city().pairToken())
-                    && witness.city().ancestors().equals(loaded.city().ancestors()));
+                    && witnesses.contains(new Witness(loaded.city(), loaded.cityHash()));
         }
         boolean same(Generation other) {
             if (other == null || unresolved() || other.unresolved()) return false;
@@ -78,14 +75,10 @@ final class SavedGenerations {
 
     /** Only the destination is locked: a read-only Save As source never acquires a write obligation. */
     static GameFiles.Result withLock(Path authority, Path target, java.util.function.Supplier<GameFiles.Result> action) {
-        return withLockBoundaryInputs(authority, target, action);
-    }
-
-    static GameFiles.Result withLockBoundaryInputs(Path authority, Path target, java.util.function.Supplier<GameFiles.Result> action) {
         Path lockFile;
         try {
-            SavePaths.publication(authority, target);
-            lockFile = SavePaths.within(savesDirectory(authority), savesDirectory(authority).resolve(".timeline-write.lock"));
+            SavePaths.within(authority, target);
+            lockFile = SavePaths.within(authority, savesDirectory(authority).resolve(".timeline-write.lock"));
         } catch (IOException | RuntimeException failure) { return GameFiles.Result.refused(target, failure.getMessage()); }
         ReentrantLock mutex = LOCKS.computeIfAbsent(lockFile, ignored -> new ReentrantLock());
         long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(GameFiles.WRITE_LOCK_WAIT_MILLIS);
@@ -99,7 +92,7 @@ final class SavedGenerations {
             if (!acquired) throw new IOException("The save folder is busy; try again");
             if (mutex.getHoldCount() > 1) { started = true; return action.get(); }
             Files.createDirectories(lockFile.getParent());
-            try (FileChannel channel = SaveInputs.outputChannel(lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
+            try (FileChannel channel = FileChannel.open(lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
                 while (true) {
                     java.nio.channels.FileLock held;
                     try { held = channel.tryLock(); }
@@ -124,37 +117,37 @@ final class SavedGenerations {
 
     private Path legacyFile(SavedTimeline.Context city) {
         String key = city.cityId() + "\u0000" + SavedTimeline.effective(city.cityId(), city.timelineId());
-        return SavePaths.bounded(savesDirectory(authority), savesDirectory(authority).resolve(".timeline-heads").resolve(GameFiles.byteHash(key.getBytes(StandardCharsets.UTF_8)) + ".json"));
+        return SavePaths.bounded(authority, savesDirectory(authority).resolve(".timeline-heads").resolve(GameFiles.byteHash(key.getBytes(StandardCharsets.UTF_8)) + ".json"));
     }
 
     /** Fixed target names locate transactions; only the witnesses identify their cities. */
     private Path file(Path target) throws IOException {
-        Path physical = SavePaths.publication(authority, target);
+        Path physical = SavePaths.within(authority, target);
         String name;
         Path folder = physical.getParent();
-        if (folder != null && SavePaths.same(folder, savesDirectory(authority))) name = physical.getFileName().toString();
+        if (folder != null && folder.equals(savesDirectory(authority))) name = physical.getFileName().toString();
         else {
             if (folder == null || folder.getParent() == null
-                    || !SavePaths.same(folder.getParent(), authority.resolve(GameFiles.RECORDINGS_FOLDER))
+                    || !folder.getParent().equals(SavePaths.canonical(authority.resolve(GameFiles.RECORDINGS_FOLDER)))
                     || !Recording.isId(folder.getFileName().toString()))
                 throw new IOException("The city publication target is invalid.");
             name = "recording-" + GameFiles.byteHash(folder.getFileName().toString().getBytes(StandardCharsets.UTF_8)) + ".json";
         }
-        return SavePaths.within(savesDirectory(authority), savesDirectory(authority).resolve(".timeline-heads").resolve(name));
+        return SavePaths.within(authority, savesDirectory(authority).resolve(".timeline-heads").resolve(name));
     }
 
     private Generation recoverFile(Path file, SavedTimeline.Context wanted) throws IOException {
-        if (SaveInputs.notExists(file, LinkOption.NOFOLLOW_LINKS)) return null;
+        if (Files.notExists(file, LinkOption.NOFOLLOW_LINKS)) return null;
         Head head;
-        try (var in = SaveInputs.newBufferedReader(file, StandardCharsets.UTF_8)) { head = GSON.fromJson(in, Head.class); }
+        try (var in = Files.newBufferedReader(file, StandardCharsets.UTF_8)) { head = GSON.fromJson(in, Head.class); }
         if (head == null || head.current() == null && head.pending() == null)
             throw new IOException("The saved timeline head is damaged: " + file);
         verify(head.current(), null);
         if (head.pending() == null) {
             if (wanted != null && !sameTimeline(wanted, head.current().city())) return null;
             if (head.target() != null) {
-                Path target = SavePaths.appRelative(authority, head.target());
-                if (!SavePaths.same(file(target), file)) throw new IOException("The committed city target is invalid.");
+                Path target = SavePaths.relative(authority, head.target());
+                if (!file(target).equals(file)) throw new IOException("The committed city target is invalid.");
                 if (!Objects.equals(head.hash(), hashAt(target))) return null;
             }
             return head.current();
@@ -165,8 +158,8 @@ final class SavedGenerations {
             throw new IOException("The interrupted city publication is damaged.");
         if (wanted != null && !sameTimeline(wanted, pending.after().city())
                 && (pending.before() == null || !sameTimeline(wanted, pending.before().city()))) return null;
-        Path target = SavePaths.appRelative(authority, pending.target());
-        if (!file.getFileName().toString().matches("[0-9a-f]{64}\\.json") && !SavePaths.same(file(target), file))
+        Path target = SavePaths.relative(authority, pending.target());
+        if (!file.getFileName().toString().matches("[0-9a-f]{64}\\.json") && !file(target).equals(file))
             throw new IOException("The interrupted city target is invalid.");
         String actual = hashAt(target);
         Generation selected;
@@ -177,7 +170,7 @@ final class SavedGenerations {
     }
 
     private static String hashAt(Path target) throws IOException {
-        return SaveInputs.notExists(target, LinkOption.NOFOLLOW_LINKS) ? null : GameFiles.fileHash(target);
+        return Files.notExists(target, LinkOption.NOFOLLOW_LINKS) ? null : GameFiles.fileHash(target);
     }
 
     @OptionalReads.Entry
@@ -260,12 +253,13 @@ final class SavedGenerations {
     }
 
     private static void addNative(List<Witness> candidates, SavedTimeline.Context wanted, Path path) {
+        if (Files.notExists(path)) return;
         try {
-            if (SaveInputs.notExists(path)) return;
             SavedHistory.Metadata metadata = SavedHistory.read(path, false);
             String owner = metadata.cityId != null ? metadata.cityId : metadata.legacyCityId;
             if (owner == null || metadata.cityMonth == null) return;
-            SavedTimeline.Context city = SavedTimeline.context(metadata, metadata.cityMonth);
+            SavedTimeline.Context city = new SavedTimeline.Context(owner, metadata.timelineId, metadata.pairToken,
+                    metadata.timelineAncestors, metadata.cityMonth);
             if (sameTimeline(wanted, city)) candidates.add(new Witness(city, metadata.sourceHash));
         } catch (IOException | RuntimeException damaged) { OptionalReads.unavailable("saved city generation", path, damaged); }
     }
@@ -337,7 +331,7 @@ final class SavedGenerations {
         private OptionalReads.Outcome<Generation> inspectHead(Path destination) {
             return OptionalReads.read("saved timeline head", authority, () -> {
                 ledger = file(destination);
-                if (!OptionalReads.absent(ledger) && SaveInputs.size(ledger) > MAX_HEAD_BYTES)
+                if (!OptionalReads.absent(ledger) && Files.size(ledger) > MAX_HEAD_BYTES)
                     throw new IOException("The saved timeline head is too large.");
                 Generation recovered = recoverFile(ledger, null);
                 preservePendingHead(ledger, recovered);
@@ -346,11 +340,10 @@ final class SavedGenerations {
         }
         /** These are the actual current city and staged replacement inputs, never optional graph evidence. */
         private PublicationInputs requiredInputs(Path target, Path tmp) throws IOException {
-            Path destination = SavePaths.publication(authority, target);
-            String newHash = SaveInputs.required(SaveInputs.Role.REQUIRED_CURRENT_OUTPUT, "current city staging", tmp, () -> GameFiles.fileHash(tmp));
-            String oldHash = SaveInputs.required(SaveInputs.Role.REQUIRED_CURRENT_OUTPUT, "current city destination", target,
-                    () -> SaveInputs.notExists(target, LinkOption.NOFOLLOW_LINKS) ? null : GameFiles.fileHash(target));
-            try (FileChannel channel = SaveInputs.outputChannel(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
+            Path destination = SavePaths.within(authority, target);
+            String newHash = GameFiles.fileHash(tmp);
+            String oldHash = Files.notExists(target, LinkOption.NOFOLLOW_LINKS) ? null : GameFiles.fileHash(target);
+            try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
             return new PublicationInputs(destination, newHash, oldHash);
         }
         void prepare(Path target, Path tmp, String cityHash) throws IOException {
@@ -369,7 +362,7 @@ final class SavedGenerations {
             if (!witnesses.contains(witness)) witnesses.add(witness);
             published = new Generation(writer, ordinal, witnesses);
             String oldHash = inputs.oldHash();
-            String relative = SavePaths.appReference(authority, destination);
+            String relative = authority.relativize(destination).toString().replace('\\', '/');
             if (cityHash == null) new PendingHistories(authority, destination, coverage).prepare(witness, stagedHistory);
             targetName = relative; targetHash = newHash;
             if (headAvailable) {
@@ -393,9 +386,9 @@ final class SavedGenerations {
     /** Keep the old interrupted witness before reusing the mutable target ledger; never copy full history here. */
     private void preservePendingHead(Path ledger, Generation recovered) throws IOException {
         if (OptionalReads.absent(ledger)) return;
-        if (SaveInputs.size(ledger) > MAX_HEAD_BYTES) throw new IOException("The saved timeline head is too large.");
+        if (Files.size(ledger) > MAX_HEAD_BYTES) throw new IOException("The saved timeline head is too large.");
         byte[] bytes;
-        try (var input = SaveInputs.newInputStream(ledger)) { bytes = input.readNBytes(MAX_HEAD_BYTES + 1); }
+        try (var input = Files.newInputStream(ledger)) { bytes = input.readNBytes(MAX_HEAD_BYTES + 1); }
         if (bytes.length > MAX_HEAD_BYTES) throw new IOException("The saved timeline head grew while reading.");
         Head previous = GSON.fromJson(new String(bytes, StandardCharsets.UTF_8), Head.class);
         if (previous == null) throw new IOException("The saved timeline head is empty.");
@@ -403,7 +396,7 @@ final class SavedGenerations {
         String hash = GameFiles.byteHash(bytes);
         if (!hash.equals(GameFiles.fileHash(ledger))) throw new IOException("The saved timeline head changed while reading.");
         Pending pending = previous.pending();
-        String actual = hashAt(SavePaths.appRelative(authority, pending.target()));
+        String actual = hashAt(SavePaths.relative(authority, pending.target()));
         if (Objects.equals(actual, pending.newHash()) && pending.after() != null && pending.after().equals(recovered)) {
             // The exact after-city witness already landed. This drops no history binding:
             // Publication.prepare still verifies/preserves the independent PendingHistories proof before the next swap.
@@ -411,14 +404,14 @@ final class SavedGenerations {
         }
         if (!Objects.equals(actual, pending.oldHash()))
             throw new IOException("The interrupted timeline witness changed before conservation.");
-        Path kept = SavePaths.within(savesDirectory(authority), ledger.resolveSibling(ledger.getFileName() + ".pending." + hash + ".original"));
+        Path kept = SavePaths.within(authority, ledger.resolveSibling(ledger.getFileName() + ".pending." + hash + ".original"));
         if (OptionalReads.absent(kept)) {
-            Path tmp = SavePaths.within(savesDirectory(authority), kept.resolveSibling(kept.getFileName() + ".tmp"));
+            Path tmp = SavePaths.within(authority, kept.resolveSibling(kept.getFileName() + ".tmp"));
             boolean created = false;
             try {
                 Files.write(tmp, bytes, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
                 created = true;
-                try (FileChannel channel = SaveInputs.outputChannel(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
+                try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
                 Files.move(tmp, kept);
             } finally { if (created) Files.deleteIfExists(tmp); }
         }
@@ -427,11 +420,11 @@ final class SavedGenerations {
     }
 
     private void store(Path file, Head head) throws IOException {
-        Path tmp = SavePaths.within(savesDirectory(authority), file.resolveSibling(file.getFileName() + ".tmp"));
+        Path tmp = SavePaths.within(authority, file.resolveSibling(file.getFileName() + ".tmp"));
         Files.createDirectories(file.getParent());
         try {
             Files.writeString(tmp, GSON.toJson(head), StandardCharsets.UTF_8);
-            try (FileChannel channel = SaveInputs.outputChannel(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
+            try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
             GameFiles.moveOver(tmp, file);
         } finally { Files.deleteIfExists(tmp); }
     }

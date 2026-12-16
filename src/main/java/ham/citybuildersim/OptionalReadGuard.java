@@ -1,539 +1,855 @@
 package ham.citybuildersim;
 
-import java.io.ByteArrayOutputStream;
-import java.io.DataOutputStream;
+import com.sun.source.tree.ClassTree;
+import com.sun.source.tree.BlockTree;
+import com.sun.source.tree.CatchTree;
+import com.sun.source.tree.CompilationUnitTree;
+import com.sun.source.tree.ExpressionTree;
+import com.sun.source.tree.EnhancedForLoopTree;
+import com.sun.source.tree.ForLoopTree;
+import com.sun.source.tree.IdentifierTree;
+import com.sun.source.tree.LambdaExpressionTree;
+import com.sun.source.tree.LiteralTree;
+import com.sun.source.tree.MemberReferenceTree;
+import com.sun.source.tree.MemberSelectTree;
+import com.sun.source.tree.MethodInvocationTree;
+import com.sun.source.tree.MethodTree;
+import com.sun.source.tree.NewClassTree;
+import com.sun.source.tree.NewArrayTree;
+import com.sun.source.tree.ParenthesizedTree;
+import com.sun.source.tree.SwitchTree;
+import com.sun.source.tree.SwitchExpressionTree;
+import com.sun.source.tree.Tree;
+import com.sun.source.tree.TryTree;
+import com.sun.source.tree.TypeCastTree;
+import com.sun.source.tree.VariableTree;
+import com.sun.source.util.JavacTask;
+import com.sun.source.util.SourcePositions;
+import com.sun.source.util.TreeScanner;
+import com.sun.source.util.Trees;
 import java.io.IOException;
-import java.io.InputStream;
-import java.net.URISyntaxException;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.EnumSet;
-import java.util.ArrayDeque;
-import java.util.jar.JarFile;
+import javax.tools.JavaFileObject;
+import javax.tools.SimpleJavaFileObject;
+import javax.tools.ToolProvider;
 
-/** Compiled input inventory. WHY (SAVE1 R20): source lists missed the running program's readers. */
+/** Parse-only check of SAVE1's finite optional-input boundary, without loading model classes. */
 final class OptionalReadGuard {
     private OptionalReadGuard() { }
-    private static final String PACKAGE = "ham/citybuildersim/";
-    private static final String ADAPTER = PACKAGE + "SaveInputs", PATHS = PACKAGE + "SavePaths";
-    private static final String PRIMITIVE = "L" + ADAPTER + "$Primitive;", FILES = "java/nio/file/Files";
-    private static final Set<String> FILE_INPUTS = Set.of("newInputStream", "newBufferedReader", "newByteChannel",
-            "readString", "readAllBytes", "readAllLines", "lines", "list", "walk", "find", "walkFileTree",
-            "newDirectoryStream", "exists", "notExists", "isRegularFile", "isDirectory", "isReadable", "isWritable",
-            "isExecutable", "isHidden", "size", "getLastModifiedTime", "getAttribute", "readAttributes",
-            "readSymbolicLink", "isSameFile", "getOwner", "getPosixFilePermissions", "getFileStore", "mismatch");
-    private static final Set<String> PATH_COMPARISONS = Set.of("equals", "startsWith", "endsWith", "compareTo",
-            "relativize", "normalize", "toAbsolutePath", "toRealPath");
-    private static final Set<String> FILE_STATS = Set.of("exists", "isFile", "isDirectory", "canRead", "canWrite",
-            "canExecute", "isHidden", "length", "lastModified", "list", "listFiles", "getCanonicalFile",
-            "getCanonicalPath", "getAbsoluteFile", "getAbsolutePath", "compareTo", "equals");
-    record InputSite(SaveInputs.Site site, String operation, String targetDescriptor, boolean methodHandle,
-                     Set<SaveInputs.Role> roles) { }
-    record MatrixRow(SaveInputs.Site site, String operation, Path path, SaveInputs.Role role, String purpose) { }
-    record Coverage(List<InputSite> sites, Set<SaveInputs.Site> optionalCallers, List<String> gaps) { }
-    private record Ref(String owner, String name, String descriptor) { }
-    private record Method(String name, String descriptor, int codeOffset, byte[] code, int handlers, Set<String> annotations) { }
-    private record Edge(Unit unit, Method method, int bci, int opcode, Ref target, boolean handle) {
-        SaveInputs.Site site() { return new SaveInputs.Site(unit.name, method.name, method.descriptor, bci); }
+    private static final List<String> SOURCES = List.of("OptionalReads", "SavedHistory", "SaveConversions",
+            "SavedTimeline", "SavedBackups", "GameFiles", "PendingHistories", "Recording",
+            "SavedGenerations", "SaveWriter", "SavePaths", "Game", "CityMap");
+    private static final Set<String> GAME_INPUTS = Set.of("Game.historyInput", "Game.loadHistory",
+            "Game.loadEarlierHistory", "Game.readTheMap", "Game.captureSavedMap");
+    // These are readers shared with required conservation. Optional incoming edges still need a boundary.
+    private static final Set<String> READERS = Set.of(
+            "GameFiles.fileHash", "SavePaths.canonical", "SavePaths.within", "SavePaths.bounded", "SavePaths.relative",
+            "GameFiles.saveFile", "GameFiles.mapFile", "GameFiles.historyFile", "GameFiles.savesDirectory",
+            "GameFiles.recordingsDirectory", "GameFiles.legacyFlatSave", "GameFiles.legacyFlatHistory",
+            "GameFiles.yearBookFile", "GameFiles.decadeBookFile", "GameFiles.yearBookCsv", "GameFiles.yearBookWithinCsv",
+            "GameFiles.decadeBookCsv", "GameFiles.decadeBookWithinCsv", "GameFiles.ConversionOriginal.<init>",
+            "GameFiles.requiredCityTarget", "GameFiles.rawSourceFormat", "GameFiles.permitsFutureTrim",
+            "GameFiles.preserveConversionOriginal", "GameFiles.preserveTrimSources", "GameFiles.preserveTrimAuthority",
+            "PendingHistories.referenced", "PendingHistories.preserveDiscarded", "PendingHistories.discard",
+            "SavePaths.nearestExisting",
+            "SavedTimeline.Session.requiredAuthority", "GameFiles.<init>", "SavedGenerations.<init>",
+            "PendingHistories.<init>", "PendingHistories.directory", "PendingHistories.path",
+            "SavedGenerations.withLock", "SaveWriter.Job.target", "SaveWriter.Job.requiredOutputs", "SaveWriter.requiredTarget",
+            "Recording.monthFile", "Recording.requiredMonthTarget", "Recording.requiredHistoryTarget",
+            "SavedGenerations.canonical", "SavedGenerations.savesDirectory", "SavedGenerations.Publication.requiredInputs", "SavedTimeline.Origin.load",
+            "SavedHistory.read", "SavedHistory.verifiedRead", "SavedHistory.Reference.capture",
+            "SavedHistory.Reference.verify", "SavedHistory.Reference.resolve", "SavedHistory.Reference.load",
+            "SavedHistory.Reference.pin", "SavedHistory.Reference.converted", "SavedHistory.Pins.<init>",
+            "SavedHistory.Pins.keep", "SavedHistory.Pins.verified", "SavedHistory.Coverage.covers",
+            "SaveConversions.Source.capture", "SaveConversions.Source.read", "SaveConversions.Source.verify",
+            "SaveConversions.Source.preserved", "SaveConversions.Source.pin", "OptionalReads.Read.read",
+            "Recording.generation", "OptionalReads.read", "OptionalReads.absent", "OptionalReads.missingDirectory");
+    // Mutation roots classify their raw reads as required, not as optional-reader exemptions.
+    private static final Set<String> REQUIRED = Set.of(
+            "GameFiles.<init>", "GameFiles.scratch", "GameFiles.migrateLegacy", "GameFiles.copyIfAbsent",
+            "GameFiles.readHeader", "GameFiles.slotIsEmpty", "GameFiles.slotIsUnreadable", "GameFiles.slotIsLoadable",
+            "GameFiles.preserveFileOriginal", "GameFiles.preserveOrigin", "GameFiles.preserveInterpretedHistory",
+            "GameFiles.preserveDisplacedHistory", "GameFiles.preserveBeforeWrite", "GameFiles.withRecordingRewind",
+            "GameFiles.swapIn", "GameFiles.writeTemporaryLocked", "GameFiles.copy", "GameFiles.underWriteLock",
+            "GameFiles.retainedConversionOriginal", "GameFiles.discoverHistoryProtection", "GameFiles.discoverConversionProtection",
+            "GameFiles.preserveConversionOriginals", "GameFiles.verifyConversionInputs", "GameFiles.preserveUnreadableHistory",
+            "GameFiles.verifyTrimInputs", "GameFiles.writeLocked", "GameFiles.writeLockFile",
+            "GameFiles.requiredCityTarget",
+            "GameFiles.acceptLoadProtection", "GameFiles.clearUnreadableHistory", "GameFiles.protectUnreadableHistory", "GameFiles.preflightHistory",
+            "GameFiles.protectPendingHistory", "GameFiles.preserveBackupHistory",
+            "GameFiles.installNativeHistory", "GameFiles.preserveNeededOrigin",
+            "SaveConversions.readHeader", "SaveConversions.convert", "SaveConversions.citySource", "SaveConversions.convertedMap",
+            "SaveConversions.requiredCityRead", "SaveConversions.verifyRequiredSource",
+            "SaveConversions.convertedReference",
+            "SaveConversions.convertedHistory", "SaveConversions.Prepared.verifyAbsentConversionInputs",
+            "SavedHistory.destinationNeedsPreservation", "SavedHistory.checkReplacement",
+            "PendingHistories.protect", "PendingHistories.stage", "PendingHistories.prepare", "PendingHistories.settle",
+            "PendingHistories.discardUnpublished", "SavedGenerations.Publication.requiredInputs", "SavedGenerations.store",
+            "SavedGenerations.rememberLatest", "SavedGenerations.underWriterLock",
+            "Recording.monthTask", "Recording.historyTask", "Recording.hasMonthsFrom", "Recording.dropMonthsFrom",
+            "SavedBackups.install", "SavedBackups.cleanup", "SavedBackups.Plan.handles", "GameFiles.captureHistory",
+            "GameFiles.captureCurrentHistory", "SavedHistory.Pins.Cleanup.run", "SavedTimeline.Session.requiredAuthority", "SavedTimeline.Origin.write");
+    private static final Set<String> FILE_READS = Set.of("newInputStream", "newBufferedReader", "newByteChannel",
+            "readString", "readAllBytes", "readAllLines", "lines", "list", "walk", "find", "newDirectoryStream",
+            "exists", "notExists", "isRegularFile", "isDirectory", "isReadable", "isWritable", "size",
+            "getLastModifiedTime", "getAttribute", "readAttributes", "readSymbolicLink", "isSameFile", "copy");
+    private static final Set<String> INPUT_CONSTRUCTORS = Set.of("FileInputStream", "FileReader", "RandomAccessFile");
+    // Mixed publishers admit only these named current-output primitives; their other edges remain inventoried.
+    private static boolean requiredInputEdge(Method caller, Method callee, Tree edge) {
+        return caller.key.equals("SavedGenerations.Publication.prepare") && callee.key.equals("SavedGenerations.Publication.requiredInputs")
+                || caller.key.equals("SavedGenerations.Publication.prepare") && callee.key.equals("PendingHistories.<init>")
+                || caller.key.equals("SavedTimeline.Session.authority") && callee.key.equals("SavedTimeline.Session.requiredAuthority")
+                || caller.key.equals("SaveWriter.submit") && callee.key.equals("SaveWriter.requiredTarget")
+                || Set.of("GameFiles.acceptNativeLoadProtection", "GameFiles.withNativeBackups").contains(caller.key)
+                        && callee.key.equals("GameFiles.requiredCityTarget")
+                || caller.key.equals("SaveWriter.Job.write") && Set.of("SaveWriter.Job.requiredOutputs", "PendingHistories.<init>",
+                        "SavedGenerations.<init>", "SavedGenerations.withLock").contains(callee.key)
+                || caller.key.equals("SaveWriter.Job.write") && callee.key.equals("GameFiles.withWriteLock") && argument(edge, 0, "resolvedTarget")
+                || caller.key.equals("SaveConversions.Prepared.acceptInputs") && callee.key.equals("GameFiles.ConversionOriginal.<init>")
+                || caller.key.equals("GameFiles.writeCity") && (Set.of("GameFiles.saveFile", "GameFiles.historyFile").contains(callee.key) && argument(edge, 0, "slot")
+                        || Set.of("SavePaths.canonical", "GameFiles.withWriteLock").contains(callee.key) && argument(edge, 0, "file"))
+                || caller.writerTask && caller.owner.startsWith("Recording.") && caller.tree.getName().contentEquals("target")
+                        && Set.of("Recording.requiredMonthTarget", "Recording.requiredHistoryTarget").contains(callee.key)
+                || caller.writerTask && caller.owner.startsWith("Recording.") && caller.tree.getName().contentEquals("write")
+                        && Set.of("SavedGenerations.<init>", "SavedGenerations.withLock").contains(callee.key);
     }
-    private record Inventory(List<Edge> edges, List<InputSite> sites, List<String> violations) { }
-    static void check(Path ignoredProject) throws IOException {
-        Map<String, byte[]> classes = runtimeClasses(); Inventory inventory = inspect(classes);
-        mutationControls(classes, inventory);
-        System.out.println("SAVE1 compiled stream/stat/containment mutations independently rejected OK");
-        requireClean(inventory);
+    private static boolean argument(Tree edge, int index, String identifier) {
+        List<? extends ExpressionTree> arguments = edge instanceof MethodInvocationTree invocation ? invocation.getArguments()
+                : edge instanceof NewClassTree constructor ? constructor.getArguments() : List.of();
+        return index < arguments.size() && arguments.get(index) instanceof IdentifierTree name && name.getName().contentEquals(identifier);
     }
-    static List<InputSite> catalog() throws IOException { return classified(inspect(runtimeClasses())).sites(); }
-    /** Exact paths come from actual operations, never a second list of fixture filenames. */
-    static List<MatrixRow> matrix(Collection<SaveInputs.Input> observed) throws IOException {
-        requireCoverage(observed); var rows = new LinkedHashSet<MatrixRow>();
-        for (SaveInputs.Input input : observed)
-            if (input.role() == SaveInputs.Role.OPTIONAL)
-                rows.add(new MatrixRow(input.site(), input.operation(), input.path(), input.role(), input.purpose()));
-        return List.copyOf(rows);
+    /** The recording writer checks its required current metadata output, not an optional archive. */
+    private static boolean requiredRawSite(Method method, Tree edge) {
+        if (!method.writerTask || !method.owner.startsWith("Recording.") || !method.tree.getName().contentEquals("writeMonth")
+                || !(edge instanceof MethodInvocationTree invocation) || !invocation.getMethodSelect().toString().equals("Files.isRegularFile")
+                || invocation.getArguments().size() != 1 || !(invocation.getArguments().get(0) instanceof IdentifierTree name)) return false;
+        Binding scope = method.bindings.get(edge);
+        Binding metadata = scope == null ? null : scope.find(name.getName().toString());
+        return metadata != null && metadata.initializer instanceof MethodInvocationTree resolved
+                && resolved.getMethodSelect().toString().equals("folder.resolve") && resolved.getArguments().size() == 1
+                && resolved.getArguments().get(0) instanceof IdentifierTree member && member.getName().contentEquals("META_FILE");
     }
-    static Coverage coverage(Collection<SaveInputs.Input> observed) throws IOException {
-        Inventory inventory = inspect(runtimeClasses()); requireClean(inventory);
-        Coverage classified = classified(inventory);
-        Map<SaveInputs.Site, InputSite> all = new LinkedHashMap<>();
-        Set<SaveInputs.Site> expected = new LinkedHashSet<>(), callers = new LinkedHashSet<>(classified.optionalCallers());
-        var gaps = new ArrayList<>(classified.gaps());
-        for (InputSite site : classified.sites()) {
-            all.put(site.site(), site);
-            if (site.roles().contains(SaveInputs.Role.OPTIONAL)) expected.add(site.site());
+    private static boolean reader(Method method) {
+        return READERS.contains(method.key) && (!method.key.equals("SavedHistory.read")
+                || !method.tree.getParameters().isEmpty() && simple(declared(method.tree.getParameters().get(0).getType())).equals("Path"));
+    }
+
+    /** Throws with the optional root and source edge; callers turn this into one normal harness assertion. */
+    static void check(Path project) throws IOException {
+        Path directory = project.resolve("src/main/java/ham/citybuildersim");
+        Map<String, String> sources = new LinkedHashMap<>();
+        for (String name : SOURCES) sources.put(name, Files.readString(directory.resolve(name + ".java")));
+        Model model = parse(sources);
+        List<String> failures = model.inspect();
+        if (!failures.isEmpty()) throw new IOException("Optional read boundary: " + String.join("; ", failures));
+        selfControls(sources, model);
+    }
+
+    private static void selfControls(Map<String, String> actual, Model model) throws IOException {
+        String start = "package ham.citybuildersim; class Probe { @OptionalReads.Entry Object probe() throws Exception { ";
+        String end = " } Object helper() throws Exception { return java.nio.file.Files.readString(java.nio.file.Path.of(\"x\")); } }";
+        if (!parse(Map.of("Probe", start + "return OptionalReads.read(\"probe\", null, () -> helper());" + end)).inspectOptional().isEmpty())
+            throw new IOException("Optional guard rejected its wrapped control.");
+        if (parse(Map.of("Probe", start + "try { return helper(); } catch (Exception e) { return null; }" + end)).inspectOptional().isEmpty())
+            throw new IOException("Optional guard accepted a caught helper bypass.");
+        String realPath = start + "return java.nio.file.Path.of(\"x\").toRealPath();" + end;
+        if (parse(Map.of("Probe", realPath)).inspectOptional().isEmpty()
+                || !parse(Map.of("Probe", realPath.replace("return java.nio.file.Path.of(\"x\").toRealPath();",
+                        "return OptionalReads.read(\"path\", null, () -> java.nio.file.Path.of(\"x\").toRealPath());"))).inspectOptional().isEmpty())
+            throw new IOException("Optional guard lost a direct physical Path resolver read.");
+        String delegated = "package ham.citybuildersim; class Probe { static class Member { Member() throws Exception { this(java.nio.file.Path.of(\"x\")); }"
+                + " Member(java.nio.file.Path path) throws Exception { java.nio.file.Files.readString(path); } }"
+                + " @OptionalReads.Entry Object probe() throws Exception { return new Member(); } }";
+        if (parse(Map.of("Probe", delegated)).inspectOptional().isEmpty()
+                || !parse(Map.of("Probe", delegated.replace("return new Member();", "return OptionalReads.read(\"constructor\", null, () -> new Member());"))).inspectOptional().isEmpty())
+            throw new IOException("Optional guard lost a delegated constructor's physical read.");
+        String localCallback = "java.util.function.Supplier<Object> input = () -> helper(); ";
+        if (parse(Map.of("Probe", start + localCallback + "return input.get();" + end)).inspectOptional().isEmpty()
+                || !parse(Map.of("Probe", start + localCallback + "return OptionalReads.read(\"callback\", null, () -> input.get());" + end)).inspectOptional().isEmpty())
+            throw new IOException("Optional guard lost the body of a locally stored JDK callback.");
+        String scoped = "package ham.citybuildersim; class Probe { static class Member { Object raw() throws Exception {"
+                + " return java.nio.file.Files.readString(java.nio.file.Path.of(\"x\")); } }"
+                + " @OptionalReads.Entry Object probe() throws Exception { for (java.nio.file.Path member : java.util.List.<java.nio.file.Path>of())"
+                + " member.resolveSibling(member.getFileName()); for (Member member : java.util.List.<Member>of()) member.raw(); return null; } }";
+        if (parse(Map.of("Probe", scoped)).inspectOptional().stream().noneMatch(message -> message.contains("Probe.Member.raw") && message.contains("unguarded read")))
+            throw new IOException("Optional guard lost a scoped internal reader behind an earlier external variable of the same name.");
+        String wrappedScoped = scoped.replace("for (java.nio.file.Path member", "return OptionalReads.read(\"scoped\", null, () -> { for (java.nio.file.Path member")
+                .replace("return null; } }", "return null; }); } }");
+        if (!parse(Map.of("Probe", wrappedScoped)).inspectOptional().isEmpty())
+            throw new IOException("Optional guard confused scoped Path and internal Member bindings inside a boundary.");
+        String abstractCall = "package ham.citybuildersim; class Probe { interface Action { Object run(); }"
+                + " @OptionalReads.Entry Object probe(Action action) { return action.run(); } }";
+        if (parse(Map.of("Probe", abstractCall)).inspectOptional().isEmpty()
+                || !parse(Map.of("Probe", abstractCall.replace("return action.run();", "return OptionalReads.read(\"callback\", null, () -> action.run());"))).inspectOptional().isEmpty())
+            throw new IOException("Optional guard did not contain the conservative abstract callback effect.");
+        String generated = "package ham.citybuildersim; class Probe { record Member(String value) { }"
+                + " @OptionalReads.Entry Object probe(Member first, Member second) { return first.equals(second); } }";
+        if (!parse(Map.of("Probe", generated)).inspectOptional().isEmpty())
+            throw new IOException("Optional guard treated a generated record equality as a physical read.");
+        String overridden = generated.replace("record Member(String value) { }", "record Member(String value) { public boolean equals(Object other) {"
+                + " return java.nio.file.Files.isRegularFile(java.nio.file.Path.of(\"x\")); } }");
+        if (parse(Map.of("Probe", overridden)).inspectOptional().isEmpty()
+                || !parse(Map.of("Probe", overridden.replace("return first.equals(second);", "return OptionalReads.read(\"override\", null, () -> first.equals(second));"))).inspectOptional().isEmpty())
+            throw new IOException("Optional guard exempted an explicit record override or rejected its boundary.");
+        String sortedMembers = "package ham.citybuildersim; class Probe { record Holder(long key) { } record Member(Holder d) { }"
+                + " @OptionalReads.Entry Object probe(java.util.List<Member> members) {"
+                + " members.sort((p, q) -> Long.compare(p.d().key, q.d().key));"
+                + " members.sort(java.util.Comparator.comparingLong(p -> p.d().key)); return null; } }";
+        if (!parse(Map.of("Probe", sortedMembers)).inspectOptional().isEmpty())
+            throw new IOException("Optional guard lost a known collection element through a comparator's local field receiver.");
+        String readingComparator = sortedMembers.replace("record Member(Holder d) { }", "record Member(Holder d) { public Holder d() {"
+                + " java.nio.file.Files.isRegularFile(java.nio.file.Path.of(\"x\")); return d; } }");
+        String wrappedComparator = readingComparator.replace(" members.sort((p, q)", " return OptionalReads.read(\"sort\", null, () -> { members.sort((p, q)")
+                .replace("return null; } }", "return null; }); } }");
+        if (parse(Map.of("Probe", readingComparator)).inspectOptional().isEmpty()
+                || !parse(Map.of("Probe", wrappedComparator)).inspectOptional().isEmpty())
+            throw new IOException("Optional guard exempted a comparator receiver's explicit physical-read accessor or rejected its boundary.");
+        String commonReturn = "package ham.citybuildersim; class Probe { record Member(int score) { }"
+                + " Member choose(int a, int b) { return null; } Member choose(String a, Member b) { return null; }"
+                + " @OptionalReads.Entry Object probe() { return choose(null, null).score(); } }";
+        if (!parse(Map.of("Probe", commonReturn)).inspectOptional().isEmpty())
+            throw new IOException("Optional guard lost the agreed result type of all candidate overloads.");
+        String readingReturn = commonReturn.replace("record Member(int score) { }", "record Member(int score) { public int score() {"
+                + " return java.nio.file.Files.isRegularFile(java.nio.file.Path.of(\"x\")) ? 1 : 0; } }");
+        if (parse(Map.of("Probe", readingReturn)).inspectOptional().isEmpty()
+                || !parse(Map.of("Probe", readingReturn.replace("return choose(null, null).score();",
+                        "return OptionalReads.read(\"overloads\", null, () -> choose(null, null).score());"))).inspectOptional().isEmpty())
+            throw new IOException("Optional guard lost a physical effect behind overloaded methods with one result type.");
+        String readingOverload = commonReturn.replace("Member choose(int a, int b) { return null; }", "Member choose(int a, int b) {"
+                + " java.nio.file.Files.isRegularFile(java.nio.file.Path.of(\"x\")); return null; }");
+        if (parse(Map.of("Probe", readingOverload)).inspectOptional().isEmpty()
+                || !parse(Map.of("Probe", readingOverload.replace("return choose(null, null).score();",
+                        "return OptionalReads.read(\"overload body\", null, () -> choose(null, null).score());"))).inspectOptional().isEmpty())
+            throw new IOException("Optional guard skipped a candidate overload body's physical effect while refining its return receiver.");
+        try { parse(Map.of()).inspect(); throw new IOException("Optional guard accepted an empty scan."); }
+        catch (IllegalArgumentException expected) { }
+        Method node = model.methods.values().stream().filter(method -> method.key.equals("SavedHistory.optional")
+                && method.tree.getParameters().size() == 2).findFirst().orElseThrow(() -> new IOException("Missing actual optional mutation control."));
+        String source = actual.get("SavedHistory");
+        int from = (int) model.positions.getStartPosition(node.unit, node.tree);
+        int to = (int) model.positions.getEndPosition(node.unit, node.tree);
+        String original = source.substring(from, to);
+        String replaced = original.replace("OptionalReads.read(", "OptionalReads.bypassedRead(")
+                .replace("OptionalReads.backup(", "OptionalReads.bypassedBackup(");
+        if (original.equals(replaced)) throw new IOException("Actual optional mutation removed no boundary.");
+        Map<String, String> mutated = new LinkedHashMap<>(actual);
+        mutated.put("SavedHistory", source.substring(0, from) + replaced + source.substring(to));
+        List<String> bypass = parse(mutated).inspectOptional();
+        if (bypass.stream().noneMatch(message -> message.contains("SavedHistory.optional") && message.contains("unguarded")))
+            throw new IOException("Optional guard missed the actual SavedHistory.optional wrapper mutation.");
+        Method mixed = model.methods.values().stream().filter(method -> method.key.equals("SaveConversions.prepareInputs"))
+                .findFirst().orElseThrow(() -> new IOException("Missing actual mixed-input mutation control."));
+        String conversions = actual.get("SaveConversions");
+        int body = (int) model.positions.getStartPosition(mixed.unit, mixed.tree.getBody()) + 1;
+        mutated = new LinkedHashMap<>(actual);
+        mutated.put("SaveConversions", conversions.substring(0, body)
+                + " java.nio.file.Files.readAllBytes(files.historyFile(slot)); " + conversions.substring(body));
+        if (parse(mutated).inspect().stream().noneMatch(message -> message.contains("SaveConversions.prepareInputs") && message.contains("unclassified")))
+            throw new IOException("Optional guard accepted a new optional read in the actual mixed prepare method.");
+        Method publisher = model.methods.values().stream().filter(method -> method.key.equals("SavedGenerations.Publication.prepare"))
+                .findFirst().orElseThrow(() -> new IOException("Missing actual mixed-publication mutation control."));
+        String generations = actual.get("SavedGenerations");
+        int publicationBody = (int) model.positions.getStartPosition(publisher.unit, publisher.tree.getBody()) + 1;
+        mutated = new LinkedHashMap<>(actual);
+        mutated.put("SavedGenerations", generations.substring(0, publicationBody)
+                + " java.nio.file.Files.readAllBytes(target.resolveSibling(\"autosave-history.json\")); " + generations.substring(publicationBody));
+        if (parse(mutated).inspect().stream().noneMatch(message -> message.contains("SavedGenerations.Publication.prepare") && message.contains("unclassified")))
+            throw new IOException("Optional guard accepted a new optional read in the actual mixed publication method.");
+        Method writer = model.methods.values().stream().filter(method -> method.key.equals("SaveWriter.Job.write"))
+                .findFirst().orElseThrow(() -> new IOException("Missing actual mixed-writer mutation control."));
+        String writerSource = actual.get("SaveWriter");
+        int writerBody = (int) model.positions.getStartPosition(writer.unit, writer.tree.getBody()) + 1;
+        mutated = new LinkedHashMap<>(actual);
+        mutated.put("SaveWriter", writerSource.substring(0, writerBody)
+                + " java.nio.file.Files.readAllBytes(files.historyFile(slot)); " + writerSource.substring(writerBody));
+        if (parse(mutated).inspect().stream().noneMatch(message -> message.contains("SaveWriter.Job.write") && message.contains("unclassified")))
+            throw new IOException("Optional guard accepted a new optional read beside the mixed writer's required-output primitives.");
+        int close = source.lastIndexOf('}');
+        if (close < 0) throw new IOException("Missing actual SavedHistory class for the incoming-helper control.");
+        String caller = " private static Object r19IncomingOriginalsControl(java.nio.file.Path folder) { ";
+        String tail = " } ";
+        mutated = new LinkedHashMap<>(actual);
+        mutated.put("SavedHistory", source.substring(0, close) + caller
+                + "return OptionalReads.read(\"control\", folder, () -> originals(folder, \"history.json\")).value();"
+                + tail + source.substring(close));
+        if (!parse(mutated).inspect().isEmpty())
+            throw new IOException("Optional guard rejected a wrapped incoming call to the actual private originals helper.");
+        mutated.put("SavedHistory", source.substring(0, close) + caller
+                + "try { return originals(folder, \"history.json\"); } catch (java.io.IOException | RuntimeException failure) { return null; }"
+                + tail + source.substring(close));
+        if (parse(mutated).inspect().stream().noneMatch(message -> message.contains("r19IncomingOriginalsControl")
+                && message.contains("needs optional boundary") && message.contains("SavedHistory.originals")))
+            throw new IOException("Optional guard accepted an unguarded caught caller of the actual private optional originals helper.");
+        String primitiveParameters = "java.nio.file.Path path, String hash, Reference reference, Pins pins";
+        List<String> primitiveEdges = List.of("Reference.converted(path, hash, reference.metadata, null, null)", "pins.keep(path, hash)",
+                "pins.verified(path, hash)", "((Reference) reference).load()", "new PendingHistories(path, path)",
+                "new SavedGenerations(path)", "new GameFiles(path, path)", "SavePaths.canonical(path)");
+        StringBuilder wrappedPrimitives = new StringBuilder(), caughtPrimitives = new StringBuilder();
+        for (int index = 0; index < primitiveEdges.size(); index++) {
+            String edge = primitiveEdges.get(index);
+            String primitiveCaller = " private static Object r19IncomingPrimitiveControl" + index + "(" + primitiveParameters + ") { ";
+            wrappedPrimitives.append(primitiveCaller).append("return OptionalReads.read(\"control\", path, () -> ").append(edge).append(").value(); }");
+            caughtPrimitives.append(primitiveCaller).append("try { return ").append(edge)
+                    .append("; } catch (java.io.IOException | RuntimeException failure) { return null; } }");
         }
-        if (expected.isEmpty()) gaps.add("The compiled optional input catalog is empty");
-        for (SaveInputs.Input input : observed) {
-            if (input.path() == null || input.role() == null || input.purpose() == null || input.purpose().isBlank())
-                throw new IOException("An observed input has no exact path, role or purpose: " + input);
-            InputSite declared = all.get(input.site());
-            if (declared == null) { gaps.add("An observed input has no compiled primitive site: " + input.site()); continue; }
-            if (!declared.roles().contains(input.role()))
-                gaps.add("The compiled role set " + declared.roles() + " did not admit " + input.role() + " at " + input.site());
-            if (input.role() == SaveInputs.Role.OPTIONAL) {
-                expected.remove(input.site());
-                callers.removeAll(input.callers());
-            }
+        mutated = new LinkedHashMap<>(actual);
+        mutated.put("SavedHistory", source.substring(0, close) + wrappedPrimitives + source.substring(close));
+        if (!parse(mutated).inspect().isEmpty()) throw new IOException("Optional guard rejected the wrapped shared primitive controls.");
+        mutated.put("SavedHistory", source.substring(0, close) + caughtPrimitives + source.substring(close));
+        List<String> primitiveFailures = parse(mutated).inspect();
+        for (int index = 0; index < primitiveEdges.size(); index++) {
+            String callerName = "r19IncomingPrimitiveControl" + index;
+            if (primitiveFailures.stream().noneMatch(message -> message.contains(callerName) && message.contains("unclassified raw read")))
+                throw new IOException("Optional guard accepted an unguarded caught shared primitive control: " + primitiveEdges.get(index));
         }
-        for (SaveInputs.Site site : expected) gaps.add("Unexercised compiled OPTIONAL input: " + site);
-        for (SaveInputs.Site site : callers) gaps.add("Unexercised compiled OPTIONAL caller: " + site);
-        return new Coverage(classified.sites(), classified.optionalCallers(), List.copyOf(new LinkedHashSet<>(gaps)));
+        String fieldCaller = " private static class R19IncomingFieldControl { Reference reference; Object open() { ";
+        mutated = new LinkedHashMap<>(actual);
+        mutated.put("SavedHistory", source.substring(0, close) + fieldCaller
+                + "return OptionalReads.read(\"control\", null, () -> this.reference.load()).value(); } }" + source.substring(close));
+        if (!parse(mutated).inspect().isEmpty()) throw new IOException("Optional guard rejected a wrapped actual typed-field reader control.");
+        mutated.put("SavedHistory", source.substring(0, close) + fieldCaller
+                + "try { return this.reference.load(); } catch (java.io.IOException | RuntimeException failure) { return null; } } }" + source.substring(close));
+        if (parse(mutated).inspect().stream().noneMatch(message -> message.contains("R19IncomingFieldControl.open") && message.contains("unclassified raw read")))
+            throw new IOException("Optional guard accepted an unguarded caught actual typed-field reader control.");
+        Method map = model.methods.values().stream().filter(method -> method.key.equals("Game.captureSavedMap"))
+                .findFirst().orElseThrow(() -> new IOException("Missing actual optional map capture control."));
+        String game = actual.get("Game");
+        int mapFrom = (int) model.positions.getStartPosition(map.unit, map.tree.getBody());
+        int mapTo = (int) model.positions.getEndPosition(map.unit, map.tree.getBody());
+        String mapBody = game.substring(mapFrom + 1, mapTo - 1);
+        String mapBypass = mapBody.replace("OptionalReads.read(", "OptionalReads.bypassedRead(");
+        if (mapBody.equals(mapBypass)) throw new IOException("Actual map capture mutation removed no boundary.");
+        mutated = new LinkedHashMap<>(actual);
+        mutated.put("Game", game.substring(0, mapFrom) + "{ try { " + mapBypass
+                + " } catch (java.io.IOException | RuntimeException failure) { return null; } }" + game.substring(mapTo));
+        if (parse(mutated).inspectOptional().stream().noneMatch(message -> message.contains("Game.captureSavedMap")
+                && message.contains("unguarded read") && (message.contains("Files.") || message.contains("GameFiles.mapFile"))))
+            throw new IOException("Optional guard accepted the actual map capture outside its boundary under an ordinary catch.");
+        mixedInputControl(actual, model, "SaveConversions", "SaveConversions.Prepared.acceptInputs", 2,
+                "java.nio.file.Files.readAllBytes(files.historyFile(slot));");
+        mixedInputControl(actual, model, "GameFiles", "GameFiles.writeCity", 5,
+                "java.nio.file.Files.readAllBytes(historyFile(slot));");
+        Method recordingWriter = model.methods.values().stream().filter(method -> method.writerTask
+                && method.owner.startsWith("Recording.") && method.tree.getName().contentEquals("writeMonth")).findFirst()
+                .orElseThrow(() -> new IOException("Missing actual recording writer metadata control."));
+        mixedInputControl(actual, model, "Recording", recordingWriter.key, 1,
+                "java.nio.file.Files.readAllBytes(folder.resolve(HISTORY_FILE));");
+        mixedInputControl(actual, model, "Game", "Game.loadHistory", 1,
+                "java.nio.file.Files.readAllBytes(gameFiles.historyFile(slot));");
+        strictIncomingControl(actual, "GameFiles", "r19ConservationInputControl", "java.nio.file.Path path, String hash",
+                "preserveConversionOriginal(path, 0, hash);");
+        strictIncomingControl(actual, "GameFiles", "r19TrimConservationInputControl", "TrimAuthority trim",
+                "preserveTrimAuthority(trim);");
+        strictIncomingControl(actual, "PendingHistories", "r19PendingPathInputControl", "Ledger state, java.nio.file.Path path",
+                "referenced(state, path);");
+        strictIncomingControl(actual, "SavePaths", "r19PhysicalAncestorInputControl", "java.nio.file.Path path",
+                "nearestExisting(path);");
     }
-    static void requireCoverage(Collection<SaveInputs.Input> observed) throws IOException {
-        Coverage report = coverage(observed);
-        if (!report.gaps().isEmpty()) throw new IOException("Compiled input coverage gaps: " + limited(report.gaps()));
+
+    /** Actual mixed methods must reject new optional I/O even beside their admitted required edges. */
+    private static void mixedInputControl(Map<String, String> actual, Model model, String sourceName, String key, int parameters,
+                                          String statement) throws IOException {
+        Method method = model.methods.values().stream().filter(candidate -> candidate.key.equals(key)
+                && candidate.tree.getParameters().size() == parameters).findFirst()
+                .orElseThrow(() -> new IOException("Missing actual mixed input control: " + key));
+        String source = actual.get(sourceName);
+        int body = (int) model.positions.getStartPosition(method.unit, method.tree.getBody()) + 1;
+        Map<String, String> changed = new LinkedHashMap<>(actual);
+        changed.put(sourceName, source.substring(0, body) + " OptionalReads.read(\"control\", null, () -> { " + statement
+                + " return null; }); " + source.substring(body));
+        if (!parse(changed).inspect().isEmpty()) throw new IOException("Optional guard rejected a wrapped raw-input control in " + key);
+        changed.put(sourceName, source.substring(0, body) + " try { " + statement
+                + " } catch (java.io.IOException | RuntimeException ignored) { } " + source.substring(body));
+        if (parse(changed).inspect().stream().noneMatch(message -> message.contains(key) && message.contains("unclassified raw read")))
+            throw new IOException("Optional guard accepted an ordinary-caught new optional read in " + key);
     }
-    private static void requireClean(Inventory inventory) throws IOException {
-        if (!inventory.violations.isEmpty()) throw new IOException("Compiled input boundary violations: " + limited(inventory.violations));
+
+    /** Required sinks remain guarded at every new optional incoming caller. */
+    private static void strictIncomingControl(Map<String, String> actual, String sourceName, String name,
+                                               String parameters, String statement) throws IOException {
+        String source = actual.get(sourceName);
+        int close = source.lastIndexOf('}');
+        if (close < 0) throw new IOException("Missing source for strict incoming control: " + sourceName);
+        String declaration = " private Object " + name + "(" + parameters + ") { ";
+        Map<String, String> changed = new LinkedHashMap<>(actual);
+        changed.put(sourceName, source.substring(0, close) + declaration
+                + "return OptionalReads.read(\"control\", null, () -> { " + statement + " return null; }).value(); } " + source.substring(close));
+        if (!parse(changed).inspect().isEmpty()) throw new IOException("Optional guard rejected a wrapped incoming strict primitive: " + name);
+        changed.put(sourceName, source.substring(0, close) + declaration + "try { " + statement
+                + " return null; } catch (java.io.IOException | RuntimeException ignored) { return null; } } " + source.substring(close));
+        if (parse(changed).inspect().stream().noneMatch(message -> message.contains(name) && message.contains("unclassified raw read")))
+            throw new IOException("Optional guard accepted an ordinary-caught incoming strict primitive: " + name);
     }
-    private static String limited(Collection<?> values) {
-        return values.stream().limit(24).map(Object::toString).collect(java.util.stream.Collectors.joining("; "))
-                + (values.size() > 24 ? "; ... " + values.size() + " total" : "");
+
+    private static Model parse(Map<String, String> sources) throws IOException {
+        if (sources.isEmpty()) throw new IllegalArgumentException("An empty optional source scan is not evidence.");
+        var compiler = ToolProvider.getSystemJavaCompiler();
+        if (compiler == null) throw new IOException("The optional source check needs a JDK compiler.");
+        List<JavaFileObject> files = new ArrayList<>();
+        sources.forEach((name, source) -> files.add(new SimpleJavaFileObject(URI.create("string:///" + name + ".java"), JavaFileObject.Kind.SOURCE) {
+            @Override public CharSequence getCharContent(boolean ignoreEncodingErrors) { return source; }
+        }));
+        try (var manager = compiler.getStandardFileManager(null, null, null)) {
+            var diagnostics = new javax.tools.DiagnosticCollector<JavaFileObject>();
+            JavacTask task = (JavacTask) compiler.getTask(null, manager, diagnostics, List.of("-proc:none"), null, files);
+            List<CompilationUnitTree> units = new ArrayList<>();
+            task.parse().forEach(units::add); // Deliberately no analyze(), generation or model class loading.
+            if (diagnostics.getDiagnostics().stream().anyMatch(d -> d.getKind() == javax.tools.Diagnostic.Kind.ERROR))
+                throw new IOException("The optional source scan could not parse its inputs: " + diagnostics.getDiagnostics().get(0));
+            return new Model(units, Trees.instance(task).getSourcePositions());
+        }
     }
-    private static Map<String, byte[]> runtimeClasses() throws IOException {
-        final Path location;
-        try { location = Path.of(OptionalReadGuard.class.getProtectionDomain().getCodeSource().getLocation().toURI()); }
-        catch (URISyntaxException | RuntimeException failure) { throw new IOException("Cannot locate the running class files", failure); }
-        Map<String, byte[]> classes = new LinkedHashMap<>();
-        if (Files.isDirectory(location)) {
-            Path root = location.resolve(PACKAGE);
-            if (!Files.isDirectory(root)) throw new IOException("The runtime class directory is missing: " + root);
-            try (var files = Files.walk(root)) {
-                for (Path file : files.filter(path -> path.toString().endsWith(".class")).sorted().toList()) {
-                    String name = location.relativize(file).toString().replace('\\', '/');
-                    classes.put(name.substring(0, name.length() - 6), Files.readAllBytes(file));
+
+    private record Binding(String name, String type, ExpressionTree initializer, boolean element, Binding previous) {
+        Binding find(String wanted) {
+            for (Binding binding = this; binding != null; binding = binding.previous)
+                if (binding.name.equals(wanted)) return binding;
+            return null;
+        }
+    }
+    private record Method(String id, String key, String owner, MethodTree tree, CompilationUnitTree unit,
+                          Map<Tree, Binding> bindings, boolean optional, boolean writerTask) { }
+    private static String type(Tree tree) {
+        if (tree == null) return "";
+        return rawType(tree.toString());
+    }
+    private static String rawType(String value) { return value.replaceAll("<.*>", "").replace("[]", "").replace("...", "").trim(); }
+    private static String declared(Tree tree) { return tree == null ? "" : tree.toString(); }
+    private static String simple(String value) { String raw = rawType(value); return raw.substring(raw.lastIndexOf('.') + 1); }
+    private static String elementType(String value) {
+        if (value.endsWith("[]")) return value.substring(0, value.length() - 2).trim();
+        List<String> arguments = typeArguments(value);
+        return arguments.size() == 1 && !arguments.get(0).startsWith("?") ? arguments.get(0) : "?";
+    }
+    private static List<String> typeArguments(String value) {
+        int begin = value.indexOf('<'), end = value.lastIndexOf('>');
+        if (begin < 0 || end < begin) return List.of();
+        String element = value.substring(begin + 1, end).trim();
+        List<String> arguments = new ArrayList<>();
+        int depth = 0, start = 0;
+        for (int index = 0; index < element.length(); index++) {
+            char character = element.charAt(index);
+            if (character == '<') depth++; else if (character == '>') depth--;
+            else if (character == ',' && depth == 0) { arguments.add(element.substring(start, index).trim()); start = index + 1; }
+        }
+        arguments.add(element.substring(start).trim());
+        return List.copyOf(arguments);
+    }
+
+    private static final class Model {
+        final SourcePositions positions;
+        final Map<String, Method> methods = new LinkedHashMap<>();
+        final Map<String, List<Method>> named = new HashMap<>();
+        final Map<String, String> classes = new HashMap<>();
+        final Map<String, String> parents = new HashMap<>();
+        final Set<String> records = new HashSet<>();
+        final Set<String> writerTasks = new HashSet<>();
+        final Map<String, String> properties = new HashMap<>();
+        final Set<String> optionalVisited = new HashSet<>();
+        final List<String> errors = new ArrayList<>();
+        Model(List<CompilationUnitTree> units, SourcePositions positions) {
+            this.positions = positions;
+            for (CompilationUnitTree unit : units) new TreeScanner<Void, String>() {
+                final Map<String, String> fields = new HashMap<>();
+                String anonymousBase;
+                @Override public Void visitNewClass(NewClassTree tree, String outer) {
+                    String enclosing = anonymousBase;
+                    anonymousBase = declared(tree.getIdentifier());
+                    super.visitNewClass(tree, outer); anonymousBase = enclosing; return null;
                 }
-            }
-        } else {
-            try (JarFile jar = new JarFile(location.toFile())) {
-                var entries = jar.stream().filter(entry -> !entry.isDirectory() && entry.getName().startsWith(PACKAGE)
-                        && entry.getName().endsWith(".class")).sorted(Comparator.comparing(java.util.jar.JarEntry::getName)).toList();
-                for (var entry : entries) try (InputStream bytes = jar.getInputStream(entry)) {
-                    classes.put(entry.getName().substring(0, entry.getName().length() - 6), bytes.readAllBytes());
-                }
-            }
-        }
-        if (!classes.containsKey(ADAPTER) || !classes.containsKey(PATHS)) throw new IOException("The runtime input boundary classes are missing");
-        return classes;
-    }
-    /** Harness naming follows the packaging convention; no game reader is exempt by save affinity. */
-    private static boolean production(String name) {
-        String outer = name.substring(name.lastIndexOf('/') + 1).split("\\$", 2)[0];
-        return !name.startsWith(PACKAGE + "tools/") && !outer.endsWith("Check") && !outer.endsWith("Bench")
-                && !outer.endsWith("Probe") && !outer.endsWith("Fixture") && !outer.endsWith("Harness") && !outer.endsWith("Finding")
-                && !Set.of("AllChecks", "OptionalReadGuard", "LongPlaytest", "Timing", "KnownReds", "TempDirs",
-                        "PagePictures", "ScreenPictures").contains(outer);
-    }
-    private static boolean boundary(String name, String owner) { return name.equals(owner) || name.startsWith(owner + "$"); }
-    private static Inventory inspect(Map<String, byte[]> bytes) throws IOException {
-        Map<String, Unit> units = new LinkedHashMap<>(); Set<Ref> primitives = new HashSet<>();
-        for (var entry : bytes.entrySet()) {
-            Unit unit = new Unit(entry.getValue()); units.put(unit.name, unit);
-            if (unit.name.equals(ADAPTER)) for (Method method : unit.methods)
-                if (method.annotations.contains(PRIMITIVE)) primitives.add(new Ref(unit.name, method.name, method.descriptor));
-        }
-        if (primitives.isEmpty()) throw new IOException("The running adapter has no retained primitive annotations");
-        var edges = new ArrayList<Edge>(); var sites = new ArrayList<InputSite>(); var violations = new ArrayList<String>();
-        for (Unit unit : units.values()) {
-            if (!production(unit.name)) continue;
-            for (Method method : unit.methods) for (Edge edge : unit.edges(method)) {
-                edges.add(edge);
-                if (primitives.contains(edge.target) && !boundary(unit.name, ADAPTER))
-                    sites.add(new InputSite(edge.site(), edge.target.name, edge.target.descriptor, edge.handle, Set.of()));
-                String forbidden = forbidden(edge.target, unit.name, method, unit.observedPrimitive(method));
-                if (forbidden != null) violations.add(edge.site() + " -> " + edge.target.owner + "." + edge.target.name
-                        + edge.target.descriptor + " (" + forbidden + (edge.handle ? ", method handle" : "") + ")");
-            }
-        }
-        capabilityFactories(edges, violations);
-        return new Inventory(List.copyOf(edges), List.copyOf(sites), List.copyOf(violations));
-    }
-    /** These mint exact required operands; this list grants no reader or optional-input exemption. */
-    private static void capabilityFactories(List<Edge> edges, List<String> violations) {
-        Map<String, Integer> required = Map.ofEntries(
-                Map.entry("GameLog.rotate", 1), Map.entry("GameFiles.installNativeHistory", 1),
-                Map.entry("GameFiles.withWriteLock", 1), Map.entry("GameFiles.swapIn", 1),
-                Map.entry("PendingHistories.retainReplacement", 1), Map.entry("SavedHistory.checkReplacement", 1),
-                Map.entry("SavedGenerations.withLock", 1), Map.entry("SavedGenerations$Publication.requiredInputs", 1),
-                Map.entry("SaveConversions.convert", 1), Map.entry("SaveConversions.prepareInputs", 1),
-                Map.entry("SaveConversions.requiredCityRead", 1), Map.entry("SaveConversions.verifyRequiredSource", 1),
-                Map.entry("SaveConversions.convertedMap", 1), Map.entry("SaveConversions$Prepared.acceptProtection", 1),
-                Map.entry("SaveConversions$Prepared.acceptInputs", 1), Map.entry("SaveWriter$Job.writeObserved", 1));
-        Map<String, Integer> resolution = Map.of("SavePaths.currentOutput", 1, "SavePaths.canonical", 1,
-                "SavePaths.nearestExisting", 1, "SaveInputs.required", 1);
-        Map<String, Integer> actualRequired = new LinkedHashMap<>(), actualResolution = new LinkedHashMap<>();
-        for (Edge edge : edges) if (edge.target.owner.equals(ADAPTER)
-                && Set.of("required", "resolution").contains(edge.target.name)) {
-            String method = edge.method.name;
-            if (method.startsWith("lambda$")) method = method.substring(7, method.lastIndexOf('$'));
-            String key = edge.unit.name.substring(PACKAGE.length()) + "." + method;
-            Map<String, Integer> expected = edge.target.name.equals("required") ? required : resolution;
-            Map<String, Integer> actual = edge.target.name.equals("required") ? actualRequired : actualResolution;
-            actual.merge(key, 1, Integer::sum);
-            if (!expected.containsKey(key) || edge.handle)
-                violations.add(edge.site() + " -> " + edge.target.name + " (undeclared required capability factory)");
-        }
-        for (var entry : required.entrySet()) if (!entry.getValue().equals(actualRequired.get(entry.getKey())))
-            violations.add("Required capability factory count " + entry.getKey() + ": expected " + entry.getValue() + ", actual " + actualRequired.getOrDefault(entry.getKey(), 0));
-        for (var entry : resolution.entrySet()) if (!entry.getValue().equals(actualResolution.get(entry.getKey())))
-            violations.add("Address capability factory count " + entry.getKey() + ": expected " + entry.getValue() + ", actual " + actualResolution.getOrDefault(entry.getKey(), 0));
-    }
-    /** Roles flow from the compiled callback supplied to a boundary, including otherwise unexecuted readers. */
-    private static Coverage classified(Inventory inventory) throws IOException {
-        Map<Ref, List<Edge>> methods = new LinkedHashMap<>();
-        for (Edge edge : inventory.edges) methods.computeIfAbsent(new Ref(edge.unit.name, edge.method.name, edge.method.descriptor),
-                ignored -> new ArrayList<>()).add(edge);
-        Map<Ref, EnumSet<SaveInputs.Role>> roles = new LinkedHashMap<>();
-        Map<Edge, SaveInputs.Role> boundaryRoles = new LinkedHashMap<>();
-        Map<Edge, Set<Ref>> callbacks = new LinkedHashMap<>();
-        Set<Edge> callbackEdges = new HashSet<>();
-        Set<SaveInputs.Site> boundaries = new LinkedHashSet<>();
-        for (List<Edge> edges : methods.values()) for (Edge boundary : edges) {
-            SaveInputs.Role role = boundaryRole(boundary);
-            if (role == null) continue;
-            boundaryRoles.put(boundary, role);
-            int latest = -1;
-            for (Edge candidate : edges) if (candidate.handle && candidate.bci < boundary.bci
-                    && methods.containsKey(candidate.target)) latest = Math.max(latest, candidate.bci);
-            if (latest >= 0) for (Edge callback : edges) if (callback.handle && callback.bci == latest && methods.containsKey(callback.target)) {
-                callbackEdges.add(callback);
-                callbacks.computeIfAbsent(boundary, ignored -> new LinkedHashSet<>()).add(callback.target);
-                roles.computeIfAbsent(callback.target, ignored -> EnumSet.noneOf(SaveInputs.Role.class)).add(role);
-            }
-            if (role == SaveInputs.Role.OPTIONAL) boundaries.add(boundary.site());
-        }
-        // Interfaces and inherited virtual methods keep every production implementation in the conservative graph.
-        Map<Ref, List<Ref>> targets = new LinkedHashMap<>();
-        Map<String, List<Ref>> signatures = new LinkedHashMap<>();
-        for (Ref method : methods.keySet()) signatures.computeIfAbsent(method.name + method.descriptor, ignored -> new ArrayList<>()).add(method);
-        Map<String, Unit> units = new LinkedHashMap<>();
-        for (Edge edge : inventory.edges) units.put(edge.unit.name, edge.unit);
-        for (Edge edge : inventory.edges) {
-            if (targets.containsKey(edge.target)) continue;
-            var found = new LinkedHashSet<Ref>();
-            if (methods.containsKey(edge.target)) found.add(edge.target);
-            if (edge.opcode == 0xb6 || edge.opcode == 0xb9)
-                for (Ref candidate : signatures.getOrDefault(edge.target.name + edge.target.descriptor, List.of()))
-                    if (subtype(candidate.owner, edge.target.owner, units, new HashSet<>())) found.add(candidate);
-            targets.putIfAbsent(edge.target, List.copyOf(found));
-        }
-        boolean changed;
-        do {
-            changed = false;
-            for (var entry : methods.entrySet()) {
-                Set<SaveInputs.Role> incoming = roles.get(entry.getKey());
-                if (incoming == null || incoming.isEmpty()) continue;
-                for (Edge edge : entry.getValue()) if (edge.target.owner.equals(ADAPTER) && edge.target.name.equals("resolution"))
-                    for (Ref callback : callbacks.getOrDefault(edge, Set.of()))
-                        for (SaveInputs.Role role : incoming) if (role == SaveInputs.Role.OPTIONAL || role == SaveInputs.Role.RESOURCE || role == SaveInputs.Role.EXPORT)
-                            if (roles.computeIfAbsent(callback, ignored -> EnumSet.noneOf(SaveInputs.Role.class)).add(role)) changed = true;
-                for (Edge edge : entry.getValue()) if (!callbackEdges.contains(edge) && !boundaryRoles.containsKey(edge))
-                    for (Ref target : targets.getOrDefault(edge.target, List.of()))
-                        if (roles.computeIfAbsent(target, ignored -> EnumSet.noneOf(SaveInputs.Role.class)).addAll(incoming)) changed = true;
-            }
-        } while (changed);
-        Set<Ref> reads = new LinkedHashSet<>();
-        Set<SaveInputs.Site> primitiveSites = new HashSet<>();
-        for (InputSite input : inventory.sites) primitiveSites.add(input.site());
-        for (Edge edge : inventory.edges) if (primitiveSites.contains(edge.site())) {
-            Ref owner = new Ref(edge.unit.name, edge.method.name, edge.method.descriptor);
-            if (roles.getOrDefault(owner, EnumSet.noneOf(SaveInputs.Role.class)).contains(SaveInputs.Role.OPTIONAL)) reads.add(owner);
-        }
-        Set<Ref> physicalReaders = Set.copyOf(reads);
-        do {
-            changed = false;
-            for (var entry : methods.entrySet()) if (!reads.contains(entry.getKey())
-                    && roles.getOrDefault(entry.getKey(), EnumSet.noneOf(SaveInputs.Role.class)).contains(SaveInputs.Role.OPTIONAL))
-                for (Edge edge : entry.getValue()) if (!callbackEdges.contains(edge) && !boundaryRoles.containsKey(edge)
-                        && targets.getOrDefault(edge.target, List.of()).stream().anyMatch(reads::contains)) {
-                    changed |= reads.add(entry.getKey()); break;
-                }
-        } while (changed);
-        var sites = new ArrayList<InputSite>(); var gaps = new ArrayList<String>();
-        for (InputSite input : inventory.sites) {
-            Ref owner = new Ref(input.site().owner(), input.site().method(), input.site().descriptor());
-            Set<SaveInputs.Role> possible = roles.containsKey(owner) ? Set.copyOf(roles.get(owner)) : Set.of();
-            sites.add(new InputSite(input.site(), input.operation(), input.targetDescriptor(), input.methodHandle(), possible));
-            if (possible.isEmpty()) gaps.add("An input has no compiled boundary role: " + input.site());
-            if (input.methodHandle()) gaps.add("A primitive method reference needs a normal observable adapter call: " + input.site());
-        }
-        Set<SaveInputs.Site> callers = new LinkedHashSet<>();
-        Set<Ref> optionalEntries = new LinkedHashSet<>();
-        for (Edge boundary : callbacks.keySet()) if (boundaryRoles.get(boundary) == SaveInputs.Role.OPTIONAL
-                && callbacks.get(boundary).stream().anyMatch(reads::contains)) {
-            if (!boundary(boundary.unit.name, ADAPTER)) callers.add(boundary.site());
-            optionalEntries.add(new Ref(boundary.unit.name, boundary.method.name, boundary.method.descriptor));
-        }
-        // Incoming calls to physical readers and complete optional entry parsers are obligations.
-        // Transitive simulation/resource methods do not acquire an input obligation of their own.
-        for (var entry : methods.entrySet()) for (Edge edge : entry.getValue())
-            if (!edge.handle && !boundary(edge.unit.name, ADAPTER) && !boundaryRoles.containsKey(edge)) {
-                boolean optionalCaller = roles.getOrDefault(entry.getKey(), EnumSet.noneOf(SaveInputs.Role.class)).contains(SaveInputs.Role.OPTIONAL);
-                if (targets.getOrDefault(edge.target, List.of()).stream().anyMatch(target -> optionalEntries.contains(target)
-                        || optionalCaller && physicalReaders.contains(target))) callers.add(edge.site());
-            }
-        return new Coverage(List.copyOf(sites), Set.copyOf(callers), List.copyOf(gaps));
-    }
-    private static boolean subtype(String candidate, String owner, Map<String, Unit> units, Set<String> seen) {
-        if (candidate.equals(owner)) return true;
-        Unit unit = units.get(candidate);
-        if (unit == null || !seen.add(candidate)) return false;
-        for (String parent : unit.parents) if (subtype(parent, owner, units, seen)) return true;
-        return false;
-    }
-    private static SaveInputs.Role boundaryRole(Edge edge) throws IOException {
-        if (edge.target.owner.equals(PACKAGE + "OptionalReads") && Set.of("read", "backup").contains(edge.target.name)
-                || edge.target.owner.equals(ADAPTER) && edge.target.name.equals("optional")) return SaveInputs.Role.OPTIONAL;
-        if (edge.target.owner.equals(ADAPTER) && edge.target.name.equals("resolution")) return SaveInputs.Role.REQUIRED_CURRENT_OUTPUT;
-        if (!edge.target.owner.equals(ADAPTER) || !Set.of("required", "nonSave").contains(edge.target.name)) return null;
-        SaveInputs.Role role = edge.target.name.equals("required") ? SaveInputs.Role.REQUIRED_CURRENT_OUTPUT : SaveInputs.Role.RESOURCE;
-        for (int bci = 0; bci < edge.bci; bci += instructionLength(edge.method.code, bci)) if ((edge.method.code[bci] & 255) == 0xb2) {
-            Ref field = edge.unit.ref(u2(edge.method.code, bci + 1));
-            if (field.owner.equals(ADAPTER + "$Role")) role = SaveInputs.Role.valueOf(field.name);
-            if (field.owner.equals(ADAPTER + "$External")) role = SaveInputs.Role.valueOf(field.name);
-        }
-        return role;
-    }
-    private static String forbidden(Ref target, String caller, Method method, boolean primitive) {
-        if (target.owner.equals("java/nio/file/Path") && PATH_COMPARISONS.contains(target.name))
-            return boundary(caller, PATHS) || caller.equals(ADAPTER) && primitive && target.name.equals("toRealPath")
-                    ? null : "path comparison/resolution outside SavePaths";
-        if (caller.equals(ADAPTER) && primitive) return null;
-        if (target.owner.equals(FILES) && (FILE_INPUTS.contains(target.name)
-                || target.name.equals("copy") && target.descriptor.startsWith("(Ljava/nio/file/Path;"))) return "raw physical input outside SaveInputs";
-        if ((target.owner.equals("java/nio/channels/FileChannel") || target.owner.equals("java/nio/channels/AsynchronousFileChannel"))
-                && target.name.equals("open")) {
-            if (caller.equals(ADAPTER) && method.name.equals("outputChannel") && target.owner.equals("java/nio/channels/FileChannel")
-                    && method.descriptor.equals("(Ljava/nio/file/Path;[Ljava/nio/file/OpenOption;)Ljava/nio/channels/FileChannel;")) return null;
-            return "raw channel open outside SaveInputs";
-        }
-        if (Set.of("java/io/FileInputStream", "java/io/FileReader", "java/io/RandomAccessFile").contains(target.owner)
-                && target.name.equals("<init>")) return "raw file reader outside SaveInputs";
-        if (target.owner.equals("java/io/File") && FILE_STATS.contains(target.name)) return "raw File stat/comparison outside SaveInputs";
-        if (target.owner.equals("java/nio/file/spi/FileSystemProvider") && (FILE_INPUTS.contains(target.name)
-                || Set.of("checkAccess", "newFileChannel", "newAsynchronousFileChannel").contains(target.name))) return "raw provider input outside SaveInputs";
-        return null;
-    }
-    /** Redirect three independent real invokestatic sites; descriptors preserve the verifier's stack shape. */
-    private static void mutationControls(Map<String, byte[]> original, Inventory inventory) throws IOException {
-        Edge stream = controlEdge(inventory, Set.of("newInputStream", "readAllBytes", "readString"), false);
-        Edge stat = controlEdge(inventory, Set.of("exists", "notExists", "isRegularFile", "isDirectory", "readAttributes"), false);
-        Edge containment = controlEdge(inventory, Set.of("contains", "same"), true);
-        mutation(original, stream, new Ref(FILES, stream.target.name, stream.target.descriptor), "stream bypass");
-        mutation(original, stat, new Ref(FILES, stat.target.name, stat.target.descriptor), "stat bypass");
-        mutation(original, containment, new Ref(FILES, "isSameFile", containment.target.descriptor), "containment bypass");
-    }
-    private static Edge controlEdge(Inventory inventory, Set<String> names, boolean containment) throws IOException {
-        for (Edge edge : inventory.edges) if (!boundary(edge.unit.name, ADAPTER) && !edge.handle && edge.opcode == 0xb8 && names.contains(edge.target.name)
-                && (edge.target.owner.equals(ADAPTER) || containment && edge.target.owner.equals(PATHS))
-                && (!containment || edge.target.descriptor.equals("(Ljava/nio/file/Path;Ljava/nio/file/Path;)Z"))) return edge;
-        throw new IOException("No actual compiled " + (containment ? "containment" : names) + " input callsite is available for a mutation control");
-    }
-    private static void mutation(Map<String, byte[]> original, Edge edge, Ref replacement, String label) throws IOException {
-        Map<String, byte[]> changed = new LinkedHashMap<>(original);
-        changed.put(edge.unit.name, edge.unit.redirect(edge, replacement));
-        Inventory mutated = inspect(changed); String site = edge.site().toString();
-        if (mutated.violations.stream().noneMatch(problem -> problem.startsWith(site + " -> ") && problem.contains(replacement.owner + "." + replacement.name)))
-            throw new IOException("The compiled " + label + " mutation was not rejected at " + site);
-    }
-    /** Small class-file reader retaining code offsets and BootstrapMethods, without a compiler or ASM. */
-    private static final class Unit {
-        final byte[] bytes;
-        final Object[] pool;
-        final int[] tags;
-        final int poolEnd;
-        final String name;
-        final Set<String> parents = new LinkedHashSet<>();
-        final List<Method> methods = new ArrayList<>();
-        final List<int[]> bootstraps = new ArrayList<>();
-        Unit(byte[] bytes) throws IOException {
-            this.bytes = bytes; Cursor in = new Cursor(bytes);
-            if (in.i4() != 0xcafebabe) throw new IOException("Invalid class-file magic");
-            in.skip(4); int count = in.u2(); pool = new Object[count]; tags = new int[count];
-            for (int index = 1; index < count; index++) {
-                int tag = tags[index] = in.u1();
-                switch (tag) {
-                    case 1 -> { int length = in.u2(); pool[index] = modifiedUtf(bytes, in.position, length); in.skip(length); }
-                    case 3, 4 -> in.skip(4);
-                    case 5, 6 -> { in.skip(8); index++; }
-                    case 7, 8, 16, 19, 20 -> pool[index] = in.u2();
-                    case 9, 10, 11, 12, 17, 18 -> pool[index] = new int[]{in.u2(), in.u2()};
-                    case 15 -> pool[index] = new int[]{in.u1(), in.u2()};
-                    default -> throw new IOException("Unsupported constant-pool tag " + tag);
-                }
-            }
-            poolEnd = in.position; in.skip(2); name = className(in.u2()); int parent = in.u2();
-            if (parent != 0) parents.add(className(parent));
-            int interfaces = in.u2(); for (int i = 0; i < interfaces; i++) parents.add(className(in.u2()));
-            int fields = in.u2();
-            for (int index = 0; index < fields; index++) { in.skip(6); skipAttributes(in); }
-            int methodCount = in.u2();
-            for (int index = 0; index < methodCount; index++) {
-                in.skip(2); String method = utf(in.u2()), descriptor = utf(in.u2());
-                int codeOffset = -1, handlers = 0; byte[] code = new byte[0]; Set<String> annotations = new HashSet<>();
-                int attributes = in.u2();
-                for (int attr = 0; attr < attributes; attr++) {
-                    String attribute = utf(in.u2()); int end = in.end(in.i4());
-                    if (attribute.equals("Code")) {
-                        in.skip(4); int length = in.i4(); codeOffset = in.position; code = in.bytes(length); handlers = in.u2();
-                    } else if (attribute.equals("RuntimeVisibleAnnotations") || attribute.equals("RuntimeInvisibleAnnotations")) {
-                        int total = in.u2(); for (int a = 0; a < total; a++) annotation(in, annotations);
+                @Override public Void visitClass(ClassTree tree, String outer) {
+                    Map<String, String> enclosing = new HashMap<>(fields);
+                    String name = tree.getSimpleName().toString();
+                    if (name.isEmpty()) name = "anonymous" + positions.getStartPosition(unit, tree);
+                    String owner = outer == null ? name : outer + "." + name;
+                    if (tree.getSimpleName().toString().isEmpty() && "SaveWriter.Task".equals(anonymousBase)
+                            || tree.getImplementsClause().stream().anyMatch(base -> declared(base).equals("SaveWriter.Task")
+                                    || owner.startsWith("SaveWriter.") && declared(base).equals("Task"))) writerTasks.add(owner);
+                    if (tree.getKind() == Tree.Kind.RECORD) records.add(owner);
+                    classes.put(owner, owner); classes.putIfAbsent(name, owner);
+                    if (tree.getExtendsClause() != null) parents.put(owner, declared(tree.getExtendsClause()));
+                    for (Tree member : tree.getMembers()) if (member instanceof VariableTree variable) {
+                        fields.put(variable.getName().toString(), declared(variable.getType()));
+                        properties.put(owner + "." + variable.getName(), declared(variable.getType()));
                     }
-                    in.position = end;
+                    super.visitClass(tree, owner);
+                    fields.clear(); fields.putAll(enclosing);
+                    return null;
                 }
-                methods.add(new Method(method, descriptor, codeOffset, code, handlers, Set.copyOf(annotations)));
+                @Override public Void visitMethod(MethodTree tree, String owner) {
+                    if (owner == null || tree.getBody() == null) return null;
+                    String key = owner + "." + tree.getName();
+                    String id = key + "/" + tree.getParameters().size() + "@" + positions.getStartPosition(unit, tree);
+                    Binding inherited = null;
+                    for (var field : fields.entrySet()) inherited = new Binding(field.getKey(), field.getValue(), null, false, inherited);
+                    for (VariableTree parameter : tree.getParameters())
+                        inherited = new Binding(parameter.getName().toString(), declared(parameter.getType()), null, false, inherited);
+                    Binding initial = inherited;
+                    Map<Tree, Binding> bindings = new IdentityHashMap<>();
+                    new TreeScanner<Void, Void>() {
+                        Binding scope = initial;
+                        ExpressionTree lambdaSource;
+                        boolean comparatorParameters;
+                        boolean comparatorSource(ExpressionTree expression) {
+                            if (expression instanceof IdentifierTree identifier) {
+                                Binding local = scope == null ? null : scope.find(identifier.getName().toString());
+                                String declared = local == null ? "" : local.type;
+                                if (declared.equals("var") && local.initializer instanceof NewClassTree created) declared = created.getIdentifier().toString();
+                                return Set.of("List", "ArrayList", "LinkedList", "Collection", "Stream").contains(simple(declared));
+                            }
+                            if (expression instanceof MethodInvocationTree invocation && invocation.getMethodSelect() instanceof MemberSelectTree select
+                                    && Set.of("stream", "parallelStream").contains(select.getIdentifier().toString())) return comparatorSource(select.getExpression());
+                            return false;
+                        }
+                        @Override public Void scan(Tree node, Void unused) {
+                            if (node != null) bindings.put(node, scope);
+                            return super.scan(node, unused);
+                        }
+                        @Override public Void visitVariable(VariableTree variable, Void unused) {
+                            scope = new Binding(variable.getName().toString(), declared(variable.getType()), variable.getInitializer(), false, scope);
+                            return super.visitVariable(variable, unused);
+                        }
+                        @Override public Void visitBlock(BlockTree block, Void unused) {
+                            Binding enclosing = scope; super.visitBlock(block, unused); scope = enclosing; return null;
+                        }
+                        @Override public Void visitForLoop(ForLoopTree loop, Void unused) {
+                            Binding enclosing = scope; super.visitForLoop(loop, unused); scope = enclosing; return null;
+                        }
+                        @Override public Void visitEnhancedForLoop(EnhancedForLoopTree loop, Void unused) {
+                            Binding enclosing = scope;
+                            scan(loop.getExpression(), unused);
+                            VariableTree variable = loop.getVariable();
+                            scope = new Binding(variable.getName().toString(), declared(variable.getType()), loop.getExpression(), true, scope);
+                            scan(loop.getStatement(), unused);
+                            scope = enclosing; return null;
+                        }
+                        @Override public Void visitCatch(CatchTree caught, Void unused) {
+                            Binding enclosing = scope; super.visitCatch(caught, unused); scope = enclosing; return null;
+                        }
+                        @Override public Void visitLambdaExpression(LambdaExpressionTree lambda, Void unused) {
+                            Binding enclosing = scope;
+                            for (VariableTree parameter : lambda.getParameters())
+                                scope = new Binding(parameter.getName().toString(), declared(parameter.getType()),
+                                        lambda.getParameters().size() == 1 || comparatorParameters && lambda.getParameters().size() == 2 ? lambdaSource : null, true, scope);
+                            scan(lambda.getBody(), unused); scope = enclosing; return null;
+                        }
+                        @Override public Void visitMethodInvocation(MethodInvocationTree invocation, Void unused) {
+                            scan(invocation.getMethodSelect(), unused);
+                            for (ExpressionTree argument : invocation.getArguments()) {
+                                ExpressionTree previous = lambdaSource;
+                                boolean previousComparator = comparatorParameters;
+                                if (invocation.getMethodSelect() instanceof MemberSelectTree select) {
+                                    String receiver = select.getExpression().toString(), name = select.getIdentifier().toString();
+                                    boolean factory = Set.of("Comparator", "java.util.Comparator").contains(receiver)
+                                            && Set.of("comparing", "comparingInt", "comparingLong", "comparingDouble", "thenComparing",
+                                                    "thenComparingInt", "thenComparingLong", "thenComparingDouble").contains(name);
+                                    if (!factory) lambdaSource = select.getExpression();
+                                    else if (!previousComparator) lambdaSource = null;
+                                    comparatorParameters = Set.of("sort", "sorted").contains(name) && comparatorSource(select.getExpression()) || factory && previousComparator;
+                                } else { lambdaSource = null; comparatorParameters = false; }
+                                scan(argument, unused); lambdaSource = previous; comparatorParameters = previousComparator;
+                            }
+                            return null;
+                        }
+                        @Override public Void visitTry(TryTree attempt, Void unused) {
+                            Binding enclosing = scope;
+                            scan(attempt.getResources(), unused); scan(attempt.getBlock(), unused);
+                            scope = enclosing; scan(attempt.getCatches(), unused); scan(attempt.getFinallyBlock(), unused);
+                            scope = enclosing; return null;
+                        }
+                        @Override public Void visitSwitch(SwitchTree selection, Void unused) {
+                            Binding enclosing = scope; super.visitSwitch(selection, unused); scope = enclosing; return null;
+                        }
+                        @Override public Void visitSwitchExpression(SwitchExpressionTree selection, Void unused) {
+                            Binding enclosing = scope; super.visitSwitchExpression(selection, unused); scope = enclosing; return null;
+                        }
+                        @Override public Void visitClass(ClassTree nested, Void unused) { return null; }
+                    }.scan(tree.getBody(), null);
+                    boolean optional = tree.getModifiers().getAnnotations().stream().anyMatch(a -> a.getAnnotationType().toString().equals("OptionalReads.Entry")
+                            || owner.equals("OptionalReads") && a.getAnnotationType().toString().equals("Entry"));
+                    Method method = new Method(id, key, owner, tree, unit, bindings, optional, writerTasks.contains(owner));
+                    methods.put(id, method); named.computeIfAbsent(key, ignored -> new ArrayList<>()).add(method);
+                    return super.visitMethod(tree, owner);
+                }
+            }.scan(unit, null);
+        }
+
+        List<String> inspectOptional() {
+            errors.clear(); optionalVisited.clear();
+            for (Method root : methods.values()) if (root.optional) follow(root, false, root, new HashSet<>(), optionalVisited);
+            return List.copyOf(errors);
+        }
+        List<String> inspect() {
+            if (methods.isEmpty() || methods.values().stream().noneMatch(method -> method.optional))
+                throw new IllegalArgumentException("No optional entry methods were scanned.");
+            inspectOptional();
+            Set<String> effects = unguardedReadEffects();
+            // Inventory each raw read, including ones newly added outside a labelled optional helper.
+            for (Method method : methods.values()) {
+              if (method.owner.equals("Game") && !GAME_INPUTS.contains(method.key)) continue;
+              new Calls(method, false, method, new HashSet<>(), null) {
+                @Override void raw(Tree edge, String description, boolean guarded) {
+                    if (!guarded && !requiredRawSite(method, edge) && !optionalVisited.contains(method.id) && !reader(method) && !REQUIRED.contains(method.key))
+                        problem(method, method, edge, "unclassified raw read " + description);
+                }
+                @Override void call(Method callee, boolean guarded, Tree edge) {
+                    if (requiredInputEdge(method, callee, edge)) return;
+                    if (reader(callee)) raw(edge, callee.key, guarded);
+                    else if (!guarded && optionalVisited.contains(callee.id) && effects.contains(callee.id)
+                            && !optionalVisited.contains(method.id) && !REQUIRED.contains(method.key) && !reader(method))
+                        problem(method, method, edge, "needs optional boundary before " + callee.key);
+                }
+            }.scan(method.tree.getBody(), false);
             }
-            int attributes = in.u2();
-            for (int index = 0; index < attributes; index++) {
-                String attribute = utf(in.u2()); int end = in.end(in.i4());
-                if (attribute.equals("BootstrapMethods")) {
-                    int total = in.u2();
-                    for (int b = 0; b < total; b++) {
-                        int handle = in.u2(), size = in.u2(); int[] refs = new int[size + 1]; refs[0] = handle;
-                        for (int arg = 1; arg <= size; arg++) refs[arg] = in.u2(); bootstraps.add(refs);
+            return List.copyOf(errors);
+        }
+
+        /** Finite monotone summaries: reads performed before a method establishes its own boundary. */
+        Set<String> unguardedReadEffects() {
+            Set<String> effects = new HashSet<>();
+            for (int pass = 0; pass <= optionalVisited.size(); pass++) {
+                int before = effects.size();
+                for (Method method : methods.values()) {
+                  if (!optionalVisited.contains(method.id)) continue;
+                  new Calls(method, false, method, new HashSet<>(), null) {
+                    @Override void raw(Tree edge, String description, boolean guarded) {
+                        if (!guarded) effects.add(method.id);
                     }
+                    @Override void call(Method callee, boolean guarded, Tree edge) {
+                        if (reader(callee) || effects.contains(callee.id)) raw(edge, callee.key, guarded);
+                    }
+                }.scan(method.tree.getBody(), false);
                 }
-                in.position = end;
+                if (before == effects.size()) return Set.copyOf(effects);
             }
-            if (in.position != bytes.length) throw new IOException("Class-file length mismatch: " + name);
+            throw new IllegalStateException("The finite optional read effect summary did not converge.");
         }
-        private static String modifiedUtf(byte[] bytes, int start, int length) throws IOException {
-            byte[] encoded = new byte[length + 2]; encoded[0] = (byte)(length >>> 8); encoded[1] = (byte)length;
-            System.arraycopy(bytes, start, encoded, 2, length);
-            try (var input = new java.io.DataInputStream(new java.io.ByteArrayInputStream(encoded))) { return input.readUTF(); }
+        void follow(Method method, boolean guarded, Method root, Set<String> visiting, Set<String> visited) {
+            if (!visiting.add(method.id + guarded)) return;
+            visited.add(method.id);
+            new Calls(method, guarded, root, visiting, visited).scan(method.tree.getBody(), guarded);
         }
-        private String utf(int index) { return (String)pool[index]; }
-        /** A primitive's first call must be its observer, with no branch or exception-handler bypass. */
-        private boolean observedPrimitive(Method method) throws IOException {
-            if (!name.equals(ADAPTER) || !method.annotations.contains(PRIMITIVE) || method.handlers != 0) return false;
-            for (int bci = 0; bci < method.code.length; bci += instructionLength(method.code, bci)) {
-                int opcode = method.code[bci] & 255;
-                if (opcode >= 0xb6 && opcode <= 0xba) {
-                    if (opcode != 0xb8) return false;
-                    return ref(u2(method.code, bci + 1)).equals(new Ref(ADAPTER, "before", "(Ljava/lang/String;Ljava/nio/file/Path;)V"));
+        void problem(Method root, Method at, Tree tree, String description) {
+            if (errors.size() >= 30) return;
+            long position = positions.getStartPosition(at.unit, tree);
+            String message = root.key + " -> " + at.key + ":" + at.unit.getLineMap().getLineNumber(position) + " " + description;
+            if (!errors.contains(message)) errors.add(message);
+        }
+        Binding binding(Method method, Tree site, String name) {
+            Binding scope = method.bindings.get(site);
+            return scope == null ? null : scope.find(name);
+        }
+        String owner(String expression, Method method, Tree site) {
+            if (expression.equals("this") || expression.equals("super")) return method.owner;
+            Binding local = binding(method, site, expression);
+            return internal(local == null ? expression : bindingType(local, method), method);
+        }
+        String internal(String declared, Method method) {
+            String name = rawType(declared);
+            if (name.equals("?")) return name;
+            if (name.contains(".") && classes.containsKey(name)) return classes.get(name);
+            for (String enclosing = method.owner; !enclosing.isEmpty();) {
+                if (classes.containsKey(enclosing + "." + name)) return classes.get(enclosing + "." + name);
+                int dot = enclosing.lastIndexOf('.'); enclosing = dot < 0 ? "" : enclosing.substring(0, dot);
+            }
+            Set<String> matches = new HashSet<>();
+            for (String candidate : classes.values()) if (candidate.equals(name) || candidate.endsWith("." + name)) matches.add(candidate);
+            return matches.size() == 1 ? matches.iterator().next() : matches.isEmpty() ? name.matches("[A-Z]") ? "?" : "" : "?";
+        }
+        String bindingType(Binding local, Method method) {
+            if (!local.type.isEmpty() && !local.type.equals("var")) return local.type;
+            if (local.initializer == null || local.initializer instanceof LambdaExpressionTree) return "?";
+            String inferred = expressionType(local.initializer, method);
+            return local.element ? elementType(inferred) : inferred;
+        }
+        String expressionType(ExpressionTree expression, Method method) {
+            if (expression instanceof ParenthesizedTree parentheses) return expressionType(parentheses.getExpression(), method);
+            if (expression instanceof TypeCastTree cast) return declared(cast.getType());
+            if (expression instanceof NewClassTree constructor) return declared(constructor.getIdentifier());
+            if (expression instanceof NewArrayTree array) return declared(array.getType()) + "[]";
+            if (expression instanceof IdentifierTree identifier) {
+                if (identifier.getName().contentEquals("this") || identifier.getName().contentEquals("super")) return method.owner;
+                Binding local = binding(method, expression, identifier.getName().toString());
+                return local == null ? identifier.getName().toString() : bindingType(local, method);
+            }
+            if (expression instanceof LiteralTree literal) {
+                Object value = literal.getValue();
+                return value instanceof String ? "String" : value instanceof Boolean ? "boolean" : value instanceof Integer ? "int" : "";
+            }
+            if (expression instanceof MemberSelectTree select) {
+                if (classes.containsKey(expression.toString())) return classes.get(expression.toString());
+                String receiver = receiver(select.getExpression(), method);
+                String property = properties.get(receiver + "." + select.getIdentifier());
+                if (property != null) return property;
+                if (!receiver.isEmpty()) return "?";
+            }
+            if (expression instanceof MethodInvocationTree invocation) {
+                List<Method> targets = targets(invocation, method);
+                if (targets.size() == 1) {
+                    Method target = targets.get(0);
+                    String returned = declared(target.tree.getReturnType());
+                    String owned = internal(returned, target);
+                    return owned.isEmpty() ? returned : owned;
                 }
-                if (opcode >= 0x99 && opcode <= 0xab || opcode >= 0xac && opcode <= 0xb1
-                        || opcode == 0xbf || opcode >= 0xc6 && opcode <= 0xc9) return false;
-            }
-            return false;
-        }
-        private String className(int index) { return utf((Integer)pool[index]); }
-        private Ref ref(int index) {
-            int[] member = (int[])pool[index], descriptor = (int[])pool[member[1]];
-            return new Ref(className(member[0]), utf(descriptor[0]), utf(descriptor[1]));
-        }
-        private void skipAttributes(Cursor in) throws IOException {
-            int count = in.u2(); for (int index = 0; index < count; index++) { in.skip(2); in.skip(in.i4()); }
-        }
-        private void annotation(Cursor in, Set<String> annotations) throws IOException {
-            annotations.add(utf(in.u2())); int count = in.u2();
-            for (int index = 0; index < count; index++) { in.skip(2); element(in); }
-        }
-        private void element(Cursor in) throws IOException {
-            switch (in.u1()) {
-                case 'B', 'C', 'D', 'F', 'I', 'J', 'S', 'Z', 's', 'c' -> in.skip(2);
-                case 'e' -> in.skip(4);
-                case '@' -> annotation(in, new HashSet<>());
-                case '[' -> { int length = in.u2(); for (int index = 0; index < length; index++) element(in); }
-                default -> throw new IOException("Invalid annotation element");
-            }
-        }
-        List<Edge> edges(Method method) throws IOException {
-            var result = new ArrayList<Edge>();
-            for (int bci = 0; bci < method.code.length;) {
-                int opcode = method.code[bci] & 255;
-                if (opcode >= 0xb6 && opcode <= 0xb9) result.add(new Edge(this, method, bci, opcode, ref(u2(method.code, bci + 1)), false));
-                else if (opcode == 0xba) {
-                    int[] dynamic = (int[])pool[u2(method.code, bci + 1)];
-                    handles(dynamic[0], method, bci, opcode, result, new HashSet<>());
-                } else if (opcode == 0x12 || opcode == 0x13 || opcode == 0x14) {
-                    int constant = opcode == 0x12 ? method.code[bci + 1] & 255 : u2(method.code, bci + 1);
-                    constantHandle(constant, method, bci, opcode, result, new HashSet<>());
+                if (targets.size() > 1) {
+                    Set<String> returns = new HashSet<>();
+                    for (Method target : targets) {
+                        String returned = declared(target.tree.getReturnType()), owned = internal(returned, target);
+                        returns.add(owned.isEmpty() ? returned : owned);
+                    }
+                    // All overload bodies are still followed by Calls; this refines only their common result receiver.
+                    return returns.size() == 1 ? returns.iterator().next() : "?";
                 }
-                int length = instructionLength(method.code, bci);
-                if (length <= 0 || bci + length > method.code.length) throw new IOException("Invalid instruction at " + name + "." + method.name + "@" + bci);
-                bci += length;
+                if (invocation.getMethodSelect() instanceof MemberSelectTree select) {
+                    String receiver = receiver(select.getExpression(), method);
+                    String property = properties.get(receiver + "." + select.getIdentifier());
+                    if (property != null) {
+                        String owned = internal(property, method);
+                        return owned.isEmpty() ? property : owned;
+                    }
+                    // Only these JDK container operations preserve a known element type.
+                    String source = expressionType(select.getExpression(), method), container = simple(source), name = select.getIdentifier().toString();
+                    List<String> parameters = typeArguments(source);
+                    if (Set.of("Map", "HashMap", "LinkedHashMap", "ConcurrentHashMap", "ConcurrentMap", "Entry").contains(container) && parameters.size() == 2) {
+                        String key = parameters.get(0), value = parameters.get(1);
+                        if (name.equals("entrySet")) return "java.util.Set<java.util.Map.Entry<" + key + "," + value + ">>";
+                        if (name.equals("values")) return "java.util.Collection<" + value + ">";
+                        if (name.equals("keySet")) return "java.util.Set<" + key + ">";
+                        if (Set.of("get", "getOrDefault", "getValue").contains(name)) return value;
+                        if (name.equals("getKey")) return key;
+                    }
+                    if (Set.of("List", "Set", "Collection", "Stream", "Iterable").contains(container) && source.contains("<")) {
+                        String element = elementType(source);
+                        if (name.equals("stream") || name.equals("parallelStream")) return "java.util.stream.Stream<" + element + ">";
+                        if (Set.of("filter", "sorted", "distinct", "limit", "skip").contains(name)) return source;
+                        if (name.equals("toList")) return "java.util.List<" + element + ">";
+                        if (name.equals("get")) return element;
+                        if (name.equals("iterator")) return "java.util.Iterator<" + element + ">";
+                    }
+                    if (container.equals("Iterator") && name.equals("next")) return elementType(source);
+                    if (Set.of("AtomicReference", "Optional").contains(container) && name.equals("get")) return elementType(source);
+                    if (!receiver.isEmpty()) return "?";
+                }
             }
-            return result;
+            return "";
         }
-        private void handles(int bootstrap, Method method, int bci, int opcode, List<Edge> result, Set<Integer> seen) throws IOException {
-            if (bootstrap < 0 || bootstrap >= bootstraps.size()) throw new IOException("Invalid bootstrap index in " + name);
-            for (int constant : bootstraps.get(bootstrap)) constantHandle(constant, method, bci, opcode, result, seen);
+        String receiver(ExpressionTree expression, Method method) { return internal(expressionType(expression, method), method); }
+        boolean generatedObject(String owner, String name, int arity) {
+            return records.contains(owner) && (name.equals("equals") && arity == 1 || Set.of("hashCode", "toString").contains(name) && arity == 0)
+                    && named.getOrDefault(owner + "." + name, List.of()).stream().noneMatch(method -> method.tree.getParameters().size() == arity);
         }
-        private void constantHandle(int constant, Method method, int bci, int opcode, List<Edge> result, Set<Integer> seen) throws IOException {
-            if (!seen.add(constant)) return;
-            if (tags[constant] == 15) {
-                int[] handle = (int[])pool[constant];
-                if (tags[handle[1]] == 10 || tags[handle[1]] == 11) result.add(new Edge(this, method, bci, opcode, ref(handle[1]), true));
-            } else if (tags[constant] == 17) handles(((int[])pool[constant])[0], method, bci, opcode, result, seen);
+        List<Method> targets(MethodInvocationTree invocation, Method method) {
+            String name, owner;
+            if (invocation.getMethodSelect() instanceof IdentifierTree identifier) {
+                name = identifier.getName().toString(); owner = method.owner;
+                if (name.equals("this")) name = "<init>";
+                else if (name.equals("super")) { name = "<init>"; owner = internal(parents.getOrDefault(owner, "Object"), method); }
+                else while (!named.containsKey(owner + "." + name) && owner.contains(".")) owner = owner.substring(0, owner.lastIndexOf('.'));
+            } else if (invocation.getMethodSelect() instanceof MemberSelectTree select) {
+                name = select.getIdentifier().toString(); owner = receiver(select.getExpression(), method);
+            } else return List.of();
+            List<Method> candidates = named.getOrDefault(owner + "." + name, List.of()).stream()
+                    .filter(candidate -> candidate.tree.getParameters().size() == invocation.getArguments().size()).toList();
+            if (candidates.size() < 2) return candidates;
+            List<Method> exact = candidates.stream().filter(candidate -> {
+                for (int index = 0; index < invocation.getArguments().size(); index++) {
+                    String argument = simple(expressionType(invocation.getArguments().get(index), method));
+                    if (argument.isEmpty() || argument.equals("?") || !argument.equals(simple(declared(candidate.tree.getParameters().get(index).getType())))) return false;
+                }
+                return true;
+            }).toList();
+            return exact.isEmpty() ? candidates : exact;
         }
-        byte[] redirect(Edge edge, Ref target) throws IOException {
-            if (edge.opcode != 0xb8 || edge.handle) throw new IOException("Only an actual invokestatic can be redirected");
-            if (pool.length + 6 > 65535) throw new IOException("Mutation constant pool would overflow");
-            ByteArrayOutputStream appended = new ByteArrayOutputStream();
-            try (DataOutputStream out = new DataOutputStream(appended)) {
-                out.writeByte(1); out.writeUTF(target.owner);
-                out.writeByte(7); out.writeShort(pool.length);
-                out.writeByte(1); out.writeUTF(target.name);
-                out.writeByte(1); out.writeUTF(target.descriptor);
-                out.writeByte(12); out.writeShort(pool.length + 2); out.writeShort(pool.length + 3);
-                out.writeByte(10); out.writeShort(pool.length + 1); out.writeShort(pool.length + 4);
+        class Calls extends TreeScanner<Void, Boolean> {
+            final Method method, root;
+            final Set<String> visiting, visited;
+            Calls(Method method, boolean guarded, Method root, Set<String> visiting, Set<String> visited) {
+                this.method = method; this.root = root; this.visiting = visiting; this.visited = visited;
             }
-            byte[] extra = appended.toByteArray(); ByteArrayOutputStream changed = new ByteArrayOutputStream(bytes.length + extra.length);
-            changed.write(bytes, 0, 8); changed.write((pool.length + 6) >>> 8); changed.write(pool.length + 6);
-            changed.write(bytes, 10, poolEnd - 10); changed.write(extra); changed.write(bytes, poolEnd, bytes.length - poolEnd);
-            byte[] result = changed.toByteArray(); int operand = edge.method.codeOffset + edge.bci + 1 + extra.length;
-            result[operand] = (byte)((pool.length + 5) >>> 8); result[operand + 1] = (byte)(pool.length + 5); return result;
+            void raw(Tree edge, String description, boolean guarded) {
+                if (!guarded) problem(root, method, edge, "unguarded read " + description);
+            }
+            void call(Method callee, boolean guarded, Tree edge) {
+                if (reader(callee)) { raw(edge, callee.key, guarded); return; }
+                follow(callee, guarded, root, visiting, visited);
+            }
+            @Override public Void visitClass(ClassTree tree, Boolean guarded) { return null; }
+            @Override public Void visitVariable(VariableTree tree, Boolean guarded) {
+                // A deferred lambda is visited when passed/invoked, with the caller's boundary state.
+                return tree.getInitializer() instanceof LambdaExpressionTree ? null : super.visitVariable(tree, guarded);
+            }
+            void argument(ExpressionTree expression, boolean guarded) {
+                Binding local = expression instanceof IdentifierTree identifier ? binding(method, expression, identifier.getName().toString()) : null;
+                if (local != null && local.initializer instanceof LambdaExpressionTree lambda)
+                    scan(lambda.getBody(), guarded);
+                else scan(expression, guarded);
+            }
+            @Override public Void visitMethodInvocation(MethodInvocationTree tree, Boolean guarded) {
+                String selected = tree.getMethodSelect().toString();
+                if (selected.equals("OptionalReads.read") || selected.equals("OptionalReads.backup")
+                        || method.owner.equals("OptionalReads") && (selected.equals("read") || selected.equals("backup"))) {
+                    for (int index = 0; index < tree.getArguments().size(); index++)
+                        argument(tree.getArguments().get(index), index == tree.getArguments().size() - 1 || guarded);
+                    return null;
+                }
+                if (tree.getMethodSelect() instanceof MemberSelectTree select) {
+                    String qualifier = select.getExpression().toString(), name = select.getIdentifier().toString();
+                    if ((qualifier.equals("Files") || qualifier.equals("java.nio.file.Files")) && FILE_READS.contains(name)) raw(tree, selected, guarded);
+                    if (name.equals("toRealPath")) raw(tree, selected, guarded);
+                    if (qualifier.equals("FileChannel") && name.equals("open") && tree.getArguments().stream().noneMatch(a -> a.toString().contains("WRITE")))
+                        raw(tree, selected, guarded);
+                    Binding local = binding(method, tree, qualifier);
+                    String declared = local == null ? null : rawType(bindingType(local, method));
+                    if (declared != null && (declared.equals("OptionalReads.Read") || declared.equals("Read")) && name.equals("read"))
+                        raw(tree, "OptionalReads.Read.read", guarded);
+                    if (local != null && local.initializer instanceof LambdaExpressionTree lambda)
+                        scan(lambda.getBody(), guarded);
+                }
+                List<Method> targets = targets(tree, method);
+                for (Method target : targets) call(target, guarded, tree);
+                if (tree.getMethodSelect() instanceof MemberSelectTree select && receiver(select.getExpression(), method).equals("?"))
+                    raw(tree, "unresolved receiver " + selected, guarded);
+                if (visited != null && targets.isEmpty() && tree.getMethodSelect() instanceof MemberSelectTree select
+                        && !receiver(select.getExpression(), method).isEmpty()
+                        && !(guarded && receiver(select.getExpression(), method).equals("?"))
+                        && !properties.containsKey(receiver(select.getExpression(), method) + "." + select.getIdentifier())
+                        && !generatedObject(receiver(select.getExpression(), method), select.getIdentifier().toString(), tree.getArguments().size())
+                        && !select.getIdentifier().toString().equals("valueOf"))
+                    raw(tree, "unresolved internal edge " + selected, guarded);
+                // Lambdas outside the exact wrapper remain unguarded, even inside a local try/catch.
+                for (ExpressionTree argument : tree.getArguments()) argument(argument, guarded);
+                if (tree.getMethodSelect() instanceof MemberSelectTree select) scan(select.getExpression(), guarded);
+                return null;
+            }
+            @Override public Void visitNewClass(NewClassTree tree, Boolean guarded) {
+                if (INPUT_CONSTRUCTORS.contains(type(tree.getIdentifier()))) raw(tree, tree.getIdentifier().toString(), guarded);
+                String owner = owner(type(tree.getIdentifier()), method, tree);
+                for (Method constructor : named.getOrDefault(owner + ".<init>", List.of()))
+                    if (constructor.tree.getParameters().size() == tree.getArguments().size()) call(constructor, guarded, tree);
+                for (ExpressionTree argument : tree.getArguments()) argument(argument, guarded);
+                return null;
+            }
+            @Override public Void visitMemberReference(MemberReferenceTree tree, Boolean guarded) {
+                String owner = receiver(tree.getQualifierExpression(), method);
+                List<Method> targets = named.getOrDefault(owner + "." + tree.getName(), List.of());
+                if (owner.equals("?")) raw(tree, "unresolved receiver " + tree, guarded);
+                if (visited != null && targets.isEmpty() && !owner.isEmpty() && !(guarded && owner.equals("?"))
+                        && !generatedObject(owner, tree.getName().toString(), tree.getName().contentEquals("equals") ? 1 : 0)
+                        && !properties.containsKey(owner + "." + tree.getName()))
+                    raw(tree, "unresolved internal reference " + tree, guarded);
+                for (Method target : targets) call(target, guarded, tree);
+                return null;
+            }
         }
-    }
-    private static final class Cursor {
-        final byte[] bytes; int position;
-        Cursor(byte[] bytes) { this.bytes = bytes; }
-        int u1() throws IOException { check(1); return bytes[position++] & 255; }
-        int u2() throws IOException { return u1() << 8 | u1(); }
-        int i4() throws IOException { return u2() << 16 | u2(); }
-        void check(int length) throws IOException { if (length < 0 || length > bytes.length - position) throw new IOException("Truncated class file"); }
-        void skip(int length) throws IOException { check(length); position += length; }
-        int end(int length) throws IOException { check(length); return position + length; }
-        byte[] bytes(int length) throws IOException { check(length); byte[] result = java.util.Arrays.copyOfRange(bytes, position, position + length); position += length; return result; }
-    }
-    private static int u2(byte[] code, int index) { return (code[index] & 255) << 8 | code[index + 1] & 255; }
-    private static int i4(byte[] code, int index) { return u2(code, index) << 16 | u2(code, index + 2); }
-    private static int instructionLength(byte[] code, int bci) throws IOException {
-        int opcode = code[bci] & 255;
-        return switch (opcode) {
-            case 0x10, 0x12, 0x15, 0x16, 0x17, 0x18, 0x19, 0x36, 0x37, 0x38, 0x39, 0x3a, 0xa9, 0xbc -> 2;
-            case 0x11, 0x13, 0x14, 0x84, 0x99, 0x9a, 0x9b, 0x9c, 0x9d, 0x9e, 0x9f, 0xa0, 0xa1, 0xa2,
-                    0xa3, 0xa4, 0xa5, 0xa6, 0xa7, 0xa8, 0xb2, 0xb3, 0xb4, 0xb5, 0xb6, 0xb7, 0xb8,
-                    0xbb, 0xbd, 0xc0, 0xc1, 0xc6, 0xc7 -> 3;
-            case 0xc5 -> 4;
-            case 0xb9, 0xba, 0xc8, 0xc9 -> 5;
-            case 0xc4 -> (code[bci + 1] & 255) == 0x84 ? 6 : 4;
-            case 0xaa -> {
-                int aligned = (bci + 4) & ~3;
-                if (aligned + 12 > code.length) throw new IOException("Truncated tableswitch");
-                long entries = (long)i4(code, aligned + 8) - i4(code, aligned + 4) + 1;
-                long length = aligned - bci + 12L + 4L * entries;
-                if (entries < 0 || length > Integer.MAX_VALUE) throw new IOException("Invalid tableswitch"); yield (int)length;
-            }
-            case 0xab -> {
-                int aligned = (bci + 4) & ~3;
-                if (aligned + 8 > code.length) throw new IOException("Truncated lookupswitch");
-                int entries = i4(code, aligned + 4); long length = aligned - bci + 8L + 8L * entries;
-                if (entries < 0 || length > Integer.MAX_VALUE) throw new IOException("Invalid lookupswitch"); yield (int)length;
-            }
-            default -> {
-                if (opcode > 0xc9) throw new IOException("Unsupported bytecode opcode " + opcode); yield 1;
-            }
-        };
     }
 }

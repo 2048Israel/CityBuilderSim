@@ -22,7 +22,7 @@
 
 **Uses:** [InputLog](InputLog.md) (15), [MapView](MapView.md) (8), [CityMap](CityMap.md) (3), [Recording](Recording.md) (1)
 
-**Used by (5):** [FollowBench](FollowBench.md), [FollowPlayer](FollowPlayer.md), [ReplayCheck](ReplayCheck.md), [ReplayMode](ReplayMode.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md)
+**Used by (4):** [FollowBench](FollowBench.md), [FollowPlayer](FollowPlayer.md), [ReplayCheck](ReplayCheck.md), [ReplayMode](ReplayMode.md)
 
 ## Sections
 

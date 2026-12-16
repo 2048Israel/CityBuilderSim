@@ -44,7 +44,7 @@ import java.util.Set;
  * definitions. A typo in a data file should cost you the data file, not the
  * game.
  */
-    public class BuildingCatalog {
+public class BuildingCatalog {
 
     public static final String FILE_NAME = "buildings.json";
 
@@ -60,25 +60,20 @@ import java.util.Set;
      *         the caller should use its own defaults.
      */
     public List<BuildingsTemplate> load() {
-        try { return SaveInputs.nonSave(SaveInputs.External.RESOURCE, "BuildingCatalog resource", () -> loadResource()); }
-        catch (java.io.IOException failure) { return null; }
-    }
-
-    public List<BuildingsTemplate> loadResource() throws java.io.IOException {
 
         // 1. an editable copy next to the game, for tuning and modding
-        java.nio.file.Path external = java.nio.file.Path.of(FILE_NAME);
-        if (SaveInputs.isRegularFile(external)) {
-            try (Reader reader = SaveInputs.newBufferedReader(external, StandardCharsets.UTF_8)) {
+        File external = new File(FILE_NAME);
+        if (external.isFile()) {
+            try (Reader reader = new FileReader(external, StandardCharsets.UTF_8)) {
                 List<BuildingsTemplate> loaded = parse(reader);
                 if (loaded != null) {
-                    source = SavePaths.absolute(external).toString();
+                    source = external.getAbsolutePath();
                     System.out.println("Buildings loaded from " + source
                             + " (" + loaded.size() + " definitions)");
                     return loaded;
                 }
             } catch (Exception e) {
-                System.out.println("Could not read " + SavePaths.absolute(external).toString()
+                System.out.println("Could not read " + external.getAbsolutePath()
                         + ": " + e.getMessage());
             }
         }

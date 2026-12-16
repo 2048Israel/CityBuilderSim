@@ -61,7 +61,7 @@ import java.util.Random;
  * Nothing in the game calls this yet (WN3's first slice): WorldMarketCheck
  * holds it, on the fixture and, when it is named, on the full file.
  */
-    public final class WorldMarket {
+public final class WorldMarket {
 
     /* =====================================================================
        THE DIALS - each with its source: (est.) is the game's estimate
@@ -370,12 +370,8 @@ import java.util.Random;
 
         /** Reads the file and keeps it open (the host lookups need it); one Base per file path, size and time, for the process. */
         public static synchronized Base load(Path file) throws IOException {
-        return SaveInputs.nonSave(SaveInputs.External.RESOURCE, "WorldMarket resource", () -> loadResource(file));
-    }
-
-    public static synchronized Base loadResource(Path file) throws IOException {
-            Path abs = SavePaths.absolute(file);
-            String key = abs + "|" + SaveInputs.size(abs) + "|" + SaveInputs.getLastModifiedTime(abs).toMillis();
+            Path abs = file.toAbsolutePath().normalize();
+            String key = abs + "|" + Files.size(abs) + "|" + Files.getLastModifiedTime(abs).toMillis();
             Base cached = LOADED.get(key);
             if (cached != null) return cached;
             long t0 = System.nanoTime();

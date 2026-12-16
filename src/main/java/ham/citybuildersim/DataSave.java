@@ -45,9 +45,6 @@ public class DataSave implements Cloneable {
     private String timelineId;
     private java.util.Map<String, Integer> timelineAncestors;
     private SavedTimeline.Origin historyOrigin;
-    /** Content witnesses accepted by a complete load; founding and branch names alone prove no observations. */
-    private java.util.Set<String> historyOriginHashes;
-    private java.util.Set<SavedTimeline.HistoryWitness> historyWitnesses;
     /** Shared only by snapshots of one live game; a real load always installs a new session. */
     private transient SavedTimeline.Session writeSession;
 
@@ -378,19 +375,6 @@ public class DataSave implements Cloneable {
     public java.util.List<SectorState> getSectors()         { return sectors; }
     public void setMarkets(java.util.List<Markets.State> m) { this.markets = m; }
     public java.util.List<Markets.State> getMarkets()       { return markets; }
-
-    /** The basket held when this month's food price was recorded; null in older saves. */
-    private java.util.Map<Good, Double> foodBasket;
-
-    public void setFoodBasket(java.util.Map<Good, Double> basket) {
-        if (basket == null) { foodBasket = null; return; }
-        var copy = new java.util.EnumMap<Good, Double>(Good.class);
-        copy.putAll(basket);
-        foodBasket = java.util.Collections.unmodifiableMap(copy);
-    }
-    public java.util.Map<Good, Double> getFoodBasket() {
-        return foodBasket == null ? null : java.util.Collections.unmodifiableMap(foodBasket);
-    }
 
     /**
      * The city's old steel (0.7.123, batch I4; OldMetal): what it has thrown
@@ -1011,14 +995,7 @@ public class DataSave implements Cloneable {
     public String getSavePairToken() { return savePairToken; }
     void setSavePairToken(String token) { savePairToken = token; }
     public String getCityId() { return cityId; }
-    void setCityId(String id) {
-        if (!java.util.Objects.equals(cityId, id)) {
-            historyOrigin = null;
-            historyOriginHashes = null;
-            historyWitnesses = null;
-        }
-        cityId = id;
-    }
+    void setCityId(String id) { cityId = id; }
     String getTimelineId() { return timelineId; }
     java.util.Map<String, Integer> getTimelineAncestors() { return timelineAncestors == null ? java.util.Map.of() : timelineAncestors; }
     void setTimeline(String id, java.util.Map<String, Integer> ancestors) {
@@ -1028,32 +1005,6 @@ public class DataSave implements Cloneable {
     }
     SavedTimeline.Origin getHistoryOrigin() { return historyOrigin; }
     void setHistoryOrigin(SavedTimeline.Origin origin) { historyOrigin = origin; }
-    java.util.Set<String> getHistoryOriginHashes() {
-        var accepted = new java.util.LinkedHashSet<String>(SavedTimeline.Origin.hashes(historyOrigin));
-        if (historyOriginHashes != null) accepted.addAll(historyOriginHashes);
-        return java.util.Set.copyOf(accepted);
-    }
-    void acceptHistoryOrigin(String hash) {
-        if (hash == null) return;
-        var accepted = new java.util.LinkedHashSet<String>(getHistoryOriginHashes());
-        accepted.add(hash);
-        historyOriginHashes = java.util.Set.copyOf(accepted);
-    }
-    void setHistoryOriginHashes(java.util.Set<String> hashes) {
-        historyOriginHashes = hashes == null || hashes.isEmpty() ? null : java.util.Set.copyOf(hashes);
-    }
-    java.util.Set<SavedTimeline.HistoryWitness> getHistoryWitnesses() {
-        return historyWitnesses == null ? java.util.Set.of() : java.util.Set.copyOf(historyWitnesses);
-    }
-    void setHistoryWitnesses(java.util.Set<SavedTimeline.HistoryWitness> witnesses) {
-        historyWitnesses = witnesses == null || witnesses.isEmpty() ? null : java.util.Set.copyOf(witnesses);
-    }
-    void acceptNativeHistory(String hash) {
-        acceptHistoryOrigin(hash);
-        var witnesses = new java.util.LinkedHashSet<>(getHistoryWitnesses());
-        witnesses.add(new SavedTimeline.HistoryWitness(hash, cityId, timelineId, savePairToken, month));
-        setHistoryWitnesses(witnesses);
-    }
     SavedTimeline.Session writeSession() {
         if (writeSession == null) writeSession = new SavedTimeline.Session(this, null, false);
         return writeSession;
@@ -1343,9 +1294,6 @@ public class DataSave implements Cloneable {
     public DataSave snapshot() {
         try {
             DataSave copy = (DataSave) super.clone();
-            copy.setHistoryOriginHashes(historyOriginHashes);
-            copy.setHistoryWitnesses(historyWitnesses);
-            copy.setFoodBasket(foodBasket);
             if (buildings != null) copy.buildings = buildings.clone();
             if (licenceFees != null) copy.licenceFees = java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(licenceFees));
             return copy;

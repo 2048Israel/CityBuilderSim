@@ -36,7 +36,7 @@ import java.util.stream.Stream;
  * There is one source of each text and a page that drifts from the file is not possible.
  * CreditsCheck holds that; PackagingCheck holds the built image to the same files.
  */
-    public final class Credits {
+public final class Credits {
 
     private Credits() { }
 
@@ -271,19 +271,14 @@ import java.util.stream.Stream;
      * legal/ or one it lacks; each of those is added to problems as a sentence.
      */
     public static List<LegalFile> runtimeLegal(Path runtime, List<String> problems) {
-        try { return SaveInputs.nonSave(SaveInputs.External.RESOURCE, "Credits resource", () -> runtimeLegalResource(runtime, problems)); }
-        catch (java.io.IOException failure) { problems.add(failure.getMessage()); return null; }
-    }
-
-    public static List<LegalFile> runtimeLegalResource(Path runtime, List<String> problems) throws java.io.IOException {
         Path legal = runtime.resolve("legal");
-        if (!SaveInputs.isDirectory(legal)) {
+        if (!Files.isDirectory(legal)) {
             problems.add(legal + " is not there");
             return null;
         }
         List<Path> files;
-        try (Stream<Path> walk = SaveInputs.walk(legal)) {
-            files = new ArrayList<>(walk.filter(path -> { try { return SaveInputs.isRegularFile(path); } catch (IOException failure) { throw new UncheckedIOException(failure); } }).toList());
+        try (Stream<Path> walk = Files.walk(legal)) {
+            files = new ArrayList<>(walk.filter(Files::isRegularFile).toList());
         } catch (IOException | UncheckedIOException e) {
             // The walk reports a folder it cannot read mid-stream, unchecked; either way the page says so rather than fail to load.
             problems.add(legal + " could not be listed: " + e.getMessage());
@@ -293,32 +288,32 @@ import java.util.stream.Stream;
             problems.add(legal + " holds no file");
             return null;
         }
-        files.sort(Comparator.comparing((Path p) -> !SavePaths.lexicalRelative(legal, p).getName(0).toString().equals("java.base"))
-                .thenComparing(p -> SavePaths.lexicalRelative(legal, p).toString().replace('\\', '/')));
+        files.sort(Comparator.comparing((Path p) -> !legal.relativize(p).getName(0).toString().equals("java.base"))
+                .thenComparing(p -> legal.relativize(p).toString().replace('\\', '/')));
         List<LegalFile> out = new ArrayList<>();
         Path notice = runtime.resolve("NOTICE");
         boolean ok = true;
-        if (SaveInputs.isRegularFile(notice)) {
+        if (Files.isRegularFile(notice)) {
             String text = readFile(notice, problems);
             if (text == null) ok = false;
             else out.add(new LegalFile("NOTICE", text, null));
         }
         for (Path file : files) {
-            String name = "legal/" + SavePaths.lexicalRelative(legal, file).toString().replace('\\', '/');
+            String name = "legal/" + legal.relativize(file).toString().replace('\\', '/');
             String text = readFile(file, problems);
             if (text == null) { ok = false; continue; }
             String refersTo = null;
             Matcher m = REFERENCE.matcher(text);
             if (m.matches()) {
-                Path target = SavePaths.absolute(file.getParent().resolve(m.group(1).replace('\\', '/')));
-                if (!SavePaths.lexicallyContains(legal, target)) {
+                Path target = file.getParent().resolve(m.group(1).replace('\\', '/')).normalize();
+                if (!target.startsWith(legal.normalize())) {
                     problems.add(name + " refers to " + m.group(1) + ", outside the legal folder");
                     ok = false;
-                } else if (!SaveInputs.isRegularFile(target)) {
+                } else if (!Files.isRegularFile(target)) {
                     problems.add(name + " refers to " + m.group(1) + ", which the legal folder lacks");
                     ok = false;
                 } else {
-                    refersTo = "legal/" + SavePaths.lexicalRelative(legal, target).toString().replace('\\', '/');
+                    refersTo = "legal/" + legal.normalize().relativize(target).toString().replace('\\', '/');
                 }
             }
             out.add(new LegalFile(name, text, refersTo));
@@ -329,7 +324,7 @@ import java.util.stream.Stream;
     /** A file's text, or null with a problem added. */
     private static String readFile(Path file, List<String> problems) {
         try {
-            return text(SaveInputs.readAllBytes(file));
+            return text(Files.readAllBytes(file));
         } catch (IOException e) {
             problems.add(file + " could not be read: " + e.getMessage());
             return null;

@@ -18,28 +18,8 @@ final class SavedTimeline {
     private SavedTimeline() { }
 
     /** Only identity and branch proof cross the replay graph boundary, never a city snapshot. */
-    record Context(String cityId, String timelineId, String pairToken, Map<String, Integer> ancestors, int month,
-                   java.util.Set<String> originHashes, java.util.Set<HistoryWitness> historyWitnesses) {
-        Context(String cityId, String timelineId, String pairToken, Map<String, Integer> ancestors, int month) {
-            this(cityId, timelineId, pairToken, ancestors, month, java.util.Set.of(), java.util.Set.of());
-        }
-        Context(String cityId, String timelineId, String pairToken, Map<String, Integer> ancestors, int month, java.util.Set<String> hashes) {
-            this(cityId, timelineId, pairToken, ancestors, month, hashes, java.util.Set.of());
-        }
-        Context {
-            ancestors = ancestors == null ? Map.of() : Map.copyOf(ancestors);
-            originHashes = originHashes == null ? java.util.Set.of() : java.util.Set.copyOf(originHashes);
-            historyWitnesses = historyWitnesses == null ? java.util.Set.of() : java.util.Set.copyOf(historyWitnesses);
-        }
-    }
-
-    /** A complete native load binds this checkpoint's random pair token to exact accepted history bytes. */
-    record HistoryWitness(String hash, String cityId, String timelineId, String pairToken, int month) {
-        boolean matches(Context checkpoint) {
-            return pairToken != null && pairToken.equals(checkpoint.pairToken()) && month == checkpoint.month()
-                    && java.util.Objects.equals(cityId, checkpoint.cityId())
-                    && java.util.Objects.equals(timelineId, checkpoint.timelineId());
-        }
+    record Context(String cityId, String timelineId, String pairToken, Map<String, Integer> ancestors, int month) {
+        Context { ancestors = ancestors == null ? Map.of() : Map.copyOf(ancestors); }
     }
 
     /** The exact city accepted by a load, independently of its optional graphs. */
@@ -50,12 +30,7 @@ final class SavedTimeline {
 
     static Context context(DataSave city) {
         return new Context(city.getCityId(), city.getTimelineId(), city.getSavePairToken(),
-                city.getTimelineAncestors(), city.getMonth(), city.getHistoryOriginHashes(), city.getHistoryWitnesses());
-    }
-
-    static Context context(SavedHistory.Metadata city, int month) {
-        return new Context(city.cityId == null ? city.legacyCityId : city.cityId, city.timelineId, city.pairToken,
-                city.timelineAncestors, month, city.originHashes, city.historyWitnesses);
+                city.getTimelineAncestors(), city.getMonth());
     }
 
     /** One live game's private branch. Only owned snapshots enter its writer monitor. */
@@ -72,7 +47,6 @@ final class SavedTimeline {
         private volatile Path authority;
         private volatile Path recordingSource;
         private volatile boolean archiveReady;
-        private volatile Origin releasedSource;
         private volatile Projection projection;
         private SavedGenerations.Generation resolvedHead;
 
@@ -103,27 +77,9 @@ final class SavedTimeline {
             recordingSource = recording == null ? null : OptionalReads.read("recording namespace", recording,
                     () -> SavePaths.canonical(recording)).value();
         }
-        private Path requiredAuthority(Path root) { return SavePaths.currentOutput(root); }
-        Origin sourceOrigin() {
-            Origin origin = source.get().origin();
-            return origin == releasedSource ? null : origin;
-        }
-        void originCovered(Origin covered) {
-            Source accepted = source.get();
-            if (accepted.origin() == covered) {
-                Origin released = covered.withoutPin();
-                releasedSource = released;
-                source.set(new Source(released, accepted.frozen()));
-            }
-            Projection active = projection;
-            if (active != null && active.origin() == covered)
-                projection = new Projection(active.city(), null, active.publishedOrdinal(), active.shared(),
-                        active.expected(), active.originRequired(), active.namespace());
-        }
-        private String sourceHash() {
-            Origin accepted = source.get().origin();
-            return accepted == null ? null : accepted.sourceHash;
-        }
+        private Path requiredAuthority(Path root) { return SavedGenerations.canonical(root); }
+        Origin sourceOrigin() { return source.get().origin(); }
+        private String sourceHash() { Origin accepted = sourceOrigin(); return accepted == null ? null : accepted.sourceHash; }
         boolean needsOrigin() { return !archiveReady; }
         boolean requiresOrigin() {
             Projection active = projection;
@@ -168,33 +124,10 @@ final class SavedTimeline {
             return active;
         }
 
-        private Projection repairUnavailableOrigin(Projection active, HistorySave history, int month) {
-            Origin origin = active.origin();
-            if (origin == null || history == null) return active;
-            Origin secured = origin.secured();
-            if (secured != null) {
-                if (secured != origin) {
-                    source.updateAndGet(prior -> prior.origin() == origin ? new Source(secured, prior.frozen()) : prior);
-                    active = new Projection(active.city(), secured, active.publishedOrdinal(), active.shared(),
-                            active.expected(), active.originRequired(), active.namespace());
-                    projection = active;
-                }
-                return active;
-            }
-            // The live observations remain owned even when their optional earlier backing disappears.
-            if (source.get().origin() == origin) releasedSource = origin;
-            Context branch = child(active.city(), Math.min(month, active.shared().month()));
-            Projection repaired = new Projection(branch, null, active.publishedOrdinal(), active.shared(),
-                    null, true, active.namespace());
-            projection = repaired;
-            archiveReady = false;
-            return repaired;
-        }
-
         /** Called under writer(), before any city replacement. Old native outputs own a separate branch. */
         SavedGenerations.Publication nativeSnapshot(Ticket ticket, DataSave city, HistorySave history,
                                                    SavedGenerations heads, int slot) throws IOException {
-            Projection active = repairUnavailableOrigin(activate(ticket, heads, false), history, city.getMonth());
+            Projection active = activate(ticket, heads, false);
             Context writtenBranch = active.city();
             if (ticket.ordinal() >= active.publishedOrdinal()
                     && (active.publishedOrdinal() > 0 || same(initial.cityId(), initial.timelineId(), initial.pairToken(),
@@ -235,7 +168,7 @@ final class SavedTimeline {
 
         /** Recorded months are ordered model snapshots, even when a native job overtook one. */
         Origin archive(Ticket ticket, DataSave city, HistorySave history, SavedGenerations heads, Path folder) throws IOException {
-            Projection active = repairUnavailableOrigin(activate(ticket, heads, true), history, ticket.city().month());
+            Projection active = activate(ticket, heads, true);
             if (city != null) {
                 city.setCityId(active.city().cityId());
                 city.setTimeline(active.city().timelineId(), active.city().ancestors());
@@ -295,8 +228,7 @@ final class SavedTimeline {
         parent.ancestors().forEach((id, cutoff) -> ancestors.put(id, Math.min(cutoff, month)));
         String previous = effective(parent.cityId(), parent.timelineId());
         if (previous != null) ancestors.merge(previous, month, Math::min);
-        return new Context(parent.cityId(), java.util.UUID.randomUUID().toString(), parent.pairToken(), ancestors, month,
-                parent.originHashes(), parent.historyWitnesses());
+        return new Context(parent.cityId(), java.util.UUID.randomUUID().toString(), parent.pairToken(), ancestors, month);
     }
 
     static String effective(String city, String timeline) { return timeline == null ? city : timeline; }
@@ -314,28 +246,6 @@ final class SavedTimeline {
 
     static int through(Context city, SavedHistory.Metadata history, int requested) {
         return through(city.cityId(), city.timelineId(), city.pairToken(), city.ancestors(), history, requested);
-    }
-
-    /** A lineage bound gives a date, while only the accepted content gives permission to import observations. */
-    static int admittedThrough(Context city, SavedHistory.Metadata history, String hash, int requested) {
-        int cutoff = through(city, history, requested);
-        return cutoff == Integer.MIN_VALUE || same(city.cityId(), city.timelineId(), city.pairToken(),
-                history.cityId, history.timelineId, history.pairToken) || hash != null && city.originHashes().contains(hash)
-                ? cutoff : Integer.MIN_VALUE;
-    }
-
-    static int admittedThrough(DataSave city, SavedHistory.Metadata history, String hash, int requested) {
-        return admittedThrough(context(city), history, hash, requested);
-    }
-
-    static boolean descendsFrom(Context descendant, Context checkpoint, int month) {
-        if (descendant == null || checkpoint == null || !java.util.Objects.equals(descendant.cityId(), checkpoint.cityId())) return false;
-        if (same(descendant.cityId(), descendant.timelineId(), descendant.pairToken(),
-                checkpoint.cityId(), checkpoint.timelineId(), checkpoint.pairToken())) return true;
-        Integer cutoff = descendant.ancestors().get(effective(checkpoint.cityId(), checkpoint.timelineId()));
-        if (cutoff == null || month > cutoff) return false;
-        return descendant.historyWitnesses().stream().anyMatch(witness -> witness.matches(checkpoint)
-                && descendant.originHashes().contains(witness.hash()));
     }
 
     private static int through(String cityId, String timelineId, String token, Map<String, Integer> ancestors,
@@ -370,20 +280,11 @@ final class SavedTimeline {
         final int throughMonth;
         private final transient HistorySave snapshot;
         private final transient SavedHistory.Reference reference;
-        private final transient SavedHistory.Reference pinned;
 
         private Origin(String sourceHash, String hash, DataSave city, HistorySave snapshot, SavedHistory.Reference reference) {
             this.sourceHash = sourceHash; this.snapshotHash = hash;
             this.cityId = city.getCityId(); this.timelineId = city.getTimelineId(); this.throughMonth = city.getMonth();
-            this.snapshot = snapshot; this.reference = reference; this.pinned = null;
-        }
-
-        static java.util.Set<String> hashes(Origin origin) {
-            if (origin == null) return java.util.Set.of();
-            var hashes = new java.util.LinkedHashSet<String>();
-            if (origin.sourceHash != null) hashes.add(origin.sourceHash);
-            if (origin.snapshotHash != null) hashes.add(origin.snapshotHash);
-            return java.util.Set.copyOf(hashes);
+            this.snapshot = snapshot; this.reference = reference;
         }
 
         static Origin capture(String sourceHash, DataSave city, HistorySave history) throws IOException {
@@ -404,31 +305,16 @@ final class SavedTimeline {
         }
 
         private Origin(Origin origin, SavedHistory.Reference reference) {
-            this(origin, reference, null);
-        }
-
-        private Origin(Origin origin, SavedHistory.Reference reference, SavedHistory.Reference pinned) {
             sourceHash = origin.sourceHash; snapshotHash = origin.snapshotHash; cityId = origin.cityId;
             timelineId = origin.timelineId; throughMonth = origin.throughMonth;
-            snapshot = null; this.reference = reference; this.pinned = pinned;
+            snapshot = null; this.reference = reference;
         }
 
         boolean materialized() { return snapshot != null || reference != null; }
         boolean inMemory() { return snapshot != null; }
-        /** Own exact bytes before publication; coverage still has to verify the original source. */
-        Origin secured() {
-            if (snapshot != null || pinned != null) return this;
-            if (reference == null) return null;
-            return OptionalReads.read("accepted history origin acquisition", reference.path,
-                    () -> new Origin(this, reference, reference.pinExact(new SavedHistory.Pins()))).value();
-        }
-        private Origin withoutPin() { return pinned == null ? this : new Origin(this, reference); }
-        boolean coveredBy(SavedHistory.Coverage coverage) throws IOException {
-            return reference != null && coverage != null && coverage.covers(reference);
-        }
 
         HistorySave load() throws IOException {
-            HistorySave loaded = snapshot != null ? snapshot : pinned != null ? pinned.load() : reference != null ? reference.load() : null;
+            HistorySave loaded = snapshot != null ? snapshot : reference != null ? reference.load() : null;
             if (loaded == null || !snapshotHash.equals(hash(loaded)))
                 throw new IOException("The accepted native history origin is missing or damaged.");
             return loaded;

@@ -257,7 +257,7 @@ public final class GameLog {
 
     private static void rotate(Path current, Path previous) {
         try {
-            if (SaveInputs.required(SaveInputs.Role.REQUIRED_CURRENT_OUTPUT, "log rotation", current, () -> SaveInputs.exists(current))) {
+            if (Files.exists(current)) {
                 Files.move(current, previous, StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (IOException e) {

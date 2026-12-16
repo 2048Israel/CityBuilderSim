@@ -119,13 +119,13 @@ public final class SaveConversions {
     /** Every header streams metadata once, then runs only the declared metadata transformations. */
     static SaveHeader readHeader(GameFiles files, int slot) throws IOException {
         Path path = files.saveFile(slot);
-        if (!SaveInputs.isRegularFile(path)) return null;
+        if (!Files.isRegularFile(path)) return null;
         Registry r = registry();
         var inputs = new java.util.HashSet<String>();
         // The source format may be the last key, so collect inputs before opening the reader.
         for (Conversion step : r.steps().values()) inputs.addAll(step.header().inputFields());
         JsonObject metadata;
-        try (var reader = SaveInputs.newBufferedReader(path)) { metadata = SaveHeader.metadata(reader, inputs); }
+        try (var reader = Files.newBufferedReader(path)) { metadata = SaveHeader.metadata(reader, inputs); }
         if (metadata == null) return null;
         int from = format(metadata);
         try {
@@ -172,21 +172,15 @@ public final class SaveConversions {
     }
 
     private static Converted convert(GameFiles files, int slot, Source source, Registry r) throws IOException {
-        return SaveInputs.required(SaveInputs.Role.REQUIRED_CITY, "converted city inputs", files.saveFile(slot), () -> convertBoundaryInputs(files, slot, source, r));
-    }
-
-    private static Converted convertBoundaryInputs(GameFiles files, int slot, Source source, Registry r) throws IOException {
         JsonObject save = source.read(reader -> object(reader, "save"));
         int from = route(save, r);
         Source historySource = null;
         JsonObject history = null;
-        var optionalHistory = OptionalReads.read("converted saved graphs", files.historyFile(slot), () -> {
-            if (OptionalReads.absent(files.historyFile(slot))) return null;
+        if (Files.exists(files.historyFile(slot))) {
             historyReadSeam();
-            Source input = Source.capture(files.historyFile(slot));
-            return new ConvertedHistory(input, input.read(reader -> object(reader, "history")));
-        }).orThrow();
-        if (optionalHistory != null) { historySource = optionalHistory.source(); history = optionalHistory.history(); }
+            historySource = Source.capture(files.historyFile(slot));
+            history = historySource.read(reader -> object(reader, "history"));
+        }
         List<String> ran = new ArrayList<>();
         for (int n = from; n < r.current(); n++) {
             r.steps().get(n).full().convert(save, history);
@@ -195,8 +189,6 @@ public final class SaveConversions {
         }
         return new Converted(save, history, from, r.current(), List.copyOf(ran), source, historySource);
     }
-
-    private record ConvertedHistory(Source source, JsonObject history) { }
 
     static void historyReadSeam() {
         Runnable seam = testingHistoryRead;
@@ -233,10 +225,6 @@ public final class SaveConversions {
     }
 
     private static Prepared prepareInputs(GameFiles files, int slot) throws IOException {
-        return SaveInputs.required(SaveInputs.Role.REQUIRED_CITY, "load city", files.saveFile(slot), () -> prepareInputsBoundaryInputs(files, slot));
-    }
-
-    private static Prepared prepareInputsBoundaryInputs(GameFiles files, int slot) throws IOException {
         CitySource cityInput = citySource(files, slot);
         Source source = cityInput.source();
         JsonObject metadata = requiredCityRead(cityInput, SaveHeader::metadata);
@@ -267,7 +255,7 @@ public final class SaveConversions {
             if (convertedMetadata != null && converted.historySource() != null) {
                 String hash = converted.historySource().hash();
                 reference = convertedReference(files, slot, source, from, hash, convertedMetadata, r);
-                verifyHistorySource(converted.historySource());
+                verifyRequiredSource(converted.historySource());
             }
             return finishPrepared(files, slot, source, data, validation, history, converted.historySource(), reference,
                     converted.historySource() != null, null, from, r, converted.steps(), map);
@@ -290,41 +278,31 @@ public final class SaveConversions {
 
     private static CitySource citySource(GameFiles files, int slot) throws IOException {
         Path path = files.saveFile(slot);
-        if (!SaveInputs.isRegularFile(path)) throw new Refused(-1, "This save slot is empty.");
+        if (!Files.isRegularFile(path)) throw new Refused(-1, "This save slot is empty.");
         return new CitySource(Source.capture(path));
     }
 
     private static <T> T requiredCityRead(CitySource city, Read<T> action) throws IOException {
         Source source = city.source();
-        return SaveInputs.required(SaveInputs.Role.REQUIRED_CITY, "accepted city", source.path(), () -> source.read(action));
+        return source.read(action);
     }
 
-    private static void verifyRequiredSource(CitySource city) throws IOException {
-        Source source = city.source();
-        SaveInputs.required(SaveInputs.Role.REQUIRED_CITY, "accepted converted source", source.path(), () -> { source.verify(); return true; });
-    }
-
-    private static void verifyHistorySource(Source source) throws IOException {
-        OptionalReads.read("accepted converted history", source.path(), () -> { source.verify(); return true; }).orThrow();
+    private static void verifyRequiredSource(Source source) throws IOException {
+        source.verify();
     }
 
     private static Source convertedMap(GameFiles files, int slot) throws IOException {
-        return SaveInputs.required(SaveInputs.Role.REQUIRED_MAP, "converted city map", files.mapFile(slot), () -> convertedMapBoundaryInputs(files, slot));
-    }
-
-    private static Source convertedMapBoundaryInputs(GameFiles files, int slot) throws IOException {
         Path path = files.mapFile(slot);
-        return SaveInputs.notExists(path) ? null : Source.capture(path);
+        return Files.notExists(path) ? null : Source.capture(path);
     }
 
     private static SavedHistory.Reference convertedReference(GameFiles files, int slot, Source source, int from,
             String hash, SavedHistory.Metadata metadata, Registry registry) throws IOException {
-        return OptionalReads.read("converted history reference", files.getDirectory(), () ->
-                SavedHistory.Reference.converted(files.historyFile(slot), hash, metadata,
-                        actual -> convertedHistory(source.preserved(from), new Source(actual, hash), registry), pins -> {
-                            Source kept = source.preserved(from).pin(pins);
-                            return actual -> convertedHistory(kept, new Source(actual, hash), registry);
-                        })).orThrow();
+        return SavedHistory.Reference.converted(files.historyFile(slot), hash, metadata,
+                actual -> convertedHistory(source.preserved(from), new Source(actual, hash), registry), pins -> {
+                    Source kept = source.preserved(from).pin(pins);
+                    return actual -> convertedHistory(kept, new Source(actual, hash), registry);
+                });
     }
 
     /** Reapply an old source's declared history conversion only when its separate retained graphs are opened. */
@@ -422,9 +400,9 @@ public final class SaveConversions {
         boolean nativeSourceProtection = history != null && selected.futureOwn();
         SavedGenerations.AcceptedHistory pending = from == r.current() && !legacy && winner != null
                 ? OptionalReads.read("pending saved graphs", files.getDirectory(), () ->
-                        SavePaths.same(winner.path.getParent(), PendingHistories.directory(files.getDirectory()))
+                        winner.path.getParent().equals(PendingHistories.directory(files.getDirectory()))
                         ? new SavedGenerations(files.getDirectory(), true).acceptedPendingHistory(files.saveFile(slot), SavedTimeline.context(data), source.hash()) : null).value() : null;
-        boolean verifiedPendingPair = pending != null && winner != null && SavePaths.same(pending.path(), winner.path)
+        boolean verifiedPendingPair = pending != null && winner != null && pending.path().equals(winner.path)
                 && pending.hash().equals(winner.hash) && winner.metadata.endsAt(data.getMonth())
                 && !winner.metadata.aheadOf(data.getMonth()) && data.getSavePairToken() != null
                 && data.getSavePairToken().equals(winner.metadata.pairToken);
@@ -442,10 +420,8 @@ public final class SaveConversions {
             SavedTimeline.Origin origin = SavedTimeline.Origin.capture(winner == null ? null : winner.hash, data, history);
             data.setHistoryOrigin(origin); validation.setHistoryOrigin(origin);
         } else if (history != null && verifiedNativePrefix) {
-            // Exact native content needs no new full-history origin or pathname dependency.
-            data.acceptNativeHistory(winner.hash); validation.acceptNativeHistory(winner.hash);
-            SavedTimeline.Origin retained = existingOrigin == null ? null : existingOrigin.materialized() ? existingOrigin
-                    : nativeOriginReference == null ? existingOrigin : existingOrigin.resolved(nativeOriginReference, data);
+            SavedTimeline.Origin retained = nativeOriginReference != null && existingOrigin != null && existingOrigin.materialized()
+                    ? existingOrigin : null;
             data.setHistoryOrigin(retained); validation.setHistoryOrigin(retained);
         }
         Source map = strictMap;
@@ -511,7 +487,7 @@ public final class SaveConversions {
             try { digest = MessageDigest.getInstance("SHA-256"); }
             catch (java.security.NoSuchAlgorithmException impossible) { throw new IllegalStateException(impossible); }
             T result;
-            try (var in = new DigestInputStream(SaveInputs.newInputStream(path), digest);
+            try (var in = new DigestInputStream(Files.newInputStream(path), digest);
                  var reader = new java.io.BufferedReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))) {
                 result = action.read(reader);
                 char[] tail = new char[8192];
@@ -527,9 +503,9 @@ public final class SaveConversions {
         }
 
         Source preserved(int format) throws IOException {
-            if (SaveInputs.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS) && hash.equals(GameFiles.fileHash(path))) return this;
+            if (Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS) && hash.equals(GameFiles.fileHash(path))) return this;
             Path original = GameFiles.conversionOriginal(path, format, hash);
-            if (SaveInputs.isRegularFile(original, java.nio.file.LinkOption.NOFOLLOW_LINKS) && hash.equals(GameFiles.fileHash(original)))
+            if (Files.isRegularFile(original, java.nio.file.LinkOption.NOFOLLOW_LINKS) && hash.equals(GameFiles.fileHash(original)))
                 return new Source(original, hash);
             throw new IOException("The source original is unavailable: " + path);
         }
@@ -577,7 +553,8 @@ public final class SaveConversions {
         boolean sourceHistoryAvailable() { return sourceMetadata != null && historyProblem == null; }
         boolean legacyAdopted() { return legacyAdopted; }
         boolean historyRepairFork() {
-            return historyRepairFork || nativeSourceProtection;
+            SavedTimeline.Origin origin = data.getHistoryOrigin();
+            return historyRepairFork || nativeSourceProtection || origin != null && !origin.materialized();
         }
         boolean historyUnavailable() { return historyUnavailable; }
         List<OptionalReads.Issue> optionalIssues() { return optionalIssues; }
@@ -601,17 +578,16 @@ public final class SaveConversions {
         /** Accept only verified inputs; saving back later must protect the whole original bundle first. */
         void acceptProtection(GameFiles files, int slot) throws IOException {
             try (OptionalReads.Scope scope = OptionalReads.scope()) {
-                SaveInputs.required(SaveInputs.Role.REQUIRED_CITY, "accept loaded city", files.saveFile(slot),
-                        () -> { acceptInputs(files, slot); return true; });
+                acceptInputs(files, slot);
                 optionalIssues = OptionalReads.merge(optionalIssues, scope.issues());
             }
         }
 
         private void acceptInputs(GameFiles files, int slot) throws IOException {
-            verifyRequiredSource(new CitySource(source));
+            verifyRequiredSource(source);
             boolean verifiedHistorySource = historySource != null;
             if (historySource != null) {
-                if (from != to) verifyHistorySource(historySource);
+                if (from != to) verifyRequiredSource(historySource);
                 else try { OptionalReads.read("saved history", historySource.path(), () -> { historySource.verify(); return true; }).orThrow(); }
                 catch (IOException | RuntimeException unavailable) {
                     rethrowResourceFailure(unavailable);
@@ -622,8 +598,7 @@ public final class SaveConversions {
             Source protectedMap = map;
             boolean optionalMapUnavailable = unavailableMap;
             if (map != null) {
-                if (from != to) SaveInputs.required(SaveInputs.Role.REQUIRED_MAP, "accepted converted map", map.path(),
-                        () -> { map.verify(); return true; });
+                if (from != to) verifyRequiredSource(map);
                 else try { OptionalReads.read("saved map", map.path(), () -> { map.verify(); return true; }).orThrow(); }
                 catch (IOException | RuntimeException unavailable) {
                     rethrowResourceFailure(unavailable); protectedMap = null; optionalMapUnavailable = true;
@@ -668,13 +643,10 @@ public final class SaveConversions {
         }
 
         private void verifyAbsentConversionInputs(GameFiles files, int slot) throws IOException {
-            OptionalReads.read("accepted converted bundle", files.getDirectory(), () -> {
-                if (historySource == null && !SaveInputs.notExists(files.historyFile(slot), java.nio.file.LinkOption.NOFOLLOW_LINKS))
-                    throw new IOException("The save input changed while reading " + files.historyFile(slot));
-                if (map == null && !SaveInputs.notExists(files.mapFile(slot), java.nio.file.LinkOption.NOFOLLOW_LINKS))
-                    throw new IOException("The save input changed while reading " + files.mapFile(slot));
-                return true;
-            }).orThrow();
+            if (historySource == null && !Files.notExists(files.historyFile(slot), java.nio.file.LinkOption.NOFOLLOW_LINKS))
+                throw new IOException("The save input changed while reading " + files.historyFile(slot));
+            if (map == null && !Files.notExists(files.mapFile(slot), java.nio.file.LinkOption.NOFOLLOW_LINKS))
+                throw new IOException("The save input changed while reading " + files.mapFile(slot));
         }
     }
 }

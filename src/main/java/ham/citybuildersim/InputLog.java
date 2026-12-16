@@ -36,7 +36,7 @@ import java.util.zip.GZIPOutputStream;
  * touches it. {@link Writer#add} never blocks the caller; the thread drains the queue every 250 ms and syncs the gzip at
  * least every two seconds, so a crash loses at most that and the file reads up to it ({@link #read} tolerates a cut tail).
  */
-    public final class InputLog {
+public final class InputLog {
 
     private InputLog() { }
 
@@ -276,13 +276,8 @@ import java.util.zip.GZIPOutputStream;
      * cut, and a record cut through is left out. A file that is not a log, or does not exist, gives none.
      */
     public static List<Event> read(Path file) {
-        var result = OptionalReads.read("recorded input log", file, () -> readInputs(file)).value();
-        return result == null ? List.of() : result;
-    }
-
-    public static List<Event> readInputs(Path file) throws java.io.IOException {
         List<Event> events = new ArrayList<>();
-        try (InputStream raw = new BufferedInputStream(SaveInputs.newInputStream(file));
+        try (InputStream raw = new BufferedInputStream(Files.newInputStream(file));
              DataInputStream in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(raw)))) {
             if (in.readInt() != MAGIC || in.readInt() != FORMAT) return events;
             in.readLong();
@@ -304,12 +299,7 @@ import java.util.zip.GZIPOutputStream;
 
     /** The start of a sitting as the file records it, in epoch milliseconds, or -1 when the file has no readable header. */
     public static long startOf(Path file) {
-        var result = OptionalReads.read("recorded input header", file, () -> startOfInputs(file)).value();
-        return result == null ? -1L : result;
-    }
-
-    public static long startOfInputs(Path file) throws java.io.IOException {
-        try (DataInputStream in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(SaveInputs.newInputStream(file))))) {
+        try (DataInputStream in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(Files.newInputStream(file))))) {
             if (in.readInt() != MAGIC || in.readInt() != FORMAT) return -1;
             return in.readLong();
         } catch (IOException | RuntimeException e) {
@@ -319,14 +309,9 @@ import java.util.zip.GZIPOutputStream;
 
     /** The sittings' logs in a recording's folder, oldest first (by the moment in the name). */
     public static List<Path> sittings(Path folder) {
-        var result = OptionalReads.read("recorded input sittings", folder, () -> sittingsInputs(folder)).value();
-        return result == null ? List.of() : result;
-    }
-
-    public static List<Path> sittingsInputs(Path folder) throws IOException {
         List<Path> found = new ArrayList<>();
-        if (!SaveInputs.isDirectory(folder)) return found;
-        try (DirectoryStream<Path> entries = SaveInputs.newDirectoryStream(folder, Recording.INPUT_PREFIX + "*" + Recording.INPUT_SUFFIX)) {
+        if (!Files.isDirectory(folder)) return found;
+        try (DirectoryStream<Path> entries = Files.newDirectoryStream(folder, Recording.INPUT_PREFIX + "*" + Recording.INPUT_SUFFIX)) {
             for (Path entry : entries) if (startedAt(entry) >= 0) found.add(entry);
         } catch (IOException | RuntimeException e) {
             System.out.println("The input logs could not be listed: " + e);

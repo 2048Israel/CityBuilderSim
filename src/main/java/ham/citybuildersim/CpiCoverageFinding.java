@@ -203,8 +203,7 @@ public final class CpiCoverageFinding {
 
     /** Preserve all serialized text except the current job's pair token and wall-clock timestamp; cityId stays exact. */
     private static String nativeText(GameFiles files, boolean history) throws Exception {
-        String raw = OptionalReads.read("native CPI snapshot", files.getDirectory(),
-                () -> SaveInputs.readString(history ? files.historyFile(10) : files.saveFile(10), StandardCharsets.UTF_8)).orThrow();
+        String raw = Files.readString(history ? files.historyFile(10) : files.saveFile(10), StandardCharsets.UTF_8);
         Path snapshots = Path.of("target", "cpi-native-snapshots", Long.toString(ProcessHandle.current().pid()));
         Files.createDirectories(snapshots);
         Path snapshot = snapshots.resolve(String.format("%03d-%s.json", nativeRead++, history ? "history" : "data"));

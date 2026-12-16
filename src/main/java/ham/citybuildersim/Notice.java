@@ -50,7 +50,7 @@ public class Notice implements Cloneable {
     /** A repair belongs to one actual destination and founding city, independently of a fork's timeline. */
     record SaveContext(String target, String cityId) {
         static SaveContext of(java.nio.file.Path target, String cityId) {
-            return new SaveContext(SavePaths.absolute(target).toString(), cityId);
+            return new SaveContext(target.toAbsolutePath().normalize().toString(), cityId);
         }
     }
 

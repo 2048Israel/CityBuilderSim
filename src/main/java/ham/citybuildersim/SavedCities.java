@@ -175,18 +175,13 @@ public final class SavedCities {
      * the slot is read, so that a file landing during the read leaves the entry's stamp behind the disk's and the next refresh reads the slot again.
      */
     private static Stamp stampOf(GameFiles files, int slot) {
-        Stamp result = OptionalReads.read("saved city stamp", files.getDirectory(), () -> stampOfInputs(files, slot)).value();
-        return result == null ? new Stamp(files.saveFile(slot), -1, -1, -1, -1) : result;
-    }
-
-    private static Stamp stampOfInputs(GameFiles files, int slot) {
         Path save = files.saveFile(slot), history = files.historyFile(slot);
         return new Stamp(save, sizeOf(save), timeOf(save), sizeOf(history), timeOf(history));
     }
 
     private static long sizeOf(Path file) {
         try {
-            return SaveInputs.isRegularFile(file) ? SaveInputs.size(file) : -1;
+            return Files.isRegularFile(file) ? Files.size(file) : -1;
         } catch (IOException e) {
             return -1;
         }
@@ -194,7 +189,7 @@ public final class SavedCities {
 
     private static long timeOf(Path file) {
         try {
-            return SaveInputs.isRegularFile(file) ? SaveInputs.getLastModifiedTime(file).toMillis() : -1;
+            return Files.isRegularFile(file) ? Files.getLastModifiedTime(file).toMillis() : -1;
         } catch (IOException e) {
             return -1;
         }
@@ -205,11 +200,6 @@ public final class SavedCities {
      * out, is DAMAGED and logged, and the other slots are read as before, so one odd file never hides every saved city.
      */
     private static Entry readSafely(GameFiles files, int slot, Stamp stamp) {
-        Entry result = OptionalReads.read("ranked saved city", files.getDirectory(), () -> readSafelyInputs(files, slot, stamp)).value();
-        return result == null ? left(slot, stamp, Why.DAMAGED) : result;
-    }
-
-    private static Entry readSafelyInputs(GameFiles files, int slot, Stamp stamp) {
         try {
             return readSlot(files, slot, stamp);
         } catch (RuntimeException | OutOfMemoryError e) {
@@ -233,7 +223,7 @@ public final class SavedCities {
         if (stamp.historySize() < 0) return left(slot, stamp, Why.NO_HISTORY);
         HistorySave slim;
         try {
-            byte[] bytes = SaveInputs.readAllBytes(files.historyFile(slot));
+            byte[] bytes = Files.readAllBytes(files.historyFile(slot));
             slim = HistorySave.readKept(new InputStreamReader(new ByteArrayInputStream(bytes), StandardCharsets.UTF_8), KEPT);
         } catch (IOException | RuntimeException e) {
             GameLog.note("Could not read the history of " + GameFiles.slotLabel(slot) + " (" + files.historyFile(slot) + "): " + e);

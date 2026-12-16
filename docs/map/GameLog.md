@@ -53,7 +53,7 @@
 > start because it could not open its own log file would be a worse bug than
 > any it was meant to help diagnose.
 
-**Uses:** [SaveInputs](SaveInputs.md) (3), [GameFiles](GameFiles.md) (1), [GameVersion](GameVersion.md) (1)
+**Uses:** [GameFiles](GameFiles.md) (1), [GameVersion](GameVersion.md) (1)
 
 **Used by (13):** [AutoBuilder](AutoBuilder.md), [CentralDials](CentralDials.md), [CityBuilderSim](CityBuilderSim.md), [DebtManager](DebtManager.md), [DemoEndScreen](DemoEndScreen.md), [EconomyManager](EconomyManager.md), [Game](Game.md), [GamePrefs](GamePrefs.md), [RankingsScreen](RankingsScreen.md), [RobustnessCheck](RobustnessCheck.md), [SavedCities](SavedCities.md), [TimeChart](TimeChart.md), [UserInterface](UserInterface.md)
 
