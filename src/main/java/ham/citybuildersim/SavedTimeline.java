@@ -72,6 +72,7 @@ final class SavedTimeline {
         private volatile Path authority;
         private volatile Path recordingSource;
         private volatile boolean archiveReady;
+        private volatile Origin releasedSource;
         private volatile Projection projection;
         private SavedGenerations.Generation resolvedHead;
 
@@ -103,8 +104,26 @@ final class SavedTimeline {
                     () -> SavePaths.canonical(recording)).value();
         }
         private Path requiredAuthority(Path root) { return SavePaths.currentOutput(root); }
-        Origin sourceOrigin() { return source.get().origin(); }
-        private String sourceHash() { Origin accepted = sourceOrigin(); return accepted == null ? null : accepted.sourceHash; }
+        Origin sourceOrigin() {
+            Origin origin = source.get().origin();
+            return origin == releasedSource ? null : origin;
+        }
+        void originCovered(Origin covered) {
+            Source accepted = source.get();
+            if (accepted.origin() == covered) {
+                Origin released = covered.withoutPin();
+                releasedSource = released;
+                source.set(new Source(released, accepted.frozen()));
+            }
+            Projection active = projection;
+            if (active != null && active.origin() == covered)
+                projection = new Projection(active.city(), null, active.publishedOrdinal(), active.shared(),
+                        active.expected(), active.originRequired(), active.namespace());
+        }
+        private String sourceHash() {
+            Origin accepted = source.get().origin();
+            return accepted == null ? null : accepted.sourceHash;
+        }
         boolean needsOrigin() { return !archiveReady; }
         boolean requiresOrigin() {
             Projection active = projection;
@@ -149,10 +168,33 @@ final class SavedTimeline {
             return active;
         }
 
+        private Projection repairUnavailableOrigin(Projection active, HistorySave history, int month) {
+            Origin origin = active.origin();
+            if (origin == null || history == null) return active;
+            Origin secured = origin.secured();
+            if (secured != null) {
+                if (secured != origin) {
+                    source.updateAndGet(prior -> prior.origin() == origin ? new Source(secured, prior.frozen()) : prior);
+                    active = new Projection(active.city(), secured, active.publishedOrdinal(), active.shared(),
+                            active.expected(), active.originRequired(), active.namespace());
+                    projection = active;
+                }
+                return active;
+            }
+            // The live observations remain owned even when their optional earlier backing disappears.
+            if (source.get().origin() == origin) releasedSource = origin;
+            Context branch = child(active.city(), Math.min(month, active.shared().month()));
+            Projection repaired = new Projection(branch, null, active.publishedOrdinal(), active.shared(),
+                    null, true, active.namespace());
+            projection = repaired;
+            archiveReady = false;
+            return repaired;
+        }
+
         /** Called under writer(), before any city replacement. Old native outputs own a separate branch. */
         SavedGenerations.Publication nativeSnapshot(Ticket ticket, DataSave city, HistorySave history,
                                                    SavedGenerations heads, int slot) throws IOException {
-            Projection active = activate(ticket, heads, false);
+            Projection active = repairUnavailableOrigin(activate(ticket, heads, false), history, city.getMonth());
             Context writtenBranch = active.city();
             if (ticket.ordinal() >= active.publishedOrdinal()
                     && (active.publishedOrdinal() > 0 || same(initial.cityId(), initial.timelineId(), initial.pairToken(),
@@ -193,7 +235,7 @@ final class SavedTimeline {
 
         /** Recorded months are ordered model snapshots, even when a native job overtook one. */
         Origin archive(Ticket ticket, DataSave city, HistorySave history, SavedGenerations heads, Path folder) throws IOException {
-            Projection active = activate(ticket, heads, true);
+            Projection active = repairUnavailableOrigin(activate(ticket, heads, true), history, ticket.city().month());
             if (city != null) {
                 city.setCityId(active.city().cityId());
                 city.setTimeline(active.city().timelineId(), active.city().ancestors());
@@ -328,11 +370,12 @@ final class SavedTimeline {
         final int throughMonth;
         private final transient HistorySave snapshot;
         private final transient SavedHistory.Reference reference;
+        private final transient SavedHistory.Reference pinned;
 
         private Origin(String sourceHash, String hash, DataSave city, HistorySave snapshot, SavedHistory.Reference reference) {
             this.sourceHash = sourceHash; this.snapshotHash = hash;
             this.cityId = city.getCityId(); this.timelineId = city.getTimelineId(); this.throughMonth = city.getMonth();
-            this.snapshot = snapshot; this.reference = reference;
+            this.snapshot = snapshot; this.reference = reference; this.pinned = null;
         }
 
         static java.util.Set<String> hashes(Origin origin) {
@@ -361,16 +404,31 @@ final class SavedTimeline {
         }
 
         private Origin(Origin origin, SavedHistory.Reference reference) {
+            this(origin, reference, null);
+        }
+
+        private Origin(Origin origin, SavedHistory.Reference reference, SavedHistory.Reference pinned) {
             sourceHash = origin.sourceHash; snapshotHash = origin.snapshotHash; cityId = origin.cityId;
             timelineId = origin.timelineId; throughMonth = origin.throughMonth;
-            snapshot = null; this.reference = reference;
+            snapshot = null; this.reference = reference; this.pinned = pinned;
         }
 
         boolean materialized() { return snapshot != null || reference != null; }
         boolean inMemory() { return snapshot != null; }
+        /** Own exact bytes before publication; coverage still has to verify the original source. */
+        Origin secured() {
+            if (snapshot != null || pinned != null) return this;
+            if (reference == null) return null;
+            return OptionalReads.read("accepted history origin acquisition", reference.path,
+                    () -> new Origin(this, reference, reference.pinExact(new SavedHistory.Pins()))).value();
+        }
+        private Origin withoutPin() { return pinned == null ? this : new Origin(this, reference); }
+        boolean coveredBy(SavedHistory.Coverage coverage) throws IOException {
+            return reference != null && coverage != null && coverage.covers(reference);
+        }
 
         HistorySave load() throws IOException {
-            HistorySave loaded = snapshot != null ? snapshot : reference != null ? reference.load() : null;
+            HistorySave loaded = snapshot != null ? snapshot : pinned != null ? pinned.load() : reference != null ? reference.load() : null;
             if (loaded == null || !snapshotHash.equals(hash(loaded)))
                 throw new IOException("The accepted native history origin is missing or damaged.");
             return loaded;

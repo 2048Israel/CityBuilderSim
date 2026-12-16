@@ -477,6 +477,11 @@ final class SavedHistory {
         }
 
         static Reference converted(Path path, String hash, Metadata metadata, HistoryReader interpretation, ReaderPin readerPin) throws IOException {
+            return OptionalReads.read("retained converted graphs", path,
+                    () -> convertedInputs(path, hash, metadata, interpretation, readerPin)).orThrow();
+        }
+
+        private static Reference convertedInputs(Path path, String hash, Metadata metadata, HistoryReader interpretation, ReaderPin readerPin) throws IOException {
             path = SavePaths.canonical(path);
             if (!SaveInputs.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)
                     || !SaveInputs.isDirectory(SavePaths.canonical(path).getParent(), LinkOption.NOFOLLOW_LINKS))
@@ -491,11 +496,17 @@ final class SavedHistory {
         }
 
         static Reference capture(Path path, boolean gzip) throws IOException {
-            Path source = SavePaths.canonical(path);
-            return capture(source, gzip, GameFiles.fileHash(source));
+            return OptionalReads.read("retained graph reference", path, () -> {
+                Path source = SavePaths.canonical(path);
+                return captureInputs(source, gzip, GameFiles.fileHash(source));
+            }).orThrow();
         }
 
         private static Reference capture(Path path, boolean gzip, String hash) throws IOException {
+            return OptionalReads.read("retained graph reference", path, () -> captureInputs(path, gzip, hash)).orThrow();
+        }
+
+        private static Reference captureInputs(Path path, boolean gzip, String hash) throws IOException {
             path = SavePaths.canonical(path);
             if (!SaveInputs.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)
                     || !SaveInputs.isDirectory(SavePaths.canonical(path).getParent(), LinkOption.NOFOLLOW_LINKS))
@@ -509,6 +520,10 @@ final class SavedHistory {
         }
 
         private Path resolve() throws IOException {
+            return OptionalReads.read("retained graph source", path, this::resolveInputs).orThrow();
+        }
+
+        private Path resolveInputs() throws IOException {
             if (SaveInputs.isRegularFile(path, LinkOption.NOFOLLOW_LINKS) && hash.equals(GameFiles.fileHash(path))) return path;
             // The first authorized overwrite creates an immutable original; keep following the exact bytes.
             {
@@ -531,14 +546,31 @@ final class SavedHistory {
         Reference withMetadata(Metadata accepted) { return new Reference(path, hash, gzip, accepted, interpretation, readerPin, pins, readPath); }
 
         Reference pin(Pins owner) throws IOException {
-            if (pins != null || interpretation == null && path.getFileName().toString().endsWith(".original")) return this;
+            return OptionalReads.read("earlier graph pin", path, () -> pinInputs(owner, false)).orThrow();
+        }
+
+        Reference pinExact(Pins owner) throws IOException {
+            return OptionalReads.read("accepted native graph pin", path, () -> pinInputs(owner, true)).orThrow();
+        }
+
+        private Reference pinInputs(Pins owner, boolean exact) throws IOException {
+            if (pins != null || !exact && interpretation == null && path.getFileName().toString().endsWith(".original")) return this;
             Path kept = owner.keep(resolve(), hash);
             HistoryReader reader = readerPin == null ? interpretation : readerPin.freeze(owner);
             return new Reference(path, hash, gzip, metadata, reader, readerPin, owner, kept);
         }
 
         HistorySave load() throws IOException {
-            Path current = pins == null ? resolve() : pins.verified(readPath, hash);
+            return OptionalReads.read("retained graph observations", path, this::loadInputs).orThrow();
+        }
+
+        private HistorySave loadInputs() throws IOException {
+            if (pins != null) return SaveInputs.nonSave(SaveInputs.External.EXPORT, "temporary retained graph observations",
+                    () -> loadRead(pins.verified(readPath, hash)));
+            return loadRead(resolve());
+        }
+
+        private HistorySave loadRead(Path current) throws IOException {
             HistorySave history = interpretation != null ? interpretation.read(current) : verifiedRead(current, gzip, hash, reader -> {
                 var json = new JsonReader(reader);
                 HistorySave loaded = new com.google.gson.Gson().fromJson(json, HistorySave.class);
@@ -580,16 +612,21 @@ final class SavedHistory {
         }
 
         Path verified(Path path, String hash) throws IOException {
-            if (!SaveInputs.isRegularFile(path, LinkOption.NOFOLLOW_LINKS) || !hash.equals(GameFiles.fileHash(path)))
-                throw new IOException("The retained graph input changed: " + path);
-            return path;
+            return SaveInputs.nonSave(SaveInputs.External.EXPORT, "temporary retained graph copy", () -> {
+                if (!SaveInputs.isRegularFile(path, LinkOption.NOFOLLOW_LINKS) || !hash.equals(GameFiles.fileHash(path)))
+                    throw new IOException("The retained graph input changed: " + path);
+                return path;
+            });
         }
 
         private record Cleanup(Path folder) implements Runnable {
             public void run() {
-                try (var entries = SaveInputs.newDirectoryStream(folder)) {
-                    for (Path entry : entries) try { Files.deleteIfExists(entry); } catch (IOException ignored) { }
-                } catch (IOException ignored) { }
+                try { SaveInputs.nonSave(SaveInputs.External.EXPORT, "temporary graph pin cleanup", () -> {
+                    try (var entries = SaveInputs.newDirectoryStream(folder)) {
+                        for (Path entry : entries) try { Files.deleteIfExists(entry); } catch (IOException ignored) { }
+                    }
+                    return true;
+                }); } catch (IOException ignored) { }
                 try { Files.deleteIfExists(folder); } catch (IOException ignored) { }
             }
         }

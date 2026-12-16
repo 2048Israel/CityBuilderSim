@@ -139,7 +139,8 @@ final class SavedBackups {
                 Path tmp = Files.createTempFile(root, ".backup-install-", ".tmp");
                 ready.add(tmp);
                 SaveInputs.copy(source(files, member), tmp, StandardCopyOption.REPLACE_EXISTING);
-                if (!member.hash().equals(GameFiles.fileHash(tmp))) throw new IOException("The backup install changed.");
+                if (!member.hash().equals(SaveInputs.required(SaveInputs.Role.REQUIRED_CURRENT_OUTPUT, "private backup install staging", tmp,
+                        () -> GameFiles.fileHash(tmp)))) throw new IOException("The backup install changed.");
                 try (FileChannel channel = SaveInputs.outputChannel(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
               }
               return true;
@@ -249,13 +250,17 @@ final class SavedBackups {
                     String hash = GameFiles.fileHash(input);
                     Path copy = folder.resolve(original.getFileName());
                     SaveInputs.copy(input, copy);
-                    if (!hash.equals(GameFiles.fileHash(copy))) throw new IOException("The previous save changed while staging its backup.");
+                    if (!hash.equals(SaveInputs.required(SaveInputs.Role.REQUIRED_CURRENT_OUTPUT, "private backup bundle staging", copy,
+                            () -> GameFiles.fileHash(copy)))) throw new IOException("The previous save changed while staging its backup.");
                     try (FileChannel channel = SaveInputs.outputChannel(copy, StandardOpenOption.WRITE)) { channel.force(true); }
                     members.add(new Member(target, SavePaths.reference(root, copy), hash));
                 }
                 return new Journal(List.copyOf(members));
             } catch (IOException | RuntimeException failure) {
-                try (var entries = SaveInputs.newDirectoryStream(folder)) { for (Path entry : entries) Files.deleteIfExists(entry); }
+                SaveInputs.required(SaveInputs.Role.REQUIRED_CURRENT_OUTPUT, "private staged backup cleanup", folder, () -> {
+                    try (var entries = SaveInputs.newDirectoryStream(folder)) { for (Path entry : entries) Files.deleteIfExists(entry); }
+                    return true;
+                });
                 Files.deleteIfExists(folder);
                 throw failure;
             }

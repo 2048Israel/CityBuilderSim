@@ -624,7 +624,8 @@ public class Inbox {
         if (!existing && count >= 16) notices.remove(first);
         takeSaveWarning(month, key, backup ? "Backup is not available" : map ? "Saved map is not available"
                 : recording ? "Recording is not available" : legacy ? "Earlier saves are not available" : "History is not available",
-                wrapped(subject + " could not be read and was left unchanged.", BODY_COLUMNS), context);
+                wrapped(subject + " could not be read and was left unchanged."
+                        + (map ? " The map is drawn again when it is needed." : ""), BODY_COLUMNS), context);
     }
 
     /** A verified complete source pair settles every matching failure, leaving every other story unchanged. */

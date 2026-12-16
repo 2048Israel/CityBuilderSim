@@ -2779,7 +2779,7 @@ public class Game {
     /** Purchases since the map was last reconciled, coalesced until a map request, save or month end. */
     private boolean mapLandDirty;
 
-    private record PendingMap(byte[] bytes, long stamp, int month) {
+    private record PendingMap(byte[] bytes, long stamp, int month, Notice.SaveContext context) {
         PendingMap { bytes = bytes.clone(); }
         @Override public byte[] bytes() { return bytes.clone(); }
         CityMap read(CityLand land, java.util.function.Function<Resource, double[]> remaining,
@@ -2794,14 +2794,24 @@ public class Game {
         PendingMap pending = pendingCityMap;
         if (pending == null) return false;
         pendingCityMap = null;
+        OptionalReads.Issue unavailable = null;
         try {
-            cityMap = pending.read(landManager.getCityLand(), landManager::remainingByHolding,
-                    getMapTypes(), getLandmassPicture(), getBridgePicture());
+            var restored = OptionalReads.read("saved map", gameFiles.getDirectory(), () -> {
+                CityMap map = pending.read(landManager.getCityLand(), landManager::remainingByHolding,
+                        getMapTypes(), getLandmassPicture(), getBridgePicture());
+                if (map == null) throw new IOException("The saved city map could not be restored and will be drawn again.");
+                return map;
+            });
+            cityMap = restored.value();
+            unavailable = restored.issue();
             if (cityMap != null && pending.month() != month) reconcileMap();
-        } catch (IOException | RuntimeException | OutOfMemoryError e) {
+        } catch (RuntimeException | OutOfMemoryError e) {
             cityMap = null;
+            unavailable = new OptionalReads.Issue(gameFiles.getDirectory(), "saved map",
+                    "The saved city map could not be restored and will be drawn again.");
             System.out.println("The city map could not be read, and will be drawn when asked for: " + e);
         }
+        if (unavailable != null) inbox.optionalAvailability(month, List.of(unavailable), pending.context());
         mapAtSeaStale = true;
         return true;
     }
@@ -23905,7 +23915,7 @@ public class Game {
         try {
             var captured = captureSavedMap(slot);
             unavailable = captured.issue();
-            if (captured.available()) pendingCityMap = new PendingMap(captured.value(), stamp, month);
+            if (captured.available()) pendingCityMap = new PendingMap(captured.value(), stamp, month, context);
         } catch (OutOfMemoryError resource) {
             // This bounded optional picture has always been dispensable after the active city restore.
             // The shared boundary still rethrows resource identity; this consumer alone drops the map.
@@ -23913,6 +23923,18 @@ public class Game {
             System.out.println("The city map could not be read, and will be drawn when asked for: " + resource);
         }
         if (unavailable != null) inbox.optionalAvailability(month, List.of(unavailable), context);
+    }
+
+    /** A persisted recording id names earlier observations; an unrequested catalogue may simply be empty. */
+    private void readTheRecording(Notice.SaveContext context) {
+        Path folder = recordingFolder();
+        if (folder == null || validatingSave || replayCopy) return;
+        var available = OptionalReads.read("saved recording", folder, () -> {
+            if (OptionalReads.missingDirectory(folder) || Recording.at(folder).meta() == null)
+                throw new IOException("The recording named by this saved city is not available.");
+            return true;
+        });
+        if (available.issue() != null) inbox.optionalAvailability(month, List.of(available.issue()), context);
     }
 
     /**
@@ -24773,6 +24795,7 @@ public class Game {
             // The city map (0.7.60), after the buildings and the land it is
             // drawn from: THE CITY MAP.
             readTheMap(slot, loaded.getMapStamp(), Notice.SaveContext.of(prepared.sourcePath(), dataSave.getCityId()));
+            readTheRecording(Notice.SaveContext.of(prepared.sourcePath(), dataSave.getCityId()));
 
             TaxPolicy policy = economyManager.getTaxPolicy();
             // The one income rate, for a save whose policy array was not read

@@ -90,6 +90,8 @@ public final class GameFiles {
 
     private final Path directory;
     private final Path legacyDirectory;
+    record LegacyDestination(Path flatSave, Path flatHistory, Path save, Path history, int slot) { }
+    private final LegacyDestination legacyDestination;
     private final java.util.concurrent.ConcurrentMap<Path, LoadProtection> loadProtections = new java.util.concurrent.ConcurrentHashMap<>();
     private final ThreadLocal<SavedBackups.Plan> nativeBackups = new ThreadLocal<>();
     private final ThreadLocal<SavedHistory.Coverage> nativeCoverage = new ThreadLocal<>();
@@ -168,10 +170,24 @@ public final class GameFiles {
 
     /** For tests, which must never touch the real user's save folder. */
     GameFiles(Path directory, Path legacyDirectory) {
+        this(directory, legacyDirectory, 1);
+    }
+
+    private GameFiles(Path directory, Path legacyDirectory, int legacySlot) {
+        if (legacySlot != 1 && legacySlot != 10) throw new IllegalArgumentException("A scratch migration may use only Slot 10");
         this.directory = SavePaths.currentOutput(directory);
         // Optional roots remain addresses until their read boundary resolves them.
         this.legacyDirectory = legacyDirectory;
+        Path flat = legacySlot == 1 ? this.directory : this.directory.resolve(".legacy-import");
+        legacyDestination = new LegacyDestination(flat.resolve(SAVE_FILE), flat.resolve(HISTORY_FILE),
+                saveFile(legacySlot), historyFile(legacySlot), legacySlot);
         SaveInputs.registerAuthority(this, directory, legacyDirectory);
+    }
+
+    LegacyDestination legacyDestination() { return legacyDestination; }
+    Path legacySourceDirectory() { return legacyDirectory; }
+    GameFiles rebasedForChecks(Path directory, Path legacy) {
+        return new GameFiles(directory, legacy, legacyDestination.slot());
     }
 
     /**
@@ -186,9 +202,16 @@ public final class GameFiles {
      * harness says whose save it just replaced.
      */
     public static GameFiles scratch(String label) {
+        return scratch(label, 1);
+    }
+
+    /** The same public import parser and two hops, bound to scratch Slot 10. */
+    static GameFiles scratchLegacyImport(String label) { return scratch(label, 10); }
+
+    private static GameFiles scratch(String label, int legacySlot) {
         try {
             Path root = TempDirs.create(label);
-            return new GameFiles(root.resolve("data"), root.resolve("no-legacy"));
+            return new GameFiles(root.resolve("data"), root.resolve(legacySlot == 1 ? "no-legacy" : "legacy"), legacySlot);
         } catch (IOException e) {
             throw new IllegalStateException("could not create a scratch save folder", e);
         }
@@ -323,17 +346,17 @@ public final class GameFiles {
      */
     @OptionalReads.Entry
     public List<String> migrateLegacy() {
-        var result = OptionalReads.read("legacy save import", directory, this::migrateLegacyInputs).value();
+        var result = OptionalReads.read("legacy save import", directory, () -> migrateLegacyInputs(legacyDestination)).value();
         return result == null ? List.of() : result;
     }
 
-    private List<String> migrateLegacyInputs() throws IOException {
+    private List<String> migrateLegacyInputs(LegacyDestination target) throws IOException {
 
         List<String> copied = new ArrayList<>();
 
         /*
-         * Two hops, oldest first, and both land in slot 1 because that is the
-         * only place a single save can sensibly go.
+         * Two hops, oldest first. The production destination remains Slot 1;
+         * a scratch binding exercises these same copies into assistant Slot 10.
          *
          * Every step copies and refuses to overwrite. A player who has already
          * used slot 1 keeps what is in it; the old file stays where it is and
@@ -345,15 +368,15 @@ public final class GameFiles {
                 && !OptionalReads.missingDirectory(legacyDirectory)
                 && !SavePaths.same(legacyDirectory, directory)) {
 
-            copyIfAbsent(legacyDirectory.resolve(SAVE_FILE), legacyFlatSave(),
+            copyIfAbsent(legacyDirectory.resolve(SAVE_FILE), target.flatSave(),
                     SAVE_FILE + " (old folder)", copied);
-            copyIfAbsent(legacyDirectory.resolve(HISTORY_FILE), legacyFlatHistory(),
+            copyIfAbsent(legacyDirectory.resolve(HISTORY_FILE), target.flatHistory(),
                     HISTORY_FILE + " (old folder)", copied);
         }
 
         // 2. the flat save -> slot 1
-        copyIfAbsent(legacyFlatSave(), saveFile(1), "save into Slot 1", copied);
-        copyIfAbsent(legacyFlatHistory(), historyFile(1), "history into Slot 1", copied);
+        copyIfAbsent(target.flatSave(), target.save(), "save into " + slotLabel(target.slot()), copied);
+        copyIfAbsent(target.flatHistory(), target.history(), "history into " + slotLabel(target.slot()), copied);
 
         return copied;
     }
@@ -487,7 +510,8 @@ public final class GameFiles {
         Path tmp = Files.createTempFile(SavePaths.canonical(original).getParent(), ".save-original-", ".tmp");
         try {
             SaveInputs.copy(file, tmp, StandardCopyOption.REPLACE_EXISTING);
-            if (!hash.equals(fileHash(tmp))) throw new IOException("The save input changed before preserving " + file);
+            if (!hash.equals(SaveInputs.required(SaveInputs.Role.REQUIRED_CURRENT_OUTPUT, "private original staging", tmp,
+                    () -> fileHash(tmp)))) throw new IOException("The save input changed before preserving " + file);
             try (FileChannel channel = SaveInputs.outputChannel(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
             try { Files.move(tmp, original); }
             catch (java.nio.file.FileAlreadyExistsException raced) {
@@ -682,18 +706,23 @@ public final class GameFiles {
     }
 
     /** Every writer discovers old on-disk targets and completes source obligations before touching a target or invoking its body. */
-    private synchronized void preserveBeforeWrite(Path file) throws IOException {
-        OptionalReads.read("save replacement inputs", file, () -> { preserveBeforeWriteBoundaryInputs(file); return true; }).orThrow();
+    private void preserveBeforeWrite(Path file) throws IOException {
+        preserveBeforeWrite(file, null);
     }
 
-    private synchronized void preserveBeforeWriteBoundaryInputs(Path file) throws IOException {
+    private synchronized void preserveBeforeWrite(Path file, DataSave city) throws IOException {
+        OptionalReads.read("save replacement inputs", file, () -> { preserveBeforeWriteBoundaryInputs(file, city); return true; }).orThrow();
+    }
+
+    private synchronized void preserveBeforeWriteBoundaryInputs(Path file, DataSave city) throws IOException {
         Path target = SavePaths.canonical(file);
         discoverConversionProtection(target);
         int slot = SavePaths.slot(savesDirectory(), target);
         boolean replacesHistory = slot >= 0 && target.getFileName().toString().endsWith("-history.json");
+        boolean requiresHistory = replacesHistory || city == null && slot >= 0 && SavePaths.same(target, saveFile(slot));
         var discovery = OptionalReads.read("saved history replacement discovery", target,
                 () -> { discoverHistoryProtection(target); return true; });
-        if (replacesHistory) discovery.orThrow();
+        if (requiresHistory) discovery.orThrow();
         Path targetLock = writeLockFile(target);
         for (var entry : loadProtections.entrySet()) {
             LoadProtection protection = entry.getValue();
@@ -713,8 +742,8 @@ public final class GameFiles {
                 }
                 var preservation = OptionalReads.read("saved history preservation", history.file,
                         () -> { preserveUnreadableHistory(history); return true; });
-                // Unavailable graphs may postpone their own replacement, never the intact city.
-                if (replacesHistory) preservation.orThrow();
+                // Only a typed city snapshot can postpone optional graphs; arbitrary replacements preserve first.
+                if (requiresHistory) preservation.orThrow();
             }
         }
     }
@@ -733,8 +762,8 @@ public final class GameFiles {
                 if (accepted != null && accepted.conversion() != null && !accepted.conversion().kept)
                     verifyConversionInputs(accepted.conversion());
                 if (stage != null) stage.accept("beforeOrigin");
-                preserveNeededOrigin(slot, city.writeSession().sourceOrigin());
-                preserveNeededOrigin(slot, city.getHistoryOrigin());
+                preserveNeededOrigin(slot, city, city.writeSession().sourceOrigin());
+                preserveNeededOrigin(slot, city, city.getHistoryOrigin());
                 for (SavedHistory.Reference source : city.interpretedHistorySources()) {
                     var preservation = preserveInterpretedHistory(slot, source);
                     // Save As does not replace an optional earlier source in another namespace.
@@ -743,7 +772,7 @@ public final class GameFiles {
                     if (Boolean.TRUE.equals(replaced.value())) preservation.orThrow();
                 }
                 if (stage != null) stage.accept("afterOrigin");
-                preserveBeforeWrite(file);
+                preserveBeforeWrite(file, city);
                 OptionalReads.read("displaced saved graphs", historyFile(slot), () -> {
                     preserveDisplacedHistory(historyFile(slot), false, city.getCityId(), city.getTimelineId(), city.getSavePairToken());
                     return true;
@@ -752,7 +781,7 @@ public final class GameFiles {
             } catch (IOException | RuntimeException failure) {
                 return Result.refused(file, Result.failed(file, failure).error);
             }
-            return write(file, body, publication);
+            return write(file, body, publication, city);
         });
     }
 
@@ -760,9 +789,18 @@ public final class GameFiles {
         preserveOrigin(historyFile(slot), origin);
     }
 
-    private void preserveNeededOrigin(int slot, SavedTimeline.Origin origin) throws IOException {
-        // A bound exact live history needs no external origin; genuine newly adopted/converted snapshots are still kept.
-        if (origin != null && (coverage() == null || origin.inMemory())) preserveOrigin(slot, origin);
+    private void preserveNeededOrigin(int slot, DataSave city, SavedTimeline.Origin origin) throws IOException {
+        if (origin == null) return;
+        if (city.getHistoryOriginHashes().containsAll(SavedTimeline.Origin.hashes(origin)) && origin.coveredBy(coverage())) {
+            // Keep the accepted digests even when this source and the current descriptor are different objects.
+            city.setHistoryOriginHashes(city.getHistoryOriginHashes());
+            city.setHistoryWitnesses(city.getHistoryWitnesses());
+            if (city.getHistoryOrigin() == origin) {
+                // The final owned city keeps the exact proof after its redundant external descriptor is gone.
+                city.setHistoryOrigin(null);
+            }
+            city.writeSession().originCovered(origin);
+        } else preserveOrigin(slot, origin);
     }
 
     /** Native branch proof is installed in each slot or recording namespace before its city lands. */
@@ -781,7 +819,8 @@ public final class GameFiles {
         Path tmp = Files.createTempFile(SavePaths.canonical(original).getParent(), ".history-origin-", ".tmp");
         try {
             origin.write(tmp);
-            if (!origin.snapshotHash.equals(fileHash(tmp))) throw new IOException("The accepted history origin changed before preservation.");
+            if (!origin.snapshotHash.equals(SaveInputs.required(SaveInputs.Role.REQUIRED_CURRENT_OUTPUT, "private history origin staging", tmp,
+                    () -> fileHash(tmp)))) throw new IOException("The accepted history origin changed before preservation.");
             try (FileChannel channel = SaveInputs.outputChannel(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
             try { Files.move(tmp, original); }
             catch (java.nio.file.FileAlreadyExistsException raced) {
@@ -866,7 +905,8 @@ public final class GameFiles {
             try (var out = Files.newBufferedWriter(tmp, java.nio.charset.StandardCharsets.UTF_8)) {
                 new com.google.gson.Gson().toJson(source.load(), out);
             }
-            String hash = fileHash(tmp);
+            String hash = SaveInputs.required(SaveInputs.Role.REQUIRED_CURRENT_OUTPUT, "private interpreted history staging", tmp,
+                    () -> fileHash(tmp));
             Path original = history.resolveSibling(history.getFileName() + ".history-origin." + hash + ".original");
             if (SaveInputs.exists(original, LinkOption.NOFOLLOW_LINKS)) {
                 if (!hash.equals(fileHash(original))) throw new IOException("The interpreted history original is damaged: " + original);
@@ -1122,7 +1162,10 @@ public final class GameFiles {
     /** A numbered slot's three files and direct history backup writes share its one persistent lock. */
     private Path writeLockFile(Path file) {
         int slot = SavePaths.slot(savesDirectory(), file);
-        return slot < 0 ? null : SavePaths.canonical(savesDirectory().resolve(stem(slot) + ".write.lock"));
+        if (slot < 0) return null;
+        Path address = savesDirectory().resolve(stem(slot) + ".write.lock");
+        try { return SaveInputs.address(address, () -> SavePaths.canonical(address)); }
+        catch (IOException failure) { throw new java.io.UncheckedIOException(failure); }
     }
 
     @FunctionalInterface
@@ -1235,11 +1278,15 @@ public final class GameFiles {
     }
 
     private Result writeTemporaryLocked(Path file, TemporaryBody body, SavedGenerations.Publication publication, String cityHash) {
+        return writeTemporaryLocked(file, body, publication, cityHash, null);
+    }
+
+    private Result writeTemporaryLocked(Path file, TemporaryBody body, SavedGenerations.Publication publication, String cityHash, DataSave city) {
         final Path target;
         try { target = SavePaths.currentOutput(file); }
         catch (RuntimeException failure) { return Result.refused(file, failure.getMessage()); }
         return withWriteLock(target, () -> {
-            try { preserveBeforeWrite(target); }
+            try { preserveBeforeWrite(target, city); }
             catch (IOException | RuntimeException e) { return Result.refused(target, Result.failed(target, e).error); }
             Path tmp = SavePaths.canonical(target.resolveSibling(target.getFileName() + ".tmp"));
             try {
@@ -1286,17 +1333,18 @@ public final class GameFiles {
      * .tmp and the old file untouched (an Error is not caught).
      */
     public Result write(Path file, Body body) {
-        return write(file, body, null);
+        return write(file, body, null, null);
     }
 
-    private Result write(Path file, Body body, SavedGenerations.Publication publication) {
+    private Result write(Path file, Body body, SavedGenerations.Publication publication, DataSave city) {
         TemporaryBody temporary = tmp -> {
             try (java.io.Writer out = new java.io.BufferedWriter(new java.io.OutputStreamWriter(
                     Files.newOutputStream(tmp), java.nio.charset.StandardCharsets.UTF_8))) {
                 body.writeTo(out);
             }
         };
-        return publication == null ? writeTemporary(file, temporary) : writeTemporaryLocked(file, temporary, publication, null);
+        return city != null ? writeTemporaryLocked(file, temporary, publication, null, city)
+                : publication == null ? writeTemporary(file, temporary) : writeTemporaryLocked(file, temporary, publication, null);
     }
 
     /** Times a swap is tried again when Windows refuses it because another handle has the file open: a reader, an antivirus scan, the indexer (LB3's gate review). */
