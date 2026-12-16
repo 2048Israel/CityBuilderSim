@@ -1221,7 +1221,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7569 | 32 | `public String status()` | THE BANK'S STATE IN ONE SENTENCE, with the figure that decides it: the first thing the Bank tab says. |
+| 7568 | 33 | `public String status()` | THE BANK'S STATE IN ONE SENTENCE, with the figure that decides it: the first thing the Bank tab says. |
 | 7603 | 22 | `public String targetReason()` | Why its capital target is what it is, in words: the cap, its worst year, or the standard buffer and why. |
 
 ### what its book weighs (lines 7626-7668)

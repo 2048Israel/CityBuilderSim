@@ -2,7 +2,7 @@
 
 Generated 2026-12-16 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**325 harness files, 41,591 labelled assertions.** AllChecks runs 325 of them.
+**325 harness files, 41,593 labelled assertions.** AllChecks runs 325 of them.
 
 ## Which harnesses read which class
 
@@ -1669,7 +1669,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 - **L2246 8. care of every kind is essential, on a deficit (CC1-S)**
   - L2287 a school is essential too: the same deficit does not hold it for payback
 
-## BankCheck.java - 643 labelled assertions
+## BankCheck.java - 644 labelled assertions
 
 > The commercial bank, and the families it discharges.
 > 
@@ -2127,259 +2127,260 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L3688 fixture: the four banks are healthy, rebuilding, under the minimum and failed
   - L3693 a bank at or over its target is healthy and lending freely, at its ratio and its target
   - L3697 ...one under its target is rebuilding, at the growth its rule allows
-  - L3700 ...one under the minimum lends only to keep its borrowers going, at its ratio
-  - L3703 ...and a failed one says what it must hold again
-- **L3708 (13) on a played city: the interest by who paid it, last month, the year, and the equity's movement**
-  - L3716 the city's coupons, the businesses', the families' and the discount each on its own line
-  - L3720 ...and together they are its interest
-  - L3972 fixture: the city's first branch is the founding's own: one stood before the first month, and its settlement is that month's
-  - L3974 fixture: the bank paid its owners in the month after its owners put one top of its band in by hand (TAB_CAPITAL_MONTH),
-  - L3977 fixture: retail was lent by hand in month
-  - L3980 fixture: its firms defaulted in the month of a claim past the default point (TAB_LOSS_MONTH), and the bank lost money in it
-  - L3982 fixture: the treasury bought paper back from it, at a gain or a loss
-  - L3983 fixture: the city put capital into it
-  - L3984 its equity's movement left nothing unexplained, every month
-  - L3986 ...nor between two presses, after a buyback and after a rescue
-  - L3988 ...and the page's \"Something moved its equity without telling it\" never shows on the played bank (BI2)
-  - L3989 fixture: the city and the businesses paid it interest
-  - L3990 its interest by who paid it is the whole of its interest, every month
-  - L3991 fixture: last month and the year were read in most months
-  - L3993 last month's column is what that month read, whole
-  - L3994 ...and the last twelve months add up to the last twelve read
-  - L3995 the played bank's weight table foots every month
-- **L3997 (13) the Balance sheet page: it foots this month and a year ago, and a year ago survives a save**
-  - L4000 fixture: a year ago was on file in most of the months played
-  - L4001 fixture: the sheet a year ago, at the end, is one with the city's preferred on it: the year after the rescue was played
-  - L4003 fixture: the bank's books carried the loan set by hand in every month from the one after it, for its term
-  - L4008 its asset lines are what totalAssets() sums
-  - L4009 ...its liability lines what totalLiabilities() sums
-  - L4010 so its lines foot, assets less liabilities less equity, every month
-  - L4011 ...and a year ago, every month one was on file
-  - L4012 a year ago is the sheet as it stood twelve months before, line for line
-  - L4013 the businesses' loans by sector add to their line, and the interim financing to its
-  - L4035 the year of sheets survives a save, whole
-  - L4037 ...so the reloaded page has a year ago
-  - L4038 ...the same equity a year ago
-  - L4040 ...and the same loans to the businesses a year ago
-  - L4042 a save from before 0.7.13 has no year ago - the page reads it as \"\u2014\"
-- **L4045 (13) its equity in parts: paid in, retained and the city's preferred add up to it, to the cent, every month**
-  - L4049 fixture: a branch opened, its capital sold as shares
-  - L4050 fixture: its desk bought its own shares back in month
-  - L4052 fixture: it paid a dividend, the month after its owners put capital in by hand
-  - L4053 fixture: it lost money in a month, the one its firms defaulted on a claim by hand
-  - L4054 a bank founded in this build keeps the split, every month
-  - L4055 paid in, retained and the preferred add up to its equity, to the cent, every month and between two presses
-  - L4057 paid in moved by what its owners and the city put in: offerings, new shares, a resolution, less buybacks
-  - L4059 ...and retained by everything else: what it kept, less dividends, and the rest of the causes
-  - L4061 both survive a save
-  - L4064 ...and still add up to the reloaded bank's equity
-  - L4065 ...and the page's lines read them - with the city's preferred, equity's third part since 0.7.14
-  - L4068 a save from before them keeps neither: the page shows its equity whole, the parts \"\u2014\"
-  - L4071 ...its equity the same total
-  - L4078 ...and a month played does not invent them
-- **L4094 (13) the interest margin is on what earns it interest: its loans, its paper and bonds, and its reserves**
-  - L4097 fixture: the played bank has lent
-  - L4117 fixture: its reserves are at least a hundred times its book, and it still lends
-  - L4124 its earning assets are the eight sheet lines that earn it interest: its reserves, loans, interim financing,
-  - L4128 ...which are its assets less the desk's shares, which earn no interest, and the allowance, which is negative
-  - L4131 the month's margin is its net interest, a year of it, over its earning assets
-  - L4139 a margin on what earns it interest cannot pass the best rate any of it earned that month
-  - L4140 ...where the old reading, over the book alone, passed it - the absurd figure the issue saw
-  - L4150 fixture: a whole year is on file, more months were played than that, and its window holds months before the capital
-  - L4153 the earning assets averaged over the year are the mean of those read at the close of each of its months
-  - L4156 ...and the year's margin is its average net interest, a year of it, over them
-- **L4168 (13) the rescue's guard is the model's**
-  - L4169 fixture: the bank stands and needs nothing
-  - L4170 a bank that needs nothing is not offered a rescue
-  - L4174 fixture: the bank is under water
-  - L4175 ...a treasury holding half of what it needs resolves it all the same
-  - L4176 ...paying the hole and the capital to reopen, the whole of what it is asked
-  - L4177 ...half of it from its cash and the rest for the central bank to advance
-  - L4179 ...and doing it stands the bank back up
-- **L4213 (7) a loan is met by its year's allowance, a weakening borrower by its lifetime loss, a write-off by the allowance first**
-  - L4226 a new loan to a sound borrower is met by its year's expected loss, BASE_LOSS_RATE of it
-  - L4228 ...a stage-1 book
-  - L4229 ...and that is the month's provision
-  - L4247 a borrower past SECTOR_WATCH_LEVERAGE moves to stage 2
-  - L4248 ...and its allowance rises toward its lifetime loss: a loan's term of defaults on the share of its firms past the line
-  - L4250 ...which is more than a year's loss
-  - L4251 ...and the rise is the month's provision, before anything is written off
-  - L4267 fixture: the month's slice is written off, and the sector is not restructured
-  - L4274 a write-off is drawn against the allowance its book held first
-  - L4276 ...and only what that did not cover reaches the month
-  - L4278 ...so the provision is the allowance's move plus the write-off
-  - L4280 ...and the month's hit to equity is less than the write-off, because most was taken already
-  - L4283 ...and a borrower still past the watch line stays in stage 2, its staged loss struck on what it owes now
-  - L4295 a repaid book holds nothing, and its allowance comes back as a release
-  - L4300 over the episode the provisions add up to the write-offs, to the cent
-  - L4301 ...and every month its equity moved by its net income and nothing else
-  - L4304 a performing card book holds a year's sound loss
-  - L4306 half the book late holds its competing cure/charge-off loss
-  - L4308 all the book late holds its competing cure/charge-off loss
-  - L4327 fixture: a family borrowing to eat does pass the watch line
-  - L4328 ...and its book then holds more than a year's loss
-  - L4330 ...which is the rule cell by cell
-- **L4332 (8) a bank that has lived through a bad year chooses more capital than a young one**
-  - L4363 a bank whose worst year was under the conservation buffer targets the minimum and the buffer
-  - L4365 fixture: the scarred bank's worst year was past the conservation buffer
-  - L4367 ...one that has lived through a worse year holds a buffer that would take it and leave the minimum
-  - L4369 ...which is more than the young one holds
-  - L4370 ...its worst year is its year's provisions over its weighted book
-  - L4372 ...and never more than the whole Basel stack, MAX_BUFFER, however bad the year
-  - L4375 ...and a loss on a book smaller than its founding capital carries is read over that capacity
-  - L4381 no bank ever targets less than the minimum and the conservation buffer
-  - L4382 ...and it prices a loan's capital at the target it chose
-- **L4387 (9) under its target it keeps its profit and lends slower, and under its minimum only to keep borrowers going**
-  - L4392 fixture: halfway between its minimum and its target
-  - L4394 it keeps every dollar of a profit
-  - L4395 ...and says so
-  - L4396 ...and a borrower's debt may grow RATIONED_GROWTH a month halfway there
-  - L4408 the limit is RATIONED_GROWTH x x/(1-x) from the minimum to the target
-  - L4409 ...rising smoothly, never falling, as the ratio rises
-  - L4410 ...from nothing at the minimum
-  - L4411 ...to no limit at all at the target
-  - L4422 a sector owing 100,000 may borrow that share of it more this month
-  - L4423 ...a project inside it is funded
-  - L4424 ...and one past it is not
-  - L4425 ...and the investor can say it was the bank's capital
-  - L4430 ...and its short month is lent whole, its fee on top: a working-capital line the rule does not ration
-  - L4434 under its minimum it lends only to keep its borrowers going
-  - L4442 ...no project, however small
-  - L4444 ...but a borrower short of cash is still lent its short month: the line is honoured under the minimum too
-  - L4455 fixture: its loan fell due
-  - L4456 ...and what fell due may be lent again under the minimum
-  - L4461 ...and a borrower past the line still has its defaulted firms written off
-  - L4464 ...and one with nothing left is still restructured whole
-  - L4481 fixture: free, it borrows more than its interest
-  - L4482 a family's debt may grow the month's share and its interest, and no more
-  - L4487 ...and under the minimum net advances, including fees, are no more than its interest
-  - L4492 the restricted book's movement is lending plus fees, less repayment and the net loss
-- **L4497 (10) inside its band it pays a share of its profit, over the top it returns the excess**
-  - L4501 fixture: inside its band, with no reserves at all
-  - L4503 inside its band it pays PAYOUT_IN_BAND of its profit after tax
-  - L4507 ...and pays it though it holds no reserves - out of what it borrows, like any bank
-  - L4509 ...nothing on a loss
-  - L4511 ...and never so much that it would fall under its target
-  - L4515 fixture: far over the top of its band
-  - L4516 over the top it pays its share and a twelfth of the excess
-  - L4525 ...so a year returns all but (11/12)^12 of it, on no profit at all
-  - L4527 ...and it counts what it paid over the year
-  - L4531 under its target, under its minimum, failed or with no bank it pays nothing
-- **L4535 (11) while the bank stands, there is always something it will lend**
-  - L4551 a standing bank at any capital has capacity
-  - L4552 ...lends more than nothing a month whenever it is over its minimum
-  - L4553 ...and at any capital lends a borrower short of cash its interest
-  - L4557 ...where a failed one, in resolution, has none - resolution is as it was
-- **L4615 and the bank pays for the city's paper**
-  - L4645 fixture: the city has a working bank and owes nothing yet
-  - L4674 fixture: the city issued a note and a serial bond, below par
-  - L4676 between the presses the bank has not paid yet
-  - L4677 ...and owes the treasury exactly what it received
-  - L4690 a city saved between the issue and the settle still owes its bank's payment
-  - L4703 fixture: the households held their paper through the settle - the desk bought none
-  - L4737 the bank's cash fell by exactly what the treasury received less what the households
-  - L4740 ...which is the figure the settle reports
-  - L4741 ...and between them the holders paid every dollar the treasury received
-  - L4744 ...its book rose by its own face, less what the city repaid it this month
-  - L4746 ...and its equity by net income and capital, and nothing else - the discount, not the face
-  - L4749 ...and once it has paid it owes nothing for the paper
-  - L4753 MoneyAudit still closes, on the month the bank paid
-  - L4755 the reloaded city's bank paid the same, at its settle
-  - L4757 ...and its households the same
-  - L4758 ...and its businesses
-  - L4759 ...and its world
-  - L4760 ...and its month closes too
-  - L4769 fixture: the note and the serial are on the books
-  - L4771 each piece carries its own discount, which together is face less what it raised
-  - L4782 the bank's interest in the settle month carries one month of its share of the discount by the interest method (BPM1),
-  - L4784 ...which is well short of the whole (the old rule booked all of it)
-  - L4786 the rest sits against its book, unearned, so its equity did not move for the discount
-  - L4789 ...and it is exactly the bank's share less what accreted
-  - L4803 over the note's life its accretion adds up to its face less what it raised
-  - L4805 ...and nothing of it is left unearned once it is repaid
-  - L4806 ...and it is off the books
-- **L4843 (13b) the tab draws each rate in its parts (0.7.33)**
-  - L4855 an insured mortgage's money, running costs and capital add up to its rate, at six dials
-  - L4857 ...its running part is prime's own running costs
-  - L4858 the losses' watch line is past what a sound book loses
-  - L4908 fixture: every sector is priced
-  - L4909 fixture: the sector given a record carries it in its quote
-  - L4911 fixture: the book's concentration prices at least one sector
-  - L4913 prime and a sector's three parts are its rate, to 1e-12 of it, for every sector
-  - L4914 ...on the prime it was priced on, its record and the charge pushed for it
-  - L4915 ...and the three are its spread over prime
-  - L4926 ...and a played month later, still to 1e-12 of it
-  - L4953 a city just loaded quotes every sector with its record, as the city it was saved from
-  - L4955 ...the fixture's record among them, in its rate
-  - L4957 ...and the book's concentration on it, the charge the bank prices it at now
-  - L4958 ...each quote still its parts, to 1e-12 of it
-  - L4975 fixture: no branch stands and the bank's own rule wants its first - the page said \"Yes\"
-  - L4977 fixture: the city could not staff one
-  - L4978 the planner the tab's verdict reads does not build it
-  - L4979 ...and holds on the staffing, the words the verdict prints after \"Not yet\"
-  - L4981 asked twice, the planner answers the same and moves nothing - it is a read
-  - L4998 the rates' flags carry the central bank's and the bank's decisions and nothing else
-  - L5000 ...a month with both one flag holding both
-- **L5063 (13) the integrity cards read the book's size: $6 out on a small bank shows, float dust on a 1e13 book does not, a big book truly out doe...**
-  - L5074 the page's test is MoneyAudit.tolerance() at every size from 1 to 1e15, either sign
-  - L5075 ...a cent at a size where a part in a trillion is under one, and a part in a trillion past it
-  - L5077 ...and a residual or a size that is not a finite number is not adding up, an infinite one not either
-  - L5081 a bank that has kept no split, or no year, has nothing to say of them: both read as adding up
-  - L5086 fixture: the small bank's lines add up and it is small (a sheet under 1e4)
-  - L5093 fixture: its equity's two parts are $6 out
-  - L5094 fixture: the sheet a year ago is $6 out
-  - L5095 fixture: $6 is past the old absolute $5 and past what a book this size allows
-  - L5097 so \"Its two parts do not add up to its equity\" shows
-  - L5098 ...and \"Its lines do not add up\" shows, on the sheet a year ago
-  - L5099 ...while its sheet now, with nothing out, does not light it
-  - L5105 fixture: twice a small book's bound is under the old absolute $5
-  - L5107 twice what the small book allows shows, though the old absolute test let it by
-  - L5109 ...and half of it adds up
-  - L5118 fixture: a book of 1.5e13 whose own sums leave dust past the old $5 (found among 400 fractions)
-  - L5123 fixture: it is a book of 1e13 and more
-  - L5124 fixture: the dust is a few steps of a double and no more (the audit measured 58 at its worst)
-  - L5126 fixture: the old absolute $5 test would have lit the card on it
-  - L5127 its lines add up: float dust on a book this size does not light \"Its lines do not add up\"
-  - L5129 ...nor does the same dust on the sheet a year ago
-  - L5134 fixture: its split is one step of a double at its size out, past the old $5
-  - L5136 ...and \"Its two parts do not add up to its equity\" does not show on it
-  - L5142 fixture: the bound on a book this size is thousands of times the dust, and far under a line left off
-  - L5146 the same book with its equity's parts twice the bound out shows the card
-  - L5147 ...and with its sheet a year ago twice the bound out
-  - L5148 ...while its sheet now, which is nothing out, still adds up
-  - L5151 half the bound adds up, on the sheet a year ago and in the split
-  - L5154 ...and a book out the other way shows as well
-  - L5159 fixture: $1 billion is past the bound and under a part in ten million of this sheet (the flow rule would let it by)
-  - L5164 a book of 5.8e13 out by $1 billion shows both cards: a line left off the page
-  - L5167 ...and counted twice
-- **L5224 (13) the equity-movement alert reads the movement's size: a small one out shows, float dust on a 1e13 one does not, a big one truly out d...**
-  - L5240 the alert's test is MoneyAudit.tolerance() of the movement's scale() at every size from 1e3 to 1e15, either sign
-  - L5241 ...half its bound adds up and twice it does not, at every size, either sign
-  - L5246 fixture: the small movement leaves nothing unexplained and is small (its figures a few thousand)
-  - L5248 fixture: twice a small movement's bound is under the old absolute $5, so the old test let it by
-  - L5251 fixture: the small movement is out by twice its bound
-  - L5252 fixture: that miss is under the old absolute $5
-  - L5253 so \"Something moved its equity without telling it\" shows, though the old test let it by
-  - L5254 ...and the same miss the other way shows
-  - L5255 ...half the bound adds up
-  - L5257 ...and $6 out, past the old $5 as well, shows
-  - L5266 fixture: a movement of 3e13 whose own subtractions leave dust past the old $5 (found among 2,000 fractions)
-  - L5272 fixture: it is a movement of 1e13 and more (its scale, its closing)
-  - L5273 fixture: the dust is a few steps of a double and no more (the audit measured 58 at its worst)
-  - L5275 fixture: the old absolute $5 test would have lit the alert on it
-  - L5276 its causes explain it: float dust on a movement this size does not show \"Something moved its equity without telling it\"
-  - L5277 fixture: the bound on a movement this size is thousands of times the dust, and far under a line left off
-  - L5281 the same movement twice its bound out shows the alert
-  - L5282 ...out the other way as well
-  - L5283 ...and half its bound adds up
-  - L5288 fixture: $1 billion is past the bound and under a part in ten million of this movement (the flow rule would let it by)
-  - L5290 a movement of 4.5e13 out by $1 billion shows: a cause left out of it
-  - L5291 ...and a cause counted twice
-  - L5297 fixture: its residual is infinite, and so is its scale
-  - L5298 an infinite residual shows the alert
-  - L5300 ...a negative infinity too
-  - L5304 fixture: a missing opening leaves a residual that is not a number, which `>` against the old $5 hid
-  - L5306 ...and it shows the alert, \"worth reporting\" being what it says
+  - L3700 ...one under the minimum reports restricted lending and its ratio
+  - L3705 ...the loan limit names the insured mortgage exception under risk-based capital
+  - L3708 ...and a failed one says what it must hold again
+- **L3713 (13) on a played city: the interest by who paid it, last month, the year, and the equity's movement**
+  - L3721 the city's coupons, the businesses', the families' and the discount each on its own line
+  - L3725 ...and together they are its interest
+  - L3977 fixture: the city's first branch is the founding's own: one stood before the first month, and its settlement is that month's
+  - L3979 fixture: the bank paid its owners in the month after its owners put one top of its band in by hand (TAB_CAPITAL_MONTH),
+  - L3982 fixture: retail was lent by hand in month
+  - L3985 fixture: its firms defaulted in the month of a claim past the default point (TAB_LOSS_MONTH), and the bank lost money in it
+  - L3987 fixture: the treasury bought paper back from it, at a gain or a loss
+  - L3988 fixture: the city put capital into it
+  - L3989 its equity's movement left nothing unexplained, every month
+  - L3991 ...nor between two presses, after a buyback and after a rescue
+  - L3993 ...and the page's \"Something moved its equity without telling it\" never shows on the played bank (BI2)
+  - L3994 fixture: the city and the businesses paid it interest
+  - L3995 its interest by who paid it is the whole of its interest, every month
+  - L3996 fixture: last month and the year were read in most months
+  - L3998 last month's column is what that month read, whole
+  - L3999 ...and the last twelve months add up to the last twelve read
+  - L4000 the played bank's weight table foots every month
+- **L4002 (13) the Balance sheet page: it foots this month and a year ago, and a year ago survives a save**
+  - L4005 fixture: a year ago was on file in most of the months played
+  - L4006 fixture: the sheet a year ago, at the end, is one with the city's preferred on it: the year after the rescue was played
+  - L4008 fixture: the bank's books carried the loan set by hand in every month from the one after it, for its term
+  - L4013 its asset lines are what totalAssets() sums
+  - L4014 ...its liability lines what totalLiabilities() sums
+  - L4015 so its lines foot, assets less liabilities less equity, every month
+  - L4016 ...and a year ago, every month one was on file
+  - L4017 a year ago is the sheet as it stood twelve months before, line for line
+  - L4018 the businesses' loans by sector add to their line, and the interim financing to its
+  - L4040 the year of sheets survives a save, whole
+  - L4042 ...so the reloaded page has a year ago
+  - L4043 ...the same equity a year ago
+  - L4045 ...and the same loans to the businesses a year ago
+  - L4047 a save from before 0.7.13 has no year ago - the page reads it as \"\u2014\"
+- **L4050 (13) its equity in parts: paid in, retained and the city's preferred add up to it, to the cent, every month**
+  - L4054 fixture: a branch opened, its capital sold as shares
+  - L4055 fixture: its desk bought its own shares back in month
+  - L4057 fixture: it paid a dividend, the month after its owners put capital in by hand
+  - L4058 fixture: it lost money in a month, the one its firms defaulted on a claim by hand
+  - L4059 a bank founded in this build keeps the split, every month
+  - L4060 paid in, retained and the preferred add up to its equity, to the cent, every month and between two presses
+  - L4062 paid in moved by what its owners and the city put in: offerings, new shares, a resolution, less buybacks
+  - L4064 ...and retained by everything else: what it kept, less dividends, and the rest of the causes
+  - L4066 both survive a save
+  - L4069 ...and still add up to the reloaded bank's equity
+  - L4070 ...and the page's lines read them - with the city's preferred, equity's third part since 0.7.14
+  - L4073 a save from before them keeps neither: the page shows its equity whole, the parts \"\u2014\"
+  - L4076 ...its equity the same total
+  - L4083 ...and a month played does not invent them
+- **L4099 (13) the interest margin is on what earns it interest: its loans, its paper and bonds, and its reserves**
+  - L4102 fixture: the played bank has lent
+  - L4122 fixture: its reserves are at least a hundred times its book, and it still lends
+  - L4129 its earning assets are the eight sheet lines that earn it interest: its reserves, loans, interim financing,
+  - L4133 ...which are its assets less the desk's shares, which earn no interest, and the allowance, which is negative
+  - L4136 the month's margin is its net interest, a year of it, over its earning assets
+  - L4144 a margin on what earns it interest cannot pass the best rate any of it earned that month
+  - L4145 ...where the old reading, over the book alone, passed it - the absurd figure the issue saw
+  - L4155 fixture: a whole year is on file, more months were played than that, and its window holds months before the capital
+  - L4158 the earning assets averaged over the year are the mean of those read at the close of each of its months
+  - L4161 ...and the year's margin is its average net interest, a year of it, over them
+- **L4173 (13) the rescue's guard is the model's**
+  - L4174 fixture: the bank stands and needs nothing
+  - L4175 a bank that needs nothing is not offered a rescue
+  - L4179 fixture: the bank is under water
+  - L4180 ...a treasury holding half of what it needs resolves it all the same
+  - L4181 ...paying the hole and the capital to reopen, the whole of what it is asked
+  - L4182 ...half of it from its cash and the rest for the central bank to advance
+  - L4184 ...and doing it stands the bank back up
+- **L4218 (7) a loan is met by its year's allowance, a weakening borrower by its lifetime loss, a write-off by the allowance first**
+  - L4231 a new loan to a sound borrower is met by its year's expected loss, BASE_LOSS_RATE of it
+  - L4233 ...a stage-1 book
+  - L4234 ...and that is the month's provision
+  - L4252 a borrower past SECTOR_WATCH_LEVERAGE moves to stage 2
+  - L4253 ...and its allowance rises toward its lifetime loss: a loan's term of defaults on the share of its firms past the line
+  - L4255 ...which is more than a year's loss
+  - L4256 ...and the rise is the month's provision, before anything is written off
+  - L4272 fixture: the month's slice is written off, and the sector is not restructured
+  - L4279 a write-off is drawn against the allowance its book held first
+  - L4281 ...and only what that did not cover reaches the month
+  - L4283 ...so the provision is the allowance's move plus the write-off
+  - L4285 ...and the month's hit to equity is less than the write-off, because most was taken already
+  - L4288 ...and a borrower still past the watch line stays in stage 2, its staged loss struck on what it owes now
+  - L4300 a repaid book holds nothing, and its allowance comes back as a release
+  - L4305 over the episode the provisions add up to the write-offs, to the cent
+  - L4306 ...and every month its equity moved by its net income and nothing else
+  - L4309 a performing card book holds a year's sound loss
+  - L4311 half the book late holds its competing cure/charge-off loss
+  - L4313 all the book late holds its competing cure/charge-off loss
+  - L4332 fixture: a family borrowing to eat does pass the watch line
+  - L4333 ...and its book then holds more than a year's loss
+  - L4335 ...which is the rule cell by cell
+- **L4337 (8) a bank that has lived through a bad year chooses more capital than a young one**
+  - L4368 a bank whose worst year was under the conservation buffer targets the minimum and the buffer
+  - L4370 fixture: the scarred bank's worst year was past the conservation buffer
+  - L4372 ...one that has lived through a worse year holds a buffer that would take it and leave the minimum
+  - L4374 ...which is more than the young one holds
+  - L4375 ...its worst year is its year's provisions over its weighted book
+  - L4377 ...and never more than the whole Basel stack, MAX_BUFFER, however bad the year
+  - L4380 ...and a loss on a book smaller than its founding capital carries is read over that capacity
+  - L4386 no bank ever targets less than the minimum and the conservation buffer
+  - L4387 ...and it prices a loan's capital at the target it chose
+- **L4392 (9) under its target it keeps its profit and lends slower, and under its minimum only to keep borrowers going**
+  - L4397 fixture: halfway between its minimum and its target
+  - L4399 it keeps every dollar of a profit
+  - L4400 ...and says so
+  - L4401 ...and a borrower's debt may grow RATIONED_GROWTH a month halfway there
+  - L4413 the limit is RATIONED_GROWTH x x/(1-x) from the minimum to the target
+  - L4414 ...rising smoothly, never falling, as the ratio rises
+  - L4415 ...from nothing at the minimum
+  - L4416 ...to no limit at all at the target
+  - L4427 a sector owing 100,000 may borrow that share of it more this month
+  - L4428 ...a project inside it is funded
+  - L4429 ...and one past it is not
+  - L4430 ...and the investor can say it was the bank's capital
+  - L4435 ...and its short month is lent whole, its fee on top: a working-capital line the rule does not ration
+  - L4439 under its minimum it lends only to keep its borrowers going
+  - L4447 ...no project, however small
+  - L4449 ...but a borrower short of cash is still lent its short month: the line is honoured under the minimum too
+  - L4460 fixture: its loan fell due
+  - L4461 ...and what fell due may be lent again under the minimum
+  - L4466 ...and a borrower past the line still has its defaulted firms written off
+  - L4469 ...and one with nothing left is still restructured whole
+  - L4486 fixture: free, it borrows more than its interest
+  - L4487 a family's debt may grow the month's share and its interest, and no more
+  - L4492 ...and under the minimum net advances, including fees, are no more than its interest
+  - L4497 the restricted book's movement is lending plus fees, less repayment and the net loss
+- **L4502 (10) inside its band it pays a share of its profit, over the top it returns the excess**
+  - L4506 fixture: inside its band, with no reserves at all
+  - L4508 inside its band it pays PAYOUT_IN_BAND of its profit after tax
+  - L4512 ...and pays it though it holds no reserves - out of what it borrows, like any bank
+  - L4514 ...nothing on a loss
+  - L4516 ...and never so much that it would fall under its target
+  - L4520 fixture: far over the top of its band
+  - L4521 over the top it pays its share and a twelfth of the excess
+  - L4530 ...so a year returns all but (11/12)^12 of it, on no profit at all
+  - L4532 ...and it counts what it paid over the year
+  - L4536 under its target, under its minimum, failed or with no bank it pays nothing
+- **L4540 (11) while the bank stands, there is always something it will lend**
+  - L4556 a standing bank at any capital has capacity
+  - L4557 ...lends more than nothing a month whenever it is over its minimum
+  - L4558 ...and at any capital lends a borrower short of cash its interest
+  - L4562 ...where a failed one, in resolution, has none - resolution is as it was
+- **L4620 and the bank pays for the city's paper**
+  - L4650 fixture: the city has a working bank and owes nothing yet
+  - L4679 fixture: the city issued a note and a serial bond, below par
+  - L4681 between the presses the bank has not paid yet
+  - L4682 ...and owes the treasury exactly what it received
+  - L4695 a city saved between the issue and the settle still owes its bank's payment
+  - L4708 fixture: the households held their paper through the settle - the desk bought none
+  - L4742 the bank's cash fell by exactly what the treasury received less what the households
+  - L4745 ...which is the figure the settle reports
+  - L4746 ...and between them the holders paid every dollar the treasury received
+  - L4749 ...its book rose by its own face, less what the city repaid it this month
+  - L4751 ...and its equity by net income and capital, and nothing else - the discount, not the face
+  - L4754 ...and once it has paid it owes nothing for the paper
+  - L4758 MoneyAudit still closes, on the month the bank paid
+  - L4760 the reloaded city's bank paid the same, at its settle
+  - L4762 ...and its households the same
+  - L4763 ...and its businesses
+  - L4764 ...and its world
+  - L4765 ...and its month closes too
+  - L4774 fixture: the note and the serial are on the books
+  - L4776 each piece carries its own discount, which together is face less what it raised
+  - L4787 the bank's interest in the settle month carries one month of its share of the discount by the interest method (BPM1),
+  - L4789 ...which is well short of the whole (the old rule booked all of it)
+  - L4791 the rest sits against its book, unearned, so its equity did not move for the discount
+  - L4794 ...and it is exactly the bank's share less what accreted
+  - L4808 over the note's life its accretion adds up to its face less what it raised
+  - L4810 ...and nothing of it is left unearned once it is repaid
+  - L4811 ...and it is off the books
+- **L4848 (13b) the tab draws each rate in its parts (0.7.33)**
+  - L4860 an insured mortgage's money, running costs and capital add up to its rate, at six dials
+  - L4862 ...its running part is prime's own running costs
+  - L4863 the losses' watch line is past what a sound book loses
+  - L4913 fixture: every sector is priced
+  - L4914 fixture: the sector given a record carries it in its quote
+  - L4916 fixture: the book's concentration prices at least one sector
+  - L4918 prime and a sector's three parts are its rate, to 1e-12 of it, for every sector
+  - L4919 ...on the prime it was priced on, its record and the charge pushed for it
+  - L4920 ...and the three are its spread over prime
+  - L4931 ...and a played month later, still to 1e-12 of it
+  - L4958 a city just loaded quotes every sector with its record, as the city it was saved from
+  - L4960 ...the fixture's record among them, in its rate
+  - L4962 ...and the book's concentration on it, the charge the bank prices it at now
+  - L4963 ...each quote still its parts, to 1e-12 of it
+  - L4980 fixture: no branch stands and the bank's own rule wants its first - the page said \"Yes\"
+  - L4982 fixture: the city could not staff one
+  - L4983 the planner the tab's verdict reads does not build it
+  - L4984 ...and holds on the staffing, the words the verdict prints after \"Not yet\"
+  - L4986 asked twice, the planner answers the same and moves nothing - it is a read
+  - L5003 the rates' flags carry the central bank's and the bank's decisions and nothing else
+  - L5005 ...a month with both one flag holding both
+- **L5068 (13) the integrity cards read the book's size: $6 out on a small bank shows, float dust on a 1e13 book does not, a big book truly out doe...**
+  - L5079 the page's test is MoneyAudit.tolerance() at every size from 1 to 1e15, either sign
+  - L5080 ...a cent at a size where a part in a trillion is under one, and a part in a trillion past it
+  - L5082 ...and a residual or a size that is not a finite number is not adding up, an infinite one not either
+  - L5086 a bank that has kept no split, or no year, has nothing to say of them: both read as adding up
+  - L5091 fixture: the small bank's lines add up and it is small (a sheet under 1e4)
+  - L5098 fixture: its equity's two parts are $6 out
+  - L5099 fixture: the sheet a year ago is $6 out
+  - L5100 fixture: $6 is past the old absolute $5 and past what a book this size allows
+  - L5102 so \"Its two parts do not add up to its equity\" shows
+  - L5103 ...and \"Its lines do not add up\" shows, on the sheet a year ago
+  - L5104 ...while its sheet now, with nothing out, does not light it
+  - L5110 fixture: twice a small book's bound is under the old absolute $5
+  - L5112 twice what the small book allows shows, though the old absolute test let it by
+  - L5114 ...and half of it adds up
+  - L5123 fixture: a book of 1.5e13 whose own sums leave dust past the old $5 (found among 400 fractions)
+  - L5128 fixture: it is a book of 1e13 and more
+  - L5129 fixture: the dust is a few steps of a double and no more (the audit measured 58 at its worst)
+  - L5131 fixture: the old absolute $5 test would have lit the card on it
+  - L5132 its lines add up: float dust on a book this size does not light \"Its lines do not add up\"
+  - L5134 ...nor does the same dust on the sheet a year ago
+  - L5139 fixture: its split is one step of a double at its size out, past the old $5
+  - L5141 ...and \"Its two parts do not add up to its equity\" does not show on it
+  - L5147 fixture: the bound on a book this size is thousands of times the dust, and far under a line left off
+  - L5151 the same book with its equity's parts twice the bound out shows the card
+  - L5152 ...and with its sheet a year ago twice the bound out
+  - L5153 ...while its sheet now, which is nothing out, still adds up
+  - L5156 half the bound adds up, on the sheet a year ago and in the split
+  - L5159 ...and a book out the other way shows as well
+  - L5164 fixture: $1 billion is past the bound and under a part in ten million of this sheet (the flow rule would let it by)
+  - L5169 a book of 5.8e13 out by $1 billion shows both cards: a line left off the page
+  - L5172 ...and counted twice
+- **L5229 (13) the equity-movement alert reads the movement's size: a small one out shows, float dust on a 1e13 one does not, a big one truly out d...**
+  - L5245 the alert's test is MoneyAudit.tolerance() of the movement's scale() at every size from 1e3 to 1e15, either sign
+  - L5246 ...half its bound adds up and twice it does not, at every size, either sign
+  - L5251 fixture: the small movement leaves nothing unexplained and is small (its figures a few thousand)
+  - L5253 fixture: twice a small movement's bound is under the old absolute $5, so the old test let it by
+  - L5256 fixture: the small movement is out by twice its bound
+  - L5257 fixture: that miss is under the old absolute $5
+  - L5258 so \"Something moved its equity without telling it\" shows, though the old test let it by
+  - L5259 ...and the same miss the other way shows
+  - L5260 ...half the bound adds up
+  - L5262 ...and $6 out, past the old $5 as well, shows
+  - L5271 fixture: a movement of 3e13 whose own subtractions leave dust past the old $5 (found among 2,000 fractions)
+  - L5277 fixture: it is a movement of 1e13 and more (its scale, its closing)
+  - L5278 fixture: the dust is a few steps of a double and no more (the audit measured 58 at its worst)
+  - L5280 fixture: the old absolute $5 test would have lit the alert on it
+  - L5281 its causes explain it: float dust on a movement this size does not show \"Something moved its equity without telling it\"
+  - L5282 fixture: the bound on a movement this size is thousands of times the dust, and far under a line left off
+  - L5286 the same movement twice its bound out shows the alert
+  - L5287 ...out the other way as well
+  - L5288 ...and half its bound adds up
+  - L5293 fixture: $1 billion is past the bound and under a part in ten million of this movement (the flow rule would let it by)
+  - L5295 a movement of 4.5e13 out by $1 billion shows: a cause left out of it
+  - L5296 ...and a cause counted twice
+  - L5302 fixture: its residual is infinite, and so is its scale
+  - L5303 an infinite residual shows the alert
+  - L5305 ...a negative infinity too
+  - L5309 fixture: a missing opening leaves a residual that is not a number, which `>` against the old $5 hid
+  - L5311 ...and it shows the alert, \"worth reporting\" being what it says
 
 ## BankFailureCheck.java - 90 labelled assertions
 
@@ -3788,130 +3789,130 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L481 ...the same amount in its box
   - L485 the page's door opens the ticket over the map on what the page was asking
   - L490 asked abroad on the ticket, the page opens abroad
-  - L492 Finances' own OWED says it is the paper alone, where Borrow's is all that is owed
-  - L494 Finances' own page has the ticket's door
-  - L495 ...where the ticket keeps its money chips
-- **L497 4. a quote that moved under the press**
-- **L533 5. the amount**
-  - L584 ...and the page says what to do
-- **L586 6. what is not to be had**
-- **L634 7. where they stand**
-  - L636 the ticket is out: Esc closes it, and the map is as it was
-  - L640 ...closed, the toasts back down to the console's lift, CROWN where it reaches their corner, else none (
-  - L644 its mark closes it
-  - L647 the menu hides it
-  - L649 ...and back on the map it is there again
-  - L651 the bare map (Cinematic) hides it
-  - L653 ...and it is there again after
-  - L655 a page opened over the map closes it
-  - L657 ...for good
-  - L661 the construction panel open, the ticket stands clear of it and in the stage
-- **L672 8. a draw in the same month sets nothing again**
-- **L704 9. another city starts with nothing asked**
-  - L708 fixture: a bill is asked for abroad, on the ticket
-  - L712 a replay's other month of it: the ask and the ticket stand, and the quote on it is Game's own
-  - L716 another city: nothing asked, at home, a ten-year bond, not callable, spent, at the tail's cap, and the ticket closed
-  - L718 ...and More as the player left it
-- **L720 10. the press at speed**
-- **L726 11. a reform drops the money typed and not yet sent**
-  - L732 a draw in the same units keeps the ask, its typing and refusal, the Trade amount, the staged lever, the fund's three and the buyback's two
-  - L737 fixture: another nation's money dropped four zeros
-  - L738 ...which none of them was typed in: every draft is kept
-  - L742 fixture: the city reformed by a hundred
-  - L745 the reform and the draw after it: no Borrow ask, typing or refusal
-  - L746 ...no Trade amount
-  - L747 ...no staged lever
-  - L748 ...no transfer to or from the fund
-  - L749 ...no order on the fund's ticket
-  - L750 ...no loans for the fund to buy
-  - L751 ...and no buyback face or limit typed, none to send in the new unit
-  - L755 typed in the new unit, a draw keeps them again
-  - L760 fixture: the city reformed by ten, no page drawn after it
-  - L763 a page opened after it drops what was typed before it
-  - L767 ...and keeps through the next redraw what is typed on it, in the new unit
-- **L769 12. no month lands while a staged peg is held down**
-  - L771 fixture: the city is pegged
-  - L773 fixture: a month landed with the Money page open and the clock running
-  - L774 no month lands between the press on the peg's button and its release, as on Borrow's
-  - L775 ...and the release applies the peg drawn
-- **L777 13. a reform under a held press refuses what was drawn in the old money**
-- **L787 15. the press sweep: every money control held across a reform - the mouse alone, Space under the hand, an arrow and Space, the other butt...**
-- **L791 17. the watch: an input that moves money without passing the gate is set down, none of the above did; the one line counts a staged rate; ...**
-  - L806 no press, key or action in sections 1 to 16 moved the city's money without passing the gate (
-  - L813 fixture: an action that moves the cash bare, the window redrawn in it, is set down (
-  - L815 ...and one that pays the fund in through the gate, in its gesture's epoch, is not (
-  - L821 an action that puts in a fund order bare is set down (
-  - L824 ...and its cancellation through the gate is not (
-  - L836 fixture: the reform's Issue on show, the policy rate staged beside it
-  - L841 the reform's Issue pressed with the policy rate staged: the money reformed (
-  - L842 ...the staged rate went with it, and the inbox's one line says so
-  - L851 fixture: the fund's worth across a month a reform landed in, its words moved
-  - L852 ...the page shows the worth in the new money at once, not the old figure a count would start from (
-  - L862 fixture: the other button put down off the controls, its release never reaching the window
-  - L871 ...the money reformed, a fresh press on Borrow's button borrows in the new money (refusals
-  - L879 fixture: a key down on the page as the game lost the focus to another program, and the focus back
-  - L884 ...the money reformed, the key pressed afresh begins in the new money (epoch
-  - L898 fixture: a house bought before a reform of 10 and one after, each with its receipt (
-  - L900 ...the older receipt reads in today's money, a tenth of what it read (
-  - L913 fixture: another city's window made since, its money's epoch apart from this one's (
-  - L924 ...this city's page drawn and an amount typed into it, the next draw keeps it (asked
-  - L1047 fixture: a line the treasury can buy back
-  - L1052 fixture: a line left to buy back for
-  - L1058 fixture:
-  - L1059 ...its release buys nothing back in the old money
-  - L1060 ...and the inbox says the money was reformed
-  - L1067 fixture: a security on the fund's ticket at its review,
-  - L1070 fixture: the fund's Place it held down while a reform landed
-  - L1071 ...its release places no order in the old money
-  - L1072 ...and the inbox says the money was reformed
-  - L1076 fixture: pressed in the money it was drawn in, Place it places its order
-  - L1083 fixture: the peg's devalue step held down while a reform landed
-  - L1084 ...its release stages no peg in the old money
-  - L1087 fixture: pressed in the money it was drawn in, the step stages the peg
-  - L1090 fixture: a line left to buy back for the focused box
-  - L1093 fixture: the buyback's face typed in its box, and the box focused
-  - L1097 fixture: a reform landed with the box focused
-  - L1098 the focused box is let go: it holds none of the old digits, as the quote
-  - L1113 fixture: Borrow's \"a month's spending\" pressed in the money it was drawn in asks it (
-  - L1117 fixture: the preset held down while a reform landed
-  - L1118 ...its release asks nothing in the old money (
-  - L1119 ...and the inbox says the money was reformed
-  - L1124 fixture: a security the fund can buy
-  - L1129 fixture: \"by amount\" pressed in the money it was drawn in turns 10 units into their price (
-  - L1133 fixture: \"by amount\" held down while a reform landed
-  - L1134 ...its release puts back no sum in the old money (
-  - L1135 ...and the inbox says the money was reformed
-  - L1142 fixture: with no free cash in the fund, \"Pay in\" carries the shortfall to the transfer (
-  - L1146 fixture: \"Pay in\" held down while a reform landed
-  - L1147 ...its release carries no shortfall in the old money (
-  - L1148 ...and the inbox says the money was reformed
-  - L1156 fixture: the reserves sold, the vault offers a step to cover
-  - L1159 fixture: the step pressed in the money it was drawn in opens the exchange at its sum (
-  - L1163 fixture: the vault's step held down while a reform landed
-  - L1164 ...its release opens the exchange at no sum in the old money (
-  - L1165 ...and the inbox says the money was reformed
-  - L1170 fixture: an order at its review
-  - L1176 fixture: a reform landed with the order at its review
-  - L1177 a reform clears the reviewed order's amount and its review
-  - L1181 fixture: an order at its review with no amount says \"Choose an amount\" (
-  - L1182 ...and the press chooses one without reviewing it (
-  - L1184 ...so the next press reviews the order and places nothing
-  - L1193 fixture: the wage floor's dial held while a reform landed, the page drawn again under the hand
-  - L1195 ...its release stages no floor in the old money
-  - L1196 ...and its thumb, dragged on after the reform, stands where the new money draws it
-  - L1453 fixture: the sweep holds each control that hears the other button (
-  - L1528 the Issue held while the page is drawn again with a hundred staged: fixture, its button drawn again in place
-  - L1530 ...and the release issues the ten it was pressed for (
-  - L1541 a key pressed on the Issue and let go after the focus moved on leaves no press: the click issues the hundred staged since (
-  - L1619 a digit key held in Borrow's box: fixture, a reform landed under it
-  - L1620 ...its repeats type nothing into the box drawn again (
-  - L1621 ...and the inbox says the money was reformed
-  - L1640 End held on Policy's wage floor dial: fixture, a reform landed under it
-  - L1641 ...the inbox said so as the reform was drawn, the key still down
-  - L1642 ...its release stages no floor in the old money
-  - L1645 ...and the dial's next drag stages a floor
-  - L1651 fixture: no floor staged
-  - L1654 Policy's wage floor dial clicked with the other button alone on its track moves no thumb and stages nothing (
+  - L494 Finances' OWED names issued debt at face value, where Borrow counts all debt
+  - L497 Finances' own page has the ticket's door
+  - L498 ...where the ticket keeps its money chips
+- **L500 4. a quote that moved under the press**
+- **L536 5. the amount**
+  - L587 ...and the page says what to do
+- **L589 6. what is not to be had**
+- **L637 7. where they stand**
+  - L639 the ticket is out: Esc closes it, and the map is as it was
+  - L643 ...closed, the toasts back down to the console's lift, CROWN where it reaches their corner, else none (
+  - L647 its mark closes it
+  - L650 the menu hides it
+  - L652 ...and back on the map it is there again
+  - L654 the bare map (Cinematic) hides it
+  - L656 ...and it is there again after
+  - L658 a page opened over the map closes it
+  - L660 ...for good
+  - L664 the construction panel open, the ticket stands clear of it and in the stage
+- **L675 8. a draw in the same month sets nothing again**
+- **L707 9. another city starts with nothing asked**
+  - L711 fixture: a bill is asked for abroad, on the ticket
+  - L715 a replay's other month of it: the ask and the ticket stand, and the quote on it is Game's own
+  - L719 another city: nothing asked, at home, a ten-year bond, not callable, spent, at the tail's cap, and the ticket closed
+  - L721 ...and More as the player left it
+- **L723 10. the press at speed**
+- **L729 11. a reform drops the money typed and not yet sent**
+  - L735 a draw in the same units keeps the ask, its typing and refusal, the Trade amount, the staged lever, the fund's three and the buyback's two
+  - L740 fixture: another nation's money dropped four zeros
+  - L741 ...which none of them was typed in: every draft is kept
+  - L745 fixture: the city reformed by a hundred
+  - L748 the reform and the draw after it: no Borrow ask, typing or refusal
+  - L749 ...no Trade amount
+  - L750 ...no staged lever
+  - L751 ...no transfer to or from the fund
+  - L752 ...no order on the fund's ticket
+  - L753 ...no loans for the fund to buy
+  - L754 ...and no buyback face or limit typed, none to send in the new unit
+  - L758 typed in the new unit, a draw keeps them again
+  - L763 fixture: the city reformed by ten, no page drawn after it
+  - L766 a page opened after it drops what was typed before it
+  - L770 ...and keeps through the next redraw what is typed on it, in the new unit
+- **L772 12. no month lands while a staged peg is held down**
+  - L774 fixture: the city is pegged
+  - L776 fixture: a month landed with the Money page open and the clock running
+  - L777 no month lands between the press on the peg's button and its release, as on Borrow's
+  - L778 ...and the release applies the peg drawn
+- **L780 13. a reform under a held press refuses what was drawn in the old money**
+- **L790 15. the press sweep: every money control held across a reform - the mouse alone, Space under the hand, an arrow and Space, the other butt...**
+- **L794 17. the watch: an input that moves money without passing the gate is set down, none of the above did; the one line counts a staged rate; ...**
+  - L809 no press, key or action in sections 1 to 16 moved the city's money without passing the gate (
+  - L816 fixture: an action that moves the cash bare, the window redrawn in it, is set down (
+  - L818 ...and one that pays the fund in through the gate, in its gesture's epoch, is not (
+  - L824 an action that puts in a fund order bare is set down (
+  - L827 ...and its cancellation through the gate is not (
+  - L839 fixture: the reform's Issue on show, the policy rate staged beside it
+  - L844 the reform's Issue pressed with the policy rate staged: the money reformed (
+  - L845 ...the staged rate went with it, and the inbox's one line says so
+  - L854 fixture: the fund's worth across a month a reform landed in, its words moved
+  - L855 ...the page shows the worth in the new money at once, not the old figure a count would start from (
+  - L865 fixture: the other button put down off the controls, its release never reaching the window
+  - L874 ...the money reformed, a fresh press on Borrow's button borrows in the new money (refusals
+  - L882 fixture: a key down on the page as the game lost the focus to another program, and the focus back
+  - L887 ...the money reformed, the key pressed afresh begins in the new money (epoch
+  - L901 fixture: a house bought before a reform of 10 and one after, each with its receipt (
+  - L903 ...the older receipt reads in today's money, a tenth of what it read (
+  - L916 fixture: another city's window made since, its money's epoch apart from this one's (
+  - L927 ...this city's page drawn and an amount typed into it, the next draw keeps it (asked
+  - L1050 fixture: a line the treasury can buy back
+  - L1055 fixture: a line left to buy back for
+  - L1061 fixture:
+  - L1062 ...its release buys nothing back in the old money
+  - L1063 ...and the inbox says the money was reformed
+  - L1070 fixture: a security on the fund's ticket at its review,
+  - L1073 fixture: the fund's Place it held down while a reform landed
+  - L1074 ...its release places no order in the old money
+  - L1075 ...and the inbox says the money was reformed
+  - L1079 fixture: pressed in the money it was drawn in, Place it places its order
+  - L1086 fixture: the peg's devalue step held down while a reform landed
+  - L1087 ...its release stages no peg in the old money
+  - L1090 fixture: pressed in the money it was drawn in, the step stages the peg
+  - L1093 fixture: a line left to buy back for the focused box
+  - L1096 fixture: the buyback's face typed in its box, and the box focused
+  - L1100 fixture: a reform landed with the box focused
+  - L1101 the focused box is let go: it holds none of the old digits, as the quote
+  - L1116 fixture: Borrow's \"a month's spending\" pressed in the money it was drawn in asks it (
+  - L1120 fixture: the preset held down while a reform landed
+  - L1121 ...its release asks nothing in the old money (
+  - L1122 ...and the inbox says the money was reformed
+  - L1127 fixture: a security the fund can buy
+  - L1132 fixture: \"by amount\" pressed in the money it was drawn in turns 10 units into their price (
+  - L1136 fixture: \"by amount\" held down while a reform landed
+  - L1137 ...its release puts back no sum in the old money (
+  - L1138 ...and the inbox says the money was reformed
+  - L1145 fixture: with no free cash in the fund, \"Pay in\" carries the shortfall to the transfer (
+  - L1149 fixture: \"Pay in\" held down while a reform landed
+  - L1150 ...its release carries no shortfall in the old money (
+  - L1151 ...and the inbox says the money was reformed
+  - L1159 fixture: the reserves sold, the vault offers a step to cover
+  - L1162 fixture: the step pressed in the money it was drawn in opens the exchange at its sum (
+  - L1166 fixture: the vault's step held down while a reform landed
+  - L1167 ...its release opens the exchange at no sum in the old money (
+  - L1168 ...and the inbox says the money was reformed
+  - L1173 fixture: an order at its review
+  - L1179 fixture: a reform landed with the order at its review
+  - L1180 a reform clears the reviewed order's amount and its review
+  - L1184 fixture: an order at its review with no amount says \"Choose an amount\" (
+  - L1185 ...and the press chooses one without reviewing it (
+  - L1187 ...so the next press reviews the order and places nothing
+  - L1196 fixture: the wage floor's dial held while a reform landed, the page drawn again under the hand
+  - L1198 ...its release stages no floor in the old money
+  - L1199 ...and its thumb, dragged on after the reform, stands where the new money draws it
+  - L1456 fixture: the sweep holds each control that hears the other button (
+  - L1531 the Issue held while the page is drawn again with a hundred staged: fixture, its button drawn again in place
+  - L1533 ...and the release issues the ten it was pressed for (
+  - L1544 a key pressed on the Issue and let go after the focus moved on leaves no press: the click issues the hundred staged since (
+  - L1622 a digit key held in Borrow's box: fixture, a reform landed under it
+  - L1623 ...its repeats type nothing into the box drawn again (
+  - L1624 ...and the inbox says the money was reformed
+  - L1643 End held on Policy's wage floor dial: fixture, a reform landed under it
+  - L1644 ...the inbox said so as the reform was drawn, the key still down
+  - L1645 ...its release stages no floor in the old money
+  - L1648 ...and the dial's next drag stages a floor
+  - L1654 fixture: no floor staged
+  - L1657 Policy's wage floor dial clicked with the other button alone on its track moves no thumb and stages nothing (
 
 ## BrandingCheck.java - 13 labelled assertions
 
@@ -14769,7 +14770,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L222 a copy with
   - L228 the held ladder follows the file it is given: the copies' are their own, and the real file's comes back with its very Figures
 
-## FirstHourCheck.java - 195 labelled assertions
+## FirstHourCheck.java - 196 labelled assertions
 
 > TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the
 > opening policies' defaults button, the advice box's next step, and the tutorial: its offer at a founding, its eight
@@ -14932,64 +14933,65 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1838 ...and with the tutorial's row it fits: nothing past the window, cut short or over other words
   - L1892 the INFLATION tile's figure is FIRST_RATE, the months and a ~ until the basket is fixed
   - L1898 the OUT OF WORK tile's line, the Jobs reading and the People page's note say CityNeeds.NO_WORKERS_FREE under the short line, and the page's note not above it
-  - L1904 the console's debt link is DEBTS and the count, or NO_DEBTS while the city owes none (
-  - L1906 ...and the console's OWED note is OWED_NOTE, the full pages keeping \"at face\" (
-  - L1907 the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail
-  - L1912 the alert chip's four short names are the AlertRow constants, by kind (an amber of each cannot be caused on the bench: held through the chip's own rule)
-  - L1916 forecast factor 13.9 means an increase of 1,290%, without a second multiplier
-  - L1918 the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names
-- **L1925 7. the first hour's labels say it plainly, found by their ids**
-  - L1977 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
-  - L1978 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
-- **L2193 8. the input fence: a key held or a double-click begun before a change of screen acts on nothing after it**
-  - L2206 the table is whole: every change by every input is played or is no pair, with why (
-- **L2385 9. the fence reads the window: what a key or a click means, and what is down**
-  - L2398 fixture: Enter on the founding search for \"
-  - L2402 Enter held on the founding search: its repeats, Enter now Found's, found no city: the founding page stands, the repeats held back by the fence
-  - L2406 ...and a fresh Enter founds it, into the first card
-  - L2413 fixture: a press in the first card's ring, its button held, moves on to the second card
-  - L2416 a press of the other button while the first, pressed before the card changed, is still down is held back
-  - L2430 every point of the last ring's box, its middle, its line and its corners, lands in the tour's layer: on the layer, or on its shade at the corners
-  - L2441 a click on the last ring's line or in its corners, at the eight points off its middle, leaves the card and the clock as they were
-  - L2451 fixture: a click in the last card's ring ends the tour, and the rail's 1 opens its first page
-  - L2452 the last ring's release, sent to its layer out of the window, lets the window's press go before the pointer moves: the clock draws the months
-  - L2454 after the last ring's layer went in its own press, no button counts as down: the next fresh key, 2, opens the rail's second page
-  - L2463 fixture: a press whose release the window never hears, its button held, then the rail's 3 opens its third page
-  - L2464 ...and once the pointer moves with no button down, the next fresh key, 4, opens the rail's fourth page
-  - L2475 fixture:
-  - L2479 Esc held on
-  - L2484 fixture: Build opened wide
-  - L2487 Esc held on the wide sheet: it folds into the panel, and its repeats step nothing up: Build stands in the panel, the repeats held back
-- **L2500 10. the fence's two rules: a held key acts once, a second click only where the first landed**
-  - L2504 fixture: Build opened on its Education category, in the panel
-  - L2507 Esc held on Build's category: it steps up to Build's overview once, Build stands in the panel, the repeats held back
-  - L2513 fixture: a popover opens over Build
-  - L2516 Esc held on a popover: it closes, and its repeats close nothing behind it: Build stands in the panel, the repeats held back
-  - L2523 fixture: the console's knob on the ground, unfolded
-  - L2530 a double-click on the console's knob folds it once: its second click unfolds nothing and lands on nothing under it, held back
-  - L2537 fixture: the map's key out on the ground
-  - L2544 a double-click on the map key's head folds it once: its second click, on the map under it, held back
-  - L2550 fixture: a letter folded on the Letters tab
-  - L2556 a double-click on a letter's head unfolds it once: its second click, on the head drawn open, folds nothing, held back
-  - L2566 fixture: a block of an offer picked on the land office's map, Enter down while it is priced
-  - L2569 fixture: the price lands, the offer is read, and the buy box holds a quote Enter would act on
-  - L2571 Enter held through the land office's pricing: its repeats, once the quote is in, buy nothing and borrow nothing, held back
-  - L2581 the bench types the founding search a key at a time: the window hears
-  - L2589 fixture: Random spot pressed, Enter down while it measures
-  - L2591 fixture: the spot measured, Found ready
-  - L2593 Enter held through Random spot's measuring: its repeats, once Found is ready, found no city: the founding page stands, held back
-  - L2603 the bench sends a click as the scene does: Found the city clicked, its page gone with its release, the press goes to what the page
-  - L2610 fixture: the opening policies, \"+ more\" on show
-  - L2616 fixture: \"+ more\" clicked opens the rest of the sectors, a sector's chip now under the pointer
-  - L2619 a double-click on \"+ more\": its second click, on the sector's chip the first one showed, stages no subsidy, held back
-  - L2623 fixture: another sector's chip on show, not the one under \"+ more\"
-  - L2629 the bench sends a second button's press to the node the first press went to, as the scene does:
-  - L2639 fixture: the tour's first card, a point of its shade off the card and the ring
-  - L2643 presses on the tour's shade leave no filter on it: the window keeps none on a node once the button is up
-  - L2649 a press, its release and a second press in one turn: the window still counts the second down when the release's runLater has run
-  - L2651 the bench sends a release as the scene does: a node taken out and put back after its press does not get the gesture back, the release goes to what it hung from
-  - L2656 a press whose consuming layer goes in it is let go at its release, sent out of the window: no button counts as down after
-  - L2658 the window hidden with a button down, as closing it does, lets the press go and takes its release filters off the pressed node
+  - L1904 the console counts debt issues, excluding any overdraft (
+  - L1908 a 50,000 overdraft counts as debt but adds no issues to the console
+  - L1912 ...and the console's OWED note is OWED_NOTE (
+  - L1913 the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail
+  - L1918 the alert chip's four short names are the AlertRow constants, by kind (an amber of each cannot be caused on the bench: held through the chip's own rule)
+  - L1922 forecast factor 13.9 means an increase of 1,290%, without a second multiplier
+  - L1924 the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names
+- **L1931 7. the first hour's labels say it plainly, found by their ids**
+  - L1983 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
+  - L1984 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
+- **L2199 8. the input fence: a key held or a double-click begun before a change of screen acts on nothing after it**
+  - L2212 the table is whole: every change by every input is played or is no pair, with why (
+- **L2391 9. the fence reads the window: what a key or a click means, and what is down**
+  - L2404 fixture: Enter on the founding search for \"
+  - L2408 Enter held on the founding search: its repeats, Enter now Found's, found no city: the founding page stands, the repeats held back by the fence
+  - L2412 ...and a fresh Enter founds it, into the first card
+  - L2419 fixture: a press in the first card's ring, its button held, moves on to the second card
+  - L2422 a press of the other button while the first, pressed before the card changed, is still down is held back
+  - L2436 every point of the last ring's box, its middle, its line and its corners, lands in the tour's layer: on the layer, or on its shade at the corners
+  - L2447 a click on the last ring's line or in its corners, at the eight points off its middle, leaves the card and the clock as they were
+  - L2457 fixture: a click in the last card's ring ends the tour, and the rail's 1 opens its first page
+  - L2458 the last ring's release, sent to its layer out of the window, lets the window's press go before the pointer moves: the clock draws the months
+  - L2460 after the last ring's layer went in its own press, no button counts as down: the next fresh key, 2, opens the rail's second page
+  - L2469 fixture: a press whose release the window never hears, its button held, then the rail's 3 opens its third page
+  - L2470 ...and once the pointer moves with no button down, the next fresh key, 4, opens the rail's fourth page
+  - L2481 fixture:
+  - L2485 Esc held on
+  - L2490 fixture: Build opened wide
+  - L2493 Esc held on the wide sheet: it folds into the panel, and its repeats step nothing up: Build stands in the panel, the repeats held back
+- **L2506 10. the fence's two rules: a held key acts once, a second click only where the first landed**
+  - L2510 fixture: Build opened on its Education category, in the panel
+  - L2513 Esc held on Build's category: it steps up to Build's overview once, Build stands in the panel, the repeats held back
+  - L2519 fixture: a popover opens over Build
+  - L2522 Esc held on a popover: it closes, and its repeats close nothing behind it: Build stands in the panel, the repeats held back
+  - L2529 fixture: the console's knob on the ground, unfolded
+  - L2536 a double-click on the console's knob folds it once: its second click unfolds nothing and lands on nothing under it, held back
+  - L2543 fixture: the map's key out on the ground
+  - L2550 a double-click on the map key's head folds it once: its second click, on the map under it, held back
+  - L2556 fixture: a letter folded on the Letters tab
+  - L2562 a double-click on a letter's head unfolds it once: its second click, on the head drawn open, folds nothing, held back
+  - L2572 fixture: a block of an offer picked on the land office's map, Enter down while it is priced
+  - L2575 fixture: the price lands, the offer is read, and the buy box holds a quote Enter would act on
+  - L2577 Enter held through the land office's pricing: its repeats, once the quote is in, buy nothing and borrow nothing, held back
+  - L2587 the bench types the founding search a key at a time: the window hears
+  - L2595 fixture: Random spot pressed, Enter down while it measures
+  - L2597 fixture: the spot measured, Found ready
+  - L2599 Enter held through Random spot's measuring: its repeats, once Found is ready, found no city: the founding page stands, held back
+  - L2609 the bench sends a click as the scene does: Found the city clicked, its page gone with its release, the press goes to what the page
+  - L2616 fixture: the opening policies, \"+ more\" on show
+  - L2622 fixture: \"+ more\" clicked opens the rest of the sectors, a sector's chip now under the pointer
+  - L2625 a double-click on \"+ more\": its second click, on the sector's chip the first one showed, stages no subsidy, held back
+  - L2629 fixture: another sector's chip on show, not the one under \"+ more\"
+  - L2635 the bench sends a second button's press to the node the first press went to, as the scene does:
+  - L2645 fixture: the tour's first card, a point of its shade off the card and the ring
+  - L2649 presses on the tour's shade leave no filter on it: the window keeps none on a node once the button is up
+  - L2655 a press, its release and a second press in one turn: the window still counts the second down when the release's runLater has run
+  - L2657 the bench sends a release as the scene does: a node taken out and put back after its press does not get the gesture back, the release goes to what it hung from
+  - L2662 a press whose consuming layer goes in it is let go at its release, sent out of the window: no button counts as down after
+  - L2664 the window hidden with a button down, as closing it does, lets the press go and takes its release filters off the pressed node
 
 ## FitoutCheck.java - 75 labelled assertions
 
@@ -19542,7 +19544,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L214 premise: the fund makes the treasury's position rich -
   - L216 a rich position with the treasury's cash under CASH_MONTHS of its spending moves nothing
   - L220 the next January, with the cash past it, the same position gives back
-  - L233 an unlisted bank's offer says it brings no warrants because it has no shares in issue: \"
+  - L233 an unlisted bank's offer says it brings no warrants because it has no shares outstanding: \"
   - L242 premise: the warrants struck at a floor price reach the room under WARRANT_MAX_SHARE of the bank's
   - L245 struck at a floor price they are worth no more than the part of the other owners' shares they could take -
   - L248 ...and the next offer says it brings none because the city's already reach the fifth: \"
@@ -34105,327 +34107,327 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1115 ...and the switch keeps its choice through the month's redraw
   - L1116 pressing the commercial bank shows its Overview
   - L1119 no card of the two banks' choice is on
-  - L1150 Finances' hub says Money and the bond market are on the Bank now
-  - L1151 ...its Money door lands on the central bank's Its books, at its Money part
-  - L1153 ...and its bond market door on the bond market
-  - L1227 fits:
-  - L1230 every figure of its head is drawn:
-- **L1240 10: Finances' Money and bond market pages' figures, tables, boxes and book, where they are now (moved from FinancesPanelCheck)**
-  - L1284 every issue, by business
-  - L1287 a business with several bonds has a row that opens
-  - L1295 ...its bonds are rows inside it, and come to what it owes
-  - L1296 every issue, a business open
-  - L1299 every issue, by due date
-  - L1307 by due date the rows stand in the order they fall due
-  - L1309 how the issues are laid is a setting
-  - L1312 the bond market's OUTSTANDING is its totals row's
-  - L1313 the bond market's ISSUERS is its rows
-  - L1318 the largest bond has a row of the issues
-  - L1320 a bond's OWED is its row's
-  - L1321 a bond's COUPON is its row's
-  - L1322 a bond's WORTH is its row's
-  - L1323 a bond's YIELD is its row's
-  - L1324 a bond's LAST TRADED is its row's
-  - L1334 a bond's number finds its row
-  - L1337 ...and only the rows that have it
-  - L1338 ...with no totals row, whose totals are the whole market's
-  - L1340 a word no bond has says so
-  - L1343 fixture: a bond sold in a year it does not fall due in
-  - L1354 \"
-  - L1361 \"
-  - L1364 no words is the whole table again
-  - L1366 a bond typed in the box has a row, and its row opens its book
-  - L1367 ...the figures over it that bond's
-  - L1371 in the panel the picker lists nothing until a word is typed
-  - L1373 ...and the bond asked for then
-  - L1374 ...whose row opens its book there too
-  - L1375 a bond's book in the panel, one picked
-  - L1392 Enter in the picker's box opens the first bond found
-  - L1395 a found bond's row opens its book on Enter
-- **L1417 11: the commercial bank's Overview and Lending (UX22)**
-  - L1423 fixture: a sector has works on the map to put in stage 2
-  - L1426 fixture: the trading desk holds something, so the Overview has a desk to dock
-  - L1428 fixture:
-- **L1445 12: the commercial bank's books are one page, Picture \| Statement (UX22)**
-  - L1450 Its books is one page of the Bank, in both views, and Profit, Balance sheet and Capital & owners are none
-  - L1452 fixture: the bank has a month behind it and a year of sheets, so both comparisons are on file
-  - L1479 fixture: window
-  - L1485 Finances presses
-  - L1491 Bank presses
-  - L1511 the Overview's door \"
-  - L1518 the chip \"
-  - L1528 the Picture is on show, with the waterfall and the sheet's flow and no statement
-  - L1532 the sheet is one Sankey
-  - L1537 ...it is BankSheetFlow.of the sheet: every node, and its figure
-  - L1538 ...its bank node is the total of the assets
-  - L1539 ...and it is painted
-  - L1543 ...a kind of loan opens Lending
-  - L1551 the wide page docks nothing, and draws the same cards in its own column
-  - L1552 the panel docks the sheet a year ago, its owners and its record
-  - L1554 ...a year ago is on file here, so it is the model's year ago and not an empty card
-  - L1562 ...it is BankSheetFlow.yearAgo of the sheet, every node and its figure
-  - L1569 ...and its lines say the statement's year ago: the bank, funded from abroad, funded at home, lent to the businesses
-  - L1571 the docked cards have no words cut short, over other words or past the dock's side
-  - L1572 the owners' share price and its order book's door are on the page, the dock being narrower than a chart
-  - L1581 the
-  - L1584 ...its figure is on the page, and it is coloured by Danger where Danger says so
-  - L1594 the Statement is on show, with the statements' own jump chips
-  - L1603 the income statement's comparison column is headed \"
-  - L1605 ...each with its change where the page has the toolbar's, wide, and not in the panel
-  - L1611 fixture:
-  - L1613 ...and no row it leaves at nothing is
-  - L1632 ...each with today's figure as the view writes it:
-  - L1633 ...and its comparison column equal to the row's then as the view writes it:
-  - L1634 ...and its change, now less then:
-  - L1637 the lines at nothing are closed by default
-  - L1638 both folds are pressed
-  - L1643 with lines at nothing open, every row of
-  - L1650 ...the ones it leaves off are dimmed, and the others are not:
-  - L1652 pressed again they close, and the rows at nothing go
-  - L1666 fixture: the switch is on the Picture
-  - L1668 the switch is pressed: the Statement
-  - L1671 a month's redraw keeps the switch on the Statement and the fold open
-  - L1674 ...and pressing Picture draws the Picture again
-  - L1677 a month's redraw keeps the part last jumped to lit
-  - L1705 the verdict is the model's own sentence
-  - L1706 ...with the stance's chip
-  - L1707 ...on the capital gauge, whose figure is the ratio that binds
-  - L1708 the four figures: PROFIT is the month's
-  - L1709 ...RETURN ON EQUITY is the year's
-  - L1710 ...LENT OUT is the book
-  - L1711 ...DEPOSITS is what is banked with it
-  - L1712 the scorecard's other four are no figures of the page, their lines are what to watch
-  - L1718 what to watch has Credit losses exactly when they are past
-  - L1719 ...Interest margin exactly when it is under nothing
-  - L1720 ...and Costs exactly when they are more than it earns
-  - L1721 ...a flagged line is in its figure's colour
-  - L1726 the door \"
-  - L1728 the six doors are the six pages behind it
-  - L1732 the Profit door says the month's profit
-  - L1733 ...the Lending door what is lent
-  - L1734 ...and the Funding door what is deposited
-  - L1737 the ladder's bars say the model's rates: the policy rate, a loan's money, prime and what savers get
-  - L1743 the trading desk is a card of the wide page's own column, and docks nothing
-  - L1745 the trading desk is docked beside the panel, and is no card of the page
-  - L1747 ...its figures are the model's: what it holds, this month, the re-mark
-  - L1752 Its books has the desk as a door to the Overview, not as a card, and docks no desk
-  - L1764 fixture: the borrower in stage 2 is one of the
-  - L1773 Lending's four figures: ON THE BOOK is the book
-  - L1774 ...SET ASIDE is the allowance
-  - L1775 ...CREDIT LOSSES is the year's rate
-  - L1776 ...IT LENDS is the stance's word
-  - L1780 the rows are
-  - L1781 ...the worst first: stage 2, then shut out, then the most leveraged
-  - L1782 ...the borrower in stage 2 is the first row
-  - L1787 ...what it pays and over prime, and what it owes the bank
-  - L1792 ...its leverage bar's two lines stand at the watch line
-  - L1794 ...and its fill ends at its leverage
-  - L1802 the worst borrower's card is in the page's own column, and docks nothing
-  - L1804 the worst borrower's card is docked beside the panel
-  - L1805 ...its stage on a scale of three: sound, the share of its firms past the line, shut out
-  - L1807 ...what is set aside for it, and its door to its sector
-  - L1811 a row pressed docks its card instead
-  - L1814 ...and it stays the one docked through a redraw
-  - L1840 the map is lit by nothing of Lending's until the switch is on
-  - L1841 pressing \"Its buildings lit\" asks the map for a set
-  - L1850 ...it lights exactly the buildings of the borrowers in stage 2 (
-  - L1852 ...in amber
-  - L1853 ...its title is the map by credit stage
-  - L1855 the legend says which sectors are lit and that the sound ones are not, and draws no stage 3 (the model has none)
-  - L1859 another page of the bank lights nothing
-  - L1861 ...and Lending lights it again, the switch kept
-  - L1862 pressing the switch again puts the set out
-  - L1866 fixture: no borrower is in stage 2
-  - L1868 with no borrower in stage 2 the switch lights nothing, and the page says so
-  - L1871 ...and put out again it says what it would do
-  - L1873 wide the switch is not drawn: a page over the map lights nothing
-- **L1895 13: the central bank's Overview and its dials (UX22)**
-  - L1904 fixture: a year of prices is known, so inflation and the target can be said
-  - L1916 the verdict says this year's inflation against the target as the model has them
-  - L1918 ...in Danger.inflation's colour:
-  - L1920 ...and the gap in points is the tag
-  - L1921 ...its sentence says the rule's rate, the dial and what people expect
-  - L1923 the four figures say inflation, trust, the dial and the real rate
-  - L1925 ...and every line the Inflation & trust page had stands on the card
-  - L1935 its sheet and its month are three lines: what it holds, what it owes and its month, each the model's
-  - L1937 ...its equity is at its head, the model's
-  - L1938 four doors for its other pages: its dials, its books and its history, each with its headline
-  - L1946 ...an equity under nothing is red, by Danger.equity
-  - L1948 ...and over nothing it is not red
-  - L1954 the six cells: the rate, the target, how strictly, the term paper, what it lends the city and the currency
-  - L1958 ...it lends the city
-  - L1968 ...at its ceiling it is red, by Danger.advances
-  - L1976 the cell \"
-  - L1985 Money is a card of the wide page's own column, and docks nothing
-  - L1986 Money is docked beside the panel, and is no card of the page
-  - L1987 ...what the public holds, what it has made and the month's M0 moved are the model's
-  - L1989 ...M0 made and destroyed are the money statement's own
-  - L1992 ...and the Money page itself stays, as the Money part of the central bank's Its books, one page of it
-- **L1997 13: Inflation & trust is no page, and its door lands on the card**
-  - L1998 Inflation & trust is no page of the central bank
-  - L2000 a door by that name opens the Overview, a page there is
-  - L2008 the figure \"
-- **L2014 13: the dials, one home**
-  - L2023 the verdict says who holds the dial and the rule's rate as the model has them
-  - L2025 ...with every rate in the city on one line under it: the dial's own mark
-  - L2028 the market's path is a card of the wide page's own column, and docks nothing
-  - L2029 the market's path is docked beside the panel, and is no card of the page
-  - L2030 ...the dial today, in a year, in five and where it settles are the model's, the rule's rate and what that says
-  - L2033 the regime is the model's: the five ways, the one in force lit
-  - L2037 the jump chip \"Reform\" lands on the reform's row
-  - L2038 ...and \"The currency\" on the currency's
-  - L2045 on the dials, another way pressed is staged and moves nothing of the model's
-  - L2047 ...applied it is in force, lit, and nothing is staged
-  - L2050 fixture: the way the city was in is the model's again
-  - L2054 fixture: before prices have risen tenfold the reform says it is not yet
-  - L2060 fixture: prices have risen past where a reform unlocks
-  - L2071 with none picked the row asks which, and nothing is struck
-  - L2075 a factor pressed is staged as Policy stages it
-  - L2076 ...the shelf, the rent, the wage, the cash and the dollar read Game.afterReform() of the model's own
-  - L2079 ...and the figures before it are the model's today
-  - L2087 nothing happens until the confirm: the model's unit and cash are as they were
-  - L2089 the confirm issues the new unit through the model's reformCurrency(): the unit is lopped and the cash is afterReform()'s
-- **L2105 14: the central bank's books are one page, Picture \| Statement (UX22)**
-  - L2109 Its books is one page of the central bank, in both views, and Income, Balance sheet and Money are none
-  - L2111 fixture: the central bank has a month behind it, so its income and its money have a last month on file
-  - L2124 fixture: the treasury, emptied, was advanced what it lacked and, its cash put back, repaid: the central bank earned this month or last,
-  - L2157 a door by the old name \"
-  - L2165 the figure
-  - L2172 the chip \"
-  - L2182 the Picture is on show, with its jump chips and its three parts, and no statement row
-  - L2192 the old pages' ratios are on the Picture, each of what the model holds
-  - L2193 the money's cards are on the Picture: M0 in its parts, M2 against M0, what the public holds, since founding
-  - L2195 ...with M2 and M0 as the model has them
-  - L2204 the Statement is on show, with the statements' own jump chips
-  - L2210 the comparison columns are headed \"
-  - L2212 ...each with its change where the page has the toolbar's, wide, and not in the panel
-  - L2219 fixture:
-  - L2221 ...and no row it leaves at nothing is
-  - L2240 ...each with today's figure as the view writes it:
-  - L2241 ...and its comparison column equal to the row's then as the view writes it:
-  - L2242 ...and its change, now less then:
-  - L2245 the lines at nothing are closed by default
-  - L2246 the three folds are pressed
-  - L2252 with lines at nothing open, every row of
-  - L2259 ...the ones it leaves off are dimmed, and the others are not:
-  - L2261 pressed again they close, and the rows at nothing go
-  - L2277 fixture: the switch is on the Picture
-  - L2279 the switch is pressed: the Statement
-  - L2282 a month's redraw keeps the switch on the Statement and the fold open
-  - L2285 ...and pressing Picture draws the Picture again
-  - L2288 a month's redraw keeps the part last jumped to lit
-- **L2293 9. the families' homes are on the pages of the bank**
-  - L2296 fixture: the families owe the bank something
-  - L2302 fixture: half their book is insured mortgages and a fifth is not
-  - L2304 Lending says what is owed on credit lines
-  - L2305 ...on homes
-  - L2306 ...and what of it is insured
-  - L2307 ...and the card is not of credit lines alone
-  - L2313 with no home loan it is of credit lines alone, and has no line of them
-  - L2328 the panel's statement names the families' line as its key does
-  - L2339 the wide sheet's line of the families opens on
-  - L2412 the families' mortgages say a new loan's two rates as the view has them
-  - L2415 ...and under the loan to value, the debt on the homes standing and what they are worth
-  - L2417 ...and with no home worth anything, no loan to value and no worth under it
-  - L2445 ...and the page says \"
-  - L2457 Lending carries both titles, the cards' and the mortgages'
-  - L2459 the families' cards
-  - L2461 the families' mortgages
-- **L2480 17. the families' two books on Lending carry the view's figures (HO5)**
-  - L2487 fixture: the families owe the bank something
-  - L2488 fixture: the city has owners who owe on their homes, and a card book
-  - L2513 fixture: half of the families' book is insured mortgages, a fifth not, and the card has the rest
-  - L2515 fixture: the month has lent and been repaid on the cards and on homes, has interest on homes, a loss, homes sold in default and a claim
-  - L2524 fixture: with no home loan the families' book is the card's alone
-  - L2594 Lending draws no card of the loans sold, from a bank that has sold none
-  - L2602 Lending draws the card of the loans the bank sold, which has something to say
-  - L2607 ...under the families' books and over what is set aside
-  - L2612 the buyers' balance in all is the three kinds' and the two buyers'; the month's sales the three kinds'
-  - L2615 the loans sold
-  - L2620 the card says the buyers of
-  - L2622 ...and that they take less exactly when it is over nothing and under all of their usual offer
-- **L2628 18. the loans the bank sold, on Lending, carry the bank's figures (LP1)**
-  - L2638 fixture: the played city's bank has sold loans (its cards sell from the first month), and the buyers are owed something
-  - L2650 fixture: the bank has sold nothing and has nothing to say of this month
-  - L2670 fixture: every kind is held by both buyers, and the month's four lines are LP1's four of the bank's lines
-  - L2681 fixture: the buyers of uninsured mortgages and of cards take none of what is offered
-  - L2691 fixture: the buyers of uninsured mortgages take less than they usually do and the buyers of cards all of it
-  - L2727 fixture: the month is counted, with something sold and bought
-  - L2737 ...pressed, it opens
-  - L2745 the chip \"
-  - L2754 ...and \"
-  - L2760 \"All the partners\" opens the table
-  - L2764 fixture: the vault would last less than
-  - L2774 fixture: the exchange is on selling
-  - L2775 \"Buy reserves\" lands on the exchange, on buying
-  - L2783 the
-- **L2788 8. every \"Open wide\" opens the table it names**
-  - L2805 ...it opens the page wide
-  - L2811 the lines there are to open:
-- **L2815 8. the map's door**
-  - L2818 the map's card of a nation: \"Its trade with us\" opens the nation's page
-- **L2820 8. a nation's figures**
-  - L2843 \"
-  - L2846 a nation the file has no figures for has none
-  - L2848 ...and one with no growth and a price has the price alone
-- **L2850 8. whose the vault is, and what is owed in a money it has none of**
-  - L2858 fixture: the vault holds something and money is parked against it
-  - L2859 the parked money has its line
-  - L2862 ...and none when there is none
-  - L2863 ...and the lines that stay are the nodes they were
-  - L2868 fixture: the city owes francs (
-  - L2870 the vault's card in the panel says what is owed in a money it has none of
-  - L2872 fixture: the vault is empty
-  - L2874 ...and has the door to the wide table with the vault empty
-  - L2876 fixture: the city owes dollars too (it said \"
-  - L2879 ...and the dollars owed are said once, with no bracket of themselves
-  - L2902 fixture: the town imports, its vault would last under
-  - L2910 the cover gauge is red under
-  - L2915 the backing gauge is
-  - L2918 the parity gauge is red past
-  - L2923 the verdict's card is red when two of the three are (
-  - L2924 ...and its tag counts them
-  - L2925 ...and each gauge opens its card on the vault page
-  - L2934 the Overview's door \"
-  - L2944 the partners are docked in the panel, the first of them (
-  - L2947 ...and none of the dock's words is cut or over another
-  - L2949 wide the partners are a card of the page's column and nothing is docked
-  - L2956 on the vault page the cover's lines stand at THIN_COVER and COMFORTABLE_COVER
-  - L2959 ...with the exchange's own steps to each:
-  - L2962 the rate's lines stand at PARITY_WATCH and PARITY_FAR
-  - L2964 the vault page's four figures are the model's
-  - L2965 the ten years and whose it is are on the page
-  - L2966 \"how it is set: The dials\" opens the central bank's dials on the currency's row
-  - L2973 the cover's chip says the order is off
-  - L2974 ...pressed, it opens the floor
-  - L2976 with the order off the floor says off and would buy nothing: the getter says
-  - L2979 set from the card to
-  - L2983 fixture: the order would buy something (
-  - L2984 the card's \"this month it would buy\" is the getter's, as the screen writes money (
-  - L2992 after a month the card's \"bought this month\" is the getter's (
-  - L2993 ...and \"since the city began\" is getBoughtLife (
-  - L2994 the dock's words are none of them cut or over another
-  - L3039 fixture: the town has traded with nations this year and in the month last counted, and the two are not the same drawing
-  - L3045 What we trade draws two Sankeys, the goods by partner and the month's river beside it
-  - L3046 the goods by partner is TradeFlow.byPartner of the partners' snapshot: every node in its place with its figure, and every band
-  - L3048 ...the river beside it is the one the month draws, TradeRiver.of the month's accounts
-  - L3049 ...both are painted
-  - L3050 ...no name wraps to a second line, which would cut the figure under it
-  - L3053 the chip is Month \| This year, with This year on, and the year's foot says what it counts
-  - L3055 today's figures stay on the page: the month's goods as bars, the ten years and the record since founding
-  - L3059 the chip's Month is pressed
-  - L3061 Month draws TradeFlow.byPartnerMonth, and the river beside it is as it was
-  - L3062 ...a line under it says the partners' month is held to its own sums and does not foot to the balance of payments yet
-  - L3064 ...and the goods to the edge, off the businesses' own books, are still the bars on the page
-  - L3065 ...no name wraps in the month's drawing
-  - L3068 a month's redraw keeps the chip on Month, and draws the month it has struck
-  - L3069 This year is pressed, and the year's drawing comes back
-  - L3075 a nation's node pressed opens Partners
-- **L3081 16: Partners' panel table is as wide as its widest figure (UX22)**
-  - L3092 fixture: the table is the panel's, with nations in it
-  - L3093 no figure column of the table is narrower than its widest figure: none runs over its neighbour or ends away from its column's edge
-  - L3096 what the fit is worth: with a figure of
-  - L3099 a nation's page: its goods table, in the panel, has no column narrower than its widest figure either
+  - L1150 Finances lists Money and the bond market under Bank pages
+  - L1152 ...its Money door lands on the central bank's Its books, at its Money part
+  - L1154 ...and its bond market door on the bond market
+  - L1228 fits:
+  - L1231 every figure of its head is drawn:
+- **L1241 10: Finances' Money and bond market pages' figures, tables, boxes and book, where they are now (moved from FinancesPanelCheck)**
+  - L1285 every issue, by business
+  - L1288 a business with several bonds has a row that opens
+  - L1296 ...its bonds are rows inside it, and come to what it owes
+  - L1297 every issue, a business open
+  - L1300 every issue, by due date
+  - L1308 by due date the rows stand in the order they fall due
+  - L1310 how the issues are laid is a setting
+  - L1313 the bond market's OUTSTANDING is its totals row's
+  - L1314 the bond market's ISSUERS is its rows
+  - L1319 the largest bond has a row of the issues
+  - L1321 a bond's OWED is its row's
+  - L1322 a bond's COUPON is its row's
+  - L1323 a bond's WORTH is its row's
+  - L1324 a bond's YIELD is its row's
+  - L1325 a bond's LAST TRADED is its row's
+  - L1335 a bond's number finds its row
+  - L1338 ...and only the rows that have it
+  - L1339 ...with no totals row, whose totals are the whole market's
+  - L1341 a word no bond has says so
+  - L1344 fixture: a bond sold in a year it does not fall due in
+  - L1355 \"
+  - L1362 \"
+  - L1365 no words is the whole table again
+  - L1367 a bond typed in the box has a row, and its row opens its book
+  - L1368 ...the figures over it that bond's
+  - L1372 in the panel the picker lists nothing until a word is typed
+  - L1374 ...and the bond asked for then
+  - L1375 ...whose row opens its book there too
+  - L1376 a bond's book in the panel, one picked
+  - L1393 Enter in the picker's box opens the first bond found
+  - L1396 a found bond's row opens its book on Enter
+- **L1418 11: the commercial bank's Overview and Lending (UX22)**
+  - L1424 fixture: a sector has works on the map to put in stage 2
+  - L1427 fixture: the trading desk holds something, so the Overview has a desk to dock
+  - L1429 fixture:
+- **L1446 12: the commercial bank's books are one page, Picture \| Statement (UX22)**
+  - L1451 Its books is one page of the Bank, in both views, and Profit, Balance sheet and Capital & owners are none
+  - L1453 fixture: the bank has a month behind it and a year of sheets, so both comparisons are on file
+  - L1480 fixture: window
+  - L1486 Finances presses
+  - L1492 Bank presses
+  - L1512 the Overview's door \"
+  - L1519 the chip \"
+  - L1529 the Picture is on show, with the waterfall and the sheet's flow and no statement
+  - L1533 the sheet is one Sankey
+  - L1538 ...it is BankSheetFlow.of the sheet: every node, and its figure
+  - L1539 ...its bank node is the total of the assets
+  - L1540 ...and it is painted
+  - L1544 ...a kind of loan opens Lending
+  - L1552 the wide page docks nothing, and draws the same cards in its own column
+  - L1553 the panel docks the sheet a year ago, its owners and its record
+  - L1555 ...a year ago is on file here, so it is the model's year ago and not an empty card
+  - L1563 ...it is BankSheetFlow.yearAgo of the sheet, every node and its figure
+  - L1570 ...and its lines say the statement's year ago: the bank, funded from abroad, funded at home, lent to the businesses
+  - L1572 the docked cards have no words cut short, over other words or past the dock's side
+  - L1573 the owners' share price and its order book's door are on the page, the dock being narrower than a chart
+  - L1582 the
+  - L1585 ...its figure is on the page, and it is coloured by Danger where Danger says so
+  - L1595 the Statement is on show, with the statements' own jump chips
+  - L1604 the income statement's comparison column is headed \"
+  - L1606 ...each with its change where the page has the toolbar's, wide, and not in the panel
+  - L1612 fixture:
+  - L1614 ...and no row it leaves at nothing is
+  - L1633 ...each with today's figure as the view writes it:
+  - L1634 ...and its comparison column equal to the row's then as the view writes it:
+  - L1635 ...and its change, now less then:
+  - L1638 the lines at nothing are closed by default
+  - L1639 both folds are pressed
+  - L1644 with lines at nothing open, every row of
+  - L1651 ...the ones it leaves off are dimmed, and the others are not:
+  - L1653 pressed again they close, and the rows at nothing go
+  - L1667 fixture: the switch is on the Picture
+  - L1669 the switch is pressed: the Statement
+  - L1672 a month's redraw keeps the switch on the Statement and the fold open
+  - L1675 ...and pressing Picture draws the Picture again
+  - L1678 a month's redraw keeps the part last jumped to lit
+  - L1706 the verdict is the model's own sentence
+  - L1707 ...with the stance's chip
+  - L1708 ...on the capital gauge, whose figure is the ratio that binds
+  - L1709 the four figures: PROFIT is the month's
+  - L1710 ...RETURN ON EQUITY is the year's
+  - L1711 ...LENT OUT is the book
+  - L1712 ...DEPOSITS is what is banked with it
+  - L1713 the scorecard's other four are no figures of the page, their lines are what to watch
+  - L1719 what to watch has Provisions exactly when they are past
+  - L1720 ...Net interest margin exactly when it is under nothing
+  - L1721 ...and Costs exactly when they are more than it earns
+  - L1722 ...a flagged line is in its figure's colour
+  - L1727 the door \"
+  - L1729 the six doors are the six pages behind it
+  - L1733 the Profit door says the month's profit
+  - L1734 ...the Lending door what is lent
+  - L1735 ...and the Funding door what is deposited
+  - L1738 the ladder's bars say the model's rates: the policy rate, a loan's money, prime and what savers get
+  - L1744 the trading desk is a card of the wide page's own column, and docks nothing
+  - L1746 the trading desk is docked beside the panel, and is no card of the page
+  - L1748 ...its figures are the model's: what it holds, this month, the re-mark
+  - L1753 Its books has the desk as a door to the Overview, not as a card, and docks no desk
+  - L1765 fixture: the borrower in stage 2 is one of the
+  - L1774 Lending's four figures: ON THE BOOK is the book
+  - L1775 ...SET ASIDE is the allowance
+  - L1776 ...CREDIT LOSSES is the year's rate
+  - L1777 ...IT LENDS is the stance's word
+  - L1781 the rows are
+  - L1782 ...the worst first: stage 2, then shut out, then the most leveraged
+  - L1783 ...the borrower in stage 2 is the first row
+  - L1788 ...what it pays and over prime, and what it owes the bank
+  - L1793 ...its leverage bar's two lines stand at the watch line
+  - L1795 ...and its fill ends at its leverage
+  - L1803 the worst borrower's card is in the page's own column, and docks nothing
+  - L1805 the worst borrower's card is docked beside the panel
+  - L1806 ...its stage on a scale of three: sound, the share of its firms past the line, shut out
+  - L1808 ...what is set aside for it, and its door to its sector
+  - L1812 a row pressed docks its card instead
+  - L1815 ...and it stays the one docked through a redraw
+  - L1841 the map is lit by nothing of Lending's until the switch is on
+  - L1842 pressing \"Its buildings lit\" asks the map for a set
+  - L1851 ...it lights exactly the buildings of the borrowers in stage 2 (
+  - L1853 ...in amber
+  - L1854 ...its title is the map by credit stage
+  - L1856 the legend says which sectors are lit and that the sound ones are not, and draws no stage 3 (the model has none)
+  - L1860 another page of the bank lights nothing
+  - L1862 ...and Lending lights it again, the switch kept
+  - L1863 pressing the switch again puts the set out
+  - L1867 fixture: no borrower is in stage 2
+  - L1869 with no borrower in stage 2 the switch lights nothing, and the page says so
+  - L1872 ...and put out again it says what it would do
+  - L1874 wide the switch is not drawn: a page over the map lights nothing
+- **L1896 13: the central bank's Overview and its dials (UX22)**
+  - L1905 fixture: a year of prices is known, so inflation and the target can be said
+  - L1917 the verdict says this year's inflation against the target as the model has them
+  - L1919 ...in Danger.inflation's colour:
+  - L1921 ...and the gap in points is the tag
+  - L1922 ...its sentence says the rule's rate, the dial and what people expect
+  - L1924 the four figures say inflation, trust, the dial and the real rate
+  - L1926 ...and every line the Inflation & trust page had stands on the card
+  - L1936 its sheet and its month are three lines: what it holds, what it owes and its month, each the model's
+  - L1938 ...its equity is at its head, the model's
+  - L1939 four doors for its other pages: its dials, its books and its history, each with its headline
+  - L1947 ...an equity under nothing is red, by Danger.equity
+  - L1949 ...and over nothing it is not red
+  - L1955 the six cells: the rate, the target, how strictly, the term paper, what it lends the city and the currency
+  - L1959 ...it lends the city
+  - L1969 ...at its ceiling it is red, by Danger.advances
+  - L1977 the cell \"
+  - L1986 Money is a card of the wide page's own column, and docks nothing
+  - L1987 Money is docked beside the panel, and is no card of the page
+  - L1988 ...what the public holds, what it has made and the month's M0 moved are the model's
+  - L1990 ...M0 made and destroyed are the money statement's own
+  - L1993 ...and the Money page itself stays, as the Money part of the central bank's Its books, one page of it
+- **L1998 13: Inflation & trust is no page, and its door lands on the card**
+  - L1999 Inflation & trust is no page of the central bank
+  - L2001 a door by that name opens the Overview, a page there is
+  - L2009 the figure \"
+- **L2015 13: the dials, one home**
+  - L2024 the verdict says who holds the dial and the rule's rate as the model has them
+  - L2026 ...with every rate in the city on one line under it: the dial's own mark
+  - L2029 the market's path is a card of the wide page's own column, and docks nothing
+  - L2030 the market's path is docked beside the panel, and is no card of the page
+  - L2031 ...the dial today, in a year, in five and where it settles are the model's, the rule's rate and what that says
+  - L2034 the regime is the model's: the five ways, the one in force lit
+  - L2038 the jump chip \"Reform\" lands on the reform's row
+  - L2039 ...and \"The currency\" on the currency's
+  - L2046 on the dials, another way pressed is staged and moves nothing of the model's
+  - L2048 ...applied it is in force, lit, and nothing is staged
+  - L2051 fixture: the way the city was in is the model's again
+  - L2055 fixture: before prices have risen tenfold the reform says it is not yet
+  - L2061 fixture: prices have risen past where a reform unlocks
+  - L2072 with none picked the row asks which, and nothing is struck
+  - L2076 a factor pressed is staged as Policy stages it
+  - L2077 ...the shelf, the rent, the wage, the cash and the dollar read Game.afterReform() of the model's own
+  - L2080 ...and the figures before it are the model's today
+  - L2088 nothing happens until the confirm: the model's unit and cash are as they were
+  - L2090 the confirm issues the new unit through the model's reformCurrency(): the unit is lopped and the cash is afterReform()'s
+- **L2106 14: the central bank's books are one page, Picture \| Statement (UX22)**
+  - L2110 Its books is one page of the central bank, in both views, and Income, Balance sheet and Money are none
+  - L2112 fixture: the central bank has a month behind it, so its income and its money have a last month on file
+  - L2125 fixture: the treasury, emptied, was advanced what it lacked and, its cash put back, repaid: the central bank earned this month or last,
+  - L2158 a door by the old name \"
+  - L2166 the figure
+  - L2173 the chip \"
+  - L2183 the Picture is on show, with its jump chips and its three parts, and no statement row
+  - L2193 the old pages' ratios are on the Picture, each of what the model holds
+  - L2194 the money's cards are on the Picture: M0 in its parts, M2 against M0, what the public holds, since founding
+  - L2196 ...with M2 and M0 as the model has them
+  - L2205 the Statement is on show, with the statements' own jump chips
+  - L2211 the comparison columns are headed \"
+  - L2213 ...each with its change where the page has the toolbar's, wide, and not in the panel
+  - L2220 fixture:
+  - L2222 ...and no row it leaves at nothing is
+  - L2241 ...each with today's figure as the view writes it:
+  - L2242 ...and its comparison column equal to the row's then as the view writes it:
+  - L2243 ...and its change, now less then:
+  - L2246 the lines at nothing are closed by default
+  - L2247 the three folds are pressed
+  - L2253 with lines at nothing open, every row of
+  - L2260 ...the ones it leaves off are dimmed, and the others are not:
+  - L2262 pressed again they close, and the rows at nothing go
+  - L2278 fixture: the switch is on the Picture
+  - L2280 the switch is pressed: the Statement
+  - L2283 a month's redraw keeps the switch on the Statement and the fold open
+  - L2286 ...and pressing Picture draws the Picture again
+  - L2289 a month's redraw keeps the part last jumped to lit
+- **L2294 9. the families' homes are on the pages of the bank**
+  - L2297 fixture: the families owe the bank something
+  - L2303 fixture: half their book is insured mortgages and a fifth is not
+  - L2305 Lending says what is owed on credit lines
+  - L2306 ...on homes
+  - L2307 ...and what of it is insured
+  - L2308 ...and the card is not of credit lines alone
+  - L2314 with no home loan it is of credit lines alone, and has no line of them
+  - L2329 the panel's statement names the families' line as its key does
+  - L2340 the wide sheet's line of the families opens on
+  - L2413 the families' mortgages say a new loan's two rates as the view has them
+  - L2416 ...and under the loan to value, the debt on the homes standing and what they are worth
+  - L2418 ...and with no home worth anything, no loan to value and no worth under it
+  - L2446 ...and the page says \"
+  - L2458 Lending carries both titles, the cards' and the mortgages'
+  - L2460 the families' cards
+  - L2462 the families' mortgages
+- **L2481 17. the families' two books on Lending carry the view's figures (HO5)**
+  - L2488 fixture: the families owe the bank something
+  - L2489 fixture: the city has owners who owe on their homes, and a card book
+  - L2514 fixture: half of the families' book is insured mortgages, a fifth not, and the card has the rest
+  - L2516 fixture: the month has lent and been repaid on the cards and on homes, has interest on homes, a loss, homes sold in default and a claim
+  - L2525 fixture: with no home loan the families' book is the card's alone
+  - L2595 Lending draws no card of the loans sold, from a bank that has sold none
+  - L2603 Lending draws the card of the loans the bank sold, which has something to say
+  - L2608 ...under the families' books and over what is set aside
+  - L2613 the buyers' balance in all is the three kinds' and the two buyers'; the month's sales the three kinds'
+  - L2616 the loans sold
+  - L2621 the card says the buyers of
+  - L2623 ...and that they take less exactly when it is over nothing and under all of their usual offer
+- **L2629 18. the loans the bank sold, on Lending, carry the bank's figures (LP1)**
+  - L2639 fixture: the played city's bank has sold loans (its cards sell from the first month), and the buyers are owed something
+  - L2651 fixture: the bank has sold nothing and has nothing to say of this month
+  - L2671 fixture: every kind is held by both buyers, and the month's four lines are LP1's four of the bank's lines
+  - L2682 fixture: the buyers of uninsured mortgages and of cards take none of what is offered
+  - L2692 fixture: the buyers of uninsured mortgages take less than they usually do and the buyers of cards all of it
+  - L2728 fixture: the month is counted, with something sold and bought
+  - L2738 ...pressed, it opens
+  - L2746 the chip \"
+  - L2755 ...and \"
+  - L2761 \"All the partners\" opens the table
+  - L2765 fixture: the vault would last less than
+  - L2775 fixture: the exchange is on selling
+  - L2776 \"Buy reserves\" lands on the exchange, on buying
+  - L2784 the
+- **L2789 8. every \"Open wide\" opens the table it names**
+  - L2806 ...it opens the page wide
+  - L2812 the lines there are to open:
+- **L2816 8. the map's door**
+  - L2819 the map's card of a nation: \"Its trade with us\" opens the nation's page
+- **L2821 8. a nation's figures**
+  - L2844 \"
+  - L2847 a nation the file has no figures for has none
+  - L2849 ...and one with no growth and a price has the price alone
+- **L2851 8. whose the vault is, and what is owed in a money it has none of**
+  - L2859 fixture: the vault holds something and money is parked against it
+  - L2860 the parked money has its line
+  - L2863 ...and none when there is none
+  - L2864 ...and the lines that stay are the nodes they were
+  - L2869 fixture: the city owes francs (
+  - L2871 the vault's card in the panel says what is owed in a money it has none of
+  - L2873 fixture: the vault is empty
+  - L2875 ...and has the door to the wide table with the vault empty
+  - L2877 fixture: the city owes dollars too (it said \"
+  - L2880 ...and the dollars owed are said once, with no bracket of themselves
+  - L2903 fixture: the town imports, its vault would last under
+  - L2911 the cover gauge is red under
+  - L2916 the backing gauge is
+  - L2919 the parity gauge is red past
+  - L2924 the verdict's card is red when two of the three are (
+  - L2925 ...and its tag counts them
+  - L2926 ...and each gauge opens its card on the vault page
+  - L2935 the Overview's door \"
+  - L2945 the partners are docked in the panel, the first of them (
+  - L2948 ...and none of the dock's words is cut or over another
+  - L2950 wide the partners are a card of the page's column and nothing is docked
+  - L2957 on the vault page the cover's lines stand at THIN_COVER and COMFORTABLE_COVER
+  - L2960 ...with the exchange's own steps to each:
+  - L2963 the rate's lines stand at PARITY_WATCH and PARITY_FAR
+  - L2965 the vault page's four figures are the model's
+  - L2966 the ten years and whose it is are on the page
+  - L2967 \"how it is set: The dials\" opens the central bank's dials on the currency's row
+  - L2974 the cover's chip says the order is off
+  - L2975 ...pressed, it opens the floor
+  - L2977 with the order off the floor says off and would buy nothing: the getter says
+  - L2980 set from the card to
+  - L2984 fixture: the order would buy something (
+  - L2985 the card's \"this month it would buy\" is the getter's, as the screen writes money (
+  - L2993 after a month the card's \"bought this month\" is the getter's (
+  - L2994 ...and \"since the city began\" is getBoughtLife (
+  - L2995 the dock's words are none of them cut or over another
+  - L3040 fixture: the town has traded with nations this year and in the month last counted, and the two are not the same drawing
+  - L3046 What we trade draws two Sankeys, the goods by partner and the month's river beside it
+  - L3047 the goods by partner is TradeFlow.byPartner of the partners' snapshot: every node in its place with its figure, and every band
+  - L3049 ...the river beside it is the one the month draws, TradeRiver.of the month's accounts
+  - L3050 ...both are painted
+  - L3051 ...no name wraps to a second line, which would cut the figure under it
+  - L3054 the chip is Month \| This year, with This year on, and the year's foot says what it counts
+  - L3056 today's figures stay on the page: the month's goods as bars, the ten years and the record since founding
+  - L3060 the chip's Month is pressed
+  - L3062 Month draws TradeFlow.byPartnerMonth, and the river beside it is as it was
+  - L3063 ...a line under it says the partners' month is held to its own sums and does not foot to the balance of payments yet
+  - L3065 ...and the goods to the edge, off the businesses' own books, are still the bars on the page
+  - L3066 ...no name wraps in the month's drawing
+  - L3069 a month's redraw keeps the chip on Month, and draws the month it has struck
+  - L3070 This year is pressed, and the year's drawing comes back
+  - L3076 a nation's node pressed opens Partners
+- **L3082 16: Partners' panel table is as wide as its widest figure (UX22)**
+  - L3093 fixture: the table is the panel's, with nations in it
+  - L3094 no figure column of the table is narrower than its widest figure: none runs over its neighbour or ends away from its column's edge
+  - L3097 what the fit is worth: with a figure of
+  - L3100 a nation's page: its goods table, in the panel, has no column narrower than its widest figure either
 
 ## MoneyReformCheck.java - 169 labelled assertions
 
