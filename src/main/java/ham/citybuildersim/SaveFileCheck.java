@@ -427,6 +427,10 @@ public class SaveFileCheck {
                 .withPath(OTHER_PATH, 2_026_102_8L);
         data.setFounding(arden);
 
+        // ...and the moneys' own reform (CUR1): its switch, off, and the zeros each money has dropped.
+        data.setMoneysReform(false);
+        data.setMoneyZeros(java.util.Map.of("USD", 1, "ZWN", 17));
+
         GameFiles.Result wrote = data.saveGame(trip, 1);
         assertTrue("DataSave wrote itself", wrote.ok);
 
@@ -440,6 +444,8 @@ public class SaveFileCheck {
         assertEquals("household savings survived", read.getHouseholdSavings(), -2200.5);
         assertEquals("land survived", read.getLandOwned(), 4000000.0);
         assertEquals("tax rates survived", read.getPropertyTaxRate(), .015);
+        assertEquals("the moneys' reform switch survived, off", read.getMoneysReform(), Boolean.FALSE);
+        assertEquals("...and the zeros each money dropped", read.getMoneyZeros(), java.util.Map.of("USD", 1, "ZWN", 17));
         Founding readBack = read.getFounding(.02);
         assertEquals("the city's name survived", readBack.getCityName(), "Arden");
         assertEquals("...its money, all five of its names", readBack.getCurrency(), arden.getCurrency());
@@ -4490,6 +4496,7 @@ public class SaveFileCheck {
             named("the purchase harness counts field-site rebuilds, and the load rebuilds again after restoring landmass links", "landManager.unlinkedSiteRefreshes");
             named("the purchase harness counts hydro-site recounts, and the load recounts the restored land in one pass", "landManager.hydro.recounts");
             named("the reserve's price, struck again as a reserve is set (Game.setFarmlandReserve())", "economyManager.zoning.farmlandShare");
+            named("the money a screen's presses were drawn in: a loaded city is drawn afresh, nothing pressed before the load (REV-CUR1 delta 3, A)", "moneyEpoch");
         }
 
         /** The founding constants a load divides by the unit (seedConstants()) where the reform multiplied the live city's by its scale: a rounding step apart in a reformed city, at any month. */

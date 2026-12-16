@@ -65,6 +65,16 @@ public final class AuctionTally {
         if (probeForTest != null) probeForTest.accept(r);
     }
 
+    /**
+     * The faces counted, in the new unit (REV-CUR1 delta 3, C): left, a later sale added new money to old. The stop, the tail and
+     * the cover are yields and a ratio, and stay.
+     */
+    public void redenominate(double scale) {
+        faceSold *= scale;
+        faceAsked *= scale;
+        if (last != null) last = new Last(last.kind(), last.months(), last.stop(), last.tail(), last.cover(), last.sold() * scale, last.asked() * scale);
+    }
+
     /** Sales booked. */
     public int auctionSales() { return sales; }
 

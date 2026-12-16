@@ -974,11 +974,46 @@ public class ReplayCheck {
         followRulesChecks();
         followWindowChecks(rec);
         prefsChecks(rec);
+        reformChecks(b);
         System.out.printf("      sections 7, 8, 9 and 10 took %.1f s, %.1f s, %.1f s and %.1f s%n", (eightAt - sevenAt) / 1e9, (nineAt - eightAt) / 1e9,
                 (tenAt - nineAt) / 1e9, (System.nanoTime() - tenAt) / 1e9);
 
         System.out.printf("%n%s: %d failure(s)%n", ReplayCheck.class.getSimpleName(), fails);
         System.exit(fails == 0 ? 0 : 1);
+    }
+
+    /**
+     * A month recorded before a reform replays in its own unit (REV-CUR1 14): the recording's history is rebased by every reform
+     * after the month, its save not, so the copy's charts read the history put back in the save's unit. The last of the checks:
+     * the city reformed is no other section's.
+     */
+    static void reformChecks(Game city) throws Exception {
+        System.out.println("--- a month recorded before a reform replays in its own unit ---");
+        city.awaitSaves();
+        city.setRecording(true);
+        clockMonth(city);
+        city.awaitSaves();
+        int before = city.getMonth();
+        double cashBefore = city.getCash(), unitBefore = city.getDenomination().getUnit();
+        helper("fixture: the city reforms by ten between two recorded months", city.reformCurrencyForTest(10));
+        clockMonth(city);
+        // Stopped, the recording writes the history as it now stands (setRecording()), rebased by the reform.
+        city.setRecording(false);
+        city.awaitSaves();
+        Recording rec = Recording.at(city.recordingFolder());
+        helper("fixture: the recording's history is in the reformed unit", rec.history() != null
+                && rec.history().getUnit() == city.getDenomination().getUnit() && city.getDenomination().getUnit() == unitBefore * 10);
+        ReplayCity replay = new ReplayCity(rec);
+        String failure = replay.loadWhole(before);
+        helper("fixture: the month before the reform loads whole, in the old unit", failure == null
+                && replay.game().getDenomination().getUnit() == unitBefore && near(replay.game().getCash(), cashBefore, 1e-9));
+        double[] cash = replay.game().getHistorySave().aligned("cash");
+        double cent = .01 / unitBefore;
+        helper("...and its history's cash that month is the month's own, in the same unit, not the recording's rebased copy",
+                cash.length > 0 && Math.abs(cash[cash.length - 1] - cashBefore) <= cent + 1e-9 * Math.abs(cashBefore));
+        replay.showHistoryAt(before);
+        cash = replay.game().getHistorySave().aligned("cash");
+        helper("...and so is a quick step's", cash.length > 0 && Math.abs(cash[cash.length - 1] - cashBefore) <= cent + 1e-9 * Math.abs(cashBefore));
     }
 
     /** Two consecutive recorded months separated by a real land purchase; no other fixture's city is changed (CM2). */

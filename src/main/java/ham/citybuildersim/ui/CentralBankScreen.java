@@ -1219,7 +1219,7 @@ final class CentralBankScreen {
                                 + "the vault, and leaves M0 where it was.", null),
                 cardLine("The vault, at today's rate", m(cb.getVault()), null),
                 cardLine("...of it in money this bank made", m(cb.vaultInNewMoney()), Palette.TEXT_MUTED),
-                cardLine("The exchange rate", ui.financesScreen.perUsd(ledger.getExchangeRate()), null),
+                cardLine("The exchange rate", ui.financesScreen.perUsd(ui.game.getMoneyReform().shownLocalPerUsd(ledger.getExchangeRate())), null),
                 cardLine("Spent defending the currency, this month", m(cb.getDefendedThisMonth()), null),
                 cardLine("...since founding", m(cb.vaultSpent()), Palette.TEXT_MUTED,
                         "The local price of every dollar the defence has sold: the reason equity is lower than the assets it was "

@@ -63,7 +63,13 @@ package ham.citybuildersim;
  *
  * Jerus asked for it to unlock past a threshold and then be the player's
  * decision, which is also how it works in life: a currency reform is a
- * deliberate political act, announced, with a date. It never fires on its own.
+ * deliberate political act, announced, with a date. That was the rule until
+ * 2026-12-13, when he asked for the moneys to reform themselves as well
+ * (MoneyReform, CUR1: "every 150 years or something, if one keeps it enabled
+ * in settings, all the currencies including yours adjust"): at a shared date
+ * the city's money drops the whole powers of ten in its price index, through
+ * the same Game.reformCurrency() and in one step of any power of ten the
+ * ceiling allows. The button and its three factors stay the player's.
  *
  * @author Jerus
  */

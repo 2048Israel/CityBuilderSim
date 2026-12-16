@@ -862,7 +862,10 @@ public final class Pieces {
                 + Palette.words(size,
                         quiet ? Palette.TEXT_LABEL : Palette.TEXT_BODY)
                 + (picked ? " -fx-border-color: " + Palette.ACCENT + "; -fx-border-width: 0 0 2 0;" : ""));
-        Kept.give(chip.onMouseClickedProperty(), e -> act.run());
+        // A chip carries no money of its own: a chip that goes somewhere goes, whatever the money did since it was made (REV-CUR1 delta 5, 1).
+        // A sum it sets is stamped with its press as well as its draw (Kept.pressedIn()), so one pressed before a reform is dropped with the line.
+        Kept.armed(chip);
+        Kept.give(chip.onMouseClickedProperty(), e -> Kept.letGo(chip, act));
         return chip;
     }
 
@@ -1954,7 +1957,8 @@ public final class Pieces {
         go.setMaxWidth(Double.MAX_VALUE);
         go.setStyle(Palette.words(Palette.SIZE_LABEL, "white")
                 + " -fx-background-color: " + Palette.CONFIRM + ";");
-        Kept.give(go.onActionProperty(), e -> issue.run());
+        Kept.armed(go);
+        Kept.give(go.onActionProperty(), e -> Kept.letGo(go, issue));   // the issue as its press lets go (Kept, THE PRESS)
         return offerCard(name, info, quote, baseline, rate, tone, ending, go, written);
     }
 
@@ -3322,9 +3326,11 @@ public final class Pieces {
         Kept.give(l.onMouseEnteredProperty(), e -> l.setStyle(over));
         Kept.give(l.onMouseExitedProperty(), e -> l.setStyle(rest));
         // Set, not added: a kept door is handed back with none (Kept), and the click is this draw's.
+        // A door goes whatever the money did; a sum it carries is stamped with its press (Kept, THE PRESS).
+        Kept.armed(l);
         Kept.give(l.onMouseClickedProperty(), e -> {
             e.consume();
-            go.run();
+            Kept.letGo(l, go);
         });
         return l;
     }
@@ -5406,11 +5412,12 @@ public final class Pieces {
             setPickOnBounds(true);
             hoverProperty().addListener((o, was, is) -> dress());
             pressedProperty().addListener((o, was, is) -> dress());
+            Kept.armed(this);
             // One press a click: the second click of a double-click is not a second press.
             addEventHandler(javafx.scene.input.MouseEvent.MOUSE_CLICKED, e -> {
                 e.consume();
                 if (e.getButton() != javafx.scene.input.MouseButton.PRIMARY || e.getClickCount() > 1) return;
-                if (this.go != null) this.go.run();
+                if (this.go != null) Kept.letGo(this, this.go);   // as its press lets go (Kept, THE PRESS)
             });
             show(press);
         }
@@ -5427,7 +5434,7 @@ public final class Pieces {
                 this.tall = tall;
                 requestLayout();
             }
-            this.go = go;
+            Kept.whenLetGo(this, GO, () -> this.go = go);   // a press on it runs the go it found (Kept, THE PRESS)
             Kept.give(cursorProperty(), javafx.scene.Cursor.HAND);
             show(press);
         }
@@ -5462,7 +5469,10 @@ public final class Pieces {
         public Press press() { return press; }
 
         /** What a press does from now on. */
-        public void onPress(Runnable go) { this.go = go; }
+        public void onPress(Runnable go) { Kept.whenLetGo(this, GO, () -> this.go = go); }
+
+        /** What a held button's go waits under while its press lasts (Kept.whenLetGo()). */
+        private static final String GO = "pieces.actionButton.go";
 
         private void dress() {
             boolean over = isHover(), down = isPressed();
@@ -5555,9 +5565,11 @@ public final class Pieces {
             pill.pressedProperty().addListener((o, was, is) -> dressDoor(pill));
         }
         // Set, not added: a kept pill is handed back with no handler, and given this draw's go.
+        // It goes whatever the money did; a sum it carries is stamped with its press (Kept, THE PRESS).
+        Kept.armed(pill);
         Kept.give(pill.onMouseClickedProperty(), e -> {
             e.consume();
-            if (e.getButton() == javafx.scene.input.MouseButton.PRIMARY && e.getClickCount() == 1) go.run();
+            if (e.getButton() == javafx.scene.input.MouseButton.PRIMARY && e.getClickCount() == 1) Kept.letGo(pill, go);
         });
         return pill;
     }

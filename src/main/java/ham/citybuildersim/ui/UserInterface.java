@@ -180,6 +180,12 @@ public class UserInterface extends Application {
      * game behind it. Rather than a setter that exists only for the test, the
      * dependency is stated: this window shows THAT city.
      */
+    // The window's money, for the presses its controls take (Kept, THE PRESS; REV-CUR1 delta 5): this window, handed to Kept as it is made
+    // and at each draw, so the presses read the window on show; Kept holds it weakly, so a window closed is let go.
+    {
+        Kept.money(this);
+    }
+
     public UserInterface() {
         this.launched = true;       // JavaFX's own, at a player's launch (CityBuilderSim.main): the one that opens on the launch note (LN1)
     }
@@ -193,6 +199,7 @@ public class UserInterface extends Application {
         this.game = game;
         this.launched = launched;
         if (game != null) Currency.use(game.getCurrency());   // FM1: the static formatters write this city's sign
+        if (game != null) draftUnits = unitsOf(game);   // (REV-CUR1 13) the units the first draft is typed in
     }
 
     /**
@@ -1316,6 +1323,9 @@ public class UserInterface extends Application {
      * held or settled, since the page is not replaced.
      */
     private void clearMenu(String screen, Runnable again, boolean keepPage) {
+        // Every draw reads the units first (REV-CUR1 delta 3, A): a page drawn after a reform by any other way than the clock's left
+        // the drafts' units stale, and the next redraw dropped a draft typed in the new money.
+        dropDraftsIfUnitsMoved();
         // See receiptPulse: an animation on a node that is about to be thrown
         // away keeps running forever otherwise.
         if (receiptPulse != null) {
@@ -1561,7 +1571,74 @@ public class UserInterface extends Application {
      * one tab (the staged-lever slider is on Policy and on Services) and
      * cannot know which screen to redraw by name.
      */
-    void redraw() { redrawScreen.run(); }
+    void redraw() {
+        Kept.money(this);
+        dropDraftsIfUnitsMoved();
+        redrawScreen.run();
+    }
+
+    /** The units the drafts were typed in: the city money's unit and the zeros of the eight moneys it deals in (another nation's drop moves no draft); null until a game has been seen. */
+    private String draftUnits;
+
+    private static String unitsOf(Game g) { return g.getDenomination().getUnit() + "|" + MoneyReform.dealtIn(g.getMoneyReform().zeros()); }
+
+    /** Money typed and not yet sent (Borrow, Trade, Policy, the fund's transfer, ticket and loans, a buyback's face) is cleared when a reform has moved the units under it, never to be sent in the new one (REV-CUR1 13, delta 2 4); true when it was. A reform aborts all input in flight first (Kept, THE REFORM; delta 6, A), and one line says what was reset; true after any reform too. */
+    boolean dropDraftsIfUnitsMoved() {
+        // Every draw passes here: the presses read this window's city from now on, not the last window made (another city's
+        // epoch stamped this one's drafts, and the next draw dropped them: KeptCheck's benches, delta 7).
+        Kept.money(this);
+        if (game == null) return false;
+        boolean reformed = Kept.reformed();
+        String units = unitsOf(game);
+        boolean moved = draftUnits != null && !units.equals(draftUnits);
+        draftUnits = units;
+        if (!moved) {   // a reform always moves the units: the city's unit, or a dealt-in money's zeros (MoneyReform.touchesTheCity())
+            dropStaleDrafts();
+            return reformed;
+        }
+        FinancesScreen f = financesScreen;
+        boolean typed = f.borrowAsk.amount() != 0 || f.askTyped != null && !f.askTyped.isBlank() || f.fundAsk.amount() != 0 || !f.closeFace.text().isBlank()
+                || !f.closeMaxText.isBlank() || f.fundScreen.amount.amount() != 0 || f.fundScreen.loansAmount.amount() != 0 || tradeScreen.tradeExchange.amount() != 0
+                || policyScreen.policyStaged.keySet().stream().anyMatch(k -> !"reform".equals(k));   // Policy's proposal, its review in the tray, goes with them: the reform's own factor aside
+        financesScreen.borrowAsk = ham.citybuildersim.MoneyDraft.NONE;
+        financesScreen.askTyped = null;
+        financesScreen.askRefused = null;
+        financesScreen.fundAsk = ham.citybuildersim.MoneyDraft.NONE;
+        financesScreen.closeFace = FinancesScreen.FaceDraft.NONE;
+        financesScreen.closeMaxText = "";
+        financesScreen.fundScreen.amount = ham.citybuildersim.MoneyDraft.NONE;
+        financesScreen.fundScreen.review = false;   // the order it reviewed is gone with it (REV-CUR1 delta 4, 5)
+        financesScreen.fundScreen.loansAmount = ham.citybuildersim.MoneyDraft.NONE;
+        tradeScreen.tradeExchange = ham.citybuildersim.MoneyDraft.NONE;
+        policyScreen.dropProposal();
+        Kept.unitsMoved();   // ...and the boxes showing them, focused ones too (REV-CUR1 delta 3, A)
+        // One line says the amounts were reset, where any were typed or under the hand.
+        if (reformed && (typed || Kept.foundInFlight())) game.moneyRefused();
+        return true;
+    }
+
+    /**
+     * A sum put back after the units moved - by a press held across the reform and let go on the page drawn before it, a preset, a step,
+     * a door or a toggle (REV-CUR1 delta 4, 3 and 4) - is of the old money (MoneyDraft): dropped, with the inbox's one line, before a page
+     * shows it or a press sends it.
+     */
+    private void dropStaleDrafts() {
+        FinancesScreen f = financesScreen;
+        if (!game.current(f.borrowAsk)) {
+            f.borrowAsk = ham.citybuildersim.MoneyDraft.NONE;
+            f.askTyped = null;
+            f.askRefused = null;
+        }
+        if (!game.current(f.fundAsk)) f.fundAsk = ham.citybuildersim.MoneyDraft.NONE;
+        if (!game.current(new ham.citybuildersim.MoneyDraft(f.closeFace.text().isBlank() ? 0 : 1, f.closeFace.epoch()))) f.closeFace = FinancesScreen.FaceDraft.NONE;
+        if (!game.current(f.fundScreen.amount)) {
+            f.fundScreen.amount = ham.citybuildersim.MoneyDraft.NONE;
+            f.fundScreen.review = false;
+        }
+        if (!game.current(f.fundScreen.loansAmount)) f.fundScreen.loansAmount = ham.citybuildersim.MoneyDraft.NONE;
+        if (!game.current(tradeScreen.tradeExchange)) tradeScreen.tradeExchange = ham.citybuildersim.MoneyDraft.NONE;
+        policyScreen.dropStale();
+    }
 
     /** How the screen on show is drawn again (clearMenu's `again`): what the tour puts back when it ends (TOUR1), as Continue puts back the screen Esc was pressed on. */
     Runnable screenAgain() { return redrawScreen; }
@@ -2513,7 +2590,7 @@ public class UserInterface extends Application {
         /* --------------- RATE and the currency: the price of money --------------- */
         DebtManager market = game.getDebtManager();
         ForeignAccounts fx = game.getForeignAccounts();
-        double rate = fx.getRate();
+        double rate = game.getMoneyReform().shownLocalPerUsd(fx.getRate());
         String here = game.getCurrency().symbol();
         String perDollar = game.getCurrency().write(rate < .1 ? fxRate(rate) : String.format("%,.2f", rate));
         out.add(new Headline("POLICY RATE · " + here, Palette.MONEY, pct2(market.getPolicyRate()), Palette.TEXT_HEAD,
@@ -2690,8 +2767,8 @@ public class UserInterface extends Application {
         boolean noBank = lender.getBranches() <= 0;
         boolean unopened = noBank && game.getBankBranchesStanding() > 0; // PT1: standing, not yet opened by a month
         boolean bankFailed = !noBank && lender.isInsolvent();
-        double oneLocal = fx.toUsd(1);
-        double rate = fx.getRate();
+        double oneLocal = game.getMoneyReform().shownUsd(fx.toUsd(1));
+        double rate = game.getMoneyReform().shownLocalPerUsd(fx.getRate());
         return String.format(
                 "Central bank %s - the policy rate: your dial, and the floor under every rate in the city.%n"
                 + "Bank %s - its prime, what it lends a business at before that business's own spread.%n"
@@ -2714,7 +2791,7 @@ public class UserInterface extends Application {
                         : oneLocal * 100 >= .01
                         ? city.write("1") + " = " + Currency.FOREIGN_CENT_SYMBOL + String.format("%.2f", oneLocal * 100)
                         : Currency.FOREIGN_CENT_SYMBOL + "1 = " + city.write(String.format("%,.0f", 1 / (oneLocal * 100))),
-                city.write(String.format("%.2f", fx.getParity())),
+                city.write(String.format("%.2f", game.getMoneyReform().shownLocalPerUsd(fx.getParity()))),
                 Math.abs(fx.deviationFromParity()) * 100 < .5 ? "at parity"
                         : String.format("%.0f%% %s than it", Math.abs(fx.deviationFromParity()) * 100,
                                 fx.deviationFromParity() > 0 ? "weaker" : "stronger"));
@@ -4267,6 +4344,7 @@ public class UserInterface extends Application {
         pace.stopped();
         receiptSeen = 0;
         inboxExpanded = "";
+        draftUnits = unitsOf(game);   // (REV-CUR1 delta 3, A) the new city's units, as a new window takes them: no move from the last city's
         landScreen.leaveCity();
         peopleScreen.leaveCity();
         historyScreen.leaveCity();
@@ -4690,6 +4768,16 @@ public class UserInterface extends Application {
                     prefs.save(game.getGameFiles());
                     showSettingsMenu();
                 }));
+
+        // The moneys' own reform (CUR1, Jerus 2026-12-13): on by default, kept with the city.
+        column.getChildren().add(statementHead("The money"));
+        column.getChildren().add(toggleRow("Moneys reform themselves",
+                game.getMoneyReform().isOn(),
+                "Every " + ham.citybuildersim.MoneyReform.EVERY_YEARS + " years from the founding, your money and "
+                + "every nation's drop the zeros their prices have gained, all on the same date, so the "
+                + "charts keep their size. Only the units change. Off: nothing happens by itself, and "
+                + "your own reform button stays as it is either way. Kept with the city.",
+                () -> { game.getMoneyReform().setOn(!game.getMoneyReform().isOn()); showSettingsMenu(); }));
 
         column.getChildren().add(statementHead("What the city prints"));
         column.getChildren().add(toggleRow("Graphs", game.isGraphsEnabled(),
@@ -5478,9 +5566,9 @@ public class UserInterface extends Application {
         if (frame != null) frame.ticket.open();
     }
 
-    /** Finances' Borrow, At home, opened on a whole ask taken (UX16): Build's funding page's "More ways to borrow", the gap filled in as a bond's sale that raises it. */
-    public void openBorrowFor(ham.citybuildersim.Borrowing.Ask ask) {
-        financesScreen.borrowScreen.askFor(ask);
+    /** Finances' Borrow, At home, opened on a whole ask taken (UX16): Build's funding page's "More ways to borrow", the gap filled in as a bond's sale that raises it. `epoch` is the money the gap was worked out in. */
+    public void openBorrowFor(ham.citybuildersim.Borrowing.Ask ask, int epoch) {
+        financesScreen.borrowScreen.askFor(ask, epoch);
         financesScreen.open("Borrow", "At home", null);
     }
 
@@ -7059,6 +7147,12 @@ public class UserInterface extends Application {
                     return stopIfSomethingHappened() | stopAtTheCap();
                 });
                 if (landed > 0) redrawPending = true;
+                // (REV-CUR1 13) A month that moved the units clears the money typed and draws at once, never leaving it on show; a held press
+                // too, since the reform aborted it (Kept, THE REFORM; delta 6, A): a box under the hand shows the new money before a key reaches it.
+                if (landed > 0 && !capToShow && dropDraftsIfUnitsMoved()) {
+                    redrawPending = false;
+                    drawPaced();
+                }
                 // (CAP1) The month that reached the cap is drawn by the closing screen's way back, not here: the screen is up first.
                 if (capToShow) {
                     capToShow = false;
@@ -7097,6 +7191,7 @@ public class UserInterface extends Application {
 
     /** The clock's redraw of the open screen: begun for the pace, which takes its cost when the layout pass after it is done. */
     private void drawPaced() {
+        dropDraftsIfUnitsMoved();
         pace.redrawStarted();
         redrawScreen.run();
     }

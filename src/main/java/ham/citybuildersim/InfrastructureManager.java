@@ -622,6 +622,18 @@ public class InfrastructureManager {
     public void redenominateFuel(double scale) { fuelPerJourney *= scale; }
 
     /**
+     * ...and the dial as the month was told it (CUR1), which is money in today's unit: the policy's own was
+     * divided (TaxPolicy.redenominate()) and the unit raised (setFareUnit()), but this copy waited for the
+     * month's re-telling (Game, 6d), so every rider counted before it read the fare times the reform - a
+     * month of fewer riders, a different city, in every reform (HCT2's residual; the big city of 2050 parted
+     * by 0.4% of its output in that month). Divided here, the same real fare until 6d tells it again.
+     */
+    public void redenominateFare(double scale) { fareDial *= scale; }
+
+    /** The dial as the month was told it, in today's unit: times getFareUnit() it is founding money, the same real fare across a reform (DenominationCheck). */
+    double getFareDial() { return fareDial; }
+
+    /**
      * The share of a cell that chooses transit, driving at one cost and
      * riding at the other: 1/2 at equal costs, 1 at a ride of half the drive
      * or less, 0 at twice it or more, the straight line in

@@ -713,6 +713,13 @@ public final class AutoBuilder {
     /** monthPaid() at each of the last PAID_MONTHS passes, oldest first: saved (0.7.104; the budget's revenue under "recent" until then, which nothing reads now). */
     private final List<Double> paidMonths = new ArrayList<>();
 
+    /** The mean of the months paid() weighs the month against; 0 before a pass has recorded one (AutoBuildCheck 12). */
+    double paidYear() {
+        double sum = 0;
+        for (double r : paidMonths) sum += r;
+        return paidMonths.isEmpty() ? 0 : sum / paidMonths.size();
+    }
+
     /** What a pass records first: this month's monthPaid(), the oldest dropped past PAID_MONTHS. */
     void remember(Game game) {
         paidMonths.add(monthPaid(game));
@@ -3619,6 +3626,17 @@ public final class AutoBuilder {
             h.paid *= scale;
             h.costs *= scale;
             h.prevented *= scale;
+        }
+        // ...and the payback's year of what a resident pays (CUR1's trace): left in the old money, paid()'s lesser of the month
+        // and the year read the month alone for a year after a reform, and the twins took different works the month after.
+        paidMonths.replaceAll(r -> r * scale);
+        // ...and its totals, read in one unit.
+        spent *= scale;  borrowed *= scale;  landSpent *= scale;
+        // ...and its log, which the Build screen writes in today's money (REV-CUR1 delta 2, 7).
+        for (Entry e : log) {
+            e.cost *= scale;
+            e.borrowed *= scale;
+            e.landCost *= scale;
         }
     }
 
