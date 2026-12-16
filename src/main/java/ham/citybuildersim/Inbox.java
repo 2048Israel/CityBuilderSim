@@ -553,29 +553,173 @@ public class Inbox {
 
     /**
      * An autosave that could not be written whole (UP6, LB3-S), a condition notice keyed "autosave": the save failed, or it landed
-     * beside a history that could not be written (the slot then holds the new save and an older history). A whole result settles
-     * the one standing. Told on the writer's report, not in takeMonth(): Game.reportSaves() hands it each autosave's result.
+     * beside a history that could not be written (an older history may remain, or there may be none). A refused attempt which
+     * changed no files is a separate condition, so it cannot erase an older partial
+     * warning. Only a verified full disk pair settles a warning. Told on the writer's report, not in takeMonth().
      */
     public void autosaveWritten(int month, GameFiles.Result result) {
+        autosaveWritten(month, result, false);
+    }
+
+    public void autosaveWritten(int month, GameFiles.Result result, boolean verifiedPair) {
+        autosaveWritten(month, result, verifiedPair, null);
+    }
+
+    /** A writer report refreshes or settles only warnings about its own actual target and founding city. */
+    void autosaveWritten(int month, GameFiles.Result result, boolean verifiedPair, Notice.SaveContext context) {
+        if (result.whole()) {
+            if (verifiedPair) settleSaveWarnings(month, context, GameFiles.AUTOSAVE_SLOT);
+            return;
+        }
         String title;
         List<String> body;
+        if (!result.ok && result.unchanged) {
+            title = "The autosave could not be written";
+            body = wrapped("Month " + month + "'s autosave could not be written: " + result.error
+                    + ". This attempt changed no files. The next autosave tries again.", BODY_COLUMNS);
+            takeSaveWarning(month, "autosave-attempt", title, body, context);
+            return;
+        }
         if (!result.ok) {
             title = "The autosave could not be written";
             body = wrapped("Month " + month + "'s autosave could not be written: " + result.error
                     + ". The save and its history may be from different months: the history is written even if the save fails. "
                     + "Check there is free disk space; the next autosave tries again.",
                     BODY_COLUMNS);
-        } else if (result.historyError != null) {
+        } else {
             title = "The autosave's history could not be written";
             body = wrapped("Month " + month + "'s autosave was written, but its history could not be: " + result.historyError
-                    + ". The autosave holds this month beside an older history; the save that history belongs to is kept beside it as "
-                    + result.file.getFileName() + ".bak. The next autosave tries again.",
+                    + ". The saved city and history may be from different months. The next autosave tries again.",
                     BODY_COLUMNS);
-        } else {
-            title = "";
-            body = new ArrayList<>();
         }
-        take(null, month, "autosave", !result.whole(), title, body);
+        takeSaveWarning(month, "autosave", title, body, context);
+    }
+
+    /** Avoid a full locked disk read when the completed job cannot settle any standing subject. */
+    boolean needsSaveProof(Notice.SaveContext context, int slot) {
+        for (Notice notice : notices) if (!notice.isResolved() && saveWarning(notice)
+                && notice.repairedBy(context, slot)) return true;
+        return false;
+    }
+
+    private static boolean saveWarning(Notice notice) {
+        return java.util.Set.of("autosave", "autosave-attempt", "saved-history").contains(notice.getKey());
+    }
+
+    /** Multiple destinations retain separate live stories even though Alerts asks for one representative key. */
+    private void takeSaveWarning(int month, String key, String title, List<String> body, Notice.SaveContext context) {
+        for (int i = notices.size() - 1; i >= 0; i--) {
+            Notice notice = notices.get(i);
+            if (!notice.isResolved() && notice.getKey().equals(key) && java.util.Objects.equals(context, notice.saveContext())) {
+                notice.refresh(title, body);
+                return;
+            }
+        }
+        notices.add(new Notice(key, title, body, month, context));
+    }
+
+    /** Optional graph availability belongs to one source pair and cannot settle a failed city write. */
+    void historyAvailability(GameFiles files, int slot, DataSave city, boolean unavailable, String detail) {
+        Notice.SaveContext context = Notice.SaveContext.of(files.saveFile(slot), city.getCityId());
+        String key = "saved-history-unavailable";
+        if (unavailable) takeSaveWarning(city.getMonth(), key, "History is not available", List.of(detail), context);
+        else for (Notice notice : notices)
+            if (!notice.isResolved() && notice.getKey().equals(key) && context.equals(notice.saveContext()))
+                notice.markResolved(city.getMonth());
+    }
+
+    /** Availability is independent of successful current publication and never invents a history write failure. */
+    void optionalAvailability(int month, List<OptionalReads.Issue> issues, Notice.SaveContext context) {
+        if (issues.isEmpty()) return;
+        boolean backup = issues.stream().anyMatch(issue -> issue.purpose().contains("backup"));
+        boolean map = !backup && issues.stream().anyMatch(issue -> issue.purpose().equals("saved map"));
+        String key = backup ? "saved-backup-unavailable" : map ? "saved-map-unavailable" : "saved-optional-graphs-unavailable";
+        String subject = backup ? "The backup" : map ? "The saved map" : "Some saved graphs";
+        int count = 0, first = -1;
+        boolean existing = false;
+        for (int i = 0; i < notices.size(); i++) {
+            Notice notice = notices.get(i);
+            if (!java.util.Set.of("saved-backup-unavailable", "saved-optional-graphs-unavailable", "saved-map-unavailable").contains(notice.getKey())) continue;
+            if (first < 0) first = i;
+            count++;
+            existing |= notice.getKey().equals(key) && !notice.isResolved() && java.util.Objects.equals(context, notice.saveContext());
+        }
+        if (!existing && count >= 16) notices.remove(first);
+        takeSaveWarning(month, key, backup ? "Backup is not available" : map ? "Saved map is not available" : "History is not available",
+                wrapped(subject + " could not be read and was left unchanged.", BODY_COLUMNS), context);
+    }
+
+    /** A verified complete source pair settles every matching failure, leaving every other story unchanged. */
+    private void settleSaveWarnings(int month, Notice.SaveContext context, int slot) {
+        for (Notice notice : notices) if (!notice.isResolved() && saveWarning(notice)
+                && notice.repairedBy(context, slot)) notice.markResolved(month);
+    }
+
+    /** Only a full source-pair read can clear a failed save; a graph reload can only raise a warning. */
+    boolean savedPairLoaded(int slot, int cityMonth, String cityId, String cityToken, HistorySave history,
+                            boolean historyAvailable, boolean fullPair) {
+        return savedPairLoaded(slot, cityMonth, cityId, cityToken, history == null ? null : SavedHistory.of(history),
+                historyAvailable && history != null && !history.isUntrusted(), fullPair, false);
+    }
+
+    boolean savedPairLoaded(int slot, int cityMonth, String cityId, String cityToken, SavedHistory.Metadata history,
+                            boolean historyAvailable, boolean fullPair, boolean legacyAdopted) {
+        return savedPairLoaded(slot, cityMonth, cityId, null, cityToken, history,
+                historyAvailable, fullPair, legacyAdopted, null);
+    }
+
+    /** Original source metadata survives an active fork; its timeline alone decides whether the disk pair matches. */
+    boolean savedPairLoaded(GameFiles files, int slot, DataSave sourceCity, SavedHistory.Metadata history,
+                            boolean historyAvailable, boolean fullPair, boolean legacyAdopted) {
+        String owner = sourceCity.getCityId() == null ? sourceCity.legacyCityId() : sourceCity.getCityId();
+        return savedPairLoaded(slot, sourceCity.getMonth(), sourceCity.getCityId(), sourceCity.getTimelineId(),
+                sourceCity.getSavePairToken(), history, historyAvailable, fullPair, legacyAdopted,
+                Notice.SaveContext.of(files.saveFile(slot), owner));
+    }
+
+    private boolean savedPairLoaded(int slot, int cityMonth, String cityId, String timelineId, String cityToken,
+                            SavedHistory.Metadata history, boolean historyAvailable, boolean fullPair,
+                            boolean legacyAdopted, Notice.SaveContext context) {
+        // A graph-only read cannot replace facts reported by an unresolved write of this pair.
+        if (!fullPair && needsSaveProof(context, slot)) return false;
+        Integer historyMonth = null;
+        if (historyAvailable && history != null) {
+            // A readable founding history has no recorded months yet; missing or damaged history proves nothing.
+            historyMonth = history.lastMonth;
+            if (history.axis && historyMonth == null && cityMonth == Game.FOUNDING_MONTH) historyMonth = Game.FOUNDING_MONTH;
+        }
+        boolean validAxis = historyAvailable && history != null && history.endsAt(cityMonth) && !history.aheadOf(cityMonth);
+        boolean owned = history != null && SavedTimeline.same(cityId, timelineId, cityToken,
+                history.cityId, history.timelineId, history.pairToken);
+        boolean proven = validAxis && cityToken != null && cityToken.equals(history.pairToken) && owned;
+        if (fullPair && legacyAdopted && validAxis && cityToken == null && history.pairToken == null) return true;
+        if (!fullPair && validAxis && owned) return true;
+        boolean trusted = fullPair && proven;
+        String label = GameFiles.slotLabel(slot);
+        String title = historyMonth == null ? label + " has no history available" : label + "'s city and history differ";
+        String detail;
+        if (historyAvailable && history != null && !history.ordered)
+            detail = ". The history's recorded months are not in increasing order."
+                    + " The original is kept before any overwrite.";
+        else if (historyMonth == null)
+            detail = "; no history available. The saved history is missing, unreadable, or has no recorded months.";
+        else if (!owned)
+            detail = ". This history could not be confirmed as this city's."
+                    + " The original is kept before any overwrite.";
+        else if (history.aheadOf(cityMonth))
+            detail = ". The history extends past the saved city; only observations through the city's month are used."
+                    + " The original is kept before any overwrite.";
+        else if (historyMonth != cityMonth)
+            detail = ". The saved city and history are from different months.";
+        else if (cityToken != null || history.pairToken != null)
+            detail = ". The saved city and history could not be confirmed as the same written pair.";
+        else
+            detail = ". A recorded save failure cannot be cleared from matching month numbers alone.";
+        List<String> body = wrapped(label + ": city month " + cityMonth
+                + (historyMonth == null ? "" : ", history month " + historyMonth) + detail, BODY_COLUMNS);
+        if (trusted) settleSaveWarnings(cityMonth, context, slot);
+        else takeSaveWarning(cityMonth, slot == GameFiles.AUTOSAVE_SLOT ? "autosave" : "saved-history", title, body, context);
+        return trusted;
     }
 
     /**
@@ -705,7 +849,7 @@ public class Inbox {
 
     /** What the window's toasts remember a notice by: its key and the month it was raised (PT1: here, where a harness can hold it). */
     public static String toastKey(Notice n) {
-        return n.getKey() + "@" + n.getRaised();
+        return n.getKey() + "@" + n.getRaised() + (n.saveContext() == null ? "" : "@" + n.saveContext());
     }
 
     /**

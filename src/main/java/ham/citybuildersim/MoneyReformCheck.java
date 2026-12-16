@@ -2408,6 +2408,9 @@ public class MoneyReformCheck {
             TreasuryFund.getTransfersThisYear()double TreasuryFund.getWarrantSharesTaken()double TreasuryFund.getWarrantsBoughtBack()double
             TreasuryFund.getWithdrawal()double TreasuryFund.getWithdrawalSteps()int TreasuryFund.handReserve()double
             TreasuryFund.isOfferPending()boolean TreasuryFund.paysWhatItEarns()boolean TreasuryFund.stepsFor(double)int
+            = read: saved graph identity metadata or separate immutable earlier observations; accepted model money does not move
+            Game.savedTimeline()SavedTimeline.Context Game.earlierHistoryCount()int Game.earlierHistoryLabel(int)java.lang.String
+            Game.hasEarlierHistory()boolean Game.loadEarlierHistory(int)HistorySave
             = read: a quote, a preview or a test: what a press would raise, cost or do, worked out; nothing done
             Bank.feeCover()double Borrowing.abroad(Game)Borrowing.Choice Borrowing.asking(Game,Borrowing.Ask,Borrowing.Preset)double
             Borrowing.auctionKind(java.lang.String)Auction.Kind Borrowing.callable(Borrowing.Ask)Borrowing.Choice
@@ -2547,7 +2550,7 @@ public class MoneyReformCheck {
             Game.<init>(GameFiles,Founding)void : LongPlaytest
             Game.autosave(java.lang.String)void : ui/UiProbe
             Game.autosaveStatus()java.lang.String : ui/UserInterface
-            Game.awaitSaves()void : LongPlaytest ui/ReplayMoveProbe ui/UiProbe ui/UserInterface
+            Game.awaitSaves()void : CpiCoverageFinding HistoryInstallFailure LongPlaytest ui/ReplayMoveProbe ui/UiProbe ui/UserInterface
             Game.keepReplayMap()Game.ReplayMap : ReplayCity
             Game.licenceFeesForSave()java.util.Map : RecipeChanges
             Game.loadGame(int)void : LongPlaytest ui/PagePictures
@@ -2558,15 +2561,18 @@ public class MoneyReformCheck {
             Game.prepareSaveForChecks(int,java.lang.String)SaveWriter.Job : KeptPaperFixture
             Game.recordingFolder()java.nio.file.Path : ui/InputRecorder ui/LaunchNoteBench ui/MapBench ui/ReplayMode ui/ReplayMoveProbe
             Game.reformCurrencyForTest(double)boolean : CpiCoverageFinding
-            Game.replayHistory(HistorySave)void : ReplayCity
+            Game.replayHistory(HistorySave,int)void : ReplayCity
+            Game.replayHistory(HistorySave,int,java.lang.String)void : ReplayCity
             Game.replayMap(Game.ReplayMap)boolean : ReplayCity
             Game.replayMap(byte[],int)boolean : ReplayCity
+            Game.replayWriteAuthority(java.nio.file.Path)void : ReplayCity
             Game.restoreLicenceFees(java.util.Map)void : LicenceFees RecipeChanges
             Game.resumeGame()void : ui/UserInterface
             Game.run()void : LongPlaytest ShadowBasket
             Game.saveForClose()void : ui/UserInterface
+            Game.saveForQuit()void : HistoryInstallFailure
             Game.saveGame(int)GameFiles.Result : LongPlaytest
-            Game.saveGame(int,java.lang.String)GameFiles.Result : CpiCoverageFinding LongPlaytest ui/KeptBench ui/UiProbe
+            Game.saveGame(int,java.lang.String)GameFiles.Result : CpiCoverageFinding HistoryInstallFailure LongPlaytest ui/KeptBench ui/UiProbe
             Game.saveInBackground(int,java.lang.String,java.util.function.Consumer)void : ui/UserInterface
             Game.simulateMonths(int)int : CpiCoverageFinding CpiReferenceFinding LongPlaytest ShadowBasket ui/BorrowBench ui/UserInterface
             Game.toggleNextMonth()void : LongPlaytest ui/BooksBench ui/ConstructionBench ui/FirstHourBench ui/FrameBench ui/MapWaitBench ui/MoneyBench ui/OpeningBench ui/PagePictures ui/PolicyBench ui/SteadyBench ui/UiProbe ui/UserInterface
@@ -2678,6 +2684,7 @@ public class MoneyReformCheck {
             TreasuryFund.takeHandOrders(boolean)java.util.List : BondMarket
             TreasuryFund.takePackageOrder(LoanPackage.Kind,double)double : LoanPackage
             = bare: a field that is not final: a check's probe, set by its fixture or handed on by the bond market
+            Game.historyRecordProbeForTest=java.util.function.IntConsumer : HistorySave
             Game.settleProbeForTest=java.util.function.Consumer : KeptPaperFixture
             OrderBook.probe=OrderBook.Probe : BondMarket
             """;

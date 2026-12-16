@@ -11,7 +11,7 @@
 
 **Uses:** [Debt](Debt.md) (9), [Game](Game.md) (8), [TaxPolicy](TaxPolicy.md) (3), [PolicyPreview](PolicyPreview.md) (3), [HistorySave](HistorySave.md) (1), [NationalAccounts](NationalAccounts.md) (1), [BudgetLines](BudgetLines.md) (1), [EconomyManager](EconomyManager.md) (1), [Buyback](Buyback.md) (1)
 
-**Used by (11):** [Alerts](Alerts.md), [AlertsCheck](AlertsCheck.md), [FirstHourCheck](FirstHourCheck.md), [FundCheck](FundCheck.md), [GovernmentPlayer](GovernmentPlayer.md), [GovernmentPlayerCheck](GovernmentPlayerCheck.md), [GovernmentScreen](GovernmentScreen.md), [GovernmentViewCheck](GovernmentViewCheck.md), [Inbox](Inbox.md), [InboxCheck](InboxCheck.md), [KeptCheck](KeptCheck.md)
+**Used by (12):** [Alerts](Alerts.md), [AlertsCheck](AlertsCheck.md), [FirstHourCheck](FirstHourCheck.md), [FundCheck](FundCheck.md), [GovernmentPlayer](GovernmentPlayer.md), [GovernmentPlayerCheck](GovernmentPlayerCheck.md), [GovernmentScreen](GovernmentScreen.md), [GovernmentViewCheck](GovernmentViewCheck.md), [Inbox](Inbox.md), [InboxCheck](InboxCheck.md), [KeptCheck](KeptCheck.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md)
 
 ## Enum constants
 

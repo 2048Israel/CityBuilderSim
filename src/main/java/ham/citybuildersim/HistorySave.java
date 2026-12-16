@@ -95,6 +95,16 @@ public class HistorySave {
        ------------------------------------------------------------------ */
     private List<Integer> month = new ArrayList<>();
 
+    /** The city/history write this snapshot belongs to (SAVE1); absent in legacy files. */
+    private String savePairToken;
+    /** The founded city whose observations these are; absent in legacy files. */
+    private String cityId;
+    private String timelineId;
+    private Map<String, Integer> timelineAncestors;
+
+    /** A restored history whose ownership or ordering failed validation; catching up cannot repair it. */
+    private transient boolean untrusted;
+
     /**
      * How many months each folded year holds, oldest first (0.7.55): the
      * first foldedMonths.size() entries of the axis, and of every series
@@ -777,6 +787,22 @@ public class HistorySave {
     public void recordMonth(Game game) {
 
         settle();
+        if (untrusted) return;
+        int incoming = game.getMonth();
+        if (month == null || (!month.isEmpty() && month.get(month.size() - 1) == null)) {
+            untrusted = true;
+            return;
+        }
+        if (!month.isEmpty()) {
+            int last = month.get(month.size() - 1);
+            if (last > incoming) return;
+            if (last == incoming) {
+                // Refresh this month's figures without duplicating its axis point or dropping finished partner years.
+                List<PartnerTrade.Table> years = tradeByPartner;
+                restoreFrom(cutAt(incoming - 1));
+                tradeByPartner = years;
+            }
+        }
         unit = game.getDenomination().getUnit();
         EconomyManager economy = game.getEconomyManager();
         NationalAccounts accounts = economy.getNationalAccounts();
@@ -1076,6 +1102,7 @@ public class HistorySave {
            Last, after the share prices: the warrants' value in fundValue()
            reads the bank's price history (Game.bankVolatility()), which has
            this month in it only from here. */
+        if (game.historyRecordProbeForTest != null) game.historyRecordProbeForTest.accept(1);
         fundValue.add(money2(game.fundValue()));
         fundPutIn.add(money2(game.getFund().getPutIn()));
         fundTakenOut.add(money2(game.getFund().getTakenOut()));
@@ -1103,6 +1130,7 @@ public class HistorySave {
      */
     public void foldOldYears() {
         settle();
+        if (untrusted) return;
         while (true) {
             int first = yearlyPoints();
             int monthly = month.size() - first;
@@ -1141,6 +1169,13 @@ public class HistorySave {
         int offset = axis - raw.size();
         int s = Math.max(0, from - offset), e = Math.min(raw.size(), to - offset);
         if (e <= s) return;
+        Number folded = foldedValue(name, raw, s, e);
+        List<Number> list = (List<Number>) raw;
+        list.subList(s, e).clear();
+        list.add(s, folded);
+    }
+
+    private static Number foldedValue(String name, List<? extends Number> raw, int s, int e) {
         YearBook.Kind kind = YearBook.kindOf(name);
         boolean whole = raw.get(s) instanceof Long;
         Number folded;
@@ -1168,9 +1203,84 @@ public class HistorySave {
         } else {
             folded = raw.get(e - 1);
         }
-        List<Number> list = (List<Number>) raw;
-        list.subList(s, e).clear();
-        list.add(s, folded);
+        return folded;
+    }
+
+    /** Exact stored observations, allowing only the same complete-year folding the model performs. */
+    boolean containsRecordedPrefix(HistorySave prior, int cutoff) {
+        if (untrusted || prior.untrusted || !orderedAxis() || !prior.orderedAxis()) return false;
+        Map<String, List<? extends Number>> into = seriesByName(), from = prior.seriesByName();
+        int at = 0;
+        for (int p = 0; p < prior.months();) {
+            int start = prior.firstMonthOf(p), end = prior.month.get(p);
+            if (end > cutoff) return false;
+            while (at < months() && month.get(at) < start) at++;
+            if (at >= months() || firstMonthOf(at) != start) return false;
+            int pe = p, ne = at;
+            end = Math.max(end, month.get(ne));
+            boolean grew;
+            do {
+                grew = false;
+                while (pe + 1 < prior.months() && prior.firstMonthOf(pe + 1) <= end) {
+                    if (prior.firstMonthOf(pe + 1) != prior.month.get(pe) + 1) return false;
+                    pe++; if (prior.month.get(pe) > end) { end = prior.month.get(pe); grew = true; }
+                }
+                while (ne + 1 < months() && firstMonthOf(ne + 1) <= end) {
+                    if (firstMonthOf(ne + 1) != month.get(ne) + 1) return false;
+                    ne++; if (month.get(ne) > end) { end = month.get(ne); grew = true; }
+                }
+            } while (grew);
+            if (end > cutoff || prior.month.get(pe) != end || month.get(ne) != end) return false;
+            for (var entry : from.entrySet()) {
+                List<? extends Number> old = entry.getValue();
+                if (old == null || old.isEmpty()) continue;
+                if (old.size() > prior.months()) return false;
+                int oldOffset = prior.months() - old.size();
+                int os = Math.max(p, oldOffset), oe = pe + 1;
+                if (os >= oe) continue;
+                List<? extends Number> next = into.get(entry.getKey());
+                if (next == null || next.size() > months()) return false;
+                int nextOffset = months() - next.size(), ns = Math.max(at, nextOffset), last = ne + 1;
+                if (ns >= last || prior.firstMonthOf(os) != firstMonthOf(ns)) return false;
+                if (oe - os > 1 && hasNull(old, os - oldOffset, oe - oldOffset)
+                        || last - ns > 1 && hasNull(next, ns - nextOffset, last - nextOffset)) return false;
+                Number a = prefixValue(entry.getKey(), old, os - oldOffset, oe - oldOffset);
+                Number b = prefixValue(entry.getKey(), next, ns - nextOffset, last - nextOffset);
+                if (!sameStoredNumber(a, b)) return false;
+            }
+            p = pe + 1; at = ne + 1;
+        }
+        Map<Integer, PartnerTrade.Table> tables = new java.util.HashMap<>();
+        if (tradeByPartner != null) for (PartnerTrade.Table table : tradeByPartner)
+            if (table == null || tables.put(table.year(), table) != null) return false;
+        if (prior.tradeByPartner != null) for (PartnerTrade.Table table : prior.tradeByPartner) {
+            if (table == null || table.year() >= CityCalendar.yearOf(cutoff)
+                    || !table.equals(tables.remove(table.year()))) return false;
+        }
+        Map<Integer, DebtStatistics.Survey> surveys = new java.util.HashMap<>();
+        if (debtSurveys != null) for (DebtStatistics.Survey survey : debtSurveys)
+            if (survey == null || surveys.put(survey.month(), survey) != null) return false;
+        if (prior.debtSurveys != null) for (DebtStatistics.Survey survey : prior.debtSurveys) {
+            if (survey == null || survey.month() > cutoff || !survey.equals(surveys.remove(survey.month()))) return false;
+        }
+        return true;
+    }
+
+    private static Number prefixValue(String name, List<? extends Number> values, int from, int to) {
+        if (to - from == 1) return values.get(from);
+        return foldedValue(name, values, from, to);
+    }
+
+    private static boolean hasNull(List<? extends Number> values, int from, int to) {
+        for (int i = from; i < to; i++) if (values.get(i) == null) return true;
+        return false;
+    }
+
+    private static boolean sameStoredNumber(Number first, Number second) {
+        if (first == null || second == null) return first == second;
+        if (first instanceof Long || second instanceof Long)
+            return first instanceof Long && second instanceof Long && first.longValue() == second.longValue();
+        return Double.doubleToLongBits(first.doubleValue()) == Double.doubleToLongBits(second.doubleValue());
     }
 
     /**
@@ -1307,6 +1417,11 @@ public class HistorySave {
         if (loaded == null) return;
         settle();
 
+        savePairToken = loaded.savePairToken;
+        cityId = loaded.cityId;
+        timelineId = loaded.timelineId;
+        timelineAncestors = loaded.timelineAncestors == null ? null : new java.util.TreeMap<>(loaded.timelineAncestors);
+        untrusted = loaded.untrusted;
         // The unit its money is in (REV-CUR1 14): 0 from a file from before it.
         unit = loaded.unit;
         month = copy(loaded.month);
@@ -1537,6 +1652,10 @@ public class HistorySave {
     /** How many finished years of trade by partner the history holds. */
     public int tradeYears() { return tradeByPartner == null ? 0 : tradeByPartner.size(); }
 
+    boolean hasTradeAtOrAfter(int year) {
+        return tradeByPartner != null && tradeByPartner.stream().anyMatch(t -> t != null && t.year() >= year);
+    }
+
     /** Sets the finished years (Game, when a year finishes): a copy of the list; the tables are immutable. */
     public void setTradeByPartner(List<PartnerTrade.Table> years) {
         settle();
@@ -1694,7 +1813,7 @@ public class HistorySave {
             dropEmpty(copy.researchSeries);
             dropEmpty(copy.powerSeries);
         }
-        if (dropped > 0 && copy.tradeByPartner != null) {
+        if (copy.tradeByPartner != null) {
             int thisYear = CityCalendar.yearOf(lastMonth);
             copy.tradeByPartner.removeIf(t -> t.year() >= thisYear);
         }
@@ -1720,6 +1839,63 @@ public class HistorySave {
 
     /** The axis: each entry's month, and a folded year's last month (0.7.55). */
     public List<Integer> getMonth() { return month; }
+
+    String getSavePairToken() { return savePairToken; }
+    String getCityId() { return cityId; }
+    String getTimelineId() { return timelineId; }
+    Map<String, Integer> getTimelineAncestors() { return timelineAncestors == null ? Map.of() : timelineAncestors; }
+    void setTimeline(String id, Map<String, Integer> ancestors) {
+        settle();
+        timelineId = id;
+        timelineAncestors = ancestors == null || ancestors.isEmpty() ? null : new java.util.TreeMap<>(ancestors);
+    }
+
+    void setCityId(String id) {
+        settle();
+        cityId = id;
+    }
+
+    /** Metadata changes settle older lazy snapshots before touching their source. */
+    void setSavePairToken(String token) {
+        settle();
+        savePairToken = token;
+    }
+
+    /** Only a newly accepted load may restore trust; a later city month or successful city write proves nothing. */
+    void trustLoadedPair(boolean trusted) {
+        settle();
+        untrusted = !trusted;
+    }
+
+    boolean isUntrusted() { return untrusted; }
+
+    /** Folded years still occupy strictly increasing positions on the same axis. */
+    boolean orderedAxis() {
+        if (month == null || yearlyPoints() > month.size()) return false;
+        long previous = Long.MIN_VALUE;
+        for (int i = 0; i < month.size(); i++) {
+            Integer entry = month.get(i);
+            Integer width = i < yearlyPoints() ? foldedMonths.get(i) : 1;
+            if (entry == null || width == null || width < 1 || width > 12
+                    || (long) entry - width + 1 <= previous) return false;
+            previous = entry;
+        }
+        return true;
+    }
+
+    boolean endsAt(int cityMonth) {
+        return orderedAxis() && (month.isEmpty() ? cityMonth == Game.FOUNDING_MONTH
+                : month.get(month.size() - 1) == cityMonth);
+    }
+
+    /** A refused history write remains a partial result even when the city itself lands. */
+    String writeProblem(int cityMonth) {
+        if (untrusted) return "The loaded history could not be confirmed as this city's history; its existing entries were left unchanged.";
+        if (!orderedAxis()) return "The history's recorded months are not in increasing order.";
+        if (month.isEmpty() && cityMonth != Game.FOUNDING_MONTH)
+            return "The history has no recorded months for the saved city's month " + cityMonth + ".";
+        return null;
+    }
 
     /** How many of the axis's entries, from the first, are folded years (0.7.55); 0 in a history of MONTHLY_KEPT months or fewer. */
     public int yearlyPoints() { return foldedMonths == null ? 0 : foldedMonths.size(); }
@@ -1819,6 +1995,47 @@ public class HistorySave {
         return out;
     }
 
+    /**
+     * Exactly {@code count} calendar months ending at {@code throughMonth}, oldest first.
+     * Missing dates and unrecorded values stay NaN. A folded FLOW supplies its existing
+     * monthly average only to the dates its interval represents; levels and rates stay as stored.
+     */
+    public double[] monthlyWindow(String name, int throughMonth, int count) {
+        double[] out = new double[Math.max(0, count)];
+        java.util.Arrays.fill(out, Double.NaN);
+        List<? extends Number> values = seriesByName().get(name);
+        if (count <= 0 || values == null) return out;
+        int offset = month.size() - values.size(), start = throughMonth - count + 1;
+        boolean flow = YearBook.kindOf(name) == YearBook.Kind.FLOW;
+        for (int i = firstInWindow(throughMonth, count); i < month.size() && firstMonthOf(i) <= throughMonth; i++) {
+            int j = i - offset;
+            if (j < 0 || j >= values.size()) continue;
+            double value = values.get(j).doubleValue();
+            if (flow) value /= monthsIn(i);
+            int from = Math.max(start, firstMonthOf(i)), in = monthsInWindow(i, throughMonth, count);
+            java.util.Arrays.fill(out, from - start, from - start + in, value);
+        }
+        return out;
+    }
+
+    /** First interval that could overlap the calendar window; no whole-history scan for a recent window. */
+    int firstInWindow(int throughMonth, int count) {
+        if (count <= 0) return month.size();
+        int start = throughMonth - count + 1, lo = 0, hi = month.size();
+        while (lo < hi) {
+            int mid = (lo + hi) >>> 1;
+            if (month.get(mid) < start) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+
+    /** The represented dates of one entry inside a calendar window, including a clipped folded interval. */
+    int monthsInWindow(int i, int throughMonth, int count) {
+        return count <= 0 ? 0 : Math.max(0, Math.min(month.get(i), throughMonth)
+                - Math.max(firstMonthOf(i), throughMonth - count + 1) + 1);
+    }
+
     /** A series as it is stored, padded at the front as aligned() is: a folded year's flow is the year's sum (0.7.55). */
     public double[] raw(String name) {
         List<? extends Number> raw = seriesByName().get(name);
@@ -1901,14 +2118,24 @@ public class HistorySave {
      * months of it inside, at its monthly average (0.7.55).
      */
     public double recentTotal(String series, int months) {
-        double[] a = aligned(series);
-        int from = a.length, covered = 0;
-        while (from > 0 && covered < months) covered += monthsIn(--from);
+        return recentTotal(series, months, month.isEmpty() ? 0 : month.get(month.size() - 1));
+    }
+
+    /** The same available-flow sum, anchored to a caller's actual calendar month rather than the graph's endpoint. */
+    public double recentTotal(String series, int months, int throughMonth) {
+        List<? extends Number> values = seriesByName().get(series);
+        if (values == null || months <= 0) return 0;
+        int offset = month.size() - values.size();
+        boolean flow = YearBook.kindOf(series) == YearBook.Kind.FLOW;
         double sum = 0;
-        for (int i = from; i < a.length; i++) {
-            if (Double.isNaN(a[i])) continue;
-            int in = i == from ? monthsIn(i) - Math.max(0, covered - months) : monthsIn(i);
-            sum += in == 1 ? a[i] : a[i] * in;
+        for (int i = firstInWindow(throughMonth, months); i < month.size() && firstMonthOf(i) <= throughMonth; i++) {
+            int j = i - offset;
+            if (j < 0 || j >= values.size()) continue;
+            double value = values.get(j).doubleValue();
+            if (Double.isNaN(value)) continue;
+            if (flow) value /= monthsIn(i);
+            int in = monthsInWindow(i, throughMonth, months);
+            sum += in == 1 ? value : value * in;
         }
         return sum;
     }
@@ -1923,7 +2150,7 @@ public class HistorySave {
         int from = yearlyPoints();
         // A folded year is a year already (0.7.55): the worst of them, then
         // the worst twelve months in a row among the months.
-        if (from == 0) return worstYear(a);
+        if (from == 0) return worstYear(a, 0);
         double[] tail = java.util.Arrays.copyOfRange(a, Math.min(from, a.length), a.length);
         boolean years = false, months = false;
         double folded = -Double.MAX_VALUE;
@@ -1931,21 +2158,25 @@ public class HistorySave {
             if (!Double.isNaN(a[i])) { folded = Math.max(folded, a[i]); years = true; }
         }
         for (double v : tail) if (!Double.isNaN(v)) { months = true; break; }
-        if (!years) return worstYear(tail);
-        return months ? Math.max(folded, worstYear(tail)) : folded;
+        if (!years) return worstYear(tail, from);
+        return months ? Math.max(folded, worstYear(tail, from)) : folded;
     }
 
     /** worstYear()'s twelve months in a row, over a run of months. */
-    private static double worstYear(double[] a) {
+    private double worstYear(double[] a, int base) {
         int from = 0;
         while (from < a.length && Double.isNaN(a[from])) from++;
         if (from >= a.length) return 0;
-        int window = 12;
+        int left = from, window = YearBook.MONTHS_A_YEAR;
         double sum = 0, worst = -Double.MAX_VALUE;
         for (int i = from; i < a.length; i++) {
             sum += Double.isNaN(a[i]) ? 0 : a[i];
-            if (i - window >= from) sum -= Double.isNaN(a[i - window]) ? 0 : a[i - window];
-            if (i - from + 1 >= window || i == a.length - 1) worst = Math.max(worst, sum);
+            while (month.get(base + left) < month.get(base + i) - window + 1) {
+                sum -= Double.isNaN(a[left]) ? 0 : a[left];
+                left++;
+            }
+            if (month.get(base + i) - month.get(base + from) + 1 >= window || i == a.length - 1)
+                worst = Math.max(worst, sum);
         }
         return worst;
     }
@@ -2297,6 +2528,11 @@ public class HistorySave {
     @SuppressWarnings("unchecked")
     public HistorySave slim(java.util.Set<String> keep) {
         HistorySave out = new HistorySave();
+        out.savePairToken = savePairToken;
+        out.cityId = cityId;
+        out.timelineId = timelineId;
+        out.timelineAncestors = timelineAncestors == null ? null : new java.util.TreeMap<>(timelineAncestors);
+        out.untrusted = untrusted;
         out.month = copy(month);
         out.foldedMonths = copy(foldedMonths);
         out.trimFoldedMonths();
@@ -2379,7 +2615,7 @@ public class HistorySave {
             List<? extends Number> list = series.get(name);
             if (list != null) wanted.add(list);
         }
-        Set<String> fields = new HashSet<>(List.of("month", "foldedMonths"));
+        Set<String> fields = new HashSet<>(List.of("month", "foldedMonths", "savePairToken", "cityId", "timelineId", "timelineAncestors"));
         for (Field f : HistorySave.class.getDeclaredFields()) {
             if (Modifier.isStatic(f.getModifiers())) continue;
             try {

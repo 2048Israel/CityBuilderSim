@@ -1,0 +1,36 @@
+{
+  "saveFormat": 68,
+  "gameVersion": "0.9.321",
+  "savedAt": 1797094566621,
+  "provenance": {
+    "study": "DS-SAVE finding 1, 2026-12-12",
+    "studyCommit": "0c8d51dbd",
+    "producer": "OldTown.java grow 6025 on 0.9.321; native Game.saveGame(10), then GZIPOutputStream capture; archives copied byte for byte",
+    "seed": "SAVE1 native format-68 grown fixture, gameVersion 0.9.317, month 120; unedited grown-save.json/grown-history.json/grown-map.bin from DS-SAVE/fixtures",
+    "growth": "Load the native month-120 town; useSaveClockForChecks(() -> 0L); simulateMonths to 601, 2401 and 6025; capture each native save boundary. No JSON rewriting or artificial history expansion.",
+    "evidence": "desk-studies/.studies/DS-SAVE/report.md finding 1; OldTown.java:41-55; base-OldTown-grow-6025.log:18320; base-OldTown-read-6025.log:7",
+    "sourceDirectory": "desk-studies/.studies/DS-SAVE/fixtures",
+    "immutability": "Never replace these historical compressed bytes; future unreadable floors assert intact refusal."
+  },
+  "figures": {
+    "month": 6025,
+    "population": 363,
+    "cash": 1025479660405.2803,
+    "historyRows": 6003,
+    "yearlyPoints": 2
+  },
+  "save": {
+    "file": "month-6025-slot-10.json.gz",
+    "gzipBytes": 27315145,
+    "gzipSHA256": "31b175ef9a75ec77d124888f1a5cbd54524313ee6c35ebe878882bf1f9a0080f",
+    "rawBytes": 124859972,
+    "rawSHA256": "6b2b32bca48db36b7845f02ace1e869c757695dc25464704f6ad524258ac080b"
+  },
+  "history": {
+    "file": "month-6025-slot-10-history.json.gz",
+    "gzipBytes": 7310537,
+    "gzipSHA256": "48f02c7c3eaeac65eb7fe6de4f70484c5dab77b633233b7b38be08f7eea540be",
+    "rawBytes": 65849258,
+    "rawSHA256": "7ca6c8c9f9f2a470f6428bea583ca5357178e34d9f1ecbde14a46daea260e261"
+  }
+}

@@ -2323,7 +2323,7 @@ final class TradeScreen {
         int n = Math.min(12, h.months());
         c.getChildren().addAll(chart, keyRow(swatch(Palette.BUSINESS, "sold abroad"), swatch(Palette.BUSINESS_DARK, "bought abroad")),
                 line((n == 12 ? "the last 12 months: " : "the last " + n + " months: ")
-                        + d(h.recentTotal("exportsAbroad", 12)) + " sold · " + d(h.recentTotal("importsAbroad", 12)) + " bought", null));
+                        + d(h.recentTotal("exportsAbroad", 12, ui.game.getMonth())) + " sold · " + d(h.recentTotal("importsAbroad", 12, ui.game.getMonth())) + " bought", null));
         return c;
     }
 

@@ -63,6 +63,37 @@ final class HistoryScreen implements TimeChart.Source {
 
     /** The window this screen draws into: its game, its root, its clearMenu(). */
     private final UserInterface ui;
+    private static final String EARLIER_GRAPHS = "Earlier graphs, not proven this city's";
+    private HistorySave earlierGraphs;
+    private boolean showingEarlier;
+    private boolean earlierReadFailed;
+    private int earlierIndex = -1;
+
+    private HistorySave displayedHistory() {
+        return showingEarlier && earlierGraphs != null ? earlierGraphs : ui.game.getHistorySave();
+    }
+
+    private void changeGraphSource() {
+        earlierIndex++;
+        if (earlierIndex >= ui.game.earlierHistoryCount()) earlierIndex = -1;
+        earlierGraphs = earlierIndex < 0 ? null : ui.game.loadEarlierHistory(earlierIndex);
+        earlierReadFailed = earlierIndex >= 0 && earlierGraphs == null;
+        showingEarlier = earlierGraphs != null;
+        setChartFull(false, false);
+        chartWindow.reset();
+        shownBefore.clear();
+        showHistoryMenu();
+    }
+
+    /** One cycle visits every retained source and then returns to this city's accepted graphs. */
+    private Pieces.ActionButton graphSourceButton() {
+        String next = earlierIndex + 1 >= ui.game.earlierHistoryCount() ? "This city's graphs"
+                : EARLIER_GRAPHS + " · " + (earlierIndex + 2) + "/" + ui.game.earlierHistoryCount();
+        Pieces.ActionButton button = actionButton(Icons.REPORTS, Palette.MONEY, ACTION_INLINE,
+                new Press(Look.GO, next, null), this::changeGraphSource);
+        tip(button, earlierIndex < 0 ? EARLIER_GRAPHS : ui.game.earlierHistoryLabel(earlierIndex));
+        return button;
+    }
 
     HistoryScreen(UserInterface ui) { this.ui = ui; }
 
@@ -171,6 +202,10 @@ final class HistoryScreen implements TimeChart.Source {
 
     /** Another city opened (UserInterface.leaveTheLastCity()): no export of its books, no hard times seen, no figure counted from, and the charts back on their range. */
     void leaveCity() {
+        earlierGraphs = null;
+        showingEarlier = false;
+        earlierReadFailed = false;
+        earlierIndex = -1;
         bookExportSaid = null;
         bookFolder = null;
         bookFiles.clear();
@@ -774,7 +809,7 @@ final class HistoryScreen implements TimeChart.Source {
         // a click on it - rather than arrived at: only then do figures count on.
         boolean here = ui.isShowing("showHistoryMenu");
 
-        HistorySave h = ui.game.getHistorySave();
+        HistorySave h = displayedHistory();
 
         /* =====================================================================
            SEEDED ONCE, AND THEN LEFT ALONE.
@@ -840,10 +875,10 @@ final class HistoryScreen implements TimeChart.Source {
         chartTop = null;
         hardTimesTop = null;
 
-        HistorySave h = ui.game.getHistorySave();
+        HistorySave h = displayedHistory();
         if (h.months() < 2) {
             Kept.scope("empty", () -> {
-                VBox frame = Kept.column(Palette.GAP, pageHead("City History", Palette.MONEY, null, null, LEAD_INFO),
+                VBox frame = Kept.column(Palette.GAP, Kept.scope("head", this::head),
                         alert("Nothing to draw yet", "The city has lived " + h.months() + " month"
                                 + (h.months() == 1 ? "" : "s") + ". A line needs two points."));
                 frame.setMaxWidth(PAGE_WIDE);
@@ -871,9 +906,9 @@ final class HistoryScreen implements TimeChart.Source {
         // the log does not hold); what lists decisions says so (isDecision()).
         List<YearBook.Band> bands = ChartModel.bands(h);
         List<YearBook.Episode> episodes = ChartModel.episodes(h);
-        List<ChartModel.Flag> flags = ChartModel.onAxis(
+        List<ChartModel.Flag> flags = showingEarlier ? List.of() : ChartModel.onAxis(
                 ChartModel.flags(ui.game.getDecisions(), ResearchView.flagEntries(ui.game)), axis.get(0));
-        noteEpisodes(episodes, month);
+        if (!showingEarlier) noteEpisodes(episodes, month);
 
         // Kept: each part is a scope of its own, so a part that comes and goes (the readings, the layers
         // key, the book card) does not slide the rest onto its neighbours' nodes. The two charts are the
@@ -902,20 +937,24 @@ final class HistoryScreen implements TimeChart.Source {
                         () -> layersKey(gdpStack(h, traceFor(LAYERED).unit()).layers(), pageWidth - TOPICS_WIDE - Palette.GAP)));
             }
         }
-        VBox side = Kept.scope("topics", () -> topics(episodes.size(), ui.game.getDecisions().size()));
+        VBox side = Kept.scope("topics", () -> topics(episodes.size(), showingEarlier ? 0 : ui.game.getDecisions().size()));
         HBox chartRow = Kept.row(Palette.GAP, side, chartColumn);
         chartRow.setAlignment(Pos.TOP_LEFT);
         chartTop = chartRow;
         body.getChildren().add(chartRow);
         // Nothing picked, no section: the chart's own empty words say what to do (the spec's R3).
         if (!historyPicked.isEmpty()) body.getChildren().add(Kept.scope("readings", () -> readings(h, fresh)));
-        body.getChildren().add(Kept.scope("hard times", () -> hardTimes(h, episodes, flags)));
-        body.getChildren().add(Kept.scope("prices", this::prices));
+        if (!showingEarlier) {
+            body.getChildren().add(Kept.scope("hard times", () -> hardTimes(h, episodes, flags)));
+            body.getChildren().add(Kept.scope("prices", this::prices));
+        }
 
         VBox frame = Kept.column(Palette.GAP, Kept.scope("head", this::head));
-        HBox written = Kept.scope("book", this::bookCard);
-        if (written != null) frame.getChildren().add(written);
-        frame.getChildren().add(Kept.scope("strip", () -> strip(h, episodes, flags)));
+        if (!showingEarlier) {
+            HBox written = Kept.scope("book", this::bookCard);
+            if (written != null) frame.getChildren().add(written);
+            frame.getChildren().add(Kept.scope("strip", () -> strip(h, episodes, flags)));
+        }
 
         /*
          * KEPT FROM THE BOTTOM, AND THE THING PRESSED HELD STILL.
@@ -1103,14 +1142,25 @@ final class HistoryScreen implements TimeChart.Source {
      * every time. The action button is a region and takes no focus at all.
      */
     HBox head() {
-        Pieces.ActionButton write = actionButton(Icons.REPORTS, Palette.MONEY, ACTION_INLINE,
-                new Press(Look.GO, "Write the year book", null), this::writeTheBooks);
-        write.setMinWidth(Region.USE_PREF_SIZE);
-        javafx.scene.Node about = infoButton(YEAR_BOOK_INFO, false);
-        HBox right = Kept.row(6, write, about);
+        HBox right = Kept.row(6);
+        if (ui.game.hasEarlierHistory() || showingEarlier) {
+            right.getChildren().add(Kept.scope("source", this::graphSourceButton));
+            if (showingEarlier) right.getChildren().add(Kept.scope("generation", () -> Kept.label(ui.game.earlierHistoryLabel(earlierIndex))));
+        }
+        if (earlierReadFailed) right.getChildren().add(Kept.scope("unavailable", () -> Kept.label("Earlier graphs could not be read.")));
+        if (!showingEarlier && displayedHistory().months() >= 2) {
+            right.getChildren().add(Kept.scope("write", () -> {
+                Pieces.ActionButton write = actionButton(Icons.REPORTS, Palette.MONEY, ACTION_INLINE,
+                        new Press(Look.GO, "Write the year book", null), this::writeTheBooks);
+                write.setMinWidth(Region.USE_PREF_SIZE);
+                return write;
+            }));
+            right.getChildren().add(Kept.scope("about", () -> infoButton(YEAR_BOOK_INFO, false)));
+        }
         right.setAlignment(Pos.CENTER_RIGHT);
         right.setMinWidth(Region.USE_PREF_SIZE);
-        return pageHead("City History", Palette.MONEY, null, null, LEAD_INFO, right);
+        return pageHead(showingEarlier ? EARLIER_GRAPHS : "City History", Palette.MONEY, null, null,
+                showingEarlier ? "These retained graphs have not been proven to belong to the city in play." : LEAD_INFO, right);
     }
 
     /**
@@ -2011,7 +2061,7 @@ final class HistoryScreen implements TimeChart.Source {
         bigChart.setData(h.getMonth(), lines,
                 units.isEmpty() ? null : axisFor(units.get(0)), null,
                 false, log, layered ? gdpStack(h, units.get(0)) : null,
-                bands, episodes, flags, drawsAnIndex(keys) ? ChartModel.basketLinks(h, ui.game.getPriceIndex()) : List.of(),
+                bands, episodes, flags, !showingEarlier && drawsAnIndex(keys) ? ChartModel.basketLinks(h, ui.game.getPriceIndex()) : List.of(),
                 empty);
         // Past five hundred years the oldest entries are years (0.7.55): drawn
         // at their year's end, a flow a month at a time (HistorySave.aligned()).
@@ -2157,10 +2207,13 @@ final class HistoryScreen implements TimeChart.Source {
                 fullClock = newFullClock();
             }
             Label title = newFullTitle();
+            if (showingEarlier) title.setText(EARLIER_GRAPHS);
+            if (showingEarlier) fullClock.setText("");
             bigChart.lead().getChildren().setAll(title, fullClock);
+            if (ui.game.hasEarlierHistory()) bigChart.lead().getChildren().add(graphSourceButton());
             bigChart.setFull(true);
             fullPane.getChildren().setAll(bigChart);
-            ui.showChartFullScreen(fullPane, fullClock, back -> setChartFull(false, back));
+            ui.showChartFullScreen(fullPane, showingEarlier ? null : fullClock, back -> setChartFull(false, back));
             fitFull();
             if (redraw) showHistoryMenu();
         } else {
@@ -2231,7 +2284,7 @@ final class HistoryScreen implements TimeChart.Source {
 
     /** A redraw in full screen: the clock's line, and the chart's size if the window moved. */
     private void refreshFullScreen() {
-        if (fullClock != null) fullClock.setText(ui.clockWords());
+        if (fullClock != null) fullClock.setText(showingEarlier ? "" : ui.clockWords());
         fitFull();
     }
 
