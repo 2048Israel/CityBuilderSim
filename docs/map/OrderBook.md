@@ -1,6 +1,6 @@
 # OrderBook.java - 580 lines · 60 methods · 2 constants · model
 
-`ham/citybuildersim/OrderBook.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/OrderBook.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > A limit-order book for one instrument: buy and sell orders from named
 > participants, each a price and a quantity, matched by price-time priority.

@@ -1,6 +1,6 @@
 # InfrastructureManager.java - 1,358 lines · 108 methods · 18 constants · model
 
-`ham/citybuildersim/InfrastructureManager.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/InfrastructureManager.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > The road network: what the city's buildings demand of it, what it can carry,
 > and what happens when the first number passes the second.

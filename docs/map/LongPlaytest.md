@@ -1,6 +1,6 @@
 # LongPlaytest.java - 11,913 lines · 287 methods · 181 constants · harnesses
 
-`ham/citybuildersim/LongPlaytest.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LongPlaytest.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > A city played for 2,400 months at the gate and 4,000 once a night on main
 > (tools/nightly.sh), the way a person plays.

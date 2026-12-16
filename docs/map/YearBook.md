@@ -1,6 +1,6 @@
 # YearBook.java - 1,778 lines · 90 methods · 18 constants · model
 
-`ham/citybuildersim/YearBook.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/YearBook.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > The run, one line a year - for READING rather than for drawing.
 > 
