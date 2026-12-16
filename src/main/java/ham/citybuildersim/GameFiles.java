@@ -213,10 +213,28 @@ public final class GameFiles {
     /** A disposable preview beside the save. Use the directory's entry itself, never follow a preview link on replacement. */
     public Path nightFile(int slot) { return directory.resolve(SAVES_FOLDER).resolve(stem(slot) + ".json.night"); }
 
-    // The city begins with its native job token. Read only up to that field, under the
-    // writer's own slot lock. Old saves without the field simply have no preview.
+    // A Windows reader of the city by its live name can prevent the writer replacing it.
+    // Open a temporary hard link instead. An open handle on that name leaves the native
+    // name free to move. Check that the link still refers to the current city after reading.
+    // A filesystem without hard links there can omit the optional picture.
     private static boolean samePair(Path file, String token) throws IOException {
         if (token == null || token.isBlank() || !Files.isRegularFile(file)) return false;
+        if (java.io.File.separatorChar != '\\') {
+            // A Unix reader can keep reading the old inode across a replacement.
+            Object key = Files.readAttributes(file, java.nio.file.attribute.BasicFileAttributes.class).fileKey();
+            if (key != null) return readPair(file, token)
+                    && key.equals(Files.readAttributes(file, java.nio.file.attribute.BasicFileAttributes.class).fileKey());
+        }
+        Path alias = file.resolveSibling(".night-" + java.util.UUID.randomUUID() + ".tmp");
+        Files.createLink(alias, file);
+        try {
+            return readPair(alias, token) && Files.isSameFile(alias, file);
+        } finally {
+            deleteQuietly(alias);
+        }
+    }
+
+    private static boolean readPair(Path file, String token) throws IOException {
         try (var in = new com.google.gson.stream.JsonReader(Files.newBufferedReader(file))) {
             in.beginObject();
             while (in.hasNext()) {
@@ -230,13 +248,11 @@ public final class GameFiles {
     /** A pin can have been drawn before this slot was deleted or replaced. */
     @OptionalReads.Entry
     public boolean currentPicture(int slot, String token) {
-        return Boolean.TRUE.equals(OptionalReads.read("night picture identity", directory, () -> {
-            Path city = saveFile(slot);
-            return underWriteLock(city, () -> samePair(city, token));
-        }).value());
+        return Boolean.TRUE.equals(OptionalReads.read("night picture identity", directory,
+                () -> samePair(SavePaths.within(directory, saveFile(slot)), token)).value());
     }
 
-    /** Only the final check and rename share the writer's boundary. No conversion or backup work here. */
+    /** A disposable picture never takes the slot's timed JVM or OS write lock. */
     @OptionalReads.Entry
     public void publishPicture(int slot, String token, byte[] picture) {
         OptionalReads.read("night picture destination", directory, () -> {
@@ -245,22 +261,37 @@ public final class GameFiles {
         });
     }
 
+    // Only publishers take this lock. A slow picture can delay another picture, never the
+    // save. Keep the OS lock separate too, so a late publisher cannot remove a newer PNG.
+    private static final ReentrantLock PICTURE_PUBLICATION = new ReentrantLock();
+
     private void installPicture(int slot, String token, byte[] picture) throws IOException {
-        Path target = nightFile(slot), city = saveFile(slot);
+        Path target = nightFile(slot), city = SavePaths.within(directory, saveFile(slot));
         Path part = Files.createTempFile(target.getParent(), target.getFileName().toString(), ".tmp");
         try {
             Files.write(part, picture);
-            underWriteLock(city, () -> {
-                if (samePair(city, token) && !Thread.currentThread().isInterrupted()) {
-                    Files.move(part, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-                    // A deletion outside the game need not have taken our lock.
-                    if (Files.notExists(city)) deleteQuietly(target);
-                }
-                return null;
-            });
+            PICTURE_PUBLICATION.lockInterruptibly();
+            try (FileChannel channel = FileChannel.open(target.resolveSibling(".night.lock"),
+                    StandardOpenOption.CREATE, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS);
+                 var ignored = channel.lock()) {
+                if (!samePair(city, token) || Thread.currentThread().isInterrupted()) return;
+                Files.move(part, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                // The slot can change even during the move. The pin also verifies it on every open.
+                if (!currentPicture(slot, token)) deleteQuietly(target);
+            } finally {
+                PICTURE_PUBLICATION.unlock();
+            }
+        } catch (InterruptedException stop) {
+            Thread.currentThread().interrupt();
         } finally {
             deleteQuietly(part);
         }
+    }
+
+    /** Called after releasing the save locks and before releasing the new picture. Never waits for a publisher. */
+    void retirePicture(int slot) {
+        try { deleteQuietly(nightFile(slot)); }
+        catch (RuntimeException ignored) { /* The reader also checks the pair token. */ }
     }
 
     public Path historyFile(int slot) { return SavePaths.canonical(savesDirectory().resolve(stem(slot) + "-history.json")); }
@@ -776,13 +807,7 @@ public final class GameFiles {
             } catch (IOException | RuntimeException failure) {
                 return Result.refused(file, Result.failed(file, failure).error);
             }
-            Result written = write(file, body, publication);
-            // The old preview belongs to the displaced token, even for a same-month overwrite.
-            if (written.ok) {
-                try { deleteQuietly(nightFile(slot)); }
-                catch (RuntimeException ignored) { /* The reader also checks the pair token. */ }
-            }
-            return written;
+            return write(file, body, publication);
         });
     }
 

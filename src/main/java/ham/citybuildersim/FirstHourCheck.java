@@ -1820,6 +1820,19 @@ public class FirstHourCheck {
         // The pin still has the old header. Delay the old picture past a same-month rewrite and a deletion.
         byte[] oldPhoto = java.nio.file.Files.readAllBytes(pictureFile);
         SaveHeader old = folder.readHeader(slot);
+        // REV-GLB1-A. A picture must never occupy the writer's timed lock. Hold that very lock
+        // while reading a token and publishing the preview. A second acquisition cannot succeed.
+        java.nio.file.Files.delete(pictureFile);
+        var writeLock = folder.savesDirectory().resolve("autosave.write.lock");
+        try (var channel = java.nio.channels.FileChannel.open(writeLock, java.nio.file.StandardOpenOption.WRITE);
+             var held = channel.lock()) {
+            check("the pin checks its token independently of the writer's timed lock",
+                    folder.currentPicture(slot, old.getSavePairToken()));
+            folder.publishPicture(slot, old.getSavePairToken(), oldPhoto);
+            check("the picture lands independently of the writer's timed lock",
+                    java.nio.file.Files.isRegularFile(pictureFile)
+                    && java.util.Arrays.equals(oldPhoto, java.nio.file.Files.readAllBytes(pictureFile)));
+        }
         quietly(() -> { cold.saveForQuit(); return null; });
         SaveHeader newer = folder.readHeader(slot);
         folder.publishPicture(slot, old.getSavePairToken(), oldPhoto);

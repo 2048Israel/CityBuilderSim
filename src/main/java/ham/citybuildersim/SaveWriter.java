@@ -211,6 +211,7 @@ public final class SaveWriter {
                         }
                     }
                 }));
+                if (written.ok) files.retirePicture(slot);
                 if (written.ok && picture != null) {
                     try { picture.run(); }
                     catch (RuntimeException e) { System.out.println("Could not queue the night picture: " + e); }
