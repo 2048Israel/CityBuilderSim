@@ -70,7 +70,7 @@ final class OptionalReadGuard {
             "SavedHistory.read", "SavedHistory.verifiedRead", "SavedHistory.Reference.capture",
             "SavedHistory.Reference.verify", "SavedHistory.Reference.resolve", "SavedHistory.Reference.load",
             "SavedHistory.Reference.pin", "SavedHistory.Reference.converted", "SavedHistory.Pins.<init>",
-            "SavedHistory.Pins.keep", "SavedHistory.Pins.verified", "SavedHistory.Coverage.covers",
+            "SavedHistory.Pins.keep", "SavedHistory.Pins.verified", "SavedHistory.Coverage.covers", "SavedHistory.Coverage.coversRead",
             "SaveConversions.Source.capture", "SaveConversions.Source.read", "SaveConversions.Source.verify",
             "SaveConversions.Source.preserved", "SaveConversions.Source.pin", "OptionalReads.Read.read",
             "Recording.generation", "OptionalReads.read", "OptionalReads.absent", "OptionalReads.missingDirectory");

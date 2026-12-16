@@ -5850,10 +5850,10 @@ public class SaveFileCheck {
         // Remove just this optional key. A second save of that earlier format must not invent transactions.
         var json = com.google.gson.JsonParser.parseString(Files.readString(files.saveFile(10))).getAsJsonObject();
         assertTrue(month + " has the journal key", json.remove("householdJournal") != null);
-        Files.writeString(files.saveFile(11), new com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(json));
-        Files.copy(files.historyFile(10), files.historyFile(11), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        Files.writeString(files.saveFile(0), new com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(json));
+        Files.copy(files.historyFile(10), files.historyFile(0), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         Game old = new Game(files);
-        quietly(() -> old.loadGameSave(11));
+        quietly(() -> old.loadGameSave(0));
         HouseholdAccounts totals = old.getHouseholds();
         assertTrue(month + " an older save opens with detail explicitly missing", old.getLoadFailure() == null
                 && old.getMonth() == live.getMonth() && !totals.hasDetail() && totals.journal(old.getFamilies()) == null
@@ -5870,9 +5870,9 @@ public class SaveFileCheck {
         }
         assertTrue(month + " the older save keeps every settled total and labels net income", agree);
         var oldLines = householdLines(old);
-        assertTrue(month + " saves again", quietlyGet(() -> old.saveGame(11, "older books")).ok);
+        assertTrue(month + " saves again", quietlyGet(() -> old.saveGame(0, "older books")).ok);
         Game again = new Game(files);
-        quietly(() -> again.loadGameSave(11));
+        quietly(() -> again.loadGameSave(0));
         assertTrue(month + " no detail manufactured", again.getLoadFailure() == null && !again.getHouseholds().hasDetail());
         sameHouseholdLines(month + " older", oldLines, again);
 

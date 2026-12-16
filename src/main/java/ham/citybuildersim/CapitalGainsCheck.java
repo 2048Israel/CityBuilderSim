@@ -939,6 +939,7 @@ public final class CapitalGainsCheck {
         original.getHistorySave().recordMonth(original);
         String expected = custodyJson.toJson(original.getEstateCustody().toState());
         quietly(() -> original.saveGame(10, "HT1 custody pending native settlement")); original.awaitSaves();
+        check("pending custody city and history save whole", original.getLastSaveResult().whole());
         for (boolean rebuild : new boolean[] {true, false}) {
             Game loaded = new Game(files);
             quietly(() -> { if (rebuild) loaded.loadGameSave(10); else { loaded.run(); loaded.loadGame(10); } });
@@ -949,10 +950,11 @@ public final class CapitalGainsCheck {
             close("noncash ownership history survives loader " + rebuild, loaded.getHistorySave().raw("custodyUsd")[original.getHistorySave().raw("custodyUsd").length - 1], 40);
             custodyContinuation(loaded, "loader " + rebuild); loaded.awaitSaves();
             String afterState = custodyJson.toJson(loaded.getEstateCustody().toState());
-            quietly(() -> loaded.saveGame(11, "HT1 custody after native receipts")); loaded.awaitSaves();
+            quietly(() -> loaded.saveGame(0, "HT1 custody after native receipts")); loaded.awaitSaves();
+            check("post-settlement custody city and history save whole " + rebuild, loaded.getLastSaveResult().whole());
             for (boolean again : new boolean[] {true, false}) {
                 Game after = new Game(files);
-                quietly(() -> { if (again) after.loadGameSave(11); else { after.run(); after.loadGame(11); } });
+                quietly(() -> { if (again) after.loadGameSave(0); else { after.run(); after.loadGame(0); } });
                 check("post-settlement custody snapshot survives " + rebuild + "/" + again,
                         afterState.equals(custodyJson.toJson(after.getEstateCustody().toState())));
                 double closing = after.getCash(); after.getEstateCustody().consolidatePaper();
