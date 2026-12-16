@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — CUR1, the moneys reform themselves — 2026-12-13, ready, see docs/queue/CUR1-notes.md
 Every 150 years from the founding (January 2050 for a 1900 city), every money whose prices have risen tenfold or more drops the
