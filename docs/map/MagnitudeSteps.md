@@ -1,6 +1,6 @@
 # MagnitudeSteps.java - 62 lines · 8 methods · 0 constants · model
 
-`ham/citybuildersim/MagnitudeSteps.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MagnitudeSteps.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > The steps of a count, an area or an amount, following its leading digit.
 > 

@@ -1276,6 +1276,17 @@ public abstract class Household {
     /** Shares sold this month to cover the shop, per household, in cash. */
     public double sold()        { return sold; }
     public boolean isLockedOut(){ return shutOut > 0; }
+    /** Details of the last settlement that the next census and lease book cannot reproduce.
+     * Pay share is the fraction of the tier's payslip allocated to one household. The rest are money. */
+    public record Allocation(double payShare, double ei, double rent, double sharedFees, double account,
+                             double parking, double power, double ownership, double loanCharges) {
+        Allocation scaled(double factor) {
+            return new Allocation(payShare, ei * factor, rent * factor, sharedFees * factor, account * factor,
+                    parking * factor, power * factor, ownership * factor, loanCharges * factor);
+        }
+    }
+    Allocation allocation;
+
     public double disposable()  { return disposable; }
     public double afterFixed()  { return afterFixed; }
     /**
@@ -1964,6 +1975,7 @@ public abstract class Household {
     /** Nothing to strike: the working is blank, the position stands. */
     void clearWorking() {
         minimumPaid = emergencyBill = cardWrittenOff = minimumDue = depositIncome = 0;
+        allocation = null;
         disposable = 0; afterFixed = 0; interest = 0; drawn = 0; unfunded = 0;
         borrowed = 0; repaid = 0; banked = 0; want = 0; planned = 0; everyday = 0; rate = 0;
         subsistence = 0; bankrupt = 0; seizedSavings = 0; dividends = 0; sold = 0; carsSold = 0;
@@ -2030,6 +2042,7 @@ public abstract class Household {
          * first sighting.
          */
         investmentIncome *= scale;  meansIncome *= scale;
+        if (allocation != null) allocation = allocation.scaled(scale);
         disposable *= scale;  afterFixed *= scale;  interest *= scale;
         drawn *= scale;  unfunded *= scale;  borrowed *= scale;  repaid *= scale;  seizedSavings *= scale;
         accountFee *= scale;  loanFee *= scale;

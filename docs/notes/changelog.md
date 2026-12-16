@@ -18,6 +18,37 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.343 — HHS2, Food help and net worth in Household money — 2026-12-15, ready, see docs/queue/HHS2-notes.md
+People > Household money counts each household’s paid food voucher in
+Left over and Months of cover. Food help has its own line, separate from
+EI. The books also count board received, investment income and deposit
+interest. Each household and its tier now use the pay and bills settled
+for those households, including payroll premiums, loans and ownership
+costs. Every number shows small repayments and credits even below $0.50.
+Saving keeps the breakdown of bills, investment returns and savings
+movements. Pension contributions show the rate charged that month.
+Older saves show net income and total bills and flag the missing detail
+until the next settlement.
+Switch the table to Net worth to compare savings and investments
+after card and student debt. Every household shows the weighted average
+for that pay tier. Select a household to see income, costs, the balance
+and net worth on The month. Open Every number for the full statement,
+including individual fees and savings transactions.
+Cost at the gate: on box: month 13.44 yardsticks (main 13.87, -3.1%), +1.9% at matched load (main scaled to 13.19, the yardstick 6.12 ms against 7.16), 82.2 ms (main 99.3, -17.2%), at 3381568 people, 25 sectors, 558 home-market rows; 309 harnesses, 27.3 s a harness (main 27.9, -2.1%), 8431 s summed, 2268 s wall.
+
+### 0.9.342 — TXS2, Policy > Taxes, a cleaner page — 2026-12-15, ready, see docs/queue/TXS2-notes.md
+Each tax now has a slider and step buttons beside its monthly revenue.
+All three moves profit, sales and wage tax by one step and keeps their
+differences. Select its name to set a single rate. By sector and By pay band
+open the individual dials. Everyone sets the city rate, marked by a tick
+on each dial. Reset returns a payer to that rate. Select a name or amount
+for the estimated tax and budget changes. Sales shows refunds on its row.
+The page separates last month's receipts from estimates at the rates shown.
+Pay band amounts and the count of bands with tax change as you drag.
+The tax note explains how the four taxes add up with the others on Revenue.
+Fuel duty, port dues, capital gains and farmland share one expandable row.
+The panel and its dock fit at 960 × 540. Tax rules are unchanged.
+
 ### 0.9.341 — WRD1-A1, plain words on the opening screens — 2026-12-15, ready, see docs/queue/WRD1-A1-notes.md
 The eight tutorial cards use 200 words, down from 252. They name the
 Build and Policy controls and explain automatic repayments. The launch

@@ -1,6 +1,6 @@
 # Agriculture.java - 612 lines · 27 methods · 7 constants · sectors
 
-`ham/citybuildersim/sectors/Agriculture.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/sectors/Agriculture.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > The fields, and what they cost the city in ground.
 > 

@@ -281,7 +281,7 @@ final class PolicySaveInventory {
                 studentLoansLent studentLoansRepaid studentLoansWrittenOff fedByAssistance rememberedCommute carsPerHousehold
                 householdFuel homeFuelSale householdGraduates householdFlows householdInvestmentTaxes securedHouseholdTaxes
                 securedForeignTaxes estateCustody unbackedCustodyPaper householdParkingBilled homePower householdPowerBilled
-                householdPowerUnpaid householdPowerByRow usedCarPrice householdStatement
+                householdPowerUnpaid householdPowerByRow usedCarPrice householdStatement householdJournal
                 """);
         // Population, labour and health observations, stocks and flows.
         exclude("""

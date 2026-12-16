@@ -692,8 +692,8 @@ public class MoneyWordsCheck {
                     + "  ·  " + PayTier.ELITE.getLabel() + "  ·  " + stage.getLabel() + ", " + stage.getAges()));
             check("the stage's statement count is its model census", g.getHouseholds().statementFor(families,
                     FamilyStructure.SINGLE_ADULT, PayTier.ELITE, stage).households() == families.get(FamilyStructure.SINGLE_ADULT, PayTier.ELITE, stage));
-            check("the stage's open ledger shows its own savings", lineShows(bench, "Put by",
-                    ham.citybuildersim.ui.Money.tightMoney(bal.cell(FamilyStructure.SINGLE_ADULT, PayTier.ELITE, stage).savings() * 1000)));
+            ledgerSavings(bench, page, bal.cell(FamilyStructure.SINGLE_ADULT, PayTier.ELITE, stage),
+                    "the stage's open ledger shows its own savings");
         }
         // UX20: a former tier is the column its retired cell sits in, each cell named by its own household's label (RetiredHousehold.label,
         // "..., formerly College") at the head of its tip; the row is the shape's, not one a former tier as before.
@@ -716,8 +716,7 @@ public class MoneyWordsCheck {
         for (Household own : List.of(college, elite, bal.owners())) {
             bench.householdCell("OUT:" + own.key());
             bench.drawKept(page);
-            check("the open ledger shows the model's savings for " + own.label(), lineShows(bench, "Put by",
-                    ham.citybuildersim.ui.Money.tightMoney(own.savings() * 1000)));
+            ledgerSavings(bench, page, own, "the open ledger shows the model's savings for " + own.label());
         }
         String[] labels = {"Estate cash passed to heirs", "Estate debt repaid", "Estate debt written off", "Tax on realised gains", "Tax on dividends"};
         double[] amounts = {bal.getEstatePassed(), bal.getEstateRepaid(), bal.getEstateWrittenOff(), bal.getCapitalGainsTax(), bal.getDividendTax()};
@@ -794,6 +793,17 @@ public class MoneyWordsCheck {
         bench.release();
     }
 
+    /** The city's statement fold is independent of the two tabs in the selected household's books. */
+    static void ledgerSavings(KeptBench bench, KeptBench.Page page, Household own, String label) {
+        String amount = ham.citybuildersim.ui.Money.tightMoney(own.savings() * 1000);
+        check(label + " on The month", !bench.householdStatementHalf() && lineShows(bench, "Savings", amount), amount);
+        bench.householdBooksHalf(KeptBench.statementHalf());
+        bench.drawKept(page);
+        check(label + " on Every number", bench.householdStatementHalf() && lineShows(bench, "Put by", amount), amount);
+        bench.householdBooksHalf(KeptBench.flowHalf());
+        bench.drawKept(page);
+    }
+
     static Set<String> pageWords(KeptBench bench) {
         Set<String> out = new LinkedHashSet<>();
         for (Node n : bench.pageTop()) words(n, out, new IdentityHashMap<>());
@@ -830,6 +840,7 @@ public class MoneyWordsCheck {
             for (String stage : List.of("before reform", "after 100:1 reform")) {
                 bench.home(books);
                 bench.householdCell("OUT:" + students.key());
+                bench.householdBooksHalf(KeptBench.statementHalf());
                 bench.drawKept(books);
                 Set<String> household = pageWords(bench);
                 check(stage + ": a plan of 75 founding cents still shows its capped row and savings draw",

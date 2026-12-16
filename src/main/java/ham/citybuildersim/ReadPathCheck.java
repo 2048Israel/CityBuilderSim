@@ -1631,6 +1631,18 @@ public class ReadPathCheck {
         for (int r = 0; r < Household.ROWS; r++) { people.getDisposable(r); people.getFixedCosts(r); }
         HouseholdAccounts books = g.getHouseholds();
         books.careAndSchoolPerHead(); books.faresPerHead(); books.getAccountFees();
+        books.hasDetail(); books.cityBooks(); books.transfers(g.getFamilies()); books.journal(g.getFamilies());
+        for (Household household : people.cells()) {
+            var statement = books.statementFor(g.getFamilies(), household);
+            HouseholdFlow.month(HouseholdFlow.of(statement, household.shape(), household.tier()));
+            books.activity(household);
+            HouseholdBooks.worthOf(people, household);
+            HouseholdBooks.coverOf(household.savings(), statement.left());
+        }
+        for (int r = 0; r < books.getRowCount(); r++) {
+            HouseholdFlow.month(HouseholdFlow.ofTier(books, r));
+            books.getRowLeftOver(r); books.getRowLeftOverPerHousehold(r);
+        }
         for (PayTier tier : PayTier.values()) {
             books.wagePerEarner(g.getFamilies(), tier);
             books.interestPerHousehold(tier);

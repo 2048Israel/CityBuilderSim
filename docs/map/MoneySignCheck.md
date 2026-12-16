@@ -1,6 +1,6 @@
 # MoneySignCheck.java - 410 lines · 10 methods · 5 constants · harnesses
 
-`ham/citybuildersim/MoneySignCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MoneySignCheck.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > The money's sign is the city's to choose and place (FM1).
 > 

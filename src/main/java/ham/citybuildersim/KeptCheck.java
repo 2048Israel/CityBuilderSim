@@ -3098,7 +3098,7 @@ public class KeptCheck {
                 bench.drawKept(money);
                 bench.passes();
                 List<javafx.scene.control.Button> chips = bench.householdSwitch();
-                boolean placed = view.equals(KeptBench.lit(chips)) && bench.householdCoverView() == view.equals(KeptBench.coverViewName());
+                boolean placed = view.equals(KeptBench.lit(chips)) && view.equals(bench.householdMatrixView());
                 int stayed = 0, sameChips = 0;
                 String d = null;
                 for (int m = 1; m <= UX20_MONTHS; m++) {
@@ -3106,15 +3106,15 @@ public class KeptCheck {
                     bench.drawKept(money);
                     bench.passes();
                     List<javafx.scene.control.Button> now = bench.householdSwitch();
-                    if (view.equals(KeptBench.lit(now)) && bench.householdCoverView() == view.equals(KeptBench.coverViewName())) stayed++;
-                    if (now.size() == chips.size() && now.get(0) == chips.get(0) && now.get(1) == chips.get(1)) sameChips++;
+                    if (view.equals(KeptBench.lit(now)) && view.equals(bench.householdMatrixView())) stayed++;
+                    if (chips.size() == 3 && now.equals(chips)) sameChips++;
                     String x = againstNewHeld(bench, money, false);
                     if (x != null && d == null) d = "month " + g.getMonth() + ": " + x;
                 }
                 return new Object[]{placed, stayed, sameChips, d};
             });
             check("Household money " + form + ": the switch put on " + view + " lights it, and the screen holds it", (boolean) r[0]);
-            check("...it stays on " + view + " across every month's redraw (" + r[1] + " of " + UX20_MONTHS + "), its two chips the same buttons (" + r[2] + " of "
+            check("...it stays on " + view + " across every month's redraw (" + r[1] + " of " + UX20_MONTHS + "), its three chips the same buttons (" + r[2] + " of "
                     + UX20_MONTHS + ")", (int) r[1] == UX20_MONTHS && (int) r[2] == UX20_MONTHS);
             check("...and the matrix drawn in that view equals a page built new at each month", r[3] == null, String.valueOf(r[3]));
         }
@@ -10957,13 +10957,8 @@ public class KeptCheck {
         if (h.dropped != null) System.out.println("  " + h.dropped);
     }
 
-    /** Section 78's dial, held, the first slider of a page: see holdDial. */
-    static void policyDial(Game g, KeptBench bench, String what, String area, String page, String key, boolean trayShows) throws Exception {
-        holdDial(g, bench, what, area, page, all -> all.isEmpty() ? null : all.get(0), key, trayShows, true, null, null);
-    }
-
     /** Section 78: setup then front inserts a keyed card before a held dial; the original node/thumb/reading/ladder stay with their payer/course, not list position. */
-    static void heldWithCardInFront(Game g, KeptBench bench, String what, KeptBench.Page p, Hand setup, Hand front, int least) throws Exception {
+    static void heldWithCardInFront(Game g, KeptBench bench, String what, KeptBench.Page p, Hand setup, Hand front, int least, String payer) throws Exception {
         Object[] r = fx(() -> {
             bench.home(p);
             String refused = setup.on(bench);
@@ -10973,6 +10968,7 @@ public class KeptCheck {
             List<javafx.scene.control.Slider> before = bench.policySliders();
             if (before.size() < least) return new Object[]{"the page has " + before.size() + " dials"};
             javafx.scene.control.Slider bar = before.get(before.size() - 1);
+            if (payer != null && !bench.estimateAndDial(payer, bar).equals(List.of(bar))) return new Object[]{"estimate already open"};
             double step = bar.getBlockIncrement();
             double snapped = bar.getMin() + Math.round((bar.getValue() - bar.getMin()) / step) * step;
             double thumb = snapped + 2 * step <= bar.getMax() + 1e-9 ? snapped + 2 * step : snapped - 2 * step;
@@ -10984,7 +10980,7 @@ public class KeptCheck {
             // A card comes in front of it, and a month lands.
             refused = front.on(bench);
             if (refused != null) return new Object[]{"the card could not be put in front: " + refused};
-            month(g);
+            if (g != null) month(g);
             bench.showPolicy();
             bench.passes();
             List<javafx.scene.control.Slider> after = bench.policySliders();
@@ -10993,6 +10989,10 @@ public class KeptCheck {
             int at = after.indexOf(bar);
             boolean grew = after.size() == before.size() + 1 && at >= 0;
             for (javafx.scene.control.Slider s : after) if (!before.contains(s) && after.indexOf(s) > at) grew = false;
+            if (payer != null) {
+                List<javafx.scene.Node> order = bench.estimateAndDial(payer, bar);
+                grew = order.size() == 2 && order.get(1) == bar;
+            }
             boolean sameBar = at >= 0;
             boolean heldStill = KeptBench.held(bar);
             double valueNow = bar.getValue();
@@ -11018,8 +11018,10 @@ public class KeptCheck {
             check(what + ": " + r[0], false);
             return;
         }
-        System.out.printf("  %s: the last dial dragged from %s to %s, a card put in front (%d dials, then %d), a month landed: it reads %s%n", what, r[10], r[9], r[2], r[3], r[8]);
-        check(what + ": a dial card comes in front of the held dial (the page has one dial more: " + r[2] + ", then " + r[3] + ", the new one in front)", (boolean) r[1]);
+        System.out.printf("  %s: the last dial dragged from %s to %s, a card put in front (%d dials, then %d)%s: it reads %s%n",
+                what, r[10], r[9], r[2], r[3], g != null ? ", a month landed" : "", r[8]);
+        check(what + (payer == null ? ": a new dial comes before the held one (" + r[2] + " then " + r[3] + ")"
+                : ": " + payer + "'s estimate opens before the held dial"), (boolean) r[1]);
         check("...the held slider is the same node, still held, at the thumb (" + r[6] + ")", (boolean) r[4] && (boolean) r[5] && Math.abs((double) r[6] - (double) r[7]) < 1e-9);
         check("...its reading the thumb's (\"" + r[8] + "\", dragged to \"" + r[9] + "\") and Ladder.shown() the thumb's value", r[8].equals(r[9]) && Math.abs((double) r[11] - (double) r[7]) < 1e-9);
         check("...and no dial in front of it carries its thumb", (boolean) r[14]);
@@ -11033,7 +11035,12 @@ public class KeptCheck {
     static void policyDialsKeep(Game g, KeptBench bench) throws Exception {
         System.out.println("\n--- 78: a card comes in front of a held dial ---");
         KeptBench.Page schools = fx(() -> bench.policy("Policy, Promises' Schools page", "Promises", "Schools"));
-        heldWithCardInFront(g, bench, "the Schools page", schools, b -> null, b -> { b.policyLine("course:UNIVERSITY", true); return null; }, 2);
+        heldWithCardInFront(g, bench, "the Schools page", schools, b -> null, b -> { b.policyLine("course:UNIVERSITY", true); return null; }, 2, null);
+        // Individual dials are already there (TXS2). Opening All three inserts a dial before
+        // the held Property slider. On Who pays the first payer's estimate is the insertion.
+        KeptBench.Page taxes = fx(() -> bench.policy("Policy, Taxes", "Taxes", "Everything"));
+        // This extra insertion takes no month from the shared fixture. The payer below still crosses its month.
+        heldWithCardInFront(null, bench, "Taxes", taxes, b -> null, b -> { b.policyLine(KeptBench.TAXES_TOGETHER, true); return null; }, 4, null);
         // The first tax with two payers that show a row and a dial of their own (in a city where one sector pays the profit tax, the sales tax has more):
         // the top of its ranking put in front of its last (FS5: the first two, near in what they pay, swapped places in a month on AP1's city).
         String found = null;
@@ -11051,9 +11058,8 @@ public class KeptCheck {
             final String tax = found;
             final List<String> two = payers;
             KeptBench.Page page = fx(() -> bench.policy("Policy, Taxes' " + tax + " page", "Taxes", tax));
-            // (UX23: Who pays has no rate dial of its own, Taxes' page has the rates: the one dial the page has before the card is the last payer's own.)
             heldWithCardInFront(g, bench, "the " + tax + " page", page, b -> { b.policyLine("payer:" + two.get(two.size() - 1), true); return null; },
-                    b -> { b.policyLine("payer:" + two.get(0), true); return null; }, 1);
+                    b -> { b.policyLine("payer:" + two.get(0), true); return null; }, 3, two.get(0));
         }
     }
 
@@ -11102,7 +11108,8 @@ public class KeptCheck {
         // tax's own city rate is the dial on top of Who pays on it (profit's is the one that waits for a month in which its rate takes a dollar more or less).
         holdDial(g, bench, "the Taxes page's together dial (the three income rates), its row's card open", "Taxes", "Everything", new String[] {KeptBench.TAXES_TOGETHER},
                 all -> all.isEmpty() ? null : all.get(0), "income", true, true, null, null);
-        policyDial(g, bench, "the city's profit rate, the dial on top of Who pays on Profit", "Taxes", "Profit", "base:profit", true);
+        holdDial(g, bench, "the city's profit rate with its estimate", "Taxes", "Profit", new String[] {"everyone:Profit"},
+                all -> all.isEmpty() ? null : all.get(0), "base:profit", true, true, null, null);
         // UX22: the policy rate's dial, the target's ladder and HOW STRICT are on Bank > Central bank > The dials, the policy rate's the first slider of the
         // page (staged on release, as it was on the policy rate page) and the target's the second.
         dialsDial(g, bench, "the policy rate's dial, on The dials", all -> all.isEmpty() ? null : all.get(0), "policy", true, null, null);
@@ -12885,20 +12892,20 @@ public class KeptCheck {
                 bench.home(p);
                 bench.showPolicy();
                 bench.passes();
-                List<javafx.scene.layout.VBox> doors = bench.policyDoors();
+                List<javafx.scene.Node> doors = bench.policyDoors();
                 int[] heard = {0};
                 javafx.beans.InvalidationListener hear = o -> {
                     if (heard[0]++ == 0) first[0] = whoSet();
                     ((javafx.beans.value.ObservableValue<?>) o).getValue();
                 };
-                for (javafx.scene.layout.VBox d : doors) d.styleProperty().addListener(hear);
+                for (javafx.scene.Node d : doors) d.styleProperty().addListener(hear);
                 bench.showPolicy();
                 bench.passes();
                 boolean same = bench.policyDoors().equals(doors);
                 int quiet = heard[0];
                 if (!doors.isEmpty()) doors.get(0).setStyle(doors.get(0).getStyle() + " ");
                 int control = heard[0] - quiet;
-                for (javafx.scene.layout.VBox d : doors) d.styleProperty().removeListener(hear);
+                for (javafx.scene.Node d : doors) d.styleProperty().removeListener(hear);
                 bench.showPolicy();
                 bench.passes();
                 return new int[]{doors.size(), quiet, control, same ? 1 : 0};

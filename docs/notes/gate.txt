@@ -1,10 +1,10 @@
-# gate of Merge batch/WRD1-A1: plain words on the opening screens, 0.9.341
-# date: 2026-12-15
+# gate of Merge batch/HHS2: people > Household money after HHS1 (Jerus, 2026-12-14, desk chat, with a screenshot: "be nice to polish it up a bit, and also be able to switch to networth the left one, and also on the right i think ... food assistance as ei"; the polish "yes build it"; his own, no place taken): the food voucher missing from a household's flow, left over and cover (a family on +$32 of voucher reads -$22), the table's Net worth view, and the books' polish with today's statement kept as "Every number", 0.9.343
+# date: 2026-12-16
 # earth-2.bin: named
-# selection: the whole suite - the simulation: Alerts.java, FirstGoal.java, FirstHour.java
+# selection: the whole suite - the simulation: DataSave.java, Game.java, Household.java, +5 more
 # nightly: 2026-12-15 03:03 0.9.338 5e9310975 4,000 months: OK in 536 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 1 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-15-5e9310975-HbtvJsF7
-# suite: 313 harnesses run in 2175s: 301 passed, 12 failed
-# cost: on box: month 13.87 yardsticks (main 13.68, +1.4%), -2.9% at matched load (main scaled to 14.28, the yardstick 7.16 ms against 6.26), 99.3 ms (main 85.6, +16.0%), at 3381568 people, 25 sectors, 558 home-market rows; 309 harnesses, 27.9 s a harness (main 27.8, +0.4%), 8613 s summed, 2175 s wall
+# suite: 313 harnesses run in 2268s: 301 passed, 12 failed
+# cost: on box: month 13.44 yardsticks (main 13.87, -3.1%), +1.9% at matched load (main scaled to 13.19, the yardstick 6.12 ms against 7.16), 82.2 ms (main 99.3, -17.2%), at 3381568 people, 25 sectors, 558 home-market rows; 309 harnesses, 27.3 s a harness (main 27.9, -2.1%), 8431 s summed, 2268 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -31,7 +31,7 @@ DenominationCheck | a decade on, the treasury is the same                       
 DenominationCheck | a decade on, the bank is the same                              FAIL  164.9674158598 != 165.0051279730  (0.000229 apart)
 DenominationCheck | 7 FAILED
 KeptCheck | exit 1
-KeptCheck | Services in the panel, Health, General care: ...each part on the page both months is the same node after every month (25 of 26; made new [Row: (after the top)]) FAIL
+KeptCheck | Services in the panel, Health, General care: ...each part on the page both months is the same node after every month (27 of 28; made new [Row: (after the top)]) FAIL
 KeptCheck | 1 FAILED
 SectorStatementCheck | exit 1
 SectorStatementCheck | Retail's resale to the households, booked with no fill in the record, was counted off the market in 0 sector-months (SalesFoot.Side.offTheMarket) FAIL

@@ -60,6 +60,7 @@ public final class SankeyPane extends Pane {
     public interface NodePainter { List<Node> paint(Sankey.Node node, Sankey.Box box); }
 
     private NodePainter nodePainter, paintedNodePainter;
+    private boolean showCents, paintedCents;
     private boolean hatchGlobeNodes, lightNodes, paintedHatchGlobeNodes, paintedLightNodes;
     private Set<Sankey.Link> selected;
     private Consumer<Sankey.Link> linkHover;
@@ -88,6 +89,18 @@ public final class SankeyPane extends Pane {
     static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, Camera camera,
                          java.util.function.Function<Sankey.Node, String> icon, NodePainter paint,
                          boolean hatchGlobeNodes, boolean lightNodes) {
+        return of(s, width, height, open, camera, icon, paint, hatchGlobeNodes, lightNodes, false);
+    }
+
+    /** Household-sized sums (HHS2). Keep even a sub-dollar ribbon legible at the foot of a small payslip. */
+    static SankeyPane withCents(Sankey s, double width, double height, Consumer<String> open, Camera camera,
+                                java.util.function.Function<Sankey.Node, String> icon) {
+        return of(s, width, height, open, camera, icon, null, false, false, true);
+    }
+
+    private static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, Camera camera,
+                                 java.util.function.Function<Sankey.Node, String> icon, NodePainter paint,
+                                 boolean hatchGlobeNodes, boolean lightNodes, boolean showCents) {
         SankeyPane p = Kept.of(SankeyPane.class, SankeyPane::new);
         if (paint == null) p.deferNodeOpen(null, null);
         p.open = open;
@@ -95,6 +108,7 @@ public final class SankeyPane extends Pane {
         p.nodePainter = paint;
         p.hatchGlobeNodes = hatchGlobeNodes;
         p.lightNodes = lightNodes;
+        p.showCents = showCents;
         if (camera != null) p.camera = camera;
         p.set(s, width, height);
         return p;
@@ -468,7 +482,7 @@ public final class SankeyPane extends Pane {
         Sankey.Layout L = painted != null && laidW == paintedW && laidH == paintedH && sankey.equals(paintedSankey) ? painted : sankey.layout(laidW, laidH);
         Map<String, String> icons = iconsOf();
         if (!(L.equals(painted) && sankey.equals(paintedSankey) && icons.equals(paintedIcons) && java.util.Objects.equals(nodePainter, paintedNodePainter)
-                && hatchGlobeNodes == paintedHatchGlobeNodes && lightNodes == paintedLightNodes)) {
+                && hatchGlobeNodes == paintedHatchGlobeNodes && lightNodes == paintedLightNodes && showCents == paintedCents)) {
             Sankey.Layout atFit = camera.zoom == 1 ? L : sankey.layout(width, height);
             painted = L;
             paintedW = laidW;
@@ -478,6 +492,7 @@ public final class SankeyPane extends Pane {
             paintedNodePainter = nodePainter;
             paintedHatchGlobeNodes = hatchGlobeNodes;
             paintedLightNodes = lightNodes;
+            paintedCents = showCents;
             fitted = atFit;
             List<Node> shown = new ArrayList<>(), words = new ArrayList<>(), small = new ArrayList<>();
             // A node under the pointer keeps its light across a repaint (a pointer that has not moved sends no mouse-entered).
@@ -792,6 +807,9 @@ public final class SankeyPane extends Pane {
 
     /** A figure in the Sankey's unit: money as the game writes it, units counted. */
     private String figure(double v) {
+        if (showCents && sankey.unit() == Sankey.Unit.MONEY && v > 0 && Money.toDollars(v) < .5) {
+            return v < Sankey.Unit.MONEY.tolerance ? "<" + Money.unitPrice(Sankey.Unit.MONEY.tolerance) : Money.unitPrice(v);
+        }
         return sankey.unit() == Sankey.Unit.MONEY ? Money.money(v) : Formats.INSTANCE.count(v);
     }
 

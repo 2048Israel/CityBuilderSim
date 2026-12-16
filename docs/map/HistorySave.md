@@ -1,6 +1,6 @@
 # HistorySave.java - 2,602 lines · 100 methods · 6 constants · model
 
-`ham/citybuildersim/HistorySave.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HistorySave.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > Every month the city has ever lived, one number at a time.
 > 
