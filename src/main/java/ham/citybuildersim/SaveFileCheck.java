@@ -190,6 +190,7 @@ public class SaveFileCheck {
         rentWeightsCrossASave();
         hungerMeasuredChecks();
         parkingCrossesASave();
+        householdJournalCrossesASave();
         homePowerCrossesASave();
         homesCrossASave();
         packagesCrossASave();
@@ -2158,9 +2159,14 @@ public class SaveFileCheck {
         }
         same("...the orders resting on their books", backOrders, liveOrders);
         same("the households' bonds", back.getHouseholdBalance().totalBonds(), full.getHouseholdBalance().totalBonds());
+        var paidBills = full.getHouseholds().journal(full.getFamilies());
+        assertTrue("the per-cell payslip and fixed bills survive reload",
+                paidBills.cells().values().stream().anyMatch(a -> a.allocation() != null)
+                && paidBills.equals(back.getHouseholds().journal(back.getFamilies())));
         boolean cardsMatch = true;
         for (Household c : full.getHouseholdBalance().cells()) {
             Household t = back.getHouseholdBalance().cellByKey(c.key());
+            cardsMatch &= t != null && java.util.Objects.equals(c.allocation, t.allocation);
             cardsMatch &= t != null && c.revolving == t.revolving && c.lateDebt == t.lateDebt
                     && c.lateShare == t.lateShare && c.shutOut == t.shutOut
                     && c.minimumPaid == t.minimumPaid && c.minimumDue == t.minimumDue
@@ -4427,6 +4433,10 @@ public class SaveFileCheck {
         assertEquals("every job's wage, to the bit" + at, java.util.Arrays.toString(twin.getPopulationManager().getWagesPerType()),
                 java.util.Arrays.toString(live.getPopulationManager().getWagesPerType()));
         assertEquals("the month's fuel: the bill, the imports, the litres" + at, fuelOf(twin), fuelOf(live));
+        // A live city reads this from its active ledgers. A load reads the immutable closing copy.
+        var journal = live.getHouseholds().journal(live.getFamilies());
+        assertTrue("the complete household journal, every entry to the bit" + at,
+                journal != null && journal.equals(twin.getHouseholds().journal(twin.getFamilies())));
         if (live.getMonth() == Game.FOUNDING_MONTH && !drawn) {
             java.util.List<String> off = WholeState.off(live, twin, WholeState.NAMED.keySet());
             assertEquals("every field of the two games but the named" + at, firstOff(off), firstOff(java.util.List.of()));
@@ -4469,6 +4479,7 @@ public class SaveFileCheck {
                     "economyManager.sectors.oil.vintagesStamp", "economyManager.sectors.oil.offshoreStamp", "buildingManager.monthPosts", "buildingManager.housing.place",
                     "buildingManager.templates[].foundingCashCost", "buildingManager.templates[].foundingUpkeep", "world.head", "world.levels[]",
                     "worldMoneys.cacheYear", "goldPrice", "debtManager.curveCache", "debtManager.pathCache");
+            named("the loaded copy of the closing journal, compared in full against the live entries by handStandsAs", "households.reopened");
             named("what the load read off the save, for the first month to adopt", "carriedOccupiedHomes", "families.carriedUnplaced",
                     "families.carriedDoubledUp", "families.carriedSeekersDoubled");
             named("none at a founding, and restored as none", "populationManager.studying", "households.carePaid", "unemployment.lastFilled",
@@ -5476,6 +5487,158 @@ public class SaveFileCheck {
                 hbOld.owners().everyday > 0 && Math.abs(old.getLastMoneyAudit().residual) <= MoneyAudit.CENT);
     }
 
+    /** The same lines Household money reads, including both flows, the plan, trades and closing marks.
+     * Take the first copy before saving. The save itself must not get a chance to repair a missing value. */
+    static java.util.Map<String, Object> householdLines(Game g) {
+        var lines = new java.util.LinkedHashMap<String, Object>();
+        HouseholdAccounts hh = g.getHouseholds();
+        HouseholdBalance bal = g.getHouseholdBalance();
+        lines.put("detail", hh.hasDetail());
+        if (hh.hasDetail()) {
+            lines.put("city", hh.cityBooks());
+            lines.put("transfers", hh.transfers(g.getFamilies()));
+        }
+        for (Household c : bal.cells()) {
+            String key = c.key();
+            var s = hh.statementFor(g.getFamilies(), c);
+            var flow = HouseholdFlow.of(s, c.shape(), c.tier());
+            lines.put(key, s);
+            lines.put(key + " bands", flow);
+            lines.put(key + " month", HouseholdFlow.month(flow));
+            lines.put(key + " transactions", hh.activity(c));
+            lines.put(key + " position", List.of(c.savings(), c.debt(), c.studentDebt(), c.studentRepaid(),
+                    c.studentInterest(), c.minimumDue(), c.minimumPaid(), bal.sharesValue(c), bal.paperValue(c),
+                    bal.bondsValue(c), bal.abroadValue(c), HouseholdBooks.worthOf(bal, c),
+                    HouseholdBooks.coverOf(c.savings(), s.left())));
+            lines.put(key + " plan", List.of(c.want(), c.planned(), c.assistance(), c.groceriesNeed(), c.groceriesGot()));
+        }
+        for (int r = 0; r < hh.getRowCount(); r++) {
+            var flow = HouseholdFlow.ofTier(hh, r);
+            lines.put("row " + r, hh.tierStatement(r));
+            lines.put("row " + r + " bands", flow);
+            lines.put("row " + r + " month", HouseholdFlow.month(flow));
+            lines.put("row " + r + " footer", List.of(hh.getRowLeftOver(r), hh.getRowLeftOverPerHousehold(r)));
+        }
+        return lines;
+    }
+
+    static void sameHouseholdLines(String what, java.util.Map<String, Object> before, Game back) {
+        var after = householdLines(back);
+        var changed = before.keySet().stream().filter(k -> !java.util.Objects.equals(before.get(k), after.get(k))).toList();
+        assertTrue(what + " all " + before.size() + " statement lines, transactions and flows agree to the bit"
+                + (changed.isEmpty() ? "" : " (changed " + changed + ")"), before.equals(after));
+        if (!changed.isEmpty()) {
+            String k = changed.getFirst();
+            System.out.println(k + " before " + before.get(k) + " after " + after.get(k));
+        }
+    }
+
+    static void householdJournalCrossesASave() throws Exception {
+        PrintStream fitting = FittingCheck.quiet, equipment = EquipmentCheck.quiet;
+        PrintStream basket = BasketYearCheck.quiet, grocery = GroceryCheck.quiet;
+        try (var silent = new PrintStream(java.io.OutputStream.nullOutputStream())) {
+            FittingCheck.quiet = EquipmentCheck.quiet = BasketYearCheck.quiet = GroceryCheck.quiet = silent;
+            Game village = BasketYearCheck.village("hhs-fuel", BasketYearCheck.THE_1900_WAY);
+            var tax = village.getEconomyManager().getTaxPolicy();
+            tax.setContributionRate(.05);
+            BasketYearCheck.step(village, BasketYearCheck.SETTLE + 1);
+            var hh = village.getHouseholds();
+            assertTrue("1900 households bought lamp oil or coal and paid into pensions",
+                    hh.getHomeFuel() > 0 && hh.getContributions() > 0);
+            double fuel = 0;
+            for (int r = 0; r < hh.getRowCount(); r++) fuel += hh.tierStatement(r).feeParts().homeFuel();
+            same("the charge is in the tier statements", fuel, hh.getHomeFuel());
+            tax.setContributionRate(.021);
+            same("a new dial leaves the contribution rate on these payslips alone", hh.cityBooks().contributionRate(), .05);
+            journalRoundTrip(village);
+
+            Game city = GroceryCheck.founding(TempDirs.create("hhs-journal"), "with");
+            city.getEconomyManager().getTaxPolicy().setFoodAssistance(.5);
+            quietly(() -> city.simulateMonths(12));
+            boolean trades = false;
+            for (Household c : city.getHouseholdBalance().cells()) {
+                if (c instanceof UnemployedHousehold u && u.status() == UnemployedHousehold.Status.OFF_EI) {
+                    trades |= c.drawn() > 0 && c.foreignInterest() > 0 && c.dividends() > 0 && c.repaid() > 0;
+                }
+            }
+            assertTrue("m49 after EI, a savings draw, dividend, foreign interest and repayment", city.getMonth() == 49 && trades);
+            journalRoundTrip(city);
+        } finally {
+            FittingCheck.quiet = fitting;
+            EquipmentCheck.quiet = equipment;
+            BasketYearCheck.quiet = basket;
+            GroceryCheck.quiet = grocery;
+        }
+    }
+
+    static void journalRoundTrip(Game live) throws Exception {
+        String month = "Household money m" + live.getMonth();
+        var files = live.getGameFiles();
+        var hh = live.getHouseholds();
+        var before = householdLines(live);
+        var journal = hh.journal(live.getFamilies());
+        assertTrue(month + " has a record for all 141 ledgers and every tier",
+                journal.cells().size() == 141 && journal.rows().size() == hh.getRowCount());
+        assertTrue(month + " saves", quietlyGet(() -> live.saveGame(10, "books")).ok);
+        Game back = new Game(files);
+        quietly(() -> back.loadGameSave(10));
+        assertTrue(month + " loads", back.getLoadFailure() == null && back.getMonth() == live.getMonth());
+        assertTrue(month + " the settled split and all transactions reload", journal.equals(back.getHouseholds().journal(back.getFamilies())));
+        sameHouseholdLines(month, before, back);
+        // Saving again before the first press used to return the same journal on both calls.
+        var first = SaveSlotCheck.Walk.of(back.getHouseholds().journal(back.getFamilies()), "first");
+        var second = SaveSlotCheck.Walk.of(back.getHouseholds().journal(back.getFamilies()), "second");
+        assertTrue(month + " both reopened journals are fully visible to the save walk",
+                first.opaque.isEmpty() && second.opaque.isEmpty());
+        assertTrue(month + " repeated saves after loading share no mutable journal entry",
+                SaveSlotCheck.Walk.shared(first, second).isEmpty());
+
+        // Remove just this optional key. A second save of that earlier format must not invent transactions.
+        var json = com.google.gson.JsonParser.parseString(Files.readString(files.saveFile(10))).getAsJsonObject();
+        assertTrue(month + " has the journal key", json.remove("householdJournal") != null);
+        Files.writeString(files.saveFile(11), new com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(json));
+        Files.copy(files.historyFile(10), files.historyFile(11), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        Game old = new Game(files);
+        quietly(() -> old.loadGameSave(11));
+        HouseholdAccounts totals = old.getHouseholds();
+        assertTrue(month + " an older save opens with detail explicitly missing", old.getLoadFailure() == null
+                && old.getMonth() == live.getMonth() && !totals.hasDetail() && totals.journal(old.getFamilies()) == null
+                && totals.cityBooks() == null && totals.transfers(old.getFamilies()) == null);
+        boolean agree = true;
+        for (Household c : old.getHouseholdBalance().cells()) {
+            var s = totals.statementFor(old.getFamilies(), c);
+            agree &= totals.activity(c) == null;
+            if (s.households() > 0) agree &= sameTotals((HouseholdAccounts.Statement) before.get(c.key()), s);
+        }
+        for (int r = 0; r < hh.getRowCount(); r++) {
+            var s = totals.tierStatement(r);
+            if (s.households() > 0) agree &= sameTotals(hh.tierStatement(r), s);
+        }
+        assertTrue(month + " the older save keeps every settled total and labels net income", agree);
+        var oldLines = householdLines(old);
+        assertTrue(month + " saves again", quietlyGet(() -> old.saveGame(11, "older books")).ok);
+        Game again = new Game(files);
+        quietly(() -> again.loadGameSave(11));
+        assertTrue(month + " no detail manufactured", again.getLoadFailure() == null && !again.getHouseholds().hasDetail());
+        sameHouseholdLines(month + " older", oldLines, again);
+
+        // The next settlement replaces the journal in both cities, with no earlier transactions fed back in.
+        quietly(() -> back.simulateMonths(1));
+        quietly(() -> old.simulateMonths(1));
+        assertTrue(month + " both cities settle a fresh month", back.getMonth() == live.getMonth() + 1
+                && old.getMonth() == back.getMonth() && old.getHouseholds().hasDetail()
+                && !journal.equals(back.getHouseholds().journal(back.getFamilies())));
+        sameHouseholdLines(month + " next settlement", householdLines(back), old);
+    }
+
+    static boolean sameTotals(HouseholdAccounts.Statement full, HouseholdAccounts.Statement old) {
+        var flow = HouseholdFlow.month(HouseholdFlow.of(old, null, null));
+        return (old.basis() == HouseholdAccounts.Basis.UNSPLIT || old.basis() == HouseholdAccounts.Basis.BASKET)
+                && flow.node(HouseholdFlow.TAKE_HOME).note().startsWith("Net income")
+                && Math.abs(old.takeHome() - full.takeHome()) < 1e-10 && old.fixed() == full.fixed()
+                && old.shopping() == full.shopping() && Math.abs(old.left() - full.left()) < 1e-10;
+    }
+
     /**
      * RES4 (REV-RES4): the parking the month's households were billed crosses a save, and a loaded city's statement carries the parking line
      * (and the typed rents' wiring) before any press, as the live city's does. ParkingCheck's own city: a today's village with apartments built
@@ -5521,13 +5684,33 @@ public class SaveFileCheck {
             }
         }
         assertTrue("(b) every statement of the loaded city is the live city's before any press, to the bit (" + alike + " of " + statements + ")", alike == statements);
-        // ...and the parking line is in them: the loaded fees carry the row's bills over its households, which no parking callback would leave out.
+        // Check both the settled cell and the callback that prices the tier and a projected household.
+        HouseholdAccounts loaded = back.getHouseholds();
+        Household parked = null;
+        for (Household c : hb.cells()) if (c instanceof WorkingHousehold && c.households() > 0
+                && c.allocation != null && c.allocation.parking() > 0) { parked = c; break; }
+        assertTrue("fixture: a working family paid for a bay", parked != null);
+        WorkingHousehold payer = (WorkingHousehold) parked;
+        Household cell = back.getHouseholdBalance().cell(payer.shape(), payer.tier(), payer.stage());
+        same("(b) the loaded family's own parking charge", loaded.statementFor(back.getFamilies(), cell).feeParts().parking(),
+                payer.allocation.parking());
         FamilyStructure shape = FamilyStructure.values()[0];
-        double withLine = back.getHouseholds().statementFor(back.getFamilies(), shape, PayTier.values()[tier]).fees();
-        back.getHouseholds().setTypedParking(r -> 0);
-        double without = back.getHouseholds().statementFor(back.getFamilies(), shape, PayTier.values()[tier]).fees();
-        same("(b) ...the loaded statement's fees carry the parking line, the row's bills over its households", withLine - without, line[tier]);
+        PayTier pay = PayTier.values()[tier];
+        double settled = loaded.tierStatement(tier).fees();
+        double withLine = loaded.getRowParking(tier);
+        loaded.setStatementLedgers(null); // quote a household without a settled ledger
+        double projected = loaded.statementFor(back.getFamilies(), shape, pay).fees();
+        loaded.setTypedParking(r -> 0);
+        double without = loaded.getRowParking(tier);
+        double noParking = loaded.statementFor(back.getFamilies(), shape, pay).fees();
+        loaded.setStatementLedgers(back.getHouseholdBalance());
+        same("(b) nor can it rewrite the whole tier's settled fees", loaded.tierStatement(tier).fees(), settled);
+        same("(b) ...the loaded row carries the parking line, the row's bills over its households",
+                (withLine - without) / loaded.getRowHouseholds(tier), line[tier]);
+        same("(b) ...as does a projection for a household at that tier", projected - noParking, line[tier]);
         assertTrue("(b) ...a line that is not nothing (" + line[tier] + ")", withLine - without > 0);
+        same("(b) changing the quote cannot rewrite that family's settled bill",
+                loaded.statementFor(back.getFamilies(), cell).feeParts().parking(), payer.allocation.parking());
 
         // A save from before the key has none of the figure: read as a month with no parking billed, as it was.
         GameFiles files = live.getGameFiles();
@@ -5535,12 +5718,18 @@ public class SaveFileCheck {
         assertTrue("the save carries the figure by name, to the bit",
                 json.has("householdParkingBilled") && Double.compare(json.get("householdParkingBilled").getAsDouble(), billed) == 0);
         json.remove("householdParkingBilled");
+        assertTrue("the save carries the cell allocations", json.remove("householdJournal") != null);
         Files.writeString(files.saveFile(11), new com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(json));
         Files.copy(files.historyFile(10), files.historyFile(11), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         Game old = new Game(files);
         quietly(() -> old.loadGameSave(11));
         assertTrue("(c) a save without the key loads, and its month's parking bill is none",
                 old.getLoadFailure() == null && old.getMonth() == live.getMonth() && old.getHouseholdBalance().getLastParkingBilled() == 0);
+        Household previous = old.getHouseholdBalance().cell(payer.shape(), payer.tier(), payer.stage());
+        HouseholdAccounts.Statement legacy = old.getHouseholds().statementFor(old.getFamilies(), previous);
+        assertTrue("without the allocation, the books use the saved totals", legacy.basis() == HouseholdAccounts.Basis.UNSPLIT);
+        same("...fixed costs still come from the ledger", legacy.fixed(), payer.bills());
+        same("...the balance is unchanged", legacy.left(), liveAccounts.statementFor(live.getFamilies(), payer).left());
     }
 
     /**

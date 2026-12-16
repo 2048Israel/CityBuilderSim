@@ -6682,21 +6682,21 @@ public final class KeptBench {
             s.revealOpened = false;
             s.detailsOpen.remove("statement");
             // UX20: the matrix on Left over, the open books on The flow, their camera at fit: the page as it opens.
-            s.coverView = false;
+            s.matrixView = PeopleScreen.LEFT_VIEW;
             s.statementView = false;
             s.booksCamera.fit();
             householdColumnWidth(0);
         });
     }
 
-    /** The matrix's two views, in the switch's order: Left over, Months of cover (UX20: they were One household and All of them before the matrix). */
+    /** The matrix's three views, in the switch's order: Left over, Net worth, Months of cover (UX20: they were One household and All of them before the matrix). */
     public static List<String> householdViews() {
-        return List.of(PeopleScreen.LEFT_VIEW, PeopleScreen.COVER_VIEW);
+        return List.of(PeopleScreen.LEFT_VIEW, PeopleScreen.WORTH_VIEW, PeopleScreen.COVER_VIEW);
     }
 
     /** The view picked, as the switch's chip would put it (the next draw shows it). */
     public void householdView(String view) {
-        ui.peopleScreen.coverView = PeopleScreen.COVER_VIEW.equals(view);
+        ui.peopleScreen.matrixView = view;
     }
 
     /**
@@ -6830,7 +6830,7 @@ public final class KeptBench {
        UX20 (H-A2): PEOPLE'S HEAD, ALARMS AND GROUPS; HOUSEHOLD MONEY'S MATRIX, ITS SWITCH, AND THE BOOKS OF A HOUSEHOLD OR A TIER
 
        What the redone pages hand back across a month, read as nodes: the head card, each alarm row and the six groups; the matrix's
-       cells, one object each; the switch of the matrix (Left over, Months of cover) and of the books (The flow, The statement), each chip
+       cells, one object each; the switch of the matrix (Left over, Net worth, Months of cover) and of the books (The flow, The statement), each chip
        a button the strip lights by its accent edge; and the open books' card, its SankeyPane and its camera. The hands set the screen's
        fields as a click on the chip or the cell would (the next draw shows them), the readers look at what the page drew.
        ===================================================================== */
@@ -6879,7 +6879,7 @@ public final class KeptBench {
         each(column, n -> {
             if (!(n instanceof javafx.scene.layout.GridPane grid)) return;
             each(grid, k -> {
-                if (k instanceof Labeled l && "every household".equals(l.getText())) found[0] = grid;
+                if (k instanceof Labeled l && "Every household".equals(l.getText())) found[0] = grid;
             });
         });
         return found[0];
@@ -6935,14 +6935,15 @@ public final class KeptBench {
         return out;
     }
 
-    /** The matrix's switch: Left over, Months of cover. */
+    /** The matrix's switch: Left over, Net worth, Months of cover. */
     public List<javafx.scene.control.Button> householdSwitch() {
-        return chips(PeopleScreen.LEFT_VIEW, PeopleScreen.COVER_VIEW);
+        return chips(PeopleScreen.LEFT_VIEW, PeopleScreen.WORTH_VIEW, PeopleScreen.COVER_VIEW);
     }
 
-    /** The words of the matrix's two views and of the books' two halves, as the page's chips say them. */
+    /** The words of the matrix's three views and of the books' two halves, as the page's chips say them. */
     public static String leftViewName() { return PeopleScreen.LEFT_VIEW; }
 
+    public static String worthViewName() { return PeopleScreen.WORTH_VIEW; }
     public static String coverViewName() { return PeopleScreen.COVER_VIEW; }
 
     public static String flowHalf() { return PeopleScreen.FLOW_HALF; }
@@ -6967,9 +6968,9 @@ public final class KeptBench {
         return found;
     }
 
-    /** Whether the matrix shows months of cover, as the screen holds it. */
-    public boolean householdCoverView() {
-        return ui.peopleScreen.coverView;
+    /** The selected view of the matrix, as the screen holds it. */
+    public String householdMatrixView() {
+        return ui.peopleScreen.matrixView;
     }
 
     /** Whether the open books show the statement half, as the screen holds it. */

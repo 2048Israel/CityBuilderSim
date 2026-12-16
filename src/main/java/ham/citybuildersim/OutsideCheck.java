@@ -789,16 +789,31 @@ public class OutsideCheck {
              * ...AND HOUSEHOLD MONEY DRAWS WHAT THEY ARE PAID (HF1, 2026-12-05). HouseholdFlow.of drew a household's wages as a wage
              * for every earner and its pension band as the income less that, so a family with an adult out of work at its table drew
              * a negative pension, refused, and a flow that missed its left over (SankeyCheck, HF1's second dry run: COUPLE at
-             * UNSKILLED, -8.06e-4). The flow and the statement's lines read statementFor()'s own three (incomePartsFor()).
+             * UNSKILLED, -8.06e-4). Compare the three lines with the payslips of the households actually settled.
+             * The new census used to quote a bid above has already moved some of those adults (HHS2).
              */
             double worstFlow = 0, worstLeft = 0, eiDrawn = 0, cellsWithEi = 0, worstSum = 0;
             int refused = 0;
             for (FamilyStructure shape : FamilyStructure.values()) {
                 for (PayTier tier : PayTier.values()) {
-                    if (shape.isRetired() || f.get(shape, tier) <= 0 || f.outOfWorkAtTable(shape) <= 0) continue;
+                    if (shape.isRetired()) continue;
+                    double homes = 0, pay = 0, ei = 0;
+                    for (Household c : g.getHouseholdBalance().stagesOf(shape, tier)) if (c.households() > 0) {
+                        homes += c.households();
+                        pay += c.households() * c.allocation.payShare() * books.getRowWages(tier.ordinal());
+                        ei += c.households() * c.allocation.ei();
+                    }
+                    if (ei <= 0) continue;
                     HouseholdAccounts.Statement s = books.statementFor(f, shape, tier);
-                    HouseholdAccounts.IncomeParts in = books.incomePartsFor(f, shape, tier);
-                    if (in.benefit() <= 0) continue;
+                    double wages = 0, benefit = 0, pension = 0;
+                    for (HouseholdAccounts.Receipt receipt : s.receipts()) {
+                        if (receipt.key().equals(HouseholdFlow.WAGES)) wages = receipt.amount();
+                        if (receipt.key().equals(HouseholdFlow.BENEFITS)) benefit = receipt.amount();
+                        if (receipt.key().equals(HouseholdFlow.PENSION)) pension = receipt.amount();
+                    }
+                    HouseholdAccounts.IncomeParts in = new HouseholdAccounts.IncomeParts(wages, benefit, pension);
+                    worstFlow = Math.max(worstFlow, Math.max(Math.abs(wages - pay / homes),
+                            Math.max(Math.abs(benefit - ei / homes), Math.abs(pension))));
                     cellsWithEi++;
                     Sankey flow = HouseholdFlow.of(books, f, shape, tier);
                     refused += flow.refused().size() + flow.foot().size();
@@ -806,11 +821,12 @@ public class OutsideCheck {
                             Math.max(Math.abs(flow.out(HouseholdFlow.WAGES) - in.wages()), Math.abs(flow.out(HouseholdFlow.PENSION) - in.pension()))));
                     worstLeft = Math.max(worstLeft, Math.abs(HouseholdFlow.left(flow) - s.left()));
                     worstSum = Math.max(worstSum, Math.abs(in.total() - s.income()));
-                    eiDrawn += f.get(shape, tier) * flow.out(HouseholdFlow.BENEFITS);
+                    eiDrawn += homes * flow.out(HouseholdFlow.BENEFITS);
                 }
             }
             System.out.printf("   %,.0f shape-and-tier cells with EI at their tables; their flows draw %,.4f of it a month in all%n", cellsWithEi, eiDrawn);
             assertTrue("fixture: some families with an adult out of work at their table are paid EI in their statement", cellsWithEi > 0);
+            check("the settled households draw the tier rows' entire EI at their tables", eiDrawn, tablesPaid, 1e-9);
             check("a family's statement takes in its earners' wages, its table's EI and its pensions, no more (the worst cell)", worstSum, 0, 0);
             assertTrue("Household money's flow of each refuses no band and foots at every node (" + refused + " refused or not footing)", refused == 0);
             check("...draws its wages, its table's EI and its pensions as the statement's three, each a band of its own (the worst cell)",
