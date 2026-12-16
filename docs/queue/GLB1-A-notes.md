@@ -241,6 +241,48 @@ A generated city still has no site. No picture requires loading the city.
   No --pick, dry run or ensemble at mends. No changes to month rules,
   founding, save format or load floor. No decision waits on Jerus.
 
+## REV-GLB1-A round 2, timed save lock (delta 3)
+
+The sole remaining finding concerned 1 and 3. FirstHourCheck now holds
+autosave.write.lock during the token read and the publication of a real
+picture from its scratch city. Both checks failed on c4b6719dc with
+"Autosave is busy". The overlap trips immediately in the same JVM. A writer
+behind another thread could wait up to 1,000 ms and then fail.
+
+★ 3d58da9d4 removes both uses of the writer's lock from previews. Only
+picture publishers take the picture mutex and .night.lock. The save never
+takes either. A publisher checks the current pair token before the atomic
+move and again afterwards, removing the picture if a replacement or deletion
+won the race. A pin still checks the embedded token and the actual city.
+The writer retires the old picture after releasing its locks and before
+releasing the new job's callback. Its timeout, retries and save checks stay
+unchanged.
+
+★ On Windows a scratch atomic replacement failed with the live name open
+for reading. With the reader holding a temporary hard link the move succeeded,
+the reader still saw the first content and the live name held the second.
+Read the token through that link and verify it still names the current
+city. Remove the link in finally. If hard links are unavailable the globe
+is the fallback. On Unix compare the file key before and after reading,
+using the link if the filesystem supplies no key.
+
+Read SVS1's GameFiles and SaveWriter changes at 3aba0f53f. Its ordered
+queue keeps each callback. Neither ordering nor a folder claim is needed
+for these token checks. SVS1 remains separate pending ship.
+
+- --fast compiled, regenerated the maps and found 0 firm Stale findings.
+  On the box FirstHourCheck, SaveCompatibilityCheck, SaveSlotCheck,
+  SaveFileCheck and ReadPathCheck passed together in 231 s. Both new
+  assertions passed along with same-month replacement and deletion.
+  Windows-only SaveSlotCheck 7d belongs to SVS1.
+- Windows scratch, actual saveForQuit then saveForClose. Kept the Main
+  menu publication stalled for two seconds and the token reader open on
+  its link through close. The close replaced slot 0 with no extra swap
+  retries while publication was still stalled. Only its token matched.
+  On release its picture landed and no temporary file remained. The
+  separate delayed callback, cancellation and shutdown probe passed again.
+- No visible changes. The pick remains ALL. No dry run at mends.
+
 ## For the manual
 
 Drag to turn Earth. Use the wheel to zoom. Pick a city's pin for Play or
