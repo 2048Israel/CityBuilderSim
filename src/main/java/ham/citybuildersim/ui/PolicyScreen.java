@@ -4254,7 +4254,7 @@ final class PolicyScreen {
        ===================================================================== */
 
     /** The three zones' names on the wage line, as the going-rate gauge named them. */
-    static final String LINE_NEVER = "Below market minimum", LINE_GLUT = "Can bind in a labour surplus", LINE_ALWAYS = "Can bind even in a shortage";
+    static final String LINE_NEVER = "Below " + pct0(FloorView.NEVER_UNDER), LINE_GLUT = "Can bind in a labour surplus", LINE_ALWAYS = "Can bind even in a shortage";
 
     void wagesPage(VBox page) {
         LabourMarket market = ui.game.getLabourMarket();
@@ -6765,7 +6765,7 @@ final class PolicyScreen {
             box.getChildren().add(Kept.scope("past", () -> words("Excess revenue " + money(flow.pastCost())
                     + " · Contributions, premiums, fees and tuition above programme costs go to the treasury. The chart excludes this revenue.", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
         }
-        box.getChildren().add(Kept.scope("foot", () -> noteLine("Pensions use the current rate. Other costs are from last month.", MONEY_FLOW_INFO
+        box.getChildren().add(Kept.scope("foot", () -> noteLine("Wider bands show larger amounts. Pensions use the current rate. Other costs are from last month.", MONEY_FLOW_INFO
                 + (flow.tuitionWaived() > 0 ? " Tuition waived " + money(flow.tuitionWaived()) + " · The chart excludes this loss of revenue." : ""),
                 narrow ? 470 : 1100)));
         return box;

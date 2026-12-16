@@ -1258,6 +1258,11 @@ public class PolicyPagesCheck {
                         + " the first zone draws its name and has no tooltip",
                 z.size() == 3 && cut.isEmpty() && !z.get(2).shown() && names[2].equals(z.get(2).tip()) && z.get(2).right() - z.get(2).left() < 60
                         && z.get(0).shown() && z.get(0).tip() == null && !names[0].equals(names[2]), z.toString());
+        // The highest mark can reach five times base pay. Include the wage line's 12% margin above that mark.
+        double high = LabourMarket.MAX_SETTABLE_MULTIPLE * 1.12;
+        List<PolicyBench.ZoneView> stretched = PolicyBench.layZones(0, high, new double[] {0, FloorView.NEVER_UNDER, FloorView.ALWAYS_OVER}, names, 480);
+        check("at the highest wage mark the first zone still shows its whole name on a 480 px line",
+                stretched.size() == 3 && stretched.get(0).shown() && stretched.get(0).tip() == null && zoneNameFaults(stretched).isEmpty(), stretched.toString());
     }
 
     /**
@@ -2600,6 +2605,8 @@ public class PolicyPagesCheck {
         PromisesFlow flow = PromisesFlow.of(g);
         List<String> words = b.words();
         check(city + ": the switch says By whom and The money still, drawn one way", words.contains("By whom") && words.contains("The money"));
+        check(city + ": the chart key shows what width means and when the costs were measured",
+                words.contains("Wider bands show larger amounts. Pensions use the current rate. Other costs are from last month."), words.toString());
         check(city + ": the head is total() " + Money.money(flow.total()) + ", treasuryShare() " + Money.money(flow.treasuryShare()) + " and raised() " + Money.money(flow.raised()),
                 words.contains(Money.money(flow.total())) && words.contains(Money.money(flow.treasuryShare())) && words.contains(Money.money(flow.raised())), words.toString());
         PolicyBench.FlowView view = b.flow();

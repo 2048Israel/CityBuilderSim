@@ -1590,8 +1590,9 @@ public class PolicyPreviewCheck {
         PolicyBench.KnobView knobAt = PolicyBench.wageKnob(tied, atAverage), knobMore = PolicyBench.wageKnob(tied, atMore);
         double binds = FloorView.NEVER_UNDER * tv.goingRate(), always = FloorView.ALWAYS_OVER * tv.goingRate();
         // REV-WGB1: the zone's names by FloorView's one boundary (zoneOf(): equality in the glut), not a boundary of the check's own.
+        String lowZone = "Below " + Formats.INSTANCE.pct(FloorView.NEVER_UNDER);
         java.util.function.DoubleFunction<String> zoneAt = x -> switch (tv.zoneAt(x)) {
-            case NEVER -> "Below market minimum";
+            case NEVER -> lowZone;
             case GLUT -> "Can bind in a labour surplus";
             case ALWAYS -> "Can bind even in a shortage";
         };
@@ -1600,7 +1601,7 @@ public class PolicyPreviewCheck {
         assertTrue("the wage line uses FloorView's target zones, including the exact upper boundary in the middle zone (REV-WGB1)",
                 FloorView.zoneOf(FloorView.ALWAYS_OVER) == FloorView.Zone.GLUT && "Can bind in a labour surplus".equals(PolicyBench.wageZone(tied, always))
                         && "Can bind even in a shortage".equals(PolicyBench.wageZone(tied, Math.nextUp(always)))
-                        && "Below market minimum".equals(PolicyBench.wageZone(tied, Math.nextDown(binds))) && "Can bind in a labour surplus".equals(PolicyBench.wageZone(tied, Math.nextUp(binds))));
+                        && lowZone.equals(PolicyBench.wageZone(tied, Math.nextDown(binds))) && "Can bind in a labour surplus".equals(PolicyBench.wageZone(tied, Math.nextUp(binds))));
         out.printf("   tied: the knob at %.5f (%s) at both dials; the raw settings %.5f (%s) and %.5f (%s); the going rate %.5f%n", knobAt.at(), knobAt.zone(),
                 tv.staged(), zoneAt.apply(tv.staged()), tvMore.staged(), zoneAt.apply(tvMore.staged()), tv.goingRate());
         assertTrue("fixture: the two raw settings stand in other zones than the floor the month strikes, so a knob at the setting would be in the wrong zone",
@@ -1641,7 +1642,7 @@ public class PolicyPreviewCheck {
         PolicyBench.FloorFigures dated = PolicyBench.floorFigures(tied, tm.getMinimumWage());
         String setWords = Money.moneyFull(setNow.floor()), nextWords = Money.moneyFull(setNow.heldNow());
         String nextZone = switch (setNow.heldNowZone()) {
-            case NEVER -> "Below market minimum";
+            case NEVER -> lowZone;
             case GLUT -> "Can bind in a labour surplus";
             case ALWAYS -> "Can bind even in a shortage";
         };
