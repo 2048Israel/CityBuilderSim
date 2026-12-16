@@ -2103,6 +2103,13 @@ public class SaveSlotCheck {
         final long base = now[0];      // the clock as the autosave read it: the floor counts from here
         int writesBefore = writer.writes();
 
+        // GLB1-A: a reset of the months counter is not a save. Count captures and successful jobs separately.
+        List<String> taken = new java.util.ArrayList<>();
+        java.util.Queue<String> released = new java.util.concurrent.ConcurrentLinkedQueue<>();
+        city.setSavePicture((slot, token, map) -> {
+            taken.add(token);
+            return () -> released.add(token);
+        });
         boolean eachDueCounted = true, eachStartedAgain = true;
         for (int due = 0; due < 4; due++) {
             for (int i = 0; i < Game.AUTOSAVE_MONTHS; i++) {
@@ -2122,10 +2129,15 @@ public class SaveSlotCheck {
         assertEquals("one second short of the floor, the next due month writes nothing", writer.writes() - writesBefore, 0);
         assertEquals("...and its counter starts again", city.getMonthsUntilAutosave(), Game.AUTOSAVE_MONTHS);
 
+        assertTrue("none of the five skipped autosaves took or released a picture", taken.isEmpty() && released.isEmpty());
         now[0] = base + floorNanos() + 1_000_000_000L;
         for (int i = 0; i < Game.AUTOSAVE_MONTHS; i++) step(city);
         city.awaitSaves();
+        city.setSavePicture(null);
         assertEquals("one second past the floor, the next due month writes exactly one", writer.writes() - writesBefore, 1);
+        String token = files.readHeader(GameFiles.AUTOSAVE_SLOT).getSavePairToken();
+        assertTrue("the only capture and release belong to the written autosave",
+                token != null && taken.equals(java.util.List.of(token)) && java.util.List.copyOf(released).equals(taken));
         assertEquals("...at its month", files.readHeader(GameFiles.AUTOSAVE_SLOT).getMonth(), city.getMonth());
         assertEquals("...named for it", autosaveName(files), "Autosave - month " + city.getMonth());
 

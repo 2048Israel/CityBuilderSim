@@ -18,6 +18,16 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.348 — GLB1-A, Saved cities on the globe — 2026-12-16, ready, see docs/queue/GLB1-A-notes.md
+Turn the globe on the main screen and pick a city to see it at night,
+play the latest save or open an older one. Load a city also lists cities
+on generated worlds. The picture lives beside the save. An older save
+works without one. Esc opens a small menu over the paused city. Press
+the film button to record, the red square to stop. Recordings appear at
+the foot of the main screen. Main menu keeps the city. Quit to desktop
+asks before closing. Founding and the tutorial keep their starting choices.
+Cost at the gate: on box: month 13.20 yardsticks (main 12.21, +8.1%), +2.2% at matched load (main scaled to 12.92, the yardstick 7.59 ms against 6.36), 100.2 ms (main 77.7, +29.0%), at 2651661 people, 25 sectors, 823 home-market rows; 311 harnesses, 29.1 s a harness (main 30.4, -4.4%), 9049 s summed, 2344 s wall. The picture uses the existing stamp on the save job. The calendar and founding rules stay the same. SaveSlotCheck reuses the autosave floor test. FirstHourCheck reuses the cold window and scratch slots. Synchronous menu opens save 50 ms each by waiting only for layout. The pin waits for its own file and button. The lock assertions reuse its autosave and picture. No new harness.
+
 ### 0.9.347 — SIGN1, a signed Windows build — 2026-12-16, ready, see docs/queue/SIGN1-notes.md
 JavaFX's DLLs now ship inside the game's runtime: Build EXE.bat links JavaFX
 from OpenJFX's pinned jmods, so nothing unpacks into .openjfx\cache at the

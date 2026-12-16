@@ -67,14 +67,23 @@ public class SaveHeader {
     private int saveFormat;
     private long savedAt;
 
+    // GLB1-A. Read at the same time as the rest of the slot, with SAVE1's header conversions.
+    private String savePairToken, cityId, worldKind, earthData;
+    private Double earthLat, earthLon;
+
+    public String getSavePairToken() { return savePairToken; }
+    public String getCityId() { return cityId; }
+    public Double getEarthLat() { return earthLat; }
+    public Double getEarthLon() { return earthLon; }
+
+    public boolean hasEarthSite() {
+        return World.Kind.EARTH.name().equals(worldKind) && earthData != null && !earthData.isBlank()
+                && earthLat != null && Math.abs(earthLat) <= 90
+                && earthLon != null && Double.isFinite(earthLon);
+    }
+
     /** The city's name (0.7.10), DataSave's founding record's; absent on an older save. */
     private String cityName;
-
-    /** The founded city's stable identity (DataSave's key of that name, SAVE1): which city a slot holds (SVS1); null on an older save. */
-    private String cityId;
-
-    /** The write this file is (DataSave's key of that name, SAVE1): the generation the player was shown, for Keep and the autosave's guard (REV-SVS1 #3, #4). */
-    private String savePairToken;
 
     /**
      * The world's seed (DataSave's key of that name; LB4): with the name, the founding a slot shares with the city in play. Null on a save that has none,
@@ -140,12 +149,6 @@ public class SaveHeader {
     public String getCityName() {
         return cityName == null || cityName.isBlank() ? Founding.DEFAULT_CITY_NAME : cityName;
     }
-
-    /** The founded city's identity, or null on a save from before SAVE1. */
-    public String getCityId() { return cityId; }
-
-    /** Which write put this file here (DataSave's key of that name, SAVE1; a new one every write), or null on an older save. */
-    public String getSavePairToken() { return savePairToken; }
 
     /**
      * Whether {@code other} holds the same founded city (SVS1, finding 7's only-copy reading): by the city's identity when both

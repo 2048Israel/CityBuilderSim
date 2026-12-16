@@ -19781,8 +19781,31 @@ public class Game {
         // The job's constructor copies the save here, on the FX thread, where the model is safe to read.
         // The history's is owed (GT1): the writer makes the copy as its first act, and the history makes it itself
         // before its next change if the writer has not got there (HistorySave.snapshotLater()).
-        if (!snapshot) return new SaveWriter.Job(gameFiles, slot, dataSave, historySave, mapBytes);
-        return new SaveWriter.Job(gameFiles, slot, dataSave, historySave.snapshotLater(), mapBytes);
+        SaveWriter.Job job = snapshot
+                ? new SaveWriter.Job(gameFiles, slot, dataSave, historySave.snapshotLater(), mapBytes)
+                : new SaveWriter.Job(gameFiles, slot, dataSave, historySave, mapBytes);
+        // Only a real job has a pair token. A month inside the autosave floor never comes here.
+        if (picture != null) {
+            try {
+                job.picture = picture.capture(slot, job.data().getSavePairToken(), mapBytes == null ? null : cityMap);
+            } catch (RuntimeException e) {
+                System.out.println("Could not take a night picture: " + e);
+            }
+        }
+        return job;
+    }
+
+    /** Freeze the view on the city thread. The writer can release it only after this job succeeds. */
+    @FunctionalInterface
+    public interface SavePicture {
+        Runnable capture(int slot, String pairToken, CityMap map);
+    }
+
+    @OutlivesTheCity("the window's optional save picture listener, replaced or detached by the window")
+    private SavePicture picture;
+
+    public void setSavePicture(SavePicture listener) {
+        picture = listener;
     }
 
     /**

@@ -100,7 +100,10 @@ wage than Lean), is desk-chat's, not his.
 - **Fit:** every step at the stage minimum TOUR2 sets (960x540 logical) and
   up. Today's founding panel at 960x540 has no horizontal scroll and Random
   spot can start off its right edge (REV-TOUR2 delta 11): B's screen replaces
-  it and must fit.
+  it and must fit. GLB1-A's builder found the same at 0.9.348: at 960x540 the
+  founding map runs past the right edge and the lower choices need scrolling.
+  B's proof includes founding at 960x540 with nothing clipped and every choice
+  reached without scrolling (desk chat, 2026-12-16).
 - **Words:** as few as WRD1-A asks. WRD1-A leaves these three screens (the
   start screen, the founding page and the opening policies) to GLB1 and keeps
   the launch note.
