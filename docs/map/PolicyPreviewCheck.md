@@ -1,4 +1,4 @@
-# PolicyPreviewCheck.java - 2,142 lines · 43 methods · 14 constants · harnesses
+# PolicyPreviewCheck.java - 2,146 lines · 43 methods · 14 constants · harnesses
 
 `ham/citybuildersim/PolicyPreviewCheck.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      Freight's and the treasury's, to the bit; at 2 twice that, which is
 > ... (14 more lines in the source)
 
-**Uses:** [PolicyPreview](PolicyPreview.md) (128), [FloorView](FloorView.md) (91), [Game](Game.md) (66), [JobType](JobType.md) (58), [LabourMarket](LabourMarket.md) (57), [HomeLoan](HomeLoan.md) (56), [Formats](Formats.md) (35), [Sectors](Sectors.md) (28), [Money](Money.md) (28), [TaxPolicy](TaxPolicy.md) (27), [PolicyBench](PolicyBench.md) (24), [TreasuryFund](TreasuryFund.md) (23), [WageBand](WageBand.md) (21), [CreditRules](CreditRules.md) (14), [Bank](Bank.md) (11), [GameFiles](GameFiles.md) (10), [Ports](Ports.md) (8), [EconomyManager](EconomyManager.md) (7), [HouseholdAccounts](HouseholdAccounts.md) (7), [CentralBank](CentralBank.md) (7), [WorldMeasures](WorldMeasures.md) (7), [PriceLevel](PriceLevel.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (5), [PopulationManager](PopulationManager.md) (5), [Zoning](Zoning.md) (5), [Unemployment](Unemployment.md) (4), [BuildingType](BuildingType.md) (4), [LandlordPortCheck](LandlordPortCheck.md) (4), [LongPlaytest](LongPlaytest.md) (3), [Sector](Sector.md) (3)... and 14 more
+**Uses:** [PolicyPreview](PolicyPreview.md) (128), [FloorView](FloorView.md) (92), [Game](Game.md) (66), [JobType](JobType.md) (58), [LabourMarket](LabourMarket.md) (57), [HomeLoan](HomeLoan.md) (56), [Formats](Formats.md) (38), [Money](Money.md) (29), [Sectors](Sectors.md) (28), [TaxPolicy](TaxPolicy.md) (27), [PolicyBench](PolicyBench.md) (24), [TreasuryFund](TreasuryFund.md) (23), [WageBand](WageBand.md) (21), [CreditRules](CreditRules.md) (14), [Bank](Bank.md) (11), [GameFiles](GameFiles.md) (10), [Ports](Ports.md) (8), [EconomyManager](EconomyManager.md) (7), [HouseholdAccounts](HouseholdAccounts.md) (7), [CentralBank](CentralBank.md) (7), [WorldMeasures](WorldMeasures.md) (7), [PriceLevel](PriceLevel.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (5), [PopulationManager](PopulationManager.md) (5), [Zoning](Zoning.md) (5), [Unemployment](Unemployment.md) (4), [BuildingType](BuildingType.md) (4), [LandlordPortCheck](LandlordPortCheck.md) (4), [LongPlaytest](LongPlaytest.md) (3), [Sector](Sector.md) (3)... and 14 more
 
 **Used by (2):** [GovernmentViewCheck](GovernmentViewCheck.md), [PromisesFlowCheck](PromisesFlowCheck.md)
 
@@ -79,10 +79,10 @@
 | 546 | 3. THE BUDGET |
 | 666 | 4. THE OTHER READS |
 | 873 | 11. THE MINIMUM-WAGE PAGE (WS1) |
-| 1765 | 8. THE FUND'S WITHDRAWAL (0.7.48) |
-| 1844 | 5. AFTER A LOAD |
-| 1864 | 9. ZONING'S BEFORE AND AFTER (0.7.107) |
-| 1920 | 10. THE PORT DUES (FR4) |
+| 1769 | 8. THE FUND'S WITHDRAWAL (0.7.48) |
+| 1848 | 5. AFTER A LOAD |
+| 1868 | 9. ZONING'S BEFORE AND AFTER (0.7.107) |
+| 1924 | 10. THE PORT DUES (FR4) |
 
 ## Constants
 
@@ -99,9 +99,9 @@
 | 713 | `PolicyPreviewCheck.LADDER_NO_POSTS` | `JobType.UNIV_POLICY` |  |
 | 1334 | `PolicyPreviewCheck.HOLD_SLOT` | `TWIN_SLOT` | REV-WGB1: the slot of the scratch folder the floor's real months are played from, a copy of the played city loaded fresh for each. |
 | 1343 | `PolicyPreviewCheck.HOLD_TOLERANCE` | `.01` | REV-WGB1: how far the preview of next month may sit from the month PLAYED, and only there: the month refreshes the posts, the supply and the licences before the wages walk (SimulationEngine.updatePopulation(), Game.re... |
-| 1923 | `PolicyPreviewCheck.PORT_SEA_SHARE` | `.5` | FS17: the share of the chain's dry bulk the berths are handed (LandlordPortCheck.handShares()), and the most months the berth is worked for a crew to be hired and a quote struck. |
-| 1924 | `PolicyPreviewCheck.PORT_MONTHS` | `6` |  |
-| 2018 | `PolicyPreviewCheck.NOTHING_TO_KEEP` | `new HomeLoan.Carry(0, 0, 0, 0, 0)` | A home that costs nothing to keep, so that the kernel's GDS and TDS multiples are the stressed payment alone over the rule's share of gross. |
+| 1927 | `PolicyPreviewCheck.PORT_SEA_SHARE` | `.5` | FS17: the share of the chain's dry bulk the berths are handed (LandlordPortCheck.handShares()), and the most months the berth is worked for a crew to be hired and a quote struck. |
+| 1928 | `PolicyPreviewCheck.PORT_MONTHS` | `6` |  |
+| 2022 | `PolicyPreviewCheck.NOTHING_TO_KEEP` | `new HomeLoan.Carry(0, 0, 0, 0, 0)` | A home that costs nothing to keep, so that the kernel's GDS and TDS multiples are the stressed payment alone over the rule's share of gross. |
 
 ## Fields (state)
 
@@ -115,7 +115,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 89 | 2054 | **type** `public class PolicyPreviewCheck` | The Policy tab's previews (0.7.36): PolicyPreview and the reads it is made of, held to the month's own books in a played city. |
+| 89 | 2058 | **type** `public class PolicyPreviewCheck` | The Policy tab's previews (0.7.36): PolicyPreview and the reads it is made of, held to the month's own books in a played city. |
 | 95 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 103 | 1 | `static boolean near(double a, double b)` |  |
 | 105 | 5 | `static void quietly(Runnable r)` |  |
@@ -170,7 +170,7 @@
 | 749 | 6 | `static void ladderMonth(Game twin)` | FS17: the labour market's own month on the ladder's figures, every band's posts at par with its supply: the wages walk to their bases and none stays under the floor in force. |
 | 766 | 106 | `static void theFloorsMove(Path root, Game city)` | THE FLOOR LIFTS ONLY THE WAGES UNDER IT (WG1; it moved every wage by its own ratio until then): a job's target at a floor is its own, or the floor in today's money where that is more (LabourMarket.targetWageAt() has t... |
 
-### 11. THE MINIMUM-WAGE PAGE (WS1) (lines 873-1764)
+### 11. THE MINIMUM-WAGE PAGE (WS1) (lines 873-1768)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -186,32 +186,32 @@
 | 1389 | 5 | `static double billOf(double[] filled, LabourMarket lm)` | The bill at those posts filled and a labour market's wages. |
 | 1396 | 5 | `static boolean sameRows(java.util.List<String[]> a, java.util.List<String[]> b)` | Whether two lists of the card's rows (PolicyBench.floorRows()) read the same, row by row. |
 | 1403 | 4 | `static String[] rowOf(java.util.List<String[]> rows, String label)` | The row of the card's rows with that label, or null. |
-| 1420 | 344 | `static void theMonthHolds(Path root, Game city)` | REV-WGB1: THE PREVIEW AGAINST THE MONTH, on fresh copies of the played city priced on today's posts (pricedCopy()), four wages set by hand around a staged floor whose next month's figure F' is half-way between the tar... |
+| 1420 | 348 | `static void theMonthHolds(Path root, Game city)` | REV-WGB1: THE PREVIEW AGAINST THE MONTH, on fresh copies of the played city priced on today's posts (pricedCopy()), four wages set by hand around a staged floor whose next month's figure F' is half-way between the tar... |
 
-### 8. THE FUND'S WITHDRAWAL (0.7.48) (lines 1765-1843)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1767 | 76 | `static void theWithdrawal(Game g)` |  |
-
-### 5. AFTER A LOAD (lines 1844-1863)
+### 8. THE FUND'S WITHDRAWAL (0.7.48) (lines 1769-1847)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1846 | 18 | `static void afterALoad(Path root, Game g)` |  |
+| 1771 | 76 | `static void theWithdrawal(Game g)` |  |
 
-### 9. ZONING'S BEFORE AND AFTER (0.7.107) (lines 1864-1919)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1866 | 53 | `static void zoning(Game g)` |  |
-
-### 10. THE PORT DUES (FR4) (lines 1920-2142)
+### 5. AFTER A LOAD (lines 1848-1867)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1931 | 9 | `static Game portCity(String label)` | A city with a Bulk Terminal handed to it, the berths' share in force by hand (LandlordPortCheck.seaHanded()), and months played until its berth has a crew and a bulk quote is struck, the share handed again before each... |
-| 1941 | 68 | `static void portDues()` |  |
-| 2011 | 5 | `static PolicyPreview.Credit credited(Game g, CreditRules.Dial dial, double value)` | The preview of the city's own rules with one of them moved on a copy: the city's rules are never the ones moved. |
-| 2025 | 117 | `static void lendingRules(Game g)` | HO4: what the Policy tab's Bank rules page shows for the card and a first home is the model's own arithmetic at the rules in force, and each rule moves it as the model's does. |
+| 1850 | 18 | `static void afterALoad(Path root, Game g)` |  |
+
+### 9. ZONING'S BEFORE AND AFTER (0.7.107) (lines 1868-1923)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1870 | 53 | `static void zoning(Game g)` |  |
+
+### 10. THE PORT DUES (FR4) (lines 1924-2146)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1935 | 9 | `static Game portCity(String label)` | A city with a Bulk Terminal handed to it, the berths' share in force by hand (LandlordPortCheck.seaHanded()), and months played until its berth has a crew and a bulk quote is struck, the share handed again before each... |
+| 1945 | 68 | `static void portDues()` |  |
+| 2015 | 5 | `static PolicyPreview.Credit credited(Game g, CreditRules.Dial dial, double value)` | The preview of the city's own rules with one of them moved on a copy: the city's rules are never the ones moved. |
+| 2029 | 117 | `static void lendingRules(Game g)` | HO4: what the Policy tab's Bank rules page shows for the card and a first home is the model's own arithmetic at the rules in force, and each rule moves it as the model's does. |
 

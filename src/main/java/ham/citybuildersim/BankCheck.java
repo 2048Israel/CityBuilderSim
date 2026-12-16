@@ -3697,9 +3697,34 @@ public class BankCheck {
         assertTrue("...one under its target is rebuilding, at the growth its rule allows",
                 thin.status().startsWith("Rebuilding")
                 && thin.status().contains(String.format("%.2f%%", thin.lendingGrowthLimit() * 100)));
-        assertTrue("...one under the minimum lends only to keep its borrowers going, at its ratio",
+        assertTrue("...one under the minimum reports restricted lending and its ratio",
                 under.status().startsWith("Under the minimum")
+                && under.status().contains("suspends new home mortgages and project loans")
                 && under.status().contains(String.format("%.1f%%", under.capitalRatio() * 100)));
+        assertTrue("...below the risk minimum even insured home loans stop, but insured rental mortgages remain eligible",
+                !under.leverageBinds() && under.homeLendingRoom(true) == 0
+                && under.status().contains("Insured rental mortgages remain eligible."));
+        assertTrue("...while rebuilding the group limit excludes insured rental mortgages under the risk rule",
+                !thin.leverageBinds() && thin.homeLendingRoom(true) > 0
+                && thin.status().contains("per business sector or household group")
+                && thin.status().contains("The limit excludes insured rental mortgages."));
+        Bank split = lentOut(5, 100);
+        split.setWeightedBook(30 * Bank.RISK_BUSINESS, 0, 0);
+        split.setMortgageBook(70, 70 * Bank.RISK_INSURED_MORTGAGE);
+        split.rules().set(BankRules.Dial.CAPITAL_MINIMUM, .12);
+        assertTrue("risk minimum binds but the leverage target still leaves the bank rebuilding",
+                !split.leverageBinds() && split.equity() >= split.capitalTarget() * split.getWeightedBook()
+                && split.equity() < split.leverageTarget() * split.exposure() && split.payoutStance() == Bank.Payout.REBUILDING
+                && Double.isInfinite(split.lendingGrowthLimit()) && split.settledProjectHeadroom() == 0);
+        String splitWords = split.status();
+        assertTrue("an uncapped group limit is distinct from the bank's other capital target",
+                splitWords.contains("No monthly loan growth limit") && splitWords.contains("below its other capital target")
+                && !splitWords.contains("Infinity") && !splitWords.contains("NaN"));
+        Bank returning = lentOut(Bank.PAID_IN_PER_BRANCH + 1, 2 * Bank.PAID_IN_PER_BRANCH);
+        assertTrue("the return threshold includes the initial capital for all branches",
+                returning.payoutStance() == Bank.Payout.RETURNING && returning.topEquity() == Bank.PAID_IN_PER_BRANCH
+                && returning.status().contains("both upper capital requirements and the initial capital for all branches")
+                && returning.status().contains(String.format("%.1f%%", returning.bindingTop() * 100)));
         assertTrue("...and a failed one says what it must hold again",
                 broke.status().startsWith("Failed")
                 && broke.status().contains(String.format("%.1f%%",

@@ -560,7 +560,7 @@ public final class ConsoleBench {
                         case POLICY_RATE -> Money.pct2(game.getDebtManager().getPolicyRate());
                     };
                     List<String> shown = words(console(bench).wings.getChildren().get(1));
-                    return shown.contains(value) && (key != ConsoleFigure.NEXT_DUE || shown.contains(due == null ? "no city debt" : CityCalendar.formatShort(due.getMaturityMonth())));
+                    return shown.contains(value) && (key != ConsoleFigure.NEXT_DUE || shown.contains(due == null ? "No maturities" : CityCalendar.formatShort(due.getMaturityMonth())));
                 }));
             }
         } finally {
@@ -617,7 +617,7 @@ public final class ConsoleBench {
                 bench.read(() -> Math.abs(Frame.scrollPx(console(bench).scroll)) <= .5));
         checks.that("the arriving debt heading and close are inside its viewport", bench.read(() -> {
             BottomConsole c = console(bench);
-            Node heading = nodes(c.body).stream().filter(n -> n instanceof Labeled l && "The city's paper".equals(l.getText())).findFirst().orElse(null);
+            Node heading = nodes(c.body).stream().filter(n -> n instanceof Labeled l && "Debt issues".equals(l.getText())).findFirst().orElse(null);
             return inside(c.scroll, heading) && inside(c.scroll, named(c.card, BottomConsole.CLOSE));
         }));
         repeatedArrivals(bench, checks);
@@ -754,7 +754,7 @@ public final class ConsoleBench {
             checks.that(at + ": debt still has fitting geometry and its first Scene listener is pending", pending != null
                     && arrivalScene.get(c) == scene && settled.get(c) == null && Frame.run(c.scroll) <= 0
                     && c.scroll.getVvalue() == c.scroll.getVmin());
-            Node target = "plain label press".equals(input) ? logWord(c.scroll, "The city's paper") : c.scroll;
+            Node target = "plain label press".equals(input) ? logWord(c.scroll, "Debt issues") : c.scroll;
             int[] routed = {0};
             javafx.event.EventHandler<Event> heard = e -> {
                 if (e.getTarget() == target && ("Home".equals(input) && e instanceof KeyEvent key
@@ -948,7 +948,7 @@ public final class ConsoleBench {
                 Frame.run(console(bench).scroll) > 10 && Math.abs(Frame.scrollPx(console(bench).scroll)) <= .5));
         checks.that(at + ": the heading and close are inside the viewport", bench.read(() -> {
             BottomConsole c = console(bench);
-            Node heading = logWord(c.scroll, "The city's paper");
+            Node heading = logWord(c.scroll, "Debt issues");
             return inside(c.scroll, heading) && inside(c.scroll, named(c.card, BottomConsole.CLOSE));
         }));
     }

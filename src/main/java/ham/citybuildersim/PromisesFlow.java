@@ -216,7 +216,7 @@ public final class PromisesFlow {
         List<Source> origins = List.of(
                 new Source(TREASURY, "The treasury", fromTreasury,
                         "general revenue" + (total > 0 ? ", " + f.pct(fromTreasury / total) : ""), TREASURY_DOOR, "MONEY_DARK", Sankey.Icon.GOVERNMENT),
-                new Source(FEES, "Care's fees", fromFees, "treatments, funerals", HEALTH_DOOR, "MONEY_LIGHT", Sankey.Icon.COIN),
+                new Source(FEES, "Health fees", fromFees, "treatments, funerals", HEALTH_DOOR, "MONEY_LIGHT", Sankey.Icon.COIN),
                 new Source(TUITION, "Tuition", tuitionBand, "what households paid", SCHOOLS_DOOR, "MONEY_LIGHT", Sankey.Icon.HOUSEHOLDS),
                 new Source(PREMIUMS, "The premiums", fromPremiums, rates, PENSIONS_DOOR, "MONEY", Sankey.Icon.COIN));
 
@@ -238,7 +238,7 @@ public final class PromisesFlow {
                 default -> 0;
             };
             // A source that raised something and paid nothing raised it past what its promise cost: said, not hidden.
-            String why = over > 0 ? "raised " + f.sum(over) + " past what its promises cost: the treasury's revenue" : switch (s.key()) {
+            String why = over > 0 ? "Excess revenue to the treasury " + f.sum(over) : switch (s.key()) {
                 case TREASURY -> "nothing from general revenue";
                 case FEES -> "no fees paid at the clinics";
                 case TUITION -> "no tuition paid";
@@ -249,7 +249,7 @@ public final class PromisesFlow {
         for (Promise p : six) {
             if (p.amount() > 0) continue;
             String why = switch (p.key()) {
-                case SENIORS -> "no pension paid";
+                case SENIORS -> "no pension due at current rates";
                 case OUT_OF_WORK -> "nobody drew EI";
                 case HUNGRY -> policy.getFoodAssistance() > 0 ? "no household held a voucher" : "no food assistance";
                 case SICK -> "the service cost nothing";

@@ -1083,7 +1083,7 @@ public class MortgageCheck {
         for (Bank.WeightRow row : paying.weightTable()) footed += row.weighted();
         close("its weight table still foots", footed, paying.getWeightedBook(), 1e-9);
         assertTrue("...and the Bank tab's words read the leverage ratio",
-                paying.status().contains("everything it has lent"));
+                paying.status().contains("total assets"));
     }
 
     /* ================== 11. A BRANCH THAT DOES NOT PAY IS CLOSED (round 2; 0.7.19) ==================

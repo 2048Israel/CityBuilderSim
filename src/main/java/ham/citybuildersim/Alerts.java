@@ -114,11 +114,11 @@ public final class Alerts {
     /** A page that mends an alert: what a button opens, and the words on it. The interface holds the door for each. */
     public enum Page {
         UTILITIES("Build > Utilities"), ROADS("Build > Infrastructure"), HEALTHCARE("Build > Healthcare"), HEALTH("Services > Health"), EDUCATION("Build > Education"),
-        SAFETY("Build > Safety"), HOMES("Build > Homes"), SHOPS("Build > Shops"), FOOD_PROMISE("Policy > Promises > Food"),
+        SAFETY("Build > Safety"), HOMES("Build > Homes"), SHOPS("Build > Shops"), FOOD_PROMISE("Policy > Transfers > Food"),
         LAND("Land office"), LANDMASS("Land office"), BUILDERS("Construction > Investors"), CONSTRUCTION("Construction"),
         AUTO_BUILD("Build > Overview"), FINANCES("Finances"), RATE("Finances > Your rate"),
         LADDER("Finances"), BANK("Bank"), BANK_CAPITAL("Bank > Capital & owners"), LENDING("Bank > Lending"),
-        PENSIONS("Policy > Promises > Pensions"), WAGES("Policy > Wages"), TAXES("Policy > Taxes"), MONEY("Bank > The dials"),
+        PENSIONS("Policy > Transfers > Pensions"), WAGES("Policy > Wages"), TAXES("Policy > Taxes"), MONEY("Bank > The dials"),
         GOVERNMENT("Government > Overview"), WORK("People"), PEOPLE("People"), REPORTS("History"),
         RESERVES("Buy or sell foreign money"), LEAVING("The money that can leave"), DOLLAR_DEBT("The dollar debt"), SAVES("Save and load"),
         /** The pages a group of alerts is answered by as a whole (UX23, the Alerts page's group heads): never a kind's own page. */

@@ -6107,7 +6107,7 @@ public class KeptCheck {
             var content = fx(scroller::getContent);
             var title = fx(() -> on.nodesOnPage().stream()
                     .filter(n -> n instanceof javafx.scene.control.Label label
-                            && label.getText().equals("The bank asks the city for capital"))
+                            && label.getText().equals("Preferred share offer"))
                     .findFirst().orElse(null));
             var card = fx(() -> title == null ? null : title.getParent().getParent());
             check("106 fixture: the waiting card makes the page overflow while its declined copy fits the derived viewport",
@@ -9652,7 +9652,7 @@ public class KeptCheck {
     static final double PIN_BISECTED_TO = 4;
 
     /** The words of the band the ledger's pin raises (FinancesScreen.alertBands). */
-    static final String PINNED_BAND = "Your rate is pinned at the top of the curve";
+    static final String PINNED_BAND = "The Treasury bill rate has reached its ceiling.";
 
     /** What one kept draw of the empty book saw: the rate before it, at each reading of its bands, and after it; whether the page says the pin; the nodes it made; KBQ1's receipt of them. */
     private record BookDraw(RateRead before, List<RateRead> bandsRead, RateRead after, boolean says, int made, String receipt) {
@@ -10516,8 +10516,8 @@ public class KeptCheck {
         List<KeptBench.Page> pages = new ArrayList<>(List.of(hub));
         pages.add(fx(() -> bench.policy("Policy, Taxes' Profit page", "Taxes", "Profit")));
         pages.add(fx(() -> bench.policy("Policy, Money's currency page", "Money", "The currency")));
-        pages.add(fx(() -> bench.policy("Policy, Promises' Schools page", "Promises", "Schools")));
-        pages.add(fx(() -> bench.policy("Policy, Promises' Food page", "Promises", "Food")));
+        pages.add(fx(() -> bench.policy("Policy, Transfers' Schools page", "Transfers", "Schools")));
+        pages.add(fx(() -> bench.policy("Policy, Transfers' Food page", "Transfers", "Food")));
         // UX21 S7a: Zoning moved from Policy into the Land office's second tab; its pages are drawn there, on the same proposal.
         pages.add(fx(() -> bench.landZoning("the land office's Zoning, the ground", null)));
         if (zoned) pages.add(fx(() -> bench.landZoning("the land office's Zoning, a zone's page", agri)));
@@ -10585,12 +10585,12 @@ public class KeptCheck {
         }
         folds.add(policyPage("Wages", "The floor"));
         folds.add(policyPage("Money", "The currency"));
-        folds.add(policyPage("Promises", "Schools"));
+        folds.add(policyPage("Transfers", "Schools"));
         for (EducationType kind : EducationType.values()) {
             if (kind != EducationType.NONE) folds.add(policyFold("a course's own price opened: " + kind.name(), "course:" + kind.name(), true, false));
         }
         folds.add(policyAllClosed("every course closed"));
-        folds.add(policyPage("Promises", "Food"));
+        folds.add(policyPage("Transfers", "Food"));
         folds.add(choice("the food page's rows opened", b -> {
             for (int r = 0; r < 12; r++) b.policyLine("aid:" + r, true);
             return null;
@@ -10626,12 +10626,12 @@ public class KeptCheck {
         staged.add(drop("...dropped"));
         for (String[] pk : new String[][] {{"Pensions", "contrib", "pension"}, {"Out of work", "eiPremium", "eiBenefit"}, {"Food", "foodAssistance", "foodAssistance"},
                 {"Health", "healthFee", "healthPremium"}}) {
-            staged.add(policyPage("Promises", pk[0]));
+            staged.add(policyPage("Transfers", pk[0]));
             staged.add(stage(pk[0] + ": " + pk[1] + " staged", pk[1], pk[1].equals("healthFee") ? 2.0 : .03));
             staged.add(stage(pk[0] + ": " + pk[2] + " staged too", pk[2], pk[2].equals("pension") ? .5 : .03));
             staged.add(drop(pk[0] + ": dropped"));
         }
-        staged.add(policyPage("Promises", "Schools"));
+        staged.add(policyPage("Transfers", "Schools"));
         staged.add(stage("the schools' share staged", "tuition", .6));
         staged.add(stage("...every school's price staged", "tuitionScale", 1.5));
         staged.add(choice("...a course's own price staged", b -> { b.policyLine("course:UNIVERSITY", true); b.policyStage("tuitionScale:UNIVERSITY", 2.0); return null; }));
@@ -11075,7 +11075,7 @@ public class KeptCheck {
     /** Section 78's last part: a card in front of a held dial, on the Schools page (a course's own price in front of the loan's) and on a tax page (a payer's own move in front of another's). */
     static void policyDialsKeep(Game g, KeptBench bench) throws Exception {
         System.out.println("\n--- 78: a card comes in front of a held dial ---");
-        KeptBench.Page schools = fx(() -> bench.policy("Policy, Promises' Schools page", "Promises", "Schools"));
+        KeptBench.Page schools = fx(() -> bench.policy("Policy, Transfers' Schools page", "Transfers", "Schools"));
         heldWithCardInFront(g, bench, "the Schools page", schools, b -> null, b -> { b.policyLine("course:UNIVERSITY", true); return null; }, 2, null);
         // Individual dials are already there (TXS2). Opening All three inserts a dial before
         // the held Property slider. On Who pays the first payer's estimate is the insertion.
@@ -11498,7 +11498,7 @@ public class KeptCheck {
         KeptBench.Page tradeGoods = fx(() -> bench.trade("the Trade tab's " + trade.get(1) + " page", trade.get(1)));
         KeptBench.Page hub = fx(bench::policy);
         KeptBench.Page profit = fx(() -> bench.policy("Policy, Taxes' Profit page", "Taxes", "Profit"));
-        KeptBench.Page schools = fx(() -> bench.policy("Policy, Promises' Schools page", "Promises", "Schools"));
+        KeptBench.Page schools = fx(() -> bench.policy("Policy, Transfers' Schools page", "Transfers", "Schools"));
         KeptBench.Page ground = fx(() -> bench.landZoning("the land office's Zoning, the ground", null));
         // UX20 (H-K2): the two rings and their key rows (ringKeyRow) went with the flow; the bridge's rows are inside its fold now ("the bridge, line by line"), opened for this look.
         Hand bridgeOpen = b -> {
@@ -11512,7 +11512,7 @@ public class KeptCheck {
         hoverKP6(g, bench, found, "the Trade tab's " + trade.get(1) + " page", tradeGoods, none, "mirrorGround");
         hoverKP6(g, bench, found, "the Policy hub", hub, none, "doorCard", "limitCell");
         hoverKP6(g, bench, found, "Policy's Taxes › Profit page", profit, none, "policyRow");
-        hoverKP6(g, bench, found, "Policy's Promises › Schools page", schools, none, "policyRow");
+        hoverKP6(g, bench, found, "Policy's Transfers › Schools page", schools, none, "policyRow");
         // FS5: the zone the ground's rows list, caused (made through the model, as 75 to 77 make theirs) when none stands.
         if (fx(bench::policyZoned).isEmpty()) {
             boolean made = fx(() -> bench.policyZone(Sectors.AGRICULTURE, .05));
@@ -11524,7 +11524,7 @@ public class KeptCheck {
         hoverKP6(g, bench, found, "the land office's Zoning › The ground page", ground, none, "limitCell");
         for (String where : List.of("the Government Overview|door", "the Government Overview|limitCell", "the Government Overview|bridgeRow",
                 "the Government Revenue page|rankRow", "the Trade Overview|doorCard", "the Trade Overview|mirrorGround", "the Trade Overview|limitCell",
-                "the Policy hub|doorCard", "Policy's Taxes › Profit page|policyRow", "Policy's Promises › Schools page|policyRow",
+                "the Policy hub|doorCard", "Policy's Taxes › Profit page|policyRow", "Policy's Transfers › Schools page|policyRow",
                 "the land office's Zoning › The ground page|limitCell")) {
             check(where.replace("|", ": a ") + " was found on the page of this city, to put the pointer on", found.getOrDefault(where, false));
         }
@@ -11547,7 +11547,7 @@ public class KeptCheck {
         where.add(new Where("Trade", "the Trade tab's " + trade.get(2) + " page", fx(() -> bench.trade("the Partners table of the year", trade.get(2))),
                 b -> { b.tradeSpan(true); return null; }));
         where.add(new Where("Policy", "the Policy hub", fx(bench::policy), b -> null));
-        for (String[] ap : new String[][] {{"Taxes", "Profit"}, {"Money", "The currency"}, {"Promises", "Schools"}}) {
+        for (String[] ap : new String[][] {{"Taxes", "Profit"}, {"Money", "The currency"}, {"Transfers", "Schools"}}) {
             where.add(new Where("Policy", "Policy's " + ap[0] + " › " + ap[1] + " page", fx(() -> bench.policy("Policy's " + ap[0] + " › " + ap[1] + " page", ap[0], ap[1])), b -> null));
         }
         where.add(new Where("The land office", "the land office's Zoning › The ground page", fx(() -> bench.landZoning("the land office's Zoning › The ground page", null)), b -> null));
@@ -11688,6 +11688,13 @@ public class KeptCheck {
     static String fieldWord(ResearchCatalog.Field f) {
         String n = f.name();
         return n.charAt(0) + n.substring(1).toLowerCase(java.util.Locale.ROOT);
+    }
+
+    private static String hubDiscoveries(ResearchView.Overview ov) {
+        List<String> projects = new ArrayList<>();
+        for (var field : ov.fields()) projects.add(fieldWord(field.field()) + " " + field.inReach());
+        return "Discoveries · Local " + ov.foundHere() + " · Abroad " + ov.fromAbroad()
+                + " · Available projects · " + String.join(" · ", projects);
     }
 
     /** "412 researchers", "1 researcher". */
@@ -11940,9 +11947,9 @@ public class KeptCheck {
         KeptBench.Page hub = fx(() -> defaultBench.policy("the Policy hub in a default city", null, null));
         List<String> hubSig = shownWith(defaultBench, hub, null);
         check("the hub has a Research card: its title, the researchers at work (" + researchersWord(ov.working()) + "), what was found and is in reach, and the month's bill",
-                has(hubSig, label("Research")) && has(hubSig, label(Money.people(ov.working()))) && has(hubSig, label("at work"))
-                        && has(hubSig, label(ov.foundHere() + " found here · " + ov.fromAbroad() + " from abroad · " + ResearchView.reachByFieldWords(ov.fields())))
-                        && has(hubSig, label(ov.researchBill() > 0 ? Money.money(ov.researchBill()) + " a month" : "nothing spent")));
+                has(hubSig, label("Research")) && has(hubSig, label(Money.people(ov.working()))) && has(hubSig, label("active researchers"))
+                        && has(hubSig, label(hubDiscoveries(ov)))
+                        && has(hubSig, label(ov.researchBill() > 0 ? "Monthly public operating cost " + Money.money(ov.researchBill()) : "No monthly public operating costs")));
     }
 
     /** Section 99, the second part: the Research page's figures and field cards, and the hub's Research card, in the 1900 town (UX23: the Overview is the one Research page). */
@@ -11982,9 +11989,9 @@ public class KeptCheck {
         List<String> hubSig = shownWith(bench, hub, null);
         ResearchView.Overview now = fx(() -> ResearchView.overview(town));
         check("the hub's Research card: its title, " + Money.people(now.working()) + " at work, what was found and is in reach, and the month's bill",
-                has(hubSig, label("Research")) && has(hubSig, label(Money.people(now.working()))) && has(hubSig, label("at work"))
-                        && has(hubSig, label(now.foundHere() + " found here · " + now.fromAbroad() + " from abroad · " + ResearchView.reachByFieldWords(now.fields())))
-                        && has(hubSig, label(now.researchBill() > 0 ? Money.money(now.researchBill()) + " a month" : "nothing spent")));
+                has(hubSig, label("Research")) && has(hubSig, label(Money.people(now.working()))) && has(hubSig, label("active researchers"))
+                        && has(hubSig, label(hubDiscoveries(now)))
+                        && has(hubSig, label(now.researchBill() > 0 ? "Monthly public operating cost " + Money.money(now.researchBill()) : "No monthly public operating costs")));
         boolean clicked = fx(() -> bench.policyDoorClick("Research"));
         check("...a door: a press on the card opens the Research area on its one page (" + fx(bench::policyWhere) + ")", clicked && "Research/Research".equals(fx(bench::policyWhere)));
         nothingSet(bench, hub, "the Policy hub in the research town (its Research card)");
@@ -12242,10 +12249,10 @@ public class KeptCheck {
         check("the floor in force shows no change of the city's own payroll: the payroll at the floor in force is the payroll (" + Money.money(PolicyPreview.cityPayrollAt(town, floorNow)) + "), where the care and schools alone ("
                         + Money.money(old) + ") would have shown the research posts as a change", Math.abs(PolicyPreview.cityPayrollAt(town, floorNow) - payroll) <= 1e-9 && Math.abs(old - payroll) > 1e-9);
         // (UX23: the floor's page has no card listing what the city itself pays, and the hub's Wages tile no line of the payroll: the payroll is a row of the floor
-        // dial's effects, "The city's own payroll", at the payroll with the research posts in it; its (i), which names them, is a popover and in no signature.)
-        check("...the floor dial's row \"The city's own payroll\" is there at the payroll with the research posts in it (" + Money.money(payroll) + ", "
+        // dial's effects, "Public payroll", at the payroll with the research posts in it; its (i), which names them, is a popover and in no signature.)
+        check("...the floor dial's row \"Public payroll\" is there at the payroll with the research posts in it (" + Money.money(payroll) + ", "
                         + Money.money(em.getResearchPayroll()) + " of it the posts', not the care and schools' " + Money.money(old) + ")",
-                has(floorSig, label("The city's own payroll")) && has(floorSig, Money.money(payroll)) && !Money.money(payroll).equals(Money.money(old)));
+                has(floorSig, label("Public payroll")) && has(floorSig, Money.money(payroll)) && !Money.money(payroll).equals(Money.money(old)));
         nothingSet(bench, floor, "Policy, Wages' floor in the town (the research posts in its payroll)");
     }
 
@@ -14492,8 +14499,8 @@ public class KeptCheck {
             p.open("Taxes", "Sales");
             dockHeld("Who pays", PolicyBench.WHO_DOCK, p::docked, p::dockScroll, p::dockScrollTo, p::monthKeeps);
             for (String page : List.of("Schools", "Pensions")) {
-                p.open("Promises", page);
-                dockHeld("Promises > " + page, PolicyBench.PROMISE_DOCK + page, p::docked, p::dockScroll, p::dockScrollTo, p::monthKeeps);
+                p.open("Transfers", page);
+                dockHeld("Transfers > " + page, PolicyBench.PROMISE_DOCK + page, p::docked, p::dockScroll, p::dockScrollTo, p::monthKeeps);
             }
         } finally {
             p.frame.shut();

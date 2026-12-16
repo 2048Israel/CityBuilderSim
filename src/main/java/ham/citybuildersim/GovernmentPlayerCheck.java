@@ -258,8 +258,8 @@ public final class GovernmentPlayerCheck {
         // in issue: it lists on a book of a hundred times the preferred, its founders' shares to a town of savers (ExchangeCheck's).
         double par = 1_000;
         // REV-FWR1 10: before it lists, an offer would bring no warrants because there are no shares to write them on, and says so.
-        check("an unlisted bank's offer says it brings no warrants because it has no shares in issue: \"" + w.preferredOfferNoWarrants() + "\"",
-                w.getEquity().getShares(Equity.BANK) == 0 && w.preferredOfferNoWarrants().contains("no shares in issue"));
+        check("an unlisted bank's offer says it brings no warrants because it has no shares outstanding: \"" + w.preferredOfferNoWarrants() + "\"",
+                w.getEquity().getShares(Equity.BANK) == 0 && w.preferredOfferNoWarrants().contains("no shares outstanding"));
         w.getEquity().listIfUnlisted(Equity.BANK, 100 * par, ExchangeCheck.savers(0, 4.0));
         at(w, GovernmentView.REVENUE_MONTHS);
         history(w, GovernmentView.REVENUE_MONTHS, revenue);

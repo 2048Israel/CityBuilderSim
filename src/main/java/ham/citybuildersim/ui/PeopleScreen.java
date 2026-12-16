@@ -909,7 +909,7 @@ final class PeopleScreen {
         Label eiWords = words(says, Palette.SIZE_BODY, Palette.TEXT_LABEL);
         HBox.setHgrow(eiWords, Priority.ALWAYS);
         HBox ei = Kept.row(8, Pieces.icon(Icons.COIN, Palette.TEXT_LABEL, 15), eiWords,
-                iconDoor(Icons.POLICY, "the EI dial", () -> ui.governmentScreen.openPolicy("Promises", "Out of work")));
+                iconDoor(Icons.POLICY, "the EI dial", () -> ui.governmentScreen.openPolicy(PolicyScreen.PROMISES, "Out of work")));
         ei.setAlignment(Pos.CENTER_LEFT);
         ei.setStyle("-fx-padding: 8 10 8 10; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 6; -fx-border-radius: 6; -fx-border-color: " + Palette.EDGE + ";");
         return group(Icons.FLAG, "Outside the families", "nobody's household, and no wage", null, Kept.scope("tiles", () -> PanelPieces.tiles(tiles)), ei);
