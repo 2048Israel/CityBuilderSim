@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 Visible words in Ravenna at 1280 × 720 on 1 January 1900. All pairs
 use the same founding record on main 60c11b625. WRD1-A1 shipped the
 other opening screens in 0.9.341.
