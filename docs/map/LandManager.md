@@ -1,6 +1,6 @@
 # LandManager.java - 3,309 lines · 299 methods · 13 constants · model
 
-`ham/citybuildersim/LandManager.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LandManager.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > The city's land: what it owns, what is built on, and what it sells.
 > 
