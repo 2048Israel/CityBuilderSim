@@ -255,14 +255,30 @@ public class SaveSafetyCheck {
         catch (IOException e) { return false; }
     }
 
+    /** Whether this runs on Windows, where another program's lock refuses this game's reads of a file (REV 2, REV 3). */
+    static final boolean WINDOWS = System.getProperty("os.name", "").startsWith("Windows");
+
     /**
-     * Holds a file as a sync program does while it uploads it: another handle's lock over all of it, so this game's reads of it fail
-     * on Windows until it is closed. Each section asserts that premise, so on a system whose locks only advise it says so and fails.
+     * A file this game cannot read just now, as a sync program uploading it makes it: on Windows another handle's lock over all of
+     * it; elsewhere, where locks only advise (the gate box), its permissions taken away. Closing gives it back. Each section asserts
+     * the premise; off Windows a system that still lets the read through (a root account) skips the section, on Windows it fails.
      */
-    static FileChannel holdLikeSync(Path file) throws IOException {
-        FileChannel channel = FileChannel.open(file, StandardOpenOption.READ, StandardOpenOption.WRITE);
-        channel.lock();
-        return channel;
+    static AutoCloseable holdLikeSync(Path file) throws IOException {
+        if (WINDOWS) {
+            FileChannel channel = FileChannel.open(file, StandardOpenOption.READ, StandardOpenOption.WRITE);
+            channel.lock();
+            return channel;
+        }
+        java.util.Set<java.nio.file.attribute.PosixFilePermission> was = Files.getPosixFilePermissions(file);
+        Files.setPosixFilePermissions(file, java.util.Set.of());
+        return () -> { if (Files.exists(file)) Files.setPosixFilePermissions(file, was); };
+    }
+
+    /** Off Windows, a held file this account can still read: the section is skipped, said once, rather than failed. */
+    static boolean skipped(boolean premise, String section) {
+        if (premise || WINDOWS) return false;
+        out.println("SKIP " + section + ": this account reads a file with no permissions (root?), so nothing here can be held");
+        return true;
     }
 
     /** The autosave's only copy as autosaveOnlyCopy() names it, or null. */
@@ -631,8 +647,9 @@ public class SaveSafetyCheck {
 
         GameFiles.Result again = g.saveGame(SLOT, "rev 2 again");
         check("control: slot " + SLOT + " saved again as the city stands is a copy of the autosave", again.whole() && nothingToKeep(files));
-        try (FileChannel held = holdLikeSync(files.historyFile(SLOT))) {
+        try (AutoCloseable held = holdLikeSync(files.historyFile(SLOT))) {
             boolean premise = !readable(files.historyFile(SLOT));
+            if (skipped(premise, "REV 2's held history")) return;
             SaveHeader unloadable = onlyCopy(files);
             figure("slot " + SLOT + "'s history held by another program: readable " + !premise
                     + "; autosaveOnlyCopy(): " + (unloadable == null ? "none" : "month " + unloadable.getMonth()));
@@ -656,30 +673,43 @@ public class SaveSafetyCheck {
         g.awaitSaves();
         String whole = hashOf(auto);
         String listed = listing(files, GameFiles.AUTOSAVE_SLOT);
-        try (FileChannel held = holdLikeSync(auto)) {
-            check("fixture: the autosave cannot be read while another program holds it", !readable(auto));
-            boolean nothing = nothingToKeep(files);
-            figure("autosave held: autosaveOnlyCopy() says nothing to keep: " + nothing);
-            check("the autosave held by another program is not read as nothing to keep", !nothing);
-            String why = files.autosaveOnlyCopy().unreadable();
-            figure("autosaveOnlyCopy().unreadable(): " + why);
-            check("...the window is told it could not be read just now, in the model's words", GameFiles.AUTOSAVE_UNREADABLE.equals(why));
-
-            out.println("--- REV 3c. the city's autosave over an autosave it cannot read is refused, and the next one lands ---");
-            g.autosave("rev 3c, held");
-            g.awaitSaves();
-            figure("autosave while held: " + g.autosaveStatus() + "; slot 0 " + listing(files, GameFiles.AUTOSAVE_SLOT) + " (was " + listed + ")");
-            check("...the status says the last autosave could not be written", g.autosaveStatus().startsWith(AUTOSAVE_FAILED));
+        boolean held3;
+        try (AutoCloseable held = holdLikeSync(auto)) {
+            held3 = !skipped(!readable(auto), "REV 3a and 3c");
+            if (held3) rev3Held(g, files, auto, listed);
         }
-        figure("slot 0 once free: " + listing(files, GameFiles.AUTOSAVE_SLOT) + "; city " + (whole.equals(hashOf(auto)) ? "as it was" : "changed"));
-        check("...nothing of slot 0 was rotated or replaced: its files and its city are as they were",
-                listed.equals(listing(files, GameFiles.AUTOSAVE_SLOT)) && whole.equals(hashOf(auto)));
+        if (held3) {
+            figure("slot 0 once free: " + listing(files, GameFiles.AUTOSAVE_SLOT) + "; city " + (whole.equals(hashOf(auto)) ? "as it was" : "changed"));
+            check("...nothing of slot 0 was rotated or replaced: its files and its city are as they were",
+                    listed.equals(listing(files, GameFiles.AUTOSAVE_SLOT)) && whole.equals(hashOf(auto)));
+        }
         playTo(g, g.getMonth() + 1);
         g.autosave("rev 3c, free");
         g.awaitSaves();
         check("...the next autosave, once the file is free, lands: slot 0 is this city's month " + g.getMonth(),
                 monthOf(auto) == g.getMonth() && cityOf(g).equals(cityIdOf(auto)) && g.autosaveStatus().equals(AUTOSAVED));
+        rev3b(g, files, auto, bak);
+    }
 
+    /** REV 3a and 3c, while the autosave is held. */
+    static void rev3Held(Game g, GameFiles files, Path auto, String listed) throws Exception {
+        check("fixture: the autosave cannot be read while another program holds it", !readable(auto));
+        boolean nothing = nothingToKeep(files);
+        figure("autosave held: autosaveOnlyCopy() says nothing to keep: " + nothing);
+        check("the autosave held by another program is not read as nothing to keep", !nothing);
+        String why = files.autosaveOnlyCopy().unreadable();
+        figure("autosaveOnlyCopy().unreadable(): " + why);
+        check("...the window is told it could not be read just now, in the model's words", GameFiles.AUTOSAVE_UNREADABLE.equals(why));
+
+        out.println("--- REV 3c. the city's autosave over an autosave it cannot read is refused, and the next one lands ---");
+        g.autosave("rev 3c, held");
+        g.awaitSaves();
+        figure("autosave while held: " + g.autosaveStatus() + "; slot 0 " + listing(files, GameFiles.AUTOSAVE_SLOT) + " (was " + listed + ")");
+        check("...the status says the last autosave could not be written", g.autosaveStatus().startsWith(AUTOSAVE_FAILED));
+    }
+
+    /** REV 3b: another city put in slot 0 by a sync, and two autosaves of the city in play over it, then its close. */
+    static void rev3b(Game g, GameFiles files, Path auto, Path bak) throws Exception {
         out.println("--- REV 3b. another city put in the autosave from outside this game is never written over ---");
         GameFiles other = otherCity();
         String otherId = cityIdOf(other.saveFile(GameFiles.AUTOSAVE_SLOT));
