@@ -50,10 +50,12 @@ import java.util.concurrent.atomic.AtomicLong;
  * most SaveWriter.CLOCK_MS - the one timing assertion in this file, through
  * Timing; 7c.3 that the files a snapshot writes behind three months are the
  * files the old way writes on this thread, field for field, and load at the
- * month asked; 7c.4 that two autosaves asked for back to back write once or
- * twice, never at once, and the file is whole after each; R16-Q1 that a newer
- * coalesced autosave ahead of an older Save As preserves both policy snapshots
- * on distinct branches; 7c.5 that a load, a
+ * month asked; 7c.4 that two autosaves asked for back to back are each
+ * written, one after the other, never at once, and the file is whole after
+ * each; R16-Q1 that two autosaves and a Save As queued behind one another are
+ * each written whole in the order asked and each told once, reopen with their
+ * own exact figures, and, none being overtaken, share the one timeline;
+ * 7c.5 that a load, a
  * numbered save, a skip and Quit each wait for an autosave still held in the
  * writer; 7c.6 that a write which fails is reported on the calling thread,
  * leaves the earlier autosave whole, and is followed by one that writes; and
@@ -1310,7 +1312,7 @@ public class SaveSlotCheck {
             clockCost(city, files, now);
             writtenBehind(city, files);
             oneAtATimeAlwaysWhole(city, files);
-            coalescedSaveAs(city, files);
+            queuedSaveAs(city, files);
             theWaits(city, files);
             aWriteThatFails(city, files);
             theFloor(city, files, now);
@@ -1817,11 +1819,13 @@ public class SaveSlotCheck {
     }
 
     /**
-     * 7c.4: two autosaves asked for back to back. Held, the second replaces
-     * the first before anything is written: one write. Not held, the writer
-     * may have begun the first: one write or two, never two at once, and the
-     * file is the second in both. After each the save and the history are
-     * read back whole.
+     * 7c.4: two autosaves asked for back to back. Held, both wait whole and
+     * are written one after the other, the second last (SVS1: the writer
+     * keeps every job, never replaced by path): two writes. Not held, the
+     * writer may have begun the first before the second is asked for, and
+     * the answer is the same - two writes, never two at once, and the file is
+     * the second in both. After each the save and the history are read back
+     * whole.
      */
     static void oneAtATimeAlwaysWhole(Game city, GameFiles files) {
         System.out.println("\n--- the autosave off the clock: back to back, one at a time, always whole ---");
@@ -1835,7 +1839,7 @@ public class SaveSlotCheck {
         city.autosave("b");
         writer.release();
         city.awaitSaves();
-        assertEquals("held, two autosaves asked for write once", writer.writes() - writesBefore, 1);
+        assertEquals("held, two autosaves asked for are written twice, one after the other", writer.writes() - writesBefore, 2);
         assertEquals("...and the file holds the second", autosaveName(files), "Autosave - b");
         wholeOnDisk("held", city, files);
 
@@ -1844,15 +1848,21 @@ public class SaveSlotCheck {
         city.autosave("d");
         city.awaitSaves();
         int wrote = writer.writes() - writesBefore;
-        assertTrue("not held, two autosaves asked for write once or twice (" + wrote + ")", wrote == 1 || wrote == 2);
+        assertEquals("not held, two autosaves asked for are written twice as well", wrote, 2);
         assertEquals("...and the file holds the second", autosaveName(files), "Autosave - d");
         assertEquals("...and the writer never wrote two at once, in the whole run", writer.mostAtOnce(), 1);
         wholeOnDisk("not held", city, files);
     }
 
-    /** A newer autosave keeps its old queue position ahead of an earlier Save As at another target. */
-    static void coalescedSaveAs(Game city, GameFiles files) throws Exception {
-        System.out.println("\n--- R16-Q1 a coalesced autosave overtakes the player's older Save As ---");
+    /**
+     * Two autosaves and a Save As between them queue whole (SVS1: inside one JVM, writes to one slot queue whole, callbacks kept, never
+     * replaced by path): the autosave asked for first, the Save As at another target, and a second autosave of a changed policy are each
+     * written, in the order asked, and each caller is told once. It used to be that the second autosave replaced the first in its place
+     * and overtook the Save As, which then forked a bounded branch of its own with a native origin (R16-Q1); written in order, nothing is
+     * overtaken, so all three are one timeline.
+     */
+    static void queuedSaveAs(Game city, GameFiles files) throws Exception {
+        System.out.println("\n--- R16-Q1 two autosaves and a Save As queue whole, each written in the order asked and told once ---");
         SaveWriter writer = SaveWriter.shared();
         city.awaitSaves();
         int before = writer.writes(), month = city.getMonth();
@@ -1863,8 +1873,8 @@ public class SaveSlotCheck {
         SaveWriter.Job older, current;
         try {
             writer.hold();
-            SaveWriter.Job replaced = city.prepareSaveForChecks(GameFiles.AUTOSAVE_SLOT, "R16 queue A");
-            writer.submit(replaced, result -> completed.add("A"));
+            SaveWriter.Job first = city.prepareSaveForChecks(GameFiles.AUTOSAVE_SLOT, "R16 queue A");
+            writer.submit(first, result -> completed.add(result.whole() ? "A" : "A failed"));
             older = city.prepareSaveForChecks(10, "R16 queue B Save As");
             writer.submit(older, result -> { savedAs.set(result); completed.add("B"); });
             city.getEconomyManager().getTaxPolicy().setPropertyTaxRate(oldRate == 0 ? TaxPolicy.MAX_PROPERTY_TAX : 0);
@@ -1876,27 +1886,29 @@ public class SaveSlotCheck {
             assertEquals("R16-Q1 fixture: no queued snapshot wrote while held", writer.writes(), before);
             writer.release();
             city.awaitSaves();
-            assertTrue("R16-Q1 coalescing writes C before B and drops A", completed.equals(List.of("C", "B"))
-                    && writer.writes() - before == 2 && savedAs.get() != null && savedAs.get().whole());
-            assertTrue("R16-Q1 current autosave reopens with its exact figures, policy, history and map",
+            assertTrue("R16-Q1 the three queued saves are each written whole and each told once, A then B then C, as asked",
+                    completed.equals(List.of("A", "B", "C")) && writer.writes() - before == 3
+                            && savedAs.get() != null && savedAs.get().whole());
+            assertTrue("R16-Q1 the last autosave asked for, C, is the autosave on disk: it reopens with its exact figures, policy, history and map",
                     queueReopens(files, GameFiles.AUTOSAVE_SLOT, current, currentState));
-            assertTrue("R16-Q1 the overtaken Save As reopens with its own exact figures, policy, history and map",
+            assertTrue("R16-Q1 the Save As written between the two autosaves reopens with its own exact figures, policy, history and map",
                     queueReopens(files, 10, older, oldState));
-            SavedTimeline.Origin origin = older.data().getHistoryOrigin();
-            Path nativeOrigin = origin == null ? files.historyFile(10).resolveSibling("missing-origin")
-                    : files.historyFile(10).resolveSibling(files.historyFile(10).getFileName()
-                            + ".history-origin." + origin.snapshotHash + ".original");
-            boolean ownOrigin = origin != null && origin.throughMonth == month && Files.isRegularFile(nativeOrigin)
-                    && origin.snapshotHash.equals(GameFiles.fileHash(nativeOrigin))
-                    && java.util.Objects.equals(origin.timelineId, older.data().getTimelineId())
-                    && queueHistory(older.history()).equals(queueHistory(new com.google.gson.Gson().fromJson(
-                            Files.readString(nativeOrigin), HistorySave.class)));
-            assertTrue("R16-Q1 the older Save As owns a separate bounded branch and durable complete native origin",
-                    !java.util.Objects.equals(older.data().getTimelineId(), current.data().getTimelineId())
-                            && Integer.valueOf(month).equals(older.data().getTimelineAncestors().get(current.data().getTimelineId()))
-                            && ownOrigin);
+            // Written in the order asked, no job is overtaken (SavedTimeline: a ticket is stale only when a later one was written
+            // first), so none forks: A, B and C are one timeline with no ancestors and no origin. The overtaken Save As of R16-Q1's
+            // first form - a separate bounded branch with a durable native origin - cannot be made through the writer any more.
+            DataSave dataA = first.data(), dataB = older.data(), dataC = current.data();
+            for (var named : List.of(java.util.Map.entry("A", dataA), java.util.Map.entry("B", dataB), java.util.Map.entry("C", dataC))) {
+                SavedTimeline.Origin o = named.getValue().getHistoryOrigin();
+                System.out.println("      R16-Q1 " + named.getKey() + ": timeline " + named.getValue().getTimelineId() + ", ancestors "
+                        + named.getValue().getTimelineAncestors() + ", origin " + (o == null ? "none" : "through month " + o.throughMonth + " of " + o.timelineId));
+            }
+            assertTrue("R16-Q1 the Save As, overtaken by neither autosave, makes no branch: it is the autosaves' one timeline, with no ancestors and no origin of its own",
+                    java.util.Objects.equals(dataA.getTimelineId(), dataB.getTimelineId())
+                            && java.util.Objects.equals(dataB.getTimelineId(), dataC.getTimelineId())
+                            && dataB.getTimelineAncestors().isEmpty() && dataC.getTimelineAncestors().isEmpty()
+                            && dataB.getHistoryOrigin() == null && dataC.getHistoryOrigin() == null);
             SaveWriter.Job next = city.prepareSaveForChecks(GameFiles.AUTOSAVE_SLOT, "R16 queue D current");
-            assertTrue("R16-Q1 the next current save continues C's branch after B's output fork",
+            assertTrue("R16-Q1 the next current save continues C's timeline after B's write",
                     next.write().whole() && java.util.Objects.equals(next.data().getTimelineId(), current.data().getTimelineId())
                             && queueReopens(files, GameFiles.AUTOSAVE_SLOT, next, currentState));
         } finally {
@@ -1940,7 +1952,8 @@ public class SaveSlotCheck {
      * then runs on this thread. One that did not wait would see the slot
      * before the held autosave, or return before the release. The skip case counts
      * the writes: the held autosave, the skip's before and, since UP6, its end (asked for, not waited
-     * for, so the case waits for it); the before replaces the held one if the skip does not wait.
+     * for, so the case waits for it); since SVS1 the writer keeps every job, so a skip that did not wait would write all three as well:
+     * what shows the wait is the return after the release, asserted first.
      */
     static void theWaits(Game city, GameFiles files) throws Exception {
         System.out.println("\n--- the autosave off the clock: a load, a numbered save, a skip and Quit each wait for it ---");
@@ -1998,7 +2011,7 @@ public class SaveSlotCheck {
         letGo.join();
         assertTrue("a skip returns after the writer was released", releasedAt.get() != 0 && returnedAt >= releasedAt.get());
         city.awaitSaves();      // the skip's end autosave is asked for, not waited for (UP6)
-        assertEquals("...the held autosave and the skip's before and end were all written (without the wait the skip's before replaces the held)",
+        assertEquals("...the held autosave and the skip's before and end were all written, each one",
                 writer.writes() - writesBefore, 3);
         assertEquals("...and the file holds the skip's end", autosaveName(files), "Autosave - after skipping 3 months");
 

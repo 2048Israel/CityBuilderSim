@@ -62,7 +62,8 @@ import ham.citybuildersim.ui.ReplayMoveProbe;
  *      filled once, and the recording's month is the autosave's save but for its name; a recording's tasks queued behind a first write
  *      that fails (the writer held: the months after it, the history an autosave hands over, the history switching off writes) write
  *      nothing beside the old months, and a new timeline (switched off and on) is not ended by the failure of the one before;
- *      R16-Q2 replaces both first tasks across windows: the following archived month retains its full own origin and graphs;
+ *      R16-Q2 two windows queue their first tasks behind one another, every one written in the order asked (SVS1: never replaced by
+ *      path): the following archived month retains its full own origin and graphs;
  *   8. the timeline (InputTimeline, FollowPlayer): two sittings with a rewind give a segment each (and a third where the recording
  *      holds the older one's later months), startOf finds a month's segment and marker, a skipped month the marker past it, and
  *      none a month no log reaches; a sitting that loads an earlier save is cut into runs; stateAt gives the screen, the mouse, the
@@ -430,9 +431,14 @@ public class ReplayCheck {
                 exactCheckpoints && exactA && exactB && firstDifference(originalBytes, hashes(original.folder())) == null);
     }
 
-    /** Two windows replace the first queued month and history; A's following month must still carry its full own origin. */
-    private static void r16ReplacedFirstRecording(GameFiles source, Recording original, int m0) throws Exception {
-        GameFiles files = GameFiles.scratch("replay-R16-replaced-first");
+    /**
+     * Two windows queue a first month and a first history each behind one another, and A's following month behind both. Every task is
+     * written whole, in the order asked, and none is replaced by another for the same file (SVS1: inside one JVM, writes to one slot queue
+     * whole, never replaced by path); A's first write is now A20 (B20 then takes month 20's file), and A's following month must still carry
+     * that first write's full own origin and graphs, on a branch of its own beside B's.
+     */
+    private static void r16QueuedFirstRecording(GameFiles source, Recording original, int m0) throws Exception {
+        GameFiles files = GameFiles.scratch("replay-R16-queued-first");
         Files.createDirectories(files.savesDirectory());
         for (Path input : List.of(source.saveFile(ReplayCity.SLOT), source.historyFile(ReplayCity.SLOT), source.mapFile(ReplayCity.SLOT)))
             Files.copy(input, files.savesDirectory().resolve(input.getFileName()));
@@ -453,13 +459,14 @@ public class ReplayCheck {
         SaveWriter writer = SaveWriter.shared();
         int before = writer.writes();
         Figures figuresA20, figuresB20, figuresA21;
-        HistorySave historyB20, historyA21;
+        HistorySave historyA20, historyB20, historyA21;
         boolean audited;
         try {
             writer.hold();
             printed(() -> clockMonth(a));
             audited = r16Audited(a);
             figuresA20 = figuresOf(a);
+            historyA20 = a.getHistorySave().snapshot();
             printed(() -> clockMonth(b));
             audited &= r16Audited(b);
             figuresB20 = figuresOf(b);
@@ -477,8 +484,10 @@ public class ReplayCheck {
             b.awaitSaves();
         }
         Recording recording = Recording.at(folder);
-        helper("R16-Q2 coalescing replaced A's first month and history: only B20, its history and A21 were written",
-                writer.writes() - before == 3 && Arrays.equals(recording.months(), new int[] {m0 + 20, m0 + 21})
+        // A's first month and first history, B's first month and first history, and A's following month: five tasks asked for, five written.
+        int asked = 5;
+        helper("R16-Q2 every queued task was written, none replaced: A's and B's first month and history and A21, " + asked + " writes",
+                writer.writes() - before == asked && Arrays.equals(recording.months(), new int[] {m0 + 20, m0 + 21})
                         && !Files.exists(files.saveFile(GameFiles.AUTOSAVE_SLOT)));
         ReplayCity replay = new ReplayCity(recording);
         boolean loadedB = replay.loadWhole(m0 + 20) == null;
@@ -487,21 +496,32 @@ public class ReplayCheck {
                         && sameHistoryFigures(historyB20, replay.game().getHistorySave())
                         && sameHistoryFigures(historyB20, replay.graphHistory()));
         boolean loadedA = replay.loadWhole(m0 + 21) == null;
-        helper("R16-Q2 A21 is A's first actual write and replays its exact figures and complete own graphs",
-                loadedA && figuresA21.equals(figuresOf(replay.game()))
-                        && sameHistoryFigures(historyA21, replay.game().getHistorySave())
-                        && sameHistoryFigures(historyA21, replay.graphHistory()));
+        // A21 is A's second write: A20 was A's first (B20 then took month 20's file), so A21 rides A's first write's origin, through month 20.
+        boolean figuresA = figuresA21.equals(figuresOf(replay.game()));
+        boolean cityHistoryA20 = sameHistoryFigures(historyA20, replay.game().getHistorySave());
+        boolean graphsA20 = sameHistoryFigures(historyA20, replay.graphHistory());
+        System.out.println("      R16-Q2 A21 replay: loaded " + loadedA + ", figures equal " + figuresA + ", city history is A20's " + cityHistoryA20
+                + ", graphs are A20's " + graphsA20 + ", city history is A21's " + sameHistoryFigures(historyA21, replay.game().getHistorySave())
+                + ", graphs are B20's " + sameHistoryFigures(historyB20, replay.graphHistory()));
+        helper("R16-Q2 A21, A's second write, replays its exact figures and A's own graphs as A's first write kept them, none of B's",
+                loadedA && figuresA && cityHistoryA20 && graphsA20 && !sameHistoryFigures(historyB20, replay.graphHistory()));
         String jsonA = recording.saveJsonOf(m0 + 21), jsonB = recording.saveJsonOf(m0 + 20);
         DataSave checkpointA = jsonA == null ? null : new Gson().fromJson(jsonA, DataSave.class);
         DataSave checkpointB = jsonB == null ? null : new Gson().fromJson(jsonB, DataSave.class);
         SavedTimeline.Origin origin = checkpointA == null ? null : checkpointA.getHistoryOrigin();
         Path nativeOrigin = origin == null ? folder.resolve("missing-origin")
                 : folder.resolve(Recording.HISTORY_FILE + ".history-origin." + origin.snapshotHash + ".original");
-        boolean completeOrigin = origin != null && origin.throughMonth == m0 + 21 && Files.isRegularFile(nativeOrigin)
+        boolean completeOrigin = origin != null && origin.throughMonth == m0 + 20 && Files.isRegularFile(nativeOrigin)
                 && origin.snapshotHash.equals(GameFiles.fileHash(nativeOrigin))
                 && java.util.Objects.equals(checkpointA.getTimelineId(), origin.timelineId)
-                && sameHistoryFigures(historyA21, new Gson().fromJson(Files.readString(nativeOrigin), HistorySave.class));
-        helper("R16-Q2 A21 durably preserves its full own origin, independently of B's replacement branch",
+                && sameHistoryFigures(historyA20, new Gson().fromJson(Files.readString(nativeOrigin), HistorySave.class));
+        System.out.println("      R16-Q2 A21 checkpoint: timeline " + (checkpointA == null ? null : checkpointA.getTimelineId()) + " ancestors "
+                + (checkpointA == null ? null : checkpointA.getTimelineAncestors()) + ", origin "
+                + (origin == null ? "none" : "through " + origin.throughMonth + " of " + origin.timelineId + ", file " + Files.isRegularFile(nativeOrigin))
+                + "; B20 checkpoint: timeline " + (checkpointB == null ? null : checkpointB.getTimelineId()) + " ancestors "
+                + (checkpointB == null ? null : checkpointB.getTimelineAncestors()) + ", origin "
+                + (checkpointB == null || checkpointB.getHistoryOrigin() == null ? "none" : "through " + checkpointB.getHistoryOrigin().throughMonth));
+        helper("R16-Q2 A21 durably carries the full own origin of A's first write, A20, on A's own branch, independently of B's branch",
                 completeOrigin && checkpointB != null
                         && !java.util.Objects.equals(checkpointA.getTimelineId(), checkpointB.getTimelineId()));
     }
@@ -981,7 +1001,7 @@ public class ReplayCheck {
                 abandonedMasterKept);
         helper("R16-3 the three real B13-15 rewind months all conserve money", rewindAudited);
         r16ThirdBranchChecks(r16Files, rec, stopped, abandonedMaster, after, kept.get(m0 + 15), m0);
-        r16ReplacedFirstRecording(r16Files, rec, m0);
+        r16QueuedFirstRecording(r16Files, rec, m0);
         int filesBefore = rec.months().length;
         clockMonth(g);
         g.awaitSaves();

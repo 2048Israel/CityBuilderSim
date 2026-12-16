@@ -316,6 +316,17 @@ public final class SaveWriter {
         notifyAll();
     }
 
+    /**
+     * For checks: the newest task still waiting for {@code target}, or null - the job a public autosave or Save just
+     * submitted, read while the writer is held (SVS1: the queue is in order, so the newest is the last one asked for).
+     */
+    synchronized Task lastWaitingFor(Path target) {
+        Path wanted = SavePaths.canonical(target);
+        Task last = null;
+        for (Waiting w : waiting) if (w.target.equals(wanted)) last = w.job;
+        return last;
+    }
+
     /** For checks: how many jobs have been written since the JVM started. */
     synchronized int writes() {
         return writes;

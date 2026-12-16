@@ -1,6 +1,5 @@
 package ham.citybuildersim;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -12,41 +11,47 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * A save never loses a city the player had, and never tells him it kept one it did not (DS-SAVE, the save-safety study).
  *
- * WHAT THIS HAS TO PROVE. Each section builds the way a player could reach one finding and states the SAFE law as its labels, so a
- * loss prints FAIL. None of it is "a save is written": SaveSlotCheck and SaveFileCheck hold that.
+ * WHAT THIS HAS TO PROVE, AND WHY. Five findings of the study were red on 0.9.345, each reached the way a player could reach it, and
+ * SVS1 mended them; each section builds that way and states the SAFE law as its labels, so a return of the loss prints FAIL. None of it
+ * is "a save is written": SaveSlotCheck and SaveFileCheck hold that.
  *
- *   0. A REFUSED LOAD LEAVES THE CITY IN PLAY ALONE (DS-LONG2 1): a slot whose save is damaged is refused, and the city on screen,
- *      its cash, its buildings and the autosave the close writes are exactly as they were.
- *   2a. TWO PROCESSES ON ONE SLOT: a second game process that played on and saved slot 10 is not rolled back by the first, stale one
- *      saving over it twice (on 0.9.321 both copies ended at the stale city's month).
- *   2b. TWO WRITERS FOR ONE SLOT IN ONE JVM (REV-SAVE1 P1): two games asking the shared writer for slot 10 are both told how it went,
- *      and the file holds the second request.
- *   3.  A CRASH BETWEEN THE FILES OF ONE SAVE (3a after the city, 3b after the map): the city that loads and its history are of one
- *      date, or the history's loss is said, and the history goes on without a gap.
- *   5.  A FAILED RETRY KEEPS THE LAST GOOD BACKUP: a power cut leaves the primary save empty, and neither the save whose swap cannot
- *      land nor the next one that does puts that empty file over the verified backup.
- *   6.  QUIT WITH A FAILING SAVE: after an exit save that could not land the player is not told "This city is autosaved.".
- *   7.  ONE AUTOSAVE FOR EVERY CITY: the first autosaves of a second city in the same game leave the first city's autosave somewhere
- *      loadable.
- *   8.  A MONTH THAT THROWS (8; 8b is the same fault inside a skip, which already keeps the earlier autosave): the part-played month
- *      never becomes the autosave, and the status does not say the city is autosaved.
+ *   2a. A SECOND COPY OF THE GAME ON A FOLDER IN USE OPENS NOTHING FOR WRITING (DS-SAVE finding 2): two copies on one folder each had
+ *       a writer of their own, and the one that had loaded a slot before the other saved it wrote its older city over the newer, twice
+ *       (on 0.9.345 the other copy's month 6 was lost to month 5 in the slot and in its backup). SaveFolderClaim gives the folder one
+ *       owner; the second program is told IN_USE and writes nothing, and a claim ends with the program that held it.
+ *   2b. ONE WRITER, TWO REQUESTS FOR ONE SLOT: each is written in turn and each caller is told once (REV-SAVE1-r3 P1): the writer
+ *       replaced a waiting job for the same file and the replaced job's caller was never told.
+ *   6.  QUIT WITH A FAILING SAVE (finding 6): the exit save that could not land is returned to the caller, which does not exit on it,
+ *       the player is not told "This city is autosaved.", a refused attempt changes no file, and the retry the quit dialog offers lands.
+ *   7.  ONE AUTOSAVE FOR EVERY CITY (finding 7): the autosave that is a city's only copy is found, kept in a numbered slot that loads as
+ *       that city, and then the next city's autosaves may take slot 0 - from inside a game, and from a cold start with no city in play.
+ *   8.  A MONTH THAT THROWS (finding 8; 8b is the same fault inside a skip, which already kept the earlier autosave): the part-played
+ *       month never becomes the autosave, the close writes nothing, and the player is told autosaves are off.
  *
- * Every fixture CAUSES its condition: a real city is saved, a real second process is started, a real file is damaged or held open.
- * The model's own printing is swallowed (-Dsavesafety.verbose=true shows it; -Dsavesafety.only=3a,3b runs the named sections alone);
- * the figures each section measured are printed beside its checks, indented. Cities are founded and played a few months, never more.
+ * Findings 3 (a crash between the files of one save), 4 (DS-LONG2 1, a refused load leaves the city in play alone) and 5 (a failed retry
+ * keeps the last good backup) were green on 0.9.345, closed by SAVE1; they are recorded in docs/queue/SVS1-notes.md and are not run here.
  *
- * Children: 2a, 3a and 3b start a JVM (this class with --child <mode> <folder>) that loads slot 10 of the folder the parent saved,
- * plays on and saves it, or halts the JVM in the middle of its save (Runtime.halt, as a power cut or a killed process does).
+ * Every fixture CAUSES its condition: a real folder is claimed by a real second process, a real city is autosaved and its slot's writing
+ * is held by another thread, a real month throws. The model's own printing is swallowed (-Dsavesafety.verbose=true shows it;
+ * -Dsavesafety.only=6,7 runs the named sections alone); the figures each section measured are printed beside its checks, indented.
+ *
+ * ONE CITY FOR THREE SECTIONS. Founding a city is most of this harness's time, so 6, 7 and 8 share one, in a folder of its own: 6 plays
+ * it to month 3 and 5, 7 keeps its month-5 autosave and founds a second city in the same game, 8 plays that city on until a month
+ * throws. Each section brings the city to the month it needs (and reads the month it is at when it asserts), so any of them runs alone;
+ * whichever runs first pays for the founding in its time.
+ *
+ * Child: 2a starts a JVM (this class with --child claim <folder>) that claims the folder and says how it went; it builds no Game.
  */
 public class SaveSafetyCheck {
 
@@ -54,14 +59,27 @@ public class SaveSafetyCheck {
     static PrintStream out;
     static PrintStream quiet;
 
-    /** The longest a child JVM may take, in seconds: a founded city loaded, two months played and saved, about ten on a busy machine. */
-    static final long CHILD_SECONDS = 240;
+    /** The longest a child JVM may take, in seconds: it only claims a folder and ends, about a second on a busy machine. */
+    static final long CHILD_SECONDS = 60;
 
-    /** The slot every section saves a numbered save in; slots 1 to 9 are the player's. */
+    /** The slot the sections keep a city in; slots 1 to 9 are the player's. */
     static final int SLOT = 10;
 
     /** What Game.autosaveStatus() says while every autosave path is working (UP6b). */
     static final String AUTOSAVED = "This city is autosaved.";
+
+    /** What Game.autosaveStatus() starts with after an autosave that did not land whole (SVS1). */
+    static final String AUTOSAVE_FAILED = "The last autosave could not be written";
+
+    /** What Game.autosaveStatus() starts with after a month threw and the autosaves were switched off (UP6b, SVS1). */
+    static final String AUTOSAVES_OFF = "Autosaves are off";
+
+    /** The inbox's key for the notice that autosaves are off (Inbox.autosavesPaused). */
+    static final String PAUSED_KEY = "autosave-paused";
+
+    /** The folder and the game sections 6, 7 and 8 share; made by the first of them to run. */
+    static GameFiles cityFiles;
+    static Game city;
 
     static void check(String label, boolean ok) {
         if (!ok) fails++;
@@ -75,32 +93,33 @@ public class SaveSafetyCheck {
 
     /* ============================== fixtures ============================== */
 
-    static GameFiles filesAt(Path root) {
-        return new GameFiles(root.resolve("data"), root.resolve("no-legacy"));
+    /** A folder of its own, in this JVM's scratch area; never the player's. */
+    static GameFiles scratch() {
+        return GameFiles.scratch("savesafety");
     }
 
-    /** A founded default city in a folder of its own. */
+    /** A founded default city in the given folder. */
     static Game found(GameFiles files) {
         Game g = new Game(files);
         g.run();
         return g;
     }
 
+    /** The city sections 6, 7 and 8 share, founded on the first call. */
+    static Game sharedCity() {
+        if (city == null) {
+            cityFiles = scratch();
+            city = found(cityFiles);
+        }
+        return city;
+    }
+
     static void playTo(Game g, int month) {
         while (g.getMonth() < month) g.toggleNextMonth();
     }
 
-    static boolean windows() {
-        return System.getProperty("os.name", "").startsWith("Windows");
-    }
-
     static String cityOf(Game g) {
         return g.liveSaveForChecks().getCityId();
-    }
-
-    /** The file a swap leaves the one before in. */
-    static Path bak(Path file) {
-        return file.resolveSibling(file.getFileName() + ".bak");
     }
 
     static long size(Path file) {
@@ -138,17 +157,6 @@ public class SaveSafetyCheck {
         return months.get(months.size() - 1).getAsInt();
     }
 
-    static String lastOf(List<Integer> axis, int n) {
-        return axis.subList(Math.max(0, axis.size() - n), axis.size()).toString();
-    }
-
-    /** True when the last {@code n} months of the axis follow one another by one; vacuously true on fewer than two. */
-    static boolean consecutive(List<Integer> axis, int n) {
-        List<Integer> tail = axis.subList(Math.max(0, axis.size() - n), axis.size());
-        for (int i = 1; i < tail.size(); i++) if (tail.get(i) != tail.get(i - 1) + 1) return false;
-        return true;
-    }
-
     /** Each file of a slot with its size in bytes (a folder is shown with a slash), as "autosave.json=1234 autosave.json.bak=987". */
     static String listing(GameFiles files, int slot) throws IOException {
         String stem = files.saveFile(slot).getFileName().toString().replace(".json", "");
@@ -160,6 +168,13 @@ public class SaveSafetyCheck {
         return b.toString().trim();
     }
 
+    /** The names of what a folder holds, sorted. */
+    static List<String> namesIn(Path folder) throws IOException {
+        try (var all = Files.list(folder)) {
+            return all.map(p -> p.getFileName().toString()).sorted().toList();
+        }
+    }
+
     static String describe(Path save) {
         return save.getFileName() + " month " + monthOf(save) + " city " + cityIdOf(save) + " " + size(save) + " bytes";
     }
@@ -168,57 +183,26 @@ public class SaveSafetyCheck {
         return r == null ? "no result" : "ok=" + r.ok + " unchanged=" + r.unchanged + " whole=" + r.whole() + " \"" + r.message() + "\"";
     }
 
-    /** The inbox's notices that speak of a save, a history or a backup, as "key: title - body". */
-    static List<String> saveNotices(Game g) {
-        List<String> found = new ArrayList<>();
-        for (Notice n : g.getInbox().all()) {
-            String text = (n.getKey() + " " + n.getTitle()).toLowerCase();
-            if (text.contains("save") || text.contains("history") || text.contains("backup") || text.contains("recover"))
-                found.add(n.getKey() + ": " + n.getTitle() + " - " + String.join(" ", n.getBody()));
-        }
-        return found;
-    }
-
-    /** A game that loaded a copy of one save (and its history, when there is one) as the autosave of a folder of its own. */
-    static Game loadCopy(Path save, Path history) throws IOException {
-        GameFiles files = filesAt(TempDirs.create("savesafety"));
-        Files.createDirectories(files.savesDirectory());
-        Files.copy(save, files.saveFile(GameFiles.AUTOSAVE_SLOT), StandardCopyOption.REPLACE_EXISTING);
-        if (history != null && Files.exists(history))
-            Files.copy(history, files.historyFile(GameFiles.AUTOSAVE_SLOT), StandardCopyOption.REPLACE_EXISTING);
+    /** A new game on the folder that loaded one numbered save, as the player's load does. */
+    static Game loaded(GameFiles files, int slot) {
         Game g = new Game(files);
-        g.loadGameSave(GameFiles.AUTOSAVE_SLOT);
+        g.loadGameSave(slot);
         return g;
     }
 
-    /** On Windows a plain move over a file another handle has open is refused: the premise of 5 and 6 (SaveSlotCheck 7d's probe). */
-    static boolean openFileRefusesMove() throws IOException {
-        if (!windows()) return false;
-        Path dir = TempDirs.create("savesafety");
-        Path target = dir.resolve("target.json"), probe = dir.resolve("probe.json");
-        Files.writeString(target, "old");
-        Files.writeString(probe, "probe");
-        try (java.io.Reader held = Files.newBufferedReader(target)) {
-            Files.move(probe, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            return false;
-        } catch (java.nio.file.FileSystemException refused) {
-            return true;
-        }
-    }
-
-    /** The Save a player's second process makes: the child's lines, how it ended and how long it took. */
+    /** What the second program a player starts on the same folder did: its lines, how it ended and how long it took. */
     record Child(int exit, boolean timedOut, double seconds, List<String> lines) {
         boolean said(String text) { return lines.stream().anyMatch(l -> l.contains(text)); }
     }
 
-    /** Starts this class in a JVM of its own on a folder the parent has saved, waits for it, and ends only that process if it overruns. */
-    static Child runChild(String mode, Path root) throws Exception {
-        Path log = root.resolve("child-" + mode + ".log");
+    /** Starts this class in a JVM of its own on a folder, waits for it, and ends only that process if it overruns. */
+    static Child runChild(String mode, Path folder) throws Exception {
+        Path log = TempDirs.create("savesafety-child").resolve("child-" + mode + ".log");
         List<String> command = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-cp", System.getProperty("java.class.path")));
         for (String key : new String[] {"cbs.earth", "cbs.world"})
             if (System.getProperty(key) != null) command.add("-D" + key + "=" + System.getProperty(key));
-        command.addAll(List.of("ham.citybuildersim.SaveSafetyCheck", "--child", mode, root.toString()));
+        command.addAll(List.of("ham.citybuildersim.SaveSafetyCheck", "--child", mode, folder.toString()));
         long began = System.nanoTime();
         Process p = new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(log.toFile()).start();
         boolean finished = p.waitFor(CHILD_SECONDS, TimeUnit.SECONDS);
@@ -235,30 +219,10 @@ public class SaveSafetyCheck {
 
     /* ============================== the child ============================== */
 
-    /** What the child JVM does: load slot 10 of the parent's folder, then play on and save, or die in the middle of its save. */
-    static void child(String mode, Path root) {
-        GameFiles files = filesAt(root);
-        Game g = new Game(files);
-        g.loadGameSave(SLOT);
-        out.println("CHILD " + mode + " loaded month " + g.getMonth() + " failure=" + g.getLoadFailure());
-        switch (mode) {
-            case "2a" -> {
-                playTo(g, g.getMonth() + 2);
-                GameFiles.Result r = g.saveGame(SLOT, "process B plays on");
-                out.println("CHILD 2a saved month " + g.getMonth() + " ok=" + r.ok + " " + r.message());
-            }
-            case "3a", "3b" -> {
-                g.getCityMap();     // a player who has opened the map: its sidecar is the save's third file, between the city and the history
-                playTo(g, 8);
-                String haltAt = mode.equals("3a") ? "afterCity" : "afterMap";
-                SaveWriter.Job.stagesForChecks.set(stage -> {
-                    if (stage.equals(haltAt)) Runtime.getRuntime().halt(7);
-                });
-                g.save(SLOT, "the process dies in this save");
-                out.println("CHILD " + mode + " the save returned without the halt at " + haltAt);
-            }
-            default -> out.println("CHILD " + mode + " is not a mode");
-        }
+    /** What the child JVM does: claim the folder the parent holds (or let go of) and say how it went. It builds no Game. */
+    static void child(String mode, Path folder) {
+        if (mode.equals("claim")) out.println("CHILD claim " + SaveFolderClaim.claim(folder));
+        else out.println("CHILD " + mode + " is not a mode");
         out.flush();
         System.exit(0);
     }
@@ -268,7 +232,7 @@ public class SaveSafetyCheck {
     interface Section { void run() throws Exception; }
 
     static void section(String name, Section body) {
-        String only = System.getProperty("savesafety.only");     // -Dsavesafety.only=3a,3b runs those sections alone, for a mend's iteration
+        String only = System.getProperty("savesafety.only");     // -Dsavesafety.only=6,7 runs those sections alone, for a mend's iteration
         if (only != null && !List.of(only.split(",")).contains(name)) return;
         long began = System.nanoTime();
         try {
@@ -281,320 +245,258 @@ public class SaveSafetyCheck {
     }
 
     /**
-     * 0 (DS-LONG2 1). A city at month 6 with the player's slot 10 saved at month 3, whose businessDebts array is then replaced by one
-     * empty object, as DS-LONG2 damaged it. The load is refused, and the city in play, its cash, its buildings and the autosave of the close
-     * are what they were.
+     * 2a (DS-SAVE finding 2). This program claims a fresh folder (and a second claim of it in this JVM is the same claim); a second
+     * JVM that claims it is told IN_USE, builds no game and leaves no saves folder and no file in the folder but the claim's own lock.
+     * Once the folder is let go a JVM claims it: the claim is the running game's only, and the one that ended left nothing behind.
      */
-    static void refusedLoad() throws Exception {
-        out.println("--- 0. a refused load leaves the city in play alone ---");
-        GameFiles files = filesAt(TempDirs.create("savesafety"));
-        Game g = found(files);
-        playTo(g, 3);
-        g.saveGame(SLOT, "section 0");
-        playTo(g, 6);
-        g.autosave("section 0");
-        g.awaitSaves();
+    static void secondCopy() throws Exception {
+        out.println("--- 2a. a second copy of the game on a folder in use opens nothing for writing ---");
+        GameFiles files = scratch();
+        Path folder = files.getDirectory();
+        try {
+            SaveFolderClaim.Outcome first = SaveFolderClaim.claim(folder);
+            SaveFolderClaim.Outcome again = SaveFolderClaim.claim(folder);
+            check("fixture: this program claims a fresh folder (CLAIMED)", first == SaveFolderClaim.Outcome.CLAIMED);
+            check("...and a second claim of the folder it holds, in the same JVM, is CLAIMED too", again == SaveFolderClaim.Outcome.CLAIMED);
 
-        Path slot = files.saveFile(SLOT);
-        JsonObject save = parsed(slot);
-        JsonArray damaged = new JsonArray();
-        damaged.add(new JsonObject());
-        save.add("businessDebts", damaged);
-        Files.writeString(slot, new Gson().toJson(save));
+            Child second = runChild("claim", folder);
+            second.lines().forEach(l -> figure(l));
+            figure("second program: exit " + second.exit() + (second.timedOut() ? " (timed out)" : "") + ", " + String.format("%.1f s", second.seconds()));
+            figure("the folder holds " + namesIn(folder));
+            check("a second program on the folder in use is told IN_USE", second.exit() == 0 && second.said("CHILD claim " + SaveFolderClaim.Outcome.IN_USE));
+            check("...and opened nothing for writing: no saves folder", !Files.exists(files.savesDirectory()));
+            check("...and left no file in the folder but the claim's own lock", namesIn(folder).equals(List.of(SaveFolderClaim.LOCK_FILE)));
 
-        double cash = g.getCash();
-        BuildingManager buildings = g.getBuildingManager();
-        g.loadGameSave(SLOT);
-        figure("load failure: " + g.getLoadFailure());
-        figure("in play afterwards: month " + g.getMonth() + ", cash " + g.getCash() + " (was " + cash + ")");
-        check("a damaged save is refused with a reason", g.getLoadFailure() != null);
-        check("the refused load leaves the city in play at its month 6", g.getMonth() == 6);
-        check("...with its cash exactly as it was", Double.doubleToLongBits(g.getCash()) == Double.doubleToLongBits(cash));
-        check("...and the very same buildings object, not a rebuilt one", g.getBuildingManager() == buildings);
-
-        g.saveForClose();
-        Path auto = files.saveFile(GameFiles.AUTOSAVE_SLOT);
-        figure("slot 0 after the close: " + describe(auto) + ", its history's last month " + lastMonthOf(files.historyFile(GameFiles.AUTOSAVE_SLOT)));
-        check("the close after a refused load autosaves the city in play: slot 0 is month 6", monthOf(auto) == 6);
-        check("...and its history still reaches month 6", lastMonthOf(files.historyFile(GameFiles.AUTOSAVE_SLOT)) >= 6);
+            SaveFolderClaim.releaseForChecks(folder);
+            Child third = runChild("claim", folder);
+            third.lines().forEach(l -> figure(l));
+            check("once the folder is let go a program claims it (CLAIMED): the claim is the running game's only",
+                    third.exit() == 0 && third.said("CHILD claim " + SaveFolderClaim.Outcome.CLAIMED));
+            check("...and that program having ended, it left nothing: this program claims the folder again (CLAIMED)",
+                    SaveFolderClaim.claim(folder) == SaveFolderClaim.Outcome.CLAIMED);
+        } finally {
+            SaveFolderClaim.releaseForChecks(folder);
+        }
     }
 
     /**
-     * 2a. Slot 10 holds month 4. Game A loads it; a second JVM, B, loads it, plays two months and saves it (month 6). Then A, still at 4,
-     * plays one month (5) and saves slot 10 twice: the first save may be refused or may land with B's month 6 going to the backup, and
-     * the second must not put the stale city over both copies.
-     */
-    static void twoProcesses() throws Exception {
-        out.println("--- 2a. two game processes on one slot: the stale one does not roll the other back ---");
-        Path root = TempDirs.create("savesafety");
-        GameFiles files = filesAt(root);
-        Game seed = found(files);
-        playTo(seed, 4);
-        seed.saveGame(SLOT, "section 2a");
-        Game a = new Game(files);
-        a.loadGameSave(SLOT);
-        check("fixture: game A loaded slot 10 at month 4", a.getLoadFailure() == null && a.getMonth() == 4);
-
-        Child b = runChild("2a", root);
-        b.lines().forEach(l -> figure(l));
-        figure("process B: exit " + b.exit() + (b.timedOut() ? " (timed out)" : "") + ", " + String.format("%.1f s", b.seconds()));
-        Path save = files.saveFile(SLOT);
-        check("fixture: process B played to month 6 and saved slot 10", b.exit() == 0 && b.said("saved month 6 ok=true") && monthOf(save) == 6);
-
-        playTo(a, 5);
-        GameFiles.Result first = a.saveGame(SLOT, "stale city, first save");
-        figure("A's first save at month " + a.getMonth() + ": " + result(first));
-        figure("slot 10 then: primary month " + monthOf(save) + ", backup month " + monthOf(bak(save)));
-        GameFiles.Result second = a.saveGame(SLOT, "stale city, second save");
-        figure("A's second save at month " + a.getMonth() + ": " + result(second));
-        figure("slot 10 then: primary month " + monthOf(save) + ", backup month " + monthOf(bak(save)) + "; " + listing(files, SLOT));
-        check("the other process's month-6 play survives in slot 10 or its backup after a stale city saved over it twice",
-                monthOf(save) == 6 || monthOf(bak(save)) == 6);
-    }
-
-    /**
-     * 2b (REV-SAVE1 P1). One JVM, one shared writer, held: two games on the same folder each ask for slot 10 in the background, X's city at
-     * month 3 first and Y's at month 5 second. SaveWriter.submit replaces a waiting job for the same file, so what X's callback is told
-     * is what this section measures.
+     * 2b (REV-SAVE1-r3 P1; DS-SAVE finding 2). One writer, held: two tasks for the one slot-10 save are submitted, the first and the
+     * second. The writer replaced a waiting job for the same file, so the first caller was never told; now each is written in its turn.
      */
     static void twoWriters() throws Exception {
-        out.println("--- 2b. two games ask one writer for one slot: both are told, and the file holds the second ---");
-        GameFiles files = filesAt(TempDirs.create("savesafety"));
-        Game x = found(files);
-        playTo(x, 3);
-        Game y = found(files);
-        playTo(y, 5);
-        AtomicInteger toldX = new AtomicInteger(), toldY = new AtomicInteger();
-        AtomicReference<GameFiles.Result> resultX = new AtomicReference<>(), resultY = new AtomicReference<>();
-
-        SaveWriter writer = SaveWriter.shared();
-        writer.awaitIdle();
+        out.println("--- 2b. one writer, two requests for one slot: each is written in turn and each caller is told once ---");
+        Path target = scratch().saveFile(SLOT);
+        List<String> written = Collections.synchronizedList(new ArrayList<>());
+        List<String> told = Collections.synchronizedList(new ArrayList<>());
+        SaveWriter writer = new SaveWriter();
         writer.hold();
         try {
-            x.saveInBackground(SLOT, "X, asked first", r -> { toldX.incrementAndGet(); resultX.set(r); });
-            y.saveInBackground(SLOT, "Y, asked second", r -> { toldY.incrementAndGet(); resultY.set(r); });
+            for (String name : List.of("first", "second")) {
+                writer.submit(new SaveWriter.Task() {
+                    @Override public Path target() { return target; }
+                    @Override public GameFiles.Result write() {
+                        written.add(name);
+                        return GameFiles.Result.succeeded(target);
+                    }
+                }, r -> told.add(name + (r != null && r.ok ? " ok" : " not ok")));
+            }
+            check("fixture: nothing is written while the writer is held", written.isEmpty() && writer.writes() == 0);
         } finally {
             writer.release();
         }
         writer.awaitIdle();
 
-        Path save = files.saveFile(SLOT);
-        figure("X is city " + cityOf(x) + " at month " + x.getMonth() + ", Y is city " + cityOf(y) + " at month " + y.getMonth());
-        figure("X's callback was called " + toldX.get() + " times: " + (resultX.get() == null ? "never told" : result(resultX.get())));
-        figure("Y's callback was called " + toldY.get() + " times: " + (resultY.get() == null ? "never told" : result(resultY.get())));
-        figure("slot 10: " + describe(save));
-        check("the first game's Save is answered exactly once, whether it was written or not", toldX.get() == 1);
-        check("the second game's Save is answered exactly once", toldY.get() == 1);
-        check("slot 10 holds the second request's city, Y at month 5", cityOf(y).equals(cityIdOf(save)) && monthOf(save) == 5);
+        figure("written: " + written + "; told: " + told + "; writes " + writer.writes() + ", most at once " + writer.mostAtOnce());
+        check("both requests for the one slot are written, in the order they were asked for", written.equals(List.of("first", "second")));
+        check("...and the writer counts both: two writes, never two at once", writer.writes() == 2 && writer.mostAtOnce() == 1);
+        check("the first caller is told exactly once, that its save was written", Collections.frequency(told, "first ok") == 1 && !told.contains("first not ok"));
+        check("the second caller is told exactly once, that its save was written", Collections.frequency(told, "second ok") == 1 && !told.contains("second not ok"));
     }
 
     /**
-     * 3 (3a: the process dies after the city is written, 3b: after the map). Slot 10 holds a month-3 city and its history. A child process
-     * loads it, plays to month 8 and saves it, and halts in the middle of that save. The parent then loads slot 10 as the player would.
-     */
-    static void crashMidSave(String variant, String haltsAfter) throws Exception {
-        out.println("--- " + variant + ". the process dies in a save, after the " + haltsAfter + ": what loads is of one date ---");
-        Path root = TempDirs.create("savesafety");
-        GameFiles files = filesAt(root);
-        Game seed = found(files);
-        playTo(seed, 3);
-        seed.getCityMap();  // the map is drawn on first ask: a city whose map was never opened has no sidecar, and afterCity and afterMap are then one instant
-        seed.saveGame(SLOT, "section " + variant);
-        Path save = files.saveFile(SLOT);
-        Path history = files.historyFile(SLOT);
-        check("fixture: slot 10 holds a month-3 city, its map, and a history that ends at 3",
-                monthOf(save) == 3 && lastMonthOf(history) == 3 && Files.exists(files.mapFile(SLOT)));
-
-        Child c = runChild(variant, root);
-        c.lines().forEach(l -> figure(l));
-        figure("process: exit " + c.exit() + (c.timedOut() ? " (timed out)" : "") + ", " + String.format("%.1f s", c.seconds()));
-        check("fixture: the process was halted by the fault (exit 7) in the middle of its save", c.exit() == 7);
-        figure("on disk after the crash: save month " + monthOf(save) + ", history's last month " + lastMonthOf(history) + "; " + listing(files, SLOT));
-
-        Game p = new Game(files);
-        p.loadGameSave(SLOT);
-        int loaded = p.getMonth();
-        List<Integer> axis = p.getHistorySave().getMonth();
-        List<String> said = saveNotices(p);
-        figure("the load: failure " + p.getLoadFailure() + ", city month " + loaded + ", history's last months " + lastOf(axis, 3));
-        figure("the load's notices about a save, history or backup: " + said);
-        boolean oneDate = !axis.isEmpty() && axis.get(axis.size() - 1) == loaded;
-        check("the city that loads and its history are of one date, or the load says the history was lost",
-                p.getLoadFailure() != null || oneDate || !said.isEmpty());
-
-        playTo(p, loaded + 1);
-        List<Integer> after = p.getHistorySave().getMonth();
-        figure("after one more month (" + p.getMonth() + "): history's last months " + lastOf(after, 3));
-        check("one month on, the history's last months follow one another: no month is appended across a gap", consecutive(after, 3));
-    }
-
-    /**
-     * 5. Slot 10 saved at month 3 and again at month 5 (primary 5, backup 3). A power cut leaves the primary save empty. A game loads it,
-     * then saves slot 10 while another handle holds the file open past every swap retry (so the save cannot land), then saves again
-     * (which lands). The verified month-3 backup must be neither copied over by the empty primary on the failed attempt nor on the next
-     * save.
-     */
-    static void failedRetryKeepsBackup() throws Exception {
-        out.println("--- 5. a failed retry keeps the last good backup ---");
-        GameFiles files = filesAt(TempDirs.create("savesafety"));
-        Game g = found(files);
-        playTo(g, 3);
-        g.saveGame(SLOT, "section 5, month 3");
-        playTo(g, 5);
-        g.saveGame(SLOT, "section 5, month 5");
-        Path save = files.saveFile(SLOT);
-        Path backup = bak(save);
-        check("fixture: slot 10's primary is month 5 and its backup month 3", monthOf(save) == 5 && monthOf(backup) == 3);
-        long goodBackup = size(backup);
-        figure("before the power cut: primary " + size(save) + " bytes, backup " + goodBackup + " bytes; " + listing(files, SLOT));
-
-        Files.write(save, new byte[0]);
-        Game restarted = new Game(files);
-        restarted.loadGameSave(SLOT);
-        figure("the load of an empty primary: failure " + restarted.getLoadFailure() + ", month " + restarted.getMonth()
-                + "; primary now " + size(save) + " bytes, backup month " + monthOf(backup));
-        if (size(save) != 0) {
-            figure("the load repaired the primary; it is emptied again, the state the save below meets after a power cut");
-            Files.write(save, new byte[0]);
-        }
-        Game saver = restarted.getLoadFailure() == null ? restarted : g;
-        figure("the saving game is " + (saver == restarted ? "the one that loaded the backup" : "the one that was in play") + ", at month " + saver.getMonth());
-
-        if (!openFileRefusesMove()) {
-            figure("not Windows (or an open file is not refused a move here): 5 holds nothing open and asserts nothing more");
-            return;
-        }
-        GameFiles.Result failed;
-        try (java.io.Reader held = Files.newBufferedReader(save)) {
-            failed = saver.saveGame(SLOT, "section 5, the swap that cannot land");
-        }
-        figure("the save over a held-open file: " + result(failed));
-        figure("then: primary " + size(save) + " bytes, backup " + size(backup) + " bytes, month " + monthOf(backup) + "; " + listing(files, SLOT));
-        check("fixture: the held-open file refused the save's swap", !failed.ok);
-        check("the verified month-3 backup is still the backup after a save whose swap could not land", monthOf(backup) == 3);
-
-        GameFiles.Result landed = saver.saveGame(SLOT, "section 5, the save that lands");
-        figure("the next save: " + result(landed));
-        figure("then: primary " + describe(save) + ", backup " + size(backup) + " bytes, month " + monthOf(backup) + "; " + listing(files, SLOT));
-        check("fixture: the next save landed", landed.ok);
-        check("the verified month-3 backup is still the backup after the next save lands: the empty primary never replaced it", monthOf(backup) == 3);
-    }
-
-    /**
-     * 6. The autosave slot at month 3 and a city played on to month 5; the exit save of Quit cannot land because another handle holds
-     * the autosave file open past every swap retry. saveForQuit() is void: what the caller and the player can learn is read from the game.
+     * 6 (DS-SAVE finding 6). The city is autosaved at month 3 and played on to month 5; the exit save of Quit cannot land because another
+     * thread holds slot 0's write mutex for the whole of it (the in-JVM owner of a slot: a held-open file does not refuse a swap on every
+     * platform, this does). The exit save is told to the caller, which does not exit on it; the retry the quit dialog offers, once the
+     * slot is free, lands. toggleQuit() is never called: it would end this JVM on success.
      */
     static void quitWithFailingSave() throws Exception {
-        out.println("--- 6. quit with a failing save: the player is not told the city is autosaved ---");
-        GameFiles files = filesAt(TempDirs.create("savesafety"));
-        Game g = found(files);
+        out.println("--- 6. quit with a failing save: the failure is returned, nothing is exited on it, and the player is not told the city is autosaved ---");
+        Game g = sharedCity();
+        GameFiles files = cityFiles;
         playTo(g, 3);
         g.autosave("section 6");
         g.awaitSaves();
         Path auto = files.saveFile(GameFiles.AUTOSAVE_SLOT);
-        check("fixture: the autosave is month 3", monthOf(auto) == 3);
+        Path history = files.historyFile(GameFiles.AUTOSAVE_SLOT);
+        check("fixture: the autosave is month 3 and its history ends at 3", monthOf(auto) == 3 && lastMonthOf(history) == 3);
         playTo(g, 5);
-        if (!openFileRefusesMove()) {
-            figure("not Windows (or an open file is not refused a move here): 6 holds nothing open and asserts nothing");
-            return;
+
+        Path lockFile = SavePaths.canonical(files.savesDirectory().resolve("autosave.write.lock"));
+        ReentrantLock mutex = writeLocks().computeIfAbsent(lockFile, ignored -> new ReentrantLock());
+        CountDownLatch holding = new CountDownLatch(1), letGo = new CountDownLatch(1);
+        Thread owner = new Thread(() -> {
+            mutex.lock();
+            try {
+                holding.countDown();
+                letGo.await();
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+            } finally {
+                mutex.unlock();
+            }
+        }, "SaveSafetyCheck-slot-0-owner");
+        owner.start();
+        GameFiles.Result exit;
+        String statusAfter;
+        try {
+            check("fixture: another thread holds slot 0's write mutex", holding.await(10, TimeUnit.SECONDS));
+            exit = g.saveForQuit();
+            statusAfter = g.autosaveStatus();
+        } finally {
+            letGo.countDown();
+            owner.join(15000);
         }
-        try (java.io.Reader held = Files.newBufferedReader(auto)) {
-            g.saveForQuit();
-        }
-        GameFiles.Result last = g.getLastSaveResult();
-        figure("slot 0 afterwards: " + describe(auto) + ", its history's last month " + lastMonthOf(files.historyFile(GameFiles.AUTOSAVE_SLOT))
-                + "; " + listing(files, GameFiles.AUTOSAVE_SLOT));
-        figure("the writer's last result: " + result(last));
-        figure("autosaveStatus(): " + g.autosaveStatus());
-        figure("saveForQuit() returns " + Game.class.getMethod("saveForQuit").getReturnType() + "; save notices: " + saveNotices(g));
-        check("fixture: the exit save could not land (the writer reported a failure)", last != null && !last.ok);
-        check("after an exit save that failed the player is not told \"" + AUTOSAVED + "\"", !g.autosaveStatus().equals(AUTOSAVED));
-        check("saveForQuit() tells its caller whether the exit save landed (it returns something, not void)",
-                Game.class.getMethod("saveForQuit").getReturnType() != void.class);
+        figure("the exit save: " + result(exit));
+        figure("slot 0 afterwards: " + describe(auto) + ", its history's last month " + lastMonthOf(history) + "; " + listing(files, GameFiles.AUTOSAVE_SLOT));
+        figure("autosaveStatus(): " + statusAfter);
+        check("the exit save that could not land is returned, and it is not whole", exit != null && !exit.whole());
+        check("...so the exit is not allowed on it: Game.exitAllowed is false", !Game.exitAllowed(exit));
+        check("the player is not told \"" + AUTOSAVED + "\" after it", !statusAfter.equals(AUTOSAVED));
+        check("...the player is told the last autosave could not be written", statusAfter.startsWith(AUTOSAVE_FAILED));
+        check("the refused attempt changed no file: slot 0's city is still month 3", monthOf(auto) == 3);
+        check("...and its history still ends at month 3", lastMonthOf(history) == 3);
+
+        GameFiles.Result retry = g.saveForQuit();
+        figure("the retry, the slot free: " + result(retry));
+        figure("autosaveStatus(): " + g.autosaveStatus() + "; slot 0 now " + describe(auto));
+        check("the retry the quit dialog offers lands whole", retry != null && retry.whole());
+        check("...and the exit is allowed on it", Game.exitAllowed(retry));
+        check("...and the player is told \"" + AUTOSAVED + "\"", g.autosaveStatus().equals(AUTOSAVED));
+        check("...and slot 0 is the city at month 5, history and all", monthOf(auto) == 5 && lastMonthOf(history) == 5);
+    }
+
+    /** The in-JVM write mutexes by lock file, as SaveCompatibilityCheck reaches them (GameFiles.WRITE_LOCKS is private). */
+    @SuppressWarnings("unchecked")
+    static ConcurrentMap<Path, ReentrantLock> writeLocks() throws Exception {
+        var field = GameFiles.class.getDeclaredField("WRITE_LOCKS");
+        field.setAccessible(true);
+        return (ConcurrentMap<Path, ReentrantLock>) field.get(null);
     }
 
     /**
-     * 7. City A autosaved at month 3 and 5 (slot 0 is A5, its backup A3); then the same game founds city B, plays a month and autosaves
-     * it twice. Whatever slot 0 and its backup hold afterwards, city A's autosave must be in one of them and load.
+     * 7 (DS-SAVE finding 7). City A is autosaved at month 5 and nothing in the player's slots keeps it: the autosave is its only copy.
+     * It is kept in slot 10 (never one of the player's: the first empty slot is only read), the same game founds city B and autosaves
+     * it twice - once moved the last city to the backup, twice moved it out of it - and slot 10 loads as city A at month 5. A cold
+     * start has no city in play: a copy of that folder's autosave (city B) is kept in slot 10 by a game with nothing in play.
      */
     static void oneAutosavePerCity() throws Exception {
-        out.println("--- 7. one autosave for every city: the second city's autosaves keep the first's ---");
-        GameFiles files = filesAt(TempDirs.create("savesafety"));
-        Game g = found(files);
+        out.println("--- 7. one autosave for every city: the autosave's only copy is kept in a numbered slot and loads ---");
+        Game g = sharedCity();
+        GameFiles files = cityFiles;
         String cityA = cityOf(g);
-        playTo(g, 3);
-        g.autosave("section 7, A at 3");
-        g.awaitSaves();
-        playTo(g, 5);
-        g.autosave("section 7, A at 5");
-        g.awaitSaves();
         Path auto = files.saveFile(GameFiles.AUTOSAVE_SLOT);
-        Path backup = bak(auto);
-        check("fixture: slot 0 is city A at month 5 and its backup city A at month 3",
-                cityA.equals(cityIdOf(auto)) && monthOf(auto) == 5 && cityA.equals(cityIdOf(backup)) && monthOf(backup) == 3);
+        if (!cityA.equals(cityIdOf(auto)) || monthOf(auto) != 5) {   // section 6 leaves it so: the autosave is not written twice
+            playTo(g, 5);
+            g.autosave("section 7, A at 5");
+            g.awaitSaves();
+        }
+        SaveHeader only = files.autosaveOnlyCopy();
+        figure("city A is " + cityA + "; autosaveOnlyCopy(): " + (only == null ? "none" : "city " + only.getCityId() + " month " + only.getMonth())
+                + "; first empty slot " + files.firstEmptySlot());
+        check("with nothing kept, the autosave is city A's only copy, at month 5",
+                only != null && cityA.equals(only.getCityId()) && only.getMonth() == 5);
+        check("...and the first empty numbered slot is 1: nothing the player keeps is written", files.firstEmptySlot() == 1);
+        if (only == null) return;
+        GameFiles.Result kept = g.keepAutosaveIn(SLOT, only);
+        figure("keepAutosaveIn(" + SLOT + "): " + result(kept));
+        check("keeping the autosave in slot " + SLOT + " is a whole save", kept.whole());
+        check("...and the autosave is then no longer city A's only copy", files.autosaveOnlyCopy() == null);
 
         g.newGame();
         String cityB = cityOf(g);
         playTo(g, g.getMonth() + 1);
         g.autosave("section 7, B first");
         g.awaitSaves();
-        figure("city A is " + cityA + ", city B is " + cityB);
-        figure("after B's first autosave: slot 0 " + describe(auto) + "; backup " + describe(backup));
         g.autosave("section 7, B second");
         g.awaitSaves();
-        figure("after B's second autosave: slot 0 " + describe(auto) + "; backup " + describe(backup) + "; " + listing(files, GameFiles.AUTOSAVE_SLOT));
+        figure("city B is " + cityB + "; slot 0 after B's two autosaves: " + describe(auto) + "; " + listing(files, GameFiles.AUTOSAVE_SLOT));
         check("fixture: city B is another city than A", !cityB.equals(cityA));
+        check("fixture: slot 0 is city B after its two autosaves", cityB.equals(cityIdOf(auto)));
+        Game reopened = loaded(files, SLOT);
+        figure("slot " + SLOT + " loaded in a fresh game: failure " + reopened.getLoadFailure() + ", month " + reopened.getMonth());
+        check("slot " + SLOT + " loads in a fresh game after B's autosaves", reopened.getLoadFailure() == null);
+        check("...as city A at month 5, with city A's identity", reopened.getMonth() == 5 && cityA.equals(cityOf(reopened)));
 
-        boolean survives = false;
-        for (Path candidate : List.of(auto, backup)) {
-            if (!cityA.equals(cityIdOf(candidate))) continue;
-            Path history = candidate.equals(auto) ? files.historyFile(GameFiles.AUTOSAVE_SLOT) : bak(files.historyFile(GameFiles.AUTOSAVE_SLOT));
-            Game loaded = loadCopy(candidate, history);
-            figure(candidate.getFileName() + " holds city A: loaded as month " + loaded.getMonth() + ", failure " + loaded.getLoadFailure());
-            survives |= loaded.getLoadFailure() == null && cityA.equals(cityOf(loaded));
-        }
-        check("city A's autosave survives somewhere loadable after city B's autosaves", survives);
+        // A cold start: the player's autosave folder copied whole, as a player copies a save folder, and a game with no city in play.
+        GameFiles cold = scratch();
+        Files.createDirectories(cold.savesDirectory());
+        for (Path from : List.of(auto, files.historyFile(GameFiles.AUTOSAVE_SLOT), files.mapFile(GameFiles.AUTOSAVE_SLOT)))
+            if (Files.exists(from)) Files.copy(from, cold.savesDirectory().resolve(from.getFileName()));
+        SaveHeader waiting = cold.autosaveOnlyCopy();
+        check("a cold start on the copied folder: the autosave is city B's only copy", waiting != null && cityB.equals(waiting.getCityId()));
+        if (waiting == null) return;
+        Game coldGame = new Game(cold);
+        GameFiles.Result keptCold = coldGame.keepAutosaveIn(SLOT, waiting);
+        figure("cold start, keepAutosaveIn(" + SLOT + "): " + result(keptCold) + "; month " + waiting.getMonth());
+        check("...a game with no city in play keeps it in slot " + SLOT + ": a whole save", keptCold.whole());
+        check("...and that game still has no city in play", !coldGame.initialized);
+        Game coldReopened = loaded(cold, SLOT);
+        check("...slot " + SLOT + " there loads as city B at the month the autosave held",
+                coldReopened.getLoadFailure() == null && cityB.equals(cityOf(coldReopened)) && coldReopened.getMonth() == waiting.getMonth());
     }
 
     /**
-     * 8. The autosave at month 3, then a month that throws part-way after the calendar has moved (Game.failNextMonthForTest), played the
-     * way a press of Next Month plays it; the close then autosaves. 8b: the same fault inside a skip of two months, which latches the
-     * autosaves off (UP6b) and keeps the autosave from before the skip.
+     * 8 (DS-SAVE finding 8). The city is autosaved, then a month throws part-way after the calendar has moved (Game.failNextMonthForTest),
+     * played the way a press of Next Month plays it; the close then autosaves. 8b: the same fault inside a skip of two months, which
+     * latched the autosaves off already (UP6b) and kept the autosave from before the skip.
      */
     static void monthThatThrows() throws Exception {
         out.println("--- 8. a month that throws never becomes the autosave ---");
-        GameFiles files = filesAt(TempDirs.create("savesafety"));
-        Game g = found(files);
-        playTo(g, 3);
-        g.autosave("section 8");
-        g.awaitSaves();
+        Game g = sharedCity();
+        GameFiles files = cityFiles;
         Path auto = files.saveFile(GameFiles.AUTOSAVE_SLOT);
-        check("fixture: the autosave is month 3", monthOf(auto) == 3);
+        if (!cityOf(g).equals(cityIdOf(auto)) || monthOf(auto) != g.getMonth()) {   // section 7 leaves its city autosaved as it stands: not written twice
+            playTo(g, 3);
+            g.autosave("section 8");
+            g.awaitSaves();
+        }
+        int before = g.getMonth();
+        Path history = files.historyFile(GameFiles.AUTOSAVE_SLOT);
+        check("fixture: the autosave is month " + before + " and its history ends at it", monthOf(auto) == before && lastMonthOf(history) == before);
         g.failNextMonthForTest(() -> { throw new IllegalStateException("fault"); });
         boolean threw = false;
         try { g.toggleNextMonth(); }
         catch (IllegalStateException fault) { threw = true; }
-        check("fixture: the month threw after the calendar moved to 4", threw && g.getMonth() == 4);
-        g.saveForClose();
-        figure("slot 0 after the close: " + describe(auto) + ", its history's last month " + lastMonthOf(files.historyFile(GameFiles.AUTOSAVE_SLOT)));
+        check("fixture: the month threw after the calendar moved on to " + (before + 1), threw && g.getMonth() == before + 1);
+        GameFiles.Result close = g.saveForClose();
+        figure("saveForClose(): " + result(close) + "; slot 0 after the close: " + describe(auto) + ", its history's last month " + lastMonthOf(history));
         figure("autosaveStatus(): " + g.autosaveStatus());
-        check("the part-played month never becomes the autosave: slot 0 is still month 3", monthOf(auto) == 3);
-        check("...and the status does not say \"" + AUTOSAVED + "\" after a month that threw", !g.autosaveStatus().equals(AUTOSAVED));
+        check("the close after a month that threw writes nothing: it returns no result", close == null);
+        check("the part-played month never becomes the autosave: slot 0's city is still month " + before, monthOf(auto) == before);
+        check("...and its history still ends at month " + before, lastMonthOf(history) == before);
+        check("...and the status says autosaves are off", g.autosaveStatus().startsWith(AUTOSAVES_OFF));
+        List<String> paused = new ArrayList<>();
+        for (Notice n : g.getInbox().all())
+            if (n.getKey().equals(PAUSED_KEY) && !n.isResolved()) paused.add(n.getTitle());
+        figure("the inbox's \"" + PAUSED_KEY + "\" notices standing: " + paused);
+        check("...and the inbox holds the \"" + AUTOSAVES_OFF + "\" notice", paused.contains(AUTOSAVES_OFF));
 
         out.println("--- 8b. the same fault inside a two-month skip keeps the autosave (control) ---");
-        GameFiles skipFiles = filesAt(TempDirs.create("savesafety"));
-        Game s = found(skipFiles);
-        playTo(s, 3);
-        s.autosave("section 8b");
-        s.awaitSaves();
-        Path skipAuto = skipFiles.saveFile(GameFiles.AUTOSAVE_SLOT);
-        s.failNextMonthForTest(() -> { throw new IllegalStateException("fault"); });
-        int completed = s.simulateMonths(2);
-        s.saveForClose();
-        figure("the skip completed " + completed + " months, stopped at month " + s.getMonth() + "; slot 0 " + describe(skipAuto));
-        figure("autosaveStatus(): " + s.autosaveStatus());
-        check("a skip that stopped inside a month keeps the autosave from before it: slot 0 is still month 3", monthOf(skipAuto) == 3);
-        check("...and the status does not say \"" + AUTOSAVED + "\"", !s.autosaveStatus().equals(AUTOSAVED));
+        g.newGame();
+        check("fixture: a new city turns the autosaves back on", g.autosaveStatus().equals(AUTOSAVED));
+        playTo(g, 3);
+        g.autosave("section 8b");
+        g.awaitSaves();
+        int kept = g.getMonth();
+        check("fixture: the new city's autosave is month " + kept, monthOf(auto) == kept && lastMonthOf(history) == kept);
+        g.failNextMonthForTest(() -> { throw new IllegalStateException("fault"); });
+        int completed = g.simulateMonths(2);
+        GameFiles.Result skipClose = g.saveForClose();
+        figure("the skip completed " + completed + " months, stopped at month " + g.getMonth() + "; slot 0 " + describe(auto));
+        figure("autosaveStatus(): " + g.autosaveStatus());
+        check("a skip that stopped inside a month keeps the autosave from before it: slot 0 is still month " + kept, monthOf(auto) == kept);
+        check("...and the close after it writes nothing", skipClose == null);
+        check("...and the status does not say \"" + AUTOSAVED + "\"", !g.autosaveStatus().equals(AUTOSAVED));
     }
 
     public static void main(String[] args) throws Exception {
@@ -609,12 +511,8 @@ public class SaveSafetyCheck {
         }
 
         long began = System.nanoTime();
-        section("0", SaveSafetyCheck::refusedLoad);
-        section("2a", SaveSafetyCheck::twoProcesses);
+        section("2a", SaveSafetyCheck::secondCopy);
         section("2b", SaveSafetyCheck::twoWriters);
-        section("3a", () -> crashMidSave("3a", "city"));
-        section("3b", () -> crashMidSave("3b", "map"));
-        section("5", SaveSafetyCheck::failedRetryKeepsBackup);
         section("6", SaveSafetyCheck::quitWithFailingSave);
         section("7", SaveSafetyCheck::oneAutosavePerCity);
         section("8", SaveSafetyCheck::monthThatThrows);

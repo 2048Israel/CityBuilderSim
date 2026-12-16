@@ -4695,12 +4695,7 @@ public final class SaveCompatibilityCheck {
                             && liveAutosaveWords(city).equals(outstanding));
             // Read the exact job submitted by public autosave, rather than a second fill at the same month.
             synchronized (writer) {
-                var waitingField = SaveWriter.class.getDeclaredField("waiting");
-                waitingField.setAccessible(true);
-                Object waiting = ((Map<?, ?>) waitingField.get(writer)).get(files.saveFile(0));
-                var jobField = waiting.getClass().getDeclaredField("job");
-                jobField.setAccessible(true);
-                retry = (SaveWriter.Job) jobField.get(waiting);
+                retry = (SaveWriter.Job) writer.lastWaitingFor(files.saveFile(0));
                 queuedData = gson.toJsonTree(retry.data()).getAsJsonObject();
             }
         } finally { writer.release(); }
@@ -4776,12 +4771,7 @@ public final class SaveCompatibilityCheck {
         writer.hold();
         try {
             quiet(() -> { city.autosave("SAVE1 queued U pair completes before replacement"); return null; });
-            synchronized (writer) {
-                var field = SaveWriter.class.getDeclaredField("waiting"); field.setAccessible(true);
-                Object waiting = ((Map<?, ?>) field.get(writer)).get(files.saveFile(0));
-                var job = waiting.getClass().getDeclaredField("job"); job.setAccessible(true);
-                retry = (SaveWriter.Job) job.get(waiting);
-            }
+            retry = (SaveWriter.Job) writer.lastWaitingFor(files.saveFile(0));
         } finally { writer.release(); }
         quiet(() -> { writer.awaitIdle(); return null; });
         byte[] writtenU = Files.readAllBytes(files.saveFile(0));
