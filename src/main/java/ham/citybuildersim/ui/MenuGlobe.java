@@ -101,17 +101,23 @@ final class MenuGlobe extends Pane {
                 if (flight != null) flight.stop();
                 return;
             }
-            Thread.ofVirtual().name("Menu Earth").start(() -> {
-                EarthData reader = EarthSite.gameData().reader();
-                if (reader != null) GlobePicture.prepare(reader, () -> Platform.runLater(this::request));
-                List<City> cities = SavedPlaces.read(slots);
-                Platform.runLater(() -> {
-                    if (getScene() == null) return;
-                    data = reader;
-                    read = true;
-                    for (City city : cities) pins.add(new Pin(city, pins.isEmpty()));
-                    if (!touched && !cities.isEmpty() && camera != null) face(cities.getFirst());
-                    request();
+            // A direct load can attach the title and open the ground in the same FX turn.
+            // Such a menu must never start a planet picture (MapWaitCheck 7).
+            Platform.runLater(() -> {
+                if (getScene() != now) return;
+                Thread.ofVirtual().name("Menu Earth").start(() -> {
+                    EarthData reader = EarthSite.gameData().reader();
+                    if (reader != null) reader.identity();  // prepare's first lookup can read the file
+                    List<City> cities = SavedPlaces.read(slots);
+                    Platform.runLater(() -> {
+                        if (getScene() != now) return;
+                        data = reader;
+                        read = true;
+                        if (reader != null) GlobePicture.prepare(reader, () -> Platform.runLater(this::request));
+                        for (City city : cities) pins.add(new Pin(city, pins.isEmpty()));
+                        if (!touched && !cities.isEmpty() && camera != null) face(cities.getFirst());
+                        request();
+                    });
                 });
             });
         });
@@ -151,7 +157,7 @@ final class MenuGlobe extends Pane {
     }
 
     private void request() {
-        if (getScene() == null || camera == null) return;
+        if (!read || getScene() == null || camera == null) return;
         if (busy) { pending = true; return; }
         busy = true;
         int width = (int) camera.width(), height = (int) camera.height();

@@ -1,4 +1,4 @@
-# MenuGlobe.java - 330 lines · 13 methods · 3 constants · interface
+# MenuGlobe.java - 336 lines · 13 methods · 3 constants · interface
 
 `ham/citybuildersim/ui/MenuGlobe.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
@@ -36,28 +36,28 @@
 | 56 | `private boolean busy, pending, moving, touched, read` |  |
 | 59 | `private double startX, startY, left, fit` |  |
 | 60 | `private Transition flight` |  |
-| 250 | `final City city` |  |
-| 251 | `final Button name` |  |
-| 252 | `final Circle dot` |  |
-| 253 | `final Line stem` |  |
+| 256 | `final City city` |  |
+| 257 | `final Button name` |  |
+| 258 | `final Circle dot` |  |
+| 259 | `final Line stem` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 43 | 288 | **type** `final class MenuGlobe extends Pane` | The title screen's Earth. |
+| 43 | 294 | **type** `final class MenuGlobe extends Pane` | The title screen's Earth. |
 | 58 | 1 | `int pinCount()` |  |
-| 62 | 57 | `MenuGlobe(List<SavedPlaces.Slot> slots, BiConsumer<MenuGlobe, City> choose)` |  |
-| 120 | 3 | `private void face(City city)` |  |
-| 124 | 22 | `protected void layoutChildren()` |  |
-| 147 | 5 | `private void move()` |  |
-| 153 | 21 | `private void request()` |  |
-| 175 | 4 | `private void finished()` |  |
-| 180 | 14 | `private void show(GlobeFrame view, int[] pixels, int w, int h)` |  |
-| 196 | 26 | `private static int[] paint(GlobePicture picture, GlobeFrame view, int w, int h)` | The prototype's light from the upper left, a blue limb, and a dark sea until the first texture is ready. |
-| 223 | 3 | `private static int rgb(double r, double g, double b)` |  |
-| 227 | 21 | `void fly(City city, Runnable landed)` |  |
-| 249 | 81 | **type** `private final class Pin` |  |
-| 255 | 34 | `Pin(City city, boolean first)` _(in MenuGlobe.Pin)_ |  |
-| 290 | 39 | `void place(List<Bounds> labels)` _(in MenuGlobe.Pin)_ |  |
+| 62 | 63 | `MenuGlobe(List<SavedPlaces.Slot> slots, BiConsumer<MenuGlobe, City> choose)` |  |
+| 126 | 3 | `private void face(City city)` |  |
+| 130 | 22 | `protected void layoutChildren()` |  |
+| 153 | 5 | `private void move()` |  |
+| 159 | 21 | `private void request()` |  |
+| 181 | 4 | `private void finished()` |  |
+| 186 | 14 | `private void show(GlobeFrame view, int[] pixels, int w, int h)` |  |
+| 202 | 26 | `private static int[] paint(GlobePicture picture, GlobeFrame view, int w, int h)` | The prototype's light from the upper left, a blue limb, and a dark sea until the first texture is ready. |
+| 229 | 3 | `private static int rgb(double r, double g, double b)` |  |
+| 233 | 21 | `void fly(City city, Runnable landed)` |  |
+| 255 | 81 | **type** `private final class Pin` |  |
+| 261 | 34 | `Pin(City city, boolean first)` _(in MenuGlobe.Pin)_ |  |
+| 296 | 39 | `void place(List<Bounds> labels)` _(in MenuGlobe.Pin)_ |  |
 
