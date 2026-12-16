@@ -1,4 +1,4 @@
-# Ladder.java - 508 lines · 37 methods · 6 constants · interface
+# Ladder.java - 538 lines · 38 methods · 6 constants · interface
 
 `ham/citybuildersim/ui/Ladder.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
@@ -57,7 +57,7 @@
 > the slider's properties, and shown() tells a dial card what value to
 > draw its effects at: the held thumb's, not the staged one.
 
-**Uses:** [Palette](Palette.md) (29), [Kept](Kept.md) (26), [Pieces](Pieces.md) (1)
+**Uses:** [Kept](Kept.md) (35), [Palette](Palette.md) (29), [Pieces](Pieces.md) (1)
 
 **Used by (26):** [Bank](Bank.md), [BankCheck](BankCheck.md), [BankRulesPane](BankRulesPane.md), [BankScreen](BankScreen.md), [BorrowScreen](BorrowScreen.md), [BuildScreen](BuildScreen.md), [CentralDials](CentralDials.md), [CreditRulesPane](CreditRulesPane.md), [DebtManager](DebtManager.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [ForeignDebtCheck](ForeignDebtCheck.md), [FundScreen](FundScreen.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [Levers](Levers.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [MortgageCheck](MortgageCheck.md), [OpeningBench](OpeningBench.md), [OpeningPolicies](OpeningPolicies.md), [PolicyBench](PolicyBench.md), [PolicyScreen](PolicyScreen.md), [ResearchScreen](ResearchScreen.md), [SectorScreen](SectorScreen.md), [ZoningScreen](ZoningScreen.md)
 
@@ -69,8 +69,8 @@
 | 76 | `Ladder.BUTTON` | `28` | How wide and tall each step button is: square, and room for the glyph. |
 | 79 | `Ladder.GAP` | `10` | The gap between the buttons, the slider and the reading. |
 | 82 | `Ladder.MARKS_ROOM` | `new javafx.geometry.Insets(0, 0, 0, BUTTON + GAP)` | The room left of the marks under a slider, as wide as the step button and the gap: one object (KP2b), since a padding made again at each draw is a change at each. |
-| 180 | `Ladder.LADDER` | `"kept.ladder", READING_LABEL = "kept.reading"` | The keys a slider keeps the latest build's ladder and reading label under, for the listener added once to read. |
-| 357 | `Ladder.Marks.INSET` | `8` | Half the slider's thumb: the track's travel starts and ends this far in. |
+| 183 | `Ladder.LADDER` | `"kept.ladder", READING_LABEL = "kept.reading"` | The keys a slider keeps the latest build's ladder and reading label under, for the listener added once to read. |
+| 381 | `Ladder.Marks.INSET` | `8` | Half the slider's thumb: the track's travel starts and ends this far in. |
 
 ## Fields (state)
 
@@ -93,54 +93,56 @@
 | 100 | `private String idle` |  |
 | 101 | `private String resting` |  |
 | 102 | `private Slider control` |  |
-| 358 | `private double min, max` |  |
-| 359 | `private double[] at` |  |
-| 360 | `private final java.util.List<javafx.scene.layout.Region> ticks` |  |
-| 361 | `private final java.util.List<Label> names` |  |
-| 362 | `private boolean told` |  |
+| 105 | `private final int drawnIn` | The money it was drawn in (Kept.epoch()): a move is handed on in it only. |
+| 382 | `private double min, max` |  |
+| 383 | `private double[] at` |  |
+| 384 | `private final java.util.List<javafx.scene.layout.Region> ticks` |  |
+| 385 | `private final java.util.List<Label> names` |  |
+| 386 | `private boolean told` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 70 | 439 | **type** `public final class Ladder` | One dial, drawn the one way: a "−" worth one step, a slider that snaps to the step, a "+" worth one step, the reading, and a line under them saying where the ends are, what one step is and what the city is charging. |
-| 104 | 8 | `private Ladder(double min, double max, double step, DoubleFunction<String> reads)` |  |
-| 118 | 3 | `public static Ladder of(double min, double max, double step, DoubleFunction<String> reads)` | A dial from min to max in steps of step, read by reads - the same formatter for the reading, the ends and, unless stepReads() says otherwise, the step. |
-| 123 | 1 | `public Ladder current(double value)` | What the city is charging now: the reading is in accent when the thumb is off it. |
-| 126 | 1 | `public Ladder showing(double value)` | Where the thumb sits when that is not the current value - a staged one. |
-| 129 | 1 | `public Ladder stages(DoubleConsumer to)` | Staged: every move hands the value to this, which stages it (or unstages it) and redraws. |
-| 132 | 1 | `public Ladder appliesAtOnce(DoubleConsumer to)` | At once: a move off the current value hands it to this, which sets it and redraws. |
-| 135 | 1 | `public Ladder stepReads(DoubleFunction<String> words)` | How one step reads on the ends line, when the reading's own formatter would say it wrongly. |
-| 143 | 1 | `public Ladder offAtCurrent(boolean yes)` | Marks the dial as moved even at its current value - "Every tax at once" once the three income bases have parted, "Every school at once" once the nine prices have: its current is one of several, and setting them all to... |
-| 146 | 1 | `public Ladder itIs(String words)` | What "it is" says on the ends line once the dial has moved; the current value by default. |
-| 149 | 1 | `public Ladder greyed(boolean yes)` | Drawn but not moveable, and dimmed: a dial with nothing under it, such as a kind of school the city has not built. |
-| 152 | 1 | `public Ladder wide(double width)` | The whole ladder's width; the slider takes what the buttons and the reading leave. |
-| 155 | 5 | `public Ladder marks(double[] at, String[] names)` | Named marks on the track, in the dial's units (0.7.36): drawn under the slider where each value sits, a mark outside the ends left out. |
-| 162 | 1 | `public Ladder onTrack(DoubleConsumer to)` | Hands every value the thumb passes through to this while it is dragged or stepped (0.7.36), snapped and inside the ends - before the release that stages it. |
-| 165 | 1 | `public Ladder idle(String words)` | What the reading says, in grey, while the thumb sits on the current value and nothing is staged (0.7.36): "three rates" for a dial whose current is one of several. |
-| 168 | 1 | `Ladder resting(String words)` | The thumb represents just one of several different rates until the player moves it. |
-| 171 | 1 | `Slider control()` | The actual slider after build, for pages that follow a held thumb through a redraw. |
-| 174 | 4 | `void alsoTrack(DoubleConsumer next)` | Follow a built dial alongside its own estimate, including a thumb held through a redraw. |
-| 183 | 3 | `public VBox build()` | The dial: the row of −, slider, + and reading over the ends line. |
-| 189 | 3 | `VBox inline(String previous, double reference, VBox details)` | A dial in a table (TXS2). |
-| 193 | 112 | `private VBox build(boolean inline, String previous, double reference, VBox details)` |  |
-| 311 | 3 | `public double shown()` | The value the dial shows once build() has run: the thumb's own snapped value when it was held at the draw (a month landed under the player's hand and the thumb was left where it was), else the value the build set - th... |
-| 316 | 1 | **type** `private record Said(String text, String style)` | What a reading shows: its words and its style. |
-| 319 | 4 | `private Said said(double v, boolean away)` | What the reading says for a thumb at v: the figure, in accent off the city's value, or the idle words in grey. |
-| 325 | 5 | `private void read(Label reading, double v, boolean away)` | The reading told what it says for a thumb at v (the listener's, between draws; a draw sets the same two once, in build()). |
-| 336 | 8 | `private static void settle(Slider bar, double min, double max, double at)` | A slider's range and value made these, only where they differ, in an order that never clamps the value through a passing range: the range widened to hold both the old and the new first, then the value, then the range ... |
-| 355 | 105 | **type** `static final class Marks extends javafx.scene.layout.Pane` | The marks under the slider (0.7.36): a short tick where each value sits on the track - the thumb's travel, inset by half the thumb at either end - and its name under it, a name that would touch the one before dropped ... |
-| 364 | 1 | `Marks()` _(in Ladder.Marks)_ |  |
-| 367 | 4 | `double markedAt(String name)` _(in Ladder.Marks)_ | Where the mark of this name stands, as a value of the dial; NaN with none of that name (what a check reads, UX12). |
-| 373 | 37 | `void set(double min, double max, double[] at, String[] names, double width)` _(in Ladder.Marks)_ | What the marks show now: the dial's ends, where each mark sits and what it is called, and the width. |
-| 411 | 4 | `private double x(double v, double w)` _(in Ladder.Marks)_ |  |
-| 417 | 15 | `private double[][] placed(double w)` _(in Ladder.Marks)_ | Where each name sits, {left, line}, at a width; a name that would touch the last on its line goes one line down. |
-| 433 | 5 | `private int lines(double w)` _(in Ladder.Marks)_ |  |
-| 439 | 4 | `protected double computePrefHeight(double width)` _(in Ladder.Marks)_ |  |
-| 444 | 1 | `protected double computeMinHeight(double width)` _(in Ladder.Marks)_ |  |
-| 446 | 13 | `protected void layoutChildren()` _(in Ladder.Marks)_ |  |
-| 462 | 3 | `private String tone(boolean off)` | The reading's colour: accent off the city's value, dimmed when greyed. |
-| 467 | 3 | `private double bounded(double value)` | A value inside the ends. |
-| 476 | 6 | `private void hand(double value)` | A move, snapped and held inside the ends, handed to the one callback: every move to a staged dial (back at the city's value it unstages), a move off the current value to an at-once one. |
-| 492 | 16 | `static Button stepButton(String glyph, boolean live, Runnable go)` | One notch, in the units the dial is read in. |
+| 70 | 469 | **type** `public final class Ladder` | One dial, drawn the one way: a "−" worth one step, a slider that snaps to the step, a "+" worth one step, the reading, and a line under them saying where the ends are, what one step is and what the city is charging. |
+| 107 | 8 | `private Ladder(double min, double max, double step, DoubleFunction<String> reads)` |  |
+| 121 | 3 | `public static Ladder of(double min, double max, double step, DoubleFunction<String> reads)` | A dial from min to max in steps of step, read by reads - the same formatter for the reading, the ends and, unless stepReads() says otherwise, the step. |
+| 126 | 1 | `public Ladder current(double value)` | What the city is charging now: the reading is in accent when the thumb is off it. |
+| 129 | 1 | `public Ladder showing(double value)` | Where the thumb sits when that is not the current value - a staged one. |
+| 132 | 1 | `public Ladder stages(DoubleConsumer to)` | Staged: every move hands the value to this, which stages it (or unstages it) and redraws. |
+| 135 | 1 | `public Ladder appliesAtOnce(DoubleConsumer to)` | At once: a move off the current value hands it to this, which sets it and redraws. |
+| 138 | 1 | `public Ladder stepReads(DoubleFunction<String> words)` | How one step reads on the ends line, when the reading's own formatter would say it wrongly. |
+| 146 | 1 | `public Ladder offAtCurrent(boolean yes)` | Marks the dial as moved even at its current value - "Every tax at once" once the three income bases have parted, "Every school at once" once the nine prices have: its current is one of several, and setting them all to... |
+| 149 | 1 | `public Ladder itIs(String words)` | What "it is" says on the ends line once the dial has moved; the current value by default. |
+| 152 | 1 | `public Ladder greyed(boolean yes)` | Drawn but not moveable, and dimmed: a dial with nothing under it, such as a kind of school the city has not built. |
+| 155 | 1 | `public Ladder wide(double width)` | The whole ladder's width; the slider takes what the buttons and the reading leave. |
+| 158 | 5 | `public Ladder marks(double[] at, String[] names)` | Named marks on the track, in the dial's units (0.7.36): drawn under the slider where each value sits, a mark outside the ends left out. |
+| 165 | 1 | `public Ladder onTrack(DoubleConsumer to)` | Hands every value the thumb passes through to this while it is dragged or stepped (0.7.36), snapped and inside the ends - before the release that stages it. |
+| 168 | 1 | `public Ladder idle(String words)` | What the reading says, in grey, while the thumb sits on the current value and nothing is staged (0.7.36): "three rates" for a dial whose current is one of several. |
+| 171 | 1 | `Ladder resting(String words)` | The thumb represents just one of several different rates until the player moves it. |
+| 174 | 1 | `Slider control()` | The actual slider after build, for pages that follow a held thumb through a redraw. |
+| 177 | 4 | `void alsoTrack(DoubleConsumer next)` | Follow a built dial alongside its own estimate, including a thumb held through a redraw. |
+| 186 | 3 | `public VBox build()` | The dial: the row of −, slider, + and reading over the ends line. |
+| 192 | 3 | `VBox inline(String previous, double reference, VBox details)` | A dial in a table (TXS2). |
+| 196 | 133 | `private VBox build(boolean inline, String previous, double reference, VBox details)` |  |
+| 335 | 3 | `public double shown()` | The value the dial shows once build() has run: the thumb's own snapped value when it was held at the draw (a month landed under the player's hand and the thumb was left where it was), else the value the build set - th... |
+| 340 | 1 | **type** `private record Said(String text, String style)` | What a reading shows: its words and its style. |
+| 343 | 4 | `private Said said(double v, boolean away)` | What the reading says for a thumb at v: the figure, in accent off the city's value, or the idle words in grey. |
+| 349 | 5 | `private void read(Label reading, double v, boolean away)` | The reading told what it says for a thumb at v (the listener's, between draws; a draw sets the same two once, in build()). |
+| 360 | 8 | `private static void settle(Slider bar, double min, double max, double at)` | A slider's range and value made these, only where they differ, in an order that never clamps the value through a passing range: the range widened to hold both the old and the new first, then the value, then the range ... |
+| 379 | 105 | **type** `static final class Marks extends javafx.scene.layout.Pane` | The marks under the slider (0.7.36): a short tick where each value sits on the track - the thumb's travel, inset by half the thumb at either end - and its name under it, a name that would touch the one before dropped ... |
+| 388 | 1 | `Marks()` _(in Ladder.Marks)_ |  |
+| 391 | 4 | `double markedAt(String name)` _(in Ladder.Marks)_ | Where the mark of this name stands, as a value of the dial; NaN with none of that name (what a check reads, UX12). |
+| 397 | 37 | `void set(double min, double max, double[] at, String[] names, double width)` _(in Ladder.Marks)_ | What the marks show now: the dial's ends, where each mark sits and what it is called, and the width. |
+| 435 | 4 | `private double x(double v, double w)` _(in Ladder.Marks)_ |  |
+| 441 | 15 | `private double[][] placed(double w)` _(in Ladder.Marks)_ | Where each name sits, {left, line}, at a width; a name that would touch the last on its line goes one line down. |
+| 457 | 5 | `private int lines(double w)` _(in Ladder.Marks)_ |  |
+| 463 | 4 | `protected double computePrefHeight(double width)` _(in Ladder.Marks)_ |  |
+| 468 | 1 | `protected double computeMinHeight(double width)` _(in Ladder.Marks)_ |  |
+| 470 | 13 | `protected void layoutChildren()` _(in Ladder.Marks)_ |  |
+| 486 | 3 | `private String tone(boolean off)` | The reading's colour: accent off the city's value, dimmed when greyed. |
+| 491 | 3 | `private double bounded(double value)` | A value inside the ends. |
+| 500 | 1 | `private void hand(double value)` | A move, snapped and held inside the ends, handed to the one callback: every move to a staged dial (back at the city's value it unstages), a move off the current value to an at-once one. |
+| 504 | 7 | `private void hand(double value, int in)` | ...the move taken in the money's `in`: a drag or a step drawn before a reform, or pressed before one, and let go after it holds the old money: let go, and the inbox says so (REV-CUR1 delta 3, A; delta 5). |
+| 521 | 17 | `static Button stepButton(String glyph, boolean live, Runnable go)` | One notch, in the units the dial is read in. |
 

@@ -247,6 +247,6 @@
 | 981 | 9 | `static void shortAgain(Page p) throws Exception` | The order short again, by half: what the reform before left covered or not, the page opened afresh in today's money. |
 | 992 | 7 | `static String buttonOf(Page p, Way way) throws Exception` | The order short again (shortAgain()), and the words of `way`'s button: a paper card's, or the overdraft's with its room set to hold the order. |
 | 1004 | 27 | `static void heldRefused(String on, Page p, BorrowBench.Hold way, java.util.function.Predicate<javafx.scene.Node> which, java.ut...` | One press of the sweep held across a reform and let go: it books nothing, places nothing, and the inbox says the money was reformed; then the control, found again by `afresh` on the page as it stands, takes a fresh pr... |
-| 1036 | 18 | `static void bestOffer() throws Exception` | Build's "Buy the best" (REV-CUR1 delta 7, 1): a label that hears either button; held with the other alone across a reform, its release bought the plot the page drew again. |
+| 1036 | 18 | `static void bestOffer() throws Exception` | Build's "Buy land" (REV-CUR1 delta 7, 1): a label that hears either button; held with the other alone across a reform, its release bought the plot the page drew again. |
 | 1055 | 124 | `static Void sweep() throws Exception` |  |
 

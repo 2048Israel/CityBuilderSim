@@ -1030,18 +1030,18 @@ public final class FundingPageCheck {
     }
 
     /**
-     * Build's "Buy the best" (REV-CUR1 delta 7, 1): a label that hears either button; held with the other alone across a reform, its
+     * Build's "Buy land" (REV-CUR1 delta 7, 1): a label that hears either button; held with the other alone across a reform, its
      * release bought the plot the page drew again. The press's epoch is taken as it went down, whichever button: the buy is refused.
      */
     static void bestOffer() throws Exception {
         for (BorrowBench.Hold hold : List.of(BorrowBench.Hold.MOUSE, BorrowBench.Hold.RIGHT)) {
             BuildPage p = (BuildPage) page(false, "fp-sweep-best-" + hold, .5);
             try {
-                String on = "Build's \"Buy the best\", " + words(hold) + ": ";
+                String on = "Build's \"Buy land\", " + words(hold) + ": ";
                 p.b.change(() -> p.g.setCashForTest(Math.max(p.g.getCash(), 1e12)));
                 p.g.getInbox().reset();
                 p.b.buildIdle(p.house);
-                java.util.function.Predicate<javafx.scene.Node> best = FundingBench.chipSays("Buy the best: ");
+                java.util.function.Predicate<javafx.scene.Node> best = FundingBench.chipSays("Buy land · ");
                 heldRefused(on, p, hold, best, () -> (long) p.g.getLandManager().getOwnedSqFt(), () -> {
                     p.b.buildIdle(p.house);
                     return best;
