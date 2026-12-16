@@ -207,11 +207,21 @@ final class ReformTwin {
     private static void checkRollovers() {
         Game plain = debtCity("denom-rollovers-plain");
         Game reformed = debtCity("denom-rollovers-reformed");
-        for (double unit : UNITS) {
+        double twiceReformedUnit = 1e6;
+        double[] units = { 1e3, twiceReformedUnit, 1e9, Denomination.MAX_UNIT };
+        for (double unit : units) {
             if (!reformTo(reformed, unit)) return;
             String label = "unit " + unit + " short rollover";
-            TimeSkipReport.AutoSale before = roll(label + " plain", plain, true);
-            TimeSkipReport.AutoSale after = roll(label + " reformed", reformed, true);
+            TimeSkipReport.AutoSale before, after;
+            if (unit == twiceReformedUnit) {
+                // ReformPayments.rollover's maturity and auction room, in founding thousands.
+                double face = 20, faceRoom = 10;
+                before = roll(label + " plain", plain, true, face, faceRoom);
+                after = roll(label + " reformed", reformed, true, face / unit, faceRoom / unit);
+            } else {
+                before = roll(label + " plain", plain, true);
+                after = roll(label + " reformed", reformed, true);
+            }
             if (before == null || after == null) continue;
             money(label + " report face", before.sold(), after.sold(), unit);
             money(label + " report proceeds", before.raised(), after.raised(), unit);
@@ -224,13 +234,17 @@ final class ReformTwin {
 
     private static TimeSkipReport.AutoSale roll(String label, Game city, boolean shouldSell) {
         double floor = city.minimumIssueSize();
-        double face = 4 * floor;
+        return roll(label, city, shouldSell, 4 * floor, (shouldSell ? 1.5 : .5) * floor);
+    }
+
+    private static TimeSkipReport.AutoSale roll(String label, Game city, boolean shouldSell,
+                                                double face, double faceRoom) {
         DebtManager debt = city.getDebtManager();
         Debt maturing = new ShortTermTBill(face, 1, city.getMonth());
         debt.getDebt().add(maturing);
         city.setCashForTest(2 * face);
         quietly(() -> city.setRolloverMode(Rollover.Mode.TWELVE_MONTH_BILL));
-        AuctionCheck.roomTo(city, (shouldSell ? 1.5 : .5) * floor);
+        AuctionCheck.roomTo(city, faceRoom);
         Rollover.Plan plan = city.rolloverPlan();
         assertTrue(label + " has a single eligible maturity", plan.issues().size() == 1);
         if (plan.issues().size() != 1) return null;
