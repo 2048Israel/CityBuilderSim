@@ -1224,3 +1224,45 @@ missed five checks, including the US mark. The changed pages
 passed all five in target/mkt/d9/details. Both scratch runs
 also identified the new twin's deliberate founding issue floor
 as a production reference in the previous source guard.
+
+### Fixed amounts in the source
+
+★ Keep one scan of the model and interface in MoneyWordsCheck.
+MoneyRules parses Java expressions, follows local bindings and
+simple named constants, and distinguishes current local money
+from counts, world prices, founding values and rates per 100.
+The scan covers comparisons, offsets including compound updates,
+limits such as min and max, and rounding calls. A comparison
+with exact zero works in any unit. A nonzero cash cutoff or
+rounding grid must follow the denomination. The precision of
+the final formatter belongs to the unit displayed.
+
+The guard uses declaration and method names and the syntax of
+their uses. It cannot infer the unit of an arbitrary return
+value or follow a number through arbitrary calls. In particular
+amount() may return goods. A new abbreviated name, wrapper or
+mixed quantity needs a case in the guard and a comparison in
+the twin. The checks on stored words still cannot identify a
+bare number, every spelling of a currency, or an unvisited
+screen cache.
+
+Three copies in target/mkt/d9/proof each changed one expression
+in the clean source. Each added one finding and removed none.
+The unmodified scan passed. The mutations were
+
+- Game.domesticProceeds, rounding current proceeds with cents,
+  STEP_OR_FLOOR at line 13654.
+- CityNeeds, restoring the 1,000 kr minimum as a raw 1 in
+  thousands, TOLERANCE at line 834.
+- PeopleScreen, returning to a fixed half dollar, TOLERANCE
+  at line 5205.
+
+The scan also found thresholds in the all-sectors strip and
+its rows. SectorsViewCheck covers the profit, loss and muted
+cases. PartnersPage keeps even a small negative price change.
+The grant explanation, the fallback for a shop opening, the
+net on Services and the invoice in PagePictures keep the same
+meaning through a reform. BondMarket starts the largest-face
+search at negative infinity. The research default is already
+in founding money. A deposit in the ground is a quantity of
+the resource. Neither uses the city's current unit.
