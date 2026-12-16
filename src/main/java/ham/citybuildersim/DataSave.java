@@ -3191,6 +3191,11 @@ public class DataSave implements Cloneable {
     public void setHouseholdStatement(double[] v){ this.householdStatement = v; }
     public double[] getHouseholdStatement(){ return householdStatement; }
 
+    /** Older saves have the household totals but no transaction journal. */
+    private HouseholdJournal householdJournal;
+    public void setHouseholdJournal(HouseholdJournal value) { householdJournal = value; }
+    public HouseholdJournal getHouseholdJournal() { return householdJournal; }
+
     public void setBuilds(java.util.List<BuildLog.Entry> entries) {
         // UP1: copies - an Entry's quantity grows when the same building completes again in its month.
         this.builds = SaveCopy.list(entries, BuildLog.Entry::copy);

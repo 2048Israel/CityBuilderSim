@@ -471,11 +471,11 @@ public class SankeyCheck {
                     + " tier rows; " + lefts + " ended the month with a left over, " + shorts + " short)", cells > 0 && tiers > 0 && lefts > 0);
             check(where + ": every household's flow ends in the statement's left over (HouseholdAccounts.statementFor().left()), a short month as its closing band in",
                     householdLeft.isEmpty(), householdLeft);
-            check(where + ": ...its fees node is the statement's fees(), its seven parts (HouseholdFlow.FEE_PARTS) feePartsFor()'s fields and come to it",
+            check(where + ": ...its fees node is the statement's fees(), its eight parts (HouseholdFlow.FEE_PARTS) feePartsFor()'s fields and come to it",
                     householdFees.isEmpty(), householdFees);
-            check(where + ": every tier's flow ends in the row's disposable and food vouchers less its spending, and the fuel, fares, home fuel and bays "
-                    + "getRowSpending() leaves out, and so does getRowLeftOver()", tierLeft.isEmpty(), tierLeft);
-            check(where + ": ...its fees node is the row's seven parts together, each part the row's getter(s)", tierFees.isEmpty(), tierFees);
+            check(where + ": the tier flow and footer use the latest receipts and every charge, with shopping by planned spending share",
+                    tierLeft.isEmpty(), tierLeft);
+            check(where + ": ...its fees node is the row's eight parts together, each part the row's getter(s)", tierFees.isEmpty(), tierFees);
             reportGovernment(where);
         }
 
@@ -523,7 +523,7 @@ public class SankeyCheck {
      * <p>A tier's left over is NOT getRowSaving(): that is getRowDisposable() plus the food vouchers less getRowSpending(), and
      * getRowSpending() is the rent, the basket, healthcare, tuition, interest and the account fees: it leaves out the fuel to work, the
      * fares, the homes' fuel and the bays, which the flow's fees node (and statementFor()'s fees) carries. So the flow foots to
-     * getRowSaving() less those four rows, which is HouseholdAccounts.getRowLeftOver() (UX20), the matrix's "every household" row; this
+     * the same sum using the latest sale’s food help, less those other charges, which is HouseholdAccounts.getRowLeftOver() (UX20), the matrix's "every household" row; this
      * says so rather than loosening the cent, and holds the getter to the same arithmetic.
      */
     static void households(Game g, Tally t) {
@@ -537,16 +537,25 @@ public class SankeyCheck {
                 String m = "month " + g.getMonth() + " " + shape.name() + " at " + tier.name();
                 Sankey f = HouseholdFlow.of(hh, families, shape, tier);
                 common(f, m + " household", t);
+                Sankey month = HouseholdFlow.month(f);
+                common(month, m + " on The month", t);
+                if (!month.node(HouseholdFlow.SHOP).note().contains("per person"))
+                    t.note(t.householdLeft, m + ": household shopping lost its per-person basis");
+                if (Math.abs(HouseholdFlow.left(month) - s.left()) > CENT || Math.abs(month.in(HouseholdFlow.FEES) - s.fees()) > CENT
+                        || month.out(HouseholdFlow.FEES) != 0 || Math.abs(month.in(HouseholdFlow.TAX) - s.tax()) > CENT)
+                    t.note(t.householdLeft, m + ": compact flow lost tax, fees or the closing band");
                 double left = HouseholdFlow.left(f);
                 if (f.node(HouseholdFlow.SHORT) != null) t.shorts++;
                 if (f.node(HouseholdFlow.LEFT) != null) t.lefts++;
                 if (Math.abs(left - s.left()) > CENT) t.note(t.householdLeft, m + ": flow " + left + " vs left() " + s.left());
                 if ((s.left() < -CENT) != (f.node(HouseholdFlow.SHORT) != null && f.node(HouseholdFlow.LEFT) == null))
                     t.note(t.householdLeft, m + ": left() " + s.left() + " but the closing band is " + (f.node(HouseholdFlow.SHORT) != null ? "short" : "left over"));
-                HouseholdAccounts.FeeParts p = hh.feePartsFor(shape, tier);
+                HouseholdAccounts.FeeParts p = s.feeParts();
                 // PW8 2026-12-08: the homes' power is a fee part of its own, the eighth (the households pay the utility for their homes' draw).
                 double[] parts = { p.fuel(), p.fares(), p.careAndSchool(), p.bankFees(), p.interest(), p.homeFuel(), p.parking(), p.power() };
-                double drawn = 0;
+                double drawn = f.in(HouseholdFlow.PAYMENTS) + f.in(HouseholdFlow.OWNERSHIP);
+                if (Math.abs(f.in(HouseholdFlow.PAYMENTS) - s.payments()) > CENT || Math.abs(f.in(HouseholdFlow.OWNERSHIP) - s.ownership()) > CENT)
+                    t.note(t.householdFees, m + ": missing fixed payment");
                 for (int i = 0; i < parts.length; i++) {
                     String key = HouseholdFlow.FEE_PARTS.get(i);
                     drawn += f.in(key);
@@ -563,14 +572,26 @@ public class SankeyCheck {
             String m = "month " + g.getMonth() + " tier " + hh.getRowLabel(row);
             Sankey f = HouseholdFlow.ofTier(hh, row);
             common(f, m + " tier", t);
-            double want = hh.getRowDisposable(row) + hh.getRowFoodAssistance(row) - hh.getRowSpending(row)
-                    - hh.getRowFuel(row) - hh.getRowFares(row) - hh.getRowHomeFuel(row) - hh.getRowParking(row)
-                    - hh.getRowPower(row);   // PW8 2026-12-08: the homes' power is a charge on the row's statement
+            String shop = HouseholdFlow.month(f).node(HouseholdFlow.SHOP).note();
+            if (!shop.contains("tier's total") || !shop.contains("share of planned spending") || shop.contains("per person"))
+                t.note(t.tierLeft, m + ": shopping basis " + shop);
+            double want = -hh.getRowShopping(row), interest = 0, account = 0, parking = 0, loans = 0, ownership = 0;
+            for (Household c : g.getHouseholdBalance().cells()) if (c.row() == row && c.households() > 0) {
+                double n = c.households();
+                want += n * (c.afterFixed() + c.assistance() + c.investmentIncome + c.depositIncome);
+                interest += n * c.interest();
+                account += n * c.allocation.account();
+                parking += n * c.allocation.parking();
+                loans += n * c.allocation.loanCharges();
+                ownership += n * c.allocation.ownership();
+            }
             if (Math.abs(HouseholdFlow.left(f) - want) > CENT) t.note(t.tierLeft, m + ": flow " + HouseholdFlow.left(f) + " vs rows " + want);
             if (Math.abs(hh.getRowLeftOver(row) - want) > CENT) t.note(t.tierLeft, m + ": getRowLeftOver() " + hh.getRowLeftOver(row) + " vs rows " + want);
-            double[] parts = { hh.getRowFuel(row), hh.getRowFares(row), hh.getRowHealthcare(row) + hh.getRowTuition(row), hh.getRowAccountFees(row),
-                    hh.getRowInterest(row), hh.getRowHomeFuel(row), hh.getRowParking(row), hh.getRowPower(row) };   // PW8: the power, the eighth part
-            double drawn = 0;
+            double[] parts = { hh.getRowFuel(row), hh.getRowFares(row), hh.getRowHealthcare(row) + hh.getRowTuition(row), account,
+                    interest, hh.getRowHomeFuel(row), parking, hh.getRowPower(row) };   // PW8: the power, the eighth part
+            double drawn = f.in(HouseholdFlow.PAYMENTS) + f.in(HouseholdFlow.OWNERSHIP);
+            if (Math.abs(f.in(HouseholdFlow.PAYMENTS) - loans) > CENT || Math.abs(f.in(HouseholdFlow.OWNERSHIP) - ownership) > CENT)
+                t.note(t.tierFees, m + ": missing loan or ownership charge");
             for (int i = 0; i < parts.length; i++) {
                 String key = HouseholdFlow.FEE_PARTS.get(i);
                 drawn += f.in(key);
