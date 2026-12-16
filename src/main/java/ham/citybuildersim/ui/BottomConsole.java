@@ -563,7 +563,7 @@ final class BottomConsole {
         head.setMinHeight(CAPTION_TALL);
         head.setMaxHeight(CAPTION_TALL);
         Region push = Kept.region(); HBox.setHgrow(push, Priority.ALWAYS);
-        Node book = kind == ConsoleWing.DEBT ? Kept.scope("book", () -> link(bookWords(ui.game), "Open the city's paper over the map", () -> open("debt"))) : null;
+        Node book = kind == ConsoleWing.DEBT ? Kept.scope("book", () -> link(bookWords(ui.game), "Open Debt issues. The count covers issued debt only. Total debt also includes any overdraft, central bank advances and accrued indexation.", () -> open("debt"))) : null;
         Node choose = Kept.scope("choose", () -> chooser(left));
         if (left) {
             head.getChildren().addAll(name, push);
@@ -612,16 +612,14 @@ final class BottomConsole {
     /** ...and its colour: the area each wing's doors lead to. */
     static String wingColour(ConsoleWing wing) { return switch (wing) { case QUICK_BUILD -> Palette.BUILDING_LIGHT; case DEBT, GAUGES -> Palette.MONEY_LIGHT; case LENSES -> Palette.TEXT_LABEL; }; }
 
-    /** What the console's debt link says ahead of how many the city owes (TOUR1: it said "the book: 2 pieces"): "debts: 2". */
-    static final String DEBTS = "debts: ";
-
-    /** ...and what it says while the city owes none (TOUR1: it said "no city paper"). */
-    static final String NO_DEBTS = "no debts";
+    /** Count the issues in The book. OWED includes other liabilities such as an overdraft. */
+    static final String DEBTS = "Issues ";
+    static final String NO_DEBTS = DEBTS + "0";
 
     /** What the OWED figure's note says under the sum (TOUR1: "at face"; the full pages keep theirs): the sum is what is to be repaid. */
     static final String OWED_NOTE = "to repay";
 
-    /** "debts: 2 ›", from the city's own list of its paper; "no debts ›" while it owes none. */
+    /** One issue per entry in the debt register. */
     static String bookWords(Game g) {
         int n = g.getDebtManager().getDebt().size();
         return (n == 0 ? NO_DEBTS : DEBTS + n) + " ›";
@@ -1203,7 +1201,7 @@ final class BottomConsole {
             case DEBT_TO_GDP -> new Reading("DEBT / GDP", g.getDebtToGdp(), FinancesScreen.pc1(g.getDebtToGdp()), "of annual GDP", 0, 1);
             case OWED -> new Reading("OWED", g.getCityDebt(), Money.money(g.getCityDebt()), OWED_NOTE, 0, g.getCityDebt());
             case RATING -> new Reading("RATED", Double.NaN, "" + g.getCreditRating(), "city credit", 0, 1);
-            case NEXT_DUE -> new Reading("NEXT DUE", due == null ? 0 : due.getOustandingPrincipal(), due == null ? "nothing" : Money.money(due.getOustandingPrincipal()), due == null ? "no city debt" : CityCalendar.formatShort(due.getMaturityMonth()), 0, 1);
+            case NEXT_DUE -> new Reading("NEXT DUE", due == null ? 0 : due.getOustandingPrincipal(), due == null ? "nothing" : Money.money(due.getOustandingPrincipal()), due == null ? "No maturities" : CityCalendar.formatShort(due.getMaturityMonth()), 0, 1);
             case YOUR_RATE -> new Reading(FinanceFigures.YOUR_RATE, g.getInterestRate(), Money.pct2(g.getInterestRate()), "rated " + g.getCreditRating(), 0, RATE_MAX);
             case INFLATION -> new Reading("INFLATION", g.getPriceIndex().hasRate() ? g.getPriceIndex().inflation() : Double.NaN, g.getPriceIndex().hasRate() ? Money.pct2(g.getPriceIndex().inflation()) : "—", "target " + Money.pct2(g.getDebtManager().getInflationTarget()), g.getDebtManager().getInflationTarget() - INFLATION_SPAN, g.getDebtManager().getInflationTarget() + INFLATION_SPAN);
             case UNEMPLOYMENT -> new Reading("OUT OF WORK", g.getPopulationManager().getUnemploymentRate(), Money.pct2(g.getPopulationManager().getUnemploymentRate()), "of the labour force", 0, UNEMPLOYMENT_MAX);
@@ -1217,7 +1215,7 @@ final class BottomConsole {
     private void drawCard() {
         VBox content = Kept.column(10);
         String name = surface.startsWith("settings") ? "Choose this wing" : surface.equals("lenses") ? "Map lenses"
-                : surface.equals("quick") ? "Quick build" : surface.equals("rollover") ? "Rolling what falls due" : "The city's paper";
+                : surface.equals("quick") ? "Quick build" : surface.equals("rollover") ? "Rolling what falls due" : "Debt issues";
         HBox head = Kept.row(8, words(name, 15, Palette.TEXT_HEAD));
         head.getChildren().getFirst().setStyle(Palette.strong(15, Palette.TEXT_HEAD));
         head.setAlignment(Pos.CENTER_LEFT);
@@ -1256,7 +1254,7 @@ final class BottomConsole {
                     + Palette.EDGE + "; -fx-padding: 8 10 8 10;");
             return piece;
         }));
-        if (desk.lines().isEmpty()) content.getChildren().add(words("No city paper outstanding.", 12, Palette.TEXT_MUTED));
+        if (desk.lines().isEmpty()) content.getChildren().add(words("No issues outstanding.", 12, Palette.TEXT_MUTED));
         content.getChildren().add(ui.financesScreen.rolloverCard(rollover, ui::redraw, true));
         content.getChildren().add(Kept.row(8, Kept.scope("borrow", () -> borrowButton("Open the borrow ticket"))));
     }

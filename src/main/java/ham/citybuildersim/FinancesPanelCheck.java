@@ -682,7 +682,7 @@ public class FinancesPanelCheck {
         List<String> doors = b.doors();
         // UX22 (moved from "seven doors"): the hub's doors are the four things the city can do; the position and the book are one click from the balance sheet.
         check("the hub has four doors: what the city can do", doors.equals(List.of("Borrow at home", "Borrow abroad", "Buy back", "The city's fund")), doors.toString());
-        double[] at = b.doorsAndRest("WHEN IT FALLS DUE");
+        double[] at = b.doorsAndRest("PAYMENT SCHEDULE");
         check("...over the ladder and every card under it", at[0] > 0 && at[1] > at[0], at[0] + " and " + at[1]);
         for (String door : doors) {
             on("finances", false);
@@ -913,7 +913,7 @@ public class FinancesPanelCheck {
             int at = 0;
             for (CityBalance.Line l : cb.byLine()) says(form, blocks, "line:" + at++, b.money(l.carried()));
             check(form + ": a block a line of the book (" + cb.byLine().size() + ")", blocks.stream().filter(k -> k.key().startsWith("line:")).count() == cb.byLine().size());
-            if (cb.byLine().isEmpty()) check(form + ": a book with nothing in it says nothing is owed", block(blocks, "none") != null);
+            if (cb.byLine().isEmpty()) check(form + ": an empty book identifies the absence of debt issues", block(blocks, "none") != null && b.says("No issues outstanding"));
             // The gap: red where it owes past both, and exactly then.
             FinancesBench.Block net = block(blocks, "net");
             check(form + ": the red block is there exactly when the net is below nothing", (net != null && net.red()) == (cb.net() < 0), cb.net() + " against " + net);
@@ -981,7 +981,7 @@ public class FinancesPanelCheck {
             b.closeStanding();
             on("finances", wide);
             check("the hub's doors, " + form + ": the four", b.doors().equals(List.of(doors[0][0], doors[1][0], doors[2][0], doors[3][0])), b.doors().toString());
-            check("...Buy back says the cash it pays from, " + b.money(g.getCash()), b.says(b.money(g.getCash())) && b.says("the cash a buyback pays from"));
+            check("...Buy back says the cash it pays from, " + b.money(g.getCash()), b.says(b.money(g.getCash())) && b.says("Treasury balance"));
             check("...and the fund says what it is worth", b.says(g.fundValue() > 0 ? b.money(g.fundValue()) : "empty"));
             for (String[] door : doors) {
                 on("finances", wide);
@@ -995,11 +995,11 @@ public class FinancesPanelCheck {
             check("the hub has the three standing orders as chips, " + form, chips.size() == 3 && chips.get(0)[0].equals("rollover") && chips.get(1)[0].equals("cap") && chips.get(2)[0].equals("rescue"),
                     chips.stream().map(c -> c[0] + "=" + c[1]).toList().toString());
             check("...the rollover's chip says its setting in words", chips.size() == 3 && chips.get(0)[1].contains(switch (g.getRolloverMode()) {
-                case MANUAL -> "by hand";
+                case MANUAL -> "Manual rollover";
                 case SAME_STRUCTURE -> Rollover.LIKE_FOR_LIKE;
                 case TWELVE_MONTH_BILL -> "month bills";
             }), chips.isEmpty() ? "" : chips.get(0)[1]);
-            check("...the rescue's chip says its setting in words", chips.size() == 3 && chips.get(2)[1].contains(g.canResolveBank() ? "failed" : g.getRescueMode() == TreasuryFund.RescueMode.AUTOMATIC ? "automatic" : "button"),
+            check("...the rescue's chip says its setting in words", chips.size() == 3 && chips.get(2)[1].contains(g.canResolveBank() ? "failed" : g.getRescueMode() == TreasuryFund.RescueMode.AUTOMATIC ? "automatic" : "manual"),
                     chips.isEmpty() ? "" : chips.get(2)[1]);
             for (String[] order : orders) check("no card of " + order[1] + " stands on the hub until its chip is pressed, " + form, !b.says(order[1]) && b.docked() == null);
             for (String[] order : orders) {

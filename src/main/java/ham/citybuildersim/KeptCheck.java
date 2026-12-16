@@ -9652,7 +9652,7 @@ public class KeptCheck {
     static final double PIN_BISECTED_TO = 4;
 
     /** The words of the band the ledger's pin raises (FinancesScreen.alertBands). */
-    static final String PINNED_BAND = "Your rate is pinned at the top of the curve";
+    static final String PINNED_BAND = "The Treasury bill rate has reached its ceiling.";
 
     /** What one kept draw of the empty book saw: the rate before it, at each reading of its bands, and after it; whether the page says the pin; the nodes it made; KBQ1's receipt of them. */
     private record BookDraw(RateRead before, List<RateRead> bandsRead, RateRead after, boolean says, int made, String receipt) {
