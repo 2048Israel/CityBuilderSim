@@ -7568,6 +7568,7 @@ public class Bank {
     public String status() {
         boolean onLeverage = leverageBinds();
         String measure = onLeverage ? "total assets" : "risk-weighted assets";
+        String mortgages = onLeverage ? " The limit includes insured mortgages." : " The limit excludes insured mortgages.";
         double ratio = onLeverage ? leverageRatio() : getWeightedBook() > 0 ? capitalRatio() : Double.NaN;
         return switch (payoutStance()) {
             case NO_BANK -> "There is no bank. Build a Commercial Bank to open a branch.";
@@ -7575,18 +7576,19 @@ public class Bank {
                     + "%.1f%% of %s and at least one branch's capital.", bindingMinimum() * RESOLUTION_EXIT_BUFFER * 100, measure);
             case UNDER_MINIMUM -> {
                 if (isUnderMinimum()) yield String.format("Under the minimum of %.1f%%, equity is %.1f%% of %s. "
-                        + "Only working capital and refinancing remain eligible.", bindingMinimum() * 100, ratio * 100, measure);
+                        + "The bank limits new lending. Working capital and refinancing remain eligible.",
+                        bindingMinimum() * 100, ratio * 100, measure) + mortgages;
                 String capital = Double.isNaN(ratio) ? "The bank has no " + measure + "."
                         : String.format("Equity is %.1f%% of %s.", ratio * 100, measure);
                 double limit = lendingGrowthLimit();
                 String growth = Double.isInfinite(limit) ? "Capital does not restrict loan growth."
-                        : String.format("Monthly debt growth limit per borrower · %.2f%%.", limit * 100);
+                        : String.format("Monthly loan growth limit per borrower · %.2f%%.", limit * 100) + mortgages;
                 yield String.format("%s Minimum · %.1f%%. Payouts require %d consecutive months at or above the minimum. "
                         + "Months completed · %d. %s", capital, bindingMinimum() * 100, RESTORATION_MONTHS, adequateCapitalMonths, growth);
             }
-            case REBUILDING -> String.format("Rebuilding capital limits monthly debt growth to %.2f%% per borrower. "
+            case REBUILDING -> String.format("Rebuilding capital limits monthly loan growth to %.2f%% per borrower. "
                     + "Equity is %.1f%% of %s against a %.1f%% target. Working capital and refinancing remain eligible.",
-                    lendingGrowthLimit() * 100, ratio * 100, measure, bindingTarget() * 100);
+                    lendingGrowthLimit() * 100, ratio * 100, measure, bindingTarget() * 100) + mortgages;
             case PAYING, RETURNING -> Double.isNaN(ratio)
                     ? "Healthy capital position. The bank has no risk-weighted assets."
                     : String.format("Healthy capital position. Equity is %.1f%% of %s against a %.1f%% target. "

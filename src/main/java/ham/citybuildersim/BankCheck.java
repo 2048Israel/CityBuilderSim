@@ -3697,9 +3697,14 @@ public class BankCheck {
         assertTrue("...one under its target is rebuilding, at the growth its rule allows",
                 thin.status().startsWith("Rebuilding")
                 && thin.status().contains(String.format("%.2f%%", thin.lendingGrowthLimit() * 100)));
-        assertTrue("...one under the minimum lends only to keep its borrowers going, at its ratio",
+        assertTrue("...one under the minimum reports restricted lending and its ratio",
                 under.status().startsWith("Under the minimum")
+                && under.status().contains("The bank limits new lending.")
                 && under.status().contains(String.format("%.1f%%", under.capitalRatio() * 100)));
+        for (Bank restricted : new Bank[] {thin, under}) {
+            assertTrue("...the loan limit names the insured mortgage exception under risk-based capital",
+                    !restricted.leverageBinds() && restricted.status().contains("The limit excludes insured mortgages."));
+        }
         assertTrue("...and a failed one says what it must hold again",
                 broke.status().startsWith("Failed")
                 && broke.status().contains(String.format("%.1f%%",
