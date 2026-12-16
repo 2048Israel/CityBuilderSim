@@ -861,7 +861,7 @@ public class MoneyPagesCheck {
 
     /** The pages that draw the bank's action cards whole, a word of the rescue's card alone, and the failure's title. */
     static final List<String> WHOLE = List.of("bank/Overview", "bank/Its books", "bank/Its books/statement");
-    static final String RESCUE = "OF IT, THE CAPITAL TO REOPEN", FAILED = "The bank has failed";
+    static final String RESCUE = "CURRENT REOPENING THRESHOLD", FAILED = "The bank has failed";
 
     static int count(List<String> words, String said) { return java.util.Collections.frequency(words, said); }
 
@@ -1147,7 +1147,8 @@ public class MoneyPagesCheck {
 
             // Finances' hub: its line says where Money and the bond market went, and its two doors land there.
             b.hub();
-            check("Finances' hub says Money and the bond market are on the Bank now" + form, b.words().contains("Money and the bond market are on the Bank now"));
+            check("Finances lists Money and the bond market under Bank pages" + form,
+                    b.words().containsAll(List.of("Bank pages", "Bank › The central bank › Money", "Bank › The bond market")));
             check("...its Money door lands on the central bank's Its books, at its Money part" + form, b.press("Bank › The central bank › Money") && MoneyBench.BOOKS_PAGE.equals(b.bankAt()) && MoneyBench.CB_MONEY_PART.equals(b.centralPartLit()) && b.partInView(MoneyBench.CB_MONEY_PART), b.bankAt() + " " + b.centralPartLit() + " " + b.partInView(MoneyBench.CB_MONEY_PART));
             b.hub();
             check("...and its bond market door on the bond market" + form, b.press("Bank › The bond market") && "bonds".equals(b.bankAt()), b.bankAt());
@@ -1506,10 +1507,13 @@ public class MoneyPagesCheck {
     static void booksLand(String form) throws Exception {
         for (String old : new String[] {"Profit", "Balance sheet", "Capital & owners"}) {
             boolean wide = !b.inPanel();
-            b.open("bank/Overview");
+            boolean sheet = "Balance sheet".equals(old);
+            String title = sheet ? MoneyBench.STATEMENT_JUMPS.get(1) : old;
+            b.open(sheet ? "bank/Overview/statement" : "bank/Overview");
             if (wide) b.wide();
-            check("the Overview's door \"" + old + "\" lands on Its books at its part" + form, b.pressDoor(old) && "bank/Its books".equals(b.bankAt())
-                    && b.partInView(MoneyBench.partOf(old)), b.bankAt() + " " + b.partInView(MoneyBench.partOf(old)));
+            check("the Overview's door \"" + title + "\" lands on Its books at its part" + form, b.pressDoor(title) && "bank/Its books".equals(b.bankAt())
+                    && b.partInView(MoneyBench.partOf(old)) && (!sheet || b.statementView() && MoneyBench.SHEET_PART.equals(b.partLit())),
+                    b.bankAt() + " " + b.partInView(MoneyBench.partOf(old)));
             b.open("bank/Its books");
             if (wide) b.wide();
         }
@@ -1709,21 +1713,24 @@ public class MoneyPagesCheck {
             check("...RETURN ON EQUITY is the year's" + form, MoneyBench.rate(bank.returnOnEquityOverYear()).equals(b.figure("RETURN ON EQUITY")), b.figure("RETURN ON EQUITY"));
             check("...LENT OUT is the book" + form, MoneyBench.money(bank.getBook()).equals(b.figure("LENT OUT")), b.figure("LENT OUT"));
             check("...DEPOSITS is what is banked with it" + form, MoneyBench.money(bank.getDeposits()).equals(b.figure("DEPOSITS")), b.figure("DEPOSITS"));
-            check("the scorecard's other four are no figures of the page, their lines are what to watch" + form, !words.contains("INTEREST MARGIN") && !words.contains("COSTS")
-                    && !words.contains("CREDIT LOSSES") && !words.contains("HOW FULL") && words.contains("WHAT TO WATCH"));
+            check("the scorecard's other four are no figures of the page, their lines are what to watch" + form, !words.contains("NET INTEREST MARGIN") && !words.contains("COSTS")
+                    && !words.contains("PROVISIONS") && !words.contains("LENDING CAPACITY") && words.contains("WHAT TO WATCH"));
 
             // What to watch lines a figure exactly when the model flags it, by the model's own lines.
             double lost = bank.provisionRateOverYear(), nim = bank.netInterestMarginOverYear(), costs = bank.costShareOverYear();
             boolean losses = lost > Bank.LOSS_WATCH * Bank.BASE_LOSS_RATE, margin = nim < 0, costly = Double.isNaN(costs) || costs > 1;
-            check("what to watch has Credit losses exactly when they are past " + Bank.LOSS_WATCH + " times the base rate" + form, words.contains("Credit losses") == losses, MoneyBench.rate(lost));
-            check("...Interest margin exactly when it is under nothing" + form, words.contains("Interest margin") == margin, MoneyBench.rate(nim));
+            check("what to watch has Provisions exactly when they are past " + Bank.LOSS_WATCH + " times the base rate" + form, words.contains("Provisions") == losses, MoneyBench.rate(lost));
+            check("...Net interest margin exactly when it is under nothing" + form, words.contains("Net interest margin") == margin, MoneyBench.rate(nim));
             check("...and Costs exactly when they are more than it earns" + form, words.contains("Costs") == costly, String.valueOf(costs));
             check("...a flagged line is in its figure's colour" + form, !losses || b.tonesOf(MoneyBench.rate(lost)).contains(MoneyBench.WARN), b.tonesOf(MoneyBench.rate(lost)).toString());
 
             for (String page : doors) {
                 b.open("bank/Overview");
                 if (wide) b.wide();
-                check("the door \"" + page + "\" opens its page" + form, b.pressDoor(page) && ("bank/" + MoneyBench.pageOf(page)).equals(b.bankAt()), b.bankAt());
+                boolean sheet = "Balance sheet".equals(page);
+                String title = sheet ? MoneyBench.PICTURE_JUMPS.get(1) : page;
+                check("the door \"" + title + "\" opens its page" + form, b.pressDoor(title) && ("bank/" + MoneyBench.pageOf(page)).equals(b.bankAt())
+                        && (!sheet || !b.statementView() && MoneyBench.SHEET_PART.equals(b.partLit()) && b.partInView(MoneyBench.SHEET_PART)), b.bankAt());
             }
             check("the six doors are the six pages behind it" + form, doors.size() == 6, doors.toString());
             b.open("bank/Overview");
@@ -1740,17 +1747,17 @@ public class MoneyPagesCheck {
 
             // The trading desk: docked in the panel, a card of the page's own column wide.
             if (wide) {
-                check("the trading desk is a card of the wide page's own column, and docks nothing", b.docked() == null && words.contains("ITS TRADING DESK"), String.valueOf(b.docked()));
+                check("the trading desk is a card of the wide page's own column, and docks nothing", b.docked() == null && words.contains("TRADING DESK"), String.valueOf(b.docked()));
             } else {
-                check("the trading desk is docked beside the panel, and is no card of the page", MoneyBench.OVERVIEW_DOCK.equals(b.docked()) && b.dockedWords().contains("ITS TRADING DESK")
-                        && !words.contains("ITS TRADING DESK"), String.valueOf(b.docked()));
-                check("...its figures are the model's: what it holds, this month, the re-mark", b.dockedWords().containsAll(List.of("HOLDS", "THIS MONTH", "RE-MARKED"))
+                check("the trading desk is docked beside the panel, and is no card of the page", MoneyBench.OVERVIEW_DOCK.equals(b.docked()) && b.dockedWords().contains("TRADING DESK")
+                        && !words.contains("TRADING DESK"), String.valueOf(b.docked()));
+                check("...its figures are the model's: what it holds, this month, the re-mark", b.dockedWords().containsAll(List.of("HOLDINGS", "THIS MONTH", "REVALUATION"))
                         && b.dockedWords().contains(MoneyBench.money(bank.getSecurities())), b.dockedWords().toString());
             }
             b.open("bank/Its books");
             if (wide) b.wide();
-            check("Its books has the desk as a door to the Overview, not as a card, and docks no desk" + form, b.words().contains("ITS TRADING DESK") && !MoneyBench.OVERVIEW_DOCK.equals(b.docked())
-                    && b.press("On the Overview") && "bank/Overview".equals(b.bankAt()), b.bankAt());
+            check("Its books has the desk as a door to the Overview, not as a card, and docks no desk" + form, b.words().contains("TRADING DESK") && !MoneyBench.OVERVIEW_DOCK.equals(b.docked())
+                    && b.press("Open Overview") && "bank/Overview".equals(b.bankAt()), b.bankAt());
             if (wide) b.panel();
         }
     }

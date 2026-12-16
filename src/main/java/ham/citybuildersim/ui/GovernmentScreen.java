@@ -696,14 +696,14 @@ final class GovernmentScreen {
             case "Sales tax"                        -> new String[] {"Taxes", "Sales"};
             case "Wage tax", "Capital gains tax", "Dividend tax" -> new String[] {"Taxes", "Wage"};
             case "Property tax"                     -> new String[] {"Taxes", "Property"};
-            case "Pension contributions", "Pensions" -> new String[] {"Promises", "Pensions"};
-            case "EI premiums", "EI"                -> new String[] {"Promises", "Out of work"};
+            case "Pension contributions", "Pensions" -> new String[] {PolicyScreen.PROMISES, "Pensions"};
+            case "EI premiums", "EI"                -> new String[] {PolicyScreen.PROMISES, "Out of work"};
             case "Healthcare fees", "Health premiums", "Healthcare"
-                                                    -> new String[] {"Promises", "Health"};
+                                                    -> new String[] {PolicyScreen.PROMISES, "Health"};
             case "School fees", "Student loan interest", "Student grants", "Education"
-                                                    -> new String[] {"Promises", "Schools"};
-            case "Subsidies"                        -> new String[] {"Promises", "Subsidies"};
-            case "Food assistance"                  -> new String[] {"Promises", "Food"};
+                                                    -> new String[] {PolicyScreen.PROMISES, "Schools"};
+            case "Subsidies"                        -> new String[] {PolicyScreen.PROMISES, "Subsidies"};
+            case "Food assistance"                  -> new String[] {PolicyScreen.PROMISES, "Food"};
             case "Fuel duty"                        -> new String[] {"Taxes", "Fuel"};
             // ...and the port dues (FR4), FR3's dial on a page of its own beside the fuel duty.
             case "Port dues"                        -> new String[] {"Taxes", "Port dues"};
@@ -1497,7 +1497,7 @@ final class GovernmentScreen {
         if (label.contains("central bank")) return () -> ui.bankScreen.openCentral(CentralBankScreen.DIALS, CentralDials.RATE);
         if (label.contains("bank")) return () -> ui.bankScreen.showBankMenu();
         if (label.contains("bond")) return () -> openFinances("The book", "Buy back");
-        if (label.contains("students")) return () -> openPolicy("Promises", "Schools");
+        if (label.contains("students")) return () -> openPolicy(PolicyScreen.PROMISES, "Schools");
         if (label.contains("Repaired") || label.contains("demolition")) return () -> ui.constructionScreen.show();
         if (label.contains("transit")) return () -> ui.infrastructureScreen.open("Transit");
         return null;
@@ -1574,7 +1574,7 @@ final class GovernmentScreen {
      */
     VBox subsidiesSpendDetail(double total, String colour) {
         return payers("to whom", "The sectors the city props up with its standing subsidies, and the Research Labs' share of the prize for a find made "
-                + "here: a prize is paid as a subsidy is, into the labs' owners' till. The dials are Policy › Promises › Subsidies and Policy › Research › "
+                + "here: a prize is paid as a subsidy is, into the labs' owners' till. The dials are Policy › " + PolicyScreen.PROMISES + " › Subsidies and Policy › Research › "
                 + "Funding.", List.of(new Payer("The sectors kept going", ui.game.getTotalSubsidyPaid(), null),
                         new Payer("Research prizes to the labs", ui.game.getPrizePaid(), null)), total, colour);
     }
@@ -2524,7 +2524,7 @@ final class GovernmentScreen {
         says.setMinWidth(0);
         HBox.setHgrow(says, Priority.ALWAYS);
         HBox head = Kept.row(10, iconSquare(Icons.POPULATION, tone, 26, 14), says,
-                doorPill("Pensions", Icons.POPULATION, Palette.MONEY_OUT, () -> openPolicy("Promises", "Pensions")));
+                doorPill("Pensions", Icons.POPULATION, Palette.MONEY_OUT, () -> openPolicy(PolicyScreen.PROMISES, "Pensions")));
         head.setAlignment(Pos.CENTER_LEFT);
         Kept.tip(head, PENSIONS_INFO, 300);
         return card(head);
