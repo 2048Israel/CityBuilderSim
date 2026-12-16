@@ -770,7 +770,7 @@ public class FinancesPanelCheck {
         check("fixture: a year with lines and a year with none", withLines > 0 && without > 0, withLines + " with, " + without + " without");
         check("fixture: a year whose lines are past the six nearest", beyond > 0, lines.size() + " lines");
         on("finances", false);
-        check("the hub's OWED opens the book", b.pressFigure("OWED") && b.at().startsWith("The book"), b.at());
+        check("the hub's ISSUED DEBT opens the book", b.pressFigure("ISSUED DEBT") && b.at().startsWith("The book"), b.at());
         on("finances", false);
         check("the hub's COUPON opens the position at its debt service card", b.pressFigure("COUPON") && b.at().equals(ON_POSITION) && inView(DEBT_SERVICE_CARD), b.at());
         on("finances-the-book-every-piece", false);
@@ -995,11 +995,11 @@ public class FinancesPanelCheck {
             check("the hub has the three standing orders as chips, " + form, chips.size() == 3 && chips.get(0)[0].equals("rollover") && chips.get(1)[0].equals("cap") && chips.get(2)[0].equals("rescue"),
                     chips.stream().map(c -> c[0] + "=" + c[1]).toList().toString());
             check("...the rollover's chip says its setting in words", chips.size() == 3 && chips.get(0)[1].contains(switch (g.getRolloverMode()) {
-                case MANUAL -> "Manual rollover";
+                case MANUAL -> "Rollover · By hand";
                 case SAME_STRUCTURE -> Rollover.LIKE_FOR_LIKE;
                 case TWELVE_MONTH_BILL -> "month bills";
             }), chips.isEmpty() ? "" : chips.get(0)[1]);
-            check("...the rescue's chip says its setting in words", chips.size() == 3 && chips.get(2)[1].contains(g.canResolveBank() ? "failed" : g.getRescueMode() == TreasuryFund.RescueMode.AUTOMATIC ? "automatic" : "manual"),
+            check("...the rescue's chip says its setting in words", chips.size() == 3 && chips.get(2)[1].contains(g.canResolveBank() ? "failed" : g.getRescueMode() == TreasuryFund.RescueMode.AUTOMATIC ? "Automatic" : "Wait for my button"),
                     chips.isEmpty() ? "" : chips.get(2)[1]);
             for (String[] order : orders) check("no card of " + order[1] + " stands on the hub until its chip is pressed, " + form, !b.says(order[1]) && b.docked() == null);
             for (String[] order : orders) {

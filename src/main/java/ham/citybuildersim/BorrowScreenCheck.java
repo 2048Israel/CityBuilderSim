@@ -490,8 +490,8 @@ public class BorrowScreenCheck {
         check("asked abroad on the ticket, the page opens abroad", away.abroad() && b.ask().equals(away) && missing(On.PANEL, away, BorrowCheck.games(g, away)).isEmpty(), b.ask().toString());
         b.hub();
         List<String> hub = b.says(On.WIDE);
-        int issued = Collections.indexOfSubList(hub, List.of("OWED", BorrowBench.money(g.getDebtManager().getAllPrincipal())));
-        check("Finances' OWED names issued debt at face value, where Borrow counts all debt",
+        int issued = Collections.indexOfSubList(hub, List.of("ISSUED DEBT", BorrowBench.money(g.getDebtManager().getAllPrincipal())));
+        check("Finances names issued debt at face value, where Borrow counts all debt",
                 issued >= 0 && issued + 2 < hub.size() && hub.get(issued + 2).startsWith("Face value · "), hub.toString());
         b.press(On.PANEL, "Quick borrow ›");
         check("Finances' own page has the ticket's door", b.ticketOut() && b.ask().equals(away));

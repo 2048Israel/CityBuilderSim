@@ -617,7 +617,7 @@ final class BottomConsole {
     static final String NO_DEBTS = DEBTS + "0";
 
     /** What the OWED figure's note says under the sum (TOUR1: "at face"; the full pages keep theirs): the sum is what is to be repaid. */
-    static final String OWED_NOTE = "to repay";
+    static final String OWED_NOTE = "Total debt";
 
     /** One issue per entry in the debt register. */
     static String bookWords(Game g) {

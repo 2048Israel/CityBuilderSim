@@ -1909,7 +1909,7 @@ public class FirstHourCheck {
                 fresh.getDebtManager().getDebt().isEmpty() && fresh.cashShortfall() == 50
                 && fresh.getCityDebt() == 50 && "Issues 0 ›".equals(FirstHourBench.bookWords(fresh)));
         fresh.setCashForTest(before);
-        check("...and the console's OWED note is OWED_NOTE (" + FirstHourBench.owedNote(fresh) + ")", FirstHourBench.owedNote(fresh).equals(FirstHourBench.owedNote()));
+        check("...and the console's OWED note is OWED_NOTE (" + FirstHourBench.owedNote(fresh) + ")", "Total debt".equals(FirstHourBench.owedNote(fresh)) && FirstHourBench.owedNote(fresh).equals(FirstHourBench.owedNote()));
         check("the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail",
                 Rollover.words(Rollover.Mode.SAME_STRUCTURE).equals(Rollover.LIKE_FOR_LIKE)
                 && FirstHourBench.rolloverChips().get(Rollover.Mode.SAME_STRUCTURE.ordinal()).equalsIgnoreCase(Rollover.LIKE_FOR_LIKE)

@@ -847,7 +847,7 @@ final class FinancesScreen {
                 : null;
 
         // The paper alone; Borrow's strip counts all that is owed, and each line says which (UX15).
-        String owedNote = principal < Money.NOTHING ? "Issued debt"
+        String owedNote = principal < Money.NOTHING ? "Face value"
                 : "Face value · " + (annual > 0 ? String.format("%.0f%% %s", principal / annual * 100, ofAnnualGdp(na))
                 : "No GDP");
 
@@ -875,7 +875,7 @@ final class FinancesScreen {
                                              : "No prior data",
                         treasuryTone(all),
                         "Government shows changes in treasury cash.", null),
-                new Kpi("OWED", d(principal), owedNote,
+                new Kpi("ISSUED DEBT", d(principal), owedNote,
                         owedTone(all),
                         "The book lists debt issues and market prices.", alarm),
                 new Kpi(FinanceFigures.YOUR_RATE, pct2(g.getInterestRate()),
@@ -1014,7 +1014,8 @@ final class FinancesScreen {
                     String.format("The %s overdraft counts towards the borrowing rate. At settlement the central bank creates money "
                             + "to cover any remaining shortfall and charges the policy rate on advances. "
                             + "The advance limit is %.0f months of revenue. Mandatory payments can exceed it. "
-                            + "Unpaid discretionary bills become arrears.",
+                            + "At the limit or while bills are in arrears, discretionary spending requires cash. "
+                            + "Unpaid discretionary bills become arrears. Refused purchases do not.",
                             d(ledger.getOverdraft()), g.getCentralBank().getAdvancesCeilingMonths()),
                     null)));
         }
@@ -1518,7 +1519,7 @@ final class FinancesScreen {
                 boolean words = high >= SLIVER || ++slivers[0] <= SLIVER_WORDS;
                 stack.getChildren().add(Kept.scope("holder:" + h.holder().name(), () -> blockNode(new Block("holder:" + h.holder().name(), holderIcon(h.holder()),
                         h.holder().label, d(h.carried()), holderGround(h.holder()), high, () -> open("The position", "Home & abroad", null),
-                        h.holder().label + " · " + dFull(h.carried()) + " at carrying value. Open Home & abroad."), words)));
+                        h.holder().label + " · " + dFull(h.carried()) + " at carrying value. Open Who holds it."), words)));
             }
         } else {
             int at = 0;
@@ -1749,7 +1750,7 @@ final class FinancesScreen {
             title.setStyle(Palette.strong(Palette.SIZE_SECTION, tone));
             title.setWrapText(true);
             title.setMinWidth(0);
-            Label tag = chip(SERVICE_WORDS[CityNeeds.serviceLevel(year.raw())], tone);
+            Label tag = chip("Next 12 months · " + SERVICE_WORDS[CityNeeds.serviceLevel(year.raw())], tone);
             tag.setMinWidth(Region.USE_PREF_SIZE);
             HBox top = Kept.row(8, title, spring(), tag);
             top.setAlignment(Pos.CENTER_LEFT);
@@ -1858,7 +1859,7 @@ final class FinancesScreen {
 
     /** The ladder's (i): the spec's T12, and why a column is a calendar year. */
     static final String LADDER_INFO = "Each column shows principal and coupons due in a calendar year, starting next month. "
-            + "Later combines all years after the first twelve. A break in that column means the total exceeds twice the largest annual payment. "
+            + "Later combines all years after the first twelve. A break in that column means the total exceeds twice the largest of the first twelve columns. "
             + "The figure still shows the full amount. The coloured edge marks foreign debt. Select a column to see maturities.";
 
     /** The ladder with nothing on it (the spec's T11). */
@@ -1900,7 +1901,7 @@ final class FinancesScreen {
     /** The rollover as the chip says it: what is done with what falls due. */
     String rolloverWords() {
         return switch (ui.game.getRolloverMode()) {
-            case MANUAL -> "Manual rollover";
+            case MANUAL -> "Rollover · " + ROLLOVER_CHIPS[0];
             case SAME_STRUCTURE -> "Rollover · " + Rollover.LIKE_FOR_LIKE;
             case TWELVE_MONTH_BILL -> "Rollover · " + Rollover.BILL_MONTHS + "-month bills";
         };
@@ -1913,7 +1914,7 @@ final class FinancesScreen {
         return switch (cap.mode()) {
             case TAIL -> "Yield · " + names[0];
             case YIELD -> "Yield setting " + pct3(cap.value());
-            case FILL -> "Market limit";
+            case FILL -> "Yield · " + names[2];
         };
     }
 
@@ -1921,7 +1922,7 @@ final class FinancesScreen {
     String rescueWords() {
         Game g = ui.game;
         if (g.canResolveBank()) return "Bank failed · Resolve";
-        return g.getRescueMode() == TreasuryFund.RescueMode.AUTOMATIC ? "Bank resolution · automatic" : "Bank resolution · manual";
+        return "Bank resolution · " + RESCUE_CHIPS[g.getRescueMode().ordinal()];
     }
 
     /**
@@ -2204,10 +2205,10 @@ final class FinancesScreen {
         Game g = ui.game;
         Rollover r = g.getRollover();
         if (r.getLastMonth() == g.getMonth() - 1 && r.getLastDue() >= Money.NOTHING) {
-            return d(r.getLastDue()) + " due · " + (r.getLastRaised() > 0 ? "Funds raised" : "No funds raised");
+            return "Due last month " + d(r.getLastDue()) + "\n" + (r.getLastRaised() > 0 ? "Funds raised" : "No funds raised");
         }
         if (g.hasTreasuryMonth() && g.getTreasuryRepaid() >= Money.NOTHING) {
-            return d(g.getTreasuryRepaid()) + " repaid ✓";
+            return "Repaid last month " + d(g.getTreasuryRepaid()) + " ✓";
         }
         return null;
     }
@@ -2433,16 +2434,13 @@ final class FinancesScreen {
     /** Each setting's one line (the spec's T40). */
     static final String[] RESCUE_LINES = {
         "The month it fails, the city resolves it and it reopens.",
-        "It stays frozen until you press Resolve, here or on the Bank tab.",
+        "The bank can recover through earnings. You can resolve it here or in Bank.",
     };
 
     /** The rescue's (i): both settings in full (the old block's T40). */
-    static final String RESCUE_INFO = "Automatic: the month the bank fails, the city resolves it - its owners lose "
-            + "everything, the city pays the hole and the capital to reopen, from the treasury's cash first and what "
-            + "that lacks the central bank advances, and every share goes to the fund's rescue book. The bank reopens "
-            + "that month.\n\nWait for my button: a failed bank stays frozen, carrying its hole and lending nothing "
-            + "new, until you press the button here or on the Bank tab. The resolution is then the same as the "
-            + "automatic one.";
+    static final String RESCUE_INFO = "Automatic resolution reopens the bank in the month it fails. "
+            + "With Wait for my button, new lending stops until earnings restore enough capital or you resolve the bank "
+            + "here or in Bank.\n\n" + RESOLVE_INFO;
 
     VBox rescueCard() {
         return cardOn(cardStyle(ui.game.canResolveBank() ? Palette.BAD : Palette.EDGE), rescueRows("WHEN THE BANK FAILS").toArray(new Node[0]));
