@@ -3507,7 +3507,8 @@ public final class KeptBench {
                 case "mirrorGround" -> n instanceof Region && !(n instanceof Pane) && n.getCursor() == javafx.scene.Cursor.HAND
                         && n.getOnMouseClicked() != null && style.startsWith("-fx-background-radius: 4;");
                 case "policyRow" -> n instanceof HBox && n.getOnMouseClicked() != null && !n.getProperties().containsKey(Pieces.RANK_KEY)
-                        && style.contains("-fx-padding: 4 6 4 6; -fx-background-radius: 6;") && style.contains("-fx-cursor: hand");
+                        && (n.getProperties().containsKey("policy.payer") || style.contains("-fx-padding: 4 6 4 6; -fx-background-radius: 6;"))
+                        && style.contains("-fx-cursor: hand");
                 default -> throw new IllegalArgumentException(kind);
             };
             if (it) found.add(n);
@@ -5827,13 +5828,23 @@ public final class KeptBench {
         return n[0];
     }
 
-    /** The cards of the page that are doors - a card's ground, a hand and a click: the hub's area cards, a tax's card on Taxes (KP2b); not the vitals strip's cells (Pieces.limitCell), which have no ground. */
-    public List<VBox> policyDoors() {
-        List<VBox> out = new ArrayList<>();
+    /** The clickable hub cards and tax rows whose hover style must survive the next draw. */
+    public List<Node> policyDoors() {
+        List<Node> out = new ArrayList<>();
         each(column, n -> {
             if (n instanceof VBox v && v.getOnMouseClicked() != null && v.getStyle().contains("-fx-cursor: hand") && v.getStyle().contains("-fx-background-radius: 8")) out.add(v);
+            if (n instanceof HBox && n.getOnMouseClicked() != null && n.getProperties().containsKey(PolicyScreen.TAX_ROW_OF)) out.add(n);
         });
         return out;
+    }
+
+    /** The payer's visible estimate and a held slider in page order (TXS2). */
+    public List<Node> estimateAndDial(String payer, Node held) {
+        List<Node> order = new ArrayList<>();
+        each(column, n -> {
+            if (n == held || payer.equals(n.getProperties().get("policy.estimate")) && n instanceof VBox v && !v.getChildren().isEmpty()) order.add(n);
+        });
+        return order;
     }
 
     /** What HOW STRICT's line says for a thumb at a place on the dial (KP2b): the words under the dial at that step, as the screen's own function makes them. */
@@ -5929,9 +5940,9 @@ public final class KeptBench {
 
     /** A door card of the page (policyDoors()) that has a label with these words, clicked as a press on it would: false if there is none. */
     public boolean policyDoorClick(String title) {
-        for (VBox door : policyDoors()) {
+        for (Node door : policyDoors()) {
             if (find(door, Label.class, l -> title.equals(l.getText())) != null && door.getOnMouseClicked() != null) {
-                door.getOnMouseClicked().handle(null);
+                FrameBench.click(door);
                 return true;
             }
         }

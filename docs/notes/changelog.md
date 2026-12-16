@@ -18,6 +18,19 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.342 — TXS2, Policy > Taxes, a cleaner page — 2026-12-15, ready, see docs/queue/TXS2-notes.md
+Each tax now has a slider and step buttons beside its monthly revenue.
+All three moves profit, sales and wage tax by one step and keeps their
+differences. Select its name to set a single rate. By sector and By pay band
+open the individual dials. Everyone sets the city rate, marked by a tick
+on each dial. Reset returns a payer to that rate. Select a name or amount
+for the estimated tax and budget changes. Sales shows refunds on its row.
+The page separates last month's receipts from estimates at the rates shown.
+Pay band amounts and the count of bands with tax change as you drag.
+The tax note explains how the four taxes add up with the others on Revenue.
+Fuel duty, port dues, capital gains and farmland share one expandable row.
+The panel and its dock fit at 960 × 540. Tax rules are unchanged.
+
 ### 0.9.341 — WRD1-A1, plain words on the opening screens — 2026-12-15, ready, see docs/queue/WRD1-A1-notes.md
 The eight tutorial cards use 200 words, down from 252. They name the
 Build and Policy controls and explain automatic repayments. The launch

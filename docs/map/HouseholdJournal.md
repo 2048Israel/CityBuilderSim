@@ -1,6 +1,6 @@
 # HouseholdJournal.java - 87 lines · 11 methods · 0 constants · model
 
-`ham/citybuildersim/HouseholdJournal.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HouseholdJournal.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > The settled detail of Household money (HHS2). The regular save already keeps the
 > payslip totals, positions, plan and grocery sale. Keep the additional entries together,

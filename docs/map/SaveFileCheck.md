@@ -1,6 +1,6 @@
 # SaveFileCheck.java - 7,277 lines · 111 methods · 12 constants · harnesses
 
-`ham/citybuildersim/SaveFileCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SaveFileCheck.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > Verifies where saves go and how they are written.
 > 
