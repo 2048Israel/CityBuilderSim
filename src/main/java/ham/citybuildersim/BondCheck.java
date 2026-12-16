@@ -231,6 +231,7 @@ public class BondCheck {
         eachTypeTrades();
         deferredBondRecounts();
         priceTick();
+        wholeSale();
         if (paperIssued) saveAndLoad(g, root);
         if (paperIssued) maturity(g);
         knownOrderInPlay(g, inPlay);
@@ -1766,6 +1767,33 @@ public class BondCheck {
                 && w.bm.getBetweenHouseholdsTrades() > 0 && w.rich.bondFace(1) > 0);
         close("...the face the one gave up the other took", (facePoor - w.poor.bondFace(1)) * 100, w.rich.bondFace(1) * 100, 1e-9);
         close("...and no pool line", w.bm.getHouseholdsBought() + w.bm.getHouseholdsSold(), 0, 0);
+    }
+
+    /* ======================= 9c. A BOND SOLD WHOLE (CUR1) ======================= */
+
+    /**
+     * A cell that sells the whole of a bond keeps none of it. Its face per household less what it sold over its households is 0 in one
+     * unit and a few last bits in another, and the cell that kept them held the bond in one of the moneys' own reform's twins and not in
+     * the other (the box's LongPlaytest, both seeds, m1801). What is left at no more than the book's dust is dropped.
+     */
+    static void wholeSale() {
+        out.println("\n--- 9c. a cell that sells a bond whole keeps none of it, whatever the subtraction's last bits leave (CUR1) ---");
+        double f = 1;
+        for (int i = 1; i < 10_000 && !(f - f * 100 / 100 > 0); i++) f = 1 + i * 0.0031415926;
+        TwoCells z = new TwoCells(30_000, 1_000);
+        z.poor.setBondFace(1, f);
+        z.bond.households = f * z.poor.households();
+        z.bond.bank = 30_000 - z.bond.households;
+        assertTrue("fixture: 100 households, its face less the whole of it over them leaves last bits: " + (f - f * z.poor.households() / z.poor.households()),
+                z.poor.households() == 100 && f - f * z.poor.households() / z.poor.households() > 0);
+        z.bm.startMonth();
+        z.bm.takeMonth(1);
+        assertTrue("fixture: the rich cell's bid rests, for more than the poor cell holds",
+                z.bm.bookOf(z.bond).resting(BondMarket.CELL + z.rich.key(), OrderBook.Side.BUY) > f * z.poor.households());
+        double per = z.bm.sellForCell(z.poor, 1e9, .30);
+        assertTrue("fixture: short of more than it holds, it sells all it holds", per > 0);
+        assertTrue("it keeps none of the bond: its face of it " + z.poor.bondFace(1) + ", its bonds " + z.poor.bonds(),
+                z.poor.bondFace(1) == 0 && z.poor.bonds() == 0);
     }
 
     /* ======================= 9b. DEFER ONLY THE MONTH'S HOUSEHOLD FOLDS ======================= */

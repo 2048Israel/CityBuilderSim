@@ -1,10 +1,10 @@
-# UtilitiesHandler.java - 1,776 lines · 172 methods · 11 constants · model
+# UtilitiesHandler.java - 1,780 lines · 172 methods · 11 constants · model
 
 `ham/citybuildersim/UtilitiesHandler.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > (no class header - the file explains itself in its section banners)
 
-**Uses:** [PowerDispatch](PowerDispatch.md) (77), [BuildingsTemplate](BuildingsTemplate.md) (18), [Good](Good.md) (14), [Currency](Currency.md) (13), [Substations](Substations.md) (10), [PriceLevel](PriceLevel.md) (5), [CityNeeds](CityNeeds.md) (2), [BuildAdvice](BuildAdvice.md) (2), [Shipper](Shipper.md) (1), [Trade](Trade.md) (1), [Game](Game.md) (1), [BuildingManager](BuildingManager.md) (1), [BuildingType](BuildingType.md) (1)
+**Uses:** [PowerDispatch](PowerDispatch.md) (78), [BuildingsTemplate](BuildingsTemplate.md) (18), [Good](Good.md) (14), [Currency](Currency.md) (13), [Substations](Substations.md) (10), [PriceLevel](PriceLevel.md) (5), [CityNeeds](CityNeeds.md) (2), [BuildAdvice](BuildAdvice.md) (2), [Shipper](Shipper.md) (1), [Trade](Trade.md) (1), [Game](Game.md) (1), [BuildingManager](BuildingManager.md) (1), [BuildingType](BuildingType.md) (1)
 
 **Used by (69):** [AdviceValueOracle](AdviceValueOracle.md), [AlertsCheck](AlertsCheck.md), [AshbourneCheck](AshbourneCheck.md), [AskProceedsCheck](AskProceedsCheck.md), [AutoBuildCheck](AutoBuildCheck.md), [BuildAdvice](BuildAdvice.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [CementConcreteCheck](CementConcreteCheck.md), [CityNeeds](CityNeeds.md), [CoalMiningCheck](CoalMiningCheck.md), [CopperMiningCheck](CopperMiningCheck.md), [CopperRefiningCheck](CopperRefiningCheck.md), [DataSave](DataSave.md), [ElectrolyserCheck](ElectrolyserCheck.md), [EssentialWorksCheck](EssentialWorksCheck.md), [ForestryCheck](ForestryCheck.md), [Forms1900Check](Forms1900Check.md), [Freight](Freight.md), [Game](Game.md), [Haulage](Haulage.md), [HaulageCheck](HaulageCheck.md), [HeldQuotesCheck](HeldQuotesCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HomePowerCheck](HomePowerCheck.md), [HydroCheck](HydroCheck.md), [HydrogenSteelCheck](HydrogenSteelCheck.md), [LandManager](LandManager.md), [LicenceFees](LicenceFees.md), [LongPlaytest](LongPlaytest.md), [MaterialsCheck](MaterialsCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [MoneyAudit](MoneyAudit.md), [NewUnitCheck](NewUnitCheck.md), [OrderDoorCheck](OrderDoorCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [PlantFreightCheck](PlantFreightCheck.md), [PowerDispatchCheck](PowerDispatchCheck.md), [PowerDrawCheck](PowerDrawCheck.md), [PowerFloorCheck](PowerFloorCheck.md), [PowerPlanCheck](PowerPlanCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [PowerPriceCheck](PowerPriceCheck.md), [PowerView](PowerView.md), [PowerViewCheck](PowerViewCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [PriceLevelCheck](PriceLevelCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [QuarryingCheck](QuarryingCheck.md), [ReadPathCheck](ReadPathCheck.md), [ResearchCheck](ResearchCheck.md), [SaveFileCheck](SaveFileCheck.md), [SectorFlowCheck](SectorFlowCheck.md), [ServicesManager](ServicesManager.md), [ServicesScreen](ServicesScreen.md), [SimulationEngine](SimulationEngine.md), [SubstationCheck](SubstationCheck.md), [Substations](Substations.md), [SummaryScreen](SummaryScreen.md), [TownGridCheck](TownGridCheck.md), [TradeFoot](TradeFoot.md), [WaterCheck](WaterCheck.md), [WaterFirstCheck](WaterFirstCheck.md), [WaterPowerCheck](WaterPowerCheck.md), [WaterSettled](WaterSettled.md), [WaterStaffCheck](WaterStaffCheck.md), [WoodProductsCheck](WoodProductsCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md)
 
@@ -143,7 +143,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 23 | 1754 | **type** `public class UtilitiesHandler` |  |
+| 23 | 1758 | **type** `public class UtilitiesHandler` |  |
 
 ### WATER SUPPLY (lines 40-103)
 
@@ -235,7 +235,7 @@
 | 551 | 1 | `public void setGridCostSource(Supplier<Substations.Costs> source)` | Real city grid costs; a bare dispatch fixture without a city keeps its unconstrained wires. |
 | 556 | 1 | `public void setPlantCostSource(Supplier<PlantCosts> source)` | The standing plants' capital and repairs, read at each strike for the homes' tariff (PW8, plantCosts()); a bare fixture without a city has none. |
 
-### THE WATER'S POWER (PW1-W, 2026-11-23; Jerus's Q1 for power: "Market price") (lines 558-1776)
+### THE WATER'S POWER (PW1-W, 2026-11-23; Jerus's Q1 for power: "Market price") (lines 558-1780)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -360,5 +360,5 @@
 | 1628 | 5 | `public void updateJobFillRate(double[] fillRate)` |  |
 | 1638 | 101 | `public void printUtilitiesInfo()` | printers |
 | 1743 | 4 | `static { ... }` |  |
-| 1750 | 25 | `public void redenominate(double scale)` | The utilities' prices and this month's bills, in the new unit. |
+| 1750 | 29 | `public void redenominate(double scale)` | The utilities' prices and this month's bills, in the new unit. |
 

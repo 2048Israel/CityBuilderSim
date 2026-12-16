@@ -319,6 +319,19 @@ public final class PowerDispatch {
         public Row offering(double kw, double waterKwh) {
             return new Row(name, kind, kw, waterKwh, marginal, fuel, fuelPerKwh, upkeepPerKwh);
         }
+
+        /**
+         * The same row as it ran, its city money in a reformed unit (CUR1): its running cost a kWh and what it earned. Its kW, kWh, fuel
+         * and the world's upkeep are no city money. The next strike reads the last dispatch's rows (UtilitiesHandler.strikePower()).
+         */
+        public Row scaled(double scale) {
+            Row r = new Row(name, kind, kw, waterKwh, marginal * scale, fuel, fuelPerKwh, upkeepPerKwh);
+            System.arraycopy(gen, 0, r.gen, 0, gen.length);
+            r.kwh = kwh;
+            r.fuelUnits = fuelUnits;
+            r.earned = earned * scale;
+            return r;
+        }
     }
 
     /** What a month's dispatch came to. */

@@ -404,6 +404,21 @@ public final class Borrowing {
                 && now.monthlyInterest() <= shown.monthlyInterest() + PRESS_TOLERANCE * shown.faceValue() / 12;
     }
 
+    /** issue() for an ask whose amount the screen drafted (REV-CUR1 delta 4): nothing, and the inbox's one line, when it is of another money,
+     *  or when it is not the ask's own amount, a draft cleared or moved since the quote was drawn (delta 5). */
+    @Game.Gated
+    public static Booked issue(Game game, MoneyDraft sum, Ask ask, DebtQuote shown) {
+        if (!game.gate(sum)) return new Booked(false, false, null, REFORMED);
+        if (sum == null || sum.amount() != ask.amount()) {
+            game.moneyRefused();
+            return new Booked(false, false, null, REFORMED);
+        }
+        return issue(game, ask, shown);
+    }
+
+    /** What a refused draft says on the page; the inbox says it too. */
+    public static final String REFORMED = Inbox.REFORMED_TITLE + ".";
+
     /**
      * Books the ask as the player was shown it: the sale is struck again on the city as it is, and where it is not that quote to the last bit
      * - a month turned under it, or the city moved - today's is booked if it is within() the one shown, as a desk fills a limit, and otherwise

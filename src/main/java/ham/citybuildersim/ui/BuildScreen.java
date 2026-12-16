@@ -49,6 +49,9 @@ public final class BuildScreen {
     /** The window this screen draws into: its game, its root, its clearMenu(). */
     private final UserInterface ui;
 
+    /** The moneys' units (CUR1): the model keeps every foreign figure in its money's founding unit and a screen shows and reads them through this. */
+    private MoneyReform mr() { return ui.game.getMoneyReform(); }
+
     BuildScreen(UserInterface ui) {
         this.ui = ui;
         this.panel = new BuildPanel(ui, this);
@@ -585,9 +588,9 @@ public final class BuildScreen {
         return zones.size() == 1 ? ZoningScreen.zonePage(zones.get(0).sector()) : ZoningScreen.THE_GROUND;
     }
 
-    /** The shortcut's words: "Buy the best: North 3 · 0.0288 km² · US$12.1M ›" - the offer's place (0.7.69, spec-grid 2.5), its size and its listed price. */
-    static String bestLandWords(LandParcel p) {
-        return "Buy land · " + p.where() + " · " + LandMap.area(p.getKm2()) + " · " + usdPrice(p.getPriceUsd()) + " ›";
+    /** The shortcut's words: "Buy land · North 3 · 0.0288 km² · US$12.1M ›" - the offer's place (0.7.69, spec-grid 2.5), its size and its listed price. */
+    String bestLandWords(LandParcel p) {
+        return "Buy land · " + p.where() + " · " + LandMap.area(p.getKm2()) + " · " + usdPrice(mr().shownUsd(p.getPriceUsd())) + " ›";
     }
 
     /** ...and its tooltip: which offer, why it is the best, and what a short city's click opens. */
@@ -604,7 +607,7 @@ public final class BuildScreen {
             ui.landScreen.showLandFunding(ids);
             return;
         }
-        ui.game.buyLandParcels(ids);
+        ui.game.buyLandParcels(Kept.gesture(), ids);   // in the money of its gesture (REV-CUR1 delta 7, Game.Gated)
         after.run();
     }
 
@@ -848,7 +851,7 @@ public final class BuildScreen {
         steps.setAlignment(Pos.CENTER_LEFT);
         pave.onPress(() -> {
             if (paveQty <= 0) { paveQty = 1; reprice.run(); return; }
-            if (ui.game.paveRoads(paveQty)) {
+            if (ui.game.paveRoads(Kept.gesture(), paveQty)) {
                 paveQty = 0;
                 handleAllBuildingMenus(page, types);
             } else {
@@ -2265,7 +2268,7 @@ public final class BuildScreen {
     /** A suggestion's Build: placed, or paved. */
     private void placeSuggestion(BuildAdvice.Suggestion s) {
         if (!s.paving()) placeOrder(s.template(), s.count(), BuildAdvice.OVERVIEW, EnumSet.noneOf(BuildingType.class));
-        else if (ui.game.paveRoads(s.count())) showOverview();
+        else if (ui.game.paveRoads(Kept.gesture(), s.count())) showOverview();
     }
 
     /** The one line: whose job the city's works are. */
@@ -4545,7 +4548,7 @@ public final class BuildScreen {
             build.show(orderPress(v, n, template));
             List<javafx.scene.Node> kids = new ArrayList<>(List.of(count, build));
             LandParcel best = v.kind() == BuildCard.VerdictKind.NO_LAND ? ui.game.bestOffer(Game.LandNeed.room()) : null;
-            if (best != null) kids.add(bestLandButton(best, "Buy " + best.where(), LandMap.area(best.getKm2()) + " · " + usdPrice(best.getPriceUsd()), this::again));
+            if (best != null) kids.add(bestLandButton(best, "Buy " + best.where(), LandMap.area(best.getKm2()) + " · " + usdPrice(mr().shownUsd(best.getPriceUsd())), this::again));
             if (!row.getChildren().equals(kids)) row.getChildren().setAll(kids);
             String[] said = quoteVerdict(v, template);
             // The city's rebate is the tax coming home (revised 0.7.19; EconomyManager, THE REBATES ON A NEW HOME, AND THE CITY'S): the
@@ -5336,9 +5339,11 @@ public final class BuildScreen {
 
     /**
      * One purchase, as the receipt shows it: what and how many, what it cost
-     * all in, the sales tax in that, and when.
+     * all in, the sales tax in that, and when; and the unit of the city's money
+     * it was paid in (Denomination.getUnit()), so a receipt from before a
+     * reform reads in today's money, not ten times too high (REV-CUR1 delta 8, 4).
      */
-    record Receipt(int serial, String name, long quantity, double total, double salesTax, int month) { }
+    record Receipt(int serial, String name, long quantity, double total, double salesTax, int month, double unit) { }
 
     /** How many purchases the receipt keeps. */
     static final int RECEIPTS = 5;
@@ -5366,7 +5371,7 @@ public final class BuildScreen {
         int serial = ui.game.getReceiptSerial();
         if (!receipts.isEmpty() && receipts.peekFirst().serial() == serial) return;
         receipts.addFirst(new Receipt(serial, ui.game.getBuildingName(), ui.game.getBuildQuantity(),
-                ui.game.getTotalBuildingCost(), quote.salesTax, ui.game.getMonth()));
+                ui.game.getTotalBuildingCost(), quote.salesTax, ui.game.getMonth(), ui.game.getDenomination().getUnit()));
         while (receipts.size() > RECEIPTS) receipts.removeLast();
     }
 
@@ -5420,12 +5425,23 @@ public final class BuildScreen {
             card.getChildren().add(Kept.scope(r.serial(), () -> {
                 Label what = Kept.label(formatter.format(r.quantity()) + " \u00d7  " + r.name());
                 what.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: " + Palette.GOOD + ";");
-                Label paid = receiptLine(paid(r.total(), r.quantity()) + "  with " + paid(r.salesTax(), r.quantity()) + " sales tax",
-                        CityCalendar.format(r.month()));
+                Label paid = receiptLine(paidWords(r), CityCalendar.format(r.month()));
                 return Kept.column(0, what, paid);
             }));
         }
         return card;
+    }
+
+    /** What a purchase cost and the tax in it, in today's money: a receipt paid before a reform is scaled by the units between. */
+    double[] paidToday(Receipt r) {
+        double toToday = r.unit() / ui.game.getDenomination().getUnit();
+        return new double[] {r.total() * toToday, r.salesTax() * toToday};
+    }
+
+    /** ...as the receipt card says it. */
+    String paidWords(Receipt r) {
+        double[] p = paidToday(r);
+        return paid(p[0], r.quantity()) + "  with " + paid(p[1], r.quantity()) + " sales tax";
     }
 
     Label receiptLine(String label, String value) {
@@ -5675,12 +5691,12 @@ public final class BuildScreen {
     }
 
     /** The no-deposit page's Buy: "Buy the cheapest: East 7 · 1 iron site, 12.8 Mt for US$6.16M" (or oil sites, 0.7.62) - its sites and, since 0.7.64, its tonnes: the whole of every field centred in it; "the cheapest" since 0.7.64 ("the best" was the most sites a dollar). */
-    static String noDepositWords(LandParcel p, Resource site) {
+    String noDepositWords(LandParcel p, Resource site) {
         Resource r = site == null ? Resource.IRON : site;
         int sites = p.getSites(r);
         String word = BuildCard.depositWord(r);
         return "Buy the cheapest: " + p.where() + " · " + sites + " " + word + (sites == 1 ? " site, " : " sites, ")
-                + LandMap.tonnes(p.getAmount(r)) + " for " + usdPrice(p.getPriceUsd());
+                + LandMap.tonnes(p.getAmount(r)) + " for " + usdPrice(mr().shownUsd(p.getPriceUsd()));
     }
 
     /**
@@ -5724,7 +5740,7 @@ public final class BuildScreen {
                     ? "No offer standing reaches the sea."
                     : String.format("Cheapest with sea: %s, %s of sea for %s",
                             coast.where(), LandManager.areaWords(LandManager.sqFt(coast.getKm2(CityLand.SEA))),
-                            usdPrice(coast.getPriceUsd())));
+                            usdPrice(mr().shownUsd(coast.getPriceUsd()))));
             cheapest.setStyle("-fx-font-family: " + Palette.mono() + "; -fx-padding: 6 0 0 0;");
 
             HBox toLand = doorPill("Go to the Land Office", Icons.LAND, Palette.BUILDING, () -> ui.landScreen.showLandMenu());
@@ -5745,7 +5761,7 @@ public final class BuildScreen {
             // The Build shortcut (0.7.61, star 14): the cheapest offer with sea, then back to the order.
             if (coast != null) {
                 shown.add(Kept.scope("buy", () -> bestLandButton(coast, "Buy the cheapest with sea: " + coast.where() + " for "
-                                + usdPrice(coast.getPriceUsd()), LandManager.areaWords(LandManager.sqFt(coast.getKm2(CityLand.SEA)))
+                                + usdPrice(mr().shownUsd(coast.getPriceUsd())), LandManager.areaWords(LandManager.sqFt(coast.getKm2(CityLand.SEA)))
                                 + (port ? " of sea for the quay" : " of sea for the plant to draw"),
                         () -> handleAllBuildingMenus(menuTitle, categories))));
             }
@@ -6038,8 +6054,8 @@ public final class BuildScreen {
     }
 
     /** The no-land page's Buy: "Buy the best: 3.4 km² for US$12.1M" (spec-land 2.8). */
-    static String noLandWords(LandParcel p) {
-        return "Buy the best: " + LandMap.area(p.getKm2()) + " for " + usdPrice(p.getPriceUsd());
+    String noLandWords(LandParcel p) {
+        return "Buy the best: " + LandMap.area(p.getKm2()) + " for " + usdPrice(mr().shownUsd(p.getPriceUsd()));
     }
 
     /** ...and what it is: bare ground that covers the shortfall, the ore left to the deposit's own page (batch J1c) - or, with no bare offer big enough, the best value, and buy again. */
@@ -6190,6 +6206,10 @@ public final class BuildScreen {
     private boolean goAhead(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, String paper, Runnable then,
                             java.util.function.Supplier<Placed> placing) {
         Placed p = placing.get();
+        if (p == null) {   // refused: pressed in a money a reform has gone from (REV-CUR1 delta 6, B); the inbox says so
+            showBuildFunding(new java.util.LinkedHashMap<>(run), from);
+            return false;
+        }
         if (!p.built().isEmpty()) ui.sound.play(Sound.Effect.PLACED);    // (SND1) an order placed, or a run's first ones before a refusal
         if (p.stop() == Game.BuildResult.SUCCESS) {
             then.run();
@@ -6226,7 +6246,7 @@ public final class BuildScreen {
             long n = e.getValue();
             // The quote it will be charged on, for the receipt's sales tax (see noteReceipt).
             Game.BuildQuote quote = ui.game.quoteBuild(t, n);
-            Game.BuildResult result = ui.game.buildStack(t, n, false);
+            Game.BuildResult result = ui.game.buildStack(Kept.gesture(), t, n, false);   // its gesture's money (Game.Gated)
             if (result != Game.BuildResult.SUCCESS) return new Placed(built, left, result);
             noteReceipt(quote);
             if (from.cards()) orderQty.remove(t.getName());
@@ -6307,9 +6327,9 @@ public final class BuildScreen {
         GapFunding.Quote noteQ = GapFunding.paper(g, GapFunding.Way.BILL, gap, fundBillMonths, cap);
         DebtQuote bond = bondQ.paper(), note = noteQ.paper();
         String bondName = GapFunding.name(GapFunding.Way.BOND, fundBondYears), noteName = GapFunding.name(GapFunding.Way.BILL, fundBillMonths);
-        // Each quotes its paper again, identically, at the same cap, and books it.
-        Runnable bookBond = () -> GapFunding.issue(g, bondQ, cap);
-        Runnable bookNote = () -> GapFunding.issue(g, noteQ, cap);
+        // Each quotes its paper again, identically, at the same cap, and books it, as its press took it (Kept, THE PRESS: a press before a reform raises nothing).
+        Runnable bookBond = () -> GapFunding.issue(g, bondQ.pressedIn(Kept.press()), cap);
+        Runnable bookNote = () -> GapFunding.issue(g, noteQ.pressedIn(Kept.press()), cap);
         List<RunOffer> out = new ArrayList<>();
         out.add(new RunOffer(bondName, bond,
                 pct2(bond.marketRate()) + " yield  ·  " + pct2(bond.couponRate()) + " coupon  ·  " + money(bondQ.monthly()) + " a month",
@@ -6317,10 +6337,7 @@ public final class BuildScreen {
                 String.format("Paid over %d years: the coupon every month, then the whole %s at the end.",
                         bond.duration(), money(bond.faceValue())),
                 new Pieces.Press(Pieces.Look.GO, w.button(), "issues the " + bondName + ", then builds"),
-                bookBond, () -> {
-                    bookBond.run();
-                    goAhead(run, from, bondName);
-                }, GapFunding.Way.BOND, fundBondYears));
+                bookBond, () -> GapFunding.issueThen(g, bondQ.pressedIn(Kept.press()), cap, () -> goAhead(run, from, bondName)), GapFunding.Way.BOND, fundBondYears));
         out.add(new RunOffer(noteName, note,
                 pct2(note.marketRate()) + " a year, taken as a discount  ·  " + money(noteQ.monthly()) + " a month, paid when it falls due",
                 rateColour(note, g.getDebtManager()),
@@ -6329,10 +6346,7 @@ public final class BuildScreen {
                                 : "Falls due in %d months: the whole %s at once, refinanced then by the treasury's rollover.",
                         note.duration(), money(note.faceValue())),
                 new Pieces.Press(Pieces.Look.GO, w.button(), "issues the " + noteName + ", then builds"),
-                bookNote, () -> {
-                    bookNote.run();
-                    goAhead(run, from, noteName);
-                }, GapFunding.Way.BILL, fundBillMonths));
+                bookNote, () -> GapFunding.issueThen(g, noteQ.pressedIn(Kept.press()), cap, () -> goAhead(run, from, noteName)), GapFunding.Way.BILL, fundBillMonths));
         return out;
     }
 
@@ -6347,9 +6361,10 @@ public final class BuildScreen {
      * draws - the run's pages, the refusals and the fell-short card - outside it. Nothing is issued, so the overdraft is drawn at the
      * month's turn, as every overdraft is.
      */
-    boolean placeOnOverdraft(java.util.Map<BuildingsTemplate, Long> run, RunFrom from) {
+    boolean placeOnOverdraft(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, int epoch) {
+        // In the money of its press (REV-CUR1 delta 6, B): one taken before a reform places nothing (null), and the page is drawn again.
         return goAhead(run, from, GapFunding.name(GapFunding.Way.OVERDRAFT, 0), () -> handleAllBuildingMenus(from.title(), from.categories()),
-                () -> ui.game.onTheOverdraft(runWords(run).invoice(), () -> placeInTurn(run, from)));
+                () -> ui.game.onTheOverdraft(epoch, runWords(run).invoice(), () -> placeInTurn(run, from), null));
     }
 
     /** What "Only what the cash covers" says (UX16): "Build 3 of 5 · $X, nothing borrowed" for one order, "Build 2 orders · $X, nothing borrowed" for several; null when the cash covers none of the run. */
@@ -6415,13 +6430,14 @@ public final class BuildScreen {
 
     /** The funding page's overdraft card (UX16): what the run adds to it, the room left under the central bank's ceiling, its rate and a month's cost, and its button - the run on the overdraft, or why it cannot go. */
     private VBox overdraftCard(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, RunWords w, GapFunding.Quote q) {
+        int drawn = ui.game.moneyEpoch();   // the card's figures: the press hands the model the older of this and its own (REV-CUR1 delta 6, B)
         boolean covers = q.covers();
         Pieces.Press press = covers ? new Pieces.Press(Pieces.Look.GO, w.button(), "builds on the overdraft")
                 : q.room() > 0 ? new Pieces.Press(Pieces.Look.HELD, "Short of room by " + money(q.gap() - q.room()),
                         "the central bank's ceiling leaves " + money(q.room()))
                 : new Pieces.Press(Pieces.Look.HELD, "The central bank advances no more", "its ceiling is reached");
         Pieces.ActionButton go = actionButton(Icons.BUILD, Palette.BUILDING, ACTION_TALL, press,
-                covers ? () -> placeOnOverdraft(run, from) : null);
+                covers ? () -> placeOnOverdraft(run, from, Kept.pressedIn(drawn)) : null);
         List<String[]> lines = List.of(
                 new String[] {"Adds to the overdraft", money(q.gap()), Palette.TEXT_BODY},
                 new String[] {"Room left under the central bank's ceiling", money(q.room()), covers ? Palette.TEXT_BODY : Palette.BAD});
@@ -6640,6 +6656,7 @@ public final class BuildScreen {
 
             // Under the cards, what is not paper: the run cut to what the cash covers, and the borrow screen with the gap filled in (UX16).
             page.getChildren().add(Kept.scope("more", () -> {
+                int drawn = ui.game.moneyEpoch();   // the gap is this draw's money (REV-CUR1 delta 4, 3)
                 java.util.LinkedHashMap<BuildingsTemplate, Long> covered = ui.game.buildRunCovered(w.funded());
                 String words = coveredWords(w.funded(), covered);
                 Pieces.Press press = words == null
@@ -6650,7 +6667,7 @@ public final class BuildScreen {
                 HBox.setHgrow(cashOnly, Priority.ALWAYS);
                 cashOnly.setMaxWidth(Double.MAX_VALUE);
                 HBox more = Kept.row(Palette.GAP_LOOSE, cashOnly, doorPill("More ways to borrow", Icons.FINANCES, Palette.MONEY,
-                        () -> ui.openBorrowFor(GapFunding.moreAsk(ui.game, w.gap(), fundBondYears, fundingCap()))));
+                        () -> ui.openBorrowFor(GapFunding.moreAsk(ui.game, w.gap(), fundBondYears, fundingCap()), drawn)));
                 more.setAlignment(Pos.CENTER_LEFT);
                 more.setMaxWidth(Double.MAX_VALUE);
                 return more;

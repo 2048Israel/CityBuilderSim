@@ -18,6 +18,19 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.344 — CUR1, the moneys reform themselves — 2026-12-13, ready, see docs/queue/CUR1-notes.md
+Every 150 years from the founding (January 2050 for a 1900 city), every money whose prices have risen tenfold or more drops the
+whole powers of ten of the rise: the city's own (the reform button's reformCurrency, in one step), the US dollar and every nation's
+money, so prices read again as they did at the founding. A Settings switch ("Moneys reform themselves", on, kept with the city) and
+one inbox notice; the button and its preview unchanged. A nation's money past a thousand times between dates drops early, silently
+(Historical: ZWN 17 zeros from 2006, VES 14, TRY, GHS and 26 more, as they really did). Units only: one city played with the reform
+and without agrees to a billionth through the year after the date (LongPlaytest's twins), and the 80 passes. Fixed on the way, in
+any reform: figures left in the old money (the transit fare, gold's mint price, the homes' power tariff, the treasury's close and
+advances, the smallest issue's floor, logs, reports and pages); a press or a draft from before a reform is refused or reset with one
+line, never spent in the new money; and decisions that turned on a rounding residue (the bank's buyback, a bond sold whole, a sale's
+cents, the share book's one price, a household's leftover budget) now measure it against its source, so a reform changes none.
+Cost at the gate: on box: month 12.43 yardsticks (main 13.44, -7.5%), -9.7% at matched load (main scaled to 13.77, the yardstick 6.60 ms against 6.12), 82.0 ms (main 82.2, -0.2%), at 2651661 people, 25 sectors, 823 home-market rows; 310 harnesses, 28.4 s a harness (main 27.3, +4.1%), 8801 s summed, 2496 s wall.
+
 ### 0.9.343 — HHS2, Food help and net worth in Household money — 2026-12-15, ready, see docs/queue/HHS2-notes.md
 People > Household money counts each household’s paid food voucher in
 Left over and Months of cover. Food help has its own line, separate from

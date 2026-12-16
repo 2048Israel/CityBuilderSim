@@ -673,6 +673,11 @@ public class DataSave implements Cloneable {
     //settings
     private boolean reports = true;
     private boolean graphs = true;
+    /** Whether the moneys reform themselves (CUR1, Settings); null, a save from before it, is on. */
+    private Boolean moneysReform;
+
+    public void setMoneysReform(boolean on) { this.moneysReform = on; }
+    public Boolean getMoneysReform()        { return moneysReform; }
 
     /*
      * THE RECORDING'S SWITCH AND ID (TR1, 2026-10-31).
@@ -2438,6 +2443,16 @@ public class DataSave implements Cloneable {
     public double[] getDenomination()           { return denomination; }
 
     /**
+     * The zeros each foreign money has dropped since the founding (CUR1,
+     * MoneyReform): carried, because a rate cannot say what unit it is shown
+     * in. Absent (null), a save from before it, is a world in founding units.
+     */
+    private java.util.Map<String, Integer> moneyZeros;
+
+    public void setMoneyZeros(java.util.Map<String, Integer> zeros) { this.moneyZeros = zeros; }
+    public java.util.Map<String, Integer> getMoneyZeros()           { return moneyZeros; }
+
+    /**
      * The policy rate. A decision, not a derivation - so it has to be carried.
      *
      * BOXED SINCE 0.7.0, so that absent and zero are different answers. It was
@@ -2755,6 +2770,17 @@ public class DataSave implements Cloneable {
     public double getCaptiveShare()         { return captiveShare; }
     public void setFuelPerJourney(double v) { this.fuelPerJourney = v; }
     public double getFuelPerJourney()       { return fuelPerJourney; }
+
+    /**
+     * The fare dial the network was last told (REV-CUR1 12), in today's unit: an edit since
+     * the press is the player's policy, which reaches the riders at the month's 6d, so a
+     * reloaded city's riders read the dial the live city's read. Null, a save from before
+     * it, is told the policy's dial, as before.
+     */
+    private Double appliedFare;
+
+    public void setAppliedFare(Double v) { this.appliedFare = v; }
+    public Double getAppliedFare()       { return appliedFare; }
 
     /**
      * ...and the drivers' fuel as 6d drew it (0.7.62, batch K): the bill, the

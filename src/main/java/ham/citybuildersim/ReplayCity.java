@@ -124,7 +124,8 @@ public final class ReplayCity {
         if (failure != null) return failure;
         game.replayWriteAuthority(recording.folder());
         shownCheckpoint = game.savedTimeline();
-        HistorySave accepted = historyAt(month);
+        // The accepted recording history is in the recorded checkpoint's money unit.
+        HistorySave accepted = historyAt(month).inUnit(game.getDenomination().getUnit());
         game.replayHistory(accepted, month, graphSourceHash);
         shown = month;
         whole = true;
@@ -209,7 +210,7 @@ public final class ReplayCity {
 
     /** Puts the history at {@code month} in the copy's charts: what a quick step leaves to its caller, because the cut is a copy of the whole history. */
     public void showHistoryAt(int month) {
-        if (game != null) game.replayHistory(historyAt(month), month);
+        if (game != null) game.replayHistory(historyAt(month).inUnit(game.getDenomination().getUnit()), month);
     }
 
     /** The recorded month nearest {@code month} (the earlier of two equally near), or -1 for a recording with none: a month the recorder could not keep is a gap. */

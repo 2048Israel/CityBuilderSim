@@ -1,6 +1,7 @@
 package ham.citybuildersim;
 
 import ham.citybuildersim.GapFunding.Way;
+import ham.citybuildersim.ui.BorrowBench;
 import ham.citybuildersim.ui.FollowBench;
 import ham.citybuildersim.ui.FrameBench;
 import ham.citybuildersim.ui.FundingBench;
@@ -11,6 +12,7 @@ import ham.citybuildersim.ui.Pieces;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,6 +52,11 @@ import java.util.regex.Pattern;
  *   8. The line under each paper card (WGB1, Jerus's borrowing screenshots of 2026-12-14): the stop set against the same paper at the
  *      same term with nothing asked - Borrow's fair yield for the term at no face, to the bit - so the points it lays on the ask are the
  *      ask's and not the term's; it says when a shorter term is the saving, or when to ask for less, and its colour is the ask's cost.
+ *   9. A press drawn before a reform and let go after it (REV-CUR1 delta 4, 1 and 2): Build's, the land office's and the map's bond and
+ *      bill issue nothing and place nothing, the pair refused together, and the inbox says why; "More ways to borrow" carries no ask.
+ *  10. THE PRESS SWEEP (REV-CUR1 delta 5): each funding press - Build's and the office's paper cards, the vault's dollar loans, the map's
+ *      bond and its note's chip - held across a reform, the mouse alone, Space under the hand, an arrow and Space, books nothing, places
+ *      nothing and tells; the map's own controls (Select every offer, Fit, Back, All the ways to pay) and More ways work after a reform.
  */
 public final class FundingPageCheck {
 
@@ -124,6 +131,8 @@ public final class FundingPageCheck {
         section("6", FundingPageCheck::more);
         section("7", FundingPageCheck::audit);
         section("8", FundingPageCheck::askLine);
+        section("9", FundingPageCheck::reformed);
+        section("10", FundingPageCheck::sweep);
         out.printf("%nFundingPageCheck: %d assertions, %d failed%n", asserted, fails);
         System.exit(fails == 0 ? 0 : 1);
     }
@@ -196,6 +205,8 @@ public final class FundingPageCheck {
         abstract DebtQuote old(Way way) throws Exception;
         /** Whether another short order is refused, nothing booked. */
         abstract boolean refusesAnother() throws Exception;
+        /** What the card of that way runs when pressed, as the page works it out now; on the land page, `map` the map's card's (REV-CUR1 delta 4). */
+        abstract Runnable action(Way way, boolean map) throws Exception;
 
         /** Whether the page's funding is on show: Build's page is a screen of its own. */
         boolean onPage() throws Exception { return b.screen().equals(screen); }
@@ -225,6 +236,7 @@ public final class FundingPageCheck {
         @Override int[] terms() throws Exception { return b.buildTerms(); }
         @Override Way unfolded() throws Exception { return b.buildOpen(); }
         @Override GapFunding.Quote overdraft() throws Exception { return b.buildOverdraft(run); }
+        @Override Runnable action(Way way, boolean map) throws Exception { return b.buildAction(run, house, way); }
         @Override long placed() { return built(g, house); }
         @Override long total() { return ORDER; }
         @Override DebtQuote old(Way way) throws Exception {
@@ -245,7 +257,15 @@ public final class FundingPageCheck {
 
         LandPage(Win w, List<Integer> ids) {
             super(w, "the land office's page", "showLandMenu");
-            this.ids = ids;
+            this.ids = new java.util.ArrayList<>(ids);
+        }
+
+        /** The plots again where a fresh press of the sweep bought any (REV-CUR1 delta 7, 9: the press after a reform buys): the next ones offered. */
+        void fresh() {
+            if (ids.stream().noneMatch(id -> bought(g, id))) return;
+            List<Integer> next = g.nextLandParcels(ids.size());
+            ids.clear();
+            ids.addAll(next);
         }
 
         /** The funding unfolds in the land office (UX21 S7b: it was a screen of its own): the office on show with these plots' funding open on it. */
@@ -258,6 +278,7 @@ public final class FundingPageCheck {
         @Override int[] terms() throws Exception { return b.landTerms(); }
         @Override Way unfolded() throws Exception { return b.landOpen(); }
         @Override GapFunding.Quote overdraft() throws Exception { return b.landOverdraft(ids); }
+        @Override Runnable action(Way way, boolean map) throws Exception { return b.landAction(ids, way, map); }
         @Override long placed() { return ids.stream().filter(id -> bought(g, id)).count(); }
         @Override long total() { return ids.size(); }
         @Override DebtQuote old(Way way) {
@@ -861,6 +882,298 @@ public final class FundingPageCheck {
         check("dollar paper, with no auction to ask nothing of: the rate alone, in the rate's colour",
                 bond.creditImpact(DebtQuote.Baseline.NONE).equals("Market rate: 8.54%") && bond.creditImpact(null).equals("Market rate: 8.54%")
                         && "tone".equals(Pieces.askColour(bond, Double.NaN, "tone")));
+        return null;
+    }
+
+    /* ----- 9. a press drawn before a reform (REV-CUR1 delta 4, 1 and 2) ----- */
+
+    /** A reform of a hundred to one, the page drawn again after it, as the month's draw draws it. */
+    static void reform(Page p) throws Exception { p.b.change(() -> p.g.reformCurrencyForTest(100)); }
+
+    static boolean refusedIn(Game g) { return g.getInbox().live(Inbox.MONEY_REFUSED) != null; }
+
+    static Void reformed() throws Exception {
+        out.println("--- 9. a press drawn before a reform and let go after it issues nothing and places nothing; More ways carries no ask ---");
+        for (boolean land : new boolean[] {false, true}) {
+            for (Way way : List.of(Way.BOND, Way.BILL)) {
+                for (boolean map : land ? new boolean[] {false, true} : new boolean[] {false}) {
+                    Page p = page(land, "fp-reform-" + way + (land ? (map ? "-map" : "-land") : "-build"), .5);
+                    try {
+                        String on = p.name + (map ? ", the map's card" : "") + ", the " + way.name().toLowerCase(java.util.Locale.ROOT) + ": ";
+                        p.opens();
+                        Runnable press = p.action(way, map);
+                        check(on + "fixture: the card's press is drawn, its button live", press != null && !p.b.buttons().get(pressOf(way).ordinal()).held());
+                        if (press == null) continue;
+                        reform(p);
+                        // The city can pay outright now, so only the pair's refusal holds the order back, not the cash.
+                        p.b.change(() -> p.g.setCashForTest(p.g.getCash() + 2 * p.invoice()));
+                        check(on + "fixture: after the reform the city has the cash for the order itself", p.gap() <= 0);
+                        GapFundingCheck.Books before = p.w.books();
+                        long was = p.placed();
+                        p.b.letGo(press);
+                        check(on + "let go after the reform, it issues nothing in the old money: the books as they were", p.w.books().same(before));
+                        check(on + "...and places nothing, the pair refused together", p.placed() == was);
+                        check(on + "...and the inbox says the money was reformed", refusedIn(p.g));
+                    } finally {
+                        p.close();
+                    }
+                }
+            }
+        }
+        // The land office's dollar loans, paid from the vault: the dollar gap as drawn.
+        for (boolean bond : new boolean[] {true, false}) {
+            LandPage p = (LandPage) page(true, "fp-reform-vault-" + (bond ? "bond" : "note"), .5);
+            try {
+                String on = p.name + ", the vault's dollar " + (bond ? "bond" : "note") + ": ";
+                p.b.change(() -> {
+                    p.g.setLandPaidFromVault(true);
+                    for (int i = 0; i < 16; i++) p.g.sellForeignCurrency(1e30);
+                });
+                p.opens();
+                Runnable press = p.b.landDollarAction(p.ids, bond);
+                check(on + "fixture: the vault is short of the plots and the window abroad is open, so the loan is offered", press != null);
+                if (press == null) continue;
+                reform(p);
+                GapFundingCheck.Books before = p.w.books();
+                long was = p.placed();
+                p.b.letGo(press);
+                check(on + "let go after the reform, it issues nothing and buys nothing", p.w.books().same(before) && p.placed() == was);
+                check(on + "...and the inbox says the money was reformed", refusedIn(p.g));
+            } finally {
+                p.close();
+            }
+        }
+        bothPages("fp-reform-more", .5, p -> {
+            String on = p.name + ", More ways to borrow: ";
+            p.opens();
+            Runnable door = p.b.doorAction("More ways to borrow");
+            check(on + "fixture: the door is drawn", door != null);
+            if (door == null) return;
+            reform(p);
+            p.b.letGo(door);
+            Borrowing.Ask ask = p.b.borrowAsk();
+            check(on + "let go after the reform, it shows Finances' Borrow page", p.b.financesPage().equals("Borrow / At home"));
+            if (p instanceof LandPage) {
+                // The land office reads its gap at the press, in the money of the press.
+                Borrowing.Ask want = GapFunding.moreAsk(p.g, p.gap(), p.terms()[slot(Way.BOND)], p.cap());
+                check(on + "...the office reads the gap at the press: the ask is today's (" + ask.amount() + "), nothing refused", ask.equals(want) && !refusedIn(p.g));
+            } else {
+                check(on + "...Build's gap was drawn before the reform: no ask in the old money (" + ask.amount() + ")", ask.amount() == 0);
+                check(on + "...and the inbox says the money was reformed", refusedIn(p.g));
+            }
+        });
+        return null;
+    }
+
+    /* ----- 10. the press sweep on the funding pages, and the map's own controls (REV-CUR1 delta 5) ----- */
+
+    static String words(BorrowBench.Hold way) {
+        return switch (way) {
+            case MOUSE -> "the mouse alone";
+            case SPACE -> "Space pressed under the hand";
+            case KEYS -> "an arrow let go mid-hold, then Space";
+            case SECOND -> "Space, then the other button clicked mid-hold";
+            case RIGHT -> "the other button alone, held";
+        };
+    }
+
+    /** The order short again, by half: what the reform before left covered or not, the page opened afresh in today's money. */
+    static void shortAgain(Page p) throws Exception {
+        if (p instanceof LandPage l) {
+            l.fresh();
+            p.b.change(() -> p.g.setCashForTest(p.g.landPriceLocal(l.ids) * .5));
+        }
+        else p.b.on(() -> GapFundingCheck.shortOf(p.g, ((BuildPage) p).run, .5));
+        p.g.getInbox().reset();
+        p.opens();
+    }
+
+    /** The order short again (shortAgain()), and the words of `way`'s button: a paper card's, or the overdraft's with its room set to hold the order. */
+    static String buttonOf(Page p, Way way) throws Exception {
+        shortAgain(p);
+        if (way != Way.OVERDRAFT) return cardOf(p.cards(), way).button();
+        roomFor(p, p.invoice());
+        p.opens();
+        return p.b.buttons().get(Press.OVERDRAFT.ordinal()).main();
+    }
+
+    /**
+     * One press of the sweep held across a reform and let go: it books nothing, places nothing, and the inbox says the money was reformed;
+     * then the control, found again by `afresh` on the page as it stands, takes a fresh press (REV-CUR1 delta 6: it works normally after).
+     */
+    static void heldRefused(String on, Page p, BorrowBench.Hold way, java.util.function.Predicate<javafx.scene.Node> which, java.util.function.LongSupplier placed,
+            java.util.concurrent.Callable<java.util.function.Predicate<javafx.scene.Node>> afresh) throws Exception {
+        // The reform lands under the hand: one zero off, its own lines cleared (the window says it was reformed as it draws it), the books read as it left them.
+        GapFundingCheck.Books[] mid = {null};
+        long was = placed.getAsLong();
+        boolean[] toldHeld = {false};
+        int[] held = p.b.hold(way, which, () -> {
+            p.g.reformCurrencyForTest(10);
+            p.g.getInbox().reset();
+            mid[0] = GapFundingCheck.Books.of(p.g);
+        }, () -> toldHeld[0] = refusedIn(p.g));
+        check(on + "fixture: held while a reform landed", held != null && held[1] > held[0]);
+        if (held == null) return;
+        check(on + "its release issues nothing in the old money: the books as the reform left them", mid[0] != null && p.w.books().same(mid[0]));
+        check(on + "...and places nothing", placed.getAsLong() == was);
+        check(on + "...and the inbox said so while the hand was still down", toldHeld[0]);
+        check(on + "...and the inbox says the money was reformed", refusedIn(p.g));
+        java.util.function.Predicate<javafx.scene.Node> again = afresh.call();
+        // ...and does its work: a press, a release and a click reaching a dead handler would pass, so the books or the purchase must move (REV-CUR1 delta 7, 9).
+        long before = placed.getAsLong();
+        GapFundingCheck.Books pre = GapFundingCheck.Books.of(p.g);
+        Boolean passes = again == null ? null : p.b.passes(again);
+        boolean clicked = Boolean.TRUE.equals(passes) && p.b.click(again);   // passes() takes the events where they land, so nothing runs: then a real click
+        boolean worked = placed.getAsLong() > before || !GapFundingCheck.Books.of(p.g).same(pre);
+        check(on + "...and afterwards a fresh press on it issues or buys in the new money (" + passes + ", " + clicked + ", placed " + before + " then " + placed.getAsLong() + ")",
+                clicked && worked);
+    }
+
+    /**
+     * Build's "Buy land" (REV-CUR1 delta 7, 1): a label that hears either button; held with the other alone across a reform, its
+     * release bought the plot the page drew again. The press's epoch is taken as it went down, whichever button: the buy is refused.
+     */
+    static void bestOffer() throws Exception {
+        for (BorrowBench.Hold hold : List.of(BorrowBench.Hold.MOUSE, BorrowBench.Hold.RIGHT)) {
+            BuildPage p = (BuildPage) page(false, "fp-sweep-best-" + hold, .5);
+            try {
+                String on = "Build's \"Buy land\", " + words(hold) + ": ";
+                p.b.change(() -> p.g.setCashForTest(Math.max(p.g.getCash(), 1e12)));
+                p.g.getInbox().reset();
+                p.b.buildIdle(p.house);
+                java.util.function.Predicate<javafx.scene.Node> best = FundingBench.chipSays("Buy land · ");
+                heldRefused(on, p, hold, best, () -> (long) p.g.getLandManager().getOwnedSqFt(), () -> {
+                    p.b.buildIdle(p.house);
+                    return best;
+                });
+            } finally {
+                p.close();
+            }
+        }
+    }
+
+    static Void sweep() throws Exception {
+        out.println("--- 10. the press sweep: each funding press held across a reform - the mouse alone, Space under the hand, an arrow and Space,"
+                + " the other button mid-hold - refuses, tells, books nothing, and takes a fresh press after; the map's own controls work after one ---");
+        // Build's and the office's paper cards, held through their real buttons.
+        for (boolean land : new boolean[] {false, true}) {
+            for (Way way : List.of(Way.BOND, Way.BILL, Way.OVERDRAFT)) {
+                Page p = page(land, "fp-sweep-" + way + (land ? "-land" : "-build"), .5);
+                try {
+                    for (BorrowBench.Hold hold : BorrowBench.Hold.CROSSING) {
+                        String on = p.name + ", the " + way.name().toLowerCase(java.util.Locale.ROOT) + "'s card, " + words(hold) + ": ";
+                        heldRefused(on, p, hold, FundingBench.paper(buttonOf(p, way)), p::placed, () -> FundingBench.paper(buttonOf(p, way)));
+                    }
+                } finally {
+                    p.close();
+                }
+            }
+        }
+        // The office's dollar bond and note, paid from the vault.
+        for (boolean bond : new boolean[] {true, false}) {
+            LandPage p = (LandPage) page(true, "fp-sweep-vault-" + (bond ? "bond" : "note"), .5);
+            try {
+                p.b.change(() -> {
+                    p.g.setLandPaidFromVault(true);
+                    for (int i = 0; i < 16; i++) p.g.sellForeignCurrency(1e30);
+                });
+                for (BorrowBench.Hold hold : BorrowBench.Hold.CROSSING) {
+                    String on = p.name + ", the vault's dollar " + (bond ? "bond" : "note") + ", " + words(hold) + ": ";
+                    shortAgain(p);   // the plots and the cash again: the fresh press of the way before bought the last
+                    String says = null;
+                    for (FundingBench.Card c : p.cards()) if (c.way() == null && c.name().contains(bond ? "dollar bond" : "dollar note")) says = c.button();
+                    check(on + "fixture: the loan is offered", says != null);
+                    if (says != null) heldRefused(on, p, hold, FundingBench.paper(says), p::placed, () -> {
+                        p.opens();
+                        for (FundingBench.Card c : p.cards()) if (c.way() == null && c.name().contains(bond ? "dollar bond" : "dollar note")) return FundingBench.paper(c.button());
+                        return null;
+                    });
+                }
+            } finally {
+                p.close();
+            }
+        }
+        // The map's card: its bond's button and its note's chip, each the real node (REV-CUR1 delta 5, 5: the chip told nothing).
+        for (boolean note : new boolean[] {false, true}) {
+            LandPage p = (LandPage) page(true, "fp-sweep-map-" + (note ? "note" : "bond"), .5);
+            try {
+                for (BorrowBench.Hold hold : note ? List.of(BorrowBench.Hold.values()) : BorrowBench.Hold.CROSSING) {
+                    String on = "the map's card, its " + (note ? "note's chip" : "bond's button") + ", " + words(hold) + ": ";
+                    check(on + "fixture: the land office's tools are on the map", p.b.mapTools());
+                    check(on + "fixture: \"Select every offer\" puts the offers on the card", p.b.click(FundingBench.chipSays("Select every offer")));
+                    List<Integer> picks = p.b.mapPicks();
+                    p.b.change(() -> p.g.setCashForTest(p.g.landPriceLocal(picks) * .5));
+                    p.g.getInbox().reset();
+                    List<String> presses = p.b.mapPresses(4_000);
+                    List<FundingBench.Card> loans = p.b.mapCards(picks);
+                    boolean offered = !picks.isEmpty() && loans.size() > (note ? 1 : 0) && presses.stream().anyMatch(w -> w.startsWith("Issue a "));
+                    check(on + "fixture: short, the card offers its loans (" + picks.size() + " offers, " + presses + ")", offered);
+                    if (!offered) continue;
+                    String noteName = note ? loans.get(1).name() + " · " : null;
+                    java.util.function.Predicate<javafx.scene.Node> which = note ? FundingBench.chipSays(noteName)
+                            : FundingBench.paper("Issue a ", " and buy");
+                    heldRefused(on, p, hold, which, () -> picks.stream().filter(id -> bought(p.g, id)).count(), () -> {
+                        p.b.mapPresses(4_000);
+                        List<FundingBench.Card> now = p.b.mapCards(picks);
+                        return !note ? FundingBench.paper("Issue a ", " and buy") : now.size() > 1 ? FundingBench.chipSays(now.get(1).name() + " · ") : null;
+                    });
+                    p.b.click(FundingBench.chipSays("Back to the land office"));
+                }
+            } finally {
+                p.close();
+            }
+        }
+        bestOffer();
+        // The map's head (REV-CUR1 delta 5, 1): Select every offer, Fit and Back carry no money, built once, and work after a reform, the map
+        // reopened too; so do the card's "All the ways to pay" and the page's "More ways to borrow".
+        LandPage p = (LandPage) page(true, "fp-sweep-head", .5);
+        try {
+            for (int round = 0; round < 2; round++) {
+                String on = round == 0 ? "after a reform, " : "after another, the map reopened, ";
+                check(on + "fixture: the land office's tools are on the map", p.b.mapTools());
+                p.b.change(() -> p.g.reformCurrencyForTest(10));
+                boolean every = p.b.click(FundingBench.chipSays("Select every offer"));
+                check(on + "\"Select every offer\" puts the offers on the card (" + p.b.mapPicks().size() + ")", every && !p.b.mapPicks().isEmpty());
+                double[] view = p.b.mapView();
+                if (view != null) p.b.mapLookAt(view[0] + 4_000, view[1] + 4_000, view[2] * 4);
+                double[] away = p.b.mapView();
+                boolean fit = p.b.click(FundingBench.chipSays("Fit"));
+                double[] fitted = p.b.mapView();
+                check(on + "\"Fit\" brings the view back (" + Arrays.toString(away) + " to " + Arrays.toString(fitted) + ")", fit && away != null && !Arrays.equals(away, fitted));
+                List<Integer> picks = p.b.mapPicks();
+                p.b.change(() -> p.g.setCashForTest(p.g.landPriceLocal(picks) * .5));
+                p.b.mapPresses(4_000);
+                boolean ways = p.b.click(FundingBench.chipSays("All the ways to pay"));
+                check(on + "the card's \"All the ways to pay\" opens the office's funding for the offers (" + p.b.landFunding() + ")", ways && picks.equals(p.b.landFunding()));
+                check(on + "fixture: the land office's tools are on the map again", p.b.mapTools());
+                boolean back = p.b.click(FundingBench.chipSays("Back to the land office"));
+                check(on + "\"Back to the land office\" puts the map away", back && !p.b.onMap());
+            }
+            // A press on Back held across a reform is aborted with every other (REV-CUR1 delta 6, A): its release does nothing, the inbox
+            // says so, and the next click on it works.
+            for (BorrowBench.Hold hold : BorrowBench.Hold.CROSSING) {
+                String on = "\"Back to the land office\" held across a reform, " + words(hold) + ": ";
+                check(on + "fixture: the land office's tools are on the map", p.b.mapTools());
+                p.g.getInbox().reset();
+                int[] held = p.b.hold(hold, FundingBench.chipSays("Back to the land office"), () -> p.g.reformCurrencyForTest(10));
+                check(on + "fixture: held while a reform landed", held != null && held[1] > held[0]);
+                check(on + "its release does nothing: the map stays", p.b.onMap());
+                check(on + "...and the inbox says the money was reformed", refusedIn(p.g));
+                check(on + "...and a click after puts the map away", p.b.click(FundingBench.chipSays("Back to the land office")) && !p.b.onMap());
+            }
+        } finally {
+            p.close();
+        }
+        bothPages("fp-sweep-more", .5, q -> {
+            q.opens();
+            q.b.change(() -> q.g.reformCurrencyForTest(10));
+            q.opens();
+            q.b.door("More ways to borrow");
+            check(q.name + ", after a reform, \"More ways to borrow\" shows Finances' Borrow page (" + q.b.financesPage() + ")", q.b.financesPage().equals("Borrow / At home"));
+        });
+        // The watch round every input (Kept.ungated(), REV-CUR1 delta 7): no press here moved the money without passing the gate.
+        List<String> seen = ham.citybuildersim.ui.Kept.ungated();
+        check("no press, key or action so far moved the city's money without passing the gate (" + seen + ")", seen.isEmpty());
         return null;
     }
 }

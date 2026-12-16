@@ -3237,6 +3237,12 @@ public class Game {
         return paySubsidyIfOwed(getSectors().byKey(key), netIncome);
     }
 
+    /** The month's subsidy to a sector and the city's share of the repairs put at stated figures, for MoneyReformCheck's reform to scale. */
+    void flowsForTest(String key, double subsidy, double repairs) {
+        subsidyPaid.put(key, subsidy);
+        cityMaintenancePaid = repairs;
+    }
+
     /**
      * Puts the treasury at a stated figure, for a fixture that needs to CAUSE a
      * condition rather than wait for one.
@@ -3493,7 +3499,7 @@ public class Game {
         if (paidFromVault <= 0) {
             lastLandReceipt = String.format("Bought %s for %s, converting %s of cash at %s"
                     + " to the dollar.", area, usdPaid(usd), localPaid(convertedLocal),
-                    getCurrency().write(Formats.INSTANCE.rate(rate)));
+                    getCurrency().write(Formats.INSTANCE.rate(moneyReform.shownLocalPerUsd(rate))));
         } else if (converted <= 0) {
             lastLandReceipt = String.format("Bought %s for %s out of the vault, which holds"
                     + " %s now. No cash moved.", area, usdPaid(usd), usdWords(foreign.getReservesUsd()));
@@ -3699,14 +3705,15 @@ public class Game {
         if (code == null || !(rate > 0) || !Double.isFinite(rate)) return usdPaid(s.usd());
         int k = ForeignAccounts.moneyIndex(code);
         String mark = k >= 0 ? ForeignAccounts.markOf(k, getCurrency()) : code + " ";
-        return getCurrency().markedIn(mark, localPaid(s.usd() * rate));
+        return getCurrency().markedIn(mark, localPaid(moneyReform.shownIn(code, s.usd() * rate)));
     }
 
     /** Thousands of US dollars as the screens of this city write them, for what it keeps: "US$102M". */
-    private String usdWords(double thousands) { return Formats.INSTANCE.usd(thousands, getCurrency()); }
+    // CUR1: a sentence the city keeps is written in its day's units, so the founding dollar the model keeps is said in today's (MoneyReform).
+    private String usdWords(double thousands) { return Formats.INSTANCE.usd(moneyReform.shownUsd(thousands), getCurrency()); }
 
     /** ...what one plot was paid for with, a price (Formats.usdPrice()): "US$948,454". */
-    private String usdPaid(double thousands) { return Formats.INSTANCE.usdPrice(thousands, getCurrency()); }
+    private String usdPaid(double thousands) { return Formats.INSTANCE.usdPrice(moneyReform.shownUsd(thousands), getCurrency()); }
 
     /** ...and what went for it in thousands of its own money, a price too: "$72.0M", "$948,454". */
     private String localPaid(double thousands) { return Formats.INSTANCE.amount(thousands, getCurrency()); }
@@ -5153,6 +5160,9 @@ public class Game {
      * WHAT THEY PAY.
      */
     private double carriedCaptiveShare = -1, carriedFuel = -1;
+
+    /** The fare dial the network was told by the saved month (DataSave.appliedFare, REV-CUR1 12); NaN for a save from before it, told the policy's. */
+    private double carriedFare = Double.NaN;
 
     /** ...and the drivers' fuel as 6d drew it (0.7.62): bill, imported part, litres - DataSave.householdFuel; null for a save from before it. */
     private double[] carriedFuelMonth;
@@ -6943,9 +6953,12 @@ public class Game {
         foreign.repeg(rate);
         if (DecisionLog.moved(was, foreign.getPegPerAnchor())) {
             decisions.record(DecisionLog.CURRENCY, String.format("%s the peg to %.4f %s per %s",
-                    foreign.getPegPerAnchor() > was ? "Devalued" : "Revalued", foreign.getPegPerAnchor(), getCurrency().symbol(), anchorMark()));
+                    foreign.getPegPerAnchor() > was ? "Devalued" : "Revalued", pegShown(), getCurrency().symbol(), anchorMark()));
         }
     }
+
+    /** The peg in its anchor's money as a decision's line says it: in today's unit of that money (CUR1; an ounce has none). */
+    private double pegShown() { return moneyReform.shownLocalPer(ForeignAccounts.codeOf(foreign.getPegAnchor()), foreign.getPegPerAnchor()); }
 
     /** The mark the peg's anchor is written with in a decision's line: "US$" for the US$, the money's own mark ("€") for another (WN4b). */
     private String anchorMark() {
@@ -6966,7 +6979,7 @@ public class Game {
             k = foreign.getPegAnchor();
             if (foreign.getRegime() == ForeignAccounts.Regime.PEG) {
                 decisions.record(DecisionLog.CURRENCY, String.format("Re-pegged the %s to %s at %.4f %s per %s",
-                        getCurrency().symbol(), ForeignAccounts.MONEY_NAME[k], foreign.getPegPerAnchor(), getCurrency().symbol(), anchorMark()));
+                        getCurrency().symbol(), ForeignAccounts.MONEY_NAME[k], pegShown(), getCurrency().symbol(), anchorMark()));
             } else {
                 decisions.record(DecisionLog.CURRENCY, "The peg's anchor to " + ForeignAccounts.MONEY_NAME[k]);
             }
@@ -6980,7 +6993,7 @@ public class Game {
         if (DecisionLog.moved(c, foreign.getBandCentre()) || DecisionLog.moved(s, foreign.getBandSlope())
                 || DecisionLog.moved(w, foreign.getBandWidth())) {
             decisions.record(DecisionLog.CURRENCY, String.format("Band to %.4f %s per US$, %s either side, crawling %s a year",
-                    foreign.getBandCentre(), getCurrency().symbol(), DecisionLog.pct(foreign.getBandWidth()), DecisionLog.pct(foreign.getBandSlope())));
+                    moneyReform.shownLocalPerUsd(foreign.getBandCentre()), getCurrency().symbol(), DecisionLog.pct(foreign.getBandWidth()), DecisionLog.pct(foreign.getBandSlope())));
         }
     }
 
@@ -13687,9 +13700,32 @@ public class Game {
      */
     private static final double CENTS_PER_UNIT = 100 / PriceLevel.FACTOR;
 
-    /** Money to the cent, as every proceeds figure has been (the cent of today's money, at the founding's price level). */
-    private static double cents(double v) {
-        return Math.round(v * CENTS_PER_UNIT) / CENTS_PER_UNIT;
+    /**
+     * Money to the cent, as every proceeds figure has been (the cent of today's money, at the founding's price level), in the city's unit:
+     * after a reform by a hundred the cent is a hundredth of the old one, as MINIMUM_ISSUE_FLOOR is (CUR1: a granule left in the old money
+     * rounded the reformed city's sale a hundred times coarser, and the moneys' own reform's twins booked other cash from the same auction,
+     * LongPlaytest seed 1, m1802).
+     */
+    double cents(double v) {
+        return cents(v, denomination.getUnit());
+    }
+
+    /**
+     * ...in a money whose unit is this. The nearest granule, as Math.round, and past 2^52 granules the figure itself, where every double is
+     * whole: a long's rounding saturated at 2^63 granules, and at the largest unit permitted (Denomination.MAX_UNIT) booked a foreign sale of
+     * 5,000 as 2,387 (REV-CUR1 delta 12).
+     */
+    static double cents(double v, double unit) {
+        double per = CENTS_PER_UNIT * unit, granules = v * per;
+        return (Math.abs(granules) >= 0x1p52 ? granules : Math.round(granules)) / per;
+    }
+
+    /**
+     * A foreign sale's proceeds to the cent, in its own money's unit: the model keeps a foreign figure in founding units whatever the city's
+     * reforms (MoneyReform), so a city-only reform leaves its cent where it was (REV-CUR1 delta 12).
+     */
+    static double foreignCents(double v) {
+        return cents(v, 1);
     }
 
     /**
@@ -14464,7 +14500,7 @@ public class Game {
                 YieldCurve world = selfPricedWorldCurve(code, face, duration, c ->
                         inMoney(new ShortTermTBill(face, duration, month, true), code));
                 double gross = face * world.factor(duration);
-                double received = cents(gross - issueCostIn(code, face));
+                double received = foreignCents(gross - issueCostIn(code, face));
                 yield new DebtQuote("Note", duration, requested, world.zero(duration), before,
                         face, received, 0, face - received, null, 0);
             }
@@ -14482,7 +14518,7 @@ public class Game {
                 double coupon = dollarCoupon(world, n);
                 double gross = face * world.pv(Auction.bulletPer100(coupon, n)) / 100;
                 double rate = new LongTermBond(face, n, month, coupon).getYieldToMaturity(gross);
-                double received = cents(gross - issueCostIn(code, face));
+                double received = foreignCents(gross - issueCostIn(code, face));
                 double monthly = (face * coupon) / 12;
                 yield new DebtQuote("Term", duration, requested, rate, before,
                         face, received, monthly,
@@ -14651,7 +14687,8 @@ public class Game {
 
         debtManager.updateInterest();
         // The US$'s words as they were; another money's named with its mark ("€1.2M"), in place of the city's sign DecisionLog.amount() writes (Currency.markedIn()).
-        String face = decisions.amount(quote.faceValue());
+        // ...in today's units of that money, as the receipt beside it is (REV-CUR1 delta 2, 6).
+        String face = decisions.amount(moneyReform.shownIn(ForeignAccounts.codeOf(k), quote.faceValue()));
         String written = getCurrency().markedIn(ForeignAccounts.markOf(k, getCurrency()), face);
         decisions.record(DecisionLog.BORROWING, "Borrowed " + written + " abroad: "
                 + ("Note".equals(type) ? duration + "-month note" : duration + "-year term bond")
@@ -15310,6 +15347,14 @@ public class Game {
     private void nextMonth() {
         // Restore the optional saved picture before this month's purchases or construction can change its land stamp.
         restorePendingMap();
+        /*
+         * THE MONEYS REFORM THEMSELVES (CUR1), in the gap between two presses
+         * where the player's own reform lands, before anything in the coming
+         * month is built, struck or priced: at a shared date every money drops
+         * its zeros, between them a nation's money past a thousandfold. Off in
+         * Settings, nothing.
+         */
+        reformTheMoneys();
         /*
          * AUTOMATIC BUILDING FIRST (0.7.73; AutoBuilder), when the player has it
          * on: between the presses, where the player's own Build lands, on the
@@ -16811,10 +16856,10 @@ public class Game {
      */
     public double minimumIssueSize() {
         double annualRevenue = economyManager.getTaxIncome() * 12;
-        return Math.max(MINIMUM_ISSUE_FLOOR, annualRevenue * .05);
+        return Math.max(MINIMUM_ISSUE_FLOOR / denomination.getUnit(), annualRevenue * .05);
     }
 
-    /** The floor under minimumIssueSize(), in thousands: $50k, so a brand new city can still borrow. Today's figure, priced at the founding's level (times PriceLevel.FACTOR, EP1): a flat $50k at 1900's prices would be most of a young city's year. */
+    /** The floor under minimumIssueSize(), in thousands: $50k, so a brand new city can still borrow. Today's figure, priced at the founding's level (times PriceLevel.FACTOR, EP1): a flat $50k at 1900's prices would be most of a young city's year. In founding money: minimumIssueSize() reads it in today's unit (REV-CUR1 delta 2, 3). */
     public static final double MINIMUM_ISSUE_FLOOR = 50 * PriceLevel.FACTOR;
 
     /** ...in US dollars at today's rate (0.7.40): Finances' "the minimum" on the ask abroad, which is asked in dollars. */
@@ -18096,7 +18141,7 @@ public class Game {
      */
     private double burialShare() {
 
-        double threshold = Healthcare.BURIAL_FEE / Healthcare.BURIAL_SAVING_MONTHS;
+        double threshold = burialThreshold();
         double afford = 0, all = 0;
 
         for (int row = 0; row < households.getRowCount(); row++) {
@@ -18109,6 +18154,9 @@ public class Game {
 
         return all > 0 ? afford / all : 0;
     }
+
+    /** What a household's month of saving must reach for burialShare(): the founding's fee over BURIAL_SAVING_MONTHS in today's unit, so the same households afford it after a reform (REV-CUR1 delta 2, 3). */
+    double burialThreshold() { return Healthcare.BURIAL_FEE / denomination.getUnit() / Healthcare.BURIAL_SAVING_MONTHS; }
 
     /**
      * Files the month's finished buildings.
@@ -19865,6 +19913,8 @@ public class Game {
         // ...and the commute as 6d struck it, not re-read from the cells (0.7.49). See carriedCaptiveShare.
         dataSave.setCaptiveShare(getInfrastructureManager().getCaptiveShare());
         dataSave.setFuelPerJourney(getInfrastructureManager().getFuelPerJourney());
+        // ...and the fare dial the network was told, which an edit since the press does not reach until 6d (REV-CUR1 12).
+        dataSave.setAppliedFare(getInfrastructureManager().getFareDial());
         // ...and the drivers' fuel as 6d drew it (0.7.62). See carriedFuelMonth.
         dataSave.setHouseholdFuel(new double[] { motoring.getFuelBill(), motoring.getFuelImports(), motoring.getFuelLitres() });
         // ...and the homes' lamp oil and coal as 6d struck them for the next bill (R0e); null, so no key, in a month that struck none.
@@ -20029,6 +20079,9 @@ public class Game {
         dataSave.setGovernmentMonth(economyManager.governmentMonthToSave());
         dataSave.setReports(reports);
         dataSave.setGraphs(graphs);
+        // ...and the moneys' own reform, its switch and each foreign money's zeros (CUR1).
+        dataSave.setMoneysReform(moneyReform.isOn());
+        dataSave.setMoneyZeros(moneyReform.toSave());
         // ...and the recording's switch and id (TR1; THE RECORDING).
         dataSave.setRecording(recordingId, recording);
         dataSave.setSlotName(slotName);
@@ -20415,8 +20468,8 @@ public class Game {
      */
     public GameFiles.Result[][] writeBooks() {
         HistorySave history = getHistorySave();
-        YearBook.Book year   = YearBook.yearBook(history, getCurrency());
-        YearBook.Book decade = YearBook.decadeBook(history, getCurrency());
+        YearBook.Book year   = YearBook.yearBook(history, getCurrency(), moneyReform);
+        YearBook.Book decade = YearBook.decadeBook(history, getCurrency(), moneyReform);
         return new GameFiles.Result[][] {
             {
                 gameFiles.write(gameFiles.yearBookFile(),      year.text()),
@@ -23302,6 +23355,8 @@ public class Game {
        // That table is in founding money: a city reformed before its first press has it in its own unit, as the reform divided the live city's.
        populationManager.setWagesPerType();
        if (denomination.getUnit() != 1) populationManager.redenominate(1.0 / denomination.getUnit());
+       // ...and the network's copy of the fare dial, the founding's until the first press tells it, divided as the reform divided the live city's (CUR1).
+       if (denomination.getUnit() != 1) getInfrastructureManager().redenominateFare(1.0 / denomination.getUnit());
        families.adoptCarriedUnplaced();
        families.adoptCarriedDoubling();
        // ...the save's month of fuel, which at a founding is none.
@@ -23501,7 +23556,8 @@ public class Game {
      */
     getInfrastructureManager().setCommute(carriedCaptiveShare >= 0 ? carriedCaptiveShare : householdBalance.captiveShare(),
             carriedFuel >= 0 ? carriedFuel : Motoring.CAR_FUEL_PER_JOURNEY * foreign.getRate());
-    servicesManager.updateTransitFare(economyManager.getTaxPolicy().getTransitFare());
+    // The dial as the saved month told it (REV-CUR1 12): the policy's, edited since the press, reaches the riders at 6d, as live.
+    servicesManager.updateTransitFare(Double.isNaN(carriedFare) ? economyManager.getTaxPolicy().getTransitFare() : carriedFare);
     /*
      * ...and the drivers' fuel as 6d drew it (0.7.62): the bill, its imported
      * part and the litres, carried (carriedFuelMonth) - a draw is a month
@@ -24295,6 +24351,7 @@ public class Game {
             handOnWageTax = loaded.getHandOnWageTax();
             carriedCaptiveShare = loaded.getCaptiveShare();
             carriedFuel = loaded.getFuelPerJourney();
+            carriedFare = loaded.getAppliedFare() != null ? loaded.getAppliedFare() : Double.NaN;
             carriedFuelMonth = loaded.getHouseholdFuel();
             carriedHomeFuelSale = loaded.getHomeFuelSale();
             getInfrastructureManager().setRememberedThroughput(loaded.getRememberedCommute());
@@ -24362,6 +24419,8 @@ public class Game {
             households.setCumulativeSaving(loaded.getHouseholdSavings());
             this.reports = loaded.getReports();
             this.graphs = loaded.getGraphs();
+            // ...and the moneys' own reform (CUR1): on, in founding units, in a save from before it.
+            moneyReform.restore(loaded.getMoneysReform(), loaded.getMoneyZeros());
             // ...and the recording's id and switch (TR1): none in a save from before it, and never on in a replay copy.
             this.recordingId = loaded.getRecordingId();
             this.recording = loaded.isRecording() && recordingId != null && !replayCopy;
@@ -25442,6 +25501,7 @@ public class Game {
         carriedTransitBill = -1;
         carriedCaptiveShare = -1;
         carriedFuel = -1;
+        carriedFare = Double.NaN;
         carriedFuelMonth = null;
         carriedHomeFuelSale = null;
 
@@ -25774,6 +25834,288 @@ public class Game {
 
     public Denomination getDenomination() { return denomination; }
 
+    /* ----- THE MONEY'S EPOCH (REV-CUR1 delta 3, A, 2026-12-14) -----
+       A press or a draft begun before a reform and finished after it carried the old money: a held Buy back bought a hundred
+       times the face meant, a held Place sent the old ticket, a held step staged the old price. Each screen cleared its own
+       drafts, and each missed a closure drawn before the reform. The money has an epoch, raised by every reform (the button's,
+       the shared date's, a foreign money's alone); an action takes the epoch of the draw its figures came from, and the model
+       runs it only in that epoch. */
+
+    /** Raised by every reform: a figure drawn in an earlier epoch is in a money that has gone. Not saved: no draft outlives a load. */
+    private int moneyEpoch;
+
+    /** The money's epoch now, taken by a screen with the figures it draws. */
+    public int moneyEpoch() { return moneyEpoch; }
+
+    /**
+     * Runs a money-taking action whose figures were drawn in `epoch`, or refuses it when a reform has moved the money since:
+     * nothing is done and the inbox says to enter it again. True if it ran. A screen's wrapper, counted as no gate: the doors it runs count,
+     * so the window's watch sees a gate only where a money-moving call passed one (REV-CUR1 delta 8, 3).
+     */
+    public boolean inMoneyOf(int epoch, Runnable action) {
+        if (epoch != moneyEpoch) {
+            refused();
+            return false;
+        }
+        action.run();
+        return true;
+    }
+
+    /** Whether a gesture begun in `epoch` is of today's money; where not, the inbox's one line. A check, no money moved: it passes no gate. */
+    public boolean inToday(int epoch) {
+        if (epoch == moneyEpoch) return true;
+        refused();
+        return false;
+    }
+
+    /** A sum worked out now, in today's money (MoneyDraft): typed into a box on show, or read off the model as it is set. */
+    public MoneyDraft draft(double amount) { return new MoneyDraft(amount, moneyEpoch); }
+
+    /**
+     * Whether every one of these sums is in today's money (REV-CUR1 delta 4), both of a pair together; where one was worked out before a
+     * reform, the inbox says to enter it again. A check, counted as no gate: a draw reads it on every draft, so counting it let a redraw
+     * hide a bare payment from the window's watch (REV-CUR1 delta 8, 3). A money-moving call passes its sums through gate().
+     */
+    public boolean current(MoneyDraft... sums) {
+        for (MoneyDraft s : sums) {
+            // Nothing is nothing in every money.
+            if (s != null && s.amount() != 0 && s.epoch() != moneyEpoch) {
+                refused();
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** The gate a money-moving call passes its drafted sums through (Gated): current(), counted as a gate passed or refused, which the watch reads. */
+    public boolean gate(MoneyDraft... sums) {
+        if (!current(sums)) {
+            gatesRefused++;
+            return false;
+        }
+        gatesPassed++;
+        return true;
+    }
+
+    /** The gate for a quote or a gesture struck in `epoch`, whatever its sum, nothing included (REV-CUR1 delta 9, P2): counted, passed or refused. */
+    public boolean gate(int epoch) { return gated(epoch, () -> true, false); }
+
+    /** A money-moving call refused for a sum that is not the one its ask was quoted with (REV-CUR1 delta 5): the inbox says to enter it again. */
+    public void moneyRefused() { refused(); }
+
+    /** The reform the inbox last told of: one line for each reform, however many presses it refuses, early or late (REV-CUR1 delta 7, 10). */
+    private int toldOfEpoch = -1;
+
+    /** Every refusal or reset under a reform, told or not: what a harness reads to see one path refused when the line already stands. */
+    private long refusals;
+    public long refusals() { return refusals; }
+
+    /** The inbox's one line for this reform, once. */
+    private void refused() {
+        refusals++;
+        if (toldOfEpoch == moneyEpoch) return;
+        toldOfEpoch = moneyEpoch;
+        inbox.moneyRefused(month);
+    }
+
+    /**
+     * reformCurrency() for a preview drawn in the money's `epoch` (REV-CUR1 delta 5, 3): a reform since, the automatic one included,
+     * refuses it with the inbox's line, its factor being of a money that has gone. True if the reform happened.
+     */
+    @Gated public boolean reformCurrency(double factor, int epoch) { return gated(epoch, () -> reformCurrency(factor), false); }
+
+    /* ----- the bank's offer, the overdraft and the call, in the money of their press (REV-CUR1 delta 6, B): no money-moving call
+       a screen makes reads only today's figures; a press taken before a reform is refused here, whatever the page missed ----- */
+
+    /** acceptPreferredOffer() for a press taken in the money's `epoch`: refused, with the inbox's line, when a reform has moved it since. */
+    @Gated public boolean acceptPreferredOffer(int epoch) { return gated(epoch, () -> acceptPreferredOffer(), false); }
+
+    /** The offer's shortfall raised on the build bond (`bond`) or the build bill and the offer accepted, for a press taken in `epoch`. True if it ran: the press was of today's money (what the market took, the page shows). */
+    @Gated public boolean fundPreferredOffer(int epoch, boolean bond) {
+        return gated(epoch, () -> {
+            if (bond) handleLongBondForCash(preferredOfferShortBy(), BUILD_BOND_YEARS, issueLot("Term"));
+            else handleTBillLogic(preferredOfferShortBy(), BUILD_NOTE_MONTHS, issueLot("Note"));
+            acceptPreferredOffer();
+            return true;
+        }, false);
+    }
+
+    /** onTheOverdraft() for a press taken in `epoch`: `refused`, nothing ordered, when a reform has moved the money since. */
+    @Gated public <T> T onTheOverdraft(int epoch, double invoice, java.util.function.Supplier<T> order, T refused) {
+        return gated(epoch, () -> onTheOverdraft(invoice, order), refused);
+    }
+
+    /** callLine() for a press taken in `epoch`: nothing paid when a reform has moved the money since. */
+    @Gated public double callLine(Debt debt, int epoch) {
+        return gated(epoch, () -> callLine(debt), 0.0);
+    }
+
+    /* ----- the screens' money-moving calls, each sum as a draft (REV-CUR1 delta 4): the gate is here, whatever page or path presses ----- */
+
+    /** fundPayIn() for a drafted sum, or nothing when it is of another money. */
+    @Gated public double fundPayIn(MoneyDraft sum) { return gate(sum) ? fundPayIn(sum.amount()) : 0; }
+
+    /** fundDrawOut() for a drafted sum, or nothing when it is of another money. */
+    @Gated public double fundDrawOut(MoneyDraft sum) { return gate(sum) ? fundDrawOut(sum.amount()) : 0; }
+
+    /** fundBuyShares() for a drafted sum, the gated door's body. True if the order went in. */
+    private boolean fundBuyShares(int company, MoneyDraft money, double limit) {
+        if (!current(money)) return false;
+        fundBuyShares(company, money.amount(), limit);
+        return true;
+    }
+
+    /** fundBuyBond() for a drafted sum, the gated door's body. True if the order went in. */
+    private boolean fundBuyBond(int bondId, MoneyDraft money, double limit) {
+        if (!current(money)) return false;
+        fundBuyBond(bondId, money.amount(), limit);
+        return true;
+    }
+
+    /** fundBuyPackages() for a drafted sum. True if the order went in. */
+    @Gated public boolean fundBuyPackages(LoanPackage.Kind kind, MoneyDraft money) {
+        if (!gate(money)) return false;
+        fundBuyPackages(kind, money.amount());
+        return true;
+    }
+
+    /** buyForeignCurrency() for a drafted local sum, or nothing when it is of another money. */
+    @Gated public double buyForeignCurrency(MoneyDraft amount, String code) { return gate(amount) ? buyForeignCurrency(amount.amount(), code) : 0; }
+
+    /** sellForeignCurrency() for a drafted sum, or nothing when it is of another money. */
+    @Gated public double sellForeignCurrency(MoneyDraft amount, String code) { return gate(amount) ? sellForeignCurrency(amount.amount(), code) : 0; }
+
+    /** buyBack() for a drafted face: nothing taken when it is of another money. */
+    @Gated public Buyback.Result buyBack(Debt debt, MoneyDraft face, double maxPer100) {
+        return gate(face) ? buyBack(debt, face.amount(), maxPer100) : Buyback.Result.none(face.amount());
+    }
+
+    /* ----- every money-moving call a screen makes, in the money of its gesture (REV-CUR1 delta 7, 2026-12-15) -----
+       Seven rounds guarded the screens' input path by path, and each found one more. The model's gate is the guarantee now: a screen
+       hands each money-moving call the epoch its gesture began in (Kept.gesture(): a button down, a key down, a menu opened, a box
+       focused), and a call begun before a reform is refused here with the inbox's one line, whatever path the screen missed. Each such
+       call is marked Gated; MoneyReformCheck finds that the screens call none of their bare forms, and the window's watch (Kept, THE
+       GESTURE) that no input moves the city's money without passing the gate. */
+
+    /** A money-moving call in the money of its gesture: it takes the epoch first, and refuses one a reform has gone from. */
+    @java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME)
+    @java.lang.annotation.Target(java.lang.annotation.ElementType.METHOD)
+    public @interface Gated {}
+
+    /** What a page shows beside a call the gate refused; the inbox's line says why. */
+    public static final String REFORMED_SINCE = "Not done: the money was reformed";
+
+    /** How many money-moving calls have passed the gate: the window's watch reads it round each input. */
+    private long gatesPassed;
+
+    /** How many money-moving calls have passed the gate. */
+    public long gatesPassed() { return gatesPassed; }
+
+    /** How many the gate has refused, a reform having moved the money since their gesture: MoneyReformCheck reads it, call by call. */
+    private long gatesRefused;
+
+    /** How many money-moving calls the gate has refused. */
+    public long gatesRefused() { return gatesRefused; }
+
+    /** The city's money as the window's watch reads it round an input: its cash, its vault, what it owes, its stake in the bank and its fund, the fund's orders waiting and the cash they hold, and the bank's cash. */
+    public double[] moneyPrint() {
+        return new double[] {cash, foreign.getReserves(), debtManager.getAllPrincipal(), equity.cityShare(Equity.BANK), fundValue(),
+                fund.handReserve(), fund.getHandOrders().size() + fund.getPosted().size(),   // and the orders waiting, and the cash they hold (REV-CUR1 delta 8, 3)
+                bank.getCash()};   // and the bank's, which a payment of its own moves (REV-CUR1 delta 9)
+    }
+
+    /** `call` for a gesture begun in the money's `epoch`; `refused`, nothing done and the inbox's line, when a reform has moved it since. */
+    private <T> T gated(int epoch, java.util.function.Supplier<T> call, T refused) {
+        if (epoch != moneyEpoch) {
+            gatesRefused++;
+            refused();
+            return refused;
+        }
+        gatesPassed++;
+        return call.get();
+    }
+
+    /** buyLandParcels() for a gesture begun in `epoch`: none bought when a reform has moved the money since. */
+    @Gated public int buyLandParcels(int epoch, java.util.List<Integer> ids) { return gated(epoch, () -> buyLandParcels(ids), 0); }
+
+    /** handleForeignForCash() for a gesture begun in `epoch`. */
+    @Gated public String handleForeignForCash(int epoch, String type, double cashNeededUsd, int duration, double rounding, boolean holdAsReserves) {
+        return gated(epoch, () -> handleForeignForCash(type, cashNeededUsd, duration, rounding, holdAsReserves), REFORMED_SINCE);
+    }
+
+    /** handleForeignForCash() in any of the eight moneys, for a gesture begun in `epoch`. */
+    @Gated public String handleForeignForCash(int epoch, String type, String money, double cashNeeded, int duration, double rounding, boolean holdAsReserves) {
+        return gated(epoch, () -> handleForeignForCash(type, money, cashNeeded, duration, rounding, holdAsReserves), REFORMED_SINCE);
+    }
+
+    /** paveRoads() for a gesture begun in `epoch`. */
+    @Gated public boolean paveRoads(int epoch, long n) { return gated(epoch, () -> paveRoads(n), false); }
+
+    /** buildStack() for a gesture begun in `epoch`: FAILED, nothing built, when a reform has moved the money since. */
+    @Gated public BuildResult buildStack(int epoch, BuildingsTemplate template, long quantity, boolean noConstruction) {
+        return gated(epoch, () -> buildStack(template, quantity, noConstruction), BuildResult.FAILED);
+    }
+
+    /** resolveBank() for a gesture begun in `epoch`: nothing paid when a reform has moved the money since. */
+    @Gated public double resolveBank(int epoch) { return gated(epoch, this::resolveBank, 0.0); }
+
+    /** defaultOnForeignDebt() for a gesture begun in `epoch`. */
+    @Gated public double defaultOnForeignDebt(int epoch, String because) { return gated(epoch, () -> defaultOnForeignDebt(because), 0.0); }
+
+    /** fitForCity() for a gesture begun in `epoch`: the refusal's words when a reform has moved the money since. */
+    @Gated public String fitForCity(int epoch, BuildingsTemplate t, String pieceId) { return gated(epoch, () -> fitForCity(t, pieceId), REFORMED_SINCE); }
+
+    /** handSiteAbroad() for a gesture begun in `epoch`. */
+    @Gated public String handSiteAbroad(int epoch, String key) { return gated(epoch, () -> handSiteAbroad(key), REFORMED_SINCE); }
+
+    /** demolish() for a gesture begun in `epoch`; refused, the hand's refusal says why. */
+    @Gated public boolean demolish(int epoch, BuildingsTemplate t, long n) { return handGated(epoch, () -> demolish(t, n)); }
+
+    /** buyOutAndDemolish() for a gesture begun in `epoch`. */
+    @Gated public boolean buyOutAndDemolish(int epoch, BuildingsTemplate t, long n) { return handGated(epoch, () -> buyOutAndDemolish(t, n)); }
+
+    /** restartShell() for a gesture begun in `epoch`. */
+    @Gated public boolean restartShell(int epoch, int templateId) { return handGated(epoch, () -> restartShell(templateId)); }
+
+    /** demolishShell() for a gesture begun in `epoch`. */
+    @Gated public boolean demolishShell(int epoch, int templateId) { return handGated(epoch, () -> demolishShell(templateId)); }
+
+    /** A hand on the city's buildings, gated: refused, getLastHandRefusal() gives the page its words. */
+    private boolean handGated(int epoch, java.util.function.Supplier<Boolean> call) {
+        boolean done = gated(epoch, call, null) instanceof Boolean b && b;
+        if (epoch != moneyEpoch) lastHandRefusal = REFORMED_SINCE;
+        return done;
+    }
+
+    /** fundBuyShares() for a gesture begun in `epoch`, the sum drafted and the limit a price in it. True if the order went in. */
+    @Gated public boolean fundBuyShares(int epoch, int company, MoneyDraft money, double limit) {
+        return gated(epoch, () -> fundBuyShares(company, money, limit), false);
+    }
+
+    /** fundBuyBond() for a gesture begun in `epoch`. True if the order went in. */
+    @Gated public boolean fundBuyBond(int epoch, int bondId, MoneyDraft money, double limit) {
+        return gated(epoch, () -> fundBuyBond(bondId, money, limit), false);
+    }
+
+    /** fundSellShares() for a gesture begun in `epoch`, its limit a price in that money. True if the order went in. */
+    @Gated public boolean fundSellShares(int epoch, int company, double shares, double limit) {
+        return gated(epoch, () -> { fundSellShares(company, shares, limit); return true; }, false);
+    }
+
+    /** fundSellBond() for a gesture begun in `epoch`. True if the order went in. */
+    @Gated public boolean fundSellBond(int epoch, int bondId, double face, double limit) {
+        return gated(epoch, () -> { fundSellBond(bondId, face, limit); return true; }, false);
+    }
+
+    /**
+     * fundCancelOrder() for a gesture begun in `epoch`. A cancellation frees the cash its order held and transfers none, so no money moves
+     * in either unit; it takes the epoch all the same, so the watch can count the orders waiting and the cash they hold (REV-CUR1 delta 8, 3).
+     */
+    @Gated public boolean fundCancelOrder(int epoch, int i) { return gated(epoch, () -> fundCancelOrder(i), false); }
+
+    /** fundCancelPackages() for a gesture begun in `epoch`: the same. */
+    @Gated public boolean fundCancelPackages(int epoch, LoanPackage.Kind kind) { return gated(epoch, () -> fundCancelPackages(kind), false); }
+
     /** Whether the reform button should be showing. */
     public boolean canReformCurrency() {
         return denomination.unlocked(priceIndex.getIndex());
@@ -25824,9 +26166,10 @@ public class Game {
 
         // The unit first, so anything that asks mid-reform gets the new answer.
         denomination.lop(factor);
+        if (!moneysReforming) moneyEpoch++;   // every figure drawn before this is in the old money; the automatic reform raised it already (REV-CUR1 delta 3, A)
 
         cash *= scale;
-        constructionShedPoints *= scale;
+        // Not the shed's points (constructionShedPoints): capacity sold, a real quantity, as the capacity beside it in the inbox (REV-CUR1 delta 2, 7).
         lastWriteOff *= scale;
         // ...and the month's sales of scrapped plant's material (0.7.8).
         salvageBySector.replaceAll((k, v) -> v * scale);
@@ -25884,9 +26227,19 @@ public class Game {
         treasuryRaisedSoFar *= scale;
         retiredGainSoFar *= scale;
         treasuryNotCash *= scale;
+        // ...and the last closed month, which the next month opens on and the surplus-share grant pays a share of (REV-CUR1 1):
+        // left in the old money, a reform by a hundred paid a hundred times the grant and opened the bridge on the old balance.
+        treasuryOpening *= scale;  treasuryClosing *= scale;
+        treasuryRaised *= scale;   treasuryRepaid *= scale;  treasurySurplus *= scale;
+        // ...and a skip's report, whose opening and sums a reform inside the skip would leave in the old unit (REV-CUR1 14).
+        skipReport.redenominate(scale);
         treasuryJournal.redenominate(scale);
 
         economyManager.redenominate(scale);
+        // ...and the month's subsidies by sector and the city's share of the repairs, whose totals the accounts above scale: left,
+        // the Policy page read the subsidies a hundred times over and a save broke the repairs' equality (REV-CUR1 delta 3, B).
+        subsidyPaid.replaceAll((key, paid) -> paid * scale);
+        cityMaintenancePaid *= scale;
         bank.redenominate(scale);
         // The central bank's books and the treasury's arrears (0.7.0), which
         // are money like everything else here; the ceiling's months and the
@@ -25915,6 +26268,8 @@ public class Game {
         // ...and the public works' licence bill (R2c-P), accrued and paid, in the same money.
         publicIpPending *= scale;  publicIpPaid *= scale;
         ownersWipedAbroadThisMonth *= scale;
+        // ...and the roads' bitumen bought since the founding or the load, and the part bought abroad (CUR1); its tonnes stay.
+        bitumenCost *= scale;  bitumenImported *= scale;
         // The last closed month is what the next dividend is paid on.
         sectorBooks.redenominate(scale);
         priceIndex.redenominate(scale);
@@ -26025,6 +26380,8 @@ public class Game {
          */
         economyManager.getTaxPolicy().setMoneyUnit(denomination.getUnit());
         getInfrastructureManager().setFareUnit(denomination.getUnit());
+        // ...and the network's copy of the dial, money until the month re-tells it (CUR1; InfrastructureManager.redenominateFare()).
+        getInfrastructureManager().redenominateFare(scale);
         /*
          * ...AND THE FUEL (0.7.49), which IS a figure: the journey's price the
          * month struck and the month's bill are money, divided where they sit,
@@ -26060,6 +26417,75 @@ public class Game {
     }
 
     private boolean forcedReform;
+
+    /** The automatic reform is under way: it raised the money's epoch itself, so reformCurrency() does not raise it twice. */
+    private boolean moneysReforming;
+
+    /* =====================================================================
+       THE MONEYS REFORM THEMSELVES (CUR1, Jerus 2026-12-13, desk chat)
+       ===================================================================== */
+
+    /** The automatic reform's switch and every foreign money's unit (MoneyReform). */
+    private MoneyReform moneyReform = new MoneyReform();
+
+    public MoneyReform getMoneyReform() { return moneyReform; }
+
+    /**
+     * The moneys' own reform, at the start of a month (nextMonth).
+     *
+     * At a shared date the city's money drops the whole powers of ten in its
+     * price index through reformCurrency(), exactly as the player's button
+     * does, in one step of any power of ten the unit's ceiling allows (the
+     * button's three factors are the dialog's); every foreign money drops its
+     * own through MoneyReform's units. Between the dates a nation's money past
+     * MoneyReform.EARLY_AT drops its zeros. Measured on the prices the last
+     * month ended on. Off, nothing.
+     */
+    private void reformTheMoneys() {
+        int forced = cityZerosForTest;
+        cityZerosForTest = -1;
+        if (!moneyReform.isOn()) return;
+        int coming = month + 1;
+        boolean date = forced >= 0 || MoneyReform.isDate(coming);
+        double us = world.getPriceLevel();
+        java.util.Map<String, Double> levels = new java.util.LinkedHashMap<>();
+        WorldMoneys moneys = worldMoneys;
+        if (levelsForTest != null) { levels.putAll(levelsForTest); levelsForTest = null; }
+        else if (moneys == null) levels.put(Nations.DOLLAR, us);
+        else for (String code : moneys.codes()) {
+            double rate = moneys.rate(code), start = moneys.rateAtStart(code);
+            if (rate > 0 && start > 0 && Double.isFinite(rate / start)) levels.put(code, rate / start * us);
+        }
+        // The city's prices in today's unit: its index is the basket against the founding's in founding money, which no
+        // reform divides (PriceIndex.redenominate), so today's unit is taken out here, the player's own reforms with it.
+        int cityZeros = forced >= 0 ? forced : date ? MoneyReform.zerosIn(priceIndex.getIndex() / denomination.getUnit(), MoneyReform.DATE_AT) : 0;
+        // The unit's ceiling (Denomination.MAX_UNIT) takes what it can.
+        while (cityZeros > 0 && !denomination.canLop(Math.pow(10, cityZeros))) cityZeros--;
+        MoneyReform.Reform done = moneyReform.step(coming, date, cityZeros, levels);
+        if (done == null) return;
+        // A sum typed in a money that moved is gone; another nation's early drop moves none the city deals in (REV-CUR1 delta 3, A).
+        if (done.touchesTheCity()) moneyEpoch++;
+        if (done.cityZeros() > 0) {
+            forcedReform = true;
+            moneysReforming = true;
+            try { reformCurrency(Math.pow(10, done.cityZeros())); } finally { forcedReform = false; moneysReforming = false; }
+        }
+        System.out.println("Moneys reformed in " + CityCalendar.monthName(coming) + " " + CityCalendar.yearOf(coming)
+                + (date ? " (the shared date)" : "") + ": the city's money " + done.cityZeros() + " zeros, "
+                + done.zeros().size() + " foreign moneys " + done.zeros());
+    }
+
+    /** The next month's start as a shared date with the city dropping this many zeros, for DenominationCheck's skip across it (the count is MoneyReformCheck's). */
+    void reformTheMoneysNextMonthForTest(int cityZeros) { cityZerosForTest = Math.max(0, cityZeros); }
+
+    /** The same, with these moneys' prices against their founding's in place of the world's, for MoneyReformCheck's foreign drop alone. */
+    void reformTheMoneysNextMonthForTest(int cityZeros, java.util.Map<String, Double> levels) {
+        reformTheMoneysNextMonthForTest(cityZeros);
+        levelsForTest = new java.util.LinkedHashMap<>(levels);
+    }
+
+    private int cityZerosForTest = -1;
+    private java.util.Map<String, Double> levelsForTest;
 
 }
  
