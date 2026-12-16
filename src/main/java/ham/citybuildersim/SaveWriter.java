@@ -68,6 +68,7 @@ public final class SaveWriter {
         private final HistorySave.Later laterHistory;
         private final byte[] map;
         private final String pairToken = java.util.UUID.randomUUID().toString();
+        Runnable picture;  // GLB1-A: a frozen view, released after the slot locks are free
         private final SavedTimeline.Ticket ticket;
         private HistorySave preparedHistory;
         /** The public synchronous Save constructs its own Job; capture its calling thread's scoped fixture once. */
@@ -155,7 +156,7 @@ public final class SaveWriter {
             try {
                 // The history's copy first (GT1): the clock waits for it, if at all, only until the next month is recorded.
                 HistorySave toWrite = history();
-                return SavedGenerations.withLock(files.getDirectory(), resolvedTarget, () -> files.withWriteLock(resolvedTarget, () -> {
+                GameFiles.Result written = SavedGenerations.withLock(files.getDirectory(), resolvedTarget, () -> files.withWriteLock(resolvedTarget, () -> {
                     synchronized (ticket.session().writer()) {
                         SavedGenerations.Publication publication;
                         PendingHistories pending = new PendingHistories(files.getDirectory(), resolvedTarget);
@@ -210,6 +211,11 @@ public final class SaveWriter {
                         }
                     }
                 }));
+                if (written.ok && picture != null) {
+                    try { picture.run(); }
+                    catch (RuntimeException e) { System.out.println("Could not queue the night picture: " + e); }
+                }
+                return written;
             } catch (RuntimeException failure) {
                 return GameFiles.Result.failed(resolvedTarget, failure);
             }

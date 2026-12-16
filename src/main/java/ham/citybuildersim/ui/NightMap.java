@@ -3,7 +3,6 @@ package ham.citybuildersim.ui;
 import ham.citybuildersim.BuildingVisual;
 import ham.citybuildersim.CityMap;
 import ham.citybuildersim.DistrictPicture;
-import ham.citybuildersim.Game;
 import ham.citybuildersim.LandGrid;
 import ham.citybuildersim.World;
 import java.awt.image.BufferedImage;
@@ -39,14 +38,8 @@ final class NightMap {
     private final List<Patch> owned = new ArrayList<>();
     private final List<Area> areas;
 
-    /** Between frames. Never ask for a map, a plan or a picture to be made for a save. */
-    static NightMap capture(Game g) {
-        if (g == null || !g.hasCityMap() || !g.getFounding().isOnEarth()) return null;
-        CityMap map = g.getCityMap();
-        return map.land() == null ? null : new NightMap(map);
-    }
-
-    private NightMap(CityMap map) {
+    /** Only the map that provided the save job's bytes. No refresh of the live city's overlays. */
+    NightMap(CityMap map) {
         key = map.worldKey();
         long x = map.land().siteX(), y = map.land().siteY();
         west = (x / World.DISTRICT - 2) * World.DISTRICT;

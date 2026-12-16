@@ -67,6 +67,21 @@ public class SaveHeader {
     private int saveFormat;
     private long savedAt;
 
+    // GLB1-A. Read at the same time as the rest of the slot, with SAVE1's header conversions.
+    private String savePairToken, cityId, worldKind, earthData;
+    private Double earthLat, earthLon;
+
+    public String getSavePairToken() { return savePairToken; }
+    public String getCityId() { return cityId; }
+    public Double getEarthLat() { return earthLat; }
+    public Double getEarthLon() { return earthLon; }
+
+    public boolean hasEarthSite() {
+        return World.Kind.EARTH.name().equals(worldKind) && earthData != null && !earthData.isBlank()
+                && earthLat != null && Math.abs(earthLat) <= 90
+                && earthLon != null && Double.isFinite(earthLon);
+    }
+
     /** The city's name (0.7.10), DataSave's founding record's; absent on an older save. */
     private String cityName;
 

@@ -209,6 +209,60 @@ public final class GameFiles {
     public Path requestedSaveFile(int slot) { return directory.resolve(SAVES_FOLDER).resolve(stem(slot) + ".json"); }
 
     public Path saveFile(int slot)    { return SavePaths.canonical(requestedSaveFile(slot)); }
+
+    /** A disposable preview beside the save. Use the directory's entry itself, never follow a preview link on replacement. */
+    public Path nightFile(int slot) { return directory.resolve(SAVES_FOLDER).resolve(stem(slot) + ".json.night"); }
+
+    // The city begins with its native job token. Read only up to that field, under the
+    // writer's own slot lock. Old saves without the field simply have no preview.
+    private static boolean samePair(Path file, String token) throws IOException {
+        if (token == null || token.isBlank() || !Files.isRegularFile(file)) return false;
+        try (var in = new com.google.gson.stream.JsonReader(Files.newBufferedReader(file))) {
+            in.beginObject();
+            while (in.hasNext()) {
+                if ("savePairToken".equals(in.nextName())) return token.equals(in.nextString());
+                in.skipValue();
+            }
+            return false;
+        }
+    }
+
+    /** A pin can have been drawn before this slot was deleted or replaced. */
+    @OptionalReads.Entry
+    public boolean currentPicture(int slot, String token) {
+        return Boolean.TRUE.equals(OptionalReads.read("night picture identity", directory, () -> {
+            Path city = saveFile(slot);
+            return underWriteLock(city, () -> samePair(city, token));
+        }).value());
+    }
+
+    /** Only the final check and rename share the writer's boundary. No conversion or backup work here. */
+    @OptionalReads.Entry
+    public void publishPicture(int slot, String token, byte[] picture) {
+        OptionalReads.read("night picture destination", directory, () -> {
+            installPicture(slot, token, picture);
+            return null;
+        });
+    }
+
+    private void installPicture(int slot, String token, byte[] picture) throws IOException {
+        Path target = nightFile(slot), city = saveFile(slot);
+        Path part = Files.createTempFile(target.getParent(), target.getFileName().toString(), ".tmp");
+        try {
+            Files.write(part, picture);
+            underWriteLock(city, () -> {
+                if (samePair(city, token) && !Thread.currentThread().isInterrupted()) {
+                    Files.move(part, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                    // A deletion outside the game need not have taken our lock.
+                    if (Files.notExists(city)) deleteQuietly(target);
+                }
+                return null;
+            });
+        } finally {
+            deleteQuietly(part);
+        }
+    }
+
     public Path historyFile(int slot) { return SavePaths.canonical(savesDirectory().resolve(stem(slot) + "-history.json")); }
 
     /**
@@ -722,7 +776,13 @@ public final class GameFiles {
             } catch (IOException | RuntimeException failure) {
                 return Result.refused(file, Result.failed(file, failure).error);
             }
-            return write(file, body, publication);
+            Result written = write(file, body, publication);
+            // The old preview belongs to the displaced token, even for a same-month overwrite.
+            if (written.ok) {
+                try { deleteQuietly(nightFile(slot)); }
+                catch (RuntimeException ignored) { /* The reader also checks the pair token. */ }
+            }
+            return written;
         });
     }
 

@@ -3575,6 +3575,7 @@ public class UserInterface extends Application {
 
     /** Leave the replay or the pause box directly, without taking the outgoing page for a city. */
     void returnToGlobe() {
+        endPictures();
         pausedCity = null;
         tourAfterFounding = false;
         drawMainMenu();
@@ -3587,6 +3588,7 @@ public class UserInterface extends Application {
     }
 
     private void resumeCity() {
+        if (pausedCity == null) beginPictures();
         pausedCity = null;
         game.resumeGame();
         if (resumeTo != null) resumeTo.run(); else openCity();
@@ -3630,9 +3632,7 @@ public class UserInterface extends Application {
         Button home = menuButton("Main menu", null, false);
         home.setOnAction(e -> {
             // The same autosave and wait as Quit. Keep the live city for Continue, including after a failed save.
-            long from = System.currentTimeMillis();
-            game.saveForQuit();
-            NightPictures.saved(game, from);
+            saveForGlobe();
             returnToGlobe();
         });
         Button quit = menuButton("Quit to desktop", null, false);
@@ -3709,7 +3709,7 @@ public class UserInterface extends Application {
         foot.getChildren().add(footLink("Send feedback", feedbackScreen::show));
         foot.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         StackPane.setAlignment(foot, Pos.BOTTOM_LEFT);
-        MenuGlobe globe = new MenuGlobe(game.getGameFiles(), slots, (view, city) -> {
+        MenuGlobe globe = new MenuGlobe(slots, (view, city) -> {
             column.setVisible(false);
             foot.setVisible(false);
             view.fly(city, () -> cityMenu(city, view));
@@ -3741,14 +3741,13 @@ public class UserInterface extends Application {
         Label people = new Label(formatter.format(h.getPopulation()) + " people");
         people.setStyle("-fx-font-size: 16px; -fx-text-fill: " + Palette.TEXT_LABEL + ";");
         Button play = menuButton("Play", CityCalendar.format(h.getMonth()), true, true);
-        play.setOnAction(e -> loadSlot(city.latest().slot().number()));
+        play.setOnAction(e -> loadSlot(city.latest().number()));
         VBox column = new VBox(MENU_GAP, title, people, play);
         if (city.saves().size() > 1) {
             Label older = new Label("Older saves");
             older.setStyle("-fx-font-size: 14px; -fx-text-fill: " + Palette.TEXT_LABEL + ";");
             VBox list = new VBox(3);
-            for (SavedPlaces.Save save : city.saves().subList(1, city.saves().size())) {
-                SavedPlaces.Slot slot = save.slot();
+            for (SavedPlaces.Slot slot : city.saves().subList(1, city.saves().size())) {
                 Button b = footLink(CityCalendar.format(slot.header().getMonth()) + "   ·   " + GameFiles.slotLabel(slot.number()),
                         () -> loadSlot(slot.number()));
                 b.setTooltip(new Tooltip(slotSummary(slot.number(), slot.header())));
@@ -4204,6 +4203,7 @@ public class UserInterface extends Application {
      * save's notices toasted right after (PT1); a founded city has none.
      */
     private void anotherCity() {
+        if (!replayOn() && !game.isReplayCopy()) beginPictures();
         cityOpen = true;
         pausedCity = null;
         tourAfterFounding = false;      // (TOUR2) the menu's ask was for one founding; foundCity read it before this
@@ -4346,11 +4346,8 @@ public class UserInterface extends Application {
         int ticket = ++savesAsked;
         savingFile = game.getGameFiles().requestedSaveFile(slot);
         saveLanded = null;
-        Runnable picture = NightPictures.manual(game, slot);
-        game.saveInBackground(slot, slotName, result -> {
-            if (result.ok) picture.run();
-            javafx.application.Platform.runLater(() -> saveLanded(ticket, result));
-        });
+        game.saveInBackground(slot, slotName,
+                result -> javafx.application.Platform.runLater(() -> saveLanded(ticket, result)));
         showSaveResult();
     }
 
@@ -5096,9 +5093,7 @@ public class UserInterface extends Application {
         run.setStyle("-fx-background-color: " + Palette.CONFIRM + "; -fx-text-fill: white;");
         Kept.give(run.onActionProperty(), e -> {
             if (months[0] > 0) {
-                long from = System.currentTimeMillis();
                 int completed = game.simulateMonths(months[0]);
-                NightPictures.autosave(game, from, System.currentTimeMillis());
                 showSimulateResultMenu(months[0], completed);
             }
         });
@@ -7052,15 +7047,6 @@ public class UserInterface extends Application {
         // handle runs inside the pulse, before its CSS and layout). Added once.
         scene.addPostLayoutPulseListener(() -> pace.redrawEnded());    // not pace::redrawEnded: that binds the pace of this call, and the field is not final (UP7b)
         clock = new javafx.animation.AnimationTimer() {
-            // Usually the next FX turn takes the picture. A fast clock can start another month in
-            // this very frame. In that case hand off the finished month's map before it changes.
-            private Runnable betweenMonths;
-            private void takePicture() {
-                Runnable take = betweenMonths;
-                betweenMonths = null;
-                if (take != null) take.run();
-            }
-
             @Override public void handle(long now) {
                 // A disposed window no longer owns this scene; a harness may close it while the toolkit serves another window.
                 if (stage == null || stage.getScene() != scene) {
@@ -7095,18 +7081,7 @@ public class UserInterface extends Application {
                 // The frame clamp, and why it is there, are ClockPace.FRAME_CLAMP's now.
                 int landed = pace.frame(dt, SPEEDS[speedIndex], SECONDS_PER_MONTH, () -> {
                     if (stopAtTheCap()) return true;        // (CAP1) the demo build plays no month at its cap
-                    takePicture();
-                    long from = System.currentTimeMillis();
                     game.toggleNextMonth();
-                    if (game.getMonthsUntilAutosave() == Game.AUTOSAVE_MONTHS) {
-                        Game saved = game;
-                        int month = game.getMonth();
-                        long until = System.currentTimeMillis();
-                        betweenMonths = () -> {
-                            if (game == saved && saved.getMonth() == month) NightPictures.autosave(saved, from, until);
-                        };
-                        javafx.application.Platform.runLater(this::takePicture);
-                    }
                     return stopIfSomethingHappened() | stopAtTheCap();
                 });
                 if (landed > 0) redrawPending = true;
@@ -7655,6 +7630,7 @@ public class UserInterface extends Application {
 
     /** Called at the end of start(): the recorder listening to this scene. */
     private void startReplayAndRecording() {
+        stage.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, e -> endPictures());
         replayMode();
         inputRecorder = new InputRecorder(this);
         inputRecorder.install(scene);
@@ -7666,20 +7642,69 @@ public class UserInterface extends Application {
      */
     @Override
     public void stop() {
-        stopRecorder();
+        NightPictures last = stopRecorder();
         sound.close();      // (SND1) the music and the clips let go
 
         // The window's close autosaves like Quit (UP6; Jerus, 2026-10-23, on UP1's star 1: "Yes, autosave on close"): the real
         // city, never a replay's throwaway copy (Quit leaves the replay first, ReplayMode). Game uses the skip's completion
         // flag for both exits, preserving its return point after a broken month. Nothing is written before a city is in play.
         Game city = replayOn() ? replayMode.realGame() : game;
-        if (city != null) city.saveForClose();
+        try { if (city != null) city.saveForClose(); }
+        finally {
+            if (last != null) {
+                city.setSavePicture(null);
+                last.finish();
+            }
+        }
     }
 
     /** The input log closed, if one is open: before Quit's System.exit, and when the window closes. */
-    private void stopRecorder() {
+    private NightPictures stopRecorder() {
         if (inputRecorder != null) inputRecorder.close();
-        if (cityOpen) NightPictures.quitting(replayOn() ? replayMode.realGame() : game);
+        Game city = replayOn() ? replayMode.realGame() : game;
+        if (cityOpen && city != null) {
+            NightPictures last = finalPicture(city);
+            // toggleQuit waits for its save before System.exit. Only this final job can still have a picture.
+            try { Runtime.getRuntime().addShutdownHook(new Thread(last::finishAtExit, "Last night picture")); }
+            catch (IllegalStateException closing) { last.close(); }
+            return last;
+        }
+        endPictures();
+        return null;
+    }
+
+    private NightPictures pictures;
+
+    private void beginPictures() {
+        endPictures();
+        pictures = new NightPictures(game.getGameFiles());
+        game.setSavePicture(pictures::capture);
+    }
+
+    private void endPictures() {
+        if (pictures != null) {
+            Game city = replayOn() ? replayMode.realGame() : game;
+            if (city != null) city.setSavePicture(null);
+            pictures.close();
+            pictures = null;
+        }
+    }
+
+    void saveForGlobe() {
+        NightPictures last = finalPicture(game);
+        try { game.saveForQuit(); }
+        finally {
+            game.setSavePicture(null);
+            last.finish();
+        }
+    }
+
+    /** Cancel the old queue before the last save. A single-use worker takes only that save. */
+    private NightPictures finalPicture(Game city) {
+        endPictures();
+        NightPictures last = new NightPictures(city.getGameFiles());
+        city.setSavePicture(last::capture);
+        return last;
     }
 
     /** Whether a replay is on: the game on screen is its throwaway copy. */

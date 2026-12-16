@@ -183,9 +183,9 @@ public final class FirstHourBench {
     }
 
     /** Take the same picture as the pause box's Main menu after a scratch save. */
-    public void photograph(Game city, long from) throws Exception {
+    public void saveForGlobe() throws Exception {
         FollowBench.fx(() -> {
-            NightPictures.saved(city, from);
+            ui.saveForGlobe();
             return null;
         });
     }

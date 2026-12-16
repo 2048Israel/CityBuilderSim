@@ -3,7 +3,6 @@ package ham.citybuildersim.ui;
 import ham.citybuildersim.EarthData;
 import ham.citybuildersim.EarthProj;
 import ham.citybuildersim.EarthSite;
-import ham.citybuildersim.GameFiles;
 import ham.citybuildersim.GlobeFrame;
 import ham.citybuildersim.GlobePicture;
 import ham.citybuildersim.ui.Palette.Fonts;
@@ -60,7 +59,7 @@ final class MenuGlobe extends Pane {
     private double startX, startY, left, fit;
     private Transition flight;
 
-    MenuGlobe(GameFiles files, List<SavedPlaces.Slot> slots, BiConsumer<MenuGlobe, City> choose) {
+    MenuGlobe(List<SavedPlaces.Slot> slots, BiConsumer<MenuGlobe, City> choose) {
         this.choose = choose;
         setMinSize(0, 0);
         setStyle("-fx-background-color: " + Palette.STAGE + ";");
@@ -105,7 +104,7 @@ final class MenuGlobe extends Pane {
             Thread.ofVirtual().name("Menu Earth").start(() -> {
                 EarthData reader = EarthSite.gameData().reader();
                 if (reader != null) GlobePicture.prepare(reader, () -> Platform.runLater(this::request));
-                List<City> cities = SavedPlaces.read(files, slots);
+                List<City> cities = SavedPlaces.read(slots);
                 Platform.runLater(() -> {
                     if (getScene() == null) return;
                     data = reader;

@@ -1803,23 +1803,34 @@ public class FirstHourCheck {
         check("a generated city stays under Load a city and has no Earth pin", c.until(WAIT_MS, () -> c.pinCount() == 0) && c.hasButton("Load a city"));
         // Two scratch saves of the same Earth founding. Only the latest gets a picture.
         Founding earth = Founding.defaults().onEarth(44.65, -63.6);
-        long from = System.currentTimeMillis();
-        quietly(() -> { cold.newGame(earth); cold.getCityMap(); cold.saveGame(10); cold.saveGame(GameFiles.AUTOSAVE_SLOT); return null; });
-        c.photograph(cold, from);
+        quietly(() -> { cold.newGame(earth); cold.getCityMap(); cold.saveGame(10); c.saveForGlobe(); return null; });
         c.menu();
         check("one pin for the Earth city in both slots", c.until(WAIT_MS, () -> c.buttonCount(earth.getCityName()) == 1)
                 && c.pinCount() == 1);
-        var autosave = cold.getGameFiles().saveFile(GameFiles.AUTOSAVE_SLOT);
-        check("a separate picture lands beside the autosave", c.until(WAIT_MS,
-                () -> java.nio.file.Files.isRegularFile(autosave.resolveSibling(autosave.getFileName() + ".night"))));
+        GameFiles folder = cold.getGameFiles();
+        int slot = GameFiles.AUTOSAVE_SLOT;
+        var pictureFile = folder.nightFile(slot);
+        check("a separate picture lands beside the autosave", c.until(WAIT_MS, () -> java.nio.file.Files.isRegularFile(pictureFile)));
         c.press(earth.getCityName());
         check("the pin opens Play and the older save without loading a city", c.until(WAIT_MS, () -> c.hasButton("Play"))
                 && c.words().contains("Older saves") && c.screen().equals("showMainMenu") && !c.tourUp());
         check("the pin shows the latest save's night picture", c.until(WAIT_MS, c::nightShown));
         c.press("‹ Back to the globe");
         check("Back restores the globe", c.hasButton("Continue") && c.until(WAIT_MS, () -> c.pinCount() == 1));
+        // The pin still has the old header. Delay the old picture past a same-month rewrite and a deletion.
+        byte[] oldPhoto = java.nio.file.Files.readAllBytes(pictureFile);
+        SaveHeader old = folder.readHeader(slot);
+        quietly(() -> { cold.saveForQuit(); return null; });
+        SaveHeader newer = folder.readHeader(slot);
+        folder.publishPicture(slot, old.getSavePairToken(), oldPhoto);
+        check("a same-month overwrite rejects the waiting picture and invalidates the old pin",
+                newer.getMonth() == old.getMonth() && !newer.getSavePairToken().equals(old.getSavePairToken())
+                && !folder.currentPicture(slot, old.getSavePairToken()) && java.nio.file.Files.notExists(pictureFile));
         // A save that cannot be read, and no autosave: a player who has been here, with nothing to continue.
-        java.nio.file.Files.delete(cold.getGameFiles().saveFile(GameFiles.AUTOSAVE_SLOT));
+        java.nio.file.Files.delete(folder.saveFile(slot));
+        folder.publishPicture(slot, newer.getSavePairToken(), oldPhoto);
+        check("a deleted save cannot regain a preview", !folder.currentPicture(slot, newer.getSavePairToken())
+                && java.nio.file.Files.notExists(pictureFile));
         java.nio.file.Files.writeString(cold.getGameFiles().saveFile(10), "not a city");
         c.menu();
         column = c.menuColumn();
