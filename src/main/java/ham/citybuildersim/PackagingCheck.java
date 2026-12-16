@@ -4,11 +4,14 @@ import ham.citybuildersim.tools.Packaging;
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.function.Function;
@@ -54,6 +57,13 @@ import javax.xml.xpath.XPathFactory;
  *      Program Files; Temurin's own jlink and jpackage; fetch before jpackage, stage and verify
  *      after it and before the zip; every stop from the runtime step on removes the image and this
  *      version's zip; no "if errorlevel"; the exe's copyright the game's; its jlink line the README's.
+ *   8. SIGN1 (Jerus, 2026-12-16; Smart App Control blocked the unsigned demo). JavaFX's DLLs are
+ *      inside the runtime, linked from the pinned jmods, or no build; a signature is read from the
+ *      PE header, a real one and each way a table can be absent or false; every unsigned exe and
+ *      dll is named, a stop only once the settings file exists; without it the signing step prints
+ *      one line and goes on, with it signtool signs the unsigned alone, SHA-256 with a timestamp,
+ *      and faulty settings or a failed signtool stop the build; the batch file signs after the
+ *      image is checked and before the zip, its settings read from outside the repository.
  */
 public class PackagingCheck {
 
@@ -89,8 +99,25 @@ public class PackagingCheck {
             // An address that refuses the fetch, the real URL's path kept, so the URL still names its version.
             pins.setProperty(a + ".url", "http://127.0.0.1:9" + java.net.URI.create(real.getProperty(a + ".url")).getRawPath());
         }
+        // SIGN1: the inputs too, each a zip of two jmods in a folder, a file that is not one, and an entry that climbs out.
+        for (String a : Credits.inputs(real)) {
+            Path file = cache.resolve(real.getProperty(a + ".file"));
+            try (OutputStream out = Files.newOutputStream(file); java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(out)) {
+                for (String entry : FIXTURE_ZIP) {
+                    zip.putNextEntry(new java.util.zip.ZipEntry(entry));
+                    zip.write(("the " + entry + " of " + a + ", a fixture\n").getBytes(StandardCharsets.UTF_8));
+                    zip.closeEntry();
+                }
+            }
+            pins.setProperty(a + ".sha256", Packaging.sha256(file));
+            pins.setProperty(a + ".url", "http://127.0.0.1:9" + java.net.URI.create(real.getProperty(a + ".url")).getRawPath());
+        }
         return pins;
     }
+
+    /** The entries of a fixture input's zip: two jmods in the folder the real zip has, a text, and a jmod named to climb out. */
+    static final List<String> FIXTURE_ZIP = List.of("javafx-jmods-21/javafx.base.jmod", "javafx-jmods-21/javafx.graphics.jmod",
+            "javafx-jmods-21/README.txt", "../outside.jmod");
 
     /** Probes that say the runtime is the pinned Temurin and the jar's OpenJFX the pinned build. */
     static Packaging.Probes pinnedProbes(Properties pins) {
@@ -103,7 +130,10 @@ public class PackagingCheck {
         Path image = TempDirs.create("packaging-image");
         Path runtime = image.resolve("runtime");
         Files.createDirectories(runtime.resolve("bin"));
-        Files.writeString(runtime.resolve("release"), "JAVA_VERSION=\"" + pins.getProperty("runtime.javaVersion") + "\"\nMODULES=\"java.base java.desktop\"\n");
+        Files.writeString(runtime.resolve("release"), "JAVA_VERSION=\"" + pins.getProperty("runtime.javaVersion") + "\"\nMODULES=\"java.base java.desktop "
+                + String.join(" ", Packaging.JAVAFX_MODULES) + "\"\n");
+        Files.createDirectories(runtime.resolve("bin").resolve("javafx"));
+        Files.write(runtime.resolve("bin").resolve("javafx").resolve("glass.dll"), new byte[] {'M', 'Z'});
         Files.writeString(runtime.resolve("NOTICE"), "# Notices for Eclipse Temurin\n");
         Path base = runtime.resolve("legal").resolve("java.base");
         Path desktop = runtime.resolve("legal").resolve("java.desktop");
@@ -191,6 +221,8 @@ public class PackagingCheck {
         }
         List<String> inPlace = Packaging.fetch(f.cache(), f.pins());
         check("a cache holding every pinned archive fetches nothing and passes", inPlace.isEmpty(), inPlace.toString());
+
+        sign1(f);
 
         System.out.println("--- a lost notice or terms file stops the build ---");
         for (String lost : List.of("legal/microsoft/NOTICE.txt", "legal/microsoft/LICENSE-vc-runtime-2015-2022.txt", "legal/microsoft/LICENSE-windows-sdk.txt", "legal/openjfx/LICENSE", "legal/lucide/LICENSE",
@@ -302,6 +334,17 @@ public class PackagingCheck {
         String readme = Credits.sourceReadme(real);
         check("the README gives the jlink command the runtime is made with", real.getProperty("runtime.jlink") != null
                 && readme.contains(real.getProperty("runtime.jlink")), null);
+        // SIGN1: OpenJFX's jmods, Gluon's Windows build of the version whose source ships, linked into the runtime.
+        check("the pins' one input is the JavaFX jmods (SIGN1)", Credits.inputs(real).equals(List.of("jmods")), Credits.inputs(real).toString());
+        check("the jmods' SHA-256 is 64 hex digits", real.getProperty("jmods.sha256", "").matches("[0-9a-f]{64}"), null);
+        check("they are Gluon's Windows x64 jmods of the pinned OpenJFX's release, over https", real.getProperty("openjfx.version").startsWith(real.getProperty("jmods.version", "?") + "+")
+                && real.getProperty("jmods.url", "").startsWith("https://download2.gluonhq.com/openjfx/" + real.getProperty("jmods.version") + "/")
+                && real.getProperty("jmods.file", "").matches("openjfx-" + Pattern.quote(real.getProperty("jmods.version", "?")) + "_windows-x64_bin-jmods\\.zip")
+                && real.getProperty("jmods.url").endsWith("/" + real.getProperty("jmods.file")), real.getProperty("jmods.url"));
+        String jlink = real.getProperty("runtime.jlink", "");
+        check("the runtime's jlink takes them from javafx-jmods and adds every module pom.xml names", jlink.startsWith("jlink --module-path javafx-jmods --add-modules ")
+                && List.of(jlink.split(" ")[4].split(",")).containsAll(List.of("javafx.controls", "javafx.fxml", "javafx.media")), jlink);
+        check("the README names the jmods' file and SHA-256", readme.contains(real.getProperty("jmods.file", "?")) && readme.contains(real.getProperty("jmods.sha256", "?")), null);
         Path pom = Path.of("pom.xml");
         if (Files.exists(pom)) {
             String javafx = XPathFactory.newInstance().newXPath().evaluate("/project/properties/javafx.version",
@@ -371,8 +414,21 @@ public class PackagingCheck {
             java.util.regex.Matcher modules = Pattern.compile("set \"MODULES=([^\"]+)\"").matcher(bat);
             java.util.regex.Matcher jlinkLine = Pattern.compile("\"%JDK%\\\\bin\\\\jlink\\.exe\" ([^\n]+)").matcher(bat);
             String asRun = modules.find() && jlinkLine.find()
-                    ? "jlink " + jlinkLine.group(1).replace("%MODULES%", modules.group(1)).replace("\"build\\runtime\"", "runtime") : null;
+                    ? "jlink " + jlinkLine.group(1).replace("%MODULES%", modules.group(1)).replace("\"build\\runtime\"", "runtime")
+                            .replace("\"build\\javafx-jmods\"", "javafx-jmods") : null;
             check("its jlink line is the pins' runtime.jlink, which the README gives", asRun != null && asRun.equals(real.getProperty("runtime.jlink")), asRun);
+            // SIGN1: the jmods unpacked from the checked cache before jlink; the signatures after the check of the image, before the zip.
+            String jmodsStep = "Packaging jmods \"%SOURCES%\" \"build\\javafx-jmods\"\nif not \"%ERRORLEVEL%\"==\"0\" goto unfit\n";
+            int jmodsAt = bat.indexOf(jmodsStep), jlinkAt = bat.indexOf("\"%JDK%\\bin\\jlink.exe\" --module-path \"build\\javafx-jmods\" ");
+            check("the pinned jmods are unpacked after the fetch and before jlink links them, a failure to :unfit (SIGN1)",
+                    jmodsAt > fetch && jlinkAt > jmodsAt && jmodsAt > runtimeStep, null);
+            String signStep = "Packaging sign \"%SIGNING%\" \"%DIST%\\%APPNAME%\"\nif not \"%ERRORLEVEL%\"==\"0\" goto unfit\n",
+                    checkStep = "Packaging unsigned \"%SIGNING%\" \"%DIST%\\%APPNAME%\"\nif not \"%ERRORLEVEL%\"==\"0\" goto unfit\n";
+            int signAt = bat.indexOf(signStep), checkAt = bat.indexOf(checkStep);
+            check("every unsigned exe and dll is signed after the image is checked, then the unsigned named, both before the zip, a stop to :unfit (SIGN1)",
+                    signAt > verify && checkAt > signAt && zip > checkAt, null);
+            check("the signing settings are read from outside the repository, CBS_SIGNING naming another file (SIGN1)",
+                    bat.contains("set \"SIGNING=" + Packaging.SIGNING_SETTINGS + "\"\nif defined CBS_SIGNING set \"SIGNING=%CBS_SIGNING%\"\n"), null);
             check("nopause neither pauses nor starts the game", bat.contains("if /i \"%~1\"==\"nopause\" (\n    set \"PAUSE=rem\"\n    set \"LAUNCH=\"")
                     && bat.contains("if not defined LAUNCH exit /b 0") && bat.indexOf("if not defined LAUNCH exit /b 0") < bat.indexOf("start \"\" /D"), null);
             check("every other pause is %PAUSE%", bat.split("\n\\s*pause\\s*\n", -1).length == 2, null);
@@ -382,6 +438,216 @@ public class PackagingCheck {
 
         System.out.println(fails == 0 ? "PackagingCheck: all ok" : "PackagingCheck: " + fails + " FAILED");
         System.exit(fails);
+    }
+
+    /* ===== SIGN1 (Jerus, 2026-12-16): JavaFX inside the runtime, every exe and dll signed, the unsigned named ===== */
+
+    /**
+     * A minimal Windows executable: the DOS header pointing at a PE header, a PE32+ or PE32 optional
+     * header with 16 data directories, and, unless certType is 0, a certificate table holding one
+     * WIN_CERTIFICATE of that type, inside the file or pointing past its end.
+     */
+    static byte[] pe(boolean plus, int certType, boolean tableInside) {
+        int peAt = 0x80, optional = plus ? 240 : 224, dirs = plus ? 112 : 96, opt = peAt + 24;
+        int certAt = opt + optional + 16, certLength = 24;
+        ByteBuffer b = ByteBuffer.allocate(certAt + certLength).order(ByteOrder.LITTLE_ENDIAN);
+        b.put(0, (byte) 'M').put(1, (byte) 'Z').putInt(0x3C, peAt);
+        b.putInt(peAt, 0x00004550).putShort(peAt + 4, (short) (plus ? 0x8664 : 0x14C)).putShort(peAt + 20, (short) optional);
+        b.putShort(opt, (short) (plus ? 0x20B : 0x10B)).putInt(opt + dirs - 4, 16);
+        if (certType != 0) {
+            b.putInt(opt + dirs + 32, tableInside ? certAt : certAt + 4096).putInt(opt + dirs + 36, certLength);
+            b.putInt(certAt, certLength).putShort(certAt + 4, (short) 0x0200).putShort(certAt + 6, (short) certType);
+        }
+        return b.array();
+    }
+
+    static final byte[] SIGNED = pe(true, 2, true), UNSIGNED = pe(true, 0, true);
+
+    static boolean signedBytes(byte[] bytes) throws IOException {
+        Path file = TempDirs.create("packaging-pe").resolve("x.dll");
+        Files.write(file, bytes);
+        return Packaging.signed(file);
+    }
+
+    /** An image of three exe and dll files, the launcher and JavaFX's glass unsigned, java.dll signed, and two files that are neither. */
+    static Path signImage(int extraUnsigned) throws IOException {
+        Path image = TempDirs.create("packaging-sign");
+        Files.createDirectories(image.resolve("runtime").resolve("bin").resolve("javafx"));
+        Files.createDirectories(image.resolve("app"));
+        Files.write(image.resolve("CityBuilderSim.exe"), UNSIGNED);
+        Files.write(image.resolve("runtime").resolve("bin").resolve("java.dll"), SIGNED);
+        Files.write(image.resolve("runtime").resolve("bin").resolve("javafx").resolve("glass.dll"), UNSIGNED);
+        for (int i = 0; i < extraUnsigned; i++) Files.write(image.resolve("runtime").resolve("bin").resolve("javafx").resolve("extra" + i + ".dll"), UNSIGNED);
+        Files.writeString(image.resolve("app").resolve("CityBuilderSim.cfg"), "[Application]\n");
+        Files.write(image.resolve("app").resolve("notes.txt"), UNSIGNED);
+        return image;
+    }
+
+    /** A complete settings file beside its three named files, with the lines given in place of or beside the defaults. */
+    static Path settings(String... override) throws IOException {
+        Path dir = TempDirs.create("packaging-signing");
+        Map<String, String> lines = new java.util.LinkedHashMap<>();
+        for (String file : List.of("signtool:signtool.exe", "dlib:Azure.CodeSigning.Dlib.dll", "metadata:metadata.json")) {
+            String[] kv = file.split(":");
+            Files.writeString(dir.resolve(kv[1]), "a fixture\n");
+            lines.put(kv[0], dir.resolve(kv[1]).toString());
+        }
+        lines.put("timestamp", "http://timestamp.acs.microsoft.com");
+        for (String o : override) {
+            int eq = o.indexOf('=');
+            if (eq < 0) lines.remove(o); else lines.put(o.substring(0, eq), o.substring(eq + 1));
+        }
+        StringBuilder text = new StringBuilder("# Artifact Signing, a fixture\n\n");
+        for (Map.Entry<String, String> e : lines.entrySet()) text.append(e.getKey()).append('=').append(e.getValue()).append('\n');
+        Path file = dir.resolve("signing.txt");
+        Files.writeString(file, text, StandardCharsets.UTF_8);
+        return file;
+    }
+
+    /** A fake signtool: records each command, and signs the files it names unless told to fail. */
+    static final class FakeSigntool implements Function<List<String>, Integer> {
+        final List<List<String>> calls = new ArrayList<>();
+        final int exit;
+        FakeSigntool(int exit) { this.exit = exit; }
+        @Override public Integer apply(List<String> command) {
+            calls.add(command);
+            if (exit != 0) return exit;
+            try {
+                for (String file : command.subList(13, command.size())) Files.write(Path.of(file), SIGNED);
+            } catch (IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+            return 0;
+        }
+    }
+
+    static String printed(java.util.function.Consumer<java.io.PrintStream> run) {
+        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        run.accept(new java.io.PrintStream(bytes, true, StandardCharsets.UTF_8));
+        return bytes.toString(StandardCharsets.UTF_8).replace("\r", "");
+    }
+
+    static int signed(Path settings, Path image, FakeSigntool tool, StringBuilder out) {
+        int[] exit = new int[1];
+        out.append(printed(ps -> {
+            try { exit[0] = Packaging.sign(settings, image, tool, ps); } catch (IOException e) { throw new java.io.UncheckedIOException(e); }
+        }));
+        return exit[0];
+    }
+
+    static int unsigned(Path settings, Path image, StringBuilder out) {
+        int[] exit = new int[1];
+        out.append(printed(ps -> {
+            try { exit[0] = Packaging.unsigned(settings, image, ps); } catch (IOException e) { throw new java.io.UncheckedIOException(e); }
+        }));
+        return exit[0];
+    }
+
+    static void sign1(Fixture f) throws IOException {
+        System.out.println("--- JavaFX's DLLs are inside the runtime, or no build (SIGN1) ---");
+        Fixture g = staged();
+        Path release = g.image().resolve("runtime").resolve("release");
+        Files.writeString(release, Files.readString(release).replace(" javafx.media", ""));
+        check("a runtime whose release lacks javafx.media fails, naming it", names(verify(g), "MODULES lacks javafx.media"), verify(g).toString());
+        g = staged();
+        Files.delete(g.image().resolve("runtime").resolve("bin").resolve("javafx").resolve("glass.dll"));
+        check("a runtime without bin/javafx/glass.dll fails, naming it", names(verify(g), "runtime/bin/javafx/glass.dll", "not there"), verify(g).toString());
+
+        System.out.println("--- the jmods come from the pinned archive in the cache (SIGN1) ---");
+        Path folder = TempDirs.create("packaging-jmods").resolve("javafx-jmods");
+        List<String> jmods = Packaging.jmods(f.cache(), folder, f.pins());
+        List<String> got = new ArrayList<>();
+        try (Stream<Path> s = Files.list(folder)) { s.forEach(p -> got.add(p.getFileName().toString())); }
+        java.util.Collections.sort(got);
+        check("the pinned archive's jmods are unpacked flat, and nothing else", jmods.isEmpty()
+                && got.equals(List.of("javafx.base.jmod", "javafx.graphics.jmod", "outside.jmod")), jmods + " " + got);
+        check("an entry named to climb out lands inside the folder", !Files.exists(folder.getParent().resolve("outside.jmod")), null);
+        Fixture h = staged();
+        Path zip = h.cache().resolve(h.pins().getProperty("jmods.file"));
+        Files.writeString(zip, "changed\n");
+        jmods = Packaging.jmods(h.cache(), TempDirs.create("packaging-jmods"), h.pins());
+        check("a changed jmods archive in the cache is refused", names(jmods, "differs from its pin"), jmods.toString());
+        Files.delete(zip);
+        List<String> fetched = Packaging.fetch(h.cache(), h.pins());
+        check("a cache without it fetches it, a refused fetch naming it", names(fetched, h.pins().getProperty("jmods.file"), "could not be fetched"), fetched.toString());
+        jmods = Packaging.jmods(h.cache(), TempDirs.create("packaging-jmods"), h.pins());
+        check("without it no jmods are unpacked", names(jmods, "is not in", "Packaging fetch"), jmods.toString());
+        Properties bumped = new Properties();
+        bumped.putAll(f.pins());
+        bumped.setProperty("jmods.version", "99");
+        check("a jmods version bumped alone is a pin problem", names(Packaging.pinProblems(bumped), "jmods.file", "99"), null);
+
+        System.out.println("--- a signature is read from the file's PE header (SIGN1) ---");
+        check("a PE32+ library carrying an Authenticode signature reads as signed", signedBytes(SIGNED), null);
+        check("and a PE32 one", signedBytes(pe(false, 2, true)), null);
+        check("an empty certificate table reads as unsigned", !signedBytes(UNSIGNED), null);
+        check("a table holding an X.509 certificate, not Authenticode's PKCS #7, reads as unsigned", !signedBytes(pe(true, 1, true)), null);
+        check("a table running past the file's end reads as unsigned", !signedBytes(pe(true, 2, false)), null);
+        byte[] fewDirs = pe(true, 2, true);
+        ByteBuffer.wrap(fewDirs).order(ByteOrder.LITTLE_ENDIAN).putInt(0x80 + 24 + 108, 4);
+        check("a header with no certificate directory reads as unsigned", !signedBytes(fewDirs), null);
+        check("a file that is not a PE reads as unsigned", !signedBytes(new byte[] {'M', 'Z'}) && !signedBytes("text\n".getBytes(StandardCharsets.UTF_8)), null);
+        Path javaExe = Path.of(System.getProperty("java.home"), "bin", "java.exe");
+        if (Files.isRegularFile(javaExe)) check("this JVM's java.exe, signed by its vendor, reads as signed", Packaging.signed(javaExe), javaExe.toString());
+        else System.out.println("  (no java.exe in this JVM, not Windows': the real signed file skipped)");
+
+        System.out.println("--- every unsigned exe and dll is named; a stop only once signing is configured (SIGN1) ---");
+        Path image = signImage(0);
+        check("the unsigned are the launcher and glass.dll, nothing that is not an exe or dll", Packaging.unsignedFiles(image)
+                .equals(List.of("CityBuilderSim.exe", "runtime/bin/javafx/glass.dll")), Packaging.unsignedFiles(image).toString());
+        Path none = TempDirs.create("packaging-signing").resolve("signing.txt");
+        StringBuilder out = new StringBuilder();
+        int exit = unsigned(none, image, out);
+        check("without settings the check lists each with its path and the count, and passes", exit == 0
+                && out.toString().contains("  unsigned: CityBuilderSim.exe\n") && out.toString().contains("  unsigned: runtime/bin/javafx/glass.dll\n")
+                && out.toString().contains("2 of 3 exe and dll files carry no signature; signing is not configured"), out.toString());
+        out.setLength(0);
+        exit = unsigned(settings(), image, out);
+        check("with settings the same image is not fit", exit == 1 && out.toString().contains("signing is configured, so the image is not fit"), out.toString());
+
+        System.out.println("--- the signing step: skipped in one line without settings, signs only the unsigned with them (SIGN1) ---");
+        FakeSigntool tool = new FakeSigntool(0);
+        out.setLength(0);
+        exit = signed(none, image, tool, out);
+        check("without settings it prints the one line and goes on, signtool never run", exit == 0 && tool.calls.isEmpty()
+                && out.toString().equals(Packaging.SIGNING_SKIPPED + " in " + none + "\n"), out.toString());
+        Path s = settings();
+        out.setLength(0);
+        exit = signed(s, image, tool, out);
+        Map<String, String> read = Packaging.signing(s, new ArrayList<>());
+        List<String> want = Packaging.signCommand(read, List.of(image.resolve("CityBuilderSim.exe").toString(),
+                image.resolve("runtime").resolve("bin").resolve("javafx").resolve("glass.dll").toString()));
+        check("with settings one signtool call signs the two unsigned, java.dll left as it is", exit == 0 && tool.calls.equals(List.of(want)), tool.calls.toString());
+        check("SHA-256 through the dlib and its metadata, with an RFC 3161 timestamp", want.subList(1, 13).equals(List.of("sign", "/v", "/fd", "SHA256",
+                "/tr", "http://timestamp.acs.microsoft.com", "/td", "SHA256", "/dlib", read.get("dlib"), "/dmdf", read.get("metadata"))), want.toString());
+        out.setLength(0);
+        exit = unsigned(s, image, out);
+        check("then the check passes, signing configured", exit == 0 && out.toString().contains("all 3 exe and dll files are signed"), out.toString());
+        Path many = signImage(Packaging.SIGN_BATCH - 1);
+        FakeSigntool batches = new FakeSigntool(0);
+        exit = signed(s, many, batches, new StringBuilder());
+        check("SIGN_BATCH + 1 unsigned files take two signtool calls, SIGN_BATCH and one", exit == 0 && batches.calls.size() == 2
+                && batches.calls.get(0).size() == 13 + Packaging.SIGN_BATCH && batches.calls.get(1).size() == 14, null);
+        out.setLength(0);
+        exit = signed(s, signImage(0), new FakeSigntool(1), out);
+        check("a signtool that fails stops the build", exit == 1 && out.toString().contains("signtool failed (exit 1)"), out.toString());
+        out.setLength(0);
+        FakeSigntool unused = new FakeSigntool(0);
+        exit = signed(settings("dlib"), signImage(0), unused, out);
+        check("settings without a dlib stop the build, naming it, signtool never run", exit == 1 && unused.calls.isEmpty()
+                && out.toString().contains("gives no dlib"), out.toString());
+        out.setLength(0);
+        exit = signed(settings("dlib=C:\\Tools\\no-such\\Azure.CodeSigning.Dlib.dll"), signImage(0), unused, out);
+        check("a Windows path is read as written, and a dlib that is not there stops the build",
+                exit == 1 && out.toString().contains("C:\\Tools\\no-such\\Azure.CodeSigning.Dlib.dll, is not there"), out.toString());
+        out.setLength(0);
+        exit = signed(settings("timestamp=timestamp.acs.microsoft.com"), signImage(0), unused, out);
+        check("a timestamp that is not an http address stops the build", exit == 1 && out.toString().contains("not an http address"), out.toString());
+        Path quoted = settings();
+        String q = Packaging.signing(quoted, new ArrayList<>()).get("metadata");
+        Files.writeString(quoted, Files.readString(quoted).replace("metadata=" + q, "metadata=\"" + q + "\""));
+        List<String> problems = new ArrayList<>();
+        check("a quoted path is read without its quotes", q.equals(Packaging.signing(quoted, problems).get("metadata")) && problems.isEmpty(), problems.toString());
     }
 
     static void deleteTree(Path root) throws IOException {
