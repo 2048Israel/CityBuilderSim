@@ -228,6 +228,12 @@ public final class BankStanceCheck {
             check(at + " the month's growth is the curve's", growth == off.lendingGrowthLimit()
                     && (at.startsWith("under") ? growth == 0 : at.startsWith("between") ? growth > 0 && growth < Double.POSITIVE_INFINITY
                     : growth == Double.POSITIVE_INFINITY));
+            if (growth > 0 && Double.isFinite(growth)) {
+                String limit = String.format("%.2f%%", growth * 100);
+                for (Bank bank : new Bank[] {on, off})
+                    check("the monthly limit exempts working capital and allows excess interest, capital plan " + bank.onCapitalPlan(),
+                            bank.status().contains(limit) && bank.status().contains("Working capital loans are exempt. Interest can exceed this limit."));
+            }
             check(at + " it lends only to keep borrowers going when a bank with no plan does",
                     on.lendsOnlyToKeepBorrowersGoing() == off.lendsOnlyToKeepBorrowersGoing()
                             && on.lendsOnlyToKeepBorrowersGoing() == at.startsWith("under"));

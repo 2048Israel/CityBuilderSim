@@ -7604,7 +7604,7 @@ public class Bank {
         double growth = lendingGrowthLimit();
         if (Double.isInfinite(growth)) return "No monthly loan growth limit applies by sector or household group.";
         return String.format("Monthly loan growth limit per business sector or household group · %.2f%%. "
-                + "Interest can exceed this limit.", growth * 100)
+                + "Working capital loans are exempt. Interest can exceed this limit.", growth * 100)
                 + (leverageBinds() ? " The limit includes insured rental mortgages." : " The limit excludes insured rental mortgages.");
     }
 

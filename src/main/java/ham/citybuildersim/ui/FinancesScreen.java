@@ -2434,7 +2434,7 @@ final class FinancesScreen {
     /** Each setting's one line (the spec's T40). */
     static final String[] RESCUE_LINES = {
         "The month it fails, the city resolves it and it reopens.",
-        "The bank can recover through earnings. You can resolve it here or in Bank.",
+        "New lending stops until earnings restore enough capital or you resolve the bank here or in Bank.",
     };
 
     /** The rescue's (i): both settings in full (the old block's T40). */

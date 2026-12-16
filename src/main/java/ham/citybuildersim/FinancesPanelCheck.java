@@ -1012,6 +1012,10 @@ public class FinancesPanelCheck {
                     check("...and not on the page", !b.says(order[1]));
                 }
                 on("finances", wide);
+                if ("rescue".equals(order[0])) {
+                    String freeze = "New lending stops until earnings restore enough capital or you resolve the bank here or in Bank.";
+                    check("the manual option shows the lending freeze and both ways to reopen, " + form, wide ? b.says(freeze) : b.dockSays(freeze));
+                }
                 check("the open " + order[0] + " chip is kept through a redraw, " + form, wide ? b.says(order[1]) : "finances-hub".equals(b.docked()) && b.dockSays(order[1]));
                 b.pressStanding(order[0]);
                 check("pressing the " + order[0] + " chip again closes its card, " + form, b.docked() == null && !b.says(order[1]));
