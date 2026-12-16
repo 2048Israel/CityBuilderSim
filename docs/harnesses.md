@@ -2,7 +2,7 @@
 
 Generated 2026-12-16 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**326 harness files, 42,218 labelled assertions.** AllChecks runs 326 of them.
+**326 harness files, 42,220 labelled assertions.** AllChecks runs 326 of them.
 
 ## Which harnesses read which class
 
@@ -14786,7 +14786,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L222 a copy with
   - L228 the held ladder follows the file it is given: the copies' are their own, and the real file's comes back with its very Figures
 
-## FirstHourCheck.java - 206 labelled assertions
+## FirstHourCheck.java - 208 labelled assertions
 
 > TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the
 > opening policies' defaults button, the advice box's next step, and the tutorial: its offer at a founding, its eight
@@ -14949,75 +14949,77 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1815 the pin opens Play and the older save without loading a city
   - L1817 the pin shows the latest save's night picture
   - L1819 Back restores the globe
-  - L1826 a same-month overwrite rejects the waiting picture and invalidates the old pin
-  - L1832 a deleted save cannot regain a preview
-  - L1837 a save that cannot be read and no autosave: no new player's button, and no dead Continue on top: New city first, filled, with the focus, then Load a city and
-  - L1843 ...a press opens the founding page
-  - L1846 ...and the menu again leaves it: the next founding opens the opening policies, not the tour
-  - L1868 fixture: the pause box, Resume first, Quit to desktop last, and a film icon off the column
-  - L1871 the film starts recording and the stop square gives its size
-  - L1872 the square stops recording and gives the film back
-  - L1875 ...and with the tutorial's row it fits: nothing past the window, cut short or over other words
-  - L1929 the INFLATION tile's figure is FIRST_RATE, the months and a ~ until the basket is fixed
-  - L1935 the OUT OF WORK tile's line, the Jobs reading and the People page's note say CityNeeds.NO_WORKERS_FREE under the short line, and the page's note not above it
-  - L1941 the console's debt link is DEBTS and the count, or NO_DEBTS while the city owes none (
-  - L1943 ...and the console's OWED note is OWED_NOTE, the full pages keeping \"at face\" (
-  - L1944 the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail
-  - L1949 the alert chip's four short names are the AlertRow constants, by kind (an amber of each cannot be caused on the bench: held through the chip's own rule)
-  - L1953 forecast factor 13.9 means an increase of 1,290%, without a second multiplier
-  - L1955 the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names
-- **L1962 7. the first hour's labels say it plainly, found by their ids**
-  - L2014 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
-  - L2015 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
-- **L2241 8. the input fence: a key held or a double-click begun before a change of screen acts on nothing after it**
-  - L2254 the table is whole: every change by every input is played or is no pair, with why (
-- **L2433 9. the fence reads the window: what a key or a click means, and what is down**
-  - L2446 fixture: Enter on the founding search for \"
-  - L2450 Enter held on the founding search: its repeats, Enter now Found's, found no city: the founding page stands, the repeats held back by the fence
-  - L2454 ...and a fresh Enter founds it, into the first card
-  - L2461 fixture: a press in the first card's ring, its button held, moves on to the second card
-  - L2464 a press of the other button while the first, pressed before the card changed, is still down is held back
-  - L2478 every point of the last ring's box, its middle, its line and its corners, lands in the tour's layer: on the layer, or on its shade at the corners
-  - L2489 a click on the last ring's line or in its corners, at the eight points off its middle, leaves the card and the clock as they were
-  - L2499 fixture: a click in the last card's ring ends the tour, and the rail's 1 opens its first page
-  - L2500 the last ring's release, sent to its layer out of the window, lets the window's press go before the pointer moves: the clock draws the months
-  - L2502 after the last ring's layer went in its own press, no button counts as down: the next fresh key, 2, opens the rail's second page
-  - L2511 fixture: a press whose release the window never hears, its button held, then the rail's 3 opens its third page
-  - L2512 ...and once the pointer moves with no button down, the next fresh key, 4, opens the rail's fourth page
-  - L2523 fixture:
-  - L2527 Esc held on
-  - L2532 fixture: Build opened wide
-  - L2535 Esc held on the wide sheet: it folds into the panel, and its repeats step nothing up: Build stands in the panel, the repeats held back
-- **L2548 10. the fence's two rules: a held key acts once, a second click only where the first landed**
-  - L2552 fixture: Build opened on its Education category, in the panel
-  - L2555 Esc held on Build's category: it steps up to Build's overview once, Build stands in the panel, the repeats held back
-  - L2561 fixture: a popover opens over Build
-  - L2564 Esc held on a popover: it closes, and its repeats close nothing behind it: Build stands in the panel, the repeats held back
-  - L2571 fixture: the console's knob on the ground, unfolded
-  - L2578 a double-click on the console's knob folds it once: its second click unfolds nothing and lands on nothing under it, held back
-  - L2585 fixture: the map's key out on the ground
-  - L2592 a double-click on the map key's head folds it once: its second click, on the map under it, held back
-  - L2598 fixture: a letter folded on the Letters tab
-  - L2604 a double-click on a letter's head unfolds it once: its second click, on the head drawn open, folds nothing, held back
-  - L2614 fixture: a block of an offer picked on the land office's map, Enter down while it is priced
-  - L2617 fixture: the price lands, the offer is read, and the buy box holds a quote Enter would act on
-  - L2619 Enter held through the land office's pricing: its repeats, once the quote is in, buy nothing and borrow nothing, held back
-  - L2629 the bench types the founding search a key at a time: the window hears
-  - L2637 fixture: Random spot pressed, Enter down while it measures
-  - L2639 fixture: the spot measured, Found ready
-  - L2641 Enter held through Random spot's measuring: its repeats, once Found is ready, found no city: the founding page stands, held back
-  - L2651 the bench sends a click as the scene does: Found the city clicked, its page gone with its release, the press goes to what the page
-  - L2658 fixture: the opening policies, \"+ more\" on show
-  - L2664 fixture: \"+ more\" clicked opens the rest of the sectors, a sector's chip now under the pointer
-  - L2667 a double-click on \"+ more\": its second click, on the sector's chip the first one showed, stages no subsidy, held back
-  - L2671 fixture: another sector's chip on show, not the one under \"+ more\"
-  - L2677 the bench sends a second button's press to the node the first press went to, as the scene does:
-  - L2687 fixture: the tour's first card, a point of its shade off the card and the ring
-  - L2691 presses on the tour's shade leave no filter on it: the window keeps none on a node once the button is up
-  - L2697 a press, its release and a second press in one turn: the window still counts the second down when the release's runLater has run
-  - L2699 the bench sends a release as the scene does: a node taken out and put back after its press does not get the gesture back, the release goes to what it hung from
-  - L2704 a press whose consuming layer goes in it is let go at its release, sent out of the window: no button counts as down after
-  - L2706 the window hidden with a button down, as closing it does, lets the press go and takes its release filters off the pressed node
+  - L1829 the pin checks its token independently of the writer's timed lock
+  - L1832 the picture lands independently of the writer's timed lock
+  - L1839 a same-month overwrite rejects the waiting picture and invalidates the old pin
+  - L1845 a deleted save cannot regain a preview
+  - L1850 a save that cannot be read and no autosave: no new player's button, and no dead Continue on top: New city first, filled, with the focus, then Load a city and
+  - L1856 ...a press opens the founding page
+  - L1859 ...and the menu again leaves it: the next founding opens the opening policies, not the tour
+  - L1881 fixture: the pause box, Resume first, Quit to desktop last, and a film icon off the column
+  - L1884 the film starts recording and the stop square gives its size
+  - L1885 the square stops recording and gives the film back
+  - L1888 ...and with the tutorial's row it fits: nothing past the window, cut short or over other words
+  - L1942 the INFLATION tile's figure is FIRST_RATE, the months and a ~ until the basket is fixed
+  - L1948 the OUT OF WORK tile's line, the Jobs reading and the People page's note say CityNeeds.NO_WORKERS_FREE under the short line, and the page's note not above it
+  - L1954 the console's debt link is DEBTS and the count, or NO_DEBTS while the city owes none (
+  - L1956 ...and the console's OWED note is OWED_NOTE, the full pages keeping \"at face\" (
+  - L1957 the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail
+  - L1962 the alert chip's four short names are the AlertRow constants, by kind (an amber of each cannot be caused on the bench: held through the chip's own rule)
+  - L1966 forecast factor 13.9 means an increase of 1,290%, without a second multiplier
+  - L1968 the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names
+- **L1975 7. the first hour's labels say it plainly, found by their ids**
+  - L2027 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
+  - L2028 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
+- **L2254 8. the input fence: a key held or a double-click begun before a change of screen acts on nothing after it**
+  - L2267 the table is whole: every change by every input is played or is no pair, with why (
+- **L2446 9. the fence reads the window: what a key or a click means, and what is down**
+  - L2459 fixture: Enter on the founding search for \"
+  - L2463 Enter held on the founding search: its repeats, Enter now Found's, found no city: the founding page stands, the repeats held back by the fence
+  - L2467 ...and a fresh Enter founds it, into the first card
+  - L2474 fixture: a press in the first card's ring, its button held, moves on to the second card
+  - L2477 a press of the other button while the first, pressed before the card changed, is still down is held back
+  - L2491 every point of the last ring's box, its middle, its line and its corners, lands in the tour's layer: on the layer, or on its shade at the corners
+  - L2502 a click on the last ring's line or in its corners, at the eight points off its middle, leaves the card and the clock as they were
+  - L2512 fixture: a click in the last card's ring ends the tour, and the rail's 1 opens its first page
+  - L2513 the last ring's release, sent to its layer out of the window, lets the window's press go before the pointer moves: the clock draws the months
+  - L2515 after the last ring's layer went in its own press, no button counts as down: the next fresh key, 2, opens the rail's second page
+  - L2524 fixture: a press whose release the window never hears, its button held, then the rail's 3 opens its third page
+  - L2525 ...and once the pointer moves with no button down, the next fresh key, 4, opens the rail's fourth page
+  - L2536 fixture:
+  - L2540 Esc held on
+  - L2545 fixture: Build opened wide
+  - L2548 Esc held on the wide sheet: it folds into the panel, and its repeats step nothing up: Build stands in the panel, the repeats held back
+- **L2561 10. the fence's two rules: a held key acts once, a second click only where the first landed**
+  - L2565 fixture: Build opened on its Education category, in the panel
+  - L2568 Esc held on Build's category: it steps up to Build's overview once, Build stands in the panel, the repeats held back
+  - L2574 fixture: a popover opens over Build
+  - L2577 Esc held on a popover: it closes, and its repeats close nothing behind it: Build stands in the panel, the repeats held back
+  - L2584 fixture: the console's knob on the ground, unfolded
+  - L2591 a double-click on the console's knob folds it once: its second click unfolds nothing and lands on nothing under it, held back
+  - L2598 fixture: the map's key out on the ground
+  - L2605 a double-click on the map key's head folds it once: its second click, on the map under it, held back
+  - L2611 fixture: a letter folded on the Letters tab
+  - L2617 a double-click on a letter's head unfolds it once: its second click, on the head drawn open, folds nothing, held back
+  - L2627 fixture: a block of an offer picked on the land office's map, Enter down while it is priced
+  - L2630 fixture: the price lands, the offer is read, and the buy box holds a quote Enter would act on
+  - L2632 Enter held through the land office's pricing: its repeats, once the quote is in, buy nothing and borrow nothing, held back
+  - L2642 the bench types the founding search a key at a time: the window hears
+  - L2650 fixture: Random spot pressed, Enter down while it measures
+  - L2652 fixture: the spot measured, Found ready
+  - L2654 Enter held through Random spot's measuring: its repeats, once Found is ready, found no city: the founding page stands, held back
+  - L2664 the bench sends a click as the scene does: Found the city clicked, its page gone with its release, the press goes to what the page
+  - L2671 fixture: the opening policies, \"+ more\" on show
+  - L2677 fixture: \"+ more\" clicked opens the rest of the sectors, a sector's chip now under the pointer
+  - L2680 a double-click on \"+ more\": its second click, on the sector's chip the first one showed, stages no subsidy, held back
+  - L2684 fixture: another sector's chip on show, not the one under \"+ more\"
+  - L2690 the bench sends a second button's press to the node the first press went to, as the scene does:
+  - L2700 fixture: the tour's first card, a point of its shade off the card and the ring
+  - L2704 presses on the tour's shade leave no filter on it: the window keeps none on a node once the button is up
+  - L2710 a press, its release and a second press in one turn: the window still counts the second down when the release's runLater has run
+  - L2712 the bench sends a release as the scene does: a node taken out and put back after its press does not get the gesture back, the release goes to what it hung from
+  - L2717 a press whose consuming layer goes in it is let go at its release, sent out of the window: no button counts as down after
+  - L2719 the window hidden with a button down, as closing it does, lets the press go and takes its release filters off the pressed node
 
 ## FitoutCheck.java - 75 labelled assertions
 
