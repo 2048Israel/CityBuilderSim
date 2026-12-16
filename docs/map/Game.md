@@ -1,4 +1,4 @@
-# Game.java - 25,831 lines · 1208 methods · 41 constants · model
+# Game.java - 25,834 lines · 1208 methods · 41 constants · model
 
 `ham/citybuildersim/Game.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -503,13 +503,13 @@
 | 25391 | `private double[] transferCutAtLoad` | The fund's pending transfer the last load reduced to the line (TreasuryFund.capPendingTransfer()): {due, due', toRaise, toRaise', most, base, paid}, or null. |
 | 25431 | `private boolean bankAllowanceToOpen` | True between reading a save from before 0.7.8 and the end of its load: its bank's allowance is set up there. |
 | 25483 | `private Denomination denomination` |  |
-| 25824 | `private boolean forcedReform` |  |
+| 25827 | `private boolean forcedReform` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 20 | 25807 | **type** `public class Game` |  |
+| 20 | 25810 | **type** `public class Game` |  |
 | 74 | 1 | `public DecisionLog getDecisions()` | The player's decisions, oldest first (0.7.23): what the chart's flags are drawn from. |
 | 85 | 1 | `public AutoBuilder getAutoBuilder()` | Automatic building (0.7.73): its settings, its log and its last pass. |
 | 97 | 1 | `public StrategicReserve getReserve()` | The city's strategic reserve (0.7.85). |
@@ -2209,7 +2209,7 @@
 | 25425 | 4 | `void seedFundLedger()` | THE FUND'S COST BASIS FOR A SAVE FROM BEFORE IT (0.7.39; the project's spec-fund-0739.md, 3.5): each market lot and bond at its market value this month, flagged as such, the rescue lot exact from the counters, one TRA... |
 | 25434 | 44 | `public void loadHistory(int slot)` |  |
 
-### THE CURRENCY REFORM (lines 25479-25831)
+### THE CURRENCY REFORM (lines 25479-25834)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -2217,6 +2217,6 @@
 | 25508 | 1 | `public Denomination getDenomination()` |  |
 | 25511 | 3 | `public boolean canReformCurrency()` | Whether the reform button should be showing. |
 | 25520 | 5 | `public static double afterReform(double figure, double factor)` | The reform's preview (UX22, the dials' reform row): what a figure in the city's money would read after reformCurrency(factor), struck as the reform strikes it (times 1 / factor), so the dials do not divide; the figure... |
-| 25553 | 255 | `public boolean reformCurrency(double factor)` | Lops zeros off the currency: one new dollar for `factor` old ones. |
-| 25819 | 4 | `boolean reformCurrencyForTest(double factor)` | The reform without the player's eligibility gates (price level and dated Bank of Canada), for a harness. |
+| 25553 | 258 | `public boolean reformCurrency(double factor)` | Lops zeros off the currency: one new dollar for `factor` old ones. |
+| 25822 | 4 | `boolean reformCurrencyForTest(double factor)` | The reform without the player's eligibility gates (price level and dated Bank of Canada), for a harness. |
 

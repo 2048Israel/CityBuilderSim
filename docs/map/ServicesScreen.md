@@ -203,7 +203,7 @@
 | 522 | 2 | **type** `record Kpi(String label, String value, String note, String tone, String where, Runnable go, String series, ...` | One of the four: its label, figure, note and colour (a verdict only where a NEEDS YOU row judges it), its door - where, and what it opens - the history series its sparkline draws (null: none kept) and how its change o... |
 | 525 | 10 | `HBox areaVitals(List<CityNeeds.Need> all)` |  |
 | 536 | 8 | `List<Kpi> kpis(String area, List<CityNeeds.Need> all)` |  |
-| 546 | 23 | `VBox kpiCell(Kpi k)` | A limit cell with its sparkline at the right of its figure and its change under the note. |
+| 546 | 23 | `VBox kpiCell(Kpi k)` | A limit cell with the sparkline beside the heading, a full row for the figure and the change under the note. |
 | 571 | 10 | `double[] lastTwo(String series)` | The last two months a series recorded, oldest first; NaN where it has fewer. |
 | 583 | 9 | `String change(String series, java.util.function.DoubleFunction<String> written)` | A figure's change on last month, from its history: "▲ 0.1 pts on last month", "no change on last month"; null with under two months kept. |
 | 594 | 4 | `static String points(double rate)` | A share of the workforce or a rate, in points: "13.8 pts", "0.03 pts" under a tenth. |

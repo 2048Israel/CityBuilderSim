@@ -1,4 +1,4 @@
-# MoneyWordsCheck.java - 1,177 lines · 36 methods · 6 constants · harnesses
+# MoneyWordsCheck.java - 1,179 lines · 36 methods · 6 constants · harnesses
 
 `ham/citybuildersim/MoneyWordsCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -66,14 +66,14 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 65 | 1113 | **type** `public class MoneyWordsCheck` | The words of every page, read off the nodes, in a city whose money is written after the figure (FM1). |
+| 65 | 1115 | **type** `public class MoneyWordsCheck` | The words of every page, read off the nodes, in a city whose money is written after the figure (FM1). |
 | 69 | 1 | `static void check(String label, boolean ok)` |  |
 | 71 | 5 | `static void check(String label, boolean ok, String detail)` |  |
 | 91 | 5 | `static<T> T fx(Callable<T> c) throws Exception` |  |
 | 98 | 1 | `static Currency krona()` | The Krona: the money of section 2's city, written "2.6M kr". |
 | 101 | 24 | `static Game city(String label, Currency money)` | The playtest's village founded with `money` (the founding's own when null), its first builds and months played, the game's narration off. |
 
-### reading the words (lines 126-1177)
+### reading the words (lines 126-1179)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -102,11 +102,11 @@
 | 873 | 69 | `static void autoLandMoney(Game g)` | MKT1: reuse the village after its other page checks, forcing a power shortage with no spare ground. |
 | 944 | 29 | `static String landReceiptAfterReform(Game g, double scale)` | Buy two listed plots this month and work out how their receipt should read after the reform. |
 | 974 | 5 | `static boolean demolitionMatches(Game game, DemolitionLog.Entry before, double proceeds)` |  |
-| 981 | 16 | `static void autoLandWords(KeptBench bench, KeptBench.Page page, AutoBuilder.Entry order, String when, String price, String othe...` | Read the visible order and the tooltip installed on that same label. |
-| 999 | 4 | `static void fittingMoney()` | The Fit pill and the refusal under it on the same sector page, through a reform within its month. |
-| 1004 | 148 | `static void fittingMoney(int factor)` |  |
-| 1153 | 3 | `static List<String> fittingWords(Labeled fit)` |  |
-| 1157 | 5 | `static Labeled fittingPill(KeptBench bench, String head)` |  |
-| 1164 | 4 | `static void under(Node n, Set<Node> out)` | A node and everything under it. |
-| 1169 | 8 | `static boolean lineShows(KeptBench bench, String label, String amount)` |  |
+| 981 | 18 | `static void autoLandWords(KeptBench bench, KeptBench.Page page, AutoBuilder.Entry order, String when, String price, String othe...` | Read the visible order and the tooltip installed on that same label. |
+| 1001 | 4 | `static void fittingMoney()` | The Fit pill and the refusal under it on the same sector page, through a reform within its month. |
+| 1006 | 148 | `static void fittingMoney(int factor)` |  |
+| 1155 | 3 | `static List<String> fittingWords(Labeled fit)` |  |
+| 1159 | 5 | `static Labeled fittingPill(KeptBench bench, String head)` |  |
+| 1166 | 4 | `static void under(Node n, Set<Node> out)` | A node and everything under it. |
+| 1171 | 8 | `static boolean lineShows(KeptBench bench, String label, String amount)` |  |
 
