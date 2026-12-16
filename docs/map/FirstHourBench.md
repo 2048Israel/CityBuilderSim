@@ -1,4 +1,4 @@
-# FirstHourBench.java - 2,026 lines · 264 methods · 3 constants · interface
+# FirstHourBench.java - 2,049 lines · 267 methods · 3 constants · interface
 
 `ham/citybuildersim/ui/FirstHourBench.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 52 | 1975 | **type** `public final class FirstHourBench` | The real window for FirstHourCheck (TOUR1): made as a player's launch makes it, or as every bench makes it, on a scratch city; the main menu's New city, the founding page's spot, name and card, and the opening policie... |
+| 52 | 1998 | **type** `public final class FirstHourBench` | The real window for FirstHourCheck (TOUR1): made as a player's launch makes it, or as every bench makes it, on a scratch city; the main menu's New city, the founding page's spot, name and card, and the opening policie... |
 | 64 | 18 | `public FirstHourBench(Game g, boolean launched, double width, double height) throws Exception` | The window at this size: launched, as JavaFX makes a player's; otherwise as every bench makes its own. |
 | 84 | 3 | `public static String startJavaFx()` | Why JavaFX cannot start here, or null when it is up. |
 | 89 | 14 | `public void close() throws Exception` | The window put away, its timers stopped and its screens let go (OpeningBench.close's reasons). |
@@ -382,21 +382,24 @@
 | 1928 | 4 | `public void picture(File file) throws Exception` | The window as it stands, as a PNG (the notes' pictures). |
 | 1934 | 5 | `public boolean fxFree(long ms) throws Exception` | Whether the screen's thread is free: a task put on it now runs within so many milliseconds. |
 
-### the machinery (lines 1940-2026)
+### the machinery (lines 1940-2049)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1943 | 3 | `private Node page()` | The page on show: the title layer's content while it is over the window, else the middle column. |
 | 1947 | 7 | `private Button find(String words)` |  |
-| 1956 | 6 | `private static String buttonWords(Button b)` | A button's words: its own, or the first label of its graphic (the main menu's buttons). |
-| 1964 | 13 | `private static Bounds shown(Node n)` | A node's box in the scene as far as the scrollers it stands in show it; null where they show none of it. |
-| 1978 | 4 | `private static boolean isIn(Node n, Node in)` |  |
-| 1983 | 4 | `private static boolean visible(Node n)` |  |
-| 1988 | 4 | `private static boolean inTextBox(Node n)` |  |
-| 1993 | 1 | **type** `private interface Act` |  |
-| 1993 | 1 | `void run() throws Exception` _(in FirstHourBench.Act)_ |  |
-| 1995 | 5 | `private void act(Act a) throws Exception` |  |
-| 2002 | 4 | `private void actNow(Act a) throws Exception` | As act(), with no wait for what comes later: the input fence's table, whose pairs wait on what a change brings (FirstHourCheck.pair). |
-| 2007 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
-| 2013 | 13 | `private void settle() throws Exception` | Pulses and their layout, as the other benches settle. |
+| 1956 | 9 | `private Button onCard(String words)` | The card over the window (SVS1: Quit's question, the exit that could not save, "Keep <city>?"), its button with these words, or null. |
+| 1967 | 1 | `public boolean cardHas(String words) throws Exception` | Whether the card up over the window has a button with these words. |
+| 1970 | 7 | `public void pressOnCard(String words) throws Exception` | The card's button with these words pressed. |
+| 1979 | 6 | `private static String buttonWords(Button b)` | A button's words: its own, or the first label of its graphic (the main menu's buttons). |
+| 1987 | 13 | `private static Bounds shown(Node n)` | A node's box in the scene as far as the scrollers it stands in show it; null where they show none of it. |
+| 2001 | 4 | `private static boolean isIn(Node n, Node in)` |  |
+| 2006 | 4 | `private static boolean visible(Node n)` |  |
+| 2011 | 4 | `private static boolean inTextBox(Node n)` |  |
+| 2016 | 1 | **type** `private interface Act` |  |
+| 2016 | 1 | `void run() throws Exception` _(in FirstHourBench.Act)_ |  |
+| 2018 | 5 | `private void act(Act a) throws Exception` |  |
+| 2025 | 4 | `private void actNow(Act a) throws Exception` | As act(), with no wait for what comes later: the input fence's table, whose pairs wait on what a change brings (FirstHourCheck.pair). |
+| 2030 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
+| 2036 | 13 | `private void settle() throws Exception` | Pulses and their layout, as the other benches settle. |
 

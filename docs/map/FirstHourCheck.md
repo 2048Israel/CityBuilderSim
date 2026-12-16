@@ -1,4 +1,4 @@
-# FirstHourCheck.java - 2,730 lines · 103 methods · 46 constants · harnesses
+# FirstHourCheck.java - 2,737 lines · 103 methods · 46 constants · harnesses
 
 `ham/citybuildersim/FirstHourCheck.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      1536 x 864 and at 1280 x 720 with Record and Replay (the start screen's column at both sizes is section 1's).
 > ... (37 more lines in the source)
 
-**Uses:** [FirstHour](FirstHour.md) (407), [FirstHourBench](FirstHourBench.md) (204), [Game](Game.md) (90), [Alerts](Alerts.md) (35), [Founding](Founding.md) (31), [BuildAdvice](BuildAdvice.md) (17), [CityNeeds](CityNeeds.md) (15), [GovernmentView](GovernmentView.md) (15), [BuildingType](BuildingType.md) (12), [NewGameCheck](NewGameCheck.md) (11), [SaveFileCheck](SaveFileCheck.md) (10), [LeastWindow](LeastWindow.md) (9), [Borrowing](Borrowing.md) (7), [Rollover](Rollover.md) (7), [CityCalendar](CityCalendar.md) (6), [GameFiles](GameFiles.md) (5), [DecisionLog](DecisionLog.md) (3), [Inbox](Inbox.md) (3), [FoundingName](FoundingName.md) (2), [Sector](Sector.md) (2), [FirstGoal](FirstGoal.md) (2), [Notice](Notice.md) (2), [GamePrefs](GamePrefs.md) (2), [Auction](Auction.md) (1), [DebtQuote](DebtQuote.md) (1), [Palette](Palette.md) (1), [Formats](Formats.md) (1), [PriceIndex](PriceIndex.md) (1), [InboxCheck](InboxCheck.md) (1)
+**Uses:** [FirstHour](FirstHour.md) (407), [FirstHourBench](FirstHourBench.md) (204), [Game](Game.md) (90), [Alerts](Alerts.md) (35), [Founding](Founding.md) (31), [BuildAdvice](BuildAdvice.md) (17), [CityNeeds](CityNeeds.md) (15), [GovernmentView](GovernmentView.md) (15), [BuildingType](BuildingType.md) (12), [NewGameCheck](NewGameCheck.md) (11), [SaveFileCheck](SaveFileCheck.md) (10), [LeastWindow](LeastWindow.md) (9), [Borrowing](Borrowing.md) (7), [Rollover](Rollover.md) (7), [GameFiles](GameFiles.md) (6), [CityCalendar](CityCalendar.md) (6), [DecisionLog](DecisionLog.md) (3), [Inbox](Inbox.md) (3), [FoundingName](FoundingName.md) (2), [Sector](Sector.md) (2), [FirstGoal](FirstGoal.md) (2), [Notice](Notice.md) (2), [GamePrefs](GamePrefs.md) (2), [Auction](Auction.md) (1), [DebtQuote](DebtQuote.md) (1), [Palette](Palette.md) (1), [Formats](Formats.md) (1), [PriceIndex](PriceIndex.md) (1), [InboxCheck](InboxCheck.md) (1)
 
 ## Sections
 
@@ -82,7 +82,7 @@
 | 2095 | · 8 |
 | 2380 | · 9 |
 | 2514 | · 10 |
-| 2701 | · the fixtures |
+| 2708 | · the fixtures |
 
 ## Enum constants
 
@@ -169,13 +169,13 @@
 | 2118 | `final String words` |  |
 | 2161 | `static String unfenced` | The pair played with the fence let down before its second half, its walk ending there: the mutation that shows each pair red before the fence. |
 | 2164 | `static boolean redUnfenced` | Whether the pair played unfenced went red. |
-| 2703 | `static int used` |  |
+| 2710 | `static int used` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 118 | 2613 | **type** `public class FirstHourCheck` | TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the opening policies' defaults button, the advice box's next step, and the tutorial: its offer at a fou... |
+| 118 | 2620 | **type** `public class FirstHourCheck` | TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the opening policies' defaults button, the advice box's next step, and the tutorial: its offer at a fou... |
 | 176 | 1 | `private FirstHourCheck()` |  |
 | 178 | 26 | `public static void main(String[] args) throws Exception` |  |
 
@@ -335,21 +335,21 @@
 | 2392 | 11 | `static void toFirstCard(FirstHourBench b) throws Exception` | The tutorial on its first card: through Found where the founding page is lit, else skipped and replayed from the menu. |
 | 2405 | 108 | `static void theFenceReads() throws Exception` | One window walked through each change no screen announces, and each button the window's account of the pointer could get wrong (REV-TOUR2 delta 4). |
 
-### 10 (lines 2514-2700)
+### 10 (lines 2514-2707)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 2520 | 162 | `static void theTwoRules(FirstHourBench b, Game g) throws Exception` | Section 10 on section 9's window, its city founded and its tour done (REV-TOUR2 delta 5: one fixture to a finding, each red on ce3ffed01). |
-| 2684 | 6 | `static void toFounding(FirstHourBench b) throws Exception` | The tour left (skipped, where it is up), the menu opened and New city pressed: the founding page, lit. |
-| 2692 | 8 | `static void toOffer(FirstHourBench b, boolean leaveTour) throws Exception` | A city founded through the popup's start, so the offer is up; the tour on show left first (skipped) where told. |
+| 2688 | 9 | `static void toFounding(FirstHourBench b) throws Exception` | The tour left (skipped, where it is up), the menu opened and New city pressed: the founding page, lit. |
+| 2699 | 8 | `static void toOffer(FirstHourBench b, boolean leaveTour) throws Exception` | A city founded through the popup's start, so the offer is up; the tour on show left first (skipped) where told. |
 
-### the fixtures (lines 2701-2730)
+### the fixtures (lines 2708-2737)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2706 | 3 | `static Game game(String label)` | A city on its own scratch folder: never one of the real saves. |
-| 2711 | 6 | `static FirstHourBench bench(Game g, boolean launched, double[] size) throws Exception` | The real window on a city, launched as a player's or as every bench makes it, at a size. |
-| 2718 | 5 | `static<T> T quietly(java.util.concurrent.Callable<T> c) throws Exception` |  |
-| 2724 | 1 | `static void check(String label, boolean ok)` |  |
-| 2726 | 4 | `static void check(String label, boolean ok, String detail)` |  |
+| 2713 | 3 | `static Game game(String label)` | A city on its own scratch folder: never one of the real saves. |
+| 2718 | 6 | `static FirstHourBench bench(Game g, boolean launched, double[] size) throws Exception` | The real window on a city, launched as a player's or as every bench makes it, at a size. |
+| 2725 | 5 | `static<T> T quietly(java.util.concurrent.Callable<T> c) throws Exception` |  |
+| 2731 | 1 | `static void check(String label, boolean ok)` |  |
+| 2733 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 

@@ -1,6 +1,6 @@
 # SVS1 notes: save safety before the launch
 
-Brief: `docs/queue/SVS1.md` (Jerus, 2026-12-12, desk chat: "And yes move them from parked to list"): DS-SAVE findings 2, 3, 5, 6, 7 and 8, DS-LONG2 #2, and REV-SAVE1-r3's three two-writer findings. Cut from origin/main 44ba2cf90 (SAVE1, 0.9.345) on 2026-12-16. Commits: aaf2ef6b7 the model, 5ab8ab3f9 the checks, d64b25835 the window.
+Brief: `docs/queue/SVS1.md` (Jerus, 2026-12-12, desk chat: "And yes move them from parked to list"): DS-SAVE findings 2, 3, 5, 6, 7 and 8, DS-LONG2 #2, and REV-SAVE1-r3's three two-writer findings; and SaveSlotCheck 7d on Windows (the orchestrator, 2026-12-16). Cut from origin/main 44ba2cf90 (SAVE1, 0.9.345) on 2026-12-16, merged with 6457ced93 (0.9.347). Commits: aaf2ef6b7 the model, 5ab8ab3f9 the checks, d64b25835 the window, 45b1eff7d the first box run's mends, then 7d and the records.
 
 ## Step 0: what SAVE1 closed (green on main 44ba2cf90)
 
@@ -49,11 +49,16 @@ The reproduction ran 194 s on the laptop (child JVMs about 16-18 s each). The gr
 
 ## Checks
 
-(filled below when the runs land)
+- **Final, on the box, after merging origin/main 6457ced93 (0.9.347):** SaveSafetyCheck, SaveSlotCheck, ReplayCheck, SaveCompatibilityCheck, SaveFileCheck, ReloadCheck, MoneyReformCheck and FirstHourCheck all green (back in 291 s); compile, maps, Stale 0 firm (265 soft, as main).
+- **The first box run (d64b25835) found three of this batch's own reds**, all mended. SaveCompatibilityCheck's R19 boundary (SAVE1's OptionalReadGuard) flagged `SaveWriter.lastWaitingFor` resolving its path, a raw read: it now takes `saveFile`'s physical path as given. SAVE1's held-writer fixture asserted coalescing ("held writer coalesces newer A in front of the already captured Save As B"): restated, a second writer replaces B's source slot while B waits in the held one, the order SAVE1's files saw (newer A, then B), and B still writes its captured map, stamp and history. FirstHourCheck's new card check could not see the card (the bench read only the page): FirstHourBench's `cardHas` / `pressOnCard` read the card over the window; the four reds after it were the unanswered card's (Enter landed on "Save it to Slot 1"). Both green on the rerun (laptop, the box had SIGN1's dry run).
+- **Stale's one firm finding** was mine: `saveForExit`'s javadoc stranded above the new methods; moved back.
+- SaveSlotCheck: one timing assertion SOFT on the first box run, not counted.
+- **SaveSlotCheck 7d on Windows (the orchestrator's addition, found by GLB1-A):** red on main 6457ced93 on the laptop ("a write over a file let go at its refused try 2 lands", "...having been refused exactly that many times first", "...after waiting for it" FAIL, then NoSuchFileException on `slot-04-history.json.bak` ending the harness): since SAVE1, `checkReplacement` refuses the fixture's plain-text "old" before the first try. Restated: each generation is a small JSON object; green on the laptop on 70a23fadb plus the restatement (every 7d assertion OK). The box skips 7d.
+- **Past 7d, on Windows only:** SaveSlotCheck's `targetResolutionFailures` (SAVE1's native-alias fixture) throws in `ReplayCheck.hashes` walking the alias it left dangling (NoSuchFileException on `slot-10.json`), before any save call of the section; main never reaches it on Windows (7d ends the harness first), the box is green on it. Not this batch's (the brief keeps junction fixtures out); told to the orchestrator.
 
 ## Cost
 
-SaveSafetyCheck is new: 48 assertions, 53.5 s on the laptop (2a 1.1, 2b 0.1, 6 13.6, 7 32.4, 8 and 8b 6.3); the reproduction's green parts were dropped from it (about 70 s more). Nothing else replaced: every other save harness proves SAVE1's machinery, which this batch builds on. The month runs one null check and a try block more; no simulation changes.
+SaveSafetyCheck is new: 48 assertions, 4.2 s by its own clock on the box (2a 0.1, 2b 0.0, 6 2.5, 7 1.3, 8 and 8b 0.3), 53.5 s on the loaded laptop; the reproduction's green parts were kept out of it (about 70 laptop seconds more). Nothing else replaced: every other save harness proves SAVE1's machinery, which this batch builds on. The month runs one null check and a try block more; no simulation changes.
 
 ## Left for Jerus
 
