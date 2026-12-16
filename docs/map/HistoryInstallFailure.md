@@ -1,6 +1,6 @@
 # HistoryInstallFailure.java - 134 lines · 11 methods · 0 constants · model
 
-`ham/citybuildersim/HistoryInstallFailure.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HistoryInstallFailure.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > Save-check fixture: obstruct the final history rename after the coherent predecessor was staged.
 

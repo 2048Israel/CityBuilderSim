@@ -1,6 +1,6 @@
 # OptionalReads.java - 134 lines · 23 methods · 2 constants · model
 
-`ham/citybuildersim/OptionalReads.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/OptionalReads.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > The one failure boundary for optional saved observations and backup discovery.
 
@@ -59,3 +59,4 @@
 | 117 | 10 | `private static boolean admit(Set<Issue> issues, Issue issue)` |  |
 | 127 | 3 | `static GameFiles.Result reporting(java.util.function.Supplier<GameFiles.Result> action)` |  |
 | 131 | 3 | `static Outcome<String> backupBytes(Path path)` | A failed stat is unavailable; only an actual missing file is ordinary absence. |
+

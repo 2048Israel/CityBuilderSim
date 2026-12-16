@@ -1,6 +1,6 @@
 # OptionalReadGuard.java - 855 lines · 40 methods · 6 constants · model
 
-`ham/citybuildersim/OptionalReadGuard.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/OptionalReadGuard.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > Parse-only check of SAVE1's finite optional-input boundary, without loading model classes.
 
@@ -83,3 +83,4 @@
 | 797 | 37 | `public Void visitMethodInvocation(MethodInvocationTree tree, Boolean guarded)` _(in OptionalReadGuard.Model.Calls)_ |  |
 | 834 | 8 | `public Void visitNewClass(NewClassTree tree, Boolean guarded)` _(in OptionalReadGuard.Model.Calls)_ |  |
 | 842 | 11 | `public Void visitMemberReference(MemberReferenceTree tree, Boolean guarded)` _(in OptionalReadGuard.Model.Calls)_ |  |
+

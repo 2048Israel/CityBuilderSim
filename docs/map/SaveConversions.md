@@ -1,6 +1,6 @@
 # SaveConversions.java - 652 lines · 57 methods · 1 constants · model
 
-`ham/citybuildersim/SaveConversions.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SaveConversions.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > The ordered, one-format steps that bring a saved city and its history to this build.
 > WHY: deserializing an old record into today's classes first discards the old keys a
