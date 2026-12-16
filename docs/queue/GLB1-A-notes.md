@@ -283,6 +283,26 @@ for these token checks. SVS1 remains separate pending ship.
   separate delayed callback, cancellation and shutdown probe passed again.
 - No visible changes. The pick remains ALL. No dry run at mends.
 
+## Round 3 SHIP and merge check
+
+REV-GLB1-A approved 7679d0217. Merged 6457ced93 through SIGN1 as
+3f00ad84a. WRD1-A's changes to Game and FirstHourCheck merged cleanly.
+Regenerated the four conflicting generated files. --fast compiled and
+Stale had 0 firm findings. FirstHourCheck passed on the box, including
+the tutorial and both picture checks while the slot lock was held.
+
+Retook all eight pictures from the merged JavaFX game on Windows with
+scratch saves only. The main screen showed Ashbourne and Vila Clara. Play
+opened Ashbourne at month 85. Esc offered Quit to desktop last, and Main
+menu produced the picture shown on Ashbourne's pin. Both 1920 × 1080 and
+960 × 540 of main, founding, Esc and night went to desk-chat under
+target/GLB1-A-pictures/3f00ad84a, outside git. The layout probe reported
+no faults. The unchanged founding screen at 960 visibly crops the right
+of the map and scrolls vertically. Reported with the pictures for GLB1-B.
+
+The final pick is ALL 326. The orchestrator takes the full dry run after
+the ready handoff. No builder dry run or ensemble.
+
 ## For the manual
 
 Drag to turn Earth. Use the wheel to zoom. Pick a city's pin for Play or
