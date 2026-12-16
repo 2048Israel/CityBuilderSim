@@ -1,6 +1,6 @@
-# IndustryViewCheck.java - 1,251 lines · 35 methods · 6 constants · harnesses
+# IndustryViewCheck.java - 1,252 lines · 35 methods · 6 constants · harnesses
 
-`ham/citybuildersim/IndustryViewCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/IndustryViewCheck.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > The materials pictograms' model, checked (0.7.141, batch I11;
 > docs/studies/spec-materials.md 2.13, 4's IndustryViewCheck line and 5's
@@ -82,9 +82,9 @@
 | 757 | 7. THE FOREST |
 | 802 | 8. THE WORDS AND COLOURS |
 | 875 | 9. PURE |
-| 919 | 11. THE PLAN'S ORDER |
-| 962 | 10. AFTER A LOAD |
-| 984 | 12. THE PICTURE |
+| 920 | 11. THE PLAN'S ORDER |
+| 963 | 10. AFTER A LOAD |
+| 985 | 12. THE PICTURE |
 
 ## Constants
 
@@ -94,8 +94,8 @@
 | 126 | `IndustryViewCheck.OLD_STEEL` | `14_000` | Old metal arisen before the month read, tonnes before recovery: enough for one Scrap Yard's 10,500 t and some to landfill. |
 | 128 | `IndustryViewCheck.OLD_COPPER` | `4_000` | ...and old copper, for one Scrap Copper Refinery's 4,400 t. |
 | 133 | `IndustryViewCheck.FILES` | `new ArrayList<>()` |  |
-| 987 | `IndustryViewCheck.FRAME_WIDTH` | `1_200` | The picture's width at the 1,389 x 868 window: the Operations card's inside (RefineryViewCheck's 1,200). |
-| 990 | `IndustryViewCheck.PX` | `1e-6` | The slack a laid-out pixel is held to. |
+| 988 | `IndustryViewCheck.FRAME_WIDTH` | `1_200` | The picture's width at the 1,389 x 868 window: the Operations card's inside (RefineryViewCheck's 1,200). |
+| 991 | `IndustryViewCheck.PX` | `1e-6` | The slack a laid-out pixel is held to. |
 
 ## Fields (state)
 
@@ -109,7 +109,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 95 | 1157 | **type** `public class IndustryViewCheck` | The materials pictograms' model, checked (0.7.141, batch I11; docs/studies/spec-materials.md 2.13, 4's IndustryViewCheck line and 5's I11 row): IndustryView's figures held to the model's own reads in four played towns... |
+| 95 | 1158 | **type** `public class IndustryViewCheck` | The materials pictograms' model, checked (0.7.141, batch I11; docs/studies/spec-materials.md 2.13, 4's IndustryViewCheck line and 5's I11 row): IndustryView's figures held to the model's own reads in four played towns... |
 | 101 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 106 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 111 | 5 | `static void quietly(Runnable r)` |  |
@@ -184,31 +184,31 @@
 |---:|---:|---|---|
 | 804 | 70 | `static void wordsAndColours(List<Town> towns)` |  |
 
-### 9. PURE (lines 875-918)
+### 9. PURE (lines 875-919)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 877 | 16 | `static void pure(Town town) throws Exception` |  |
 | 895 | 14 | `static String words(Game g)` | Every view of the town and its words, as text - and since batch I12 each picture's words and its strip. |
-| 911 | 7 | `static String saved(Game g, int slot) throws Exception` | The town saved to a slot of its scratch folder, as text without the save's time stamp. |
+| 911 | 8 | `static String saved(Game g, int slot) throws Exception` | The town saved to a slot of its scratch folder, apart from each write's metadata. |
 
-### 11. THE PLAN'S ORDER (lines 919-961)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 928 | 33 | `static void thePlansOrder()` | Towns at their founding, where kinds pass every gate - a sector with nothing running weighs one more at nameplate - and each plan orders: CoalMiningCheck's longwall with its raw coal unwashed, ForestryCheck's forest w... |
-
-### 10. AFTER A LOAD (lines 962-983)
+### 11. THE PLAN'S ORDER (lines 920-962)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 964 | 19 | `static void afterALoad(Town town)` |  |
+| 929 | 33 | `static void thePlansOrder()` | Towns at their founding, where kinds pass every gate - a sector with nothing running weighs one more at nameplate - and each plan orders: CoalMiningCheck's longwall with its raw coal unwashed, ForestryCheck's forest w... |
 
-### 12. THE PICTURE (lines 984-1251)
+### 10. AFTER A LOAD (lines 963-984)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1001 | 241 | `static void thePicture(List<Town> towns)` | The picture of every industry drawn in the three towns, at the 1,389 x 868 window's width: every ribbon from one node's right edge to another's left, its height its flow's quantity times the picture's one scale; each ... |
-| 1244 | 3 | `static double drawnPart(double units)` | A part as the picture draws it: nothing under IndustryPicture.LEAST_PART. |
-| 1248 | 3 | `static boolean inside(double x0, double y0, double x1, double y1, double w, double h)` |  |
+| 965 | 19 | `static void afterALoad(Town town)` |  |
+
+### 12. THE PICTURE (lines 985-1252)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1002 | 241 | `static void thePicture(List<Town> towns)` | The picture of every industry drawn in the three towns, at the 1,389 x 868 window's width: every ribbon from one node's right edge to another's left, its height its flow's quantity times the picture's one scale; each ... |
+| 1245 | 3 | `static double drawnPart(double units)` | A part as the picture draws it: nothing under IndustryPicture.LEAST_PART. |
+| 1249 | 3 | `static boolean inside(double x0, double y0, double x1, double y1, double w, double h)` |  |
 

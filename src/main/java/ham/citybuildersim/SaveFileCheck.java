@@ -163,6 +163,14 @@ public class SaveFileCheck {
                         && carried.getFund().getTransferPaidLate() == fund.getTransferPaidLate()
                         && carried.getFund().getTransferFromIdle() == fund.getTransferFromIdle()
                         && carried.getFund().getTransfersFromIdle() == fund.getTransfersFromIdle());
+        // REV-FWR1 delta 3: the value the due was struck on crosses with it, so the load reads the flow as it happened. A load's own
+        // value would cut this carried withdrawal: the earnings fell after it was struck, and it now exceeds what the fund holds.
+        double loadLine = TreasuryFund.dueAt(TreasuryFund.MAX_WITHDRAWAL_STEPS,
+                carried.fundValue() + carried.getFund().getTransferPaid(), carried.fundValue() + carried.getFund().getTransferPaid());
+        assertTrue("fixture: the carried withdrawal is past the most any dial could strike on what the loaded fund holds", owed > loadLine);
+        assertTrue("the value its due was struck on crosses the save, and the load cuts nothing of a demand it records",
+                Double.isFinite(fund.getTransferBase()) && carried.getFund().getTransferBase() == fund.getTransferBase()
+                        && carried.transferCutAtLoadForCheck() == null);
         double nextDue = TreasuryFund.dueAt(fund.getWithdrawalSteps(),
                 drawing.fundValue() - Math.max(0, owed), drawing.fundIdleCash());
         same("fixture: reserving the old withdrawal exhausts the remaining value for a new due", nextDue, 0);
@@ -182,6 +190,7 @@ public class SaveFileCheck {
         rentWeightsCrossASave();
         hungerMeasuredChecks();
         parkingCrossesASave();
+        householdJournalCrossesASave();
         homePowerCrossesASave();
         homesCrossASave();
         packagesCrossASave();
@@ -418,6 +427,10 @@ public class SaveFileCheck {
                 .withPath(OTHER_PATH, 2_026_102_8L);
         data.setFounding(arden);
 
+        // ...and the moneys' own reform (CUR1): its switch, off, and the zeros each money has dropped.
+        data.setMoneysReform(false);
+        data.setMoneyZeros(java.util.Map.of("USD", 1, "ZWN", 17));
+
         GameFiles.Result wrote = data.saveGame(trip, 1);
         assertTrue("DataSave wrote itself", wrote.ok);
 
@@ -431,6 +444,8 @@ public class SaveFileCheck {
         assertEquals("household savings survived", read.getHouseholdSavings(), -2200.5);
         assertEquals("land survived", read.getLandOwned(), 4000000.0);
         assertEquals("tax rates survived", read.getPropertyTaxRate(), .015);
+        assertEquals("the moneys' reform switch survived, off", read.getMoneysReform(), Boolean.FALSE);
+        assertEquals("...and the zeros each money dropped", read.getMoneyZeros(), java.util.Map.of("USD", 1, "ZWN", 17));
         Founding readBack = read.getFounding(.02);
         assertEquals("the city's name survived", readBack.getCityName(), "Arden");
         assertEquals("...its money, all five of its names", readBack.getCurrency(), arden.getCurrency());
@@ -2144,9 +2159,14 @@ public class SaveFileCheck {
         }
         same("...the orders resting on their books", backOrders, liveOrders);
         same("the households' bonds", back.getHouseholdBalance().totalBonds(), full.getHouseholdBalance().totalBonds());
+        var paidBills = full.getHouseholds().journal(full.getFamilies());
+        assertTrue("the per-cell payslip and fixed bills survive reload",
+                paidBills.cells().values().stream().anyMatch(a -> a.allocation() != null)
+                && paidBills.equals(back.getHouseholds().journal(back.getFamilies())));
         boolean cardsMatch = true;
         for (Household c : full.getHouseholdBalance().cells()) {
             Household t = back.getHouseholdBalance().cellByKey(c.key());
+            cardsMatch &= t != null && java.util.Objects.equals(c.allocation, t.allocation);
             cardsMatch &= t != null && c.revolving == t.revolving && c.lateDebt == t.lateDebt
                     && c.lateShare == t.lateShare && c.shutOut == t.shutOut
                     && c.minimumPaid == t.minimumPaid && c.minimumDue == t.minimumDue
@@ -3630,6 +3650,8 @@ public class SaveFileCheck {
         Game continued = new Game(full.getGameFiles());
         quietly(() -> continued.loadGameSave(1));
         assertTrue("REV-HC1 P5: the populated continuation starts from its actual format-62 save", continued.getLoadFailure() == null);
+        assertTrue("REV-HC1 P5: its first actual output reopens a proved native continuation with accepted identity or cutoff and intact origins",
+                writeContinuationPair(continued, 1));
         assertTrue("REV-HC1 P5: the populated format-62 city continues its card stocks, services, loan book and capital", CardCheck.continues(full, continued));
         // FC2: the continuation above met a company consolidated past a trillion to one (Real Estate, 1e-28 of its founding
         // shares), which the load put back at a trillion until FC2; the load's rule itself, whatever a city reaches.
@@ -3696,6 +3718,7 @@ public class SaveFileCheck {
         for (Game twin : new Game[] { cold, warm }) {
             copyBankSave(live, twin);
             quietly(() -> twin.loadGameSave(HAND_SLOT));
+            rememberBranchSource(twin, HAND_SLOT);
             assertTrue("cold/warm full Game load preserves every capital-record bit and the pending offer",
                     twin.getLoadFailure() == null && java.util.Arrays.equals(decision, twin.getBank().capitalRecordToSave())
                             && twin.isPreferredOfferPending() && twin.getBank().adequateCapitalMonths() == adequate);
@@ -3887,15 +3910,29 @@ public class SaveFileCheck {
         } catch (Exception ex) { ex.printStackTrace(); return false; }
     }
 
+    private record NativeRefusalCity(GameFiles files, Game running) { }
+    private static NativeRefusalCity nativeRefusalCity;
+
+    /** Every refusal must leave the same played city intact; founding its identical nineteen months per old format proved nothing extra. */
+    private static NativeRefusalCity nativeRefusalCity() throws Exception {
+        if (nativeRefusalCity != null) return nativeRefusalCity;
+        Game source = quietlyGet(() -> LongPlaytest.probeCity(GameFiles.scratch("refuse-native"), null));
+        GameFiles files = source.getGameFiles();
+        if (!source.prepareSaveForChecks(10, "current before native refusals").write().whole())
+            throw new IOException("The native refusal city's current save did not land.");
+        Game running = new Game(files);
+        quietly(() -> running.loadGameSave(10));
+        if (running.getLoadFailure() != null || running.getMonth() != source.getMonth())
+            throw new IOException("The native refusal city's loaded twin did not load.");
+        return nativeRefusalCity = new NativeRefusalCity(files, running);
+    }
+
     /** The same byte, manager, city and history guards for each native previous-layout artifact. */
     private static boolean nativePairRefusal(int format, String version, byte[] save, byte[] history, boolean readPaths) {
         try {
-            Game source = quietlyGet(() -> LongPlaytest.probeCity(GameFiles.scratch("refuse-native" + format), null));
-            GameFiles files = source.getGameFiles();
-            if (!source.prepareSaveForChecks(10, "HC1 current before refusal").write().whole()) return false;
-            Game running = new Game(files);
-            quietly(() -> running.loadGameSave(10));
-            if (running.getLoadFailure() != null || running.getMonth() != source.getMonth()) return false;
+            NativeRefusalCity context = nativeRefusalCity();
+            GameFiles files = context.files();
+            Game running = context.running();
             if (readPaths) for (int i = 0; i < 3; i++) ReadPathCheck.readEverything(running);
             Files.createDirectories(files.saveFile(10).getParent());
             Files.write(files.saveFile(10), save); Files.write(files.historyFile(10), history);
@@ -3921,7 +3958,7 @@ public class SaveFileCheck {
                     && running.getFamilies() == families && families.minimumHomesTolerable() == floorBefore
                     && running.getHistorySave() == historyObject
                     && running.getMonth() == month && running.getCash() == cash
-                    && beforeHistory.equals(gson.toJson(running.getHistorySave())) && jsonDiff(before, after, java.util.Set.of("savedAt")).isEmpty();
+                    && beforeHistory.equals(gson.toJson(running.getHistorySave())) && jsonDiff(before, after, java.util.Set.of("savedAt", "savePairToken")).isEmpty();
             boolean refused = !files.slotIsLoadable(10) && GameVersion.noLongerReadable(version).equals(running.getLoadFailure());
             if (!(floor && untouched && intact && refused)) System.out.printf("Native%d: floor=%s, bytes=%s, city=%s, refused=%s%n", format, floor, untouched, intact, refused);
             return floor && untouched && intact && refused;
@@ -4383,6 +4420,7 @@ public class SaveFileCheck {
                 Files.copy(p, to.resolve(p.getFileName()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         }
         quietly(() -> twin.loadGameSave(HAND_SLOT));
+        rememberBranchSource(twin, HAND_SLOT);
         assertEquals("loaded (" + kind + ") at the live city's month", twin.getLoadFailure() + " " + twin.getMonth(), "null " + live.getMonth());
         handStandsAs(kind, live, twin, drawn);
         for (int m = 1; m <= 2; m++) {
@@ -4405,7 +4443,7 @@ public class SaveFileCheck {
 
     /**
      * The loaded city beside the live one BEFORE any press (REV-HBS1): the wages the household tables read, the month's fuel, every field of the
-     * two games in the founding month (where the load strikes nothing), and the two cities' own saves byte for byte. Comparing only after a
+     * two games in the founding month (where the load strikes nothing), and every serialized city figure with separate continuation proof. Comparing only after a
      * press hid two: the press takes the wages and burns the fuel again.
      */
     static void handStandsAs(String kind, Game live, Game twin, boolean drawn) throws IOException {
@@ -4413,6 +4451,10 @@ public class SaveFileCheck {
         assertEquals("every job's wage, to the bit" + at, java.util.Arrays.toString(twin.getPopulationManager().getWagesPerType()),
                 java.util.Arrays.toString(live.getPopulationManager().getWagesPerType()));
         assertEquals("the month's fuel: the bill, the imports, the litres" + at, fuelOf(twin), fuelOf(live));
+        // A live city reads this from its active ledgers. A load reads the immutable closing copy.
+        var journal = live.getHouseholds().journal(live.getFamilies());
+        assertTrue("the complete household journal, every entry to the bit" + at,
+                journal != null && journal.equals(twin.getHouseholds().journal(twin.getFamilies())));
         if (live.getMonth() == Game.FOUNDING_MONTH && !drawn) {
             java.util.List<String> off = WholeState.off(live, twin, WholeState.NAMED.keySet());
             assertEquals("every field of the two games but the named" + at, firstOff(off), firstOff(java.util.List.of()));
@@ -4420,7 +4462,9 @@ public class SaveFileCheck {
         java.util.List<String> leaves = new java.util.ArrayList<>();
         leavesOff("", handSave(live), handSave(twin), leaves);
         assertEquals("every figure of the two cities' own saves" + at, firstOff(leaves), firstOff(java.util.List.of()));
-        assertTrue("...and the saves byte for byte, but for when each was written" + at, handBytes(live).equals(handBytes(twin)));
+        assertTrue("...and the serialized figures agree apart from write and timeline metadata" + at, handBytes(live).equals(handBytes(twin)));
+        assertTrue("the written continuation proves its latest identity or stale cutoff, accepted head, exact pair and every reopened figure" + at,
+                writtenContinuationPair(twin, HAND_SLOT));
     }
 
     static String fuelOf(Game g) {
@@ -4428,7 +4472,170 @@ public class SaveFileCheck {
     }
 
     static String handBytes(Game g) throws IOException {
-        return Files.readString(g.getGameFiles().saveFile(HAND_SLOT)).replaceAll("\"savedAt\": ?[^,}]*", "");
+        var figures = com.google.gson.JsonParser.parseString(Files.readString(g.getGameFiles().saveFile(HAND_SLOT))).getAsJsonObject();
+        for (String field : java.util.List.of("savedAt", "savePairToken", "timelineId", "timelineAncestors", "historyOrigin")) figures.remove(field);
+        return figures.toString();
+    }
+
+    /** Capture the actual source generation and immutable files independently of its production write session. */
+    private record ContinuationSource(SavedTimeline.Loaded loaded, boolean requiresOrigin, String origin, java.util.Map<Path, String> origins) { }
+    private static final java.util.Map<Game, ContinuationSource> branchSources = new java.util.WeakHashMap<>();
+
+    private static java.util.Map<Path, String> continuationOrigins(GameFiles files) throws IOException {
+        var origins = new java.util.TreeMap<Path, String>();
+        if (Files.isDirectory(files.savesDirectory())) try (var paths = Files.walk(files.savesDirectory(), 3)) {
+            for (Path path : paths.filter(Files::isRegularFile).toList())
+                if (path.getFileName().toString().contains(".history-origin.") && path.getFileName().toString().endsWith(".original"))
+                    origins.put(path, GameFiles.fileHash(path));
+        }
+        return origins;
+    }
+
+    static boolean childOf(SavedTimeline.Context parent, SavedTimeline.Context child) {
+        if (parent == null || child == null || parent.cityId() == null || !parent.cityId().equals(child.cityId())
+                || !NewGameCheck.uuid(child.timelineId()) || java.util.Objects.equals(
+                        SavedTimeline.effective(parent.cityId(), parent.timelineId()), child.timelineId())
+                || child.month() < parent.month()) return false;
+        var ancestors = new java.util.TreeMap<String, Integer>();
+        parent.ancestors().forEach((id, cutoff) -> ancestors.put(id, Math.min(cutoff, parent.month())));
+        ancestors.merge(SavedTimeline.effective(parent.cityId(), parent.timelineId()), parent.month(), Math::min);
+        return ancestors.equals(child.ancestors());
+    }
+
+    static boolean loadedChild(SavedTimeline.Loaded parent, DataSave child) {
+        return parent != null && childOf(parent.city(), SavedTimeline.context(child));
+    }
+
+    static java.util.Map<Path, String> immutableSaveArchives(GameFiles files) throws IOException {
+        var archives = new java.util.TreeMap<Path, String>();
+        if (Files.isDirectory(files.savesDirectory())) try (var paths = Files.walk(files.savesDirectory(), 3)) {
+            for (Path path : paths.filter(Files::isRegularFile).toList())
+                if (path.getFileName().toString().endsWith(".original")) archives.put(path, GameFiles.fileHash(path));
+        }
+        return archives;
+    }
+
+    static void rememberBranchSource(Game game, int slot) throws IOException {
+        GameFiles files = game.getGameFiles();
+        var gson = new com.google.gson.Gson();
+        DataSave source = gson.fromJson(Files.readString(files.saveFile(slot)), DataSave.class);
+        SavedTimeline.Loaded loaded = game.liveSaveForChecks().writeSession().loaded;
+        if (loaded == null || !java.util.Objects.equals(loaded.cityHash(), GameFiles.fileHash(files.saveFile(slot))))
+            throw new IOException("The fixture did not retain its exact accepted source city.");
+        SavedHistory.Metadata graphs = SavedHistory.optional(files.historyFile(slot), false);
+        boolean requiresOrigin = source.getSaveFormat() != GameVersion.SAVE_FORMAT || source.getCityId() == null
+                || !SavedHistory.nativePrefix(loaded.city(), graphs);
+        branchSources.put(game, new ContinuationSource(loaded, requiresOrigin,
+                gson.toJson(game.liveSaveForChecks().getHistoryOrigin()), continuationOrigins(files)));
+    }
+
+    /** Every loaded sitting stamps an exact child; genuine adoption/repair alone requires a new full origin. */
+    static boolean writtenContinuationPair(Game written, int slot) {
+        try {
+            var gson = new com.google.gson.Gson();
+            GameFiles files = written.getGameFiles();
+            DataSave city = gson.fromJson(Files.readString(files.saveFile(slot)), DataSave.class);
+            HistorySave history = gson.fromJson(Files.readString(files.historyFile(slot)), HistorySave.class);
+            DataSave projected = written.prepareSaveForChecks(slot, city.getSlotName()).data();
+            ContinuationSource source = branchSources.get(written);
+            SavedTimeline.Loaded loaded = source == null ? null : source.loaded();
+            if (loaded == null || city.getCityId() == null || !city.getCityId().equals(loaded.city().cityId())
+                    || city.getTimelineId() == null) return false;
+            boolean identity = loaded.equals(projected.writeSession().loaded) && loadedChild(loaded, city)
+                    && city.getCityId().equals(projected.getCityId()) && city.getTimelineId().equals(projected.getTimelineId())
+                    && city.getTimelineAncestors().equals(projected.getTimelineAncestors());
+            boolean pair = city.getSavePairToken() != null && city.getSavePairToken().equals(history.getSavePairToken())
+                    && city.getCityId().equals(history.getCityId()) && city.getTimelineId().equals(history.getTimelineId())
+                    && city.getTimelineAncestors().equals(history.getTimelineAncestors())
+                    && history.writeProblem(city.getMonth()) == null && history.endsAt(city.getMonth())
+                    && sameOwnedHistory(written.getHistorySave(), history);
+            SavedTimeline.Origin own = city.getHistoryOrigin();
+            boolean origins = !source.requiresOrigin() ? source.origin().equals(gson.toJson(own))
+                    && source.origins().equals(continuationOrigins(files)) : own != null && own.throughMonth >= loaded.city().month() && own.throughMonth <= city.getMonth()
+                            && city.getCityId().equals(own.cityId) && city.getTimelineId().equals(own.timelineId);
+            var originHashes = new java.util.LinkedHashMap<Path, String>();
+            for (SavedTimeline.Origin origin : java.util.Arrays.asList(projected.writeSession().sourceOrigin(), own)) {
+                if (origin == null) continue;
+                Path path = files.historyFile(slot).resolveSibling(files.historyFile(slot).getFileName()
+                        + ".history-origin." + origin.snapshotHash + ".original");
+                if (!source.requiresOrigin()) {
+                    path = null;
+                    for (var known : source.origins().entrySet()) if (origin.snapshotHash.equals(known.getValue())
+                            && known.getKey().getFileName().toString().endsWith("." + origin.snapshotHash + ".original")) {
+                        path = known.getKey(); break;
+                    }
+                }
+                if (path == null || !Files.isRegularFile(path) || !origin.snapshotHash.equals(GameFiles.fileHash(path))) { origins = false; continue; }
+                originHashes.put(path, origin.snapshotHash);
+                HistorySave nativeHistory = gson.fromJson(Files.readString(path), HistorySave.class);
+                origins &= city.getCityId().equals(origin.cityId) && origin.cityId.equals(nativeHistory.getCityId())
+                        && java.util.Objects.equals(origin.timelineId, nativeHistory.getTimelineId())
+                        && nativeHistory.writeProblem(origin.throughMonth) == null && nativeHistory.endsAt(origin.throughMonth);
+                if (origin == own) origins &= sameHistoryObservations(history.cutAt(own.throughMonth), nativeHistory);
+            }
+            String cityHash = GameFiles.fileHash(files.saveFile(slot)), historyHash = GameFiles.fileHash(files.historyFile(slot));
+            var physical = new SavedTimeline.Loaded(SavedTimeline.context(city), cityHash);
+            Path target = files.saveFile(slot);
+            var receipt = com.google.gson.JsonParser.parseString(Files.readString(SavePaths.bounded(files.getDirectory(),
+                    files.savesDirectory().resolve(".timeline-heads").resolve(target.getFileName())))).getAsJsonObject();
+            SavedGenerations.Generation head = gson.fromJson(receipt.get("current"), SavedGenerations.Generation.class);
+            boolean accepted = (!receipt.has("pending") || receipt.get("pending").isJsonNull())
+                    && (!receipt.has("authority") || receipt.get("authority").isJsonNull())
+                    && receipt.has("target") && target.equals(SavePaths.relative(files.getDirectory(), receipt.get("target").getAsString()))
+                    && receipt.has("hash") && cityHash.equals(receipt.get("hash").getAsString())
+                    && head != null && head.writer() != null && head.ordinal() > 0 && head.accepts(physical);
+            Game reopened = new Game(files);
+            quietly(() -> reopened.loadGameSave(slot));
+            DataSave read = reopened.prepareSaveForChecks(slot, city.getSlotName()).data();
+            var figures = new java.util.ArrayList<String>();
+            leavesOff("", gson.toJsonTree(city), gson.toJsonTree(read), figures);
+            SavedTimeline.Origin readOrigin = read.getHistoryOrigin();
+            boolean retainedOrigin = gson.toJson(own).equals(gson.toJson(readOrigin))
+                    && (readOrigin == null || readOrigin.materialized()
+                            && sameHistoryObservations(history.cutAt(readOrigin.throughMonth), readOrigin.load()));
+            boolean reload = reopened.getLoadFailure() == null && figures.isEmpty() && city.getCityId().equals(read.getCityId())
+                    && city.getTimelineId().equals(read.getTimelineId()) && city.getTimelineAncestors().equals(read.getTimelineAncestors())
+                    && retainedOrigin
+                    && sameOwnedHistory(history, reopened.getHistorySave())
+                    && cityHash.equals(GameFiles.fileHash(files.saveFile(slot))) && historyHash.equals(GameFiles.fileHash(files.historyFile(slot)));
+            for (var origin : originHashes.entrySet()) reload &= origin.getValue().equals(GameFiles.fileHash(origin.getKey()));
+            if (!(identity && pair && origins && accepted && reload))
+                System.out.println("     continuation proof: requiredOrigin=" + source.requiresOrigin() + ", identity/cutoff=" + identity + ", head=" + accepted
+                        + ", pair=" + pair + ", origins=" + origins + ", reopen=" + reload + ", figures=" + firstOff(figures));
+            return identity && pair && origins && accepted && reload;
+        } catch (IOException failure) {
+            System.out.println("     continuation proof IO: " + failure);
+            return false;
+        }
+    }
+
+    /** The origin and current pair may have different write tokens; their ownership and every history figure must agree. */
+    private static boolean sameOwnedHistory(HistorySave first, HistorySave second) {
+        var gson = new com.google.gson.Gson();
+        var a = gson.toJsonTree(first).getAsJsonObject();
+        var b = gson.toJsonTree(second).getAsJsonObject();
+        a.remove("savePairToken"); b.remove("savePairToken");
+        return a.equals(b);
+    }
+
+    private static boolean sameHistoryObservations(HistorySave first, HistorySave second) {
+        var gson = new com.google.gson.Gson();
+        var a = gson.toJsonTree(first).getAsJsonObject();
+        var b = gson.toJsonTree(second).getAsJsonObject();
+        for (String metadata : java.util.List.of("cityId", "savePairToken", "timelineId", "timelineAncestors")) {
+            a.remove(metadata); b.remove(metadata);
+        }
+        return a.equals(b);
+    }
+
+    /** Exercise the loaded continuation's first real output before its next simulated month. */
+    static boolean writeContinuationPair(Game loaded, int sourceSlot) {
+        try { rememberBranchSource(loaded, sourceSlot); }
+        catch (IOException failure) { System.out.println("     continuation source IO: " + failure); return false; }
+        boolean submitted = quietlyGet(() -> loaded.saveGame(HAND_SLOT, "proved native continuation")).ok;
+        loaded.awaitSaves();
+        return submitted && loaded.getLastSaveResult() != null && loaded.getLastSaveResult().whole()
+                && writtenContinuationPair(loaded, HAND_SLOT);
     }
 
     /**
@@ -4448,6 +4655,7 @@ public class SaveFileCheck {
         static {
             named("files, writers and what a screen counts: not the city", "gameFiles", "dataSave", "historySave", "saveWriter", "playerSavesInWriter",
                     "recordingTimeline", "lastSaveResult", "autosavedYet", "lastAutosaveAt", "mapAtSeaStale", "mapGeneration");
+            named("the load's separate graph-generation selector, never model history", "earlierHistories");
             named("the last order's receipt, shown once and saved by nothing", "hasNewReceipt", "lastBuildQuantity", "lastBuildingName", "lastLandReceipt", "lastLandReceiptMonth", "receiptMaterials",
                     "receiptSerial", "totalBuildingCost", "economyManager.sectors.construction.billedPoints");
             named("a cache, filled at its first reading", "consumptionLoaded", "consumption.*", "economyManager.sectors.retail.basket",
@@ -4455,6 +4663,7 @@ public class SaveFileCheck {
                     "economyManager.sectors.oil.vintagesStamp", "economyManager.sectors.oil.offshoreStamp", "buildingManager.monthPosts", "buildingManager.housing.place",
                     "buildingManager.templates[].foundingCashCost", "buildingManager.templates[].foundingUpkeep", "world.head", "world.levels[]",
                     "worldMoneys.cacheYear", "goldPrice", "debtManager.curveCache", "debtManager.pathCache");
+            named("the loaded copy of the closing journal, compared in full against the live entries by handStandsAs", "households.reopened");
             named("what the load read off the save, for the first month to adopt", "carriedOccupiedHomes", "families.carriedUnplaced",
                     "families.carriedDoubledUp", "families.carriedSeekersDoubled");
             named("none at a founding, and restored as none", "populationManager.studying", "households.carePaid", "unemployment.lastFilled",
@@ -4471,6 +4680,7 @@ public class SaveFileCheck {
             named("the purchase harness counts field-site rebuilds, and the load rebuilds again after restoring landmass links", "landManager.unlinkedSiteRefreshes");
             named("the purchase harness counts hydro-site recounts, and the load recounts the restored land in one pass", "landManager.hydro.recounts");
             named("the reserve's price, struck again as a reserve is set (Game.setFarmlandReserve())", "economyManager.zoning.farmlandShare");
+            named("the money a screen's presses were drawn in: a loaded city is drawn afresh, nothing pressed before the load (REV-CUR1 delta 3, A)", "moneyEpoch");
         }
 
         /** The founding constants a load divides by the unit (seedConstants()) where the reform multiplied the live city's by its scale: a rounding step apart in a reformed city, at any month. */
@@ -4604,9 +4814,10 @@ public class SaveFileCheck {
         return com.google.gson.JsonParser.parseString(Files.readString(g.getGameFiles().saveFile(HAND_SLOT)));
     }
 
-    /** Every leaf of two saves that is not the same, but for when each was written. */
+    /** Every city figure, apart from write metadata and the independent load's separately proved native continuation. */
     static void leavesOff(String at, com.google.gson.JsonElement a, com.google.gson.JsonElement b, java.util.List<String> off) {
-        if (at.equals(".savedAt")) return;
+        if (at.equals(".savedAt") || at.equals(".savePairToken") || at.equals(".timelineId")
+                || at.equals(".timelineAncestors") || at.equals(".historyOrigin")) return;
         if (a != null && b != null && a.isJsonObject() && b.isJsonObject()) {
             java.util.Set<String> keys = new java.util.TreeSet<>(a.getAsJsonObject().keySet());
             keys.addAll(b.getAsJsonObject().keySet());
@@ -4768,6 +4979,49 @@ public class SaveFileCheck {
         assertTrue("...and every id's count is the one saved", all);
     }
 
+    /** A highway was laid and removed on otherwise empty ground: valid dated history absent from a canonical redraw. */
+    static byte[] datedMapSidecar(Game city) {
+        CityMap map = city.getCityMap();
+        byte[] canonical = map.writeSidecar(city.getMonth());
+        if (city.getMonth() < 2) throw new IllegalArgumentException("dated map fixture needs two months");
+        for (CityMap.District district : map.districts()) {
+            if (district.journalSize() != 0) continue;
+            byte[] kinds = map.kindsOf(district, false);
+            for (int plot = 0; plot < kinds.length; plot++) {
+                if (kinds[plot] != 0) continue;
+                district.jAppend(1, plot, 0, DistrictPlan.FIXED_HIGHWAY);
+                district.jAppend(city.getMonth(), plot, DistrictPlan.FIXED_HIGHWAY, 0);
+                byte[] dated = map.writeSidecar(city.getMonth());
+                if (java.util.Arrays.equals(canonical, dated)) throw new IllegalStateException("journal did not change map bytes");
+                return dated;
+            }
+        }
+        throw new IllegalStateException("dated map fixture has no empty ground without an existing journal");
+    }
+
+    /** Validate fixture bytes through the production reader with the city's actual world, land and stamps. */
+    static CityMap readMapSidecar(Game city, byte[] bytes) {
+        return CityMap.readSidecar(bytes, city.getCityLand(), city.getLandManager()::remainingByHolding,
+                city.getMapTypes(), city.getMonth(), CityMap.stampIn(bytes), city.getLandmassPicture(), city.getBridgePicture());
+    }
+
+    /** Prove these fixtures reject losing the pending sidecar, even though a canonical map still draws successfully. */
+    static boolean droppedPendingMapDiffers(GameFiles files, int slot, byte[] dated) throws IOException {
+        Game mutant = new Game(files);
+        quietly(() -> mutant.loadGameSave(slot));
+        try {
+            java.lang.reflect.Field pending = Game.class.getDeclaredField("pendingCityMap");
+            pending.setAccessible(true);
+            if (pending.get(mutant) == null) return false;
+            pending.set(mutant, null);
+        } catch (ReflectiveOperationException e) {
+            throw new IOException("cannot inject dropped pending map", e);
+        }
+        byte[] canonical = quietlyGet(() -> mutant.getCityMap().writeSidecar(mutant.getMonth()));
+        return mutant.getLoadFailure() == null && !java.util.Arrays.equals(dated, canonical)
+                && java.util.Arrays.equals(dated, Files.readAllBytes(files.mapFile(slot)));
+    }
+
     /*
      * A CITY ON THE REAL EARTH (0.7.121, batch E4; spec-earth 6). The save
      * gains four fields on a city founded on the Earth - worldKind, earthLat,
@@ -4813,6 +5067,9 @@ public class SaveFileCheck {
             plain.simulateMonths(3);
             plain.getCityMap();
         });
+        byte[] datedPlainMap = quietlyGet(() -> datedMapSidecar(plain));
+        assertTrue("fixture: generated map has a valid noncanonical dated run journal",
+                readMapSidecar(plain, datedPlainMap) != null && plain.getCityMap().districts().stream().anyMatch(d -> d.journalSize() >= 2));
         assertTrue("fixture: a generated city saved", quietlyGet(() -> plain.saveGame(1, "plain")).ok);
         com.google.gson.JsonObject plainJson = com.google.gson.JsonParser.parseString(Files.readString(plainFiles.saveFile(1))).getAsJsonObject();
         boolean none = true;
@@ -4828,19 +5085,26 @@ public class SaveFileCheck {
         }
         Game older = new Game(plainFiles);
         quietly(() -> older.loadGameSave(2));
+        rememberBranchSource(older, 2);
         long seed = plainJson.get("worldSeed").getAsLong();
         assertTrue("a save at the floor with no worldKind loads, on its seed's generated world (format 37 until FR2)",
                 older.getLoadFailure() == null && !older.getFounding().isOnEarth()
                         && older.getFounding().getWorldKey().equals(World.Key.generated(seed)) && older.getWorld() == World.of(seed)
                         && older.getCityLand().key().equals(World.Key.generated(seed)) && older.getMonth() == plain.getMonth());
+        older.getCityMap();
         assertTrue("...its land and map the city's that wrote it", older.getCityLand().same(plain.getCityLand())
-                && older.hasCityMap() && older.getCityMap().same(plain.getCityMap()));
+                && older.hasCityMap() && older.getCityMap().same(plain.getCityMap())
+                && java.util.Arrays.equals(datedPlainMap, older.getCityMap().writeSidecar(older.getMonth())));
+        assertTrue("fixture: dropping the generated city's pending map draws different bytes without changing the source",
+                droppedPendingMapDiffers(plainFiles, 2, datedPlainMap));
         assertTrue("saved again", quietlyGet(() -> older.saveGame(3, "plain")).ok);
         com.google.gson.JsonObject again = com.google.gson.JsonParser.parseString(Files.readString(plainFiles.saveFile(3))).getAsJsonObject();
-        java.util.List<String> moved = jsonDiff(format37, again, java.util.Set.of("saveFormat", "gameVersion", "savedAt"));
-        assertTrue("...and writes its own bytes back, but for this build's stamp: its format, version and time", moved.isEmpty()
+        java.util.List<String> moved = jsonDiff(format37, again, java.util.Set.of("saveFormat", "gameVersion", "savedAt", "savePairToken",
+                "timelineId", "timelineAncestors", "historyOrigin"));
+        assertTrue("...and writes every city figure back with this build's stamp and its separately proved native continuation", moved.isEmpty()
                 && again.get("saveFormat").getAsInt() == GameVersion.SAVE_FORMAT && again.get("gameVersion").getAsString().equals(GameVersion.VERSION));
         if (!moved.isEmpty()) System.out.println("     moved: " + moved);
+        assertTrue("the generated city's actual native continuation reopens with proved identity or cutoff and intact owned origins", writtenContinuationPair(older, 3));
         assertTrue("a format-37 save is refused since 0.8.5: FR2's floor (40) is past the format an Earth city was first written in"
                         + " (until then the floor stayed below it)",
                 GameVersion.isNoLongerReadable(EarthSite.EARTH_FORMAT - 1) && GameVersion.isNoLongerReadable(37)
@@ -4866,6 +5130,9 @@ public class SaveFileCheck {
         });
         assertTrue("fixture: a city founded on the real Earth, played four months", city.getWorld().isEarth()
                 && city.getFounding().getWorldKey().equals(key) && city.getMonth() == 5);
+        byte[] datedEarthMap = quietlyGet(() -> datedMapSidecar(city));
+        assertTrue("fixture: Earth map has a valid noncanonical dated run journal",
+                readMapSidecar(city, datedEarthMap) != null && city.getCityMap().districts().stream().anyMatch(d -> d.journalSize() >= 2));
         assertTrue("saved", quietlyGet(() -> city.saveGame(1, "on Earth")).ok);
         com.google.gson.JsonObject earthJson = com.google.gson.JsonParser.parseString(Files.readString(earthFiles.saveFile(1))).getAsJsonObject();
         assertTrue("the save carries its kind, its spot and its data, and its seed (0.7.121)",
@@ -4877,14 +5144,21 @@ public class SaveFileCheck {
                 && read.getEarthLat() == lat && read.getEarthLon() == lon && id.equals(read.getEarthData()) && read.earthProblem() == null);
         Game back = new Game(earthFiles);
         quietly(() -> back.loadGameSave(1));
+        rememberBranchSource(back, 1);
+        back.getCityMap();
         assertTrue("an Earth city reloaded stands on the same Earth world, its land the same, its map read back",
                 back.getLoadFailure() == null && back.getFounding().getWorldKey().equals(key) && back.getWorld() == World.of(key)
-                        && back.getCityLand().same(city.getCityLand()) && back.hasCityMap() && back.getCityMap().same(city.getCityMap()));
+                        && back.getCityLand().same(city.getCityLand()) && back.hasCityMap() && back.getCityMap().same(city.getCityMap())
+                        && java.util.Arrays.equals(datedEarthMap, back.getCityMap().writeSidecar(back.getMonth())));
+        assertTrue("fixture: dropping the Earth city's pending map draws different bytes without changing the source",
+                droppedPendingMapDiffers(earthFiles, 1, datedEarthMap));
         assertTrue("saved again", quietlyGet(() -> back.saveGame(2, "on Earth")).ok);
         com.google.gson.JsonObject earthAgain = com.google.gson.JsonParser.parseString(Files.readString(earthFiles.saveFile(2))).getAsJsonObject();
-        java.util.List<String> earthMoved = jsonDiff(earthJson, earthAgain, java.util.Set.of("savedAt"));
-        assertTrue("...and writes the same bytes but its time", earthMoved.isEmpty());
+        java.util.List<String> earthMoved = jsonDiff(earthJson, earthAgain, java.util.Set.of("savedAt", "savePairToken",
+                "timelineId", "timelineAncestors", "historyOrigin"));
+        assertTrue("...and writes every city figure unchanged on its separately proved native continuation", earthMoved.isEmpty());
         if (!earthMoved.isEmpty()) System.out.println("     moved: " + earthMoved);
+        assertTrue("the Earth city's actual native continuation reopens with proved identity or cutoff and intact owned origins", writtenContinuationPair(back, 2));
         quietly(() -> { city.simulateMonths(2); back.simulateMonths(2); });
         same("two months on: the treasury", back.getCash(), city.getCash());
         same("...the households' savings", back.getHouseholdBalance().totalSavings(), city.getHouseholdBalance().totalSavings());
@@ -5041,14 +5315,17 @@ public class SaveFileCheck {
                                 && (!placed.has("leaving") || placed.getAsJsonArray("leaving").size() == 0) && isleJson.get("saveFormat").getAsInt() == GameVersion.SAVE_FORMAT && GameVersion.SAVE_FORMAT >= EarthSite.LANDMASS_FORMAT);
                 Game isleBack = new Game(isleFiles);
                 quietly(() -> isleBack.loadGameSave(10));
+                rememberBranchSource(isleBack, 10);
                 assertTrue("read back, the terminal stands on the island again and the land is the same", isleBack.getLoadFailure() == null
                         && isleBack.getLandManager().getLandmasses().portsOn(648)[Ports.Cargo.GENERAL.ordinal()] == 1 && !isleBack.getLandManager().getLandmasses().linked(648)
                         && isleBack.getCityLand().same(isle.getCityLand()) && new com.google.gson.Gson().toJson(isleBack.getLandManager().landmassState()).equals(new com.google.gson.Gson().toJson(isle.getLandManager().landmassState())));
                 assertTrue("saved again", quietlyGet(() -> isleBack.saveGame(10, "island")).ok);
                 com.google.gson.JsonObject isleAgain = com.google.gson.JsonParser.parseString(Files.readString(isleFiles.saveFile(10))).getAsJsonObject();
-                java.util.List<String> isleMoved = jsonDiff(isleJson, isleAgain, java.util.Set.of("savedAt"));
-                assertTrue("...and writes the same bytes but its time", isleMoved.isEmpty());
+                java.util.List<String> isleMoved = jsonDiff(isleJson, isleAgain, java.util.Set.of("savedAt", "savePairToken",
+                        "timelineId", "timelineAncestors", "historyOrigin"));
+                assertTrue("...and writes every city figure unchanged on its separately proved native continuation", isleMoved.isEmpty());
                 if (!isleMoved.isEmpty()) System.out.println("     moved: " + isleMoved);
+                assertTrue("the island city's actual native continuation reopens with proved identity or cutoff and intact owned origins", writtenContinuationPair(isleBack, 10));
                 // Without the key: all home.
                 com.google.gson.JsonObject stripped = isleJson.deepCopy();
                 stripped.remove("landmasses");
@@ -5122,15 +5399,18 @@ public class SaveFileCheck {
                         bridgedJson.has("bridges") && bridgedJson.getAsJsonObject("bridges").getAsJsonArray("bridges").size() == 2 && bridgedJson.get("saveFormat").getAsInt() == GameVersion.SAVE_FORMAT);
                 Game bridgedBack = new Game(bridgeFiles);
                 quietly(() -> bridgedBack.loadGameSave(10));
+                rememberBranchSource(bridgedBack, 10);
                 assertTrue("read back, the bridges run where they ran, the one that stands links the island, and the land is the same", bridgedBack.getLoadFailure() == null
                         && new com.google.gson.Gson().toJson(bridgedBack.getLandManager().bridgeState()).equals(new com.google.gson.Gson().toJson(bridgeState))
                         && bridgedBack.getLandManager().getLandmasses().linked(648) && bridgedBack.getBridges().count(Bridges.STANDING) == 1 && bridgedBack.getBridges().count(Bridges.ON_SITE) == 1
                         && bridgedBack.getCityLand().same(bridged.getCityLand()));
                 assertTrue("saved again", quietlyGet(() -> bridgedBack.saveGame(10, "bridged")).ok);
                 com.google.gson.JsonObject bridgedAgain = com.google.gson.JsonParser.parseString(Files.readString(bridgeFiles.saveFile(10))).getAsJsonObject();
-                java.util.List<String> bridgedMoved = jsonDiff(bridgedJson, bridgedAgain, java.util.Set.of("savedAt"));
-                assertTrue("...and writes the same bytes but its time", bridgedMoved.isEmpty());
+                java.util.List<String> bridgedMoved = jsonDiff(bridgedJson, bridgedAgain, java.util.Set.of("savedAt", "savePairToken",
+                        "timelineId", "timelineAncestors", "historyOrigin"));
+                assertTrue("...and writes every city figure unchanged on its separately proved native continuation", bridgedMoved.isEmpty());
                 if (!bridgedMoved.isEmpty()) System.out.println("     moved: " + bridgedMoved);
+                assertTrue("the bridged city's actual native continuation reopens with proved identity or cutoff and intact owned origins", writtenContinuationPair(bridgedBack, 10));
                 com.google.gson.JsonObject unbridged = bridgedJson.deepCopy();
                 unbridged.remove("bridges");
                 Files.writeString(bridgeFiles.saveFile(10), gson.toJson(unbridged));
@@ -5236,7 +5516,7 @@ public class SaveFileCheck {
         running.awaitSaves();
         String after = Files.readString(files.saveFile(7));
         java.util.List<String> moved = jsonDiff(com.google.gson.JsonParser.parseString(before).getAsJsonObject(),
-                com.google.gson.JsonParser.parseString(after).getAsJsonObject(), java.util.Set.of("savedAt"));
+                com.google.gson.JsonParser.parseString(after).getAsJsonObject(), java.util.Set.of("savedAt", "savePairToken"));
         assertTrue("...and what it saves after both refusals is what it saved before them, key for key"
                 + (moved.isEmpty() ? "" : " (moved: " + moved + ")"), moved.isEmpty());
     }
@@ -5461,6 +5741,158 @@ public class SaveFileCheck {
                 hbOld.owners().everyday > 0 && Math.abs(old.getLastMoneyAudit().residual) <= MoneyAudit.CENT);
     }
 
+    /** The same lines Household money reads, including both flows, the plan, trades and closing marks.
+     * Take the first copy before saving. The save itself must not get a chance to repair a missing value. */
+    static java.util.Map<String, Object> householdLines(Game g) {
+        var lines = new java.util.LinkedHashMap<String, Object>();
+        HouseholdAccounts hh = g.getHouseholds();
+        HouseholdBalance bal = g.getHouseholdBalance();
+        lines.put("detail", hh.hasDetail());
+        if (hh.hasDetail()) {
+            lines.put("city", hh.cityBooks());
+            lines.put("transfers", hh.transfers(g.getFamilies()));
+        }
+        for (Household c : bal.cells()) {
+            String key = c.key();
+            var s = hh.statementFor(g.getFamilies(), c);
+            var flow = HouseholdFlow.of(s, c.shape(), c.tier());
+            lines.put(key, s);
+            lines.put(key + " bands", flow);
+            lines.put(key + " month", HouseholdFlow.month(flow));
+            lines.put(key + " transactions", hh.activity(c));
+            lines.put(key + " position", List.of(c.savings(), c.debt(), c.studentDebt(), c.studentRepaid(),
+                    c.studentInterest(), c.minimumDue(), c.minimumPaid(), bal.sharesValue(c), bal.paperValue(c),
+                    bal.bondsValue(c), bal.abroadValue(c), HouseholdBooks.worthOf(bal, c),
+                    HouseholdBooks.coverOf(c.savings(), s.left())));
+            lines.put(key + " plan", List.of(c.want(), c.planned(), c.assistance(), c.groceriesNeed(), c.groceriesGot()));
+        }
+        for (int r = 0; r < hh.getRowCount(); r++) {
+            var flow = HouseholdFlow.ofTier(hh, r);
+            lines.put("row " + r, hh.tierStatement(r));
+            lines.put("row " + r + " bands", flow);
+            lines.put("row " + r + " month", HouseholdFlow.month(flow));
+            lines.put("row " + r + " footer", List.of(hh.getRowLeftOver(r), hh.getRowLeftOverPerHousehold(r)));
+        }
+        return lines;
+    }
+
+    static void sameHouseholdLines(String what, java.util.Map<String, Object> before, Game back) {
+        var after = householdLines(back);
+        var changed = before.keySet().stream().filter(k -> !java.util.Objects.equals(before.get(k), after.get(k))).toList();
+        assertTrue(what + " all " + before.size() + " statement lines, transactions and flows agree to the bit"
+                + (changed.isEmpty() ? "" : " (changed " + changed + ")"), before.equals(after));
+        if (!changed.isEmpty()) {
+            String k = changed.getFirst();
+            System.out.println(k + " before " + before.get(k) + " after " + after.get(k));
+        }
+    }
+
+    static void householdJournalCrossesASave() throws Exception {
+        PrintStream fitting = FittingCheck.quiet, equipment = EquipmentCheck.quiet;
+        PrintStream basket = BasketYearCheck.quiet, grocery = GroceryCheck.quiet;
+        try (var silent = new PrintStream(java.io.OutputStream.nullOutputStream())) {
+            FittingCheck.quiet = EquipmentCheck.quiet = BasketYearCheck.quiet = GroceryCheck.quiet = silent;
+            Game village = BasketYearCheck.village("hhs-fuel", BasketYearCheck.THE_1900_WAY);
+            var tax = village.getEconomyManager().getTaxPolicy();
+            tax.setContributionRate(.05);
+            BasketYearCheck.step(village, BasketYearCheck.SETTLE + 1);
+            var hh = village.getHouseholds();
+            assertTrue("1900 households bought lamp oil or coal and paid into pensions",
+                    hh.getHomeFuel() > 0 && hh.getContributions() > 0);
+            double fuel = 0;
+            for (int r = 0; r < hh.getRowCount(); r++) fuel += hh.tierStatement(r).feeParts().homeFuel();
+            same("the charge is in the tier statements", fuel, hh.getHomeFuel());
+            tax.setContributionRate(.021);
+            same("a new dial leaves the contribution rate on these payslips alone", hh.cityBooks().contributionRate(), .05);
+            journalRoundTrip(village);
+
+            Game city = GroceryCheck.founding(TempDirs.create("hhs-journal"), "with");
+            city.getEconomyManager().getTaxPolicy().setFoodAssistance(.5);
+            quietly(() -> city.simulateMonths(12));
+            boolean trades = false;
+            for (Household c : city.getHouseholdBalance().cells()) {
+                if (c instanceof UnemployedHousehold u && u.status() == UnemployedHousehold.Status.OFF_EI) {
+                    trades |= c.drawn() > 0 && c.foreignInterest() > 0 && c.dividends() > 0 && c.repaid() > 0;
+                }
+            }
+            assertTrue("m49 after EI, a savings draw, dividend, foreign interest and repayment", city.getMonth() == 49 && trades);
+            journalRoundTrip(city);
+        } finally {
+            FittingCheck.quiet = fitting;
+            EquipmentCheck.quiet = equipment;
+            BasketYearCheck.quiet = basket;
+            GroceryCheck.quiet = grocery;
+        }
+    }
+
+    static void journalRoundTrip(Game live) throws Exception {
+        String month = "Household money m" + live.getMonth();
+        var files = live.getGameFiles();
+        var hh = live.getHouseholds();
+        var before = householdLines(live);
+        var journal = hh.journal(live.getFamilies());
+        assertTrue(month + " has a record for all 141 ledgers and every tier",
+                journal.cells().size() == 141 && journal.rows().size() == hh.getRowCount());
+        assertTrue(month + " saves", quietlyGet(() -> live.saveGame(10, "books")).ok);
+        Game back = new Game(files);
+        quietly(() -> back.loadGameSave(10));
+        assertTrue(month + " loads", back.getLoadFailure() == null && back.getMonth() == live.getMonth());
+        assertTrue(month + " the settled split and all transactions reload", journal.equals(back.getHouseholds().journal(back.getFamilies())));
+        sameHouseholdLines(month, before, back);
+        // Saving again before the first press used to return the same journal on both calls.
+        var first = SaveSlotCheck.Walk.of(back.getHouseholds().journal(back.getFamilies()), "first");
+        var second = SaveSlotCheck.Walk.of(back.getHouseholds().journal(back.getFamilies()), "second");
+        assertTrue(month + " both reopened journals are fully visible to the save walk",
+                first.opaque.isEmpty() && second.opaque.isEmpty());
+        assertTrue(month + " repeated saves after loading share no mutable journal entry",
+                SaveSlotCheck.Walk.shared(first, second).isEmpty());
+
+        // Remove just this optional key. A second save of that earlier format must not invent transactions.
+        var json = com.google.gson.JsonParser.parseString(Files.readString(files.saveFile(10))).getAsJsonObject();
+        assertTrue(month + " has the journal key", json.remove("householdJournal") != null);
+        Files.writeString(files.saveFile(0), new com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(json));
+        Files.copy(files.historyFile(10), files.historyFile(0), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        Game old = new Game(files);
+        quietly(() -> old.loadGameSave(0));
+        HouseholdAccounts totals = old.getHouseholds();
+        assertTrue(month + " an older save opens with detail explicitly missing", old.getLoadFailure() == null
+                && old.getMonth() == live.getMonth() && !totals.hasDetail() && totals.journal(old.getFamilies()) == null
+                && totals.cityBooks() == null && totals.transfers(old.getFamilies()) == null);
+        boolean agree = true;
+        for (Household c : old.getHouseholdBalance().cells()) {
+            var s = totals.statementFor(old.getFamilies(), c);
+            agree &= totals.activity(c) == null;
+            if (s.households() > 0) agree &= sameTotals((HouseholdAccounts.Statement) before.get(c.key()), s);
+        }
+        for (int r = 0; r < hh.getRowCount(); r++) {
+            var s = totals.tierStatement(r);
+            if (s.households() > 0) agree &= sameTotals(hh.tierStatement(r), s);
+        }
+        assertTrue(month + " the older save keeps every settled total and labels net income", agree);
+        var oldLines = householdLines(old);
+        assertTrue(month + " saves again", quietlyGet(() -> old.saveGame(0, "older books")).ok);
+        Game again = new Game(files);
+        quietly(() -> again.loadGameSave(0));
+        assertTrue(month + " no detail manufactured", again.getLoadFailure() == null && !again.getHouseholds().hasDetail());
+        sameHouseholdLines(month + " older", oldLines, again);
+
+        // The next settlement replaces the journal in both cities, with no earlier transactions fed back in.
+        quietly(() -> back.simulateMonths(1));
+        quietly(() -> old.simulateMonths(1));
+        assertTrue(month + " both cities settle a fresh month", back.getMonth() == live.getMonth() + 1
+                && old.getMonth() == back.getMonth() && old.getHouseholds().hasDetail()
+                && !journal.equals(back.getHouseholds().journal(back.getFamilies())));
+        sameHouseholdLines(month + " next settlement", householdLines(back), old);
+    }
+
+    static boolean sameTotals(HouseholdAccounts.Statement full, HouseholdAccounts.Statement old) {
+        var flow = HouseholdFlow.month(HouseholdFlow.of(old, null, null));
+        return (old.basis() == HouseholdAccounts.Basis.UNSPLIT || old.basis() == HouseholdAccounts.Basis.BASKET)
+                && flow.node(HouseholdFlow.TAKE_HOME).note().startsWith("Net income")
+                && Math.abs(old.takeHome() - full.takeHome()) < 1e-10 && old.fixed() == full.fixed()
+                && old.shopping() == full.shopping() && Math.abs(old.left() - full.left()) < 1e-10;
+    }
+
     /**
      * RES4 (REV-RES4): the parking the month's households were billed crosses a save, and a loaded city's statement carries the parking line
      * (and the typed rents' wiring) before any press, as the live city's does. ParkingCheck's own city: a today's village with apartments built
@@ -5506,13 +5938,33 @@ public class SaveFileCheck {
             }
         }
         assertTrue("(b) every statement of the loaded city is the live city's before any press, to the bit (" + alike + " of " + statements + ")", alike == statements);
-        // ...and the parking line is in them: the loaded fees carry the row's bills over its households, which no parking callback would leave out.
+        // Check both the settled cell and the callback that prices the tier and a projected household.
+        HouseholdAccounts loaded = back.getHouseholds();
+        Household parked = null;
+        for (Household c : hb.cells()) if (c instanceof WorkingHousehold && c.households() > 0
+                && c.allocation != null && c.allocation.parking() > 0) { parked = c; break; }
+        assertTrue("fixture: a working family paid for a bay", parked != null);
+        WorkingHousehold payer = (WorkingHousehold) parked;
+        Household cell = back.getHouseholdBalance().cell(payer.shape(), payer.tier(), payer.stage());
+        same("(b) the loaded family's own parking charge", loaded.statementFor(back.getFamilies(), cell).feeParts().parking(),
+                payer.allocation.parking());
         FamilyStructure shape = FamilyStructure.values()[0];
-        double withLine = back.getHouseholds().statementFor(back.getFamilies(), shape, PayTier.values()[tier]).fees();
-        back.getHouseholds().setTypedParking(r -> 0);
-        double without = back.getHouseholds().statementFor(back.getFamilies(), shape, PayTier.values()[tier]).fees();
-        same("(b) ...the loaded statement's fees carry the parking line, the row's bills over its households", withLine - without, line[tier]);
+        PayTier pay = PayTier.values()[tier];
+        double settled = loaded.tierStatement(tier).fees();
+        double withLine = loaded.getRowParking(tier);
+        loaded.setStatementLedgers(null); // quote a household without a settled ledger
+        double projected = loaded.statementFor(back.getFamilies(), shape, pay).fees();
+        loaded.setTypedParking(r -> 0);
+        double without = loaded.getRowParking(tier);
+        double noParking = loaded.statementFor(back.getFamilies(), shape, pay).fees();
+        loaded.setStatementLedgers(back.getHouseholdBalance());
+        same("(b) nor can it rewrite the whole tier's settled fees", loaded.tierStatement(tier).fees(), settled);
+        same("(b) ...the loaded row carries the parking line, the row's bills over its households",
+                (withLine - without) / loaded.getRowHouseholds(tier), line[tier]);
+        same("(b) ...as does a projection for a household at that tier", projected - noParking, line[tier]);
         assertTrue("(b) ...a line that is not nothing (" + line[tier] + ")", withLine - without > 0);
+        same("(b) changing the quote cannot rewrite that family's settled bill",
+                loaded.statementFor(back.getFamilies(), cell).feeParts().parking(), payer.allocation.parking());
 
         // A save from before the key has none of the figure: read as a month with no parking billed, as it was.
         GameFiles files = live.getGameFiles();
@@ -5520,12 +5972,15 @@ public class SaveFileCheck {
         assertTrue("the save carries the figure by name, to the bit",
                 json.has("householdParkingBilled") && Double.compare(json.get("householdParkingBilled").getAsDouble(), billed) == 0);
         json.remove("householdParkingBilled");
-        Files.writeString(files.saveFile(11), new com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(json));
-        Files.copy(files.historyFile(10), files.historyFile(11), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-        Game old = new Game(files);
-        quietly(() -> old.loadGameSave(11));
+        assertTrue("the save carries the cell allocations", json.remove("householdJournal") != null);
+        Game old = loadEditedNativeSave(files, json, "savefile-parking-before-key");
         assertTrue("(c) a save without the key loads, and its month's parking bill is none",
                 old.getLoadFailure() == null && old.getMonth() == live.getMonth() && old.getHouseholdBalance().getLastParkingBilled() == 0);
+        Household previous = old.getHouseholdBalance().cell(payer.shape(), payer.tier(), payer.stage());
+        HouseholdAccounts.Statement legacy = old.getHouseholds().statementFor(old.getFamilies(), previous);
+        assertTrue("without the allocation, the books use the saved totals", legacy.basis() == HouseholdAccounts.Basis.UNSPLIT);
+        same("...fixed costs still come from the ledger", legacy.fixed(), payer.bills());
+        same("...the balance is unchanged", legacy.left(), liveAccounts.statementFor(live.getFamilies(), payer).left());
     }
 
     /**
@@ -5830,10 +6285,7 @@ public class SaveFileCheck {
         json.remove("homeMarket");
         json.remove("homePositions");
         json.remove("homeContracts");
-        Files.writeString(nf.saveFile(11), new com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(json));
-        Files.copy(nf.historyFile(10), nf.historyFile(11), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-        Game old = new Game(nf);
-        quietly(() -> old.loadGameSave(11));
+        Game old = loadEditedNativeSave(nf, json, "savefile-homes-before-keys");
         boolean realEstates = true;
         for (HousingInventory.Stock st : HomeMarketCheck.invOf(old).stock())
             for (HousingInventory.Owner o : new HousingInventory.Owner[] {HousingInventory.Owner.HOUSEHOLD, HousingInventory.Owner.ESTATE, HousingInventory.Owner.OUTBOUND})
@@ -6033,10 +6485,7 @@ public class SaveFileCheck {
         assertTrue("(d) the save names the book (loanPackages)", json.has("loanPackages"));
         int format = json.get("saveFormat").getAsInt();
         json.remove("loanPackages");
-        Files.writeString(files.saveFile(11), gson.toJson(json));
-        Files.copy(files.historyFile(10), files.historyFile(11), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-        Game old = new Game(files);
-        quietly(() -> old.loadGameSave(11));
+        Game old = loadEditedNativeSave(files, json, "savefile-packages-before-key");
         ParkingCheck.hold(old);
         assertTrue("(d) a save without the key loads (no failure, the month it was saved in)", old.getLoadFailure() == null && old.getMonth() == monthSaved);
         boolean empty = old.getBank().packages().live.isEmpty();
@@ -6310,6 +6759,18 @@ public class SaveFileCheck {
         boolean ok = java.util.Arrays.equals(values, city.getBank().credit().toSave());
         if (!ok) System.out.println("      HO4 save: fixture: the rules did not take the moved values: " + java.util.Arrays.toString(city.getBank().credit().toSave()));
         return ok;
+    }
+
+    /** An edited native city loads from a valid slot in its own root, beside its actual history and map. */
+    static Game loadEditedNativeSave(GameFiles source, com.google.gson.JsonObject city, String label) throws IOException {
+        GameFiles files = GameFiles.scratch(label);
+        Files.createDirectories(files.savesDirectory());
+        Files.writeString(files.saveFile(10), new com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(city));
+        Files.copy(source.historyFile(10), files.historyFile(10));
+        if (Files.isRegularFile(source.mapFile(10))) Files.copy(source.mapFile(10), files.mapFile(10));
+        Game loaded = new Game(files);
+        quietly(() -> loaded.loadGameSave(10));
+        return loaded;
     }
 
     /** Runs a piece of the city with the game's narration off. */

@@ -133,7 +133,7 @@ public final class StepsCheck {
             bench.drawKept(page);
             bench.buildClick(z);
             bench.drawKept(page);
-            check("fixture: the city's own pressed, with none of " + z + " on its order", bench.buildPress("The city's own"));
+            check("fixture: the city's own pressed, with none of " + z + " on its order", bench.buildPress("City orders"));
             bench.drawKept(page);
             check("...its tile is not drawn, the one the city ordered is, and its card is at the foot", !bench.buildTileNames().contains(z) && bench.buildTileNames().contains(x)
                     && z.equals(bench.buildPicked()) && bench.buildField() != null);
@@ -158,8 +158,8 @@ public final class StepsCheck {
             check("fixture: Needed now pressed, with the city's own on", bench.buildPress("Needed now"));
             bench.drawKept(page);
             check("...the page is empty", bench.buildTileNames().isEmpty());
-            check("AN EMPTY PAGE DOES NOT SAY THE CITY IS SHORT OF NOTHING where it is the city's own that empties it", !bench.buildBarSays("short of nothing"));
-            check("...it names what hides the rest", bench.buildBarSays("No building here passes") && bench.buildBarSays("Needed now, The city's own"));
+            check("AN EMPTY PAGE DOES NOT SAY THE CITY IS SHORT OF NOTHING where it is the city's own that empties it", !bench.buildBarSays("short of nothing") && !bench.buildBarSays("No buildings in this category are listed under Needed now."));
+            check("...it names what hides the rest", bench.buildBarSays("No buildings match these filters") && bench.buildBarSays("Needed now, City orders"));
 
             // A ring opened from another screen, the filters of another page still on.
             String city = null;

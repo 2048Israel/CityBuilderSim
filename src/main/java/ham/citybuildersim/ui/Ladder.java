@@ -98,6 +98,11 @@ public final class Ladder {
     private String[] markNames = new String[0];
     private DoubleConsumer track;
     private String idle;
+    private String resting;
+    private Slider control;
+
+    /** The money it was drawn in (Kept.epoch()): a move is handed on in it only. */
+    private final int drawnIn = Kept.epoch();
 
     private Ladder(double min, double max, double step, DoubleFunction<String> reads) {
         this.min = min;
@@ -162,11 +167,33 @@ public final class Ladder {
     /** What the reading says, in grey, while the thumb sits on the current value and nothing is staged (0.7.36): "three rates" for a dial whose current is one of several. */
     public Ladder idle(String words) { idle = words; return this; }
 
+    /** The thumb represents just one of several different rates until the player moves it. */
+    Ladder resting(String words) { resting = words; return this; }
+
+    /** The actual slider after build, for pages that follow a held thumb through a redraw. */
+    Slider control() { return control; }
+
+    /** Follow a built dial alongside its own estimate, including a thumb held through a redraw. */
+    void alsoTrack(DoubleConsumer next) {
+        track = track == null ? next : track.andThen(next);
+        if (Kept.held(control)) next.accept(shown());
+    }
+
     /** The keys a slider keeps the latest build's ladder and reading label under, for the listener added once to read. */
     private static final String LADDER = "kept.ladder", READING_LABEL = "kept.reading";
 
     /** The dial: the row of −, slider, + and reading over the ends line. */
     public VBox build() {
+        return build(false, null, Double.NaN, null);
+    }
+
+    /** A dial in a table (TXS2). The same slider, steps, reading and hand, with its range in the
+     * row's optional details. A reference tick is in slider units (zero for a tax offset). */
+    VBox inline(String previous, double reference, VBox details) {
+        return build(true, previous, reference, details);
+    }
+
+    private VBox build(boolean inline, String previous, double reference, VBox details) {
 
         if ((stage == null) == (apply == null)) {
             throw new IllegalStateException("a ladder either stages or applies at once - exactly one callback");
@@ -178,13 +205,15 @@ public final class Ladder {
         // on it left alone: while it is held (a month landed mid-drag) neither its range nor its thumb
         // is set, and the reading says what the listener would for the thumb's own snapped value.
         Slider bar = Kept.of(Slider.class, () -> new Slider(min, max, at));
+        control = bar;
         Kept.grip(bar);
         bar.getProperties().put(LADDER, this);
         bar.setBlockIncrement(step);
         bar.setMajorTickUnit(Math.max(step, 1e-9));
         bar.setMinorTickCount(0);
         bar.setSnapToTicks(true);
-        double slider = Math.max(60, wide - READING - 2 * BUTTON - 3 * GAP);
+        double readingWidth = inline ? 58 : READING;
+        double slider = Math.max(60, wide - readingWidth - 2 * BUTTON - 3 * GAP);
         bar.setPrefWidth(slider);
         bar.setMaxWidth(slider);
         Kept.give(bar.disableProperty(), greyed);
@@ -195,18 +224,32 @@ public final class Ladder {
 
         // The reading's words and style are worked out first and set once each (KP2b): a label made empty and then told its words is two
         // changes of its text a draw, and the CSS and layout they ask for run every month.
-        Said says = said(thumb, held ? moved(thumb, current, step) : off);
+        Said says = !held && resting != null ? new Said(resting, Palette.words(Palette.SIZE_BODY, Palette.TEXT_MUTED))
+                : said(thumb, held ? moved(thumb, current, step) : off);
         Label reading = Kept.label(says.text());
         reading.setStyle(says.style());
-        reading.setPrefWidth(READING);
-        reading.setMinWidth(READING);
+        reading.setPrefWidth(readingWidth);
+        reading.setMinWidth(readingWidth);
         reading.setAlignment(Pos.CENTER_RIGHT);
         reading.setWrapText(true);
         bar.getProperties().put(READING_LABEL, reading);
 
         // Added once, and it reads the ladder and the reading of the latest build: what the first build
         // captured is last month's. The ladder's own sets at a draw are not the player's, and say nothing.
+        // The money the hand took the thumb in (REV-CUR1 delta 4, 6): a page drawn while it is held - Space pressed mid-drag runs the clock - hands
+        // the release to the latest ladder, drawn in the new money, while the thumb stands where the old money put it; the press says which.
+        // The mouse's press and each key's are kept apart, each ended by its own release (Kept, THE PRESS; delta 5, 6): an arrow let go
+        // mid-drag, its press taken by the clock's speed, ends nothing of the drag's.
+        Kept.armed(bar);
         if (Kept.isNew(bar)) {
+            // The hand's gesture is the primary button's (REV-CUR1 delta 6, 1): another button pressed, alone or mid-drag, moves no thumb and
+            // commits nothing; its release is not the drag's.
+            bar.addEventFilter(javafx.scene.input.MouseEvent.ANY, e -> {
+                javafx.event.EventType<? extends javafx.scene.input.MouseEvent> t = e.getEventType();
+                if (t == javafx.scene.input.MouseEvent.MOUSE_DRAGGED ? !e.isPrimaryButtonDown()
+                        : (t == javafx.scene.input.MouseEvent.MOUSE_PRESSED || t == javafx.scene.input.MouseEvent.MOUSE_RELEASED
+                                || t == javafx.scene.input.MouseEvent.MOUSE_CLICKED) && e.getButton() != javafx.scene.input.MouseButton.PRIMARY) e.consume();
+            });
             bar.valueProperty().addListener((o, was, now) -> {
                 if (Kept.drawing()) return;
                 Ladder l = (Ladder) bar.getProperties().get(LADDER);
@@ -215,17 +258,46 @@ public final class Ladder {
                 if (l.track != null) l.track.accept(v);
             });
         }
-        Runnable commit = () -> hand(bar.getValue());
-        Kept.give(bar.onMouseReleasedProperty(), e -> commit.run());
-        bar.setOnKeyReleased(e -> commit.run());
+        java.util.function.IntConsumer commit = in -> {
+            if (!Kept.current(in)) {   // taken in the old money: let go, told, the thumb back where the new money draws it
+                settle(bar, min, max, at);
+                read(reading, at, off);
+                return;
+            }
+            hand(bar.getValue(), in);
+        };
+        Kept.give(bar.onMouseReleasedProperty(), e -> commit.accept(Kept.pressedIn(bar, drawnIn)));
+        // A key's release hands on only the move its own press made here.
+        bar.setOnKeyReleased(e -> { Integer in = Kept.released(bar); if (in != null) commit.accept(Math.min(in, drawnIn)); });
 
+        javafx.scene.Node rate = reading;
+        if (previous != null) rate = Kept.scope("previous", () -> {
+            javafx.scene.text.Text was = Kept.text();
+            was.setText(previous);
+            was.setStrikethrough(true);
+            was.setStyle(Palette.figure(Palette.SIZE_LABEL, Palette.TEXT_MUTED) + " -fx-fill: " + Palette.TEXT_MUTED + ";");
+            VBox pair = Kept.column(0, was, reading);
+            pair.setAlignment(Pos.CENTER_RIGHT);
+            return pair;
+        });
         HBox row = Kept.row(GAP,
                 stepButton("−", !greyed && at - step >= min - 1e-12, () -> hand(at - step)),
                 bar,
                 stepButton("+", !greyed && at + step <= max + 1e-12, () -> hand(at + step)),
-                reading);
+                rate);
         row.setAlignment(Pos.CENTER_LEFT);
         row.setMaxWidth(wide);
+        if (reference >= min && reference <= max && max > min) {
+            // Leave the thumb clear, including when it sits on the reference itself.
+            javafx.scene.layout.Region tick = Kept.region();
+            Kept.give(tick.managedProperty(), false);
+            Kept.give(tick.mouseTransparentProperty(), true);
+            tick.setStyle("-fx-border-color: " + Palette.TEXT_LABEL + "; -fx-border-width: 5 0 5 0;");
+            tick.resize(2, BUTTON);
+            tick.relocate(BUTTON + GAP + Marks.INSET - 1 + (slider - 2 * Marks.INSET) * (reference - min) / (max - min), 0);
+            row.getChildren().add(tick);
+        }
+        if (inline && details == null) return Kept.column(0, row);
 
         Label ends = Kept.label(reads.apply(min) + " to " + reads.apply(max)
                 + "   ·   one step is " + stepReads.apply(step)
@@ -233,6 +305,11 @@ public final class Ladder {
                 + (apply != null ? "   ·   set at once" : ""));
         ends.setStyle(Palette.words(Palette.SIZE_CAPTION,
                 greyed ? Palette.TEXT_SPENT : off ? Palette.ACCENT : Palette.TEXT_SPENT));
+        if (inline) {
+            ends.setWrapText(true);
+            details.getChildren().add(ends);
+            return Kept.column(0, row);
+        }
 
         VBox box = Kept.column(1, row);
         if (markAt.length > 0) {
@@ -420,8 +497,13 @@ public final class Ladder {
      * every move to a staged dial (back at the city's value it unstages), a
      * move off the current value to an at-once one.
      */
-    private void hand(double value) {
+    private void hand(double value) { hand(value, Kept.pressedIn(drawnIn)); }
+
+    /** ...the move taken in the money's `in`: a drag or a step drawn before a reform, or pressed before one, and let go after it holds the old
+     *  money: let go, and the inbox says so (REV-CUR1 delta 3, A; delta 5). */
+    private void hand(double value, int in) {
         if (greyed) return;
+        if (!Kept.current(in)) return;
         double v = bounded(snapped(value, min, step));
         if (stage != null) stage.accept(v);
         else if (moved(v, current, step)) apply.accept(v);
@@ -449,7 +531,8 @@ public final class Ladder {
                 + " -fx-background-color: " + (live ? Palette.CONTROL : Palette.PANEL) + ";"
                 + " -fx-text-fill: " + (live ? Palette.TEXT_HEAD : Palette.TEXT_SPENT) + ";"
                 + (live ? " -fx-cursor: hand;" : ""));
-        Kept.give(button.onActionProperty(), e -> go.run());
+        Kept.armed(button);
+        Kept.give(button.onActionProperty(), e -> Kept.letGo(button, go));   // its move as its press took it (Kept, THE PRESS)
         return button;
     }
 }

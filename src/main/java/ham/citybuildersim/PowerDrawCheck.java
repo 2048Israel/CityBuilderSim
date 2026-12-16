@@ -938,7 +938,9 @@ public class PowerDrawCheck {
         same("...and lend it as much", bought[0], bought[1]);
         check("...each of them", from[0].equals(from[1]) && !from[0].isEmpty(), from[0] + "against " + from[1]);
         String differs = "";
-        for (String key : saves[0].keySet()) if (!key.equals("savedAt") && !saves[0].get(key).equals(saves[1].get(key))) differs += " " + key;
+        // Two independent foundings and write jobs have distinct identities.
+        for (String key : saves[0].keySet()) if (!java.util.Set.of("savedAt", "savePairToken", "cityId", "timelineId").contains(key)
+                && !saves[0].get(key).equals(saves[1].get(key))) differs += " " + key;
         check("and the two cities' saves are the same, every figure of every sector (but the time they were written)",
                 saves[0].size() > 50 && saves[0].keySet().equals(saves[1].keySet()) && differs.isEmpty(), differs);
         same("the strike owes as much", owed[0], owed[1]);

@@ -78,6 +78,9 @@ public final class Alerts {
 
     /** A bank's strain past this has no share to say: there is no room at all under what it has lent (Bank.strain()). */
     private static final double NO_ROOM = 1e6;
+    private static final String NO_BANK = "There is no bank", FAILED_BANK = "The bank has failed";
+    private static final String LENDING_LIMIT = "The bank has lent all it can";
+    private static final String CAPITAL_STOP = "The money is leaving";
 
     /** What a share that is worse as it rises worsens by past its red line. */
     private static final double[] SHARE_STEPS = {.40, .60, .80};
@@ -110,22 +113,60 @@ public final class Alerts {
 
     /** A page that mends an alert: what a button opens, and the words on it. The interface holds the door for each. */
     public enum Page {
-        UTILITIES("Build: utilities"), ROADS("Build: roads"), HEALTHCARE("Build: healthcare"), HEALTH("Services: Health"), EDUCATION("Build: education"),
-        SAFETY("Build: safety"), HOMES("Build: homes"), SHOPS("Build: shops"), FOOD_PROMISE("Policy: the food promise"),
-        LAND("The land office"), LANDMASS("Link the ground"), BUILDERS("The builders' books"), CONSTRUCTION("The construction page"),
-        AUTO_BUILD("Automatic building"), FINANCES("The city's finances"), RATE("What the city pays to borrow"),
-        LADDER("What falls due"), BANK("The commercial bank"), BANK_CAPITAL("The bank's capital"), LENDING("Who owes the bank"),
-        PENSIONS("Policy: pensions"), WAGES("Policy: wages"), TAXES("Policy: taxes"), MONEY("Policy: the policy rate"),
-        GOVERNMENT("The government's wealth"), WORK("People: work"), PEOPLE("People"), REPORTS("Reports"),
-        RESERVES("Buy reserves"), LEAVING("The money that can leave"), DOLLAR_DEBT("The dollar debt"), SAVES("Save and load"),
+        UTILITIES("Build > Utilities"), ROADS("Build > Infrastructure"), HEALTHCARE("Build > Healthcare"), HEALTH("Services > Health"), EDUCATION("Build > Education"),
+        SAFETY("Build > Safety"), HOMES("Build > Homes"), SHOPS("Build > Shops"), FOOD_PROMISE("Policy > Promises > Food"),
+        LAND("Land office"), LANDMASS("Land office"), BUILDERS("Construction > Investors"), CONSTRUCTION("Construction"),
+        AUTO_BUILD("Build > Overview"), FINANCES("Finances"), RATE("Finances > Your rate"),
+        LADDER("Finances"), BANK("Bank"), BANK_CAPITAL("Bank > Capital & owners"), LENDING("Bank > Lending"),
+        PENSIONS("Policy > Promises > Pensions"), WAGES("Policy > Wages"), TAXES("Policy > Taxes"), MONEY("Bank > The dials"),
+        GOVERNMENT("Government > Overview"), WORK("People"), PEOPLE("People"), REPORTS("History"),
+        RESERVES("Buy or sell foreign money"), LEAVING("The money that can leave"), DOLLAR_DEBT("The dollar debt"), SAVES("Save and load"),
         /** The pages a group of alerts is answered by as a whole (UX23, the Alerts page's group heads): never a kind's own page. */
-        SERVICES("Services"), INFRASTRUCTURE("Infrastructure"), SECTORS("The sectors");
+        SERVICES("Services"), INFRASTRUCTURE("Infrastructure"), SECTORS("Sectors");
 
         private final String label;
 
         Page(String label) { this.label = label; }
 
-        public String label() { return label; }
+        /** Resolve the destination only when displaying the link. Both the currency
+         * and the most recent unresolved island can change after an alert opens. */
+        public String label(Game game) {
+            return switch (this) {
+                case RESERVES, LEAVING, DOLLAR_DEBT -> "Trade > " + vaultTab();
+                case LANDMASS -> islandLabel(game);
+                default -> label;
+            };
+        }
+
+        /** The detailed alert can offer two different jumps on the same Trade tab. */
+        public String destination(Game game) {
+            return switch (this) {
+                case RESERVES, LEAVING, DOLLAR_DEBT -> label(game) + "\n" + label;
+                default -> label(game);
+            };
+        }
+
+        public static String vaultTab() { return "The vault and the " + Currency.writing().symbol(); }
+
+        public static int newestIsland(Game game) {
+            for (Notice n : game.getInbox().newestFirst()) {
+                int island = n.isResolved() ? -1 : LandmassView.noticeId(n.getKey());
+                if (island >= 0) return island;
+            }
+            return -1;
+        }
+
+        private static String islandLabel(Game game) {
+            int island = newestIsland(game);
+            if (island < 0) return LAND.label;
+            BuildAdvice.Link link = BuildAdvice.islandLink(game, island);
+            var door = LandmassView.noticeDoor(game.getLandManager().getLandmasses(), island, link);
+            if (door == LandmassView.Door.LAND_OFFICE) return LAND.label;
+            var catalogue = game.getBuildingManager().getTemplates();
+            BuildingsTemplate card = door == LandmassView.Door.PORT ? LandmassView.portFor(catalogue)
+                    : link != null && link.bridge() != null ? link.bridge() : LandmassView.bridgeFor(catalogue);
+            return card == null ? ROADS.label : "Build > " + card.getName();
+        }
     }
 
     /**
@@ -242,7 +283,9 @@ public final class Alerts {
             Map.entry("overtime", List.of(Kind.OVERTIME)),
             Map.entry("autobuild", List.of(Kind.AUTO_BUILD)),
             Map.entry("autosave", List.of(Kind.AUTOSAVE)),
-            Map.entry("autosave-paused", List.of(Kind.AUTOSAVE)));
+            Map.entry("autosave-attempt", List.of(Kind.AUTOSAVE)),
+            Map.entry("autosave-paused", List.of(Kind.AUTOSAVE)),
+            Map.entry("saved-history", List.of(Kind.AUTOSAVE)));
 
     /** The kinds an inbox notice is told by, empty for a letter: what happened once and is read once (the bank's letters, a rollover's sale, the gold's, a technology found, a demolition done). */
     public static List<Kind> kindsOf(String noticeKey) {
@@ -324,8 +367,15 @@ public final class Alerts {
             return n;
         }
 
+        /** An empty book can give zero strain even when no bank can lend.
+         * Keep the measured value and dismissal steps, but lead with the actual warning. */
+        public boolean bankUnavailable() {
+            return kind == Kind.BANK && (NO_BANK.equals(title) || FAILED_BANK.equals(title));
+        }
+
         /** The figure in words, or "" where there is none. */
         public String figure() {
+            if (bankUnavailable()) return "";
             return headline.isEmpty() ? valueWords() : headline;
         }
 
@@ -569,7 +619,7 @@ public final class Alerts {
             String school = worst.school().getLabel();
             put(Kind.COLLEGES, listed > 0, bad, least, below(CityNeeds.servedLines(CityNeeds.Kind.HIGHER_SCHOOL, CareType.NONE)), false, Unit.SHARE,
                     listed > 1 ? listed + " higher schools are short of seats" : school + ": too few seats",
-                    school + ": " + worst.reading() + (listed > 1 ? ", and " + (listed - 1) + " more" : ""), Math.max(1, listed), worst, List.of(),
+                    school + " · " + needLine(worst) + (listed > 1 ? " · Other warnings · " + (listed - 1) : ""), Math.max(1, listed), worst, List.of(),
                     Page.EDUCATION);
         }
 
@@ -600,7 +650,7 @@ public final class Alerts {
             double made = growth.length == 0 ? Double.NaN : finite(growth[0]);
             boolean lived = game.getEconomyManager().getNationalAccounts().getMonthsRecorded() >= YearBook.MONTHS_A_YEAR;
             put(Kind.OUTPUT, lived && made < -OUTPUT_FALL, false, made, new double[] {-OUTPUT_FALL, -.02, -.05, -.10, -.20}, false, Unit.FINE_SHARE,
-                    "Output is falling", Double.isNaN(made) ? "" : words(Unit.FINE_SHARE, -made) + " less than the year before, prices taken out", 1, null,
+                    "Output is falling", Double.isNaN(made) ? "" : words(Unit.FINE_SHARE, -made) + " less than a year earlier, adjusted for inflation", 1, null,
                     List.of(), Page.REPORTS);
         }
 
@@ -637,7 +687,7 @@ public final class Alerts {
             }
             put(Kind.ISLANDS, !islands.isEmpty(), false, islands.size(), counts(1, 2), true, Unit.COUNT,
                     islands.size() == 1 ? islands.get(0) : "Ground no port links",
-                    islands.size() == 1 ? "Nothing may be built there until a port or a bridge links it" : islands.size() + " pieces of the city's ground have no link",
+                    islands.size() == 1 ? "Most construction requires a port or bridge connection." : "Landmasses without a port or bridge connection · " + islands.size(),
                     Math.max(1, islands.size()), null, said, Page.LANDMASS);
 
             CityNeeds.Need builders = need(CityNeeds.Kind.BUILDERS);
@@ -649,11 +699,11 @@ public final class Alerts {
             }
 
             put(Kind.OVERTIME, stands("overtime"), false, Double.NaN, new double[] {1}, true, Unit.NONE, title("overtime", "Overtime now costs more than it gains"),
-                    "A rushed site's next month does less for more pay", 1, null, body("overtime"), Page.CONSTRUCTION);
+                    "Further overtime costs more and completes less work.", 1, null, body("overtime"), Page.CONSTRUCTION);
             List<String> held = game.getAutoBuilder().held();
             boolean back = stands("autobuild");
             put(Kind.AUTO_BUILD, back, false, back ? held.size() : 0, counts(1, 2), true, Unit.COUNT, title("autobuild", "Automatic building is held back"),
-                    held.size() == 1 ? held.get(0) : held.size() + " services under their margin", Math.max(1, held.size()), null, body("autobuild"), Page.AUTO_BUILD);
+                    held.size() == 1 ? deferral(held.get(0)) : "Automatic building deferrals · " + held.size(), Math.max(1, held.size()), null, body("autobuild"), Page.AUTO_BUILD);
         }
 
         /* ----- the money ----- */
@@ -678,8 +728,8 @@ public final class Alerts {
                 // Failed, or not there at all, is past any figure, and no room is past every share: a dismissed "has lent all it can" comes back as either.
                 int atLeast = failed || noBank ? lent.length + 1 : noRoom ? lent.length : 1;
                 out.put(Kind.BANK, new Reading(Kind.BANK, open(need), red(need), strain, lent, true, atLeast, Unit.SHARE,
-                        failed ? "The bank has failed" : noBank ? "There is no bank" : "The bank has lent all it can",
-                        failed || noBank ? need.reading() : noRoom ? "It has nothing left to lend from" : words(Unit.SHARE, strain) + " of what it can fund is lent",
+                        failed ? FAILED_BANK : noBank ? NO_BANK : LENDING_LIMIT,
+                        failed || noBank ? need.reading() : noRoom ? "The bank has no lending capacity left." : words(Unit.SHARE, strain) + " of lending capacity used",
                         1, List.of(Page.BANK), need, body("bank")));
             }
             boolean under = bank.payoutStance() == Bank.Payout.UNDER_MINIMUM;
@@ -687,8 +737,8 @@ public final class Alerts {
             // Held with its capital plan (BKH1): red only while it is under its minimum now.
             boolean now = bank.isUnderMinimum();
             put(Kind.BANK_MINIMUM, under, now, capital, new double[] {least, least * .75, least * .5, least * .25, 0}, false, Unit.FINE_SHARE,
-                    now || !under ? "The bank is under the minimum" : "The bank is on its capital plan", !under ? "" : words(Unit.FINE_SHARE, capital) + " against the " + words(Unit.FINE_SHARE, least)
-                            + " the city requires" + (bank.leverageBinds() ? ", of everything it has lent" : ""), 1, null,
+                    now || !under ? "The bank is under the minimum" : "The bank is on its capital plan", !under ? "" : words(Unit.FINE_SHARE, capital) + " · Required minimum · " + words(Unit.FINE_SHARE, least)
+                            + (bank.leverageBinds() ? " · Leverage ratio" : ""), 1, null,
                     !under ? List.of() : List.of(now ? Formats.INSTANCE.sum(bank.recapitalisationNeeded()) + " would take it back to its own target of "
                             + words(Unit.FINE_SHARE, bank.bindingTarget()) + "." : "It has closed " + bank.adequateCapitalMonths() + " of "
                             + Bank.RESTORATION_MONTHS + " months in a row back over it, and pays nothing out until it has."), Page.BANK_CAPITAL);
@@ -735,7 +785,7 @@ public final class Alerts {
                 if (bust++ == 0) first = s;
             }
             put(Kind.BUSTS, bust > 0, true, bust, counts(1, 2), true, Unit.COUNT, "Businesses are going bust",
-                    bust == 1 ? "Firms in " + first + " went under this month" : "Firms in " + bust + " sectors went under this month", Math.max(1, bust), null,
+                    bust == 1 ? "Sector affected this month · " + first : "Sectors affected this month · " + bust, Math.max(1, bust), null,
                     body("defaults"), Page.LENDING);
 
             GovernmentView.Band band = null;
@@ -750,7 +800,7 @@ public final class Alerts {
             double years = finite(GovernmentView.of(game).wealthYears());
             put(Kind.WEALTH, band != null && isWarned(band), false, years, hoards
                             ? counts(GovernmentView.HOARDING_MIN, 10) : new double[] {GovernmentView.SOUND_MIN, GovernmentView.THIN_MIN, 0, -.5, -1, -2},
-                    hoards, Unit.YEARS, wealth == null ? "Government wealth" : wealth.getTitle(), Double.isNaN(years) ? "Against a year of its revenue" : words(Unit.YEARS, years) + " of its revenue",
+                    hoards, Unit.YEARS, wealth == null ? "Government wealth" : wealth.getTitle(), Double.isNaN(years) ? "Annual revenue comparison unavailable" : capitalised(GovernmentView.yearsWords(years)),
                     1, null, wealth == null ? List.of() : List.copyOf(wealth.getBody()), Page.GOVERNMENT);
         }
 
@@ -765,17 +815,17 @@ public final class Alerts {
             double cover = buys ? finite(fx.importCover()) : Double.NaN;
             put(Kind.IMPORT_COVER, buys && cover < ForeignAccounts.THIN_COVER, true, cover, new double[] {ForeignAccounts.THIN_COVER, 2, 1, .5, .25}, false, Unit.MONTHS,
                     String.format("Under %.0f months of import cover", ForeignAccounts.THIN_COVER),
-                    f.sum(fx.getReserves()) + " held against " + f.sum(fx.monthlyImports()) + " a month of imports", 1, null, List.of(), Page.RESERVES, Page.LEAVING);
+                    f.sum(fx.getReserves()) + " in reserves · Monthly imports · " + f.sum(fx.monthlyImports()), 1, null, List.of(), Page.RESERVES, Page.LEAVING);
 
             boolean stopped = hot.isStopped();
             double backing = hot.getStock() > 0 ? finite(fx.getReserves() / hot.getStock()) : Double.NaN;
             boolean thin = backing < CapitalFlows.PANIC_BACKING;
             int left = stopped ? hot.stopMonthsLeft() : 0;
-            String parked = f.sum(hot.getStock()) + " parked here against " + f.sum(fx.getReserves()) + " in the vault";
-            String gone = !stopped ? "" : hot.getStopReason() + " · " + left + " month" + (left == 1 ? "" : "s") + " before anybody abroad looks again";
+            String backingAmounts = "Short-term capital · " + f.sum(hot.getStock()) + " · Reserves · " + f.sum(fx.getReserves());
+            String gone = !stopped ? "" : hot.getStopReason() + " · Months remaining in current stop · " + left;
             put(Kind.MONEY_LEAVING, stopped || thin, true, backing, new double[] {CapitalFlows.PANIC_BACKING, .15, .10, .05}, false, Unit.SHARE,
-                    stopped ? "The money is leaving" : "The hot money is barely backed", stopped ? gone : parked, stopped && thin ? 2 : 1, null,
-                    stopped && thin ? List.of(parked + ".") : List.of(), Page.LEAVING, Page.RESERVES);
+                    stopped ? CAPITAL_STOP : "The hot money is barely backed", stopped ? gone : backingAmounts, stopped && thin ? 2 : 1, null,
+                    stopped && thin ? List.of(backingAmounts + ".") : List.of(), Page.LEAVING, Page.RESERVES);
             // Stopped by the currency's fall, its line is that fall, not the share the reserves back (CHECK 4): the fall the reason itself names.
             double fell = stopped ? hot.stopFall() : Double.NaN;
             if (!Double.isNaN(fell)) headed(Kind.MONEY_LEAVING, words(Unit.SHARE, fell));
@@ -783,7 +833,7 @@ public final class Alerts {
             boolean owes = fx.netForeignPosition() < 0 && fx.getForeignDebt() > 0;
             double holds = fx.getForeignDebt() > 0 ? finite(fx.getReserves() / fx.getForeignDebt()) : Double.NaN;
             put(Kind.DOLLAR_DEBT, owes, false, holds, new double[] {1, .75, .50, .25, .10}, false, Unit.SHARE, "The city owes the world more than it holds",
-                    f.sum(fx.getForeignDebt()) + " of dollar paper against " + f.sum(fx.getReserves()) + " of reserves", 1, null, List.of(), Page.DOLLAR_DEBT);
+                    f.sum(fx.getForeignDebt()) + " in US dollar debt · Reserves · " + f.sum(fx.getReserves()), 1, null, List.of(), Page.DOLLAR_DEBT);
             // Its line leads with what is owed; the share the reserves hold of it is what its steps are in (CHECK 4).
             if (owes) headed(Kind.DOLLAR_DEBT, f.sum(fx.getForeignDebt()));
         }
@@ -791,10 +841,19 @@ public final class Alerts {
         /* ----- the files ----- */
 
         private void files() {
-            boolean failed = stands("autosave"), paused = stands("autosave-paused");
-            String key = failed ? "autosave" : "autosave-paused";
-            put(Kind.AUTOSAVE, failed || paused, true, Double.NaN, new double[] {1}, true, Unit.NONE, title(key, "Autosaves are off"),
-                    failed ? "The last autosave could not be written whole" : "The game has stopped autosaving", failed && paused ? 2 : 1, null, body(key), Page.SAVES);
+            boolean failed = stands("autosave"), refused = stands("autosave-attempt"), paused = stands("autosave-paused");
+            boolean history = stands("saved-history");
+            String key = failed ? "autosave" : history ? "saved-history" : refused ? "autosave-attempt" : "autosave-paused";
+            List<String> detail = new ArrayList<>();
+            for (String condition : List.of("autosave", "saved-history", "autosave-attempt", "autosave-paused")) if (stands(condition)) {
+                if (!detail.isEmpty()) detail.add("");
+                detail.addAll(body(condition));
+            }
+            int count = (failed ? 1 : 0) + (refused ? 1 : 0) + (paused ? 1 : 0) + (history ? 1 : 0);
+            put(Kind.AUTOSAVE, failed || refused || paused || history, true, Double.NaN, new double[] {1}, true, Unit.NONE, title(key, "Autosaves are off"),
+                    failed ? "The game could not write the complete autosave and history." : history ? "The loaded city has mismatched or unavailable history"
+                            : refused ? "The last autosave attempt changed no files" : "The game has stopped autosaving",
+                    Math.max(1, count), null, detail, Page.SAVES);
         }
 
         /* ----- the steps ----- */
@@ -961,6 +1020,23 @@ public final class Alerts {
         take(measure(game), game.getMonth(), game.getInbox());
     }
 
+    /**
+     * One kind read again on the month already taken (REV-FWR1 9): a load that cancelled the city's warrants mends the wealth the
+     * WEALTH card reads, and its month's figure is replaced with the mended one. Only on the month the row last took; a save from
+     * before the row, or of another month, waits for the next month's take.
+     */
+    void retake(Game game, Kind kind) {
+        if (taken != game.getMonth()) return;
+        List<Reading> one = new ArrayList<>();
+        for (Reading r : measure(game)) if (r.kind() == kind) one.add(r);
+        take(one, game.getMonth(), game.getInbox());
+    }
+
+    /** "Owes 7.6 years of its revenue": GovernmentView.yearsWords() at the head of a line. */
+    private static String capitalised(String words) {
+        return words.isEmpty() ? words : Character.toUpperCase(words.charAt(0)) + words.substring(1);
+    }
+
     /** The same on readings already taken: what a harness gives it. */
     void take(List<Reading> readings, int month, Inbox inbox) {
         boolean again = taken == month;
@@ -1011,13 +1087,162 @@ public final class Alerts {
        THE VIEW: the row as it reads now
        ===================================================================== */
 
+    /** A deferral may come from a saved decision. Keep all the recorded figures and specific blockers.
+     * Only translate fixed parts of AutoBuilder's reasons here, never rewrite the decision or its inbox entry. */
+    public static String deferral(String reason) {
+        String grid = "the plants standing and on site already serve all the load the wires"
+                + " will carry by its opening, and the wires to carry more could not be ordered with it.";
+        String gridLimit = "Existing and planned generation would use all grid capacity at opening."
+                + " The city could not order a grid expansion with this project.";
+        return reason.replace("The order waits for the money and the ask is offered again every month.",
+                        "The order needs more funding. The city reviews it each month and may offer more bonds.")
+                .replace(" sold short at its cap", " raised less than required at the yield limit")
+                .replace("); ", ") · ")
+                .replace(" the month's bills have drawn the rest, and the central bank advances no more:"
+                                + " nothing more is borrowed for it, and the order waits for the treasury to pay it, and the ask is"
+                                + " withdrawn once it has been open ",
+                        " bills used the balance. The central bank will make no more advances. The city must pay without further borrowing."
+                                + " The funding request expires after ")
+                .replace("Build from cash anyway", "Use available cash")
+                .replace("the builders have no site output", "no construction capacity is available")
+                .replace("no bond can be had", "no bond is available")
+                .replace("the highest yield the builder takes", "the yield limit")
+                .replace("a first one where there is none is built from the cash, never on a bond, and the cash over a month's tax is ",
+                        "the first unit requires cash. Cash above one month of tax revenue is ")
+                .replace("the cash over a month's tax", "cash above one month of tax revenue")
+                .replace("the ground for ", "the land for ")
+                .replace("the wires can carry", "the grid can carry")
+                .replace("the ask for ", "the funding request for ")
+                .replace(" wanted; ", " requested. ")
+                .replace(" raised; " + grid, " in proceeds. " + gridLimit)
+                .replace(grid, gridLimit)
+                .replace(" raised, and no ground can be had for it today.", " in proceeds. No suitable land is available today.")
+                .replace("it would not pay back: the ", "For one building, estimated benefits fall short of operating costs. "
+                        + "Residents served per month · ")
+                .replace(" residents it would cover over its ", " (weighted average over ")
+                .replace(" years pay the city ", " years). Monthly revenue per resident · ")
+                .replace(" a month each and cost it ", ". Monthly cost per resident · ")
+                .replace(" each, which leaves nothing for the ", ". There is no net benefit to cover the ")
+                .replace(" each, which leaves including ", ". Avoided output losses per month · ")
+                .replace(" of prevented output loss, ", ". Net monthly benefit · ")
+                .replace(" a month it runs at.", " in monthly operating costs.")
+                .replace(" it runs at.", " in monthly operating costs.")
+                .replace(" cannot be linked; ", " cannot be connected · ");
+    }
+
+    /** Preserve the amounts and qualifications from the need when it appears on Build or the map. */
+    public static String needLine(CityNeeds.Need need) {
+        String line = siteTime(need.reading());
+        return switch (need.kind()) {
+            case CELLS -> line.replace(" caught, not held", " arrested but not held").replace("enough for the caught", "Sufficient cells");
+            case GROUND -> line.replace("none - nobody can break ground", "No land available for construction");
+            case POWER -> capacityLine(line).replace("nothing supplying it", "No electricity supply").replace(" by the wires", " · Grid constraint");
+            case ROADS, BASIC_SCHOOLS -> capacityLine(line);
+            case CARE -> capacityLine(line).replace(" priced out", " unable to afford care");
+            case HIGHER_SCHOOL -> line.replace("would come and be hired", "expected enrolments (limited by graduate jobs)");
+            case CRIME -> line.replace("x Canada's", "× Canada’s crime rate");
+            case FOOD -> line.replace("go hungry, the shops cannot serve them", "hungry · Main constraint · Food supply")
+                    .replace("go hungry, they cannot pay for a basket", "hungry · Main constraint · Affordability");
+            case WATER -> capacityLine(line).replace("nothing supplying it", "No water supply")
+                    .replace("fresh water limit:", "Fresh water limit ·").replace("of the plants' nameplate idle · buy lake or river, or desalinate",
+                            "of capacity unused. Buy lake or river land or build a desalination plant.");
+            default -> line;
+        };
+    }
+
+    private static String siteTime(String line) {
+        return line.replace(" on the way, ", " under construction · Earliest estimate · ");
+    }
+
+    private static String capacityLine(String line) {
+        return line.replace("× " + CityNeeds.SERVED, "× demand").replace(" " + CityNeeds.SERVED, " of demand");
+    }
+
+    /** The band names in the inbox refer to net wealth, including investments and debt. */
+    public static String wealthWords(String title) {
+        if (title.endsWith(": " + GovernmentView.Band.BROKE.label())) return "low net wealth";
+        if (title.endsWith(": " + GovernmentView.Band.THIN.label())) return "limited net wealth";
+        if (title.endsWith(": " + GovernmentView.Band.HOARDING.label())) return "high net wealth";
+        return "net wealth";
+    }
+
     /** One alert as the row shows it: the reading and its standing. */
     public record Alert(Reading reading, Standing standing) {
 
         public Kind kind() { return reading.kind(); }
         public boolean isBad() { return reading.bad(); }
-        public String title() { return reading.title(); }
-        public String line() { return reading.line(); }
+        /** Titles used by the map, advice and tutorial. The inbox keeps the original Reading title. */
+        public String title() {
+            return switch (kind()) {
+                case POWER -> capacity("Power");
+                case WATER -> capacity("Water");
+                case STREETS -> capacity("Street");
+                case HIGHWAYS -> "Highway capacity warning";
+                case CHILDCARE -> capacity("Childcare");
+                case SENIOR_CARE -> capacity("Senior care");
+                case GENERAL_CARE -> "General care shortage";
+                case DEAD -> "Burial backlog";
+                case PLOTS -> "Burial plots are running low.";
+                case SCHOOLS -> capacity(reading.need() == null ? "School" : reading.need().school().getLabel());
+                case COLLEGES -> "Limited capacity in higher education";
+                case CRIME -> "Crime exceeds Canada’s rate.";
+                case CELLS -> "Insufficient prison capacity";
+                case HOMES -> "Housing shortage";
+                case FOOD -> "Hunger";
+                case OUT_OF_WORK -> "Unemployment";
+                case POPULATION -> "Population decline";
+                case OUTPUT -> "Real output decline";
+                case LAND -> reading.need() == null ? reading.title() : reading.need().level() >= 2 ? "No land available for construction"
+                        : reading.need().level() == 0 ? "Businesses lack suitable land" : "Limited land for construction";
+                case ISLANDS -> count() == 1 ? reading.title().replace(": owned, but no port links it", " · No port connection") : "Unconnected landmasses";
+                case OVERTIME -> "Excessive overtime";
+                case AUTO_BUILD -> "Automatic building deferrals";
+                case BUILDERS -> reading.line().equals("Being laid off") ? "Construction layoffs" : "Construction capacity warning";
+                case BANK -> reading.title().equals(LENDING_LIMIT) ? "No remaining lending capacity" : reading.title();
+                case BANK_MINIMUM -> isBad() ? "Bank capital below minimum" : "Bank capital recovery plan";
+                case BORROWING -> "The borrowing rate is at its maximum.";
+                case FALLS_DUE -> "City debt due soon";
+                case PENSIONS -> "Pension shortfall";
+                case WAGES -> "Wage bands at the minimum wage";
+                case BUDGET -> "Budget deficit";
+                case PRICES -> "Central bank credibility is falling.";
+                case BUSTS -> "Business defaults or restructuring";
+                case WEALTH -> "Government · " + wealthWords(reading.title());
+                case MONEY_LEAVING -> reading.title().equals(CAPITAL_STOP)
+                        ? "Sudden stop in capital inflows" : "Low reserve coverage of short-term capital";
+                case DOLLAR_DEBT -> "US dollar debt exceeds reserves.";
+                default -> reading.title();
+            };
+        }
+
+        private String capacity(String service) {
+            return service + (reading.value() < 1 ? " shortage" : " capacity warning");
+        }
+        public String line() {
+            String line = siteTime(reading.line());
+            return switch (kind()) {
+                case WAGES -> "Wage bands at minimum wage with surplus workers · " + reading.figure();
+                case BORROWING -> "The quoted interest rate has reached its upper limit.";
+                case FALLS_DUE -> reading.need() == null ? line
+                        : "Principal due within " + CityNeeds.FALLS_DUE_MONTHS + " months · " + words(Unit.MONEY, reading.need().a())
+                        + " · Next maturity · " + reading.figure()
+                        + (line.endsWith("by hand") ? " · Manual rollover" : " · Automatic rollover");
+                case PRICES -> line.replace("Trust falling:", "Smoothed inflation ·").replace("the dial", "policy rate")
+                        .replace("under half, what people expect follows prices more than the bank",
+                                "Credibility is below 50%. Prices influence expectations more than the central bank does.");
+                case BUILDERS -> line.replace("All on repairs: foreign crews at", "All local crews are on repairs. Foreign crews ·")
+                        .replace("Overflow abroad:", "Foreign crews ·").replace(" a point", " per construction point").replace("Short:", "Local construction surcharge ·")
+                        .replace("Being laid off", "Construction workers are losing jobs.");
+                case TREASURY -> line.replace("under a month's tax", "below the monthly revenue threshold");
+                case HOMES -> line.replace(" with nowhere to live", " households without housing")
+                        .replace(" overcrowded", " households needing housing");
+                case BANK -> line.replace("There is none", "The city has no operating bank.");
+                case PENSIONS, BUDGET -> line.replace(" short a month", " monthly shortfall");
+                case LAND, CELLS, POWER, WATER, STREETS, FOOD, CRIME, SCHOOLS, GENERAL_CARE, CHILDCARE, SENIOR_CARE ->
+                        reading.need() == null ? line : needLine(reading.need());
+                default -> line;
+            };
+        }
         public int count() { return reading.count(); }
         public int opened() { return standing.opened(); }
     }

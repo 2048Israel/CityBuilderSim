@@ -1,6 +1,6 @@
-# AutoBuilder.java - 3,700 lines · 229 methods · 19 constants · model
+# AutoBuilder.java - 3,718 lines · 230 methods · 19 constants · model
 
-`ham/citybuildersim/AutoBuilder.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/AutoBuilder.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > Automatic building (0.7.73): the city's own works ordered for the player
 > once a month - power, water, the roads and their lines, care, schools and
@@ -66,7 +66,7 @@
 
 **Uses:** [BuildAdvice](BuildAdvice.md) (245), [Game](Game.md) (117), [BuildingsTemplate](BuildingsTemplate.md) (67), [LandParcel](LandParcel.md) (31), [DecisionLog](DecisionLog.md) (21), [CityNeeds](CityNeeds.md) (21), [DebtQuote](DebtQuote.md) (17), [WorksValue](WorksValue.md) (14), [LandManager](LandManager.md) (14), [Auction](Auction.md) (10), [Landmasses](Landmasses.md) (9), [LandMarket](LandMarket.md) (9), [CapSetting](CapSetting.md) (8), [ConstructionControl](ConstructionControl.md) (6), [BuildingManager](BuildingManager.md) (5), [NewUnit](NewUnit.md) (5), [Substations](Substations.md) (5), [GameLog](GameLog.md) (5), [NationalAccounts](NationalAccounts.md) (3), [InfrastructureManager](InfrastructureManager.md) (3), [Ports](Ports.md) (2), [Formats](Formats.md) (2), [BridgeView](BridgeView.md) (2), [StrategicReserve](StrategicReserve.md) (1), [CareType](CareType.md) (1), [EducationType](EducationType.md) (1), [SafetyType](SafetyType.md) (1), [Sector](Sector.md) (1), [Statement](Statement.md) (1), [LicenceFees](LicenceFees.md) (1)... and 6 more
 
-**Used by (33):** [AdviceValueOracle](AdviceValueOracle.md), [AskProceedsCheck](AskProceedsCheck.md), [AuctionCheck](AuctionCheck.md), [AutoBuildCheck](AutoBuildCheck.md), [BuildAdvice](BuildAdvice.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildScreen](BuildScreen.md), [DataSave](DataSave.md), [EssentialWorksCheck](EssentialWorksCheck.md), [FarmlandReserveCheck](FarmlandReserveCheck.md), [Game](Game.md), [HeldQuotesCheck](HeldQuotesCheck.md), [HydroCheck](HydroCheck.md), [InvestCheck](InvestCheck.md), [IslandLinkCheck](IslandLinkCheck.md), [KeptCheck](KeptCheck.md), [LandCheck](LandCheck.md), [LandClassCheck](LandClassCheck.md), [LandmassCheck](LandmassCheck.md), [LongPlaytest](LongPlaytest.md), [PowerPlanCheck](PowerPlanCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md), [SaveSlotCheck](SaveSlotCheck.md), [SubstationCheck](SubstationCheck.md), [Tour](Tour.md), [TownGridCheck](TownGridCheck.md), [WaterStaffCheck](WaterStaffCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md), [WorksValue](WorksValue.md)
+**Used by (34):** [AdviceValueOracle](AdviceValueOracle.md), [AlertsCheck](AlertsCheck.md), [AskProceedsCheck](AskProceedsCheck.md), [AuctionCheck](AuctionCheck.md), [AutoBuildCheck](AutoBuildCheck.md), [BuildAdvice](BuildAdvice.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildScreen](BuildScreen.md), [DataSave](DataSave.md), [EssentialWorksCheck](EssentialWorksCheck.md), [FarmlandReserveCheck](FarmlandReserveCheck.md), [Game](Game.md), [HeldQuotesCheck](HeldQuotesCheck.md), [HydroCheck](HydroCheck.md), [InvestCheck](InvestCheck.md), [IslandLinkCheck](IslandLinkCheck.md), [KeptCheck](KeptCheck.md), [LandCheck](LandCheck.md), [LandClassCheck](LandClassCheck.md), [LandmassCheck](LandmassCheck.md), [LongPlaytest](LongPlaytest.md), [PowerPlanCheck](PowerPlanCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md), [SaveSlotCheck](SaveSlotCheck.md), [SubstationCheck](SubstationCheck.md), [Tour](Tour.md), [TownGridCheck](TownGridCheck.md), [WaterStaffCheck](WaterStaffCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md), [WorksValue](WorksValue.md)
 
 ## Sections
 
@@ -76,30 +76,30 @@
 | 292 | WHAT IT DID: THE LOG, THE TOTALS, AND WHAT HELD IT BACK |
 | 468 | THE MEASURES |
 | 619 | THE DEBT LIMIT, A SHARE OF GDP (0.7.81, batch N6) |
-| 855 | THE PASS |
-| 1467 | · THE WIRES WITH THE POWER (PW9-G, 2026-11-28) |
-| 2430 | THE ISLAND LINKS (AL1, 2026-11-09) |
-| 2630 | THE GROUND ITS ORDERS NEED (0.7.77, batch N5) |
-| 2927 | WHY NOTHING IS ORDERED (SW1, 2026-11-30) |
-| 3041 | THE CAP AND THE OPEN ASKS (CD2, slice 6; D28 and D30) |
-| 3523 | THE SAVE |
+| 862 | THE PASS |
+| 1474 | · THE WIRES WITH THE POWER (PW9-G, 2026-11-28) |
+| 2437 | THE ISLAND LINKS (AL1, 2026-11-09) |
+| 2637 | THE GROUND ITS ORDERS NEED (0.7.77, batch N5) |
+| 2934 | WHY NOTHING IS ORDERED (SW1, 2026-11-30) |
+| 3048 | THE CAP AND THE OPEN ASKS (CD2, slice 6; D28 and D30) |
+| 3530 | THE SAVE |
 
 ## Enum constants
 
 | line | constant | says |
 |---:|---|---|
-| 871 | `AutoBuilder.Outcome.AHEAD` | What stands and what is on site keep it ahead of its projection with the margin. |
-| 873 | `AutoBuilder.Outcome.ORDERED` | An order placed. |
-| 875 | `AutoBuilder.Outcome.WAITING` | Works for it are on site and the builders could open no more inside a year. |
-| 877 | `AutoBuilder.Outcome.HELD` | The builders have no site output, or no ground is to be had for one (since 0.7.77 it buys the rest), or none would pay back (since 0.7.104; the budget could not run one until then), or the limit - over it, the cash - ... |
-| 879 | `AutoBuilder.Outcome.NOTHING` | The advice offers nothing and nothing on site covers it: no building the city could order or staff moves it, or no order is due yet (nothingWords() says which, SW1). |
-| 883 | `AutoBuilder.Cut.NONE` |  |
-| 883 | `AutoBuilder.Cut.BUILDERS` |  |
-| 883 | `AutoBuilder.Cut.GROUND` |  |
-| 883 | `AutoBuilder.Cut.PAYBACK` |  |
-| 883 | `AutoBuilder.Cut.DEBT` |  |
-| 883 | `AutoBuilder.Cut.CASH` |  |
-| 883 | `AutoBuilder.Cut.WIRES` |  |
+| 878 | `AutoBuilder.Outcome.AHEAD` | What stands and what is on site keep it ahead of its projection with the margin. |
+| 880 | `AutoBuilder.Outcome.ORDERED` | An order placed. |
+| 882 | `AutoBuilder.Outcome.WAITING` | Works for it are on site and the builders could open no more inside a year. |
+| 884 | `AutoBuilder.Outcome.HELD` | The builders have no site output, or no ground is to be had for one (since 0.7.77 it buys the rest), or none would pay back (since 0.7.104; the budget could not run one until then), or the limit - over it, the cash - ... |
+| 886 | `AutoBuilder.Outcome.NOTHING` | The advice offers nothing and nothing on site covers it: no building the city could order or staff moves it, or no order is due yet (nothingWords() says which, SW1). |
+| 890 | `AutoBuilder.Cut.NONE` |  |
+| 890 | `AutoBuilder.Cut.BUILDERS` |  |
+| 890 | `AutoBuilder.Cut.GROUND` |  |
+| 890 | `AutoBuilder.Cut.PAYBACK` |  |
+| 890 | `AutoBuilder.Cut.DEBT` |  |
+| 890 | `AutoBuilder.Cut.CASH` |  |
+| 890 | `AutoBuilder.Cut.WIRES` |  |
 
 ## Constants
 
@@ -116,14 +116,14 @@
 | 220 | `AutoBuilder.ORDER_MONTHS` | `12` | No more than opens inside this many months: the businesses' own rule for an order until BA1 (BusinessInvestment.MAX_ORDER_MONTHS, which went with the cap on orders), kept for the city's automatic orders, which have no... |
 | 425 | `AutoBuilder.HELD_BACK` | `"Automatic building holds it back; "` | What the advice card's line opens with (PT1-M3); the inbox's words for the payback follow. |
 | 711 | `AutoBuilder.PAID_MONTHS` | `12` | Months of monthPaid() the payback's figure averages: a year, as a lender reads a city's accounts - a year of its own recurring revenue, the sale of its property left out, as a city's debt limit is set (Ontario's annua... |
-| 1500 | `AutoBuilder.GRID` | `BuildAdvice.Measure.of(BuildAdvice.Kind.GRID)` | The grid's measure: the wires the plants' power runs on (PW9-G). |
-| 1503 | `AutoBuilder.WIRES_DUE` | `"the wires Power's plants were ordered with"` | The service a crew hold names for the wires' promise (wiresDue; crewHolds, the inbox's and the card's words). |
-| 1792 | `AutoBuilder.CARRY_EPS` | `1e-3` | A carry's tolerance, kW: the wires' carry is whole units of hundreds of kW, so a thousandth of one is never a unit. |
-| 1795 | `AutoBuilder.CARRY_HORIZON` | `1200` | The months the wires' promises are read to at most (monthsToCarry()): a carry the site does not reach in a century it never reaches. |
-| 2571 | `AutoBuilder.LINKS_LABEL` | `"Island links"` | The measure label an island link is entered under in the log. |
-| 2674 | `AutoBuilder.Ground.NONE` | `new Ground(List.of(), 0, true)` | No ground to buy: the order fits what is free. |
-| 2699 | `AutoBuilder.ASSEMBLE_MOST` | `4 * LandMarket.OFFERS` | The most offers one order assembles its ground from (PW3, Jerus 2026-11-23: "you just buy more land"): four listings' worth (LandMarket.OFFERS), past the 18 a 325 MW coal plant's 200 acres took on a founded city's gro... |
-| 3465 | `AutoBuilder.PROCEEDS_WAIT_MONTHS` | `6` | The most months an ask whose bond has raised its order's cost waits, open, for a treasury that cannot pay it - the month's bills spent the proceeds and the central bank advances no more - before it is withdrawn: six, ... |
+| 1507 | `AutoBuilder.GRID` | `BuildAdvice.Measure.of(BuildAdvice.Kind.GRID)` | The grid's measure: the wires the plants' power runs on (PW9-G). |
+| 1510 | `AutoBuilder.WIRES_DUE` | `"the wires Power's plants were ordered with"` | The service a crew hold names for the wires' promise (wiresDue; crewHolds, the inbox's and the card's words). |
+| 1799 | `AutoBuilder.CARRY_EPS` | `1e-3` | A carry's tolerance, kW: the wires' carry is whole units of hundreds of kW, so a thousandth of one is never a unit. |
+| 1802 | `AutoBuilder.CARRY_HORIZON` | `1200` | The months the wires' promises are read to at most (monthsToCarry()): a carry the site does not reach in a century it never reaches. |
+| 2578 | `AutoBuilder.LINKS_LABEL` | `"Island links"` | The measure label an island link is entered under in the log. |
+| 2681 | `AutoBuilder.Ground.NONE` | `new Ground(List.of(), 0, true)` | No ground to buy: the order fits what is free. |
+| 2706 | `AutoBuilder.ASSEMBLE_MOST` | `4 * LandMarket.OFFERS` | The most offers one order assembles its ground from (PW3, Jerus 2026-11-23: "you just buy more land"): four listings' worth (LandMarket.OFFERS), past the 18 a 325 MW coal plant's 200 acres took on a founded city's gro... |
+| 3472 | `AutoBuilder.PROCEEDS_WAIT_MONTHS` | `6` | The most months an ask whose bond has raised its order's cost waits, open, for a treasury that cannot pay it - the month's bills spent the proceeds and the central bank advances no more - before it is withdrawn: six, ... |
 
 ## Fields (state)
 
@@ -163,74 +163,74 @@
 | 419 | `private final Map<String, String> fundingHolds` | Last-pass funding reasons shown on cards, saved and cleared with automation's switch. |
 | 422 | `private final Map<String, String> crewHolds` | Reserve plans limited by an unserved essential work's saved construction promise. |
 | 714 | `private final List<Double> paidMonths` | monthPaid() at each of the last PAID_MONTHS passes, oldest first: saved (0.7.104; the budget's revenue under "recent" until then, which nothing reads now). |
-| 910 | `private final List<Step> steps` |  |
-| 912 | `private final List<String> powerValues` | The last pass's actual power orders, with the comparison's components before any ground or cash changed (HW1). |
-| 924 | `private final List<LinkStep> linkSteps` | The island links the last pass ordered or held, one at most a pass (not saved: a harness reads it the month it is made). |
-| 927 | `private boolean groundShort` | Whether the last pass met an order short of ground it would have bought (the measure it reads before it buys ground): the island links' cue (AL1). |
-| 1102 | `private final Map<BuildingsTemplate, Double> runningNow` | running() of each building this month, read once (costs() reads every one of the measure's own and every one on site, each weighing): not saved. |
-| 1104 | `private final Map<BuildingsTemplate, Double> standingNow` | ...of each standing one, at the figures it stands with (QN1; running() reads one new building, NewUnit): not saved. |
-| 1105 | `private Game runningGame` |  |
-| 1106 | `private int runningMonth` |  |
-| 1238 | `private final Map<String, Double> pendingUntil` | Fixed first-completion dates for pending service, saved across reloads (HW1). |
-| 1506 | `private BuildAdvice.Ahead wiresAt` | While the wires a plant takes with it are stepped (PW9-G): the plant's date and demand, which the grid's suggestion is sized at; null otherwise. |
-| 1508 | `private boolean wiresStepped` | Whether this power step has stepped its wires already: once a step, whichever plant in the ranking asked (never saved). |
-| 1510 | `static boolean wiresOffForTest` | A harness's door (PowerWiresCheck's before and after): true, no plant waits for its wires and none are ordered with it, as on 0.9.218. |
-| 1520 | `private final java.util.TreeMap<Double, Double> wiresDue` | The carry the wires pending plants relied on must reach, kW, by month (absolute): each month a placed plant stands with the law binding it and the standing wires short (Wires.relied()), kept from its order until the m... |
-| 1569 | `private final Game game` |  |
-| 1570 | `private final BuildAdvice.Suggestion s` |  |
-| 1571 | `private final BuildAdvice.Ahead p` |  |
-| 1572 | `private final Map<BuildingsTemplate, Long> plants, otherPlants, grid` |  |
-| 1573 | `private final Map<ReadAt, Map<BuildingsTemplate, Long>> plantsAt` |  |
-| 1574 | `private final Map<Long, Iterable<Double>> dates` |  |
-| 1575 | `private final Map<Long, Batch> batches` |  |
-| 1576 | `private final Map<Double, BuildAdvice.Ahead> powerAt` |  |
-| 1577 | `private final Map<Double, Map<BuildingsTemplate, Long>> baselineAt` |  |
-| 1578 | `private final Map<Double, Boolean> exemptAt` |  |
-| 1601 | `final long count, existing` |  |
-| 1602 | `final double ownPoints, points, output` |  |
-| 1603 | `final Map<Long, Double> quotes` |  |
-| 2859 | `private boolean overSaid` | Whether this pass has said why over the limit it builds nothing: the first such line says it whole, the rest in short (0.7.81). |
-| 3109 | `private Auction.Cap cap` | The highest yield the builder's bonds take (D28): fair plus a point by default. |
-| 3132 | `public String measure` |  |
-| 3133 | `public String building` |  |
-| 3134 | `public int templateId` |  |
-| 3135 | `public boolean paving` |  |
-| 3136 | `public long count` |  |
-| 3137 | `public double cost` |  |
-| 3138 | `public double raised` |  |
-| 3139 | `public double toRaise` |  |
-| 3140 | `public int month` |  |
-| 3161 | `private final List<OpenAsk> asks` | The open asks, oldest first; at most one a measure. |
-| 3164 | `private final List<String> asked` | What the asks did at the last pass, a line each time one opened, was placed or was withdrawn: for the inbox (not saved, as bought is). |
-| 3529 | `public boolean on` |  |
-| 3530 | `public double slack` |  |
-| 3532 | `public Double debtToGdp` | The debt limit over a year of GDP (0.7.81): a save from before has none - its "debtLimit" was a share of revenue, which nothing reads now - and loads DEFAULT_DEBT_LIMIT; one at OLD_DEFAULT_DEBT_LIMIT, the default unti... |
-| 3534 | `public boolean cashAnyway` | "Build from cash anyway" (0.7.81): off in a save from before. |
-| 3535 | `public List<Entry> log` |  |
-| 3536 | `public List<String> held` |  |
-| 3537 | `public int lastPass` |  |
-| 3538 | `public int orders` |  |
-| 3539 | `public long buildings` |  |
-| 3540 | `public double spent` |  |
-| 3541 | `public double borrowed` |  |
-| 3542 | `public int bonds` |  |
-| 3544 | `public List<Double> paid` | monthPaid() at the last PAID_MONTHS passes (0.7.104): a save from before has none - its "recent", the budget's revenue, is not read - and reads the month's until a pass records one. |
-| 3546 | `public double landSqFt` | The ground bought for its orders (0.7.77): a save from before has none. |
-| 3547 | `public double landSpent` |  |
-| 3548 | `public int landOffers` |  |
-| 3550 | `public CapSetting.Saved cap` | The cap its bonds take (CD2, D28), the mode by name and the tail or yield: a save without one reads the default, fair plus a point. |
-| 3552 | `public List<OpenAsk> asks` | The asks open when it was saved (CD2, D30): each its order, what it raised, what is to raise and the month it opened. |
-| 3554 | `public List<PaybackHold> paybackHolds` | What the last pass held back as not paying back (PT1-M3), for the advice's card: a save from before has none, and its cards say nothing until the next pass. |
-| 3556 | `public Map<String, Double> pendingUntil` | Original first-completion dates for pending capacity, by service label (HW1). |
-| 3558 | `public List<double[]> wiresPromised` | The carry the wires pending plants relied on must reach by each month (PW9-G, REV-PW9-G 3 and its second look): {month, kW} pairs; a save from before has none, and no wires are kept for a plant it ordered. |
-| 3560 | `public Map<String, String> fundingHolds` | Last-pass essential funding reasons for the advice cards. |
-| 3562 | `public Map<String, String> crewHolds` | Reserve plans limited by an essential construction promise. |
+| 917 | `private final List<Step> steps` |  |
+| 919 | `private final List<String> powerValues` | The last pass's actual power orders, with the comparison's components before any ground or cash changed (HW1). |
+| 931 | `private final List<LinkStep> linkSteps` | The island links the last pass ordered or held, one at most a pass (not saved: a harness reads it the month it is made). |
+| 934 | `private boolean groundShort` | Whether the last pass met an order short of ground it would have bought (the measure it reads before it buys ground): the island links' cue (AL1). |
+| 1109 | `private final Map<BuildingsTemplate, Double> runningNow` | running() of each building this month, read once (costs() reads every one of the measure's own and every one on site, each weighing): not saved. |
+| 1111 | `private final Map<BuildingsTemplate, Double> standingNow` | ...of each standing one, at the figures it stands with (QN1; running() reads one new building, NewUnit): not saved. |
+| 1112 | `private Game runningGame` |  |
+| 1113 | `private int runningMonth` |  |
+| 1245 | `private final Map<String, Double> pendingUntil` | Fixed first-completion dates for pending service, saved across reloads (HW1). |
+| 1513 | `private BuildAdvice.Ahead wiresAt` | While the wires a plant takes with it are stepped (PW9-G): the plant's date and demand, which the grid's suggestion is sized at; null otherwise. |
+| 1515 | `private boolean wiresStepped` | Whether this power step has stepped its wires already: once a step, whichever plant in the ranking asked (never saved). |
+| 1517 | `static boolean wiresOffForTest` | A harness's door (PowerWiresCheck's before and after): true, no plant waits for its wires and none are ordered with it, as on 0.9.218. |
+| 1527 | `private final java.util.TreeMap<Double, Double> wiresDue` | The carry the wires pending plants relied on must reach, kW, by month (absolute): each month a placed plant stands with the law binding it and the standing wires short (Wires.relied()), kept from its order until the m... |
+| 1576 | `private final Game game` |  |
+| 1577 | `private final BuildAdvice.Suggestion s` |  |
+| 1578 | `private final BuildAdvice.Ahead p` |  |
+| 1579 | `private final Map<BuildingsTemplate, Long> plants, otherPlants, grid` |  |
+| 1580 | `private final Map<ReadAt, Map<BuildingsTemplate, Long>> plantsAt` |  |
+| 1581 | `private final Map<Long, Iterable<Double>> dates` |  |
+| 1582 | `private final Map<Long, Batch> batches` |  |
+| 1583 | `private final Map<Double, BuildAdvice.Ahead> powerAt` |  |
+| 1584 | `private final Map<Double, Map<BuildingsTemplate, Long>> baselineAt` |  |
+| 1585 | `private final Map<Double, Boolean> exemptAt` |  |
+| 1608 | `final long count, existing` |  |
+| 1609 | `final double ownPoints, points, output` |  |
+| 1610 | `final Map<Long, Double> quotes` |  |
+| 2866 | `private boolean overSaid` | Whether this pass has said why over the limit it builds nothing: the first such line says it whole, the rest in short (0.7.81). |
+| 3116 | `private Auction.Cap cap` | The highest yield the builder's bonds take (D28): fair plus a point by default. |
+| 3139 | `public String measure` |  |
+| 3140 | `public String building` |  |
+| 3141 | `public int templateId` |  |
+| 3142 | `public boolean paving` |  |
+| 3143 | `public long count` |  |
+| 3144 | `public double cost` |  |
+| 3145 | `public double raised` |  |
+| 3146 | `public double toRaise` |  |
+| 3147 | `public int month` |  |
+| 3168 | `private final List<OpenAsk> asks` | The open asks, oldest first; at most one a measure. |
+| 3171 | `private final List<String> asked` | What the asks did at the last pass, a line each time one opened, was placed or was withdrawn: for the inbox (not saved, as bought is). |
+| 3536 | `public boolean on` |  |
+| 3537 | `public double slack` |  |
+| 3539 | `public Double debtToGdp` | The debt limit over a year of GDP (0.7.81): a save from before has none - its "debtLimit" was a share of revenue, which nothing reads now - and loads DEFAULT_DEBT_LIMIT; one at OLD_DEFAULT_DEBT_LIMIT, the default unti... |
+| 3541 | `public boolean cashAnyway` | "Build from cash anyway" (0.7.81): off in a save from before. |
+| 3542 | `public List<Entry> log` |  |
+| 3543 | `public List<String> held` |  |
+| 3544 | `public int lastPass` |  |
+| 3545 | `public int orders` |  |
+| 3546 | `public long buildings` |  |
+| 3547 | `public double spent` |  |
+| 3548 | `public double borrowed` |  |
+| 3549 | `public int bonds` |  |
+| 3551 | `public List<Double> paid` | monthPaid() at the last PAID_MONTHS passes (0.7.104): a save from before has none - its "recent", the budget's revenue, is not read - and reads the month's until a pass records one. |
+| 3553 | `public double landSqFt` | The ground bought for its orders (0.7.77): a save from before has none. |
+| 3554 | `public double landSpent` |  |
+| 3555 | `public int landOffers` |  |
+| 3557 | `public CapSetting.Saved cap` | The cap its bonds take (CD2, D28), the mode by name and the tail or yield: a save without one reads the default, fair plus a point. |
+| 3559 | `public List<OpenAsk> asks` | The asks open when it was saved (CD2, D30): each its order, what it raised, what is to raise and the month it opened. |
+| 3561 | `public List<PaybackHold> paybackHolds` | What the last pass held back as not paying back (PT1-M3), for the advice's card: a save from before has none, and its cards say nothing until the next pass. |
+| 3563 | `public Map<String, Double> pendingUntil` | Original first-completion dates for pending capacity, by service label (HW1). |
+| 3565 | `public List<double[]> wiresPromised` | The carry the wires pending plants relied on must reach by each month (PW9-G, REV-PW9-G 3 and its second look): {month, kW} pairs; a save from before has none, and no wires are kept for a plant it ordered. |
+| 3567 | `public Map<String, String> fundingHolds` | Last-pass essential funding reasons for the advice cards. |
+| 3569 | `public Map<String, String> crewHolds` | Reserve plans limited by an essential construction promise. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 171 | 3530 | **type** `public final class AutoBuilder` | Automatic building (0.7.73): the city's own works ordered for the player once a month - power, water, the roads and their lines, care, schools and safety - each kept ahead of its demand with the player's spare margin ... |
+| 171 | 3548 | **type** `public final class AutoBuilder` | Automatic building (0.7.73): the city's own works ordered for the player once a month - power, water, the roads and their lines, care, schools and safety - each kept ahead of its demand with the player's spare margin ... |
 
 ### THE SETTINGS (lines 173-291)
 
@@ -305,7 +305,7 @@
 | 612 | 1 | `public BuildAdvice.Ahead target()` | The spare margin's demand: today's, padded by the slack, no projection. |
 | 615 | 3 | `public boolean atTarget(Game game, BuildAdvice.Measure m)` | Whether what stands supplies the whole warranted demand with the spare margin past it (HW1). |
 
-### THE DEBT LIMIT, A SHARE OF GDP (0.7.81, batch N6) (lines 619-854)
+### THE DEBT LIMIT, A SHARE OF GDP (0.7.81, batch N6) (lines 619-861)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -317,221 +317,222 @@
 | 690 | 3 | `public static double ratioAfter(Game game, DebtQuote q)` | ...once a bond is on the books. |
 | 694 | 4 | `private static double over(double debt, double gdp)` |  |
 | 700 | 3 | `public boolean within(Game game)` | Whether the city's debt is at or under the limit: it builds, and may borrow up to it; over it, it builds only from cash with cashAnyway on. |
-| 717 | 4 | `void remember(Game game)` | What a pass records first: this month's monthPaid(), the oldest dropped past PAID_MONTHS. |
-| 732 | 3 | `static DebtQuote bondFor(Game game, double gap)` | The funding page's bond for `gap` of cash at the builder's own cap (D28): its quote, or null for none to be had. |
-| 737 | 5 | `static DebtQuote bondFor(Game game, double gap, Auction.Cap cap)` | ...at a cap of the caller's. |
-| 744 | 4 | `static DebtQuote bondQuote(Game game, double gap, Auction.Cap cap)` | The bond for `gap` as the auction would sell it, short or not: null where there is no gap or the paper cannot be issued. |
-| 759 | 3 | `public static double reserve(Game game)` | The cash it keeps (star N4-5): a month's tax, the line under which NEEDS YOU lists the treasury (CityNeeds.taxRaised()). |
-| 770 | 3 | `public static double spendable(Game game)` | What an order may take of the cash: what is over the reserve; an overdraft counted in full, as Build's funding page counts it (Game.buildFundingGap()); and since D30 beside what open asks have raised, as far as the ca... |
-| 775 | 4 | `private static double overReserve(Game game)` | The cash over the reserve, or the overdraft in full: what spendable() was before D30's earmarks. |
-| 806 | 3 | `double spendableForMeasure(Game game, BuildAdvice.Measure m)` | What the treasury holds for ONE ask's order (D30, OA1): its own bond proceeds, as far as the cash still holds them, and beside them the cash over the reserve that no ask's proceeds take. |
-| 810 | 10 | `double spendableFor(Game game, OpenAsk own)` |  |
-| 822 | 3 | `public static double gapFor(Game game, double total)` | What a bond must bring for an order of `total`: the part the spendable cash does not cover. |
-| 832 | 3 | `boolean pays(Game game, double total, boolean fromCash)` | Whether `total` is paid for an order (0.7.101): as canPay() says, and a FIRST OF A KIND WHERE THERE IS NONE (firstOfAKind()) out of the cash over the reserve alone, never on a bond (star P2-1): Jerus, "at first it doe... |
-| 837 | 3 | `boolean canPay(Game game, double total)` | Whether `total` is paid for: at or under the limit, by the cash and past it a bond that keeps the debt within it; over it, by the cash alone with cashAnyway on, and otherwise not at all (0.7.81). |
-| 841 | 13 | `private boolean canPay(Game game, double total, OpenAsk own)` |  |
+| 717 | 5 | `double paidYear()` | The mean of the months paid() weighs the month against; 0 before a pass has recorded one (AutoBuildCheck 12). |
+| 724 | 4 | `void remember(Game game)` | What a pass records first: this month's monthPaid(), the oldest dropped past PAID_MONTHS. |
+| 739 | 3 | `static DebtQuote bondFor(Game game, double gap)` | The funding page's bond for `gap` of cash at the builder's own cap (D28): its quote, or null for none to be had. |
+| 744 | 5 | `static DebtQuote bondFor(Game game, double gap, Auction.Cap cap)` | ...at a cap of the caller's. |
+| 751 | 4 | `static DebtQuote bondQuote(Game game, double gap, Auction.Cap cap)` | The bond for `gap` as the auction would sell it, short or not: null where there is no gap or the paper cannot be issued. |
+| 766 | 3 | `public static double reserve(Game game)` | The cash it keeps (star N4-5): a month's tax, the line under which NEEDS YOU lists the treasury (CityNeeds.taxRaised()). |
+| 777 | 3 | `public static double spendable(Game game)` | What an order may take of the cash: what is over the reserve; an overdraft counted in full, as Build's funding page counts it (Game.buildFundingGap()); and since D30 beside what open asks have raised, as far as the ca... |
+| 782 | 4 | `private static double overReserve(Game game)` | The cash over the reserve, or the overdraft in full: what spendable() was before D30's earmarks. |
+| 813 | 3 | `double spendableForMeasure(Game game, BuildAdvice.Measure m)` | What the treasury holds for ONE ask's order (D30, OA1): its own bond proceeds, as far as the cash still holds them, and beside them the cash over the reserve that no ask's proceeds take. |
+| 817 | 10 | `double spendableFor(Game game, OpenAsk own)` |  |
+| 829 | 3 | `public static double gapFor(Game game, double total)` | What a bond must bring for an order of `total`: the part the spendable cash does not cover. |
+| 839 | 3 | `boolean pays(Game game, double total, boolean fromCash)` | Whether `total` is paid for an order (0.7.101): as canPay() says, and a FIRST OF A KIND WHERE THERE IS NONE (firstOfAKind()) out of the cash over the reserve alone, never on a bond (star P2-1): Jerus, "at first it doe... |
+| 844 | 3 | `boolean canPay(Game game, double total)` | Whether `total` is paid for: at or under the limit, by the cash and past it a bond that keeps the debt within it; over it, by the cash alone with cashAnyway on, and otherwise not at all (0.7.81). |
+| 848 | 13 | `private boolean canPay(Game game, double total, OpenAsk own)` |  |
 
-### THE PASS (lines 855-1466)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 869 | 12 | **type** `public enum Outcome` | What the pass did for one measure. |
-| 883 | 1 | **type** `public enum Cut` | Why a count was cut or an order held: PAYBACK (0.7.104) what pays back over its life, for a building the treasury runs that is not an essential service - BUDGET, what the year's revenue left to run it, until then; DEB... |
-| 894 | 15 | **type** `public record Step(BuildAdvice.Measure measure, Outcome outcome, String building, long wanted, long ordered...` | One measure at the last pass: what it did, and why - and since 0.7.77 the ground its order lacked when it was weighed (landShort, square feet past what was free), the offers it bought for it and their price in local m... |
-| 897 | 4 | `Step(BuildAdvice.Measure measure, Outcome outcome, String building, long wanted, long ordered, Cut cut, double cost, double bor...` _(in AutoBuilder.Step)_ |  |
-| 903 | 5 | `public double landSqFt()` _(in AutoBuilder.Step)_ | The dry ground it bought, in square feet. |
-| 913 | 1 | `public List<String> powerValues()` |  |
-| 920 | 2 | **type** `public record LinkStep(int month, int landmass, BuildAdvice.LinkKind kind, Outcome outcome, String building...` | What the pass did to link an island (AL1): the month, the island's id, how it is linked (BuildAdvice.LinkKind), ORDERED or HELD, the orders' buildings as the log words them, their price (thousands) and the line - the ... |
-| 1007 | 4 | `public static boolean staffedBuilding(BuildingsTemplate t)` | A building the treasury runs: care, death care, a school, the police, the cells - and a transit line, whose crews the treasury pays (0.7.49). |
-| 1018 | 7 | `public static boolean essential(BuildAdvice.Measure m)` | An essential work (HW1): utilities, streets, highways, care of every kind, death care and plots, all schools, police and cells. |
-| 1027 | 3 | `public static boolean paysBackFirst(BuildAdvice.Measure m, BuildingsTemplate t)` | Whether a staffed non-essential work must pay back; the essential floor takes precedence (HW1). |
-| 1043 | 9 | `public static double monthPaid(Game game)` | What a resident pays the city a month (0.7.104, star P2b-3): the city's recurring revenue - its taxes on wages, sales, property, business and industry, its contributions and premiums, its fees and fares, what its util... |
-| 1061 | 7 | `public double paid(Game game)` | What a resident pays the city a month, as the payback reads it (0.7.104): the lesser of this month's (monthPaid()) and its average over the last PAID_MONTHS passes, so a month that swells - a batch of mortgages insure... |
-| 1081 | 19 | `public double costs(Game game, BuildAdvice.Measure m)` | What each resident already costs the city a month (0.7.104, star P2b-3 - A BUILDING THAT HELPS THE CITY GROW ONLY WITH OTHERS): its running spend - all it spends but buildings and land, and but the arrears it paid dow... |
-| 1114 | 4 | `double running(Game game, BuildingsTemplate t)` | A month of running one (BuildAdvice.running(), held at nothing), read once a month: its wages, prices and fares are the month's, and what a pass orders goes on site, not into the network a line's fares are read on - s... |
-| 1120 | 8 | `private void sameMonth(Game game)` | The month the running caches hold: emptied when the game or the month moves. |
-| 1130 | 4 | `double standingRunning(Game game, BuildingsTemplate t)` | running() of one already standing (QN1): the figures it stands with, not a new one's (NewUnit.standing()); held with running()'s month. |
-| 1136 | 3 | `static boolean ownMeasure(BuildAdvice.Measure m, BuildingsTemplate t)` | Whether t is one of the measure's own buildings (0.7.104): a road's or a line's, any of the Infrastructure category's roads and lines; otherwise those that serve it. |
-| 1151 | 14 | `static double[] need(Game game, BuildAdvice.Measure m, Map<BuildingsTemplate, Long> added, BuildAdvice.Ahead at)` | A measure's need and its shortfall, in its own unit, with these buildings standing as well, at `at`'s demand (0.7.104): {need, short}. |
-| 1178 | 21 | `public static double coveredOverLife(Game game, BuildAdvice.Measure m, Map<BuildingsTemplate, Long> site, Map<BuildingsTemplate...` | The residents an order covers, a month on average over its life (0.7.104, star P2b-2): each of its LIFE_YEARS years read at its middle month as the advice reads what an order serves (servedOverLife()) - from its openi... |
-| 1207 | 9 | **type** `public record Payback(double runs, double covered, double paid, double costs, double prevented)` | An order's payback (0.7.104), a month on average over its life at today's prices: what it costs to run (runs: running() for each), the residents it covers (coveredOverLife()), what each pays the city (paid()) and what... |
-| 1208 | 1 | `public Payback(double runs, double covered, double paid, double costs)` _(in AutoBuilder.Payback)_ |  |
-| 1210 | 1 | `public double net()` _(in AutoBuilder.Payback)_ | What the residents it covers pay the city a month past what they already cost it. |
-| 1212 | 1 | `public boolean paysBack()` _(in AutoBuilder.Payback)_ | Whether it pays back: net() at least runs. |
-| 1214 | 1 | `public double share()` _(in AutoBuilder.Payback)_ | net() over runs, nothing under nothing: 1 or more pays back. |
-| 1218 | 9 | `public Payback payback(Game game, BuildAdvice.Measure m, BuildAdvice.Suggestion s, long n)` | n of a suggestion's building, weighed for its payback at the demand its count is sized to (its ahead()). |
-| 1229 | 1 | `public List<Step> steps()` | The last pass, a step a measure (not saved: a harness reads it the month it is made). |
-| 1232 | 1 | `public List<LinkStep> linkSteps()` | The island links the last pass ordered or held (AL1), a LinkStep each; empty where nothing is short of ground or nothing is unlinked. |
-| 1235 | 1 | `public boolean groundShort()` | Whether the last pass met an order short of ground (AL1): what sets the island links going. |
-| 1241 | 36 | `public Map<BuildingsTemplate, Long> pendingCapacity(Game game, BuildAdvice.Measure m)` | Pending capacity stops covering an operating shortage after its original quote expires. |
-| 1286 | 4 | `public double promisedMonths(Game game, BuildAdvice.Measure m)` | The months until a measure's pending first completion is due (HW1's saved promise), from this month; NaN with none. |
-| 1291 | 15 | `private void rememberPending(Game game, BuildAdvice.Measure m, boolean newOrder)` |  |
-| 1311 | 47 | `public void pass(Game game)` | The month's pass (see the header): nothing while it is off. |
-| 1360 | 31 | `private void releaseLowerAsks(Game game, List<CityNeeds.Need> all, List<BuildAdvice.Measure> kept)` | The pass's existing proceeds-release rule, also needed when a later queue warrants an earlier shortage. |
-| 1393 | 1 | **type** `private record FundingHold(BuildAdvice.Measure work, Cut cut)` | Cash reserved for an unfunded current shortage during this pass; no new saved state. |
-| 1396 | 24 | `private FundingHold orderKeptMeasure(Game game, List<CityNeeds.Need> all, List<BuildAdvice.Measure> kept, BuildAdvice.Measure m...` | The pass's existing order/ask and funding protection, shared by its first round and a changed first-work warrant. |
-| 1422 | 8 | `private boolean unhandledAhead(BuildAdvice.Measure m)` | Only an unhandled AHEAD decision may be reweighed; an order or an explained hold keeps its place. |
-| 1435 | 31 | `private void finishPass(Game game, FundingHold protection, boolean changed)` | A later order can lengthen an earlier work's quoted opening and warrant it (SW3, Police m463). |
-
-### THE WIRES WITH THE POWER (PW9-G, 2026-11-28) (lines 1467-2429)
+### THE PASS (lines 862-1473)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1523 | 4 | `static double servedAt(Game game, BuildAdvice.Measure m, Map<BuildingsTemplate, Long> site, BuildAdvice.Ahead p)` | A measure's supply over its demand at p, with these buildings standing as well: infinite where nothing is asked. |
-| 1529 | 11 | `private Map<BuildingsTemplate, Long> building(Game game, BuildAdvice.Measure m)` | A measure's pending capacity less the sites the player is cancelling (REV-PW9-G 7): a cancelled site is left a shell and carries nothing. |
-| 1542 | 18 | `private long wiresCarry(Game game, List<CityNeeds.Need> all, List<BuildAdvice.Measure> kept, BuildAdvice.Suggestion s, long n)` | How many of n of a power suggestion the wires will carry at every month it stands to its date, the wires short of its load ordered first (THE WIRES WITH THE POWER). |
-| 1568 | 222 | **type** `private final class Wires` | One power suggestion's wires, read at each month it would stand (THE WIRES WITH THE POWER): the plants' and the wires' sites read once, each month's figures once. |
-| 1580 | 1 | **type** `private record ReadAt(long count, double month)` _(in AutoBuilder.Wires)_ |  |
-| 1583 | 5 | `private<K, V> Map<K, V> memo()` _(in AutoBuilder.Wires)_ | Bounded memoization only: an evicted date, count or prefix is read again, never omitted. |
-| 1589 | 9 | `Wires(Game game, BuildAdvice.Suggestion s)` _(in AutoBuilder.Wires)_ |  |
-| 1600 | 42 | **type** `private final class Batch` _(in AutoBuilder.Wires)_ | The new units in this actual batch, with the whole batch sharing the queue. |
-| 1605 | 9 | `Batch(long count)` _(in AutoBuilder.Wires.Batch)_ |  |
-| 1615 | 3 | `double unit(long unit)` _(in AutoBuilder.Wires.Batch)_ |  |
-| 1619 | 4 | `double prefix(long unit)` _(in AutoBuilder.Wires.Batch)_ |  |
-| 1624 | 3 | `long openBy(double month)` _(in AutoBuilder.Wires.Batch)_ |  |
-| 1628 | 3 | `long oldOpenBy(double month)` _(in AutoBuilder.Wires.Batch)_ |  |
-| 1632 | 9 | `long combinedOpenBy(double month)` _(in AutoBuilder.Wires.Batch)_ |  |
-| 1643 | 1 | `Batch batch(long count)` _(in AutoBuilder.Wires)_ |  |
-| 1651 | 25 | `Iterable<Double> dates(long m)` _(in AutoBuilder.Wires)_ | The months whose capacity the actual batch can change: an accelerated old prefix as well as new units. |
-| 1677 | 3 | `BuildAdvice.Ahead power(double d)` _(in AutoBuilder.Wires)_ |  |
-| 1681 | 4 | `BuildAdvice.Ahead load(double d)` _(in AutoBuilder.Wires)_ |  |
-| 1686 | 9 | `Map<BuildingsTemplate, Long> at(long n, double d)` _(in AutoBuilder.Wires)_ |  |
-| 1696 | 3 | `Map<BuildingsTemplate, Long> baseline(double d)` _(in AutoBuilder.Wires)_ |  |
-| 1700 | 3 | `Map<BuildingsTemplate, Long> capacity(long n, double d)` _(in AutoBuilder.Wires)_ |  |
-| 1705 | 3 | `boolean exempt(double d)` _(in AutoBuilder.Wires)_ | The independent preceding schedule supplies the exemption; an accelerated old unit cannot exempt itself. |
-| 1709 | 4 | `boolean caused(long n, double d)` _(in AutoBuilder.Wires)_ |  |
-| 1715 | 4 | `Map<BuildingsTemplate, Long> openWith(long m, double d)` _(in AutoBuilder.Wires)_ | The grid's units on site open by month d with m of the plant on the crews (none: the queue as it stands). |
-| 1721 | 1 | `double wires(long m, double d)` _(in AutoBuilder.Wires)_ | The wires' served share at month d with m of the plant on the crews (none: the queue as it stands). |
-| 1724 | 3 | `double[] pair(Map<BuildingsTemplate, Long> open, double d)` _(in AutoBuilder.Wires)_ | The wires' carry and the load asked of them at month d, kW, with these units open: at the date, the grid's plan (supplyDemand()); before it, the month's own season, as the plants read the month's own peak block (Build... |
-| 1729 | 4 | `double carried(Map<BuildingsTemplate, Long> open, double d)` _(in AutoBuilder.Wires)_ | The wires' served share at month d with these units open (pair()). |
-| 1735 | 4 | `boolean bound(long n)` _(in AutoBuilder.Wires)_ | Whether the law binds n at any month: the plants on site short of one. |
-| 1741 | 4 | `boolean shortOfWires(long n)` _(in AutoBuilder.Wires)_ | Whether the wires on site fall short at a month the law binds n: the cue to order them with it. |
-| 1750 | 14 | `boolean allows(long m)` _(in AutoBuilder.Wires)_ | Whether the actual commissioned units of m fit each month's carry. |
-| 1765 | 4 | `long allowedAtMost(long count)` _(in AutoBuilder.Wires)_ |  |
-| 1775 | 14 | `java.util.NavigableMap<Double, Double> relied(long n)` _(in AutoBuilder.Wires)_ | What n of the plant relies on the wires on site for: at each month it stands that the law binds it and the standing wires fall short, the carry, kW, the wires must have then - what the units open by then with n on the... |
-| 1798 | 5 | `private java.util.NavigableMap<Double, Double> wiresReliedFor(Game game, BuildAdvice.Suggestion s, long n)` | What n of a suggestion about to be placed relies on the wires on site for (Wires.relied()): months from now, each with its carry, kW; empty where it is not power's or the law does not bind it. |
-| 1812 | 6 | `private void promiseWires(Game game, java.util.NavigableMap<Double, Double> relied)` | Keeps the carry a placed plant relied on (REV-PW9-G 3 and its second look): each month, from now, where the queue with the plant now on the crews reads the wires carrying it by then. |
-| 1820 | 7 | `private void staircase()` | The promises as a staircase: a month whose carry an earlier month already asks as much of is kept by it (the wires' carry only grows as their units open), and dropped. |
-| 1829 | 9 | `private static double carryWith(Game game, Map<BuildingsTemplate, Long> open)` | The grid's carry, kW, with these of its units open as well as those standing (Substations.carryKw(), as the grid's plan counts it). |
-| 1844 | 3 | `private double carryBy(Game game, double months, BuildingsTemplate additional, long count, double points)` | The grid's carry, kW, `months` from now: the units standing and those on site open by then, as the frontier reads them (WorksValue.openByAfter(): the crews' quote, never before the foreign crews' part, a rushed site a... |
-| 1849 | 15 | `private double monthsToCarry(Game game, double kw, BuildingsTemplate additional, long count, double points)` | The whole months from now by which the grid carries `kw` (carryBy()); infinite where the wires on site never reach it. |
-| 1866 | 1 | `public java.util.SortedSet<Double> wiresDue()` | The wires' promises kept (REV-PW9-G 3): the months, absolute, by which the wires pending plants relied on must carry what they relied on (wiresPromised()). |
-| 1869 | 1 | `public java.util.SortedMap<Double, Double> wiresPromised()` | The wires' promises kept: each month, absolute, with the carry, kW, the wires must reach by then. |
-| 1878 | 3 | `private boolean wiresBind(BuildAdvice.Measure measure)` | Whether the wires' promise binds an order of this measure: one is kept, and the order is power's own, short now or not. |
-| 1886 | 10 | `private double[][] wiresReading(Game game)` | The wires' promises as the queue reads them before an order joins the site (redateWires()): each month's carry by then and, where that is short of the promise already, the whole months to it; null with none kept. |
-| 1908 | 14 | `private void redateWires(Game game, double[][] before)` | The wires' promise moved with the wires: where an order just placed leaves the wires short of a promise's carry by its month - read kept before it (`before`, wiresReading()), or read short already and now reaching it ... |
-| 1932 | 15 | `private boolean wiresDelayed(Game game, BuildAdvice.Suggestion suggestion, long count)` | Whether `count` of a suggestion would leave the wires short of a carry a plant relied on by its month (wiresDue), as the crew guard keeps a lacked measure's quoted first completion (pendingDelay()): the wires the queu... |
-| 1955 | 5 | `private long wiresFinal(Game game, BuildAdvice.Suggestion s, long n)` | The count of a power order the wires allow from its own commissioning, read again once every later cut has had its say (the builders, the payback, the ground and the money): `n` where it is allowed, else the largest c... |
-| 1962 | 5 | `private static double orderPoints(Game game, BuildAdvice.Suggestion s, long count)` | The construction points an order of `count` of a suggestion puts on the crews: its buildings at the points their equipment takes and its works (R1e). |
-| 1968 | 1 | **type** `private record CrewLimit(long count, String service)` |  |
-| 1970 | 3 | `private static String crewWords(BuildAdvice.Measure measure, String service)` |  |
-| 1975 | 3 | `private static String preserved(String service)` | What a crew hold keeps: a measure's quoted first completion, or the opening of the wires a plant was ordered with (WIRES_DUE). |
-| 1979 | 21 | `private CrewLimit crewLimit(Game game, List<BuildAdvice.Measure> kept, BuildAdvice.Measure measure, BuildAdvice.Suggestion sugg...` |  |
-| 2001 | 31 | `private String pendingDelay(Game game, List<BuildAdvice.Measure> kept, BuildAdvice.Measure measure, BuildAdvice.Suggestion sugg...` |  |
-| 2034 | 1 | **type** `private record Refused(BuildAdvice.Suggestion s, Cut cut, long wanted, String line, Payback payback)` | A card the money or the ground could not pay for one of (0.7.101), or none of which would pay back (0.7.104): the suggestion, why, how many it asked for, the inbox's line for it, and the payback weighed for one (null ... |
-| 2051 | 192 | `private void step(Game game, List<CityNeeds.Need> all, List<BuildAdvice.Measure> kept, BuildAdvice.Measure m)` | One measure's order, cut and placed. |
-| 2249 | 9 | `private static String groundWords(Game game, BuildingsTemplate t)` | Why no ground can be had for one (0.7.77; 0.7.101): no bare ground on offer to buy for it - or a city whose buildings already stand on more ground than it owns, where an order on ground of its own could not be placed ... |
-| 2263 | 6 | `boolean placeForTest(Game game, BuildAdvice.Measure m, BuildAdvice.Suggestion s, long n)` | A harness's door to place() (PW3, REV-PW3 #2; PowerPlanCheck 7c): n of a suggestion the pass would take, its ground planned as the pass plans it, placed as the pass places it. |
-| 2279 | 150 | `private boolean place(Game game, BuildAdvice.Measure m, BuildAdvice.Suggestion s, String name, long wanted, long n, Cut cut, Gr...` | Places n of a suggestion, its ground bought first (0.7.77), borrowing what the spendable cash does not cover, and writes it down; false where it could not (the order is then held, and an ask stays open). |
+| 876 | 12 | **type** `public enum Outcome` | What the pass did for one measure. |
+| 890 | 1 | **type** `public enum Cut` | Why a count was cut or an order held: PAYBACK (0.7.104) what pays back over its life, for a building the treasury runs that is not an essential service - BUDGET, what the year's revenue left to run it, until then; DEB... |
+| 901 | 15 | **type** `public record Step(BuildAdvice.Measure measure, Outcome outcome, String building, long wanted, long ordered...` | One measure at the last pass: what it did, and why - and since 0.7.77 the ground its order lacked when it was weighed (landShort, square feet past what was free), the offers it bought for it and their price in local m... |
+| 904 | 4 | `Step(BuildAdvice.Measure measure, Outcome outcome, String building, long wanted, long ordered, Cut cut, double cost, double bor...` _(in AutoBuilder.Step)_ |  |
+| 910 | 5 | `public double landSqFt()` _(in AutoBuilder.Step)_ | The dry ground it bought, in square feet. |
+| 920 | 1 | `public List<String> powerValues()` |  |
+| 927 | 2 | **type** `public record LinkStep(int month, int landmass, BuildAdvice.LinkKind kind, Outcome outcome, String building...` | What the pass did to link an island (AL1): the month, the island's id, how it is linked (BuildAdvice.LinkKind), ORDERED or HELD, the orders' buildings as the log words them, their price (thousands) and the line - the ... |
+| 1014 | 4 | `public static boolean staffedBuilding(BuildingsTemplate t)` | A building the treasury runs: care, death care, a school, the police, the cells - and a transit line, whose crews the treasury pays (0.7.49). |
+| 1025 | 7 | `public static boolean essential(BuildAdvice.Measure m)` | An essential work (HW1): utilities, streets, highways, care of every kind, death care and plots, all schools, police and cells. |
+| 1034 | 3 | `public static boolean paysBackFirst(BuildAdvice.Measure m, BuildingsTemplate t)` | Whether a staffed non-essential work must pay back; the essential floor takes precedence (HW1). |
+| 1050 | 9 | `public static double monthPaid(Game game)` | What a resident pays the city a month (0.7.104, star P2b-3): the city's recurring revenue - its taxes on wages, sales, property, business and industry, its contributions and premiums, its fees and fares, what its util... |
+| 1068 | 7 | `public double paid(Game game)` | What a resident pays the city a month, as the payback reads it (0.7.104): the lesser of this month's (monthPaid()) and its average over the last PAID_MONTHS passes, so a month that swells - a batch of mortgages insure... |
+| 1088 | 19 | `public double costs(Game game, BuildAdvice.Measure m)` | What each resident already costs the city a month (0.7.104, star P2b-3 - A BUILDING THAT HELPS THE CITY GROW ONLY WITH OTHERS): its running spend - all it spends but buildings and land, and but the arrears it paid dow... |
+| 1121 | 4 | `double running(Game game, BuildingsTemplate t)` | A month of running one (BuildAdvice.running(), held at nothing), read once a month: its wages, prices and fares are the month's, and what a pass orders goes on site, not into the network a line's fares are read on - s... |
+| 1127 | 8 | `private void sameMonth(Game game)` | The month the running caches hold: emptied when the game or the month moves. |
+| 1137 | 4 | `double standingRunning(Game game, BuildingsTemplate t)` | running() of one already standing (QN1): the figures it stands with, not a new one's (NewUnit.standing()); held with running()'s month. |
+| 1143 | 3 | `static boolean ownMeasure(BuildAdvice.Measure m, BuildingsTemplate t)` | Whether t is one of the measure's own buildings (0.7.104): a road's or a line's, any of the Infrastructure category's roads and lines; otherwise those that serve it. |
+| 1158 | 14 | `static double[] need(Game game, BuildAdvice.Measure m, Map<BuildingsTemplate, Long> added, BuildAdvice.Ahead at)` | A measure's need and its shortfall, in its own unit, with these buildings standing as well, at `at`'s demand (0.7.104): {need, short}. |
+| 1185 | 21 | `public static double coveredOverLife(Game game, BuildAdvice.Measure m, Map<BuildingsTemplate, Long> site, Map<BuildingsTemplate...` | The residents an order covers, a month on average over its life (0.7.104, star P2b-2): each of its LIFE_YEARS years read at its middle month as the advice reads what an order serves (servedOverLife()) - from its openi... |
+| 1214 | 9 | **type** `public record Payback(double runs, double covered, double paid, double costs, double prevented)` | An order's payback (0.7.104), a month on average over its life at today's prices: what it costs to run (runs: running() for each), the residents it covers (coveredOverLife()), what each pays the city (paid()) and what... |
+| 1215 | 1 | `public Payback(double runs, double covered, double paid, double costs)` _(in AutoBuilder.Payback)_ |  |
+| 1217 | 1 | `public double net()` _(in AutoBuilder.Payback)_ | What the residents it covers pay the city a month past what they already cost it. |
+| 1219 | 1 | `public boolean paysBack()` _(in AutoBuilder.Payback)_ | Whether it pays back: net() at least runs. |
+| 1221 | 1 | `public double share()` _(in AutoBuilder.Payback)_ | net() over runs, nothing under nothing: 1 or more pays back. |
+| 1225 | 9 | `public Payback payback(Game game, BuildAdvice.Measure m, BuildAdvice.Suggestion s, long n)` | n of a suggestion's building, weighed for its payback at the demand its count is sized to (its ahead()). |
+| 1236 | 1 | `public List<Step> steps()` | The last pass, a step a measure (not saved: a harness reads it the month it is made). |
+| 1239 | 1 | `public List<LinkStep> linkSteps()` | The island links the last pass ordered or held (AL1), a LinkStep each; empty where nothing is short of ground or nothing is unlinked. |
+| 1242 | 1 | `public boolean groundShort()` | Whether the last pass met an order short of ground (AL1): what sets the island links going. |
+| 1248 | 36 | `public Map<BuildingsTemplate, Long> pendingCapacity(Game game, BuildAdvice.Measure m)` | Pending capacity stops covering an operating shortage after its original quote expires. |
+| 1293 | 4 | `public double promisedMonths(Game game, BuildAdvice.Measure m)` | The months until a measure's pending first completion is due (HW1's saved promise), from this month; NaN with none. |
+| 1298 | 15 | `private void rememberPending(Game game, BuildAdvice.Measure m, boolean newOrder)` |  |
+| 1318 | 47 | `public void pass(Game game)` | The month's pass (see the header): nothing while it is off. |
+| 1367 | 31 | `private void releaseLowerAsks(Game game, List<CityNeeds.Need> all, List<BuildAdvice.Measure> kept)` | The pass's existing proceeds-release rule, also needed when a later queue warrants an earlier shortage. |
+| 1400 | 1 | **type** `private record FundingHold(BuildAdvice.Measure work, Cut cut)` | Cash reserved for an unfunded current shortage during this pass; no new saved state. |
+| 1403 | 24 | `private FundingHold orderKeptMeasure(Game game, List<CityNeeds.Need> all, List<BuildAdvice.Measure> kept, BuildAdvice.Measure m...` | The pass's existing order/ask and funding protection, shared by its first round and a changed first-work warrant. |
+| 1429 | 8 | `private boolean unhandledAhead(BuildAdvice.Measure m)` | Only an unhandled AHEAD decision may be reweighed; an order or an explained hold keeps its place. |
+| 1442 | 31 | `private void finishPass(Game game, FundingHold protection, boolean changed)` | A later order can lengthen an earlier work's quoted opening and warrant it (SW3, Police m463). |
 
-### THE ISLAND LINKS (AL1, 2026-11-09) (lines 2430-2629)
+### THE WIRES WITH THE POWER (PW9-G, 2026-11-28) (lines 1474-2436)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2451 | 118 | `void link(Game game)` | The island link the pass would order, placed (AL1); a hold or an order is a LinkStep and, held, a line in the inbox. |
-| 2574 | 4 | `private void holdLink(Game game, BuildAdvice.Link l, String building, String line)` | A hold of an island link: one line in the inbox, and a LinkStep. |
-| 2580 | 5 | `private static String orderName(BuildAdvice.Link l, BuildAdvice.LinkOrder o)` | One order of a link by name: "Road Bridge", or "Bulk Berth on Island 2" for a terminal on the island and "Bulk Berth on linked ground" for the one the rule places. |
-| 2587 | 5 | `private static String linkWords(BuildAdvice.Link l)` | A link's orders as the log words them: "1 Road Bridge", "1 Bulk Berth on Island 2 and 1 Bulk Berth on linked ground". |
-| 2594 | 6 | `private static String linkReason(Game game, Landmasses lms, BuildAdvice.Link l)` | Why this link and not another, for the log: the crossing a bridge is surveyed over, or the terminals that stand in for one. |
-| 2602 | 3 | `private static String refusedName(BuildAdvice.Suggestion s)` | A refused card's building as its words name it: its own name, or the gravel roads a paving paves. |
-| 2607 | 3 | `private static String money(double thousands)` | Thousands of local money as the decision log writes them ("$1.2M"). |
-| 2618 | 11 | `private static String boughtWords(BuildAdvice.Measure m, String name, long n, List<LandParcel> got, double landCost, double lan...` | The inbox's line for ground bought (0.7.77): which offers, how much and at what price, the order it was for and what that order lacked - and which of the shortcut's rules picked it: one bare offer covering the shortfa... |
+| 1530 | 4 | `static double servedAt(Game game, BuildAdvice.Measure m, Map<BuildingsTemplate, Long> site, BuildAdvice.Ahead p)` | A measure's supply over its demand at p, with these buildings standing as well: infinite where nothing is asked. |
+| 1536 | 11 | `private Map<BuildingsTemplate, Long> building(Game game, BuildAdvice.Measure m)` | A measure's pending capacity less the sites the player is cancelling (REV-PW9-G 7): a cancelled site is left a shell and carries nothing. |
+| 1549 | 18 | `private long wiresCarry(Game game, List<CityNeeds.Need> all, List<BuildAdvice.Measure> kept, BuildAdvice.Suggestion s, long n)` | How many of n of a power suggestion the wires will carry at every month it stands to its date, the wires short of its load ordered first (THE WIRES WITH THE POWER). |
+| 1575 | 222 | **type** `private final class Wires` | One power suggestion's wires, read at each month it would stand (THE WIRES WITH THE POWER): the plants' and the wires' sites read once, each month's figures once. |
+| 1587 | 1 | **type** `private record ReadAt(long count, double month)` _(in AutoBuilder.Wires)_ |  |
+| 1590 | 5 | `private<K, V> Map<K, V> memo()` _(in AutoBuilder.Wires)_ | Bounded memoization only: an evicted date, count or prefix is read again, never omitted. |
+| 1596 | 9 | `Wires(Game game, BuildAdvice.Suggestion s)` _(in AutoBuilder.Wires)_ |  |
+| 1607 | 42 | **type** `private final class Batch` _(in AutoBuilder.Wires)_ | The new units in this actual batch, with the whole batch sharing the queue. |
+| 1612 | 9 | `Batch(long count)` _(in AutoBuilder.Wires.Batch)_ |  |
+| 1622 | 3 | `double unit(long unit)` _(in AutoBuilder.Wires.Batch)_ |  |
+| 1626 | 4 | `double prefix(long unit)` _(in AutoBuilder.Wires.Batch)_ |  |
+| 1631 | 3 | `long openBy(double month)` _(in AutoBuilder.Wires.Batch)_ |  |
+| 1635 | 3 | `long oldOpenBy(double month)` _(in AutoBuilder.Wires.Batch)_ |  |
+| 1639 | 9 | `long combinedOpenBy(double month)` _(in AutoBuilder.Wires.Batch)_ |  |
+| 1650 | 1 | `Batch batch(long count)` _(in AutoBuilder.Wires)_ |  |
+| 1658 | 25 | `Iterable<Double> dates(long m)` _(in AutoBuilder.Wires)_ | The months whose capacity the actual batch can change: an accelerated old prefix as well as new units. |
+| 1684 | 3 | `BuildAdvice.Ahead power(double d)` _(in AutoBuilder.Wires)_ |  |
+| 1688 | 4 | `BuildAdvice.Ahead load(double d)` _(in AutoBuilder.Wires)_ |  |
+| 1693 | 9 | `Map<BuildingsTemplate, Long> at(long n, double d)` _(in AutoBuilder.Wires)_ |  |
+| 1703 | 3 | `Map<BuildingsTemplate, Long> baseline(double d)` _(in AutoBuilder.Wires)_ |  |
+| 1707 | 3 | `Map<BuildingsTemplate, Long> capacity(long n, double d)` _(in AutoBuilder.Wires)_ |  |
+| 1712 | 3 | `boolean exempt(double d)` _(in AutoBuilder.Wires)_ | The independent preceding schedule supplies the exemption; an accelerated old unit cannot exempt itself. |
+| 1716 | 4 | `boolean caused(long n, double d)` _(in AutoBuilder.Wires)_ |  |
+| 1722 | 4 | `Map<BuildingsTemplate, Long> openWith(long m, double d)` _(in AutoBuilder.Wires)_ | The grid's units on site open by month d with m of the plant on the crews (none: the queue as it stands). |
+| 1728 | 1 | `double wires(long m, double d)` _(in AutoBuilder.Wires)_ | The wires' served share at month d with m of the plant on the crews (none: the queue as it stands). |
+| 1731 | 3 | `double[] pair(Map<BuildingsTemplate, Long> open, double d)` _(in AutoBuilder.Wires)_ | The wires' carry and the load asked of them at month d, kW, with these units open: at the date, the grid's plan (supplyDemand()); before it, the month's own season, as the plants read the month's own peak block (Build... |
+| 1736 | 4 | `double carried(Map<BuildingsTemplate, Long> open, double d)` _(in AutoBuilder.Wires)_ | The wires' served share at month d with these units open (pair()). |
+| 1742 | 4 | `boolean bound(long n)` _(in AutoBuilder.Wires)_ | Whether the law binds n at any month: the plants on site short of one. |
+| 1748 | 4 | `boolean shortOfWires(long n)` _(in AutoBuilder.Wires)_ | Whether the wires on site fall short at a month the law binds n: the cue to order them with it. |
+| 1757 | 14 | `boolean allows(long m)` _(in AutoBuilder.Wires)_ | Whether the actual commissioned units of m fit each month's carry. |
+| 1772 | 4 | `long allowedAtMost(long count)` _(in AutoBuilder.Wires)_ |  |
+| 1782 | 14 | `java.util.NavigableMap<Double, Double> relied(long n)` _(in AutoBuilder.Wires)_ | What n of the plant relies on the wires on site for: at each month it stands that the law binds it and the standing wires fall short, the carry, kW, the wires must have then - what the units open by then with n on the... |
+| 1805 | 5 | `private java.util.NavigableMap<Double, Double> wiresReliedFor(Game game, BuildAdvice.Suggestion s, long n)` | What n of a suggestion about to be placed relies on the wires on site for (Wires.relied()): months from now, each with its carry, kW; empty where it is not power's or the law does not bind it. |
+| 1819 | 6 | `private void promiseWires(Game game, java.util.NavigableMap<Double, Double> relied)` | Keeps the carry a placed plant relied on (REV-PW9-G 3 and its second look): each month, from now, where the queue with the plant now on the crews reads the wires carrying it by then. |
+| 1827 | 7 | `private void staircase()` | The promises as a staircase: a month whose carry an earlier month already asks as much of is kept by it (the wires' carry only grows as their units open), and dropped. |
+| 1836 | 9 | `private static double carryWith(Game game, Map<BuildingsTemplate, Long> open)` | The grid's carry, kW, with these of its units open as well as those standing (Substations.carryKw(), as the grid's plan counts it). |
+| 1851 | 3 | `private double carryBy(Game game, double months, BuildingsTemplate additional, long count, double points)` | The grid's carry, kW, `months` from now: the units standing and those on site open by then, as the frontier reads them (WorksValue.openByAfter(): the crews' quote, never before the foreign crews' part, a rushed site a... |
+| 1856 | 15 | `private double monthsToCarry(Game game, double kw, BuildingsTemplate additional, long count, double points)` | The whole months from now by which the grid carries `kw` (carryBy()); infinite where the wires on site never reach it. |
+| 1873 | 1 | `public java.util.SortedSet<Double> wiresDue()` | The wires' promises kept (REV-PW9-G 3): the months, absolute, by which the wires pending plants relied on must carry what they relied on (wiresPromised()). |
+| 1876 | 1 | `public java.util.SortedMap<Double, Double> wiresPromised()` | The wires' promises kept: each month, absolute, with the carry, kW, the wires must reach by then. |
+| 1885 | 3 | `private boolean wiresBind(BuildAdvice.Measure measure)` | Whether the wires' promise binds an order of this measure: one is kept, and the order is power's own, short now or not. |
+| 1893 | 10 | `private double[][] wiresReading(Game game)` | The wires' promises as the queue reads them before an order joins the site (redateWires()): each month's carry by then and, where that is short of the promise already, the whole months to it; null with none kept. |
+| 1915 | 14 | `private void redateWires(Game game, double[][] before)` | The wires' promise moved with the wires: where an order just placed leaves the wires short of a promise's carry by its month - read kept before it (`before`, wiresReading()), or read short already and now reaching it ... |
+| 1939 | 15 | `private boolean wiresDelayed(Game game, BuildAdvice.Suggestion suggestion, long count)` | Whether `count` of a suggestion would leave the wires short of a carry a plant relied on by its month (wiresDue), as the crew guard keeps a lacked measure's quoted first completion (pendingDelay()): the wires the queu... |
+| 1962 | 5 | `private long wiresFinal(Game game, BuildAdvice.Suggestion s, long n)` | The count of a power order the wires allow from its own commissioning, read again once every later cut has had its say (the builders, the payback, the ground and the money): `n` where it is allowed, else the largest c... |
+| 1969 | 5 | `private static double orderPoints(Game game, BuildAdvice.Suggestion s, long count)` | The construction points an order of `count` of a suggestion puts on the crews: its buildings at the points their equipment takes and its works (R1e). |
+| 1975 | 1 | **type** `private record CrewLimit(long count, String service)` |  |
+| 1977 | 3 | `private static String crewWords(BuildAdvice.Measure measure, String service)` |  |
+| 1982 | 3 | `private static String preserved(String service)` | What a crew hold keeps: a measure's quoted first completion, or the opening of the wires a plant was ordered with (WIRES_DUE). |
+| 1986 | 21 | `private CrewLimit crewLimit(Game game, List<BuildAdvice.Measure> kept, BuildAdvice.Measure measure, BuildAdvice.Suggestion sugg...` |  |
+| 2008 | 31 | `private String pendingDelay(Game game, List<BuildAdvice.Measure> kept, BuildAdvice.Measure measure, BuildAdvice.Suggestion sugg...` |  |
+| 2041 | 1 | **type** `private record Refused(BuildAdvice.Suggestion s, Cut cut, long wanted, String line, Payback payback)` | A card the money or the ground could not pay for one of (0.7.101), or none of which would pay back (0.7.104): the suggestion, why, how many it asked for, the inbox's line for it, and the payback weighed for one (null ... |
+| 2058 | 192 | `private void step(Game game, List<CityNeeds.Need> all, List<BuildAdvice.Measure> kept, BuildAdvice.Measure m)` | One measure's order, cut and placed. |
+| 2256 | 9 | `private static String groundWords(Game game, BuildingsTemplate t)` | Why no ground can be had for one (0.7.77; 0.7.101): no bare ground on offer to buy for it - or a city whose buildings already stand on more ground than it owns, where an order on ground of its own could not be placed ... |
+| 2270 | 6 | `boolean placeForTest(Game game, BuildAdvice.Measure m, BuildAdvice.Suggestion s, long n)` | A harness's door to place() (PW3, REV-PW3 #2; PowerPlanCheck 7c): n of a suggestion the pass would take, its ground planned as the pass plans it, placed as the pass places it. |
+| 2286 | 150 | `private boolean place(Game game, BuildAdvice.Measure m, BuildAdvice.Suggestion s, String name, long wanted, long n, Cut cut, Gr...` | Places n of a suggestion, its ground bought first (0.7.77), borrowing what the spendable cash does not cover, and writes it down; false where it could not (the order is then held, and an ask stays open). |
 
-### THE GROUND ITS ORDERS NEED (0.7.77, batch N5) (lines 2630-2926)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2672 | 14 | **type** `public record Ground(List<LandParcel> offers, double cash, boolean covers, double more)` | The ground an order lacks, as the offers it would buy for it in turn, the cash that takes, and whether one offer covers it all; `more` the dry ground past those offers it buys offer by offer as each purchase lists the... |
-| 2677 | 1 | `public Ground(List<LandParcel> offers, double cash, boolean covers)` _(in AutoBuilder.Ground)_ | Ground planned from the listing alone, nothing past it. |
-| 2680 | 5 | `public double sqFt()` _(in AutoBuilder.Ground)_ | Their dry ground, in square feet. |
-| 2688 | 6 | `public static Ground groundFor(Game game, BuildingsTemplate t, long n)` | The ground n of a building lack past what is free, as groundFor() plans it: NONE when it fits, null when no bare ground on offer covers it - or (0.7.101) when the city's buildings already stand on more ground than it ... |
-| 2708 | 21 | `static List<LandParcel> assembled(Game game, double lack, List<LandParcel> listed)` | The offers an order buys for `lack` square feet of ground, in the order it buys them (PW3, REV-PW3 #1, #2): the planned listing's offers first, then - while what is held does not cover the lack - the offer shortcutOff... |
-| 2737 | 32 | `static Ground groundFor(Game game, double lack, Set<Integer> alreadyTaken)` | The same whole-parcel selection for a projected shortage, omitting already bought offers. |
-| 2771 | 3 | `private static double linkedSqFt(LandParcel o)` | An offer's dry ground that is room for the order, square feet: its whole dry ground (getSizeSqFt()) less what of it is on a landmass the city has not linked (ET5; LandParcel.getUnlinkedDryKm2()); the whole of it for a... |
-| 2788 | 4 | `public static double lacks(Game game, BuildingsTemplate t, long n)` | The ground n of a building lack, in square feet: what they need past what is free (0.7.101) - only the order's own ground. |
-| 2794 | 5 | `static double freeGround(Game game, BuildingsTemplate t)` | The ground the city may build one of these on without buying (RG1): free for anyone, and for a Wind or Solar Farm what the farmland reserve holds too while one stands (LandManager.reserveKeyOf()). |
-| 2801 | 4 | `public static double overFull(Game game)` | How much more ground the city's buildings stand on than it owns, in square feet (0.7.101): 0 for a city within its ground. |
-| 2814 | 3 | `public static LandParcel shortcutOffer(Game game, double lackSqFt, Set<Integer> taken)` | The offer Build's land shortcut would buy for `lackSqFt` of dry ground, the offers in `taken` passed over, bare ground only: the cheapest whose dry ground covers it, the nearer on a tie (Game.bestOffer()'s shortfall r... |
-| 2819 | 20 | `static LandParcel shortcutOffer(LandMarket market, double lackSqFt, Set<Integer> taken)` | ...on any office: the city's own, or a rehearsal's copy of it (assembled()). |
-| 2841 | 4 | `static double wait(Game game, BuildAdvice.Suggestion s, long n)` | An order's wait for n: a paving's on the Paved Road site, a building's in the queue (a sea terminal's quoted on the landmass the rule gives it, as buildStack() is asked, ET5). |
-| 2847 | 4 | `static double total(Game game, BuildAdvice.Suggestion s, long n)` | What n of the order costs: Game.quoteBuildOn() by the rule (ET5; Game.quoteBuild() for everything but a sea terminal), or Game.quotePave() for a paving. |
-| 2852 | 5 | `private void hold(BuildAdvice.Measure m, BuildAdvice.Suggestion s, Cut cut, long wanted, String line, Payback pb)` |  |
-| 2862 | 5 | `public static String gdpShare(double share)` | A share of GDP as the card writes it: "262%", "7%", "0%", and a place under a tenth: "0.4%", "7.2%". |
-| 2869 | 3 | `private String debtWords(Game game, BuildAdvice.Suggestion s, Ground ground)` | Why the money pays for none: one more and (0.7.77) the ground it lacks - over the limit, or a bond that would cross it (0.7.81). |
-| 2874 | 25 | `private String debtWords(Game game, java.util.function.DoubleSupplier price, String what, Ground ground)` | ...for an order that is not a suggestion's (AL1: an island's link): its price, asked only where the words need it, and what it is called ("one", "the link"). |
-| 2901 | 6 | `private String firstWords(Game game, BuildAdvice.Suggestion s, Ground ground)` | Why the cash pays for no first of a kind (0.7.101): built from the cash alone, and the cash over a month's tax short of one and its ground. |
-| 2917 | 9 | `static String paybackWords(Payback p)` | Why one would not pay back (0.7.104), with its figure: what each of the residents it would cover pays the city a month and what each already costs it, on average over its life, and what that leaves against its running... |
-
-### WHY NOTHING IS ORDERED (SW1, 2026-11-30) (lines 2927-3040)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2944 | 6 | `static Map<BuildingsTemplate, Long> awaited(BuildAdvice.Measure m, Map<BuildingsTemplate, Long> site)` | The works of a measure's site its line names: those its first opening is read from (BuildAdvice.waitsFor(); the highways' site map holds the streets too). |
-| 2955 | 16 | `static String onSiteWords(Game game, BuildAdvice.Measure m, Map<BuildingsTemplate, Long> site)` | What is said of a measure short of its margin that the works on site are to cover (SW1): the works, and when the first of them opens (BuildAdvice.firstCompletion(), the builders' own quote, as HW1's promise is made). |
-| 2976 | 29 | `static String nothingWords(Game game, BuildAdvice.Measure m)` | Why nothing is ordered for a measure short of its margin that nothing on site covers (SW1): water past the fresh water the city owns, with no sea or none it can treat; posts nobody is there to fill; no building that m... |
-| 3007 | 6 | `private static boolean freshSpent(Game game)` | Whether the fresh water the city owns is all treated (SW1): what is left under the limit is no more than the least a known fresh works draws itself, so one more would add nothing. |
-| 3014 | 12 | `static String cutWords(Cut cut, long wanted, long n)` |  |
-| 3028 | 12 | `public static String reading(Game game, BuildAdvice.Measure m, Map<BuildingsTemplate, Long> added)` | A measure's figure as the Build tab reads it: served for a served gauge, its own reading for the rest. |
-
-### THE CAP AND THE OPEN ASKS (CD2, slice 6; D28 and D30) (lines 3041-3522)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3112 | 1 | `public Auction.Cap getCap()` | The builder's own cap. |
-| 3115 | 7 | `public void setCap(Auction.Cap cap, DecisionLog decisions)` | The cap, as the panel's chips set it; the change is a decision. |
-| 3131 | 28 | **type** `public static final class OpenAsk` | One order whose bond sold short and which waits for its money (D30): the measure by its label, the building by its name and template id (-1 and paving for the gravel roads' paving), how many, what the order costs with... |
-| 3142 | 1 | `public OpenAsk()` _(in AutoBuilder.OpenAsk)_ |  |
-| 3144 | 1 | `public String measure()` _(in AutoBuilder.OpenAsk)_ |  |
-| 3145 | 1 | `public String building()` _(in AutoBuilder.OpenAsk)_ |  |
-| 3146 | 1 | `public boolean paving()` _(in AutoBuilder.OpenAsk)_ |  |
-| 3147 | 1 | `public long count()` _(in AutoBuilder.OpenAsk)_ |  |
-| 3149 | 1 | `public double cost()` _(in AutoBuilder.OpenAsk)_ | What the order costs, its ground with it, as last priced. |
-| 3151 | 1 | `public double raised()` _(in AutoBuilder.OpenAsk)_ | What its bond sales have raised for it. |
-| 3153 | 1 | `public double toRaise()` _(in AutoBuilder.OpenAsk)_ | What is still to raise. |
-| 3155 | 1 | `public int monthOpened()` _(in AutoBuilder.OpenAsk)_ | The month it opened in. |
-| 3157 | 1 | `public int monthsOpen(int now)` _(in AutoBuilder.OpenAsk)_ | How many months it has been open at `now`. |
-| 3167 | 1 | `public List<OpenAsk> asks()` | The open asks, for the panel: the order, what is raised, what is to raise, the months open. |
-| 3170 | 1 | `public List<String> asked()` | What the last pass did with the asks, a line an event; empty when nothing happened. |
-| 3173 | 4 | `OpenAsk askFor(BuildAdvice.Measure m)` | The ask open for a measure, or null. |
-| 3179 | 4 | `private boolean askOpenFor(String label)` | Whether an ask is open for the measure of this label. |
-| 3193 | 3 | `double held(Game game, OpenAsk own)` | What the treasury holds for one ask's order right now: its own proceeds as far as the cash still holds them, the reserve not taken out of them, and the cash over the reserve beside every ask's proceeds (spendableFor()... |
-| 3198 | 5 | `public double askedRaised()` | Everything open asks have raised: the money the builder holds for their orders. |
-| 3209 | 5 | `public boolean withdraw(int index, DecisionLog decisions)` | The player withdraws an ask (the panel's button): what was raised stays in the treasury, and the log says so. |
-| 3216 | 3 | `public boolean withdraw(int index)` | ...with no decision recorded. |
-| 3221 | 1 | `private void withdrawAsk(OpenAsk a, String why, DecisionLog decisions)` | Takes an ask off the books and says why; what it raised is the treasury's. |
-| 3224 | 10 | `private void withdrawAsk(OpenAsk a, String why, DecisionLog decisions, boolean decided)` | ...its money written in the city's own by the log that is the city's (DecisionLog.amount()), and the withdrawal a decision of its own where it is one. |
-| 3236 | 1 | **type** `private record Askable(BuildAdvice.Suggestion s, String name, double cost, double gap, DebtQuote quote)` | A card the money refused because its bond came up short at the builder's cap: the card, its words, what one costs with its ground, the gap past the spendable cash, and the short quote. |
-| 3239 | 9 | `private Askable askableFor(Game game, BuildAdvice.Suggestion s, String name, Ground one)` | The ask for one of a card, if its bond for the gap comes up short at the cap and the sale itself would stay within the limit; null where something else refused it. |
-| 3250 | 1 | **type** `private record Sold(DebtQuote quote, double raised)` | What an offer of the bond raised, and the quote it was. |
-| 3253 | 13 | `private Sold sell(Game game, OpenAsk ask, double need)` | Offers `need` of cash on the bond at the builder's cap and books what sells, for an ask: the money raised is the ask's. |
-| 3268 | 8 | `private void noteSale(Game game, DebtQuote q, double raisedCash, double heldOpen)` | A bond the builder sold, entered for the time skip's report (TimeSkipReport.AutoSale). |
-| 3278 | 17 | `private String askWords(OpenAsk a, DebtQuote q, double held)` | Where an ask stands, for the inbox and the card: its bond, what is raised and what is to raise. |
-| 3301 | 20 | `private boolean openAsk(Game game, BuildAdvice.Measure m, Askable a)` | Opens the ask for a card (D30): sells the bond for what it will sell, keeps the money for the order, and holds the measure on it. |
-| 3323 | 12 | `private BuildAdvice.Suggestion cardFor(Game game, List<CityNeeds.Need> all, BuildAdvice.Measure m, OpenAsk a)` | The advice's card for an ask's building, walking the ranking as the pass walks it; null where the advice no longer ranks it. |
-| 3345 | 112 | `private void reoffer(Game game, List<CityNeeds.Need> all, List<BuildAdvice.Measure> kept, OpenAsk a)` | An open ask, in the month's need-ranked pass (D30): still the advice's order? |
-| 3474 | 3 | `private boolean covered(Game game, OpenAsk a)` | Whether an ask's order is paid for (OA1): its bond's proceeds, or what the treasury holds for it beside them where that is more (funded()), at least the order's cost as priced now, and the treasury able to pay it toda... |
-| 3484 | 3 | `private double funded(Game game, OpenAsk a)` | What an ask's order is paid from (OA1): its bond's proceeds, which are the works's whether or not the month's bills have drawn the cash under them, or what the treasury holds for it (held(): the proceeds still in the ... |
-| 3494 | 3 | `private static boolean payable(Game game, double total)` | Whether the treasury can pay `total` today: its cash and, past it, what the central bank still advances (Game.discretionaryRoom()). |
-| 3515 | 3 | `private double stillToRaise(Game game, OpenAsk a)` | What an ask has still to raise: its order's cost less its proceeds, or less what the treasury holds for it where that is more (funded()). |
-| 3519 | 3 | `private double stillToRaise(Game game, OpenAsk a, double cost)` |  |
-
-### THE SAVE (lines 3523-3700)
+### THE ISLAND LINKS (AL1, 2026-11-09) (lines 2437-2636)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3528 | 36 | **type** `public static final class State` | What is saved, under one key (DataSave.autoBuild). |
-| 3565 | 30 | `public State toState()` |  |
-| 3596 | 13 | `private static OpenAsk copyOf(OpenAsk a)` |  |
-| 3611 | 13 | `public void redenominate(double scale)` | Every figure it keeps in money, in the new unit (Game, THE CURRENCY REFORM): the open asks', and (PT1-M3) the payback holds'. |
-| 3626 | 74 | `public void restore(State s)` | Puts a saved state back; null - a save from before 0.7.73 - is off, at the defaults, with nothing done; one from 0.7.73 to 0.7.80 keeps its switch and margin and reads the default limit, "Build from cash anyway" off; ... |
+| 2458 | 118 | `void link(Game game)` | The island link the pass would order, placed (AL1); a hold or an order is a LinkStep and, held, a line in the inbox. |
+| 2581 | 4 | `private void holdLink(Game game, BuildAdvice.Link l, String building, String line)` | A hold of an island link: one line in the inbox, and a LinkStep. |
+| 2587 | 5 | `private static String orderName(BuildAdvice.Link l, BuildAdvice.LinkOrder o)` | One order of a link by name: "Road Bridge", or "Bulk Berth on Island 2" for a terminal on the island and "Bulk Berth on linked ground" for the one the rule places. |
+| 2594 | 5 | `private static String linkWords(BuildAdvice.Link l)` | A link's orders as the log words them: "1 Road Bridge", "1 Bulk Berth on Island 2 and 1 Bulk Berth on linked ground". |
+| 2601 | 6 | `private static String linkReason(Game game, Landmasses lms, BuildAdvice.Link l)` | Why this link and not another, for the log: the crossing a bridge is surveyed over, or the terminals that stand in for one. |
+| 2609 | 3 | `private static String refusedName(BuildAdvice.Suggestion s)` | A refused card's building as its words name it: its own name, or the gravel roads a paving paves. |
+| 2614 | 3 | `private static String money(double thousands)` | Thousands of local money as the decision log writes them ("$1.2M"). |
+| 2625 | 11 | `private static String boughtWords(BuildAdvice.Measure m, String name, long n, List<LandParcel> got, double landCost, double lan...` | The inbox's line for ground bought (0.7.77): which offers, how much and at what price, the order it was for and what that order lacked - and which of the shortcut's rules picked it: one bare offer covering the shortfa... |
+
+### THE GROUND ITS ORDERS NEED (0.7.77, batch N5) (lines 2637-2933)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2679 | 14 | **type** `public record Ground(List<LandParcel> offers, double cash, boolean covers, double more)` | The ground an order lacks, as the offers it would buy for it in turn, the cash that takes, and whether one offer covers it all; `more` the dry ground past those offers it buys offer by offer as each purchase lists the... |
+| 2684 | 1 | `public Ground(List<LandParcel> offers, double cash, boolean covers)` _(in AutoBuilder.Ground)_ | Ground planned from the listing alone, nothing past it. |
+| 2687 | 5 | `public double sqFt()` _(in AutoBuilder.Ground)_ | Their dry ground, in square feet. |
+| 2695 | 6 | `public static Ground groundFor(Game game, BuildingsTemplate t, long n)` | The ground n of a building lack past what is free, as groundFor() plans it: NONE when it fits, null when no bare ground on offer covers it - or (0.7.101) when the city's buildings already stand on more ground than it ... |
+| 2715 | 21 | `static List<LandParcel> assembled(Game game, double lack, List<LandParcel> listed)` | The offers an order buys for `lack` square feet of ground, in the order it buys them (PW3, REV-PW3 #1, #2): the planned listing's offers first, then - while what is held does not cover the lack - the offer shortcutOff... |
+| 2744 | 32 | `static Ground groundFor(Game game, double lack, Set<Integer> alreadyTaken)` | The same whole-parcel selection for a projected shortage, omitting already bought offers. |
+| 2778 | 3 | `private static double linkedSqFt(LandParcel o)` | An offer's dry ground that is room for the order, square feet: its whole dry ground (getSizeSqFt()) less what of it is on a landmass the city has not linked (ET5; LandParcel.getUnlinkedDryKm2()); the whole of it for a... |
+| 2795 | 4 | `public static double lacks(Game game, BuildingsTemplate t, long n)` | The ground n of a building lack, in square feet: what they need past what is free (0.7.101) - only the order's own ground. |
+| 2801 | 5 | `static double freeGround(Game game, BuildingsTemplate t)` | The ground the city may build one of these on without buying (RG1): free for anyone, and for a Wind or Solar Farm what the farmland reserve holds too while one stands (LandManager.reserveKeyOf()). |
+| 2808 | 4 | `public static double overFull(Game game)` | How much more ground the city's buildings stand on than it owns, in square feet (0.7.101): 0 for a city within its ground. |
+| 2821 | 3 | `public static LandParcel shortcutOffer(Game game, double lackSqFt, Set<Integer> taken)` | The offer Build's land shortcut would buy for `lackSqFt` of dry ground, the offers in `taken` passed over, bare ground only: the cheapest whose dry ground covers it, the nearer on a tie (Game.bestOffer()'s shortfall r... |
+| 2826 | 20 | `static LandParcel shortcutOffer(LandMarket market, double lackSqFt, Set<Integer> taken)` | ...on any office: the city's own, or a rehearsal's copy of it (assembled()). |
+| 2848 | 4 | `static double wait(Game game, BuildAdvice.Suggestion s, long n)` | An order's wait for n: a paving's on the Paved Road site, a building's in the queue (a sea terminal's quoted on the landmass the rule gives it, as buildStack() is asked, ET5). |
+| 2854 | 4 | `static double total(Game game, BuildAdvice.Suggestion s, long n)` | What n of the order costs: Game.quoteBuildOn() by the rule (ET5; Game.quoteBuild() for everything but a sea terminal), or Game.quotePave() for a paving. |
+| 2859 | 5 | `private void hold(BuildAdvice.Measure m, BuildAdvice.Suggestion s, Cut cut, long wanted, String line, Payback pb)` |  |
+| 2869 | 5 | `public static String gdpShare(double share)` | A share of GDP as the card writes it: "262%", "7%", "0%", and a place under a tenth: "0.4%", "7.2%". |
+| 2876 | 3 | `private String debtWords(Game game, BuildAdvice.Suggestion s, Ground ground)` | Why the money pays for none: one more and (0.7.77) the ground it lacks - over the limit, or a bond that would cross it (0.7.81). |
+| 2881 | 25 | `private String debtWords(Game game, java.util.function.DoubleSupplier price, String what, Ground ground)` | ...for an order that is not a suggestion's (AL1: an island's link): its price, asked only where the words need it, and what it is called ("one", "the link"). |
+| 2908 | 6 | `private String firstWords(Game game, BuildAdvice.Suggestion s, Ground ground)` | Why the cash pays for no first of a kind (0.7.101): built from the cash alone, and the cash over a month's tax short of one and its ground. |
+| 2924 | 9 | `static String paybackWords(Payback p)` | Why one would not pay back (0.7.104), with its figure: what each of the residents it would cover pays the city a month and what each already costs it, on average over its life, and what that leaves against its running... |
+
+### WHY NOTHING IS ORDERED (SW1, 2026-11-30) (lines 2934-3047)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2951 | 6 | `static Map<BuildingsTemplate, Long> awaited(BuildAdvice.Measure m, Map<BuildingsTemplate, Long> site)` | The works of a measure's site its line names: those its first opening is read from (BuildAdvice.waitsFor(); the highways' site map holds the streets too). |
+| 2962 | 16 | `static String onSiteWords(Game game, BuildAdvice.Measure m, Map<BuildingsTemplate, Long> site)` | What is said of a measure short of its margin that the works on site are to cover (SW1): the works, and when the first of them opens (BuildAdvice.firstCompletion(), the builders' own quote, as HW1's promise is made). |
+| 2983 | 29 | `static String nothingWords(Game game, BuildAdvice.Measure m)` | Why nothing is ordered for a measure short of its margin that nothing on site covers (SW1): water past the fresh water the city owns, with no sea or none it can treat; posts nobody is there to fill; no building that m... |
+| 3014 | 6 | `private static boolean freshSpent(Game game)` | Whether the fresh water the city owns is all treated (SW1): what is left under the limit is no more than the least a known fresh works draws itself, so one more would add nothing. |
+| 3021 | 12 | `static String cutWords(Cut cut, long wanted, long n)` |  |
+| 3035 | 12 | `public static String reading(Game game, BuildAdvice.Measure m, Map<BuildingsTemplate, Long> added)` | A measure's figure as the Build tab reads it: served for a served gauge, its own reading for the rest. |
+
+### THE CAP AND THE OPEN ASKS (CD2, slice 6; D28 and D30) (lines 3048-3529)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3119 | 1 | `public Auction.Cap getCap()` | The builder's own cap. |
+| 3122 | 7 | `public void setCap(Auction.Cap cap, DecisionLog decisions)` | The cap, as the panel's chips set it; the change is a decision. |
+| 3138 | 28 | **type** `public static final class OpenAsk` | One order whose bond sold short and which waits for its money (D30): the measure by its label, the building by its name and template id (-1 and paving for the gravel roads' paving), how many, what the order costs with... |
+| 3149 | 1 | `public OpenAsk()` _(in AutoBuilder.OpenAsk)_ |  |
+| 3151 | 1 | `public String measure()` _(in AutoBuilder.OpenAsk)_ |  |
+| 3152 | 1 | `public String building()` _(in AutoBuilder.OpenAsk)_ |  |
+| 3153 | 1 | `public boolean paving()` _(in AutoBuilder.OpenAsk)_ |  |
+| 3154 | 1 | `public long count()` _(in AutoBuilder.OpenAsk)_ |  |
+| 3156 | 1 | `public double cost()` _(in AutoBuilder.OpenAsk)_ | What the order costs, its ground with it, as last priced. |
+| 3158 | 1 | `public double raised()` _(in AutoBuilder.OpenAsk)_ | What its bond sales have raised for it. |
+| 3160 | 1 | `public double toRaise()` _(in AutoBuilder.OpenAsk)_ | What is still to raise. |
+| 3162 | 1 | `public int monthOpened()` _(in AutoBuilder.OpenAsk)_ | The month it opened in. |
+| 3164 | 1 | `public int monthsOpen(int now)` _(in AutoBuilder.OpenAsk)_ | How many months it has been open at `now`. |
+| 3174 | 1 | `public List<OpenAsk> asks()` | The open asks, for the panel: the order, what is raised, what is to raise, the months open. |
+| 3177 | 1 | `public List<String> asked()` | What the last pass did with the asks, a line an event; empty when nothing happened. |
+| 3180 | 4 | `OpenAsk askFor(BuildAdvice.Measure m)` | The ask open for a measure, or null. |
+| 3186 | 4 | `private boolean askOpenFor(String label)` | Whether an ask is open for the measure of this label. |
+| 3200 | 3 | `double held(Game game, OpenAsk own)` | What the treasury holds for one ask's order right now: its own proceeds as far as the cash still holds them, the reserve not taken out of them, and the cash over the reserve beside every ask's proceeds (spendableFor()... |
+| 3205 | 5 | `public double askedRaised()` | Everything open asks have raised: the money the builder holds for their orders. |
+| 3216 | 5 | `public boolean withdraw(int index, DecisionLog decisions)` | The player withdraws an ask (the panel's button): what was raised stays in the treasury, and the log says so. |
+| 3223 | 3 | `public boolean withdraw(int index)` | ...with no decision recorded. |
+| 3228 | 1 | `private void withdrawAsk(OpenAsk a, String why, DecisionLog decisions)` | Takes an ask off the books and says why; what it raised is the treasury's. |
+| 3231 | 10 | `private void withdrawAsk(OpenAsk a, String why, DecisionLog decisions, boolean decided)` | ...its money written in the city's own by the log that is the city's (DecisionLog.amount()), and the withdrawal a decision of its own where it is one. |
+| 3243 | 1 | **type** `private record Askable(BuildAdvice.Suggestion s, String name, double cost, double gap, DebtQuote quote)` | A card the money refused because its bond came up short at the builder's cap: the card, its words, what one costs with its ground, the gap past the spendable cash, and the short quote. |
+| 3246 | 9 | `private Askable askableFor(Game game, BuildAdvice.Suggestion s, String name, Ground one)` | The ask for one of a card, if its bond for the gap comes up short at the cap and the sale itself would stay within the limit; null where something else refused it. |
+| 3257 | 1 | **type** `private record Sold(DebtQuote quote, double raised)` | What an offer of the bond raised, and the quote it was. |
+| 3260 | 13 | `private Sold sell(Game game, OpenAsk ask, double need)` | Offers `need` of cash on the bond at the builder's cap and books what sells, for an ask: the money raised is the ask's. |
+| 3275 | 8 | `private void noteSale(Game game, DebtQuote q, double raisedCash, double heldOpen)` | A bond the builder sold, entered for the time skip's report (TimeSkipReport.AutoSale). |
+| 3285 | 17 | `private String askWords(OpenAsk a, DebtQuote q, double held)` | Where an ask stands, for the inbox and the card: its bond, what is raised and what is to raise. |
+| 3308 | 20 | `private boolean openAsk(Game game, BuildAdvice.Measure m, Askable a)` | Opens the ask for a card (D30): sells the bond for what it will sell, keeps the money for the order, and holds the measure on it. |
+| 3330 | 12 | `private BuildAdvice.Suggestion cardFor(Game game, List<CityNeeds.Need> all, BuildAdvice.Measure m, OpenAsk a)` | The advice's card for an ask's building, walking the ranking as the pass walks it; null where the advice no longer ranks it. |
+| 3352 | 112 | `private void reoffer(Game game, List<CityNeeds.Need> all, List<BuildAdvice.Measure> kept, OpenAsk a)` | An open ask, in the month's need-ranked pass (D30): still the advice's order? |
+| 3481 | 3 | `private boolean covered(Game game, OpenAsk a)` | Whether an ask's order is paid for (OA1): its bond's proceeds, or what the treasury holds for it beside them where that is more (funded()), at least the order's cost as priced now, and the treasury able to pay it toda... |
+| 3491 | 3 | `private double funded(Game game, OpenAsk a)` | What an ask's order is paid from (OA1): its bond's proceeds, which are the works's whether or not the month's bills have drawn the cash under them, or what the treasury holds for it (held(): the proceeds still in the ... |
+| 3501 | 3 | `private static boolean payable(Game game, double total)` | Whether the treasury can pay `total` today: its cash and, past it, what the central bank still advances (Game.discretionaryRoom()). |
+| 3522 | 3 | `private double stillToRaise(Game game, OpenAsk a)` | What an ask has still to raise: its order's cost less its proceeds, or less what the treasury holds for it where that is more (funded()). |
+| 3526 | 3 | `private double stillToRaise(Game game, OpenAsk a, double cost)` |  |
+
+### THE SAVE (lines 3530-3718)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3535 | 36 | **type** `public static final class State` | What is saved, under one key (DataSave.autoBuild). |
+| 3572 | 30 | `public State toState()` |  |
+| 3603 | 13 | `private static OpenAsk copyOf(OpenAsk a)` |  |
+| 3618 | 24 | `public void redenominate(double scale)` | Every figure it keeps in money, in the new unit (Game, THE CURRENCY REFORM): the open asks', and (PT1-M3) the payback holds'. |
+| 3644 | 74 | `public void restore(State s)` | Puts a saved state back; null - a save from before 0.7.73 - is off, at the defaults, with nothing done; one from 0.7.73 to 0.7.80 keeps its switch and margin and reads the default limit, "Build from cash anyway" off; ... |
 

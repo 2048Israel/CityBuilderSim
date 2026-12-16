@@ -18,6 +18,112 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.345 — SAVE1, cities carry forward from launch — 2026-12-16, ready, see docs/queue/SAVE1-notes.md
+Cities from launch carry forward through explicit converters, with originals kept before overwriting.
+Restoration validates the active catalogue before changing the city; repeated loads replace stacks.
+Read-only copies open for Save As. Streamed loads and headers use less memory; fixtures stay out of player jars.
+Whole save jobs serialize, and factual partial-write warnings stay separate from refused attempts.
+Redirected folders and aliases work; saved generations identify divergent play before writing.
+Complete matching pairs take priority, and honest old saves retain their earlier graphs.
+Proven prefixes stay exact without inventing missing flows; financial years count actual recorded dates.
+City, map and history retain one recoverable backup generation; unavailable backups stay untouched while the city saves.
+Earlier unproven graphs stay labelled and reachable, outside live graphs and economic decisions.
+Replay follows its shown checkpoint; continuing the latest city creates no redundant full-history archive.
+Warnings settle on full disk-pair proof. Bounded maps retain dated layouts; warm map reads leave land measurement to the month or save.
+Cost at the gate: on box: month 11.84 yardsticks (main 12.43, -4.7%), -2.7% at matched load (main scaled to 12.17, the yardstick 6.17 ms against 6.60), 73.1 ms (main 82.0, -10.9%), at 2651661 people, 25 sectors, 823 home-market rows; 311 harnesses, 30.6 s a harness (main 28.4, +7.7%), 9512 s summed, 2582 s wall. Loaded-history recovery can change economic decisions, so no untouched-model exemption. SAVE1's real-save fixtures (interrupted writes, a malformed backup, exact reopens) exceed the brief's 3,600-second budget, with no cut found that keeps what they prove. Publisher self-tests on the box: ship-selftest 274 of 274, save-fixtures 14 of 14. Format and floor 68, launch pin 0; WD1's 69 is not on main, and a 68-to-69 converter is owed only if 68 is the distributed launch floor. Evidence in the notes.
+
+### 0.9.344 — CUR1, the moneys reform themselves — 2026-12-13, ready, see docs/queue/CUR1-notes.md
+Every 150 years from the founding (January 2050 for a 1900 city), every money whose prices have risen tenfold or more drops the
+whole powers of ten of the rise: the city's own (the reform button's reformCurrency, in one step), the US dollar and every nation's
+money, so prices read again as they did at the founding. A Settings switch ("Moneys reform themselves", on, kept with the city) and
+one inbox notice; the button and its preview unchanged. A nation's money past a thousand times between dates drops early, silently
+(Historical: ZWN 17 zeros from 2006, VES 14, TRY, GHS and 26 more, as they really did). Units only: one city played with the reform
+and without agrees to a billionth through the year after the date (LongPlaytest's twins), and the 80 passes. Fixed on the way, in
+any reform: figures left in the old money (the transit fare, gold's mint price, the homes' power tariff, the treasury's close and
+advances, the smallest issue's floor, logs, reports and pages); a press or a draft from before a reform is refused or reset with one
+line, never spent in the new money; and decisions that turned on a rounding residue (the bank's buyback, a bond sold whole, a sale's
+cents, the share book's one price, a household's leftover budget) now measure it against its source, so a reform changes none.
+Cost at the gate: on box: month 12.43 yardsticks (main 13.44, -7.5%), -9.7% at matched load (main scaled to 13.77, the yardstick 6.60 ms against 6.12), 82.0 ms (main 82.2, -0.2%), at 2651661 people, 25 sectors, 823 home-market rows; 310 harnesses, 28.4 s a harness (main 27.3, +4.1%), 8801 s summed, 2496 s wall.
+
+### 0.9.343 — HHS2, Food help and net worth in Household money — 2026-12-15, ready, see docs/queue/HHS2-notes.md
+People > Household money counts each household’s paid food voucher in
+Left over and Months of cover. Food help has its own line, separate from
+EI. The books also count board received, investment income and deposit
+interest. Each household and its tier now use the pay and bills settled
+for those households, including payroll premiums, loans and ownership
+costs. Every number shows small repayments and credits even below $0.50.
+Saving keeps the breakdown of bills, investment returns and savings
+movements. Pension contributions show the rate charged that month.
+Older saves show net income and total bills and flag the missing detail
+until the next settlement.
+Switch the table to Net worth to compare savings and investments
+after card and student debt. Every household shows the weighted average
+for that pay tier. Select a household to see income, costs, the balance
+and net worth on The month. Open Every number for the full statement,
+including individual fees and savings transactions.
+Cost at the gate: on box: month 13.44 yardsticks (main 13.87, -3.1%), +1.9% at matched load (main scaled to 13.19, the yardstick 6.12 ms against 7.16), 82.2 ms (main 99.3, -17.2%), at 3381568 people, 25 sectors, 558 home-market rows; 309 harnesses, 27.3 s a harness (main 27.9, -2.1%), 8431 s summed, 2268 s wall.
+
+### 0.9.342 — TXS2, Policy > Taxes, a cleaner page — 2026-12-15, ready, see docs/queue/TXS2-notes.md
+Each tax now has a slider and step buttons beside its monthly revenue.
+All three moves profit, sales and wage tax by one step and keeps their
+differences. Select its name to set a single rate. By sector and By pay band
+open the individual dials. Everyone sets the city rate, marked by a tick
+on each dial. Reset returns a payer to that rate. Select a name or amount
+for the estimated tax and budget changes. Sales shows refunds on its row.
+The page separates last month's receipts from estimates at the rates shown.
+Pay band amounts and the count of bands with tax change as you drag.
+The tax note explains how the four taxes add up with the others on Revenue.
+Fuel duty, port dues, capital gains and farmland share one expandable row.
+The panel and its dock fit at 960 × 540. Tax rules are unchanged.
+
+### 0.9.341 — WRD1-A1, plain words on the opening screens — 2026-12-15, ready, see docs/queue/WRD1-A1-notes.md
+The eight tutorial cards use 200 words, down from 252. They name the
+Build and Policy controls and explain automatic repayments. The launch
+note keeps the demo limit and save warning. Alerts name their figures
+and destinations. The map and tutorial say when the bank is missing or
+has failed. Build shows the selected order’s cash shortfall and explains
+how bills can use bond proceeds. Infrastructure’s “Output or staffing”
+filter explains which test applies to each building. The map fits at
+960 × 540 and the Finances and Bank links reach their cards at that size.
+Long labels fit on the private building card, the Borrow ticket and
+Household money. WRD1-A continues with Finances, Bank and Policy.
+Cost at the gate: on box: month 13.87 yardsticks (main 13.68, +1.4%), -2.9% at matched load (main scaled to 14.28, the yardstick 7.16 ms against 6.26), 99.3 ms (main 85.6, +16.0%), at 3381568 people, 25 sectors, 558 home-market rows; 309 harnesses, 27.9 s a harness (main 27.8, +0.4%), 8613 s summed, 2175 s wall. The gate counts Alerts, FirstHour and FirstGoal as simulation files. They supply the displayed words. The monthly decisions, transactions and save format are unchanged. The checks also press the Finances and Bank controls at two window sizes.
+
+### 0.9.340 — WGB1, Policy > Wages, the borrowing card's credit line and the taxes' together row — 2026-12-14, ready, see docs/queue/WGB1-notes.md
+The names under the wage line and Credit's bank rules never overlap: a name with no room goes in its
+tick's or its zone's tooltip, which the mouse reaches under the dial's knob. The floor's card shows
+what the floor does next month as the month works it out: who is paid under it today, their pay next
+month and the payroll. Under the tie to the average wage the knob stands at the floor the month will
+set; where the setting and next month's floor differ, each figure says which it is. The count of
+workers at the floor names its limit, up to 2% above the set minimum. Below that it shows where
+wages walk to in a year. On the borrowing cards, the credit line compares the yield with the same
+paper at the same months left with nothing asked, so the term is no longer the cost of asking; it
+gives what the term adds, names a shorter term only when the card offers a cheaper one, and says
+when to ask for less. With the three income taxes apart, - and + on the together row move each one a
+step, keep the gaps and stop at an end. Display only.
+Cost at the gate: on box: month 13.68 yardsticks (main 13.61, +0.5%), +1.8% at matched load (main scaled to 13.43, the yardstick 6.26 ms against 6.52), 85.6 ms (main 88.7, -3.5%), at 3381568 people, 25 sectors, 558 home-market rows; 309 harnesses, 27.8 s a harness (main 28.0, -0.7%), 8581 s summed, 2082 s wall. model: the month is untouched. LabourMarket's month calls new functions of its own figures (marketTarget, wageStep, floorSetAt, tieShareSetAt, floorStruck, livingTargetAt, costOfLivingNext, floorIndexedAt), the same expressions in the same order. Game's strikeTheFloor() is startOfMonthUpdate's last lines, extracted. Game gains three readers: rateAskingNothing() and askBaseline(), called only when a borrowing card is drawn, and costOfLivingNext(), called only by the Wages page. PolicyPreview gains floorHoldAt(), called only by the Wages page. FundingPageCheck's new section 8 reads section 1's pages and builds no town of its own (33 s on the box with it). PolicyPagesCheck adds the names' layouts and the together row's presses (270 s on the box). PolicyPreviewCheck plays one month on each of three copies of the played city, through a scratch save, and runs the month's labour by hand on three more (about 35 s on the laptop in all). No new harness.
+
+### 0.9.339 — FWR1, the fund's warrants on the bank — 2026-12-14, ready, see docs/queue/FWR1-notes.md
+Jerus's city said "The government holds 194329910.9 years of its
+revenue": the warrants that came with the bank's preferred were written
+at the floor quote on trillions of shares of a bank with thousands, and
+the buyback, the fund's transfer and the exercise moved that money. Now
+one figure values them everywhere: diluted, on the bank's shares as they
+stand, at the city's mark. They reach at most a fifth of the bank's
+shares, kept through every split, retirement and exercise, so all the city
+holds in its bank is worth no more than the bank, at any price. The
+buyback pays at most that figure, never a stale quote, and its offering
+sells at the same mark; an exercise issues the shares a cash exercise at
+the strike nets, every block due together, the share price falls to
+match, and resting orders stay as placed. An older save, once, at its
+load: warrants past the fifth cut, the fund's pending transfer reduced to
+10% of what it held at load and had paid, one letter saying what was done
+and on what figures, and every letter on the bank's price written again,
+a wealth band near its bound kept; his slot
+2 now reads "Owes 7.6 years of its revenue". An offer with no warrants
+says why.
+Cost at the gate: on box: month 13.61 yardsticks (main 13.52, +0.7%), -0.1% at matched load (main scaled to 13.62, the yardstick 6.52 ms against 6.37), 88.7 ms (main 86.1, +3.0%), at 3381568 people, 25 sectors, 558 home-market rows; 309 harnesses, 28.0 s a harness (main 28.1, -0.6%), 8640 s summed, 2472 s wall. Month: the same work; the warrants' value adds a dilution factor to the loop over the blocks it already ran, the desk's own-share bid one sum over them a fill, an exercise once at expiry; a load caps the fund's pending transfer in one sum. Suite: FundCheck's 4b, Jerus's test after every event with its loads, re-saves and six plays, costs 5.6 s of FundCheck's 80 s on the laptop under load at delta 3 (3.2 s of 58 at delta 2); FundCheck is 24 s on the box (19 s at delta 3: delta 4's three more saves and loads), 4b about 2 s of it; section 5's twin cities about half a second. It replaces nothing, 9e's 240 months being RB1's fixed point. No new harness or timing allowance.
+
 ### 0.9.338 — TOUR2, the tutorial in eight cards — 2026-12-13, ready, see docs/queue/TOUR2-notes.md
 The tutorial is eight short cards where it had eighteen stops: build, investors, automatic
 building, borrow, rules, warnings, the rest of the rail, go. Each has an icon, a title, a

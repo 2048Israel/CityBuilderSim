@@ -94,7 +94,7 @@ final class FinancesScreen {
         rolloverChips.leaveCity();
         askTyping = false;
         closing = null;
-        closeFaceText = "";
+        closeFace = FaceDraft.NONE;
         closeMaxText = "";
         closeTyping = 0;
         lineOpen = null;
@@ -106,7 +106,7 @@ final class FinancesScreen {
         standing = null;
         wasNarrow = false;
         bondAsked = "";
-        fundAsk = 0;
+        fundAsk = ham.citybuildersim.MoneyDraft.NONE;
         fundScreen.leaveCity();
     }
 
@@ -349,7 +349,7 @@ final class FinancesScreen {
     /* what the borrow screen is currently asking for: the page and the ticket over the map read and set the same fields (BorrowScreen.ask()) */
     String borrowType = "Term";
     int borrowTerm = 10;
-    double borrowAsk = 0;
+    ham.citybuildersim.MoneyDraft borrowAsk = ham.citybuildersim.MoneyDraft.NONE;
     boolean borrowHold = false;
     /** Whether it is asked abroad (UX15): the page's, "Abroad" or "At home", and the ticket's own switch. */
     boolean borrowAbroad = false;
@@ -392,7 +392,13 @@ final class FinancesScreen {
     /** The piece the Close it now page is on (CD4), by identity: the page is open while it is on the books. */
     Debt closing;
     /** What is typed in the Close it now page's two boxes and not yet drawn on (CD4), kept through a month's redraw: the face to buy back, and the most to pay per 100. Empty reads as everything on offer, and no limit. */
-    String closeFaceText = "", closeMaxText = "";
+    FaceDraft closeFace = FaceDraft.NONE;
+    String closeMaxText = "";
+
+    /** The buyback's face box as a draft (REV-CUR1 delta 4): what it says, and the money's epoch of the figures it was set from; blank is all on offer. */
+    record FaceDraft(String text, int epoch) {
+        static final FaceDraft NONE = new FaceDraft("", 0);
+    }
     /** The two boxes, and which had the focus when the page was last redrawn (0 neither, 1 the face, 2 the most to pay) - a month landing rebuilds them under the typing. */
     javafx.scene.control.TextField closeFaceField, closeMaxField;
     private int closeTyping;
@@ -711,15 +717,7 @@ final class FinancesScreen {
 
     /** Scroll the page to a node on it (InfrastructureScreen's). */
     void scrollTo(Node target) {
-        if (body == null || target == null || body.getContent() == null) return;
-        double contentH = body.getContent().getBoundsInLocal().getHeight();
-        double viewH = body.getViewportBounds().getHeight();
-        if (contentH <= viewH) return;
-        javafx.geometry.Bounds at = target.localToScene(target.getBoundsInLocal());
-        javafx.geometry.Bounds top = body.getContent().localToScene(body.getContent().getBoundsInLocal());
-        if (at == null || top == null) return;
-        double y = at.getMinY() - top.getMinY() - 12;
-        body.setVvalue(Math.max(0, Math.min(1, y / (contentH - viewH))));
+        Pieces.scrollTo(body, target, 12);
     }
 
     /** On the hub, scroll to `target` where it is; anywhere else, the hub opened on it. */
@@ -1116,6 +1114,9 @@ final class FinancesScreen {
 
     /** An exchange rate with its unit, as the land office writes it: "$0.7035 per US$" (the spec's B10). */
     String perUsd(double rate) { return perMoney(Currency.FOREIGN_CODE, rate); }
+
+    /** The moneys' units (CUR1): the model keeps every foreign figure in its money's founding unit, and a screen shows and reads them through this. */
+    private MoneyReform mr() { return ui.game.getMoneyReform(); }
 
     /* ----- the city's paper in any of the eight moneys (CD8): the mark, the words and the figure of the money a piece is written in ----- */
 
@@ -2486,7 +2487,7 @@ final class FinancesScreen {
                 resolve.setStyle("-fx-background-color: " + Palette.CONFIRM + "; -fx-text-fill: white;"
                         + " -fx-padding: 6 16 6 16;");
                 Kept.give(resolve.onActionProperty(), e -> {
-                    g.resolveBank();
+                    g.resolveBank(Kept.gesture());   // in the money of its gesture (Game.Gated)
                     showFinanceMenu();
                 });
                 return resolve;
@@ -3066,7 +3067,7 @@ final class FinancesScreen {
         for (int k = 1; k < WorldMoneys.EIGHT.size(); k++) others |= ledger.hasForeignDebtIn(WorldMoneys.EIGHT.get(k));
         VBox card = card(positionCaption(Icons.GLOBE, others ? "THE DEBT ABROAD" : "THE DOLLAR DEBT", null, others ? abroadInfo() : DOLLAR_INFO, door("The currency", Palette.ACCENT,
                 () -> openTrade("The currency", TradeScreen.TRADE_MONEY_PAGES[0]))));
-        card.getChildren().add(figure(usd(ledger.getForeignPrincipalUsd()) + " × " + perUsd(ledger.getExchangeRate())
+        card.getChildren().add(figure(usd(mr().shownUsd(ledger.getForeignPrincipalUsd())) + " × " + perUsd(mr().shownLocalPerUsd(ledger.getExchangeRate()))
                 + " = " + d(ledger.getForeignPrincipal()), Palette.SIZE_BODY + 2, Palette.TEXT_HEAD));
         // CD9 (CD8-R, 2026-11-08): the booked line, in the budget's own sign and words (UX11): the Government statement books
         // getDebtExchangeGain() as it is, a gain positive, so the chip shows that figure and says whether it is a gain or a loss.
@@ -4532,7 +4533,7 @@ final class FinancesScreen {
             body.getChildren().add(Kept.scope("exchange", () -> gainLine("The " + Money.ours() + "'s move since it was sold · on what is carried",
                     gainOf(l.exchangeSinceSold(), l.exchangeShare()), exchangeInfo())));
             if (debt.soldAtRate() > 0) {
-                body.getChildren().add(Kept.scope("sold at", () -> cardLine("Sold with the " + Money.ours() + " at", perMoney(debt.getMoney(), debt.soldAtRate()) + ", now " + perMoney(debt.getMoney(), debt.getExchangeRate()), null)));
+                body.getChildren().add(Kept.scope("sold at", () -> cardLine("Sold with the " + Money.ours() + " at", perMoney(debt.getMoney(), mr().shownLocalPer(debt.getMoney(), debt.soldAtRate())) + ", now " + perMoney(debt.getMoney(), mr().shownLocalPer(debt.getMoney(), debt.getExchangeRate())), null)));
             }
         }
         if (taken) {
@@ -4607,7 +4608,7 @@ final class FinancesScreen {
 
     /**
      * A line's ticket (UX22, mockup 4): the line's page and Close it now as one card, in the dock's shape (PanelPieces.dockCard). The
-     * face and the most to pay are the two boxes Close it now had (closeFaceText, closeMaxText; the console's buyback form shares them),
+     * face and the most to pay are the two boxes Close it now had (closeFace, closeMaxText; the console's buyback form shares them),
      * and the press that buys is the same: Game.buyBack() on the face and the limit as typed.
      */
     VBox ticketCard(Debt debt, boolean docked) {
@@ -4622,9 +4623,10 @@ final class FinancesScreen {
         String colour = bookKindColour(debt.getType());
 
         // The ticket as typed: an empty box is everything on offer, and no limit; one that cannot be read is said, and read as empty.
-        double typedFace = closeFaceText.isBlank() ? Double.NaN : askFromWords(closeFaceText);
-        boolean faceUnread = !closeFaceText.isBlank() && Double.isNaN(typedFace);
+        double typedFace = closeFace.text().isBlank() ? Double.NaN : askFromWords(closeFace.text());
+        boolean faceUnread = !closeFace.text().isBlank() && Double.isNaN(typedFace);
         final double face = Double.isNaN(typedFace) ? offerable : typedFace;
+        final MoneyDraft faceSum = new MoneyDraft(face, Double.isNaN(typedFace) ? g.moneyEpoch() : closeFace.epoch());   // all on offer is this draw's (REV-CUR1 delta 4)
         double maxRead = closeMaxText.isBlank() ? Double.NaN : perHundredFromWords(closeMaxText);
         boolean maxUnread = !closeMaxText.isBlank() && Double.isNaN(maxRead);
         final double typedMax = maxRead;
@@ -4673,22 +4675,23 @@ final class FinancesScreen {
 
         // ----- how much face: the box, a quarter, a half, all on offer, and what the cash pays (UX22) -----
         double share = g.bookCashCovers(debt);
-        String typedBox = closeFaceText.trim();
+        String typedBox = closeFace.text().trim();
+        int drawn = ui.game.moneyEpoch();   // the chips' faces are this draw's money (REV-CUR1 delta 4, 3)
         body.add(Kept.scope("face", () -> {
             VBox box = Kept.column(6, caption("HOW MUCH FACE · ALL OF IT OR PART", CLOSE_INFO));
             javafx.scene.layout.FlowPane chips = Kept.flow(Palette.GAP, 6);
-            Label allChip = stepChip("all on offer", () -> setCloseBox(1, "", redraw), true, closeFaceText.isBlank());
+            Label allChip = stepChip("all on offer", () -> setCloseBox(1, "", redraw), true, closeFace.text().isBlank());
             allChip.getProperties().put(TICKET, "all");
             HBox faceBox = Kept.row(Palette.GAP, closeBox(1, "everything on offer: " + d(offerable), redraw), words("Enter sets it", Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
             faceBox.setAlignment(Pos.CENTER_LEFT);
             chips.getChildren().addAll(faceBox,
-                    stepChip("a quarter", () -> setCloseBox(1, boxAmount(offerable / 4), redraw), false, typedBox.equals(boxAmount(offerable / 4))),
-                    stepChip("a half", () -> setCloseBox(1, boxAmount(offerable / 2), redraw), false, typedBox.equals(boxAmount(offerable / 2))),
+                    stepChip("a quarter", () -> setCloseBox(1, boxAmount(offerable / 4), drawn, redraw), false, typedBox.equals(boxAmount(offerable / 4))),
+                    stepChip("a half", () -> setCloseBox(1, boxAmount(offerable / 2), drawn, redraw), false, typedBox.equals(boxAmount(offerable / 2))),
                     allChip);
             // What the cash pays: the face the treasury's cash buys at the holders' asks, cheapest first, as the share of the whole close it covers (BookDesk.cashCovers).
             String pays = boxAmountDown(offerable * share);
             Label cashChip = stepChip(CASH_PAYS + " · " + pc(share),
-                    share >= 1 ? () -> setCloseBox(1, "", redraw) : share > 0 ? () -> setCloseBox(1, pays, redraw) : () -> { },
+                    share >= 1 ? () -> setCloseBox(1, "", redraw) : share > 0 ? () -> setCloseBox(1, pays, drawn, redraw) : () -> { },
                     false, share > 0 && share < 1 && typedBox.equals(pays), icon(Icons.COIN, Palette.TEXT_LABEL, 12));
             Kept.tip(cashChip, share > 0 ? "Sets the face to what the treasury's cash buys at the holders' asks, cheapest first: " + d(cash) + " of the " + d(whole.paid()) + " the whole of it costs."
                     : "The treasury has nothing to buy anything back with.", 400);
@@ -4700,7 +4703,7 @@ final class FinancesScreen {
                     ? "Everything on offer is " + d(offerable) + ": " + paperWord(debt.getMoney()) + " is the world's alone (D26)."
                     : "Everything on offer is " + d(offerable) + ": the principal less the central bank's face - the central bank does not sell (D18)."));
             if (faceUnread) {
-                box.getChildren().add(Kept.scope("face unread", () -> words("“" + closeFaceText.trim() + "” is not an amount: digits, then k, M, B or T - "
+                box.getChildren().add(Kept.scope("face unread", () -> words("“" + closeFace.text().trim() + "” is not an amount: digits, then k, M, B or T - "
                         + "500M, 2.5B, 12,000,000. Everything on offer is asked for instead.", Palette.SIZE_LABEL, Palette.BAD)));
             } else if (!Double.isNaN(typedFace) && typedFace > offerable + .5) {
                 box.getChildren().add(Kept.scope("face over", () -> muted("Only " + d(offerable) + " is on offer; that is what the ticket asks for.")));
@@ -4785,10 +4788,14 @@ final class FinancesScreen {
             Kept.give(buy.disableProperty(), !taken || !afford);
             buy.setStyle(taken && afford ? "-fx-background-color: " + Palette.CONFIRM + "; -fx-text-fill: white;" : "");
             buy.getProperties().put(TICKET, "buy");
+            int epoch = ui.game.moneyEpoch();   // the face and limit are this draw's money: a reform under the press refuses it (REV-CUR1 delta 3, A),
+            // and so is a press taken before one, whatever the page drew under the hand since (delta 5, 2)
+            Kept.armed(buy);
             Kept.give(buy.onActionProperty(), e -> {
-                ui.game.buyBack(debt, face, typedMax);
+                int in = Kept.pressedIn(e, epoch);
+                if (!ui.game.inMoneyOf(in, () -> ui.game.buyBack(debt, faceSum.pressedIn(in), typedMax))) { redraw.run(); return; }
                 // Retiring paper moves the rate, so every other card's price is stale; the boxes start empty on what is left.
-                closeFaceText = "";
+                closeFace = FaceDraft.NONE;
                 closeMaxText = "";
                 redraw.run();
             });
@@ -4900,7 +4907,7 @@ final class FinancesScreen {
         VBox card = card(caption("WHO HOLDS IT", null), holdersBar(debt));
         // Kept (KP5): a line a holder is a scope of its own, keyed by the holder, since a holder of nothing is no line.
         if (debt.isForeign()) {
-            card.getChildren().add(Kept.scope("world", () -> holderLine("the world", Palette.BUILDING_DARK, inPiece(debt, debt.principalInCurrency()) + " · all of it")));
+            card.getChildren().add(Kept.scope("world", () -> holderLine("the world", Palette.BUILDING_DARK, inPiece(debt, mr().shownIn(debt.getMoney(), debt.principalInCurrency())) + " · all of it")));
             card.getChildren().add(Kept.scope("nobody", () -> muted(upFirst(paperWord(debt.getMoney())) + ": nobody at home holds it.")));
             return card;
         }
@@ -4943,8 +4950,8 @@ final class FinancesScreen {
         for (int i = 0; i < sales.size(); i++) {
             Debt.Sale s = sales.get(i);
             card.getChildren().add(Kept.scope("sale " + i, () -> {
-                String face = dollars ? inPiece(debt, s.getFace()) : d(s.getFace());
-                String raised = dollars ? inPiece(debt, s.getProceeds()) : d(s.getProceeds());
+                String face = dollars ? inPiece(debt, mr().shownIn(debt.getMoney(), s.getFace())) : d(s.getFace());
+                String raised = dollars ? inPiece(debt, mr().shownIn(debt.getMoney(), s.getProceeds())) : d(s.getProceeds());
                 return Kept.column(1,
                         words(CityCalendar.formatShort(s.getMonth()) + " · " + s.getHow() + (dollars ? " · in " + moneyWords(debt.getMoney()) : ""),
                                 Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD),
@@ -5518,7 +5525,7 @@ final class FinancesScreen {
     /** Selects the same buyback ticket without opening a page: the console's other door (UX14). */
     void prepareClose(Debt debt) {
         closing = debt;
-        closeFaceText = "";
+        closeFace = FaceDraft.NONE;
         closeMaxText = "";
     }
 
@@ -5527,16 +5534,21 @@ final class FinancesScreen {
         setCloseBox(which, text, this::showFinanceMenu);
     }
 
-    private void setCloseBox(int which, String text, Runnable redraw) {
+    private void setCloseBox(int which, String text, Runnable redraw) { setCloseBox(which, text, ui.game.moneyEpoch(), redraw); }
+
+    /** ...the face set from figures of the money's `epoch`. */
+    private void setCloseBox(int which, String text, int epoch, Runnable redraw) {
         javafx.scene.control.TextField box = which == 1 ? closeFaceField : closeMaxField;
-        if (which == 1) closeFaceText = text;
-        else            closeMaxText = text;
         // Kept (KP5): a chip sets the box under the focus - a kept draw never sets a field that has it (Kept.text) - and the
         // caret goes to the end of what it says, as the refocus of the page rebuilt did.
         if (box != null && !text.equals(box.getText())) {
             box.setText(text);
             box.positionCaret(text.length());
         }
+        // The draft after the box: the box takes what it is given as typed today, and a chip's figures are its press's (Kept, THE PRESS;
+        // REV-CUR1 delta 5: "a quarter" pressed before a reform put back a quarter of the old line in the new money).
+        if (which == 1) closeFace = new FaceDraft(text, Kept.pressedIn(epoch));
+        else            closeMaxText = text;
         closeFaceField = null;
         closeMaxField = null;
         redraw.run();
@@ -5554,11 +5566,14 @@ final class FinancesScreen {
     }
 
     private javafx.scene.control.TextField closeBox(int which, String prompt, Runnable redraw) {
-        String shown = which == 1 ? closeFaceText : closeMaxText;
+        String shown = which == 1 ? closeFace.text() : closeMaxText;
+        javafx.scene.control.TextField[] at = {null};
         javafx.scene.control.TextField box = searchBox(shown, prompt, 260, typed -> {
-            if (which == 1) closeFaceText = typed;
+            // In the money its digits were begun in (Kept.typedIn(): REV-CUR1 delta 7): what is left of a face typed before a reform is refused.
+            if (which == 1) closeFace = new FaceDraft(typed, at[0] == null ? Kept.gesture() : Kept.typedIn(at[0]));
             else            closeMaxText = typed;
         }, null);
+        at[0] = box;
         Kept.give(box.onActionProperty(), e -> redraw.run());
         // Kept (KP5): the box is the one the last draw made, so the focus listener is added once and reads at its firing what the
         // page was last drawn on, which each draw puts in the box's properties.
@@ -5675,9 +5690,10 @@ final class FinancesScreen {
         double cash = g.getCash();
 
         // The ticket as typed: an empty box is everything on offer, and no limit; one that cannot be read is said, and read as empty.
-        double typedFace = closeFaceText.isBlank() ? Double.NaN : askFromWords(closeFaceText);
-        boolean faceUnread = !closeFaceText.isBlank() && Double.isNaN(typedFace);
+        double typedFace = closeFace.text().isBlank() ? Double.NaN : askFromWords(closeFace.text());
+        boolean faceUnread = !closeFace.text().isBlank() && Double.isNaN(typedFace);
         final double face = Double.isNaN(typedFace) ? offerable : typedFace;
+        final MoneyDraft faceSum = new MoneyDraft(face, Double.isNaN(typedFace) ? g.moneyEpoch() : closeFace.epoch());   // all on offer is this draw's (REV-CUR1 delta 4)
         double maxRead = closeMaxText.isBlank() ? Double.NaN : perHundredFromWords(closeMaxText);
         boolean maxUnread = !closeMaxText.isBlank() && Double.isNaN(maxRead);
         final double typedMax = maxRead;
@@ -5746,15 +5762,16 @@ final class FinancesScreen {
         VBox ticket = card(caption("THE TICKET", CLOSE_INFO, hint("a reverse auction, struck on the city as it stands")));
         ticket.getChildren().add(caption("HOW MUCH FACE TO BUY BACK · ALL OF IT OR PART", null));
         // The quick picks (BB1, CD6-C ★1): a quarter, a half, all on offer; the one the box holds is underlined.
-        String typedBox = closeFaceText.trim();
+        String typedBox = closeFace.text().trim();
+        int drawn = ui.game.moneyEpoch();   // the chips' faces are this draw's money (REV-CUR1 delta 4, 3)
         javafx.scene.layout.FlowPane faceRow = Kept.flow(Palette.GAP, 6);
         HBox faceBox = Kept.row(Palette.GAP, closeBox(1, "everything on offer: " + d(offerable), redraw),
                 words("Enter sets it", Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
         faceBox.setAlignment(Pos.CENTER_LEFT);
         faceRow.getChildren().addAll(faceBox,
-                stepChip("a quarter", () -> setCloseBox(1, boxAmount(offerable / 4), redraw), false, typedBox.equals(boxAmount(offerable / 4))),
-                stepChip("a half", () -> setCloseBox(1, boxAmount(offerable / 2), redraw), false, typedBox.equals(boxAmount(offerable / 2))),
-                stepChip("all on offer", () -> setCloseBox(1, "", redraw), true, closeFaceText.isBlank()));
+                stepChip("a quarter", () -> setCloseBox(1, boxAmount(offerable / 4), drawn, redraw), false, typedBox.equals(boxAmount(offerable / 4))),
+                stepChip("a half", () -> setCloseBox(1, boxAmount(offerable / 2), drawn, redraw), false, typedBox.equals(boxAmount(offerable / 2))),
+                stepChip("all on offer", () -> setCloseBox(1, "", redraw), true, closeFace.text().isBlank()));
         ticket.getChildren().add(faceRow);
         ticket.getChildren().add(muted("The cheapest offers are taken first, so the less of the line you ask for, the less each 100 costs; "
                 + "the figures below follow the face."));
@@ -5763,7 +5780,7 @@ final class FinancesScreen {
                 ? "Everything on offer is " + d(offerable) + ": " + paperWord(debt.getMoney()) + " is the world's alone (D26)."
                 : "Everything on offer is " + d(offerable) + ": the principal less the central bank's face - the central bank does not sell (D18)."));
         if (faceUnread) {
-            ticket.getChildren().add(Kept.scope("face unread", () -> words("“" + closeFaceText.trim() + "” is not an amount: digits, then k, M, B or T - "
+            ticket.getChildren().add(Kept.scope("face unread", () -> words("“" + closeFace.text().trim() + "” is not an amount: digits, then k, M, B or T - "
                     + "500M, 2.5B, 12,000,000. Everything on offer is asked for instead.", Palette.SIZE_LABEL, Palette.BAD)));
         } else if (!Double.isNaN(typedFace) && typedFace > offerable + .5) {
             ticket.getChildren().add(Kept.scope("face over", () -> muted("Only " + d(offerable) + " is on offer; that is what the ticket asks for.")));
@@ -5817,8 +5834,11 @@ final class FinancesScreen {
         buy.setMinWidth(Region.USE_PREF_SIZE);
         Kept.give(buy.disableProperty(), !taken || !afford);
         buy.setStyle(taken && afford ? "-fx-background-color: " + Palette.CONFIRM + "; -fx-text-fill: white;" : "");
+        int epoch = ui.game.moneyEpoch();   // as the card's button (REV-CUR1 delta 3, A), and its press (delta 5, 2)
+        Kept.armed(buy);
         Kept.give(buy.onActionProperty(), e -> {
-            ui.game.buyBack(debt, face, typedMax);
+            int in = Kept.pressedIn(e, epoch);
+            if (!ui.game.inMoneyOf(in, () -> ui.game.buyBack(debt, faceSum.pressedIn(in), typedMax))) { ui.redraw(); return; }
             // A freshly built page: retiring paper moves the rate, so every other card's price is now stale.
             booked.accept(debt);
         });
@@ -5934,8 +5954,11 @@ final class FinancesScreen {
         call.setMinWidth(Region.USE_PREF_SIZE);
         Kept.give(call.disableProperty(), !can || !afford);
         call.setStyle(can && afford ? "-fx-background-color: " + Palette.CONFIRM + "; -fx-text-fill: white;" : "");
+        // The cost on the button is this draw's money: the model takes the older of it and the press (REV-CUR1 delta 6, B).
+        int drawn = ui.game.moneyEpoch();
+        Kept.armed(call);
         Kept.give(call.onActionProperty(), e -> {
-            ui.game.callLine(bond);
+            ui.game.callLine(bond, Kept.pressedIn(e, drawn));
             booked.run();
         });
         String why = !now ? "It cannot be called until " + CityCalendar.format(first) + "."
@@ -6846,7 +6869,7 @@ final class FinancesScreen {
             VBox p = widePage();
             VBox wipes = card(caption("WHAT IT WIPES", null),
                     cardLine("Written off", d(market.getForeignPrincipal()), null),
-                    line(usd(market.getForeignPrincipalUsd()) + " of paper, at " + perUsd(market.getExchangeRate())),
+                    line(usd(mr().shownUsd(market.getForeignPrincipalUsd())) + " of paper, at " + perUsd(mr().shownLocalPerUsd(market.getExchangeRate()))),
                     cardLine("A year of payments, gone", d(market.nextYearService()), null));
             VBox costs = card(caption("WHAT IT COSTS", null),
                     line("No lender abroad will take this city's paper for five years,"),
@@ -6862,7 +6885,7 @@ final class FinancesScreen {
             confirm.setText("Default. I understand nobody will lend abroad for five years.");
             confirm.setStyle("-fx-background-color: " + Palette.ALERT_EDGE + "; -fx-text-fill: white;");
             Kept.give(confirm.onActionProperty(), e -> {
-                ui.game.defaultOnForeignDebt("the city chose to");
+                ui.game.defaultOnForeignDebt(Kept.gesture(), "the city chose to");
                 open(null, null, null);
             });
             HBox act = Kept.row(Palette.GAP_LOOSE, keep, confirm);
@@ -7325,7 +7348,7 @@ final class FinancesScreen {
        ===================================================================== */
 
     /** What the player's hand is asking to pay into the fund or draw out of it, on Rules & cash (FundScreen.moveCard()). */
-    double fundAsk = 0;
+    ham.citybuildersim.MoneyDraft fundAsk = ham.citybuildersim.MoneyDraft.NONE;
 
     /* =====================================================================
        THE DEBT RESULT
@@ -7364,7 +7387,7 @@ final class FinancesScreen {
                 p.getChildren().add(Kept.scope("nothing", () -> card(caption("NOTHING WAS ISSUED", null),
                         line(summary == null ? "Nothing issued." : summary.trim()))));
             } else {
-                java.util.function.DoubleFunction<String> w = foreign ? figuresIn(money) : this::d;
+                java.util.function.DoubleFunction<String> w = foreign ? (v -> inMoney(money, mr().shownIn(money, v))) : this::d;
                 int month = g.getMonth();
                 Auction.Result sale = quote.auction();
                 // A reopened line falls due on the line's date: the auction's months are the line's left.
@@ -7382,7 +7405,7 @@ final class FinancesScreen {
                             : "Linked".equals(quote.instrument())
                             ? cardLine("Falls due, the indexed principal", CityCalendar.format(month + months) + " · never under the face", null)
                             : cardLine("Falls due, the whole face", CityCalendar.format(month + months), null));
-                    Label inMoney = Kept.scope("money", () -> foreign ? line(upFirst("in " + moneyWords(money)) + ", at " + perMoney(money, ledger.rateOf(money)) + ".") : null);
+                    Label inMoney = Kept.scope("money", () -> foreign ? line(upFirst("in " + moneyWords(money)) + ", at " + perMoney(money, mr().shownLocalPer(money, ledger.rateOf(money))) + ".") : null);
                     // A press a month turned under is booked at that month's quote (UX15): it says so first.
                     Label turned = Kept.scope("moved", () -> moved == null ? null : line(moved));
                     return card(caption(first.isEmpty() ? "ISSUED" : first.toUpperCase(), null),

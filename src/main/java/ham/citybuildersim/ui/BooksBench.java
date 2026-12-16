@@ -453,8 +453,8 @@ public final class BooksBench {
     /** The last twelve months' revenue and balance, as History has them: what Spending's year is made of, before the gains the balance carries. */
     public double[] twelve() {
         double in = 0, balance = 0;
-        for (String k : GovernmentScreen.REVENUE_KEYS) in += g.getHistorySave().recentTotal(k, GovernmentScreen.TRAILING_MONTHS);
-        for (String k : GovernmentScreen.SURPLUS_KEYS) balance += g.getHistorySave().recentTotal(k, GovernmentScreen.TRAILING_MONTHS);
+        for (String k : GovernmentScreen.REVENUE_KEYS) in += g.getHistorySave().recentTotal(k, GovernmentScreen.TRAILING_MONTHS, g.getMonth());
+        for (String k : GovernmentScreen.SURPLUS_KEYS) balance += g.getHistorySave().recentTotal(k, GovernmentScreen.TRAILING_MONTHS, g.getMonth());
         return new double[] {in, balance, GovernmentScreen.TRAILING_MONTHS};
     }
 

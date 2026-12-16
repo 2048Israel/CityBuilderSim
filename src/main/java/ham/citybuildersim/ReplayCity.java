@@ -31,13 +31,16 @@ public final class ReplayCity {
     private Game game;
     private HistorySave master;
     private boolean masterRead;
+    private HistorySave graphMaster;
+    private SavedTimeline.Context shownCheckpoint, graphCheckpoint;
+    private String graphSourceHash;
     private int shown = -1;
     private boolean whole;
     private double lastLoadMs;
     private double lastStepMs;
 
     /** A loaded move's maps, and the whole copy each land epoch needs. All access stays on the calling (FX) thread. */
-    private record Prepared(Game game, Game.ReplayMap map) { }
+    private record Prepared(Game game, Game.ReplayMap map, SavedTimeline.Context checkpoint) { }
     private HashMap<Integer, Prepared> prepared;
 
     /** Begins retaining months for a camera move; ordinary replay steps keep their existing load path (CM2). */
@@ -58,7 +61,7 @@ public final class ReplayCity {
     }
 
     private void keepMonth(int month) {
-        if (prepared != null) prepared.put(month, new Prepared(game, game.keepReplayMap()));
+        if (prepared != null) prepared.put(month, new Prepared(game, game.keepReplayMap(), shownCheckpoint));
     }
 
     /** A replay of {@code recording}: the copy's folder is made now, the copy itself on the first load. */
@@ -119,7 +122,11 @@ public final class ReplayCity {
         game.loadGameSave(SLOT);
         String failure = game.getLoadFailure();
         if (failure != null) return failure;
-        game.replayHistory(historyAt(month));
+        game.replayWriteAuthority(recording.folder());
+        shownCheckpoint = game.savedTimeline();
+        // The accepted recording history is in the recorded checkpoint's money unit.
+        HistorySave accepted = historyAt(month).inUnit(game.getDenomination().getUnit());
+        game.replayHistory(accepted, month, graphSourceHash);
         shown = month;
         whole = true;
         lastLoadMs = (System.nanoTime() - began) / 1e6;
@@ -140,6 +147,7 @@ public final class ReplayCity {
         if (held != null) {
             if (!held.game().replayMap(held.map())) return false;
             game = held.game();
+            shownCheckpoint = held.checkpoint();
             shown = month;
             whole = false;
             lastStepMs = (System.nanoTime() - began) / 1e6;
@@ -147,13 +155,14 @@ public final class ReplayCity {
                     "replay month %d prepared %.3f ms%n", month, lastStepMs);
             return true;
         }
-        byte[] map = recording.mapOf(month);
+        Recording.Checkpoint checkpoint = recording.quickCheckpoint(month);
         long read = System.nanoTime();
-        boolean stepped = map != null && game.replayMap(map, month);
+        boolean stepped = checkpoint != null && game.replayMap(checkpoint.map(), month);
         if (Boolean.getBoolean("cbs.replay.stepProfile")) System.err.printf(java.util.Locale.ROOT,
                 "replay month %d read %.2f ms map %.2f ms success %s%n", month,
                 (read - began) / 1e6, (System.nanoTime() - read) / 1e6, stepped);
         if (!stepped) return false;
+        shownCheckpoint = checkpoint.context();
         shown = month;
         whole = false;
         lastStepMs = (System.nanoTime() - began) / 1e6;
@@ -170,15 +179,38 @@ public final class ReplayCity {
         return master;
     }
 
+    /** Full-range scaling follows the verified checkpoint on show, including map-only and prepared steps. */
+    public HistorySave graphHistory() {
+        if (game == null || shownCheckpoint == null) return null;
+        if (!java.util.Objects.equals(shownCheckpoint, graphCheckpoint)) {
+            Recording.ProvenHistory proven = recording.history(shownCheckpoint, shownCheckpoint.month());
+            graphMaster = proven == null ? null : proven.history();
+            graphSourceHash = proven == null ? null : proven.sourceHash();
+            if (graphMaster != null && (graphMaster.isUntrusted() || !graphMaster.orderedAxis())) graphMaster = null;
+            if (graphMaster == null) {
+                graphSourceHash = null;
+                HistorySave loaded = game.getHistorySave();
+                int through = loaded.isUntrusted() || !loaded.orderedAxis() ? Integer.MIN_VALUE
+                        : SavedTimeline.through(shownCheckpoint, SavedHistory.of(loaded), shownCheckpoint.month());
+                graphMaster = through == Integer.MIN_VALUE ? new HistorySave() : loaded.cutAt(through);
+                SavedTimeline.stamp(graphMaster, shownCheckpoint);
+            }
+            graphCheckpoint = shownCheckpoint;
+        }
+        return graphMaster;
+    }
+
     /** The history as it stood at {@code month} (HistorySave.cutAt); an empty history when the recording has none. */
     public HistorySave historyAt(int month) {
-        HistorySave all = master();
-        return all == null ? new HistorySave() : all.cutAt(month);
+        HistorySave all = graphHistory();
+        HistorySave accepted = all == null ? new HistorySave() : all.cutAt(month);
+        if (shownCheckpoint != null) SavedTimeline.stamp(accepted, shownCheckpoint);
+        return accepted;
     }
 
     /** Puts the history at {@code month} in the copy's charts: what a quick step leaves to its caller, because the cut is a copy of the whole history. */
     public void showHistoryAt(int month) {
-        if (game != null) game.replayHistory(historyAt(month));
+        if (game != null) game.replayHistory(historyAt(month).inUnit(game.getDenomination().getUnit()), month);
     }
 
     /** The recorded month nearest {@code month} (the earlier of two equally near), or -1 for a recording with none: a month the recorder could not keep is a gap. */

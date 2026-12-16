@@ -120,11 +120,12 @@ final class InputFence {
     private void guard(Window w) {
         if (!guarded.add(w)) return;
         EventDispatcher inner = w.getEventDispatcher();
-        w.setEventDispatcher((event, tail) -> {
+        // The money's epoch of each gesture is taken round all of it, what is held back too (Kept, THE GESTURE: REV-CUR1 delta 7).
+        w.setEventDispatcher((event, tail) -> Kept.during(event, w, () -> {
             if (!holds(event, w)) return inner.dispatchEvent(event, tail);
             event.consume();
             return null;
-        });
+        }));
     }
 
     /** How many presses it has held back. */

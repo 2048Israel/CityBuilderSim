@@ -258,15 +258,7 @@ final class GovernmentScreen {
 
     /** Scroll the page to a node on it (InfrastructureScreen's). */
     void scrollTo(Node target) {
-        if (body == null || target == null || body.getContent() == null) return;
-        double contentH = body.getContent().getBoundsInLocal().getHeight();
-        double viewH = body.getViewportBounds().getHeight();
-        if (contentH <= viewH) return;
-        javafx.geometry.Bounds at = target.localToScene(target.getBoundsInLocal());
-        javafx.geometry.Bounds top = body.getContent().localToScene(body.getContent().getBoundsInLocal());
-        if (at == null || top == null) return;
-        double y = at.getMinY() - top.getMinY() - 12;
-        body.setVvalue(Math.max(0, Math.min(1, y / (contentH - viewH))));
+        Pieces.scrollTo(body, target, 12);
     }
 
     /** The Overview's bridge or balance in view: scrolled to where it is, or the Overview opened on it. */
@@ -551,7 +543,7 @@ final class GovernmentScreen {
         if (!trailing(keys)) return monthly * 12;
         HistorySave h = ui.game.getHistorySave();
         double year = 0;
-        for (String k : keys) year += h.recentTotal(k, TRAILING_MONTHS);
+        for (String k : keys) year += h.recentTotal(k, TRAILING_MONTHS, ui.game.getMonth());
         return year;
     }
 
@@ -577,9 +569,9 @@ final class GovernmentScreen {
     double spendingYear(double monthly) {
         return trailing(REVENUE_KEYS) && trailing(SURPLUS_KEYS)
                 ? yearOf(0, REVENUE_KEYS) - yearOf(0, SURPLUS_KEYS)
-                        + ui.game.getHistorySave().recentTotal(RETIRED_GAIN_KEY, TRAILING_MONTHS)
-                        + ui.game.getHistorySave().recentTotal(DEBT_EXCHANGE_KEY, TRAILING_MONTHS)
-                        + ui.game.getHistorySave().recentTotal(CUSTODY_GAIN_KEY, TRAILING_MONTHS)
+                        + ui.game.getHistorySave().recentTotal(RETIRED_GAIN_KEY, TRAILING_MONTHS, ui.game.getMonth())
+                        + ui.game.getHistorySave().recentTotal(DEBT_EXCHANGE_KEY, TRAILING_MONTHS, ui.game.getMonth())
+                        + ui.game.getHistorySave().recentTotal(CUSTODY_GAIN_KEY, TRAILING_MONTHS, ui.game.getMonth())
                 : monthly * 12;
     }
 
@@ -1149,8 +1141,8 @@ final class GovernmentScreen {
 
     /** A full year's comparable wealth, or the reason the ratio cannot yet be measured. */
     static String wealthWords(GovernmentView view) {
-        if (Double.isFinite(view.wealthYears())) return "The government holds "
-                + minus(String.format("%.1f", view.wealthYears())) + " years of its revenue · " + view.band().label();
+        if (Double.isFinite(view.wealthYears())) return "The government " + GovernmentView.yearsWords(view.wealthYears())
+                + " · " + view.band().label();
         return "Government wealth: " + m(view.netWealth()) + (view.annualRevenue() <= 0
                 ? " · no revenue to compare" : " · needs a full year of revenue");
     }
@@ -2389,6 +2381,7 @@ final class GovernmentScreen {
      */
     VBox landSpendDetail(double total, String colour) {
         ForeignAccounts fx = ui.game.getForeignAccounts();
+        MoneyReform mr = ui.game.getMoneyReform();
         double abroad = fx.getLandLocalThisMonth();
         double fromVault = fx.getLandLocalFromVaultThisMonth();
         return payers("three ways", String.format(
@@ -2396,10 +2389,10 @@ final class GovernmentScreen {
                 + "each plot was bought. Out of the vault, no cash moved - the vault's dollars "
                 + "went instead, and the bridge on Overview carries that part back. Plots "
                 + "bought back from businesses that scrapped what stood on them are paid in "
-                + "local money, as they always were.", usdFull(fx.getLandUsdThisMonth())),
+                + "local money, as they always were.", usdFull(mr.shownUsd(fx.getLandUsdThisMonth()))),
                 List.of(new Payer("Abroad, cash converted", abroad - fromVault,
-                                usd(fx.getLandUsdThisMonth() - fx.getLandUsdFromVaultThisMonth())),
-                        new Payer("Abroad, out of the vault", fromVault, usd(fx.getLandUsdFromVaultThisMonth())),
+                                usd(mr.shownUsd(fx.getLandUsdThisMonth() - fx.getLandUsdFromVaultThisMonth()))),
+                        new Payer("Abroad, out of the vault", fromVault, usd(mr.shownUsd(fx.getLandUsdFromVaultThisMonth()))),
                         new Payer("Bought back from businesses", Math.max(0, total - abroad), null)),
                 total, colour);
     }
@@ -2464,7 +2457,7 @@ final class GovernmentScreen {
         return Kept.scope("claims", () -> details("claims", "gains tax and unclaimed property: owed and held, not revenue", open, ui::redraw, () -> {
             VBox rows = column(noteLine("what the city is owed or holds", CLAIMS_INFO, statementWide() - 22));
             for (Claim c : claims) if (Money.something(c.amount())) rows.getChildren().add(cardLine(c.words(), m(c.amount()), null));
-            if (held[4] != 0) rows.getChildren().add(cardLine("Foreign money held", "US$" + people(Math.round(held[4])), null));
+            if (held[4] != 0) rows.getChildren().add(cardLine("Foreign money held", "US$" + people(Math.round(ui.game.getMoneyReform().shownUsd(held[4]))), null));
             if (held[5] != 0) rows.getChildren().add(cardLine("Cars standing idle", people(Math.round(held[5])), null));
             return rows;
         }));

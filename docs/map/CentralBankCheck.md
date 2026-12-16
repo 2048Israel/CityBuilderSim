@@ -1,6 +1,6 @@
-# CentralBankCheck.java - 3,256 lines · 59 methods · 20 constants · harnesses
+# CentralBankCheck.java - 3,257 lines · 59 methods · 20 constants · harnesses
 
-`ham/citybuildersim/CentralBankCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CentralBankCheck.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > Proves the central bank's books: that money is made and destroyed on them
 > and nowhere else, every price 0.7.0 hangs off the policy rate, and its two
@@ -83,13 +83,13 @@
 | 1015 | · 9. the save |
 | 1046 | · 8. a currency reform |
 | 1070 | · 10. an old save |
-| 1174 | 11-15. THE HOLDINGS DIAL (0.7.1) - QE and QT, on a city of its own. |
-| 1491 | 16. THE CEILING AS A DIAL (0.7.2) - on a city of its own, with no road |
-| 1592 | 17-18. THE WHOLE BOOK AND THE SPLIT FLOOR (0.7.15), on bare debt |
-| 1688 | 19. THE CENTRAL BANK ROLLS ITS OWN, AT ISSUE (0.7.15, round 2) - a |
-| 2026 | 22. THE CENTRAL BANK'S PAR ROLLED INTO A LINE THE HOUSEHOLDS HOLD PART |
-| 2286 | 20. THE SURPLUS PAYS EVERYONE (0.7.15, round 3) - a city with a |
-| 2441 | 21. HOW STRICT (0.7.52) - the dial beside the target (DebtManager, |
+| 1175 | 11-15. THE HOLDINGS DIAL (0.7.1) - QE and QT, on a city of its own. |
+| 1492 | 16. THE CEILING AS A DIAL (0.7.2) - on a city of its own, with no road |
+| 1593 | 17-18. THE WHOLE BOOK AND THE SPLIT FLOOR (0.7.15), on bare debt |
+| 1689 | 19. THE CENTRAL BANK ROLLS ITS OWN, AT ISSUE (0.7.15, round 2) - a |
+| 2027 | 22. THE CENTRAL BANK'S PAR ROLLED INTO A LINE THE HOUSEHOLDS HOLD PART |
+| 2287 | 20. THE SURPLUS PAYS EVERYONE (0.7.15, round 3) - a city with a |
+| 2442 | 21. HOW STRICT (0.7.52) - the dial beside the target (DebtManager, |
 
 ## Constants
 
@@ -100,21 +100,21 @@
 | 303 | `CentralBankCheck.seen` | `new boolean [ KINDS.length ]` |  |
 | 323 | `CentralBankCheck.BOUND_WORDS` | `{ "at least", "at most", "no less than", "no more than", "or more", "or less"...` | The words that would make the screen's line a bound on what the press books (claimsNoBound()). |
 | 372 | `CentralBankCheck.NOTE_ROOM` | `40` | Section 10: the smallest issues worth selling the bank is given room for before its note is sold. |
-| 1696 | `CentralBankCheck.ROLL_SLOT` | `10` | The scratch slot this section's saves go to - the assistant's slot, in a scratch folder. |
-| 1699 | `CentralBankCheck.SERIAL_OF_SURPLUS` | `.10` | The face of section 20's serial against last year's unused surplus: a tenth of it, small against the surplus the town ran. |
-| 1733 | `CentralBankCheck.ESTATE_OF_PAPER` | `.001` | What a month's dead leave of the city's paper, as a share of what the households hold of it: an estate the fixture hands to the treasury's custody. |
-| 2037 | `CentralBankCheck.LINE_YEARS` | `2` | The term of the fixture's bonds, in years: the shortest term bond the lineup sells, so the city's own sales build the whole fixture in two years. |
-| 2040 | `CentralBankCheck.TAKE_ALL_MONTHS` | `14` | The most months the dial at all of the paper is given to take the whole of the first bond into the central bank's book (HoldersCheck 11 reaches it in a year or so). |
-| 2081 | `CentralBankCheck.RATES_UP` | `.04` | How far the policy rate is put up after the line is sold, so that the line stands at the coupon of lower rates and its reopening comes in under par (HoldersCheck 12 puts it up the same four points). |
-| 2471 | `CentralBankCheck.STRICT_BRANCH` | `600` | The month the probe city leaves Standard at: a mature city, the inflation ensemble's month for its policies. |
-| 2474 | `CentralBankCheck.STRICT_HORIZON` | `240` | How long each of its twins plays on from there: twenty years, the inflation ensemble's window after its month 600. |
-| 2484 | `CentralBankCheck.STRICT_WORLD_FALL` | `.20` | How far the world's prices fall, in the first month of the fourth game's twenty years (worldPricesFall): the cause of the very loose twin's months under its target, which the probe city's own path gave it in some buil... |
-| 2487 | `CentralBankCheck.STRICT_FALL_WINDOW` | `24` | The months after the fall in which the fixture needs the very loose twin under its target: the fall's own, before the currency has answered. |
-| 2490 | `CentralBankCheck.PROBE_HOUSES` | `43` | The probe city's houses before the next twenty: seed 7's shape since FR7 (probeCity()). |
-| 2493 | `CentralBankCheck.PROBE_MONTHS` | `4` | ...and the months it plays before them, seed 7's four. |
-| 2501 | `CentralBankCheck.STRICT_SHAPES` | `{ { 40, 3, 20 }, { 41, 3, 20 }, { 42, 3, 20 }, { 43, 3, 20 }, { 40, 4, 20 }, ...` | The founding shapes very strict is measured against Standard in: the playtest's seeds 0 to 23, with 40 + seed % 4 houses, 3 + (seed / 4) % 3 months before the next 20 + (seed / 12) % 3 houses. |
-| 2514 | `CentralBankCheck.STRICT_SHARE` | `.75` | The share of STRICT_SHAPES' cities in which very strict must hold prices lower than Standard: three in four, retained after CB2 measured all 24 shapes at month 600 for 240 months on RT2 main (0.9.113), with all 24 hol... |
-| 2517 | `CentralBankCheck.STRICT_CITIES` | `"cbs.strictCities"` | The property that plays STRICT_SHAPES' other cities for FS10's finding (SCT1: off in the suite, where they read the probe city's gap). |
+| 1697 | `CentralBankCheck.ROLL_SLOT` | `10` | The scratch slot this section's saves go to - the assistant's slot, in a scratch folder. |
+| 1700 | `CentralBankCheck.SERIAL_OF_SURPLUS` | `.10` | The face of section 20's serial against last year's unused surplus: a tenth of it, small against the surplus the town ran. |
+| 1734 | `CentralBankCheck.ESTATE_OF_PAPER` | `.001` | What a month's dead leave of the city's paper, as a share of what the households hold of it: an estate the fixture hands to the treasury's custody. |
+| 2038 | `CentralBankCheck.LINE_YEARS` | `2` | The term of the fixture's bonds, in years: the shortest term bond the lineup sells, so the city's own sales build the whole fixture in two years. |
+| 2041 | `CentralBankCheck.TAKE_ALL_MONTHS` | `14` | The most months the dial at all of the paper is given to take the whole of the first bond into the central bank's book (HoldersCheck 11 reaches it in a year or so). |
+| 2082 | `CentralBankCheck.RATES_UP` | `.04` | How far the policy rate is put up after the line is sold, so that the line stands at the coupon of lower rates and its reopening comes in under par (HoldersCheck 12 puts it up the same four points). |
+| 2472 | `CentralBankCheck.STRICT_BRANCH` | `600` | The month the probe city leaves Standard at: a mature city, the inflation ensemble's month for its policies. |
+| 2475 | `CentralBankCheck.STRICT_HORIZON` | `240` | How long each of its twins plays on from there: twenty years, the inflation ensemble's window after its month 600. |
+| 2485 | `CentralBankCheck.STRICT_WORLD_FALL` | `.20` | How far the world's prices fall, in the first month of the fourth game's twenty years (worldPricesFall): the cause of the very loose twin's months under its target, which the probe city's own path gave it in some buil... |
+| 2488 | `CentralBankCheck.STRICT_FALL_WINDOW` | `24` | The months after the fall in which the fixture needs the very loose twin under its target: the fall's own, before the currency has answered. |
+| 2491 | `CentralBankCheck.PROBE_HOUSES` | `43` | The probe city's houses before the next twenty: seed 7's shape since FR7 (probeCity()). |
+| 2494 | `CentralBankCheck.PROBE_MONTHS` | `4` | ...and the months it plays before them, seed 7's four. |
+| 2502 | `CentralBankCheck.STRICT_SHAPES` | `{ { 40, 3, 20 }, { 41, 3, 20 }, { 42, 3, 20 }, { 43, 3, 20 }, { 40, 4, 20 }, ...` | The founding shapes very strict is measured against Standard in: the playtest's seeds 0 to 23, with 40 + seed % 4 houses, 3 + (seed / 4) % 3 months before the next 20 + (seed / 12) % 3 houses. |
+| 2515 | `CentralBankCheck.STRICT_SHARE` | `.75` | The share of STRICT_SHAPES' cities in which very strict must hold prices lower than Standard: three in four, retained after CB2 measured all 24 shapes at month 600 for 240 months on RT2 main (0.9.113), with all 24 hol... |
+| 2518 | `CentralBankCheck.STRICT_CITIES` | `"cbs.strictCities"` | The property that plays STRICT_SHAPES' other cities for FS10's finding (SCT1: off in the suite, where they read the probe city's gap). |
 
 ## Fields (state)
 
@@ -126,13 +126,13 @@
 | 304 | `static int monthsPlayed, monthsBroken, mostKindsInAMonth` |  |
 | 305 | `static double worstResidual` |  |
 | 319 | `static int monthsAudited, monthsRoomQuoted, monthsRoomOver, monthsSaleQuoted, monthsSaleCut, monthsSaleFits...` | Every played month's next press, as quoted between months, against the month's (pressAudit()): REV-GM1 deltas 2 to 4. |
-| 2544 | `int months, ruled, under, underSoon, underAsStandard, over, overCheaper, past` |  |
+| 2545 | `int months, ruled, under, underSoon, underAsStandard, over, overCheaper, past` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 209 | 3048 | **type** `public class CentralBankCheck` | Proves the central bank's books: that money is made and destroyed on them and nowhere else, every price 0.7.0 hangs off the policy rate, and its two dials - the holdings (0.7.1) and the advances ceiling (0.7.2). |
+| 209 | 3049 | **type** `public class CentralBankCheck` | Proves the central bank's books: that money is made and destroyed on them and nowhere else, every price 0.7.0 hangs off the policy rate, and its two dials - the holdings (0.7.1) and the advances ceiling (0.7.2). |
 | 219 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 224 | 9 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 234 | 6 | `static BuildingsTemplate template(Game game, String name)` |  |
@@ -141,7 +141,7 @@
 | 267 | 8 | `static double[] householdsInCells(Game city)` | The households of the cells that settle (at or over HouseholdBalance.EMPTY_CELL) and of all of them. |
 | 281 | 13 | `static void assertTheCellsShop(String town, Game city)` | The fixture line of a town: its cells shop. |
 
-### ONE MONTH, AUDITED - the identity section 1 asserts, held on every (lines 295-1173)
+### ONE MONTH, AUDITED - the identity section 1 asserts, held on every (lines 295-1174)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -150,90 +150,90 @@
 | 340 | 30 | `static void pressAudit(Game g, double roomQuoted, Game.HoldingsPlan quoted)` | One played month's press against its quote (REV-GM1 deltas 2 to 4: a promise the month breaks is the fault). |
 | 375 | 29 | `static int play(Game g)` | Plays a month and holds it to the identities. |
 | 406 | 41 | `static void resolutionWindowLaw()` | The same native resolution/collateral case, also called by the short bank-rules harness. |
-| 448 | 725 | `public static void main(String[] args) throws Exception` |  |
+| 448 | 726 | `public static void main(String[] args) throws Exception` |  |
 
-### 11-15. THE HOLDINGS DIAL (0.7.1) - QE and QT, on a city of its own. (lines 1174-1490)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1186 | 3 | `static double shape20(DebtManager m)` | The long end's shape: the premium at twenty years less what the holdings compress - the twenty-year rate less the dial the market expects over those years and the credit spread (the curve taken apart, CD1). |
-| 1190 | 292 | `static void theHoldingsDial(GameFiles files) throws Exception` |  |
-| 1484 | 6 | `static double lentBackLine(Game city)` | What this month's treasury journal holds on the line Game.centralBankLentBack() writes (GM1). |
-
-### 16. THE CEILING AS A DIAL (0.7.2) - on a city of its own, with no road (lines 1491-1591)
+### 11-15. THE HOLDINGS DIAL (0.7.1) - QE and QT, on a city of its own. (lines 1175-1491)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1497 | 86 | `static void theCeilingDial(GameFiles files) throws Exception` |  |
-| 1585 | 6 | `static double journalAmount(Game g, String label)` | The amount on last month's journal line with this label, or 0. |
+| 1187 | 3 | `static double shape20(DebtManager m)` | The long end's shape: the premium at twenty years less what the holdings compress - the twenty-year rate less the dial the market expects over those years and the credit spread (the curve taken apart, CD1). |
+| 1191 | 292 | `static void theHoldingsDial(GameFiles files) throws Exception` |  |
+| 1485 | 6 | `static double lentBackLine(Game city)` | What this month's treasury journal holds on the line Game.centralBankLentBack() writes (GM1). |
 
-### 17-18. THE WHOLE BOOK AND THE SPLIT FLOOR (0.7.15), on bare debt (lines 1592-1687)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1598 | 27 | `static void theWholeBook()` |  |
-| 1626 | 61 | `static void theSplitFloor()` |  |
-
-### 19. THE CENTRAL BANK ROLLS ITS OWN, AT ISSUE (0.7.15, round 2) - a (lines 1688-2025)
+### 16. THE CEILING AS A DIAL (0.7.2) - on a city of its own, with no road (lines 1492-1592)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1702 | 6 | `static Debt fixtureSerial(Game g, int soldIn)` | The serial the fixture sold: the one piece of the city's paper that is a serial and started before the month the fixture saved in. |
-| 1710 | 7 | `static java.util.List<Debt> soldAtTheLastPress(Game g)` | The city's own paper sold at the last press or between it and the one before - started the month before this one. |
-| 1719 | 3 | `static double issuePricePerFace(Debt d)` | What the central bank paid a unit of face for a piece at its issue: what the treasury was paid for it over its face, which the add-on does not move. |
-| 1724 | 7 | `static Game toTheSlice(GameFiles files, int soldIn)` | The fixture as saved, loaded fresh, and played to the gap before its first slice. |
-| 1748 | 8 | `static void anEstateWithNoHeir(Game g)` | FC2, 2026-11-23: an estate of the city's own paper that no household inherits, handed to the treasury's custody between two presses, as HouseholdBalance's census does when a death leaves no working heir (passOn(); Cap... |
-| 1757 | 259 | `static void theRolloverAtIssue() throws Exception` |  |
-| 2018 | 7 | `static void atItsHoldingsDial(Game g)` | Cause the rollover's at-dial premise on the actual book, as section22's held-line fixture does. |
+| 1498 | 86 | `static void theCeilingDial(GameFiles files) throws Exception` |  |
+| 1586 | 6 | `static double journalAmount(Game g, String label)` | The amount on last month's journal line with this label, or 0. |
 
-### 22. THE CENTRAL BANK'S PAR ROLLED INTO A LINE THE HOUSEHOLDS HOLD PART (lines 2026-2285)
+### 17-18. THE WHOLE BOOK AND THE SPLIT FLOOR (0.7.15), on bare debt (lines 1593-1688)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2043 | 5 | `static Debt pieceSince(DebtManager ledger, java.util.List<Debt> before)` | The city's own piece that is on the book now and was not before: the one a sale made. |
-| 2050 | 5 | **type** `record LineNow(double face, double[] discounts, double bankFace, double householdFace, double centralBankFa...` | A line as the section reads it at one moment: its face, each holder's own discount (Debt.Holder order), the bank's face of it, and the bank's book and unearned discount over all the paper. |
-| 2053 | 1 | `double of(Debt.Holder h)` _(in CentralBankCheck.LineNow)_ |  |
-| 2056 | 12 | `static LineNow lineNow(Game g, Debt line)` |  |
-| 2070 | 1 | **type** `record RolledMonth(LineNow going, LineNow rolled)` | A month played, with the line read going in and read once the central bank's face has joined it: after the roll and the holdings step, before the households' settle and the month's accretion (Game.settleProbeForTest). |
-| 2072 | 7 | `static RolledMonth playRolling(Game g, Debt line)` |  |
-| 2087 | 10 | `static Game atTheRollPress(GameFiles files)` | The saved fixture, loaded fresh: the press at which the first bond's last month is paid, with the rates up and the curve struck on them, and the treasury's cash at nothing so that no surplus nets the central bank's par. |
-| 2099 | 7 | `static Debt fallingDue(Game g)` | The first bond: the term bond of the fixture's years that falls due next month. |
-| 2108 | 4 | `static boolean soldBetweenPresses(Game g)` | Whether any of the city's term paper was sold between the presses and has yet to settle: what the central bank's par is added on to. |
-| 2113 | 104 | `static void theParRolledIntoAHeldLine() throws Exception` |  |
-| 2219 | 66 | `static void aboutTheRoll(String how, Game g, Debt line, RolledMonth m, double par, String saleReads)` | What the central bank's par did to the line in the month it joined it, read at the probe, and what the month left of the bank's books. |
+| 1599 | 27 | `static void theWholeBook()` |  |
+| 1627 | 61 | `static void theSplitFloor()` |  |
 
-### 20. THE SURPLUS PAYS EVERYONE (0.7.15, round 3) - a city with a (lines 2286-2440)
+### 19. THE CENTRAL BANK ROLLS ITS OWN, AT ISSUE (0.7.15, round 2) - a (lines 1689-2026)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2293 | 147 | `static void theSurplusPaysEveryone() throws Exception` |  |
+| 1703 | 6 | `static Debt fixtureSerial(Game g, int soldIn)` | The serial the fixture sold: the one piece of the city's paper that is a serial and started before the month the fixture saved in. |
+| 1711 | 7 | `static java.util.List<Debt> soldAtTheLastPress(Game g)` | The city's own paper sold at the last press or between it and the one before - started the month before this one. |
+| 1720 | 3 | `static double issuePricePerFace(Debt d)` | What the central bank paid a unit of face for a piece at its issue: what the treasury was paid for it over its face, which the add-on does not move. |
+| 1725 | 7 | `static Game toTheSlice(GameFiles files, int soldIn)` | The fixture as saved, loaded fresh, and played to the gap before its first slice. |
+| 1749 | 8 | `static void anEstateWithNoHeir(Game g)` | FC2, 2026-11-23: an estate of the city's own paper that no household inherits, handed to the treasury's custody between two presses, as HouseholdBalance's census does when a death leaves no working heir (passOn(); Cap... |
+| 1758 | 259 | `static void theRolloverAtIssue() throws Exception` |  |
+| 2019 | 7 | `static void atItsHoldingsDial(Game g)` | Cause the rollover's at-dial premise on the actual book, as section22's held-line fixture does. |
 
-### 21. HOW STRICT (0.7.52) - the dial beside the target (DebtManager, (lines 2441-3256)
+### 22. THE CENTRAL BANK'S PAR ROLLED INTO A LINE THE HOUSEHOLDS HOLD PART (lines 2027-2286)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2449 | 4 | `static double oldRule(double inflation, double target)` | The rule as it was until 0.7.51, written out: the neutral rate, the target's distance from the default, and TAYLOR_WEIGHT on the gap. |
-| 2459 | 7 | `static double rule052(double inflation, double target, DebtManager.Strictness s)` | The rule at a step as it was from 0.7.52 to 0.7.80, written out: struck at the aim, on the gap past the band either side of it, at the step's weight. |
-| 2468 | 1 | `static boolean bits(double a, double b)` | Equal to the bit (a NaN as any NaN). |
-| 2527 | 7 | `static void worldPricesFall(Game g, double fall)` | A fall in the world's price level by `fall` (a fraction of it), at once: the level and the newest of the thirteen months it keeps (WorldEconomy.toSaveArray(), the level first, the ring oldest first, then the mean, the... |
-| 2543 | 19 | **type** `static final class LooseMonths` | The very loose twin's months by the side of its target the rule read (0.7.81): in a month under it the rate is Standard's, to the bit; in one over it, money cheaper than Standard's rule at that reading - inside the ba... |
-| 2547 | 14 | `void take(Game g, double read, double aimed, double said, double target, int month)` _(in CentralBankCheck.LooseMonths)_ | One month taken: `read` is what the autopilot read at the top of it (Game.nextMonth(), THE AUTOPILOT), `aimed` the rule's rate at it and `said` the rule's month, both read before it. |
-| 2563 | 341 | `static void howStrict() throws Exception` |  |
-| 3013 | 10 | `static Game probeCity(GameFiles files)` | The probe city: the playtest's founding (LongPlaytest.founding()) in its seed 7's shape since FR7 - 43 houses, then four months before the next 20 (seed 5's, 41 and four months, from 0.7.139; seed 8's, 40 and five mon... |
-| 3028 | 3 | `static Game shapedCity(GameFiles files, int houses, int months)` | A city founded in the given shape - `houses` before the next twenty, `months` played before them - and played as the probe city is (probeCity()) to STRICT_BRANCH. |
-| 3033 | 3 | `static Game shapedCity(GameFiles files, int houses, int months, boolean causesHeldOff)` | ...with the causes of 1900 held off from the first month where asked (probeCity()). |
-| 3038 | 44 | `static Game shapedCity(GameFiles files, int houses, int months, boolean causesHeldOff, int laterHouses)` | ...with the second House tranche of the playtest's seed, preserving the first twelve cities at twenty. |
-| 3084 | 3 | `static void playTo(Game g, int months)` | Up to `months` of the playtest's months, never past STRICT_BRANCH. |
-| 3089 | 9 | `static void strictMonth(Game g)` | One of a twin's months: the playtest's month, with nothing built. |
-| 3100 | 4 | **type** `record CityGap(int houses, int months, int laterHouses, long people, double strict, double standard)` | One city's very strict and Standard inflation a year over STRICT_HORIZON, and its people at the branch. |
-| 3102 | 1 | `double gap()` _(in CentralBankCheck.CityGap)_ | How far under Standard very strict ran, in a year's inflation: negative when it held prices lower. |
-| 3106 | 19 | `static double[] strictAgainstStandard(Game city, GameFiles files)` | The city saved at its branch, then its very strict and its Standard twin played STRICT_HORIZON months: their inflation a year, {strict, standard}. |
-| 3127 | 1 | `static int strictNeed(int cities)` | How many of `cities` must hold the claim: STRICT_SHARE of them, rounded up. |
-| 3130 | 6 | `static double median(double[] xs)` | The median of `xs`, of a sorted copy: the mean of the two middle values when there is an even number. |
-| 3138 | 5 | `static boolean strictHolds(double[] gaps)` | Whether very strict held prices lower than Standard over the set: the median gap under zero and at least strictNeed() of the gaps under it. |
-| 3152 | 28 | `static void strictRuleHalf()` | Very strict's half of "it holds prices lower than Standard" (CB2's median and share over STRICT_SHAPES, FS10): the rule's own, on ruleRate() at every target, from both sides of the reading where very strict's line and... |
-| 3182 | 5 | `static double crossing(double target)` | The reading at which very strict's rule and Standard's set the same rate at `target`, from the constants (strictRuleHalf()). |
-| 3194 | 13 | `static void noSpiralHalf(DebtManager.Strictness s)` | "No spiral" at an end of the dial (FS10): the rule's half of "its last year is within a full miss of the target". |
-| 3213 | 21 | `static double[] trustOnAPath(DebtManager.Strictness s, double annual)` | A bank at `s` over STRICT_HORIZON months of a basket rising `annual` a year (FS10): a bare PriceIndex, Expectations and DebtManager, the bank setting its rule's advice each month as the autopilot does (Game.nextMonth(... |
-| 3240 | 16 | `static void looseCostsTrust()` | "Very loose costs trust, through the lean measured against holding the target" (FS10): on a basket rising inside very loose's band and over the tolerance, Standard's rate is what holding the target takes (lean all the... |
+| 2044 | 5 | `static Debt pieceSince(DebtManager ledger, java.util.List<Debt> before)` | The city's own piece that is on the book now and was not before: the one a sale made. |
+| 2051 | 5 | **type** `record LineNow(double face, double[] discounts, double bankFace, double householdFace, double centralBankFa...` | A line as the section reads it at one moment: its face, each holder's own discount (Debt.Holder order), the bank's face of it, and the bank's book and unearned discount over all the paper. |
+| 2054 | 1 | `double of(Debt.Holder h)` _(in CentralBankCheck.LineNow)_ |  |
+| 2057 | 12 | `static LineNow lineNow(Game g, Debt line)` |  |
+| 2071 | 1 | **type** `record RolledMonth(LineNow going, LineNow rolled)` | A month played, with the line read going in and read once the central bank's face has joined it: after the roll and the holdings step, before the households' settle and the month's accretion (Game.settleProbeForTest). |
+| 2073 | 7 | `static RolledMonth playRolling(Game g, Debt line)` |  |
+| 2088 | 10 | `static Game atTheRollPress(GameFiles files)` | The saved fixture, loaded fresh: the press at which the first bond's last month is paid, with the rates up and the curve struck on them, and the treasury's cash at nothing so that no surplus nets the central bank's par. |
+| 2100 | 7 | `static Debt fallingDue(Game g)` | The first bond: the term bond of the fixture's years that falls due next month. |
+| 2109 | 4 | `static boolean soldBetweenPresses(Game g)` | Whether any of the city's term paper was sold between the presses and has yet to settle: what the central bank's par is added on to. |
+| 2114 | 104 | `static void theParRolledIntoAHeldLine() throws Exception` |  |
+| 2220 | 66 | `static void aboutTheRoll(String how, Game g, Debt line, RolledMonth m, double par, String saleReads)` | What the central bank's par did to the line in the month it joined it, read at the probe, and what the month left of the bank's books. |
+
+### 20. THE SURPLUS PAYS EVERYONE (0.7.15, round 3) - a city with a (lines 2287-2441)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2294 | 147 | `static void theSurplusPaysEveryone() throws Exception` |  |
+
+### 21. HOW STRICT (0.7.52) - the dial beside the target (DebtManager, (lines 2442-3257)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2450 | 4 | `static double oldRule(double inflation, double target)` | The rule as it was until 0.7.51, written out: the neutral rate, the target's distance from the default, and TAYLOR_WEIGHT on the gap. |
+| 2460 | 7 | `static double rule052(double inflation, double target, DebtManager.Strictness s)` | The rule at a step as it was from 0.7.52 to 0.7.80, written out: struck at the aim, on the gap past the band either side of it, at the step's weight. |
+| 2469 | 1 | `static boolean bits(double a, double b)` | Equal to the bit (a NaN as any NaN). |
+| 2528 | 7 | `static void worldPricesFall(Game g, double fall)` | A fall in the world's price level by `fall` (a fraction of it), at once: the level and the newest of the thirteen months it keeps (WorldEconomy.toSaveArray(), the level first, the ring oldest first, then the mean, the... |
+| 2544 | 19 | **type** `static final class LooseMonths` | The very loose twin's months by the side of its target the rule read (0.7.81): in a month under it the rate is Standard's, to the bit; in one over it, money cheaper than Standard's rule at that reading - inside the ba... |
+| 2548 | 14 | `void take(Game g, double read, double aimed, double said, double target, int month)` _(in CentralBankCheck.LooseMonths)_ | One month taken: `read` is what the autopilot read at the top of it (Game.nextMonth(), THE AUTOPILOT), `aimed` the rule's rate at it and `said` the rule's month, both read before it. |
+| 2564 | 341 | `static void howStrict() throws Exception` |  |
+| 3014 | 10 | `static Game probeCity(GameFiles files)` | The probe city: the playtest's founding (LongPlaytest.founding()) in its seed 7's shape since FR7 - 43 houses, then four months before the next 20 (seed 5's, 41 and four months, from 0.7.139; seed 8's, 40 and five mon... |
+| 3029 | 3 | `static Game shapedCity(GameFiles files, int houses, int months)` | A city founded in the given shape - `houses` before the next twenty, `months` played before them - and played as the probe city is (probeCity()) to STRICT_BRANCH. |
+| 3034 | 3 | `static Game shapedCity(GameFiles files, int houses, int months, boolean causesHeldOff)` | ...with the causes of 1900 held off from the first month where asked (probeCity()). |
+| 3039 | 44 | `static Game shapedCity(GameFiles files, int houses, int months, boolean causesHeldOff, int laterHouses)` | ...with the second House tranche of the playtest's seed, preserving the first twelve cities at twenty. |
+| 3085 | 3 | `static void playTo(Game g, int months)` | Up to `months` of the playtest's months, never past STRICT_BRANCH. |
+| 3090 | 9 | `static void strictMonth(Game g)` | One of a twin's months: the playtest's month, with nothing built. |
+| 3101 | 4 | **type** `record CityGap(int houses, int months, int laterHouses, long people, double strict, double standard)` | One city's very strict and Standard inflation a year over STRICT_HORIZON, and its people at the branch. |
+| 3103 | 1 | `double gap()` _(in CentralBankCheck.CityGap)_ | How far under Standard very strict ran, in a year's inflation: negative when it held prices lower. |
+| 3107 | 19 | `static double[] strictAgainstStandard(Game city, GameFiles files)` | The city saved at its branch, then its very strict and its Standard twin played STRICT_HORIZON months: their inflation a year, {strict, standard}. |
+| 3128 | 1 | `static int strictNeed(int cities)` | How many of `cities` must hold the claim: STRICT_SHARE of them, rounded up. |
+| 3131 | 6 | `static double median(double[] xs)` | The median of `xs`, of a sorted copy: the mean of the two middle values when there is an even number. |
+| 3139 | 5 | `static boolean strictHolds(double[] gaps)` | Whether very strict held prices lower than Standard over the set: the median gap under zero and at least strictNeed() of the gaps under it. |
+| 3153 | 28 | `static void strictRuleHalf()` | Very strict's half of "it holds prices lower than Standard" (CB2's median and share over STRICT_SHAPES, FS10): the rule's own, on ruleRate() at every target, from both sides of the reading where very strict's line and... |
+| 3183 | 5 | `static double crossing(double target)` | The reading at which very strict's rule and Standard's set the same rate at `target`, from the constants (strictRuleHalf()). |
+| 3195 | 13 | `static void noSpiralHalf(DebtManager.Strictness s)` | "No spiral" at an end of the dial (FS10): the rule's half of "its last year is within a full miss of the target". |
+| 3214 | 21 | `static double[] trustOnAPath(DebtManager.Strictness s, double annual)` | A bank at `s` over STRICT_HORIZON months of a basket rising `annual` a year (FS10): a bare PriceIndex, Expectations and DebtManager, the bank setting its rule's advice each month as the autopilot does (Game.nextMonth(... |
+| 3241 | 16 | `static void looseCostsTrust()` | "Very loose costs trust, through the lean measured against holding the target" (FS10): on a basket rising inside very loose's band and over the tolerance, Standard's rate is what holding the target takes (lean all the... |
 

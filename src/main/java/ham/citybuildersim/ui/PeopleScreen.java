@@ -1614,12 +1614,7 @@ final class PeopleScreen {
     void scrollTo(javafx.scene.Node target) {
         javafx.scene.control.ScrollPane scroller = scroller();
         if (scroller == null || target == null || target.getScene() == null) return;
-        javafx.scene.Node content = scroller.getContent();
-        if (content == null) return;
-        javafx.geometry.Bounds at = content.sceneToLocal(target.localToScene(target.getBoundsInLocal()));
-        double span = content.getBoundsInLocal().getHeight() - scroller.getViewportBounds().getHeight();
-        if (at == null || span <= 0) return;
-        scroller.setVvalue(Math.max(0, Math.min(1, (at.getMinY() - 12) / span)));
+        Pieces.scrollTo(scroller, target, 12);
     }
 
     /** Services on one of its pages: an area and a page of it, as its strips name them. */
@@ -3793,19 +3788,20 @@ final class PeopleScreen {
             + "That last step is a health problem: hunger is in the sick rate.";
 
     /** WITHOUT ENOUGH's tooltip: what a kind of working household is, and what short of enough means. */
-    static final String WITHOUT_ENOUGH = "Kinds of working household: a family shape at a pay tier and an adult stage, each kind with"
-            + " households in it. One is without enough when its month, after the shopping it did, leaves it less than nothing.";
+    static final String WITHOUT_ENOUGH = "We group working households by family type, pay tier and age group. "
+            + "A group is short if its bills and estimated shopping cost more than it receives, including food help.";
 
     /** The five money vitals: what they keep, what rent takes, who goes short, the income behind it, and how many kinds of working household end the month short. */
     Cell[] moneyCells() {
         HouseholdAccounts hh = ui.game.getHouseholds();
         HouseholdBalance bal = ui.game.getHouseholdBalance();
-        double savingRate = hh.getSavingRate();
+        double savingRate = hh.hasDetail() ? hh.cityBooks().savingRate() : 0;
         double burden = hh.getRentBurden();
         Verdict v = verdict();
         return new Cell[] {
-            new Cell("THEY KEEP", String.format("%.1f%%", savingRate * 100), "of what they take home",
-                    savingRate < 0 ? Palette.BAD : savingRate < .03 ? Palette.WARN : Palette.GOOD, null),
+            new Cell("THEY KEEP", hh.hasDetail() ? String.format("%.1f%%", savingRate * 100) : "—",
+                    hh.hasDetail() ? "of what they take home" : "detail unavailable",
+                    !hh.hasDetail() ? Palette.TEXT_MUTED : savingRate < 0 ? Palette.BAD : savingRate < .03 ? Palette.WARN : Palette.GOOD, null),
             new Cell("RENT TAKES", String.format("%.0f%%", burden * 100),
                     burden > .35 ? "over a third — rent-burdened" : "of take-home pay",
                     burden > .35 ? Palette.BAD : burden > .25 ? Palette.WARN : Palette.GOOD, null),
@@ -3868,8 +3864,7 @@ final class PeopleScreen {
             if (hungry(own)) hungry.add(who);
             else savings.add(who);
         }
-        // ONE sentence, money and food together (UX9): a kind's month is counted after the shopping it did, which in a city whose
-        // shops hand over a fraction of a basket is a fraction of one, so "all cover their month" stood over 85.9% eating less.
+        // The shopping estimate can leave a surplus even when the shops supplied too little food.
         String words = kinds == 0 ? "No working household yet"
                 : shortKinds == 0 ? String.format("All %d kinds of working household have money left after shopping", kinds)
                 : String.format("%d of %d kinds of working household end the month in the red", shortKinds, kinds);
@@ -3881,13 +3876,10 @@ final class PeopleScreen {
         }
         if (!beyond.isEmpty()) words += "; " + String.join(", ", beyond);
         words += " · " + Pieces.hunger(ui.game).figure();
-        String whole = String.format("Rent is %s a home whoever lives in it and the basket is %s a head, so what "
-                + "separates one kind of household from another is earners against mouths.\n\n"
-                + "What a kind has left is counted after the shopping it did, not after a full basket: when the shops hand over "
-                + "less than a basket a head, the shopping is smaller, so a kind can keep money and its people still eat less. "
-                + "The other kinds are the retired and everybody outside the families: for them the month is measured against a full "
-                + "basket, and the page lists each by name.\n\n%s",
-                tightMoney(toDollars(hh.rentPerHousehold())),
+        String whole = String.format("For families and retirees, the books use the rent and other bills each household was charged. "
+                + "Shopping is estimated at the city average of %s per person at the previous sale. "
+                + "A household can have money left over and still go short of food.\n\n"
+                + "For people outside the families, the books use the cost of a full basket.\n\n%s",
                 tightMoney(toDollars(hh.shoppingPerHead())), PAID_IN_ORDER);
         String tone = shortKinds > 0 || !hungry.isEmpty() ? Palette.BAD
                 : !savings.isEmpty() ? Palette.WARN : Palette.GOOD;
@@ -3911,23 +3903,9 @@ final class PeopleScreen {
                 && own.groceriesAsked() < own.groceriesNeed() * (1 - 1e-9);
     }
 
-    /** What a month leaves one of a row below the rule, against a basket (0.7.27; against what it wanted before). */
-    static double leftAgainstBasket(Household own) {
-        return own.afterFixed() - own.subsistence();
-    }
-
-    /**
-     * What the grid's one wide cell says a month leaves one of a row below
-     * the rule, in thousands: the retired through their statement, as their
-     * pension and their rent make one, and everybody else against a basket.
-     * Short of it and still able to buy a basket is LIVING ON SAVINGS - what
-     * they had put by, what they sold or what they borrowed paid for it.
-     */
+    /** The same estimate as the cell's books, against a full basket outside the families. */
     double rowLeft(Household own) {
-        if (own.shape() != null && own.shape().isRetired()) {
-            return ui.game.getHouseholds().statementFor(ui.game.getFamilies(), own.shape(), PayTier.values()[0]).left();
-        }
-        return leftAgainstBasket(own);
+        return ui.game.getHouseholds().statementFor(ui.game.getFamilies(), own).left();
     }
 
     /** The rows below the rule, in the grid's order: the retired, then everybody outside the families. */
@@ -3969,17 +3947,18 @@ final class PeopleScreen {
      */
     List<Pieces.Step> cityMonth() {
         HouseholdAccounts hh = ui.game.getHouseholds();
-        TaxPolicy policy = ui.game.getEconomyManager().getTaxPolicy();
+        var city = hh.cityBooks();
+        if (city == null) return List.of();
         List<Pieces.Step> s = new ArrayList<>();
         s.add(Pieces.Step.total("Wages", toDollars(hh.getWages()), Palette.PEOPLE).tip("Wages earned"));
         s.add(Pieces.Step.of("Wage tax", -toDollars(hh.getWageTax()), Palette.MONEY)
                 .tip(String.format("Wage tax at %.0f%%", hh.getEffectiveTaxRate() * 100)));
         s.add(Pieces.Step.of("Contributions", -toDollars(hh.getContributions()), Palette.MONEY)
-                .tip(String.format("Pension contributions at %.1f%%", policy.getContributionRate() * 100)));
+                .tip(String.format("Pension contributions at %.1f%%", city.contributionRate() * 100)));
         s.add(Pieces.Step.of("EI premiums", -toDollars(hh.getEiPremiums()), Palette.MONEY)
-                .tip(String.format("EI premiums at %.2f%%", policy.getEiPremiumRate() * 100)));
+                .tip(String.format("EI premiums at %.2f%%", city.eiRate() * 100)));
         s.add(Pieces.Step.of("Health premium", -toDollars(hh.getHealthPremiums()), Palette.MONEY)
-                .tip(String.format("Health premium at %.2f%%", policy.getHealthPremiumRate() * 100)));
+                .tip(String.format("Health premium at %.2f%%", city.healthRate() * 100)));
         s.add(Pieces.Step.of("Pensions", toDollars(hh.getPensions()), Palette.MONEY_LIGHT).tip("Pensions received"));
         s.add(Pieces.Step.of("EI", toDollars(hh.getEiBenefits()), Palette.MONEY_LIGHT).tip("EI received"));
         s.add(Pieces.Step.of("Grants", toDollars(hh.getStudentGrants()), Palette.MONEY_LIGHT)
@@ -3991,18 +3970,18 @@ final class PeopleScreen {
         s.add(Pieces.Step.of("Fares", -toDollars(hh.getFares()), Palette.BUSINESS).tip("Transit fares"));
         // ...and the drivers' fuel (0.7.49): in getSpending() since it was paid, so the waterfall foots with it.
         s.add(Pieces.Step.of("Fuel", -toDollars(hh.getFuel()), Palette.BUSINESS).tip("Fuel for the drive to work: the city's refineries' first, the world's for the rest"));
+        s.add(Pieces.Step.of("Home fuel", -toDollars(city.homeFuel()), Palette.BUSINESS).tip("Lamp oil and coal"));
+        s.add(Pieces.Step.of("Power", -toDollars(city.power()), Palette.BUSINESS).tip("Household electricity"));
         s.add(Pieces.Step.of("Interest", -toDollars(hh.getInterest()), Palette.BUSINESS).tip("Interest on debt"));
         s.add(Pieces.Step.of("Bank fees", -toDollars(hh.getAccountFees()), Palette.BUSINESS)
                 .tip("The bank's account fees"));
         s.add(Pieces.Step.of("Shops", -toDollars(hh.getShopping()), Palette.PEOPLE_LIGHT).tip("Spent in the shops"));
         // ...and the food vouchers, paid into the households' savings at the till (0.7.45; the UI spec's B3):
         // getNetSaving() adds them, and without the step the waterfall did not foot once the dial was on.
-        if (hh.getFoodAssistance() != 0) {
-            s.add(Pieces.Step.of("Food vouchers", toDollars(hh.getFoodAssistance()), Palette.MONEY_LIGHT)
-                    .tip("Food assistance, paid toward the baskets at the till"));
-        }
-        double saved = hh.getNetSaving();
-        s.add(Pieces.Step.total(hh.isLivingBeyondIncome() ? "Short by" : "Saved", toDollars(saved),
+        s.add(Pieces.Step.of("Food vouchers", toDollars(city.foodHelp()), Palette.MONEY_LIGHT)
+                .tip("Food assistance, paid toward the baskets at the till"));
+        double saved = city.saved();
+        s.add(Pieces.Step.total(saved < 0 ? "Short by" : "Saved", toDollars(saved),
                 saved < 0 ? Palette.BAD : Palette.GOOD));
         return s;
     }
@@ -4089,7 +4068,7 @@ final class PeopleScreen {
     static final String TIER_KEY = "tier:";
 
     /** The two halves of an open household's books, as the switch names them (UX20, mockup 13). */
-    static final String FLOW_HALF = "The flow", STATEMENT_HALF = "The statement";
+    static final String FLOW_HALF = "The month", STATEMENT_HALF = "Every number";
 
     /**
      * Which half of the books shows: false the month as a flow, which opens first, true its statement. Kept across a month and from one
@@ -4101,7 +4080,7 @@ final class PeopleScreen {
     final SankeyPane.Camera booksCamera = new SankeyPane.Camera();
 
     /** The room the books' two-way switch takes before its chips wrap (the flow's and the statement's, and the gap between): the rest of the line is its caption's. */
-    private static final double BOOKS_SWITCH = 180;
+    private static final double BOOKS_SWITCH = 200;
 
     /** The dock's page key for a household's books docked beside the panel (HHS1): the cards PageDock holds are drawn and kept under it. */
     static final String BOOKS_DOCK = "household books";
@@ -4117,14 +4096,14 @@ final class PeopleScreen {
     static final String BASKETS_GOT = "Baskets got", OF_TAKE_HOME = "Of take-home";
 
     /**
-     * The planned line's name where the plan was capped below the want with no bill unpaid (HouseholdBooks.planCapped(): Household.plan()
+     * The planned line's name where the plan was capped below the want with no bill unpaid (HouseholdJournal.Activity.planCapped(): Household.plan()
      * stopped it at what they could pay for). REV-HHS1 delta 3's 2: it was a sentence across the card, two lines an ordinary family's books
      * had no room for, and Jerus's rule (WRD1) is no long text where a label will do.
      */
     static final String CAPPED_PLAN = "Planned, capped";
 
     /** What the books say under the shops' figure (HHS1): that it is a head's share of everyone's spending there. One that fits its column (REV-HHS1 delta 3's 2). */
-    static final String PLAN_AND_SHOPS = "The shops' line is the city's spending shared by head, not theirs alone.";
+    static final String PLAN_AND_SHOPS = "Shopping uses the city's spending per head from the previous sale. Food help and baskets are from the latest sale. Savings movements are separate.";
 
     /** Household.debt()'s one name, on the tile and in the column (REV-HHS1-c 3); Wide's long label is "Owed on their cards". */
     static final String OWED_ON_CARDS = "Owed on cards";
@@ -4134,6 +4113,7 @@ final class PeopleScreen {
      * on the cards (Household.debt(), the revolving credit alone: REV-HHS1-c 3, "Owed to lenders" claimed the student loan the treasury lent
      * as well, and the column called the same figure "Cards and loans").
      */
+    static final String MISSING_DETAIL = "This save has only the totals for this month.";
     static final String[] DOCK_TILES = {"They take home", "Left over this month", "Savings", OWED_ON_CARDS};
 
     /** The share of a cell's households carrying a card balance, as its line is named (REV-HHS1-c 3: "Card balance 51.16%" read as a balance). */
@@ -4149,7 +4129,7 @@ final class PeopleScreen {
     static final double BOOKS_MOST = 760;
 
     /** The height of the flow's drawing in the docked books (HHS1): chosen so a family's card, with its three columns under it, is in one frame at 1536 x 958. */
-    static final double DOCK_FLOW_TALL = 170;
+    static final double DOCK_FLOW_TALL = 205;
 
     /**
      * The least the flow's drawing gives way to keep the card in one frame (REV-HHS1-c 4: at 1536 x 864 the card stood 28 px over its room
@@ -4276,9 +4256,10 @@ final class PeopleScreen {
         HouseholdAccounts hh = ui.game.getHouseholds();
         Cell[] cells = moneyCells();
         Cell hero = cells[SHORT_AT];
-        double pension = toDollars(hh.getPensionPerSenior());
+        double pension = hh.hasDetail() ? toDollars(hh.cityBooks().pensionPerSenior()) : 0;
         List<Cell> beside = List.of(cells[WITHOUT_AT],
-                new Cell("THE RETIRED", tightMoney(pension), "a pension a head", pension > 0 ? Palette.TEXT_HEAD : Palette.BAD, RETIRED_PAY),
+                hh.hasDetail() ? new Cell("THE RETIRED", tightMoney(pension), "a pension a head", pension > 0 ? Palette.TEXT_HEAD : Palette.BAD, RETIRED_PAY)
+                        : new Cell("THE RETIRED", "—", "detail unavailable", Palette.TEXT_MUTED, null),
                 cells[KEEP_AT], cells[RENT_AT]);
 
         Label caption = Kept.label(hero.label());
@@ -4357,14 +4338,14 @@ final class PeopleScreen {
         shownCell = openCell;
 
         VBox column = PanelPieces.column();
-        column.getChildren().add(Kept.scope("head card", this::moneyHead));
+        column.getChildren().add(Kept.scope("grid", () -> householdMatrix(hh, bal, families)));
 
         // The open household's books stand docked beside the panel (HHS1), so the list stays where it was scrolled; the column keeps one line,
         // open or not, that says where they stand, so the list never shifts.
         column.getChildren().add(Kept.scope("quiet books", () -> PanelPieces.note(
-                "Click a household below to open its books beside this list; click it again or the × to close them", Palette.TEXT_MUTED)));
+                "Click a household to open its books beside this list. Click it again or the × to close them.", Palette.TEXT_MUTED)));
 
-        column.getChildren().add(Kept.scope("grid", () -> householdMatrix(hh, bal, families)));
+        column.getChildren().add(Kept.scope("head card", this::moneyHead));
         Consumption.YearPoint basket = ui.game.basketYear();
         if (basket != null) column.getChildren().add(Kept.scope("year basket", () -> PanelPieces.sentence(yearBasket(basket), Palette.TEXT_MUTED)));
 
@@ -4560,6 +4541,8 @@ final class PeopleScreen {
             if (own == null || own.households() < .5) return null;
             title = own.label();
             who = whoWords(bal, own);
+            if (own instanceof RetiredHousehold r) tier = r.formerTier();
+            s = hh.statementFor(families, own);
         } else if (key.startsWith(TIER_KEY)) {
             tierRow = tierRowOf(key);
             if (tierRow < 0 || hh.getRowHouseholds(tierRow) < .5) return null;
@@ -4594,12 +4577,17 @@ final class PeopleScreen {
                 ? HouseholdBooks.of(bal, st, ledger, payTier != null && !cell.shape().isRetired()
                         ? bal.monthsOfCover(families, hh, cell.shape(), payTier, cell.stage()) : Double.NaN)
                 : HouseholdBooks.outside(bal, hh, families, ledger);
-        // Where the ledger and the month derived from the tier's totals disagree, said so in the head under the who-line (REV-HHS1 delta 2's 3).
-        final String gap = cell != null && ledger.households() >= .5 ? gapWords(books) : null;
+        // Board on top of the payslip, explained in the head under the who-line (REV-HHS1 delta 2's 3).
+        final String gap = statementView && cell != null && ledger.households() >= .5 ? gapWords(books) : null;
         // The switch of the month's two halves stands in the head, on the title's line (REV-HHS1-c 2: a row of its own took 30 px of the frame).
         card.getChildren().add(Kept.scope("head", () -> dockHead(name, line,
                 cell != null ? new String[] {Icons.ofShape(cell.shape()), Icons.ofTier(payTier)}
-                        : payTier != null ? new String[] {Icons.ofTier(payTier)} : new String[0], !outside, gap, inner)));
+                        : payTier != null ? new String[] {Icons.ofTier(payTier)} : new String[0], gap, inner)));
+
+        if (!statementView && st != null) {
+            addMonth(card, key, bal, ledger, payTier, st, inner, true);
+            return card;
+        }
 
         // The four figures, the model's: take-home, what is left of it, what they have put by and what they owe.
         if (ledger != null) {
@@ -4613,16 +4601,13 @@ final class PeopleScreen {
             card.getChildren().add(Kept.scope("tiles", () -> dockTiles(captions, figures, tones, inner)));
         }
 
-        // The month: its flow, or its statement, one click away (a kind outside the families has the tiles and the columns alone).
-        if (!outside) {
-            if (statementView) {
-                card.getChildren().add(Kept.scope("statement", () -> dockStatement(key, hh, families, cell, payTier, st, row, inner)));
-            } else {
-                Sankey flow = cell != null ? HouseholdFlow.of(hh, families, cell.shape(), payTier) : HouseholdFlow.ofTier(hh, row);
-                card.getChildren().add(Kept.scope("flow", () -> dockFlow(flow, key, payTier, inner)));
-            }
+        if (statementView) {
+            card.getChildren().add(Kept.scope("statement", () -> dockStatement(hh, ledger, payTier, st, row, inner)));
+        } else {
+            if (!hh.hasDetail()) card.getChildren().add(dockNote(MISSING_DETAIL, inner));
+            Sankey flow = HouseholdFlow.month(HouseholdFlow.ofTier(hh, row));
+            card.getChildren().add(Kept.scope("flow", () -> dockFlow(flow, key, payTier, inner)));
         }
-
 
         // The ledger's own books, in three columns (a tier has no ledger of its own).
         if (ledger != null && ledger.households() >= .5) {
@@ -4630,10 +4615,10 @@ final class PeopleScreen {
             double shopping = Double.NaN;
             if (cell != null) {
                 shopping = toDollars(st.shopping());
-                ratio = ratioRows(books, "Rent takes", SHOPPING_TAKES);
+                ratio = ratioRows(books, st.basis() == HouseholdAccounts.Basis.UNSPLIT ? "The bills take" : "Rent takes", SHOPPING_TAKES);
             } else {
                 // The month's bills are Household.bills(), the model's (REV-HHS1 2); what is left after the plan is no figure it keeps, so
-                // the shares have no "They keep" here (NaN).
+                // the shares have no "They keep" here.
                 double bills = toDollars(ledger.bills());
                 month.add(lineRow("Rent, fees and interest", "Rent, fees, interest", costMoney(bills),
                         bills > .005 ? Palette.WARN : Palette.TEXT_SPENT, bills));
@@ -4641,26 +4626,29 @@ final class PeopleScreen {
             }
             // The shares' basis named once, with its figure, at the head of their column (REV-HHS1 5): each share's "of take-home" is cut to
             // fit the column, and the take-home they are of is the statement's, which may not be the ledger's on the tile above.
-            if (!ratio.isEmpty()) ratio.add(1, lineRow("Shares of take-home", OF_TAKE_HOME, tightMoney(toDollars(books.takeHome())), null));
+            if (!ratio.isEmpty()) ratio.add(1, lineRow("Shares of take-home", OF_TAKE_HOME, bookMoney(toDollars(books.takeHome())), null));
             month.addAll(basketRows(ledger, shopping));
             List<BookRow> position = positionRows(bal, ledger, books, true), student = studentRows(ledger), paper = paperRows(bal, ledger);
-            card.getChildren().add(Kept.scope("columns", () -> dockColumns(key, month, position, ratio, List.of(
+            card.getChildren().add(Kept.parkedScope("columns", () -> dockColumns(key, month, position, ratio, List.of(
                     new DockBlock("loan", STUDENT_HEAD, Icons.EDUCATION, student), new DockBlock("paper", PAPER_HEAD, Icons.BOND, paper)), inner)));
         }
         return card;
     }
 
     /**
-     * The docked books' head: the pictograms, the title over the who-line, and the × that closes them; with `halves`, the switch of the
+     * The docked books' head: the pictograms, the title over the who-line, and the × that closes them, with the switch of the
      * month's flow and statement on the title's line before the × (REV-HHS1-c 2); and `gap`, where there is one, the note that the ledger
      * and the month disagree, under the who-line.
      */
-    private HBox dockHead(String title, String who, String[] icons, boolean halves, String gap, double inner) {
+    private HBox dockHead(String title, String who, String[] icons, String gap, double inner) {
         HBox marks = Kept.row(DOCK_GAP);
         for (String icon : icons) marks.getChildren().add(Pieces.icon(icon, Palette.ACCENT, 20));
         marks.setAlignment(Pos.CENTER_LEFT);
         Label name = Kept.label(title);
-        name.setStyle(Palette.words(Palette.SIZE_HEADING, Palette.ACCENT) + " -fx-font-weight: bold;");
+        name.setStyle(Palette.strong(Palette.SIZE_SECTION, Palette.TEXT_HEAD));
+        name.setWrapText(true);
+        name.setMinWidth(0);
+        name.setMinHeight(Region.USE_PREF_SIZE);
         Label sub = Kept.label(who);
         sub.setWrapText(true);
         sub.setMinHeight(Region.USE_PREF_SIZE);
@@ -4676,7 +4664,7 @@ final class PeopleScreen {
         });
         Region room = Kept.region();
         HBox.setHgrow(room, Priority.ALWAYS);
-        HBox top = halves ? Kept.row(DOCK_GAP, name, room, booksToggle(), close) : Kept.row(DOCK_GAP, name, room, close);
+        HBox top = Kept.row(DOCK_GAP, name, room, booksToggle(), close);
         top.setAlignment(Pos.CENTER_LEFT);
         VBox words;
         if (gap != null) {
@@ -4699,6 +4687,7 @@ final class PeopleScreen {
 
     /** Four figures in a row of equal tiles: a caption over the figure, the figure in the model's dollars at the headings' size. */
     private HBox dockTiles(String[] captions, double[] thousands, String[] tones, double inner) {
+        boolean summary = captions == MONTH_TILES;
         double wide = (inner - 3 * DOCK_COLUMN_GAP / 2) / 4;
         HBox tiles = Kept.row(DOCK_COLUMN_GAP / 2);
         for (int i = 0; i < 4; i++) {
@@ -4710,23 +4699,100 @@ final class PeopleScreen {
                 caption.setWrapText(true);
                 caption.setMinWidth(0);
                 caption.setMinHeight(Region.USE_PREF_SIZE);
-                Label figure = Kept.label(tightMoney(toDollars(thousands[n])));
-                figure.setStyle(Palette.figure(Palette.SIZE_HEADING, tones[n] == null ? Palette.TEXT_HEAD : tones[n]));
-                VBox tile = Kept.column(1, caption, figure);
+                String sign = summary && n == 2 && thousands[n] >= HouseholdBooks.HALF_DOLLAR ? "+" : "";
+                Label figure = Kept.label(sign + bookMoney(toDollars(thousands[n])));
+                figure.setStyle(Palette.figure(summary && wide > 120 ? Palette.SIZE_LEAD : Palette.SIZE_HEADING,
+                        tones[n] == null ? Palette.TEXT_HEAD : tones[n]));
+                VBox tile = Kept.column(summary ? 3 : 1, caption, figure);
                 tile.setMinWidth(wide);
                 tile.setPrefWidth(wide);
                 tile.setMaxWidth(wide);
-                tile.setStyle("-fx-padding: 4 10 5 10;" + Palette.block(Palette.RAISED));
+                tile.setStyle((summary ? "-fx-padding: 8 9;" : "-fx-padding: 4 10 5 10;") + Palette.block(Palette.RAISED));
                 return tile;
             }));
         }
         return tiles;
     }
 
+    /* ===== THE MONTH (HHS2). A family's estimate and the three short cards. Every number keeps the complete ledger. ===== */
+
+    /** Captions for the estimate above the flow. The signs are the model's, including a negative net worth. */
+    private static final String[] MONTH_TILES = {"Comes in", "Goes out", "Left over", "Net worth"};
+
+    /** Draw the same month in Wide and beside the panel, including a retired household at its former tier. */
+    private void addMonth(VBox into, String key, HouseholdBalance bal,
+                          Household ledger, PayTier tier, HouseholdAccounts.Statement s, double inner, boolean docked) {
+        double worth = HouseholdBooks.worthOf(bal, ledger);
+        double[] numbers = {s.comesIn(), s.goesOut(), s.left(), worth};
+        String[] tones = {null, null, s.left() < 0 ? Palette.BAD : Palette.GOOD, worth < 0 ? Palette.BAD : null};
+        Sankey month = HouseholdFlow.month(HouseholdFlow.of(s, ledger.shape(), tier));
+        into.getChildren().add(Kept.scope("month tiles", () -> dockTiles(MONTH_TILES, numbers, tones, inner)));
+        into.getChildren().add(Kept.scope("flow", () -> docked ? dockFlow(month, key, tier, inner) : booksFlow(month, key, tier)));
+        into.getChildren().add(Kept.scope("cards", () -> monthCards(bal, ledger, worth, inner)));
+        into.getChildren().add(Kept.scope("estimate", () -> dockNote(
+                !ui.game.getHouseholds().hasDetail() ? MISSING_DETAIL : s.basis() == HouseholdAccounts.Basis.BASKET
+                        ? "Left over compares receipts with fixed bills and a full basket. Food help is the latest voucher."
+                        : "Shopping uses the previous sale’s city average per person. Food help is this household’s latest voucher.", inner)));
+    }
+
+    /** A column can stack a long label above its value just as it does on Every number. */
+    private VBox monthCard(String title, double width) {
+        Label heading = Kept.label(title);
+        heading.setStyle(Palette.strong(Palette.SIZE_HEADING, Palette.TEXT_HEAD));
+        heading.setWrapText(true);
+        heading.setMinWidth(0);
+        VBox box = Kept.column(5, heading);
+        box.setMinWidth(width);
+        box.setPrefWidth(width);
+        box.setMaxWidth(width);
+        box.setStyle("-fx-padding: 10;" + Palette.block(Palette.STAGE, Palette.EDGE));
+        return box;
+    }
+
+    private void cardLine(VBox box, String label, String value, String tone, double width) {
+        box.getChildren().add(Kept.scope(label, () -> dockRow(lineRow(label, label, value, tone), width)));
+    }
+
+    private HBox monthCards(HouseholdBalance bal, Household c, double worth, double inner) {
+        double width = Math.floor((inner - 2 * DOCK_COLUMN_GAP) / 3), room = width - 22;
+        VBox food = monthCard("Food", width);
+        if (c.groceriesNeed() > 0) {
+            Kept.scope("baskets", () -> {
+                String got = String.format(java.util.Locale.ROOT, "%.2f", c.groceriesGot());
+                String need = String.format(java.util.Locale.ROOT, "%.2f", c.groceriesNeed());
+                boolean shortFood = HouseholdBooks.groceriesShort(c);
+                String count = shortFood && got.equals(need) ? "Got just under " + need + " baskets" : "Got " + got + " of " + need + " baskets needed";
+                food.getChildren().add(dockNote(count, room));
+                food.getChildren().add(Pieces.bar(HouseholdBooks.basketsShare(c), shortFood ? Palette.WARN : Palette.GOOD, room, 7));
+            });
+        } else {
+            food.getChildren().add(Kept.scope("no sale", () -> dockNote("No baskets recorded", room)));
+        }
+        cardLine(food, "Food help paid", bookMoney(toDollars(c.assistance())), null, room);
+        cardLine(food, "A full month costs", bookMoney(toDollars(c.subsistence())), null, room);
+
+        VBox assets = monthCard("What they have", width);
+        cardLine(assets, "Savings", bookMoney(toDollars(c.savings())), null, room);
+        Kept.tip(assets, "Savings and holdings at the end of the month." + theftNote(), 310);
+        cardLine(assets, "Shares", bookMoney(toDollars(bal.sharesValue(c))), null, room);
+        cardLine(assets, "Bonds and money abroad", bookMoney(toDollars(HouseholdBooks.paperAndAbroad(bal, c))), null, room);
+        cardLine(assets, "Card debt", costMoney(toDollars(c.debt())), c.debt() > 0 ? Palette.BAD : null, room);
+        if (c.studentDebt() > 0) cardLine(assets, "Student debt", costMoney(toDollars(c.studentDebt())), Palette.BAD, room);
+        assets.getChildren().add(Kept.scope("net", () -> dockRow(totalRow("Net worth", "Net worth",
+                bookMoney(toDollars(worth)), worth < 0 ? Palette.BAD : null, toDollars(worth)), room)));
+
+        VBox cards = monthCard("Cards", width);
+        cardLine(cards, "With card debt", pct(c.revolving()), null, room);
+        cardLine(cards, "Behind on payments", pct(c.lateShare()), null, room);
+        var activity = ui.game.getHouseholds().activity(c);
+        if (activity != null) cardLine(cards, "Could still borrow", bookMoney(toDollars(activity.creditRoom())), null, room);
+        return Kept.row(DOCK_COLUMN_GAP, food, assets, cards);
+    }
+
     /** The month's flow at the docked books' width and DOCK_FLOW_TALL; a household with nothing in or out says so, no drawing. */
     private javafx.scene.Node dockFlow(Sankey flow, String key, PayTier tier, double inner) {
         if (flow.empty()) return PanelPieces.note("Nothing came in or went out of it this month", Palette.TEXT_MUTED);
-        return SankeyPane.of(flow, inner, booksFlowTall, this::flowDoor, booksCamera.on(key), n -> flowIcon(n.key(), tier));
+        return SankeyPane.withCents(flow, inner, booksFlowTall, this::flowDoor, booksCamera.on(key), n -> flowIcon(n.key(), tier));
     }
 
     /**
@@ -4734,7 +4800,7 @@ final class PeopleScreen {
      * key under the take-home (a family's), what the month costs and what is left on the right; a tier's the same without the bar. REV-HHS1
      * delta 2's 3: across the foot, under the taller column, the bar and its key made an ordinary family's statement taller than the frame.
      */
-    private VBox dockStatement(String key, HouseholdAccounts hh, FamilyModel families, FamilyCell cell, PayTier tier,
+    private VBox dockStatement(HouseholdAccounts hh, Household ledger, PayTier tier,
                                HouseholdAccounts.Statement s, int tierRow, double inner) {
         double half = (inner - DOCK_COLUMN_GAP) / 2;
         VBox in = Kept.column(0), costs = Kept.column(0);
@@ -4743,8 +4809,8 @@ final class PeopleScreen {
             side.setPrefWidth(half);
             side.setMaxWidth(half);
         }
-        if (cell != null) statementLines(in, costs, in, half, hh, families, cell.shape(), tier, s);
-        else tierStatement(in, costs, hh, tierRow, HouseholdFlow.ofTier(hh, tierRow));
+        if (ledger != null) statementLines(in, costs, in, half, hh, ledger.shape(), tier, s);
+        else tierStatement(in, costs, hh, tierRow);
         tight(in);
         tight(costs);
         HBox two = Kept.row(DOCK_COLUMN_GAP, in, costs);
@@ -4909,12 +4975,16 @@ final class PeopleScreen {
     }
 
     /**
-     * Whether a note stands in its column `wide` px across, under its lines: where its words come to two widths of the column or less, so
-     * wrapped they keep to three lines at the label's size (REV-HHS1 delta 2's 3: across the card the notes took 119 px of an ordinary
-     * family's frame while its first column stood 71 px short of its third).
+     * Keep a short note in its column. Longer paragraphs use the existing full-width space below the columns.
+     * Measure actual word wrapping. Two columns' worth of characters can take three or more lines at 155 px.
      */
     static boolean inColumn(String text, double wide) {
-        return TimeChart.textWidth(text, Palette.Fonts.sansFont(Palette.SIZE_LABEL)) <= 2 * wide;
+        if (wide <= 0) return false;
+        javafx.scene.text.Text probe = new javafx.scene.text.Text(text);
+        probe.setFont(Palette.Fonts.sansFont(Palette.SIZE_LABEL));
+        double line = probe.getLayoutBounds().getHeight();
+        probe.setWrappingWidth(Math.floor(wide));
+        return probe.getLayoutBounds().getHeight() <= 2 * line;
     }
 
     /**
@@ -4951,7 +5021,7 @@ final class PeopleScreen {
 
     /** Whether a line's figure is nothing, which the page would write "$0" (a share or a rate has no money to ask): it is named in the line of nothing, not drawn. */
     private static boolean isNothing(BookRow r) {
-        return (r.kind() == BookRow.Kind.LINE || r.kind() == BookRow.Kind.TOTAL) && !Double.isNaN(r.dollars()) && nothing(r.dollars());
+        return (r.kind() == BookRow.Kind.LINE || r.kind() == BookRow.Kind.TOTAL) && r.dollars() == 0;
     }
 
     /**
@@ -5226,9 +5296,10 @@ final class PeopleScreen {
 
     /** THE CITY'S MONTH in Wide: the chart without its $0 steps, what was saved since the founding, the estates and taxes, and the statement behind details. */
     VBox cityMonthCard(HouseholdAccounts hh) {
+        if (!hh.hasDetail()) return Kept.column(0, note(MISSING_DETAIL), lifeMoneyLines());
         ChartMonth chart = chartMonth();
         Pieces.Waterfall fall = waterfall(chart.drawn(), PeopleScreen::signedMoney, 0, 210, Palette.SIZE_LABEL);
-        String end = hh.isLivingBeyondIncome()
+        String end = hh.cityBooks().saved() < 0
                 ? "Spending more than they earn — nothing in the model funds this."
                 : String.format("%s saved since founding. A record, not a pot.",
                         tightMoney(toDollars(hh.getCumulativeSaving())));
@@ -5247,6 +5318,7 @@ final class PeopleScreen {
 
     /** THE CITY'S MONTH in the panel: the month's net first, then the statement's lines with something in them, the lines of nothing named in one, and the chart behind Open wide. */
     private List<javafx.scene.Node> panelMonth(HouseholdAccounts hh) {
+        if (!hh.hasDetail()) return List.of(note(MISSING_DETAIL), Kept.scope("estates", this::lifeMoneyPanel));
         List<MonthLine> all = monthLines(hh);
         MonthLine net = all.get(all.size() - 1);
         VBox lines = card(3);
@@ -5260,7 +5332,7 @@ final class PeopleScreen {
             lines.getChildren().add(Kept.scope("line:" + l.shortName(), () -> PanelPieces.line(l.label(), tightMoney(l.dollars()), l.tone(), l.total())));
         }
         if (!none.isEmpty()) lines.getChildren().add(Kept.scope("nothing", () -> PanelPieces.sentence(nothingWords(none), Palette.TEXT_MUTED)));
-        if (hh.isLivingBeyondIncome()) {
+        if (hh.cityBooks().saved() < 0) {
             lines.getChildren().add(Kept.scope("beyond", () -> PanelPieces.sentence("Spending more than they earn — nothing in the model funds this.", Palette.TEXT_MUTED)));
         } else {
             lines.getChildren().add(Kept.scope("founding", () -> PanelPieces.line("Saved since founding", tightMoney(toDollars(hh.getCumulativeSaving())), null, false)));
@@ -5281,11 +5353,16 @@ final class PeopleScreen {
 
     List<MoneyLine> lifeMoney() {
         HouseholdBalance bal = ui.game.getHouseholdBalance();
-        return List.of(new MoneyLine("Estate cash passed to heirs", toDollars(bal.getEstatePassed())),
-                new MoneyLine("Estate debt repaid", toDollars(bal.getEstateRepaid())),
-                new MoneyLine("Estate debt written off", toDollars(bal.getEstateWrittenOff())),
-                new MoneyLine("Tax on realised gains", toDollars(bal.getCapitalGainsTax())),
-                new MoneyLine("Tax on dividends", toDollars(bal.getDividendTax())));
+        var paid = ui.game.getHouseholds().transfers(ui.game.getFamilies());
+        List<MoneyLine> lines = new ArrayList<>();
+        if (paid != null) {
+            lines.add(new MoneyLine("Estate cash passed to heirs", toDollars(paid.estatePassed())));
+            lines.add(new MoneyLine("Estate debt repaid", toDollars(paid.estateRepaid())));
+            lines.add(new MoneyLine("Estate debt written off", toDollars(paid.estateWrittenOff())));
+        }
+        lines.add(new MoneyLine("Tax on realised gains", toDollars(bal.getCapitalGainsTax())));
+        lines.add(new MoneyLine("Tax on dividends", toDollars(bal.getDividendTax())));
+        return lines;
     }
 
     /** What stands under the estates and taxes in both forms. */
@@ -5341,19 +5418,20 @@ final class PeopleScreen {
 
     /** The city's month as the statement it was, with the bank's account fees on a line of their own (0.7.7): every line, the zeros too, the net last. */
     List<MonthLine> monthLines(HouseholdAccounts hh) {
-        TaxPolicy policy = ui.game.getEconomyManager().getTaxPolicy();
+        var city = hh.cityBooks();
+        if (city == null) return List.of();
         List<MonthLine> out = new ArrayList<>();
         out.add(new MonthLine("Wages earned", "wages", toDollars(hh.getWages()), null, false));
         out.add(new MonthLine(String.format("Wage tax at %.0f%%", hh.getEffectiveTaxRate() * 100), "wage tax",
                 toDollars(-hh.getWageTax()), Palette.WARN, false));
-        out.add(new MonthLine(String.format("Pension contributions at %.1f%%", policy.getContributionRate() * 100), "contributions",
+        out.add(new MonthLine(String.format("Pension contributions at %.1f%%", city.contributionRate() * 100), "contributions",
                 toDollars(-hh.getContributions()), Palette.WARN, false));
         out.add(new MonthLine("Pensions received", "pensions", toDollars(hh.getPensions()), Palette.ACCENT, false));
         // EI and the grants (2026-09-11): off the same payslips, and in to the out of work and the students.
-        out.add(new MonthLine(String.format("EI premiums at %.2f%%", policy.getEiPremiumRate() * 100), "EI premiums",
+        out.add(new MonthLine(String.format("EI premiums at %.2f%%", city.eiRate() * 100), "EI premiums",
                 toDollars(-hh.getEiPremiums()), Palette.WARN, false));
         // ...and the health premium (2026-09-19), off the same payslips.
-        out.add(new MonthLine(String.format("Health premium at %.2f%%", policy.getHealthPremiumRate() * 100), "health premium",
+        out.add(new MonthLine(String.format("Health premium at %.2f%%", city.healthRate() * 100), "health premium",
                 toDollars(-hh.getHealthPremiums()), Palette.WARN, false));
         out.add(new MonthLine("EI received", "EI received", toDollars(hh.getEiBenefits()), Palette.ACCENT, false));
         out.add(new MonthLine("Student grants received", "grants", toDollars(hh.getStudentGrants()), Palette.ACCENT, false));
@@ -5365,12 +5443,15 @@ final class PeopleScreen {
         out.add(new MonthLine("Transit fares", "transit fares", toDollars(-hh.getFares()), null, false));
         // ...and the fuel the drivers burned getting to work (0.7.49), the fourth fee.
         out.add(new MonthLine("Fuel for the drive to work", "fuel", toDollars(-hh.getFuel()), null, false));
+        out.add(new MonthLine("Lamp oil and coal", "home fuel", toDollars(-city.homeFuel()), null, false));
+        out.add(new MonthLine("Household electricity", "power", toDollars(-city.power()), null, false));
         out.add(new MonthLine("Interest on debt", "interest", toDollars(-hh.getInterest()), null, false));
         // ...and the bank's account fee (0.7.7), which getSpending() always counted and this never printed.
         out.add(new MonthLine("The bank's account fees", "bank fees", toDollars(-hh.getAccountFees()), null, false));
         out.add(new MonthLine("Spent in the shops", "shops", toDollars(-hh.getShopping()), null, false));
-        double saved = hh.getNetSaving();
-        out.add(new MonthLine(hh.isLivingBeyondIncome() ? "Short by" : "Saved", "saved", toDollars(saved),
+        out.add(new MonthLine("Food vouchers", "food vouchers", toDollars(city.foodHelp()), Palette.ACCENT, false));
+        double saved = city.saved();
+        out.add(new MonthLine(saved < 0 ? "Short by" : "Saved", "saved", toDollars(saved),
                 saved < 0 ? Palette.BAD : Palette.GOOD, true));
         return out;
     }
@@ -5404,14 +5485,16 @@ final class PeopleScreen {
 
     /** The four figures, from the model's own sums: saved, owed, the month's dividends and the cars. */
     List<PutBy> putBy(HouseholdBalance bal) {
-        double saved = bal.totalSavings(), owed = bal.totalDebt(), dividends = bal.totalDividends();
+        var paid = ui.game.getHouseholds().transfers(ui.game.getFamilies());
+        double saved = bal.totalSavings(), owed = bal.totalDebt();
+        double dividends = paid == null ? 0 : paid.dividends();
         double bought = ui.game.getHouseholdCarsBought();
         return List.of(
                 new PutBy("SAVED", tightMoney(toDollars(saved)), saved > 0 ? Palette.GOOD : Palette.TEXT_HEAD,
                         "put by, every household together", null),
                 new PutBy("OWED", tightMoney(toDollars(owed)), owed > 0 ? Palette.BAD : Palette.TEXT_HEAD,
                         "to lenders · interest " + tightMoney(toDollars(bal.totalInterest())) + " this month", null),
-                new PutBy("DIVIDENDS THIS MONTH", tightMoney(toDollars(dividends)), dividends > 0 ? Palette.GOOD : Palette.TEXT_HEAD,
+                new PutBy("DIVIDENDS THIS MONTH", paid == null ? "—" : tightMoney(toDollars(dividends)), dividends > 0 ? Palette.GOOD : Palette.TEXT_HEAD,
                         "over the city's life " + tightMoney(toDollars(ui.game.getEquity().getLifetimeDividendsHome())), null),
                 new PutBy("CARS", formatter.format(Math.round(bal.totalCars())), Palette.TEXT_HEAD,
                         String.format("%.0f%% of households", bal.carsPerHousehold() * 100)
@@ -5609,19 +5692,23 @@ final class PeopleScreen {
         Household worst = null;
         for (Household c : bal.cells()) {
             lockedOut += c.households() * c.shutOut();
-            if (c.isCutOff()) cutOff += c.households() * (1 - c.shutOut());
-            if ((c.isLockedOut() || c.isCutOff()) && c.households() >= .5
+            var activity = ui.game.getHouseholds().activity(c);
+            boolean atLimit = activity != null && activity.cutOff();
+            if (atLimit) cutOff += c.households() * (1 - c.shutOut());
+            if ((c.isLockedOut() || atLimit) && c.households() >= .5
                     && (worst == null || c.households() > worst.households())) worst = c;
         }
         if (cutOff + lockedOut >= .5) {
             Household open = worst;
             // Kept (KP7): each chip is a scope of its own, so one that comes or goes shifts nothing.
             final double cut = cutOff, locked = lockedOut;
-            chips.getChildren().add(Kept.scope("credit", () -> stepChip(String.format("%s at their credit ceiling · %s discharged ›",
-                    formatter.format(Math.round(cut)), formatter.format(Math.round(locked))),
+            chips.getChildren().add(Kept.scope("credit", () -> stepChip((ui.game.getHouseholds().hasDetail()
+                    ? formatter.format(Math.round(cut)) + " at their credit ceiling · " : "")
+                    + formatter.format(Math.round(locked)) + " discharged ›",
                     () -> toBooks(open == null ? null : gridKey(open)), true, false, null, Palette.SIZE_LABEL)));
         }
-        double priced = families == null ? 0 : families.getPricedOutShares();
+        var paid = ui.game.getHouseholds().transfers(families);
+        double priced = paid == null ? 0 : paid.pricedOutShares();
         if (priced >= .5) {
             int biggest = 0;
             for (PayTier t : PayTier.values()) {
@@ -5678,22 +5765,22 @@ final class PeopleScreen {
     private static final double PANEL_TIER_LEAST = 62, HEAD_CHAR = 6;
 
     /** The gap between the matrix's columns, and the height of a cell (px). */
-    private static final double MATRIX_GAP = 2, MATRIX_ROW = 18;
+    private static final double MATRIX_GAP = 2, MATRIX_ROW = 21;
 
-    /** The room the matrix's two-way switch takes before its chips wrap: the rest of the line is its heading's. */
-    private static final double MATRIX_SWITCH = 240;
+    /** The room the matrix's three-way switch takes before its chips wrap: the rest of the line is its heading's. */
+    private static final double MATRIX_SWITCH = 300;
 
-    /** The matrix's two views, as the switch names them: the month left over, and the months a shortfall is carried by what a household has put by. */
-    static final String LEFT_VIEW = "Left over", COVER_VIEW = "Months of cover";
+    /** The matrix's views in the switch's order. */
+    static final String LEFT_VIEW = "Left over", WORTH_VIEW = "Net worth", COVER_VIEW = "Months of cover";
 
     /** What a cell says of a household that is never short: its month leaves it nothing below nothing, so there is no end to its cover. */
     static final String NEVER_SHORT = "never short";
 
     /**
-     * Which view the matrix shows (UX20): left over, or months of cover. Kept across a month and from one visit to the next, a field of
+     * Which view the matrix shows, including net worth (HHS2). Kept across a month and from one visit to the next, a field of
      * the screen as statementView is: the clock's redraw draws what was chosen, and the switch's chips are made once.
      */
-    boolean coverView = false;
+    String matrixView = LEFT_VIEW;
 
     /** How much of what a household takes in, kept or lacking, the left-over scale's deepest green or red stands for: a month short by half its pay is as red as it goes. */
     static final double LEFT_DEEPEST = .5;
@@ -5718,6 +5805,18 @@ final class PeopleScreen {
     static double leftOverShade(double left, double base) {
         if (Math.abs(left) < .005) return 0;
         return Math.max(-1, Math.min(1, left / Math.max(Math.abs(base), 1) / LEFT_DEEPEST));
+    }
+
+    /** One scale across tiers. A year's average wages is halfway to the deepest shade, on either side of zero. */
+    private double worthShade(double dollars) {
+        double scale = Math.max(1, 12 * toDollars(ui.game.getHouseholds().getAverageWage()));
+        return dollars / (Math.abs(dollars) + scale);
+    }
+
+    private Label worthCell(double worth, String key, String tip) {
+        if (Double.isNaN(worth)) return matrixCell(null, 0, null, null, false, "");
+        double dollars = toDollars(worth);
+        return matrixCell(bookMoney(dollars), worthShade(dollars), key, tip, false, "");
     }
 
     /** The cover scale: where `months` of cover stands, 0 months the deepest red, a year of it COVER_YEAR_SHADE, never short (infinity) +1. */
@@ -5784,9 +5883,20 @@ final class PeopleScreen {
         return out;
     }
 
-    /** The matrix's heading (i): what a cell is, and what the two views say. */
+    /** Theft moves savings before the census. The crime register records the city totals only. */
+    private String theftNote() {
+        var crime = ui.game.getCrime();
+        if (crime.getStolen() <= 0) return "";
+        return " Theft transfers savings outside monthly income. Citywide, offenders received "
+                + bookMoney(toDollars(crime.getStolen())) + " including "
+                + bookMoney(toDollars(crime.getStolenFromHouseholds())) + " from households.";
+    }
+
+    /** The matrix's heading (i): what a cell is, and what the three views say. */
     private static final String MATRIX_INFO = "Every cell is one kind of household - a family shape at a pay tier, in a stage of adult life - and what its month "
             + "leaves it after the tax, the rent, the fees and the shopping: red where it ends short, green where something is left, deeper the more of its pay. "
+            + "Left over includes food help and income on savings and investments. Shopping uses the city's average per person for families and the retired. "
+            + "Net worth counts savings and financial holdings less card and student debt. Every household is the tier average. "
             + "Months of cover says how long what it has put by carries that shortfall. A click on a cell opens that household's books.";
 
     /**
@@ -5800,7 +5910,7 @@ final class PeopleScreen {
         boolean narrow = narrow();
         List<Integer> tiers = matrixTiers(hh, bal, families);
         double nameWidth = narrow ? MATRIX_NAME_PANEL : MATRIX_NAME_WIDE;
-        // Wide: a tier is TIER_COL across. The panel: each tier's column is its head's longest word, whole, and what room is left is shared out (to TIER_COL at most).
+        // Give long heads their minimum first, then share the full panel. In Wide the books need the remaining room.
         double[] tierWidths = new double[tiers.size()];
         double used = nameWidth + MATRIX_GAP * tiers.size();
         for (int i = 0; i < tierWidths.length; i++) {
@@ -5809,9 +5919,9 @@ final class PeopleScreen {
             tierWidths[i] = narrow ? Math.max(PANEL_TIER_LEAST, Math.ceil(longest * HEAD_CHAR) + 6) : TIER_COL;
             used += tierWidths[i];
         }
-        if (narrow) {
-            double extra = Math.max(0, PanelPieces.WIDE - used) / tierWidths.length;
-            for (int i = 0; i < tierWidths.length; i++) tierWidths[i] = Math.min(TIER_COL, Math.floor(tierWidths[i] + extra));
+        if (narrow && tierWidths.length > 0) {
+            int extra = (int) Math.max(0, PanelPieces.WIDE - used);
+            for (int i = 0; i < tierWidths.length; i++) tierWidths[i] += extra / tierWidths.length + (i < extra % tierWidths.length ? 1 : 0);
         }
         double width = nameWidth + MATRIX_GAP * tiers.size();
         for (double w : tierWidths) width += w;
@@ -5865,7 +5975,7 @@ final class PeopleScreen {
         // old page led with, ringed under where the tier is going short.
         final int footAt = line;
         Kept.scope("foot", () -> {
-            grid.add(matrixName(Icons.POPULATION, "every household", Palette.TEXT_HEAD, null), 0, footAt);
+            grid.add(matrixName(Icons.POPULATION, "Every household", Palette.TEXT_HEAD, null), 0, footAt);
             for (int c = 0; c < tiers.size(); c++) {
                 final int tier = tiers.get(c);
                 grid.add(Kept.scope(tier, () -> footCell(hh, bal, families, tier)), c + 1, footAt);
@@ -5884,8 +5994,8 @@ final class PeopleScreen {
             }
             if (!lived) continue;
             if (!retiredHeaded) {
-                line = bandRow(grid, "retired", "The retired", "by the tier they retired from · a pension of "
-                        + tightMoney(toDollars(hh.getPensionPerSenior())) + " a head", BELOW_THE_RULE, span, line);
+                line = bandRow(grid, "retired", "The retired", "by the tier they retired from"
+                        + (hh.hasDetail() ? " · a pension of " + tightMoney(toDollars(hh.cityBooks().pensionPerSenior())) + " a head" : ""), BELOW_THE_RULE, span, line);
                 retiredHeaded = true;
             }
             final int at = line;
@@ -5911,7 +6021,7 @@ final class PeopleScreen {
         for (Other o : others(hh, bal, families)) if ("outside".equals(o.section())) outside.add(o);
         if (!outside.isEmpty()) {
             box.getChildren().add(Kept.scope("outside head", () -> bandHead("Outside the families",
-                    "no tier, no wage" + (coverView ? " · their month left over, in both views" : ""), BELOW_THE_RULE)));
+                    "no tier, no wage", BELOW_THE_RULE)));
             box.getChildren().add(Kept.scope("outside", () -> outsideTiles(outside)));
         }
         box.getChildren().add(Kept.scope("click", () -> words("A click on a cell opens that household's books. Every cell is one kind of household, nothing folded away.",
@@ -5925,24 +6035,25 @@ final class PeopleScreen {
     /** What an adult stage's band says (i): each keeps its own households and books. */
     private static final String STAGE_INFO = "Each adult stage keeps its own households and books. The columns are their pay tiers; click a cell for that stage's month and wealth.";
 
-    /** The matrix's heading with the two-way switch at its right: Left over, Months of cover. */
+    /** The matrix's heading with one switch for all three views. */
     private HBox matrixHead() {
-        javafx.scene.layout.FlowPane view = chipStrip(new String[] {LEFT_VIEW, COVER_VIEW}, coverView ? COVER_VIEW : LEFT_VIEW,
+        javafx.scene.layout.FlowPane view = chipStrip(new String[] {LEFT_VIEW, WORTH_VIEW, COVER_VIEW}, matrixView,
                 Palette.SIZE_LABEL, name -> {
-                    coverView = COVER_VIEW.equals(name);
+                    matrixView = name;
                     showHouseholdMenu();
                 });
         view.setAlignment(Pos.CENTER_RIGHT);
         view.setPrefWrapLength(MATRIX_SWITCH);
         view.setMinWidth(Region.USE_PREF_SIZE);
-        return sectionHead("EVERYONE'S MONTH", MATRIX_INFO, view);
+        return sectionHead("EVERYONE'S MONTH", MATRIX_INFO + theftNote(), view);
     }
 
     /** The scale's key under the heading: its two ends in words and its steps in colour, from the one function. */
     private HBox matrixLegend() {
         HBox legend = Kept.row(3);
         legend.setAlignment(Pos.CENTER_LEFT);
-        Label low = hint(coverView ? "0 months" : "short");
+        boolean worth = WORTH_VIEW.equals(matrixView);
+        Label low = hint(worth ? "in debt" : COVER_VIEW.equals(matrixView) ? "0 months" : "short");
         low.setMinWidth(Region.USE_PREF_SIZE);
         legend.getChildren().add(low);
         for (double at : LEGEND_AT) {
@@ -5953,10 +6064,10 @@ final class PeopleScreen {
             swatch.setStyle("-fx-background-color: " + matrixWash(at) + "; -fx-background-radius: 2;");
             legend.getChildren().add(swatch);
         }
-        Label high = hint(coverView ? NEVER_SHORT : "left over");
+        Label high = hint(worth ? "ahead   ·  " : COVER_VIEW.equals(matrixView) ? NEVER_SHORT : "left over");
         high.setMinWidth(Region.USE_PREF_SIZE);
         legend.getChildren().add(high);
-        Label what = hint(coverView ? "how long what a household has put by carries its shortfall" : "one household's month, deeper the more of its pay");
+        Label what = hint(worth ? "savings and investments less card and student debt" : COVER_VIEW.equals(matrixView) ? "how long what a household has put by carries its shortfall" : "one household's month, deeper the more of its pay");
         what.setWrapText(true);
         what.setMinWidth(0);
         HBox.setHgrow(what, Priority.ALWAYS);
@@ -6004,8 +6115,25 @@ final class PeopleScreen {
     }
 
     /** A family shape's row name: its icon (Icons.ofShape) and its name, whole in Wide and short in the panel (shortShape), the whole one in its tooltip. */
+    static String matrixShape(FamilyStructure shape) {
+        return switch (shape) {
+            case COUPLE -> "Couple";
+            case SINGLE_PARENT -> "Single parent";
+            case COUPLE_BABY -> "With a baby";
+            case COUPLE_CHILD -> "With a child";
+            case COUPLE_TEEN -> "With a teen";
+            case COUPLE_BABY_CHILD -> "Baby and child";
+            case COUPLE_CHILD_TEEN -> "Child and teen";
+            case COUPLE_TWO_CHILDREN -> "Two children";
+            case SENIOR_ALONE -> "Senior alone";
+            case ELDER_ALONE -> "Elder alone";
+            case SHARED_ADULTS -> "Five sharing";
+            default -> shape.getLabel();
+        };
+    }
+
     private HBox shapeName(FamilyStructure shape, boolean narrow) {
-        return matrixName(Icons.ofShape(shape), narrow ? shortShape(shape) : shape.getLabel(), Palette.TEXT_BODY, shape.getLabel());
+        return matrixName(Icons.ofShape(shape), narrow ? matrixShape(shape) : shape.getLabel(), Palette.TEXT_BODY, shape.getLabel());
     }
 
     /**
@@ -6018,6 +6146,8 @@ final class PeopleScreen {
         cell.setMaxWidth(Double.MAX_VALUE);
         cell.setAlignment(Pos.CENTER_RIGHT);
         cell.setMinHeight(MATRIX_ROW);
+        cell.setPrefHeight(MATRIX_ROW);
+        cell.setMaxHeight(MATRIX_ROW);
         if (text == null) {
             cell.setStyle("-fx-padding: 2 3 2 3;" + more);
             return cell;
@@ -6040,15 +6170,16 @@ final class PeopleScreen {
         HouseholdAccounts.Statement s = hh.statementFor(families, shape, tier, stage);
         if (s.households() < .5) return matrixCell(null, 0, null, null, false, "");
         String tip = shape.getLabel() + ", " + hh.getRowLabel(tierIndex) + ", " + stage.getLabel() + " " + stage.getAges()
-                + "\n" + formatter.format(Math.round(s.households())) + " of them\nclick for the month";
+                + "\n" + formatter.format(Math.round(s.households())) + " of them" + (WORTH_VIEW.equals(matrixView) ? WORTH_TIP : "") + "\nclick for the month";
         String key = tierIndex + ":" + shape.name() + stage.keySuffix();
-        if (coverView) {
+        if (WORTH_VIEW.equals(matrixView)) return worthCell(HouseholdBooks.worthOf(bal, bal.cell(shape, tier, stage)), key, tip);
+        if (COVER_VIEW.equals(matrixView)) {
             double months = bal.monthsOfCover(families, hh, shape, tier, stage);
             String words = coverWords(months);
             return matrixCell(words, coverShade(months), key, tip, NEVER_SHORT.equals(words), "");
         }
         double left = toDollars(s.left());
-        return matrixCell(tightMoney(left), leftOverShade(left, toDollars(s.income())), key, tip, false, "");
+        return matrixCell(bookMoney(left), leftOverShade(left, toDollars(s.income())), key, tip, false, "");
     }
 
     /** A retired cell: what the pension leaves one household that retired from this tier (or its months of cover); blank where none did. */
@@ -6060,13 +6191,14 @@ final class PeopleScreen {
         HouseholdAccounts.Statement s = hh.cellStatement(families, shape, tier);
         String key = "OUT:" + own.key();
         String tip = otherTip(own);
-        if (coverView) {
+        if (WORTH_VIEW.equals(matrixView)) return worthCell(HouseholdBooks.worthOf(bal, own), key, tip);
+        if (COVER_VIEW.equals(matrixView)) {
             double months = bal.monthsOfCover(families, hh, shape, tier);
             String words = coverWords(months);
             return matrixCell(words, coverShade(months), key, tip, NEVER_SHORT.equals(words), "");
         }
         double left = toDollars(s.left());
-        return matrixCell(tightMoney(left), leftOverShade(left, toDollars(s.income())), key, tip, false, "");
+        return matrixCell(bookMoney(left), leftOverShade(left, toDollars(s.income())), key, tip, false, "");
     }
 
     /**
@@ -6075,11 +6207,13 @@ final class PeopleScreen {
      * "every household" (its stages and its shapes are not one cell), so it says nothing there.
      */
     private Label footCell(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families, int tierIndex) {
+        if (WORTH_VIEW.equals(matrixView)) return worthCell(HouseholdBooks.meanWorth(bal, PayTier.values()[tierIndex]), null,
+                "Mean net worth of the working households in this tier");
         double homes = hh.getRowHouseholds(tierIndex);
         // A tier nobody earns in (its column is there for the retired) has no household to foot: blank, as its head says "no earners", never "$0".
-        if (coverView || homes < .5 || hh.wagePerEarner(families, PayTier.values()[tierIndex]) <= 0) return matrixCell(null, 0, null, null, false, "");
+        if (COVER_VIEW.equals(matrixView) || homes < .5 || hh.wagePerEarner(families, PayTier.values()[tierIndex]) <= 0) return matrixCell(null, 0, null, null, false, "");
         double left = toDollars(hh.getRowLeftOverPerHousehold(tierIndex));
-        return matrixCell(tightMoney(left), leftOverShade(left, toDollars(hh.getRowWages(tierIndex)) / homes), null,
+        return matrixCell(bookMoney(left), leftOverShade(left, toDollars(hh.getRowWages(tierIndex)) / homes), null,
                 hh.getRowLabel(tierIndex) + ": every household of the tier",
                 false, bal.isGoingShort(tierIndex) ? " -fx-border-color: " + Palette.ALERT_EDGE + "; -fx-border-width: 0 0 2 0;" : "");
     }
@@ -6123,9 +6257,12 @@ final class PeopleScreen {
     /** One outside tile: tinted by the same scale, against a full basket as the verdict measures them, and opening what its old row opened. */
     private VBox outsideTile(Other o) {
         Household own = o.own();
-        double shown = o.perHousehold();
+        boolean worth = WORTH_VIEW.equals(matrixView);
+        double shown = worth ? toDollars(HouseholdBooks.worthOf(ui.game.getHouseholdBalance(), own)) : o.perHousehold();
         double base = Math.max(toDollars(own.subsistence()), Math.max(toDollars(own.disposable()), 1));
-        double at = leftOverShade(shown, base);
+        boolean cover = COVER_VIEW.equals(matrixView);
+        double months = cover ? HouseholdBooks.coverOf(own.savings(), rowLeft(own)) : 0;
+        double at = worth ? worthShade(shown) : cover ? coverShade(months) : leftOverShade(shown, base);
         String key = "OUT:" + own.key();
         // Every word of a tile is the ink the scale's wash is read in (a verdict's colour on a verdict's wash would not read); a tile that is cut off or hungry is the wash's red.
         String ink = at == 0 ? Palette.TEXT_BODY : Palette.TEXT_HEAD;
@@ -6138,7 +6275,7 @@ final class PeopleScreen {
         Label many = Kept.label(ofThem(own.households()));
         many.setStyle(Palette.words(Palette.SIZE_LABEL, ink));
         many.setMinWidth(Region.USE_PREF_SIZE);
-        Label figure = Kept.label(tightMoney(shown));
+        Label figure = Kept.label(cover ? coverWords(months) : bookMoney(shown));
         figure.setStyle(Palette.figure(Palette.SIZE_LABEL, ink));
         figure.setMinWidth(Region.USE_PREF_SIZE);
 
@@ -6169,10 +6306,9 @@ final class PeopleScreen {
             + "the prison, which feeds its own; and the owner families, one for each listed company (never more than one adult in "
             + Math.round(1 / OwnerHousehold.OWNER_ADULT_SHARE) + "), on its "
             + "dividends and what they sell of its shares. None of them has a pay tier, so none of them has a row of six. "
-            + "The retired's one cell is what their pension leaves after the rent, the fees and the shop a head, "
-            + "worked out as a family's cell is; everybody else's is what a month leaves them against a full "
-            + "basket. Green when something is left, grey when exactly nothing is, amber when only their savings "
-            + "or a loan cover the gap, red when they could not buy a basket at all.";
+            + "Left over compares receipts to costs. It uses average shopping per person for the retired "
+            + "and a full basket for the others. Months of cover measures how long savings can cover a shortfall. "
+            + "Net worth counts savings and investments less card and student debt.";
 
     /**
      * One row below the rule: the section it is under (its key and its caption), the ledger, and what a month leaves one household of it,
@@ -6195,7 +6331,8 @@ final class PeopleScreen {
         if (bal == null) return out;
 
         /* ------------------------------ the retired ------------------------------ */
-        String retired = "the retired · no tier, and a pension of " + tightMoney(toDollars(hh.getPensionPerSenior())) + " a head";
+        String retired = "the retired · no tier" + (hh.hasDetail() ? ", and a pension of "
+                + tightMoney(toDollars(hh.cityBooks().pensionPerSenior())) + " a head" : "");
         for (FamilyStructure shape : FamilyStructure.values()) {
             if (!shape.isRetired()) continue;
             HouseholdAccounts.Statement s = hh.statementFor(families, shape, PayTier.values()[0]);
@@ -6203,7 +6340,7 @@ final class PeopleScreen {
             // A row a former tier (HS1): the shape's statement - one pension a head - on each tier's own ledger and count.
             for (Household cell : bal.cells(shape)) {
                 if (cell.households() < .5) continue;
-                out.add(new Other("retired", retired, cell.label(), cell, toDollars(s.left())));
+                out.add(new Other("retired", retired, cell.label(), cell, toDollars(rowLeft(cell))));
             }
         }
 
@@ -6235,19 +6372,19 @@ final class PeopleScreen {
              * students reached -$29,448 in Jerus's city.
              */
             out.add(new Other("outside", "outside the families · no tier, and no wage to have one", own.label(), own,
-                    toDollars(leftAgainstBasket(own))));
+                    toDollars(rowLeft(own))));
         }
         return out;
     }
 
-    /** What hovering a row below the rule says. */
+    private static final String WORTH_TIP = "\nNet worth per household, savings and investments less card and student debt";
+
     private String otherTip(Household own) {
-        return own.label()
-                + "\n" + people(own.households()) + " of them"
-                + (own.shape() != null && own.shape().isRetired()
-                        ? "\nwhat the pension leaves one of them, after the rent, the fees and the shop a head"
-                        : "\nwhat a month leaves one of them, against a full basket")
-                + "\nclick for the month";
+        String basis = own instanceof RetiredHousehold ? "after rent, fees and estimated shopping" : "against a full basket";
+        String figure = WORTH_VIEW.equals(matrixView) ? WORTH_TIP
+                : COVER_VIEW.equals(matrixView) ? "\nMonths of savings to cover a shortfall " + basis
+                : "\nLeft over per household " + basis;
+        return own.label() + "\n" + people(own.households()) + " of them" + figure + "\nclick for the month";
     }
 
     /** A cell clicked: its books open, or close when they are the ones open; the page is drawn again and brings them into view. */
@@ -6291,30 +6428,32 @@ final class PeopleScreen {
         List<BookRow> rows = new ArrayList<>();
         double wanted = toDollars(cell.want());
         double spent = toDollars(cell.planned());
-        if (wanted <= .5 && spent <= .5) return rows;
+        var activity = ui.game.getHouseholds().activity(cell);
+        if (wanted == 0 && spent == 0 && cell.assistance() == 0
+                && (activity == null || activity.drawn() == 0 && activity.borrowed() == 0 && activity.banked() == 0)) return rows;
 
         rows.add(headRow("The shopping, and how it was paid for"));
 
         double basket = toDollars(cell.subsistence());
-        rows.add(lineRow("The full basket", FULL_BASKET, tightMoney(basket), Palette.TEXT_MUTED, basket));
-        rows.add(lineRow("What they wanted to spend", WANTED, tightMoney(wanted), Palette.TEXT_MUTED, wanted));
-        boolean capped = HouseholdBooks.planCapped(cell);
+        rows.add(lineRow("The full basket", FULL_BASKET, bookMoney(basket), Palette.TEXT_MUTED, basket));
+        rows.add(lineRow("What they wanted to spend", WANTED, bookMoney(wanted), Palette.TEXT_MUTED, wanted));
+        boolean capped = activity != null && activity.planCapped(cell);
         rows.add(lineRow(capped ? "What they planned to spend, capped at what they could pay for" : "What they planned to spend",
-                capped ? CAPPED_PLAN : PLANNED, tightMoney(spent),
+                capped ? CAPPED_PLAN : PLANNED, bookMoney(spent),
                 HouseholdBooks.planBelowWant(cell) ? Palette.BAD : Palette.GOOD, spent));
         if (!Double.isNaN(shopping)) {
-            rows.add(lineRow("Spent at the shops, a head's share of the city's", AT_THE_SHOPS, tightMoney(shopping), null, shopping));
+            rows.add(lineRow("Spent at the shops, a head's share of the city's", AT_THE_SHOPS, bookMoney(shopping), null, shopping));
             rows.add(noteRow(PLAN_AND_SHOPS));
         }
         // ...and the treasury's food voucher on it (0.7.45), into its savings at the till.
         double voucher = toDollars(cell.assistance());
-        if (voucher >= .005) {
-            rows.add(lineRow("Food voucher, a household", "Food voucher", "+" + tightMoney(voucher), Palette.ACCENT, voucher));
+        if (voucher > 0) {
+            rows.add(lineRow("Food voucher, a household", "Food voucher", "+" + bookMoney(voucher), Palette.ACCENT, voucher));
         }
 
-        double shortBy = toDollars(cell.unfunded());
-        if (shortBy > .5) {
-            rows.add(lineRow("Could not fund", "Could not fund", tightMoney(shortBy), Palette.BAD, shortBy));
+        double shortBy = activity == null ? 0 : toDollars(activity.unfunded());
+        if (shortBy > 0) {
+            rows.add(lineRow("Could not fund", "Could not fund", bookMoney(shortBy), Palette.BAD, shortBy));
         }
         // What they got at the sale, the model's record of it (REV-HHS1 4): a plan below the want is not a basket not bought.
         if (cell.groceriesNeed() > 0) {
@@ -6323,17 +6462,18 @@ final class PeopleScreen {
                     HouseholdBooks.groceriesShort(cell) ? Palette.WARN : null));
         }
 
-        double drawn = toDollars(cell.drawn());
-        double borrowed = toDollars(cell.borrowed());
-        double banked = toDollars(cell.banked());
-        if (drawn > .5) {
-            rows.add(lineRow("Drawn from savings", "Drawn from savings", tightMoney(drawn), Palette.WARN, drawn));
+        if (activity == null) return rows;
+        double drawn = toDollars(activity.drawn());
+        double borrowed = toDollars(activity.borrowed());
+        double banked = toDollars(activity.banked());
+        if (drawn > 0) {
+            rows.add(lineRow("Drawn from savings", "Drawn from savings", bookMoney(drawn), Palette.WARN, drawn));
         }
-        if (borrowed > .5) {
-            rows.add(lineRow("Borrowed", "Borrowed", tightMoney(borrowed), Palette.BAD, borrowed));
+        if (borrowed > 0) {
+            rows.add(lineRow("Borrowed", "Borrowed", bookMoney(borrowed), Palette.BAD, borrowed));
         }
-        if (banked > .5) {
-            rows.add(lineRow("Put by", "Put into savings", tightMoney(banked), Palette.GOOD, banked));
+        if (banked > 0) {
+            rows.add(lineRow("Put by", "Put into savings", bookMoney(banked), Palette.GOOD, banked));
         }
         return rows;
     }
@@ -6383,7 +6523,7 @@ final class PeopleScreen {
      * WHY: US$2 at 0.20 is $0 here, and asked by its value alone the line went into the line of nothing and its US$2 with it.
      */
     private static double nothingIfBoth(double value, double face) {
-        return nothing(face) ? value : Double.NaN;
+        return face == 0 ? value : Double.NaN;
     }
 
     /** The line a block adds up to, as a row. */
@@ -6447,10 +6587,16 @@ final class PeopleScreen {
     /** How wide the flow bar is: the books' inside, less their padding. */
     double booksBar() { return narrow() ? PanelPieces.CARD_WIDE : STATEMENT - 28; }
 
+    /** The books show amounts below the whole-dollar cut at the price formatter's precision.
+     * Only zero belongs under Nothing this month. Arguments here and in BookRow are dollars. */
+    static String bookMoney(double dollars) {
+        return dollars != 0 && Math.abs(dollars) < .5 ? Money.unitPrice(dollars / 1000) : tightMoney(dollars);
+    }
+
     /** A cost, printed negative - but a cost of nothing reads "$0", never "-$0". */
     String costMoney(double dollars) {
         double a = Math.abs(dollars);
-        return a < .005 ? Money.write("0") : tightMoney(-a);
+        return a == 0 ? Money.write("0") : bookMoney(-a);
     }
 
     /** A stake, with enough decimals left on it to still say something. */
@@ -6539,29 +6685,22 @@ final class PeopleScreen {
      */
     List<BookRow> studentRows(Household own) {
         List<BookRow> rows = new ArrayList<>();
-        if (own.studentDebt() > 0) {
-            double student = toDollars(own.studentDebt());
-            rows.add(lineRow("Student loan outstanding", "Student loan",
-                    costMoney(student), Palette.WARN, student));
-            if (own.studentBorrowed() > .005) {
-                double drawn = toDollars(own.studentBorrowed());
-                rows.add(lineRow("...drawn this month", "Loan drawn", tightMoney(drawn), Palette.WARN, drawn));
-            }
-            if (own.studentRepaid() > .005) {
-                double repaid = toDollars(own.studentRepaid());
-                rows.add(lineRow("...repaid this month", "Loan repaid", tightMoney(repaid), Palette.GOOD, repaid));
-                // ...and the interest on top of it (2026-09-21), when the
-                // treasury charges any: the Schools page's dial.
-                if (own.studentInterest() > .005) {
-                    double on = toDollars(own.studentInterest());
-                    rows.add(lineRow("...and interest on it", "Loan interest", tightMoney(on), Palette.WARN, on));
-                }
+        double student = toDollars(own.studentDebt());
+        var activity = ui.game.getHouseholds().activity(own);
+        double drawn = activity == null ? 0 : toDollars(activity.studentBorrowed());
+        double repaid = toDollars(own.studentRepaid());
+        double interest = toDollars(own.studentInterest());
+        if (student > 0 || drawn > 0 || repaid > 0 || interest > 0) {
+            rows.add(lineRow("Student loan outstanding", "Student loan", costMoney(student), Palette.WARN, student));
+            if (drawn > 0) rows.add(lineRow("...drawn this month", "Loan drawn", bookMoney(drawn), Palette.WARN, drawn));
+            if (repaid > 0) rows.add(lineRow("...repaid this month", "Loan repaid", bookMoney(repaid), Palette.GOOD, repaid));
+            if (interest > 0) rows.add(lineRow("...and interest on it", "Loan interest", bookMoney(interest), Palette.WARN, interest));
+            if (student > 0 && repaid > 0) {
                 rows.add(noteRow("At this month's rate it has "
                         + monthsRun(ui.game.getHouseholdBalance().studentMonthsToRun(own))
                         + " left to run."));
-            } else {
-                rows.add(noteRow(
-                        "Nothing is coming off it: a student loan is only collected out of a wage."));
+            } else if (student > 0) {
+                rows.add(noteRow("No principal was repaid this month. Student loans are collected from wages."));
             }
         }
         return rows;
@@ -6588,7 +6727,7 @@ final class PeopleScreen {
 
         // (What was put in and what was drawn this month are the basket's lines, banked() and drawn(), each its own: the screen
         // no longer nets them into one "added" or "drawn down", a figure the model does not keep - REV-HHS1 2.)
-        rows.add(lineRow("Put by", "Savings", tightMoney(put),
+        rows.add(lineRow("Put by", "Savings", bookMoney(put),
                 own.savings() > 0 ? Palette.GOOD : null, put));
 
         rows.add(lineRow("Owed on their cards", OWED_ON_CARDS, costMoney(owe),
@@ -6601,27 +6740,28 @@ final class PeopleScreen {
         double minimumDue = toDollars(own.minimumDue());
         rows.add(lineRow("Minimum payment due this month", "Minimum due", costMoney(minimumDue), null, minimumDue));
         double minimumPaid = toDollars(own.minimumPaid());
-        rows.add(lineRow("...minimum principal paid", "Minimum paid", tightMoney(minimumPaid), null, minimumPaid));
+        rows.add(lineRow("...minimum principal paid", "Minimum paid", bookMoney(minimumPaid), null, minimumPaid));
         double surprise = toDollars(own.emergencyBill());
         rows.add(lineRow("Unexpected bills paid", "Surprise bills", costMoney(surprise), null, surprise));
-        if (own.debt() > 0) {
+        if (own.debt() > 0 || own.interest() > 0) {
             double interest = toDollars(own.interest());
             rows.add(lineRow(
                     String.format("Interest at %.1f%% a year", own.rate() * 100),
                     String.format("Interest at %.1f%%", own.rate() * 100),
                     costMoney(interest), null, interest));
         }
-        if (!docked && own.borrowed() > .005) {
-            double borrowed = toDollars(own.borrowed());
-            rows.add(lineRow("...borrowed this month", "Borrowed", tightMoney(borrowed), Palette.BAD, borrowed));
+        var activity = ui.game.getHouseholds().activity(own);
+        if (!docked && activity != null && activity.borrowed() > 0) {
+            double borrowed = toDollars(activity.borrowed());
+            rows.add(lineRow("...borrowed this month", "Borrowed", bookMoney(borrowed), Palette.BAD, borrowed));
         }
-        if (own.repaid() > .005) {
-            double repaid = toDollars(own.repaid());
-            rows.add(lineRow("...paid off this month", "Paid off", tightMoney(repaid), Palette.GOOD, repaid));
+        if (activity != null && activity.repaid() > 0) {
+            double repaid = toDollars(activity.repaid());
+            rows.add(lineRow("...paid off this month", "Paid off", bookMoney(repaid), Palette.GOOD, repaid));
         }
-        if (own.cardWrittenOff() > .005) {
+        if (own.cardWrittenOff() > 0) {
             double off = toDollars(own.cardWrittenOff());
-            rows.add(lineRow("...written off this month", "Written off", tightMoney(off), Palette.BAD, off));
+            rows.add(lineRow("...written off this month", "Written off", bookMoney(off), Palette.BAD, off));
         }
 
         /*
@@ -6631,9 +6771,11 @@ final class PeopleScreen {
          * makes, so the screen shows the number the model used rather than a
          * second opinion about it.
          */
-        double room = toDollars(own.creditRoom(own.disposable()));
-        rows.add(lineRow("Room still to borrow", "Could still borrow",
-                tightMoney(room), room > .5 ? null : Palette.WARN, room));
+        if (activity != null) {
+            double room = toDollars(activity.creditRoom());
+            rows.add(lineRow("Room still to borrow", "Could still borrow",
+                    bookMoney(room), room > .5 ? null : Palette.WARN, room));
+        }
 
         if (!docked) rows.addAll(studentRows(own));
 
@@ -6659,16 +6801,18 @@ final class PeopleScreen {
             names.append(Equity.COMPANIES[c]);
         }
         double shares = toDollars(bal.sharesValue(own));
-        if (held > 0) {
+        if (held > 0 || activity != null && (activity.dividends() > 0 || activity.sold() > 0)) {
             rows.add(lineRow(
                     "Shares, at the quote", "Shares",
-                    tightMoney(shares), Palette.GOOD, shares));
-            double dividends = toDollars(own.dividends());
-            rows.add(lineRow("Dividends this month", "Dividends", tightMoney(dividends),
-                    own.dividends() > 0 ? Palette.GOOD : null, dividends));
-            if (own.sold() > 0) {
-                double sold = toDollars(own.sold());
-                rows.add(lineRow("Sold to cover the month", "Shares sold", tightMoney(sold), Palette.WARN, sold));
+                    bookMoney(shares), Palette.GOOD, shares));
+            if (activity != null) {
+                double dividends = toDollars(activity.dividends());
+                rows.add(lineRow("Dividends this month", "Dividends", bookMoney(dividends),
+                        activity.dividends() > 0 ? Palette.GOOD : null, dividends));
+            }
+            if (activity != null && activity.sold() > 0) {
+                double sold = toDollars(activity.sold());
+                rows.add(lineRow("Sold to cover the month", "Shares sold", bookMoney(sold), Palette.WARN, sold));
             }
             /*
              * ELEVEN SECTORS AT THE SAME STAKE IS NOT ELEVEN FACTS. A household
@@ -6684,7 +6828,7 @@ final class PeopleScreen {
             int listed = 0;
             for (int c = 0; c < Equity.COMPANIES.length; c++)
                 if (ui.game.getEquity().getShares(c) > 0) listed++;
-            rows.add(noteRow(
+            if (held > 0) rows.add(noteRow(
                     held >= Equity.COMPANIES.length
                             ? "A slice of every company in the city."
                             : held >= 3 && held >= listed
@@ -6703,7 +6847,7 @@ final class PeopleScreen {
          * Main's took the cards alone off, and said nothing of the loan.
          */
         double worth = toDollars(books.worth());
-        rows.add(totalRow("What one of them is worth, every debt off (the student loan too)", WORTH, tightMoney(worth),
+        rows.add(totalRow("What one of them is worth, every debt off (the student loan too)", WORTH, bookMoney(worth),
                 worth < 0 ? Palette.BAD : Palette.GOOD, worth));
 
         /*
@@ -6719,15 +6863,15 @@ final class PeopleScreen {
                     "%.2f%% of this cell is excluded from card credit after a charge-off. "
                     + "The excluded share returns over a year; neighbours retain their own access.",
                     100 * own.shutOut())));
-        } else if (own.isCutOff()) {
+        } else if (activity != null && activity.cutOff()) {
             rows.add(noteRow(
                     "At the credit ceiling: what they cannot fund, they go without."));
         } else if (own.isGoingShort()) {
             rows.add(noteRow(
                     "Buying less than they want this month."));
         }
-        if (own.evicted() > .5) {
-            rows.add(noteRow(people(own.evicted())
+        if (activity != null && activity.evicted() > .5) {
+            rows.add(noteRow(people(activity.evicted())
                     + " of them lost their home this month: the rent went unpaid, and a "
                     + "quarter of those evicted leave the city rather than stay in it."));
         }
@@ -6737,10 +6881,10 @@ final class PeopleScreen {
     /** The books' note of a month that leaves them short and the months of savings behind it (positionRows()); null where it does not. */
     static String shortNote(HouseholdBooks books) {
         double shortBy = toDollars(books.shortfall());
-        if (!(shortBy > .005) || !Double.isFinite(books.cover())) return null;
+        if (!(shortBy > 0) || !Double.isFinite(books.cover())) return null;
         return books.cover() > 0
-                ? "Short " + tightMoney(shortBy) + " a month, with " + monthsRun(books.cover()) + " of savings behind it."
-                : "Short " + tightMoney(shortBy) + " a month, with nothing put by behind it.";
+                ? "Short " + bookMoney(shortBy) + " a month, with " + monthsRun(books.cover()) + " of savings behind it."
+                : "Short " + bookMoney(shortBy) + " a month, with nothing put by behind it.";
     }
 
     /**
@@ -6754,23 +6898,24 @@ final class PeopleScreen {
         /* ...AND WHAT IT KEEPS ABROAD: the world's paper, bought when the world
          * paid more than the bank. See HouseholdBalance.investAbroad(). */
         double away = 0;
-        if (own.abroad() > 0) {
+        var activity = ui.game.getHouseholds().activity(own);
+        if (own.abroad() > 0 || activity != null && (activity.foreignInterest() > 0 || activity.sentAbroad() > 0 || activity.broughtHome() > 0)) {
             away = toDollars(bal.abroadValue(own));
             rows.add(lineRow("Kept abroad", "Kept abroad",
-                    tightMoney(away)
-                            + " (US" + tightMoney(toDollars(own.abroad())) + ")",
+                    bookMoney(away)
+                            + " (US" + bookMoney(toDollars(own.abroad())) + ")",
                     Palette.GOOD, nothingIfBoth(away, toDollars(own.abroad()))));
-            if (own.sentAbroad() > 0) {
-                double sent = toDollars(own.sentAbroad());
-                rows.add(lineRow("...sent out this month", "Sent abroad", tightMoney(sent), null, sent));
+            if (activity != null && activity.sentAbroad() > 0) {
+                double sent = toDollars(activity.sentAbroad());
+                rows.add(lineRow("...sent out this month", "Sent abroad", bookMoney(sent), null, sent));
             }
-            if (own.broughtHome() > 0) {
-                double home = toDollars(own.broughtHome());
-                rows.add(lineRow("...brought home this month", "Brought home", tightMoney(home), null, home));
+            if (activity != null && activity.broughtHome() > 0) {
+                double home = toDollars(activity.broughtHome());
+                rows.add(lineRow("...brought home this month", "Brought home", bookMoney(home), null, home));
             }
-            if (own.foreignInterest() > 0) {
-                double earned = toDollars(own.foreignInterest());
-                rows.add(lineRow("...interest earned out there", "Interest abroad", tightMoney(earned), Palette.GOOD, earned));
+            if (activity != null && activity.foreignInterest() > 0) {
+                double earned = toDollars(activity.foreignInterest());
+                rows.add(lineRow("...interest earned out there", "Interest abroad", bookMoney(earned), Palette.GOOD, earned));
             }
         }
 
@@ -6778,18 +6923,18 @@ final class PeopleScreen {
          * the bank, at this month's value - the households' book at the curve
          * over its face. See HouseholdBalance's THE CITY'S PAPER, AT HOME. */
         double bonds = 0;
-        if (own.paper() > 0) {
+        if (own.paper() > 0 || activity != null && (activity.paperIncome() > 0 || activity.paperSold() > 0)) {
             bonds = toDollars(bal.paperValue(own));
             rows.add(lineRow("The city's own paper", "City paper",
-                    tightMoney(bonds) + " (" + tightMoney(toDollars(own.paper()))
+                    bookMoney(bonds) + " (" + bookMoney(toDollars(own.paper()))
                             + " of face)", Palette.GOOD, nothingIfBoth(bonds, toDollars(own.paper()))));
-            if (own.paperIncome() > 0) {
-                double paid = toDollars(own.paperIncome());
-                rows.add(lineRow("...paid on it this month", "Paper paid", tightMoney(paid), Palette.GOOD, paid));
+            if (activity != null && activity.paperIncome() > 0) {
+                double paid = toDollars(activity.paperIncome());
+                rows.add(lineRow("...paid on it this month", "Paper paid", bookMoney(paid), Palette.GOOD, paid));
             }
-            if (own.paperSold() > 0) {
-                double sold = toDollars(own.paperSold());
-                rows.add(lineRow("...sold to the bank this month", "Paper sold", tightMoney(sold), Palette.WARN, sold));
+            if (activity != null && activity.paperSold() > 0) {
+                double sold = toDollars(activity.paperSold());
+                rows.add(lineRow("...sold to the bank this month", "Paper sold", bookMoney(sold), Palette.WARN, sold));
             }
         }
 
@@ -6798,18 +6943,18 @@ final class PeopleScreen {
          * what a holder expects to lose, beat the deposit rate. See
          * BondMarket, THE PARTICIPANTS. */
         double corporate = 0;
-        if (own.bonds() > 0) {
+        if (own.bonds() > 0 || activity != null && (activity.bondIncome() > 0 || activity.bondsSold() > 0)) {
             corporate = toDollars(bal.bondsValue(own));
             rows.add(lineRow("The businesses' bonds", "Business bonds",
-                    tightMoney(corporate) + " (" + tightMoney(toDollars(own.bonds()))
+                    bookMoney(corporate) + " (" + bookMoney(toDollars(own.bonds()))
                             + " of face)", Palette.GOOD, nothingIfBoth(corporate, toDollars(own.bonds()))));
-            if (own.bondIncome() > 0) {
-                double paid = toDollars(own.bondIncome());
-                rows.add(lineRow("...paid on them this month", "Bonds paid", tightMoney(paid), Palette.GOOD, paid));
+            if (activity != null && activity.bondIncome() > 0) {
+                double paid = toDollars(activity.bondIncome());
+                rows.add(lineRow("...paid on them this month", "Bonds paid", bookMoney(paid), Palette.GOOD, paid));
             }
-            if (own.bondsSold() > 0) {
-                double sold = toDollars(own.bondsSold());
-                rows.add(lineRow("...sold on their books this month", "Bonds sold", tightMoney(sold), Palette.WARN, sold));
+            if (activity != null && activity.bondsSold() > 0) {
+                double sold = toDollars(activity.bondsSold());
+                rows.add(lineRow("...sold on their books this month", "Bonds sold", bookMoney(sold), Palette.WARN, sold));
             }
         }
 
@@ -6846,7 +6991,7 @@ final class PeopleScreen {
 
         rows.add(headRow("Where the money goes"));
         if (toDollars(books.tax()) > .005) {
-            rows.add(lineRow("Tax and contributions take", "Tax, of earnings",
+            rows.add(lineRow("Tax, contributions and premiums take", "Pay deductions",
                     pct(books.taxShare()) + " of what they earn", Palette.WARN));
         }
         double burden = books.billsShare();
@@ -6854,12 +6999,12 @@ final class PeopleScreen {
                 pct(burden) + " of take-home",
                 burden > .35 ? Palette.BAD : burden > .25 ? Palette.WARN : null));
         if (toDollars(books.fees()) > .005) {
-            rows.add(lineRow("Fees and interest take", "Fees and interest",
+            rows.add(lineRow("Fees and payments take", "Fees and payments",
                     pct(books.feesShare()) + " of take-home", null));
         }
         rows.add(lineRow(shopLabel, PLAN_TAKES.equals(shopLabel) ? PLAN_SHARE : SHOPPING_SHARE,
                 pct(books.shoppingShare()) + " of take-home", null));
-        if (!Double.isNaN(books.left())) {
+        if (books.family()) {
             rows.add(lineRow("They keep", "They keep",
                     pct(books.keepShare()) + " of take-home",
                     books.left() < 0 ? Palette.BAD : Palette.GOOD));
@@ -6899,19 +7044,28 @@ final class PeopleScreen {
                 + " -fx-font-weight: bold;");
         panel.getChildren().add(who);
         panel.getChildren().add(panelWho(bal, cell));
+        HouseholdAccounts hh = ui.game.getHouseholds();
+        HouseholdAccounts.Statement s = hh.statementFor(ui.game.getFamilies(), cell);
+        PayTier tier = cell instanceof RetiredHousehold r ? r.formerTier() : null;
+        panel.getChildren().add(Kept.scope("half", this::booksSwitch));
+        if (!statementView) {
+            addMonth(panel, cellKey, bal, cell, tier, s, booksBar(), false);
+            return panel;
+        }
+        statementLines(panel, panel, panel, booksBar(), hh, cell.shape(), tier, s);
 
         /* ------------------------------ the month ------------------------------ */
         double spend = toDollars(cell.disposable());
         double after = toDollars(cell.afterFixed());
         double bills = toDollars(cell.bills());
 
-        panel.getChildren().add(panelBlockHead("The month"));
+        panel.getChildren().add(panelBlockHead("Cash before shopping"));
         panel.getChildren().add(statementLine("Money to spend",
-                tightMoney(spend), spend > 0 ? null : Palette.TEXT_SPENT));
+                bookMoney(spend), spend > 0 ? null : Palette.TEXT_SPENT));
         panel.getChildren().add(statementLine("Rent, fees and interest",
                 costMoney(bills), bills > .005 ? Palette.WARN : Palette.TEXT_SPENT));
         panel.getChildren().add(statementTotal("Left for the shopping",
-                tightMoney(after), after < 0 ? Palette.BAD : null));
+                bookMoney(after), after < 0 ? Palette.BAD : null));
 
         // Kept (KP7): each block is a scope of its own, so one with more lines than last month shifts none of the others'.
         final Household ledger = cell;
@@ -7013,39 +7167,21 @@ final class PeopleScreen {
         panel.getChildren().add(panelWho(bal, own));
         panel.getChildren().add(Kept.scope("half", this::booksSwitch));
 
-        // The month opens as a flow, its picture (UX20, mockup 13); "The statement" is its lines, one click away.
+        // The month opens as a flow, its picture (UX20, mockup 13); "Every number" is its lines, one click away.
         if (statementView) {
-            statementLines(panel, panel, panel, booksBar(), hh, families, shape, tier, s);
+            statementLines(panel, panel, panel, booksBar(), hh, shape, tier, s);
         } else {
-            Sankey flow = HouseholdFlow.of(hh, families, shape, tier);
-            panel.getChildren().add(Kept.scope("flow", () -> booksFlow(flow, cellKey, tier)));
+            addMonth(panel, cellKey, bal, own, tier, s, booksBar(), false);
         }
 
-        /*
-         * ...AND THE HOUSEHOLD'S OWN BOOKS, which are its own since 2026-09-10.
-         * Everything above is a flow the accounts derive; everything below is
-         * the cell's own ledger, written by the month as it happened.
-         */
-        if (own.households() >= .5) {
-            /*
-             * AND WHERE THE TWO DISAGREE, SAY SO. The month above is DERIVED -
-             * a wage per earner off the tier's totals, a rent per door, a
-             * basket per head. The ledger below was WRITTEN, by the month, as
-             * it happened. On most cells the two land within a rounding of each
-             * other and on some they do not, and a panel that quietly showed a
-             * derived month above a written position would be inventing a
-             * household that is the top half of one and the bottom half of
-             * another.
-             *
-             * The house rule, from the reporting audit: a breakdown that
-             * silently absorbs its own gap is worse than no breakdown.
-             */
+        // The statement estimates shopping. The ledger below gives the actual plan and its funding.
+        if (statementView && own.households() >= .5) {
             HouseholdBooks books = HouseholdBooks.of(bal, s, own, bal.monthsOfCover(families, hh, shape, tier, stage));
             String gapNote = gapWords(books);
             if (gapNote != null) panel.getChildren().add(note(gapNote));
             panel.getChildren().add(Kept.scope("basket", () -> basketBlock(own, toDollars(s.shopping()))));
             Kept.scope("position", () -> positionBlock(panel, bal, own, books));
-            Kept.scope("ratio", () -> ratioBlock(panel, books, "Rent takes", SHOPPING_TAKES));
+            Kept.scope("ratio", () -> ratioBlock(panel, books, s.basis() == HouseholdAccounts.Basis.UNSPLIT ? "The bills take" : "Rent takes", SHOPPING_TAKES));
         }
 
         VBox holder = Kept.column(0, panel);
@@ -7053,144 +7189,105 @@ final class PeopleScreen {
         return holder;
     }
 
-    /**
-     * What the books say where the ledger's take-home and the month derived from the tier's totals differ by more than a rounding (the house
-     * rule on the gap above, HouseholdBooks.ledgerDiffers()); null where they agree. The docked books say the same words (HHS1).
-     */
+    /** Board received is already in the cash tile. The statement lists it after the payslip. */
     private static String gapWords(HouseholdBooks books) {
         if (!books.ledgerDiffers()) return null;
-        return String.format(
-                "This household's own ledger opens on %s of take-home, not the %s of the month "
-                + "derived from the tier's totals (%s apart): the ledger was written as the month happened.",
-                tightMoney(toDollars(books.ledgerTakeHome())),
-                tightMoney(toDollars(books.takeHome())),
-                tightMoney(toDollars(books.ledgerApart())));
+        return String.format("The %s on the ledger includes %s of board on top of %s take-home.",
+                bookMoney(toDollars(books.ledgerTakeHome())), bookMoney(toDollars(books.ledgerApart())),
+                bookMoney(toDollars(books.takeHome())));
     }
 
-    /**
-     * The open household's statement, line by line (UX20: "The statement", the books' other half): what comes in, what comes off it, the
-     * take-home, what the month costs - the rent, the basket and the fees by their seven parts - and what is left, the bar under them. What comes in
-     * and off it goes in `panel`, what the month costs in `costs`, the bar and its key in `foot` (HHS1: the docked books lay them in two columns; Wide passes one box three times).
-     */
-    private void statementLines(VBox panel, VBox costs, VBox foot, double barWidth, HouseholdAccounts hh, FamilyModel families, FamilyStructure shape, PayTier tier, HouseholdAccounts.Statement s) {
-        int tierIndex = tier.ordinal();
-        double left = toDollars(s.left());
+    /** The same receipts as the flow. A household shows the payslip first, then separate credits. */
+    private void incomeLines(VBox panel, HouseholdAccounts.Statement s, FamilyStructure shape, String tier, boolean supplements) {
+        for (HouseholdAccounts.Receipt r : s.receipts()) {
+            if (r.supplement() != supplements) continue;
+            boolean wages = r.key().equals(HouseholdFlow.WAGES);
+            double dollars = toDollars(r.amount());
+            if (dollars == 0 && !(wages && (s.basis() == HouseholdAccounts.Basis.TIER
+                    || shape != null && shape.earners() > 0))) continue;
+            String label = r.label();
+            if (wages) label = shape == null ? "Wages, at " + tier
+                    : shape.earners() == 1 ? "One wage" : shape.earners() + " wages, at " + tier;
+            if (r.key().equals(HouseholdFlow.PENSION))
+                label = shape != null && RetiredHousehold.pensionersIn(shape) == 1 ? "A pension" : "Pensions";
+            if (r.key().equals(HouseholdFlow.BENEFITS) && s.basis() == HouseholdAccounts.Basis.HOUSEHOLD)
+                label = "EI, an adult at the table out of work";
+            if (r.key().equals(HouseholdFlow.OTHER) && s.basis() == HouseholdAccounts.Basis.UNSPLIT) label = "Net income";
+            String amount = bookMoney(dollars);
+            panel.getChildren().add(statementLine(label, amount, wages ? null : Palette.ACCENT));
+        }
+    }
 
-        /*
-         * WHAT COMES IN, SPLIT IN TWO. statementFor() adds a wage per earner to
-         * a pension per senior and hands back the sum; they are different money
-         * and a household with a grandparent in it is a different proposition
-         * from one without. The split is exact - the pension side is seniors
-         * times the pension, which is where the sum came from.
-         */
-        double pensioners = RetiredHousehold.pensionersIn(shape);
-        // ...in three since HF1: an out-of-work adult at the table brings EI, not a wage (HouseholdAccounts.incomePartsFor()).
-        HouseholdAccounts.IncomeParts in = hh.incomePartsFor(families, shape, tier);
-        double pension = toDollars(in.pension());
-        double benefit = toDollars(in.benefit());
-        double wages = toDollars(in.wages());
-
+    /** Every number, in two columns in the dock and one in Wide. Keep the ledger's actual plan below the estimate. */
+    private void statementLines(VBox panel, VBox costs, VBox foot, double barWidth, HouseholdAccounts hh,
+                                FamilyStructure shape, PayTier tier, HouseholdAccounts.Statement s) {
         panel.getChildren().add(panelBlockHead("What comes in"));
-        if (shape.earners() > 0) {
-            panel.getChildren().add(statementLine(
-                    shape.earners() == 1 ? "One wage"
-                            : shape.earners() + " wages, at " + hh.getRowLabel(tierIndex).toLowerCase(),
-                    tightMoney(wages)));
+        if (s.basis() == HouseholdAccounts.Basis.BASKET || s.basis() == HouseholdAccounts.Basis.UNSPLIT) {
+            incomeLines(panel, s, null, null, false);
+            incomeLines(panel, s, null, null, true);
+            panel.getChildren().add(statementTotal("Total receipts", bookMoney(toDollars(s.comesIn())), null));
+            costs.getChildren().add(panelBlockHead("What the month costs"));
+            costs.getChildren().add(statementLine("Fixed bills", costMoney(toDollars(s.rent()))));
+            costs.getChildren().add(statementLine(s.basis() == HouseholdAccounts.Basis.BASKET ? "Full basket" : "The shopping basket",
+                    costMoney(toDollars(s.shopping()))));
+            if (!hh.hasDetail() || s.basis() == HouseholdAccounts.Basis.UNSPLIT) panel.getChildren().add(note(MISSING_DETAIL));
+            leftLine(costs, s);
+            return;
         }
-        if (benefit > .005) {
-            panel.getChildren().add(statementLine("EI, an adult at the table out of work", tightMoney(benefit), Palette.ACCENT));
-        }
-        if (pension > .005) {
-            panel.getChildren().add(statementLine(
-                    pensioners == 1 ? "A pension" : "Pensions",
-                    tightMoney(pension), Palette.ACCENT));
-        }
+        int tierIndex = tier.ordinal();
+        String name = hh.getRowLabel(tierIndex).toLowerCase();
+        incomeLines(panel, s, shape, name, false);
 
-        /*
-         * AND WHAT COMES OFF IT, split the same way and for the same reason:
-         * the wage tax is a dial the player turns and the pension contribution
-         * is not. The share between them is this tier's own - rowTax against
-         * rowContributions - so the two lines add up to the tax the cell was
-         * actually charged rather than to a number of this screen's invention.
-         * The split, the rate and the take-home are the accounts' own
-         * (wageTaxOf(), contributionsOf(), rowWageTaxRate(), Statement.takeHome()).
-         */
+        // These are the household's settled share of the tier's four deductions.
         double wageTax = toDollars(hh.wageTaxOf(s, tier));
         double contributions = toDollars(hh.contributionsOf(s, tier));
 
-        panel.getChildren().add(statementLine(
+        if (shape.earners() > 0) panel.getChildren().add(statementLine(
                 String.format("Wage tax at %.0f%%", hh.rowWageTaxRate(tierIndex) * 100),
                 costMoney(wageTax), Palette.WARN));
-        if (contributions > .005) {
+        if (contributions > 0) {
             panel.getChildren().add(statementLine(
                     String.format("Pension contributions at %.1f%%",
-                            ui.game.getEconomyManager().getTaxPolicy().getContributionRate() * 100),
+                            hh.cityBooks().contributionRate() * 100),
                     costMoney(contributions), Palette.WARN));
         }
-        panel.getChildren().add(statementTotal("Take-home",
-                tightMoney(toDollars(s.takeHome())), null));
-
-        /*
-         * WHAT THE MONTH COSTS. The fees line was one figure covering unlike
-         * things, and two of them were named wrong until 0.7.27: "Healthcare
-         * and school fees" carried the fares (the per-head charge is the
-         * clinics', the schools' and the buses'), and "Interest on what they
-         * owe" was the rest of the line - the tier's interest AND the bank's
-         * account fee, so it read interest where nobody owed anything. Each
-         * is its own line now, read from the accounts' own split of the fees
-         * statementFor() charges.
-         *
-         * ...AND THE COMMUTE AT THE ROW'S OWN PRICE (0.7.49): the fares fall
-         * on the rows that ride and the fuel on the rows that drive, so a
-         * cell's are its row's per head (HouseholdAccounts.rowFaresPerHead(),
-         * rowFuelPerHead()), as statementFor() charges them.
-         *
-         * ...AND SEVEN PARTS, NOT FIVE (UX20). statementFor() charges, inside the
-         * fees, the homes' lamp oil and coal (R0c) and the bays the household
-         * leases (RES4) as well, and the page printed neither, so its lines left
-         * $142.4k where it said $139k (the big city's unskilled single adult,
-         * UX19A's CHECK). Every part is HouseholdAccounts.feePartsFor()'s, from
-         * the same per-unit rates, in HouseholdFlow.FEE_PARTS' order; none is
-         * worked out here, and a part of nothing is no line.
-         */
-        HouseholdAccounts.FeeParts fee = hh.feePartsFor(shape, tier);
-
-        costs.getChildren().add(panelBlockHead("What the month costs"));
-        costs.getChildren().add(statementLine("Rent", costMoney(toDollars(s.rent()))));
-        costs.getChildren().add(statementLine("The shopping basket",
-                costMoney(toDollars(s.shopping()))));
-        if (fee.fuel() > .005) {
-            costs.getChildren().add(statementLine("Fuel for the drive to work", costMoney(toDollars(fee.fuel()))));
-        }
-        if (fee.fares() > .005) {
-            costs.getChildren().add(statementLine("Transit fares", costMoney(toDollars(fee.fares()))));
-        }
-        costs.getChildren().add(statementLine("Healthcare and school fees", costMoney(toDollars(fee.careAndSchool()))));
-        if (fee.bankFees() > .005) {
-            costs.getChildren().add(statementLine("Bank fees", costMoney(toDollars(fee.bankFees()))));
-        }
-        if (fee.interest() > .005) {
-            costs.getChildren().add(statementLine("Interest on what they owe",
-                    costMoney(toDollars(fee.interest())), Palette.WARN));
-        }
-        if (fee.homeFuel() > .005) {
-            costs.getChildren().add(statementLine("Lamp oil and coal for the home", costMoney(toDollars(fee.homeFuel()))));
-        }
-        if (fee.parking() > .005) {
-            costs.getChildren().add(statementLine("Parking bays they lease", costMoney(toDollars(fee.parking()))));
-        }
-        // PW8: ...and the power of the home, the household's own bill to the utility.
-        if (fee.power() > .005) {
-            costs.getChildren().add(statementLine("Power for the home", costMoney(toDollars(fee.power()))));
-        }
-        costs.getChildren().add(statementTotal(left < 0 ? "Short by" : "Left over",
-                tightMoney(left), left < 0 ? Palette.BAD : Palette.GOOD));
+        charge(panel, "EI premiums", s.deductions().ei(), Palette.WARN);
+        charge(panel, "Health premiums", s.deductions().health(), Palette.WARN);
+        panel.getChildren().add(statementTotal("Take-home", bookMoney(toDollars(s.takeHome())), null));
+        incomeLines(panel, s, shape, name, true);
+        costLines(costs, s);
 
         HBox bar = Kept.scope("bar", () -> flowBar(toDollars(s.tax()), toDollars(s.rent()), toDollars(s.fees()),
-                toDollars(s.shopping()), left, barWidth));
+                toDollars(s.shopping()), toDollars(s.left()), barWidth));
         vMargin(bar, BAR_ROOM);
         foot.getChildren().add(bar);
         foot.getChildren().add(Kept.scope("key", this::flowKey));
+    }
+
+    /** Each charge of the fees band in the same order as HouseholdFlow.FEE_PARTS, including for pensioners. */
+    private void costLines(VBox costs, HouseholdAccounts.Statement s) {
+        HouseholdAccounts.FeeParts fee = s.feeParts();
+        boolean tier = s.basis() == HouseholdAccounts.Basis.TIER;
+        costs.getChildren().add(panelBlockHead("What the month costs"));
+        costs.getChildren().add(statementLine(s.boardPaid() > 0 ? "Rent and board" : "Rent", costMoney(toDollars(s.rent()))));
+        costs.getChildren().add(statementLine("The shopping basket", costMoney(toDollars(s.shopping()))));
+        charge(costs, "Fuel for the drive to work", fee.fuel(), null);
+        charge(costs, "Transit fares", fee.fares(), null);
+        costs.getChildren().add(statementLine("Healthcare and school fees", costMoney(toDollars(fee.careAndSchool()))));
+        charge(costs, "Bank fees", fee.bankFees(), null);
+        charge(costs, "Interest on what they owe", fee.interest(), Palette.WARN);
+        charge(costs, tier ? "Lamp oil and coal for the homes" : "Lamp oil and coal for the home", fee.homeFuel(), null);
+        charge(costs, "Parking bays they lease", fee.parking(), null);
+        charge(costs, tier ? "Power for the homes" : "Power for the home", fee.power(), null);
+        charge(costs, "Card and student loan charges", s.payments(), null);
+        charge(costs, "Mortgage and other ownership costs", s.ownership(), null);
+        leftLine(costs, s);
+    }
+
+    private void leftLine(VBox costs, HouseholdAccounts.Statement s) {
+        double left = toDollars(s.left());
+        costs.getChildren().add(statementTotal(left < 0 ? "Short by" : "Left over",
+                bookMoney(left), left < 0 ? Palette.BAD : Palette.GOOD));
     }
 
     /** The two chips of the books' halves, the flow and the statement: Wide's switch row's (dockSwitch()) and the docked head's. */
@@ -7235,7 +7332,7 @@ final class PeopleScreen {
      */
     private javafx.scene.Node booksFlow(Sankey flow, String key, PayTier tier) {
         if (flow.empty()) return PanelPieces.note("Nothing came in or went out of it this month", Palette.TEXT_MUTED);
-        return SankeyPane.of(flow, booksBar(), SankeyPane.TALL, this::flowDoor,
+        return SankeyPane.withCents(flow, booksBar(), SankeyPane.TALL, this::flowDoor,
                 booksCamera.on(key), n -> flowIcon(n.key(), tier));
     }
 
@@ -7264,9 +7361,10 @@ final class PeopleScreen {
      */
     static String flowIcon(String key, PayTier tier) {
         return switch (key) {
-            case HouseholdFlow.WAGES -> Icons.ofTier(tier);
+            case HouseholdFlow.WAGES -> tier == null ? Icons.BANKNOTE : Icons.ofTier(tier);
             case HouseholdFlow.PENSION -> Icons.CANE;
-            case HouseholdFlow.BENEFITS, HouseholdFlow.FEES -> Icons.COIN;
+            case HouseholdFlow.BENEFITS, HouseholdFlow.FEES, HouseholdFlow.BOARD, HouseholdFlow.OTHER,
+                    HouseholdFlow.INVESTMENTS, HouseholdFlow.DEPOSITS -> Icons.COIN;
             case HouseholdFlow.FOOD_AID -> Icons.FOOD;
             case HouseholdFlow.TAX -> Icons.GOVERNMENT;
             case HouseholdFlow.TAKE_HOME -> Icons.BANKNOTE;
@@ -7320,57 +7418,43 @@ final class PeopleScreen {
         }));
         panel.getChildren().add(Kept.scope("half", this::booksSwitch));
 
-        Sankey flow = HouseholdFlow.ofTier(hh, row);
-        if (statementView) tierStatement(panel, panel, hh, row, flow);
-        else panel.getChildren().add(Kept.scope("flow", () -> booksFlow(flow, cellKey, tier)));
+        if (statementView) tierStatement(panel, panel, hh, row);
+        else {
+            if (!hh.hasDetail()) panel.getChildren().add(note(MISSING_DETAIL));
+            panel.getChildren().add(Kept.scope("flow", () -> booksFlow(HouseholdFlow.month(HouseholdFlow.ofTier(hh, row)), cellKey, tier)));
+        }
 
         VBox holder = Kept.column(0, panel);
         holder.setStyle("-fx-padding: 4 0 10 0;");
         return holder;
     }
 
-    /**
-     * A tier's statement, line by line, from the accounts' rows (getRowWages() and the rest, the ones HouseholdFlow.ofTier() reads): what
-     * comes in, what comes off it, the take-home, what the month costs - the rent, the basket, the fees by their seven parts - and what is
-     * left. The take-home, the care and school fees and the left over are the flow's own figures (the model has no row getter for them), so
-     * the lines foot where the flow does; a line of nothing is no line.
-     */
-    private void tierStatement(VBox panel, VBox costs, HouseholdAccounts hh, int row, Sankey flow) {
+    /** Every household of this tier together. */
+    private void tierStatement(VBox panel, VBox costs, HouseholdAccounts hh, int row) {
+        HouseholdAccounts.Statement s = hh.tierStatement(row);
         panel.getChildren().add(panelBlockHead("What comes in"));
-        panel.getChildren().add(statementLine("Wages, at " + hh.getRowLabel(row).toLowerCase(), tightMoney(toDollars(hh.getRowWages(row)))));
-        tierLine(panel, "Pensions", hh.getRowPensions(row), false, Palette.ACCENT);
-        tierLine(panel, "EI and grants", hh.getRowBenefits(row), false, Palette.ACCENT);
-        tierLine(panel, "Food vouchers", hh.getRowFoodAssistance(row), false, Palette.ACCENT);
-        tierLine(panel, "Wage tax", hh.getRowTax(row), true, Palette.WARN);
-        tierLine(panel, "Pension contributions", hh.getRowContributions(row), true, Palette.WARN);
-        tierLine(panel, "EI premiums", hh.getRowEiPremiums(row), true, Palette.WARN);
-        tierLine(panel, "Health premiums", hh.getRowHealthPremiums(row), true, Palette.WARN);
-        // The accounts have the row's take-home before the food vouchers (getRowDisposable()) and the vouchers (getRowFoodAssistance()), and no
-        // total of the two: their sum is the flow's take-home band, which the flow node cannot give (a short month's closing band joins it).
-        panel.getChildren().add(statementTotal("Take-home",
-                tightMoney(toDollars(HouseholdBooks.tierTakeHome(hh, row))), null));
-
-        costs.getChildren().add(panelBlockHead("What the month costs"));
-        costs.getChildren().add(statementLine("Rent", costMoney(toDollars(hh.getRowRent(row)))));
-        costs.getChildren().add(statementLine("The shopping basket", costMoney(toDollars(hh.getRowShopping(row)))));
-        tierLine(costs, "Fuel for the drive to work", hh.getRowFuel(row), true, null);
-        tierLine(costs, "Transit fares", hh.getRowFares(row), true, null);
-        tierLine(costs, "Healthcare and school fees", flow.value(HouseholdFlow.CARE), true, null);
-        tierLine(costs, "Bank fees", hh.getRowAccountFees(row), true, null);
-        tierLine(costs, "Interest on what they owe", hh.getRowInterest(row), true, Palette.WARN);
-        tierLine(costs, "Lamp oil and coal for the homes", hh.getRowHomeFuel(row), true, null);
-        tierLine(costs, "Parking bays they lease", hh.getRowParking(row), true, null);
-        tierLine(costs, "Power for the homes", hh.getRowPower(row), true, null);   // PW8
-        double left = toDollars(HouseholdFlow.left(flow));
-        costs.getChildren().add(statementTotal(left < 0 ? "Short by" : "Left over",
-                tightMoney(left), left < 0 ? Palette.BAD : Palette.GOOD));
+        String name = hh.getRowLabel(row).toLowerCase();
+        incomeLines(panel, s, null, name, false);
+        incomeLines(panel, s, null, name, true);
+        if (s.basis() == HouseholdAccounts.Basis.UNSPLIT) {
+            panel.getChildren().add(note(MISSING_DETAIL));
+            costs.getChildren().add(panelBlockHead("What the month costs"));
+            costs.getChildren().add(statementLine("Fixed bills", costMoney(toDollars(s.fixed()))));
+            costs.getChildren().add(statementLine("The shopping basket", costMoney(toDollars(s.shopping()))));
+            leftLine(costs, s);
+            return;
+        }
+        charge(panel, "Wage tax", s.deductions().wageTax(), Palette.WARN);
+        charge(panel, "Pension contributions", s.deductions().contributions(), Palette.WARN);
+        charge(panel, "EI premiums", s.deductions().ei(), Palette.WARN);
+        charge(panel, "Health premiums", s.deductions().health(), Palette.WARN);
+        panel.getChildren().add(statementTotal("Available", bookMoney(toDollars(HouseholdBooks.tierTakeHome(hh, row))), null));
+        costLines(costs, s);
     }
 
-    /** One line of a tier's statement, in the game's thousands made dollars: a cost printed negative, and none where it is nothing. */
-    private void tierLine(VBox panel, String label, double thousands, boolean cost, String tone) {
+    private void charge(VBox panel, String label, double thousands, String tone) {
         double dollars = toDollars(thousands);
-        if (Math.abs(dollars) < .005) return;
-        panel.getChildren().add(statementLine(label, cost ? costMoney(dollars) : tightMoney(dollars), tone));
+        if (dollars != 0) panel.getChildren().add(statementLine(label, costMoney(dollars), tone));
     }
 
     /* =====================================================================

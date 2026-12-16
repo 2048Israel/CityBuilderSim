@@ -130,7 +130,7 @@ public class OrderBookCheck {
                 if (!fills.isEmpty()) close("the resting price still settles", fills.get(0).price(),
                         first == OrderBook.Side.BUY ? bid : price, 0);
             }
-            double gap = 2 * MoneyAudit.ULP_STEPS * Math.ulp(price);
+            double gap = 2 * OrderBook.PRICE_BAND * price;
             OrderBook separated = new OrderBook("separated");
             separated.submit("seller", OrderBook.Side.SELL, price + gap, 1, 1, null);
             assertTrue("a price gap past the model's allowance stays unfilled, unit " + unit,
@@ -143,17 +143,25 @@ public class OrderBookCheck {
             close("depth uses the same price comparison", queue.depth(OrderBook.Side.BUY, Math.nextUp(price)), 2, 0);
             assertTrue("the same numerical price is one depth level", queue.levels(OrderBook.Side.BUY).size() == 1);
         }
+        // CUR1: the moneys' own reform's twins walked an ask down to a bid by halves (LongPlaytest, the box, m1803); this was the last
+        // step, 8.8e-15 of the price apart: 70 steps of a double in the old money, 45 in the new, and the band was 64 steps.
+        double bid = 0.44089644096676084, ask = 0.44089644096676470;
+        for (double unit : new double[] { 1, 100 }) {
+            OrderBook twin = new OrderBook("twin");
+            twin.submit("buyer", OrderBook.Side.BUY, bid / unit, 1, 1, null);
+            assertTrue("a bid and an ask 8.8e-15 of the price apart cross in either money, the price over " + (int) unit + " (CUR1)",
+                    twin.submit("seller", OrderBook.Side.SELL, ask / unit, 1, 1, null).size() == 1);
+        }
     }
 
     static void staggeredBand() {
         out.println("--- 11. a rounding band cannot hide a later crossing order ---");
-        double step = Math.ulp(1.0);
         for (OrderBook.Side side : OrderBook.Side.values()) {
             double sign = side == OrderBook.Side.SELL ? 1 : -1;
             OrderBook book = new OrderBook("staggered");
-            book.submit("first", side, 1 + sign * .75 * MoneyAudit.ULP_STEPS * step, 1, 1, null);
+            book.submit("first", side, 1 + sign * .75 * OrderBook.PRICE_BAND, 1, 1, null);
             book.submit("second", side, 1, 1, 1, null);
-            double limit = 1 - sign * .5 * MoneyAudit.ULP_STEPS * step;
+            double limit = 1 - sign * .5 * OrderBook.PRICE_BAND;
             close("depth finds the later crossing order on " + side, book.depth(side, limit), 1, 0);
             List<OrderBook.Fill> fills = book.submit("taker",
                     side == OrderBook.Side.SELL ? OrderBook.Side.BUY : OrderBook.Side.SELL,
@@ -479,7 +487,7 @@ public class OrderBookCheck {
         return -1;
     }
 
-    /** The binade's roundoff: a bid just under the edge, then a higher one just over it, within its band (k, j). */
+    /** A roundoff: a bid, then a higher one within its band (k, j). */
     static void roundoff(Twin t, double k, double j) {
         t.submit("k", BUY, k, 1);
         t.submit("j", BUY, j, 1);
@@ -549,14 +557,12 @@ public class OrderBookCheck {
                 e.held.bids().size() == 3 && e.held.known(BUY) && e.held.known(SELL));
         same("the close", e);
 
-        // a roundoff out of raw order at a binade (a half, below every bid and ask of the warm book): the later, higher
-        // bid kept behind the earlier by the band, and the next bid past the earlier one's band - where a halving that
-        // trusted the order would rest it behind both
-        double edge = .5, below = Math.ulp(Math.nextDown(edge)), above = Math.ulp(edge);
-        double k = edge - (MoneyAudit.ULP_STEPS + 6) * below, j = edge + (MoneyAudit.ULP_STEPS / 2 - 4) * above;
-        double x = Math.nextDown(edge);
-        assertTrue("fixture: the higher bid within the earlier's band, the next past it and no higher than the higher, raw",
-                j - k <= MoneyAudit.tolerance(0, j) && x - k > MoneyAudit.tolerance(0, x) && j >= x && k < x);
+        // a roundoff out of raw order (at a half, below every bid and ask of the warm book): the later, higher bid kept
+        // behind the earlier by the band, and the next bid past the earlier one's band - where a halving that trusted the
+        // order would rest it behind both. The band a share of the price (CUR1), the next bid past it is past the higher too.
+        double k = .5, j = k * (1 + .5 * OrderBook.PRICE_BAND), x = k * (1 + 1.5 * OrderBook.PRICE_BAND);
+        assertTrue("fixture: the higher bid within the earlier's band, the next past it, raw",
+                j - k <= OrderBook.PRICE_BAND * j && x - k > OrderBook.PRICE_BAND * x && j > k && x > j);
         Twin f = warmed("roundoff");
         roundoff(f, k, j);
         int at = indexOf(f.held.bids(), "k");

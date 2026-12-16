@@ -54,10 +54,10 @@ public final class LaunchNote {
      */
     public static List<String> paragraphs() {
         return List.of(
-                "This demo is the whole game, free until the paid release in late January 2027. After that, the free demo stops at 1950, and your saves carry over to the full game if you buy it.",
-                "Until then, a new version may not load your old saves, and you may run into bugs.",
-                "The start screen has a short tutorial, and " + FirstHour.MENU + " in the menu opens it again in any city.",
-                "Your feedback is greatly appreciated. Use Send feedback in the menu: it comes straight to me.");
+                "The full game is free until the paid release in late January 2027. After that, the free demo ends in 1950. Your saves transfer if you buy the game.",
+                "Until then, you may encounter bugs. Updates may prevent older saves from loading.",
+                "The start screen offers a tutorial. Replay it in any city from Menu > " + FirstHour.MENU + ".",
+                "Use Menu > Send feedback to contact me directly.");
     }
 
     /** Whether a window opens on the note: the switch on, and the window the player's own launch made. */

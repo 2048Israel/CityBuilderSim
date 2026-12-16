@@ -254,6 +254,7 @@ public class FundCheck {
         resolvedAutomatically();
         resolvedOnTheButton();
         thePreferred();
+        theHoldingsInTheBank();
         theRepayment();
         theOffer();
         theDial();
@@ -552,11 +553,38 @@ public class FundCheck {
         e.injectCapital(80_000);
         e.refresh(1, 10_000_000, 0, 200_000, 0, 0);
         e.setMonth(10);
-        double n = e.issuePreferred(1_000, 2.0, 0);
+        double n = e.issuePreferred(1_000, 2.0, 0, 1_000_000);
         e.setMonth(10 + Bank.WARRANT_TERM_MONTHS);
-        close("at expiry in the money, the city takes shares worth what they are over the strike",
-                e.exerciseExpiredWarrants(4.0), n * (4.0 - 2.0) / 4.0, 1e-9);
+        // REV-FWR1 3: the shares a cash exercise at the strike nets once the bank buys back, at the price after it, what it was paid -
+        // M (1 - K (N + M) / (N S + K M)) - the shares the warrants' diluted mark is worth after the exercise.
+        close("at expiry in the money, the city nets the shares a cash exercise and a buyback at the price after it would leave",
+                e.exerciseExpiredWarrants(4.0, 1_000_000), n * (1 - 2.0 * (1_000_000 + n) / (1_000_000 * 4.0 + 2.0 * n)), 1e-9);
         check("...and the preferred stays", e.preferredOutstanding() == 1_000);
+        // The review's own bank: 100 shares, 25 of them the city's, warrants on 20 at a strike of 1, a share at 2. Marked at 12.50
+        // (75 / 120 of 20 x 1), the first reading took 10 shares worth 20 at the old price.
+        Bank rv = new Bank();
+        rv.injectCapital(80_000);
+        rv.refresh(1, 10_000_000, 0, 200_000, 0, 0);
+        rv.setMonth(10);
+        double w20 = rv.issuePreferred(1_000, 1.0, 0, 100);
+        rv.setMonth(10 + Bank.WARRANT_TERM_MONTHS);
+        close("fixture: the review's bank, warrants on 20 of its 100 shares marked at 12.50", rv.warrantValue(2.0, .3, .02, 100, 25),
+                12.5, 1e-12);
+        double q = rv.exerciseExpiredWarrants(2.0, 100);
+        out.printf("   the review's bank: warrants on %.0f exercised for %.4f shares; a share %.4f after%n", w20, q, 2.0 * 100 / (100 + q));
+        close("...exercised, they net 9.09 shares: 20 x (1 - 120 / 220)", q, 20 * (1 - 1.0 * 120 / 220), 1e-12);
+        close("...worth, at the price after them, what the warrants were marked at: the city's 62.50 before and after",
+                (25 + q) * 2.0 * 100 / (100 + q), 25 * 2.0 + 12.5, 1e-12);
+        // REV-FWR1 delta 3 3: staggered expiries. The same bank with two blocks of 10 at a strike of 1, the second written a month
+        // after the first, so at the first's expiry one is due and one survives; and the two written together, both due at once.
+        double[] staggered = twoBlocks(1), together = twoBlocks(0);
+        out.printf("   two blocks of %.0f and %.0f, one due: %.4f shares (100/21 = %.4f); both due together: %.4f (100/11 = %.4f)%n",
+                staggered[1], staggered[2], staggered[0], 100.0 / 21, together[0], 100.0 / 11);
+        close("two blocks, only the first due: the city nets the shares a cash exercise of that block alone nets, worked in steps",
+                staggered[0], cashExercise(100, 2.0, staggered[1], 1.0), 1e-12);
+        check("...and the survivor stays out, its warrants as they were", staggered[3] == staggered[2] && staggered[2] > 0);
+        close("two blocks due together are solved as one: the cash exercise of both", together[0],
+                cashExercise(100, 2.0, together[1] + together[2], 1.0), 1e-12);
 
         // Cancelled at a failure.
         takeEquityTo(bank, -1_000);
@@ -573,7 +601,724 @@ public class FundCheck {
                 g.getLastResolution().paid(), 1e-6);
     }
 
+    /**
+     * The review's bank (100 shares, a share at 2) with two blocks of 10 warrants at a strike of 1, the second written `apart` months
+     * after the first, exercised at the first's expiry: {the shares the city nets, the first block's warrants, the second's, the
+     * warrants still out after}.
+     */
+    static double[] twoBlocks(int apart) {
+        Bank b = new Bank();
+        b.injectCapital(80_000);
+        b.refresh(1, 10_000_000, 0, 200_000, 0, 0);
+        b.setMonth(10);
+        double m1 = b.issuePreferred(10 / Bank.WARRANT_SHARE, 1.0, 0, 100);
+        b.setMonth(10 + apart);
+        double m2 = b.issuePreferred(10 / Bank.WARRANT_SHARE, 1.0, 0, 100);
+        b.setMonth(10 + Bank.WARRANT_TERM_MONTHS);
+        double q = b.exerciseExpiredWarrants(2.0, 100);
+        return new double[] { q, m1, m2, b.warrantSharesOut() };
+    }
+
+    /**
+     * A cash exercise worked in its steps: the holder pays `m` x the strike for `m` new shares, the bank of `n` shares at `price` is
+     * then worth n price + m strike across n + m shares, and it buys back what it was paid at that price. The shares the holder nets.
+     */
+    static double cashExercise(double n, double price, double m, double strike) {
+        double paid = m * strike, after = (n * price + paid) / (n + m);
+        return m - paid / after;
+    }
+
+    /* ================= 4b. what the city holds in its bank ================= */
+
+    /** The bank's quote put at `price` between two presses: its book emptied, its last trade and its fair value there, so the quote and the city's mark are both `price` (FWR1). */
+    static void quoteAt(Exchange x, double price) {
+        x.bookOf(Equity.BANK).clear();
+        x.bookOf(Equity.BANK).seedLastPrice(price);
+        x.setFairForCheck(Equity.BANK, price);
+    }
+
+    /** A loaded copy of a scratch slot, as the city is loaded (copy()). */
+    static Game load(int slot) {
+        Game g = ShortSellingCheck.lineOff(new Game(files));
+        g.holdCausesOfDeathOff();   // R0b call 7: as the city (main()); the hold is not saved
+        quietly(() -> g.loadGameSave(slot));
+        return g;
+    }
+
+    /** Repair scenarios reuse only the scratch autosave and Slot 10, after the previous scenario has consumed its pair. */
+    static void saveRepairFixture(Game city, int slot, String label) {
+        check("fixture: " + label + " uses a supported scratch autosave or Slot 10",
+                GameFiles.isValidSlot(slot) && (slot == GameFiles.AUTOSAVE_SLOT || slot == 10));
+        GameFiles.Result[] saved = new GameFiles.Result[1];
+        quietly(() -> saved[0] = city.saveGame(slot));
+        check("fixture: " + label + " writes its complete native pair", saved[0] != null && saved[0].whole());
+        if (saved[0] != null && !saved[0].whole()) out.println("   fixture save: " + saved[0].message());
+    }
+
+    static Game loadRepairFixture(int slot, String label) {
+        check("fixture: " + label + " reloads a supported scratch autosave or Slot 10",
+                GameFiles.isValidSlot(slot) && (slot == GameFiles.AUTOSAVE_SLOT || slot == 10));
+        Game city = load(slot);
+        check("fixture: " + label + " physically reloads without refusal", city.getLoadFailure() == null);
+        if (city.getLoadFailure() != null) out.println("   fixture reload: " + city.getLoadFailure());
+        return city;
+    }
+
+    /**
+     * The city's warrants on its bank worked out here, apart from Bank's code (REV-FWR1 8): every block still out a Black-Scholes call
+     * on the share at `price`, no dearer than the share, and Hull's dilution over the shares the city does not hold.
+     */
+    static double warrantsByHand(Game g, double price) {
+        double n = g.getEquity().getShares(Equity.BANK), h = g.getEquity().getCityShares(Equity.BANK);
+        double out = g.getBank().warrantSharesOut();
+        return n > h && price > 0 ? (n - h) / (n + out) * callsByHand(g, price) : 0;
+    }
+
+    /** ...the calls alone, undiluted: what main's code marked the warrants at before FWR1. */
+    static double callsByHand(Game g, double price) {
+        Bank bank = g.getBank();
+        double calls = 0, sigma = g.bankVolatility(), r = g.getDebtManager().getPolicyRate();
+        for (Bank.Preferred p : bank.getPreferred()) {
+            if (!p.warrantsOut() || !(p.warrantShares() > 0)) continue;
+            double years = Math.max(0, p.warrantsExpire() - bank.getMonth()) / 12.0;
+            calls += p.warrantShares() * Math.min(price, TreasuryFund.callValue(price, p.strike(), r, sigma, years));
+        }
+        return calls;
+    }
+
+    /** What the fund holds, its warrants worked here (warrantsByHand()) and the rest at the city's marks: the value its transfer is struck on. */
+    static double fundByHand(Game g) {
+        return g.getFund().getCash() + g.fundSharesValue() + g.fundBondsValue() + g.getBank().preferredOutstanding()
+                + warrantsByHand(g, g.getExchange().cityMark(Equity.BANK)) + g.getBank().packages().heldBy(LoanPackage.Buyer.FUND);
+    }
+
+    /**
+     * The line an older save's pending transfer is reduced to at its load, worked here from the dials (REV-FWR1 delta 3 1, 2): the
+     * larger of the dial's top step and IDLE_TRANSFER_SHARE, of the fund at the city's marks (fundByHand()) and what the month
+     * paid. Not the most the fund could have owed: an older save does not record what its transfer was struck on (delta 5 1).
+     */
+    static double mostOwed(Game g) {
+        double share = Math.max(TreasuryFund.MAX_WITHDRAWAL_STEPS * TreasuryFund.WITHDRAWAL_STEP, TreasuryFund.IDLE_TRANSFER_SHARE);
+        return share * (fundByHand(g) + g.getFund().getTransferPaid());
+    }
+
+    /** A month's transfer at the fund's dial on a fund of `value`, worked here from the dials: the dial's share of what is invested and the larger of the dial and IDLE_TRANSFER_SHARE of the idle cash. */
+    static double dueByHand(Game g, double value) {
+        double w = g.getFund().getWithdrawalSteps() * TreasuryFund.WITHDRAWAL_STEP, idle = g.fundIdleCash();
+        double i = idle > 0 ? Math.min(idle, value) : 0;
+        return value > 0 && w > 0 ? w * (value - i) + Math.max(w, TreasuryFund.IDLE_TRANSFER_SHARE) * i : 0;
+    }
+
+    /**
+     * HIS TEST AT ONE EVENT (Jerus, 2026-12-14; REV-FWR1 8): on the register as it stands, everything the city holds in its bank, its
+     * shares at the city's mark, its preferred at par and its warrants at the fund's mark, is worth no more than the bank, every share
+     * at the same mark and the preferred; the warrants reach no more than WARRANT_MAX_SHARE of the shares in issue and are worth no
+     * more than the part of the other owners' shares they could ever take; and the fund's mark on them is the one worked here.
+     * One line a event; an event that breaks any of it is added to `broken`.
+     */
+    static void hisTest(Game g, String event, java.util.List<String> broken) {
+        Bank bank = g.getBank();
+        double n = g.getEquity().getShares(Equity.BANK), h = g.getEquity().getCityShares(Equity.BANK);
+        double mark = g.getExchange().cityMark(Equity.BANK), reach = bank.warrantSharesOut();
+        double warrants = g.fundWarrantsValue(), byHand = warrantsByHand(g, mark);
+        double holdings = h * mark + g.fundPreferredValue() + warrants, worth = n * mark + bank.preferredOutstanding();
+        double part = Bank.WARRANT_MAX_SHARE / (1 + Bank.WARRANT_MAX_SHARE) * Math.max(0, n - h) * mark;
+        boolean ok = holdings <= worth * (1 + 1e-12) && reach <= Bank.WARRANT_MAX_SHARE * n * (1 + 1e-12)
+                && warrants <= part * (1 + 1e-12) + 1e-12 && Math.abs(warrants - byHand) <= 1e-9 * Math.max(1, byHand);
+        out.printf("   %-32s %,16.0f shares, warrants on %,15.0f at %.4g: the city's $%,.0fk of $%,.0fk%s%n",
+                event, n, reach, mark, holdings, worth, ok ? "" : "  BROKEN");
+        if (!ok) broken.add(event);
+    }
+
+    /**
+     * 4b. WHAT THE CITY HOLDS IN ITS BANK IS NEVER WORTH MORE THAN THE BANK (FWR1; Jerus, 2026-12-14: "is the bank even worth 300T?").
+     * His city bought five blocks of the bank's preferred while its quote sat at the floor: their warrants reached 2.04 trillion shares,
+     * two splits of ten made it 204 trillion, and once the bank was recapitalised they were marked at about $220 trillion, 194,329,910.9
+     * years of its revenue on Government > Overview. The fixture causes it the same way: the city already holding a quarter of the bank,
+     * as an exercise leaves it (Equity.issueToCityRescue()); the quote at the exchange's floor; five purchases through the offer; two
+     * splits of ten by the exchange's own rule; then the quote stepped up a decade at a time to a thousand times the bank's own; a
+     * consolidation and the climb again. His test (hisTest()) is asserted after EVERY event that moves the bank's shares or the
+     * warrants' price (REV-FWR1 8): each purchase, split, consolidation and price, an offering, the desk's retirement, the exercise and
+     * every load. The transfer is asserted against the figure worked here (dueByHand()), never its own preview; an old save is loaded,
+     * re-saved and loaded again, and the two play the next month to the cent; the buyback is asked at a stale quote.
+     */
+    static void theHoldingsInTheBank() {
+        out.println("\n--- 4b. what the city holds in its bank is never worth more than the bank (FWR1: \"is the bank even worth 300T?\") ---");
+        Game g = copy();
+        Bank bank = g.getBank();
+        Exchange x = g.getExchange();
+        Equity e = g.getEquity();
+        java.util.List<String> broken = new java.util.ArrayList<>();
+        double before = x.price(Equity.BANK), floor = x.valuationFloor();
+        check("fixture: the bank's quote stands well over the exchange's floor before it falls", before > 1_000 * floor);
+        e.issueToCityRescue(Equity.BANK, e.getShares(Equity.BANK) / 3);
+        check("fixture: the city holds a quarter of its bank", Math.abs(g.cityStakeInBank() - .25) < 1e-12);
+        // REV-FWR1 delta 3 6: the cap is named only where it is the reason. A bank over its target asks for nothing, the room all there.
+        takeEquityToOwn(bank, own -> 2 * own.targetEquity());
+        check("fixture: a bank over its target asks for nothing, its shares have a price, and the room under the fifth is all there",
+                bank.preferredOfferSize() == 0 && g.preferredOfferStrike() > 0 && bank.warrantSharesOut() == 0
+                        && bank.warrantRoom(e.getShares(Equity.BANK)) > 0);
+        check("its offer says it brings no warrants because it asks for nothing, not the cap: \"" + g.preferredOfferNoWarrants() + "\"",
+                g.preferredOfferNoWarrants().contains("asks for nothing") && !g.preferredOfferNoWarrants().contains("%"));
+        quoteAt(x, floor);
+        check("fixture: the bank's quote sits at the exchange's floor", x.price(Equity.BANK) == floor && x.atFloor(Equity.BANK));
+        hisTest(g, "at the floor", broken);
+        boolean bought = true;
+        double paid = 0;
+        for (int i = 0; i < 5; i++) {
+            takeEquityToOwn(bank, own -> .95 * own.minimumEquity());
+            quietly(() -> g.getFund().noteOffered(g.getMonth()));
+            double size = bank.preferredOfferSize();
+            g.setCashForTest(2 * size);
+            bought &= size > 0 && g.acceptPreferredOffer();
+            paid += size;
+            hisTest(g, "purchase " + (i + 1) + " at the floor", broken);
+        }
+        check("fixture: the city bought five blocks of the bank's preferred at the floor", bought && bank.getPreferred().size() == 5);
+        double n0 = e.getShares(Equity.BANK);
+        out.printf("   five blocks, $%,.0fk in all, at a quote of %.3g: warrants on %,.0f shares, %,.0f in issue%n",
+                paid, floor, bank.warrantSharesOut(), n0);
+        check("the warrants reach no more than WARRANT_MAX_SHARE of the bank's shares in issue, every block together",
+                bank.warrantSharesOut() <= Bank.WARRANT_MAX_SHARE * n0 * (1 + 1e-12));
+        // REV-FWR1 10: the next offer says truly why it brings none.
+        check("the next offer says it brings no warrants because the city's already reach the fifth: \"" + g.preferredOfferNoWarrants() + "\"",
+                g.preferredOfferWarrantValue() == 0 && g.preferredOfferNoWarrants().contains(String.format("%.0f%%", Bank.WARRANT_MAX_SHARE * 100)));
+
+        // Two splits of ten by the exchange's own rule, as his bank's were: the quote at twenty times the split's yardstick, twice.
+        double wage = g.getPopulationManager().getAverageWage();
+        double yard = wage * Math.sqrt(Exchange.SPLIT_AT * Exchange.CONSOLIDATE_BELOW);
+        double split = 1;
+        for (int i = 0; i < 2; i++) {
+            quoteAt(x, 20 * yard);
+            g.splitSharesForCheck();
+            split *= x.getSplit(Equity.BANK);
+            hisTest(g, "split " + (i + 1) + ", ten for one", broken);
+        }
+        double n = e.getShares(Equity.BANK);
+        check("fixture: the bank split its shares ten for one, twice", split == 100 && Math.abs(n - 100 * n0) <= 1e-9 * n);
+
+        // Recapitalised a decade at a time, from the floor to a thousand times the bank's own quote before it fell, through the bank's
+        // own and ten times it; at each price the transfer the fund would pay is the dial's share of what it holds, worked here.
+        java.util.List<Double> ladder = new java.util.ArrayList<>();
+        double own = before / split, top = 1_000 * own;
+        for (double p = floor; p < top; p *= 10) ladder.add(p);
+        ladder.addAll(java.util.List.of(own, 10 * own, top));
+        boolean preview = true;
+        for (double price : ladder) {
+            quoteAt(x, price);
+            hisTest(g, String.format("recovered to %.3g", price), broken);
+            double due = dueByHand(g, fundByHand(g) - Math.max(0, g.getFund().getToRaise()));
+            preview &= Math.abs(g.fundTransferDue() - due) <= 1e-9 * Math.max(1, due);
+        }
+        check("at every price the transfer the fund shows is the dial's share of what it holds, its warrants worked out apart", preview);
+        double due = dueByHand(g, fundByHand(g) - Math.max(0, g.getFund().getToRaise()));
+        double sent = g.getFund().payTransfer(g.fundValue(), g.fundIdleCash(), CityCalendar.yearOf(g.getMonth()));
+        g.setCashForTest(g.getCash() + sent);
+        close("...and the transfer it pays, at a thousand times the bank's own quote, is due on that figure", g.getFund().getTransferDue(),
+                due, 1e-9 * Math.max(1, due));
+
+        // A consolidation by the exchange's own rule, the quote under its line, and the climb again in the new count.
+        quoteAt(x, wage * Exchange.CONSOLIDATE_BELOW / 2);
+        g.splitSharesForCheck();
+        double k = x.getSplit(Equity.BANK);
+        check("fixture: the bank consolidated its shares by the exchange's rule", k > 0 && k < 1);
+        hisTest(g, String.format("consolidated, one for %,.0f", 1 / k), broken);
+        double nc = e.getShares(Equity.BANK), ownc = own / k;
+        for (double price : new double[] { floor, ownc / 100, ownc, 1_000 * ownc }) {
+            quoteAt(x, price);
+            hisTest(g, String.format("again at %.3g", price), broken);
+        }
+        quoteAt(x, ownc);
+
+        // AN OLD SAVE: every block's warrants as the rule before FWR1 wrote them, WARRANT_SHARE x par at the strike (the floor, carried
+        // through the splits). A city the rule writes, saved and loaded, is as it was, and the two play the same month.
+        double ruled = bank.warrantSharesOut(), old = 0;
+        double[] shares = new double[5];
+        boolean[] outs = new boolean[5];
+        quietly(() -> g.saveGame(7));
+        for (int i = 0; i < 5; i++) {
+            Bank.Preferred p = bank.getPreferred().get(i);
+            shares[i] = p.warrantShares;
+            outs[i] = p.warrantsOut;
+            p.warrantShares = Bank.WARRANT_SHARE * p.par / p.strike;
+            p.warrantsOut = true;
+            old += p.warrantShares;
+        }
+        quietly(() -> g.saveGame(6));
+        // ...and his city's own month on them as main's code wrote it (REV-FWR1 2, 9): the dial over the default and the fund's cash
+        // out, the transfer struck on the warrants undiluted at the old count, so the fund owes it as toRaise; main's wealth letter
+        // on that figure, idle cash; and a debt that leaves the government, the warrants mended, owing years of its revenue, as his.
+        // The fund's cash is a hundredth of its worth, which the month pays of the due (REV-FWR1 delta 4 3: the letter says what the
+        // line was worked on, what was paid included); after the transfer the fund's worth again in cash, paid in by hand, which
+        // the player may draw between the load and a save (delta 4 1).
+        g.fundDrawOut(g.getFund().getCash());
+        double keep = .01 * g.fundValue();
+        g.setCashForTest(g.getCash() + keep);
+        g.fundPayIn(keep);
+        g.setFundWithdrawal(TreasuryFund.MAX_WITHDRAWAL_STEPS * TreasuryFund.WITHDRAWAL_STEP);
+        double mainMark = callsByHand(g, x.cityMark(Equity.BANK));
+        g.getFund().payTransfer(g.fundValue() - g.fundWarrantsValue() + mainMark, g.fundIdleCash(), CityCalendar.yearOf(g.getMonth()));
+        double cushion = g.fundValue();
+        g.setCashForTest(g.getCash() + cushion);
+        g.fundPayIn(cushion);
+        GovernmentView gv = GovernmentView.of(g);
+        g.getDebtManager().getDebt().add(new LongTermBond(gv.netWealth() + 3 * gv.annualRevenue(), 120, g.getMonth(), .04));
+        Notice standing = standingWealth(g);
+        if (standing != null) standing.markResolved(g.getMonth());
+        g.getInbox().all().add(new Notice(Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.HOARDING, "Government wealth: idle cash",
+                java.util.List.of("The government holds 194329910.9 years of its revenue. Its wealth band is idle cash."), g.getMonth()));
+        double oldToRaise = g.getFund().getToRaise();
+        check("fixture: on the old count, undiluted, the fund owes its whole transfer but what its cash paid, and the wealth letter says"
+                + " idle cash", g.getFund().sellsToPay() && oldToRaise > 0 && g.getFund().getTransferPaid() == keep && standingWealth(g) != null
+                && standingWealth(g).getKey().equals(Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.HOARDING));
+        // ...and the bank under its minimum, asking again, main's letter promising warrants on the room the old rule never ran out of
+        // (REV-FWR1 delta 3 6): the load must withdraw or restate it, for the cancelled count leaves no room.
+        double equityThen = bank.equity();
+        takeEquityToOwn(bank, b -> .95 * b.minimumEquity());
+        quietly(() -> g.getFund().noteOffered(g.getMonth()));
+        Notice promise = g.getInbox().live("preferred");
+        if (promise != null) promise.markResolved(g.getMonth());
+        String promised = String.format("with warrants on $%,.0fk of its shares at $%.4gk.", Bank.WARRANT_SHARE * bank.preferredOfferSize(),
+                g.preferredOfferStrike());
+        g.getInbox().all().add(new Notice("preferred", "The bank asks the city to buy its preferred shares",
+                java.util.List.of("The bank fell under its minimum capital and asks the city to", promised), g.getMonth()));
+        check("fixture: the bank asks the city for preferred, and main's letter promises warrants on it",
+                g.isPreferredOfferPending() && bank.preferredOfferSize() > 0 && g.getInbox().live("preferred") != null
+                        && String.join(" ", g.getInbox().live("preferred").getBody()).contains("with warrants on"));
+        // ...saved as main saved it, with nothing of what the due was struck on (REV-FWR1 delta 3 1, 2); and twice more, the old
+        // demand standing: once with the warrants bought back before the save, so the load has nothing to cancel, and once with the
+        // dial turned to What it earns.
+        g.getFund().forgetTransferBaseForCheck();
+        quietly(() -> g.saveGame(8));
+        for (int i = 0; i < 5; i++) bank.getPreferred().get(i).warrantsOut = false;
+        quietly(() -> g.saveGame(10));
+        for (int i = 0; i < 5; i++) bank.getPreferred().get(i).warrantsOut = true;
+        g.setFundWithdrawalRule(TreasuryFund.WithdrawalRule.WHAT_IT_EARNS);
+        // Slot 10 retains the bought-back fixture; the autosave holds this one until both are loaded below, before any month runs.
+        saveRepairFixture(g, GameFiles.AUTOSAVE_SLOT, "What it earns legacy demand");
+        g.setFundWithdrawalRule(TreasuryFund.WithdrawalRule.SHARE_OF_WORTH);
+        for (int i = 0; i < 5; i++) {
+            bank.getPreferred().get(i).warrantShares = shares[i];
+            bank.getPreferred().get(i).warrantsOut = outs[i];
+        }
+        takeEquityToOwn(bank, b -> equityThen);
+        g.getFund().noteLapsed();
+        g.getInbox().live("preferred").markResolved(g.getMonth());
+        Game back = load(6), kept = load(7), his = load(8), boughtBack = load(10);
+        Game turned = loadRepairFixture(GameFiles.AUTOSAVE_SLOT, "What it earns legacy demand");
+        out.printf("   an old save's warrants on %,.0f shares load on %,.0f; the rule writes %,.0f, of %,.0f in issue%n",
+                old, back.getBank().warrantSharesOut(), ruled, nc);
+        check("a save whose warrants reach past every share in issue loads with them held to WARRANT_MAX_SHARE of the shares,"
+                + " oldest block first: as the rule writes them", Math.abs(back.getBank().warrantSharesOut() - ruled) <= 1e-12 * ruled
+                && Math.abs(back.getBank().getPreferred().get(0).warrantShares() - ruled) <= 1e-12 * ruled);
+        check("a city the rule wrote loads with its warrants as they were, and nothing cancelled",
+                kept.getBank().warrantSharesOut() == ruled && kept.warrantsCutAtLoadForCheck() == 0);
+        hisTest(back, "an old save, loaded", broken);
+        hisTest(kept, "the rule's save, loaded", broken);
+
+        // His city's save: the letter, the band and the transfer struck again on the mended count.
+        hisTest(his, "his city's save, loaded", broken);
+        Notice letter = his.getInbox().live(Inbox.REPAIRED_AT_LOAD);
+        String said = letter == null ? "" : String.join(" ", letter.getBody());
+        check("the load writes the player a letter, in plain words, of what it cancelled, what is left and the transfer it cut: \""
+                + said + "\"", letter != null && !letter.isRead() && said.contains(String.format("%,.0f", his.warrantsCutAtLoadForCheck()))
+                && said.contains(String.format("%,.0f", ruled)) && said.contains(String.format("%.0f%%", Bank.WARRANT_MAX_SHARE * 100))
+                && said.contains("did not record the fund's value when the transfer was calculated")
+                && said.contains("We reduced the amount due from") && said.contains("already paid this month stands"));
+        // REV-FWR1 delta 4 3: the letter's percentage is on the base the line was worked on, said as it is: what the fund holds now
+        // and what the month paid; and the due is that percentage of that base.
+        double[] hisCut = his.transferCutAtLoadForCheck();
+        double hisShare = Math.max(TreasuryFund.MAX_WITHDRAWAL_STEPS * TreasuryFund.WITHDRAWAL_STEP, TreasuryFund.IDLE_TRANSFER_SHARE);
+        double hisBase = fundByHand(his) + his.getFund().getTransferPaid();
+        check("...on the base it worked the line on, said plainly: \"" + String.format("%.0f%% of %s", hisShare * 100, Formats.INSTANCE.sum(hisBase))
+                + "\", what the fund holds now and what it paid this month", hisCut != null && hisCut.length == 7
+                && Math.abs(hisCut[5] - hisBase) <= 1e-9 * hisBase && his.getFund().getTransferPaid() > 0
+                && said.contains(String.format("%.0f%% of %s", hisShare * 100, Formats.INSTANCE.sum(hisCut[5])))
+                && said.contains("We used the " + Formats.INSTANCE.sum(hisCut[5] - hisCut[6]) + " held at load plus the "
+                        + Formats.INSTANCE.sum(hisCut[6]) + " already paid"));
+        close("...and the due is that percentage of that base", his.getFund().getTransferDue(), hisShare * hisCut[5], 1e-9 * hisCut[5]);
+        // REV-FWR1 delta 6: the unpaid amount the month carries, said as the next month treats it. The month saved already offered
+        // the fund's shares and bonds for it; the next pays as much of it as the fund's cash allows, first (TreasuryFund.payTransfer()).
+        String carried = String.format("We reduced the unpaid amount carried into next month from %s to %s. The fund will pay as much of"
+                + " that amount as its available cash allows.", Formats.INSTANCE.sum(hisCut[2]), Formats.INSTANCE.sum(hisCut[3]));
+        check("...and of the unpaid amount it carries, what was reduced and what the next month does with it: \"" + carried + "\"",
+                hisCut[2] > hisCut[3] && hisCut[3] > 0 && said.contains(carried) && !said.contains("next month by selling"));
+        double owed = Math.max(his.getFund().getTransferPaid(), mostOwed(his));
+        close("the month's transfer is reduced to the line, worked here: 10% of what the fund held at load and what it paid", his.getFund().getTransferDue(),
+                owed, 1e-9 * Math.max(1, owed));
+        close("...and what the fund still owes of it, under that line, stays owed: arrears it cannot tell from real", his.getFund().getToRaise(),
+                owed - his.getFund().getTransferPaid(), 1e-9 * Math.max(1, owed));
+        check("...a fraction of what the old count had it owe", his.getFund().getToRaise() > 0 && his.getFund().getToRaise() < oldToRaise / 1_000);
+        Notice offer = his.getInbox().live("preferred");
+        String terms = offer == null ? "" : String.join(" ", offer.getBody());
+        check("the bank's letter asking for preferred, which promised warrants, is restated on the room the load left: none, and why: \""
+                + terms + "\"", offer != null && his.isPreferredOfferPending() && his.preferredOfferSize() > 0 && !terms.contains("with warrants on")
+                && terms.contains(String.format("already reach %.0f%%", Bank.WARRANT_MAX_SHARE * 100)));
+        // REV-FWR1 delta 3 1, 2: the same demand with the warrants bought back before the save, or the dial turned to What it earns.
+        // Neither a count past the fifth nor the dial tells the load what the due was struck on; the line holds all the same.
+        for (Game c : new Game[] { boughtBack, turned }) {
+            String which = c == boughtBack ? "the warrants bought back before the save" : "the dial turned to What it earns";
+            double line = Math.max(c.getFund().getTransferPaid(), mostOwed(c)) - c.getFund().getTransferPaid();
+            Notice l = c.getInbox().live(Inbox.REPAIRED_AT_LOAD);
+            String w = l == null ? "" : String.join(" ", l.getBody());
+            check(which + ": the load reduces what the fund still owes to the line, worked here",
+                    c.transferCutAtLoadForCheck() != null && Math.abs(c.getFund().getToRaise() - line) <= 1e-9 * Math.max(1, line)
+                    && c.getFund().getToRaise() < oldToRaise / 1_000);
+            check("...and its letter says so, the cap on the warrants named only where it was the reason: \"" + w + "\"",
+                    l != null && w.contains("did not record the fund's value") && w.contains("We reduced the amount due from")
+                    && w.contains("We reduced the unpaid amount carried into next month from")
+                    && w.contains("The fund will pay as much of that amount as its available cash allows.")
+                    && (c == boughtBack ? c.warrantsCutAtLoadForCheck() == 0 && !w.contains("20%")
+                            : c.warrantsCutAtLoadForCheck() > 0 && w.contains("20%")));
+            // REV-FWR1 delta 4 1: the repair is made once. The player draws the fund's cash and saves before the month moves; the
+            // base the load assessed crosses the save, so the load after cuts nothing again, and the next month pays the line late.
+            double owes = c.getFund().getToRaise(), drawn = c.getFund().getCash();
+            c.fundDrawOut(drawn);
+            check("fixture: drawn, what the fund holds now would put the line under what the load left it owing",
+                    drawn > 0 && mostOwed(c) - c.getFund().getTransferPaid() < owes);
+            // Both source fixtures are owned in memory; this pair's reload and month finish before Slot 10 is reused.
+            final int slot = 10;
+            saveRepairFixture(c, slot, which + ", drawn before the month moves");
+            Game r = loadRepairFixture(slot, which + ", drawn before the month moves");
+            check("...drawn and saved before the month moves, the load cuts nothing again: the base and what it owes as they were",
+                    r.transferCutAtLoadForCheck() == null && r.getFund().getToRaise() == owes
+                    && r.getFund().getTransferBase() == c.getFund().getTransferBase() && Double.isFinite(r.getFund().getTransferBase()));
+            // ...and the next month pays what it still owes, first, at the most that line: the fund given the cash to pay it.
+            double purse = 2 * owes + 1;
+            r.setCashForTest(r.getCash() + purse);
+            r.fundPayIn(purse);
+            boolean closed = play(r);
+            close("...the next month it pays that line late, and not the old demand", r.getFund().getTransferPaidLate(), owes, 1e-9 * Math.max(1, owes));
+            check("...its audit closed", closed);
+        }
+        // AN OLDER SAVE THE LOAD CUTS NOTHING OF (REV-FWR1 delta 4 2): the rule's city, the bank asking, its warrants under the
+        // fifth by half the shares main's letter promises (WARRANT_SHARE of the offer at the strike), so the room left reaches half
+        // that promise; the month's transfer struck again at the default dial on the fund as the quotes above left it (the rule's
+        // was struck before they fell, and is past the line), so it is under the line; saved with no base, and main's letters on
+        // main's figures: that promise, the wealth letter and the alert's month at the undiluted wealth.
+        Game under = load(7);
+        under.getFund().payTransfer(under.fundValue(), under.fundIdleCash(), CityCalendar.yearOf(under.getMonth()));
+        Bank ub = under.getBank();
+        takeEquityToOwn(ub, b -> .95 * b.minimumEquity());
+        quietly(() -> under.getFund().noteOffered(under.getMonth()));
+        double mainPromise = Bank.WARRANT_SHARE * ub.preferredOfferSize(), strikeNow = under.preferredOfferStrike();
+        double fifth = Bank.WARRANT_MAX_SHARE * under.getEquity().getShares(Equity.BANK), outNow = ub.warrantSharesOut();
+        double scale = (fifth - .5 * mainPromise / strikeNow) / outNow;
+        for (Bank.Preferred p : ub.getPreferred()) p.warrantShares *= scale;
+        double roomLeft = under.preferredOfferWarrantValue();
+        String mainWords = "with warrants on " + Formats.INSTANCE.sum(mainPromise) + " of its shares";
+        mainLetters(under, mainWords);
+        check(String.format("fixture: an older save under the cap (%.6f of the fifth), the room left (%s) less than main's letter promises"
+                + " (%s), the transfer (%.4g, toRaise %.4g) under the line (%.4g); the alert's month main's (%.4g)", ub.warrantSharesOut() / fifth,
+                Formats.INSTANCE.sum(roomLeft), Formats.INSTANCE.sum(mainPromise), under.getFund().getTransferDue(), under.getFund().getToRaise(),
+                mostOwed(under), wealthTrendLast(under)),
+                scale > 0 && scale < 1 && roomLeft > 0 && roomLeft < mainPromise
+                && !Formats.INSTANCE.sum(roomLeft).equals(Formats.INSTANCE.sum(mainPromise))
+                && under.getFund().getTransferDue() <= mostOwed(under) && under.getFund().getToRaise() == 0
+                && wealthTrendLast(under) == MAIN_YEARS);
+        under.getFund().forgetTransferBaseForCheck();
+        saveRepairFixture(under, 10, "under-cap legacy letters");
+        Game quiet = loadRepairFixture(10, "under-cap legacy letters");
+        check("an older save under the cap loads with nothing cut, and no letter of a repair: cut " + quiet.warrantsCutAtLoadForCheck()
+                + ", transfer " + java.util.Arrays.toString(quiet.transferCutAtLoadForCheck()),
+                quiet.warrantsCutAtLoadForCheck() == 0 && quiet.transferCutAtLoadForCheck() == null
+                && quiet.getInbox().live(Inbox.REPAIRED_AT_LOAD) == null);
+        Notice asked = quiet.getInbox().live("preferred");
+        String askedTerms = asked == null ? "" : String.join(" ", asked.getBody());
+        check("...yet the bank's letter is restated on the room left, not main's promise: \"" + askedTerms + "\"",
+                askedTerms.contains("with warrants on " + Formats.INSTANCE.sum(quiet.preferredOfferWarrantValue())) && !askedTerms.contains(mainWords));
+        GovernmentView qv = GovernmentView.of(quiet);
+        Notice qBand = standingWealth(quiet);
+        String qSaid = qBand == null ? "" : String.join(" ", qBand.getBody());
+        check("...the wealth letter is struck on the mended wealth, main's undiluted one settled: \"" + qSaid + "\"",
+                qBand != null && qBand.getKey().equals(Inbox.WEALTH_BAND_PREFIX + qv.band())
+                && qSaid.contains(GovernmentView.yearsWords(qv.wealthYears())) && !qSaid.contains("194329910.9"));
+        double qMeasured = Double.NaN;
+        for (Alerts.Reading r : Alerts.measure(quiet)) if (r.kind() == Alerts.Kind.WEALTH) qMeasured = r.value();
+        check("...and the alert's month reads the mended wealth, not main's: " + wealthTrendLast(quiet),
+                wealthTrendLast(quiet) == qMeasured && wealthTrendLast(quiet) != MAIN_YEARS);
+        check("...and the load records the base it assessed: the city is a recorded one from then on",
+                Double.isFinite(quiet.getFund().getTransferBase()));
+        // REV-FWR1 delta 5 2: an older save's wealth letter is taken again as a month takes it, through the band it holds. The rule's
+        // city in debt to half the margin under half a year of its revenue, thin by the bands, its standing letter sound, and
+        // nothing for the load to cut (its month's transfer struck again on the fund as it stands): loaded, the letter stays sound,
+        // refreshed, and no thin letter is raised.
+        Game held = load(7);
+        held.getFund().payTransfer(held.fundValue(), held.fundIdleCash(), CityCalendar.yearOf(held.getMonth()));
+        double soundAt = GovernmentView.SOUND_MIN * (1 - GovernmentView.BAND_MARGIN / 2);
+        for (int i = 0; i < 4; i++) {
+            GovernmentView hv = GovernmentView.of(held);
+            double over = (hv.wealthYears() - soundAt) * hv.annualRevenue();
+            if (!(over > 1e-9 * hv.annualRevenue())) break;
+            held.getDebtManager().getDebt().add(new LongTermBond(over, 120, held.getMonth(), .04));
+        }
+        double heldYears = GovernmentView.of(held).wealthYears();
+        Notice wasStanding = standingWealth(held);
+        if (wasStanding != null) wasStanding.markResolved(held.getMonth());
+        held.getInbox().all().add(new Notice(Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.SOUND, "Government wealth: sound",
+                java.util.List.of("The government holds 0.6 years of its revenue. Its wealth band is sound."), held.getMonth()));
+        check(String.format("fixture: an older save whose wealth, %.4f years, is thin by the bands and within the margin of its sound letter",
+                heldYears), GovernmentView.bandFor(heldYears) == GovernmentView.Band.THIN
+                && GovernmentView.bandFrom(GovernmentView.Band.SOUND, heldYears) == GovernmentView.Band.SOUND);
+        held.getFund().forgetTransferBaseForCheck();
+        saveRepairFixture(held, 10, "sound legacy wealth letter");
+        Game heldBack = loadRepairFixture(10, "sound legacy wealth letter");
+        Notice keptBand = standingWealth(heldBack);
+        String keptSaid = keptBand == null ? "" : String.join(" ", keptBand.getBody());
+        boolean thinRaised = heldBack.getInbox().live(Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.THIN) != null;
+        check("loaded, its sound letter stays sound, refreshed on the wealth, and no thin letter is raised: \"" + keptSaid + "\"",
+                heldBack.warrantsCutAtLoadForCheck() == 0 && heldBack.transferCutAtLoadForCheck() == null
+                && keptBand != null && keptBand.getKey().equals(Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.SOUND) && !thinRaised
+                && keptSaid.contains(GovernmentView.yearsWords(GovernmentView.of(heldBack).wealthYears())));
+        // REV-FWR1 delta 5 3: a small cancellation is counted as it is. The reviewer's bank: warrants on 20.25 of its 100 shares.
+        Bank quarter = new Bank();
+        quarter.injectCapital(80_000);
+        quarter.refresh(1, 10_000_000, 0, 200_000, 0, 0);
+        quarter.setMonth(10);
+        quarter.issuePreferred(1_000, 1.0, 0, 100);
+        quarter.getPreferred().get(0).warrantShares = 20.25;
+        double quarterCut = quarter.repairWarrants(100);
+        Inbox small = new Inbox();
+        small.repairedAtLoad(10, quarterCut, quarter.warrantSharesOut(), 100, 1.0, null);
+        Notice smallLetter = small.live(Inbox.REPAIRED_AT_LOAD);
+        String smallSaid = smallLetter == null ? "" : String.join(" ", smallLetter.getBody());
+        close("warrants on 20.25 of 100 shares lose a quarter of a share at the load", quarterCut, .25, 1e-12);
+        check("...and the letter counts it as it is, 0.25 and not 0: \"" + smallSaid + "\"",
+                smallSaid.contains("So 0.25 warrant shares were cancelled") && smallSaid.contains("warrants on 20 shares"));
+        // REV-FWR1 delta 6: a carry cut to nothing, the month's due down to what it had paid: the letter says none carries over.
+        Inbox none = new Inbox();
+        none.repairedAtLoad(10, 0, 0, 100, 0, new double[] { 500, 40, 460, 0, 30, 300, 40 });
+        Notice noneLetter = none.live(Inbox.REPAIRED_AT_LOAD);
+        String noneSaid = noneLetter == null ? "" : String.join(" ", noneLetter.getBody());
+        check("a carry cut to nothing reads \"No unpaid amount carries over.\", and nothing of a payment to come: \"" + noneSaid + "\"",
+                noneSaid.contains("what the fund had already paid. No unpaid amount carries over.") && !noneSaid.contains("will pay")
+                && !noneSaid.contains("carried into next month"));
+        GovernmentView view = GovernmentView.of(his);
+        Notice band = standingWealth(his);
+        check("fixture: mended, the government owes years of its revenue, as his did", view.wealthYears() < -1);
+        check("the government's wealth letter is struck again on the mended wealth: " + (band == null ? "none" : band.getTitle()),
+                band != null && band.getKey().equals(Inbox.WEALTH_BAND_PREFIX + view.band())
+                && String.join(" ", band.getBody()).contains(GovernmentView.yearsWords(view.wealthYears())));
+        String line = "";
+        for (Alerts.Reading r : Alerts.measure(his)) if (r.kind() == Alerts.Kind.WEALTH) line = r.line();
+        String words = GovernmentView.yearsWords(view.wealthYears());
+        check("...and its alert reads the same: \"" + line + "\"",
+                line.equals(Character.toUpperCase(words.charAt(0)) + words.substring(1)));
+        // Re-saved and loaded again, the repaired city is the one the load made: it plays the same next month to the cent. The
+        // fund's cash drawn first (REV-FWR1 delta 4 1), which would put the line under what it owes were the load to strike it again.
+        his.fundDrawOut(his.getFund().getCash());
+        check("fixture: drawn, what the fund holds would put the line under what his city owes",
+                mostOwed(his) - his.getFund().getTransferPaid() < his.getFund().getToRaise());
+        quietly(() -> his.saveGame(9));
+        Game again = load(9);
+        check("the repaired city, saved again, loads with nothing more to cancel or cut", again.warrantsCutAtLoadForCheck() == 0
+                && again.transferCutAtLoadForCheck() == null
+                && again.getBank().warrantSharesOut() == his.getBank().warrantSharesOut()
+                && again.getFund().getToRaise() == his.getFund().getToRaise()
+                && again.getFund().getTransferBase() == his.getFund().getTransferBase());
+        boolean audits = play(back) & play(kept) & play(his) & play(again);
+        check("...and the four cities play the next month with their audits closed", audits);
+        close("the repaired city and its reload: the fund's worth, to the cent", again.fundValue(), his.fundValue(), MoneyAudit.CENT);
+        close("...the fund's cash", again.getFund().getCash(), his.getFund().getCash(), MoneyAudit.CENT);
+        close("...the bank's equity", again.getBank().equity(), his.getBank().equity(), MoneyAudit.CENT);
+        close("...the treasury", again.getCash(), his.getCash(), MoneyAudit.CENT);
+        close("the old save and the rule's, to the cent: the fund's worth", back.fundValue(), kept.fundValue(), MoneyAudit.CENT);
+        close("...the bank's equity", back.getBank().equity(), kept.getBank().equity(), MoneyAudit.CENT);
+        close("...the treasury", back.getCash(), kept.getCash(), MoneyAudit.CENT);
+
+        // THE EXERCISE AT EXPIRY, still out and in the money (REV-FWR1 3): the city takes the shares its warrants were marked at, and
+        // the price moves for them, so its holding is worth after it what it was before.
+        quoteAt(x, 10 * ownc);
+        int month = bank.getMonth();
+        Bank.Preferred first = bank.getPreferred().get(0);
+        bank.setMonth(first.warrantsExpire());
+        double reach = bank.warrantSharesOut(), strike = first.strike(), s0 = x.cityMark(Equity.BANK), nb = e.getShares(Equity.BANK);
+        double h0 = e.getCityShares(Equity.BANK), held0 = h0 * s0 + g.fundWarrantsValue();
+        check("fixture: one block holds every warrant out, in the money", first.warrantShares() == reach && reach > 0 && s0 > strike);
+        // REV-FWR1 delta 3 4: the player's hand has a share resting on the book at twice the price, which the quote does not read
+        // (a resting ask over the last trade bounds nothing); the exercise leaves it as it was placed.
+        OrderBook gbook = x.bookOf(Equity.BANK);
+        gbook.submit(Exchange.FUND_HAND, OrderBook.Side.SELL, 2 * s0, 1, g.getMonth(), null);
+        double taken = g.exerciseWarrantsForCheck();
+        boolean asPlaced = false;
+        for (OrderBook.Order o : gbook.asks())
+            asPlaced |= o.who().equals(Exchange.FUND_HAND) && o.price() == 2 * s0 && o.quantity() == 1;
+        check("the order resting on the book, the player's, stays at the price and the count it was placed at", asPlaced);
+        double s1 = x.cityMark(Equity.BANK), n1 = e.getShares(Equity.BANK);
+        bank.setMonth(month);
+        // A cash exercise at the strike and the bank buying back what it was paid at the price after: the shares the city nets.
+        double cash = reach * (1 - strike * (nb + reach) / (nb * s0 + strike * reach));
+        out.printf("   at expiry: %,.0f new shares on warrants reaching %,.0f, of %,.0f in issue; a share %.4g, then %.4g%n",
+                taken, reach, nb, s0, s1);
+        close("at expiry the city nets the shares a cash exercise and a buyback at the price after it would leave", taken, cash,
+                1e-9 * cash);
+        close("...the price of a share moved for them: the bank worth what it was across the new shares", s1, s0 * nb / (nb + taken),
+                1e-12 * s0);
+        close("...so the city's holding is worth after it what its shares and warrants were before", (h0 + taken) * s1 + g.fundWarrantsValue(),
+                held0, 1e-9 * held0);
+        check("...and its new shares are on the register", Math.abs(n1 - nb - taken) <= 1e-9 * n1);
+        hisTest(g, "the exercise at expiry", broken);
+
+        // THE DESK'S RETIREMENT once the consent has lapsed (REV-FWR1 5): with the warrants on the fifth it may retire none of the
+        // bank's own shares however much capital it has; after an offering, no more than leaves them within the fifth.
+        Game r = copy();
+        Bank rb = r.getBank();
+        Exchange rx = r.getExchange();
+        Equity re = r.getEquity();
+        double rn = re.getShares(Equity.BANK);
+        rb.issuePreferred(1_000, rx.price(Equity.BANK) / 1e12, 0, rn);
+        rb.setMonth(rb.getMonth() + Bank.PREFERRED_CONSENT_MONTHS);
+        takeEquityToOwn(rb, b -> 2 * b.targetEquity() + 1_000);
+        double atFifth = rx.deskCanBuy(re, Equity.BANK);
+        for (Bank.Preferred p : rb.getPreferred()) p.warrantsOut = false;
+        double without = rx.deskCanBuy(re, Equity.BANK);
+        for (Bank.Preferred p : rb.getPreferred()) p.warrantsOut = true;
+        check("fixture: past the consent, over its target, the desk would buy its own shares back; the warrants sit on the fifth",
+                rb.buysBackOwnShares() && without > 0 && Math.abs(rb.warrantSharesOut() - Bank.WARRANT_MAX_SHARE * rn) <= 1e-12 * rn);
+        check("with the warrants on the fifth the desk retires none of the bank's shares", atFifth <= 1e-9 * rn);
+        double wanted = .05 * rn * rx.price(Equity.BANK);
+        handSavingsToTake(r, wanted);
+        double raised = r.capitaliseBankForTest(wanted);
+        hisTest(r, "an offering", broken);
+        double may = rx.deskCanBuy(re, Equity.BANK), room = rb.retireRoom(re.getShares(Equity.BANK));
+        check("fixture: the offering raised new shares, so there is room to retire some", raised > 0 && room > 0);
+        check("after it the desk retires no more than leaves the warrants within the fifth", may > 0 && may <= room * (1 + 1e-12));
+        re.cancelOwn(Equity.BANK, may);
+        hisTest(r, "the desk's retirement", broken);
+
+        // THE BUYBACK, once no preferred is left, at a quote a year stale (REV-FWR1 1): every block due and redeemed from its capital
+        // over its target, then the warrants at the fund's mark, fair value, never the stale last trade. Its played month may have
+        // split or consolidated the shares: the quote is put at the same worth of the bank in its own count.
+        Bank bb = back.getBank();
+        Exchange bx = back.getExchange();
+        double bn = back.getEquity().getShares(Equity.BANK), bheld = back.getEquity().getCityShares(Equity.BANK);
+        double bfair = 10 * ownc * nc / bn, breach = bb.warrantSharesOut();
+        quoteAt(bx, 10 * bfair);
+        bx.bookOf(Equity.BANK).setLastTradeMonthForCheck(back.getMonth() - Exchange.STALE_MARK_MONTHS - 6);
+        bx.setFairForCheck(Equity.BANK, bfair);
+        check("fixture: the quote is a last trade over a year old at ten times fair value, so the city marks the bank at fair value",
+                bx.markedAtFair(Equity.BANK) && bx.price(Equity.BANK) == 10 * bfair && bx.cityMark(Equity.BANK) == bfair);
+        bb.setMonth(bb.getPreferred().get(bb.getPreferred().size() - 1).issued() + Bank.PREFERRED_REDEEM_MONTHS);
+        double par = bb.preferredOutstanding(), arrears = bb.getPreferredArrears(), warrants = back.fundWarrantsValue();
+        double byHand = warrantsByHand(back, bfair), atQuote = back.fundWarrantsValueAt(10 * bfair);
+        check("fixture: at the stale quote the warrants would read more than at the mark", atQuote > 1.5 * warrants);
+        takeEquityToOwn(bb, b -> b.targetEquity() + 2 * (par + arrears + atQuote));
+        double equityBefore = bb.equity(), splitBefore = bb.equitySplitResidual();
+        back.settleThePreferred();
+        out.printf("   the buyback: $%,.0fk for warrants on %,.0f shares, of a bank with %,.0f in issue at a mark of %.4g (a stale quote of %.4g)%n",
+                bb.getWarrantsBoughtBackThisMonth(), breach, bn, bfair, 10 * bfair);
+        check("fixture: with every block redeemed, the warrants were bought back and none is left out",
+                bb.preferredOutstanding() == 0 && bb.warrantSharesOut() == 0 && warrants > 0);
+        close("the bank pays for them the fund's mark at fair value, worked here, not the stale quote", bb.getWarrantsBoughtBackThisMonth(),
+                byHand, 1e-9 * Math.max(1, byHand));
+        check("...which is no more than the part of the other owners' shares they could ever take",
+                bb.getWarrantsBoughtBackThisMonth() <= fair4b() * (bn - bheld) * bfair * (1 + 1e-12));
+        close("the bank's equity fell by exactly what it paid", equityBefore - bb.equity(), par + arrears + byHand, 1e-6 * Math.max(1, byHand));
+        close("...and its three parts moved by exactly those causes", bb.equitySplitResidual(), splitBefore, 1e-6 * Math.max(1, byHand));
+
+        // REV-FWR1 delta 3 5: the same stale quote with nothing over the bank's target, so the redemption and the buyback are both
+        // paid by an offering of new shares to the public. It sells them at the mark the buyback reads, fair value, never at the
+        // stale trade, which would sell the subscribers a tenth of the shares their money buys.
+        Game o = load(6);
+        Bank ob = o.getBank();
+        Exchange ox = o.getExchange();
+        Equity oe = o.getEquity();
+        double on = oe.getShares(Equity.BANK), ofair = 10 * ownc * nc / on;
+        quoteAt(ox, 10 * ofair);
+        ox.bookOf(Equity.BANK).setLastTradeMonthForCheck(o.getMonth() - Exchange.STALE_MARK_MONTHS - 6);
+        ox.setFairForCheck(Equity.BANK, ofair);
+        ob.setMonth(ob.getPreferred().get(ob.getPreferred().size() - 1).issued() + Bank.PREFERRED_REDEEM_MONTHS);
+        takeEquityToOwn(ob, b -> b.targetEquity());
+        double owing = ob.preferredOutstanding() + ob.getPreferredArrears() + o.fundWarrantsValueAt(10 * ofair);
+        handSavingsToTake(o, owing);
+        check("fixture: a quote a year old at ten times fair value, the bank at its target, every block due",
+                ox.markedAtFair(Equity.BANK) && ox.cityMark(Equity.BANK) == ofair && !(ob.equity() > ob.targetEquity() + 1e-9));
+        o.settleThePreferred();
+        double sold = oe.getShares(Equity.BANK) - on, raisedThere = ob.getRepaymentRaisedThisMonth();
+        out.printf("   the offering: $%,.0fk for %,.0f new shares, %.4g a share at a mark of %.4g (a stale quote of %.4g)%n",
+                raisedThere, sold, raisedThere / sold, ofair, 10 * ofair);
+        check("fixture: the redemption and the buyback were paid by an offering of new shares", raisedThere > 0 && sold > 0
+                && ob.preferredOutstanding() == 0 && ob.warrantSharesOut() == 0 && ob.getWarrantsBoughtBackThisMonth() > 0);
+        close("the offering that pays for them sells its shares at the mark the buyback reads, fair value, not the stale trade",
+                raisedThere / sold, ofair, 1e-9 * ofair);
+        hisTest(o, "the buyback paid by an offering", broken);
+
+        check("his test held after every event: " + (broken.isEmpty() ? "all of them" : "broken at " + broken), broken.isEmpty());
+    }
+
+    /** The most of the other owners' shares the warrants could ever take: M / (N + M) at M = WARRANT_MAX_SHARE x N. */
+    static double fair4b() { return Bank.WARRANT_MAX_SHARE / (1 + Bank.WARRANT_MAX_SHARE); }
+
+    /** The government's wealth in years of its revenue as main's undiluted warrants made it in his city (REV-FWR1). */
+    static final double MAIN_YEARS = 194329910.9;
+
+    /**
+     * Main's letters on main's figures, as an older save carries them (REV-FWR1 delta 4 2): the bank's offer promising `promise`,
+     * the wealth letter at MAIN_YEARS, idle cash, and the WEALTH alert's month taken at that figure.
+     */
+    static void mainLetters(Game g, String promise) {
+        Notice live = g.getInbox().live("preferred");
+        if (live != null) live.markResolved(g.getMonth());
+        g.getInbox().all().add(new Notice("preferred", "The bank asks the city to buy its preferred shares",
+                java.util.List.of("The bank fell under its minimum capital and asks the city to", promise + "."), g.getMonth()));
+        Notice standing = standingWealth(g);
+        if (standing != null) standing.markResolved(g.getMonth());
+        g.getInbox().all().add(new Notice(Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.HOARDING, "Government wealth: idle cash",
+                java.util.List.of("The government holds " + MAIN_YEARS + " years of its revenue. Its wealth band is idle cash."), g.getMonth()));
+        for (Alerts.Reading r : Alerts.measure(g)) {
+            if (r.kind() != Alerts.Kind.WEALTH) continue;
+            Alerts.Reading main = new Alerts.Reading(r.kind(), r.holds(), r.bad(), MAIN_YEARS, r.steps(), r.higherWorse(), r.atLeast(),
+                    r.unit(), r.title(), "Holds " + MAIN_YEARS + " years of its revenue", r.count(), r.pages(), r.need(), r.said(), r.headline());
+            quietly(() -> g.getAlerts().take(java.util.List.of(main), g.getMonth(), g.getInbox()));
+        }
+    }
+
+    /** The WEALTH alert's figure for its newest month, as the card's line keeps it: not a number with none. */
+    static double wealthTrendLast(Game g) {
+        for (Alerts.Standing st : g.getAlerts().all()) {
+            if (st.kind() != Alerts.Kind.WEALTH) continue;
+            double[] t = st.trend();
+            return t.length == 0 ? Double.NaN : t[t.length - 1];
+        }
+        return Double.NaN;
+    }
+
+    /** The government's standing wealth letter (Inbox's), or null. */
+    static Notice standingWealth(Game g) {
+        Notice found = null;
+        for (Notice n : g.getInbox().all()) if (!n.isResolved() && n.getKey().startsWith(Inbox.WEALTH_BAND_PREFIX)) found = n;
+        return found;
+    }
+
     /* ================= 5. the repayment ================= */
+
+    /**
+     * Section 5's city with the par issued at its third anniversary: the city given a fifth of the common after it when
+     * `cityFifth`, and the bank's equity taken to `ofTarget` of its target.
+     */
+    static Game repaymentFixture(double par, boolean cityFifth, double ofTarget) {
+        Game g = copy();
+        Bank bank = g.getBank();
+        Equity reg = g.getEquity();
+        int m = g.getMonth();
+        bank.setMonth(m - Bank.PREFERRED_REDEEM_MONTHS);
+        bank.issuePreferred(par, g.getExchange().price(Equity.BANK), 0, reg.getShares(Equity.BANK));
+        bank.setMonth(m);
+        if (cityFifth) reg.issueToCityRescue(Equity.BANK, .25 * reg.getShares(Equity.BANK));
+        takeEquityToOwn(bank, own -> ofTarget * own.targetEquity());
+        return g;
+    }
+
+    /**
+     * The bank's shares in issue after `twin` offers `amount` of new common alone at the city's mark, as the repayment's offerings
+     * sell (REV-FWR1 delta 3 5), its households handed savings to take `savings`.
+     */
+    static double sharesAfterOffering(Game twin, double amount, double savings) {
+        handSavingsToTake(twin, savings);
+        double raised = twin.capitaliseBankForTest(amount, twin.getExchange().cityMark(Equity.BANK));
+        check("the twin's offering raised the whole of it", Math.abs(raised - amount) <= 1e-6);
+        return twin.getEquity().getShares(Equity.BANK);
+    }
 
     /**
      * HOUSEHOLDS THAT WOULD TAKE THE WHOLE OFFERING THEMSELVES (FS13, 2026-11-20; PK1). The households buy what is offered out of the savings past
@@ -607,7 +1352,7 @@ public class FundCheck {
         double price = g.getExchange().price(Equity.BANK);
         double par = 1_000;
         bank.setMonth(m - Bank.PREFERRED_REDEEM_MONTHS);
-        bank.issuePreferred(par, price, 0);
+        bank.issuePreferred(par, price, 0, g.getEquity().getShares(Equity.BANK));
         bank.setMonth(m - 1);
         takeEquityToOwn(bank, own -> own.targetEquity());
         bank.payPreferredDividends();
@@ -615,7 +1360,7 @@ public class FundCheck {
         bank.setMonth(m);
         check("fixture: a block three years old, a month's dividend on it unpaid",
                 arrears > 0 && bank.getPreferred().get(0).due(m) && !bank.getPreferred().get(0).due(m - 1));
-        double warrants = bank.warrantValue(price, g.bankVolatility(), g.getDebtManager().getPolicyRate());
+        double warrants = g.fundWarrantsValue();
         takeEquityToOwn(bank, own -> own.targetEquity() + 2 * (par + arrears + warrants));
         double equityBefore = bank.equity(), sharesBefore = g.getEquity().getShares(Equity.BANK);
         double fundBefore = g.getFund().getCash(), split = bank.equitySplitResidual();
@@ -637,22 +1382,20 @@ public class FundCheck {
                 + " retained, the warrants off paid-in", bank.equitySplitResidual(), split, 1e-6);
 
         // (b) Nothing over its target: an offering to the public for all of it, and the city's stake diluted.
-        Game h = copy();
-        Bank hb = h.getBank();
-        Equity reg = h.getEquity();
-        int hm = h.getMonth();
-        double hprice = h.getExchange().price(Equity.BANK);
-        hb.setMonth(hm - Bank.PREFERRED_REDEEM_MONTHS);
-        hb.issuePreferred(par, hprice, 0);
-        hb.setMonth(hm);
         // The city holds a fifth of the common (a fixture of a holding), and the households have
         // savings past their cushion to buy with - outside the audited pools, between presses.
-        reg.issueToCityRescue(Equity.BANK, .25 * reg.getShares(Equity.BANK));
-        takeEquityToOwn(hb, own -> own.targetEquity());
-        double hWarrants = hb.warrantValue(h.getExchange().price(Equity.BANK), h.bankVolatility(),
-                h.getDebtManager().getPolicyRate());
-        handSavingsToTake(h, par + hWarrants);
-        double s0 = reg.getShares(Equity.BANK), city0 = reg.getCityShares(Equity.BANK);
+        Game h = repaymentFixture(par, true, 1);
+        Bank hb = h.getBank();
+        Equity reg = h.getEquity();
+        double s0 = reg.getShares(Equity.BANK), city0 = reg.getCityShares(Equity.BANK), hReach = hb.warrantSharesOut();
+        // REV-FWR1 4 and 8: the buyback values the warrants at the city's mark on the register as it stands after the par's own
+        // offering, whose new shares raise the other owners' part of the bank the warrants are diluted against. That register is
+        // read apart, from a twin of this city that offers the par alone before anything values a warrant, and the warrants are
+        // worked by hand on it: (N - H) / (N + M) of the calls, at the twin's N.
+        double hCalls = callsByHand(h, h.getExchange().cityMark(Equity.BANK));
+        double n1 = sharesAfterOffering(repaymentFixture(par, true, 1), par, par + hCalls);
+        double hWarrants = hCalls * (n1 - city0) / (n1 + hReach);
+        handSavingsToTake(h, par + hCalls);
         double abroad0 = reg.getForeignShares(Equity.BANK), home0 = h.getHouseholdBalance().sharesHeld(Equity.BANK);
         double hFund = h.getFund().getCash(), hSplit = hb.equitySplitResidual();
         h.settleThePreferred();
@@ -662,7 +1405,8 @@ public class FundCheck {
                         + " shares %,.1f -> %,.1f, the city's stake %.1f%% -> %.1f%%%n",
                 raised, par, hWarrants, s0, s1, city0 / s0 * 100, h.cityStakeInBank() * 100);
         check("with nothing over its target, it is still redeemed whole", hb.preferredOutstanding() == 0);
-        close("...by an offering sized to what it owes: the par, then the warrants' value", raised, par + hWarrants, 1e-6);
+        close("...by an offering sized to what it owes: the par, then the warrants' value on the register the par's shares left",
+                raised, par + hWarrants, 1e-6);
         close("...whose shares went to the households and the world",
                 (h.getHouseholdBalance().sharesHeld(Equity.BANK) - home0) + (reg.getForeignShares(Equity.BANK) - abroad0),
                 s1 - s0, 1e-9);
@@ -676,16 +1420,13 @@ public class FundCheck {
         // (b2) Under its target at the anniversary: the offering pays the whole of it and the bank
         // ends where it was - the repayment spends only what is over the target, and the offering
         // is not a recapitalisation.
-        Game w = copy();
+        Game w = repaymentFixture(par, false, .8);
         Bank wb = w.getBank();
-        int wm = w.getMonth();
-        wb.setMonth(wm - Bank.PREFERRED_REDEEM_MONTHS);
-        wb.issuePreferred(par, w.getExchange().price(Equity.BANK), 0);
-        wb.setMonth(wm);
-        takeEquityToOwn(wb, own -> .8 * own.targetEquity());
-        double wWarrants = wb.warrantValue(w.getExchange().price(Equity.BANK), w.bankVolatility(),
-                w.getDebtManager().getPolicyRate());
-        handSavingsToTake(w, par + wWarrants);
+        // ...the warrants worked by hand on the register a twin's offering of the par alone leaves, as in (b).
+        double wCalls = callsByHand(w, w.getExchange().cityMark(Equity.BANK)), wCity = w.getEquity().getCityShares(Equity.BANK);
+        double wn = sharesAfterOffering(repaymentFixture(par, false, .8), par, par + wCalls);
+        double wWarrants = wCalls * (wn - wCity) / (wn + wb.warrantSharesOut());
+        handSavingsToTake(w, par + wCalls);
         double wEquity = wb.equity();
         w.settleThePreferred();
         check("under its target, it is redeemed whole all the same", wb.preferredOutstanding() == 0);
@@ -699,7 +1440,7 @@ public class FundCheck {
         int pm = p.getMonth();
         double big = .1 * pb.equity();
         pb.setMonth(pm + 1 - Bank.PREFERRED_REDEEM_MONTHS);
-        pb.issuePreferred(big, p.getExchange().price(Equity.BANK), 0);
+        pb.issuePreferred(big, p.getExchange().price(Equity.BANK), 0, p.getEquity().getShares(Equity.BANK));
         pb.setMonth(pm);
         for (Household cell : p.getHouseholdBalance().cellsForMarket()) {
             if (!cell.isEmpty()) cell.savings += 1_000;
@@ -726,33 +1467,43 @@ public class FundCheck {
         u.injectCapital(80_000);
         u.refresh(1, 10_000_000, 0, 200_000, 0, 0);
         u.setMonth(100);
-        u.issuePreferred(1_000, 2.0, 0);
+        double uShares = 600;   // FWR1: a bank of 600 shares, so the warrants' 75 dilute them by a ninth
+        u.issuePreferred(1_000, 2.0, 0, uShares);
         u.setMonth(100 + Bank.PREFERRED_REDEEM_MONTHS);
         takeEquityToOwn(u, own -> own.targetEquity());
-        double[] half = u.redeemDuePreferred(x -> { u.injectCapital(0, x / 2); return x / 2; });
+        // REV-FWR1 4: every offering issues its shares at 3 a share, so the register moves as the bank's would.
+        double[] uReg = { uShares };
+        double[] half = u.redeemDuePreferred(x -> { u.injectCapital(0, x / 2); uReg[0] += x / 2 / 3; return x / 2; });
         close("an offering half taken up repays half", half[1], 500, 1e-9);
         check("...and the rest stays due, to be repaid the next month", Math.abs(u.preferredOutstanding() - 500) < 1e-9
                 && u.getPreferred().get(0).due(100 + Bank.PREFERRED_REDEEM_MONTHS));
-        close("...when it is", u.redeemDuePreferred(x -> { u.injectCapital(0, x); return x; })[1], 500, 1e-9);
-        // ...and so are the warrants: an offering half taken up buys back half of them, every block's
-        // alike, and pays out all it raised - none of it is kept as the bank's capital.
-        double wAll = u.warrantValue(3, .3, .03), wShares = u.warrantSharesOut(), uEquity = u.equity();
+        close("...when it is", u.redeemDuePreferred(x -> { u.injectCapital(0, x); uReg[0] += x / 3; return x; })[1], 500, 1e-9);
+        // ...and so are the warrants: an offering half taken up buys back half their value, every block cut
+        // by the same fraction, and pays out all it raised - none of it is kept as the bank's capital. Diluted
+        // (FWR1), half their value is not half their shares: what is left is worth exactly the half not paid, on the register
+        // after the offering's new shares (REV-FWR1 4).
+        double wAll = u.warrantValue(3, .3, .03, uReg[0], 0), uEquity = u.equity();
         check("fixture: with the preferred gone its warrants are worth something, and nothing is over its target",
                 u.preferredOutstanding() == 0 && wAll > 0 && !(uEquity > u.targetEquity() + 1e-9));
+        check("fixture: on a bank of 600 shares their dilution is real", wAll < .95 * u.warrantValue(3, .3, .03, 1e12, 0));
         int shortBefore = u.getRepaymentShortLifetime();
-        double wHalf = u.repurchaseWarrants(3, .3, .03, x -> { u.injectCapital(0, x / 2); return x / 2; });
+        double regBefore = uReg[0];
+        double wHalf = u.repurchaseWarrants(3, .3, .03, () -> uReg[0], () -> 0,
+                x -> { u.injectCapital(0, x / 2); uReg[0] += x / 2 / 3; return x / 2; });
+        check("fixture: the offering issued new shares", uReg[0] > regBefore);
         close("an offering half taken up for the warrants buys back half their value", wHalf, wAll / 2, 1e-9);
-        close("...half of every block's warrant shares", u.warrantSharesOut(), wShares / 2, 1e-9);
+        close("...every block cut alike, so what is left out is worth exactly the half not paid, on the register after the offering",
+                u.warrantValue(3, .3, .03, uReg[0], 0), wAll / 2, 1e-9);
         close("...and pays out all it raised: the bank's equity where it was", u.equity(), uEquity, 1e-9);
         check("...counted as a repayment left part-paid", u.getRepaymentShortLifetime() == shortBefore + 1);
-        close("the rest the next month", u.repurchaseWarrants(3, .3, .03, x -> { u.injectCapital(0, x); return x; }),
-                wAll / 2, 1e-9);
+        close("the rest the next month", u.repurchaseWarrants(3, .3, .03, () -> uReg[0], () -> 0,
+                x -> { u.injectCapital(0, x); uReg[0] += x / 3; return x; }), wAll / 2, 1e-9);
         check("...and none is left out", u.warrantSharesOut() == 0 && u.getPreferred().isEmpty());
         Bank f = new Bank();
         f.injectCapital(80_000);
         f.refresh(1, 10_000_000, 0, 200_000, 0, 0);
         f.setMonth(100);
-        f.issuePreferred(1_000, 2.0, 0);
+        f.issuePreferred(1_000, 2.0, 0, 1_000_000);
         f.setMonth(100 + Bank.PREFERRED_REDEEM_MONTHS);
         takeEquityTo(f, -500);
         f.resolveIfFailed();

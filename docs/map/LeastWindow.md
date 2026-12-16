@@ -1,6 +1,6 @@
 # LeastWindow.java - 171 lines · 11 methods · 1 constants · interface
 
-`ham/citybuildersim/ui/LeastWindow.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/LeastWindow.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > The least the game's window is let be: the scene, what the player sees, at least WIDE x HIGH logical px, or what the visual
 > bounds of the screen the window is on leave where they are smaller, kept as the window moves between screens and scales.
@@ -12,7 +12,7 @@
 > the stage's size has changed and the scene's not yet, so each read asked for a frame more, up to the screen's edge; and a
 > least of the screen's visual bounds could be a physical px past its work area, which JavaFX gives in whole logical px.
 
-**Used by (4):** [ConsoleBench](ConsoleBench.md), [FirstHourBench](FirstHourBench.md), [FirstHourCheck](FirstHourCheck.md), [UserInterface](UserInterface.md)
+**Used by (5):** [ConsoleBench](ConsoleBench.md), [FirstHourBench](FirstHourBench.md), [FirstHourCheck](FirstHourCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [UserInterface](UserInterface.md)
 
 ## Constants
 

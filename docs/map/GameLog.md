@@ -1,6 +1,6 @@
 # GameLog.java - 640 lines · 32 methods · 11 constants · model
 
-`ham/citybuildersim/GameLog.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/GameLog.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > Everything the game prints, written somewhere a player can find it.
 > 
@@ -55,7 +55,7 @@
 
 **Uses:** [GameFiles](GameFiles.md) (1), [GameVersion](GameVersion.md) (1)
 
-**Used by (14):** [AutoBuilder](AutoBuilder.md), [CentralDials](CentralDials.md), [CityBuilderSim](CityBuilderSim.md), [DebtManager](DebtManager.md), [DemoEndScreen](DemoEndScreen.md), [EconomyManager](EconomyManager.md), [Game](Game.md), [GameFiles](GameFiles.md), [GamePrefs](GamePrefs.md), [RankingsScreen](RankingsScreen.md), [RobustnessCheck](RobustnessCheck.md), [SavedCities](SavedCities.md), [TimeChart](TimeChart.md), [UserInterface](UserInterface.md)
+**Used by (13):** [AutoBuilder](AutoBuilder.md), [CentralDials](CentralDials.md), [CityBuilderSim](CityBuilderSim.md), [DebtManager](DebtManager.md), [DemoEndScreen](DemoEndScreen.md), [EconomyManager](EconomyManager.md), [Game](Game.md), [GamePrefs](GamePrefs.md), [RankingsScreen](RankingsScreen.md), [RobustnessCheck](RobustnessCheck.md), [SavedCities](SavedCities.md), [TimeChart](TimeChart.md), [UserInterface](UserInterface.md)
 
 ## Constants
 

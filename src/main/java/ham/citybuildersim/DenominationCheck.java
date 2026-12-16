@@ -62,6 +62,8 @@ import java.nio.file.Path;
 public class DenominationCheck {
 
     static int fails = 0;
+    /** The scratch slot the bus town is saved to and reloaded from (REV-CUR1 12): a scratch folder, never a player's. */
+    static final int FARE_SLOT = 10;
     /** Retain the exact inputs that exposed the former monetary-key cutoff. */
     private static final long FORMER_HOUSING_MONEY_GROUP_STEPS = 1_000_000_000L;
     static PrintStream out;
@@ -359,6 +361,17 @@ public class DenominationCheck {
                 plain.getLabourMarket().getMinimumWage() / factor, 1e-9);
         close("a House costs a hundredth as many dollars",
                 cost(lopped, "House"), cost(plain, "House") / factor, 1e-9);
+        // REV-CUR1 1: the last closed month, which the next opens on and the surplus-share grant pays a share of. Left in the
+        // old money, the month equal at the press and divided only by the next close, and the grant a hundred times over.
+        assertTrue("fixture: the town has closed a treasury month with a surplus",
+                plain.hasTreasuryMonth() && Math.abs(plain.getTreasuryCashSurplus()) > 0);
+        close("the last month's closing balance divided", lopped.getTreasuryClosing(), plain.getTreasuryClosing() / factor, 1e-9);
+        close("...its raising and repaying divided", lopped.getTreasuryRaised() + lopped.getTreasuryRepaid(),
+                (plain.getTreasuryRaised() + plain.getTreasuryRepaid()) / factor, 1e-9);
+        close("...and its surplus, the grant's basis, divided", lopped.getTreasuryCashSurplus(), plain.getTreasuryCashSurplus() / factor, 1e-9);
+        close("a surplus-share grant pays a hundredth as many dollars",
+                lopped.studentGrantBillUnder(TaxPolicy.GrantBasis.SURPLUS_SHARE, .5),
+                plain.studentGrantBillUnder(TaxPolicy.GrantBasis.SURPLUS_SHARE, .5) / factor, 1e-9);
 
         /* =================================================================
            ...AND THE SHARE DESK'S ROOM DOES NOT DIVIDE, WHICH IS THE POINT
@@ -551,6 +564,20 @@ public class DenominationCheck {
         emptyHeldAfterReform = emptyHolding;
         stepBoth(plain, lopped, 1);
         sameCity("a month on", plain, lopped, factor, 1e-9);
+        // REV-CUR1 3: the month recorded after the reform is rounded in the founding money's cents, the grid the months
+        // before it were rebased to, so the rollover and the fund read one history in either unit. To today's cents, the
+        // month after a reform by a hundred was recorded to a founding dollar, and the rate to a hundredth of its places.
+        double centsApart = 0;
+        for (String s : new String[] { "revenue", "surplus", "retiredGain", "debtExchange", "cityCapital", "gdp", "cash", "totalWage" }) {
+            double[] p = plain.getHistorySave().aligned(s), q = lopped.getHistorySave().aligned(s);
+            centsApart = Math.max(centsApart, Math.abs(p[p.length - 1] - q[q.length - 1] * factor) - 1e-9 * Math.abs(p[p.length - 1]));
+        }
+        assertTrue(String.format("the month after the reform is recorded to the founding money's cents (%.4f apart)", centsApart),
+                centsApart <= .01 + 1e-12);
+        relative("...so the rollover's month of spending is the same", lopped.monthOfSpending() * factor, plain.monthOfSpending(), 1e-9);
+        relative("...and so is the year's surplus the fund reads", lopped.surplusOverLastYear() * factor, plain.surplusOverLastYear(), 1e-9);
+        double[] fxPlain = plain.getHistorySave().aligned("fxRate"), fxLopped = lopped.getHistorySave().aligned("fxRate");
+        close("...and the rate to the founding money's four places", fxLopped[fxLopped.length - 1] * factor, fxPlain[fxPlain.length - 1], 1e-12);
 
         out.println("\n--- ...and the same city a year later ---");
         stepBoth(plain, lopped, 11);
@@ -691,10 +718,19 @@ public class DenominationCheck {
                 reformed.getInfrastructureManager().getCarOwnership(),reformed.getInfrastructureManager().getDrivers(),fuelStruck,fuelBill,fuelPaid);
         assertTrue("fixture: the bus town's drivers burn fuel, struck, billed and paid",
                 fuelStruck > 0 && fuelBill > 0 && fuelPaid > 0);
+        NationalAccounts accounts = reformed.getEconomyManager().getNationalAccounts();
+        double accountsFares = accounts.getTransitFares(), accountsBill = accounts.getTransitSpending();
+        double revenueBefore = accounts.getTotalRevenue(), spendingBefore = accounts.getTotalExpenses();
+        assertTrue("fixture: the month's accounts carry the buses' fares and bill", accountsFares > 0 && accountsBill > 0);
         assertTrue("fixture: the reform by a thousand goes through", force(reformed, thousand));
         assertTrue("a reform scales the month's transit bill and fares",
                 reformed.getEconomyManager().getTransitBill() == billBefore * (1.0 / thousand)
                         && reformed.getEconomyManager().getTransitFares() == faresBefore * (1.0 / thousand));
+        // CUR1's trace: the accounts' own copy stayed in the old money, and the month's revenue the builder's payback reads with it.
+        assertTrue("...and the accounts' fares and bill", accounts.getTransitFares() == accountsFares * (1.0 / thousand)
+                && accounts.getTransitSpending() == accountsBill * (1.0 / thousand));
+        relative("...so the month's revenue is a thousandth", accounts.getTotalRevenue() * thousand, revenueBefore, 1e-12);
+        relative("...and its spending", accounts.getTotalExpenses() * thousand, spendingBefore, 1e-12);
         assertTrue("a reform divides the fuel struck and the fuel paid",
                 reformed.getInfrastructureManager().getFuelPerJourney() == fuelStruck * (1.0 / thousand)
                         && reformed.getMotoring().getFuelBill() == fuelBill * (1.0 / thousand)
@@ -702,6 +738,14 @@ public class DenominationCheck {
         assertTrue("...and the fare dial's cap is the founding cap in the new unit",
                 reformed.getEconomyManager().getTaxPolicy().maxTransitFare() == TaxPolicy.MAX_TRANSIT_FARE / reformed.getDenomination().getUnit()
                         && reformed.getInfrastructureManager().getFareUnit() == reformed.getDenomination().getUnit());
+        // ...and the riders counted before the month tells the network the dial again (CUR1). The network's copy of the
+        // dial (InfrastructureManager.fareDial) stayed in the old unit and was read at the new one, so until step 6d a
+        // reform month counted the car owners at a thousand times the fare: the big city of 2050 parted by 0.4% of its
+        // output in that month, the button by 16 as far as the moneys' own reform by 10,000.
+        double toldPlain = buses.getInfrastructureManager().getFareDial() * buses.getInfrastructureManager().getFareUnit();
+        double toldReformed = reformed.getInfrastructureManager().getFareDial() * reformed.getInfrastructureManager().getFareUnit();
+        assertTrue("...and the dial the network was told is the same real fare in founding money, before the month tells it again",
+                toldPlain > 0 && Math.abs(toldReformed - toldPlain) <= 1e-12 * toldPlain);
 
         stepBoth(buses, reformed, 1);
         double ridersPlain = buses.getInfrastructureManager().getTransitRiders();
@@ -722,6 +766,57 @@ public class DenominationCheck {
         out.printf("   %d working rows clear their fixed bills unreformed; %d of them do not, reformed%n", working, wentNegative);
         assertTrue("no working row's income after fixed bills goes negative across a reform",
                 working > 0 && wentNegative == 0 && plainCells.size() == reformedCells.size());
+
+        // REV-CUR1 12: the fare edited between presses reaches the riders at the month's 6d; until then the network reads the
+        // dial the last month told it. The load told it the policy's dial, the edit, so a reloaded city counted its riders at
+        // a fare the live city's had not seen yet. The save carries the applied dial (DataSave.appliedFare).
+        double toldBefore = buses.getInfrastructureManager().getFareDial();
+        TaxPolicy busPolicy = buses.getEconomyManager().getTaxPolicy();
+        busPolicy.setTransitFare(Math.min(busPolicy.maxTransitFare(), toldBefore * 1.5));
+        Game reloaded = new Game(GameFiles.scratch("denom-buses-reload"));
+        assertTrue("fixture: the fare is edited between two presses", busPolicy.getTransitFare() != toldBefore);
+        java.nio.file.Path savedFrom = buses.getGameFiles().saveFile(FARE_SLOT).getParent(), savedTo = reloaded.getGameFiles().saveFile(FARE_SLOT).getParent();
+        quietly(() -> buses.saveGame(FARE_SLOT, "fare"));
+        buses.awaitSaves();
+        java.nio.file.Files.createDirectories(savedTo);
+        try (var held = java.nio.file.Files.list(savedFrom)) {
+            for (java.nio.file.Path p : held.filter(java.nio.file.Files::isRegularFile).toList())
+                java.nio.file.Files.copy(p, savedTo.resolve(p.getFileName()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        }
+        quietly(() -> reloaded.loadGameSave(FARE_SLOT));
+        assertTrue("fixture: the edited bus town reloads at its month", reloaded.getLoadFailure() == null && reloaded.getMonth() == buses.getMonth());
+        assertTrue("the reloaded network reads the dial the month told it, not the edit waiting for the press",
+                reloaded.getInfrastructureManager().getFareDial() == toldBefore
+                        && reloaded.getInfrastructureManager().getFareShare() == buses.getInfrastructureManager().getFareShare()
+                        && reloaded.getInfrastructureManager().getChoiceRiders() == buses.getInfrastructureManager().getChoiceRiders());
+
+        /* ----- the moneys' own reform inside a skip (CUR1; REV-CUR1 2 and 14) -----
+           The button's twin above stays the button's. The moneys' own reform is
+           here, forced to the plain bus town's next month inside a skip:
+           off, it drops and tells nothing; on, one step of ten, told once. The
+           skip's report reads one unit, today's (TimeSkipReport.redenominate()),
+           where it opened in the old unit and summed the change across two.
+           LongPlaytest plays the real date against its twin. */
+        out.println("\n--- the moneys' own reform, its switch, and a skip across it ---");
+        double unitOnDate = buses.getDenomination().getUnit();
+        buses.getMoneyReform().setOn(false);
+        buses.reformTheMoneysNextMonthForTest(1);
+        quietly(() -> buses.simulateMonths(1));
+        assertTrue("off, the date drops nothing and tells nothing",
+                buses.getDenomination().getUnit() == unitOnDate && buses.getInbox().latest("moneys-reformed") == null);
+        buses.getMoneyReform().setOn(true);
+        buses.reformTheMoneysNextMonthForTest(1);
+        int skipFrom = buses.getMonth();
+        double cashOnDate = buses.getCash();
+        quietly(() -> buses.simulateMonths(3));
+        TimeSkipReport skip = buses.getSkipReport();
+        close("on, the unit moves by ten, in one step", buses.getDenomination().getUnit(), unitOnDate * 10, 1e-9);
+        long told = buses.getInbox().all().stream().filter(n -> n.getKey().equals("moneys-reformed")).count();
+        Notice notice = buses.getInbox().latest("moneys-reformed");
+        assertTrue("...told once, in the skip's first month, with nothing to choose", told == 1 && notice.getRaised() == skipFrom + 1);
+        relative("the skip's report opens on the cash before it, in today's unit", skip.getStartCash() * 10, cashOnDate, 1e-12);
+        close("...and its change is the close less that opening, in one unit", skip.getCashChange(), buses.getCash() - cashOnDate / 10,
+                1e-9 * Math.abs(cashOnDate));
 
         /* ============ 7. THE TRADE BY PARTNER (DZ1, 2026-11-02) ============
 

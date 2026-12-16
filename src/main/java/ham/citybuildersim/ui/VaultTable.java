@@ -4,6 +4,7 @@ import ham.citybuildersim.ChartModel;
 import ham.citybuildersim.ForeignAccounts;
 import ham.citybuildersim.Game;
 import ham.citybuildersim.HistorySave;
+import ham.citybuildersim.MoneyReform;
 import ham.citybuildersim.VaultView;
 import ham.citybuildersim.WorldMoneys;
 import java.util.ArrayList;
@@ -221,6 +222,7 @@ final class VaultTable {
     /** Under the fold: the seven against the US$, and the eight's policy rates. */
     private Node years() {
         HistorySave h = game().getHistorySave();
+        MoneyReform mr = game().getMoneyReform();
         VBox box = Kept.column(Palette.GAP_LOOSE);
         // Kept (KP6): the charts are drawn as wide as the card they sit in. The listener is added once and sizes the charts of
         // the latest draw (from the box's properties) when the width moves; a kept box keeps its width, so no event comes, and
@@ -247,7 +249,8 @@ final class VaultTable {
                 policies.add(new TimeChart.Line(HistorySave.policyRateKey(code), name, colours[k], 0, policy, v -> v * 100, v -> ratePct(v), ""));
             }
             if (k == 0) continue;
-            double[] rate = h.aligned(HistorySave.worldRateKey(code));
+            // CUR1: the series keeps founding units; the chart is redrawn in today's (a money's rate a US$ is times the dollar's unit over its own)
+            double[] rate = scaled(h.aligned(HistorySave.worldRateKey(code)), mr.usdUnit() / mr.unit(code));
             double base = firstPositive(rate);
             if (!(base > 0)) continue;
             rates.add(new TimeChart.Line(HistorySave.worldRateKey(code), name, colours[k], 0, rate, v -> v > 0 ? 100 * base / v : Double.NaN,
@@ -292,6 +295,14 @@ final class VaultTable {
         head.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         Kept.set(chart.lead().getChildren(), List.of(head, quiet(unit)));
         return chart;
+    }
+
+    /** A history series of founding units, in today's: every point times `factor` (NaN stays NaN). */
+    private static double[] scaled(double[] series, double factor) {
+        if (factor == 1) return series;
+        double[] out = new double[series.length];
+        for (int i = 0; i < out.length; i++) out[i] = series[i] * factor;
+        return out;
     }
 
     private static boolean anyNumber(double[] series) {

@@ -1362,6 +1362,21 @@ public final class KeptBench {
         ui.landScreen.landTermOpen = way == null ? null : ham.citybuildersim.GapFunding.Way.valueOf(way.toUpperCase(java.util.Locale.ROOT));
     }
 
+    /** Whether that way's term chooser lies unfolded on the page last drawn: its chip reads "▴" and a chip for each of its terms is under it (REV-CUR1 delta 4, 7). */
+    public boolean landTermUnfolded(String way) {
+        ham.citybuildersim.GapFunding.Way w = ham.citybuildersim.GapFunding.Way.valueOf(way.toUpperCase(java.util.Locale.ROOT));
+        String unit = w == ham.citybuildersim.GapFunding.Way.BILL ? " months" : " years";
+        boolean[] open = {false};
+        int[] terms = {0};
+        each(column, n -> {
+            if (n instanceof javafx.scene.control.Labeled l && l.getText() != null) {
+                if (l.getText().endsWith(unit + " ▴")) open[0] = true;
+                else if (l.getText().matches("\\d+" + unit)) terms[0]++;
+            }
+        });
+        return open[0] && terms[0] >= ham.citybuildersim.GapFunding.terms(w).length;
+    }
+
     /** A page drawn kept from its screen's own pool (an arrival from another screen forgets it first, as keepMenu does): the draw's own milliseconds. */
     public double drawKept(Page p) {
         ensureWindow();
@@ -2726,7 +2741,7 @@ public final class KeptBench {
 
     /** The words of the strip under the Build page's head that says what is new on the page (R5), or null when there is none. */
     public String buildNewStrip() {
-        Label l = find(column, Label.class, x -> x.getText() != null && x.getText().startsWith("New: "));
+        Label l = find(column, Label.class, x -> x.getText() != null && x.getText().startsWith("New · "));
         return l == null ? null : l.getText();
     }
 
@@ -2734,7 +2749,7 @@ public final class KeptBench {
     public int buildNewStrips() {
         int[] n = {0};
         each(column, node -> {
-            if (node instanceof Label l && l.getText() != null && l.getText().startsWith("New: ")) n[0]++;
+            if (node instanceof Label l && l.getText() != null && l.getText().startsWith("New · ")) n[0]++;
         });
         return n[0];
     }
@@ -3507,7 +3522,8 @@ public final class KeptBench {
                 case "mirrorGround" -> n instanceof Region && !(n instanceof Pane) && n.getCursor() == javafx.scene.Cursor.HAND
                         && n.getOnMouseClicked() != null && style.startsWith("-fx-background-radius: 4;");
                 case "policyRow" -> n instanceof HBox && n.getOnMouseClicked() != null && !n.getProperties().containsKey(Pieces.RANK_KEY)
-                        && style.contains("-fx-padding: 4 6 4 6; -fx-background-radius: 6;") && style.contains("-fx-cursor: hand");
+                        && (n.getProperties().containsKey("policy.payer") || style.contains("-fx-padding: 4 6 4 6; -fx-background-radius: 6;"))
+                        && style.contains("-fx-cursor: hand");
                 default -> throw new IllegalArgumentException(kind);
             };
             if (it) found.add(n);
@@ -3718,7 +3734,7 @@ public final class KeptBench {
             s.lineOpen = null;
             s.closing = null;
             s.closeFromLine = false;
-            s.closeFaceText = "";
+            s.closeFace = FinancesScreen.FaceDraft.NONE;
             s.closeMaxText = "";
             s.closeFaceField = null;
             s.closeMaxField = null;
@@ -3794,7 +3810,7 @@ public final class KeptBench {
         FinancesScreen s = ui.financesScreen;
         s.closeFromLine = s.lineOpenNow() && s.lineOpen == piece;
         s.closing = piece;
-        s.closeFaceText = "";
+        s.closeFace = FinancesScreen.FaceDraft.NONE;
         s.closeMaxText = "";
         s.financeArea = "The book";
         s.fundScreen.security = null;
@@ -3803,7 +3819,7 @@ public final class KeptBench {
 
     /** What is typed in Close it now's two boxes (1 the face to buy back, 2 the most to pay), as the page keeps it: the next draw puts it in the box. */
     public void financesTyped(int which, String text) {
-        if (which == 1) ui.financesScreen.closeFaceText = text;
+        if (which == 1) ui.financesScreen.closeFace = new FinancesScreen.FaceDraft(text, ui.game.moneyEpoch());
         else ui.financesScreen.closeMaxText = text;
     }
 
@@ -3867,7 +3883,7 @@ public final class KeptBench {
         s.borrowType = kind;
         s.borrowTerm = term;
         s.borrowMoney = money;
-        s.borrowAsk = ask;
+        s.borrowAsk = ui.game.draft(ask);
         s.borrowCallable = callable;
         s.borrowHold = hold;
         s.askTyped = null;
@@ -3885,7 +3901,7 @@ public final class KeptBench {
     public void financesAskTyped(String typed, String refused) {
         FinancesScreen s = ui.financesScreen;
         s.askTyped = typed;
-        s.askTypedOver = s.borrowAsk;
+        s.askTypedOver = s.borrowAsk.amount();
         s.askRefused = refused;
     }
 
@@ -4008,7 +4024,7 @@ public final class KeptBench {
         FundScreen f = ui.financesScreen.fundScreen;
         f.buy = buy;
         f.byAmount = byAmount;
-        f.amount = amount;
+        f.amount = ui.game.draft(amount);
         f.priceKind = priceKind;
         f.steps = steps;
         f.review = review;
@@ -4060,12 +4076,12 @@ public final class KeptBench {
 
     /** What the fund's PAY IN, DRAW OUT asks for, as its steps would set it. */
     public void fundAsk(double ask) {
-        ui.financesScreen.fundAsk = ask;
+        ui.financesScreen.fundAsk = ui.game.draft(ask);
     }
 
     /** The amount after a press on PAY IN, DRAW OUT's actual steps. */
     public double fundAsk() {
-        return ui.financesScreen.fundAsk;
+        return ui.financesScreen.fundAsk.amount();
     }
 
     /** The positive cash-step labels of PAY IN, DRAW OUT on the fund page, as the player sees them. */
@@ -5380,7 +5396,7 @@ public final class KeptBench {
             s.showRiver = false;
             s.byBusiness = false;
             s.tradeBuying = true;
-            s.tradeExchange = 0;
+            s.tradeExchange = ham.citybuildersim.MoneyDraft.NONE;
             s.tradeMoney = null;
             s.partners.nation = 0;
             s.partners.span = ham.citybuildersim.PartnersView.Span.MONTH;
@@ -5480,7 +5496,7 @@ public final class KeptBench {
     public void tradeBuying(boolean buying) {
         TradeScreen s = ui.tradeScreen;
         if (buying != s.tradeBuying) {
-            s.tradeExchange = 0;
+            s.tradeExchange = ham.citybuildersim.MoneyDraft.NONE;
             s.tradeMoney = null;
         }
         s.tradeBuying = buying;
@@ -5488,7 +5504,7 @@ public final class KeptBench {
 
     /** The exchange asked for this much (thousands of the city's money; the card keeps it to what there is to deal). */
     public void tradeAsk(double thousands) {
-        ui.tradeScreen.tradeExchange = thousands;
+        ui.tradeScreen.tradeExchange = ui.game.draft(thousands);
     }
 
     /** The words of the exchange's warning past the bound for the ask now made - title, line, what is behind its (i) - or null under the bound (XI2; pure). */
@@ -5827,13 +5843,23 @@ public final class KeptBench {
         return n[0];
     }
 
-    /** The cards of the page that are doors - a card's ground, a hand and a click: the hub's area cards, a tax's card on Taxes (KP2b); not the vitals strip's cells (Pieces.limitCell), which have no ground. */
-    public List<VBox> policyDoors() {
-        List<VBox> out = new ArrayList<>();
+    /** The clickable hub cards and tax rows whose hover style must survive the next draw. */
+    public List<Node> policyDoors() {
+        List<Node> out = new ArrayList<>();
         each(column, n -> {
             if (n instanceof VBox v && v.getOnMouseClicked() != null && v.getStyle().contains("-fx-cursor: hand") && v.getStyle().contains("-fx-background-radius: 8")) out.add(v);
+            if (n instanceof HBox && n.getOnMouseClicked() != null && n.getProperties().containsKey(PolicyScreen.TAX_ROW_OF)) out.add(n);
         });
         return out;
+    }
+
+    /** The payer's visible estimate and a held slider in page order (TXS2). */
+    public List<Node> estimateAndDial(String payer, Node held) {
+        List<Node> order = new ArrayList<>();
+        each(column, n -> {
+            if (n == held || payer.equals(n.getProperties().get("policy.estimate")) && n instanceof VBox v && !v.getChildren().isEmpty()) order.add(n);
+        });
+        return order;
     }
 
     /** What HOW STRICT's line says for a thumb at a place on the dial (KP2b): the words under the dial at that step, as the screen's own function makes them. */
@@ -5929,9 +5955,9 @@ public final class KeptBench {
 
     /** A door card of the page (policyDoors()) that has a label with these words, clicked as a press on it would: false if there is none. */
     public boolean policyDoorClick(String title) {
-        for (VBox door : policyDoors()) {
+        for (Node door : policyDoors()) {
             if (find(door, Label.class, l -> title.equals(l.getText())) != null && door.getOnMouseClicked() != null) {
-                door.getOnMouseClicked().handle(null);
+                FrameBench.click(door);
                 return true;
             }
         }
@@ -6656,21 +6682,21 @@ public final class KeptBench {
             s.revealOpened = false;
             s.detailsOpen.remove("statement");
             // UX20: the matrix on Left over, the open books on The flow, their camera at fit: the page as it opens.
-            s.coverView = false;
+            s.matrixView = PeopleScreen.LEFT_VIEW;
             s.statementView = false;
             s.booksCamera.fit();
             householdColumnWidth(0);
         });
     }
 
-    /** The matrix's two views, in the switch's order: Left over, Months of cover (UX20: they were One household and All of them before the matrix). */
+    /** The matrix's three views, in the switch's order: Left over, Net worth, Months of cover (UX20: they were One household and All of them before the matrix). */
     public static List<String> householdViews() {
-        return List.of(PeopleScreen.LEFT_VIEW, PeopleScreen.COVER_VIEW);
+        return List.of(PeopleScreen.LEFT_VIEW, PeopleScreen.WORTH_VIEW, PeopleScreen.COVER_VIEW);
     }
 
     /** The view picked, as the switch's chip would put it (the next draw shows it). */
     public void householdView(String view) {
-        ui.peopleScreen.coverView = PeopleScreen.COVER_VIEW.equals(view);
+        ui.peopleScreen.matrixView = view;
     }
 
     /**
@@ -6804,7 +6830,7 @@ public final class KeptBench {
        UX20 (H-A2): PEOPLE'S HEAD, ALARMS AND GROUPS; HOUSEHOLD MONEY'S MATRIX, ITS SWITCH, AND THE BOOKS OF A HOUSEHOLD OR A TIER
 
        What the redone pages hand back across a month, read as nodes: the head card, each alarm row and the six groups; the matrix's
-       cells, one object each; the switch of the matrix (Left over, Months of cover) and of the books (The flow, The statement), each chip
+       cells, one object each; the switch of the matrix (Left over, Net worth, Months of cover) and of the books (The flow, The statement), each chip
        a button the strip lights by its accent edge; and the open books' card, its SankeyPane and its camera. The hands set the screen's
        fields as a click on the chip or the cell would (the next draw shows them), the readers look at what the page drew.
        ===================================================================== */
@@ -6853,7 +6879,7 @@ public final class KeptBench {
         each(column, n -> {
             if (!(n instanceof javafx.scene.layout.GridPane grid)) return;
             each(grid, k -> {
-                if (k instanceof Labeled l && "every household".equals(l.getText())) found[0] = grid;
+                if (k instanceof Labeled l && "Every household".equals(l.getText())) found[0] = grid;
             });
         });
         return found[0];
@@ -6909,14 +6935,15 @@ public final class KeptBench {
         return out;
     }
 
-    /** The matrix's switch: Left over, Months of cover. */
+    /** The matrix's switch: Left over, Net worth, Months of cover. */
     public List<javafx.scene.control.Button> householdSwitch() {
-        return chips(PeopleScreen.LEFT_VIEW, PeopleScreen.COVER_VIEW);
+        return chips(PeopleScreen.LEFT_VIEW, PeopleScreen.WORTH_VIEW, PeopleScreen.COVER_VIEW);
     }
 
-    /** The words of the matrix's two views and of the books' two halves, as the page's chips say them. */
+    /** The words of the matrix's three views and of the books' two halves, as the page's chips say them. */
     public static String leftViewName() { return PeopleScreen.LEFT_VIEW; }
 
+    public static String worthViewName() { return PeopleScreen.WORTH_VIEW; }
     public static String coverViewName() { return PeopleScreen.COVER_VIEW; }
 
     public static String flowHalf() { return PeopleScreen.FLOW_HALF; }
@@ -6941,9 +6968,9 @@ public final class KeptBench {
         return found;
     }
 
-    /** Whether the matrix shows months of cover, as the screen holds it. */
-    public boolean householdCoverView() {
-        return ui.peopleScreen.coverView;
+    /** The selected view of the matrix, as the screen holds it. */
+    public String householdMatrixView() {
+        return ui.peopleScreen.matrixView;
     }
 
     /** Whether the open books show the statement half, as the screen holds it. */

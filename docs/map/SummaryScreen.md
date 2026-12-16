@@ -1,6 +1,6 @@
-# SummaryScreen.java - 1,569 lines · 33 methods · 8 constants · interface
+# SummaryScreen.java - 1,570 lines · 33 methods · 8 constants · interface
 
-`ham/citybuildersim/ui/SummaryScreen.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/SummaryScreen.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > The left panel's content: the summary and the dashboard - the vitals, the
 > alert block, the six lines that are always worth a glance or the thirteen
@@ -23,7 +23,7 @@
 > model, CityNeeds - the list, its lines and SEATS AGAINST WHO WOULD COME
 > moved there whole - so the Build tab and the chip read the same verdicts.
 
-**Uses:** [CityNeeds](CityNeeds.md) (59), [Kept](Kept.md) (48), [Palette](Palette.md) (30), [BuildAdvice](BuildAdvice.md) (11), [ServicesScreen](ServicesScreen.md) (10), [CareType](CareType.md) (9), [BuildScreen](BuildScreen.md) (7), [ForeignAccounts](ForeignAccounts.md) (7), [Health](Health.md) (5), [LandManager](LandManager.md) (5), [EducationType](EducationType.md) (5), [Crime](Crime.md) (5), [UserInterface](UserInterface.md) (3), [Money](Money.md) (3), [PolicyScreen](PolicyScreen.md) (3), [PopulationManager](PopulationManager.md) (3), [PopulationCohorts](PopulationCohorts.md) (3), [Healthcare](Healthcare.md) (3), [WageBand](WageBand.md) (3), [InfrastructureManager](InfrastructureManager.md) (2), [EconomyManager](EconomyManager.md) (2), [BuildingManager](BuildingManager.md) (2), [UtilitiesHandler](UtilitiesHandler.md) (2), [LabourMarket](LabourMarket.md) (2), [Currency](Currency.md) (2), [CapitalFlows](CapitalFlows.md) (2), [Pieces](Pieces.md) (1), [FinancesScreen](FinancesScreen.md) (1), [CentralBankScreen](CentralBankScreen.md) (1), [CentralDials](CentralDials.md) (1)... and 9 more
+**Uses:** [CityNeeds](CityNeeds.md) (59), [Kept](Kept.md) (48), [Palette](Palette.md) (30), [BuildAdvice](BuildAdvice.md) (11), [ServicesScreen](ServicesScreen.md) (10), [CareType](CareType.md) (9), [BuildScreen](BuildScreen.md) (7), [ForeignAccounts](ForeignAccounts.md) (7), [Health](Health.md) (5), [LandManager](LandManager.md) (5), [EducationType](EducationType.md) (5), [Crime](Crime.md) (5), [UserInterface](UserInterface.md) (3), [Money](Money.md) (3), [PolicyScreen](PolicyScreen.md) (3), [PopulationManager](PopulationManager.md) (3), [PopulationCohorts](PopulationCohorts.md) (3), [Healthcare](Healthcare.md) (3), [WageBand](WageBand.md) (3), [InfrastructureManager](InfrastructureManager.md) (2), [EconomyManager](EconomyManager.md) (2), [BuildingManager](BuildingManager.md) (2), [UtilitiesHandler](UtilitiesHandler.md) (2), [LabourMarket](LabourMarket.md) (2), [Currency](Currency.md) (2), [CapitalFlows](CapitalFlows.md) (2), [Pieces](Pieces.md) (1), [FinancesScreen](FinancesScreen.md) (1), [CentralBankScreen](CentralBankScreen.md) (1), [CentralDials](CentralDials.md) (1)... and 10 more
 
 **Used by (18):** [BankScreen](BankScreen.md), [BottomConsole](BottomConsole.md), [BuildScreen](BuildScreen.md), [EdgeBench](EdgeBench.md), [FinancesBench](FinancesBench.md), [FinancesScreen](FinancesScreen.md), [GovernmentScreen](GovernmentScreen.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [NeedsBar](NeedsBar.md), [NeedsBench](NeedsBench.md), [PanelBench](PanelBench.md), [PeopleScreen](PeopleScreen.md), [ServicesScreen](ServicesScreen.md), [UserInterface](UserInterface.md)
 
@@ -41,19 +41,19 @@
 | 837 | · ECONOMY |
 | 868 | · BANK |
 | 904 | · TRADE - the city's edge, in one line. |
-| 939 | · THE TWO POCKETS, AND WHICH MONEY EACH IS IN. |
-| 1044 | · TAX |
-| 1066 | · LABOUR - and this is the one Jerus asked for by name. |
-| 1163 | · SCHOOLS |
-| 1201 | · PEOPLE |
-| 1219 | · HEALTH |
-| 1248 | · SAFETY (2026-09-11) |
-| 1278 | · RESOURCES |
-| 1310 | · LAND |
-| 1349 | · SECTOR CASH |
-| 1361 | · BUILDINGS, and this is where the folding pays for itself. |
-| 1439 | · THE VITALS, which are never folded away. |
-| 1471 | · AND WHATEVER IS ACTUALLY WRONG. |
+| 940 | · THE TWO POCKETS, AND WHICH MONEY EACH IS IN. |
+| 1045 | · TAX |
+| 1067 | · LABOUR - and this is the one Jerus asked for by name. |
+| 1164 | · SCHOOLS |
+| 1202 | · PEOPLE |
+| 1220 | · HEALTH |
+| 1249 | · SAFETY (2026-09-11) |
+| 1279 | · RESOURCES |
+| 1311 | · LAND |
+| 1350 | · SECTOR CASH |
+| 1362 | · BUILDINGS, and this is where the folding pays for itself. |
+| 1440 | · THE VITALS, which are never folded away. |
+| 1472 | · AND WHATEVER IS ACTUALLY WRONG. |
 
 ## Constants
 
@@ -80,7 +80,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 40 | 1530 | **type** `final class SummaryScreen` | The left panel's content: the summary and the dashboard - the vitals, the alert block, the six lines that are always worth a glance or the thirteen folded sections - and the problem list that decides what goes red, dr... |
+| 40 | 1531 | **type** `final class SummaryScreen` | The left panel's content: the summary and the dashboard - the vitals, the alert block, the six lines that are always worth a glance or the thirteen folded sections - and the problem list that decides what goes red, dr... |
 | 45 | 1 | `SummaryScreen(UserInterface ui)` |  |
 
 ### HEADROOM, NOT SATISFACTION (lines 47-125)
@@ -115,7 +115,7 @@
 | 422 | 7 | `Label foldLink(String text, Runnable act)` |  |
 | 437 | 9 | `Label panelNote(String text)` | A caption inside an open section - a sub-heading, or a note. |
 
-### THE SUMMARY IS A PROBLEM LIST NOW. (lines 447-1569)
+### THE SUMMARY IS A PROBLEM LIST NOW. (lines 447-1570)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -132,9 +132,9 @@
 | 726 | 55 | `private void summaryRows(VBox body)` |  |
 | 783 | 18 | `VBox panelHeading(String text)` | A rule and a caption, dividing the panel's two halves. |
 | 810 | 3 | `void panelDashboardSections(VBox body)` | The thirteen sections, folded the way the player left them. |
-| 814 | 583 | `private void dashboardSections(VBox body)` |  |
-| 1403 | 4 | `void refreshCityPanel()` | The city panel, drawn kept (UP2): the nodes the last draw made, this month's figures set on them (ui.cityPool). |
-| 1408 | 130 | `private void drawCityPanel()` |  |
-| 1553 | 11 | `HBox careLine(String label, CareType care, double needed, double[] staffing, List<CityNeeds.Need> rows)` | One coverage row: the percentage, and the two numbers behind it. |
-| 1566 | 3 | `String shorten(String name)` | Keeps building names inside the panel's fixed-width column. |
+| 814 | 584 | `private void dashboardSections(VBox body)` |  |
+| 1404 | 4 | `void refreshCityPanel()` | The city panel, drawn kept (UP2): the nodes the last draw made, this month's figures set on them (ui.cityPool). |
+| 1409 | 130 | `private void drawCityPanel()` |  |
+| 1554 | 11 | `HBox careLine(String label, CareType care, double needed, double[] staffing, List<CityNeeds.Need> rows)` | One coverage row: the percentage, and the two numbers behind it. |
+| 1567 | 3 | `String shorten(String name)` | Keeps building names inside the panel's fixed-width column. |
 

@@ -1,6 +1,6 @@
-# PowerDrawCheck.java - 1,369 lines · 51 methods · 7 constants · harnesses
+# PowerDrawCheck.java - 1,371 lines · 51 methods · 7 constants · harnesses
 
-`ham/citybuildersim/PowerDrawCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PowerDrawCheck.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > A building's power draw follows what it does: an idle works draws its standing share (PL1; PowerDraw, Sector.settleActivity()).
 > 
@@ -58,10 +58,10 @@
 | 448 | 4. staffing |
 | 475 | 5. the power's own ratio |
 | 595 | · a brownout raises no request |
-| 948 | 6. the forecast |
-| 978 | 7. the electrolysers |
-| 1028 | 8. played months |
-| 1121 | 9. the save |
+| 950 | 6. the forecast |
+| 980 | 7. the electrolysers |
+| 1030 | 8. played months |
+| 1123 | 9. the save |
 
 ## Constants
 
@@ -87,7 +87,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 55 | 1315 | **type** `public class PowerDrawCheck` | A building's power draw follows what it does: an idle works draws its standing share (PL1; PowerDraw, Sector.settleActivity()). |
+| 55 | 1317 | **type** `public class PowerDrawCheck` | A building's power draw follows what it does: an idle works draws its standing share (PL1; PowerDraw, Sector.settleActivity()). |
 | 72 | 5 | `static void check(String label, boolean ok, String shown)` |  |
 | 78 | 1 | `static void check(String label, boolean ok)` |  |
 | 80 | 3 | `static boolean near(double a, double b)` |  |
@@ -157,7 +157,7 @@
 | 520 | 72 | `static void ownPlant()` |  |
 | 593 | 1 | `static double bought(Game g, Sector s)` |  |
 
-### a brownout raises no request (lines 595-947)
+### a brownout raises no request (lines 595-949)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -171,38 +171,38 @@
 | 867 | 5 | `private boolean skip(Sector s)` _(in PowerDrawCheck.Previews)_ |  |
 | 873 | 1 | `public double purchaseBudget(Sector s)` _(in PowerDrawCheck.Previews)_ |  |
 | 874 | 1 | `public double readPurchaseBudget(Sector s)` _(in PowerDrawCheck.Previews)_ |  |
-| 882 | 65 | `static void takesNoCredit() throws Exception` | 5d. |
+| 882 | 67 | `static void takesNoCredit() throws Exception` | 5d. |
 
-### 6. the forecast (lines 948-977)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 950 | 27 | `static void forecast()` |  |
-
-### 7. the electrolysers (lines 978-1027)
+### 6. the forecast (lines 950-979)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 980 | 47 | `static void electrolysers()` |  |
+| 952 | 27 | `static void forecast()` |  |
 
-### 8. played months (lines 1028-1120)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1031 | 54 | `static void held(Game g, String when)` | Every held figure that reads the load, against the bare reading of the standing buildings at the activity the month settled. |
-| 1086 | 10 | `static Game playedTown(String label)` |  |
-| 1097 | 23 | `static void played() throws Exception` |  |
-
-### 9. the save (lines 1121-1369)
+### 7. the electrolysers (lines 980-1029)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1123 | 84 | `static void saved() throws Exception` |  |
-| 1209 | 19 | `static void asLoaded(Game g, Game back, String when)` | A city's activities, and what its sectors draw, sell and are billed, against its loaded twin's, to the bit. |
-| 1230 | 7 | `static void loadAsLoaded(Game g, Game back, String when)` | ...and the grid's figures. |
-| 1239 | 14 | `static void nextMonth(Game g, Game back, String when)` | ...and the next month's bills and load. |
-| 1255 | 31 | `static void founding() throws Exception` | A city saved in the month it was founded in, a works standing in it and one ordered, and the first month it is billed. |
-| 1288 | 56 | `static void midMonth() throws Exception` | Cities saved in mid-month with a works ordered and one being fitted, and in the second one the city has bought out to pull down. |
-| 1346 | 12 | `static void reload(Game g, String when)` | A city saved as it stands and loaded: its draw, its load and its next two months' bills are the unsaved one's, to the bit. |
-| 1360 | 9 | `static void strip(com.google.gson.JsonElement e, int[] taken)` | Every powerActivity, powerPlanned and powerRun taken out of a save. |
+| 982 | 47 | `static void electrolysers()` |  |
+
+### 8. played months (lines 1030-1122)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1033 | 54 | `static void held(Game g, String when)` | Every held figure that reads the load, against the bare reading of the standing buildings at the activity the month settled. |
+| 1088 | 10 | `static Game playedTown(String label)` |  |
+| 1099 | 23 | `static void played() throws Exception` |  |
+
+### 9. the save (lines 1123-1371)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1125 | 84 | `static void saved() throws Exception` |  |
+| 1211 | 19 | `static void asLoaded(Game g, Game back, String when)` | A city's activities, and what its sectors draw, sell and are billed, against its loaded twin's, to the bit. |
+| 1232 | 7 | `static void loadAsLoaded(Game g, Game back, String when)` | ...and the grid's figures. |
+| 1241 | 14 | `static void nextMonth(Game g, Game back, String when)` | ...and the next month's bills and load. |
+| 1257 | 31 | `static void founding() throws Exception` | A city saved in the month it was founded in, a works standing in it and one ordered, and the first month it is billed. |
+| 1290 | 56 | `static void midMonth() throws Exception` | Cities saved in mid-month with a works ordered and one being fitted, and in the second one the city has bought out to pull down. |
+| 1348 | 12 | `static void reload(Game g, String when)` | A city saved as it stands and loaded: its draw, its load and its next two months' bills are the unsaved one's, to the bit. |
+| 1362 | 9 | `static void strip(com.google.gson.JsonElement e, int[] taken)` | Every powerActivity, powerPlanned and powerRun taken out of a save. |
 

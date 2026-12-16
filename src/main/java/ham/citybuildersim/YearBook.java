@@ -609,19 +609,20 @@ public final class YearBook {
     private static double[] rollingYear(double[] monthly, int base, int outFirst, HistorySave h) {
         int end = base + monthly.length;
         double[] out = new double[end - outFirst];
+        int from = outFirst < end ? h.firstInWindow(h.getMonth().get(outFirst), MONTHS_A_YEAR) : end;
         for (int i = outFirst; i < end; i++) {
-            int from = i + 1, covered = 0;
-            while (from > 0 && covered < MONTHS_A_YEAR) covered += h.monthsIn(--from);
-            if (covered < MONTHS_A_YEAR) { out[i - outFirst] = Double.NaN; continue; }
+            int through = h.getMonth().get(i), covered = 0;
+            while (from < i && h.getMonth().get(from) < through - MONTHS_A_YEAR + 1) from++;
             double sum = 0;
             boolean clean = true;
             for (int k = from; k <= i; k++) {
                 double value = monthly[k - base];
                 if (Double.isNaN(value)) { clean = false; break; }
-                int in = k == from ? h.monthsIn(k) - (covered - MONTHS_A_YEAR) : h.monthsIn(k);
+                int in = h.monthsInWindow(k, through, MONTHS_A_YEAR);
+                covered += in;
                 sum += in == 1 ? value : value * in;
             }
-            out[i - outFirst] = clean ? sum : Double.NaN;
+            out[i - outFirst] = clean && covered == MONTHS_A_YEAR ? sum : Double.NaN;
         }
         return out;
     }
@@ -697,7 +698,37 @@ public final class YearBook {
         return h.changeOver(HistorySave.indexKey(component), MONTHS_A_YEAR);
     }
 
-    private static List<Column> columns(HistorySave h) {
+    /**
+     * A foreign series, as the graphs draw it since the moneys reform themselves (CUR1; HistoryScreen.historyValues()): HistorySave keeps the
+     * in-game dollar's figures and every rate to it in the founding's units, so the dollar's amounts and price level are divided by the dollar's
+     * unit, the city's money to the dollar is multiplied by it, and a nation's money to the dollar by the dollar's over its own, whichever of
+     * the two dropped zeros (REV-CUR1 15: a nation's rate was left as it was when the dollar alone had). Any other series, and every series
+     * with no reform to read the units from (null), as it was; and the US price level (usPrices) always, a ratio of two prices in one money.
+     */
+    static double[] inTodaysUnits(String name, double[] series, MoneyReform reform) {
+        if (reform == null) return series;
+        double factor;
+        switch (name) {
+            case "reservesUsd": case "foreignDebtUsd": case "custodyUsd": case "landPrice":
+                factor = 1 / reform.usdUnit();
+                break;
+            case "fxRate": case "fxParity": case "fxFair": case "fxShadow":
+                factor = reform.usdUnit();
+                break;
+            default: {
+                String code = name.startsWith("fx") ? name.substring(2) : "";
+                // A money is three capitals (fxMarket and fxCover are not one); the rate of one that dropped none still moves with the dollar.
+                if (code.length() != 3 || !code.equals(code.toUpperCase(java.util.Locale.ROOT)) || !HistorySave.worldRateKey(code).equals(name)) return series;
+                factor = reform.usdUnit() / reform.unit(code);
+            }
+        }
+        if (factor == 1) return series;
+        double[] out = new double[series.length];
+        for (int i = 0; i < out.length; i++) out[i] = series[i] * factor;
+        return out;
+    }
+
+    private static List<Column> columns(HistorySave h, MoneyReform reform) {
         List<Column> out = new ArrayList<>();
 
         double[] arrivals  = h.aligned("arrivals");
@@ -734,7 +765,7 @@ public final class YearBook {
 
         for (String name : h.seriesByName().keySet()) {
             Kind kind = kindOf(name);
-            out.add(new Column(name, kind == null ? Kind.LEVEL : kind, h.aligned(name),
+            out.add(new Column(name, kind == null ? Kind.LEVEL : kind, inTodaysUnits(name, h.aligned(name), reform),
                     kind == null ? "NO RULE DECLARED - folded as an end-of-row value, which is WRONG if it is a flow"
                                  : noteOf(name)));
         }
@@ -910,11 +941,15 @@ public final class YearBook {
     public static String decades(HistorySave h, Currency money) { return decadeBook(h, money).text(); }
 
     /** The year book whole - its text and its tables - for an export that writes both (0.7.16). */
-    public static Book yearBook(HistorySave h, Currency money)   { return write(h, MONTHS_A_YEAR, money); }
+    public static Book yearBook(HistorySave h, Currency money)   { return write(h, MONTHS_A_YEAR, money, null); }
+    /** ...with the foreign figures in today's units (CUR1: HistorySave keeps the founding's; `reform` null keeps them as they were). */
+    public static Book yearBook(HistorySave h, Currency money, MoneyReform reform)   { return write(h, MONTHS_A_YEAR, money, reform); }
     /** ...and the decade book. */
-    public static Book decadeBook(HistorySave h, Currency money) { return write(h, MONTHS_A_DECADE, money); }
+    public static Book decadeBook(HistorySave h, Currency money) { return write(h, MONTHS_A_DECADE, money, null); }
+    /** ...with the foreign figures in today's units, as yearBook() with a reform. */
+    public static Book decadeBook(HistorySave h, Currency money, MoneyReform reform) { return write(h, MONTHS_A_DECADE, money, reform); }
 
-    private static Book write(HistorySave history, int span, Currency money) {
+    private static Book write(HistorySave history, int span, Currency money, MoneyReform reform) {
         StringBuilder out = new StringBuilder(1 << 16);
         int months = history.months();
         String unit = span == MONTHS_A_YEAR ? "year" : "decade";
@@ -926,7 +961,7 @@ public final class YearBook {
                     new Table(List.of(tag), List.of()));
         }
 
-        List<Column> cols = columns(history);
+        List<Column> cols = columns(history, reform);
         List<Integer> axis = history.getMonth();
         int first = axis.get(0), last = axis.get(months - 1);
 
@@ -1054,7 +1089,7 @@ public final class YearBook {
             out.append(within.tabbed());
         }
 
-        out.append('\n').append(whatHappened(history, cols));
+        out.append('\n').append(whatHappened(history, cols, reform == null ? 1.0 : reform.usdUnit()));
         return new Book(out.toString(), table, within);
     }
 
@@ -1073,7 +1108,7 @@ public final class YearBook {
        an analyst reads first.
        ================================================================== */
 
-    private static String whatHappened(HistorySave h, List<Column> cols) {
+    private static String whatHappened(HistorySave h, List<Column> cols, double parity) {
         StringBuilder out = new StringBuilder();
         Map<String, double[]> by = new LinkedHashMap<>();
         for (Column c : cols) by.put(c.name, c.monthly);
@@ -1119,7 +1154,7 @@ public final class YearBook {
 
         double[] fx = by.get("fxRate");
         if (hasAny(fx)) {
-            int far = argFurthestFrom(fx, 1.0);
+            int far = argFurthestFrom(fx, parity);
             out.append("  The currency furthest from parity ").append(compact(fx[far])).append(" in ")
                .append(at(axis, far)).append(", ended ").append(compact(lastReal(fx))).append('\n');
         }
@@ -1581,8 +1616,7 @@ public final class YearBook {
         }
         // Where the twelve months behind `low` begin: rollingYear()'s own scan. A later entry's year
         // begins no earlier, so one series from here serves every year the tail needs.
-        int base = low + 1, covered = 0;
-        while (base > 0 && covered < MONTHS_A_YEAR) covered += h.monthsIn(--base);
+        int base = h.firstInWindow(h.getMonth().get(low), MONTHS_A_YEAR);
         double[] year = rollingYear(real(h.alignedTail("gdp", axis - base), h.alignedTail("priceIndex", axis - base)),
                 base, low, h);
         for (int k = 0; k < length; k++) {

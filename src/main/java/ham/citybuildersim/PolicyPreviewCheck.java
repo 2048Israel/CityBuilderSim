@@ -1,6 +1,8 @@
 package ham.citybuildersim;
 
 import ham.citybuildersim.sectors.HeavyIndustry;
+import ham.citybuildersim.ui.Money;
+import ham.citybuildersim.ui.PolicyBench;
 
 import java.io.OutputStream;
 import java.io.PrintStream;
@@ -546,8 +548,34 @@ public class PolicyPreviewCheck {
     /** FS17: the fuel duty the budget twin's city charges, a dial set by hand (a tenth of the 21.5 cents the section stages over it), so the month's duty is a line with something in it. */
     static final double BUDGET_FUEL_DUTY = .0000215 * PriceLevel.FACTOR;
 
-    /** FS17: the slot of the scratch folder a twin is saved to (slots 1-9 are never written; these are the scratch folder's own). */
-    static final int BUDGET_SLOT = 12, FLOORS_SLOT = 13, WAGES_SLOT = 11;
+    /** Each scenario owns a private namespace: 0 bootstraps it, and 10 is its tested public checkpoint. */
+    static final int TWIN_SLOT = 10;
+
+    static GameFiles twinFiles(Path root, String scenario) {
+        return new GameFiles(root.resolve("preview-" + scenario), root.resolve("preview-" + scenario + "-no-legacy"));
+    }
+
+    /** Seed only: the scenario's tested save and reload below still use the public Game operations. */
+    static Game seedTwin(Path root, Game city, String scenario) {
+        GameFiles files = twinFiles(root, scenario);
+        GameFiles.Result[] seeded = {null};
+        quietly(() -> {
+            city.awaitSaves();
+            SaveWriter.Job snapshot = city.prepareSaveForChecks(0, "policypreviewcheck-" + scenario + "-seed");
+            seeded[0] = new SaveWriter.Job(files, 0, snapshot.data(), snapshot.history(), snapshot.map()).write();
+        });
+        assertTrue("fixture: " + scenario + " has a whole private native seed", seeded[0] != null && seeded[0].whole());
+        Game source = new Game(files);
+        quietly(() -> source.loadGameSave(0));
+        assertTrue("fixture: " + scenario + " seed loads through the game", source.getLoadFailure() == null);
+        return source;
+    }
+
+    static void saveTwin(Game source, String scenario) {
+        GameFiles.Result[] saved = {null};
+        quietly(() -> { source.awaitSaves(); saved[0] = source.saveGame(TWIN_SLOT, "policypreviewcheck-" + scenario); });
+        assertTrue("fixture: " + scenario + " saves through the game as a whole native bundle", saved[0] != null && saved[0].whole());
+    }
 
     /**
      * FS17: a twin of the played city whose every policy line has its base set by hand and is struck by a month at it: the dials put back to the
@@ -555,10 +583,12 @@ public class PolicyPreviewCheck {
      * section read the played city's own bases (the sections before it had moved them: 1 parts the three income bases) and a duty at nothing.
      */
     static Game budgetTwin(Path root, Game city) {
-        quietly(() -> city.saveGame(BUDGET_SLOT, "policypreviewcheck-budget"));
-        Game twin = new Game(new GameFiles(root.resolve("city"), root.resolve("city-no-legacy")));
+        Game source = seedTwin(root, city, "budget");
+        saveTwin(source, "budget");
+        Game twin = new Game(source.getGameFiles());
+        quietly(() -> twin.loadGameSave(TWIN_SLOT));
+        assertTrue("fixture: budget checkpoint loads through the game", twin.getLoadFailure() == null);
         quietly(() -> {
-            twin.loadGameSave(BUDGET_SLOT);
             TaxPolicy policy = twin.getEconomyManager().getTaxPolicy();
             policy.reset();
             policy.setFuelDuty(BUDGET_FUEL_DUTY);
@@ -690,10 +720,12 @@ public class PolicyPreviewCheck {
      * bases, the floor is the default share of the going rate with no tie and no nudge, and the population manager takes the wages in. What the played
      * city's labour market had become (its bands' tightness, which jobs it had posts in) is no longer read.
      */
-    static Game laddered(Path root, Game city, int slot) {
-        quietly(() -> city.saveGame(slot, "policypreviewcheck-ladder"));
-        Game twin = new Game(new GameFiles(root.resolve("city"), root.resolve("city-no-legacy")));
-        quietly(() -> twin.loadGameSave(slot));
+    static Game laddered(Path root, Game city, String scenario) {
+        Game source = seedTwin(root, city, scenario);
+        saveTwin(source, scenario);
+        Game twin = new Game(source.getGameFiles());
+        quietly(() -> twin.loadGameSave(TWIN_SLOT));
+        assertTrue("fixture: " + scenario + " checkpoint loads through the game", twin.getLoadFailure() == null);
         PopulationManager pm = twin.getPopulationManager();
         LabourMarket lm = twin.getLabourMarket();
         long[] posts = new long[JobType.values().length];
@@ -732,7 +764,7 @@ public class PolicyPreviewCheck {
      * pay, skipping the laws behind them when the city's bands had moved); it reads laddered()'s twin now, the ladder made by hand, and the laws are hard.
      */
     static void theFloorsMove(Path root, Game city) {
-        Game g = laddered(root, city, FLOORS_SLOT);
+        Game g = laddered(root, city, "floors");
         LabourMarket lm = g.getLabourMarket();
         PopulationManager pm = g.getPopulationManager();
         double floor = lm.getMinimumWage();
@@ -868,7 +900,7 @@ public class PolicyPreviewCheck {
         // behind them skipped when the city had moved); it reads laddered()'s twin, the ladder made by hand: LADDER_POSTS posts in every job but one, the
         // unskilled in their own market, the floor staged 20% over the going rate lifting the jobs under it and leaving those over it, and the floor applied
         // paid by the labour market's own month (ladderMonth()) to the workers in the jobs under it. Each premise is a fixture assertion.
-        Game g = laddered(root, city, WAGES_SLOT);
+        Game g = laddered(root, city, "wages");
         out.println("\n--- the minimum-wage page (WS1) ---");
         LabourMarket lm = g.getLabourMarket();
         PopulationManager pm = g.getPopulationManager();
@@ -979,8 +1011,13 @@ public class PolicyPreviewCheck {
                 same(v.postsFilled(), filledAll) && Math.abs(v.postsFilled() - pm.getJobsFilled()) <= .5
                 && same(v.everyoneElse(), filledAll - paidSum - nearSum) && same(v.paidTotal() + v.nearTotal() + v.everyoneElse(), v.postsFilled()));
         assertTrue("the default floor pays nobody, so the words name the unskilled wage and write the money with the screen's writer, not their own",
-                Math.round(v.paidTotal()) == 0 && v.holdsWords(money).equals("Nobody here is paid it: unskilled work goes for " + money.apply(lm.getWage(JobType.NO_DIPLOMA)) + ".")
+                Math.round(v.paidTotal()) == 0 && v.holdsWords(money).equals("Nobody is " + FloorView.PAID_LIMIT + ": unskilled work goes for " + money.apply(lm.getWage(JobType.NO_DIPLOMA)) + ".")
                 && !v.holdsWords(money).contains("$"));
+        assertTrue("...and the limits the page names its two counts by are the market's own, in plain words (REV-WGB1: it said \"paid it\" of a worker paid under the floor): "
+                        + FloorView.PAID_LIMIT + "; " + FloorView.NEAR_LIMIT,
+                FloorView.PAID_LIMIT.equals("paid up to " + Math.round(LabourMarket.PINNED_TOLERANCE * 100) + "% above the set minimum")
+                        && FloorView.NEAR_LIMIT.equals("paid more than " + Math.round(LabourMarket.PINNED_TOLERANCE * 100) + "% and up to "
+                                + Math.round(LabourMarket.NEAR_FLOOR * 100) + "% above the set minimum"));
 
         // ---- the tie ----
         assertTrue("the tie is the market's own, and entering the average wage now would hold the floor's share of it, held to the tie's range",
@@ -1104,9 +1141,16 @@ public class PolicyPreviewCheck {
         assertTrue("the applied floor is the staged floor", same(twinLm.getMinimumWage(), stagedUp));
         assertTrue("fixture: applied, the floor is paid to workers in the twin once a month has run (" + Math.round(heldByHand) + " of them), and the twin's real floor is still the one staged",
                 Math.round(heldByHand) >= 1);
-        assertTrue("applied, the words count the workers paid the floor: " + Formats.INSTANCE.count(Math.round(heldByHand)),
-                same(applied.paidTotal(), heldByHand) && applied.holdsWords(money).equals(
-                        "Holds " + Formats.INSTANCE.count(Math.round(heldByHand)) + " " + (Math.round(heldByHand) == 1 ? "worker" : "workers") + ": they are paid the floor itself."));
+        assertTrue("applied, the words count exactly whom paidTotal() counts (" + Formats.INSTANCE.count(Math.round(heldByHand)) + "): those " + FloorView.PAID_LIMIT
+                        + ", or less (REV-WGB1: it said they are paid the floor itself)",
+                same(applied.paidTotal(), heldByHand) && applied.paidUpTo() == twinLm.cashMinimumWage() * (1 + LabourMarket.PINNED_TOLERANCE)
+                        && applied.holdsWords(money).equals(Formats.INSTANCE.count(Math.round(heldByHand)) + " " + (Math.round(heldByHand) == 1 ? "worker is " : "workers are ")
+                        + FloorView.PAID_LIMIT + ": " + money.apply(applied.paidUpTo()) + " a month or less."));
+        PolicyBench.FloorFigures twinFigures = PolicyBench.floorFigures(twin, twinLm.getMinimumWage());
+        assertTrue("...and tied to prices, the setting is the floor the month strikes, so no figure names a date: " + twinFigures.floor() + ", " + twinFigures.dialHead(),
+                twinFigures.floor().equals(Money.moneyFull(applied.floor())) && twinFigures.dialHead().equals(Money.moneyFull(applied.floor()) + " a month")
+                        && java.util.stream.Stream.of(twinFigures.floor(), twinFigures.floorCaption(), twinFigures.going(), twinFigures.goingCaption(), twinFigures.averageHead(),
+                                twinFigures.dialHead(), twinFigures.knob()).noneMatch(w -> w.contains(" set") || w.contains("from next month")));
         assertTrue("...and staging that floor again moves no one: it is the floor in force, so no job is marked",
                 applied.lifted() == 0 && applied.jobs().stream().noneMatch(FloorView.JobRow::moved) && applied.floorZone() == FloorView.Zone.ALWAYS);
 
@@ -1149,6 +1193,8 @@ public class PolicyPreviewCheck {
         assertTrue("a floor under the middle band's top reads nothing extra",
                 bottom.floorOverAverage() <= bottom.bandHigh().kaitz() && bottom.readsHighWords() == null);
 
+        theFloorsHold(root, city, twin);
+
         // ---- a city where nobody is employed ----
         Game empty = new Game(GameFiles.scratch("floorview"));
         quietly(empty::newGame);
@@ -1158,6 +1204,562 @@ public class PolicyPreviewCheck {
                 Double.isNaN(nobody.floorOverAverage()) && Double.isNaN(nobody.stagedOverAverage()) && Double.isNaN(nobody.lowBandsShare()) && Double.isNaN(nobody.liftedShare())
                 && Double.isNaN(nobody.liftedPayNow()) && nobody.enteringShare() == LabourMarket.DEFAULT_TIE_SHARE && nobody.postsFilled() == 0
                 && nobody.readsHighWords() == null);
+    }
+
+    /**
+     * THE FLOOR'S HOLD NEXT MONTH (WGB1, Jerus's screenshot 2026-12-14: nobody out of work, unskilled work paid $20 and heading past $22, a floor staged at
+     * $21, and the page said "Workers lifted 0" while the next month paid those workers $21). LabourMarket.advanceMonth() walks a wage to the market's
+     * own target and then holds it at the floor, so a floor staged over what a job is paid raises it the next month even where its target is over the
+     * floor and FloorMove, which compares targets, sees nothing. CAUSED on the ladder's twin: the unskilled band given half the hands its posts ask (nobody
+     * out of work), the market's month run once from the ladder's bases, a floor staged between the unskilled wage and the lowest of its target and every
+     * other job's wage and target.
+     *
+     * REV-WGB1: this held the preview to advanceMonth() called by hand, which has no tie to the average wage, and it built its fixture so no wage under the
+     * floor walked past it and none over it fell under it: the preview counted the jobs whose wage next month differed at the two floors, and promised a
+     * floor staged at the average wage under the tie, which the month strikes at 70% of it. The month on the same figures is now the month's own top
+     * (Game.strikeTheFloor()) before the market's month, every job held to it exactly; theMonthHolds() adds the played city, on fixed figures and played.
+     */
+    static void theFloorsHold(Path root, Game city, Game twin) {
+        out.println("\n--- the floor's hold next month (WGB1) ---");
+        LabourMarket lm = twin.getLabourMarket();
+        PopulationManager pm = twin.getPopulationManager();
+        JobType unskilled = JobType.NO_DIPLOMA;
+        WageBand lowest = WageBand.of(unskilled);
+        lm.setMinimumWage(lm.getGoingRate() * LabourMarket.DEFAULT_FLOOR_SHARE);
+        lm.resetToBase();
+        double[] posts = pm.postsByBand(), hands = posts.clone();
+        hands[lowest.ordinal()] = posts[lowest.ordinal()] / 2;
+        lm.advanceMonth(posts, hands);
+        pm.takeWagesFrom(lm);
+        pm.UpdateTotalWagePerType();
+        long[] jobPosts = pm.getJobs();
+        double[] fill = pm.getJobFillRate();
+        double inForce = lm.getMinimumWage(), wage = lm.getWage(unskilled), target = lm.targetWageAt(unskilled, inForce);
+        double others = Double.POSITIVE_INFINITY;
+        for (JobType job : JobType.values()) {
+            if (job == unskilled || jobPosts[job.ordinal()] == 0) continue;
+            others = Math.min(others, Math.min(lm.getWage(job), lm.targetWageAt(job, inForce)));
+        }
+        double stagedCash = (wage + Math.min(target, others)) / 2, staged = lm.floorForCash(stagedCash);
+        double filled = jobPosts[unskilled.ordinal()] * fill[unskilled.ordinal()];
+        out.printf("   unskilled: tightness %.3f, wage %.5f, target %.5f, the floor %.5f, staged %.5f, the lowest other wage or target %.5f, %.1f filled%n",
+                lm.getTightness(lowest), wage, target, lm.cashMinimumWage(), lm.cashAt(staged), others, filled);
+        assertTrue("fixture: the unskilled band has half the hands its posts ask, nobody out of work, so its wage walks up from its base to a target over it",
+                same(lm.getTightness(lowest), 2) && target > wage && wage > lm.cashMinimumWage() && filled > 0);
+        assertTrue("fixture: the floor staged is over the unskilled wage and under its target and every other job's wage and target",
+                lm.cashAt(staged) > wage && lm.cashAt(staged) < target && lm.cashAt(staged) < others);
+        // Next month's figures (REV-WGB1): the month moves the cost of living before the wages walk, so the floor's cash and the target are next month's.
+        double livingNext = twin.costOfLivingNext(), stagedNext = lm.cashAt(staged, livingNext), targetNext = lm.marketTarget(unskilled, livingNext);
+        double alone = lm.wageStep(wage, targetNext, Double.NEGATIVE_INFINITY);
+        out.printf("   the cost of living %.6f, next month %.6f: the staged floor %.5f next month, the unskilled target %.5f%n", lm.getCostOfLiving(), livingNext, stagedNext, targetNext);
+        assertTrue("fixture: the market alone walks the unskilled wage up next month, but not to the staged floor, so it is the floor that raises them",
+                alone > wage && alone < stagedNext);
+        PolicyPreview.FloorMove move = PolicyPreview.floorMoveAt(twin, staged);
+        assertTrue("fixture: where wages head is the same at both floors, so the year's preview (FloorMove) lifts nobody and the payroll in a year is unmoved",
+                move.workers() == 0 && move.billThen() == move.billNow());
+
+        FloorView v = FloorView.of(twin, staged);
+        java.util.function.DoubleFunction<String> money = x -> String.format("<%.4f>", x);
+        assertTrue("next month: the unskilled workers are paid under the staged floor today, all of them (" + Math.round(filled) + "), where the year's preview counted none",
+                same(v.liftedNext(), filled) && v.lifted() == 0 && same(v.liftedNextShare(), filled / v.postsFilled()) && v.passingNext() == 0 && v.fallingNext() == 0);
+        assertTrue("...their pay today is the unskilled wage and next month the staged floor as the month indexes it",
+                same(v.liftedPayToday(), wage) && same(v.liftedPayNext(), stagedNext));
+        assertTrue("...every one of them was heading there anyway, to the unskilled target next month at either floor, and the words say so with the screen's money writer",
+                same(v.liftedAnyway(), v.liftedNext()) && same(v.anywayTarget(), targetNext)
+                && ("Their wages were rising to " + money.apply(targetNext) + " anyway, at either floor: the floor brings the raise sooner.").equals(v.anywayWords(money)));
+        assertTrue("...and the payroll next month moves by their raise alone, from where the market would pay them to the floor",
+                same(v.payrollNextThen() - v.payrollNextNow(), filled * (stagedNext - alone)) && v.payrollNextThen() > v.payrollNextNow());
+
+        // The month on the same figures, kept exact beside the played month (REV-WGB1): from the same wages, at the floor in force and then with the staged
+        // floor set, the month's own top (Game.strikeTheFloor(): the cost of living moved, the tie struck) and the market's month on the posts and hands the
+        // fixture priced it on, so the multiples are the ones the preview read. Every job, posts or none.
+        JobType[] every = JobType.values();
+        double[] wagesWere = lm.getWages().clone(), predNow = new double[every.length], predThen = new double[every.length];
+        for (JobType job : every) {
+            predNow[job.ordinal()] = PolicyPreview.wageNextAt(twin, job, inForce);
+            predThen[job.ordinal()] = PolicyPreview.wageNextAt(twin, job, staged);
+        }
+        double livingWas = lm.getCostOfLiving();
+        twin.strikeTheFloor();
+        double livingGot = lm.getCostOfLiving(), floorForce = lm.cashMinimumWage();
+        lm.advanceMonth(posts, hands);
+        double[] atForce = lm.getWages().clone();
+        System.arraycopy(wagesWere, 0, lm.getWages(), 0, wagesWere.length);
+        lm.setCostOfLiving(livingWas);
+        lm.setMinimumWage(staged);
+        twin.strikeTheFloor();
+        double floorStaged = lm.cashMinimumWage();
+        lm.advanceMonth(posts, hands);
+        double[] atStaged = lm.getWages().clone();
+        lm.setCostOfLiving(livingWas);
+        lm.setMinimumWage(inForce);
+        System.arraycopy(wagesWere, 0, lm.getWages(), 0, wagesWere.length);
+        double billForce = 0, billStaged = 0;
+        boolean othersSame = true, nextIsTheMonths = true;
+        for (JobType job : every) {
+            int i = job.ordinal();
+            double f = i < jobPosts.length ? jobPosts[i] * fill[i] : 0;
+            billForce += f * atForce[i];
+            billStaged += f * atStaged[i];
+            if (job != unskilled) othersSame &= atStaged[i] == atForce[i];
+            nextIsTheMonths &= same(predNow[i], atForce[i]) && same(predThen[i], atStaged[i]);
+        }
+        assertTrue("the month's top moves the cost of living where Game.costOfLivingNext() said, exactly", livingGot == livingNext);
+        assertTrue("fixture: at the floor in force the month walks the unskilled wage up, but not to the staged floor, so it is the floor that raises them",
+                atForce[unskilled.ordinal()] > wage && atForce[unskilled.ordinal()] < floorStaged);
+        assertTrue("the floor next month is the month's own at each floor (PolicyPreview.floorNextAt())", same(v.floorNextNow(), floorForce) && same(v.floorNextThen(), floorStaged));
+        assertTrue("the month at the staged floor pays the unskilled the floor, as the preview said, and every other job what it pays at the floor in force",
+                same(atStaged[unskilled.ordinal()], v.liftedPayNext()) && othersSame);
+        assertTrue("every job's wage next month, posts or none, is the month's own at each floor (PolicyPreview.wageNextAt())", nextIsTheMonths);
+        assertTrue("the payroll next month is the month's own bill at each floor (" + money.apply(billStaged - billForce) + " between them)",
+                same(v.payrollNextNow(), billForce) && same(v.payrollNextThen(), billStaged));
+
+        // From the other sides: a floor under the unskilled wage holds no one, and one over its target lifts them for good, so they were heading nowhere near it.
+        FloorView under = FloorView.of(twin, lm.floorForCash((lm.cashMinimumWage() + wage) / 2));
+        assertTrue("a floor staged under the unskilled wage has nobody under it today, and no words", under.liftedNext() == 0 && Double.isNaN(under.liftedPayToday())
+                && under.payrollNextThen() == under.payrollNextNow() && under.anywayWords(money) == null);
+        FloorView still = FloorView.of(twin, inForce);
+        assertTrue("the floor in force staged raises no one next month", still.liftedNext() == 0 && still.payrollNextThen() == still.payrollNextNow() && still.anywayWords(money) == null);
+        FloorView over = FloorView.of(twin, lm.floorForCash(target * 1.05));
+        assertTrue("a floor staged over the unskilled target raises them next month AND in a year, so they are not among those heading there anyway",
+                over.job(unskilled).moved() && over.liftedNext() >= filled - 1e-9 && over.lifted() >= filled - 1e-9 && over.liftedAnyway() <= over.liftedNext() - filled + 1e-9);
+        lm.resetToBase();
+        pm.takeWagesFrom(lm);
+        pm.UpdateTotalWagePerType();
+
+        theMonthHolds(root, city);
+    }
+
+    /** REV-WGB1: the slot of the scratch folder the floor's real months are played from, a copy of the played city loaded fresh for each. */
+    static final int HOLD_SLOT = TWIN_SLOT;
+
+    /**
+     * REV-WGB1: how far the preview of next month may sit from the month PLAYED, and only there: the month refreshes the posts, the supply and the licences
+     * before the wages walk (SimulationEngine.updatePopulation(), Game.repriceLabour()), from the construction, the hiring and the moves of a month the
+     * preview has not had, so each band's and licence's multiple, and each target, moves by what the city does next month. Nothing else may part: the cost
+     * of living, the floor and each wage's base are next month's exactly, and on fixed figures every wage and the payroll are. Relative to each wage, and
+     * to the payroll's move (not the whole bill).
+     */
+    static final double HOLD_TOLERANCE = .01;
+
+    /** A fresh copy of the played city, from HOLD_SLOT. */
+    static Game holdCopy(Path root) {
+        Game t = new Game(twinFiles(root, "hold"));
+        quietly(() -> t.loadGameSave(HOLD_SLOT));
+        assertTrue("fixture: held checkpoint loads through the game", t.getLoadFailure() == null);
+        return t;
+    }
+
+    /**
+     * REV-WGB1: a fresh copy priced on today's posts (Game.repriceLabour(), the wages told): the multiples the preview reads are then those of the posts,
+     * supply and licences as they stand, the figures the month on fixed figures prices on again, so it and the preview share every one.
+     */
+    static Game pricedCopy(Path root) {
+        Game t = holdCopy(root);
+        quietly(() -> {
+            t.repriceLabour();
+            t.getPopulationManager().UpdateTotalWagePerType();
+        });
+        return t;
+    }
+
+    /** Some jobs' wages set by hand in a copy (the rest as played), the population manager told. */
+    static void setWages(Game t, JobType[] which, double[] to) {
+        LabourMarket lm = t.getLabourMarket();
+        for (int k = 0; k < which.length; k++) lm.getWages()[which[k].ordinal()] = to[k];
+        t.getPopulationManager().takeWagesFrom(lm);
+        t.getPopulationManager().UpdateTotalWagePerType();
+    }
+
+    /** Relative distance, over the larger. */
+    static double apart(double a, double b) {
+        return Math.abs(a - b) / Math.max(Math.abs(a), Math.abs(b));
+    }
+
+    /** The posts filled in each job of a city today, by ordinal (posts x fill, as getJobsFilled() counts them); 0 for a job with no posts. */
+    static double[] filledIn(Game g) {
+        long[] posts = g.getPopulationManager().getJobs();
+        double[] fill = g.getPopulationManager().getJobFillRate();
+        double[] out = new double[JobType.values().length];
+        for (int i = 0; i < out.length && i < posts.length; i++) out[i] = posts[i] * fill[i];
+        return out;
+    }
+
+    /** The bill at those posts filled and a labour market's wages. */
+    static double billOf(double[] filled, LabourMarket lm) {
+        double bill = 0;
+        for (JobType j : JobType.values()) bill += filled[j.ordinal()] * lm.getWage(j);
+        return bill;
+    }
+
+    /** Whether two lists of the card's rows (PolicyBench.floorRows()) read the same, row by row. */
+    static boolean sameRows(java.util.List<String[]> a, java.util.List<String[]> b) {
+        if (a.size() != b.size()) return false;
+        for (int i = 0; i < a.size(); i++) if (!Arrays.equals(a.get(i), b.get(i))) return false;
+        return true;
+    }
+
+    /** The row of the card's rows with that label, or null. */
+    static String[] rowOf(java.util.List<String[]> rows, String label) {
+        for (String[] r : rows) if (r[0].equals(label)) return r;
+        return null;
+    }
+
+    /**
+     * REV-WGB1: THE PREVIEW AGAINST THE MONTH, on fresh copies of the played city priced on today's posts (pricedCopy()), four wages set by hand around a
+     * staged floor whose next month's figure F' is half-way between the targets: the job with the highest target paid under F', near enough that its wage
+     * passes F' on its own; the lowest paid over F', near enough that its wage falls under it; the next lowest paid under F', which the floor raises; the
+     * third lowest paid between F, the dial's reading today, and F', the figure the month indexes it to (Jerus's $21 floor indexed to $21.02 and the
+     * worker paid $21.01). ON FIXED FIGURES, two copies run the month's labour by hand: the floor set, the month's top (Game.strikeTheFloor()) and the
+     * market's month on the same posts (Game.repriceLabour()), at F and at the floor in force: every figure the preview gives is the month's exactly.
+     * PLAYED, two copies play the month (Game.simulateMonths(1)): the cost of living and the floor exactly, each wage exactly the step from today's wage
+     * toward the month's own target at the previewed floor, so the preview parts from it only by the refreshed multiples (HOLD_TOLERANCE). Then the same
+     * on a copy tied to the average wage with the dial at the average, where the tie holds the share at 70%; and the dial at one and a half averages,
+     * which the tie holds at the same floor, read the same on every figure and every row of the card.
+     */
+    static void theMonthHolds(Path root, Game city) {
+        out.println("\n--- the floor's next month: on fixed figures, and the month played (REV-WGB1) ---");
+        Game source = seedTwin(root, city, "hold");
+        saveTwin(source, "hold");
+        JobType[] jobs = JobType.values();
+        Game control = pricedCopy(root), staging = pricedCopy(root), fixedControl = pricedCopy(root), fixedStaging = pricedCopy(root);
+        LabourMarket lm = staging.getLabourMarket();
+        double[] filled = filledIn(staging);
+        double living = lm.getCostOfLiving(), livingNext = staging.costOfLivingNext();
+        java.util.List<JobType> filledJobs = new java.util.ArrayList<>();
+        for (JobType j : jobs) if (filled[j.ordinal()] >= 1) filledJobs.add(j);
+        filledJobs.sort(java.util.Comparator.comparingDouble(j -> lm.marketTarget(j, livingNext)));
+        assertTrue("fixture: the played city has four jobs or more with posts filled (" + filledJobs.size() + ")", filledJobs.size() >= 4);
+        JobType falls = filledJobs.get(0), raised = filledJobs.get(1), gap = filledJobs.get(2), passes = filledJobs.get(filledJobs.size() - 1);
+        double tFall = lm.marketTarget(falls, livingNext), tRaise = lm.marketTarget(raised, livingNext), tPass = lm.marketTarget(passes, livingNext), a = LabourMarket.ADJUST_RATE;
+        double f = Math.min((tRaise + tPass) / 2, .9 * lm.cashAt(lm.floorSetAt(Double.MAX_VALUE)));
+        double staged = lm.floorForCash(f), next = PolicyPreview.floorNextAt(staging, staged);
+        JobType[] four = {passes, falls, raised, gap};
+        double[] set = {next - .5 * a * (tPass - next) / (1 - a), next + .5 * a * (next - tFall) / (1 - a), (next + tRaise) / 2, (f + next) / 2};
+        for (Game t : new Game[] {control, staging, fixedControl, fixedStaging}) setWages(t, four, set);
+        out.printf("   the cost of living %.6f, next month %.6f; F %.5f today, F' %.5f next month (the floor %.5f); passes %s target %.5f set %.5f; falls %s target %.5f set %.5f;"
+                        + " raised %s target %.5f set %.5f; between F and F' %s set %.5f%n",
+                living, livingNext, f, next, lm.cashMinimumWage(), passes, tPass, set[0], falls, tFall, set[1], raised, tRaise, set[2], gap, set[3]);
+        assertTrue("fixture: a staged floor between the targets next month, over the floor in force: the lowest two targets under it, the highest over it, the floor tied to prices",
+                tFall < next && tRaise < next && tPass > next && f > lm.cashMinimumWage() && lm.getFloorTie() == LabourMarket.FloorTie.PRICES && lm.isFloorBinding());
+        assertTrue("fixture: the month raises the cost of living (" + String.format("%.6f to %.6f", living, livingNext) + "), so the floor tied to prices is F' over F, the dial's reading, next month",
+                livingNext > living && next > f && PolicyPreview.floorMoves(f, next));
+
+        // The preview, read before the floor is set, as the page reads it: on a played copy and on a fixed one.
+        FloorView v = FloorView.of(staging, staged), fv = FloorView.of(fixedStaging, staged);
+        PolicyPreview.FloorHold hold = PolicyPreview.floorHoldAt(staging, staged), fhold = PolicyPreview.floorHoldAt(fixedStaging, staged);
+        double inForce = lm.getMinimumWage();
+        double[] today = new double[jobs.length], predThen = new double[jobs.length], predNow = new double[jobs.length], predBase = new double[jobs.length];
+        double[] predTarget = new double[jobs.length];
+        double[] fPredThen = new double[jobs.length], fPredNow = new double[jobs.length];
+        for (JobType j : jobs) {
+            int i = j.ordinal();
+            today[i] = lm.getWage(j);
+            predThen[i] = PolicyPreview.wageNextAt(staging, j, staged);
+            predNow[i] = PolicyPreview.wageNextAt(staging, j, inForce);
+            predBase[i] = lm.baseWage(j, livingNext);
+            predTarget[i] = lm.marketTarget(j, livingNext);
+            fPredThen[i] = PolicyPreview.wageNextAt(fixedStaging, j, staged);
+            fPredNow[i] = PolicyPreview.wageNextAt(fixedStaging, j, inForce);
+        }
+        java.util.List<String[]> rows = PolicyBench.floorRows(staging, staged);
+
+        // ---- on fixed figures: the floor set, the month's top, the market's month on the same posts ----
+        fixedStaging.setMinimumWage(staged);
+        quietly(() -> {
+            fixedStaging.strikeTheFloor();
+            fixedStaging.repriceLabour();
+            fixedControl.strikeTheFloor();
+            fixedControl.repriceLabour();
+        });
+        LabourMarket fs = fixedStaging.getLabourMarket(), fc = fixedControl.getLabourMarket();
+        double fFloor = fs.cashMinimumWage(), fFloorNow = fc.cashMinimumWage();
+        boolean fWages = true;
+        String fWrong = "";
+        double fGroup = 0, fPassing = 0, fFalling = 0;
+        for (JobType j : jobs) {
+            int i = j.ordinal();
+            if (!same(fPredThen[i], fs.getWage(j)) || !same(fPredNow[i], fc.getWage(j))) { fWages = false; fWrong = j.toString(); }
+            if (filled[i] <= 0) continue;
+            if (today[i] < fFloor) {
+                fGroup += filled[i];
+                if (!same(fs.getWage(j), fFloor)) fPassing += filled[i];
+            } else if (same(fs.getWage(j), fFloor) && fc.getWage(j) < fFloor) {
+                fFalling += filled[i];
+            }
+        }
+        assertTrue("on fixed figures: the month's top moves the cost of living where Game.costOfLivingNext() put it, exactly, at both floors",
+                fs.getCostOfLiving() == livingNext && fc.getCostOfLiving() == livingNext);
+        assertTrue("...the floor next month is the preview's at F and at the floor in force, F indexed to prices (REV-WGB1: the preview read today's cost of living)",
+                same(fv.floorNextThen(), fFloor) && same(fv.floorNextNow(), fFloorNow) && same(fFloor, next) && !same(fFloor, f));
+        assertTrue("...every job's wage next month, posts or none, is the preview's at each floor (PolicyPreview.wageNextAt())" + (fWages ? "" : ": not " + fWrong), fWages);
+        assertTrue("...the payroll next month is the month's own bill at each floor (FloorHold.billThen(), billNow())",
+                same(fhold.billThen(), billOf(filled, fs)) && same(fhold.billNow(), billOf(filled, fc)));
+        assertTrue("...today's group is everyone paid under F' today, those passing it on their own among them, and those falling to it are apart",
+                same(fhold.workers(), fGroup) && same(fhold.passing(), fPassing) && same(fhold.falling(), fFalling) && fFalling >= filled[falls.ordinal()] - 1e-9);
+        assertTrue("...the job paid between F and F' is in it (REV-WGB1: everyone paid $21.01 under a $21 floor indexed to $21.02 was left out)",
+                today[gap.ordinal()] < fFloor && today[gap.ordinal()] > f && fGroup >= filled[gap.ordinal()] - 1e-9);
+
+        // ---- each count with its own share on the card (REV-WGB1: the falling row read "0 · 30% → 30 · 30%") ----
+        String[] under = rowOf(rows, "Workers paid under the new floor today"), fall = rowOf(rows, "Kept at the floor as their wages fall");
+        assertTrue("the card's rows: the workers paid under the new floor today read 0, then their count with its own share",
+                under != null && "0".equals(under[1]) && (Money.people(hold.workers()) + " · " + Formats.INSTANCE.pct(hold.workers() / v.postsFilled())).equals(under[2]));
+        assertTrue("...and those kept at the floor as their wages fall read 0, then their count with its own share, not the group's",
+                fall != null && "0".equals(fall[1]) && (Money.people(hold.falling()) + " · " + Formats.INSTANCE.pct(hold.falling() / v.postsFilled())).equals(fall[2]));
+
+        // ---- the month played ----
+        staging.setMinimumWage(staged);
+        quietly(() -> {
+            control.simulateMonths(1);
+            staging.simulateMonths(1);
+        });
+        LabourMarket got = staging.getLabourMarket(), gotControl = control.getLabourMarket();
+        double floorThen = got.cashMinimumWage(), floorNow = gotControl.cashMinimumWage();
+        assertTrue("played: the cost of living next month is where Game.costOfLivingNext() put it, exactly, at both floors",
+                got.getCostOfLiving() == livingNext && gotControl.getCostOfLiving() == livingNext);
+        assertTrue("...and the floor next month the preview's, at F and at the floor in force", same(v.floorNextThen(), floorThen) && same(v.floorNextNow(), floorNow));
+        double worst = 0, worstNow = 0, drift = 0, billThen = 0, billNow = 0;
+        String worstAt = "", stepWrong = "";
+        boolean steps = true;
+        int bandsWrong = 0;
+        String bandsSaid = "";
+        double group = 0, passing = 0, falling = 0;
+        for (JobType j : jobs) {
+            int i = j.ordinal();
+            double then = got.getWage(j), now = gotControl.getWage(j);
+            // The month's wage is the step from today's wage toward the month's own target, at the floor the preview gave, its base the preview's.
+            if (!same(then, got.wageStep(today[i], got.marketTarget(j), v.floorNextThen())) || !same(now, gotControl.wageStep(today[i], gotControl.marketTarget(j), v.floorNextNow()))
+                    || !same(got.baseWage(j), predBase[i])) { steps = false; stepWrong = j.toString(); }
+            drift = Math.max(drift, apart(got.marketTarget(j), predTarget[i]));
+            if (apart(predThen[i], then) > worst) { worst = apart(predThen[i], then); worstAt = j.toString(); }
+            worstNow = Math.max(worstNow, apart(predNow[i], now));
+            billThen += filled[i] * then;
+            billNow += filled[i] * now;
+            if (filled[i] <= 0) continue;
+            boolean atFloor = same(then, floorThen), below = today[i] < floorThen;
+            String paid = below ? (atFloor ? "raised" : "passes") : (atFloor && now < then ? "falls" : "above");
+            boolean saidUnder = today[i] < v.floorNextThen(), saidAtFloor = same(predThen[i], v.floorNextThen());
+            String said = saidUnder ? (saidAtFloor ? "raised" : "passes") : (saidAtFloor && predNow[i] < predThen[i] ? "falls" : "above");
+            if (!paid.equals(said)) { bandsWrong++; bandsSaid = j + " paid " + paid + ", said " + said; }
+            if (below) group += filled[i];
+            if ("passes".equals(paid)) passing += filled[i];
+            if ("falls".equals(paid)) falling += filled[i];
+        }
+        out.printf("   played: the month's targets at most %.4f%% from the preview's (the refreshed multiples); the furthest wage next month at F %.4f%% from the month's (%s),"
+                + " at the floor in force %.4f%%%n", 100 * drift, 100 * worst, worst > 0 ? worstAt : "every job exact", 100 * worstNow);
+        assertTrue("...every job's wage, posts or none, is the step from today's wage toward the month's own target at the previewed floor, its base the preview's:"
+                + " the preview parts from the month only by the multiples the month refreshes" + (steps ? "" : " (not " + stepWrong + ")"), steps);
+        assertTrue("...so every job's wage next month at F and at the floor in force is the preview's within HOLD_TOLERANCE, posts or none",
+                worst <= HOLD_TOLERANCE && worstNow <= HOLD_TOLERANCE);
+        assertTrue("...every job is in the band the month put it in: under F' today and raised to it, under it and passing it, over it and falling to it, or above (" + bandsWrong + " not)",
+                bandsWrong == 0 && bandsSaid.isEmpty());
+        assertTrue("...the job with the highest target, paid under F' today, passed it on its own as the preview said",
+                got.getWage(passes) > floorThen && today[passes.ordinal()] < floorThen && predThen[passes.ordinal()] > v.floorNextThen());
+        assertTrue("...and is in today's group and in the line (REV-WGB1: it left both)",
+                same(hold.workers(), group) && same(hold.passing(), passing) && hold.passing() >= filled[passes.ordinal()] - 1e-9
+                        && v.anywayWords(Money::moneyFull) != null && v.anywayWords(Money::moneyFull).contains("rise past it next month on their own"));
+        String caveat = PolicyBench.floorCaveat();
+        assertTrue("...and the card's caveat says a wage under the floor is paid at least the floor, one rising past it on its own paid what the market pays"
+                        + " at either floor, counted apart (REV-WGB1, delta 3: it said every wage under it is paid the floor and gets the raise sooner)",
+                caveat.contains("is paid at least the floor from next month") && caveat.contains("rising past it next month on its own is paid what the market pays, at either floor")
+                        && caveat.contains("counted apart") && !caveat.contains("is paid the floor from next month"));
+        assertTrue("...the job with the lowest target, paid over F' today, was paid F' next month where the floor in force paid it less; not in today's group (REV-WGB1: it was counted as raised)",
+                same(got.getWage(falls), floorThen) && today[falls.ordinal()] > floorThen && gotControl.getWage(falls) < floorThen
+                        && same(hold.falling(), falling) && hold.falling() >= filled[falls.ordinal()] - 1e-9);
+        assertTrue("...the next lowest and the one paid between F and F', under F' today, were raised to F' or passed it, in today's group",
+                same(got.getWage(raised), floorThen) && today[raised.ordinal()] < floorThen && today[gap.ordinal()] < floorThen && got.getWage(gap) >= floorThen - 1e-12 * floorThen);
+        double moved = billThen - billNow, said = hold.billThen() - hold.billNow();
+        out.printf("   played: the payroll's move next month at today's posts filled: the preview %.4f, the two months %.4f (%.3f%% of the move)%n", said, moved, 100 * Math.abs(said - moved) / Math.abs(moved));
+        assertTrue("...the payroll next month at F and at the floor in force is the month's at today's posts filled within HOLD_TOLERANCE, and its move within HOLD_TOLERANCE of the move",
+                apart(hold.billThen(), billThen) <= HOLD_TOLERANCE && apart(hold.billNow(), billNow) <= HOLD_TOLERANCE && Math.abs(said - moved) <= HOLD_TOLERANCE * Math.abs(moved));
+
+        // The tie: copies tied to the average wage, the floor set at the average. The played city's floor is over 70% of its average, so first the floor
+        // in force is put at 40% of it and the smallest job whose target is under one and a half averages paid half the average: under the floor the tie
+        // strikes, where the floor raises it to 70% of the average, not to the average the dial is set to.
+        Game tied = pricedCopy(root), fixedTied = pricedCopy(root);
+        LabourMarket tm = tied.getLabourMarket();
+        double tLivingNext = tied.costOfLivingNext();
+        double average0 = tied.getPopulationManager().getAverageWage();
+        JobType cheap = null;
+        for (JobType j : filledJobs) {
+            if (tm.marketTarget(j, tLivingNext) < 1.5 * average0 && (cheap == null || filled[j.ordinal()] < filled[cheap.ordinal()])) cheap = j;
+        }
+        for (Game t : new Game[] {tied, fixedTied}) {
+            t.setMinimumWage(t.getLabourMarket().floorForCash(.4 * average0));
+            setWages(t, new JobType[] {cheap}, new double[] {.5 * average0});
+            t.setFloorTie(LabourMarket.FloorTie.AVERAGE_WAGE, LabourMarket.DEFAULT_TIE_SHARE);
+        }
+        double average = tied.getPopulationManager().getAverageWage(), atAverage = tm.floorForCash(average), atMore = tm.floorForCash(1.5 * average);
+        out.printf("   tied: %s (%.1f filled, target %.5f) paid %.5f, the floor in force %.5f%n", cheap, filled[cheap.ordinal()], tm.marketTarget(cheap, tLivingNext), tm.getWage(cheap), tm.cashMinimumWage());
+        assertTrue("fixture: that job is paid over the floor in force today and under 70% of the average, and the market alone keeps it under that next month",
+                tm.getWage(cheap) > tm.cashMinimumWage() && tm.getWage(cheap) < LabourMarket.MAX_TIE_SHARE * average
+                        && tm.wageStep(tm.getWage(cheap), tm.marketTarget(cheap, tLivingNext), Double.NEGATIVE_INFINITY) < LabourMarket.MAX_TIE_SHARE * average);
+        FloorView tv = FloorView.of(tied, atAverage), tvMore = FloorView.of(tied, atMore), ftv = FloorView.of(fixedTied, atAverage);
+        double[] tPred = new double[jobs.length], tToday = new double[jobs.length], ftPred = new double[jobs.length];
+        for (JobType j : jobs) {
+            tPred[j.ordinal()] = PolicyPreview.wageNextAt(tied, j, atAverage);
+            tToday[j.ordinal()] = tm.getWage(j);
+            ftPred[j.ordinal()] = PolicyPreview.wageNextAt(fixedTied, j, atAverage);
+        }
+        out.printf("   tied: the average %.5f, the dial set to it, the share it holds %.3f, the preview's floor next month %.5f%n", average, tm.tieShareSetAt(atAverage), tv.floorNextThen());
+        assertTrue("fixture: tied to the average wage, the floor set at the average wage, or at one and a half times it, holds the share at MAX_TIE_SHARE",
+                same(tm.tieShareSetAt(atAverage), LabourMarket.MAX_TIE_SHARE) && same(tm.tieShareSetAt(atMore), LabourMarket.MAX_TIE_SHARE) && same(tv.staged(), average));
+
+        // ---- two dials the tie holds at the same floor read the same (REV-WGB1: the page showed 100% and 150%, and a year apart) ----
+        assertTrue("the dial at the average and at one and a half averages hold the same floor, and read the same: the share (" + Formats.INSTANCE.pct(tv.stagedOverAverage())
+                        + ", not 100% or 150%), the floor, the floor next month, today's group, the payroll next month and in about a year, the city's own payroll",
+                same(tv.stagedOverAverage(), LabourMarket.MAX_TIE_SHARE) && tv.stagedOverAverage() == tvMore.stagedOverAverage() && tv.held() == tvMore.held()
+                        && tv.stagedOverGoing() == tvMore.stagedOverGoing() && tv.floorNextThen() == tvMore.floorNextThen() && tv.liftedNext() == tvMore.liftedNext()
+                        && tv.payrollNextThen() == tvMore.payrollNextThen() && tv.payrollThen() == tvMore.payrollThen() && tv.lifted() == tvMore.lifted()
+                        && PolicyPreview.cityPayrollAt(tied, atAverage) == PolicyPreview.cityPayrollAt(tied, atMore));
+        java.util.List<String[]> rowsAt = PolicyBench.floorRows(tied, atAverage), rowsMore = PolicyBench.floorRows(tied, atMore);
+        assertTrue("...and every row of the card reads the same at both (" + rowsAt.size() + " rows), the floor's at " + Money.moneyFull(tv.held()),
+                sameRows(rowsAt, rowsMore) && rowOf(rowsAt, "The floor, in today's money") != null && rowOf(rowsAt, "The floor, in today's money")[2].equals(Money.moneyFull(tv.held())));
+
+        // ---- the knob and its zone (REV-WGB1, delta 3): the floor the month will strike, never the dial's raw setting ----
+        PolicyBench.KnobView knobAt = PolicyBench.wageKnob(tied, atAverage), knobMore = PolicyBench.wageKnob(tied, atMore);
+        double binds = FloorView.NEVER_UNDER * tv.goingRate(), always = FloorView.ALWAYS_OVER * tv.goingRate();
+        // REV-WGB1: the zone's names by FloorView's one boundary (zoneOf(): equality in the glut), not a boundary of the check's own.
+        java.util.function.DoubleFunction<String> zoneAt = x -> switch (tv.zoneAt(x)) {
+            case NEVER -> "never binds";
+            case GLUT -> "binds in a glut";
+            case ALWAYS -> "binds when hands are short";
+        };
+        assertTrue("the wage line's zones are FloorView's: a floor exactly at the going rate binds in a glut, as FloorView.zoneOf(ALWAYS_OVER) says, a hair over it"
+                        + " binds when hands are short, a hair under where it starts to bind never binds (REV-WGB1: the line put the going rate itself in the last)",
+                FloorView.zoneOf(FloorView.ALWAYS_OVER) == FloorView.Zone.GLUT && "binds in a glut".equals(PolicyBench.wageZone(tied, always))
+                        && "binds when hands are short".equals(PolicyBench.wageZone(tied, Math.nextUp(always)))
+                        && "never binds".equals(PolicyBench.wageZone(tied, Math.nextDown(binds))) && "binds in a glut".equals(PolicyBench.wageZone(tied, Math.nextUp(binds))));
+        out.printf("   tied: the knob at %.5f (%s) at both dials; the raw settings %.5f (%s) and %.5f (%s); the going rate %.5f%n", knobAt.at(), knobAt.zone(),
+                tv.staged(), zoneAt.apply(tv.staged()), tvMore.staged(), zoneAt.apply(tvMore.staged()), tv.goingRate());
+        assertTrue("fixture: the two raw settings stand in other zones than the floor the month strikes, so a knob at the setting would be in the wrong zone",
+                !zoneAt.apply(tv.staged()).equals(zoneAt.apply(tv.held())) && !zoneAt.apply(tvMore.staged()).equals(zoneAt.apply(tv.held())));
+        assertTrue("the wage line's knob at both dials stands at the floor the month strikes (" + Money.moneyFull(tv.held()) + "), not at the dial's setting,"
+                        + " with the same words and in the zone that floor is in (" + zoneAt.apply(tv.held()) + ")",
+                knobAt.at() == tv.held() && knobMore.at() == tv.held() && knobAt.at() != tv.staged() && knobMore.at() != tvMore.staged()
+                        && knobAt.words().equals(knobMore.words()) && knobAt.words().equals("the floor " + Money.moneyFull(tv.held()) + " from next month")
+                        && knobAt.zone().equals(zoneAt.apply(tv.held())) && knobMore.zone().equals(knobAt.zone()));
+
+        // ---- the tie on fixed figures ----
+        fixedTied.setMinimumWage(atAverage);
+        quietly(() -> {
+            fixedTied.strikeTheFloor();
+            fixedTied.repriceLabour();
+        });
+        LabourMarket ftm = fixedTied.getLabourMarket();
+        boolean ftWages = true;
+        double ftGroup = 0;
+        for (JobType j : jobs) {
+            int i = j.ordinal();
+            ftWages &= same(ftPred[i], ftm.getWage(j));
+            if (filled[i] > 0 && tToday[i] < ftm.cashMinimumWage()) ftGroup += filled[i];
+        }
+        assertTrue("tied, on fixed figures: the month's top struck the floor at " + Formats.INSTANCE.pct(LabourMarket.MAX_TIE_SHARE) + " of the average before the wages walked,"
+                        + " where the preview put it, not at the average (REV-WGB1); every job's wage the preview's; today's group those paid under it (that job)",
+                same(ftv.floorNextThen(), ftm.cashMinimumWage()) && ftv.floorNextThen() < .8 * ftv.staged() && ftWages
+                        && same(ftv.liftedNext(), ftGroup) && same(ftGroup, filled[cheap.ordinal()]));
+
+        // ---- the tie played ----
+        tied.setMinimumWage(atAverage);
+
+        // The dial at the average applied, one and a half averages staged before the month (REV-WGB1, delta 3): both strike 70% of the average, so the
+        // card says unchanged, not "Workers paid under the new floor today: 0" while that job is still paid under it; the knob reads the same staged or not.
+        // Applied at the average, nothing staged, before the month (REV-WGB1, delta 4): the floor as set and the floor the month strikes print apart, so
+        // each figure names its date, "set" or "from next month", and the count's words say whom it counts: those paid up to 2% over the setting, or less.
+        FloorView setNow = FloorView.of(tied, tm.getMinimumWage());
+        PolicyBench.FloorFigures dated = PolicyBench.floorFigures(tied, tm.getMinimumWage());
+        String setWords = Money.moneyFull(setNow.floor()), nextWords = Money.moneyFull(setNow.heldNow());
+        String nextZone = switch (setNow.heldNowZone()) {
+            case NEVER -> "never binds";
+            case GLUT -> "binds in a glut";
+            case ALWAYS -> "binds when hands are short";
+        };
+        out.printf("   tied, applied: %s | %s | %s | %s | %s | %s | %s; %s; that job counted %s%n", dated.floor(), dated.floorCaption(), dated.going(), dated.goingCaption(),
+                dated.averageHead(), dated.dialHead(), dated.knob(), setNow.holdsWords(Money::moneyFull), tm.isPaidTheFloor(cheap));
+        assertTrue("applied at the average and nothing staged, each floor figure names its date: THE FLOOR " + setWords + " set, " + nextWords + " from next month; the share of the"
+                        + " going rate set, next month's with its zone; the average's head; the dial card's head; the knob",
+                !setWords.equals(nextWords) && dated.floor().equals(setWords + " set") && dated.floorCaption().equals("a month · " + nextWords + " from next month")
+                        && dated.going().equals(Formats.INSTANCE.pct(setNow.floorOverGoing()) + " set")
+                        && dated.goingCaption().equals(Formats.INSTANCE.pct(setNow.heldNowOverGoing()) + " from next month: " + nextZone)
+                        && dated.averageHead().equals("AGAINST THE AVERAGE WAGE · " + Formats.INSTANCE.pct(setNow.floorOverAverage()) + " set · "
+                                + Formats.INSTANCE.pct(setNow.heldNowOverAverage()) + " from next month")
+                        && dated.dialHead().equals(setWords + " a month set · " + nextWords + " from next month") && dated.knob().equals("the floor " + nextWords + " from next month"));
+        assertTrue("fixture: that job, paid half the average, is counted as paid the floor though it is paid neither the setting nor next month's floor",
+                tm.isPaidTheFloor(cheap) && tm.getWage(cheap) < setNow.heldNow() && setNow.paidTotal() >= filled[cheap.ordinal()] - 1e-9);
+        assertTrue("...and the words under the knob and the count's caption count exactly whom paidTotal() counts, those " + FloorView.PAID_LIMIT + ", "
+                        + Money.moneyFull(setNow.paidUpTo()) + " a month or less, never 'paid the floor itself' or 'paid it'",
+                setNow.paidUpTo() == tm.cashMinimumWage() * (1 + LabourMarket.PINNED_TOLERANCE) && setNow.holdsWords(Money::moneyFull).equals(
+                        Math.round(setNow.paidTotal()) < 1 ? "Nobody is " + FloorView.PAID_LIMIT + ": unskilled work goes for " + Money.moneyFull(setNow.unskilledWage()) + "."
+                                : Formats.INSTANCE.count(Math.round(setNow.paidTotal())) + (Math.round(setNow.paidTotal()) == 1 ? " worker is " : " workers are ")
+                                        + FloorView.PAID_LIMIT + ": " + Money.moneyFull(setNow.paidUpTo()) + " a month or less.")
+                        && dated.paidCaption().contains(Money.moneyFull(setNow.paidUpTo()) + " a month or less") == (Math.round(setNow.paidTotal()) >= 1));
+
+        // REV-WGB1, delta 5: whether a figure names its date is decided on all the page prints of the two floors, money, shares and zone, never on
+        // rounded dollars alone ($28.38 set and $28.10 struck both print $28, but 101% and 100% of a $28.10 going rate, two zones apart).
+        double going = setNow.goingRate(), bindsAt = FloorView.NEVER_UNDER * going, hair = 1e-9;   // a billionth either side: the boundary in cash is the share's, not a product rounded either way
+        assertTrue("a floor a hair over the going rate and one a hair under it print the same money and share, and still name their dates: two zones;"
+                        + " so do two a hair either side of where the floor starts to bind",
+                Money.moneyFull(going * (1 + hair)).equals(Money.moneyFull(going)) && Formats.INSTANCE.pct(setNow.overGoing(going * (1 + hair))).equals(Formats.INSTANCE.pct(1.0))
+                        && setNow.zoneAt(going * (1 + hair)) != setNow.zoneAt(going * (1 - hair)) && PolicyBench.datesDiffer(tied, going * (1 + hair), going * (1 - hair))
+                        && setNow.zoneAt(bindsAt * (1 - hair)) != setNow.zoneAt(bindsAt * (1 + hair)) && PolicyBench.datesDiffer(tied, bindsAt * (1 - hair), bindsAt * (1 + hair)));
+        double[] shareOnly = null, sameAll = null;
+        for (int k = 0; k < 35_000 && (shareOnly == null || sameAll == null); k++) {
+            double lo = (.3 + k * 1e-5) * going, c = lo + 1e-5 * going;
+            boolean sameMoney = Money.moneyFull(lo).equals(Money.moneyFull(c)), sameZone = setNow.zoneAt(lo) == setNow.zoneAt(c);
+            boolean sameShares = Formats.INSTANCE.pct(setNow.overGoing(lo)).equals(Formats.INSTANCE.pct(setNow.overGoing(c)))
+                    && Formats.INSTANCE.pct(setNow.overAverage(lo)).equals(Formats.INSTANCE.pct(setNow.overAverage(c)));
+            if (sameMoney && sameZone && !sameShares && shareOnly == null) shareOnly = new double[] {lo, c};
+            boolean clear = true;   // nowhere near a rounding edge, in dollars or in either share
+            for (double x : new double[] {lo, c})
+                for (double r : new double[] {x * 1000, 100 * setNow.overGoing(x), 100 * setNow.overAverage(x)}) clear &= Math.abs(r - Math.floor(r) - .5) > .1;
+            if (sameMoney && sameZone && sameShares && clear && sameAll == null) sameAll = new double[] {lo, c};
+        }
+        double[] so = shareOnly, sa = sameAll;
+        out.printf("   the date rule: %s%n", so == null ? "no share-only pair" : Money.moneyFull(so[0]) + " " + Formats.INSTANCE.pct(setNow.overGoing(so[0])) + " / "
+                + Formats.INSTANCE.pct(setNow.overAverage(so[0])) + " against " + Money.moneyFull(so[1]) + " " + Formats.INSTANCE.pct(setNow.overGoing(so[1])) + " / "
+                + Formats.INSTANCE.pct(setNow.overAverage(so[1])));
+        assertTrue("two floors that print the same money in the same zone but a different share name their dates, and two that print the same everywhere do not",
+                so != null && sa != null && PolicyBench.datesDiffer(tied, so[1], so[0]) && !PolicyBench.datesDiffer(tied, sa[1], sa[0])
+                        && !PolicyBench.datesDiffer(tied, so[0], so[0]));
+
+        FloorView kept = FloorView.of(tied, atMore);
+        java.util.List<String[]> keptRows = PolicyBench.floorRows(tied, atMore);
+        String[] keptUnder = rowOf(keptRows, "Workers paid under the floor");
+        PolicyBench.KnobView keptKnob = PolicyBench.wageKnob(tied, atMore), inForceKnob = PolicyBench.wageKnob(tied, tm.getMinimumWage());
+        assertTrue("fixture: applied at the average, the floor in force reads the average today, and that job is paid under the floor the month strikes",
+                same(tm.cashMinimumWage(), average) && tm.getWage(cheap) < kept.floorNextNow());
+        assertTrue("applied at the average and staged at one and a half averages, both settings strike the same floor next month (" + Money.moneyFull(kept.floorNextThen())
+                        + "), and the card says those paid under it are unchanged, with no count, no pay row and no falling row",
+                kept.nextUnchanged() && kept.floorNextThen() == kept.floorNextNow() && keptUnder != null && "unchanged".equals(keptUnder[2])
+                        && rowOf(keptRows, "Workers paid under the new floor today") == null && rowOf(keptRows, "Workers paid less next month") == null
+                        && rowOf(keptRows, "Their pay next month") == null && rowOf(keptRows, "Kept at the floor as their wages fall") == null);
+        assertTrue("...and the knob stands at that floor staged and unstaged (" + Money.moneyFull(kept.held()) + "), not at the average the floor in force reads today",
+                keptKnob.at() == kept.held() && inForceKnob.at() == kept.heldNow() && keptKnob.at() == inForceKnob.at() && keptKnob.zone().equals(inForceKnob.zone())
+                        && inForceKnob.at() < .8 * tm.cashMinimumWage());
+        quietly(() -> tied.simulateMonths(1));
+        double struck = tm.cashMinimumWage();
+        assertTrue("tied, played: the month struck the floor where the preview put it, at " + Formats.INSTANCE.pct(LabourMarket.MAX_TIE_SHARE) + " of the average (REV-WGB1)",
+                same(tv.floorNextThen(), struck) && same(tv.floorNextThen(), LabourMarket.MAX_TIE_SHARE * average) && tv.floorNextThen() < .8 * tv.staged());
+        assertTrue("...and the line under the floor says so",
+                ("Tied to the average wage, the floor can be at most " + Formats.INSTANCE.pct(LabourMarket.MAX_TIE_SHARE) + " of it: " + Money.moneyFull(tv.floorNextThen())
+                        + " from next month.").equals(tv.tieWords(Money::moneyFull)));
+        double tWorst = 0, tGroup = 0, tPaid = 0;
+        boolean tSteps = true;
+        for (JobType j : jobs) {
+            int i = j.ordinal();
+            double then = tm.getWage(j);
+            tSteps &= same(then, tm.wageStep(tToday[i], tm.marketTarget(j), tv.floorNextThen()));
+            tWorst = Math.max(tWorst, apart(tPred[i], then));
+            if (filled[i] > 0 && tToday[i] < struck) {
+                tGroup += filled[i];
+                tPaid += filled[i] * then;
+            }
+        }
+        out.printf("   tied, played: the furthest wage next month %.4f%% from the month's%n", 100 * tWorst);
+        assertTrue("...every job's wage the step toward the month's own target at the previewed floor, so within HOLD_TOLERANCE of the preview, posts or none;"
+                        + " today's group is those paid under the struck floor (that job), paid it",
+                tSteps && tWorst <= HOLD_TOLERANCE && tGroup > 0 && same(tv.liftedNext(), tGroup) && same(tGroup, filled[cheap.ordinal()])
+                        && same(tv.liftedPayNext() * tv.liftedNext(), tPaid) && same(tv.liftedPayNext(), tv.floorNextThen()));
     }
 
     /* ============================ 8. THE FUND'S WITHDRAWAL (0.7.48) ============================ */

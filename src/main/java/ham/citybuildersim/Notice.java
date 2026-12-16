@@ -44,6 +44,30 @@ public class Notice implements Cloneable {
     private int read;
     private int resolved;
 
+    /** Immutable subject of a disk-pair warning; absent in notices written by older builds. */
+    private SaveContext saveContext;
+
+    /** A repair belongs to one actual destination and founding city, independently of a fork's timeline. */
+    record SaveContext(String target, String cityId) {
+        static SaveContext of(java.nio.file.Path target, String cityId) {
+            return new SaveContext(target.toAbsolutePath().normalize().toString(), cityId);
+        }
+    }
+
+    SaveContext saveContext() { return saveContext; }
+
+    /** Unknown old autosave subjects concern slot zero; an unknown saved-history subject remains conservative. */
+    boolean concernsSave(SaveContext context, int slot) {
+        if (saveContext != null) return saveContext.equals(context);
+        return getKey().equals("saved-history") || slot == GameFiles.AUTOSAVE_SLOT;
+    }
+
+    /** Unknown saved-history origins cannot be settled by a proof about a known different subject. */
+    boolean repairedBy(SaveContext context, int slot) {
+        return saveContext != null ? saveContext.equals(context)
+                : context == null || slot == GameFiles.AUTOSAVE_SLOT && !getKey().equals("saved-history");
+    }
+
     /** Gson needs it. */
     Notice() { }
 
@@ -52,6 +76,11 @@ public class Notice implements Cloneable {
         this.title = title;
         this.body = new ArrayList<>(body);
         this.raised = month;
+    }
+
+    Notice(String key, String title, List<String> body, int month, SaveContext context) {
+        this(key, title, body, month);
+        saveContext = context;
     }
 
     /**

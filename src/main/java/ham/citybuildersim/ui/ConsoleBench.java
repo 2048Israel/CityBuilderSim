@@ -333,7 +333,7 @@ public final class ConsoleBench {
                 checks.that("a door's words pushed " + (int) BottomConsole.PAD + " px down onto the foot are found past the inset, and found clean again",
                         bench.read(() -> pushed(console(bench), "Borrow", BottomConsole.PAD)));
                 checks.that("a caption pushed " + (int) BottomConsole.PAD + " px up into the crown's edge is found past the inset, and found clean again",
-                        bench.read(() -> pushed(console(bench), "THE ADVICE", -BottomConsole.PAD)));
+                        bench.read(() -> pushed(console(bench), "ADVICE", -BottomConsole.PAD)));
             }
             click(bench, () -> console(bench).knob);
             clean(bench, checks, width + ", folded");
@@ -979,7 +979,10 @@ public final class ConsoleBench {
                 return new Node[]{logWord(pane, "in 4 months"), logWord(pane, title), logWord(pane, "in 5 months"), logWord(pane, next)};
             });
             bench.read(() -> {
-                double px = Frame.scrollPx(pane) + wordTop(reading[0]) - wordTop(pane.lookup(".viewport")) - 2;
+                // The target is two scene pixels in from the edge. Scroll travel is in the pane's units.
+                double edge = wordTop(pane.lookup(".viewport")) + 2;
+                double px = Frame.scrollPx(pane) + pane.sceneToLocal(0, wordTop(reading[0])).getY()
+                        - pane.sceneToLocal(0, edge).getY();
                 pane.setVvalue(pane.getVmin() + px / Frame.run(pane) * (pane.getVmax() - pane.getVmin()));
                 return null;
             });
@@ -1461,7 +1464,7 @@ public final class ConsoleBench {
                 press(bench, () -> console(bench).card, "Buy back");
                 checks.that("Buy back on the debt-card piece selects that exact paper over the map", "ground".equals(bench.mode())
                         && bench.read(() -> bench.ui().financesScreen.closing == paper && console(bench).showingCard()
-                                && bench.ui().financesScreen.closeFaceText.isBlank() && bench.ui().financesScreen.closeMaxText.isBlank()));
+                                && bench.ui().financesScreen.closeFace.text().isBlank() && bench.ui().financesScreen.closeMaxText.isBlank()));
                 pressNamed(bench, () -> console(bench).card, BottomConsole.CLOSE);
                 checks.that("closing the buyback leaves the map on show", "ground".equals(bench.mode()) && !bench.read(() -> console(bench).showingCard()));
             }

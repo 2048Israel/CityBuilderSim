@@ -37,6 +37,16 @@ public class DataSave implements Cloneable {
     private String gameVersion;
     private int saveFormat;
     private long savedAt;
+    /** The city/history write this snapshot belongs to (SAVE1); absent in legacy files. */
+    private String savePairToken;
+    /** Stable identity of the founded city, independent of a save job or destination slot. */
+    private String cityId;
+    /** The active branch; absent legacy values use the founded identity. */
+    private String timelineId;
+    private java.util.Map<String, Integer> timelineAncestors;
+    private SavedTimeline.Origin historyOrigin;
+    /** Shared only by snapshots of one live game; a real load always installs a new session. */
+    private transient SavedTimeline.Session writeSession;
 
     /*
      * THE FOUNDING RECORD (0.7.10): the city's name, its money's five names
@@ -663,6 +673,11 @@ public class DataSave implements Cloneable {
     //settings
     private boolean reports = true;
     private boolean graphs = true;
+    /** Whether the moneys reform themselves (CUR1, Settings); null, a save from before it, is on. */
+    private Boolean moneysReform;
+
+    public void setMoneysReform(boolean on) { this.moneysReform = on; }
+    public Boolean getMoneysReform()        { return moneysReform; }
 
     /*
      * THE RECORDING'S SWITCH AND ID (TR1, 2026-10-31).
@@ -982,6 +997,93 @@ public class DataSave implements Cloneable {
     public String getGameVersion() { return gameVersion; }
     public int getSaveFormat()     { return saveFormat; }
     public long getSavedAt()       { return savedAt; }
+    public String getSavePairToken() { return savePairToken; }
+    void setSavePairToken(String token) { savePairToken = token; }
+    public String getCityId() { return cityId; }
+    void setCityId(String id) { cityId = id; }
+    String getTimelineId() { return timelineId; }
+    java.util.Map<String, Integer> getTimelineAncestors() { return timelineAncestors == null ? java.util.Map.of() : timelineAncestors; }
+    void setTimeline(String id, java.util.Map<String, Integer> ancestors) {
+        timelineId = id;
+        timelineAncestors = ancestors == null || ancestors.isEmpty() ? null
+                : java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(ancestors));
+    }
+    SavedTimeline.Origin getHistoryOrigin() { return historyOrigin; }
+    void setHistoryOrigin(SavedTimeline.Origin origin) { historyOrigin = origin; }
+    SavedTimeline.Session writeSession() {
+        if (writeSession == null) writeSession = new SavedTimeline.Session(this, null, false);
+        return writeSession;
+    }
+    void beginLoadedSession(String cityHash) { writeSession = new SavedTimeline.Session(this, cityHash, true); }
+    void beginLoadedSession(String cityHash, java.nio.file.Path authority) {
+        beginLoadedSession(cityHash, authority, false);
+    }
+    void beginLoadedSession(String cityHash, java.nio.file.Path authority, boolean historyRepairFork) {
+        writeSession = new SavedTimeline.Session(this, cityHash, true, historyRepairFork);
+        writeSession.authority(authority, null);
+    }
+    void loadedRecordingAuthority(java.nio.file.Path folder) {
+        java.nio.file.Path physical = SavePaths.canonical(folder);
+        writeSession().authority(physical.getParent().getParent(), physical);
+    }
+    void projectWriteSession(HistorySave history) { if (writeSession != null) writeSession.project(this, history); }
+
+    /** Full interpreted old-schema sources travel with a deferred first write, including a Save As destination. */
+    private transient java.util.List<SavedHistory.Reference> interpretedHistorySources = java.util.List.of();
+
+    java.util.List<SavedHistory.Reference> interpretedHistorySources() {
+        return interpretedHistorySources == null ? java.util.List.of() : interpretedHistorySources;
+    }
+
+    void setInterpretedHistorySources(java.util.List<SavedHistory.Reference> sources) {
+        interpretedHistorySources = java.util.List.copyOf(sources);
+    }
+
+    /**
+     * Raw immutable founding fields, before getFounding's mutable legacy defaults are applied.
+     * Two legacy cities with identical tuples cannot be distinguished: those saves recorded no separate identity.
+     */
+    String legacyCityId() {
+        if (cityId != null) return cityId;
+        return legacyCityId(new Object[]{cityName, currencyName, currencyPlural, currencyCode,
+                currencySymbol, currencyQualified, currencySignAfter, foundingCash, foundingReserveUsd,
+                worldSeed, worldKind, earthLat, earthLon, earthData, worldPath, pathSeed, foundedUnfitted});
+    }
+
+    /** The same raw founding projection is available to streaming recording metadata, without rebuilding a city. */
+    static String legacyCityId(Object[] founding) {
+        try {
+            var bytes = new java.io.ByteArrayOutputStream();
+            try (var tuple = new java.io.DataOutputStream(bytes)) {
+                tuple.writeUTF("Civic Ledger legacy founding identity v1");
+                for (Object value : founding) {
+                    if (value == null) tuple.writeByte(0);
+                    else if (value instanceof String text) {
+                        tuple.writeByte(1);
+                        byte[] utf8 = text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                        tuple.writeInt(utf8.length); tuple.write(utf8);
+                    } else if (value instanceof Boolean flag) { tuple.writeByte(2); tuple.writeBoolean(flag); }
+                    else if (value instanceof Long integer) { tuple.writeByte(3); tuple.writeLong(integer); }
+                    else if (value instanceof Double number) { tuple.writeByte(4); tuple.writeLong(Double.doubleToRawLongBits(number)); }
+                    else throw new IllegalStateException("Unknown legacy founding field");
+                }
+            }
+            return "legacy-v1-" + java.util.HexFormat.of().formatHex(
+                    java.security.MessageDigest.getInstance("SHA-256").digest(bytes.toByteArray()));
+        } catch (java.io.IOException | java.security.NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException(impossible);
+        }
+    }
+
+    /** Only failures about this original disk pair can veto honest legacy adoption. */
+    boolean hasRecordedSaveFailure(java.nio.file.Path target, int slot) {
+        if (notices == null) return false;
+        Notice.SaveContext context = Notice.SaveContext.of(target, cityId == null ? legacyCityId() : cityId);
+        for (Notice notice : notices) if (notice != null && !notice.isResolved()
+                && java.util.Set.of("autosave", "autosave-attempt", "saved-history").contains(notice.getKey())
+                && notice.concernsSave(context, slot)) return true;
+        return false;
+    }
 
     public void setHouseholdSavings(double value)  { this.householdSavings = value; }
     public double getHouseholdSavings()            { return householdSavings; }
@@ -1133,26 +1235,41 @@ public class DataSave implements Cloneable {
      * save untouched.
      */
     public GameFiles.Result saveGame(GameFiles files, int slot) {
+        return saveGame(files, slot, null);
+    }
+
+    GameFiles.Result saveGame(GameFiles files, int slot, java.util.function.Consumer<String> stage) {
+        return saveGame(files, slot, stage, null);
+    }
+
+    GameFiles.Result saveGame(GameFiles files, int slot, java.util.function.Consumer<String> stage,
+                             SavedGenerations.Publication publication) {
+        return files.withWriteLock(files.saveFile(slot), () -> saveGameLocked(files, slot, stage, publication));
+    }
+
+    private GameFiles.Result saveGameLocked(GameFiles files, int slot, java.util.function.Consumer<String> stage,
+                                            SavedGenerations.Publication publication) {
 
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
         RuntimeException[] unwritable = new RuntimeException[1];
 
-        GameFiles.Result written = files.write(files.saveFile(slot), out -> {
+        GameFiles.Result written = files.writeCity(slot, this, stage, out -> {
             try {
                 gson.toJson(this, out);
             } catch (com.google.gson.JsonIOException e) {
                 // Gson wraps the Writer's IOException: that is the disk's failure,
                 // not the city's numbers.
                 if (e.getCause() instanceof java.io.IOException io) throw io;
+                unwritable[0] = e;
                 throw e;
             } catch (RuntimeException e) {
                 unwritable[0] = e;
                 throw e;
             }
-        });
+        }, publication);
 
         if (unwritable[0] != null) {
-            return GameFiles.Result.failed(files.saveFile(slot),
+            return GameFiles.Result.refused(files.saveFile(slot),
                     "the city's numbers cannot be written down"
                     + describeUnwritable()
                     + " (" + unwritable[0].getClass().getSimpleName() + ")");
@@ -2326,6 +2443,16 @@ public class DataSave implements Cloneable {
     public double[] getDenomination()           { return denomination; }
 
     /**
+     * The zeros each foreign money has dropped since the founding (CUR1,
+     * MoneyReform): carried, because a rate cannot say what unit it is shown
+     * in. Absent (null), a save from before it, is a world in founding units.
+     */
+    private java.util.Map<String, Integer> moneyZeros;
+
+    public void setMoneyZeros(java.util.Map<String, Integer> zeros) { this.moneyZeros = zeros; }
+    public java.util.Map<String, Integer> getMoneyZeros()           { return moneyZeros; }
+
+    /**
      * The policy rate. A decision, not a derivation - so it has to be carried.
      *
      * BOXED SINCE 0.7.0, so that absent and zero are different answers. It was
@@ -2643,6 +2770,17 @@ public class DataSave implements Cloneable {
     public double getCaptiveShare()         { return captiveShare; }
     public void setFuelPerJourney(double v) { this.fuelPerJourney = v; }
     public double getFuelPerJourney()       { return fuelPerJourney; }
+
+    /**
+     * The fare dial the network was last told (REV-CUR1 12), in today's unit: an edit since
+     * the press is the player's policy, which reaches the riders at the month's 6d, so a
+     * reloaded city's riders read the dial the live city's read. Null, a save from before
+     * it, is told the policy's dial, as before.
+     */
+    private Double appliedFare;
+
+    public void setAppliedFare(Double v) { this.appliedFare = v; }
+    public Double getAppliedFare()       { return appliedFare; }
 
     /**
      * ...and the drivers' fuel as 6d drew it (0.7.62, batch K): the bill, the
@@ -3190,6 +3328,11 @@ public class DataSave implements Cloneable {
     private double[] householdStatement;
     public void setHouseholdStatement(double[] v){ this.householdStatement = v; }
     public double[] getHouseholdStatement(){ return householdStatement; }
+
+    /** Older saves have the household totals but no transaction journal. */
+    private HouseholdJournal householdJournal;
+    public void setHouseholdJournal(HouseholdJournal value) { householdJournal = value; }
+    public HouseholdJournal getHouseholdJournal() { return householdJournal; }
 
     public void setBuilds(java.util.List<BuildLog.Entry> entries) {
         // UP1: copies - an Entry's quantity grows when the same building completes again in its month.

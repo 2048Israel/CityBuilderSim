@@ -1,6 +1,6 @@
 # CentralBankScreen.java - 1,311 lines · 83 methods · 13 constants · interface
 
-`ham/citybuildersim/ui/CentralBankScreen.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/CentralBankScreen.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > The central bank's pages in the Bank tab: six figures at the top of each - its money, its equity, its month, the rate, inflation
 > and trust - and under them the Overview (UX22, mockup 12: inflation against the target on one scale with the policy rate, which is
@@ -28,7 +28,7 @@
 
 **Uses:** [Palette](Palette.md) (152), [Kept](Kept.md) (98), [CentralBankStatements](CentralBankStatements.md) (49), [CentralBank](CentralBank.md) (47), [PanelPieces](PanelPieces.md) (47), [Danger](Danger.md) (36), [Icons](Icons.md) (31), [CentralDials](CentralDials.md) (25), [DebtManager](DebtManager.md) (25), [SectorStatements](SectorStatements.md) (17), [StatementView](StatementView.md) (16), [FinancesScreen](FinancesScreen.md) (12), [BankScreen](BankScreen.md) (9), [Expectations](Expectations.md) (9), [PolicyScreen](PolicyScreen.md) (9), [Pieces](Pieces.md) (6), [Formats](Formats.md) (6), [PriceIndex](PriceIndex.md) (5), [SectorScreen](SectorScreen.md) (5), [CityCalendar](CityCalendar.md) (4), [TimeChart](TimeChart.md) (4), [HistorySave](HistorySave.md) (3), [UserInterface](UserInterface.md) (2), [Game](Game.md) (2), [HistoryScreen](HistoryScreen.md) (2)
 
-**Used by (14):** [BankPanel](BankPanel.md), [BankScreen](BankScreen.md), [CentralDials](CentralDials.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md), [GovernmentScreen](GovernmentScreen.md), [KeptBench](KeptBench.md), [MoneyBench](MoneyBench.md), [PagePictures](PagePictures.md), [PolicyScreen](PolicyScreen.md), [SectorScreen](SectorScreen.md), [SummaryScreen](SummaryScreen.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md)
+**Used by (15):** [BankPanel](BankPanel.md), [BankScreen](BankScreen.md), [BorrowBench](BorrowBench.md), [CentralDials](CentralDials.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md), [GovernmentScreen](GovernmentScreen.md), [KeptBench](KeptBench.md), [MoneyBench](MoneyBench.md), [PagePictures](PagePictures.md), [PolicyScreen](PolicyScreen.md), [SectorScreen](SectorScreen.md), [SummaryScreen](SummaryScreen.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md)
 
 ## Sections
 

@@ -3,6 +3,7 @@ package ham.citybuildersim;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Everything the city has had to say for itself, newest first.
@@ -71,6 +72,9 @@ public class Inbox {
 
         int month = game.getMonth();
 
+        // An action refused under a reform (moneyRefused()) is told for the month it was pressed in.
+        take(game, month, MONEY_REFUSED, false, "", List.of());
+
         take(game, month, "shedding",
                 game.isConstructionShedding(),
                 "Your builders are being laid off",
@@ -108,12 +112,17 @@ public class Inbox {
                 "The bank failed, and the city took it over",
                 resolvedBody(game, resolved));
 
+        // The moneys reformed themselves at the shared date (CUR1): what
+        // dropped, read once and kept like any settled notice; no choice.
+        MoneyReform.Reform reformed = game.getMoneyReform().getLast();
+        take(game, month, "moneys-reformed",
+                reformed != null && reformed.date() && reformed.month() == month,
+                "Every money was reformed",
+                reformBody(game, reformed));
+
         // ...and a standing bank on its capital plan asks for preferred: the
         // popup Jerus asked for, answered on the Bank tab.
-        take(game, month, "preferred",
-                game.isPreferredOfferPending(),
-                "The bank asks the city to buy its preferred shares",
-                preferredBody(game));
+        takePreferred(game, month);
 
         // The rollover's sale that came up short at its cap (CD2): the maturity is
         // paid in full all the same, from the cash and the central bank's advances.
@@ -218,7 +227,127 @@ public class Inbox {
 
         takeWealth(game, month);
 
+        // ...a load's letter on cancelled warrants (REV-FWR1 6) stands its month, then joins the settled ones.
+        take(game, month, REPAIRED_AT_LOAD, false, "", List.of());
+
         cull(month);
+    }
+
+    /** The key of the letter a load writes when it puts right what an older version's save carried (repairedAtLoad()). */
+    public static final String REPAIRED_AT_LOAD = "repaired-at-load";
+
+    /**
+     * WHAT THE LOAD PUT RIGHT (REV-FWR1 6; delta 3 6; delta 5 1): a city
+     * saved by an older version held warrants on the bank past
+     * Bank.WARRANT_MAX_SHARE of its shares, which the load cut back
+     * (Bank.repairWarrants()), or a transfer from the fund the load reduced
+     * because the save did not record the fund's value when it was calculated
+     * (TreasuryFund.capPendingTransfer()), or both. The player hears it here,
+     * in plain words, not only in the log, and only what happened: what was
+     * reduced, from what to what, and on what figures - never that the new
+     * amount is the most the fund could have owed, which an older save cannot
+     * tell. The letter stands the month it was loaded in and then settles
+     * (takeMonth()).
+     *
+     * @param cancelled the warrant shares cut, `left` those still out, `shares` the bank's in issue, `worth` what those left are worth to the city
+     * @param transfer  {due, due', toRaise, toRaise', the line, the base it was worked on, what the month paid} as the load cut them, or null
+     */
+    public void repairedAtLoad(int month, double cancelled, double left, double shares, double worth, double[] transfer) {
+        boolean warrants = cancelled > 0;
+        if (!warrants && transfer == null) return;
+        StringBuilder text = new StringBuilder("This city was saved by an older version of the game");
+        if (warrants) {
+            text.append(String.format(", which gave the city warrants on more of the bank's shares than the rules allow. Warrants may"
+                    + " cover at most %.0f%% of the bank's shares, and it has %s. So %s warrant shares were cancelled. ",
+                    Bank.WARRANT_MAX_SHARE * 100, shareCount(shares), shareCount(cancelled)));
+            text.append(left > 0 ? String.format("The city keeps warrants on %s shares, worth %s.", shareCount(left), money(worth))
+                    : "The city has no warrants left.");
+        }
+        if (transfer != null) {
+            if (!warrants) text.append(", which could strike the fund's transfer to the treasury on warrants valued at more than the bank was worth.");
+            text.append(" The old save did not record the fund's value when the transfer was calculated.");
+            // ...what was reduced, from what to what, and the figures the new amount was worked on (REV-FWR1 delta 5 1).
+            double share = Math.max(TreasuryFund.MAX_WITHDRAWAL_STEPS * TreasuryFund.WITHDRAWAL_STEP, TreasuryFund.IDLE_TRANSFER_SHARE);
+            double base = transfer[5], paid = transfer[6];
+            if (transfer[0] > transfer[1]) {
+                if (transfer[1] > transfer[4]) {
+                    text.append(String.format(" We reduced the amount due from %s to %s, what the fund had already paid.",
+                            money(transfer[0]), money(transfer[1])));
+                } else {
+                    text.append(String.format(" We reduced the amount due from %s to %s, %.0f%% of %s, the withdrawal dial's highest"
+                            + " setting.", money(transfer[0]), money(transfer[1]), share * 100, money(base)));
+                    text.append(paid > 0
+                            ? String.format(" We used the %s held at load plus the %s already paid.", money(Math.max(0, base - paid)), money(paid))
+                            : String.format(" We used the %s held at load.", money(base)));
+                }
+            }
+            // ...and the unpaid amount the month carries (toRaise), as the next month treats it (REV-FWR1 delta 6): the fund offered its
+            // shares and bonds for it in the month saved, so their proceeds are in its cash; the next month pays as much of the carry
+            // as that cash allows, first, and clears what is left (TreasuryFund.payTransfer()).
+            if (transfer[2] > transfer[3]) {
+                text.append(transfer[3] > 0
+                        ? String.format(" We reduced the unpaid amount carried into next month from %s to %s. The fund will pay as much of"
+                        + " that amount as its available cash allows.", money(transfer[2]), money(transfer[3]))
+                        : " No unpaid amount carries over.");
+            }
+            text.append(" What the fund already paid this month stands.");
+        }
+        String title = warrants ? "Warrants on the bank cancelled" : "The fund's transfer reduced";
+        List<String> body = wrapped(text.toString(), BODY_COLUMNS);
+        Notice live = live(REPAIRED_AT_LOAD);
+        if (live != null) live.refresh(title, body);
+        else notices.add(new Notice(REPAIRED_AT_LOAD, title, body, month));
+    }
+
+    /**
+     * A count of shares as a letter prints it (REV-FWR1 delta 5 3): whole, with separators, from a thousand up or when it is
+     * whole; under that with two decimals, so a quarter of a share cancelled reads 0.25 and not 0; under a hundredth to two
+     * significant figures.
+     */
+    static String shareCount(double n) {
+        double a = Math.abs(n);
+        if (a >= 1_000 || n == Math.rint(n)) return String.format("%,.0f", n);
+        if (a >= .01) return String.format("%,.2f", n);
+        return String.format("%.2g", n);
+    }
+
+    /** The bank's offer of preferred, its letter taken on the offer as it stands: raised, restated, or settled once it no longer waits. */
+    private void takePreferred(Game game, int month) {
+        take(game, month, "preferred",
+                game.isPreferredOfferPending(),
+                "The bank asks the city to buy its preferred shares",
+                preferredBody(game));
+    }
+
+    /**
+     * ...again at an older save's load (REV-FWR1 delta 3 6, delta 4 2): the letter the save carried was written on main's count
+     * and price, and may promise warrants the room no longer has, below the cap as well as past it. Restated on the offer as it
+     * now stands, or settled if none waits.
+     */
+    void retakePreferred(Game game, int month) { takePreferred(game, month); }
+
+    /**
+     * The government's wealth letter struck again on mended wealth (REV-FWR1 9, delta 4 2, delta 5 2): an older save's standing
+     * letter was struck on main's undiluted warrants ("idle cash" on a government in debt). It is taken again as a month takes
+     * it, through GovernmentView.bandFrom() with the band the letter holds: a band near its bound is kept (a SOUND letter at
+     * 0.475 years stays SOUND, refreshed), one far from it, as main's idle cash on a government in debt, gives way. A new band's
+     * letter is marked read: the load's own letter is the news. No standing letter, nothing: the next month sets the first.
+     */
+    void rebandWealth(Game game, int month) {
+        Notice previous = standingWealth();
+        if (previous == null) return;
+        takeWealth(game, month);
+        Notice current = standingWealth();
+        if (current != null && current != previous) current.markRead(month);
+    }
+
+    /** The government's standing wealth letter, or null. */
+    private Notice standingWealth() {
+        for (int i = notices.size() - 1; i >= 0; i--) {
+            Notice notice = notices.get(i);
+            if (!notice.isResolved() && notice.getKey().startsWith(WEALTH_BAND_PREFIX)) return notice;
+        }
+        return null;
     }
 
     /**
@@ -255,10 +384,10 @@ public class Inbox {
         String key = WEALTH_BAND_PREFIX + band.name();
         String title = "Government wealth: " + band.label();
         List<String> body = wrapped(band == view.band()
-                ? String.format("The government holds %.1f years of its revenue. Its wealth band is %s.",
-                        view.wealthYears(), band.label())
-                : String.format("The government holds %.1f years of its revenue, %s by the bands. Its notice stays at %s until the wealth is %.0f%% past that band's bound.",
-                        view.wealthYears(), view.band().label(), band.label(), GovernmentView.BAND_MARGIN * 100),
+                ? String.format("The government %s. Its wealth band is %s.",
+                        GovernmentView.yearsWords(view.wealthYears()), band.label())
+                : String.format("The government %s, %s by the bands. Its notice stays at %s until the wealth is %.0f%% past that band's bound.",
+                        GovernmentView.yearsWords(view.wealthYears()), view.band().label(), band.label(), GovernmentView.BAND_MARGIN * 100),
                 BODY_COLUMNS);
         if (previous != null && previous.getKey().equals(key)) {
             previous.refresh(title, body);
@@ -399,6 +528,22 @@ public class Inbox {
         }
     }
 
+    /* ----- a reform under an action (REV-CUR1 delta 3, A) ----- */
+
+    /**
+     * An action drawn before a reform and finished after it, refused (Game.inMoneyOf()), or input in flight when one landed, reset (REV-CUR1
+     * delta 6, A): one notice, settled by the next month.
+     */
+    public void moneyRefused(int month) {
+        take(null, month, MONEY_REFUSED, true, REFORMED_TITLE, wrapped("Nothing in the old money was sent.", BODY_COLUMNS));
+    }
+
+    /** The notice's title: what the player does next is enter the amount again, in the new money. */
+    public static final String REFORMED_TITLE = "The money was reformed: amounts were reset in the new money";
+
+    /** The refused action's notice's key. */
+    static final String MONEY_REFUSED = "money-refused";
+
     /* ----- the autosave (UP6) ----- */
 
     /** The broken-skip warning (UP6b): it stands through hand saves and is settled when that city is loaded again. */
@@ -408,29 +553,173 @@ public class Inbox {
 
     /**
      * An autosave that could not be written whole (UP6, LB3-S), a condition notice keyed "autosave": the save failed, or it landed
-     * beside a history that could not be written (the slot then holds the new save and an older history). A whole result settles
-     * the one standing. Told on the writer's report, not in takeMonth(): Game.reportSaves() hands it each autosave's result.
+     * beside a history that could not be written (an older history may remain, or there may be none). A refused attempt which
+     * changed no files is a separate condition, so it cannot erase an older partial
+     * warning. Only a verified full disk pair settles a warning. Told on the writer's report, not in takeMonth().
      */
     public void autosaveWritten(int month, GameFiles.Result result) {
+        autosaveWritten(month, result, false);
+    }
+
+    public void autosaveWritten(int month, GameFiles.Result result, boolean verifiedPair) {
+        autosaveWritten(month, result, verifiedPair, null);
+    }
+
+    /** A writer report refreshes or settles only warnings about its own actual target and founding city. */
+    void autosaveWritten(int month, GameFiles.Result result, boolean verifiedPair, Notice.SaveContext context) {
+        if (result.whole()) {
+            if (verifiedPair) settleSaveWarnings(month, context, GameFiles.AUTOSAVE_SLOT);
+            return;
+        }
         String title;
         List<String> body;
+        if (!result.ok && result.unchanged) {
+            title = "The autosave could not be written";
+            body = wrapped("Month " + month + "'s autosave could not be written: " + result.error
+                    + ". This attempt changed no files. The next autosave tries again.", BODY_COLUMNS);
+            takeSaveWarning(month, "autosave-attempt", title, body, context);
+            return;
+        }
         if (!result.ok) {
             title = "The autosave could not be written";
             body = wrapped("Month " + month + "'s autosave could not be written: " + result.error
                     + ". The save and its history may be from different months: the history is written even if the save fails. "
                     + "Check there is free disk space; the next autosave tries again.",
                     BODY_COLUMNS);
-        } else if (result.historyError != null) {
+        } else {
             title = "The autosave's history could not be written";
             body = wrapped("Month " + month + "'s autosave was written, but its history could not be: " + result.historyError
-                    + ". The autosave holds this month beside an older history; the save that history belongs to is kept beside it as "
-                    + result.file.getFileName() + ".bak. The next autosave tries again.",
+                    + ". The saved city and history may be from different months. The next autosave tries again.",
                     BODY_COLUMNS);
-        } else {
-            title = "";
-            body = new ArrayList<>();
         }
-        take(null, month, "autosave", !result.whole(), title, body);
+        takeSaveWarning(month, "autosave", title, body, context);
+    }
+
+    /** Avoid a full locked disk read when the completed job cannot settle any standing subject. */
+    boolean needsSaveProof(Notice.SaveContext context, int slot) {
+        for (Notice notice : notices) if (!notice.isResolved() && saveWarning(notice)
+                && notice.repairedBy(context, slot)) return true;
+        return false;
+    }
+
+    private static boolean saveWarning(Notice notice) {
+        return java.util.Set.of("autosave", "autosave-attempt", "saved-history").contains(notice.getKey());
+    }
+
+    /** Multiple destinations retain separate live stories even though Alerts asks for one representative key. */
+    private void takeSaveWarning(int month, String key, String title, List<String> body, Notice.SaveContext context) {
+        for (int i = notices.size() - 1; i >= 0; i--) {
+            Notice notice = notices.get(i);
+            if (!notice.isResolved() && notice.getKey().equals(key) && java.util.Objects.equals(context, notice.saveContext())) {
+                notice.refresh(title, body);
+                return;
+            }
+        }
+        notices.add(new Notice(key, title, body, month, context));
+    }
+
+    /** Optional graph availability belongs to one source pair and cannot settle a failed city write. */
+    void historyAvailability(GameFiles files, int slot, DataSave city, boolean unavailable, String detail) {
+        Notice.SaveContext context = Notice.SaveContext.of(files.saveFile(slot), city.getCityId());
+        String key = "saved-history-unavailable";
+        if (unavailable) takeSaveWarning(city.getMonth(), key, "History is not available", List.of(detail), context);
+        else for (Notice notice : notices)
+            if (!notice.isResolved() && notice.getKey().equals(key) && context.equals(notice.saveContext()))
+                notice.markResolved(city.getMonth());
+    }
+
+    /** Availability is independent of successful current publication and never invents a history write failure. */
+    void optionalAvailability(int month, List<OptionalReads.Issue> issues, Notice.SaveContext context) {
+        if (issues.isEmpty()) return;
+        boolean backup = issues.stream().anyMatch(issue -> issue.purpose().contains("backup"));
+        boolean map = !backup && issues.stream().anyMatch(issue -> issue.purpose().equals("saved map"));
+        String key = backup ? "saved-backup-unavailable" : map ? "saved-map-unavailable" : "saved-optional-graphs-unavailable";
+        String subject = backup ? "The backup" : map ? "The saved map" : "Some saved graphs";
+        int count = 0, first = -1;
+        boolean existing = false;
+        for (int i = 0; i < notices.size(); i++) {
+            Notice notice = notices.get(i);
+            if (!java.util.Set.of("saved-backup-unavailable", "saved-optional-graphs-unavailable", "saved-map-unavailable").contains(notice.getKey())) continue;
+            if (first < 0) first = i;
+            count++;
+            existing |= notice.getKey().equals(key) && !notice.isResolved() && java.util.Objects.equals(context, notice.saveContext());
+        }
+        if (!existing && count >= 16) notices.remove(first);
+        takeSaveWarning(month, key, backup ? "Backup is not available" : map ? "Saved map is not available" : "History is not available",
+                wrapped(subject + " could not be read and was left unchanged.", BODY_COLUMNS), context);
+    }
+
+    /** A verified complete source pair settles every matching failure, leaving every other story unchanged. */
+    private void settleSaveWarnings(int month, Notice.SaveContext context, int slot) {
+        for (Notice notice : notices) if (!notice.isResolved() && saveWarning(notice)
+                && notice.repairedBy(context, slot)) notice.markResolved(month);
+    }
+
+    /** Only a full source-pair read can clear a failed save; a graph reload can only raise a warning. */
+    boolean savedPairLoaded(int slot, int cityMonth, String cityId, String cityToken, HistorySave history,
+                            boolean historyAvailable, boolean fullPair) {
+        return savedPairLoaded(slot, cityMonth, cityId, cityToken, history == null ? null : SavedHistory.of(history),
+                historyAvailable && history != null && !history.isUntrusted(), fullPair, false);
+    }
+
+    boolean savedPairLoaded(int slot, int cityMonth, String cityId, String cityToken, SavedHistory.Metadata history,
+                            boolean historyAvailable, boolean fullPair, boolean legacyAdopted) {
+        return savedPairLoaded(slot, cityMonth, cityId, null, cityToken, history,
+                historyAvailable, fullPair, legacyAdopted, null);
+    }
+
+    /** Original source metadata survives an active fork; its timeline alone decides whether the disk pair matches. */
+    boolean savedPairLoaded(GameFiles files, int slot, DataSave sourceCity, SavedHistory.Metadata history,
+                            boolean historyAvailable, boolean fullPair, boolean legacyAdopted) {
+        String owner = sourceCity.getCityId() == null ? sourceCity.legacyCityId() : sourceCity.getCityId();
+        return savedPairLoaded(slot, sourceCity.getMonth(), sourceCity.getCityId(), sourceCity.getTimelineId(),
+                sourceCity.getSavePairToken(), history, historyAvailable, fullPair, legacyAdopted,
+                Notice.SaveContext.of(files.saveFile(slot), owner));
+    }
+
+    private boolean savedPairLoaded(int slot, int cityMonth, String cityId, String timelineId, String cityToken,
+                            SavedHistory.Metadata history, boolean historyAvailable, boolean fullPair,
+                            boolean legacyAdopted, Notice.SaveContext context) {
+        // A graph-only read cannot replace facts reported by an unresolved write of this pair.
+        if (!fullPair && needsSaveProof(context, slot)) return false;
+        Integer historyMonth = null;
+        if (historyAvailable && history != null) {
+            // A readable founding history has no recorded months yet; missing or damaged history proves nothing.
+            historyMonth = history.lastMonth;
+            if (history.axis && historyMonth == null && cityMonth == Game.FOUNDING_MONTH) historyMonth = Game.FOUNDING_MONTH;
+        }
+        boolean validAxis = historyAvailable && history != null && history.endsAt(cityMonth) && !history.aheadOf(cityMonth);
+        boolean owned = history != null && SavedTimeline.same(cityId, timelineId, cityToken,
+                history.cityId, history.timelineId, history.pairToken);
+        boolean proven = validAxis && cityToken != null && cityToken.equals(history.pairToken) && owned;
+        if (fullPair && legacyAdopted && validAxis && cityToken == null && history.pairToken == null) return true;
+        if (!fullPair && validAxis && owned) return true;
+        boolean trusted = fullPair && proven;
+        String label = GameFiles.slotLabel(slot);
+        String title = historyMonth == null ? label + " has no history available" : label + "'s city and history differ";
+        String detail;
+        if (historyAvailable && history != null && !history.ordered)
+            detail = ". The history's recorded months are not in increasing order."
+                    + " The original is kept before any overwrite.";
+        else if (historyMonth == null)
+            detail = "; no history available. The saved history is missing, unreadable, or has no recorded months.";
+        else if (!owned)
+            detail = ". This history could not be confirmed as this city's."
+                    + " The original is kept before any overwrite.";
+        else if (history.aheadOf(cityMonth))
+            detail = ". The history extends past the saved city; only observations through the city's month are used."
+                    + " The original is kept before any overwrite.";
+        else if (historyMonth != cityMonth)
+            detail = ". The saved city and history are from different months.";
+        else if (cityToken != null || history.pairToken != null)
+            detail = ". The saved city and history could not be confirmed as the same written pair.";
+        else
+            detail = ". A recorded save failure cannot be cleared from matching month numbers alone.";
+        List<String> body = wrapped(label + ": city month " + cityMonth
+                + (historyMonth == null ? "" : ", history month " + historyMonth) + detail, BODY_COLUMNS);
+        if (trusted) settleSaveWarnings(cityMonth, context, slot);
+        else takeSaveWarning(cityMonth, slot == GameFiles.AUTOSAVE_SLOT ? "autosave" : "saved-history", title, body, context);
+        return trusted;
     }
 
     /**
@@ -560,7 +849,7 @@ public class Inbox {
 
     /** What the window's toasts remember a notice by: its key and the month it was raised (PT1: here, where a harness can hold it). */
     public static String toastKey(Notice n) {
-        return n.getKey() + "@" + n.getRaised();
+        return n.getKey() + "@" + n.getRaised() + (n.saveContext() == null ? "" : "@" + n.saveContext());
     }
 
     /**
@@ -919,6 +1208,35 @@ public class Inbox {
         return lines;
     }
 
+    /** The shared date's reform (CUR1): what each money dropped, and that nothing real moved. */
+    static List<String> reformBody(Game game, MoneyReform.Reform r) {
+        if (r == null || !r.date()) return new ArrayList<>();
+        StringBuilder s = new StringBuilder();
+        s.append(CityCalendar.monthName(r.month())).append(' ').append(CityCalendar.yearOf(r.month()))
+                .append(" is the shared date, every ").append(MoneyReform.EVERY_YEARS)
+                .append(" years: each money dropped the zeros its prices had gained since the founding. ");
+        String own = game.getCurrency().name();
+        s.append(r.cityZeros() > 0
+                ? "Your " + own + ": one new for " + Formats.INSTANCE.count(Math.pow(10, r.cityZeros())) + " old, now the "
+                        + game.getDenomination().name(game.getCurrency()) + ". "
+                : "Your " + own + " kept its unit: its prices are up less than tenfold. ");
+        Integer usd = r.zeros().get(Nations.DOLLAR);
+        s.append(usd != null
+                ? "The US dollar: one new for " + Formats.INSTANCE.count(Math.pow(10, usd)) + " old. "
+                : "The US dollar kept its unit. ");
+        int others = r.zeros().size() - (usd != null ? 1 : 0);
+        if (others > 0) {
+            String most = null;
+            for (Map.Entry<String, Integer> e : r.zeros().entrySet())
+                if (!e.getKey().equals(Nations.DOLLAR) && (most == null || e.getValue() > r.zeros().get(most))) most = e.getKey();
+            s.append(others).append(others == 1 ? " other money" : " other moneys").append(" reformed, the most ")
+                    .append(most).append(" by ").append(Formats.INSTANCE.count(Math.pow(10, r.zeros().get(most)))).append(". ");
+        }
+        s.append("Nothing real changed: every price, wage, balance, debt and rate is divided by its own money's factor,"
+                + " and the charts are redrawn in the new units. Settings can turn this off.");
+        return wrapped(s.toString(), BODY_COLUMNS);
+    }
+
     /** The month the city resolved the bank (0.7.14): the log's sentence, with its figures. */
     private static List<String> resolvedBody(Game game, TreasuryFund.Resolution r) {
         List<String> lines = new ArrayList<>();
@@ -957,8 +1275,11 @@ public class Inbox {
                 Bank.PREFERRED_RATE * 100));
         lines.add(String.format("years, then %.0f%%, repayable at par after three years;",
                 Bank.PREFERRED_STEP_RATE * 100));
-        lines.add(String.format("with warrants on %s of its shares at %s.",
-                money(game.preferredOfferWarrantValue()), money(game.preferredOfferStrike())));
+        if (game.preferredOfferWarrantValue() > 0) {
+            lines.add(String.format("with warrants on %s of its shares at %s.", money(game.preferredOfferWarrantValue()), money(game.preferredOfferStrike())));
+        } else {
+            lines.addAll(wrapped(game.preferredOfferNoWarrants() + ".", BODY_COLUMNS));
+        }
         if (bank.preferredOfferCapped()) {
             lines.add("");
             lines.add("That is 3% of its risk-weighted assets, the most it may ask;");

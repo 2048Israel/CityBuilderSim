@@ -1,6 +1,6 @@
 # LoanPackage.java - 886 lines · 67 methods · 23 constants · model
 
-`ham/citybuildersim/LoanPackage.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LoanPackage.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > A package of a bank's household loans sold as a pass-through: the buyer is paid the loans' interest less the
 > bank's servicing fee and their principal as it is paid and prepaid, and bears their defaults less what is
@@ -13,7 +13,7 @@
 
 **Uses:** [HomeContracts](HomeContracts.md) (18), [Game](Game.md) (7), [HouseholdBalance](HouseholdBalance.md) (3), [YieldCurve](YieldCurve.md) (3), [HomeMarket](HomeMarket.md) (2), [Bank](Bank.md) (2), [TreasuryFund](TreasuryFund.md) (2), [MoneyAudit](MoneyAudit.md) (1), [DebtManager](DebtManager.md) (1)
 
-**Used by (15):** [Bank](Bank.md), [BankCheck](BankCheck.md), [BankScreen](BankScreen.md), [DataSave](DataSave.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FundScreen](FundScreen.md), [FundView](FundView.md), [Game](Game.md), [HomeMarket](HomeMarket.md), [Household](Household.md), [HouseholdBalance](HouseholdBalance.md), [MoneyPagesCheck](MoneyPagesCheck.md), [PackageCheck](PackageCheck.md), [SaveFileCheck](SaveFileCheck.md), [TreasuryFund](TreasuryFund.md)
+**Used by (17):** [Bank](Bank.md), [BankCheck](BankCheck.md), [BankScreen](BankScreen.md), [DataSave](DataSave.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FundCheck](FundCheck.md), [FundScreen](FundScreen.md), [FundView](FundView.md), [Game](Game.md), [HomeMarket](HomeMarket.md), [Household](Household.md), [HouseholdBalance](HouseholdBalance.md), [MoneyPagesCheck](MoneyPagesCheck.md), [MoneyReformCheck](MoneyReformCheck.md), [PackageCheck](PackageCheck.md), [SaveFileCheck](SaveFileCheck.md), [TreasuryFund](TreasuryFund.md)
 
 ## Sections
 

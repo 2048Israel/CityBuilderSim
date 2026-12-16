@@ -1,6 +1,6 @@
 # NeedsBarCheck.java - 925 lines · 37 methods · 3 constants · harnesses
 
-`ham/citybuildersim/NeedsBarCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/NeedsBarCheck.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > The needs sidebar says what the city's needs are: every need's ring, colour, word and figure agree with how much of it
 > is met, and the sidebar, Build's rings and the Services rings say the same (UX4).
@@ -53,7 +53,7 @@
 >      cinematic mode, beside the construction panel with the bar; a redraw keeps its node; the tour's last stop says the
 >      same goal.
 
-**Uses:** [CityNeeds](CityNeeds.md) (291), [CareType](CareType.md) (51), [NeedsBench](NeedsBench.md) (49), [BuildAdvice](BuildAdvice.md) (41), [FirstGoal](FirstGoal.md) (24), [EducationType](EducationType.md) (23), [FrameBench](FrameBench.md) (13), [FollowBench](FollowBench.md) (11), [Game](Game.md) (8), [FirstHour](FirstHour.md) (4), [InfrastructureManager](InfrastructureManager.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [LandManager](LandManager.md) (2), [WorldMeasures](WorldMeasures.md) (2), [Healthcare](Healthcare.md) (2), [Health](Health.md) (2), [LongPlaytest](LongPlaytest.md) (1), [BuildingManager](BuildingManager.md) (1)
+**Uses:** [CityNeeds](CityNeeds.md) (291), [CareType](CareType.md) (51), [NeedsBench](NeedsBench.md) (49), [BuildAdvice](BuildAdvice.md) (41), [FirstGoal](FirstGoal.md) (24), [EducationType](EducationType.md) (23), [FrameBench](FrameBench.md) (13), [FollowBench](FollowBench.md) (11), [Game](Game.md) (8), [FirstHour](FirstHour.md) (4), [InfrastructureManager](InfrastructureManager.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [LandManager](LandManager.md) (2), [WorldMeasures](WorldMeasures.md) (2), [Healthcare](Healthcare.md) (2), [Health](Health.md) (2), [LongPlaytest](LongPlaytest.md) (1), [BuildingManager](BuildingManager.md) (1), [Money](Money.md) (1)
 
 ## Sections
 

@@ -1649,15 +1649,7 @@ final class SectorScreen {
 
     /** Scroll the page to a node on it (InfrastructureScreen's). */
     void scrollTo(Node target) {
-        if (body == null || target == null || body.getContent() == null) return;
-        double contentH = body.getContent().getBoundsInLocal().getHeight();
-        double viewH = body.getViewportBounds().getHeight();
-        if (contentH <= viewH) return;
-        javafx.geometry.Bounds at = target.localToScene(target.getBoundsInLocal());
-        javafx.geometry.Bounds top = body.getContent().localToScene(body.getContent().getBoundsInLocal());
-        if (at == null || top == null) return;
-        double y = at.getMinY() - top.getMinY() - 12;
-        body.setVvalue(Math.max(0, Math.min(1, y / (contentH - viewH))));
+        Pieces.scrollTo(body, target, 12);
     }
 
     /** A chip of the Statement view picked: the scroll goes to its statement, with no redraw. */
@@ -5134,7 +5126,7 @@ final class SectorScreen {
             String refused = key.equals(fitRefusedKey) && fitRefusedMonth == ui.game.getMonth() ? fitRefused : null;
             return Kept.scope("fit:" + piece.getId(), () -> {
                 HBox pill = doorPill("Fit " + piece.getName() + (Double.isFinite(cost) ? " - " + m(cost) : ""), Icons.BUILD, Palette.BUILDING, () -> {
-                    String why = ui.game.fitForCity(t, piece.getId());
+                    String why = ui.game.fitForCity(Kept.gesture(), t, piece.getId());   // its gesture's money (Game.Gated)
                     fitRefusedKey = why == null ? null : key;
                     fitRefused = why;
                     fitRefusedMonth = ui.game.getMonth();

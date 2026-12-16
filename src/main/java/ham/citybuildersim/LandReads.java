@@ -176,11 +176,14 @@ public final class LandReads {
     /** A plot's ground, its place, the sites beneath it and its landmass, all from one completed read. */
     public record Point(byte ground, String groundWords, List<String> earthWords, List<LandMap.FieldAt> fields, int landmass) {
         /** The card composed against the city and listing that are on show now; reads no file or world. */
-        public List<String> words(CityLand land, LandMarket market, Landmasses lms, long x, long y, int most) {
+        public List<String> words(CityLand land, LandMarket market, Landmasses lms, long x, long y, int most) { return words(land, market, lms, x, y, most, null); }
+
+        /** ...with an offer's US$ in today's units (CUR1, LandMap.ownerWords()). */
+        public List<String> words(CityLand land, LandMarket market, Landmasses lms, long x, long y, int most, MoneyReform reform) {
             LandMap.Pick p = LandMap.pick(land, market, x, y, ground);
             List<String> lines = new ArrayList<>();
             lines.add(groundWords);
-            lines.add(LandMap.ownerWords(land, p));
+            lines.add(LandMap.ownerWords(land, p, reform));
             String island = islandWords(lms, p);
             if (island != null) lines.add(island);
             lines.addAll(earthWords);
