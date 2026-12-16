@@ -7,8 +7,8 @@ other opening screens in 0.9.341.
 | --- | ---: | ---: |
 | Policy | 110 | 100 |
 | Policy at the bottom | 131 | 92 |
-| Policy › Wages | 141 | 119 |
-| Wages at 33% | 123 | 105 |
+| Policy › Wages | 141 | 117 |
+| Wages at 33% | 123 | 103 |
 | Wages at 66% | 110 | 87 |
 | Wages at the bottom | 113 | 84 |
 | Transfers, formerly Promises | 115 | 115 |
