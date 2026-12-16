@@ -542,18 +542,18 @@ final class ServicesScreen {
         };
     }
 
-    /** A limit cell with its sparkline at the right of its figure and its change under the note. */
+    /** A limit cell with the sparkline beside the heading, a full row for the figure and the change under the note. */
     VBox kpiCell(Kpi k) {
         VBox cell = limitCell(k.label(), k.value(), k.note(), k.tone(), k.where(), k.go());
         if (k.series() == null) return cell;
         HistorySave history = ui.game.getHistorySave();
-        Node figure = cell.getChildren().get(1);
-        cell.getChildren().remove(1);
+        Node heading = cell.getChildren().remove(0);
         Region gap = Kept.region();
         HBox.setHgrow(gap, Priority.ALWAYS);
-        HBox top = Kept.row(6, figure, gap, sparkline(history.aligned(k.series()), history.getMonth(), Palette.PEOPLE, 64, 16));
+        Region trend = sparkline(history.aligned(k.series()), history.getMonth(), Palette.PEOPLE, 64, 16);
+        HBox top = Kept.row(4, heading, gap, trend);
         top.setAlignment(Pos.CENTER_LEFT);
-        cell.getChildren().add(1, top);
+        cell.getChildren().add(0, top);
         String d = change(k.series(), k.change());
         if (d != null) {
             cell.getChildren().add(Kept.scope("change", () -> {
