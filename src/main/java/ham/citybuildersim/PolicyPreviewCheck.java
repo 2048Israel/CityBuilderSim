@@ -548,8 +548,34 @@ public class PolicyPreviewCheck {
     /** FS17: the fuel duty the budget twin's city charges, a dial set by hand (a tenth of the 21.5 cents the section stages over it), so the month's duty is a line with something in it. */
     static final double BUDGET_FUEL_DUTY = .0000215 * PriceLevel.FACTOR;
 
-    /** FS17: the slot of the scratch folder a twin is saved to (slots 1-9 are never written; these are the scratch folder's own). */
-    static final int BUDGET_SLOT = 12, FLOORS_SLOT = 13, WAGES_SLOT = 11;
+    /** Each scenario owns a private namespace: 0 bootstraps it, and 10 is its tested public checkpoint. */
+    static final int TWIN_SLOT = 10;
+
+    static GameFiles twinFiles(Path root, String scenario) {
+        return new GameFiles(root.resolve("preview-" + scenario), root.resolve("preview-" + scenario + "-no-legacy"));
+    }
+
+    /** Seed only: the scenario's tested save and reload below still use the public Game operations. */
+    static Game seedTwin(Path root, Game city, String scenario) {
+        GameFiles files = twinFiles(root, scenario);
+        GameFiles.Result[] seeded = {null};
+        quietly(() -> {
+            city.awaitSaves();
+            SaveWriter.Job snapshot = city.prepareSaveForChecks(0, "policypreviewcheck-" + scenario + "-seed");
+            seeded[0] = new SaveWriter.Job(files, 0, snapshot.data(), snapshot.history(), snapshot.map()).write();
+        });
+        assertTrue("fixture: " + scenario + " has a whole private native seed", seeded[0] != null && seeded[0].whole());
+        Game source = new Game(files);
+        quietly(() -> source.loadGameSave(0));
+        assertTrue("fixture: " + scenario + " seed loads through the game", source.getLoadFailure() == null);
+        return source;
+    }
+
+    static void saveTwin(Game source, String scenario) {
+        GameFiles.Result[] saved = {null};
+        quietly(() -> { source.awaitSaves(); saved[0] = source.saveGame(TWIN_SLOT, "policypreviewcheck-" + scenario); });
+        assertTrue("fixture: " + scenario + " saves through the game as a whole native bundle", saved[0] != null && saved[0].whole());
+    }
 
     /**
      * FS17: a twin of the played city whose every policy line has its base set by hand and is struck by a month at it: the dials put back to the
@@ -557,10 +583,12 @@ public class PolicyPreviewCheck {
      * section read the played city's own bases (the sections before it had moved them: 1 parts the three income bases) and a duty at nothing.
      */
     static Game budgetTwin(Path root, Game city) {
-        quietly(() -> city.saveGame(BUDGET_SLOT, "policypreviewcheck-budget"));
-        Game twin = new Game(new GameFiles(root.resolve("city"), root.resolve("city-no-legacy")));
+        Game source = seedTwin(root, city, "budget");
+        saveTwin(source, "budget");
+        Game twin = new Game(source.getGameFiles());
+        quietly(() -> twin.loadGameSave(TWIN_SLOT));
+        assertTrue("fixture: budget checkpoint loads through the game", twin.getLoadFailure() == null);
         quietly(() -> {
-            twin.loadGameSave(BUDGET_SLOT);
             TaxPolicy policy = twin.getEconomyManager().getTaxPolicy();
             policy.reset();
             policy.setFuelDuty(BUDGET_FUEL_DUTY);
@@ -692,10 +720,12 @@ public class PolicyPreviewCheck {
      * bases, the floor is the default share of the going rate with no tie and no nudge, and the population manager takes the wages in. What the played
      * city's labour market had become (its bands' tightness, which jobs it had posts in) is no longer read.
      */
-    static Game laddered(Path root, Game city, int slot) {
-        quietly(() -> city.saveGame(slot, "policypreviewcheck-ladder"));
-        Game twin = new Game(new GameFiles(root.resolve("city"), root.resolve("city-no-legacy")));
-        quietly(() -> twin.loadGameSave(slot));
+    static Game laddered(Path root, Game city, String scenario) {
+        Game source = seedTwin(root, city, scenario);
+        saveTwin(source, scenario);
+        Game twin = new Game(source.getGameFiles());
+        quietly(() -> twin.loadGameSave(TWIN_SLOT));
+        assertTrue("fixture: " + scenario + " checkpoint loads through the game", twin.getLoadFailure() == null);
         PopulationManager pm = twin.getPopulationManager();
         LabourMarket lm = twin.getLabourMarket();
         long[] posts = new long[JobType.values().length];
@@ -734,7 +764,7 @@ public class PolicyPreviewCheck {
      * pay, skipping the laws behind them when the city's bands had moved); it reads laddered()'s twin now, the ladder made by hand, and the laws are hard.
      */
     static void theFloorsMove(Path root, Game city) {
-        Game g = laddered(root, city, FLOORS_SLOT);
+        Game g = laddered(root, city, "floors");
         LabourMarket lm = g.getLabourMarket();
         PopulationManager pm = g.getPopulationManager();
         double floor = lm.getMinimumWage();
@@ -870,7 +900,7 @@ public class PolicyPreviewCheck {
         // behind them skipped when the city had moved); it reads laddered()'s twin, the ladder made by hand: LADDER_POSTS posts in every job but one, the
         // unskilled in their own market, the floor staged 20% over the going rate lifting the jobs under it and leaving those over it, and the floor applied
         // paid by the labour market's own month (ladderMonth()) to the workers in the jobs under it. Each premise is a fixture assertion.
-        Game g = laddered(root, city, WAGES_SLOT);
+        Game g = laddered(root, city, "wages");
         out.println("\n--- the minimum-wage page (WS1) ---");
         LabourMarket lm = g.getLabourMarket();
         PopulationManager pm = g.getPopulationManager();
@@ -1301,7 +1331,7 @@ public class PolicyPreviewCheck {
     }
 
     /** REV-WGB1: the slot of the scratch folder the floor's real months are played from, a copy of the played city loaded fresh for each. */
-    static final int HOLD_SLOT = 14;
+    static final int HOLD_SLOT = TWIN_SLOT;
 
     /**
      * REV-WGB1: how far the preview of next month may sit from the month PLAYED, and only there: the month refreshes the posts, the supply and the licences
@@ -1314,8 +1344,9 @@ public class PolicyPreviewCheck {
 
     /** A fresh copy of the played city, from HOLD_SLOT. */
     static Game holdCopy(Path root) {
-        Game t = new Game(new GameFiles(root.resolve("city"), root.resolve("city-no-legacy")));
+        Game t = new Game(twinFiles(root, "hold"));
         quietly(() -> t.loadGameSave(HOLD_SLOT));
+        assertTrue("fixture: held checkpoint loads through the game", t.getLoadFailure() == null);
         return t;
     }
 
@@ -1388,7 +1419,8 @@ public class PolicyPreviewCheck {
      */
     static void theMonthHolds(Path root, Game city) {
         out.println("\n--- the floor's next month: on fixed figures, and the month played (REV-WGB1) ---");
-        quietly(() -> city.saveGame(HOLD_SLOT, "policypreviewcheck-hold"));
+        Game source = seedTwin(root, city, "hold");
+        saveTwin(source, "hold");
         JobType[] jobs = JobType.values();
         Game control = pricedCopy(root), staging = pricedCopy(root), fixedControl = pricedCopy(root), fixedStaging = pricedCopy(root);
         LabourMarket lm = staging.getLabourMarket();

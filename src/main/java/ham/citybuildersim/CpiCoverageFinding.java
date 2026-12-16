@@ -1,10 +1,14 @@
 package ham.citybuildersim;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
+import java.util.TreeSet;
 import java.util.regex.Pattern;
 
 /**
@@ -201,7 +205,7 @@ public final class CpiCoverageFinding {
                 Math.abs(wrongPeriod - sameBook) > 1e-8 * Math.max(1, previousNet));
     }
 
-    /** Preserve all serialized text except the current job's pair token and wall-clock timestamp; cityId stays exact. */
+    /** Preserve every city/history datum except generated write and branch proof; cityId stays exact. */
     private static String nativeText(GameFiles files, boolean history) throws Exception {
         String raw = Files.readString(history ? files.historyFile(10) : files.saveFile(10), StandardCharsets.UTF_8);
         Path snapshots = Path.of("target", "cpi-native-snapshots", Long.toString(ProcessHandle.current().pid()));
@@ -211,11 +215,36 @@ public final class CpiCoverageFinding {
         CpiReferenceFinding.OUT.println("native snapshot " + snapshot);
         var pair = SAVE_PAIR_TOKEN.matcher(raw);
         check("native " + (history ? "history" : "save") + " has exactly one pair write metadata field", pair.results().count() == 1);
-        String normalized = SAVE_PAIR_TOKEN.matcher(raw).replaceFirst("$1<write>$2");
-        if (history) return normalized;
-        var matcher = SAVED_AT.matcher(raw);
-        check("native save has exactly one wall-clock savedAt metadata field", matcher.results().count() == 1);
-        return SAVED_AT.matcher(normalized).replaceFirst(match -> match.group(1) + "0");
+        JsonObject normalized = JsonParser.parseString(raw).getAsJsonObject();
+        normalized.addProperty("savePairToken", "<write>");
+        normalized.remove("timelineId");
+        normalized.remove("timelineAncestors");
+        if (!history) {
+            normalized.remove("historyOrigin");
+            var matcher = SAVED_AT.matcher(raw);
+            check("native save has exactly one wall-clock savedAt metadata field", matcher.results().count() == 1);
+            normalized.addProperty("savedAt", 0);
+        }
+        return normalized.toString();
+    }
+
+    /** Raw snapshots above retain the evidence; a failure also names the exact differing root fields. */
+    private static boolean sameNative(String label, String expected, String actual) {
+        if (expected.equals(actual)) return true;
+        JsonObject before = JsonParser.parseString(expected).getAsJsonObject();
+        JsonObject after = JsonParser.parseString(actual).getAsJsonObject();
+        TreeSet<String> different = new TreeSet<>(before.keySet());
+        different.addAll(after.keySet());
+        different.removeIf(key -> Objects.equals(before.has(key) ? before.get(key).toString() : null,
+                after.has(key) ? after.get(key).toString() : null));
+        CpiReferenceFinding.OUT.println(label + " differing native root keys: " + different);
+        return false;
+    }
+
+    private static void saveNative(Game game, String label) {
+        GameFiles.Result[] result = {null};
+        quietly(() -> { game.awaitSaves(); result[0] = game.saveGame(10, "CPI coverage"); });
+        check(label + " saves a whole native bundle through the game", result[0] != null && result[0].whole());
     }
 
     /** Bounded read-only evidence for money inputs not represented by the native save's cached totals. */
@@ -256,7 +285,7 @@ public final class CpiCoverageFinding {
     }
 
     private static void nativeTwins(Game g, GameFiles files, String label) throws Exception {
-        quietly(() -> g.saveGame(10, "CPI coverage"));
+        saveNative(g, label + " original");
         String data = nativeText(files, false), history = nativeText(files, true);
         cachedInputs(g, label, "original");
         Guards expected = guards(g);
@@ -266,31 +295,34 @@ public final class CpiCoverageFinding {
         cachedInputs(fresh, label, "fresh");
         check(label + " fresh load preserves exact observed transport flows and money/claim/stock guards", expected.equals(guards(fresh)));
         check(label + " fresh load preserves current food/rent/transport acquisition inputs", inputs.equals(currentInputs(fresh)));
-        quietly(() -> fresh.saveGame(10, "CPI coverage"));
-        check(label + " fresh load preserves every native data value", data.equals(nativeText(files, false)));
-        check(label + " fresh load preserves every native history value", history.equals(nativeText(files, true)));
+        saveNative(fresh, label + " fresh");
+        check(label + " fresh load preserves every native data value", sameNative(label + " fresh data", data, nativeText(files, false)));
+        check(label + " fresh load preserves every native history value", sameNative(label + " fresh history", history, nativeText(files, true)));
         Game running = new Game(files);
         quietly(() -> { running.newGame(); running.simulateMonths(2); running.loadGameSave(10); });
         cachedInputs(running, label, "running");
         check(label + " load into a running city replaces its old observations and exact guards", expected.equals(guards(running)));
         check(label + " running load preserves current food/rent/transport acquisition inputs", inputs.equals(currentInputs(running)));
-        quietly(() -> running.saveGame(10, "CPI coverage"));
-        check(label + " running load preserves every native data value", data.equals(nativeText(files, false)));
-        check(label + " running load preserves every native history value", history.equals(nativeText(files, true)));
+        saveNative(running, label + " running");
+        check(label + " running load preserves every native data value", sameNative(label + " running data", data, nativeText(files, false)));
+        check(label + " running load preserves every native history value", sameNative(label + " running history", history, nativeText(files, true)));
         cachedInputs(g, label, "original-before-step");
         cachedInputs(fresh, label, "fresh-before-step");
         cachedInputs(running, label, "running-before-step");
         quietly(() -> { g.simulateMonths(1); fresh.simulateMonths(1); running.simulateMonths(1); });
+        quietly(() -> { g.awaitSaves(); fresh.awaitSaves(); running.awaitSaves(); });
         check(label + " next-month twins preserve exact transport, cash, claims and stocks", guards(g).equals(guards(fresh)) && guards(g).equals(guards(running)));
         check(label + " next-month twins preserve current food/rent/transport acquisition inputs", currentInputs(g).equals(currentInputs(fresh)) && currentInputs(g).equals(currentInputs(running)));
-        quietly(() -> g.saveGame(10, "CPI coverage"));
+        saveNative(g, label + " original next month");
         data = nativeText(files, false); history = nativeText(files, true);
-        quietly(() -> fresh.saveGame(10, "CPI coverage"));
+        saveNative(fresh, label + " fresh next month");
         String freshNextData = nativeText(files, false), freshNextHistory = nativeText(files, true);
-        check(label + " fresh twin next month preserves all native data and history", data.equals(freshNextData) && history.equals(freshNextHistory));
-        quietly(() -> running.saveGame(10, "CPI coverage"));
+        check(label + " fresh twin next month preserves all native data and history",
+                sameNative(label + " fresh next data", data, freshNextData) & sameNative(label + " fresh next history", history, freshNextHistory));
+        saveNative(running, label + " running next month");
         String runningNextData = nativeText(files, false), runningNextHistory = nativeText(files, true);
-        check(label + " running twin next month preserves all native data and history", data.equals(runningNextData) && history.equals(runningNextHistory));
+        check(label + " running twin next month preserves all native data and history",
+                sameNative(label + " running next data", data, runningNextData) & sameNative(label + " running next history", history, runningNextHistory));
         check(label + " all three actual next-month money audits close", g.getLastMoneyAudit().relative() < 1e-10
                 && fresh.getLastMoneyAudit().relative() < 1e-10 && running.getLastMoneyAudit().relative() < 1e-10);
     }
