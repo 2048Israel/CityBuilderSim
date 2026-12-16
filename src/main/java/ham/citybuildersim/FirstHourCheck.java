@@ -60,8 +60,8 @@ import java.util.Set;
  *      the map's key at the clock's play, back at the goal once the window lets it show), its title, words, chips, dots and buttons are drawn whole
  *      inside the window, and neither Space nor a press or the wheel on the page beneath changes anything; the card is placed
  *      again when the window is resized, automatic building's control scrolled in where a short window over a long advice
- *      list leaves it wholly below the page's view; the tour can always go on: in the least window (960 x 540 seen, no smaller, on any screen and scale) and windows of
- *      1024 x 640, 1280 x 720 and an odd 1100 x 620, with automatic building off and on, every card's controls lie wholly in
+ *      list leaves it wholly below the page's view; the tour can always go on: in the least window (1280 x 720 seen, no smaller, on any screen and scale) and windows of
+ *      1280 x 800, 1366 x 768 and an odd 1470 x 830, with automatic building off and on, every card's controls lie wholly in
  *      the window under their own middles, a ring's opening has its middle off the card, and a press by
  *      coordinates there or on the main button moves the tour on (REV-TOUR2 deltas 9 and 10). Automatic building's card carries the real switch, off by default: Turn it on (and Enter, section 8's)
  *      turns it on through AutoBuilder.setOn with its decision, I'll build it myself (and Right, section 8's) leaves it off,
@@ -133,7 +133,7 @@ public class FirstHourCheck {
     /** A window too short for automatic building's card to show at the top of Build, as short as the window is let be: its control lies wholly below the page's view until the tour scrolls it in (REV-TOUR2 2; 460 tall until the window had a least). */
     static final double[] SHORT = {1536, LeastWindow.HIGH};
 
-    /** The least window the game is let be (UserInterface's: 1080p at 200%), where the page is wider than the window and its sides out of it. */
+    /** The least window the game is let be (LeastWindow's: 1080p at 150%, WIN1), where the page is wider than the window and its sides out of it. */
     static final double[] LEAST = {LeastWindow.WIDE, LeastWindow.HIGH};
 
     /** Screens the window's least is checked on, {wide, high, scale} in physical px: 1366 x 768 at 100%, 1920 x 1080 at 100, 150 and 200%, 3840 x 2160 at 200 and 300% (REV-TOUR2 delta 11). */
@@ -151,8 +151,8 @@ public class FirstHourCheck {
     /** A 1366 x 768 screen at 100% under a window still at 200%, as ROUNDED's and the window's scale last: Windows JavaFX rescales a window dragged onto another screen only once more than 60% of it is there (REV-TOUR2 delta 13). */
     static final double[] MIXED = {1366, 768 - TASKBAR, 1, 1366, 768 - TASKBAR, 2};
 
-    /** Windows a player may shrink the game to above the least, the last an odd one: the tour walked in each and in LEAST by presses alone (REV-TOUR2 delta 10). */
-    static final double[][] SMALL = {{1024, 640}, {1280, 720}, {1100, 620}};
+    /** Windows a player may shrink the game to above the least, the last an odd one: the tour walked in each and in LEAST by presses alone (REV-TOUR2 delta 10; WIN1: the Steam Deck's 1280 x 800, an old laptop's 1366 x 768, above the least that grew to 1280 x 720). */
+    static final double[][] SMALL = {{1280, 800}, {1366, 768}, {1470, 830}};
 
     /** The least window the pause box must fit, with the film control and the tutorial's row. */
     static final double[] MENU_LEAST = {1280, 720};
@@ -1479,25 +1479,25 @@ public class FirstHourCheck {
         check("the screen a 1000 px window is on, of a 1920 x 1080 screen and a 1366 x 768 one at its right, is the one holding the most of it: wholly on the second, the second;"
                 + " across both, more on the first, the first, and more on the second, the second; on neither, none (the primary's room)", java.util.Arrays.equals(on, new int[] {1, 0, 1, -1}), java.util.Arrays.toString(on));
 
-        double[][] visuals = {{1366, 768 - TASKBAR, 1}, {960, 540 - TASKBAR, 1}, {1920, 1080 - TASKBAR, 2}};
+        double[][] visuals = {{1920, 1080 - TASKBAR, 1}, {1280, 720 - TASKBAR, 1}, {1920, 1080 - TASKBAR, 2}};
         double[][] r = FirstHourBench.leastFollows(visuals, FRAME);
         int[] in = {0, 1, 0, 1, 2, 2, 1, 0, 2};
         java.util.function.IntFunction<Boolean> least = i -> Math.abs(r[i][0] - Math.min(LEAST[0] + FRAME[0], visuals[in[i]][0])) < 1e-9 && Math.abs(r[i][1] - Math.min(LEAST[1] + FRAME[1], visuals[in[i]][1])) < 1e-9;
         java.util.function.IntFunction<Boolean> agreed = i -> r[i][5] == r[i][0] && r[i][6] == r[i][1];
         String readings = java.util.Arrays.deepToString(r);
         String full = (int) (LEAST[0] + FRAME[0]) + " x " + (int) (LEAST[1] + FRAME[1]);
-        check("a stage LeastWindow keeps, its scale set to 100% and a frame of " + (int) FRAME[0] + " x " + (int) FRAME[1] + " round its scene, shown on 1366 x 768: its least is the scene "
+        check("a stage LeastWindow keeps, its scale set to 100% and a frame of " + (int) FRAME[0] + " x " + (int) FRAME[1] + " round its scene, shown on 1920 x 1080: its least is the scene "
                 + (int) LEAST[0] + " x " + (int) LEAST[1] + " and the frame, " + full, least.apply(0) && r[0][3] == 1, readings);
-        check("...moved onto a 960 x 540 screen, its least follows, " + (int) visuals[1][0] + " x " + (int) visuals[1][1] + " under the taskbar, and the window shrunk to it, its scene with it (fixture)",
+        check("...moved onto a 1280 x 720 screen, its least follows, " + (int) visuals[1][0] + " x " + (int) visuals[1][1] + " under the taskbar, and the window shrunk to it, its scene with it (fixture)",
                 least.apply(1) && agreed.apply(1) && least.apply(3) && agreed.apply(3) && least.apply(6) && agreed.apply(6), readings);
-        check("...moved back onto 1366 x 768, the window grows once, to " + full + ": the frame is not read from a stage grown before its scene (REV-TOUR2 delta 12)", least.apply(2), readings);
+        check("...moved back onto 1920 x 1080, the window grows once, to " + full + ": the frame is not read from a stage grown before its scene (REV-TOUR2 delta 12)", least.apply(2), readings);
         check("...shrunk again and rescaled to 200% onto 3840 x 2160, from the 100% set at the start, it follows: " + full, least.apply(4) && r[4][3] == 2, readings);
         check("...and rescaled to 100% there, the least the same in logical px, it is sent again (JavaFX sends a least only as it changes, in the scale of that moment)",
                 least.apply(5) && r[5][3] == 1 && r[5][2] > r[4][2], readings);
         check("...shrunk again and moved back with its room read mid-change, the frame the stage less its scene: the room is read twice at most and the least stops short of"
                 + " the screen's edge, not raised a frame at a time up to it", r[7][4] <= 2 && r[7][0] < visuals[0][0], readings);
         double pw = visuals[0][0] * visuals[0][2], ph = visuals[0][1] * visuals[0][2];
-        check("...back at 200% on 3840 x 2160 and moved onto 1366 x 768, its scale left at 200% as Windows leaves it until most of the window is there: its least is what"
+        check("...back at 200% on 3840 x 2160 and moved onto 1920 x 1080, its scale left at 200% as Windows leaves it until most of the window is there: its least is what"
                 + " that screen's " + (int) pw + " x " + (int) ph + " px hold at 200%, never past them (REV-TOUR2 delta 13)",
                 least.apply(8) && r[8][3] == 2 && r[9][3] == 2 && Math.ceil(Math.ceil(r[9][0]) * 2) <= pw && Math.ceil(Math.ceil(r[9][1]) * 2) <= ph
                         && r[9][0] > pw / 2 - 2 && r[9][1] > ph / 2 - 2, readings);
