@@ -465,11 +465,12 @@ public class MoneyReformCheck {
 
     /**
      * The playtest's window audit reads every cent in founding money, in the unit its figures were read in (REV-CUR1 delta 12, 2: a
-     * write-off of ten cents flagged before a reform by a hundred and passed after it). Ten cents moved with no line, read at the audit
-     * and in a settle, and a settle ten cents past its collateral, each flag on both sides of the reform.
+     * write-off of ten cents flagged before a reform by a hundred and passed after it). Ten cents moved with no line, ten cents written
+     * off (a loss, which a one-sided check would miss: REV-CUR1 delta 13), each read at the audit and in a settle, and a settle ten cents
+     * past its collateral: each flags on both sides of the reform.
      */
     static void playtestWindowCents() {
-        out.println("\n--- the playtest's window audit flags ten cents moved or lent past on both sides of a reform ---");
+        out.println("\n--- the playtest's window audit flags ten cents moved, written off or lent past on both sides of a reform ---");
         Game g = new Game(GameFiles.scratch("money-reform-window-cents"));
         PrintStream was = System.out;
         System.setOut(new PrintStream(java.io.OutputStream.nullOutputStream()));
@@ -507,6 +508,17 @@ public class MoneyReformCheck {
             cb.startMonth();
             cb.settleWindow(cb.getAdvancesToBank());
             assertTrue(side + "...and in the settle that reads them", windowSays(g, LongPlaytest.WINDOW_WRITTEN_OFF));
+            // A real write-off: ten cents of principal gone with no repayment, a loss, read at the audit and in a settle (REV-CUR1 delta 13).
+            cleanMonth(cb, watch);
+            writeOff(cb, tenCents);
+            assertTrue(side + "ten cents written off with no repayment read as ten cents lost", Math.abs(watch.drift() + tenCents) < tenCents / 1e3);
+            assertTrue(side + "...and flag at the audit", windowSays(g, LongPlaytest.WINDOW_WRITTEN_OFF));
+            cleanMonth(cb, watch);
+            writeOff(cb, tenCents);
+            cb.settleWindow(cb.getAdvancesToBank());
+            LongPlaytest.WindowWatch.Settle lost = watch.settles.get(watch.settles.size() - 1);
+            assertTrue(side + "...and in the settle that reads them, as ten cents lost", Math.abs(lost.driftSince() + tenCents) < tenCents / 1e3);
+            assertTrue(side + "...where they flag", windowSays(g, LongPlaytest.WINDOW_WRITTEN_OFF));
             // A settle that lends ten cents past the collateral.
             cleanMonth(cb, watch);
             cb.settleWindow(cap + tenCents);
@@ -514,6 +526,13 @@ public class MoneyReformCheck {
                     Math.abs(cb.getAdvancesToBank() - cb.getWindowDeferred() - cap - tenCents) < tenCents / 1e3);
             assertTrue(side + "a settle ten cents past its collateral flags", windowSays(g, LongPlaytest.WINDOW_LENT_PAST));
         }
+    }
+
+    /** Principal written down by this much with no repayment, the books cut as a lost loan cuts them (BankRulesCheck's write-off). */
+    static void writeOff(CentralBank cb, double x) {
+        double[] books = cb.toSaveArray();
+        books[0] -= x;
+        cb.restore(books);
     }
 
     /** A month's lines cleared and the watch reading the window afresh, as a turned month leaves them. */
