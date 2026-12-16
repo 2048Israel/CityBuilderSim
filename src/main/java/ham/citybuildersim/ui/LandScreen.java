@@ -127,7 +127,7 @@ final class LandScreen {
        "Fund", outlined, the price beside it in its own column.
        ===================================================================== */
 
-    /** How many offers the best-N control buys; kept across redraws, held inside 1..listed. */
+    /** How many offers the best-N control buys; kept across redraws, held inside 1..listed (offers with dry ground). */
     int nextCount = 5;
 
     /** Whether "details" is open; kept while the game runs, as the page's place is. */
@@ -836,28 +836,32 @@ final class LandScreen {
     /* ----------------------------- buy the best N ----------------------------- */
 
     /**
-     * What "Buy the best N" buys and says: how many, out of how many listed,
-     * their ids, the total in the toggle's money (neutral, red only when no
-     * way pays without debt - canAffordLandParcels()), the other money small,
-     * the button's words (a Pieces.Press since 0.7.34) and whether it opens
-     * the funding page. The best N are the shelf's first N
+     * What "Buy the best N" buys and says: how many, out of how many offers
+     * with dry ground are listed, their ids, the total in the toggle's money
+     * (neutral, red only when no way pays without debt -
+     * canAffordLandParcels()), the other money small, the button's words (a
+     * Pieces.Press since 0.7.34) and whether it opens the funding page. The
+     * best N are the shelf's first N offers with dry ground
      * (Game.nextLandParcels()): the cheapest dry ground a square foot, from
-     * every side ("Buy the next N" until 0.7.60).
+     * every side ("Buy the next N" until 0.7.60); water-only plots are bought
+     * only when picked directly (LND1-A).
      */
     record Next(int n, int listed, List<Integer> ids, String total, String totalTone, String other,
                 Pieces.Press button, String buttonTip, boolean funding) { }
 
     Next next() {
         Game g = ui.game;
-        int listed = g.landShelf().size();
+        List<Integer> dryAll = g.nextLandParcels(Integer.MAX_VALUE);
+        int listed = dryAll.size();
         nextCount = Math.max(1, Math.min(nextCount, Math.max(1, listed)));
-        List<Integer> ids = g.nextLandParcels(nextCount);
+        List<Integer> ids = listed == 0 ? List.of() : List.copyOf(dryAll.subList(0, nextCount));
+        int count = ids.size();
         boolean vault = g.isLandPaidFromVault();
         double usdTotal = g.landPriceUsd(ids);
         double localTotal = g.landPriceLocal(ids);
         boolean funding = g.landNeedsFunding(ids);
-        String n = nextCount == 1 ? "offer" : String.valueOf(nextCount);
-        return new Next(nextCount, listed, ids,
+        String n = count == 1 ? "offer" : String.valueOf(count);
+        return new Next(count, listed, ids,
                 vault ? usd(mr().shownUsd(usdTotal)) : money(localTotal),
                 g.canAffordLandParcels(ids) ? Palette.TEXT_HEAD : Palette.BAD,
                 vault ? money(localTotal) + " at today's rate" : usd(mr().shownUsd(usdTotal)) + " listed",
@@ -865,8 +869,8 @@ final class LandScreen {
                 !funding ? new Pieces.Press(Pieces.Look.GO, "Buy the best " + n, null)
                         : vault ? new Pieces.Press(Pieces.Look.CREDIT, "Buy the best " + n, "the vault is short: ways to pay")
                         : new Pieces.Press(Pieces.Look.CREDIT, "Buy the best " + n + " on credit", null),
-                !funding ? (nextCount == 1 ? "Buys the best offer, as its own row's Buy would."
-                                : "Buys the best " + nextCount + " offers, each as its own row's Buy would.")
+                !funding ? (count == 1 ? "Buys the best offer, as its own row's Buy would."
+                                : "Buys the best " + count + " offers, each as its own row's Buy would.")
                         : vault ? "The vault is short of them: unfolds the funding - dollars borrowed abroad,"
                                 + " or the vault's dollars with the rest converted from cash."
                         : "The cash is short of them: unfolds the funding - a loan sized to the gap.",
@@ -887,7 +891,8 @@ final class LandScreen {
                         + "you face out, so the map and the list name an offer by one number; a place with no room waits.Pick a side by its chip or on the map to see "
                         + "its offers; the map hatches them all, and a row lights its own. "
                         + "BEST VALUE is the cheapest dry ground a km², any ore and water in an offer paid for "
-                        + "inside its price; \"Buy the best N\" buys the N cheapest so, from every side. Blocks are %s "
+                        + "inside its price; \"Buy the best N\" buys up to the N cheapest offers with dry ground, from every side "
+                        + "(water-only plots are bought only when you pick them). Blocks are %s "
                         + "a side now, the largest of which six fit across the city. "
                         + "An offer keeps the ground and the US$ price it was listed at; buying one lists the next in its "
                         + "place, the nearest free ground there.",
@@ -2145,11 +2150,19 @@ final class LandScreen {
     /** What the best offers say with none listed on any side. */
     static final String NONE_LISTED = "No ground is listed today";
 
+    /** What the best offers say when every offer listed has no dry ground (LND1-A). */
+    static final String NONE_DRY = "No offer has dry ground today. Pick a water plot from a side or on the map.";
+
+    /** The empty-state line of THE BEST OFFERS when no dry-ground offer is standing. */
+    String bestEmptyLine() {
+        return ui.game.landShelf().isEmpty() ? NONE_LISTED : NONE_DRY;
+    }
+
     /** THE BEST OFFERS in the panel: its heading, the stepper beside the total in the toggle's money and the other money, the gap in words when short, and the button across the width. */
     VBox panelBest(Next next) {
         javafx.scene.Node heading = PanelPieces.heading("THE BEST OFFERS", offerInfo(), "cheapest dry ground first, from every side");
-        // Nothing listed on any side: one line, and no stepper of nothing.
-        if (next.ids().isEmpty()) return Kept.column(8, heading, Kept.scope("none", () -> PanelPieces.nothing(NONE_LISTED)));
+        // Nothing listed on any side, or only water plots listed: one line, and no stepper of nothing.
+        if (next.ids().isEmpty()) return Kept.column(8, heading, Kept.scope("none", () -> PanelPieces.nothing(bestEmptyLine())));
         Label total = Kept.label(next.total());
         total.setStyle(Palette.figure(Palette.SIZE_SECTION, next.totalTone()));
         total.setMinWidth(Region.USE_PREF_SIZE);

@@ -2,7 +2,7 @@
 
 Generated 2026-12-16 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**326 harness files, 42,257 labelled assertions.** AllChecks runs 326 of them.
+**326 harness files, 42,279 labelled assertions.** AllChecks runs 326 of them.
 
 ## Which harnesses read which class
 
@@ -329,7 +329,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Migration](map/Migration.md) | ArrivalMixCheck, CrimeCheck, EducationCheck, HealthCheck, LabourCheck, LongPlaytest, PanelPagesCheck, PopulationCheck, ReadPathCheck, SaveFileCheck, ScaleCheck, StaffingDrawCheck, Village1900Check, WantedPostsCheck |
 | [MiniMapFrame](map/MiniMapFrame.md) | MapCheck |
 | [Mining](map/Mining.md) | BuildCardCheck, BuildingDataCheck, CopperMiningCheck, DenominationCheck, ForestryCheck, GatewayCheck, GroundInputCheck, HaulageCheck, HomeRailCheck, IndustryViewCheck, InvestCheck, LandCheck, LandClassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MaterialsCheck, MiningCheck, OilCheck, PlanCheck, PowerDrawCheck, PriceLevelCheck, RailDepotCheck, RailDrawCheck, ReadPathCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, TradeCostCheck, TruckRouteCheck, WellCheck |
-| [Money](map/Money.md) | AlertsCheck, BuildAdviceCheck, BuildMenuCheck, ConstructionPageCheck, DrawnEdgeCheck, FinancesPanelCheck, KeptCheck, LandClassCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, NeedsBarCheck, NewUnitCheck, OpeningPoliciesCheck, PanelPagesCheck, PolicyPagesCheck, PolicyPreviewCheck, PriceLevelCheck, RankingsCheck, RunWorksCheck, TradeBandCheck, WorldDataCheck |
+| [Money](map/Money.md) | AlertsCheck, BuildAdviceCheck, BuildMenuCheck, ConstructionPageCheck, DrawnEdgeCheck, FinancesPanelCheck, KeptCheck, LandCheck, LandClassCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, NeedsBarCheck, NewUnitCheck, OpeningPoliciesCheck, PanelPagesCheck, PolicyPagesCheck, PolicyPreviewCheck, PriceLevelCheck, RankingsCheck, RunWorksCheck, TradeBandCheck, WorldDataCheck |
 | [MoneyAudit](map/MoneyAudit.md) | AshbourneCheck, AskProceedsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BondPremiumCheck, BorrowCheck, BuildersFirstCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DiscoveryCheck, ER1Check, EducationCheck, ExchangeCheck, ExchangeRateCheck, FarmlandReserveCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FundCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GroceryCheck, HistoricalLicenceCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HouseholdStageCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, InterestAbroadCheck, InvestCheck, IssueCapCheck, LandCheck, LargeExposureCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, MaterialsCheck, MoneyDatesCheck, MoneyReformCheck, MortgageCheck, NewGameCheck, OilCheck, OutsideCheck, PackageCheck, ParkingCheck, PlantFreightCheck, PortCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RateRuleCheck, RefineryCheck, ReplayCheck, RoadCheck, SaveCompatibilityCheck, SaveFileCheck, ScaleCheck, SectorsViewCheck, ShortSellingCheck, SkipReportCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TreasuryCheck, VaultMoneysCheck, WaterFirstCheck, WaterPowerCheck, WholesaleFundingCheck, WoodProductsCheck |
 | [MoneyBench](map/MoneyBench.md) | MoneyPagesCheck, MoneyReformCheck, PolicyPagesCheck |
 | [MoneyDraft](map/MoneyDraft.md) | MoneyReformCheck |
@@ -28932,7 +28932,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2448 ...and the posts the bare ones after a build
   - L2449 ...with no fill and no build of the posts counted by the scope that closed
 
-## LandCheck.java - 611 labelled assertions
+## LandCheck.java - 633 labelled assertions
 
 > Verifies the land ledger: what the city owns, what it can allocate, what it
 > charges, and that the three numbers never drift apart.
@@ -28948,680 +28948,703 @@ _(this harness does not label its checks through a helper - it prints its findin
 > the funding page a city short of the price is offered, converting and
 > ...
 
-- **L115 1. what the city starts with**
-- **L124 opening position**
-  - L140 owned: the centre's drawn dry plots
-  - L141 ...whole blocks holding at least STARTING_SQ_FT, and less than a block more
-  - L162 the rings are the centre's first blocks, in their order, and all its dry ground: the lake's hold none here
-  - L165 THE CENTRE HOLDS ONE WATER PLANT'S FRESH WATER: at least FOUNDING_FRESH_KM2, and less than a block more
-  - L181 ...the lake's whole blocks of the city's level, each edge to edge with the lake's before it
-  - L182 ...one of them holding the lake's centre
-  - L183 ...and the world's totals untouched
-  - L184 allocated
-  - L185 available
-  - L186 thirty blocks and a little
-  - L187 nothing built on -> 0% used
-  - L188 no blocks bought yet
-- **L191 2. allocating**
-  - L195 room for a 600,000 sq ft plant
-  - L196 allocation succeeds
-  - L197 allocated
-  - L198 available
-  - L199 a fifth of it used, near enough
-  - L202 exactly what is left fits
-  - L203 one sq ft more does not
-  - L205 an oversized allocation is refused
-  - L206 ...and took nothing when it refused
-  - L211 available unchanged after a refusal
-- **L213 3. filling up**
-  - L216 the last of it fits
-  - L217 nothing left
-  - L218 100% used
-  - L219 even one sq ft is refused now
-  - L223 zero always fits
-- **L225 4. releasing**
-  - L229 freed
-  - L231 over-releasing floors at zero
-  - L232 ...and cannot invent land
-- **L234 5. the listing**
-- **L246 six offers a side**
-  - L258 a new city lists every place it has room for: twenty of twenty-four (nineteen until its lake, 0.7.106)
-  - L260 ...the other places waiting
-  - L276 ...one in each place, place by place
-  - L277 a new city's offers lie against its centre, on ground it does not own
-  - L278 ...each 1 x 2 blocks of 120 m, whole blocks of the grid
-  - L279 ...each its rectangle's area, 0.0288 km2, every plot of it unowned
-  - L280 ...and no two of them share a plot
-  - L281 the ground costs batch I's price at the founding: the base, the founding's US prices, no crowding
-  - L283 ...which is what it costs here at the founding rate
-  - L292 ...and every offer is priced at it: dry ground, water cheaper, ore at its share
-  - L309 every offer has an area and a price
-  - L310 the offers differ: in their dry ground and so in price (0.7.67; a new city's are one size)
-  - L321 the same city always sees the same offers, field for field
-- **L323 5b. buying one**
-  - L331 paid exactly what was listed
-  - L333 owned grew by the offer's dry ground
-  - L335 recorded as a purchase this month
-  - L336 every place with room stands again, as many as before or more
-  - L337 ...and that offer is gone from them
-  - L344 its rectangle's plots are the city's, the new holding's (the grid's next)
-  - L347 its place lists its next: against the city, on ground it does not own, under a new id
-  - L358 the other offers did not move, field for field
-  - L360 buying an unlisted offer does nothing
-  - L386 fixture: a new city has places waiting for room
-  - L387 an empty place lists once there is room: no update leaves one empty with room for it
-  - L388 ...and, the sides bought in turn, every place comes to stand (GridCheck 4 holds the design's 4th to 12th)
-- **L391 5c. a more crowded city pays more**
-- **L403 and a more crowded city pays more**
-  - L412 more people on the land means dearer land
-  - L416 ...but never past the ceiling, however crowded
-- **L419 5d. supply and demand inside the city**
-  - L430 a full city sells land dearer than an empty one
-  - L447 a city with nothing built sells BELOW what it paid
-  - L449 ...and a built-out one sells well above
-  - L475 buying land makes land cheaper for investors
-  - L487 the scarcity curve never goes backwards
-  - L488 nothing built is the cheapest it gets
-  - L490 completely full is the dearest
-  - L492 ...and bad data cannot price below that
-- **L495 5e. iron in the ground**
-- **L513 ore: the world's fields**
-  - L519 a new city holds the iron fields the world centred on its centre's plots, whole, and no more
-  - L521 ...and their tonnes
-  - L523 fixture: an iron field lies near the founding site
-  - L530 buying toward it, the offer nearest it each time, an offer comes to hold iron
-  - L534 its iron sites are the world's fields centred on its free plots, recounted, whole
-  - L536 ...and its tonnes theirs, whole, to the tonne
-  - L541 a deposit costs more than the ground it sits on
-  - L542 ...by its fields' tonnes at the in-ground price, US$0.40 a tonne (Jerus's D), to the US$5k it is rounded to
-  - L552 buying it gives the city its sites
-  - L553 ...and its tonnage
-  - L555 the sites support that many mines
-  - L556 ...and not one more
-  - L559 mining takes ore out of the ground
-  - L560 ...and the reserve falls
-  - L566 a deposit can be worked out
-  - L567 ...and then yields nothing
-  - L568 ...and supports no more mines
-- **L571 5f. the level rule**
-- **L585 the level rule**
-  - L589 a new city's blocks are MIN_LEVEL's, 120 m
-  - L590 ...four plots a side
-- **L592 and the level grows with the city**
-  - L600 a city of 9.6 km2 has the level FACE_BLOCKS blocks across it make
-  - L602 ...past a new city's
-  - L616 ...every offer of blocks of its level, or one finer where its side has no room
-  - L617 ...whole blocks of the grid, never past 2:1
-  - L618 ...each holding ground the city does not own yet
-  - L619 ...its books the plots of its rectangle the city does not own, counted plot by plot
-  - L637 a rectangle of PARALLEL_TILES tiles or more is counted over the cores to the plot, as one core counts it
-- **L640 the offers survive a save, field for field**
-  - L649 ...every field of every offer
-  - L650 ...and the next id
-  - L658 a record of the wrong width is dropped
-  - L666 ...and its place lists its next, against the city and apart from the others
-  - L667 ...under the next id
-- **L669 6. not affording it**
-  - L677 cannot afford it -> pays nothing
-  - L679 ...and gets nothing: the ground it was founded on still
-  - L681 ...and is not recorded
-  - L682 ...and it is still on offer
-  - L684 exactly enough does buy it
-- **L687 7. selling**
-  - L692 opening price is $1/sq ft
-  - L693 a 8,000 sq ft house plot
-  - L694 margin at the opening price
-  - L697 sale recorded
-  - L698 sq ft recorded
-  - L701 sales accumulate over the month
-  - L704 cleared for the next month
-  - L705 ...sq ft too
-  - L706 ...and purchases
-  - L709 owned survives the clear
-- **L711 8. the player's price**
-  - L715 price set
-  - L716 the same plot now costs more
-  - L717 fatter margin
-  - L722 below cost reads as a negative margin
-  - L725 free land is allowed
-  - L726 ...and costs the buyer nothing
-  - L729 a negative price floors at zero
-- **L731 9. reset**
-  - L739 owned back to the start
-  - L740 nothing allocated
-  - L741 no blocks bought
-  - L742 price back to default
-  - L743 block cost back to the first
-  - L744 no flows
-- **L746 10. every building fits on a starting city**
-  - L774 every building on the ground has a footprint
-  - L775 ...and the three at sea none (0.7.91: the offshore platform, its wells, the crude pipeline)
-  - L789 a power plant fits on the starting land: the oil-fired plant
-  - L791 ...and the coal plant does not: its ground is bought
-  - L795 the starting land holds this many houses
-  - L805 both utilities fit
-  - L807 ...and leave nine of the thirty blocks, to the nearest block
-  - L813 ...a materials plant then fits
-  - L815 ...and then the land binds: a second oil-fired plant does not
-- **L820 11. the price is a density policy**
-  - L837 at the default price, sprawl is cheaper
-  - L847 at $20/sq ft, density is cheaper
-- **L892 a coal plant on the starting land buys its ground**
-  - L899 fixture: the founding owns water, so the cooling gate passes the plant
-  - L900 fixture: the city pays for land from its cash, converting
-  - L903 short of ground: the plant needs more than the starting land has free
-  - L910 ...so the order is refused NO_LAND
-  - L911 ...and nothing is placed, bought or paid
-  - L941 the land office's bare ground covers the shortfall, offer by offer
-  - L943 ...every offer bare ground, bought once
-  - L944 ...the city paying the office their price, usd x rate
-  - L945 ...the office owed their dollars once
-  - L948 ...the city's pool fell by exactly that - money across the edge
-  - L949 ...and no other pool took it
-  - L950 ...and the city owns their ground
-  - L953 on the ground bought, the same order is placed
-  - L954 ...a site on
-  - L957 the month after closes its audit
-  - L958 ...its budget carries the land once, at what the city paid
-  - L960 ...for their dollars, once
-- **L1041 LM1: the founding's water is one patch**
-  - L1078 the fixture: a river one plot wide (a block of it holds its side in fresh plots) that winds
-  - L1080 ...its nearest point nearer the site than either lake, and so the fresh block nearest the lake's centre a river block
-  - L1089 ...the river alone could not hold the target in a patch, its best holds less: the water has to come from a lake
-  - L1090 the Stockholm shape: the patch reaches the target
-  - L1091 ...is one piece, edge to edge, outside the rings
-  - L1092 ...lies inside the square of 2 * FRESH_PATCH + 1 blocks round its first block
-  - L1093 ...starts in a lake and not on the river that was nearest, and holds more lake than river
-  - L1101 a river and no lake: the patch holds less than the target
-  - L1102 ...it is the river's best patch: what the best seed's square holds of the river edge to edge with it
-  - L1103 ...one piece inside the square of 2 * FRESH_PATCH + 1 blocks round its first block
-  - L1104 ...and no river and no lake takes nothing
-  - L1123 the fixture: a lake with blocks in the rings and blocks edge to edge with them, the rings holding some of its water
-  - L1124 a lake against the rings: the rings' water counts, so the centre reaches the target with a patch that holds less
-  - L1126 ...the patch touches the rings, so the centre is one piece
-  - L1127 ...inside the square of 2 * FRESH_PATCH + 1 blocks round its first block
-  - L1128 ...and rings that hold the target already take no water
-  - L1139 the default world's water is one patch inside FRESH_PATCH of its first block
-  - L1140 ...holding FOUNDING_FRESH_KM2, and less than a block more
-  - L1154 the fixture: a river
-  - L1156 ...the square of FRESH_PATCH blocks holds less than the target
-  - L1157 ...but some square of at most FRESH_PATCH_MOST blocks holds it, the least a half-side r over FRESH_PATCH
-  - L1161 a river FRESH_PATCH could not hold: freshWater's patch reaches the target
-  - L1162 ...is one piece, edge to edge, outside the rings
-  - L1163 ...lies inside the square of 2 * r + 1 blocks round its first block
-  - L1164 ...and the square of r - 1 could not hold it, so it widened and stopped at the first that does
-  - L1174 the fixture: a river one plot wide holds less than the target even in the square of FRESH_PATCH_MOST blocks
-  - L1175 ...and more there than in the square of FRESH_PATCH blocks, so widening takes more
-  - L1176 a river too thin for the target: freshWater is freshPatch at FRESH_PATCH_MOST, the widest square's best patch
-  - L1178 ...holding the widest square's best, short of the target, and more than FRESH_PATCH's best
-  - L1180 ...one piece inside the square of 2 * FRESH_PATCH_MOST + 1 blocks round its first block
-  - L1185 the Stockholm shape, where the square of FRESH_PATCH blocks holds the target: freshWater is freshPatch at FRESH_PATCH, the same blocks in the same order
-- **L1206 the premium is crowding, not size**
-  - L1219 fixture: the town is crowded enough to pay a premium
-  - L1221 two cities equally crowded have the same premium
-  - L1223 ...the world asks them the same dollars a sq ft
-  - L1225 ...and their businesses pay the same
-  - L1231 twice the people on the same ground pays more
-  - L1236 ...and the same people on twice the ground pays less
-  - L1237 the premium is the curve's at the city's crowding
-  - L1239 ...half way to the ceiling at CROWDING_MIDPOINT
-  - L1241 ...and nothing on an empty city
-  - L1242 ...and the ceiling at the limit
-- **L1245 the dollar price follows the world's prices, not the city's**
-  - L1253 the parts: the base x the world's level x the premium
-  - L1258 US prices up 25%: the dollar price up 25%
-  - L1259 ...what the treasury pays with it, at the same rate
-  - L1261 ...and the businesses' anchor not at all
-  - L1268 the city's prices tripled: the dollar price is where the world put it
-  - L1270 ...while the businesses' anchor follows the city's own prices
-  - L1276 the parts survive a save: the crowding
-  - L1277 ...the premium
-  - L1278 ...and the world's level
-  - L1282 a save from before reads its price as the premium, at US prices of 1
-- **L1323 land is priced in dollars; what it costs here is the day's rate**
-  - L1335 a listed parcel's dollar price does not move when the rate does
-  - L1337 ...nor the office's ground price in dollars
-  - L1339 ...while what it quotes here is that at today's rate
-  - L1341 ...and what businesses pay does not read the rate at all
-  - L1343 ...so the margin carries the currency
-  - L1348 what a parcel costs is exactly its dollars times the rate
-  - L1349 ...and that is what the month's land purchases carry
-  - L1352 ...and a parcel it cannot pay that for is refused
-  - L1365 a currency reform leaves the listing's dollar prices alone
-  - L1366 ...and the office's dollar ground price
-  - L1368 ...while what businesses pay is reformed with every local price
-- **L1397 converting: the treasury buys the dollars and pays them over**
-  - L1401 fixture: a new city converts by default
-  - L1407 fixture: both cities list the same plot at the same dollars
-  - L1415 fixture: the plot is bought
-  - L1418 converting: the treasury pays usd x rate
-  - L1419 ...the vault ends where it began
-  - L1421 ...the seller is paid the parcel's dollars
-  - L1423 ...and nothing was bought for the vault
-  - L1427 ...the city's pool fell by exactly that - money across the edge
-  - L1428 ...and no other pool took it
-  - L1429 ...and the receipt names the conversion
-- **L1432 from the vault: the dollars leave it, and no money moves**
-  - L1438 fixture: the vault can pay for the plot
-  - L1439 fixture: the plot is bought
-  - L1442 from the vault: the treasury's cash does not move
-  - L1443 ...the vault falls by the parcel's dollars
-  - L1445 ...its record by their local price, as a sale's would
-  - L1449 ...and no pool moved at all
-  - L1454 ...the journal names it
-  - L1455 ...at usd x rate, the other way up from the budget's land line
-  - L1457 ...and the receipt says it came out of the vault
-- **L1460 and each month closes**
-  - L1466 the month after land bought
-  - L1468 ...nothing moved after it struck
-  - L1469 ...the budget carries the land at usd x rate
-  - L1471 ...and the month's dollars paid for it
-  - L1473 ...which cost here what the budget's line carries
-  - L1476 the vault's part of them, converting
-  - L1478 ...and from the vault
-  - L1480 the bridge leaves the same over either way: the journal carries the vault's
-- **L1483 a short vault pays what it holds and converts the rest**
-  - L1492 fixture: the vault holds about half the parcel
-  - L1495 a purchase never fails for the toggle's sake
-  - L1496 the vault paid what it held
-  - L1497 ...and the rest was converted from cash
-  - L1498 ...and the receipt says so
-- **L1502 the toggle survives a save, and an older listing reads as dollars**
-  - L1514 fixture: it loads
-  - L1515 the toggle survives a save
-  - L1520 ...and a dollar listing comes back to the cent
-  - L1521 ...and the office's dollar quote with it
-  - L1536 fixture: the save carried the toggle
-  - L1566 an older save (format 30) is refused since 0.7.120, below the floor: in P7's words, nothing of it applied, its
-- **L1579 the office in square kilometres**
-  - L1581 a square foot is 0.3048 m squared, exactly
-  - L1582 a block is its square feet in square kilometres
-  - L1587 ...which reads 0.00929, not 0.00
-  - L1597 every plot on offer reads within half a percent of its area, and none as nothing
-- **L1612 the units the player reads**
-  - L1618 an area under a hundredth of a km2 reads in m2
-  - L1619 ...within half a percent of it, to three figures
-  - L1621 the line itself reads in km2
-  - L1623 ...and so does an area that rounds up to it, never \"10,000 m2\"
-  - L1625 one that rounds under it reads in m2
-  - L1627 no ground reads 0 m2
-  - L1630 km2 are grouped from a thousand
-  - L1639 every offer standing reads within half a percent of its area, in its unit
-  - L1642 a part reads bare, in its whole's m2
-  - L1645 ...and in its whole's km2, however small
-  - L1648 a price a square metre is a square foot's over SQ_M_PER_SQ_FT
-  - L1651 ...so a square metre costs more than a square foot
-- **L1679 short while converting: the build screen's two offers, sized to the gap**
-  - L1688 fixture (
-  - L1690 the gap is the plot's local price less the cash
-  - L1691 ...so its button opens the funding page
-  - L1697 the
-  - L1698 ...by no more than a granule of face
-  - L1704 ...issued, it is on the books
-  - L1706 ...and the plot is bought
-  - L1707 ...the city owns it
-  - L1708 ...and the treasury keeps what the solver left over, as the build screen's does
-  - L1711 ...and the month after closes its audit
-  - L1712 ...with nothing moved after it struck
-- **L1715 short from the vault: dollar paper, sized to the dollar gap, into the vault**
-  - L1727 fixture (
-  - L1728 the gap is in dollars: the plot less the vault
-  - L1729 fixture: the cash would cover the rest
-  - L1730 ...and still the button opens the funding page: the rest converted is a choice, not the default
-  - L1732 fixture: the window abroad is open
-  - L1737 the dollar
-  - L1739 ...by no more than a granule of face
-  - L1740 ...at the world's curve: the existing dollar quote at that face
-  - L1744 ...issued abroad, it is dollar paper on the books
-  - L1745 ...the dollars land in the vault
-  - L1747 ...and the treasury's cash is where it was
-  - L1748 ...and the plot is bought
-  - L1749 ...out of the vault
-  - L1751 ...and no cash converted for it
-  - L1753 ...and the month after closes its audit
-  - L1754 ...with nothing moved after it struck
-  - L1755 ...its dollars, the whole plot, the vault's
-- **L1758 with the window abroad shut, no dollar offer**
-  - L1763 fixture: the window is shut - it owes dollars and sells nothing abroad
-  - L1771 fixture: the vault is short of the plot
-  - L1772 no dollar bond is quoted
-  - L1774 ...nor a dollar note
-  - L1780 ...and asked anyway, nothing is issued
-  - L1781 ...and it says why, in the window's own words
-  - L1782 what remains is offered: the vault's dollars, the rest converted
-  - L1784 ...which buys the plot
-  - L1785 ...the vault emptied into it
-  - L1786 ...and the rest converted from cash
-  - L1789 ...and the month after closes its audit
-  - L1822 the next five are the first five on the office's shelf
-  - L1823 ...which is cheapest ground first
-  - L1824 fixture: both cities list the same five
-  - L1827 their price together is their listed prices added
-  - L1828 ...and in local money at today's rate
-  - L1838 fixture: the vault runs dry part way through the five
-  - L1841 fixture: the treasury covers the five
-  - L1858 all five were bought at once
-  - L1859 each purchase left the plots still to come at their listed price
-  - L1860 one batch recounts hydro sites and field sites once each
-  - L1862 five single purchases recount both site summaries five times
-  - L1864 the same cash,
-  - L1865 ...the same vault
-  - L1867 ...the same land owned
-  - L1869 ...the same land purchases on the month's budget
-  - L1872 ...the same deposits
-  - L1874 cash, reserves and the month's land purchases agree to the bit
-  - L1878 ...and the same plots on offer after, at the same prices
-  - L1879 the receipt names the five
-  - L1880 ...and ends with the same last receipt
-  - L1883 the month after closes its audit, at once
-  - L1884 ...and one by one
-  - L1885 ...and the two cities end it with the same cash
-  - L1886 ...the month's dollars for land the five's, at once
-  - L1887 ...and one by one
-  - L1888 ...the vault's part of them the same either way
-  - L1892 fixture: the vault paid part of them and not all
-- **L1898 a total the treasury cannot cover opens the funding page, for the whole gap**
-  - L1908 the batch stops at an unaffordable first offer without doing a site recount
-  - L1912 fixture: the first plot alone is covered
-  - L1913 the five are not, and open the funding page
-  - L1915 ...for the whole gap
-  - L1917 the bond's cash covers it
-  - L1919 ...and, issued, the five are bought
-  - L1920 ...leaving what the solver left over
-  - L1922 ...and the month after closes its audit
-- **L1941 the going rate is the listing's median, a square foot**
-  - L1950 fixture: the nine hand-made offers are listed
-  - L1951 the going rate is the median of the offers' dollars a square foot
-  - L1955 ...not their mean, which the one dear offer drags
-  - L1961 ...nor the dollars a square foot of the offer at the median price
-  - L1966 with an even count, the upper of the two middle prices
-  - L1968 with nothing listed, none
-- **L1970 the ground's verdict is NEEDS YOU's GROUND row, on free ground alone**
-  - L1987 the GROUND row's level is its free ground's
-  - L1988 ...is the row measure() lists, word for word
-  - L1991 fixture: the last is over 90% used, and still fine
-- **L1994 the receipt writes its money as the office does**
-  - L1999 fixture: the plot is bought
-  - L2002 the receipt prices the plot as the screens do
-  - L2004 ...and the cash it converted
-  - L2006 ...at the rate as the screens write it
-  - L2008 ...and no thousands with a k stuck on
-- **L2085 the world's totals are kept to the tonne**
-  - L2092 the city stores the world's totals, recomputed to the tonne
-  - L2093 ...and its sea's level
-  - L2102 fixture: an offer with iron in it
-  - L2111 unowned, remaining and extracted add up to the world's, every resource
-  - L2120 a purchase moves exactly what it listed from the world's unowned to the city's ground
-  - L2121 ...and the three still add up to the world's, to the tonne
-  - L2126 extraction moves what was lifted from the ground to the extracted
-  - L2127 ...and the three still add up to the world's (to a part in 1e15)
-- **L2130 a field goes whole to the one piece of ground holding its centre**
-  - L2172 fixture: a new city's centre holds an iron field some of whose sites lie under its first offers
-  - L2173 no offer of a new city's carries any of the field its centre holds: it goes whole with the ground its centre is on
-  - L2215 fixture: fields near the site, some with their sites under more than one piece
-  - L2216 a field's sites' shares of its amount sum to it exactly
-  - L2217 every field is held by one piece of ground at most - a holding or an offer standing - whole, wherever its sites lie
-  - L2226 fixture: an iron field in the nine cells round the founding site
-- **L2247 a new city's iron is a significant investment, and the funding page sizes to it**
-  - L2268 a new default city is offered no iron in its first ring
-  - L2280 buying toward its centre, the offer nearest it each time, lists the founding field
-  - L2283 ...whole, in one offer: every one of its sites and tonnes
-  - L2285 ...with every other iron field centred on its free plots, recounted
-  - L2286 ...and their tonnes, to the tonne
-  - L2292 ...past a new city's founding treasury
-  - L2301 fixture: some of its sites lie outside the offer's rectangle
-  - L2302 the map's hover gives the field to the offer holding its centre, whole: \"
-  - L2305 the funding page's gap is the offer's price here less the cash
-  - L2308 ...its bond's cash covers the gap
-  - L2312 ...and once it is issued the cash covers the offer
-  - L2316 ...which the Buy then buys
-  - L2317 the city gains the whole field's sites
-  - L2318 ...and its tonnes
-  - L2319 ...and the hover gives the field to the city, whole
-- **L2323 the ground is worked out in the order it was bought**
-  - L2335 fixture: an offer with iron, after the centre's
-  - L2342 a million tonnes out comes out of the centre first
-  - L2343 ...leaving the purchase whole
-  - L2346 past the centre's 3 Mt, the centre is worked out
-  - L2347 ...and the rest comes out of the next bought
-  - L2350 ...the holdings' remainders add to what remains
-- **L2353 ground set by hand: the land drawn again, the iron kept**
-  - L2371 the city owns exactly the figure
-  - L2372 ...and its land's dry ground is that figure to within a plot, and never less
-  - L2374 ...all of it in the centre, nothing bought
-  - L2375 its iron sites are kept
-  - L2376 ...and what remains of its tonnes
-  - L2377 ...and what it had taken out
-  - L2380 offers stand round the new centre, each against it
-- **L2382 forest grows back: a twentieth left in sixty years**
-  - L2391 fixture: the city's ground has forest on it
-  - L2394 clearing a month's flows grows nothing back (a load does that)
-  - L2396 each month's end takes FOREST_REGROWTH off what was cut: after twenty years
-  - L2399 ...and after sixty, 95% has grown back
-- **L2401 the best offer for each need**
-  - L2411 room: the most dry ground a dollar the city can afford, never mostly sea
-  - L2419 a shortfall: the cheapest offer whose dry ground covers it
-  - L2429 a deposit: the cheapest offer holding it (LandMarket.cheapestWith()), what the test player buys
-  - L2430 ...for oil the same, or none when no offer holds any
-  - L2432 a coast: the cheapest offer with sea in it
-- **L2447 a city saved and loaded is the same land**
-  - L2454 fixture: the city buys an offer
-  - L2461 fixture: it loads
-  - L2463 the centre, its blocks and the purchase come back field for field, the grid node for node
-  - L2464 ...the purchase's ground by relief as given, foothill, steep, very steep and shallow sea (ET1)
-  - L2471 ...the offers
-  - L2477 ...the others exactly as listed before the purchase
-  - L2478 ...the next offer's id
-  - L2480 ...what was taken out of the ground
-  - L2482 ...the world's totals and its sea's level
-  - L2485 ...the square feet owned
-  - L2486 ...and the office's block level
-  - L2491 its next month plays to the same population
-  - L2493 ...the same cash
-  - L2494 ...and the same land and offers
-- **L2534 an older save's land: refused since 0.7.120 (to 0.7.119 put on the world, once)**
-  - L2564 (
-- **L2645 the test player keeps its ground ahead (0.7.58)**
-  - L2650 the line is the ground in use HORIZON months out, SLACK past it
-  - L2652 ...never more built on than 1 / (1 + SLACK)
-  - L2654 fixture: 99% of the ground is built on, past the line
-  - L2658 past the line, room to grow is weighed at the output from the line to a city built full (0.7.67)
-  - L2667 it bought ground, each purchase counted
-  - L2668 ...until no more is built on than the line
-  - L2670 ...for no more than the cash share
-  - L2672 ...and kept to the line, room to grow is weighed at nothing (0.7.67)
-  - L2686 fixture: built on past .85, within the ground-ahead line
-  - L2687 ...where room to grow is weighed at nothing: the projection's ground holds
-  - L2698 fixture: the best value is past the cash share, inside the cash
-  - L2701 a look the cash share cannot cover buys nothing
-  - L2702 ...and is counted stopped short
-  - L2707 fixture: a city as founded is under the line
-  - L2710 ...and buys nothing
-- **L2744 the test player buys its iron a whole field at a time (0.7.64)**
-  - L2753 the cheapest whole field: the offer holding iron at the least price, whatever its size
-  - L2754 fixture: an Iron Mine would pay, and the city owns no unworked iron site
-  - L2768 a field's payment repays its price here over BUILD_BOND_YEARS at the market's rate
-  - L2771 its mines no more than its sites and than the mining sector could staff
-  - L2773 fixture: a new city of a month staffs none of the field's mines, so it does not pay back
-  - L2781 with the cash to cover it, a field that does not pay back is not bought, nor anything borrowed
-  - L2784 ...and the look is counted, to ask again at the next
-  - L2789 with the cash to cover it, it buys that offer, whole, out of the cash
-  - L2792 ...the cash down by its price here
-  - L2793 ...and nothing borrowed
-  - L2796 with a site unworked it buys no more
-  - L2804 fixture: a few thousand short, which the player's test for borrowing carries
-  - L2809 short, it borrows the funding page's bond for the gap and buys the offer, whole
-  - L2812 ...the bond's cash covering it: the treasury not overdrawn
-  - L2818 fixture: a founding treasury, far short, which the player's test for borrowing refuses
-  - L2823 neither, it buys nothing and borrows nothing
-  - L2832 with no iron listed - a new city's first ring - it buys nothing, and counts the look
-- **L2886 25. the ledger with zones and the forest law (0.7.107)**
-  - L2890 forest is dry ground: part of what the city owns
-  - L2891 ...and with no law, every foot of it free to build on
-  - L2893 a sector with no zone allocates as anyone does
-  - L2894 ...allocated by exactly what was built
-  - L2895 ...and the zone it has not got records nothing
-  - L2897 ...and releases as anyone does
-  - L2902 the ledger closes: owned = built + kept from building + held by zones + free for anyone
-  - L2905 a zoned sector's plot comes off its zone's held ground
-  - L2906 ...allocated up by exactly what was built
-  - L2907 ...recorded as the zone's used ground
-  - L2908 ...and the zone holds that much less
-  - L2910 another sector's plot past the ground free for anyone is refused
-  - L2911 ...and took nothing when it refused
-  - L2912 the ledger still closes
-  - L2916 un-zoned and the law lifted, the free ground is owned less allocated again
-- **L2943 26. the ground by type (0.7.110)**
-  - L2958 fixture: the city holds iron fields of both types
-  - L2986 every resource's sites and tonnes by type add up to its sites and tonnes, exactly
-  - L2987 ...each type's the sites and tonnes of the fields of that type the city holds
-  - L2988 a type not the resource's holds nothing; a resource of one type is all NONE
-  - L2992 W by type: unowned + remaining by type + taken out by type is the world's, to the tonne
-  - L3002 fixture: the ground has a run of each type
-  - L3003 a dig on ANY takes the first run's type and nothing else
-  - L3004 ...and nothing is kept for it: the save carries no E by type
-  - L3010 ...one past the first run takes the next run's type: the walk
-  - L3011 ...W by type to the tonne
-  - L3018 a dig by type lifts what it asked while its type has it
-  - L3019 ...its type's E and the resource's rise by exactly that, the other type's not at all
-  - L3021 ...its type's remainder falls by that, the other's not at all
-  - L3023 ...and from then on the resource keeps its E by type
-  - L3025 ...W by type to the tonne
-  - L3030 a dig on ANY then takes the walk's next unworked tonne, the first run's, not the type dug ahead
-  - L3035 ...and past the first run's end, the other type's next unworked tonne, after what was dug of it by type
-  - L3037 ...W by type to the tonne
-  - L3042 fixture: some remains
-  - L3043 what remains holding by holding adds up to what remains, each type's E out of its own fields
-  - L3049 a dig by type takes at most what remains of its type, then nothing
-  - L3051 ...a type not the resource's gives nothing
-  - L3052 ...W by type to the tonne
-  - L3058 E by type comes back from the save's state to the bit
-  - L3064 ...and a save without it reads as a city that dug all of E on ANY
-  - L3072 ore by fiat is all the first type, its sites and its tonnes
-  - L3085 a works fits on its type's largest piece and not on a site more
-  - L3088 ...a 20-site works only where a field of its type has 20 sites
-  - L3091 1-site works on a type fill every site of it, and not one more
-  - L3094 ...ANY works fill both types' sites, the first type's first
-  - L3099 a standing works the packing cannot place counts against its type's free sites first
-  - L3102 a works taking no site always fits; one on a type not the resource's never
-  - L3108 ...and packing is pure: the same answer every time, nothing moved
-  - L3117 the Iron Mines take one site each, on hematite (on ANY to 0.7.123): committedOn counts their sites, none on ANY
-  - L3121 ...a Large Open-Pit Mine twenty (0.7.124), and the claims fits() packs are each template's type, sites and count
-  - L3131 fixture: a 43-site hematite field by fiat, none magnetite
-  - L3133 the order gate is the packing: past the pit's twenty and the mines' three, one more pit fits on the twenty left and
-- **L3165 27. where the cut and the clearing meet (0.7.138)**
-  - L3171 fixture: the bare ground built on to the foot, forest beyond it, nothing cleared, nothing to salvage
-  - L3175 the crews cut two square kilometres' wood: E
-  - L3177 three square kilometres built past the bare ground clear the two cut over first - no salvage in them - and one
-  - L3179 ...E is the crews' cut moved into C, nothing of it left to regrow
-  - L3180 ...what stands is less only the standing square kilometre
-  - L3181 ...and W holds: unowned + remaining + taken out
-  - L3184 Forestry takes the salvage once: the standing wood, and nothing waits after it
-  - L3185 ...nothing twice
-  - L3189 the crews cut again and stands growing past it bring E to nothing: the forest full again but for the cleared ground
-  - L3191 ...which never grows back: C still the three square kilometres' wood, W exact
-- **L3332 the books by relief (ET1): flat, foothill, steep, very steep and the shallow sea, beside the five areas**
-  - L3349 a generated city is all flat: the centre's, the total's, every purchase's and every offer's dry ground flat, nothing steep, nothing shallow
-  - L3355 fixture: EarthCheck's fixture and its expected figures are beside the classes
-  - L3363 fixture: Perth's window
-  - L3365 Perth (the fixture)
-  - L3372 Medellin
-  - L3373 Halifax
-- **L3448 29. the player's ground: a draft bought as an offer is (BL1)**
-  - L3467 fixture: the office's largest offer has two blocks or more along one axis to cut in halves
-  - L3469 a draft of a rectangle the office listed: one draft, under a negative id (-1, the counter's first), standing in getDrafts()
-  - L3472 ...priced to the cent at what the office listed that rectangle at (measure(): the price struck last)
-  - L3473 ...holding the offer's ground, its relief, its fields and its forest, figure for figure
-  - L3474 ...find() knows it, and the office's own offer of the same ground is still listed under its own id
-  - L3477 ...on a side and place as GridOffers sees its centre from the site, so a holding bought from it records them like any
-  - L3480 quote() is the same measure with no id and nothing kept: the draft's price, id 0, still one draft standing
-  - L3495 drafts of its two halves replace the draft standing: two, under new ids (-2, -3), the whole's id gone
-  - L3499 ...together they cost the whole's price (the rule is linear: the halves differ by at most the one US$5k rounding the pieces add)
-  - L3503 ...hold the whole's area to the square metre
-  - L3504 ...its dry ground
-  - L3505 ...its sea
-  - L3511 ...and every field in it, whole, to one half or the other: the sites and amounts of each resource add up
-  - L3513 drafting the same two rectangles again, in the other order, keeps their ids (the card is keyed by them), each with its own
-  - L3517 a rectangle given twice is one draft
-  - L3522 fixture: the halves are drafted again, the first keeping its id (the other, not standing, takes a new one)
-  - L3523 drafts are not in getListing(): the same offers, none under a negative id, the same count
-  - L3526 ...the going rate is the offers' alone
-  - L3527 ...so are the pickers' bests: the best value, the cheapest, and the shelf the build screens rank
-  - L3529 ...the next offer's number did not move for drafting (no draft takes nextId)
-  - L3530 ...nor did the offers' saved rows, or their relief's, change by a figure: DataSave carries the offers and no draft
-  - L3532 ...and offerIn() and emptyWithRoom() read the twenty-four alone
-  - L3540 update() measures the drafts again at the month's price: ids kept, the world's price level doubled, every draft re-priced
-  - L3543 ...twice what it was to the rounding (LandMarket.PRICE_STEP_USD, US$5k of today's money) each price is struck at (price(): the ground and the resources both ...
-  - L3545 ...and to the cent what an offer of that rectangle would be listed at now
-  - L3555 fixture: the longer draft holds the offer's ground and a block beyond it
-  - L3560 fixture: the offer the longer draft overlaps is on the shelf
-  - L3563 a draft whose ground the city then buys in part keeps its id and holds what is left: the block beyond, less than it held
-  - L3571 a draft whose ground the city came to own whole is dropped at the update that follows the purchase: not found, not listed in getDrafts()
-  - L3573 fixture: the bought-whole draft's ground is the city's, every plot
-  - L3574 a rectangle the city wholly owns, drafted, is no draft
-  - L3577 attach() - a new city, a load, a restatement - drops the drafts
-- **L3580 29b. a draft bought leaves the books as an offer's purchase does**
-  - L3587 fixture: two cities founded alike list the same offer
-  - L3591 the draft is bought through LandManager.buyParcel() as an offer is: the price paid
-  - L3592 ...the owned square feet
-  - L3593 ...the month's land purchases
-  - L3594 ...the blocks purchased, and one purchase in the books
-  - L3596 ...the grid, node for node: the same plots the city's, under the same holding
-  - L3604 ...the city's ground by area and by relief, and its sites and amounts of every resource, to the tonne
-  - L3606 ...the holding records the ground, the fields and the price (its id, side and place are the draft's own)
-  - L3609 ...and the shelf after: the same offers in the same places under the same ids, field for field, the draft's own place listed again as the offer's
-  - L3611 ...and no draft is left
-  - L3622 fixture (
-  - L3624 a draft is bought by Game.buyLandParcel(
-  - L3628 ...the vault falls by the draft's dollars
-  - L3631 ...the vault ends where it began
-  - L3632 ...and the city's pool fell by exactly that, money across the edge
-  - L3634 ...the city owns the draft's dry ground more
-  - L3635 ...the receipt names its area and how it was paid
-  - L3638 the month after, bought
-  - L3640 ...the budget carries the land at the draft's dollars x the rate
-  - L3642 ...and the month's dollars paid for it
-- **L3646 29c. the offers a draft bites leave the shelf, unbought; every other stands as it was**
-  - L3661 fixture: the victim offer has a free block to draft
-  - L3663 fixture: a block of the victim's free ground bites the victim
-  - L3667 fixture: the block is bought
-  - L3674 every offer whose free ground the draft's rectangle met is off the shelf, bought by no one (counted plot by plot:
-  - L3676 ...and every one it did not touch stands with its id, its rectangle, its ground and its price, field for field
-  - L3678 ...the victim's place is listed again, against the city as it stands: free ground, touching what the city owns, under a new id past the old counter
-  - L3681 ...and the shelf is full wherever there is room (an empty place lists once there is: no place waits with room)
-  - L3700 a draft across two offers' ground (and what lies between them) takes off the shelf every offer it met -
-  - L3703 fixture: two offers on one side to draft across
-  - L3729 a draft of ground no offer holds takes no offer off the shelf: all
-- **L3732 29d. drafts are never saved or restored**
-  - L3745 fixture: drafts stand in the city saved, and drafting moved no offer's number
-  - L3746 the AutoBuilder's pick (the build screen's land shortcut), the best offer for a need and the shelf the screens rank are the offers' alone, as they were with ...
-  - L3753 fixture: the save loads
-  - L3754 a city saved holding drafts loads with none, and no negative id is anywhere in the loaded office
-  - L3757 ...its offers come back as saved, field for field, and the next offer's number is as it was
-- **L3795 30. the Ore card covers every ore: each its deposits, tonnes and mines, and \"nothing is digging\" where a deposit has no mine (I13-L)**
-  - L3805 fixture: three iron sites and a coal field with no mine of either, and iron the first row
-  - L3813 every row's figures are the getters the sector pages read: sites, tonnes in the ground, sites the mines take
-  - L3816 ...the oil (a line of its own) and the forest (not in fields) are not rows, and an ore past iron is a row only where a site is owned
-  - L3817 ...and each is dug by the industry that has it: iron by Mining, coal by Coal Mining, copper by Copper Mining, stone by Quarrying, uranium by none
-  - L3825 nothing digging: iron's card says \"3 deposits\" and flags ore that nothing is digging, as it always did
-  - L3827 ...and the card has a line for coal, flagged \"coal that nothing is digging\", Coal Mining the industry it goes to
-  - L3835 fixture: a surface coal mine stands on
-  - L3839 with a mine on every coal deposit coal is not flagged, and the line still shows its mines
-  - L3842 ...while iron, with still no mine, is flagged as before
-  - L3848 fixture: an iron mine stands on
-  - L3851 with a mine on every iron deposit iron is not flagged, and its card reads as it always did
-  - L3859 an ore no industry digs has a line too, its words that none does and no industry to go to
-- **L3877 31. the centre's stamp is kept between its changes and moves with them (AP2)**
-  - L3884 a founded centre's stamp is the hash drawn from its blocks
-  - L3885 ...and asked again, the same
-  - L3888 a restored copy has the original's stamp, kept and drawn
-  - L3894 after a restatement with more ground the stamp is the hash of the new blocks
-  - L3896 ...and is not the stamp it was
-  - L3897 ...asked again, the same
-  - L3898 a copy taken before it keeps the stamp it had
-  - L3901 a copy taken after it has the new stamp
-  - L3907 a second restatement, to less ground, moves the kept stamp again to the hash of its blocks
-  - L3909 ...asked again, the same
+- **L119 1. what the city starts with**
+- **L128 opening position**
+  - L144 owned: the centre's drawn dry plots
+  - L145 ...whole blocks holding at least STARTING_SQ_FT, and less than a block more
+  - L166 the rings are the centre's first blocks, in their order, and all its dry ground: the lake's hold none here
+  - L169 THE CENTRE HOLDS ONE WATER PLANT'S FRESH WATER: at least FOUNDING_FRESH_KM2, and less than a block more
+  - L185 ...the lake's whole blocks of the city's level, each edge to edge with the lake's before it
+  - L186 ...one of them holding the lake's centre
+  - L187 ...and the world's totals untouched
+  - L188 allocated
+  - L189 available
+  - L190 thirty blocks and a little
+  - L191 nothing built on -> 0% used
+  - L192 no blocks bought yet
+- **L195 2. allocating**
+  - L199 room for a 600,000 sq ft plant
+  - L200 allocation succeeds
+  - L201 allocated
+  - L202 available
+  - L203 a fifth of it used, near enough
+  - L206 exactly what is left fits
+  - L207 one sq ft more does not
+  - L209 an oversized allocation is refused
+  - L210 ...and took nothing when it refused
+  - L215 available unchanged after a refusal
+- **L217 3. filling up**
+  - L220 the last of it fits
+  - L221 nothing left
+  - L222 100% used
+  - L223 even one sq ft is refused now
+  - L227 zero always fits
+- **L229 4. releasing**
+  - L233 freed
+  - L235 over-releasing floors at zero
+  - L236 ...and cannot invent land
+- **L238 5. the listing**
+- **L250 six offers a side**
+  - L262 a new city lists every place it has room for: twenty of twenty-four (nineteen until its lake, 0.7.106)
+  - L264 ...the other places waiting
+  - L280 ...one in each place, place by place
+  - L281 a new city's offers lie against its centre, on ground it does not own
+  - L282 ...each 1 x 2 blocks of 120 m, whole blocks of the grid
+  - L283 ...each its rectangle's area, 0.0288 km2, every plot of it unowned
+  - L284 ...and no two of them share a plot
+  - L285 the ground costs batch I's price at the founding: the base, the founding's US prices, no crowding
+  - L287 ...which is what it costs here at the founding rate
+  - L296 ...and every offer is priced at it: dry ground, water cheaper, ore at its share
+  - L313 every offer has an area and a price
+  - L314 the offers differ: in their dry ground and so in price (0.7.67; a new city's are one size)
+  - L325 the same city always sees the same offers, field for field
+- **L327 5b. buying one**
+  - L335 paid exactly what was listed
+  - L337 owned grew by the offer's dry ground
+  - L339 recorded as a purchase this month
+  - L340 every place with room stands again, as many as before or more
+  - L341 ...and that offer is gone from them
+  - L348 its rectangle's plots are the city's, the new holding's (the grid's next)
+  - L351 its place lists its next: against the city, on ground it does not own, under a new id
+  - L362 the other offers did not move, field for field
+  - L364 buying an unlisted offer does nothing
+  - L390 fixture: a new city has places waiting for room
+  - L391 an empty place lists once there is room: no update leaves one empty with room for it
+  - L392 ...and, the sides bought in turn, every place comes to stand (GridCheck 4 holds the design's 4th to 12th)
+- **L395 5c. a more crowded city pays more**
+- **L407 and a more crowded city pays more**
+  - L416 more people on the land means dearer land
+  - L420 ...but never past the ceiling, however crowded
+- **L423 5d. supply and demand inside the city**
+  - L434 a full city sells land dearer than an empty one
+  - L451 a city with nothing built sells BELOW what it paid
+  - L453 ...and a built-out one sells well above
+  - L479 buying land makes land cheaper for investors
+  - L491 the scarcity curve never goes backwards
+  - L492 nothing built is the cheapest it gets
+  - L494 completely full is the dearest
+  - L496 ...and bad data cannot price below that
+- **L499 5e. iron in the ground**
+- **L517 ore: the world's fields**
+  - L523 a new city holds the iron fields the world centred on its centre's plots, whole, and no more
+  - L525 ...and their tonnes
+  - L527 fixture: an iron field lies near the founding site
+  - L534 buying toward it, the offer nearest it each time, an offer comes to hold iron
+  - L538 its iron sites are the world's fields centred on its free plots, recounted, whole
+  - L540 ...and its tonnes theirs, whole, to the tonne
+  - L545 a deposit costs more than the ground it sits on
+  - L546 ...by its fields' tonnes at the in-ground price, US$0.40 a tonne (Jerus's D), to the US$5k it is rounded to
+  - L556 buying it gives the city its sites
+  - L557 ...and its tonnage
+  - L559 the sites support that many mines
+  - L560 ...and not one more
+  - L563 mining takes ore out of the ground
+  - L564 ...and the reserve falls
+  - L570 a deposit can be worked out
+  - L571 ...and then yields nothing
+  - L572 ...and supports no more mines
+- **L575 5f. the level rule**
+- **L589 the level rule**
+  - L593 a new city's blocks are MIN_LEVEL's, 120 m
+  - L594 ...four plots a side
+- **L596 and the level grows with the city**
+  - L604 a city of 9.6 km2 has the level FACE_BLOCKS blocks across it make
+  - L606 ...past a new city's
+  - L620 ...every offer of blocks of its level, or one finer where its side has no room
+  - L621 ...whole blocks of the grid, never past 2:1
+  - L622 ...each holding ground the city does not own yet
+  - L623 ...its books the plots of its rectangle the city does not own, counted plot by plot
+  - L641 a rectangle of PARALLEL_TILES tiles or more is counted over the cores to the plot, as one core counts it
+- **L644 the offers survive a save, field for field**
+  - L653 ...every field of every offer
+  - L654 ...and the next id
+  - L662 a record of the wrong width is dropped
+  - L670 ...and its place lists its next, against the city and apart from the others
+  - L671 ...under the next id
+- **L673 6. not affording it**
+  - L681 cannot afford it -> pays nothing
+  - L683 ...and gets nothing: the ground it was founded on still
+  - L685 ...and is not recorded
+  - L686 ...and it is still on offer
+  - L688 exactly enough does buy it
+- **L691 7. selling**
+  - L696 opening price is $1/sq ft
+  - L697 a 8,000 sq ft house plot
+  - L698 margin at the opening price
+  - L701 sale recorded
+  - L702 sq ft recorded
+  - L705 sales accumulate over the month
+  - L708 cleared for the next month
+  - L709 ...sq ft too
+  - L710 ...and purchases
+  - L713 owned survives the clear
+- **L715 8. the player's price**
+  - L719 price set
+  - L720 the same plot now costs more
+  - L721 fatter margin
+  - L726 below cost reads as a negative margin
+  - L729 free land is allowed
+  - L730 ...and costs the buyer nothing
+  - L733 a negative price floors at zero
+- **L735 9. reset**
+  - L743 owned back to the start
+  - L744 nothing allocated
+  - L745 no blocks bought
+  - L746 price back to default
+  - L747 block cost back to the first
+  - L748 no flows
+- **L750 10. every building fits on a starting city**
+  - L778 every building on the ground has a footprint
+  - L779 ...and the three at sea none (0.7.91: the offshore platform, its wells, the crude pipeline)
+  - L793 a power plant fits on the starting land: the oil-fired plant
+  - L795 ...and the coal plant does not: its ground is bought
+  - L799 the starting land holds this many houses
+  - L809 both utilities fit
+  - L811 ...and leave nine of the thirty blocks, to the nearest block
+  - L817 ...a materials plant then fits
+  - L819 ...and then the land binds: a second oil-fired plant does not
+- **L824 11. the price is a density policy**
+  - L841 at the default price, sprawl is cheaper
+  - L851 at $20/sq ft, density is cheaper
+- **L897 a coal plant on the starting land buys its ground**
+  - L904 fixture: the founding owns water, so the cooling gate passes the plant
+  - L905 fixture: the city pays for land from its cash, converting
+  - L908 short of ground: the plant needs more than the starting land has free
+  - L915 ...so the order is refused NO_LAND
+  - L916 ...and nothing is placed, bought or paid
+  - L946 the land office's bare ground covers the shortfall, offer by offer
+  - L948 ...every offer bare ground, bought once
+  - L949 ...the city paying the office their price, usd x rate
+  - L950 ...the office owed their dollars once
+  - L953 ...the city's pool fell by exactly that - money across the edge
+  - L954 ...and no other pool took it
+  - L955 ...and the city owns their ground
+  - L958 on the ground bought, the same order is placed
+  - L959 ...a site on
+  - L962 the month after closes its audit
+  - L963 ...its budget carries the land once, at what the city paid
+  - L965 ...for their dollars, once
+- **L1046 LM1: the founding's water is one patch**
+  - L1083 the fixture: a river one plot wide (a block of it holds its side in fresh plots) that winds
+  - L1085 ...its nearest point nearer the site than either lake, and so the fresh block nearest the lake's centre a river block
+  - L1094 ...the river alone could not hold the target in a patch, its best holds less: the water has to come from a lake
+  - L1095 the Stockholm shape: the patch reaches the target
+  - L1096 ...is one piece, edge to edge, outside the rings
+  - L1097 ...lies inside the square of 2 * FRESH_PATCH + 1 blocks round its first block
+  - L1098 ...starts in a lake and not on the river that was nearest, and holds more lake than river
+  - L1106 a river and no lake: the patch holds less than the target
+  - L1107 ...it is the river's best patch: what the best seed's square holds of the river edge to edge with it
+  - L1108 ...one piece inside the square of 2 * FRESH_PATCH + 1 blocks round its first block
+  - L1109 ...and no river and no lake takes nothing
+  - L1128 the fixture: a lake with blocks in the rings and blocks edge to edge with them, the rings holding some of its water
+  - L1129 a lake against the rings: the rings' water counts, so the centre reaches the target with a patch that holds less
+  - L1131 ...the patch touches the rings, so the centre is one piece
+  - L1132 ...inside the square of 2 * FRESH_PATCH + 1 blocks round its first block
+  - L1133 ...and rings that hold the target already take no water
+  - L1144 the default world's water is one patch inside FRESH_PATCH of its first block
+  - L1145 ...holding FOUNDING_FRESH_KM2, and less than a block more
+  - L1159 the fixture: a river
+  - L1161 ...the square of FRESH_PATCH blocks holds less than the target
+  - L1162 ...but some square of at most FRESH_PATCH_MOST blocks holds it, the least a half-side r over FRESH_PATCH
+  - L1166 a river FRESH_PATCH could not hold: freshWater's patch reaches the target
+  - L1167 ...is one piece, edge to edge, outside the rings
+  - L1168 ...lies inside the square of 2 * r + 1 blocks round its first block
+  - L1169 ...and the square of r - 1 could not hold it, so it widened and stopped at the first that does
+  - L1179 the fixture: a river one plot wide holds less than the target even in the square of FRESH_PATCH_MOST blocks
+  - L1180 ...and more there than in the square of FRESH_PATCH blocks, so widening takes more
+  - L1181 a river too thin for the target: freshWater is freshPatch at FRESH_PATCH_MOST, the widest square's best patch
+  - L1183 ...holding the widest square's best, short of the target, and more than FRESH_PATCH's best
+  - L1185 ...one piece inside the square of 2 * FRESH_PATCH_MOST + 1 blocks round its first block
+  - L1190 the Stockholm shape, where the square of FRESH_PATCH blocks holds the target: freshWater is freshPatch at FRESH_PATCH, the same blocks in the same order
+- **L1211 the premium is crowding, not size**
+  - L1224 fixture: the town is crowded enough to pay a premium
+  - L1226 two cities equally crowded have the same premium
+  - L1228 ...the world asks them the same dollars a sq ft
+  - L1230 ...and their businesses pay the same
+  - L1236 twice the people on the same ground pays more
+  - L1241 ...and the same people on twice the ground pays less
+  - L1242 the premium is the curve's at the city's crowding
+  - L1244 ...half way to the ceiling at CROWDING_MIDPOINT
+  - L1246 ...and nothing on an empty city
+  - L1247 ...and the ceiling at the limit
+- **L1250 the dollar price follows the world's prices, not the city's**
+  - L1258 the parts: the base x the world's level x the premium
+  - L1263 US prices up 25%: the dollar price up 25%
+  - L1264 ...what the treasury pays with it, at the same rate
+  - L1266 ...and the businesses' anchor not at all
+  - L1273 the city's prices tripled: the dollar price is where the world put it
+  - L1275 ...while the businesses' anchor follows the city's own prices
+  - L1281 the parts survive a save: the crowding
+  - L1282 ...the premium
+  - L1283 ...and the world's level
+  - L1287 a save from before reads its price as the premium, at US prices of 1
+- **L1328 land is priced in dollars; what it costs here is the day's rate**
+  - L1340 a listed parcel's dollar price does not move when the rate does
+  - L1342 ...nor the office's ground price in dollars
+  - L1344 ...while what it quotes here is that at today's rate
+  - L1346 ...and what businesses pay does not read the rate at all
+  - L1348 ...so the margin carries the currency
+  - L1353 what a parcel costs is exactly its dollars times the rate
+  - L1354 ...and that is what the month's land purchases carry
+  - L1357 ...and a parcel it cannot pay that for is refused
+  - L1370 a currency reform leaves the listing's dollar prices alone
+  - L1371 ...and the office's dollar ground price
+  - L1373 ...while what businesses pay is reformed with every local price
+- **L1402 converting: the treasury buys the dollars and pays them over**
+  - L1406 fixture: a new city converts by default
+  - L1412 fixture: both cities list the same plot at the same dollars
+  - L1420 fixture: the plot is bought
+  - L1423 converting: the treasury pays usd x rate
+  - L1424 ...the vault ends where it began
+  - L1426 ...the seller is paid the parcel's dollars
+  - L1428 ...and nothing was bought for the vault
+  - L1432 ...the city's pool fell by exactly that - money across the edge
+  - L1433 ...and no other pool took it
+  - L1434 ...and the receipt names the conversion
+- **L1437 from the vault: the dollars leave it, and no money moves**
+  - L1443 fixture: the vault can pay for the plot
+  - L1444 fixture: the plot is bought
+  - L1447 from the vault: the treasury's cash does not move
+  - L1448 ...the vault falls by the parcel's dollars
+  - L1450 ...its record by their local price, as a sale's would
+  - L1454 ...and no pool moved at all
+  - L1459 ...the journal names it
+  - L1460 ...at usd x rate, the other way up from the budget's land line
+  - L1462 ...and the receipt says it came out of the vault
+- **L1465 and each month closes**
+  - L1471 the month after land bought
+  - L1473 ...nothing moved after it struck
+  - L1474 ...the budget carries the land at usd x rate
+  - L1476 ...and the month's dollars paid for it
+  - L1478 ...which cost here what the budget's line carries
+  - L1481 the vault's part of them, converting
+  - L1483 ...and from the vault
+  - L1485 the bridge leaves the same over either way: the journal carries the vault's
+- **L1488 a short vault pays what it holds and converts the rest**
+  - L1497 fixture: the vault holds about half the parcel
+  - L1500 a purchase never fails for the toggle's sake
+  - L1501 the vault paid what it held
+  - L1502 ...and the rest was converted from cash
+  - L1503 ...and the receipt says so
+- **L1507 the toggle survives a save, and an older listing reads as dollars**
+  - L1519 fixture: it loads
+  - L1520 the toggle survives a save
+  - L1525 ...and a dollar listing comes back to the cent
+  - L1526 ...and the office's dollar quote with it
+  - L1541 fixture: the save carried the toggle
+  - L1571 an older save (format 30) is refused since 0.7.120, below the floor: in P7's words, nothing of it applied, its
+- **L1584 the office in square kilometres**
+  - L1586 a square foot is 0.3048 m squared, exactly
+  - L1587 a block is its square feet in square kilometres
+  - L1592 ...which reads 0.00929, not 0.00
+  - L1602 every plot on offer reads within half a percent of its area, and none as nothing
+- **L1617 the units the player reads**
+  - L1623 an area under a hundredth of a km2 reads in m2
+  - L1624 ...within half a percent of it, to three figures
+  - L1626 the line itself reads in km2
+  - L1628 ...and so does an area that rounds up to it, never \"10,000 m2\"
+  - L1630 one that rounds under it reads in m2
+  - L1632 no ground reads 0 m2
+  - L1635 km2 are grouped from a thousand
+  - L1644 every offer standing reads within half a percent of its area, in its unit
+  - L1647 a part reads bare, in its whole's m2
+  - L1650 ...and in its whole's km2, however small
+  - L1653 a price a square metre is a square foot's over SQ_M_PER_SQ_FT
+  - L1656 ...so a square metre costs more than a square foot
+- **L1684 short while converting: the build screen's two offers, sized to the gap**
+  - L1693 fixture (
+  - L1695 the gap is the plot's local price less the cash
+  - L1696 ...so its button opens the funding page
+  - L1702 the
+  - L1703 ...by no more than a granule of face
+  - L1709 ...issued, it is on the books
+  - L1711 ...and the plot is bought
+  - L1712 ...the city owns it
+  - L1713 ...and the treasury keeps what the solver left over, as the build screen's does
+  - L1716 ...and the month after closes its audit
+  - L1717 ...with nothing moved after it struck
+- **L1720 short from the vault: dollar paper, sized to the dollar gap, into the vault**
+  - L1732 fixture (
+  - L1733 the gap is in dollars: the plot less the vault
+  - L1734 fixture: the cash would cover the rest
+  - L1735 ...and still the button opens the funding page: the rest converted is a choice, not the default
+  - L1737 fixture: the window abroad is open
+  - L1742 the dollar
+  - L1744 ...by no more than a granule of face
+  - L1745 ...at the world's curve: the existing dollar quote at that face
+  - L1749 ...issued abroad, it is dollar paper on the books
+  - L1750 ...the dollars land in the vault
+  - L1752 ...and the treasury's cash is where it was
+  - L1753 ...and the plot is bought
+  - L1754 ...out of the vault
+  - L1756 ...and no cash converted for it
+  - L1758 ...and the month after closes its audit
+  - L1759 ...with nothing moved after it struck
+  - L1760 ...its dollars, the whole plot, the vault's
+- **L1763 with the window abroad shut, no dollar offer**
+  - L1768 fixture: the window is shut - it owes dollars and sells nothing abroad
+  - L1776 fixture: the vault is short of the plot
+  - L1777 no dollar bond is quoted
+  - L1779 ...nor a dollar note
+  - L1785 ...and asked anyway, nothing is issued
+  - L1786 ...and it says why, in the window's own words
+  - L1787 what remains is offered: the vault's dollars, the rest converted
+  - L1789 ...which buys the plot
+  - L1790 ...the vault emptied into it
+  - L1791 ...and the rest converted from cash
+  - L1794 ...and the month after closes its audit
+  - L1827 the next five are the first five on the office's shelf
+  - L1828 ...which is cheapest ground first
+  - L1829 fixture: both cities list the same five
+  - L1832 their price together is their listed prices added
+  - L1833 ...and in local money at today's rate
+  - L1843 fixture: the vault runs dry part way through the five
+  - L1846 fixture: the treasury covers the five
+  - L1863 all five were bought at once
+  - L1864 each purchase left the plots still to come at their listed price
+  - L1865 one batch recounts hydro sites and field sites once each
+  - L1867 five single purchases recount both site summaries five times
+  - L1869 the same cash,
+  - L1870 ...the same vault
+  - L1872 ...the same land owned
+  - L1874 ...the same land purchases on the month's budget
+  - L1877 ...the same deposits
+  - L1879 cash, reserves and the month's land purchases agree to the bit
+  - L1883 ...and the same plots on offer after, at the same prices
+  - L1884 the receipt names the five
+  - L1885 ...and ends with the same last receipt
+  - L1888 the month after closes its audit, at once
+  - L1889 ...and one by one
+  - L1890 ...and the two cities end it with the same cash
+  - L1891 ...the month's dollars for land the five's, at once
+  - L1892 ...and one by one
+  - L1893 ...the vault's part of them the same either way
+  - L1897 fixture: the vault paid part of them and not all
+- **L1903 a total the treasury cannot cover opens the funding page, for the whole gap**
+  - L1913 the batch stops at an unaffordable first offer without doing a site recount
+  - L1917 fixture: the first plot alone is covered
+  - L1918 the five are not, and open the funding page
+  - L1920 ...for the whole gap
+  - L1922 the bond's cash covers it
+  - L1924 ...and, issued, the five are bought
+  - L1925 ...leaving what the solver left over
+  - L1927 ...and the month after closes its audit
+- **L1946 the going rate is the listing's median, a square foot**
+  - L1955 fixture: the nine hand-made offers are listed
+  - L1956 the going rate is the median of the offers' dollars a square foot
+  - L1960 ...not their mean, which the one dear offer drags
+  - L1966 ...nor the dollars a square foot of the offer at the median price
+  - L1971 with an even count, the upper of the two middle prices
+  - L1973 with nothing listed, none
+- **L1975 the ground's verdict is NEEDS YOU's GROUND row, on free ground alone**
+  - L1992 the GROUND row's level is its free ground's
+  - L1993 ...is the row measure() lists, word for word
+  - L1996 fixture: the last is over 90% used, and still fine
+- **L1999 the receipt writes its money as the office does**
+  - L2004 fixture: the plot is bought
+  - L2007 the receipt prices the plot as the screens do
+  - L2009 ...and the cash it converted
+  - L2011 ...at the rate as the screens write it
+  - L2013 ...and no thousands with a k stuck on
+- **L2090 the world's totals are kept to the tonne**
+  - L2097 the city stores the world's totals, recomputed to the tonne
+  - L2098 ...and its sea's level
+  - L2107 fixture: an offer with iron in it
+  - L2116 unowned, remaining and extracted add up to the world's, every resource
+  - L2125 a purchase moves exactly what it listed from the world's unowned to the city's ground
+  - L2126 ...and the three still add up to the world's, to the tonne
+  - L2131 extraction moves what was lifted from the ground to the extracted
+  - L2132 ...and the three still add up to the world's (to a part in 1e15)
+- **L2135 a field goes whole to the one piece of ground holding its centre**
+  - L2177 fixture: a new city's centre holds an iron field some of whose sites lie under its first offers
+  - L2178 no offer of a new city's carries any of the field its centre holds: it goes whole with the ground its centre is on
+  - L2220 fixture: fields near the site, some with their sites under more than one piece
+  - L2221 a field's sites' shares of its amount sum to it exactly
+  - L2222 every field is held by one piece of ground at most - a holding or an offer standing - whole, wherever its sites lie
+  - L2231 fixture: an iron field in the nine cells round the founding site
+- **L2252 a new city's iron is a significant investment, and the funding page sizes to it**
+  - L2273 a new default city is offered no iron in its first ring
+  - L2285 buying toward its centre, the offer nearest it each time, lists the founding field
+  - L2288 ...whole, in one offer: every one of its sites and tonnes
+  - L2290 ...with every other iron field centred on its free plots, recounted
+  - L2291 ...and their tonnes, to the tonne
+  - L2297 ...past a new city's founding treasury
+  - L2306 fixture: some of its sites lie outside the offer's rectangle
+  - L2307 the map's hover gives the field to the offer holding its centre, whole: \"
+  - L2310 the funding page's gap is the offer's price here less the cash
+  - L2313 ...its bond's cash covers the gap
+  - L2317 ...and once it is issued the cash covers the offer
+  - L2321 ...which the Buy then buys
+  - L2322 the city gains the whole field's sites
+  - L2323 ...and its tonnes
+  - L2324 ...and the hover gives the field to the city, whole
+- **L2328 the ground is worked out in the order it was bought**
+  - L2340 fixture: an offer with iron, after the centre's
+  - L2347 a million tonnes out comes out of the centre first
+  - L2348 ...leaving the purchase whole
+  - L2351 past the centre's 3 Mt, the centre is worked out
+  - L2352 ...and the rest comes out of the next bought
+  - L2355 ...the holdings' remainders add to what remains
+- **L2358 ground set by hand: the land drawn again, the iron kept**
+  - L2376 the city owns exactly the figure
+  - L2377 ...and its land's dry ground is that figure to within a plot, and never less
+  - L2379 ...all of it in the centre, nothing bought
+  - L2380 its iron sites are kept
+  - L2381 ...and what remains of its tonnes
+  - L2382 ...and what it had taken out
+  - L2385 offers stand round the new centre, each against it
+- **L2387 forest grows back: a twentieth left in sixty years**
+  - L2396 fixture: the city's ground has forest on it
+  - L2399 clearing a month's flows grows nothing back (a load does that)
+  - L2401 each month's end takes FOREST_REGROWTH off what was cut: after twenty years
+  - L2404 ...and after sixty, 95% has grown back
+- **L2406 the best offer for each need**
+  - L2416 room: the most dry ground a dollar the city can afford, never mostly sea
+  - L2424 a shortfall: the cheapest offer whose dry ground covers it
+  - L2434 a deposit: the cheapest offer holding it (LandMarket.cheapestWith()), what the test player buys
+  - L2435 ...for oil the same, or none when no offer holds any
+  - L2437 a coast: the cheapest offer with sea in it
+- **L2452 a city saved and loaded is the same land**
+  - L2459 fixture: the city buys an offer
+  - L2466 fixture: it loads
+  - L2468 the centre, its blocks and the purchase come back field for field, the grid node for node
+  - L2469 ...the purchase's ground by relief as given, foothill, steep, very steep and shallow sea (ET1)
+  - L2476 ...the offers
+  - L2482 ...the others exactly as listed before the purchase
+  - L2483 ...the next offer's id
+  - L2485 ...what was taken out of the ground
+  - L2487 ...the world's totals and its sea's level
+  - L2490 ...the square feet owned
+  - L2491 ...and the office's block level
+  - L2496 its next month plays to the same population
+  - L2498 ...the same cash
+  - L2499 ...and the same land and offers
+- **L2539 an older save's land: refused since 0.7.120 (to 0.7.119 put on the world, once)**
+  - L2569 (
+- **L2650 the test player keeps its ground ahead (0.7.58)**
+  - L2655 the line is the ground in use HORIZON months out, SLACK past it
+  - L2657 ...never more built on than 1 / (1 + SLACK)
+  - L2659 fixture: 99% of the ground is built on, past the line
+  - L2663 past the line, room to grow is weighed at the output from the line to a city built full (0.7.67)
+  - L2672 it bought ground, each purchase counted
+  - L2673 ...until no more is built on than the line
+  - L2675 ...for no more than the cash share
+  - L2677 ...and kept to the line, room to grow is weighed at nothing (0.7.67)
+  - L2691 fixture: built on past .85, within the ground-ahead line
+  - L2692 ...where room to grow is weighed at nothing: the projection's ground holds
+  - L2703 fixture: the best value is past the cash share, inside the cash
+  - L2706 a look the cash share cannot cover buys nothing
+  - L2707 ...and is counted stopped short
+  - L2712 fixture: a city as founded is under the line
+  - L2715 ...and buys nothing
+- **L2749 the test player buys its iron a whole field at a time (0.7.64)**
+  - L2758 the cheapest whole field: the offer holding iron at the least price, whatever its size
+  - L2759 fixture: an Iron Mine would pay, and the city owns no unworked iron site
+  - L2773 a field's payment repays its price here over BUILD_BOND_YEARS at the market's rate
+  - L2776 its mines no more than its sites and than the mining sector could staff
+  - L2778 fixture: a new city of a month staffs none of the field's mines, so it does not pay back
+  - L2786 with the cash to cover it, a field that does not pay back is not bought, nor anything borrowed
+  - L2789 ...and the look is counted, to ask again at the next
+  - L2794 with the cash to cover it, it buys that offer, whole, out of the cash
+  - L2797 ...the cash down by its price here
+  - L2798 ...and nothing borrowed
+  - L2801 with a site unworked it buys no more
+  - L2809 fixture: a few thousand short, which the player's test for borrowing carries
+  - L2814 short, it borrows the funding page's bond for the gap and buys the offer, whole
+  - L2817 ...the bond's cash covering it: the treasury not overdrawn
+  - L2823 fixture: a founding treasury, far short, which the player's test for borrowing refuses
+  - L2828 neither, it buys nothing and borrows nothing
+  - L2837 with no iron listed - a new city's first ring - it buys nothing, and counts the look
+- **L2891 25. the ledger with zones and the forest law (0.7.107)**
+  - L2895 forest is dry ground: part of what the city owns
+  - L2896 ...and with no law, every foot of it free to build on
+  - L2898 a sector with no zone allocates as anyone does
+  - L2899 ...allocated by exactly what was built
+  - L2900 ...and the zone it has not got records nothing
+  - L2902 ...and releases as anyone does
+  - L2907 the ledger closes: owned = built + kept from building + held by zones + free for anyone
+  - L2910 a zoned sector's plot comes off its zone's held ground
+  - L2911 ...allocated up by exactly what was built
+  - L2912 ...recorded as the zone's used ground
+  - L2913 ...and the zone holds that much less
+  - L2915 another sector's plot past the ground free for anyone is refused
+  - L2916 ...and took nothing when it refused
+  - L2917 the ledger still closes
+  - L2921 un-zoned and the law lifted, the free ground is owned less allocated again
+- **L2948 26. the ground by type (0.7.110)**
+  - L2963 fixture: the city holds iron fields of both types
+  - L2991 every resource's sites and tonnes by type add up to its sites and tonnes, exactly
+  - L2992 ...each type's the sites and tonnes of the fields of that type the city holds
+  - L2993 a type not the resource's holds nothing; a resource of one type is all NONE
+  - L2997 W by type: unowned + remaining by type + taken out by type is the world's, to the tonne
+  - L3007 fixture: the ground has a run of each type
+  - L3008 a dig on ANY takes the first run's type and nothing else
+  - L3009 ...and nothing is kept for it: the save carries no E by type
+  - L3015 ...one past the first run takes the next run's type: the walk
+  - L3016 ...W by type to the tonne
+  - L3023 a dig by type lifts what it asked while its type has it
+  - L3024 ...its type's E and the resource's rise by exactly that, the other type's not at all
+  - L3026 ...its type's remainder falls by that, the other's not at all
+  - L3028 ...and from then on the resource keeps its E by type
+  - L3030 ...W by type to the tonne
+  - L3035 a dig on ANY then takes the walk's next unworked tonne, the first run's, not the type dug ahead
+  - L3040 ...and past the first run's end, the other type's next unworked tonne, after what was dug of it by type
+  - L3042 ...W by type to the tonne
+  - L3047 fixture: some remains
+  - L3048 what remains holding by holding adds up to what remains, each type's E out of its own fields
+  - L3054 a dig by type takes at most what remains of its type, then nothing
+  - L3056 ...a type not the resource's gives nothing
+  - L3057 ...W by type to the tonne
+  - L3063 E by type comes back from the save's state to the bit
+  - L3069 ...and a save without it reads as a city that dug all of E on ANY
+  - L3077 ore by fiat is all the first type, its sites and its tonnes
+  - L3090 a works fits on its type's largest piece and not on a site more
+  - L3093 ...a 20-site works only where a field of its type has 20 sites
+  - L3096 1-site works on a type fill every site of it, and not one more
+  - L3099 ...ANY works fill both types' sites, the first type's first
+  - L3104 a standing works the packing cannot place counts against its type's free sites first
+  - L3107 a works taking no site always fits; one on a type not the resource's never
+  - L3113 ...and packing is pure: the same answer every time, nothing moved
+  - L3122 the Iron Mines take one site each, on hematite (on ANY to 0.7.123): committedOn counts their sites, none on ANY
+  - L3126 ...a Large Open-Pit Mine twenty (0.7.124), and the claims fits() packs are each template's type, sites and count
+  - L3136 fixture: a 43-site hematite field by fiat, none magnetite
+  - L3138 the order gate is the packing: past the pit's twenty and the mines' three, one more pit fits on the twenty left and
+- **L3170 27. where the cut and the clearing meet (0.7.138)**
+  - L3176 fixture: the bare ground built on to the foot, forest beyond it, nothing cleared, nothing to salvage
+  - L3180 the crews cut two square kilometres' wood: E
+  - L3182 three square kilometres built past the bare ground clear the two cut over first - no salvage in them - and one
+  - L3184 ...E is the crews' cut moved into C, nothing of it left to regrow
+  - L3185 ...what stands is less only the standing square kilometre
+  - L3186 ...and W holds: unowned + remaining + taken out
+  - L3189 Forestry takes the salvage once: the standing wood, and nothing waits after it
+  - L3190 ...nothing twice
+  - L3194 the crews cut again and stands growing past it bring E to nothing: the forest full again but for the cleared ground
+  - L3196 ...which never grows back: C still the three square kilometres' wood, W exact
+- **L3337 the books by relief (ET1): flat, foothill, steep, very steep and the shallow sea, beside the five areas**
+  - L3354 a generated city is all flat: the centre's, the total's, every purchase's and every offer's dry ground flat, nothing steep, nothing shallow
+  - L3360 fixture: EarthCheck's fixture and its expected figures are beside the classes
+  - L3368 fixture: Perth's window
+  - L3370 Perth (the fixture)
+  - L3377 Medellin
+  - L3378 Halifax
+- **L3453 29. the player's ground: a draft bought as an offer is (BL1)**
+  - L3472 fixture: the office's largest offer has two blocks or more along one axis to cut in halves
+  - L3474 a draft of a rectangle the office listed: one draft, under a negative id (-1, the counter's first), standing in getDrafts()
+  - L3477 ...priced to the cent at what the office listed that rectangle at (measure(): the price struck last)
+  - L3478 ...holding the offer's ground, its relief, its fields and its forest, figure for figure
+  - L3479 ...find() knows it, and the office's own offer of the same ground is still listed under its own id
+  - L3482 ...on a side and place as GridOffers sees its centre from the site, so a holding bought from it records them like any
+  - L3485 quote() is the same measure with no id and nothing kept: the draft's price, id 0, still one draft standing
+  - L3500 drafts of its two halves replace the draft standing: two, under new ids (-2, -3), the whole's id gone
+  - L3504 ...together they cost the whole's price (the rule is linear: the halves differ by at most the one US$5k rounding the pieces add)
+  - L3508 ...hold the whole's area to the square metre
+  - L3509 ...its dry ground
+  - L3510 ...its sea
+  - L3516 ...and every field in it, whole, to one half or the other: the sites and amounts of each resource add up
+  - L3518 drafting the same two rectangles again, in the other order, keeps their ids (the card is keyed by them), each with its own
+  - L3522 a rectangle given twice is one draft
+  - L3527 fixture: the halves are drafted again, the first keeping its id (the other, not standing, takes a new one)
+  - L3528 drafts are not in getListing(): the same offers, none under a negative id, the same count
+  - L3531 ...the going rate is the offers' alone
+  - L3532 ...so are the pickers' bests: the best value, the cheapest, and the shelf the build screens rank
+  - L3534 ...the next offer's number did not move for drafting (no draft takes nextId)
+  - L3535 ...nor did the offers' saved rows, or their relief's, change by a figure: DataSave carries the offers and no draft
+  - L3537 ...and offerIn() and emptyWithRoom() read the twenty-four alone
+  - L3545 update() measures the drafts again at the month's price: ids kept, the world's price level doubled, every draft re-priced
+  - L3548 ...twice what it was to the rounding (LandMarket.PRICE_STEP_USD, US$5k of today's money) each price is struck at (price(): the ground and the resources both ...
+  - L3550 ...and to the cent what an offer of that rectangle would be listed at now
+  - L3560 fixture: the longer draft holds the offer's ground and a block beyond it
+  - L3565 fixture: the offer the longer draft overlaps is on the shelf
+  - L3568 a draft whose ground the city then buys in part keeps its id and holds what is left: the block beyond, less than it held
+  - L3576 a draft whose ground the city came to own whole is dropped at the update that follows the purchase: not found, not listed in getDrafts()
+  - L3578 fixture: the bought-whole draft's ground is the city's, every plot
+  - L3579 a rectangle the city wholly owns, drafted, is no draft
+  - L3582 attach() - a new city, a load, a restatement - drops the drafts
+- **L3585 29b. a draft bought leaves the books as an offer's purchase does**
+  - L3592 fixture: two cities founded alike list the same offer
+  - L3596 the draft is bought through LandManager.buyParcel() as an offer is: the price paid
+  - L3597 ...the owned square feet
+  - L3598 ...the month's land purchases
+  - L3599 ...the blocks purchased, and one purchase in the books
+  - L3601 ...the grid, node for node: the same plots the city's, under the same holding
+  - L3609 ...the city's ground by area and by relief, and its sites and amounts of every resource, to the tonne
+  - L3611 ...the holding records the ground, the fields and the price (its id, side and place are the draft's own)
+  - L3614 ...and the shelf after: the same offers in the same places under the same ids, field for field, the draft's own place listed again as the offer's
+  - L3616 ...and no draft is left
+  - L3627 fixture (
+  - L3629 a draft is bought by Game.buyLandParcel(
+  - L3633 ...the vault falls by the draft's dollars
+  - L3636 ...the vault ends where it began
+  - L3637 ...and the city's pool fell by exactly that, money across the edge
+  - L3639 ...the city owns the draft's dry ground more
+  - L3640 ...the receipt names its area and how it was paid
+  - L3643 the month after, bought
+  - L3645 ...the budget carries the land at the draft's dollars x the rate
+  - L3647 ...and the month's dollars paid for it
+- **L3651 29c. the offers a draft bites leave the shelf, unbought; every other stands as it was**
+  - L3666 fixture: the victim offer has a free block to draft
+  - L3668 fixture: a block of the victim's free ground bites the victim
+  - L3672 fixture: the block is bought
+  - L3679 every offer whose free ground the draft's rectangle met is off the shelf, bought by no one (counted plot by plot:
+  - L3681 ...and every one it did not touch stands with its id, its rectangle, its ground and its price, field for field
+  - L3683 ...the victim's place is listed again, against the city as it stands: free ground, touching what the city owns, under a new id past the old counter
+  - L3686 ...and the shelf is full wherever there is room (an empty place lists once there is: no place waits with room)
+  - L3705 a draft across two offers' ground (and what lies between them) takes off the shelf every offer it met -
+  - L3708 fixture: two offers on one side to draft across
+  - L3734 a draft of ground no offer holds takes no offer off the shelf: all
+- **L3737 29d. drafts are never saved or restored**
+  - L3750 fixture: drafts stand in the city saved, and drafting moved no offer's number
+  - L3751 the AutoBuilder's pick (the build screen's land shortcut), the best offer for a need and the shelf the screens rank are the offers' alone, as they were with ...
+  - L3758 fixture: the save loads
+  - L3759 a city saved holding drafts loads with none, and no negative id is anywhere in the loaded office
+  - L3762 ...its offers come back as saved, field for field, and the next offer's number is as it was
+- **L3800 30. the Ore card covers every ore: each its deposits, tonnes and mines, and \"nothing is digging\" where a deposit has no mine (I13-L)**
+  - L3810 fixture: three iron sites and a coal field with no mine of either, and iron the first row
+  - L3818 every row's figures are the getters the sector pages read: sites, tonnes in the ground, sites the mines take
+  - L3821 ...the oil (a line of its own) and the forest (not in fields) are not rows, and an ore past iron is a row only where a site is owned
+  - L3822 ...and each is dug by the industry that has it: iron by Mining, coal by Coal Mining, copper by Copper Mining, stone by Quarrying, uranium by none
+  - L3830 nothing digging: iron's card says \"3 deposits\" and flags ore that nothing is digging, as it always did
+  - L3832 ...and the card has a line for coal, flagged \"coal that nothing is digging\", Coal Mining the industry it goes to
+  - L3840 fixture: a surface coal mine stands on
+  - L3844 with a mine on every coal deposit coal is not flagged, and the line still shows its mines
+  - L3847 ...while iron, with still no mine, is flagged as before
+  - L3853 fixture: an iron mine stands on
+  - L3856 with a mine on every iron deposit iron is not flagged, and its card reads as it always did
+  - L3864 an ore no industry digs has a line too, its words that none does and no industry to go to
+- **L3882 31. the centre's stamp is kept between its changes and moves with them (AP2)**
+  - L3889 a founded centre's stamp is the hash drawn from its blocks
+  - L3890 ...and asked again, the same
+  - L3893 a restored copy has the original's stamp, kept and drawn
+  - L3899 after a restatement with more ground the stamp is the hash of the new blocks
+  - L3901 ...and is not the stamp it was
+  - L3902 ...asked again, the same
+  - L3903 a copy taken before it keeps the stamp it had
+  - L3906 a copy taken after it has the new stamp
+  - L3912 a second restatement, to less ground, moves the kept stamp again to the hash of its blocks
+  - L3914 ...asked again, the same
+- **L3995 32. land receipts count water, and the best N stops where dry ground ends (LND1-A)**
+  - L4015 fixture: coastal shelf holds dry-only, mixed and at least three water-only offers
+  - L4023 nextLandParcels(OFFERS) stops at the offers that have dry ground
+  - L4025 nextLandParcels(dryCount + 1) equals nextLandParcels(dryCount) and takes no water-only offer
+  - L4028 nextLandParcels(1) takes the cheapest dry offer and nextLandParcels(0) is empty
+  - L4044 fixture: dry-only total (
+  - L4046 LandScreen.next() caps N and listed to the dry offers (
+  - L4049 the button label names the dry count (\"Buy the best
+  - L4058 short of cash, the button says \"Buy the best
+  - L4068 from the vault, the total prices only the dry offers in US$
+  - L4086 buying nextLandParcels(OFFERS) buys all
+  - L4096 single dry-only plot receipt names dry ground
+  - L4108 single mixed plot receipt names both dry ground and water
+  - L4119 single pure-water plot (converting) names its water, never \"0 m\u00b2\"
+  - L4135 batch ending on a water plot counts both dry ground and water in all, and names the last plot's water
+  - L4141 ...and its GameLog note records both dry ground and water in all
+  - L4156 all-water shelf: nextLandParcels(5) returns empty
+  - L4164 all-water shelf: LandScreen.next() has n=0, listed=0, empty ids and says no offer has dry ground
+  - L4171 fixture: vault holds enough for the fresh-water plot
+  - L4175 pure-water plot paid out of the vault names its water, never \"0 m\u00b2\"
+  - L4189 batch of two water-only plots (short vault top-up) sums water in all and names the last plot's water
+  - L4204 ice-only shelf: nextLandParcels(5) returns empty
+  - L4208 ice-only plot receipt names its ice, never \"0 m\u00b2\"
 
 ## LandClassCheck.java - 159 labelled assertions
 
