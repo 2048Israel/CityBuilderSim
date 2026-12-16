@@ -2464,14 +2464,14 @@ final class BankScreen {
             for (int c = 0; c < Equity.COMPANIES.length; c++) {
                 double share = register.deskShare(c);
                 if (share <= 0) continue;
-                h2.getChildren().add(chip(String.format("%s %.1f%% · Price %s", Equity.COMPANIES[c], share * 100,
+                h2.getChildren().add(chip(String.format("%s %.1f%% · %s", Equity.COMPANIES[c], share * 100,
                         unitPrice(exchange.mark(c)).replace('-', '−')), Palette.MONEY));
             }
             if (h2.getChildren().isEmpty()) h2.getChildren().add(muted("No shareholdings."));
             return h2;
         });
         held.setPrefWrapLength(docked ? PageDock.WIDTH - 40 : PanelPieces.CARD_WIDE);
-        VBox right = Kept.column(6, line("Ownership by company"), held);
+        VBox right = Kept.column(6, line("Ownership and carrying value per share"), held);
 
         List<Node> body = new ArrayList<>();
         body.add(Kept.scope("figures", () -> PanelPieces.figures(three)));
