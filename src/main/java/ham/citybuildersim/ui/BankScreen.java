@@ -5926,7 +5926,7 @@ final class BankScreen {
                 + " -fx-padding: 8 18 8 18;" : "");
         Kept.give(rescue.onActionProperty(), e -> {
             if (!ui.game.canResolveBank()) return;
-            ui.game.resolveBank();
+            ui.game.resolveBank(Kept.gesture());   // in the money of its gesture (REV-CUR1 delta 7, Game.Gated)
             ui.innerScrollAt.remove("showBankMenu:body");
             showBankMenu();
         });
@@ -5987,6 +5987,8 @@ final class BankScreen {
                         + "public. Once no preferred is left it buys the warrants back at their value, or they are taken as "
                         + "shares at ten years if they are worth anything. In a failure the preferred and its warrants go "
                         + "with the hole.", null);
+        // The offer is drawn in this money: each of its buttons hands the model the older of this and its press (REV-CUR1 delta 6, B).
+        int drawn = game.moneyEpoch();
         // Kept (KP5): what the offer shows only sometimes is a scope of its own, so it shifts no node after it.
         if (bank.preferredOfferCapped()) {
             c.getChildren().add(Kept.scope("capped", () -> noteLine(String.format("That is %.0f%% of its risk-weighted book, the most it may ask.",
@@ -6010,9 +6012,7 @@ final class BankScreen {
                                 bond.duration(), written.apply(bond.faceValue())),
                         "Issue the " + Game.BUILD_BOND_YEARS + "-year bond and accept",
                         () -> {
-                            game.handleLongBondForCash(game.preferredOfferShortBy(), Game.BUILD_BOND_YEARS,
-                                    game.issueLot("Term"));
-                            game.acceptPreferredOffer();
+                            game.fundPreferredOffer(Kept.pressedIn(drawn), true);
                             showBankMenu();
                         }, written), bond);
                 VBox noteCard = coverCash(offerCard(Game.BUILD_NOTE_MONTHS + "-month bill", null, note, game.askBaseline(note),
@@ -6023,9 +6023,7 @@ final class BankScreen {
                                 note.duration(), written.apply(note.faceValue())),
                         "Issue the " + Game.BUILD_NOTE_MONTHS + "-month bill and accept",
                         () -> {
-                            game.handleTBillLogic(game.preferredOfferShortBy(), Game.BUILD_NOTE_MONTHS,
-                                    game.issueLot("Note"));
-                            game.acceptPreferredOffer();
+                            game.fundPreferredOffer(Kept.pressedIn(drawn), false);
                             showBankMenu();
                         }, written), note);
                 // UX12: one under the other in the panel, the card's 494 px; side by side on the wide page.
@@ -6045,7 +6043,8 @@ final class BankScreen {
             // Set on both sides (KP5): a button kept from a draw with the treasury short is not left grey of its green.
             accept.setStyle(shortBy > 0 || !asks ? "" : "-fx-background-color: " + Palette.CONFIRM + "; -fx-text-fill: white;"
                     + " -fx-padding: 8 18 8 18;");
-            Kept.give(accept.onActionProperty(), e -> { game.acceptPreferredOffer(); showBankMenu(); });
+            Kept.armed(accept);
+            Kept.give(accept.onActionProperty(), e -> { game.acceptPreferredOffer(Kept.pressedIn(e, drawn)); showBankMenu(); });
             Button decline = Kept.of(Button.class, Button::new);
             decline.setText("Decline");
             Kept.give(decline.onActionProperty(), e -> { game.declinePreferredOffer(); showBankMenu(); });

@@ -152,7 +152,9 @@ final class Settings {
                 b.setStyle(rest + (b.isHover() && !on ? Palette.CONTROL : lies) + ";");
                 Kept.give(b.onMouseEnteredProperty(), e -> b.setStyle(rest + (on ? lies : Palette.CONTROL) + ";"));
                 Kept.give(b.onMouseExitedProperty(), e -> b.setStyle(rest + lies + ";"));
-                Kept.give(b.onActionProperty(), e -> pick.accept(name));
+                // A pick goes whatever the money did; a sum it converts is stamped with its press (Kept, THE PRESS).
+                Kept.armed(b);
+                Kept.give(b.onActionProperty(), e -> Kept.letGo(b, () -> pick.accept(name)));
                 return b;
             }));
         }

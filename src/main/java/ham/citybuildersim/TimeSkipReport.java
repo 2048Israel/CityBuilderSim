@@ -326,9 +326,31 @@ public class TimeSkipReport {
             }
             return s.append('.').toString();
         }
+
+        /** The sale in a unit a reform divided by: its money times the scale, its yields, cover and month as they were. */
+        AutoSale scaled(double scale) {
+            return new AutoSale(by, month, paper, asked * scale, sold * scale, raised * scale, stop, tail, cover, shortSale, ceiling,
+                    fromCash * scale, fromAdvances * scale, heldOpen * scale);
+        }
     }
 
     private final List<AutoSale> autoSales = new ArrayList<>();
+
+    /**
+     * A reform during the skip (REV-CUR1 14; Game.reformCurrency()): the opening's money, the months' sums and the sales made before
+     * it go into the new unit with the city's, so every change, sum and sale reads one unit, today's. A change across the reform was
+     * the closing in the new unit less the opening in the old, and a sum added the two.
+     */
+    public void redenominate(double scale) {
+        for (Snapshot s : new Snapshot[] { before, after }) {
+            if (s == null) continue;
+            s.cash *= scale;  s.monthlyGdp *= scale;  s.annualGdp *= scale;
+            s.cityDebt *= scale;  s.businessDebt *= scale;  s.cumulativeWriteOffs *= scale;
+        }
+        advancedDuringSkip *= scale;
+        advancesOwedAtEnd *= scale;
+        autoSales.replaceAll(a -> a.scaled(scale));
+    }
 
     /** The most automatic sales a report keeps: a skip of centuries is not a ledger of them. */
     private static final int AUTO_SALES_MOST = 5000;

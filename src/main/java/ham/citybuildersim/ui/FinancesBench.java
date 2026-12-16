@@ -1136,7 +1136,7 @@ public final class FinancesBench {
     }
 
     /** The face the ticket's box holds, as typed (the screen's own text). */
-    public String ticketFace() throws Exception { return frame.read(() -> frame.ui.financesScreen.closeFaceText); }
+    public String ticketFace() throws Exception { return frame.read(() -> frame.ui.financesScreen.closeFace.text()); }
 
     /* =====================================================================
        THE CITY'S FUND, ONE PAGE, ITS RULES DOCKED (UX22)

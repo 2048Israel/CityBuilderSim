@@ -119,7 +119,8 @@ public final class ReplayCity {
         game.loadGameSave(SLOT);
         String failure = game.getLoadFailure();
         if (failure != null) return failure;
-        game.replayHistory(historyAt(month));
+        // ...in the unit the month was in (REV-CUR1 14): the recording's history is rebased by every reform after it, the month's save not.
+        game.replayHistory(historyAt(month).inUnit(game.getDenomination().getUnit()));
         shown = month;
         whole = true;
         lastLoadMs = (System.nanoTime() - began) / 1e6;
@@ -178,7 +179,7 @@ public final class ReplayCity {
 
     /** Puts the history at {@code month} in the copy's charts: what a quick step leaves to its caller, because the cut is a copy of the whole history. */
     public void showHistoryAt(int month) {
-        if (game != null) game.replayHistory(historyAt(month));
+        if (game != null) game.replayHistory(historyAt(month).inUnit(game.getDenomination().getUnit()));
     }
 
     /** The recorded month nearest {@code month} (the earlier of two equally near), or -1 for a recording with none: a month the recorder could not keep is a gap. */
