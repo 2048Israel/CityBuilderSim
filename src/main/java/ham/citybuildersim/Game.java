@@ -1149,13 +1149,18 @@ public class Game {
      */
     public boolean isRunning() { return isRunning; }
 
-    public GameFiles.Result toggleQuit(){
+    public GameFiles.Result toggleQuit(Runnable beforeExit){
         // Before the window goes, not after. This is the accident that actually
         // costs people cities.
         GameFiles.Result result = saveForQuit();
         // (SVS1, DS-SAVE finding 6) ...and only when it landed: a failed exit save keeps the game open and is returned, so the
         // window can offer to try again or to quit without saving. It used to exit whatever happened.
-        if (exitAllowed(result)) System.exit(0);
+        // beforeExit (the window's input log, closed) runs just before the exit and only for an exit that goes ahead: a failed
+        // save keeps the window, and its log, open.
+        if (exitAllowed(result)) {
+            if (beforeExit != null) beforeExit.run();
+            System.exit(0);
+        }
         return result;
     }
 

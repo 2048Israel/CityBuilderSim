@@ -2551,6 +2551,8 @@ public class MoneyReformCheck {
             Game.autosave(java.lang.String)void : ui/UiProbe
             Game.autosaveStatus()java.lang.String : ui/UserInterface
             Game.awaitSaves()void : CpiCoverageFinding HistoryInstallFailure LongPlaytest ui/ReplayMoveProbe ui/UiProbe ui/UserInterface
+            Game.exitAllowed(GameFiles.Result)boolean : ui/UserInterface
+            Game.keepAutosaveIn(int,SaveHeader)GameFiles.Result : ui/UserInterface
             Game.keepReplayMap()Game.ReplayMap : ReplayCity
             Game.licenceFeesForSave()java.util.Map : RecipeChanges
             Game.loadGame(int)void : LongPlaytest ui/PagePictures
@@ -2569,6 +2571,7 @@ public class MoneyReformCheck {
             Game.restoreLicenceFees(java.util.Map)void : LicenceFees RecipeChanges
             Game.resumeGame()void : ui/UserInterface
             Game.run()void : LongPlaytest ShadowBasket
+            Game.saveBeforeAnotherCity()GameFiles.Result : ui/UserInterface
             Game.saveForClose()GameFiles.Result : ui/UserInterface
             Game.saveForQuit()GameFiles.Result : HistoryInstallFailure
             Game.saveGame(int)GameFiles.Result : LongPlaytest
@@ -2576,7 +2579,7 @@ public class MoneyReformCheck {
             Game.saveInBackground(int,java.lang.String,java.util.function.Consumer)void : ui/UserInterface
             Game.simulateMonths(int)int : CpiCoverageFinding CpiReferenceFinding LongPlaytest ShadowBasket ui/BorrowBench ui/UserInterface
             Game.toggleNextMonth()void : LongPlaytest ui/BooksBench ui/ConstructionBench ui/FirstHourBench ui/FrameBench ui/MapWaitBench ui/MoneyBench ui/OpeningBench ui/PagePictures ui/PolicyBench ui/SteadyBench ui/UiProbe ui/UserInterface
-            Game.toggleQuit()GameFiles.Result : ui/UserInterface
+            Game.toggleQuit(java.lang.Runnable)GameFiles.Result : ui/UserInterface
             Game.writeBooks()GameFiles.Result[][] : ui/HistoryScreen
             TreasuryFund.State.copy()TreasuryFund.State : DataSave
             = bare: the model's own: the month's machinery, the auto-builder and its advice, the checks' fixtures and benches; moves money or works out what the month moves, so only its callers make it

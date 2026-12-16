@@ -2674,11 +2674,18 @@ public class FirstHourCheck {
                 hidden[0] > 0 && hidden[1] == 0 && hidden[2] == 0, hidden[0] + " filters while down, held " + hidden[1] + ", " + hidden[2] + " filters after");
     }
 
-    /** The tour left (skipped, where it is up), the menu opened and New city pressed: the founding page, lit. */
+    /**
+     * The tour left (skipped, where it is up), the menu opened and New city pressed: the founding page, lit. The city founded
+     * here is the autosave's only copy, so since SVS1 (DS-SAVE finding 7) New city asks first whether to keep it, and the
+     * player here lets it go: Replace it.
+     */
     static void toFounding(FirstHourBench b) throws Exception {
         if (b.tourUp()) quietly(() -> { b.tourPress(b.offerUp() ? FirstHour.SKIP : FirstHour.SKIP_TOUR); return null; });
         b.menu();
         quietly(() -> { b.press("New city"); return null; });
+        boolean asked = b.hasButton("Replace it") && b.hasButton("Save it to " + GameFiles.slotLabel(1)) && b.hasButton("Cancel");
+        check("New city with a founded city open asks first, its autosave the only copy: Save it to Slot 1, Replace it, Cancel", asked);
+        if (asked) quietly(() -> { b.press("Replace it"); return null; });
         b.until(WAIT_MS, () -> LIT.now(b));
     }
 

@@ -613,7 +613,14 @@ public class UserInterface extends Application {
     @Override
     public void start(Stage primaryStage) {
         this.stage = primaryStage;
-        if (game == null) game = new Game();
+        if (game == null) {
+            // (SVS1) One copy of the game on the saved cities (see THE ONE COPY); a bench hands in its own game and never asks.
+            if (SaveFolderClaim.claim(GameFiles.defaultDirectory()) == SaveFolderClaim.Outcome.IN_USE) {
+                showAlreadyRunning(primaryStage);
+                return;
+            }
+            game = new Game();
+        }
         Currency.use(game.getCurrency());   // FM1: the window writes the money of the city it shows
 
         // IBM Plex, before anything is styled (0.7.21): every style built from
@@ -981,6 +988,7 @@ public class UserInterface extends Application {
         });
 
         stage.setScene(scene);
+        stage.setOnCloseRequest(this::closeRequested);      // (SVS1) the close saves first, and stays open when that could not be done
         stage.show();
         startClock();
 
@@ -3658,7 +3666,7 @@ public class UserInterface extends Application {
          * it (Game.buildWorld()).
          */
         Button found = menuButton("New city", newPlayer ? FirstHour.MENU_OWN_UNDER : null, !newPlayer && !continued);
-        Kept.give(found.onActionProperty(), e -> foundingScreen.show());
+        Kept.give(found.onActionProperty(), e -> beforeAnotherCity(foundingScreen::show));   // (SVS1) asks first if the autosave is the only copy of a city
         /*
          * THE TUTORIAL, a row of the column (TOUR2; TOUR1 had it at the top right beside Send feedback, in a city only): with no city
          * open it opens the founding page as New city does, and the city founded there opens with the tour on its first card - no
@@ -3673,8 +3681,10 @@ public class UserInterface extends Application {
                 if (resumeTo != null) resumeTo.run(); else openCity();
                 tour.start();
             } else {
-                foundingScreen.show();
-                tourAfterFounding = true;
+                beforeAnotherCity(() -> {   // (SVS1) asks first if the autosave is the only copy of a city
+                    foundingScreen.show();
+                    tourAfterFounding = true;
+                });
             }
         });
         Button load = menuButton("Load a city", null, false);
@@ -4213,13 +4223,20 @@ public class UserInterface extends Application {
     }
 
     private void loadSlot(int slot) {
+        // (SVS1) Another city than the autosave asks first when the autosave is the only copy of the city in play or the last (see beforeAnotherCity);
+        // the autosave itself - Continue's - never asks.
+        if (slot == GameFiles.AUTOSAVE_SLOT) loadSlotNow(slot);
+        else beforeAnotherCity(() -> loadSlotNow(slot));
+    }
+
+    private void loadSlotNow(int slot) {
 
         game.loadGameSave(slot);
         Currency.use(game.getCurrency());   // FM1: the loaded city's sign (a failed load leaves the one shown)
 
         String failure = game.getLoadFailure();
         if (failure != null) {
-            clearMenu("loadSlot", () -> loadSlot(slot));
+            clearMenu("loadSlot", () -> loadSlotNow(slot));
             VBox page = menuPage();
             Label outcome = new Label("Could not load.");
             outcome.setStyle("-fx-font-weight: bold; -fx-font-size: 13px;"
@@ -4561,7 +4578,7 @@ public class UserInterface extends Application {
         Button yes = new Button("Quit");
         yes.setStyle(Palette.words(Palette.SIZE_LABEL, "white")
                 + " -fx-background-color: " + Palette.ALERT_EDGE + ";");
-        Kept.give(yes.onActionProperty(), e -> { stopRecorder(); game.toggleQuit(); });   // (TR1) the input log is closed before the exit
+        Kept.give(yes.onActionProperty(), e -> quitNow());   // (SVS1) a failed save keeps the window; see THE EXIT THAT COULD NOT SAVE
         Button no = new Button("Cancel");
         Kept.give(no.onActionProperty(), e -> closeQuitDialog());
         HBox buttons = new HBox(Palette.GAP, no, yes);
@@ -4596,6 +4613,184 @@ public class UserInterface extends Application {
         dialogButtons = List.of();
         if (focusBeforeDialog != null && focusBeforeDialog.getScene() == windowStack.getScene()) focusBeforeDialog.requestFocus();
         focusBeforeDialog = null;
+    }
+
+    /* =====================================================================
+       THE EXIT THAT COULD NOT SAVE, AND THE CITY THAT ASKS FIRST (SVS1, 2026-12-16)
+
+       WHY. Quit used to exit whatever its autosave did, and the window's close did the same: a disk that was full, a folder that
+       was locked, and the city went with the window, the player told nothing. Now an exit that could not save stays in the
+       window and says so, in the card Quit's question is on: Cancel (play on), Try again (the same Quit), or Quit without saving
+       - the player's word, never the game's. And a New city or a Load that would replace a city whose only copy is the autosave
+       asks first: the next city's autosaves would write over it (DS-SAVE finding 7). The model says when
+       (Game.saveForQuit/saveForClose/saveBeforeAnotherCity return their result, Game.exitAllowed reads it, GameFiles
+       .autosaveOnlyCopy names the city); this is only the words and the buttons.
+
+       ONE CARD. showCard() is Quit's dialog over a dimmed layer (showQuitDialog) with a headline, a text and buttons of its own,
+       in the same quitDialog field, so the clock holds while it is up, Esc closes it, and a card replaces the one that is up
+       rather than stacking on it. Every button closes the card first; the focus starts on the first button that costs nothing.
+       ===================================================================== */
+
+    /** Whether the window's close already autosaved the city it closes with (closeRequested): stop() does not write it a second time. */
+    private boolean exitSaveTried;
+
+    private static final String COSTLY = "costly";
+
+    /** The city the exits save: the real one while a replay's throwaway copy is on screen (as stop() always picked it), or null before one exists. */
+    private Game realCity() {
+        return replayOn() ? replayMode.realGame() : game;
+    }
+
+    /** A card's button: closes the card, then does {@code then} (nothing for Cancel); {@code costly} is the alarm colour and never the first focus. */
+    private Button cardButton(String text, boolean costly, Runnable then) {
+        Button b = new Button(text);
+        if (costly) {
+            b.setStyle(Palette.words(Palette.SIZE_LABEL, "white") + " -fx-background-color: " + Palette.ALERT_EDGE + ";");
+            b.getProperties().put(COSTLY, Boolean.TRUE);
+        }
+        Kept.give(b.onActionProperty(), e -> {
+            closeQuitDialog();
+            if (then != null) then.run();
+        });
+        return b;
+    }
+
+    /** A card over the window: a headline, a text, buttons left to right as given; it replaces any dialog that is up. */
+    private void showCard(String headline, String text, Button... buttons) {
+        Label ask = new Label(headline);
+        ask.setWrapText(true);
+        ask.setMaxWidth(440);
+        ask.setStyle(Palette.words(Palette.SIZE_LEAD, Palette.TEXT_HEAD) + " -fx-font-weight: bold;");
+        Label why = new Label(text);
+        why.setWrapText(true);
+        why.setMaxWidth(440);
+        why.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_MUTED));
+        HBox row = new HBox(Palette.GAP, buttons);
+        row.setAlignment(Pos.CENTER_RIGHT);
+
+        VBox card = new VBox(Palette.GAP, ask, why, row);
+        card.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        card.setStyle("-fx-padding: 18 20 16 20;" + Palette.block(Palette.PANEL, Palette.CONTROL_EDGE));
+        VBox.setMargin(row, new javafx.geometry.Insets(8, 0, 0, 0));
+
+        StackPane layer = new StackPane(card);
+        layer.setStyle("-fx-background-color: rgba(5, 10, 15, 0.62);");
+        Kept.give(layer.onMouseClickedProperty(), javafx.scene.input.MouseEvent::consume);
+        // A card that replaces another hands the focus back to where the first one found it, not to the first one's button.
+        javafx.scene.Node before = focusBeforeDialog;
+        boolean replacing = quitDialog != null;
+        if (replacing) {
+            windowStack.getChildren().remove(quitDialog);
+            quitDialog = null;
+        }
+        openDialog(layer, List.of(buttons));
+        if (replacing) focusBeforeDialog = before;
+        for (Button b : buttons) {
+            if (b.getProperties().get(COSTLY) == null) {
+                b.requestFocus();
+                break;
+            }
+        }
+    }
+
+    /** Quit's action: the autosave, then the exit - and the card of what to do when it did not land, which is all that returns. */
+    private void quitNow() {
+        GameFiles.Result failed = realCity().toggleQuit(this::stopRecorder);   // (TR1) the input log is closed just before the exit
+        if (failed != null) exitNotSaved(failed);
+    }
+
+    /** What an exit that could not save says, and the three things the player may do about it. */
+    private void exitNotSaved(GameFiles.Result failed) {
+        showCard("The city could not be saved.", failed.message() + "\n" + "Quitting now loses what was played since the last save.",
+                cardButton("Cancel", false, null),
+                cardButton("Try again", false, this::quitNow),
+                cardButton("Quit without saving", true, () -> {
+                    stopRecorder();
+                    System.exit(0);
+                }));
+    }
+
+    /** The window's close (the stage's close request): the real city autosaves as Quit saves it, and the window goes only if that landed. */
+    private void closeRequested(javafx.stage.WindowEvent e) {
+        Game city = realCity();
+        if (city == null) return;
+        GameFiles.Result result = city.saveForClose();
+        if (Game.exitAllowed(result)) {
+            exitSaveTried = true;   // the window goes with this save: stop() does not write it a second time
+            return;
+        }
+        e.consume();                // refused: the window stays, the city plays on, and a later close saves again
+        exitNotSaved(result);
+    }
+
+    /**
+     * A New city or a Load is about to replace the city in play: it is autosaved first, so the autosave holds its latest month
+     * (a refusal asks whether to leave it), and when the autosave then holds a city no numbered slot has, the player is asked
+     * whether to keep it before the next city's autosaves replace it. {@code proceed} runs when the way is clear.
+     */
+    private void beforeAnotherCity(Runnable proceed) {
+        if (cityOpen && !replayOn()) {
+            GameFiles.Result saved = game.saveBeforeAnotherCity();
+            if (!Game.exitAllowed(saved)) {
+                showCard(game.getCityName() + " could not be saved.", saved.message(),
+                        cardButton("Cancel", false, null),
+                        cardButton("Leave without saving", true, () -> keepTheAutosave(proceed)));
+                return;
+            }
+        }
+        keepTheAutosave(proceed);
+    }
+
+    /** The autosave's only copy of a city, offered a numbered slot before another city replaces it; {@code proceed} when nothing is in the way. */
+    private void keepTheAutosave(Runnable proceed) {
+        SaveHeader only = game.getGameFiles().autosaveOnlyCopy();
+        if (only == null) {
+            proceed.run();
+            return;
+        }
+        int free = game.getGameFiles().firstEmptySlot();
+        String text = "The autosave holds " + slotSummary(GameFiles.AUTOSAVE_SLOT, only) + ", and no numbered slot has it. The next city's autosaves will replace it."
+                + (free > 0 ? "" : " All ten slots are in use: to keep it, cancel, open it and save it over a slot you no longer need.");
+        Button replace = cardButton("Replace it", true, proceed);
+        Button cancel = cardButton("Cancel", false, null);
+        if (free < 1) {
+            showCard("Keep " + only.getCityName() + "?", text, replace, cancel);
+            return;
+        }
+        Button keep = cardButton("Save it to " + GameFiles.slotLabel(free), false, () -> {
+            GameFiles.Result kept = game.keepAutosaveIn(free, only);
+            if (kept.whole()) proceed.run();
+            else showCard(only.getCityName() + " could not be kept.", kept.message(),
+                    cardButton("Cancel", false, null), cardButton("Replace it", true, proceed));
+        });
+        showCard("Keep " + only.getCityName() + "?", text, keep, replace, cancel);
+    }
+
+    /* =====================================================================
+       THE ONE COPY (SVS1, 2026-12-16)
+
+       WHY. Two copies of the game on one saved folder each autosave from their own city and the later write lost the other's
+       month (DS-SAVE finding 2; SaveFolderClaim). The second copy's window is this one: it says so and has one button, and no
+       city is built, so nothing of the second copy can write. stop() runs on its way out with no game and no city.
+       ===================================================================== */
+    private void showAlreadyRunning(Stage window) {
+        Fonts.load();
+        Label why = new Label("Only one copy of the game can use your saved cities at a time. Switch to the window that is open, or close it and start the game again.");
+        why.setWrapText(true);
+        why.setMaxWidth(380);
+        why.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_HEAD));
+        Button close = new Button("Close");
+        close.setOnAction(e -> javafx.application.Platform.exit());
+        VBox box = new VBox(Palette.GAP * 2, why, close);
+        box.setAlignment(Pos.CENTER_RIGHT);
+        box.setStyle("-fx-padding: 18 20 16 20; -fx-background-color: " + Palette.STAGE + ";");
+        Scene small = new Scene(box);
+        applyTheme(small);
+        window.setTitle(GameVersion.NAME + " is already running");
+        Branding.dress(window);
+        window.setScene(small);
+        window.setResizable(false);
+        window.show();
     }
 
     /* =====================================================================
@@ -7151,7 +7346,16 @@ public class UserInterface extends Application {
                 // The frame clamp, and why it is there, are ClockPace.FRAME_CLAMP's now.
                 int landed = pace.frame(dt, SPEEDS[speedIndex], SECONDS_PER_MONTH, () -> {
                     if (stopAtTheCap()) return true;        // (CAP1) the demo build plays no month at its cap
-                    game.toggleNextMonth();
+                    try {
+                        game.toggleNextMonth();
+                    } catch (RuntimeException | Error broken) {
+                        // (SVS1, DS-SAVE finding 8) A month that threw has stopped the autosaves (Game.toggleNextMonth); the clock
+                        // stops with it, so the player is told before the next month, not after the city is lost to a quiet one.
+                        GameLog.failure("The simulation failed during month " + game.getMonth(), broken);
+                        pausedBecause = "The simulation failed in this month. Autosaves are off until this city is loaded again; the details are in the log.";
+                        clockRunning = false;
+                        return true;
+                    }
                     return stopIfSomethingHappened() | stopAtTheCap();
                 });
                 if (landed > 0) redrawPending = true;
@@ -7717,8 +7921,8 @@ public class UserInterface extends Application {
         // The window's close autosaves like Quit (UP6; Jerus, 2026-10-23, on UP1's star 1: "Yes, autosave on close"): the real
         // city, never a replay's throwaway copy (Quit leaves the replay first, ReplayMode). Game uses the skip's completion
         // flag for both exits, preserving its return point after a broken month. Nothing is written before a city is in play.
-        Game city = replayOn() ? replayMode.realGame() : game;
-        if (city != null) city.saveForClose();
+        Game city = realCity();
+        if (city != null && !exitSaveTried) city.saveForClose();   // (SVS1) unless the close request already saved it
     }
 
     /** The input log closed, if one is open: before Quit's System.exit, and when the window closes. */
