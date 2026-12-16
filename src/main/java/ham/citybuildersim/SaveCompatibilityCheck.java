@@ -196,6 +196,7 @@ public final class SaveCompatibilityCheck {
         r19Case("physical save aliases", () -> r19PhysicalAliases(earlyControls));
         r19Case("full same-path restore", () -> r19SamePathRestore(earlyControls));
         r19Case("moved sole native origin", () -> r19MovedOrigin(earlyControls));
+        r19Case("malformed old backup observations", () -> r20MalformedBackup(earlyControls));
         r17UnrelatedJournalFailure(earlyControls);
         r17UnreadableSourceHead(earlyControls);
         r17RootLockObstruction(earlyControls);
@@ -2179,6 +2180,80 @@ public final class SaveCompatibilityCheck {
             check("R19 " + action + " retains moved origin, unused source and frozen seed bytes exactly",
                     movedHash.equals(fileHash(moved)) && seedBytes.equals(ReplayCheck.hashes(oldSeed)) && originalSource);
         }
+    }
+
+    /** Only the old backup's numeric observations are damaged; the latest native city remains playable. */
+    private static void r20MalformedBackup(SaveWriter.Job early) throws Exception {
+        GameFiles files = GameFiles.scratch("SAVE1-R20-bad-backup-revenue");
+        r15Write(files, 0, early);
+        Game control = new Game(files);
+        quiet(() -> { control.loadGameSave(0); control.resumeGame(); return null; });
+        check("R20 malformed-backup control loads its genuine complete native A19 pair",
+                control.getLoadFailure() == null && control.getMonth() == early.data().getMonth()
+                        && historyDigest(early.history()).equals(historyDigest(control.getHistorySave())));
+        check("R20 malformed-backup current and backup come from two real saves in the same loaded sitting",
+                quiet(() -> control.saveGame(0, "R20 second actual A19")).whole()
+                        && quiet(() -> control.saveGame(0, "R20 third actual A19")).whole());
+        Path backup = backupOf(files.historyFile(0));
+        SaveWriter.Job incoming = control.prepareSaveForChecks(0, "R20 actual backup coverage");
+        SavedHistory.Coverage coverage = new SavedHistory.Coverage(incoming.data(), incoming.history(), incoming.ticket().session().loaded);
+        check("R20 healthy same-branch backup reaches and passes the actual full-observation coverage comparison",
+                coverage.covers(backup, false));
+        JsonObject original = object(Files.readAllBytes(backup)), damaged = original.deepCopy();
+        var series = damaged.get("revenue");
+        var revenue = series.isJsonObject() ? series.getAsJsonObject().getAsJsonArray("todays") : series.getAsJsonArray();
+        revenue.set(revenue.size() - 1, new com.google.gson.JsonPrimitive("R20 nonnumeric revenue"));
+        byte[] badBytes = bytes(damaged);
+        Files.write(backup, badBytes);
+        SavedHistory.Reference malformed = SavedHistory.Reference.capture(backup, false);
+        byte[] current = Files.readAllBytes(files.historyFile(0));
+        JsonObject expected = r18CityFigures(control);
+        String graphs = historyDigest(control.getHistorySave());
+        check("R20 only old backup revenue is nonnumeric while its actual axis and native pair identity still pass metadata",
+                original.get("month").equals(damaged.get("month"))
+                        && original.get("savePairToken").equals(damaged.get("savePairToken"))
+                        && damaged.get("savePairToken").equals(object(Files.readAllBytes(backupOf(files.saveFile(0)))).get("savePairToken"))
+                        && SavedHistory.of(incoming.history()).contains(malformed.metadata)
+                        && SavedTimeline.same(incoming.data().getCityId(), incoming.data().getTimelineId(), incoming.data().getSavePairToken(),
+                                malformed.metadata.cityId, malformed.metadata.timelineId, malformed.metadata.pairToken)
+                        && savedPairTokenMatches(files, 0));
+        for (boolean reference : List.of(false, true)) try (OptionalReads.Scope scope = OptionalReads.scope()) {
+            boolean covered = reference ? coverage.covers(malformed) : coverage.covers(backup, false);
+            check("R20 malformed numeric backup " + (reference ? "Reference" : "Path") + " coverage returns false through its complete optional parser",
+                    !covered && scope.issues().stream().anyMatch(issue -> backup.equals(issue.path())
+                            && issue.purpose().equals("backup") && !issue.detail().isBlank()));
+        }
+        try (OptionalReads.Scope scope = OptionalReads.scope()) {
+            Game loaded = new Game(new GameFiles(files.getDirectory(), files.getDirectory().resolve("no-other-legacy")));
+            quiet(() -> { loaded.loadGameSave(0); loaded.resumeGame(); return null; });
+            check("R20 malformed old backup leaves the healthy latest native city and every current graph exact",
+                    loaded.getLoadFailure() == null && expected.equals(r18CityFigures(loaded))
+                            && graphs.equals(historyDigest(loaded.getHistorySave())) && exactFile(files.historyFile(0), current));
+            loaded.useSaveClockForChecks(() -> 0L);
+            boolean conserved = r16Months(loaded, loaded.getMonth() + 1);
+            JsonObject progressed = r18CityFigures(loaded);
+            String progressedGraphs = historyDigest(loaded.getHistorySave());
+            quiet(() -> { loaded.saveForQuit(); loaded.awaitSaves(); return null; });
+            check("R20 malformed old backup permits an audited month and public Quit to publish the whole progressed pair",
+                    conserved && loaded.getLastSaveResult() != null && loaded.getLastSaveResult().whole() && savedPairTokenMatches(files, 0));
+            Game reopened = new Game(new GameFiles(files.getDirectory(), files.getDirectory().resolve("quit-reopen-no-legacy")));
+            quiet(() -> { reopened.loadGameSave(0); reopened.resumeGame(); return null; });
+            check("R20 malformed-backup Quit reopens exact progressed figures and all actual observations without future rows",
+                    reopened.getLoadFailure() == null && progressed.equals(r18CityFigures(reopened))
+                            && progressedGraphs.equals(historyDigest(reopened.getHistorySave())) && !hasFutureHistory(reopened));
+            GameFiles.Result saved = quiet(() -> reopened.saveGame(10, "R20 malformed-backup progress Save As10"));
+            Game savedAgain = new Game(new GameFiles(files.getDirectory(), files.getDirectory().resolve("save-reopen-no-legacy")));
+            quiet(() -> { savedAgain.loadGameSave(10); savedAgain.resumeGame(); return null; });
+            check("R20 malformed-backup progress saves again through public Save As10 and reopens its exact complete pair",
+                    saved.whole() && savedPairTokenMatches(files, 10) && savedAgain.getLoadFailure() == null
+                            && progressed.equals(r18CityFigures(savedAgain)) && progressedGraphs.equals(historyDigest(savedAgain.getHistorySave())));
+            check("R20 malformed old backup produces an actual optional-backup issue during its public lifecycle",
+                    scope.issues().stream().anyMatch(issue -> backup.equals(issue.path()) && issue.purpose().equals("backup"))
+                            || loaded.getLastSaveResult() != null && loaded.getLastSaveResult().optionalIssues.stream()
+                                    .anyMatch(issue -> backup.equals(issue.path()) && issue.purpose().equals("backup")));
+        }
+        check("R20 malformed backup bytes remain in place or in their exact permanent original after rotation",
+                exactFile(backup, badBytes) || rawHistoryKept(files, 0, badBytes));
     }
 
     /** Freeze all three optional backup members and every journal/bundle while the kernel denies history reads. */

@@ -37,10 +37,15 @@ final class SavedHistory {
         }
 
         boolean covers(Path path, boolean gzip) throws IOException {
-            return covers(Reference.capture(SavePaths.canonical(path), gzip));
+            return Boolean.TRUE.equals(OptionalReads.backup(path,
+                    () -> coversRead(Reference.capture(SavePaths.canonical(path), gzip))).value());
         }
 
         boolean covers(Reference prior) throws IOException {
+            return Boolean.TRUE.equals(OptionalReads.backup(prior.path, () -> coversRead(prior)).value());
+        }
+
+        private boolean coversRead(Reference prior) throws IOException {
             Metadata metadata = prior.metadata;
             int cutoff = SavedTimeline.through(city, metadata, city.month());
             if (cutoff == Integer.MIN_VALUE || metadata.aheadOf(cutoff) || !metadata.axis || !metadata.ordered
