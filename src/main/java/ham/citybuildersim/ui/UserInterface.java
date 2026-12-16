@@ -1104,7 +1104,8 @@ public class UserInterface extends Application {
                     || (!typing && e.getCode() == javafx.scene.input.KeyCode.P)) {
                 // A tooltip still up would hang over the menu.
                 hideTooltips();
-                showMainMenu();
+                if (pausedCity != null && "showMainMenu".equals(currentScreen)) resumeCity();
+                else showMainMenu();
                 e.consume();
             } else if (e.getCode() == javafx.scene.input.KeyCode.F11) {
                 toggleFullScreen();
@@ -3355,16 +3356,15 @@ public class UserInterface extends Application {
     /** How dark the founding screen dims the backdrop under its panel: the mockups' 0.72. The cold-start Settings, Load and Save are dimmed by it too (0.7.22). */
     static final double FOUNDING_DIM = .72;
 
-    /** Up to this many of the cities saved last, as cards at the menu's bottom right. */
-    static final int MENU_CITIES = 3;
-
     /**
      * The title layer shown or taken away, and emptied for the screen about
      * to draw on it. Called by clearMenu() on every screen change.
      */
     private void showTitleLayer(boolean show, boolean dim, boolean keep) {
         if (windowStack == null) return;
+        if (!keep) placeMenu = null;
         if (!show) {
+            if (titleContent != null) titleContent.getChildren().clear();
             if (titleLayer != null) windowStack.getChildren().remove(titleLayer);
             return;
         }
@@ -3389,6 +3389,9 @@ public class UserInterface extends Application {
             // One listener for the life of the window: the menu's column is
             // placed again when the window's height changes under it.
             titleContent.heightProperty().addListener((o, was, now) -> {
+                if (placeMenu != null && "showMainMenu".equals(currentScreen)) placeMenu.run();
+            });
+            titleContent.widthProperty().addListener((o, was, now) -> {
                 if (placeMenu != null && "showMainMenu".equals(currentScreen)) placeMenu.run();
             });
             titleLayer = new StackPane(canvasHost, titleDim, titleContent);
@@ -3556,218 +3559,252 @@ public class UserInterface extends Application {
         }
     }
 
-    /** "saved 20:38" today, "saved 29 Sep 20:38" this year, with the year before that. */
-    private static String savedWhen(long savedAt) {
-        java.time.ZonedDateTime when = java.time.Instant.ofEpochMilli(savedAt).atZone(java.time.ZoneId.systemDefault());
-        java.time.LocalDate today = java.time.LocalDate.now();
-        String pattern = when.toLocalDate().equals(today) ? "HH:mm"
-                : when.getYear() == today.getYear() ? "d MMM HH:mm" : "d MMM yyyy HH:mm";
-        return "saved " + when.format(java.time.format.DateTimeFormatter.ofPattern(pattern));
+    /* ===== ONE EARTH, AND A SEPARATE PAUSE BOX (GLB1-A) ===== */
+
+    /** Only while in the pause box or one of its pages. The city chrome itself is put away by clearMenu as before. */
+    private javafx.scene.image.WritableImage pausedCity;
+
+    void showMainMenu() {
+        tourAfterFounding = false;
+        boolean overCity = !currentScreen.isEmpty() && !isGameMenu(currentScreen);
+        if (overCity) resumeTo = redrawScreen;
+        if (replayMenu()) return;
+        if (cityOpen && overCity) pausedCity = stage.getScene().snapshot(null);
+        drawMainMenu();
     }
 
-    void showMainMenu() {   // package-private since 0.7.10: the founding screen's Back
-        /*
-         * WHERE CONTINUE GOES, and it is not "the start of the game".
-         *
-         * Esc opens this screen from anywhere, so Continue has to put the player
-         * back on the screen they pressed it on - otherwise saving mid-game
-         * costs you your place. clearMenu is about to overwrite redrawScreen
-         * with this menu's own, so the screen underneath is captured first.
-         */
-        if (!currentScreen.isEmpty() && !"showMainMenu".equals(currentScreen)
-                && !isGameMenu(currentScreen)) {
-            resumeTo = redrawScreen;
-        }
-        tourAfterFounding = false;      // (TOUR2) the menu drawn again: the founding the start screen's Tutorial opened was left
-        if (replayMenu()) return;       // (TR1) in a replay the menu is the replay's own
-        clearMenu("showMainMenu", () -> showMainMenu());
-        StackPane layer = titleContent();
+    /** Leave the replay or the pause box directly, without taking the outgoing page for a city. */
+    void returnToGlobe() {
+        endPictures();
+        pausedCity = null;
+        tourAfterFounding = false;
+        drawMainMenu();
+    }
 
-        // The title art (BR1): the name over a ledger's closing double rule, its top line climbing.
+    private void drawMainMenu() {
+        clearMenu("showMainMenu", this::showMainMenu);
+        if (pausedCity != null) pauseBox();
+        else globeMenu();
+    }
+
+    private void resumeCity() {
+        if (pausedCity == null) beginPictures();
+        pausedCity = null;
+        game.resumeGame();
+        if (resumeTo != null) resumeTo.run(); else openCity();
+    }
+
+    private void pauseBox() {
+        StackPane layer = titleContent();
+        javafx.scene.image.ImageView city = new javafx.scene.image.ImageView(pausedCity);
+        city.setManaged(false);
+        city.fitWidthProperty().bind(layer.widthProperty());
+        city.fitHeightProperty().bind(layer.heightProperty());
+        Region dim = new Region();
+        dim.setStyle("-fx-background-color: rgba(11,17,24,.62);");
+        Label title = new Label("Paused");
+        title.setStyle(Fonts.sansSemiBold() + "-fx-font-size: 29px; -fx-text-fill: " + Palette.TEXT + ";");
+        Label name = new Label(game.getCityName());
+        name.setStyle("-fx-font-size: 14px; -fx-text-fill: " + Palette.TEXT_LABEL + ";");
+        VBox heading = new VBox(title, name);
+        HBox.setHgrow(heading, Priority.ALWAYS);
+        HBox top = new HBox(8, heading, replayMode().recordButton());
+        top.setAlignment(Pos.TOP_LEFT);
+        Button resume = menuButton("Resume", null, true);
+        Label esc = new Label("Esc");
+        esc.setStyle(Fonts.sansSemiBold() + "-fx-font-size: 13px; -fx-text-fill: " + Palette.ON_FILL
+                + "; -fx-border-color: #264a70; -fx-border-radius: 4; -fx-padding: 0 6;");
+        Region space = new Region();
+        HBox.setHgrow(space, Priority.ALWAYS);
+        HBox row = new HBox(resume.getGraphic(), space, esc);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setPrefWidth(MENU_BUTTON - 44);
+        resume.setGraphic(row);
+        resume.setOnAction(e -> resumeCity());
+        Button save = menuButton("Save", null, false);
+        save.setOnAction(e -> showSavingMenu());
+        Button load = menuButton("Load", null, false);
+        load.setOnAction(e -> showLoadMenu());
+        Button settings = menuButton("Settings", null, false);
+        settings.setOnAction(e -> showSettingsMenu());
+        Button tutorial = menuButton(FirstHour.MENU, null, false);
+        tutorial.setOnAction(e -> { resumeCity(); tour.start(); });
+        Button home = menuButton("Main menu", null, false);
+        home.setOnAction(e -> {
+            // The same autosave and wait as Quit. Keep the live city for Continue, including after a failed save.
+            saveForGlobe();
+            returnToGlobe();
+        });
+        Button quit = menuButton("Quit to desktop", null, false);
+        quit.setOnAction(e -> showQuitDialog());
+        VBox box = new VBox(4, top, resume, save, load, settings, tutorial, home, quit);
+        VBox.setMargin(top, new javafx.geometry.Insets(0, 0, 10, 0));
+        VBox.setMargin(resume, new javafx.geometry.Insets(0, 0, 6, 0));
+        for (Button b : List.of(save, load, settings, tutorial, home, quit)) {
+            b.setMinHeight(42);
+            ((MenuButton) b).setVerticalPadding(7);
+        }
+        box.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        box.setStyle("-fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 14; -fx-padding: 21 24 13 24;"
+                + "-fx-border-radius: 14; -fx-border-color: " + Palette.CONTROL_EDGE + ";"
+                + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,.55), 44, .1, 0, 14);");
+        layer.getChildren().addAll(city, dim, box);
+        resume.requestFocus();
+    }
+
+    private void globeMenu() {
+        StackPane layer = titleContent();
+        List<SavedPlaces.Slot> slots = new ArrayList<>();
+        for (int i = GameFiles.AUTOSAVE_SLOT; i <= GameFiles.SLOT_COUNT; i++) {
+            SaveHeader h = headerOf(i);
+            if (h != null && h.isReadableHere()) slots.add(new SavedPlaces.Slot(i, h));
+        }
+        // Continue still takes the autosave alone on a cold launch. Even an unreadable file means a returning player.
+        boolean continued = cityOpen || !slots.isEmpty() && slots.getFirst().number() == GameFiles.AUTOSAVE_SLOT;
+        boolean newPlayer = !cityOpen && !anySaveFile();
         javafx.scene.layout.Pane name = Branding.title(GameVersion.NAME, 54);
         Label line = new Label("A city, its money, and everyone in it.");
         line.setStyle("-fx-font-size: 17px; -fx-text-fill: " + Palette.TEXT_LABEL + ";");
-        VBox.setMargin(line, new javafx.geometry.Insets(0, 0, MENU_HEAD_FOOT, 0));
-
-        /* =================================================================
-           WHAT "CONTINUE" MEANS DEPENDS ON WHETHER THERE IS ANYTHING TO CONTINUE
-           -----------------------------------------------------------------
-           Resume used to do one thing in all three situations: call
-           resumeGame(), which only calls initialize(), and then draw a screen.
-           Pressed from the title screen with no city ever started, that drew
-           the city view over an empty world - a game board with no game on it,
-           and no way to tell that from a real one.
-
-           There are three cases and the button answers all three. It is
-           Continue since 0.7.21, the mockups' word, and it says under it which
-           city it goes back to.
-
-             a city in play -> back to the screen Esc was pressed on. This is
-                the case it was written for and it is unchanged.
-             no city, but an autosave on disk -> load the autosave. This is
-                what a player means by it on a cold start: carry on from where
-                the game last saved itself, without going through the load
-                list to find the one slot they were never going to pick
-                anything but.
-             no city and no autosave -> greyed out. A first run has nothing to
-                continue, and a button that does nothing is worse than one
-                that says so.
-
-           The autosave is deliberately the ONLY slot this reaches. Continue
-           is "carry on", not "choose"; choosing is what Load a city is for.
-           ================================================================= */
-        // A city founded or loaded this session, not Game.isRunning(), which the
-        // start-up world already sets (0.7.20; see cityOpen).
-        SaveHeader autosave = cityOpen ? null : headerOf(GameFiles.AUTOSAVE_SLOT);
-        boolean autosaveWaiting = autosave != null && autosave.isReadableHere();
-        String where = cityOpen
-                ? game.getCityName() + " · month " + formatter.format(game.getMonth()) + " · in play"
-                : autosaveWaiting
-                ? autosave.getCityName() + " · month " + formatter.format(autosave.getMonth())
-                        + " · " + savedWhen(autosave.getSavedAt())
-                : "nothing to continue yet";
-        Button resume = menuButton("Continue", where, true);
-        Kept.give(resume.disableProperty(), !cityOpen && !autosaveWaiting);
-        /*
-         * A NEW PLAYER'S START SCREEN (TOUR2, Jerus 2026-12-13: "in the start screen is where the tutorial option appears, not in an
-         * obscure corner on the menu, also have it so the game, if it sees there are no saves, the tutorial button is really visible").
-         * With no city open and no save file in the folder at all - the autosave included, readable or not, so a save too old to load
-         * still means a player who has been here - the first button is the tutorial's, big and blue with the focus, and Continue, with
-         * nothing to continue, is not drawn. With saves but nothing to continue it is not drawn either: New city takes its blue place.
-         */
-        boolean newPlayer = !cityOpen && !anySaveFile();
-        boolean continued = cityOpen || autosaveWaiting;
-        Kept.give(resume.onActionProperty(), e -> {
-            if (cityOpen) {
-                game.resumeGame();
-                if (resumeTo != null) resumeTo.run(); else openCity();
-            } else {
-                // loadSlot() owns the failure path and draws its own screen,
-                // so a damaged autosave says why rather than dropping the
-                // player into an empty city.
-                loadSlot(GameFiles.AUTOSAVE_SLOT);
-            }
-        });
-
-        /*
-         * START A NEW CITY FOUNDS ONE (0.7.10): the founding screen first -
-         * the city's name, its money, what it starts with, and the world -
-         * and game.newGame() only when the player founds it there
-         * (foundCity()). The world used to be set from Settings, just after
-         * newGame(); it is one of the founding's choices now, applied inside
-         * it (Game.buildWorld()).
-         */
-        Button found = menuButton("New city", newPlayer ? FirstHour.MENU_OWN_UNDER : null, !newPlayer && !continued);
-        Kept.give(found.onActionProperty(), e -> foundingScreen.show());
-        /*
-         * THE TUTORIAL, a row of the column (TOUR2; TOUR1 had it at the top right beside Send feedback, in a city only): with no city
-         * open it opens the founding page as New city does, and the city founded there opens with the tour on its first card - no
-         * offer, the opening policies at their defaults with no popup (foundCity()); in a city it starts the tour there, the clock as
-         * it was before the menu (the tour pauses it and puts it back).
-         */
-        Button tutorial = newPlayer ? menuButton(FirstHour.MENU_FIRST, FirstHour.MENU_FIRST_UNDER, true, true)
-                : menuButton(FirstHour.MENU, cityOpen ? null : FirstHour.MENU_NEW_UNDER, false);
-        Kept.give(tutorial.onActionProperty(), e -> {
-            if (cityOpen) {
-                game.resumeGame();
-                if (resumeTo != null) resumeTo.run(); else openCity();
-                tour.start();
-            } else {
-                foundingScreen.show();
-                tourAfterFounding = true;
-            }
-        });
-        Button load = menuButton("Load a city", null, false);
-        Kept.give(load.onActionProperty(), e -> showLoadMenu());
-        Button settings = menuButton("Settings", null, false);
-        Kept.give(settings.onActionProperty(), e -> showSettingsMenu());
-        Button credits = menuButton("Credits", null, false);
-        Kept.give(credits.onActionProperty(), e -> showCreditsMenu());
-        Button quit = menuButton("Quit", null, false);
-        // Asks first (0.7.20); see showQuitDialog.
-        Kept.give(quit.onActionProperty(), e -> showQuitDialog());
-
         VBox column = new VBox(MENU_GAP, name, line);
+        Button found = menuButton("New city", newPlayer ? FirstHour.MENU_OWN_UNDER : null, !newPlayer && !continued);
+        found.setOnAction(e -> foundingScreen.show());
+        Button tutorial = newPlayer ? menuButton(FirstHour.MENU_FIRST, FirstHour.MENU_FIRST_UNDER, true, true)
+                : menuButton(FirstHour.MENU, FirstHour.MENU_NEW_UNDER, false);
+        tutorial.setOnAction(e -> {
+            foundingScreen.show();
+            tourAfterFounding = true;
+        });
+        Button first = newPlayer ? tutorial : found;
+        if (continued) {
+            String where;
+            if (cityOpen) where = game.getCityName() + " · " + CityCalendar.format(game.getMonth());
+            else {
+                SaveHeader h = slots.getFirst().header();
+                where = h.getCityName() + " · " + CityCalendar.format(h.getMonth());
+            }
+            first = menuButton("Continue", where, true, true);
+            first.setOnAction(e -> { if (cityOpen) resumeCity(); else loadSlot(GameFiles.AUTOSAVE_SLOT); });
+            column.getChildren().add(first);
+        }
         if (newPlayer) column.getChildren().addAll(tutorial, found);
         else {
-            if (continued) column.getChildren().add(resume);
-            // A city in play still needs saving to a slot: Save keeps its place,
-            // under Continue, and is not there when there is nothing to save.
-            if (cityOpen) {
-                Button save = menuButton("Save", null, false);
-                Kept.give(save.onActionProperty(), e -> showSavingMenu());
-                column.getChildren().add(save);
-            }
-            column.getChildren().add(found);
-            if (!replayOn()) column.getChildren().add(tutorial);
+            Button load = menuButton("Load a city", null, false);
+            load.setOnAction(e -> showLoadMenu());
+            column.getChildren().addAll(found, load, tutorial);
         }
-        column.getChildren().addAll(load, settings, credits, quit);
-        addReplayEntries(column);       // (TR1) "Record this city" and "Replay a recording", above Quit
+        Button settings = menuButton("Settings", null, false);
+        settings.setOnAction(e -> showSettingsMenu());
+        Button quit = menuButton("Quit", null, false);
+        quit.setOnAction(e -> showQuitDialog());
+        column.getChildren().addAll(settings, quit);
+
+        Label version = new Label(GameVersion.VERSION);
+        version.setStyle("-fx-font-size: 13px; -fx-text-fill: " + Palette.TEXT_MUTED + ";");
+        Tooltip.install(version, new Tooltip(GameVersion.title() + "\n" + (GameLog.file() == null
+                ? "Logging is not running." : "Its log: " + GameLog.file())));
+        HBox foot = new HBox(18, version, footLink("Credits", this::showCreditsMenu));
+        foot.setAlignment(Pos.CENTER_LEFT);
+        if (!Recording.all(game.getGameFiles().recordingsDirectory()).isEmpty())
+            foot.getChildren().add(footLink("Recordings", this::showReplayList));
+        foot.getChildren().add(footLink("Send feedback", feedbackScreen::show));
+        foot.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        StackPane.setAlignment(foot, Pos.BOTTOM_LEFT);
+        MenuGlobe globe = new MenuGlobe(slots, (view, city) -> {
+            column.setVisible(false);
+            foot.setVisible(false);
+            view.fly(city, () -> cityMenu(city, view));
+        });
+        layer.getChildren().addAll(globe, column, foot);
+        placeColumn(column, line, foot);
+        first.requestFocus();
+    }
+
+    private static Button footLink(String words, Runnable action) {
+        Button b = new Button(words);
+        b.setOnAction(e -> action.run());
+        Runnable draw = () -> b.setStyle("-fx-padding: 6 2; -fx-background-color: transparent; -fx-border-color: transparent; -fx-cursor: hand;"
+                + "-fx-font-size: 14px; -fx-text-fill: " + (b.isHover() || b.isFocused() ? Palette.MONEY : Palette.TEXT_LABEL) + ";");
+        b.hoverProperty().addListener(o -> draw.run());
+        b.focusedProperty().addListener(o -> draw.run());
+        draw.run();
+        return b;
+    }
+
+    /** The globe remains behind a city without a picture, including every save made before GLB1. */
+    private void cityMenu(SavedPlaces.City city, MenuGlobe globe) {
+        StackPane layer = titleContent();
+        if (globe.getScene() == null || !layer.getChildren().contains(globe)) return;
+        SaveHeader h = city.header();
+        Label title = new Label(h.getCityName());
+        title.setStyle(Fonts.sansSemiBold() + "-fx-font-size: 37px; -fx-text-fill: " + Palette.TEXT + ";");
+        title.setMaxWidth(MENU_BUTTON);
+        Label people = new Label(formatter.format(h.getPopulation()) + " people");
+        people.setStyle("-fx-font-size: 16px; -fx-text-fill: " + Palette.TEXT_LABEL + ";");
+        Button play = menuButton("Play", CityCalendar.format(h.getMonth()), true, true);
+        play.setOnAction(e -> loadSlot(city.latest().number()));
+        VBox column = new VBox(MENU_GAP, title, people, play);
+        if (city.saves().size() > 1) {
+            Label older = new Label("Older saves");
+            older.setStyle("-fx-font-size: 14px; -fx-text-fill: " + Palette.TEXT_LABEL + ";");
+            VBox list = new VBox(3);
+            for (SavedPlaces.Slot slot : city.saves().subList(1, city.saves().size())) {
+                Button b = footLink(CityCalendar.format(slot.header().getMonth()) + "   ·   " + GameFiles.slotLabel(slot.number()),
+                        () -> loadSlot(slot.number()));
+                b.setTooltip(new Tooltip(slotSummary(slot.number(), slot.header())));
+                list.getChildren().add(b);
+            }
+            javafx.scene.control.ScrollPane scroll = new javafx.scene.control.ScrollPane(list);
+            scroll.setHbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.NEVER);
+            scroll.setFitToWidth(true);
+            scroll.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
+            scroll.setPrefViewportHeight(Math.min(152, list.getChildren().size() * 38));
+            scroll.setMaxWidth(MENU_BUTTON);
+            column.getChildren().addAll(older, scroll);
+        }
+        Button back = menuButton("‹ Back to the globe", null, false);
+        back.setOnAction(e -> showMainMenu());
+        column.getChildren().add(back);
+        Region dark = new Region();
+        dark.setStyle("-fx-background-color: linear-gradient(to right, #0b1118 0%, rgba(11,17,24,.92) 32%, transparent 80%);");
+        layer.getChildren().remove(1, layer.getChildren().size());
+        layer.getChildren().addAll(dark, column);
+        NightPictures.open(game.getGameFiles(), city, image -> {
+            if (globe.getScene() == null || !layer.getChildren().contains(dark)) return;
+            javafx.scene.image.ImageView night = new javafx.scene.image.ImageView(image);
+            night.setManaged(false);
+            night.fitWidthProperty().bind(layer.widthProperty());
+            night.fitHeightProperty().bind(layer.heightProperty());
+            layer.getChildren().add(layer.getChildren().indexOf(dark), night);
+            FadeTransition lights = new FadeTransition(Duration.millis(440), night);
+            lights.setFromValue(0);
+            lights.setToValue(1);
+            lights.play();
+        });
+        placeColumn(column, people, null);
+        FadeTransition fade = new FadeTransition(Duration.millis(360), dark);
+        fade.setFromValue(0);
+        fade.setToValue(1);
+        fade.play();
+        play.requestFocus();
+    }
+
+    private void placeColumn(VBox column, Label line, HBox foot) {
+        StackPane layer = titleContent();
         column.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         StackPane.setAlignment(column, Pos.TOP_LEFT);
-
-        // Small, grey, always there; the log's path is its tooltip. A bug
-        // report that arrives with that file attached is worth ten that do not.
-        Label version = new Label(GameVersion.VERSION);
-        version.setStyle("-fx-font-size: 12px; -fx-text-fill: " + Palette.TEXT_MUTED + ";");
-        Tooltip.install(version, new Tooltip(GameVersion.title() + "\n" + (GameLog.file() == null
-                ? "Logging is not running."
-                : "Its log: " + GameLog.file())));
-        StackPane.setAlignment(version, Pos.BOTTOM_LEFT);
-        StackPane.setMargin(version, new javafx.geometry.Insets(0, 0, MENU_FOOT, MENU_LEFT));
-
-        /*
-         * SEND FEEDBACK (LN1), at the top right: on every main menu, a city open or not, and the words
-         * go to Jerus (LaunchNote.FEEDBACK_ADDRESS). Not in the column, nor at its foot: in a city the
-         * column is Continue, Save, the tutorial, Record and Replay over the five. Alone there since
-         * TOUR2: the tutorial is a row of the column.
-         */
-        Button feedback = FeedbackScreen.quietButton("Send feedback");
-        Kept.give(feedback.onActionProperty(), e -> feedbackScreen.show());
-        javafx.scene.Node corner = feedback;
-        StackPane.setAlignment(corner, Pos.TOP_RIGHT);
-        StackPane.setMargin(corner, new javafx.geometry.Insets(32, 40, 0, 0));
-
-        layer.getChildren().addAll(column, version, corner);
-
-        // Keep the version under the column when there is room. If the column reaches it,
-        // put the version in the left margin (MFT1). Fit the buttons to the window alone.
-        Runnable place = () -> {
-            column.applyCss();      // its sizes are the stylesheet's, before the first layout
-            version.applyCss();
+        placeMenu = () -> {
             double tall = layer.getHeight() > 0 ? layer.getHeight() : stage.getHeight();
-            double bottom = tall - MENU_EDGE;
-            bareMenu(column, false);
+            double left = Math.max(32, Math.min(MENU_LEFT, (layer.getWidth() - MENU_BUTTON) * .065));
+            column.applyCss();
+            double bottom = tall - (foot == null ? 12 : tall < 690 ? 52 : 74);
             tightenMenu(column, line, 0, 0);
-            double h = column.prefHeight(-1);
-            double top = Math.max(MENU_TOP_LEAST, Math.min(110, (tall - h) / 2.4));
-            top = Math.max(MENU_TOP_LEAST, Math.min(top, bottom - h));
-            double need = top + h - bottom;
-            if (need > 0) {
-                tightenMenu(column, line, 1, 0);
-                double closed = h - column.prefHeight(-1);
-                if (need <= closed) tightenMenu(column, line, need / closed, 0);
-                else tightenMenu(column, line, 1, 1);
-                // (TOUR2) Past the foot still, every face at its least (a city's column, a row longer for the tutorial, on a short
-                // window): the words under the buttons go, so Quit stays in the window.
-                if (top + column.prefHeight(-1) > bottom) bareMenu(column, true);
-            }
-            double versionTop = tall - MENU_FOOT - version.prefHeight(-1);
-            double versionLeft = top + column.prefHeight(-1) + MENU_CLEAR <= versionTop
-                    ? MENU_LEFT : Math.max(MENU_EDGE, MENU_LEFT - MENU_CLEAR - version.prefWidth(-1));
-            StackPane.setMargin(version, new javafx.geometry.Insets(0, 0, MENU_FOOT, versionLeft));
-            StackPane.setMargin(column, new javafx.geometry.Insets(top, 0, 0, MENU_LEFT));
+            if (column.prefHeight(-1) + MENU_TOP_LEAST > bottom) tightenMenu(column, line, 1, 1);
+            double top = Math.max(8, Math.min(tall * .15, (bottom - column.prefHeight(-1)) * .46));
+            StackPane.setMargin(column, new javafx.geometry.Insets(top, 0, 0, left));
+            if (foot != null)
+                StackPane.setMargin(foot, new javafx.geometry.Insets(0, 0, tall < 690 ? 10 : MENU_FOOT, left));
         };
-        place.run();
-        placeMenu = place;
-
-        VBox cities = yourCities(layer.getWidth() > 0 ? layer.getWidth() : stage.getWidth());
-        if (cities != null) {
-            StackPane.setAlignment(cities, Pos.BOTTOM_RIGHT);
-            StackPane.setMargin(cities, new javafx.geometry.Insets(0, 56, 40, 0));
-            layer.getChildren().add(cities);
-        }
-        (newPlayer ? tutorial : continued ? resume : found).requestFocus();
+        placeMenu.run();
     }
 
     /**
@@ -3789,12 +3826,6 @@ public class UserInterface extends Application {
 
     /** How far above the window's foot the menu's version line sits. */
     static final double MENU_FOOT = 36;
-
-    /** The least inset of the column or version from the nearest window edge on a short window. */
-    static final double MENU_EDGE = 8;
-
-    /** The room the menu keeps between its column's last button and the version line's top (SCW1, MFT1). */
-    static final double MENU_CLEAR = 12;
 
     /** The least distance from the window's top to the menu's column, on a short window. */
     static final double MENU_TOP_LEAST = 24;
@@ -3836,11 +3867,6 @@ public class UserInterface extends Application {
         }
     }
 
-    /** The menu's buttons with the words under them, or bare, the word alone: the last room a short window's column gives (TOUR2). */
-    static void bareMenu(VBox column, boolean bare) {
-        for (javafx.scene.Node n : column.getChildren()) if (n instanceof MenuButton b) b.bare(bare);
-    }
-
     /** The menu's buttons' width, as the mockups draw them. */
     static final double MENU_BUTTON = 360;
 
@@ -3864,7 +3890,13 @@ public class UserInterface extends Application {
             face.getChildren().add(sub);
         }
         MenuButton button = new MenuButton(primary, big ? MENU_FACE_BIG : MENU_FACE);
-        button.setGraphic(face);
+        if (primary && big) {
+            javafx.scene.shape.Polygon arrow = new javafx.scene.shape.Polygon(0., 0., 15., 9., 0., 18.);
+            arrow.setFill(javafx.scene.paint.Color.web(Palette.ON_FILL));
+            HBox withArrow = new HBox(15, arrow, face);
+            withArrow.setAlignment(Pos.CENTER_LEFT);
+            button.setGraphic(withArrow);
+        } else button.setGraphic(face);
         button.setAlignment(Pos.CENTER_LEFT);
         button.setPrefWidth(MENU_BUTTON);
         button.setMinWidth(MENU_BUTTON);
@@ -3885,15 +3917,7 @@ public class UserInterface extends Application {
             this.face = face;
             paint();
             hoverProperty().addListener((o, was, now) -> paint());
-        }
-
-        /** The words under its word shown, or not (bareMenu). */
-        void bare(boolean bare) {
-            if (getGraphic() instanceof VBox face && face.getChildren().size() > 1) {
-                javafx.scene.Node under = face.getChildren().get(1);
-                Kept.give(under.managedProperty(), !bare);
-                Kept.give(under.visibleProperty(), !bare);
-            }
+            focusedProperty().addListener((o, was, now) -> paint());
         }
 
         void setVerticalPadding(double value) {
@@ -3905,109 +3929,13 @@ public class UserInterface extends Application {
 
         private void paint() {
             String background = isHover() ? (primary ? Palette.ACCENT_LIGHT : Palette.PINNED)
-                    : (primary ? Palette.MONEY : Palette.RAISED);
+                    : (primary ? Palette.MONEY : isFocused() ? Palette.PINNED : "transparent");
             setStyle("-fx-padding: " + padding + "px 20px " + padding + "px 20px;"
                     + " -fx-background-radius: 10; -fx-border-radius: 10; -fx-cursor: hand;"
-                    + " -fx-border-color: " + (primary ? Palette.MONEY : Palette.EDGE) + ";"
+                    + " -fx-border-color: " + (primary ? Palette.MONEY : isFocused() ? Palette.CONTROL_EDGE : "transparent") + ";"
+                    + (primary ? "-fx-effect: dropshadow(gaussian, rgba(90,169,255,.24), 22, .05, 0, 5);" : "")
                     + " -fx-background-color: " + background + ";");
         }
-    }
-
-    /**
-     * YOUR CITIES: the slots saved last, newest first, as cards - the
-     * city's name, its slot, its people and its month, and when it was
-     * saved. A click loads it. As many as fit beside the menu's column, up
-     * to MENU_CITIES; null when no numbered slot holds a city.
-     *
-     * NO SPARKLINE, though the mockups draw one. A save's header carries
-     * this month's figures only; a line would mean reading the slot's
-     * history file, which for a big city is the largest file in the folder,
-     * every time the menu opens. When it was saved stands in its place.
-     */
-    private VBox yourCities(double wide) {
-        List<int[]> recent = new ArrayList<>();          // {slot}, sorted below by when it was saved
-        java.util.Map<Integer, SaveHeader> headers = new java.util.HashMap<>();
-        for (int slot = 1; slot <= GameFiles.SLOT_COUNT; slot++) {
-            SaveHeader header = headerOf(slot);
-            if (header == null || !header.isReadableHere()) continue;
-            headers.put(slot, header);
-            recent.add(new int[] {slot});
-        }
-        if (recent.isEmpty()) return null;
-        recent.sort((a, b) -> Long.compare(headers.get(b[0]).getSavedAt(), headers.get(a[0]).getSavedAt()));
-
-        // As many as fit to the right of the column, with a margin between.
-        int fit = (int) Math.floor((wide - 56 - MENU_LEFT - MENU_BUTTON - 40 + 12) / (CITY_CARD + 12));
-        int shown = Math.max(1, Math.min(MENU_CITIES, Math.min(fit, recent.size())));
-
-        HBox cards = new HBox(12);
-        for (int i = 0; i < shown; i++) {
-            int slot = recent.get(i)[0];
-            cards.getChildren().add(cityCard(slot, headers.get(slot)));
-        }
-        Label head = new Label("YOUR CITIES");
-        head.setStyle(Fonts.sansSemiBold() + " -fx-font-size: 12px; -fx-text-fill: " + Palette.TEXT_LABEL + ";");
-        HBox headRow = new HBox(6, head, infoButton("The cities saved most recently, from slots 1 to "
-                + GameFiles.SLOT_COUNT + ". A click loads one. Every slot, and the autosave, is under"
-                + " Load a city.", false));
-        // Compare (LB3, D5): only with a city in play, as the board ranks that city. It leaves the menu as Continue does (the city resumed) and opens
-        // the Rankings tab on Your cities; the screen Continue would redraw is not drawn first, as the tab replaces it at once.
-        if (cityOpen) {
-            Label compare = new Label("Compare ›");
-            String rest = Fonts.sansSemiBold() + " -fx-font-size: 12px; -fx-text-fill: " + Palette.MONEY + "; -fx-cursor: hand;";
-            compare.setStyle(rest);
-            Kept.give(compare.onMouseEnteredProperty(), e -> compare.setStyle(rest + " -fx-underline: true;"));
-            Kept.give(compare.onMouseExitedProperty(), e -> compare.setStyle(rest));
-            Kept.give(compare.onMouseClickedProperty(), e -> {
-                game.resumeGame();
-                rankingsScreen.openSaved();
-            });
-            Pieces.hMargin(compare, new javafx.geometry.Insets(0, 0, 0, 8));
-            Tooltip.install(compare, new Tooltip("Rank " + game.getCityName() + " against the cities you saved."));
-            headRow.getChildren().add(compare);
-        }
-        headRow.setAlignment(Pos.CENTER_LEFT);
-        VBox box = new VBox(10, headRow, cards);
-        box.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
-        return box;
-    }
-
-    /** A city card's width, as the mockups draw it. */
-    static final double CITY_CARD = 250;
-
-    /** One saved city: its name and slot, its people and month, when it was saved; a click loads it. */
-    private VBox cityCard(int slot, SaveHeader header) {
-        Label city = new Label(header.getCityName());
-        city.setStyle(Fonts.sansSemiBold() + " -fx-font-size: 14px; -fx-text-fill: " + Palette.TEXT_HEAD + ";");
-        city.setMinWidth(0);
-        Label which = new Label("slot " + slot);
-        which.setStyle("-fx-font-size: 11px; -fx-text-fill: " + Palette.TEXT_MUTED + ";");
-        which.setMinWidth(Region.USE_PREF_SIZE);
-        Region gap = new Region();
-        HBox.setHgrow(gap, Priority.ALWAYS);
-        HBox top = new HBox(8, city, gap, which);
-        top.setAlignment(Pos.BASELINE_LEFT);
-
-        Label figures = new Label(formatter.format(header.getPopulation()) + " people · month "
-                + formatter.format(header.getMonth()));
-        figures.setStyle("-fx-font-family: " + Palette.mono() + "; -fx-font-size: 13px;"
-                + " -fx-text-fill: " + Palette.TEXT_LABEL + ";");
-        Label when = new Label(savedWhen(header.getSavedAt()));
-        when.setStyle("-fx-font-size: 11px; -fx-text-fill: " + Palette.TEXT_MUTED + ";");
-
-        VBox card = new VBox(4, top, figures, when);
-        card.setPrefWidth(CITY_CARD);
-        card.setMinWidth(CITY_CARD);
-        card.setMaxWidth(CITY_CARD);
-        String rest = "-fx-padding: 14; -fx-background-color: " + Palette.RAISED + ";"
-                + " -fx-background-radius: 10; -fx-border-radius: 10; -fx-cursor: hand; -fx-border-color: ";
-        card.setStyle(rest + Palette.EDGE + ";");
-        Kept.give(card.onMouseEnteredProperty(), e -> card.setStyle(rest + Palette.ACCENT + ";"));
-        Kept.give(card.onMouseExitedProperty(), e -> card.setStyle(rest + Palette.EDGE + ";"));
-        Tooltip.install(card, new Tooltip("Load " + header.getCityName() + " from slot " + slot
-                + (header.hasName() ? " (“" + header.getSlotName() + "”)" : "") + "."));
-        Kept.give(card.onMouseClickedProperty(), e -> loadSlot(slot));
-        return card;
     }
 
     /* =========================================================================
@@ -4275,7 +4203,9 @@ public class UserInterface extends Application {
      * save's notices toasted right after (PT1); a founded city has none.
      */
     private void anotherCity() {
+        if (!replayOn() && !game.isReplayCopy()) beginPictures();
         cityOpen = true;
+        pausedCity = null;
         tourAfterFounding = false;      // (TOUR2) the menu's ask was for one founding; foundCity read it before this
         pace.restart();     // the speed's window is the old city's (UP2)
         sound.forget();     // (SND1) the last city's alerts and milestones are not this one's news
@@ -5622,7 +5552,7 @@ public class UserInterface extends Application {
      * the screen and whether a city is open.
      */
     Object inputMeaning() {
-        return String.join("|", String.valueOf(quitDialog != null), tour.inputMeaning(), String.valueOf(currentScreen), String.valueOf(cityOpen));
+        return String.join("|", String.valueOf(quitDialog != null), tour.inputMeaning(), String.valueOf(currentScreen), String.valueOf(cityOpen), String.valueOf(pausedCity != null));
     }
 
     /** The form a window with no frame draws its pages in (KeptBench). */
@@ -7700,6 +7630,7 @@ public class UserInterface extends Application {
 
     /** Called at the end of start(): the recorder listening to this scene. */
     private void startReplayAndRecording() {
+        stage.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, e -> endPictures());
         replayMode();
         inputRecorder = new InputRecorder(this);
         inputRecorder.install(scene);
@@ -7711,19 +7642,69 @@ public class UserInterface extends Application {
      */
     @Override
     public void stop() {
-        stopRecorder();
+        NightPictures last = stopRecorder();
         sound.close();      // (SND1) the music and the clips let go
 
         // The window's close autosaves like Quit (UP6; Jerus, 2026-10-23, on UP1's star 1: "Yes, autosave on close"): the real
         // city, never a replay's throwaway copy (Quit leaves the replay first, ReplayMode). Game uses the skip's completion
         // flag for both exits, preserving its return point after a broken month. Nothing is written before a city is in play.
         Game city = replayOn() ? replayMode.realGame() : game;
-        if (city != null) city.saveForClose();
+        try { if (city != null) city.saveForClose(); }
+        finally {
+            if (last != null) {
+                city.setSavePicture(null);
+                last.finish();
+            }
+        }
     }
 
     /** The input log closed, if one is open: before Quit's System.exit, and when the window closes. */
-    private void stopRecorder() {
+    private NightPictures stopRecorder() {
         if (inputRecorder != null) inputRecorder.close();
+        Game city = replayOn() ? replayMode.realGame() : game;
+        if (cityOpen && city != null) {
+            NightPictures last = finalPicture(city);
+            // toggleQuit waits for its save before System.exit. Only this final job can still have a picture.
+            try { Runtime.getRuntime().addShutdownHook(new Thread(last::finishAtExit, "Last night picture")); }
+            catch (IllegalStateException closing) { last.close(); }
+            return last;
+        }
+        endPictures();
+        return null;
+    }
+
+    private NightPictures pictures;
+
+    private void beginPictures() {
+        endPictures();
+        pictures = new NightPictures(game.getGameFiles());
+        game.setSavePicture(pictures::capture);
+    }
+
+    private void endPictures() {
+        if (pictures != null) {
+            Game city = replayOn() ? replayMode.realGame() : game;
+            if (city != null) city.setSavePicture(null);
+            pictures.close();
+            pictures = null;
+        }
+    }
+
+    void saveForGlobe() {
+        NightPictures last = finalPicture(game);
+        try { game.saveForQuit(); }
+        finally {
+            game.setSavePicture(null);
+            last.finish();
+        }
+    }
+
+    /** Cancel the old queue before the last save. A single-use worker takes only that save. */
+    private NightPictures finalPicture(Game city) {
+        endPictures();
+        NightPictures last = new NightPictures(city.getGameFiles());
+        city.setSavePicture(last::capture);
+        return last;
     }
 
     /** Whether a replay is on: the game on screen is its throwaway copy. */
@@ -7775,11 +7756,6 @@ public class UserInterface extends Application {
     /** In a replay: the replay's own menu drawn in place of the main menu; false otherwise, and the main menu draws. */
     private boolean replayMenu() {
         return replayMode != null && replayMode.showMenu();
-    }
-
-    /** The menu's two entries (ReplayMode.menuEntries()), placed above Quit. */
-    private void addReplayEntries(VBox column) {
-        column.getChildren().addAll(Math.max(0, column.getChildren().size() - 1), replayMode().menuEntries());
     }
 
     /** The list of recordings. */
