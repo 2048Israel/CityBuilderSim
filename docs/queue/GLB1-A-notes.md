@@ -303,6 +303,38 @@ of the map and scrolls vertically. Reported with the pictures for GLB1-B.
 The final pick is ALL 326. The orchestrator takes the full dry run after
 the ready handoff. No builder dry run or ensemble.
 
+## First whole-suite dry and fixes, 2026-12-16
+
+The orchestrator's dry of 30d7bf8e860b5e2b201496c3afb75df5336eca5b on
+6457ced936df9817368883dee718eb11a89e56e2 stopped at the suite, 2,317 s,
+exit 4. The stopped run is /home/jerus/cbs/runs/cbs-gate-GLB1-A-vjT9RLwH
+on the box, with the two harness logs in
+`%TEMP%\cbs-gate-GLB1-A-vjT9RLwH\checks` on the laptop. No reuse requested.
+
+- MoneyReformCheck 15 found one missing signature and one missing caller.
+  ★ Pin Game.setSavePicture(Game.SavePicture) for ui/UserInterface alone
+  and add that caller beside HistoryInstallFailure on Game.saveForQuit().
+  Both belong to the city's life group. One attaches or clears the save
+  listener. The other saves the city on leaving for the globe. Neither
+  accepts a sum or places an order. The same gate now reports zero unlisted
+  signatures and zero callers outside their lists.
+- MapWaitCheck 7 opened the ground in the same JavaFX turn that attached
+  the title screen. That transient menu had already asked GlobePicture
+  to make the installed Earth's texture. Its workers were counted even
+  though the map had requested no picture of the fixture Earth.
+  ★ Defer the menu's start one FX turn, check it is still attached before
+  starting the reader and again before asking for the shared texture.
+  Keep the first Earth identity lookup on the worker. No frame starts
+  before the menu data arrives. The unchanged check now finds no picture
+  or worker on opening, still none at 0.055 km per pixel and the request
+  at 0.210, before handover at 0.48. The Monocle framebuffer exceptions
+  also seen on main and the log's other diagnostic lines needed no waiver.
+- On a11b8bc85, --fast compiled and regenerated the maps, Stale 0 firm
+  and 265 soft. MoneyReformCheck, MapWaitCheck and FirstHourCheck passed
+  together on the box in 220 s. The visible menu still showed the Earth
+  pin and its night picture. No known-reds changes. The orchestrator
+  reruns the whole suite.
+
 ## For the manual
 
 Drag to turn Earth. Use the wheel to zoom. Pick a city's pin for Play or
