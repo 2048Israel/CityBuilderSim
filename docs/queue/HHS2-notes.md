@@ -550,6 +550,67 @@ DataSave for review (`target/HHS2-ready-pick2.txt`). On the orchestrator's
 instruction after SHIP, the ready branch goes to the orchestrator for
 the dry run. No builder dry run or ensemble.
 
+## The first dry run and the second handoff
+
+The orchestrator's dry run of `928ec65c91b4da37fbc74ef3c71ee2a9fcef111e`
+on `9d1f2ccd874aa3abade2ac0a143d7cba095b9ca8` stopped on nine lines.
+The run is `/home/jerus/cbs/runs/cbs-gate-HHS2-lz0nttLg/ship.log`.
+Local copy under `C:/Users/Jerus/AppData/Local/Temp/cbs-gate-HHS2-lz0nttLg/`,
+including `checks/SaveSlotCheck.log` and `checks/MoneyWordsCheck.log`.
+I restored and pushed the provisional marker in `1c802d122`. Both
+failures were HHS2's. The failed run is not for reuse.
+
+### Corrections in fda154765
+
+- SaveSlotCheck failed one assertion. The saved field
+  `householdJournal.cells` was a `Collections$UnmodifiableMap` view.
+  The snapshot walk correctly refused to treat an opaque wrapper as proof
+  that its backing data were safe. ★ Keep an owned LinkedHashMap in
+  ledger order. Only callers of the accessor get the read-only view.
+  A scratch check of the 141 keys (`target/probe/MapOrder.java`) found
+  that `Map.copyOf` reordered keys even on a second copy from a linked
+  map in the same process. Repeated saves before the first press also
+  get independent journal maps. SaveSlotCheck is unchanged. SaveFileCheck
+  now walks two fresh copies after loading at m8 and m49 and requires
+  zero opaque classes and zero shared mutable entries.
+- Five MoneyWordsCheck assertions searched The month for “Put by”.
+  Opening the city's statement fold leaves the household on The month,
+  whose asset card calls that balance “Savings”. The balance itself
+  still comes directly from the selected ledger. ★ Keep the original
+  “Put by” check on Every number and check “Savings” on The month too.
+  The same five ledgers and the same formatted model amounts passed on
+  both tabs. The young and established Elite single adults showed $333k
+  and $20.0M, the former College and Elite elders $1.0M and $50.0k, and
+  the owners $5.43M. No screen or settlement changed in this correction.
+
+### Checks before handing back the dry run
+
+- On the first merge, the fast check and SaveSlotCheck, MoneyWordsCheck
+  and SaveFileCheck passed (`target/mendfast.log`, `target/mendfirst.log`).
+  The wider laptop run (`target/mendreaders.log`) hit one new timeout in
+  PolicyPagesCheck during Wages, with a UI worker outstanding after 30 s.
+  See `target/mendreaders-PolicyPagesCheck.log`. The next run on merged
+  main passed the check without changing any timeout or fixture.
+- Merged TXS2 at `edaf3c716` in `6dcafbbed`. The Taxes page and its
+  checks match main. Only generated maps conflicted. I regenerated
+  them on the gate's UTC date. Fast passed (`target/txs2fast.log`,
+  Stale zero firm and 264 soft).
+- The named run took the union of the four requested classes' indexed
+  readers, direct mentions, getter and screen bench readers, prepared-save
+  readers and the 58 selected by `tools/pick.sh` for the correction
+  against `928ec65c9`. The list is `target/HHS2-final-readers.txt`.
+  The box ran all 93 plus BridgeMapCheck, CentralBankCheck and YoungBankCheck.
+  Of 96 harnesses, 89 passed and seven matched registered reds only
+  (exit 3). SaveSlotCheck reported zero opaque and zero shared mutable
+  objects. Both new post-load tests passed. MoneyWordsCheck passed
+  all ten savings checks and LongPlaytest passed.
+- Existing reds were DenominationCheck (HCT2), HomePowerCheck (BTL1),
+  KeptCheck and OrderDoorCheck (CKP1), OilCheck (FS8),
+  SectorStatementCheck (CKP2) and Village1900Check (FS11). No new
+  exclusions. See `target/txs2readers.log`, `target/txs2readers-suite.txt`
+  and `target/txs2readers-times.tsv`. The full branch pick on
+  `edaf3c716` remains ALL 324 for the orchestrator's next dry run.
+
 ## For the manual
 
 In People > Household money, switch between Left over, Net worth and Months
