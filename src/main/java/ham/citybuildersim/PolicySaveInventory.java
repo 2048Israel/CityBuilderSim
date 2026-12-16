@@ -220,7 +220,8 @@ final class PolicySaveInventory {
     private void exclusions() {
         // Save metadata, inbox and display/recording choices.
         exclude("""
-                slotName gameVersion saveFormat savedAt notices alerts alertsTaken alertStories decisionLog
+                slotName gameVersion saveFormat savedAt savePairToken cityId timelineId timelineAncestors historyOrigin
+                notices alerts alertsTaken alertStories decisionLog
                 reports graphs recordingId recording mapStamp bandNames shapeNames
                 """);
         // The automatic currency reforms' Settings switch has its own SaveFileCheck replay.

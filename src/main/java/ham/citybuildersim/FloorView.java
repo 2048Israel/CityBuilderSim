@@ -467,8 +467,8 @@ public final class FloorView {
      */
     public String holdsWords(DoubleFunction<String> money) {
         long n = Math.round(paidTotal);
-        if (n >= 1) return FORMAT.count(n) + " " + (n == 1 ? "worker is " : "workers are ") + PAID_LIMIT + ": " + money.apply(paidUpTo()) + " a month or less.";
-        return "Nobody is " + PAID_LIMIT + ": unskilled work goes for " + money.apply(unskilledWage) + ".";
+        if (n >= 1) return FORMAT.count(n) + " " + (n == 1 ? "worker is " : "workers are ") + PAID_LIMIT + " (" + money.apply(paidUpTo()) + " a month or less).";
+        return "Nobody is " + PAID_LIMIT + ". The unskilled wage is " + money.apply(unskilledWage) + " a month.";
     }
 
     /**
@@ -477,17 +477,13 @@ public final class FloorView {
      * or neither is anyone.
      */
     public String anywayWords(DoubleFunction<String> money) {
-        long group = Math.round(liftedNext), pass = Math.round(passingNext), n = Math.round(liftedAnyway);
+        long pass = Math.round(passingNext), n = Math.round(liftedAnyway);
         if (!raisedNext() || pass + n < 1) return null;
-        String passWords = pass < 1 ? null : pass >= group
-                ? "Their wages rise past it next month on their own: " + money.apply(passingPay) + " at either floor."
-                : FORMAT.count(pass) + " of them rise past it next month on their own: " + money.apply(passingPay) + " at either floor.";
+        String passWords = pass < 1 ? null : "Workers reaching the new minimum next month under either setting · " + FORMAT.count(pass)
+                + " · Average pay next month " + money.apply(passingPay);
         if (n < 1) return passWords;
-        if (passWords == null && n >= group) {
-            return "Their wages were rising to " + money.apply(anywayTarget) + " anyway, at either floor: the floor brings the raise sooner.";
-        }
-        String anyway = FORMAT.count(n) + (passWords == null ? " of them were rising to " : " more were rising to ") + money.apply(anywayTarget) + " anyway, at either floor.";
-        return passWords == null ? anyway : passWords + " " + anyway;
+        String anyway = "Workers getting a raise sooner · " + FORMAT.count(n) + " · Average target pay under either setting " + money.apply(anywayTarget);
+        return passWords == null ? anyway : passWords + "\n" + anyway;
     }
 
     /**
@@ -496,9 +492,8 @@ public final class FloorView {
      */
     public String tieWords(DoubleFunction<String> money) {
         if (tie != LabourMarket.FloorTie.AVERAGE_WAGE || !PolicyPreview.floorMoves(staged, floorNextThen)) return null;
-        String bound = stagedTieShare >= LabourMarket.MAX_TIE_SHARE ? "at most " + FORMAT.pct(LabourMarket.MAX_TIE_SHARE) + " of it"
-                : stagedTieShare <= LabourMarket.MIN_TIE_SHARE ? "at least " + FORMAT.pct(LabourMarket.MIN_TIE_SHARE) + " of it" : null;
-        return "Tied to the average wage, the floor " + (bound == null ? "is " : "can be " + bound + ": ") + money.apply(floorNextThen) + " from next month.";
+        String target = stagedTieShare >= LabourMarket.MAX_TIE_SHARE ? "Maximum target" : stagedTieShare <= LabourMarket.MIN_TIE_SHARE ? "Minimum target" : "Target";
+        return target + " " + FORMAT.pct(stagedTieShare) + " of average pay · Minimum wage " + money.apply(floorNextThen) + " from next month";
     }
 
     /** That diploma holders fill the unskilled posts, so both bands pay the one wage; null when the bands are not one market. */
@@ -508,10 +503,9 @@ public final class FloorView {
         return "One market: " + above.label().toLowerCase(Locale.ROOT) + " holders fill the unskilled posts, so both pay " + money.apply(unskilledWage) + ".";
     }
 
-    /** Why the gauge against the average wage reads high, when it does (the floor's share of it is over the middle band's top); null otherwise. */
+    /** Job mix when the minimum-to-average ratio exceeds the shaded range. */
     public String readsHighWords() {
         if (bandHigh == null || Double.isNaN(floorOverAverage) || !(floorOverAverage > bandHigh.kaitz())) return null;
-        return "This city reads high because " + FORMAT.pct(lowBandsShare) + " of its posts are unskilled or diploma posts, paid near the floor; "
-                + "the gauge against unskilled work is the one that says whether the floor bites.";
+        return "The ratio is above the shaded range. Unskilled and diploma jobs account for " + FORMAT.pct(lowBandsShare) + " of filled jobs.";
     }
 }

@@ -78,7 +78,7 @@
 | 52 | `FirstHour.PLAY` | `"Press Space to play."` | The clock's step: the city founded paused, nothing runs until play. |
 | 55 | `FirstHour.BUILD` | `"Open Build to order projects or enable automatic building(recommended)."` | Where the city builds, and automatic building recommended (Jerus, TOUR2: "say that recommend turning it on"). |
 | 58 | `FirstHour.TRY_BORROW` | `"If a project needs funding, check costs in Borrow."` | Where the city borrows: the console's Borrow, the Finances tab's Borrow page. |
-| 64 | `FirstHour.POLICIES` | `"Open Policy to review Taxes, Wages, Credit and Promises."` | Where the policies are: Policy's areas (PolicyScreen.AREAS: Taxes, Wages, Credit, Promises, Research). |
+| 64 | `FirstHour.POLICIES` | `"Open Policy to review Taxes, Wages, Credit and Transfers."` | Where the policies are: Policy's areas (PolicyScreen.AREAS: Taxes, Wages, Credit, Transfers, Research). |
 | 71 | `FirstHour.QUIET` | `"No alerts are visible.Review charts in History."` | The row empty, the clock running: the step is the city's year, where History draws it. |
 | 76 | `FirstHour.OFFERED` | `true` | Whether a city founded in a player's window is offered the tutorial: the one switch (LN1's way); a bench's window never is. |
 | 79 | `FirstHour.OFFER_TITLE` | `"Your town is waiting, Mayor.", OFFER = "Would you like a tutorial?"` | The offer, when a city is founded: its title and its line (Jerus's picture, TOUR2). |
@@ -91,7 +91,7 @@
 | 101 | `FirstHour.MENU_FIRST_UNDER` | `"New here? Your first city, in " + cardIds().size() + " short steps."` |  |
 | 104 | `FirstHour.MENU_OWN_UNDER` | `"Found your own and choose its opening policies."` | New city's words under it on that screen: what comes, the opening policies; the tour is still offered once it is founded. |
 | 107 | `FirstHour.MENU_NEW_UNDER` | `"a new town, with a guide"` | The Tutorial row's words under it with saves and no city open (a new town, founded for it); in a city it has none. |
-| 110 | `FirstHour.DEFAULTS` | `"Use the defaults(change later in Policy> Promises)"` | The opening policies' one button on a first city: the city as founded, nothing staged, with where the promises are set later. |
+| 110 | `FirstHour.DEFAULTS` | `"Use the defaults(change later in Policy> Transfers)"` | The opening policies' one button on a first city: the city as founded, nothing staged, with where the promises are set later. |
 | 127 | `FirstHour.BUILD_CARD` | `"build", INVESTORS_CARD = "investors", AUTO_CARD = "auto", BORROW_CARD = "bor...` | The cards' ids, in their order. |
 | 143 | `FirstHour.BUILD_CONTROL` | `"tour-build-categories", AUTO_CONTROL = "tour-build-auto", DEBT_CONTROL = "to...` | The control ids the interface sets, beside the rail entries': Build's Overview categories and its automatic building card, the alert row, the rail itself, the goal card under Needs and the clock's play. |
 | 149 | `FirstHour.BUILD_TITLE` | `"Public services"` |  |
@@ -111,7 +111,7 @@
 | 192 | `FirstHour.YOURS` | `"Your rating"` | The word under the city's own letter. |
 | 206 | `FirstHour.RULES_TITLE` | `"Policy"` |  |
 | 207 | `FirstHour.RULES` | `"Keep the defaults or adjust these policies."` |  |
-| 210 | `FirstHour.RULE_CHIPS` | `List.of(new Chip("taxes", "Taxes"), new Chip("wage", "Wages"), new Chip("lend...` | Four of Policy's areas, in plain words: Taxes, Wages' floor, Credit, Promises. |
+| 210 | `FirstHour.RULE_CHIPS` | `List.of(new Chip("taxes", "Taxes"), new Chip("wage", "Wages"), new Chip("lend...` | Four of Policy's areas, in plain words: Taxes, Wages' floor, Credit, Transfers. |
 | 215 | `FirstHour.WARNINGS_TITLE` | `"Alerts"` |  |
 | 216 | `FirstHour.WARNINGS` | `"Act on red alerts and monitor yellow ones.Select an alert for details."` |  |
 | 219 | `FirstHour.WARNINGS_SHOWN` | `3` | How many of the city's own warnings the card draws, the row's first (the row's order: red first). |

@@ -253,8 +253,7 @@ final class OpeningPolicies {
     /** The panel in the middle of the window, over the founding screen's dimmed backdrop. */
     private void panel() {
         Node top = firstCity ? Kept.scope("top", this::titleWithDefaults) : title();
-        Label lead = PolicyScreen.words("The promises the city starts with, by whom they are for. Change any before the first month, or start as it"
-                + " stands: every one stays on Policy › Promises, to set or take back whenever you want.", Palette.SIZE_BODY, Palette.TEXT_LABEL);
+        Label lead = PolicyScreen.words("Choose your initial settings or use the defaults. You can change these settings later in Policy › " + PolicyScreen.PROMISES + ".", Palette.SIZE_BODY, Palette.TEXT_LABEL);
         lead.setMaxWidth(PANEL - 2 * PANEL_PAD);
 
         Node head = Kept.scope("head", this::head);

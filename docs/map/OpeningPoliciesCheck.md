@@ -177,7 +177,7 @@
 | 665 | 3 | `static boolean in(double[] box, double[] of)` |  |
 | 669 | 4 | `static boolean same(double[] a, double[] b)` |  |
 | 674 | 4 | `static String firstOff(List<String> a, List<String> b)` |  |
-| 680 | 5 | `static void sameCity(String label, Game one, Game two) throws Exception` | Two cities' saves, every key of the save but when it was written. |
+| 680 | 5 | `static void sameCity(String label, Game one, Game two) throws Exception` | Independent foundings' saves, apart from their identities and each write's metadata. |
 | 686 | 9 | `static<T> T quietly(Callable<T> c) throws Exception` |  |
 | 696 | 3 | `static void close(String label, double actual, double expected)` |  |
 | 700 | 1 | `static void check(String label, boolean ok)` |  |

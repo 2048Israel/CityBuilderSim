@@ -645,6 +645,25 @@ public class FundCheck {
         return g;
     }
 
+    /** Repair scenarios reuse only the scratch autosave and Slot 10, after the previous scenario has consumed its pair. */
+    static void saveRepairFixture(Game city, int slot, String label) {
+        check("fixture: " + label + " uses a supported scratch autosave or Slot 10",
+                GameFiles.isValidSlot(slot) && (slot == GameFiles.AUTOSAVE_SLOT || slot == 10));
+        GameFiles.Result[] saved = new GameFiles.Result[1];
+        quietly(() -> saved[0] = city.saveGame(slot));
+        check("fixture: " + label + " writes its complete native pair", saved[0] != null && saved[0].whole());
+        if (saved[0] != null && !saved[0].whole()) out.println("   fixture save: " + saved[0].message());
+    }
+
+    static Game loadRepairFixture(int slot, String label) {
+        check("fixture: " + label + " reloads a supported scratch autosave or Slot 10",
+                GameFiles.isValidSlot(slot) && (slot == GameFiles.AUTOSAVE_SLOT || slot == 10));
+        Game city = load(slot);
+        check("fixture: " + label + " physically reloads without refusal", city.getLoadFailure() == null);
+        if (city.getLoadFailure() != null) out.println("   fixture reload: " + city.getLoadFailure());
+        return city;
+    }
+
     /**
      * The city's warrants on its bank worked out here, apart from Bank's code (REV-FWR1 8): every block still out a Black-Scholes call
      * on the share at `price`, no dearer than the share, and Hull's dilution over the shares the city does not hold.
@@ -875,7 +894,8 @@ public class FundCheck {
         quietly(() -> g.saveGame(10));
         for (int i = 0; i < 5; i++) bank.getPreferred().get(i).warrantsOut = true;
         g.setFundWithdrawalRule(TreasuryFund.WithdrawalRule.WHAT_IT_EARNS);
-        quietly(() -> g.saveGame(11));
+        // Slot 10 retains the bought-back fixture; the autosave holds this one until both are loaded below, before any month runs.
+        saveRepairFixture(g, GameFiles.AUTOSAVE_SLOT, "What it earns legacy demand");
         g.setFundWithdrawalRule(TreasuryFund.WithdrawalRule.SHARE_OF_WORTH);
         for (int i = 0; i < 5; i++) {
             bank.getPreferred().get(i).warrantShares = shares[i];
@@ -884,7 +904,8 @@ public class FundCheck {
         takeEquityToOwn(bank, b -> equityThen);
         g.getFund().noteLapsed();
         g.getInbox().live("preferred").markResolved(g.getMonth());
-        Game back = load(6), kept = load(7), his = load(8), boughtBack = load(10), turned = load(11);
+        Game back = load(6), kept = load(7), his = load(8), boughtBack = load(10);
+        Game turned = loadRepairFixture(GameFiles.AUTOSAVE_SLOT, "What it earns legacy demand");
         out.printf("   an old save's warrants on %,.0f shares load on %,.0f; the rule writes %,.0f, of %,.0f in issue%n",
                 old, back.getBank().warrantSharesOut(), ruled, nc);
         check("a save whose warrants reach past every share in issue loads with them held to WARRANT_MAX_SHARE of the shares,"
@@ -932,7 +953,7 @@ public class FundCheck {
         String terms = offer == null ? "" : String.join(" ", offer.getBody());
         check("the bank's letter asking for preferred, which promised warrants, is restated on the room the load left: none, and why: \""
                 + terms + "\"", offer != null && his.isPreferredOfferPending() && his.preferredOfferSize() > 0 && !terms.contains("with warrants on")
-                && terms.contains(String.format("already reach %.0f%%", Bank.WARRANT_MAX_SHARE * 100)));
+                && terms.contains(String.format("no warrants because existing warrants already cover the %.0f%% share limit", Bank.WARRANT_MAX_SHARE * 100)));
         // REV-FWR1 delta 3 1, 2: the same demand with the warrants bought back before the save, or the dial turned to What it earns.
         // Neither a count past the fifth nor the dial tells the load what the due was struck on; the line holds all the same.
         for (Game c : new Game[] { boughtBack, turned }) {
@@ -955,9 +976,10 @@ public class FundCheck {
             c.fundDrawOut(drawn);
             check("fixture: drawn, what the fund holds now would put the line under what the load left it owing",
                     drawn > 0 && mostOwed(c) - c.getFund().getTransferPaid() < owes);
-            final int slot = c == boughtBack ? 13 : 14;
-            quietly(() -> c.saveGame(slot));
-            Game r = load(slot);
+            // Both source fixtures are owned in memory; this pair's reload and month finish before Slot 10 is reused.
+            final int slot = 10;
+            saveRepairFixture(c, slot, which + ", drawn before the month moves");
+            Game r = loadRepairFixture(slot, which + ", drawn before the month moves");
             check("...drawn and saved before the month moves, the load cuts nothing again: the base and what it owes as they were",
                     r.transferCutAtLoadForCheck() == null && r.getFund().getToRaise() == owes
                     && r.getFund().getTransferBase() == c.getFund().getTransferBase() && Double.isFinite(r.getFund().getTransferBase()));
@@ -995,8 +1017,8 @@ public class FundCheck {
                 && under.getFund().getTransferDue() <= mostOwed(under) && under.getFund().getToRaise() == 0
                 && wealthTrendLast(under) == MAIN_YEARS);
         under.getFund().forgetTransferBaseForCheck();
-        quietly(() -> under.saveGame(12));
-        Game quiet = load(12);
+        saveRepairFixture(under, 10, "under-cap legacy letters");
+        Game quiet = loadRepairFixture(10, "under-cap legacy letters");
         check("an older save under the cap loads with nothing cut, and no letter of a repair: cut " + quiet.warrantsCutAtLoadForCheck()
                 + ", transfer " + java.util.Arrays.toString(quiet.transferCutAtLoadForCheck()),
                 quiet.warrantsCutAtLoadForCheck() == 0 && quiet.transferCutAtLoadForCheck() == null
@@ -1039,8 +1061,8 @@ public class FundCheck {
                 heldYears), GovernmentView.bandFor(heldYears) == GovernmentView.Band.THIN
                 && GovernmentView.bandFrom(GovernmentView.Band.SOUND, heldYears) == GovernmentView.Band.SOUND);
         held.getFund().forgetTransferBaseForCheck();
-        quietly(() -> held.saveGame(15));
-        Game heldBack = load(15);
+        saveRepairFixture(held, 10, "sound legacy wealth letter");
+        Game heldBack = loadRepairFixture(10, "sound legacy wealth letter");
         Notice keptBand = standingWealth(heldBack);
         String keptSaid = keptBand == null ? "" : String.join(" ", keptBand.getBody());
         boolean thinRaised = heldBack.getInbox().live(Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.THIN) != null;

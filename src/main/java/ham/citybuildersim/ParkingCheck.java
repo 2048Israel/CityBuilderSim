@@ -1528,7 +1528,24 @@ public class ParkingCheck {
         // What an older version saved: a city whose households own no car yet, so no bay was let and none was booked or billed.
         check("fixture: the households own no car yet and no bay is let (cars " + carsOf(g) + ", bills " + par.receipts() + ")",
                 carsOf(g) == 0 && par.leases().isEmpty() && par.receipts() == 0 && parkingLet(g) == 0);
-        check("the early city saves natively (slot 12)", g.saveGame(12, "RES4 before any car").ok);
+        g.awaitSaves();
+        check("the early city saves natively (slot 10)", g.saveGame(10, "RES4 before any car").whole());
+        GameFiles earlyFiles = g.getGameFiles();
+        // The early public checkpoint remains immutable while a private copy grows into the mature scenario.
+        g.awaitSaves();
+        SaveWriter.Job seed = g.prepareSaveForChecks(0, "RES4 mature seed");
+        GameFiles matureFiles = GameFiles.scratch("res4-reload-mature");
+        check("fixture: the mature scenario has a whole private native seed",
+                new SaveWriter.Job(matureFiles, 0, seed.data(), seed.history(), seed.map()).write().whole());
+        g = new Game(matureFiles);
+        g.loadGameSave(0);
+        check("fixture: the mature seed loads through the game", g.getLoadFailure() == null);
+        hold(g);
+        ownerFree(g);
+        check("fixture: the mature seed retains the early month and every parking figure",
+                g.getMonth() == seed.data().getMonth() && sameBits(par.forSave(), g.getSectors().realEstate().parking().forSave())
+                        && new Gson().toJson(par.forSave()).equals(new Gson().toJson(g.getSectors().realEstate().parking().forSave())));
+        par = g.getSectors().realEstate().parking();
         for (int i = 0; i < 3; i++) play(g, CARS);
         int id = form("C08").id();
         par.transferToCommon(id, .3);
@@ -1538,7 +1555,8 @@ public class ParkingCheck {
                 + par.pool(id).commonShare() + ", billed at " + par.pool(id).billedShare() + ")",
                 !par.leases().isEmpty() && par.receipts() > 0 && near(par.pool(id).commonShare(), .3) && near(par.pool(id).billedShare(), .3));
         Gson gson = new Gson();
-        check("the city saves natively (slot 10)", g.saveGame(10, "RES4 parking").ok);
+        g.awaitSaves();
+        check("the city saves natively (slot 10)", g.saveGame(10, "RES4 parking").whole());
         Game back = new Game(g.getGameFiles());
         back.loadGameSave(10);
         hold(back);
@@ -1558,12 +1576,17 @@ public class ParkingCheck {
         audits(back);
 
         // A save from before RES4 has no parking at all: the early save, with the key taken out.
-        JsonObject saved = JsonParser.parseString(Files.readString(g.getGameFiles().saveFile(12))).getAsJsonObject();
+        JsonObject saved = JsonParser.parseString(Files.readString(earlyFiles.saveFile(10))).getAsJsonObject();
         check("the save carries the parking by name", saved.has("parking"));
+        GameFiles oldFiles = GameFiles.scratch("res4-reload-old");
+        Files.createDirectories(oldFiles.savesDirectory());
+        if (Files.exists(earlyFiles.historyFile(10))) Files.copy(earlyFiles.historyFile(10), oldFiles.historyFile(10));
+        if (Files.exists(earlyFiles.mapFile(10))) Files.copy(earlyFiles.mapFile(10), oldFiles.mapFile(10));
+        Game old = new Game(oldFiles);
         saved.remove("parking");
-        Files.writeString(g.getGameFiles().saveFile(11), gson.toJson(saved));
-        Game old = new Game(g.getGameFiles());
-        old.loadGameSave(11);
+        Files.writeString(oldFiles.saveFile(10), gson.toJson(saved));
+        old.loadGameSave(10);
+        check("fixture: the old save loads through the game", old.getLoadFailure() == null);
         hold(old);
         ownerFree(old);   // RES4's facility alone, as for `back`
         Parking none = old.getSectors().realEstate().parking();

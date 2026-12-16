@@ -1,4 +1,4 @@
-# CapitalGainsCheck.java - 1,038 lines · 34 methods · 2 constants · harnesses
+# CapitalGainsCheck.java - 1,040 lines · 34 methods · 2 constants · harnesses
 
 `ham/citybuildersim/CapitalGainsCheck.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
@@ -44,7 +44,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 11 | 1028 | **type** `public final class CapitalGainsCheck` | Household average-cost stocks and investment taxes, through the real fills, census and city (HT1). |
+| 11 | 1030 | **type** `public final class CapitalGainsCheck` | Household average-cost stocks and investment taxes, through the real fills, census and city (HT1). |
 | 17 | 4 | `static void check(String label, boolean ok)` |  |
 | 22 | 4 | `static void close(String label, double got, double want)` |  |
 | 28 | 3 | `static void close(String label, double got, double want, double tolerance)` | RES3: ...for a difference of two large totals, whose own doubles lie farther apart than close()'s floor: the caller names the tolerance, scaled by the totals subtracted. |
@@ -78,7 +78,7 @@
 | 800 | 6 | `static void bookFixtureBankCoupon(Game g)` |  |
 | 806 | 20 | `static void bondCounterparts(Game g, String label)` |  |
 | 827 | 108 | `static void custodyCouponPhases() throws Exception` | Nonempty phase snapshots: no end-holder reconstruction, no charge/payment replay. |
-| 936 | 47 | `static void custodySaves() throws Exception` |  |
-| 984 | 36 | `static void extinguishedBondPositions() throws Exception` |  |
-| 1021 | 17 | `public static void main(String[] args) throws Exception` |  |
+| 936 | 49 | `static void custodySaves() throws Exception` |  |
+| 986 | 36 | `static void extinguishedBondPositions() throws Exception` |  |
+| 1023 | 17 | `public static void main(String[] args) throws Exception` |  |
 

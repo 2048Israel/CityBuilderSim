@@ -1962,7 +1962,7 @@ public class BuildAdviceCheck {
                 clinics, demand, first, schoolName, least), willing > 0 && demand > first * 1.1 && demand > 2 * least && BuildAdvice.warranted(g, m));
         boolean[] saved = {false};
         assertTrue("fixture: the city saves under its scratch folder (" + g.getGameFiles().savesDirectory() + "), never the player's", underScratch(root, g));
-        quietly(() -> saved[0] = g.saveGame(10, "warrant-held").ok);
+        quietly(() -> { g.awaitSaves(); saved[0] = g.saveGame(10, "warrant-held").whole(); });
         assertTrue("fixture: the town is saved to slot 10 of it, the base of every writer's city", saved[0]);
         Town town = new Town(root, g, m, schoolName, clinicName, clinics, demand);
         // The set-ups, from the demand each clinic makes: fewer clinics than the first work needs, and enough more to cross it.
@@ -2098,7 +2098,7 @@ public class BuildAdviceCheck {
     }
 
     /**
-     * 6. A LOAD, in a city of its own: the city on the clinics under the first work saved to slot 11 (slot 10 is the town's, which the
+     * 6. A LOAD, in a city of its own: the city on the clinics under the first work saved to slot 0 (slot 10 is the town's, which the
      * blocks after it load), more finished, warm there, and the save loaded back (its scratch folder, never the player's).
      */
     static void warrantLoad(Town town, long fewer, long more) {
@@ -2110,12 +2110,12 @@ public class BuildAdviceCheck {
         boolean was = BuildAdvice.warranted(h, m);
         boolean[] saved = {false};
         assertTrue("fixture: this city saves under its scratch folder (" + h.getGameFiles().savesDirectory() + "), never the player's", underScratch(town.root(), h));
-        quietly(() -> saved[0] = h.saveGame(11, "warrant-held").ok);
+        quietly(() -> { h.awaitSaves(); saved[0] = h.saveGame(0, "warrant-held").whole(); });
         quietly(() -> h.buildStack(clinic, more, true));
-        assertTrue("fixture: the " + fewer + " clinics are saved to slot 11, and " + more + " more moved warranted() from " + was + " to "
+        assertTrue("fixture: the " + fewer + " clinics are saved to slot 0, and " + more + " more moved warranted() from " + was + " to "
                 + BuildAdvice.warranted(h, m), saved[0] && !was && BuildAdvice.warranted(h, m));
         warrantWriter("a load (the save of " + fewer + " clinics loaded back over " + (fewer + more) + ")", h, m, town.schoolName(),
-                () -> h.loadGameSave(11));
+                () -> h.loadGameSave(0));
         assertTrue("...and the load put back the " + fewer + " clinics", h.getBuildingManager().getQuantity(
                 h.getBuildingManager().getTemplateByName(town.clinicName()).getId()) == fewer && BuildAdvice.warranted(h, m) == was);
     }

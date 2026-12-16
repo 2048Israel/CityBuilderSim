@@ -51,7 +51,9 @@ import java.util.concurrent.atomic.AtomicLong;
  * Timing; 7c.3 that the files a snapshot writes behind three months are the
  * files the old way writes on this thread, field for field, and load at the
  * month asked; 7c.4 that two autosaves asked for back to back write once or
- * twice, never at once, and the file is whole after each; 7c.5 that a load, a
+ * twice, never at once, and the file is whole after each; R16-Q1 that a newer
+ * coalesced autosave ahead of an older Save As preserves both policy snapshots
+ * on distinct branches; 7c.5 that a load, a
  * numbered save, a skip and Quit each wait for an autosave still held in the
  * writer; 7c.6 that a write which fails is reported on the calling thread,
  * leaves the earlier autosave whole, and is followed by one that writes; and
@@ -353,6 +355,7 @@ public class SaveSlotCheck {
         /* ============ 7e. the skip's end, the close and the player's Save (UP6, 2026-11-06) ============ */
         skipEndCloseAndSave();
         autosaveReviewFollowUps();
+        targetResolutionFailures(game);
 
         /* ==================== 8. histories are per slot ==================== */
         System.out.println("\n--- and each city keeps its own past ---");
@@ -573,6 +576,252 @@ public class SaveSlotCheck {
         return out[0];
     }
 
+    /** A refused target must report without entering the queue; an unexpected worker failure uses its retained target. */
+    static void targetFailureControls(Path target) throws Exception {
+        SaveWriter writer = new SaveWriter();
+        var refused = new java.util.concurrent.CompletableFuture<GameFiles.Result>();
+        var refusedCalls = new java.util.concurrent.atomic.AtomicInteger();
+        var bodies = new java.util.concurrent.atomic.AtomicInteger();
+        quietly(() -> {
+            writer.submit(new SaveWriter.Task() {
+                @Override public Path target() { throw new IllegalStateException("target-sentinel"); }
+                @Override public GameFiles.Result write() { bodies.incrementAndGet(); return GameFiles.Result.succeeded(target); }
+            }, result -> { refusedCalls.incrementAndGet(); refused.complete(result); });
+            writer.awaitIdle();
+        });
+        GameFiles.Result refusal = landed("target getter refusal", refused);
+        assertTrue("a throwing target reports once immediately with no body, queue write or invented file",
+                refusedCalls.get() == 1 && bodies.get() == 0 && writer.writes() == 0 && refusal != null
+                        && !refusal.ok && refusal.unchanged && refusal.file == null && refusal.historyError == null
+                        && refusal.message().contains("target-sentinel"));
+
+        var failed = new java.util.concurrent.CompletableFuture<GameFiles.Result>();
+        var targetCalls = new java.util.concurrent.atomic.AtomicInteger();
+        var failedCalls = new java.util.concurrent.atomic.AtomicInteger();
+        quietly(() -> {
+            writer.submit(new SaveWriter.Task() {
+                @Override public Path target() {
+                    if (targetCalls.incrementAndGet() != 1) throw new IllegalStateException("target-was-read-again");
+                    return target;
+                }
+                @Override public GameFiles.Result write() { bodies.incrementAndGet(); throw new IllegalStateException("body-sentinel"); }
+            }, result -> { failedCalls.incrementAndGet(); failed.complete(result); });
+            writer.awaitIdle();
+        });
+        GameFiles.Result failure = landed("worker body failure", failed);
+        assertTrue("a failed worker reports once with the resolved target and original body error, without rereading its getter",
+                failedCalls.get() == 1 && targetCalls.get() == 1 && failure != null && !failure.ok
+                        && target.equals(failure.file) && "body-sentinel".equals(failure.error) && bodies.get() == 1);
+
+        var next = new java.util.concurrent.CompletableFuture<GameFiles.Result>();
+        var nextCalls = new java.util.concurrent.atomic.AtomicInteger();
+        quietly(() -> {
+            writer.submit(new SaveWriter.Task() {
+                @Override public Path target() { return target; }
+                @Override public GameFiles.Result write() { bodies.incrementAndGet(); return GameFiles.Result.succeeded(target); }
+            }, result -> { nextCalls.incrementAndGet(); next.complete(result); });
+            writer.awaitIdle();
+        });
+        GameFiles.Result sentinel = landed("next writer sentinel", next);
+        assertTrue("the next accepted task runs and reports once after both failures, with one writer and no lost body",
+                sentinel != null && sentinel.whole() && nextCalls.get() == 1 && bodies.get() == 2
+                        && writer.writes() == 2 && writer.mostAtOnce() == 1);
+    }
+
+    static int pendingPlayerSaves(Game game) throws ReflectiveOperationException {
+        Field field = Game.class.getDeclaredField("playerSavesInWriter");
+        field.setAccessible(true);
+        return ((java.util.concurrent.atomic.AtomicInteger) field.get(game)).get();
+    }
+
+    /** A real unresolved native alias exercises submit, the player's callback, draining/reporting and the next autosave-target Save. */
+    static void targetResolutionFailures(Game source) throws Exception {
+        System.out.println("\n--- a target that cannot be resolved still completes the player's Save ---");
+        GameFiles files = GameFiles.scratch("saveslot-target-failure");
+        Path alias = files.requestedSaveFile(GameFiles.SLOT_COUNT);
+        try {
+            targetFailureControls(files.getDirectory().resolve("task-sentinel.json"));
+            source.awaitSaves();
+            quietly(() -> source.getCityMap());
+            var sourceBytes = ReplayCheck.hashes(source.getGameFiles().getDirectory());
+            SaveWriter.Job snapshot = source.prepareSaveForChecks(0, "target failure seed");
+            assertTrue("fixture: the actual city map is materialized before the exact three-member snapshot",
+                    source.hasCityMap() && snapshot.map() != null);
+            var gson = new com.google.gson.Gson();
+            DataSave independent = gson.fromJson(gson.toJson(snapshot.data()), DataSave.class);
+            independent.setHistoryOrigin(null);
+            SaveWriter.Job seed = new SaveWriter.Job(files, 0, independent, snapshot.history(), snapshot.map());
+            assertTrue("fixture: an independent exact current city/history/map seed needs no newly played month",
+                    quietlyResult(seed::write).whole() && sourceBytes.equals(ReplayCheck.hashes(source.getGameFiles().getDirectory())));
+            Game city = new Game(files);
+            quietly(() -> city.loadGameSave(0));
+            city.useSaveClockForChecks(() -> 0L);
+            assertTrue("fixture: the native copy loads at the actual month and cash with every graph observation intact",
+                    city.getLoadFailure() == null && city.getMonth() == source.getMonth()
+                            && Double.compare(city.getCash(), source.getCash()) == 0
+                            && queueHistory(snapshot.history()).equals(queueHistory(city.getHistorySave())));
+            SaveFileCheck.rememberBranchSource(city, 0);
+            JsonObject state = queueState(city), observations = queueHistory(city.getHistorySave());
+            var originals = SaveFileCheck.immutableSaveArchives(files);
+            byte[] seedCity = Files.readAllBytes(files.saveFile(0)), seedHistory = Files.readAllBytes(files.historyFile(0));
+            byte[] seedMap = Files.readAllBytes(files.mapFile(0));
+            Path real = files.getDirectory().resolve("alias-target"), held = files.getDirectory().resolve("alias-target-held");
+            Files.createDirectories(real);
+            byte[] marker = "unrelated target bytes must survive".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            Files.write(real.resolve("sentinel.txt"), marker);
+            boolean linked = nativeTargetAlias(alias, real);
+            assertTrue("fixture: the native target really aliases an existing physical directory", linked);
+            if (!linked) return;
+            Files.move(real, held);
+            boolean unresolved = false;
+            try { SavePaths.canonical(alias); } catch (java.io.UncheckedIOException failure) { unresolved = true; }
+            assertTrue("fixture: moving that target leaves an existing native alias whose canonical resolution fails",
+                    unresolved && Files.exists(alias, java.nio.file.LinkOption.NOFOLLOW_LINKS));
+            var before = ReplayCheck.hashes(files.getDirectory());
+            int writes = SaveWriter.shared().writes();
+            var failed = new java.util.concurrent.CompletableFuture<GameFiles.Result>();
+            var callbacks = new java.util.concurrent.atomic.AtomicInteger();
+            boolean returned = true;
+            try { quietly(() -> city.saveInBackground(GameFiles.SLOT_COUNT, "unresolved native target", result -> {
+                callbacks.incrementAndGet(); failed.complete(result);
+            })); } catch (RuntimeException escaped) { returned = false; }
+            GameFiles.Result result = returned ? landed("unresolved native target", failed) : null;
+            boolean drained = true;
+            try { city.awaitSaves(); } catch (RuntimeException escaped) { drained = false; }
+            assertTrue("a real unresolved target returns one unchanged failed callback and clears the player's pending counter",
+                    returned && drained && result != null && !result.ok && !result.whole() && result.unchanged
+                            && result.historyError == null && alias.equals(result.file) && callbacks.get() == 1
+                            && pendingPlayerSaves(city) == 0 && city.getLastSaveResult() == result
+                            && SaveWriter.shared().writes() == writes);
+            assertTrue("the refused background save and its report preserve every file, all figures and every graph observation",
+                    before.equals(ReplayCheck.hashes(files.getDirectory())) && state.equals(queueState(city))
+                            && observations.equals(queueHistory(city.getHistorySave())));
+            GameFiles.Result sync = quietlyResult(() -> city.saveGame(GameFiles.SLOT_COUNT, "same unresolved target"));
+            assertTrue("the synchronous Save also returns an unchanged refusal without a second throwing target read",
+                    sync != null && !sync.ok && sync.unchanged && alias.equals(sync.file)
+                            && sync.historyError == null && before.equals(ReplayCheck.hashes(files.getDirectory())));
+
+            // A real read discovers the unrelated unavailable graphs before the next snapshot owns its inbox.
+            // Keep that expected availability transition separate from the subsequent strict paired reopen.
+            SavedTimeline.Loaded parentBeforeReload = city.liveSaveForChecks().writeSession().loaded;
+            byte[] mapBeforeReload = city.getCityMap().writeSidecar(city.getMonth());
+            JsonObject payloadBeforeReload = gson.toJsonTree(city.prepareSaveForChecks(0, "same physical autosave reload").data()).getAsJsonObject();
+            JsonElement historyBeforeReload = gson.toJsonTree(city.getHistorySave());
+            JsonArray noticesBeforeReload = payloadBeforeReload.getAsJsonArray("notices").deepCopy();
+            Notice.SaveContext pairContext = Notice.SaveContext.of(files.saveFile(0), independent.getCityId());
+            int optionalCount = 0;
+            for (JsonElement item : noticesBeforeReload)
+                if (java.util.Set.of("saved-backup-unavailable", "saved-optional-graphs-unavailable", "saved-map-unavailable")
+                        .contains(item.getAsJsonObject().get("key").getAsString())) optionalCount++;
+            assertTrue("fixture: availability upserts have room without culling any unrelated saved notice", optionalCount < 16);
+            JsonArray expectedNotices = noticesBeforeReload.deepCopy();
+            expectedAvailabilityUpsert(expectedNotices, new Notice("saved-history-unavailable", "History is not available",
+                    List.of("Some saved graphs are not available."), city.getMonth(), pairContext));
+            expectedAvailabilityUpsert(expectedNotices, new Notice("saved-backup-unavailable", "Backup is not available",
+                    List.of("The backup could not be read and was left unchanged."), city.getMonth(), pairContext));
+            quietly(() -> city.loadGameSave(0));
+            byte[] mapAfterReload = city.getCityMap().writeSidecar(city.getMonth());
+            DataSave reloaded = city.prepareSaveForChecks(0, "same physical autosave reload").data();
+            JsonObject payloadAfterReload = gson.toJsonTree(reloaded).getAsJsonObject();
+            JsonArray actualNotices = payloadAfterReload.getAsJsonArray("notices");
+            if (!expectedNotices.equals(actualNotices)) noticeJsonDifferences(expectedNotices, actualNotices);
+            assertTrue("the real autosave reload adds only the two exact availability upserts and preserves every unrelated notice",
+                    expectedNotices.equals(actualNotices));
+            JsonObject expectedReload = payloadBeforeReload.deepCopy();
+            expectedReload.add("notices", expectedNotices);
+            // Check Jobs reserve their own token and timestamp; the physical accepted context/hash stays exact below.
+            payloadAfterReload.add("savedAt", expectedReload.get("savedAt"));
+            payloadAfterReload.add("savePairToken", expectedReload.get("savePairToken"));
+            SavedTimeline.Loaded parentAfterReload = reloaded.writeSession().loaded;
+            boolean physicalReload = city.getLoadFailure() == null && parentBeforeReload != null
+                    && parentBeforeReload.equals(parentAfterReload)
+                    && parentAfterReload.cityHash().equals(GameFiles.fileHash(files.saveFile(0)))
+                    && parentAfterReload.city().equals(SavedTimeline.context(city.liveSaveForChecks()));
+            if (!expectedReload.equals(payloadAfterReload)) {
+                var changed = new java.util.TreeSet<String>(expectedReload.keySet());
+                changed.addAll(payloadAfterReload.keySet());
+                changed.removeIf(key -> java.util.Objects.equals(expectedReload.get(key), payloadAfterReload.get(key)));
+                System.out.println("     physical reload differing city fields: " + changed);
+            }
+            assertTrue("the dangling numbered alias permits a real autosave reload with every figure, full history, map and exact loaded parent intact",
+                    physicalReload && expectedReload.equals(payloadAfterReload)
+                            && historyBeforeReload.equals(gson.toJsonTree(city.getHistorySave()))
+                            && Arrays.equals(seedMap, mapBeforeReload) && Arrays.equals(mapBeforeReload, mapAfterReload));
+            assertTrue("the read-only reload keeps every source byte, archive, alias, callback and writer count unchanged",
+                    before.equals(ReplayCheck.hashes(files.getDirectory()))
+                            && sourceBytes.equals(ReplayCheck.hashes(source.getGameFiles().getDirectory()))
+                            && originals.equals(SaveFileCheck.immutableSaveArchives(files))
+                            && callbacks.get() == 1 && SaveWriter.shared().writes() == writes && pendingPlayerSaves(city) == 0
+                            && Files.exists(alias, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                            && Arrays.equals(marker, Files.readAllBytes(held.resolve("sentinel.txt"))));
+            SaveFileCheck.rememberBranchSource(city, 0);
+
+            int beforeValid = SaveWriter.shared().writes();
+            quietly(() -> city.autosave("valid target after failure"));
+            city.awaitSaves();
+            GameFiles.Result good = city.getLastSaveResult();
+            assertTrue("the next actual autosave publishes and reports once while the broken alias remains, proves its exact loaded child and reopens every figure",
+                    good != null && good != sync && good.whole() && callbacks.get() == 1
+                            && SaveWriter.shared().writes() == beforeValid + 1 && pendingPlayerSaves(city) == 0
+                            && SaveFileCheck.writtenContinuationPair(city, GameFiles.AUTOSAVE_SLOT));
+            Notice unavailable = city.getInbox().live("saved-optional-graphs-unavailable");
+            assertTrue("unrelated head discovery stays explicitly unavailable beside the successfully committed exact target pair",
+                    good != null && good.optionalIssues.stream().anyMatch(issue -> issue.purpose().equals("saved timeline heads")
+                            || issue.purpose().equals("saved generation discovery"))
+                            && unavailable != null && Notice.SaveContext.of(files.saveFile(0), independent.getCityId()).equals(unavailable.saveContext()));
+            assertTrue("the next Save keeps the exact seed pair/map in its three backups, all observations, archives, alias and unrelated source bytes",
+                    state.equals(queueState(city)) && observations.equals(queueHistory(city.getHistorySave()))
+                            && Arrays.equals(seedCity, Files.readAllBytes(files.saveFile(0).resolveSibling(files.saveFile(0).getFileName() + ".bak")))
+                            && Arrays.equals(seedHistory, Files.readAllBytes(files.historyFile(0).resolveSibling(files.historyFile(0).getFileName() + ".bak")))
+                            && Arrays.equals(seedMap, Files.readAllBytes(files.mapFile(0).resolveSibling(files.mapFile(0).getFileName() + ".bak")))
+                            && originals.equals(SaveFileCheck.immutableSaveArchives(files))
+                            && sourceBytes.equals(ReplayCheck.hashes(source.getGameFiles().getDirectory()))
+                            && Files.exists(alias, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                            && Arrays.equals(marker, Files.readAllBytes(held.resolve("sentinel.txt"))));
+        } finally {
+            SaveWriter.shared().awaitIdle();
+            Files.deleteIfExists(alias); // Delete the alias itself before walking the private scratch folder.
+            cleanUp(files.getDirectory().getParent());
+        }
+    }
+
+    /** Exact expected refresh/append; every unrelated JSON member and notice remains in its original order. */
+    private static void expectedAvailabilityUpsert(JsonArray notices, Notice incoming) {
+        JsonObject expected = new com.google.gson.Gson().toJsonTree(incoming).getAsJsonObject();
+        for (int i = notices.size() - 1; i >= 0; i--) {
+            JsonObject prior = notices.get(i).getAsJsonObject();
+            if (prior.get("key").equals(expected.get("key")) && prior.get("resolved").getAsInt() <= 0
+                    && java.util.Objects.equals(prior.get("saveContext"), expected.get("saveContext"))) {
+                prior.add("title", expected.get("title")); prior.add("body", expected.get("body"));
+                return;
+            }
+        }
+        notices.add(expected);
+    }
+
+    private static void noticeJsonDifferences(JsonArray expected, JsonArray actual) {
+        for (int i = 0; i < Math.max(expected.size(), actual.size()); i++) {
+            JsonElement wanted = i < expected.size() ? expected.get(i) : JsonNull.INSTANCE;
+            JsonElement found = i < actual.size() ? actual.get(i) : JsonNull.INSTANCE;
+            if (!wanted.equals(found)) System.out.println("     availability notice[" + i + "]: expected=" + wanted + ", actual=" + found);
+        }
+    }
+
+    static boolean nativeTargetAlias(Path alias, Path real) throws Exception {
+        try { Files.createSymbolicLink(alias, real); return Files.isSameFile(alias, real); }
+        catch (IOException | UnsupportedOperationException | SecurityException unavailable) {
+            if (!System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("win")) return false;
+            Process junction = new ProcessBuilder("cmd.exe", "/d", "/c", "mklink", "/J", alias.toString(), real.toString())
+                    .redirectErrorStream(true).start();
+            long pid = junction.pid();
+            String detail;
+            try (var out = junction.getInputStream()) { detail = new String(out.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8); }
+            int exit = junction.waitFor();
+            if (exit != 0) System.out.println("Native target junction process " + pid + " exited " + exit + ": " + detail.strip());
+            return exit == 0 && Files.isSameFile(alias, real);
+        }
+    }
+
     static void skipEndCloseAndSave() throws Exception {
         System.out.println("\n--- 7e. the skip's end, the close and the player's Save (UP6) ---");
 
@@ -711,12 +960,11 @@ public class SaveSlotCheck {
             assertTrue("slot 6 is saved whole first", quietlyResult(() -> city.saveGame(6, "7e before")).whole());
             int monthBefore = city.getMonth();
             step(city);
-            Path historyTmp6 = files.historyFile(6).resolveSibling(files.historyFile(6).getFileName() + ".tmp");
-            try {
-                makeObstacle(historyTmp6);
-                assertTrue("fixture: slot 6's history .tmp is a folder with a file in it", Files.isDirectory(historyTmp6));
+            byte[] oldHistory6 = Files.readAllBytes(files.historyFile(6));
+            try (HistoryInstallFailure failure = new HistoryInstallFailure(files, 6)) {
                 java.util.concurrent.CompletableFuture<GameFiles.Result> six = new java.util.concurrent.CompletableFuture<>();
-                quietly(() -> city.saveInBackground(6, "7e history fails", six::complete));
+                failure.queued(city, () -> quietly(() -> city.saveInBackground(6, "7e history fails", six::complete)));
+                assertTrue("fixture: the actual final history install encountered a nonempty directory", failure.attempts() == 1);
                 GameFiles.Result sixResult = landed("7e.4", six);
                 city.awaitSaves();
                 assertTrue("the Save's result is ok and not whole, and carries why the history failed",
@@ -730,24 +978,31 @@ public class SaveSlotCheck {
                 assertTrue("the slot holds the new save, named, at the city's month " + city.getMonth(),
                         six6 != null && "7e history fails".equals(six6.getSlotName()) && six6.getMonth() == city.getMonth());
                 assertEquals("...beside the old history, whose last month is the earlier one's", lastMonthOf(files.historyFile(6)), monthBefore);
+                assertTrue("...and every old history byte survived the actual install failure", java.util.Arrays.equals(oldHistory6, Files.readAllBytes(files.historyFile(6))));
                 JsonObject bak = parsed(files.saveFile(6).resolveSibling(files.saveFile(6).getFileName() + ".bak"));
                 assertTrue("...and the save from before is kept beside it as the .bak",
                         bak != null && bak.has("slotName") && "7e before".equals(bak.get("slotName").getAsString()));
-                GameFiles.Result sync = quietlyResult(() -> city.saveGame(6, "7e sync"));
-                assertTrue("the sync way says it too: ok, not whole, and why", sync.ok && !sync.whole() && sync.historyError != null);
-            } finally {
-                cleanUp(historyTmp6);
+                GameFiles.Result sync = failure.sync(city, "7e sync");
+                assertTrue("the synchronous native writer says it too: ok, not whole, and why", sync.ok && !sync.whole() && sync.historyError != null
+                        && failure.attempts() == 2 && java.util.Arrays.equals(oldHistory6, Files.readAllBytes(files.historyFile(6))));
+                SaveHeader syncHeader = files.readHeader(6);
+                GameFiles.Result reportedSync = city.getLastSaveResult();
+                assertTrue("R18-6 the public synchronous Save reports this exact partial result beside its current named city",
+                        sync == reportedSync && syncHeader != null && "7e sync".equals(syncHeader.getSlotName())
+                                && syncHeader.getMonth() == city.getMonth() && reportedSync.historyError != null
+                                && reportedSync.outcome().endsWith(reportedSync.historyError)
+                                && reportedSync.message().contains("but its history could not be written: " + reportedSync.historyError));
             }
 
             Path autosaveFile = files.saveFile(GameFiles.AUTOSAVE_SLOT);
             Path autosaveHistory = files.historyFile(GameFiles.AUTOSAVE_SLOT);
-            Path autoHistoryTmp = autosaveHistory.resolveSibling(autosaveHistory.getFileName() + ".tmp");
             Path autoSaveTmp = autosaveFile.resolveSibling(autosaveFile.getFileName() + ".tmp");
             city.awaitSaves();
             try {
-                makeObstacle(autoHistoryTmp);
-                quietly(() -> city.autosave("7e history fails"));
-                city.awaitSaves();
+                try (HistoryInstallFailure failure = new HistoryInstallFailure(files, GameFiles.AUTOSAVE_SLOT)) {
+                    failure.queued(city, () -> quietly(() -> city.autosave("7e history fails")));
+                    assertTrue("fixture: the autosave's actual final history install encountered a nonempty directory", failure.attempts() == 1);
+                }
                 GameFiles.Result told = city.getLastSaveResult();
                 assertTrue("an autosave whose history failed is ok and not whole", told != null && told.ok && !told.whole() && told.historyError != null);
                 Notice notice = city.getInbox().live("autosave");
@@ -755,7 +1010,6 @@ public class SaveSlotCheck {
                         notice != null && "The autosave's history could not be written".equals(notice.getTitle()));
                 assertTrue("...whose body gives the reason",
                         notice != null && told != null && String.join(" ", notice.getBody()).contains(told.historyError));
-                cleanUp(autoHistoryTmp);
 
                 makeObstacle(autoSaveTmp);
                 quietly(() -> city.autosave("7e save fails"));
@@ -772,7 +1026,6 @@ public class SaveSlotCheck {
                 assertTrue("with the obstacles gone, an autosave lands whole", city.getLastSaveResult() != null && city.getLastSaveResult().whole());
                 assertTrue("...and settles the notice: none is standing", city.getInbox().live("autosave") == null);
             } finally {
-                cleanUp(autoHistoryTmp);
                 cleanUp(autoSaveTmp);
             }
         } finally {
@@ -896,22 +1149,59 @@ public class SaveSlotCheck {
             cleanUp(saveTmp);
 
             System.out.println("--- 7f.4 a numbered background result reaches the model when reported ---");
-            GameFiles.Result previous = city.getLastSaveResult();
-            java.util.concurrent.CompletableFuture<GameFiles.Result> done = new java.util.concurrent.CompletableFuture<>();
-            writer.hold();
+            byte[] longerSave = Files.readAllBytes(files.saveFile(GameFiles.SLOT_COUNT));
+            byte[] longerHistory = Files.readAllBytes(files.historyFile(GameFiles.SLOT_COUNT));
+            GameFiles callbackFiles = GameFiles.scratch("saveslot-7f-callback");
             try {
-                quietly(() -> city.saveInBackground(GameFiles.SLOT_COUNT, "7f player's save", done::complete));
-                assertTrue("the held background Save returns without changing the last reported result",
-                        !done.isDone() && city.getLastSaveResult() == previous);
+                SaveWriter.Job snapshot = city.prepareSaveForChecks(GameFiles.AUTOSAVE_SLOT, "7f callback current city");
+                Map<String, String> sourceBytes = hashed(files.savesDirectory());
+                SaveWriter.Job seed = new SaveWriter.Job(callbackFiles, GameFiles.AUTOSAVE_SLOT, snapshot.data(), snapshot.history(), snapshot.map());
+                assertTrue("fixture: the current native city and history seed the callback's scratch autosave", quietlyResult(seed::write).whole());
+                assertTrue("fixture: the callback seed leaves every source save byte unchanged", sourceBytes.equals(hashed(files.savesDirectory())));
+                Game callbackCity = new Game(callbackFiles);
+                quietly(() -> callbackCity.loadGameSave(GameFiles.AUTOSAVE_SLOT));
+                com.google.gson.Gson gson = new com.google.gson.GsonBuilder().create();
+                JsonObject expectedHistory = gson.toJsonTree(seed.history()).getAsJsonObject();
+                JsonObject copiedHistory = gson.toJsonTree(callbackCity.getHistorySave()).getAsJsonObject();
+                assertTrue("fixture: the callback copy has the current native month cash and every graph without playing a month",
+                        callbackCity.getLoadFailure() == null && callbackCity.getMonth() == city.getMonth()
+                                && Double.compare(callbackCity.getCash(), city.getCash()) == 0 && expectedHistory.equals(copiedHistory));
+                assertTrue("fixture: its numbered destination is fresh while the original slot 10 retains later played history",
+                        Files.notExists(callbackFiles.saveFile(GameFiles.SLOT_COUNT))
+                                && Files.notExists(callbackFiles.historyFile(GameFiles.SLOT_COUNT))
+                                && Files.notExists(callbackFiles.mapFile(GameFiles.SLOT_COUNT))
+                                && lastMonthOf(files.historyFile(GameFiles.SLOT_COUNT)) > lastMonthOfHistory(callbackCity));
+                Path callbackSave = callbackFiles.saveFile(GameFiles.AUTOSAVE_SLOT);
+                Path callbackTmp = callbackSave.resolveSibling(callbackSave.getFileName() + ".tmp");
+                makeObstacle(callbackTmp);
+                try {
+                    quietly(() -> callbackCity.autosave("7f callback previous failure"));
+                    callbackCity.awaitSaves();
+                } finally { cleanUp(callbackTmp); }
+                GameFiles.Result previous = callbackCity.getLastSaveResult();
+                assertTrue("fixture: an actual failed autosave supplies the callback copy's previous report",
+                        previous != null && !previous.ok && previous.historyError == null);
+                java.util.concurrent.CompletableFuture<GameFiles.Result> done = new java.util.concurrent.CompletableFuture<>();
+                writer.hold();
+                try {
+                    quietly(() -> callbackCity.saveInBackground(GameFiles.SLOT_COUNT, "7f player's save", done::complete));
+                    assertTrue("the held background Save returns without changing the last reported result",
+                            !done.isDone() && callbackCity.getLastSaveResult() == previous);
+                } finally { writer.release(); }
+                GameFiles.Result landed = landed("7f.4", done);
+                assertTrue("its callback has a whole result while the model still holds the previous report",
+                        landed != null && landed.whole() && callbackCity.getLastSaveResult() == previous);
+                callbackCity.awaitSaves();
+                assertTrue("after reporting, the numbered background result is the model's last result",
+                        landed != null && callbackCity.getLastSaveResult() == landed);
+                assertTrue("the background save and its report leave the original longer slot 10 city and history byte for byte intact",
+                        Arrays.equals(longerSave, Files.readAllBytes(files.saveFile(GameFiles.SLOT_COUNT)))
+                                && Arrays.equals(longerHistory, Files.readAllBytes(files.historyFile(GameFiles.SLOT_COUNT))));
             } finally {
                 writer.release();
+                writer.awaitIdle();
+                cleanUp(callbackFiles.getDirectory().getParent());
             }
-            GameFiles.Result landed = landed("7f.4", done);
-            assertTrue("its callback has a whole result while the model still holds the previous report",
-                    landed != null && landed.whole() && city.getLastSaveResult() == previous);
-            city.awaitSaves();
-            assertTrue("after reporting, the numbered background result is the model's last result",
-                    landed != null && city.getLastSaveResult() == landed);
         } finally {
             writer.release();
             writer.awaitIdle();
@@ -1020,6 +1310,7 @@ public class SaveSlotCheck {
             clockCost(city, files, now);
             writtenBehind(city, files);
             oneAtATimeAlwaysWhole(city, files);
+            coalescedSaveAs(city, files);
             theWaits(city, files);
             aWriteThatFails(city, files);
             theFloor(city, files, now);
@@ -1134,8 +1425,8 @@ public class SaveSlotCheck {
      * An instance of a model class with every Gson-visible field set to a
      * value that is not its default: a number, a string, the last constant of
      * an enum, two elements in each array, list and map, a nested model
-     * object filled the same way. It builds through the no-argument
-     * constructor, which every saved class has for Gson. A field of a type it
+     * object filled the same way. Ordinary classes use their no-argument
+     * constructor; records use their canonical constructor with every component filled. A field of a type it
      * does not know is left alone and named in {@link #unfilled}.
      */
     static final class Filler {
@@ -1184,6 +1475,7 @@ public class SaveSlotCheck {
                     for (int i = 0; i < 2; i++) Array.set(array, i, value(c.getComponentType()));
                     return array;
                 }
+                if (Walk.isModel(c) && c.isRecord()) return recordValue(c);
                 if (Walk.isModel(c) && !c.isRecord() && !c.isInterface() && !Modifier.isAbstract(c.getModifiers())) return make(c);
                 return null;
             }
@@ -1202,6 +1494,27 @@ public class SaveSlotCheck {
                 }
             }
             return null;
+        }
+
+        /** A saved record has no mutable setters; construct all its persistent components rather than skipping its fields. */
+        private Object recordValue(Class<?> type) {
+            if (++depth > 8) { depth--; return null; }
+            try {
+                var components = type.getRecordComponents();
+                Class<?>[] signature = new Class<?>[components.length];
+                Object[] arguments = new Object[components.length];
+                for (int i = 0; i < components.length; i++) {
+                    signature[i] = components[i].getType();
+                    arguments[i] = value(components[i].getGenericType());
+                    if (arguments[i] == null) unfilled.add(type.getSimpleName() + "." + components[i].getName()
+                            + " : " + components[i].getGenericType());
+                }
+                var constructor = type.getDeclaredConstructor(signature);
+                constructor.setAccessible(true);
+                return constructor.newInstance(arguments);
+            } catch (ReflectiveOperationException failure) {
+                throw new IllegalStateException(type.getName(), failure);
+            } finally { depth--; }
         }
     }
 
@@ -1283,9 +1596,9 @@ public class SaveSlotCheck {
      * (HistorySave.appendMonth(), which ends in the fold recordMonth() ends
      * in), each series given its own last recorded value, or 0 for an empty
      * one. The months added sit after the city's real ones on the axis: they
-     * are length, not play. Nothing in 7c.2 to 7c.7 reads what the axis says,
-     * only how long it is (7c.4's and 7c.6's read-backs, 7c.3's load); they
-     * time the clock and compare files.
+     * are length, not play. The caller aligns the fixture's clock with that
+     * endpoint before saving: native loads bound observations by the saved
+     * city's month, and the held-writer comparisons must capture one date.
      */
     static void padHistory(HistorySave history) {
         Map<String, Double> last = new HashMap<>();
@@ -1362,6 +1675,7 @@ public class SaveSlotCheck {
         long ownBytes = Files.size(files.historyFile(9));
 
         padHistory(history);
+        ResearchCheck.atMonth(city, history.getMonth().get(history.months() - 1));
         assertEquals("fixture: the history holds MONTHLY_KEPT months", history.months(), HistorySave.MONTHLY_KEPT);
 
         // The old way, for the figure that is the condition: the whole save written on this thread.
@@ -1414,9 +1728,9 @@ public class SaveSlotCheck {
      * city saved on this thread from its live objects; the autosave is a
      * snapshot of the same state taken straight after and held in the writer
      * while three months change the city. Released, the two sets of files
-     * match - the save in every field but its name and its time, the history
-     * as text and as a tree, the map byte for byte - and the autosave loads
-     * at the month it was asked at. The save clock stands still, so the floor
+     * match - the save apart from its name and write metadata, the history
+     * as text and as a tree apart from its job token, the map byte for byte -
+     * and the autosave loads at the month it was asked at. The save clock stands still, so the floor
      * binds and no month of the three writes anything of its own.
      */
     static void writtenBehind(Game city, GameFiles files) throws Exception {
@@ -1451,7 +1765,7 @@ public class SaveSlotCheck {
         JsonObject slot = parsed(files.saveFile(3)), auto = parsed(files.saveFile(GameFiles.AUTOSAVE_SLOT));
         assertTrue("both saves read back as whole JSON", slot != null && auto != null);
         if (slot != null && auto != null) {
-            for (String stamp : new String[] { "slotName", "savedAt" }) {
+            for (String stamp : new String[] { "slotName", "savedAt", "savePairToken" }) {
                 slot.remove(stamp);
                 auto.remove(stamp);
             }
@@ -1461,16 +1775,17 @@ public class SaveSlotCheck {
             for (String key : keys) {
                 if (!java.util.Objects.equals(slot.get(key), auto.get(key))) differ.add(key);
             }
-            assertTrue("the save: all " + keys.size() + " fields match the old way's but its name and its time"
+            assertTrue("the save: all " + keys.size() + " fields match the old way's but its name, time and pair token"
                     + (differ.isEmpty() ? "" : " - differ: " + differ.subList(0, Math.min(8, differ.size()))), differ.isEmpty());
             assertTrue("...and the two trees are equal", slot.equals(auto));
         }
 
         String slotHistory = Files.readString(files.historyFile(3));
         String autoHistory = Files.readString(files.historyFile(GameFiles.AUTOSAVE_SLOT));
-        assertTrue(String.format("the history is the same text, %.1f MB written compact by the same code", slotHistory.length() / 1e6),
-                slotHistory.equals(autoHistory));
-        assertTrue("...and the same tree", JsonParser.parseString(slotHistory).equals(JsonParser.parseString(autoHistory)));
+        boolean[] historyMatches = historyWithoutJobToken(slotHistory, autoHistory);
+        assertTrue(String.format("the history is the same text apart from its job token, %.1f MB written compact by the same code", slotHistory.length() / 1e6),
+                historyMatches[0]);
+        assertTrue("...and the same tree apart from its root job token", historyMatches[1]);
 
         assertTrue("the city map exists beside both", Files.isRegularFile(files.mapFile(3)) && Files.isRegularFile(files.mapFile(GameFiles.AUTOSAVE_SLOT)));
         assertTrue("...and is the same bytes",
@@ -1482,6 +1797,23 @@ public class SaveSlotCheck {
         assertEquals("...at the month it was asked at, not three on", back.getMonth(), monthAsked);
         assertEquals("...with the cash it was asked at", back.getCash(), cashAsked);
         assertEquals("...and the history it was asked at", back.getHistorySave().months(), historyAsked);
+    }
+
+    /** The existing two trees identify only root job metadata; all other native characters and tree values stay exact. */
+    static boolean[] historyWithoutJobToken(String one, String two) {
+        JsonObject first = JsonParser.parseString(one).getAsJsonObject(), second = JsonParser.parseString(two).getAsJsonObject();
+        JsonElement firstToken = first.remove("savePairToken"), secondToken = second.remove("savePairToken");
+        if (firstToken == null || secondToken == null || !firstToken.isJsonPrimitive() || !secondToken.isJsonPrimitive()
+                || !firstToken.getAsJsonPrimitive().isString() || !secondToken.getAsJsonPrimitive().isString())
+            return new boolean[] { false, false };
+        String firstField = "\"savePairToken\":" + firstToken, secondField = "\"savePairToken\":" + secondToken;
+        int a = one.indexOf(firstField), b = two.indexOf(secondField);
+        int endA = a + firstField.length(), endB = b + secondField.length();
+        // A unique compact field matched against the parsed root cannot normalize a nested field or any observation.
+        boolean text = a >= 0 && b >= 0 && a == b && one.lastIndexOf(firstField) == a && two.lastIndexOf(secondField) == b
+                && one.regionMatches(0, two, 0, a) && one.length() - endA == two.length() - endB
+                && one.regionMatches(endA, two, endB, one.length() - endA);
+        return new boolean[] { text, first.equals(second) };
     }
 
     /**
@@ -1516,6 +1848,89 @@ public class SaveSlotCheck {
         assertEquals("...and the file holds the second", autosaveName(files), "Autosave - d");
         assertEquals("...and the writer never wrote two at once, in the whole run", writer.mostAtOnce(), 1);
         wholeOnDisk("not held", city, files);
+    }
+
+    /** A newer autosave keeps its old queue position ahead of an earlier Save As at another target. */
+    static void coalescedSaveAs(Game city, GameFiles files) throws Exception {
+        System.out.println("\n--- R16-Q1 a coalesced autosave overtakes the player's older Save As ---");
+        SaveWriter writer = SaveWriter.shared();
+        city.awaitSaves();
+        int before = writer.writes(), month = city.getMonth();
+        double oldRate = city.getEconomyManager().getTaxPolicy().getPropertyTaxRate();
+        JsonObject oldState = queueState(city);
+        java.util.concurrent.atomic.AtomicReference<GameFiles.Result> savedAs = new java.util.concurrent.atomic.AtomicReference<>();
+        List<String> completed = java.util.Collections.synchronizedList(new ArrayList<>());
+        SaveWriter.Job older, current;
+        try {
+            writer.hold();
+            SaveWriter.Job replaced = city.prepareSaveForChecks(GameFiles.AUTOSAVE_SLOT, "R16 queue A");
+            writer.submit(replaced, result -> completed.add("A"));
+            older = city.prepareSaveForChecks(10, "R16 queue B Save As");
+            writer.submit(older, result -> { savedAs.set(result); completed.add("B"); });
+            city.getEconomyManager().getTaxPolicy().setPropertyTaxRate(oldRate == 0 ? TaxPolicy.MAX_PROPERTY_TAX : 0);
+            current = city.prepareSaveForChecks(GameFiles.AUTOSAVE_SLOT, "R16 queue C");
+            JsonObject currentState = queueState(city);
+            assertTrue("R16-Q1 fixture: distinct policy snapshots of the same real month", month == city.getMonth()
+                    && older.data().getMonth() == current.data().getMonth() && !oldState.equals(currentState));
+            writer.submit(current, result -> completed.add(result.whole() ? "C" : "C failed"));
+            assertEquals("R16-Q1 fixture: no queued snapshot wrote while held", writer.writes(), before);
+            writer.release();
+            city.awaitSaves();
+            assertTrue("R16-Q1 coalescing writes C before B and drops A", completed.equals(List.of("C", "B"))
+                    && writer.writes() - before == 2 && savedAs.get() != null && savedAs.get().whole());
+            assertTrue("R16-Q1 current autosave reopens with its exact figures, policy, history and map",
+                    queueReopens(files, GameFiles.AUTOSAVE_SLOT, current, currentState));
+            assertTrue("R16-Q1 the overtaken Save As reopens with its own exact figures, policy, history and map",
+                    queueReopens(files, 10, older, oldState));
+            SavedTimeline.Origin origin = older.data().getHistoryOrigin();
+            Path nativeOrigin = origin == null ? files.historyFile(10).resolveSibling("missing-origin")
+                    : files.historyFile(10).resolveSibling(files.historyFile(10).getFileName()
+                            + ".history-origin." + origin.snapshotHash + ".original");
+            boolean ownOrigin = origin != null && origin.throughMonth == month && Files.isRegularFile(nativeOrigin)
+                    && origin.snapshotHash.equals(GameFiles.fileHash(nativeOrigin))
+                    && java.util.Objects.equals(origin.timelineId, older.data().getTimelineId())
+                    && queueHistory(older.history()).equals(queueHistory(new com.google.gson.Gson().fromJson(
+                            Files.readString(nativeOrigin), HistorySave.class)));
+            assertTrue("R16-Q1 the older Save As owns a separate bounded branch and durable complete native origin",
+                    !java.util.Objects.equals(older.data().getTimelineId(), current.data().getTimelineId())
+                            && Integer.valueOf(month).equals(older.data().getTimelineAncestors().get(current.data().getTimelineId()))
+                            && ownOrigin);
+            SaveWriter.Job next = city.prepareSaveForChecks(GameFiles.AUTOSAVE_SLOT, "R16 queue D current");
+            assertTrue("R16-Q1 the next current save continues C's branch after B's output fork",
+                    next.write().whole() && java.util.Objects.equals(next.data().getTimelineId(), current.data().getTimelineId())
+                            && queueReopens(files, GameFiles.AUTOSAVE_SLOT, next, currentState));
+        } finally {
+            writer.release();
+            city.awaitSaves();
+            city.getEconomyManager().getTaxPolicy().setPropertyTaxRate(oldRate);
+        }
+    }
+
+    /** Model readers capture the stock figures, debts and changed policy independently of writer metadata. */
+    static JsonObject queueState(Game city) {
+        JsonObject state = new com.google.gson.Gson().toJsonTree(ReplayCheck.figuresOf(city)).getAsJsonObject();
+        state.addProperty("month", city.getMonth());
+        state.addProperty("cityDebt", city.getDebtManager().getDebt().stream().mapToDouble(Debt::getOustandingPrincipal).sum());
+        state.addProperty("businessDebt", city.getEconomyManager().getBusinessDebtManager().getLoans().stream()
+                .mapToDouble(BusinessDebt::getOutstandingPrincipal).sum());
+        state.addProperty("propertyTax", city.getEconomyManager().getTaxPolicy().getPropertyTaxRate());
+        return state;
+    }
+
+    static JsonObject queueHistory(HistorySave history) {
+        JsonObject state = new com.google.gson.Gson().toJsonTree(history).getAsJsonObject();
+        for (String metadata : List.of("cityId", "savePairToken", "timelineId", "timelineAncestors")) state.remove(metadata);
+        return state;
+    }
+
+    static boolean queueReopens(GameFiles files, int slot, SaveWriter.Job snapshot, JsonObject state) throws Exception {
+        JsonObject written = parsed(files.saveFile(slot));
+        boolean exactFiles = new com.google.gson.Gson().toJsonTree(snapshot.data()).equals(written)
+                && Files.isRegularFile(files.mapFile(slot)) && Arrays.equals(snapshot.map(), Files.readAllBytes(files.mapFile(slot)));
+        Game reopened = new Game(files);
+        quietly(() -> reopened.loadGameSave(slot));
+        return exactFiles && reopened.getLoadFailure() == null && state.equals(queueState(reopened))
+                && queueHistory(snapshot.history()).equals(queueHistory(reopened.getHistorySave()));
     }
 
     /**

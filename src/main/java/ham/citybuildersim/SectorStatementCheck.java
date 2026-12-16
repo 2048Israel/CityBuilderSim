@@ -729,7 +729,7 @@ public class SectorStatementCheck {
     /** The months the calm town is given to sell its builders' spare points abroad (ForeignCrewsCheck 5 gives it 24 to run its queue down, and 24 more). */
     static final int SOLD_MONTHS = 48;
     /** The scratch slots the builders' sale is saved in: the month it is pending, and the month it is struck. */
-    static final int SOLD_SLOT = 11, STRUCK_SLOT = 12;
+    static final int SOLD_SLOT = 10, STRUCK_SLOT = 0;
 
     /**
      * REV-FC2b: the builders' spare points sold abroad (FC2) are an export with no good behind it, named on the opened
@@ -759,7 +759,9 @@ public class SectorStatementCheck {
                 c.getExportPointsThisMonth(), c.getExportReceiptsThisMonth(), work),
                 sold && work > 0 && Math.abs(work - c.getExportReceiptsThisMonth()) <= CENT);
         if (!sold) return;
-        quietly(() -> g.saveGame(SOLD_SLOT));
+        boolean[] saved = {false};
+        quietly(() -> { g.awaitSaves(); saved[0] = g.saveGame(SOLD_SLOT).whole(); });
+        assertTrue("fixture: the pending builders' sale saves as a whole native bundle", saved[0]);
         Game back = new Game(g.getGameFiles());
         quietly(() -> back.loadGameSave(SOLD_SLOT));
         Construction cb = back.getSectors().construction();
@@ -783,7 +785,9 @@ public class SectorStatementCheck {
                 Math.abs(goods + st.otherRevenue + services - st.revenue) <= CENT);
         assertTrue(String.format("...and the loaded town's revenue is the saved town's, to the bit (%,.6f, %,.6f; REV-FC2c)", st.revenue, c.statement().revenue),
                 Double.compare(st.revenue, c.statement().revenue) == 0);
-        quietly(() -> back.saveGame(STRUCK_SLOT));
+        // Both twins autosave to 0; finish those jobs before the explicit struck checkpoint owns it.
+        quietly(() -> { g.awaitSaves(); back.awaitSaves(); saved[0] = back.saveGame(STRUCK_SLOT).whole(); });
+        assertTrue("fixture: the struck builders' sale saves as a whole native bundle", saved[0]);
         Game again = new Game(back.getGameFiles());
         quietly(() -> again.loadGameSave(STRUCK_SLOT));
         assertTrue("...and the struck statement's names are saved too: loaded again, it names the same work sold abroad",

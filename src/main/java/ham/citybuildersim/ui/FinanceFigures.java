@@ -89,7 +89,7 @@ final class FinanceFigures {
     static Fig yourRate(Game g) {
         return rate("yourRate", YOUR_RATE, g.getInterestRate(), "rated " + g.getCreditRating())
                 .in(g.getDebtManager().atCeiling() ? Palette.BAD : Palette.TEXT_HEAD)
-                .to("What the city borrows at, taken apart", "The position", "Your rate");
+                .to("Your rate shows how the Treasury bill rate is set.", "The position", "Your rate");
     }
 
     /** What the central bank's dial stands at: one figure, wherever it stands. */
@@ -107,14 +107,14 @@ final class FinanceFigures {
         int band = revenue > 0 ? CityNeeds.serviceLevel(coupon / revenue) : 0;
         int left = soonest == null ? 0 : soonest.getMaturityMonth() - g.getMonth();
         return List.of(
-                money("treasury", "TREASURY", g.getCash(), g.hasTreasuryMonth() ? "banked " + Money.signed(g.getTreasuryChange(), false) : "no month closed yet").in(treasuryTone),
-                money("owed", "OWED", principal, principal <= 0 ? "no paper owed" : annual > 0 ? "the paper at face, " + FinancesScreen.pc(principal / annual) + " of GDP" : "the paper at face, no output yet").in(owedTone)
-                        .to("The book: every piece of paper, and what each would cost to retire", "The book", null),
+                money("treasury", "TREASURY", g.getCash(), g.hasTreasuryMonth() ? "Change " + Money.signed(g.getTreasuryChange(), false) : "No prior data").in(treasuryTone),
+                money("owed", "ISSUED DEBT", principal, principal <= 0 ? "Face value" : annual > 0 ? "Face value · " + FinancesScreen.pc(principal / annual) + " of GDP" : "Face value · no GDP").in(owedTone)
+                        .to("The book lists debt issues and market prices.", "The book", null),
                 yourRate(g),
-                money("coupon", "COUPON", coupon, revenue > 0 ? String.format("%.1f%% of a month's take", coupon / revenue * 100) : "nothing came in")
+                money("coupon", "COUPON", coupon, revenue > 0 ? String.format("%.1f%% of revenue", coupon / revenue * 100) : "No revenue")
                         .in(band >= 2 ? Palette.BAD : band == 1 ? Palette.WARN : Palette.TEXT_HEAD)
-                        .to("Debt service: what the paper costs against what the city takes in", "The position", "Debt service"),
-                soonest == null ? Fig.of("due", "NEXT DUE", 0, "nothing", "no city debt").in(Palette.TEXT_SPENT)
+                        .to("Debt service compares payments with revenue.", "The position", "Debt service"),
+                soonest == null ? Fig.of("due", "NEXT DUE", 0, "None", "No maturities").in(Palette.TEXT_SPENT)
                         : money("due", "NEXT DUE", soonest.getOustandingPrincipal(), CityCalendar.until(g.getMonth(), soonest.getMaturityMonth())).in(FinancesScreen.urgency(left)));
     }
 

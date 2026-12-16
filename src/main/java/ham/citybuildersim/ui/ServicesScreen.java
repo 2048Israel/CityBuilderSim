@@ -809,7 +809,7 @@ final class ServicesScreen {
         HBox line = Kept.row(Palette.GAP, infoLine(text, whole, false, Palette.SIZE_BODY, Palette.TEXT_LABEL,
                 narrow() ? PanelPieces.WIDE - PRICE_DOOR : 700),
                 Pieces.door(door, Palette.MONEY, () -> {
-                    ui.policyScreen.policyArea = "Promises";
+                    ui.policyScreen.policyArea = PolicyScreen.PROMISES;
                     ui.policyScreen.policyPage = policyPage;
                     ui.policyScreen.dropProposal();
                     ui.policyScreen.showPolicyMenu();
@@ -2667,8 +2667,8 @@ final class ServicesScreen {
         HBox.setHgrow(said, Priority.ALWAYS);
         said.setMinWidth(0);
         HBox line = Kept.row(10, Pieces.icon(Icons.SLIDERS, Palette.MONEY_OUT, 14), said, Kept.scope("info", () -> Pieces.infoButton(SUBSIDY_INFO, false)),
-                Pieces.doorPill("Policy › Promises", Icons.POLICY, Palette.ACCENT, () -> {
-                    ui.policyScreen.policyArea = "Promises";
+                Pieces.doorPill("Policy › " + PolicyScreen.PROMISES, Icons.POLICY, Palette.ACCENT, () -> {
+                    ui.policyScreen.policyArea = PolicyScreen.PROMISES;
                     ui.policyScreen.policyPage = "Schools";
                     ui.policyScreen.dropProposal();
                     ui.policyScreen.showPolicyMenu();

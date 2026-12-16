@@ -1,10 +1,10 @@
-# gate of Merge batch/CUR1: the moneys reform themselves (Jerus, 2026-12-13, desk chat: "Basically say every 150 years or something, if one keeps it enabled in settings, all the currencies including yours adjust, thus not affecting any charts too much"): one shared date every 150 years from the founding, each money (the city's and every nation's) dropping the whole powers of ten it gained since its last unit, a Settings switch on by default, the player's own reform button unchanged; units only, nothing real moves, 0.9.344
+# gate of Merge batch/WRD1-A: fewer words on the screens a new player sees first (Jerus, 2026-12-14, desk chat, asked whether before the launch for those screens: "Yes before"): the launch note (the start screen, founding page and opening policies are GLB1's, which replaces them); the map's advice, alerts and goal card; Build's list and card; Finances, Bank and Policy as first opened. A label and a figure instead of a sentence, no figure, warning or cost dropped, no glued half-sentences; the plain-words rule (Jerus, 12-14, docs/contract.md section 1) on all of it, TOUR2's eight cards rewritten by it, Build's Spare margin sentence mended. Display only. After TOUR2 and TXS1 ship, clear of CUR1's UI files, started by about 01-10 (the freeze is about 01-19). The rest of WRD1 stays parked, 0.9.346
 # date: 2026-12-16
 # earth-2.bin: named
-# selection: the whole suite - the simulation: AuctionTally.java, AutoBuilder.java, Bank.java, +27 more
-# nightly: 2026-12-15 03:03 0.9.338 5e9310975 4,000 months: OK in 536 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 1 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-15-5e9310975-HbtvJsF7
-# suite: 323 harnesses run in 2496s: 311 passed, 12 failed
-# cost: on box: month 12.43 yardsticks (main 13.44, -7.5%), -9.7% at matched load (main scaled to 13.77, the yardstick 6.60 ms against 6.12), 82.0 ms (main 82.2, -0.2%), at 2651661 people, 25 sectors, 823 home-market rows; 310 harnesses, 28.4 s a harness (main 27.3, +4.1%), 8801 s summed, 2496 s wall
+# selection: the whole suite - the simulation: Alerts.java, Bank.java, FirstHour.java, +4 more
+# nightly: 2026-12-16 03:09 0.9.344 60c11b625 4,000 months: OK in 926 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 0 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-16-60c11b625-orgkRbBR
+# suite: 318 harnesses run in 2269s: 307 passed, 11 failed
+# cost: on box: month 12.21 yardsticks (main 11.84, +3.1%), +2.1% at matched load (main scaled to 11.96, the yardstick 6.36 ms against 6.17), 77.7 ms (main 73.1, +6.3%), at 2651661 people, 25 sectors, 823 home-market rows; 311 harnesses, 30.4 s a harness (main 30.6, -0.5%), 9467 s summed, 2269 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -36,9 +36,6 @@ SectorStatementCheck | 1 FAILED
 OilCheck | exit 1
 OilCheck | a town with no station, its drivers' petrol all past the stations at the queue's price, is given one FAIL  11,330 L past them: "the city could staff 33% of a Filling Station now and 78% with a year's arrivals; it wants 80%"
 OilCheck | 1 FAILED
-CopperRefiningCheck | exit 1
-CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
-CopperRefiningCheck | 1 FAILED
 Village1900Check | exit 1
 Village1900Check | ...and today's twin's, with its students counted, ask more of theirs, and less than the 1900 village's                 FAIL  0.430 with 34 students, against 0.445 and 0.854
 Village1900Check | 1 FAILED
@@ -48,3 +45,6 @@ GroundSkipCheck | 1 FAILED
 HomePowerCheck | exit 1
 HomePowerCheck | FAIL premise (i): played to the month it opens, a House more stands, and its tenants are billed under a tenth of its nameplate - month 362 of 362, Houses 704 to 704, billed 0.0508911747 of 1.00000000 kW
 HomePowerCheck | HomePowerCheck: 1 FAILED of 162
+CopperRefiningCheck | exit 1
+CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
+CopperRefiningCheck | 1 FAILED

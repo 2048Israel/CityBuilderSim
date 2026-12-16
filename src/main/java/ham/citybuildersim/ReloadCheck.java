@@ -184,12 +184,12 @@ public class ReloadCheck {
     static final double RELATIVE = 1e-9;
 
     /**
-     * The keys no two saves of one city share, whatever it did: the slot's name and the time it was written. Skipped wherever
+     * The write metadata that may differ between saves: the slot's name, write time and unique pair token. Skipped wherever
      * they stand in the tree. The map sidecar's stamp (mapStamp) was exempt too until batch CC1-M, because the first month after a
      * load re-laid the railway; it is compared since, like every figure: a map that moves after a load is a red line here (and in
      * GatewayCheck 21, which causes it on a coast).
      */
-    static final Set<String> EXEMPT = Set.of("slotName", "savedAt");
+    static final Set<String> EXEMPT = Set.of("slotName", "savedAt", "savePairToken");
 
     /** How many differing paths a failing line lists, each with both values; the rest is counted. */
     static final int SHOWN = 12;
@@ -519,10 +519,13 @@ public class ReloadCheck {
         PrintStream real = System.out;
         System.setOut(QUIET);
         try {
-            if (!g.saveGame(1, "reloadcheck m" + p.month).ok) { p.problem = "the save of the live city failed"; return p; }
+            GameFiles.Result saved = g.saveGame(1, "reloadcheck m" + p.month);
+            if (!saved.whole()) { p.problem = "the live city's complete save failed: " + saved.message(); return p; }
             Game back = new Game(files);
             back.loadGameSave(1);
             if (back.getLoadFailure() != null) { p.problem = "the load failed: " + back.getLoadFailure(); return p; }
+            try { SaveFileCheck.rememberBranchSource(back, 1); }
+            catch (IOException failure) { p.problem = "the exact loaded source was not retained: " + failure; return p; }
 
             observeTheLoad(p, g, back);
             g.simulateMonths(1);
@@ -548,10 +551,97 @@ public class ReloadCheck {
 
     /** Both cities saved (the live one to slot 2, the reloaded to slot 3) and their files compared: {the history's, the save's}. */
     private static Compared[] saveAndCompare(GameFiles files, Game g, Game back, String when) {
-        boolean ok = g.saveGame(2, "live " + when).ok & back.saveGame(3, "reloaded " + when).ok;
-        Compared[] both = { compare(files.historyFile(2), files.historyFile(3)), compare(files.saveFile(2), files.saveFile(3)) };
-        if (!ok) for (Compared c : both) c.differ("saving " + when, "a save failed", "a save failed");
+        GameFiles.Result live = g.saveGame(2, "live " + when);
+        Map<Path, String> archives = Map.of();
+        List<DisplacedHistory> displaced = List.of();
+        String archiveProblem = null;
+        try {
+            archives = SaveFileCheck.immutableSaveArchives(files);
+            displaced = captureDisplacedHistory(files.historyFile(3));
+        } catch (IOException failure) { archiveProblem = "could not capture the actual current/backup histories: " + failure; }
+        // A failed proof must not skip this publication and compare the live city with a stale previous checkpoint.
+        GameFiles.Result reloaded = back.saveGame(3, "reloaded " + when);
+        boolean lineage = SaveFileCheck.writtenContinuationPair(back, 3);
+        if (archiveProblem == null) {
+            try { archiveProblem = conservedArchives(files, back, archives, displaced, lineage); }
+            catch (IOException failure) { archiveProblem = "could not verify conserved history bytes: " + failure; }
+        }
+        Compared[] both = { compareProvedFigures(files.historyFile(2), files.historyFile(3)),
+                compareProvedFigures(files.saveFile(2), files.saveFile(3)) };
+        for (Compared c : both) {
+            if (!live.whole()) c.differ("publishing live " + when, "a complete city/history pair", live.message());
+            if (!reloaded.whole()) c.differ("publishing reloaded " + when, "a complete city/history pair", reloaded.message());
+            if (!lineage) c.differ("loaded child " + when, "exact loaded parent/cutoff, pair, origin duty and reopened figures", "not proved");
+            if (archiveProblem != null) c.differ("archive conservation " + when, "exact inherited inventory plus every uncovered displaced history", archiveProblem);
+        }
         return both;
+    }
+
+    /** Pins keep the actual pre-write current/backup bytes available for proof after their paths are replaced. */
+    private record DisplacedHistory(byte[] bytes, SavedHistory.Reference reference) { }
+
+    private static List<DisplacedHistory> captureDisplacedHistory(Path history) throws IOException {
+        var captured = new LinkedHashMap<String, DisplacedHistory>();
+        SavedHistory.Pins pins = null;
+        for (Path source : List.of(history, history.resolveSibling(history.getFileName() + ".bak"))) {
+            if (Files.notExists(source, java.nio.file.LinkOption.NOFOLLOW_LINKS)) continue;
+            SavedHistory.Reference reference = SavedHistory.Reference.capture(source, false);
+            byte[] bytes = Files.readAllBytes(source);
+            if (!reference.hash.equals(historyBytesHash(bytes))) throw new IOException("The displaced history changed: " + source);
+            if (pins == null) pins = new SavedHistory.Pins();
+            captured.putIfAbsent(reference.hash, new DisplacedHistory(bytes, reference.pin(pins)));
+        }
+        return List.copyOf(captured.values());
+    }
+
+    /** Foreign sibling histories require exact originals; only proved actual prefixes discharge that obligation. */
+    private static String conservedArchives(GameFiles files, Game back, Map<Path, String> before,
+                                             List<DisplacedHistory> displaced, boolean lineage) throws IOException {
+        if (!lineage) return "the incoming physical pair and its exact loaded parent/cutoff were not proved";
+        DataSave city;
+        try (var reader = Files.newBufferedReader(files.saveFile(3))) { city = new Gson().fromJson(reader, DataSave.class); }
+        SavedHistory.Reference written = SavedHistory.Reference.capture(files.historyFile(3), false);
+        HistorySave incoming = written.load();
+        SavedHistory.Coverage coverage = new SavedHistory.Coverage(SavedTimeline.context(city), incoming,
+                back.liveSaveForChecks().writeSession().loaded);
+        var expected = new java.util.TreeMap<Path, String>(before);
+        for (DisplacedHistory prior : displaced) {
+            if (coverage.covers(prior.reference())) continue;
+            String hash = prior.reference().hash;
+            Path history = files.historyFile(3);
+            Path original = history.resolveSibling(history.getFileName() + ".unreadable-history." + hash + ".original");
+            expected.put(original, hash);
+            if (!Files.isRegularFile(original, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    || !hash.equals(GameFiles.fileHash(original)) || !java.util.Arrays.equals(prior.bytes(), Files.readAllBytes(original)))
+                return "the exact uncovered current/backup history was not retained: " + original;
+        }
+        Map<Path, String> actual = SaveFileCheck.immutableSaveArchives(files);
+        if (!expected.equals(actual)) {
+            var missing = new java.util.TreeMap<Path, String>(expected);
+            missing.entrySet().removeIf(entry -> entry.getValue().equals(actual.get(entry.getKey())));
+            var unexpected = new java.util.TreeMap<Path, String>(actual);
+            unexpected.entrySet().removeIf(entry -> entry.getValue().equals(expected.get(entry.getKey())));
+            return "missing/changed=" + missing + ", unexpected/changed=" + unexpected;
+        }
+        return null;
+    }
+
+    private static String historyBytesHash(byte[] bytes) {
+        try { return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes)); }
+        catch (java.security.NoSuchAlgorithmException impossible) { throw new AssertionError(impossible); }
+    }
+
+    /** Only saveAndCompare separates metadata: it independently proves the exact child, origin duty, pair and reopened figures. */
+    private static Compared compareProvedFigures(Path live, Path reloaded) {
+        Compared result = new Compared();
+        JsonElement first = read(live), second = read(reloaded);
+        if (first == null || second == null || !first.isJsonObject() || !second.isJsonObject()) return compare(live, reloaded);
+        for (String metadata : Set.of("timelineId", "timelineAncestors", "historyOrigin")) {
+            first.getAsJsonObject().remove(metadata);
+            second.getAsJsonObject().remove(metadata);
+        }
+        walk("", first, second, result);
+        return result;
     }
 
     /**
@@ -1043,6 +1133,11 @@ public class ReloadCheck {
             while (g.getMonthsUntilAutosave() > 1) g.simulateMonths(1);
             g.simulateMonths(1);
             g.awaitSaves();
+            GameFiles.Result saved = g.getLastSaveResult();
+            if (saved == null || !saved.whole()) {
+                a.problem = "the month-end autosave was not a complete pair: " + (saved == null ? "no writer result" : saved.message());
+                return a;
+            }
             a.month = g.getMonth();
             a.fired = g.getMonthsUntilAutosave() == Game.AUTOSAVE_MONTHS;
             SaveHeader h = files.readHeader(GameFiles.AUTOSAVE_SLOT);
@@ -1052,6 +1147,8 @@ public class ReloadCheck {
             Game back = new Game(files);
             back.loadGameSave(GameFiles.AUTOSAVE_SLOT);
             if (back.getLoadFailure() != null) { a.problem = "the load of the autosave failed: " + back.getLoadFailure(); return a; }
+            try { SaveFileCheck.rememberBranchSource(back, GameFiles.AUTOSAVE_SLOT); }
+            catch (IOException failure) { a.problem = "the exact autosave source was not retained: " + failure; return a; }
             for (GoodsMarket live : g.getMarkets().all()) {
                 GoodsMarket re = back.getMarkets().get(live.good());
                 compareDraws(a.draws, String.valueOf(live.good()), live.monthsDraws(), re == null ? List.of() : re.monthsDraws());

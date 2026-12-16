@@ -114,7 +114,7 @@ final class ReformDials {
             if (!reformed) return;
 
             checkDial(bench, when, factor, policyDial(bench, "Fuel duty", "fuelDuty", "Taxes", "Fuel duty", "THE FUEL DUTY", fuel));
-            checkDial(bench, when, factor, policyDial(bench, "Fixed student grant", "grantAmount", "Promises", "Schools", "WHAT A STUDENT IS GRANTED", student));
+            checkDial(bench, when, factor, policyDial(bench, "Fixed student grant", "grantAmount", "Transfers", "Schools", "WHAT A STUDENT IS GRANTED", student));
             checkDial(bench, when, factor, policyDial(bench, "Minimum wage", "floor", "Wages", "The floor", "THE MINIMUM WAGE", wage));
             checkDial(bench, when, factor, new Dial("Transit fare", "fare", bench.infrastructureAt("Transit"), bench::slider, fare));
             if (hosted) {
@@ -360,7 +360,7 @@ final class ReformDials {
         game.getDebtManager().getDebt().add(new LongTermBond(face, 120, game.getMonth(), .05));
         fresh(bench, bench.finances());
         check("at the unit limit, the Finances hub and statements show a nonzero subcent balance",
-                MoneyWordsCheck.pageWords(bench).stream().anyMatch(w -> w.startsWith("the paper at face,"))
+                MoneyWordsCheck.pageWords(bench).stream().anyMatch(w -> w.startsWith("Face value · "))
                         && BooksBench.figureOf(face, Formats.Unit.ONE).equals("<1")
                         && BooksBench.figureOf(-face, Formats.Unit.THOUSAND).equals("(<0.1)"));
     }

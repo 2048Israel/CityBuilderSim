@@ -903,7 +903,7 @@ public class FirstHourCheck {
             check(at + ": ...the same month, money and buildings as the twin", books(g).equals(books(twin)), books(g) + " against " + books(twin));
             sameBooks(at + ": the skipped city and the twin founded without the offer", g, twin);
             sameCity(at + ": the skipped city and the twin founded without the offer are the same save", g, twin);
-            if (size == WINDOWS[0]) againAtEveryFounding(f, b);
+            if (size == WINDOWS[0]) againAtEveryFounding(f, b, g);
             t.close();
             b.close();
         }
@@ -911,9 +911,13 @@ public class FirstHourCheck {
     }
 
     /** A second city founded in the same player's window is offered it again: asked at every founding. */
-    static void againAtEveryFounding(Founding f, FirstHourBench b) throws Exception {
+    static void againAtEveryFounding(Founding f, FirstHourBench b, Game game) throws Exception {
         // The first city has left a save in the folder, so this one is a later city: its popup has no defaults button, and "Start as it stands" opens it.
+        NewGameCheck.FoundingIdentity previous = NewGameCheck.foundingIdentity(game);
         quietly(() -> { b.found(f); return null; });
+        NewGameCheck.FoundingIdentity next = NewGameCheck.foundingIdentity(game);
+        check("asked at every founding: the new city and history share a fresh root identity, with no prior pair, origin or session",
+                next.unwritten() && next.replaces(previous));
         quietly(() -> { b.press("Start as it stands"); return null; });
         check("asked at every founding: a second city founded in the same window is offered the tutorial again", b.offerUp() && b.screen().equals(FirstHourBench.mapScreen()),
                 b.screen() + ", offer " + b.offerUp());
@@ -1901,9 +1905,15 @@ public class FirstHourCheck {
                 && !FirstHourBench.outOfWorkNote((CityNeeds.JOBLESS_SHORT + CityNeeds.JOBLESS_HIGH) / 2, 10, 0).contains(CityNeeds.NO_WORKERS_FREE),
                 FirstHourBench.outOfWorkNote(CityNeeds.JOBLESS_SHORT / 2, 10, 0));
         Game fresh = founded("labels-builders", 0);
-        check("the console's debt link is DEBTS and the count, or NO_DEBTS while the city owes none (" + FirstHourBench.bookWords(fresh) + ")",
-                fresh.getDebtManager().getDebt().isEmpty() && FirstHourBench.bookWords(fresh).equals(FirstHourBench.noDebts() + " ›"));
-        check("...and the console's OWED note is OWED_NOTE, the full pages keeping \"at face\" (" + FirstHourBench.owedNote(fresh) + ")", FirstHourBench.owedNote(fresh).equals(FirstHourBench.owedNote()));
+        check("the console counts debt issues, excluding any overdraft (" + FirstHourBench.bookWords(fresh) + ")",
+                fresh.getDebtManager().getDebt().isEmpty() && "Issues 0".equals(FirstHourBench.noDebts()) && FirstHourBench.bookWords(fresh).equals(FirstHourBench.noDebts() + " ›"));
+        double before = fresh.getCash();
+        fresh.setCashForTest(-50);
+        check("a 50,000 overdraft counts as debt but adds no issues to the console",
+                fresh.getDebtManager().getDebt().isEmpty() && fresh.cashShortfall() == 50
+                && fresh.getCityDebt() == 50 && "Issues 0 ›".equals(FirstHourBench.bookWords(fresh)));
+        fresh.setCashForTest(before);
+        check("...and the console's OWED note is OWED_NOTE (" + FirstHourBench.owedNote(fresh) + ")", "Total debt".equals(FirstHourBench.owedNote(fresh)) && FirstHourBench.owedNote(fresh).equals(FirstHourBench.owedNote()));
         check("the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail",
                 Rollover.words(Rollover.Mode.SAME_STRUCTURE).equals(Rollover.LIKE_FOR_LIKE)
                 && FirstHourBench.rolloverChips().get(Rollover.Mode.SAME_STRUCTURE.ordinal()).equalsIgnoreCase(Rollover.LIKE_FOR_LIKE)
@@ -1960,7 +1970,7 @@ public class FirstHourCheck {
         List<String> line = workLine(g);
         check(at + ": ...the OUT OF WORK tile's line is the wide or the narrow of CityNeeds.NO_WORKERS_FREE / NONE_FREE, or JOBLESS_NORMAL (" + line + ")",
                 line.isEmpty() || showsAny(words, line), words.toString());
-        check(at + ": ...the console's debt link is NO_DEBTS while the city owes none: " + FirstHourBench.bookWords(g), console.contains(FirstHourBench.bookWords(g)), console.toString());
+        check(at + ": ...the console's debt link is NO_DEBTS with no issues outstanding: " + FirstHourBench.bookWords(g), console.contains(FirstHourBench.bookWords(g)), console.toString());
         check(at + ": ...and its rollover tail says Rollover.LIKE_FOR_LIKE: " + FirstHourBench.rollsWords(g), console.stream().anyMatch(w -> w.contains(FirstHourBench.rollsWords(g))), console.toString());
         if (console.contains("OWED")) check(at + ": ...the OWED figure's note is OWED_NOTE", console.contains(FirstHourBench.owedNote()), console.toString());
         else out.println("   " + at + ": the console's wing does not draw OWED by default: its note is held through the console's own reading builder (a)");
@@ -1997,7 +2007,7 @@ public class FirstHourCheck {
         check(at + ": a city in its second year says GROWTH_AT_24 under GDP, wide or narrow" + (roomy ? "" : ", or no line where the row has not the room for it (HeadlineRow)") + ": \"" + gdp + "\"",
                 List.of(FirstHourBench.growthAt24(), FirstHourBench.growthAt24Narrow()).contains(gdp) || !roomy && gdp.isEmpty(), words.toString());
         check(at + ": ...its console's debt link counts the paper: " + FirstHourBench.bookWords(g), !g.getDebtManager().getDebt().isEmpty() && console.contains(FirstHourBench.bookWords(g))
-                && FirstHourBench.bookWords(g).startsWith(FirstHourBench.debts()), console.toString());
+                && FirstHourBench.bookWords(g).equals(FirstHourBench.debts() + g.getDebtManager().getDebt().size() + " ›"), console.toString());
         List<String> line = workLine(g);
         check(at + ": ...and the OUT OF WORK tile's line is its constant (" + line + ")", line.isEmpty() || showsAny(words, line), words.toString());
         labelsFit(at, b);
@@ -2022,9 +2032,9 @@ public class FirstHourCheck {
         b.close();
     }
 
-    /** Two cities' saves, as the first one was before: the saved state, every key of the save but when it was written. */
+    /** One city's save before and after the tour, apart from each write's metadata. */
     static void sameSave(String label, com.google.gson.JsonElement before, Game after) throws Exception {
-        List<String> off = SaveFileCheck.jsonDiff(before.getAsJsonObject(), SaveFileCheck.handSave(after).getAsJsonObject(), Set.of("savedAt", "slotName", "mapStamp"));
+        List<String> off = SaveFileCheck.jsonDiff(before.getAsJsonObject(), SaveFileCheck.handSave(after).getAsJsonObject(), Set.of("savedAt", "slotName", "mapStamp", "savePairToken"));
         check(label, off.isEmpty(), off.toString());
     }
 
@@ -2059,10 +2069,21 @@ public class FirstHourCheck {
         check(label + " have the same dials, protected sectors and decision log", same, what(one) + " against " + what(two));
     }
 
-    /** Two cities' saves, every key of the save but when it was written (OpeningPoliciesCheck's rule). */
+    /** Independent foundings' saves, apart from their identities and each write's metadata. */
     static void sameCity(String label, Game one, Game two) throws Exception {
+        NewGameCheck.FoundingIdentity first = NewGameCheck.foundingIdentity(one), second = NewGameCheck.foundingIdentity(two);
+        check(label + ": separate foundings have distinct valid city/history root identities and no inherited origin or ancestors",
+                first.root() && second.root() && first.replaces(second)
+                        && (first.session() != null || first.unwritten()) && (second.session() != null || second.unwritten()));
+        String previousOne = NewGameCheck.writtenToken(one, SaveFileCheck.HAND_SLOT);
+        String previousTwo = NewGameCheck.writtenToken(two, SaveFileCheck.HAND_SLOT);
         com.google.gson.JsonElement a = SaveFileCheck.handSave(one), b = SaveFileCheck.handSave(two);
-        List<String> off = SaveFileCheck.jsonDiff(a.getAsJsonObject(), b.getAsJsonObject(), Set.of("savedAt", "slotName", "mapStamp"));
+        check(label + ": the first actual native save proves its own root identity and fresh matching city/history pair",
+                NewGameCheck.nativeFoundingPair(one, SaveFileCheck.HAND_SLOT, first, previousOne, a.getAsJsonObject()));
+        check(label + ": the second actual native save proves its own root identity and fresh matching city/history pair",
+                NewGameCheck.nativeFoundingPair(two, SaveFileCheck.HAND_SLOT, second, previousTwo, b.getAsJsonObject())
+                        && !a.getAsJsonObject().get("savePairToken").equals(b.getAsJsonObject().get("savePairToken")));
+        List<String> off = SaveFileCheck.jsonDiff(a.getAsJsonObject(), b.getAsJsonObject(), Set.of("savedAt", "slotName", "mapStamp", "savePairToken", "cityId", "timelineId"));
         check(label + ", at month " + one.getMonth(), off.isEmpty() && one.getMonth() == two.getMonth(), off.toString());
     }
 

@@ -114,11 +114,11 @@ public final class Alerts {
     /** A page that mends an alert: what a button opens, and the words on it. The interface holds the door for each. */
     public enum Page {
         UTILITIES("Build > Utilities"), ROADS("Build > Infrastructure"), HEALTHCARE("Build > Healthcare"), HEALTH("Services > Health"), EDUCATION("Build > Education"),
-        SAFETY("Build > Safety"), HOMES("Build > Homes"), SHOPS("Build > Shops"), FOOD_PROMISE("Policy > Promises > Food"),
+        SAFETY("Build > Safety"), HOMES("Build > Homes"), SHOPS("Build > Shops"), FOOD_PROMISE("Policy > Transfers > Food"),
         LAND("Land office"), LANDMASS("Land office"), BUILDERS("Construction > Investors"), CONSTRUCTION("Construction"),
         AUTO_BUILD("Build > Overview"), FINANCES("Finances"), RATE("Finances > Your rate"),
         LADDER("Finances"), BANK("Bank"), BANK_CAPITAL("Bank > Capital & owners"), LENDING("Bank > Lending"),
-        PENSIONS("Policy > Promises > Pensions"), WAGES("Policy > Wages"), TAXES("Policy > Taxes"), MONEY("Bank > The dials"),
+        PENSIONS("Policy > Transfers > Pensions"), WAGES("Policy > Wages"), TAXES("Policy > Taxes"), MONEY("Bank > The dials"),
         GOVERNMENT("Government > Overview"), WORK("People"), PEOPLE("People"), REPORTS("History"),
         RESERVES("Buy or sell foreign money"), LEAVING("The money that can leave"), DOLLAR_DEBT("The dollar debt"), SAVES("Save and load"),
         /** The pages a group of alerts is answered by as a whole (UX23, the Alerts page's group heads): never a kind's own page. */
@@ -283,7 +283,9 @@ public final class Alerts {
             Map.entry("overtime", List.of(Kind.OVERTIME)),
             Map.entry("autobuild", List.of(Kind.AUTO_BUILD)),
             Map.entry("autosave", List.of(Kind.AUTOSAVE)),
-            Map.entry("autosave-paused", List.of(Kind.AUTOSAVE)));
+            Map.entry("autosave-attempt", List.of(Kind.AUTOSAVE)),
+            Map.entry("autosave-paused", List.of(Kind.AUTOSAVE)),
+            Map.entry("saved-history", List.of(Kind.AUTOSAVE)));
 
     /** The kinds an inbox notice is told by, empty for a letter: what happened once and is read once (the bank's letters, a rollover's sale, the gold's, a technology found, a demolition done). */
     public static List<Kind> kindsOf(String noticeKey) {
@@ -839,10 +841,19 @@ public final class Alerts {
         /* ----- the files ----- */
 
         private void files() {
-            boolean failed = stands("autosave"), paused = stands("autosave-paused");
-            String key = failed ? "autosave" : "autosave-paused";
-            put(Kind.AUTOSAVE, failed || paused, true, Double.NaN, new double[] {1}, true, Unit.NONE, title(key, "Autosaves are off"),
-                    failed ? "The game could not write the complete autosave and history." : "The game has stopped autosaving.", failed && paused ? 2 : 1, null, body(key), Page.SAVES);
+            boolean failed = stands("autosave"), refused = stands("autosave-attempt"), paused = stands("autosave-paused");
+            boolean history = stands("saved-history");
+            String key = failed ? "autosave" : history ? "saved-history" : refused ? "autosave-attempt" : "autosave-paused";
+            List<String> detail = new ArrayList<>();
+            for (String condition : List.of("autosave", "saved-history", "autosave-attempt", "autosave-paused")) if (stands(condition)) {
+                if (!detail.isEmpty()) detail.add("");
+                detail.addAll(body(condition));
+            }
+            int count = (failed ? 1 : 0) + (refused ? 1 : 0) + (paused ? 1 : 0) + (history ? 1 : 0);
+            put(Kind.AUTOSAVE, failed || refused || paused || history, true, Double.NaN, new double[] {1}, true, Unit.NONE, title(key, "Autosaves are off"),
+                    failed ? "The game could not write the complete autosave and history." : history ? "The loaded city has mismatched or unavailable history"
+                            : refused ? "The last autosave attempt changed no files" : "The game has stopped autosaving",
+                    Math.max(1, count), null, detail, Page.SAVES);
         }
 
         /* ----- the steps ----- */

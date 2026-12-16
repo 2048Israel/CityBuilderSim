@@ -1,0 +1,31 @@
+{
+  "saveFormat": 68,
+  "gameVersion": "0.9.317",
+  "producer": "SaveCompatibilityCheck --capture; native scratch slot 10; gzip mtime 0",
+  "young": {
+    "figures": {
+      "month": 19,
+      "population": 285,
+      "cash": 2180.809785738327,
+      "cityDebt": 10.0,
+      "businessDebt": 42.23052900468971,
+      "historyRows": 18
+    },
+    "saveSHA256": "556a9fb88529565b24359a5543ef60ea0c1ba061e95fd7e3c170341c13f38e18",
+    "historySHA256": "c225b655f4e67808b0bf798ef56e0c4f1934d0657dece33d24192efa0c85cae3",
+    "mapSHA256": "a6940afd237a846c1a06fa5632c67ff6ac1d2d7d3597db55f7264d14c7ad4963"
+  },
+  "grown": {
+    "figures": {
+      "month": 120,
+      "population": 709,
+      "cash": 3464.1162458021695,
+      "cityDebt": 10.0,
+      "businessDebt": 428.00700919939766,
+      "historyRows": 119
+    },
+    "saveSHA256": "57bd28658783699b44c935792482d876e68df975941b378c1a53360c9ae2ef06",
+    "historySHA256": "af8a5c8378ba3857eebf566b88ab590cb764d5411fa4e6f429fcb4fba6940191",
+    "mapSHA256": "9e1e829e9832d1b3df4c7e70e174a739f5a88a4d21c402d15aa119c3eb528f39"
+  }
+}
