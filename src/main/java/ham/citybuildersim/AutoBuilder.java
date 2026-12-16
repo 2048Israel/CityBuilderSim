@@ -726,6 +726,13 @@ public final class AutoBuilder {
     /** monthPaid() at each of the last PAID_MONTHS passes, oldest first: saved (0.7.104; the budget's revenue under "recent" until then, which nothing reads now). */
     private final List<Double> paidMonths = new ArrayList<>();
 
+    /** The mean of the months paid() weighs the month against; 0 before a pass has recorded one (AutoBuildCheck 12). */
+    double paidYear() {
+        double sum = 0;
+        for (double r : paidMonths) sum += r;
+        return paidMonths.isEmpty() ? 0 : sum / paidMonths.size();
+    }
+
     /** What a pass records first: this month's monthPaid(), the oldest dropped past PAID_MONTHS. */
     void remember(Game game) {
         paidMonths.add(monthPaid(game));
@@ -3664,6 +3671,7 @@ public final class AutoBuilder {
         held.replaceAll(line -> line.scaled(scale));
         bought.replaceAll(line -> line.scaled(scale));
         asked.replaceAll(line -> line.scaled(scale));
+        // The payback compares this month's revenue per resident with the past year's average in the same unit (CUR1).
         paidMonths.replaceAll(paid -> paid * scale);
         runningNow.replaceAll((template, cost) -> cost * scale);
         standingNow.replaceAll((template, cost) -> cost * scale);

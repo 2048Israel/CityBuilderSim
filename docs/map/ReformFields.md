@@ -1,4 +1,4 @@
-# ReformFields.java - 719 lines · 35 methods · 3 constants · model
+# ReformFields.java - 721 lines · 35 methods · 3 constants · model
 
 `ham/citybuildersim/ReformFields.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
@@ -38,7 +38,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 20 | 700 | **type** `final class ReformFields` | Reads denomination-sensitive fields from the live model for DenominationCheck. |
+| 20 | 702 | **type** `final class ReformFields` | Reads denomination-sensitive fields from the live model for DenominationCheck. |
 | 24 | 1 | **type** `enum Unit` |  |
 | 26 | 5 | **type** `record Units(Unit common, int size, Map<Integer, Unit> slots)` |  |
 | 27 | 1 | `Units(Unit common)` _(in ReformFields.Units)_ |  |
@@ -69,12 +69,12 @@
 | 389 | 17 | `void verify()` |  |
 | 407 | 4 | `static void cents(String label, double actual, double plain)` |  |
 | 412 | 4 | `private static void fail(String label, double actual, double expected)` |  |
-| 417 | 175 | `private static Map<String, Units> units(Class<?> type)` |  |
-| 593 | 3 | `private static void names(Map<String, Units> rules, Unit unit, String names)` |  |
-| 597 | 82 | `static void nextBills(Game busTown)` |  |
-| 680 | 4 | `private static boolean staffedStudents(Game city)` |  |
-| 686 | 13 | `private void salvage(Game city) throws ReflectiveOperationException` |  |
-| 700 | 3 | `private static double number(Object value)` |  |
-| 704 | 7 | `private static Object read(Field field, Object owner)` |  |
-| 712 | 7 | `private static void write(Field field, Object owner, Object value)` |  |
+| 417 | 177 | `private static Map<String, Units> units(Class<?> type)` |  |
+| 595 | 3 | `private static void names(Map<String, Units> rules, Unit unit, String names)` |  |
+| 599 | 82 | `static void nextBills(Game busTown)` |  |
+| 682 | 4 | `private static boolean staffedStudents(Game city)` |  |
+| 688 | 13 | `private void salvage(Game city) throws ReflectiveOperationException` |  |
+| 702 | 3 | `private static double number(Object value)` |  |
+| 706 | 7 | `private static Object read(Field field, Object owner)` |  |
+| 714 | 7 | `private static void write(Field field, Object owner, Object value)` |  |
 

@@ -777,29 +777,29 @@ public class HistorySave {
     public void recordMonth(Game game) {
 
         settle();
+        unit = game.getDenomination().getUnit();
         EconomyManager economy = game.getEconomyManager();
         NationalAccounts accounts = economy.getNationalAccounts();
         PopulationManager people = game.getPopulationManager();
-        double unit = game.getDenomination().getUnit();
 
         month.add(game.getMonth());
 
-        cash.add(roundMoney(game.getCash(), unit));
-        gdp.add(roundMoney(economy.getMonthGdp(), unit));
+        cash.add(money2(game.getCash()));
+        gdp.add(money2(economy.getMonthGdp()));
         // ...and the four parts it is the sum of (0.7.6), off the same accounts.
-        consumption.add(roundMoney(accounts.getConsumption(), unit));
-        investment.add(roundMoney(accounts.getInvestment(), unit));
-        government.add(roundMoney(accounts.getGovernment(), unit));
-        netExports.add(roundMoney(accounts.getNetExports(), unit));
-        debt.add(roundMoney(game.getDebtManager().getAllPrincipal(), unit));
+        consumption.add(money2(accounts.getConsumption()));
+        investment.add(money2(accounts.getInvestment()));
+        government.add(money2(accounts.getGovernment()));
+        netExports.add(money2(accounts.getNetExports()));
+        debt.add(money2(game.getDebtManager().getAllPrincipal()));
         // Four decimals: a rate is a fraction and rounding it to cents would
         // record every rate under 0.5% as zero.
         interestRate.add(Math.round(game.getDebtManager().getRate() * 10000.0) / 10000.0);
-        revenue.add(roundMoney(accounts.getTotalRevenue(), unit));
-        surplus.add(roundMoney(accounts.getBalance(), unit));
-        retiredGain.add(roundMoney(accounts.getRetiredGain(), unit));
-        debtExchange.add(roundMoney(accounts.getDebtExchangeGain(), unit));
-        cityCapital.add(roundMoney(accounts.getCapitalSpending(), unit));
+        revenue.add(money2(accounts.getTotalRevenue()));
+        surplus.add(money2(accounts.getBalance()));
+        retiredGain.add(money2(accounts.getRetiredGain()));
+        debtExchange.add(money2(accounts.getDebtExchangeGain()));
+        cityCapital.add(money2(accounts.getCapitalSpending()));
 
         jobs.add(people.getTotalJobs());
         workforce.add(people.getWorkforce());
@@ -812,12 +812,12 @@ public class HistorySave {
         deaths.add(Math.round(pyramid.getLastDeaths()));
         arrivals.add(Math.round(flows.getLastArrivals()));
         departures.add(Math.round(flows.getLastDepartures()));
-        totalWage.add(roundMoney(people.getTotalWage(), unit));
+        totalWage.add(money2(people.getTotalWage()));
 
         LabourMarket labour = game.getLabourMarket();
         // The prices a household pays or is paid are recorded to six significant figures (EP1): fixed places (cents of thousands, four places, six)
         // kept three digits of a wage and one of a rent once the opening prices were 1900's, a thirty-eighth of today's.
-        minimumWage.add(roundMoneySig(labour.getMinimumWage(), unit));
+        minimumWage.add(moneySig(labour.getMinimumWage()));
         unskilledPremium.add(round4(labour.premium(JobType.NO_DIPLOMA)));
 
         double[] mix = people.getBandShare();
@@ -825,7 +825,7 @@ public class HistorySave {
 
         Education schools = game.getEducation();
         schoolCoverage.add(round4(schools.basicCoverage()));
-        schoolBill.add(roundMoney(schools.getNetCost(), unit));
+        schoolBill.add(money2(schools.getNetCost()));
 
         energyRatio.add(round4(game.getEnergyRatio()));
         recordPower(game);
@@ -836,32 +836,32 @@ public class HistorySave {
         outbreak.add(round4(game.getHealth().getOutbreakSeverity()));
 
         landPrice.add(roundSig(game.getLandManager().getGroundUsdPerSqFt()));
-        foodPrice.add(roundMoneySig(game.getSectors().retail().getFoodPrice(), unit));
-        materialsPrice.add(roundMoneySig(game.getBuildingManager().getConstructionMaterialPrice(), unit));
-        orePrice.add(roundMoneySig(game.getMarkets().get(Good.IRON).exportPrice(), unit));
+        foodPrice.add(moneySig(game.getSectors().retail().getFoodPrice()));
+        materialsPrice.add(moneySig(game.getBuildingManager().getConstructionMaterialPrice()));
+        orePrice.add(moneySig(game.getMarkets().get(Good.IRON).exportPrice()));
 
         /* ------------------------- the edge ------------------------- */
         ForeignAccounts abroad = game.getForeignAccounts();
-        fxRate.add(roundMoney4(abroad.getRate(), unit));
-        fxParity.add(roundMoney4(abroad.getParity(), unit));
-        fxFair.add(roundMoney4(abroad.getFairLevel(), unit));
+        fxRate.add(money4(abroad.getRate()));
+        fxParity.add(money4(abroad.getParity()));
+        fxFair.add(money4(abroad.getFairLevel()));
         fxMarket.add(round4(abroad.deviationFromFair()));
-        fxShadow.add(roundMoney4(abroad.getShadowRate(), unit));
+        fxShadow.add(money4(abroad.getShadowRate()));
         fxCover.add(round2(Math.min(99, abroad.importCover())));
         reservesUsd.add(round2(abroad.getReservesUsd()));
         foreignDebtUsd.add(round2(abroad.getForeignDebtUsd()));
-        currentAccount.add(roundMoney(abroad.currentAccount(), unit));
-        exportsAbroad.add(roundMoney(abroad.getExports(), unit));
-        importsAbroad.add(roundMoney(abroad.tradeImports(), unit));
-        ipCharges.add(roundMoney(LicenceFees.paid(game), unit));
-        ipAccrued.add(roundMoney(LicenceFees.accrued(game), unit));
-        publicIpCharges.add(roundMoney(game.getPublicIpPaid(), unit));
-        publicIpAccrued.add(roundMoney(game.getPublicIpPending(), unit));
+        currentAccount.add(money2(abroad.currentAccount()));
+        exportsAbroad.add(money2(abroad.getExports()));
+        importsAbroad.add(money2(abroad.tradeImports()));
+        ipCharges.add(money2(LicenceFees.paid(game)));
+        ipAccrued.add(money2(LicenceFees.accrued(game)));
+        publicIpCharges.add(money2(game.getPublicIpPaid()));
+        publicIpAccrued.add(money2(game.getPublicIpPending()));
         // ...and the world's moneys, where the city has them (WN4): the seven majors against the US dollar, the cycle and the risk-off.
         WorldMoneys moneys = game.getWorldMoneys();
         if (moneys != null) {
             for (String code : WorldMoneys.EIGHT) {
-                if (!code.equals(Nations.DOLLAR)) worldMoney.computeIfAbsent(worldRateKey(code), k -> new ArrayList<>()).add(round4(moneys.rate(code)));
+                if (!code.equals(Nations.DOLLAR)) worldMoney.computeIfAbsent(worldRateKey(code), k -> new ArrayList<>()).add(rate4(moneys.rate(code)));
             }
             worldMoney.computeIfAbsent(WORLD_CYCLE, k -> new ArrayList<>()).add(round6(moneys.cycle()));
             worldMoney.computeIfAbsent(WORLD_RISK_OFF, k -> new ArrayList<>()).add(round6(moneys.riskOff()));
@@ -877,52 +877,52 @@ public class HistorySave {
         usPrices.add(game.getWorldEconomy().getPriceLevel());
         expectedInflation.add(round4(game.getExpectations().getExpectedInflation()));
         credibility.add(round4(game.getExpectations().getCredibility()));
-        businessDebt.add(roundMoney(economy.getBusinessDebtManager().getTotalPrincipal(), unit));
-        businessBonds.add(roundMoney(game.getBondMarket().totalFace(), unit));
+        businessDebt.add(money2(economy.getBusinessDebtManager().getTotalPrincipal()));
+        businessBonds.add(money2(game.getBondMarket().totalFace()));
 
         Bank lender = game.getBank();
-        bankDeposits.add(roundMoney(lender.depositsGathered(), unit));
-        bankLent.add(roundMoney(lender.getBook(), unit));
-        bankEquity.add(roundMoney(lender.equity(), unit));
-        bankWriteOffs.add(roundMoney(lender.getWriteOffs(), unit));
-        bankCapacity.add(roundMoney(lender.capacity(), unit));
+        bankDeposits.add(money2(lender.depositsGathered()));
+        bankLent.add(money2(lender.getBook()));
+        bankEquity.add(money2(lender.equity()));
+        bankWriteOffs.add(money2(lender.getWriteOffs()));
+        bankCapacity.add(money2(lender.capacity()));
         // CLAMPED AT TEN. strain() is Double.MAX_VALUE in a city with no bank,
         // which is correct and unplottable - it would flatten every other point
         // on the chart into the axis. Ten times capacity is already off any
         // scale a player cares about.
         bankStrain.add(round4(Math.min(10, lender.strain())));
-        bankProfit.add(roundMoney(lender.getNetIncome(), unit));
+        bankProfit.add(money2(lender.getNetIncome()));
         bankBranches.add(round2(lender.getBranches()));
-        householdSavings.add(roundMoney(game.getHouseholds().getCumulativeSaving(), unit));
-        capitalGainsTax.add(roundMoney(game.getHouseholdBalance().getCapitalGainsTax(), unit));
-        unclaimedReceipts.add(roundMoney(game.getEstateCustody().cashReceived(), unit));
-        custodyNoncash.add(roundMoney(game.getEstateCustody().noncashReceived(), unit));
-        custodyLoss.add(roundMoney(game.getEstateCustody().assetLoss(), unit));
-        custodyDebtGain.add(roundMoney(game.getEstateCustody().debtGain(), unit));
-        custodyPaperRetired.add(roundMoney(game.getEstateCustody().paperConsolidated(), unit));
-        custodyBook.add(roundMoney(game.getEstateCustody().getLedger().acbHeld(), unit));
-        custodyPaper.add(roundMoney(game.getEstateCustody().pendingPaper(), unit));
-        custodyPaperFinding.add(roundMoney(game.getEstateCustody().paperFinding(), unit));
+        householdSavings.add(money2(game.getHouseholds().getCumulativeSaving()));
+        capitalGainsTax.add(money2(game.getHouseholdBalance().getCapitalGainsTax()));
+        unclaimedReceipts.add(money2(game.getEstateCustody().cashReceived()));
+        custodyNoncash.add(money2(game.getEstateCustody().noncashReceived()));
+        custodyLoss.add(money2(game.getEstateCustody().assetLoss()));
+        custodyDebtGain.add(money2(game.getEstateCustody().debtGain()));
+        custodyPaperRetired.add(money2(game.getEstateCustody().paperConsolidated()));
+        custodyBook.add(money2(game.getEstateCustody().getLedger().acbHeld()));
+        custodyPaper.add(money2(game.getEstateCustody().pendingPaper()));
+        custodyPaperFinding.add(money2(game.getEstateCustody().paperFinding()));
         custodyUsd.add(round2(game.getEstateCustody().usd()));
         custodyCars.add(round2(game.getEstateCustody().cars()));
-        custodyLossCarry.add(roundMoney(game.getEstateCustody().lossCarried(), unit));
-        custodyCouponDue.add(roundMoney(game.getEstateCustody().pendingCoupons(), unit));
-        dividendTax.add(roundMoney(game.getHouseholdBalance().getDividendTax(), unit));
-        capitalTaxConsolidated.add(roundMoney(game.getHouseholdBalance().getCapitalTaxConsolidated(), unit));
-        capitalTaxWrittenOff.add(roundMoney(game.getHouseholdBalance().getCapitalTaxWrittenOff(), unit));
-        capitalTaxOutstanding.add(roundMoney(game.getHouseholdBalance().getCapitalTaxOutstanding(), unit));
-        capitalTaxAssessed.add(roundMoney(game.getHouseholdBalance().getCapitalTaxAssessed(), unit));
+        custodyLossCarry.add(money2(game.getEstateCustody().lossCarried()));
+        custodyCouponDue.add(money2(game.getEstateCustody().pendingCoupons()));
+        dividendTax.add(money2(game.getHouseholdBalance().getDividendTax()));
+        capitalTaxConsolidated.add(money2(game.getHouseholdBalance().getCapitalTaxConsolidated()));
+        capitalTaxWrittenOff.add(money2(game.getHouseholdBalance().getCapitalTaxWrittenOff()));
+        capitalTaxOutstanding.add(money2(game.getHouseholdBalance().getCapitalTaxOutstanding()));
+        capitalTaxAssessed.add(money2(game.getHouseholdBalance().getCapitalTaxAssessed()));
 
         double policy = game.getDebtManager().getPolicyRate();
         policyRate.add(round4(policy));
         bankPrime.add(round4(lender.prime(policy)));
         bankDepositRate.add(round4(lender.depositRate()));
-        bankFees.add(roundMoney(lender.feeIncome(), unit));
+        bankFees.add(money2(lender.feeIncome()));
         bankCapitalRatio.add(round4(lender.getWeightedBook() > 0 ? Math.min(10, lender.capitalRatio()) : 10));
         bankCapitalTarget.add(round4(lender.capitalTarget()));
-        bankAllowance.add(roundMoney(lender.getAllowance(), unit));
-        bankProvisions.add(roundMoney(lender.provisions(), unit));
-        bankDividends.add(roundMoney(lender.getDividendsPaid(), unit));
+        bankAllowance.add(money2(lender.getAllowance()));
+        bankProvisions.add(money2(lender.provisions()));
+        bankDividends.add(money2(lender.getDividendsPaid()));
         // Clamped at ten times, like the ratio: a month's income over a
         // sliver of equity is not a return anybody earns.
         bankReturnOnEquity.add(round4(Math.max(-10, Math.min(10, lender.returnOnEquity()))));
@@ -931,24 +931,24 @@ public class HistorySave {
         bankLeverageTarget.add(round4(lender.leverageTarget()));
 
         CentralBank cb = game.getCentralBank();
-        m0.add(roundMoney(cb.m0(), unit));
-        m2.add(roundMoney(game.getM2(), unit));
-        advancesToTreasury.add(roundMoney(cb.getAdvancesToTreasury(), unit));
-        reserves.add(roundMoney(cb.getReserves(), unit));
-        remittance.add(roundMoney(cb.getRemitted(), unit));
+        m0.add(money2(cb.m0()));
+        m2.add(money2(game.getM2()));
+        advancesToTreasury.add(money2(cb.getAdvancesToTreasury()));
+        reserves.add(money2(cb.getReserves()));
+        remittance.add(money2(cb.getRemitted()));
 
         /* ------------------------ the budget ------------------------ */
-        taxWage.add(roundMoney(accounts.getTaxWage(), unit));
-        taxProperty.add(roundMoney(accounts.getPropertyTax(), unit));
-        taxSales.add(roundMoney(accounts.getTaxSales(), unit));
-        taxBusiness.add(roundMoney(accounts.getTaxBusiness(), unit));
-        taxIndustrial.add(roundMoney(accounts.getTaxIndustrial(), unit));
-        contributions.add(roundMoney(accounts.getContributions(), unit));
-        pensionBill.add(roundMoney(accounts.getPensions(), unit));
-        healthBill.add(roundMoney(game.getHealthcare().getNetCost(), unit));
+        taxWage.add(money2(accounts.getTaxWage()));
+        taxProperty.add(money2(accounts.getPropertyTax()));
+        taxSales.add(money2(accounts.getTaxSales()));
+        taxBusiness.add(money2(accounts.getTaxBusiness()));
+        taxIndustrial.add(money2(accounts.getTaxIndustrial()));
+        contributions.add(money2(accounts.getContributions()));
+        pensionBill.add(money2(accounts.getPensions()));
+        healthBill.add(money2(game.getHealthcare().getNetCost()));
 
         /* ------------------------- housing ------------------------- */
-        rentPrice.add(roundMoneySig(game.getSectors().realEstate().getRentPrice(), unit));
+        rentPrice.add(moneySig(game.getSectors().realEstate().getRentPrice()));
         homes.add(game.getBuildingManager().getTotalHomes());
         // The alone out of work keep their door, so a layoff takes no household from the series (HF1).
         households.add(round2(game.getFamilies().countedHouseholds()));
@@ -970,14 +970,14 @@ public class HistorySave {
         unhoused.add(round2(noDoor));
         orphans.add(round2(families.getOrphansTotal()));
         evicted.add(round2(game.getHouseholdBalance().getEvicted()));
-        eiPaid.add(roundMoney(accounts.getEiBenefits(), unit));
-        eiPremiums.add(roundMoney(accounts.getEiPremiums(), unit));
-        healthPremiums.add(roundMoney(accounts.getHealthPremiums(), unit));
-        studentGrants.add(roundMoney(accounts.getStudentGrants(), unit));
-        foodAssistance.add(roundMoney(game.getEconomyManager().getFoodAssistance(), unit));
+        eiPaid.add(money2(accounts.getEiBenefits()));
+        eiPremiums.add(money2(accounts.getEiPremiums()));
+        healthPremiums.add(money2(accounts.getHealthPremiums()));
+        studentGrants.add(money2(accounts.getStudentGrants()));
+        foodAssistance.add(money2(game.getEconomyManager().getFoodAssistance()));
         fedByAssistance.add(round2(game.getHouseholdBalance().getFedByAssistance()));
-        studentLoansOwed.add(roundMoney(game.getHouseholdBalance().totalStudentDebt(), unit));
-        studentLoanInterest.add(roundMoney(accounts.getStudentLoanInterest(), unit));
+        studentLoansOwed.add(money2(game.getHouseholdBalance().totalStudentDebt()));
+        studentLoanInterest.add(money2(accounts.getStudentLoanInterest()));
         Sickness sickness = game.getSickness();
         sickPastTwoMonths.add(round2(sickness.peoplePastTwoMonths(pyramid)));
         diedOfIllness.add(round2(sickness.getLastDeaths()));
@@ -1000,9 +1000,9 @@ public class HistorySave {
         prisoners.add(round2(crime.prisoners()));
         owners.add(round2(people.getOwners()));
         caughtNotHeld.add(round2(crime.getNotHeld()));
-        stolen.add(roundMoney(crime.getStolen(), unit));
+        stolen.add(money2(crime.getStolen()));
         deathsKilled.add(round2(pyramid.getKilled(AgeBand.ADULT)));
-        safetyBill.add(roundMoney(crime.getGrossCost(), unit));
+        safetyBill.add(money2(crime.getGrossCost()));
         for (Crime.Cause cause : Crime.Cause.values()) {
             crimeByCause.computeIfAbsent(cause.name(), k -> new ArrayList<>())
                     .add(round2(crime.getCrimes(cause)));
@@ -1020,15 +1020,15 @@ public class HistorySave {
             String company = Equity.COMPANIES[c];
             // ...to six significant figures (C5, 0.7.48): four places rounded a consolidated company to nothing.
             sharePrice.computeIfAbsent(company, k -> new ArrayList<>())
-                    .add(roundMoneySig(exchange.pricePerFoundingShare(c), unit));
+                    .add(moneySig(exchange.pricePerFoundingShare(c)));
             shareValue.computeIfAbsent(company, k -> new ArrayList<>())
-                    .add(roundMoneySig(exchange.fairPerFoundingShare(c), unit));
+                    .add(moneySig(exchange.fairPerFoundingShare(c)));
         }
 
         /* ------------------------- the sectors ------------------------- */
         for (Sector sector : game.getSectors().all()) {
             sectorNetIncome.computeIfAbsent(sector.key(), k -> new ArrayList<>())
-                    .add(roundMoney(sector.statement().netIncome, unit));
+                    .add(money2(sector.statement().netIncome));
             sectorWorkers.computeIfAbsent(sector.key(), k -> new ArrayList<>())
                     .add(round2(sector.getWorkers()));
         }
@@ -1042,8 +1042,8 @@ public class HistorySave {
         }
         basketLinkedAt.add((double) basket.getLinkedMonth());
         ham.citybuildersim.sectors.Retail shops = game.getSectors().retail();
-        shelfPrice.add(roundMoney6(finite(shops.getStoreSellPrice()), unit));
-        shelfFloor.add(roundMoney6(finite(shops.getFloorPrice()), unit));
+        shelfPrice.add(money6(finite(shops.getStoreSellPrice())));
+        shelfFloor.add(money6(finite(shops.getFloorPrice())));
         basketsAsked.add(round2(finite(shops.getDemandAtPrice())));
         basketsHanded.add((double) shops.getProductsSold());
         HouseholdBalance fed = game.getHouseholdBalance();
@@ -1065,7 +1065,7 @@ public class HistorySave {
                         .add(round2(finite(research.researchers(field) + research.labResearchers(field))));
             }
             researchSeries.computeIfAbsent(RESEARCH_SPEND, k -> new ArrayList<>())
-                    .add(roundMoney(finite(economy.getResearchBill() + game.getPrizePaid()), unit));
+                    .add(money2(finite(economy.getResearchBill() + game.getPrizePaid())));
             double fitted = ResearchView.fittedShare(game);
             if (!Double.isNaN(fitted) || researchSeries.containsKey(EQUIPMENT_FITTED)) {
                 researchSeries.computeIfAbsent(EQUIPMENT_FITTED, k -> new ArrayList<>()).add(round4(finite(fitted)));
@@ -1076,9 +1076,9 @@ public class HistorySave {
            Last, after the share prices: the warrants' value in fundValue()
            reads the bank's price history (Game.bankVolatility()), which has
            this month in it only from here. */
-        fundValue.add(roundMoney(game.fundValue(), unit));
-        fundPutIn.add(roundMoney(game.getFund().getPutIn(), unit));
-        fundTakenOut.add(roundMoney(game.getFund().getTakenOut(), unit));
+        fundValue.add(money2(game.fundValue()));
+        fundPutIn.add(money2(game.getFund().getPutIn()));
+        fundTakenOut.add(money2(game.getFund().getTakenOut()));
 
         // ...and a year past the newest MONTHLY_KEPT months folds (0.7.55).
         foldOldYears();
@@ -1220,11 +1220,53 @@ public class HistorySave {
     private static double round2(double v) { return Math.round(v * 100.0) / 100.0; }
     private static double round4(double v) { return Math.round(v * 10000.0) / 10000.0; }
 
-    /** Round local money on its founding grid, then store it in the city's current unit. */
-    private static double roundMoney(double v, double unit) { return round2(v * unit) / unit; }
-    private static double roundMoney4(double v, double unit) { return round4(v * unit) / unit; }
-    private static double roundMoney6(double v, double unit) { return round6(v * unit) / unit; }
-    private static double roundMoneySig(double v, double unit) { return roundSig(v * unit) / unit; }
+    /**
+     * The city's money is rounded in the founding money's cents (REV-CUR1 3): the grid redenominate() leaves the months
+     * before a reform on, so one rule holds for both. WHY: the fresh months were rounded to today's cents and the old ones
+     * rebased exactly, so a reform by a hundred recorded every month after it to a founding dollar, and the rollover and
+     * the fund (Game.monthOfSpending(), surplusOverLastYear()) read those months: even a reform by two moved their
+     * inputs. Rates are kept to four founding places for the same reason (rateOnGrid()), and a rate a reform divided past
+     * them no longer records as nought. At a unit of one each is the rounding it replaced, to the bit, for any rate from a tenth up.
+     */
+    private double money2(double v) { return round2(v * unit) / unit; }
+    private double money4(double v) { return rateOnGrid(v, unit); }
+
+    /** The fewest significant figures a rate keeps below a tenth, where four places would keep fewer (REV-CUR1 3; EP1b's century file). */
+    static final int RATE_DIGITS = 4;
+
+    /**
+     * A rate to four places, or below a tenth to RATE_DIGITS significant figures: a positive rate never records as nought, at any size.
+     * WHY: four places alone recorded a rate under half a ten-thousandth as 0, and the century file's early euro and yuan, in today's
+     * money, are such rates. From a tenth up it is round4, to the bit.
+     */
+    static double rate4(double v) {
+        if (v == 0 || !Double.isFinite(v) || Math.abs(v) >= 0.1) return round4(v);
+        return new BigDecimal(v).round(new MathContext(RATE_DIGITS)).doubleValue();
+    }
+
+    /** ...a rate in the city's money, on the founding money's grid at a unit (founding money per one): rate4 of its founding figure, back in the unit. */
+    static double rateOnGrid(double v, double unit) { return rate4(v * unit) / unit; }
+    private double money6(double v) { return round6(v * unit) / unit; }
+    private double moneySig(double v) { return roundSig(v * unit) / unit; }
+
+    /**
+     * The city's unit its money series are in (Denomination.getUnit(): founding money per one of them), saved with them: set as each
+     * month is recorded and moved with every rebase (redenominate()), so a copy cut at an earlier month can be put back in the unit
+     * that month was in (inUnit(); REV-CUR1 14, ReplayCity). 0 in a history from before it: not known.
+     */
+    private double unit;
+
+    /** The unit the money series are in, 0 where a history from before CUR1's review does not say. */
+    public double getUnit() { return unit; }
+
+    /**
+     * This history's money in another unit (founding money per one), in place: what a month loaded from a recording shows beside the
+     * recording's history, rebased by every reform since (ReplayCity). Nothing where this history does not know its own unit.
+     */
+    public HistorySave inUnit(double target) {
+        if (unit > 0 && target > 0 && target != unit) redenominate(unit / target);
+        return this;
+    }
 
     /** Share prices are recorded to six significant figures: a consolidated company's price per founding share is far under a ten-thousandth (C5); and, since EP1, so are the wage, the rent and the prices of food, materials, ore and ground, which 1900's thirty-eighth of today's prices left two or three digits at four places. */
     static final int SHARE_PRICE_DIGITS = 6;
@@ -1266,6 +1308,8 @@ public class HistorySave {
         if (loaded == null) return;
         settle();
 
+        // The unit its money is in (REV-CUR1 14): 0 from a file from before it.
+        unit = loaded.unit;
         month = copy(loaded.month);
         // ...and how many months each folded year holds (0.7.55); none in an
         // older file, and never more than the axis has entries.
@@ -2174,6 +2218,7 @@ public class HistorySave {
      */
     public void redenominate(double scale) {
         settle();
+        if (unit > 0) unit /= scale;
         scaleAll(scale, cash, gdp, debt, revenue, surplus, retiredGain, debtExchange, cityCapital,
                 totalWage, minimumWage, schoolBill,
                 foodPrice, materialsPrice, orePrice);

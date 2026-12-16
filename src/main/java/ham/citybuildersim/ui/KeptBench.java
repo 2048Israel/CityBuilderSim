@@ -1362,9 +1362,25 @@ public final class KeptBench {
         ui.landScreen.landTermOpen = way == null ? null : ham.citybuildersim.GapFunding.Way.valueOf(way.toUpperCase(java.util.Locale.ROOT));
     }
 
+    /** Whether that way's term chooser lies unfolded on the page last drawn: its chip reads "▴" and a chip for each of its terms is under it (REV-CUR1 delta 4, 7). */
+    public boolean landTermUnfolded(String way) {
+        ham.citybuildersim.GapFunding.Way w = ham.citybuildersim.GapFunding.Way.valueOf(way.toUpperCase(java.util.Locale.ROOT));
+        String unit = w == ham.citybuildersim.GapFunding.Way.BILL ? " months" : " years";
+        boolean[] open = {false};
+        int[] terms = {0};
+        each(column, n -> {
+            if (n instanceof javafx.scene.control.Labeled l && l.getText() != null) {
+                if (l.getText().endsWith(unit + " ▴")) open[0] = true;
+                else if (l.getText().matches("\\d+" + unit)) terms[0]++;
+            }
+        });
+        return open[0] && terms[0] >= ham.citybuildersim.GapFunding.terms(w).length;
+    }
+
     /** A page drawn kept from its screen's own pool (an arrival from another screen forgets it first, as keepMenu does): the draw's own milliseconds. */
     public double drawKept(Page p) {
         ensureWindow();
+        ui.dropDraftsIfUnitsMoved();   // clear old drafts before the draw, as the live window does
         if (!p.screen.equals(ui.currentScreen)) p.pool.get().forget();
         ui.currentScreen = p.screen;
         return p.draw.applyAsDouble(p.pool.get());
@@ -3719,7 +3735,7 @@ public final class KeptBench {
             s.lineOpen = null;
             s.closing = null;
             s.closeFromLine = false;
-            s.closeFaceText = "";
+            s.closeFace = FinancesScreen.FaceDraft.NONE;
             s.closeMaxText = "";
             s.closeFaceField = null;
             s.closeMaxField = null;
@@ -3795,7 +3811,7 @@ public final class KeptBench {
         FinancesScreen s = ui.financesScreen;
         s.closeFromLine = s.lineOpenNow() && s.lineOpen == piece;
         s.closing = piece;
-        s.closeFaceText = "";
+        s.closeFace = FinancesScreen.FaceDraft.NONE;
         s.closeMaxText = "";
         s.financeArea = "The book";
         s.fundScreen.security = null;
@@ -3804,7 +3820,7 @@ public final class KeptBench {
 
     /** What is typed in Close it now's two boxes (1 the face to buy back, 2 the most to pay), as the page keeps it: the next draw puts it in the box. */
     public void financesTyped(int which, String text) {
-        if (which == 1) ui.financesScreen.closeFaceText = text;
+        if (which == 1) ui.financesScreen.closeFace = new FinancesScreen.FaceDraft(text, ui.game.moneyEpoch());
         else ui.financesScreen.closeMaxText = text;
     }
 
@@ -3868,7 +3884,7 @@ public final class KeptBench {
         s.borrowType = kind;
         s.borrowTerm = term;
         s.borrowMoney = money;
-        s.borrowAsk = ask;
+        s.borrowAsk = ui.game.draft(ask);
         s.borrowCallable = callable;
         s.borrowHold = hold;
         s.askTyped = null;
@@ -3886,7 +3902,7 @@ public final class KeptBench {
     public void financesAskTyped(String typed, String refused) {
         FinancesScreen s = ui.financesScreen;
         s.askTyped = typed;
-        s.askTypedOver = s.borrowAsk;
+        s.askTypedOver = s.borrowAsk.amount();
         s.askRefused = refused;
     }
 
@@ -4009,7 +4025,7 @@ public final class KeptBench {
         FundScreen f = ui.financesScreen.fundScreen;
         f.buy = buy;
         f.byAmount = byAmount;
-        f.amount = amount;
+        f.amount = ui.game.draft(amount);
         f.priceKind = priceKind;
         f.steps = steps;
         f.review = review;
@@ -4061,12 +4077,12 @@ public final class KeptBench {
 
     /** What the fund's PAY IN, DRAW OUT asks for, as its steps would set it. */
     public void fundAsk(double ask) {
-        ui.financesScreen.fundAsk = ask;
+        ui.financesScreen.fundAsk = ui.game.draft(ask);
     }
 
     /** The amount after a press on PAY IN, DRAW OUT's actual steps. */
     public double fundAsk() {
-        return ui.financesScreen.fundAsk;
+        return ui.financesScreen.fundAsk.amount();
     }
 
     /** The positive cash-step labels of PAY IN, DRAW OUT on the fund page, as the player sees them. */
@@ -5381,7 +5397,7 @@ public final class KeptBench {
             s.showRiver = false;
             s.byBusiness = false;
             s.tradeBuying = true;
-            s.tradeExchange = 0;
+            s.tradeExchange = ham.citybuildersim.MoneyDraft.NONE;
             s.tradeMoney = null;
             s.partners.nation = 0;
             s.partners.span = ham.citybuildersim.PartnersView.Span.MONTH;
@@ -5481,7 +5497,7 @@ public final class KeptBench {
     public void tradeBuying(boolean buying) {
         TradeScreen s = ui.tradeScreen;
         if (buying != s.tradeBuying) {
-            s.tradeExchange = 0;
+            s.tradeExchange = ham.citybuildersim.MoneyDraft.NONE;
             s.tradeMoney = null;
         }
         s.tradeBuying = buying;
@@ -5489,7 +5505,7 @@ public final class KeptBench {
 
     /** The exchange asked for this much (thousands of the city's money; the card keeps it to what there is to deal). */
     public void tradeAsk(double thousands) {
-        ui.tradeScreen.tradeExchange = thousands;
+        ui.tradeScreen.tradeExchange = ui.game.draft(thousands);
     }
 
     /** The words of the exchange's warning past the bound for the ask now made - title, line, what is behind its (i) - or null under the bound (XI2; pure). */

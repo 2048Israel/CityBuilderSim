@@ -763,6 +763,64 @@ public class ExchangeCheck {
         }
     }
 
+    /**
+     * CUR1: what a household cell's buy leaves of its budget after the fill is
+     * a subtraction residue, and one at the budget's roundoff buys nothing
+     * more. The moneys' own reform's twins (the 80's seed 12, m1808) parted
+     * on it: the fill left 8e-10 shares' worth in one and 1.6e-9 in the other,
+     * one under the book's dust and one over. Forty budgets each buy the best
+     * of two rescue sales whole; those whose fill leaves a positive residue
+     * would buy a dust lot of the second.
+     */
+    static void budgetResidue() {
+        out.println("\n--- CUR1. a household's budget its fill spent to the roundoff buys no dust lot of the next share ---");
+        int a = Equity.indexOf(Sectors.RETAIL), b = Equity.indexOf(Sectors.INDUSTRY);
+        int residues = 0, dustLots = 0;
+        for (int i = 0; i < 40; i++) {
+            double saved = 10_000 + i * Math.PI * 13;
+            Equity reg = withPaid(a, 10_000, 4_000, b, 10_000, 4_000);
+            reg.takeAllForCity(a, 1e9);
+            reg.takeAllForCity(b, 1e9);
+            TreasuryFund fund = new TreasuryFund();
+            fund.notePaidInByHand(100_000);
+            Exchange x = exchange();
+            x.attachFund(fund);
+            double askA = reg.fairValue(a, 2_400_000, 0, W) * .4937, askB = reg.fairValue(b, 2_400_000, 0, W) * .7;
+            fund.queue(new TreasuryFund.HandOrder(false, a, -1, false, 1e9, 1, askA));
+            fund.queue(new TreasuryFund.HandOrder(false, b, -1, false, 1e9, 1, askB));
+            HouseholdBalance buyers = savers(saved, 4);
+            double budget = x.spareOf(couple(buyers)) * OutwardInvestment.OUT_SPEED;
+            double residue = budget - budget / askA * askA;
+            if (residue > 1e-12 && residue / askB > OrderBook.DUST) residues++;
+            double[] book = new double[N];
+            book[a] = book[b] = 2_400_000;
+            step(x, reg, buyers, null, new Firms(), book, W, HURDLE, 2);
+            if (i == 0) assertTrue("CUR1 fixture: the first sale returns more than the second, both clear the households' hurdle, and the budget buys the first whole",
+                    x.expectedReturn(a, askA) > x.expectedReturn(b, askB) && buyers.sharesHeld(a) > 0 && buyers.sharesHeld(a) < 1e9);
+            if (buyers.sharesHeld(b) > 0) dustLots++;
+        }
+        out.printf(java.util.Locale.ROOT, "   CUR1: %d of 40 fills leave a residue that is more than a dust lot of the second share%n", residues);
+        assertTrue("CUR1 fixture: some fills leave the budget a positive residue worth more than a dust lot of the second share", residues > 0);
+        assertTrue("CUR1: no household buys any of the second share with that residue", dustLots == 0);
+
+        Equity reg = withPaid(a, 10_000, 4_000, b, 10_000, 4_000);
+        reg.takeAllForCity(a, 1e9);
+        reg.takeAllForCity(b, 1e9);
+        TreasuryFund fund = new TreasuryFund();
+        fund.notePaidInByHand(100_000);
+        Exchange x = exchange();
+        x.attachFund(fund);
+        double askA = reg.fairValue(a, 2_400_000, 0, W) * .4937, askB = reg.fairValue(b, 2_400_000, 0, W) * .7;
+        HouseholdBalance buyers = savers(10_000, 4);
+        double half = x.spareOf(couple(buyers)) * OutwardInvestment.OUT_SPEED / 2 / askA;
+        fund.queue(new TreasuryFund.HandOrder(false, a, -1, false, half, 1, askA));
+        fund.queue(new TreasuryFund.HandOrder(false, b, -1, false, 1e9, 1, askB));
+        double[] book = new double[N];
+        book[a] = book[b] = 2_400_000;
+        step(x, reg, buyers, null, new Firms(), book, W, HURDLE, 2);
+        assertTrue("CUR1 control: a budget the first sale leaves half of buys the second share", buyers.sharesHeld(b) > 1);
+    }
+
     /** A zero-value mature company stays untradeable when the real-price anchor raises its presentation floor. */
     static void anchoredFloorCannotTrade() {
         out.println("\n--- the anchored floor cannot attract orders for a worthless company ---");
@@ -858,6 +916,7 @@ public class ExchangeCheck {
         rescueSaleChecks();
         anchoredFloorCannotTrade();
         residueRooms();
+        budgetResidue();
 
         int RETAIL = Equity.indexOf(Sectors.RETAIL);
         int INDUSTRY = Equity.indexOf(Sectors.INDUSTRY);

@@ -2344,7 +2344,14 @@ public class Exchange {
                 h.shares[c] += q / h.households();
                 h.basis[c] += cash / h.households();
                 h.savings -= cash / h.households();
-                if (h == buying) buyingBudget -= cash;
+                if (h == buying) {
+                    // What a fill leaves of the budget is a subtraction residue, measured against the budget it came from
+                    // (MoneyAudit.RELATIVE_TOLERANCE): a remainder at its roundoff is spent, not a next order (CUR1: the 80's seed 12,
+                    // m1808, 8e-10 shares left to buy in one twin and 1.6e-9 in the other, one under the book's dust and one over).
+                    double was = buyingBudget;
+                    buyingBudget -= cash;
+                    if (buyingBudget <= MoneyAudit.RELATIVE_TOLERANCE * was) buyingBudget = 0;
+                }
             } else if (companyBuys) {
                 companies.payBuyback(c, cash);
                 register.retire(c, q, cash);

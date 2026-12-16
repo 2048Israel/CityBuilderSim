@@ -1,4 +1,4 @@
-# AutoBuildCheck.java - 2,295 lines · 53 methods · 10 constants · harnesses
+# AutoBuildCheck.java - 2,322 lines · 54 methods · 10 constants · harnesses
 
 `ham/citybuildersim/AutoBuildCheck.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
@@ -62,9 +62,9 @@
 >      giving its figure - and ordered in a twin where it would; and (0.7.81) THE LIMIT, A SHARE
 >      OF GDP: a bond's face is what it adds to the debt (since 0.7.101 with
 >      the overdraft it clears; the debt all the city owes - its overdraft
-> ... (52 more lines in the source)
+> ... (57 more lines in the source)
 
-**Uses:** [AutoBuilder](AutoBuilder.md) (377), [Game](Game.md) (110), [BuildAdvice](BuildAdvice.md) (110), [LongPlaytest](LongPlaytest.md) (56), [BuildingsTemplate](BuildingsTemplate.md) (32), [DecisionLog](DecisionLog.md) (24), [CityNeeds](CityNeeds.md) (24), [ChildcareCheck](ChildcareCheck.md) (23), [GameFiles](GameFiles.md) (15), [Ports](Ports.md) (14), [CareType](CareType.md) (14), [LandManager](LandManager.md) (11), [WorksValue](WorksValue.md) (10), [LandParcel](LandParcel.md) (9), [EducationType](EducationType.md) (9), [Observation](Observation.md) (7), [DebtQuote](DebtQuote.md) (7), [Notice](Notice.md) (6), [PriceLevel](PriceLevel.md) (4), [LandMarket](LandMarket.md) (4), [UtilitiesHandler](UtilitiesHandler.md) (3), [ConstructionControl](ConstructionControl.md) (3), [NationalAccounts](NationalAccounts.md) (3), [TreasuryFund](TreasuryFund.md) (2), [BuildingManager](BuildingManager.md) (2), [TaxPolicy](TaxPolicy.md) (2), [CityLand](CityLand.md) (2), [Resource](Resource.md) (2), [TempDirs](TempDirs.md) (1), [Founding](Founding.md) (1)... and 7 more
+**Uses:** [AutoBuilder](AutoBuilder.md) (382), [Game](Game.md) (111), [BuildAdvice](BuildAdvice.md) (110), [LongPlaytest](LongPlaytest.md) (56), [BuildingsTemplate](BuildingsTemplate.md) (32), [DecisionLog](DecisionLog.md) (24), [CityNeeds](CityNeeds.md) (24), [ChildcareCheck](ChildcareCheck.md) (23), [GameFiles](GameFiles.md) (15), [Ports](Ports.md) (14), [CareType](CareType.md) (14), [LandManager](LandManager.md) (11), [WorksValue](WorksValue.md) (10), [LandParcel](LandParcel.md) (9), [EducationType](EducationType.md) (9), [Observation](Observation.md) (7), [DebtQuote](DebtQuote.md) (7), [Notice](Notice.md) (6), [PriceLevel](PriceLevel.md) (4), [LandMarket](LandMarket.md) (4), [UtilitiesHandler](UtilitiesHandler.md) (3), [ConstructionControl](ConstructionControl.md) (3), [NationalAccounts](NationalAccounts.md) (3), [TreasuryFund](TreasuryFund.md) (2), [BuildingManager](BuildingManager.md) (2), [TaxPolicy](TaxPolicy.md) (2), [CityLand](CityLand.md) (2), [Resource](Resource.md) (2), [TempDirs](TempDirs.md) (1), [Founding](Founding.md) (1)... and 7 more
 
 **Used by (4):** [AskProceedsCheck](AskProceedsCheck.md), [IslandLinkCheck](IslandLinkCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md)
 
@@ -72,156 +72,157 @@
 
 | line | section |
 |---:|---|
-| 198 | · 11 |
-| 247 | · 9 |
-| 286 | · 1 |
-| 360 | · 2 |
-| 409 | · 3 |
-| 922 | · 4 |
-| 1090 | · 5 |
-| 1243 | · 6 |
-| 1293 | · 7 |
-| 2209 | · 8 |
+| 225 | · 11 |
+| 274 | · 9 |
+| 313 | · 1 |
+| 387 | · 2 |
+| 436 | · 3 |
+| 949 | · 4 |
+| 1117 | · 5 |
+| 1270 | · 6 |
+| 1320 | · 7 |
+| 2236 | · 8 |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 424 | `AutoBuildCheck.heldBy` | `new LinkedHashMap<>()` | The passes that held a kept service short of its target with nothing on site, by the cut that held it. |
-| 426 | `AutoBuildCheck.builtBy` | `new LinkedHashMap<>()` | The buildings it ordered over the run, by measure. |
-| 1296 | `AutoBuildCheck.YOUNG_MONTH` | `60` | The month the young city is played to before the refusal: the 0.7.89 city that stalled was refused at month 60. |
-| 1299 | `AutoBuildCheck.SHORT` | `280 * PriceLevel.FACTOR` | What the refused order is short of, in thousands, the game's money: $0.28M, the 0.7.89 city's ($24.11M of treasury against $24.39M of order). |
-| 1302 | `AutoBuildCheck.AFTER_MONTHS` | `24` | The months the city plays on after the refusal, its debt limit left where the fixture pinned it. |
-| 1305 | `AutoBuildCheck.LOOK_MONTHS` | `6` | The months between the test player's looks, as section 3's loop plays: it plays on, then moves. |
-| 1308 | `AutoBuildCheck.YOUNG_PEOPLE` | `100_000` | A young city has fewer people than this at the refusal: a town, not the city it grows into. |
-| 1646 | `AutoBuildCheck.ROOM` | `50_000 * PriceLevel.FACTOR` | A month's property tax withRoom() adds, in thousands: $50M, far past what any pass in the town orders runs to (0.7.101; the payback's since 0.7.104). |
-| 1763 | `AutoBuildCheck.OVER_SQ_FT` | `1_000_000` | The over-full fixture's deficit, in square feet: a million, a sixth of Jerus's 5.66M at month 416 (runs/fixN5-notes.md) - any deficit makes the point. |
-| 1804 | `AutoBuildCheck.ORE_TONNES` | `1` | A tonne of iron under each offer of the ore fixture: any ore makes an offer not bare ground (LandMarket.bareGround()). |
+| 451 | `AutoBuildCheck.heldBy` | `new LinkedHashMap<>()` | The passes that held a kept service short of its target with nothing on site, by the cut that held it. |
+| 453 | `AutoBuildCheck.builtBy` | `new LinkedHashMap<>()` | The buildings it ordered over the run, by measure. |
+| 1323 | `AutoBuildCheck.YOUNG_MONTH` | `60` | The month the young city is played to before the refusal: the 0.7.89 city that stalled was refused at month 60. |
+| 1326 | `AutoBuildCheck.SHORT` | `280 * PriceLevel.FACTOR` | What the refused order is short of, in thousands, the game's money: $0.28M, the 0.7.89 city's ($24.11M of treasury against $24.39M of order). |
+| 1329 | `AutoBuildCheck.AFTER_MONTHS` | `24` | The months the city plays on after the refusal, its debt limit left where the fixture pinned it. |
+| 1332 | `AutoBuildCheck.LOOK_MONTHS` | `6` | The months between the test player's looks, as section 3's loop plays: it plays on, then moves. |
+| 1335 | `AutoBuildCheck.YOUNG_PEOPLE` | `100_000` | A young city has fewer people than this at the refusal: a town, not the city it grows into. |
+| 1673 | `AutoBuildCheck.ROOM` | `50_000 * PriceLevel.FACTOR` | A month's property tax withRoom() adds, in thousands: $50M, far past what any pass in the town orders runs to (0.7.101; the payback's since 0.7.104). |
+| 1790 | `AutoBuildCheck.OVER_SQ_FT` | `1_000_000` | The over-full fixture's deficit, in square feet: a million, a sixth of Jerus's 5.66M at month 416 (runs/fixN5-notes.md) - any deficit makes the point. |
+| 1831 | `AutoBuildCheck.ORE_TONNES` | `1` | A tonne of iron under each offer of the ore fixture: any ore makes an offer not bare ground (LandMarket.bareGround()). |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 128 | `static int fails` |  |
-| 129 | `static PrintStream out` |  |
-| 130 | `static PrintStream quiet` |  |
-| 412 | `static int passes, kept, atTarget, works, held, nothing, unexplained, borrowingPasses, ordered` | What a pass found, measure by measure, over the run. |
-| 413 | `static int outsideRemit, underReserve, overLimit, falseHolds` |  |
-| 415 | `static int outsideRead, terminalsRead, outsideTaken, orderingPasses, portOrders, portUnpaid` | Buildings outside the remit that did not rise, read after the passes that ordered something, and those mayBuild() took; the port orders, and those that do not pay back (WRS1). |
-| 417 | `static int paybackOrders, unpaid` | Orders of a building the payback holds (0.7.104), and those not paid back at their count as the pass weighed it. |
-| 419 | `static int walked` | Orders placed past the advice's first card, which the money or the ground could not pay for one of, or (0.7.104) which would not pay back - the budget would not run until then (0.7.101). |
-| 421 | `static int landPasses, landMismatch, landOrders, landNotItsOwn, oreBought, landBorrowPasses` | The ground it bought (0.7.77): passes the city's ground grew in, those not by exactly what its orders bought, orders that bought ground, those not its own short orders, offers holding ore, passes that borrowed with gr... |
-| 422 | `static double landSqFt, landCost` |  |
-| 428 | `static double worstShare` | The city's debt over a year of GDP after the passes that borrowed, the worst (0.7.81); passes that began over the limit, and the orders and bonds placed in them. |
-| 429 | `static int overPasses, overOrders, overBonds` |  |
-| 430 | `static double mostOver` |  |
+| 133 | `static int fails` |  |
+| 134 | `static PrintStream out` |  |
+| 135 | `static PrintStream quiet` |  |
+| 439 | `static int passes, kept, atTarget, works, held, nothing, unexplained, borrowingPasses, ordered` | What a pass found, measure by measure, over the run. |
+| 440 | `static int outsideRemit, underReserve, overLimit, falseHolds` |  |
+| 442 | `static int outsideRead, terminalsRead, outsideTaken, orderingPasses, portOrders, portUnpaid` | Buildings outside the remit that did not rise, read after the passes that ordered something, and those mayBuild() took; the port orders, and those that do not pay back (WRS1). |
+| 444 | `static int paybackOrders, unpaid` | Orders of a building the payback holds (0.7.104), and those not paid back at their count as the pass weighed it. |
+| 446 | `static int walked` | Orders placed past the advice's first card, which the money or the ground could not pay for one of, or (0.7.104) which would not pay back - the budget would not run until then (0.7.101). |
+| 448 | `static int landPasses, landMismatch, landOrders, landNotItsOwn, oreBought, landBorrowPasses` | The ground it bought (0.7.77): passes the city's ground grew in, those not by exactly what its orders bought, orders that bought ground, those not its own short orders, offers holding ore, passes that borrowed with gr... |
+| 449 | `static double landSqFt, landCost` |  |
+| 455 | `static double worstShare` | The city's debt over a year of GDP after the passes that borrowed, the worst (0.7.81); passes that began over the limit, and the orders and bonds placed in them. |
+| 456 | `static int overPasses, overOrders, overBonds` |  |
+| 457 | `static double mostOver` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 126 | 2170 | **type** `public class AutoBuildCheck` | Automatic building (0.7.73, batch N4): AutoBuilder's month held to its rules, in a city it builds for decades and in fixtures that cause each of the things that hold it back. |
-| 132 | 4 | `static void assertTrue(String label, boolean ok)` |  |
-| 138 | 5 | `static void cents(String label, double actual, double expected)` | Two money figures, in thousands, equal to the cent. |
-| 144 | 5 | `static void quietly(Runnable r)` |  |
-| 150 | 25 | `public static void main(String[] args) throws Exception` |  |
-| 177 | 20 | `static void historicalBuilding()` | R1f: power exists in 1900; force a shortage rather than requiring modern general-care supply. |
+| 131 | 2192 | **type** `public class AutoBuildCheck` | Automatic building (0.7.73, batch N4): AutoBuilder's month held to its rules, in a city it builds for decades and in fixtures that cause each of the things that hold it back. |
+| 137 | 4 | `static void assertTrue(String label, boolean ok)` |  |
+| 143 | 19 | `static void reformedPayback(Game g)` | Section 12: the decades' city, done with, reformed by sixteen (exact in binary); what its builder keeps in money divided with it. |
+| 164 | 5 | `static void cents(String label, double actual, double expected)` | Two money figures, in thousands, equal to the cent. |
+| 170 | 5 | `static void quietly(Runnable r)` |  |
+| 176 | 26 | `public static void main(String[] args) throws Exception` |  |
+| 204 | 20 | `static void historicalBuilding()` | R1f: power exists in 1900; force a shortage rather than requiring modern general-care supply. |
 
-### 11 (lines 198-246)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 205 | 41 | `static void labourHeldThroughAPass()` | AP5: the pass opens a scope and holds the vacancies, the posts and a sector's buildings in it; every one it reads held is compared with the bare figure to the bit (WorksValue.labourChecked), the pass's own orders incl... |
-
-### 9 (lines 247-285)
+### 11 (lines 225-273)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 250 | 35 | `static void cashWorksOverLimit(Path root)` | AW1 causes both missing works and their ground, with the same switches as the standalone test city. |
+| 232 | 41 | `static void labourHeldThroughAPass()` | AP5: the pass opens a scope and holds the vacancies, the posts and a sector's buildings in it; every one it reads held is compared with the bare figure to the bit (WorksValue.labourChecked), the pass's own orders incl... |
 
-### 1 (lines 286-359)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 288 | 71 | `static void theSettings(Path root)` |  |
-
-### 2 (lines 360-408)
+### 9 (lines 274-312)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 362 | 46 | `static void theAdvicesCard(Path root)` |  |
+| 277 | 35 | `static void cashWorksOverLimit(Path root)` | AW1 causes both missing works and their ground, with the same switches as the standalone test city. |
 
-### 3 (lines 409-921)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 432 | 163 | `static Game decades(Path root)` |  |
-| 597 | 18 | `static java.util.function.Consumer<Boolean> passReader(Game g)` | The decades' reading of a pass, before and after it, by look() (0.7.102: a function, so the copy that borrows is read the same). |
-| 617 | 9 | `static long[] standingAndOnSite(Game g)` | Every template's standing and on-site count, by id. |
-| 634 | 10 | `static boolean mayBuild(AutoBuilder ab, BuildingsTemplate t, long rose)` | Whether `rose` more of a building in this pass are ones it may build: a remit building, or a sea terminal that the pass's steps ordered at least as many of, for the port measure it serves. |
-| 650 | 15 | `static boolean paysItsWay(Game g, BuildingsTemplate t, long n)` | Whether n of a terminal, on site by this pass's order, pay back on their kind's tonnes no other berth takes (Ports.payingCount()). |
-| 667 | 97 | `static void look(Game g, AutoBuilder ab, long[] before, double[] snap)` | One pass, read: what rose, what it did measure by measure, the debt, the cash and (0.7.104) the payback. |
-| 776 | 22 | `static boolean holdIsTrue(Game g, AutoBuilder ab, AutoBuilder.Step s)` | A hold, checked after the pass against the city as the pass left it. |
-| 800 | 13 | `static boolean noneOtherPays(Game g, AutoBuilder ab, BuildAdvice.Measure m)` | The advice's ranking for a measure walked as the pass walks it (0.7.101), on the city as the pass left it: none of its buildings pays back (0.7.104; is run by the budget until then) and is paid for one of, its ground ... |
-| 815 | 13 | `static boolean paysForOne(Game g, AutoBuilder ab, BuildAdvice.Measure m, BuildAdvice.Suggestion c, boolean fromCash)` | Whether one of a card pays back where the payback holds it (0.7.104; is run by the budget until then) and is paid for, its ground and all: at or under the limit by the cash over the reserve and past it a bond that kee... |
-| 830 | 12 | `static BuildAdvice.Suggestion cardFor(Game g, AutoBuilder ab, BuildAdvice.Measure m, BuildingsTemplate t)` | The advice's card for a measure whose building is t, walking its ranking as the pass does (0.7.104): null where t is not in it. |
-| 844 | 77 | `static boolean heldBuildingIsTrue(Game g, AutoBuilder ab, AutoBuilder.Step s)` | The held building's own reason, true after the pass. |
-
-### 4 (lines 922-1089)
+### 1 (lines 313-386)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 924 | 109 | `static void savedAndLoaded(Path root, Game g)` |  |
-| 1042 | 47 | `static void groundSavedAndLoaded(Path root)` | A city buying its ground, saved and loaded (0.7.77): the town with no ground free, it on, saved before its first pass; both run on with it on - the cash, the debt, the ground owned and what it bought, every building a... |
+| 315 | 71 | `static void theSettings(Path root)` |  |
 
-### 5 (lines 1090-1242)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1092 | 150 | `static void whatHoldsIt(Path root)` |  |
-
-### 6 (lines 1243-1292)
+### 2 (lines 387-435)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1255 | 37 | `static void theCardsVerdict(Path root)` | THE ADVICE'S CARD CARRIES THE PAYBACK'S VERDICT (PT1-M3; Jerus, 2026-10-12: "yes do rec"). |
+| 389 | 46 | `static void theAdvicesCard(Path root)` |  |
 
-### 7 (lines 1293-2208)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1311 | 10 | `static void youngMonths(Game g, int months)` | The test player's game for some months: the pass, the economy, and (every LOOK_MONTHS) its moves. |
-| 1323 | 34 | `static Game youngCity(GameFiles files)` | The young city: the test player's founding and rhythm as decades() plays them, automatic building on, played to YOUNG_MONTH (LongPlaytest.AUTOBUILD set by the caller). |
-| 1359 | 11 | `static long retireServing(Game g, BuildAdvice.Measure m)` | Every building that serves a measure retired, and how many were: the city short of that service (deficitTown() does as much to a town). |
-| 1372 | 8 | `static long onSite(Game g, BuildAdvice.Measure m)` | How many of a measure's buildings are on site, not yet open (AutoBuilder.serving() less what stands). |
-| 1382 | 7 | `static AutoBuilder.Step firstRefused(AutoBuilder ab)` | The first step of a pass that was held for the money, none ordered ahead of it: the order the pass would place, were the money there. |
-| 1395 | 7 | `static double oneOf(Game g, AutoBuilder.Step s)` | One of a step's building, its ground and all, as the pass weighs it before it holds or walks on (total(), groundFor()): a hold's step carries no cost (the pass holds before it prices an order), so it is priced here, o... |
-| 1431 | 169 | `static void youngRefused(Path root)` | A YOUNG CITY REFUSED FOR A SMALL SUM KEEPS BUILDING (FW4). |
-| 1602 | 7 | `static Game loaded(GameFiles files, Game of)` | A copy of a city saved to slot 10 in `files`, loaded: its rate held where the city's is (XR1, a fixture's pin that no save carries). |
-| 1611 | 15 | `static void warrantElementary(Game g)` | Children between the first-work threshold and half a school, so the first-school law is actually reached. |
-| 1628 | 10 | `static Game noElementary(Path root, String name)` | ChildcareCheck's town with its elementary schools retired and their replacement warranted. |
-| 1640 | 4 | `static BuildAdvice.Suggestion cardFor(Game g, BuildAdvice.Measure m)` | The advice's card for a measure, as WHAT WOULD HELP MOST offers it now; null where it offers none. |
-| 1662 | 8 | `static void withRoom(Game g)` | The town fixture with room (0.7.101): its healthcare and education bills - four medical schools and a university, three times its revenue - cleared, ROOM more property tax, and its accounts refreshed; the pass reads t... |
-| 1680 | 81 | `static void theWalk(Path root)` | THE RANKING, WALKED (0.7.101): with the cash for one of a building the advice ranks after its first card but not for one of the first, and no bond within the limit (the town brought just under it, nearTheLimit(); a li... |
-| 1766 | 4 | `static double oneCosts(Game g, BuildAdvice.Suggestion c)` | One of a card, its ground and all (AutoBuilder.groundFor()): what the pass weighs for one; +∞ with no ground to be had. |
-| 1778 | 24 | `static void overFull(Path root)` | ONLY THE ORDER'S OWN GROUND (0.7.101, Jerus's decision A5): in a town whose buildings stand on more ground than it owns, an order on ground of its own could not be placed (Game.buildStack()'s NO_LAND) - so it buys non... |
-| 1807 | 6 | `static Game noGround(Path root, String name)` | The town with no ground free: its ground cut to what its buildings use (Game's land office relists for the smaller city). |
-| 1815 | 4 | `static AutoBuilder.Step firstLand(AutoBuilder ab)` | The first step of the last pass that bought ground, or null. |
-| 1821 | 164 | `static void theGround(Path root)` | THE GROUND IT BUYS (0.7.77): none free, at a limit of nothing and of the most, only ore on offer. |
-| 1987 | 5 | `static double annualised(Game g)` | A year of GDP as SummaryScreen's Debt/GDP reads it (Pieces.annualGdp()): the history's last twelve, scaled up from fewer. |
-| 1994 | 3 | `static double justOver(Game g)` | The debt limit's next step over a city's debt now (0.7.81): a limit it is within. |
-| 2007 | 16 | `static double nearTheLimit(Game g)` | A town brought just under the debt limit's next step over its debt (0.7.101): a twenty-year bond on the funding page as large as keeps the city's debt within that step - found by halving, to the bond's granule - so th... |
-| 2035 | 5 | `static Game repay(Game g)` | HL1 (2026-11-11): THE TOWN'S CENTRAL BANK REPAID OUT OF THE CASH IT WAS GIVEN, SO IT STANDS WITHIN THE DEBT LIMIT WHEN THE PASS READS IT. |
-| 2042 | 7 | `static Game repaid(Game g)` | ...and the fixture line saying so, with the ratio it gives. |
-| 2054 | 8 | `static Game overTheLimit(Game g)` | A town over the debt limit (0.7.81): a twenty-year bond for twice the default limit's years of GDP, so the city's debt is past DEFAULT_DEBT_LIMIT whatever the bond's price, and its cash back where it was - the cash to... |
-| 2068 | 140 | `static void theLimit(Path root, BuildAdvice.Measure roads)` | THE LIMIT, A SHARE OF GDP (0.7.81): a bond's face is what it adds to the debt; under the limit a bond that would cross it is not taken; over it nothing is built and nothing borrowed, with the cash to pay; and with Bui... |
-
-### 8 (lines 2209-2295)
+### 3 (lines 436-948)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2218 | 46 | `static void careOfEveryKind(Path root)` | Care of every kind is essential (CC1-S), and a school is not: a town spending past its revenue, short of general care, of senior care or of childcare, orders that kind with nothing weighed for its payback; the same so... |
-| 2270 | 14 | `static Game deficitTown(Path root, String name, BuildAdvice.Measure retired)` | ChildcareCheck's town with every building that serves a measure retired, the auto-builder on and the town spending past its revenue - every service's bill as section 5's deficit town has it, and as much again: short o... |
-| 2285 | 4 | `static AutoBuilder.Step stepFor(AutoBuilder ab, BuildAdvice.Measure m)` |  |
-| 2290 | 5 | `static long siteCount(Game g)` |  |
+| 459 | 163 | `static Game decades(Path root)` |  |
+| 624 | 18 | `static java.util.function.Consumer<Boolean> passReader(Game g)` | The decades' reading of a pass, before and after it, by look() (0.7.102: a function, so the copy that borrows is read the same). |
+| 644 | 9 | `static long[] standingAndOnSite(Game g)` | Every template's standing and on-site count, by id. |
+| 661 | 10 | `static boolean mayBuild(AutoBuilder ab, BuildingsTemplate t, long rose)` | Whether `rose` more of a building in this pass are ones it may build: a remit building, or a sea terminal that the pass's steps ordered at least as many of, for the port measure it serves. |
+| 677 | 15 | `static boolean paysItsWay(Game g, BuildingsTemplate t, long n)` | Whether n of a terminal, on site by this pass's order, pay back on their kind's tonnes no other berth takes (Ports.payingCount()). |
+| 694 | 97 | `static void look(Game g, AutoBuilder ab, long[] before, double[] snap)` | One pass, read: what rose, what it did measure by measure, the debt, the cash and (0.7.104) the payback. |
+| 803 | 22 | `static boolean holdIsTrue(Game g, AutoBuilder ab, AutoBuilder.Step s)` | A hold, checked after the pass against the city as the pass left it. |
+| 827 | 13 | `static boolean noneOtherPays(Game g, AutoBuilder ab, BuildAdvice.Measure m)` | The advice's ranking for a measure walked as the pass walks it (0.7.101), on the city as the pass left it: none of its buildings pays back (0.7.104; is run by the budget until then) and is paid for one of, its ground ... |
+| 842 | 13 | `static boolean paysForOne(Game g, AutoBuilder ab, BuildAdvice.Measure m, BuildAdvice.Suggestion c, boolean fromCash)` | Whether one of a card pays back where the payback holds it (0.7.104; is run by the budget until then) and is paid for, its ground and all: at or under the limit by the cash over the reserve and past it a bond that kee... |
+| 857 | 12 | `static BuildAdvice.Suggestion cardFor(Game g, AutoBuilder ab, BuildAdvice.Measure m, BuildingsTemplate t)` | The advice's card for a measure whose building is t, walking its ranking as the pass does (0.7.104): null where t is not in it. |
+| 871 | 77 | `static boolean heldBuildingIsTrue(Game g, AutoBuilder ab, AutoBuilder.Step s)` | The held building's own reason, true after the pass. |
+
+### 4 (lines 949-1116)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 951 | 109 | `static void savedAndLoaded(Path root, Game g)` |  |
+| 1069 | 47 | `static void groundSavedAndLoaded(Path root)` | A city buying its ground, saved and loaded (0.7.77): the town with no ground free, it on, saved before its first pass; both run on with it on - the cash, the debt, the ground owned and what it bought, every building a... |
+
+### 5 (lines 1117-1269)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1119 | 150 | `static void whatHoldsIt(Path root)` |  |
+
+### 6 (lines 1270-1319)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1282 | 37 | `static void theCardsVerdict(Path root)` | THE ADVICE'S CARD CARRIES THE PAYBACK'S VERDICT (PT1-M3; Jerus, 2026-10-12: "yes do rec"). |
+
+### 7 (lines 1320-2235)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1338 | 10 | `static void youngMonths(Game g, int months)` | The test player's game for some months: the pass, the economy, and (every LOOK_MONTHS) its moves. |
+| 1350 | 34 | `static Game youngCity(GameFiles files)` | The young city: the test player's founding and rhythm as decades() plays them, automatic building on, played to YOUNG_MONTH (LongPlaytest.AUTOBUILD set by the caller). |
+| 1386 | 11 | `static long retireServing(Game g, BuildAdvice.Measure m)` | Every building that serves a measure retired, and how many were: the city short of that service (deficitTown() does as much to a town). |
+| 1399 | 8 | `static long onSite(Game g, BuildAdvice.Measure m)` | How many of a measure's buildings are on site, not yet open (AutoBuilder.serving() less what stands). |
+| 1409 | 7 | `static AutoBuilder.Step firstRefused(AutoBuilder ab)` | The first step of a pass that was held for the money, none ordered ahead of it: the order the pass would place, were the money there. |
+| 1422 | 7 | `static double oneOf(Game g, AutoBuilder.Step s)` | One of a step's building, its ground and all, as the pass weighs it before it holds or walks on (total(), groundFor()): a hold's step carries no cost (the pass holds before it prices an order), so it is priced here, o... |
+| 1458 | 169 | `static void youngRefused(Path root)` | A YOUNG CITY REFUSED FOR A SMALL SUM KEEPS BUILDING (FW4). |
+| 1629 | 7 | `static Game loaded(GameFiles files, Game of)` | A copy of a city saved to slot 10 in `files`, loaded: its rate held where the city's is (XR1, a fixture's pin that no save carries). |
+| 1638 | 15 | `static void warrantElementary(Game g)` | Children between the first-work threshold and half a school, so the first-school law is actually reached. |
+| 1655 | 10 | `static Game noElementary(Path root, String name)` | ChildcareCheck's town with its elementary schools retired and their replacement warranted. |
+| 1667 | 4 | `static BuildAdvice.Suggestion cardFor(Game g, BuildAdvice.Measure m)` | The advice's card for a measure, as WHAT WOULD HELP MOST offers it now; null where it offers none. |
+| 1689 | 8 | `static void withRoom(Game g)` | The town fixture with room (0.7.101): its healthcare and education bills - four medical schools and a university, three times its revenue - cleared, ROOM more property tax, and its accounts refreshed; the pass reads t... |
+| 1707 | 81 | `static void theWalk(Path root)` | THE RANKING, WALKED (0.7.101): with the cash for one of a building the advice ranks after its first card but not for one of the first, and no bond within the limit (the town brought just under it, nearTheLimit(); a li... |
+| 1793 | 4 | `static double oneCosts(Game g, BuildAdvice.Suggestion c)` | One of a card, its ground and all (AutoBuilder.groundFor()): what the pass weighs for one; +∞ with no ground to be had. |
+| 1805 | 24 | `static void overFull(Path root)` | ONLY THE ORDER'S OWN GROUND (0.7.101, Jerus's decision A5): in a town whose buildings stand on more ground than it owns, an order on ground of its own could not be placed (Game.buildStack()'s NO_LAND) - so it buys non... |
+| 1834 | 6 | `static Game noGround(Path root, String name)` | The town with no ground free: its ground cut to what its buildings use (Game's land office relists for the smaller city). |
+| 1842 | 4 | `static AutoBuilder.Step firstLand(AutoBuilder ab)` | The first step of the last pass that bought ground, or null. |
+| 1848 | 164 | `static void theGround(Path root)` | THE GROUND IT BUYS (0.7.77): none free, at a limit of nothing and of the most, only ore on offer. |
+| 2014 | 5 | `static double annualised(Game g)` | A year of GDP as SummaryScreen's Debt/GDP reads it (Pieces.annualGdp()): the history's last twelve, scaled up from fewer. |
+| 2021 | 3 | `static double justOver(Game g)` | The debt limit's next step over a city's debt now (0.7.81): a limit it is within. |
+| 2034 | 16 | `static double nearTheLimit(Game g)` | A town brought just under the debt limit's next step over its debt (0.7.101): a twenty-year bond on the funding page as large as keeps the city's debt within that step - found by halving, to the bond's granule - so th... |
+| 2062 | 5 | `static Game repay(Game g)` | HL1 (2026-11-11): THE TOWN'S CENTRAL BANK REPAID OUT OF THE CASH IT WAS GIVEN, SO IT STANDS WITHIN THE DEBT LIMIT WHEN THE PASS READS IT. |
+| 2069 | 7 | `static Game repaid(Game g)` | ...and the fixture line saying so, with the ratio it gives. |
+| 2081 | 8 | `static Game overTheLimit(Game g)` | A town over the debt limit (0.7.81): a twenty-year bond for twice the default limit's years of GDP, so the city's debt is past DEFAULT_DEBT_LIMIT whatever the bond's price, and its cash back where it was - the cash to... |
+| 2095 | 140 | `static void theLimit(Path root, BuildAdvice.Measure roads)` | THE LIMIT, A SHARE OF GDP (0.7.81): a bond's face is what it adds to the debt; under the limit a bond that would cross it is not taken; over it nothing is built and nothing borrowed, with the cash to pay; and with Bui... |
+
+### 8 (lines 2236-2322)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2245 | 46 | `static void careOfEveryKind(Path root)` | Care of every kind is essential (CC1-S), and a school is not: a town spending past its revenue, short of general care, of senior care or of childcare, orders that kind with nothing weighed for its payback; the same so... |
+| 2297 | 14 | `static Game deficitTown(Path root, String name, BuildAdvice.Measure retired)` | ChildcareCheck's town with every building that serves a measure retired, the auto-builder on and the town spending past its revenue - every service's bill as section 5's deficit town has it, and as much again: short o... |
+| 2312 | 4 | `static AutoBuilder.Step stepFor(AutoBuilder ab, BuildAdvice.Measure m)` |  |
+| 2317 | 5 | `static long siteCount(Game g)` |  |
 

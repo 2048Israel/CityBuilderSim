@@ -1727,6 +1727,7 @@ public class NationalAccounts {
         cityRepairs *= scale;  arrearsPaid *= scale;
         reserveCrudeBought *= scale;  reserveCrudeSold *= scale;
         fuelDuty *= scale;  portDues *= scale;
+        // The builder's payback reads the month's revenue, including transit receipts (CUR1).
         transitFares *= scale;  transitSpending *= scale;
         interestNotCash *= scale;  retiredGain *= scale;  debtExchangeGain *= scale;
         inflationUplift *= scale;  upliftPaid *= scale;

@@ -223,12 +223,14 @@ final class PolicySaveInventory {
                 slotName gameVersion saveFormat savedAt notices alerts alertsTaken alertStories decisionLog
                 reports graphs recordingId recording mapStamp bandNames shapeNames
                 """);
+        // The automatic currency reforms' Settings switch has its own SaveFileCheck replay.
+        exclude("moneysReform");
         // Founding settings and the external world's path and prices.
         exclude("""
                 cityName currencyName currencyPlural currencyCode currencySymbol currencyQualified currencySignAfter
                 foundingCash foundingReserveUsd worldSeed worldKind earthLat earthLon earthData worldPath pathSeed
                 foundedUnfitted foundingEndowments foundingSchools worldYear worldPrices worldScales partnerTrade
-                worldMoneys policyRates worldSeaTheta worldTotals worldEconomy
+                worldMoneys moneyZeros policyRates worldSeaTheta worldTotals worldEconomy
                 """);
         // Building and terrain stocks, one-off orders and per-site construction queue edits.
         exclude("""
@@ -251,7 +253,7 @@ final class PolicySaveInventory {
         exclude("""
                 incomeTaxRate propertyTaxRate policyRuleShadow householdPaperRatio householdBondRatio
                 tradedExchangeRate struckRate priceIndex expectations costOfLiving rentWeight rentWeightStudio
-                propertyTaxCharged bankTaxCharged transitBill transitFares transitFareDial handOnPublicPay handOnPensions
+                propertyTaxCharged bankTaxCharged transitBill transitFares appliedFare handOnPublicPay handOnPensions
                 handOnWageTax handOnWageTaxPerTier captiveShare fuelPerJourney salesTax
                 """);
         // Production, utilities and sector accounts, including the month's costs and subsidies.

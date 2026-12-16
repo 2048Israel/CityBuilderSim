@@ -428,8 +428,10 @@ final class ReformFields {
                 names(result, Unit.UNCHANGED, "researchFill worldRiskOffMoves landBoughtKm2 landBoughtUsd");
                 // Working values confined to an order, the load/rebuild, or the audit of an already closed press.
                 names(result, Unit.INACTIVE, "proceedsUnder siteDrawBillable loadedGovernmentMonth "
-                        + "carriedTransitBill carriedTransitFares carriedTransitFareDial carriedFuel carriedFuelMonth "
+                        + "carriedTransitBill carriedTransitFares carriedFare carriedFuel carriedFuelMonth "
                         + "carriedHomeFuelSale postAuditDrift postAuditDriftWorst");
+                // A test override for the foreign price ratios at a future automatic reform.
+                names(result, Unit.INACTIVE, "levelsForTest");
             }
             case "NationalAccounts" -> {
                 names(result, Unit.UNCHANGED, "lastFoodVolume lastMaterialUnits lastLuxuryUnits "

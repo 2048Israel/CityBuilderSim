@@ -107,8 +107,7 @@ final class PolicyScreen {
 
     /** Another city opened (UserInterface.leaveTheLastCity()): nothing is staged. */
     void leaveCity() {
-        policyStaged.clear();
-        stagedLevers.clear();
+        dropProposal();
     }
 
     /* =====================================================================
@@ -661,6 +660,9 @@ final class PolicyScreen {
     final java.util.LinkedHashMap<String, Double> policyStaged =
             new java.util.LinkedHashMap<>();
 
+    /** The money's epoch each staged value was worked out in (REV-CUR1 delta 4): written with it by stage(), and asked at every Apply (stagedCurrent()). */
+    private final java.util.HashMap<String, Integer> stagedIn = new java.util.HashMap<>();
+
     /**
      * Every lever a staged key was registered by, kept while the key stays staged (TXS1-B). WHY: the tray named and Apply set a key
      * only through the dials drawn this pass, so a move made on Who pays for one tax, then the switch to another (or the panel laid
@@ -697,11 +699,19 @@ final class PolicyScreen {
         return value == null ? current : value;
     }
 
-    /** The staged set kept consistent: the together key replaces the three base keys it covers; one of the three, while the together key stands, parts it first. */
-    void stage(String key, double value) {
+    /** A value staged as worked out now: read off the city, or let go by a hand that took it in today's units (Ladder). */
+    void stage(String key, double value) { stage(key, value, ui.game.moneyEpoch()); }
+
+    /**
+     * ...worked out in the money's `epoch`: a step or a chip drawn then. The staged set kept consistent: the together key replaces the three
+     * base keys it covers; one of the three, while the together key stands, parts it first.
+     */
+    void stage(String key, double value, int epoch) {
         if (EVERY_TAX.equals(key)) for (String t : INCOME_TAXES) policyStaged.remove(baseKey(t));
         else if (isIncomeBase(key)) splitTogether();
         policyStaged.put(key, value);
+        stagedIn.put(key, Kept.pressedIn(epoch));   // as its press took it (Kept, THE PRESS; REV-CUR1 delta 5)
+        stagedIn.keySet().retainAll(policyStaged.keySet());
     }
 
     /** ...and a base key put back to what the city charges parts the together key as well, so the other two keep what it staged; the together key put back puts the three back. */
@@ -709,6 +719,7 @@ final class PolicyScreen {
         if (isIncomeBase(key)) splitTogether();
         if (EVERY_TAX.equals(key)) for (String t : INCOME_TAXES) policyStaged.remove(baseKey(t));
         policyStaged.remove(key);
+        stagedIn.keySet().retainAll(policyStaged.keySet());
     }
 
     /**
@@ -741,18 +752,45 @@ final class PolicyScreen {
         return false;
     }
 
-    /** The together key staged is parted into the three: each it would move is staged on its own at its value, as the Unlink door did. */
+    /** The together key staged is parted into the three: each it would move is staged on its own at its value, as the Unlink door did, in the money it was staged in. */
     private void splitTogether() {
         Double v = policyStaged.remove(EVERY_TAX);
+        Integer in = stagedIn.remove(EVERY_TAX);
         if (v == null) return;
         TaxPolicy live = policy();
         double[] now = {live.getProfitTaxRate(), live.getSalesTaxRate(), live.getWageTaxRate()};
-        for (int i = 0; i < 3; i++) if (moved(v, now[i], STEP_INCOME)) policyStaged.put(baseKey(INCOME_TAXES[i]), v);
+        for (int i = 0; i < 3; i++) {
+            if (!moved(v, now[i], STEP_INCOME)) continue;
+            policyStaged.put(baseKey(INCOME_TAXES[i]), v);
+            if (in != null) stagedIn.put(baseKey(INCOME_TAXES[i]), in);
+        }
     }
 
     void dropProposal() {
         policyStaged.clear();
+        stagedIn.clear();
         stagedLevers.clear();
+    }
+
+    /** The staged values worked out before a reform - what a step or a chip held across it put back - dropped, with the inbox's one line. */
+    void dropStale() {
+        for (String k : new ArrayList<>(policyStaged.keySet())) {
+            Double v = policyStaged.get(k);   // a key an unstage before it parted or put back is gone
+            if (v != null && !ui.game.current(new MoneyDraft(v, stagedIn.getOrDefault(k, ui.game.moneyEpoch())))) unstage(k);
+        }
+    }
+
+    /**
+     * Whether these staged values - every one, with no keys - are of today's money (Game.current()): the gate every Apply passes, the
+     * tray's, a dial's own and the currency foot's, so a value put back by a press held across a reform is never set (REV-CUR1 delta 4).
+     */
+    boolean stagedCurrent(String... keys) {
+        List<MoneyDraft> sums = new ArrayList<>();
+        for (Map.Entry<String, Double> e : policyStaged.entrySet()) {
+            if (keys.length > 0 && !List.of(keys).contains(e.getKey())) continue;
+            sums.add(new MoneyDraft(e.getValue(), stagedIn.getOrDefault(e.getKey(), ui.game.moneyEpoch())));
+        }
+        return ui.game.current(sums.toArray(MoneyDraft[]::new));
     }
 
     /* =====================================================================
@@ -1066,9 +1104,10 @@ final class PolicyScreen {
         }
         if (chips.isEmpty()) return null;
         int count = chips.size();
+        int epoch = ui.game.moneyEpoch();   // staged in this draw's money (REV-CUR1 delta 3, A)
         Pieces.ActionButton apply = actionButton(Icons.TICK, Palette.MONEY, ACTION_INLINE,
                 new Press(Look.GO, count == 1 ? "Apply it" : "Apply all " + count, null),
-                () -> { applyStaged(); showPolicyMenu(); });
+                () -> { ui.game.inMoneyOf(Kept.pressedIn(epoch), () -> { if (stagedCurrent()) applyStaged(); }); dropProposal(); showPolicyMenu(); });
         Pieces.ActionButton discard = actionButton(Icons.CLOSE, Palette.TEXT_LABEL, ACTION_INLINE,
                 new Press(Look.CHOOSE, "Discard", null), () -> { dropProposal(); showPolicyMenu(); });
         // Research's grants change the budget by the posts' bill, not by a tax (ResearchView.budget()); nothing else staged on its page does.
@@ -1156,9 +1195,10 @@ final class PolicyScreen {
      * fare on Infrastructure and the fund's withdrawal on Finances have it too.
      */
     HBox applyBar(String label, Runnable apply) {
+        int epoch = ui.game.moneyEpoch();   // (REV-CUR1 delta 3, A)
         Pieces.ActionButton go = actionButton(Icons.TICK, Palette.MONEY, ACTION_INLINE,
                 new Press(Look.GO, label, null), () -> {
-                    apply.run();
+                    ui.game.inMoneyOf(Kept.pressedIn(epoch), () -> { if (stagedCurrent()) apply.run(); });
                     dropProposal();
                     ui.redraw();
                 });
@@ -5111,6 +5151,27 @@ final class PolicyScreen {
     /** An exchange rate in the city's money: "$1.411". */
     private String curRate(double rate) { return MoneyText.localRate(rate); }
 
+    /** The moneys' units (CUR1): the model keeps every foreign figure in its money's founding unit, and this page shows them through this. */
+    private MoneyReform mr() { return ui.game.getMoneyReform(); }
+
+    /** An exchange rate, the city's money per founding US$, written in today's units. */
+    private String curUsd(double localPerUsd) { return curRate(mr().shownLocalPerUsd(localPerUsd)); }
+
+    /** ...the city's money per founding unit of the money k (its place in the eight, 0 the US$): a peg in its anchor's money. */
+    private String curIn(int k, double localPerUnit) { return curRate(mr().shownLocalPer(ForeignAccounts.codeOf(k), localPerUnit)); }
+
+    /** A sum of founding US$, written in today's units. */
+    private String usdNow(double amount) { return usd(mr().shownUsd(amount)); }
+
+    /** A history series of the city's money per founding US$ (the rate, the shadow), in today's units: every point times the US$'s unit (the series itself is kept as it was). */
+    private double[] perUsdToday(double[] series) {
+        double unit = mr().usdUnit();
+        if (unit == 1) return series;
+        double[] out = new double[series.length];
+        for (int i = 0; i < out.length; i++) out[i] = series[i] * unit;
+        return out;
+    }
+
     /** The money the peg is kept in, staged or kept (WN4b): its index in the eight, the US$ (0) by default. A staged index that is no money with a rate falls back to the kept one. */
     private int stagedAnchor(ForeignAccounts fx) {
         int kept = fx.getPegAnchor();
@@ -5247,17 +5308,18 @@ final class PolicyScreen {
     /** A figure's − and + steps, staged under `key` against what it is now; `down` and `up` say what each does. */
     private HBox stepper(String key, double now, Ladder.Grid grid, String down, String up) {
         double want = staged(key, now);
+        int drawn = ui.game.moneyEpoch();   // the steps are this draw's money (REV-CUR1 delta 4, 3)
         HBox row = Kept.row(6,
-                stepChip("− " + down, () -> restage(key, now, want - grid.step(), grid), false),
-                stepChip("+ " + up, () -> restage(key, now, want + grid.step(), grid), false));
+                stepChip("− " + down, () -> restage(key, now, want - grid.step(), grid, drawn), false),
+                stepChip("+ " + up, () -> restage(key, now, want + grid.step(), grid, drawn), false));
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
     }
 
     /** A stepped value staged on the grid of its steps from what it is now, held between its limits, or put back when it is where it started. */
-    private void restage(String key, double now, double to, Ladder.Grid grid) {
+    private void restage(String key, double now, double to, Ladder.Grid grid, int epoch) {
         double next = snapped(Math.max(grid.min(), Math.min(grid.max(), to)), now, grid.step());
-        if (moved(next, now, grid.step())) stage(key, next); else unstage(key);
+        if (moved(next, now, grid.step())) stage(key, next, epoch); else unstage(key);
         showPolicyMenu();
     }
 
@@ -5285,13 +5347,16 @@ final class PolicyScreen {
         if (!any) return List.of();
         // Kept (KP6): the bar comes and goes, so it is a scope of its own, keyed by the keys it answers for.
         return Kept.scope("currencyFoot:" + String.join(",", keys), () -> {
+            int epoch = ui.game.moneyEpoch();   // (REV-CUR1 delta 3, A)
             Pieces.ActionButton go = actionButton(Icons.TICK, Palette.MONEY, ACTION_INLINE,
                     new Press(Look.GO, label, null), () -> {
-                        apply.run();
+                        ui.game.inMoneyOf(Kept.pressedIn(epoch), () -> { if (stagedCurrent(keys)) apply.run(); });
                         for (String k : keys) unstage(k);
                         again.run();
                     });
             go.setMinWidth(240);
+            // No month lands while it is held down, as Borrow's: a peg or a mint price is applied in the unit it was drawn in (REV-CUR1 delta 2, 5).
+            if (Kept.isNew(go)) go.getProperties().put(UserInterface.HOLDS_CLOCK, true);
             Pieces.ActionButton no = actionButton(Icons.CLOSE, Palette.TEXT_LABEL, ACTION_INLINE,
                     new Press(Look.CHOOSE, "Leave it as it is", null), () -> {
                         for (String k : keys) unstage(k);
@@ -5341,18 +5406,18 @@ final class PolicyScreen {
     /** What the regime in force means now, in a line (pure). */
     String regimeNow(ForeignAccounts fx) {
         return switch (fx.getRegime()) {
-            case FLOAT -> "Floating: the " + sym() + " is where the market puts it, " + curRate(fx.getRate()) + " per "
+            case FLOAT -> "Floating: the " + sym() + " is where the market puts it, " + curUsd(fx.getRate()) + " per "
                     + Currency.FOREIGN_SYMBOL + ". The vault does nothing to hold it.";
             case LEAN -> "Leaning against falls: the float's rate, a fall damped by the vault's sales while it has "
                     + "dollars to sell.";
-            case BAND -> "In a band of " + curRate(fx.bandStrongEdge()) + " to " + curRate(fx.bandWeakEdge()) + " per "
+            case BAND -> "In a band of " + curUsd(fx.bandStrongEdge()) + " to " + curUsd(fx.bandWeakEdge()) + " per "
                     + Currency.FOREIGN_SYMBOL + ": free inside it, the vault holding its edges.";
             // The peg is in its anchor's money (WN4b); under a peg to another money than the US$ the D$ per US$ it holds this month follows.
-            case PEG -> "Pegged at " + curRate(fx.getPegPerAnchor()) + " per " + anchorMark(fx.getPegAnchor())
-                    + (fx.getPegAnchor() == 0 ? "" : ", " + curRate(fx.getPegRate()) + " per " + Currency.FOREIGN_SYMBOL + " this month")
+            case PEG -> "Pegged at " + curIn(fx.getPegAnchor(), fx.getPegPerAnchor()) + " per " + anchorMark(fx.getPegAnchor())
+                    + (fx.getPegAnchor() == 0 ? "" : ", " + curUsd(fx.getPegRate()) + " per " + Currency.FOREIGN_SYMBOL + " this month")
                     + ": the vault pays what holding it takes.";
-            case GOLD -> "On gold at " + mintWords(fx.getMintPrice()) + " an ounce: the rate is held between " + curRate(fx.goldStrongEdge()) + " and "
-                    + curRate(fx.goldWeakEdge()) + " per " + Currency.FOREIGN_SYMBOL + " (the gold points), the vault's gold covering the money.";
+            case GOLD -> "On gold at " + mintWords(fx.getMintPrice()) + " an ounce: the rate is held between " + curUsd(fx.goldStrongEdge()) + " and "
+                    + curUsd(fx.goldWeakEdge()) + " per " + Currency.FOREIGN_SYMBOL + " (the gold points), the vault's gold covering the money.";
         };
     }
 
@@ -5361,11 +5426,11 @@ final class PolicyScreen {
         return switch (r) {
             case FLOAT -> "Floating: the vault stops selling dollars against a fall, and the " + sym() + " goes where the market takes it.";
             case LEAN -> "Leaning: the vault sells dollars against a fall again, as the city did before there were regimes.";
-            case BAND -> "Entering the band centres it on today's rate, " + curRate(fx.getRate()) + ", flat, "
+            case BAND -> "Entering the band centres it on today's rate, " + curUsd(fx.getRate()) + ", flat, "
                     + share1(ForeignAccounts.BAND_WIDTH) + " either side. Its centre, slope and width are yours to set "
                     + "once it is in force.";
             // ...in the money the peg is kept in, staged or kept (WN4b): the US$'s is today's text.
-            case PEG -> "Entering the peg pegs the " + sym() + " at today's rate, " + curRate(rateIn(fx, stagedAnchor(fx))) + " per "
+            case PEG -> "Entering the peg pegs the " + sym() + " at today's rate, " + curIn(stagedAnchor(fx), rateIn(fx, stagedAnchor(fx))) + " per "
                     + anchorMark(stagedAnchor(fx)) + ". The vault then pays what holding it takes, until paying would take it "
                     + "under " + curMonths(ForeignAccounts.VAULT_FLOOR) + " of imports.";
             case GOLD -> goldEntering(fx);
@@ -5378,24 +5443,27 @@ final class PolicyScreen {
      * traded a month, that nothing yet says what holding the rate will cost. Null for any other regime, and for a vault that would last (pure). The
      * choice goes ahead either way: this is words, the Apply button is not touched.
      */
-    String thinVaultWords(ForeignAccounts fx, ForeignAccounts.Regime want) { return thinVaultWords(fx, want, sym()); }
+    String thinVaultWords(ForeignAccounts fx, ForeignAccounts.Regime want) { return thinVaultWords(fx, want, sym(), mr()); }
 
     /** ...with the city's money's mark handed in (pure: the harness reads it without a window). */
-    static String thinVaultWords(ForeignAccounts fx, ForeignAccounts.Regime want, String sym) {
+    static String thinVaultWords(ForeignAccounts fx, ForeignAccounts.Regime want, String sym) { return thinVaultWords(fx, want, sym, new MoneyReform()); }
+
+    /** ...and the moneys' units (CUR1) the vault's dollars are shown in: one that has not reformed is the founding's, as before (pure). */
+    static String thinVaultWords(ForeignAccounts fx, ForeignAccounts.Regime want, String sym, MoneyReform mr) {
         if (want != ForeignAccounts.Regime.PEG && want != ForeignAccounts.Regime.BAND) return null;
         String what = want == ForeignAccounts.Regime.PEG ? "a peg" : "a band";
         if (fx.getGdpTrailing() <= 0 || fx.monthlyImports() <= 0) {
             return "The city has not traded a month yet, so nothing says what holding the " + sym + " will cost. " + cap(what)
-                    + " chosen now is held with the vault's " + usd(fx.getReservesUsd()) + ", and the vault pays what holding it takes every month.";
+                    + " chosen now is held with the vault's " + usd(mr.shownUsd(fx.getReservesUsd())) + ", and the vault pays what holding it takes every month.";
         }
         double months = fx.monthsHoldingGap(ForeignAccounts.BREAK_GAP);
         if (!(months < ForeignAccounts.THIN_HOLD_MONTHS)) return null;
         String sits = "Held against the " + sym + " sitting " + pct0(ForeignAccounts.BREAK_GAP) + " weaker (where doubt starts to break a peg), ";
-        String floor = "its floor (" + usd(fx.vaultFloorUsd()) + ", " + curMonths(ForeignAccounts.VAULT_FLOOR) + " of imports)";
+        String floor = "its floor (" + usd(mr.shownUsd(fx.vaultFloorUsd())) + ", " + curMonths(ForeignAccounts.VAULT_FLOOR) + " of imports)";
         return "A thin vault for " + what + ". " + sits + (months > 0
                 // At the most: monthsHoldingGap() leaves out the thin cover's premium, which only adds pressure (CurrencyRegimeCheck 18: 26.8 projected, 20 held).
-                ? "the vault's " + usd(fx.getReservesUsd()) + " would reach " + floor + ": " + floorWords(months) + " at the most. It goes ahead if applied."
-                : "the vault's " + usd(fx.getReservesUsd()) + " is already at or under " + floor + ". It goes ahead if applied.");
+                ? "the vault's " + usd(mr.shownUsd(fx.getReservesUsd())) + " would reach " + floor + ": " + floorWords(months) + " at the most. It goes ahead if applied."
+                : "the vault's " + usd(mr.shownUsd(fx.getReservesUsd())) + " is already at or under " + floor + ". It goes ahead if applied.");
     }
 
     /** A word with its first letter capital (pure). */
@@ -5406,10 +5474,10 @@ final class PolicyScreen {
         return switch (r) {
             case FLOAT -> "Float the " + sym();
             case LEAN -> "Lean against falls";
-            case BAND -> "Hold the " + sym() + " in a band around " + curRate(fx.getRate());
-            case PEG -> stagedAnchor(fx) == 0 ? "Peg the " + sym() + " at " + curRate(fx.getRate())
+            case BAND -> "Hold the " + sym() + " in a band around " + curUsd(fx.getRate());
+            case PEG -> stagedAnchor(fx) == 0 ? "Peg the " + sym() + " at " + curUsd(fx.getRate())
                     : "Peg the " + sym() + " to " + ForeignAccounts.MONEY_NAME[stagedAnchor(fx)] + " at "
-                    + curRate(rateIn(fx, stagedAnchor(fx))) + " per " + anchorMark(stagedAnchor(fx));
+                    + curIn(stagedAnchor(fx), rateIn(fx, stagedAnchor(fx))) + " per " + anchorMark(stagedAnchor(fx));
             case GOLD -> "Put the " + sym() + " on gold at " + mintWords(goldPar(fx)) + " an ounce";
         };
     }
@@ -5423,7 +5491,7 @@ final class PolicyScreen {
         String last = fx.getLastBreakCause() == ForeignAccounts.BreakCause.COVER ? ". The last, the gold's, gave way because " : ". The last gave way because ";
         return times + last + fx.getLastBreakCause().words + ": the " + sym() + " jumped "
                 + share1(Math.abs(Math.expm1(fx.getLastBreakJump()))) + (fx.getLastBreakJump() >= 0 ? " weaker" : " stronger")
-                + " that month; the float's rule had it at " + curRate(fx.getLastBreakShadow()) + ".";
+                + " that month; the float's rule had it at " + curUsd(fx.getLastBreakShadow()) + ".";
     }
 
     /**
@@ -5523,9 +5591,9 @@ final class PolicyScreen {
     /** The break sentence: what breaks a peg, this month's chance, and where the D$ would land (pure). */
     String pegBreakWords(ForeignAccounts fx) {
         return "A peg breaks when the vault falls under " + curMonths(ForeignAccounts.VAULT_FLOOR) + " of imports ("
-                + usd(fx.vaultFloorUsd()) + "), or sooner by chance as the gap passes " + pct0(ForeignAccounts.BREAK_GAP)
+                + usdNow(fx.vaultFloorUsd()) + "), or sooner by chance as the gap passes " + pct0(ForeignAccounts.BREAK_GAP)
                 + ": this month's chance " + share1(fx.getLastHazard()) + ". If it broke today the " + sym() + " would land at about "
-                + curRate(fx.breakLanding()) + ": the shadow rate, and " + pct0(ForeignAccounts.OVERSHOOT)
+                + curUsd(fx.breakLanding()) + ": the shadow rate, and " + pct0(ForeignAccounts.OVERSHOOT)
                 + " of the gap again.";
     }
 
@@ -5541,7 +5609,7 @@ final class PolicyScreen {
     /** The four figures under the peg: the shadow rate, what the vault did this month, the vault and its pace (pure of drawing). `held` is the rate the peg holds this month, D$ per US$ (WN4b: fx.getPegRate(), not the peg in its anchor's money). */
     private Node[] pegCells(ForeignAccounts fx, double held) {
         double gap = fx.currencyGap();
-        VBox shadow = fxCell("THE SHADOW RATE", curRate(fx.getShadowRate()),
+        VBox shadow = fxCell("THE SHADOW RATE", curUsd(fx.getShadowRate()),
                 "where the float would be, " + curGap(gap, "the peg"),
                 "The rate the float's rule puts the " + sym() + " at, run beside the peg every month. Its gap from the peg is the "
                         + "pressure on it: the vault pays to hold it, and past " + pct0(ForeignAccounts.BREAK_GAP)
@@ -5549,18 +5617,18 @@ final class PolicyScreen {
         double doubtUsd = fx.toUsd(ui.game.getCapitalFlows().getDoubtDeparted());
         VBox dealt;
         if (fx.getDefenceUsd() > 0) {
-            dealt = Kept.scope("paid", () -> fxCell("THIS MONTH THE VAULT PAID", usd(fx.getDefenceUsd()), "to hold " + curRate(held)
-                    + (doubtUsd > 0 ? "; " + usd(doubtUsd) + " of hot money left on doubt, which weakens the shadow" : ""), null));
+            dealt = Kept.scope("paid", () -> fxCell("THIS MONTH THE VAULT PAID", usdNow(fx.getDefenceUsd()), "to hold " + curUsd(held)
+                    + (doubtUsd > 0 ? "; " + usdNow(doubtUsd) + " of hot money left on doubt, which weakens the shadow" : ""), null));
         } else if (fx.getEdgeBoughtUsd() > 0) {
-            dealt = Kept.scope("bought", () -> fxCell("THIS MONTH THE VAULT BOUGHT", usd(fx.getEdgeBoughtUsd()), "at the peg, paid by "
+            dealt = Kept.scope("bought", () -> fxCell("THIS MONTH THE VAULT BOUGHT", usdNow(fx.getEdgeBoughtUsd()), "at the peg, paid by "
                     + fx.getEdgeOwedPayer().words.toLowerCase() + " at the top of next month", null));
         } else {
             dealt = Kept.scope("dealt", () -> fxCell("THIS MONTH THE VAULT DEALT", "nothing", "the float's rule and the peg were in step", null));
         }
-        VBox vault = fxCell("THE VAULT", coverMonths(fx.importCover()), "of imports (" + usd(fx.getReservesUsd()) + ")", null);
+        VBox vault = fxCell("THE VAULT", coverMonths(fx.importCover()), "of imports (" + usdNow(fx.getReservesUsd()) + ")", null);
         VBox pace = fxCell("AT THIS PACE", floorWords(ui.game.getMonthsToFloor()),
                 Double.isInfinite(ui.game.getMonthsToFloor()) ? "the vault is not falling: it sold nothing at the last reprice"
-                        : "the floor is " + usd(fx.vaultFloorUsd()) + ", " + curMonths(ForeignAccounts.VAULT_FLOOR) + " of imports",
+                        : "the floor is " + usdNow(fx.vaultFloorUsd()) + ", " + curMonths(ForeignAccounts.VAULT_FLOOR) + " of imports",
                 null);
         return new Node[] {shadow, dealt, vault, pace};
     }
@@ -5610,7 +5678,7 @@ final class PolicyScreen {
             int to = stagedAnchor(fx);
             VBox note = card(cardHead(Icons.EXCHANGE, Palette.MONEY, "THE PEG", pegInfo(), quiet("if chosen · not in force")));
             note.getChildren().addAll(anchorPicker(fx, false));
-            note.getChildren().add(line("If chosen, the " + sym() + " is pegged at today's rate, " + curRate(rateIn(fx, to)) + " per "
+            note.getChildren().add(line("If chosen, the " + sym() + " is pegged at today's rate, " + curIn(to, rateIn(fx, to)) + " per "
                     + anchorMark(to) + ". This card then shows the peg with its steps, the shadow rate, "
                     + "what the vault pays to hold it, how long its dollars last and the chance the peg breaks.", null));
             // A money staged here is applied on its own, so it is never stranded when the regime is left as it is.
@@ -5626,10 +5694,10 @@ final class PolicyScreen {
         HBox big;
         if (reanchor) {
             // A re-peg to another money staged: the steps wait, so the two are never staged together.
-            big = Kept.row(8, figure(curRate(want), Palette.SIZE_LEAD, Palette.TEXT_HEAD),
+            big = Kept.row(8, figure(curIn(kept, want), Palette.SIZE_LEAD, Palette.TEXT_HEAD),
                     words("per " + anchorMark(kept), Palette.SIZE_BODY, Palette.TEXT_LABEL));
         } else {
-            big = Kept.row(8, figure(curRate(want), Palette.SIZE_LEAD, Palette.TEXT_HEAD),
+            big = Kept.row(8, figure(curIn(kept, want), Palette.SIZE_LEAD, Palette.TEXT_HEAD),
                     words("per " + anchorMark(kept), Palette.SIZE_BODY, Palette.TEXT_LABEL),
                     // Kept (KP6): the steps come and go with a re-peg staged, so they are a scope of their own, and the cards under them keep their nodes.
                     Kept.scope("steps", () -> stepper(XR_PEG, peg, quoteGrid(peg, PEG_STEP), pct0(PEG_STEP) + " · revalue", pct0(PEG_STEP) + " · devalue")));
@@ -5640,18 +5708,18 @@ final class PolicyScreen {
         c.getChildren().addAll(anchorPicker(fx, true));
         c.getChildren().add(big);
         if (kept != 0) {
-            c.getChildren().add(Kept.scope("today", () -> muted("Today " + curRate(held) + " per " + Currency.FOREIGN_SYMBOL + ", "
-                    + ForeignAccounts.MONEY_NAME[kept] + " at " + Currency.FOREIGN_SYMBOL + fxRate(fx.getMoneyUsd(kept)) + ": the " + sym()
+            c.getChildren().add(Kept.scope("today", () -> muted("Today " + curUsd(held) + " per " + Currency.FOREIGN_SYMBOL + ", "
+                    + ForeignAccounts.MONEY_NAME[kept] + " at " + Currency.FOREIGN_SYMBOL + fxRate(mr().shownUsdPer(ForeignAccounts.codeOf(kept), fx.getMoneyUsd(kept))) + ": the " + sym()
                     + " moves against the " + Currency.FOREIGN_SYMBOL + " as " + ForeignAccounts.MONEY_NAME[kept] + " does.")));
         }
         double rePeg = to == 0 ? held : held * fx.getMoneyUsd(to);
         if (reanchor) {
             c.getChildren().add(Kept.scope("restaged", () -> muted("Staged: re-peg to " + ForeignAccounts.MONEY_NAME[to] + " at today's rate, "
-                    + curRate(rePeg) + " per " + anchorMark(to) + "; the " + sym() + " stays at " + curRate(held) + " per "
+                    + curIn(to, rePeg) + " per " + anchorMark(to) + "; the " + sym() + " stays at " + curUsd(held) + " per "
                     + Currency.FOREIGN_SYMBOL + " this month and follows " + ForeignAccounts.MONEY_NAME[to] + " from the next.")));
         } else if (isStaged(XR_PEG)) {
-            c.getChildren().add(Kept.scope("staged", () -> muted("Staged: " + (want > peg ? "devalue" : "revalue") + " to " + curRate(want) + per + " from "
-                    + curRate(peg) + per + ". The rate follows at the next reprice.")));
+            c.getChildren().add(Kept.scope("staged", () -> muted("Staged: " + (want > peg ? "devalue" : "revalue") + " to " + curIn(kept, want) + per + " from "
+                    + curIn(kept, peg) + per + ". The rate follows at the next reprice.")));
         }
         c.getChildren().add(row(pegCells(fx, held)));
         c.getChildren().add(line(pegBreakWords(fx), null));
@@ -5659,10 +5727,10 @@ final class PolicyScreen {
         if (broke != null) c.getChildren().add(Kept.scope("broke", () -> muted(broke)));
         c.getChildren().add(Kept.scope("charts", this::pegCharts));
         if (reanchor) {
-            c.getChildren().addAll(currencyFoot("Re-peg to " + ForeignAccounts.MONEY_NAME[to] + " at " + curRate(rePeg) + " per " + anchorMark(to),
+            c.getChildren().addAll(currencyFoot("Re-peg to " + ForeignAccounts.MONEY_NAME[to] + " at " + curIn(to, rePeg) + " per " + anchorMark(to),
                     () -> ui.game.setPegAnchor(WorldMoneys.EIGHT.get(to)), XR_ANCHOR, XR_PEG));
         } else {
-            c.getChildren().addAll(currencyFoot((want > peg ? "Devalue" : "Revalue") + " the peg to " + curRate(want) + per,
+            c.getChildren().addAll(currencyFoot((want > peg ? "Devalue" : "Revalue") + " the peg to " + curIn(kept, want) + per,
                     () -> ui.game.repeg(want), XR_PEG));
         }
         return c;
@@ -5703,8 +5771,8 @@ final class PolicyScreen {
         int from = Math.max(0, h.months() - CURRENCY_CHART_MONTHS), n = h.months() - from;
         List<Integer> months = h.getMonth().subList(from, h.months());
         TimeChart rates = curChart(months, List.of(
-                curLine("fxRate", "the rate", Palette.MONEY, curTail(h.aligned("fxRate"), from), v -> curRate(v)),
-                curLine("fxShadow", "the shadow rate", Palette.MONEY_LIGHT, curTail(h.aligned("fxShadow"), from),
+                curLine("fxRate", "the rate", Palette.MONEY, perUsdToday(curTail(h.aligned("fxRate"), from)), v -> curRate(v)),
+                curLine("fxShadow", "the shadow rate", Palette.MONEY_LIGHT, perUsdToday(curTail(h.aligned("fxShadow"), from)),
                         v -> curRate(v)).asDashed()), HistoryScreen.axisFor("rate"), 520, 150);
         // The cover as recorded can open at 99 months (a founder's vault with no imports to weigh it against): drawn at most at COVER_CHART_TOP.
         double[] covered = curTail(h.aligned("fxCover"), from);
@@ -5746,13 +5814,13 @@ final class PolicyScreen {
         if (fx.getRate() > fx.bandWeakEdge() * (1 + 1e-9)) {
             return "This month the band gave way: the sale holding the weak edge takes would have taken the vault under "
                     + curMonths(ForeignAccounts.VAULT_FLOOR) + " of imports, so the rate stands where the float's rule puts it, "
-                    + curRate(fx.getRate()) + ", past the weak edge. The band is still the regime.";
+                    + curUsd(fx.getRate()) + ", past the weak edge. The band is still the regime.";
         }
         if (fx.getDefenceUsd() > 0) {
-            return "This month the rate touched the weak edge: the vault sold " + usd(fx.getDefenceUsd()) + " to hold it.";
+            return "This month the rate touched the weak edge: the vault sold " + usdNow(fx.getDefenceUsd()) + " to hold it.";
         }
         if (fx.getEdgeBoughtUsd() > 0) {
-            return "This month the rate touched the strong edge: the vault bought " + usd(fx.getEdgeBoughtUsd())
+            return "This month the rate touched the strong edge: the vault bought " + usdNow(fx.getEdgeBoughtUsd())
                     + " to hold it, paid by " + fx.getEdgeOwedPayer().words.toLowerCase() + " at the top of next month.";
         }
         if (fx.isHeld() && fx.getHoldFelt() != 0) {
@@ -5771,13 +5839,13 @@ final class PolicyScreen {
     VBox bandCard(ForeignAccounts fx, ForeignAccounts.Regime now) {
         if (now != ForeignAccounts.Regime.BAND) {
             return card(cardHead(Icons.EXCHANGE, Palette.MONEY, "THE BAND", bandInfo(), quiet("if chosen · not in force")),
-                    line("If chosen, the band centres on today's rate, " + curRate(fx.getRate()) + ", flat, "
+                    line("If chosen, the band centres on today's rate, " + curUsd(fx.getRate()) + ", flat, "
                             + share1(ForeignAccounts.BAND_WIDTH) + " either side. This card then shows its centre, slope "
                             + "and width with steps, the two edges and where the rate has been inside them.", null));
         }
         double centre = fx.getBandCentre(), slope = fx.getBandSlope(), width = fx.getBandWidth();
         double wc = staged(XR_CENTRE, centre), ws = staged(XR_SLOPE, slope), ww = staged(XR_WIDTH, width);
-        VBox cCentre = fxCell("CENTRE", curRate(wc), "per " + Currency.FOREIGN_SYMBOL + (isStaged(XR_CENTRE) ? " · staged" : ""), null);
+        VBox cCentre = fxCell("CENTRE", curUsd(wc), "per " + Currency.FOREIGN_SYMBOL + (isStaged(XR_CENTRE) ? " · staged" : ""), null);
         cCentre.getChildren().add(stepper(XR_CENTRE, centre, quoteGrid(centre, CENTRE_STEP),
                 pct0(CENTRE_STEP), pct0(CENTRE_STEP)));
         VBox cSlope = fxCell("SLOPE", signedPct1(ws) + " a year", "the centre crawls" + (isStaged(XR_SLOPE) ? " · staged" : ""), null);
@@ -5787,18 +5855,18 @@ final class PolicyScreen {
         VBox cWidth = fxCell("WIDTH", "±" + share1(ww), "either side of the centre" + (isStaged(XR_WIDTH) ? " · staged" : ""), null);
         cWidth.getChildren().add(stepper(XR_WIDTH, width, Ladder.dimensionless(0, ForeignAccounts.MAX_BAND_WIDTH, WIDTH_STEP),
                 pointsOf(WIDTH_STEP * 100), pointsOf(WIDTH_STEP * 100)));
-        VBox weak = fxCell("THE WEAK EDGE", curRate(fx.bandWeakEdge()), "the vault sells " + Currency.FOREIGN_SYMBOL + " here", null);
-        VBox strong = fxCell("THE STRONG EDGE", curRate(fx.bandStrongEdge()), "the vault buys " + Currency.FOREIGN_SYMBOL + " here", null);
+        VBox weak = fxCell("THE WEAK EDGE", curUsd(fx.bandWeakEdge()), "the vault sells " + Currency.FOREIGN_SYMBOL + " here", null);
+        VBox strong = fxCell("THE STRONG EDGE", curUsd(fx.bandStrongEdge()), "the vault buys " + Currency.FOREIGN_SYMBOL + " here", null);
         VBox c = card(cardHead(Icons.EXCHANGE, Palette.MONEY, "THE BAND", bandInfo(), quiet("a higher rate is a weaker " + sym())),
                 row(cCentre, cSlope, cWidth, weak, strong));
         if (isStaged(XR_CENTRE) || isStaged(XR_SLOPE) || isStaged(XR_WIDTH)) {
             c.getChildren().add(Kept.scope("staged", () -> muted("The edges above are the band now; the staged settings take hold at the next reprice.")));
         }
         c.getChildren().add(line(bandMonthWords(fx), null));
-        c.getChildren().add(line("The shadow rate, where the float would be, " + curRate(fx.getShadowRate()) + ", sits "
+        c.getChildren().add(line("The shadow rate, where the float would be, " + curUsd(fx.getShadowRate()) + ", sits "
                 + curGap(fx.currencyGap(), "the centre") + ".", null));
         c.getChildren().add(Kept.scope("chart", () -> bandChart(fx)));
-        c.getChildren().addAll(currencyFoot("Set the band at " + curRate(wc) + ", ±" + share1(ww) + ", " + signedPct1(ws) + " a year",
+        c.getChildren().addAll(currencyFoot("Set the band at " + curUsd(wc) + ", ±" + share1(ww) + ", " + signedPct1(ws) + " a year",
                 () -> ui.game.setBand(wc, ws, ww), XR_CENTRE, XR_SLOPE, XR_WIDTH));
         return c;
     }
@@ -5810,11 +5878,11 @@ final class PolicyScreen {
         int from = Math.max(0, h.months() - CURRENCY_CHART_MONTHS), n = h.months() - from;
         List<Integer> months = h.getMonth().subList(from, h.months());
         TimeChart chart = curChart(months, List.of(
-                curLine("fxRate", "the rate", Palette.MONEY, curTail(h.aligned("fxRate"), from), v -> curRate(v)),
-                curLine("fxShadow", "the shadow rate", Palette.MONEY_LIGHT, curTail(h.aligned("fxShadow"), from),
+                curLine("fxRate", "the rate", Palette.MONEY, perUsdToday(curTail(h.aligned("fxRate"), from)), v -> curRate(v)),
+                curLine("fxShadow", "the shadow rate", Palette.MONEY_LIGHT, perUsdToday(curTail(h.aligned("fxShadow"), from)),
                         v -> curRate(v)).asDashed(),
-                curLine("bandWeak", "the weak edge now", Palette.TEXT_LABEL, curFlat(n, fx.bandWeakEdge()), v -> curRate(v)).asDashed(),
-                curLine("bandStrong", "the strong edge now", Palette.TEXT_LABEL, curFlat(n, fx.bandStrongEdge()),
+                curLine("bandWeak", "the weak edge now", Palette.TEXT_LABEL, curFlat(n, mr().shownLocalPerUsd(fx.bandWeakEdge())), v -> curRate(v)).asDashed(),
+                curLine("bandStrong", "the strong edge now", Palette.TEXT_LABEL, curFlat(n, mr().shownLocalPerUsd(fx.bandStrongEdge())),
                         v -> curRate(v)).asDashed()), HistoryScreen.axisFor("rate"), 1000, 170);
         return Kept.column(4, words("THE RATE AND THE BAND · " + sym() + " per " + Currency.FOREIGN_SYMBOL + ", the last "
                         + Math.min(n, CURRENCY_CHART_MONTHS) + " months", Palette.SIZE_LABEL, Palette.TEXT_LABEL), chart,
@@ -5835,9 +5903,9 @@ final class PolicyScreen {
     }
 
     /** Gold's price this month, US$ an ounce, as Trade says it: "US$20.67 an ounce" (pure). */
-    private static String goldPriceWords(ForeignAccounts fx) {
+    private String goldPriceWords(ForeignAccounts fx) {
         double price = fx.getMoneyUsd(ForeignAccounts.GOLD);
-        return Double.isFinite(price) ? TradeScreen.goldPrice(price, "ounce") : "no price";
+        return Double.isFinite(price) ? TradeScreen.goldPrice(mr().shownUsd(price), "ounce") : "no price";
     }
 
     /** The par gold would be struck at: the one staged, else the day's rate times gold's price, D$ an ounce; NaN where gold has no price (pure). */
@@ -5849,7 +5917,7 @@ final class PolicyScreen {
     String goldEntering(ForeignAccounts fx) {
         if (!goldPriced(fx)) return "Gold has no price this month, so it cannot be entered: the mint has nothing to be struck against.";
         double price = fx.getMoneyUsd(ForeignAccounts.GOLD), par = goldPar(fx);
-        return "Entering gold strikes the mint at " + mintWords(par) + " an ounce: " + curRate(par / price) + " per "
+        return "Entering gold strikes the mint at " + mintWords(par) + " an ounce: " + curUsd(par / price) + " per "
                 + Currency.FOREIGN_SYMBOL + " at gold's " + goldPriceWords(fx) + ". The vault then holds the rate inside the gold points, "
                 + share1(ForeignAccounts.GOLD_POINTS) + " either side, and the dial defends the gold." + (isStaged(XR_MINT) ? " The par is the one staged below." : "");
     }
@@ -5896,7 +5964,7 @@ final class PolicyScreen {
         };
         return did + "Stay on gold: the mint price stays where it is, the " + sym() + " keeps its weight of gold, and its rate against the dollar goes where the "
                 + "dollar's price of gold takes it. Move the mint price with the dollar: the mint is struck again now at the rate it was first struck at, "
-                + curRate(fx.getMintRate()) + " per " + Currency.FOREIGN_SYMBOL + ", times gold's price, and kept there every month - a devaluation with the "
+                + curUsd(fx.getMintRate()) + " per " + Currency.FOREIGN_SYMBOL + ", times gold's price, and kept there every month - a devaluation with the "
                 + "dollar's. Leave gold: the " + sym() + " goes to Lean, the city's own way, and the gold stays in the vault at gold's price.";
     }
 
@@ -5934,21 +6002,21 @@ final class PolicyScreen {
         boolean under = cover < ForeignAccounts.COVER_RATIO;
         VBox cMint = fxCell("THE MINT PRICE", mintWords(want), "an ounce" + (isStaged(XR_MINT) ? " · staged" : ""), null);
         cMint.getChildren().add(stepper(XR_MINT, mint, quoteGrid(mint, MINT_STEP), pct0(MINT_STEP) + " · revalue", pct0(MINT_STEP) + " · devalue"));
-        VBox cCentre = fxCell("THE CENTRE", curRate(fx.goldCentre()), "per " + Currency.FOREIGN_SYMBOL + ": the mint price over gold's", null);
-        VBox cWeak = fxCell("THE WEAK POINT", curRate(fx.goldWeakEdge()), "the vault sells gold here", null);
-        VBox cStrong = fxCell("THE STRONG POINT", curRate(fx.goldStrongEdge()), "the vault buys gold here", null);
+        VBox cCentre = fxCell("THE CENTRE", curUsd(fx.goldCentre()), "per " + Currency.FOREIGN_SYMBOL + ": the mint price over gold's", null);
+        VBox cWeak = fxCell("THE WEAK POINT", curUsd(fx.goldWeakEdge()), "the vault sells gold here", null);
+        VBox cStrong = fxCell("THE STRONG POINT", curUsd(fx.goldStrongEdge()), "the vault buys gold here", null);
         VBox cPrice = fxCell("GOLD'S PRICE", goldPriceWords(fx), "this month", null);
         VBox cCover = fxCell("THE COVER", coverShare(cover), "the vault's gold at the mint price, " + curLocal(fx.goldAtMint()) + ", over M0, " + curLocal(m0)
                 + "; the law asks " + pct0(ForeignAccounts.COVER_RATIO), null, under ? Palette.BAD : Palette.TEXT_HEAD);
         VBox cOunces = fxCell("THE VAULT'S GOLD", TradeScreen.ownMoney(ForeignAccounts.GOLD, fx.getHolding(ForeignAccounts.GOLD)),
-                "worth " + usd(fx.getHoldingUsd(ForeignAccounts.GOLD)) + " at gold's price", null);
-        VBox cFree = fxCell("FREE GOLD", signedUsd(free), curLocal(fx.toLocal(free)) + (free >= 0 ? ", free to leave the vault" : ", short of the law's cover"),
+                "worth " + usdNow(fx.getHoldingUsd(ForeignAccounts.GOLD)) + " at gold's price", null);
+        VBox cFree = fxCell("FREE GOLD", signedUsd(mr().shownUsd(free)), curLocal(fx.toLocal(free)) + (free >= 0 ? ", free to leave the vault" : ", short of the law's cover"),
                 null, free < 0 ? Palette.BAD : Palette.TEXT_HEAD);
         double months = ui.game.getMonthsToFloor();   // over M0 as FREE GOLD reads it (FB14: the M0 the reprice was handed is not saved)
         VBox cPace = fxCell("AT THIS PACE", coverPace(months), Double.isInfinite(months)
                 ? "the gold is not falling: the vault sold none at the last reprice"
-                : months <= 0 ? "last month's sale of " + usd(fx.getDefenceUsd()) + " leaves it there"
-                : (cover > 1 ? "until the gold is gone (the sales retire M0 first, and the cover only rises), at last month's sale of " : "to the law's cover, at last month's sale of ") + usd(fx.getDefenceUsd()), null);
+                : months <= 0 ? "last month's sale of " + usdNow(fx.getDefenceUsd()) + " leaves it there"
+                : (cover > 1 ? "until the gold is gone (the sales retire M0 first, and the cover only rises), at last month's sale of " : "to the law's cover, at last month's sale of ") + usdNow(fx.getDefenceUsd()), null);
         VBox c = card(cardHead(Icons.EXCHANGE, Palette.MONEY, "THE GOLD STANDARD", goldInfo(), quiet("a higher mint price is a weaker " + sym())));
         if (fx.getGoldEvent() != ForeignAccounts.GoldEvent.NONE) c.getChildren().add(Kept.scope("decision", () -> goldDecision(fx)));
         c.getChildren().add(row(cMint, cCentre, cWeak, cStrong, cPrice));
@@ -5962,10 +6030,10 @@ final class PolicyScreen {
                     + sym() + " comes off gold.", Palette.SIZE_LABEL + 1, Palette.BAD)));
         }
         c.getChildren().add(line(fx.isMintFollowing()
-                ? "The mint follows the dollar: the " + sym() + " stays at " + fxRate(fx.getMintRate()) + " per " + Currency.FOREIGN_SYMBOL + " as gold's price moves."
-                : "The mint price stays where it was struck: the centre moves with gold's price, " + curRate(fx.goldCentre()) + " per " + Currency.FOREIGN_SYMBOL
-                        + " now against " + curRate(fx.getMintRate()) + " when it was struck.", null));
-        c.getChildren().add(line("The shadow rate, where the float would be, " + curRate(fx.getShadowRate()) + ", sits " + curGap(fx.currencyGap(), "the centre") + ".", null));
+                ? "The mint follows the dollar: the " + sym() + " stays at " + fxRate(mr().shownLocalPerUsd(fx.getMintRate())) + " per " + Currency.FOREIGN_SYMBOL + " as gold's price moves."
+                : "The mint price stays where it was struck: the centre moves with gold's price, " + curUsd(fx.goldCentre()) + " per " + Currency.FOREIGN_SYMBOL
+                        + " now against " + curUsd(fx.getMintRate()) + " when it was struck.", null));
+        c.getChildren().add(line("The shadow rate, where the float would be, " + curUsd(fx.getShadowRate()) + ", sits " + curGap(fx.currencyGap(), "the centre") + ".", null));
         c.getChildren().add(line("Doubt's chance of breaking the gold this month: " + share1(fx.getLastHazard()) + ". A full cover is never doubted; at the law's "
                 + pct0(ForeignAccounts.COVER_RATIO) + " it is the peg's own chance.", null));
         c.getChildren().addAll(currencyFoot((want > mint ? "Devalue" : "Revalue") + " the mint price to " + mintWords(want),
@@ -5988,19 +6056,20 @@ final class PolicyScreen {
         note.getChildren().add(big);
         // A mint price kept from an earlier time on gold is the old par (Britain's 1925): a chip stages it.
         if (old > 0 && moved(old, day, grid.step())) {
+            int drawn = ui.game.moneyEpoch();   // the old par as drawn (REV-CUR1 delta 4, 3)
             note.getChildren().add(Kept.scope("oldPar", () -> flowOf(6, 4, stepChip("the old par, " + mintWords(old), () -> {
-                stage(XR_MINT, old);
+                stage(XR_MINT, old, drawn);
                 showPolicyMenu();
             }, false, Math.abs(par - old) < 1e-9))));
         }
-        note.getChildren().add(line("If chosen, the " + sym() + " is put on gold at " + mintWords(par) + " an ounce: " + curRate(par / price) + " per "
+        note.getChildren().add(line("If chosen, the " + sym() + " is put on gold at " + mintWords(par) + " an ounce: " + curUsd(par / price) + " per "
                 + Currency.FOREIGN_SYMBOL + " at gold's " + goldPriceWords(fx) + (isStaged(XR_MINT) ? ", " + (par > day ? "a devaluation" : "a revaluation")
-                + " from today's " + curRate(fx.getRate()) + " per " + Currency.FOREIGN_SYMBOL : ", the " + sym() + " keeping its value")
+                + " from today's " + curUsd(fx.getRate()) + " per " + Currency.FOREIGN_SYMBOL : ", the " + sym() + " keeping its value")
                 + ". The Apply button under HOW THE " + sym() + " IS SET strikes it.", null));
         double ounces = fx.getHolding(ForeignAccounts.GOLD), m0 = ui.game.getCentralBank().m0();
         // The cover at that par (Game.getGoldCoverAt(): goldCover() reads the mint price in force, which gold not yet entered has not got).
         double cover = ui.game.getGoldCoverAt(par);
-        note.getChildren().add(line("The vault holds " + TradeScreen.ownMoney(ForeignAccounts.GOLD, ounces) + " of gold, " + usd(fx.getHoldingUsd(ForeignAccounts.GOLD))
+        note.getChildren().add(line("The vault holds " + TradeScreen.ownMoney(ForeignAccounts.GOLD, ounces) + " of gold, " + usdNow(fx.getHoldingUsd(ForeignAccounts.GOLD))
                 + " at gold's price. At " + mintWords(par) + " an ounce that covers " + coverShare(cover) + " of the money (M0, " + curLocal(m0) + "); the law asks "
                 + pct0(ForeignAccounts.COVER_RATIO) + ".", null));
         if (cover < ForeignAccounts.COVER_RATIO) {
@@ -6059,7 +6128,7 @@ final class PolicyScreen {
                         ? "Owed now, by " + fx.getEdgeOwedPayer().words.toLowerCase() + ", paid at the top of next month"
                         : "Owed now, paid at the top of next month",
                 fx.getEdgeOwedLocal() > 0 ? curLocal(fx.getEdgeOwedLocal()) : "nothing", null));
-        c.getChildren().add(cardLine("Dollars bought at an edge since founding", usd(fx.getEdgeBoughtUsdLifetime()), null));
+        c.getChildren().add(cardLine("Dollars bought at an edge since founding", usdNow(fx.getEdgeBoughtUsdLifetime()), null));
         c.getChildren().add(cardLine("...of it paid in new money by the central bank, since founding",
                 curLocal(ui.game.getCentralBank().getDollarsBoughtLifetime()), null));
         c.getChildren().addAll(currencyFoot(payerApplies(want), () -> ui.game.setEdgePayer(want), XR_PAYER));
@@ -6276,7 +6345,7 @@ final class PolicyScreen {
     String dealWords(ForeignAccounts fx) {
         double year = 12 * fx.getGdpTrailing(), deal = DEAL_SHARE * year, effect = fx.dealEffect(deal);
         if (!(effect > 0)) return "There is no year of output yet to weigh a deal against.";
-        String size = "A deal of " + pct0(DEAL_SHARE) + " of a year's output, " + curLocal(deal) + " (" + usd(fx.toUsd(deal)) + "): ";
+        String size = "A deal of " + pct0(DEAL_SHARE) + " of a year's output, " + curLocal(deal) + " (" + usdNow(fx.toUsd(deal)) + "): ";
         String half = "half of that gone in " + plain(ForeignAccounts.INTERVENTION_HALF_LIFE) + " months";
         String sale = "a sale would make the " + sym() + " about " + share1(-Math.expm1(-effect)) + " dearer, " + half
                 + "; a purchase about " + share1(Math.expm1(effect)) + " cheaper.";

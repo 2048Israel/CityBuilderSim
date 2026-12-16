@@ -131,7 +131,7 @@ public final class MoneyBench {
                     if (s.floorOpen) { s.floorMonths = 0; s.floorShare = ham.citybuildersim.VaultFloor.DEFAULT_SHARE; }
                     s.tradeBuying = !"sell".equals(state);
                     s.tradeMoney = null;
-                    s.tradeExchange = "ask".equals(state) ? Math.max(0, g.getCash()) / 3 : "sell".equals(state) ? g.getForeignAccounts().sellableReserves() / 3 : 0;
+                    s.tradeExchange = g.draft("ask".equals(state) ? Math.max(0, g.getCash()) / 3 : "sell".equals(state) ? g.getForeignAccounts().sellableReserves() / 3 : 0);
                     if ("nation".equals(at[1])) s.openNation("nothing".equals(state) ? stranger() : partner());
                     else s.open(at[1]);
                 }
@@ -508,6 +508,11 @@ public final class MoneyBench {
     /** The page an old name of the commercial bank's is on (Profit, Balance sheet and Capital & owners are Its books), and the part of it a door by that name lands on. */
     public static String pageOf(String name) { return BankScreen.pageOf(name); }
     public static String partOf(String name) { return BankScreen.partOf(name); }
+
+    /** The land office's world price in its parts, from them (LandScreen.partsWords()): MoneyReformCheck's, after the dollar drops zeros (REV-CUR1 delta 2, 6). */
+    public static String landParts(ham.citybuildersim.MoneyReform mr, double openingUsd, double usLevel, double premium, double crowding) {
+        return LandScreen.partsWords(mr, openingUsd, usLevel, premium, crowding);
+    }
 
     /** Its books' three parts as the jump chips land on them, and the page's own name. */
     public static final String BOOKS = BankScreen.BOOKS, PROFIT_PART = BankScreen.PROFIT_PART, SHEET_PART = BankScreen.SHEET_PART, CAPITAL_PART = BankScreen.CAPITAL_PART;

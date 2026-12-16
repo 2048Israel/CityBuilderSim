@@ -3,6 +3,7 @@ package ham.citybuildersim;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Everything the city has had to say for itself, newest first.
@@ -71,6 +72,9 @@ public class Inbox {
 
         int month = game.getMonth();
 
+        // An action refused under a reform (moneyRefused()) is told for the month it was pressed in.
+        take(game, month, MONEY_REFUSED, false, "", List.of());
+
         take(game, month, "shedding",
                 game.isConstructionShedding(),
                 "Your builders are being laid off",
@@ -107,6 +111,14 @@ public class Inbox {
                 resolved != null && resolved.month() == month,
                 "The bank failed, and the city took it over",
                 resolvedBody(game, resolved), false);
+
+        // The moneys reformed themselves at the shared date (CUR1): what
+        // dropped, read once and kept like any settled notice; no choice.
+        MoneyReform.Reform reformed = game.getMoneyReform().getLast();
+        take(game, month, "moneys-reformed",
+                reformed != null && reformed.date() && reformed.month() == month,
+                "Every money was reformed",
+                reformBody(game, reformed));
 
         // ...and a standing bank on its capital plan asks for preferred: the
         // popup Jerus asked for, answered on the Bank tab.
@@ -511,6 +523,22 @@ public class Inbox {
             if (id >= 0 && !notice.isResolved() && !unlinked.contains(id)) take(game, month, notice.getKey(), false, notice.getTitle(), notice.getBody());
         }
     }
+
+    /* ----- a reform under an action (REV-CUR1 delta 3, A) ----- */
+
+    /**
+     * An action drawn before a reform and finished after it, refused (Game.inMoneyOf()), or input in flight when one landed, reset (REV-CUR1
+     * delta 6, A): one notice, settled by the next month.
+     */
+    public void moneyRefused(int month) {
+        take(null, month, MONEY_REFUSED, true, REFORMED_TITLE, wrapped("Nothing in the old money was sent.", BODY_COLUMNS));
+    }
+
+    /** The notice's title: what the player does next is enter the amount again, in the new money. */
+    public static final String REFORMED_TITLE = "The money was reformed: amounts were reset in the new money";
+
+    /** The refused action's notice's key. */
+    static final String MONEY_REFUSED = "money-refused";
 
     /* ----- the autosave (UP6) ----- */
 
@@ -1058,6 +1086,35 @@ public class Inbox {
         lines.add("bank. The city takes every share; the old owners lose");
         lines.add("everything.");
         return lines.stream().map(w::keep).toList();
+    }
+
+    /** The shared date's reform (CUR1): what each money dropped, and that nothing real moved. */
+    static List<String> reformBody(Game game, MoneyReform.Reform r) {
+        if (r == null || !r.date()) return new ArrayList<>();
+        StringBuilder s = new StringBuilder();
+        s.append(CityCalendar.monthName(r.month())).append(' ').append(CityCalendar.yearOf(r.month()))
+                .append(" is the shared date, every ").append(MoneyReform.EVERY_YEARS)
+                .append(" years: each money dropped the zeros its prices had gained since the founding. ");
+        String own = game.getCurrency().name();
+        s.append(r.cityZeros() > 0
+                ? "Your " + own + ": one new for " + Formats.INSTANCE.count(Math.pow(10, r.cityZeros())) + " old, now the "
+                        + game.getDenomination().name(game.getCurrency()) + ". "
+                : "Your " + own + " kept its unit: its prices are up less than tenfold. ");
+        Integer usd = r.zeros().get(Nations.DOLLAR);
+        s.append(usd != null
+                ? "The US dollar: one new for " + Formats.INSTANCE.count(Math.pow(10, usd)) + " old. "
+                : "The US dollar kept its unit. ");
+        int others = r.zeros().size() - (usd != null ? 1 : 0);
+        if (others > 0) {
+            String most = null;
+            for (Map.Entry<String, Integer> e : r.zeros().entrySet())
+                if (!e.getKey().equals(Nations.DOLLAR) && (most == null || e.getValue() > r.zeros().get(most))) most = e.getKey();
+            s.append(others).append(others == 1 ? " other money" : " other moneys").append(" reformed, the most ")
+                    .append(most).append(" by ").append(Formats.INSTANCE.count(Math.pow(10, r.zeros().get(most)))).append(". ");
+        }
+        s.append("Nothing real changed: every price, wage, balance, debt and rate is divided by its own money's factor,"
+                + " and the charts are redrawn in the new units. Settings can turn this off.");
+        return wrapped(s.toString(), BODY_COLUMNS);
     }
 
     /** The month the city resolved the bank (0.7.14): the log's sentence, with its figures. */

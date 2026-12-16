@@ -1,4 +1,4 @@
-# Sector.java - 4,970 lines · 359 methods · 24 constants · model
+# Sector.java - 4,971 lines · 359 methods · 24 constants · model
 
 `ham/citybuildersim/Sector.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
@@ -110,7 +110,7 @@
 | 4342 | PLANNING - the decision to grow, and to shrink |
 | 4479 | THE SCREENS |
 | 4702 | SAVE AND RESTORE |
-| 4942 | THE POWER, FOR THE PICTOGRAMS (0.7.141, batch I11; IndustryView) |
+| 4943 | THE POWER, FOR THE PICTOGRAMS (0.7.141, batch I11; IndustryView) |
 
 ## Enum constants
 
@@ -298,7 +298,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 80 | 4891 | **type** `public abstract class Sector implements Shipper` | One business in the city, and the template every sector extends. |
+| 80 | 4892 | **type** `public abstract class Sector implements Shipper` | One business in the city, and the template every sector extends. |
 
 ### IDENTITY AND DECLARATION (lines 82-164)
 
@@ -822,7 +822,7 @@
 | 4599 | 1 | `public List<Line> ownLines(Game game)` | The sector's own lines, after the factory's block (0.7.30): none unless it says more. |
 | 4607 | 94 | `public List<Line> plantLines(Game game)` | The factory's block (0.7.30; operations() itself until then): the plant - staffed, running at, and the five ratios - then a block per good it makes and per good it buys. |
 
-### SAVE AND RESTORE (lines 4702-4941)
+### SAVE AND RESTORE (lines 4702-4942)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -834,15 +834,15 @@
 | 4868 | 1 | `protected void restoreExtras(Map<String, Double> extras)` | ...and reads it back. |
 | 4871 | 30 | `public void reset()` | Everything back to a founding sector. |
 | 4902 | 1 | `protected void resetExtras()` |  |
-| 4908 | 28 | `public void redenominate(double scale)` | Its money in the new unit. |
-| 4937 | 1 | `protected void redenominateExtras(double scale)` |  |
-| 4940 | 1 | `public String toString()` |  |
+| 4908 | 29 | `public void redenominate(double scale)` | Its money in the new unit. |
+| 4938 | 1 | `protected void redenominateExtras(double scale)` |  |
+| 4941 | 1 | `public String toString()` |  |
 
-### THE POWER, FOR THE PICTOGRAMS (0.7.141, batch I11; IndustryView) (lines 4942-4970)
+### THE POWER, FOR THE PICTOGRAMS (0.7.141, batch I11; IndustryView) (lines 4943-4971)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4955 | 4 | `public double getPowerMade()` | kW its buildings make themselves, at the run the month settled (PL1; powerRun()): every billed building's gen (BuildingsTemplate.genAt()) - nothing until a works makes power. |
-| 4961 | 4 | `public double getPowerDrawn()` | ...and kW they draw, at the activity it settled, before what they make: every billed building's (BuildingsTemplate.drawAt()). |
-| 4967 | 3 | `public double getGridDraw()` | ...and kW they draw from the grid past what they make: the net draw its bill is struck on (setElectricityConsumption()), beside the surplus it sells (getPowerSurplus()). |
+| 4956 | 4 | `public double getPowerMade()` | kW its buildings make themselves, at the run the month settled (PL1; powerRun()): every billed building's gen (BuildingsTemplate.genAt()) - nothing until a works makes power. |
+| 4962 | 4 | `public double getPowerDrawn()` | ...and kW they draw, at the activity it settled, before what they make: every billed building's (BuildingsTemplate.drawAt()). |
+| 4968 | 3 | `public double getGridDraw()` | ...and kW they draw from the grid past what they make: the net draw its bill is struck on (setElectricityConsumption()), beside the surplus it sells (getPowerSurplus()). |
 

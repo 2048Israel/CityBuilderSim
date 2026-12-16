@@ -544,7 +544,7 @@ public class InfrastructureManager {
 
     public double getFareShare() { return fareShare; }
 
-    /** The most recent fare dial applied to the commute. */
+    /** The most recent fare dial applied to the commute, in today's unit. */
     public double getFareDial() { return fareDial; }
 
     /* =======================================================================
@@ -624,8 +624,14 @@ public class InfrastructureManager {
     /** A currency reform: the fuel struck is money, divided where it sits. */
     public void redenominateFuel(double scale) { fuelPerJourney *= scale; }
 
-    /** A currency reform scales the applied fare in the same units as the live fare dial. */
-    void redenominateFare(double scale) { fareDial *= scale; }
+    /**
+     * ...and the dial as the month was told it (CUR1), which is money in today's unit: the policy's own was
+     * divided (TaxPolicy.redenominate()) and the unit raised (setFareUnit()), but this copy waited for the
+     * month's re-telling (Game, 6d), so every rider counted before it read the fare times the reform - a
+     * month of fewer riders, a different city, in every reform (HCT2's residual; the big city of 2050 parted
+     * by 0.4% of its output in that month). Divided here, the same real fare until 6d tells it again.
+     */
+    public void redenominateFare(double scale) { fareDial *= scale; }
 
     /**
      * The share of a cell that chooses transit, driving at one cost and

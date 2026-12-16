@@ -4930,7 +4930,8 @@ public abstract class Sector implements Shipper {
         for (int i = 0; i < wages.length; i++) wages[i] *= scale;
         pending.scale(scale);
         statement.scale(scale);
-        for (Output o : outputs.values()) o.costPerUnit *= scale;
+        // A line with nothing to cost holds Double.MAX_VALUE, which the screens read as "no plant": a sentinel, not a price (CUR1).
+        for (Output o : outputs.values()) if (o.costPerUnit < Double.MAX_VALUE) o.costPerUnit *= scale;
         redenominateExtras(scale);
     }
 

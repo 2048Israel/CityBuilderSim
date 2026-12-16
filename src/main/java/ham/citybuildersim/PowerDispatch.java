@@ -320,8 +320,11 @@ public final class PowerDispatch {
             return new Row(name, kind, kw, waterKwh, marginal, fuel, fuelPerKwh, upkeepPerKwh);
         }
 
-        /** The same completed run in the new local unit. Variable upkeep is paid in world money. */
-        Row scaled(double scale) {
+        /**
+         * The same row as it ran, its city money in a reformed unit (CUR1): its running cost a kWh and what it earned. Its kW, kWh, fuel
+         * and the world's upkeep are no city money. The next strike reads the last dispatch's rows (UtilitiesHandler.strikePower()).
+         */
+        public Row scaled(double scale) {
             Row row = new Row(name, kind, kw, waterKwh, marginal * scale, fuel, fuelPerKwh, upkeepPerKwh);
             System.arraycopy(gen, 0, row.gen, 0, gen.length);
             row.kwh = kwh;

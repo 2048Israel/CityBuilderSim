@@ -437,6 +437,10 @@ public class SaveFileCheck {
                 .withPath(OTHER_PATH, 2_026_102_8L);
         data.setFounding(arden);
 
+        // ...and the moneys' own reform (CUR1): its switch, off, and the zeros each money has dropped.
+        data.setMoneysReform(false);
+        data.setMoneyZeros(java.util.Map.of("USD", 1, "ZWN", 17));
+
         GameFiles.Result wrote = data.saveGame(trip, 1);
         assertTrue("DataSave wrote itself", wrote.ok);
 
@@ -450,6 +454,8 @@ public class SaveFileCheck {
         assertEquals("household savings survived", read.getHouseholdSavings(), -2200.5);
         assertEquals("land survived", read.getLandOwned(), 4000000.0);
         assertEquals("tax rates survived", read.getPropertyTaxRate(), .015);
+        assertEquals("the moneys' reform switch survived, off", read.getMoneysReform(), Boolean.FALSE);
+        assertEquals("...and the zeros each money dropped", read.getMoneyZeros(), java.util.Map.of("USD", 1, "ZWN", 17));
         Founding readBack = read.getFounding(.02);
         assertEquals("the city's name survived", readBack.getCityName(), "Arden");
         assertEquals("...its money, all five of its names", readBack.getCurrency(), arden.getCurrency());
@@ -3140,7 +3146,7 @@ public class SaveFileCheck {
                 .parseString(Files.readString(buses.getGameFiles().saveFile(1))).getAsJsonObject();
         assertTrue("fixture: the save carries the bill and the commute by name",
                 unbilled.has("transitBill") && unbilled.has("captiveShare") && unbilled.has("fuelPerJourney")
-                        && unbilled.has("transitFareDial") && unbilled.has("transitFares")
+                        && unbilled.has("appliedFare") && unbilled.has("transitFares")
                         && unbilled.get("saveFormat").getAsInt() == GameVersion.SAVE_FORMAT);
         unbilled.remove("transitBill");
         unbilled.remove("captiveShare");
@@ -4237,12 +4243,12 @@ public class SaveFileCheck {
         var gson = new com.google.gson.Gson();
         var json = com.google.gson.JsonParser.parseString(Files.readString(current.saveFile(10))).getAsJsonObject();
         var fare = json.remove("transitFares");
-        var dial = json.remove("transitFareDial");
+        var dial = json.remove("appliedFare");
         assertTrue("fare save wrote the paid receipts and applied fare exactly",
                 fare != null && dial != null && paid > 0 && chargedDial > 0
                         && Double.compare(fare.getAsDouble(), paid) == 0 && Double.compare(dial.getAsDouble(), chargedDial) == 0);
 
-        // Shipped format 68 had the free policy, but lacked the applied fare and these completed flows.
+        // The format-68 build used here had the free policy and lacked the applied fare and these completed flows.
         json.addProperty("saveFormat", 68);
         String version = "0.9.336";
         json.addProperty("gameVersion", version);
@@ -5330,6 +5336,7 @@ public class SaveFileCheck {
             named("the purchase harness counts field-site rebuilds, and the load rebuilds again after restoring landmass links", "landManager.unlinkedSiteRefreshes");
             named("the purchase harness counts hydro-site recounts, and the load recounts the restored land in one pass", "landManager.hydro.recounts");
             named("the reserve's price, struck again as a reserve is set (Game.setFarmlandReserve())", "economyManager.zoning.farmlandShare");
+            named("the money a screen's presses were drawn in: a loaded city is drawn afresh, nothing pressed before the load (REV-CUR1 delta 3, A)", "moneyEpoch");
         }
 
         /** The founding constants a load divides by the unit (seedConstants()) where the reform multiplied the live city's by its scale: a rounding step apart in a reformed city, at any month. */

@@ -5811,7 +5811,7 @@ final class PeopleScreen {
 
     /** One scale across tiers. A year's average wages is halfway to the deepest shade, on either side of zero. */
     private double worthShade(double dollars) {
-        double scale = Math.max(1, 12 * toDollars(ui.game.getHouseholds().getAverageWage()));
+        double scale = Math.max(toDollars(Money.foldAt(.001)), 12 * toDollars(ui.game.getHouseholds().getAverageWage()));
         return dollars / (Math.abs(dollars) + scale);
     }
 

@@ -1473,7 +1473,7 @@ final class ConstructionScreen {
                         + "The site's other work stays with the city's crews. %sIt cannot be taken back.",
                         card.pace(), g.getBuildingManager().getControl().isRushed(key) ? "Its overtime stops. " : ""),
                 lines, "Hand it over", () -> {
-                    String why = g.handSiteAbroad(key);
+                    String why = g.handSiteAbroad(Kept.gesture(), key);   // in the money of its gesture (REV-CUR1 delta 7, Game.Gated)
                     if (why != null) refused(why);
                     draw();
                 });
@@ -1519,7 +1519,7 @@ final class ConstructionScreen {
         ui.confirm(String.format("Demolish %,d %s?", n, t.getName()),
                 "They close as the month starts. This cannot be undone.",
                 lines, "Demolish " + n, () -> {
-                    if (!g.demolish(t, n)) refused(g.getLastHandRefusal());
+                    if (!g.demolish(Kept.gesture(), t, n)) refused(g.getLastHandRefusal());
                     pick = null;
                     count = 1;
                     draw();
@@ -1539,7 +1539,7 @@ final class ConstructionScreen {
                 "A compulsory purchase at market value and the business loss, then the demolition. "
                 + "This cannot be undone.",
                 lines, "Buy out and demolish " + n, () -> {
-                    if (!g.buyOutAndDemolish(t, n)) refused(g.getLastHandRefusal());
+                    if (!g.buyOutAndDemolish(Kept.gesture(), t, n)) refused(g.getLastHandRefusal());
                     pick = null;
                     count = 1;
                     draw();
@@ -1560,7 +1560,7 @@ final class ConstructionScreen {
         ui.confirm(String.format("Restart %,d %s?", shell.buildings, shell.building),
                 "Back on site for its remaining work at today's quote, paid now as any order is.",
                 lines, "Restart", () -> {
-                    if (!g.restartShell(shell.templateId)) refused(g.getLastHandRefusal());
+                    if (!g.restartShell(Kept.gesture(), shell.templateId)) refused(g.getLastHandRefusal());
                     draw();
                 });
     }
@@ -1576,7 +1576,7 @@ final class ConstructionScreen {
         ui.confirm(String.format("Demolish the shell of %,d %s?", shell.buildings, shell.building),
                 "Its work is lost; its material and its ground come back when the demolition is done.",
                 lines, "Demolish it", () -> {
-                    if (!g.demolishShell(shell.templateId)) refused(g.getLastHandRefusal());
+                    if (!g.demolishShell(Kept.gesture(), shell.templateId)) refused(g.getLastHandRefusal());
                     pick = null;
                     draw();
                 });

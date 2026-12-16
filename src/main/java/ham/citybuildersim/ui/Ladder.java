@@ -102,6 +102,9 @@ public final class Ladder {
     private String resting;
     private Slider control;
 
+    /** The money it was drawn in (Kept.epoch()): a move is handed on in it only. */
+    private final int drawnIn = Kept.epoch();
+
     private Ladder(Grid grid, DoubleFunction<String> reads) {
         this.min = grid.min();
         this.max = grid.max();
@@ -253,7 +256,20 @@ public final class Ladder {
 
         // Added once, and it reads the ladder and the reading of the latest build: what the first build
         // captured is last month's. The ladder's own sets at a draw are not the player's, and say nothing.
+        // The money the hand took the thumb in (REV-CUR1 delta 4, 6): a page drawn while it is held - Space pressed mid-drag runs the clock - hands
+        // the release to the latest ladder, drawn in the new money, while the thumb stands where the old money put it; the press says which.
+        // The mouse's press and each key's are kept apart, each ended by its own release (Kept, THE PRESS; delta 5, 6): an arrow let go
+        // mid-drag, its press taken by the clock's speed, ends nothing of the drag's.
+        Kept.armed(bar);
         if (Kept.isNew(bar)) {
+            // The hand's gesture is the primary button's (REV-CUR1 delta 6, 1): another button pressed, alone or mid-drag, moves no thumb and
+            // commits nothing; its release is not the drag's.
+            bar.addEventFilter(javafx.scene.input.MouseEvent.ANY, e -> {
+                javafx.event.EventType<? extends javafx.scene.input.MouseEvent> t = e.getEventType();
+                if (t == javafx.scene.input.MouseEvent.MOUSE_DRAGGED ? !e.isPrimaryButtonDown()
+                        : (t == javafx.scene.input.MouseEvent.MOUSE_PRESSED || t == javafx.scene.input.MouseEvent.MOUSE_RELEASED
+                                || t == javafx.scene.input.MouseEvent.MOUSE_CLICKED) && e.getButton() != javafx.scene.input.MouseButton.PRIMARY) e.consume();
+            });
             bar.valueProperty().addListener((o, was, now) -> {
                 if (Kept.drawing()) return;
                 Ladder l = (Ladder) bar.getProperties().get(LADDER);
@@ -262,9 +278,17 @@ public final class Ladder {
                 if (l.track != null) l.track.accept(v);
             });
         }
-        Runnable commit = () -> hand(bar.getValue());
-        Kept.give(bar.onMouseReleasedProperty(), e -> commit.run());
-        bar.setOnKeyReleased(e -> commit.run());
+        java.util.function.IntConsumer commit = in -> {
+            if (!Kept.current(in)) {   // taken in the old money: let go, told, the thumb back where the new money draws it
+                settle(bar, min, max, at);
+                read(reading, at, off);
+                return;
+            }
+            hand(bar.getValue(), in);
+        };
+        Kept.give(bar.onMouseReleasedProperty(), e -> commit.accept(Kept.pressedIn(bar, drawnIn)));
+        // A key's release hands on only the move its own press made here.
+        bar.setOnKeyReleased(e -> { Integer in = Kept.released(bar); if (in != null) commit.accept(Math.min(in, drawnIn)); });
 
         double tolerance = step * 1e-9;
         boolean canStep = !greyed && step > 0;
@@ -497,8 +521,13 @@ public final class Ladder {
      * every move to a staged dial (back at the city's value it unstages), a
      * move off the current value to an at-once one.
      */
-    private void hand(double value) {
+    private void hand(double value) { hand(value, Kept.pressedIn(drawnIn)); }
+
+    /** ...the move taken in the money's `in`: a drag or a step drawn before a reform, or pressed before one, and let go after it holds the old
+     *  money: let go, and the inbox says so (REV-CUR1 delta 3, A; delta 5). */
+    private void hand(double value, int in) {
         if (greyed) return;
+        if (!Kept.current(in)) return;
         double v = bounded(snapped(value, min, step));
         if (stage != null) stage.accept(v);
         else if (moved(v, current, step)) apply.accept(v);
@@ -526,7 +555,8 @@ public final class Ladder {
                 + " -fx-background-color: " + (live ? Palette.CONTROL : Palette.PANEL) + ";"
                 + " -fx-text-fill: " + (live ? Palette.TEXT_HEAD : Palette.TEXT_SPENT) + ";"
                 + (live ? " -fx-cursor: hand;" : ""));
-        Kept.give(button.onActionProperty(), e -> go.run());
+        Kept.armed(button);
+        Kept.give(button.onActionProperty(), e -> Kept.letGo(button, go));   // its move as its press took it (Kept, THE PRESS)
         return button;
     }
 }

@@ -5131,7 +5131,7 @@ final class SectorScreen {
             MoneyText refused = key.equals(fitRefusedKey) && fitRefusedMonth == month ? fitRefused : null;
             return Kept.scope("fit:" + piece.getId(), () -> {
                 HBox pill = doorPill("Fit " + piece.getName() + (Double.isFinite(cost) ? " - " + unitPrice(cost) : ""), Icons.BUILD, Palette.BUILDING, () -> {
-                    MoneyText why = ui.game.fitForCityWords(t, piece.getId());
+                    MoneyText why = ui.game.fitForCityWords(Kept.gesture(), t, piece.getId());
                     fitRefusedKey = why == null ? null : key;
                     fitRefused = why;
                     fitRefusedUnit = ui.game.getDenomination().getUnit();

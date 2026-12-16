@@ -1,4 +1,4 @@
-# PolicyScreen.java - 8,061 lines · 472 methods · 156 constants · interface
+# PolicyScreen.java - 8,130 lines · 481 methods · 156 constants · interface
 
 `ham/citybuildersim/ui/PolicyScreen.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
@@ -49,244 +49,244 @@
 > applyFoot(), which is why they stay here. Every dial is drawn
 > by one class, Ladder (0.7.6).
 
-**Uses:** [Palette](Palette.md) (617), [Kept](Kept.md) (384), [ForeignAccounts](ForeignAccounts.md) (220), [TaxPolicy](TaxPolicy.md) (173), [Icons](Icons.md) (136), [PolicyPreview](PolicyPreview.md) (94), [Ladder](Ladder.md) (69), [DebtManager](DebtManager.md) (67), [FloorView](FloorView.md) (55), [PromisesFlow](PromisesFlow.md) (46), [Money](Money.md) (39), [CityNeeds](CityNeeds.md) (33), [BankRules](BankRules.md) (27), [LabourMarket](LabourMarket.md) (26), [Currency](Currency.md) (26), [Education](Education.md) (25), [EducationType](EducationType.md) (24), [Sector](Sector.md) (24), [EconomyManager](EconomyManager.md) (20), [ZoningScreen](ZoningScreen.md) (19), [WageBand](WageBand.md) (19), [HouseholdBalance](HouseholdBalance.md) (13), [Pieces](Pieces.md) (12), [CreditRules](CreditRules.md) (12), [TimeChart](TimeChart.md) (12), [ResearchScreen](ResearchScreen.md) (11), [DecisionLog](DecisionLog.md) (11), [CareType](CareType.md) (10), [Formats](Formats.md) (9), [HouseholdAccounts](HouseholdAccounts.md) (9)... and 42 more
+**Uses:** [Palette](Palette.md) (617), [Kept](Kept.md) (389), [ForeignAccounts](ForeignAccounts.md) (224), [TaxPolicy](TaxPolicy.md) (173), [Icons](Icons.md) (136), [PolicyPreview](PolicyPreview.md) (94), [Ladder](Ladder.md) (69), [DebtManager](DebtManager.md) (67), [FloorView](FloorView.md) (55), [PromisesFlow](PromisesFlow.md) (46), [Money](Money.md) (39), [CityNeeds](CityNeeds.md) (33), [BankRules](BankRules.md) (27), [LabourMarket](LabourMarket.md) (26), [Currency](Currency.md) (26), [Education](Education.md) (25), [EducationType](EducationType.md) (24), [Sector](Sector.md) (24), [EconomyManager](EconomyManager.md) (20), [ZoningScreen](ZoningScreen.md) (19), [WageBand](WageBand.md) (19), [HouseholdBalance](HouseholdBalance.md) (13), [Pieces](Pieces.md) (12), [CreditRules](CreditRules.md) (12), [TimeChart](TimeChart.md) (12), [ResearchScreen](ResearchScreen.md) (11), [DecisionLog](DecisionLog.md) (11), [CareType](CareType.md) (10), [Formats](Formats.md) (9), [HouseholdAccounts](HouseholdAccounts.md) (9)... and 44 more
 
-**Used by (29):** [AlertsScreen](AlertsScreen.md), [BooksBench](BooksBench.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [CreditRulesPane](CreditRulesPane.md), [FinancesScreen](FinancesScreen.md), [FirstHourBench](FirstHourBench.md), [FoundingScreen](FoundingScreen.md), [Frame](Frame.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HoldingsRulesPane](HoldingsRulesPane.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [MoneyBench](MoneyBench.md), [OpeningBench](OpeningBench.md), [OpeningPolicies](OpeningPolicies.md), [PagePictures](PagePictures.md), [PanelBench](PanelBench.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [PolicyBench](PolicyBench.md), [ResearchScreen](ResearchScreen.md), [SchoolingProbe](SchoolingProbe.md), [SummaryScreen](SummaryScreen.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [ZoningScreen](ZoningScreen.md)
+**Used by (30):** [AlertsScreen](AlertsScreen.md), [BooksBench](BooksBench.md), [BorrowBench](BorrowBench.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [CreditRulesPane](CreditRulesPane.md), [FinancesScreen](FinancesScreen.md), [FirstHourBench](FirstHourBench.md), [FoundingScreen](FoundingScreen.md), [Frame](Frame.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HoldingsRulesPane](HoldingsRulesPane.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [MoneyBench](MoneyBench.md), [OpeningBench](OpeningBench.md), [OpeningPolicies](OpeningPolicies.md), [PagePictures](PagePictures.md), [PanelBench](PanelBench.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [PolicyBench](PolicyBench.md), [ResearchScreen](ResearchScreen.md), [SchoolingProbe](SchoolingProbe.md), [SummaryScreen](SummaryScreen.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [ZoningScreen](ZoningScreen.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 114 | POLICY (0.7.36; redrawn by UX23): THE FRAME |
-| 562 | · the four figures |
-| 645 | THE STAGED SET. |
-| 758 | THE LADDER |
-| 857 | · a sector's own rate (TXS1) |
-| 909 | · the staged set, through a copy |
-| 1037 | · the tray |
-| 1121 | · a dial that keeps its own Apply |
-| 1186 | · the screen's own pieces |
-| 1437 | THE HUB (UX23, mockup 1; 0.7.36's four area cards and WHAT IS BITING until then) |
-| 1501 | · · food: who ate less than a basket |
-| 1512 | · · pensions: seniors a pension does not feed |
-| 1524 | · · research: nobody at it |
-| 1534 | · · the wage floor |
-| 1545 | · · who is shut out: ONE row |
-| 1560 | · · tuition |
-| 1579 | · · the pension is mostly general revenue |
-| 1587 | · · subsidies |
-| 1597 | · · the rule and trust: ONE row |
-| 1616 | · · the peg and the gold (XR2, the study's alerts) |
-| 1638 | · · the money itself |
-| 1646 | · · at the stops |
-| 1661 | · · zoning (FW8) |
-| 2003 | CREDIT (UX23, mockup 5): where the bank stands and the rule that binds it; each bank rule on a track (the law's knob,... |
-| 2164 | · an area card (Zoning's and Research's own, no longer on the hub) |
-| 2212 | · what is biting |
-| 2243 | · · the wage floor |
-| 2258 | · · who is shut out |
-| 2269 | · · tuition |
-| 2291 | · · pensions |
-| 2300 | · · subsidies |
-| 2314 | · · the price of money |
-| 2333 | · · trust in the bank (0.7.45) |
-| 2345 | · · the peg (XR2, the study's alerts) |
-| 2375 | · · the money itself |
-| 2383 | · · at the stops |
-| 2404 | · · zoning (FW8) |
-| 2426 | TAXES (0.7.36; THE FOUR TAXES until then) |
-| 2462 | · THE PAGE: Policy › Taxes (UX23) |
-| 2973 | · FUEL (0.7.103) |
-| 3034 | · PORT DUES (FR4) |
-| 3121 | · PROFIT, SALES, WAGE, PROPERTY |
-| 3347 | · WHO PAYS (UX23) |
-| 3355 | · DOCKED BESIDE THE PANEL (UX23, slice 18; mockups 3 and 6) |
-| 3736 | WAGES - the floor |
-| 3910 | THE LINE (UX23): one scale with its zones, its marks and a knob, drawn for Wages' floor and for each of Credit's bank... |
-| 4165 | WAGES, redrawn for the panel (UX23, mockup 4), top to bottom: who the floor reaches first; the floor as a knob on one... |
-| 4286 | · the floor's figures and their dates (WGB1, REV-WGB1) |
-| 4629 | MONEY - the policy rate (its words and ladders; The dials draw it) |
-| 4803 | · HOW STRICT (0.7.52): the dial beside the target - DebtManager's HOW STRICT |
-| 4952 | · THE ANCHOR AND THE CURRENCY'S LEVEL (0.7.45) |
-| 5048 | MONEY - the currency (XR2, 2026-10-22) |
-| 5203 | · the pieces the currency page is built from |
-| 5308 | · HOW THE D$ IS SET |
-| 5494 | · THE PEG |
-| 5729 | · THE BAND |
-| 5825 | · THE GOLD STANDARD |
-| 6015 | · WHO BUYS AT THE STRONG EDGE |
-| 6069 | · WHAT THE DIAL AIMS AT |
-| 6192 | · THE DIAL UNDER A PEG |
-| 6273 | · BUY OR SELL THE D$ |
-| 6309 | MONEY - the currency reform |
-| 6352 | PROMISES, redrawn for the panel (UX23, mockups 6 and 19) |
-| 6712 | PROMISES - the pension |
-| 6919 | PROMISES - the out of work and the students (2026-09-11) |
-| 6973 | PROMISES - food (0.7.45; the UI spec's 2.3 and D6) |
-| 7192 | PROMISES - the clinic's price, and a premium (2026-09-19) |
-| 7390 | PROMISES - the schools: the price of a place, who pays it, and the |
-| 7934 | PROMISES - the standing subsidies |
+| 113 | POLICY (0.7.36; redrawn by UX23): THE FRAME |
+| 561 | · the four figures |
+| 644 | THE STAGED SET. |
+| 796 | THE LADDER |
+| 895 | · a sector's own rate (TXS1) |
+| 947 | · the staged set, through a copy |
+| 1075 | · the tray |
+| 1160 | · a dial that keeps its own Apply |
+| 1226 | · the screen's own pieces |
+| 1477 | THE HUB (UX23, mockup 1; 0.7.36's four area cards and WHAT IS BITING until then) |
+| 1541 | · · food: who ate less than a basket |
+| 1552 | · · pensions: seniors a pension does not feed |
+| 1564 | · · research: nobody at it |
+| 1574 | · · the wage floor |
+| 1585 | · · who is shut out: ONE row |
+| 1600 | · · tuition |
+| 1619 | · · the pension is mostly general revenue |
+| 1627 | · · subsidies |
+| 1637 | · · the rule and trust: ONE row |
+| 1656 | · · the peg and the gold (XR2, the study's alerts) |
+| 1678 | · · the money itself |
+| 1686 | · · at the stops |
+| 1701 | · · zoning (FW8) |
+| 2043 | CREDIT (UX23, mockup 5): where the bank stands and the rule that binds it; each bank rule on a track (the law's knob,... |
+| 2204 | · an area card (Zoning's and Research's own, no longer on the hub) |
+| 2252 | · what is biting |
+| 2283 | · · the wage floor |
+| 2298 | · · who is shut out |
+| 2309 | · · tuition |
+| 2331 | · · pensions |
+| 2340 | · · subsidies |
+| 2354 | · · the price of money |
+| 2373 | · · trust in the bank (0.7.45) |
+| 2385 | · · the peg (XR2, the study's alerts) |
+| 2415 | · · the money itself |
+| 2423 | · · at the stops |
+| 2444 | · · zoning (FW8) |
+| 2466 | TAXES (0.7.36; THE FOUR TAXES until then) |
+| 2502 | · THE PAGE: Policy › Taxes (UX23) |
+| 3013 | · FUEL (0.7.103) |
+| 3074 | · PORT DUES (FR4) |
+| 3161 | · PROFIT, SALES, WAGE, PROPERTY |
+| 3387 | · WHO PAYS (UX23) |
+| 3395 | · DOCKED BESIDE THE PANEL (UX23, slice 18; mockups 3 and 6) |
+| 3776 | WAGES - the floor |
+| 3950 | THE LINE (UX23): one scale with its zones, its marks and a knob, drawn for Wages' floor and for each of Credit's bank... |
+| 4205 | WAGES, redrawn for the panel (UX23, mockup 4), top to bottom: who the floor reaches first; the floor as a knob on one... |
+| 4326 | · the floor's figures and their dates (WGB1, REV-WGB1) |
+| 4669 | MONEY - the policy rate (its words and ladders; The dials draw it) |
+| 4843 | · HOW STRICT (0.7.52): the dial beside the target - DebtManager's HOW STRICT |
+| 4992 | · THE ANCHOR AND THE CURRENCY'S LEVEL (0.7.45) |
+| 5088 | MONEY - the currency (XR2, 2026-10-22) |
+| 5264 | · the pieces the currency page is built from |
+| 5373 | · HOW THE D$ IS SET |
+| 5562 | · THE PEG |
+| 5797 | · THE BAND |
+| 5893 | · THE GOLD STANDARD |
+| 6084 | · WHO BUYS AT THE STRONG EDGE |
+| 6138 | · WHAT THE DIAL AIMS AT |
+| 6261 | · THE DIAL UNDER A PEG |
+| 6342 | · BUY OR SELL THE D$ |
+| 6378 | MONEY - the currency reform |
+| 6421 | PROMISES, redrawn for the panel (UX23, mockups 6 and 19) |
+| 6781 | PROMISES - the pension |
+| 6988 | PROMISES - the out of work and the students (2026-09-11) |
+| 7042 | PROMISES - food (0.7.45; the UI spec's 2.3 and D6) |
+| 7261 | PROMISES - the clinic's price, and a premium (2026-09-19) |
+| 7459 | PROMISES - the schools: the price of a place, who pays it, and the |
+| 8003 | PROMISES - the standing subsidies |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 137 | `PolicyScreen.TAXES` | `"Taxes", WAGES = "Wages", CREDIT = "Credit", PROMISES = "Promises", RESEARCH ...` | The areas, by what kind of lever each is - Jerus picked the grouping: the taxes, the wage floor, the bank's rules (UX23's Credit, which took Money's Bank rules page), the promises and what the city's researchers have ... |
-| 141 | `PolicyScreen.AREAS` | `{ TAXES, WAGES, CREDIT, PROMISES, RESEARCH }` | Policy ends with these five areas, in this order: the hub's tiles and the head's chips. |
-| 144 | `PolicyScreen.AREA_ICONS` | `{ Icons.COIN, Icons.STAFF, Icons.SAFE, Icons.POPULATION, Icons.FLASK }` | ...and each one's icon: the coin, the staff, the safe, the people, the flask. |
-| 152 | `PolicyScreen.OLD_DOORS` | `{ MONEY }` | The area that stays reachable only by its old doors, open(MONEY, page): Money's rate and reform landed on The dials with UX22, so their names open there (onTheDials); its one page left is the currency's anchor - the p... |
-| 195 | `PolicyScreen.POLICY_HOME` | `"Taxes"` | The Taxes area's first page, its one page (UX23): where a door to the taxes lands, and the page the shell resets to. |
-| 203 | `PolicyScreen.POLICY_TAX_PAGES` | `{ POLICY_HOME, "Who pays", "Fuel duty", "Port dues", "Capital gains" }` | Taxes' pages (UX23): the one page, Policy > Taxes, and the four it opens from its rows and its take: who pays (the four taxes on one list, by a switch), the fuel duty, the port dues and the capital gains. |
-| 205 | `PolicyScreen.FLOOR_PAGE` | `"The floor"` | Wages' page (UX23): the floor, redrawn for the panel. |
-| 220 | `PolicyScreen.POLICY_WAGE_PAGES` | `{ FLOOR_PAGE }` |  |
-| 222 | `PolicyScreen.CURRENCY_PAGE` | `"The currency"` | Money's middle page (XR2): how the D$ is held - its regime, the peg or the band, who pays at the strong edge, what the dial aims at. |
-| 224 | `PolicyScreen.POLICY_MONEY_PAGES` | `{ CURRENCY_PAGE }` | Money's one page left (UX23 after UX22): the policy rate and the currency reform are set on The dials, and open() sends their names there (onTheDials). |
-| 226 | `PolicyScreen.RATE_PAGE` | `"The policy rate", REFORM_PAGE = "Currency reform"` | The names of Money's two pages that left for The dials: their old doors land on its rows. |
-| 228 | `PolicyScreen.BANK_RULES_PAGE` | `"Bank rules"` | Credit's page (UX23): the bank's rules, the central bank's rules for its holdings and the rules for lending to households, moved from Money's Bank rules page; a later slice redraws it. |
-| 229 | `PolicyScreen.POLICY_CREDIT_PAGES` | `{ BANK_RULES_PAGE }` |  |
-| 231 | `PolicyScreen.PROMISES_HOME` | `"Promises"` | Promises (UX23): the one page, Policy > Promises, a list by whom and the flow of its money; the six sub-pages are today's six pages, each opened from a row (or a node of the flow). |
-| 232 | `PolicyScreen.POLICY_PROMISE_PAGES` | `{ PROMISES_HOME, "Pensions", "Out of work", "Food", "Health", "Schools", "Sub...` |  |
-| 235 | `PolicyScreen.TAX_ICONS` | `{ Icons.COIN, Icons.POPULATION, Icons.ofTax("fuel"), Icons.ofTax("port"), Ico...` | Each page's icon on its tab, in the pages' order (the crane for the port dues, FR4). |
-| 237 | `PolicyScreen.WAGE_ICONS` | `{ Icons.STAFF }` | ...Wages' floor (the qualification ladder moved to Services > Education > After school, UX20). |
-| 239 | `PolicyScreen.MONEY_ICONS` | `{ Icons.EXCHANGE }` | ...Money's one page: the two arrows for the currency (XR2). |
-| 241 | `PolicyScreen.CREDIT_ICONS` | `{ Icons.BANK }` | ...Credit's one page: the bank. |
-| 243 | `PolicyScreen.PROMISE_ICONS` | `{ Icons.POPULATION, Icons.CANE, Icons.STAFF, Icons.FOOD, Icons.HEALTH, Icons....` | ...and the promises': the people for the list, the cane, the briefcase, food, health, the schoolhouse and the sector icon for the subsidies (the page's own list, then each row's). |
-| 252 | `PolicyScreen.FRAME_CHROME` | `200` | How much of the stage the fixed frame takes above the page's scroller - the head, the tabs and the four figures - until it is laid out and its own height read. |
-| 255 | `PolicyScreen.STAGE_REST` | `36` | What the menu spends around the frame and the page: its padding over and under them and the gap between, and four pixels of slack (BankScreen's, for the same frame). |
-| 258 | `PolicyScreen.TRAY_CHROME` | `90` | How tall the staged tray is taken to be until it is laid out. |
-| 261 | `PolicyScreen.PAGE_LEAST` | `100` | The least height the page keeps over the tray, a few lines: at the smallest window, 1280 x 720, a tray of many changes needs the rest, with its fold open in the panel or stacked laid wide (REV-TXS1-B: at 220 px Apply ... |
-| 298 | `PolicyScreen.SCREEN` | `"showPolicyMenu"` | The window's name for this tab while it is on show (UserInterface.currentScreen). |
-| 511 | `PolicyScreen.BOUND_TO_FRAME` | `"policy.frame", BOUND_TO_SCROLLER = "policy.scroller", TRAY_NODE = "policy.tr...` | The keys in a kept scroller's properties for the frame its height is bound to, the tray on show and its height, and in a kept page's for the scroller its width is bound to (frameOver()). |
-| 515 | `PolicyScreen.NO_TRAY` | `new Object()` | Stands in the scroller's properties for "no tray" (a properties map takes no null). |
-| 518 | `PolicyScreen.LEAD_INFO` | `"Every number the city sets for itself, and what each one is doing this month...` | The tab's (i): the landing's lead, and the banner's line that every dial is a proposal (P1). |
-| 737 | `PolicyScreen.INCOME_TAXES` | `{ "profit", "sales", "wage" }` | The three income taxes' names in their keys, profit · sales · wage. |
-| 784 | `PolicyScreen.STEP_INCOME` | `.0025` | A quarter of a point - every rate that moves off the income tax. |
-| 787 | `PolicyScreen.STEP_PROPERTY` | `.0005` | A twentieth of a point - property, where a quarter is a quarter of the tax. |
-| 790 | `PolicyScreen.EVERY_TAX` | `"income"` | The staged key of "Every tax at once" on the Everything page - the one city rate's key, which is what that rate became in 0.7.4. |
-| 1010 | `PolicyScreen.BUDGET_INFO` | `"Last month's surplus or deficit, and what it would be with this change: ever...` | THE BUDGET's (i). |
-| 1019 | `PolicyScreen.SUBSIDY` | `"subsidy:"` |  |
-| 1040 | `PolicyScreen.TRAY_INFO` | `"Everything staged on this page, applied together by one press.THE BUDGET is ...` | P20, the tray's (i). |
-| 1373 | `PolicyScreen.SPLIT_OF` | `"policy.split"` | The key in a node's properties for the box and share its width is bound to (split()). |
-| 1454 | `PolicyScreen.BANK` | `"Bank", BUILD = "Build"` | The doors that are not Policy's: the central bank's dials (Bank › Central bank › The dials), and a category of Build. |
-| 1480 | `PolicyScreen.DIALS_WORDS` | `"The dials · Bank"` | The rule's and trust's one row's button: the central bank's page, said to be another tab in its words. |
-| 1817 | `PolicyScreen.MOVED_RATE` | `new Door(BANK, CentralDials.RATE), MOVED_ZONING = new Door(ZONING, ZoningScre...` | The hub's two links for the line that says where Money and Zoning went: The dials on Bank (UX22), and the Land office's Zoning (UX21; open() sends Zoning's names there). |
-| 1959 | `PolicyScreen.RECENT_DECISIONS` | `3` | How many of the latest decisions the hub lists. |
-| 2010 | `PolicyScreen.ON_THE_BANK` | `{ BankRules.Dial.CAPITAL_MINIMUM, BankRules.Dial.COUNTERCYCLICAL, BankRules.D...` | The bank rules drawn on a track, in the order the page shows them: the bank's own (LE1's large-exposure limit among them: the most one borrower group may owe against the bank's capital), then the window's (the page's ... |
-| 2012 | `PolicyScreen.THE_WINDOW` | `{ BankRules.Dial.WINDOW_SPREAD, BankRules.Dial.WINDOW_LIMIT }` |  |
-| 2014 | `PolicyScreen.ON_BORROWERS` | `{ BankRules.Dial.MORTGAGE_DTI, BankRules.Dial.MORTGAGE_LTC, BankRules.Dial.BU...` | ...and the rules that bear on borrowers, which are BankRules' too: the mortgage's debt to income and loan to cost, and business credit. |
-| 2017 | `PolicyScreen.TICK_BANK` | `Palette.GOOD, TICK_TARGET = Palette.TEXT_MUTED` | The colours of a track's ticks: the bank today, and its own target. |
-| 2144 | `PolicyScreen.NOTHING_BINDING_INFO` | `"Nothing is binding.Every lever has room to move, no sector is shut " + "out ...` | P2: what the hub says when nothing is binding. |
-| 2177 | `PolicyScreen.TAX_RAMP` | `{ Palette.MONEY_DARK, Palette.MONEY, Palette.MONEY_LIGHT, Palette.RAMP_REST }` | The money ramp the four taxes are drawn in, profit to property (the spec's 3.1): darker to lighter, then the rest. |
-| 2186 | `PolicyScreen.TAX_NAMES` | `{ "Profit", "Sales", "Wage", "Property" }` | The four taxes by name, profit to property: their cards, the bar's parts and their pages. |
-| 2449 | `PolicyScreen.CAVEAT` | `"Nothing here knows that the new rate changes what anybody does next month - ...` | What every preview on the tab owes the player, in one sentence (P21, the one every preview ended with until 0.7.36): behind each card's (i), once. |
-| 2453 | `PolicyScreen.CAVEAT_LINE` | `"Struck on this month's books; behaviour is not projected."` | The caveat's line on a card. |
-| 2465 | `PolicyScreen.WHO_PAYS_PAGE` | `"Who pays", FUEL_PAGE = "Fuel duty", GAINS_PAGE = "Capital gains"` | The Taxes area's sub-pages, each a door from the page: who pays, the fuel duty and the capital gains (the port dues' is PORT_DUES_PAGE). |
-| 2468 | `PolicyScreen.TOGETHER` | `"taxes:together"` | What is kept open on Taxes while the game runs (openLines): the optional single-rate control under All three. |
-| 2471 | `PolicyScreen.TAX_ROW_OF` | `"policy.tax.row", TAX_ROW_OPEN = "policy.tax.row.open", TAX_ROW_WORDS = "poli...` | The bench reads the tax, open mark, words, reading and door to Who pays. |
-| 2475 | `PolicyScreen.TOGETHER_ROW` | `"together"` | The together row's name in those properties and in the bench. |
-| 2478 | `PolicyScreen.MIN_BAR_SHARE` | `.02` | The smallest share of its scale a bar is drawn at: a part under it would be a stub the eye takes for a fault, so it is not drawn and its figure says what it is. |
-| 2481 | `PolicyScreen.PANEL_DIAL` | `400` | How wide a dial is drawn in the panel, its effects stacked under it (the panel is Frame.PANEL_WIDTH wide, less the frame's room and a card's). |
-| 2609 | `PolicyScreen.OTHER_TAXES` | `"taxes:other", OTHER_LABEL = "Fuel duty, port dues, capital gains and farmland"` | Which other taxes and which rate estimates the player left open. |
-| 2612 | `PolicyScreen.TAX_DIAL` | `252, TAX_DOOR = 90` | Width of the rate control and of its link, so all four tracks line up. |
-| 2615 | `PolicyScreen.PAYER_DIAL` | `282` | One row in the narrower dock. |
-| 2969 | `PolicyScreen.EVERY_TAX_INFO` | `"The plus and minus buttons on All three change each rate by one step." + "Us...` | P5: every tax at once, its (i). |
-| 2976 | `PolicyScreen.FUEL_DUTY` | `"fuelDuty"` | The staged key of the fuel duty dial (0.7.103, batch P4; Jerus's A7). |
-| 2979 | `PolicyScreen.FUEL_DUTY_STEPS` | `100` | The number of steps across the fuel duty's range. |
-| 2982 | `PolicyScreen.FUEL_INFO` | `"A duty a litre on the petrol the drivers buy at the pump, paid to the treasu...` | The fuel duty's (i). |
-| 2989 | `PolicyScreen.FUEL_CAVEAT` | `"Struck on last month's litres at the pump: the owners who would take the bus...` | The fuel duty's caveat, whole. |
-| 3037 | `PolicyScreen.PORT_DUES_PAGE` | `"Port dues"` | The Taxes area's page of the port dues dial (FR4; the dial and its collection are FR3's, TaxPolicy.getPortDues() and sectors.PortDivision). |
-| 3040 | `PolicyScreen.PORT_DUES` | `"portDues"` | The staged key of the port dues dial (FR4). |
-| 3043 | `PolicyScreen.PORT_DUES_STEP` | `TaxPolicy.MAX_PORT_DUES / 40` | One step of the port dues' ladder: a fortieth of the dial's top, so the default (1) and the top are both on a step. |
-| 3057 | `PolicyScreen.PORT_DUES_CAVEAT` | `"Struck on last month's tonnes across the berths.The handling charge carries ...` | The port dues' caveat, whole. |
-| 3123 | `PolicyScreen.PROFIT_INFO` | `"Sectors pay tax on profits.A sector that makes a loss pays no profit tax, " ...` |  |
-| 3126 | `PolicyScreen.SALES_INFO` | `"Sectors charge sales tax on what they sell and deduct the tax they paid on p...` |  |
-| 3129 | `PolicyScreen.WAGE_INFO` | `"Employers deduct wage tax from pay.Jobs are grouped into pay bands by the ed...` |  |
-| 3131 | `PolicyScreen.PROPERTY_INFO` | `"Owners pay annual property tax on the assessed value of land and buildings "...` |  |
-| 3134 | `PolicyScreen.PROPERTY_STEP_INFO` | `"One step is 0.05 percentage points.The other taxes use 0.25 points." + "Rais...` |  |
-| 3137 | `PolicyScreen.REFUND_INFO` | `"The city refunds the difference when tax credits on purchases exceed tax on ...` |  |
-| 3140 | `PolicyScreen.ROLL_INFO` | `"City power and water plants are exempt.Higher land prices can raise assessme...` |  |
-| 3143 | `PolicyScreen.SALES_SCALED` | `"For a sector with a positive current rate, the estimate scales last month’s ...` |  |
-| 3148 | `PolicyScreen.BASE_INFO` | `"The city rate is the base rate for this tax.Sectors and pay bands keep " + "...` |  |
-| 3166 | `PolicyScreen.OFFSET_INFO` | `"The dial shows the rate paid.The city keeps the difference in percentage poi...` | P9, the offsets' note. |
-| 3237 | `PolicyScreen.BANK_INFO` | `"The commercial bank pays profit tax at Retail’s rate.Set it under Retail." +...` | The bank's line (B5, D12). |
-| 3361 | `PolicyScreen.WHO_DOCK` | `"policy-who-pays", PROMISE_DOCK = "policy-promise-"` | The dock's page keys (PageDock.show: the Kept scopes of its cards are keyed by it): Who pays', and a promise's by its name. |
-| 3364 | `PolicyScreen.DOCK_DIAL` | `PageDock.WIDTH - 72` | The dock's usable width for a dial: the dock less a card's padding and the room beside it (PANEL_DIAL's is the panel's). |
-| 3367 | `PolicyScreen.DOCK_GROUND` | `"-fx-padding: 12; -fx-background-color: " + Palette.PANEL + "; -fx-background...` | The ground of a docked page's cards (PanelPieces.dockCard's look): a page's loose heads and lines stand inside it, not at the dock's edge over the map. |
-| 3642 | `PolicyScreen.OPENED_CARD_ROOM` | `new javafx.geometry.Insets(2, 0, 8, 34)` | The room round a card opened in place under its row (a kind of school's price): one object (KP2b), set where it is not that already (Pieces.vMargin), since setMargin asks the box for a layout whatever it is given. |
-| 3645 | `PolicyScreen.OPENED_CARD_ROOM_DOCKED` | `new javafx.geometry.Insets(2, 0, 8, 0)` | ...docked beside the panel (slice 18) it has no indent: the dock is no wider than the panel's card, and the dial is laid for the room inside the list's card. |
-| 3677 | `PolicyScreen.FARMLAND_INFO` | `"Relief reduces the share of farmland value subject to property tax." + "As l...` |  |
-| 3680 | `PolicyScreen.FARMLAND_CAVEAT` | `"The estimate uses today’s land price.It excludes future changes in farming."` |  |
-| 3778 | `PolicyScreen.FLOOR_INFO` | `"The least any job may pay.The ladder rests on the going rate - what an unski...` | P22, the floor's (i). |
-| 3787 | `PolicyScreen.PINNED_WORDS` | `"At least one skill level is oversupplied AND cannot get any cheaper, so " + ...` | P23, three forms (WG1): a band pinned with people spare AND paid the floor itself - the binding minimum wage. |
-| 3792 | `PolicyScreen.PINNED_ABOVE_WORDS` | `"At least one skill level is oversupplied and paid as little as the market " ...` | ...a band pinned with people spare at the market's own bottom, above the floor: the floor is under them. |
-| 3796 | `PolicyScreen.FREE_WORDS` | `"No skill level is pinned against the floor, so the labour market is " + "cle...` | ...no band pinned and nobody paid the floor. |
-| 3833 | `PolicyScreen.FLOOR_CAVEAT_SHORT` | `"Next month: the pay the floor guarantees.In about a year: where wages settle."` | The line under the floor's effects (WGB1: it said only the year's, and the year's alone was counted). |
-| 3836 | `PolicyScreen.FLOOR_CAVEAT` | `"Next month: a wage under the floor as staged is paid at least the floor from...` | P24; WGB1 the next month's hold. |
-| 3846 | `PolicyScreen.FLOOR_DIAL_SHARE` | `.45` | The dial's column takes this share of the page beside the gauges' column. |
-| 3849 | `PolicyScreen.FLOOR_DIAL_LEAST` | `450` | The dial's column is not let shrink under this: its 380 px dial, or its Apply bar (240 px and 170 and the gap between), and the card's padding. |
-| 3852 | `PolicyScreen.ABOVE_GOING_NOTE` | `"What a floor above the going rate cost, measured: raising it 20% at month 24...` | What the study measured of a floor over the going rate, said under the dial while the floor it shows is over it. |
-| 3857 | `PolicyScreen.GOING_INFO` | `"The floor against the going rate: what an unskilled post pays where there ar...` | The gauge against the going rate, behind its (i): what the three zones are, from FloorView's constants. |
-| 3863 | `PolicyScreen.ZONE_NEVER_WORDS` | `"under " + pct0(FloorView.NEVER_UNDER) + ": never binds(the market alone stop...` | The first zone of the gauge against the going rate, named under it. |
-| 3866 | `PolicyScreen.ZONE_GLUT_WORDS` | `pct0(FloorView.NEVER_UNDER).replace("%", "") + "–" + pct0(FloorView.ALWAYS_OV...` | ...the second. |
-| 3869 | `PolicyScreen.ZONE_ALWAYS_WORDS` | `"over " + pct0(FloorView.ALWAYS_OVER) + ": binds even when hands are short"` | ...the third. |
-| 3872 | `PolicyScreen.AVERAGE_INFO` | `"The floor over the average wage, the way minimum wages are compared across n...` | The gauge against the average wage, behind its (i). |
-| 3877 | `PolicyScreen.JOB_PAYS_INFO` | `"A person working full time at the floor: what the payslip leaves of it, set ...` | The card of what a full-time floor job pays for, behind its (i). |
-| 3881 | `PolicyScreen.COVER_WORDS` | `"Under 100% such workers share a home."` | ...the sentence under the cover figure. |
-| 3884 | `PolicyScreen.NEAR_INFO` | `"The posts filled that pay the floor itself, and those that pay a little over...` | The card of who is near the floor, behind its (i). |
-| 3888 | `PolicyScreen.TIE_INFO` | `"What the floor keeps pace with.Prices: the founding figure lifted by the cos...` | The card that ties the floor, behind its (i). |
-| 3893 | `PolicyScreen.FLOOR_TIE` | `"floor:tie"` | The key a staged choice of the floor's tie is kept under until its Apply. |
-| 3896 | `PolicyScreen.GAUGE_PX` | `400` | The width a gauge is taken to be when its tick names are kept apart: the narrowest it is in a page of a laptop's width. |
-| 3899 | `PolicyScreen.NAME_CHAR_PX` | `5.5` | The width of a tick's name per letter at the caption size. |
-| 3902 | `PolicyScreen.NAME_GAP_PX` | `8` | The room left between two tick names under a gauge. |
-| 3905 | `PolicyScreen.WALK_SHOWN` | `.01` | A wage's walk is marked on the ladder only when its target is this share of the wage away: nearer is the width of the bar's own end. |
-| 3908 | `PolicyScreen.FORMAT` | `Formats.INSTANCE` | The formats that write a number that may not be one as a dash. |
-| 3915 | `PolicyScreen.LINE_ROOM` | `1.12` | How much room the wage line keeps past its furthest mark, as a multiple of it: the marks stay in the line whatever floor is staged, and a floor past it is held at its end. |
-| 3921 | `PolicyScreen.LINE_NAME_GAP` | `6` | How far a line's names sit from each other along the line before one goes a row down, in pixels, and how many rows of names a line holds at most (WGB1: four, from three, so the wage line's four wages that a young city... |
-| 3922 | `PolicyScreen.LINE_ROWS` | `4` |  |
-| 3941 | `PolicyScreen.Line.INSET` | `Ladder.Marks.INSET` | Half the slider's thumb, as Ladder's marks take it: the scale starts and ends this far in. |
-| 3942 | `PolicyScreen.Line.ROW` | `13, BAND = 12, KNOB = 18` |  |
-| 4172 | `PolicyScreen.LINE_NEVER` | `"never binds", LINE_GLUT = "binds in a glut", LINE_ALWAYS = "binds when hands...` | The three zones' names on the wage line, as the going-rate gauge named them. |
-| 4289 | `PolicyScreen.SET` | `" set", FROM_NEXT_MONTH = " from next month"` | A date on a floor figure: the setting, and the floor the month strikes from it. |
-| 4292 | `PolicyScreen.PAID_TITLE` | `FloorView.PAID_LIMIT.toUpperCase(java.util.Locale.ROOT)` | The title over the count (REV-WGB1: it said PAID THE FLOOR, and counts those paid under it): FloorView.PAID_LIMIT, as the sentence under the knob says it. |
-| 4652 | `PolicyScreen.TARGET_STEP` | `.005` | One step of the target's ladder (0.7.4): half a point. |
-| 4655 | `PolicyScreen.HOLDINGS_STEP` | `.10` | One step of the holdings' ladder (0.7.6): ten points of the term paper, the chips' own spacing. |
-| 4658 | `PolicyScreen.CEILING_STEP` | `1` | One step of the ceiling's ladder (0.7.6): a month of revenue, the unit the chips are in. |
-| 4684 | `PolicyScreen.REAL_INFO` | `"The currency follows this one: a dial under the inflation people expect is a...` | P28's second half: the real differential - against the inflation people expect since 0.7.42 (the UI spec's B9). |
-| 4690 | `PolicyScreen.REAL_DIAL_INFO` | `"The dial less the inflation people expect: what saving at the dial earns " +...` | The dial's own real rate (0.7.45): REAL_INFO's first half, for the dial alone. |
-| 4757 | `PolicyScreen.HAND_INFO` | `"Jerus's autopilot: the rule can hold the dial.Every month, before anything i...` | P32. |
-| 4761 | `PolicyScreen.REPRICE_INFO` | `"This does not reprice a single bond the city has already sold - every " + "c...` | P34: the dial card's caveat. |
-| 4864 | `PolicyScreen.QE_LINE` | `"Buys term paper only: it reaches prices through what people own and through ...` | How QE reaches prices, in one plain line on the holdings card (0.7.45; the UI spec's D20). |
-| 4936 | `PolicyScreen.CEILING_INFO` | `String.format("When the treasury runs dry the central bank advances the gap i...` | P36. |
-| 4963 | `PolicyScreen.ANCHOR_INFO` | `"What people expect prices to do decides what they do next.Wages are asked " ...` | THE ANCHOR's (i): Expectations, in a player's words. |
-| 5080 | `PolicyScreen.XR_REGIME` | `"xr:regime", XR_PAYER = "xr:payer", XR_AIM = "xr:aim", XR_PEG = "xr:peg", XR_...` | The staged keys of the currency page: the regime, who pays at the strong edge and what the dial aims at by ordinal; the peg; the band's centre, slope and width; the spread over the anchor's rate under a peg; the money... |
-| 5085 | `PolicyScreen.PEG_STEP` | `.01` | One step of the peg's chips: a hundredth of the peg, up to devalue and down to revalue. |
-| 5088 | `PolicyScreen.MINT_STEP` | `.01` | One step of the mint price, D$ an ounce: a hundredth of it, up to devalue and down to revalue. |
-| 5091 | `PolicyScreen.CENTRE_STEP` | `.01` | One step of the band's centre: a hundredth of it. |
-| 5094 | `PolicyScreen.SLOPE_STEP` | `.005, WIDTH_STEP =.005` | One step of the band's slope and of its width: half a point. |
-| 5097 | `PolicyScreen.SPREAD_STEP` | `.0025` | One step of the spread over the US's rate: a quarter of a point. |
-| 5100 | `PolicyScreen.CURRENCY_CHART_MONTHS` | `60` | The months the currency page's charts show: five years. |
-| 5103 | `PolicyScreen.COVER_CHART_TOP` | `12` | The most months of import cover the vault's chart draws: a year. |
-| 5106 | `PolicyScreen.DEAL_SHARE` | `.01` | The size of a deal the BUY OR SELL card weighs, a share of a year's output. |
-| 6367 | `PolicyScreen.BY_WHOM` | `"By whom", THE_MONEY = "The money"` | The switch's two views, and their icons. |
-| 6368 | `PolicyScreen.PROMISE_VIEWS` | `{ BY_WHOM, THE_MONEY }` |  |
-| 6369 | `PolicyScreen.PROMISE_VIEW_ICONS` | `{ Icons.POPULATION, Icons.COIN }` |  |
-| 6375 | `PolicyScreen.WHOM_OF` | `"policy.whom"` | The key in a row's properties for the promise it is, in PromisesFlow's words (the bench reads the order drawn). |
-| 6378 | `PolicyScreen.WHOM_OPEN` | `"policy.whom.open"` | ...and on the row whose page is open beside the panel (slice 18), true. |
-| 6631 | `PolicyScreen.PAYSLIP_INFO` | `"What a full payslip loses at the wage rate: the wage tax, and the pension co...` | The payslip card's (i). |
-| 6675 | `PolicyScreen.MONEY_FLOW_INFO` | `"Left, where the money for each promise came from: the treasury's general rev...` | The flow's (i). |
-| 6735 | `PolicyScreen.COVER_INFO` | `"The rest is general revenue - the same pot the schools and the hospitals " +...` | P41 and P47. |
-| 6822 | `PolicyScreen.NO_PAYROLL` | `"No wage is paid here yet, so there is no payroll to count these on."` | payrollBasis() with no wage paid. |
-| 6936 | `PolicyScreen.EI_INFO` | `"EI only pays the first twelve months, so a long bust costs less in EI than "...` | P57. |
-| 7177 | `PolicyScreen.EI_NOW_INFO` | `"That is today's claimants at today's cheque, what the treasury pays at the t...` | The EI dial's "now", said whole: against the books the cover and the list print. |
-| 7435 | `PolicyScreen.EVERY_SCHOOL` | `"tuitionScale"` | The staged key of "Every school at once" on the Schools page - the one tuition scale's key, which is what that scale became in 0.7.6. |
-| 7438 | `PolicyScreen.TUITION_STEP` | `.05` | One step of every price-of-a-place ladder: a twentieth of the founding table. |
-| 7478 | `PolicyScreen.SHARE_INFO` | `"The city's share of every course fee.Households pay the rest out of a " + "m...` | P48. |
-| 7485 | `PolicyScreen.BURDEN_INFO` | `String.format("At %.0f%% of a month's wage nobody enrols at all: a red bar is...` | P49. |
-| 7491 | `PolicyScreen.PRICE_INFO` | `"The founding tuition table times this, before the city's share comes off." +...` | P50. |
-| 7499 | `PolicyScreen.SCHOOL_CAVEAT` | `"Against the courses being taken now, each kind's students at its own " + "pr...` | P51/P52: the schools' preview caveat. |
-| 7898 | `PolicyScreen.LOAN_INFO` | `"Charged on a graduate's balance while they repay it, and on nothing while " ...` | P55. |
-| 7904 | `PolicyScreen.LOAN_CAVEAT` | `"Against the balances the graduates owe today.The instalment itself does " + ...` | P56. |
-| 7949 | `PolicyScreen.SUBSIDY_INFO` | `"A protected sector is topped up to break-even every month it loses money, " ...` | P69. |
+| 136 | `PolicyScreen.TAXES` | `"Taxes", WAGES = "Wages", CREDIT = "Credit", PROMISES = "Promises", RESEARCH ...` | The areas, by what kind of lever each is - Jerus picked the grouping: the taxes, the wage floor, the bank's rules (UX23's Credit, which took Money's Bank rules page), the promises and what the city's researchers have ... |
+| 140 | `PolicyScreen.AREAS` | `{ TAXES, WAGES, CREDIT, PROMISES, RESEARCH }` | Policy ends with these five areas, in this order: the hub's tiles and the head's chips. |
+| 143 | `PolicyScreen.AREA_ICONS` | `{ Icons.COIN, Icons.STAFF, Icons.SAFE, Icons.POPULATION, Icons.FLASK }` | ...and each one's icon: the coin, the staff, the safe, the people, the flask. |
+| 151 | `PolicyScreen.OLD_DOORS` | `{ MONEY }` | The area that stays reachable only by its old doors, open(MONEY, page): Money's rate and reform landed on The dials with UX22, so their names open there (onTheDials); its one page left is the currency's anchor - the p... |
+| 194 | `PolicyScreen.POLICY_HOME` | `"Taxes"` | The Taxes area's first page, its one page (UX23): where a door to the taxes lands, and the page the shell resets to. |
+| 202 | `PolicyScreen.POLICY_TAX_PAGES` | `{ POLICY_HOME, "Who pays", "Fuel duty", "Port dues", "Capital gains" }` | Taxes' pages (UX23): the one page, Policy > Taxes, and the four it opens from its rows and its take: who pays (the four taxes on one list, by a switch), the fuel duty, the port dues and the capital gains. |
+| 204 | `PolicyScreen.FLOOR_PAGE` | `"The floor"` | Wages' page (UX23): the floor, redrawn for the panel. |
+| 219 | `PolicyScreen.POLICY_WAGE_PAGES` | `{ FLOOR_PAGE }` |  |
+| 221 | `PolicyScreen.CURRENCY_PAGE` | `"The currency"` | Money's middle page (XR2): how the D$ is held - its regime, the peg or the band, who pays at the strong edge, what the dial aims at. |
+| 223 | `PolicyScreen.POLICY_MONEY_PAGES` | `{ CURRENCY_PAGE }` | Money's one page left (UX23 after UX22): the policy rate and the currency reform are set on The dials, and open() sends their names there (onTheDials). |
+| 225 | `PolicyScreen.RATE_PAGE` | `"The policy rate", REFORM_PAGE = "Currency reform"` | The names of Money's two pages that left for The dials: their old doors land on its rows. |
+| 227 | `PolicyScreen.BANK_RULES_PAGE` | `"Bank rules"` | Credit's page (UX23): the bank's rules, the central bank's rules for its holdings and the rules for lending to households, moved from Money's Bank rules page; a later slice redraws it. |
+| 228 | `PolicyScreen.POLICY_CREDIT_PAGES` | `{ BANK_RULES_PAGE }` |  |
+| 230 | `PolicyScreen.PROMISES_HOME` | `"Promises"` | Promises (UX23): the one page, Policy > Promises, a list by whom and the flow of its money; the six sub-pages are today's six pages, each opened from a row (or a node of the flow). |
+| 231 | `PolicyScreen.POLICY_PROMISE_PAGES` | `{ PROMISES_HOME, "Pensions", "Out of work", "Food", "Health", "Schools", "Sub...` |  |
+| 234 | `PolicyScreen.TAX_ICONS` | `{ Icons.COIN, Icons.POPULATION, Icons.ofTax("fuel"), Icons.ofTax("port"), Ico...` | Each page's icon on its tab, in the pages' order (the crane for the port dues, FR4). |
+| 236 | `PolicyScreen.WAGE_ICONS` | `{ Icons.STAFF }` | ...Wages' floor (the qualification ladder moved to Services > Education > After school, UX20). |
+| 238 | `PolicyScreen.MONEY_ICONS` | `{ Icons.EXCHANGE }` | ...Money's one page: the two arrows for the currency (XR2). |
+| 240 | `PolicyScreen.CREDIT_ICONS` | `{ Icons.BANK }` | ...Credit's one page: the bank. |
+| 242 | `PolicyScreen.PROMISE_ICONS` | `{ Icons.POPULATION, Icons.CANE, Icons.STAFF, Icons.FOOD, Icons.HEALTH, Icons....` | ...and the promises': the people for the list, the cane, the briefcase, food, health, the schoolhouse and the sector icon for the subsidies (the page's own list, then each row's). |
+| 251 | `PolicyScreen.FRAME_CHROME` | `200` | How much of the stage the fixed frame takes above the page's scroller - the head, the tabs and the four figures - until it is laid out and its own height read. |
+| 254 | `PolicyScreen.STAGE_REST` | `36` | What the menu spends around the frame and the page: its padding over and under them and the gap between, and four pixels of slack (BankScreen's, for the same frame). |
+| 257 | `PolicyScreen.TRAY_CHROME` | `90` | How tall the staged tray is taken to be until it is laid out. |
+| 260 | `PolicyScreen.PAGE_LEAST` | `100` | The least height the page keeps over the tray, a few lines: at the smallest window, 1280 x 720, a tray of many changes needs the rest, with its fold open in the panel or stacked laid wide (REV-TXS1-B: at 220 px Apply ... |
+| 297 | `PolicyScreen.SCREEN` | `"showPolicyMenu"` | The window's name for this tab while it is on show (UserInterface.currentScreen). |
+| 510 | `PolicyScreen.BOUND_TO_FRAME` | `"policy.frame", BOUND_TO_SCROLLER = "policy.scroller", TRAY_NODE = "policy.tr...` | The keys in a kept scroller's properties for the frame its height is bound to, the tray on show and its height, and in a kept page's for the scroller its width is bound to (frameOver()). |
+| 514 | `PolicyScreen.NO_TRAY` | `new Object()` | Stands in the scroller's properties for "no tray" (a properties map takes no null). |
+| 517 | `PolicyScreen.LEAD_INFO` | `"Every number the city sets for itself, and what each one is doing this month...` | The tab's (i): the landing's lead, and the banner's line that every dial is a proposal (P1). |
+| 748 | `PolicyScreen.INCOME_TAXES` | `{ "profit", "sales", "wage" }` | The three income taxes' names in their keys, profit · sales · wage. |
+| 822 | `PolicyScreen.STEP_INCOME` | `.0025` | A quarter of a point - every rate that moves off the income tax. |
+| 825 | `PolicyScreen.STEP_PROPERTY` | `.0005` | A twentieth of a point - property, where a quarter is a quarter of the tax. |
+| 828 | `PolicyScreen.EVERY_TAX` | `"income"` | The staged key of "Every tax at once" on the Everything page - the one city rate's key, which is what that rate became in 0.7.4. |
+| 1048 | `PolicyScreen.BUDGET_INFO` | `"Last month's surplus or deficit, and what it would be with this change: ever...` | THE BUDGET's (i). |
+| 1057 | `PolicyScreen.SUBSIDY` | `"subsidy:"` |  |
+| 1078 | `PolicyScreen.TRAY_INFO` | `"Everything staged on this page, applied together by one press.THE BUDGET is ...` | P20, the tray's (i). |
+| 1413 | `PolicyScreen.SPLIT_OF` | `"policy.split"` | The key in a node's properties for the box and share its width is bound to (split()). |
+| 1494 | `PolicyScreen.BANK` | `"Bank", BUILD = "Build"` | The doors that are not Policy's: the central bank's dials (Bank › Central bank › The dials), and a category of Build. |
+| 1520 | `PolicyScreen.DIALS_WORDS` | `"The dials · Bank"` | The rule's and trust's one row's button: the central bank's page, said to be another tab in its words. |
+| 1857 | `PolicyScreen.MOVED_RATE` | `new Door(BANK, CentralDials.RATE), MOVED_ZONING = new Door(ZONING, ZoningScre...` | The hub's two links for the line that says where Money and Zoning went: The dials on Bank (UX22), and the Land office's Zoning (UX21; open() sends Zoning's names there). |
+| 1999 | `PolicyScreen.RECENT_DECISIONS` | `3` | How many of the latest decisions the hub lists. |
+| 2050 | `PolicyScreen.ON_THE_BANK` | `{ BankRules.Dial.CAPITAL_MINIMUM, BankRules.Dial.COUNTERCYCLICAL, BankRules.D...` | The bank rules drawn on a track, in the order the page shows them: the bank's own (LE1's large-exposure limit among them: the most one borrower group may owe against the bank's capital), then the window's (the page's ... |
+| 2052 | `PolicyScreen.THE_WINDOW` | `{ BankRules.Dial.WINDOW_SPREAD, BankRules.Dial.WINDOW_LIMIT }` |  |
+| 2054 | `PolicyScreen.ON_BORROWERS` | `{ BankRules.Dial.MORTGAGE_DTI, BankRules.Dial.MORTGAGE_LTC, BankRules.Dial.BU...` | ...and the rules that bear on borrowers, which are BankRules' too: the mortgage's debt to income and loan to cost, and business credit. |
+| 2057 | `PolicyScreen.TICK_BANK` | `Palette.GOOD, TICK_TARGET = Palette.TEXT_MUTED` | The colours of a track's ticks: the bank today, and its own target. |
+| 2184 | `PolicyScreen.NOTHING_BINDING_INFO` | `"Nothing is binding.Every lever has room to move, no sector is shut " + "out ...` | P2: what the hub says when nothing is binding. |
+| 2217 | `PolicyScreen.TAX_RAMP` | `{ Palette.MONEY_DARK, Palette.MONEY, Palette.MONEY_LIGHT, Palette.RAMP_REST }` | The money ramp the four taxes are drawn in, profit to property (the spec's 3.1): darker to lighter, then the rest. |
+| 2226 | `PolicyScreen.TAX_NAMES` | `{ "Profit", "Sales", "Wage", "Property" }` | The four taxes by name, profit to property: their cards, the bar's parts and their pages. |
+| 2489 | `PolicyScreen.CAVEAT` | `"Nothing here knows that the new rate changes what anybody does next month - ...` | What every preview on the tab owes the player, in one sentence (P21, the one every preview ended with until 0.7.36): behind each card's (i), once. |
+| 2493 | `PolicyScreen.CAVEAT_LINE` | `"Struck on this month's books; behaviour is not projected."` | The caveat's line on a card. |
+| 2505 | `PolicyScreen.WHO_PAYS_PAGE` | `"Who pays", FUEL_PAGE = "Fuel duty", GAINS_PAGE = "Capital gains"` | The Taxes area's sub-pages, each a door from the page: who pays, the fuel duty and the capital gains (the port dues' is PORT_DUES_PAGE). |
+| 2508 | `PolicyScreen.TOGETHER` | `"taxes:together"` | What is kept open on Taxes while the game runs (openLines): the optional single-rate control under All three. |
+| 2511 | `PolicyScreen.TAX_ROW_OF` | `"policy.tax.row", TAX_ROW_OPEN = "policy.tax.row.open", TAX_ROW_WORDS = "poli...` | The bench reads the tax, open mark, words, reading and door to Who pays. |
+| 2515 | `PolicyScreen.TOGETHER_ROW` | `"together"` | The together row's name in those properties and in the bench. |
+| 2518 | `PolicyScreen.MIN_BAR_SHARE` | `.02` | The smallest share of its scale a bar is drawn at: a part under it would be a stub the eye takes for a fault, so it is not drawn and its figure says what it is. |
+| 2521 | `PolicyScreen.PANEL_DIAL` | `400` | How wide a dial is drawn in the panel, its effects stacked under it (the panel is Frame.PANEL_WIDTH wide, less the frame's room and a card's). |
+| 2649 | `PolicyScreen.OTHER_TAXES` | `"taxes:other", OTHER_LABEL = "Fuel duty, port dues, capital gains and farmland"` | Which other taxes and which rate estimates the player left open. |
+| 2652 | `PolicyScreen.TAX_DIAL` | `252, TAX_DOOR = 90` | Width of the rate control and of its link, so all four tracks line up. |
+| 2655 | `PolicyScreen.PAYER_DIAL` | `282` | One row in the narrower dock. |
+| 3009 | `PolicyScreen.EVERY_TAX_INFO` | `"The plus and minus buttons on All three change each rate by one step." + "Us...` | P5: every tax at once, its (i). |
+| 3016 | `PolicyScreen.FUEL_DUTY` | `"fuelDuty"` | The staged key of the fuel duty dial (0.7.103, batch P4; Jerus's A7). |
+| 3019 | `PolicyScreen.FUEL_DUTY_STEPS` | `100` | The number of steps across the fuel duty's range. |
+| 3022 | `PolicyScreen.FUEL_INFO` | `"A duty a litre on the petrol the drivers buy at the pump, paid to the treasu...` | The fuel duty's (i). |
+| 3029 | `PolicyScreen.FUEL_CAVEAT` | `"Struck on last month's litres at the pump: the owners who would take the bus...` | The fuel duty's caveat, whole. |
+| 3077 | `PolicyScreen.PORT_DUES_PAGE` | `"Port dues"` | The Taxes area's page of the port dues dial (FR4; the dial and its collection are FR3's, TaxPolicy.getPortDues() and sectors.PortDivision). |
+| 3080 | `PolicyScreen.PORT_DUES` | `"portDues"` | The staged key of the port dues dial (FR4). |
+| 3083 | `PolicyScreen.PORT_DUES_STEP` | `TaxPolicy.MAX_PORT_DUES / 40` | One step of the port dues' ladder: a fortieth of the dial's top, so the default (1) and the top are both on a step. |
+| 3097 | `PolicyScreen.PORT_DUES_CAVEAT` | `"Struck on last month's tonnes across the berths.The handling charge carries ...` | The port dues' caveat, whole. |
+| 3163 | `PolicyScreen.PROFIT_INFO` | `"Sectors pay tax on profits.A sector that makes a loss pays no profit tax, " ...` |  |
+| 3166 | `PolicyScreen.SALES_INFO` | `"Sectors charge sales tax on what they sell and deduct the tax they paid on p...` |  |
+| 3169 | `PolicyScreen.WAGE_INFO` | `"Employers deduct wage tax from pay.Jobs are grouped into pay bands by the ed...` |  |
+| 3171 | `PolicyScreen.PROPERTY_INFO` | `"Owners pay annual property tax on the assessed value of land and buildings "...` |  |
+| 3174 | `PolicyScreen.PROPERTY_STEP_INFO` | `"One step is 0.05 percentage points.The other taxes use 0.25 points." + "Rais...` |  |
+| 3177 | `PolicyScreen.REFUND_INFO` | `"The city refunds the difference when tax credits on purchases exceed tax on ...` |  |
+| 3180 | `PolicyScreen.ROLL_INFO` | `"City power and water plants are exempt.Higher land prices can raise assessme...` |  |
+| 3183 | `PolicyScreen.SALES_SCALED` | `"For a sector with a positive current rate, the estimate scales last month’s ...` |  |
+| 3188 | `PolicyScreen.BASE_INFO` | `"The city rate is the base rate for this tax.Sectors and pay bands keep " + "...` |  |
+| 3206 | `PolicyScreen.OFFSET_INFO` | `"The dial shows the rate paid.The city keeps the difference in percentage poi...` | P9, the offsets' note. |
+| 3277 | `PolicyScreen.BANK_INFO` | `"The commercial bank pays profit tax at Retail’s rate.Set it under Retail." +...` | The bank's line (B5, D12). |
+| 3401 | `PolicyScreen.WHO_DOCK` | `"policy-who-pays", PROMISE_DOCK = "policy-promise-"` | The dock's page keys (PageDock.show: the Kept scopes of its cards are keyed by it): Who pays', and a promise's by its name. |
+| 3404 | `PolicyScreen.DOCK_DIAL` | `PageDock.WIDTH - 72` | The dock's usable width for a dial: the dock less a card's padding and the room beside it (PANEL_DIAL's is the panel's). |
+| 3407 | `PolicyScreen.DOCK_GROUND` | `"-fx-padding: 12; -fx-background-color: " + Palette.PANEL + "; -fx-background...` | The ground of a docked page's cards (PanelPieces.dockCard's look): a page's loose heads and lines stand inside it, not at the dock's edge over the map. |
+| 3682 | `PolicyScreen.OPENED_CARD_ROOM` | `new javafx.geometry.Insets(2, 0, 8, 34)` | The room round a card opened in place under its row (a kind of school's price): one object (KP2b), set where it is not that already (Pieces.vMargin), since setMargin asks the box for a layout whatever it is given. |
+| 3685 | `PolicyScreen.OPENED_CARD_ROOM_DOCKED` | `new javafx.geometry.Insets(2, 0, 8, 0)` | ...docked beside the panel (slice 18) it has no indent: the dock is no wider than the panel's card, and the dial is laid for the room inside the list's card. |
+| 3717 | `PolicyScreen.FARMLAND_INFO` | `"Relief reduces the share of farmland value subject to property tax." + "As l...` |  |
+| 3720 | `PolicyScreen.FARMLAND_CAVEAT` | `"The estimate uses today’s land price.It excludes future changes in farming."` |  |
+| 3818 | `PolicyScreen.FLOOR_INFO` | `"The least any job may pay.The ladder rests on the going rate - what an unski...` | P22, the floor's (i). |
+| 3827 | `PolicyScreen.PINNED_WORDS` | `"At least one skill level is oversupplied AND cannot get any cheaper, so " + ...` | P23, three forms (WG1): a band pinned with people spare AND paid the floor itself - the binding minimum wage. |
+| 3832 | `PolicyScreen.PINNED_ABOVE_WORDS` | `"At least one skill level is oversupplied and paid as little as the market " ...` | ...a band pinned with people spare at the market's own bottom, above the floor: the floor is under them. |
+| 3836 | `PolicyScreen.FREE_WORDS` | `"No skill level is pinned against the floor, so the labour market is " + "cle...` | ...no band pinned and nobody paid the floor. |
+| 3873 | `PolicyScreen.FLOOR_CAVEAT_SHORT` | `"Next month: the pay the floor guarantees.In about a year: where wages settle."` | The line under the floor's effects (WGB1: it said only the year's, and the year's alone was counted). |
+| 3876 | `PolicyScreen.FLOOR_CAVEAT` | `"Next month: a wage under the floor as staged is paid at least the floor from...` | P24; WGB1 the next month's hold. |
+| 3886 | `PolicyScreen.FLOOR_DIAL_SHARE` | `.45` | The dial's column takes this share of the page beside the gauges' column. |
+| 3889 | `PolicyScreen.FLOOR_DIAL_LEAST` | `450` | The dial's column is not let shrink under this: its 380 px dial, or its Apply bar (240 px and 170 and the gap between), and the card's padding. |
+| 3892 | `PolicyScreen.ABOVE_GOING_NOTE` | `"What a floor above the going rate cost, measured: raising it 20% at month 24...` | What the study measured of a floor over the going rate, said under the dial while the floor it shows is over it. |
+| 3897 | `PolicyScreen.GOING_INFO` | `"The floor against the going rate: what an unskilled post pays where there ar...` | The gauge against the going rate, behind its (i): what the three zones are, from FloorView's constants. |
+| 3903 | `PolicyScreen.ZONE_NEVER_WORDS` | `"under " + pct0(FloorView.NEVER_UNDER) + ": never binds(the market alone stop...` | The first zone of the gauge against the going rate, named under it. |
+| 3906 | `PolicyScreen.ZONE_GLUT_WORDS` | `pct0(FloorView.NEVER_UNDER).replace("%", "") + "–" + pct0(FloorView.ALWAYS_OV...` | ...the second. |
+| 3909 | `PolicyScreen.ZONE_ALWAYS_WORDS` | `"over " + pct0(FloorView.ALWAYS_OVER) + ": binds even when hands are short"` | ...the third. |
+| 3912 | `PolicyScreen.AVERAGE_INFO` | `"The floor over the average wage, the way minimum wages are compared across n...` | The gauge against the average wage, behind its (i). |
+| 3917 | `PolicyScreen.JOB_PAYS_INFO` | `"A person working full time at the floor: what the payslip leaves of it, set ...` | The card of what a full-time floor job pays for, behind its (i). |
+| 3921 | `PolicyScreen.COVER_WORDS` | `"Under 100% such workers share a home."` | ...the sentence under the cover figure. |
+| 3924 | `PolicyScreen.NEAR_INFO` | `"The posts filled that pay the floor itself, and those that pay a little over...` | The card of who is near the floor, behind its (i). |
+| 3928 | `PolicyScreen.TIE_INFO` | `"What the floor keeps pace with.Prices: the founding figure lifted by the cos...` | The card that ties the floor, behind its (i). |
+| 3933 | `PolicyScreen.FLOOR_TIE` | `"floor:tie"` | The key a staged choice of the floor's tie is kept under until its Apply. |
+| 3936 | `PolicyScreen.GAUGE_PX` | `400` | The width a gauge is taken to be when its tick names are kept apart: the narrowest it is in a page of a laptop's width. |
+| 3939 | `PolicyScreen.NAME_CHAR_PX` | `5.5` | The width of a tick's name per letter at the caption size. |
+| 3942 | `PolicyScreen.NAME_GAP_PX` | `8` | The room left between two tick names under a gauge. |
+| 3945 | `PolicyScreen.WALK_SHOWN` | `.01` | A wage's walk is marked on the ladder only when its target is this share of the wage away: nearer is the width of the bar's own end. |
+| 3948 | `PolicyScreen.FORMAT` | `Formats.INSTANCE` | The formats that write a number that may not be one as a dash. |
+| 3955 | `PolicyScreen.LINE_ROOM` | `1.12` | How much room the wage line keeps past its furthest mark, as a multiple of it: the marks stay in the line whatever floor is staged, and a floor past it is held at its end. |
+| 3961 | `PolicyScreen.LINE_NAME_GAP` | `6` | How far a line's names sit from each other along the line before one goes a row down, in pixels, and how many rows of names a line holds at most (WGB1: four, from three, so the wage line's four wages that a young city... |
+| 3962 | `PolicyScreen.LINE_ROWS` | `4` |  |
+| 3981 | `PolicyScreen.Line.INSET` | `Ladder.Marks.INSET` | Half the slider's thumb, as Ladder's marks take it: the scale starts and ends this far in. |
+| 3982 | `PolicyScreen.Line.ROW` | `13, BAND = 12, KNOB = 18` |  |
+| 4212 | `PolicyScreen.LINE_NEVER` | `"never binds", LINE_GLUT = "binds in a glut", LINE_ALWAYS = "binds when hands...` | The three zones' names on the wage line, as the going-rate gauge named them. |
+| 4329 | `PolicyScreen.SET` | `" set", FROM_NEXT_MONTH = " from next month"` | A date on a floor figure: the setting, and the floor the month strikes from it. |
+| 4332 | `PolicyScreen.PAID_TITLE` | `FloorView.PAID_LIMIT.toUpperCase(java.util.Locale.ROOT)` | The title over the count (REV-WGB1: it said PAID THE FLOOR, and counts those paid under it): FloorView.PAID_LIMIT, as the sentence under the knob says it. |
+| 4692 | `PolicyScreen.TARGET_STEP` | `.005` | One step of the target's ladder (0.7.4): half a point. |
+| 4695 | `PolicyScreen.HOLDINGS_STEP` | `.10` | One step of the holdings' ladder (0.7.6): ten points of the term paper, the chips' own spacing. |
+| 4698 | `PolicyScreen.CEILING_STEP` | `1` | One step of the ceiling's ladder (0.7.6): a month of revenue, the unit the chips are in. |
+| 4724 | `PolicyScreen.REAL_INFO` | `"The currency follows this one: a dial under the inflation people expect is a...` | P28's second half: the real differential - against the inflation people expect since 0.7.42 (the UI spec's B9). |
+| 4730 | `PolicyScreen.REAL_DIAL_INFO` | `"The dial less the inflation people expect: what saving at the dial earns " +...` | The dial's own real rate (0.7.45): REAL_INFO's first half, for the dial alone. |
+| 4797 | `PolicyScreen.HAND_INFO` | `"Jerus's autopilot: the rule can hold the dial.Every month, before anything i...` | P32. |
+| 4801 | `PolicyScreen.REPRICE_INFO` | `"This does not reprice a single bond the city has already sold - every " + "c...` | P34: the dial card's caveat. |
+| 4904 | `PolicyScreen.QE_LINE` | `"Buys term paper only: it reaches prices through what people own and through ...` | How QE reaches prices, in one plain line on the holdings card (0.7.45; the UI spec's D20). |
+| 4976 | `PolicyScreen.CEILING_INFO` | `String.format("When the treasury runs dry the central bank advances the gap i...` | P36. |
+| 5003 | `PolicyScreen.ANCHOR_INFO` | `"What people expect prices to do decides what they do next.Wages are asked " ...` | THE ANCHOR's (i): Expectations, in a player's words. |
+| 5120 | `PolicyScreen.XR_REGIME` | `"xr:regime", XR_PAYER = "xr:payer", XR_AIM = "xr:aim", XR_PEG = "xr:peg", XR_...` | The staged keys of the currency page: the regime, who pays at the strong edge and what the dial aims at by ordinal; the peg; the band's centre, slope and width; the spread over the anchor's rate under a peg; the money... |
+| 5125 | `PolicyScreen.PEG_STEP` | `.01` | One step of the peg's chips: a hundredth of the peg, up to devalue and down to revalue. |
+| 5128 | `PolicyScreen.MINT_STEP` | `.01` | One step of the mint price, D$ an ounce: a hundredth of it, up to devalue and down to revalue. |
+| 5131 | `PolicyScreen.CENTRE_STEP` | `.01` | One step of the band's centre: a hundredth of it. |
+| 5134 | `PolicyScreen.SLOPE_STEP` | `.005, WIDTH_STEP =.005` | One step of the band's slope and of its width: half a point. |
+| 5137 | `PolicyScreen.SPREAD_STEP` | `.0025` | One step of the spread over the US's rate: a quarter of a point. |
+| 5140 | `PolicyScreen.CURRENCY_CHART_MONTHS` | `60` | The months the currency page's charts show: five years. |
+| 5143 | `PolicyScreen.COVER_CHART_TOP` | `12` | The most months of import cover the vault's chart draws: a year. |
+| 5146 | `PolicyScreen.DEAL_SHARE` | `.01` | The size of a deal the BUY OR SELL card weighs, a share of a year's output. |
+| 6436 | `PolicyScreen.BY_WHOM` | `"By whom", THE_MONEY = "The money"` | The switch's two views, and their icons. |
+| 6437 | `PolicyScreen.PROMISE_VIEWS` | `{ BY_WHOM, THE_MONEY }` |  |
+| 6438 | `PolicyScreen.PROMISE_VIEW_ICONS` | `{ Icons.POPULATION, Icons.COIN }` |  |
+| 6444 | `PolicyScreen.WHOM_OF` | `"policy.whom"` | The key in a row's properties for the promise it is, in PromisesFlow's words (the bench reads the order drawn). |
+| 6447 | `PolicyScreen.WHOM_OPEN` | `"policy.whom.open"` | ...and on the row whose page is open beside the panel (slice 18), true. |
+| 6700 | `PolicyScreen.PAYSLIP_INFO` | `"What a full payslip loses at the wage rate: the wage tax, and the pension co...` | The payslip card's (i). |
+| 6744 | `PolicyScreen.MONEY_FLOW_INFO` | `"Left, where the money for each promise came from: the treasury's general rev...` | The flow's (i). |
+| 6804 | `PolicyScreen.COVER_INFO` | `"The rest is general revenue - the same pot the schools and the hospitals " +...` | P41 and P47. |
+| 6891 | `PolicyScreen.NO_PAYROLL` | `"No wage is paid here yet, so there is no payroll to count these on."` | payrollBasis() with no wage paid. |
+| 7005 | `PolicyScreen.EI_INFO` | `"EI only pays the first twelve months, so a long bust costs less in EI than "...` | P57. |
+| 7246 | `PolicyScreen.EI_NOW_INFO` | `"That is today's claimants at today's cheque, what the treasury pays at the t...` | The EI dial's "now", said whole: against the books the cover and the list print. |
+| 7504 | `PolicyScreen.EVERY_SCHOOL` | `"tuitionScale"` | The staged key of "Every school at once" on the Schools page - the one tuition scale's key, which is what that scale became in 0.7.6. |
+| 7507 | `PolicyScreen.TUITION_STEP` | `.05` | One step of every price-of-a-place ladder: a twentieth of the founding table. |
+| 7547 | `PolicyScreen.SHARE_INFO` | `"The city's share of every course fee.Households pay the rest out of a " + "m...` | P48. |
+| 7554 | `PolicyScreen.BURDEN_INFO` | `String.format("At %.0f%% of a month's wage nobody enrols at all: a red bar is...` | P49. |
+| 7560 | `PolicyScreen.PRICE_INFO` | `"The founding tuition table times this, before the city's share comes off." +...` | P50. |
+| 7568 | `PolicyScreen.SCHOOL_CAVEAT` | `"Against the courses being taken now, each kind's students at its own " + "pr...` | P51/P52: the schools' preview caveat. |
+| 7967 | `PolicyScreen.LOAN_INFO` | `"Charged on a graduate's balance while they repay it, and on nothing while " ...` | P55. |
+| 7973 | `PolicyScreen.LOAN_CAVEAT` | `"Against the balances the graduates owe today.The instalment itself does " + ...` | P56. |
+| 8018 | `PolicyScreen.SUBSIDY_INFO` | `"A protected sector is topped up to break-even every month it loses money, " ...` | P69. |
 
 ## Fields (state)
 
@@ -296,756 +296,766 @@
 | 89 | `final ZoningScreen zoning` | The Zoning area's pages (0.7.109, batch Z2): drawn there, staged and applied through this screen's set and tray. |
 | 92 | `final ResearchScreen research` | The Research area's pages (R5): drawn there from this screen's pool, under this screen's four figures and tray. |
 | 101 | `final Kept.Pool pool` | The nodes this screen made at its last draw, handed back to it at the next - zoning's pages too, which draw from it (KP6; study UP4, docs/studies/spec-screens-in-place.md). |
-| 193 | `String policyArea` | The area open, one of AREAS, or null for the hub. |
-| 196 | `String policyPage` |  |
-| 246 | `final Set<String> openLines` | What the player has opened - a fold, a payer's own dial, the folded zero payers - by key, so a redraw on the clock leaves it open (Land's rule: kept while the game runs, not saved; the spec's D15). |
-| 249 | `private javafx.scene.control.ScrollPane body` | The page's scroller. |
-| 661 | `final java.util.LinkedHashMap<String, Double> policyStaged` |  |
-| 670 | `final java.util.LinkedHashMap<String, Lever> stagedLevers` | Every lever a staged key was registered by, kept while the key stays staged (TXS1-B). |
-| 681 | `final java.util.LinkedHashMap<String, Lever> policyLevers` | Every dial DRAWN this pass, by key. |
-| 3350 | `String whoTax` | The tax Who pays shows, one of TAX_NAMES: set by the door that opens the page (homeOf's third word, a part of the take, the refund's button) and by the switch. |
-| 3370 | `private boolean docking` | Whether a card of the dock is being drawn: the widgets a page lays for the panel's width are laid for the dock's. |
-| 3437 | `final Map<String, PayerPlace> drawn` |  |
-| 3445 | `final List<BandLine> rows` |  |
-| 3446 | `Label count, none` |  |
-| 3944 | `private double min, max` |  |
-| 3945 | `private List<Zone> zones` |  |
-| 3946 | `private List<Mark> marks` |  |
-| 3947 | `private String knobName` |  |
-| 3948 | `private boolean amber` |  |
-| 3949 | `private final List<Region> zoneBars` |  |
-| 3950 | `private final List<Label> zoneNames` |  |
-| 3952 | `private final List<Tooltip> tips` | Each tick's tooltip, null where its name is drawn. |
-| 3954 | `private final List<Tooltip> zoneTips` | Each zone's tooltip, null where its name is drawn (REV-WGB1: a zone too narrow for its name gives it to the tooltip, never cut). |
-| 3955 | `private Region knobDot, band` |  |
-| 3956 | `private Label knobLabel` |  |
-| 6372 | `String promisesView` | The view the page shows: kept while the game runs, so the clock's redraw leaves it as the player chose it. |
+| 192 | `String policyArea` | The area open, one of AREAS, or null for the hub. |
+| 195 | `String policyPage` |  |
+| 245 | `final Set<String> openLines` | What the player has opened - a fold, a payer's own dial, the folded zero payers - by key, so a redraw on the clock leaves it open (Land's rule: kept while the game runs, not saved; the spec's D15). |
+| 248 | `private javafx.scene.control.ScrollPane body` | The page's scroller. |
+| 660 | `final java.util.LinkedHashMap<String, Double> policyStaged` |  |
+| 664 | `private final java.util.HashMap<String, Integer> stagedIn` | The money's epoch each staged value was worked out in (REV-CUR1 delta 4): written with it by stage(), and asked at every Apply (stagedCurrent()). |
+| 672 | `final java.util.LinkedHashMap<String, Lever> stagedLevers` | Every lever a staged key was registered by, kept while the key stays staged (TXS1-B). |
+| 683 | `final java.util.LinkedHashMap<String, Lever> policyLevers` | Every dial DRAWN this pass, by key. |
+| 3390 | `String whoTax` | The tax Who pays shows, one of TAX_NAMES: set by the door that opens the page (homeOf's third word, a part of the take, the refund's button) and by the switch. |
+| 3410 | `private boolean docking` | Whether a card of the dock is being drawn: the widgets a page lays for the panel's width are laid for the dock's. |
+| 3477 | `final Map<String, PayerPlace> drawn` |  |
+| 3485 | `final List<BandLine> rows` |  |
+| 3486 | `Label count, none` |  |
+| 3984 | `private double min, max` |  |
+| 3985 | `private List<Zone> zones` |  |
+| 3986 | `private List<Mark> marks` |  |
+| 3987 | `private String knobName` |  |
+| 3988 | `private boolean amber` |  |
+| 3989 | `private final List<Region> zoneBars` |  |
+| 3990 | `private final List<Label> zoneNames` |  |
+| 3992 | `private final List<Tooltip> tips` | Each tick's tooltip, null where its name is drawn. |
+| 3994 | `private final List<Tooltip> zoneTips` | Each zone's tooltip, null where its name is drawn (REV-WGB1: a zone too narrow for its name gives it to the tooltip, never cut). |
+| 3995 | `private Region knobDot, band` |  |
+| 3996 | `private Label knobLabel` |  |
+| 6441 | `String promisesView` | The view the page shows: kept while the game runs, so the clock's redraw leaves it as the player chose it. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 83 | 7979 | **type** `final class PolicyScreen` | The Policy tab: every number the city sets for itself - the taxes, the wage floor, the price of money and the promises - each a dial with what it would do beside it, on a hub of four area cards and the levers that are... |
+| 83 | 8048 | **type** `final class PolicyScreen` | The Policy tab: every number the city sets for itself - the taxes, the wage floor, the price of money and the promises - each a dial with what it would do beside it, on a hub of four area cards and the levers that are... |
 | 94 | 5 | `PolicyScreen(UserInterface ui)` |  |
 | 104 | 3 | `void forget()` | Every node is made new at the next draw: another city opened (UserInterface.anotherCity()). |
-| 109 | 4 | `void leaveCity()` | Another city opened (UserInterface.leaveTheLastCity()): nothing is staged. |
+| 109 | 3 | `void leaveCity()` | Another city opened (UserInterface.leaveTheLastCity()): nothing is staged. |
 
-### POLICY (0.7.36; redrawn by UX23): THE FRAME (lines 114-561)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 155 | 3 | `static boolean onTheDials(String area, String page)` | Whether an old door names Money's policy rate or its reform (or Money with no page), which are set on The dials now (UX22): open() lands there. |
-| 160 | 3 | `static String dialsRow(String page)` | ...and the row of The dials it lands on: the reform's, or the rate's. |
-| 171 | 20 | `static String[] homeOf(String area, String page)` | Where a thing that has moved now lives: the area and page an old door's names stand for (UX23's moves, docs/studies/ux19/d/moves.md). |
-| 208 | 3 | `boolean redrawn()` | Whether the page open is drawn in the panel (UX23): Taxes, Wages, Credit, Promises and Research are; Money's and Zoning's pages are old doors. |
-| 213 | 1 | `boolean oldDoorPage()` | Whether the page open is an old door's (UX23), drawn in the wide sheet: Money's and Zoning's pages. |
-| 216 | 3 | `static boolean oldDoorPage(String area, String page)` | ...and any area and page, by the name they are reached by (homeOf's answer). |
-| 264 | 4 | `static boolean firstPage(String area, String page)` | Whether a page is its area's own page, the one its tile opens, in an area of {@link #AREAS} (UX23): the path line ends at the area ("Policy › Wages"), as an area is one page now; a sub-page ("Policy › Taxes › Who pays... |
-| 270 | 12 | `static String[] pagesOf(String area)` | The pages of an area, in their tabs' order. |
-| 284 | 12 | `static String[] iconsOf(String area)` | ...and their icons. |
-| 305 | 4 | `void showPolicyMenu()` | The tab's entry point: the hub, or the area and page open. |
-| 316 | 85 | `void drawPage()` | The page itself, put in the window through setPage(): what keepMenu runs as a kept draw from the pool, and what KeptBench runs kept and built new for KeptCheck - the hub, or the area and page `policyArea` and `policyP... |
-| 403 | 7 | `void openHub()` | The hub, at its top. |
-| 412 | 24 | `void open(String area, String page)` | An area, on its first page or the one named, at its top (every door on this tab, and the shell's). |
-| 441 | 3 | `static boolean onTheRates(String area, String page)` | Whether a page is one of a tax's two places, Taxes or Who pays (TXS1-B): a move goes with the player between them, by a row's door, the dock's × or a tab, since the tray names it on either (REV-TXS1-B: "By sector ›" c... |
-| 446 | 1 | `void openArea(String area)` | An area's first page: a chip in the head. |
-| 449 | 1 | `void openPage(String page)` | A page of the open area: a tab. |
-| 456 | 3 | `private void toTop()` | The page on show scrolled to its top (KP6): a door or a chip draws its page from the top, and another page is a scope of its own with a scroller of its own, which opens there; but the page a door names may be the one ... |
-| 465 | 44 | `private void frameOver(VBox frame, VBox page, Region tray)` | The fixed frame over a scrolling page and, when one is given, the tray under it: the page as tall as what is left between them (BankScreen's frame, with a foot). |
-| 525 | 20 | `static String areaInfo(String area)` | Each area's (i): what it holds (the landing's row blurbs until 0.7.36). |
-| 551 | 10 | `HBox head()` | The head: "Policy" with the money blue's swatch and nothing at its right on the hub - the tiles are the way in (UX23) - or the breadcrumb "Policy › Taxes" with "Policy" a way back to the hub and the five areas as chip... |
-
-### the four figures (lines 562-644)
+### POLICY (0.7.36; redrawn by UX23): THE FRAME (lines 113-560)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 565 | 1 | **type** `record Cell(String label, String value, String note, String tone, String where)` | One figure of the strip, worked out without drawing it: its label, its figure, its note, its colour, and where its click goes. |
-| 574 | 24 | `List<Cell> vitalCells()` | THE FOUR (pure: the probe reads them as the strip shows them). |
-| 600 | 11 | `HBox vitals()` | The strip: the four as limit cells, each a door. |
-| 613 | 7 | `static String ratesWords(TaxPolicy p)` | The rates in words: "15.00% on income · 1.50% a year on property", or the three once they have parted (B2: two places, as Money.pct2() says). |
-| 622 | 4 | `static int needLevel(List<CityNeeds.Need> needs, CityNeeds.Kind kind)` | A NEEDS YOU row's level by its kind, in the list measured once a draw: 0 when it is not listed. |
-| 628 | 3 | `static String levelTone(int level)` | A level's colour: plain, amber near the line, red past it. |
-| 633 | 1 | `TaxPolicy policy()` | The city's policy. |
-| 636 | 3 | `double taxRaised()` | Every tax line the city collected last month - CityNeeds' own sum since 0.7.24, which NEEDS YOU's TREASURY line reads too. |
-| 641 | 3 | `int pinnedBands()` | Wage bands pinned to the floor with people spare in them - CityNeeds' count since 0.7.24, NEEDS YOU's WAGES line's. |
+| 154 | 3 | `static boolean onTheDials(String area, String page)` | Whether an old door names Money's policy rate or its reform (or Money with no page), which are set on The dials now (UX22): open() lands there. |
+| 159 | 3 | `static String dialsRow(String page)` | ...and the row of The dials it lands on: the reform's, or the rate's. |
+| 170 | 20 | `static String[] homeOf(String area, String page)` | Where a thing that has moved now lives: the area and page an old door's names stand for (UX23's moves, docs/studies/ux19/d/moves.md). |
+| 207 | 3 | `boolean redrawn()` | Whether the page open is drawn in the panel (UX23): Taxes, Wages, Credit, Promises and Research are; Money's and Zoning's pages are old doors. |
+| 212 | 1 | `boolean oldDoorPage()` | Whether the page open is an old door's (UX23), drawn in the wide sheet: Money's and Zoning's pages. |
+| 215 | 3 | `static boolean oldDoorPage(String area, String page)` | ...and any area and page, by the name they are reached by (homeOf's answer). |
+| 263 | 4 | `static boolean firstPage(String area, String page)` | Whether a page is its area's own page, the one its tile opens, in an area of {@link #AREAS} (UX23): the path line ends at the area ("Policy › Wages"), as an area is one page now; a sub-page ("Policy › Taxes › Who pays... |
+| 269 | 12 | `static String[] pagesOf(String area)` | The pages of an area, in their tabs' order. |
+| 283 | 12 | `static String[] iconsOf(String area)` | ...and their icons. |
+| 304 | 4 | `void showPolicyMenu()` | The tab's entry point: the hub, or the area and page open. |
+| 315 | 85 | `void drawPage()` | The page itself, put in the window through setPage(): what keepMenu runs as a kept draw from the pool, and what KeptBench runs kept and built new for KeptCheck - the hub, or the area and page `policyArea` and `policyP... |
+| 402 | 7 | `void openHub()` | The hub, at its top. |
+| 411 | 24 | `void open(String area, String page)` | An area, on its first page or the one named, at its top (every door on this tab, and the shell's). |
+| 440 | 3 | `static boolean onTheRates(String area, String page)` | Whether a page is one of a tax's two places, Taxes or Who pays (TXS1-B): a move goes with the player between them, by a row's door, the dock's × or a tab, since the tray names it on either (REV-TXS1-B: "By sector ›" c... |
+| 445 | 1 | `void openArea(String area)` | An area's first page: a chip in the head. |
+| 448 | 1 | `void openPage(String page)` | A page of the open area: a tab. |
+| 455 | 3 | `private void toTop()` | The page on show scrolled to its top (KP6): a door or a chip draws its page from the top, and another page is a scope of its own with a scroller of its own, which opens there; but the page a door names may be the one ... |
+| 464 | 44 | `private void frameOver(VBox frame, VBox page, Region tray)` | The fixed frame over a scrolling page and, when one is given, the tray under it: the page as tall as what is left between them (BankScreen's frame, with a foot). |
+| 524 | 20 | `static String areaInfo(String area)` | Each area's (i): what it holds (the landing's row blurbs until 0.7.36). |
+| 550 | 10 | `HBox head()` | The head: "Policy" with the money blue's swatch and nothing at its right on the hub - the tiles are the way in (UX23) - or the breadcrumb "Policy › Taxes" with "Policy" a way back to the hub and the five areas as chip... |
 
-### THE STAGED SET. (lines 645-757)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 685 | 7 | **type** `record Lever(String key, String name, double current, Ladder.Grid grid, java.util.function.DoubleFunction<S...` | One dial: what it is, where it can go, how to read it, how to set it. |
-| 688 | 1 | `double min()` _(in PolicyScreen.Lever)_ |  |
-| 689 | 1 | `double max()` _(in PolicyScreen.Lever)_ |  |
-| 690 | 1 | `double step()` _(in PolicyScreen.Lever)_ |  |
-| 693 | 1 | `boolean isStaged(String key)` |  |
-| 695 | 4 | `double staged(String key, double current)` |  |
-| 701 | 5 | `void stage(String key, double value)` | The staged set kept consistent: the together key replaces the three base keys it covers; one of the three, while the together key stands, parts it first. |
-| 708 | 5 | `void unstage(String key)` | ...and a base key put back to what the city charges parts the together key as well, so the other two keep what it staged; the together key put back puts the three back. |
-| 718 | 11 | `Lever leverOf(String key)` | The lever of a staged key, drawn or not: the one drawn this pass; a tax's own rate or the three together built afresh (a part of the together move staged where no row is drawn has no other); else the one it was staged... |
-| 731 | 4 | `private void keepStagedLevers()` | Every staged key's lever drawn this pass is kept for it, and a key no longer staged keeps none. |
-| 739 | 4 | `static boolean isIncomeBase(String key)` |  |
-| 745 | 7 | `private void splitTogether()` | The together key staged is parted into the three: each it would move is staged on its own at its value, as the Unlink door did. |
-| 753 | 4 | `void dropProposal()` |  |
-
-### THE LADDER (lines 758-856)
+### the four figures (lines 561-643)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 793 | 1 | `static String baseKey(String tax)` | The staged key of one income tax's own base (0.7.4): "base:profit", "base:sales" or "base:wage". |
-| 801 | 9 | `Ladder ladderOf(Lever lever)` | A registered dial's Ladder, wired to the staged set: the lever goes in the register the tray names and applies from, the thumb sits at what is staged, and every move goes through propose(). |
-| 812 | 4 | `static String stepWord(double step)` | How one step reads on a tax page's ends line: in points of the rate. |
-| 817 | 3 | `static double bounded(double value, Lever lever)` |  |
-| 828 | 6 | `void propose(Lever lever, double value)` | A dial has been moved to a value. |
-| 844 | 5 | `boolean changesAtCurrent(Lever lever)` | Whether a lever still changes something at the value it reads as current (0.7.4): "Every tax at once" once the three income bases have parted. |
-| 851 | 5 | `String nowReads(Lever lever)` | What a lever reads today, in words: its current value, or "three rates" and "a price per school" for the every-tax and every-school levers once they have parted; a sector's (a band's) own dial, the rate it pays today. |
+| 564 | 1 | **type** `record Cell(String label, String value, String note, String tone, String where)` | One figure of the strip, worked out without drawing it: its label, its figure, its note, its colour, and where its click goes. |
+| 573 | 24 | `List<Cell> vitalCells()` | THE FOUR (pure: the probe reads them as the strip shows them). |
+| 599 | 11 | `HBox vitals()` | The strip: the four as limit cells, each a door. |
+| 612 | 7 | `static String ratesWords(TaxPolicy p)` | The rates in words: "15.00% on income · 1.50% a year on property", or the three once they have parted (B2: two places, as Money.pct2() says). |
+| 621 | 4 | `static int needLevel(List<CityNeeds.Need> needs, CityNeeds.Kind kind)` | A NEEDS YOU row's level by its kind, in the list measured once a draw: 0 when it is not listed. |
+| 627 | 3 | `static String levelTone(int level)` | A level's colour: plain, amber near the line, red past it. |
+| 632 | 1 | `TaxPolicy policy()` | The city's policy. |
+| 635 | 3 | `double taxRaised()` | Every tax line the city collected last month - CityNeeds' own sum since 0.7.24, which NEEDS YOU's TREASURY line reads too. |
+| 640 | 3 | `int pinnedBands()` | Wage bands pinned to the floor with people spare in them - CityNeeds' count since 0.7.24, NEEDS YOU's WAGES line's. |
 
-### a sector's own rate (TXS1) (lines 857-908)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 860 | 3 | `static boolean isOffsetKey(String key)` | Whether a staged key is a sector's (a band's) own move off its tax's city rate: "profit:retail", "sales:", "prop:", "wage:NONE". |
-| 865 | 7 | `static double offsetRate(TaxPolicy p, String key)` | The rate a sector (a band) pays on a policy, by its own dial's key: the model's effective rate, its ends and all. |
-| 878 | 1 | `String offsetReads(String key, double offset)` | How a sector's (a band's) own dial reads at a move off the city's rate: the rate that move gives, with everything else staged (TXS1: "15.00% → 1.50%"). |
-| 881 | 8 | `static double cityRate(String which, TaxPolicy p)` | A tax's city rate on a policy: Profit, Sales, Wage or Property (a year's). |
-| 891 | 3 | `static String pointsOff(double offset)` | A move off the city's rate in words, "13.50 points under" or "0.05 points over". |
-| 899 | 6 | `static String againstCity(double offset, double city, double rate)` | Where a sector's own rate stands against its tax's city rate: "13.50 points under the city's 15.00%", or "At the city's 15.00%."; where the model holds the rate at an end of its range ("held at 0.00%"), the move is ke... |
-| 907 | 1 | `static String ownRateTitle(String name)` | An opened row's card's name: "CONSTRUCTION'S OWN RATE", "UTILITIES' OWN RATE". |
-
-### the staged set, through a copy (lines 909-1036)
+### THE STAGED SET. (lines 644-795)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 923 | 35 | `static void onCopy(TaxPolicy p, String key, double v)` | What a staged key sets, on any policy: the one place a key is read as a dial for the preview (0.7.36). |
-| 960 | 1 | `TaxPolicy stagedPolicy()` | The city's policy with everything staged put through a copy - every key in the order it was moved, and the grant's basis and amount together. |
-| 963 | 17 | `TaxPolicy stagedPolicyWith(String key, double value)` | ...and one key at a value of the caller's on top (a dial card's thumb, while it is dragged). |
-| 982 | 5 | `TaxPolicy with(String key, double value)` | The city's policy with one key moved and nothing else: a dial with its own Apply previews its own move. |
-| 989 | 4 | `TaxPolicy.GrantBasis stagedBasis(TaxPolicy live)` | The grant's basis as staged, else the city's. |
-| 995 | 1 | `double stagedShare()` | The city's share of tuition as staged (Education's dial, not the policy's). |
-| 998 | 3 | `PolicyPreview.Budget stagedBudget()` | THE BUDGET under everything staged: PolicyPreview's (M8). |
-| 1003 | 5 | `Effect budgetEffect(TaxPolicy after, double share)` | THE BUDGET as an effect row, before and after a policy and a share of the caller's. |
-| 1017 | 1 | `static String subsidyKey(Sector sector)` | The staged key of a sector's standing subsidy (FO2): the opening policies stage it, where the Subsidies page sets it at once. |
-| 1025 | 11 | `void applyOpening()` | The staged set put on the city, for the opening policies' Start (FO2): each dial through the setter its card's own Apply calls, each sector through the Subsidies page's, in the order they were moved; then the set is e... |
+| 687 | 7 | **type** `record Lever(String key, String name, double current, Ladder.Grid grid, java.util.function.DoubleFunction<S...` | One dial: what it is, where it can go, how to read it, how to set it. |
+| 690 | 1 | `double min()` _(in PolicyScreen.Lever)_ |  |
+| 691 | 1 | `double max()` _(in PolicyScreen.Lever)_ |  |
+| 692 | 1 | `double step()` _(in PolicyScreen.Lever)_ |  |
+| 695 | 1 | `boolean isStaged(String key)` |  |
+| 697 | 4 | `double staged(String key, double current)` |  |
+| 703 | 1 | `void stage(String key, double value)` | A value staged as worked out now: read off the city, or let go by a hand that took it in today's units (Ladder). |
+| 709 | 7 | `void stage(String key, double value, int epoch)` | ...worked out in the money's `epoch`: a step or a chip drawn then. |
+| 718 | 6 | `void unstage(String key)` | ...and a base key put back to what the city charges parts the together key as well, so the other two keep what it staged; the together key put back puts the three back. |
+| 729 | 11 | `Lever leverOf(String key)` | The lever of a staged key, drawn or not: the one drawn this pass; a tax's own rate or the three together built afresh (a part of the together move staged where no row is drawn has no other); else the one it was staged... |
+| 742 | 4 | `private void keepStagedLevers()` | Every staged key's lever drawn this pass is kept for it, and a key no longer staged keeps none. |
+| 750 | 4 | `static boolean isIncomeBase(String key)` |  |
+| 756 | 12 | `private void splitTogether()` | The together key staged is parted into the three: each it would move is staged on its own at its value, as the Unlink door did, in the money it was staged in. |
+| 769 | 5 | `void dropProposal()` |  |
+| 776 | 6 | `void dropStale()` | The staged values worked out before a reform - what a step or a chip held across it put back - dropped, with the inbox's one line. |
+| 787 | 8 | `boolean stagedCurrent(String...keys)` | Whether these staged values - every one, with no keys - are of today's money (Game.current()): the gate every Apply passes, the tray's, a dial's own and the currency foot's, so a value put back by a press held across ... |
 
-### the tray (lines 1037-1120)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1053 | 31 | `Region tray()` | The staged tray (the spec's 3.0): on the pages whose dials batch - the taxes' and the schools' - once anything is staged: a chip a change that comes out with its ×, THE BUDGET before and after the set, and Apply and D... |
-| 1086 | 1 | **type** `record TrayItem(String key, String words)` | One staged change as the tray lists it: its key, and "Wage tax 15.00% → 16.00%". |
-| 1089 | 10 | `List<TrayItem> trayItems()` | Each staged change the tray lists, in the order moved (pure: the probe reads them). |
-| 1104 | 6 | `String heldMove(String key, double v)` | A sector's (a band's) staged move where the rate it gives is held at an end of its range (the city's rate staged under the move): " (15.25 points under)", so the chip names what Apply keeps; anything else, nothing (RE... |
-| 1112 | 8 | `void applyStaged()` | Each staged value through its own dial's setter, drawn on this pass or not, then the set is empty. |
-
-### a dial that keeps its own Apply (lines 1121-1185)
+### THE LADDER (lines 796-894)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1143 | 9 | `Ladder ownLadder(String key, double current, Ladder.Grid grid, DoubleFunction<String> label)` | The lever itself: a Ladder (0.7.6) that STAGES a change rather than making one, for a dial that keeps its own Apply - the wage floor, the policy rate, the pension's two, EI's two, the clinic's two, the fare on Infrast... |
-| 1158 | 17 | `HBox applyBar(String label, Runnable apply)` | Apply, or put it back (0.7.34's action button since 0.7.36: a GO in the money blue that says what it sets, and "Leave it as it is" beside it). |
-| 1181 | 4 | `List<Node> applyFoot(String key, String label, Runnable apply)` | The foot of a card whose dial keeps its own Apply: the bar once its key is staged, nothing before. |
+| 831 | 1 | `static String baseKey(String tax)` | The staged key of one income tax's own base (0.7.4): "base:profit", "base:sales" or "base:wage". |
+| 839 | 9 | `Ladder ladderOf(Lever lever)` | A registered dial's Ladder, wired to the staged set: the lever goes in the register the tray names and applies from, the thumb sits at what is staged, and every move goes through propose(). |
+| 850 | 4 | `static String stepWord(double step)` | How one step reads on a tax page's ends line: in points of the rate. |
+| 855 | 3 | `static double bounded(double value, Lever lever)` |  |
+| 866 | 6 | `void propose(Lever lever, double value)` | A dial has been moved to a value. |
+| 882 | 5 | `boolean changesAtCurrent(Lever lever)` | Whether a lever still changes something at the value it reads as current (0.7.4): "Every tax at once" once the three income bases have parted. |
+| 889 | 5 | `String nowReads(Lever lever)` | What a lever reads today, in words: its current value, or "three rates" and "a price per school" for the every-tax and every-school levers once they have parted; a sector's (a band's) own dial, the rate it pays today. |
 
-### the screen's own pieces (lines 1186-1436)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1189 | 3 | `static Label words(String text, double size, String tone)` | Words that wrap, at a size, in a colour. |
-| 1194 | 7 | `static Label words(String text, double size, String tone, String more)` | ...with more style after the words' own, set with it in one call (KP2b: a style set twice at a draw is written twice at each). |
-| 1203 | 6 | `static Label figure(String text, double size, String tone)` | A figure that is never cut, at a size, in a colour. |
-| 1215 | 5 | `String struckWords(String what)` | A Pe-struck price's sentence for an (i) (0.7.45; the UI spec's D13): the level its founding figure is struck at this month - never set against the index, which an old save's level of 1 would misread. |
-| 1222 | 20 | `static HBox cardHead(String svg, String colour, String title, String info, Node right)` | A card's head: its icon in a square tinted in its colour, its title in capitals, an (i) when `info` is not null, and at its right `right` (null: nothing) - BankScreen's. |
-| 1244 | 5 | `static VBox card(Node...rows)` | A card on Build's ground: RAISED, radius 8, a 1 px edge, padding 12. |
-| 1251 | 6 | `private static VBox cardBody(Node...rows)` | A card's rows, and no style yet: card() sets the plain one, doorCard(go, rows) the door's, each once. |
-| 1259 | 4 | `static String cardStyle(String edge)` | The card's ground, with its edge in a colour. |
-| 1265 | 4 | `static String openCardStyle()` | The ground of the card whose page is open beside the panel (slice 18): the pinned ground, in the accent's heavier edge. |
-| 1275 | 3 | `static VBox doorCard(Runnable go, Node...rows)` | A card that opens somewhere: the accent edge under the pointer, and a click goes; a door inside it opens itself. |
-| 1280 | 10 | `private static VBox door(VBox c, String own, Runnable go)` | A card made a door: `own` its style without the hand, set as the hand's here (lit under the pointer). |
-| 1292 | 9 | `static HBox cardLine(String label, String value, String tone)` | A line of a card: words at the left, wrapping, and a figure at the right. |
-| 1303 | 5 | `static HBox cardLine(String label, String value, String tone, String info)` | ...with an (i) after its words. |
-| 1310 | 3 | `static HBox noteLine(String shown, String whole, double wide)` | A muted line with its whole behind an (i), wrapping at `wide`. |
-| 1315 | 4 | `static Node line(String text, String whole)` | A plain line of words in a card, wrapping, with its whole behind an (i) when `whole` is not null. |
-| 1321 | 1 | `static Label muted(String text)` | ...muted. |
-| 1324 | 5 | `static Label quiet(String text)` | A heading's quiet words at its right, never cut. |
-| 1331 | 5 | `static FlowPane chips(Node...cs)` | A row of chips, wrapping. |
-| 1338 | 5 | `static FlowPane flowOf(double hgap, double vgap, Node...kids)` | A wrapping row with these gaps and these children (the kept FlowPane takes none in its constructor). |
-| 1345 | 6 | `static VBox column(Node...rows)` | A statement column, for a fold: the old rows at their old width. |
-| 1353 | 4 | `VBox fold(String key, String caption, java.util.function.Supplier<Node> inside)` | A fold kept on this screen: "details ▸ caption". |
-| 1359 | 12 | `static GridPane row(Node...cards)` | Cards side by side in equal columns, each as tall as the tallest. |
-| 1379 | 10 | `static HBox split(Region first, Region second, double share)` | Two cards side by side, the first `share` of the width (the floor's dial and the city's payroll). |
-| 1391 | 6 | `private static void splitWidth(Region card, HBox both, double share)` | A card's preferred width bound to a share of the box it sits in, where it is not already. |
-| 1399 | 7 | `Region spark(double[] all, int n, String colour, double width, double height)` | The last `n` months of a History series, for a sparkline - BankScreen's. |
-| 1408 | 1 | `Sector sector(String key)` | A sector by its key, or null. |
-| 1411 | 1 | `static String ptsMove(double d)` | A signed share in points: "+1.00 pts". |
-| 1414 | 1 | `static String moneyMove(double d)` | Money with its sign, as a move: "+$2.5M", "−$1.2M", "$0". |
-| 1417 | 1 | `static String moneyMoveFull(double d)` | A signed movement for one household or person, keeping fractional amounts. |
-| 1420 | 1 | `static String unitPriceMove(double d)` | A per-person price change with its sign and the same precision as the price. |
-| 1423 | 4 | `static String amount(double v)` | Money that can be below nothing - a sector in refund, a surplus where a cost was - with a true minus: "$2.5M", "−$365k". |
-| 1429 | 1 | `static String rateMove(double d)` | A rate's move in points: "+0.25 points". |
-| 1432 | 1 | `static String pct0(double share)` | A percentage to none: "45%". |
-| 1435 | 1 | `static String times(double scale)` | "x1.00". |
-
-### THE HUB (UX23, mockup 1; 0.7.36's four area cards and WHAT IS BITING until then) (lines 1437-2002)
+### a sector's own rate (TXS1) (lines 895-946)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1451 | 1 | **type** `record Door(String area, String page)` | A place a hub button lands: a Policy area and page (page null: the area's first), or another tab (BANK: the central bank's dials; BUILD: a Build category). |
-| 1457 | 1 | **type** `record Link(String words, String icon, Door door)` | A second button beside a need's dial: its words, its icon and where it lands. |
-| 1465 | 2 | **type** `record Need(String tone, String icon, String figure, String sentence, String line, String area, String dial...` | One thing the hub puts to the player (pure: the probe reads it as the page shows it): its tone (a verdict's colour), icon, figure, sentence and a muted line; the area it is about (the tile whose badge counts it - Mone... |
-| 1469 | 1 | **type** `record Gauge(List<Segment> parts, double scale, List<Tick> ticks, String left, String middle, String right)` | A gauge, drawn without its nodes: its parts and marks (Pieces' own records) on a scale, and the words under its two ends and its middle (null: none). |
-| 1472 | 1 | **type** `record Tile(String area, String icon, String title, String figure, String unit, String line, String more, G...` | One area's tile: its icon and title, its headline figure with its unit, a line of state and a second (or null), its gauge, and how many needs above are about it, in the worst one's colour. |
-| 1475 | 3 | `private static int rank(String tone)` | What a tone sorts by in the list: bad first, then amber, then the rest. |
-| 1491 | 184 | `List<Need> needs()` | What needs a decision, bad first (pure: the probe reads it). |
-| 1677 | 1 | `List<Tile> tiles()` | The tiles of THE LAWS, in the areas' order (pure: the probe reads them): each area's figures as the old area card read them, its badge the needs above that are about it. |
-| 1679 | 20 | `List<Tile> tiles(List<Need> needs)` |  |
-| 1701 | 9 | `Tile taxesTile()` | TAXES: what the four taxes took last month, the rates in words, and the take as a bar of profit · sales · wage · property. |
-| 1712 | 30 | `Tile wagesTile()` | WAGES: the floor, how far it stands from what unskilled work goes for, and the three zones on that bar with the floor's tick. |
-| 1744 | 28 | `Tile creditTile()` | CREDIT: the minimum the rule that binds the bank asks, where the bank stands against it, and the rule's own range with the floor and the bank marked. |
-| 1774 | 20 | `Tile promisesTile()` | PROMISES: what the treasury pays on pensions, EI and food, how well the pension is covered, who is protected, and last month's six promises as one bar. |
-| 1796 | 12 | `Tile researchTile()` | RESEARCH: the researchers at work, what was found, what is in reach, and the researchers by field as a bar. |
-| 1810 | 5 | `void go(Door d)` | Where a hub button lands: another tab's door (the central bank's dials, at the row a BANK door names: CentralDials.RATE, REFORM; a category of Build), or a Policy area and page. |
-| 1819 | 9 | `void hubPage(VBox page)` |  |
-| 1830 | 18 | `VBox needsSection(List<Need> needs)` | NEEDS A DECISION: its rows, and the quiet line under them. |
-| 1850 | 24 | `HBox needRow(Need n)` | One crisis: its icon in its tone, its figure big and its sentence, a muted line under them, and at the right the dial that answers it (and a second button where it has one). |
-| 1876 | 12 | `HBox quietLine(List<Need> rest)` | What is not a crisis, as one quiet line: how many, the first in words and a link to its dial. |
-| 1890 | 8 | `Label hubLink(String words, Door door)` | Words that are a door: the accent colour, never cut, the hand under the pointer. |
-| 1900 | 26 | `VBox lawsSection(List<Tile> tiles)` | THE LAWS: the five tiles and the recent decisions in two columns. |
-| 1928 | 14 | `VBox tileCard(Tile t)` | One area's tile: a door to the area, its icon and title with the badge and "›", its figure and unit, one or two lines of state and the gauge. |
-| 1944 | 6 | `VBox gaugeBox(Gauge g)` | A gauge drawn: its bar, and under it the words at its two ends and its middle - no bare bar. |
-| 1952 | 5 | `private static Region grower()` | A spacer that takes the room between two labels. |
-| 1962 | 32 | `VBox decisionsCard()` | The sixth card: the latest three decisions of the policy kinds, each opening History at its month, and the door to every one. |
-| 1996 | 6 | `FlowPane movedLine()` | The line that says where Money and Zoning went: the rate, the currency and reform to the central bank's dials, the ground and the forest law to the Land office - each link opens the new home (MOVED_RATE, MOVED_ZONING). |
+| 898 | 3 | `static boolean isOffsetKey(String key)` | Whether a staged key is a sector's (a band's) own move off its tax's city rate: "profit:retail", "sales:", "prop:", "wage:NONE". |
+| 903 | 7 | `static double offsetRate(TaxPolicy p, String key)` | The rate a sector (a band) pays on a policy, by its own dial's key: the model's effective rate, its ends and all. |
+| 916 | 1 | `String offsetReads(String key, double offset)` | How a sector's (a band's) own dial reads at a move off the city's rate: the rate that move gives, with everything else staged (TXS1: "15.00% → 1.50%"). |
+| 919 | 8 | `static double cityRate(String which, TaxPolicy p)` | A tax's city rate on a policy: Profit, Sales, Wage or Property (a year's). |
+| 929 | 3 | `static String pointsOff(double offset)` | A move off the city's rate in words, "13.50 points under" or "0.05 points over". |
+| 937 | 6 | `static String againstCity(double offset, double city, double rate)` | Where a sector's own rate stands against its tax's city rate: "13.50 points under the city's 15.00%", or "At the city's 15.00%."; where the model holds the rate at an end of its range ("held at 0.00%"), the move is ke... |
+| 945 | 1 | `static String ownRateTitle(String name)` | An opened row's card's name: "CONSTRUCTION'S OWN RATE", "UTILITIES' OWN RATE". |
 
-### CREDIT (UX23, mockup 5): where the bank stands and the rule that binds it; each bank rule on a track (the law's knob,... (lines 2003-2163)
+### the staged set, through a copy (lines 947-1074)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2020 | 8 | `static String ruleIcon(BankRules.Dial dial)` | The icon of each bank rule's row. |
-| 2029 | 20 | `void creditPage(VBox p)` |  |
-| 2051 | 8 | `HBox bankStands(Bank bank)` | WHERE THE BANK STANDS: its book and equity, its capital on the risk-weighted book against its minimum, and its leverage (Bank's getters). |
-| 2061 | 1 | `static String ratioWords(double ratio)` | A ratio the bank reports, as words: a dash while it has nothing on its books (Bank answers an unbounded one). |
-| 2064 | 17 | `HBox bindingAlarm(Bank bank)` | THE RULE THAT BINDS: the ratio on the measure that binds (Bank.bindingRatio()), its minimum and its target, in words. |
-| 2083 | 3 | `static boolean binds(Bank bank, BankRules.Dial d)` | Whether this rule is the one that binds the bank today (Bank.leverageBinds(): the leverage floor, else the capital minimum). |
-| 2088 | 9 | `static List<Line.Mark> ruleMarks(Bank bank, BankRules.Dial d)` | The ticks of a rule's track: the bank today and its own target, where Bank reads a figure for the rule (capital and leverage); none for the rest. |
-| 2099 | 21 | `VBox ruleRow(Bank bank, BankRules.Dial d)` | One bank rule: its name and what it does, its Ladder (the law's knob: the dial's ends, step and reading), its track with the bank's ticks, amber if it binds. |
-| 2122 | 5 | `VBox lendingRow(CreditRules rules, CreditRules.Dial d)` | One of the borrowers' rules (HO4's CreditRules): its name and what it does, and its Ladder, set at once. |
-| 2129 | 4 | `static String lendingIcon(CreditRules.Dial d)` | The borrowers' rules' icons: the card's, then the home loan's, then the loans the bank sells. |
-| 2135 | 7 | `private Node ruleHead(String icon, String name, String says, String chip)` | A rule's head: its icon, its name, a chip when it binds, and what it does in a line under. |
-| 2148 | 9 | `List<DecisionLog.Entry> recentDecisions(int n)` | The last `n` decisions of the kinds this tab makes - taxes, promises, the central bank, the currency, zoning - newest first. |
-| 2158 | 5 | `static boolean isPolicyKind(String kind)` |  |
+| 961 | 35 | `static void onCopy(TaxPolicy p, String key, double v)` | What a staged key sets, on any policy: the one place a key is read as a dial for the preview (0.7.36). |
+| 998 | 1 | `TaxPolicy stagedPolicy()` | The city's policy with everything staged put through a copy - every key in the order it was moved, and the grant's basis and amount together. |
+| 1001 | 17 | `TaxPolicy stagedPolicyWith(String key, double value)` | ...and one key at a value of the caller's on top (a dial card's thumb, while it is dragged). |
+| 1020 | 5 | `TaxPolicy with(String key, double value)` | The city's policy with one key moved and nothing else: a dial with its own Apply previews its own move. |
+| 1027 | 4 | `TaxPolicy.GrantBasis stagedBasis(TaxPolicy live)` | The grant's basis as staged, else the city's. |
+| 1033 | 1 | `double stagedShare()` | The city's share of tuition as staged (Education's dial, not the policy's). |
+| 1036 | 3 | `PolicyPreview.Budget stagedBudget()` | THE BUDGET under everything staged: PolicyPreview's (M8). |
+| 1041 | 5 | `Effect budgetEffect(TaxPolicy after, double share)` | THE BUDGET as an effect row, before and after a policy and a share of the caller's. |
+| 1055 | 1 | `static String subsidyKey(Sector sector)` | The staged key of a sector's standing subsidy (FO2): the opening policies stage it, where the Subsidies page sets it at once. |
+| 1063 | 11 | `void applyOpening()` | The staged set put on the city, for the opening policies' Start (FO2): each dial through the setter its card's own Apply calls, each sector through the Subsidies page's, in the order they were moved; then the set is e... |
 
-### an area card (Zoning's and Research's own, no longer on the hub) (lines 2164-2211)
+### the tray (lines 1075-1159)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2167 | 8 | `VBox areaCard(String svg, String title, String figure, Node picture, String line, String foot, Runnable go)` | One area card: its icon and title with "›", its figure, a small picture, one line and a foot - the whole a door. |
-| 2180 | 4 | `double[] taxesBooked()` | The four taxes last month, profit · sales · wage · property: the budget's first four revenue lines (BudgetLines), not summed again here (REV-TXS1-B). |
-| 2189 | 8 | `static SegmentBar sliceBar(List<Slice> slices)` | Slices as one bar filling its card, each part's name and money its tooltip (a part below nothing draws nothing). |
-| 2199 | 6 | `static String areaIcon(String area)` | An area's icon, as its chip has it; the old doors' too (the bank for Money, the flag on a plot for Zoning). |
-| 2207 | 4 | `static String signedPct1(double v)` | Inflation as a signed share to one place, with a true minus: "+0.2%". |
+| 1091 | 32 | `Region tray()` | The staged tray (the spec's 3.0): on the pages whose dials batch - the taxes' and the schools' - once anything is staged: a chip a change that comes out with its ×, THE BUDGET before and after the set, and Apply and D... |
+| 1125 | 1 | **type** `record TrayItem(String key, String words)` | One staged change as the tray lists it: its key, and "Wage tax 15.00% → 16.00%". |
+| 1128 | 10 | `List<TrayItem> trayItems()` | Each staged change the tray lists, in the order moved (pure: the probe reads them). |
+| 1143 | 6 | `String heldMove(String key, double v)` | A sector's (a band's) staged move where the rate it gives is held at an end of its range (the city's rate staged under the move): " (15.25 points under)", so the chip names what Apply keeps; anything else, nothing (RE... |
+| 1151 | 8 | `void applyStaged()` | Each staged value through its own dial's setter, drawn on this pass or not, then the set is empty. |
 
-### what is biting (lines 2212-2425)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2219 | 1 | **type** `record Flag(String tone, String heading, String body, String area, String page, String door)` | A lever that is forcing something: its colour (a verdict), its heading and what it means, and where it is undone - the area and page its door opens, and the door's words. |
-| 2231 | 189 | `List<Flag> policyFlags()` | The levers that are currently forcing something. |
-| 2422 | 3 | `static String capitalised(String word)` | "sales" to "Sales", for a flag that opens with a tax's name. |
-
-### TAXES (0.7.36; THE FOUR TAXES until then) (lines 2426-2461)
+### a dial that keeps its own Apply (lines 1160-1225)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2456 | 5 | `TaxPolicy previewFor(String key, double v, double current, double step)` | The policy an individual dial previews at its thumb's value. |
+| 1182 | 9 | `Ladder ownLadder(String key, double current, Ladder.Grid grid, DoubleFunction<String> label)` | The lever itself: a Ladder (0.7.6) that STAGES a change rather than making one, for a dial that keeps its own Apply - the wage floor, the policy rate, the pension's two, EI's two, the clinic's two, the fare on Infrast... |
+| 1197 | 18 | `HBox applyBar(String label, Runnable apply)` | Apply, or put it back (0.7.34's action button since 0.7.36: a GO in the money blue that says what it sets, and "Leave it as it is" beside it). |
+| 1221 | 4 | `List<Node> applyFoot(String key, String label, Runnable apply)` | The foot of a card whose dial keeps its own Apply: the bar once its key is staged, nothing before. |
 
-### THE PAGE: Policy › Taxes (UX23) (lines 2462-2972)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2484 | 1 | `VBox dialIn(DialCard card)` | A dial card laid for the room the page has: in the panel the effects stack under the dial, in the wide sheet they stand beside it. |
-| 2487 | 1 | `double dialPx(double panel)` | The width a promise page's dial is laid for: the panel's, or the dock's while a docked card is drawn (slice 18). |
-| 2490 | 8 | `static Label link(String words, Runnable go)` | Words that are a door: the accent colour, never cut, the hand under the pointer. |
-| 2500 | 10 | `static VBox stat(String caption, String figure, String tone, String line)` | One of a row of figures: its caption in capitals, its figure big, a line of words under it. |
-| 2512 | 6 | `static HBox statRow(VBox...cells)` | A row of stats on a card's ground. |
-| 2520 | 26 | `void taxesPage(VBox page)` | TXS2. |
-| 2548 | 16 | `HBox takeHead(TaxPolicy live)` | THE TAKE (what the taxes took last month, and its share of a year's output), THE BUDGET (after every promise, PolicyPreview's) and OFF A PAYSLIP (what a wage loses to the wage tax and the premiums). |
-| 2566 | 7 | `List<Sector> inRefund()` | The sectors in refund on the sales tax, the deepest first. |
-| 2575 | 8 | `String refundNames()` | Refunds stay visible on Sales. |
-| 2585 | 12 | `String nothingToTax()` | Count from the closed books, including a sector with profit and a zero rate. |
-| 2599 | 8 | `String takeInfo()` | The revenue summary's note. |
-| 2617 | 4 | `void toggleTax(String key)` |  |
-| 2624 | 17 | `static HBox taxLine(boolean selected, Runnable go, Node...cells)` | A flat row, with the current tax highlighted when its list is beside it. |
-| 2642 | 7 | `static<T extends Region> T taxName(T node)` |  |
-| 2650 | 3 | `HBox taxFold(String key, String text, String amount)` |  |
-| 2654 | 7 | `HBox taxFold(String key, Label label, String amount)` |  |
-| 2663 | 17 | `static HBox taxTabs(String[] names, String active, java.util.function.Consumer<String> pick)` | Four plain text tabs here and five on the main page. |
-| 2682 | 5 | `String takeWords(int i, double[] booked, double[] shares)` | What a tax took last month and its share of the four taxes. |
-| 2690 | 37 | `void addCityRate(VBox list, String tax, TaxPolicy live, String amount, boolean inside)` | The city's lever appears both here and on Everyone. |
-| 2728 | 12 | `static Button taxLink(String text, double width, Runnable go)` |  |
-| 2743 | 26 | `VBox inlineDial(Lever lever, Ladder ladder, double width, String previous, double reference, VBox notes, DoubleFunction<List<Ef...` | Closed rows read the booked amount and staged rate without running every tax preview. |
-| 2771 | 12 | `VBox taxNotes(String title, String info, String status, boolean sales)` | Range, notes and the live changes are one press from the tax or payer name. |
-| 2790 | 5 | `double baseAt(Lever lever)` | Where a tax's own rate stands staged: its own key, or the together key while that stands for it (Property is never on it) - the row and Who pays' card read the one number. |
-| 2797 | 1 | `boolean baseStaged(String key)` | ...and whether it is staged at all, by its own key or the together one. |
-| 2800 | 5 | `boolean togetherStaged()` | Whether anything of the three income taxes is staged, together or one by one. |
-| 2818 | 4 | `double[] partedRates()` | The three rates as they stand staged, profit · sales · wage, when they have parted, applied or staged; null while they are one rate. |
-| 2824 | 7 | `static boolean eachSteps(double[] rates, int sign)` | Whether each of the parted three can take a step of `sign` and stay inside its ends: one at the end it steps toward holds them all. |
-| 2833 | 12 | `void stepEach(double[] rates, int sign)` | The parted three a step each from where they stand staged, each on its own key; one back at what the city charges is unstaged, as its own row's step would be. |
-| 2847 | 25 | `HBox togetherRow(TaxPolicy live)` | All three only steps. |
-| 2877 | 12 | `private Button taxStep(String glyph, int sign, Lever lever, double from)` | One of a row's two buttons: a step of the lever's from where the row reads, held inside its ends, the button off at the end it steps toward; the click stays its own, not the row's. |
-| 2891 | 31 | `VBox togetherCard(TaxPolicy live)` | Setting one rate deliberately replaces any differences. |
-| 2924 | 4 | `Lever togetherLever(TaxPolicy live)` | The together dial's lever: the income rate, the three's one number. |
-| 2930 | 17 | `VBox dutiesSection(TaxPolicy live)` | OTHER DUTIES: the fuel duty, the port dues and the capital gains, each a row with its figure that opens its own page. |
-| 2949 | 5 | `HBox dutyRow(String name, String page, String value, String line)` | Other tax details have their own pages. |
-| 2956 | 5 | `void gainsPage(VBox page)` | The capital gains page: the inclusion dial, lifted out of the old Wage page, alone. |
-| 2963 | 4 | `void openWhoPays(String tax)` | Opens Who pays on a tax: the door that names the tax. |
-
-### FUEL (0.7.103) (lines 2973-3033)
+### the screen's own pieces (lines 1226-1476)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2993 | 7 | `void fuelPage(VBox page)` | THE FUEL DUTY (0.7.103): its month, and its dial, staged into the tray with the taxes. |
-| 3002 | 12 | `VBox fuelDutyCard(TaxPolicy live)` | The fuel duty's dial card: the duty a litre in today's money, what it would raise, the pump's litre and THE BUDGET. |
-| 3016 | 3 | `private Ladder.Grid fuelDutyGrid()` | The fuel duty's founding cap divided into the same steps for both the dial and its preview. |
-| 3021 | 12 | `DoubleFunction<List<Effect>> fuelDutyEffects(TaxPolicy live)` | The fuel duty's effects at any value of its thumb (pure: the probe reads them): the duty a month, a litre at the pump, THE BUDGET. |
+| 1229 | 3 | `static Label words(String text, double size, String tone)` | Words that wrap, at a size, in a colour. |
+| 1234 | 7 | `static Label words(String text, double size, String tone, String more)` | ...with more style after the words' own, set with it in one call (KP2b: a style set twice at a draw is written twice at each). |
+| 1243 | 6 | `static Label figure(String text, double size, String tone)` | A figure that is never cut, at a size, in a colour. |
+| 1255 | 5 | `String struckWords(String what)` | A Pe-struck price's sentence for an (i) (0.7.45; the UI spec's D13): the level its founding figure is struck at this month - never set against the index, which an old save's level of 1 would misread. |
+| 1262 | 20 | `static HBox cardHead(String svg, String colour, String title, String info, Node right)` | A card's head: its icon in a square tinted in its colour, its title in capitals, an (i) when `info` is not null, and at its right `right` (null: nothing) - BankScreen's. |
+| 1284 | 5 | `static VBox card(Node...rows)` | A card on Build's ground: RAISED, radius 8, a 1 px edge, padding 12. |
+| 1291 | 6 | `private static VBox cardBody(Node...rows)` | A card's rows, and no style yet: card() sets the plain one, doorCard(go, rows) the door's, each once. |
+| 1299 | 4 | `static String cardStyle(String edge)` | The card's ground, with its edge in a colour. |
+| 1305 | 4 | `static String openCardStyle()` | The ground of the card whose page is open beside the panel (slice 18): the pinned ground, in the accent's heavier edge. |
+| 1315 | 3 | `static VBox doorCard(Runnable go, Node...rows)` | A card that opens somewhere: the accent edge under the pointer, and a click goes; a door inside it opens itself. |
+| 1320 | 10 | `private static VBox door(VBox c, String own, Runnable go)` | A card made a door: `own` its style without the hand, set as the hand's here (lit under the pointer). |
+| 1332 | 9 | `static HBox cardLine(String label, String value, String tone)` | A line of a card: words at the left, wrapping, and a figure at the right. |
+| 1343 | 5 | `static HBox cardLine(String label, String value, String tone, String info)` | ...with an (i) after its words. |
+| 1350 | 3 | `static HBox noteLine(String shown, String whole, double wide)` | A muted line with its whole behind an (i), wrapping at `wide`. |
+| 1355 | 4 | `static Node line(String text, String whole)` | A plain line of words in a card, wrapping, with its whole behind an (i) when `whole` is not null. |
+| 1361 | 1 | `static Label muted(String text)` | ...muted. |
+| 1364 | 5 | `static Label quiet(String text)` | A heading's quiet words at its right, never cut. |
+| 1371 | 5 | `static FlowPane chips(Node...cs)` | A row of chips, wrapping. |
+| 1378 | 5 | `static FlowPane flowOf(double hgap, double vgap, Node...kids)` | A wrapping row with these gaps and these children (the kept FlowPane takes none in its constructor). |
+| 1385 | 6 | `static VBox column(Node...rows)` | A statement column, for a fold: the old rows at their old width. |
+| 1393 | 4 | `VBox fold(String key, String caption, java.util.function.Supplier<Node> inside)` | A fold kept on this screen: "details ▸ caption". |
+| 1399 | 12 | `static GridPane row(Node...cards)` | Cards side by side in equal columns, each as tall as the tallest. |
+| 1419 | 10 | `static HBox split(Region first, Region second, double share)` | Two cards side by side, the first `share` of the width (the floor's dial and the city's payroll). |
+| 1431 | 6 | `private static void splitWidth(Region card, HBox both, double share)` | A card's preferred width bound to a share of the box it sits in, where it is not already. |
+| 1439 | 7 | `Region spark(double[] all, int n, String colour, double width, double height)` | The last `n` months of a History series, for a sparkline - BankScreen's. |
+| 1448 | 1 | `Sector sector(String key)` | A sector by its key, or null. |
+| 1451 | 1 | `static String ptsMove(double d)` | A signed share in points: "+1.00 pts". |
+| 1454 | 1 | `static String moneyMove(double d)` | Money with its sign, as a move: "+$2.5M", "−$1.2M", "$0". |
+| 1457 | 1 | `static String moneyMoveFull(double d)` | A signed movement for one household or person, keeping fractional amounts. |
+| 1460 | 1 | `static String unitPriceMove(double d)` | A per-person price change with its sign and the same precision as the price. |
+| 1463 | 4 | `static String amount(double v)` | Money that can be below nothing - a sector in refund, a surplus where a cost was - with a true minus: "$2.5M", "−$365k". |
+| 1469 | 1 | `static String rateMove(double d)` | A rate's move in points: "+0.25 points". |
+| 1472 | 1 | `static String pct0(double share)` | A percentage to none: "45%". |
+| 1475 | 1 | `static String times(double scale)` | "x1.00". |
 
-### PORT DUES (FR4) (lines 3034-3120)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3046 | 9 | `static String portDuesInfo()` | The port dues' (i): what the dues are, who pays and who they pass to, what the default is and what the dial does. |
-| 3062 | 8 | `void portDuesPage(VBox page)` | THE PORT DUES (FR4): last month's, and the dial, staged into the tray with the taxes. |
-| 3072 | 15 | `VBox portDuesCard(TaxPolicy live)` | The port dues' dial card: the multiple of the default due, what the month's tonnes would pay, the handling charge a tonne by kind and THE BUDGET. |
-| 3089 | 20 | `DoubleFunction<List<Effect>> portDuesEffects(TaxPolicy live)` | The port dues' effects at any value of its thumb (pure: the probe reads them): the dues a month, the handling a tonne of each kind with a berth, THE BUDGET. |
-| 3111 | 9 | `List<Effect> everyTaxEffects(PolicyPreview.TaxTake now, TaxPolicy after)` | The rates shown above the common slider, including any individual adjustments. |
-
-### PROFIT, SALES, WAGE, PROPERTY (lines 3121-3346)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3152 | 12 | `VBox gainsInclusionCard(TaxPolicy live)` | The accepted inclusion dial: the fraction of a net gain, at the holder's wage-tax rate. |
-| 3173 | 19 | `Lever baseLever(String which, TaxPolicy live)` | The lever of a tax's own rate (Profit, Sales, Wage, Property): its key, its ends and its step, and the city's setter - a row's stepper and Who pays' card stage through the same one. |
-| 3194 | 18 | `VBox cityNotes(String which, TaxPolicy live)` | How the tax applies, beside its estimate. |
-| 3214 | 21 | `DoubleFunction<List<Effect>> baseEffects(String which, String key, double current, double step, TaxPolicy live)` | A tax's base's effects at any value of its thumb (pure: the probe reads them): the tax a month, the bank on Profit, THE BUDGET. |
-| 3242 | 3 | **type** `record Payer(String key, Lever lever, String name, double paid, String base, double rateNow, double rateThe...` | A sector's booked payment or a band's estimate at the rates shown. |
-| 3253 | 5 | `Lever ownLever(String key, String name, double current, double limit, double cap, double step, double city, java.util.function....` | A sector's (a band's) own dial: its move off the city's rate, its ends that move's limits narrowed to where the rate it gives reaches 0% and the tax's cap at the city's rate staged, on the limits' own grid (REV-TXS1-B... |
-| 3260 | 5 | `static double[] ownEnds(double current, double staged, double limit, double cap, double step, double city)` | ...its two ends (pure): the lowest and highest moves, a step apart from -limit, whose rate stays within 0 and the cap, widened to the move kept and the one staged. |
-| 3267 | 72 | `List<Payer> payersOf(String which, TaxPolicy live)` | The payers of a tax (pure: the probe reads them): every sector, or every band, with what the take strikes for each at the city's dials and the staged ones; the bank last on Profit. |
-| 3341 | 3 | `static boolean paidNothing(Payer p)` | Whether a payer paid nothing to speak of and is folded into one row (a sector in refund is not: it is owed). |
-| 3345 | 1 | `static boolean negligibleTax(double amount)` |  |
-
-### WHO PAYS (UX23) (lines 3347-3354)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3353 | 1 | `void whoPaysPage(VBox page)` | The page: Who pays, in the panel. |
-
-### DOCKED BESIDE THE PANEL (UX23, slice 18; mockups 3 and 6) (lines 3355-3735)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3373 | 3 | `static boolean isPromisePage(String page)` | Whether a page of Promises is one of the six sub-pages of its list (the list itself is not). |
-| 3381 | 6 | `String dockedPage()` | The page that docks beside the panel now, or null: Who pays (Taxes' own page stands under it), or one of Promises' six pages (the list by whom stands under it), while the panel is the form drawn. |
-| 3389 | 9 | `private<T> T inDock(java.util.function.Supplier<T> draw)` | What a card of the dock is drawn by: its widgets laid for the dock's width. |
-| 3404 | 26 | `void dockPage(String page)` | Docks the page: a head with its path and a × that puts it away, and under it the page's cards, each drawn through Kept in the dock's scope for it (PageDock). |
-| 3434 | 1 | **type** `private record PayerPlace(String group, javafx.scene.control.Slider control)` | Only the previous drawing of this particular list. |
-| 3436 | 3 | **type** `private static final class PayerPlaces` |  |
-| 3440 | 1 | **type** `private record BandLine(WageBand band, Label amount, SegmentBar bar, Ladder dial)` |  |
-| 3444 | 32 | **type** `private final class BandEstimates` | The bands are estimates, so both counts and the bars follow the thumb. |
-| 3448 | 3 | `String caption(int n)` _(in PolicyScreen.BandEstimates)_ |  |
-| 3452 | 3 | `void followDials()` _(in PolicyScreen.BandEstimates)_ |  |
-| 3456 | 19 | `void show(TaxPolicy shown)` _(in PolicyScreen.BandEstimates)_ |  |
-| 3479 | 69 | `VBox whoPays()` | The same dials in the dock or laid wide. |
-| 3550 | 4 | `void chooseTax(String tax)` | The switch pressed: the page, redrawn for another tax. |
-| 3556 | 13 | `HBox booksOf(String tax, int paying, int refunded)` | PAID, REFUNDED and NET, which reconcile: the sales tax's by the ledger (what the sectors not in refund remitted, what the city paid back, and what was left), the others' the take as it was booked, with nothing refunded. |
-| 3570 | 4 | `private static List<Segment> payerBar(double paid, double scale, boolean refund)` |  |
-| 3577 | 63 | `void addPayer(VBox list, Payer p, double scale, String which, double city, PayerPlaces places, String group, BandEstimates bands)` | Each payer keeps its controls through a change of rank. |
-| 3648 | 28 | `DoubleFunction<List<Effect>> offsetEffects(Payer p, String which)` | A payer's own move's effects at any value of its thumb (pure: the probe reads them): its tax, the bank beside Retail's, THE BUDGET. |
-| 3695 | 17 | `VBox farmlandRow(TaxPolicy live)` | The one dial that decides whether the city keeps its fields (T15). |
-| 3713 | 4 | `Lever farmlandLever(TaxPolicy live)` |  |
-| 3719 | 16 | `DoubleFunction<List<Effect>> farmlandEffects(TaxPolicy live)` | The farmland relief's effects at any value of its thumb (pure: the probe reads them). |
-
-### WAGES - the floor (lines 3736-3909)
+### THE HUB (UX23, mockup 1; 0.7.36's four area cards and WHAT IS BITING until then) (lines 1477-2042)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3801 | 6 | `static String paidTheFloorWords(double workers)` | ...no band pinned, but some are paid the floor (workersPaidTheFloor(): at most PINNED_TOLERANCE over it): how many, and that none is short of work at it. |
-| 3809 | 13 | `static String floorSays(LabourMarket market, PopulationManager people)` | What the floor page says of the labour market, one of the four forms above (the model's isPinned(), isPaidTheFloor() and workersPaidTheFloor()). |
-| 3824 | 7 | `String floorTieWords(LabourMarket market)` | What the floor is tied to, in words (WG1): the tip on its rule and the dial card's (i) say it the same way. |
+| 1491 | 1 | **type** `record Door(String area, String page)` | A place a hub button lands: a Policy area and page (page null: the area's first), or another tab (BANK: the central bank's dials; BUILD: a Build category). |
+| 1497 | 1 | **type** `record Link(String words, String icon, Door door)` | A second button beside a need's dial: its words, its icon and where it lands. |
+| 1505 | 2 | **type** `record Need(String tone, String icon, String figure, String sentence, String line, String area, String dial...` | One thing the hub puts to the player (pure: the probe reads it as the page shows it): its tone (a verdict's colour), icon, figure, sentence and a muted line; the area it is about (the tile whose badge counts it - Mone... |
+| 1509 | 1 | **type** `record Gauge(List<Segment> parts, double scale, List<Tick> ticks, String left, String middle, String right)` | A gauge, drawn without its nodes: its parts and marks (Pieces' own records) on a scale, and the words under its two ends and its middle (null: none). |
+| 1512 | 1 | **type** `record Tile(String area, String icon, String title, String figure, String unit, String line, String more, G...` | One area's tile: its icon and title, its headline figure with its unit, a line of state and a second (or null), its gauge, and how many needs above are about it, in the worst one's colour. |
+| 1515 | 3 | `private static int rank(String tone)` | What a tone sorts by in the list: bad first, then amber, then the rest. |
+| 1531 | 184 | `List<Need> needs()` | What needs a decision, bad first (pure: the probe reads it). |
+| 1717 | 1 | `List<Tile> tiles()` | The tiles of THE LAWS, in the areas' order (pure: the probe reads them): each area's figures as the old area card read them, its badge the needs above that are about it. |
+| 1719 | 20 | `List<Tile> tiles(List<Need> needs)` |  |
+| 1741 | 9 | `Tile taxesTile()` | TAXES: what the four taxes took last month, the rates in words, and the take as a bar of profit · sales · wage · property. |
+| 1752 | 30 | `Tile wagesTile()` | WAGES: the floor, how far it stands from what unskilled work goes for, and the three zones on that bar with the floor's tick. |
+| 1784 | 28 | `Tile creditTile()` | CREDIT: the minimum the rule that binds the bank asks, where the bank stands against it, and the rule's own range with the floor and the bank marked. |
+| 1814 | 20 | `Tile promisesTile()` | PROMISES: what the treasury pays on pensions, EI and food, how well the pension is covered, who is protected, and last month's six promises as one bar. |
+| 1836 | 12 | `Tile researchTile()` | RESEARCH: the researchers at work, what was found, what is in reach, and the researchers by field as a bar. |
+| 1850 | 5 | `void go(Door d)` | Where a hub button lands: another tab's door (the central bank's dials, at the row a BANK door names: CentralDials.RATE, REFORM; a category of Build), or a Policy area and page. |
+| 1859 | 9 | `void hubPage(VBox page)` |  |
+| 1870 | 18 | `VBox needsSection(List<Need> needs)` | NEEDS A DECISION: its rows, and the quiet line under them. |
+| 1890 | 24 | `HBox needRow(Need n)` | One crisis: its icon in its tone, its figure big and its sentence, a muted line under them, and at the right the dial that answers it (and a second button where it has one). |
+| 1916 | 12 | `HBox quietLine(List<Need> rest)` | What is not a crisis, as one quiet line: how many, the first in words and a link to its dial. |
+| 1930 | 8 | `Label hubLink(String words, Door door)` | Words that are a door: the accent colour, never cut, the hand under the pointer. |
+| 1940 | 26 | `VBox lawsSection(List<Tile> tiles)` | THE LAWS: the five tiles and the recent decisions in two columns. |
+| 1968 | 14 | `VBox tileCard(Tile t)` | One area's tile: a door to the area, its icon and title with the badge and "›", its figure and unit, one or two lines of state and the gauge. |
+| 1984 | 6 | `VBox gaugeBox(Gauge g)` | A gauge drawn: its bar, and under it the words at its two ends and its middle - no bare bar. |
+| 1992 | 5 | `private static Region grower()` | A spacer that takes the room between two labels. |
+| 2002 | 32 | `VBox decisionsCard()` | The sixth card: the latest three decisions of the policy kinds, each opening History at its month, and the door to every one. |
+| 2036 | 6 | `FlowPane movedLine()` | The line that says where Money and Zoning went: the rate, the currency and reform to the central bank's dials, the ground and the forest law to the Land office - each link opens the new home (MOVED_RATE, MOVED_ZONING). |
 
-### THE LINE (UX23): one scale with its zones, its marks and a knob, drawn for Wages' floor and for each of Credit's bank... (lines 3910-4164)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3936 | 228 | **type** `static final class Line extends javafx.scene.layout.Pane` | A line of a scale (UX23): a band of coloured zones (each named over it), ticks (each named under it, the names kept apart by rows), and a knob at a value. |
-| 3937 | 1 | **type** `record Zone(double from, double to, String colour, String name)` _(in PolicyScreen.Line)_ |  |
-| 3938 | 1 | **type** `record Mark(double at, String colour, String name)` _(in PolicyScreen.Line)_ |  |
-| 3958 | 1 | `Line()` _(in PolicyScreen.Line)_ |  |
-| 3961 | 65 | `void set(double min, double max, List<Zone> zones, List<Mark> marks, double knob, String knobName, boolean amber, double width)` _(in PolicyScreen.Line)_ | What the line shows now: the scale, the zones, the marks, the knob (NaN: none) and its name, whether the track is amber, and the width (NaN: as wide as it is given). |
-| 4027 | 1 | `List<Mark> marks()` _(in PolicyScreen.Line)_ |  |
-| 4028 | 1 | `List<Zone> zones()` _(in PolicyScreen.Line)_ |  |
-| 4029 | 1 | `double min()` _(in PolicyScreen.Line)_ |  |
-| 4030 | 1 | `double max()` _(in PolicyScreen.Line)_ |  |
-| 4031 | 1 | `double knob()` _(in PolicyScreen.Line)_ |  |
-| 4032 | 1 | `boolean amber()` _(in PolicyScreen.Line)_ |  |
-| 4035 | 5 | `double x(double v, double w)` _(in PolicyScreen.Line)_ | Where a value stands across a width: held at the ends of the scale. |
-| 4042 | 1 | `double tickX(int i)` _(in PolicyScreen.Line)_ | The centre of tick i as laid out (NaN before a layout), and of the knob, and the edges of zone i as laid out. |
-| 4044 | 1 | `double tickMidY(int i)` _(in PolicyScreen.Line)_ | The middle of tick i from top to bottom as laid out: where the bench points the mouse at it (REV-WGB1). |
-| 4045 | 1 | `double knobX()` _(in PolicyScreen.Line)_ |  |
-| 4046 | 1 | `double[] zoneX(int i)` _(in PolicyScreen.Line)_ |  |
-| 4048 | 1 | `boolean zoneNameShown(int i)` _(in PolicyScreen.Line)_ | Whether zone i's name is drawn, its width as written, and its bar's tooltip (null: none; the name when it has no room). |
-| 4049 | 1 | `double zoneNameWidth(int i)` _(in PolicyScreen.Line)_ |  |
-| 4050 | 1 | `String zoneTip(int i)` _(in PolicyScreen.Line)_ |  |
-| 4053 | 1 | `double[] nameBox(int i)` _(in PolicyScreen.Line)_ | Mark i's name as laid out: its left, top, width and height; whether it is drawn (a name with no row is not); and its tick's tooltip, which carries a name not drawn (null: none). |
-| 4054 | 1 | `boolean nameShown(int i)` _(in PolicyScreen.Line)_ |  |
-| 4055 | 1 | `String tickTip(int i)` _(in PolicyScreen.Line)_ |  |
-| 4057 | 1 | `private double top()` _(in PolicyScreen.Line)_ |  |
-| 4060 | 19 | `private int[] rows(double w)` _(in PolicyScreen.Line)_ | Each mark's row of names across a width, -1 where its name has none (see THE NAMES' ROWS above). |
-| 4085 | 16 | `private static int[] laidOut(List<Integer> kept, double[] left, double[] right)` _(in PolicyScreen.Line)_ | The kept names laid left to right (by their left edge, then the order given), each in the first row where it starts LINE_NAME_GAP past the row's last name, which is then the row's rightmost; null when one finds no row... |
-| 4103 | 14 | `private static Tooltip tipped(Region on, Tooltip had, String text)` _(in PolicyScreen.Line)_ | A tick's tooltip, Pieces' segment bar's way: installed with its text, its text set when it moves, taken off when there is none. |
-| 4118 | 6 | `protected double computePrefHeight(double width)` _(in PolicyScreen.Line)_ |  |
-| 4125 | 1 | `protected double computeMinHeight(double width)` _(in PolicyScreen.Line)_ |  |
-| 4127 | 36 | `protected void layoutChildren()` _(in PolicyScreen.Line)_ |  |
-
-### WAGES, redrawn for the panel (UX23, mockup 4), top to bottom: who the floor reaches first; the floor as a knob on one... (lines 4165-4285)
+### CREDIT (UX23, mockup 5): where the bank stands and the rule that binds it; each bank rule on a track (the law's knob,... (lines 2043-2203)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4174 | 17 | `void wagesPage(VBox page)` |  |
-| 4196 | 28 | `VBox reachHead(LabourMarket market, FloorView view)` | WHO THE FLOOR REACHES FIRST: the floor, its share of the going rate and who is paid up to PINNED_TOLERANCE above it, then who is paid past that and up to NEAR_FLOOR above it (FloorView's, each named by its limit: Floo... |
-| 4231 | 17 | `Line wageLine(FloorView view, boolean moved)` | THE WAGE LINE: every wage that judges the floor on one scale, in today's money: one adult's cost, where the floor starts to bind (NEVER_UNDER of the going rate), the unskilled wage, the going rate and the average, ove... |
-| 4254 | 3 | `static double wageKnob(FloorView view, boolean moved)` | Where the wage line's knob stands (REV-WGB1): the floor the month will strike, never the dial's raw setting. |
-| 4259 | 4 | `static String wageKnobWords(FloorView view, boolean moved)` | The knob's words on the wage line: its floor, dated "from next month" where the setting prints otherwise (REV-WGB1). |
-| 4265 | 5 | `static List<Line.Zone> wageZones(FloorView view, double top)` | The wage line's three zones, the model's thresholds on the going rate (never binds, binds in a glut, binds when hands are short), the last to `top`. |
-| 4272 | 3 | `static String wageZone(FloorView view, double at)` | The name of the wage line's zone a figure in today's money stands in: FloorView's one boundary (zoneAt(); a floor at the going rate binds in a glut). |
-| 4277 | 8 | `static String zoneName(FloorView.Zone zone)` | A zone's name on the wage line and the reach head; "" for none. |
+| 2060 | 8 | `static String ruleIcon(BankRules.Dial dial)` | The icon of each bank rule's row. |
+| 2069 | 20 | `void creditPage(VBox p)` |  |
+| 2091 | 8 | `HBox bankStands(Bank bank)` | WHERE THE BANK STANDS: its book and equity, its capital on the risk-weighted book against its minimum, and its leverage (Bank's getters). |
+| 2101 | 1 | `static String ratioWords(double ratio)` | A ratio the bank reports, as words: a dash while it has nothing on its books (Bank answers an unbounded one). |
+| 2104 | 17 | `HBox bindingAlarm(Bank bank)` | THE RULE THAT BINDS: the ratio on the measure that binds (Bank.bindingRatio()), its minimum and its target, in words. |
+| 2123 | 3 | `static boolean binds(Bank bank, BankRules.Dial d)` | Whether this rule is the one that binds the bank today (Bank.leverageBinds(): the leverage floor, else the capital minimum). |
+| 2128 | 9 | `static List<Line.Mark> ruleMarks(Bank bank, BankRules.Dial d)` | The ticks of a rule's track: the bank today and its own target, where Bank reads a figure for the rule (capital and leverage); none for the rest. |
+| 2139 | 21 | `VBox ruleRow(Bank bank, BankRules.Dial d)` | One bank rule: its name and what it does, its Ladder (the law's knob: the dial's ends, step and reading), its track with the bank's ticks, amber if it binds. |
+| 2162 | 5 | `VBox lendingRow(CreditRules rules, CreditRules.Dial d)` | One of the borrowers' rules (HO4's CreditRules): its name and what it does, and its Ladder, set at once. |
+| 2169 | 4 | `static String lendingIcon(CreditRules.Dial d)` | The borrowers' rules' icons: the card's, then the home loan's, then the loans the bank sells. |
+| 2175 | 7 | `private Node ruleHead(String icon, String name, String says, String chip)` | A rule's head: its icon, its name, a chip when it binds, and what it does in a line under. |
+| 2188 | 9 | `List<DecisionLog.Entry> recentDecisions(int n)` | The last `n` decisions of the kinds this tab makes - taxes, promises, the central bank, the currency, zoning - newest first. |
+| 2198 | 5 | `static boolean isPolicyKind(String kind)` |  |
 
-### the floor's figures and their dates (WGB1, REV-WGB1) (lines 4286-4628)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4300 | 5 | `static boolean datesDiffer(FloorView view, double set, double next)` | Whether a floor as set and the floor the month strikes from it read differently anywhere the page prints them (REV-WGB1): under the tie to the average wage, after Apply and before the month strikes it, or a dial past ... |
-| 4312 | 2 | **type** `record FloorFigures(String floor, String floorCaption, String going, String goingCaption, String paidCaptio...` | The Wages page's floor figures as it prints them (REV-WGB1), each naming its date where the floor in force as set and the floor the month strikes from it print differently: a $40 floor applied on a $40 average under t... |
-| 4316 | 17 | `static FloorFigures floorFigures(FloorView view, boolean moved, double foundingFloor)` | ...for a view, whether a floor is staged, and the floor in force at founding prices (THE FLOOR's caption when no date is needed). |
-| 4335 | 3 | `static String sentence(String words)` | A sentence's first letter in capitals. |
-| 4344 | 23 | `static List<Tick> apartNames(List<Tick> ticks, double scale)` | Tick names kept apart: the ticks in the order of their worth, each name kept unless it would run into one already kept, since a gauge has one line of names under it and a name is drawn centred under its tick. |
-| 4369 | 45 | `VBox averageGaugeCard(FloorView view, boolean moved)` | AGAINST THE AVERAGE WAGE: a bar from nothing to the larger of 1 and the floor's shares, the middle band of the world file's nations striped, the lowest, Canada and the highest on it, and the floor and the staged floor. |
-| 4416 | 11 | `private static HBox keyOf(String colour, String words)` | One tinted square and its words, for the key under a bar. |
-| 4430 | 40 | `VBox jobPaysCard(FloorView view)` | WHAT A FULL-TIME MINIMUM JOB PAYS FOR: the take-home against one adult living alone, rent, food, fees and what is left in a bar, and how far it covers them. |
-| 4472 | 3 | `static String countShare(double count, double share)` | A count of posts and its share of the posts filled: "33,744 · 95%". |
-| 4477 | 7 | `static String tieName(LabourMarket.FloorTie tie, double share)` | What the tie is called on its chip: the average wage's with the share choosing it holds. |
-| 4486 | 7 | `static String tieSays(LabourMarket.FloorTie tie)` | What a tie does, under its chip. |
-| 4495 | 13 | `String enteringWords(LabourMarket market, FloorView view, LabourMarket.FloorTie tie)` | What choosing a tie does now, in words, before it is applied. |
-| 4510 | 19 | `VBox tieCard(LabourMarket market, FloorView view)` | TIE IT TO: the three ties as the currency page's regimes are chosen, the one in force marked and a choice staged under its own key until its Apply. |
-| 4531 | 16 | `private VBox tieFoot(String label, Runnable apply)` | The foot of the tie's card: Apply, and "Leave it as it is", the one above the other since the card is narrow; either takes the staged tie out. |
-| 4549 | 25 | `VBox floorCard(LabourMarket market, double floor, FloorView view, boolean moved)` | THE MINIMUM WAGE on its dial card: read in today's money, set in founding money (D6); the tie and who is paid up to PINNED_TOLERANCE above it (FloorView.holdsWords()), the preview of the floor's own move beside the dial. |
-| 4581 | 3 | `DoubleFunction<List<Effect>> floorEffects()` | The floor's effects at any value of its thumb (pure: the probe reads them): the floor's own move only, each from FloorView at that value. |
-| 4586 | 42 | `static DoubleFunction<List<Effect>> floorEffects(Game game)` | ...for any city (REV-WGB1: PolicyPreviewCheck reads the rows on its own fixtures, through PolicyBench.floorRows()). |
-
-### MONEY - the policy rate (its words and ladders; The dials draw it) (lines 4629-4802)
+### an area card (Zoning's and Research's own, no longer on the hub) (lines 2204-2251)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4661 | 3 | `static String monthsWords(double months)` | A ceiling as the ladder reads it: "1 month", "6 months". |
-| 4666 | 3 | `static double halfPoint(double target)` | A target on the half-point grid, so a run of steps lands on 3% and not on 3.0000000000000004%. |
-| 4671 | 11 | `String rateInfo()` | P25, the dial's line, and P26 corrected (the spec's B16: the city's paper is priced from the higher of the dial and the bank's cost of funds, not "at the dial"). |
-| 4697 | 1 | **type** `record RateMark(double at, String name, String colour, boolean dashed, String tip)` | One rate on the line, worked out without drawing it: where, its name and colour, dashed or not, and its tooltip. |
-| 4705 | 50 | `List<RateMark> rateMarks(double rate, double want, boolean moved)` | THE RATE LINE's marks (pure: the probe reads them): inflation (amber only past a point from the target, the old page's line), the target, the dial, the rule, savers, the city, prime and the world - and, staged, the di... |
-| 4767 | 1 | `static String spendPct(double v)` | The spend factor to one place: the dial reaches it only through the savers' rate, a few tenths of a point at most, which a whole percent would round away. |
-| 4770 | 9 | `String spendInfo()` | P29. |
-| 4782 | 13 | `DoubleFunction<List<Effect>> dialEffects(double rate)` | The policy rate's effects at any value of its thumb (pure: the probe reads them). |
-| 4798 | 1 | `static String plain(double v)` | A weight or a move in points as it is: "1.5", "1.375", "2" - one place would read 1.375 as 1.4. |
-| 4801 | 1 | `static String pointsOf(double v)` | ...as points: "1 point", "1.25 points". |
+| 2207 | 8 | `VBox areaCard(String svg, String title, String figure, Node picture, String line, String foot, Runnable go)` | One area card: its icon and title with "›", its figure, a small picture, one line and a foot - the whole a door. |
+| 2220 | 4 | `double[] taxesBooked()` | The four taxes last month, profit · sales · wage · property: the budget's first four revenue lines (BudgetLines), not summed again here (REV-TXS1-B). |
+| 2229 | 8 | `static SegmentBar sliceBar(List<Slice> slices)` | Slices as one bar filling its card, each part's name and money its tooltip (a part below nothing draws nothing). |
+| 2239 | 6 | `static String areaIcon(String area)` | An area's icon, as its chip has it; the old doors' too (the bank for Money, the flag on a plot for Zoning). |
+| 2247 | 4 | `static String signedPct1(double v)` | Inflation as a signed share to one place, with a true minus: "+0.2%". |
 
-### HOW STRICT (0.7.52): the dial beside the target - DebtManager's HOW STRICT (lines 4803-4951)
+### what is biting (lines 2252-2465)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4806 | 12 | `static String strictInfo()` | HOW STRICT's (i): what each end does, from the model's own numbers. |
-| 4820 | 4 | `static String strictWords(PolicyPreview.RuleAt r)` | The preview's words at a step (pure: the probe reads them): "Very strict: aims under 2.0%, at 1.0% · on target it sets 4.00% · at this inflation 5.10%". |
-| 4826 | 1 | `static DebtManager.Strictness strictAt(double v)` | The step under a ladder's thumb. |
-| 4830 | 16 | `String holdingsInfo()` | P35, both layers. |
-| 4848 | 6 | `String holdingsLaw()` | The holdings' law in a sentence (CBK2): main's words while direct purchases are not allowed. |
-| 4856 | 6 | `String holdingsPace()` | ...and the pace (CBK2): main's words at Auto. |
-| 4868 | 3 | `VBox holdingsCard(DebtManager market)` | THE CENTRAL BANK's holdings (R8): the share of the term paper it aims to hold, set at once; the thirty-year rate once the book has moved there (M9). |
-| 4873 | 26 | `VBox holdingsCard(DebtManager market, Runnable again)` | ...with what a dial's setting does once it has applied (CBK1): the card sets at once, as the rule's card on The dials does, so the Bank tab's central bank page draws it too. |
-| 4905 | 11 | `String holdingsBankWords(Game.HoldingsPlan plan)` | What the next press's move of the holdings dial does to the commercial bank, in a line (ASH3, Ashbourne finding 13): the paper it gives up (or takes), the loss or gain booked on it against what its book carries it at,... |
-| 4918 | 3 | `static String capitalFromTo(double before, double after)` | The commercial bank's capital ratio before and after a trade of the city's paper, in words: "its capital ratio from 14.1% to 12.3%" (ASH3; Bank.bindingRatio(), the one its tab shows). |
-| 4923 | 3 | `private static String capitalShown(double ratio)` | One ratio of the bank's capital: "14.1%", and "nothing weighed" where there is no book to weigh. |
-| 4928 | 6 | `DoubleFunction<List<Effect>> holdingsEffects()` | The holdings' effects at any value of its thumb (pure: the probe reads them). |
-| 4946 | 5 | `DoubleFunction<List<Effect>> ceilingEffects()` | The ceiling's effects at any value of its thumb (pure: the probe reads them). |
+| 2259 | 1 | **type** `record Flag(String tone, String heading, String body, String area, String page, String door)` | A lever that is forcing something: its colour (a verdict), its heading and what it means, and where it is undone - the area and page its door opens, and the door's words. |
+| 2271 | 189 | `List<Flag> policyFlags()` | The levers that are currently forcing something. |
+| 2462 | 3 | `static String capitalised(String word)` | "sales" to "Sales", for a flag that opens with a tax's name. |
 
-### THE ANCHOR AND THE CURRENCY'S LEVEL (0.7.45) (lines 4952-5047)
+### TAXES (0.7.36; THE FOUR TAXES until then) (lines 2466-2501)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4960 | 1 | `static boolean offTarget(Expectations e, double target)` | True when what trust is judged on - inflation smoothed over a year - is off the target by more than Expectations.TOLERANCE: the rate line's inflation tick and the rule's band go amber (the UI spec's D4). |
-| 4976 | 2 | **type** `record AnchorWords(String figure, double trust, String trustWords, String move, String moveTone, String lea...` | The anchor's words, worked out without drawing them (pure: the probe reads them). |
-| 4979 | 31 | `AnchorWords anchorWords()` |  |
-| 5021 | 16 | `static String notLeaningWords(Game g, double miss)` | Why the month's lean is nothing, on the model's own condition (Expectations.takeMonth()): the lean counts only when the advice that holds the target - the Standard rule's at any strictness since 0.7.52 (DebtManager.ho... |
-| 5039 | 5 | `static String stepPts(double step)` | A month's move in trust, in points, signed with a true minus: "+0.2 pts", "−0.91 pts" (two places under a twentieth of a point). |
-| 5046 | 1 | `static String rate2(double rate)` | A yearly rate to two places with a true minus: "2.15%", "−0.40%". |
+| 2496 | 5 | `TaxPolicy previewFor(String key, double v, double current, double step)` | The policy an individual dial previews at its thumb's value. |
 
-### MONEY - the currency (XR2, 2026-10-22) (lines 5048-5202)
+### THE PAGE: Policy › Taxes (UX23) (lines 2502-3012)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5109 | 1 | `private String sym()` | The city's sign, for the page's prose. |
-| 5112 | 1 | `private String curRate(double rate)` | An exchange rate in the city's money: "$1.411". |
-| 5115 | 6 | `private int stagedAnchor(ForeignAccounts fx)` | The money the peg is kept in, staged or kept (WN4b): its index in the eight, the US$ (0) by default. |
-| 5123 | 1 | `static String anchorMark(int k)` | A money's mark as the page shows it (WN4b): the US$'s as the page has always written it (Currency.FOREIGN_SYMBOL), the others' without the franc's trailing space: "€", "CHF" (pure). |
-| 5126 | 1 | `private double rateIn(ForeignAccounts fx, int k)` | The float's rate today in the money k, D$ per unit of it: the rate over the money's US$ price (pure). |
-| 5129 | 5 | `static String tieOwner(ForeignAccounts fx)` | Whose rate the tied dial stands over (WN4b): "the US's" for a peg kept in the US$, else the money's own name: "the euro's" (pure). |
-| 5136 | 3 | `static String aimsOwner(ForeignAccounts fx)` | ...and the rate of the aim's line, which holds a band as well as a peg: the peg's anchor's under a peg, the US's under a band (pure). |
-| 5141 | 1 | `private String curLocal(double thousands)` | Local money: "$2.4M", "−$725k". |
-| 5144 | 4 | `static String curGap(double gap, String target)` | A gap of the shadow from its target in words: "8.5% weaker than the peg", "3.0% stronger than the centre", "level with the peg" (pure). |
-| 5150 | 3 | `static String curMonths(double months)` | A number of months of imports in words: "1 month", "3 months", "1.5 months" (pure). |
-| 5155 | 5 | `private<E extends Enum<E>> E stagedChoice(String key, E now, E[] all)` | The choice staged under `key`, or the one in force: an enum staged by its ordinal. |
-| 5162 | 4 | `private<E extends Enum<E>> void choose(String key, E now, E pick)` | Stages a choice, or puts the staging back when it is the one in force; and draws the page again. |
-| 5168 | 3 | `ForeignAccounts.Regime stagedRegime(ForeignAccounts.Regime now)` | The regime staged, or the one in force. |
-| 5178 | 24 | `void currencyPage(VBox page)` | THE CURRENCY PAGE: the regime and what entering it does; the peg or the band, whichever is in force (a note when one is staged and not yet); who pays at the strong edge and what the dial aims at; and under a peg the d... |
+| 2524 | 1 | `VBox dialIn(DialCard card)` | A dial card laid for the room the page has: in the panel the effects stack under the dial, in the wide sheet they stand beside it. |
+| 2527 | 1 | `double dialPx(double panel)` | The width a promise page's dial is laid for: the panel's, or the dock's while a docked card is drawn (slice 18). |
+| 2530 | 8 | `static Label link(String words, Runnable go)` | Words that are a door: the accent colour, never cut, the hand under the pointer. |
+| 2540 | 10 | `static VBox stat(String caption, String figure, String tone, String line)` | One of a row of figures: its caption in capitals, its figure big, a line of words under it. |
+| 2552 | 6 | `static HBox statRow(VBox...cells)` | A row of stats on a card's ground. |
+| 2560 | 26 | `void taxesPage(VBox page)` | TXS2. |
+| 2588 | 16 | `HBox takeHead(TaxPolicy live)` | THE TAKE (what the taxes took last month, and its share of a year's output), THE BUDGET (after every promise, PolicyPreview's) and OFF A PAYSLIP (what a wage loses to the wage tax and the premiums). |
+| 2606 | 7 | `List<Sector> inRefund()` | The sectors in refund on the sales tax, the deepest first. |
+| 2615 | 8 | `String refundNames()` | Refunds stay visible on Sales. |
+| 2625 | 12 | `String nothingToTax()` | Count from the closed books, including a sector with profit and a zero rate. |
+| 2639 | 8 | `String takeInfo()` | The revenue summary's note. |
+| 2657 | 4 | `void toggleTax(String key)` |  |
+| 2664 | 17 | `static HBox taxLine(boolean selected, Runnable go, Node...cells)` | A flat row, with the current tax highlighted when its list is beside it. |
+| 2682 | 7 | `static<T extends Region> T taxName(T node)` |  |
+| 2690 | 3 | `HBox taxFold(String key, String text, String amount)` |  |
+| 2694 | 7 | `HBox taxFold(String key, Label label, String amount)` |  |
+| 2703 | 17 | `static HBox taxTabs(String[] names, String active, java.util.function.Consumer<String> pick)` | Four plain text tabs here and five on the main page. |
+| 2722 | 5 | `String takeWords(int i, double[] booked, double[] shares)` | What a tax took last month and its share of the four taxes. |
+| 2730 | 37 | `void addCityRate(VBox list, String tax, TaxPolicy live, String amount, boolean inside)` | The city's lever appears both here and on Everyone. |
+| 2768 | 12 | `static Button taxLink(String text, double width, Runnable go)` |  |
+| 2783 | 26 | `VBox inlineDial(Lever lever, Ladder ladder, double width, String previous, double reference, VBox notes, DoubleFunction<List<Ef...` | Closed rows read the booked amount and staged rate without running every tax preview. |
+| 2811 | 12 | `VBox taxNotes(String title, String info, String status, boolean sales)` | Range, notes and the live changes are one press from the tax or payer name. |
+| 2830 | 5 | `double baseAt(Lever lever)` | Where a tax's own rate stands staged: its own key, or the together key while that stands for it (Property is never on it) - the row and Who pays' card read the one number. |
+| 2837 | 1 | `boolean baseStaged(String key)` | ...and whether it is staged at all, by its own key or the together one. |
+| 2840 | 5 | `boolean togetherStaged()` | Whether anything of the three income taxes is staged, together or one by one. |
+| 2858 | 4 | `double[] partedRates()` | The three rates as they stand staged, profit · sales · wage, when they have parted, applied or staged; null while they are one rate. |
+| 2864 | 7 | `static boolean eachSteps(double[] rates, int sign)` | Whether each of the parted three can take a step of `sign` and stay inside its ends: one at the end it steps toward holds them all. |
+| 2873 | 12 | `void stepEach(double[] rates, int sign)` | The parted three a step each from where they stand staged, each on its own key; one back at what the city charges is unstaged, as its own row's step would be. |
+| 2887 | 25 | `HBox togetherRow(TaxPolicy live)` | All three only steps. |
+| 2917 | 12 | `private Button taxStep(String glyph, int sign, Lever lever, double from)` | One of a row's two buttons: a step of the lever's from where the row reads, held inside its ends, the button off at the end it steps toward; the click stays its own, not the row's. |
+| 2931 | 31 | `VBox togetherCard(TaxPolicy live)` | Setting one rate deliberately replaces any differences. |
+| 2964 | 4 | `Lever togetherLever(TaxPolicy live)` | The together dial's lever: the income rate, the three's one number. |
+| 2970 | 17 | `VBox dutiesSection(TaxPolicy live)` | OTHER DUTIES: the fuel duty, the port dues and the capital gains, each a row with its figure that opens its own page. |
+| 2989 | 5 | `HBox dutyRow(String name, String page, String value, String line)` | Other tax details have their own pages. |
+| 2996 | 5 | `void gainsPage(VBox page)` | The capital gains page: the inclusion dial, lifted out of the old Wage page, alone. |
+| 3003 | 4 | `void openWhoPays(String tax)` | Opens Who pays on a tax: the door that names the tax. |
 
-### the pieces the currency page is built from (lines 5203-5307)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5206 | 10 | `private Label choiceChip(String name, boolean lit, Runnable pick)` | The chip of one choice: lit when it is the one staged or in force, a click picking it. |
-| 5218 | 9 | `private VBox option(String name, String says, boolean lit, boolean inForce, Runnable pick)` | One option of a choice: its chip (lit when it is the one staged or in force), "in force" beside it when it is, and what it does underneath. |
-| 5229 | 3 | `private static VBox fxCell(String label, String value, String line, String info)` | One figure on a panel, as the rate line's cells are: its label (with an (i) when `info` is given), its figure and a line under it. |
-| 5234 | 12 | `private static VBox fxCell(String label, String value, String line, String info, String tone)` | ...its figure in the colour given: a verdict's where the figure is one (the gold cover under the law's). |
-| 5248 | 8 | `private HBox stepper(String key, double now, Ladder.Grid grid, String down, String up)` | A figure's − and + steps, staged under `key` against what it is now; `down` and `up` say what each does. |
-| 5258 | 5 | `private void restage(String key, double now, double to, Ladder.Grid grid)` | A stepped value staged on the grid of its steps from what it is now, held between its limits, or put back when it is where it started. |
-| 5265 | 5 | `private Ladder.Grid quoteGrid(double quote, double share)` | A step is a share of the live exchange quote, with a minimum of one step. |
-| 5277 | 3 | `private List<Node> currencyFoot(String label, Runnable apply, String...keys)` | The foot of a card of this page: Apply, and "Leave it as it is", once any of its keys is staged - and only theirs go when it is pressed, so a second card's staging survives the first one's Apply (applyFoot() drops the... |
-| 5282 | 25 | `List<Node> currencyFootThen(String label, Runnable apply, Runnable again, String...keys)` | ...with what its buttons do once they have set or dropped what was staged (UX12): the central bank's page draws itself again, not Policy. |
-
-### HOW THE D$ IS SET (lines 5308-5493)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5311 | 9 | `static String regimeSays(ForeignAccounts.Regime r)` | What each regime does, in a line (the board's own words). |
-| 5322 | 18 | `String regimeInfo()` | The regime card's (i): the four ways, and what history says of a peg. |
-| 5342 | 16 | `String regimeNow(ForeignAccounts fx)` | What the regime in force means now, in a line (pure). |
-| 5360 | 14 | `String regimeEntering(ForeignAccounts fx, ForeignAccounts.Regime r)` | What entering a regime does, today (pure): a peg pegs at the rate of the day, a band centres on it. |
-| 5381 | 1 | `String thinVaultWords(ForeignAccounts fx, ForeignAccounts.Regime want)` | The warning under a peg or a band that is staged and not in force (XR5; Jerus, "Warn on a thin vault"): the vault's months against a gap of BREAK_GAP, where doubt starts to break a peg (ForeignAccounts.monthsHoldingGa... |
-| 5384 | 16 | `static String thinVaultWords(ForeignAccounts fx, ForeignAccounts.Regime want, String sym)` | ...with the city's money's mark handed in (pure: the harness reads it without a window). |
-| 5402 | 1 | `private static String cap(String word)` | A word with its first letter capital (pure). |
-| 5405 | 11 | `private String regimeApplies(ForeignAccounts fx, ForeignAccounts.Regime r)` | The chip row's Apply button: what pressing it does. |
-| 5418 | 10 | `String breakLine(ForeignAccounts fx)` | The last peg that broke and how many have, in words; null before the first (pure). |
-| 5433 | 27 | `VBox regimeCard(ForeignAccounts fx, ForeignAccounts.Regime now, ForeignAccounts.Regime want)` | HOW THE D$ IS SET: the four regimes as chips with a line each, the one in force marked, a choice staged until Apply, and what entering it does. |
-| 5462 | 6 | `void dropForOther(ForeignAccounts.Regime now, ForeignAccounts.Regime r)` | What a regime picked leaves nothing to apply to goes with the choice, here and on the central bank's page (UX12). |
-| 5470 | 23 | `List<Node> regimeFoot(ForeignAccounts fx, ForeignAccounts.Regime now, ForeignAccounts.Regime want, Runnable again)` | The regime staged: its Apply and "Leave it as it is", or nothing while none is; the same on the central bank's page (UX12), which draws itself again. |
-
-### THE PEG (lines 5494-5728)
+### FUEL (0.7.103) (lines 3013-3073)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5497 | 14 | `String pegInfo()` | THE PEG's (i): what holds it, how it breaks, and what a devaluation is. |
-| 5513 | 9 | `private String pegAnchorInfo()` | What a peg kept in another money than the US$ adds to THE PEG's (i) (WN4b); nothing for the US$, so its text is what it was (pure). |
-| 5524 | 7 | `String pegBreakWords(ForeignAccounts fx)` | The break sentence: what breaks a peg, this month's chance, and where the D$ would land (pure). |
-| 5533 | 7 | `static String floorWords(double months)` | The vault's life at this pace, in words: "the floor in 8 months", "under its floor", "not falling" (pure). |
-| 5542 | 25 | `private Node[] pegCells(ForeignAccounts fx, double held)` | The four figures under the peg: the shadow rate, what the vault did this month, the vault and its pace (pure of drawing). |
-| 5575 | 25 | `private List<Node> anchorPicker(ForeignAccounts fx, boolean inForce)` | The money the peg is kept in (WN4b): a line saying whose it is ("PEGGED TO" under a peg, "TO BE PEGGED TO" while it is only chosen) and a chip for each of the eight that has a rate this month, lit for the one staged (... |
-| 5607 | 63 | `VBox pegCard(ForeignAccounts fx, ForeignAccounts.Regime now)` | THE PEG (when it is in force; a short note when it is only staged): the peg with steps to devalue or revalue, the shadow rate, what the vault did this month, its cover and its pace to the floor, how a peg breaks, the ... |
-| 5672 | 3 | `private static double[] curTail(double[] all, int from)` | The last CURRENCY_CHART_MONTHS months of a History series (aligned to the months), from the index `from`. |
-| 5677 | 5 | `private static double[] curFlat(int n, double level)` | A flat line `n` months long: a level the chart draws across it. |
-| 5684 | 8 | `private TimeChart curChart(List<Integer> months, List<TimeChart.Line> lines, TimeChart.Axis axis, double width, double height)` | A small chart of the given lines over `months`, on the left axis given. |
-| 5694 | 4 | `private TimeChart.Line curLine(String key, String label, String colour, double[] values, java.util.function.DoubleFunction<Stri...` | One of the page's lines: History's series `key` over the last months, on the left axis, drawn in `colour`, read with `reads`. |
-| 5700 | 28 | `Node pegCharts()` | Two small charts under a peg: the rate (the peg while it holds) beside the shadow, and the vault's cover with its floor marked. |
+| 3033 | 7 | `void fuelPage(VBox page)` | THE FUEL DUTY (0.7.103): its month, and its dial, staged into the tray with the taxes. |
+| 3042 | 12 | `VBox fuelDutyCard(TaxPolicy live)` | The fuel duty's dial card: the duty a litre in today's money, what it would raise, the pump's litre and THE BUDGET. |
+| 3056 | 3 | `private Ladder.Grid fuelDutyGrid()` | The fuel duty's founding cap divided into the same steps for both the dial and its preview. |
+| 3061 | 12 | `DoubleFunction<List<Effect>> fuelDutyEffects(TaxPolicy live)` | The fuel duty's effects at any value of its thumb (pure: the probe reads them): the duty a month, a litre at the pump, THE BUDGET. |
 
-### THE BAND (lines 5729-5824)
+### PORT DUES (FR4) (lines 3074-3160)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5732 | 11 | `String bandInfo()` | THE BAND's (i): the three settings, the two edges and what the vault does at each. |
-| 5745 | 19 | `String bandMonthWords(ForeignAccounts fx)` | What the band did this month in a line: the weak edge touched, the strong, or inside (pure). |
-| 5771 | 34 | `VBox bandCard(ForeignAccounts fx, ForeignAccounts.Regime now)` | THE BAND (when it is in force; a short note when it is only staged): the centre, slope and width with steps, the two edges, what the band did this month, the shadow's gap from the centre, and the rate and the shadow o... |
-| 5807 | 17 | `Node bandChart(ForeignAccounts fx)` | The rate and the shadow over the last CURRENCY_CHART_MONTHS months with today's two edges drawn flat across them, labelled "the band as set now". |
+| 3086 | 9 | `static String portDuesInfo()` | The port dues' (i): what the dues are, who pays and who they pass to, what the default is and what the dial does. |
+| 3102 | 8 | `void portDuesPage(VBox page)` | THE PORT DUES (FR4): last month's, and the dial, staged into the tray with the taxes. |
+| 3112 | 15 | `VBox portDuesCard(TaxPolicy live)` | The port dues' dial card: the multiple of the default due, what the month's tonnes would pay, the handling charge a tonne by kind and THE BUDGET. |
+| 3129 | 20 | `DoubleFunction<List<Effect>> portDuesEffects(TaxPolicy live)` | The port dues' effects at any value of its thumb (pure: the probe reads them): the dues a month, the handling a tonne of each kind with a berth, THE BUDGET. |
+| 3151 | 9 | `List<Effect> everyTaxEffects(PolicyPreview.TaxTake now, TaxPolicy after)` | The rates shown above the common slider, including any individual adjustments. |
 
-### THE GOLD STANDARD (lines 5825-6014)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5828 | 3 | `static boolean goldPriced(ForeignAccounts fx)` | Whether gold has a price this month, so the mint can be struck against it: the city has the world's file and has played a month (pure). |
-| 5833 | 3 | `private String mintWords(double price)` | A mint price in the currency's unit, with the precision used for exchange rates. |
-| 5838 | 4 | `private static String goldPriceWords(ForeignAccounts fx)` | Gold's price this month, US$ an ounce, as Trade says it: "US$20.67 an ounce" (pure). |
-| 5844 | 3 | `private double goldPar(ForeignAccounts fx)` | The par gold would be struck at: the one staged, else the day's rate times gold's price, D$ an ounce; NaN where gold has no price (pure). |
-| 5849 | 7 | `String goldEntering(ForeignAccounts fx)` | What entering gold does today: strikes the mint at the par, and the rate that is against the US$ (pure). |
-| 5858 | 3 | `private static String coverShare(double cover)` | The gold cover in words: "45.3%", or that there is no money to cover (pure). |
-| 5863 | 7 | `static String coverPace(double months)` | How long the gold above the law's cover lasts at the last reprice's sales, in words (floorWords' style): "8 months" (to the law's cover), "under the law's cover", "not falling" (pure). |
-| 5872 | 4 | `private static String signedUsd(double thousands)` | A US$ sum with a true minus: "US$1.2M", "−US$340k" (pure). |
-| 5878 | 9 | `String goldInfo()` | THE GOLD STANDARD's (i): the mint, the points, the cover and the break. |
-| 5889 | 13 | `String goldEventWords(ForeignAccounts fx, ForeignAccounts.GoldEvent e)` | What the US$ did on one of the dates of its own gold history, and what each answer does to the city's money, in a paragraph (pure). |
-| 5904 | 20 | `private VBox goldDecision(ForeignAccounts fx)` | The US$'s decision, when one of its dates has opened it: the event, a paragraph, and the three answers (GD3). |
-| 5930 | 45 | `VBox goldCard(ForeignAccounts fx, ForeignAccounts.Regime now)` | THE GOLD STANDARD (when it is in force; a short note when it is only staged): the mint price with steps to re-strike it, the centre and the gold points either side, gold's price; the cover against the law's, the gold ... |
-| 5977 | 37 | `private VBox goldNote(ForeignAccounts fx)` | THE GOLD STANDARD while only staged: the par to strike, what the vault's gold would cover at it, and where to buy gold first. |
-
-### WHO BUYS AT THE STRONG EDGE (lines 6015-6068)
+### PROFIT, SALES, WAGE, PROPERTY (lines 3161-3386)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6018 | 6 | `static String payerSays(ForeignAccounts.EdgePayer p)` | Each payer's line, under its chip: what paying that way does (star 6's own words). |
-| 6026 | 6 | `static String payerApplies(ForeignAccounts.EdgePayer p)` | What the payer's Apply says: the chip's words, and that it buys at the strong edge. |
-| 6034 | 8 | `static String payerInfo()` | WHO BUYS AT THE STRONG EDGE's (i). |
-| 6044 | 24 | `VBox payerCard(ForeignAccounts fx)` | WHO BUYS AT THE STRONG EDGE (star 6): the two payers as chips, the default marked, what is owed now and what has been bought since founding. |
+| 3192 | 12 | `VBox gainsInclusionCard(TaxPolicy live)` | The accepted inclusion dial: the fraction of a net gain, at the holder's wage-tax rate. |
+| 3213 | 19 | `Lever baseLever(String which, TaxPolicy live)` | The lever of a tax's own rate (Profit, Sales, Wage, Property): its key, its ends and its step, and the city's setter - a row's stepper and Who pays' card stage through the same one. |
+| 3234 | 18 | `VBox cityNotes(String which, TaxPolicy live)` | How the tax applies, beside its estimate. |
+| 3254 | 21 | `DoubleFunction<List<Effect>> baseEffects(String which, String key, double current, double step, TaxPolicy live)` | A tax's base's effects at any value of its thumb (pure: the probe reads them): the tax a month, the bank on Profit, THE BUDGET. |
+| 3282 | 3 | **type** `record Payer(String key, Lever lever, String name, double paid, String base, double rateNow, double rateThe...` | A sector's booked payment or a band's estimate at the rates shown. |
+| 3293 | 5 | `Lever ownLever(String key, String name, double current, double limit, double cap, double step, double city, java.util.function....` | A sector's (a band's) own dial: its move off the city's rate, its ends that move's limits narrowed to where the rate it gives reaches 0% and the tax's cap at the city's rate staged, on the limits' own grid (REV-TXS1-B... |
+| 3300 | 5 | `static double[] ownEnds(double current, double staged, double limit, double cap, double step, double city)` | ...its two ends (pure): the lowest and highest moves, a step apart from -limit, whose rate stays within 0 and the cap, widened to the move kept and the one staged. |
+| 3307 | 72 | `List<Payer> payersOf(String which, TaxPolicy live)` | The payers of a tax (pure: the probe reads them): every sector, or every band, with what the take strikes for each at the city's dials and the staged ones; the bank last on Profit. |
+| 3381 | 3 | `static boolean paidNothing(Payer p)` | Whether a payer paid nothing to speak of and is folded into one row (a sector in refund is not: it is owed). |
+| 3385 | 1 | `static boolean negligibleTax(double amount)` |  |
 
-### WHAT THE DIAL AIMS AT (lines 6069-6191)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 6072 | 13 | `String aimSays(DebtManager.Aim a)` | Each aim's line, from the model's constants (star 13). |
-| 6087 | 14 | `String aimInfo()` | WHAT THE DIAL AIMS AT's (i). |
-| 6103 | 1 | `boolean hasUsRate()` | Whether the city has the world file's policy rates (XR4), so the US's rate is the Federal Reserve's; false, and the US's rate is the world's own constant (pure). |
-| 6106 | 1 | `String worldsRate()` | What the world's rate is called beside the dial: the US's where it is the Federal Reserve's, the world's where it is the constant (pure). |
-| 6109 | 1 | `String worldName()` | ...and as a short word on the rate line: "US" or "world" (pure). |
-| 6112 | 8 | `String usRateInfo()` | What the US's rate is this month, in words (pure): the Federal Reserve's policy rate, this month's figure, or the world's own constant for a city with no world file. |
-| 6122 | 13 | `String aimDialNow(DebtManager.Aim a, ForeignAccounts fx)` | What each aim would set the dial to now, under the regime in force (pure): a rate; null for a rule that reads inflation before there is a year of prices to read. |
-| 6137 | 4 | `String aimWouldSet(DebtManager.Aim a, ForeignAccounts fx)` | ...as a sentence: "It would set the dial to 3.10% now.", or that it has nothing to read yet. |
-| 6149 | 42 | `VBox aimCard(ForeignAccounts fx)` | WHAT THE DIAL AIMS AT (star 13): inflation, the currency or a mix as chips, each with the dial it would set now under the regime in force; that it acts only with the autopilot on, with a door to where that is set; and... |
-
-### THE DIAL UNDER A PEG (lines 6192-6272)
+### WHO PAYS (UX23) (lines 3387-3394)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6195 | 16 | `String pegDialInfo()` | THE DIAL UNDER A PEG's (i): the tie, the spread, and the trinity. |
-| 6213 | 6 | `String tiedWords(double dial, double spread, String plus, String minus)` | The tied dial in words: "2.50% = the US's 2.00% + the spread 0.50%" (the anchor's, "the euro's 2.00%", under a peg kept in another money; "the gold's spread" when the rule aims at the gold), or with the joiners "plus"... |
-| 6221 | 3 | `double tiedNow(DebtManager market, ForeignAccounts fx)` | The tied dial now: the peg's (DebtManager.tiedRate()), or the gold's from the cover (goldRate()) under gold (pure). |
-| 6233 | 39 | `VBox pegDialCard(ForeignAccounts fx)` | THE DIAL UNDER A PEG (star 5; the board's "the dial is still yours" became the tie): the dial as the US's rate plus the spread, the spread with quarter-point steps - or the rule's, with the autopilot aiming at the cur... |
+| 3393 | 1 | `void whoPaysPage(VBox page)` | The page: Who pays, in the panel. |
 
-### BUY OR SELL THE D$ (lines 6273-6308)
+### DOCKED BESIDE THE PANEL (UX23, slice 18; mockups 3 and 6) (lines 3395-3775)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6276 | 15 | `String dealWords(ForeignAccounts fx)` | What a deal of DEAL_SHARE of a year's output would do to the rate, under the regime in force (pure). |
-| 6293 | 7 | `String dealInfo()` | BUY OR SELL THE D$'s (i). |
-| 6302 | 6 | `VBox dealCard(ForeignAccounts fx)` | BUY OR SELL THE D$: what a deal of 1% of a year's output would do, and a door to Trade's reserves, where the dealing is. |
+| 3413 | 3 | `static boolean isPromisePage(String page)` | Whether a page of Promises is one of the six sub-pages of its list (the list itself is not). |
+| 3421 | 6 | `String dockedPage()` | The page that docks beside the panel now, or null: Who pays (Taxes' own page stands under it), or one of Promises' six pages (the list by whom stands under it), while the panel is the form drawn. |
+| 3429 | 9 | `private<T> T inDock(java.util.function.Supplier<T> draw)` | What a card of the dock is drawn by: its widgets laid for the dock's width. |
+| 3444 | 26 | `void dockPage(String page)` | Docks the page: a head with its path and a × that puts it away, and under it the page's cards, each drawn through Kept in the dock's scope for it (PageDock). |
+| 3474 | 1 | **type** `private record PayerPlace(String group, javafx.scene.control.Slider control)` | Only the previous drawing of this particular list. |
+| 3476 | 3 | **type** `private static final class PayerPlaces` |  |
+| 3480 | 1 | **type** `private record BandLine(WageBand band, Label amount, SegmentBar bar, Ladder dial)` |  |
+| 3484 | 32 | **type** `private final class BandEstimates` | The bands are estimates, so both counts and the bars follow the thumb. |
+| 3488 | 3 | `String caption(int n)` _(in PolicyScreen.BandEstimates)_ |  |
+| 3492 | 3 | `void followDials()` _(in PolicyScreen.BandEstimates)_ |  |
+| 3496 | 19 | `void show(TaxPolicy shown)` _(in PolicyScreen.BandEstimates)_ |  |
+| 3519 | 69 | `VBox whoPays()` | The same dials in the dock or laid wide. |
+| 3590 | 4 | `void chooseTax(String tax)` | The switch pressed: the page, redrawn for another tax. |
+| 3596 | 13 | `HBox booksOf(String tax, int paying, int refunded)` | PAID, REFUNDED and NET, which reconcile: the sales tax's by the ledger (what the sectors not in refund remitted, what the city paid back, and what was left), the others' the take as it was booked, with nothing refunded. |
+| 3610 | 4 | `private static List<Segment> payerBar(double paid, double scale, boolean refund)` |  |
+| 3617 | 63 | `void addPayer(VBox list, Payer p, double scale, String which, double city, PayerPlaces places, String group, BandEstimates bands)` | Each payer keeps its controls through a change of rank. |
+| 3688 | 28 | `DoubleFunction<List<Effect>> offsetEffects(Payer p, String which)` | A payer's own move's effects at any value of its thumb (pure: the probe reads them): its tax, the bank beside Retail's, THE BUDGET. |
+| 3735 | 17 | `VBox farmlandRow(TaxPolicy live)` | The one dial that decides whether the city keeps its fields (T15). |
+| 3753 | 4 | `Lever farmlandLever(TaxPolicy live)` |  |
+| 3759 | 16 | `DoubleFunction<List<Effect>> farmlandEffects(TaxPolicy live)` | The farmland relief's effects at any value of its thumb (pure: the probe reads them). |
 
-### MONEY - the currency reform (lines 6309-6351)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 6326 | 7 | `String reformInfo()` | P37. |
-| 6336 | 7 | `static VBox priceTag(String what, String before, String after)` | One price tag: what it is, today, and after the reform in the accent. |
-| 6345 | 6 | `static String afterName(Denomination unit, double factor, Currency money)` | What the city's money would be called after lopping by this factor. |
-
-### PROMISES, redrawn for the panel (UX23, mockups 6 and 19) (lines 6352-6711)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 6385 | 1 | **type** `record Whom(String key, String page, String icon, int level, String figure, String says, String line, List<...` | One row of the list by whom, worked out without drawing it (pure: the probe reads it as the page shows it): the promise's key and the sub-page it opens, its icon, the LEVEL of the alarm it is coloured by (2 red, 1 amb... |
-| 6388 | 1 | `static String whomTone(int level)` | A level's colour: red 2, amber 1, the plain edge 0. |
-| 6391 | 6 | `int pensionLevel()` | The pension's level (pure): what the hub's needs() raises it at - 2 a crisis (going short, or no pension), 1 eating out of savings, 0 covered or no pensioner household. |
-| 6399 | 7 | `int needLevel(CityNeeds.Kind...kinds)` | The worst level among the city's needs of these kinds (CityNeeds.measure, the lines the strip's circles and the drawer read). |
-| 6408 | 9 | `int unaffordableCourses()` | How many courses cost more than anybody can carry (the hub's own count: a burden at Education.MAX_BURDEN). |
-| 6422 | 89 | `List<Whom> whom()` | The six rows, worst first (pure): by the level of the alarm each is coloured by, then by what it cost last month, the fixed order (the hungry, seniors, the out of work, the sectors, the sick, the students) breaking a ... |
-| 6513 | 9 | `void promisesPage(VBox page)` | The page: the switch, and under it the list by whom with what a payslip loses, or the money as a flow. |
-| 6524 | 4 | `void chooseView(String view)` | The switch pressed: the page, redrawn for the other view. |
-| 6530 | 11 | `VBox promisesWhom()` | BY WHOM: the six rows, worst first, each a door to its sub-page. |
-| 6543 | 13 | `VBox howTheyAre(Whom w)` | How they are doing: the figure and its words in the level's colour, and the line under them (the row's, and the docked page's outcome card, by the same getter's figures). |
-| 6558 | 8 | `VBox outcomeCard(Whom w)` | A promise's page docked starts from the outcome (mockup 6): its row's icon and how they are doing, in the level's own edge. |
-| 6568 | 28 | `VBox whomRow(Whom w, boolean open)` | One row: its icon in the level's colour, how they are doing, what it cost last month, and under them the dials that keep the promise; a card that is a door to the sub-page, marked while its page is open beside the panel. |
-| 6598 | 31 | `VBox payslipCard(TaxPolicy live)` | WHAT A PAYSLIP LOSES (moved here from Taxes' old Wage page): the wage tax and the three premiums on one bar, each a door - the premiums to their dials. |
-| 6635 | 38 | `VBox promisesMoney()` | THE MONEY: the six promises' last month as one flow, under the head it sums to and over the zeros it does not draw. |
-| 6680 | 11 | `static String zeroIcon(String key)` | A promise or source's icon, for a zero's pill. |
-| 6693 | 4 | `void promiseDoor(String door)` | A node's or a zero's door: a promise's sub-page, or Finances for the treasury (PromisesFlow's own door names). |
-| 6699 | 6 | `Node side(Node...cards)` | Cards side by side in the wide sheet, one column in the panel (UX23): a card in the panel is as wide as the page. |
-| 6707 | 4 | `Node quietHead(String title, String info, String quiet)` | A section's head with its quiet words at the right in the wide sheet, and under it, wrapped, in the panel (a line of words that is never cut has no room beside a title there). |
-
-### PROMISES - the pension (lines 6712-6918)
+### WAGES - the floor (lines 3776-3949)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6744 | 1 | **type** `record Month(String word, String says, String tone)` | What a household's month means, in one of three forms (0.7.27, P42): its chip's word, its sentence and its verdict colour. |
-| 6747 | 15 | `Month pensionerMonth()` | A pensioner household's month (pure: the probe reads it). |
-| 6763 | 48 | `void pensionPage(VBox page)` |  |
-| 6817 | 3 | `String payrollBasis(EconomyManager em, String payroll)` | What a card's figures off the wages stand against, as its caption (EIF1): last month's payroll, and while none has run that there is none - a city before its first month, on the opening policies (ui/OpeningPolicies) a... |
-| 6825 | 3 | `static String seniorsBasis(EconomyManager em)` | What the seniors' figures stand against (EIF1): those who live here, and with none that there are none. |
-| 6830 | 3 | `static String claimantsBasis(Unemployment u)` | What EI's figures stand against (EIF1): the claimants as they stand, and with none that there are none. |
-| 6835 | 3 | `double insuredMaximum(Unemployment u)` | The insured maximum (EIF1): the month's own, and before the first month has struck one what today's unskilled wage makes it. |
-| 6840 | 12 | `VBox contributionCard(EconomyManager em, TaxPolicy policy)` | WHAT WORKERS PAY IN (P-4): the contribution, its own Apply; collected, covered, out of the treasury and a payslip before and after (M3: struck on the wage bill, so a dial at nothing previews something - B9). |
-| 6854 | 19 | `DoubleFunction<List<Effect>> contributionEffects(TaxPolicy policy)` | The contribution's effects at any value of its thumb (pure: the probe reads them). |
-| 6875 | 19 | `VBox pensionDialCard(EconomyManager em, TaxPolicy policy, HouseholdBalance bal)` | WHAT SENIORS RECEIVE (P-5): the pension, of the FOUNDING unskilled wage (B10, D9), its own Apply; each senior, paid, out of the treasury and what one pensioner household would have. |
-| 6896 | 22 | `DoubleFunction<List<Effect>> pensionEffects(TaxPolicy policy)` | The pension's effects at any value of its thumb (pure: the probe reads them). |
+| 3841 | 6 | `static String paidTheFloorWords(double workers)` | ...no band pinned, but some are paid the floor (workersPaidTheFloor(): at most PINNED_TOLERANCE over it): how many, and that none is short of work at it. |
+| 3849 | 13 | `static String floorSays(LabourMarket market, PopulationManager people)` | What the floor page says of the labour market, one of the four forms above (the model's isPinned(), isPaidTheFloor() and workersPaidTheFloor()). |
+| 3864 | 7 | `String floorTieWords(LabourMarket market)` | What the floor is tied to, in words (WG1): the tip on its rule and the dial card's (i) say it the same way. |
 
-### PROMISES - the out of work and the students (2026-09-11) (lines 6919-6972)
+### THE LINE (UX23): one scale with its zones, its marks and a knob, drawn for Wages' floor and for each of Credit's bank... (lines 3950-4204)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6942 | 3 | `static String cost(double v)` | Money a line takes out of the treasury, a surplus with a true minus: "$2.5M", "−$1.0M". |
-| 6946 | 26 | `void outOfWorkPage(VBox page)` |  |
+| 3976 | 228 | **type** `static final class Line extends javafx.scene.layout.Pane` | A line of a scale (UX23): a band of coloured zones (each named over it), ticks (each named under it, the names kept apart by rows), and a knob at a value. |
+| 3977 | 1 | **type** `record Zone(double from, double to, String colour, String name)` _(in PolicyScreen.Line)_ |  |
+| 3978 | 1 | **type** `record Mark(double at, String colour, String name)` _(in PolicyScreen.Line)_ |  |
+| 3998 | 1 | `Line()` _(in PolicyScreen.Line)_ |  |
+| 4001 | 65 | `void set(double min, double max, List<Zone> zones, List<Mark> marks, double knob, String knobName, boolean amber, double width)` _(in PolicyScreen.Line)_ | What the line shows now: the scale, the zones, the marks, the knob (NaN: none) and its name, whether the track is amber, and the width (NaN: as wide as it is given). |
+| 4067 | 1 | `List<Mark> marks()` _(in PolicyScreen.Line)_ |  |
+| 4068 | 1 | `List<Zone> zones()` _(in PolicyScreen.Line)_ |  |
+| 4069 | 1 | `double min()` _(in PolicyScreen.Line)_ |  |
+| 4070 | 1 | `double max()` _(in PolicyScreen.Line)_ |  |
+| 4071 | 1 | `double knob()` _(in PolicyScreen.Line)_ |  |
+| 4072 | 1 | `boolean amber()` _(in PolicyScreen.Line)_ |  |
+| 4075 | 5 | `double x(double v, double w)` _(in PolicyScreen.Line)_ | Where a value stands across a width: held at the ends of the scale. |
+| 4082 | 1 | `double tickX(int i)` _(in PolicyScreen.Line)_ | The centre of tick i as laid out (NaN before a layout), and of the knob, and the edges of zone i as laid out. |
+| 4084 | 1 | `double tickMidY(int i)` _(in PolicyScreen.Line)_ | The middle of tick i from top to bottom as laid out: where the bench points the mouse at it (REV-WGB1). |
+| 4085 | 1 | `double knobX()` _(in PolicyScreen.Line)_ |  |
+| 4086 | 1 | `double[] zoneX(int i)` _(in PolicyScreen.Line)_ |  |
+| 4088 | 1 | `boolean zoneNameShown(int i)` _(in PolicyScreen.Line)_ | Whether zone i's name is drawn, its width as written, and its bar's tooltip (null: none; the name when it has no room). |
+| 4089 | 1 | `double zoneNameWidth(int i)` _(in PolicyScreen.Line)_ |  |
+| 4090 | 1 | `String zoneTip(int i)` _(in PolicyScreen.Line)_ |  |
+| 4093 | 1 | `double[] nameBox(int i)` _(in PolicyScreen.Line)_ | Mark i's name as laid out: its left, top, width and height; whether it is drawn (a name with no row is not); and its tick's tooltip, which carries a name not drawn (null: none). |
+| 4094 | 1 | `boolean nameShown(int i)` _(in PolicyScreen.Line)_ |  |
+| 4095 | 1 | `String tickTip(int i)` _(in PolicyScreen.Line)_ |  |
+| 4097 | 1 | `private double top()` _(in PolicyScreen.Line)_ |  |
+| 4100 | 19 | `private int[] rows(double w)` _(in PolicyScreen.Line)_ | Each mark's row of names across a width, -1 where its name has none (see THE NAMES' ROWS above). |
+| 4125 | 16 | `private static int[] laidOut(List<Integer> kept, double[] left, double[] right)` _(in PolicyScreen.Line)_ | The kept names laid left to right (by their left edge, then the order given), each in the first row where it starts LINE_NAME_GAP past the row's last name, which is then the row's rightmost; null when one finds no row... |
+| 4143 | 14 | `private static Tooltip tipped(Region on, Tooltip had, String text)` _(in PolicyScreen.Line)_ | A tick's tooltip, Pieces' segment bar's way: installed with its text, its text set when it moves, taken off when there is none. |
+| 4158 | 6 | `protected double computePrefHeight(double width)` _(in PolicyScreen.Line)_ |  |
+| 4165 | 1 | `protected double computeMinHeight(double width)` _(in PolicyScreen.Line)_ |  |
+| 4167 | 36 | `protected void layoutChildren()` _(in PolicyScreen.Line)_ |  |
 
-### PROMISES - food (0.7.45; the UI spec's 2.3 and D6) (lines 6973-7191)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 6985 | 7 | `void foodPage(VBox page)` |  |
-| 6994 | 18 | `VBox whoGoesWithoutIn(Runnable shops)` | WHO GOES WITHOUT in the panel (UX23): Pieces.whoGoesWithout's card with its figure wrapped, since "under 0.01% of the people measured ate less than a basket" is wider than the panel. |
-| 7014 | 15 | `VBox aidList(List<AidRow> rows)` | WHO WOULD GET IT's rows in the panel: a row a household kind, its name and the baskets it got, a bar of them, and who is in it under. |
-| 7031 | 6 | `String foodStatus(double share)` | The dial card's status (pure: the probe reads it): who a voucher would go to at the last sale's price. |
-| 7046 | 15 | `VBox foodAssistanceCard(TaxPolicy policy)` | FOOD ASSISTANCE (0.7.43; its own tab since 0.7.45), its own Apply: the treasury's voucher toward an eligible household's baskets - what it would have paid at the last sale, the households who would hold one, the baske... |
-| 7063 | 11 | `DoubleFunction<List<Effect>> foodEffects(TaxPolicy policy)` | The food assistance dial's effects at any value of its thumb (pure: the probe reads them). |
-| 7076 | 1 | **type** `record AidRow(int row, String name, double got, String gotWords, String figures)` | One row of WHO WOULD GET IT, worked out without drawing it (pure: the probe reads them). |
-| 7079 | 18 | `List<AidRow> aidRows()` | WHO WOULD GET IT's rows: every household row a voucher would reach or did, most eligible first. |
-| 7103 | 6 | `static String basketShare(double share)` | Baskets got per basket needed, as a row says it: "got 0.58 of a basket", "got every basket", "got no basket" for nothing, and a share too small for two places in words ("got almost no basket"). |
-| 7111 | 18 | `VBox whoWouldGetIt()` | WHO WOULD GET IT (the UI spec's 2.3 item 3): a row a household kind, its baskets got per basket needed, who a voucher reaches. |
-| 7131 | 11 | `VBox eiPremiumCard(EconomyManager em, TaxPolicy policy)` | What workers pay for EI (E-3), its own Apply: raised, and what EI and the grants take from the treasury. |
-| 7144 | 8 | `DoubleFunction<List<Effect>> eiPremiumEffects(TaxPolicy policy)` | The EI premium's effects at any value of its thumb (pure: the probe reads them). |
-| 7154 | 15 | `VBox eiBenefitCard(EconomyManager em, TaxPolicy policy, Unemployment u)` | What EI replaces (E-3), its own Apply: the pool's bill, a claimant's cheque and the treasury's share, struck on the pool (M5). |
-| 7171 | 4 | `String eiNow(Unemployment u, double benefit)` | What the EI dial's figure is, and the cover's is not (UX23, Checks to settle 6): the claimants as they stand times today's cheque, where the cover and the Promises list print last month's books. |
-| 7181 | 10 | `DoubleFunction<List<Effect>> eiBenefitEffects(TaxPolicy policy)` | The EI benefit's effects at any value of its thumb (pure: the probe reads them). |
-
-### PROMISES - the clinic's price, and a premium (2026-09-19) (lines 7192-7389)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 7217 | 1 | **type** `record Corner(String word, String says)` | The corner the city is in (P62): its chip's word, and its sentence. |
-| 7219 | 23 | `Corner corner()` |  |
-| 7244 | 8 | `String coverWords()` | P63's line: what the fees and the premium cover - or that the service cost nothing (B19: it read "Fees cover 0% of the cost" in a city with fees and no cost). |
-| 7253 | 41 | `void healthPage(VBox page)` |  |
-| 7296 | 16 | `String turnedAwayInfo()` | P64, both layers. |
-| 7314 | 26 | `VBox feeCard(Healthcare care, TaxPolicy policy)` | WHAT A PATIENT PAYS (S-4), its own Apply: the break-even marked on the dial, the three fees, the fees at full and the treasury's share - at full service both sides (B13). |
-| 7342 | 18 | `DoubleFunction<List<Effect>> feeEffects(TaxPolicy policy)` | The care fee's effects at any value of its thumb (pure: the probe reads them). |
-| 7362 | 17 | `VBox healthPremiumCard(EconomyManager em, Healthcare care, TaxPolicy policy)` | WHAT EVERY WAGE PAYS (S-5), its own Apply: raised, and the treasury's share. |
-| 7381 | 8 | `DoubleFunction<List<Effect>> healthPremiumEffects(TaxPolicy policy)` | The health premium's effects at any value of its thumb (pure: the probe reads them). |
-
-### PROMISES - the schools: the price of a place, who pays it, and the (lines 7390-7933)
+### WAGES, redrawn for the panel (UX23, mockup 4), top to bottom: who the floor reaches first; the floor as a knob on one... (lines 4205-4325)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7441 | 1 | `static String schoolKey(EducationType kind)` | The staged key of one school kind's own price (0.7.6): "tuitionScale:UNIVERSITY". |
-| 7444 | 1 | `static String scaleWords(double scale)` | A tuition scale as the page writes it: "x1.00". |
-| 7447 | 13 | `static String grantWords(TaxPolicy.GrantBasis basis, double amount, double level)` | The grant in words, for a line that names it: "15% of an unskilled wage a month". |
-| 7462 | 8 | `static String basisName(TaxPolicy.GrantBasis basis)` | What a basis is called on its chip. |
-| 7472 | 4 | `static String amountWords(TaxPolicy.GrantBasis basis, double amount, double level)` | How a basis's amount reads on its dial: dollars, or a percentage of the thing it is a share of. |
-| 7505 | 3 | `double stagedScaleOf(TaxPolicy policy, EducationType kind)` | The scale a preview prices one kind of school at: its own lever if staged, else every school at once if that is, else what it is (0.7.6). |
-| 7509 | 48 | `void schoolsPage(VBox page)` |  |
-| 7559 | 5 | `static List<EducationType> schoolKinds()` | The nine kinds a school can be, in EducationType order: everything bar NONE (TaxPolicy's own list, which it keeps to itself). |
-| 7566 | 4 | `Lever register(Lever lever)` | A dial on this page, registered so the tray can name and apply it. |
-| 7572 | 4 | `Lever kindLever(EducationType kind, TaxPolicy policy)` | One kind's own price, as a lever. |
-| 7578 | 2 | **type** `record Course(EducationType kind, double now, double then, boolean standing, double places, double students...` | One course's row, worked out without drawing it: its burden now and staged, whether a school of it stands, and its four figures. |
-| 7582 | 11 | `List<Course> courses(Education schools, TaxPolicy policy, double[] places)` | The nine courses (pure: the probe reads them): what a place costs a family as a share of a month's wage, at the city's price and share and at the staged ones (PolicyPreview.schoolBurden()). |
-| 7595 | 18 | `VBox burdenRows(Education schools, TaxPolicy policy, double[] places)` | WHO CAN AFFORD A PLACE: the nine as bars on 0 to 100% of a month's wage with a tick at MAX_BURDEN, red past it; each opens into its own price. |
-| 7615 | 66 | `HBox courseRow(Course c, double scale, boolean shown, Runnable toggle)` | One course: its name ("▸ its price"), its bar - red past the line where nobody enrols - with the staged burden a ghost, its figure, and "no school" when none stands. |
-| 7689 | 28 | `VBox kindCard(Course c, TaxPolicy policy)` | One kind's own price, opened in place (K-3): its dial - greyed with nothing standing, since a price for a school the city does not have moves nothing today, though every school at once still sets it - its places, stud... |
-| 7719 | 16 | `DoubleFunction<List<Effect>> kindEffects(Course c, TaxPolicy policy)` | A kind's own price's effects at any value of its thumb (pure: the probe reads them). |
-| 7737 | 7 | `VBox shareCard(Lever lever, Education schools, TaxPolicy policy)` | The city's share of tuition (K-1, registered): what households pay and what the city waives before and after, and THE BUDGET. |
-| 7746 | 14 | `DoubleFunction<List<Effect>> shareEffects(TaxPolicy policy)` | The city's share's effects at any value of its thumb (pure: the probe reads them). |
-| 7762 | 11 | `VBox schoolsMonthCard(Education schools)` | THE SCHOOLS THIS MONTH (K-2), footing: staff and buildings, less what households paid, is the net cost; the tuition waived beside it in grey, outside the sum (B17, D13). |
-| 7775 | 14 | `VBox everySchoolCard(Lever lever, TaxPolicy policy)` | Every school at once (K-3, registered): its dial ("a price per school" until moved, once the nine have parted), what the courses are billed and households pay, and THE BUDGET. |
-| 7791 | 13 | `DoubleFunction<List<Effect>> everySchoolEffects(TaxPolicy policy)` | Every school's price's effects at any value of its thumb (pure: the probe reads them). |
-| 7806 | 20 | `String grantInfo(TaxPolicy policy)` | P53, with its figures. |
-| 7834 | 45 | `VBox grantCard(TaxPolicy policy)` | What a student is granted (K-5, registered): the basis as chips - a chip stages the basis AND today's grant re-expressed in its unit, so the switch alone changes nothing until the amount moves - and the amount's dial ... |
-| 7881 | 15 | `DoubleFunction<List<Effect>> grantEffects(TaxPolicy policy)` | The grant's amount's effects at any value of its thumb (pure: the probe reads them). |
-| 7909 | 14 | `VBox loanCard(Lever lever, TaxPolicy policy)` | What the loan costs them afterwards (K-6, registered): what is owed and repaid, and a month's interest and THE BUDGET before and after (HouseholdBalance.studentInterestAt()). |
-| 7925 | 8 | `DoubleFunction<List<Effect>> loanEffects(TaxPolicy policy)` | The loan rate's effects at any value of its thumb (pure: the probe reads them). |
+| 4214 | 17 | `void wagesPage(VBox page)` |  |
+| 4236 | 28 | `VBox reachHead(LabourMarket market, FloorView view)` | WHO THE FLOOR REACHES FIRST: the floor, its share of the going rate and who is paid up to PINNED_TOLERANCE above it, then who is paid past that and up to NEAR_FLOOR above it (FloorView's, each named by its limit: Floo... |
+| 4271 | 17 | `Line wageLine(FloorView view, boolean moved)` | THE WAGE LINE: every wage that judges the floor on one scale, in today's money: one adult's cost, where the floor starts to bind (NEVER_UNDER of the going rate), the unskilled wage, the going rate and the average, ove... |
+| 4294 | 3 | `static double wageKnob(FloorView view, boolean moved)` | Where the wage line's knob stands (REV-WGB1): the floor the month will strike, never the dial's raw setting. |
+| 4299 | 4 | `static String wageKnobWords(FloorView view, boolean moved)` | The knob's words on the wage line: its floor, dated "from next month" where the setting prints otherwise (REV-WGB1). |
+| 4305 | 5 | `static List<Line.Zone> wageZones(FloorView view, double top)` | The wage line's three zones, the model's thresholds on the going rate (never binds, binds in a glut, binds when hands are short), the last to `top`. |
+| 4312 | 3 | `static String wageZone(FloorView view, double at)` | The name of the wage line's zone a figure in today's money stands in: FloorView's one boundary (zoneAt(); a floor at the going rate binds in a glut). |
+| 4317 | 8 | `static String zoneName(FloorView.Zone zone)` | A zone's name on the wage line and the reach head; "" for none. |
 
-### PROMISES - the standing subsidies (lines 7934-8061)
+### the floor's figures and their dates (WGB1, REV-WGB1) (lines 4326-4668)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7956 | 22 | `void subsidyPage(VBox page)` |  |
-| 7980 | 5 | `String subsidyStatus(Sector sector)` | What a sector's subsidy says of it: protected or not, and what it was paid last month. |
-| 7987 | 4 | `void toggleSubsidy(Sector sector)` | A sector's toggle, which applies at once. |
-| 7993 | 14 | `HBox subsidyOutcome(BusinessDebtManager credit)` | The subsidies' outcome: how many of the sectors are protected, what the treasury paid last month, and how many cannot borrow. |
-| 8009 | 14 | `HBox subsidyRow(Sector sector, boolean on, String status, boolean blocked)` | A sector's row in the panel: its icon and name, its status under it, what it was paid last month at the right, the lockout's tag, and its toggle. |
-| 8025 | 9 | `GridPane openingSubsidies(int across)` | The same cards on the opening policies (FO2): a toggle is staged, for Start to set, where the page's applies at once. |
-| 8036 | 15 | `private GridPane sectorGrid(int across, java.util.function.Function<Sector, VBox> draw)` | A card a sector, `across` of them side by side. |
-| 8053 | 8 | `private VBox subsidyCard(Sector sector, boolean on, String status, boolean blocked, Runnable toggle)` | A sector's card: protected or not in words, the lockout's tag, and its toggle. |
+| 4340 | 5 | `static boolean datesDiffer(FloorView view, double set, double next)` | Whether a floor as set and the floor the month strikes from it read differently anywhere the page prints them (REV-WGB1): under the tie to the average wage, after Apply and before the month strikes it, or a dial past ... |
+| 4352 | 2 | **type** `record FloorFigures(String floor, String floorCaption, String going, String goingCaption, String paidCaptio...` | The Wages page's floor figures as it prints them (REV-WGB1), each naming its date where the floor in force as set and the floor the month strikes from it print differently: a $40 floor applied on a $40 average under t... |
+| 4356 | 17 | `static FloorFigures floorFigures(FloorView view, boolean moved, double foundingFloor)` | ...for a view, whether a floor is staged, and the floor in force at founding prices (THE FLOOR's caption when no date is needed). |
+| 4375 | 3 | `static String sentence(String words)` | A sentence's first letter in capitals. |
+| 4384 | 23 | `static List<Tick> apartNames(List<Tick> ticks, double scale)` | Tick names kept apart: the ticks in the order of their worth, each name kept unless it would run into one already kept, since a gauge has one line of names under it and a name is drawn centred under its tick. |
+| 4409 | 45 | `VBox averageGaugeCard(FloorView view, boolean moved)` | AGAINST THE AVERAGE WAGE: a bar from nothing to the larger of 1 and the floor's shares, the middle band of the world file's nations striped, the lowest, Canada and the highest on it, and the floor and the staged floor. |
+| 4456 | 11 | `private static HBox keyOf(String colour, String words)` | One tinted square and its words, for the key under a bar. |
+| 4470 | 40 | `VBox jobPaysCard(FloorView view)` | WHAT A FULL-TIME MINIMUM JOB PAYS FOR: the take-home against one adult living alone, rent, food, fees and what is left in a bar, and how far it covers them. |
+| 4512 | 3 | `static String countShare(double count, double share)` | A count of posts and its share of the posts filled: "33,744 · 95%". |
+| 4517 | 7 | `static String tieName(LabourMarket.FloorTie tie, double share)` | What the tie is called on its chip: the average wage's with the share choosing it holds. |
+| 4526 | 7 | `static String tieSays(LabourMarket.FloorTie tie)` | What a tie does, under its chip. |
+| 4535 | 13 | `String enteringWords(LabourMarket market, FloorView view, LabourMarket.FloorTie tie)` | What choosing a tie does now, in words, before it is applied. |
+| 4550 | 19 | `VBox tieCard(LabourMarket market, FloorView view)` | TIE IT TO: the three ties as the currency page's regimes are chosen, the one in force marked and a choice staged under its own key until its Apply. |
+| 4571 | 16 | `private VBox tieFoot(String label, Runnable apply)` | The foot of the tie's card: Apply, and "Leave it as it is", the one above the other since the card is narrow; either takes the staged tie out. |
+| 4589 | 25 | `VBox floorCard(LabourMarket market, double floor, FloorView view, boolean moved)` | THE MINIMUM WAGE on its dial card: read in today's money, set in founding money (D6); the tie and who is paid up to PINNED_TOLERANCE above it (FloorView.holdsWords()), the preview of the floor's own move beside the dial. |
+| 4621 | 3 | `DoubleFunction<List<Effect>> floorEffects()` | The floor's effects at any value of its thumb (pure: the probe reads them): the floor's own move only, each from FloorView at that value. |
+| 4626 | 42 | `static DoubleFunction<List<Effect>> floorEffects(Game game)` | ...for any city (REV-WGB1: PolicyPreviewCheck reads the rows on its own fixtures, through PolicyBench.floorRows()). |
+
+### MONEY - the policy rate (its words and ladders; The dials draw it) (lines 4669-4842)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4701 | 3 | `static String monthsWords(double months)` | A ceiling as the ladder reads it: "1 month", "6 months". |
+| 4706 | 3 | `static double halfPoint(double target)` | A target on the half-point grid, so a run of steps lands on 3% and not on 3.0000000000000004%. |
+| 4711 | 11 | `String rateInfo()` | P25, the dial's line, and P26 corrected (the spec's B16: the city's paper is priced from the higher of the dial and the bank's cost of funds, not "at the dial"). |
+| 4737 | 1 | **type** `record RateMark(double at, String name, String colour, boolean dashed, String tip)` | One rate on the line, worked out without drawing it: where, its name and colour, dashed or not, and its tooltip. |
+| 4745 | 50 | `List<RateMark> rateMarks(double rate, double want, boolean moved)` | THE RATE LINE's marks (pure: the probe reads them): inflation (amber only past a point from the target, the old page's line), the target, the dial, the rule, savers, the city, prime and the world - and, staged, the di... |
+| 4807 | 1 | `static String spendPct(double v)` | The spend factor to one place: the dial reaches it only through the savers' rate, a few tenths of a point at most, which a whole percent would round away. |
+| 4810 | 9 | `String spendInfo()` | P29. |
+| 4822 | 13 | `DoubleFunction<List<Effect>> dialEffects(double rate)` | The policy rate's effects at any value of its thumb (pure: the probe reads them). |
+| 4838 | 1 | `static String plain(double v)` | A weight or a move in points as it is: "1.5", "1.375", "2" - one place would read 1.375 as 1.4. |
+| 4841 | 1 | `static String pointsOf(double v)` | ...as points: "1 point", "1.25 points". |
+
+### HOW STRICT (0.7.52): the dial beside the target - DebtManager's HOW STRICT (lines 4843-4991)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4846 | 12 | `static String strictInfo()` | HOW STRICT's (i): what each end does, from the model's own numbers. |
+| 4860 | 4 | `static String strictWords(PolicyPreview.RuleAt r)` | The preview's words at a step (pure: the probe reads them): "Very strict: aims under 2.0%, at 1.0% · on target it sets 4.00% · at this inflation 5.10%". |
+| 4866 | 1 | `static DebtManager.Strictness strictAt(double v)` | The step under a ladder's thumb. |
+| 4870 | 16 | `String holdingsInfo()` | P35, both layers. |
+| 4888 | 6 | `String holdingsLaw()` | The holdings' law in a sentence (CBK2): main's words while direct purchases are not allowed. |
+| 4896 | 6 | `String holdingsPace()` | ...and the pace (CBK2): main's words at Auto. |
+| 4908 | 3 | `VBox holdingsCard(DebtManager market)` | THE CENTRAL BANK's holdings (R8): the share of the term paper it aims to hold, set at once; the thirty-year rate once the book has moved there (M9). |
+| 4913 | 26 | `VBox holdingsCard(DebtManager market, Runnable again)` | ...with what a dial's setting does once it has applied (CBK1): the card sets at once, as the rule's card on The dials does, so the Bank tab's central bank page draws it too. |
+| 4945 | 11 | `String holdingsBankWords(Game.HoldingsPlan plan)` | What the next press's move of the holdings dial does to the commercial bank, in a line (ASH3, Ashbourne finding 13): the paper it gives up (or takes), the loss or gain booked on it against what its book carries it at,... |
+| 4958 | 3 | `static String capitalFromTo(double before, double after)` | The commercial bank's capital ratio before and after a trade of the city's paper, in words: "its capital ratio from 14.1% to 12.3%" (ASH3; Bank.bindingRatio(), the one its tab shows). |
+| 4963 | 3 | `private static String capitalShown(double ratio)` | One ratio of the bank's capital: "14.1%", and "nothing weighed" where there is no book to weigh. |
+| 4968 | 6 | `DoubleFunction<List<Effect>> holdingsEffects()` | The holdings' effects at any value of its thumb (pure: the probe reads them). |
+| 4986 | 5 | `DoubleFunction<List<Effect>> ceilingEffects()` | The ceiling's effects at any value of its thumb (pure: the probe reads them). |
+
+### THE ANCHOR AND THE CURRENCY'S LEVEL (0.7.45) (lines 4992-5087)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5000 | 1 | `static boolean offTarget(Expectations e, double target)` | True when what trust is judged on - inflation smoothed over a year - is off the target by more than Expectations.TOLERANCE: the rate line's inflation tick and the rule's band go amber (the UI spec's D4). |
+| 5016 | 2 | **type** `record AnchorWords(String figure, double trust, String trustWords, String move, String moveTone, String lea...` | The anchor's words, worked out without drawing them (pure: the probe reads them). |
+| 5019 | 31 | `AnchorWords anchorWords()` |  |
+| 5061 | 16 | `static String notLeaningWords(Game g, double miss)` | Why the month's lean is nothing, on the model's own condition (Expectations.takeMonth()): the lean counts only when the advice that holds the target - the Standard rule's at any strictness since 0.7.52 (DebtManager.ho... |
+| 5079 | 5 | `static String stepPts(double step)` | A month's move in trust, in points, signed with a true minus: "+0.2 pts", "−0.91 pts" (two places under a twentieth of a point). |
+| 5086 | 1 | `static String rate2(double rate)` | A yearly rate to two places with a true minus: "2.15%", "−0.40%". |
+
+### MONEY - the currency (XR2, 2026-10-22) (lines 5088-5263)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5149 | 1 | `private String sym()` | The city's sign, for the page's prose. |
+| 5152 | 1 | `private String curRate(double rate)` | An exchange rate in the city's money: "$1.411". |
+| 5155 | 1 | `private MoneyReform mr()` | The moneys' units (CUR1): the model keeps every foreign figure in its money's founding unit, and this page shows them through this. |
+| 5158 | 1 | `private String curUsd(double localPerUsd)` | An exchange rate, the city's money per founding US$, written in today's units. |
+| 5161 | 1 | `private String curIn(int k, double localPerUnit)` | ...the city's money per founding unit of the money k (its place in the eight, 0 the US$): a peg in its anchor's money. |
+| 5164 | 1 | `private String usdNow(double amount)` | A sum of founding US$, written in today's units. |
+| 5167 | 7 | `private double[] perUsdToday(double[] series)` | A history series of the city's money per founding US$ (the rate, the shadow), in today's units: every point times the US$'s unit (the series itself is kept as it was). |
+| 5176 | 6 | `private int stagedAnchor(ForeignAccounts fx)` | The money the peg is kept in, staged or kept (WN4b): its index in the eight, the US$ (0) by default. |
+| 5184 | 1 | `static String anchorMark(int k)` | A money's mark as the page shows it (WN4b): the US$'s as the page has always written it (Currency.FOREIGN_SYMBOL), the others' without the franc's trailing space: "€", "CHF" (pure). |
+| 5187 | 1 | `private double rateIn(ForeignAccounts fx, int k)` | The float's rate today in the money k, D$ per unit of it: the rate over the money's US$ price (pure). |
+| 5190 | 5 | `static String tieOwner(ForeignAccounts fx)` | Whose rate the tied dial stands over (WN4b): "the US's" for a peg kept in the US$, else the money's own name: "the euro's" (pure). |
+| 5197 | 3 | `static String aimsOwner(ForeignAccounts fx)` | ...and the rate of the aim's line, which holds a band as well as a peg: the peg's anchor's under a peg, the US's under a band (pure). |
+| 5202 | 1 | `private String curLocal(double thousands)` | Local money: "$2.4M", "−$725k". |
+| 5205 | 4 | `static String curGap(double gap, String target)` | A gap of the shadow from its target in words: "8.5% weaker than the peg", "3.0% stronger than the centre", "level with the peg" (pure). |
+| 5211 | 3 | `static String curMonths(double months)` | A number of months of imports in words: "1 month", "3 months", "1.5 months" (pure). |
+| 5216 | 5 | `private<E extends Enum<E>> E stagedChoice(String key, E now, E[] all)` | The choice staged under `key`, or the one in force: an enum staged by its ordinal. |
+| 5223 | 4 | `private<E extends Enum<E>> void choose(String key, E now, E pick)` | Stages a choice, or puts the staging back when it is the one in force; and draws the page again. |
+| 5229 | 3 | `ForeignAccounts.Regime stagedRegime(ForeignAccounts.Regime now)` | The regime staged, or the one in force. |
+| 5239 | 24 | `void currencyPage(VBox page)` | THE CURRENCY PAGE: the regime and what entering it does; the peg or the band, whichever is in force (a note when one is staged and not yet); who pays at the strong edge and what the dial aims at; and under a peg the d... |
+
+### the pieces the currency page is built from (lines 5264-5372)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5267 | 10 | `private Label choiceChip(String name, boolean lit, Runnable pick)` | The chip of one choice: lit when it is the one staged or in force, a click picking it. |
+| 5279 | 9 | `private VBox option(String name, String says, boolean lit, boolean inForce, Runnable pick)` | One option of a choice: its chip (lit when it is the one staged or in force), "in force" beside it when it is, and what it does underneath. |
+| 5290 | 3 | `private static VBox fxCell(String label, String value, String line, String info)` | One figure on a panel, as the rate line's cells are: its label (with an (i) when `info` is given), its figure and a line under it. |
+| 5295 | 12 | `private static VBox fxCell(String label, String value, String line, String info, String tone)` | ...its figure in the colour given: a verdict's where the figure is one (the gold cover under the law's). |
+| 5309 | 9 | `private HBox stepper(String key, double now, Ladder.Grid grid, String down, String up)` | A figure's − and + steps, staged under `key` against what it is now; `down` and `up` say what each does. |
+| 5320 | 5 | `private void restage(String key, double now, double to, Ladder.Grid grid, int epoch)` | A stepped value staged on the grid of its steps from what it is now, held between its limits, or put back when it is where it started. |
+| 5327 | 5 | `private Ladder.Grid quoteGrid(double quote, double share)` | A step is a share of the live exchange quote, with a minimum of one step. |
+| 5339 | 3 | `private List<Node> currencyFoot(String label, Runnable apply, String...keys)` | The foot of a card of this page: Apply, and "Leave it as it is", once any of its keys is staged - and only theirs go when it is pressed, so a second card's staging survives the first one's Apply (applyFoot() drops the... |
+| 5344 | 28 | `List<Node> currencyFootThen(String label, Runnable apply, Runnable again, String...keys)` | ...with what its buttons do once they have set or dropped what was staged (UX12): the central bank's page draws itself again, not Policy. |
+
+### HOW THE D$ IS SET (lines 5373-5561)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5376 | 9 | `static String regimeSays(ForeignAccounts.Regime r)` | What each regime does, in a line (the board's own words). |
+| 5387 | 18 | `String regimeInfo()` | The regime card's (i): the four ways, and what history says of a peg. |
+| 5407 | 16 | `String regimeNow(ForeignAccounts fx)` | What the regime in force means now, in a line (pure). |
+| 5425 | 14 | `String regimeEntering(ForeignAccounts fx, ForeignAccounts.Regime r)` | What entering a regime does, today (pure): a peg pegs at the rate of the day, a band centres on it. |
+| 5446 | 1 | `String thinVaultWords(ForeignAccounts fx, ForeignAccounts.Regime want)` | The warning under a peg or a band that is staged and not in force (XR5; Jerus, "Warn on a thin vault"): the vault's months against a gap of BREAK_GAP, where doubt starts to break a peg (ForeignAccounts.monthsHoldingGa... |
+| 5449 | 1 | `static String thinVaultWords(ForeignAccounts fx, ForeignAccounts.Regime want, String sym)` | ...with the city's money's mark handed in (pure: the harness reads it without a window). |
+| 5452 | 16 | `static String thinVaultWords(ForeignAccounts fx, ForeignAccounts.Regime want, String sym, MoneyReform mr)` | ...and the moneys' units (CUR1) the vault's dollars are shown in: one that has not reformed is the founding's, as before (pure). |
+| 5470 | 1 | `private static String cap(String word)` | A word with its first letter capital (pure). |
+| 5473 | 11 | `private String regimeApplies(ForeignAccounts fx, ForeignAccounts.Regime r)` | The chip row's Apply button: what pressing it does. |
+| 5486 | 10 | `String breakLine(ForeignAccounts fx)` | The last peg that broke and how many have, in words; null before the first (pure). |
+| 5501 | 27 | `VBox regimeCard(ForeignAccounts fx, ForeignAccounts.Regime now, ForeignAccounts.Regime want)` | HOW THE D$ IS SET: the four regimes as chips with a line each, the one in force marked, a choice staged until Apply, and what entering it does. |
+| 5530 | 6 | `void dropForOther(ForeignAccounts.Regime now, ForeignAccounts.Regime r)` | What a regime picked leaves nothing to apply to goes with the choice, here and on the central bank's page (UX12). |
+| 5538 | 23 | `List<Node> regimeFoot(ForeignAccounts fx, ForeignAccounts.Regime now, ForeignAccounts.Regime want, Runnable again)` | The regime staged: its Apply and "Leave it as it is", or nothing while none is; the same on the central bank's page (UX12), which draws itself again. |
+
+### THE PEG (lines 5562-5796)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5565 | 14 | `String pegInfo()` | THE PEG's (i): what holds it, how it breaks, and what a devaluation is. |
+| 5581 | 9 | `private String pegAnchorInfo()` | What a peg kept in another money than the US$ adds to THE PEG's (i) (WN4b); nothing for the US$, so its text is what it was (pure). |
+| 5592 | 7 | `String pegBreakWords(ForeignAccounts fx)` | The break sentence: what breaks a peg, this month's chance, and where the D$ would land (pure). |
+| 5601 | 7 | `static String floorWords(double months)` | The vault's life at this pace, in words: "the floor in 8 months", "under its floor", "not falling" (pure). |
+| 5610 | 25 | `private Node[] pegCells(ForeignAccounts fx, double held)` | The four figures under the peg: the shadow rate, what the vault did this month, the vault and its pace (pure of drawing). |
+| 5643 | 25 | `private List<Node> anchorPicker(ForeignAccounts fx, boolean inForce)` | The money the peg is kept in (WN4b): a line saying whose it is ("PEGGED TO" under a peg, "TO BE PEGGED TO" while it is only chosen) and a chip for each of the eight that has a rate this month, lit for the one staged (... |
+| 5675 | 63 | `VBox pegCard(ForeignAccounts fx, ForeignAccounts.Regime now)` | THE PEG (when it is in force; a short note when it is only staged): the peg with steps to devalue or revalue, the shadow rate, what the vault did this month, its cover and its pace to the floor, how a peg breaks, the ... |
+| 5740 | 3 | `private static double[] curTail(double[] all, int from)` | The last CURRENCY_CHART_MONTHS months of a History series (aligned to the months), from the index `from`. |
+| 5745 | 5 | `private static double[] curFlat(int n, double level)` | A flat line `n` months long: a level the chart draws across it. |
+| 5752 | 8 | `private TimeChart curChart(List<Integer> months, List<TimeChart.Line> lines, TimeChart.Axis axis, double width, double height)` | A small chart of the given lines over `months`, on the left axis given. |
+| 5762 | 4 | `private TimeChart.Line curLine(String key, String label, String colour, double[] values, java.util.function.DoubleFunction<Stri...` | One of the page's lines: History's series `key` over the last months, on the left axis, drawn in `colour`, read with `reads`. |
+| 5768 | 28 | `Node pegCharts()` | Two small charts under a peg: the rate (the peg while it holds) beside the shadow, and the vault's cover with its floor marked. |
+
+### THE BAND (lines 5797-5892)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5800 | 11 | `String bandInfo()` | THE BAND's (i): the three settings, the two edges and what the vault does at each. |
+| 5813 | 19 | `String bandMonthWords(ForeignAccounts fx)` | What the band did this month in a line: the weak edge touched, the strong, or inside (pure). |
+| 5839 | 34 | `VBox bandCard(ForeignAccounts fx, ForeignAccounts.Regime now)` | THE BAND (when it is in force; a short note when it is only staged): the centre, slope and width with steps, the two edges, what the band did this month, the shadow's gap from the centre, and the rate and the shadow o... |
+| 5875 | 17 | `Node bandChart(ForeignAccounts fx)` | The rate and the shadow over the last CURRENCY_CHART_MONTHS months with today's two edges drawn flat across them, labelled "the band as set now". |
+
+### THE GOLD STANDARD (lines 5893-6083)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5896 | 3 | `static boolean goldPriced(ForeignAccounts fx)` | Whether gold has a price this month, so the mint can be struck against it: the city has the world's file and has played a month (pure). |
+| 5901 | 3 | `private String mintWords(double price)` | A mint price in the currency's unit, with the precision used for exchange rates. |
+| 5906 | 4 | `private String goldPriceWords(ForeignAccounts fx)` | Gold's price this month, US$ an ounce, as Trade says it: "US$20.67 an ounce" (pure). |
+| 5912 | 3 | `private double goldPar(ForeignAccounts fx)` | The par gold would be struck at: the one staged, else the day's rate times gold's price, D$ an ounce; NaN where gold has no price (pure). |
+| 5917 | 7 | `String goldEntering(ForeignAccounts fx)` | What entering gold does today: strikes the mint at the par, and the rate that is against the US$ (pure). |
+| 5926 | 3 | `private static String coverShare(double cover)` | The gold cover in words: "45.3%", or that there is no money to cover (pure). |
+| 5931 | 7 | `static String coverPace(double months)` | How long the gold above the law's cover lasts at the last reprice's sales, in words (floorWords' style): "8 months" (to the law's cover), "under the law's cover", "not falling" (pure). |
+| 5940 | 4 | `private static String signedUsd(double thousands)` | A US$ sum with a true minus: "US$1.2M", "−US$340k" (pure). |
+| 5946 | 9 | `String goldInfo()` | THE GOLD STANDARD's (i): the mint, the points, the cover and the break. |
+| 5957 | 13 | `String goldEventWords(ForeignAccounts fx, ForeignAccounts.GoldEvent e)` | What the US$ did on one of the dates of its own gold history, and what each answer does to the city's money, in a paragraph (pure). |
+| 5972 | 20 | `private VBox goldDecision(ForeignAccounts fx)` | The US$'s decision, when one of its dates has opened it: the event, a paragraph, and the three answers (GD3). |
+| 5998 | 45 | `VBox goldCard(ForeignAccounts fx, ForeignAccounts.Regime now)` | THE GOLD STANDARD (when it is in force; a short note when it is only staged): the mint price with steps to re-strike it, the centre and the gold points either side, gold's price; the cover against the law's, the gold ... |
+| 6045 | 38 | `private VBox goldNote(ForeignAccounts fx)` | THE GOLD STANDARD while only staged: the par to strike, what the vault's gold would cover at it, and where to buy gold first. |
+
+### WHO BUYS AT THE STRONG EDGE (lines 6084-6137)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6087 | 6 | `static String payerSays(ForeignAccounts.EdgePayer p)` | Each payer's line, under its chip: what paying that way does (star 6's own words). |
+| 6095 | 6 | `static String payerApplies(ForeignAccounts.EdgePayer p)` | What the payer's Apply says: the chip's words, and that it buys at the strong edge. |
+| 6103 | 8 | `static String payerInfo()` | WHO BUYS AT THE STRONG EDGE's (i). |
+| 6113 | 24 | `VBox payerCard(ForeignAccounts fx)` | WHO BUYS AT THE STRONG EDGE (star 6): the two payers as chips, the default marked, what is owed now and what has been bought since founding. |
+
+### WHAT THE DIAL AIMS AT (lines 6138-6260)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6141 | 13 | `String aimSays(DebtManager.Aim a)` | Each aim's line, from the model's constants (star 13). |
+| 6156 | 14 | `String aimInfo()` | WHAT THE DIAL AIMS AT's (i). |
+| 6172 | 1 | `boolean hasUsRate()` | Whether the city has the world file's policy rates (XR4), so the US's rate is the Federal Reserve's; false, and the US's rate is the world's own constant (pure). |
+| 6175 | 1 | `String worldsRate()` | What the world's rate is called beside the dial: the US's where it is the Federal Reserve's, the world's where it is the constant (pure). |
+| 6178 | 1 | `String worldName()` | ...and as a short word on the rate line: "US" or "world" (pure). |
+| 6181 | 8 | `String usRateInfo()` | What the US's rate is this month, in words (pure): the Federal Reserve's policy rate, this month's figure, or the world's own constant for a city with no world file. |
+| 6191 | 13 | `String aimDialNow(DebtManager.Aim a, ForeignAccounts fx)` | What each aim would set the dial to now, under the regime in force (pure): a rate; null for a rule that reads inflation before there is a year of prices to read. |
+| 6206 | 4 | `String aimWouldSet(DebtManager.Aim a, ForeignAccounts fx)` | ...as a sentence: "It would set the dial to 3.10% now.", or that it has nothing to read yet. |
+| 6218 | 42 | `VBox aimCard(ForeignAccounts fx)` | WHAT THE DIAL AIMS AT (star 13): inflation, the currency or a mix as chips, each with the dial it would set now under the regime in force; that it acts only with the autopilot on, with a door to where that is set; and... |
+
+### THE DIAL UNDER A PEG (lines 6261-6341)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6264 | 16 | `String pegDialInfo()` | THE DIAL UNDER A PEG's (i): the tie, the spread, and the trinity. |
+| 6282 | 6 | `String tiedWords(double dial, double spread, String plus, String minus)` | The tied dial in words: "2.50% = the US's 2.00% + the spread 0.50%" (the anchor's, "the euro's 2.00%", under a peg kept in another money; "the gold's spread" when the rule aims at the gold), or with the joiners "plus"... |
+| 6290 | 3 | `double tiedNow(DebtManager market, ForeignAccounts fx)` | The tied dial now: the peg's (DebtManager.tiedRate()), or the gold's from the cover (goldRate()) under gold (pure). |
+| 6302 | 39 | `VBox pegDialCard(ForeignAccounts fx)` | THE DIAL UNDER A PEG (star 5; the board's "the dial is still yours" became the tie): the dial as the US's rate plus the spread, the spread with quarter-point steps - or the rule's, with the autopilot aiming at the cur... |
+
+### BUY OR SELL THE D$ (lines 6342-6377)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6345 | 15 | `String dealWords(ForeignAccounts fx)` | What a deal of DEAL_SHARE of a year's output would do to the rate, under the regime in force (pure). |
+| 6362 | 7 | `String dealInfo()` | BUY OR SELL THE D$'s (i). |
+| 6371 | 6 | `VBox dealCard(ForeignAccounts fx)` | BUY OR SELL THE D$: what a deal of 1% of a year's output would do, and a door to Trade's reserves, where the dealing is. |
+
+### MONEY - the currency reform (lines 6378-6420)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6395 | 7 | `String reformInfo()` | P37. |
+| 6405 | 7 | `static VBox priceTag(String what, String before, String after)` | One price tag: what it is, today, and after the reform in the accent. |
+| 6414 | 6 | `static String afterName(Denomination unit, double factor, Currency money)` | What the city's money would be called after lopping by this factor. |
+
+### PROMISES, redrawn for the panel (UX23, mockups 6 and 19) (lines 6421-6780)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6454 | 1 | **type** `record Whom(String key, String page, String icon, int level, String figure, String says, String line, List<...` | One row of the list by whom, worked out without drawing it (pure: the probe reads it as the page shows it): the promise's key and the sub-page it opens, its icon, the LEVEL of the alarm it is coloured by (2 red, 1 amb... |
+| 6457 | 1 | `static String whomTone(int level)` | A level's colour: red 2, amber 1, the plain edge 0. |
+| 6460 | 6 | `int pensionLevel()` | The pension's level (pure): what the hub's needs() raises it at - 2 a crisis (going short, or no pension), 1 eating out of savings, 0 covered or no pensioner household. |
+| 6468 | 7 | `int needLevel(CityNeeds.Kind...kinds)` | The worst level among the city's needs of these kinds (CityNeeds.measure, the lines the strip's circles and the drawer read). |
+| 6477 | 9 | `int unaffordableCourses()` | How many courses cost more than anybody can carry (the hub's own count: a burden at Education.MAX_BURDEN). |
+| 6491 | 89 | `List<Whom> whom()` | The six rows, worst first (pure): by the level of the alarm each is coloured by, then by what it cost last month, the fixed order (the hungry, seniors, the out of work, the sectors, the sick, the students) breaking a ... |
+| 6582 | 9 | `void promisesPage(VBox page)` | The page: the switch, and under it the list by whom with what a payslip loses, or the money as a flow. |
+| 6593 | 4 | `void chooseView(String view)` | The switch pressed: the page, redrawn for the other view. |
+| 6599 | 11 | `VBox promisesWhom()` | BY WHOM: the six rows, worst first, each a door to its sub-page. |
+| 6612 | 13 | `VBox howTheyAre(Whom w)` | How they are doing: the figure and its words in the level's colour, and the line under them (the row's, and the docked page's outcome card, by the same getter's figures). |
+| 6627 | 8 | `VBox outcomeCard(Whom w)` | A promise's page docked starts from the outcome (mockup 6): its row's icon and how they are doing, in the level's own edge. |
+| 6637 | 28 | `VBox whomRow(Whom w, boolean open)` | One row: its icon in the level's colour, how they are doing, what it cost last month, and under them the dials that keep the promise; a card that is a door to the sub-page, marked while its page is open beside the panel. |
+| 6667 | 31 | `VBox payslipCard(TaxPolicy live)` | WHAT A PAYSLIP LOSES (moved here from Taxes' old Wage page): the wage tax and the three premiums on one bar, each a door - the premiums to their dials. |
+| 6704 | 38 | `VBox promisesMoney()` | THE MONEY: the six promises' last month as one flow, under the head it sums to and over the zeros it does not draw. |
+| 6749 | 11 | `static String zeroIcon(String key)` | A promise or source's icon, for a zero's pill. |
+| 6762 | 4 | `void promiseDoor(String door)` | A node's or a zero's door: a promise's sub-page, or Finances for the treasury (PromisesFlow's own door names). |
+| 6768 | 6 | `Node side(Node...cards)` | Cards side by side in the wide sheet, one column in the panel (UX23): a card in the panel is as wide as the page. |
+| 6776 | 4 | `Node quietHead(String title, String info, String quiet)` | A section's head with its quiet words at the right in the wide sheet, and under it, wrapped, in the panel (a line of words that is never cut has no room beside a title there). |
+
+### PROMISES - the pension (lines 6781-6987)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6813 | 1 | **type** `record Month(String word, String says, String tone)` | What a household's month means, in one of three forms (0.7.27, P42): its chip's word, its sentence and its verdict colour. |
+| 6816 | 15 | `Month pensionerMonth()` | A pensioner household's month (pure: the probe reads it). |
+| 6832 | 48 | `void pensionPage(VBox page)` |  |
+| 6886 | 3 | `String payrollBasis(EconomyManager em, String payroll)` | What a card's figures off the wages stand against, as its caption (EIF1): last month's payroll, and while none has run that there is none - a city before its first month, on the opening policies (ui/OpeningPolicies) a... |
+| 6894 | 3 | `static String seniorsBasis(EconomyManager em)` | What the seniors' figures stand against (EIF1): those who live here, and with none that there are none. |
+| 6899 | 3 | `static String claimantsBasis(Unemployment u)` | What EI's figures stand against (EIF1): the claimants as they stand, and with none that there are none. |
+| 6904 | 3 | `double insuredMaximum(Unemployment u)` | The insured maximum (EIF1): the month's own, and before the first month has struck one what today's unskilled wage makes it. |
+| 6909 | 12 | `VBox contributionCard(EconomyManager em, TaxPolicy policy)` | WHAT WORKERS PAY IN (P-4): the contribution, its own Apply; collected, covered, out of the treasury and a payslip before and after (M3: struck on the wage bill, so a dial at nothing previews something - B9). |
+| 6923 | 19 | `DoubleFunction<List<Effect>> contributionEffects(TaxPolicy policy)` | The contribution's effects at any value of its thumb (pure: the probe reads them). |
+| 6944 | 19 | `VBox pensionDialCard(EconomyManager em, TaxPolicy policy, HouseholdBalance bal)` | WHAT SENIORS RECEIVE (P-5): the pension, of the FOUNDING unskilled wage (B10, D9), its own Apply; each senior, paid, out of the treasury and what one pensioner household would have. |
+| 6965 | 22 | `DoubleFunction<List<Effect>> pensionEffects(TaxPolicy policy)` | The pension's effects at any value of its thumb (pure: the probe reads them). |
+
+### PROMISES - the out of work and the students (2026-09-11) (lines 6988-7041)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7011 | 3 | `static String cost(double v)` | Money a line takes out of the treasury, a surplus with a true minus: "$2.5M", "−$1.0M". |
+| 7015 | 26 | `void outOfWorkPage(VBox page)` |  |
+
+### PROMISES - food (0.7.45; the UI spec's 2.3 and D6) (lines 7042-7260)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7054 | 7 | `void foodPage(VBox page)` |  |
+| 7063 | 18 | `VBox whoGoesWithoutIn(Runnable shops)` | WHO GOES WITHOUT in the panel (UX23): Pieces.whoGoesWithout's card with its figure wrapped, since "under 0.01% of the people measured ate less than a basket" is wider than the panel. |
+| 7083 | 15 | `VBox aidList(List<AidRow> rows)` | WHO WOULD GET IT's rows in the panel: a row a household kind, its name and the baskets it got, a bar of them, and who is in it under. |
+| 7100 | 6 | `String foodStatus(double share)` | The dial card's status (pure: the probe reads it): who a voucher would go to at the last sale's price. |
+| 7115 | 15 | `VBox foodAssistanceCard(TaxPolicy policy)` | FOOD ASSISTANCE (0.7.43; its own tab since 0.7.45), its own Apply: the treasury's voucher toward an eligible household's baskets - what it would have paid at the last sale, the households who would hold one, the baske... |
+| 7132 | 11 | `DoubleFunction<List<Effect>> foodEffects(TaxPolicy policy)` | The food assistance dial's effects at any value of its thumb (pure: the probe reads them). |
+| 7145 | 1 | **type** `record AidRow(int row, String name, double got, String gotWords, String figures)` | One row of WHO WOULD GET IT, worked out without drawing it (pure: the probe reads them). |
+| 7148 | 18 | `List<AidRow> aidRows()` | WHO WOULD GET IT's rows: every household row a voucher would reach or did, most eligible first. |
+| 7172 | 6 | `static String basketShare(double share)` | Baskets got per basket needed, as a row says it: "got 0.58 of a basket", "got every basket", "got no basket" for nothing, and a share too small for two places in words ("got almost no basket"). |
+| 7180 | 18 | `VBox whoWouldGetIt()` | WHO WOULD GET IT (the UI spec's 2.3 item 3): a row a household kind, its baskets got per basket needed, who a voucher reaches. |
+| 7200 | 11 | `VBox eiPremiumCard(EconomyManager em, TaxPolicy policy)` | What workers pay for EI (E-3), its own Apply: raised, and what EI and the grants take from the treasury. |
+| 7213 | 8 | `DoubleFunction<List<Effect>> eiPremiumEffects(TaxPolicy policy)` | The EI premium's effects at any value of its thumb (pure: the probe reads them). |
+| 7223 | 15 | `VBox eiBenefitCard(EconomyManager em, TaxPolicy policy, Unemployment u)` | What EI replaces (E-3), its own Apply: the pool's bill, a claimant's cheque and the treasury's share, struck on the pool (M5). |
+| 7240 | 4 | `String eiNow(Unemployment u, double benefit)` | What the EI dial's figure is, and the cover's is not (UX23, Checks to settle 6): the claimants as they stand times today's cheque, where the cover and the Promises list print last month's books. |
+| 7250 | 10 | `DoubleFunction<List<Effect>> eiBenefitEffects(TaxPolicy policy)` | The EI benefit's effects at any value of its thumb (pure: the probe reads them). |
+
+### PROMISES - the clinic's price, and a premium (2026-09-19) (lines 7261-7458)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7286 | 1 | **type** `record Corner(String word, String says)` | The corner the city is in (P62): its chip's word, and its sentence. |
+| 7288 | 23 | `Corner corner()` |  |
+| 7313 | 8 | `String coverWords()` | P63's line: what the fees and the premium cover - or that the service cost nothing (B19: it read "Fees cover 0% of the cost" in a city with fees and no cost). |
+| 7322 | 41 | `void healthPage(VBox page)` |  |
+| 7365 | 16 | `String turnedAwayInfo()` | P64, both layers. |
+| 7383 | 26 | `VBox feeCard(Healthcare care, TaxPolicy policy)` | WHAT A PATIENT PAYS (S-4), its own Apply: the break-even marked on the dial, the three fees, the fees at full and the treasury's share - at full service both sides (B13). |
+| 7411 | 18 | `DoubleFunction<List<Effect>> feeEffects(TaxPolicy policy)` | The care fee's effects at any value of its thumb (pure: the probe reads them). |
+| 7431 | 17 | `VBox healthPremiumCard(EconomyManager em, Healthcare care, TaxPolicy policy)` | WHAT EVERY WAGE PAYS (S-5), its own Apply: raised, and the treasury's share. |
+| 7450 | 8 | `DoubleFunction<List<Effect>> healthPremiumEffects(TaxPolicy policy)` | The health premium's effects at any value of its thumb (pure: the probe reads them). |
+
+### PROMISES - the schools: the price of a place, who pays it, and the (lines 7459-8002)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7510 | 1 | `static String schoolKey(EducationType kind)` | The staged key of one school kind's own price (0.7.6): "tuitionScale:UNIVERSITY". |
+| 7513 | 1 | `static String scaleWords(double scale)` | A tuition scale as the page writes it: "x1.00". |
+| 7516 | 13 | `static String grantWords(TaxPolicy.GrantBasis basis, double amount, double level)` | The grant in words, for a line that names it: "15% of an unskilled wage a month". |
+| 7531 | 8 | `static String basisName(TaxPolicy.GrantBasis basis)` | What a basis is called on its chip. |
+| 7541 | 4 | `static String amountWords(TaxPolicy.GrantBasis basis, double amount, double level)` | How a basis's amount reads on its dial: dollars, or a percentage of the thing it is a share of. |
+| 7574 | 3 | `double stagedScaleOf(TaxPolicy policy, EducationType kind)` | The scale a preview prices one kind of school at: its own lever if staged, else every school at once if that is, else what it is (0.7.6). |
+| 7578 | 48 | `void schoolsPage(VBox page)` |  |
+| 7628 | 5 | `static List<EducationType> schoolKinds()` | The nine kinds a school can be, in EducationType order: everything bar NONE (TaxPolicy's own list, which it keeps to itself). |
+| 7635 | 4 | `Lever register(Lever lever)` | A dial on this page, registered so the tray can name and apply it. |
+| 7641 | 4 | `Lever kindLever(EducationType kind, TaxPolicy policy)` | One kind's own price, as a lever. |
+| 7647 | 2 | **type** `record Course(EducationType kind, double now, double then, boolean standing, double places, double students...` | One course's row, worked out without drawing it: its burden now and staged, whether a school of it stands, and its four figures. |
+| 7651 | 11 | `List<Course> courses(Education schools, TaxPolicy policy, double[] places)` | The nine courses (pure: the probe reads them): what a place costs a family as a share of a month's wage, at the city's price and share and at the staged ones (PolicyPreview.schoolBurden()). |
+| 7664 | 18 | `VBox burdenRows(Education schools, TaxPolicy policy, double[] places)` | WHO CAN AFFORD A PLACE: the nine as bars on 0 to 100% of a month's wage with a tick at MAX_BURDEN, red past it; each opens into its own price. |
+| 7684 | 66 | `HBox courseRow(Course c, double scale, boolean shown, Runnable toggle)` | One course: its name ("▸ its price"), its bar - red past the line where nobody enrols - with the staged burden a ghost, its figure, and "no school" when none stands. |
+| 7758 | 28 | `VBox kindCard(Course c, TaxPolicy policy)` | One kind's own price, opened in place (K-3): its dial - greyed with nothing standing, since a price for a school the city does not have moves nothing today, though every school at once still sets it - its places, stud... |
+| 7788 | 16 | `DoubleFunction<List<Effect>> kindEffects(Course c, TaxPolicy policy)` | A kind's own price's effects at any value of its thumb (pure: the probe reads them). |
+| 7806 | 7 | `VBox shareCard(Lever lever, Education schools, TaxPolicy policy)` | The city's share of tuition (K-1, registered): what households pay and what the city waives before and after, and THE BUDGET. |
+| 7815 | 14 | `DoubleFunction<List<Effect>> shareEffects(TaxPolicy policy)` | The city's share's effects at any value of its thumb (pure: the probe reads them). |
+| 7831 | 11 | `VBox schoolsMonthCard(Education schools)` | THE SCHOOLS THIS MONTH (K-2), footing: staff and buildings, less what households paid, is the net cost; the tuition waived beside it in grey, outside the sum (B17, D13). |
+| 7844 | 14 | `VBox everySchoolCard(Lever lever, TaxPolicy policy)` | Every school at once (K-3, registered): its dial ("a price per school" until moved, once the nine have parted), what the courses are billed and households pay, and THE BUDGET. |
+| 7860 | 13 | `DoubleFunction<List<Effect>> everySchoolEffects(TaxPolicy policy)` | Every school's price's effects at any value of its thumb (pure: the probe reads them). |
+| 7875 | 20 | `String grantInfo(TaxPolicy policy)` | P53, with its figures. |
+| 7903 | 45 | `VBox grantCard(TaxPolicy policy)` | What a student is granted (K-5, registered): the basis as chips - a chip stages the basis AND today's grant re-expressed in its unit, so the switch alone changes nothing until the amount moves - and the amount's dial ... |
+| 7950 | 15 | `DoubleFunction<List<Effect>> grantEffects(TaxPolicy policy)` | The grant's amount's effects at any value of its thumb (pure: the probe reads them). |
+| 7978 | 14 | `VBox loanCard(Lever lever, TaxPolicy policy)` | What the loan costs them afterwards (K-6, registered): what is owed and repaid, and a month's interest and THE BUDGET before and after (HouseholdBalance.studentInterestAt()). |
+| 7994 | 8 | `DoubleFunction<List<Effect>> loanEffects(TaxPolicy policy)` | The loan rate's effects at any value of its thumb (pure: the probe reads them). |
+
+### PROMISES - the standing subsidies (lines 8003-8130)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 8025 | 22 | `void subsidyPage(VBox page)` |  |
+| 8049 | 5 | `String subsidyStatus(Sector sector)` | What a sector's subsidy says of it: protected or not, and what it was paid last month. |
+| 8056 | 4 | `void toggleSubsidy(Sector sector)` | A sector's toggle, which applies at once. |
+| 8062 | 14 | `HBox subsidyOutcome(BusinessDebtManager credit)` | The subsidies' outcome: how many of the sectors are protected, what the treasury paid last month, and how many cannot borrow. |
+| 8078 | 14 | `HBox subsidyRow(Sector sector, boolean on, String status, boolean blocked)` | A sector's row in the panel: its icon and name, its status under it, what it was paid last month at the right, the lockout's tag, and its toggle. |
+| 8094 | 9 | `GridPane openingSubsidies(int across)` | The same cards on the opening policies (FO2): a toggle is staged, for Start to set, where the page's applies at once. |
+| 8105 | 15 | `private GridPane sectorGrid(int across, java.util.function.Function<Sector, VBox> draw)` | A card a sector, `across` of them side by side. |
+| 8122 | 8 | `private VBox subsidyCard(Sector sector, boolean on, String status, boolean blocked, Runnable toggle)` | A sector's card: protected or not in words, the lockout's tag, and its toggle. |
 

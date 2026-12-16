@@ -5685,13 +5685,21 @@ public class Bank {
      * standing, off its capital plan (BKH1), and at or over its own capital
      * target. Read at every deal, so a buyback that takes it under its target
      * is the last one.
+     *
+     * AT IT TO THE LAST BIT (CUR1, 2026-12-15): at its target is what
+     * issuesOwnShares() reads it as, within OWN_ISSUE_DEAD_BAND under it, so
+     * the two are each other's opposite and a bank ON its target buys back.
+     * The bare comparison read the sign of a residue there: the played city's
+     * twins across the moneys' own reform (LongPlaytest, the box, m1801) had
+     * the bank at its target to the last digit, its equity 3.7e-9 under it in
+     * one unit and over it in the other, and only the reformed bank bought.
      */
     public boolean buysBackOwnShares() {
         if (branches <= 0 || isInsolvent() || onCapitalPlan()) return false;
         // ...and never while the city's consent binds (0.7.14): TARP's three
         // years without its consent for "any share repurchase".
         if (inConsentPeriod()) return false;
-        return targetEquity() <= 0 || equity() >= targetEquity();
+        return targetEquity() <= 0 || equity() >= targetEquity() * (1 - OWN_ISSUE_DEAD_BAND);
     }
 
     /**

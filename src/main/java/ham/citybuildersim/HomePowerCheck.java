@@ -75,6 +75,8 @@ import java.util.function.ToDoubleFunction;
  *      scaled alike; each cell is measured at that draw, worked here from the series and the building; a House's carry counts the year's
  *      power at the tariff; at 1960's series the Studio and the Low-Rise, under it, draw their own; the series' ends are the first knot's
  *      figure carried back and no cap from the last knot's January; and a city founded the default way draws every building's own.
+ *  12. A REFORM SCALES THE ROWS THE NEXT STRIKE READS (CUR1): struck again after a reform by a hundred, on the same dispatch, the
+ *      plants' running cost, the dearest offer and the homes' cost of service a kWh are each a hundredth of the plain strike's.
  *
  * Every expected figure is the model's own constant or getter; the fixtures cause their conditions (the coal row burned, a half-block
  * short, a cell's mix moved, a home held and one lost) and each section asserts its premise before it reads a figure.
@@ -1537,6 +1539,35 @@ public class HomePowerCheck {
                 String.format("pending %.6f, proposed %.6f, card %.6f, unit %.6f; billed %.6f kW (nameplate %.0f)", pending, proposed, card, unit, billed, nameplate));
     }
 
+    /** The divisor section 12's reform takes the town's money down by: a hundred, the moneys' own reform's step (MoneyReform). */
+    static final double REFORM = 100;
+
+    /** True when the last dispatch ran a fuelled plant past the founding grid at a running cost: what the strike carries into the homes' cost of service. */
+    static boolean fuelledRan(UtilitiesHandler u) {
+        for (PowerDispatch.Row r : u.getLatestRows())
+            if (r.kind == PowerDispatch.Kind.FUELLED && !UtilitiesHandler.GRID_ROW.equals(r.name) && r.kwh > 0 && r.marginal > 0) return true;
+        return false;
+    }
+
+    static void sec12(Town t) {
+        section("12. a reform scales the last dispatch's rows, which the next strike reads (CUR1)");
+        UtilitiesHandler u = t.g.getServicesManager().getUtilitiesHandler();
+        for (int i = 0; i < LIVE_MONTHS && !fuelledRan(u); i++) step(t);
+        boolean ran = fuelledRan(u);
+        u.strikePower();
+        double running = u.getPlantsRunning(), dearest = u.getDearestOffer(), rule = u.getTariffPricePerKwh();
+        check("premise: the last dispatch ran a fuelled plant, whose running cost the strike carries", ran && running > 0 && dearest > 0 && rule > 0,
+                "running " + f(running) + ", dearest " + f(dearest) + ", rule " + f(rule));
+        boolean reformed = t.g.reformCurrencyForTest(REFORM);
+        u.strikePower();
+        check("the strike after a reform reads the plants' running cost and the dearest offer in the new unit",
+                reformed && rel(u.getPlantsRunning(), running / REFORM) <= TOL && rel(u.getDearestOffer(), dearest / REFORM) <= TOL,
+                "running " + f(u.getPlantsRunning()) + " against " + f(running / REFORM) + ", dearest " + f(u.getDearestOffer()) + " against " + f(dearest / REFORM));
+        check("...and the homes' cost of service a kWh, on which the rate case is heard", rel(u.getTariffPricePerKwh(), rule / REFORM) <= TOL,
+                f(u.getTariffPricePerKwh()) + " against " + f(rule / REFORM));
+        sectionEnd();
+    }
+
     public static void main(String[] args) throws Exception {
         Locale.setDefault(Locale.CANADA);
         System.out.println("=== HomePowerCheck: the homes pay for their power (PW8) ===");
@@ -1576,6 +1607,7 @@ public class HomePowerCheck {
         sec9();
         sec10();
         sec11(plain);
+        sec12(plain);
         fails += PowerPriceCheck.fails;
         System.out.println(fails == 0 ? "HomePowerCheck: all ok (" + checks + " checks)" : "HomePowerCheck: " + fails + " FAILED of " + checks);
         System.exit(fails);

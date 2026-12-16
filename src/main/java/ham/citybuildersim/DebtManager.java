@@ -3876,7 +3876,7 @@ public class DebtManager {
     /** The city's debt book, in the new unit. Rates and premiums do not move. */
     public void redenominate(double scale) {
         overdraft *= scale;
-        advances *= scale;
+        advances *= scale;   // read before the central bank's next push: the port's freight on what the city owes (REV-CUR1 delta 2, 1)
         unbackedCustodyPaper *= scale;
         GDP *= scale;
         monthlyTaxRevenue *= scale;

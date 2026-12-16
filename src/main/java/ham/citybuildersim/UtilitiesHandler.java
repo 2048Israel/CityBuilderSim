@@ -1758,7 +1758,11 @@ public class UtilitiesHandler {
         // ...and the month last dispatched, which strikePower() would read in the old unit.
         latest.energyPrice *= scale;
         for (int s = 0; s < latest.price.length; s++) latest.price[s] *= scale;
-        latestRows.replaceAll(row -> row.scaled(scale));
+        // ...its rows too, their running cost a kWh with what they earned: left in the old unit, the struck plants' running cost and the
+        // homes' cost of service read a hundred times over in the reform's month, and a rate case heard on that year set the tariff 1.6x (CUR1).
+        List<PowerDispatch.Row> rows = new ArrayList<>(latestRows.size());
+        for (PowerDispatch.Row r : latestRows) rows.add(r.scaled(scale));
+        latestRows = rows;
         fuelLocal    *= scale;
         fuelImported *= scale;
         fuelImportedByGood.replaceAll((good, cost) -> cost * scale);

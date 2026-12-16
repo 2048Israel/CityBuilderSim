@@ -2,6 +2,7 @@ package ham.citybuildersim.ui;
 
 import ham.citybuildersim.Auction;
 import ham.citybuildersim.Borrowing;
+import ham.citybuildersim.MoneyDraft;
 import ham.citybuildersim.CallTree;
 import ham.citybuildersim.CityCalendar;
 import ham.citybuildersim.Currency;
@@ -12,6 +13,7 @@ import ham.citybuildersim.ForeignAccounts;
 import ham.citybuildersim.Formats;
 import ham.citybuildersim.Game;
 import ham.citybuildersim.MagnitudeSteps;
+import ham.citybuildersim.MoneyReform;
 import ham.citybuildersim.MoneyText;
 import java.util.ArrayList;
 import java.util.List;
@@ -95,11 +97,11 @@ final class BorrowScreen {
     /** The ask as it stands, as the market can take it (Borrowing.fitted()): what both surfaces show, quote and book. */
     Borrowing.Ask ask() {
         return Borrowing.fitted(ui.game, new Borrowing.Ask(fin.borrowType, fin.borrowAbroad ? fin.borrowMoney : null, fin.borrowTerm,
-                fin.borrowAsk, fin.borrowCap, fin.borrowCallable, fin.borrowHold));
+                fin.borrowAsk.amount(), fin.borrowCap, fin.borrowCallable, fin.borrowHold));
     }
 
-    /** One look at the ask: its kind, whether the window abroad is shut to it, its quote (null: nothing asked), the sale at auction (null abroad) and what it does to the city (with no quote that sells, the city as it is: what the strip reads, so its figures are the quote's before). */
-    record Look(Borrowing.Ask ask, FinancesScreen.Instrument kit, boolean shut, DebtQuote quote, Auction.Result sale, Borrowing.Effect effect) {
+    /** One look at the ask: its kind, whether the window abroad is shut to it, its quote (null: nothing asked), the sale at auction (null abroad) and what it does to the city (with no quote that sells, the city as it is: what the strip reads, so its figures are the quote's before). Its sum is the draft the ask was drawn from: a press books that, never the draft as it stands later (REV-CUR1 delta 5). */
+    record Look(Borrowing.Ask ask, FinancesScreen.Instrument kit, boolean shut, DebtQuote quote, Auction.Result sale, Borrowing.Effect effect, MoneyDraft sum) {
         boolean sells()  { return Borrowing.sells(quote); }
         boolean raises() { return Borrowing.raises(quote); }
 
@@ -117,7 +119,7 @@ final class BorrowScreen {
         boolean shut = ask.abroad() && !Borrowing.abroad(g).offered();
         DebtQuote quote = shut ? null : Borrowing.quote(g, ask);
         Auction.Result sale = ask.abroad() || quote == null ? null : quote.auction();
-        shown = new Look(ask, FinancesScreen.instrument(ask.kind()), shut, quote, sale, Borrowing.effect(g, ask, quote));
+        shown = new Look(ask, FinancesScreen.instrument(ask.kind()), shut, quote, sale, Borrowing.effect(g, ask, quote), fin.borrowAsk);
         return shown;
     }
 
@@ -127,6 +129,21 @@ final class BorrowScreen {
     }
 
     private static DoubleFunction<String> in(Borrowing.Ask ask) { return v -> in(ask, v); }
+
+    /** The moneys' units (CUR1): the model keeps every foreign figure in its money's founding unit, and this screen shows and reads them in today's. */
+    private MoneyReform mr() { return ui.game.getMoneyReform(); }
+
+    /** A figure of the ask's money, founding to today's unit: abroad it is a foreign money's, at home the city's own, which the model divides itself. */
+    private double today(Borrowing.Ask ask, double thousands) { return ask.abroad() ? mr().shownIn(ask.money(), thousands) : thousands; }
+
+    /** in() of a figure in today's unit: what the page shows. (in() itself writes the founding figure the bench hands it.) */
+    private String shown(Borrowing.Ask ask, double thousands) { return in(ask, today(ask, thousands)); }
+
+    /** The amount asked, in today's unit of the money asked in: what the box shows as the ask. */
+    private double askToday() { return fin.borrowAbroad ? mr().shownIn(fin.borrowMoney, fin.borrowAsk.amount()) : fin.borrowAsk.amount(); }
+
+    /** An amount typed in today's unit of the money asked in, in the model's founding one (NaN, a word not read, stays NaN). */
+    private double typedAmount(double amount) { return fin.borrowAbroad ? mr().typedIn(fin.borrowMoney, amount) : amount; }
 
     /** The mark of the ask's money. */
     static String mark(Borrowing.Ask ask) {
@@ -138,10 +155,10 @@ final class BorrowScreen {
         return amount > 0 ? Currency.marked("", Money.money(amount)) : "";
     }
 
-    /** The ask in full, including fractional local dollars after a reform. */
-    private static String exact(Borrowing.Ask ask) {
-        if (ask.abroad()) return FinancesScreen.markOf(ask.money()) + String.format("%,.0f", Money.toDollars(ask.amount()));
-        return MoneyText.write(MoneyText.input(ask.amount()));
+    /** The ask in full in its currency's current unit. */
+    private String exact(Borrowing.Ask ask) {
+        String own = MoneyText.write(MoneyText.input(today(ask, ask.amount())));
+        return ask.abroad() ? Currency.marked(FinancesScreen.markOf(ask.money()), own) : own;
     }
 
     /**
@@ -149,21 +166,21 @@ final class BorrowScreen {
      * rest become the screen's, as take() takes them, but undrawn: the caller opens Borrow next, and that draws it (REV-UX16: take()'s
      * redraw drew Finances' last page for nothing first).
      */
-    void askFor(Borrowing.Ask a) { adopt(a); }
+    void askFor(Borrowing.Ask a, int epoch) { adopt(a, epoch); }
 
     /** The ask moved to `to`'s: what was typed and said is dropped, and the surface on show is drawn on it. */
-    private void take(Borrowing.Ask to) {
-        adopt(to);
+    private void take(Borrowing.Ask to, int epoch) {
+        adopt(to, epoch);
         redraw();
     }
 
-    /** The ask moved to `to`'s, what was typed and said dropped; nothing drawn. */
-    private void adopt(Borrowing.Ask to) {
+    /** The ask moved to `to`'s, what was typed and said dropped; nothing drawn. `epoch` is the money its amount was worked out in (MoneyDraft). */
+    private void adopt(Borrowing.Ask to, int epoch) {
         fin.borrowType = to.kind();
         fin.borrowTerm = to.term();
         fin.borrowAbroad = to.abroad();
         if (to.abroad()) fin.borrowMoney = to.money();
-        fin.borrowAsk = Double.isFinite(to.amount()) ? Math.max(0, to.amount()) : 0;
+        fin.borrowAsk = new MoneyDraft(Double.isFinite(to.amount()) ? Math.max(0, to.amount()) : 0, Kept.pressedIn(epoch));
         fin.borrowCap = to.cap();
         fin.borrowCallable = to.callable();
         fin.borrowHold = to.hold();
@@ -172,7 +189,8 @@ final class BorrowScreen {
         unsay();
     }
 
-    private void change(UnaryOperator<Borrowing.Ask> how) { take(how.apply(ask())); }
+    /** The ask changed in all but its amount, which keeps its money. */
+    private void change(UnaryOperator<Borrowing.Ask> how) { take(how.apply(ask()), fin.borrowAsk.epoch()); }
 
     /** What was typed and not set, what the box refused and what the last press said, all dropped. */
     private void unsay() {
@@ -195,25 +213,32 @@ final class BorrowScreen {
 
     private boolean onTicket() { return ui.frame != null && ui.frame.ticket.showing(); }
 
+    /** The box the ask is typed into, as last drawn. */
+    private TextField askBox;
+
+    /** A sum typed into the ask's box, in the money its digits were begun in (Kept.drafted(): REV-CUR1 delta 7). */
+    private MoneyDraft askDraft(double amount) { return askBox == null ? ui.game.draft(amount) : Kept.drafted(askBox, amount); }
+
     /** The amount set by a step, a preset or clear. */
-    void setAmount(double amount) { change(a -> a.with(amount)); }
+    void setAmount(MoneyDraft amount) { take(ask().with(amount.amount()), amount.epoch()); }
 
     /** What a step starts from: what is typed and not yet set, when it reads as an amount, else the ask. */
-    double base() {
-        double typed = fin.askTyped == null ? Double.NaN : FinancesScreen.askFromWords(fin.askTyped);
-        return Double.isNaN(typed) ? fin.borrowAsk : typed;
+    MoneyDraft base() {
+        double typed = fin.askTyped == null ? Double.NaN : typedAmount(FinancesScreen.askFromWords(fin.askTyped));
+        return Double.isNaN(typed) ? fin.borrowAsk : askDraft(typed);
     }
 
     /** The amount scaled, or moved by a step of its own size. */
-    private void scale(double by) { setAmount(base() * by); }
-    private void step(double by) { setAmount(Math.max(0, base() + by)); }
+    private void scale(double by) { MoneyDraft b = base(); setAmount(b.with(b.amount() * by)); }
+    /** A step worked out in `epoch`: the draw that showed it, or now. */
+    private void step(double by, int epoch) { MoneyDraft s = base().plus(by, epoch); setAmount(s.with(Math.max(0, s.amount()))); }
 
-    /** A preset pressed: its ask set, and the preset lit while its figure stands. */
-    void press(Borrowing.Preset p) {
+    /** A preset pressed: its ask set, and the preset lit while its figure stands. `epoch` is the draw that worked the preset out. */
+    void press(Borrowing.Preset p, int epoch) {
         Borrowing.Ask ask = ask();
         double amount = Borrowing.asking(ui.game, ask, p);
         picked = new Picked(p.key(), p.amount(), amount);
-        setAmount(amount);
+        setAmount(new MoneyDraft(amount, Kept.pressedIn(epoch)));
     }
 
     private boolean lit(Borrowing.Preset p, Borrowing.Ask ask) {
@@ -225,7 +250,7 @@ final class BorrowScreen {
         Borrowing.Ask a = ask();
         if (a.kind().equals(kind)) return;
         int term = "Note".equals(kind) ? 6 : "Note".equals(a.kind()) ? 10 : a.term();
-        take(new Borrowing.Ask(kind, a.money(), Borrowing.nearestTerm(kind, term), a.amount(), a.cap(), a.callable(), a.hold()));
+        take(new Borrowing.Ask(kind, a.money(), Borrowing.nearestTerm(kind, term), a.amount(), a.cap(), a.callable(), a.hold()), fin.borrowAsk.epoch());
     }
 
     void pickTerm(int term) {
@@ -246,7 +271,7 @@ final class BorrowScreen {
         if (java.util.Objects.equals(money, a.money())) return;
         double carried = Borrowing.carried(ui.game, a, money);
         picked = null;
-        take(new Borrowing.Ask(fin.borrowType, money, fin.borrowTerm, carried, a.cap(), a.callable(), a.hold()));
+        take(new Borrowing.Ask(fin.borrowType, money, fin.borrowTerm, carried, a.cap(), a.callable(), a.hold()), fin.borrowAsk.epoch());
     }
 
     /** At home or abroad: abroad in the money last borrowed in there. */
@@ -257,7 +282,7 @@ final class BorrowScreen {
     /** A door onto the page at home or abroad (FinancesScreen.open()): the amount, where the other was on show, is carried across. */
     void arrive(boolean abroad) {
         if (ui.game != null && fin.borrowAbroad != abroad) {
-            fin.borrowAsk = Borrowing.carried(ui.game, ask(), abroad ? fin.borrowMoney : null);
+            fin.borrowAsk = fin.borrowAsk.with(Borrowing.carried(ui.game, ask(), abroad ? fin.borrowMoney : null));
             fin.borrowAbroad = abroad;
             picked = null;
             unsay();
@@ -269,7 +294,7 @@ final class BorrowScreen {
     void leaveCity() {
         fin.borrowType = "Term";
         fin.borrowTerm = 10;
-        fin.borrowAsk = 0;
+        fin.borrowAsk = MoneyDraft.NONE;
         fin.borrowHold = false;
         fin.borrowAbroad = false;
         fin.borrowMoney = Currency.FOREIGN_CODE;
@@ -305,14 +330,14 @@ final class BorrowScreen {
      * tolerance nothing is booked and today's is on show with the words. An amount typed and not yet set is taken first: its quote is drawn,
      * and the next press borrows it.
      */
-    void book(Look at) {
+    void book(Look at, int press) {
         if (idle()) return;
-        if (fin.askTyped != null && fin.askTypedOver == fin.borrowAsk && !fin.askTyped.trim().equals(amountText(fin.borrowAsk))) {
+        if (fin.askTyped != null && fin.askTypedOver == fin.borrowAsk.amount() && !fin.askTyped.trim().equals(amountText(askToday()))) {
             takeTyped(fin.askTyped.trim());
-            refuse(fin.askRefused != null ? fin.askRefused : fin.borrowAsk > 0 ? TYPED : "Nothing is asked: nothing was borrowed.");
+            refuse(fin.askRefused != null ? fin.askRefused : fin.borrowAsk.amount() > 0 ? TYPED : "Nothing is asked: nothing was borrowed.");
             return;
         }
-        Borrowing.Booked b = Borrowing.issue(ui.game, at.ask(), at.quote());
+        Borrowing.Booked b = Borrowing.issue(ui.game, at.sum().pressedIn(press), at.ask(), at.quote());   // the draft its quote was drawn with, as its press took it (REV-CUR1 delta 5)
         boolean ticket = onTicket();
         if (!b.issued()) {
             refuse(b.words() == null ? "Nothing issued." : b.words().trim());
@@ -320,11 +345,11 @@ final class BorrowScreen {
         }
         ui.sound.play(Sound.Effect.BOND);     // (SND1) paper sold on the Borrow page
         String moved = b.stale() ? movedWords(at.quote(), b.quote()) : null;
-        fin.borrowAsk = 0;
+        fin.borrowAsk = MoneyDraft.NONE;
         picked = null;
         unsay();
         if (ticket) {
-            say("Borrowed: " + in(at.ask(), b.quote().cashReceived()) + " received, " + in(at.ask(), b.quote().faceValue()) + " owed." + (moved == null ? "" : " " + moved), false);
+            say("Borrowed: " + shown(at.ask(), b.quote().cashReceived()) + " received, " + shown(at.ask(), b.quote().faceValue()) + " owed." + (moved == null ? "" : " " + moved), false);
             ui.redraw();
         } else {
             fin.showDebtResultMenu(b.quote(), at.ask().abroad(), at.ask().money(), b.words(), moved);
@@ -482,16 +507,16 @@ final class BorrowScreen {
 
     private Node howMuch(Look at) {
         Borrowing.Ask ask = at.ask();
-        Label clear = Kept.scope("clear", () -> ask.amount() > 0 || fin.askTyped != null ? stepChip("clear", () -> setAmount(0), true) : null);
+        Label clear = Kept.scope("clear", () -> ask.amount() > 0 || fin.askTyped != null ? stepChip("clear", () -> setAmount(MoneyDraft.NONE), true) : null);
         VBox box = Kept.column(8, head("HOW MUCH", FinancesScreen.askTypedInfo(ask.abroad() ? ask.money() : Currency.FOREIGN_CODE),
-                "lots of " + in(ask, Borrowing.lot(ui.game, ask)) + " · Enter sets what is typed", clear));
+                "lots of " + shown(ask, Borrowing.lot(ui.game, ask)) + " · Enter sets what is typed", clear));
         double lead = leadStep(ask);
         HBox row = Kept.row(8);
-        row.getChildren().add(Kept.scope("less", () -> stepButton(Icons.MINUS, "Less by " + in(ask, lead), () -> step(-leadStep(ask())))));
+        row.getChildren().add(Kept.scope("less", () -> stepButton(Icons.MINUS, "Less by " + shown(ask, lead), () -> step(-leadStep(ask()), ui.game.moneyEpoch()))));
         Node amount = Kept.scope("box", () -> amountBox(at, false));
         HBox.setHgrow(amount, Priority.ALWAYS);
         row.getChildren().add(amount);
-        row.getChildren().add(Kept.scope("more", () -> stepButton(Icons.PLUS, "More by " + in(ask, lead), () -> step(leadStep(ask())))));
+        row.getChildren().add(Kept.scope("more", () -> stepButton(Icons.PLUS, "More by " + shown(ask, lead), () -> step(leadStep(ask()), ui.game.moneyEpoch()))));
         row.setAlignment(Pos.CENTER_LEFT);
         box.getChildren().add(row);
         if (fin.askRefused != null) box.getChildren().add(Kept.scope("refused", () -> FinancesScreen.words(fin.askRefused, Palette.SIZE_LABEL + 1, Palette.BAD)));
@@ -501,7 +526,7 @@ final class BorrowScreen {
 
     /** One unit of the amount's leading digit, never under a lot (MagnitudeSteps): what − and + move it by. */
     private double leadStep(Borrowing.Ask ask) {
-        return MagnitudeSteps.debtLot(base(), ui.game, ask)[0];
+        return MagnitudeSteps.debtLot(base().amount(), ui.game, ask)[0];
     }
 
     private Node stepButton(String svg, String words, Runnable go) {
@@ -526,10 +551,11 @@ final class BorrowScreen {
         mark.setMinWidth(Region.USE_PREF_SIZE);
         mark.setStyle(Palette.mono().isEmpty() ? "" : "-fx-font-family: " + Palette.mono() + "; -fx-font-size: " + (small ? 16 : 18) + "px; -fx-text-fill: " + Palette.TEXT_LABEL + ";");
 
-        if (fin.askTyped != null && fin.askTypedOver != fin.borrowAsk) fin.askTyped = null;
-        String text = fin.askTyped != null ? fin.askTyped : amountText(ask.amount());
+        if (fin.askTyped != null && fin.askTypedOver != fin.borrowAsk.amount()) fin.askTyped = null;
+        String text = fin.askTyped != null ? fin.askTyped : amountText(today(ask, ask.amount()));
         TextField field = Kept.of(TextField.class, TextField::new);
         Kept.text(field, text);
+        askBox = field;
         field.setPromptText("type an amount");
         field.setMinWidth(60);
         field.setPrefWidth(small ? 120 : 160);
@@ -544,7 +570,7 @@ final class BorrowScreen {
             field.textProperty().addListener((o, was, now) -> {
                 if (Kept.drawing()) return;
                 fin.askTyped = now == null ? "" : now;
-                fin.askTypedOver = fin.borrowAsk;
+                fin.askTypedOver = fin.borrowAsk.amount();
             });
             field.focusedProperty().addListener((o, was, now) -> {
                 if (now) return;
@@ -598,22 +624,22 @@ final class BorrowScreen {
 
     /** What is typed taken as the ask, or refused; true when the ask or what the box says moved. */
     private boolean takeTyped(String typed) {
-        if (fin.askTyped == null || typed.equals(amountText(fin.borrowAsk))) {
+        if (fin.askTyped == null || typed.equals(amountText(askToday()))) {
             boolean changed = fin.askTyped != null || fin.askRefused != null;
             fin.askTyped = null;
             fin.askRefused = null;
             return changed;
         }
-        double amount = typed.isEmpty() ? 0 : FinancesScreen.askFromWords(typed);
+        double amount = typed.isEmpty() ? 0 : typedAmount(FinancesScreen.askFromWords(typed));
         if (Double.isNaN(amount)) {
             String words = FinancesScreen.askRefusal(typed);
             boolean changed = !words.equals(fin.askRefused);
             fin.askRefused = words;
             fin.askTyped = typed;
-            fin.askTypedOver = fin.borrowAsk;
+            fin.askTypedOver = fin.borrowAsk.amount();
             return changed;
         }
-        fin.borrowAsk = amount;
+        fin.borrowAsk = askDraft(amount);   // typed into the box: in the money its digits were begun in
         unsay();
         return true;
     }
@@ -627,13 +653,14 @@ final class BorrowScreen {
     }
 
     private Node presetChip(Borrowing.Preset p, Borrowing.Ask ask) {
+        int epoch = ui.game.moneyEpoch();   // the preset's figure is this draw's money (REV-CUR1 delta 4, 3)
         boolean on = lit(p, ask), offered = p.offered();
         HBox chip = Kept.row(6);
         if (offered) chip.getChildren().add(Kept.scope("mark", () -> icon(Icons.QUICK, on ? Palette.ACCENT : Palette.TEXT_LABEL, 12)));
         Label name = Kept.label(p.name());
         name.setMinWidth(Region.USE_PREF_SIZE);
         name.setStyle(Palette.words(Palette.SIZE_BODY, offered ? Palette.TEXT_HEAD : Palette.TEXT_SPENT));
-        Label figure = Kept.label(offered ? in(ask, p.amount()) : "none");
+        Label figure = Kept.label(offered ? shown(ask, p.amount()) : "none");
         figure.setMinWidth(Region.USE_PREF_SIZE);
         figure.setStyle(BuildScreen.figureAt(Palette.SIZE_LABEL, offered ? Palette.TEXT_LABEL : Palette.TEXT_SPENT));
         chip.getChildren().addAll(name, figure);
@@ -641,9 +668,9 @@ final class BorrowScreen {
         String shape = "-fx-padding: 4 11 4 10; -fx-background-radius: 14; -fx-border-radius: 14;";
         if (offered) {
             press(chip, shape + " -fx-background-color: " + (on ? Palette.PINNED : Palette.PANEL) + ";", on ? Palette.ACCENT : Palette.EDGE,
-                    on ? Palette.ACCENT : Palette.TEXT_LABEL, () -> press(p));
-            tip(chip, "gap".equals(p.key()) ? "Asks for enough that what comes in, after the price and the fee, covers " + in(ask, p.amount()) + "."
-                    : "Asks for " + in(ask, p.amount()) + ".");
+                    on ? Palette.ACCENT : Palette.TEXT_LABEL, () -> press(p, epoch));
+            tip(chip, "gap".equals(p.key()) ? "Asks for enough that what comes in, after the price and the fee, covers " + shown(ask, p.amount()) + "."
+                    : "Asks for " + shown(ask, p.amount()) + ".");
         } else {
             chip.setStyle(shape + " -fx-background-color: transparent; -fx-border-color: " + Palette.EDGE + "; -fx-border-style: segments(4, 3);");
             tip(chip, FinancesScreen.upFirst(p.none()) + ".");
@@ -917,11 +944,11 @@ final class BorrowScreen {
         int k = Math.max(0, ForeignAccounts.moneyIndex(code));
         String name = ForeignAccounts.MONEY_NAME[k];
         VBox box = Kept.column(4);
-        box.getChildren().add(FinancesScreen.muted("Today " + fin.perMoney(code, ledger.rateOf(code)) + ". Owed in " + ForeignAccounts.MONEY_PLURAL[k]
+        box.getChildren().add(FinancesScreen.muted("Today " + fin.perMoney(code, mr().shownLocalPer(code, ledger.rateOf(code))) + ". Owed in " + ForeignAccounts.MONEY_PLURAL[k]
                 + ", whatever the " + Money.ours() + " does: when " + name + " costs 10% more " + Money.ours() + ", every coupon and the face cost 10% more."));
         if (ledger.hasForeignDebtIn(code)) {
             box.getChildren().add(Kept.scope("owed", () -> FinancesScreen.muted("Already owed in " + FinancesScreen.moneyWords(code) + ": "
-                    + FinancesScreen.inMoney(code, ledger.getForeignPrincipalIn(code)) + ", which is " + Money.money(ledger.getForeignPrincipalLocalIn(code)) + " as the books carry it.")));
+                    + FinancesScreen.inMoney(code, mr().shownIn(code, ledger.getForeignPrincipalIn(code))) + ", which is " + Money.money(ledger.getForeignPrincipalLocalIn(code)) + " as the books carry it.")));
         }
         if (ui.game.getWorldMoneys() == null) box.getChildren().add(Kept.scope("noWorld", () -> FinancesScreen.muted("The other seven moneys come with the world; this city has none.")));
         return box;
@@ -981,8 +1008,8 @@ final class BorrowScreen {
         DebtManager ledger = g.getDebtManager();
         List<Node> out = new ArrayList<>();
         out.add(Kept.scope("steps", () -> FinancesScreen.card(FinancesScreen.caption("FINER STEPS", FinancesScreen.PROCEEDS_INFO + " " + FinancesScreen.LOTS_INFO), steps(ask),
-                FinancesScreen.muted("lots of " + in(ask, Borrowing.lot(g, ask)) + " · nothing under "
-                        + in(ask, ask.abroad() ? g.minimumIssueSizeIn(ask.money()) : g.minimumIssueSize())))));
+                FinancesScreen.muted("lots of " + shown(ask, Borrowing.lot(g, ask)) + " · nothing under "
+                        + shown(ask, ask.abroad() ? g.minimumIssueSizeIn(ask.money()) : g.minimumIssueSize())))));
         if (!ask.abroad()) {
             double fair = at.sale() != null ? at.sale().ask().fair()
                     : ledger.fairYield(Borrowing.auctionKind(ask.kind()), ask.months(), ask.amount());
@@ -1007,16 +1034,17 @@ final class BorrowScreen {
 
     /** ÷10 and ×10, and one unit of the amount's leading digit and a tenth of it each way. */
     private Node steps(Borrowing.Ask ask) {
-        double base = base();
+        int drawn = ui.game.moneyEpoch();   // the steps are this draw's money (REV-CUR1 delta 4)
+        double base = base().amount();
         double[] by = MagnitudeSteps.debtLot(base, ui.game, ask);
         FlowPane steps = Kept.flow(6, 6);
         if (base > 0) {
             steps.getChildren().add(Kept.scope("÷10", () -> stepChip("÷10", () -> scale(.1), false)));
-            for (double s : by) steps.getChildren().add(Kept.scope("−" + s, () -> stepChip("−" + in(ask, s), () -> step(-s), false)));
+            for (double s : by) steps.getChildren().add(Kept.scope("−" + s, () -> stepChip("−" + shown(ask, s), () -> step(-s, drawn), false)));
         }
         for (int i = by.length - 1; i >= 0; i--) {
             double s = by[i];
-            steps.getChildren().add(Kept.scope("+" + s, () -> stepChip("+" + in(ask, s), () -> step(s), false)));
+            steps.getChildren().add(Kept.scope("+" + s, () -> stepChip("+" + shown(ask, s), () -> step(s, drawn), false)));
         }
         if (base > 0) steps.getChildren().add(Kept.scope("×10", () -> stepChip("×10", () -> scale(10), false)));
         return steps;
@@ -1174,9 +1202,9 @@ final class BorrowScreen {
             l.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.BAD_TEXT) + " -fx-padding: 0 0 8 0;");
             return l;
         }));
-        b.getChildren().add(Kept.scope("receive", () -> line("You receive", in(ask, q.cashReceived()), Palette.GOOD, receiveWords(at))));
-        b.getChildren().add(Kept.scope("month", () -> line("Each month", q.monthlyInterest() > 0 ? in(ask, q.monthlyInterest()) : "none", Palette.TEXT_HEAD, monthWords(at))));
-        b.getChildren().add(Kept.scope("all", () -> line("Interest in all", in(ask, q.totalCost()), Palette.TEXT_HEAD, allWords(at))));
+        b.getChildren().add(Kept.scope("receive", () -> line("You receive", shown(ask, q.cashReceived()), Palette.GOOD, receiveWords(at))));
+        b.getChildren().add(Kept.scope("month", () -> line("Each month", q.monthlyInterest() > 0 ? shown(ask, q.monthlyInterest()) : "none", Palette.TEXT_HEAD, monthWords(at))));
+        b.getChildren().add(Kept.scope("all", () -> line("Interest in all", shown(ask, q.totalCost()), Palette.TEXT_HEAD, allWords(at))));
 
         Borrowing.Effect e = at.effect();
         b.getChildren().add(Kept.scope("city", () -> section("WHAT IT DOES TO THE CITY", null)));
@@ -1201,7 +1229,7 @@ final class BorrowScreen {
     private String howWords(Look at) {
         Auction.Result r = at.sale();
         if (r == null) {
-            return "The world's rate in " + FinancesScreen.moneyWords(at.ask().money()) + " " + termWords(at.ask()) + ", at " + fin.perMoney(at.ask().money(), ui.game.getDebtManager().rateOf(at.ask().money()))
+            return "The world's rate in " + FinancesScreen.moneyWords(at.ask().money()) + " " + termWords(at.ask()) + ", at " + fin.perMoney(at.ask().money(), mr().shownLocalPer(at.ask().money(), ui.game.getDebtManager().rateOf(at.ask().money())))
                     + ". Sold at its price, not at auction.";
         }
         String stops = r.tail() > 1e-9 ? "Stops " + FinancesScreen.bp(r.tail()) + " over fair" : "Stops at fair";
@@ -1216,8 +1244,8 @@ final class BorrowScreen {
         if (!at.raises()) return "Nothing is raised after the fixed cost" + (r == null ? "." : " of " + Money.money(r.ask().fee()) + ".");
         if (r == null || !r.shortSale()) return null;
         return ("Note".equals(ask.kind())
-                ? String.format("Raises %s of the %s asked: the bids do not reach the face that needs, at %s.", in(ask, at.quote().cashReceived()), in(ask, ask.amount()), FinancesScreen.pct3(r.ceiling()))
-                : String.format("Sells %s of the %s asked: the bids do not reach more at %s.", in(ask, r.sold()), in(ask, r.ask().face()), FinancesScreen.pct3(r.ceiling())))
+                ? String.format("Raises %s of the %s asked: the bids do not reach the face that needs, at %s.", shown(ask, at.quote().cashReceived()), shown(ask, ask.amount()), FinancesScreen.pct3(r.ceiling()))
+                : String.format("Sells %s of the %s asked: the bids do not reach more at %s.", shown(ask, r.sold()), shown(ask, r.ask().face()), FinancesScreen.pct3(r.ceiling())))
                 + " " + (r.cap().fill() ? "Make it smaller, or sell it in more than one piece." : "Raise the highest yield (under More on the whole page), or make it smaller.");
     }
 
@@ -1234,8 +1262,8 @@ final class BorrowScreen {
             case "Linked" -> "owed back, or the indexed principal if that is more, in " + when;
             default -> "owed back in " + when;
         };
-        return "for " + in(ask, q.faceValue()) + " of face" + (rounded ? ": the ask, rounded to lots" : off
-                ? ": " + in(ask, Math.abs(q.cashReceived() - ask.amount())) + (q.cashReceived() > ask.amount() ? " more" : " less") + " than asked, for whole lots" : "")
+        return "for " + shown(ask, q.faceValue()) + " of face" + (rounded ? ": the ask, rounded to lots" : off
+                ? ": " + shown(ask, Math.abs(q.cashReceived() - ask.amount())) + (q.cashReceived() > ask.amount() ? " more" : " less") + " than asked, for whole lots" : "")
                 + "; " + owed
                 + (ask.abroad() ? ". " + Money.money(q.cashReceived() * ui.game.localPer(ask.money())) + (ask.hold() ? " of reserves" : " converted") : "");
     }
@@ -1291,7 +1319,7 @@ final class BorrowScreen {
         boolean raises = at.raises();
         boolean partial = at.sale() != null && at.sale().shortSale();
         Button go = Kept.of(Button.class, Button::new);
-        go.setText(!raises ? "Nothing is raised" : (partial ? "Sell what the bids cover: " : "Borrow ") + in(at.ask(), at.quote().cashReceived()) + (partial ? "" : " for " + span(at)));
+        go.setText(!raises ? "Nothing is raised" : (partial ? "Sell what the bids cover: " : "Borrow ") + shown(at.ask(), at.quote().cashReceived()) + (partial ? "" : " for " + span(at)));
         if (raises) Kept.give(go.graphicProperty(), Kept.scope("note", () -> icon(Icons.BANKNOTE, Palette.TEXT_HEAD, 16)));
         go.setGraphicTextGap(10);
         Kept.give(go.disableProperty(), !raises || idle());
@@ -1302,7 +1330,9 @@ final class BorrowScreen {
         // No month lands while it is held down: what is booked is what was on it.
         if (Kept.isNew(go)) go.getProperties().put(UserInterface.HOLDS_CLOCK, true);
         go.setStyle(Palette.strong(Palette.SIZE_SECTION, Palette.TEXT_HEAD) + " -fx-background-color: " + Palette.ACCENT_FILL + "; -fx-background-radius: 8; -fx-cursor: hand;");
-        Kept.give(go.onActionProperty(), e -> book(at));
+        int epoch = ui.game.moneyEpoch();   // the quote's money: past a reform it is refused (REV-CUR1 delta 3, A), and so is a press taken before one (delta 5)
+        Kept.armed(go);
+        Kept.give(go.onActionProperty(), e -> { int in = Kept.pressedIn(e, epoch); if (!ui.game.inMoneyOf(in, () -> book(at, in))) ui.redraw(); });
         return go;
     }
 
@@ -1344,12 +1374,12 @@ final class BorrowScreen {
         Label rate = Kept.label(FinancesScreen.pct3(q.marketRate()));
         rate.setMinWidth(Region.USE_PREF_SIZE);
         rate.setStyle(BuildScreen.figureAt(26, Palette.TEXT_HEAD));
-        HBox top = Kept.row(6, rate, quiet("a year · you receive"), strongFigure(in(ask, q.cashReceived()), Palette.TEXT_HEAD));
+        HBox top = Kept.row(6, rate, quiet("a year · you receive"), strongFigure(shown(ask, q.cashReceived()), Palette.TEXT_HEAD));
         top.setAlignment(Pos.BASELINE_LEFT);
         box.getChildren().add(top);
         VBox lines = Kept.column(2,
-                pairs(q.monthlyInterest() > 0 ? new String[] { "each month", in(ask, q.monthlyInterest()), shortMonth(ask) } : new String[] { "no coupon: the cost is the discount" }),
-                pairs("interest in all", in(ask, q.totalCost()), "over " + span(at)),
+                pairs(q.monthlyInterest() > 0 ? new String[] { "each month", shown(ask, q.monthlyInterest()), shortMonth(ask) } : new String[] { "no coupon: the cost is the discount" }),
+                pairs("interest in all", shown(ask, q.totalCost()), "over " + span(at)),
                 pairs("debt to GDP", ratio(e, e.ratioBefore()) + " → " + ratio(e, e.ratioAfter())),
                 Kept.scope("rating", () -> {
                     HBox row = Kept.row(5, quiet("rating"), strongFigure(e.ratingBefore() + " → " + e.ratingAfter(), UserInterface.ratingColour(e.ratingAfter())));
@@ -1501,7 +1531,8 @@ final class BorrowScreen {
         r.setStyle(r.isHover() ? hover : plain);
         Kept.give(r.onMouseEnteredProperty(), e -> r.setStyle(hover));
         Kept.give(r.onMouseExitedProperty(), e -> r.setStyle(plain));
-        Kept.give(r.onMouseClickedProperty(), e -> go.run());
+        Kept.armed(r);
+        Kept.give(r.onMouseClickedProperty(), e -> Kept.letGo(r, go));   // a sum it sets is stamped with its press (Kept, THE PRESS)
     }
 
     static void tip(Node n, String words) {

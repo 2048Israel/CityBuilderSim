@@ -317,9 +317,17 @@ public class OrderBook implements Cloneable {
         return fills;
     }
 
+    /**
+     * How far apart two prices may be and still be one price: a share of the price, MoneyAudit.RELATIVE_TOLERANCE, the same share in
+     * every money unit (CUR1). It was MoneyAudit.tolerance(0, price), 64 steps of a double at a price, and a step is a different share
+     * of a price a hundred times smaller: the moneys' own reform's twins walked an ask down to a bid by halves, 8.8e-15 of the price
+     * apart at the last, which was 70 steps in the old money and did not cross, and 45 in the new and did (LongPlaytest, the box, m1803).
+     */
+    static final double PRICE_BAND = MoneyAudit.RELATIVE_TOLERANCE;
+
     /** BF1: equivalent price calculations can differ by a floating-point step across money units. */
     private static boolean samePrice(double a, double b) {
-        return Math.abs(a - b) <= MoneyAudit.tolerance(0, Math.max(Math.abs(a), Math.abs(b)));
+        return Math.abs(a - b) <= PRICE_BAND * Math.max(Math.abs(a), Math.abs(b));
     }
 
     /** A genuine gap does not cross; roundoff at the same price does. */
