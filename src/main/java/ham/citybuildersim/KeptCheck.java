@@ -14355,7 +14355,7 @@ public class KeptCheck {
        ===================================================================== */
 
     /** Lending's two cards of the families, by their titles (BankScreen.cardBookCard(), mortgageBookCard()). */
-    static final String FAMILIES_CARDS = "THE FAMILIES' CARDS", FAMILIES_MORTGAGES = "THE FAMILIES' MORTGAGES";
+    static final String FAMILIES_CARDS = "CREDIT CARDS", FAMILIES_MORTGAGES = "HOME MORTGAGES";
 
     /** Whether a page says a figure as the screen words it (PeopleScreen.homeFigures): its label, and close after the label its value and its note. */
     static boolean saysFigure(List<String> words, String[] figure) {
@@ -14484,14 +14484,14 @@ public class KeptCheck {
             HousingView.Homes h = HousingView.homes(g);
             HousingView.Credit k = h.credit();
             List<String> want = List.of(FAMILIES_CARDS, FAMILIES_MORTGAGES, Money.money(k.cardBook()), Money.money(k.mortgageBook()),
-                    Money.ratePerYear(k.cardRate()) + " · the cap " + Money.ratePct(k.cardCap()), Money.ratePerYear(h.owning().bookRate()));
+                    Money.ratePerYear(k.cardRate()) + " · Cap " + Money.ratePct(k.cardCap()), Money.ratePerYear(h.owning().bookRate()));
             List<String> missing = want.stream().filter(w -> !shown.contains(w)).toList();
             return missing.isEmpty() && shown.indexOf(FAMILIES_CARDS) < shown.indexOf(FAMILIES_MORTGAGES) ? null : "the page lacks " + missing;
         };
         check("Lending " + form + ": ...the books' big figures and rates are the view's now (the card book, the mortgage book, the card's rate under its cap, the book's rate)",
                 says.apply(words) == null, String.valueOf(says.apply(words)));
         homesMonths(g, bench, lending, bench::shownScroller, "Lending " + form + ", the families' two books",
-                List.of(FAMILIES_CARDS, FAMILIES_MORTGAGES, "owed on the families' cards", "owed on the families' homes", "Its rate today"), () -> HousingView.credit(g) + " " + HousingView.owning(g).bookRate(),
+                List.of(FAMILIES_CARDS, FAMILIES_MORTGAGES, "Card balance", "Mortgage balance", "Card rate"), () -> HousingView.credit(g) + " " + HousingView.owning(g).bookRate(),
                 says, scrolls, () -> bankDraw(bench));
     }
 
