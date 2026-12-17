@@ -995,30 +995,43 @@ public class MapHooksCheck {
         check("A CLICK ON THE BARE GROUND BESIDE THE PAGE ORDERS NOTHING and opens no card, the page still up", bare != null && bare[0] > past && onSite(g) == before
                 && g.getCash() == cash && b.opened() == null && "panel".equals(b.frame.mode()), before + " on site, now " + onSite(g) + " " + b.frame.mode() + (bare == null ? " no bare ground past " + past : " at x " + Math.round(bare[0]) + ", the page to " + Math.round(past)));
 
-        // Buying from the map stays: the land office's tools, and a real click on an offer's free ground.
-        LandParcel offer = null;
+        // Buying from the map stays (LND1-B): opening the Land office turns buying tools on beside the panel, and clicking a pickable block toggles it into Your pick.
+        int level = g.getLandManager().getMarket().getLevel();
         long[] plot = null;
-        for (LandParcel p : g.getLandManager().getMarket().getListing()) {
-            if (p.isMostlySea() || (plot = offerPlot(g, p)) == null) continue;
-            offer = p;
-            break;
+        CityLand cityLand = g.getCityLand();
+        LandGrid grid = cityLand.grid();
+        long step = 1L << level;
+        long bx0 = Math.max(0, Math.floorDiv(grid.minX(), step) - 1), bx1 = Math.min((World.SIDE >> level) - 1, Math.floorDiv(grid.maxX() - 1, step) + 1);
+        long by0 = Math.max(0, Math.floorDiv(grid.minY(), step) - 1), by1 = Math.min((World.SIDE >> level) - 1, Math.floorDiv(grid.maxY() - 1, step) + 1);
+        for (long by = by0; by <= by1 && plot == null; by++) {
+            for (long bx = bx0; bx <= bx1 && plot == null; bx++) {
+                long key = LandMap.blockKey(bx, by);
+                if (!LandMap.pickable(cityLand, level, key, java.util.Set.of(), List.of())) continue;
+                long[] r = LandMap.blockRect(level, key);
+                for (long y = r[1]; y < r[3] && plot == null; y++) {
+                    for (long x = r[0]; x < r[2] && plot == null; x++) {
+                        if (!cityLand.ownsPlot(x, y)) plot = new long[] { x, y };
+                    }
+                }
+            }
         }
-        check("fixture: an offer of dry ground is listed, with free ground to click", offer != null);
-        if (offer == null) return;
-        check("fixture: the land office's tools are on the map", b.landTools());
+        check("fixture: a pickable free square borders the city", plot != null);
+        if (plot == null) return;
+        check("fixture: opening the land office turns buying tools on beside the panel", b.landTools());
         b.lookAt(plot[0] + 0.5, plot[1] + 0.5, BUY_SCALE);
         b.frame.mapIdle(IDLE_MS);
         double[] at = b.screenOf(plot[0], plot[1]);
-        check("fixture: the offer's plot is on the canvas", at != null);
+        check("fixture: the pickable plot is on the canvas", at != null);
         if (at == null) return;
         b.click(at[0], at[1]);
-        // The card may first say its fields are being read (MWT2): it draws itself again when they are in.
+        // The panel may first say its fields are being read (MWT2): it draws itself again when they are in.
         for (long until = System.currentTimeMillis() + IDLE_MS; b.buyPresses().isEmpty() && System.currentTimeMillis() < until; ) Thread.sleep(40);
         List<String> pay = b.buyPresses();
-        check("A CLICK ON AN OFFER OPENS ITS CARD, for that offer alone (" + offer.where() + ")", b.buyShown() && b.buyFor().equals(List.of(offer.getId())),
+        check("A CLICK ON A PICKABLE SQUARE ADDS IT TO YOUR PICK on the panel", b.buyShown() && !b.buyFor().isEmpty(),
                 b.buyShown() + " " + b.buyFor());
-        check("...with its Buy, or, short of cash, the ways to pay it", pay.stream().anyMatch(w -> w.startsWith("Buy") || w.contains(" and buy")
-                || w.startsWith("All the ways to pay")), pay.toString());
+        check("...with its Buy button (or Buy ... on credit when short)", pay.stream().anyMatch(w -> w.startsWith("Buy for ")), pay.toString());
+        b.click(at[0], at[1]);
+        check("...and a second click on the same square drops it again", !b.buyShown() && b.buyFor().isEmpty(), b.buyShown() + " " + b.buyFor());
         b.leaveLandTools();
     }
 

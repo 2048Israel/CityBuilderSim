@@ -568,13 +568,13 @@ final class LandScreen {
             showLandMenu();
             return;
         }
+        if (mapView().pickFields(live) == null) {
+            showLandMenu();
+            return;
+        }
         if (ui.game.landNeedsFunding(live)) {
             startFunding();
             showLandFunding(live);
-            return;
-        }
-        if (mapView().pickFields(live) == null) {
-            showLandMenu();
             return;
         }
         buyTheLand(live);
@@ -1724,7 +1724,7 @@ final class LandScreen {
         fig.setStyle(Palette.figure(22, tone));
         fig.setMinWidth(Region.USE_PREF_SIZE);
 
-        Label built = Kept.label(String.format("%.1f%% of %s dry land built",
+        Label built = Kept.label(String.format(java.util.Locale.ROOT, "%.1f%% of %s dry land built",
                 land.getUtilisation() * 100, LandManager.areaWords(owned)));
         built.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
         built.setMinWidth(0);
@@ -1785,7 +1785,7 @@ final class LandScreen {
         }
         java.util.Set<Long> active = mv.pickedBlocks();
         javafx.scene.layout.GridPane grid = Pieces.equalColumns(picks.size(), 8);
-        VBox.setMargin(grid, new javafx.geometry.Insets(3, 0, 0, 0));
+        grid.setStyle("-fx-padding: 3 0 0 0;");
         for (int i = 0; i < picks.size(); i++) {
             LandQuickPicks.Pick p = picks.get(i);
             boolean lit = !active.isEmpty() && active.equals(java.util.Set.copyOf(p.blocks()));
@@ -1925,7 +1925,7 @@ final class LandScreen {
         }
 
         List<DepositWords> deps = depositWords(r -> c.sites()[r.ordinal()], r -> c.amounts()[r.ordinal()],
-                fields == null ? null : fields.types()::get);
+                fields == null ? r -> READING : fields.types()::get);
         if (!deps.isEmpty()) {
             card.getChildren().add(Kept.scope("deposits", () -> {
                 List<String> parts = new ArrayList<>();
@@ -1952,13 +1952,13 @@ final class LandScreen {
         Pieces.Press press;
         Runnable action;
         boolean disabled = false;
-        if (c.funding()) {
-            press = new Pieces.Press(Pieces.Look.CHOOSE, "Buy for " + priceStr + " on credit", "choose a loan below · Enter");
-            action = () -> pressPanelBuy(buyIds);
-        } else if (fields == null) {
+        if (fields == null) {
             press = new Pieces.Press(Pieces.Look.HELD, "Reading ground…", "one moment");
             action = null;
             disabled = true;
+        } else if (c.funding()) {
+            press = new Pieces.Press(Pieces.Look.CHOOSE, "Buy for " + priceStr + " on credit", "choose a loan below · Enter");
+            action = () -> pressPanelBuy(buyIds);
         } else {
             press = new Pieces.Press(Pieces.Look.GO, "Buy for " + priceStr, "Enter");
             action = () -> pressPanelBuy(buyIds);

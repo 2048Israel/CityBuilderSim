@@ -479,19 +479,31 @@ public final class FundingBench {
     /** Whether the land office's tools are on the map. */
     public boolean onMap() throws Exception { return fx(() -> map().landTools()); }
 
-    /** The offers on the map's buy card, none where it is put away. */
+    /** The parcels in the active map pick, empty when nothing is picked (LND1-B). */
     public List<Integer> mapPicks() throws Exception {
-        return fx(() -> map().buyCard() != null && map().buyCard().isVisible() ? List.copyOf(map().buyCardOffers()) : List.of());
+        return fx(() -> map().hasPick() ? List.copyOf(map().pickIds()) : List.of());
     }
 
-    /** What the buy card's buttons say, once its fields are read (MWT2: it may first say they are being read). */
+    /** Lays the largest quick pick onto the main map (LND1-B): returns the parcel ids picked. */
+    public List<Integer> pickLargestQuick() throws Exception {
+        act(() -> {
+            List<LandQuickPicks.Pick> qps = map().quickPicks();
+            if (qps != null && !qps.isEmpty()) map().applyQuickPick(qps.get(qps.size() - 1));
+        });
+        return mapPicks();
+    }
+
+    /** Closes the Land office panel back onto plain ground (LND1-B). */
+    public void leaveLandOffice() throws Exception { act(() -> ui.frame.showGround()); }
+
+    /** What the panel's Buy / funding buttons say once fields are ready (MWT2). */
     public List<String> mapPresses(long waitMs) throws Exception {
         List<String> out = new ArrayList<>();
         for (long until = System.currentTimeMillis() + waitMs; ; Thread.sleep(40)) {
             out.clear();
             fx(() -> {
-                if (map().buyCard() != null) FrameBench.walk(map().buyCard(), n -> {
-                    if (n instanceof Pieces.ActionButton b && b.press() != null && b.press().main() != null) out.add(b.press().main());
+                FrameBench.walk(ui.frame.sheet, n -> {
+                    if (PagePictures.shown(n) && n instanceof Pieces.ActionButton b && b.press() != null && b.press().main() != null) out.add(b.press().main());
                 });
                 return null;
             });

@@ -1839,7 +1839,52 @@ public final class PanelBench {
         return took[0];
     }
 
-    /** A click on a plot of the city's own ground, on the map beside the panel: true when the map took it as an offer's (it must not). */
+    /** (LND1-B) The Land office's "Pick it for me" choices: { "+area", "price" } each, in the active pay toggle's money. */
+    public List<String[]> quickPickLabels() throws Exception {
+        return frame.read(() -> {
+            List<LandQuickPicks.Pick> picks = frame.ui.landScreen.mapView().quickPicks();
+            List<String[]> out = new ArrayList<>();
+            if (picks == null) return out;
+            for (LandQuickPicks.Pick p : picks) {
+                out.add(new String[] { "+" + ham.citybuildersim.LandManager.areaWords(p.drySqFt()), frame.ui.landScreen.inToggle(p.usd()) });
+            }
+            return out;
+        });
+    }
+
+    /** (LND1-B) Whether the main map currently has an active land pick. */
+    public boolean hasPick() throws Exception { return frame.read(() -> frame.ui.landScreen.mapView().hasPick()); }
+
+    /** (LND1-B) The parcel ids of the active land pick (empty while none or pricing). */
+    public List<Integer> pickIds() throws Exception { return frame.read(() -> frame.ui.landScreen.mapView().pickIds()); }
+
+    /** (LND1-B) The coordinates of one free pickable plot bordering the city (first dry listed offer's free cell), or null. */
+    public long[] pickablePlot() throws Exception {
+        return frame.read(() -> {
+            ham.citybuildersim.LandMarket market = g.getLandManager().getMarket();
+            for (ham.citybuildersim.LandParcel p : market.getListing()) {
+                if (p.isMostlySea()) continue;
+                List<double[]> cells = ham.citybuildersim.LandMap.freeCells(g.getCityLand(), p);
+                if (!cells.isEmpty()) {
+                    double[] c = cells.get(0);
+                    return new long[] { (long) Math.floor((c[0] + c[2]) / 2), (long) Math.floor((c[1] + c[3]) / 2) };
+                }
+            }
+            return null;
+        });
+    }
+
+    /** (LND1-B) Clicks a plot on the main map beside the panel (MapView.clickOnPlot()). */
+    public boolean clickMapPlot(long x, long y) throws Exception {
+        boolean[] took = {false};
+        frame.act(() -> took[0] = frame.ui.landScreen.mapView().clickOnPlot(x, y));
+        return took[0];
+    }
+
+    /** (LND1-B) Whether "Prices and every number" is currently unfolded. */
+    public boolean landNumbersOpen() throws Exception { return frame.read(() -> frame.ui.landScreen.detailsOpen); }
+
+    /** A click on a plot of the city's own ground, on the map beside the panel: true when the map took it as a pick (it must not). */
     public boolean clickCity() throws Exception {
         boolean[] took = {false};
         frame.act(() -> {

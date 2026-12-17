@@ -873,6 +873,7 @@ public class LandCheck {
         theOreCard();
         theCentresStamp();
         waterReceiptsAndBestDry();
+        quickPicksAndNoHouses();
 
         System.out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -4362,6 +4363,88 @@ public class LandCheck {
                         && info.contains("price per dry km\u00b2") && !info.contains("cheapest offers")
                         && info.contains("plots without dry ground"),
                 info);
+    }
+
+    /* ==================== 33. QUICK PICKS ON THE MAIN MAP AND NO HOUSES (LND1-B) ==================== */
+
+    static void quickPicksAndNoHouses() throws Exception {
+        System.out.println("\n--- 33. Pick it for me (compact dry-only patches) and no house comparisons (LND1-B) ---");
+
+        // (a) Coastal city: up to 3 compact connected dry-only patches, monotonically increasing dry area, exact price match with LandMap.Picks.
+        Game g = coastalShelfCity("landcheck-lnd1b-coast");
+        LandManager lm = g.getLandManager();
+        CityLand land = g.getCityLand();
+        LandMarket market = lm.getMarket();
+        int level = market.getLevel();
+        java.util.List<ham.citybuildersim.ui.LandQuickPicks.Pick> picks = ham.citybuildersim.ui.LandQuickPicks.compute(lm);
+        java.util.List<ham.citybuildersim.ui.LandQuickPicks.Pick> again = ham.citybuildersim.ui.LandQuickPicks.compute(lm);
+        report("coastal city yields 2-3 quick picks deterministically",
+                picks.size() >= 2 && picks.size() <= 3 && picks.equals(again),
+                "count=" + picks.size() + " deterministic=" + picks.equals(again));
+
+        boolean monotonic = true, allDryBlocks = true, allConnected = true, exactPrices = true;
+        double prevDry = 0;
+        LandMarket.Quoter quoter = market.quoter();
+        for (ham.citybuildersim.ui.LandQuickPicks.Pick qp : picks) {
+            if (qp.dryKm2() <= prevDry) monotonic = false;
+            prevDry = qp.dryKm2();
+            // Every single block in a quick pick must contain dry ground (water-only blocks never suggested).
+            for (long key : qp.blocks()) {
+                long[] r = LandMap.blockRect(level, key);
+                LandParcel bq = quoter.quote(r[0], r[1], r[2], r[3]);
+                if (bq == null || bq.getDryKm2() <= 1e-9) allDryBlocks = false;
+            }
+            // Blocks must connect to the city through LandMap.Picks and match LandMap.card() price to the cent.
+            LandMap.Picks simPicks = new LandMap.Picks();
+            java.util.List<long[]> remaining = new java.util.ArrayList<>(qp.rects());
+            while (!remaining.isEmpty()) {
+                boolean prog = false;
+                for (java.util.Iterator<long[]> it = remaining.iterator(); it.hasNext(); ) {
+                    long[] r = it.next();
+                    if (simPicks.addBox(g, r[0], r[1], r[2], r[3]) > 0) { it.remove(); prog = true; }
+                }
+                if (!prog) break;
+            }
+            java.util.List<Integer> ids = simPicks.live(g);
+            if (!remaining.isEmpty() || ids.isEmpty()) {
+                allConnected = false;
+            } else {
+                LandMap.Card card = LandMap.card(g, ids);
+                if (Math.abs(card.usd() - qp.usd()) > 1e-3 || Math.abs(card.dryKm2() - qp.dryKm2()) > 1e-6) {
+                    exactPrices = false;
+                }
+            }
+            simPicks.clear();
+        }
+        report("quick picks strictly increase in dry area and contain zero water-only blocks",
+                monotonic && allDryBlocks, "monotonic=" + monotonic + " allDryBlocks=" + allDryBlocks);
+        report("every quick pick connects to the city and matches LandMap.Picks price and dry area exactly",
+                allConnected && exactPrices, "connected=" + allConnected + " exactPrices=" + exactPrices);
+
+        // (b) Standing-offer price preference: when a city has cheap frozen dry offers and high current crowding,
+        // Pick it for me prefers the cheap frozen dry offers rather than expensive fresh draft blocks.
+        Game play = LongPlaytest.probeCity(GameFiles.scratch("landcheck-lnd1b-play"), null);
+        quietly(() -> { LongPlaytest.probePlay(play, 142); return null; }, true);
+        java.util.List<ham.citybuildersim.ui.LandQuickPicks.Pick> playPicks = ham.citybuildersim.ui.LandQuickPicks.compute(play.getLandManager());
+        LandParcel cheapestOffer = play.landShelf().get(0);
+        double cheapRateUsdPerKm2 = cheapestOffer.getPriceUsd() / cheapestOffer.getDryKm2();
+        double firstPickRate = playPicks.isEmpty() ? Double.POSITIVE_INFINITY : playPicks.get(0).usd() / playPicks.get(0).dryKm2();
+        report("on a crowded month-144 city with cheap frozen offers, Pick it for me picks at the frozen offer rate, not 50x draft rate",
+                playPicks.size() == 3 && firstPickRate <= cheapRateUsdPerKm2 * 1.15,
+                String.format("pick0=%.2f US$/km2 vs cheapestOffer=%.2f US$/km2", firstPickRate, cheapRateUsdPerKm2));
+
+        // (c) LandScreen tab label and no-house figures.
+        Object screen = landScreen(g);
+        java.lang.reflect.Field tabsF = screen.getClass().getDeclaredField("TABS");
+        tabsF.setAccessible(true);
+        String[] tabs = (String[]) tabsF.get(null);
+        java.lang.reflect.Method panelFigs = screen.getClass().getDeclaredMethod("panelFigures");
+        panelFigs.setAccessible(true);
+        java.util.List<?> figs = (java.util.List<?>) panelFigs.invoke(screen);
+        boolean anyHouse = figs.stream().anyMatch(f -> f.toString().toLowerCase(java.util.Locale.ROOT).contains("house"));
+        report("LandScreen tab is \"Buy land\" and panelFigures() contains no house comparison",
+                tabs.length == 2 && "Buy land".equals(tabs[0]) && "Zoning".equals(tabs[1]) && !anyHouse,
+                java.util.Arrays.toString(tabs) + " anyHouse=" + anyHouse);
     }
 
     static <T> T quietly(java.util.function.Supplier<T> work, boolean quiet) {

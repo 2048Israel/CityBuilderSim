@@ -509,7 +509,7 @@ final class MapView {
     private final LandReads.Purchase purchaseReads = new LandReads.Purchase();
     private final MapRead<LandReads.Point> pointerRead = new MapRead<>(WORKER, Platform::runLater, this::pointerReady);
     private final MapRead<List<String>> globeRead = new MapRead<>(WORKER, Platform::runLater, this::pointerReady);
-    private final MapRead<LandReads.Offers> offerRead = new MapRead<>(WORKER, Platform::runLater, this::requestDraw);
+    private final MapRead<LandReads.Offers> offerRead = new MapRead<>(WORKER, Platform::runLater, this::offersReady);
     private final MapRead<LandMap.Islands> islandRead = new MapRead<>(WORKER, Platform::runLater, this::requestDraw);
     /** The land office's rows: their answer draws the office again while it is the page on show. */
     private final MapRead<List<java.util.Map<Resource, long[]>>> rowRead = new MapRead<>(WORKER, Platform::runLater, this::rowsReady);
@@ -4480,6 +4480,14 @@ final class MapView {
     boolean quickPicksPending() { return quickPickRead.pending(); }
 
     private void quickPicksReady() {
+        if (quickPickRead.failed()) return;
+        syncLandPanel();
+        requestDraw();
+    }
+
+    private void offersReady() {
+        if (offerRead.failed()) return;
+        showBuyCard();
         syncLandPanel();
         requestDraw();
     }

@@ -4182,272 +4182,219 @@ public class PanelPagesCheck {
         out.println("--- 13. the Land office ---");
         b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
         LandManager land = g.getLandManager();
-        LandMarket market = land.getMarket();
         String bad = Palette.BAD;
         b.open("land");
         check("fixture: the town has offers on the market to read", !offers().isEmpty(), String.valueOf(offers().size()));
 
-        // No hero: the map is the ground's, beside the page.
-        check("land: in the panel the map is on the ground and no canvas is in the page", "panel".equals(b.frame.mode()) && b.frame.grounded()
-                && b.frame.canvasOnGround() != null && !b.frame.canvasInHero(), b.frame.mode());
+        // LND1-B: opening the Land office turns buying tools on immediately over the main map beside the panel (no hero canvas, no "Pick on the map" door).
+        check("land: opening the office puts buying tools on over the main map beside the panel, with no hero canvas",
+                "panel".equals(b.frame.mode()) && b.frame.grounded() && b.frame.canvasOnGround() != null
+                        && !b.frame.canvasInHero() && b.frame.landTools(),
+                b.frame.mode() + " tools=" + b.frame.landTools());
 
-        // The figures row: the model's size, ground free, offers on the market and who pays.
-        List<String> figures = b.figureWords();
-        String size = PanelBench.km2(g.getCityLand().totalKm2(CityLand.TOTAL)), free = LandManager.areaWords(land.getAvailableSqFt());
-        String listed = String.valueOf(offers().size()), treasury = Money.money(g.getCash());
-        // UX21 S7b (mockup 13): the ground free first, with the houses it has room for; then the city, the cheapest dry ground (of the offers listed) and what pays.
-        check("land: the figures row holds the ground free first (" + free + ", with the room it has), the city's size (" + size + "), the cheapest and the treasury (" + treasury + ")",
-                figures.contains(size) && figures.contains(free) && figures.contains("THE CHEAPEST") && figures.contains("TREASURY") && figures.contains(treasury)
-                        && figures.indexOf("GROUND FREE") == 0 && figures.indexOf("CITY") > 0 && figures.stream().anyMatch(w -> w.startsWith("room for ") && w.contains(" house")), figures.toString());
-        check("land: the cheapest says how many plots are offered (" + listed + ")", figures.stream().anyMatch(w -> w.contains("of " + listed + " plot")), figures.toString());
-
-        // Every side is a tab and its offers are reachable: each price that is not a mostly sea offer's is on its row; a side with no dry ground says so; no dash.
-        List<String> labels = b.sideLabels();
-        check("land: four sides, a tab each", labels.size() == CityLand.SIDES && b.words().containsAll(labels), labels + " in " + b.words());
-        for (int s = 0; s < CityLand.SIDES; s++) {
-            b.pressRow(labels.get(s));
-            List<String> words = b.words();
-            String name = CityLand.sideName(s);
-            List<LandParcel> on = market.offersOn(s);
-            StringBuilder missing = new StringBuilder();
-            for (LandParcel p : on) if (!p.isMostlySea() && !words.contains(b.priceWords(p))) missing.append(p.where()).append(" ").append(b.priceWords(p)).append("; ");
-            check("land " + name + ": every offer that is not mostly sea has its price on its row", missing.length() == 0, missing.toString());
-            boolean sea = on.stream().anyMatch(LandParcel::isMostlySea);
-            boolean seaLine = words.stream().anyMatch(w -> w.contains(" mostly sea: from ")), seaRows = on.stream().filter(LandParcel::isMostlySea).allMatch(p -> words.contains(b.priceWords(p)));
-            check("land " + name + ": the mostly sea offers are one line (or each its own row, tagged)", !sea || seaLine || seaRows, words.toString());
-            boolean dry = on.stream().anyMatch(p -> p.getDryKm2() > 0);
-            check("land " + name + ": " + (dry ? "its chip has the cheapest dry ground" : "no dry ground is said in words"), dry || words.contains("no dry ground"), words.toString());
-            check("land " + name + ": no cell is a dash", !words.contains("–") && !words.contains("—"));
-            StringBuilder redUnsaid = new StringBuilder();
-            for (LandParcel p : on) {
-                boolean red = b.stylesOf(b.priceWords(p)).stream().anyMatch(st -> st.contains(bad));
-                if (!p.isMostlySea() && red && !words.contains("short " + b.gapWords(p))) redUnsaid.append(p.where()).append("; ");
-            }
-            check("land " + name + ": a price is red only with its \"short\" said", redUnsaid.length() == 0, redUnsaid.toString());
+        // Top room-left summary: buildable dry land free in area units + % built, zero mentions of houses, no removed sections.
+        String free = LandManager.areaWords(land.getAvailableSqFt());
+        List<String> said = b.words();
+        check("land: top summary shows BUILDABLE LAND FREE, the free area (" + free + ") and % dry land built",
+                said.contains("BUILDABLE LAND FREE") && said.contains(free)
+                        && said.stream().anyMatch(w -> w.contains("% of ") && w.contains("dry land built")),
+                said.toString());
+        check("land: zero figures measured in houses anywhere on Buy land",
+                said.stream().noneMatch(w -> w.toLowerCase(java.util.Locale.ROOT).contains("house")),
+                said.stream().filter(w -> w.toLowerCase(java.util.Locale.ROOT).contains("house")).toList().toString());
+        check("land: old stepper, best offers, four sides and Pick on the map button are gone",
+                !said.contains("THE BEST OFFERS") && !said.contains("BY SIDE") && !said.contains("BEST VALUE") && !said.contains("Pick on the map"),
+                said.toString());
+        boolean nobodyWaits = b.waiting().isEmpty();
+        if (nobodyWaits) {
+            check("land: nobody waits, and the header says No sector waiting for land.",
+                    said.contains("No sector waiting for land."), said.toString());
         }
+        check("land: panel holds Pick it for me, Or pick it yourself, Your pick (empty), Cash/Vault switch and Prices and every number folded",
+                said.contains("Pick it for me") && said.contains("Or pick it yourself") && said.contains("Your pick")
+                        && said.contains("Pay with") && said.contains("Cash") && said.contains("Vault")
+                        && said.contains("Prices and every number ▸") && !said.contains("THE WORLD ASKS"),
+                said.toString());
         held("land");
 
-        // D2: THE BEST OFFERS - the heading, the stepper's real buttons moving N and the total by the model's own next(), and the button with next's words.
-        String[] best = b.best();
-        int count = Integer.parseInt(best[0]), listedN = Integer.parseInt(best[1]);
-        List<String> listing = b.words();
-        check("land: THE BEST OFFERS is a heading, the count (" + count + "), the total (" + best[2] + ") and the other money (" + best[3] + ") are the model's",
-                listing.contains("THE BEST OFFERS") && listing.contains(String.valueOf(count)) && listing.contains(best[2]) && listing.contains(best[3]), listing.toString());
-        check("...and the button says " + best[4], listing.contains(best[4]), listing.toString());
-        double[] plus = b.buttonSize("+"), minus = b.buttonSize("−");
-        check("land: the stepper's buttons are bordered buttons 26 px or more each way", plus != null && minus != null && plus[0] >= 26 && plus[1] >= 26 && minus[0] >= 26 && minus[1] >= 26,
-                plus == null || minus == null ? "no + or −" : plus[0] + "x" + plus[1] + " " + minus[0] + "x" + minus[1]);
-        if (count < listedN) {
-            b.chip("+");
-            String[] up = b.best();
-            check("land: + moves the best N to " + (count + 1) + " and the page says the model's total " + up[2] + " and button " + up[4],
-                    Integer.parseInt(up[0]) == count + 1 && b.words().contains(up[2]) && b.words().contains(up[4]) && b.words().contains(String.valueOf(count + 1)), java.util.Arrays.toString(up));
-            b.chip("−");
-            String[] down = b.best();
-            check("land: − brings it back to " + count + " and the total to " + best[2], Integer.parseInt(down[0]) == count && b.words().contains(best[2]), java.util.Arrays.toString(down));
-        }
-        // The ground at the panel's width: its words, the model's; the strip's three figures with the ones the figures row has not.
-        String[] ground = b.groundWords();
-        List<String> said = b.words();
-        check("land: the ground says " + ground[0] + " and " + ground[1] + (ground[2].isEmpty() ? "" : ", then " + ground[2] + " and " + ground[3]),
-                said.contains(ground[0]) && (ground[1].isEmpty() || said.contains(ground[1])) && (ground[2].isEmpty() || said.contains(ground[2]) && said.contains(ground[3])), said.toString());
-        List<String> strip = b.stripWords();
-        check("land: the strip's other figures are a second row: " + strip, said.containsAll(strip), said.toString());
-        // What the ground is worth: every figure the model gives for the cards; a card with nothing in it one line.
-        List<String> worth = b.worthWords();
-        check("land: the worth cards' figures are on the page: " + worth, said.containsAll(worth), worth.stream().filter(w -> !said.contains(w)).toList().toString());
-        boolean noOre = b.oreEmpty(), nobodyWaits = b.waiting().isEmpty();
-        check("land: " + (noOre ? "no ore is owned: one line, \"Ore and oil: none owned\"" : "ore is owned: the Ore card, with its heading"),
-                noOre ? said.contains("Ore and oil: none owned") && !said.contains("oil: none owned") : said.contains("Ore and oil") && !said.contains("Ore and oil: none owned"), said.toString());
-        check("land: " + (nobodyWaits ? "nobody waits: one line, \"Waiting on ground: every sector has room to build\"" : "sectors wait: the Waiting card, with its heading"),
-                nobodyWaits ? said.contains("Waiting on ground: every sector has room to build") : said.contains("Waiting on ground") && !said.contains("Waiting on ground: every sector has room to build"), said.toString());
-        check("land: Margin and On top of the build are cards of the page", said.contains("Margin") && said.contains("On top of the build") && said.contains("WHAT THE GROUND IS WORTH"), said.toString());
-        // The shares in words of every row add to 100%.
-        StringBuilder off = new StringBuilder();
-        for (String w : said) {
-            if (!w.matches("<?\\d+% (dry|fresh|sea)( · <?\\d+% (dry|fresh|sea))*")) continue;
-            int sum = 0;
-            boolean tiny = w.contains("<1%");
-            for (String part : w.split(" · ")) if (!part.startsWith("<")) sum += Integer.parseInt(part.substring(0, part.indexOf('%')));
-            if (!tiny && sum != 100) off.append(w).append("; ");
-        }
-        check("land: the shares in words of a row add to 100%", off.length() == 0, off.toString());
-        held("land (the best offers, the ground, what it is worth)");
-
-        // UX21 S7b (mockup 13): the line on top, the best buy as the first card, the ground the best offers add as a bar inside them, the side's plots cheapest first with the best green.
-        if (nobodyWaits) {
-            check("land: nobody waits, and the line on top says it with what the best offers add to the room (the head's, above the pay toggle)",
-                    said.stream().anyMatch(w -> w.startsWith("No sector waits on ground.")) && b.downPage("No sector waits on ground.") < b.downPage("From the vault"), said.toString());
-        }
-        LandParcel top = g.landShelf().get(0);
-        String topWhere = "Plot " + LandMap.placeLabel(top) + ", the " + CityLand.sideName(top.getSide()).toLowerCase(java.util.Locale.ROOT);
-        double cardAt = b.downPage(topWhere);
-        check("land: the best buy is a card of its own, \"" + topWhere + "\", tagged BEST VALUE, with its price " + b.priceWords(top) + ", above THE BEST OFFERS",
-                cardAt >= 0 && cardAt < b.downPage("THE BEST OFFERS") && said.contains("BEST VALUE") && said.contains(b.priceWords(top)), said.toString());
-        double barAt = b.downPage(ground[0]);
-        check("land: the ground the best offers add is their bar, inside them: the ground's words come after THE BEST OFFERS and before the sides", barAt > b.downPage("THE BEST OFFERS") && barAt < b.downPage("BY SIDE"),
-                barAt + " " + b.downPage("THE BEST OFFERS") + " " + b.downPage("BY SIDE"));
-        b.pressRow(labels.get(top.getSide()));
-        List<LandParcel> cheapestFirst = market.offersOn(top.getSide()).stream().filter(p -> !p.isMostlySea()).sorted(java.util.Comparator.comparingDouble(LandParcel::getPriceUsd)).toList();
-        double lastAt = -1;
-        String lastPrice = null;
-        boolean ordered = true;
-        for (LandParcel p : cheapestFirst) {
-            // Plots at one price (the same words) stand side by side in either order; the others each below the one before.
-            String words = b.priceWords(p);
-            double at = java.util.Collections.max(b.downPageAll(words));
-            ordered &= words.equals(lastPrice) || at > lastAt;
-            lastAt = Math.max(at, lastAt);
-            lastPrice = words;
-        }
-        check("land " + CityLand.sideName(top.getSide()) + ": its plots' rows are cheapest first (by price)", ordered && !cheapestFirst.isEmpty(), cheapestFirst.toString());
-        String topNumber = String.valueOf(LandParcel.number(top.getSide(), top.getPlace()));
-        check("land: the best plot's row is green (its number), as its card is", b.stylesOf(topNumber).stream().anyMatch(st -> st.contains(Palette.GOOD)), b.stylesOf(topNumber).toString());
-
-        // A click on an offer on the map picks it in the panel; the city's own ground picks none.
-        int[] target = null;
-        for (int s = 0; s < CityLand.SIDES && target == null; s++) {
-            for (int at = 0; at < LandMarket.OFFERS_A_SIDE; at++) {
-                LandParcel p = market.offerIn(s, at);
-                if (p != null && !p.isMostlySea() && !(b.picked()[0] == s && b.picked()[1] == at)) { target = new int[] {s, at}; break; }
-            }
-        }
-        check("fixture: an offer to click", target != null);
-        if (target != null) {
-            boolean took = b.clickOffer(target[0], target[1]);
-            int[] now = b.picked();
-            String number = String.valueOf(LandParcel.number(target[0], target[1]));
-            check("land: a click on offer " + number + " on the map picks it: its side and place are the office's", took && now[0] == target[0] && now[1] == target[1], now[0] + "," + now[1]);
-            check("...its row is lit (its number in the building pink)", b.stylesOf(number).stream().anyMatch(st -> st.contains(Palette.BUILDING)), b.stylesOf(number).toString());
-            check("...and the panel is still the panel, the map on the ground", "panel".equals(b.frame.mode()) && b.frame.grounded() && !b.frame.canvasInHero(), b.frame.mode());
-            // The offer under the pointer's row is lit on the map, and on no other page: the page torn down under the pointer hears no exit.
-            b.enterRow(number);
-            int[] lit = b.litOffer();
-            check("land: the pointer on offer " + number + "'s row lights it on the map", lit[0] == target[0] && lit[1] == target[1], lit[0] + "," + lit[1]);
-            b.frame.rail("population");
-            lit = b.litOffer();
-            check("land: ...and the next page has no offer lit", lit[0] == -1 && lit[1] == -1, lit[0] + "," + lit[1]);
-            b.open("land");
-            lit = b.litOffer();
-            check("land: ...nor the office opened again, the pointer on no row", lit[0] == -1 && lit[1] == -1, lit[0] + "," + lit[1]);
-            b.pressRow(number);
-            check("land: a click on the city's own ground picks no offer", !b.clickCity() && b.picked()[0] == now[0] && b.picked()[1] == now[1]);
+        // Pick it for me: up to 3 dry-land quick picks; clicking one lays it on the map and fills Your pick.
+        List<String[]> qps = b.quickPickLabels();
+        check("land: Pick it for me lists three compact dry patches, each with +area and price",
+                qps.size() == 3 && qps.stream().allMatch(q -> said.contains(q[0]) && said.contains(q[1])),
+                qps.size() + " in " + said);
+        if (!qps.isEmpty()) {
+            b.pressRow(qps.get(0)[0]);
+            List<String> pickedWords = b.words();
+            check("land: clicking a quick pick lays it on the map and populates Your pick with Size, Free land after, Cash after, Clear and Buy",
+                    b.hasPick() && !b.pickIds().isEmpty() && pickedWords.contains("Clear") && pickedWords.contains("Size")
+                            && pickedWords.contains("Free land after") && pickedWords.contains("Cash after")
+                            && pickedWords.stream().anyMatch(w -> w.startsWith("Buy for ")),
+                    pickedWords.toString());
+            check("land: Your pick has zero mentions of houses",
+                    pickedWords.stream().noneMatch(w -> w.toLowerCase(java.util.Locale.ROOT).contains("house")),
+                    pickedWords.toString());
+            held("land (quick pick laid)");
+            b.pressRow("Clear");
+            check("land: Clear clears the pick on the map and empties Your pick",
+                    !b.hasPick() && b.pickIds().isEmpty() && !b.says("Clear") && b.says("Nothing picked yet"),
+                    b.words().toString());
         }
 
-        // What the city cannot pay says "short" by the funding page's figure, with the one pill outlined; from the vault the same, in dollars.
+        // Or pick it yourself: clicking a pickable block beside the panel adds it; clicking the city does nothing; clicking it again drops it.
+        long[] freePlot = b.pickablePlot();
+        check("fixture: a free pickable plot borders the city", freePlot != null);
+        if (freePlot != null) {
+            boolean added = b.clickMapPlot(freePlot[0], freePlot[1]);
+            check("land: clicking a pickable square on the map selects it while keeping the panel and buying tools active",
+                    added && b.hasPick() && "panel".equals(b.frame.mode()) && b.frame.grounded() && b.frame.landTools() && !b.frame.canvasInHero(),
+                    "added=" + added + " hasPick=" + b.hasPick() + " mode=" + b.frame.mode());
+            check("land: clicking the city's own ground picks nothing", !b.clickCity() && b.hasPick());
+            boolean dropped = b.clickMapPlot(freePlot[0], freePlot[1]);
+            check("land: clicking the picked square again drops it", dropped && !b.hasPick(), "dropped=" + dropped + " hasPick=" + b.hasPick());
+        }
+
+        // Pay with Vault switches quick-pick and Your pick prices to US$ and shows Vault after.
+        if (!qps.isEmpty()) {
+            b.pressRow(qps.get(0)[0]);
+            b.pressRow("Vault");
+            List<String> vaultWords = b.words();
+            check("land: switching Pay with to Vault switches the model to vault dollars and shows Vault after / US$",
+                    g.isLandPaidFromVault() && (vaultWords.contains("Vault after") || vaultWords.contains("Short by"))
+                            && vaultWords.stream().anyMatch(w -> w.contains("US$")),
+                    vaultWords.toString());
+            b.pressRow("Cash");
+            check("land: switching back to Cash restores local currency", !g.isLandPaidFromVault() && b.says("Cash after"));
+            b.pressRow("Clear");
+        }
+
+        // Short of cash / vault: Your pick shows Short by + Buy for ... on credit, and inline funding unfolds (kept for BRW1).
         FollowBench.fx(() -> { g.subtractCash(g.getCash() + 1); return null; });
         b.frame.redraw();
-        LandParcel dear = null;
-        for (LandParcel p : offers()) if (!p.isMostlySea()) { dear = p; break; }
-        check("fixture: the treasury is empty and an offer needs funding", dear != null && g.landNeedsFunding(List.of(dear.getId())), String.valueOf(g.getCash()));
-        if (dear != null) {
-            b.pressRow(labels.get(dear.getSide()));
-            String short1 = "short " + b.gapWords(dear);
-            List<String> words = b.words();
-            check("land: an offer the city cannot pay says " + short1 + " and its pill says " + PanelBench.fundIt(), words.contains(short1) && words.contains(PanelBench.fundIt()), words.toString());
-            check("land: its price is red and says why, the money held being " + Money.money(g.getCash()), b.stylesOf(b.priceWords(dear)).stream().anyMatch(st -> st.contains(bad)), b.stylesOf(b.priceWords(dear)).toString());
-            // The vault is spent to nothing, so from it the same offer is short of its dollars.
+        if (!qps.isEmpty()) {
+            b.pressRow(qps.get(0)[0]);
+            List<String> shortPick = b.words();
+            check("land: when short of cash, Your pick shows Short by and Buy for ... on credit",
+                    shortPick.contains("Short by") && shortPick.stream().anyMatch(w -> w.startsWith("Buy for ") && w.endsWith(" on credit")),
+                    shortPick.toString());
             FollowBench.fx(() -> { g.getForeignAccounts().spendReservesOnLand(g.getForeignAccounts().getReservesUsd()); return null; });
-            b.chip("From the vault");
-            check("fixture: the vault is empty and the offer needs funding from it", g.isLandPaidFromVault() && g.landVaultGapUsd(List.of(dear.getId())) > 0,
-                    String.valueOf(g.getForeignAccounts().getReservesUsd()));
-            String vault = "short " + b.gapWords(dear);
-            check("land: from the vault the figure is the vault's, in dollars (" + vault + "), and the figures row says VAULT", g.isLandPaidFromVault()
-                    && b.words().contains(vault) && b.figureWords().contains("VAULT") && !b.figureWords().contains("TREASURY"), b.words().toString());
-            // ...and the wide table's own column holds it: the widest the gap is (a sign of three characters or a two-letter dollar's, 14 of the mono).
-            b.wide();
-            String widest = "";
-            for (String w : b.words()) if (w.startsWith("short ") && w.length() > widest.length()) widest = w;
-            check("fixture: a row of the wide table is short of the vault by a figure as long as they are (" + widest + ")", widest.length() >= GAP_CHARACTERS, b.words().toString());
-            held("land wide, from the vault");
-            b.frame.key(KeyCode.ESCAPE);
-            b.frame.change(() -> g.setLandPaidFromVault(false));
+            b.pressRow("Vault");
+            check("land: when vault is also empty, Vault shows Short by in US$",
+                    g.isLandPaidFromVault() && b.says("Short by") && b.words().stream().anyMatch(w -> w.contains("US$")),
+                    b.words().toString());
+            b.pressRow("Cash");
+            b.pressRow("Clear");
         }
 
-        // UX21 S7b: the funding is no page of its own - it unfolds where the plots are: the best five's under THE BEST OFFERS, one plot's in its own row (the model's calls, as the funding page had them).
+        // Inline funding path (kept in place for BRW1): unfolds under Your pick with gap, offers and Cancel, no Funding page in path.
         List<Integer> five = b.funding(5);
         check("fixture: the best five need funding", g.landNeedsFunding(five), String.valueOf(g.getCash()));
         if (g.landNeedsFunding(five)) {
             List<String> facts = b.fundingFacts(five), fw = b.words();
-            check("land funding: the door opens the office itself, drawn in the panel, the map on the ground", "showLandMenu".equals(b.frame.screen()) && "panel".equals(b.frame.mode())
-                    && b.frame.grounded() && !b.frame.canvasInHero(), b.frame.screen() + " " + b.frame.mode());
-            check("land funding: it says the gap, " + facts.get(0), fw.contains("short by " + facts.get(0)) && fw.contains("short " + facts.get(0)), fw.toString());
-            StringBuilder missing = new StringBuilder();
-            for (String name : facts.subList(1, facts.size())) if (!fw.contains(name)) missing.append(name).append("; ");
-            check("land funding: every offer's name is on it (" + (facts.size() - 1) + "): " + facts.subList(1, facts.size()), facts.size() > 1 && missing.length() == 0, missing + fw.toString());
-            check("land funding: no page of its own (no Funding in the path line), and Cancel is on it, under THE BEST OFFERS and over the sides", !b.frame.pathWords().contains("Funding") && fw.contains("Cancel")
-                    && b.downPage("Cancel") > b.downPage("THE BEST OFFERS") && b.downPage("Cancel") < b.downPage("BY SIDE"), b.frame.pathWords() + " " + b.downPage("Cancel"));
-            check("land funding: the office says it is unfolded and the best offers keep their stepper and button", b.landSays()[1] && fw.contains(b.best()[4]), java.util.Arrays.toString(b.landSays()));
+            check("land funding: unfolds inline in the panel with the map grounded and buying tools active",
+                    "showLandMenu".equals(b.frame.screen()) && "panel".equals(b.frame.mode())
+                            && b.frame.grounded() && !b.frame.canvasInHero() && b.frame.landTools(),
+                    b.frame.screen() + " " + b.frame.mode());
+            check("land funding: says the gap (" + facts.get(0) + ") and every offer's name (" + (facts.size() - 1) + ")",
+                    fw.contains("short by " + facts.get(0)) && facts.size() > 1
+                            && facts.subList(1, facts.size()).stream().allMatch(fw::contains),
+                    facts + " in " + fw);
+            check("land funding: no Funding page of its own, Cancel is under Your pick and above Prices and every number",
+                    !b.frame.pathWords().contains("Funding") && fw.contains("Cancel")
+                            && b.downPage("Cancel") > b.downPage("Your pick")
+                            && b.downPage("Cancel") < b.downPage("Prices and every number ▸"),
+                    b.frame.pathWords() + " " + b.downPage("Cancel"));
             held("land funding");
             b.chip("Cancel");
-            check("land funding: Cancel folds it, the office stays in the panel, the map on the ground", "showLandMenu".equals(b.frame.screen()) && "panel".equals(b.frame.mode())
-                    && b.frame.grounded() && !b.frame.canvasInHero() && !b.says("Cancel") && !b.landSays()[1], b.frame.screen() + " " + b.frame.mode());
-        }
-        List<Integer> onlyOne = b.funding(1);
-        check("fixture: the best plot needs funding", g.landNeedsFunding(onlyOne), String.valueOf(g.getCash()));
-        if (g.landNeedsFunding(onlyOne)) {
-            LandParcel plot = market.find(onlyOne.get(0));
-            String plotNumber = String.valueOf(LandParcel.number(plot.getSide(), plot.getPlace()));
-            List<String> facts = b.fundingFacts(onlyOne), fw = b.words();
-            check("land funding: one plot's funding is in its own row - its side and place picked, the gap " + facts.get(0) + " under its number " + plotNumber,
-                    b.picked()[0] == plot.getSide() && b.picked()[1] == plot.getPlace() && fw.contains("short by " + facts.get(0))
-                            && b.downPage("Cancel") > java.util.Collections.min(b.downPageAll(plotNumber)) && b.downPage("Cancel") > b.downPage("BY SIDE"), b.picked()[0] + "," + b.picked()[1] + " " + b.downPage("Cancel"));
-            for (String name : facts.subList(1, facts.size())) check("land funding: the row's offer " + name + " is there", fw.contains(name));
-            b.chip("Cancel");
-            check("land funding: Cancel folds the row's funding", !b.says("Cancel") && !b.landSays()[1]);
+            check("land funding: Cancel folds funding and keeps the office in the panel beside the map",
+                    "showLandMenu".equals(b.frame.screen()) && "panel".equals(b.frame.mode())
+                            && b.frame.grounded() && !b.frame.canvasInHero() && !b.says("Cancel") && !b.landSays()[1],
+                    b.frame.screen() + " " + b.frame.mode());
         }
 
-        // UX21 S7b: a buy that fell short is the page's red line (it was the Not bought page): the door shows the office with it, it stays through a draw, and the next buy or the month lets it go.
+        // A buy that fell short: red card inline under Your pick, persists through redraw, clears on landSettled().
         b.landShort("20-year bond", 2, 5);
         List<String> shortWords = b.words();
-        check("land short: the old door shows the office with the red line - the same words, 2 of 5 plots bought - and no page of its own", "showLandMenu".equals(b.frame.screen())
-                && shortWords.contains("THE MONEY IS IN, THE LAND IS NOT") && shortWords.stream().anyMatch(w -> w.contains("2 of 5 plots bought") && w.contains("The 20-year bond was issued"))
-                && !shortWords.contains("Back to the land office") && b.landSays()[0], shortWords.toString());
-        check("land short: it is under THE BEST OFFERS, over the sides", b.downPage("THE MONEY IS IN, THE LAND IS NOT") > b.downPage("THE BEST OFFERS") && b.downPage("THE MONEY IS IN, THE LAND IS NOT") < b.downPage("BY SIDE"));
+        check("land short: red card says 2 of 5 plots bought inline, no separate page",
+                "showLandMenu".equals(b.frame.screen())
+                        && shortWords.contains("THE MONEY IS IN, THE LAND IS NOT")
+                        && shortWords.stream().anyMatch(w -> w.contains("2 of 5 plots bought") && w.contains("The 20-year bond was issued"))
+                        && !shortWords.contains("Back to the land office") && b.landSays()[0],
+                shortWords.toString());
         b.frame.redraw();
-        check("land short: a draw again keeps it", b.says("THE MONEY IS IN, THE LAND IS NOT"));
+        check("land short: a redraw keeps it", b.says("THE MONEY IS IN, THE LAND IS NOT"));
         b.landSettled();
         check("land short: let go, it is gone", !b.says("THE MONEY IS IN, THE LAND IS NOT") && !b.landSays()[0]);
 
-        // Wide is today's page: the hero map in it; Esc folds it back.
+        // Prices and every number: unfolds everything the old panel showed (nothing lost).
+        b.pressRow("Prices and every number ▸");
+        List<String> numWords = b.words();
+        String size = PanelBench.km2(g.getCityLand().totalKm2(CityLand.TOTAL));
+        List<String> strip = b.stripWords(), worth = b.worthWords();
+        boolean noOre = b.oreEmpty();
+        check("land numbers: unfolding Prices and every number shows CITY (" + size + "), strip figures, worth cards and price history",
+                b.landNumbersOpen() && numWords.contains("Prices and every number ▾") && numWords.contains("CITY") && numWords.contains(size)
+                        && numWords.containsAll(strip) && numWords.containsAll(worth)
+                        && numWords.contains("WHAT THE GROUND IS WORTH") && numWords.contains("Margin") && numWords.contains("On top of the build")
+                        && numWords.contains("THE WORLD'S PRICE OF GROUND"),
+                "open=" + b.landNumbersOpen() + " missingStrip=" + strip.stream().filter(w -> !numWords.contains(w)).toList()
+                        + " missingWorth=" + worth.stream().filter(w -> !numWords.contains(w)).toList());
+        check("land numbers: " + (noOre ? "no ore owned: one line" : "ore owned: Ore and oil card"),
+                noOre ? numWords.contains("Ore and oil: none owned") : numWords.contains("Ore and oil") && !numWords.contains("Ore and oil: none owned"),
+                numWords.toString());
+        check("land numbers: " + (nobodyWaits ? "nobody waits: one line" : "sectors wait: Waiting on ground card"),
+                nobodyWaits ? numWords.contains("Waiting on ground: every sector has room to build")
+                        : numWords.contains("Waiting on ground") && !numWords.contains("Waiting on ground: every sector has room to build"),
+                numWords.toString());
+        held("land (Prices and every number open)");
+        b.pressRow("Prices and every number ▾");
+        check("land numbers: folding Prices and every number hides the details again", !b.landNumbersOpen() && !b.says("THE WORLD ASKS"));
+
+        // Wide form: main map stays grounded behind the sheet (no 600x400 hero canvas), buying tools off while wide, Esc returns to panel with tools back on.
         b.wide();
-        check("land wide: the hero holds the map and nothing is on the ground", "wide".equals(b.frame.mode()) && b.frame.canvasInHero() && !b.frame.grounded(), b.frame.mode());
+        check("land wide: map stays on the ground with no hero canvas and buying tools off",
+                "wide".equals(b.frame.mode()) && b.frame.grounded() && !b.frame.canvasInHero() && !b.frame.landTools(),
+                b.frame.mode() + " tools=" + b.frame.landTools());
         held("land wide");
         b.frame.key(KeyCode.ESCAPE);
-        check("land: Esc folds it to the panel, the map on the ground again", "panel".equals(b.frame.mode()) && b.frame.grounded() && b.frame.canvasOnGround() != null && !b.frame.canvasInHero(), b.frame.mode());
+        check("land: Esc folds back to panel with map grounded and buying tools back on",
+                "panel".equals(b.frame.mode()) && b.frame.grounded() && b.frame.canvasOnGround() != null
+                        && !b.frame.canvasInHero() && b.frame.landTools(),
+                b.frame.mode() + " tools=" + b.frame.landTools());
 
-        // Pick on the map: the map's tools over the ground, and Esc back to the panel.
-        b.frame.pageButton(PanelBench.mapDoor());
-        check("land: Pick on the map lays the map's buying tools over the ground", b.frame.landTools() && "ground".equals(b.frame.mode()), b.frame.mode());
-        b.frame.key(KeyCode.ESCAPE);
-        check("land: Esc takes the tools away, to the office in the panel with the map on the ground", "showLandMenu".equals(b.frame.screen()) && "panel".equals(b.frame.mode())
-                && !b.frame.landTools() && b.frame.grounded() && !b.frame.canvasInHero(), b.frame.screen() + " " + b.frame.mode());
+        // Switching to another screen puts buying tools away while keeping map grounded.
         b.frame.rail("population");
-        check("land: the next page has the map on the ground", b.frame.grounded() && b.frame.canvasOnGround() != null && !b.frame.canvasInHero(), b.frame.mode());
+        check("land: leaving the Land office puts buying tools away and keeps the map on the ground",
+                b.frame.grounded() && b.frame.canvasOnGround() != null && !b.frame.canvasInHero() && !b.frame.landTools(),
+                b.frame.mode() + " tools=" + b.frame.landTools());
 
-        // The office's two tabs (S7a): Zoning by its own door - the ground's page, and a zone's - each with the strip of the two tabs; Buy ground is the page above, drawn again.
+        // The office's two tabs: Buy land and Zoning; Zoning turns buying tools off, Buy land turns them back on.
         b.landZoning(null);
-        check("land zoning: the tab opens in the office, the strip of the two tabs over it", "showLandMenu".equals(b.frame.screen()) && "panel".equals(b.frame.mode())
-                && b.says("Buy ground") && b.says("Zoning") && !b.says("THE BEST OFFERS"), b.frame.screen() + " " + b.words());
+        check("land zoning: opens in the panel with Buy land and Zoning tabs and buying tools off",
+                "showLandMenu".equals(b.frame.screen()) && "panel".equals(b.frame.mode())
+                        && b.says("Buy land") && b.says("Zoning") && !b.says("Pick it for me") && !b.frame.landTools(),
+                b.frame.screen() + " tools=" + b.frame.landTools() + " " + b.words());
         b.landZoning("zone:Agriculture");
-        check("land zoning: a zone's page is the same tab with its way back (‹ Zoning), the strip still over it", b.says("‹ Zoning") && b.says("Buy ground"), b.words().toString());
-        b.chip("Buy ground");
-        check("land zoning: Buy ground draws the page again, its best offers and its sides", "showLandMenu".equals(b.frame.screen()) && b.says("THE BEST OFFERS") && b.says("BY SIDE") && b.says("Zoning"), b.words().toString());
+        check("land zoning: a zone's page keeps ‹ Zoning and Buy land tab", b.says("‹ Zoning") && b.says("Buy land"), b.words().toString());
+        b.chip("Buy land");
+        check("land zoning: Buy land brings back Pick it for me and turns buying tools back on",
+                "showLandMenu".equals(b.frame.screen()) && b.says("Pick it for me") && b.says("Your pick") && b.says("Zoning") && b.frame.landTools(),
+                "tools=" + b.frame.landTools() + " " + b.words());
 
-        // No ground free: the alarm is the first sentence, the figure is bad, and who waits is named when the model has any.
+        // No ground free: free-land figure is red and alarm is red, matching CityNeeds.ground verdict 2 and Land alert.
         land.allocate(land.getAvailableSqFt());
         check("fixture: no ground is free", land.getAvailableSqFt() <= 0, String.valueOf(land.getAvailableSqFt()));
         b.open("land");
-        check("land: with no ground free the figure is bad and the alarm is a sentence", b.figureStyle(LandManager.areaWords(land.getAvailableSqFt())) != null
-                && b.figureStyle(LandManager.areaWords(land.getAvailableSqFt())).contains(bad) && b.says("No ground is free"), b.figureWords().toString());
-        check("...and it stands above the pay toggle", b.downPage("No ground is free") >= 0 && b.downPage("No ground is free") < b.downPage("From the vault"));
+        String freeStyle = String.valueOf(b.styleOf(LandManager.areaWords(land.getAvailableSqFt())));
+        check("land: with no ground free the free-land figure is red and the alarm says No ground is free",
+                freeStyle.contains(bad) && b.says("No ground is free"), freeStyle + " / " + b.words());
+        check("...and it stands above Pick it for me", b.downPage("No ground is free") >= 0 && b.downPage("No ground is free") < b.downPage("Pick it for me"));
         check("land: the alarm is the ground's own verdict, red, as its circle and the Land alert are", landAlarm().contains(bad) && reading(Alerts.Kind.LAND).bad()
                 && CityNeeds.ground(g, CityNeeds.PLAIN).verdictLevel() == 2, landAlarm());
         List<String> waiting = b.waiting();
         for (String who : waiting) check("land: " + who + " waits for ground and the alarm names it", b.says(who));
         if (waiting.isEmpty()) check("land: nobody waits, and the alarm names nobody", !b.says("Waiting for room"));
 
-        // UX17: a sector waiting while ground is free and its circle green: the alarm, the figure, the row and the card are amber, as the Land alert is; they were red beside both.
+        // UX17: a sector waiting while ground is free and its circle green: alarm is amber; inside Prices and every number, WAITING ON GROUND figure and row are amber.
         land.release(10 * CityNeeds.GROUND_YELLOW);
         String waiter = waits(true);
         CityNeeds.Need clear = CityNeeds.ground(g, CityNeeds.PLAIN);
@@ -4456,8 +4403,10 @@ public class PanelPagesCheck {
                 && mark.holds() && !mark.bad(), clear.reading() + " " + mark);
         b.open("land");
         check("land: the alarm that it waits is amber, as its mark is", landAlarm().contains(Palette.WARN), landAlarm());
-        check("land: ...and the figure that counts it, its row and its card's mark", valueOf("WAITING ON GROUND").contains(Palette.WARN)
+        b.pressRow("Prices and every number ▸");
+        check("land: ...and under Prices and every number, the waiting figure and sector row are amber", valueOf("WAITING ON GROUND").contains(Palette.WARN)
                 && String.valueOf(b.styleOf(waiter + "  ›")).contains(Palette.WARN), valueOf("WAITING ON GROUND") + " " + b.styleOf(waiter + "  ›"));
+        b.pressRow("Prices and every number ▾");
         waits(false);
         land.allocate(10 * CityNeeds.GROUND_YELLOW);
     }

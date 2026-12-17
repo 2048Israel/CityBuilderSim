@@ -707,13 +707,13 @@ public final class MapBench {
         });
     }
 
-    /** The buy card over the map: whether it is shown, the offers it is for, and what its buttons say (its Buy, or, short of cash, the ways to pay). */
-    public boolean buyShown() throws Exception { return fx(() -> map().buyCard() != null && map().buyCard().isVisible()); }
-    public List<Integer> buyFor() throws Exception { return fx(() -> List.copyOf(map().buyCardOffers())); }
+    /** Active land pick in the panel's Your pick card (LND1-B): whether one is active, its parcel ids, and its Buy button text. */
+    public boolean buyShown() throws Exception { return fx(() -> map().hasPick()); }
+    public List<Integer> buyFor() throws Exception { return fx(() -> List.copyOf(map().pickIds())); }
     public List<String> buyPresses() throws Exception {
         return fx(() -> {
             List<String> out = new ArrayList<>();
-            if (map().buyCard() != null) walk(map().buyCard(), n -> { if (n instanceof Pieces.ActionButton b && b.press() != null && b.press().main() != null) out.add(b.press().main()); });
+            walk(ui.frame.sheet, n -> { if (PagePictures.shown(n) && n instanceof Pieces.ActionButton b && b.press() != null && b.press().main() != null) out.add(b.press().main()); });
             return out;
         });
     }

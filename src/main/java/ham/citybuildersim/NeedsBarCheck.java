@@ -719,16 +719,16 @@ public class NeedsBarCheck {
         f.open("land-map", null, null);
         boolean tools = f.landTools();
         double[] bar = b.bar(), ground = f.groundBox(), room = b.headRoom();
-        check("over the land office's map it stands under the head, on the pane", tools && room[0] > 0 && room[1] > 0 && bar != null
-                && near(bar[1], ground[1] + room[0] + NeedsBench.off(), PX) && near(bar[0] + bar[2], ground[0] + ground[2] - room[1] - NeedsBench.off(), PX),
+        check("with the land office open on the main map, there is no separate map head (room 0) and the needs bar stands at the ground's top right",
+                tools && room[0] == 0 && room[1] == 0 && bar != null
+                && near(bar[1], ground[1] + NeedsBench.off(), PX) && near(bar[0] + bar[2], ground[0] + ground[2] - NeedsBench.off(), PX),
                 box(bar) + " ground " + box(ground) + " room " + java.util.Arrays.toString(room));
         b.pickEvery();
-        double[] card = b.over(1);
-        check("...the buying card is clear of it", card != null && clear(card, bar), box(card) + " bar " + box(bar));
+        check("...a quick pick laid onto the map leaves the land office tools open and the needs bar unobstructed", f.landTools() && b.bar() != null);
         f.key(javafx.scene.input.KeyCode.ESCAPE);
         if (!f.landTools()) f.open("land-map", null, null);
         b.click(CityNeeds.Circle.POWER);
-        check("from the land office's map a circle opens its page, and the map's head goes", tools && !f.landTools()
+        check("from the land office a circle opens its page, and the buying tools go away", tools && !f.landTools()
                 && b.page().equals(b.door(CityNeeds.Circle.POWER)), b.page());
         f.open("ground", null, null);
     }

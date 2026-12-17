@@ -439,7 +439,7 @@ public final class MapWaitBench {
         });
     }
 
-    public void closeOffer() throws Exception { fx(() -> { call("hideBuyCard", new Class<?>[] {}); return null; }); }
+    public void closeOffer() throws Exception { fx(() -> { map().clearPick(); return null; }); }
     public record PurchaseState(double cash, int purchased, boolean receipt, Object bought, List<?> card, List<Integer> ids) { }
     public PurchaseState purchaseState() throws Exception {
         return fx(() -> new PurchaseState(g.getCash(), g.getLandManager().getBlocksPurchased(), (Boolean) get(map(), "receiptShown"), get(map(), "bought"),
@@ -459,11 +459,12 @@ public final class MapWaitBench {
             LandScreen.MapCard card = ui.landScreen.mapCard(List.of(id), java.util.Map.of()); return card != null && card.funding() && card.loans().isEmpty(); });
     }
     public boolean fundingFor(List<Integer> ids) throws Exception {
-        // The funding unfolds in the Land office (UX21 S7b): the office's screen, with the plots' funding open on it.
-        return fx(() -> "showLandMenu".equals(ui.currentScreen) && ids.equals(ui.landScreen.fundingIds) && (Boolean) get(map(), "backFromFunding")
-                && get(map(), "bought") != null && ids.equals(get(get(map(), "bought"), "ids")));
+        // The funding unfolds in the Land office (UX21 S7b, LND1-B): the office's screen, with the plots' funding open on it.
+        return fx(() -> "showLandMenu".equals(ui.currentScreen) && ids.equals(ui.landScreen.fundingIds));
     }
-    public boolean offerVisible() throws Exception { return fx(() -> ((javafx.scene.Node) get(map(), "buyBox")).isVisible()); }
+    public boolean offerVisible() throws Exception {
+        return fx(() -> map().hasPick() && !map().pickPricing() && !map().pickIds().isEmpty());
+    }
     @SuppressWarnings("unchecked") public List<double[]> rings() throws Exception { return fx(() -> List.copyOf((List<double[]>) get(map(), "rings"))); }
     public boolean readPending(String name) throws Exception { return fx(() -> ((MapRead<?>) get(map(), name)).pending()); }
 
@@ -673,14 +674,117 @@ public final class MapWaitBench {
         });
     }
 
-    /** The land office as the Land button opens it, beside the plain ground map, drawn twice (the first draw lays the sheet that the second draws in): whether it is the panel's. */
+    /** The land office as the Land button opens it, beside the main map with buying tools active, drawn twice (the first draw lays the sheet that the second draws in). */
     public boolean panelOffice() throws Exception {
         return fx(() -> {
             ui.frame.leaveMapTools();
             ui.landScreen.showLandMenu();
             ui.landScreen.showLandMenu();
-            return ui.narrowNow() && map().grounded() && !map().landTools() && "showLandMenu".equals(ui.currentScreen);
+            return ui.narrowNow() && map().grounded() && map().landTools() && "showLandMenu".equals(ui.currentScreen);
         });
+    }
+
+    /** (LND1-B) Forgets the office's quick-picks read so the next draw computes them cold on QUOTES. */
+    public void coldQuickPicks() throws Exception { fx(() -> { ((MapRead<?>) get(map(), "quickPickRead")).forget(); return null; }); }
+
+    /** (LND1-B) Whether the office's quick-picks read on QUOTES is still out. */
+    public boolean quickPicksPending() throws Exception { return readPending("quickPickRead"); }
+
+    /** (LND1-B) The key and ticket of quickPickRead, to test failure non-retry and reopen retry. */
+    public RowsRead quickPicksRead() throws Exception {
+        return fx(() -> {
+            Object qp = get(map(), "quickPickRead");
+            return new RowsRead(get(qp, "key"), get(qp, "ticket"));
+        });
+    }
+
+    /** (LND1-B) Waits until quickPickRead and WORKER are both idle. */
+    public boolean settleQuickPicks() throws Exception {
+        long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(ANSWERS_S);
+        while (quickPicksPending()) {
+            if (System.nanoTime() > until) return false;
+            Thread.sleep(30);
+        }
+        return settle(false);
+    }
+
+    /** (LND1-B) How many "Pick it for me" quick-pick cards are currently visible in the Land office panel. */
+    public int quickPickButtonsShown() throws Exception {
+        return fx(() -> {
+            int[] n = {0};
+            walk(ui.frame.sheet, node -> {
+                if (node instanceof javafx.scene.control.Label l && l.getText() != null && l.getText().startsWith("+")
+                        && l.getParent() != null && l.getParent().getOnMouseClicked() != null && PagePictures.shown(l)) n[0]++;
+            });
+            return n[0];
+        });
+    }
+
+    /** (LND1-B) Whether the main map currently has an active land pick. */
+    public boolean hasPick() throws Exception { return fx(() -> map().hasPick()); }
+
+    /** (LND1-B) Checks the Your pick Buy button's state (cold: disabled "Reading ground…", firing buys nothing; warm: enabled "Buy for …"). */
+    public boolean panelBuyState(boolean cold) throws Exception {
+        return fx(() -> {
+            List<Pieces.ActionButton> btns = new ArrayList<>();
+            walk(ui.frame.sheet, n -> {
+                if (n instanceof Pieces.ActionButton b && (b.press().main().startsWith("Buy for ") || b.press().main().equals("Reading ground…"))) btns.add(b);
+            });
+            if (btns.size() != 1) return false;
+            Pieces.ActionButton b = btns.get(0);
+            if (b.isDisabled() != cold) return false;
+            if (cold) {
+                if (!b.press().main().equals("Reading ground…")) return false;
+                javafx.event.Event.fireEvent(b, mouse(javafx.scene.input.MouseEvent.MOUSE_CLICKED,
+                        0, 0, javafx.scene.input.MouseButton.PRIMARY, 1, false));
+            } else if (!b.press().main().startsWith("Buy for ")) {
+                return false;
+            }
+            return true;
+        });
+    }
+
+    /** (LND1-B) Fires the enabled Your pick Buy button in the Land office panel. */
+    public boolean pressPanelBuyButton() throws Exception {
+        return fx(() -> {
+            List<Pieces.ActionButton> btns = new ArrayList<>();
+            walk(ui.frame.sheet, n -> {
+                if (n instanceof Pieces.ActionButton b && b.press().main().startsWith("Buy for ") && !b.isDisabled()) btns.add(b);
+            });
+            if (btns.size() != 1) return false;
+            javafx.event.Event.fireEvent(btns.get(0), mouse(javafx.scene.input.MouseEvent.MOUSE_CLICKED,
+                    0, 0, javafx.scene.input.MouseButton.PRIMARY, 1, false));
+            return true;
+        });
+    }
+
+    /** (LND1-B) The tooltip text on the "Deposits" row in Your pick, or null when no deposits row is shown. */
+    public String pickDepositTooltip() throws Exception {
+        return fx(() -> {
+            String[] out = {null};
+            walk(ui.frame.sheet, n -> {
+                if (out[0] != null || !(n instanceof javafx.scene.control.Label l) || !"Deposits".equals(l.getText())) return;
+                for (javafx.scene.Node c = l; c != null && out[0] == null; c = c.getParent()) {
+                    javafx.scene.control.Tooltip t = Kept.tipOf(c);
+                    if (t != null && t.getText() != null) out[0] = t.getText();
+                }
+            });
+            return out[0];
+        });
+    }
+
+    /** (LND1-B) Whether Your pick's Deposits tooltip contains this deposit line. */
+    public static boolean pickSays(String tooltip, String depositTip) {
+        if (tooltip == null) return false;
+        for (String line : tooltip.split("\n")) if (line.equals(depositTip)) return true;
+        return false;
+    }
+
+    /** (LND1-B) Whether Your pick's Deposits tooltip has the resource's line end in exactly these type words. */
+    public static boolean pickSaysTypes(String tooltip, ham.citybuildersim.Resource r, String words) {
+        if (tooltip == null) return false;
+        for (String line : tooltip.split("\n")) if (line.startsWith(r.label() + ": ") && line.endsWith(" - " + words)) return true;
+        return false;
     }
 
     public boolean leaveOffice() throws Exception {
