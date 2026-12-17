@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 <!-- Suite budget: All 84 fleet cases share existing towns. On 0.9.352 the named suite verified loaded crew within SaveCompatibilityCheck and held-order currency refusal within MoneyReformCheck. The pre-merge three-start Pirgos ABBA measured -4.16% at matched load. The merged 80 on 2c723e2ae passed M1 and F1 across five policies against 0.9.351. -->
 ## changelog
 ### {next} — SCH1, schooling and jobs in a 1900 city — 2026-12-12, ready, see docs/queue/SCH1-notes.md
