@@ -1527,3 +1527,5 @@ or a higher margin.
 The unchanged tools/cost.sh on scratch copies of the kept
 checks and ledger returned 5 with the old record and 0 with
 the measured record. The kept run is untouched.
+
+I captured the native format 69 pair and both maps on fe6d21962 because a gate reusing a dry run has no compiled classes or classpath for capture.
