@@ -131,6 +131,13 @@ No ensemble is owed because the default playtest trace did not move.
 - **`LongPlaytest` 2,400-month trace on `b1c860c54`** (`./batch-check.sh --here LongPlaytest`, `target/LND1-A-trace-r1/`): exit `0`; all 8 trace CSVs (`t-bank.csv`, `t-bonds.csv`, `t-borrow.csv`, `t-build.csv`, `t-house.csv`, `t-labour.csv`, `t-month.csv`, `t-pop.csv`, 9,882,071 bytes total) remain **100% SHA-256 byte-identical** to `main` (`target/LND1-A-trace-main/`).
 - **Refreshed after-pictures**: re-rendered `after-button.png`, `after-receipt-and-button.png`, and `after-water-receipt.png` in `target/LND1-A-pictures/` on `b1c860c54` and visually verified.
 
+### Round 2 review (`REV-LND1-A`: SHIP) and WIN1 (`0.9.349`) merge (`519c6ddee`)
+
+- `REV-LND1-A` round 2 returned **SHIP** on `eabb93559` (all six findings fixed, no weakened assertions).
+- Merged `origin/main` `a3bdcf295` (`0.9.349` WIN1: window minimum 1280×720) cleanly at `519c6ddee`. Confirmed neither `LandCheck` (headless) nor `FundingPageCheck` (`FundingBench` at default 1600×900, `KeptBench` at 1456×900 / 1600×900) opens a window below 1280×720.
+- `./batch-check.sh --fast` on the merge: exit `0`, maps regenerated, `0 firm findings` in `Stale`.
+- `./batch-check.sh LandCheck FundingPageCheck` on `519c6ddee` (`gatebox`): exit `0`, **2 passed, 0 failed** in 130 s (`FundingPageCheck` ran under Monocle, `0 firm findings`, `0 changed`).
+
 ## 7. For the manual
 
 Not edited in this batch (`docs/manual.md` is generated from the published manual artifact). When updating the Land Office section of the manual:
