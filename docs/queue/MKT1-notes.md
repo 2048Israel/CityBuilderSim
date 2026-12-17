@@ -1452,3 +1452,78 @@ ZERO_HOT, SHOCK and HIGH held at 4,784, 57,292 and 27,004.
 Across the last 13 baselines, SHOCK ranged from 40,680 to
 70,276 and HIGH from 21,759 to 28,742. No comparison called
 for a second seed block.
+
+## The cost of the larger city, 17 December
+
+The whole-suite dry on 7d3803254 against 7e4c1433c stopped on
+cost alone. The suite had only known reds and no unnamed lines.
+The run is /home/jerus/cbs/runs/cbs-gate-MKT1-HbXkeo0s on
+the box, copied to %TEMP%/cbs-gate-MKT1-HbXkeo0s. The month
+rose from 12.26 yardsticks at matched load to 13.97 (+1.71,
+14.0%). The mean time per harness rose from 30.0 to 31.5 s.
+
+★ Measure the work on the map separately. The gate prints
+the population and home rows at month 2405. Across the 400
+timed months themselves, the average opening population rose
+from 2,018,796 to 2,304,904 (+14.2%), standing buildings from
+235,164 to 298,206 (+26.8%) and home rows from 356 to 584.
+The last city's 368 rows against 823 at the end of main's run
+miss that difference. Population alone cannot price the map.
+
+I ran the default LongPlaytest on the box in disposable
+checkouts of the two dry-run commits. Each pair used the
+same instrumentation on both trees and kept the player's
+moves, audits, simulation, clock and yardstick. All four
+passed and reached each tree's gate population and home
+row count. The scripts, stacks and logs are in
+%TEMP%/cbs-MKT1-evidence/cost.
+
+1. Main then MKT1 (base1, mkt1). JFR at 3 ms, model thread
+   only, inside simulateMonths(1) at months 2000 through 2399.
+   Of 10,799 and 12,777 samples, 701 and 2,709 were in
+   Game.reconcileMap. CityRuns.layRail rose from 115 to 1,513
+   samples, including 19 to 1,329 in laySidings. The calls
+   checking track coverage dominate the new samples. The
+   map accounts for an estimated 2.17 extra yardsticks using
+   the two sample shares and the gate's matched costs.
+2. MKT1 then main (mkt2, base2). With JFR off, I read the
+   model thread's CPU clock around the month's reconcileMap
+   and private investment, and around MKT1's closing price.
+   I counted rail requests and layout changes inside the
+   window. The source of reconcileMap and the entire CityMap
+   and CityRuns files match byte for byte before probing.
+
+| Mean CPU per month or work over 400 months | Main | MKT1 |
+| --- | ---: | ---: |
+| Whole month, ms | 66.407 | 77.734 |
+| Map, ms | 3.825 | 15.848 |
+| Everything outside the map, ms | 62.582 | 61.886 |
+| Private investment, included above, ms | 7.186 | 8.632 |
+| Yardstick, ms | 5.543 | 5.485 |
+| Map share of month | 5.7603% | 20.3875% |
+| Layouts changed in 400 calls | 101 | 234 |
+| Calls to laySidings | 213 | 334 |
+| Sum of requested siding counts across calls | 4,543 | 8,518 |
+
+The requested counts include repeat requests. They measure
+work presented to the search, not unique sidings built. The
+map took 12.023 ms more per month while the whole month took
+11.327 ms more. In the direct runs the rest of the month
+took 11.291 and 11.283 yardsticks. Applying the measured map
+shares to the stopped run gives 13.97 × 0.203875 less
+12.26 × 0.057603 = **2.14 extra yardsticks** for map content.
+The remaining work accounts for −0.43 at the gate's load.
+This is a phase estimate. The runs have different cities.
+
+Closing the debt market cost 0.0024 ms a month. JFR caught
+34 samples in MoneyText (0.27% of MKT1), one in DebtQuote
+on main and none on MKT1, and none in AuctionTally. The
+auctionNow path fell from 198 samples to 70. MoneyRules runs
+in the check only. Individual costs move both ways, but
+there is no net rise outside the unchanged map work. The
+measurement warrants a cost record without a code change
+or a higher margin.
+
+The unchanged tools/cost.sh on scratch copies of the kept
+checks and ledger returned 5 with the old record and 0 with
+the measured record. The kept run is untouched.
