@@ -246,7 +246,7 @@ public class MoneyPagesCheck {
         check("a door to Holdings lands on it all the same", MoneyBench.HOLDS.equals(b.bankAt()), b.bankAt());
         words = b.words();
         check("Holdings with nothing held says so in one line, with the dial's door",
-                words.contains("It holds none of the city's paper, and has never bought any.") && words.stream().anyMatch(w -> w.startsWith("Its share of the term paper")), words.toString());
+                words.contains("No city bonds held or purchased") && words.stream().anyMatch(w -> w.startsWith("Term bond target")), words.toString());
         check("...and no line of it is $0", words.stream().noneMatch("$0"::equals), words.toString());
         // The income statement, on Its books' Statement (UX22, where the sheet and the money are statements too, so it is the income's own title that is looked for): a central bank that has earned and paid nothing.
         double[] was = cb.toSaveArray();
@@ -255,7 +255,7 @@ public class MoneyPagesCheck {
         words = b.pageWords();   // under the switch: the head and the switch name "The central bank" themselves (UX22)
         String incomeTitle = b.centralTable(0).title();
         check("fixture: it has earned and paid nothing", cb.getStruckProfit() == 0 && cb.getLossCarried() == 0 && cb.getRemittedLifetime() == 0);
-        check("an income of nothing is one line and no statement", words.contains("Nothing earned or paid yet.") && !words.contains(incomeTitle), words.toString());
+        check("an income of nothing is one line and no statement", words.contains("No income or expenses yet") && !words.contains(incomeTitle), words.toString());
         change(back);
         b.open(MoneyBench.STATEMENT);
         check("...and one with a month to it is the statement", b.pageWords().contains(incomeTitle), b.pageWords().toString());
@@ -379,7 +379,7 @@ public class MoneyPagesCheck {
         Dial d = b.dial(MoneyBench.RATE, null);
         check("the policy rate: a step up is staged and moves nothing of the model's", market.getPolicyRate() == was
                 && b.staged("policy") != null && Math.abs(b.staged("policy") - was - MoneyBench.rateStep()) < SAME, b.staged("policy") + " of " + was);
-        check("...its reading is the staged value, and the line under it the city's", MoneyBench.pct2(was + MoneyBench.rateStep()).equals(d.reads())
+        check("...its reading is the staged value, and its tooltip shows the city's", MoneyBench.pct2(was + MoneyBench.rateStep()).equals(d.reads())
                 && d.ends().contains("Current " + MoneyBench.pct2(was)), d.reads() + " / " + d.ends());
         b.stage(MoneyBench.regimeKey(), (fx.getRegime().ordinal() + 1) % 3);
         Double regime = b.staged(MoneyBench.regimeKey());
@@ -446,7 +446,7 @@ public class MoneyPagesCheck {
         d = b.dial(MoneyBench.HOLDINGS_RULES, auction.label);
         was = rules.get(auction);
         check("the law forbidding direct purchases shuts the auction share, and says why", !rules.directPurchasesAllowed() && d.shut() && !d.less() && !d.more()
-                && b.cardWords(MoneyBench.HOLDINGS_RULES).contains("Closed while the law forbids direct purchases."));
+                && b.cardWords(MoneyBench.HOLDINGS_RULES).contains("Direct purchases prohibited by law"));
 
         out.println("--- 3. the commercial bank's rules ---");
         BankRules of = g.getBank().rules();
@@ -482,7 +482,7 @@ public class MoneyPagesCheck {
         boolean priced = fx.hasRate(ForeignAccounts.GOLD) && fx.getMoneyUsd(ForeignAccounts.GOLD) > 0;
         List<String> chips = b.chips(MoneyBench.CURRENCY, null);
         check("gold with no price this month is shut, and says so", !priced && chips.contains("x" + ForeignAccounts.Regime.GOLD.words)
-                && b.cardWords(MoneyBench.CURRENCY).contains("Gold has no price this month, so it cannot be entered."), chips.toString());
+                && b.cardWords(MoneyBench.CURRENCY).contains("Gold unavailable · No price this month"), chips.toString());
         b.chip(MoneyBench.CURRENCY, null, ForeignAccounts.Regime.GOLD.words);
         check("...a press on it stages nothing", b.staged(MoneyBench.regimeKey()) == null);
         day[ForeignAccounts.GOLD] = ounce;
@@ -495,7 +495,7 @@ public class MoneyPagesCheck {
         out.println("--- 3. a rate tied to another's ---");
         check("fixture: the peg ties the rate", market.isTied());
         check("a tied rate has no slider and no step: it says whose rate it is tied to", b.sliders(MoneyBench.RATE) == 0
-                && b.cardWords(MoneyBench.RATE).stream().anyMatch(w -> w.startsWith("No dial: it is tied to")), b.cardWords(MoneyBench.RATE).toString());
+                && b.cardWords(MoneyBench.RATE).stream().anyMatch(w -> w.startsWith("Linked to")), b.cardWords(MoneyBench.RATE).toString());
         boolean auto = market.isAutopilot();
         DebtManager.Aim aim = market.getAim();
         double spread = market.getPegSpread();
@@ -511,7 +511,7 @@ public class MoneyPagesCheck {
             change(() -> market.setAim(a));
             double wants = a == DebtManager.Aim.CURRENCY ? market.currencyRate(gap) : a == DebtManager.Aim.MIX ? market.mixRate(core, gap) : market.ruleRate(core);
             check("fixture: what each aim wants reads differently", a == DebtManager.Aim.INFLATION || !MoneyBench.rate(wants).equals(MoneyBench.rate(market.ruleRate(core))), MoneyBench.rate(wants));
-            check("in a band, aiming at " + a.words.toLowerCase() + ", the rule wants " + MoneyBench.rate(wants), MoneyBench.rate(wants).equals(b.figure("The rule wants")), b.figure("The rule wants"));
+            check("in a band, aiming at " + a.words.toLowerCase() + ", the rule wants " + MoneyBench.rate(wants), MoneyBench.rate(wants).equals(b.figure("Rule rate")), b.figure("Rule rate"));
             double stops = Math.max(DebtManager.MIN_POLICY_RATE, Math.min(DebtManager.MAX_POLICY_RATE, wants));
             check("...and the slider's mark of the rule is there, where the dial stops it", Math.abs(b.ruleMark(MoneyBench.RATE) - stops) < 1e-12, b.ruleMark(MoneyBench.RATE) + " for " + stops);
         }
@@ -541,8 +541,8 @@ public class MoneyPagesCheck {
                 check("...no slider, and no button that sets a rate", b.sliders(MoneyBench.RATE) == 0 && words.stream().noneMatch(w -> w.startsWith("Set the policy rate")), words.toString());
                 if (gold && rules && a == DebtManager.Aim.INFLATION) {
                     check("fixture: the one case gold does not tie", !market.isTied());
-                    check("...says the rule sets its rate, and that a hand would tie it", words.stream().anyMatch(w -> w.startsWith("No dial: the city is on gold"))
-                            && words.stream().anyMatch(w -> w.contains("In your hand gold ties it")), words.toString());
+                    check("...says the rule sets its rate, and that a hand would tie it", words.stream().anyMatch(w -> w.startsWith("Gold · Inflation rule sets the rate"))
+                            && words.stream().anyMatch(w -> w.contains("Manual control restores the gold link")), words.toString());
                     continue;
                 }
                 double was = market.getPegSpread(), gap = fx.currencyGap(), cover = g.getGoldCover();
@@ -550,9 +550,9 @@ public class MoneyPagesCheck {
                 market.setPegSpread(was > 0 ? was - .01 : was + .01);
                 boolean yours = Math.abs((gold ? market.goldRate(gap, cover) : market.tiedRate(gap)) - here) > SAME;
                 market.setPegSpread(was);
-                check("...it is tied, with no figure of a rule's or of a dial's", market.isTied() && words.stream().noneMatch(w -> w.startsWith("THE RULE WANTS") || w.startsWith("THE DIAL STOPS")), words.toString());
-                check("...the spread is said to be " + (yours ? "the player's" : "the rule's") + ", as the model strikes it", words.stream().anyMatch(w -> w.endsWith("the spread is yours.")) == yours
-                        && words.stream().anyMatch(w -> w.contains("it sets the spread")) != yours, words.toString());
+                check("...it is tied, with no figure of a rule's or of a dial's", market.isTied() && words.stream().noneMatch(w -> w.startsWith("RULE RATE") || w.startsWith("RATE LIMIT")), words.toString());
+                check("...the spread is said to be " + (yours ? "the player's" : "the rule's") + ", as the model strikes it", words.stream().anyMatch(w -> w.endsWith("Manual spread")) == yours
+                        && words.stream().anyMatch(w -> w.contains("Automatic spread by ")) != yours, words.toString());
             }
         }
     }
@@ -965,7 +965,7 @@ public class MoneyPagesCheck {
         if (earnsOrPays(centralIncome(city))) return null;
         // A central-bank sheet row identifies the actual Statement; an empty sentence on another screen cannot opt in.
         if (nodes.stream().noneMatch(n -> CentralBankStatements.S_ASSETS.equals(n.getProperties().get("statement.row")))) return null;
-        for (Node n : nodes) if (n instanceof Labeled l && (l.getText().equals("Nothing earned or paid yet.")
+        for (Node n : nodes) if (n instanceof Labeled l && (l.getText().equals("No income or expenses yet")
                 || l.getText().equals("Nothing earned or paid, this month or last."))) {
             // folded(): the sentence's box, inside the summary's column; its parent is the retained profit part.
             Node summary = n.getParent().getParent();
@@ -1249,7 +1249,7 @@ public class MoneyPagesCheck {
             String money = "the central bank's Money" + form;
             b.open(MoneyBench.BOOKS_PAGE);
             if (wide) b.wide();
-            check(money + ": M2 is written as the model's figure is", MoneyBench.money(g.getM2()).equals(b.figure("M2: what the public holds")), b.figure("M2: what the public holds"));
+            check(money + ": M2 is written as the model's figure is", MoneyBench.money(g.getM2()).equals(b.figure("Money supply · M2")), b.figure("Money supply · M2"));
             check(money + ": M0 is written as the model's figure is", MoneyBench.money(cb.m0()).equals(b.figure("M0")), b.figure("M0"));
             check(money + ": its equity is written as the model's figure is", MoneyBench.money(cb.equity()).equals(b.figure("EQUITY")), b.figure("EQUITY"));
             check(money + ": what the households hold on deposit is the model's", MoneyBench.money(g.getHouseholdDeposits()).equals(b.figure("Households' deposits")), b.figure("Households' deposits"));
@@ -1929,8 +1929,8 @@ public class MoneyPagesCheck {
                         && v[3].contains(MoneyBench.pct2(market.getPolicyRate())) && v[3].contains(MoneyBench.rate(g.getExpectedInflation())), v[3]);
                 check("the four figures say inflation, trust, the dial and the real rate" + at + form, words.contains(MoneyBench.rate(px.inflation())) && words.contains(MoneyBench.trust(e.getCredibility()))
                         && words.contains(MoneyBench.pct2(market.getPolicyRate())) && words.contains(MoneyBench.points(g.realPolicyRate())));
-                check("...and every line the Inflation & trust page had stands on the card" + at + form, says(words, "The target it aims for", "Off the target, in points", "What people expect, a year",
-                        "Inflation smoothed over a year", "The real rate", "The real rate against the world's", MoneyBench.rate(e.getSmoothedInflation()),
+                check("...and every line the Inflation & trust page had stands on the card" + at + form, says(words, "Inflation target", "Gap (points)", "Expected annual inflation",
+                        "Smoothed annual inflation", "Real rate", "Real rate vs world", MoneyBench.rate(e.getSmoothedInflation()),
                         MoneyBench.points(g.realRateDifferential())));
             }
             change(() -> px.restore(prices));
@@ -1938,12 +1938,12 @@ public class MoneyPagesCheck {
             if (wide) b.wide();
             List<String> words = b.words();
             String eq = Danger.equity(cb);
-            String eqWords = "equity " + MoneyBench.money(cb.equity()) + (cb.totalAssets() > 0 ? ", " + MoneyBench.share1(cb.equity() / cb.totalAssets()) + " of what it holds" : ", it holds nothing");
-            check("its sheet and its month are three lines: what it holds, what it owes and its month, each the model's" + form, says(words, "It holds", "It owes: M0", "Its month",
+            String eqWords = "Equity " + MoneyBench.money(cb.equity()) + (cb.totalAssets() > 0 ? " · " + MoneyBench.share1(cb.equity() / cb.totalAssets()) + " of assets" : " · No assets");
+            check("its sheet and its month are three lines: what it holds, what it owes and its month, each the model's" + form, says(words, "Assets", "Liabilities · M0", "Net profit",
                     MoneyBench.money(cb.totalAssets()), MoneyBench.money(cb.m0()), MoneyBench.moved(cb.getStruckProfit())), words.toString());
             check("...its equity is at its head, the model's" + form, words.contains(eqWords), eqWords);
-            check("four doors for its other pages: its dials, its books and its history, each with its headline" + form, says(words, "The dials", "Its books", "History", "the rule, the target, the currency",
-                    "its income, its sheet, money", "the rate, prices, trust", CityCalendar.formatShort(g.getMonth())), words.toString());
+            check("four doors for its other pages: its dials, its books and its history, each with its headline" + form, says(words, "The dials", "Its books", "History", "Policy rate",
+                    "Total assets", "Latest month", CityCalendar.formatShort(g.getMonth())), words.toString());
             double[] poor = cb.toSaveArray().clone();
             poor[CURRENCY] += Math.max(0, cb.equity()) + 1000;
             Runnable back = put(cb, poor);
@@ -1958,8 +1958,8 @@ public class MoneyPagesCheck {
             b.open("central/Overview");
             if (wide) b.wide();
             words = b.words();
-            check("the six cells: the rate, the target, how strictly, the term paper, what it lends the city and the currency" + form, says(words, "THE POLICY RATE", "THE TARGET", "HOW STRICTLY", "THE TERM PAPER",
-                    "LENDS THE CITY", "THE CURRENCY", MoneyBench.pct2(market.getPolicyRate()), DebtManager.targetWords(target), market.getStrictness().words, MoneyBench.share(cb.getTargetShare()),
+            check("the six cells: the rate, the target, how strictly, the term paper, what it lends the city and the currency" + form, says(words, "THE POLICY RATE", "INFLATION TARGET", "STRICTNESS", "BOND TARGET",
+                    "ADVANCES", "CURRENCY", MoneyBench.pct2(market.getPolicyRate()), DebtManager.targetWords(target), market.getStrictness().words, MoneyBench.share(cb.getTargetShare()),
                     fx.getRegime().words), words.toString());
             String lends = MoneyBench.money(cb.getAdvancesToTreasury()) + " of " + MoneyBench.money(cb.ceiling());
             check("...it lends the city " + lends + " against its ceiling, " + MoneyBench.months(cb.getAdvancesCeilingMonths()) + " of revenue" + form,
@@ -1975,8 +1975,8 @@ public class MoneyPagesCheck {
             check("...at its ceiling it is red, by Danger.advances" + form, cb.ceilingBound() && MoneyBench.BAD.equals(Danger.advances(cb)) && b.tonesOf(full).contains(MoneyBench.BAD), full);
             change(unlent);
             change(() -> cb.setAdvancesCeilingMonths(months));
-            for (String[] door : new String[][] {{"THE POLICY RATE", MoneyBench.RATE}, {"THE TARGET", MoneyBench.TARGET}, {"HOW STRICTLY", MoneyBench.STRICT}, {"THE TERM PAPER", MoneyBench.HOLDINGS},
-                    {"LENDS THE CITY", MoneyBench.ADVANCES}, {"THE CURRENCY", MoneyBench.CURRENCY}}) {
+            for (String[] door : new String[][] {{"THE POLICY RATE", MoneyBench.RATE}, {"INFLATION TARGET", MoneyBench.TARGET}, {"STRICTNESS", MoneyBench.STRICT}, {"BOND TARGET", MoneyBench.HOLDINGS},
+                    {"ADVANCES", MoneyBench.ADVANCES}, {"CURRENCY", MoneyBench.CURRENCY}}) {
                 b.open("central/Overview");
                 if (wide) b.wide();
                 b.frame.pageButton(door[0]);
@@ -1992,10 +1992,10 @@ public class MoneyPagesCheck {
             if (wide) check("Money is a card of the wide page's own column, and docks nothing", b.docked() == null && words.contains("MONEY"), String.valueOf(b.docked()));
             else check("Money is docked beside the panel, and is no card of the page", MoneyBench.CENTRAL_DOCK.equals(b.docked()) && b.dockedWords().contains("MONEY") && !words.contains("MONEY"), String.valueOf(b.docked()));
             check("...what the public holds, what it has made and the month's M0 moved are the model's" + form, says(money, MoneyBench.money(g.getM2()), MoneyBench.money(cb.m0()), MoneyBench.moved(cb.getM0Moved()),
-                    "WHAT THE PUBLIC HOLDS", "M0 THIS MONTH"), money.toString());
+                    "MONEY SUPPLY · M2", "M0 THIS MONTH"), money.toString());
             check("...M0 made and destroyed are the money statement's own" + form, says(money, "Made", "Destroyed", MoneyBench.moved(t.now(CentralBankStatements.M_MADE)),
                     MoneyBench.moved(t.now(CentralBankStatements.M_DESTROYED)),
-                    "Since founding: printed for the treasury " + MoneyBench.money(cb.getPrintedLifetime()) + ", remitted to it " + MoneyBench.money(cb.getRemittedLifetime()) + "."), money.toString());
+                    "Since founding · Treasury advances " + MoneyBench.money(cb.getPrintedLifetime()) + " · Remitted " + MoneyBench.money(cb.getRemittedLifetime())), money.toString());
             check("...and the Money page itself stays, as the Money part of the central bank's Its books, one page of it" + form, KeptBench.centralPages().contains("Its books") && !KeptBench.centralPages().contains("Money") && b.pages().contains(MoneyBench.BOOKS_PAGE) && b.pages().contains(MoneyBench.STATEMENT));
             if (wide) b.panel();
         }
@@ -2027,14 +2027,14 @@ public class MoneyPagesCheck {
             String[] v = b.dialsVerdict();
             List<String> words = b.words();
             double rule = market.ruleRate(px.ruleInflation());
-            check("the verdict says who holds the dial and the rule's rate as the model has them" + form, v[0].startsWith(market.isAutopilot() ? "The rule holds" : "You hold") && words.contains(v[0])
-                    && v[2].equals(market.isAutopilot() ? "by the rule" : "by hand") && v[3].contains(MoneyBench.rate(rule)) && v[3].contains(MoneyBench.rate(Math.abs(px.inflation()))), v[0] + " | " + v[3]);
+            check("the verdict says who holds the dial and the rule's rate as the model has them" + form, v[0].startsWith(market.isAutopilot() ? "Automatic" : "Manual") && words.contains(v[0])
+                    && v[2].equals(market.isAutopilot() ? "automatic" : "manual") && v[3].contains(MoneyBench.rate(rule)) && v[3].contains(MoneyBench.rate(Math.abs(px.inflation()))), v[0] + " | " + v[3]);
             check("...with every rate in the city on one line under it: the dial's own mark" + form, words.contains("dial " + MoneyBench.pct2(market.getPolicyRate())) && b.dialInView(MoneyBench.VERDICT), words.toString());
             // The market's path: where it expects the dial, as Finances' card said it.
             List<String> path = wide ? b.cardWords(MoneyBench.EXPECT) : b.dockedWords();
             if (wide) check("the market's path is a card of the wide page's own column, and docks nothing", b.docked() == null && !path.isEmpty(), String.valueOf(b.docked()));
-            else check("the market's path is docked beside the panel, and is no card of the page", MoneyBench.DIALS_DOCK.equals(b.docked()) && !words.contains("WHAT THE MARKET EXPECTS OF THE DIAL"), String.valueOf(b.docked()));
-            check("...the dial today, in a year, in five and where it settles are the model's, the rule's rate and what that says" + form, says(path, "WHAT THE MARKET EXPECTS OF THE DIAL", MoneyBench.pct2(market.getPolicyRate()),
+            else check("the market's path is docked beside the panel, and is no card of the page", MoneyBench.DIALS_DOCK.equals(b.docked()) && !words.contains("EXPECTED POLICY RATE"), String.valueOf(b.docked()));
+            check("...the dial today, in a year, in five and where it settles are the model's, the rule's rate and what that says" + form, says(path, "EXPECTED POLICY RATE", MoneyBench.pct2(market.getPolicyRate()),
                     MoneyBench.pct2(market.expectedDialIn(12)), MoneyBench.pct2(market.expectedDialIn(60)), MoneyBench.pct2(market.settledDial()), MoneyBench.pct2(market.ruleNow()),
                     MoneyBench.expectWords(market, g.getCredibility())), path.toString());
             check("the regime is the model's: the five ways, the one in force lit" + form, b.chips(MoneyBench.CURRENCY, null).contains("*" + now.words) && b.chips(MoneyBench.CURRENCY, null).size() == ForeignAccounts.Regime.values().length,
@@ -2058,7 +2058,7 @@ public class MoneyPagesCheck {
 
         // Currency reform: a row with its confirm and a preview struck by Game.afterReform().
         b.open(MoneyBench.DIALS);
-        check("fixture: before prices have risen tenfold the reform says it is not yet", !g.canReformCurrency() && b.cardWords(MoneyBench.REFORM).stream().anyMatch(w -> w.startsWith("Not yet:")),
+        check("fixture: before prices have risen tenfold the reform says it is not yet", !g.canReformCurrency() && b.cardWords(MoneyBench.REFORM).stream().anyMatch(w -> w.equals("Locked until 10× founding prices")),
                 b.cardWords(MoneyBench.REFORM).toString());
         double[] risen = prices.clone();
         int seen = (int) Math.round(prices[MONTHS_SEEN]);
@@ -2075,7 +2075,7 @@ public class MoneyPagesCheck {
                 b.open(MoneyBench.DIALS);
                 if (wide) b.wide();
                 b.dropStaged();
-                check("with none picked the row asks which, and nothing is struck" + form, b.cardWords(MoneyBench.REFORM).stream().anyMatch(w -> w.startsWith("Pick how many of today's")), b.cardWords(MoneyBench.REFORM).toString());
+                check("with none picked the row asks which, and nothing is struck" + form, b.cardWords(MoneyBench.REFORM).stream().anyMatch(w -> w.equals("Old units per new unit")), b.cardWords(MoneyBench.REFORM).toString());
                 b.chip(MoneyBench.REFORM, null, MoneyBench.factor(f));
                 List<String> row = b.cardWords(MoneyBench.REFORM);
                 String at = " at " + MoneyBench.factor(f) + form;
@@ -2189,8 +2189,8 @@ public class MoneyPagesCheck {
         check("the Picture is on show, with its jump chips and its three parts, and no statement row" + form, !b.statementView() && words.containsAll(MoneyBench.CB_PICTURE_JUMPS)
                 && words.contains("ITS PROFIT") && words.contains("ITS SHEET") && words.contains("MONEY MADE AND DESTROYED") && b.rowIds().isEmpty(), words.toString());
         // The ratios are the old pages' own; in the panel a ratio of nothing is left out, as it was.
-        Object[][] ratios = {{"Return on its assets", cb.getStruckProfit()}, {"Equity, of its assets", cb.equity()}, {"Made, of the M0 it opened with", cb.getIssued()},
-            {"Destroyed, of the M0 it opened with", cb.getRetired()}, {"M0 moved by", cb.getM0Moved()}, {"Reserves, of M0", cb.getReserves()}};
+        Object[][] ratios = {{"Return on assets", cb.getStruckProfit()}, {"Equity / assets", cb.equity()}, {"Created / opening M0", cb.getIssued()},
+            {"Retired / opening M0", cb.getRetired()}, {"Net money creation", cb.getM0Moved()}, {"Reserves / M0", cb.getReserves()}};
         String missing = "";
         for (Object[] r : ratios) {
             boolean there = wide || !Money.nothing((double) r[1]);
@@ -2199,8 +2199,8 @@ public class MoneyPagesCheck {
         check("the old pages' ratios are on the Picture, each of what the model holds" + form, missing.isEmpty(), missing);
         check("the money's cards are on the Picture: M0 in its parts, M2 against M0, what the public holds, since founding" + form, words.contains("M0 IN ITS PARTS") && words.contains("M2 AGAINST M0")
                 && words.contains("WHAT THE PUBLIC HOLDS - M2") && words.contains("SINCE FOUNDING"), words.toString());
-        check("...with M2 and M0 as the model has them" + form, MoneyBench.money(g.getM2()).equals(b.figure("M2: what the public holds")) && MoneyBench.money(cb.m0()).equals(b.figure("M0")),
-                b.figure("M2: what the public holds") + " " + b.figure("M0"));
+        check("...with M2 and M0 as the model has them" + form, MoneyBench.money(g.getM2()).equals(b.figure("Money supply · M2")) && MoneyBench.money(cb.m0()).equals(b.figure("M0")),
+                b.figure("Money supply · M2") + " " + b.figure("M0"));
     }
 
     /** The Statement: the three statements, each row the statement keeps drawn with today's figure, each against its comparison, and the lines at nothing. */

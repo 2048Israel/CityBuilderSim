@@ -1023,7 +1023,7 @@ final class BankScreen {
     /** The overview's sentence under the stance, the same swap. */
     String statusNow(Bank bank) {
         return bankNotOpenYet(bank)
-                ? "The central bank can fund loans until the bank opens."
+                ? "Central bank lending available"
                 : bank.status();
     }
 
@@ -1154,8 +1154,8 @@ final class BankScreen {
         if (bank.getBranches() <= 0 && ui.game.getBankBranchesStanding() > 0) {
             // PT1: a founded city's bank stands before its first month opens it; nothing to build.
             act(out, "not open", Icons.BANK, Palette.TEXT_MUTED, NOT_OPEN, this::openOverview, () -> actionCard(Icons.BANK, Palette.TEXT_MUTED, NOT_OPEN,
-                    "Awaiting shareholder capital",
-                    "The central bank can lend interest-free until opening. Borrowers pay commercial rates. Deposits can fund loans after opening.",
+                    null,
+                    "Shareholders provide capital at opening. Until then the central bank can lend interest-free. Borrowers pay commercial rates.",
                     null));
         } else if (bank.getBranches() <= 0) {
             act(out, "no bank", Icons.BANK, Palette.BAD, NO_BANK, this::openOverview, () -> {
@@ -1216,6 +1216,7 @@ final class BankScreen {
         HBox head = Kept.row(Palette.GAP, iconSquare(svg, tone, 28, 15), t);
         head.setAlignment(Pos.CENTER_LEFT);
         VBox c = Kept.column(8, head);
+        if (line == null && whole != null) head.getChildren().add(infoButton(whole, true));
         if (line != null) c.getChildren().add(noteLine(line, whole, 1100));
         if (act != null) c.getChildren().add(act);
         c.setMaxWidth(Double.MAX_VALUE);
