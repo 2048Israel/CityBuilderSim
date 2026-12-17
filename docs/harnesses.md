@@ -3651,7 +3651,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L1349 today's five names are doors: Operations lands on The month, Income, Balance sheet and Cash & debt on The books at their statement, Investors on itself (
   - L1351 the investors' status line is drawn once, on Investors, and on no other page (
   - L1352 the head says who it is: its name, its family, \"as on Build\" under a swatch, and the Build door
-  - L1353 the four figures are KEPT, MARGIN, CASH and OWES, in the model's words, and RUNNING AT is not among them
+  - L1353 the four figures are NET INCOME, MARGIN, CASH and DEBT, in the model's words, and RUNNING AT is not among them
   - L1354 The month has the six gates as tiles, the binding one marked, a row for each building it owns, in order
   - L1355 The books draws its Picture - the money, what it owns, the cash - and a door lands the scroll on its card
   - L1369 ...and on the statements, in the panel and wide (
@@ -3661,7 +3661,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L1391 no pill holds a dash and nothing else
   - L1392 what a business owns, line by line, is its total assets
   - L1393 fixture: a business with a plant and a building to draw the month on (
-  - L1403 a figure is a door: KEPT opens The books at Income
+  - L1403 a figure is a door: NET INCOME opens The books at Income
   - L1405 ...CASH at Cash & debt
   - L1407 fixture: a plant whose other five gates are all open enough to let the road be the least (
   - L1418 fixture: with the road let down below every other gate the roads bind, and their tile alone is lit
@@ -37341,7 +37341,7 @@ _(no printed sections or labelled assertions found)_
   - L515 general care: the head's ring is the served share the model gives (
   - L519 general care: its fee is the model's (Healthcare.feeNow(GENERAL),
   - L523 childcare: the head's companions are the model's: INFANT DEATHS Healthcare.mortalityFactor(BABY), BIRTHS Healthcare.birthFactor(), A PLACE'S FEE Healthcare.f...
-  - L528 senior care: the head's companions are the model's: SENIOR DEATHS Healthcare.mortalityFactor(SENIOR), HOMES' DRAW Migration.seniorCarePull()
+  - L528 senior care: the head's companions are the model's: SENIOR DEATHS Healthcare.mortalityFactor(SENIOR), MIGRATION · HOUSING EFFECT Migration.seniorCarePull()
   - L533 death care: the head's big figure is the ground (
   - L540 overview: the head's LEAST SERVED companion holds the served share of the least served care (
   - L542 ...and it is first on the page, above the sick rate's bar
@@ -37685,7 +37685,7 @@ _(no printed sections or labelled assertions found)_
   - L3289 dock: ...and on \"Every number\" too the books are in one frame, no scrolling (REV-HHS1 6: the half switched to, not the flow alone)
   - L3293 dock: ...the statement's two columns: no words over words, none cut, none past the dock's sides, none under
   - L3309 dock: the four tiles include the paid help once and value all holdings less both debts
-  - L3313 dock: Food, What they have and Cards show the sale, holdings and credit, leaving the ledger on Every number
+  - L3313 dock: Food, Assets and Cards show the sale, holdings and credit, leaving the ledger on Every number
   - L3321 dock: one band for all fees and no more than two steps
   - L3336 dock: the basket is the basket: \"
   - L3338 dock: \"

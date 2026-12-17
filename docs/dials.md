@@ -2,7 +2,7 @@
 
 Generated 2026-12-17 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**9,591 constants in 879 files.**
+**9,589 constants in 879 files.**
 
 ## model (3798 constants)
 
@@ -5626,7 +5626,7 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 77 | `WoodProducts.PAPER_MILL` | `137` | The Paper Mill's (0.7.140): 5,500 t of paper a month from 5,775 t of pulp and 850,000 litres of fuel oil. |
 | 80 | `WoodProducts.PELLET_MILL` | `138` | The Wood Pellet Mill's (0.7.140): 6,000 t of pellets a month from 13,200 m3 of residues. |
 
-## interface (2190 constants)
+## interface (2188 constants)
 
 ### AlertRow.java ([map](map/AlertRow.md))
 
@@ -5962,7 +5962,7 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 25 | `ChainPane.AFTER_LOAD` | `"Who sold to whom is drawn once a month has run."` |  |
+| 25 | `ChainPane.AFTER_LOAD` | `"Trade links available after month end"` |  |
 
 ### ChartBench.java ([map](map/ChartBench.md))
 
@@ -6023,14 +6023,14 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 38 | `EconomyPage.FRAME_CHROME` | `112` | How much of the stage the fixed frame takes above the wide page's scroller - its head and its row of chips, and their gaps - until the frame is laid out and its own height is read. |
 | 41 | `EconomyPage.HERO_FIGURES_PANEL` | `220, HERO_FIGURES_WIDE = 560` | How wide the hero's four small figures are beside the year: the panel's two and two, and the wide page's four across. |
 | 44 | `EconomyPage.CHART_WIDE` | `880` | The wide chart's width, as Government's Output drew it (the panel draws no chart: its line opens this page wide). |
-| 47 | `EconomyPage.ECONOMY_INFO` | `"What the city makes and who buys it: this month's output as the four things that buy i...` | The page's (i). |
-| 53 | `EconomyPage.LAYERS_INFO` | `"What GDP is made of over the years, as City History draws it in layers: " + "consumpti...` | The layers caption's (i). |
-| 59 | `EconomyPage.STOCK_INFO` | `"Stock built up is output that has been made and not yet sold, so it counts " + "the mo...` | P34: stock built up. |
-| 63 | `EconomyPage.GOVERNMENT_INFO` | `"Services with no market price, valued at cost: the utilities' staff, " + "care, the sc...` | P35, rewritten (B5): what G is, as the model counts it. |
-| 68 | `EconomyPage.TRADE_INFO` | `"What was sold abroad against what was bought: exports are every sector's; imports are ...` | Net exports: the sum behind the tile (the three imports' lines are the model's, their total is not). |
-| 73 | `EconomyPage.MOM_INFO` | `"Month-on-month annualised is one month multiplied up - compounded, so a city " + "grow...` | P37, on the month on month. |
-| 78 | `EconomyPage.YOY_INFO` | `"This month's output against the same month a year ago, in today's money - " + "nominal...` | P36's point, on the month a year ago: nominal, where the header's tile is real. |
-| 83 | `EconomyPage.BUILDING_WHY` | `"construction counts in the month it is put up, so a town still building shows it here"` | Why construction is most of the month, under its alarm. |
+| 47 | `EconomyPage.ECONOMY_INFO` | `"GDP = consumption + investment + government services + net exports"` | The page's (i). |
+| 50 | `EconomyPage.LAYERS_INFO` | `"Rolling annual GDP at founding prices.Layers show consumption, investment and governme...` | The layers caption's (i). |
+| 53 | `EconomyPage.STOCK_INFO` | `"Unsold production counts as investment when produced."` | P34: stock built up. |
+| 56 | `EconomyPage.GOVERNMENT_INFO` | `"Public services without market prices count at cost."` | P35, rewritten (B5): what G is, as the model counts it. |
+| 59 | `EconomyPage.TRADE_INFO` | `"Exports minus imports, excluding imports for the bank.Banking output is outside GDP."` | Net exports: the sum behind the tile (the three imports' lines are the model's, their total is not). |
+| 62 | `EconomyPage.MOM_INFO` | `"Monthly growth compounded for a year.A 2% monthly gain gives 27% annually."` | P37, on the month on month. |
+| 65 | `EconomyPage.YOY_INFO` | `"Change from the same month last year, including price changes."` | P36's point, on the month a year ago: nominal, where the header's tile is real. |
+| 68 | `EconomyPage.BUILDING_WHY` | `"Construction counts when built."` | Why construction is most of the month, under its alarm. |
 
 ### EdgeBench.java ([map](map/EdgeBench.md))
 
@@ -6424,24 +6424,24 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1297 | `GovernmentScreen.NOT_CASH_CUSTODY_INFO` | `"Cancelling unclaimed city debt has no cash effect."` | ...and the bridge's step for it. |
 | 1300 | `GovernmentScreen.NOT_CASH_UPLIFT_INFO` | `"Indexation changes interest expense before principal is paid."` | The not-cash uplift step's tooltip (CD5): the indexation of the linked bonds, charged to the budget and paid in the bond's last month. |
 | 1303 | `GovernmentScreen.RETIRED_GAIN_INFO` | `"A repurchase below book value creates a gain.A higher price creates a loss."` | The gain (loss) on debt retired: the line under the budget's operating lines, and what is in the balance. |
-| 1558 | `GovernmentScreen.ECONOMY_INFO` | `"Ratios use 12 months of revenue and spending when available.Early budgets and staff pa...` | P8: why a month against a year. |
-| 1561 | `GovernmentScreen.NO_YEAR` | `"No GDP yet"` | P7: no month of output yet. |
-| 1648 | `GovernmentScreen.LIST_COLUMNS` | `{ 100, 60, 70 }` | The column heads' widths: a month, of the budget, of GDP. |
-| 1651 | `GovernmentScreen.TAX_COLUMNS` | `{ 100, 60, 70, 86 }` | ...and Revenue's, with a tax's rate after its share of GDP (UX20, mockup 10). |
-| 1654 | `GovernmentScreen.LIST_DOOR` | `96` | ...and the door's at the end of a row: "set it ›", "Land office ›". |
-| 1779 | `GovernmentScreen.DIVIDEND_RATE_WORDS` | `"per holder"` | What the dividend tax's rate cell says: it has no rate of its own, each holder's being their wage rate less the company's profit tax (TaxPolicy.dividendTaxRate()). |
-| 2022 | `GovernmentScreen.FUND_INFO` | `String.format("The withdrawal dial's share of everything the city's fund holds, a " + "...` | P20: the fund's transfer. |
-| 2361 | `GovernmentScreen.CLAIMS_INFO` | `"Capital gains tax is assessed on sale.Only cash collected counts as revenue.Unclaimed ...` | What the claims fold says of itself. |
-| 2479 | `GovernmentScreen.PRINCIPAL_INFO` | `"Principal repayments reduce debt and cash equally.Only interest counts as an expense."` | P27: principal is not spending. |
-| 2482 | `GovernmentScreen.TERM_INFO` | `"Monthly coupon.Principal is due at maturity."` | P28: term loans. |
-| 2485 | `GovernmentScreen.SERIAL_INFO` | `"Annual principal payments lower future interest."` | P29: serial bonds. |
-| 2488 | `GovernmentScreen.FLOATING_INFO` | `"The coupon resets monthly to the policy rate plus a fixed margin."` | Floating-rate notes (CD5, spec-city-debt.md 2.4). |
-| 2491 | `GovernmentScreen.LINKED_INFO` | `"Coupons use inflation-adjusted principal.Redemption cannot fall below face value."` | Inflation-linked bonds (CD5, spec-city-debt.md 2.5). |
-| 2494 | `GovernmentScreen.NOTES_INFO` | `"Bills pay no coupon.The discount accrues as interest until maturity."` | P31: notes. |
-| 2497 | `GovernmentScreen.COUPON_INFO` | `"Cash coupons can differ from current obligations just after loading or issuing or reti...` | P30: the coupon and the budget disagreeing. |
-| 2673 | `GovernmentScreen.BOTH_DEFICIT_INFO` | `"Fees cover part of healthcare and education costs."` | P32, as it is true: both cost the city more than they charge. |
-| 2676 | `GovernmentScreen.NOT_BOTH_INFO` | `"Founding services can collect fees at no cost to the city."` | ...and when one does not (B16: fees with no bill). |
-| 2715 | `GovernmentScreen.PENSIONS_INFO` | `"Current contributions pay current pensions.A shortfall is flagged when the budget also...` | P33: pay-as-you-go. |
+| 1556 | `GovernmentScreen.ECONOMY_INFO` | `"Ratios use 12 months of revenue and spending when available.Early budgets and staff pa...` | P8: why a month against a year. |
+| 1559 | `GovernmentScreen.NO_YEAR` | `"No GDP yet"` | P7: no month of output yet. |
+| 1646 | `GovernmentScreen.LIST_COLUMNS` | `{ 100, 60, 70 }` | The column heads' widths: a month, of the budget, of GDP. |
+| 1649 | `GovernmentScreen.TAX_COLUMNS` | `{ 100, 60, 70, 86 }` | ...and Revenue's, with a tax's rate after its share of GDP (UX20, mockup 10). |
+| 1652 | `GovernmentScreen.LIST_DOOR` | `96` | ...and the door's at the end of a row: "set it ›", "Land office ›". |
+| 1777 | `GovernmentScreen.DIVIDEND_RATE_WORDS` | `"per holder"` | What the dividend tax's rate cell says: it has no rate of its own, each holder's being their wage rate less the company's profit tax (TaxPolicy.dividendTaxRate()). |
+| 2013 | `GovernmentScreen.FUND_INFO` | `String.format("Monthly withdrawal from fund assets.Default %.0f%% annually, paid from c...` | P20: the fund's transfer. |
+| 2332 | `GovernmentScreen.CLAIMS_INFO` | `"Capital gains tax is assessed on sale.Only cash collected counts as revenue.Unclaimed ...` | What the claims fold says of itself. |
+| 2450 | `GovernmentScreen.PRINCIPAL_INFO` | `"Principal repayments reduce debt and cash equally.Only interest counts as an expense."` | P27: principal is not spending. |
+| 2453 | `GovernmentScreen.TERM_INFO` | `"Monthly coupon.Principal is due at maturity."` | P28: term loans. |
+| 2456 | `GovernmentScreen.SERIAL_INFO` | `"Annual principal payments lower future interest."` | P29: serial bonds. |
+| 2459 | `GovernmentScreen.FLOATING_INFO` | `"The coupon resets monthly to the policy rate plus a fixed margin."` | Floating-rate notes (CD5, spec-city-debt.md 2.4). |
+| 2462 | `GovernmentScreen.LINKED_INFO` | `"Coupons use inflation-adjusted principal.Redemption cannot fall below face value."` | Inflation-linked bonds (CD5, spec-city-debt.md 2.5). |
+| 2465 | `GovernmentScreen.NOTES_INFO` | `"Bills pay no coupon.The discount accrues as interest until maturity."` | P31: notes. |
+| 2468 | `GovernmentScreen.COUPON_INFO` | `"Cash coupons can differ from current obligations just after loading or issuing or reti...` | P30: the coupon and the budget disagreeing. |
+| 2644 | `GovernmentScreen.BOTH_DEFICIT_INFO` | `"Fees cover part of healthcare and education costs."` | P32, as it is true: both cost the city more than they charge. |
+| 2647 | `GovernmentScreen.NOT_BOTH_INFO` | `"Founding services can collect fees at no cost to the city."` | ...and when one does not (B16: fees with no bill). |
+| 2686 | `GovernmentScreen.PENSIONS_INFO` | `"Current contributions pay current pensions.A shortfall is flagged when the budget also...` | P33: pay-as-you-go. |
 
 ### HeadlineTile.java ([map](map/HeadlineTile.md))
 
@@ -7137,24 +7137,24 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 55 | `MoneyBench.RATE` | `CentralDials.RATE, TARGET = CentralDials.TARGET, STRICT = CentralDials.STRICT, HOLDINGS...` | The dials' cards, by the key a door names. |
 | 59 | `MoneyBench.BAD` | `Palette.BAD, WARN = Palette.WARN, GOOD = Palette.GOOD, NONE = Danger.NONE` | The colours of danger, and of none. |
 | 62 | `MoneyBench.DIALS` | `"central/" + CentralBankScreen.DIALS, HOLDS = "central/" + CentralBankScreen.HOLDINGS, ...` | The pages of the dials, of nothing held, its books (the Picture; STATEMENT is the same page in the Statement view) and its history. |
-| 518 | `MoneyBench.BOOKS` | `BankScreen.BOOKS, PROFIT_PART = BankScreen.PROFIT_PART, SHEET_PART = BankScreen.SHEET_P...` | Its books' three parts as the jump chips land on them, and the page's own name. |
-| 521 | `MoneyBench.BOOKS_DOCK` | `BankScreen.BOOKS_DOCK` | The dock Its books' Picture docks its cards under. |
-| 524 | `MoneyBench.PICTURE_JUMPS` | `List.of(BankScreen.PICTURE_JUMPS), STATEMENT_JUMPS = List.of(BankScreen.STATEMENT_JUMPS)` | The words of the jump chips over the Picture and over the Statement, and the heads of the two statements' comparison column. |
-| 525 | `MoneyBench.LAST_MONTH` | `BankScreen.LAST_MONTH, A_YEAR_AGO = BankScreen.A_YEAR_AGO` |  |
-| 528 | `MoneyBench.NIL_INCOME` | `BankScreen.NIL_INCOME, NIL_SHEET = BankScreen.NIL_SHEET` | The keys of the two statements' "lines at nothing". |
-| 531 | `MoneyBench.AT_NOTHING` | `StatementView.AT_NOTHING` | How faint a line at nothing is drawn when it is shown: the model's own constant for it, StatementView's. |
-| 720 | `MoneyBench.CB_PROFIT_PART` | `CentralBankScreen.PROFIT_PART, CB_SHEET_PART = CentralBankScreen.SHEET_PART, CB_MONEY_P...` | Its books' three parts as the jump chips land on them, the words of the chips over the Picture and over the Statement, and the keys of the three "lines at nothing". |
-| 721 | `MoneyBench.CB_PICTURE_JUMPS` | `List.of(CentralBankScreen.PICTURE_JUMPS), CB_STATEMENT_JUMPS = List.of(CentralBankScree...` |  |
-| 722 | `MoneyBench.CB_NILS` | `List.of(CentralBankScreen.NIL_INCOME, CentralBankScreen.NIL_SHEET, CentralBankScreen.NI...` |  |
-| 780 | `MoneyBench.PLACES` | `List.of(BankScreen.PLACES)` | The switch's three places, in its order, and the dock the bond market shows a bond's book under. |
-| 781 | `MoneyBench.COMMERCIAL` | `BankScreen.COMMERCIAL, CENTRAL = BankScreen.CENTRAL, BONDS = BankScreen.BONDS, BOND_DOC...` |  |
-| 853 | `MoneyBench.BORROWERS_LISTED` | `BankScreen.BORROWERS_LISTED` | The most borrowers the panel lists one by one, and how a leverage reads in a row. |
-| 854 | `MoneyBench.OVERVIEW_DOCK` | `BankScreen.OVERVIEW_DOCK, LENDING_DOCK = BankScreen.LENDING_DOCK, CREDIT_TITLE = BankSc...` |  |
-| 1158 | `MoneyBench.RATE_CARD` | `TradeScreen.RATE_CARD, FLOOR_DOCK = TradeScreen.FLOOR_DOCK, TRADE_DOCK = TradeScreen.OV...` | Trade's cards and docks, as the vault page and the Overview key them. |
-| 1169 | `MoneyBench.RIVER_IN` | `List.of("Sold abroad", "Income from abroad, net", "Capital in", "The month's deficit"),...` | The bands the river can have, and what is wrong with it drawn in the panel with every one of them, all but the first two px tall. |
-| 1374 | `MoneyBench.SOME_HOMES` | `BankScreen.SOME_HOMES` | Lending's least count of homes a line says (BankScreen.SOME_HOMES). |
-| 1381 | `MoneyBench.EXCHANGE` | `TradeScreen.EXCHANGE_CARD, COVER = TradeScreen.COVER, LEAVE = TradeScreen.LEAVE, DEBT =...` |  |
-| 1390 | `MoneyBench.INFLATION_CARD` | `CentralBankScreen.INFLATION_CARD, CENTRAL_DOCK = CentralBankScreen.OVERVIEW_DOCK, DIALS...` | The Overview's card of inflation and trust (a door lands on it), the dock the Overview and the dials dock under, and the dials' verdict, market's path and reform row. |
+| 532 | `MoneyBench.BOOKS` | `BankScreen.BOOKS, PROFIT_PART = BankScreen.PROFIT_PART, SHEET_PART = BankScreen.SHEET_P...` | Its books' three parts as the jump chips land on them, and the page's own name. |
+| 535 | `MoneyBench.BOOKS_DOCK` | `BankScreen.BOOKS_DOCK` | The dock Its books' Picture docks its cards under. |
+| 538 | `MoneyBench.PICTURE_JUMPS` | `List.of(BankScreen.PICTURE_JUMPS), STATEMENT_JUMPS = List.of(BankScreen.STATEMENT_JUMPS)` | The words of the jump chips over the Picture and over the Statement, and the heads of the two statements' comparison column. |
+| 539 | `MoneyBench.LAST_MONTH` | `BankScreen.LAST_MONTH, A_YEAR_AGO = BankScreen.A_YEAR_AGO` |  |
+| 542 | `MoneyBench.NIL_INCOME` | `BankScreen.NIL_INCOME, NIL_SHEET = BankScreen.NIL_SHEET` | The keys of the two statements' "lines at nothing". |
+| 545 | `MoneyBench.AT_NOTHING` | `StatementView.AT_NOTHING` | How faint a line at nothing is drawn when it is shown: the model's own constant for it, StatementView's. |
+| 734 | `MoneyBench.CB_PROFIT_PART` | `CentralBankScreen.PROFIT_PART, CB_SHEET_PART = CentralBankScreen.SHEET_PART, CB_MONEY_P...` | Its books' three parts as the jump chips land on them, the words of the chips over the Picture and over the Statement, and the keys of the three "lines at nothing". |
+| 735 | `MoneyBench.CB_PICTURE_JUMPS` | `List.of(CentralBankScreen.PICTURE_JUMPS), CB_STATEMENT_JUMPS = List.of(CentralBankScree...` |  |
+| 736 | `MoneyBench.CB_NILS` | `List.of(CentralBankScreen.NIL_INCOME, CentralBankScreen.NIL_SHEET, CentralBankScreen.NI...` |  |
+| 794 | `MoneyBench.PLACES` | `List.of(BankScreen.PLACES)` | The switch's three places, in its order, and the dock the bond market shows a bond's book under. |
+| 795 | `MoneyBench.COMMERCIAL` | `BankScreen.COMMERCIAL, CENTRAL = BankScreen.CENTRAL, BONDS = BankScreen.BONDS, BOND_DOC...` |  |
+| 867 | `MoneyBench.BORROWERS_LISTED` | `BankScreen.BORROWERS_LISTED` | The most borrowers the panel lists one by one, and how a leverage reads in a row. |
+| 868 | `MoneyBench.OVERVIEW_DOCK` | `BankScreen.OVERVIEW_DOCK, LENDING_DOCK = BankScreen.LENDING_DOCK, CREDIT_TITLE = BankSc...` |  |
+| 1172 | `MoneyBench.RATE_CARD` | `TradeScreen.RATE_CARD, FLOOR_DOCK = TradeScreen.FLOOR_DOCK, TRADE_DOCK = TradeScreen.OV...` | Trade's cards and docks, as the vault page and the Overview key them. |
+| 1183 | `MoneyBench.RIVER_IN` | `List.of("Sold abroad", "Income from abroad, net", "Capital in", "The month's deficit"),...` | The bands the river can have, and what is wrong with it drawn in the panel with every one of them, all but the first two px tall. |
+| 1388 | `MoneyBench.SOME_HOMES` | `BankScreen.SOME_HOMES` | Lending's least count of homes a line says (BankScreen.SOME_HOMES). |
+| 1395 | `MoneyBench.EXCHANGE` | `TradeScreen.EXCHANGE_CARD, COVER = TradeScreen.COVER, LEAVE = TradeScreen.LEAVE, DEBT =...` |  |
+| 1404 | `MoneyBench.INFLATION_CARD` | `CentralBankScreen.INFLATION_CARD, CENTRAL_DOCK = CentralBankScreen.OVERVIEW_DOCK, DIALS...` | The Overview's card of inflation and trust (a door lands on it), the dock the Overview and the dials dock under, and the dials' verdict, market's path and reform row. |
 
 ### NeedsBar.java ([map](map/NeedsBar.md))
 
@@ -7356,19 +7356,19 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.Dials` - every `static final` 
 |---:|---|---|---|
 | 90 | `PartnersPage.FIRST_ROWS` | `12` | How many rows the table shows before "+ N more nations". |
 | 93 | `PartnersPage.GOOD_CHIPS` | `5, LIST_ROWS = 6, GOODS_SHOWN = 10` | How many goods get a chip of their own before "every good", and how many buyers or sellers a list names. |
-| 127 | `PartnersPage.NONE_INFO` | `"This city's world has no nations in it: it was founded without the world file, so it t...` |  |
-| 373 | `PartnersPage.NEXT_INFO` | `"Sell more of a good and the best buyers abroad each net a little less for the next one...` |  |
-| 378 | `PartnersPage.SELL_INFO` | `"The buyers that took what the city sold last month.The city sells where the next unit ...` |  |
-| 382 | `PartnersPage.BUY_INFO` | `"The nations that sold what the city bought last month, cheapest landed cost first: the...` |  |
-| 385 | `PartnersPage.BAND_INFO` | `"The floor is what the world would net the city for the next unit at the volume it sold...` |  |
-| 389 | `PartnersPage.MOVES_INFO` | `"Three things take from what the next unit nets.The city's own selling pushes the neare...` |  |
-| 789 | `PartnersPage.STRIP_INFO` | `"The five nations the city traded most with in the month last counted, sold and bought ...` |  |
-| 909 | `PartnersPage.FIGURES_INFO` | `"The nation's own measures for this year, from the world file the game was built on: it...` |  |
-| 917 | `PartnersPage.OURS_NOT_THE_ACCOUNTS` | `"This month's are the goods just traded; Trade's sold and bought abroad are the " + "mo...` | The line that says the partners' month is not Trade's sold and bought abroad (TPF1): those are the balance of payments' month, the month before this one, with the services no nation is named for (F... |
-| 933 | `PartnersPage.LAND_INFO` | `"Land is bought from the nation it lies in, at that nation's land price, in its money.T...` |  |
-| 936 | `PartnersPage.BESIDE_INFO` | `"For comparison only: the city's GDP converted to real 2015 US$, the unit the nations' ...` |  |
-| 984 | `PartnersPage.NO_FIGURE` | `"-", NO_DOLLARS = "US$-", NO_GROWTH = "- real", NO_PRICES = "- prices"` | What NationsMap writes for a figure the world file does not have: alone, in US$, and as each half of the year's growth and prices. |
-| 1289 | `PartnersPage.CurveChart.HEIGHT` | `250, LEFT = 74, RIGHT = 18, TOP = 22, BOTTOM = 44` |  |
+| 127 | `PartnersPage.NONE_INFO` | `"This city started without national data.Trade uses world prices for each good."` |  |
+| 371 | `PartnersPage.NEXT_INFO` | `"More exports lower the net price and attract new buyers.The dashed line includes world...` |  |
+| 373 | `PartnersPage.SELL_INFO` | `"Buyers offer the same net price for the next unit after freight.More distant buyers en...` |  |
+| 375 | `PartnersPage.BUY_INFO` | `"Landed cost includes the producer price and freight.Suppliers charge the same marginal...` |  |
+| 377 | `PartnersPage.BAND_INFO` | `"Last month's volumes set the export floor and import ceiling after freight and world p...` |  |
+| 379 | `PartnersPage.MOVES_INFO` | `"Prices fall as buyers take more.Net exports lower world prices by January.Net imports ...` |  |
+| 770 | `PartnersPage.STRIP_INFO` | `"Top five partners by total exports and imports last month."` |  |
+| 889 | `PartnersPage.FIGURES_INFO` | `"World rankings for output, population and output per person.Unmarked figures are publi...` |  |
+| 895 | `PartnersPage.OURS_NOT_THE_ACCOUNTS` | `"Partner figures cover this month's goods.The balance of payments covers the previous m...` | The line that says the partners' month is not Trade's sold and bought abroad (TPF1): those are the balance of payments' month, the month before this one, with the services no nation is named for (F... |
+| 908 | `PartnersPage.LAND_INFO` | `"Land purchases use the seller's price and currency.The factor compares prices with Can...` |  |
+| 910 | `PartnersPage.BESIDE_INFO` | `"Annual GDP in real 2015 US$ for comparison only.This conversion has no economic effect."` |  |
+| 957 | `PartnersPage.NO_FIGURE` | `"-", NO_DOLLARS = "US$-", NO_GROWTH = "- real", NO_PRICES = "- prices"` | What NationsMap writes for a figure the world file does not have: alone, in US$, and as each half of the year's growth and prices. |
+| 1262 | `PartnersPage.CurveChart.HEIGHT` | `250, LEFT = 74, RIGHT = 18, TOP = 22, BOTTOM = 44` |  |
 
 ### PeopleScreen.java ([map](map/PeopleScreen.md))
 
@@ -7384,92 +7384,92 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 556 | `PeopleScreen.SHAPES_NAMED` | `6` | How many shapes of household the households' chips name before "+n more". |
 | 559 | `PeopleScreen.HOMES_FOLD` | `"today-homes"` | The fold of Wide's households card that "every shape, wide" opens. |
 | 562 | `PeopleScreen.HEAD_COUNT` | `"people.head.count"` | The key in the head's properties that marks the headcount's label, for the count-up. |
-| 1224 | `PeopleScreen.BORN` | `Palette.PEOPLE_LIGHT, MOVED_IN = Palette.PEOPLE` | The born and the arrived: the people teal's light step and the teal. |
-| 1231 | `PeopleScreen.DIED_OF_AGE` | `Palette.PEOPLE_DARK, DIED_OF_ILLNESS = Palette.BUSINESS, DIED_KILLED = Palette.BUILDING...` | The dead by cause: of age the dark teal, of illness the violet, the killed the pink, the aged out a light blue, and since R0b the causes of 1900 (typhoid, TB, childbirth and the rest) CATEGORIES' s... |
-| 1235 | `PeopleScreen.LEFT_WORK` | `Palette.PEOPLE_DARK, LEFT_BROKE = Palette.MONEY, LEFT_CRIME = Palette.BUILDING` | The leavers by why: for want of work the dark teal, broke the blue, driven out by crime the pink. |
-| 1557 | `PeopleScreen.CARD` | `"-fx-padding: 10 12 10 12; -fx-background-color: " + Palette.RAISED + ";" + " -fx-backg...` | The Build card ground every card on both pages stands on. |
-| 1702 | `PeopleScreen.PYRAMID_HALF` | `200` | How wide half of the widest band is drawn, at most. |
-| 2043 | `PeopleScreen.WHY_INFO` | `"The city draws people the way Migration strikes it each month: every post " + "support...` | WHY PEOPLE COME's (i): what the bridge is. |
-| 2083 | `PeopleScreen.JOBS_PULL_TIP` | `"What the rent and the crime make of the jobs' draw, never above ×1: a dear or an unsaf...` | What the rent and the crime make of the jobs' draw, never above ×1: the chip's tip, the panel line's. |
-| 2087 | `PeopleScreen.SENIOR_TIP` | `"Good senior care lifts the homes' draw only - a quarter of what brings people here - "...` | Good senior care lifts the homes' draw only: its chip's tip, the panel line's. |
-| 2099 | `PeopleScreen.ROOM_TIP` | `"The people the city's homes comfortably hold - people, not homes - weighted one part i...` | The homes' box's tip. |
-| 2408 | `PeopleScreen.TILE_MIN` | `64` | The narrowest a tile is drawn; anything smaller folds into "+n more". |
-| 2411 | `PeopleScreen.TILE_TEXT` | `TILE_MIN - 13` | The room a tile has for words at its narrowest: TILE_MIN less its padding and the gap between tiles; a short name wraps to two lines in it. |
-| 2414 | `PeopleScreen.STRIPS` | `{ "retired", "families", "outside" }` | The mosaic's three strips' names, in the order mosaic() returns them. |
-| 2417 | `PeopleScreen.HOUSEHOLDS_WIDE` | `"The treemap and every household by shape and pay tier"` | What the matrix's line says in the panel, where the treemap and the table are Wide's (UX9). |
-| 2479 | `PeopleScreen.SHAPES_ACROSS` | `2` | The shape rows a panel strip has across. |
-| 2509 | `PeopleScreen.DOTS_WIDE` | `6 * 11` | The width the members' dots are given in a panel row, so the names stand in a line: six dots and their gaps. |
-| 2613 | `PeopleScreen.Strip.UNUSED` | `" "` | What the "+n more" label says while nothing folds: a space, never nothing (PT1-M4). |
-| 2684 | `PeopleScreen.Strip.TILE_TALL` | `66` | How tall a strip is. |
-| 2863 | `PeopleScreen.OUTSIDE_INFO` | `"Families are built from the adults who work, and their children." + "Everybody else is...` | OUTSIDE THE FAMILIES' (i): who they are, the old page's words. |
-| 3205 | `PeopleScreen.WORK_WIDE` | `"The skill ladder, the licensed professions and every post in the city are tables"` | What the panel's one line says for the work's three tables (UX9). |
-| 3240 | `PeopleScreen.LADDER_INFO` | `"open = posts this band can be put into(licensed posts are on the " + "chips under the ...` | The ladder's (i): the old legend. |
-| 3779 | `PeopleScreen.IN_DOLLARS` | `"Every figure on this page is in dollars, not the thousands the rest of the " + "game c...` | The page's (i): what its money is counted in. |
-| 3784 | `PeopleScreen.PAID_IN_ORDER` | `"The order is fixed: the payslip first, then rent, then the fees and the card minimum, ...` | The order a household pays in, and what happens when it comes up short: the verdict's (i). |
-| 3791 | `PeopleScreen.WITHOUT_ENOUGH` | `"We group working households by family type, pay tier and age group." + "A group is sho...` | WITHOUT ENOUGH's tooltip: what a kind of working household is, and what short of enough means. |
-| 4000 | `PeopleScreen.BESIDE` | `1200` | The narrowest page that sets the open cell's books beside the grid; under it they stack. |
-| 4062 | `PeopleScreen.COMMON_HOUSEHOLD` | `"The most common household; click a cell for another"` | What stands over the books of the household shown with no cell open: said so, with where to go for another. |
-| 4068 | `PeopleScreen.TIER_KEY` | `"tier:"` | The key a tier's books open under, with the tier's row after it ("tier:0"): a column head's click, where a cell's key is "row:SHAPE" (UX20). |
-| 4071 | `PeopleScreen.FLOW_HALF` | `"The month", STATEMENT_HALF = "Every number"` | The two halves of an open household's books, as the switch names them (UX20, mockup 13). |
-| 4083 | `PeopleScreen.BOOKS_SWITCH` | `200` | The room the books' two-way switch takes before its chips wrap (the flow's and the statement's, and the gap between): the rest of the line is its caption's. |
-| 4086 | `PeopleScreen.BOOKS_DOCK` | `"household books"` | The dock's page key for a household's books docked beside the panel (HHS1): the cards PageDock holds are drawn and kept under it. |
-| 4089 | `PeopleScreen.CLOSE_BOOKS` | `"Close the books"` | The accessible text of the docked books' x (HHS1), which closes them. |
-| 4092 | `PeopleScreen.FULL_BASKET` | `"Full basket", WANTED = "Wanted to spend", PLANNED = "Planned to spend", AT_THE_SHOPS =...` | The basket's rows as the docked books name them (HHS1): the full basket, what they wanted to spend, what they planned to spend, and the shops' figure. |
-| 4096 | `PeopleScreen.BASKETS_GOT` | `"Baskets got", OF_TAKE_HOME = "Of take-home"` | The docked books' name of the sale's baskets (groceriesGot() of groceriesNeed(), REV-HHS1 4) and of the shares' basis at the head of their column (REV-HHS1 5). |
-| 4103 | `PeopleScreen.CAPPED_PLAN` | `"Planned, capped"` | The planned line's name where the plan was capped below the want with no bill unpaid (HouseholdJournal.Activity.planCapped(): Household.plan() stopped it at what they could pay for). |
-| 4106 | `PeopleScreen.PLAN_AND_SHOPS` | `"Shopping uses the city's spending per head from the previous sale.Food help and basket...` | What the books say under the shops' figure (HHS1): that it is a head's share of everyone's spending there. |
-| 4109 | `PeopleScreen.OWED_ON_CARDS` | `"Owed on cards"` | Household.debt()'s one name, on the tile and in the column (REV-HHS1-c 3); Wide's long label is "Owed on their cards". |
-| 4116 | `PeopleScreen.MISSING_DETAIL` | `"This save has only the totals for this month."` | The four figures over the docked books of a household (HHS1), the captions: take-home, what is left of it, savings, and what is owed on the cards (Household.debt(), the revolving credit alone: REV-... |
-| 4117 | `PeopleScreen.DOCK_TILES` | `{ "They take home", "Left over this month", "Savings", OWED_ON_CARDS }` |  |
-| 4120 | `PeopleScreen.HOLD_A_CARD` | `"Hold a card balance"` | The share of a cell's households carrying a card balance, as its line is named (REV-HHS1-c 3: "Card balance 51.16%" read as a balance). |
-| 4123 | `PeopleScreen.WORTH` | `"Worth, all debts off"` | What one of them is worth with every debt off, the student loan's too (HouseholdBooks.worth(), REV-HHS1-c 1a), as its line is named. |
-| 4126 | `PeopleScreen.PAPER_HEAD` | `"BONDS AND MONEY ABROAD"` | The head of the docked books' block of money abroad, the city's paper and the businesses' bonds, under the shortest column (REV-HHS1-c 2). |
-| 4129 | `PeopleScreen.BOOKS_MOST` | `760` | The widest the docked books are drawn (HHS1): the picture's width at 1536, since wider would only spread the same lines. |
-| 4132 | `PeopleScreen.DOCK_FLOW_TALL` | `205` | The height of the flow's drawing in the docked books (HHS1): chosen so a family's card, with its three columns under it, is in one frame at 1536 x 958. |
-| 4138 | `PeopleScreen.DOCK_FLOW_LEAST` | `110` | The least the flow's drawing gives way to keep the card in one frame (REV-HHS1-c 4: at 1536 x 864 the card stood 28 px over its room on the flow alone). |
-| 4141 | `PeopleScreen.DOCK_PAD` | `14, DOCK_GAP = 4, DOCK_COLUMN_GAP = 12` | The docked card's padding and the gap between its blocks and between its three columns (HHS1). |
-| 4143 | `PeopleScreen.DOCK_ROW_SLACK` | `8` | The pixels a docked row keeps free before its figure goes under its name (REV-HHS1 7): the measure is a canvas's, and a row's three nodes each snap to whole pixels, which drew up to 5 px wider at a... |
-| 4146 | `PeopleScreen.DOCK_ROW` | `Palette.SIZE_LABEL` | The type of the docked books' rows (HHS1): a label's size, the floor outside the flow. |
-| 4158 | `PeopleScreen.TAX_DOOR` | `HouseholdFlow.TAX_DOOR, HOMES_DOOR = HouseholdFlow.HOMES_DOOR` | The doors of the books' flow, as HouseholdFlow names them: the tax's and the rent's. |
-| 4242 | `PeopleScreen.VERDICT_WIDE` | `900` | How wide the verdict's sentence runs in Wide before it wraps. |
-| 4245 | `PeopleScreen.KEEP_AT` | `0, RENT_AT = 1, SHORT_AT = 2, WITHOUT_AT = 4` | The indexes in moneyCells() of the four the head keeps and the hero it leads with (mockup 11's head has these, and not the income per resident). |
-| 4248 | `PeopleScreen.RETIRED_PAY` | `"What the pension pays one retired person in a month.Every retired household is a cell ...` | What the retired companion's tooltip says: the pension is the model's (HouseholdAccounts.getPensionPerSenior()), the retired's cells are under the matrix. |
-| 4427 | `PeopleScreen.MONTH_WIDE` | `"The month as a chart, from the wages to what was saved"` | What stands for the two things of the lower half that keep their wide form in the panel: each one line and Open wide. |
-| 4428 | `PeopleScreen.DEBT_WIDE` | `"Debt by kind, with the income and payment burdens, is a table of eight columns"` |  |
-| 4431 | `PeopleScreen.SHORT_NAME` | `110` | The room a kind's name keeps in a row of the panel's one-line form, so it wraps at words and is never crushed by the figures beside it. |
-| 4721 | `PeopleScreen.MONTH_TILES` | `{ "Comes in", "Goes out", "Left over", "Net worth" }` | Captions for the estimate above the flow. |
-| 4838 | `PeopleScreen.LINE_ROOM` | `"-fx-padding: 3 0 3 0;", TIGHT_LINE_ROOM = "-fx-padding: 1 0 1 0;", HEAD_ROOM = "-fx-pa...` | Wide's room about a statement line and over a head (Statement.statementLine(), panelBlockHead()), and the docked statement's (tight()). |
-| 4842 | `PeopleScreen.STUDENT_HEAD` | `"STUDENT LOAN"` | The docked books' head over a student loan's lines, under whichever column stands shortest (REV-HHS1 delta 2's 3, REV-HHS1-c 2). |
-| 5008 | `PeopleScreen.DOCK_HEAD_ICON` | `11, DOCK_HEAD_GAP = 5` | A docked column's head's pictogram, px square, and its gap to the words beside it. |
-| 5145 | `PeopleScreen.QUIET_BOOKS` | `"Click a cell to open its books"` | The quiet card's first line. |
-| 5394 | `PeopleScreen.LIFE_NOTE` | `"Estates transfer existing wealth.Investment taxes are paid from investment returns; " ...` | What stands under the estates and taxes in both forms. |
-| 5495 | `PeopleScreen.CARS_INFO` | `"Bought out of savings past the same cushion a share is, so income " + "decides who can...` | The cars' (i): the old note. |
-| 5554 | `PeopleScreen.OWN_INFO` | `"The households that own the home they live in, over every household in the city; the r...` | The (i) of OWN THEIR HOME: who is counted, and the rest. |
-| 5558 | `PeopleScreen.HOME_COST_INFO` | `"The mean quote of the homes standing, each class's price weighted by the homes of that...` | The (i) of A HOME COSTS: how the price is struck. |
-| 5562 | `PeopleScreen.PRICE_OVER_PAY_INFO` | `"The years of a household's wages and pensions a home costs: the mean home's price over...` | The (i) of PRICE OVER PAY: the years of a household's pay a home costs. |
-| 5566 | `PeopleScreen.HOMES_SOLD_INFO` | `"Homes sold this month by every seller: owners moving on, estates, leavers, defaulters ...` | The (i) of HOMES SOLD: what counts as a sale, and months' supply. |
-| 5570 | `PeopleScreen.HOME_STAGES_INFO` | `"The share of each stage's households that own their home, as the bar.The mark is the s...` | The (i) of the stage rows: the bar, and its mark. |
-| 5752 | `PeopleScreen.BAR_ROOM` | `new javafx.geometry.Insets(8, 0, 0, 0)` | The room over the flow bar in a cell's statement: one object (KP2b), set where it is not that already (Pieces.vMargin). |
-| 5754 | `PeopleScreen.TIER_COL` | `96` | How wide a tier column is, and the household's name column: wide enough for a cell and a head at the label's size (UX9; the page is 1,440 across). |
-| 5755 | `PeopleScreen.SHAPE_COL` | `244` |  |
-| 5758 | `PeopleScreen.MATRIX_COLUMNS` | `"people.matrixColumns"` | The key a matrix grid keeps its columns under, then the count of tiers and the form: one list for each, made once in the grid's life (KP2b). |
-| 5784 | `PeopleScreen.MATRIX_NAME_WIDE` | `190, MATRIX_NAME_PANEL = 104` | How wide the matrix's name column is: in Wide an icon and a shape's whole name; in the panel an icon and its short name (shortShape), so that six tiers keep their columns at the panel's 560 px. |
-| 5790 | `PeopleScreen.PANEL_TIER_LEAST` | `62, HEAD_CHAR = 6` | The least a tier's column is in the panel (a cell's widest word, "never short", and its room), and what a character of a tier's head takes at the label's size: a head's longest word, whole, sets it... |
-| 5793 | `PeopleScreen.MATRIX_GAP` | `2, MATRIX_ROW = 21` | The gap between the matrix's columns, and the height of a cell (px). |
-| 5796 | `PeopleScreen.MATRIX_SWITCH` | `300` | The room the matrix's three-way switch takes before its chips wrap: the rest of the line is its heading's. |
-| 5799 | `PeopleScreen.LEFT_VIEW` | `"Left over", WORTH_VIEW = "Net worth", COVER_VIEW = "Months of cover"` | The matrix's views in the switch's order. |
-| 5802 | `PeopleScreen.NEVER_SHORT` | `"never short"` | What a cell says of a household that is never short: its month leaves it nothing below nothing, so there is no end to its cover. |
-| 5811 | `PeopleScreen.LEFT_DEEPEST` | `.5` | How much of what a household takes in, kept or lacking, the left-over scale's deepest green or red stands for: a month short by half its pay is as red as it goes. |
-| 5814 | `PeopleScreen.COVER_YEAR` | `12` | How many months of cover the cover scale takes for a household that is carried a full year; never short is above it. |
-| 5817 | `PeopleScreen.COVER_YEAR_SHADE` | `.6` | Where on the cover scale a year of cover stands (0 months is -1, never short +1): below never short, so that a cell short for a year and one never short differ. |
-| 5820 | `PeopleScreen.WASH_FAINTEST` | `.2, WASH_DEEPEST =.58` | How much of the verdict's colour the scale lets through over the ground at its faintest and at its deepest (an opacity). |
-| 5823 | `PeopleScreen.LEGEND_AT` | `{ - 1, -.5,.25,.6, 1 }` | The scale's places the legend draws, from the deepest red to the deepest green. |
-| 5921 | `PeopleScreen.MATRIX_INFO` | `"Every cell is one kind of household - a family shape at a pay tier, in a stage of adul...` | The matrix's heading (i): what a cell is, and what the three views say. |
-| 6061 | `PeopleScreen.STAGE_INFO` | `"Each adult stage keeps its own households and books.The columns are their pay tiers; c...` | What an adult stage's band says (i): each keeps its own households and books. |
-| 6328 | `PeopleScreen.BELOW_THE_RULE` | `"Below the rule: the retired, on a pension and no wage; the out of work, " + "on EI for...` | The section captions' (i): who is below the rule, and what their one cell says. |
-| 6405 | `PeopleScreen.WORTH_TIP` | `"\nNet worth per household, savings and investments less card and student debt"` |  |
-| 6580 | `PeopleScreen.NOTE_LONG` | `200` | The length past which Wide's note is body size (HHS1): at Statement's width it is a paragraph of three lines or more, which is body size and no less. |
-| 6995 | `PeopleScreen.SHOPPING_TAKES` | `"The shopping takes", PLAN_TAKES = "Planned spending takes", SHOPPING_SHARE = "Shopping...` | What the shares' shopping line says: a family's shopping, the statement's; the plan, for the people outside the families and the retired, whose ledger keeps what they planned to spend and no shoppi... |
+| 1221 | `PeopleScreen.BORN` | `Palette.PEOPLE_LIGHT, MOVED_IN = Palette.PEOPLE` | The born and the arrived: the people teal's light step and the teal. |
+| 1228 | `PeopleScreen.DIED_OF_AGE` | `Palette.PEOPLE_DARK, DIED_OF_ILLNESS = Palette.BUSINESS, DIED_KILLED = Palette.BUILDING...` | The dead by cause: of age the dark teal, of illness the violet, the killed the pink, the aged out a light blue, and since R0b the causes of 1900 (typhoid, TB, childbirth and the rest) CATEGORIES' s... |
+| 1232 | `PeopleScreen.LEFT_WORK` | `Palette.PEOPLE_DARK, LEFT_BROKE = Palette.MONEY, LEFT_CRIME = Palette.BUILDING` | The leavers by why: for want of work the dark teal, broke the blue, driven out by crime the pink. |
+| 1533 | `PeopleScreen.CARD` | `"-fx-padding: 10 12 10 12; -fx-background-color: " + Palette.RAISED + ";" + " -fx-backg...` | The Build card ground every card on both pages stands on. |
+| 1678 | `PeopleScreen.PYRAMID_HALF` | `200` | How wide half of the widest band is drawn, at most. |
+| 2009 | `PeopleScreen.WHY_INFO` | `"Jobs account for ¾ of potential population and housing ¼.High rent and crime reduce bo...` | WHY PEOPLE COME's (i): what the bridge is. |
+| 2041 | `PeopleScreen.JOBS_PULL_TIP` | `"What the rent and the crime make of the jobs' draw, never above ×1: a dear or an unsaf...` | What the rent and the crime make of the jobs' draw, never above ×1: the chip's tip, the panel line's. |
+| 2045 | `PeopleScreen.SENIOR_TIP` | `"Good senior care lifts the homes' draw only - a quarter of what brings people here - "...` | Good senior care lifts the homes' draw only: its chip's tip, the panel line's. |
+| 2057 | `PeopleScreen.ROOM_TIP` | `"Housing capacity in people · ¼ of migration target · Build › Homes"` | The homes' box's tip. |
+| 2365 | `PeopleScreen.TILE_MIN` | `64` | The narrowest a tile is drawn; anything smaller folds into "+n more". |
+| 2368 | `PeopleScreen.TILE_TEXT` | `TILE_MIN - 13` | The room a tile has for words at its narrowest: TILE_MIN less its padding and the gap between tiles; a short name wraps to two lines in it. |
+| 2371 | `PeopleScreen.STRIPS` | `{ "retired", "families", "outside" }` | The mosaic's three strips' names, in the order mosaic() returns them. |
+| 2374 | `PeopleScreen.HOUSEHOLDS_WIDE` | `"The treemap and every household by shape and pay tier"` | What the matrix's line says in the panel, where the treemap and the table are Wide's (UX9). |
+| 2433 | `PeopleScreen.SHAPES_ACROSS` | `2` | The shape rows a panel strip has across. |
+| 2463 | `PeopleScreen.DOTS_WIDE` | `6 * 11` | The width the members' dots are given in a panel row, so the names stand in a line: six dots and their gaps. |
+| 2567 | `PeopleScreen.Strip.UNUSED` | `" "` | What the "+n more" label says while nothing folds: a space, never nothing (PT1-M4). |
+| 2638 | `PeopleScreen.Strip.TILE_TALL` | `66` | How tall a strip is. |
+| 2817 | `PeopleScreen.OUTSIDE_INFO` | `"Families are built from the adults who work, and their children." + "Everybody else is...` | OUTSIDE THE FAMILIES' (i): who they are, the old page's words. |
+| 3159 | `PeopleScreen.WORK_WIDE` | `"The skill ladder, the licensed professions and every post in the city are tables"` | What the panel's one line says for the work's three tables (UX9). |
+| 3194 | `PeopleScreen.LADDER_INFO` | `"open = posts this band can be put into(licensed posts are on the " + "chips under the ...` | The ladder's (i): the old legend. |
+| 3732 | `PeopleScreen.IN_DOLLARS` | `"Amounts in dollars · Income less taxes, rent, fees and shopping"` | The page's (i): what its money is counted in. |
+| 3735 | `PeopleScreen.PAID_IN_ORDER` | `"Households pay rent, fees and card minimums before shopping.Shortfalls use savings, th...` | The order a household pays in, and what happens when it comes up short: the verdict's (i). |
+| 3738 | `PeopleScreen.WITHOUT_ENOUGH` | `"We group working households by family type, pay tier and age group." + "A group is sho...` | WITHOUT ENOUGH's tooltip: what a kind of working household is, and what short of enough means. |
+| 3947 | `PeopleScreen.BESIDE` | `1200` | The narrowest page that sets the open cell's books beside the grid; under it they stack. |
+| 4009 | `PeopleScreen.COMMON_HOUSEHOLD` | `"The most common household; click a cell for another"` | What stands over the books of the household shown with no cell open: said so, with where to go for another. |
+| 4015 | `PeopleScreen.TIER_KEY` | `"tier:"` | The key a tier's books open under, with the tier's row after it ("tier:0"): a column head's click, where a cell's key is "row:SHAPE" (UX20). |
+| 4018 | `PeopleScreen.FLOW_HALF` | `"The month", STATEMENT_HALF = "Every number"` | The two halves of an open household's books, as the switch names them (UX20, mockup 13). |
+| 4030 | `PeopleScreen.BOOKS_SWITCH` | `200` | The room the books' two-way switch takes before its chips wrap (the flow's and the statement's, and the gap between): the rest of the line is its caption's. |
+| 4033 | `PeopleScreen.BOOKS_DOCK` | `"household books"` | The dock's page key for a household's books docked beside the panel (HHS1): the cards PageDock holds are drawn and kept under it. |
+| 4036 | `PeopleScreen.CLOSE_BOOKS` | `"Close the books"` | The accessible text of the docked books' x (HHS1), which closes them. |
+| 4039 | `PeopleScreen.FULL_BASKET` | `"Full basket", WANTED = "Wanted to spend", PLANNED = "Planned to spend", AT_THE_SHOPS =...` | The basket's rows as the docked books name them (HHS1): the full basket, what they wanted to spend, what they planned to spend, and the shops' figure. |
+| 4043 | `PeopleScreen.BASKETS_GOT` | `"Baskets got", OF_TAKE_HOME = "Of take-home"` | The docked books' name of the sale's baskets (groceriesGot() of groceriesNeed(), REV-HHS1 4) and of the shares' basis at the head of their column (REV-HHS1 5). |
+| 4050 | `PeopleScreen.CAPPED_PLAN` | `"Planned, capped"` | The planned line's name where the plan was capped below the want with no bill unpaid (HouseholdJournal.Activity.planCapped(): Household.plan() stopped it at what they could pay for). |
+| 4053 | `PeopleScreen.PLAN_AND_SHOPS` | `"Shopping · Previous sale average per person · Food help and baskets · Latest sale"` | What the books say under the shops' figure (HHS1): that it is a head's share of everyone's spending there. |
+| 4056 | `PeopleScreen.OWED_ON_CARDS` | `"Owed on cards"` | Household.debt()'s one name, on the tile and in the column (REV-HHS1-c 3); Wide's long label is "Owed on their cards". |
+| 4063 | `PeopleScreen.MISSING_DETAIL` | `"This save has only the totals for this month."` | The four figures over the docked books of a household (HHS1), the captions: take-home, what is left of it, savings, and what is owed on the cards (Household.debt(), the revolving credit alone: REV-... |
+| 4064 | `PeopleScreen.DOCK_TILES` | `{ "They take home", "Left over this month", "Savings", OWED_ON_CARDS }` |  |
+| 4067 | `PeopleScreen.HOLD_A_CARD` | `"Hold a card balance"` | The share of a cell's households carrying a card balance, as its line is named (REV-HHS1-c 3: "Card balance 51.16%" read as a balance). |
+| 4070 | `PeopleScreen.WORTH` | `"Worth, all debts off"` | What one of them is worth with every debt off, the student loan's too (HouseholdBooks.worth(), REV-HHS1-c 1a), as its line is named. |
+| 4073 | `PeopleScreen.PAPER_HEAD` | `"BONDS AND MONEY ABROAD"` | The head of the docked books' block of money abroad, the city's paper and the businesses' bonds, under the shortest column (REV-HHS1-c 2). |
+| 4076 | `PeopleScreen.BOOKS_MOST` | `760` | The widest the docked books are drawn (HHS1): the picture's width at 1536, since wider would only spread the same lines. |
+| 4079 | `PeopleScreen.DOCK_FLOW_TALL` | `205` | The height of the flow's drawing in the docked books (HHS1): chosen so a family's card, with its three columns under it, is in one frame at 1536 x 958. |
+| 4085 | `PeopleScreen.DOCK_FLOW_LEAST` | `110` | The least the flow's drawing gives way to keep the card in one frame (REV-HHS1-c 4: at 1536 x 864 the card stood 28 px over its room on the flow alone). |
+| 4088 | `PeopleScreen.DOCK_PAD` | `14, DOCK_GAP = 4, DOCK_COLUMN_GAP = 12` | The docked card's padding and the gap between its blocks and between its three columns (HHS1). |
+| 4090 | `PeopleScreen.DOCK_ROW_SLACK` | `8` | The pixels a docked row keeps free before its figure goes under its name (REV-HHS1 7): the measure is a canvas's, and a row's three nodes each snap to whole pixels, which drew up to 5 px wider at a... |
+| 4093 | `PeopleScreen.DOCK_ROW` | `Palette.SIZE_LABEL` | The type of the docked books' rows (HHS1): a label's size, the floor outside the flow. |
+| 4105 | `PeopleScreen.TAX_DOOR` | `HouseholdFlow.TAX_DOOR, HOMES_DOOR = HouseholdFlow.HOMES_DOOR` | The doors of the books' flow, as HouseholdFlow names them: the tax's and the rent's. |
+| 4189 | `PeopleScreen.VERDICT_WIDE` | `900` | How wide the verdict's sentence runs in Wide before it wraps. |
+| 4192 | `PeopleScreen.KEEP_AT` | `0, RENT_AT = 1, SHORT_AT = 2, WITHOUT_AT = 4` | The indexes in moneyCells() of the four the head keeps and the hero it leads with (mockup 11's head has these, and not the income per resident). |
+| 4195 | `PeopleScreen.RETIRED_PAY` | `"What the pension pays one retired person in a month.Every retired household is a cell ...` | What the retired companion's tooltip says: the pension is the model's (HouseholdAccounts.getPensionPerSenior()), the retired's cells are under the matrix. |
+| 4369 | `PeopleScreen.MONTH_WIDE` | `"Cash flow chart"` | What stands for the two things of the lower half that keep their wide form in the panel: each one line and Open wide. |
+| 4370 | `PeopleScreen.DEBT_WIDE` | `"Debt by type · 8 columns"` |  |
+| 4373 | `PeopleScreen.SHORT_NAME` | `110` | The room a kind's name keeps in a row of the panel's one-line form, so it wraps at words and is never crushed by the figures beside it. |
+| 4663 | `PeopleScreen.MONTH_TILES` | `{ "Comes in", "Goes out", "Left over", "Net worth" }` | Captions for the estimate above the flow. |
+| 4780 | `PeopleScreen.LINE_ROOM` | `"-fx-padding: 3 0 3 0;", TIGHT_LINE_ROOM = "-fx-padding: 1 0 1 0;", HEAD_ROOM = "-fx-pa...` | Wide's room about a statement line and over a head (Statement.statementLine(), panelBlockHead()), and the docked statement's (tight()). |
+| 4784 | `PeopleScreen.STUDENT_HEAD` | `"STUDENT LOAN"` | The docked books' head over a student loan's lines, under whichever column stands shortest (REV-HHS1 delta 2's 3, REV-HHS1-c 2). |
+| 4950 | `PeopleScreen.DOCK_HEAD_ICON` | `11, DOCK_HEAD_GAP = 5` | A docked column's head's pictogram, px square, and its gap to the words beside it. |
+| 5087 | `PeopleScreen.QUIET_BOOKS` | `"Select a household"` | The quiet card's first line. |
+| 5333 | `PeopleScreen.LIFE_NOTE` | `"Excluded from wages and spending"` | What stands under the estates and taxes in both forms. |
+| 5433 | `PeopleScreen.CARS_INFO` | `"Bought out of savings past the same cushion a share is, so income " + "decides who can...` | The cars' (i): the old note. |
+| 5492 | `PeopleScreen.OWN_INFO` | `"Owner households / all households.Others rent."` | The (i) of OWN THEIR HOME: who is counted, and the rest. |
+| 5495 | `PeopleScreen.HOME_COST_INFO` | `"Average asking price weighted by homes per class, with actual sales prices below."` | The (i) of A HOME COSTS: how the price is struck. |
+| 5498 | `PeopleScreen.PRICE_OVER_PAY_INFO` | `"Mean home price / mean annual household wages and pensions before tax"` | The (i) of PRICE OVER PAY: the years of a household's pay a home costs. |
+| 5501 | `PeopleScreen.HOMES_SOLD_INFO` | `"All sales this month, including repossessions.Months of supply = listings / sales."` | The (i) of HOMES SOLD: what counts as a sale, and months' supply. |
+| 5504 | `PeopleScreen.HOME_STAGES_INFO` | `"Ownership by life stage · Mark shows target share.Below target indicates potential buy...` | The (i) of the stage rows: the bar, and its mark. |
+| 5685 | `PeopleScreen.BAR_ROOM` | `new javafx.geometry.Insets(8, 0, 0, 0)` | The room over the flow bar in a cell's statement: one object (KP2b), set where it is not that already (Pieces.vMargin). |
+| 5687 | `PeopleScreen.TIER_COL` | `96` | How wide a tier column is, and the household's name column: wide enough for a cell and a head at the label's size (UX9; the page is 1,440 across). |
+| 5688 | `PeopleScreen.SHAPE_COL` | `244` |  |
+| 5691 | `PeopleScreen.MATRIX_COLUMNS` | `"people.matrixColumns"` | The key a matrix grid keeps its columns under, then the count of tiers and the form: one list for each, made once in the grid's life (KP2b). |
+| 5717 | `PeopleScreen.MATRIX_NAME_WIDE` | `190, MATRIX_NAME_PANEL = 104` | How wide the matrix's name column is: in Wide an icon and a shape's whole name; in the panel an icon and its short name (shortShape), so that six tiers keep their columns at the panel's 560 px. |
+| 5723 | `PeopleScreen.PANEL_TIER_LEAST` | `62, HEAD_CHAR = 6` | The least a tier's column is in the panel (a cell's widest word, "never short", and its room), and what a character of a tier's head takes at the label's size: a head's longest word, whole, sets it... |
+| 5726 | `PeopleScreen.MATRIX_GAP` | `2, MATRIX_ROW = 21` | The gap between the matrix's columns, and the height of a cell (px). |
+| 5729 | `PeopleScreen.MATRIX_SWITCH` | `300` | The room the matrix's three-way switch takes before its chips wrap: the rest of the line is its heading's. |
+| 5732 | `PeopleScreen.LEFT_VIEW` | `"Left over", WORTH_VIEW = "Net worth", COVER_VIEW = "Months of cover"` | The matrix's views in the switch's order. |
+| 5735 | `PeopleScreen.NEVER_SHORT` | `"never short"` | What a cell says of a household that is never short: its month leaves it nothing below nothing, so there is no end to its cover. |
+| 5744 | `PeopleScreen.LEFT_DEEPEST` | `.5` | How much of what a household takes in, kept or lacking, the left-over scale's deepest green or red stands for: a month short by half its pay is as red as it goes. |
+| 5747 | `PeopleScreen.COVER_YEAR` | `12` | How many months of cover the cover scale takes for a household that is carried a full year; never short is above it. |
+| 5750 | `PeopleScreen.COVER_YEAR_SHADE` | `.6` | Where on the cover scale a year of cover stands (0 months is -1, never short +1): below never short, so that a cell short for a year and one never short differ. |
+| 5753 | `PeopleScreen.WASH_FAINTEST` | `.2, WASH_DEEPEST =.58` | How much of the verdict's colour the scale lets through over the ground at its faintest and at its deepest (an opacity). |
+| 5756 | `PeopleScreen.LEGEND_AT` | `{ - 1, -.5,.25,.6, 1 }` | The scale's places the legend draws, from the deepest red to the deepest green. |
+| 5854 | `PeopleScreen.MATRIX_INFO` | `"Select a household or pay tier for its accounts.Select it again to close." + "Left ove...` | The matrix's heading (i): what a cell is, and what the three views say. |
+| 5990 | `PeopleScreen.STAGE_INFO` | `"Each adult stage keeps its own households and books.The columns are their pay tiers; c...` | What an adult stage's band says (i): each keeps its own households and books. |
+| 6252 | `PeopleScreen.BELOW_THE_RULE` | `"Below the rule: the retired, on a pension and no wage; the out of work, " + "on EI for...` | The section captions' (i): who is below the rule, and what their one cell says. |
+| 6329 | `PeopleScreen.WORTH_TIP` | `"\nNet worth per household, savings and investments less card and student debt"` |  |
+| 6504 | `PeopleScreen.NOTE_LONG` | `200` | The length past which Wide's note is body size (HHS1): at Statement's width it is a paragraph of three lines or more, which is body size and no less. |
+| 6919 | `PeopleScreen.SHOPPING_TAKES` | `"The shopping takes", PLAN_TAKES = "Planned spending takes", SHOPPING_SHARE = "Shopping...` | What the shares' shopping line says: a family's shopping, the statement's; the plan, for the people outside the families and the retired, whose ledger keeps what they planned to spend and no shoppi... |
 
 ### Pieces.java ([map](map/Pieces.md))
 
@@ -7853,99 +7853,98 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 198 | `SectorScreen.COUNT_MILLIS` | `400` | How long a figure takes to count from last month's to this month's (0.7.30). |
 | 201 | `SectorScreen.SWEEP_MILLIS` | `700` | ...and the plant's ring to sweep up from nothing (0.7.30). |
 | 349 | `SectorScreen.BOUND_TO_FRAME` | `"sector.frame", BOUND_TO_SCROLLER = "sector.scroller"` | The key in a kept scroller's properties for the frame its height is bound to, and in a kept page's for the scroller its width is bound to (frameOver()). |
-| 359 | `SectorScreen.LIST_INFO` | `"What the city's businesses kept this month, after tax - a row each for the businesses ...` | What the list's (i) holds. |
-| 367 | `SectorScreen.NOTHING_YET_LIST` | `"The sector books are written when a month closes.This city has not " + "closed one sin...` | The empty books' sentence (the old list's alert). |
-| 371 | `SectorScreen.NOTHING_YET_SECTOR` | `"This city has not closed a month since it was loaded, so there is no " + "statement to...` | ...and a business's (the old page's alert). |
-| 375 | `SectorScreen.TOP_PAGES` | `{ "The economy", "The list", "The chain" }` | Sectors' three tabs, the chips at the head of every form: The economy (UX20's page, Government's Output moved here), the list, the chain. |
-| 378 | `SectorScreen.TOP_ICONS` | `{ Icons.REPORTS, Icons.SECTOR, Icons.LINKED }` | Each tab's icon on its chip: the report's line, the sectors' mark, a link. |
-| 381 | `SectorScreen.ORDER_WORDS` | `{ "By family", "By what it kept", "By what it runs at" }` | The words on the list's three sorts' chips, in SectorsView.Order's order, and what the list says under them of the one on. |
-| 382 | `SectorScreen.ORDER_SAYS` | `{ "Build's families, the sectors in its market order", "the biggest first; the bar unde...` |  |
-| 387 | `SectorScreen.ROW_BAR_WIDE` | `120, ROW_BAR_HIGH = 4` | The width and height of the bar under a row's name (px). |
-| 390 | `SectorScreen.GATE_ICONS` | `{ Icons.STAFF, Icons.UTILITIES, Icons.DROP, Icons.ROADS, Icons.HEALTH, Icons.LORRY }` | The icon of each gate in SectorFlow.THROTTLES' order, on the line that says it. |
-| 462 | `SectorScreen.BOUGHT_INFO` | `"Everything the city's businesses bought this month, goods and services alike, and how ...` | BOUGHT ABROAD's (i). |
-| 466 | `SectorScreen.SOLD_INFO` | `"Everything the city's businesses sold this month, goods and work alike, and how much o...` | SOLD ABROAD's (i). |
-| 470 | `SectorScreen.CHAIN_INFO` | `"Every sector in its place in the chain, from the ground to the shops: to the left what...` | What the chain's head says of itself, behind its (i). |
-| 477 | `SectorScreen.CHAIN_VIEWS` | `{ "Picture", "By stage" }` | The combined Picture opens first (UX26); UX21's By stage stays beside it. |
-| 484 | `SectorScreen.CHAIN_BAR_WIDE` | `84, CHAIN_BAR_HIGH = 6, CHAIN_MID_WIDE = 168` | The width and height of the bar of a chain row (px), the width of the middle where the sector stands, and the two tones of a bar. |
-| 485 | `SectorScreen.CITY_TONE` | `Palette.PEOPLE, ABROAD_TONE = Palette.TEXT_LABEL` |  |
-| 488 | `SectorScreen.STAGE_ICONS` | `{ Icons.FARMS, Icons.INDUSTRY, Icons.GEAR, Icons.SHOPS }` | The Icons mark of each stage of the chain, in ChainView.Stage's order. |
-| 1102 | `SectorScreen.RUNNING_INFO` | `"How much of what its plants could make each business made this month: its " + "posts f...` | RUNNING AT's (i). |
-| 1409 | `SectorScreen.STATEMENT_CHIPS` | `{ "Profit or loss", "Financial position", "Cash flows", "Changes in equity", "Notes" }` | The Statement view's chips, in the page's order, and the part of the page each lands the scroll on: the old page names for the first three (what a door lands at), then the equity statement and the ... |
-| 1412 | `SectorScreen.CHANGES` | `"Changes in equity", NOTES = "Notes"` | The two parts of the Statement view that are no old page's: the equity statement and the notes. |
-| 1415 | `SectorScreen.CHIP_TARGETS` | `{ STATEMENTS [ 0 ], STATEMENTS [ 1 ], STATEMENTS [ 2 ], CHANGES, NOTES }` | What each chip lands on, by STATEMENT_CHIPS' order. |
-| 1418 | `SectorScreen.MONEY_INFO` | `"The month's money, left to right: what it sold, by good, abroad and in the town; its r...` | The money card's (i). |
-| 1423 | `SectorScreen.OWNS_INFO` | `"One scale for both bars: what it owns above, its lenders' claim and its owners' below....` | The sheet card's (i). |
-| 1427 | `SectorScreen.BRIDGE_INFO` | `"The cash it started the month with and ended it with, at the ends; between them the st...` | The cash card's (i). |
-| 1961 | `SectorScreen.MARGIN_NOTE` | `"of what it takes"` | MARGIN's note. |
-| 2464 | `SectorScreen.SHIPPER_COLUMN` | `80` | The width of one figure column of the shippers table. |
-| 2467 | `SectorScreen.SHIPPER_HEADS` | `{ ham.citybuildersim.sectors.Haulage.BILLED_AS, FreightView.RAIL_BILLED_AS, ham.citybui...` | The shippers table's column heads: the lines the bills are raised under, then the sum. |
-| 2817 | `SectorScreen.OPERATING_INFO` | `"What the business made from trading, after its sales tax and the ground it " + "stands...` | The operating line's (i): what it is, and the model's own operating income, which is before the ground and the sales tax (D4, D5). |
-| 2821 | `SectorScreen.REFUND_INFO` | `"The sales tax line is a REFUND this month: the credit on what this sector " + "bought ...` | The sales tax refund's (i). |
-| 2836 | `SectorScreen.RATIO` | `"cbs.ratio"` | A ratio row's mark, for ratioColumn(): its name and its (i) when there is none of it this month, else "". |
-| 3541 | `SectorScreen.WATCHED` | `"Past this the bank watches the sector's loans.", OWES_ALL = "Leverage 1: it owes what ...` | What the gauge's two marks are. |
-| 3691 | `SectorScreen.INCOME` | `"income", SHEET = "sheet", EQUITY = "equity", CASH = "cash"` | Each statement's key in a business's open set: an open note on one is "income:note:5" in linesOpen(). |
-| 3694 | `SectorScreen.OUTSIDE_INFO` | `"Money that reached its books outside its trading: the city's subsidy and the " + "arre...` | Note 6, and the equity statement's outside line: what the outside lines are (F1). |
-| 3703 | `SectorScreen.DERIVED_INFO` | `"Derived when the city was loaded: its save was made before share capital was " + "kept...` | Share capital's line and note, when a save from before 0.7.75 was loaded (R3). |
-| 3709 | `SectorScreen.CAPITAL_INFO` | `"What its owners put in: the book its founders' shares were issued against, and " + "ev...` | Share capital's line and note (R3). |
-| 3714 | `SectorScreen.STOCK_WORDS` | `"Stock is held at what it would fetch today, so a price collapse shrinks this " + "busi...` | Note 7: the stock. |
-| 3718 | `SectorScreen.LAND_WORDS` | `"Its land at today's prices, by the ground it stands on: a share of the city's flat " +...` | Note 11 (ET3, spec-earth2-terrain 5.3): its land by the ground it stands on. |
-| 3736 | `SectorScreen.ABROAD_WORDS` | `"What it has sent abroad for the world's rate, in the city's money at the rate it " + "...` | Note 9: what it holds abroad. |
-| 3741 | `SectorScreen.DUE_WORDS` | `"What its loans, bonds and mortgages ask at the twelve settles ahead: a loan whole in "...` | What falls due within a year (R2), behind its line's and its card's (i). |
-| 3746 | `SectorScreen.NOT_SPLIT_WORDS` | `"When it falls due is counted at the next month's books: a load keeps the debt, " + "no...` | The month after a load, R2's line. |
-| 3832 | `SectorScreen.EQUITY_HEADS` | `{ "share capital", "kept, revalued", "total" }` | The equity statement's columns (R3). |
-| 3835 | `SectorScreen.REVALUED_INFO` | `"Whatever else moved its equity, worked out as what is left: a building bought " + "for...` | The equity statement's remainder's (i). |
-| 3886 | `SectorScreen.SCHEDULE_RATE` | `70, SCHEDULE_RUNS = 80` | The debt schedule's columns (R7): the kind (DEBT_KIND), five figures (DEBT_FIGURE), the rate and when the last of it falls due. |
-| 3889 | `SectorScreen.SCHEDULE_INFO` | `"What it owed of each kind at last month's sheet, what it borrowed, repaid and had " + ...` | The schedule's (i). |
-| 4032 | `SectorScreen.DEBT_KIND` | `130, DEBT_FIGURE = 100` | The debt card's columns: the kind, then owed, within a year, in one to five, after five, and the month's interest. |
-| 4035 | `SectorScreen.PANEL_KIND` | `116, PANEL_FIGURE = 66` | ...and in the panel (UX10): the kind and five figures in its card's inside. |
-| 4147 | `SectorScreen.EVERY_GATE_INFO` | `"Each building it can put up at every gate investors ask - ore, a licence, " + "staff, ...` | EVERY BUILDING AT EVERY GATE's (i): since 0.7.122 the last gate the interest on its whole cost, consider()'s brake (batch C1). |
-| 4158 | `SectorScreen.GATE_NAME` | `200, GATE_MARK = 44, GATE_FIGURE = 96, GATE_PAYBACK = 84, GATE_PAYS = 210` | The grid's columns: the building, a gate's mark, a figure, the payback, how it would pay. |
-| 4161 | `SectorScreen.GATE_HEADS` | `SectorsView.GATE_HEADS` | The gates' heads, in BuildCard.GateKind's order: the sixth, since 0.7.122, the interest on its whole cost, and the seventh (I13-L) the mortgage lender's test - a column only where a building of the... |
-| 4396 | `SectorScreen.SHARE_ROWS` | `{ new ShareRow("Shares", "n", SectorBooks.ShareFigures : : shares), new ShareRow("Earni...` |  |
-| 4448 | `SectorScreen.SHARE_LABEL` | `220, SHARE_FIGURE = 120` | The report's columns. |
-| 4655 | `SectorScreen.ShareLadder.LANE` | `15, ZONE = 18, BAND = 10, GAP = 8, HEIGHT = 3 * LANE + ZONE` |  |
-| 4657 | `SectorScreen.ShareLadder.LANES` | `{ { 0, 1, 2 }, { 0, 1, 2 }, { 1, 2, 0 }, { 1, 2, 0 }, { 1, 2, 0 } }` | The lanes a mark's label may stand in, best first: 0 over the line, 1 and 2 under it. |
-| 4777 | `SectorScreen.CONTROL_INFO` | `"None of this is yours to set.These are private companies deciding for " + "themselves ...` | WHAT YOU CONTROL's (i): the old page's last paragraph. |
-| 4782 | `SectorScreen.WAITING_INFO` | `"This business wants to build and there is nowhere to put it.It is the one " + "refusal...` | The waiting-on-ground alert's (i). |
-| 5172 | `SectorScreen.EQUIPMENT_INFO` | `"A piece is fitted only when it pays over its own life: what it saves a month, counted ...` | ITS EQUIPMENT's (i): research-design 2.2's rule, in two sentences. |
-| 5377 | `SectorScreen.FLOW_INFO` | `"Each row's money is the month the books closed on - the Income page's - and its " + "u...` | The flow's money and units: which month each is (SectorFlow's two months). |
-| 5448 | `SectorScreen.HOLDS_INFO` | `"The six things a plant is run at: its posts filled, the power, the water, the road, he...` | The (i) of WHAT HOLDS THE PLANT. |
-| 5453 | `SectorScreen.BINDS` | `{ { "Staffing binds", "its posts are %s filled" }, { "Power binds", "the grid gives it ...` | What the gate that binds says, by THROTTLES' index: "Roads bind: ..." - its first word and its verb, and what its ratio is the share of. |
-| 5625 | `SectorScreen.TONNES_INFO` | `"How this business's freight went in the month billed, good by good.Tonnes it " + "boug...` | What the strip's (i) says. |
-| 5635 | `SectorScreen.PELLET_INFO` | `"The Pelletising Plant's city legs at nameplate - every tonne of the bulk goods it uses...` | The siding line's (i) is its own sentence; the plant card's. |
-| 5642 | `SectorScreen.MOVE_NAME` | `150` | The width of a line's name column. |
-| 5732 | `SectorScreen.VANS_WORDS` | `"city leg: in the business's own vans, not a month's flow, so not counted"` | What a good with no city leg in the model says, in the panel. |
-| 5974 | `SectorScreen.REFINERY_HEAD` | `"THE REFINERY THIS MONTH"` | The card's heading, its line, and what its (i) says. |
-| 5976 | `SectorScreen.REFINERY_SUB` | `"where the crude went · ribbons to scale"` | ...the line beside the heading... |
-| 5978 | `SectorScreen.REFINERY_INFO` | `"The month's crude comes in on the left, from the wells, the reserve or the world." + "...` | ...and the (i)'s words: the picture read from left to right. |
-| 6320 | `SectorScreen.HATCHES` | `new java.util.HashMap<>()` | The hatchings made so far, by colour and opacity (hatch()'s cache). |
-| 6436 | `SectorScreen.INDUSTRY_INFO` | `"On the left is what the month worked: a mine's fields, each a vessel filled to " + "wh...` | What the materials card's (i) says: the picture read from left to right. |
-| 6668 | `SectorScreen.HOMES_INFO` | `"Each form of home standing in the city, or on site, is one row: its building's " + "pi...` |  |
-| 6888 | `SectorScreen.SECTOR_INFO` | `"On the left is what the month bought, by who sold it: another sector here, the househo...` | What the sector card's (i) says: the picture read from left to right. |
-| 6901 | `SectorScreen.SECTOR_STRIP_WORDS` | `"a works' bar its run, then what holds it · a feed's or a sale's bar the city's share "...` | The words beside the strip's heading under a sector's picture. |
-| 7210 | `SectorScreen.OIL_WELLS_INFO` | `"The city's wells by kind.A land well lifts the ground pool - the oil under the city's ...` | What the oil industry's (i)s say. |
-| 7216 | `SectorScreen.OIL_UNITS_INFO` | `"Every kind of refinery unit.Its spread is what it makes of a litre of its feed, less" ...` | ...THE REFINERY's, its units' table... |
-| 7221 | `SectorScreen.OIL_PRODUCTS_INFO` | `"Every product of the refinery, and crude: its price here and the world's, the" + " wor...` | ...PRODUCTS', crude's and the nine products' table... |
-| 7225 | `SectorScreen.OIL_RESERVE_INFO` | `"The city's own crude, in its Strategic Reserves' tanks.Fill orders crude for the next"...` | ...and THE STRATEGIC RESERVE's, which the Fill and Release cards' (i)s say too. |
-| 7231 | `SectorScreen.RESERVE_CAVEAT` | `"bought at the next clearing at what crude then costs; what the room cannot take lapses"` | The Fill card's caveat under its effects... |
-| 7233 | `SectorScreen.RESERVE_CAVEAT_INFO` | `"A fill is an order for the next clearing: the wells' crude pro rata with the" + " refi...` | ...and what its (i) says: an order for the next clearing, paid at the next strike. |
-| 7237 | `SectorScreen.RELEASE_CAVEAT` | `"offered to the refiners; what they do not take stays in the tanks"` | The Release card's caveat; its (i) is OIL_RESERVE_INFO. |
-| 7240 | `SectorScreen.RESERVE_LADDER` | `380` | The lever's ladder width on its dial card. |
-| 7663 | `SectorScreen.PANEL_PRODUCTS` | `{ 0, 66, 64, 64, 64, 64 }` | The products' columns in the panel: the product takes the rest. |
-| 7666 | `SectorScreen.PANEL_PRODUCT_HEADS` | `{ "Product", "price", "made", "used", "imports", "exports" }` | ...and their heads. |
-| 7809 | `SectorScreen.FREIGHT_STRIP_INFO` | `"Freight is three businesses in one set of books: Haulage's trucks, the " + "railway an...` | What the division strip's (i) says. |
-| 7815 | `SectorScreen.FREIGHT_LEGS_INFO` | `"Every tonne that crossed the city's boundary went the long haul by the " + "world's lo...` | The legs card's (i). |
-| 7823 | `SectorScreen.FREIGHT_SHIPPERS_INFO` | `"The shippers billed by this division this month, largest bill first: each sector's is ...` | The shippers card's (i). |
-| 8030 | `SectorScreen.LEG_NAME` | `120` | The width of a leg's name column. |
-| 8069 | `SectorScreen.LegBar.BAND` | `26` | The bar's height, in pixels: 26. |
-| 8218 | `SectorScreen.FREIGHT_TRUCKS_INFO` | `"The trucks Haulage owns against the trucks the plant standing asks for to " + "carry t...` | Haulage's fleet card's (i). |
-| 8223 | `SectorScreen.FREIGHT_HAULAGE_QUOTE_INFO` | `"What a tonne's city leg costs the shipper.The rule: Haulage's running " + "cost plus a...` | Haulage's price card's (i). |
-| 8370 | `SectorScreen.FREIGHT_RAIL_INFO` | `"The wagon sets the railway owns against the sets its track standing needs." + "The tra...` | The railway's fleet card's (i). |
-| 8377 | `SectorScreen.FREIGHT_RAIL_QUOTE_INFO` | `"What the railway charges a tonne, as a share of what a lorry charges the " + "same ton...` | The railway's price card's (i). |
-| 8407 | `SectorScreen.FREIGHT_PORTS_INFO` | `"The terminals standing by kind, the tonnes each kind handled this month " + "against w...` | The berths card's (i). |
-| 8551 | `SectorScreen.SHELF_INFO` | `"A basket is one person's groceries for a month.The shelf moves a sixth of the way " + ...` | THE SHELF's (i). |
-| 8689 | `SectorScreen.FLOW_TALL` | `200` | The least a Sankey stands on the books' Picture, px; taller where its rows' labels need it. |
-| 8725 | `SectorScreen.FOLD_PAST` | `6` | The goods a column folds into one row past this many (the shops' and the kitchens' thirteen foods). |
+| 359 | `SectorScreen.LIST_INFO` | `"Monthly net income, staffing and capacity use or occupancy.Bars show profit share unde...` | What the list's (i) holds. |
+| 362 | `SectorScreen.NOTHING_YET_LIST` | `"Sector reports available after month end"` | The empty books' sentence (the old list's alert). |
+| 365 | `SectorScreen.NOTHING_YET_SECTOR` | `"Statement available after month end"` | ...and a business's (the old page's alert). |
+| 368 | `SectorScreen.TOP_PAGES` | `{ "The economy", "The list", "The chain" }` | Sectors' three tabs, the chips at the head of every form: The economy (UX20's page, Government's Output moved here), the list, the chain. |
+| 371 | `SectorScreen.TOP_ICONS` | `{ Icons.REPORTS, Icons.SECTOR, Icons.LINKED }` | Each tab's icon on its chip: the report's line, the sectors' mark, a link. |
+| 374 | `SectorScreen.ORDER_WORDS` | `{ "By family", "Net income ↓", "Utilisation ↑" }` | The words on the list's three sorts' chips, in SectorsView.Order's order. |
+| 377 | `SectorScreen.ROW_BAR_WIDE` | `120, ROW_BAR_HIGH = 4` | The width and height of the bar under a row's name (px). |
+| 380 | `SectorScreen.GATE_ICONS` | `{ Icons.STAFF, Icons.UTILITIES, Icons.DROP, Icons.ROADS, Icons.HEALTH, Icons.LORRY }` | The icon of each gate in SectorFlow.THROTTLES' order, on the line that says it. |
+| 452 | `SectorScreen.BOUGHT_INFO` | `"Monthly purchases, including services and imports."` | BOUGHT ABROAD's (i). |
+| 455 | `SectorScreen.SOLD_INFO` | `"Monthly sales, including services and exports."` | SOLD ABROAD's (i). |
+| 458 | `SectorScreen.CHAIN_INFO` | `"Purchases left, sales right.Band width shows value."` | What the chain's head says of itself, behind its (i). |
+| 461 | `SectorScreen.CHAIN_VIEWS` | `{ "Picture", "By stage" }` | The combined Picture opens first (UX26); UX21's By stage stays beside it. |
+| 468 | `SectorScreen.CHAIN_BAR_WIDE` | `84, CHAIN_BAR_HIGH = 6, CHAIN_MID_WIDE = 168` | The width and height of the bar of a chain row (px), the width of the middle where the sector stands, and the two tones of a bar. |
+| 469 | `SectorScreen.CITY_TONE` | `Palette.PEOPLE, ABROAD_TONE = Palette.TEXT_LABEL` |  |
+| 472 | `SectorScreen.STAGE_ICONS` | `{ Icons.FARMS, Icons.INDUSTRY, Icons.GEAR, Icons.SHOPS }` | The Icons mark of each stage of the chain, in ChainView.Stage's order. |
+| 1084 | `SectorScreen.RUNNING_INFO` | `"Capacity use combines staffing, power, water, roads, health and transport.Range across...` | RUNNING AT's (i). |
+| 1385 | `SectorScreen.STATEMENT_CHIPS` | `{ "Profit or loss", "Financial position", "Cash flows", "Changes in equity", "Notes" }` | The Statement view's chips, in the page's order, and the part of the page each lands the scroll on: the old page names for the first three (what a door lands at), then the equity statement and the ... |
+| 1388 | `SectorScreen.CHANGES` | `"Changes in equity", NOTES = "Notes"` | The two parts of the Statement view that are no old page's: the equity statement and the notes. |
+| 1391 | `SectorScreen.CHIP_TARGETS` | `{ STATEMENTS [ 0 ], STATEMENTS [ 1 ], STATEMENTS [ 2 ], CHANGES, NOTES }` | What each chip lands on, by STATEMENT_CHIPS' order. |
+| 1394 | `SectorScreen.MONEY_INFO` | `"Sales by product and market, revenue, costs and profit.Band width shows value."` | The money card's (i). |
+| 1397 | `SectorScreen.OWNS_INFO` | `"Assets equal liabilities plus equity.Both bars use the same scale."` | The sheet card's (i). |
+| 1400 | `SectorScreen.BRIDGE_INFO` | `"Opening cash plus monthly flows equals closing cash."` | The cash card's (i). |
+| 1918 | `SectorScreen.MARGIN_NOTE` | `"of revenue"` | MARGIN's note. |
+| 2420 | `SectorScreen.SHIPPER_COLUMN` | `80` | The width of one figure column of the shippers table. |
+| 2423 | `SectorScreen.SHIPPER_HEADS` | `{ ham.citybuildersim.sectors.Haulage.BILLED_AS, FreightView.RAIL_BILLED_AS, ham.citybui...` | The shippers table's column heads: the lines the bills are raised under, then the sum. |
+| 2759 | `SectorScreen.OPERATING_INFO` | `"Trading profit after sales tax and land costs."` | The operating line's (i): what it is, and the model's own operating income, which is before the ground and the sales tax (D4, D5). |
+| 2762 | `SectorScreen.REFUND_INFO` | `"Sales tax refund · Credits exceed tax on sales"` | The sales tax refund's (i). |
+| 2775 | `SectorScreen.RATIO` | `"cbs.ratio"` | A ratio row's mark, for ratioColumn(): its name and its (i) when there is none of it this month, else "". |
+| 3444 | `SectorScreen.WATCHED` | `"Above this level the bank monitors sector loans.", OWES_ALL = "Leverage 1 · Debt equal...` | What the gauge's two marks are. |
+| 3589 | `SectorScreen.INCOME` | `"income", SHEET = "sheet", EQUITY = "equity", CASH = "cash"` | Each statement's key in a business's open set: an open note on one is "income:note:5" in linesOpen(). |
+| 3592 | `SectorScreen.OUTSIDE_INFO` | `"Subsidies, arrears, deposit interest, coupons, forgiven debt and theft affect equity w...` | Note 6, and the equity statement's outside line: what the outside lines are (F1). |
+| 3595 | `SectorScreen.DERIVED_INFO` | `"Legacy estimate · Subscriptions since founding less buybacks since loading.Retained ea...` | Share capital's line and note, when a save from before 0.7.75 was loaded (R3). |
+| 3598 | `SectorScreen.CAPITAL_INFO` | `"Founding equity plus local and foreign share issues less buybacks."` | Share capital's line and note (R3). |
+| 3601 | `SectorScreen.STOCK_WORDS` | `"Inventory is valued at current prices.Price changes affect assets even without sales."` | Note 7: the stock. |
+| 3604 | `SectorScreen.LAND_WORDS` | `"Current land value by terrain.Buildings use flat land and foothills.Infrastructure use...` | Note 11 (ET3, spec-earth2-terrain 5.3): its land by the ground it stands on. |
+| 3621 | `SectorScreen.ABROAD_WORDS` | `"Foreign deposits plus reinvested interest at the latest valuation exchange rate.Firms ...` | Note 9: what it holds abroad. |
+| 3624 | `SectorScreen.DUE_WORDS` | `"Principal due within twelve months.Loans and bonds mature in full.Mortgages follow the...` | What falls due within a year (R2), behind its line's and its card's (i). |
+| 3627 | `SectorScreen.NOT_SPLIT_WORDS` | `"Debt maturities available one month after loading."` | The month after a load, R2's line. |
+| 3703 | `SectorScreen.EQUITY_HEADS` | `{ "share capital", "retained + revalued", "total" }` | The equity statement's columns (R3). |
+| 3706 | `SectorScreen.REVALUED_INFO` | `"Residual equity change from differences between purchase prices and carrying values of...` | The equity statement's remainder's (i). |
+| 3741 | `SectorScreen.SCHEDULE_RATE` | `70, SCHEDULE_RUNS = 80` | The debt schedule's columns (R7): the kind (DEBT_KIND), five figures (DEBT_FIGURE), the rate and when the last of it falls due. |
+| 3744 | `SectorScreen.SCHEDULE_INFO` | `"Opening debt plus borrowing less repayments and write-offs.Includes this month's const...` | The schedule's (i). |
+| 3871 | `SectorScreen.DEBT_KIND` | `130, DEBT_FIGURE = 100` | The debt card's columns: the kind, then owed, within a year, in one to five, after five, and the month's interest. |
+| 3874 | `SectorScreen.PANEL_KIND` | `116, PANEL_FIGURE = 66` | ...and in the panel (UX10): the kind and five figures in its card's inside. |
+| 3986 | `SectorScreen.EVERY_GATE_INFO` | `"A dash means the requirement does not apply.Costs include land.Minimum interest covera...` | EVERY BUILDING AT EVERY GATE's (i): since 0.7.122 the last gate the interest on its whole cost, consider()'s brake (batch C1). |
+| 3990 | `SectorScreen.GATE_NAME` | `200, GATE_MARK = 44, GATE_FIGURE = 96, GATE_PAYBACK = 84, GATE_PAYS = 210` | The grid's columns: the building, a gate's mark, a figure, the payback, how it would pay. |
+| 3993 | `SectorScreen.GATE_HEADS` | `SectorsView.GATE_HEADS` | The gates' heads, in BuildCard.GateKind's order: the sixth, since 0.7.122, the interest on its whole cost, and the seventh (I13-L) the mortgage lender's test - a column only where a building of the... |
+| 4228 | `SectorScreen.SHARE_ROWS` | `{ new ShareRow("Shares", "n", SectorBooks.ShareFigures : : shares), new ShareRow("Month...` |  |
+| 4279 | `SectorScreen.SHARE_LABEL` | `220, SHARE_FIGURE = 120` | The report's columns. |
+| 4483 | `SectorScreen.ShareLadder.LANE` | `15, ZONE = 18, BAND = 10, GAP = 8, HEIGHT = 3 * LANE + ZONE` |  |
+| 4485 | `SectorScreen.ShareLadder.LANES` | `{ { 0, 1, 2 }, { 0, 1, 2 }, { 1, 2, 0 }, { 1, 2, 0 }, { 1, 2, 0 } }` | The lanes a mark's label may stand in, best first: 0 over the line, 1 and 2 under it. |
+| 4605 | `SectorScreen.CONTROL_INFO` | `"Private firms invest independently.Land, taxes, wages and interest rates affect their ...` | WHAT YOU CONTROL's (i): the old page's last paragraph. |
+| 4608 | `SectorScreen.WAITING_INFO` | `"Land is the only obstacle to construction next month."` | The waiting-on-ground alert's (i). |
+| 4970 | `SectorScreen.EQUIPMENT_INFO` | `"Discounted savings must cover equipment cost.Monthly savings must cover interest on th...` | ITS EQUIPMENT's (i): research-design 2.2's rule, in two sentences. |
+| 5173 | `SectorScreen.FLOW_INFO` | `"Payments use the last income statement.Quantities reflect current production and may d...` | The flow's money and units: which month each is (SectorFlow's two months). |
+| 5240 | `SectorScreen.HOLDS_INFO` | `"Capacity utilisation equals the product of all six rates.The lowest rate is highlighted."` | The (i) of WHAT HOLDS THE PLANT. |
+| 5243 | `SectorScreen.BINDS` | `{ { "Staffing limit", "Jobs filled %s" }, { "Power limit", "Power supplied %s" }, { "Wa...` | What the gate that binds says, by THROTTLES' index: "Roads bind: ..." - its first word and its verb, and what its ratio is the share of. |
+| 5412 | `SectorScreen.TONNES_INFO` | `"Imports and exports have local and long-distance legs.Local freight uses trucks or rai...` | What the strip's (i) says. |
+| 5415 | `SectorScreen.PELLET_INFO` | `"Ore, coal and pellets at full capacity.A siding replaces part of the local truck route...` | The siding line's (i) is its own sentence; the plant card's. |
+| 5418 | `SectorScreen.MOVE_NAME` | `150` | The width of a line's name column. |
+| 5507 | `SectorScreen.VANS_WORDS` | `"Own vans · Monthly tonnage excluded"` | What a good with no city leg in the model says, in the panel. |
+| 5748 | `SectorScreen.REFINERY_HEAD` | `"MONTHLY REFINERY OUTPUT"` | The card's heading, its line, and what its (i) says. |
+| 5750 | `SectorScreen.REFINERY_SUB` | `"Crude flows"` | ...the line beside the heading... |
+| 5752 | `SectorScreen.REFINERY_INFO` | `"Wells, reserves and imports supply crude.Distillation separates gas through residue.Co...` | ...and the (i)'s words: the picture read from left to right. |
+| 6088 | `SectorScreen.HATCHES` | `new java.util.HashMap<>()` | The hatchings made so far, by colour and opacity (hatch()'s cache). |
+| 6204 | `SectorScreen.INDUSTRY_INFO` | `"Inputs, production and buyers share a scale in tonnes or cubic metres for forestry.Hat...` | What the materials card's (i) says: the picture read from left to right. |
+| 6428 | `SectorScreen.HOMES_INFO` | `"Bars show homes by occupancy and ownership.Hatching marks listings already counted.Das...` |  |
+| 6640 | `SectorScreen.SECTOR_INFO` | `"Inputs, plants and buyers share a scale in tonnes for goods or dollars for shops and s...` | What the sector card's (i) says: the picture read from left to right. |
+| 6643 | `SectorScreen.SECTOR_STRIP_WORDS` | `"Solid · Local Hatched · Foreign Pale · Inventory"` | The words beside the strip's heading under a sector's picture. |
+| 6951 | `SectorScreen.OIL_WELLS_INFO` | `"Land well output falls 10% annually.Offshore output holds for three years, then falls ...` | What the oil industry's (i)s say. |
+| 6953 | `SectorScreen.OIL_UNITS_INFO` | `"Spread per litre equals product value less feedstock value.Local prices reflect import...` | ...THE REFINERY's, its units' table... |
+| 6955 | `SectorScreen.OIL_PRODUCTS_INFO` | `"Local and world prices, world price relative to crude, and monthly production, consump...` | ...PRODUCTS', crude's and the nine products' table... |
+| 6957 | `SectorScreen.OIL_RESERVE_INFO` | `"Fill and Release cancel each other.Purchases use local supply first, then imports, sub...` | ...and THE STRATEGIC RESERVE's, which the Fill and Release cards' (i)s say too. |
+| 6959 | `SectorScreen.RESERVE_CAVEAT` | `"Next clearing price applies.Excess orders expire."` | The Fill card's caveat under its effects... |
+| 6961 | `SectorScreen.RESERVE_CAVEAT_INFO` | `"Estimated at today's import price.Local supply is shared with refiners.Imports cover t...` | ...and what its (i) says: an order for the next clearing, paid at the next strike. |
+| 6963 | `SectorScreen.RELEASE_CAVEAT` | `"Unsold crude stays in reserve."` | The Release card's caveat; its (i) is OIL_RESERVE_INFO. |
+| 6966 | `SectorScreen.RESERVE_LADDER` | `380` | The lever's ladder width on its dial card. |
+| 7387 | `SectorScreen.PANEL_PRODUCTS` | `{ 0, 66, 64, 64, 64, 64 }` | The products' columns in the panel: the product takes the rest. |
+| 7390 | `SectorScreen.PANEL_PRODUCT_HEADS` | `{ "Product", "price", "made", "used", "imports", "exports" }` | ...and their heads. |
+| 7533 | `SectorScreen.FREIGHT_STRIP_INFO` | `"Haulage, Rail and Ports share one set of accounts.Each division reports monthly freigh...` | What the division strip's (i) says. |
+| 7536 | `SectorScreen.FREIGHT_LEGS_INFO` | `"Long haul covers rail, foreign trucks and ships.Local freight uses trucks, sidings and...` | The legs card's (i). |
+| 7539 | `SectorScreen.FREIGHT_SHIPPERS_INFO` | `"Largest bills first.Power plant charges reduce electricity income."` | The shippers card's (i). |
+| 7745 | `SectorScreen.LEG_NAME` | `120` | The width of a leg's name column. |
+| 7784 | `SectorScreen.LegBar.BAND` | `26` | The bar's height, in pixels: 26. |
+| 7933 | `SectorScreen.FREIGHT_TRUCKS_INFO` | `"Existing plants determine local truck demand.Trucks exceeding depot capacity park on s...` | Haulage's fleet card's (i). |
+| 7936 | `SectorScreen.FREIGHT_HAULAGE_QUOTE_INFO` | `"The monthly quote approaches operating cost plus a return on trucks, depots and land.S...` | Haulage's price card's (i). |
+| 8079 | `SectorScreen.FREIGHT_RAIL_INFO` | `"Track, stations and sidings determine capacity.Staffing limits service.Priority berths...` | The railway's fleet card's (i). |
+| 8082 | `SectorScreen.FREIGHT_RAIL_QUOTE_INFO` | `"Rail rates cover operating costs and the return on track per tonne, subject to a minim...` | The railway's price card's (i). |
+| 8110 | `SectorScreen.FREIGHT_PORTS_INFO` | `"Amber indicates utilisation above 90%.Handling charges per tonne cannot fall below cit...` | The berths card's (i). |
+| 8249 | `SectorScreen.SHELF_INFO` | `"One basket covers one person's monthly groceries.Price adjusts by one sixth of the gap...` | THE SHELF's (i). |
+| 8381 | `SectorScreen.FLOW_TALL` | `200` | The least a Sankey stands on the books' Picture, px; taller where its rows' labels need it. |
+| 8417 | `SectorScreen.FOLD_PAST` | `6` | The goods a column folds into one row past this many (the shops' and the kitchens' thirteen foods). |
 
 ### ServicesScreen.java ([map](map/ServicesScreen.md))
 
@@ -7960,48 +7959,47 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 369 | `ServicesScreen.PANEL_TAB` | `(PanelPieces.WIDE - 3 * 6) / 4` | One tab's width in the panel: the row of four, the gaps between them taken out. |
 | 855 | `ServicesScreen.MONEY_NAME` | `130, MONEY_NAME_NARROW = 78` | The width of a money row's name, wide and in the panel. |
 | 1012 | `ServicesScreen.SICK_INFO` | `String.format("Without care %.0f%% · With full care %.0f%% · Maximum %.0f%%.Sick worker...` | The sick rate's (i): what the bar is, its floor and its cap, and why it is a cost of output and not of wages. |
-| 1115 | `ServicesScreen.CAUSES_OF_DEATH_INFO` | `"What people died of in 1900, and how many still do.Each cause " + "follows Canada's ow...` | What people die of's (i): the seven causes of 1900, that each follows Canada's own history, that a city short of water, food or care dies of them sooner, and that the children's share sits inside c... |
-| 1388 | `ServicesScreen.BURIAL_INFO` | `"A household that can save a plot's price over ten years chooses burial; " + "the ones ...` | The burial choice (the death care page's note). |
-| 1422 | `ServicesScreen.LONG_SICK_INFO` | `String.format("Everybody sick this month, by how long they have been ill: the left bar ...` | The long sick's (i): who can die of it, at what chance by age (the elders' too, which the old note left out). |
-| 1431 | `ServicesScreen.RECOVERY_INFO` | `String.format("Monthly recovery · Untreated %.0f%% · Full care up to %.0f%% as medicine...` | What care cures, in words. |
-| 1543 | `ServicesScreen.INFANT_DEATHS_INFO` | `"The largest single effect in the health model — an uncovered city loses babies at many...` | What each effect of childcare and senior care says behind its (i), on the wide page and in the panel. |
-| 1604 | `ServicesScreen.PLOTS_INFO` | `"Plots are consumed permanently — the land never comes back, and a cemetery " + "cannot...` | Plots are permanent (the ground's note). |
-| 1608 | `ServicesScreen.CREMATORIA_INFO` | `"A rate rather than a stock, and it needs almost no land — which makes it " + "the answ...` | The crematoria's note. |
-| 2271 | `ServicesScreen.GROUND_FULL_WORDS` | `"every plot is taken"` | What a ground with no plot free says under its figure and beside its ring. |
-| 2274 | `ServicesScreen.DISEASES_GONE` | `diseasesDownWords()` | What the wide page says where the diseases of 1900 are down to today's level, and which of them still kill (MED2). |
-| 2287 | `ServicesScreen.CAUSES_WIDTHS` | `{ 300, 64, 150, 215 }` | The columns of the causes' table: its widths. |
-| 2309 | `ServicesScreen.HEALTH_BOOKS_NOTHING` | `"No care buildings · No costs", HEALTH_BOOKS_NOT_RUN = "No costs or fees"` |  |
-| 2323 | `ServicesScreen.NO_SCHOOL` | `"no school stands"` | What the first figure's note says of a city with no school of any kind (the Alerts' SCHOOLS and COLLEGES marks are on the tab). |
-| 2326 | `ServicesScreen.STAGES` | `{ EducationType.ELEMENTARY, EducationType.MIDDLE, EducationType.HIGH }` | The three stages a child passes through, in order. |
-| 2365 | `ServicesScreen.WOULD_COME_LEAST` | `.5` | The fewest people who would come to a school for it to be worth a button to build it: half a person, which people() writes as one. |
-| 2380 | `ServicesScreen.GAUGES_WORDS` | `"Estimates use current wages and tuition."` | What the two gauges are, said once where a page has several courses (the Professions), and at the foot of a course not built. |
-| 2383 | `ServicesScreen.NOBODY_WOULD_COME` | `"No expected enrolment at current wages and tuition."` | What a course page says first where nobody would come: the school would teach nobody. |
-| 2411 | `ServicesScreen.SCHOOLS` | `"Schools", AFTER_SCHOOL = "After school"` | Education's pages after the overview (UX20): the basic ladder as steps, and the qualification ladder with the schools above it. |
-| 2672 | `ServicesScreen.SUBSIDY_INFO` | `"The subsidy is one dial for every course in the city, on the Policy screen, beside the...` | What the subsidy is, as the seat's price line said it: one dial, and what its ends do. |
-| 2777 | `ServicesScreen.WOULD_COME_ROWS` | `4` | The most rows the overview's group draws: the rest are one line. |
-| 2870 | `ServicesScreen.QUALIFICATION_INFO` | `"Pay after cost is a whole path: every fee along it after subsidy, and nothing earned w...` | What the qualification ladder is and how it is struck, as Policy's page said it (moved with the page). |
-| 3088 | `ServicesScreen.GAUGE_WIDE` | `260, GAUGE_COMPACT = 200` | The widths a course's two gauges are drawn at in the wide page's card and in the professions' cards. |
-| 3106 | `ServicesScreen.GAUGE_GAP` | `12` | The gap between two gauges side by side. |
-| 3295 | `ServicesScreen.DIPLOMA_INFO` | `"Teens age out at a steady rate and the ones who were in school leave with " + "a diplo...` | The diplomas' (i): the teens' note, and what the figure is (and is not). |
-| 3303 | `ServicesScreen.LADDER_INFO` | `String.format("The ladder serves the minimum of its three stages, not the average — the...` | The basic ladder's notes: the minimum of three, and the four-and-three split. |
-| 3313 | `ServicesScreen.PROFESSIONS_INFO` | `"A band row on the People screen can say the city has eight hundred " + "graduates and ...` | The professions page's sentence. |
-| 3468 | `ServicesScreen.GATES_INFO` | `String.format("The funnel is why that many and not more.Who could enrol holds the level...` | The gates' (i): why that many and not more, as the old page said it under its five lines. |
-| 3480 | `ServicesScreen.COULD_ENROL` | `"Who holds the level this course takes, in the workforce - and for a " + "professional ...` | Who could enrol, in words (the old page's note). |
-| 3484 | `ServicesScreen.RETURN_INFO_PREFIX` | `"How much better off somebody is for doing it - 0 means not worth it.\n\n"` | The wage return's (i) opens on this, then says what the return is measured against (returnNote()). |
-| 3753 | `ServicesScreen.POWER_INFO` | `"Power is counted in kilowatts, a rate - the screens wrote watts until " + "0.7.28, a t...` | The power row's (i): the unit, the staff discount, one workforce, who is billed. |
-| 3763 | `ServicesScreen.BROWNOUT_INFO` | `"Every industrial and commercial building's output is cut in proportion " + "— a browno...` | A brownout's (i), as the grid's old alert said it. |
-| 3768 | `ServicesScreen.WATER_INFO` | `"Water is counted in units of 10,000 gallons a month.The people draw " + "their own(res...` | The water row's (i). |
-| 3949 | `ServicesScreen.CAUSES_INFO` | `"Each adult counts under the strongest risk factor.Police deter crime.Housing and emplo...` | The causes' (i). |
-| 3952 | `ServicesScreen.STOLEN_INFO` | `"What is stolen goes to the offenders' households.The killings are next" + " month's de...` | What is stolen, and the injured (the old "what it did" note). |
-| 3956 | `ServicesScreen.CAUGHT_INFO` | `"Anybody caught with no staffed cell free stays on the street and keeps" + " offending....` | Anybody caught with no cell (the prisons' note). |
-| 3961 | `ServicesScreen.OFFICERS_INFO` | `crime -> String.format("%s officers per 100,000 people.Canada has %s; full coverage is ...` | The officers against Canada, and the founding constabulary. |
-| 4179 | `ServicesScreen.PRICE_DOOR` | `120` | What a "Set the fee" door and its gap take of a price line's width in the panel. |
-| 4182 | `ServicesScreen.PRICED_OUT_SHOWN` | `.5` | The fewest people priced out that the books say so of: half a person, which people() writes as one (a figure under it wrote "0 priced out"). |
-| 4359 | `ServicesScreen.EDUCATION_BOOKS_NOTHING` | `"No school stands; nothing is spent.", EDUCATION_BOOKS_FOUNDING = "Founding schools · N...` | ...and the one line it is: no school standing, the founding schools alone, or a school standing in a loaded city that has not run a month. |
-| 4463 | `ServicesScreen.UTILITY_BOOKS_NOTHING` | `"The plants sell nothing and cost nothing this month."` | ...and the one line it is. |
-| 4525 | `ServicesScreen.SAFETY_BOOKS_NOTHING` | `"No stations or prisons · No costs", SAFETY_BOOKS_NOT_RUN = "Nothing was spent on the p...` |  |
-| 4578 | `ServicesScreen.POWER_PAGE` | `"Power", WATER_PAGE = "Water"` | Utilities' pages after the overview (UX20): the power's and the water's. |
-| 4581 | `ServicesScreen.HOMES_ALARM_SHARE` | `.25` | The share of the month's crimes that a reason homes mend (no home, crowding) must make before Safety raises an alarm of its own: a quarter of them. |
+| 1115 | `ServicesScreen.CAUSES_OF_DEATH_INFO` | `"Causes of death since 1900 follow Canadian trends.Chlorination reduced typhoid, better...` | What people die of's (i): the seven causes of 1900, that each follows Canada's own history, that a city short of water, food or care dies of them sooner, and that the children's share sits inside c... |
+| 1378 | `ServicesScreen.BURIAL_INFO` | `"Households choose burial if they can save for a plot in ten years.Others choose cremat...` | The burial choice (the death care page's note). |
+| 1408 | `ServicesScreen.LONG_SICK_INFO` | `String.format("Illness duration runs from new cases to a year or more.Each month, conti...` | The long sick's (i): who can die of it, at what chance by age (the elders' too, which the old note left out). |
+| 1414 | `ServicesScreen.RECOVERY_INFO` | `String.format("Monthly recovery · Untreated %.0f%% · Full care up to %.0f%% as medicine...` | What care cures, in words. |
+| 1525 | `ServicesScreen.INFANT_DEATHS_INFO` | `"Infant mortality rises sharply without childcare.", BABIES_ILL_INFO = "Without childca...` | What each effect of childcare and senior care says behind its (i), on the wide page and in the panel. |
+| 1579 | `ServicesScreen.PLOTS_INFO` | `"Used plots permanently occupy land."` | Plots are permanent (the ground's note). |
+| 1582 | `ServicesScreen.CREMATORIA_INFO` | `"Cremation capacity renews each month and uses little land."` | The crematoria's note. |
+| 2236 | `ServicesScreen.GROUND_FULL_WORDS` | `"every plot is taken"` | What a ground with no plot free says under its figure and beside its ring. |
+| 2239 | `ServicesScreen.DISEASES_GONE` | `diseasesDownWords()` | What the wide page says where the diseases of 1900 are down to today's level, and which of them still kill (MED2). |
+| 2252 | `ServicesScreen.CAUSES_WIDTHS` | `{ 300, 64, 150, 215 }` | The columns of the causes' table: its widths. |
+| 2274 | `ServicesScreen.HEALTH_BOOKS_NOTHING` | `"No care buildings · No costs", HEALTH_BOOKS_NOT_RUN = "No costs or fees"` |  |
+| 2288 | `ServicesScreen.NO_SCHOOL` | `"no school stands"` | What the first figure's note says of a city with no school of any kind (the Alerts' SCHOOLS and COLLEGES marks are on the tab). |
+| 2291 | `ServicesScreen.STAGES` | `{ EducationType.ELEMENTARY, EducationType.MIDDLE, EducationType.HIGH }` | The three stages a child passes through, in order. |
+| 2330 | `ServicesScreen.WOULD_COME_LEAST` | `.5` | The fewest people who would come to a school for it to be worth a button to build it: half a person, which people() writes as one. |
+| 2346 | `ServicesScreen.NOBODY_WOULD_COME` | `"No expected enrolment"` | What a course page says first where nobody would come: the school would teach nobody. |
+| 2374 | `ServicesScreen.SCHOOLS` | `"Schools", AFTER_SCHOOL = "After school"` | Education's pages after the overview (UX20): the basic ladder as steps, and the qualification ladder with the schools above it. |
+| 2635 | `ServicesScreen.SUBSIDY_INFO` | `"Policy sets one tuition subsidy for all courses.Without it, only top earners enrol.Ful...` | What the subsidy is, as the seat's price line said it: one dial, and what its ends do. |
+| 2738 | `ServicesScreen.WOULD_COME_ROWS` | `4` | The most rows the overview's group draws: the rest are one line. |
+| 2831 | `ServicesScreen.QUALIFICATION_INFO` | `"Net monthly return includes all fees after subsidies and assumes no earnings during st...` | What the qualification ladder is and how it is struck, as Policy's page said it (moved with the page). |
+| 3039 | `ServicesScreen.GAUGE_WIDE` | `260, GAUGE_COMPACT = 200` | The widths a course's two gauges are drawn at in the wide page's card and in the professions' cards. |
+| 3057 | `ServicesScreen.GAUGE_GAP` | `12` | The gap between two gauges side by side. |
+| 3246 | `ServicesScreen.DIPLOMA_INFO` | `"Students still in school when they reach adulthood receive diplomas.Most arrivals alre...` | The diplomas' (i): the teens' note, and what the figure is (and is not). |
+| 3249 | `ServicesScreen.LADDER_INFO` | `String.format("Coverage equals the lowest of the three stages.Spare seats elsewhere can...` | The basic ladder's notes: the minimum of three, and the four-and-three split. |
+| 3254 | `ServicesScreen.PROFESSIONS_INFO` | `"Even 800 graduates cannot fill 200 medical posts without licences.Four professional sc...` | The professions page's sentence. |
+| 3401 | `ServicesScreen.GATES_INFO` | `String.format("Eligible workers need the prerequisite and cannot already hold the licen...` | The gates' (i): why that many and not more, as the old page said it under its five lines. |
+| 3406 | `ServicesScreen.COULD_ENROL` | `"Workers need the prerequisite.Professional courses exclude current licence holders."` | Who could enrol, in words (the old page's note). |
+| 3409 | `ServicesScreen.RETURN_INFO_PREFIX` | `"Wage gain after costs · 0 means no benefit.\n\n"` | The wage return's (i) opens on this, then says what the return is measured against (returnNote()). |
+| 3665 | `ServicesScreen.POWER_INFO` | `"Power is measured in kilowatts(kW).Before 0.7.28, labels incorrectly showed watts.\n\n...` | The power row's (i): the unit, the staff discount, one workforce, who is billed. |
+| 3668 | `ServicesScreen.BROWNOUT_INFO` | `"A brownout reduces industrial and commercial output in proportion to the power shortage."` | A brownout's (i), as the grid's old alert said it. |
+| 3671 | `ServicesScreen.WATER_INFO` | `"One water unit is 10,000 gallons per month.Residents and buildings both use water.Only...` | The water row's (i). |
+| 3837 | `ServicesScreen.CAUSES_INFO` | `"Each adult counts under the greatest risk.Police shortages also affect all adults outs...` | The causes' (i). |
+| 3840 | `ServicesScreen.STOLEN_INFO` | `"Offenders' households receive stolen funds.Homicides count toward next month's adult d...` | What is stolen, and the injured (the old "what it did" note). |
+| 3843 | `ServicesScreen.CAUGHT_INFO` | `"Without staffed cells, those caught remain free to reoffend.Released prisoners seek wo...` | Anybody caught with no cell (the prisons' note). |
+| 3847 | `ServicesScreen.OFFICERS_INFO` | `crime -> String.format("Officers per 100,000 · City %s · Canada %s · Full coverage twic...` | The officers against Canada, and the founding constabulary. |
+| 4064 | `ServicesScreen.PRICE_DOOR` | `120` | What a "Set the fee" door and its gap take of a price line's width in the panel. |
+| 4067 | `ServicesScreen.PRICED_OUT_SHOWN` | `.5` | The fewest people priced out that the books say so of: half a person, which people() writes as one (a figure under it wrote "0 priced out"). |
+| 4231 | `ServicesScreen.EDUCATION_BOOKS_NOTHING` | `"No school stands; nothing is spent.", EDUCATION_BOOKS_FOUNDING = "Founding schools · N...` | ...and the one line it is: no school standing, the founding schools alone, or a school standing in a loaded city that has not run a month. |
+| 4332 | `ServicesScreen.UTILITY_BOOKS_NOTHING` | `"No utility sales or costs this month"` | ...and the one line it is. |
+| 4393 | `ServicesScreen.SAFETY_BOOKS_NOTHING` | `"No stations or prisons · No costs", SAFETY_BOOKS_NOT_RUN = "No police or prison spendi...` |  |
+| 4445 | `ServicesScreen.POWER_PAGE` | `"Power", WATER_PAGE = "Water"` | Utilities' pages after the overview (UX20): the power's and the water's. |
+| 4448 | `ServicesScreen.HOMES_ALARM_SHARE` | `.25` | The share of the month's crimes that a reason homes mend (no home, crowding) must make before Safety raises an alarm of its own: a quarter of them. |
 
 ### Settings.java ([map](map/Settings.md))
 
@@ -8185,73 +8183,73 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 243 | `TradeScreen.OVERVIEW_GOODS` | `8, PAGE_GOODS = 12` | The Overview shows this many goods; What we trade this many before "+N more" (the spec's D6). |
 | 246 | `TradeScreen.EXCHANGE_CARD` | `"#exchange", HOLDINGS = "#holdings", FORCES = "#forces", DEBT = "#debt", LEAVE = "#leav...` | The scroll targets a door can land on. |
 | 473 | `TradeScreen.BOUND_TO_FRAME` | `"trade.frame", BOUND_TO_SCROLLER = "trade.scroller"` | The key in a kept scroller's properties for the frame its height is bound to, and in a kept page's for the scroller its width is bound to (frameOver()). |
-| 481 | `TradeScreen.LEAD_INFO` | `"What the city sells, what it buys, and what it owes in somebody else's money." + "The ...` | The tab's (i): the landing's lead (the spec's L2), and what the Overview shows. |
-| 487 | `TradeScreen.PAGE_INFO` | `{ "What the city sells abroad and what it buys, good by good or business by business, f...` | Each page's (i), in PAGES' order after the Overview: what it holds (the landing's row blurbs until 0.7.35). |
-| 535 | `TradeScreen.NOT_COUNTED` | `"not counted yet"` | What a figure of the month says until a month has turned since the city was loaded or founded (ForeignAccounts.isMonthCounted()). |
-| 538 | `TradeScreen.NOT_COUNTED_NOTE` | `"since the city was founded, or loaded from a save before 0.7.46: a month on, it is"` | ...and its note. |
-| 933 | `TradeScreen.OVERVIEW_DOCK` | `"trade-overview"` | The Overview's partners, docked beside the panel (PageDock). |
-| 1093 | `TradeScreen.GAUGES_INFO` | `"Always here, deliberately understated, and the same three every month - so a " + "play...` | The section's (i): the banner's reason (the spec's L8). |
-| 1272 | `TradeScreen.PANEL_NAMES` | `140, PANEL_NET = 70` | The names' and the net column's widths in the panel's mirrored bars (UX12). |
-| 1275 | `TradeScreen.TRADE_INFO` | `"Every good the city's businesses sold abroad and bought abroad this month, from " + "t...` | WHAT WE TRADE's (i). |
-| 1283 | `TradeScreen.NOTHING_CROSSED` | `"Nothing crossed the city's edge this month.No exports, no imports, nothing " + "borrow...` | The empty month's whole (the spec's M2). |
-| 1353 | `TradeScreen.PUMP_WORDS` | `String.format("The grocers' filling stations buy the drivers' petrol at wholesale - the...` | Petrol's popover, under the pump price (0.7.83): where it comes from - the fuel duty on the sign since 0.7.103. |
-| 1359 | `TradeScreen.FREIGHT_AFTER_LOAD` | `"Not counted yet: the railway's freight on each good is struck when the month " + "turn...` | The prices before a month is counted - a city just founded, or loaded from a save before 0.7.46 (the spec's B14; a newer save carries the month's trade the freight is struck on, A1). |
-| 1384 | `TradeScreen.RATE_INFO` | `"How many of the city's dollars one US dollar costs.Higher is a weaker currency: " + "i...` | THE CURRENCY's (i): the unit, and parity (the spec's Q1, Q3). |
-| 1391 | `TradeScreen.REAL_USD_INFO` | `"The game has two US dollars.The one above is the in-game one, whose prices move with t...` | The real 2015 US$'s (i) (D29): the game has two US dollars, and this is the one the nations' output is counted in. |
-| 1397 | `TradeScreen.STRUCK_INFO` | `String.format("What the city's traded goods are priced at: the dock's imports and expor...` | THE RATE's line for the D$ the goods are struck at (AN2): what the traded goods are priced at, and how it follows the rate (AN1's PASS_THROUGH). |
-| 1404 | `TradeScreen.REAL_EFFECTIVE_INFO` | `"The city's dollar against the moneys of the nations it trades with, each weighted by h...` | The real effective rate's (i) (D29). |
-| 1410 | `TradeScreen.WEIGHS_NAMED` | `4` | How many partners the line under the real effective rate names before it says how many more there are (WN5b). |
-| 1490 | `TradeScreen.COVER_SCALE` | `ForeignAccounts.COMFORTABLE_COVER * 2` | The cover gauge's scale: twice the comfortable line, a year of imports. |
-| 1517 | `TradeScreen.PARITY_SCALE` | `ForeignAccounts.PARITY_FAR * 1.5` | The parity gauge's scale either side: half as far again as PARITY_FAR, so the red band shows. |
-| 1520 | `TradeScreen.COVER_INFO` | `String.format("Import cover is the oldest test there is: if every dollar of " + "earnin...` | The gauges' (i)s: what each one measures (the cover sentence, the spec's C1; the others the landing's notes). |
-| 1526 | `TradeScreen.BACKING_INFO` | `String.format("The vault against the foreign money parked in the city's bank, " + "whic...` | ...the backing gauge's: the vault against the money that can leave, and where a run becomes likely. |
-| 1530 | `TradeScreen.PARITY_INFO` | `String.format("How far the rate sits from parity - where a basket costs the same " + "h...` | ...and the parity gauge's: the one parity rule's two lines, and where else they are read. |
-| 1554 | `TradeScreen.NOTHING` | `.0005` | Under half a dollar is nothing: a step that small is named, not drawn. |
-| 1619 | `TradeScreen.CURRENT_INFO` | `"What the city earned from the world by selling it things, less what it spent buying " ...` | The current account's note (the spec's A1). |
-| 1624 | `TradeScreen.FINANCIAL_INFO` | `"Borrowing abroad and foreign money parking here are both inflows, and neither is " + "...` | The financial account's note (A2). |
-| 1629 | `TradeScreen.INCOME_INFO` | `"Interest and dividends: what the businesses' and the households' paper abroad paid " +...` | The income line's note (B3). |
-| 1634 | `TradeScreen.SURPLUS_INFO` | `"A surplus month: the world owes the city a little more than it did, and that is what "...` | The month's closing words (the spec's D17). |
-| 1638 | `TradeScreen.DEFICIT_INFO` | `"A deficit month has to be settled in somebody else's money: out of the vault, or by " ...` | ...and a deficit month's. |
-| 1750 | `TradeScreen.MONTH_INFO` | `"Every dollar that crossed the city's edge this month, and which way.Steps: each " + "c...` | The hero's (i). |
-| 1756 | `TradeScreen.NOT_SAVED_INFO` | `"The month's flows across the edge - what was sold and bought abroad, the income, " + "...` | Why a city reads nothing yet (the spec's B1): founded, or loaded from a save before 0.7.46, which did not carry the month's flows (D4, built as A2). |
-| 1762 | `TradeScreen.HAND_INFO` | `"Below the line, and deliberately: an intervention does not earn or spend anything " + ...` | The treasury's hand (the spec's A6). |
-| 1767 | `TradeScreen.VALUATION_INFO` | `"%s of foreign claims were written off this month.It improves what the city owes " + "t...` | The valuation change (M5, A4; D15: a chip, not an alert). |
-| 1775 | `TradeScreen.VALUATION_LOSS_INFO` | `"%s of the city's claims abroad were lost this month - a short closed for nothing, whic...` | ...and the valuation that goes against the city (LF1c): a short closed for nothing leaves its buyers with a claim on the world gone, the world let off, so a month's valuation can net under nothing. |
-| 1832 | `TradeScreen.RIVER_INFO` | `"Band width is money.The two sides balance because they must: what came in and what " +...` | The river's foot (the spec's section 4: one line, the rest in the (i), no colour named). |
-| 1838 | `TradeScreen.DEFAULT_TIP_MILLIS` | `1000` | How long a tooltip waits before it shows when the code names no delay: JavaFX's own default, a second (what Tooltip.install gave the river's bars). |
-| 1930 | `TradeScreen.HOLDINGS_INFO` | `"The stocks the flows add up to - the rough shape of an international investment " + "p...` | The holdings' (i) (the spec's A5). |
-| 2148 | `TradeScreen.GOODS_MONTH` | `"goods:month"` | The goods-by-partner Sankey draws the month rather than the year while this key is in openLines (the fold keys' own home, so a redraw on the clock and the page's leaving and coming back keep it); t... |
-| 2151 | `TradeScreen.PARTNERS_WIDE` | `742, PARTNERS_TALL = 470` | The goods-by-partner Sankey's width in the wide page (mockup 19's 742 px), and its least height: five columns of labels need room. |
-| 2154 | `TradeScreen.CARD_AROUND` | `26` | What a card spends around the drawing it holds: its padding (12 a side) and its edge, so the river beside the goods takes what is left of the page. |
-| 2157 | `TradeScreen.PANEL_HEADS` | `List.of("FROM", "BOUGHT", "CITY", "SOLD", "TO")` | The column heads over the partners' Sankey in the panel, where its five columns stand about 50 px apart and TradeFlow.HEADS run over each other. |
-| 2160 | `TradeScreen.LABEL_SLACK` | `12` | What a name's label gives up out of the room its column leaves it: the halo's padding and the pane's own margin, so the name is one line and the figure under it is not cut. |
-| 2206 | `TradeScreen.BY_PARTNER_INFO` | `"What the city bought abroad and sold abroad, good by good and nation by nation.The goo...` | The card's (i): what the Sankey shows and where the year's cells come from. |
-| 2355 | `TradeScreen.RECORD_INFO` | `"One month says whether a mill was staffed.The run says whether the city earns its " + ...` | The record's sentence (the spec's H1). |
-| 2418 | `TradeScreen.WORLD_INFO` | `"Every world price is quoted in the world's money and converted at the rate.So a " + "w...` | The world prices' note (the spec's G3). |
-| 2479 | `TradeScreen.BAND_LEGS_INFO` | `"Between what the world pays for a good and what it charges to bring one in " + "there ...` | The card's (i): the legs, who each is paid to, and the two readings. |
-| 2490 | `TradeScreen.NO_BAND` | `"No good the city trades has both a world buyer and a world seller yet, so there is no ...` | The card's line while no good has a band: the world will not both buy and sell anything the city makes. |
-| 2494 | `TradeScreen.NO_BAND_TRADE` | `"Nothing has crossed the edge in the month the books last struck, so there is no " + "t...` | ...and while the books have no trade to weigh it by (a city just founded, or a month with nothing across the edge). |
-| 2653 | `TradeScreen.BandBar.BAND` | `26` | The bar's height, in pixels: 26, the Freight page's LegBar's. |
-| 2791 | `TradeScreen.FLOOR_DOCK` | `"trade-vault"` | The floor's dock (PageDock): the order's choices beside the panel while the vault page is in it. |
-| 3015 | `TradeScreen.FLOOR_INFO` | `String.format("A standing order to keep %d or %d months of imports in the vault: each m...` | THE FLOOR's (i): what the order is and what stops it. |
-| 3107 | `TradeScreen.PANEL_RATE_TALL` | `200` | How high the rate's plot is in the panel, under the title, the span chips and the legend. |
-| 3269 | `TradeScreen.FAIR_INFO` | `String.format("The fair level is where the fundamentals alone put the currency: parity'...` | The fair-level gauge's (i): what the level is and why its gauge has no verdict. |
-| 3316 | `TradeScreen.FORCE_LANE` | `104, FORCE_FIGURE = 64` | The width of a force's bar in the panel, its centre line in the middle, and of its figure. |
-| 3626 | `TradeScreen.HOLD_INFO` | `"The part of the month's move the vault's hold made: under a peg the rate stays at the ...` | THE HOLD's (i): what it is, why the six do not stand on their own under it, and what it is outside a band and a peg. |
-| 3645 | `TradeScreen.FORCES_INFO` | `"These parts add to the month's move, in log points of the rate.Parity's trend: the " +...` | The forces card's (i): the parts and what each is, the world's among them, and under a band or a peg the hold. |
-| 3655 | `TradeScreen.TREND_INFO` | `"The city's price level against the world's, on the basket with rent held to a third " ...` | ...and each force's own (i): what it is, and the dials behind it. |
-| 3658 | `TradeScreen.REAL_RATE_INFO` | `String.format("A real rate over the world's brings money here and holds the " + "curren...` |  |
-| 3663 | `TradeScreen.BALANCE_INFO` | `String.format("A year of the current and the financial account together, against a " + ...` |  |
-| 3667 | `TradeScreen.COVER_FORCE_INFO` | `String.format("An empty vault costs the currency a %.0f%% discount, falling to " + "not...` |  |
-| 3670 | `TradeScreen.INTERVENTION_INFO` | `String.format("Dollars the treasury buys cheapen the currency and dollars it " + "sells...` |  |
-| 3677 | `TradeScreen.WORLD_FORCE_INFO` | `String.format("The dollar's own swing against every money, money running to safety, and...` |  |
-| 3688 | `TradeScreen.MARKET_INFO` | `String.format("The currency's own swing, drawn from the city's seed so the same seed " ...` |  |
-| 3693 | `TradeScreen.GATE_INFO` | `String.format("How much of the market's swing and of the fundamentals - the real rate, ...` | The gate's (i): what it lets through, and what it does not gate. |
-| 3885 | `TradeScreen.FUNDAMENTALS_INFO` | `"The rate built up from parity, one step at a time, each row the rate after " + "its st...` | The steps card's (i): how to read the table. |
-| 3893 | `TradeScreen.RULE` | `String.format("The rate is parity's trend, times where the fundamentals put the currenc...` | THE RULE, folded at the page's foot: the board's paragraph in the model's words and dials. |
-| 3981 | `TradeScreen.VAULT_MOVED_INFO` | `"The vault is kept in dollars, so its dollar figure stays put and its local figure " + ...` | What the currency does to the vault (the spec's E2 note, both ways). |
-| 4053 | `TradeScreen.ONE_POT_INFO` | `"The vault is one pot — the game does not tag a dollar as borrowed or earned, and it " ...` | WHOSE IT IS's (i) (the spec's R4, and B11: the method's name is out of it). |
-| 4328 | `TradeScreen.MONEY_CHIP` | `{ "US$", "Euro", "Yen", "Pound", "Yuan", "C$", "A$", "Franc", "Gold" }` | The names on the exchange's chips (WN4), in ForeignAccounts' order: WorldMoneys.EIGHT's, then gold's (GD2, the ninth, in ounces). |
+| 481 | `TradeScreen.LEAD_INFO` | `"Trade, reserves and exchange rates"` | The tab's (i): the landing's lead (the spec's L2), and what the Overview shows. |
+| 484 | `TradeScreen.PAGE_INFO` | `{ "Imports and exports by product and industry", "Trading partners, freight and prices"...` | Each page's (i), in PAGES' order after the Overview: what it holds (the landing's row blurbs until 0.7.35). |
+| 527 | `TradeScreen.NOT_COUNTED` | `"Pending"` | What a figure of the month says until a month has turned since the city was loaded or founded (ForeignAccounts.isMonthCounted()). |
+| 530 | `TradeScreen.NOT_COUNTED_NOTE` | `"First month end · Includes pre-0.7.46 saves"` | ...and its note. |
+| 925 | `TradeScreen.OVERVIEW_DOCK` | `"trade-overview"` | The Overview's partners, docked beside the panel (PageDock). |
+| 1085 | `TradeScreen.GAUGES_INFO` | `"Import cover, withdrawable deposits and distance from parity"` | The section's (i): the banner's reason (the spec's L8). |
+| 1261 | `TradeScreen.PANEL_NAMES` | `140, PANEL_NET = 70` | The names' and the net column's widths in the panel's mirrored bars (UX12). |
+| 1264 | `TradeScreen.TRADE_INFO` | `"Imports and exports from company accounts.Includes services."` | WHAT WE TRADE's (i). |
+| 1267 | `TradeScreen.NOTHING_CROSSED` | `"No trade, borrowing or repayments abroad this month."` | The empty month's whole (the spec's M2). |
+| 1336 | `TradeScreen.PUMP_WORDS` | `String.format("Local petrol first, imports next.Pump markup %.0f%% plus sales tax and f...` | Petrol's popover, under the pump price (0.7.83): where it comes from - the fuel duty on the sign since 0.7.103. |
+| 1340 | `TradeScreen.FREIGHT_AFTER_LOAD` | `"Rail freight pending until month end.Prices may change."` | The prices before a month is counted - a city just founded, or loaded from a save before 0.7.46 (the spec's B14; a newer save carries the month's trade the freight is struck on, A1). |
+| 1364 | `TradeScreen.RATE_INFO` | `"Local currency per US dollar.A rise makes imports dearer and raises export receipts."` | THE CURRENCY's (i): the unit, and parity (the spec's Q1, Q3). |
+| 1367 | `TradeScreen.REAL_USD_INFO` | `"Cost of a 2015 US dollar at constant purchasing power."` | The real 2015 US$'s (i) (D29): the game has two US dollars, and this is the one the nations' output is counted in. |
+| 1370 | `TradeScreen.STRUCK_INFO` | `String.format("Goods and materials close 1/%.0f of the exchange rate gap monthly, half ...` | THE RATE's line for the D$ the goods are struck at (AN2): what the traded goods are priced at, and how it follows the rate (AN1's PASS_THROUGH). |
+| 1374 | `TradeScreen.REAL_EFFECTIVE_INFO` | `"Real exchange rate weighted by last year's trade.Founding 100.Above 100 means dearer e...` | The real effective rate's (i) (D29). |
+| 1377 | `TradeScreen.WEIGHS_NAMED` | `4` | How many partners the line under the real effective rate names before it says how many more there are (WN5b). |
+| 1457 | `TradeScreen.COVER_SCALE` | `ForeignAccounts.COMFORTABLE_COVER * 2` | The cover gauge's scale: twice the comfortable line, a year of imports. |
+| 1484 | `TradeScreen.PARITY_SCALE` | `ForeignAccounts.PARITY_FAR * 1.5` | The parity gauge's scale either side: half as far again as PARITY_FAR, so the red band shows. |
+| 1487 | `TradeScreen.COVER_INFO` | `String.format("Months of imports covered by reserves.Maximum protection at %.0f months,...` | The gauges' (i)s: what each one measures (the cover sentence, the spec's C1; the others the landing's notes). |
+| 1490 | `TradeScreen.BACKING_INFO` | `String.format("Reserves against withdrawable foreign deposits.Run risk below %.0f%%.", ...` | ...the backing gauge's: the vault against the money that can leave, and where a run becomes likely. |
+| 1493 | `TradeScreen.PARITY_INFO` | `String.format("Distance from equal purchasing power.Amber above %.0f%%, red above %.0f%...` | ...and the parity gauge's: the one parity rule's two lines, and where else they are read. |
+| 1514 | `TradeScreen.NOTHING` | `.0005` | Under half a dollar is nothing: a step that small is named, not drawn. |
+| 1577 | `TradeScreen.CURRENT_INFO` | `"Trade balance plus net investment income."` | The current account's note (the spec's A1). |
+| 1580 | `TradeScreen.FINANCIAL_INFO` | `"Foreign borrowing and deposits are capital inflows."` | The financial account's note (A2). |
+| 1583 | `TradeScreen.INCOME_INFO` | `"Interest and dividends received less payments abroad."` | The income line's note (B3). |
+| 1586 | `TradeScreen.SURPLUS_INFO` | `"Net inflow from abroad"` | The month's closing words (the spec's D17). |
+| 1588 | `TradeScreen.DEFICIT_INFO` | `"Net outflow abroad"` | ...and a deficit month's. |
+| 1698 | `TradeScreen.MONTH_INFO` | `"Monthly flows by account.The outlined band shows the balance."` | The hero's (i). |
+| 1701 | `TradeScreen.NOT_SAVED_INFO` | `"Monthly trade, income and financing.Pre-0.7.46 saves resume at month end."` | Why a city reads nothing yet (the spec's B1): founded, or loaded from a save before 0.7.46, which did not carry the month's flows (D4, built as A2). |
+| 1704 | `TradeScreen.HAND_INFO` | `"Currency swaps change reserves without affecting net income."` | The treasury's hand (the spec's A6). |
+| 1707 | `TradeScreen.VALUATION_INFO` | `"Foreign creditors wrote off %s this month.No cash income."` | The valuation change (M5, A4; D15: a chip, not an alert). |
+| 1713 | `TradeScreen.VALUATION_LOSS_INFO` | `"Foreign claims lost this month %s.No cash payment."` | ...and the valuation that goes against the city (LF1c): a short closed for nothing leaves its buyers with a claim on the world gone, the world let off, so a month's valuation can net under nothing. |
+| 1767 | `TradeScreen.RIVER_INFO` | `"Outlined balance · Surplus right, deficit left.Drag to pan, double-click to zoom."` | The river's foot (the spec's section 4: one line, the rest in the (i), no colour named). |
+| 1770 | `TradeScreen.DEFAULT_TIP_MILLIS` | `1000` | How long a tooltip waits before it shows when the code names no delay: JavaFX's own default, a second (what Tooltip.install gave the river's bars). |
+| 1862 | `TradeScreen.HOLDINGS_INFO` | `"Foreign holdings at current rates.Savings follow the higher return here or abroad."` | The holdings' (i) (the spec's A5). |
+| 2064 | `TradeScreen.GOODS_MONTH` | `"goods:month"` | The goods-by-partner Sankey draws the month rather than the year while this key is in openLines (the fold keys' own home, so a redraw on the clock and the page's leaving and coming back keep it); t... |
+| 2067 | `TradeScreen.PARTNERS_WIDE` | `742, PARTNERS_TALL = 470` | The goods-by-partner Sankey's width in the wide page (mockup 19's 742 px), and its least height: five columns of labels need room. |
+| 2070 | `TradeScreen.CARD_AROUND` | `26` | What a card spends around the drawing it holds: its padding (12 a side) and its edge, so the river beside the goods takes what is left of the page. |
+| 2073 | `TradeScreen.PANEL_HEADS` | `List.of("FROM", "BOUGHT", "CITY", "SOLD", "TO")` | The column heads over the partners' Sankey in the panel, where its five columns stand about 50 px apart and TradeFlow.HEADS run over each other. |
+| 2076 | `TradeScreen.LABEL_SLACK` | `12` | What a name's label gives up out of the room its column leaves it: the halo's padding and the pane's own margin, so the name is one line and the figure under it is not cut. |
+| 2122 | `TradeScreen.BY_PARTNER_INFO` | `"Goods only.Band width shows value at the transaction price."` | The card's (i): what the Sankey shows and where the year's cells come from. |
+| 2262 | `TradeScreen.RECORD_INFO` | `"Cumulative trade since founding, separate from cash."` | The record's sentence (the spec's H1). |
+| 2319 | `TradeScreen.WORLD_INFO` | `"A weaker currency raises import costs and export earnings in local money."` | The world prices' note (the spec's G3). |
+| 2375 | `TradeScreen.BAND_LEGS_INFO` | `"The spread includes the market margin, long haul and local freight."` | The card's (i): the legs, who each is paid to, and the two readings. |
+| 2378 | `TradeScreen.NO_BAND` | `"No product has both a buyer and a seller"` | The card's line while no good has a band: the world will not both buy and sell anything the city makes. |
+| 2381 | `TradeScreen.NO_BAND_TRADE` | `"No trade weights last month · Individual spreads below"` | ...and while the books have no trade to weigh it by (a city just founded, or a month with nothing across the edge). |
+| 2536 | `TradeScreen.BandBar.BAND` | `26` | The bar's height, in pixels: 26, the Freight page's LegBar's. |
+| 2674 | `TradeScreen.FLOOR_DOCK` | `"trade-vault"` | The floor's dock (PageDock): the order's choices beside the panel while the vault page is in it. |
+| 2896 | `TradeScreen.FLOOR_INFO` | `String.format("After monthly settlement, the treasury buys up to %d or %d months of imp...` | THE FLOOR's (i): what the order is and what stops it. |
+| 2980 | `TradeScreen.PANEL_RATE_TALL` | `200` | How high the rate's plot is in the panel, under the title, the span chips and the legend. |
+| 3135 | `TradeScreen.FAIR_INFO` | `String.format("Fair value excludes trading and market swings.A swing halves in about %....` | The fair-level gauge's (i): what the level is and why its gauge has no verdict. |
+| 3177 | `TradeScreen.FORCE_LANE` | `104, FORCE_FIGURE = 64` | The width of a force's bar in the panel, its centre line in the middle, and of its figure. |
+| 3474 | `TradeScreen.HOLD_INFO` | `"Effect of defending or abandoning a peg, exchange rate band or gold standard.Earlier i...` | THE HOLD's (i): what it is, why the six do not stand on their own under it, and what it is outside a band and a peg. |
+| 3488 | `TradeScreen.FORCES_INFO` | `"Contributions sum to the monthly exchange rate change in log points.Positive values in...` | The forces card's (i): the parts and what each is, the world's among them, and under a band or a peg the hold. |
+| 3491 | `TradeScreen.TREND_INFO` | `"Rent weight ⅓.The exchange rate follows the smoothed parity trend one for one, without...` | ...and each force's own (i): what it is, and the dials behind it. |
+| 3492 | `TradeScreen.REAL_RATE_INFO` | `String.format("Higher real rates attract capital and strengthen the currency.Expected g...` |  |
+| 3494 | `TradeScreen.BALANCE_INFO` | `String.format("Current and financial accounts over 12 months, excluding interventions.D...` |  |
+| 3495 | `TradeScreen.COVER_FORCE_INFO` | `String.format("Discount %.0f%% at zero reserves, falling to zero at %.0f months of impo...` |  |
+| 3497 | `TradeScreen.INTERVENTION_INFO` | `String.format("Reserve purchases weaken the currency.Treasury and central bank sales st...` |  |
+| 3500 | `TradeScreen.WORLD_FORCE_INFO` | `String.format("US$ cycle · One for one\nFlight to safety · A few months every eight yea...` |  |
+| 3503 | `TradeScreen.MARKET_INFO` | `String.format("Market fluctuations follow the city seed.Monthly volatility ≈%.1f%% · Ha...` |  |
+| 3507 | `TradeScreen.GATE_INFO` | `String.format("Trade at %.0f%% of GDP gives full weight to market movements, real rates...` | The gate's (i): what it lets through, and what it does not gate. |
+| 3694 | `TradeScreen.FUNDAMENTALS_INFO` | `"Each row shows the adjusted rate.Longer bars mean a weaker currency.Fair value include...` | The steps card's (i): how to read the table. |
+| 3697 | `TradeScreen.RULE` | `String.format("Float = parity trend × fundamentals × market × intervention\n" + "Parity...` | THE RULE, folded at the page's foot: the exchange rate formula and its inputs. |
+| 3780 | `TradeScreen.VAULT_MOVED_INFO` | `"The vault is kept in dollars, so its dollar figure stays put and its local figure " + ...` | What the currency does to the vault (the spec's E2 note, both ways). |
+| 3852 | `TradeScreen.ONE_POT_INFO` | `"Reserves less foreign claims, including deposits available for immediate withdrawal."` | WHOSE IT IS's (i) (the spec's R4, and B11: the method's name is out of it). |
+| 4092 | `TradeScreen.MONEY_CHIP` | `{ "US$", "Euro", "Yen", "Pound", "Yuan", "C$", "A$", "Franc", "Gold" }` | The names on the exchange's chips (WN4), in ForeignAccounts' order: WorldMoneys.EIGHT's, then gold's (GD2, the ninth, in ounces). |
 
 ### UiProbe.java ([map](map/UiProbe.md))
 
@@ -8345,10 +8343,10 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | line | constant | value | says |
 |---:|---|---|---|
 | 43 | `VaultTable.CHART_HEIGHT` | `200` | The plot's height in the two charts, pixels. |
-| 65 | `VaultTable.EIGHT_INFO` | `"The vault keeps a balance in each of the eight moneys central banks keep: the US dolla...` |  |
-| 72 | `VaultTable.YEARS_INFO` | `"The seven against the US dollar since the city was founded, as how many US dollars one...` |  |
-| 100 | `VaultTable.WIDE_LINE` | `"The move this month, the policy rates, what is owed in each money and the eight over t...` | What the panel's card sends to the wide page's, whose fold of the eight over the years the press opens. |
-| 275 | `VaultTable.CHARTS` | `"vault.charts"` | The key in the fold's box's properties for the charts its latest draw put in it (years()). |
+| 65 | `VaultTable.EIGHT_INFO` | `"USD, EUR, JPY, GBP, CNY, CAD, AUD and CHF earn their policy rates.Exchange rates chang...` |  |
+| 67 | `VaultTable.YEARS_INFO` | `"Each index starts at 100.A rise means the currency strengthened against the US dollar....` |  |
+| 94 | `VaultTable.WIDE_LINE` | `"Monthly changes, policy rates, debt by currency and charts"` | What the panel's card sends to the wide page's, whose fold of the eight over the years the press opens. |
+| 267 | `VaultTable.CHARTS` | `"vault.charts"` | The key in the fold's box's properties for the charts its latest draw put in it (years()). |
 
 ### WalkRows.java ([map](map/WalkRows.md))
 
@@ -11405,7 +11403,7 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 2548 | `MoneyPagesCheck.SOLD` | `"LOANS THE BANK SOLD", SOLD_OWED = "still owed to the buyers of what it sold"` | The card's title and the caption under its big figure (BankScreen.soldLoansCard()). |
 | 2556 | `MoneyPagesCheck.SOLD_BALANCE` | `40, SOLD_FOR = 25, SOLD_GAIN = 2, SOLD_SERVICING = 1, SOLD_PASSED = 3, SOLD_LOSSES =.5` | What a state of the bank adds (thousands): a balance of each kind held by each buyer (the fund's, and half of it abroad's), and the month's sale, gain, servicing, interest passed on and losses borne. |
 | 2716 | `MoneyPagesCheck.FIVE` | `{ { "SOLD ABROAD", MoneyBench.GOODS }, { "BOUGHT ABROAD", MoneyBench.GOODS }, { "THE MO...` | Where each of the Overview's four figures leads (UX22: five stood over every page until then, THE CURRENCY and IN THE VAULT among them). |
-| 2719 | `MoneyPagesCheck.WIDE` | `{ { MoneyBench.MONTH, "The balance of payments", "details ▾ the balance of payments" },...` | What each "Open wide" of the two tabs opens on the wide page: its page, how its line starts, and how the fold's own line starts when it is open ("" where the table is under no fold); # is the count... |
+| 2719 | `MoneyPagesCheck.WIDE` | `{ { MoneyBench.MONTH, "Balance of payments", "details ▾ Balance of payments" }, { Money...` | What each "Open wide" of the two tabs opens on the wide page: its page, how its line starts, and how the fold's own line starts when it is open ("" where the table is under no fold); # is the count... |
 | 3023 | `MoneyPagesCheck.HELD_BEFORE` | `76` | What the panel's Partners table held each figure column to before it fitted them (PartnersPage's 76 px): a figure wider than this is what it cut. |
 | 3026 | `MoneyPagesCheck.WIDE_FIGURE` | `"D$376,361,067,238,000"` | A figure wider than HELD_BEFORE in the table's font: what the city's short way of writing money never gives it, put into a cell to see the columns grow. |
 
@@ -11659,7 +11657,7 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1816 | `PanelPagesCheck.I_FREIGHT` | `"infrastructure-freight", I_PORTS = "infrastructure-ports"` |  |
 | 2129 | `PanelPagesCheck.TEENS_AN_ADULT` | `2` | Teens to each adult of the town the orphan fixture puts in it: more than its families' shapes hold. |
 | 2142 | `PanelPagesCheck.GROUND_ALERT` | `"Every burial plot is taken: the ground is full"` | The head of People's alert on a full ground. |
-| 2169 | `PanelPagesCheck.GROUPS` | `{ { "WHO LIVES HERE", Icons.POPULATION }, { "THIS MONTH", Icons.ARRIVE }, { "WHY THEY C...` | The groups' heads in the page's order, each with the icon the page gives it. |
+| 2169 | `PanelPagesCheck.GROUPS` | `{ { "POPULATION BY AGE", Icons.POPULATION }, { "THIS MONTH", Icons.ARRIVE }, { "MIGRATI...` | The groups' heads in the page's order, each with the icon the page gives it. |
 | 2173 | `PanelPagesCheck.NOTHING_NEEDS` | `"Nothing needs you here"` | The line People draws when no alarm stands. |
 | 2640 | `PanelPagesCheck.retiredShown` | `new java.util.HashMap<>()` | The retired rows' cells as matrixCells() last read them, by form and view ("panel:left", "wide:cover"...), for retiredViewsAgree(). |
 | 3132 | `PanelPagesCheck.DOCK_WINDOWS` | `{ { 1536, 958 }, { 1536, 864 } }` | The windows the docked books are measured in (HHS1): Jerus's own, the picture's (2026-12-13), and the laptop's. |

@@ -14,7 +14,7 @@
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 25 | `ChainPane.AFTER_LOAD` | `"Who sold to whom is drawn once a month has run."` |  |
+| 25 | `ChainPane.AFTER_LOAD` | `"Trade links available after month end"` |  |
 
 ## Fields (state)
 
