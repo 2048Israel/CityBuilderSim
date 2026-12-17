@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 <!-- MKT1 completes SPD1. Remove the SPD1 row at merge. -->
 <!-- scope     simulation - AuctionTally.java, AutoBuilder.java, Bank.java, +91 more: the whole suite at the gate -->
 ## changelog
