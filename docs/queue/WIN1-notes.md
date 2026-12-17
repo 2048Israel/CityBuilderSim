@@ -37,6 +37,18 @@ Each is restated below.
 - `docs/queue/GLB1.md`: the Fit line. The stage minimum is 1280x720, and
   B's proof includes founding at 1280x720. The 960x540 findings stay as the
   past.
+- `ui/PeopleScreen.java` (finding 3, with the orchestrator's go): the
+  docked books' column head. `dockColumn` draws the pictogram beside a
+  wrapping label, as `dockHead` does, where the pictogram was inside the
+  label. `DOCK_HEAD_ICON` (11 px) and `DOCK_HEAD_GAP` (5 px) are its sizes.
+  `tallOf` counts the head's lines at the column's width, where it counted
+  one. `headLines` does the count: a `Text` in the label's font, wrapped at
+  the width less the pictogram. `tallOf(DockBlock, wide)` is a shorthand for
+  `dockColumns`' four calls. All of it is at line 4856 or later. MKT1's lines
+  (around 3988 and 4573-4726, the dock head and its callers) are untouched.
+- `PanelPagesCheck.java`: `-Dcbs.dockPicture=DIR` writes each fullest window
+  and half as it stands (`EdgeBench.picture`), for the before and after.
+  The pictures are never committed.
 
 ## Every 960 in the checks: changed or kept
 
@@ -146,26 +158,31 @@ Each would be held at 1280 x 720 on both machines.
    for FirstHourCheck's fixture alone. LaunchNoteBench and FrameBench have no
    such step. Walking the tour or the menu at those small-screen windows is a
    coverage choice for its own row if wanted. No row is queued (contract 1).
-3. **The docked household statement overlaps itself at 1280 x 720:
-   main's latent fault, exposed.** PanelPagesCheck 12c, "fullest at
-   1280 x 720, the statement": "WHAT THEY HAVE AND OWE" overlaps "Savings"
-   and "$2,500". The cards are 846 px tall and 488 wide, in a room of 454.
-   Main's own tree, with only this one size moved from 560 to 720, gives the
-   same red with the same figures (a probe in a scratch worktree of
-   f793590a6, run on the box; its log is kept at
+3. **The docked household statement overlapped itself at 1280 x 720:
+   main's latent fault, exposed, and mended.** PanelPagesCheck 12c, "fullest
+   at 1280 x 720, the statement": "WHAT THEY HAVE AND OWE" overlapped
+   "Savings" and "$2,500". The cards are 846 px tall and 488 wide, in a room
+   of 454. Main's own tree, with only this one size moved from 560 to 720,
+   gives the same red with the same figures (a probe in a scratch worktree
+   of f793590a6, run on the box; its log is kept at
    `%TEMP%/cbs-kept-WIN1/PanelPagesCheck-main-at-1280x720.log`). Any
    1280 x 720 window showed it on main. The 560-tall window only hid it:
    `PanelBench.seen()` skips text outside the view, and the columns start
    about 350 px down the card.
-   - Cause (a helper's read; the cause is inferred, not measured): in
-     `PeopleScreen.dockColumn` (around 4999-5007) the heading Label holds its
-     pictogram and wraps. In 146 px columns, `(inner - 24) / 3` at a
-     1280-wide dock, the heading takes two lines, but its box is laid out
-     one line tall, so the second line draws over the first row.
-   - The mend is a layout change: the icon out of the Label, as `dockHead`
-     does, and `tallOf` counting the heading's lines. It is not a size or a
-     constant, so it is not this batch's. It passes by name in the ship
-     file's known-reds, its fix the row the orchestrator names.
+   - Cause: in `PeopleScreen.dockColumn` the heading Label held its
+     pictogram and wrapped. The columns are 146 px wide, `(inner - 24) / 3`
+     at a 1280-wide dock, but the head was laid out a line short, so it
+     stood lower than its neighbours and its words ran into "Savings". The
+     before picture shows it.
+   - ★ The mend (the orchestrator lifted the brief's "a layout change is its
+     own row" for this one red, 12-16 20:26: "the check is right (check
+     reality)"): the pictogram out of the label, as `dockHead` does, and
+     `tallOf` counting the head's lines (What changed). No known-reds row.
+     After it the head stands level with "THIS MONTH" and "WHERE IT GOES".
+   - Pictures, never committed: `target/WIN1-pictures/before/` and
+     `after/`, `fullest-1280x720-statement.png` the one that shows it. Each
+     holds both windows (1280 x 720, 1536 x 958) and both halves. Kept in
+     `%TEMP%/cbs-kept-WIN1/pictures`.
 4. Every other screen the pick draws at 1280 x 720 fits. That is
    PolicyPagesCheck's closed Taxes panel (both cities), MoneyPagesCheck's
    landings, LaunchNoteCheck's menu column, KeptCheck's alerts, Taxes, Pull
@@ -192,11 +209,24 @@ Each would be held at 1280 x 720 on both machines.
   AlertsCheck, BuildAdviceCheck, FirstHourCheck, LaunchNoteCheck and
   TimingCheck. All are OK on the box (6 harnesses by substring, 198 s),
   exit 0.
-- No review: the diff is the minimum, harnesses and two benches
-  (ConsoleBench's sizes, FirstHourBench.onScreen). `pick.sh` says "not
-  needed".
+- The mend at 33d7df710 (finding 3). PanelPagesCheck on the laptop, before
+  and after, took the pictures. Before: 12c red ("words over words: WHAT
+  THEY HAVE AND OWE and Savings"). After: 12c OK for the statement and the
+  flow, and the whole 1280 x 720 section OK. Both laptop runs also showed
+  one red that is the laptop's, at the dock's least width (392 px): "−$120"
+  ends 0.6 px past its 176 px box. It came before the mend as well as
+  after, and the box, main's and this branch's, has it OK.
+  `sh tools/pick.sh 203affd15 HEAD` picks DrawnEdgeCheck, PanelPagesCheck
+  and TimingCheck. I named besides the harnesses that draw the docked books
+  (FloatLinkCheck, KeptCheck, MapHooksCheck, MoneyWordsCheck). All 8 by
+  substring (KeptTimingCheck too) are OK on the box, 753 s, exit 0. There
+  the statement's cards are 846 px tall, as on main.
+- No review: the orchestrator's "No review (a heading's layout)". The rest
+  of the diff is the minimum, harnesses and two benches (ConsoleBench's
+  sizes, FirstHourBench.onScreen). `pick.sh` says "not needed".
 - Display only: no model, save or trace change. The model never imports
-  `ui/`, and the diff is `ui/LeastWindow.java`, `ui/ConsoleBench.java` and
+  `ui/`, and the diff is `ui/LeastWindow.java`, `ui/PeopleScreen.java`'s
+  column head, `ui/ConsoleBench.java`, `ui/FirstHourBench.java` and
   harnesses. LongPlaytest's default trace is byte-identical by
   construction. No 80.
 
