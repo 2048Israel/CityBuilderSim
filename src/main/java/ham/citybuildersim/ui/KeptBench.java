@@ -2981,7 +2981,7 @@ public final class KeptBench {
     /** The order bar's needs label, under the combined price. */
     public String buildOrderNeeds() {
         VBox quote = find(column, VBox.class, box -> box.getChildren().size() == 3
-                && box.getChildren().get(1) instanceof Label price && price.getText().contains(" all in, of your ")
+                && box.getChildren().get(1) instanceof Label price && price.getText().contains(" total · Treasury ")
                 && box.getChildren().getLast() instanceof Label);
         return quote == null ? "" : ((Label) quote.getChildren().getLast()).getText();
     }
@@ -2989,8 +2989,8 @@ public final class KeptBench {
     /** Whether the selected card's open needs line starts with these posts. */
     public boolean buildCardNeedsSays(String posts) {
         return find(column, Label.class, label -> label.getText() != null && label.getText().startsWith(posts)
-                && (label.getText().contains(" · runs ") || label.getText().contains(" · saves ")
-                    || label.getText().endsWith(" · nothing to run"))) != null;
+                && (label.getText().contains(" · Upkeep and wages ") || label.getText().contains(" · saves ")
+                    || label.getText().endsWith(" · No upkeep or wages"))) != null;
     }
 
     /** The value next to the named stat in the open Build card. */

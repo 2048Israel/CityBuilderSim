@@ -623,13 +623,14 @@ public final class NewUnitCheck {
                 bench.drawKept(page);
                 bench.passes();
                 boolean summary = bench.buildBarSays(unskilled(ordinary) + ", ");
-                boolean details = bench.buildBarSays(unskilled(ordinary) + " · " + qualified + " diploma");
+                boolean details = bench.buildCardNeedsSays(unskilled(ordinary) + " · " + qualified + " diploma");
                 check("the second furnace's card shows the exact crew in its summary and details",
                         ordinary == 38 && qualified == 1 && summary && details,
                         ordinary + "/" + qualified + ", summary " + summary + ", details " + details);
                 check("the two-furnace rendered order bar shows all the incremental posts",
-                        bench.buildBarSays(unskilled(75) + " · 3 diploma holders"), unskilled(75) + " and 3 diploma holders");
-                String shown = bench.buildStatValue("Wages");
+                        bench.buildOrderNeeds().startsWith(unskilled(75) + " · 3 diploma holders · "),
+                        bench.buildOrderNeeds());
+                String shown = bench.buildStatValue("Wages at full staffing");
                 check("the second furnace's card prints the monthly wages of the actual crew",
                         expectedMoney.equals(shown), shown + " against " + expectedMoney);
                 return null;
@@ -930,8 +931,8 @@ public final class NewUnitCheck {
                     bench.home(page);
                     bench.drawKept(page);
                     rendered.add(new CardRead(bench.buildStaffFigure(),
-                            bench.buildCardNeedsSays("7 fewer unskilled workers · 9 diploma holders · 13 business-college graduates"),
-                            bench.buildStatValue("Wages"), bench.buildOrderNeeds()));
+                            bench.buildCardNeedsSays("7 fewer workers without diplomas · 9 diploma holders · 13 business-college graduates"),
+                            bench.buildStatValue("Change in wages"), bench.buildOrderNeeds()));
                 }
                 return null;
             });
@@ -965,22 +966,22 @@ public final class NewUnitCheck {
         List<String> summary = card.staff();
         check("the native bank card shows net staff with the released jobs in its summary and details",
                 summary.size() == 3 && "NET STAFF".equals(summary.getFirst()) && "20".equals(summary.get(1))
-                        && summary.getLast().contains("7 fewer unskilled workers") && card.needs(),
+                        && summary.getLast().contains("7 fewer workers without diplomas") && card.needs(),
                 summary + ", details " + card.needs());
-        check("the native Wages row matches the marginal cash payroll at full staffing",
+        check("the native Change in wages row matches the marginal cash payroll at full staffing",
                 money.equals(card.wages()), card.wages() + " against " + money);
         String savings = "saves " + ham.citybuildersim.ui.Money.money(-lowerPayroll) + "/mo";
         String shown = rendered.get(1).wages();
-        check("the native Wages row shows savings when the released posts cost the bank more than the hires",
+        check("the native Change in wages row shows savings when the released posts cost the bank more than the hires",
                 lowerPayroll < 0 && near(lowerPayroll, payroll(crew, dearerOrdinary)) && savings.equals(shown),
                 shown + " against " + savings);
         String bankBar = card.order(), mixedBar = rendered.get(1).order(), cancelledBar = rendered.getLast().order();
         check("the order bar shows one release and the jobs added by the same bank order",
-                bankBar.startsWith("7 fewer unskilled workers · 9 diploma holders · 13 business-college graduates · 1 lawyer · 4 finance graduates · "),
+                bankBar.startsWith("7 fewer workers without diplomas · 9 diploma holders · 13 business-college graduates · 1 lawyer · 4 finance graduates · "),
                 bankBar);
         check("the mixed order bar nets the releases against the new openings and drops the exact cancellation",
-                mixedBar.startsWith("3 fewer unskilled workers · 10 diploma holders · ")
-                        && cancelledBar.startsWith("10 diploma holders · ") && !cancelledBar.contains("unskilled"),
+                mixedBar.startsWith("3 fewer workers without diplomas · 10 diploma holders · ")
+                        && cancelledBar.startsWith("10 diploma holders · ") && !cancelledBar.contains("workers without diplomas"),
                 mixedBar + " / " + cancelledBar);
     }
 
