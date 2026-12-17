@@ -156,6 +156,12 @@ public class SaveSafetyCheck {
         return json == null || !json.has("cityId") || json.get("cityId").isJsonNull() ? null : json.get("cityId").getAsString();
     }
 
+    /** The write a save file is of (its savePairToken), or null. */
+    static String tokenOf(Path save) {
+        JsonObject json = parsed(save);
+        return json == null || !json.has("savePairToken") || json.get("savePairToken").isJsonNull() ? null : json.get("savePairToken").getAsString();
+    }
+
     /** The last month a history file's axis runs to, or -1 when it is missing or not whole JSON. */
     static int lastMonthOf(Path history) {
         JsonObject json = parsed(history);
@@ -597,6 +603,32 @@ public class SaveSafetyCheck {
         return (ConcurrentMap<Path, ReentrantLock>) field.get(null);
     }
 
+    /** What {@code body} returns while another thread holds slot 0's write mutex, as section 6 holds it: an exit's save cannot land (REV 4c). */
+    static <T> T whileSlot0Held(GameFiles files, java.util.concurrent.Callable<T> body) throws Exception {
+        Path lockFile = SavePaths.canonical(files.savesDirectory().resolve("autosave.write.lock"));
+        ReentrantLock mutex = writeLocks().computeIfAbsent(lockFile, ignored -> new ReentrantLock());
+        CountDownLatch holding = new CountDownLatch(1), letGo = new CountDownLatch(1);
+        Thread owner = new Thread(() -> {
+            mutex.lock();
+            try {
+                holding.countDown();
+                letGo.await();
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+            } finally {
+                mutex.unlock();
+            }
+        }, "SaveSafetyCheck-slot-0-owner");
+        owner.start();
+        try {
+            check("fixture: another thread holds slot 0's write mutex", holding.await(10, TimeUnit.SECONDS));
+            return body.call();
+        } finally {
+            letGo.countDown();
+            owner.join(15000);
+        }
+    }
+
     /**
      * 7 (DS-SAVE finding 7). City A is autosaved at month 5 and nothing in the player's slots keeps it: the autosave is its only copy.
      * It is kept in slot 10 (never one of the player's: the first empty slot is only read), the same game founds city B and autosaves
@@ -857,6 +889,70 @@ public class SaveSafetyCheck {
     }
 
     /**
+     * REV 3d (REV-SVS1 round 2 #1). The window asks about slot 0 before New city (Game.autosaveToKeep), then an older build writes
+     * another city there while the founding screen is up (the test writes the file, as REV 3b does); the new city is founded and
+     * autosaved twice. Only the generation asked about may be replaced: founding used to read slot 0 afresh and take whatever it held.
+     */
+    static void rev3d() throws Exception {
+        out.println("--- REV 3d. a new city's autosaves replace only the generation the window asked about ---");
+        Game g = autosavedNewCity("rev 3d");
+        GameFiles files = cityFiles;
+        Path auto = files.saveFile(GameFiles.AUTOSAVE_SLOT);
+        Path bak = auto.resolveSibling(auto.getFileName() + ".bak");
+        GameFiles.AutosaveToKeep asked = g.autosaveToKeep();
+        check("fixture: the window asks about slot 0 as this game wrote it", asked.generation() != null && asked.generation().equals(tokenOf(auto)));
+        GameFiles other = otherCity();
+        String otherId = cityIdOf(other.saveFile(GameFiles.AUTOSAVE_SLOT));
+        syncSlot(other, GameFiles.AUTOSAVE_SLOT, files, GameFiles.AUTOSAVE_SLOT);
+        String theirs = hashOf(auto), theirBackup = hashOf(bak);
+        check("fixture: while the founding screen is up, another build puts another city in slot 0",
+                otherId != null && otherId.equals(cityIdOf(auto)) && !otherId.equals(cityOf(g)));
+        g.newGame();
+        playTo(g, g.getMonth() + 1);
+        g.autosave("rev 3d first");
+        g.awaitSaves();
+        g.autosave("rev 3d second");
+        g.awaitSaves();
+        figure("after the new city's two autosaves: slot 0 " + describe(auto) + "; backup " + describe(bak) + "; " + g.autosaveStatus());
+        check("REV 3d: two autosaves of the new city later the city put there after the ask is in slot 0, byte for byte", theirs.equals(hashOf(auto)));
+        check("...and slot 0's backup is as it was", theirBackup.equals(hashOf(bak)));
+        check("...and the status says autosaves are off", g.autosaveStatus().startsWith(AUTOSAVES_OFF));
+    }
+
+    /**
+     * REV 3e (REV-SVS1 round 2 #2). The city in play is autosaved; an older build opens a copy of that autosave, plays on and autosaves
+     * it, and its newer branch of the same city lands in this folder's slot 0. The same city id is no leave to write over it.
+     */
+    static void rev3e() throws Exception {
+        out.println("--- REV 3e. a newer branch of this city put in the autosave by another build is never written over ---");
+        Game g = autosavedNewCity("rev 3e");
+        GameFiles files = cityFiles;
+        Path auto = files.saveFile(GameFiles.AUTOSAVE_SLOT);
+        Path bak = auto.resolveSibling(auto.getFileName() + ".bak");
+        GameFiles branch = scratch();
+        syncSlot(files, GameFiles.AUTOSAVE_SLOT, branch, GameFiles.AUTOSAVE_SLOT);
+        Game older = loaded(branch, GameFiles.AUTOSAVE_SLOT);
+        playTo(older, g.getMonth() + 2);
+        older.autosave("rev 3e, the other build");
+        older.awaitSaves();
+        String ours = tokenOf(auto);
+        syncSlot(branch, GameFiles.AUTOSAVE_SLOT, files, GameFiles.AUTOSAVE_SLOT);
+        String theirs = hashOf(auto), theirBackup = hashOf(bak);
+        figure("slot 0: " + describe(auto) + ", this city's last write at month " + g.getMonth());
+        check("fixture: slot 0 holds this city, a later month of it that this game did not write",
+                cityOf(g).equals(cityIdOf(auto)) && monthOf(auto) > g.getMonth() && tokenOf(auto) != null && !tokenOf(auto).equals(ours));
+        playTo(g, g.getMonth() + 1);
+        g.autosave("rev 3e first");
+        g.awaitSaves();
+        g.autosave("rev 3e second");
+        g.awaitSaves();
+        figure("after two autosaves: slot 0 " + describe(auto) + "; backup " + describe(bak) + "; " + g.autosaveStatus());
+        check("REV 3e: two autosaves later the other build's branch of this city is in slot 0, byte for byte", theirs.equals(hashOf(auto)));
+        check("...and slot 0's backup is as it was", theirBackup.equals(hashOf(bak)));
+        check("...and the status says autosaves are off", g.autosaveStatus().startsWith(AUTOSAVES_OFF));
+    }
+
+    /**
      * REV 4 (REV-SVS1 #4). A folder whose autosave is the other city's only copy, with an old build's single save beside it (imported
      * into Slot 1 once and since deleted), and a game with no city in play: the window is shown the autosave, then a sync fills slot 10
      * (4a), or a sync replaces the autosave with another city (4b), before Keep.
@@ -898,6 +994,44 @@ public class SaveSafetyCheck {
                 + (k2.slotIsEmpty(SLOT) ? "empty" : describe(k2.saveFile(SLOT))));
         check("Keep after the autosave changed is refused, and says so", !kept2.ok && kept2.message().contains("changed since you were asked"));
         check("...and slot " + SLOT + " is still empty: no other city was kept as the one shown", k2.slotIsEmpty(SLOT));
+    }
+
+    /**
+     * REV 4c (REV-SVS1 round 2 #3). A city autosaved, its only copy, then a tax moved while paused; New city's switch save fails
+     * (another thread holds slot 0's write mutex, as in section 6), the player leaves without saving and keeps the autosave shown.
+     * The autosave is the same city at the same month as the city in play, which Keep used to write as it stands, the edit and all.
+     */
+    static void rev4c() throws Exception {
+        out.println("--- REV 4c. Keep keeps the autosave the player was shown, not the paused edit a failed switch save never wrote ---");
+        GameFiles k = scratch();
+        Game g = found(k);
+        playTo(g, 2);
+        g.autosave("rev 4c");
+        g.awaitSaves();
+        Path auto = k.saveFile(GameFiles.AUTOSAVE_SLOT);
+        String autosaved = hashOf(auto);
+        TaxPolicy tax = g.getEconomyManager().getTaxPolicy();
+        double was = tax.getSalesTaxRate();
+        tax.setSalesTaxRate(was + 0.01);
+        GameFiles.Result switched = whileSlot0Held(k, g::saveBeforeAnotherCity);
+        figure("the switch's save: " + result(switched) + "; slot 0 " + describe(auto));
+        check("fixture: the switch's save of the edit fails, and slot 0 is the autosave as it was",
+                switched != null && !Game.exitAllowed(switched) && autosaved.equals(hashOf(auto)));
+        SaveHeader shown = onlyCopy(k);
+        check("fixture: Leave without saving shows the autosave as this city's only copy, at the month in play",
+                shown != null && cityOf(g).equals(shown.getCityId()) && shown.getMonth() == g.getMonth() && k.slotIsEmpty(SLOT));
+        if (shown == null) return;
+        GameFiles.Result kept = g.keepAutosaveIn(SLOT, shown);
+        Game reopened = loaded(k, SLOT);
+        double keptTax = reopened.getEconomyManager().getTaxPolicy().getSalesTaxRate();
+        boolean keptWhole = nothingToKeep(k);
+        figure("keepAutosaveIn(" + SLOT + "): " + result(kept) + "; slot " + SLOT + " sales tax " + keptTax + " (shown " + was + ", edited " + tax.getSalesTaxRate()
+                + "); the autosave then " + (keptWhole ? "kept whole" : "still the only copy"));
+        check("Keep after a failed switch save is a whole save", kept.whole());
+        check("REV 4c: slot " + SLOT + " holds the autosave the player was shown: its sales tax as shown, not the paused edit",
+                reopened.getLoadFailure() == null && keptTax == was);
+        check("...and the autosave is then no longer the city's only copy: slot " + SLOT + " keeps it whole", keptWhole);
+        check("...and the city in play keeps its edit", tax.getSalesTaxRate() == was + 0.01);
     }
 
     /**
@@ -1240,7 +1374,10 @@ public class SaveSafetyCheck {
         section("8", SaveSafetyCheck::monthThatThrows);
         section("REV2", SaveSafetyCheck::rev2);
         section("REV3", SaveSafetyCheck::rev3);
+        section("REV3d", SaveSafetyCheck::rev3d);
+        section("REV3e", SaveSafetyCheck::rev3e);
         section("REV4", SaveSafetyCheck::rev4);
+        section("REV4c", SaveSafetyCheck::rev4c);
         section("REV16", SaveSafetyCheck::rev16);
         section("REV19", SaveSafetyCheck::rev19);
         section("REV6", SaveSafetyCheck::rev6);

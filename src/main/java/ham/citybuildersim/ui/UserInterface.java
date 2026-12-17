@@ -4907,7 +4907,7 @@ public class UserInterface extends Application {
 
     /** The autosave's only copy of a city, offered a numbered slot before another city replaces it; {@code proceed} when nothing is in the way. */
     private void keepTheAutosave(Runnable proceed) {
-        GameFiles.AutosaveToKeep toKeep = game.getGameFiles().autosaveOnlyCopy();
+        GameFiles.AutosaveToKeep toKeep = game.autosaveToKeep();   // (REV-SVS1 round 2 #1) the generation asked about is the one the next city may replace
         if (toKeep.unreadable() != null) {   // (SVS1 REV #3) an autosave not read just now may hold a city no slot has: asked, never taken for nothing
             showCard("The autosave could not be read.", toKeep.unreadable() + " The next city's autosaves will replace whatever it holds.",
                     cardButton("Cancel", false, null),

@@ -2550,6 +2550,7 @@ public class MoneyReformCheck {
             Game.<init>(GameFiles,Founding)void : LongPlaytest
             Game.autosave(java.lang.String)void : ui/UiProbe
             Game.autosaveStatus()java.lang.String : ui/UserInterface
+            Game.autosaveToKeep()GameFiles.AutosaveToKeep : ui/UserInterface
             Game.awaitSaves()void : CpiCoverageFinding HistoryInstallFailure LongPlaytest ui/ReplayMoveProbe ui/UiProbe ui/UserInterface
             Game.exitAllowed(GameFiles.Result)boolean : ui/UserInterface
             Game.keepAutosaveIn(int,SaveHeader,java.util.function.Consumer)void : ui/UserInterface

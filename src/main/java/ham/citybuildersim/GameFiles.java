@@ -518,8 +518,10 @@ public final class GameFiles {
      * What the window is told before another city's autosaves take slot 0: the autosave's city when the autosave is its only
      * copy, or why slot 0 could not be read (REV-SVS1 #3: a file held by a sync program for a moment read as "nothing to keep",
      * and the window let the next city's autosaves take it). At most one of the two is set.
+     * {@code generation} is the token of the write slot 0 held as it was read, null when nothing there could be read: the generation
+     * the next city's autosaves may replace (REV-SVS1 round 2 #1, Game.autosaveToKeep), whatever slot 0 holds by the time it begins.
      */
-    public record AutosaveToKeep(SaveHeader onlyCopy, String unreadable) {
+    public record AutosaveToKeep(SaveHeader onlyCopy, String unreadable, String generation) {
         /** Nothing to ask: no file, one from a newer build's format (SAVE1 keeps its bytes), or a city a numbered slot holds whole. */
         public boolean nothingToKeep() { return onlyCopy == null && unreadable == null; }
     }
@@ -534,11 +536,12 @@ public final class GameFiles {
      */
     public AutosaveToKeep autosaveOnlyCopy() {
         SaveHeader autosave = readHeader(AUTOSAVE_SLOT);
-        if (autosave == null) return new AutosaveToKeep(null, slotIsEmpty(AUTOSAVE_SLOT) ? null : AUTOSAVE_UNREADABLE);
-        if (!autosave.isReadableHere()) return new AutosaveToKeep(null, null);
+        if (autosave == null) return new AutosaveToKeep(null, slotIsEmpty(AUTOSAVE_SLOT) ? null : AUTOSAVE_UNREADABLE, null);
+        String generation = autosave.getSavePairToken();
+        if (!autosave.isReadableHere()) return new AutosaveToKeep(null, null, generation);
         for (int slot = 1; slot <= SLOT_COUNT; slot++)
-            if (keepsWhole(slot, autosave)) return new AutosaveToKeep(null, null);
-        return new AutosaveToKeep(autosave, null);
+            if (keepsWhole(slot, autosave)) return new AutosaveToKeep(null, null, generation);
+        return new AutosaveToKeep(autosave, null, generation);
     }
 
     /*

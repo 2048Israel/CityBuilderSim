@@ -373,13 +373,12 @@ public class Game {
      */
     private void buildWorld(Founding founding) {
 
+        GameFiles.AutosaveToKeep asked = autosaveAsked;   // the window's ask, read before forgetTheCity() puts it back
         forgetTheCity();
-        // (REV-SVS1 #3) The generation slot 0 holds as this city begins: the window asked about it, so its autosaves may replace it.
-        // One this game wrote itself is autosaveWrittenHere's already, so a new city in the same window holds what a fresh game would.
-        if (!validatingSave) {
-            String there = autosaveGeneration();
-            autosaveFoundHere = there != null && there.equals(autosaveWrittenHere) ? null : there;
-        }
+        // (REV-SVS1 #3) The generation slot 0 held when the window asked (autosaveToKeep), so this city's autosaves may replace it;
+        // never what slot 0 holds by now, which another build may have filled since (REV-SVS1 round 2 #1). A game no window asks (a
+        // harness, a tool) reads it here. One this game wrote itself is autosaveWrittenHere's (foundHere).
+        if (!validatingSave) autosaveFoundHere = foundHere(asked != null ? asked.generation() : autosaveGeneration());
         earlierHistories = List.of();
         startBetweenMonths();
 
@@ -1136,6 +1135,8 @@ public class Game {
          * Two rebuild passes were always one too many. There is one now.
          */
         loadGame(slot, prepared);
+        // (REV-SVS1 round 2 #1) The autosave loaded is the generation its autosaves may replace, whatever the window asked before.
+        if (slot == GameFiles.AUTOSAVE_SLOT && !validatingSave) autosaveFoundHere = foundHere(dataSave.getSavePairToken());
         // A hand save can carry the broken-skip warning; loading restores the completion guard (UP6b).
         inbox.autosavesPaused(month, false, autosaveStatus());
         // NOTE: previously also called handleStartGame() here, which caused
@@ -1246,9 +1247,10 @@ public class Game {
 
     /**
      * Keeps the autosave's city in numbered slot {@code slot} before another city's autosaves replace it (SVS1, DS-SAVE finding
-     * 7; GameFiles.autosaveOnlyCopy() says when). Straight from this city when the autosave is this city as it stands - the same
-     * founded city at the same month, autosaves running; otherwise through a throwaway game on the same files that loads the
-     * autosave and saves it, so the city in the window is never changed by keeping another. Returns what the numbered save
+     * 7; GameFiles.autosaveOnlyCopy() says when), through a throwaway game on the same files that loads the autosave and saves
+     * it, so the city in the window is never changed by keeping another, and what is kept is the generation the player was
+     * shown even when it is the city in play: its paused edits a failed switch save never wrote are not that generation
+     * (REV-SVS1 round 2 #3; it was kept straight from this city at the same city and month). Returns what the numbered save
      * did, or why the autosave could not be opened. Waited for: the window calls the callback form below.
      */
     public GameFiles.Result keepAutosaveIn(int slot, SaveHeader autosave) {
@@ -1260,9 +1262,8 @@ public class Game {
     }
 
     /**
-     * The same without waiting (SVS1 REV #11): returns at once, and {@code done} is told the result once, off the calling thread -
-     * on the writer's for this city as it stands (its snapshot is taken here, as the player's Save takes it), on a thread of its
-     * own for a throwaway game's load and save. Nothing it does sets what the window draws: the keeper never writes the window's
+     * The same without waiting (SVS1 REV #11): returns at once, and {@code done} is told the result once, on a thread of its own
+     * for the throwaway game's load and save. Nothing it does sets what the window draws: the keeper never writes the window's
      * money (writesWindowsMoney), where it used to set it and put it back (REV-SVS1 #19), a race once Keep left the window's thread.
      */
     public void keepAutosaveIn(int slot, SaveHeader autosave, java.util.function.Consumer<GameFiles.Result> done) {
@@ -1272,23 +1273,6 @@ public class Game {
         // could change after the player was shown it: the write checks both under the slot's write lock, and refuses.
         SaveWriter.Precondition asAsked = (files, n) -> keepRefusal(files, n, autosave);
         Path label = gameFiles.requestedSaveFile(slot);
-        boolean asItStands = initialized && ranThrough && autosave.getCityId() != null
-                && autosave.getCityId().equals(dataSave.getCityId()) && autosave.getMonth() == month;
-        if (asItStands) {
-            try {
-                SaveWriter.Job job = prepareSave(slot, KEPT_FROM_AUTOSAVE, true);
-                job.onlyIf(asAsked);
-                java.util.Queue<Written> written = savesWritten;   // this city's, as the player's Save's
-                SaveWriter.shared().submit(job, result -> {
-                    System.out.println(GameFiles.slotLabel(slot) + ": " + result.message());
-                    written.add(new Written(slot, job.data().getMonth(), job.data().getCityId(), job.data().getSavePairToken(), result));
-                    done.accept(result);
-                });
-            } catch (RuntimeException | Error failure) {
-                done.accept(GameFiles.Result.failed(label, failure));
-            }
-            return;
-        }
         Thread keeping = new Thread(() -> {
             GameFiles.Result result;
             try { result = keepThroughAKeeper(slot, autosave, asAsked); }
@@ -19736,7 +19720,7 @@ public class Game {
         reportSaves();
 
         SaveWriter.Job job = prepareSave(GameFiles.AUTOSAVE_SLOT, "Autosave - " + reason, true);
-        job.onlyIf((files, slot) -> autosaveMayReplace(files, job.data().getCityId()));
+        job.onlyIf((files, slot) -> autosaveMayReplace(files));
         java.util.Queue<Written> written = savesWritten;   // this city's: one that lands after the next is founded is not the next one's news (NGR1)
         SaveWriter.shared().submit(job,
                 result -> {
@@ -20839,14 +20823,15 @@ public class Game {
      * THE AUTOSAVE IS NEVER WRITTEN OVER ANOTHER CITY PUT THERE FROM OUTSIDE (REV-SVS1 #3, 2026-12-16). Autosaves never read
      * the generation they replaced, so a sync program or an older build's writer that put another city in slot 0 lost it to
      * this city's next two autosaves (SaveSafetyCheck REV 3b on the SVS1 tree: the other city in neither file). Each autosave
-     * now reads, under slot 0's write lock, which city slot 0 holds: this city, a save with no identity (from before SAVE1),
-     * the generation slot 0 held when this city was founded or loaded (the window asked about it before either), or one this
-     * game wrote itself may be replaced; any other city is refused, nothing of slot 0 is touched, and the city's autosaves
+     * now reads, under slot 0's write lock, which generation slot 0 holds: a save with no identity (from before SAVE1), the
+     * one the window asked the player about before this city was founded or loaded (autosaveToKeep), the autosave this city was
+     * loaded from, or one this game wrote itself may be replaced; any other, this city's own id included (round 2 #2: an older
+     * build's newer branch of it), is refused, nothing of slot 0 is touched, and the city's autosaves
      * pause with a notice until a load or a new city. A slot-0 file that cannot be read at that moment is refused too, and
      * the next autosave tries again.
      */
 
-    /** The generation (its write's token) slot 0 held when this city was founded or loaded; read by the writer's thread. */
+    /** The generation (its write's token) the window asked about before this city was founded or loaded, or the autosave it was loaded from; read by the writer's thread. */
     private volatile String autosaveFoundHere;
 
     /** The last generation this game wrote into slot 0, whichever of its cities: read by the writer's thread. */
@@ -20862,6 +20847,25 @@ public class Game {
     /** What an autosave's write says when slot 0 holds a file this game cannot read at that moment (REV-SVS1 #3). */
     public static final String AUTOSAVE_UNREADABLE_NOW = "The autosave could not be read just now, so it was not written over. The next autosave tries again.";
 
+    /** The window's last ask about slot 0 (autosaveToKeep), which the next founding or load takes; null in a game no window asks. */
+    private volatile GameFiles.AutosaveToKeep autosaveAsked;
+
+    /**
+     * What the window asks the player about before another city takes slot 0 (GameFiles.autosaveOnlyCopy), kept for the founding
+     * or load it asks for (REV-SVS1 round 2 #1): that city's autosaves may replace the generation the player was asked about, and
+     * no other a second writer puts there while the founding screen is up.
+     */
+    public GameFiles.AutosaveToKeep autosaveToKeep() {
+        GameFiles.AutosaveToKeep asked = gameFiles.autosaveOnlyCopy();
+        autosaveAsked = asked;
+        return asked;
+    }
+
+    /** Slot 0's generation as a city begins, for its autosaves: null when it is this game's own write, autosaveWrittenHere's already, so a new city holds what a fresh game would. */
+    private String foundHere(String generation) {
+        return generation != null && generation.equals(autosaveWrittenHere) ? null : generation;
+    }
+
     /** The generation slot 0 holds now, or null when it holds nothing this game can read. */
     private String autosaveGeneration() {
         SaveHeader there = gameFiles.readHeader(GameFiles.AUTOSAVE_SLOT);
@@ -20869,12 +20873,12 @@ public class Game {
     }
 
     /** The autosave's condition (SaveWriter.Precondition), on the writer's thread under slot 0's write lock: null to write. */
-    private String autosaveMayReplace(GameFiles files, String cityId) {
+    private String autosaveMayReplace(GameFiles files) {
         if (files.slotIsEmpty(GameFiles.AUTOSAVE_SLOT)) return null;
         SaveHeader there = files.readHeader(GameFiles.AUTOSAVE_SLOT);
         if (there == null) return AUTOSAVE_UNREADABLE_NOW;
-        String held = there.getCityId();
-        if (held == null || held.equals(cityId)) return null;
+        if (there.getCityId() == null) return null;
+        // (REV-SVS1 round 2 #2) This city's own id is no leave: an older build may have put a newer branch of it there.
         String token = there.getSavePairToken();
         if (token != null && (token.equals(autosaveFoundHere) || token.equals(autosaveWrittenHere))) return null;
         autosaveHeldElsewhere = true;
