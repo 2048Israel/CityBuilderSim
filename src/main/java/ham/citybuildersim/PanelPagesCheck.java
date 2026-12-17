@@ -882,7 +882,7 @@ public class PanelPagesCheck {
             check("overview: " + stage.getLabel() + "'s step has its own seat's price (Education.feeFor(" + stage + "), " + Money.cash(ed.feeFor(stage)) + "), the household's share (outOfPocket(), "
                     + Money.cash(ed.outOfPocket(stage)) + ") and the city's, the subsidy's dial (getTuitionSubsidy(), " + PanelBench.pct(ed.getTuitionSubsidy()) + ")",
                     step.size() == 7 && step.get(3).equals(Money.cash(ed.feeFor(stage))) && step.get(5).equals("Household " + Money.cash(ed.outOfPocket(stage)))
-                    && step.get(6).equals("the city pays " + PanelBench.pct(ed.getTuitionSubsidy())), step.toString());
+                    && step.get(6).equals("City " + PanelBench.pct(ed.getTuitionSubsidy())), step.toString());
             check("overview: " + stage.getLabel() + "'s seat split is the dial's: the household's share and the city's make the price (Education.outOfPocket() = feeFor() x (1 - getTuitionSubsidy()))",
                     Math.abs(ed.outOfPocket(stage) - ed.feeFor(stage) * (1 - ed.getTuitionSubsidy())) < 1e-9);
         }
@@ -892,7 +892,7 @@ public class PanelPagesCheck {
         b.frame.redraw();
         List<String> moved = b.words();
         check("fixture: the subsidy is moved to a quarter, and every step says the city pays it and the household the rest",
-                stages.length == java.util.Arrays.stream(stages).filter(s -> stepOf(moved, s).size() == 7 && stepOf(moved, s).get(6).equals("the city pays " + PanelBench.pct(.25))
+                stages.length == java.util.Arrays.stream(stages).filter(s -> stepOf(moved, s).size() == 7 && stepOf(moved, s).get(6).equals("City " + PanelBench.pct(.25))
                         && stepOf(moved, s).get(5).equals("Household " + Money.cash(ed.outOfPocket(s)))).count(), moved.toString());
         FollowBench.fx(() -> { ed.setTuitionSubsidy(dial); return null; });
         b.frame.redraw();
@@ -926,7 +926,7 @@ public class PanelPagesCheck {
                 !b.figureWords().contains(PanelBench.noSchool()) && !b.says("no school stands") && saying("taught ") == stages.length, b.words().toString());
         check("...and the bill's figure, tuition on schools that cost nothing, is never a share come back", ed.getFees() > 0 && !b.says("back in tuition"), b.figureWords().toString());
         check("...and the overview's money line says what those schools cost: nothing, the tuition billed and what the city forgave (Education.getFees(), getSubsidy())",
-                b.says("Founding schools · No cost · Tuition ") && b.says("households paid " + dollars(ed.getFees()) + " · Subsidy " + dollars(ed.getSubsidy())), b.words().toString());
+                b.says("Founding schools · No cost · Tuition " + dollars(ed.billedAt(ed::getTuitionScaleOf)) + " · Households " + dollars(ed.getFees()) + " · Subsidy " + dollars(ed.getSubsidy())), b.words().toString());
         booksOf(E_OVERVIEW);
         check("founding schools: the books never say that no school stands, nor that a share of no cost came back, and say what those schools cost the city",
                 !b.says("school stands;") && !b.says("comes back in tuition") && b.says("the founding schools cost it nothing") && b.servicesAt()[2].equals("Books") && !b.inPanel(), b.words().toString());
@@ -1020,11 +1020,11 @@ public class PanelPagesCheck {
         List<String> universityRung = b.wordsBetween("University", "Medical school");
         check("after school: the university, which nobody would come to, says so and has no Build in its rung", universityRung.contains("Unbuilt · No expected enrolment") && !universityRung.contains(build), universityRung.toString());
         check("after school: each school that stands nowhere and nobody would come to says it is not built, once (" + nobody.size() + ", the ones above the ladder the model has none of)",
-                saying("not built") == nobody.size() && nobody.containsAll(java.util.Arrays.asList(pros)) && !b.says("The city has not built one"), String.valueOf(saying("not built")));
+                saying("Unbuilt · No expected enrolment") == nobody.size() && nobody.containsAll(java.util.Arrays.asList(pros)) && !b.says("The city has not built one"), String.valueOf(saying("Unbuilt · No expected enrolment")));
         check("after school: the seat's price stands once to a step with a course", stepLines().stream().filter(w -> w.contains(" · fees ")).count() == (int) ed.schoolingLadder(g.getLabourMarket(), AdultStage.YOUNG).rows().stream().filter(r -> r.months() > 0).count(), stepLines().toString());
         b.wide();
         check("after school wide: the same rungs, the college's Build and the university's none (and the page's own head Build besides)", java.util.Collections.frequency(b.buildButtons(), build) == wanted.size() + 1 && b.says("Unbuilt · No expected enrolment")
-                && saying("not built") == nobody.size() && !b.says("The city has not built one"), b.buildButtons().toString());
+                && saying("Unbuilt · No expected enrolment") == nobody.size() && !b.says("The city has not built one"), b.buildButtons().toString());
         b.frame.key(KeyCode.ESCAPE);
 
         // The books: today's sheet, wide, by the overview's last line; the statement's lines are on it with no click, the chart above them.
@@ -1085,7 +1085,7 @@ public class PanelPagesCheck {
         b.open(E_AFTER);
         List<String> collegeRung = b.wordsBetween("College", "University");
         check("after school: a college that stands says built, with no Build and no \"would come\"", collegeRung.contains("built") && !collegeRung.contains(build) && collegeRung.stream().noneMatch(w -> w.endsWith("would come")), collegeRung.toString());
-        check("after school: the schools nobody built and nobody would come to are the model's (" + unbuiltCourses(false).size() + ") and each says not built once", saying("not built") == unbuiltCourses(false).size(), String.valueOf(saying("not built")));
+        check("after school: the schools nobody built and nobody would come to are the model's (" + unbuiltCourses(false).size() + ") and each says not built once", saying("Unbuilt · No expected enrolment") == unbuiltCourses(false).size(), String.valueOf(saying("Unbuilt · No expected enrolment")));
 
         // One stage gone: the ladder is held up by it, and the head, the alarm and the stages' heading say which.
         retire(EducationType.HIGH);
@@ -1285,7 +1285,7 @@ public class PanelPagesCheck {
                         && b.words().stream().noneMatch(w -> w.equals("served, enough at the peak hour")), head.toString());
         check("...and the head's UNSERVED is red (" + PanelBench.energy(uh.getUnservedKwh()) + ")", PanelBench.energy(uh.getUnservedKwh()).equals(after(head, "UNSERVED")) && b.styleOf(PanelBench.energy(uh.getUnservedKwh())) != null
                 && b.styleOf(PanelBench.energy(uh.getUnservedKwh())).contains(Palette.BAD), String.valueOf(b.styleOf(PanelBench.energy(uh.getUnservedKwh()))));
-        String delivered = CityNeeds.servedPct(uh.getEnergyRatio()) + " of its load: " + PanelBench.energy(uh.getUnservedKwh()) + " went unserved.";
+        String delivered = CityNeeds.servedPct(uh.getEnergyRatio()) + " · Unserved " + PanelBench.energy(uh.getUnservedKwh());
         check("...and the head's sentence says how much of the load asked was delivered (UtilitiesHandler.getEnergyRatio(), getUnservedKwh()), as the card does", b.says(delivered) && saying(p.words()) >= 1, b.words().toString());
         b.wide();
         check("overview wide: the same story - the head, the card's words, no \"enough\" over the power", b.says(delivered) && saying(p.words()) >= 1
@@ -1335,7 +1335,7 @@ public class PanelPagesCheck {
         check("books: each book leads with its outside figure: power's is its net less the payment (" + dollars(powerOut) + "), water's its net with the payment put back (" + dollars(waterOut) + ")",
                 dollars(powerOut).equals(afterNth(w, "Net income, outside the city", 0)) && dollars(waterOut).equals(afterNth(w, "Net income, outside the city", 1)), w.toString());
         check("...and the nets that carry the payment (" + dollars(powerBook) + ", " + dollars(waterBook) + ") are on no line of the sheet", !w.contains(dollars(powerBook)) && !w.contains(dollars(waterBook)), w.toString());
-        List<String> lines = List.of("Waterworks transfer", "Internal transfer: power bought from the power utility, at the market's price",
+        List<String> lines = List.of("Waterworks transfer", "Power transfer at market price",
                 "Power sold to waterworks", "Power bought from grid");
         check("books: the transfer is ONE line in the power's book (" + dollars(paid) + ") and ONE in the water's (" + dollars(-paid) + "), each said once",
                 dollars(paid).equals(after(w, lines.get(0))) && dollars(-paid).equals(after(w, lines.get(1))) && java.util.Collections.frequency(w, lines.get(0)) == 1
@@ -1353,7 +1353,7 @@ public class PanelPagesCheck {
 
         b.open(U_OVERVIEW);
         String money = "External net income · Power " + dollars(powerOut) + " · Water " + dollars(waterOut) + " · Waterworks " + dollars(paid)
-                + " internal · " + dollars(0) + " together. Together " + dollars(net) + ".";
+                + " internal · " + dollars(0) + " combined · Net " + dollars(net);
         check("overview: the money line says each plant's outside net, the sale as an internal transfer worth " + dollars(0) + " together, and the two together", b.says(money), b.words().toString());
         check("overview: the head's NET INCOME is the services' net (" + dollars(net) + ")", dollars(net).equals(after(b.words(), "NET INCOME")), String.valueOf(after(b.words(), "NET INCOME")));
         b.open(U_POWER);
@@ -1432,7 +1432,7 @@ public class PanelPagesCheck {
         String takenOff = without > 0 ? PanelBench.pct(1 - crime.getCrimes() / without) : "—";
         check("overview: the head's PREVENTED is what the police take off the crimes with none (1 - Crime.getCrimes() / crimesWithoutPolice(), " + takenOff + ", of " + flow(without) + ")",
                 takenOff.equals(after(words, "PREVENTED")) && words.contains("of " + flow(without)), words.toString());
-        String letGoNote = crime.getNotHeld() >= .5 ? Money.people(crime.getNotHeld()) + " let go" : "No releases";
+        String letGoNote = crime.getNotHeld() >= .5 ? Money.people(crime.getNotHeld()) + " caught but not held" : "All held";
         check("overview: the head's IN PRISON is the prisoners (Crime.prisoners(), " + Money.people(crime.prisoners()) + ") and its note the caught let go (Crime.getNotHeld(), " + letGoNote + ")",
                 Money.people(crime.prisoners()).equals(after(words, "IN PRISON")) && letGoNote.equals(words.get(words.indexOf("IN PRISON") + 2)), words.toString());
         check("overview: the head's COST is what safety costs the city as spending (Crime.getGrossCost(), " + dollars(-crime.getGrossCost()) + ")",
@@ -1479,9 +1479,9 @@ public class PanelPagesCheck {
         boolean founding = crime.getOfficers() > 0 && policeCost <= 0;
         check("fixture: officers are on shift and the police cost nothing", founding, crime.getOfficers() + " officers, cost " + policeCost);
         String founded = b.foundingWords();
-        check("the founding constabulary's words stand while the police cost 0 and officers are on shift, in the police group", founded != null && founded.contains("of the founding constabulary, not on the city's payroll")
+        check("the founding constabulary's words stand while the police cost 0 and officers are on shift, in the police group", founded != null && founded.contains("· Founding constabulary · Off payroll")
                 && b.kpis("Safety").get(3).note().equals(b.foundingShort()) && b.foundingShort().contains("not on the payroll")
-                && b.words().contains(founded + ".") && b.says(Money.people(crime.getOfficers()) + " officers of the founding constabulary"), String.valueOf(founded));
+                && b.words().contains(founded + ".") && b.says(Money.people(crime.getOfficers()) + " officers · Founding constabulary · Off payroll"), String.valueOf(founded));
         check("fixture: no police station and no prison stands", !standing(t -> t.getSafety() != SafetyType.NONE));
         b.open(S_OVERVIEW);
         check("overview: nothing spent is the bill's ONE line, with the constabulary said in it", saying(PanelBench.safetyBooksNothing()) == 1 && saying("Founding constabulary") >= 1 && !b.says("Police wages"), b.words().toString());
@@ -1798,7 +1798,7 @@ public class PanelPagesCheck {
             b.frame.key(KeyCode.ESCAPE);
             b.open(sheet[1]);
             b.wide();
-            b.pressStarting("The books, wide");
+            b.pressStarting("Accounts");
             check(sheet[0] + " wide (from Wide's own overview): nor on the wide page", !b.says(PanelBench.roadsUpkeep()) && !b.words().contains(Money.signedTight(roadUp, true)));
             b.frame.key(KeyCode.ESCAPE);
         }

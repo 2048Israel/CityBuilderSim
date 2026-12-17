@@ -1687,7 +1687,7 @@ final class ServicesScreen {
        causes' table, the sick by months ill, the death chances, the old statements) laid out under them. Every
        node goes through Kept, a figure through a public getter.
 
-       Health has no Books tab: the bill is the overview's last line, and "The books, wide" opens today's sheet
+       Health has no Books tab: the bill is the overview's last line, and "Accounts" opens today's sheet
        (healthBooksPage, kept as it was) in Wide, by that door only (openHealthBooks()).
        ===================================================================== */
 
@@ -2402,7 +2402,7 @@ final class ServicesScreen {
        draws them at PanelPieces.CARD_WIDE and Wide with its bars filling the page. Every node goes through
        Kept, every figure through a public getter.
 
-       Education has no Books tab: the bill is the overview's last line, and "The books, wide" opens today's
+       Education has no Books tab: the bill is the overview's last line, and "Accounts" opens today's
        sheet (educationBooksPage, kept as it was but for its labels, which now follow the sign) in Wide, by that
        door only (openEducationBooks()).
        ===================================================================== */
@@ -2813,7 +2813,7 @@ final class ServicesScreen {
     /**
      * THE MONEY (mockup 6), the overview's last line: the bill (the teachers' wages and the buildings, Education.getGrossCost()), the
      * tuition in (the households', getFees()) and the net, worded surplus or cost by its sign; where the schools cost nothing (the founding
-     * schools alone) it says that, and the tuition billed and what the city forgave. The door is "The books, wide".
+     * schools alone) it says that, and the tuition billed and what the city forgave. The door is "Accounts".
      */
     private VBox educationBillGroup() {
         Education schools = ui.game.getEducation();
@@ -3593,7 +3593,7 @@ final class ServicesScreen {
         out.add(new Kpi("UNSERVED", energy(grid.unservedKwh()), grid.cleared() ? "of " + energy(grid.askedKwh()) + " asked at the grid" : "First clearing pending",
                 grid.unservedKwh() >= .5 ? Palette.BAD : Palette.TEXT_HEAD, "How the power ran",
                 () -> open("Utilities", OVERVIEW), null, null));
-        out.add(new Kpi("THEY EARN", tightMoney(toDollars(net)) + "/mo", "the city's own, after wages",
+        out.add(new Kpi("NET INCOME", tightMoney(toDollars(net)) + "/mo", "the city's own, after wages",
                 Palette.TEXT_HEAD, "The utilities' books", () -> openUtilityBooks(), null, null));
         return out;
     }
@@ -4570,7 +4570,7 @@ final class ServicesScreen {
        page's big figure and four companions), the alarms with their mends, then groups with an icon each. Every
        node goes through Kept, every figure through a public getter.
 
-       Neither has a Books tab: the bill is the page's last line, and "The books, wide" opens today's sheet
+       Neither has a Books tab: the bill is the page's last line, and "Accounts" opens today's sheet
        (utilityBooksPage, safetyBooksPage) in Wide, by that door only (openUtilityBooks(), openSafetyBooks()).
        ===================================================================== */
 
@@ -4643,7 +4643,7 @@ final class ServicesScreen {
                         + CityNeeds.servedPct(power.delivered()) + " · Unserved " + energy(grid.unservedKwh())
                         : " · Full delivery");
         List<Companion> beside = new ArrayList<>();
-        beside.add(new Companion("Power", power.served().figure(), BuildScreen.servedTone(power.served()), "at the peak"));
+        beside.add(new Companion("Power", power.served().figure(), BuildScreen.servedTone(power.served()), power.note()));
         beside.add(new Companion("Water", water.figure(), BuildScreen.servedTone(water), BuildScreen.servedWords(water)));
         beside.add(new Companion("Unserved", energy(grid.unservedKwh()), grid.unservedKwh() >= .5 ? Palette.BAD : Palette.TEXT_HEAD,
                 grid.cleared() ? "of " + energy(grid.askedKwh()) + " asked" : "First clearing pending"));
@@ -4757,7 +4757,7 @@ final class ServicesScreen {
         double net = services.getServiceNetIncome(), transfer = uh.getWaterPowerPaid();
         String words = "External net income · Power " + tm(uh.getPowerNetOutside()) + " · Water " + tm(uh.getWaterNetOutside())
                 + (transfer != 0 ? " · Waterworks " + tm(transfer) + " internal · " + tightMoney(0) + " combined" : "")
-                + ". Together " + tm(net) + ".";
+                + " · Net " + tm(net);
         Label said = words(words, Palette.SIZE_BODY, Palette.TEXT_BODY);
         HBox.setHgrow(said, Priority.ALWAYS);
         said.setMinWidth(0);
@@ -5006,7 +5006,7 @@ final class ServicesScreen {
         List<Node> lines = new ArrayList<>();
         lines.add(earnLine("sales to business", uh.getWaterRevenue()));
         lines.add(earnLine("wages", -uh.getWaterPayroll()));
-        lines.add(Kept.scope("net", () -> PanelPieces.line("net income, outside the city", tm(out), out < 0 ? Palette.MONEY_OUT : Palette.MONEY, true)));
+        lines.add(Kept.scope("net", () -> PanelPieces.line("External net income", tm(out), out < 0 ? Palette.MONEY_OUT : Palette.MONEY, true)));
         if (transfer != 0) {
             lines.add(Kept.scope("transfer", () -> PanelPieces.line("Power transfer", tm(-transfer), Palette.TEXT_MUTED, false)));
             lines.add(Kept.scope("transfer note", () -> PanelPieces.note("The works' power is paid to the power utility, the city's own: it is in neither one's outside income, "
@@ -5088,7 +5088,7 @@ final class ServicesScreen {
         beside.add(new Companion("Police cover", pct(crime.getCoverage()), people(police[0]) + " on shift"));
         beside.add(new Companion("Prevented", without > 0 ? pct(1 - crime.getCrimes() / without) : "—", "of " + flowText(without)));
         boolean letGo = crime.getNotHeld() >= .5;
-        beside.add(new Companion("In prison", people(crime.prisoners()), letGo ? Palette.WARN : Palette.TEXT_HEAD, letGo ? people(crime.getNotHeld()) + " released" : "No releases"));
+        beside.add(new Companion("In prison", people(crime.prisoners()), letGo ? Palette.WARN : Palette.TEXT_HEAD, letGo ? people(crime.getNotHeld()) + " caught but not held" : "All held"));
         beside.add(new Companion("Cost", tm(-crime.getGrossCost()), Palette.MONEY_OUT, "a month"));
         return healthHead(Icons.SAFETY, "Crime", flowText(crime.getCrimes()), tone, "a month", says, beside);
     }
@@ -5297,7 +5297,7 @@ final class ServicesScreen {
                 bookRow("Sales to business", waterSales, null),
                 bookRow("Wages", -waterPay, null),
                 sTotal("Net income, outside the city", tightMoney(toDollars(waterOut)), null),
-                waterPower != 0 ? Kept.scope("water works power", () -> bookRow("Power transfer at cost", -waterPower, Palette.TEXT_MUTED)) : null,
+                waterPower != 0 ? Kept.scope("water works power", () -> bookRow("Power transfer at market price", -waterPower, Palette.TEXT_MUTED)) : null,
                 sNote(String.format("%s of %s units billed, %s of it. Households are not billed for "
                         + "power or water, so the rest is supplied and never paid for.",
                         people(uh.getBilledWaterDraw()), people(uh.getWaterConsumption()),
