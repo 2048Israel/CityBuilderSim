@@ -1,9 +1,8 @@
 package ham.citybuildersim;
 
 import java.nio.file.Path;
-import java.util.Iterator;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.function.Consumer;
 
 /**
@@ -25,9 +24,13 @@ import java.util.function.Consumer;
  * itself before it next changes), and goes on with the month. The writer
  * never sees a live object.
  *
- * ONE WRITER, ONE FILE AT A TIME. A job for a file that already has one
- * waiting replaces it - the newer city is the one worth keeping, and two
- * writes to one file never run beside each other. The thread is started when
+ * ONE WRITER, ONE FILE AT A TIME, EVERY JOB WHOLE (SVS1, 2026-12-16). Jobs
+ * are written in the order they were asked for, each one, and each caller is
+ * told its own result once; two writes to one file never run beside each
+ * other. WHY: a job for a file that already had one waiting used to replace
+ * it, and the replaced job's caller was never told - another game's Save or
+ * Quit to the same slot vanished with its callback and its counter
+ * (REV-SAVE1-r3 P1, DS-SAVE finding 2). The thread is started when
  * there is something to write and ends when there is not; it is not a daemon,
  * so a JVM that ends by itself waits for a write in flight (System.exit does
  * not, which is why Game.saveForQuit() waits for it).
@@ -40,14 +43,20 @@ public final class SaveWriter {
     /** The least real time, in seconds, between two autosaves (Jerus, 2026-10-22: "At most every 30 s"); a month due inside it waits for the next due month past it. */
     public static final double FLOOR_SECONDS = 30;
 
+    /** A job's condition on what its slot holds when its turn comes (Job.onlyIf): the refusal's words for the player, or null to write. */
+    @FunctionalInterface
+    public interface Precondition {
+        String refusal(GameFiles files, int slot);
+    }
+
     /**
      * Anything the one writer writes (TR1, 2026-10-31): the autosave's Job, and a recording's month or history (Recording). Two
-     * tasks for one target never run beside each other, and a newer one replaces one still waiting - the recording rides the
+     * tasks for one target never run beside each other, and each is written in its turn (SVS1) - the recording rides the
      * thread the autosave does, so a month of it never holds the clock and never runs beside a save.
      */
     public interface Task {
 
-        /** The file this task is for: tasks with the same target replace one another while they wait. */
+        /** The file this task is for: the queue's identity, resolved once when it is submitted. */
         Path target();
 
         /** Writes it, on the writer's thread; the outcome is returned, not thrown. */
@@ -71,6 +80,8 @@ public final class SaveWriter {
         Runnable picture;  // GLB1-A: a frozen view, released after the slot locks are free
         private final SavedTimeline.Ticket ticket;
         private HistorySave preparedHistory;
+        /** What the slot must hold for this job to write, or null for no condition (onlyIf). */
+        private volatile Precondition precondition;
         /** The public synchronous Save constructs its own Job; capture its calling thread's scoped fixture once. */
         static final ThreadLocal<Consumer<String>> stagesForChecks = new ThreadLocal<>();
         transient Consumer<String> stageForChecks = stagesForChecks.get();
@@ -105,6 +116,16 @@ public final class SaveWriter {
         /** For SaveSlotCheck: the save this job writes. */
         DataSave data() { return data; }
         SavedTimeline.Ticket ticket() { return ticket; }
+
+        /**
+         * Writes only if {@code check} finds the slot as its caller needs it, read under the slot's write lock before anything of
+         * the slot is touched (REV-SVS1 #3: the autosave never writes over another city put there from outside this game; #4:
+         * Keep writes only to a slot still empty, from the autosave the player was shown). Returns this job.
+         */
+        Job onlyIf(Precondition check) {
+            precondition = check;
+            return this;
+        }
 
         /** For SaveSlotCheck: the history this job writes (copied now, on the calling thread, if the writer has not yet). */
         synchronized HistorySave history() {
@@ -157,6 +178,9 @@ public final class SaveWriter {
                 // The history's copy first (GT1): the clock waits for it, if at all, only until the next month is recorded.
                 HistorySave toWrite = history();
                 GameFiles.Result written = SavedGenerations.withLock(files.getDirectory(), resolvedTarget, () -> files.withWriteLock(resolvedTarget, () -> {
+                    // (REV-SVS1 #3, #4) What the slot must hold for this write, read under its write lock before anything is touched.
+                    String refusal = precondition == null ? null : precondition.refusal(files, slot);
+                    if (refusal != null) return GameFiles.Result.refused(resolvedTarget, refusal);
                     synchronized (ticket.session().writer()) {
                         SavedGenerations.Publication publication;
                         PendingHistories pending = new PendingHistories(files.getDirectory(), resolvedTarget);
@@ -249,8 +273,8 @@ public final class SaveWriter {
     /* Everything below is guarded by this object's monitor. A job leaves the
        map under it and is written outside it. */
 
-    /** Waiting jobs by file, in the order they were first asked for; a newer job for a file replaces the older in its place. */
-    private final Map<Path, Waiting> waiting = new LinkedHashMap<>();
+    /** Waiting jobs in the order they were asked for, every one kept whole with its caller (SVS1: never replaced by path). */
+    private final Deque<Waiting> waiting = new ArrayDeque<>();
 
     /** The thread writing, or null when none is running. */
     private Thread worker;
@@ -265,8 +289,9 @@ public final class SaveWriter {
     SaveWriter() { }
 
     /**
-     * Hands a job to the writer and returns at once. It replaces any job still
-     * waiting for the same file. The writer reports its result; a target that
+     * Hands a job to the writer and returns at once. It waits behind every job
+     * asked for before it, the same file's included (SVS1), and its caller is told
+     * its own result once. The writer reports its result; a target that
      * cannot be resolved is refused immediately on the submitting thread.
      * A refused attempt reports once without entering the queue.
      */
@@ -282,7 +307,7 @@ public final class SaveWriter {
             return;
         }
         synchronized (this) {
-            waiting.put(target, new Waiting(job, done, target));
+            waiting.addLast(new Waiting(job, done, target));
             startWorker();
             notifyAll();
         }
@@ -317,6 +342,18 @@ public final class SaveWriter {
     synchronized void release() {
         held = false;
         notifyAll();
+    }
+
+    /**
+     * For checks: the newest task still waiting for {@code target}, or null - the job a public autosave or Save just
+     * submitted, read while the writer is held (SVS1: the queue is in order, so the newest is the last one asked for).
+     * {@code target} is the physical path GameFiles.saveFile gives; it is not resolved here, which would be a raw read
+     * outside SAVE1's boundary (OptionalReadGuard).
+     */
+    synchronized Task lastWaitingFor(Path target) {
+        Task last = null;
+        for (Waiting w : waiting) if (w.target.equals(target)) last = w.job;
+        return last;
     }
 
     /** For checks: how many jobs have been written since the JVM started. */
@@ -358,9 +395,7 @@ public final class SaveWriter {
                         notifyAll();
                         return;
                     }
-                    Iterator<Waiting> first = waiting.values().iterator();
-                    next = first.next();
-                    first.remove();
+                    next = waiting.pollFirst();
                     beingWritten++;
                     mostAtOnce = Math.max(mostAtOnce, beingWritten);
                 }

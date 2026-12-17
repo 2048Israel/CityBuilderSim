@@ -137,6 +137,14 @@ public class Game {
     /** A harness's look at the city either side of automatic building's pass (AutoBuildCheck): false before, true after. Null in play. */
     @OutlivesTheCity("a harness's look, hung on the game before a city is founded in it")
     java.util.function.Consumer<Boolean> autoBuildProbeForTest;
+    /** A harness's fault in the next month (SaveSafetyCheck): run once, right after the calendar has moved on, so an ordinary month throws part-way. Null in play. */
+    private Runnable monthFaultForTest;
+
+    void failNextMonthForTest(Runnable fault) { monthFaultForTest = fault; }
+    /** A harness's fault where the next recorded write's target is resolved (SaveSafetyCheck REV 10), as a recording folder that cannot be reached throws there. Run once; null in play. */
+    private Runnable recordingTargetFaultForTest;
+
+    void failNextRecordingTargetForTest(Runnable fault) { recordingTargetFaultForTest = fault; }
     /** A scoped check's look before recording (0), after current prices/rates (1), and after recording (2). Null in play. */
     transient java.util.function.IntConsumer historyRecordProbeForTest;
     private transient boolean volatilityHistoryPending;
@@ -243,6 +251,22 @@ public class Game {
         buildWorld(foundable(founding));
         decisions.release();
     }
+
+    /** A game the window never draws (SVS1 REV #11: Keep's keeper, the staged copy its load validates): founded with the defaults, its money never the window's. */
+    private Game(GameFiles gameFiles, boolean writesWindowsMoney) {
+        this.gameFiles = gameFiles;
+        this.writesWindowsMoney = writesWindowsMoney;
+        buildWorld(foundable(Founding.defaults()));
+        decisions.release();
+    }
+
+    /**
+     * Whether this game's foundings and loads set the money the window's formatters write (Currency.use). False in a game the
+     * window never draws (SVS1 REV #11): Keep's keeper loads on a thread of its own while the window draws the city in play, and a
+     * global set there - even one put back after - is a race with that drawing.
+     */
+    @OutlivesTheCity("set before the game's first founding, and read by every founding and load after it")
+    private boolean writesWindowsMoney = true;
 
     /** The founding, if it can found a city; otherwise why not, as an exception - the screen never offers one that cannot. */
     private static Founding foundable(Founding founding) {
@@ -351,7 +375,12 @@ public class Game {
      */
     private void buildWorld(Founding founding) {
 
+        GameFiles.AutosaveToKeep asked = autosaveAsked;   // the window's ask, read before forgetTheCity() puts it back
         forgetTheCity();
+        // (REV-SVS1 #3) The generation slot 0 held when the window asked (autosaveToKeep), so this city's autosaves may replace it;
+        // never what slot 0 holds by now, which another build may have filled since (REV-SVS1 round 2 #1). A game no window asks (a
+        // harness, a tool) reads it here. One this game wrote itself is autosaveWrittenHere's (foundHere).
+        if (!validatingSave) autosaveFoundHere = foundHere(asked != null ? asked.generation() : autosaveGeneration());
         earlierHistories = List.of();
         startBetweenMonths();
 
@@ -759,7 +788,7 @@ public class Game {
         foreign.forgetDealing();
         // ...and the record of it, which nothing changes after this line.
         this.founding = founding;
-        Currency.use(founding.getCurrency());   // FM1: the static formatters write this city's sign (Currency.writing())
+        if (writesWindowsMoney) Currency.use(founding.getCurrency());   // FM1: the static formatters write this city's sign (Currency.writing()); never a keeper's (SVS1 REV #11)
         // ...and an Insane city's ground, owed abroad (0.7.14).
         if (founding.getPreset() == Founding.Preset.INSANE) foundTheLandBond();
         // ...and every lever opens (OP1): the income taxes at the founding rate, every promise at zero. A load puts back what the city saved over it.
@@ -809,7 +838,8 @@ public class Game {
         // place guaranteed to run first: both resumeGame() and loadGameSave()
         // call initialize(), and it is guarded so it only ever runs once.
         // Copies, never moves - the old folder is left where it is.
-        if (!validatingSave) for (String file : gameFiles.migrateLegacy()) {
+        // A keeper (keepAutosaveIn) imports nothing: the old single save would land in Slot 1, the slot it may be filling (REV-SVS1 #4).
+        if (!validatingSave && importsLegacy) for (String file : gameFiles.migrateLegacy()) {
             System.out.println("Brought " + file
                     + " over from the old save folder into " + gameFiles.getDirectory());
         }
@@ -1112,6 +1142,8 @@ public class Game {
          * Two rebuild passes were always one too many. There is one now.
          */
         loadGame(slot, prepared);
+        // (REV-SVS1 round 2 #1) The autosave loaded is the generation its autosaves may replace, whatever the window asked before.
+        if (slot == GameFiles.AUTOSAVE_SLOT && !validatingSave) autosaveFoundHere = foundHere(dataSave.getSavePairToken());
         // A hand save can carry the broken-skip warning; loading restores the completion guard (UP6b).
         inbox.autosavesPaused(month, false, autosaveStatus());
         // NOTE: previously also called handleStartGame() here, which caused
@@ -1152,11 +1184,27 @@ public class Game {
      */
     public boolean isRunning() { return isRunning; }
 
-    public void toggleQuit(){
+    public GameFiles.Result toggleQuit(Runnable beforeExit){
         // Before the window goes, not after. This is the accident that actually
         // costs people cities.
-        saveForQuit();
-        System.exit(0);
+        GameFiles.Result result = saveForQuit();
+        // (SVS1, DS-SAVE finding 6) ...and only when it landed: a failed exit save keeps the game open and is returned, so the
+        // window can offer to try again or to quit without saving. It used to exit whatever happened.
+        // beforeExit (the window's input log, closed) runs just before the exit and only for an exit that goes ahead: a failed
+        // save keeps the window, and its log, open.
+        if (exitAllowed(result)) {
+            if (beforeExit != null) beforeExit.run();
+            System.exit(0);
+        }
+        return result;
+    }
+
+    /**
+     * Whether an exit may go ahead after its autosave (SVS1): the autosave landed whole, or there was nothing to write - no city
+     * in play. A broken month or a broken skip refuses for good, saying what is not saved (SVS1 REV #8; the skip keeps UP6b's return point).
+     */
+    public static boolean exitAllowed(GameFiles.Result exitSave) {
+        return exitSave == null || exitSave.whole();
     }
 
     /**
@@ -1164,8 +1212,13 @@ public class Game {
      * System.exit does not wait for the writer's thread, so quitting waits
      * for it here. After a broken skip the shared guard keeps the earlier autosave instead.
      */
-    public void saveForQuit(){
-        saveForExit("on quit");
+    public GameFiles.Result saveForQuit(){
+        return saveForExitAndWait("on quit");
+    }
+
+    /** Quit's autosave without waiting (SVS1 REV #11): returns at once; {@code done} is told its result once, on the writer's thread. */
+    public void saveForQuit(java.util.function.Consumer<GameFiles.Result> done) {
+        saveForExit("on quit", done);
     }
 
     /**
@@ -1173,15 +1226,184 @@ public class Game {
      * name, and on disk when this returns unless a broken skip has suspended autosaves. Then it keeps the return point.
      * The JVM ends once the window's stop() returns. UserInterface.stop() calls it.
      */
-    public void saveForClose(){
-        saveForExit("on close");
+    public GameFiles.Result saveForClose(){
+        return saveForExitAndWait("on close");
     }
 
-    /** Both exits keep the skip's return point when its last month stopped part-way (UP6b). */
-    private void saveForExit(String reason) {
-        autosave(reason);
-        awaitSaves();
+    /** The close's autosave without waiting (SVS1 REV #11): returns at once; {@code done} is told its result once, on the writer's thread. */
+    public void saveForClose(java.util.function.Consumer<GameFiles.Result> done) {
+        saveForExit("on close", done);
     }
+
+    /**
+     * Before another city takes the window (SVS1, DS-SAVE findings 6 and 7): the city in play autosaved as Quit autosaves it,
+     * so the autosave holds its latest month before the window asks whether to keep it. Null when nothing was written; a
+     * result that is not whole means the window must ask before it leaves this city.
+     */
+    public GameFiles.Result saveBeforeAnotherCity() {
+        return saveForExitAndWait("before another city");
+    }
+
+    /** The switch's autosave without waiting (SVS1 REV #11): returns at once; {@code done} is told its result once, on the writer's thread. */
+    public void saveBeforeAnotherCity(java.util.function.Consumer<GameFiles.Result> done) {
+        saveForExit("before another city", done);
+    }
+
+    /** The name a city kept from the autosave carries in its numbered slot (keepAutosaveIn). */
+    public static final String KEPT_FROM_AUTOSAVE = "Kept from the autosave";
+
+    /**
+     * Keeps the autosave's city in numbered slot {@code slot} before another city's autosaves replace it (SVS1, DS-SAVE finding
+     * 7; GameFiles.autosaveOnlyCopy() says when), through a throwaway game on the same files that loads the autosave and saves
+     * it, so the city in the window is never changed by keeping another, and what is kept is the generation the player was
+     * shown even when it is the city in play: its paused edits a failed switch save never wrote are not that generation
+     * (REV-SVS1 round 2 #3; it was kept straight from this city at the same city and month). Returns what the numbered save
+     * did, or why the autosave could not be opened. Waited for: the window calls the callback form below.
+     */
+    public GameFiles.Result keepAutosaveIn(int slot, SaveHeader autosave) {
+        java.util.concurrent.CompletableFuture<GameFiles.Result> told = new java.util.concurrent.CompletableFuture<>();
+        keepAutosaveIn(slot, autosave, told::complete);
+        GameFiles.Result result = told.join();
+        awaitSaves();
+        return result;
+    }
+
+    /**
+     * The same without waiting (SVS1 REV #11): returns at once, and {@code done} is told the result once, on a thread of its own
+     * for the throwaway game's load and save. Nothing it does sets what the window draws: the keeper never writes the window's
+     * money (writesWindowsMoney), where it used to set it and put it back (REV-SVS1 #19), a race once Keep left the window's thread.
+     */
+    public void keepAutosaveIn(int slot, SaveHeader autosave, java.util.function.Consumer<GameFiles.Result> done) {
+        if (slot < 1 || slot > GameFiles.SLOT_COUNT)
+            throw new IllegalArgumentException("A kept autosave goes to a numbered slot, 1 to " + GameFiles.SLOT_COUNT + ", not " + slot);
+        // (REV-SVS1 #4) Sync, or this keeper's own import, could fill the slot after the window found it free, and the autosave
+        // could change after the player was shown it: the write checks both under the slot's write lock, and refuses.
+        SaveWriter.Precondition asAsked = (files, n) -> keepRefusal(files, n, autosave);
+        Path label = gameFiles.requestedSaveFile(slot);
+        Thread keeping = new Thread(() -> {
+            GameFiles.Result result;
+            try { result = keepThroughAKeeper(slot, autosave, asAsked); }
+            catch (RuntimeException | Error failure) { result = GameFiles.Result.failed(label, failure); }
+            try { done.accept(result); }
+            catch (RuntimeException | Error failure) { System.out.println("A Keep's report failed: " + failure); }
+        }, "keep-autosave");
+        keeping.setDaemon(false);   // a Keep under way finishes its write before the JVM ends
+        keeping.start();
+    }
+
+    /** Keep through a throwaway game on the same files, on the calling thread (keepAutosaveIn's own); it never writes the window's money. */
+    private GameFiles.Result keepThroughAKeeper(int slot, SaveHeader autosave, SaveWriter.Precondition asAsked) {
+        Game keeper = new Game(gameFiles, false);
+        keeper.importsLegacy = false;
+        keeper.loadGameSave(GameFiles.AUTOSAVE_SLOT);
+        if (keeper.getLoadFailure() != null)
+            return GameFiles.Result.refused(gameFiles.requestedSaveFile(slot), keeper.getLoadFailure());
+        if (autosave.getSavePairToken() != null && !autosave.getSavePairToken().equals(keeper.dataSave.getSavePairToken()))
+            return GameFiles.Result.refused(gameFiles.requestedSaveFile(slot), AUTOSAVE_CHANGED);
+        // Words the save writes are in the kept city's money, on this thread alone (Currency.using), never the window's.
+        return Currency.using(keeper.getCurrency(), () -> keeper.saveGame(slot, KEPT_FROM_AUTOSAVE, asAsked));
+    }
+
+    /** What Keep says when slot 0 no longer holds the generation the player was shown (REV-SVS1 #4). */
+    public static final String AUTOSAVE_CHANGED = "The autosave changed since you were asked: nothing was kept. Choose again.";
+
+    /** Keep's condition, read under the numbered slot's write lock: the slot still empty, and slot 0 still the write the player was shown. */
+    private static String keepRefusal(GameFiles files, int slot, SaveHeader shown) {
+        String filled = noLongerEmpty(files, slot, "kept");
+        if (filled != null) return filled + " Choose again.";
+        SaveHeader now = files.readHeader(GameFiles.AUTOSAVE_SLOT);
+        if (now == null || !java.util.Objects.equals(now.getSavePairToken(), shown.getSavePairToken()) || now.getSavedAt() != shown.getSavedAt())
+            return AUTOSAVE_CHANGED;
+        return null;
+    }
+
+    /** A write into a slot the window offered as empty, refused when something filled it since (REV-SVS1 #4, round 2 #4): the words, or null. */
+    private static String noLongerEmpty(GameFiles files, int slot, String done) {
+        return files.slotIsEmpty(slot) ? null : GameFiles.slotLabel(slot) + " is no longer empty: nothing was " + done + " there.";
+    }
+
+    /** Save then load's condition (REV-SVS1 round 2 #4): the slot its card offered as empty still empty, read under the slot's write lock. */
+    public static final SaveWriter.Precondition STILL_EMPTY = (files, slot) -> noLongerEmpty(files, slot, "saved");
+
+    /** A save to a numbered slot that writes only if {@code onlyIf} finds the slot as its caller needs it (keepAutosaveIn). */
+    private GameFiles.Result saveGame(int slot, String slotName, SaveWriter.Precondition onlyIf) {
+        save(slot, slotName, onlyIf);
+        GameFiles.Result result = getLastSaveResult();
+        System.out.println(GameFiles.slotLabel(slot) + ": " + result.message());
+        return result;
+    }
+
+    /** An exit's save, waited for (SVS1 REV #11): the callback form's result once it is told, then reported on this thread. */
+    private GameFiles.Result saveForExitAndWait(String reason) {
+        java.util.concurrent.CompletableFuture<GameFiles.Result> told = new java.util.concurrent.CompletableFuture<>();
+        saveForExit(reason, told::complete);
+        GameFiles.Result result = told.join();
+        awaitSaves();
+        return result;
+    }
+
+    /*
+     * AN EXIT'S SAVE NEVER BLOCKS AND NEVER THROWS (SVS1 REV #8, #10, #11; 2026-12-17). Quit, the close and a switch waited for
+     * the writer on the window's thread, so a stalled writer froze the window before the player could cancel; a throw after the
+     * autosave was submitted (the recording's folder resolved where it could not be reached) went past the failure card with no
+     * way out; and a month that failed outside a skip turned the autosaves off and the exit then returned null, as if there were
+     * nothing to save, so all the play since was dropped without a word. Now the exit's work on this thread is only the snapshot
+     * (prepareSave, which must read the model here); whatever happens in it becomes a result, and that result is told once, on
+     * the writer's thread, after everything this exit handed the writer - the autosave, and the recording's history - has ended,
+     * so an exit that goes on it loses nothing still queued. Null still means nothing was there to write: no city in play. A
+     * broken skip keeps its return point as UP6b made it, and its exit is refused for good too, saying so: the months played
+     * after that point are in no file.
+     */
+    private void saveForExit(String reason, java.util.function.Consumer<GameFiles.Result> done) {
+        java.util.concurrent.atomic.AtomicReference<GameFiles.Result> landed = new java.util.concurrent.atomic.AtomicReference<>();
+        Path autosaveFile = gameFiles.requestedSaveFile(GameFiles.AUTOSAVE_SLOT);
+        GameFiles.Result off = null;
+        boolean asked = false;
+        Throwable broke = null;
+        try {
+            // (SVS1 REV #8) A month that failed outside a skip turned the autosaves off: what was played since is in no file, and the exit says so.
+            if (initialized && monthBrokeAt >= 0)
+                off = GameFiles.Result.refusedForGood(autosaveFile, AUTOSAVES_OFF_SINCE_A_MONTH_FAILED + " in month " + monthBrokeAt
+                        + ": what was played since then is not saved. Save it by hand to a numbered slot to keep it.");
+            // (SVS1 REV #8) A broken skip kept the return point it wrote just before it (UP6b): the months after that are in no file either.
+            else if (initialized && !ranThrough)
+                off = GameFiles.Result.refusedForGood(autosaveFile, AUTOSAVES_OFF_SINCE_A_SKIP_STOPPED + ": the autosave keeps the city as it"
+                        + " was before the skip, and what was played since is not saved. Save it by hand to a numbered slot to keep it.");
+            else asked = autosaveJob(reason, landed::set) != null;
+        } catch (RuntimeException | Error failure) {
+            // (SVS1 REV #10) Anything the exit's save throws, here or after its autosave was handed over, is the exit's result.
+            broke = failure;
+            System.out.println("The exit's save stopped: " + failure);
+        }
+        GameFiles.Result refusal = off;
+        boolean wrote = asked;
+        Throwable thrown = broke;
+        // Queued after everything the exit handed over (SaveWriter is one thread, first in first out): told once that has ended.
+        SaveWriter.shared().submit(new SaveWriter.Task() {
+            @Override public Path target() { return gameFiles.getDirectory(); }
+            @Override public GameFiles.Result write() { return exitOutcome(refusal, wrote, thrown, landed.get(), autosaveFile); }
+        }, done);
+    }
+
+    /** An exit's result from what its save did (saveForExit): null when nothing was there to write. */
+    private static GameFiles.Result exitOutcome(GameFiles.Result off, boolean asked, Throwable thrown, GameFiles.Result autosave, Path file) {
+        if (off != null) return off;
+        if (thrown != null) {
+            String detail = thrown.getMessage() == null ? thrown.getClass().getSimpleName() : thrown.getMessage();
+            if (autosave == null) return GameFiles.Result.failed(file, "the exit's save stopped before it was written: " + detail);
+            // The city landed and what came after it did not (the recording's history): the city is saved, its history is not.
+            return autosave.ok ? autosave.withHistory(GameFiles.Result.failed(file, "the recording's history could not be handed to the writer: " + detail))
+                    : autosave;
+        }
+        if (!asked) return null;
+        return autosave != null ? autosave : GameFiles.Result.failed(file, "The writer did not report the exit's autosave.");
+    }
+
+    /** The start of what an exit or a switch says while a month that failed outside a skip has turned the autosaves off (SVS1 REV #8). */
+    public static final String AUTOSAVES_OFF_SINCE_A_MONTH_FAILED = "Autosaves are off since the simulation failed";
+
+    /** The start of what an exit or a switch says after a skip stopped inside a month, its return point kept (SVS1 REV #8, UP6b). */
+    public static final String AUTOSAVES_OFF_SINCE_A_SKIP_STOPPED = "Autosaves are off since a skip stopped part-way";
 
     /** Why the last load did not happen, or null. Read by the UI. */
     private String loadFailure;
@@ -1189,6 +1411,10 @@ public class Game {
     /** Validation belongs to this throwaway Game, including the city its restore rebuilds. */
     @OutlivesTheCity("the throwaway Game validates a restore without announcing it as a player's load")
     private boolean validatingSave;
+
+    /** False in Keep's throwaway game (keepAutosaveIn): its first load brings no old single save into Slot 1 (REV-SVS1 #4). */
+    @OutlivesTheCity("set before the throwaway game's first load, and read by it")
+    private boolean importsLegacy = true;
 
     public String getLoadFailure() { return loadFailure; }
     
@@ -1215,15 +1441,37 @@ public class Game {
      */
     private void ourMonth() {
         if (DemoCap.stops(month)) return;
-        Currency.using(getCurrency(), () -> {
-            try {
-                nextMonth();
-                return null;
-            } finally {
-                settlingMonth = false;
-                volatilityHistoryPending = false;
-            }
-        });
+        try {
+            Currency.using(getCurrency(), () -> {
+                try {
+                    nextMonth();
+                    return null;
+                } finally {
+                    settlingMonth = false;
+                    volatilityHistoryPending = false;
+                }
+            });
+        } catch (RuntimeException | Error broken) {
+            monthBroke();
+            throw broken;
+        }
+    }
+
+    /*
+     * A MONTH THAT THROWS STOPS THE AUTOSAVES (SVS1, 2026-12-16; DS-SAVE finding 8, DS-LONG2 #2). The skip latched its
+     * completion guard when one of its months threw (UP6b), but the clock and Next month call ourMonth() directly, so a month
+     * that threw part-way - the calendar moved, the economy half settled - stayed "autosaved": the close, Quit and the next
+     * twelve-monthly autosave wrote the broken city over the return point. Every month comes through here, so the guard is
+     * latched here, once, for every caller; the failure is still thrown, so the clock (which pauses and says so) and every
+     * harness see it. Only a new city or a load puts the guard back, as after a broken skip.
+     */
+    private void monthBroke() {
+        // (SVS1 REV #8) Outside a skip nothing wrote a return point just before this month: the exits must say play since is not saved.
+        if (!skipping && monthBrokeAt < 0) monthBrokeAt = month;
+        if (!ranThrough) return;
+        ranThrough = false;
+        // A skip tells the inbox itself, with its own count of the months it completed (simulateMonths' finally).
+        if (!skipping) inbox.autosavesPaused(month, true, autosaveStatus());
     }
 
     /** The month's spine, for CalendarCheck: it must not move the calendar itself - the press does. */
@@ -15516,6 +15764,7 @@ public class Game {
          * AND THE TREASURY, which keeps the note's history.
          */
         month++;
+        if (monthFaultForTest != null) { Runnable f = monthFaultForTest; monthFaultForTest = null; f.run(); }
         volatilityHistoryPending = true;
         monthsSinceAutosave++;
         /*
@@ -19535,9 +19784,24 @@ public class Game {
 
     /** What the failure page, inbox and Quit say about the one autosave guard (UP6b). */
     public String autosaveStatus() {
-        return ranThrough ? "This city is autosaved."
-                : "Autosaves are off until this city is loaded again. Save by hand, then load that save to turn them back on.";
+        if (!ranThrough)
+            return "Autosaves are off until this city is loaded again. Save by hand, then load that save to turn them back on.";
+        if (autosaveHeldElsewhere)
+            return "Autosaves are off: the autosave holds another city, put there outside this game. Save this city to a numbered slot, then load it to turn them back on.";
+        // (SVS1, DS-SAVE finding 6) Quit used to say this city was autosaved after the autosave had failed.
+        GameFiles.Result last = lastAutosave;
+        if (last == null || last.whole()) return "This city is autosaved.";
+        // (SVS1 REV #18) A city saved without its history is said as that, never as an autosave that could not be written.
+        return last.ok ? "The last autosave saved the city, but not its history. Quit tries it again first, and asks you if it fails."
+                : "The last autosave could not be written. Quit tries it again first, and asks you if it fails.";
     }
+
+    /**
+     * This city's last autosave as its writer told it, or null (SVS1): what autosaveStatus() says. Set on the writer's thread the
+     * moment the job ends (SVS1 REV #18), not when the window's thread next takes the reports, so Quit never says "autosaved"
+     * between a failed autosave and its report.
+     */
+    private volatile GameFiles.Result lastAutosave;
 
     /**
      * Writes the autosave slot, if there is a city to write and no skip has left a partial month.
@@ -19566,18 +19830,29 @@ public class Game {
 
     /** The autosave, returning its job (null before a city is initialised or after a broken skip) so the month that autosaves can hand its fill to the recording (TR2). */
     private SaveWriter.Job autosaveJob(String reason) {
+        return autosaveJob(reason, null);
+    }
+
+    /** The same, and {@code landed}, when not null, is told the job's result on the writer's thread (the exit's, SVS1). */
+    private SaveWriter.Job autosaveJob(String reason, java.util.function.Consumer<GameFiles.Result> landed) {
 
         if (!initialized || !ranThrough) return null;
+        // (REV-SVS1 #3) Slot 0 holds another city: the routine autosaves pause; an exit's still tries, so its refusal keeps the window open.
+        if (autosaveHeldElsewhere && landed == null) return null;
 
         reportSaves();
 
         SaveWriter.Job job = prepareSave(GameFiles.AUTOSAVE_SLOT, "Autosave - " + reason, true);
+        job.onlyIf((files, slot) -> autosaveMayReplace(files, job.data().getCityId()));
         java.util.Queue<Written> written = savesWritten;   // this city's: one that lands after the next is founded is not the next one's news (NGR1)
         SaveWriter.shared().submit(job,
                 result -> {
                     System.out.println(GameFiles.slotLabel(GameFiles.AUTOSAVE_SLOT) + ": " + result.message());
+                    if (written == savesWritten) lastAutosave = result;   // (SVS1 REV #18) this city's, the moment it ends
                     written.add(new Written(GameFiles.AUTOSAVE_SLOT, job.data().getMonth(),
                             job.data().getCityId(), job.data().getSavePairToken(), result));
+                    if (landed != null) landed.accept(result);
+                    if (result.ok) autosaveWrittenHere = job.data().getSavePairToken();   // (REV-SVS1 #3) one this game wrote itself
                 });
         // A recorded city's history goes at the autosave's pace, from the snapshot the save already made (TR1; THE RECORDING).
         recordHistoryFrom(job);
@@ -19624,8 +19899,8 @@ public class Game {
     /** A result the writer finished, with its slot and snapshot's month (UP6b): the report may arrive in a later month. */
     private record Written(int slot, int month, String cityId, String pairToken, GameFiles.Result result) { }
 
-    /** Results the writer's thread has finished, waiting for the FX thread to take them: see reportSaves(). */
-    private java.util.concurrent.ConcurrentLinkedQueue<Written> savesWritten =
+    /** Results the writer's thread has finished, waiting for the FX thread to take them: see reportSaves(). Volatile: the writer asks whose city it is (SVS1 REV #18). */
+    private volatile java.util.concurrent.ConcurrentLinkedQueue<Written> savesWritten =
             new java.util.concurrent.ConcurrentLinkedQueue<>();
 
     /** The clock the floor is measured on (nanoseconds); checks give a city their own. */
@@ -19673,6 +19948,8 @@ public class Game {
                     inbox.optionalAvailability(w.month(), proof.issues(), context);
                 }
                 inbox.autosaveWritten(w.month(), w.result(), verified, context);
+                // (REV-SVS1 #3) Slot 0 holds another city: the autosaves are paused, and the inbox says why.
+                if (autosaveHeldElsewhere) inbox.autosavesPaused(w.month(), true, autosaveStatus());
             }
         }
     }
@@ -19693,8 +19970,16 @@ public class Game {
      * that wants the files on disk when this returns come through here.
      */
     public void save(int slot, String slotName){
+        save(slot, slotName, null);
+    }
+
+    /** The same, written only if {@code onlyIf} (null: always) finds the slot as its caller needs it (REV-SVS1 #4, Keep). */
+    private void save(int slot, String slotName, SaveWriter.Precondition onlyIf){
         awaitSaves();
-        lastSaveResult = prepareSave(slot, slotName, false).write();
+        SaveWriter.Job job = prepareSave(slot, slotName, false).onlyIf(onlyIf);
+        lastSaveResult = job.write();
+        // (REV-SVS1 round 2 #2) A save of slot 0 is this game's own write, as an autosave is, so its next autosave may replace it.
+        if (slot == GameFiles.AUTOSAVE_SLOT && lastSaveResult.ok) autosaveWrittenHere = job.data().getSavePairToken();
         inbox.optionalAvailability(month, lastSaveResult.optionalIssues,
                 writtenContext(lastSaveResult, dataSave.getCityId()));
         dataSave.projectWriteSession(historySave);
@@ -19712,8 +19997,8 @@ public class Game {
      *
      * What waits for what. A second Save while the player's last is still in
      * the writer waits for it, so the two are written in the order they were
-     * asked for and the first is never replaced unwritten (the writer replaces
-     * a waiting job for the same file). Load's menu, Quit, the close, a load
+     * asked for (since SVS1 the writer also keeps every waiting job whole and
+     * tells each caller its own result). Load's menu, Quit, the close, a load
      * and a skip each awaitSaves() first, and that waits for the player's Save
      * too.
      *
@@ -19736,6 +20021,11 @@ public class Game {
      * 1..GameFiles.SLOT_COUNT - never the autosave's.
      */
     public void saveInBackground(int slot, String slotName, java.util.function.Consumer<GameFiles.Result> done) {
+        saveInBackground(slot, slotName, null, done);
+    }
+
+    /** The same, written only if {@code onlyIf} (null: always) finds the slot as its caller needs it (REV-SVS1 round 2 #4, Save then load). */
+    public void saveInBackground(int slot, String slotName, SaveWriter.Precondition onlyIf, java.util.function.Consumer<GameFiles.Result> done) {
 
         if (slot < 1 || slot > GameFiles.SLOT_COUNT) {
             throw new IllegalArgumentException("A player's Save goes to a numbered slot, 1 to "
@@ -19744,7 +20034,7 @@ public class Game {
 
         if (playerSavesInWriter.get() > 0) awaitSaves();
 
-        SaveWriter.Job job = prepareSave(slot, slotName, true);
+        SaveWriter.Job job = prepareSave(slot, slotName, true).onlyIf(onlyIf);
         java.util.Queue<Written> written = savesWritten;   // this city's, as an autosave's
         playerSavesInWriter.incrementAndGet();
         SaveWriter.shared().submit(job, result -> {
@@ -20292,7 +20582,7 @@ public class Game {
      * replay's hooks at the end swap its map and history.
      * ====================================================================== */
 
-    /** The most recording writes the writer may be behind by (months and histories not yet on disk): the clock then records nothing that month, and a skip waits. */
+    /** The most recorded months the writer may be behind by (a month's file and its history count as one, not yet all on disk): the clock then records nothing that month, and a skip waits. */
     public static final int RECORD_BACKLOG = 6;
 
     /** The name a recorded month's save carries in its header (the slot name a save has): the same whether the month was filled for the recording or shared with the autosave's. */
@@ -20316,9 +20606,40 @@ public class Game {
     private boolean skipping;
     /** When the recording was started, in epoch milliseconds (its meta); 0 in a city loaded from a save, whose meta is on disk already. */
     private long recordingStartedAt;
-    /** The files the recorder has handed the writer that are not yet written, by target: a task replaced while it waited is counted once, and its replacement removes it. */
-    @OutlivesTheCity("the files in the writer's hands, whichever city they are of")
-    private final java.util.Set<Path> recordingsWaiting = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** The recorded months the recorder has handed the writer whose writes are not all written (REV-SVS1 #16): a month's file and its history are one month, no two months share one, and a month leaves only when the last of its writes has landed. */
+    @OutlivesTheCity("the months in the writer's hands, whichever city they are of")
+    private final java.util.concurrent.atomic.AtomicInteger recordingsWaiting = new java.util.concurrent.atomic.AtomicInteger();
+
+    /**
+     * One recorded month in the writer's hands (REV-SVS1 #16): counted once in recordingsWaiting from its first write handed over,
+     * and let go when the last of its writes has landed. A write that finds its month already let go is counted in a new one.
+     */
+    final class RecordedMonth {
+        private int writes;
+        private boolean landedAll;
+
+        /** Counts one more write of this month; false when its writes have all landed and it has left the backlog. */
+        private synchronized boolean add() {
+            if (landedAll) return false;
+            if (writes++ == 0) recordingsWaiting.incrementAndGet();
+            return true;
+        }
+
+        /** One of its writes has landed (the writer's thread): the month leaves the backlog with its last. */
+        private void landed() {
+            synchronized (this) {
+                if (--writes > 0) return;
+                landedAll = true;
+                recordingsWaiting.decrementAndGet();
+            }
+            synchronized (recordingRoom) {
+                recordingRoom.notifyAll();
+            }
+        }
+    }
+
+    /** The month the last autosave's history was counted in, for the month's own file to join when that autosave was the month's (recordForReplay() takes it). FX thread only. */
+    private RecordedMonth autosavedHistory;
     @OutlivesTheCity("a lock")
     private final Object recordingRoom = new Object();
     /** Months the clock did not record because the writer was behind, since the city was built or loaded. */
@@ -20348,6 +20669,9 @@ public class Game {
 
     /** Months the clock left out of the recording because the writer was behind (RECORD_BACKLOG). */
     public int getMonthsNotRecorded() { return monthsNotRecorded; }
+
+    /** For SaveSafetyCheck REV 16: the recorded months in the writer's hands, the count RECORD_BACKLOG is measured against. */
+    int recordingBacklog() { return recordingsWaiting.get(); }
 
     /** For ReplayCheck: the FX-thread cost of the last recorded month, in nanoseconds. */
     long lastRecordNanos() { return lastRecordNanos; }
@@ -20397,10 +20721,26 @@ public class Game {
      * Hands the writer a recording file of {@code timeline} and counts it until it is written (a failure is printed there). The
      * task checks the timeline as it writes, not as it is queued: once the timeline's first write has failed to clear the old
      * months, nothing more of it is written beside them, however many tasks were already waiting (TR2's review).
+     * The write is a recorded month of its own.
      */
     private void submitRecording(int timeline, SaveWriter.Task task) {
+        submitRecording(timeline, task, null);
+    }
+
+    /**
+     * The same, the write counted in {@code month} (null, or a month whose writes have all landed: a new one), which it returns
+     * for the month's other write to join (REV-SVS1 #16). Package-private for SaveSafetyCheck REV 16, which queues two months of
+     * two writes behind a held writer.
+     */
+    RecordedMonth submitRecording(int timeline, SaveWriter.Task task, RecordedMonth month) {
+        if (recordingTargetFaultForTest != null) { Runnable f = recordingTargetFaultForTest; recordingTargetFaultForTest = null; f.run(); }
         Path target = task.target();
-        recordingsWaiting.add(target);
+        RecordedMonth counted = month;
+        if (counted == null || !counted.add()) {
+            counted = new RecordedMonth();
+            counted.add();
+        }
+        RecordedMonth entry = counted;
         SaveWriter.Task checked = new SaveWriter.Task() {
             @Override public Path target() { return target; }
             @Override public GameFiles.Result write() {
@@ -20411,18 +20751,16 @@ public class Game {
         };
         SaveWriter.shared().submit(checked, result -> {
             if (!result.ok) System.out.println("Recording: " + result.message());
-            recordingsWaiting.remove(target);
-            synchronized (recordingRoom) {
-                recordingRoom.notifyAll();
-            }
+            entry.landed();
         });
+        return entry;
     }
 
     /** Waits, at most RECORD_WAIT_MS, for the writer to get inside RECORD_BACKLOG; true when it has. */
     private boolean awaitRecordingRoom() {
         long until = System.nanoTime() + RECORD_WAIT_MS * 1_000_000L;
         synchronized (recordingRoom) {
-            while (recordingsWaiting.size() >= RECORD_BACKLOG) {
+            while (recordingsWaiting.get() >= RECORD_BACKLOG) {
                 long left = (until - System.nanoTime()) / 1_000_000L;
                 if (left <= 0) return false;
                 try {
@@ -20443,9 +20781,12 @@ public class Game {
      * this month and says so once per run. The first write since a load or since switching on drops the months from it up (the
      * rewind: the recording is the timeline last played) and takes the history with it; a drop that fails ends the recording here,
      * on the next month (TR2). {@code autosaved} is the job this month's autosave made, or null: the month's fill is then taken
-     * once and the recording's snapshot is a copy of the autosave's, not a second fill (TR2).
+     * once and the recording's snapshot is a copy of the autosave's, not a second fill (TR2), and the month's file joins the month
+     * its history was counted in (REV-SVS1 #16).
      */
     private void recordForReplay(SaveWriter.Job autosaved) {
+        RecordedMonth thisMonth = autosaved != null ? autosavedHistory : null;
+        autosavedHistory = null;
         if (!recording || replayCopy || recordingId == null) return;
         if (brokenTimelines.contains(recordingTimeline)) {
             recording = false;
@@ -20456,11 +20797,11 @@ public class Game {
             return;
         }
         if (recordingFolder() == null) return;
-        if (recordingsWaiting.size() >= RECORD_BACKLOG && !(skipping && awaitRecordingRoom())) {
+        if (recordingsWaiting.get() >= RECORD_BACKLOG && !(skipping && awaitRecordingRoom())) {
             monthsNotRecorded++;
             if (!inUnrecordedRun) {
                 inUnrecordedRun = true;
-                System.out.println("Recording: the writer is " + recordingsWaiting.size() + " files behind; month " + month
+                System.out.println("Recording: the writer is " + recordingsWaiting.get() + " recorded months behind; month " + month
                         + " and the months after it are not kept until it catches up.");
             }
             return;
@@ -20494,7 +20835,7 @@ public class Game {
                     if (timeline == recordingTimeline) recordingStartQueued = false;
                 }, ticket, originHistory);
         if (first) recordingStartQueued = true;
-        submitRecording(timeline, new SaveWriter.Task() {
+        thisMonth = submitRecording(timeline, new SaveWriter.Task() {
             @Override public Path target() { return checkpoint.target(); }
             @Override public GameFiles.Result write() {
                 GameFiles.Result result = checkpoint.write();
@@ -20504,18 +20845,22 @@ public class Game {
                 }
                 return result;
             }
-        });
+        }, thisMonth);
         if (first) {
             // Written after the month's task on the same thread: a month that could not clear the old timeline leaves its history alone too (TR2).
-            submitRecording(timeline, Recording.historyTask(gameFiles, folder, history, ticket));
+            submitRecording(timeline, Recording.historyTask(gameFiles, folder, history, ticket), thisMonth);
         }
         lastRecordNanos = System.nanoTime() - began;
     }
 
-    /** The autosave's history, handed to the recording from the snapshot the save made (autosave()); only once a month of this timeline is on disk. */
+    /**
+     * The autosave's history, handed to the recording from the snapshot the save made (autosave()); only once a month of this
+     * timeline is on disk. The month it is counted in waits in autosavedHistory for the month's file (REV-SVS1 #16).
+     */
     private void recordHistoryFrom(SaveWriter.Job job) {
+        autosavedHistory = null;
         if (!recording || replayCopy || recordingFolder() == null || !recordedSinceLoad && !recordingStartQueued) return;
-        submitRecording(recordingTimeline, Recording.historyTask(gameFiles, recordingFolder(), job.history(), job.ticket()));
+        autosavedHistory = submitRecording(recordingTimeline, Recording.historyTask(gameFiles, recordingFolder(), job.history(), job.ticket()), null);
     }
 
     /** Makes this game the replay's throwaway copy: recording off, and never on again. Never undone. */
@@ -20601,6 +20946,79 @@ public class Game {
 
     /** The skip's completion guard (UP6b), shared by every autosave; only a new or loaded city restores it after failure. */
     private boolean ranThrough = true;
+
+    /**
+     * The month in which a month outside a skip threw (ourMonth, monthBroke), or -1 (SVS1 REV #8). ranThrough is latched by a
+     * broken skip too, whose return point the skip wrote just before it; this one is not, so the exits refuse while it is set
+     * rather than leave as if there were nothing to save. Only a new or loaded city puts it back, as it does ranThrough.
+     */
+    private int monthBrokeAt = -1;
+
+    /*
+     * THE AUTOSAVE IS NEVER WRITTEN OVER ANOTHER CITY PUT THERE FROM OUTSIDE (REV-SVS1 #3, 2026-12-16). Autosaves never read
+     * the generation they replaced, so a sync program or an older build's writer that put another city in slot 0 lost it to
+     * this city's next two autosaves (SaveSafetyCheck REV 3b on the SVS1 tree: the other city in neither file). Each autosave
+     * now reads, under slot 0's write lock, which generation slot 0 holds: a save with no identity (from before SAVE1), the
+     * one the window asked the player about before this city was founded or loaded (autosaveToKeep), the autosave this city was
+     * loaded from, or one this game wrote itself may be replaced; any other, this city's own id included (round 2 #2: an older
+     * build's newer branch of it), is refused, nothing of slot 0 is touched, and the city's autosaves
+     * pause with a notice until a load or a new city. A slot-0 file that cannot be read at that moment is refused too, and
+     * the next autosave tries again.
+     */
+
+    /** The generation (its write's token) the window asked about before this city was founded or loaded, or the autosave it was loaded from; read by the writer's thread. */
+    private volatile String autosaveFoundHere;
+
+    /** The last generation this game wrote into slot 0, whichever of its cities: read by the writer's thread. */
+    @OutlivesTheCity("this game's own last autosave stays its own across a new city in the same window (REV-SVS1 #3)")
+    private volatile String autosaveWrittenHere;
+
+    /** True once an autosave of this city was refused because slot 0 holds another city, put there outside this game. */
+    private volatile boolean autosaveHeldElsewhere;
+
+    /** What an autosave's write says when slot 0 holds another city, put there outside this game (REV-SVS1 #3). */
+    public static final String AUTOSAVE_HOLDS_ANOTHER = "The autosave holds another city, put there outside this game, so this city was not saved over it.";
+
+    /** What an autosave's write says when slot 0 holds a file this game cannot read at that moment (REV-SVS1 #3). */
+    public static final String AUTOSAVE_UNREADABLE_NOW = "The autosave could not be read just now, so it was not written over. The next autosave tries again.";
+
+    /** The window's last ask about slot 0 (autosaveToKeep), which the next founding or load takes; null in a game no window asks. */
+    private volatile GameFiles.AutosaveToKeep autosaveAsked;
+
+    /**
+     * What the window asks the player about before another city takes slot 0 (GameFiles.autosaveOnlyCopy), kept for the founding
+     * or load it asks for (REV-SVS1 round 2 #1): that city's autosaves may replace the generation the player was asked about, and
+     * no other a second writer puts there while the founding screen is up.
+     */
+    public GameFiles.AutosaveToKeep autosaveToKeep() {
+        GameFiles.AutosaveToKeep asked = gameFiles.autosaveOnlyCopy();
+        autosaveAsked = asked;
+        return asked;
+    }
+
+    /** Slot 0's generation as a city begins, for its autosaves: null when it is this game's own write, autosaveWrittenHere's already, so a new city holds what a fresh game would. */
+    private String foundHere(String generation) {
+        return generation != null && generation.equals(autosaveWrittenHere) ? null : generation;
+    }
+
+    /** The generation slot 0 holds now, or null when it holds nothing this game can read. */
+    private String autosaveGeneration() {
+        SaveHeader there = gameFiles.readHeader(GameFiles.AUTOSAVE_SLOT);
+        return there == null ? null : gameFiles.generationOf(GameFiles.AUTOSAVE_SLOT, there);
+    }
+
+    /** The autosave's condition (SaveWriter.Precondition), on the writer's thread under slot 0's write lock: null to write. */
+    private String autosaveMayReplace(GameFiles files, String cityId) {
+        if (files.slotIsEmpty(GameFiles.AUTOSAVE_SLOT)) return null;
+        SaveHeader there = files.readHeader(GameFiles.AUTOSAVE_SLOT);
+        if (there != null && (there.getCityId() == null || there.getCityId().equals(cityId))) return null;
+        // (REV-SVS1 round 2) A file not read - a damaged one the player let go with Replace it - is told apart by its size and time (generationOf).
+        String generation = files.generationOf(GameFiles.AUTOSAVE_SLOT, there);
+        if (generation != null && (generation.equals(autosaveFoundHere) || generation.equals(autosaveWrittenHere))) return null;
+        if (there == null) return AUTOSAVE_UNREADABLE_NOW;
+        autosaveHeldElsewhere = true;
+        return AUTOSAVE_HOLDS_ANOTHER;
+    }
 
     public String takeSkipFailure() {
         String failure = skipFailure;
@@ -23994,13 +24412,14 @@ public class Game {
                 Gson gson = new GsonBuilder().serializeSpecialFloatingPointValues().create();
                 catalogue = gson.fromJson(gson.toJson(buildingManager.getTemplates()), BuildingsTemplate[].class);
             }
-            Game staged = new Game(gameFiles);
+            // (SVS1 REV #11) A keeper's staged copy is a game the window never draws either: it leaves the window's money alone.
+            Game staged = writesWindowsMoney ? new Game(gameFiles) : new Game(gameFiles, false);
             staged.validatingSave = true;
             staged.restorePrepared(slot, prepared.validationCopy(), catalogue);
             if (staged.getLoadFailure() != null)
                 throw new IllegalArgumentException(staged.getLoadFailure());
         } finally {
-            Currency.use(previous);
+            if (writesWindowsMoney) Currency.use(previous);
         }
     }
 
@@ -24356,7 +24775,7 @@ public class Game {
              * D$2.5B and US$1B - see DataSave.getFounding().
              */
             founding = loaded.getFounding(world.getMeanInflation());
-            Currency.use(founding.getCurrency());   // FM1: the static formatters write the loaded city's sign
+            if (writesWindowsMoney) Currency.use(founding.getCurrency());   // FM1: the static formatters write the loaded city's sign; never a keeper's (SVS1 REV #11)
             // ...and the wage ladder it was founded on (R0d), before the saved floor and wages are read against its bounds: the ladder, not the figures.
             layTheLadder(false);
             // ...and the homes' lamp and stove shares of the year (R0e), from the month and the founding just read back; the shares are not saved.

@@ -1304,13 +1304,24 @@ public final class SaveCompatibilityCheck {
         Path recordedFolder = b.recordingFolder();
         byte[] recordedB = Files.readAllBytes(recordedFolder.resolve(Recording.HISTORY_FILE));
         String recordedDigest = historyDigest(b.getHistorySave());
+        HistorySave recordedHistory = b.getHistorySave().snapshot();
         check("recorded independent B keeps its complete native month 22 history before the actual failure",
                 Recording.at(recordedFolder).lastMonth() == 22
                         && recordedDigest.equals(historyDigest(Recording.at(recordedFolder).history()))
                         && b.getHistorySave().months() > 2);
+        // The order a player reaches (REV-SVS1 #3): an autosave replaces another city in slot 0 only when its own city was founded
+        // or loaded after that city's write (the window asks about the autosave first). B keeps itself in slot 10, A takes the
+        // autosave, and B is loaded back in the same window: the failover below is then a write the game makes.
+        check("independent B keeps its month 22 in a numbered slot before A occupies its autosave",
+                quiet(() -> b.saveGame(10, "SAVE1 independent B month 22")).ok);
         check("actual A pair is written into B's autosave before the failed B history write", quiet(() ->
                 new SaveWriter.Job(bFiles, 0, snapshotA.data(), snapshotA.history(), snapshotA.map()).write().whole()));
         byte[] autosaveA = Files.readAllBytes(bFiles.saveFile(0)), autosaveHistoryA = Files.readAllBytes(bFiles.historyFile(0));
+        quiet(() -> { b.loadGameSave(10); return null; });
+        check("independent B is loaded at month 22 after A's autosave, with its figures, graphs and recording as it kept them",
+                b.getLoadFailure() == null && expectedB.equals(figures(b)) && recordedDigest.equals(historyDigest(b.getHistorySave()))
+                        && b.isRecording() && recordedFolder.equals(b.recordingFolder())
+                        && Arrays.equals(autosaveA, Files.readAllBytes(bFiles.saveFile(0))));
         try (HistoryInstallFailure failure = new HistoryInstallFailure(bFiles, 0)) {
             quiet(() -> { failure.queued(b, () -> b.autosave("SAVE1 independent B city alone")); return null; });
             check("independent B fixture reaches the actual obstructed final history install", failure.attempts() == 1);
@@ -1322,7 +1333,7 @@ public final class SaveCompatibilityCheck {
                 && Arrays.equals(autosaveHistoryA, Files.readAllBytes(bFiles.historyFile(0)))
                 && independentCityIds(object(saveA), object(saveB)));
         recordedB = Files.readAllBytes(recordedFolder.resolve(Recording.HISTORY_FILE));
-        recordedHistoryRecoveryChecks(bFiles, b, snapshotA, recordedB, recordedDigest, expectedB);
+        recordedHistoryRecoveryChecks(bFiles, b, snapshotA, recordedHistory, recordedB, recordedDigest, expectedB);
         historyA = autosaveHistoryA;
         GameFiles files = conversionSource("SAVE1-foreign-history-economy", saveB, historyA, map);
         Game city = new Game(files);
@@ -1367,11 +1378,14 @@ public final class SaveCompatibilityCheck {
         freshWriterHistoryChecks("foreign", saveB, historyA, map, city.prepareSaveForChecks(0, "SAVE1 clean foreign replacement"));
     }
 
-    /** Resume must recover B's own complete recording before a short fresh history can erase it. */
-    private static void recordedHistoryRecoveryChecks(GameFiles files, Game b, SaveWriter.Job a,
+    /**
+     * Resume must recover B's own complete recording before a short fresh history can erase it. {@code recorded} is the history B
+     * held as it recorded it, of the recording's own timeline: B's load since starts a timeline of its own (REV-SVS1 #3's order).
+     */
+    private static void recordedHistoryRecoveryChecks(GameFiles files, Game b, SaveWriter.Job a, HistorySave recorded,
             byte[] recordedB, String recordedDigest, JsonObject expectedB) throws Exception {
         Path folder = b.recordingFolder(), path = folder.resolve(Recording.HISTORY_FILE);
-        HistorySave complete = b.getHistorySave().snapshot();
+        HistorySave complete = recorded.snapshot();
         recordedOverlayChecks(folder, a, 22);
         Game resumed = new Game(files);
         quiet(() -> { resumed.loadGameSave(0); resumed.resumeGame(); return null; });
@@ -4696,12 +4710,7 @@ public final class SaveCompatibilityCheck {
                             && liveAutosaveWords(city).equals(outstanding));
             // Read the exact job submitted by public autosave, rather than a second fill at the same month.
             synchronized (writer) {
-                var waitingField = SaveWriter.class.getDeclaredField("waiting");
-                waitingField.setAccessible(true);
-                Object waiting = ((Map<?, ?>) waitingField.get(writer)).get(files.saveFile(0));
-                var jobField = waiting.getClass().getDeclaredField("job");
-                jobField.setAccessible(true);
-                retry = (SaveWriter.Job) jobField.get(waiting);
+                retry = (SaveWriter.Job) writer.lastWaitingFor(files.saveFile(0));
                 queuedData = gson.toJsonTree(retry.data()).getAsJsonObject();
             }
         } finally { writer.release(); }
@@ -4777,12 +4786,7 @@ public final class SaveCompatibilityCheck {
         writer.hold();
         try {
             quiet(() -> { city.autosave("SAVE1 queued U pair completes before replacement"); return null; });
-            synchronized (writer) {
-                var field = SaveWriter.class.getDeclaredField("waiting"); field.setAccessible(true);
-                Object waiting = ((Map<?, ?>) field.get(writer)).get(files.saveFile(0));
-                var job = waiting.getClass().getDeclaredField("job"); job.setAccessible(true);
-                retry = (SaveWriter.Job) job.get(waiting);
-            }
+            retry = (SaveWriter.Job) writer.lastWaitingFor(files.saveFile(0));
         } finally { writer.release(); }
         quiet(() -> { writer.awaitIdle(); return null; });
         byte[] writtenU = Files.readAllBytes(files.saveFile(0));
@@ -5280,42 +5284,65 @@ public final class SaveCompatibilityCheck {
                 actual.districts().size(), purchase.getCityLand().purchases().size(),
                 reconcileNanos[10] / 1e6, reconcileNanos[19] / 1e6, purchaseNanos[0] / 1e6, purchaseNanos[1] / 1e6);
 
+        // REV-SVS1 #12: one game, and one writer for both its jobs, a job never overtaken. The player's Save As B is captured while
+        // that writer is busy, the city plays a month and saves over B's source slot (newer A), and B, now an older generation of
+        // the city, is loaded and saved as another slot: each keeps the dated journal, stamp and history captured at B's month. The
+        // writer is the fixture's own, as SAVE1's was: held, the shared one would stop the month itself (a skip's recorder waits).
+        long heldBegan = System.nanoTime();
         Game loadedA = new Game(files);
         quiet(() -> { loadedA.loadGameSave(10); return null; });
         SaveWriter writer = new SaveWriter();
-        List<Integer> completed = new ArrayList<>();
-        List<GameFiles.Result> results = new ArrayList<>();
+        List<Integer> completed = java.util.Collections.synchronizedList(new ArrayList<>());
+        List<GameFiles.Result> results = java.util.Collections.synchronizedList(new ArrayList<>());
         writer.hold();
-        SaveWriter.Job saveAs;
+        SaveWriter.Job saveAs, newerA;
         String oldHistory;
         long capturedStamp;
         try {
-            writer.submit(loadedA.prepareSaveForChecks(10, "older autosave A"), r -> completed.add(-10));
             saveAs = loadedA.prepareSaveForChecks(0, "captured Save As B");
             oldHistory = historyDigest(saveAs.history());
             capturedStamp = saveAs.data().getMapStamp();
             writer.submit(saveAs, r -> { completed.add(0); results.add(r); });
             quiet(() -> { loadedA.simulateMonths(1); return null; });
-            writer.submit(loadedA.prepareSaveForChecks(10, "newer autosave A"), r -> { completed.add(10); results.add(r); });
+            newerA = loadedA.prepareSaveForChecks(10, "newer A over its source slot");
+            writer.submit(newerA, r -> { completed.add(10); results.add(r); });
         } finally {
             writer.release();
             writer.awaitIdle();
         }
-        check("held writer coalesces newer A in front of the already captured Save As B",
-                completed.equals(List.of(10, 0)) && results.size() == 2 && results.stream().allMatch(GameFiles.Result::whole)
+        check("the captured Save As B and the newer A asked for after it are each written whole by the one writer, in the order asked",
+                completed.equals(List.of(0, 10)) && results.size() == 2 && results.stream().allMatch(GameFiles.Result::whole)
+                        && newerA.data().getMonth() == saveAs.data().getMonth() + 1
                         && !Arrays.equals(oldMap, Files.readAllBytes(files.mapFile(10))));
         byte[] writtenB = Files.readAllBytes(files.mapFile(0));
-        check("Save As B writes its captured map bytes and stamp after newer A replaces their source slot",
+        check("Save As B writes its captured map bytes and stamp, and newer A replaces their source slot after it",
                 capturedStamp == CityMap.stampIn(oldMap) && capturedStamp == CityMap.stampIn(writtenB)
                         && Arrays.equals(oldMap, writtenB)
                         && object(Files.readAllBytes(files.saveFile(0))).get("mapStamp").getAsLong() == capturedStamp);
         Game reopenedB = new Game(files);
         quiet(() -> { reopenedB.loadGameSave(0); return null; });
         byte[] restoredB = quiet(() -> reopenedB.getCityMap().writeSidecar(reopenedB.getMonth()));
-        check("Save As B reopens with its captured old dated journal and history after coalesced A writes first",
-                reopenedB.getLoadFailure() == null && historyDigest(reopenedB.getHistorySave()).equals(oldHistory)
-                        && Arrays.equals(oldMap, restoredB));
+        check("Save As B, an older generation once newer A replaced its source slot, reopens with its captured old dated journal and history",
+                reopenedB.getLoadFailure() == null && reopenedB.getMonth() == saveAs.data().getMonth()
+                        && historyDigest(reopenedB.getHistorySave()).equals(oldHistory) && Arrays.equals(oldMap, restoredB));
+        SaveWriter.Job stale = reopenedB.prepareSaveForChecks(OLDER_GENERATION_SLOT, "older generation B saved as another slot");
+        check("the older generation B, loaded, is saved whole as another slot", quiet(() -> stale.write().whole()));
+        Game reopenedStale = new Game(files);
+        quiet(() -> { reopenedStale.loadGameSave(OLDER_GENERATION_SLOT); return null; });
+        byte[] restoredStale = quiet(() -> reopenedStale.getCityMap().writeSidecar(reopenedStale.getMonth()));
+        String branchOf = saveAs.data().getTimelineId();
+        System.out.println("SAVE1 older generation Save As: timeline " + stale.data().getTimelineId() + ", ancestors "
+                + stale.data().getTimelineAncestors() + "; B's timeline " + branchOf + ", newer A's " + newerA.data().getTimelineId());
+        check("the older generation's Save As reopens with B's captured old dated journal, stamp and history, on a branch bounded at B's month",
+                reopenedStale.getLoadFailure() == null && historyDigest(reopenedStale.getHistorySave()).equals(oldHistory)
+                        && Arrays.equals(oldMap, restoredStale) && stale.data().getMapStamp() == capturedStamp
+                        && !java.util.Objects.equals(stale.data().getTimelineId(), branchOf)
+                        && Integer.valueOf(saveAs.data().getMonth()).equals(stale.data().getTimelineAncestors().get(branchOf)));
+        System.out.printf(java.util.Locale.ROOT, "SAVE1 the captured Save As and its older generation took %.1f s%n", (System.nanoTime() - heldBegan) / 1e9);
     }
+
+    /** The numbered slot the older generation B is saved as: one the pinned-map fixture writes nowhere else. */
+    private static final int OLDER_GENERATION_SLOT = 9;
 
     private static boolean olderMapRecordsKept(CityMap before, CityMap after, int month) {
         if (before == null || after == null) return false;

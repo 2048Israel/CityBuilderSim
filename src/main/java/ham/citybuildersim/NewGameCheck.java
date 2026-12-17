@@ -1843,6 +1843,12 @@ public class NewGameCheck {
                 "InputFence.heldBack", "InputFence.typedHeld", "InputFence.releases");
         windows("the saved cities' board, made again for the city in play", "RankingsScreen.leftOut", "RankingsScreen.notAtAge", "RankingsScreen.onBoardAtAge",
                 "RankingsScreen.onBoardMonth", "RankingsScreen.overKey", "RankingsScreen.readAgain", "RankingsScreen.reading", "RankingsScreen.savedReadable");
+        // SVS1: the saves the window hands the writer are its own, whichever city handed them over; a switch's save is still out as the next city opens.
+        windows("the window's saves in the writer: their numbers, which only rise, and the pulse that takes their reports while any is out (SVS1)",
+                "UserInterface.savesWaited", "UserInterface.reportKeys", "AnimationTimer.active");
+        windows("the saving card's: whether it waits for an exit, and the slot of a numbered Save that failed meanwhile, held for that exit (SVS1)",
+                "UserInterface.savingForExit", "UserInterface.failedSlot");
+        windows("set as the window closes with its city saved, for stop() as the game goes (SVS1)", "UserInterface.exitSaveTried");
     }
 
     /** The same of the parts only a window shown has - its frame, the alerts' row, the needs, the map, its card and lit set (UX2-UX5, MWT1) - which MapHooksCheck 10 reads in one. */
