@@ -18,23 +18,24 @@ import java.util.Set;
 
 /**
  * TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the
- * opening policies' defaults button, the advice box's next step, and the tutorial: its offer at a founding, its eight
- * cards on the real controls and what it leaves behind (FirstHour is the one source of their words).
+ * founding's second step (the starting policies), the advice box's next step, and the tutorial: its offer at a founding,
+ * its eight cards on the real controls and what it leaves behind (FirstHour is the one source of their words).
  *
  * What it has to prove:
  *   1. The quick start: a fresh profile's launch reaches a new player's start screen (Start with the tutorial, then New
  *      city, no Continue); its New city, or at 1920 x 1080 its Start with the tutorial, opens the founding screen with a
  *      spot chosen on the real Earth and the city named for its place, and once the spot's card is measured one press of
- *      Found the city founds the city and the opening policies come up (the tutorial's: the tour on its first card, no
- *      offer, no popup, nothing put on the city); every choice is still there (Random spot, the search, the name field, the
- *      presets, the generated world), a name the player typed stays, and the page fits at 1536 x 864 and 1920 x 1080.
- *      A window made as every bench makes it opens the page as it was, so no bench waits on a globe measure it did not
- *      ask for.
- *   2. The defaults button: on a first city (no saved city in any slot nor the autosave of the window's save folder) the
- *      opening policies carry one button above the rows, FirstHour.DEFAULTS, the button Enter presses while nothing is
- *      staged; one press starts the city exactly as "Start the city" with nothing staged and "Start as it stands" do
- *      (every dial, the protected sectors, the decision log). Nothing is hidden. A later city's page is as it was, and
- *      the popup fits with the button at both sizes.
+ *      Start the city (the tutorial's one step) founds the city with the tour on its first card, no offer, no step 2,
+ *      nothing put on the city, and New city's Next goes on to step 2, whose Start founds it (GLB1-B); every choice is
+ *      still there (Random, the search, the name field, the presets, and in More options the generated world), a name
+ *      the player typed stays, and the page fits at 1536 x 864 and 1920 x 1080. A window made as every bench makes it
+ *      opens the page as it was, so no bench waits on a globe measure it did not ask for.
+ *   2. The starting policies, step 2: on a first city (no saved city in any slot nor the autosave of the window's save
+ *      folder) step 2 opens on None for each of its three questions with nothing staged, and nothing is founded before
+ *      Start; one press of Start founds the defaults, the city newGame() founds with the same founding (every dial, the
+ *      protected sectors, the decision log), and so does Enter. Nothing is hidden, a later city's page is the same words,
+ *      and the page fits, Fine-tune open too, at 1280 x 720 and 1920 x 1080 (this replaces the popup's defaults button,
+ *      FirstHour.DEFAULTS, which went with the popup).
  *   3. The advice box always names a next step: the model's FirstHour.next() on cities founded as a player founds one
  *      (PLAY, then BUILD, DEBT, POLICIES as each is seen or done, then PLAY paused or QUIET running, never none); on a
  *      city played month by month, every month the row carries an alert with a page the box names the first such alert
@@ -97,8 +98,8 @@ import java.util.Set;
  *      corners leaves the card and the clock as they were (delta 8); a press of another button while one from before is
  *      down is held back.
  *  10. The fence's two rules, where no list of what a key means would look (REV-TOUR2 delta 5): Esc held on Build's category
- *      steps up once and on a popover closes it alone; Enter held while the land office prices a pick, or while Random spot
- *      measures, buys and founds nothing when the answer lands; a double-click on "+ 13 more", a letter's head, the console's
+ *      steps up once and on a popover closes it alone; Enter held while the land office prices a pick, or while Random
+ *      measures, buys and founds nothing when the answer lands; a double-click on Fine-tune, a letter's head, the console's
  *      knob or the map key's head acts once, its second click landing on nothing the first one showed; presses on the tour's
  *      shade leave no filter on it; and the bench routes the pointer and the keyboard as JavaFX does: a click to what the
  *      pointer was on before its release and the press's node (what it hung from, where the release took it out: delta 6),
@@ -106,7 +107,7 @@ import java.util.Set;
  *      its press never given the gesture back (delta 7); a release and a second press in one turn leave the second held; a
  *      press whose consuming layer goes in it is let go at its release, and the window hidden lets a press go (delta 8).
  *   Where cbs.tour.pictures names a folder, section 5 writes a PNG of every card, section 4 one of the offer, and sections 1 to 3
- *   the first five minutes: the founding page as it opens, the opening policies with the defaults button, the advice box at
+ *   the first five minutes: the founding page as it opens, the starting policies, the advice box at
  *   the founding month and on the played city.
  *
  * WHY THIS EXISTS. A release-plan session went through Jerus's 0.9.312 screenshots of a new player's first five minutes
@@ -175,8 +176,8 @@ public class FirstHourCheck {
     /** The longest the ring is given to go back to the goal card once it is on show again (ms): a bound, the wait ending once it has. */
     static final long GOAL_BACK_MS = 3_000;
 
-    /** The rows of the opening policies' page by whom, in the order drawn (OpeningPoliciesCheck's). */
-    static final List<String> ROWS = List.of("Seniors", "The out of work", "The hungry", "Sectors");
+    /** The questions of founding's step 2, in the order drawn (OpeningPoliciesCheck's). */
+    static final List<String> QUESTIONS = List.of("Pensions", "EI", "Food assistance");
 
     private FirstHourCheck() { }
 
@@ -233,8 +234,9 @@ public class FirstHourCheck {
                     && Math.abs(spot[0]) <= 90 && Math.abs(spot[1]) <= 180, java.util.Arrays.toString(spot));
             String name = b.nameShown();
             check(at + ": the name in its field is that place's, as FoundingName gives it: " + name, name.equals(FoundingName.fromPlace(place)));
-            boolean lit = b.until(WAIT_MS, () -> b.enabled("Found the city"));
-            check(at + ": Found the city lights once the spot's card is measured", lit && b.cardMeasured(), "card measured " + b.cardMeasured());
+            String founder = tutorial ? FOUND_IT : NEXT_IT;   // the tutorial's one step founds; New city's first goes on (GLB1-B)
+            boolean lit = b.until(WAIT_MS, () -> b.enabled(founder));
+            check(at + ": " + founder + " lights once the spot's card is measured", lit && b.cardMeasured(), "card measured " + b.cardMeasured());
             check(at + ": ...and the spot is a good first city (FoundingScreen.goodStart, of at most " + FirstHourBench.quickTries()
                     + " draws): a river or lake in reach, no desert or ice, ground to found on", b.goodStart(), b.cardWarnings().toString());
             // The picture once the page is ready to found: the button lit, and the globe drawn (only where pictures are asked for).
@@ -243,20 +245,26 @@ public class FirstHourCheck {
             choicesStay(at, b);
             List<String> faults = b.faults();
             check(at + ": the page fits: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
-            check(at + ": Found the city stands inside the window, over no other button and no word", b.over("Found the city").isEmpty(), b.over("Found the city").toString());
+            check(at + ": " + founder + " stands inside the window, over no other button and no word", b.over(founder).isEmpty(), b.over(founder).toString());
             // (REV-TOUR2 delta 2, 1) The tutorial's founding by Enter held down, as a player's hands found from the name field: its repeats
-            // reach the tour it opens. New city's by a press of Found (OpeningPoliciesCheck holds Enter on the popup).
-            if (tutorial) quietly(() -> { b.keyHeld(KeyCode.ENTER, HELD_PRESSES); return null; });
-            else quietly(() -> { b.press("Found the city"); return null; });
+            // reach the tour it opens (the dive between holds them back). New city's: Next, step 2, then Start (OpeningPoliciesCheck holds Enter there).
             if (tutorial) {
-                check(at + ": Enter held down on the page founds the city with the tour on its first card, the tutorial's: the key's repeats skip no card; no offer, no opening policies' popup",
-                        b.tourUp() && !b.offerUp() && b.tourIndex() == 0 && !b.screen().equals(FirstHourBench.popup()), "up " + b.tourUp() + ", offer " + b.offerUp() + ", card " + b.tourIndex() + ", " + b.screen());
-                check(at + ": ...the opening policies at their defaults, as their Use the defaults leaves them: nothing put on the city, no decision",
+                quietly(() -> { b.keyHeld(KeyCode.ENTER, HELD_PRESSES); return null; });
+                b.until(WAIT_MS, b::tourUp);
+            } else {
+                quietly(() -> { b.press(NEXT_IT); return null; });
+                check(at + ": Next opens step 2, the starting policies, and nothing is founded yet", b.foundingStep() == 2 && !name.equals(g.getCityName()), b.screen() + ", step " + b.foundingStep() + ", " + g.getCityName());
+                startAndWait(b);
+            }
+            if (tutorial) {
+                check(at + ": Enter held down on the page founds the city with the tour on its first card, the tutorial's: the key's repeats skip no card; no offer, no step 2",
+                        b.tourUp() && !b.offerUp() && b.tourIndex() == 0, "up " + b.tourUp() + ", offer " + b.offerUp() + ", card " + b.tourIndex() + ", " + b.screen());
+                check(at + ": ...with no step 2 and so no promises: nothing put on the city, no decision",
                         g.getDecisions().size() == 0, "decisions " + g.getDecisions().size());
                 quietly(() -> { b.key(KeyCode.ENTER); return null; });
                 check(at + ": ...and Enter, let go and pressed again, is the card's main button: the second card", b.tourUp() && b.tourIndex() == 1, "card " + b.tourIndex());
             } else {
-                check(at + ": one press of Found the city opens the opening policies", b.screen().equals(FirstHourBench.popup()), b.screen());
+                check(at + ": one press of Start on step 2 founds the city and opens it on its map", b.screen().equals(FirstHourBench.mapScreen()), b.screen());
             }
             check(at + ": ...on a city that exists: " + g.getCityName() + ", at its founding month", g.getCityName().equals(name) && g.getMonth() == Game.FOUNDING_MONTH,
                     g.getCityName() + " at month " + g.getMonth());
@@ -271,17 +279,21 @@ public class FirstHourCheck {
     /** Every choice the page had before is still on it, on the quick start's page. */
     static void choicesStay(String at, FirstHourBench b) throws Exception {
         List<String> said = b.words();
-        check(at + ": Random spot is still a button", b.hasButton("Random spot"));
+        check(at + ": Random is still a button", b.hasButton("Random"));
         check(at + ": the search is still a field to type a place in", b.searchOnShow());
         check(at + ": the name field can still be typed in", b.nameEditable());
-        check(at + ": Earth and Generated are still the two chips of the world", b.hasButton("Earth") && b.hasButton("Generated"));
+        check(at + ": More options is a link under the money", b.hasLink("More options"));
+        b.pressLink("More options");
+        said = b.words();
+        check(at + ": ...and Earth and Generated are still the two chips of the world, in its panel", b.hasButton("Earth") && b.hasButton("Generated"));
         List<String> missing = new ArrayList<>();
         for (Founding.Preset p : Founding.Preset.values()) if (p != Founding.Preset.CUSTOM && !said.contains(p.label())) missing.add(p.label());
         check(at + ": the presets are still its cards: Insane, Lean, Standard and Wealthy", missing.isEmpty(), "missing " + missing);
-        check(at + ": ...and Set your own amounts is still a link", said.contains("Set your own amounts"));
+        check(at + ": ...and Set your own amounts is still a link, in More options", said.contains("Set your own amounts"));
+        b.pressLink("Fewer options");
     }
 
-    /** What the choices do on the quick start's page: Random spot names the city, a typed name stays, the generated world founds as it did. */
+    /** What the choices do on the quick start's page: Random names the city, a typed name stays, the generated world founds as it did. */
     static void choicesWork() throws Exception {
         double[] size = WINDOWS[1];
         Game g = game("choices");
@@ -289,27 +301,28 @@ public class FirstHourCheck {
         b.toMenu();
         b.press("New city");
         b.until(WAIT_MS, b::earthKnown);
-        check("Random spot: the quick start's spot is there and measured before it is pressed", b.until(WAIT_MS, () -> b.spotChosen() && b.enabled("Found the city")));
+        check("Random: the quick start's spot is there and measured before it is pressed", b.until(WAIT_MS, () -> b.spotChosen() && b.enabled(NEXT_IT)));
         double[] first = b.spot();
-        b.press("Random spot");
-        boolean moved = b.until(WAIT_MS, () -> b.spotChosen() && !java.util.Arrays.equals(b.spot(), first) && b.enabled("Found the city"));
+        b.press("Random");
+        boolean moved = b.until(WAIT_MS, () -> b.spotChosen() && !java.util.Arrays.equals(b.spot(), first) && b.enabled(NEXT_IT));
         String place = b.spotPlace();
-        check("Random spot: pressed again it picks another place (" + place + ") and its card is measured", moved);
-        check("Random spot: the city is named for the new place while nobody typed a name", b.nameShown().equals(FoundingName.fromPlace(place)), b.nameShown());
+        check("Random: pressed again it picks another place (" + place + ") and its card is measured", moved);
+        check("Random: the city is named for the new place while nobody typed a name", b.nameShown().equals(FoundingName.fromPlace(place)), b.nameShown());
 
         b.typeName("Ashford");
         double[] second = b.spot();
-        b.press("Random spot");
-        moved = b.until(WAIT_MS, () -> !java.util.Arrays.equals(b.spot(), second) && b.enabled("Found the city"));
-        check("Random spot: once a name is typed, another spot picked leaves it alone", moved && b.nameShown().equals("Ashford"), "moved " + moved + ", name \"" + b.nameShown() + "\"");
+        b.press("Random");
+        moved = b.until(WAIT_MS, () -> !java.util.Arrays.equals(b.spot(), second) && b.enabled(NEXT_IT));
+        check("Random: once a name is typed, another spot picked leaves it alone", moved && b.nameShown().equals("Ashford"), "moved " + moved + ", name \"" + b.nameShown() + "\"");
 
         // Generated pressed while the quick start still draws (REV-TOUR1 2): what the draws bring back must not land on the generated page.
         check("Generated pressed while the quick start's draws are on the worker: their spot and seed are dropped, the page keeps the seed it showed (the one Found founds)",
                 b.generatedDuringQuickStart());
         check("the generated world: its chip opens the seed's page, as it did", b.words().contains("The same number makes the same coast, lakes and ore."));
-        check("...and Found the city is lit at once with the typed name, no spot asked for", b.enabled("Found the city"));
-        quietly(() -> { b.press("Found the city"); return null; });
-        check("...one press founds Ashford on a generated world, not on the Earth", b.screen().equals(FirstHourBench.popup()) && g.getCityName().equals("Ashford")
+        check("...and Next is lit at once with the typed name, no spot asked for", b.enabled(NEXT_IT));
+        quietly(() -> { b.press(NEXT_IT); return null; });
+        startAndWait(b);
+        check("...Next and Start found Ashford on a generated world, not on the Earth", b.screen().equals(FirstHourBench.mapScreen()) && g.getCityName().equals("Ashford")
                 && Double.isNaN(g.getFounding().getEarthLat()), g.getCityName() + ", lat " + g.getFounding().getEarthLat());
         b.close();
     }
@@ -324,103 +337,93 @@ public class FirstHourCheck {
         Thread.sleep(BENCH_QUIET_MS);
         check("a window made as every bench makes it opens the founding page as before: on the Earth, no spot chosen, no name",
                 b.onEarth() && !b.spotChosen() && b.nameShown().isEmpty(), "spot " + b.spotChosen() + ", name \"" + b.nameShown() + "\"");
-        check("...with nothing measured and Found the city dark, so no bench waits on a globe measure it did not ask for", !b.cardMeasured() && !b.enabled("Found the city"));
+        check("...with nothing measured and Next dark, so no bench waits on a globe measure it did not ask for", !b.cardMeasured() && !b.enabled(NEXT_IT));
         b.close();
     }
 
     /* ----- 2 ----- */
 
     static void defaultsButton() throws Exception {
-        out.println("--- 2. the defaults button: a first city starts on the form's defaults in one click ---");
-        Founding f = Founding.defaults();
+        out.println("--- 2. the starting policies: a first city's step 2 opens on None, and Start founds the defaults ---");
         Game plain = game("plain");
-        quietly(() -> { plain.newGame(f); return null; });
         List<String> firstWords = null;
-        for (double[] size : WINDOWS) {
+        for (double[] size : new double[][] {MENU_LEAST, WINDOWS[1]}) {
             String at = (int) size[0] + " x " + (int) size[1];
             Game g = game("button");
+            String cityBefore = g.getCityName();
             FirstHourBench b = bench(g, false, size);
-            quietly(() -> { b.found(f); return null; });
-            check(at + ": the opening policies are up on the first city", b.screen().equals(FirstHourBench.popup()), b.screen());
-            check(at + ": the button is on show: " + FirstHour.DEFAULTS, b.hasButton(FirstHour.DEFAULTS));
-            picture(b, "2-opening-defaults", size);
-            check(at + ": ...it is the button Enter presses", b.isDefault(FirstHour.DEFAULTS));
+            toStepTwo(b);
+            check(at + ": Next opens step 2 on the first city: \"Starting policies\", 2 of 2", b.foundingStep() == 2 && b.words().containsAll(List.of("Starting policies", "2 of 2")), b.words().toString());
             List<String> said = b.words();
             if (firstWords == null) firstWords = said;
             List<String> gone = new ArrayList<>();
-            for (String row : ROWS) if (!said.contains(row)) gone.add(row);
-            check(at + ": nothing is hidden: the four rows are still there", gone.isEmpty(), "missing " + gone);
-            check(at + ": ...and Start as it stands and Start the city are still there", b.hasButton("Start as it stands") && b.hasButton("Start the city"));
-            check(at + ": the button stands above the rows, one click past the form", b.top(FirstHour.DEFAULTS) < b.top(ROWS.get(0)),
-                    b.top(FirstHour.DEFAULTS) + " against " + b.top(ROWS.get(0)));
+            for (String q : QUESTIONS) if (!said.contains(q)) gone.add(q);
+            check(at + ": nothing is hidden: the questions " + QUESTIONS + " are there, each with None, Lean and Generous", gone.isEmpty()
+                    && java.util.Collections.frequency(said, "None") == QUESTIONS.size() && java.util.Collections.frequency(said, "Lean") == QUESTIONS.size()
+                    && java.util.Collections.frequency(said, "Generous") == QUESTIONS.size(), "missing " + gone + ", " + said);
+            check(at + ": it opens on None: nothing is staged, and nothing is founded before Start", b.staged().isEmpty() && java.util.Objects.equals(g.getCityName(), cityBefore), b.staged() + " " + g.getCityName());
+            check(at + ": the foot has Back and " + FOUND_IT + ", and the link " + "Fine-tune" + " opens the dials", b.hasButton("‹ Back") && b.hasButton(FOUND_IT) && b.hasLink("Fine-tune"), said.toString());
+            picture(b, "2-starting-policies", size);
             List<String> faults = b.faults();
-            check(at + ": the popup fits with it: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
-            check(at + ": ...and its four rows still stand whole, nothing to scroll: the button takes no row of its own", b.scrollRoom() < 1, b.scrollRoom() + " px over");
-            for (String button : List.of(FirstHour.DEFAULTS, "Start as it stands", "Start the city")) {
-                check(at + ": \"" + button + "\" stands inside the window, over no other button and no word", b.over(button).isEmpty(), b.over(button).toString());
+            check(at + ": step 2 fits: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
+            check(at + ": ...nothing scrolls, and " + FOUND_IT + " stands inside the window, over no other button and no word", b.scrollRoom() < 1 && b.over(FOUND_IT).isEmpty(),
+                    b.scrollRoom() + " px over, " + b.over(FOUND_IT));
+            b.pressLink("Fine-tune");
+            faults = b.faults();
+            check(at + ": with Fine-tune open it fits too: nothing past the window, cut short or over other words, and nothing scrolls", faults.isEmpty() && b.scrollRoom() < 1, faults + ", " + b.scrollRoom());
+            b.pressLink("Hide the dials");
+            if (size == WINDOWS[1]) enterOnStepTwo();
+            startAndWait(b);
+            check(at + ": one press of Start opens the city on its map, at its founding month, named for the page's", b.screen().equals(FirstHourBench.mapScreen()) && g.getMonth() == Game.FOUNDING_MONTH
+                    && g.getCityName() != null && !g.getCityName().equals(cityBefore), b.screen() + " " + g.getCityName());
+            check(at + ": the city promises nothing and has decided nothing: the city as founded", promisesNothing(g), what(g));
+            if (size == WINDOWS[1]) {
+                Founding founded = g.getFounding();
+                quietly(() -> { plain.newGame(founded); return null; });
+                sameBooks("Start's city and the city newGame() founds with the same founding, no window at all", g, plain);
+                sameCity("Start's city and the city newGame() founds with the same founding are the same save", g, plain);
             }
-            if (size == WINDOWS[1]) enterAndStaged(f);
-            quietly(() -> { b.press(FirstHour.DEFAULTS); return null; });
-            check(at + ": one press opens the city on its map, at its founding month", b.screen().equals(FirstHourBench.mapScreen()) && g.getMonth() == Game.FOUNDING_MONTH, b.screen());
-            if (size == WINDOWS[1]) twins(g, f, plain);
             b.close();
         }
-        laterCity(f, firstWords);
+        laterCity(firstWords);
     }
 
-    /** The button's city against the twins: "Start the city" with nothing staged, "Start as it stands", and the city as founded. */
-    static void twins(Game byButton, Founding f, Game plain) throws Exception {
-        Game start = startedBy("Start the city", f);
-        Game stands = startedBy("Start as it stands", f);
-        check("the defaults button's city promises nothing, protects no sector and has decided nothing: the city as founded", promisesNothing(byButton), what(byButton));
-        sameBooks("the button's city and \"Start the city\" with nothing staged", byButton, start);
-        sameBooks("the button's city and \"Start as it stands\"", byButton, stands);
-        sameBooks("the button's city and the city newGame() founds, no window at all", byButton, plain);
-        sameCity("the button's city and \"Start the city\" with nothing staged are the same save", byButton, start);
-        sameCity("the button's city and \"Start as it stands\" are the same save", byButton, stands);
+    /** New city pressed on the main screen, the Earth known, Random pressed, Next lit and pressed: step 2 of a founding, as a player gets there. */
+    static void toStepTwo(FirstHourBench b) throws Exception {
+        b.toMenu();
+        b.press("New city");
+        b.until(WAIT_MS, b::earthKnown);
+        b.press("Random");
+        b.until(WAIT_MS, () -> b.enabled(NEXT_IT));
+        quietly(() -> { b.press(NEXT_IT); return null; });
     }
 
-    static Game startedBy(String button, Founding f) throws Exception {
-        Game g = game("twin");
-        FirstHourBench b = bench(g, false, WINDOWS[1]);
-        quietly(() -> { b.found(f); return null; });
-        check("the twin started by \"" + button + "\": nothing is staged on its popup", b.staged().isEmpty());
-        quietly(() -> { b.press(button); return null; });
-        check("...its city opens on its map", b.screen().equals(FirstHourBench.mapScreen()) && g.getMonth() == Game.FOUNDING_MONTH, b.screen());
-        b.close();
-        return g;
+    /** Start the city pressed on step 2, and the dive into the spot waited out: the city's map. */
+    static void startAndWait(FirstHourBench b) throws Exception {
+        quietly(() -> { b.press(FOUND_IT); return null; });
+        b.until(WAIT_MS, () -> b.screen().equals(FirstHourBench.mapScreen()));
     }
 
-    /** Enter on a first city: the defaults while nothing is staged, the staged set once something is. */
-    static void enterAndStaged(Founding f) throws Exception {
+    /** Enter on a first city's step 2, nothing answered, starts the city as it was founded: the key Enter pressed once on each step. */
+    static void enterOnStepTwo() throws Exception {
         Game g = game("enter");
         FirstHourBench b = bench(g, false, WINDOWS[1]);
-        quietly(() -> { b.found(f); return null; });
+        b.toMenu();
+        b.press("New city");
+        b.until(WAIT_MS, b::earthKnown);
+        b.press("Random");
+        b.until(WAIT_MS, () -> b.enabled(NEXT_IT));
         quietly(() -> { b.key(KeyCode.ENTER); return null; });
-        check("Enter on a first city's popup, nothing staged, opens the city as it was founded", b.screen().equals(FirstHourBench.mapScreen()) && promisesNothing(g), what(g));
+        check("Enter on step 1 goes on to step 2, as Next does", b.foundingStep() == 2 && b.screen().equals(FirstHourBench.foundingScreen()), b.screen() + " " + b.foundingStep());
+        quietly(() -> { b.key(KeyCode.ENTER); return null; });
+        b.until(WAIT_MS, () -> b.screen().equals(FirstHourBench.mapScreen()));
+        check("Enter on a first city's step 2, nothing answered, starts the city as it was founded", b.screen().equals(FirstHourBench.mapScreen()) && promisesNothing(g), what(g));
         b.close();
-
-        Game h = game("enter-staged");
-        FirstHourBench c = bench(h, false, WINDOWS[1]);
-        quietly(() -> { c.found(f); return null; });
-        c.stage("foodAssistance", .05);
-        check("with a dial staged, the defaults button is no longer the button Enter presses, and is still on show", !c.isDefault(FirstHour.DEFAULTS) && c.hasButton(FirstHour.DEFAULTS), c.staged().toString());
-        quietly(() -> { c.key(KeyCode.ENTER); return null; });
-        double food = FirstHourBench.dialNow("foodAssistance", h.getEconomyManager().getTaxPolicy());
-        check("...and Enter starts the city with the dial staged, as it always did: food assistance is " + food, c.screen().equals(FirstHourBench.mapScreen()) && Math.abs(food - .05) < 1e-12, c.screen());
-        c.close();
-
-        Game k = game("press-staged");
-        FirstHourBench d = bench(k, false, WINDOWS[1]);
-        quietly(() -> { d.found(f); return null; });
-        d.stage("foodAssistance", .05);
-        quietly(() -> { d.press(FirstHour.DEFAULTS); return null; });
-        check("the defaults button, pressed over a staged dial, is the defaults: the dial is not put on the city", d.screen().equals(FirstHourBench.mapScreen()) && promisesNothing(k), what(k));
-        d.close();
     }
 
-    /** A city that is not the first: the same page, without the button. */
-    static void laterCity(Founding f, List<String> firstWords) throws Exception {
+    /** A city that is not the first: step 2 is the same page (nothing on it asks whether a city was saved before). */
+    static void laterCity(List<String> firstWords) throws Exception {
+        Founding f = Founding.defaults();
         for (String where : List.of("slot 10", "the autosave")) {
             Game g = game("later");
             quietly(() -> {
@@ -430,23 +433,16 @@ public class FirstHourCheck {
             });
             int slot = where.equals("slot 10") ? 10 : GameFiles.AUTOSAVE_SLOT;
             check("fixture: the scratch folder holds a saved city in " + where, Files.isRegularFile(g.getGameFiles().saveFile(slot)));
-            for (double[] size : WINDOWS) {
-                String at = where + ", " + (int) size[0] + " x " + (int) size[1];
-                FirstHourBench b = bench(g, false, size);
-                quietly(() -> { b.found(f); return null; });
-                check(at + ": the opening policies are up on the new city", b.screen().equals(FirstHourBench.popup()), b.screen());
-                check(at + ": the defaults button is not on show", !b.hasButton(FirstHour.DEFAULTS));
-                List<String> expected = new ArrayList<>(firstWords);
-                expected.remove(FirstHour.DEFAULTS);
-                check(at + ": the page is as it was: a first city's words less the button", b.words().equals(expected), firstOff(b.words(), expected));
-                List<String> faults = b.faults();
-                check(at + ": ...and it fits", faults.isEmpty(), faults.toString());
-                if (size == WINDOWS[0]) {
-                    quietly(() -> { b.key(KeyCode.ENTER); return null; });
-                    check(at + ": Enter starts the city, as it always did", b.screen().equals(FirstHourBench.mapScreen()), b.screen());
-                }
-                b.close();
-            }
+            double[] size = MENU_LEAST;
+            String at = where + ", " + (int) size[0] + " x " + (int) size[1];
+            FirstHourBench b = bench(g, false, size);
+            toStepTwo(b);
+            check(at + ": step 2 is up on the new city", b.foundingStep() == 2 && b.words().contains("Starting policies"), b.words().toString());
+            List<String> now = b.words().stream().filter(w -> !w.startsWith("What will ")).toList(), first = firstWords.stream().filter(w -> !w.startsWith("What will ")).toList();   // the lead names the city
+            check(at + ": the page is the first city's: the same words", now.equals(first), firstOff(now, first));
+            List<String> faults = b.faults();
+            check(at + ": ...and it fits", faults.isEmpty(), faults.toString());
+            b.close();
         }
     }
 
@@ -707,7 +703,6 @@ public class FirstHourCheck {
         Game g = game("next-bench");
         FirstHourBench b = bench(g, false, size);
         quietly(() -> { b.found(Founding.defaults()); return null; });
-        quietly(() -> { b.press("Start the city"); return null; });
         b.quickOnLeft();
         check(at + ": a city founded opens on its map with the console on show", b.screen().equals(FirstHourBench.mapScreen()) && b.consoleShown(), b.screen());
         Tally t = new Tally();
@@ -845,10 +840,9 @@ public class FirstHourCheck {
 
     static Books books(Game g) { return new Books(g.getMonth(), g.getCash(), FirstHourBench.buildings(g)); }
 
-    /** A city founded in this window as a player founds it: the founding's last step, then the opening policies' defaults button (a first city's one click). */
+    /** A city founded in this window as the founding page's last step founds it (UserInterface.foundCity opens the city itself since GLB1-B). */
     static void foundAndStart(FirstHourBench b, Founding f) throws Exception {
         quietly(() -> { b.found(f); return null; });
-        quietly(() -> { b.press(FirstHour.DEFAULTS); return null; });
     }
 
     /** A picture of the window as it stands, where cbs.tour.pictures says: its name says what it is and at what size. */
@@ -866,9 +860,7 @@ public class FirstHourCheck {
             FirstHourBench b = bench(g, true, size);
             b.toMenu();
             quietly(() -> { b.found(f); return null; });
-            check(at + ": founded in a player's window, the opening policies come up first, and the offer is not up over them", b.screen().equals(FirstHourBench.popup()) && !b.tourUp(), b.screen());
-            quietly(() -> { b.press(FirstHour.DEFAULTS); return null; });
-            check(at + ": once the opening policies close and the city is open on its map, the offer is up", b.tourUp() && b.offerUp() && b.screen().equals(FirstHourBench.mapScreen()),
+            check(at + ": once the city is founded in a player's window and open on its map, the offer is up", b.tourUp() && b.offerUp() && b.screen().equals(FirstHourBench.mapScreen()),
                     b.screen() + ", up " + b.tourUp() + ", offer " + b.offerUp());
             FirstHourBench.Stand st = b.stand();
             double[] win = b.windowSize();
@@ -917,13 +909,12 @@ public class FirstHourCheck {
 
     /** A second city founded in the same player's window is offered it again: asked at every founding. */
     static void againAtEveryFounding(Founding f, FirstHourBench b, Game game) throws Exception {
-        // The first city has left a save in the folder, so this one is a later city: its popup has no defaults button, and "Start as it stands" opens it.
+        // The first city has left a save in the folder, so this one is a later city; the founding opens it on its map.
         NewGameCheck.FoundingIdentity previous = NewGameCheck.foundingIdentity(game);
         quietly(() -> { b.found(f); return null; });
         NewGameCheck.FoundingIdentity next = NewGameCheck.foundingIdentity(game);
         check("asked at every founding: the new city and history share a fresh root identity, with no prior pair, origin or session",
                 next.unwritten() && next.replaces(previous));
-        quietly(() -> { b.press("Start as it stands"); return null; });
         check("asked at every founding: a second city founded in the same window is offered the tutorial again", b.offerUp() && b.screen().equals(FirstHourBench.mapScreen()),
                 b.screen() + ", offer " + b.offerUp());
         quietly(() -> { b.tourPress(FirstHour.SKIP); return null; });
@@ -1856,12 +1847,12 @@ public class FirstHourCheck {
                 column.size() > 2 && column.subList(0, 3).equals(List.of("New city", "Load a city", FirstHour.MENU)) && !column.contains("Continue") && !column.contains(FirstHour.MENU_FIRST)
                         && c.menuFilled("New city") && "New city".equals(c.focusedButton()), column + ", focus " + c.focusedButton());
         // Pressed with no city open it opens the founding page (section 1 founds through it, into the tour); the menu again leaves that,
-        // so the next founding opens the opening policies as ever.
+        // so the next founding opens its city as ever.
         c.press(FirstHour.MENU);
         check("...a press opens the founding page", c.screen().equals(FirstHourBench.foundingScreen()), c.screen());
         c.menu();
         quietly(() -> { c.found(Founding.defaults()); return null; });
-        check("...and the menu again leaves it: the next founding opens the opening policies, not the tour", c.screen().equals(FirstHourBench.popup()) && !c.tourUp(), c.screen());
+        check("...and the menu again leaves it: the next founding opens its city with the tutorial's offer, not the tour", c.screen().equals(FirstHourBench.mapScreen()) && (!c.tourUp() || c.offerUp()), c.screen() + ", tour " + c.tourUp() + ", offer " + c.offerUp());
         c.close();
         // In a city: at the smaller of the two sizes, then at 1280 x 720; the larger only has more room (TOUR2: it paid for the folders).
         {
@@ -2009,7 +2000,6 @@ public class FirstHourCheck {
         Game g = game("labels-founded");
         FirstHourBench b = bench(g, false, size);
         quietly(() -> { b.found(Founding.defaults()); return null; });
-        quietly(() -> { b.press("Start the city"); return null; });
         b.quickOnLeft();
         List<String> words = b.windowWords(), console = b.consoleWords();
         PriceIndex px = g.getPriceIndex();
@@ -2162,8 +2152,8 @@ public class FirstHourCheck {
         LAST("the last card to the city, its clock running"),
         SKIP("a card to the city, the tour skipped"),
         MENU("the city's menu to the first card"),
-        NEW_CITY("New city's founding page to the opening policies"),
-        POLICIES("the opening policies to the offer"),
+        NEW_CITY("New city's step 1 to step 2 of the founding"),
+        POLICIES("step 2, Start and its dive, to the offer"),
         TAKE("the offer to the first card"),
         DECLINE("the offer to the city");
         final String words;
@@ -2172,7 +2162,7 @@ public class FirstHourCheck {
 
     /**
      * The pairs of the table no player's hands carry across, and why: the key is the change's other way, or does nothing where it
-     * would land. Every other pair of Change by Held, 28 of the 44, theFence() plays: 21 were red before the fence, the other 7 are
+     * would land. Every other pair of Change by Held, 27 of the 44, theFence() plays: 21 were red before the fence, the other 7 are
      * INERT (the notes, Review 3).
      */
     static final Map<String, String> NOT_A_PAIR = Map.ofEntries(
@@ -2188,7 +2178,8 @@ public class FirstHourCheck {
             Map.entry("SKIP/RIGHT", "Right at a card is Next: CARD's and LAST's"),
             Map.entry("MENU/ESC", "Esc on the menu closes it"),
             Map.entry("NEW_CITY/ESC", "Esc on the founding page is its way back"),
-            Map.entry("NEW_CITY/RIGHT", "Right does nothing on the opening policies"),
+            Map.entry("NEW_CITY/RIGHT", "Right does nothing on step 2"),
+            Map.entry("POLICIES/ESC", "Esc on step 2 is its way back"),
             Map.entry("POLICIES/RIGHT", "Right does nothing on the offer"),
             Map.entry("TAKE/ESC", "Esc on the offer is " + FirstHour.SKIP + ": DECLINE's"),
             Map.entry("DECLINE/ENTER", "Enter on the offer is " + FirstHour.TAKE + ": TAKE's"));
@@ -2200,7 +2191,7 @@ public class FirstHourCheck {
     static final Map<String, String> INERT = Map.of(
             "FOUND/DOUBLE", "the tour's shade", "CARD/DOUBLE", "the tour's shade", "TAKE/DOUBLE", "the tour's shade",
             "POLICIES/DOUBLE", "the offer's shade", "SKIP/DOUBLE", "the map", "DECLINE/DOUBLE", "the map",
-            "NEW_CITY/DOUBLE", "a row of the opening policies");
+            "NEW_CITY/DOUBLE", "step 2's panel or the globe");
 
     /** The pairs played, each once, in the order played. */
     static final Set<String> PLAYED = new java.util.LinkedHashSet<>();
@@ -2227,7 +2218,7 @@ public class FirstHourCheck {
     /** Where a change's own control is in the scene, for its click: null where it is not on show. */
     interface Target { double[] at(FirstHourBench b) throws Exception; }
 
-    /** What the window has once the change is made, and must: the founding page lit, the tour up on its card, the popup, the map. */
+    /** What the window has once the change is made, and must: the founding page lit, the tour up on its card, step 2, the offer, the map. */
     interface Ready { boolean now(FirstHourBench b) throws Exception; }
 
     static Target button(String... words) {
@@ -2237,7 +2228,8 @@ public class FirstHourCheck {
         };
     }
 
-    static final String FOUND_IT = "Found the city", AS_IT_STANDS = "Start as it stands";
+    /** The founding page's buttons: Start the city founds from the tutorial's one step and from New city's second; Next goes on from New city's first (GLB1-B). */
+    static final String FOUND_IT = "Start the city", NEXT_IT = "Next";
     static final Target RING = b -> { double[] r = b.stand().ring(); return r == null ? null : new double[] {r[0] + r[2] / 2, r[1] + r[3] / 2}; };
 
     /** A ring's box (x, y, width, height, as stand().ring() gives it) at nine points: its middle, its four sides 1 px in, on the line, and its four corners 2 px in. */
@@ -2247,8 +2239,10 @@ public class FirstHourCheck {
                 {x + 2, y + 2}, {x + w - 2, y + 2}, {x + 2, y + h - 2}, {x + w - 2, y + h - 2}};
     }
     static final Ready LIT = b -> b.enabled(FOUND_IT);
+    static final Ready NEXT_LIT = b -> b.enabled(NEXT_IT);
     static final Ready TOUR_ON = b -> b.tourUp() && !b.offerUp();
-    static final Ready POPUP_ON = b -> b.screen().equals(FirstHourBench.popup());
+    static final Ready STEP_TWO = b -> b.screen().equals(FirstHourBench.foundingScreen()) && b.foundingStep() == 2;
+    static final Ready OFFER_ON = b -> b.tourUp() && b.offerUp();
     static final Ready AT_THE_MAP = b -> !b.tourUp() && b.screen().equals(FirstHourBench.mapScreen()) && !b.running();
 
     /**
@@ -2345,7 +2339,7 @@ public class FirstHourCheck {
         } finally { c.close(); }
     }
 
-    /** Double-clicks on Found and Next, and on the last ring's Play; then New city, its opening policies and the offer, by every input. */
+    /** Double-clicks on Start and Next, and on the last ring's Play; then New city, its two steps and the offer, by every input. */
     static void newCityWalk() throws Exception {
         Game k = game("fence-new-city");
         FirstHourBench d = bench(k, true, WINDOWS[0]);
@@ -2360,14 +2354,14 @@ public class FirstHourCheck {
             d.until(GOAL_BACK_MS, () -> FirstHour.PLAY_CONTROL.equals(d.stand().control()));
             pair(d, Change.LAST, Held.DOUBLE, RING, null);
             toFounding(d);
-            pair(d, Change.NEW_CITY, Held.ENTER, null, POPUP_ON);
-            pair(d, Change.POLICIES, Held.ENTER, null, null);
+            pair(d, Change.NEW_CITY, Held.ENTER, null, STEP_TWO);
+            pair(d, Change.POLICIES, Held.ENTER, null, OFFER_ON);
             pair(d, Change.TAKE, Held.ENTER, null, x -> TOUR_ON.now(x) && x.tourIndex() == 0 && x.screen().equals(FirstHourBench.buildScreen()) && !x.running());
             quietly(() -> { d.tourPress(FirstHour.SKIP_TOUR); d.found(Founding.defaults()); return null; });
-            pair(d, Change.POLICIES, Held.ESC, null, null);
             pair(d, Change.DECLINE, Held.ESC, null, AT_THE_MAP);
-            quietly(() -> { d.found(Founding.defaults()); return null; });
-            pair(d, Change.POLICIES, Held.DOUBLE, button(FirstHour.DEFAULTS, AS_IT_STANDS), null);
+            toFounding(d);
+            quietly(() -> { d.press(NEXT_IT); return null; });
+            pair(d, Change.POLICIES, Held.DOUBLE, button(FOUND_IT), OFFER_ON);
             pair(d, Change.TAKE, Held.DOUBLE, button(FirstHour.TAKE), null);
             toOffer(d, true);
             pair(d, Change.TAKE, Held.RIGHT, button(FirstHour.TAKE), null);
@@ -2376,7 +2370,7 @@ public class FirstHourCheck {
             toOffer(d, false);
             pair(d, Change.DECLINE, Held.DOUBLE, button(FirstHour.SKIP), null);
             toFounding(d);
-            pair(d, Change.NEW_CITY, Held.DOUBLE, button(FOUND_IT), POPUP_ON);
+            pair(d, Change.NEW_CITY, Held.DOUBLE, button(NEXT_IT), STEP_TWO);
         } finally { d.close(); }
     }
 
@@ -2654,58 +2648,45 @@ public class FirstHourCheck {
                 typed == PLACE.length() && PLACE.equals(b.searchWords()), typed + " typed, \"" + b.searchWords() + "\"");
 
         b.clearSearch();
-        // 4. Random spot measures its spot; Enter down meanwhile; its repeats, once the spot qualifies, found nothing.
+        // 4. Random measures its spot; Enter down meanwhile; its repeats, once the spot qualifies, found nothing.
         String page = b.screen();
         was = b.heldBack();
         boolean measuring = b.enterWhileMeasuring();
-        check("fixture: Random spot pressed, Enter down while it measures", measuring);
+        check("fixture: Random pressed, Enter down while it measures", measuring);
         b.until(WAIT_MS, b::readyToFound);
         check("fixture: the spot measured, Found ready", b.readyToFound());
         b.keyRepeatsThenUp(KeyCode.ENTER, HELD_PRESSES - 1);
-        check("Enter held through Random spot's measuring: its repeats, once Found is ready, found no city: the founding page stands, held back",
+        check("Enter held through Random's measuring: its repeats, once Found is ready, found no city: the founding page stands, held back",
                 b.screen().equals(page) && !b.tourUp() && b.heldBack() > was, b.screen() + ", tour " + b.tourUp() + ", held back " + (b.heldBack() - was));
 
-        // 8. Found the city's page goes in its own release: the scene hands the press to what the page hung from, so the click goes to the scene.
-        double[] found = POPUP_ON.now(b) ? null : b.buttonAt(FOUND_IT);
+        // 8. Next's step goes in its own release: the scene hands the press to what the page hung from, so the click goes to the scene.
+        double[] found = STEP_TWO.now(b) ? null : b.buttonAt(NEXT_IT);
         if (found != null) {
             b.listen();
             quietly(() -> { b.clickAt(found[0], found[1], 1); return null; });
-            b.until(WAIT_MS, () -> POPUP_ON.now(b));
+            b.until(WAIT_MS, () -> STEP_TWO.now(b));
             List<String> heard = b.heard();
-            check("the bench sends a click as the scene does: Found the city clicked, its page gone with its release, the press goes to what the page "
-                    + "hung from, and the click to the scene", POPUP_ON.now(b) && heard.stream().filter(h -> h.startsWith("MOUSE_CLICKED")).toList()
+            check("the bench sends a click as the scene does: Next clicked, step 1 gone with its release, the press goes to what the page "
+                    + "hung from, and the click to the scene", STEP_TWO.now(b) && heard.stream().filter(h -> h.startsWith("MOUSE_CLICKED")).toList()
                     .equals(List.of("MOUSE_CLICKED the scene")), b.screen() + ", " + heard);
         }
 
-        // 1. and 8. "+ 13 more" on the opening policies opens the rest of the sectors under the pointer.
-        double[] more = b.buttonMatching("\\+ \\d+ more");
-        check("fixture: the opening policies, \"+ more\" on show", POPUP_ON.now(b) && more != null, b.screen() + ", " + b.buttonsMatching(".*more.*|.*fewer.*"));
-        if (more != null) {
-            int staged = b.subsidiesStaged();
+        // 1. and 8. "Fine-tune" on step 2 opens the dials beside it, and the link under the pointer then reads "Hide the dials" (the sector chips and
+        // "+ more" of the old popup went with it, GLB1-B): a double-click's second click on it is held back and closes nothing.
+        double[] fine = b.buttonAt("Fine-tune");
+        check("fixture: step 2 is on show with its Fine-tune link", STEP_TWO.now(b) && fine != null, b.screen() + ", " + b.words());
+        if (fine != null) {
             was = b.heldBack();
-            b.clickAt(more[0], more[1], 1);
-            String under = b.landsOn(more[0], more[1]);
-            check("fixture: \"+ more\" clicked opens the rest of the sectors, a sector's chip now under the pointer",
-                    under != null && under.startsWith("button ") && !under.matches("button (\\+ \\d+ more|fewer)"), under);
-            b.clickAt(more[0], more[1], 2);
-            check("a double-click on \"+ more\": its second click, on the sector's chip the first one showed, stages no subsidy, held back",
-                    b.subsidiesStaged() == staged && b.heldBack() == was + 1, "staged " + staged + " -> " + b.subsidiesStaged() + ", held back " + (b.heldBack() - was));
-            double[] other = b.buttonMatching(java.util.regex.Pattern.quote(g.getSectors().all().get(0).label()));
-            String there = other == null ? null : b.landsOn(other[0], other[1]);
-            check("fixture: another sector's chip on show, not the one under \"+ more\"", there != null && !there.equals(under), there);
-            if (there != null && under != null) {
-                b.pressOnly(more[0], more[1], javafx.scene.input.MouseButton.PRIMARY);
-                b.listen();
-                b.pressOnly(other[0], other[1], javafx.scene.input.MouseButton.SECONDARY, javafx.scene.input.MouseButton.PRIMARY);
-                List<String> heard = b.heard();
-                check("the bench sends a second button's press to the node the first press went to, as the scene does: " + under + ", not " + there,
-                        heard.contains("MOUSE_PRESSED " + under), String.valueOf(heard));
-                b.moveTo(more[0], more[1]);
-            }
+            b.clickAt(fine[0], fine[1], 1);
+            check("fixture: Fine-tune clicked opens the dials, and its link reads Hide the dials", b.hasLink("Hide the dials"), String.valueOf(b.hasLink("Hide the dials")));
+            b.clickAt(fine[0], fine[1], 2);
+            check("a double-click on Fine-tune: its second click, on the link the first one made read Hide the dials, closes nothing, held back",
+                    b.hasLink("Hide the dials") && b.heldBack() == was + 1, "dials open " + b.hasLink("Hide the dials") + ", held back " + (b.heldBack() - was));
         }
 
         // 7. Presses on the tour's shade, whose layer takes their releases before the shade could hear them.
         quietly(() -> { b.key(KeyCode.ENTER); return null; });
+        b.until(WAIT_MS, () -> b.screen().equals(FirstHourBench.mapScreen()));   // Enter on step 2 is Start: the dive, then the city
         toFirstCard(b);
         double[] shade = b.shadeAt();
         check("fixture: the tour's first card, a point of its shade off the card and the ring", TOUR_ON.now(b) && shade != null);
@@ -2731,22 +2712,18 @@ public class FirstHourCheck {
                 hidden[0] > 0 && hidden[1] == 0 && hidden[2] == 0, hidden[0] + " filters while down, held " + hidden[1] + ", " + hidden[2] + " filters after");
     }
 
-    /** The tour left (skipped, where it is up), the menu opened and New city pressed: the founding page, lit. */
+    /** The tour left (skipped, where it is up), the menu opened and New city pressed: the founding page, its Next lit. */
     static void toFounding(FirstHourBench b) throws Exception {
         if (b.tourUp()) quietly(() -> { b.tourPress(b.offerUp() ? FirstHour.SKIP : FirstHour.SKIP_TOUR); return null; });
         b.menu();
         quietly(() -> { b.press("Main menu"); b.press("New city"); return null; });
-        b.until(WAIT_MS, () -> LIT.now(b));
+        b.until(WAIT_MS, () -> NEXT_LIT.now(b));
     }
 
-    /** A city founded through the popup's start, so the offer is up; the tour on show left first (skipped) where told. */
+    /** A city founded (the founding page's last step), so the offer is up; the tour on show left first (skipped) where told. */
     static void toOffer(FirstHourBench b, boolean leaveTour) throws Exception {
         if (leaveTour && b.tourUp()) quietly(() -> { b.tourPress(FirstHour.SKIP_TOUR); return null; });
-        quietly(() -> {
-            b.found(Founding.defaults());
-            b.press(b.hasButton(FirstHour.DEFAULTS) ? FirstHour.DEFAULTS : AS_IT_STANDS);
-            return null;
-        });
+        quietly(() -> { b.found(Founding.defaults()); return null; });
     }
 
     /* ----- the fixtures ----- */
