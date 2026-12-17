@@ -1338,7 +1338,7 @@ public class MoneyPagesCheck {
         check("...and only the rows that have it", t.rows() == has, t.rows() + " of " + has);
         check("...with no totals row, whose totals are the whole market's", t.total() == null);
         d.type("no business is called this");
-        check("a word no bond has says so", d.says("No bond has"));
+        check("a search with no matching bond says so", d.says("No bonds match"));
         CorporateBond one = market.getBonds().get(0);
         int sold = CityCalendar.yearOf(one.issueMonth());
         check("fixture: a bond sold in a year it does not fall due in", CityCalendar.yearOf(one.maturityMonth()) != sold);

@@ -77,24 +77,24 @@ final class FinanceFigures {
         double annual = annualGdp(na), face = ledger.getAllPrincipal();
         double net = g.getNetPositionAtCarrying();
         return List.of(
-                money("treasury", "TREASURY", g.getCash(), "in cash").in(g.getCash() < 0 ? Palette.BAD : Palette.TEXT_HEAD),
-                money("owed", "OWED", face, "at face · carried " + Money.money(ledger.getCarryingValue()))
-                        .to("The book: every line of the city's paper", "The book", null),
-                Fig.of("net", "NET", net, Money.signed(net, false), "cash less what is owed"),
-                annual > 0 ? share("ofGdp", "DEBT TO GDP", face / annual, "of " + Money.money(annual) + " a year")
-                        : Fig.of("ofGdp", "DEBT TO GDP", Double.NaN, "—", "no output to compare"));
+                money("treasury", "TREASURY", g.getCash(), "").in(g.getCash() < 0 ? Palette.BAD : Palette.TEXT_HEAD),
+                money("owed", "FACE VALUE", face, "Carrying value " + Money.money(ledger.getCarryingValue()))
+                        .to("The book lists all debt issues.", "The book", null),
+                Fig.of("net", "NET POSITION", net, Money.signed(net, false), ""),
+                annual > 0 ? share("ofGdp", "DEBT TO GDP", face / annual, "GDP " + Money.money(annual) + " a year")
+                        : Fig.of("ofGdp", "DEBT TO GDP", Double.NaN, "—", "No GDP"));
     }
 
     /** What the city borrows at: one figure, wherever it stands. */
     static Fig yourRate(Game g) {
-        return rate("yourRate", YOUR_RATE, g.getInterestRate(), "rated " + g.getCreditRating())
+        return rate("yourRate", YOUR_RATE, g.getInterestRate(), "Rating " + g.getCreditRating())
                 .in(g.getDebtManager().atCeiling() ? Palette.BAD : Palette.TEXT_HEAD)
-                .to("Your rate shows how the Treasury bill rate is set.", "The position", "Your rate");
+                .to("Treasury bill rate components", "The position", "Your rate");
     }
 
     /** What the central bank's dial stands at: one figure, wherever it stands. */
     static Fig policyRate(Game g) {
-        return rate("policyRate", POLICY_RATE, g.getDebtManager().getPolicyRate(), "the central bank's dial");
+        return rate("policyRate", POLICY_RATE, g.getDebtManager().getPolicyRate(), "");
     }
 
     /* ----- the hub ----- */
@@ -131,13 +131,13 @@ final class FinanceFigures {
         boolean took = revenue > 0;
         double year = took ? next12 / (revenue * 12) : Double.NaN, month = took ? coupon / revenue : Double.NaN;
         return List.of(
-                took ? share("year", "THE NEXT 12 MONTHS", year, "of the take: " + FinancesScreen.SERVICE_WORDS[CityNeeds.serviceLevel(year)])
+                took ? share("year", "NEXT 12 MONTHS", year, "of revenue · " + FinancesScreen.SERVICE_WORDS[CityNeeds.serviceLevel(year)])
                                 .in(BuildScreen.verdict(CityNeeds.serviceLevel(year)))
-                        : Fig.of("year", "THE NEXT 12 MONTHS", Double.NaN, "—", "nothing came in"),
-                money("due", "DUE IN THEM", next12, "coupons and principal"),
-                took ? share("month", "A MONTH'S COUPON", month, "of the take, in cash") : Fig.of("month", "A MONTH'S COUPON", Double.NaN, "—", "nothing came in"),
-                money("coupon", "COUPON", coupon, "a month, in cash"),
-                money("interest", "INTEREST", na.getInterestExpense(), "charged last month"));
+                        : Fig.of("year", "NEXT 12 MONTHS", Double.NaN, "—", "No revenue"),
+                money("due", "DUE IN 12 MONTHS", next12, "Principal and coupons"),
+                took ? share("month", "MONTHLY COUPON", month, "of revenue") : Fig.of("month", "MONTHLY COUPON", Double.NaN, "—", "No revenue"),
+                money("coupon", "COUPON", coupon, "Monthly cash"),
+                money("interest", "INTEREST", na.getInterestExpense(), "Last month"));
     }
 
     /* ----- the book ----- */
@@ -147,11 +147,11 @@ final class FinanceFigures {
         int n = desk.lines().size();
         double annual = annualGdp(g.getEconomyManager().getNationalAccounts());
         return List.of(
-                money("face", "OWED, AT FACE", desk.face(), n + (n == 1 ? " line" : " lines") + (annual > 0 ? ", " + FinancesScreen.pc(desk.face() / annual) + " of GDP" : "")),
-                money("carried", "CARRIED", desk.carried(), "what the books say"),
-                money("worth", "WORTH TODAY", desk.worth(), "on today's curve"),
-                money("coupon", "COUPON", desk.coupon(), "a month, in cash"),
-                money("point", "A POINT ON THE CURVE", desk.valueOfAPoint(), "moves the worth"));
+                money("face", "FACE VALUE", desk.face(), n + (n == 1 ? " line" : " lines") + (annual > 0 ? ", " + FinancesScreen.pc(desk.face() / annual) + " of GDP" : "")),
+                money("carried", "CARRYING VALUE", desk.carried(), ""),
+                money("worth", "MARKET VALUE", desk.worth(), ""),
+                money("coupon", "COUPON", desk.coupon(), "Monthly cash"),
+                money("point", "RATE SENSITIVITY", desk.valueOfAPoint(), "Loss per +1 pt"));
     }
 
     /* ----- a line ----- */
@@ -167,12 +167,12 @@ final class FinanceFigures {
         boolean linker = debt instanceof InflationLinkedBond, floater = debt instanceof FloatingRateNote;
         double yield = linker ? l.realYield() : l.yield();
         return List.of(
-                money("face", "FACE", l.face(), "falls due " + CityCalendar.until(g.getMonth(), debt.getMaturityMonth())),
-                money("carried", "CARRIED", l.carried(), String.format("%.2f per 100", l.carriedPer100())),
-                money("worth", "WORTH TODAY", l.worth(), "on today's curve"),
-                l.coupon() <= 0 ? Fig.of("coupon", "COUPON", l.coupon(), "discount", "wears off as interest")
-                        : money("coupon", "COUPON", l.coupon(), "a month, at " + FinanceSheets.coupon(l)),
-                rate("yield", "YIELD", yield, linker ? "real, today" : floater ? "expected, today" : "today"));
+                money("face", "FACE VALUE", l.face(), "Due " + CityCalendar.until(g.getMonth(), debt.getMaturityMonth())),
+                money("carried", "CARRYING VALUE", l.carried(), String.format("%.2f per 100", l.carriedPer100())),
+                money("worth", "MARKET VALUE", l.worth(), ""),
+                l.coupon() <= 0 ? Fig.of("coupon", "COUPON", l.coupon(), "None", "Discount interest")
+                        : money("coupon", "COUPON", l.coupon(), "Monthly at " + FinanceSheets.coupon(l)),
+                rate("yield", "YIELD", yield, linker ? "Real" : floater ? "Expected" : "Current"));
     }
 
     /* ----- the bond market ----- */
@@ -184,10 +184,10 @@ final class FinanceFigures {
         int n = market.getBonds().size(), issuers = market.byIssuer().size();
         return List.of(
                 money("bonds.face", "OUTSTANDING", face, n + (n == 1 ? " bond" : " bonds")),
-                new Fig("bonds.share", "OF BUSINESS DEBT", business > 0 ? face / business : Double.NaN, business > 0 ? pc1(face / business) : "—",
-                        "of " + Money.money(business) + ", loans and bonds", Palette.TEXT_HEAD, null, null, null),
-                new Fig("bonds.coupon", "AVERAGE COUPON", face > 0 ? market.averageCoupon() : Double.NaN, face > 0 ? pct2(market.averageCoupon()) : "—", "weighted by face", Palette.TEXT_HEAD, null, null, null),
-                new Fig("bonds.issuers", "ISSUERS", issuers, String.valueOf(issuers), issuers == 1 ? "business with a bond out" : "businesses with a bond out", Palette.TEXT_HEAD, null, null, null));
+                new Fig("bonds.share", "BUSINESS DEBT", business > 0 ? face / business : Double.NaN, business > 0 ? pc1(face / business) : "—",
+                        "of " + Money.money(business) + " loans and bonds", Palette.TEXT_HEAD, null, null, null),
+                new Fig("bonds.coupon", "AVERAGE COUPON", face > 0 ? market.averageCoupon() : Double.NaN, face > 0 ? pct2(market.averageCoupon()) : "—", "By face value", Palette.TEXT_HEAD, null, null, null),
+                new Fig("bonds.issuers", "ISSUERS", issuers, String.valueOf(issuers), "", Palette.TEXT_HEAD, null, null, null));
     }
 
     /** One bond's book: what is owed on it, its coupon, what it is worth at the curve and its issuer's risk with the yield there, and its last trade. */
@@ -196,12 +196,12 @@ final class FinanceFigures {
         int month = g.getMonth();
         double last = market.lastPrice(b), worth = market.modelPrice(b, month), yield = market.modelYield(b, month);
         return List.of(
-                money("bond.face", "OWED", b.face(), "due " + CityCalendar.formatShort(b.maturityMonth())),
-                rate("bond.coupon", "COUPON", b.coupon(), "a year, paid monthly"),
-                new Fig("bond.worth", "WORTH", worth, FinancesScreen.per100(worth), "per 100", Palette.TEXT_HEAD, "At the curve and its issuer's risk: what the rule bids.", null, null),
-                rate("bond.yield", "ITS YIELD", yield, "at that worth"),
-                new Fig("bond.last", "LAST TRADED", last, Double.isNaN(last) ? "not yet" : FinancesScreen.per100(last),
-                        Double.isNaN(last) ? "no trade yet" : "per 100, " + CityCalendar.formatShort(market.bookOf(b).lastTradeMonth()), Palette.TEXT_HEAD, null, null, null));
+                money("bond.face", "FACE VALUE", b.face(), "Due " + CityCalendar.formatShort(b.maturityMonth())),
+                rate("bond.coupon", "COUPON", b.coupon(), "Annual, paid monthly"),
+                new Fig("bond.worth", "FAIR PRICE", worth, FinancesScreen.per100(worth), "per 100", Palette.TEXT_HEAD, "Based on the yield curve and issuer risk.", null, null),
+                rate("bond.yield", "YIELD", yield, "At fair price"),
+                new Fig("bond.last", "LAST TRADED", last, Double.isNaN(last) ? "No trades" : FinancesScreen.per100(last),
+                        Double.isNaN(last) ? "" : "per 100 · " + CityCalendar.formatShort(market.bookOf(b).lastTradeMonth()), Palette.TEXT_HEAD, null, null, null));
     }
 
     /* ----- the city's fund ----- */

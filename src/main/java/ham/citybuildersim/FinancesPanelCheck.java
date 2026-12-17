@@ -349,25 +349,25 @@ public class FinancesPanelCheck {
             // output; the figures of the three tabs that are cards now (debt service, home and abroad, your rate) are written on their cards.
             money("the position", "treasury", g.getCash());
             money("the position", "owed", ledger.getAllPrincipal());
-            check("the position: what the books carry the paper at is written under what is owed", b.says("at face · carried " + Money.money(ledger.getCarryingValue())));
+            check("the position: what the books carry the paper at is written under what is owed", b.says("Carrying value " + Money.money(ledger.getCarryingValue())));
             is("the position", "net", g.getNetPositionAtCarrying(), Money.signed(g.getNetPositionAtCarrying(), false));
             is("the position", "ofGdp", ledger.getAllPrincipal() / annual, null);
-            check("the position: the debt against output is under a year of it", b.says("of " + Money.money(annual) + " a year"));
+            check("the position: the debt against output is under a year of it", b.says("GDP " + Money.money(annual) + " a year"));
             card("debt service", "the next twelve months' share of the take", b.says(FinancesBench.percent(ledger.dueWithin(12) / (revenue * 12))));
-            card("debt service", "what falls due in them against a month's take", b.says("of the next twelve months' take: " + Money.money(ledger.dueWithin(12))
-                    + " falls due, against " + Money.money(revenue) + " a month coming in"));
-            row("debt service", "A month's coupon, in cash", Money.money(ledger.getMonthlyCoupon()));
-            row("debt service", "Interest on the city's paper", Money.money(na.getInterestExpense()));
+            card("debt service", "12-month payments and monthly revenue", b.says("Due over 12 months " + Money.money(ledger.dueWithin(12))
+                    + " · Monthly revenue " + Money.money(revenue)));
+            row("debt service", "Monthly cash coupons", Money.money(ledger.getMonthlyCoupon()));
+            row("debt service", "Interest expense on issued debt", Money.money(na.getInterestExpense()));
             double owedAll = ledger.getDomesticPrincipal() + ledger.getForeignPrincipal();
-            card("who holds it", "all that is owed", b.says(Money.money(owedAll) + " owed"));
-            card("who holds it", "what is owed abroad", b.says("abroad " + Money.money(ledger.getForeignPrincipal()) + " · "));
+            card("who holds it", "all that is owed", b.says(Money.money(owedAll) + " outstanding"));
+            card("who holds it", "what is owed abroad", b.says("Foreign debt " + Money.money(ledger.getForeignPrincipal()) + " · "));
             row("who holds it", "Reserves held", Money.money(g.getForeignAccounts().getReserves()));
             card("your rate", "what the city borrows at", b.says(Money.pct2(g.getInterestRate())));
             card("your rate", "the dial it is built on", b.says(Money.pct2(ledger.floorRate())));
             card("your rate", "what its debt adds", b.says(String.format("%.2f pts", ledger.creditSpread() * 100)));
-            under("your rate", "10-YEAR", Money.pct2(ledger.curveRate(120)));
+            under("your rate", "10-YEAR ZERO", Money.pct2(ledger.curveRate(120)));
             under("your rate", "REAL 10-YEAR", Money.pct2(ledger.fairRealCoupon(120, 0)));
-            under("your rate", "INFLATION PRICED", Money.pct2(ledger.breakevenInflation(120, 0)));
+            under("your rate", "10-YEAR BREAKEVEN", Money.pct2(ledger.breakevenInflation(120, 0)));
             on("finances-the-book", wide);
             BookDesk desk = g.bookDesk();
             money("the book", "face", desk.face());
@@ -550,8 +550,8 @@ public class FinancesPanelCheck {
         NationalAccounts na = g.getEconomyManager().getNationalAccounts();
         double year = g.getDebtManager().dueWithin(12) / (na.getTotalRevenue() * 12);
         check("...and writes coupons and principal due in the next twelve months over twelve months of the take", b.says(FinancesBench.percent(year)), FinancesBench.percent(year));
-        check("...against what comes in a month, in the card's own words", b.says("of the next twelve months' take: " + Money.money(g.getDebtManager().dueWithin(12))
-                + " falls due, against " + Money.money(na.getTotalRevenue()) + " a month coming in"));
+        check("...against what comes in a month, in the card's own words", b.says("Due over 12 months " + Money.money(g.getDebtManager().dueWithin(12))
+                + " · Monthly revenue " + Money.money(na.getTotalRevenue())));
         Game kept = g;
         FinancesBench was = b;
         GameFiles files = GameFiles.scratch("financespanelcheck-young");
@@ -567,7 +567,7 @@ public class FinancesPanelCheck {
         });
         on("finances-the-position-overview", false);
         check("fixture: a city just founded, where nothing has come in", !(g.getEconomyManager().getNationalAccounts().getTotalRevenue() > 0));
-        check("it has the same title, and nothing is put against a take that has not come", b.says(first) && b.says("Nothing came in this month"));
+        check("it has the same title, and nothing is put against a take that has not come", b.says(first) && b.says("No revenue this month."));
         fits("debt service of a city just founded");
         quietly(() -> { for (int i = 0; i < 2; i++) b.frame.month(); return null; });
         on("finances-the-position-overview", false);
@@ -975,7 +975,7 @@ public class FinancesPanelCheck {
     /** The four doors open the pages they name; each standing order's chip opens its card beside the panel, or under the chips laid wide, and closes it. */
     static void doorsAndOrders() throws Exception {
         String[][] doors = {{"Borrow at home", "Borrow › At home"}, {"Borrow abroad", "Borrow › Abroad"}, {"Buy back", "The book"}, {"The city's fund", "The city's fund"}};
-        String[][] orders = {{"rollover", "ROLLING WHAT FALLS DUE"}, {"cap", "THE HIGHEST YIELD IT WILL TAKE"}, {"rescue", "WHEN THE BANK FAILS"}};
+        String[][] orders = {{"rollover", "DEBT ROLLOVER"}, {"cap", "ROLLOVER YIELD LIMIT"}, {"rescue", "BANK RESOLUTION"}};
         for (boolean wide : new boolean[] {false, true}) {
             String form = wide ? "laid wide" : "in the panel";
             b.closeStanding();
@@ -995,11 +995,11 @@ public class FinancesPanelCheck {
             check("the hub has the three standing orders as chips, " + form, chips.size() == 3 && chips.get(0)[0].equals("rollover") && chips.get(1)[0].equals("cap") && chips.get(2)[0].equals("rescue"),
                     chips.stream().map(c -> c[0] + "=" + c[1]).toList().toString());
             check("...the rollover's chip says its setting in words", chips.size() == 3 && chips.get(0)[1].contains(switch (g.getRolloverMode()) {
-                case MANUAL -> "Rollover · By hand";
+                case MANUAL -> "Rollover · Manual";
                 case SAME_STRUCTURE -> Rollover.LIKE_FOR_LIKE;
                 case TWELVE_MONTH_BILL -> "month bills";
             }), chips.isEmpty() ? "" : chips.get(0)[1]);
-            check("...the rescue's chip says its setting in words", chips.size() == 3 && chips.get(2)[1].contains(g.canResolveBank() ? "failed" : g.getRescueMode() == TreasuryFund.RescueMode.AUTOMATIC ? "Automatic" : "Wait for my button"),
+            check("...the rescue's chip says its setting in words", chips.size() == 3 && chips.get(2)[1].contains(g.canResolveBank() ? "failed" : g.getRescueMode() == TreasuryFund.RescueMode.AUTOMATIC ? "Automatic" : "Manual"),
                     chips.isEmpty() ? "" : chips.get(2)[1]);
             for (String[] order : orders) check("no card of " + order[1] + " stands on the hub until its chip is pressed, " + form, !b.says(order[1]) && b.docked() == null);
             for (String[] order : orders) {
@@ -1023,8 +1023,8 @@ public class FinancesPanelCheck {
             // One at a time: another chip's press takes the card's place.
             b.pressStanding("rollover");
             b.pressStanding("rescue");
-            check("a second chip takes the first one's place, " + form, wide ? b.says("WHEN THE BANK FAILS") && !b.says("ROLLING WHAT FALLS DUE")
-                    : b.dockedCards() == 1 && b.dockSays("WHEN THE BANK FAILS") && !b.dockSays("ROLLING WHAT FALLS DUE"));
+            check("a second chip takes the first one's place, " + form, wide ? b.says("BANK RESOLUTION") && !b.says("DEBT ROLLOVER")
+                    : b.dockedCards() == 1 && b.dockSays("BANK RESOLUTION") && !b.dockSays("DEBT ROLLOVER"));
             if (!wide) {
                 on("finances-the-position-overview", false);
                 // UX22: the position docks a card of its own (the ten-year rate taken apart), so what a page that is not the hub must not do is keep the hub's.
@@ -1045,7 +1045,7 @@ public class FinancesPanelCheck {
     static final String DEBT_SERVICE_CARD = FinancesBench.POSITION_CARDS.get(0);
 
     /** The title the page used to say on its Your rate tab for the market's path: it is the central bank's page now. */
-    static final String MARKET_PATH = "WHAT THE MARKET EXPECTS THE DIAL TO DO";
+    static final String MARKET_PATH = "EXPECTED POLICY RATE";
 
     /** Whether a card's top stands in the page's own window: under its top and over its foot. */
     static boolean inView(String card) throws Exception {
@@ -1097,9 +1097,9 @@ public class FinancesPanelCheck {
 
             on("finances-the-position-overview", wide);
             check("what the market expects the dial to do is not on the page, nor docked beside it" + form, !b.says(MARKET_PATH) && !b.dockSays(MARKET_PATH));
-            if (wide) check("laid wide it docks nothing, and the ten-year rate taken apart stands in the page's own column", b.docked() == null && b.dockedCards() == 0 && b.says("THE 10-YEAR RATE, TAKEN APART"));
+            if (wide) check("laid wide it docks nothing, and the ten-year rate taken apart stands in the page's own column", b.docked() == null && b.dockedCards() == 0 && b.says("10-YEAR RATE COMPONENTS"));
             else check("in the panel the ten-year rate taken apart is docked beside it", FinancesBench.POSITION_DOCK.equals(b.docked()) && b.dockedCards() == 1
-                    && b.dockSays("THE 10-YEAR RATE, TAKEN APART"), String.valueOf(b.docked()));
+                    && b.dockSays("10-YEAR RATE COMPONENTS"), String.valueOf(b.docked()));
             fits("the position" + form);
         }
     }
@@ -1165,10 +1165,10 @@ public class FinancesPanelCheck {
             b.pressLineCard(line);
             check("a card pressed opens its line's ticket" + form, b.ticketLine() == line && b.ticketShown());
             check("...on the book's one page, as it stood" + form, b.at().equals(at) && Math.abs(b.scrolled() - placed) < .02, b.at() + " at " + b.scrolled() + " from " + placed);
-            if (wide) check("laid wide the ticket stands in the page's own column, and docks nothing", b.docked() == null && b.dockedCards() == 0 && b.says(title + " · CLOSE IT"),
+            if (wide) check("laid wide the ticket stands in the page's own column, and docks nothing", b.docked() == null && b.dockedCards() == 0 && b.says(title + " · BUY BACK"),
                     String.valueOf(b.docked()));
             else check("in the panel the ticket is docked beside it: " + FinancesBench.BOOK_DOCK, FinancesBench.BOOK_DOCK.equals(b.docked()) && b.dockedCards() == 1
-                    && b.dockSays(title + " · CLOSE IT") && !b.says(" · CLOSE IT"), b.docked() + ", " + b.dockedCards() + " cards");
+                    && b.dockSays(title + " · BUY BACK") && !b.says(" · BUY BACK"), b.docked() + ", " + b.dockedCards() + " cards");
             fits("the book with its ticket open" + form);
             long lit = b.lineCards().stream().filter(FinancesBench.LineCard::on).count();
             check("...and its card is the one lit" + form, lit == 1 && b.lineCards().stream().filter(FinancesBench.LineCard::on).allMatch(c -> c.debt() == line), lit + " lit");
@@ -1182,7 +1182,7 @@ public class FinancesPanelCheck {
                     && b.ticketPart("fig:carried").equals(Money.money(l.carried())), b.ticketPart("fig:face") + " / " + b.ticketPart("fig:worth") + " / " + b.ticketPart("fig:carried"));
             check("the ticket's fair is the quote's gain at fair" + form, b.gain(q.gainAtFair(), q.gainAtFairShare()).equals(b.ticketPart("fair")), b.ticketPart("fair") + " against " + b.gain(q.gainAtFair(), q.gainAtFairShare()));
             check("...and the holders' asks are its gain at what they ask" + form, b.gain(q.gainOnCarrying(), q.gainOnCarryingShare()).equals(b.ticketPart("asks")), b.ticketPart("asks") + " against " + b.gain(q.gainOnCarrying(), q.gainOnCarryingShare()));
-            check("...side by side on one ticket, fair first" + form, b.ticketSays("At fair") && b.ticketSays("At the holders' asks"));
+            check("...side by side on one ticket, fair first" + form, b.ticketSays("At fair value") && b.ticketSays("At accepted prices"));
             check("...and says what each holder is paid" + form, (q.bankFace() <= 0 || b.ticketSays(b.money(q.bankPaid()))) && (q.householdFace() <= 0 || b.ticketSays(b.money(q.householdPaid())))
                     && (q.firmFace() <= 0 || b.ticketSays(b.money(q.firmPaid()))) && (q.worldFace() <= 0 || b.ticketSays(b.money(q.worldPaid()))));
             check("...and the price, " + b.money(q.paid()) + form, b.ticketSays(b.money(q.paid())));
