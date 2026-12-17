@@ -6,6 +6,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
@@ -202,7 +203,7 @@ final class OpeningPolicies {
 
     /* ----- the words ----- */
 
-    /** The line under a question, read of the dials' values through their own readings and their `of` words; a question whose dials are all at nothing says so. */
+    /** What a question says of the values given its dials (a choice's, for its button's tooltip), read through the dials' own readings and their `of` words; a question whose dials are all at nothing says so. */
     static String line(Question q, ToDoubleFunction<String> value) {
         boolean none = true;
         for (String key : q.keys()) none &= !on(key, value);
@@ -232,23 +233,23 @@ final class OpeningPolicies {
         return on(key, value) ? "Workers pay " + says(key, value) + "." : "Workers pay nothing.";
     }
 
-    /** The line under the title: whose promises these are, and where they can be changed. */
-    private static String lead(String city) {
-        return "What will " + city + " promise its people? You can change this later in Policy › " + PolicyScreen.PROMISES + ".";
+    /** The line under the title: where these can be changed later (GLB1-B, Jerus 2026-12-17: "small text below buttons is basically banned" - the city's name question went). */
+    private static String lead() {
+        return "Change these later in Policy › " + PolicyScreen.PROMISES + ".";
     }
 
     /* ----- the panels ----- */
 
     /**
-     * Step 2's panel: the lead, the three questions each with its three buttons and its line, what comes off every wage, and the link that opens
+     * Step 2's panel: the lead, the three questions each with its three buttons (what a choice sets is its button's tooltip), what comes off every wage, and the link that opens
      * or closes Fine-tune. Drawn of plain nodes at PANEL_INNER wide; any choice calls changed, and the founding page redraws whole.
      */
-    Node policies(String city, Runnable changed, Runnable fineTune, boolean fineOpen) {
+    Node policies(Runnable changed, Runnable fineTune, boolean fineOpen) {
         VBox page = new VBox(14);
         page.setPrefWidth(PANEL_INNER);
         page.setMinWidth(PANEL_INNER);
         page.setMaxWidth(PANEL_INNER);
-        Label lead = words(lead(city), Palette.SIZE_BODY, Palette.TEXT_LABEL);
+        Label lead = words(lead(), Palette.SIZE_BODY, Palette.TEXT_LABEL);
         page.getChildren().add(lead);
         for (Question q : QUESTIONS) page.getChildren().add(question(q, changed));
         page.getChildren().add(wage());
@@ -259,7 +260,10 @@ final class OpeningPolicies {
         return page;
     }
 
-    /** One question: its caption, its three joined buttons (the chosen one in the accent; none when the dials were fine-tuned) and its line in muted words. */
+    /**
+     * One question: its caption and its three joined buttons (the chosen one in the accent; none when the dials were fine-tuned). No line under
+     * them (GLB1-B, Jerus 2026-12-17: "small text below buttons is basically banned"): what a choice sets is line() of its own values, its button's tooltip.
+     */
     private Node question(Question q, Runnable changed) {
         Choice chosen = chosen(q);
         HBox buttons = new HBox(0);
@@ -270,10 +274,11 @@ final class OpeningPolicies {
             Choice c = all[i];
             Button b = choiceButton(c.label, c == chosen, i, all.length);
             b.setOnAction(e -> { choose(q, c); changed.run(); });
+            double[] preset = q.values().get(c);
+            b.setTooltip(new Tooltip(line(q, key -> preset[q.keys().indexOf(key)])));
             buttons.getChildren().add(b);
         }
-        Label line = words(line(q, this::value), Palette.SIZE_LABEL, Palette.TEXT_MUTED);
-        return new VBox(5, caption(q.name()), buttons, line);
+        return new VBox(5, caption(q.name()), buttons);
     }
 
     /** One of a question's joined buttons, as the founding page's chips are: the chosen one filled in the accent, the ends rounded. */
@@ -293,7 +298,7 @@ final class OpeningPolicies {
         return b;
     }
 
-    /** What comes off every wage: the figure and the wage tax within it, and a line on who pays the rest. */
+    /** What comes off every wage: the figure and the wage tax within it; who pays the rest is the box's tooltip (GLB1-B, Jerus: "small text below buttons is basically banned"). */
     private Node wage() {
         Label figure = new Label(Money.pct2(offEveryWage()));
         figure.setStyle(Palette.figure(Palette.SIZE_LEAD, Palette.TEXT_HEAD));
@@ -301,10 +306,10 @@ final class OpeningPolicies {
         tax.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_LABEL));
         HBox figures = new HBox(10, figure, tax);
         figures.setAlignment(Pos.BASELINE_LEFT);
-        Label says = words("The treasury pays whatever the premiums do not cover.", Palette.SIZE_LABEL, Palette.TEXT_MUTED);
-        VBox box = new VBox(4, caption("Off every wage"), figures, says);
+        VBox box = new VBox(4, caption("Off every wage"), figures);
         box.setStyle("-fx-padding: 10 14 10 14; -fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 8;"
                 + " -fx-border-color: " + Palette.EDGE + "; -fx-border-radius: 8;");
+        Tooltip.install(box, new Tooltip("The treasury pays whatever the premiums do not cover."));
         return box;
     }
 
@@ -323,8 +328,8 @@ final class OpeningPolicies {
                     .current(founding(d.key()))
                     .showing(value(d.key()))
                     .stages(v -> { set(d.key(), v); changed.run(); })
-                    // No city yet, so no "it is": its founding value read as a wrong one beside the slider (desk-chat, GLB1-B).
-                    .saysItIs(false)
+                    // No line under the slider at all (GLB1-B, Jerus 2026-12-17: "small text below buttons is basically banned"; no "it is" before it, desk-chat).
+                    .endsLine(false)
                     .wide(PANEL_INNER);
             Label name = new Label(d.name());
             name.setStyle(Palette.strong(Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD));

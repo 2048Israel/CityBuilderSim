@@ -139,7 +139,9 @@ public final class FoundingScreen {
 
     /* ------------------------------------------------ what a keystroke refreshes */
 
-    private Label currencyLine, whyNot, boundsLine, goldLine;
+    private Label currencyLine, whyNot;
+    /** The custom amounts' bounds and the gold box's words, tooltips written in the money being chosen (GLB1-B: no small line under a control). */
+    private Tooltip boundsTip, goldTip;
     private Button primary, backButton, beforeChip, afterChip;
     /** The preset cards' figures and tips, written in the money being chosen: refresh() rewrites them on a keystroke, which redraws nothing. */
     private final java.util.Map<Founding.Preset, Label> cardFigures = new java.util.EnumMap<>(Founding.Preset.class);
@@ -302,7 +304,8 @@ public final class FoundingScreen {
         // This page's controls are new; the ones the last page left for refresh() to write are gone.
         cardFigures.clear();
         cardTips.clear();
-        currencyLine = boundsLine = goldLine = whyNot = null;
+        currencyLine = whyNot = null;
+        boundsTip = goldTip = null;
         beforeChip = afterChip = null;
         primary = backButton = null;
         spotBox = null;
@@ -494,7 +497,7 @@ public final class FoundingScreen {
             draw();
         };
         return panelOf(PANEL_W, head("Starting policies", "2 of 2"),
-                ui.openingPolicies.policies(cityName, this::draw, this::toggleFineTune, fineOpen),
+                ui.openingPolicies.policies(this::draw, this::toggleFineTune, fineOpen),
                 foot(toStepOne, "Start the city", this::start));
     }
 
@@ -870,9 +873,13 @@ public final class FoundingScreen {
         double wide = OpeningPolicies.PANEL_INNER;
         currencyLine = new Label("");
         currencyLine.setStyle(Palette.words(Palette.SIZE_SECTION - 1, Palette.TEXT_MUTED));
-        Tooltip.install(currencyLine, new Tooltip(ownCurrency
-                ? String.format("A name, a code of exactly %d letters A to Z - %s is the world's money,"
-                        + " not the city's - and the sign it is written with.", Currency.CODE_LENGTH, Currency.FOREIGN_CODE)
+        // The paragraph that stood under the typed money's fields is this tooltip (GLB1-B, Jerus 2026-12-17: "small text below buttons is basically banned").
+        Tooltip.install(currencyLine, wrapped(ownCurrency
+                ? String.format("A name, a code of exactly %d letters A to Z - %s is the world's money, not the city's - "
+                        + "and a sign of up to %d characters, typed or picked, written before the figure or after it. "
+                        + "Its plural adds an s, unless it ends in one. Wherever a US dollar is beside it, a sign "
+                        + "that other moneys use too carries the money's initial; one that is nobody else's stands alone.",
+                        Currency.CODE_LENGTH, Currency.FOREIGN_CODE, Currency.MAX_SIGN_LENGTH)
                 : "Named after the city: its first three letters are the code, and its initial and $"
                         + " mark it wherever a US dollar is beside it."));
         Hyperlink own = new Hyperlink(ownCurrency ? "name it after the city" : "name it yourself");
@@ -917,25 +924,21 @@ public final class FoundingScreen {
             offered.setPrefWrapLength(wide);
             for (String s : SignFont.offered()) offered.getChildren().add(signChip(s, sign));
             block.getChildren().addAll(signRow, offered);
-
-            Label note = new Label(String.format(
-                    "A name, a code of exactly %d letters A to Z - %s is the world's money, not the city's - "
-                    + "and a sign of up to %d characters, typed or picked, written before the figure or after it. "
-                    + "Its plural adds an s, unless it ends in one. Wherever a US dollar is beside it, a sign "
-                    + "that other moneys use too carries the money's initial; one that is nobody else's stands alone.",
-                    Currency.CODE_LENGTH, Currency.FOREIGN_CODE, Currency.MAX_SIGN_LENGTH));
-            note.setWrapText(true);
-            note.setMaxWidth(wide);
-            note.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-            block.getChildren().add(note);
         }
         return block;
     }
 
+    /** A tooltip for words longer than a line: wrapped at the width the card's tooltip is (GLB1-B: what a small line under a control said is one of these). */
+    private static Tooltip wrapped(String words) {
+        Tooltip tip = new Tooltip(words);
+        tip.setWrapText(true);
+        tip.setMaxWidth(460);
+        return tip;
+    }
 
-    /** Your own amounts (Custom): its link, and under it, once chosen, the two fields in millions and the bounds the model sets them. */
+
+    /** Your own amounts (Custom): its link, and under it, once chosen, the two fields in millions, the bounds the model sets them their tooltip. */
     private VBox amountsBlock() {
-        double wide = OpeningPolicies.PANEL_INNER;
         Hyperlink custom = new Hyperlink("Set your own amounts");
         custom.setStyle(Palette.words(Palette.SIZE_SECTION - 1, Palette.ACCENT) + " -fx-padding: 0;");
         custom.setOnAction(e -> { preset = Founding.Preset.CUSTOM; draw(); });
@@ -958,33 +961,27 @@ public final class FoundingScreen {
             cashRow.setAlignment(Pos.CENTER_LEFT);
             HBox usdRow = new HBox(Palette.GAP, usd, inUsd);
             usdRow.setAlignment(Pos.CENTER_LEFT);
-            Label bounds = new Label(boundsWords());
-            boundsLine = bounds;
-            bounds.setWrapText(true);
-            bounds.setMinHeight(Region.USE_PREF_SIZE);
-            bounds.setMaxWidth(wide);
-            bounds.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-            block.getChildren().addAll(cashRow, usdRow, bounds);
+            // The bounds that stood under the fields are both fields' tooltip, written again as the money is typed (refresh()).
+            boundsTip = wrapped(boundsWords());
+            cash.setTooltip(boundsTip);
+            usd.setTooltip(boundsTip);
+            block.getChildren().addAll(cashRow, usdRow);
         }
         return block;
     }
 
-    /** The "start on gold" box beside the money (FB14), its line the founding's own figure (Founding.goldUsd()). */
+    /** The "start on gold" box beside the money (FB14), its words the founding's own figure (Founding.goldUsd()) in the box's tooltip. */
     private VBox goldBlock() {
         CheckBox onGold = new CheckBox("Start on gold");
         onGold.setSelected(startOnGold);
         onGold.setStyle(Palette.words(Palette.SIZE_SECTION - 1, Palette.TEXT));
         onGold.setOnAction(e -> { startOnGold = onGold.isSelected(); refresh(); });
-        Label goldWords = new Label(goldWords());
-        goldLine = goldWords;
-        goldWords.setWrapText(true);
-        goldWords.setMinHeight(Region.USE_PREF_SIZE);
-        goldWords.setMaxWidth(OpeningPolicies.PANEL_INNER);
-        goldWords.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-        return new VBox(6, onGold, goldWords);
+        goldTip = wrapped(goldWords());
+        onGold.setTooltip(goldTip);
+        return new VBox(6, onGold);
     }
 
-    /** The world: the two chips, Earth | Generated, the seed and its dice, and where the Earth's data is not here, why. */
+    /** The world: the two chips, Earth | Generated, and the seed and its dice; where the Earth's data is not here, why is the Earth chip's tooltip. */
     private VBox worldBlock() {
         seedField = new TextField(worldSeed);
         seedField.setPrefWidth(SEED_FIELD);
@@ -1010,24 +1007,9 @@ public final class FoundingScreen {
         Button dice = diceButton("Roll another world", () -> seedField.setText(String.valueOf(Founding.rollWorldSeed())));
         HBox seedRow = new HBox(Palette.GAP, seedField, dice);
         seedRow.setAlignment(Pos.CENTER_LEFT);
-        VBox block = new VBox(8, caption("The world"), kindChips(), seedRow);
-        if (earthData != null && !earthData.here()) {
-            Label why = new Label(earthData.words());
-            why.setWrapText(true);
-            why.setMinHeight(Region.USE_PREF_SIZE);
-            why.setMaxWidth(OpeningPolicies.PANEL_INNER);
-            why.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-            block.getChildren().add(2, why);
-        }
-        if (!earth) {
-            Label seedLine = new Label("The same number makes the same coast, lakes and ore.");
-            seedLine.setWrapText(true);
-            seedLine.setMinHeight(Region.USE_PREF_SIZE);
-            seedLine.setMaxWidth(OpeningPolicies.PANEL_INNER);
-            seedLine.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-            block.getChildren().add(seedLine);
-        }
-        return block;
+        // No line under the chips or the seed (GLB1-B, Jerus 2026-12-17: "small text below buttons is basically banned"): the Earth's data words
+        // that stood there are the Earth chip's tooltip (kindChips()), the seed's the seed field's.
+        return new VBox(8, caption("The world"), kindChips(), seedRow);
     }
 
     /** The two joined chips, Earth | Generated: Earth greyed while its data is being looked for or is not here. */
@@ -1047,7 +1029,7 @@ public final class FoundingScreen {
         return row;
     }
 
-    /** The 1900 founding and the all-fitted one, the page's default (R1d call 2), kept in the founding record. */
+    /** The 1900 founding and the all-fitted one, the page's default (R1d call 2), kept in the founding record; their words are the (i) by the caption. */
     private VBox equipmentBlock() {
         Button historical = kindChip("1900", historicalEquipment, true, true);
         historical.setOnAction(e -> { historicalEquipment = true; draw(); });
@@ -1057,19 +1039,25 @@ public final class FoundingScreen {
         String words = historicalEquipment
                 ? "Start on 1901's wages, with equipment fitted only when it pays. The household basket follows the year."
                 : "Start with today's wages, equipment and recipes. The household basket stays today's.";
-        return new VBox(8, caption("Your city's equipment"), row,
-                infoLine(words, words, false, Palette.SIZE_SECTION - 1, Palette.TEXT_MUTED, OpeningPolicies.PANEL_INNER));
+        // The paragraph under the chips is the (i)'s words alone (GLB1-B, Jerus 2026-12-17: "small text below buttons is basically banned").
+        return new VBox(8, captionWithInfo("Your city's equipment", words), row);
     }
 
-    /** The two path chips, its seed and the words for the path chosen. */
+    /** A section's caption with its (i) after it: the words a small line under the section's controls said. */
+    private static HBox captionWithInfo(String text, String whole) {
+        HBox head = new HBox(Palette.GAP_TIGHT, caption(text), infoButton(whole, false));
+        head.setAlignment(Pos.CENTER_LEFT);
+        return head;
+    }
+
+    /** The two path chips and its seed, and by the caption an (i) with the words for the path chosen. */
     private VBox pathBlock() {
-        double wide = OpeningPolicies.PANEL_INNER;
         Button historical = kindChip("Historical", path == Nations.Path.HISTORICAL, true, true);
         historical.setOnAction(e -> { if (path != Nations.Path.HISTORICAL) { path = Nations.Path.HISTORICAL; draw(); } });
-        historical.setTooltip(new Tooltip(pathWords(Nations.Path.HISTORICAL)[2]));
+        historical.setTooltip(new Tooltip(pathWords(Nations.Path.HISTORICAL)[1]));
         Button random = kindChip("Random", path == Nations.Path.RANDOM, false, true);
         random.setOnAction(e -> { if (path != Nations.Path.RANDOM) { path = Nations.Path.RANDOM; draw(); } });
-        random.setTooltip(new Tooltip(pathWords(Nations.Path.RANDOM)[2]));
+        random.setTooltip(new Tooltip(pathWords(Nations.Path.RANDOM)[1]));
         HBox chips = new HBox(0, historical, random);
         chips.setAlignment(Pos.CENTER_LEFT);
 
@@ -1083,17 +1071,15 @@ public final class FoundingScreen {
         HBox row = new HBox(Palette.GAP, chips, pathSeedField, dice);
         row.setAlignment(Pos.CENTER_LEFT);
 
-        String[] words = pathWords(path);
-        HBox line = infoLine(words[0], words[1], false, Palette.SIZE_SECTION - 1, Palette.TEXT_MUTED, wide);
-        return new VBox(8, caption("The world beyond your city"), row, line);
+        // The words of the path chosen are the (i)'s alone, not a paragraph under the row (GLB1-B, Jerus 2026-12-17: "small text below buttons is basically banned").
+        return new VBox(8, captionWithInfo("The world beyond your city", pathWords(path)[0]), row);
     }
 
     /**
-     * One of the four starts, as a card: its name, its money, and one line on
-     * how hard it is - never on what the money buys (Jerus: "even the screen
-     * shouldnt say what the money could buy"). The figures in full, and an
-     * Insane city's debt, are its tooltip. Standard carries "default". The
-     * four are a grid of two by two (GLB1-B), the one chosen in the accent.
+     * One of the four starts, as a card: its name and its money, and nothing under them (GLB1-B, Jerus 2026-12-17: "small text below buttons is
+     * basically banned"). How hard it is - "Tight. Borrow early." - never what the money buys (Jerus: "even the screen shouldnt say what the
+     * money could buy"), the figures in full, and an Insane city's debt, are its tooltip. Standard carries "default". The four are a grid of
+     * two by two (GLB1-B), the one chosen in the accent.
      */
     private VBox presetCard(Founding.Preset p) {
         boolean on = p == preset;
@@ -1118,18 +1104,7 @@ public final class FoundingScreen {
                 + " -fx-text-fill: " + Palette.TEXT_HEAD + ";");
         figures.setWrapText(true);
 
-        Label line = new Label(switch (p) {
-            case INSANE -> "Nothing. The ground is owed on a " + Founding.INSANE_LAND_YEARS + "-year bond.";
-            case LEAN -> "Tight. Borrow early.";
-            case STANDARD -> "The usual start.";
-            case WEALTHY -> "Plenty to spare.";
-            default -> "";
-        });
-        line.setWrapText(true);
-        line.setMinHeight(Region.USE_PREF_SIZE);
-        line.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
-
-        VBox card = new VBox(4, top, figures, line);
+        VBox card = new VBox(4, top, figures);
         card.setPrefWidth(0);
         card.setMinWidth(0);
         card.setMaxWidth(Double.MAX_VALUE);
@@ -1265,10 +1240,16 @@ public final class FoundingScreen {
         return Currency.using(c, () -> compact(money(p.cash())) + " · " + compact(usd(p.reserveUsd())));
     }
 
-    /** A card's tip: the same figures in full. */
+    /** A card's tip: the same figures in full, and the words that stood under them on the card (Insane's are in its own tip, insaneWords()). */
     private String tipWords(Founding.Preset p) {
         Currency c = chosenMoney();
-        return Currency.using(c, () -> "In the treasury " + money(p.cash()) + ", in the vault " + usd(p.reserveUsd()) + ".");
+        String hard = switch (p) {
+            case LEAN -> " Tight. Borrow early.";
+            case STANDARD -> " The usual start.";
+            case WEALTHY -> " Plenty to spare.";
+            default -> "";
+        };
+        return Currency.using(c, () -> "In the treasury " + money(p.cash()) + ", in the vault " + usd(p.reserveUsd()) + "." + hard);
     }
 
     /**
@@ -1311,24 +1292,21 @@ public final class FoundingScreen {
        THE WORLD BEYOND THE CITY: HISTORICAL OR RANDOM (WN1; spec-nations 7, board 4)
 
        Two joined chips, Historical | Random, the path's seed in its field and
-       the dice that roll another, and under them the words of the path chosen
+       the dice that roll another, and the words of the path chosen, by the caption,
        behind an (i). A click on a chip redraws the page; a keystroke in the
        seed only refreshes, so the caret stays. Chosen once, like the ground.
        ===================================================================== */
 
-    /** The path's three texts: the line under the row, the (i)'s whole words, and the chip's tooltip, which is the whole words' first sentence. */
+    /** The path's two texts: the (i)'s whole words, which carry what the line under the row said (GLB1-B), and the chip's tooltip, the whole words' first sentence. */
     private static String[] pathWords(Nations.Path p) {
-        String line, first, rest;
+        String first, rest;
         // The years are the model's (EP1): the calendar's first, the world file's first and the year its real history ends.
         int start = CityCalendar.EPOCH_YEAR, fileFirst = WorldData.FILE_FIRST_YEAR, last = Nations.HISTORY_LAST_YEAR;
         if (p == Nations.Path.RANDOM) {
-            line = "The same January " + start + ", then a path of its own drawn from the seed. The US dollar's prices follow the US's path.";
             first = "The same world in January " + start + ", then a path of its own, drawn from the seed: booms, slumps,"
                     + " a crisis now and then, at the sizes the real world has had them.";
             rest = "The same seed gives the same world. Chosen once: it can't be changed later.";
         } else {
-            line = "Until " + fileFirst + " the world stands as it did then, at the US's prices of each year; then the real world;"
-                    + " the seed draws its future from " + (last + 1) + ". The US dollar's prices follow the US's path.";
             first = "From January " + start + " the world stands as it did in " + fileFirst + ", at the US's prices of each year;"
                     + " from January " + fileFirst + " it is the real world: each nation's growth, its people, its money and the prices"
                     + " of what it makes, year by year to " + last + ".";
@@ -1336,8 +1314,8 @@ public final class FoundingScreen {
                     + " from the seed. The same seed gives the same world. Chosen once: it can't be changed later.";
         }
         String whole = first + " " + rest + " Where the world's file is here, the nations trade with the city:"
-                + " the path sets what its imports cost and its exports fetch.";
-        return new String[] { line, whole, first };
+                + " the path sets what its imports cost and its exports fetch. The US dollar's prices follow the US's path.";
+        return new String[] { whole, first };
     }
 
     /* =====================================================================
@@ -1356,8 +1334,8 @@ public final class FoundingScreen {
         // ...and every figure written in that money, in the labels the page already holds, so the field being typed in keeps its focus.
         for (java.util.Map.Entry<Founding.Preset, Label> e : cardFigures.entrySet()) e.getValue().setText(cardWords(e.getKey()));
         for (java.util.Map.Entry<Founding.Preset, Tooltip> e : cardTips.entrySet()) e.getValue().setText(tipWords(e.getKey()));
-        if (boundsLine != null) boundsLine.setText(boundsWords());
-        if (goldLine != null) goldLine.setText(goldWords());
+        if (boundsTip != null) boundsTip.setText(boundsWords());
+        if (goldTip != null) goldTip.setText(goldWords());
         if (beforeChip != null && afterChip != null) {
             beforeChip.setText("before: " + signedAs(false).write(SIGN_EXAMPLE));
             afterChip.setText("after: " + signedAs(true).write(SIGN_EXAMPLE));

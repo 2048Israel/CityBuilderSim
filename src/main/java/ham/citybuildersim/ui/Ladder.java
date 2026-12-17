@@ -93,7 +93,7 @@ public final class Ladder {
     private DoubleConsumer stage, apply;
     private boolean offAtCurrent;
     private String itIs;
-    private boolean saysItIs = true;
+    private boolean endsLine = true;
     private boolean greyed;
     private double wide = STATEMENT;
     private double[] markAt = new double[0];
@@ -169,8 +169,8 @@ public final class Ladder {
     /** What "it is" says on the ends line once the dial has moved; the current value by default. */
     public Ladder itIs(String words) { itIs = words; return this; }
 
-    /** Whether the ends line says what the dial is once it has moved; off where there is no "is" yet (the founding page's Fine-tune, GLB1-B). */
-    public Ladder saysItIs(boolean yes) { saysItIs = yes; return this; }
+    /** Whether build() draws the ends line under the slider at all; off for the founding page's Fine-tune, which has only the dial's name, the slider and its reading (GLB1-B, Jerus: "small text below buttons is basically banned"). */
+    public Ladder endsLine(boolean yes) { endsLine = yes; return this; }
 
     /** Drawn but not moveable, and dimmed: a dial with nothing under it, such as a kind of school the city has not built. */
     public Ladder greyed(boolean yes) { greyed = yes; return this; }
@@ -323,13 +323,13 @@ public final class Ladder {
             tick.relocate(BUTTON + GAP + Marks.INSET - 1 + (slider - 2 * Marks.INSET) * (reference - min) / (max - min), 0);
             row.getChildren().add(tick);
         }
-        if (inline && details == null) return Kept.column(0, row);
+        if (inline && (details == null || !endsLine)) return Kept.column(0, row);
 
-        Label ends = Kept.label(reads.apply(min) + " to " + reads.apply(max)
+        Label ends = !endsLine ? null : Kept.label(reads.apply(min) + " to " + reads.apply(max)
                 + "   ·   one step is " + stepReads.apply(step)
-                + (off && saysItIs ? "   ·   it is " + (itIs != null ? itIs : reads.apply(current)) : "")
+                + (off ? "   ·   it is " + (itIs != null ? itIs : reads.apply(current)) : "")
                 + (apply != null ? "   ·   set at once" : ""));
-        ends.setStyle(Palette.words(Palette.SIZE_CAPTION,
+        if (ends != null) ends.setStyle(Palette.words(Palette.SIZE_CAPTION,
                 greyed ? Palette.TEXT_SPENT : off ? Palette.ACCENT : Palette.TEXT_SPENT));
         if (inline) {
             ends.setWrapText(true);
@@ -346,7 +346,7 @@ public final class Ladder {
             lane.setMaxWidth(wide);
             box.getChildren().add(lane);
         }
-        box.getChildren().add(ends);
+        if (ends != null) box.getChildren().add(ends);
         box.setMaxWidth(wide);
         box.setStyle("-fx-padding: 6 0 10 0;");
         Kept.give(box.opacityProperty(), greyed ? .55 : 1);

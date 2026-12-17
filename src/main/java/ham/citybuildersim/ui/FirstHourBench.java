@@ -231,6 +231,11 @@ public final class FirstHourBench {
         act(() -> ((TextField) field("nameField")).setText(words));
     }
 
+    /** The world's seed field's tooltip: what the line that stood under the seed said (GLB1-B, Jerus 2026-12-17: "small text below buttons is basically banned"). */
+    public String seedTip() throws Exception {
+        return read(() -> ((TextField) field("seedField")).getTooltip().getText());
+    }
+
     /* ----- readings: the window ----- */
 
     private <T> T read(Callable<T> c) throws Exception { return FollowBench.fx(c); }

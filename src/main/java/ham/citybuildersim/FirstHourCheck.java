@@ -318,7 +318,8 @@ public class FirstHourCheck {
         // Generated pressed while the quick start still draws (REV-TOUR1 2): what the draws bring back must not land on the generated page.
         check("Generated pressed while the quick start's draws are on the worker: their spot and seed are dropped, the page keeps the seed it showed (the one Found founds)",
                 b.generatedDuringQuickStart());
-        check("the generated world: its chip opens the seed's page, as it did", b.words().contains("The same number makes the same coast, lakes and ore."));
+        check("the generated world: its chip opens the seed's page, as it did - no line under the seed (GLB1-B, Jerus 2026-12-17), its words are the seed field's tooltip",
+                !b.words().contains("The same number makes the same coast, lakes and ore.") && b.seedTip().contains("The same number is the same world"), b.seedTip());
         check("...and Next is lit at once with the typed name, no spot asked for", b.enabled(NEXT_IT));
         quietly(() -> { b.press(NEXT_IT); return null; });
         startAndWait(b);
@@ -438,7 +439,7 @@ public class FirstHourCheck {
             FirstHourBench b = bench(g, false, size);
             toStepTwo(b);
             check(at + ": step 2 is up on the new city", b.foundingStep() == 2 && b.words().contains("Starting policies"), b.words().toString());
-            List<String> now = b.words().stream().filter(w -> !w.startsWith("What will ")).toList(), first = firstWords.stream().filter(w -> !w.startsWith("What will ")).toList();   // the lead names the city
+            List<String> now = b.words(), first = firstWords;   // the lead no longer names the city (GLB1-B), so the words are the same as they stand
             check(at + ": the page is the first city's: the same words", now.equals(first), firstOff(now, first));
             List<String> faults = b.faults();
             check(at + ": ...and it fits", faults.isEmpty(), faults.toString());

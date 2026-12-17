@@ -298,9 +298,10 @@ public final class OpeningBench {
 
     /* ----- Fine-tune's dials ----- */
 
-    /** One dial as the Lever has it, with how the page reads its ends, its step and its value, and where the Ladder stands on it. */
+    /** One dial as the Lever has it, with how the page reads its ends, its step and its value, where the Ladder stands on it, and the slider's own ends and step (no line under it says them, GLB1-B). */
     public record DialView(String key, String name, double min, double max, double step, double current, String readMin, String readMax,
-                           String readStep, String readCurrent, String readShown, double thumb, String tone) { }
+                           String readStep, String readCurrent, String readShown, double thumb, String tone,
+                           double sliderMin, double sliderMax, double sliderStep) { }
 
     /** The dial of this key as the Lever has it at the founding policy, and as Fine-tune draws it. */
     public DialView dialView(String key) throws Exception {
@@ -312,7 +313,8 @@ public final class OpeningBench {
             Label reading = (Label) under(node, n -> n instanceof Label k && k.getPrefWidth() == Ladder.READING);
             String tone = reading.getStyle().contains(Palette.ACCENT) ? "accent" : "plain";
             return new DialView(l.key(), l.name(), l.min(), l.max(), l.step(), l.current(), l.read().apply(l.min()), l.read().apply(l.max()),
-                    l.read().apply(l.step()), l.read().apply(l.current()), reading.getText(), slider.getValue(), tone);
+                    l.read().apply(l.step()), l.read().apply(l.current()), reading.getText(), slider.getValue(), tone,
+                    slider.getMin(), slider.getMax(), slider.getBlockIncrement());
         });
     }
 

@@ -36,8 +36,8 @@ import java.util.concurrent.Callable;
  *      step 2 is Back; Esc with Fine-tune open closes Fine-tune only; Esc and Back on step 1 are the main screen.
  *
  *   2. ITS CONTROLS: the three questions by name with None, Lean and Generous each and None chosen at the start; no sector chip, no Apply and
- *      none of the popup's buttons; Fine-tune's five dials each on its Lever's ends, step and reading (OpeningPolicies.DIALS), the words the
- *      PROMISES page's own card says, and no "it is" on their ends lines.
+ *      none of the popup's buttons; Fine-tune's five dials each on its Lever's ends and step as the slider itself has them and its reading (OpeningPolicies.DIALS), the words the
+ *      PROMISES page's own card says, and no ends line drawn under a dial (GLB1-B, Jerus 2026-12-17: "small text below buttons is basically banned").
  *
  *   3. EACH CHOICE SETS ITS DIALS, against Jerus's table typed here (2026-12-14: "Just go with lean is they pay pension 4% and they get 60% and
  *      generous is they pay 1% and get 95%. And ei is lean 1.6% get 75% and generous is pay 0% and get 90% and food lean is 25% generous is
@@ -258,6 +258,12 @@ public final class OpeningPoliciesCheck {
                     b.options(q.name()) + " chosen " + b.chosen(q.name()));
         }
         check("nothing is staged and \"Off every wage\" is the founding policy's " + OpeningBench.foundingShare(), b.promises().isEmpty() && OpeningBench.foundingShare().equals(b.offEveryWage()), b.offEveryWage());
+        // GLB1-B (Jerus 2026-12-17: "small text below buttons is basically banned"): the lead is the one line, and what a line under a row or under the figure said is its tooltip.
+        List<String> said = b.words();
+        check("step 2 draws one lead, \"Change these later in Policy\", and no line under a question's buttons or under \"Off every wage\": " + said,
+                said.stream().filter(w -> w.startsWith("Change these later in Policy")).count() == 1 && said.stream().noneMatch(w -> w.startsWith("What will ")
+                        || w.equals("No public pension.") || w.equals("No EI.") || w.equals("No food assistance.") || w.startsWith("Workers pay ")
+                        || w.equals("The treasury pays whatever the premiums do not cover.")), said.toString());
         List<String> buttons = b.buttons();
         boolean sectorChip = false;
         for (Sector s : g.getSectors().all()) sectorChip |= b.hasButton(s.label());
@@ -274,21 +280,24 @@ public final class OpeningPoliciesCheck {
             Dial d = DIALS.get(i);
             OpeningBench.DialView v = b.dialView(d.key());
             List<String> w = b.dial(d.key());
+            // The ends line the Policy page draws under the same dial (checked at the card below): Fine-tune draws none (GLB1-B, Jerus 2026-12-17).
             ends[i] = v.readMin() + " to " + v.readMax() + "   ·   one step is " + v.readStep();
-            String line = ends[i];
-            check(d.key() + ": named \"" + OpeningBench.dialName(d.key()) + "\", its ends line is the Lever's: " + line,
-                    w.get(0).equals(OpeningBench.dialName(d.key())) && w.stream().anyMatch(x -> x.startsWith(line)) && v.step() == OpeningBench.dialStep(d.key()) && v.min() == 0, w.toString());
+            check(d.key() + ": named \"" + OpeningBench.dialName(d.key()) + "\", its slider runs " + v.readMin() + " to " + v.readMax() + " by " + v.readStep() + " as the Lever has it",
+                    w.get(0).equals(OpeningBench.dialName(d.key())) && v.step() == OpeningBench.dialStep(d.key()) && v.min() == 0
+                            && v.sliderMin() == v.min() && v.sliderMax() == v.max() && v.sliderStep() == v.step(), w.toString() + " " + v);
             check(d.key() + ": it reads " + v.readCurrent() + " with the thumb at " + v.current() + ", nothing staged, nothing in the accent",
                     v.readShown().equals(d.reads(0)) && v.readCurrent().equals(d.reads(0)) && v.thumb() == v.current() && v.current() == 0 && v.tone().equals("plain"), v + " " + w);
-            check(d.key() + ": there is no \"it is\" on its ends line", w.stream().noneMatch(x -> x.contains("it is")), w.toString());
+            check(d.key() + ": no ends line is drawn under it: not its ends and step, no \"one step is\", no \"it is\"",
+                    w.stream().noneMatch(x -> x.contains("one step is") || x.contains("it is") || x.contains(v.readMin() + " to " + v.readMax())), w.toString());
         }
         for (Dial d : DIALS) {
             double step = OpeningBench.dialStep(d.key());
             b.dialStep(d.key(), "+", 1);
             OpeningBench.DialView v = b.dialView(d.key());
             List<String> w = b.dial(d.key());
-            check(d.key() + ": one step on, it reads " + d.reads(step) + " in the accent, still no \"it is\" on its ends line",
-                    v.readShown().equals(d.reads(step)) && Math.abs(v.thumb() - step) < 1e-12 && v.tone().equals("accent") && w.stream().noneMatch(x -> x.contains("it is")), v + " " + w);
+            check(d.key() + ": one step on, it reads " + d.reads(step) + " in the accent, the thumb moved the slider's own step, still no ends line",
+                    v.readShown().equals(d.reads(step)) && Math.abs(v.thumb() - v.sliderStep()) < 1e-12 && Math.abs(v.thumb() - step) < 1e-12 && v.tone().equals("accent")
+                            && w.stream().noneMatch(x -> x.contains("one step is") || x.contains("it is")), v + " " + w);
             b.dialStep(d.key(), "−", 1);
             check(d.key() + ": taken back, it reads " + d.reads(0) + " and nothing is staged", b.dialView(d.key()).readShown().equals(d.reads(0)) && b.promises().isEmpty(), b.promises().toString());
         }
