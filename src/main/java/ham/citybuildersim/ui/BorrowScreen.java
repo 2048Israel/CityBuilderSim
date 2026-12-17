@@ -12,7 +12,9 @@ import ham.citybuildersim.DebtQuote;
 import ham.citybuildersim.ForeignAccounts;
 import ham.citybuildersim.Formats;
 import ham.citybuildersim.Game;
+import ham.citybuildersim.MagnitudeSteps;
 import ham.citybuildersim.MoneyReform;
+import ham.citybuildersim.MoneyText;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.DoubleFunction;
@@ -153,9 +155,9 @@ final class BorrowScreen {
         return amount > 0 ? Currency.marked("", Money.money(amount)) : "";
     }
 
-    /** The ask to the last unit, "D$555,678,901,234". */
+    /** The ask in full in its currency's current unit. */
     private String exact(Borrowing.Ask ask) {
-        String own = Money.write(String.format("%,.0f", Money.toDollars(today(ask, ask.amount()))));
+        String own = MoneyText.write(MoneyText.input(today(ask, ask.amount())));
         return ask.abroad() ? Currency.marked(FinancesScreen.markOf(ask.money()), own) : own;
     }
 
@@ -445,7 +447,7 @@ final class BorrowScreen {
                 g.hasTreasuryMonth() ? "banked " + Money.signed(g.getTreasuryChange(), false) + " last month" : "no month closed yet",
                 false, null, null), 0, 0);
         grid.add(cell("OWED", Money.money(now.debtBefore()), Palette.TEXT_HEAD,
-                now.debtBefore() < Money.NOTHING ? "nothing owed" : OWED + (now.measured() ? ", " + FinancesScreen.pc1(now.ratioBefore()) + " of a year's output" : ", no output to compare"),
+                now.debtBefore() <= 0 ? "nothing owed" : OWED + (now.measured() ? ", " + FinancesScreen.pc1(now.ratioBefore()) + " of a year's output" : ", no output to compare"),
                 true, "The book: every piece of paper, and what each would cost to retire", () -> fin.open("The book", null, null)), 1, 0);
         grid.add(cell("YOUR RATE", pct2(now.rateBefore()), ledger.atCeiling() ? Palette.BAD : Palette.TEXT_HEAD,
                 "rated " + now.ratingBefore() + "\nfloor " + pct2(ledger.floorRate()),
@@ -524,7 +526,7 @@ final class BorrowScreen {
 
     /** One unit of the amount's leading digit, never under a lot (MagnitudeSteps): what − and + move it by. */
     private double leadStep(Borrowing.Ask ask) {
-        return ham.citybuildersim.MagnitudeSteps.of(base().amount(), Borrowing.lot(ui.game, ask))[0];
+        return MagnitudeSteps.debtLot(base().amount(), ui.game, ask)[0];
     }
 
     private Node stepButton(String svg, String words, Runnable go) {
@@ -1034,7 +1036,7 @@ final class BorrowScreen {
     private Node steps(Borrowing.Ask ask) {
         int drawn = ui.game.moneyEpoch();   // the steps are this draw's money (REV-CUR1 delta 4)
         double base = base().amount();
-        double[] by = ham.citybuildersim.MagnitudeSteps.of(base, Borrowing.lot(ui.game, ask));
+        double[] by = MagnitudeSteps.debtLot(base, ui.game, ask);
         FlowPane steps = Kept.flow(6, 6);
         if (base > 0) {
             steps.getChildren().add(Kept.scope("÷10", () -> stepChip("÷10", () -> scale(.1), false)));

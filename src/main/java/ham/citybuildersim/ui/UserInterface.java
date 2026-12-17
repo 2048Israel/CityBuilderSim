@@ -198,8 +198,16 @@ public class UserInterface extends Application {
     UserInterface(Game game, boolean launched) {
         this.game = game;
         this.launched = launched;
-        if (game != null) Currency.use(game.getCurrency());   // FM1: the static formatters write this city's sign
-        if (game != null) draftUnits = unitsOf(game);   // (REV-CUR1 13) the units the first draft is typed in
+        if (game != null) {
+            bindMoney();
+            draftUnits = unitsOf(game);   // (REV-CUR1 13) the units the first draft is typed in
+        }
+    }
+
+    /** The window's static renderers use this city's sign and denomination. */
+    private void bindMoney() {
+        Currency.use(game.getCurrency());
+        Money.use(game.getDenomination());
     }
 
     /**
@@ -614,7 +622,7 @@ public class UserInterface extends Application {
     public void start(Stage primaryStage) {
         this.stage = primaryStage;
         if (game == null) game = new Game();
-        Currency.use(game.getCurrency());   // FM1: the window writes the money of the city it shows
+        bindMoney();
 
         // IBM Plex, before anything is styled (0.7.21): every style built from
         // here on reads the families it loaded. See Fonts.
@@ -2590,7 +2598,7 @@ public class UserInterface extends Application {
         ForeignAccounts fx = game.getForeignAccounts();
         double rate = game.getMoneyReform().shownLocalPerUsd(fx.getRate());
         String here = game.getCurrency().symbol();
-        String perDollar = game.getCurrency().write(rate < .1 ? fxRate(rate) : String.format("%,.2f", rate));
+        String perDollar = MoneyText.localRate(rate, game.getCurrency());
         out.add(new Headline("POLICY RATE · " + here, Palette.MONEY, pct2(market.getPolicyRate()), Palette.TEXT_HEAD,
                 words(perDollar + " per " + Currency.FOREIGN_SYMBOL, perDollar + "/" + Currency.FOREIGN_SYMBOL),
                 rateColour(fx),
@@ -2783,13 +2791,13 @@ public class UserInterface extends Application {
                         + " outside it, priced as the central bank's window money.")
                 : bankFailed ? String.format("%nThe bank has failed: it may lend nothing until it is"
                         + " recapitalised or earns its way back.") : "",
-                Currency.FOREIGN_SYMBOL, city.write(rate < .1 ? fxRate(rate) : String.format("%,.2f", rate)),
+                Currency.FOREIGN_SYMBOL, MoneyText.localRate(rate, city),
                 oneLocal >= 1
-                        ? city.write("1") + " = " + Currency.FOREIGN_SYMBOL + String.format("%,.2f", oneLocal)
+                        ? MoneyText.dollars(1, city) + " = " + Currency.FOREIGN_SYMBOL + String.format("%,.2f", oneLocal)
                         : oneLocal * 100 >= .01
-                        ? city.write("1") + " = " + Currency.FOREIGN_CENT_SYMBOL + String.format("%.2f", oneLocal * 100)
-                        : Currency.FOREIGN_CENT_SYMBOL + "1 = " + city.write(String.format("%,.0f", 1 / (oneLocal * 100))),
-                city.write(String.format("%.2f", game.getMoneyReform().shownLocalPerUsd(fx.getParity()))),
+                        ? MoneyText.dollars(1, city) + " = " + Currency.FOREIGN_CENT_SYMBOL + String.format("%.2f", oneLocal * 100)
+                        : Currency.FOREIGN_CENT_SYMBOL + "1 = " + MoneyText.localRate(rate / 100, city),
+                MoneyText.localRate(game.getMoneyReform().shownLocalPerUsd(fx.getParity()), city),
                 Math.abs(fx.deviationFromParity()) * 100 < .5 ? "at parity"
                         : String.format("%.0f%% %s than it", Math.abs(fx.deviationFromParity()) * 100,
                                 fx.deviationFromParity() > 0 ? "weaker" : "stronger"));
@@ -4140,7 +4148,7 @@ public class UserInterface extends Application {
     private void loadSlot(int slot) {
 
         game.loadGameSave(slot);
-        Currency.use(game.getCurrency());   // FM1: the loaded city's sign (a failed load leaves the one shown)
+        bindMoney();
 
         String failure = game.getLoadFailure();
         if (failure != null) {
@@ -4299,7 +4307,7 @@ public class UserInterface extends Application {
     void foundCity(Founding choices) {
         boolean intoTour = tourAfterFounding;   // anotherCity() puts the flag back
         game.newGame(choices);
-        Currency.use(game.getCurrency());   // FM1: the founded city's sign
+        bindMoney();
         leaveTheLastCity();
         anotherCity();
         if (intoTour) {
@@ -5361,10 +5369,8 @@ public class UserInterface extends Application {
     private void addChangeLine(VBox section, String label, double change,
                                boolean isMoney, boolean higherIsBetter) {
 
-        // Anything that rounds away to nothing IS nothing. Without this a change
-        // of -0.004 prints as a red "-$0", which reads like a problem rather
-        // than the rounding artefact it is.
-        if (Math.abs(change) < .005) {
+        // Suppress arithmetic noise in counts. Small money changes keep their precision.
+        if (!isMoney && Math.abs(change) < .005) {
             change = 0;
         }
 

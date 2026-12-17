@@ -1,4 +1,4 @@
-# AuctionTally.java - 155 lines · 12 methods · 1 constants · model
+# AuctionTally.java - 158 lines · 12 methods · 1 constants · model
 
 `ham/citybuildersim/AuctionTally.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
@@ -25,7 +25,7 @@
 
 **Uses:** [Auction](Auction.md) (7)
 
-**Used by (6):** [AuctionCheck](AuctionCheck.md), [DebtManager](DebtManager.md), [IssueCapCheck](IssueCapCheck.md), [LongPlaytest](LongPlaytest.md), [MoneyReformCheck](MoneyReformCheck.md), [SaveFileCheck](SaveFileCheck.md)
+**Used by (7):** [AuctionCheck](AuctionCheck.md), [DebtManager](DebtManager.md), [IssueCapCheck](IssueCapCheck.md), [LongPlaytest](LongPlaytest.md), [MoneyReformCheck](MoneyReformCheck.md), [ReformFields](ReformFields.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Constants
 
@@ -50,18 +50,18 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 25 | 131 | **type** `public final class AuctionTally` | The city's auctions counted: how many sales the treasury has booked, what they sold and what they asked, how often the stop sat more than a point over fair, how often the bids fell short, and the sale last booked. |
+| 25 | 134 | **type** `public final class AuctionTally` | The city's auctions counted: how many sales the treasury has booked, what they sold and what they asked, how often the stop sat more than a point over fair, how often the bids fell short, and the sale last booked. |
 | 41 | 2 | **type** `public record Last(Auction.Kind kind, int months, double stop, double tail, double cover, double sold, doub...` | The sale last booked, as the screen shows it. |
 | 56 | 11 | `public void record(Auction.Result r)` | Counts a sale that has been booked. |
-| 72 | 5 | `public void redenominate(double scale)` | The faces counted, in the new unit (REV-CUR1 delta 3, C): left, a later sale added new money to old. |
-| 79 | 1 | `public int auctionSales()` | Sales booked. |
-| 82 | 1 | `public double faceSold()` | The face those sales sold, money. |
-| 85 | 1 | `public double faceAsked()` | The face those sales asked, money: what the city wanted, not what it got. |
-| 88 | 1 | `public int auctionTailsOverPoint()` | Sales whose tail was strictly more than Auction.MAX_TAIL. |
-| 91 | 1 | `public int auctionShortSales()` | Sales whose bids did not reach the issue at the highest yield the city took. |
-| 94 | 1 | `public double largestTail()` | The largest tail any sale cleared at, in yield (.01 is a point); nothing before the first sale. |
-| 97 | 1 | `public Last lastAuction()` | The sale last booked, or null for a city that has booked none. |
-| 100 | 9 | `public void clear()` | Nothing counted: a new game, and a save from before the tally. |
-| 116 | 20 | `public double[] toSave()` | The tally as the save holds it: sales, face sold, face asked, tails over a point, short sales, the largest tail, then the last sale - whether there is one, its kind (the ordinal), months, stop, tail, cover, sold and a... |
-| 138 | 17 | `public void restore(double[] saved)` | ...and back. |
+| 72 | 8 | `public void redenominate(double scale)` | The faces counted, in the new unit (REV-CUR1 delta 3, C): left, a later sale added new money to old. |
+| 82 | 1 | `public int auctionSales()` | Sales booked. |
+| 85 | 1 | `public double faceSold()` | The face those sales sold, money. |
+| 88 | 1 | `public double faceAsked()` | The face those sales asked, money: what the city wanted, not what it got. |
+| 91 | 1 | `public int auctionTailsOverPoint()` | Sales whose tail was strictly more than Auction.MAX_TAIL. |
+| 94 | 1 | `public int auctionShortSales()` | Sales whose bids did not reach the issue at the highest yield the city took. |
+| 97 | 1 | `public double largestTail()` | The largest tail any sale cleared at, in yield (.01 is a point); nothing before the first sale. |
+| 100 | 1 | `public Last lastAuction()` | The sale last booked, or null for a city that has booked none. |
+| 103 | 9 | `public void clear()` | Nothing counted: a new game, and a save from before the tally. |
+| 119 | 20 | `public double[] toSave()` | The tally as the save holds it: sales, face sold, face asked, tails over a point, short sales, the largest tail, then the last sale - whether there is one, its kind (the ordinal), months, stop, tail, cover, sold and a... |
+| 141 | 17 | `public void restore(double[] saved)` | ...and back. |
 

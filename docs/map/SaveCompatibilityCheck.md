@@ -1,4 +1,4 @@
-# SaveCompatibilityCheck.java - 6,664 lines · 214 methods · 2 constants · harnesses
+# SaveCompatibilityCheck.java - 6,689 lines · 214 methods · 2 constants · harnesses
 
 `ham/citybuildersim/SaveCompatibilityCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
@@ -6,7 +6,7 @@
 > WHY: a Gson round trip in today's classes cannot prove that yesterday's keys survive conversion.
 > --capture writes a release's unedited scratch bytes for the publisher.
 
-**Uses:** [GameFiles](GameFiles.md) (340), [Game](Game.md) (335), [SaveWriter](SaveWriter.md) (147), [HistorySave](HistorySave.md) (122), [ReplayCheck](ReplayCheck.md) (96), [DataSave](DataSave.md) (77), [SaveConversions](SaveConversions.md) (60), [SavedTimeline](SavedTimeline.md) (58), [Recording](Recording.md) (46), [SavedHistory](SavedHistory.md) (31), [GameVersion](GameVersion.md) (25), [Notice](Notice.md) (25), [Alerts](Alerts.md) (25), [Currency](Currency.md) (24), [OptionalReads](OptionalReads.md) (22), [CityMap](CityMap.md) (20), [Rollover](Rollover.md) (20), [YearBook](YearBook.md) (18), [SavedGenerations](SavedGenerations.md) (17), [HistoryInstallFailure](HistoryInstallFailure.md) (16), [ReplayCity](ReplayCity.md) (16), [TreasuryFund](TreasuryFund.md) (15), [SaveFileCheck](SaveFileCheck.md) (14), [SaveHeader](SaveHeader.md) (11), [TaxPolicy](TaxPolicy.md) (9), [TempDirs](TempDirs.md) (9), [CallTree](CallTree.md) (9), [ReplayGraphs](ReplayGraphs.md) (8), [Equity](Equity.md) (8), [FundView](FundView.md) (8)... and 23 more
+**Uses:** [GameFiles](GameFiles.md) (340), [Game](Game.md) (335), [SaveWriter](SaveWriter.md) (147), [HistorySave](HistorySave.md) (123), [ReplayCheck](ReplayCheck.md) (96), [DataSave](DataSave.md) (77), [SaveConversions](SaveConversions.md) (60), [SavedTimeline](SavedTimeline.md) (58), [Recording](Recording.md) (46), [SavedHistory](SavedHistory.md) (31), [Notice](Notice.md) (26), [GameVersion](GameVersion.md) (25), [Alerts](Alerts.md) (25), [Currency](Currency.md) (24), [OptionalReads](OptionalReads.md) (22), [CityMap](CityMap.md) (20), [Rollover](Rollover.md) (20), [YearBook](YearBook.md) (18), [SavedGenerations](SavedGenerations.md) (17), [HistoryInstallFailure](HistoryInstallFailure.md) (16), [ReplayCity](ReplayCity.md) (16), [TreasuryFund](TreasuryFund.md) (15), [SaveFileCheck](SaveFileCheck.md) (14), [SaveHeader](SaveHeader.md) (11), [TaxPolicy](TaxPolicy.md) (9), [TempDirs](TempDirs.md) (9), [CallTree](CallTree.md) (9), [ReplayGraphs](ReplayGraphs.md) (8), [Equity](Equity.md) (8), [FundView](FundView.md) (7)... and 23 more
 
 ## Constants
 
@@ -31,7 +31,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 38 | 6627 | **type** `public final class SaveCompatibilityCheck` | Native cities carried across save formats, and failures that must leave a running city alone. |
+| 38 | 6652 | **type** `public final class SaveCompatibilityCheck` | Native cities carried across save formats, and failures that must leave a running city alone. |
 | 46 | 1 | `private SaveCompatibilityCheck()` |  |
 | 48 | 4 | `private static void check(String label, boolean passed)` |  |
 | 53 | 7 | `public static void main(String[] args) throws Exception` |  |
@@ -98,161 +98,161 @@
 | 2473 | 1 | `private static double r19Recorded(double value)` |  |
 | 2475 | 4 | `private static boolean r19Same(double actual, double expected)` |  |
 | 2480 | 27 | `private static void r19MoneyReaders(Game city)` |  |
-| 2508 | 36 | `private static void r19MoneyDisplays(Game city)` |  |
-| 2545 | 8 | `private static void r18CopyFolder(GameFiles source, GameFiles destination) throws IOException` |  |
-| 2555 | 5 | `private static boolean r18OwnRowsAfter(HistorySave actual, HistorySave expected, int after)` | Compare every monthly numeric series that recovery actually made available; absent observations stay absent. |
-| 2562 | 27 | `private static void r18RestoredComponents(String phase, Game actual, JsonObject city, HistorySave history)` | Print components of the unchanged exact-city and complete-series requirements when a restore differs. |
-| 2590 | 24 | `private static boolean r18OwnRows(JsonObject actual, JsonObject expected, List<Integer> axis, List<Integer> ownAxis, int after)` |  |
-| 2616 | 10 | `private static JsonObject r18CityFigures(Game city)` | Optional graph availability cannot change the city's saved figures, buildings, policy or accounts. |
-| 2628 | 64 | `private static void r17ResumeQuit(SaveWriter.Job early) throws Exception` | Reopening the latest whole city is a continuation even when Quit writes at that same month. |
-| 2694 | 7 | `private static List<Path> r17HeadFiles(GameFiles files) throws IOException` | Find the registry files the real writer created, without reconstructing its private key. |
-| 2703 | 6 | `private static SaveWriter.Job r17IndependentPair(GameFiles files, int slot, SaveWriter.Job source)` | Keep each deliberately damaged authority independent of the live A19 seed and the other IO controls. |
-| 2711 | 75 | `private static void r17UnrelatedJournalFailure(SaveWriter.Job early) throws Exception` | A damaged unrelated backup journal is evidence uncertainty, never a reason to reject valid native source bytes. |
-| 2788 | 15 | `private static JsonObject withoutGraphAvailability(com.google.gson.JsonElement city, Notice.SaveContext context)` | Only the separately asserted backup availability notice for this exact source can change. |
-| 2805 | 42 | `private static void r17UnreadableSourceHead(SaveWriter.Job early) throws Exception` | A source registry is optional evidence, even when its exact existing file cannot be read by the OS. |
-| 2849 | 37 | `private static void r17RootLockObstruction(SaveWriter.Job early) throws Exception` | Save storage needs the writable save folder, even if an obsolete root-level lock path is unusable. |
-| 2888 | 31 | `private static void r17AfterCitySwap(Game a, GameFiles files) throws Exception` | Reuse the live A20: a second same-month publication has new physical bytes and a genuinely pending head. |
-| 2921 | 173 | `private static void r17PendingRestore(GameFiles pubSource) throws Exception` | The first A20 publication has one exclusive full history; restore its real backup members in a managed clone. |
-| 3095 | 5 | `private static boolean r17ExactHeads(Map<Path, String> expected) throws IOException` |  |
-| 3101 | 8 | `private static boolean r17ConservedHeads(Map<Path, String> expected) throws IOException` |  |
-| 3111 | 45 | `private static void r19PendingMetadataCopyFailure(GameFiles source, SaveWriter.Job early, boolean restored) throws Exception` | An actual directory obstruction refuses the optional metadata copy, not the independent native pair. |
-| 3157 | 39 | `private static void r16InterruptedSameMonth(SaveWriter.Job early) throws Exception` |  |
-| 3197 | 36 | `private static void r16ConcurrentWindows(SaveWriter.Job early) throws Exception` |  |
-| 3234 | 4 | `private static boolean r16ForkedAt(String ancestor, int cutoff, DataSave written)` |  |
-| 3239 | 34 | `private static void r16CityOnlyRestore(String kind, GameFiles source, int sourceSlot) throws Exception` |  |
-| 3274 | 15 | `private static boolean r16OwnOrigin(GameFiles files, DataSave city, HistorySave expected) throws Exception` |  |
-| 3290 | 75 | `private static void r16SelectedBackupRotation(SaveWriter.Job early) throws Exception` |  |
-| 3367 | 45 | `private static void r18OptionalGraphsWithoutTemp(GameFiles files, HistorySave own19, byte[] history22, byte[] history21) throws...` | A real OS failure to allocate optional graph pins cannot make an intact native city unloadable. |
-| 3413 | 16 | `private static void r15LegacyInterrupted(SaveWriter.Job source) throws Exception` |  |
-| 3431 | 72 | `private static void convertedFirstCityInterruptedChecks(SaveWriter.Job early, SaveWriter.Job later) throws Exception` | The city can be native while the first converted history replacement is still owed. |
-| 3504 | 33 | `private static void r15UnrelatedAutosaveWarning(SaveWriter.Job source) throws Exception` |  |
-| 3538 | 21 | `private static void r15EarlierLegacyRecording(SaveWriter.Job early, SaveWriter.Job later) throws Exception` |  |
-| 3560 | 56 | `private static void r15NumberedWarning(SaveWriter.Job early, SaveWriter.Job later) throws Exception` |  |
-| 3618 | 6 | `private static boolean r15StandingPair(Game city, Notice.SaveContext context, String exactWords)` | Scoped failure words survive saves until a complete read proves that particular founding and target. |
-| 3625 | 20 | `private static void r15AllEarlier(SaveWriter.Job early, SaveWriter.Job later, SaveWriter.Job fork) throws Exception` |  |
-| 3646 | 8 | `private static Set<String> r15EarlierDigests(Game city) throws Exception` |  |
-| 3655 | 17 | `private static boolean r15GraphLayerMatches(ReplayCity replay, HistorySave expected) throws Exception` |  |
-| 3673 | 6 | `private static String r15Unmarked(Object source)` |  |
-| 3680 | 6 | `private static void r15Legacy(GameFiles files, int slot, SaveWriter.Job source) throws IOException` |  |
-| 3687 | 4 | `private static void r15Write(GameFiles files, int slot, SaveWriter.Job source) throws Exception` |  |
-| 3692 | 7 | `private static boolean r15BytesReachable(GameFiles files, byte[] bytes) throws Exception` |  |
-| 3701 | 9 | `private static void r15Cut(SaveWriter.Job job, String phase) throws Exception` | The existing Job's real file boundaries, with no forged disk outcome or completed report. |
-| 3711 | 1 | **type** `private record R15Successor(Path authority, Path physicalCity, Path recording, SavedTimeline.Loaded loaded)` |  |
-| 3712 | 2 | **type** `private record R15Path(GameFiles files, Game city, int slot, Path recording, Map<String, String> recordingB...` |  |
-| 3716 | 118 | `private static void r15PathMatrix(SaveWriter.Job early, SaveWriter.Job later) throws Exception` | Each cell starts from a real native source namespace, then takes exactly the named player/write path. |
-| 3836 | 46 | `private static void r16MatrixFork(String source, R15Path path, int slot, SaveWriter.Job early, SaveWriter.Job later) throws Exc...` | Prefix proof above is followed by the first real divergent month and a completed player write. |
-| 3883 | 23 | `private static void r15EarlierReplay(R15Path path, int earlierSlot, SaveWriter.Job early, SaveWriter.Job later, boolean legacy)...` |  |
-| 3907 | 9 | `private static Map<String, String> r15OriginHashes(GameFiles files) throws Exception` |  |
-| 3917 | 16 | `private static boolean r15OriginProof(GameFiles files, SaveWriter.Job job, byte[] rawHistory, HistorySave expected) throws Exce...` |  |
-| 3934 | 11 | `private static boolean r15ImmutableBundle(GameFiles files, int slot, byte[] save, byte[] history, byte[] map) throws Exception` |  |
-| 3946 | 71 | `private static R15Path r15Path(String source, String event, SaveWriter.Job early, SaveWriter.Job later) throws Exception` |  |
-| 4019 | 8 | `private static byte[] r15RecordedBytes(byte[] city, byte[] map, int month) throws IOException` | A fixture checkpoint keeps the actual native JSON bytes, rather than reserializing a different witness. |
-| 4028 | 4 | `private static SavedTimeline.Loaded r15RecordedLoaded(Path file, int month) throws IOException` |  |
-| 4034 | 73 | `private static void sameOwnerFutureYearChecks(SaveWriter.Job early) throws Exception` | Native snapshots of one city on either side of January cause the annual partner row to be encountered twice. |
-| 4109 | 45 | `private static void directHistoryAfterPartialChecks(Game seed) throws Exception` | Reloading a history alone cannot certify the city bytes left by a later partial write. |
-| 4156 | 3 | `private static void freshWriterHistoryChecks(String label, byte[] save, byte[] history, byte[] map, SaveWriter.Job clean) throw...` | No load-time state may be needed to protect unsafe destination bytes at the first actual write. |
-| 4161 | 67 | `private static void freshWriterHistoryChecks(String label, byte[] save, byte[] history, byte[] map, SaveWriter.Job clean, GameF...` | Only this explicit source witness permits an inherited origin to remain in its original authority. |
-| 4229 | 13 | **type** `private record OriginWitness(SavedHistory.Reference reference, byte[] bytes)` |  |
-| 4230 | 11 | `boolean covers(SavedTimeline.Origin origin, SaveWriter.Job incoming) throws Exception` _(in SaveCompatibilityCheck.OriginWitness)_ |  |
-| 4243 | 5 | `private static boolean originSourceUnchanged(GameFiles source, Map<Path, byte[]> bytes, Map<Path, String> originals) throws Exc...` |  |
-| 4250 | 46 | `private static boolean freshWriterPair(GameFiles files, SaveWriter.Job submitted, SavedTimeline.Loaded parent, Map<String, Orig...` | Compare the complete payload; independently prove each write/load metadata adjustment. |
-| 4297 | 10 | `private static boolean rawHistoryKept(GameFiles files, int slot, byte[] history) throws Exception` |  |
-| 4308 | 6 | `private static boolean freshOwnPoint(Game city)` |  |
-| 4315 | 1 | `private static Path backupOf(Path path)` |  |
-| 4318 | 4 | `private static boolean exactFile(Path path, byte[] expected)` | A failed backup premise must fail its assertion, not hide every later regression behind a missing-file exception. |
-| 4323 | 5 | `private static boolean backupJsonEquals(Path file, com.google.gson.JsonElement expected)` |  |
-| 4329 | 4 | `private static boolean noBackupBundle(GameFiles files, int slot)` |  |
-| 4334 | 14 | `private static boolean coherentBackupHistory(GameFiles files, int slot, String expectedDigest) throws Exception` |  |
-| 4349 | 3 | `private static boolean hasFutureHistory(Game city)` |  |
-| 4353 | 5 | `private static boolean strictlyOrdered(HistorySave history)` |  |
-| 4359 | 6 | `private static boolean strictlyOrdered(JsonObject history)` |  |
-| 4366 | 4 | `private static boolean autosaveWarning(Game city)` |  |
-| 4372 | 135 | `private static void pairIdentityChecks(Game city, byte[] save, byte[] history) throws Exception` | Pair metadata belongs to each write, including two Jobs given the very same deferred snapshot. |
-| 4508 | 4 | `private static boolean jobPairMatches(SaveWriter.Job job)` |  |
-| 4514 | 48 | `private static void publicHistoryRepairChecks(SaveWriter.Job source) throws Exception` | A public repair drops only its superseded history digest; an accepted conversion still owes its old input. |
-| 4563 | 5 | `private static boolean savedPairTokenMatches(GameFiles files, int slot) throws IOException` |  |
-| 4570 | 43 | `private static void legacyPairControl(String label, byte[] save, byte[] history, byte[] map, boolean failed) throws Exception` | Ownership and proof of a whole write are separate, including in legacy byte shapes. |
-| 4615 | 48 | `private static void numberedPairReopenChecks(Game numberedCity, GameFiles files, String matchedAutosaveWords) throws Exception` | A numbered pair's own mismatch must coexist with the autosave warnings carried in its saved city. |
-| 4665 | 87 | `private static void wholeAutosaveReopenChecks(Game city, GameFiles files) throws Exception` | A whole retry must stay repaired when Quit and Resume run before another monthly autosave. |
-| 4754 | 56 | `private static void replacedBeforeResultDrainChecks(List<byte[]> seed) throws Exception` | A successful queued U/U result cannot certify the externally replaced V/U disk pair. |
-| 4812 | 17 | `private static void interruptedAutosaveChecks(Game city, byte[] save, byte[] history, byte[] map) throws Exception` | Stop the actual Job at its second file boundary, without killing a process or changing a source by hand. |
-| 4830 | 121 | `private static void interruptedAutosaveChecks(String label, Game city, byte[] save, byte[] history, byte[] map, int from) throw...` |  |
-| 4952 | 1 | **type** `private static final class InterruptedAutosave extends Error` |  |
-| 4955 | 22 | `private static void firstAbsentHistoryChecks(Game city) throws Exception` | A first-write history failure cannot promise an older graph or a city backup that never existed. |
-| 4979 | 23 | `private static void reopenMixedAutosave(String label, GameFiles files, int cityMonth, int historyMonth) throws Exception` | Reopen the bytes as they stand; no writer report or extra month may manufacture the warning. |
-| 5003 | 4 | `private static int lastHistoryMonth(JsonObject history)` |  |
-| 5008 | 5 | `private static boolean savedPairWords(String words, int cityMonth, int historyMonth)` |  |
-| 5014 | 3 | `private static boolean noHistoryBackupClaim(String words)` |  |
-| 5019 | 3 | `private static String liveAutosaveWords(Game city)` | Inspect the condition's words without prescribing whether refusal and partial failure share a notice key. |
-| 5023 | 4 | `private static String savedAutosaveWords(GameFiles files, int slot) throws IOException` |  |
-| 5028 | 5 | `private static String autosaveWords(List<Notice> notices)` |  |
-| 5035 | 42 | `private static void refusedAfterPartialAutosave(Game city, GameFiles files, String direction, String warning) throws Exception` | A refusal cannot repair an older partial bundle, nor erase its warning, even when repeated or restored. |
-| 5078 | 5 | `private static boolean busyWithinTwoSeconds(GameFiles.Result result, long elapsed)` |  |
-| 5085 | 56 | `private static void stalledOsWriterCheck() throws Exception` | A non-JVM holder reaches the blocking OS-lock path that OverlappingFileLockException cannot exercise. |
-| 5143 | 53 | `private static void recordingLockChecks(byte[] save, byte[] history, byte[] map) throws Exception` | Recording's real begin/tick/rewind path must not leave a lock file and permanent mutex for every month. |
-| 5197 | 5 | `private static long cachedWriteLocksUnder(Path folder) throws Exception` |  |
-| 5204 | 5 | `private static ConcurrentMap<Path, ReentrantLock> writeLocks() throws Exception` |  |
-| 5210 | 5 | `private static long permanentWriteLockFiles(Path folder) throws IOException` |  |
-| 5217 | 101 | `private static void deferredMapGenerationChecks() throws Exception` | A loaded sidecar belongs to the captured generation, even when land or its source slot changes first. |
-| 5319 | 13 | `private static boolean olderMapRecordsKept(CityMap before, CityMap after, int month)` |  |
-| 5333 | 8 | `private static GameFiles conversionSource(String label, byte[] save, byte[] history, byte[] map) throws IOException` |  |
-| 5342 | 5 | `private static boolean sameSourceBytes(GameFiles files, byte[] save, byte[] history, byte[] map) throws IOException` |  |
-| 5348 | 9 | `private static boolean conversionOriginalsMatch(GameFiles files, int from, byte[] save, byte[] history, byte[] map) throws IOEx...` |  |
-| 5359 | 3 | `private static void withReadOnlySource(GameFiles files, Run action) throws Exception` | Deny actual OS writes only inside this fixture's scratch source, and restore every permission in finally. |
-| 5363 | 51 | `private static void withReadOnlySource(GameFiles files, int slot, Run action) throws Exception` |  |
-| 5415 | 5 | `private static long originalCount(GameFiles files) throws IOException` |  |
-| 5422 | 9 | `private static Map<Path, String> originalHashes(GameFiles files) throws Exception` | Read-only operations must preserve the exact inventory already created by earlier real writes. |
-| 5433 | 6 | `private static long rawOriginalCount(GameFiles files) throws IOException` | Raw source inventory is separate from the forced current-schema interpretations that also end in .original. |
-| 5441 | 3 | `private static boolean nativeOriginalsExact(GameFiles files, Map<Integer, DataSave> sources) throws Exception` | Exact native archive names and hashes, including the accepted prefix and every full converted source. |
-| 5445 | 3 | `private static boolean nativeOriginalsExact(GameFiles files, Map<Path, String> baseline, Map<Integer, DataSave> sources) throws...` |  |
-| 5450 | 31 | `private static boolean nativeOriginalsExact(GameFiles files, Map<Path, String> baseline, Map<Integer, DataSave> sources, Map<In...` | An explicit actual-history witness can discharge only an inherited origin's redundant local-copy duty. |
-| 5483 | 7 | `private static String nativeHistoryHash(HistorySave history) throws Exception` | The complete current-schema bytes, retaining every identifier and every figure. |
-| 5491 | 74 | `private static void nativeFixtures() throws Exception` |  |
-| 5567 | 20 | `private static void legacyIdentityChecks(GameFiles files, Game loaded, byte[] save, byte[] history, String label) throws Exception` | The same unmarked founding gets one identity before any source write, then retains it through Save As. |
-| 5589 | 53 | `private static void initializedNativeRestores(GameFiles files, byte[] save, byte[] history, Game fresh) throws Exception` | Native bytes loaded over a live city must replace its state and validate its actual catalogue. |
-| 5644 | 7 | `private static double floorStock(Game city)` | A floor must change a public capital-flow outcome, rather than merely a private field. |
-| 5652 | 56 | `private static void refuseChangedNativeCatalogue(GameFiles files, byte[] save, byte[] history, Game running) throws Exception` |  |
-| 5709 | 7 | `private static Object[] activeManagers(Game city)` |  |
-| 5717 | 4 | `private static boolean sameManagers(Object[] before, Object[] after)` |  |
-| 5722 | 1 | **type** `private record StackRow(int id, long quantity, long construction, double progress, double materials, double...` |  |
-| 5723 | 12 | `private static JsonObject stackState(Game city)` |  |
-| 5737 | 46 | `private static void missingNativeHistory(GameFiles files, byte[] save, byte[] history, Game fresh) throws Exception` | Old graphs and old rolling GDP must not survive a load whose optional history cannot be read. |
-| 5785 | 130 | `private static void nativeResourceRegressions(byte[] save, byte[] history) throws Exception` | Resource refusal is tested before the large real-payload probe can exhaust the harness heap. |
-| 5917 | 79 | `private static void oldTownRegression() throws Exception` | Frozen native bytes replace thousands of repeated simulation months in this old-age regression. |
-| 5997 | 9 | `private static int r19VolatilityAnchor(Game city)` |  |
-| 6008 | 7 | `private static int r19VolatilityChanges(double[] values, boolean positive)` | Counts actual adjacent observations by the estimators' existing admission rules. |
-| 6017 | 36 | `private static void r19VolatilityClose(Game city) throws Exception` | Observe the existing genuine 6025-to-6026 close; this adds no model month. |
-| 6055 | 31 | `private static void r19VolatilityFailure(GameFiles source) throws Exception` | One failed attempted close on a disposable native copy, with no additional completed month. |
-| 6088 | 43 | `private static void r19FoldedMoneyWindows(HistorySave history, String digest) throws Exception` | Independent calendar controls on the real frozen 6003-row history; no fixture observations are invented. |
-| 6133 | 13 | `private static void foldedCoverageChecks(HistorySave nativeHistory)` | Native folded width, expanded months and a real gap distinguish coverage from physical point count. |
-| 6148 | 64 | `private static void largeHeaderPair(GameFiles files) throws Exception` | Compare the real native header against the old streaming DTO path on identical warmed input. |
-| 6213 | 3 | `private static void inflateFixture(Path archive, Path target) throws IOException` |  |
-| 6217 | 7 | `private static String fileHash(Path path) throws Exception` |  |
-| 6225 | 4 | `private static boolean fixtureArchiveMatches(Path path, JsonObject expected) throws Exception` |  |
-| 6230 | 15 | `private static String historyDigest(HistorySave history) throws Exception` |  |
-| 6247 | 39 | `private static void unreadableOptionalMap(GameFiles files, byte[] save, byte[] history, JsonObject expected, Game running) thro...` | The native city stays loadable when only its optional sidecar has a real OS read failure. |
-| 6288 | 50 | `private static void unreadableNativeHistory(GameFiles source, byte[] save, byte[] history, JsonObject expected) throws Exception` | An unreadable optional history may recover graphs, but no writer may destroy its unpreserved source. |
-| 6340 | 54 | `private static void repairedNativeHistory(byte[] save, byte[] history, JsonObject expected) throws Exception` | A backup repaired before the first write must supersede the damaged history's old protection digest. |
-| 6396 | 104 | `private static void optionalMapWork(GameFiles source, byte[] save, byte[] history, JsonObject expected) throws Exception` | An optional compressed map must not allocate its expanded tail while a city is being restored. |
-| 6501 | 7 | `private static boolean r19MapUnavailableNotice(Game city, Path save)` |  |
-| 6509 | 14 | `private static byte[] compressedMapExpansion(int rawBytes) throws IOException` |  |
-| 6525 | 16 | `private static void withUnreadableFile(Path path, Run action) throws Exception` | Windows byte-range locks deny other read handles; POSIX permissions deny an ordinary user's reads. |
-| 6542 | 4 | `private static void requireReadFailure(Path path) throws IOException` |  |
-| 6547 | 24 | `private static void r19LegacyHistoryResourceBoundary(Game running, GameFiles files, byte[] save, byte[] history) throws Exception` |  |
-| 6572 | 4 | `private static boolean fileReadFails(Path path)` |  |
-| 6577 | 6 | `private static boolean audited(Game city)` |  |
-| 6585 | 10 | `private static JsonObject figures(Game city)` | The game's own outstanding-principal getters supply both capture and load checks. |
-| 6597 | 26 | `private static void capture(Path directory) throws Exception` | The publisher passes a new numeric format directory; every file uses CREATE_NEW. |
-| 6624 | 15 | `private static JsonObject captureCity(Path directory, String age, Game city) throws Exception` |  |
-| 6640 | 3 | `private static byte[] unzip(Path path) throws IOException` |  |
-| 6643 | 3 | `private static void gzip(Path path, byte[] bytes) throws IOException` |  |
-| 6646 | 3 | `private static String hash(byte[] bytes) throws Exception` |  |
-| 6649 | 3 | `private static JsonObject object(byte[] bytes)` |  |
-| 6652 | 1 | `private static byte[] bytes(JsonObject json)` |  |
-| 6653 | 1 | **type** `private interface Action<T>` |  |
-| 6653 | 1 | `T run() throws Exception` _(in SaveCompatibilityCheck.Action)_ |  |
-| 6654 | 6 | `private static<T> T quiet(Action<T> action) throws Exception` |  |
-| 6660 | 1 | **type** `private interface Run` |  |
-| 6660 | 1 | `void run() throws Exception` _(in SaveCompatibilityCheck.Run)_ |  |
-| 6661 | 3 | `private static boolean rejects(Run action) throws Exception` |  |
+| 2508 | 37 | `private static void r19MoneyDisplays(Game city)` |  |
+| 2546 | 8 | `private static void r18CopyFolder(GameFiles source, GameFiles destination) throws IOException` |  |
+| 2556 | 5 | `private static boolean r18OwnRowsAfter(HistorySave actual, HistorySave expected, int after)` | Compare every monthly numeric series that recovery actually made available; absent observations stay absent. |
+| 2563 | 27 | `private static void r18RestoredComponents(String phase, Game actual, JsonObject city, HistorySave history)` | Print components of the unchanged exact-city and complete-series requirements when a restore differs. |
+| 2591 | 24 | `private static boolean r18OwnRows(JsonObject actual, JsonObject expected, List<Integer> axis, List<Integer> ownAxis, int after)` |  |
+| 2617 | 10 | `private static JsonObject r18CityFigures(Game city)` | Optional graph availability cannot change the city's saved figures, buildings, policy or accounts. |
+| 2629 | 64 | `private static void r17ResumeQuit(SaveWriter.Job early) throws Exception` | Reopening the latest whole city is a continuation even when Quit writes at that same month. |
+| 2695 | 7 | `private static List<Path> r17HeadFiles(GameFiles files) throws IOException` | Find the registry files the real writer created, without reconstructing its private key. |
+| 2704 | 6 | `private static SaveWriter.Job r17IndependentPair(GameFiles files, int slot, SaveWriter.Job source)` | Keep each deliberately damaged authority independent of the live A19 seed and the other IO controls. |
+| 2712 | 75 | `private static void r17UnrelatedJournalFailure(SaveWriter.Job early) throws Exception` | A damaged unrelated backup journal is evidence uncertainty, never a reason to reject valid native source bytes. |
+| 2789 | 15 | `private static JsonObject withoutGraphAvailability(com.google.gson.JsonElement city, Notice.SaveContext context)` | Only the separately asserted backup availability notice for this exact source can change. |
+| 2806 | 42 | `private static void r17UnreadableSourceHead(SaveWriter.Job early) throws Exception` | A source registry is optional evidence, even when its exact existing file cannot be read by the OS. |
+| 2850 | 37 | `private static void r17RootLockObstruction(SaveWriter.Job early) throws Exception` | Save storage needs the writable save folder, even if an obsolete root-level lock path is unusable. |
+| 2889 | 31 | `private static void r17AfterCitySwap(Game a, GameFiles files) throws Exception` | Reuse the live A20: a second same-month publication has new physical bytes and a genuinely pending head. |
+| 2922 | 173 | `private static void r17PendingRestore(GameFiles pubSource) throws Exception` | The first A20 publication has one exclusive full history; restore its real backup members in a managed clone. |
+| 3096 | 5 | `private static boolean r17ExactHeads(Map<Path, String> expected) throws IOException` |  |
+| 3102 | 8 | `private static boolean r17ConservedHeads(Map<Path, String> expected) throws IOException` |  |
+| 3112 | 45 | `private static void r19PendingMetadataCopyFailure(GameFiles source, SaveWriter.Job early, boolean restored) throws Exception` | An actual directory obstruction refuses the optional metadata copy, not the independent native pair. |
+| 3158 | 39 | `private static void r16InterruptedSameMonth(SaveWriter.Job early) throws Exception` |  |
+| 3198 | 36 | `private static void r16ConcurrentWindows(SaveWriter.Job early) throws Exception` |  |
+| 3235 | 4 | `private static boolean r16ForkedAt(String ancestor, int cutoff, DataSave written)` |  |
+| 3240 | 34 | `private static void r16CityOnlyRestore(String kind, GameFiles source, int sourceSlot) throws Exception` |  |
+| 3275 | 15 | `private static boolean r16OwnOrigin(GameFiles files, DataSave city, HistorySave expected) throws Exception` |  |
+| 3291 | 75 | `private static void r16SelectedBackupRotation(SaveWriter.Job early) throws Exception` |  |
+| 3368 | 45 | `private static void r18OptionalGraphsWithoutTemp(GameFiles files, HistorySave own19, byte[] history22, byte[] history21) throws...` | A real OS failure to allocate optional graph pins cannot make an intact native city unloadable. |
+| 3414 | 16 | `private static void r15LegacyInterrupted(SaveWriter.Job source) throws Exception` |  |
+| 3432 | 72 | `private static void convertedFirstCityInterruptedChecks(SaveWriter.Job early, SaveWriter.Job later) throws Exception` | The city can be native while the first converted history replacement is still owed. |
+| 3505 | 33 | `private static void r15UnrelatedAutosaveWarning(SaveWriter.Job source) throws Exception` |  |
+| 3539 | 21 | `private static void r15EarlierLegacyRecording(SaveWriter.Job early, SaveWriter.Job later) throws Exception` |  |
+| 3561 | 56 | `private static void r15NumberedWarning(SaveWriter.Job early, SaveWriter.Job later) throws Exception` |  |
+| 3619 | 6 | `private static boolean r15StandingPair(Game city, Notice.SaveContext context, String exactWords)` | Scoped failure words survive saves until a complete read proves that particular founding and target. |
+| 3626 | 20 | `private static void r15AllEarlier(SaveWriter.Job early, SaveWriter.Job later, SaveWriter.Job fork) throws Exception` |  |
+| 3647 | 8 | `private static Set<String> r15EarlierDigests(Game city) throws Exception` |  |
+| 3656 | 17 | `private static boolean r15GraphLayerMatches(ReplayCity replay, HistorySave expected) throws Exception` |  |
+| 3674 | 6 | `private static String r15Unmarked(Object source)` |  |
+| 3681 | 6 | `private static void r15Legacy(GameFiles files, int slot, SaveWriter.Job source) throws IOException` |  |
+| 3688 | 4 | `private static void r15Write(GameFiles files, int slot, SaveWriter.Job source) throws Exception` |  |
+| 3693 | 7 | `private static boolean r15BytesReachable(GameFiles files, byte[] bytes) throws Exception` |  |
+| 3702 | 9 | `private static void r15Cut(SaveWriter.Job job, String phase) throws Exception` | The existing Job's real file boundaries, with no forged disk outcome or completed report. |
+| 3712 | 1 | **type** `private record R15Successor(Path authority, Path physicalCity, Path recording, SavedTimeline.Loaded loaded)` |  |
+| 3713 | 2 | **type** `private record R15Path(GameFiles files, Game city, int slot, Path recording, Map<String, String> recordingB...` |  |
+| 3717 | 118 | `private static void r15PathMatrix(SaveWriter.Job early, SaveWriter.Job later) throws Exception` | Each cell starts from a real native source namespace, then takes exactly the named player/write path. |
+| 3837 | 46 | `private static void r16MatrixFork(String source, R15Path path, int slot, SaveWriter.Job early, SaveWriter.Job later) throws Exc...` | Prefix proof above is followed by the first real divergent month and a completed player write. |
+| 3884 | 23 | `private static void r15EarlierReplay(R15Path path, int earlierSlot, SaveWriter.Job early, SaveWriter.Job later, boolean legacy)...` |  |
+| 3908 | 9 | `private static Map<String, String> r15OriginHashes(GameFiles files) throws Exception` |  |
+| 3918 | 16 | `private static boolean r15OriginProof(GameFiles files, SaveWriter.Job job, byte[] rawHistory, HistorySave expected) throws Exce...` |  |
+| 3935 | 11 | `private static boolean r15ImmutableBundle(GameFiles files, int slot, byte[] save, byte[] history, byte[] map) throws Exception` |  |
+| 3947 | 71 | `private static R15Path r15Path(String source, String event, SaveWriter.Job early, SaveWriter.Job later) throws Exception` |  |
+| 4020 | 8 | `private static byte[] r15RecordedBytes(byte[] city, byte[] map, int month) throws IOException` | A fixture checkpoint keeps the actual native JSON bytes, rather than reserializing a different witness. |
+| 4029 | 4 | `private static SavedTimeline.Loaded r15RecordedLoaded(Path file, int month) throws IOException` |  |
+| 4035 | 73 | `private static void sameOwnerFutureYearChecks(SaveWriter.Job early) throws Exception` | Native snapshots of one city on either side of January cause the annual partner row to be encountered twice. |
+| 4110 | 45 | `private static void directHistoryAfterPartialChecks(Game seed) throws Exception` | Reloading a history alone cannot certify the city bytes left by a later partial write. |
+| 4157 | 3 | `private static void freshWriterHistoryChecks(String label, byte[] save, byte[] history, byte[] map, SaveWriter.Job clean) throw...` | No load-time state may be needed to protect unsafe destination bytes at the first actual write. |
+| 4162 | 67 | `private static void freshWriterHistoryChecks(String label, byte[] save, byte[] history, byte[] map, SaveWriter.Job clean, GameF...` | Only this explicit source witness permits an inherited origin to remain in its original authority. |
+| 4230 | 13 | **type** `private record OriginWitness(SavedHistory.Reference reference, byte[] bytes)` |  |
+| 4231 | 11 | `boolean covers(SavedTimeline.Origin origin, SaveWriter.Job incoming) throws Exception` _(in SaveCompatibilityCheck.OriginWitness)_ |  |
+| 4244 | 5 | `private static boolean originSourceUnchanged(GameFiles source, Map<Path, byte[]> bytes, Map<Path, String> originals) throws Exc...` |  |
+| 4251 | 46 | `private static boolean freshWriterPair(GameFiles files, SaveWriter.Job submitted, SavedTimeline.Loaded parent, Map<String, Orig...` | Compare the complete payload; independently prove each write/load metadata adjustment. |
+| 4298 | 10 | `private static boolean rawHistoryKept(GameFiles files, int slot, byte[] history) throws Exception` |  |
+| 4309 | 6 | `private static boolean freshOwnPoint(Game city)` |  |
+| 4316 | 1 | `private static Path backupOf(Path path)` |  |
+| 4319 | 4 | `private static boolean exactFile(Path path, byte[] expected)` | A failed backup premise must fail its assertion, not hide every later regression behind a missing-file exception. |
+| 4324 | 5 | `private static boolean backupJsonEquals(Path file, com.google.gson.JsonElement expected)` |  |
+| 4330 | 4 | `private static boolean noBackupBundle(GameFiles files, int slot)` |  |
+| 4335 | 14 | `private static boolean coherentBackupHistory(GameFiles files, int slot, String expectedDigest) throws Exception` |  |
+| 4350 | 3 | `private static boolean hasFutureHistory(Game city)` |  |
+| 4354 | 5 | `private static boolean strictlyOrdered(HistorySave history)` |  |
+| 4360 | 6 | `private static boolean strictlyOrdered(JsonObject history)` |  |
+| 4367 | 4 | `private static boolean autosaveWarning(Game city)` |  |
+| 4373 | 135 | `private static void pairIdentityChecks(Game city, byte[] save, byte[] history) throws Exception` | Pair metadata belongs to each write, including two Jobs given the very same deferred snapshot. |
+| 4509 | 4 | `private static boolean jobPairMatches(SaveWriter.Job job)` |  |
+| 4515 | 48 | `private static void publicHistoryRepairChecks(SaveWriter.Job source) throws Exception` | A public repair drops only its superseded history digest; an accepted conversion still owes its old input. |
+| 4564 | 5 | `private static boolean savedPairTokenMatches(GameFiles files, int slot) throws IOException` |  |
+| 4571 | 43 | `private static void legacyPairControl(String label, byte[] save, byte[] history, byte[] map, boolean failed) throws Exception` | Ownership and proof of a whole write are separate, including in legacy byte shapes. |
+| 4616 | 48 | `private static void numberedPairReopenChecks(Game numberedCity, GameFiles files, String matchedAutosaveWords) throws Exception` | A numbered pair's own mismatch must coexist with the autosave warnings carried in its saved city. |
+| 4666 | 87 | `private static void wholeAutosaveReopenChecks(Game city, GameFiles files) throws Exception` | A whole retry must stay repaired when Quit and Resume run before another monthly autosave. |
+| 4755 | 56 | `private static void replacedBeforeResultDrainChecks(List<byte[]> seed) throws Exception` | A successful queued U/U result cannot certify the externally replaced V/U disk pair. |
+| 4813 | 17 | `private static void interruptedAutosaveChecks(Game city, byte[] save, byte[] history, byte[] map) throws Exception` | Stop the actual Job at its second file boundary, without killing a process or changing a source by hand. |
+| 4831 | 121 | `private static void interruptedAutosaveChecks(String label, Game city, byte[] save, byte[] history, byte[] map, int from) throw...` |  |
+| 4953 | 1 | **type** `private static final class InterruptedAutosave extends Error` |  |
+| 4956 | 22 | `private static void firstAbsentHistoryChecks(Game city) throws Exception` | A first-write history failure cannot promise an older graph or a city backup that never existed. |
+| 4980 | 23 | `private static void reopenMixedAutosave(String label, GameFiles files, int cityMonth, int historyMonth) throws Exception` | Reopen the bytes as they stand; no writer report or extra month may manufacture the warning. |
+| 5004 | 4 | `private static int lastHistoryMonth(JsonObject history)` |  |
+| 5009 | 5 | `private static boolean savedPairWords(String words, int cityMonth, int historyMonth)` |  |
+| 5015 | 3 | `private static boolean noHistoryBackupClaim(String words)` |  |
+| 5020 | 3 | `private static String liveAutosaveWords(Game city)` | Inspect the condition's words without prescribing whether refusal and partial failure share a notice key. |
+| 5024 | 4 | `private static String savedAutosaveWords(GameFiles files, int slot) throws IOException` |  |
+| 5029 | 5 | `private static String autosaveWords(List<Notice> notices)` |  |
+| 5036 | 42 | `private static void refusedAfterPartialAutosave(Game city, GameFiles files, String direction, String warning) throws Exception` | A refusal cannot repair an older partial bundle, nor erase its warning, even when repeated or restored. |
+| 5079 | 5 | `private static boolean busyWithinTwoSeconds(GameFiles.Result result, long elapsed)` |  |
+| 5086 | 56 | `private static void stalledOsWriterCheck() throws Exception` | A non-JVM holder reaches the blocking OS-lock path that OverlappingFileLockException cannot exercise. |
+| 5144 | 53 | `private static void recordingLockChecks(byte[] save, byte[] history, byte[] map) throws Exception` | Recording's real begin/tick/rewind path must not leave a lock file and permanent mutex for every month. |
+| 5198 | 5 | `private static long cachedWriteLocksUnder(Path folder) throws Exception` |  |
+| 5205 | 5 | `private static ConcurrentMap<Path, ReentrantLock> writeLocks() throws Exception` |  |
+| 5211 | 5 | `private static long permanentWriteLockFiles(Path folder) throws IOException` |  |
+| 5218 | 101 | `private static void deferredMapGenerationChecks() throws Exception` | A loaded sidecar belongs to the captured generation, even when land or its source slot changes first. |
+| 5320 | 13 | `private static boolean olderMapRecordsKept(CityMap before, CityMap after, int month)` |  |
+| 5334 | 8 | `private static GameFiles conversionSource(String label, byte[] save, byte[] history, byte[] map) throws IOException` |  |
+| 5343 | 5 | `private static boolean sameSourceBytes(GameFiles files, byte[] save, byte[] history, byte[] map) throws IOException` |  |
+| 5349 | 9 | `private static boolean conversionOriginalsMatch(GameFiles files, int from, byte[] save, byte[] history, byte[] map) throws IOEx...` |  |
+| 5360 | 3 | `private static void withReadOnlySource(GameFiles files, Run action) throws Exception` | Deny actual OS writes only inside this fixture's scratch source, and restore every permission in finally. |
+| 5364 | 51 | `private static void withReadOnlySource(GameFiles files, int slot, Run action) throws Exception` |  |
+| 5416 | 5 | `private static long originalCount(GameFiles files) throws IOException` |  |
+| 5423 | 9 | `private static Map<Path, String> originalHashes(GameFiles files) throws Exception` | Read-only operations must preserve the exact inventory already created by earlier real writes. |
+| 5434 | 6 | `private static long rawOriginalCount(GameFiles files) throws IOException` | Raw source inventory is separate from the forced current-schema interpretations that also end in .original. |
+| 5442 | 3 | `private static boolean nativeOriginalsExact(GameFiles files, Map<Integer, DataSave> sources) throws Exception` | Exact native archive names and hashes, including the accepted prefix and every full converted source. |
+| 5446 | 3 | `private static boolean nativeOriginalsExact(GameFiles files, Map<Path, String> baseline, Map<Integer, DataSave> sources) throws...` |  |
+| 5451 | 31 | `private static boolean nativeOriginalsExact(GameFiles files, Map<Path, String> baseline, Map<Integer, DataSave> sources, Map<In...` | An explicit actual-history witness can discharge only an inherited origin's redundant local-copy duty. |
+| 5484 | 7 | `private static String nativeHistoryHash(HistorySave history) throws Exception` | The complete current-schema bytes, retaining every identifier and every figure. |
+| 5492 | 74 | `private static void nativeFixtures() throws Exception` |  |
+| 5568 | 20 | `private static void legacyIdentityChecks(GameFiles files, Game loaded, byte[] save, byte[] history, String label) throws Exception` | The same unmarked founding gets one identity before any source write, then retains it through Save As. |
+| 5590 | 53 | `private static void initializedNativeRestores(GameFiles files, byte[] save, byte[] history, Game fresh) throws Exception` | Native bytes loaded over a live city must replace its state and validate its actual catalogue. |
+| 5645 | 7 | `private static double floorStock(Game city)` | A floor must change a public capital-flow outcome, rather than merely a private field. |
+| 5653 | 56 | `private static void refuseChangedNativeCatalogue(GameFiles files, byte[] save, byte[] history, Game running) throws Exception` |  |
+| 5710 | 7 | `private static Object[] activeManagers(Game city)` |  |
+| 5718 | 4 | `private static boolean sameManagers(Object[] before, Object[] after)` |  |
+| 5723 | 1 | **type** `private record StackRow(int id, long quantity, long construction, double progress, double materials, double...` |  |
+| 5724 | 12 | `private static JsonObject stackState(Game city)` |  |
+| 5738 | 46 | `private static void missingNativeHistory(GameFiles files, byte[] save, byte[] history, Game fresh) throws Exception` | Old graphs and old rolling GDP must not survive a load whose optional history cannot be read. |
+| 5786 | 130 | `private static void nativeResourceRegressions(byte[] save, byte[] history) throws Exception` | Resource refusal is tested before the large real-payload probe can exhaust the harness heap. |
+| 5918 | 79 | `private static void oldTownRegression() throws Exception` | Frozen native bytes replace thousands of repeated simulation months in this old-age regression. |
+| 5998 | 9 | `private static int r19VolatilityAnchor(Game city)` |  |
+| 6009 | 7 | `private static int r19VolatilityChanges(double[] values, boolean positive)` | Counts actual adjacent observations by the estimators' existing admission rules. |
+| 6018 | 36 | `private static void r19VolatilityClose(Game city) throws Exception` | Observe the existing genuine 6025-to-6026 close; this adds no model month. |
+| 6056 | 31 | `private static void r19VolatilityFailure(GameFiles source) throws Exception` | One failed attempted close on a disposable native copy, with no additional completed month. |
+| 6089 | 43 | `private static void r19FoldedMoneyWindows(HistorySave history, String digest) throws Exception` | Independent calendar controls on the real frozen 6003-row history; no fixture observations are invented. |
+| 6134 | 13 | `private static void foldedCoverageChecks(HistorySave nativeHistory)` | Native folded width, expanded months and a real gap distinguish coverage from physical point count. |
+| 6149 | 64 | `private static void largeHeaderPair(GameFiles files) throws Exception` | Compare the real native header against the old streaming DTO path on identical warmed input. |
+| 6214 | 3 | `private static void inflateFixture(Path archive, Path target) throws IOException` |  |
+| 6218 | 7 | `private static String fileHash(Path path) throws Exception` |  |
+| 6226 | 4 | `private static boolean fixtureArchiveMatches(Path path, JsonObject expected) throws Exception` |  |
+| 6231 | 15 | `private static String historyDigest(HistorySave history) throws Exception` |  |
+| 6248 | 39 | `private static void unreadableOptionalMap(GameFiles files, byte[] save, byte[] history, JsonObject expected, Game running) thro...` | The native city stays loadable when only its optional sidecar has a real OS read failure. |
+| 6289 | 50 | `private static void unreadableNativeHistory(GameFiles source, byte[] save, byte[] history, JsonObject expected) throws Exception` | An unreadable optional history may recover graphs, but no writer may destroy its unpreserved source. |
+| 6341 | 78 | `private static void repairedNativeHistory(byte[] save, byte[] history, JsonObject expected) throws Exception` | A backup repaired before the first write must supersede the damaged history's old protection digest. |
+| 6421 | 104 | `private static void optionalMapWork(GameFiles source, byte[] save, byte[] history, JsonObject expected) throws Exception` | An optional compressed map must not allocate its expanded tail while a city is being restored. |
+| 6526 | 7 | `private static boolean r19MapUnavailableNotice(Game city, Path save)` |  |
+| 6534 | 14 | `private static byte[] compressedMapExpansion(int rawBytes) throws IOException` |  |
+| 6550 | 16 | `private static void withUnreadableFile(Path path, Run action) throws Exception` | Windows byte-range locks deny other read handles; POSIX permissions deny an ordinary user's reads. |
+| 6567 | 4 | `private static void requireReadFailure(Path path) throws IOException` |  |
+| 6572 | 24 | `private static void r19LegacyHistoryResourceBoundary(Game running, GameFiles files, byte[] save, byte[] history) throws Exception` |  |
+| 6597 | 4 | `private static boolean fileReadFails(Path path)` |  |
+| 6602 | 6 | `private static boolean audited(Game city)` |  |
+| 6610 | 10 | `private static JsonObject figures(Game city)` | The game's own outstanding-principal getters supply both capture and load checks. |
+| 6622 | 26 | `private static void capture(Path directory) throws Exception` | The publisher passes a new numeric format directory; every file uses CREATE_NEW. |
+| 6649 | 15 | `private static JsonObject captureCity(Path directory, String age, Game city) throws Exception` |  |
+| 6665 | 3 | `private static byte[] unzip(Path path) throws IOException` |  |
+| 6668 | 3 | `private static void gzip(Path path, byte[] bytes) throws IOException` |  |
+| 6671 | 3 | `private static String hash(byte[] bytes) throws Exception` |  |
+| 6674 | 3 | `private static JsonObject object(byte[] bytes)` |  |
+| 6677 | 1 | `private static byte[] bytes(JsonObject json)` |  |
+| 6678 | 1 | **type** `private interface Action<T>` |  |
+| 6678 | 1 | `T run() throws Exception` _(in SaveCompatibilityCheck.Action)_ |  |
+| 6679 | 6 | `private static<T> T quiet(Action<T> action) throws Exception` |  |
+| 6685 | 1 | **type** `private interface Run` |  |
+| 6685 | 1 | `void run() throws Exception` _(in SaveCompatibilityCheck.Run)_ |  |
+| 6686 | 3 | `private static boolean rejects(Run action) throws Exception` |  |
 

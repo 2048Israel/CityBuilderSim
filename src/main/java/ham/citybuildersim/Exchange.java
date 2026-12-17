@@ -389,6 +389,13 @@ public class Exchange {
     /** The same floor in today's money. See MIN_DEALER_EQUITY. */
     private double minDealerEquity = MIN_DEALER_EQUITY;
 
+    /** Household cash below this founding amount does not start or continue a trade. */
+    private static final double HOUSEHOLD_CASH_DUST = 1e-12;
+    private double householdCashDust = HOUSEHOLD_CASH_DUST;
+
+    /** Restores the arithmetic floor in the denomination's current unit. */
+    void seedMoneyTolerance(double unit) { householdCashDust = HOUSEHOLD_CASH_DUST / unit; }
+
     /** Re-seeds the floors at a given unit. See Denomination. */
     public void seedConstants(double unit) {
         double u = unit > 0 ? unit : 1;
@@ -1580,7 +1587,7 @@ public class Exchange {
             // a prisoner's cell trades none by the households' rules either, and the city's numbers must not move with the line off.
             if (cell instanceof OwnerHousehold) continue;
             double excess = shortOfCushion(cell);
-            if (!(excess > 1e-12)) continue;
+            if (!(excess > householdCashDust)) continue;
             double worth = 0;
             for (int c = 0; c < n; c++) {
                 if (!(cell.shares[c] > 0) || register.getShares(c) <= 0 || atFloor(c)) continue;
@@ -1620,7 +1627,7 @@ public class Exchange {
         /* ---- the cells not under it sell a share on its value: a bid over it, or a return under the alternatives and the other shares (EM1) ---- */
         for (Household cell : households.cellsForMarket()) {
             if (cell instanceof OwnerHousehold) continue;
-            if (shortOfCushion(cell) > 1e-12) continue;
+            if (shortOfCushion(cell) > householdCashDust) continue;
             String who = CELL + cell.key();
             for (int c = 0; c < n; c++) {
                 if (!(cell.shares[c] > 0) || !register.valuedOnRecord(c) || atFloor(c)) continue;
@@ -1642,14 +1649,14 @@ public class Exchange {
         for (Household cell : households.cellsForMarket()) {
             if (cell instanceof OwnerHousehold) continue;
             double budget = spareOf(cell) * OutwardInvestment.OUT_SPEED;
-            if (!(budget > 1e-12)) continue;
+            if (!(budget > householdCashDust)) continue;
             String who = CELL + cell.key();
             buying = cell;
             buyingBudget = budget;
             try {
                 // Take what is on offer, best first.
                 boolean[] tried = new boolean[n];
-                while (buyingBudget > 1e-12) {
+                while (buyingBudget > householdCashDust) {
                     int best = bestBuy(inc, limits, floor, tried, true);
                     if (best < 0) break;
                     tried[best] = true;
@@ -1658,7 +1665,7 @@ public class Exchange {
                 }
                 // ...and what is left waits on the best, at the market or its
                 // limit, whichever is lower.
-                if (buyingBudget > 1e-12) {
+                if (buyingBudget > householdCashDust) {
                     int best = bestBuy(inc, limits, floor, new boolean[n], false);
                     if (best >= 0) {
                         double limit = Math.min(limits[best], price(best));
@@ -2854,6 +2861,7 @@ public class Exchange {
     public void redenominate(double scale) {
         minFair *= scale;
         minDealerEquity *= scale;
+        householdCashDust *= scale;
         for (int c = 0; c < n; c++) {
             books[c].redenominate(scale, false);
             fair[c] *= scale;

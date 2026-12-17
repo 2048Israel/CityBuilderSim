@@ -325,12 +325,12 @@ final class GovernmentScreen {
                         Palette.TEXT_HEAD, "What the cash did, press to press",
                         banked ? m(ui.game.getTreasuryOpening()) + " → " + m(ui.game.getTreasuryClosing()) : "no month closed yet"),
                 new Kpi("OWED", m(owed),
-                        owed < Money.NOTHING ? "nothing owed · " + rated
+                        owed <= 0 ? "nothing owed · " + rated
                                 : annual > 0 ? String.format("%.0f%% %s · %s", owed / annual * 100, ofAnnualGdp(na), rated)
                                 : rated,
                         needLevel(all, CityNeeds.Kind.BORROWING) >= 2 ? Palette.BAD : Palette.TEXT_HEAD,
                         "Finances: the debt, and what it costs",
-                        owed < Money.NOTHING ? "nothing owed" : annual > 0 ? String.format("%.0f%% of GDP", owed / annual * 100) : rated),
+                        owed <= 0 ? "nothing owed" : annual > 0 ? String.format("%.0f%% of GDP", owed / annual * 100) : rated),
                 new Kpi("TAX TAKE", annual > 0 ? String.format("%.1f%%", yearOf(revenue, REVENUE_KEYS) / annual * 100) : "—",
                         annual > 0 ? ofAnnualGdp(na) + (trailing(REVENUE_KEYS) ? ", the last twelve months" : "")
                                 : "no output to compare yet", Palette.TEXT_HEAD,
@@ -364,7 +364,7 @@ final class GovernmentScreen {
         return vitalsBar(cells);
     }
 
-    /** A limit cell with a year of a History series as a sparkline at the right of its figure, and its change on last month under the note (ServicesScreen.kpiCell()'s shape). */
+    /** A limit cell with a year of a History series as a sparkline at the right of its figure, and its change on last month under the note. */
     void withSpark(VBox cell, String series) {
         HistorySave history = ui.game.getHistorySave();
         double[] all = history.aligned(series);
@@ -403,7 +403,7 @@ final class GovernmentScreen {
         }
         if (!Double.isFinite(last) || !Double.isFinite(before)) return null;
         double d = last - before;
-        if (Money.nothing(d)) return "no change on last month";
+        if (d == 0) return "no change on last month";
         return (d > 0 ? "▲ " : "▼ ") + money(Math.abs(d)) + " on last month";
     }
 
@@ -992,7 +992,7 @@ final class GovernmentScreen {
             }));
         }
         List<BridgeStep> all = new ArrayList<>();
-        for (List<BridgeStep> group : steps) for (BridgeStep st : group) if (Math.abs(st.amount()) >= BRIDGE_NOTHING) all.add(st);
+        for (List<BridgeStep> group : steps) for (BridgeStep st : group) if (Math.abs(st.amount()) >= Money.foldAt(BRIDGE_NOTHING)) all.add(st);
         all.sort((x, y) -> Double.compare(Math.abs(y.amount()), Math.abs(x.amount())));
         javafx.scene.layout.FlowPane chips = Kept.flow(6, 4);
         for (int i = 0; i < Math.min(3, all.size()); i++) {
@@ -1015,7 +1015,7 @@ final class GovernmentScreen {
      * Revenue or Spending. The panel's width in the panel, the page's own in Wide; the camera is the screen's, so a month never moves it.
      */
     VBox flowCard(NationalAccounts na) {
-        Sankey flow = GovernmentFlow.of(na);
+        Sankey flow = GovernmentFlow.of(na, ui.game.getDenomination().getUnit());
         boolean narrow = ui.narrowNow();
         VBox card = card(titled(Icons.GOVERNMENT, Palette.MONEY, "THE MONTH, AS A FLOW", m(na.getTotalRevenue()) + " in, " + m(na.getTotalExpenses()) + " out"));
         if (flow.empty()) {
@@ -2312,7 +2312,7 @@ final class GovernmentScreen {
         double uplift = na.getInflationUplift();
         if (Money.something(uplift)) {
             box.getChildren().add(Kept.scope("uplift", () -> payerRow("Inflation uplift — its own line", uplift, 0,
-                    na.getUpliftPaidInCash() >= Money.NOTHING ? "at maturity" : "no cash")));
+                    na.getUpliftPaidInCash() > 0 ? "at maturity" : "no cash")));
         }
         /* --------------- and the money that is not on this statement --------------- */
         if (repaid > 0) box.getChildren().add(Kept.scope("repaid", () ->
@@ -2685,7 +2685,7 @@ final class GovernmentScreen {
         double uplift = na.getInflationUplift();
         String upliftWords = Money.nothing(uplift) ? ""
                 : (uplift > 0 ? " · inflation uplift on linked bonds " : " · less the index's fall on linked bonds ") + m(Math.abs(uplift))
-                        + (na.getUpliftPaidInCash() >= Money.NOTHING ? " (" + m(na.getUpliftPaidInCash()) + " paid at maturity)" : " (no cash)");
+                        + (na.getUpliftPaidInCash() > 0 ? " (" + m(na.getUpliftPaidInCash()) + " paid at maturity)" : " (no cash)");
         out.add(new String[] {"owed " + m(ui.game.getDebtManager().getAllPrincipal())
                 + " · interest on the city's paper " + m(na.getInterestExpense()) + " a month" + parts + upliftWords, null});
         if (notes.count() > 0) {
@@ -2788,8 +2788,8 @@ final class GovernmentScreen {
 
     /** One service's words: what its fees cover and its net cost, what they ran over by, or that there was no bill (B3, B16). */
     static String serviceWords(String name, double bill, double fees, double net) {
-        if (bill < Money.NOTHING && fees < Money.NOTHING) return name + ": no bill this month";
-        if (bill < Money.NOTHING) return name + ": fees " + m(fees) + " with no bill this month";
+        if (bill <= 0 && fees <= 0) return name + ": no bill this month";
+        if (bill <= 0) return name + ": fees " + m(fees) + " with no bill this month";
         if (net > 0) return String.format("%s: fees cover %.0f%% of %s · net cost %s", name, fees / bill * 100, m(bill), m(net));
         return String.format("%s: fees ran %s over its %s bill", name, m(-net), m(bill));
     }
@@ -2797,7 +2797,7 @@ final class GovernmentScreen {
     /** One service: its fees against its bill as a bar, and its words. */
     static VBox serviceLine(String name, double bill, double fees, double net) {
         VBox box = Kept.column(3, words(serviceWords(name, bill, fees, net), Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
-        if (bill >= Money.NOTHING || fees >= Money.NOTHING) {
+        if (bill > 0 || fees > 0) {
             box.getChildren().add(Kept.scope("bar", () -> bar(bill > 0 ? fees / bill : 1, Palette.MONEY, 300, 8)));
         }
         return box;

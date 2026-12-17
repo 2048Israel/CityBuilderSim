@@ -325,12 +325,12 @@ public final class PowerDispatch {
          * and the world's upkeep are no city money. The next strike reads the last dispatch's rows (UtilitiesHandler.strikePower()).
          */
         public Row scaled(double scale) {
-            Row r = new Row(name, kind, kw, waterKwh, marginal * scale, fuel, fuelPerKwh, upkeepPerKwh);
-            System.arraycopy(gen, 0, r.gen, 0, gen.length);
-            r.kwh = kwh;
-            r.fuelUnits = fuelUnits;
-            r.earned = earned * scale;
-            return r;
+            Row row = new Row(name, kind, kw, waterKwh, marginal * scale, fuel, fuelPerKwh, upkeepPerKwh);
+            System.arraycopy(gen, 0, row.gen, 0, gen.length);
+            row.kwh = kwh;
+            row.fuelUnits = fuelUnits;
+            row.earned = earned * scale;
+            return row;
         }
     }
 

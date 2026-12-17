@@ -31,6 +31,7 @@ import java.util.List;
  *      maturity realizes the face less the cost. A lot written to dust keeps
  *      the month it closed in at its issuer's later defaults, with every
  *      money figure and no row; bought again, it is written down as any other.
+ *      After a reform to the smallest unit, selling half a tiny lot releases half its cost.
  *   4. A split at Exchange.SPLIT_AT: the cost stands and the average a share
  *      falls by the factor. A reform: every money figure in the ledger by
  *      the reform's scale, share counts not.
@@ -210,6 +211,7 @@ public class FundLedgerCheck {
         theBooks();
         bonds();
         closedKeepsItsMonth();
+        partialSaleAfterReform();
         splitAndReform();
         theSave();
         theIdentity();
@@ -266,7 +268,7 @@ public class FundLedgerCheck {
         double fair = ex.fair(c);
         close("...and was worth 200 shares at the step's fair value: a bargain's measure", lot.boughtValue(), 200 * fair,
                 1e-12 * Math.max(1, 200 * fair));
-        close("...how far under it the lot bought being the one against the other", lot.underValue(), 1 - 600 / (200 * fair), 1e-12);
+        close("...how far under it the lot bought being the one against the other", lot.underValue(f.getLedger().moneyDust()), 1 - 600 / (200 * fair), 1e-12);
         ex.tradeForCheck(c, Exchange.WORLD, OrderBook.Side.BUY, 5, 50);
         double sold = filled(ex.tradeForCheck(c, Exchange.FUND_HAND, OrderBook.Side.SELL, 5, 50));
         close("50 sold at 5 to a bid the world rested", sold, 50, 1e-9);
@@ -280,7 +282,7 @@ public class FundLedgerCheck {
             if (!a.hand() || !FundLedger.shareKey(Equity.COMPANIES[c]).equals(a.key())) continue;
             if (a.kind().equals(FundLedger.BUY)) {
                 buys++;
-                close("...the hand's buys a row, 200 for 600, 3 on average", a.average(), 3, 1e-12);
+                close("...the hand's buys a row, 200 for 600, 3 on average", a.average(f.getLedger().quantityDust(false)), 3, 1e-12);
                 close("...worth 200 shares at fair value on the row too", a.value(), 200 * fair, 1e-12 * Math.max(1, 200 * fair));
             }
             if (a.kind().equals(FundLedger.SELL)) { sells++; close("...its sale a row, realizing 100", a.realized(), 100, 1e-9); }
@@ -609,6 +611,55 @@ public class FundLedgerCheck {
         led.writtenDown(b, 40, 0, 7);
         check("...and one that leaves nothing closes it in that month", lot.closedMonth() == 7 && lot.acb() == 0);
         close("...the whole new cost realized", lot.realized(), -2_100, 1e-9);
+    }
+
+    /** A genuine fill below the founding dust still releases only the basis of the face sold. */
+    static void partialSaleAfterReform() {
+        out.println("\n--- 3c. half a tiny bond sale in the smallest currency unit ---");
+        BondMarket bm = new BondMarket();
+        bm.attach(readings(1), null, null, null, null);
+        TreasuryFund f = new TreasuryFund();
+        bm.attachFund(f);
+        double foundingFace = Denomination.MAX_UNIT * FundLedger.DUST / 10;
+        CorporateBond issued = new CorporateBond(1, Sectors.KEYS[0], foundingFace, .06, 0, 24);
+        issued.world = foundingFace;
+        BondMarket.State state = new BondMarket.State();
+        state.bonds = new java.util.ArrayList<>(List.of(issued));
+        state.nextId = 2;
+        bm.restore(state);
+        CorporateBond b = bm.bond(issued.id());
+
+        f.receive(foundingFace);
+        bm.tradeForCheck(b, BondMarket.WORLD, OrderBook.Side.SELL, 1, foundingFace);
+        double bought = filled(bm.tradeForCheck(b, BondMarket.FUND_HAND, OrderBook.Side.BUY, 1, foundingFace));
+        close("fixture: the fund bought the full bond at par", bought, foundingFace, Math.ulp(foundingFace));
+
+        double scale = 1 / Denomination.MAX_UNIT;
+        bm.redenominate(scale);
+        f.redenominate(scale);
+        FundLedger ledger = f.getLedger();
+        String key = FundLedger.bondKey(b.id());
+        FundLedger.Lot lot = ledger.lot(key);
+        check("fixture: the fund has a lot in the reformed unit", lot != null);
+        if (lot == null) return;
+        double half = foundingFace * scale / 2;
+        check("fixture: half is below the founding dust and above the reformed dust",
+                half < FundLedger.DUST && half > ledger.quantityDust(true));
+        double price = 1.25;
+        TreasuryFund.HandOrder order = new TreasuryFund.HandOrder(true, -1, b.id(), false, half, 1, price);
+        f.notePosted(order, key, half, price, 1);
+        bm.tradeForCheck(b, BondMarket.WORLD, OrderBook.Side.BUY, price, half);
+        double sold = filled(bm.tradeForCheck(b, BondMarket.FUND_HAND, OrderBook.Side.SELL, price, half));
+        double tolerance = 4 * Math.ulp(half);
+        close("the book settled half the holding", sold, half, tolerance);
+        close("the fund still holds the other half", b.city(), half, tolerance);
+        close("the fund records the hand order's fill", order.filled(), half, tolerance);
+        close("half the cost is released", lot.acbOut(), half, tolerance);
+        close("half the cost stays on the open lot", lot.acb(), half, tolerance);
+        check("the half-held lot remains open", !lot.isClosed());
+        FundLedger.Activity sale = ledger.getActivity().getLast();
+        check("the fill belongs to the posted order", sale.hand() && sale.open() && key.equals(sale.key()));
+        close("the tiny fill still has its price per unit of face", sale.average(ledger.quantityDust(true)), price, Math.ulp(price));
     }
 
     /* ================= 4. a split, and a reform ================= */

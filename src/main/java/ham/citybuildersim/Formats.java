@@ -9,8 +9,8 @@ import java.util.Locale;
  *
  * Sector.operations() hands the screens lines of text, and a sector class
  * must not import JavaFX to write them, so what both sides print is kept here
- * and ui.Money, the screens' names for it, calls this (UX8; until then it
- * held shapes of its own, and five more classes theirs).
+ * and ui.Money, the screens' names for it, calls this. MoneyText applies
+ * the city's money precision and sign when the figure is drawn or read.
  */
 public final class Formats {
 
@@ -20,12 +20,7 @@ public final class Formats {
     public static final double LARGE_PERCENT = 10;
 
     private final NumberFormat whole = NumberFormat.getIntegerInstance(Locale.CANADA);
-    private final NumberFormat money = NumberFormat.getNumberInstance(Locale.CANADA);
-
-    private Formats() {
-        money.setMinimumFractionDigits(2);
-        money.setMaximumFractionDigits(2);
-    }
+    private Formats() { }
 
     /* =====================================================================
        THE FIGURES READ ONE WAY (UX8)
@@ -36,15 +31,15 @@ public final class Formats {
        "16,765,275.6" in a statement, "$1000000B" on an axis, "$2.2Q" and
        "$16.8T" in text, the minus before the sign or after it.
 
-       So a figure of money is written here and nowhere else, the model's and
-       the screens' (ui.Money) alike, in the four shapes a page has:
+       MoneyText writes both the model's and the screens' (ui.Money) figures,
+       in the four shapes a page has:
 
-         - IN TEXT, figure(): the dollar, whole, under ten thousand of them
-           ("$412", "$8,736"); from there three significant figures in the
+         - IN TEXT, sum(): under ten thousand, whole dollars ("$412") or
+           fractions at price precision ("$272.20"); from there three significant figures in the
            unit they need, k, M, B or T ("$98.4k", "$948M", "$1.02T"), and
            past a thousand trillion still T, grouped ("$1,320T"). Two names
-           for it, by what is counted: sum() is a total, whole dollars down
-           to "$0"; amount() is a price, what somebody sets or pays for one
+           for it, by what is counted: sum() is a total; amount() is a price,
+           what somebody sets or pays for one
            of a thing, and what tells two of them apart is kept: the cents
            under ten thousand dollars, every dollar under a million
            ("$10,049"), three figures under one ("$0.0238"). paid() is what
@@ -69,7 +64,7 @@ public final class Formats {
     /** A price takes a unit from this many dollars and never under it: one share, bond, unit or building is sold for "$10,001" or "$10,049", and "$10.0k" would be both. Totals and axes alone scale under it. */
     public static final double PRICE_WHOLE_UNTIL = 1_000_000;
 
-    /** Money under this many dollars is none: half a cent, the arithmetic's dust and not an entry. */
+    /** Half a cent in dollars, for comparisons or displays that round to cents. */
     public static final double HALF_A_CENT = .005;
 
     /** The most of its unit a column's largest figure may be, so that it and its tenth fit eight characters: "99,999.9". */
@@ -159,21 +154,14 @@ public final class Formats {
     }
 
     /** Whether a figure as written says more than nothing. */
-    private static boolean says(String figure) { return figure.codePoints().anyMatch(c -> c >= '1' && c <= '9'); }
-
-    /** A figure with the city's sign around it and a minus before both, for one under nothing; a figure that reads nothing has no minus. */
-    private static String signed(double value, String figure) { return signed(value, figure, Currency.writing()); }
-
-    private static String signed(double value, String figure, Currency own) {
-        return (value < 0 && says(figure) ? "−" : "") + own.write(figure);
-    }
+    static boolean says(String figure) { return figure.codePoints().anyMatch(c -> c >= '1' && c <= '9'); }
 
     /** A sum of money, in thousands as the model counts: "$412", "$8,736", "−$98.4k", "$1.02T"; "—" for one that is not a number. The sign is the city's, where the city puts it (Currency.writing()). */
-    public String sum(double thousands) { return dollars(thousands * 1000); }
+    public String sum(double thousands) { return sum(thousands, Currency.writing()); }
 
     /** ...of a figure that is in dollars already. */
     public String dollars(double dollars) {
-        return Double.isFinite(dollars) ? signed(dollars, figure(dollars)) : "—";
+        return MoneyText.dollars(dollars, Currency.writing());
     }
 
     /**
@@ -183,8 +171,11 @@ public final class Formats {
      */
     public String amount(double thousands) { return amount(thousands, Currency.writing()); }
 
+    /** An amount in prose, in the same shape as a sum. */
+    public String reported(double thousands) { return reported(thousands, Currency.writing()); }
+
     /** What this many of a thing cost, in thousands: one's is its price, several's a total. */
-    public String paid(double thousands, long n) { return n == 1 ? amount(thousands) : sum(thousands); }
+    public String paid(double thousands, long n) { return paid(thousands, n, Currency.writing()); }
 
     /** A sum in the world's money: "US$12.1M", "−US$5.0M" (Currency.marked()). */
     public String usd(double thousands) { return usd(thousands, Currency.writing()); }
@@ -196,16 +187,21 @@ public final class Formats {
 
     /** sum() in this money. */
     public String sum(double thousands, Currency own) {
-        return Double.isFinite(thousands) ? signed(thousands, figure(thousands * 1000), own) : "—";
+        return MoneyText.sum(thousands, own);
     }
 
     /** amount() in this money. */
     public String amount(double thousands, Currency own) {
-        return Double.isFinite(thousands) ? signed(thousands, priceFigure(thousands * 1000), own) : "—";
+        return MoneyText.price(thousands, own);
+    }
+
+    /** reported() in this money. */
+    public String reported(double thousands, Currency own) {
+        return MoneyText.sum(thousands, own);
     }
 
     /** paid() in this money. */
-    public String paid(double thousands, long n, Currency own) { return n == 1 ? amount(thousands, own) : sum(thousands, own); }
+    public String paid(double thousands, long n, Currency own) { return MoneyText.paid(thousands, n, own); }
 
     /** A price in the world's money as a city of this money writes it: "US$948,454". */
     public String usdPrice(double thousands, Currency own) {
@@ -220,19 +216,12 @@ public final class Formats {
     /**
      * A column's figure in the column's unit, with no sign of a money (its
      * header has it): "16,765.3", "−52.0", "94,855" in the dollar itself. An
-     * entry too small for the unit says so and is not a nothing: "<0.1", "<1"
-     * in the dollar; nothing, and dust under HALF_A_CENT, is "0.0".
+     * nonzero entry that rounds to zero reads "<1" in dollars or "<0.1" in
+     * larger units. Zero reads "0" in dollars or "0.0" in larger units.
      */
     public static String cell(double thousands, Unit u) {
-        if (!Double.isFinite(thousands)) return "—";
-        double dollars = Math.abs(thousands) * 1000;
-        String s = String.format(Locale.ROOT, u == Unit.ONE ? "%,.0f" : "%,.1f", dollars / u.size);
-        if (!says(s) && dollars >= HALF_A_CENT) s = u == Unit.ONE ? "<1" : "<0.1";
-        return (thousands < 0 && says(s) ? "−" : "") + s;
+        return MoneyText.cell(thousands, u);
     }
-
-    /** The most decimals a gridline prints: a dollar on an axis of trillions needs twelve. */
-    private static final int MOST_PLACES = 15;
 
     /**
      * A gridline's figure, with no sign: in the unit `top`, the axis's largest
@@ -240,14 +229,7 @@ public final class Formats {
      * and no more - "0", "0.5T", "1T"; "15k"; "1.24".
      */
     public static String tick(double size, double step, double top) {
-        Unit u = Unit.of(top);
-        double a = Math.abs(size);
-        // A gridline the arithmetic left a hair off zero is zero, and zero has no unit (0.7.20).
-        if (a <= Math.abs(step) * 1e-6) return "0";
-        double of = Math.abs(step) / u.size;
-        int places = of > 0 && of < 1 ? (int) Math.min(MOST_PLACES, Math.ceil(-Math.log10(of) - 1e-9)) : 0;
-        String s = String.format(Locale.ROOT, "%,." + places + "f", a / u.size);
-        return (s.indexOf('.') < 0 ? s : s.replaceAll("\\.?0+$", "")) + u.letter;
+        return MoneyText.tick(size, step, top);
     }
 
     /** A factor to three significant figures: "×0.0004", "×0.025", "×1.25", "×36.5", "×341k"; "—" for one that is not a number. */
@@ -275,11 +257,8 @@ public final class Formats {
      * writes it, and a minus the model put after the sign moved before it.
      * "would lose $14,155,161.0k a month" reads "would lose $14.2B a month".
      *
-     * WHY a sentence is read and not only written: an investor's word for the
-     * month is also the trace's (LongPlaytest, -house.csv and -bank.csv), which
-     * is compared with main's byte for byte, and it is in the save. So the
-     * planners keep the model's own thousands and whole dollars, and the pages
-     * that print the word pass it through here.
+     * WHY: pages also read literal planner sentences with amounts already in
+     * them. MoneyText formats recorded numbers when the page reads them.
      */
     public String read(String sentence) {
         if (sentence == null) return null;
@@ -291,9 +270,10 @@ public final class Formats {
             String letter = m.group(4);
             double size = letter.isEmpty() ? 1 : letter.equals("k") ? 1e3 : letter.equals("M") ? 1e6 : letter.equals("B") ? 1e9 : letter.equals("T") ? 1e12 : 1e15;
             double dollars = Double.parseDouble(m.group(3).replace(",", "")) * size;
-            boolean minus = !m.group(1).isEmpty() || !m.group(2).isEmpty();
-            String figure = w.write(dollars >= CENTS_UNTIL || !letter.isEmpty() ? figure(dollars) : m.group(3));
-            m.appendReplacement(out, java.util.regex.Matcher.quoteReplacement((minus && dollars > 0 ? "−" : "") + figure));
+            double signed = m.group(1).isEmpty() && m.group(2).isEmpty() ? dollars : -dollars;
+            String shown = dollars >= CENTS_UNTIL || !letter.isEmpty() ? MoneyText.dollars(signed, w)
+                    : MoneyText.signedFigure(signed, m.group(3), w);
+            m.appendReplacement(out, java.util.regex.Matcher.quoteReplacement(shown));
         }
         return m.appendTail(out).toString();
     }
@@ -331,12 +311,10 @@ public final class Formats {
      * $1,922,909 of its own for the down payment"), and a page reads them
      * through read(). A page's own figure is sum() or amount().
      */
-    public String cash(double thousands) {
-        if (!Double.isFinite(thousands)) return "—";
-        double dollars = thousands * 1000;
-        if (Math.abs(dollars) >= WHOLE_DOLLARS_MOST) return amount(thousands);
-        if (Math.abs(dollars) >= 1_000_000) return Currency.writing().write(whole.format(Math.round(dollars)));
-        return Currency.writing().write(money.format(dollars));
+    public String cash(double thousands) { return cash(thousands, Currency.writing()); }
+
+    public String cash(double thousands, Currency own) {
+        return MoneyText.cashForTrace(thousands, own);
     }
 
     /**
@@ -345,16 +323,9 @@ public final class Formats {
      * (Money.fxRate() is this since 0.7.26, so the land office's receipt,
      * written in the model, reads as the screens do): four decimals where
      * every rate has lived, grouped two past a thousand, whole past a
-     * million, and three significant figures under a ten-thousandth.
+     * million, and at least three significant figures under one hundredth.
      */
-    public String rate(double rate) {
-        if (!Double.isFinite(rate)) return "–";
-        double a = Math.abs(rate);
-        if (a >= 1e6) return String.format("%,.0f", rate);
-        if (a >= 1e3) return String.format("%,.2f", rate);
-        if (a >= 1e-4 || a == 0) return String.format("%.4f", rate);
-        return new java.math.BigDecimal(rate).round(new java.math.MathContext(3)).toPlainString();
-    }
+    public String rate(double rate) { return MoneyText.rate(rate); }
 
     public String pct(double share) {
         return percentage(share, "%.0f%%");

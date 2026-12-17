@@ -34,7 +34,11 @@ import java.util.Map;
  * <p>Pure: built from figures handed in; reads nothing and changes nothing. Records compare by value,
  * so a pane told the same Sankey twice paints nothing.
  */
-public record Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused> refused, Style style, boolean showEmpty) {
+public record Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused> refused, Style style, boolean showEmpty, double tolerance) {
+
+    public Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused> refused, Style style, boolean showEmpty) {
+        this(unit, nodes, links, refused, style, showEmpty, unit.tolerance);
+    }
 
     public Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused> refused, Style style) {
         this(unit, nodes, links, refused, style, false);
@@ -107,7 +111,12 @@ public record Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused
 
     /** The same flow drawn to another style (the panel's label room, or Wide's). */
     public Sankey withStyle(Style s) {
-        return new Sankey(unit, nodes, links, refused, s, showEmpty);
+        return new Sankey(unit, nodes, links, refused, s, showEmpty, tolerance);
+    }
+
+    /** The same flow with new node labels and notes. */
+    public Sankey withNodes(List<Node> replacements) {
+        return new Sankey(unit, replacements, links, refused, style, showEmpty, tolerance);
     }
 
     /** The node of this key, or null. */
@@ -164,7 +173,7 @@ public record Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused
             }
             if (!ins || !outs) continue;
             double a = in(n.key()), b = out(n.key());
-            if (Math.abs(a - b) > unit.tolerance) out.add(new Miss(n.key(), a, b));
+            if (Math.abs(a - b) > tolerance) out.add(new Miss(n.key(), a, b));
         }
         return out;
     }
@@ -197,12 +206,18 @@ public record Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused
        ================================================================ */
 
     public static Builder builder(Unit unit) {
-        return new Builder(unit);
+        return new Builder(unit, unit.tolerance);
+    }
+
+    /** A money flow whose figures are in the city's current currency. */
+    public static Builder money(double moneyUnit) {
+        return new Builder(Unit.MONEY, Unit.MONEY.tolerance / moneyUnit);
     }
 
     /** A Sankey put together node by node and band by band; build() keeps what may be drawn and lists what may not. */
     public static final class Builder {
         private final Unit unit;
+        private final double tolerance;
         private final Map<String, Node> nodes = new LinkedHashMap<>();
         private final List<Link> links = new ArrayList<>();
         private final List<Refused> refused = new ArrayList<>();
@@ -215,7 +230,12 @@ public record Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused
         /** Draw the structure even where no money flowed, including the month after a load (UX26). */
         public Builder showEmpty() { showEmpty = true; return this; }
 
-        Builder(Unit unit) { this.unit = unit; }
+        Builder(Unit unit, double tolerance) {
+            this.unit = unit;
+            this.tolerance = tolerance;
+        }
+
+        public double tolerance() { return tolerance; }
 
         /** A node; a key given twice keeps the first. */
         public Builder node(Node n) {
@@ -283,10 +303,10 @@ public record Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused
          */
         public double close(String key, Node before, Node after) {
             double gap = out(key) - in(key);
-            if (gap > unit.tolerance) {
+            if (gap > tolerance) {
                 node(before);
                 closing(before.key(), key, gap);
-            } else if (gap < -unit.tolerance) {
+            } else if (gap < -tolerance) {
                 node(after);
                 closing(key, after.key(), -gap);
             }
@@ -301,7 +321,7 @@ public record Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused
                 else if (!returns && b.column() <= a.column()) refused.add(new Refused(l, "runs back"));
                 else kept.add(l);
             }
-            return new Sankey(unit, new ArrayList<>(nodes.values()), kept, refused, style, showEmpty);
+            return new Sankey(unit, new ArrayList<>(nodes.values()), kept, refused, style, showEmpty, tolerance);
         }
     }
 

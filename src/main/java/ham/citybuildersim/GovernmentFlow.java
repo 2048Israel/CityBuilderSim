@@ -88,8 +88,10 @@ public final class GovernmentFlow {
     private static final String[] OUT_TONES = {"MONEY_OUT", "MONEY_OUT_LIGHT", "MONEY_OUT_DARK"};
 
     /** The month's flow from the accounts. */
-    public static Sankey of(NationalAccounts na) {
-        Sankey.Builder b = Sankey.builder(Sankey.Unit.MONEY).style(Sankey.Style.PANEL.withHeads(HEADS));
+    public static Sankey of(NationalAccounts na) { return of(na, 1); }
+
+    public static Sankey of(NationalAccounts na, double moneyUnit) {
+        Sankey.Builder b = Sankey.money(moneyUnit).style(Sankey.Style.PANEL.withHeads(HEADS));
         b.node(TAKEN, "Taken in", 1, "TEXT_LABEL", Sankey.Icon.GOVERNMENT, null, false, "Everything the city took in this month");
         int in = 0, out = 0;
         for (BudgetLines.Line l : BudgetLines.revenue(na)) {

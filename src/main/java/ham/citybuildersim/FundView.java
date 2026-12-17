@@ -138,7 +138,7 @@ public final class FundView {
 
     /** One bond the fund holds face of, or null. */
     public static Position bondPosition(Game g, CorporateBond b) {
-        if (b == null || !(b.city() > FundLedger.DUST)) return null;
+        if (b == null || !(b.city() > g.getFund().getLedger().moneyDust())) return null;
         int month = g.getMonth();
         BondMarket bm = g.getBondMarket();
         FundLedger.Lot lot = g.getFund().getLedger().lot(FundLedger.bondKey(b.id()));
@@ -182,7 +182,7 @@ public final class FundView {
      */
     public static Position packagesPosition(Game g) {
         double held = g.getBank().packages().heldBy(LoanPackage.Buyer.FUND);
-        if (!(held > FundLedger.DUST)) return null;
+        if (!(held > g.getFund().getLedger().moneyDust())) return null;
         TreasuryFund f = g.getFund();
         return new Position(FundLedger.PACKAGES_KEY, "Loans from the bank", PACKAGES, Equity.BANK, -1, held, 1, g.getMonth(), 1, held,
                 Double.NaN, Double.NaN, Double.NaN, Double.NaN, -f.getPackageLosses(), f.getPackageInterest(), 0, -1, false,
@@ -616,12 +616,13 @@ public final class FundView {
         Exchange ex = g.getExchange();
         HistorySave h = g.getHistorySave();
         int month = g.getMonth();
+        double minimumPrice = g.getDenomination().money(MIN_RECORDED_PRICE);
         for (int c = 0; c < Equity.COMPANIES.length; c++) {
             if (!(reg.getShares(c) > 0)) continue;
             String name = Equity.COMPANIES[c];
             double held = reg.getCityShares(c) * ex.cityMark(c);
             out.add(new Hit(FundLedger.shareKey(name), name, SHARE, c, -1, ex.price(c),
-                    ex.hasTraded(c) ? ex.bookOf(c).lastTradeMonth() : -1, move(h, name, MOVE_MONTHS), Double.NaN, -1,
+                    ex.hasTraded(c) ? ex.bookOf(c).lastTradeMonth() : -1, move(h, name, MOVE_MONTHS, minimumPrice), Double.NaN, -1,
                     spark(h, name, MOVE_MONTHS), held, ex.marketCap(reg, c), null, null, 0, -1));
         }
         BondMarket bm = g.getBondMarket();
@@ -649,11 +650,11 @@ public final class FundView {
      * or was recorded under MIN_RECORDED_PRICE (four places of a consolidated
      * share's price are not a price - the spec's B6).
      */
-    public static double move(HistorySave h, String company, int months) {
+    static double move(HistorySave h, String company, int months, double minimumPrice) {
         double[] a = h.aligned(HistorySave.priceKey(company));
         int last = a.length - 1, then = h.back(last, months);
         if (months <= 0 || then < 0) return Double.NaN;
-        if (!(a[last] >= MIN_RECORDED_PRICE) || !(a[then] >= MIN_RECORDED_PRICE)) return Double.NaN;
+        if (!(a[last] >= minimumPrice) || !(a[then] >= minimumPrice)) return Double.NaN;
         return a[last] / a[then] - 1;
     }
 
@@ -754,7 +755,7 @@ public final class FundView {
             boolean capped = units > room + FundLedger.DUST;
             if (capped) { units = room; warnings.add("capped"); }
             double money = units * price;
-            if (money > cash + 1e-9) warnings.add("cash");
+            if (money > cash + f.getLedger().moneyDust()) warnings.add("cash");
             double left = units, offU = 0, offM = 0, last = Double.NaN;
             for (OrderBook.Order a : book.asks()) {
                 if (a.price() > price || !(left > FundLedger.DUST)) break;
@@ -833,20 +834,21 @@ public final class FundView {
         double acbNow = lot == null ? 0 : lot.acb();
         double held = b.city();
         double cash = g.fundCashFree();
+        double dust = f.getLedger().moneyDust();
         List<String> warnings = new ArrayList<>();
         double over = value > 0 ? price / value - 1 : Double.NaN;
         if (o.buy()) {
             double units = o.byAmount() ? o.figure() / price : o.figure();
             double money = units * price;
-            if (money > cash + 1e-9) warnings.add("cash");
+            if (money > cash + dust) warnings.add("cash");
             double left = units, offU = 0, offM = 0, last = Double.NaN;
             for (OrderBook.Order a : book.asks()) {
-                if (a.price() > price || !(left > FundLedger.DUST)) break;
+                if (a.price() > price || !(left > dust)) break;
                 if (BondMarket.isFund(a.who())) continue;
                 double take = Math.min(left, a.quantity());
                 offU += take; offM += take * a.price(); left -= take; last = a.price();
             }
-            if (!(offU > FundLedger.DUST) && units > FundLedger.DUST) warnings.add("nothing offered");
+            if (!(offU > dust) && units > dust) warnings.add("nothing offered");
             if (over > 1e-9) warnings.add("over fair");
             double aheadU = 0, aheadRule = 0;
             for (OrderBook.Order x : book.bids()) {
@@ -860,7 +862,7 @@ public final class FundView {
             return new Quote(true, price, value, units, money, offU, offM, offU > 0 ? offM / offU : Double.NaN,
                     Math.max(0, units - offU), aheadU, aheadRule, Double.NaN, book.bestBid(), book.bestAsk(), over, 0,
                     cash, cash - money, held, unitsAfter, acbAfter, unitsAfter > 0 ? acbAfter / unitsAfter : Double.NaN,
-                    0, 0, offU > FundLedger.DUST ? last : Double.NaN, Double.NaN,
+                    0, 0, offU > dust ? last : Double.NaN, Double.NaN,
                     b.face() > 0 ? held / b.face() : 0, Double.NaN, b.face() > 0 ? unitsAfter / b.face() : 0, 0, Double.NaN,
                     Double.NaN, false, false, month, warnings);
         }
@@ -868,12 +870,12 @@ public final class FundView {
         double acbOut = held > 0 ? acbNow * units / held : 0;
         double left = units, offU = 0, offM = 0, last = Double.NaN;
         for (OrderBook.Order x : book.bids()) {
-            if (x.price() < price || !(left > FundLedger.DUST)) break;
+            if (x.price() < price || !(left > dust)) break;
             if (BondMarket.isFund(x.who())) continue;
             double take = Math.min(left, x.quantity());
             offU += take; offM += take * x.price(); left -= take; last = x.price();
         }
-        if (!(offU > FundLedger.DUST) && units > FundLedger.DUST) warnings.add("nothing offered");
+        if (!(offU > dust) && units > dust) warnings.add("nothing offered");
         double aheadU = 0, aheadRule = 0;
         for (OrderBook.Order a : book.asks()) {
             if (a.price() > price) break;
@@ -885,8 +887,8 @@ public final class FundView {
         return new Quote(false, price, value, units, units * price, offU, offM, offU > 0 ? offM / offU : Double.NaN,
                 Math.max(0, units - offU), aheadU, aheadRule, Double.NaN, book.bestBid(), book.bestAsk(), over, 0,
                 cash, cash + offM, held, held - units, acbNow - acbOut,
-                held - units > FundLedger.DUST ? (acbNow - acbOut) / (held - units) : Double.NaN,
-                acbOut, realized, offU > FundLedger.DUST ? last : Double.NaN, Double.NaN,
+                held - units > dust ? (acbNow - acbOut) / (held - units) : Double.NaN,
+                acbOut, realized, offU > dust ? last : Double.NaN, Double.NaN,
                 b.face() > 0 ? held / b.face() : 0, Double.NaN, b.face() > 0 ? (held - units) / b.face() : 0, 0, Double.NaN,
                 Double.NaN, false, false, month, warnings);
     }

@@ -7128,19 +7128,30 @@ public class KeptCheck {
         final Map<String, FundShare> shares = new LinkedHashMap<>();
         final Map<String, Double> purchased = new LinkedHashMap<>();
         final List<String> buys = new ArrayList<>();
+        final FundLedger.Activity handBond;
+        double handBondPaid;
+        boolean handBondClosed, handBondFilled;
         long sequence;
         int openRows, month;
         final long openingBuys;
         boolean covered = true;
 
         HeldFundWatch(Game g) {
+            this(g, null);
+        }
+
+        HeldFundWatch(Game g, String handBondKey) {
             for (int c = 0; c < Equity.COMPANIES.length; c++) {
                 double total = g.getEquity().getShares(c), split = g.getExchange().getSplitFactor(c);
                 shares.put(FundLedger.shareKey(Equity.COMPANIES[c]), new FundShare(g.getEquity().getCityMarketShares(c), total, split));
                 shares.put(FundLedger.rescueKey(Equity.COMPANIES[c]), new FundShare(g.getEquity().getCityRescueShares(c), total, split));
             }
             FundLedger ledger = g.getFund().getLedger();
-            for (FundLedger.Lot lot : ledger.getLots()) purchased.put(lot.key(), lot.bought() * g.getDenomination().getUnit());
+            double unit = g.getDenomination().getUnit();
+            for (FundLedger.Lot lot : ledger.getLots()) purchased.put(lot.key(), lot.bought() * unit);
+            handBond = handBondKey == null ? null : ledger.getActivity().stream()
+                    .filter(a -> a.open() && a.hand() && a.buy() && handBondKey.equals(a.key())).findFirst().orElse(null);
+            if (handBond != null) handBondPaid = handBond.money() * unit;
             sequence = (long) ledger.getDropped() + ledger.getActivity().size();
             openRows = (int) ledger.getActivity().stream().filter(FundLedger.Activity::open).count();
             openingBuys = ledger.getActivity().stream().filter(a -> a.open() && a.buy()).count();
@@ -7152,13 +7163,30 @@ public class KeptCheck {
             List<FundLedger.Activity> rows = ledger.getActivity();
             // Lifetime lot purchases survive activity trimming and increase even when a same-month BUY row aggregates.
             double unit = g.getDenomination().getUnit();
+            // Only the original hand order can explain growth in the bond's cumulative purchases.
+            double orderPaid = handBond == null || handBondClosed ? handBondPaid : handBond.money() * unit;
+            double handFill = orderPaid - handBondPaid;
+            double handRounding = Math.ulp(orderPaid) + Math.ulp(handBondPaid);
+            covered &= Double.isFinite(orderPaid) && handFill >= -handRounding;
+            boolean handFillAccounted = handFill <= handRounding;
             for (FundLedger.Lot lot : ledger.getLots()) {
                 double paid = lot.bought() * unit, before = purchased.getOrDefault(lot.key(), 0.0);
                 double rounding = Math.ulp(paid) + Math.ulp(before);
                 covered &= Double.isFinite(paid) && paid + rounding >= before;
-                if (paid > before + rounding) buys.add(g.getMonth() + " " + lot.key() + " cumulative purchases " + before + " -> " + paid);
+                double expected = before;
+                if (handBond != null && lot.key().equals(handBond.key())) {
+                    expected += handFill;
+                    rounding += handRounding + Math.ulp(expected);
+                    handFillAccounted = paid + rounding >= expected;
+                }
+                if (paid > expected + rounding) buys.add(g.getMonth() + " " + lot.key() + " cumulative purchases " + before + " -> " + paid);
                 purchased.put(lot.key(), paid);
             }
+            covered &= handFillAccounted;
+            handBondFilled |= handFill > handRounding && handFillAccounted;
+            handBondPaid = orderPaid;
+            // A closed row can leave the ledger, after which a currency reform no longer rescales it.
+            if (handBond != null && !handBond.open()) handBondClosed = true;
             long now = (long) ledger.getDropped() + rows.size(), appended = now - sequence;
             // With this much room beyond the preceding open rows, every newly appended row is retained at the tail.
             boolean complete = appended >= 0 && appended <= rows.size() && appended + openRows <= FundLedger.ACTIVITY_ROWS;
@@ -7183,13 +7211,23 @@ public class KeptCheck {
             List<String> bad = new ArrayList<>();
             for (String key : changed) {
                 FundShare before = shares.get(key);
-                if (before == null) { bad.add(key); continue; } // Bonds, preferred and warrants keep the old membership law.
+                if (before == null) {
+                    // A nonshare must already be present unless the fixture's outstanding hand bid filled it.
+                    if (!handBondFilled || !key.equals(handBond.key())) bad.add(key);
+                    continue;
+                }
                 boolean explained = false;
                 for (int c = 0; c < Equity.COMPANIES.length; c++) {
                     boolean market = key.equals(FundLedger.shareKey(Equity.COMPANIES[c]));
                     if (!market && !key.equals(FundLedger.rescueKey(Equity.COMPANIES[c]))) continue;
                     double units = market ? g.getEquity().getCityMarketShares(c) : g.getEquity().getCityRescueShares(c);
-                    explained = heldFundShare(before, units, g.getEquity().getShares(c), g.getExchange().getSplitFactor(c) / before.split());
+                    double splitSince = g.getExchange().getSplitFactor(c) / before.split();
+                    explained = heldFundShare(before, units, g.getEquity().getShares(c), splitSince);
+                    if (explained) {
+                        System.out.printf("  %s became visible: %s opening shares, %s now, split factor %s%n",
+                                key, before.units(), units, splitSince);
+                    }
+                    break;
                 }
                 if (!explained) bad.add(key);
             }
@@ -7513,7 +7551,9 @@ public class KeptCheck {
         // while its page was watched): the rule let go for one month, on Portfolio with every row that folds open, so that its buys settle
         // holdings the fund did not hold; then held again, and the months after it counted - Portfolio with the rows it settled, a settled
         // lot's page, and its ticket at its buy and sell review.
-        List<String> letGoFrom = new ArrayList<>(), settled = new ArrayList<>(), handOrdered = new ArrayList<>();
+        List<String> letGoFrom = new ArrayList<>(), settled = new ArrayList<>(), heldAgainFrom = new ArrayList<>();
+        HeldFundWatch[] heldAgain = {null};
+        String[] handOrdered = {null};
         String[] watched = {null};
         int[] watchedLeft = {0};
         List<Choice> settles = new ArrayList<>();
@@ -7540,7 +7580,7 @@ public class KeptCheck {
             }
             if (free == null) return "the fund's reach has no bond it does not hold that the world or the bank holds, running past the watch";
             int id = Integer.parseInt(free.substring(2));
-            handOrdered.add(free);
+            handOrdered[0] = free;
             g.fundBuyBond(id, g.fundCashFree() / 10, 0);
             month(g);
             CorporateBond cb = g.getBondMarket().bond(id);
@@ -7561,8 +7601,17 @@ public class KeptCheck {
             int cancelled = cancelAutomaticFundOrders(g);
             check("fixture: the held-again watch explicitly cancels automatic commitments (" + cancelled + "), leaving no automatic bid",
                     automaticFundBuys(g) == 0);
+            heldAgainFrom.addAll(b.fundHoldings());
+            HeldFundWatch watch = new HeldFundWatch(g, handOrdered[0]);
+            heldAgain[0] = watch;
+            check("fixture: the only previously opened buy that may fill is the fixture's hand bond",
+                    watch.openingBuys == (watch.handBond == null ? 0 : 1));
+            afterMonth = () -> {
+                if (beforeWatch != null) beforeWatch.run();
+                watch.observe(g);
+            };
             settled.clear();
-            settled.addAll(b.fundHoldings());
+            settled.addAll(heldAgainFrom);
             settled.removeAll(letGoFrom);
             b.fundPage("Portfolio");
             b.fundUnfold();
@@ -7594,19 +7643,27 @@ public class KeptCheck {
         }));
         settles.add(choice("...its ticket, buy by amount at fair, at its review", ticket(true, true, 25_000, "fair", 0, true)));
         settles.add(choice("...its ticket, sell by amount at fair, at its review", ticket(false, true, 25_000, "fair", 0, true)));
-        pageReshapedCaused(g, bench, tab, 63, settles);
+        try {
+            pageReshapedCaused(g, bench, tab, 63, settles);
+        } finally {
+            afterMonth = beforeWatch;
+        }
         List<String> lotsLast = fx(bench::fundHoldings);
-        List<String> other = new ArrayList<>(lotsLast);
-        other.removeAll(lotsAfter);
-        other.removeAll(settled);
-        // (The hand's own orders are good for a month on the book, and may fill after the rule is held again: the rule's are what is held.)
-        other.removeAll(handOrdered);
+        HeldFundWatch watch = heldAgain[0];
+        List<String> other = fx(() -> {
+            if (watch == null) return lotsLast;
+            watch.observe(g);
+            return watch.unexplained(g, heldAgainFrom, lotsLast);
+        });
+        check("the held-again watch observes every appended ledger row before it could be trimmed", watch != null && watch.covered);
+        check("the held-again rule records no new BUY activity except its existing hand bond"
+                + (watch == null ? "" : " (" + watch.buys + ")"), watch != null && watch.buys.isEmpty());
         check("fixture: the month the rule was let go settled holdings the fund did not hold, a settled lot's page and review watched after it ("
                 + settled.size() + " settled)", !settled.isEmpty());
         // (Its page and its two reviews: choice i is drawn and then a month lands, so the lot is held through the month after the third.)
         check("fixture: the settled lot watched, " + watched[0] + ", runs " + (watchedLeft[0] == Integer.MAX_VALUE ? "on (a share)" : watchedLeft[0] + " months")
                 + ", past the " + SETTLED_WATCH + " months its page is watched", watchedLeft[0] > SETTLED_WATCH);
-        check("fixture: the rule held again after its month, no lot but the ones it settled (" + lotsAfter.size() + " lots, then " + lotsLast.size()
+        check("fixture: the rule held again after its month, no lot but the ones it settled (" + heldAgainFrom.size() + " lots, then " + lotsLast.size()
                 + (other.isEmpty() ? "" : "; new " + other) + ")", other.isEmpty());
         check("fixture: the fund's cash stood over " + FUND_HELD_DUES + " months' transfer in every month 63 watched, so nothing was sold to pay it (" + fundShortMonths + " months under)",
                 fundShortMonths == 0);
@@ -9659,9 +9716,9 @@ public class KeptCheck {
 
     /** What one kept draw of the empty book saw: the rate before it, at each reading of its bands, and after it; whether the page says the pin; the nodes it made; KBQ1's receipt of them. */
     private record BookDraw(RateRead before, List<RateRead> bandsRead, RateRead after, boolean says, int made, String receipt) {
-        /** Whether the bands were read, and the last reading of them was of the pin the draw leaves. */
-        boolean readWhatLeft() {
-            return !bandsRead.isEmpty() && bandsRead.get(bandsRead.size() - 1).pinned() == after.pinned();
+        /** Whether the bands read the rate that was already posted when the draw began. */
+        boolean readPosted() {
+            return !bandsRead.isEmpty() && bandsRead.stream().allMatch(before::equals) && before.equals(after);
         }
 
         /** Where the bands' last reading stood and where the draw left the rate, as a label's words. */
@@ -9671,9 +9728,33 @@ public class KeptCheck {
         }
     }
 
+    /** Prove the empty book's rate and overdraft are already published, then capture the entire saved price. */
+    private static long[] postedBookMarket(String draw, Game city, double cash, boolean pinned) {
+        DebtManager ledger = city.getDebtManager();
+        double overdraft = Math.max(0, -cash);
+        double rate = ledger.rateOwing(overdraft + ledger.getAdvances(), 0);
+        check(draw + ": before drawing, the treasury is at " + cash + " and the market prices " + overdraft + " of overdraft",
+                city.getCash() == cash && city.cashShortfall() == overdraft && ledger.getOverdraft() == overdraft,
+                "cash " + city.getCash() + ", priced overdraft " + ledger.getOverdraft());
+        check(draw + ": before drawing, the exact rate is " + rate + (pinned ? ", at the ceiling" : ", below the ceiling"),
+                ledger.getRate() == rate && ledger.atCeiling() == pinned, "rate " + ledger.getRate());
+        return bookMarketBits(ledger);
+    }
+
+    private static long[] bookMarketBits(DebtManager ledger) {
+        return java.util.Arrays.stream(ledger.marketToSave()).mapToLong(Double::doubleToRawLongBits).toArray();
+    }
+
+    private static void bookMarketUnchanged(String draw, DebtManager ledger, long[] before) {
+        check(draw + ": the draw leaves every saved market field bit for bit",
+                java.util.Arrays.equals(before, bookMarketBits(ledger)));
+    }
+
     /** One kept draw of the empty book's page, the hook on its bands for the draw's length only. */
-    private static BookDraw drawBook(KeptBench bench, KeptBench.Page page, DebtManager ledger) throws Exception {
+    private static BookDraw drawBook(String draw, KeptBench bench, KeptBench.Page page, Game city, double cash, boolean pinned) throws Exception {
+        DebtManager ledger = city.getDebtManager();
         java.util.Set<javafx.scene.Node> heldBefore = bench.nodesOnPage();
+        long[] market = postedBookMarket(draw, city, cash, pinned);
         RateRead before = RateRead.of(ledger);
         List<RateRead> reads = new ArrayList<>();
         KeptBench.onBandsRead(() -> reads.add(RateRead.of(ledger)));
@@ -9683,6 +9764,7 @@ public class KeptCheck {
         } finally {
             KeptBench.onBandsRead(null);
         }
+        bookMarketUnchanged(draw, ledger, market);
         RateRead after = RateRead.of(ledger);
         int made = bench.counts(page)[0];
         boolean says = wordsOf(bench.nodesOnPage(), Integer.MAX_VALUE).stream().anyMatch(w -> w.contains(PINNED_BAND));
@@ -9696,17 +9778,20 @@ public class KeptCheck {
     }
 
     /** The kept page against the page built new in its place, as pageShows sets them: the first difference of their signatures, and of their pictures (null for none). */
-    private static String[] bookAgainstNew(KeptBench bench, KeptBench.Page page) throws Exception {
+    private static String[] bookAgainstNew(String of, KeptBench bench, KeptBench.Page page, Game city, double cash, boolean pinned) throws Exception {
         bench.passes();
         bench.finishPageAnimations();
         bench.settle();
         List<String> kept = bench.signature();
         int[] keptPx = bench.pixels();
+        String draw = of + ", built new";
+        long[] market = postedBookMarket(draw, city, cash, pinned);
         bench.showFresh(page);
         bench.finishPageAnimations();
         bench.settle();
         List<String> fresh = bench.signature();
         int[] freshPx = bench.pixels();
+        bookMarketUnchanged(draw, city.getDebtManager(), market);
         bench.restoreKeptPage();
         return new String[]{firstDifference(kept, fresh), alike(keptPx, freshPx) ? null : pixelDifference(keptPx, freshPx)};
     }
@@ -9718,11 +9803,9 @@ public class KeptCheck {
     }
 
     /**
-     * FPA1 and KBQ1: the Finances panel asks the alert bands, then the head's figures, and the empty book's page never prices the market
-     * itself, so the bands read the rate the month's last pricing left and the head then reprices it: a band one draw late. The empty book's
-     * treasury overdrawn by twice what the market's own price (DebtManager.rateOwing) pins at, and put back, drawn kept in the panel, wide
-     * and back, each draw's redraw against a page built new; the wide sheet, which asks the figures first, drawn into the pin as the control.
-     * Its own city; its checks count and none throws.
+     * FPA1 and KBQ1: a stale rate once left the empty book's alert band a draw late. Move the treasury between credit and twice the
+     * overdraft that pins the rate (DebtManager.rateOwing). MKT1 publishes each crossing when cash changes. The kept and fresh draws
+     * in the panel and on the wide sheet read the published price and leave every bit of it intact.
      */
     static void emptyBookPinProof() throws Exception {
         System.out.println("\n--- FPA1 and KBQ1: the empty book's rate crosses the pin between two draws, in the panel, wide and back ---");
@@ -9742,15 +9825,6 @@ public class KeptCheck {
         if (!(ledger.annualCapacityGdp() > 0 && ledger.annualCapacityRevenue() > 0)) return;
         KeptBench bench = fx(() -> new KeptBench(city));
         try {
-            KeptBench.Page page = fx(() -> {
-                bench.narrow(true);
-                KeptBench.Page book = bench.finances("the empty book in the panel", "The book", null);
-                bench.home(book);
-                bench.drawKept(book);
-                bench.passes();
-                bench.settle();
-                return book;
-            });
             // The premises: an empty book, a rate below the ceiling, a treasury in credit; the overdraft the market's own price pins at.
             double cash = city.getCash(), advances = ledger.getAdvances(), ceiling = ledger.ceilingRate();
             RateRead start = RateRead.of(ledger);
@@ -9774,62 +9848,71 @@ public class KeptCheck {
             check("FPA1 fixture: the market prices " + below + " of overdraft below the ceiling and " + pin + " at it",
                     ledger.rateOwing(below + advances, 0) < ceiling - 1e-9 && ledger.rateOwing(pin + advances, 0) >= ceiling - 1e-9);
 
-            // The treasury overdrawn by twice that, and not repriced: the ledger still quotes the rate it left.
-            RateRead stale = fx(() -> { city.setCashForTest(-2 * pin); return RateRead.of(ledger); });
-            check("FPA1 fixture: the treasury at -2D, not repriced, leaves the rate where it was, below the ceiling, while the market prices 2D at it (" + stale + ")",
-                    stale.points() == start.points() && !stale.pinned() && ledger.rateOwing(2 * pin + advances, 0) >= ceiling - 1e-9);
+            KeptBench.Page page = fx(() -> {
+                bench.narrow(true);
+                KeptBench.Page book = bench.finances("the empty book in the panel", "The book", null);
+                bench.home(book);
+                String draw = "FPA1: the initial empty book in the panel";
+                long[] market = postedBookMarket(draw, city, cash, false);
+                bench.drawKept(book);
+                bench.passes();
+                bench.settle();
+                bookMarketUnchanged(draw, ledger, market);
+                return book;
+            });
 
             // a. INTO the pin, in the panel.
+            double overdrawnCash = -2 * pin;
+            fx(() -> { city.setCashForTest(overdrawnCash); return null; });
             String into = "FPA1: the panel's empty book drawn into the pin";
-            BookDraw drawnIn = fx(() -> drawBook(bench, page, ledger));
+            BookDraw drawnIn = fx(() -> drawBook(into, bench, page, city, overdrawnCash, true));
             bookDrawDetail("drawn into the pin, in the panel", drawnIn);
-            check(into + ": the bands read the pin the draw leaves (" + drawnIn.reading() + ")", drawnIn.readWhatLeft());
+            check(into + ": the bands read the rate already posted (" + drawnIn.reading() + ")", drawnIn.readPosted());
             check(into + ": it says \"" + PINNED_BAND + "\"", drawnIn.says());
-            bookEqualsNew(into, fx(() -> bookAgainstNew(bench, page)));
-            BookDraw heldIn = fx(() -> drawBook(bench, page, ledger));
+            bookEqualsNew(into, fx(() -> bookAgainstNew(into, bench, page, city, overdrawnCash, true)));
+            BookDraw heldIn = fx(() -> drawBook(into + ", unchanged", bench, page, city, overdrawnCash, true));
             bookDrawDetail("drawn into the pin, in the panel, again unchanged", heldIn);
             check("KBQ1: the panel's empty book drawn into the pin: an unchanged draw creates no node", heldIn.made() == 0);
             if (heldIn.made() > 0) System.out.print(heldIn.receipt());
 
             // b. Wide, and back in the panel, the pin held.
             fx(() -> { bench.narrow(false); return null; });
-            BookDraw wide = fx(() -> drawBook(bench, page, ledger));
+            String thenWide = into + ", then wide";
+            BookDraw wide = fx(() -> drawBook(thenWide, bench, page, city, overdrawnCash, true));
             bookDrawDetail("drawn wide, the pin held", wide);
-            bookEqualsNew(into + ", then wide", fx(() -> bookAgainstNew(bench, page)));
+            bookEqualsNew(thenWide, fx(() -> bookAgainstNew(thenWide, bench, page, city, overdrawnCash, true)));
             fx(() -> { bench.narrow(true); return null; });
-            BookDraw back = fx(() -> drawBook(bench, page, ledger));
+            String thenBack = thenWide + " and back in the panel";
+            BookDraw back = fx(() -> drawBook(thenBack, bench, page, city, overdrawnCash, true));
             bookDrawDetail("drawn back in the panel, the pin held", back);
-            bookEqualsNew(into + ", then wide and back in the panel", fx(() -> bookAgainstNew(bench, page)));
+            bookEqualsNew(thenBack, fx(() -> bookAgainstNew(thenBack, bench, page, city, overdrawnCash, true)));
 
-            // c. OUT of the pin, in the panel: the treasury put back, not repriced.
-            RateRead pinned = fx(() -> { city.setCashForTest(cash); return RateRead.of(ledger); });
-            check("FPA1 fixture: the treasury put back, not repriced, leaves the rate at the pin, while the market prices no overdraft below it (" + pinned + ")",
-                    pinned.pinned() && ledger.rateOwing(advances, 0) < ceiling - 1e-9);
+            // c. OUT of the pin, in the panel.
+            fx(() -> { city.setCashForTest(cash); return null; });
             String out = "FPA1: the panel's empty book drawn out of the pin";
-            BookDraw drawnOut = fx(() -> drawBook(bench, page, ledger));
+            BookDraw drawnOut = fx(() -> drawBook(out, bench, page, city, cash, false));
             bookDrawDetail("drawn out of the pin, in the panel", drawnOut);
-            check(out + ": the bands read the pin the draw leaves (" + drawnOut.reading() + ")", drawnOut.readWhatLeft());
+            check(out + ": the bands read the rate already posted (" + drawnOut.reading() + ")", drawnOut.readPosted());
             check(out + ": it no longer says \"" + PINNED_BAND + "\"", !drawnOut.says());
-            bookEqualsNew(out, fx(() -> bookAgainstNew(bench, page)));
-            BookDraw heldOut = fx(() -> drawBook(bench, page, ledger));
+            bookEqualsNew(out, fx(() -> bookAgainstNew(out, bench, page, city, cash, false)));
+            BookDraw heldOut = fx(() -> drawBook(out + ", unchanged", bench, page, city, cash, false));
             bookDrawDetail("drawn out of the pin, in the panel, again unchanged", heldOut);
             check("KBQ1: the panel's empty book drawn out of the pin: an unchanged draw creates no node", heldOut.made() == 0);
             if (heldOut.made() > 0) System.out.print(heldOut.receipt());
 
             // d. The control: the wide sheet's empty book drawn into the pin, and back in the panel.
-            fx(() -> { bench.narrow(false); return null; });
-            RateRead stale2 = fx(() -> { city.setCashForTest(-2 * pin); return RateRead.of(ledger); });
-            check("FPA1 fixture: the treasury overdrawn again by 2D, not repriced, leaves the rate below the ceiling (" + stale2 + ")", !stale2.pinned());
+            fx(() -> { bench.narrow(false); city.setCashForTest(overdrawnCash); return null; });
             String control = "FPA1 control: the wide sheet's empty book drawn into the pin";
-            BookDraw wideIn = fx(() -> drawBook(bench, page, ledger));
+            BookDraw wideIn = fx(() -> drawBook(control, bench, page, city, overdrawnCash, true));
             bookDrawDetail("the wide sheet drawn into the pin", wideIn);
-            check(control + ": the bands read the pin the draw leaves (" + wideIn.reading() + ")", wideIn.readWhatLeft());
+            check(control + ": the bands read the rate already posted (" + wideIn.reading() + ")", wideIn.readPosted());
             check(control + ": it says \"" + PINNED_BAND + "\"", wideIn.says());
-            bookEqualsNew(control, fx(() -> bookAgainstNew(bench, page)));
+            bookEqualsNew(control, fx(() -> bookAgainstNew(control, bench, page, city, overdrawnCash, true)));
             fx(() -> { bench.narrow(true); return null; });
-            BookDraw wideBack = fx(() -> drawBook(bench, page, ledger));
+            String controlBack = control + ", and back in the panel";
+            BookDraw wideBack = fx(() -> drawBook(controlBack, bench, page, city, overdrawnCash, true));
             bookDrawDetail("the wide sheet's pin, drawn back in the panel", wideBack);
-            bookEqualsNew(control + ", and back in the panel", fx(() -> bookAgainstNew(bench, page)));
+            bookEqualsNew(controlBack, fx(() -> bookAgainstNew(controlBack, bench, page, city, overdrawnCash, true)));
         } finally {
             KeptBench.onBandsRead(null);
             fx(() -> { bench.release(); return null; });
@@ -12037,7 +12120,7 @@ public class KeptCheck {
             if (KeptBench.researchDrawsLevers(row, fu)) {
                 ok &= has(sig, label("Prize, a find")) && has(sig, label("Grant, a month"))
                         && has(sig, label(fu.roomPosts() > 0 ? KeptBench.researchGrantSub(fu) : "a grant buys nothing until a school hosts the field"))
-                        && (Double.isNaN(fu.labThreshold()) ? has(sig, label(KeptBench.researchPrizeSub(fu, true))) : has(sig, "labs come at " + Money.money(fu.labThreshold())));
+                        && (Double.isNaN(fu.labThreshold()) ? has(sig, label(KeptBench.researchPrizeSub(fu, true))) : has(sig, "labs come at " + Money.unitPrice(fu.labThreshold())));
             }
             if (!ok) off += f + "; ";
             cards &= ok;
@@ -12086,7 +12169,7 @@ public class KeptCheck {
         @SuppressWarnings("unchecked") List<String> chips = (List<String>) one[2];
         double[] oneAt = (double[]) one[5];
         check("a grant staged three posts up on engineering: the tray with its chip (\"" + chips + "\"), and THE BUDGET beside it", (boolean) one[1] && chips.size() == 1
-                && chips.get(0).equals("Engineering grant " + Money.money(engFu.grant()) + " → " + Money.money(more)) && has(sigOne, "THE BUDGET, a month"));
+                && chips.get(0).equals("Engineering grant " + Money.unitPrice(engFu.grant()) + " → " + Money.unitPrice(more)) && has(sigOne, "THE BUDGET, a month"));
         ResearchView.Budget budget = ResearchView.budget(town, s1);
         check("...THE BUDGET is the balance with the posts' bill (" + Money.signedTight(budget.before(), false) + " → " + Money.signedTight(budget.after(), false) + ")",
                 has(sigOne, label(Money.signedTight(budget.before(), false))) && has(sigOne, label(Money.signedTight(budget.after(), false))) && budget.after() < budget.before());
@@ -12108,8 +12191,8 @@ public class KeptCheck {
         });
         ResearchView.Staged s3 = ResearchView.Staged.none().withPrize(eng, lowPrize);
         ResearchView.Card c3 = ResearchView.card(town, eng, s3, ov.fields().get(0), asIs, ResearchView.preview(town, s3));
-        check("a prize under what a lab needs: the model reads it moved, the dial stands at it (" + Money.money(lowPrize) + ") and the mark \"labs come at " + Money.money(engFu.labThreshold()) + "\" stays on the dial",
-                c3.prizeMoved() && lowAt != null && Math.abs(lowAt[0] - lowPrize) <= lowAt[1] + 1e-9 && has(lowSig, "labs come at " + Money.money(engFu.labThreshold())));
+        check("a prize under what a lab needs: the model reads it moved, the dial stands at it (" + Money.money(lowPrize) + ") and the mark \"labs come at " + Money.unitPrice(engFu.labThreshold()) + "\" stays on the dial",
+                c3.prizeMoved() && lowAt != null && Math.abs(lowAt[0] - lowPrize) <= lowAt[1] + 1e-9 && has(lowSig, "labs come at " + Money.unitPrice(engFu.labThreshold())));
 
         // What reshapes the page: each stage, the discard, two dials at once, a month after each.
         pageReshapedCaused(town, bench, page, 100, List.of(

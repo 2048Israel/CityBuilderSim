@@ -4943,10 +4943,10 @@ final class MapView {
             + " closer in, a dot a field about the city's ground and offers. Past " + DepositMarks.ICON_CELLS_MOST + " world cells across ("
             + String.format("%,.0f", DepositMarks.ICON_CELLS_MOST * (double) World.CELL * World.PLOT_M / 1000) + " km) the map is too wide for them.";
 
-    /** ...and the Trade routes chip's (WN3). */
-    static String tradeTip() {
+    /** ...and the Trade routes chip's (WN3, MKT1). */
+    String tradeTip() {
         return "This month's trade as routes from the city: violet what we sell, sand what we buy, the width by money, none for a partner under "
-                + Currency.writing().write("0.3M") + " a month at 2025's prices (the same trade in the money of the day)."
+                + Money.unitPrice(tradeFeed().minLane()) + " a month."
                 + " Partners the same way share a lane. On a generated world, the biggest partners as arrows at the map's edge.";
     }
 

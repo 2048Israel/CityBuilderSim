@@ -50,19 +50,23 @@ public final class BankSheetFlow {
     public static final List<String> HEADS = List.of("WHERE IT COMES FROM", "THE BANK", "", "WHAT IT HOLDS");
 
     /** This month's sheet. */
-    public static Sankey of(SectorStatements.Table sheet) {
-        return build(sheet, false);
+    public static Sankey of(SectorStatements.Table sheet) { return of(sheet, 1); }
+
+    public static Sankey of(SectorStatements.Table sheet, double moneyUnit) {
+        return build(sheet, false, moneyUnit);
     }
 
     /** ...and a year ago's, off the statement's other column (mockup 18's docked card); empty when the year ago is not known. */
-    public static Sankey yearAgo(SectorStatements.Table sheet) {
-        return build(sheet, true);
+    public static Sankey yearAgo(SectorStatements.Table sheet) { return yearAgo(sheet, 1); }
+
+    public static Sankey yearAgo(SectorStatements.Table sheet, double moneyUnit) {
+        return build(sheet, true, moneyUnit);
     }
 
     private enum Side { NONE, ASSETS, LIABILITIES, EQUITY, MEMO }
 
-    private static Sankey build(SectorStatements.Table sheet, boolean then) {
-        Sankey.Builder b = Sankey.builder(Sankey.Unit.MONEY).style(Sankey.Style.PANEL.withHeads(HEADS));
+    private static Sankey build(SectorStatements.Table sheet, boolean then, double moneyUnit) {
+        Sankey.Builder b = Sankey.money(moneyUnit).style(Sankey.Style.PANEL.withHeads(HEADS));
         if (sheet == null || (then && !sheet.thenKnown())) return b.build();
         SectorStatements.Row assets = sheet.row(SectorStatements.BS_ASSETS);
         b.node(BANK, "The bank", 1, "TEXT_LABEL", Sankey.Icon.BANK, null, false,

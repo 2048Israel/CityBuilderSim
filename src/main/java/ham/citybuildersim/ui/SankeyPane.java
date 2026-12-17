@@ -807,8 +807,9 @@ public final class SankeyPane extends Pane {
 
     /** A figure in the Sankey's unit: money as the game writes it, units counted. */
     private String figure(double v) {
-        if (showCents && sankey.unit() == Sankey.Unit.MONEY && v > 0 && Money.toDollars(v) < .5) {
-            return v < Sankey.Unit.MONEY.tolerance ? "<" + Money.unitPrice(Sankey.Unit.MONEY.tolerance) : Money.unitPrice(v);
+        double cent = sankey.tolerance();
+        if (showCents && sankey.unit() == Sankey.Unit.MONEY && v > 0 && v < 50 * cent) {
+            return v < cent ? "<" + Money.unitPrice(cent) : Money.unitPrice(v);
         }
         return sankey.unit() == Sankey.Unit.MONEY ? Money.money(v) : Formats.INSTANCE.count(v);
     }

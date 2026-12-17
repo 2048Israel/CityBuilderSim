@@ -47,11 +47,21 @@ public final class SchoolingLadder {
     public record Row(EducationType qualification, String label, JobType job,
                       double paid, double target, double afterCost, int months,
                       double fees, double forgone, int workingMonths, boolean eligible,
-                      double pathFees) { }
+                      double pathFees) {
+        public double payAfterCourseForBar() { return Math.max(0, afterCost); }
+        public double courseCostForBar() { return Math.max(0, paid - payAfterCourseForBar()); }
+    }
 
     /** An immutable snapshot, so every bar and verdict reads the same month's figures. */
     public record View(AdultStage stage, double annualRate, int workingMonths, List<Row> rows) {
         public View { rows = List.copyOf(rows); }
+
+        /** The common scale for the monthly pay bars. */
+        public double payScale(double moneyUnit) {
+            double most = 1e-6 / moneyUnit;
+            for (Row row : rows) most = Math.max(most, row.paid());
+            return most;
+        }
 
         public Row row(EducationType type) {
             return rows.stream().filter(r -> r.qualification() == type).findFirst().orElseThrow();

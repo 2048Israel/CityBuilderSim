@@ -619,7 +619,7 @@ public class PolicyPagesCheck {
         List<TileView> tiles = b.tiles();
         String[] want = {
                 Money.money(CityNeeds.taxRaised(g)),
-                Money.moneyFull(g.getLabourMarket().cashMinimumWage()),
+                Money.unitPrice(g.getLabourMarket().cashMinimumWage()),
                 Money.pct2(g.getBank().bindingMinimum()),
                 Money.money(PolicyPreview.promises(g).total()),
                 Money.people(ResearchView.overview(g).working())};
@@ -1073,8 +1073,9 @@ public class PolicyPagesCheck {
         }
         check(city + ": the Sales door opens its own breakdown, even without refunds",
                 "Taxes/Who pays".equals(land(() -> b.pressBySector("Sales"))) && "Sales".equals(b.whoTax()), b.at());
+        double fold = g.getDenomination().money(.0005);
         int paidNothing = 0;
-        for (Sector s : g.getSectors().all()) if (Math.abs(g.getSectorBooks().get(s).tax()) < .0005) paidNothing++;
+        for (Sector s : g.getSectors().all()) if (Math.abs(g.getSectorBooks().get(s).tax()) < fold) paidNothing++;
         final int nothing = paidNothing;
         b.pressChip("Profit");
         check(city + ": the count of sectors paying no profit tax is inside Profit (" + nothing + ")",
@@ -1088,7 +1089,7 @@ public class PolicyPagesCheck {
         for (int i = 0; i < 4 && taxRows.size() > i + 1; i++) {
             String tax = PolicyBench.TAX_NAMES.get(i);
             TaxRowView row = taxRows.get(i + 1);
-            boolean took = Math.abs(booked[i]) < .0005 ? row.words().equals("nothing last month") : row.words().startsWith(Money.money(booked[i]) + " last month");
+            boolean took = booked[i] == 0 ? row.words().equals("nothing last month") : row.words().startsWith(Money.money(booked[i]) + " last month");
             check(city + ": ...its " + tax + " row gives revenue, the city's rate and both steps",
                     took && row.reading().equals(Money.pct2(cityRates[i])) && row.downOn() && row.upOn(),
                     row.toString());
@@ -1280,7 +1281,7 @@ public class PolicyPagesCheck {
         double floor = market.getMinimumWage();
         FloorView view = FloorView.of(g, floor);
         PolicyBench.FloorFigures f = PolicyBench.floorFigures(g, floor);
-        check(city + ", the floor tied to the average wage and set at it (" + Money.moneyFull(view.floor()) + "): next month's (" + Money.moneyFull(view.heldNow())
+        check(city + ", the floor tied to the average wage and set at it (" + Money.unitPrice(view.floor()) + "): next month's (" + Money.unitPrice(view.heldNow())
                         + ") reads apart, so the page dates its figures: " + f.floor() + ", " + f.knob(),
                 PolicyBench.datesDiffer(g, view.floor(), view.heldNow()) && view.heldNow() < .8 * view.floor() && f.floor().endsWith(" set") && f.knob().endsWith(" from next month"),
                 f.toString());
@@ -1296,7 +1297,7 @@ public class PolicyPagesCheck {
             check(city + " at " + (int) w[0] + ", dated: every floor figure is on the page as FloorFigures writes it, each naming its date", missing.isEmpty(), missing + " in " + words);
             PolicyBench.LineView line = lineOf(b.lines(), "floor");
             List<String> cut = line == null ? List.of("no line") : zoneNameFaults(line.zones());
-            check(city + " at " + (int) w[0] + ", dated: the knob is next month's floor (" + Money.moneyFull(view.heldNow()) + ") on the line's scale, and every zone's name is whole or tipped",
+            check(city + " at " + (int) w[0] + ", dated: the knob is next month's floor (" + Money.unitPrice(view.heldNow()) + ") on the line's scale, and every zone's name is whole or tipped",
                     line != null && near(line.knob(), view.heldNow()) && Math.abs(line.knobX() - line.expectX(view.heldNow())) <= 1.01 && cut.isEmpty(),
                     line == null ? "no line" : line.knob() + " at " + line.knobX() + " " + cut);
         }
@@ -1437,7 +1438,7 @@ public class PolicyPagesCheck {
 
     static String[] namesIn(String[] words, double[] at, int[] order) {
         String[] n = new String[order.length];
-        for (int i = 0; i < order.length; i++) n[i] = words[order[i]] + Money.moneyFull(at[order[i]]);
+        for (int i = 0; i < order.length; i++) n[i] = words[order[i]] + Money.unitPrice(at[order[i]]);
         return n;
     }
 
@@ -1451,8 +1452,10 @@ public class PolicyPagesCheck {
      */
     static void namesApart() throws Exception {
         String[] words = {"Expenses ", "Market min. ", "Unskilled ", "Base pay ", "Average "};
-        double going = 22, max = 41 * 1.12;
-        double[] picture = {22, FloorView.NEVER_UNDER * going, 20, going, 41}, young = {21.5, 19, 20, 21, 23}, spread = {5, 14, 23, 32, 41};
+        // The screenshot's dollars in model thousands, so the labels use the same precision as the wage line.
+        double going = .022, max = .041 * 1.12;
+        double[] picture = {.022, FloorView.NEVER_UNDER * going, .020, going, .041};
+        double[] young = {.0215, .019, .020, .021, .023}, spread = {.005, .014, .023, .032, .041};
         List<int[]> every = orders(5);
         boolean meetEach = true;
         for (int i = 0; i < 5; i++) for (int j = i + 1; j < 5; j++) {
@@ -1521,10 +1524,10 @@ public class PolicyPagesCheck {
         // (1) Who the floor reaches first: FloorView's figures.
         String paidTitle = FloorView.PAID_LIMIT.toUpperCase(java.util.Locale.ROOT);
         check(city + ": MINIMUM WAGE, OF BASE PAY and " + paidTitle + " (REV-WGB1: one limit, the market's, in the tile, its caption and the sentence) are FloorView's",
-                words.contains("MINIMUM WAGE") && words.contains(Money.moneyFull(view.floor()))
+                words.contains("MINIMUM WAGE") && words.contains(Money.unitPrice(view.floor()))
                 && words.contains("OF BASE PAY") && words.contains(Formats.INSTANCE.pct(view.floorOverGoing())) && words.contains(paidTitle) && words.contains(Money.people(view.paidTotal()))
                 && words.contains(PolicyBench.floorFigures(g, floor).paidCaption()),
-                Money.moneyFull(view.floor()) + " " + Formats.INSTANCE.pct(view.floorOverGoing()) + " " + PolicyBench.floorFigures(g, floor).paidCaption());
+                Money.unitPrice(view.floor()) + " " + Formats.INSTANCE.pct(view.floorOverGoing()) + " " + PolicyBench.floorFigures(g, floor).paidCaption());
         check(city + ": those " + FloorView.NEAR_LIMIT + " are FloorView.nearTotal() (" + Money.people(view.nearTotal()) + ") and nearShare() (" + Formats.INSTANCE.pct(view.nearShare())
                         + "), and the sentence under them names the first count by the same limit",
                 words.contains(Money.people(view.nearTotal())) && words.contains(FloorView.NEAR_LIMIT)
@@ -1537,7 +1540,7 @@ public class PolicyPagesCheck {
         check(city + ": Wages draws one line, the floor's", line != null && lines.size() == 1, lines.size() + "");
         if (line != null) {
             double binds = FloorView.NEVER_UNDER * view.goingRate(), always = FloorView.ALWAYS_OVER * view.goingRate();
-            check(city + ": the line's marks are one adult's cost (" + Money.moneyFull(view.costSum()) + "), where the floor starts to bind (" + Money.pct2(FloorView.NEVER_UNDER) + " of the going rate), the unskilled wage, the going rate and the average, each at its getter's value on the line's scale",
+            check(city + ": the line's marks are one adult's cost (" + Money.unitPrice(view.costSum()) + "), where the floor starts to bind (" + Money.pct2(FloorView.NEVER_UNDER) + " of the going rate), the unskilled wage, the going rate and the average, each at its getter's value on the line's scale",
                     markIs(line, "Expenses", view.costSum()) && markIs(line, "Market min.", binds) && markIs(line, "Unskilled", view.unskilledWage())
                             && markIs(line, "Base pay", view.goingRate()) && markIs(line, "Average", view.averageWage()) && line.marks().size() == 5,
                     line.marks().toString() + " scale " + line.min() + " to " + line.max() + " at " + line.width());
@@ -1548,7 +1551,7 @@ public class PolicyPagesCheck {
             for (PolicyBench.MarkView m : line.marks()) inside &= m.at() <= line.max();
             check(city + ": ...the scale starts at nothing and holds every mark", inside && line.max() > view.averageWage(), line.min() + " " + line.max());
             // REV-WGB1: the knob is the floor the month will strike from the floor in force (FloorView.heldNow()), under a tie to prices the floor in force.
-            check(city + ": the knob is at the floor the month strikes (" + Money.moneyFull(view.heldNow()) + ", the floor in force " + Money.moneyFull(view.floor()) + ") on that scale",
+            check(city + ": the knob is at the floor the month strikes (" + Money.unitPrice(view.heldNow()) + ", the floor in force " + Money.unitPrice(view.floor()) + ") on that scale",
                     near(line.knob(), view.heldNow()) && Math.abs(line.knobX() - line.expectX(view.heldNow())) <= 1.01,
                     line.knob() + " at " + line.knobX() + " expected " + line.expectX(view.heldNow()));
             List<PolicyBench.ZoneView> z = line.zones();
@@ -1565,20 +1568,20 @@ public class PolicyPagesCheck {
         List<PolicyBench.SliderView> sliders = b.sliders();
         PolicyBench.SliderView dial = sliderOf(sliders, min, max, step, floor);
         check(city + ": the floor is ONE slider (" + sliders.size() + " on the page), its ends the model's settable range, its step a two-hundredth of it, its reading today's money",
-                dial != null && sliders.size() == 1 && dial.reading().equals(Money.moneyFull(market.cashAt(floor))), sliders.toString() + " " + Money.moneyFull(market.cashAt(floor)));
+                dial != null && sliders.size() == 1 && dial.reading().equals(Money.unitPrice(market.cashAt(floor))), sliders.toString() + " " + Money.unitPrice(market.cashAt(floor)));
         double to = Math.min(max, floor + 12 * step);
         b.stageFloor(to);
         FloorView staged = FloorView.of(g, to);
         sliders = b.sliders();
         dial = sliderOf(sliders, min, max, step, to);
-        check(city + ": staged, the dial holds " + Money.moneyFull(staged.staged()) + " and the model still has " + Money.moneyFull(market.cashMinimumWage()), dial != null && dial.reading().equals(Money.moneyFull(staged.staged()))
+        check(city + ": staged, the dial holds " + Money.unitPrice(staged.staged()) + " and the model still has " + Money.unitPrice(market.cashMinimumWage()), dial != null && dial.reading().equals(Money.unitPrice(staged.staged()))
                 && near(market.getMinimumWage(), floor) && b.staged("floor"), sliders.toString());
         line = lineOf(b.lines(), "floor");
         check(city + ": ...and the knob moves with it to the floor the staged dial holds (FloorView.held(), REV-WGB1) on the same scale",
                 line != null && near(line.knob(), staged.held()) && Math.abs(line.knobX() - line.expectX(staged.held())) <= 1.01,
                 line == null ? "no line" : line.knob() + " at " + line.knobX());
-        check(city + ": ...the page offers \"Set minimum wage to " + Money.moneyFull(staged.staged()) + "\"", b.words().contains("Set minimum wage to " + Money.moneyFull(staged.staged())), b.words().toString());
-        b.pressAction("Set minimum wage to " + Money.moneyFull(staged.staged()));
+        check(city + ": ...the page offers \"Set minimum wage to " + Money.unitPrice(staged.staged()) + "\"", b.words().contains("Set minimum wage to " + Money.unitPrice(staged.staged())), b.words().toString());
+        b.pressAction("Set minimum wage to " + Money.unitPrice(staged.staged()));
         check(city + ": ...applied, the model has the floor and nothing is staged", near(market.getMinimumWage(), to) && !b.staged("floor"), market.getMinimumWage() + " " + b.staged("floor"));
         // A floor past the line's end is held at its end, and the line's marks do not move.
         FloorView top = FloorView.of(g, max);
@@ -2174,8 +2177,9 @@ public class PolicyPagesCheck {
         TaxPolicy shown = policy().copy();
         shown.setWageOffset(band, offset);
         PolicyPreview.TaxTake take = PolicyPreview.taxTake(g, shown);
+        double fold = g.getDenomination().money(.0005);
         int paying = 0;
-        for (WageBand other : WageBand.values()) if (take.wage(other) >= .0005) paying++;
+        for (WageBand other : WageBand.values()) if (take.wage(other) >= fold) paying++;
         String where = "m" + g.getMonth() + " " + band.label() + " " + when;
         String rate = Money.pct2(shown.effectiveWageRate(band)), amount = Money.money(take.wage(band));
         RowView row = b.payerRows().stream().filter(r -> r.name().equals(band.label())).findFirst().orElse(null);

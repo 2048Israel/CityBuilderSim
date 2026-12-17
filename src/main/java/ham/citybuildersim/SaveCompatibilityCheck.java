@@ -2509,12 +2509,13 @@ public final class SaveCompatibilityCheck {
         HistorySave h = city.getHistorySave();
         int last = h.getMonth().get(h.months() - 1);
         String bank = Equity.COMPANIES[Equity.BANK], priceKey = HistorySave.priceKey(bank);
+        double minimumPrice = city.getDenomination().money(FundView.MIN_RECORDED_PRICE);
         boolean endpoints = true;
         for (int months : new int[] {1, 2, FundView.MOVE_MONTHS}) {
             double[] values = r19Calendar(h, priceKey, last, months + 1);
             double then = values[0], now = values[months];
-            double move = then >= FundView.MIN_RECORDED_PRICE && now >= FundView.MIN_RECORDED_PRICE ? now / then - 1 : Double.NaN;
-            endpoints &= r19Same(FundView.move(h, bank, months), move)
+            double expected = then >= minimumPrice && now >= minimumPrice ? now / then - 1 : Double.NaN;
+            endpoints &= r19Same(FundView.move(h, bank, months, minimumPrice), expected)
                     && FundView.recordShort(h, bank, months) == (Double.isNaN(then) || Double.isNaN(now));
         }
         int count = Math.min(FundView.MOVE_MONTHS + 1, last - h.firstMonthOf(0) + 1);
@@ -6339,18 +6340,35 @@ public final class SaveCompatibilityCheck {
     /** A backup repaired before the first write must supersede the damaged history's old protection digest. */
     private static void repairedNativeHistory(byte[] save, byte[] history, JsonObject expected) throws Exception {
         byte[] damaged = "{SAVE1 malformed history before restoring its healthy backup".getBytes(StandardCharsets.UTF_8);
-        for (String route : List.of("menu", "direct", "history")) {
+        JsonObject sourceCity = object(save), sourceHistory = object(history);
+        List<String> identifiers = List.of("cityId", "timelineId", "savePairToken");
+        boolean marked = identifiers.stream().anyMatch(key -> sourceCity.has(key) || sourceHistory.has(key));
+        if (marked) check("native graph repair starts with matching city, timeline and pair identifiers",
+                identifiers.stream().allMatch(key -> sourceCity.has(key) && !sourceCity.get(key).isJsonNull()
+                        && sourceCity.get(key).equals(sourceHistory.get(key))));
+
+        List<String> routes = marked ? List.of("menu", "direct", "history", "history-unmarked")
+                : List.of("menu", "direct", "history-unmarked");
+        for (String route : routes) {
+            boolean unmarkedHistory = route.equals("history-unmarked");
+            boolean historyOnly = unmarkedHistory || route.equals("history");
+            byte[] repairSave = unmarkedHistory && marked ? r15Unmarked(sourceCity).getBytes(StandardCharsets.UTF_8) : save;
+            byte[] repairHistory = unmarkedHistory && marked ? r15Unmarked(sourceHistory).getBytes(StandardCharsets.UTF_8) : history;
+            if (unmarkedHistory) check("legacy graph repair starts with an unmarked city and history",
+                    List.of(object(repairSave), object(repairHistory)).stream().allMatch(json ->
+                            identifiers.stream().noneMatch(json::has) && !json.has("timelineAncestors") && !json.has("historyOrigin")));
             GameFiles files = GameFiles.scratch("SAVE1-repaired-history-" + route);
             Files.createDirectories(files.savesDirectory());
-            Files.write(files.saveFile(10), save);
+            Files.write(files.saveFile(10), repairSave);
             Files.write(files.historyFile(10), damaged);
             Path backup = files.getDirectory().resolve("healthy-history.backup");
-            Files.write(backup, history);
+            Files.write(backup, repairHistory);
             Game running = new Game(files);
             quiet(() -> { running.loadGameSave(10); return null; });
             check(route + " repair starts with malformed native history recovered before any writer runs",
                     running.getLoadFailure() == null && freshOwnPoint(running)
                             && Arrays.equals(damaged, Files.readAllBytes(files.historyFile(10))) && originalCount(files) == 0);
+            Notice warning = running.getInbox().live("saved-history");
             Files.copy(backup, files.historyFile(10), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             quiet(() -> {
                 if (route.equals("menu")) running.loadGameSave(10);
@@ -6359,21 +6377,28 @@ public final class SaveCompatibilityCheck {
                 return null;
             });
             JsonObject restored = expected.deepCopy();
-            if (route.equals("history")) restored.addProperty("historyRows", 1);
-            check(route + (route.equals("history") ? " history-only legacy repair retains its own point and whole-pair warning"
-                            : " full legacy backup reload adopts every honest graph and exact city figure"),
-                    running.getLoadFailure() == null && figures(running).equals(restored)
-                            && (route.equals("history") ? freshOwnPoint(running) && running.getInbox().live("saved-history") != null
-                                    : historyDigest(new com.google.gson.Gson().fromJson(new String(history, StandardCharsets.UTF_8), HistorySave.class))
-                                            .equals(historyDigest(running.getHistorySave())))
-                            && Arrays.equals(history, Files.readAllBytes(files.historyFile(10))));
+            if (unmarkedHistory) restored.addProperty("historyRows", 1);
+            HistorySave expectedHistory = new com.google.gson.Gson().fromJson(
+                    new String(repairHistory, StandardCharsets.UTF_8), HistorySave.class);
+            boolean exactGraphs = unmarkedHistory ? freshOwnPoint(running)
+                    : marked ? nativeHistoryHash(expectedHistory).equals(nativeHistoryHash(running.getHistorySave()))
+                    : historyDigest(expectedHistory).equals(historyDigest(running.getHistorySave()));
+            String repair = switch (route) {
+                case "history-unmarked" -> " graph-only legacy repair retains its own point and whole-pair warning";
+                case "history" -> " graph-only native repair restores the exact graphs and retains the whole-pair warning";
+                default -> " full backup reload restores every graph and exact city figure";
+            };
+            check(route + repair, running.getLoadFailure() == null && figures(running).equals(restored) && exactGraphs
+                    && (!historyOnly || warning != null && warning == running.getInbox().live("saved-history"))
+                    && Arrays.equals(repairSave, Files.readAllBytes(files.saveFile(10)))
+                    && Arrays.equals(repairHistory, Files.readAllBytes(files.historyFile(10))));
             for (boolean streamed : List.of(false, true)) {
                 for (boolean historyTarget : List.of(false, true)) {
                     // A distinct, valid JSON byte sequence proves the writer actually replaced its target.
-                    Files.write(files.saveFile(10), save);
-                    Files.write(files.historyFile(10), history);
+                    Files.write(files.saveFile(10), repairSave);
+                    Files.write(files.historyFile(10), repairHistory);
                     Path target = historyTarget ? files.historyFile(10) : files.saveFile(10);
-                    byte[] nativeBytes = historyTarget ? history : save;
+                    byte[] nativeBytes = historyTarget ? repairHistory : repairSave;
                     byte[] replacement = Arrays.copyOf(nativeBytes, nativeBytes.length + 1);
                     replacement[replacement.length - 1] = '\n';
                     boolean[] bodyCalled = {false};
@@ -6385,7 +6410,7 @@ public final class SaveCompatibilityCheck {
                                     + (historyTarget ? "history" : "city") + " writes with their exact replacement bytes",
                             result.whole() && (!streamed || bodyCalled[0])
                                     && Arrays.equals(replacement, Files.readAllBytes(target))
-                                    && Arrays.equals(historyTarget ? save : history,
+                                    && Arrays.equals(historyTarget ? repairSave : repairHistory,
                                             Files.readAllBytes(historyTarget ? files.saveFile(10) : files.historyFile(10))));
                 }
             }

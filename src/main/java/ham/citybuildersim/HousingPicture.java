@@ -436,7 +436,7 @@ public final class HousingPicture {
         // Lines of their own, not parts of the revenue above them: the statement's revenue holds sales the rent is not (HousingViewCheck 3).
         rows.add(row("rent billed", money(b.rents())));
         for (Map.Entry<String, Double> e : b.parts().entrySet()) rows.add(row(e.getKey(), money(e.getValue())));
-        if (Math.abs(b.upkeepAsAgent()) > HousingView.DUST) rows.add(row("billed on as the owners' agent", money(b.upkeepAsAgent())));
+        if (Math.abs(b.upkeepAsAgent()) > v.moneyDust()) rows.add(row("billed on as the owners' agent", money(b.upkeepAsAgent())));
         rows.add(row("staff", money(b.payroll())));
         rows.add(row("power", money(b.electricity())));
         rows.add(row("water", money(b.water())));
@@ -459,7 +459,7 @@ public final class HousingPicture {
         rows.add(row("...property tax", money(b.tax())));
         rows.add(row("...common fees", money(b.fees())));
         rows.add(row("...their own costs", money(b.costs())));
-        rows.add(hot("unpaid", money(b.unpaid()), b.unpaid() > HousingView.DUST));
+        rows.add(hot("unpaid", money(b.unpaid()), b.unpaid() > v.moneyDust()));
         return new IndustryPicture.Cell("What owners paid", Part.OWNER_LIVED.colour,
                 bar(new double[]{b.paid(), b.unpaid()}, new String[]{Part.OWNER_LIVED.colour, UNSERVED}), rows);
     }
@@ -472,13 +472,14 @@ public final class HousingPicture {
             if (c == null) continue;
             owners += c.ownersDue();
             ours += c.realEstateDue();
+            boolean overdue = c.callDue() > v.moneyDust();
             rows.add(hot(f.name() + ", owners " + String.format("%.0f%%", 100 * c.share()),
-                    money(c.cash()) + (c.callDue() > HousingView.DUST ? " · owed " + money(c.callDue()) : ""), c.callDue() > HousingView.DUST));
+                    money(c.cash()) + (overdue ? " · owed " + money(c.callDue()) : ""), overdue));
         }
         rows.add(0, row("the month's budget, owners' part", money(owners)));
         rows.add(1, row("...Real Estate's unsold homes' part", money(ours)));
         rows.add(2, row("cash in the accounts", money(v.accountCash())));
-        rows.add(3, hot("owed by owners", money(v.accountCall()), v.accountCall() > HousingView.DUST));
+        rows.add(3, hot("owed by owners", money(v.accountCall()), v.accountCall() > v.moneyDust()));
         return new IndustryPicture.Cell("Common accounts", Part.OWNER_LIVED.colour,
                 bar(new double[]{owners, ours}, new String[]{Part.OWNER_LIVED.colour, Part.EMPTY.colour}), rows);
     }
@@ -496,7 +497,7 @@ public final class HousingPicture {
         rows.add(row("leases paid this month", money(p.receipts())));
         rows.add(row("...to Real Estate", money(p.realEstateReceipts())));
         rows.add(row("common parking cash", money(p.commonCash())));
-        rows.add(hot("owed on the facilities", money(p.callDue()), p.callDue() > HousingView.DUST));
+        rows.add(hot("owed on the facilities", money(p.callDue()), p.callDue() > v.moneyDust()));
         return new IndustryPicture.Cell("Parking", INCLUDED,
                 bar(new double[]{p.included(), p.leased(), p.vacant(), p.unserved()}, new String[]{INCLUDED, LEASED, FREE, UNSERVED}), rows);
     }

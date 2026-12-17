@@ -7348,7 +7348,7 @@ public final class GameVersion {
      *     note 11. A city of flat ground is priced by the old expressions.
      *   - Harness: LandClassCheck (new); LandClassRenders, docs/queue/ET3/.
      */
-    public static final String VERSION = "0.9.350";
+    public static final String VERSION = "0.9.351";
 
     /**
      * The save shape.
@@ -8379,7 +8379,12 @@ public final class GameVersion {
      * ALL_USD. Refuse format 67 and older rather than reinterpret a city's
      * reserve policy. No conversion.
      */
-    public static final int SAVE_FORMAT = 68;
+    /* MKT1: the fare applied, the rider split and the fares banked cannot be
+     * recovered from format 68 after the fare policy has moved. The wage-tax
+     * handoff also carries the struck levy by pay tier. The floor rises to 69.
+     * Build 0.9.346 is the last build that opens format 68.
+     */
+    public static final int SAVE_FORMAT = 69;
 
     /** The distributed final demo's format, pinned at launch forever; zero keeps prelaunch floor bumps. */
     public static final int LAUNCH_SAVE_FORMAT = 0;
@@ -8390,7 +8395,7 @@ public final class GameVersion {
      * free-demo format and keep this floor there forever; every later format
      * ships its n-to-n+1 converter in SaveConversions (SAVE1).
      */
-    public static final int OLDEST_LOADABLE_FORMAT = 68;
+    public static final int OLDEST_LOADABLE_FORMAT = 69;
 
     /**
      * The game's name, on the title screen and in the window's title (BR1, 2026-10-27: Jerus chose

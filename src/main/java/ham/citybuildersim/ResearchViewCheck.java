@@ -41,7 +41,7 @@ import java.util.Map;
  *      length rule, the empty case included.
  *   5. THE FLAGS. One entry a discovery, of its kind, at its month, in the words of its source; not in the decision log; and ChartModel.flags(log, more) puts a
  *      month's decisions and discoveries in one flag, decisions first, and keeps other months apart.
- *   6. THE EQUIPMENT. fitted + unfitted = buildings; the verdict is the Fit pill's; a piece not known at the month is absent and appears once it is; what is
+ *   6. THE EQUIPMENT. fitted + unfitted = buildings; the verdict is the private fitting verdict; a piece is listed once it is known; what is
  *      on site is counted; the sector filter keeps only its sector's templates, in every sector the city's stacks stand in (a third, a Fabrication
  *      Shop in Manufacturing, caused: R2b-V); the discovery that made a piece known is on its row.
  *   7. THE RECIPES IN USE. Each listed recipe is non-default and known; running is Recipes.chosen() over the parts' sizes (a template with no piece is all
@@ -538,7 +538,7 @@ public class ResearchViewCheck {
     /* ==================== 6. the equipment ==================== */
 
     static void sectionSix(Game town) throws Exception {
-        System.out.println("\n--- 6. the equipment: what stands and is known, with the Fit pill's verdict, from both sides of a piece being known ---");
+        System.out.println("\n--- 6. the equipment and private fitting verdicts before and after a piece becomes known ---");
         int month = town.getMonth();
         List<ResearchView.PieceRow> rows = ResearchView.equipment(town, null);
         check("the town's equipment has rows", !rows.isEmpty());
@@ -558,7 +558,7 @@ public class ResearchViewCheck {
         }
         check("every row is a stack that stands, with fitted + unfitted = buildings, unfitted the stack's count (at most its buildings) and on site what the fittings hold",
                 stands && arithmetic);
-        check("...its verdict is EquipmentFit.verdict() on that stack and piece - the Fit pill's call - and every piece is known at the city's month", verdicts && known);
+        check("...its private fitting verdict is EquipmentFit.verdict() on that stack and piece, and every piece is known at the city's month", verdicts && known);
         check("...in the templates' order", order);
         double buildings = 0, fitted = 0;
         for (ResearchView.PieceRow row : rows) {

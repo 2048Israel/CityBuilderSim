@@ -6128,6 +6128,14 @@ public class BuildingManager {
 
     public double getForeignMaterial() { return foreignMaterial; }
 
+    /** The founding-money rounding cutoff for the premium left to distribute to sites. */
+    private static final double PREMIUM_DUST = 1e-9;
+    private double premiumDust = PREMIUM_DUST;
+
+    void seedMoneyTolerance(double unit) {
+        premiumDust = PREMIUM_DUST / unit;
+    }
+
     /** The premium, his bill less what his share of the month earned at the sites' rates, its material apart, earned ahead from the claiming sites. See the banner above. */
     private void earnAtHisPrice(int siteOutput, int foreignPoints, double foreignPrice) {
         double ownMonth = siteOutput + controlEvents.overtimePoints;
@@ -6154,7 +6162,7 @@ public class BuildingManager {
             }
         }
         // ...by weight, and what a site's contracts could not take goes round the others still holding some.
-        for (int round = 0; round < stacks.size() && premium > 1e-9; round++) {
+        for (int round = 0; round < stacks.size() && premium > premiumDust; round++) {
             double total = 0;
             for (int k = 0; k < stacks.size(); k++) if (weight[k] > 0 && stacks.get(k).getHomeSpare() > 0) total += weight[k];
             if (!(total > 0)) break;
@@ -10476,12 +10484,14 @@ public class BuildingManager {
 
     /** Every template's price, and the materials the city is holding, in the new unit. */
     public void redenominate(double scale) {
+        premiumDust *= scale;
         for (BuildingsTemplate t : templates) {
             if (t != null) t.redenominate(scale);
         }
         for (BuildingsStacks s : stacks) s.redenominate(scale);
         control.redenominate(scale);
         materialsCost *= scale;
+        abroadBill *= scale;
         // ...and the rate kept for the world's price of a point (REV-FC2, the second review): the D$ per US$ is in today's
         // unit, EconomyManager.redenominate() scales its own and hands it on at the next strike only, so until then the
         // builders read the old unit's rate - the materials' price, struck from it, is scaled on the line above.

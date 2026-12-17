@@ -19,7 +19,7 @@ import java.nio.file.Path;
  * miss one compile-time constant and a House is a hundred times dearer the next
  * morning.
  *
- * So the test is not a list of fields. It is TWO CITIES:
+ * The trajectory test runs TWO CITIES:
  *
  *   A runs normally.
  *   B is the same city, reformed, and then run for exactly as long.
@@ -31,9 +31,9 @@ import java.nio.file.Path;
  * and a changed relative price changes what gets built and who moves in - so
  * the populations part company and the harness says so.
  *
- * That is a much stronger assertion than "the balances add up", and it is the
- * only one that can be trusted, because nobody can enumerate this codebase's
- * money by reading it.
+ * The field check runs a separate reform on a disposable city. It discovers
+ * local money in the model and populates empty slots, including dormant bills
+ * that might otherwise stay at zero throughout the trajectory test.
  *
  * The twins have no transit, so a second pair with a bus network is reformed
  * by a thousand in section 6 (B6, 0.7.47): the month's transit lines, the
@@ -675,16 +675,17 @@ public class DenominationCheck {
         double cashBefore = saved.getCash();
         double rentBefore = rent(saved);
         double unitBefore = saved.getDenomination().getUnit();
-        quietly(() -> saved.saveGame(1));
+        quietly(() -> saved.saveGame(10));
 
         Game back = new Game(files);
-        quietly(() -> back.loadGameSave(1));
+        quietly(() -> back.loadGameSave(10));
 
         close("the unit came back", back.getDenomination().getUnit(), unitBefore, 1e-9);
         close("...and the money with it", back.getCash(), cashBefore, 1e-6);
         close("...and the rent it was charging", rent(back), rentBefore, 1e-9);
         close("...and a House still costs what it cost",
                 cost(back, "House"), cost(saved, "House"), 1e-9);
+        ReformPayments.priceBasket(saved, back);
 
         /* ============ 6. AND THE TRAMS (B6, 0.7.47) ============
 
@@ -766,6 +767,11 @@ public class DenominationCheck {
         out.printf("   %d working rows clear their fixed bills unreformed; %d of them do not, reformed%n", working, wentNegative);
         assertTrue("no working row's income after fixed bills goes negative across a reform",
                 working > 0 && wentNegative == 0 && plainCells.size() == reformedCells.size());
+
+        ReformFields.city(plain);
+        ReformFields.nextBills(buses);
+        ReformPayments.check();
+        ReformTwin.check();
 
         // REV-CUR1 12: the fare edited between presses reaches the riders at the month's 6d; until then the network reads the
         // dial the last month told it. The load told it the policy's dial, the edit, so a reloaded city counted its riders at

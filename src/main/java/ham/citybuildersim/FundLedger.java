@@ -67,7 +67,7 @@ public final class FundLedger {
     /** The newest activity rows kept: the played research cities made 0-5 a month, and 37 in the busiest month after a pay-in, so this is some fifteen years of a quiet fund and two of a busy one. Older rows are dropped, and counted. */
     public static final int ACTIVITY_ROWS = 1000;
 
-    /** Anything this small, in units or money, is the arithmetic's dust: a lot holding less is closed, a fill this small is no trade (OrderBook.DUST). */
+    /** The arithmetic's dust for share counts, and the founding threshold for cash and face. */
     public static final double DUST = OrderBook.DUST;
 
     /** A write-down that takes less than this share of a bond's face is booked on its lot but given no row: a restructure keeping all but a sliver of the face (the 600-month research city's year made 24 such, each under D$1; the default playtest, some thirteen a month) is not an event. A tenth of a percent. */
@@ -159,7 +159,7 @@ public final class FundLedger {
         /** What its buys were worth at the step's value when it made them (a share's fair value, a bond's value), against `bought`, what they cost. */
         public double boughtValue()  { return boughtValue; }
         /** How far under that value it bought, as a share of it: 0.26 for 74 paid for 100 worth; NaN with nothing bought since tracking began. */
-        public double underValue()   { return boughtValue > DUST && bought > DUST ? 1 - bought / boughtValue : Double.NaN; }
+        public double underValue(double moneyDust) { return boughtValue > moneyDust && bought > moneyDust ? 1 - bought / boughtValue : Double.NaN; }
         /** The income it was paid in the last month it was paid any, and that month (-1: none yet). */
         public double lastIncome()   { return lastIncome; }
         public int lastIncomeMonth() { return lastIncomeMonth; }
@@ -217,11 +217,11 @@ public final class FundLedger {
         /** ...and what of it lapsed, unfilled, at the step that withdrew it. */
         public double lapsed()    { return lapsed; }
         /** The average price a unit it filled at, or NaN for nothing filled. */
-        public double average()   { return units > DUST ? money / units : Double.NaN; }
+        public double average(double quantityDust) { return units > quantityDust ? money / units : Double.NaN; }
         /** A buy's units at the step's value when it filled (money); 0 where it was not known. */
         public double value()     { return value; }
         /** How far under that value it paid, as a share of it, or NaN. */
-        public double underValue() { return value > DUST && money > DUST ? 1 - money / value : Double.NaN; }
+        public double underValue(double moneyDust) { return value > moneyDust && money > moneyDust ? 1 - money / value : Double.NaN; }
     }
 
     /* ============================== the state ============================== */
@@ -235,6 +235,16 @@ public final class FundLedger {
 
     /** Lots by key, rebuilt on demand (never saved). */
     private transient Map<String, Lot> index;
+    /** Cash and face dust in the current currency, derived from the city's denomination. */
+    private transient double moneyDust = DUST;
+
+    void seedMoneyTolerance(double unit) { moneyDust = DUST / unit; }
+
+    /** The rounding threshold for amounts in local money. */
+    public double moneyDust() { return moneyDust; }
+
+    /** Shares stay in the same unit, while bond quantities are local face. */
+    public double quantityDust(boolean bond) { return bond ? moneyDust : DUST; }
 
     public FundLedger() { }
 
@@ -245,6 +255,7 @@ public final class FundLedger {
         if (activity != null) for (Activity a : activity) if (a != null) f.activity.add(a.copy());
         f.trackingSince = trackingSince;
         f.dropped = dropped;
+        f.moneyDust = moneyDust;
         return f;
     }
 
@@ -319,10 +330,10 @@ public final class FundLedger {
     }
 
     /** A lot bought into again after it closed is held again; its record stands. */
-    private static void reopen(Lot l, int month) {
+    private void reopen(Lot l, int month) {
         if (l.closedMonth >= 0) {
             l.closedMonth = -1;
-            if (!(l.acb > DUST)) l.since = month;
+            if (!(l.acb > moneyDust)) l.since = month;
         }
     }
 
@@ -378,7 +389,7 @@ public final class FundLedger {
         Activity last = null;
         for (Activity a : activity) {
             if (!(a.open && a.hand && a.buy == buy && java.util.Objects.equals(a.key, key))) continue;
-            if (a.units < a.asked - DUST) return a;
+            if (a.units < a.asked - quantityDust(key != null && key.startsWith("B:"))) return a;
             last = a;
         }
         return last;
@@ -502,14 +513,14 @@ public final class FundLedger {
     void soldBond(CorporateBond b, boolean hand, double q, double price, double faceBefore, int month) {
         if (b == null || !(q > 0) || !(price > 0)) return;
         Lot l = bondLot(b, month);
-        double out = faceBefore > DUST ? l.acb * Math.min(1, q / faceBefore) : l.acb;
-        if (faceBefore - q <= DUST) out = l.acb;
+        boolean closed = faceBefore - q <= moneyDust;
+        double out = !closed && faceBefore > moneyDust ? l.acb * Math.min(1, q / faceBefore) : l.acb;
         double cash = q * price;
         l.acb -= out;
         l.acbOut += out;
         l.proceeds += cash;
         l.realized += cash - out;
-        if (faceBefore - q <= DUST) { l.acb = 0; l.closedMonth = month; }
+        if (closed) { l.acb = 0; l.closedMonth = month; }
         Activity a = fillRow(month, l.key, hand, false);
         a.units += q;
         a.money += cash;
@@ -565,7 +576,7 @@ public final class FundLedger {
             a.units += before - Math.max(0, after);
             a.realized -= out;
         }
-        if (after <= DUST) { l.acb = 0; l.closedMonth = month; }
+        if (after <= moneyDust) { l.acb = 0; l.closedMonth = month; }
     }
 
     /** A company's shares gone with the company, the fund's market book among them (LF1, Exchange.cancelShortHeld()): what is left of their cost, a realized loss. */
@@ -695,7 +706,7 @@ public final class FundLedger {
     void handPosted(String key, boolean buy, double units, double limit, int month) {
         Activity a = add(month, buy ? BUY : SELL, key, true);
         a.buy = buy;
-        a.open = units > DUST;
+        a.open = units > quantityDust(key != null && key.startsWith("B:"));
         a.asked = Math.max(0, units);
         a.limit = limit;
         if (!a.open) a.note = "nothing to post";
@@ -767,7 +778,7 @@ public final class FundLedger {
             }
         }
         for (CorporateBond b : g.getBondMarket().getBonds()) {
-            if (!(b.city() > DUST)) continue;
+            if (!(b.city() > moneyDust)) continue;
             Lot l = bondLot(b, month);
             l.acb = b.city() * g.getBondMarket().modelPrice(b, month);
             l.seeded = true;
@@ -782,6 +793,7 @@ public final class FundLedger {
 
     /** Every money figure in the new unit: a lot's cost and record, a row's money, a bond's face and a share's price limit; share counts and a bond's price a unit of face do not move. */
     public void redenominate(double scale) {
+        moneyDust *= scale;
         index();
         for (Lot l : lots) {
             l.acb *= scale; l.realized *= scale; l.proceeds *= scale; l.acbOut *= scale;

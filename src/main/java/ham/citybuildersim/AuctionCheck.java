@@ -1454,9 +1454,10 @@ public class AuctionCheck {
         String note2 = s2.getRolloverShortNotes().size() == 1 ? s2.getRolloverShortNotes().get(0) : "";
         assertTrue("the maturity is paid in full here too: all that fell due is repaid",
                 Math.abs(s2.getTreasuryRepaid() - due2) < 1e-6);
+        String advancePayment = expectedSaleAmount(shortfall - treasury, s2.getCurrency());
         assertTrue(String.format("the log names the advances' part - the sale's shortfall, %,.0fk, less the D$300k the cash held - and not the cash's",
                         (shortfall - treasury) / PriceLevel.FACTOR),
-                note2.contains(String.format("%,.0fk of ", shortfall - treasury)) && note2.contains("was paid by the central bank's advances")
+                note2.contains(advancePayment + " of " + CityCalendar.monthName(s2.getMonth()) + "'s maturity was paid by the central bank's advances")
                         && !note2.contains("paid from the treasury's cash") && log2.contains(note2));
         assertTrue("...and the inbox says it", s2.getInbox().live("rolloverShort") != null
                 && String.join(" ", s2.getInbox().live("rolloverShort").getBody()).contains("central bank's advances"));
@@ -1504,6 +1505,54 @@ public class AuctionCheck {
                         && f.getAutoSalesThisMonth().get(0).tail() > Auction.MAX_TAIL);
         assertTrue("a rollover that sold with no tail past a point says nothing of one", k.getInbox().live("rolloverTail") == null
                 && k.getInbox().live("rolloverShort") == null);
+        /* MKT1: read these actual sales again after replacing one hundred old units with one new one. */
+        double factor = 100;
+        assertTrue("a real short sale's report and open notice can be reformed", s1.reformCurrencyForTest(factor));
+        String cashNotice = shortSaleWords(s1, sc, capped, (sc.issue().cash() - capped.cashReceived()) / factor,
+                "from the treasury's cash", factor, s1.getMonth());
+        assertTrue("the held report and its open notice both show the divided proceeds, need and cash payment",
+                s1.getRolloverShortNotes().equals(List.of(cashNotice)) && inbox1 != null && !inbox1.isResolved()
+                        && inbox1.getBody().equals(List.of(cashNotice)));
+
+        assertTrue("a filled sale's tail report can be reformed", f.reformCurrencyForTest(factor));
+        String face = expectedSaleAmount(fq.auction().sold() / factor, f.getCurrency());
+        assertTrue("the held tail report and open notice both show the divided face at the same yield",
+                f.getRolloverTailNotes().size() == 1
+                        && f.getRolloverTailNotes().get(0).contains("(" + face + " of face)")
+                        && f.getRolloverTailNotes().get(0).contains(String.format("cleared at %.2f%%", fq.auction().stop() * 100))
+                        && tailNotice != null && tailNotice.getBody().equals(f.getRolloverTailNotes()));
+
+        Notice settled = s2.getInbox().latest("rolloverShort");
+        assertTrue("the following month has settled the short sale notice while its words are still kept",
+                settled != null && settled.isResolved() && settled.getBody().equals(List.of(note2)));
+        assertTrue("the city can reform while the settled notice is in the inbox", s2.reformCurrencyForTest(factor));
+        String advancesNotice = shortSaleWords(s2, sc2, capped2, (shortfall - treasury) / factor,
+                "by the central bank's advances", factor, s2.getMonth() - 1);
+        assertTrue("the settled notice shows the divided proceeds, need and advance payment",
+                settled != null && settled.getBody().equals(List.of(advancesNotice)));
+        Game reloadedSale = reload(s2);
+        Notice reloadedNotice = reloadedSale.getInbox().latest("rolloverShort");
+        Currency other = Currency.typed("Test Crown", "TCR", "tc", true);
+        assertTrue("the settled notice reloads with the divided sums in the saved city's own currency",
+                reloadedSale.getLoadFailure() == null && reloadedNotice != null && reloadedNotice.isResolved()
+                        && Currency.using(other, reloadedNotice::getBody).equals(List.of(advancesNotice)));
+    }
+
+    /** The capped quote's actual figures, written in the units the city reads after reform. */
+    private static String shortSaleWords(Game city, Scene scene, DebtQuote quote, double payment,
+                                         String funding, double factor, int maturity) {
+        Currency own = city.getCurrency();
+        return String.format("The rollover's 3-month bill sale covered %s of the %s it needed, at its cap of %.2f%%; %s of %s's maturity was paid %s.",
+                expectedSaleAmount(quote.cashReceived() / factor, own),
+                expectedSaleAmount(scene.issue().cash() / factor, own), quote.auction().ceiling() * 100,
+                expectedSaleAmount(payment, own), CityCalendar.monthName(maturity),
+                funding);
+    }
+
+    /** The expected precision of a sale total in the city's displayed units. */
+    private static String expectedSaleAmount(double thousands, Currency own) {
+        Formats formats = Formats.INSTANCE;
+        return Math.abs(thousands) * 1000 < Formats.CENTS_UNTIL ? formats.amount(thousands, own) : formats.sum(thousands, own);
     }
 
     /* ============== 10. automatic building: its own cap, and the ask a short sale keeps open ============== */

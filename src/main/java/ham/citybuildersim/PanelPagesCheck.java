@@ -2534,10 +2534,14 @@ public class PanelPagesCheck {
     /** The month's flow of a family's cell or of a tier ("tier:N"), as the books draw it: HouseholdFlow.of() or ofTier(). */
     static Sankey flowOf(String key) {
         HouseholdAccounts hh = g.getHouseholds();
-        if (key.startsWith("tier:")) return HouseholdFlow.month(HouseholdFlow.ofTier(hh, Integer.parseInt(key.substring(5))));
+        double unit = g.getDenomination().getUnit();
+        if (key.startsWith("tier:")) return HouseholdFlow.month(HouseholdFlow.ofTier(hh, Integer.parseInt(key.substring(5)), unit));
         String[] p = key.split(":");
         AdultStage stage = p.length == 3 ? AdultStage.valueOf(p[2]) : AdultStage.ESTABLISHED;
-        return HouseholdFlow.month(HouseholdFlow.of(hh, g.getFamilies(), FamilyStructure.valueOf(p[1]), PayTier.values()[Integer.parseInt(p[0])], stage));
+        FamilyStructure shape = FamilyStructure.valueOf(p[1]);
+        PayTier tier = PayTier.values()[Integer.parseInt(p[0])];
+        HouseholdAccounts.Statement statement = hh.statementFor(g.getFamilies(), shape, tier, stage);
+        return HouseholdFlow.month(HouseholdFlow.of(statement, shape, tier, unit));
     }
 
     /** The hub carries gross income or the costs including the shortfall. It must never claim to know how a shortfall was funded. */
@@ -3301,7 +3305,7 @@ public class PanelPagesCheck {
         Household own = bal.cell(shape, tier, stage);
         HouseholdAccounts.Statement s = g.getHouseholds().statementFor(g.getFamilies(), shape, tier, stage);
         List<String> words = b.dockWords();
-        String left = (s.left() >= HouseholdBooks.HALF_DOLLAR ? "+" : "") + bookDollars(s.left());
+        String left = (s.left() >= HouseholdBooks.HALF_DOLLAR / g.getDenomination().getUnit() ? "+" : "") + bookDollars(s.left());
         check("dock: the four tiles include the paid help once and value all holdings less both debts",
                 bookDollars(s.comesIn()).equals(after(words, "Comes in")) && bookDollars(s.goesOut()).equals(after(words, "Goes out"))
                         && left.equals(after(words, "Left over")) && bookDollars(HouseholdBooks.worthOf(bal, own)).equals(after(words, "Net worth")),
@@ -3334,7 +3338,7 @@ public class PanelPagesCheck {
         check("dock: \"" + PanelBench.wantedToSpend() + "\" is want(), the basket and a share of income and wealth (" + bookDollars(own.want()) + "); \"" + PanelBench.plannedToSpend()
                 + "\" is planned(), what of it they could pay for (" + bookDollars(own.planned()) + ")",
                 bookDollars(own.want()).equals(after(words, PanelBench.wantedToSpend()))
-                        && bookDollars(own.planned()).equals(after(words, hh.activity(own).planCapped(own) ? PanelBench.cappedPlan() : PanelBench.plannedToSpend())), words.toString());
+                        && bookDollars(own.planned()).equals(after(words, hh.activity(own).planCapped(own, g.getDenomination().getUnit()) ? PanelBench.cappedPlan() : PanelBench.plannedToSpend())), words.toString());
         check("dock: the shopping beside them is the statement's, a head's share of the city's (statementFor().shopping(), " + bookDollars(s.shopping()) + "), and a note in its column says it is the city's spending shared by head",
                 bookDollars(s.shopping()).equals(after(words, PanelBench.atTheShops())) && words.contains(PanelBench.planAndShops()), words.toString());
         check("dock: the four figures on top are the model's: take-home (disposable(), " + bookDollars(own.disposable()) + "), left over (the statement's, " + bookDollars(s.left())
@@ -3621,7 +3625,7 @@ public class PanelPagesCheck {
             List<String> feeNames = forceFees(f, hh, own, false);
             check("fixture: the ordinary family's tier has seven fee parts over $10 a household, all but the parking (" + feeNames.size() + "), and its family a student loan being repaid, shares, a plan capped below the want with no bill unpaid (REV-HHS1 delta 3's 2), and nothing abroad, no paper, no bonds",
                     feeNames.size() == 7 && !feeNames.contains(feeLines(hh.statementFor(g.getFamilies(), own).feeParts()).get(6)[0]) && own.studentDebt() > 0 && own.studentRepaid() > 0
-                            && bal.sharesValue(own) > 0 && hh.activity(own).planCapped(own) && own.abroad() == 0 && own.paper() == 0 && own.bonds() == 0, feeNames.toString());
+                            && bal.sharesValue(own) > 0 && hh.activity(own).planCapped(own, g.getDenomination().getUnit()) && own.abroad() == 0 && own.paper() == 0 && own.bonds() == 0, feeNames.toString());
             check("holdings: with nothing abroad, no paper and no bonds, financialAssets() is the savings and sharesValue(), the books' shares, to the cent (REV-HHS1 delta 2's 1)",
                     Math.abs(bal.financialAssets(own) - Math.max(0, own.savings() + bal.sharesValue(own))) < 1e-9,
                     String.format(java.util.Locale.ROOT, "financialAssets %.9f, savings %.9f, shares %.9f", bal.financialAssets(own), own.savings(), bal.sharesValue(own)));
@@ -3651,7 +3655,8 @@ public class PanelPagesCheck {
                             owedNamed == 2 && words.contains(PanelBench.holdACard()) && words.stream().noneMatch(x -> x.equals("Owed to lenders") || x.equals("Cards and loans") || x.equals("Card balance")),
                             owedNamed + " named; " + words);
                     // Every share and the months owed are HouseholdBooks' getters, formatted by the screen's own pct() and monthsRun() (REV-HHS1 delta 3's 1).
-                    HouseholdBooks books = HouseholdBooks.of(bal, hh.statementFor(g.getFamilies(), shape, tier, stage), own, bal.monthsOfCover(g.getFamilies(), hh, shape, tier, stage));
+                    HouseholdBooks books = HouseholdBooks.of(bal, hh.statementFor(g.getFamilies(), shape, tier, stage), own,
+                            bal.monthsOfCover(g.getFamilies(), hh, shape, tier, stage), g.getDenomination().getUnit());
                     String[][] shares = {{"Pay deductions", PanelBench.booksShare(books.taxShare())}, {"Rent", PanelBench.booksShare(books.billsShare())},
                         {"Fees and payments", PanelBench.booksShare(books.feesShare())}, {PanelBench.shoppingShare(), PanelBench.booksShare(books.shoppingShare())},
                         {"They keep", PanelBench.booksShare(books.keepShare())}, {"Owed, in months", PanelBench.monthsRun(books.monthsOwed())}};
@@ -3799,7 +3804,7 @@ public class PanelPagesCheck {
                 f.field(old, "afterFixed", -old.bills());
                 f.field(old, "disposable", 0.0);
                 f.field(old, "savings", 3.0);
-                HouseholdBooks books = HouseholdBooks.outside(bal, hh, g.getFamilies(), old);
+                HouseholdBooks books = HouseholdBooks.outside(bal, hh, g.getFamilies(), old, g.getDenomination().getUnit());
                 double matrix = bal.monthsOfCover(g.getFamilies(), hh, old.shape(), ((RetiredHousehold) old).formerTier());
                 b.openCell("OUT:" + old.key());
                 b.chip(PanelBench.statementHalf());
@@ -3820,7 +3825,7 @@ public class PanelPagesCheck {
             b.openCell("OUT:" + students.key());
             b.chip(PanelBench.statementHalf());
             List<String> dw = b.dockWords();
-            HouseholdBooks sb = HouseholdBooks.outside(bal, hh, g.getFamilies(), students);
+            HouseholdBooks sb = HouseholdBooks.outside(bal, hh, g.getFamilies(), students, g.getDenomination().getUnit());
             String sNote = PanelBench.shortNote(sb);
             check("ordinary at " + size + ": the students, short against a full basket ($300) with $1,500 put by: the note says so, 5 months of savings behind it (REV-HHS1-c 1b)",
                     sNote != null && Math.abs(sb.cover() - 5) < 1e-9 && dw.contains(sNote), sNote + "; " + dw);
@@ -3833,7 +3838,7 @@ public class PanelPagesCheck {
             check("outside: a $50 voucher is a band beside the student grant and leaves $250 short",
                     dw.containsAll(List.of("Food help", "Student grant", dollars(-.25))), dw.toString());
             b.chip(PanelBench.statementHalf());
-            sb = HouseholdBooks.outside(bal, hh, g.getFamilies(), students);
+            sb = HouseholdBooks.outside(bal, hh, g.getFamilies(), students, g.getDenomination().getUnit());
             dw = b.dockWords();
             check("outside: Every number shows the voucher and the six months that savings now cover",
                     Math.abs(sb.cover() - 6) < 1e-9 && dw.containsAll(List.of("Food help", dollars(.05), PanelBench.shortNote(sb))), dw.toString());

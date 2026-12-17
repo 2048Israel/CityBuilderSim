@@ -98,7 +98,7 @@ final class SectorPanel {
 
     /** The list's four figures: the wide strip's own. */
     private Region listFigures(SectorBooks books, List<Sector> order) {
-        SectorsView.Figures l = SectorsView.figures(books, order);
+        SectorsView.Figures l = SectorsView.figures(books, order, s.ui.game.getDenomination());
         String category = l.door();
         return PanelPieces.figures(List.of(
                 keptFigure(l), losingFigure(l, order.size()),

@@ -63,14 +63,22 @@ public final class HouseholdFlow {
 
     /** The whole tier, including its own share of the sale and the board paid between households. */
     public static Sankey ofTier(HouseholdAccounts hh, int row) {
-        return of(hh.tierStatement(row), null, null);
+        return ofTier(hh, row, 1);
+    }
+
+    public static Sankey ofTier(HouseholdAccounts hh, int row, double moneyUnit) {
+        return of(hh.tierStatement(row), null, null, moneyUnit);
     }
 
     /** The complete flow, including for a ledger that budgets against a full basket. */
     public static Sankey of(HouseholdAccounts.Statement s, FamilyStructure shape, PayTier tier) {
+        return of(s, shape, tier, 1);
+    }
+
+    public static Sankey of(HouseholdAccounts.Statement s, FamilyStructure shape, PayTier tier, double moneyUnit) {
         boolean basket = s.basis() == HouseholdAccounts.Basis.BASKET;
         boolean fixed = basket || s.basis() == HouseholdAccounts.Basis.UNSPLIT;
-        Sankey.Builder b = Sankey.builder(Sankey.Unit.MONEY).style(Sankey.Style.PANEL.withHeads(HEADS));
+        Sankey.Builder b = Sankey.money(moneyUnit).style(Sankey.Style.PANEL.withHeads(HEADS));
         b.node(TAKE_HOME, "Take-home", 1, "TEXT_LABEL", Sankey.Icon.HOUSEHOLDS, null, false, "after tax");
         b.node(TAX, "Pay deductions", 1, "MONEY_DARK",
                 Sankey.Icon.GOVERNMENT, TAX_DOOR, false, "to the city");
@@ -113,7 +121,7 @@ public final class HouseholdFlow {
      * tax on the uses side. Fees stop there. The closing band uses exactly the same difference, even at a cent.
      */
     public static Sankey month(Sankey detail) {
-        Sankey.Builder b = Sankey.builder(Sankey.Unit.MONEY);
+        Sankey.Builder b = new Sankey.Builder(Sankey.Unit.MONEY, detail.tolerance());
         boolean shortMonth = detail.node(SHORT) != null;
         // A legacy ledger and an outside household supply net cash. Only a gross wage
         // band puts pay deductions on the uses side of the compact flow.

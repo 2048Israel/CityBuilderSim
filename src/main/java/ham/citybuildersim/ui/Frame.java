@@ -270,8 +270,14 @@ final class Frame {
         Region[] trdSw = layerSwitch();
         layerTradeTrack = trdSw[0];
         layerTradeKnob = trdSw[1];
-        layerTradeRow = layerRow("Trade routes", MapView.tradeTip(), trdSw[2], () -> { MapView m = groundMap(); if (m != null) m.flipTrade(); });
+        layerTradeRow = layerRow("Trade routes", "", trdSw[2], () -> { MapView m = groundMap(); if (m != null) m.flipTrade(); });
         layerTradeTip = Kept.tipOf(layerTradeRow);
+        if (layerTradeTip != null) {
+            layerTradeTip.setOnShowing(e -> {
+                MapView m = groundMap();
+                if (m != null && ui.game != null) layerTradeTip.setText(m.tradeTip());
+            });
+        }
 
         Region rule = new Region();
         rule.setMinHeight(1);
@@ -376,7 +382,7 @@ final class Frame {
         styleSwitch(layerBordersTrack, layerBordersKnob, ui.prefs.isBordersOnMap());
         styleSwitch(layerNationsTrack, layerNationsKnob, ui.prefs.isNationsOnMap());
         styleSwitch(layerTradeTrack, layerTradeKnob, ui.prefs.isTradeRoutesOnMap());
-        if (layerTradeTip != null) layerTradeTip.setText(MapView.tradeTip());
+        if (layerTradeTip != null && m != null && ui.game != null) layerTradeTip.setText(m.tradeTip());
     }
 
     /* ----- the layers ----- */

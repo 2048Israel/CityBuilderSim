@@ -156,7 +156,8 @@ public class MediumTermBond extends Debt {
 
     @Override
     public boolean isMatured(){
-        return remainingMonths <= 0 && outstandingPrincipal <= 1e-9;
+        // The last scheduled slice subtracts the full balance exactly.
+        return remainingMonths <= 0 && outstandingPrincipal <= 0;
     }
 
     @Override

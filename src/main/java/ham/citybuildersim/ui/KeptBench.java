@@ -1380,6 +1380,7 @@ public final class KeptBench {
     /** A page drawn kept from its screen's own pool (an arrival from another screen forgets it first, as keepMenu does): the draw's own milliseconds. */
     public double drawKept(Page p) {
         ensureWindow();
+        ui.dropDraftsIfUnitsMoved();   // clear old drafts before the draw, as the live window does
         if (!p.screen.equals(ui.currentScreen)) p.pool.get().forget();
         ui.currentScreen = p.screen;
         return p.draw.applyAsDouble(p.pool.get());
@@ -5064,7 +5065,7 @@ public final class KeptBench {
     public String[][] sectorsWords(String key) {
         ham.citybuildersim.SectorBooks books = ui.game.getSectorBooks();
         List<ham.citybuildersim.Sector> order = ui.sectorScreen.marketOrder();
-        ham.citybuildersim.SectorsView.Figures l = ham.citybuildersim.SectorsView.figures(books, order);
+        ham.citybuildersim.SectorsView.Figures l = ham.citybuildersim.SectorsView.figures(books, order, ui.game.getDenomination());
         List<String[]> out = new ArrayList<>();
         out.add(new String[]{SectorScreen.m(l.before()) + "/mo", SectorScreen.m(l.kept()) + "/mo"});
         if (key == null) {

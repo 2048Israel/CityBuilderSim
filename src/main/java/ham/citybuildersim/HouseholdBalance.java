@@ -4476,6 +4476,12 @@ public class HouseholdBalance {
     /** ...and the baskets that bought, at the price charged. */
     public double getFedByAssistance() { return lastFedByAssistance; }
 
+    /** Restore the voucher payment and the baskets it bought at the last sale. */
+    void restoreFoodAssistance(double paid, double baskets) {
+        lastFoodAssistancePaid = paid;
+        lastFedByAssistance = baskets;
+    }
+
     /**
      * What one of these households would buy at this price, in baskets: the
      * curve in the banner. Nothing for an empty cell, a household that needs
@@ -6858,7 +6864,7 @@ public class HouseholdBalance {
     /** True when this row is buying less food than it wants. */
     public boolean isGoingShort(int row) {
         double want = sumRow(row, Household::totalWant);
-        return want > 0 && sumRow(row, Household::totalPlanned) < want - 1e-9;
+        return want > 0 && sumRow(row, Household::totalPlanned) < want - moneyDust;
     }
 
     /** City totals, for the headline lines on the screen. */
@@ -7490,7 +7496,10 @@ public class HouseholdBalance {
             taxFlows[k] *= scale; pendingTaxFlows[k] *= scale;
         }
         for (int c = 0; c < governmentClaim.length; c++) { governmentClaim[c] *= scale; departingTaxClaim[c] *= scale; }
+        for (int r = 0; r < tableBenefits.length; r++) tableBenefits[r] *= scale;
+        accountFee *= scale;
         minMove *= scale;
+        moneyDust *= scale;
         lastWrittenOff *= scale;
         lastSeized *= scale;
         lastTakenAway *= scale;
@@ -7526,6 +7535,15 @@ public class HouseholdBalance {
         // baskets they bought are not.
         satiationPrice *= scale;
         lastFoodAssistancePaid *= scale;
+        lastMealSpend *= scale;
+        lastLuxurySpend *= scale;
+        lastCarsFinanced *= scale;
+        lastCarLoanFees *= scale;
+        lastUsedSpend *= scale;
+        lastUsedFinanced *= scale;
+        lastUsedLoanFees *= scale;
+        lastUsedPrice *= scale;
+        lastUsedNewPrice *= scale;
         // The homes' totals still waiting for the market are money too (HO1): cost, mortgage and arrears; the homes and the homes behind are counts.
         for (java.util.TreeMap<Household.HomeKey, Household.HomePosition> m : homesToEstate.values()) for (Household.HomePosition p : m.values()) p.money(scale);
         for (Household.HomePosition p : homesOutbound.values()) p.money(scale);
@@ -7600,6 +7618,14 @@ public class HouseholdBalance {
     private final java.util.Map<String, java.util.TreeMap<Household.HomeKey, Household.HomePosition>> homesSpare = new java.util.LinkedHashMap<>();
     /** ...and the homes the month's stage movers carried into a cell, by its key and the kind, a count (HO2: takeStageMoves()). */
     private final java.util.Map<String, java.util.TreeMap<Household.HomeKey, Double>> stageMoved = new java.util.LinkedHashMap<>();
+
+    /** Founding-money slack for spending and amounts recovered from a save. */
+    private static final double MONEY_DUST = 1e-9;
+    private double moneyDust = MONEY_DUST;
+
+    void seedMoneyTolerance(double unit) {
+        moneyDust = MONEY_DUST / unit;
+    }
 
     /** How far, relative to the figure, a total taken apart into households and put back may differ before addHomes() or a restore calls it more than there is. */
     private static final double HOME_DUST = 1e-9;
@@ -8041,7 +8067,9 @@ public class HouseholdBalance {
         }
     }
 
-    private static boolean close(double held, double struck) { return Math.abs(held - struck) <= HOME_DUST * Math.max(Math.abs(struck), HOME_DUST); }
+    private boolean close(double held, double struck) {
+        return Math.abs(held - struck) <= HOME_DUST * Math.max(Math.abs(struck), moneyDust);
+    }
 
     /* ----- the owners' bills (HO1) -----
        Each month's settlement bills every position of the cell as it opens: the mortgages' own level payments (the sum of its loans' on their

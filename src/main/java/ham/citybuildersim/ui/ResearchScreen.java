@@ -2,6 +2,7 @@ package ham.citybuildersim.ui;
 
 import ham.citybuildersim.CityCalendar;
 import ham.citybuildersim.DecisionLog;
+import ham.citybuildersim.Denomination;
 import ham.citybuildersim.BuildAdvice;
 import ham.citybuildersim.EquipmentFit;
 import ham.citybuildersim.Game;
@@ -36,6 +37,7 @@ import javafx.scene.text.Text;
 import static ham.citybuildersim.ui.Money.money;
 import static ham.citybuildersim.ui.Money.people;
 import static ham.citybuildersim.ui.Money.signedTight;
+import static ham.citybuildersim.ui.Money.unitPrice;
 import static ham.citybuildersim.ui.Pieces.*;
 
 /**
@@ -284,16 +286,18 @@ final class ResearchScreen {
         for (Entry e : problems) card.getChildren().add(Kept.scope("problem:" + e.code(), () -> problemRow(e)));
         if (!drawsLevers(r, fu)) return card;
 
-        ResearchView.Dial gd = ResearchView.grantDial(fu), pd = ResearchView.prizeDial(fu);
-        PolicyScreen.Lever grant = new PolicyScreen.Lever(grantKey(f), fieldName(f) + " grant", fu.grant(), gd.min(), gd.max(), gd.step(),
-                v -> money(v), v -> setGrant(f, v));
-        PolicyScreen.Lever prize = new PolicyScreen.Lever(prizeKey(f), fieldName(f) + " prize", fu.prize(), pd.min(), pd.max(), pd.step(),
-                v -> money(v), v -> setPrize(f, v));
+        Denomination denomination = g.getDenomination();
+        ResearchView.Dial gd = ResearchView.foundingGrantDial(fu, denomination);
+        ResearchView.Dial pd = ResearchView.foundingPrizeDial(fu, denomination);
+        PolicyScreen.Lever grant = new PolicyScreen.Lever(grantKey(f), fieldName(f) + " grant", fu.grant(),
+                Ladder.money(gd.min(), gd.max(), gd.step(), denomination), Money::unitPrice, v -> setGrant(f, v));
+        PolicyScreen.Lever prize = new PolicyScreen.Lever(prizeKey(f), fieldName(f) + " prize", fu.prize(),
+                Ladder.money(pd.min(), pd.max(), pd.step(), denomination), Money::unitPrice, v -> setPrize(f, v));
         boolean hosted = fu.roomPosts() > 0;
         Ladder grantLadder = policy.ladderOf(grant).greyed(!hosted);
         if (hosted) grantLadder.marks(new double[] {fu.grantToFillRoom()}, new String[] {"room"});
         Ladder prizeLadder = policy.ladderOf(prize);
-        if (!Double.isNaN(fu.labThreshold())) prizeLadder.marks(new double[] {fu.labThreshold()}, new String[] {"labs come at " + money(fu.labThreshold())});
+        if (!Double.isNaN(fu.labThreshold())) prizeLadder.marks(new double[] {fu.labThreshold()}, new String[] {"labs come at " + unitPrice(fu.labThreshold())});
         // Each dial is built in a scope of its own: the room mark and the lab mark come and go, and a Row for the mark's lane made for one dial must not
         // become another node's at the next draw.
         HBox prizeRow = leverLine(prizeKey(f), "Prize, a find", Kept.scope("prize dial", () -> prizeLadder.wide(LEVER_W).build()));
@@ -426,7 +430,7 @@ final class ResearchScreen {
         Research research = ui.game.getResearch();
         double was = research.grant(f);
         if (research.setGrant(f, v) && v != was) {
-            ui.game.getDecisions().record(DecisionLog.PROMISE, fieldName(f) + " research grant to " + ui.game.getDecisions().amount(v) + " a month");
+            ui.game.getDecisions().recordWords(DecisionLog.PROMISE, w -> fieldName(f) + " research grant to " + w.price(v) + " a month");
         }
     }
 
@@ -435,22 +439,22 @@ final class ResearchScreen {
         Research research = ui.game.getResearch();
         double was = research.prize(f);
         if (research.setPrize(f, v) && v != was) {
-            ui.game.getDecisions().record(DecisionLog.PROMISE, fieldName(f) + " research prize to " + ui.game.getDecisions().amount(v) + " a find");
+            ui.game.getDecisions().recordWords(DecisionLog.PROMISE, w -> fieldName(f) + " research prize to " + w.price(v) + " a find");
         }
     }
 
     /** Under the grant dial: the room, and what a post costs. */
     static String grantSub(ResearchView.Funding fu) {
         if (fu.roomPosts() == 0) return "no school hosts this field yet: a grant buys nothing";
-        String room = "room for " + fu.roomPosts() + (fu.roomPosts() == 1 ? " post: " : " posts: ") + money(fu.grantToFillRoom());
-        return fu.postCost() > 0 ? room + " · a post costs " + money(fu.postCost()) : room;
+        String room = "room for " + fu.roomPosts() + (fu.roomPosts() == 1 ? " post: " : " posts: ") + unitPrice(fu.grantToFillRoom());
+        return fu.postCost() > 0 ? room + " · a post costs " + unitPrice(fu.postCost()) : room;
     }
 
     /** Under the prize dial: where labs come, and that it is paid only on a find. */
     static String prizeSub(ResearchView.Funding fu, boolean researching) {
         if (!researching) return "nothing to find: a prize is never paid";
         if (Double.isNaN(fu.labThreshold())) return "no lab could finish a problem before the world · paid only on a find";
-        return "labs come at " + money(fu.labThreshold()) + " or more · paid only on a find";
+        return "labs come at " + unitPrice(fu.labThreshold()) + " or more · paid only on a find";
     }
 
     /** "2 labs". */
@@ -474,11 +478,11 @@ final class ResearchScreen {
                     + "with nothing to work on.";
         }
         if (c.prizeMoved() && c.labsAfter() > c.labsNow()) {
-            return "At " + money(c.prize()) + " labs can pay their posts on the cheapest problem they can finish before the world: "
+            return "At " + unitPrice(c.prize()) + " labs can pay their posts on the cheapest problem they can finish before the world: "
                     + labsWords(c.labsAfter()) + " of " + Research.LAB_POSTS + " posts.";
         }
         if (c.prizeMoved() && c.prize() > 0 && !Double.isNaN(c.funding().labThreshold()) && c.prize() < c.funding().labThreshold()) {
-            return "A prize of " + money(c.prize()) + " is under what a lab needs here (" + money(c.funding().labThreshold()) + "): it is paid only if the "
+            return "A prize of " + unitPrice(c.prize()) + " is under what a lab needs here (" + unitPrice(c.funding().labThreshold()) + "): it is paid only if the "
                     + "schools' own researchers find the problem first.";
         }
         if (c.roomFull()) {
