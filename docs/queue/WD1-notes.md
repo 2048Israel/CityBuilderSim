@@ -1,5 +1,7 @@
 # WD1 — the world file's makers
 
+WD1 resumes on 2026-12-17 from `c1b979434`: the FAOSTAT/USGS/EIA pipeline, audited producer fallback, seller unit values, deflator, immutable world-2 release and versioned readers are built. REV-WD1's last open findings require binding original price-step bars, a positive conversion-fit mutation check and fail-closed gate resolution; the latter two are implemented, while the coupled sale solver still fails the unchanged floor fixture. The latest private continuation certifies its original pig-iron failure but exhausts the unchanged budget on thermal coal; its original-equation handoff is the next proof, and no smoothing candidate is ported or claimed green. The last production fast check passed after merging 0.9.335; named checks, the final merged save-format capture, pick and 80 against 0.9.351 remain owed.
+
 ## Recovery verification, 2026-12-12–13
 
 The actual fixture `boundedForecast` invocation exposes a genuine solver failure: Historical/default seed 48213, 2025, THERMAL_COAL at .01Q (53,661,754.89719303 tonnes). Cold TRF consumes 1,990 evaluations/1,985 iterations; final certificate at count 1,999 rejects physical error 6.16e-8, mass -9.70e-9 and FB 8.45e-6/KKT false. The method aborts before its aggregate tallies, so its zero failure counter is not green. It completes 104 earlier references, not the whole scope (`target/wd1-source-fixture-bounded/`). All owned numerical and shell jobs end; pins match.
