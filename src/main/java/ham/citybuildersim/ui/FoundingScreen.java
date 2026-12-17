@@ -1,10 +1,12 @@
 package ham.citybuildersim.ui;
 
 import ham.citybuildersim.*;
+import javafx.animation.PauseTransition;
 import javafx.application.Platform;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.canvas.Canvas;
-import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Hyperlink;
@@ -12,126 +14,58 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
 import javafx.scene.control.Tooltip;
-import javafx.scene.image.PixelFormat;
-import javafx.scene.image.WritableImage;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
+import javafx.util.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import static ham.citybuildersim.ui.Money.*;
 import static ham.citybuildersim.ui.Statement.*;
 import static ham.citybuildersim.ui.Pieces.*;
 
 /**
- * Found a city: its name, its money, what the founders leave in the treasury and the vault, the ground it stands on and the world it is founded into.
+ * Found a city: two steps in a panel at the left of the menu's globe - where, its name and its money; then its starting policies - and the
+ * dive into the spot that founds it.
  *
- * WHY THIS EXISTS (0.7.10). "Start New Game" founded the same city every time
- * - Danzik, the Danzik dollar, D$2.5B and US$1B - and the one founding choice
- * there was, the world's inflation, sat on Settings, where it did nothing
- * until the next city. Jerus: "a small thing at the start of the game where
- * you choose the name of the city and the currency ... and perhaps the
- * settings to choose the starting cash and usd cash and offworld inflation
- * rate ... (with option to just start at default)". So Start New Game - New
- * city since 0.7.21 - comes here, and game.newGame() runs only when the
- * player founds the city.
+ * WHY THIS IS TWO STEPS ON THE GLOBE (GLB1-B, 2026-12-17). It was one page over the dimmed backdrop (0.7.10, the mockups' Found.dc.html), and
+ * then the opening policies' popup (FO2) after the city was founded: a 1,200 px panel of two columns with a 560 x 270 globe of its own,
+ * which scrolled 160 px at 1280 x 720 with Found below the window's edge, and a second globe - the main menu's - behind it that the page threw
+ * away to draw its own. Jerus (GLB1, point 3): founding is the main screen's globe with a panel beside it. Step 1 is Where, Name, Starting
+ * money and More options; step 2 is the starting policies (OpeningPolicies, whose promises go on the city as it is founded); a click on the
+ * globe picks the spot (MenuGlobe's founding mode), and Start dives into it and founds. Nothing is founded until Start, and nothing here
+ * scrolls: the rest of what the old page held - the money's name and sign, the amounts of a custom start, gold, the world, its equipment and
+ * its path - is More options, a second panel beside the first, of two columns where one would not fit a 720 px window.
  *
- * EVERY FIGURE IS THE MODEL'S. The currency's name, code and symbols are
- * Currency.fromCityName() and Currency.typed(); the presets and the bounds on
- * a custom founding are Founding's; and whether the city can be founded, and if
- * not why, is Founding.problem(). The screen holds the player's half-made
- * choices between redraws and nothing else.
+ * EVERY FIGURE IS THE MODEL'S. The currency's name, code and symbols are Currency.fromCityName() and Currency.typed(); the presets and the
+ * bounds on a custom founding are Founding's; and whether the city can be founded, and if not why, is Founding.problem(). The page holds the
+ * player's half-made choices between redraws and nothing else. It says how hard a start is and never what the money buys (0.7.20; Jerus:
+ * "even the screen shouldnt say what the money could buy").
  *
- * AND IT NO LONGER SAYS WHAT THE MONEY BUYS (0.7.20). It listed "...the
- * founding village" and its houses, "...and what is left", and the first
- * works "in cash" or "a bond for" (Game.whatItBuys()) - and the village is
- * the playtest's, placed by hand before its advisor takes over, which the
- * game never builds for a player: Jerus's play-through found a treasury of
- * $100.0M and one house. Jerus: "even the screen shouldnt say what the money
- * could buy, the start screen should be real simple". Each choice shows its
- * treasury and its vault, and nothing about spending them.
- * Founding.whatItBuys() stays in the model: the harnesses use it
- * (NewGameCheck, FundCheck, ReadPathCheck, LongPlaytest). So does
- * Game.dayZeroQuotes(), which only this screen called and nothing calls now.
+ * A REDRAW KEEPS THE GLOBE. MenuGlobe stops a flight, lets go of its keys and reads its saves again each time it leaves the scene and
+ * returns, so a choice, a step or a panel's opening rebuilds the two panels only (UserInterface.clearMenu()'s keepPage); the page's first
+ * draw, on entering, is the one that empties the title layer, and the globe it puts there is the one the main screen handed over, so the
+ * camera does not jump. TYPING DOES NOT REDRAW EITHER: a keystroke refreshes the lines that depend on it - the currency, the cards' figures,
+ * the custom bounds, whether Next is lit and why not - so the field typed in keeps its focus and its caret.
  *
- * REAL SIMPLE (0.7.21). Jerus: "the start screen should be real simple". The
- * page is the mockups' (Found.dc.html): one panel in the middle of the window
- * over the main menu's backdrop, dimmed - the name, one line for its money,
- * four cards for what it starts with, a row of five for the world, and Found
- * and Back. Each card says how hard the start is, never what the money
- * buys; the currency's fields and Custom's open in place from a link; the
- * long explanations sit behind an (i) or a tooltip. "Found with defaults"
- * went, because the defaults are what the page opens on. It fits a window
- * 768 pixels high and scrolls in a smaller one.
+ * THE EARTH (0.7.121, batch E4; Jerus's answers of 2026-10-10: Earth for new cities, the generated world kept as the other choice). The
+ * spot picked is measured on a worker (EarthSite.measure(): the site the snap found, the ground within 5 km, the nearest water, the
+ * geology and iron); a refusal (the sea, ice) keeps Next dark, a warning (a desert, no water near) does not. The seed decides the city's
+ * detail below the data; Random rolls it and picks a place that passes the site test. A generated world has no spot, and the globe is
+ * only to look at.
  *
- * TYPING DOES NOT REDRAW THE PAGE. The page is rebuilt when a card, a link or
- * a choice of world changes it; a keystroke only refreshes the lines that
- * depend on it - the currency, the figures of the cards and the bounds written
- * in its sign (FM1), the sign's place chips, and whether Found is lit and why
- * not - so the field being typed in keeps its focus and its caret.
- *
- * AND THE GROUND IT STANDS ON (0.7.56, batch J1a). A row for the World: the
- * seed of the city's coast, lakes, river and ore (World, the project's
- * spec-land.md), rolled when the page opens and again by the dice, or typed.
- * Any whole number is a world and the same number is the same world; it
- * cannot be changed later. The city's land stands on it since 0.7.57
- * (CityLand).
- *
- * ...OR THE REAL EARTH (0.7.121, batch E4; the project's spec-earth.md 2;
- * Jerus's answers of 2026-10-10, "all rec": Earth for new cities, the default
- * once it ships, the generated world kept as the other choice). THE WORLD is
- * two joined chips, Earth | Generated, Earth chosen when the Earth's data is
- * here (EarthSite.gameData()); where it is not, Earth is greyed and a line
- * says in plain words where the file goes and, since 0.7.125, how it gets
- * there (EarthSite.dataWords()). On Earth the panel widens to two
- * columns, the city's choices on the left and the world on the right, in the
- * page's own style - captions over controls, the cards' greys:
- *   - a search field over the data's place names (EarthSite.search(): names
- *     for finding a spot, no borders - a hit is its name and its latitude and
- *     longitude), and Random spot, which rolls the seed and lets it pick a
- *     place that passes the site test (EarthSite.randomPlace());
- *   - the globe (Globe below): the planet orthographic when it is wide -
- *     since 0.7.135 the land office's map's own globe (GlobeFrame, the
- *     planet's picture GlobePicture and the far rule through its camera) -
- *     and from GROUND_KM_PX down to the 150 m view the city's own far view
- *     (MapTiles.nodeTerrain(), E5's), drawn on a worker; drag or W, A, S
- *     and D turn it, the wheel or - and + zoom it, a click picks the spot;
- *   - the card (EarthSite.measure(), on a worker): the site the snap found
- *     and how far from the spot, the ground within 5 km - dry, rivers and
- *     lakes, sea and (0.7.127) ice - and the nearest fresh water and sea, the province and its
- *     deposit multipliers, the nearest iron, and since ET1 the ground by relief, the nearest shallow
- *     water with the sea's depth, and the landmass (D21: EarthSite.reliefWords(), shallowWords(),
- *     landmassWords()); a refusal (the sea, ice) in the
- *     bad colour, which keeps Found dark, and a warning (a desert, no water
- *     near) in the warning colour, which does not.
- * The seed decides an Earth city's detail below the data, its fields and its
- * streets; it is shown under the card, and the dice beside it rolls it.
- *
- * AND THE WORLD BEYOND IT (WN1; spec-nations 7, board 4). A row for the
- * nations' path: two joined chips, Historical | Random, and the path's own
- * seed with its dice, rolled when the page opens as the ground's is, or
- * typed. Historical is the first chip. The path's seed is not the ground's
- * (Nations; Founding.getPathSeed()), and both are chosen once. Nothing in the
- * economy reads the path yet; it is saved with the city (DataSave.worldPath,
- * pathSeed). The five inflation chips, which this page called the world's
- * inflation and then the US dollar's (spec-nations 11, item 7), went in WN4
- * (D29, Jerus, 2026-10-21): the in-game US dollar is the US's own money and
- * inflates on the US's path, so there is nothing to choose, and every city is
- * founded at WorldEconomy.DEFAULT_MEAN_INFLATION (which the walk reads only
- * where there is no world file). The row made the page about 80 pixels taller:
- * a generated world's no longer fit a 768-pixel window whole and scrolled
- * there; without the chips it is that much shorter again.
- *
- * AND THE QUICK START (TOUR1, 2026-12-11; Jerus: "Yes, send it"). A new player's first minutes were a name and a globe
- * pick before Found would light. On the real Earth, in a player's launch (UserInterface.launched()), the page now opens
- * with Random spot already pressed: a spot chosen and the city named for its place (FoundingName's rule, so a name the
- * player typed first stays), and Found lights once the spot's card is measured. Every choice stays - the search, the
- * globe, Random spot (which names the city as a search's pick does), the name field, the presets. A generated world,
- * and the window of a bench, open as they did: no spot, no name.
+ * AND THE QUICK START (TOUR1, 2026-12-11; Jerus: "Yes, send it"). On the real Earth, in a player's launch (UserInterface.launched()), the
+ * page opens with Random already pressed, on a good first spot, and the city named for its place (FoundingName's rule, so a name the
+ * player typed first stays). The tutorial's route (TOUR2) is one step: Start the city founds from step 1 with no promises, and the tour
+ * starts on it.
  */
 public final class FoundingScreen {
 
@@ -173,7 +107,7 @@ public final class FoundingScreen {
     private EarthSite.Data earthData;
     /** The spot picked, degrees; NaN until one is. */
     private double spotLat = Double.NaN, spotLon = Double.NaN;
-    /** The place it was picked by, from the search or Random spot; null for a click. */
+    /** The place it was picked by, from the search or Random; null for a click. */
     private String spotPlace;
     /** The card for the spot, and the key it was measured for; null while it is measured. */
     private EarthSite.Card card;
@@ -181,22 +115,41 @@ public final class FoundingScreen {
     /** The search as typed. */
     private String searchText = "";
 
-    /** How many places the search has picked: after one, its Enter is Found's (FirstHourCheck 9). */
+    /** How many places the search has picked: after one, its Enter is Next's (FirstHourCheck 9). */
     private int picked;
     int picked() { return picked; }
+
+    /* ------------------------------------------------ the page's state (GLB1-B) */
+
+    /** The globe the page is drawn on: the main screen's, handed over by show(). */
+    private MenuGlobe globe;
+    /** Where the panels are: the one child of the title layer besides the globe, kept across redraws. */
+    private HBox host;
+    /** The step on show: 1, Where and the money; 2, the starting policies. */
+    private int step = 1;
+    /** The second panel of step 1 (More options) and of step 2 (Fine-tune) is open. */
+    private boolean moreOpen, fineOpen;
+    /** The tutorial's route (TOUR2): one step, whose button founds. Read of the window when the page is shown. */
+    private boolean tutorial;
+    /** Start was pressed and the globe is diving: nothing on the page founds, or goes back, until it lands. */
+    private boolean diving;
+    /** The Enter that moved the page to step 2 is still down: it acts on nothing it opened (the fence, TOUR2). Let go by the scene's key release. */
+    private boolean enterDown;
+    private Scene fenceScene;
 
     /* ------------------------------------------------ what a keystroke refreshes */
 
     private Label currencyLine, whyNot, boundsLine, goldLine;
-    private Button found, beforeChip, afterChip;
+    private Button primary, backButton, beforeChip, afterChip;
     /** The preset cards' figures and tips, written in the money being chosen: refresh() rewrites them on a keystroke, which redraws nothing. */
     private final java.util.Map<Founding.Preset, Label> cardFigures = new java.util.EnumMap<>(Founding.Preset.class);
     private final java.util.Map<Founding.Preset, Tooltip> cardTips = new java.util.EnumMap<>(Founding.Preset.class);
-    private TextField nameField, searchField;
-    private VBox cardBox, hitsBox;
-
-    /** The globe, kept across redraws: its view and its last picture. */
-    private final Globe globe = new Globe();
+    private TextField nameField, searchField, seedField;
+    private VBox spotBox;
+    /** The seed's field is being written by the page, not typed in. */
+    private boolean seedWrite;
+    /** The seed typed on the Earth measures the spot again once the player stops typing. */
+    private PauseTransition seedWait;
 
     /** The worker the card is measured on, one at a time. */
     private static final ExecutorService CARDS = MapView.Worker.named("founding-card", Thread.NORM_PRIORITY, false);
@@ -206,9 +159,51 @@ public final class FoundingScreen {
      * draws read it on the worker and stop once it moves (REV-TOUR1, 2026-12-12); only the FX thread writes it.
      */
     private volatile long cardAsked;
+    /** The key being measured and which ask it is, so a redraw does not ask for it twice. */
+    private World.Key measuringKey;
+    private long measuringAsked;
 
-    /** From the main menu: a fresh page on the defaults, whatever was typed last time. */
-    void show() {
+    /* ------------------------------------------------ the page's measures */
+
+    /** A panel's width: its content (OpeningPolicies.PANEL_INNER, 360) and the padding either side. */
+    static final double PANEL_PAD = 20;
+    static final double PANEL_W = OpeningPolicies.PANEL_INNER + 2 * PANEL_PAD;
+
+    /** The panels' distance from the window's left and top edges. */
+    static final double MARGIN_LEFT = 40, MARGIN_TOP = 24;
+
+    /** Between the first panel and the second, and between the second's two columns. */
+    static final double PANELS_GAP = 12, COLUMN_GAP = 20;
+
+    /** The tallest the second panel may be in one column: the least window, 720 px high, less the margin above and below; past it More options is two columns. */
+    static final double FIT_HEIGHT = 720 - 2 * MARGIN_TOP;
+
+    /** The most hits the search shows in place of the spot's lines. */
+    static final int HITS_SHOWN = 4;
+
+    /** The World's field: room for a seed of nineteen digits and a sign in the figures' face at 14 px (0.7.56). */
+    static final double SEED_FIELD = 200;
+
+    /** The path's seed field (WN1): room for a rolled seed's nine digits in the figures' face at 14 px, so the row of chips, field and dice fits a panel's 360 px. */
+    static final double PATH_SEED_FIELD = 120;
+
+    /* =====================================================================
+       SHOWING THE PAGE
+       ===================================================================== */
+
+    /** From a bench: a fresh page on a globe of its own, no saves on it. */
+    void show() { show(new MenuGlobe(List.of(), (view, city) -> { })); }
+
+    /** From the main menu, on its globe: a fresh page on the defaults, whatever was typed last time. */
+    void show(MenuGlobe on) {
+        globe = on;
+        tutorial = ui.tourAfterFounding;
+        step = 1;
+        moreOpen = false;
+        fineOpen = false;
+        diving = false;
+        enterDown = false;
+        ui.openingPolicies.reset();
         name.reset();
         cityName = name.text();
         ownCurrency = false;
@@ -232,6 +227,7 @@ public final class FoundingScreen {
         spotPlace = null;
         card = null;
         cardKey = null;
+        measuringKey = null;
         searchText = "";
         earthData = null;
         earth = false;
@@ -239,408 +235,436 @@ public final class FoundingScreen {
             EarthSite.Data d = EarthSite.gameData();
             if (d.here()) d.reader().places();
             Platform.runLater(() -> {
+                if (globe != on) return;
                 earthData = d;
                 earth = d.here();
                 if (!SCREEN.equals(ui.currentScreen)) return;
                 draw();
-                // THE QUICK START (TOUR1): on the real Earth, in a player's launch, the page opens with Random spot already pressed, on a good first spot.
+                // THE QUICK START (TOUR1): on the real Earth, in a player's launch, the page opens with Random already pressed, on a good first spot.
                 if (earth && ui.launched() && Double.isNaN(spotLat)) quickStart();
             });
         });
-        draw();
-        // The name is where a player's hands go first; Enter founds from it.
+        enter();
+        // The name is where a player's hands go first; Enter goes on from it.
         if (nameField != null) {
             nameField.requestFocus();
             nameField.selectAll();
         }
     }
 
-    /** The panel's width, as the mockups draw it. */
-    static final double PANEL = 760;
+    /** What the globe asks of the page: a click on land picks the spot, and the view centred on the spot is the spot's own world. */
+    private final MenuGlobe.Site site = new MenuGlobe.Site() {
+        @Override public void picked(double lat, double lon) {
+            spotPlace = null;
+            pick(lat, lon, false);
+        }
 
-    /** The panel's padding, left and right: what the cards and fields share is the rest. */
-    static final double PANEL_PAD = 40;
+        @Override public World.Key key(double lat, double lon) {
+            Long s = seed();
+            boolean on = s != null && !Double.isNaN(spotLat) && Math.abs(lat - spotLat) < 1e-7
+                    && Math.abs(Math.IEEEremainder(lon - spotLon, 360)) < 1e-7;
+            return on ? World.Key.earth(s, spotLat, spotLon, EarthData.EARTH_2) : World.Key.earth(Founding.DEFAULT_WORLD_SEED, lat, lon, EarthData.EARTH_2);
+        }
+    };
 
-    /** The World's field: room for a seed of nineteen digits and a sign in the figures' face at 14 px (0.7.56). */
-    static final double SEED_FIELD = 200;
-
-    /** The path's seed field (WN1): 130 px, room for a rolled seed's nine digits in the figures' face at 14 px, so the row of chips, field and dice fits the Earth's left column (LEFT). */
-    static final double PATH_SEED_FIELD = 130;
-
-    /** The panel on Earth (0.7.121): two columns, the city's and the world's, 40 apart - 1,200 px, inside a 1,280 window with the page's margins. */
-    static final double EARTH_PANEL = 1200;
-
-    /** Between the two columns on Earth. */
-    static final double COLUMN_GAP = 40;
-
-    /** The globe's width, the right column's: 560 px (GlobeFrame.FOUNDING_W since 0.7.135, so a harness draws what it draws). */
-    static final double GLOBE_W = GlobeFrame.FOUNDING_W;
-
-    /** The globe's height: 270 px, so the page still fits an 868-pixel window with the longest card under it (the words probe's, 0.7.121; GlobeFrame.FOUNDING_H since 0.7.135). */
-    static final double GLOBE_H = GlobeFrame.FOUNDING_H;
-
-    /** The left column's width on Earth: what the panel leaves. */
-    static final double LEFT = EARTH_PANEL - 2 * PANEL_PAD - COLUMN_GAP - GLOBE_W;
-
-    /* =====================================================================
-       THE PAGE
-       ===================================================================== */
-    void draw() {
+    /** The page's first draw, on a screen change: the title layer is emptied and holds the globe and the panels' host. */
+    private void enter() {
         ui.clearMenu(SCREEN, this::draw);
+        host = new HBox(PANELS_GAP);
+        host.setAlignment(Pos.TOP_LEFT);
+        host.setFillHeight(false);
+        host.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        StackPane.setAlignment(host, Pos.TOP_LEFT);
+        StackPane.setMargin(host, new Insets(MARGIN_TOP, 0, 0, MARGIN_LEFT));
+        ui.titleContent().getChildren().addAll(globe, host);
+        globe.found(site);
+        Scene scene = host.getScene();
+        if (scene != null && scene != fenceScene) {
+            fenceScene = scene;
+            scene.addEventFilter(KeyEvent.KEY_RELEASED, e -> { if (e.getCode() == KeyCode.ENTER) enterDown = false; });
+        }
+        panels();
+    }
+
+    /** Every later draw of the page: the panels again over the title layer's own children, so the globe never leaves the scene. */
+    void draw() {
+        if (host == null || globe == null || host.getParent() != ui.titleContent() || globe.getParent() != ui.titleContent()
+                || !SCREEN.equals(ui.currentScreen)) {
+            enter();
+            return;
+        }
+        ui.clearMenu(SCREEN, this::draw, true);
+        panels();
+    }
+
+    /** The step's panel and, beside it, the second one if it is open. */
+    private void panels() {
         // This page's controls are new; the ones the last page left for refresh() to write are gone.
         cardFigures.clear();
         cardTips.clear();
-        boundsLine = null;
-        goldLine = null;
+        currencyLine = boundsLine = goldLine = whyNot = null;
         beforeChip = afterChip = null;
-        boolean two = earth;
-        double wide = two ? LEFT : PANEL - 2 * PANEL_PAD;
-
-        Label title = new Label("Found a city");
-        title.setStyle("-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: " + Palette.TEXT_HEAD + ";");
-
-        /* ----------------------------- the name ----------------------------- */
-        nameField = new TextField(cityName);
-        nameField.setPromptText("Name the city");
-        nameField.setPrefHeight(46);
-        nameField.setStyle("-fx-font-size: 18px; -fx-background-color: " + Palette.FIELD + ";"
-                + " -fx-border-color: " + Palette.EDGE + "; -fx-background-radius: 8; -fx-border-radius: 8;"
-                + " -fx-padding: 0 14 0 14; -fx-text-fill: " + Palette.TEXT_HEAD + ";");
-        nameField.textProperty().addListener((o, was, now) -> { name.edited(now); cityName = name.text(); refresh(); });
-        nameField.setTooltip(new Tooltip(String.format("Up to %d characters. It names the window, the save"
-                + " slot and - unless you name it yourself - the city's money.", Founding.MAX_CITY_NAME_LENGTH)));
-
-        currencyLine = new Label("");
-        currencyLine.setStyle(Palette.words(Palette.SIZE_SECTION - 1, Palette.TEXT_MUTED));
-        Tooltip.install(currencyLine, new Tooltip(ownCurrency
-                ? String.format("A name, a code of exactly %d letters A to Z - %s is the world's money,"
-                        + " not the city's - and the sign it is written with.", Currency.CODE_LENGTH, Currency.FOREIGN_CODE)
-                : "Named after the city: its first three letters are the code, and its initial and $"
-                        + " mark it wherever a US dollar is beside it."));
-        Hyperlink own = new Hyperlink(ownCurrency ? "name it after the city" : "name it yourself");
-        own.setStyle(Palette.words(Palette.SIZE_SECTION - 1, Palette.ACCENT));
-        own.setOnAction(e -> { ownCurrency = !ownCurrency; draw(); });
-        HBox moneyRow = new HBox(0, currencyLine, own);
-        moneyRow.setAlignment(Pos.BASELINE_LEFT);
-        // Room beside moneyRow for a "start on gold" box (Pending GD3-F): not built here.
-
-        VBox nameBlock = new VBox(6, caption("ITS NAME"), nameField, moneyRow);
-        if (ownCurrency) {
-            // Today's currency fields, opened in place by the link.
-            TextField money = new TextField(typedName);
-            money.setPromptText("What it is called - crown, mark, thaler");
-            money.setPrefWidth(wide - 90 - Palette.GAP);
-            money.textProperty().addListener((o, was, now) -> { typedName = now; refresh(); });
-            TextField code = new TextField(typedCode);
-            code.setPromptText("ABC");
-            code.setPrefWidth(90);
-            code.textProperty().addListener((o, was, now) -> { typedCode = now; refresh(); });
-            HBox pair = new HBox(Palette.GAP, money, code);
-            pair.setAlignment(Pos.CENTER_LEFT);
-            nameBlock.getChildren().add(pair);
-
-            // The sign (FM1): typed, or picked from the signs the interface's font draws; and where it goes.
-            TextField sign = new TextField(typedSign);
-            sign.setPromptText("$");
-            sign.setPrefWidth(70);
-            sign.setTextFormatter(new TextFormatter<String>(change -> {
-                String t = change.getControlNewText();
-                return t.codePointCount(0, t.length()) > Currency.MAX_SIGN_LENGTH ? null : change;
-            }));
-            sign.setTooltip(new Tooltip(String.format("The sign the money is written with, up to %d characters:"
-                    + " the interface's font must draw it.", Currency.MAX_SIGN_LENGTH)));
-            sign.textProperty().addListener((o, was, now) -> { typedSign = now; refresh(); });
-            beforeChip = kindChip("", !signAfter, true, true);
-            beforeChip.setOnAction(x -> { if (signAfter) { signAfter = false; draw(); } });
-            afterChip = kindChip("", signAfter, false, true);
-            afterChip.setOnAction(x -> { if (!signAfter) { signAfter = true; draw(); } });
-            HBox place = new HBox(0, beforeChip, afterChip);
-            HBox signRow = new HBox(Palette.GAP, sign, place);
-            signRow.setAlignment(Pos.CENTER_LEFT);
-            FlowPane offered = new FlowPane(6, 6);
-            offered.setPrefWrapLength(wide);
-            for (String s : SignFont.offered()) offered.getChildren().add(signChip(s, sign));
-            nameBlock.getChildren().addAll(signRow, offered);
-
-            Label note = new Label(String.format(
-                    "A name, a code of exactly %d letters A to Z - %s is the world's money, not the city's - "
-                    + "and a sign of up to %d characters, typed or picked, written before the figure or after it. "
-                    + "Its plural adds an s, unless it ends in one. Wherever a US dollar is beside it, a sign "
-                    + "that other moneys use too carries the money's initial; one that is nobody else's stands alone.",
-                    Currency.CODE_LENGTH, Currency.FOREIGN_CODE, Currency.MAX_SIGN_LENGTH));
-            note.setWrapText(true);
-            note.setMaxWidth(wide);
-            note.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-            nameBlock.getChildren().add(note);
-        }
-
-        /* ----------------------- what it starts with ------------------------ */
-        HBox cards = new HBox(10);
-        for (Founding.Preset p : Founding.Preset.values()) {
-            if (p != Founding.Preset.CUSTOM) cards.getChildren().add(presetCard(p));
-        }
-        Hyperlink custom = new Hyperlink("Set your own amounts");
-        custom.setStyle(Palette.words(Palette.SIZE_SECTION - 1, Palette.ACCENT));
-        custom.setOnAction(e -> { preset = Founding.Preset.CUSTOM; draw(); });
-        VBox startBlock = new VBox(8, caption("WHAT IT STARTS WITH"), cards, custom);
-        if (preset == Founding.Preset.CUSTOM) {
-            // Today's Custom fields, opened in place by the link.
-            TextField cash = new TextField(customCash);
-            cash.setPromptText("treasury, millions");
-            cash.setPrefWidth(two ? 110 : 140);
-            cash.textProperty().addListener((o, was, now) -> { customCash = now; refresh(); });
-            TextField usd = new TextField(customUsd);
-            usd.setPromptText("vault, US$ millions");
-            usd.setPrefWidth(two ? 110 : 140);
-            usd.textProperty().addListener((o, was, now) -> { customUsd = now; refresh(); });
-            Label inCash = new Label("treasury, in millions");
-            inCash.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-            Label inUsd = new Label("vault, in US$ millions");
-            inUsd.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-            HBox fields = new HBox(Palette.GAP, cash, inCash, usd, inUsd);
-            fields.setAlignment(Pos.CENTER_LEFT);
-            Label bounds = new Label(boundsWords());
-            boundsLine = bounds;
-            bounds.setWrapText(true);
-            bounds.setMaxWidth(wide);
-            bounds.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-            startBlock.getChildren().addAll(fields, bounds);
-        }
-        // ...and the "start on gold" box beside the money (FB14), its line the founding's own figure (Founding.goldUsd()).
-        CheckBox onGold = new CheckBox("Start on gold");
-        onGold.setSelected(startOnGold);
-        onGold.setStyle(Palette.words(Palette.SIZE_SECTION - 1, Palette.TEXT));
-        onGold.setOnAction(e -> { startOnGold = onGold.isSelected(); refresh(); });
-        Label goldWords = new Label(goldWords());
-        goldLine = goldWords;
-        goldWords.setWrapText(true);
-        goldWords.setMaxWidth(wide);
-        goldWords.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-        startBlock.getChildren().addAll(onGold, goldWords);
-
-        /* --------------------------- the ground ---------------------------- */
-        VBox groundBlock = earth ? earthBlock() : generatedBlock();
-
-        /* ------------------- the world beyond the city --------------------- */
-        VBox pathBlock = pathBlock();
-
-        /* ------------------------------ found it ----------------------------- */
-        found = new Button("Found the city");
-        found.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: " + Palette.ON_FILL + ";"
-                + " -fx-background-color: " + Palette.GOOD + "; -fx-background-radius: 8;"
-                + " -fx-border-color: transparent; -fx-padding: 12 26 12 26; -fx-cursor: hand;");
-        found.setOnAction(e -> foundIfReady());
-        Button back = new Button("Back");
-        back.setStyle("-fx-font-size: 15px; -fx-text-fill: " + Palette.TEXT_HEAD + ";"
-                + " -fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 8;"
-                + " -fx-border-color: " + Palette.EDGE + "; -fx-border-radius: 8;"
-                + " -fx-padding: 12 20 12 20; -fx-cursor: hand;");
-        back.setOnAction(e -> ui.showMainMenu());
-        Region gap = new Region();
-        HBox.setHgrow(gap, Priority.ALWAYS);
-        Label keys = new Label("Enter founds · Esc goes back");
-        keys.setStyle(Palette.words(Palette.SIZE_HEADING, Palette.TEXT_MUTED));
-        HBox bar = new HBox(10, found, back, gap, keys);
-        bar.setAlignment(Pos.CENTER_LEFT);
-        VBox.setMargin(bar, new javafx.geometry.Insets(4, 0, 0, 0));
-
-        whyNot = Kept.newLabel();
-        whyNot.setWrapText(true);
-        whyNot.setMaxWidth((two ? EARTH_PANEL : PANEL) - 2 * PANEL_PAD);
-        whyNot.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.BAD_SOFT));
-
-        double panelWidth = two ? EARTH_PANEL : PANEL;
-        VBox panel;
-        if (two) {
-            // On Earth (0.7.121): the city's choices on the left, the world's on the right.
-            VBox left = new VBox(22, nameBlock, startBlock, equipmentBlock(), pathBlock);
-            left.setPrefWidth(LEFT);
-            left.setMinWidth(LEFT);
-            left.setMaxWidth(LEFT);
-            groundBlock.setPrefWidth(GLOBE_W);
-            groundBlock.setMinWidth(GLOBE_W);
-            groundBlock.setMaxWidth(GLOBE_W);
-            HBox columns = new HBox(COLUMN_GAP, left, groundBlock);
-            panel = new VBox(22, title, columns, bar, whyNot);
-        } else {
-            panel = new VBox(22, title, nameBlock, startBlock, groundBlock, equipmentBlock(), pathBlock, bar, whyNot);
-        }
-        panel.setPrefWidth(panelWidth);
-        panel.setMinWidth(panelWidth);
-        panel.setMaxWidth(panelWidth);
-        panel.setMaxHeight(Region.USE_PREF_SIZE);
-        panel.setStyle("-fx-padding: 34 " + PANEL_PAD + " 34 " + PANEL_PAD + ";"
-                + " -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 14;"
-                + " -fx-border-color: " + Palette.EDGE + "; -fx-border-radius: 14;");
-
-        /*
-         * IN THE MIDDLE OF THE WINDOW, AND SCROLLING WHEN IT DOES NOT FIT. The
-         * panel sits in a page as tall as the viewport, centred; on a window
-         * shorter than the panel the page grows past it and the scroller
-         * scrolls. About 630 pixels tall with nothing opened (the implementer's
-         * measure of its parts; unrendered in the cloud), and about 710 since
-         * the World's row (0.7.56: a caption, a 32-pixel row and 22 between
-         * blocks), about 750 since its two chips (0.7.121), so a 768-pixel
-         * window still shows it whole. On Earth two columns, the right one the
-         * taller - its chips, the search, the globe and the card - about 780,
-         * inside an 868-pixel window. The path's block (WN1: a caption, a
-         * 32-pixel row and a line of words, with the 22 between blocks) adds
-         * about 80 to either: about 830 on a generated world, which a
-         * 768-pixel window now scrolls (unrendered in the cloud), and to the
-         * Earth's left column, which it makes about the right one's height.
-         */
-        StackPane page = new StackPane(panel);
-        page.setStyle("-fx-padding: 16;");
-        javafx.scene.control.ScrollPane scroller = new javafx.scene.control.ScrollPane(page);
-        scroller.setFitToWidth(true);
-        scroller.setHbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.NEVER);
-        scroller.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
-        page.minHeightProperty().bind(scroller.heightProperty().subtract(2));
-        ui.titleContent().getChildren().add(scroller);
+        primary = backButton = null;
+        spotBox = null;
+        host.getChildren().setAll(step == 1 ? stepOne() : stepTwo());
+        if (step == 1 && moreOpen) addMoreOptions();
+        else if (step == 2 && fineOpen) host.getChildren().add(panelOf(PANEL_W, ui.openingPolicies.fineTune(this::draw)));
         refresh();
+        fillSpot();
         // A spot's card is the founding's as chosen now: measured again if the seed moved while the page showed the generated world.
-        if (earth && !Double.isNaN(spotLat)) measure();
+        if (step == 1 && earth && !Double.isNaN(spotLat)) measure();
     }
 
-    /** A section's caption over its controls, as the mockups set it. */
+    /** A panel of a width: the main menu's ground and edge, its parts one under the next. */
+    private static VBox panelOf(double width, Node... parts) {
+        VBox panel = new VBox(14, parts);
+        panel.setPrefWidth(width);
+        panel.setMinWidth(width);
+        panel.setMaxWidth(width);
+        panel.setMaxHeight(Region.USE_PREF_SIZE);
+        panel.setStyle("-fx-padding: 18 " + PANEL_PAD + " 18 " + PANEL_PAD + ";"
+                + " -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 14;"
+                + " -fx-border-color: " + Palette.EDGE + "; -fx-border-radius: 14;");
+        return panel;
+    }
+
+    /** A panel's head: its title and, muted at its right, which step it is. */
+    private static HBox head(String title, String of) {
+        Label t = new Label(title);
+        t.setStyle(Palette.strong(24, Palette.TEXT_HEAD));
+        Region gap = new Region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        HBox head = new HBox(8, t, gap);
+        head.setAlignment(Pos.BASELINE_LEFT);
+        if (of != null) {
+            Label n = new Label(of);
+            n.setStyle(Palette.words(Palette.SIZE_BODY + 1, Palette.TEXT_MUTED));
+            head.getChildren().add(n);
+        }
+        return head;
+    }
+
+    /** A section's caption over its controls, as the main menu's pages set them. */
     private static Label caption(String text) {
         Label caption = new Label(text);
         caption.setStyle(Palette.strong(Palette.SIZE_HEADING, Palette.TEXT_LABEL));
         return caption;
     }
 
+    /** The foot: Back at the left, the step's button at the right, lit only when the page can go on. */
+    private HBox foot(Runnable back, String forward, Runnable go) {
+        backButton = new Button("‹ Back");
+        backButton.setStyle(Palette.strong(Palette.SIZE_SECTION, Palette.TEXT_HEAD)
+                + " -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 9 6 9 6; -fx-cursor: hand;");
+        backButton.setOnAction(e -> { if (!diving) back.run(); });
+        backButton.setDisable(diving);
+        primary = new Button(forward);
+        primary.setStyle(Palette.strong(Palette.SIZE_SECTION, Palette.ON_FILL)
+                + " -fx-font-weight: bold; -fx-background-color: " + Palette.GOOD + "; -fx-background-radius: 8;"
+                + " -fx-border-color: transparent; -fx-padding: 9 24 9 24; -fx-cursor: hand;");
+        primary.setOnAction(e -> go.run());
+        Region gap = new Region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        HBox foot = new HBox(10, backButton, gap, primary);
+        foot.setAlignment(Pos.CENTER_LEFT);
+        return foot;
+    }
+
+    /** A field's style: the main menu's raised ground, its edge, the size of its words. */
+    private static String fieldStyle(int size) {
+        return "-fx-font-size: " + size + "px; -fx-background-color: " + Palette.FIELD + ";"
+                + " -fx-border-color: " + Palette.EDGE + "; -fx-background-radius: 8; -fx-border-radius: 8;"
+                + " -fx-padding: 0 12 0 12; -fx-text-fill: " + Palette.TEXT_HEAD + "; -fx-prompt-text-fill: " + Palette.TEXT_MUTED + ";";
+    }
+
+    /** A line of the panel's words: wrapped in its width, at a size, in a colour. */
+    private static Label line(String words, String colour) {
+        Label l = new Label(words);
+        l.setWrapText(true);
+        l.setMinHeight(Region.USE_PREF_SIZE);
+        l.setMaxWidth(OpeningPolicies.PANEL_INNER);
+        l.setStyle(Palette.words(Palette.SIZE_HEADING, colour));
+        return l;
+    }
+
     /* =====================================================================
-       THE WORLD: EARTH OR GENERATED (0.7.121)
+       STEP 1: WHERE, NAME, STARTING MONEY
        ===================================================================== */
 
-    /** The two joined chips, Earth | Generated: Earth greyed while its data is being looked for or is not here. */
-    private HBox kindChips() {
-        boolean here = earthData != null && earthData.here();
-        Button e = kindChip(earthData == null ? "Earth …" : "Earth", earth, true, here);
-        e.setOnAction(x -> { if (here && !earth) { earth = true; draw(); } });
-        if (!here) e.setTooltip(new Tooltip(earthData == null ? "Looking for the Earth's data." : earthData.words()));
-        else e.setTooltip(new Tooltip("The real Earth: pick a spot on the globe, search for a place, or let the seed pick one."
-                + " The coasts, lakes, rivers and rocks are the real ones; the seed draws the detail below the data and the fields."));
-        Button g = kindChip("Generated", !earth, false, true);
-        // Leaving the Earth drops what its worker still owes: the quick start's spot and seed would land on the generated page (REV-TOUR1).
-        g.setOnAction(x -> { if (earth) { earth = false; cardAsked++; draw(); } });
-        g.setTooltip(new Tooltip("A world made from the seed: its own coast, lakes, river and ore."));
-        HBox row = new HBox(0, e, g);
-        row.setAlignment(Pos.CENTER_LEFT);
-        return row;
+    private VBox stepOne() {
+        Hyperlink more = new Hyperlink(moreOpen ? "Fewer options" : "More options");
+        more.setStyle(Palette.words(Palette.SIZE_SECTION - 1, Palette.ACCENT) + " -fx-padding: 0;");
+        more.setOnAction(e -> { moreOpen = !moreOpen; draw(); });
+
+        whyNot = Kept.newLabel();
+        whyNot.setWrapText(true);
+        whyNot.setMinHeight(Region.USE_PREF_SIZE);
+        whyNot.setMaxWidth(OpeningPolicies.PANEL_INNER);
+        whyNot.setStyle(Palette.words(Palette.SIZE_LABEL + 1, Palette.WARN));
+
+        HBox foot = tutorial ? foot(ui::showMainMenu, "Start the city", this::start) : foot(ui::showMainMenu, "Next", this::next);
+        return panelOf(PANEL_W, head("New city", tutorial ? null : "1 of 2"), whereBlock(), nameBlock(), startingMoney(), more, whyNot, foot);
     }
 
-    /** One of the signs the font draws, as a small button that types itself into the sign's field. */
-    private static Button signChip(String sign, TextField into) {
-        Button b = new Button(sign);
-        b.setStyle("-fx-font-size: 13px; -fx-text-fill: " + Palette.TEXT_HEAD + ";"
-                + " -fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 6;"
-                + " -fx-border-color: " + Palette.EDGE + "; -fx-border-radius: 6; -fx-padding: 4 10 4 10; -fx-cursor: hand;");
-        b.setOnAction(e -> into.setText(sign));
-        return b;
-    }
-
-    private static Button kindChip(String words, boolean on, boolean first, boolean usable) {
-        Button b = new Button(words);
-        String radius = first ? "8 0 0 8" : "0 8 8 0";
-        b.setStyle("-fx-font-size: 13px; -fx-font-weight: bold;"
-                + " -fx-text-fill: " + (on ? Palette.ON_FILL : usable ? Palette.TEXT_LABEL : Palette.TEXT_SPENT) + ";"
-                + " -fx-background-color: " + (on ? Palette.MONEY : Palette.RAISED) + ";"
-                + " -fx-background-radius: " + radius + "; -fx-border-radius: " + radius + ";"
-                + " -fx-border-color: " + Palette.EDGE + "; -fx-padding: 7 18 7 18; -fx-cursor: " + (usable ? "hand" : "default") + ";");
-        return b;
-    }
-
-    /** THE WORLD on a generated world: the chips, and the seed's row as since 0.7.56; where the Earth's data is not here, why. */
-    private VBox generatedBlock() {
-        TextField seedField = new TextField(worldSeed);
-        seedField.setPrefWidth(SEED_FIELD);
-        seedField.setStyle("-fx-font-family: " + Palette.mono() + "; -fx-font-size: 14px;");
-        seedField.textProperty().addListener((o, was, now) -> { worldSeed = now; refresh(); });
-        seedField.setTooltip(new Tooltip("The seed of the city's ground: its coast, lakes, river and ore."
-                + " The same number is the same world."));
-        Button dice = diceButton("Roll another world", () -> seedField.setText(String.valueOf(Founding.rollWorldSeed())));
-        Label seedLine = new Label("The same number makes the same coast, lakes and ore.");
-        seedLine.setStyle(Palette.words(Palette.SIZE_SECTION - 1, Palette.TEXT_MUTED));
-        HBox seedRow = new HBox(Palette.GAP, seedField, dice, seedLine);
-        seedRow.setAlignment(Pos.CENTER_LEFT);
-        VBox block = new VBox(8, caption("THE WORLD"), kindChips(), seedRow);
-        if (earthData != null && !earthData.here()) {
-            Label why = new Label(earthData.words());
-            why.setWrapText(true);
-            why.setMaxWidth(PANEL - 2 * PANEL_PAD);
-            why.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-            block.getChildren().add(2, why);
+    /** Where: the search and Random over the spot's lines on the Earth; on a generated world one line naming the world by its seed. */
+    private VBox whereBlock() {
+        VBox block = new VBox(6, caption("Where"));
+        if (earthData == null) {
+            block.getChildren().add(line("Looking for the Earth's data…", Palette.TEXT_MUTED));
+            return block;
         }
-        return block;
-    }
-
-    private Button diceButton(String tip, Runnable roll) {
-        Button dice = new Button();
-        dice.setGraphic(icon(Icons.DICE, Palette.TEXT_LABEL, 18));
-        dice.setStyle("-fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 8;"
-                + " -fx-border-color: " + Palette.EDGE + "; -fx-border-radius: 8; -fx-padding: 6 10 6 10; -fx-cursor: hand;");
-        dice.setTooltip(new Tooltip(tip));
-        dice.setOnAction(e -> roll.run());
-        return dice;
-    }
-
-    /** THE WORLD on the real Earth: the chips, the search and Random spot, the globe with the hits over it, and the card. */
-    private VBox earthBlock() {
+        if (!earth) {
+            Long s = seed();
+            // Not seedWords: on a generated world the seed is the whole world, not the detail below the Earth's data (GLB1-B).
+            block.getChildren().add(line(String.format("A generated world, seed %,d.", s == null ? 0 : s), Palette.TEXT_BODY));
+            return block;
+        }
         searchField = new TextField(searchText);
-        searchField.setPromptText("Search a place - Rotterdam, Perth, São Paulo");
+        searchField.setPromptText("Search a place");
+        searchField.setPrefHeight(34);
+        searchField.setStyle(fieldStyle(Palette.SIZE_SECTION));
         HBox.setHgrow(searchField, Priority.ALWAYS);
-        searchField.textProperty().addListener((o, was, now) -> { searchText = now; showHits(); });
-        Button random = new Button("Random spot");
-        random.setStyle("-fx-font-size: 13px; -fx-text-fill: " + Palette.TEXT_HEAD + "; -fx-background-color: " + Palette.RAISED + ";"
-                + " -fx-background-radius: 8; -fx-border-color: " + Palette.EDGE + "; -fx-border-radius: 8; -fx-padding: 6 14 6 14; -fx-cursor: hand;");
+        searchField.textProperty().addListener((o, was, now) -> { searchText = now; fillSpot(); });
+        Button random = new Button("Random");
+        random.setPrefHeight(34);
+        random.setStyle(Palette.strong(Palette.SIZE_SECTION - 1, Palette.TEXT_HEAD) + " -fx-background-color: " + Palette.RAISED + ";"
+                + " -fx-background-radius: 8; -fx-border-color: " + Palette.EDGE + "; -fx-border-radius: 8; -fx-padding: 0 14 0 14; -fx-cursor: hand;");
         random.setTooltip(new Tooltip("Rolls the seed, and the seed picks a place: one of the data's towns and cities with dry ground"
                 + " to found on and no ice. The same seed picks the same place."));
         random.setOnAction(e -> randomSpot());
-        HBox searchRow = new HBox(Palette.GAP, searchField, random);
-        searchRow.setAlignment(Pos.CENTER_LEFT);
-
-        hitsBox = new VBox(0);
-        hitsBox.setMaxWidth(GLOBE_W - 120);
-        hitsBox.setMaxHeight(Region.USE_PREF_SIZE);
-        hitsBox.setStyle("-fx-background-color: " + Palette.PINNED + "; -fx-border-color: " + Palette.EDGE + ";"
-                + " -fx-background-radius: 0 0 8 8; -fx-border-radius: 0 0 8 8; -fx-padding: 4 0 4 0;");
-        StackPane.setAlignment(hitsBox, Pos.TOP_LEFT);
-        StackPane over = new StackPane(globe.node(this), hitsBox);
-        over.setPrefSize(GLOBE_W, GLOBE_H);
-        over.setMaxSize(GLOBE_W, GLOBE_H);
-        showHits();
-
-        cardBox = new VBox(4);
-        cardBox.setMaxWidth(GLOBE_W);
-        fillCard();
-        return new VBox(8, caption("THE WORLD"), kindChips(), searchRow, over, cardBox);
+        HBox row = new HBox(Palette.GAP, searchField, random);
+        row.setAlignment(Pos.CENTER_LEFT);
+        spotBox = new VBox(3);
+        block.getChildren().addAll(row, spotBox);
+        return block;
     }
 
-    /** The search's hits over the globe: each its name and where it is; none while nothing is typed. */
-    private void showHits() {
-        if (hitsBox == null) return;
-        hitsBox.getChildren().clear();
-        List<EarthData.Place> hits = hits();
-        for (EarthData.Place p : hits) {
-            Hyperlink h = new Hyperlink(p.name().trim() + "  ·  " + EarthSite.latLonWords(p.lat(), p.lon()));
-            h.setStyle(Palette.words(Palette.SIZE_HEADING, Palette.TEXT_HEAD) + " -fx-padding: 3 12 3 12;");
-            h.setOnAction(e -> pickPlace(p));
-            hitsBox.getChildren().add(h);
-        }
-        if (hits.isEmpty() && !searchText.isBlank() && earthData != null && earthData.here()) {
-            Label none = new Label("No place of that name in the Earth's data");
-            none.setStyle(Palette.words(Palette.SIZE_HEADING, Palette.TEXT_MUTED) + " -fx-padding: 3 12 3 12;");
-            hitsBox.getChildren().add(none);
-        }
-        boolean shown = !hitsBox.getChildren().isEmpty();
-        hitsBox.setVisible(shown);
-        hitsBox.setManaged(shown);
+    /** Name: the field, as it has always been. */
+    private VBox nameBlock() {
+        nameField = new TextField(cityName);
+        nameField.setPromptText("Name the city");
+        nameField.setPrefHeight(38);
+        nameField.setStyle(fieldStyle(Palette.SIZE_SECTION + 2));
+        nameField.textProperty().addListener((o, was, now) -> { name.edited(now); cityName = name.text(); refresh(); });
+        nameField.setTooltip(new Tooltip(String.format("Up to %d characters. It names the window, the save"
+                + " slot and - unless you name it yourself - the city's money.", Founding.MAX_CITY_NAME_LENGTH)));
+        return new VBox(6, caption("Name"), nameField);
     }
+
+    /** Starting money: the four presets as a grid of two by two, the one chosen in the accent. */
+    private VBox startingMoney() {
+        GridPane grid = new GridPane();
+        grid.setHgap(8);
+        grid.setVgap(8);
+        for (int i = 0; i < 2; i++) {
+            ColumnConstraints column = new ColumnConstraints();
+            column.setPercentWidth(50);
+            grid.getColumnConstraints().add(column);
+        }
+        int at = 0;
+        for (Founding.Preset p : Founding.Preset.values()) {
+            if (p == Founding.Preset.CUSTOM) continue;
+            VBox card = presetCard(p);
+            grid.add(card, at % 2, at / 2);
+            at++;
+        }
+        return new VBox(6, caption("Starting money"), grid);
+    }
+
+    /** Next: step 2, if the page can go on. */
+    private void next() {
+        if (diving || problem() != null) return;
+        if (choices().problem() != null) {
+            refresh();
+            return;
+        }
+        step = 2;
+        fineOpen = false;
+        draw();
+    }
+
+    /* =====================================================================
+       STEP 2: THE STARTING POLICIES
+       ===================================================================== */
+
+    private VBox stepTwo() {
+        Runnable toStepOne = () -> {
+            step = 1;
+            fineOpen = false;
+            draw();
+        };
+        return panelOf(PANEL_W, head("Starting policies", "2 of 2"),
+                ui.openingPolicies.policies(cityName, this::draw, this::toggleFineTune, fineOpen),
+                foot(toStepOne, "Start the city", this::start));
+    }
+
+    private void toggleFineTune() {
+        fineOpen = !fineOpen;
+        draw();
+    }
+
+    /* =====================================================================
+       THE KEYS
+       ===================================================================== */
+
+    /**
+     * Enter, and what UserInterface's key filter asks of the page: Next on step 1 when it is lit (Start the city on the tutorial's), Start on
+     * step 2. True when it acted - or (0.7.121) when Enter in the search picked its first hit instead - so the key is consumed; false leaves
+     * it to the focused control. The Enter that moved the page to step 2 acts on nothing it opened: it is down until the scene sees it
+     * released (the fence, TOUR2), and nothing acts during the dive.
+     */
+    boolean foundIfReady() {
+        if (diving || enterDown) return true;
+        // The search's own Enter where it has the focus in its window (the owner, as a window not in front has it too).
+        if (step == 1 && earth && searchField != null && searchField.getScene() != null && searchField.getScene().getFocusOwner() == searchField
+                && !searchText.isBlank()) {
+            List<EarthData.Place> hits = hits();
+            if (!hits.isEmpty()) pickPlace(hits.get(0));
+            return true;
+        }
+        if (step == 1 && !tutorial) {
+            if (problem() != null) return false;
+            if (choices().problem() != null) {
+                refresh();
+                return false;
+            }
+            enterDown = true;
+            next();
+            return true;
+        }
+        return start();
+    }
+
+    /**
+     * Esc, before the main screen's: an open second panel closes, else step 2 goes back to step 1. False on step 1 with nothing open, and the
+     * general Esc shows the main screen. True and nothing done during the dive.
+     */
+    boolean back() {
+        if (diving) return true;
+        if (step == 1 ? moreOpen : fineOpen) {
+            if (step == 1) moreOpen = false;
+            else fineOpen = false;
+            draw();
+            return true;
+        }
+        if (step == 2) {
+            step = 1;
+            draw();
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Start: both foot buttons off, the globe dives into the spot - at once on a generated world - and landing founds the city with the
+     * promises of step 2 (the tutorial's, none). True when it began or is under way, false when something stops the founding.
+     */
+    private boolean start() {
+        if (diving) return true;
+        if (problem() != null) return false;
+        Founding f = choices();
+        if (f.problem() != null) {
+            refresh();
+            return false;
+        }
+        Map<String, Double> promises = ui.openingPolicies.promises();
+        boolean tour = tutorial;
+        diving = true;
+        if (primary != null) primary.setDisable(true);
+        if (backButton != null) backButton.setDisable(true);
+        Runnable landed = () -> {
+            if (!diving || !SCREEN.equals(ui.currentScreen)) {
+                diving = false;
+                return;
+            }
+            if (tour) ui.foundCity(f);
+            else ui.foundCity(f, promises);
+        };
+        if (earth && !Double.isNaN(spotLat)) globe.dive(spotLat, spotLon, landed);
+        else landed.run();
+        return true;
+    }
+
+    /* =====================================================================
+       THE GLOBE'S MARKS
+       ===================================================================== */
+
+    /** The globe told what the page holds: a click picks only on the Earth, and the spot and its site's ring are marked once there is a spot. */
+    private void syncGlobe() {
+        if (globe == null) return;
+        globe.pickable(earth);
+        EarthSite.Card c = card;
+        if (!earth || Double.isNaN(spotLat)) {
+            globe.marks(Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, false);
+            return;
+        }
+        boolean sited = c != null && c.hasSite();
+        globe.marks(spotLat, spotLon, sited ? c.siteLat() : Double.NaN, sited ? c.siteLon() : Double.NaN,
+                sited ? EarthSite.CARD_PLOTS * World.PLOT_M / 1000.0 : Double.NaN, sited && c.foundable());
+    }
+
+    /* =====================================================================
+       THE SPOT: THE SEARCH, RANDOM, A CLICK, AND ITS CARD
+       ===================================================================== */
+
+    /** The spot's lines while the search is empty: what is picked and measured, or where the card is not here yet. While text is typed, its hits take their place. */
+    private void fillSpot() {
+        syncGlobe();
+        if (spotBox == null) return;
+        spotBox.getChildren().clear();
+        if (!searchText.isBlank()) {
+            List<EarthData.Place> hits = hits();
+            for (EarthData.Place p : hits) {
+                Hyperlink h = new Hyperlink(p.name().trim() + "  ·  " + EarthSite.latLonWords(p.lat(), p.lon()));
+                h.setStyle(Palette.words(Palette.SIZE_HEADING, Palette.TEXT_HEAD) + " -fx-padding: 2 0 2 0;");
+                h.setOnAction(e -> pickPlace(p));
+                spotBox.getChildren().add(h);
+            }
+            if (hits.isEmpty() && earthData != null && earthData.here()) {
+                spotBox.getChildren().add(line("No place of that name in the Earth's data", Palette.TEXT_MUTED));
+            }
+            return;
+        }
+        if (Double.isNaN(spotLat)) {
+            spotBox.getChildren().add(line(NO_SPOT_WORDS, Palette.TEXT_MUTED));
+            return;
+        }
+        EarthSite.Card c = card;
+        String where = (spotPlace != null ? spotPlace + " · " : "") + EarthSite.latLonWords(spotLat, spotLon);
+        if (c == null || cardKey == null) {
+            spotBox.getChildren().addAll(line(where, Palette.TEXT_HEAD), line("Measuring the ground within 5 km…", Palette.TEXT_MUTED));
+            return;
+        }
+        if (!c.hasSite()) {
+            spotBox.getChildren().addAll(line(where, Palette.TEXT_HEAD), line(c.refusal(), Palette.BAD_SOFT));
+            return;
+        }
+        // The card's other lines - the ground, the geology, the iron, the relief and the sea, the landmass and the seed - are a tooltip on these.
+        StringBuilder rest = new StringBuilder(groundWords(c));
+        rest.append('\n').append(geologyWords(c)).append('\n').append(ironWords(c));
+        // ET1 (D21): the ground by relief, the shallow water and the sea's depth, and the landmass, the words EarthSite writes.
+        rest.append('\n').append(EarthSite.reliefWords(c)).append('\n').append(EarthSite.shallowWords(c));
+        String landmass = EarthSite.landmassWords(c);
+        if (landmass != null) rest.append('\n').append(landmass);
+        Long seed = seed();
+        rest.append('\n').append(seedWords(seed == null ? 0 : seed));
+        Tooltip more = new Tooltip(rest.toString());
+        more.setWrapText(true);
+        more.setMaxWidth(460);
+        Label siteLine = line(siteWords(c), Palette.TEXT_HEAD);
+        siteLine.setStyle(Palette.strong(Palette.SIZE_HEADING + 1, Palette.TEXT_HEAD));
+        spotBox.getChildren().addAll(siteLine, line(waterWords(c), Palette.TEXT_BODY));
+        if (c.refusal() != null) spotBox.getChildren().add(line(c.refusal(), Palette.BAD_SOFT));
+        else for (String w : c.warnings()) spotBox.getChildren().add(line(w, Palette.WARN));
+        for (Node n : spotBox.getChildren()) Tooltip.install(n, more);
+    }
+
+    /** The card's line before a spot is picked; how the page is used. */
+    static final String NO_SPOT_WORDS = "Click land on the globe, search, or press Random.";
 
     private List<EarthData.Place> hits() {
         if (earthData == null || !earthData.here() || searchText.isBlank()) return List.of();
-        return EarthSite.search(earthData.reader(), searchText, EarthSite.SEARCH_HITS);
+        return EarthSite.search(earthData.reader(), searchText, HITS_SHOWN);
     }
 
     /** A place picked from the search: the spot, the view on it, the search cleared, the card measured, and (FN1) the city named for it unless the player has named it. */
@@ -653,7 +677,7 @@ public final class FoundingScreen {
         pick(p.lat(), p.lon(), true);
     }
 
-    /** The city named for a place picked (FN1; TOUR1's Random spot too): the field shows the place's name unless the player has named the city themselves. */
+    /** The city named for a place picked (FN1; TOUR1's Random too): the field shows the place's name unless the player has named the city themselves. */
     private void namedFor(String place) {
         if (!name.placePicked(place)) return;
         cityName = name.text();
@@ -661,15 +685,28 @@ public final class FoundingScreen {
         refresh();
     }
 
-    /** Random spot: a new seed, and the place it picks, which names the city as a search's pick does (the quick start's one click, TOUR1). */
+    /** The world's seed set by the page, and shown in its field if More options has one open. */
+    private void seedIs(String seed) {
+        worldSeed = seed;
+        if (seedField != null && !seedField.getText().equals(seed)) {
+            seedWrite = true;
+            try {
+                seedField.setText(seed);
+            } finally {
+                seedWrite = false;
+            }
+        }
+    }
+
+    /** Random: a new seed, and the place it picks, which names the city as a search's pick does (the quick start's one click, TOUR1). */
     private void randomSpot() {
         if (earthData == null || !earthData.here()) return;
         long seed = Founding.rollWorldSeed();
-        worldSeed = String.valueOf(seed);
+        seedIs(String.valueOf(seed));
         EarthData d = earthData.reader();
         long asked = ++cardAsked;
         card = null;
-        fillCard();
+        fillSpot();
         refresh();
         CARDS.submit(() -> {
             EarthData.Place p = EarthSite.randomPlace(d, EarthData.EARTH_2, seed);
@@ -694,7 +731,6 @@ public final class FoundingScreen {
     static boolean goodStart(EarthSite.Card c) {
         return c != null && c.hasSite() && c.refusal() == null && !c.ice() && !c.desert() && !Double.isNaN(c.freshKm());
     }
-
     /**
      * The quick start's spot (TOUR1): Random spot's draw - a new seed and the place it picks, the city named for it - made again
      * until the place's card is goodStart(), at most QUICK_TRIES times, the cards measured on the worker; the last card measured
@@ -709,7 +745,7 @@ public final class FoundingScreen {
         String seedBefore = worldSeed;
         long asked = ++cardAsked;
         card = null;
-        fillCard();
+        fillSpot();
         refresh();
         CARDS.submit(() -> {
             EarthData.Place chosen = null;
@@ -736,7 +772,7 @@ public final class FoundingScreen {
             Platform.runLater(() -> {
                 if (asked != cardAsked || !earth || !java.util.Objects.equals(seedBefore, worldSeed)) return;
                 if (p == null) { randomSpot(); return; }
-                worldSeed = String.valueOf(seed);
+                seedIs(String.valueOf(seed));
                 spotPlace = p.name().trim();
                 namedFor(spotPlace);
                 spotLat = p.lat();
@@ -744,14 +780,13 @@ public final class FoundingScreen {
                 cardKey = c.key();
                 card = c;
                 globe.centre(spotLat, spotLon, true);
-                fillCard();
+                fillSpot();
                 refresh();
-                globe.repaint();
             });
         });
     }
 
-    /** A spot picked - by a click, the search or Random spot: the view centred on it (and closer, `closer`), its card measured. */
+    /** A spot picked - by a click, the search or Random: the view centred on it (and closer, `closer`), its card measured. */
     void pick(double lat, double lon, boolean closer) {
         spotLat = lat;
         spotLon = EarthProj.normaliseLon(lon);
@@ -759,26 +794,28 @@ public final class FoundingScreen {
         measure();
     }
 
-    /** The card for the spot as chosen now, measured on the worker; the card shows the measuring until it comes back. */
+    /** The card for the spot as chosen now, measured on the worker; the lines show the measuring until it comes back. */
     private void measure() {
         Long seed = seed();
         if (Double.isNaN(spotLat) || seed == null || earthData == null || !earthData.here()) {
             card = null;
             cardKey = null;
-            fillCard();
+            fillSpot();
             refresh();
             return;
         }
         World.Key key = World.Key.earth(seed, spotLat, spotLon, EarthData.EARTH_2);
-        if (key.equals(cardKey) && card != null) {
-            fillCard();
+        if (key.equals(cardKey) && (card != null || key.equals(measuringKey) && measuringAsked == cardAsked)) {
+            fillSpot();
             refresh();
             return;
         }
         long asked = ++cardAsked;
         card = null;
         cardKey = key;
-        fillCard();
+        measuringKey = key;
+        measuringAsked = asked;
+        fillSpot();
         refresh();
         CARDS.submit(() -> {
             EarthSite.Card c;
@@ -791,60 +828,349 @@ public final class FoundingScreen {
             EarthSite.Card done = c;
             Platform.runLater(() -> {
                 if (asked != cardAsked) return;
+                measuringKey = null;
                 card = done;
-                fillCard();
+                fillSpot();
                 refresh();
-                globe.repaint();
             });
         });
     }
 
-    /* ------------------------------------------------------------ the card */
+    /* =====================================================================
+       MORE OPTIONS: THE REST OF WHAT THE PAGE HELD, IN A SECOND PANEL
+       ===================================================================== */
 
-    /** The card's words under the globe: where the spot is, then what is within 5 km, its geology and iron, and why not or what to know. */
-    private void fillCard() {
-        if (cardBox == null) return;
-        cardBox.getChildren().clear();
-        cardBox.getChildren().add(caption("THE SPOT"));
-        if (Double.isNaN(spotLat)) {
-            cardBox.getChildren().add(cardLine(NO_SPOT_WORDS, Palette.TEXT_MUTED));
-            return;
+    /**
+     * The second panel beside step 1: the money's name, the custom amounts, gold, the world, its equipment and its path, in one column of
+     * the panel's width - or, when that is taller than a 720 px window holds (FIT_HEIGHT; an own money and custom amounts open make it so),
+     * in two columns, the money's three and the world's three. It never scrolls.
+     */
+    private void addMoreOptions() {
+        VBox one = panelOf(PANEL_W, moneyBlock(), amountsBlock(), goldBlock(), worldBlock(), equipmentBlock(), pathBlock());
+        host.getChildren().add(one);
+        host.applyCss();
+        if (one.prefHeight(PANEL_W) <= FIT_HEIGHT) return;
+        VBox left = new VBox(14, moneyBlock(), amountsBlock(), goldBlock());
+        VBox right = new VBox(14, worldBlock(), equipmentBlock(), pathBlock());
+        for (VBox column : List.of(left, right)) {
+            column.setPrefWidth(OpeningPolicies.PANEL_INNER);
+            column.setMinWidth(OpeningPolicies.PANEL_INNER);
+            column.setMaxWidth(OpeningPolicies.PANEL_INNER);
         }
-        EarthSite.Card c = card;
-        String where = (spotPlace != null ? spotPlace + " · " : "") + EarthSite.latLonWords(spotLat, spotLon);
-        if (c == null || cardKey == null) {
-            cardBox.getChildren().addAll(cardLine(where, Palette.TEXT_HEAD), cardLine("Measuring the ground within 5 km…", Palette.TEXT_MUTED));
-            return;
-        }
-        if (!c.hasSite()) {
-            cardBox.getChildren().addAll(cardLine(where, Palette.TEXT_HEAD), cardLine(c.refusal(), Palette.BAD_SOFT));
-            return;
-        }
-        cardBox.getChildren().add(cardLine(siteWords(c), Palette.TEXT_HEAD));
-        if (c.refusal() != null) {
-            cardBox.getChildren().add(cardLine(c.refusal(), Palette.BAD_SOFT));
-            return;
-        }
-        cardBox.getChildren().add(cardLine(groundWords(c), Palette.TEXT_BODY));
-        cardBox.getChildren().add(cardLine(waterWords(c), Palette.TEXT_BODY));
-        cardBox.getChildren().add(cardLine(geologyWords(c), Palette.TEXT_BODY));
-        cardBox.getChildren().add(cardLine(ironWords(c), Palette.TEXT_BODY));
-        // ET1 (D21): the ground by relief, the shallow water and the sea's depth, and the landmass, the words EarthSite writes.
-        cardBox.getChildren().add(cardLine(EarthSite.reliefWords(c), Palette.TEXT_BODY));
-        cardBox.getChildren().add(cardLine(EarthSite.shallowWords(c), Palette.TEXT_BODY));
-        String landmass = EarthSite.landmassWords(c);
-        if (landmass != null) cardBox.getChildren().add(cardLine(landmass, Palette.TEXT_BODY));
-        for (String w : c.warnings()) cardBox.getChildren().add(cardLine(w, Palette.WARN));
-        Long seed = seed();
-        Label seedLine = cardLine(seedWords(seed == null ? 0 : seed), Palette.TEXT_MUTED);
-        seedLine.setTooltip(new Tooltip("Random spot rolls it. The same seed and spot found the same city."));
-        cardBox.getChildren().add(seedLine);
+        host.getChildren().set(host.getChildren().size() - 1,
+                panelOf(2 * OpeningPolicies.PANEL_INNER + COLUMN_GAP + 2 * PANEL_PAD, new HBox(COLUMN_GAP, left, right)));
     }
 
-    /** The card's line before a spot is picked; how the globe is used. */
-    static final String NO_SPOT_WORDS = "None yet. Drag the globe or hold W, A, S and D to turn it, zoom with the wheel or - and +, and click to pick a spot;"
-            + " or search for a place, or press Random spot.";
+    /** The money's name - the city's by default, or typed with its code and sign (FM1) - opened in place by its link. */
+    private VBox moneyBlock() {
+        double wide = OpeningPolicies.PANEL_INNER;
+        currencyLine = new Label("");
+        currencyLine.setStyle(Palette.words(Palette.SIZE_SECTION - 1, Palette.TEXT_MUTED));
+        Tooltip.install(currencyLine, new Tooltip(ownCurrency
+                ? String.format("A name, a code of exactly %d letters A to Z - %s is the world's money,"
+                        + " not the city's - and the sign it is written with.", Currency.CODE_LENGTH, Currency.FOREIGN_CODE)
+                : "Named after the city: its first three letters are the code, and its initial and $"
+                        + " mark it wherever a US dollar is beside it."));
+        Hyperlink own = new Hyperlink(ownCurrency ? "name it after the city" : "name it yourself");
+        own.setStyle(Palette.words(Palette.SIZE_SECTION - 1, Palette.ACCENT) + " -fx-padding: 0 0 0 2;");
+        own.setOnAction(e -> { ownCurrency = !ownCurrency; draw(); });
+        FlowPane moneyRow = new FlowPane(0, 2, currencyLine, own);
+        moneyRow.setPrefWrapLength(wide);
+        VBox block = new VBox(6, moneyRow);
+        if (ownCurrency) {
+            // Today's currency fields, opened in place by the link.
+            TextField money = new TextField(typedName);
+            money.setPromptText("What it is called - crown, mark, thaler");
+            money.setPrefWidth(wide - 90 - Palette.GAP);
+            money.textProperty().addListener((o, was, now) -> { typedName = now; refresh(); });
+            TextField code = new TextField(typedCode);
+            code.setPromptText("ABC");
+            code.setPrefWidth(90);
+            code.textProperty().addListener((o, was, now) -> { typedCode = now; refresh(); });
+            HBox pair = new HBox(Palette.GAP, money, code);
+            pair.setAlignment(Pos.CENTER_LEFT);
+            block.getChildren().add(pair);
 
+            // The sign (FM1): typed, or picked from the signs the interface's font draws; and where it goes.
+            TextField sign = new TextField(typedSign);
+            sign.setPromptText("$");
+            sign.setPrefWidth(70);
+            sign.setTextFormatter(new TextFormatter<String>(change -> {
+                String t = change.getControlNewText();
+                return t.codePointCount(0, t.length()) > Currency.MAX_SIGN_LENGTH ? null : change;
+            }));
+            sign.setTooltip(new Tooltip(String.format("The sign the money is written with, up to %d characters:"
+                    + " the interface's font must draw it.", Currency.MAX_SIGN_LENGTH)));
+            sign.textProperty().addListener((o, was, now) -> { typedSign = now; refresh(); });
+            beforeChip = kindChip("", !signAfter, true, true);
+            beforeChip.setOnAction(x -> { if (signAfter) { signAfter = false; draw(); } });
+            afterChip = kindChip("", signAfter, false, true);
+            afterChip.setOnAction(x -> { if (!signAfter) { signAfter = true; draw(); } });
+            HBox place = new HBox(0, beforeChip, afterChip);
+            HBox signRow = new HBox(Palette.GAP, sign, place);
+            signRow.setAlignment(Pos.CENTER_LEFT);
+            FlowPane offered = new FlowPane(6, 6);
+            offered.setPrefWrapLength(wide);
+            for (String s : SignFont.offered()) offered.getChildren().add(signChip(s, sign));
+            block.getChildren().addAll(signRow, offered);
+
+            Label note = new Label(String.format(
+                    "A name, a code of exactly %d letters A to Z - %s is the world's money, not the city's - "
+                    + "and a sign of up to %d characters, typed or picked, written before the figure or after it. "
+                    + "Its plural adds an s, unless it ends in one. Wherever a US dollar is beside it, a sign "
+                    + "that other moneys use too carries the money's initial; one that is nobody else's stands alone.",
+                    Currency.CODE_LENGTH, Currency.FOREIGN_CODE, Currency.MAX_SIGN_LENGTH));
+            note.setWrapText(true);
+            note.setMaxWidth(wide);
+            note.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+            block.getChildren().add(note);
+        }
+        return block;
+    }
+
+
+    /** Your own amounts (Custom): its link, and under it, once chosen, the two fields in millions and the bounds the model sets them. */
+    private VBox amountsBlock() {
+        double wide = OpeningPolicies.PANEL_INNER;
+        Hyperlink custom = new Hyperlink("Set your own amounts");
+        custom.setStyle(Palette.words(Palette.SIZE_SECTION - 1, Palette.ACCENT) + " -fx-padding: 0;");
+        custom.setOnAction(e -> { preset = Founding.Preset.CUSTOM; draw(); });
+        VBox block = new VBox(6, custom);
+        if (preset == Founding.Preset.CUSTOM) {
+            // Today's Custom fields, opened in place by the link.
+            TextField cash = new TextField(customCash);
+            cash.setPromptText("treasury, millions");
+            cash.setPrefWidth(110);
+            cash.textProperty().addListener((o, was, now) -> { customCash = now; refresh(); });
+            TextField usd = new TextField(customUsd);
+            usd.setPromptText("vault, US$ millions");
+            usd.setPrefWidth(110);
+            usd.textProperty().addListener((o, was, now) -> { customUsd = now; refresh(); });
+            Label inCash = new Label("treasury, in millions");
+            inCash.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+            Label inUsd = new Label("vault, in US$ millions");
+            inUsd.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+            HBox cashRow = new HBox(Palette.GAP, cash, inCash);
+            cashRow.setAlignment(Pos.CENTER_LEFT);
+            HBox usdRow = new HBox(Palette.GAP, usd, inUsd);
+            usdRow.setAlignment(Pos.CENTER_LEFT);
+            Label bounds = new Label(boundsWords());
+            boundsLine = bounds;
+            bounds.setWrapText(true);
+            bounds.setMinHeight(Region.USE_PREF_SIZE);
+            bounds.setMaxWidth(wide);
+            bounds.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+            block.getChildren().addAll(cashRow, usdRow, bounds);
+        }
+        return block;
+    }
+
+    /** The "start on gold" box beside the money (FB14), its line the founding's own figure (Founding.goldUsd()). */
+    private VBox goldBlock() {
+        CheckBox onGold = new CheckBox("Start on gold");
+        onGold.setSelected(startOnGold);
+        onGold.setStyle(Palette.words(Palette.SIZE_SECTION - 1, Palette.TEXT));
+        onGold.setOnAction(e -> { startOnGold = onGold.isSelected(); refresh(); });
+        Label goldWords = new Label(goldWords());
+        goldLine = goldWords;
+        goldWords.setWrapText(true);
+        goldWords.setMinHeight(Region.USE_PREF_SIZE);
+        goldWords.setMaxWidth(OpeningPolicies.PANEL_INNER);
+        goldWords.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        return new VBox(6, onGold, goldWords);
+    }
+
+    /** The world: the two chips, Earth | Generated, the seed and its dice, and where the Earth's data is not here, why. */
+    private VBox worldBlock() {
+        seedField = new TextField(worldSeed);
+        seedField.setPrefWidth(SEED_FIELD);
+        seedField.setStyle("-fx-font-family: " + Palette.mono() + "; -fx-font-size: 14px;");
+        seedField.textProperty().addListener((o, was, now) -> {
+            if (seedWrite) return;
+            worldSeed = now;
+            // A seed typed on the Earth makes the spot's card another: dropped at once, measured again when the typing stops.
+            if (earth && !Double.isNaN(spotLat)) {
+                cardAsked++;
+                card = null;
+                fillSpot();
+                if (seedWait == null) {
+                    seedWait = new PauseTransition(Duration.millis(300));
+                    seedWait.setOnFinished(e -> { if (earth && !Double.isNaN(spotLat)) measure(); });
+                }
+                seedWait.playFromStart();
+            }
+            refresh();
+        });
+        seedField.setTooltip(new Tooltip("The seed of the city's ground: its coast, lakes, river and ore."
+                + " The same number is the same world."));
+        Button dice = diceButton("Roll another world", () -> seedField.setText(String.valueOf(Founding.rollWorldSeed())));
+        HBox seedRow = new HBox(Palette.GAP, seedField, dice);
+        seedRow.setAlignment(Pos.CENTER_LEFT);
+        VBox block = new VBox(8, caption("The world"), kindChips(), seedRow);
+        if (earthData != null && !earthData.here()) {
+            Label why = new Label(earthData.words());
+            why.setWrapText(true);
+            why.setMinHeight(Region.USE_PREF_SIZE);
+            why.setMaxWidth(OpeningPolicies.PANEL_INNER);
+            why.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+            block.getChildren().add(2, why);
+        }
+        if (!earth) {
+            Label seedLine = new Label("The same number makes the same coast, lakes and ore.");
+            seedLine.setWrapText(true);
+            seedLine.setMinHeight(Region.USE_PREF_SIZE);
+            seedLine.setMaxWidth(OpeningPolicies.PANEL_INNER);
+            seedLine.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+            block.getChildren().add(seedLine);
+        }
+        return block;
+    }
+
+    /** The two joined chips, Earth | Generated: Earth greyed while its data is being looked for or is not here. */
+    private HBox kindChips() {
+        boolean here = earthData != null && earthData.here();
+        Button e = kindChip(earthData == null ? "Earth …" : "Earth", earth, true, here);
+        e.setOnAction(x -> { if (here && !earth) { earth = true; draw(); } });
+        if (!here) e.setTooltip(new Tooltip(earthData == null ? "Looking for the Earth's data." : earthData.words()));
+        else e.setTooltip(new Tooltip("The real Earth: pick a spot on the globe, search for a place, or let the seed pick one."
+                + " The coasts, lakes, rivers and rocks are the real ones; the seed draws the detail below the data and the fields."));
+        Button g = kindChip("Generated", !earth, false, true);
+        // Leaving the Earth drops what its worker still owes: the quick start's spot and seed would land on the generated page (REV-TOUR1).
+        g.setOnAction(x -> { if (earth) { earth = false; cardAsked++; draw(); } });
+        g.setTooltip(new Tooltip("A world made from the seed: its own coast, lakes, river and ore."));
+        HBox row = new HBox(0, e, g);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    /** The 1900 founding and the all-fitted one, the page's default (R1d call 2), kept in the founding record. */
+    private VBox equipmentBlock() {
+        Button historical = kindChip("1900", historicalEquipment, true, true);
+        historical.setOnAction(e -> { historicalEquipment = true; draw(); });
+        Button fitted = kindChip("All fitted", !historicalEquipment, false, true);
+        fitted.setOnAction(e -> { historicalEquipment = false; draw(); });
+        HBox row = new HBox(0, historical, fitted);
+        String words = historicalEquipment
+                ? "Start on 1901's wages, with equipment fitted only when it pays. The household basket follows the year."
+                : "Start with today's wages, equipment and recipes. The household basket stays today's.";
+        return new VBox(8, caption("Your city's equipment"), row,
+                infoLine(words, words, false, Palette.SIZE_SECTION - 1, Palette.TEXT_MUTED, OpeningPolicies.PANEL_INNER));
+    }
+
+    /** The two path chips, its seed and the words for the path chosen. */
+    private VBox pathBlock() {
+        double wide = OpeningPolicies.PANEL_INNER;
+        Button historical = kindChip("Historical", path == Nations.Path.HISTORICAL, true, true);
+        historical.setOnAction(e -> { if (path != Nations.Path.HISTORICAL) { path = Nations.Path.HISTORICAL; draw(); } });
+        historical.setTooltip(new Tooltip(pathWords(Nations.Path.HISTORICAL)[2]));
+        Button random = kindChip("Random", path == Nations.Path.RANDOM, false, true);
+        random.setOnAction(e -> { if (path != Nations.Path.RANDOM) { path = Nations.Path.RANDOM; draw(); } });
+        random.setTooltip(new Tooltip(pathWords(Nations.Path.RANDOM)[2]));
+        HBox chips = new HBox(0, historical, random);
+        chips.setAlignment(Pos.CENTER_LEFT);
+
+        TextField pathSeedField = new TextField(pathSeed);
+        pathSeedField.setPrefWidth(PATH_SEED_FIELD);
+        pathSeedField.setStyle("-fx-font-family: " + Palette.mono() + "; -fx-font-size: 14px;");
+        pathSeedField.textProperty().addListener((o, was, now) -> { pathSeed = now; refresh(); });
+        pathSeedField.setTooltip(new Tooltip("The seed of the world's path: the same number draws the same years."
+                + " It is not the ground's seed."));
+        Button dice = diceButton("Roll another path", () -> pathSeedField.setText(String.valueOf(Founding.rollWorldSeed())));
+        HBox row = new HBox(Palette.GAP, chips, pathSeedField, dice);
+        row.setAlignment(Pos.CENTER_LEFT);
+
+        String[] words = pathWords(path);
+        HBox line = infoLine(words[0], words[1], false, Palette.SIZE_SECTION - 1, Palette.TEXT_MUTED, wide);
+        return new VBox(8, caption("The world beyond your city"), row, line);
+    }
+
+    /**
+     * One of the four starts, as a card: its name, its money, and one line on
+     * how hard it is - never on what the money buys (Jerus: "even the screen
+     * shouldnt say what the money could buy"). The figures in full, and an
+     * Insane city's debt, are its tooltip. Standard carries "default". The
+     * four are a grid of two by two (GLB1-B), the one chosen in the accent.
+     */
+    private VBox presetCard(Founding.Preset p) {
+        boolean on = p == preset;
+        Label title = new Label(p.label());
+        title.setStyle(Palette.strong(Palette.SIZE_SECTION, Palette.TEXT_HEAD));
+        // The title has its row to itself and is never ellipsized (PT1, 2026-10-23).
+        title.setMinWidth(Region.USE_PREF_SIZE);
+        HBox top = new HBox(6, title);
+        top.setAlignment(Pos.CENTER_LEFT);
+        if (p == Founding.Preset.STANDARD) {
+            Label chip = new Label("default");
+            chip.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.ACCENT)
+                    + " -fx-border-color: " + Palette.ACCENT + "; -fx-border-radius: 8;"
+                    + " -fx-padding: 0 5 0 5;");
+            chip.setMinWidth(Region.USE_PREF_SIZE);
+            top.getChildren().add(chip);
+        }
+
+        Label figures = new Label(p == Founding.Preset.INSANE ? "nothing" : cardWords(p));
+        if (p != Founding.Preset.INSANE) cardFigures.put(p, figures);
+        figures.setStyle("-fx-font-family: " + Palette.mono() + "; -fx-font-size: 13px;"
+                + " -fx-text-fill: " + Palette.TEXT_HEAD + ";");
+        figures.setWrapText(true);
+
+        Label line = new Label(switch (p) {
+            case INSANE -> "Nothing. The ground is owed on a " + Founding.INSANE_LAND_YEARS + "-year bond.";
+            case LEAN -> "Tight. Borrow early.";
+            case STANDARD -> "The usual start.";
+            case WEALTHY -> "Plenty to spare.";
+            default -> "";
+        });
+        line.setWrapText(true);
+        line.setMinHeight(Region.USE_PREF_SIZE);
+        line.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
+
+        VBox card = new VBox(4, top, figures, line);
+        card.setPrefWidth(0);
+        card.setMinWidth(0);
+        card.setMaxWidth(Double.MAX_VALUE);
+        card.setStyle("-fx-padding: 9 10 9 10; -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-width: 2;"
+                + " -fx-cursor: hand; -fx-background-color: " + (on ? Palette.PINNED : Palette.RAISED) + ";"
+                + " -fx-border-color: " + (on ? Palette.ACCENT : Palette.EDGE) + ";");
+        Tooltip tip = new Tooltip(p == Founding.Preset.INSANE ? "Nothing in hand." : tipWords(p));
+        if (p != Founding.Preset.INSANE) cardTips.put(p, tip);
+        // Insane's bond is the plots the world's centre holds (0.7.106): priced on the seed as typed when the
+        // tip opens, not on every keystroke - drawing a new world's centre takes a moment.
+        if (p == Founding.Preset.INSANE) tip.setOnShowing(e -> tip.setText(Currency.using(chosenMoney(), this::insaneWords)));
+        Tooltip.install(card, tip);
+        card.setOnMouseClicked(e -> { preset = p; draw(); });
+        return card;
+    }
+
+    /** One of the signs the font draws, as a small button that types itself into the sign's field. */
+    private static Button signChip(String sign, TextField into) {
+        Button b = new Button(sign);
+        b.setStyle("-fx-font-size: 13px; -fx-text-fill: " + Palette.TEXT_HEAD + ";"
+                + " -fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 6;"
+                + " -fx-border-color: " + Palette.EDGE + "; -fx-border-radius: 6; -fx-padding: 4 10 4 10; -fx-cursor: hand;");
+        b.setOnAction(e -> into.setText(sign));
+        return b;
+    }
+
+    private static Button kindChip(String words, boolean on, boolean first, boolean usable) {
+        Button b = new Button(words);
+        String radius = first ? "8 0 0 8" : "0 8 8 0";
+        b.setStyle("-fx-font-size: 13px; -fx-font-weight: bold;"
+                + " -fx-text-fill: " + (on ? Palette.ON_FILL : usable ? Palette.TEXT_LABEL : Palette.TEXT_SPENT) + ";"
+                + " -fx-background-color: " + (on ? Palette.MONEY : Palette.RAISED) + ";"
+                + " -fx-background-radius: " + radius + "; -fx-border-radius: " + radius + ";"
+                + " -fx-border-color: " + Palette.EDGE + "; -fx-padding: 7 14 7 14; -fx-cursor: " + (usable ? "hand" : "default") + ";");
+        return b;
+    }
+    private Button diceButton(String tip, Runnable roll) {
+        Button dice = new Button();
+        dice.setGraphic(icon(Icons.DICE, Palette.TEXT_LABEL, 18));
+        dice.setStyle("-fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 8;"
+                + " -fx-border-color: " + Palette.EDGE + "; -fx-border-radius: 8; -fx-padding: 6 10 6 10; -fx-cursor: hand;");
+        dice.setTooltip(new Tooltip(tip));
+        dice.setOnAction(e -> roll.run());
+        return dice;
+    }
     /** The card's last line: what the seed decides on Earth. */
     public static String seedWords(long seed) {
         return String.format("World seed %,d: the detail below the data, the fields and the streets.", seed);
@@ -886,15 +1212,6 @@ public final class FoundingScreen {
                 ? String.format("No iron field within %,.0f km", EarthSite.IRON_RINGS * World.CELL * World.PLOT_M / 1000.0)
                 : "The nearest iron field: " + distance(c.ironKm()) + " " + c.ironWay();
     }
-
-    private static Label cardLine(String words, String colour) {
-        Label l = new Label(words);
-        l.setWrapText(true);
-        l.setMaxWidth(GLOBE_W);
-        l.setStyle(Palette.words(Palette.SIZE_HEADING, colour));
-        return l;
-    }
-
     /** A geologic class in the card's words, as the map's hover writes it. */
     static String kindWords(Geology.Kind k) {
         return switch (k) {
@@ -919,65 +1236,6 @@ public final class FoundingScreen {
     static String distance(double km) {
         return km < 10 ? String.format("%.1f km", km) : String.format("%,.0f km", km);
     }
-
-    /**
-     * One of the four starts, as a card: its name, its money, and one line on
-     * how hard it is - never on what the money buys (Jerus: "even the screen
-     * shouldnt say what the money could buy"). The figures in full, and an
-     * Insane city's debt, are its tooltip. Standard carries "default".
-     */
-    private VBox presetCard(Founding.Preset p) {
-        boolean on = p == preset;
-        Label name = new Label(p.label());
-        name.setStyle(Palette.strong(Palette.SIZE_SECTION + 1, Palette.TEXT_HEAD));
-        // The title has the row to itself and is never ellipsized: on Earth the four cards share 520 px, about
-        // 90 of text each, and "Standard" beside its chip read "Stan..." (PT1, 2026-10-23).
-        name.setMinWidth(Region.USE_PREF_SIZE);
-        VBox top = new VBox(3, name);
-        top.setAlignment(Pos.CENTER_LEFT);
-        if (p == Founding.Preset.STANDARD) {
-            // The chip has its own line under the title, for the same reason.
-            Label chip = new Label("default");
-            chip.setStyle(Palette.words(Palette.SIZE_BODY, Palette.ACCENT)
-                    + " -fx-border-color: " + Palette.ACCENT + "; -fx-border-radius: 10;"
-                    + " -fx-padding: 0 7 0 7;");
-            chip.setMinWidth(Region.USE_PREF_SIZE);
-            top.getChildren().add(chip);
-        }
-
-        Label figures = new Label(p == Founding.Preset.INSANE ? "nothing" : cardWords(p));
-        if (p != Founding.Preset.INSANE) cardFigures.put(p, figures);
-        figures.setStyle("-fx-font-family: " + Palette.mono() + "; -fx-font-size: 14px;"
-                + " -fx-text-fill: " + Palette.TEXT_HEAD + ";");
-        figures.setWrapText(true);
-
-        Label line = new Label(switch (p) {
-            case INSANE -> "Nothing. The ground is owed on a " + Founding.INSANE_LAND_YEARS + "-year bond.";
-            case LEAN -> "Tight. Borrow early.";
-            case STANDARD -> "The usual start.";
-            case WEALTHY -> "Plenty to spare.";
-            default -> "";
-        });
-        line.setWrapText(true);
-        line.setStyle(Palette.words(Palette.SIZE_HEADING, Palette.TEXT_LABEL));
-
-        VBox card = new VBox(6, top, figures, line);
-        card.setPrefWidth(0);
-        card.setMaxWidth(Double.MAX_VALUE);
-        HBox.setHgrow(card, Priority.ALWAYS);
-        card.setStyle("-fx-padding: 14; -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-width: 2;"
-                + " -fx-cursor: hand; -fx-background-color: " + (on ? Palette.PINNED : Palette.RAISED) + ";"
-                + " -fx-border-color: " + (on ? Palette.MONEY : Palette.EDGE) + ";");
-        Tooltip tip = new Tooltip(p == Founding.Preset.INSANE ? "Nothing in hand." : tipWords(p));
-        if (p != Founding.Preset.INSANE) cardTips.put(p, tip);
-        // Insane's bond is the plots the world's centre holds (0.7.106): priced on the seed as typed when the
-        // tip opens, not on every keystroke - drawing a new world's centre takes a moment.
-        if (p == Founding.Preset.INSANE) tip.setOnShowing(e -> tip.setText(Currency.using(chosenMoney(), this::insaneWords)));
-        Tooltip.install(card, tip);
-        card.setOnMouseClicked(e -> { preset = p; draw(); });
-        return card;
-    }
-
     /** Insane's card's tip: the advances, and the land bond on the plots this world's centre holds (Founding.landBondUsd(), 0.7.106) - the default world's while the seed will not parse; on Earth (0.7.121) the spot's, once its card has found a site, and none named till then. */
     private String insaneWords() {
         Long typed = seed();
@@ -1045,7 +1303,6 @@ public final class FoundingScreen {
     private static String compact(String amount) {
         return amount.replaceAll("\\.0([kMBT])(?!\\d)", "$1");
     }
-
     /* =====================================================================
        THE WORLD BEYOND THE CITY: HISTORICAL OR RANDOM (WN1; spec-nations 7, board 4)
 
@@ -1079,59 +1336,18 @@ public final class FoundingScreen {
         return new String[] { line, whole, first };
     }
 
-    /** The 1900 founding and the all-fitted one, the page's default (R1d call 2), kept in the founding record. */
-    private VBox equipmentBlock() {
-        Button historical = kindChip("1900", historicalEquipment, true, true);
-        historical.setOnAction(e -> { historicalEquipment = true; draw(); });
-        Button fitted = kindChip("All fitted", !historicalEquipment, false, true);
-        fitted.setOnAction(e -> { historicalEquipment = false; draw(); });
-        HBox row = new HBox(0, historical, fitted);
-        String words = historicalEquipment
-                ? "Start on 1901's wages, with equipment fitted only when it pays. The household basket follows the year."
-                : "Start with today's wages, equipment and recipes. The household basket stays today's.";
-        double wide = earth ? LEFT : PANEL - 2 * PANEL_PAD;
-        return new VBox(8, caption("YOUR CITY'S EQUIPMENT"), row,
-                infoLine(words, words, false, Palette.SIZE_SECTION - 1, Palette.TEXT_MUTED, wide));
-    }
-
-    /** The two path chips, its seed and the words for the path chosen. */
-    private VBox pathBlock() {
-        double wide = earth ? LEFT : PANEL - 2 * PANEL_PAD;
-        Button historical = kindChip("Historical", path == Nations.Path.HISTORICAL, true, true);
-        historical.setOnAction(e -> { if (path != Nations.Path.HISTORICAL) { path = Nations.Path.HISTORICAL; draw(); } });
-        historical.setTooltip(new Tooltip(pathWords(Nations.Path.HISTORICAL)[2]));
-        Button random = kindChip("Random", path == Nations.Path.RANDOM, false, true);
-        random.setOnAction(e -> { if (path != Nations.Path.RANDOM) { path = Nations.Path.RANDOM; draw(); } });
-        random.setTooltip(new Tooltip(pathWords(Nations.Path.RANDOM)[2]));
-        HBox chips = new HBox(0, historical, random);
-        chips.setAlignment(Pos.CENTER_LEFT);
-
-        TextField seedField = new TextField(pathSeed);
-        seedField.setPrefWidth(PATH_SEED_FIELD);
-        seedField.setStyle("-fx-font-family: " + Palette.mono() + "; -fx-font-size: 14px;");
-        seedField.textProperty().addListener((o, was, now) -> { pathSeed = now; refresh(); });
-        seedField.setTooltip(new Tooltip("The seed of the world's path: the same number draws the same years."
-                + " It is not the ground's seed."));
-        Button dice = diceButton("Roll another path", () -> seedField.setText(String.valueOf(Founding.rollWorldSeed())));
-        HBox row = new HBox(Palette.GAP, chips, seedField, dice);
-        row.setAlignment(Pos.CENTER_LEFT);
-
-        String[] words = pathWords(path);
-        HBox line = infoLine(words[0], words[1], false, Palette.SIZE_SECTION - 1, Palette.TEXT_MUTED, wide);
-        return new VBox(8, caption("THE WORLD BEYOND YOUR CITY"), row, line);
-    }
-
     /* =====================================================================
        WHAT A KEYSTROKE CHANGES
        ===================================================================== */
     private void refresh() {
-        if (currencyLine == null) return;
-        Currency money = currency();
-        String city = cityName == null ? "" : cityName.trim();
-        boolean unnamed = money == null || (!ownCurrency && Founding.cityNameProblem(city) != null);
-        currencyLine.setText(unnamed
-                ? (ownCurrency ? "Its money: not named yet · " : "Its money: named after the city, once it has a name · ")
-                : "Its money: the " + money.name() + ", " + money.symbol() + " · ");
+        if (currencyLine != null) {
+            Currency money = currency();
+            String city = cityName == null ? "" : cityName.trim();
+            boolean unnamed = money == null || (!ownCurrency && Founding.cityNameProblem(city) != null);
+            currencyLine.setText(unnamed
+                    ? (ownCurrency ? "Its money: not named yet · " : "Its money: named after the city, once it has a name · ")
+                    : "Its money: the " + money.name() + ", " + money.symbol() + " · ");
+        }
 
         // ...and every figure written in that money, in the labels the page already holds, so the field being typed in keeps its focus.
         for (java.util.Map.Entry<Founding.Preset, Label> e : cardFigures.entrySet()) e.getValue().setText(cardWords(e.getKey()));
@@ -1143,11 +1359,13 @@ public final class FoundingScreen {
             afterChip.setText("after: " + signedAs(true).write(SIGN_EXAMPLE));
         }
 
-        String problem = problem();
-        found.setDisable(problem != null);
-        whyNot.setText(problem == null ? "" : problem);
-        whyNot.setManaged(problem != null);
-        whyNot.setVisible(problem != null);
+        if (primary != null) primary.setDisable(diving || problem() != null);
+        if (whyNot != null) {
+            String why = otherProblem();
+            whyNot.setText(why == null ? "" : why);
+            whyNot.setManaged(why != null);
+            whyNot.setVisible(why != null);
+        }
     }
 
     /* =====================================================================
@@ -1169,7 +1387,6 @@ public final class FoundingScreen {
         if (Currency.signProblem(s) != null) s = Currency.SYMBOL;
         return new Currency("money", "money", "XXX", s, s, after);
     }
-
     /** The treasury in thousands, or NaN when a custom figure will not parse. */
     private double cash() {
         return preset == Founding.Preset.CUSTOM ? millions(customCash) : preset.cash();
@@ -1191,13 +1408,17 @@ public final class FoundingScreen {
     }
 
     /**
-     * Why Found is not lit, or null: the model's reason, or the screen's when
-     * a field will not parse - and on Earth (0.7.121) no spot yet, the card
-     * still being measured, or its refusal. The Earth's part is read off the
-     * card, which is the model's (EarthSite.measure()), so a keystroke never
-     * waits on the ground; Found asks Founding.problem() whole once more.
+     * Why Next (or Start the city) is not lit, or null: the model's reason, or the screen's when a field will not parse - and on Earth
+     * (0.7.121) no spot yet, the card still being measured, or its refusal. The Earth's part is read off the card, which is the model's
+     * (EarthSite.measure()), so a keystroke never waits on the ground; the founding asks Founding.problem() whole once more.
      */
     private String problem() {
+        String p = otherProblem();
+        return p != null ? p : spotProblem();
+    }
+
+    /** What stops the founding that is not the spot: the money's words, the amounts, the seeds, the name - the line above the foot. */
+    private String otherProblem() {
         if (ownCurrency) {
             String p = Currency.nameProblem(typedName);
             if (p != null) return p;
@@ -1213,9 +1434,13 @@ public final class FoundingScreen {
         }
         if (seed() == null) return "Type the world as a whole number, like " + Founding.DEFAULT_WORLD_SEED + ", or roll the dice.";
         if (pathSeed() == null) return "Type the path's seed as a whole number, like " + Nations.DEFAULT_SEED + ", or roll the dice.";
-        String p = generatedChoices().problem();
-        if (p != null || !earth) return p;
-        if (Double.isNaN(spotLat)) return "Pick a spot on the globe, search for a place, or press Random spot.";
+        return generatedChoices().problem();
+    }
+
+    /** What stops the founding about the spot, on the Earth: none picked, its card not measured, or its refusal. The Where lines say so themselves. */
+    private String spotProblem() {
+        if (!earth) return null;
+        if (Double.isNaN(spotLat)) return "Pick a spot on the globe, search for a place, or press Random.";
         if (card == null) return "Measuring the spot…";
         return card.refusal();
     }
@@ -1238,29 +1463,8 @@ public final class FoundingScreen {
         return earth && !Double.isNaN(spotLat) ? f.onEarth(spotLat, spotLon) : f;
     }
 
-    /** Whether Found would found a city now: nothing typed wrong, the site measured (FirstHourCheck 9's founding search). */
+    /** Whether Next would go on now: nothing typed wrong, the site measured (FirstHourCheck 9's founding search). */
     boolean readyToFound() { return problem() == null && choices().problem() == null; }
-
-    /**
-     * Found it if it can be - Found's button and the Enter key. True when it
-     * was, or (0.7.121) when Enter in the search picked its first hit instead.
-     */
-    boolean foundIfReady() {
-        // The search's own Enter where it has the focus in its window (the owner, as a window not in front has it too).
-        if (earth && searchField != null && searchField.getScene() != null && searchField.getScene().getFocusOwner() == searchField && !searchText.isBlank()) {
-            List<EarthData.Place> hits = hits();
-            if (!hits.isEmpty()) pickPlace(hits.get(0));
-            return true;
-        }
-        if (problem() != null) return false;
-        Founding f = choices();
-        if (f.problem() != null) {
-            refresh();
-            return false;
-        }
-        ui.foundCity(f);
-        return true;
-    }
 
     private static double millions(String typed) {
         try {
@@ -1273,399 +1477,5 @@ public final class FoundingScreen {
 
     private static String trim(double v) {
         return v == Math.rint(v) ? String.format("%.0f", v) : String.valueOf(v);
-    }
-
-    /* =====================================================================
-       THE GLOBE (0.7.121, batch E4; spec-earth 2: "the globe from the 4'
-       layer, with zoom down to the 150 m view"; since 0.7.135, batch E9,
-       the map's own globe - docs/studies/spec-globe.md 3.8, Jerus's Q7)
-
-       One canvas, its view in one of the map's tiers by how far it is
-       zoomed:
-         - WIDE, from MOST_KM_PX to FOUNDING_HANDOFF_KM: the planet as the
-           land office's map draws it, a GlobeFrame north up - the planet's
-           picture (GlobePicture, 12' then 4', ice and the desert in the
-           map's own colours, its rivers) to PICTURE_FROM_KM, then the far
-           rule through the globe's camera (GlobePicture.view()) - so both
-           screens show the same planet; its zoom at the pointer and its
-           drag (the point grabbed stays under the pointer) the frame's;
-         - CLOSE, from FOUNDING_HANDOFF_KM (★E9: 2.32 km, half a pixel at
-           the canvas's corner, where E4's 4 km parted by 1.5) down to
-           LEAST_KM_PX (150 m): the city's own far view of the ground
-           (MapTiles.nodeTerrain(), E5's) on an Earth world centred where
-           the view is, a whole number of plots a pixel - on the spot's own
-           world while the view is centred on it, so what is drawn there is
-           the city's ground. There is no city yet, so no reach: any spot.
-       Drawn on a worker, the newest asked for drawn and the rest dropped;
-       the last picture is laid where its centre lies now until then. W,
-       A, S and D held turn it while it has the focus (★E9) - never while
-       the name or the search is typed, which have it then.
-       ===================================================================== */
-    final class Globe {
-
-        /** The widest view: the whole planet, 12,742 km, across GlobeFrame.FIT_SHARE (nine tenths) of the globe's height. */
-        static final double MOST_KM_PX = 2 * EarthProj.RADIUS_M / 1000 / (GlobeFrame.FIT_SHARE * GLOBE_H);
-
-        /** From here closer the ground is drawn round the view's centre, not through the globe: GlobeFrame.FOUNDING_HANDOFF_KM, 2.32 km a pixel (★E9; 4 until 0.7.135). */
-        static final double GROUND_KM_PX = GlobeFrame.FOUNDING_HANDOFF_KM;
-
-        /** The closest view: 150 m a pixel, five plots (spec-earth 2's 150 m view). */
-        static final double LEAST_KM_PX = 5 * World.PLOT_M / 1000.0;
-
-        /** How close a pick from the search or Random spot opens: 0.3 km a pixel, the 5 km round the site 33 pixels across. */
-        static final double PICK_KM_PX = 0.3;
-
-        /** A wheel notch's zoom, the map's: MapFrame.ZOOM_STEP. */
-        static final double STEP = MapFrame.ZOOM_STEP;
-
-        /** Space round the globe: the page's stage. */
-        static final int SPACE = 0xff0b1118;
-
-        /** The ground's colours, as the map draws them where the city owns it (GlobePicture.colours()): the founding globe dims nothing. */
-        static final int[] COLOURS = GlobePicture.colours(false);
-
-        /** The view: its centre, degrees, and its scale, km a pixel. */
-        double lat = 30, lon = 0, kmPx = MOST_KM_PX;
-
-        /** The wide view's arithmetic: the map's globe, a canvas's size, north up (it never comes near the map's handoff, where it would turn). */
-        private final GlobeFrame wide = new GlobeFrame(GLOBE_W, GLOBE_H, lat, lon);
-
-        private Canvas canvas;
-        private WritableImage picture;
-        /** The view the picture was drawn for. */
-        private double drawnLat = Double.NaN, drawnLon = Double.NaN, drawnKm = Double.NaN;
-        private long asked;
-        private double pressX, pressY, lastX, lastY;
-        private boolean dragging;
-        /** W, A, S and D held, and when they last turned it. */
-        private boolean keyW, keyA, keyS, keyD;
-        private long keyNanos;
-        /** The frames that turn it while a key is held: made at the first key (an AnimationTimer needs the toolkit, which a harness's window has not started). */
-        private javafx.animation.AnimationTimer keys;
-
-        /** The worker the globe is drawn on: one at a time, the newest asked for. */
-        private final ExecutorService worker = MapView.Worker.named("founding-globe", Thread.NORM_PRIORITY, true);
-
-        /** The globe's canvas with its zoom buttons, made again with the page. */
-        StackPane node(FoundingScreen screen) {
-            canvas = new Canvas(GLOBE_W, GLOBE_H);
-            canvas.setFocusTraversable(true);
-            canvas.setOnMousePressed(e -> {
-                pressX = lastX = e.getX();
-                pressY = lastY = e.getY();
-                dragging = false;
-                canvas.requestFocus();
-            });
-            canvas.setOnMouseDragged(e -> {
-                if (Math.abs(e.getX() - pressX) + Math.abs(e.getY() - pressY) > 4) dragging = true;
-                if (!dragging) return;
-                turn(lastX, lastY, e.getX(), e.getY());
-                lastX = e.getX();
-                lastY = e.getY();
-                redraw();
-            });
-            canvas.setOnMouseReleased(e -> {
-                if (dragging) {
-                    dragging = false;
-                    repaint();
-                } else {
-                    double[] ll = latLonAt(e.getX(), e.getY());
-                    if (ll != null) {
-                        screen.spotPlace = null;
-                        screen.pick(ll[0], ll[1], false);
-                    }
-                }
-            });
-            canvas.setOnScroll(e -> {
-                // The wheel zooms the globe at the pointer, and the page under it does not scroll.
-                e.consume();
-                if (e.getDeltaY() == 0) return;
-                zoomAt(e.getX(), e.getY(), e.getDeltaY() > 0 ? 1 / STEP : STEP);
-            });
-            canvas.setOnKeyPressed(e -> { if (key(e.getCode(), true)) e.consume(); });
-            canvas.setOnKeyReleased(e -> { if (key(e.getCode(), false)) e.consume(); });
-            canvas.focusedProperty().addListener((o, was, now) -> { if (!now) letGo(); });
-            Button in = zoomButton("+", "Closer"), out = zoomButton("-", "Wider");
-            in.setOnAction(e -> zoomAt(GLOBE_W / 2, GLOBE_H / 2, 1 / STEP / STEP));
-            out.setOnAction(e -> zoomAt(GLOBE_W / 2, GLOBE_H / 2, STEP * STEP));
-            VBox zooms = new VBox(4, in, out);
-            zooms.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
-            StackPane.setAlignment(zooms, Pos.TOP_RIGHT);
-            StackPane.setMargin(zooms, new javafx.geometry.Insets(8));
-            StackPane s = new StackPane(canvas, zooms);
-            s.setStyle("-fx-background-color: " + Palette.STAGE + "; -fx-background-radius: 10;");
-            if (picture != null && drawnLat == lat && drawnLon == lon && drawnKm == kmPx) repaint();
-            else redraw();
-            return s;
-        }
-
-        private Button zoomButton(String words, String tip) {
-            Button b = new Button(words);
-            b.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + Palette.TEXT_HEAD + ";"
-                    + " -fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 6; -fx-border-color: " + Palette.EDGE + ";"
-                    + " -fx-border-radius: 6; -fx-padding: 0; -fx-min-width: 28; -fx-min-height: 28; -fx-cursor: hand;");
-            b.setTooltip(new Tooltip(tip));
-            return b;
-        }
-
-        /** The view centred on a spot, and as close as a pick opens (`closer`) if it is wider than that. */
-        void centre(double atLat, double atLon, boolean closer) {
-            lat = atLat;
-            lon = atLon;
-            if (closer && kmPx > PICK_KM_PX) kmPx = PICK_KM_PX;
-            kmPx = snapped(kmPx);
-            redraw();
-        }
-
-        /** Whether the view is wide: drawn through the map's globe. */
-        private boolean isWide() { return kmPx >= GROUND_KM_PX; }
-
-        /** The wide view's frame, on the view. */
-        private GlobeFrame wide() {
-            if (wide.centreLat() != lat || wide.centreLon() != lon || wide.kmPx() != kmPx) wide.set(lat, lon, kmPx);
-            return wide;
-        }
-
-        /** A zoom by a factor (under one closer) at a canvas point: the point under it stays under it - through the map's globe while wide, round the view's centre close - snapped to whole plots close. */
-        private void zoomAt(double px, double py, double by) {
-            double to = snapped(Math.max(LEAST_KM_PX, Math.min(MOST_KM_PX, kmPx * by)));
-            double[] p = latLonAt(px, py);
-            if (isWide() && to >= GROUND_KM_PX) {
-                GlobeFrame f = wide();
-                f.zoomAt(px, py, to / kmPx);
-                lat = f.centreLat();
-                lon = f.centreLon();
-                kmPx = Math.max(GROUND_KM_PX, f.kmPx());
-            } else {
-                kmPx = to;
-                if (p != null) {
-                    // The point back under the pointer on the plane round the old centre, at the new scale.
-                    EarthProj plane = new EarthProj(lat, EarthProj.normaliseLon(lon));
-                    double[] xy = new double[2], ll = new double[2];
-                    if (plane.forward(p[0], p[1], xy)
-                            && plane.inverse(xy[0] - (px - GLOBE_W / 2) * kmPx * 1000, xy[1] + (py - GLOBE_H / 2) * kmPx * 1000, ll)) {
-                        lat = Math.max(-GlobeFrame.POLE_LAT, Math.min(GlobeFrame.POLE_LAT, ll[0]));
-                        lon = ll[1];
-                    }
-                }
-            }
-            redraw();
-        }
-
-        /** A scale as drawn: close, a whole number of plots a pixel. */
-        private double snapped(double km) {
-            if (km >= GROUND_KM_PX) return km;
-            long plots = Math.max(5, Math.round(km * 1000 / World.PLOT_M));
-            return plots * World.PLOT_M / 1000.0;
-        }
-
-        /** The view turned by the pointer from (x0, y0) to (x1, y1): the point grabbed stays under it - the map's globe's drag while wide, the plane round the view's centre slid close. */
-        private void turn(double x0, double y0, double x1, double y1) {
-            if (isWide()) {
-                GlobeFrame f = wide();
-                f.drag(x0, y0, x1, y1);
-                lat = f.centreLat();
-                lon = f.centreLon();
-                return;
-            }
-            slide(x1 - x0, y1 - y0);
-        }
-
-        /** Close, the ground slid by (dx, dy) pixels: the new centre is the point that lay (dx, dy) back from it, on the plane round the old. */
-        private void slide(double dx, double dy) {
-            double[] ll = new double[2];
-            double m = kmPx * 1000;
-            if (new EarthProj(lat, EarthProj.normaliseLon(lon)).inverse(-dx * m, dy * m, ll)) {
-                lat = Math.max(-GlobeFrame.POLE_LAT, Math.min(GlobeFrame.POLE_LAT, ll[0]));
-                lon = ll[1];
-            }
-        }
-
-        /** The latitude and longitude under a canvas point, in the view as it is drawn; null off the planet. */
-        double[] latLonAt(double px, double py) {
-            if (isWide()) return wide().latLonAt(px, py);
-            double x = (px - GLOBE_W / 2) * kmPx * 1000, y = (GLOBE_H / 2 - py) * kmPx * 1000;
-            double[] ll = new double[2];
-            return new EarthProj(lat, EarthProj.normaliseLon(lon)).inverse(x, y, ll) ? ll : null;
-        }
-
-        /** Where a latitude and longitude lie on the canvas in the view as drawn, or null where it is not seen. */
-        double[] at(double atLat, double atLon) {
-            if (isWide()) return wide().at(atLat, atLon);
-            double[] xy = new double[2];
-            if (!new EarthProj(lat, EarthProj.normaliseLon(lon)).forward(atLat, atLon, xy)) return null;
-            return new double[] { GLOBE_W / 2 + xy[0] / 1000 / kmPx, GLOBE_H / 2 - xy[1] / 1000 / kmPx };
-        }
-
-        /* ----- W, A, S and D (0.7.135; spec-globe 3.11, ★E9: the founding globe takes the keys while it has the focus) ----- */
-
-        /** A key down or up on the focused globe: true when it was one of the four. */
-        private boolean key(javafx.scene.input.KeyCode k, boolean down) {
-            switch (k) {
-                case W: keyW = down; break;
-                case A: keyA = down; break;
-                case S: keyS = down; break;
-                case D: keyD = down; break;
-                default: return false;
-            }
-            if (keyW || keyA || keyS || keyD) {
-                if (keyNanos == 0) keyNanos = System.nanoTime();
-                if (keys == null) keys = new javafx.animation.AnimationTimer() {
-                    @Override public void handle(long now) { keysFrame(); }
-                };
-                keys.start();
-            }
-            return true;
-        }
-
-        /** The focus gone: the keys let go, whose key-ups it would not hear. */
-        private void letGo() {
-            keyW = keyA = keyS = keyD = false;
-        }
-
-        /** A frame of the keys held: the globe turned by MapFrame.keyVelocity() over the time since the last - the map's globe's keyPan() while wide, the ground slid close. */
-        private void keysFrame() {
-            if (!(keyW || keyA || keyS || keyD) || canvas == null || canvas.getScene() == null) {
-                keyNanos = 0;
-                if (keys != null) keys.stop();
-                return;
-            }
-            long now = System.nanoTime();
-            double dt = keyNanos == 0 ? 0 : (now - keyNanos) / 1e9;
-            keyNanos = now;
-            double[] v = MapFrame.keyVelocity(keyW, keyA, keyS, keyD);
-            if (isWide()) {
-                GlobeFrame f = wide();
-                f.keyPan(v, dt);
-                lat = f.centreLat();
-                lon = f.centreLon();
-            } else {
-                double[] d = MapFrame.keyStep(v, dt);
-                slide(d[0], d[1]);
-            }
-            redraw();
-        }
-
-        /** The picture asked for again, on the worker: the newest wins. */
-        void redraw() {
-            long me = ++asked;
-            double vLat = lat, vLon = lon, vKm = kmPx;
-            World.Key spot = spotKey();
-            EarthSite.Data d = earthData;
-            GlobeFrame view = isWide() ? wide().copy(GLOBE_W, GLOBE_H, vKm) : null;
-            repaint();
-            if (d == null || !d.here()) return;
-            worker.submit(() -> {
-                if (me != asked) return;
-                int[] px;
-                try {
-                    if (view != null) {
-                        GlobePicture pic = GlobePicture.best(d.reader());
-                        if (pic == null) {
-                            // The planet's picture made once (the map's own), and the globe drawn again when each is kept.
-                            GlobePicture.prepare(d.reader(), () -> Platform.runLater(this::redraw));
-                            return;
-                        }
-                        px = new int[(int) GLOBE_W * (int) GLOBE_H];
-                        World.Key key = spot != null ? spot : World.Key.earth(Founding.DEFAULT_WORLD_SEED, vLat, vLon, EarthData.EARTH_2);
-                        pic.view(view, key, COLOURS, SPACE, px);
-                    } else px = groundPixels(spot, vLat, vLon, vKm);
-                } catch (RuntimeException e) {
-                    System.out.println("The founding globe could not be drawn at " + EarthSite.latLonWords(vLat, vLon) + ": " + e);
-                    return;
-                }
-                if (px == null || me != asked) return;
-                Platform.runLater(() -> {
-                    if (me != asked) return;
-                    WritableImage img = new WritableImage((int) GLOBE_W, (int) GLOBE_H);
-                    img.getPixelWriter().setPixels(0, 0, (int) GLOBE_W, (int) GLOBE_H, PixelFormat.getIntArgbInstance(), px, 0, (int) GLOBE_W);
-                    picture = img;
-                    drawnLat = vLat;
-                    drawnLon = vLon;
-                    drawnKm = vKm;
-                    repaint();
-                });
-            });
-        }
-
-        /** The spot's own world's key while the view is centred on it (the city's ground), else null. */
-        private World.Key spotKey() {
-            Long seed = seed();
-            if (seed == null || Double.isNaN(spotLat) || spotLat != lat || spotLon != lon) return null;
-            return World.Key.earth(seed, spotLat, spotLon, EarthData.EARTH_2);
-        }
-
-        /** The canvas painted: the last picture (where its centre lies now, at the view's scale), the spot, and the site with its 5 km once the card has one. */
-        void repaint() {
-            if (canvas == null) return;
-            GraphicsContext g = canvas.getGraphicsContext2D();
-            g.setFill(Color.web(Palette.STAGE));
-            g.fillRect(0, 0, GLOBE_W, GLOBE_H);
-            if (picture != null) {
-                // The last picture where its centre lies in the view now, at the view's scale - slid by a drag or the keys,
-                // grown or shrunk by a zoom - until the worker draws the view again.
-                double[] c = at(drawnLat, drawnLon);
-                if (c != null) {
-                    double f = drawnKm / kmPx;
-                    boolean current = drawnLat == lat && drawnLon == lon && drawnKm == kmPx;
-                    if (!current) g.setGlobalAlpha(0.6);
-                    g.drawImage(picture, c[0] - GLOBE_W / 2 * f, c[1] - GLOBE_H / 2 * f, GLOBE_W * f, GLOBE_H * f);
-                    g.setGlobalAlpha(1);
-                }
-            }
-            if (earthData == null || !earthData.here()) {
-                g.setFill(Color.web(Palette.TEXT_MUTED));
-                g.fillText(earthData == null ? "Looking for the Earth's data…" : "The Earth's data is not here.", 16, GLOBE_H / 2);
-                return;
-            }
-            if (picture == null) {
-                g.setFill(Color.web(Palette.TEXT_MUTED));
-                g.fillText("Drawing the Earth…", 16, GLOBE_H / 2);
-            }
-            if (dragging) return;
-            EarthSite.Card c = card;
-            if (c != null && c.hasSite()) {
-                double[] s = at(c.siteLat(), c.siteLon());
-                if (s != null) {
-                    double r = EarthSite.CARD_PLOTS * World.PLOT_M / 1000.0 / kmPx;
-                    g.setStroke(Color.web(c.foundable() ? Palette.ACCENT_LIGHT : Palette.BAD_SOFT));
-                    g.setLineWidth(1.5);
-                    if (r >= 4) g.strokeOval(s[0] - r, s[1] - r, 2 * r, 2 * r);
-                    g.strokeLine(s[0] - 6, s[1], s[0] + 6, s[1]);
-                    g.strokeLine(s[0], s[1] - 6, s[0], s[1] + 6);
-                }
-            }
-            if (!Double.isNaN(spotLat)) {
-                double[] p = at(spotLat, spotLon);
-                if (p != null) {
-                    g.setFill(Color.web(Palette.WARN));
-                    g.fillOval(p[0] - 3.5, p[1] - 3.5, 7, 7);
-                }
-            }
-        }
-    }
-
-    /* ------------------------------------------------------- the close tier's ground */
-
-    /** The ground close: the city's own far view (MapTiles.nodeTerrain()) on an Earth world centred on the view - the spot's own when it is there - a whole number of plots a pixel, each pixel's colour by its cover and relief as the map's far nodes are (ET1 slice D); the void past the planet's rim. Since 0.7.135 the globe's wide views are the map's (GlobePicture.view()), and this is the founding globe's own arithmetic alone. */
-    static int[] groundPixels(World.Key spot, double lat0, double lon0, double kmPx) {
-        World.Key key = spot != null ? spot : World.Key.earth(Founding.DEFAULT_WORLD_SEED, lat0, lon0, EarthData.EARTH_2);
-        long s = Math.max(1, Math.round(kmPx * 1000 / World.PLOT_M));
-        int w = (int) GLOBE_W, h = (int) GLOBE_H, n = MapFrame.NODE_PX;
-        long x0 = World.SIDE / 2 - (w / 2) * s, y0 = World.SIDE / 2 - (h / 2) * s;
-        int[] out = new int[w * h];
-        for (int ny = 0; ny * n < h; ny++) {
-            for (int nx = 0; nx * n < w; nx++) {
-                byte[] relief = new byte[n * n], node = MapTiles.nodeTerrain(key, x0 + (long) nx * n * s, y0 + (long) ny * n * s, s, relief);
-                for (int v = 0; v < n && ny * n + v < h; v++) {
-                    for (int u = 0; u < n && nx * n + u < w; u++) {
-                        int i = nx * n + u, j = ny * n + v;
-                        double mx = EarthProj.metresX(x0 + (i + 0.5) * s), my = EarthProj.metresY(y0 + (j + 0.5) * s);
-                        out[j * w + i] = EarthProj.onPlanet(mx, my) ? TileRaster.colour(node[v * n + u], relief[v * n + u]) : TileRaster.VOID;
-                    }
-                }
-            }
-        }
-        return out;
     }
 }

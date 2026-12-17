@@ -79,7 +79,7 @@ public class UserInterface extends Application {
     final RankingsScreen   rankingsScreen   = new RankingsScreen(this);   // the Rankings tab (LB2), after History
     final SummaryScreen    summaryScreen    = new SummaryScreen(this);   // the left panel's content, not a tab
     final FoundingScreen   foundingScreen   = new FoundingScreen(this);  // New city's screen (0.7.10; Start New Game's until 0.7.21)
-    final OpeningPolicies  openingPolicies  = new OpeningPolicies(this); // ...and the popup after it: the promises before the first month (FO2)
+    final OpeningPolicies  openingPolicies  = new OpeningPolicies(this); // ...and its step 2, the starting policies (GLB1-B; a popup after founding, FO2, until then)
     final LaunchNoteScreen launchNoteScreen = new LaunchNoteScreen(this); // the launch note (LN1): a player's window opens on it while LaunchNote.SHOWN
     final FeedbackScreen   feedbackScreen   = new FeedbackScreen(this);   // Send feedback's box (LN1), from the note and the main menu
     final DemoEndScreen    demoEndScreen    = new DemoEndScreen(this);    // the demo's closing screen (CAP1): its clock stopped at January 1950
@@ -221,9 +221,9 @@ public class UserInterface extends Application {
     boolean launched() { return launched; }
 
     /**
-     * The tutorial offered (TOUR1), as the opening policies close on a city just founded: only in a player's window (launched()) and
+     * The tutorial offered (TOUR1), as a city just founded opens: only in a player's window (launched()) and
      * only while FirstHour.OFFERED, never in a replay. A loaded save, Continue, a save's card and every harness's window never reach it:
-     * nothing but a founding's popup calls it.
+     * nothing but a founding calls it.
      */
     void offerTour() {
         if (launched && FirstHour.OFFERED && !replayOn()) tour.offer();
@@ -1103,7 +1103,12 @@ public class UserInterface extends Application {
                 return;
             }
 
-            if (e.getCode() == javafx.scene.input.KeyCode.ESCAPE
+            if (FoundingScreen.SCREEN.equals(currentScreen) && e.getCode() == javafx.scene.input.KeyCode.ESCAPE
+                    && foundingScreen.back()) {
+                // ESC ON THE FOUNDING PAGE (GLB1-B) closes its second panel, or goes back from step 2 to step 1, or does nothing during the dive;
+                // from step 1 with nothing open it is the general Esc below, the main screen.
+                e.consume();
+            } else if (e.getCode() == javafx.scene.input.KeyCode.ESCAPE
                     || (!typing && e.getCode() == javafx.scene.input.KeyCode.P)) {
                 // A tooltip still up would hang over the menu.
                 hideTooltips();
@@ -1116,12 +1121,12 @@ public class UserInterface extends Application {
             } else if (FoundingScreen.SCREEN.equals(currentScreen)
                     && e.getCode() == javafx.scene.input.KeyCode.ENTER) {
                 /*
-                 * ENTER FOUNDS, on the founding screen (0.7.10) - from the
+                 * ENTER GOES ON, on the founding screen (0.7.10) - from the
                  * name field too, which is where a player's hands are - and
-                 * only when Found is lit; otherwise it falls through to the
-                 * focused control. Esc is already the way back: it is the
-                 * main menu from anywhere, and the main menu is where this
-                 * screen came from.
+                 * only when Next is lit (Start the city, on step 2 and on the
+                 * tutorial's one step); otherwise it falls through to the
+                 * focused control. Esc goes back a step first (above) and is
+                 * the main screen from step 1 (GLB1-B).
                  */
                 if (foundingScreen.foundIfReady()) e.consume();    // this Enter, still down, acts on nothing it opened: the fence (TOUR2)
             } else if (!typing && e.getCode() == javafx.scene.input.KeyCode.SPACE
@@ -1326,7 +1331,7 @@ public class UserInterface extends Application {
      * the page: the chrome is refreshed and the screen's bookkeeping kept, but nothing is emptied,
      * held or settled, since the page is not replaced.
      */
-    private void clearMenu(String screen, Runnable again, boolean keepPage) {
+    void clearMenu(String screen, Runnable again, boolean keepPage) {
         // Every draw reads the units first (REV-CUR1 delta 3, A): a page drawn after a reform by any other way than the clock's left
         // the drafts' units stale, and the next redraw dropped a draft typed in the new money.
         dropDraftsIfUnitsMoved();
@@ -3334,8 +3339,7 @@ public class UserInterface extends Application {
        ONE LAYER, TWO SCREENS. The layer (titleLayer) sits in windowStack over
        the whole window - the rail, the panels and the header under it - and
        clearMenu() shows it for this screen, the founding screen
-       (FoundingScreen, dimmed) and the opening policies over the same dimmed
-       backdrop (OpeningPolicies, FO2) and takes it away for every other - but for
+       (FoundingScreen, over the menu's globe since GLB1-B) and takes it away for every other - but for
        the menu's own Load, Save and Settings only in a city: with no city
        open they draw on it too since 0.7.22, a panel over the dimmed
        backdrop (COLD-START SETTINGS, LOAD AND SAVE GO OVER THE BACKDROP).
@@ -3345,7 +3349,7 @@ public class UserInterface extends Application {
        the way back to it.
        ===================================================================== */
 
-    /** The layer the main menu, the founding screen and the opening policies (FO2) draw on - and, with no city open, Settings, Load and Save (0.7.22): the backdrop, a dimmer, and what the screen puts on it. */
+    /** The layer the main menu and the founding screen draw on - and, with no city open, Settings, Load and Save (0.7.22): the backdrop, a dimmer, and what the screen puts on it. */
     private StackPane titleLayer;
     private javafx.scene.canvas.Canvas backdrop;
     private Region titleDim;
@@ -3401,7 +3405,7 @@ public class UserInterface extends Application {
             titleLayer.setStyle("-fx-background-color: " + Palette.STAGE + ";");
         }
         Kept.give(titleDim.visibleProperty(), dim);
-        // A kept screen's redraw (the opening policies', FO2) sets its nodes on the ones on show.
+        // A kept screen's redraw (the founding page's, GLB1-B) sets its nodes on the ones on show.
         if (!keep) titleContent.getChildren().clear();
         if (!windowStack.getChildren().contains(titleLayer)) {
             // Over the window, under a dialog that might already be up.
@@ -3670,13 +3674,8 @@ public class UserInterface extends Application {
         line.setStyle("-fx-font-size: 17px; -fx-text-fill: " + Palette.TEXT_LABEL + ";");
         VBox column = new VBox(MENU_GAP, name, line);
         Button found = menuButton("New city", newPlayer ? FirstHour.MENU_OWN_UNDER : null, !newPlayer && !continued);
-        found.setOnAction(e -> foundingScreen.show());
         Button tutorial = newPlayer ? menuButton(FirstHour.MENU_FIRST, FirstHour.MENU_FIRST_UNDER, true, true)
                 : menuButton(FirstHour.MENU, FirstHour.MENU_NEW_UNDER, false);
-        tutorial.setOnAction(e -> {
-            foundingScreen.show();
-            tourAfterFounding = true;
-        });
         Button first = newPlayer ? tutorial : found;
         if (continued) {
             String where;
@@ -3716,6 +3715,12 @@ public class UserInterface extends Application {
             column.setVisible(false);
             foot.setVisible(false);
             view.fly(city, () -> cityMenu(city, view));
+        });
+        // New city and Tutorial hand this globe to the founding page, so the camera does not jump (GLB1-B); Tutorial's ask is set before the page reads it (TOUR2).
+        found.setOnAction(e -> foundingScreen.show(globe));
+        tutorial.setOnAction(e -> {
+            tourAfterFounding = true;
+            foundingScreen.show(globe);
         });
         layer.getChildren().addAll(globe, column, foot);
         placeColumn(column, line, foot);
@@ -3812,10 +3817,10 @@ public class UserInterface extends Application {
 
     /**
      * Set by the start screen's Tutorial with no city open (TOUR2): the city the founding page founds next opens as founded, its
-     * opening policies at their defaults with no popup, and the tour starts on it with no offer first. The menu drawn again clears it,
+     * starting policies at None (the founding page has no step 2 for it), and the tour starts on it with no offer first. The menu drawn again clears it,
      * and so does any city opening (anotherCity).
      */
-    private boolean tourAfterFounding;
+    boolean tourAfterFounding;
 
     /** Whether the save folder holds a save file in any slot, the autosave included, readable here or not (TOUR2): a player with one, even one too old to load, is not new. */
     boolean anySaveFile() {
@@ -4180,7 +4185,7 @@ public class UserInterface extends Application {
      * what they are doing can do something on - and because the rail is on
      * screen from here, every other screen is one click away rather than three.
      */
-    void openCity() {   // package-private since FO2: the opening policies' Start and Skip
+    void openCity() {   // package-private since FO2: foundCity
         /*
          * THE CITY'S NAME IN THE WINDOW'S TITLE (0.7.10), beside the build -
          * set here because this is where every city opens, founded or loaded.
