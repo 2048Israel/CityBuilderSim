@@ -1,6 +1,6 @@
-# SaveSafetyCheck.java - 523 lines · 29 methods · 6 constants · harnesses
+# SaveSafetyCheck.java - 1,255 lines · 58 methods · 11 constants · harnesses
 
-`ham/citybuildersim/SaveSafetyCheck.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SaveSafetyCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > A save never loses a city the player had, and never tells him it kept one it did not (DS-SAVE, the save-safety study).
 > 
@@ -11,7 +11,9 @@
 >   2a. A SECOND COPY OF THE GAME ON A FOLDER IN USE OPENS NOTHING FOR WRITING (DS-SAVE finding 2): two copies on one folder each had
 >       a writer of their own, and the one that had loaded a slot before the other saved it wrote its older city over the newer, twice
 >       (on 0.9.345 the other copy's month 6 was lost to month 5 in the slot and in its backup). SaveFolderClaim gives the folder one
->       owner; the second program is told IN_USE and writes nothing, and a claim ends with the program that held it.
+>       owner; the second program is told IN_USE and writes nothing, and a claim ends with the program that held it. The second
+>       program is the game's own start-up gate (CityBuilderSim.gate, main's first act, in a JVM of its own), and it leaves the
+>       running game's log as it was (SVS1 REV #15, #20). REV5 holds the same with in-use.lock read-only (SVS1 REV #5).
 >   2b. ONE WRITER, TWO REQUESTS FOR ONE SLOT: each is written in turn and each caller is told once (REV-SAVE1-r3 P1): the writer
 >       replaced a waiting job for the same file and the replaced job's caller was never told.
 >   6.  QUIT WITH A FAILING SAVE (finding 6): the exit save that could not land is returned to the caller, which does not exit on it,
@@ -33,88 +35,127 @@
 > throws. Each section brings the city to the month it needs (and reads the month it is at when it asserts), so any of them runs alone;
 > whichever runs first pays for the founding in its time.
 > 
-> Child: 2a starts a JVM (this class with --child claim <folder>) that claims the folder and says how it went; it builds no Game.
+> Child: 2a (twice) and REV5 (once) start a JVM (this class with --child launch <root>) whose APPDATA, XDG_DATA_HOME and user.home
+> name a scratch root; it runs the game's start-up gate, CityBuilderSim.gate (main's first act), and says what it decided, and it
+> refuses to run it at all unless the game's folder it finds is the scratch root's. It builds no Game, and never runs main itself.
 
-**Uses:** [GameFiles](GameFiles.md) (30), [Game](Game.md) (19), [SaveFolderClaim](SaveFolderClaim.md) (14), [SaveWriter](SaveWriter.md) (3), [SaveHeader](SaveHeader.md) (2), [TempDirs](TempDirs.md) (1), [SavePaths](SavePaths.md) (1), [Notice](Notice.md) (1)
+**Uses:** [GameFiles](GameFiles.md) (107), [Game](Game.md) (53), [SaveFolderClaim](SaveFolderClaim.md) (20), [Currency](Currency.md) (11), [SaveHeader](SaveHeader.md) (10), [SaveWriter](SaveWriter.md) (10), [SavePaths](SavePaths.md) (9), [GameLog](GameLog.md) (5), [TempDirs](TempDirs.md) (4), [Notice](Notice.md) (2), [GameVersion](GameVersion.md) (2), [Founding](Founding.md) (1), [CityBuilderSim](CityBuilderSim.md) (1), [TaxPolicy](TaxPolicy.md) (1)
+
+**Used by (1):** [FirstHourCheck](FirstHourCheck.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 94 | fixtures |
-| 220 | the child |
-| 230 | the sections |
+| 101 | fixtures |
+| 340 | the child |
+| 369 | the sections |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 63 | `SaveSafetyCheck.CHILD_SECONDS` | `60` | The longest a child JVM may take, in seconds: it only claims a folder and ends, about a second on a busy machine. |
-| 66 | `SaveSafetyCheck.SLOT` | `10` | The slot the sections keep a city in; slots 1 to 9 are the player's. |
-| 69 | `SaveSafetyCheck.AUTOSAVED` | `"This city is autosaved."` | What Game.autosaveStatus() says while every autosave path is working (UP6b). |
-| 72 | `SaveSafetyCheck.AUTOSAVE_FAILED` | `"The last autosave could not be written"` | What Game.autosaveStatus() starts with after an autosave that did not land whole (SVS1). |
-| 75 | `SaveSafetyCheck.AUTOSAVES_OFF` | `"Autosaves are off"` | What Game.autosaveStatus() starts with after a month threw and the autosaves were switched off (UP6b, SVS1). |
-| 78 | `SaveSafetyCheck.PAUSED_KEY` | `"autosave-paused"` | The inbox's key for the notice that autosaves are off (Inbox.autosavesPaused). |
+| 70 | `SaveSafetyCheck.CHILD_SECONDS` | `60` | The longest a child JVM may take, in seconds: it runs the game's start-up to its gate and ends, about 16 s on a busy laptop. |
+| 73 | `SaveSafetyCheck.SLOT` | `10` | The slot the sections keep a city in; slots 1 to 9 are the player's. |
+| 76 | `SaveSafetyCheck.AUTOSAVED` | `"This city is autosaved."` | What Game.autosaveStatus() says while every autosave path is working (UP6b). |
+| 79 | `SaveSafetyCheck.AUTOSAVE_FAILED` | `"The last autosave could not be written"` | What Game.autosaveStatus() starts with after an autosave that did not land whole (SVS1). |
+| 82 | `SaveSafetyCheck.AUTOSAVES_OFF` | `"Autosaves are off"` | What Game.autosaveStatus() starts with after a month threw and the autosaves were switched off (UP6b, SVS1). |
+| 85 | `SaveSafetyCheck.PAUSED_KEY` | `"autosave-paused"` | The inbox's key for the notice that autosaves are off (Inbox.autosavesPaused). |
+| 218 | `SaveSafetyCheck.OTHER_MONEY` | `new Currency("Crown", "Crowns", "CRN", "Kr", "CRN Kr")` | The money the other city is founded with: not the default city's, so a window left writing it is seen (REV 19). |
+| 263 | `SaveSafetyCheck.WINDOWS` | `System.getProperty("os.name", "").startsWith("Windows")` | Whether this runs on Windows, where another program's lock refuses this game's reads of a file (REV 2, REV 3). |
+| 343 | `SaveSafetyCheck.STARTUP_LINE` | `"START-UP "` | How the child's line saying what the start-up's gate decided begins, followed by the claim's outcome (SVS1 REV #15). |
+| 387 | `SaveSafetyCheck.RUNNING_GAME_LOG` | `"2a: the running game's own log, which a second copy leaves as it was\n"` | The line 2a writes in the running game's log before a second copy starts: still there, alone, after it (SVS1 REV #20). |
+| 1034 | `SaveSafetyCheck.HISTORY_NOT_AUTOSAVED` | `"The last autosave saved the city, but not its history"` | What autosaveStatus() says after an autosave that saved the city but not its history (SVS1 REV #18). |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 58 | `static int fails` |  |
-| 59 | `static PrintStream out` |  |
-| 60 | `static PrintStream quiet` |  |
-| 81 | `static GameFiles cityFiles` | The folder and the game sections 6, 7 and 8 share; made by the first of them to run. |
-| 82 | `static Game city` |  |
+| 65 | `static int fails` |  |
+| 66 | `static PrintStream out` |  |
+| 67 | `static PrintStream quiet` |  |
+| 88 | `static GameFiles cityFiles` | The folder and the game sections 6, 7 and 8 share; made by the first of them to run. |
+| 89 | `static Game city` |  |
+| 221 | `static GameFiles otherFiles` | The folder of another city, founded with OTHER_MONEY and autosaved once: what a sync program or another build puts in the player's folder. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 56 | 468 | **type** `public class SaveSafetyCheck` | A save never loses a city the player had, and never tells him it kept one it did not (DS-SAVE, the save-safety study). |
-| 84 | 4 | `static void check(String label, boolean ok)` |  |
-| 90 | 3 | `static void figure(String line)` | A figure the section measured, printed under its checks. |
+| 63 | 1193 | **type** `public class SaveSafetyCheck` | A save never loses a city the player had, and never tells him it kept one it did not (DS-SAVE, the save-safety study). |
+| 91 | 4 | `static void check(String label, boolean ok)` |  |
+| 97 | 3 | `static void figure(String line)` | A figure the section measured, printed under its checks. |
 
-### fixtures (lines 94-219)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 97 | 3 | `static GameFiles scratch()` | A folder of its own, in this JVM's scratch area; never the player's. |
-| 102 | 5 | `static Game found(GameFiles files)` | A founded default city in the given folder. |
-| 109 | 7 | `static Game sharedCity()` | The city sections 6, 7 and 8 share, founded on the first call. |
-| 117 | 3 | `static void playTo(Game g, int month)` |  |
-| 121 | 3 | `static String cityOf(Game g)` |  |
-| 125 | 4 | `static long size(Path file)` |  |
-| 131 | 8 | `static JsonObject parsed(Path file)` | A file parsed as one JSON object, or null when it is missing or not whole JSON. |
-| 141 | 4 | `static int monthOf(Path save)` | The month a save file holds, or -1 when it is missing or not whole JSON. |
-| 147 | 4 | `static String cityIdOf(Path save)` | The city a save file is of, or null. |
-| 153 | 6 | `static int lastMonthOf(Path history)` | The last month a history file's axis runs to, or -1 when it is missing or not whole JSON. |
-| 161 | 9 | `static String listing(GameFiles files, int slot) throws IOException` | Each file of a slot with its size in bytes (a folder is shown with a slash), as "autosave.json=1234 autosave.json.bak=987". |
-| 172 | 5 | `static List<String> namesIn(Path folder) throws IOException` | The names of what a folder holds, sorted. |
-| 178 | 3 | `static String describe(Path save)` |  |
-| 182 | 3 | `static String result(GameFiles.Result r)` |  |
-| 187 | 5 | `static Game loaded(GameFiles files, int slot)` | A new game on the folder that loaded one numbered save, as the player's load does. |
-| 194 | 3 | **type** `record Child(int exit, boolean timedOut, double seconds, List<String> lines)` | What the second program a player starts on the same folder did: its lines, how it ended and how long it took. |
-| 195 | 1 | `boolean said(String text)` _(in SaveSafetyCheck.Child)_ |  |
-| 199 | 20 | `static Child runChild(String mode, Path folder) throws Exception` | Starts this class in a JVM of its own on a folder, waits for it, and ends only that process if it overruns. |
-
-### the child (lines 220-229)
+### fixtures (lines 101-339)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 223 | 6 | `static void child(String mode, Path folder)` | What the child JVM does: claim the folder the parent holds (or let go of) and say how it went. |
+| 104 | 3 | `static GameFiles scratch()` | A folder of its own, in this JVM's scratch area; never the player's. |
+| 109 | 5 | `static Game found(GameFiles files)` | A founded default city in the given folder. |
+| 116 | 7 | `static Game sharedCity()` | The city sections 6, 7 and 8 share, founded on the first call. |
+| 124 | 3 | `static void playTo(Game g, int month)` |  |
+| 128 | 3 | `static String cityOf(Game g)` |  |
+| 132 | 4 | `static long size(Path file)` |  |
+| 138 | 8 | `static JsonObject parsed(Path file)` | A file parsed as one JSON object, or null when it is missing or not whole JSON. |
+| 148 | 4 | `static int monthOf(Path save)` | The month a save file holds, or -1 when it is missing or not whole JSON. |
+| 154 | 4 | `static String cityIdOf(Path save)` | The city a save file is of, or null. |
+| 160 | 6 | `static int lastMonthOf(Path history)` | The last month a history file's axis runs to, or -1 when it is missing or not whole JSON. |
+| 168 | 9 | `static String listing(GameFiles files, int slot) throws IOException` | Each file of a slot with its size in bytes (a folder is shown with a slash), as "autosave.json=1234 autosave.json.bak=987". |
+| 179 | 5 | `static List<String> namesIn(Path folder) throws IOException` | The names of what a folder holds, sorted. |
+| 186 | 8 | `static String firstDifference(Path a, Path b)` | The first top-level key, past what every write stamps (GameFiles.WRITE_STAMPS), whose value differs between two saves; "none" when none does. |
+| 195 | 3 | `static String describe(Path save)` |  |
+| 199 | 3 | `static String result(GameFiles.Result r)` |  |
+| 204 | 5 | `static Game loaded(GameFiles files, int slot)` | A new game on the folder that loaded one numbered save, as the player's load does. |
+| 211 | 5 | `static Game cityAutosaving()` | The shared city with its autosaves running: a new city in the same game when an earlier section latched them off (8b, REV 3). |
+| 224 | 11 | `static GameFiles otherCity()` | Another city's folder (REV 3, 4, 19), founded on the first call. |
+| 237 | 6 | `static void syncSlot(GameFiles from, int fromSlot, GameFiles to, int toSlot) throws IOException` | A slot's three files put over another slot's, as a sync program puts them: the city, its history and its map (one it lacks is removed). |
+| 244 | 4 | `static void copyOver(Path from, Path to) throws IOException` |  |
+| 250 | 5 | `static String hashOf(Path file)` | A file's content hash, or "missing" / "unreadable". |
+| 257 | 4 | `static boolean readable(Path file)` | Whether this game can read a file's bytes now. |
+| 270 | 10 | `static AutoCloseable holdLikeSync(Path file) throws IOException` | A file this game cannot read just now, as a sync program uploading it makes it: on Windows another handle's lock over all of it; elsewhere, where locks only advise (the gate box), its permissions taken away. |
+| 282 | 5 | `static boolean skipped(boolean premise, String section)` | Off Windows, a held file this account can still read: the section is skipped, said once, rather than failed. |
+| 289 | 3 | `static SaveHeader onlyCopy(GameFiles files)` | The autosave's only copy as autosaveOnlyCopy() names it, or null. |
+| 294 | 3 | `static boolean nothingToKeep(GameFiles files)` | Whether autosaveOnlyCopy() tells the window there is nothing in the autosave to keep. |
+| 299 | 3 | **type** `record Child(int exit, boolean timedOut, double seconds, List<String> lines)` | What the second program a player starts on the same folder did: its lines, how it ended and how long it took. |
+| 300 | 1 | `boolean said(String text)` _(in SaveSafetyCheck.Child)_ |  |
+| 307 | 4 | `static Path gameFolderUnder(Path root)` | The game's folder under a scratch root, found the way the game finds its own (GameFiles.defaultDirectory) when APPDATA, XDG_DATA_HOME and user.home all name that root (SVS1 REV #15). |
+| 316 | 23 | `static Child runChild(String mode, Path root) throws Exception` | Starts this class in a JVM of its own on a scratch root, waits for it, and ends only that process if it overruns. |
 
-### the sections (lines 230-523)
+### the child (lines 340-368)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 232 | 1 | **type** `interface Section` |  |
-| 232 | 1 | `void run() throws Exception` _(in SaveSafetyCheck.Section)_ |  |
-| 234 | 12 | `static void section(String name, Section body)` |  |
-| 252 | 29 | `static void secondCopy() throws Exception` | 2a (DS-SAVE finding 2). |
-| 286 | 29 | `static void twoWriters() throws Exception` | 2b (REV-SAVE1-r3 P1; DS-SAVE finding 2). |
-| 322 | 55 | `static void quitWithFailingSave() throws Exception` | 6 (DS-SAVE finding 6). |
-| 380 | 5 | `static ConcurrentMap<Path, ReentrantLock> writeLocks() throws Exception` | The in-JVM write mutexes by lock file, as SaveCompatibilityCheck reaches them (GameFiles.WRITE_LOCKS is private). |
-| 392 | 55 | `static void oneAutosavePerCity() throws Exception` | 7 (DS-SAVE finding 7). |
-| 453 | 48 | `static void monthThatThrows() throws Exception` | 8 (DS-SAVE finding 8). |
-| 502 | 21 | `public static void main(String[] args) throws Exception` |  |
+| 350 | 18 | `static void child(String mode, Path root)` | What the child JVM does (SVS1 REV #15): the game's own start-up gate, CityBuilderSim.gate (main's first act, the claim and the log), then a line saying what it decided; never the rest of main, which marks a player's g... |
+
+### the sections (lines 369-1255)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 371 | 1 | **type** `interface Section` |  |
+| 371 | 1 | `void run() throws Exception` _(in SaveSafetyCheck.Section)_ |  |
+| 373 | 12 | `static void section(String name, Section body)` |  |
+| 390 | 4 | `static void childFigures(String who, Child child)` | A child's figures: its lines, then how it ended and how long it took. |
+| 403 | 48 | `static void secondCopy() throws Exception` | 2a (DS-SAVE finding 2; SVS1 REV #15, #20). |
+| 453 | 7 | `static boolean opensForWriting(Path file)` | Whether this program can open a file for writing: the premise REV5 needs false. |
+| 468 | 27 | `static void rev5() throws Exception` | REV5 (REV-SVS1 round 1 #5). |
+| 500 | 29 | `static void twoWriters() throws Exception` | 2b (REV-SAVE1-r3 P1; DS-SAVE finding 2). |
+| 536 | 55 | `static void quitWithFailingSave() throws Exception` | 6 (DS-SAVE finding 6). |
+| 594 | 5 | `static ConcurrentMap<Path, ReentrantLock> writeLocks() throws Exception` | The in-JVM write mutexes by lock file, as SaveCompatibilityCheck reaches them (GameFiles.WRITE_LOCKS is private). |
+| 606 | 58 | `static void oneAutosavePerCity() throws Exception` | 7 (DS-SAVE finding 7). |
+| 670 | 52 | `static void monthThatThrows() throws Exception` | 8 (DS-SAVE finding 8). |
+| 729 | 48 | `static void rev2() throws Exception` | REV 2 (REV-SVS1 #2). |
+| 783 | 27 | `static void rev3() throws Exception` | REV 3 (REV-SVS1 #3). |
+| 812 | 15 | `static void rev3Held(Game g, GameFiles files, Path auto, String listed) throws Exception` | REV 3a and 3c, while the autosave is held. |
+| 829 | 29 | `static void rev3b(Game g, GameFiles files, Path auto, Path bak) throws Exception` | REV 3b: another city put in slot 0 by a sync, and two autosaves of the city in play over it, then its close. |
+| 864 | 38 | `static void rev4() throws Exception` | REV 4 (REV-SVS1 #4). |
+| 908 | 41 | `static void rev16() throws Exception` | REV 16 (REV-SVS1 #16). |
+| 951 | 13 | `private static SaveWriter.Task recordingWrite(Path target, CountDownLatch writing, CountDownLatch mayLand)` | A recording write that lands at once, or ({@code writing} and {@code mayLand} given) says it is writing and waits to land. |
+| 969 | 17 | `static void rev19() throws Exception` | REV 19 (REV-SVS1 #19). |
+| 994 | 38 | `static void rev6() throws Exception` | REV 6 (REV-SVS1 #6). |
+| 1037 | 8 | `static Game autosavedNewCity(String section)` | A new city in the shared game, played to month 2 and autosaved there: REV 8, 10 and 18 begin from it. |
+| 1052 | 22 | `static void rev8() throws Exception` | REV 8 (REV-SVS1 #8). |
+| 1080 | 29 | `static void rev10() throws Exception` | REV 10 (REV-SVS1 #10). |
+| 1115 | 25 | `static void rev18() throws Exception` | REV 18 (REV-SVS1 #18). |
+| 1147 | 75 | `static void rev11() throws Exception` | REV 11 (REV-SVS1 #11, #19). |
+| 1223 | 32 | `public static void main(String[] args) throws Exception` |  |
 

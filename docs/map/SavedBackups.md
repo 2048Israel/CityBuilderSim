@@ -1,11 +1,11 @@
-# SavedBackups.java - 286 lines · 19 methods · 1 constants · model
+# SavedBackups.java - 348 lines · 22 methods · 1 constants · model
 
 `ham/citybuildersim/SavedBackups.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > One recoverable rolling backup generation for a native target's city, map and history.
 > WHY: independently rotating three backups can manufacture a city/history pair that never existed.
 
-**Uses:** [OptionalReads](OptionalReads.md) (28), [GameFiles](GameFiles.md) (21), [SavePaths](SavePaths.md) (15), [SavedHistory](SavedHistory.md) (7), [SavedTimeline](SavedTimeline.md) (3), [SavedGenerations](SavedGenerations.md) (2), [HistorySave](HistorySave.md) (1), [CityMap](CityMap.md) (1)
+**Uses:** [OptionalReads](OptionalReads.md) (32), [GameFiles](GameFiles.md) (23), [SavePaths](SavePaths.md) (18), [SavedHistory](SavedHistory.md) (7), [SavedTimeline](SavedTimeline.md) (3), [SavedGenerations](SavedGenerations.md) (2), [HistorySave](HistorySave.md) (1), [CityMap](CityMap.md) (1)
 
 **Used by (3):** [GameFiles](GameFiles.md), [SavedGenerations](SavedGenerations.md), [SavedHistory](SavedHistory.md)
 
@@ -23,12 +23,15 @@
 | 183 | `private final int slot` |  |
 | 184 | `private final Journal state` |  |
 | 185 | `private boolean installed` |  |
+| 187 | `private Journal previous` | The slot's backups as they stood before install (SVS1 REV 6), the swap that installed, and whether they went back. |
+| 188 | `private Path installedBy` |  |
+| 189 | `private boolean restored` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 20 | 267 | **type** `final class SavedBackups` | One recoverable rolling backup generation for a native target's city, map and history. |
+| 20 | 329 | **type** `final class SavedBackups` | One recoverable rolling backup generation for a native target's city, map and history. |
 | 22 | 1 | **type** `private record Member(String target, String source, String hash)` |  |
 | 23 | 1 | **type** `private record Journal(List<Member> members)` |  |
 | 25 | 4 | `private static Path journal(GameFiles files, int slot)` |  |
@@ -43,12 +46,15 @@
 | 116 | 10 | `private static boolean optionalInstall(GameFiles files, int slot, Journal state, boolean publish)` |  |
 | 127 | 41 | `private static void install(GameFiles files, int slot, Journal state, boolean publish) throws IOException` |  |
 | 169 | 11 | `private static void cleanup(GameFiles files, Journal state)` |  |
-| 181 | 98 | **type** `static final class Plan implements AutoCloseable` |  |
-| 187 | 4 | `Plan(GameFiles files, int slot, HistorySave incoming) throws IOException` _(in SavedBackups.Plan)_ |  |
-| 193 | 9 | `private Journal optionalPlan()` _(in SavedBackups.Plan)_ |  |
-| 204 | 49 | `private Journal prepare() throws IOException` _(in SavedBackups.Plan)_ | This operation stages only the optional backup; current conservation is checked separately. |
-| 254 | 6 | `boolean handles(Path path)` _(in SavedBackups.Plan)_ |  |
-| 261 | 4 | `void install() throws IOException` _(in SavedBackups.Plan)_ |  |
-| 267 | 11 | `public void close()` _(in SavedBackups.Plan)_ |  |
-| 280 | 6 | `private static boolean matchesMap(Path path, long expected, int month) throws IOException` |  |
+| 181 | 160 | **type** `static final class Plan implements AutoCloseable` |  |
+| 191 | 4 | `Plan(GameFiles files, int slot, HistorySave incoming) throws IOException` _(in SavedBackups.Plan)_ |  |
+| 197 | 9 | `private Journal optionalPlan()` _(in SavedBackups.Plan)_ |  |
+| 208 | 49 | `private Journal prepare() throws IOException` _(in SavedBackups.Plan)_ | This operation stages only the optional backup; current conservation is checked separately. |
+| 258 | 6 | `boolean handles(Path path)` _(in SavedBackups.Plan)_ |  |
+| 266 | 7 | `void install(Path file) throws IOException` _(in SavedBackups.Plan)_ | The swap of {@code file} installs the staged generation before its rename, the slot's backup as it stood kept aside first. |
+| 279 | 5 | `void refused(Path file)` _(in SavedBackups.Plan)_ | The swap that installed the generation did not land: the slot's backup goes back as it stood (SVS1 REV 6). |
+| 286 | 8 | `private Journal optionalPrevious()` _(in SavedBackups.Plan)_ |  |
+| 296 | 28 | `private Journal stagePrevious() throws IOException` _(in SavedBackups.Plan)_ | Copies of the slot's three backups as they stand (an absent one recorded absent), staged as prepare() stages the outgoing city. |
+| 326 | 14 | `public void close()` _(in SavedBackups.Plan)_ |  |
+| 342 | 6 | `private static boolean matchesMap(Path path, long expected, int month) throws IOException` |  |
 
