@@ -2166,7 +2166,7 @@ public class PanelPagesCheck {
     }
 
     /** The groups' heads in the page's order, each with the icon the page gives it. */
-    static final String[][] GROUPS = {{"WHO LIVES HERE", Icons.POPULATION}, {"THIS MONTH", Icons.ARRIVE}, {"WHY THEY COME", Icons.MAGNET},
+    static final String[][] GROUPS = {{"POPULATION BY AGE", Icons.POPULATION}, {"THIS MONTH", Icons.ARRIVE}, {"MIGRATION", Icons.MAGNET},
         {"HOMES AND HOUSEHOLDS", Icons.HOMES}, {"WORK", Icons.BRIEFCASE}, {"OUTSIDE THE FAMILIES", Icons.FLAG}};
 
     /** The line People draws when no alarm stands. */
@@ -2221,8 +2221,8 @@ public class PanelPagesCheck {
             String[][] head = {
                 {"LIVING HERE", PanelBench.people(pm.getPopulation()), "PopulationManager.getPopulation()", null},
                 {"WORKING AGE", PanelBench.people(cohorts.workingAge()), "PopulationCohorts.workingAge()", String.format("%.0f%%", cohorts.workingAge() / cohorts.total() * 100)},
-                {"HOUSEHOLDS", PanelBench.people(families.totalHouseholds()), "FamilyModel.totalHouseholds()", String.format("%.2f a home", families.averageHouseholdSize())},
-                {"EACH 100 WORKING", String.format("carry %.0f", cohorts.dependencyRatio()), "PopulationCohorts.dependencyRatio()", null},
+                {"HOUSEHOLDS", PanelBench.people(families.totalHouseholds()), "FamilyModel.totalHouseholds()", String.format("%.2f per household", families.averageHouseholdSize())},
+                {"DEPENDANTS PER 100 ADULTS OF WORKING AGE", String.format("%.0f", cohorts.dependencyRatio()), "PopulationCohorts.dependencyRatio()", null},
                 {"LIVE OUTSIDE A FAMILY", PanelBench.people(outsideFamily),
                     "the sum of FamilyModel.getOutsideAdults(), getOutsideDependantsTotal() and getOrphansTotal(): the model has no total", null}};
             for (String[] h : head) {
@@ -2287,7 +2287,7 @@ public class PanelPagesCheck {
                     case "nohome" -> PanelBench.people(unhoused);
                     case "hunger" -> String.format("%.1f%%", bal.getHungerRate() * 100);
                     case "sick" -> String.format("%.1f%%", g.getHealth().getSickRate() * 100);
-                    case "idle" -> a.line().startsWith("out of work") ? String.format("%.1f%%", pm.getUnemploymentRate() * 100) : PanelBench.people(unfilled);
+                    case "idle" -> pm.getUnemploymentRate() >= CityNeeds.JOBLESS_SHORT ? String.format("%.1f%%", pm.getUnemploymentRate() * 100) : PanelBench.people(unfilled);
                     default -> a.figure();
                 };
                 if (!a.figure().equals(model)) { figures = false; wrong.append(a.kind()).append(" ").append(a.figure()).append(" not ").append(model).append("; "); }
@@ -2360,13 +2360,13 @@ public class PanelPagesCheck {
             build(form);
             held(form);
 
-            // WHY THEY COME: every figure the bridge holds, in three rows.
+            // MIGRATION: every figure the bridge holds, in three rows.
             check("fixture: the month's draw has been struck", b.drawStruck());
             List<String> figures2 = b.bridgeFigures();
             boolean all = true;
             for (String f : figures2) all &= b.says(f);
             check(form + ": why they come says each figure of the model's bridge " + figures2 + ", the draw against the people living here, and how big a town this good draws",
-                    all && b.says("against " + vital(vitals, "LIVING HERE").value() + " living here") && b.says("The draw") && b.says("a town this good draws"), b.words().toString());
+                    all && b.says("against " + vital(vitals, "LIVING HERE").value() + " living here") && b.says("The draw") && b.says("Population potential"), b.words().toString());
             if (wide) {
                 for (String chip : List.of("rent and crime ×", "senior care ×", "jobs ", "room for ")) {
                     check(form + ": the formula \"" + chip + "...\" is " + Palette.SIZE_LABEL + " px or more", b.leastType(chip) >= Palette.SIZE_LABEL, String.valueOf(b.leastType(chip)));
@@ -2380,12 +2380,12 @@ public class PanelPagesCheck {
             if (wide) b.frame.key(KeyCode.ESCAPE);
         }
 
-        // "light the homes on the map" lights exactly the buildings with a housing recipe, and its legend leads back to People.
+        // "Show homes on map" lights exactly the buildings with a housing recipe, and its legend leads back to People.
         for (boolean wide : new boolean[] {false, true}) {
             String form = wide ? "people wide" : "people";
             b.open("people");
             if (wide) b.wide();
-            b.pressStarting("light the homes on the map");
+            b.pressStarting("Show homes on map");
             MapBuildings.Lit lit = b.litNow();
             StringBuilder stray = new StringBuilder();
             int housing = 0;
@@ -2395,7 +2395,7 @@ public class PanelPagesCheck {
                 boolean isLit = lit != null && lit.has(t.getId());
                 if ((isLit && !has) || (has && g.getBuildingManager().getQuantity(t.getId()) > 0 && !isLit)) stray.append(t.getId()).append("; ");
             }
-            check(form + ": \"light the homes on the map\" lights exactly the buildings with a housing recipe (" + housing + " kinds stand), nothing else", lit != null && housing > 0 && stray.length() == 0, stray + " " + lit);
+            check(form + ": \"Show homes on map\" lights exactly the buildings with a housing recipe (" + housing + " kinds stand), nothing else", lit != null && housing > 0 && stray.length() == 0, stray + " " + lit);
             check(form + ": ...and its legend leads back to People", b.legendWords().stream().anyMatch(w -> w.contains("People")), b.legendWords().toString());
             b.open("people");
         }
@@ -2426,7 +2426,7 @@ public class PanelPagesCheck {
         boolean every = true;
         for (PanelBench.Vital v : sevens) every &= everything.stream().anyMatch(w -> w.startsWith(v.label())) && everything.contains(v.value());
         check("people wide: each of the seven figures is on the page with its label and the model's figure, in the fold today-vitals", every, everything.toString());
-        List<Double> one = b.downPageAll("details ▸  the skill ladder as a table"), two = b.downPageAll("details ▸  the licensed professions"), three = b.downPageAll("details ▸  every post in the city");
+        List<Double> one = b.downPageAll("details ▸  Jobs by qualification"), two = b.downPageAll("details ▸  Licensed occupations"), three = b.downPageAll("details ▸  All positions");
         check("people wide: the three tables' links stand on one line, in the fold today-work", one.size() == 1 && two.size() == 1 && three.size() == 1
                 && Math.abs(one.get(0) - two.get(0)) <= 3 && Math.abs(one.get(0) - three.get(0)) <= 3, one + " " + two + " " + three);
         for (String chip : List.of("rent ×", "crime ×")) {
@@ -2557,7 +2557,7 @@ public class PanelPagesCheck {
 
     /** The eight fee parts of a statement (the homes' power the eighth since PW8, 2026-12-08), by the line each is printed as, from HouseholdAccounts.Statement.feeParts(); the care and school fees are always a line, the others when they cost anything. */
     static List<Object[]> feeLines(HouseholdAccounts.FeeParts f) {
-        return List.of(new Object[] {"Fuel for the drive to work", f.fuel(), false}, new Object[] {"Transit fares", f.fares(), false},
+        return List.of(new Object[] {"Commuting fuel", f.fuel(), false}, new Object[] {"Transit fares", f.fares(), false},
             new Object[] {"Healthcare and school fees", f.careAndSchool(), true}, new Object[] {"Bank fees", f.bankFees(), false},
             new Object[] {"Interest on what they owe", f.interest(), false}, new Object[] {"Lamp oil and coal for the home", f.homeFuel(), false},
             new Object[] {"Parking bays they lease", f.parking(), false},
@@ -2572,7 +2572,7 @@ public class PanelPagesCheck {
         PayTier tier = PayTier.values()[Integer.parseInt(p[0])];
         HouseholdAccounts hh = g.getHouseholds();
         HouseholdAccounts.Statement s = hh.statementFor(g.getFamilies(), shape, tier, stage);
-        List<String> out = new ArrayList<>(List.of("What comes in", "Wage tax at"));
+        List<String> out = new ArrayList<>(List.of("Income", "Wage tax at"));
         for (HouseholdAccounts.Receipt receipt : s.receipts()) {
             if (receipt.amount() == 0 && !receipt.key().equals(HouseholdFlow.WAGES)) continue;
             if (receipt.key().equals(HouseholdFlow.BENEFITS)) out.add("EI, an adult at the table out of work");
@@ -2584,7 +2584,7 @@ public class PanelPagesCheck {
         if (contributions > 0) out.add(b.costWords(contributions));
         if (s.deductions().ei() > 0) out.addAll(List.of("EI premiums", b.costWords(Money.toDollars(s.deductions().ei()))));
         if (s.deductions().health() > 0) out.addAll(List.of("Health premiums", b.costWords(Money.toDollars(s.deductions().health()))));
-        out.addAll(List.of("Take-home", bookDollars(s.takeHome()), "What the month costs", s.boardPaid() > 0 ? "Rent and board" : "Rent",
+        out.addAll(List.of("Take-home", bookDollars(s.takeHome()), "Monthly costs", s.boardPaid() > 0 ? "Rent and board" : "Rent",
                 b.costWords(Money.toDollars(s.rent())), "The shopping basket", b.costWords(Money.toDollars(s.shopping()))));
         for (Object[] line : feeLines(s.feeParts())) {
             double part = (double) line[1];
@@ -2909,7 +2909,7 @@ public class PanelPagesCheck {
                     said.words().length() < 170 && !list && said.words().endsWith(b.hungerFigure()) && !said.words().contains("Going hungry:") && !said.words().contains(". ")
                     && b.says(said.words()) && b.says(said.word()), said.words());
             check(form + ": ...its sentence is body size or more (its chip is gone: the head is mockup 11's)", b.leastType(said.words().substring(0, 24)) >= body, String.valueOf(b.leastType(said.words().substring(0, 24))));
-            if (g.basketYear() != null) check(form + ": the year's basket sentence stays", b.says("The year's basket:"));
+            if (g.basketYear() != null) check(form + ": the year's basket sentence stays", b.says("Annual basket"));
 
             // THE MATRIX: a column to each tier with earners (or a retired household), its head the tier's icon, name and wage; the cells, the foot row and the retired against the model.
             List<Integer> tiers = matrixTiers();
@@ -3014,7 +3014,7 @@ public class PanelPagesCheck {
                 check(form + ": with no cell open the books are the most common household's (" + common + "), said so, drawn as its flow with every node's label, and openCell stays empty",
                         !common.isEmpty() && b.openKey().isEmpty() && b.says(PanelBench.commonHousehold()) && b.hasFlow() && b.words().containsAll(labels), labels + " " + b.words());
             } else {
-                check(form + ": with no cell open nothing is docked beside the panel (HHS1), and one line says where the books will stand", b.dockPage() == null && !b.says("× close") && b.says("Click a household to open"), b.dockPage() + " " + b.words());
+                check(form + ": with no cell open nothing is docked beside the panel (HHS1), and the matrix is present without a second instruction", b.dockPage() == null && !b.says("× close") && b.says("EVERYONE'S MONTH") && !b.says("Click a household to open"), b.dockPage() + " " + b.words());
             }
 
             // A family cell clicked opens its month as a flow (HouseholdFlow.of), and "Every number" is every line of statementFor() with the seven fee parts.
@@ -3089,7 +3089,7 @@ public class PanelPagesCheck {
             for (String key : b.emptyCells()) {
                 b.openCell(key);
                 List<String> at = b.words();
-                boolean open = b.openKey().isEmpty(), shut = wide ? b.says(PanelBench.commonHousehold()) && !b.says(PanelBench.quietBooks()) : b.says("Click a household to open") && !b.says("× close") && b.dockPage() == null;
+                boolean open = b.openKey().isEmpty(), shut = wide ? b.says(PanelBench.commonHousehold()) && !b.says(PanelBench.quietBooks()) : b.says("EVERYONE'S MONTH") && !b.says("Click a household to open") && !b.says("× close") && b.dockPage() == null;
                 b.redraw();
                 check(form + ": the cell " + key + ", with no household in it, is no cell open, and the page is the one with none, the same drawn again", open && shut && b.words().equals(at),
                         "open \"" + b.openKey() + "\" shut " + shut + " same " + b.words().equals(at) + " " + at);
@@ -3097,7 +3097,7 @@ public class PanelPagesCheck {
             b.openCell("");
 
             // The matrix's type: a label's size or more, in the grid's heads and cells, and the outside tiles.
-            double cells = wide ? b.gridType() : b.leastTypeBetween("EVERYONE'S MONTH", "WHO GOES SHORT");
+            double cells = wide ? b.gridType() : b.leastTypeBetween("EVERYONE'S MONTH", "FOOD SHORTFALLS");
             check(form + ": the matrix's heads, cells and tiles are " + label + " px or more", cells >= label, String.valueOf(cells));
             held(form);
             if (wide) b.frame.key(KeyCode.ESCAPE);
@@ -3121,7 +3121,7 @@ public class PanelPagesCheck {
             PanelBench.Vital without = b.moneyVitals().get(4);
             check(form + ": with " + kinds[1] + " of " + kinds[0] + " kinds short the figure is bad and says so, and so does the verdict (" + red.words() + ")",
                     without.value().equals(kinds[1] + " of " + kinds[0]) && without.tone().equals(Palette.BAD) && red.word().equals("short") && red.tone().equals(Palette.BAD)
-                    && red.words().startsWith(kinds[1] + " of " + kinds[0] + " kinds of working household end the month in the red") && red.words().length() < 170
+                    && red.words().startsWith("Deficit · " + kinds[1] + " of " + kinds[0] + " working household types") && red.words().length() < 170
                     && b.says(red.words()) && after(b.words(), "WITHOUT ENOUGH").equals(without.value()), without + " " + red);
             held(form + " with kinds in the red");
             if (wide) b.frame.key(KeyCode.ESCAPE);
@@ -3239,7 +3239,7 @@ public class PanelPagesCheck {
                     b.chip(PanelBench.flowHalf());
                 } else {
                     check(key + " opens the same three cards as a working family",
-                            b.dockWords().containsAll(List.of("Food", "What they have", "Cards", "Net worth")), b.dockWords().toString());
+                            b.dockWords().containsAll(List.of("Food", "Assets", "Cards", "Net worth")), b.dockWords().toString());
                     b.chip(PanelBench.statementHalf());
                     checkStatementFit(size, key);
                     List<String> lines = outsideLines(key);
@@ -3311,7 +3311,7 @@ public class PanelPagesCheck {
                         && left.equals(after(words, "Left over")) && bookDollars(HouseholdBooks.worthOf(bal, own)).equals(after(words, "Net worth")),
                 words.toString());
         check("dock: Food, What they have and Cards show the sale, holdings and credit, leaving the ledger on Every number",
-                words.containsAll(List.of("Food", "What they have", "Cards"))
+                words.containsAll(List.of("Food", "Assets", "Cards"))
                         && bookDollars(own.assistance()).equals(after(words, "Food help paid"))
                         && (own.assistance() <= 0 || words.contains("Food help"))
                         && bookDollars(bal.sharesValue(own)).equals(after(words, "Shares"))
@@ -3867,7 +3867,7 @@ public class PanelPagesCheck {
         b.fold("debt", false);
         List<String> words = b.words();
 
-        // WHO GOES SHORT: the hunger card, then every kind with its baskets and its voucher.
+        // FOOD SHORTFALLS: the hunger card, then every kind with its baskets and its voucher.
         List<PanelBench.ShortFact> rows = b.shortRows();
         boolean shown = !rows.isEmpty();
         StringBuilder lost = new StringBuilder();
@@ -3876,17 +3876,17 @@ public class PanelPagesCheck {
             shown &= ok;
             if (!ok) lost.append(r.name()).append(": ").append(r.gotWords()).append(" ").append(r.chip()).append("; ");
         }
-        check(form + ": every kind in WHO GOES SHORT (" + rows.size() + ") is a row with its name, the baskets it got and its voucher, the model's", shown, lost + " " + words);
+        check(form + ": every kind in FOOD SHORTFALLS (" + rows.size() + ") is a row with its name, the baskets it got and its voucher, the model's", shown, lost + " " + words);
         boolean same = true;
         for (PanelBench.ShortFact r : rows) same &= r.gotWords().equals(rows.get(0).gotWords());
         if (!wide) {
             check(form + ": " + (same && rows.size() > 1 ? "every kind got the same share (" + rows.get(0).gotWords() + "), which is said once and each row is a line" : "the kinds got different shares, and no line says they got the same"),
                     b.says(PanelBench.sameShare()) == (same && rows.size() > 1), String.valueOf(rows));
         }
-        check(form + ": the hunger card, its key and the rows are " + label + " px or more", b.leastTypeBetween("WHO GOES SHORT", "THE CITY'S MONTH") >= label,
-                String.valueOf(b.leastTypeBetween("WHO GOES SHORT", "THE CITY'S MONTH")));
+        check(form + ": the hunger card, its key and the rows are " + label + " px or more", b.leastTypeBetween("FOOD SHORTFALLS", "HOUSEHOLD CASH FLOW") >= label,
+                String.valueOf(b.leastTypeBetween("FOOD SHORTFALLS", "HOUSEHOLD CASH FLOW")));
 
-        // THE CITY'S MONTH: the model's figures, the net first, the lines of nothing named once.
+        // HOUSEHOLD CASH FLOW: the model's figures, the net first, the lines of nothing named once.
         List<PanelBench.MonthFact> facts = b.monthLines();
         double[] want = {hh.getWages(), -hh.getWageTax(), -hh.getContributions(), hh.getPensions(), -hh.getEiPremiums(), -hh.getHealthPremiums(), hh.getEiBenefits(),
             hh.getStudentGrants(), hh.getDisposableIncome(), -hh.getRent(), -hh.getHealthcare(), -hh.getTuition(), -hh.getFares(), -hh.getFuel(), -hh.getHomeFuel(),
@@ -3897,8 +3897,8 @@ public class PanelPagesCheck {
             model &= Math.abs(facts.get(i).dollars() - dollars) <= 1e-6 * Math.max(1, Math.abs(dollars)) && facts.get(i).total() == (i == 8 || i == want.length - 1);
         }
         check(form + ": the city's month has the model's " + want.length + " lines, wages to saved, with take-home and saved the totals", model, facts.toString());
-        List<String> month = b.wordsBetween("THE CITY'S MONTH", "WHAT THEY HAVE PUT BY");
-        int estates = month.indexOf("Estates and investment taxes this month");
+        List<String> month = b.wordsBetween("HOUSEHOLD CASH FLOW", "SAVINGS AND DEBT");
+        int estates = month.indexOf("Estates and investment taxes");
         check(form + ": the city's month and the estates and investment taxes are on the page", estates > 0, month.toString());
         List<String> statementWords = month.subList(0, Math.max(0, estates)), estateWords = month.subList(Math.max(0, estates), month.size());
         List<String> zeroNames = new ArrayList<>();
@@ -3968,10 +3968,10 @@ public class PanelPagesCheck {
             check(form + ": the month's lines of $0 are named once, in one line: " + zeroNames, zeroNames.isEmpty() ? line == null
                     : line != null && line.equals(PanelBench.nothingWords() + " " + String.join(", ", zeroNames)), String.valueOf(line));
         }
-        double monthType = b.leastTypeBetween("THE CITY'S MONTH", "WHAT THEY HAVE PUT BY");
+        double monthType = b.leastTypeBetween("HOUSEHOLD CASH FLOW", "SAVINGS AND DEBT");
         check(form + ": the month, its chart's words and its notes are " + label + " px or more", monthType >= label, String.valueOf(monthType));
 
-        // WHAT THEY HAVE PUT BY: four figures with their notes, and the chips.
+        // SAVINGS AND DEBT: four figures with their notes, and the chips.
         List<String[]> put = b.putBy();
         String[] figures = {Money.tightMoney(Money.toDollars(bal.totalSavings())), Money.tightMoney(Money.toDollars(bal.totalDebt())),
             Money.tightMoney(Money.toDollars(bal.totalDividends())), Money.formatter.format(Math.round(bal.totalCars()))};
@@ -4000,7 +4000,7 @@ public class PanelPagesCheck {
         for (String c : chips) chipsShown &= words.contains(c);
         if (!wide) for (int i = 1; i < chips.size(); i++) chipsShown &= b.downPage(chips.get(i)) > b.downPage(chips.get(i - 1)) + 10;
         check(form + ": the chips under the figures (" + chips.size() + ") " + (wide ? "are there" : "are a line each"), chipsShown, chips + " " + words);
-        double putType = b.leastTypeBetween("WHAT THEY HAVE PUT BY", "HOUSEHOLD DEBT");
+        double putType = b.leastTypeBetween("SAVINGS AND DEBT", "HOUSEHOLD DEBT");
         check(form + ": what they have put by, its notes and its chips are " + label + " px or more", putType >= label, String.valueOf(putType));
 
         // HOUSEHOLD DEBT: the filters one by one, the three figures after each the model's.
@@ -4156,7 +4156,7 @@ public class PanelPagesCheck {
         long everyShape = b.words().stream().filter(w -> w.startsWith("every shape, wide")).count();
         check(form + ": the homes have exactly one door to every shape, \"every shape, wide\"", everyShape == 1, b.words().toString());
         b.pressStarting("every shape, wide");
-        check(form + ": ...it lays the page wide with Wide's households card open (the fold today-homes: \"every household by shape and pay tier\")", "wide".equals(b.frame.mode()) && b.says("every household by shape and pay tier"), b.frame.mode());
+        check(form + ": ...it lays the page wide with Wide's households card open (the fold today-homes: \"Households by pay tier\")", "wide".equals(b.frame.mode()) && b.says("Households by pay tier"), b.frame.mode());
         b.foldPeople("today-homes", false);
         b.open("people");
 
@@ -4168,7 +4168,7 @@ public class PanelPagesCheck {
         }
         check(form + ": each rung's figures and its chips are on one line", beside);
         List<String[]> ladder = b.rungs();
-        check(form + ": the ladder's key is under the rungs", b.downPage("open: posts this band can be put into") > b.downPageAll(ladder.get(ladder.size() - 1)[1]).get(0));
+        check(form + ": the ladder's key is under the rungs", b.downPage("Available jobs") > b.downPageAll(ladder.get(ladder.size() - 1)[1]).get(0));
     }
 
     /* ===== 13. The Land office ===== */

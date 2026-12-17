@@ -1377,7 +1377,7 @@ public final class PanelBench {
             ham.citybuildersim.AdultStage stage = parts.length == 3 ? ham.citybuildersim.AdultStage.valueOf(parts[2]) : ham.citybuildersim.AdultStage.ESTABLISHED;
             ham.citybuildersim.HouseholdAccounts.Statement s = hh.statementFor(g.getFamilies(), ham.citybuildersim.FamilyStructure.valueOf(parts[1]),
                     ham.citybuildersim.PayTier.values()[Integer.parseInt(parts[0])], stage);
-            out.addAll(List.of("What comes in", "Take-home", PeopleScreen.bookMoney(Money.toDollars(s.income() - s.tax())), "Rent", ps.costMoney(Money.toDollars(s.rent())),
+            out.addAll(List.of("Income", "Take-home", PeopleScreen.bookMoney(Money.toDollars(s.income() - s.tax())), "Rent", ps.costMoney(Money.toDollars(s.rent())),
                     s.left() < 0 ? "Short by" : "Left over", PeopleScreen.bookMoney(Money.toDollars(s.left()))));
             return out;
         });
@@ -1523,7 +1523,7 @@ public final class PanelBench {
     }
 
     /** The words that say every kind got the same share (the rows are a line each). */
-    public static String sameShare() { return "Every kind got the same share"; }
+    public static String sameShare() { return "Equal shares"; }
 
     /** One line of the city's month as the statement has it: its words, its short name, its dollars, whether it is a total or nothing. */
     public record MonthFact(String label, String shortName, double dollars, boolean total, boolean nothing) { }
@@ -1568,7 +1568,7 @@ public final class PanelBench {
     }
 
     /** The line that names what is $0 this month, its first words. */
-    public static String nothingWords() { return "Nothing this month:"; }
+    public static String nothingWords() { return "Zero ·"; }
 
     /** The words of the lower half's two lines that stand for a chart and a table. */
     public static String monthWide() { return PeopleScreen.MONTH_WIDE; }

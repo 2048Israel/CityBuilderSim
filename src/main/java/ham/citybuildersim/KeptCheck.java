@@ -14451,7 +14451,7 @@ public class KeptCheck {
         List<String> sentences = fx(bench::homeSentences);
         System.out.println("  " + figures.stream().map(f -> f[0] + " " + f[1] + " (" + f[2] + ")").toList() + " " + stages.stream().map(s -> s[0] + " " + s[1]).toList());
         check("Household money " + form + ": the page carries THEIR HOMES and its four figures' labels (" + figures.stream().map(f -> f[0]).toList() + ")",
-                words.contains("THEIR HOMES") && figures.size() == 4 && figures.stream().allMatch(f -> words.contains(f[0])));
+                words.contains("HOUSING") && figures.size() == 4 && figures.stream().allMatch(f -> words.contains(f[0])));
         List<String> unsaid = figures.stream().filter(f -> !saysFigure(words, f)).map(f -> String.join(" | ", f)).toList();
         check("Household money " + form + ": ...each said with the value and the note PeopleScreen.homeFigures gives the view now", unsaid.isEmpty(), unsaid.toString());
         check("Household money " + form + ": ...its three stage rows say who owns by stage as stageWords has it (" + stages.stream().map(s -> s[1]).toList() + ")",
@@ -14459,12 +14459,12 @@ public class KeptCheck {
         check("Household money " + form + ": ...and its two sentences are the owners' book and the month's movers as the screen words them",
                 sentences.size() == 2 && sentences.stream().allMatch(words::contains), sentences.stream().filter(s -> !words.contains(s)).toList().toString());
         homesMonths(g, bench, money, bench::shownScroller, "Household money " + form + ", THEIR HOMES",
-                figures.stream().map(f -> f[0]).collect(java.util.stream.Collectors.toCollection(() -> new ArrayList<>(List.of("THEIR HOMES")))),
+                figures.stream().map(f -> f[0]).collect(java.util.stream.Collectors.toCollection(() -> new ArrayList<>(List.of("HOUSING")))),
                 () -> bench.homeFigures().stream().map(java.util.Arrays::toString).collect(java.util.stream.Collectors.joining(" ")) + bench.homeStageWords().stream()
                         .map(java.util.Arrays::toString).collect(java.util.stream.Collectors.joining(" ")) + bench.homeSentences(),
                 shown -> {
                     List<String> missing = new ArrayList<>();
-                    if (!shown.contains("THEIR HOMES")) missing.add("THEIR HOMES");
+                    if (!shown.contains("HOUSING")) missing.add("HOUSING");
                     for (String[] f : bench.homeFigures()) if (!saysFigure(shown, f)) missing.add(String.join(" | ", f));
                     for (String[] s : bench.homeStageWords()) if (!shown.contains(s[0]) || !shown.contains(s[1])) missing.add(String.join(" | ", s));
                     for (String s : bench.homeSentences()) if (!shown.contains(s)) missing.add(s);
