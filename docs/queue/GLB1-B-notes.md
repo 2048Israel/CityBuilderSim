@@ -66,3 +66,27 @@ premiums raise); "workers don't" left it unclear what they do not do.
 - Routes into founding on main: the main screen's New city and Tutorial
   (Start with the tutorial for a new player); the Esc box's Main menu leads
   there. The Load page has no "new city" button on main: no third route.
+
+## Slice S1: MenuGlobe's founding mode (Sonnet)
+
+Site (picked, key), found(site), pickable, marks, centre, dive, latLonAt,
+at, kmPx; PICK_KM_PX 0.3, LEAST_KM_PX 0.15. Outside founding mode the
+main screen's paths are as they were (reviewed: site == null keeps drag,
+zoom, the pixel budget, frame() and the pins).
+- ★ Handoff to the close tier at max(GlobeFrame.halfPixelKm(camera),
+  0.75 km a pixel) (NORTH_UP_KM_PX): GlobeFrame rolls toward its city's
+  plane from 0.75 and goes to its PLANE tier below 0.48, so a wide view
+  closer than 0.75 on a camera this wide would roll. 0.774 km at 1280 x
+  720; 0.75 at 1920 x 1080 (halfPixelKm alone gives 0.42 there; the corner
+  gap at the handoff is about 1.6 px instead of half a pixel).
+- ★ The close tier at rest at most CLOSE_PIXELS 500,000 (4,000,000 took
+  249-304 ms a frame at 0.3 km a pixel; now 59-65 ms; moving 32-57 ms).
+- ★ The wide far rule (0.75 to 7.4 km a pixel) cost up to 1.1 s a full
+  frame at rest at 3 km and 3.5 s at 7.3: moving frames there use the
+  picture's texture (8.5 ms); at rest the rule draws FAR_PIXEL_KM / kmPx
+  pixels, FAR_PIXEL_KM 500,000 (worst 321 ms at 2.4 km a pixel), and above
+  about 2.5 km a pixel, where that budget would fall below the texture's
+  own detail, the texture at full size (61 ms at 3 km).
+- Smoke run in a real window: a pick returns the clicked pixel in both
+  tiers, a close drag keeps the grabbed point to 0.2 px, W turns north,
+  centre 544 ms, dive 750 ms.
