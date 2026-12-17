@@ -3800,7 +3800,7 @@ public final class CityRuns {
      * only a hint of which plot to read first: a way still blocked there is passed over unwalked, a way freed there is walked
      * as before, so no answer changes. WHY: dropWays() takes the sidings up whenever the railway is laid again, and laySidings()
      * searched every works the line cannot reach from scratch each time, every way walked plot by plot to its block (RLY1,
-     * 2026-12-17: in LongPlaytest's city, months 2200 to 2300, 987 searches, every one finding nothing, walked 8.2 million plots,
+     * 2026-12-17: in LongPlaytest's city, months 2200 to 2300, 987 searches, every one finding nothing, walked some 340 ways each,
      * and the map rose from 4% of the month to 29%).
      */
     private Map<Long, int[]> sidingBlocks = new HashMap<>();
