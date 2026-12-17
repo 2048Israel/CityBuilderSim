@@ -12,13 +12,13 @@
 > the stage's size has changed and the scene's not yet, so each read asked for a frame more, up to the screen's edge; and a
 > least of the screen's visual bounds could be a physical px past its work area, which JavaFX gives in whole logical px.
 
-**Used by (5):** [ConsoleBench](ConsoleBench.md), [FirstHourBench](FirstHourBench.md), [FirstHourCheck](FirstHourCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [UserInterface](UserInterface.md)
+**Used by (6):** [ConsoleBench](ConsoleBench.md), [FirstHourBench](FirstHourBench.md), [FirstHourCheck](FirstHourCheck.md), [KeptCheck](KeptCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [UserInterface](UserInterface.md)
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 27 | `LeastWindow.WIDE` | `960, HIGH = 540` | The least the scene is let be, in logical px: a 1080p screen at 200% scaling (REV-TOUR2 delta 10, as revised). |
+| 27 | `LeastWindow.WIDE` | `1280, HIGH = 720` | The least the scene is let be, in logical px: a 1080p screen at 150% scaling, the smallest real screen (WIN1, Jerus 2026-12-16: "Yes, 1280×720"; 960 x 540 from REV-TOUR2 delta 10). |
 
 ## Fields (state)
 

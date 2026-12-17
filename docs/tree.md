@@ -1127,8 +1127,8 @@ adds its line here, not in `CLAUDE.md`.
                                    each change of screen, card or popup, so a key held or a double-click
                                    begun before the change acts on nothing after it),
                                    and LeastWindow.java (TOUR2, 2026-12-14: the window's least, a scene of
-                                   960 x 540 or the screen's visual bounds, kept on whichever screen and
-                                   scale the window is on),
+                                   1280 x 720 since WIN1 (960 x 540 before) or the screen's visual
+                                   bounds, kept on whichever screen and scale the window is on),
                                    and ConstructionScreen.java (the Build
                                    tab's construction page, 0.7.22), and TimeChart.java (City History's
                                    charts, 0.7.23: pan, zoom, ranges, an overview, named crises, the

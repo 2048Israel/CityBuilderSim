@@ -3437,7 +3437,7 @@ public class PanelPagesCheck {
      * draw at once - savings and cards behind, a student loan being repaid, shares in every listed company, money abroad at a rate that rounds US$2
      * to under a dollar, the city's paper and the businesses' bonds at a fifth of their face, the evictions, the lock-out and the capped plan's
      * notes - and its tier every fee part, so the flow and the statement each carry their eight. At Jerus's 1536 x 958 and at KeptCheck's
-     * 1280 x 560, on the flow half and the statement half: no words over words or past a column (labels wrap or stack, never spill), and the books
+     * 1280 x 720 (560 tall until WIN1), on the flow half and the statement half: no words over words or past a column (labels wrap or stack, never spill), and the books
      * fit or the dock scrolls; at 958 every fee part is a line of the statement, and a holding whose local value rounds to nothing keeps its line
      * and its face. Everything forced is put back, and the page drawn again, before the section ends.
      */
@@ -3493,7 +3493,7 @@ public class PanelPagesCheck {
             check("fixture: ...and its month cost more than came in: the flow draws the short band (HouseholdFlow.SHORT)", flowOf(common).drawn(HouseholdFlow.SHORT),
                     String.valueOf(hh.statementFor(g.getFamilies(), shape, tier, stage).left()));
 
-            double[][] sizes = {DOCK_WINDOWS[0], {1280, 560}};
+            double[][] sizes = {DOCK_WINDOWS[0], {1280, 720}};
             for (double[] w : sizes) {
                 b.frame.size(w[0], w[1]);
                 String size = (int) w[0] + " x " + (int) w[1];
@@ -3512,10 +3512,16 @@ public class PanelPagesCheck {
                     check("fullest at " + size + ", " + half + ": no name or figure runs past its column, tile or half: each wraps or stacks in its own (REV-HHS1 7)",
                             spills.isEmpty(), spills.size() + " spills: " + first(spills, 4) + "; " + laid);
                     out.println("  [fullest at " + size + ", " + half + ": " + laid + "; " + b.dockBlocks() + "; the boxes of fixed width, the fullest first: " + first(b.dockWidest(), 3) + "]");
+                    // WIN1: -Dcbs.dockPicture=DIR writes each window and half as it stands here, for a before and after (pictures are never committed).
+                    String pictures = System.getProperty("cbs.dockPicture");
+                    if (pictures != null) {
+                        new java.io.File(pictures).mkdirs();
+                        ham.citybuildersim.ui.EdgeBench.picture(b.frame, new java.io.File(pictures, "fullest-" + (int) w[0] + "x" + (int) w[1] + (statement ? "-statement" : "-flow") + ".png"));
+                    }
                     if (w == DOCK_WINDOWS[0]) {
                         // ...and drawn at the dock's least width (REV-HHS1 7: a column there is 113 px), the stacking's guard: no name or figure past
                         // its box. Its spills alone: the frame's floor keeps the books 679 px across or more at any window this harness can make
-                        // (1280 x 560 above), where every law of the books holds; at 392 the flow's labels and the statement's lines are not drawn.
+                        // (1280 x 720 above), where every law of the books holds; at 392 the flow's labels and the statement's lines are not drawn.
                         List<List<String>> least = b.dockAtLeast();
                         check("fullest drawn at the dock's least width (" + (int) PanelBench.dockLeastWidth() + " px), " + half + ": no name or figure runs past its column, tile or half: each stacks or wraps in its own (REV-HHS1 7)",
                                 least != null && least.get(0).isEmpty(), least == null ? "no books docked" : least.get(0).size() + " spills: " + first(least.get(0), 4));

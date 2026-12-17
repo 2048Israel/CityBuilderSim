@@ -466,7 +466,8 @@ public class LaunchNoteCheck {
         // TOUR2: the city's column is a row longer (the tutorial's), so at 1536 x 864 its gaps close as far as it needs, no further.
         check("at 1536 x 864 the version sits below the column, whose gaps close no further than the column needs: under the mockups', at least the least",
                 b.versionBelowMenu() && b.menuGap() <= LaunchNoteBench.menuGapWide() && b.menuGap() >= LaunchNoteBench.menuGapLeast() && b.over("Quit").isEmpty(), "gap " + b.menuGap());
-        for (double[] small : new double[][] {{1366, 768}, {1366, 690}, {1366, 625}, {960, 540}}) {
+        // WIN1: 1366 x 690 and 625 went with 960 x 540: a window here is let be no smaller than 1280 x 720 where its screen holds that, as the bench's does.
+        for (double[] small : new double[][] {{1366, 768}, {1366, 720}, {1280, 720}}) {
             b.size(small[0], small[1]);
             quitOver = b.over("Quit");
             check(String.format("...and at %.0f x %.0f Quit and the version fit without overlap", small[0], small[1]),
