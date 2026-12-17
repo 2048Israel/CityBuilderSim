@@ -1427,3 +1427,28 @@ across all the intervening merges. They do not isolate a
 single change as the cause. The two sets of files and hashes
 are in %TEMP%/cbs-MKT1-evidence/trace/{delta9,delta9final}.
 The 80 follows review.
+
+## The 80 after review
+
+REV-MKT1 round 9 passed ef5b0d97e. On 17 December the box ran
+that commit under the label MKT1. All 80 runs finished in
+28.8 minutes. The local scores and CSVs are in
+target/ensemble/MKT1. The [baseline](../ensemble/{next}.md)
+records both data files and all scores against 0.9.344.
+
+**PASS.** All ten M1 and F1 tests passed across the five
+policies. No audit failed or went unread. No run reported a
+LongPlaytest finding. Of 25 scored criteria, 23 passed. No
+verdict changed. The two informational misses remain AUTO2's
+inflation and deflation spells. The longest inflation spell
+over 10% had a median of 22 months and a maximum of 44.
+Deflation spells had a median of three and a maximum of 23.
+
+There was no population lag. All 16 AUTO2 cities reached
+40,000 people, at median month 738 in both runs. The ending
+median rose from 5,989,456 to 6,241,213 (1.04 times the
+baseline). ZERO_SLACK rose from 3,569,164 to 3,641,496.
+ZERO_HOT, SHOCK and HIGH held at 4,784, 57,292 and 27,004.
+Across the last 13 baselines, SHOCK ranged from 40,680 to
+70,276 and HIGH from 21,759 to 28,742. No comparison called
+for a second seed block.
