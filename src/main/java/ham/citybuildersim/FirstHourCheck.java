@@ -2774,9 +2774,10 @@ public class FirstHourCheck {
     static final long CARD_MS = 20_000;
 
     /**
-     * 11 (SVS1 REV #1, #11, #15, #17). The window's own handlers on a founded city, its autosave on disk: Load's autosave with the city
-     * open asks first; Quit and the close request, slot 0's write lock held by another thread (SaveSafetyCheck section 6's fixture), show
-     * the card and exit nothing; a numbered Save that fails while Quit waits for the writer is shown before any exit; and with the writer
+     * 11 (SVS1 REV #1, #11, #15, #17; round 2 #4, #9). The window's own handlers on a founded city, its autosave on disk: Load's autosave with the city
+     * open asks first, and its Save then load writes nothing into a slot filled since the card offered it; Quit and the close request,
+     * slot 0's write lock held by another thread (SaveSafetyCheck section 6's fixture), show the card and exit nothing; a numbered Save
+     * that fails while Quit waits for the writer is shown before any exit, one whose history alone failed as saved; and with the writer
      * held Quit gives the window back at once, "Saving..." up, and its Quit without saving exits through the window's exit seam.
      */
     static void theExitThatCannotSave() throws Exception {
@@ -2796,6 +2797,28 @@ public class FirstHourCheck {
             String saveFirst = "Save " + name + " to " + GameFiles.slotLabel(files.firstEmptySlot()) + ", then load";
             check("Load's autosave with a city open asks first: " + saveFirst + ", Load without saving, Cancel",
                     b.cardHas(saveFirst) && b.cardHas("Load without saving") && b.cardHas("Cancel"), "card " + b.cardHeadline());
+            cancelCard(b);
+
+            // REV round 2 #4: the slot that card offers filled before its press, as sync fills one: nothing written there, nothing loaded.
+            int offered = files.firstEmptySlot(), autosaved = files.readHeader(GameFiles.AUTOSAVE_SLOT).getMonth();
+            quietly(() -> { b.stepMonth(); return null; });   // the city in play a month past the autosave, so a load would show
+            int inPlay = g.getMonth();
+            check("fixture: the city in play is a month past the autosave", inPlay != autosaved, "month " + inPlay + ", autosave's " + autosaved);
+            quietly(() -> { b.loadSlot(GameFiles.AUTOSAVE_SLOT); return null; });
+            String saveInto = "Save " + name + " to " + GameFiles.slotLabel(offered) + ", then load";
+            java.nio.file.Path[][] copies = {{files.saveFile(0), files.saveFile(offered)}, {files.mapFile(0), files.mapFile(offered)},
+                    {files.historyFile(0), files.historyFile(offered)}};
+            for (java.nio.file.Path[] copy : copies) if (Files.exists(copy[0])) Files.copy(copy[0], copy[1]);
+            Map<String, String> filled = slotBytes(files, offered);
+            check("fixture: the card offers " + GameFiles.slotLabel(offered) + ", which then holds a city (the autosave's files copied in, as sync puts them)",
+                    b.cardHas(saveInto) && !files.slotIsEmpty(offered), "card " + b.cardHeadline() + ", files " + filled.keySet());
+            quietly(() -> { b.pressOnCard(saveInto); return null; });
+            boolean refused = b.until(CARD_MS, () -> b.cardSays("is no longer empty"));
+            check("Save then load into " + GameFiles.slotLabel(offered) + ", filled since its card: the card says it is no longer empty, with Cancel and Load without saving",
+                    refused && b.cardHas("Cancel") && b.cardHas("Load without saving"), "card " + b.cardHeadline());
+            Map<String, String> after = slotBytes(files, offered);
+            check("..." + GameFiles.slotLabel(offered) + "'s files and backups byte for byte as they were", filled.equals(after), filled + " then " + after);
+            check("...and nothing was loaded: the city in play is still at month " + inPlay, g.getMonth() == inPlay, "month " + g.getMonth());
             cancelCard(b);
 
             // REV #15: Quit and the close request through the window's handlers, slot 0's write refused.
@@ -2834,6 +2857,32 @@ public class FirstHourCheck {
             } finally {
                 writer.release();
                 letGo.countDown();
+            }
+
+            // REV round 2 #9: a numbered Save in the writer at Quit whose city lands and whose history is refused, as a sync program holding
+            // the history file refuses its swap (GameFiles.swapHeldForChecks, SaveSafetyCheck REV 18's): the card says it was saved.
+            int partly = GameFiles.SLOT_COUNT - 1;
+            java.nio.file.Path historyHeld = SavePaths.canonical(files.historyFile(partly));
+            writer.hold();
+            GameFiles.swapHeldForChecks = file -> SavePaths.canonical(file).equals(historyHeld);
+            try {
+                int exits = b.exits();
+                quietly(() -> { b.saveToSlot(partly); return null; });
+                quietly(() -> b.quitReturnsWithin(WAIT_MS));
+                writer.release();
+                boolean carded = b.until(CARD_MS, () -> b.cardHas("Quit anyway"));
+                check("fixture: " + GameFiles.slotLabel(partly) + "'s city landed and its history did not",
+                        !files.slotIsEmpty(partly) && !Files.exists(files.historyFile(partly)), "history " + Files.exists(files.historyFile(partly)));
+                String saved = GameFiles.slotLabel(partly) + " was saved, but its history was not.";
+                check("a numbered Save in the writer at Quit whose city landed without its history is shown first: \"" + saved + "\", with Cancel and Quit anyway",
+                        carded && saved.equals(b.cardHeadline()) && b.cardHas("Cancel"), "card " + b.cardHeadline());
+                check("...its card never says \"could not be saved\" or \"was not written\"",
+                        carded && !b.cardSays("could not be saved") && !b.cardSays("was not written"), "card " + b.cardHeadline());
+                check("...and nothing exited while it was up", b.exits() == exits, "exits " + (b.exits() - exits));
+                cancelCard(b);
+            } finally {
+                GameFiles.swapHeldForChecks = null;
+                writer.release();
             }
 
             // SVS1: that failure held back for an exit which then does not go. Slot 0's lock held too, so the exit's own save is refused
@@ -2911,6 +2960,21 @@ public class FirstHourCheck {
                 w.title() + " " + w.words());
         check("...and makes no Game", !w.madeGame());
         check("...and opens no saves folder, and asks for no exit", !java.nio.file.Files.exists(files.savesDirectory()) && w.exits() == 0);
+    }
+
+    /** (SVS1 REV round 2 #4) Every file of numbered slot {@code slot} under the saves folder, its backups and journals with it, but its locks: name to bytes' hash. */
+    static Map<String, String> slotBytes(GameFiles files, int slot) throws Exception {
+        String stem = files.saveFile(slot).getFileName().toString().replaceFirst("\\.json$", "");
+        Map<String, String> hashes = new java.util.TreeMap<>();
+        try (java.util.stream.Stream<java.nio.file.Path> all = Files.walk(files.savesDirectory())) {
+            for (java.nio.file.Path p : all.filter(Files::isRegularFile).toList()) {
+                String n = p.getFileName().toString();
+                if (n.startsWith(stem) && !n.endsWith(".lock"))
+                    hashes.put(files.savesDirectory().relativize(p).toString(),
+                            java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(p))));
+            }
+        }
+        return hashes;
     }
 
     /** The card up, if any, cancelled. */

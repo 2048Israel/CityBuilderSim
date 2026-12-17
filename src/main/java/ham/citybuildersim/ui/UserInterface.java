@@ -4182,22 +4182,30 @@ public class UserInterface extends Application {
         showCard("Load the autosave over " + name + "?", text, buttons.toArray(Button[]::new));
     }
 
-    /** (SVS1 REV #1) The city in play saved to numbered slot {@code slot}, then the autosave loaded - only once that save landed whole. */
+    /**
+     * (SVS1 REV #1) The city in play saved to numbered slot {@code slot}, then the autosave loaded - only once that save landed whole.
+     * (REV round 2 #4) Only into the slot still empty, as the card offered it: one that sync filled since is refused, untouched.
+     */
     private void saveThenLoad(int slot) {
         Game city = game;
         int ticket = ++savesWaited;
-        city.saveInBackground(slot, null, whenReported(saved -> {
+        city.saveInBackground(slot, null, Game.STILL_EMPTY, whenReported(saved -> {
             if (!stillAsked(ticket)) return;   // cancelled: the save stands, nothing is loaded
             closeQuitDialog();
             if (saved.whole()) {
                 loadSlotNow(GameFiles.AUTOSAVE_SLOT);
                 return;
             }
-            showCard(GameFiles.slotLabel(slot) + " could not be saved.", saved.message(),
+            showCard(notWhole(slot, saved) + ".", saved.message(),
                     cardButton("Cancel", false, null),
-                    cardButton("Load without saving", true, () -> loadSlotNow(GameFiles.AUTOSAVE_SLOT)));
+                    cardButton(saved.ok ? "Load anyway" : "Load without saving", true, () -> loadSlotNow(GameFiles.AUTOSAVE_SLOT)));   // (REV round 2 #9) the city saved, without its history
         }));
         showSaving(city.getCityName(), false);
+    }
+
+    /** (SVS1 REV round 2 #9) A numbered Save that is not whole, in its message's terms: a city that landed without its history was saved. */
+    private static String notWhole(int slot, GameFiles.Result saved) {
+        return GameFiles.slotLabel(slot) + (saved.ok ? " was saved, but its history was not" : " could not be saved");
     }
 
     private void loadSlotNow(int slot) {
@@ -4414,6 +4422,8 @@ public class UserInterface extends Application {
     /** The writer's report, on the FX thread: an older Save's is ignored; the page, if it is showing, is filled in place. */
     private void saveLanded(int ticket, int slot, GameFiles.Result result) {
         // (SVS1 REV #17) One that failed while an exit waits for the writer (its report comes after this one) is shown by that exit, before it goes.
+        // (REV round 2 #9) One whose city landed without its history too, worded as saved (notWhole): the slot loads without the
+        // history the player made, which the Save's page says outside an exit, and an exit that went first would leave them unaware.
         boolean exitShowsIt = !result.whole() && exitWaiting();
         if (exitShowsIt) {
             failedSave = result;
@@ -4751,7 +4761,8 @@ public class UserInterface extends Application {
             GameFiles.Result failed = failedSave;
             int slot = failedSlot;
             failedSave = null;
-            showCard(GameFiles.slotLabel(slot) + " could not be saved.", failed.message() + "\n" + "The autosave has the city as it is now; " + GameFiles.slotLabel(slot) + " was not written.",
+            showCard(notWhole(slot, failed) + ".", failed.message() + "\n" + "The autosave has the city as it is now"
+                    + (failed.ok ? "." : "; " + GameFiles.slotLabel(slot) + " was not written."),
                     cardButton("Cancel", false, () -> picturesBack(city, last)),
                     cardButton("Quit anyway", true, () -> exitGoesAhead(close, last)));
             return;
@@ -4783,7 +4794,7 @@ public class UserInterface extends Application {
     private void exitNotSaved(GameFiles.Result failed, boolean close) {
         String also = "";
         if (failedSave != null) {   // (SVS1) a numbered Save that failed while this exit waited: said on this card, whichever way it is left
-            also = "\n" + GameFiles.slotLabel(failedSlot) + " could not be saved either: " + failedSave.message();
+            also = "\n" + notWhole(failedSlot, failedSave) + (failedSave.ok ? ": " : " either: ") + failedSave.message();
             failedSave = null;
         }
         List<Button> buttons = new ArrayList<>();

@@ -1309,12 +1309,21 @@ public class Game {
 
     /** Keep's condition, read under the numbered slot's write lock: the slot still empty, and slot 0 still the write the player was shown. */
     private static String keepRefusal(GameFiles files, int slot, SaveHeader shown) {
-        if (!files.slotIsEmpty(slot)) return GameFiles.slotLabel(slot) + " is no longer empty: nothing was kept there. Choose again.";
+        String filled = noLongerEmpty(files, slot, "kept");
+        if (filled != null) return filled + " Choose again.";
         SaveHeader now = files.readHeader(GameFiles.AUTOSAVE_SLOT);
         if (now == null || !java.util.Objects.equals(now.getSavePairToken(), shown.getSavePairToken()) || now.getSavedAt() != shown.getSavedAt())
             return AUTOSAVE_CHANGED;
         return null;
     }
+
+    /** A write into a slot the window offered as empty, refused when something filled it since (REV-SVS1 #4, round 2 #4): the words, or null. */
+    private static String noLongerEmpty(GameFiles files, int slot, String done) {
+        return files.slotIsEmpty(slot) ? null : GameFiles.slotLabel(slot) + " is no longer empty: nothing was " + done + " there.";
+    }
+
+    /** Save then load's condition (REV-SVS1 round 2 #4): the slot its card offered as empty still empty, read under the slot's write lock. */
+    public static final SaveWriter.Precondition STILL_EMPTY = (files, slot) -> noLongerEmpty(files, slot, "saved");
 
     /** A save to a numbered slot that writes only if {@code onlyIf} finds the slot as its caller needs it (keepAutosaveIn). */
     private GameFiles.Result saveGame(int slot, String slotName, SaveWriter.Precondition onlyIf) {
@@ -20012,6 +20021,11 @@ public class Game {
      * 1..GameFiles.SLOT_COUNT - never the autosave's.
      */
     public void saveInBackground(int slot, String slotName, java.util.function.Consumer<GameFiles.Result> done) {
+        saveInBackground(slot, slotName, null, done);
+    }
+
+    /** The same, written only if {@code onlyIf} (null: always) finds the slot as its caller needs it (REV-SVS1 round 2 #4, Save then load). */
+    public void saveInBackground(int slot, String slotName, SaveWriter.Precondition onlyIf, java.util.function.Consumer<GameFiles.Result> done) {
 
         if (slot < 1 || slot > GameFiles.SLOT_COUNT) {
             throw new IllegalArgumentException("A player's Save goes to a numbered slot, 1 to "
@@ -20020,7 +20034,7 @@ public class Game {
 
         if (playerSavesInWriter.get() > 0) awaitSaves();
 
-        SaveWriter.Job job = prepareSave(slot, slotName, true);
+        SaveWriter.Job job = prepareSave(slot, slotName, true).onlyIf(onlyIf);
         java.util.Queue<Written> written = savesWritten;   // this city's, as an autosave's
         playerSavesInWriter.incrementAndGet();
         SaveWriter.shared().submit(job, result -> {
