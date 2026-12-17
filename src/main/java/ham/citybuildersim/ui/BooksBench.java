@@ -643,7 +643,7 @@ public final class BooksBench {
     /** A building's value added a month as its row says it, or null where the row says none. */
     public String valueAddedWords(ham.citybuildersim.BuildingsTemplate t) throws Exception {
         double va = FollowBench.fx(() -> ui.sectorScreen.valueAddedOf(t));
-        return Double.isFinite(va) ? "value added " + SectorScreen.m(va) + "/mo" : null;
+        return Double.isFinite(va) ? "Value added " + SectorScreen.m(va) + "/mo" : null;
     }
 
     /** The business whose books are open (its key), or null on the list. */

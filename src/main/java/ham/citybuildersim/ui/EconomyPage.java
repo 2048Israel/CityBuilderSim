@@ -44,43 +44,28 @@ final class EconomyPage {
     private static final double CHART_WIDE = 880;
 
     /** The page's (i). */
-    static final String ECONOMY_INFO = "What the city makes and who buys it: this month's output as the four things that buy it - "
-            + "what households spend, what is built or put in store, what the government's own services cost, and what is sold "
-            + "abroad less what is bought - and the year they make, with the rolling year behind it. The businesses beside this "
-            + "page are who makes it. Government keeps the tax take against the year's output.";
+    static final String ECONOMY_INFO = "GDP = consumption + investment + government services + net exports";
 
     /** The layers caption's (i). */
-    static final String LAYERS_INFO = "What GDP is made of over the years, as City History draws it in layers: "
-            + "consumption, investment and government stacked, each a rolling year in founding money, and the line "
-            + "real GDP - the gap between the stack and the line is net exports, negative below it. The tiles "
-            + "above are this month's, in today's money.";
+    static final String LAYERS_INFO = "Rolling annual GDP at founding prices. Layers show consumption, investment and government spending.";
 
     /** P34: stock built up. */
-    static final String STOCK_INFO = "Stock built up is output that has been made and not yet sold, so it counts "
-            + "the month it was produced rather than the month it clears.";
+    static final String STOCK_INFO = "Unsold production counts as investment when produced.";
 
     /** P35, rewritten (B5): what G is, as the model counts it. */
-    static final String GOVERNMENT_INFO = "Services with no market price, valued at cost: the utilities' staff, "
-            + "care, the schools, police and prisons, and the buses' and trains' staff and upkeep. The fees and fares "
-            + "are transfers, not a second lot of output. Land trading is not output.";
+    static final String GOVERNMENT_INFO = "Public services without market prices count at cost.";
 
     /** Net exports: the sum behind the tile (the three imports' lines are the model's, their total is not). */
-    static final String TRADE_INFO = "What was sold abroad against what was bought: exports are every sector's; imports are "
-            + "the shops' food, the builders' building materials and everyone else's. Since HL1 the rest leaves out what "
-            + "Business Services buys abroad for the bank: the bank's output is in no term of GDP.";
+    static final String TRADE_INFO = "Exports minus imports, excluding imports for the bank. Banking output is outside GDP.";
 
     /** P37, on the month on month. */
-    static final String MOM_INFO = "Month-on-month annualised is one month multiplied up - compounded, so a city "
-            + "growing 2% a month is growing 27% a year - and it swings hard on a city this size. The year-on-year "
-            + "figure is the one to steer by.";
+    static final String MOM_INFO = "Monthly growth compounded for a year. A 2% monthly gain gives 27% annually.";
 
     /** P36's point, on the month a year ago: nominal, where the header's tile is real. */
-    static final String YOY_INFO = "This month's output against the same month a year ago, in today's money - "
-            + "nominal, so a rise in prices reads as growth. The header's GDP tile reads the real figure, prices "
-            + "taken out, over a rolling year.";
+    static final String YOY_INFO = "Change from the same month last year, including price changes.";
 
     /** Why construction is most of the month, under its alarm. */
-    private static final String BUILDING_WHY = "construction counts in the month it is put up, so a town still building shows it here";
+    private static final String BUILDING_WHY = "Construction counts when built.";
 
     private final SectorScreen s;
 
@@ -139,7 +124,7 @@ final class EconomyPage {
 
     /** The header GDP tile's real growth, in its words (UserInterface's tile), without its verdict colour - that is the tile's. */
     static String realGrowthWords(int recorded, double grew) {
-        if (recorded < 12) return "real growth from the second year";
+        if (recorded < 12) return "Real growth from year two";
         if (Double.isNaN(grew)) return "real growth from month 24";
         if (Math.abs(grew) < .0005) return "flat, real, 12 mo";
         return (grew > 0 ? "▲ " : "▼ ") + Formats.INSTANCE.change(grew, 0, "%.1f%%").replaceFirst("^-", "") + " real, 12 mo";
@@ -157,16 +142,16 @@ final class EconomyPage {
         boolean known = recorded >= 12 && !Double.isNaN(grew);
 
         String after;
-        if (!known) after = "Real growth comes " + (recorded < 12 ? "with the second year" : "from month 24") + ".";
-        else if (Math.abs(grew) < .0005) after = "Flat in twelve months after prices.";
-        else after = (grew > 0 ? "Up " : "Down ") + Formats.INSTANCE.change(grew, 0, "%.1f%%").replaceFirst("^-", "") + " in twelve months after prices"
-                + (recorded >= 13 ? "; the month itself is " + GovernmentScreen.minus(Formats.INSTANCE.change(na.getYearOnYearGrowth(), 0, "%+.1f%%"))
-                        + " on a year ago, before them." : ".");
-        String said = GovernmentScreen.m(na.getGdp()) + " this month" + (heads > 0 && annual > 0 ? ", " + Money.moneyFull(annual / heads) + " a head" : "")
-                + ". " + after;
+        if (!known) after = "Real growth " + (recorded < 12 ? "from year two" : "from month 24");
+        else if (Math.abs(grew) < .0005) after = "Real growth · Flat over 12 months";
+        else after = (grew > 0 ? "Real growth ↑ " : "Real growth ↓ ") + Formats.INSTANCE.change(grew, 0, "%.1f%%").replaceFirst("^-", "") + " over 12 months"
+                + (recorded >= 13 ? " · Nominal " + GovernmentScreen.minus(Formats.INSTANCE.change(na.getYearOnYearGrowth(), 0, "%+.1f%%"))
+                        + " year on year" : "");
+        String said = GovernmentScreen.m(na.getGdp()) + " this month" + (heads > 0 && annual > 0 ? " · " + Money.moneyFull(annual / heads) + " per person" : "")
+                + " · " + after;
 
         HBox year = Kept.row(6, GovernmentScreen.figure(GovernmentScreen.m(annual), 30, Palette.TEXT_HEAD),
-                GovernmentScreen.words(estimated ? "a year, annualised from " + recorded + " months" : "a year", Palette.SIZE_BODY + 1, Palette.TEXT_LABEL));
+                GovernmentScreen.words(estimated ? "Annualised from " + recorded + " months" : "Annual", Palette.SIZE_BODY + 1, Palette.TEXT_LABEL));
         year.setAlignment(Pos.BASELINE_LEFT);
         VBox left = Kept.column(4, GovernmentScreen.caption("WHAT THE CITY MAKES", ECONOMY_INFO), year,
                 Kept.scope("said", () -> GovernmentScreen.words(said, Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL)));
@@ -228,18 +213,18 @@ final class EconomyPage {
         VBox column = Kept.column(6);
         column.setId("sectors.economy.alarms");
         if (building) column.getChildren().add(Kept.scope("building", () -> PanelPieces.alarm(Icons.CRANE, Palette.ACCENT,
-                GovernmentScreen.m(construction), "of this month's " + GovernmentScreen.m(gdp) + " is construction put up", BUILDING_WHY,
+                GovernmentScreen.m(construction), "Monthly GDP " + GovernmentScreen.m(gdp) + " · Construction", BUILDING_WHY,
                 Pieces.doorPill("Build", Icons.BUILD, Palette.BUILDING, () -> s.ui.buildScreen.showOverview()))));
         if (short_) column.getChildren().add(Kept.scope("deficit", () -> {
             List<String> why = new ArrayList<>();
-            if (materials > 0) why.add("the builders bought " + GovernmentScreen.m(materials) + " of materials abroad");
-            if (food > 0) why.add("the shops " + GovernmentScreen.m(food) + " of food");
-            return PanelPieces.alarm(Icons.TRADE, Palette.WARN, GovernmentScreen.m(net), "net exports: it buys more abroad than it sells",
-                    why.isEmpty() ? "it bought more abroad than it sold" : String.join("; ", why),
+            if (materials > 0) why.add("Materials " + GovernmentScreen.m(materials));
+            if (food > 0) why.add("Food " + GovernmentScreen.m(food));
+            return PanelPieces.alarm(Icons.TRADE, Palette.WARN, GovernmentScreen.m(net), "Net exports · Trade deficit",
+                    why.isEmpty() ? "Imports exceed exports" : String.join(" · ", why),
                     Pieces.doorPill("Trade", Icons.TRADE, Palette.ACCENT, () -> s.ui.tradeScreen.openOverview()));
         }));
         if (!building && !short_) column.getChildren().add(Kept.scope("well", () ->
-                PanelPieces.allWell("Nothing out of line: the town is not mostly building, and it sells abroad as much as it buys.")));
+                PanelPieces.allWell("No construction alert or trade deficit")));
         return column;
     }
 
@@ -281,10 +266,10 @@ final class EconomyPage {
         if (whole.less() > 0) key.getChildren().add(Kept.scope("tick", () -> Pieces.keySwatch(Palette.TEXT_HEAD, "the tick: GDP, " + GovernmentScreen.m(whole.gdp()))));
         VBox bar = Kept.column(4, Pieces.segmentBar(parts, 0, mark, 0, 14), key);
         bar.setId("sectors.economy.bar");
-        if (whole.less() > 0) bar.getChildren().add(Kept.scope("less", () -> GovernmentScreen.words("The bar runs " + GovernmentScreen.m(whole.less())
-                + " past the " + GovernmentScreen.m(whole.gdp()) + ": that much came from abroad or out of stock.", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
+        if (whole.less() > 0) bar.getChildren().add(Kept.scope("less", () -> GovernmentScreen.words("Negative GDP components " + GovernmentScreen.m(whole.less())
+                + " · GDP " + GovernmentScreen.m(whole.gdp()), Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
         return Kept.column(6, PanelPieces.groupHead(Icons.REPORTS, Palette.BUSINESS, "This month, as one bar",
-                "consumption, investment, the government, trade", null), GovernmentScreen.card(bar));
+                "Consumption, investment, government and trade", null), GovernmentScreen.card(bar));
     }
 
     /** The four tiles, each with its parts: two and two in the panel, in one row wide. */
@@ -296,7 +281,7 @@ final class EconomyPage {
                 PanelPieces.Tile.of(Icons.SHOPS, "Consumption", GovernmentScreen.m(na.getConsumption()), Palette.TEXT_HEAD,
                         "the shops " + GovernmentScreen.m(na.getConsumptionGoods()) + ", rent " + GovernmentScreen.m(na.getConsumptionHousing())),
                 PanelPieces.Tile.of(Icons.CRANE, "Investment", GovernmentScreen.m(na.getInvestment()), Palette.TEXT_HEAD, invested).to(STOCK_INFO, null),
-                PanelPieces.Tile.of(Icons.GOVERNMENT, "Government", GovernmentScreen.m(na.getGovernment()), Palette.TEXT_HEAD, "its own services, at cost")
+                PanelPieces.Tile.of(Icons.GOVERNMENT, "Government", GovernmentScreen.m(na.getGovernment()), Palette.TEXT_HEAD, "Public services at cost")
                         .to(GOVERNMENT_INFO, n -> s.ui.governmentScreen.open("Spending", null)),
                 PanelPieces.Tile.of(Icons.TRADE, "Net exports", GovernmentScreen.s(net), net < 0 ? Palette.WARN : Palette.TEXT_HEAD,
                         "exports " + GovernmentScreen.m(exports) + ", imports " + GovernmentScreen.m(na.getTotalImports()))
@@ -323,8 +308,8 @@ final class EconomyPage {
         record Buyer(String name, String tag, String icon, double amount, Runnable go, String tip) { }
         List<Buyer> buyers = new ArrayList<>(List.of(
                 new Buyer("The builders' materials", null, Icons.ofSector(sectors.construction()), materials,
-                        () -> s.openSectorBooks(sectors.construction(), SectorScreen.SECTOR_HOME), "Building materials the builders bought abroad"),
-                new Buyer("Everyone else", null, Icons.SECTOR, rest, () -> s.ui.tradeScreen.openOverview(), "What every other sector bought abroad"),
+                        () -> s.openSectorBooks(sectors.construction(), SectorScreen.SECTOR_HOME), "Imported construction materials"),
+                new Buyer("Everyone else", null, Icons.SECTOR, rest, () -> s.ui.tradeScreen.openOverview(), "Other sector imports"),
                 new Buyer("The shops' food", null, Icons.ofSector(sectors.retail()), food,
                         () -> s.openSectorBooks(sectors.retail(), SectorScreen.SECTOR_HOME), "Food the shops bought abroad")));
         buyers.sort(Comparator.<Buyer>comparingDouble(Buyer::amount).reversed());
@@ -333,7 +318,7 @@ final class EconomyPage {
         for (Buyer b : buyers) {
             Pieces.ScaleRow row = Pieces.ScaleRow.of(b.name(), GovernmentScreen.m(b.amount()),
                             List.of(Pieces.Run.of(0, b.amount(), Palette.BUSINESS_DARK).tip(b.tip() + "\n" + GovernmentScreen.m(b.amount()))))
-                    .icon(b.icon()).go(b.go()).empty("nothing this month");
+                    .icon(b.icon()).go(b.go()).empty("No activity");
             rows.add(b.tag() == null ? row : row.tag(b.tag(), Palette.TEXT_MUTED));
         }
         VBox card = GovernmentScreen.card(Pieces.scaleRows(rows, scale, List.of(), 150, 64, 8));
@@ -349,7 +334,7 @@ final class EconomyPage {
     VBox yearLine() {
         return Kept.column(6, PanelPieces.groupHead(Icons.REPORTS, Palette.BUSINESS, "The rolling year", null,
                         Pieces.door("History", Palette.ACCENT, () -> s.ui.historyScreen.openOn(HistoryScreen.LAYERED))),
-                PanelPieces.openWide(s.ui, "The rolling year, in founding money, with the stack behind it", null));
+                PanelPieces.openWide(s.ui, "Annual GDP at founding prices", null));
     }
 
     /** The chart wide, as Government's Output drew it: History's layers over a rolling year in founding money, the line real GDP, and the layers' key. */
@@ -367,7 +352,7 @@ final class EconomyPage {
                 HistoryScreen.axisFor(unit), null, false, false, stack, List.of(), List.of(), List.of(),
                 "from the end of the first year");
         chart.setSize(CHART_WIDE, 220);
-        VBox left = Kept.column(4, GovernmentScreen.caption("WHAT THE CITY MAKES · a rolling year, in founding money", LAYERS_INFO), chart,
+        VBox left = Kept.column(4, GovernmentScreen.caption("ANNUAL GDP · FOUNDING PRICES", LAYERS_INFO), chart,
                 Kept.scope("layers key", () -> s.ui.historyScreen.layersKey(stack.layers(), CHART_WIDE)));
         left.setMinWidth(0);
         left.setId("sectors.economy.chart");

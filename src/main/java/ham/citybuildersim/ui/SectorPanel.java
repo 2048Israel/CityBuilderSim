@@ -81,18 +81,18 @@ final class SectorPanel {
         return PanelPieces.figures(List.of(
                 new PanelPieces.Figure("IMPORTED", chain.recorded() ? SectorScreen.m(f.imported()) : "—", Palette.TEXT_HEAD, f.importedNote(), null, f.measure(), null),
                 new PanelPieces.Figure("EXPORTED", chain.recorded() ? SectorScreen.m(f.exported()) : "—", Palette.TEXT_HEAD, f.exportedNote(), null, f.measure(), null),
-                new PanelPieces.Figure("THE BALANCE", chain.recorded() ? SectorScreen.m(f.balance()) : "—", Palette.TEXT_HEAD, "sold abroad less bought", null, f.measure(), null)));
+                new PanelPieces.Figure("THE BALANCE", chain.recorded() ? SectorScreen.m(f.balance()) : "—", Palette.TEXT_HEAD, "Exports less imports", null, f.measure(), null)));
     }
 
     /** KEPT, the list's first figure and the chain's. */
     private static PanelPieces.Figure keptFigure(SectorsView.Figures l) {
-        return new PanelPieces.Figure("KEPT", SectorScreen.m(l.kept()), l.kept() < 0 ? Palette.BAD : Palette.TEXT_HEAD,
-                "a month, after tax", l.compared() ? l.moved() : null, l.keptInfo(), null);
+        return new PanelPieces.Figure("NET INCOME", SectorScreen.m(l.kept()), l.kept() < 0 ? Palette.BAD : Palette.TEXT_HEAD,
+                "Monthly, after tax", l.compared() ? l.moved() : null, l.keptInfo(), null);
     }
 
     /** LOSING, the list's second figure and the chain's. */
     private static PanelPieces.Figure losingFigure(SectorsView.Figures l, int of) {
-        return new PanelPieces.Figure("LOSING", String.valueOf(l.losing().size()), l.losing().isEmpty() ? Palette.TEXT_HEAD : Palette.BAD,
+        return new PanelPieces.Figure("LOSS-MAKING", String.valueOf(l.losing().size()), l.losing().isEmpty() ? Palette.TEXT_HEAD : Palette.BAD,
                 "of " + of + " sectors", null, l.losing().isEmpty() ? l.losers() : l.losingInfo(), null);
     }
 
@@ -103,7 +103,7 @@ final class SectorPanel {
         return PanelPieces.figures(List.of(
                 keptFigure(l), losingFigure(l, order.size()),
                 PanelPieces.Figure.of("WORKERS", Money.people(Math.round(l.workers())), Palette.TEXT_HEAD, String.format("of %,d posts", l.posts())),
-                new PanelPieces.Figure("RUNNING AT", l.range(), Palette.TEXT_HEAD, l.throttles(), null, SectorScreen.RUNNING_INFO
+                new PanelPieces.Figure("UTILISATION", l.range(), Palette.TEXT_HEAD, l.throttles(), null, SectorScreen.RUNNING_INFO
                         + (category == null ? "" : "\n\nBuild › " + category + ": the thinnest throttle"),
                         category == null ? null : () -> s.ui.buildScreen.openCategory(category))));
     }
@@ -142,16 +142,16 @@ final class SectorPanel {
         BusinessDebtManager credit = s.ui.game.getEconomyManager().getBusinessDebtManager();
         boolean blocked = credit.isBorrowingBlocked(x.key());
         javafx.scene.layout.GridPane grid = PanelPieces.figures(List.of(
-                new PanelPieces.Figure("KEPT", SectorScreen.m(now.netIncome()), now.netIncome() < 0 ? Palette.BAD : Palette.TEXT_HEAD, SectorScreen.keptNote(now, then),
-                        null, "Income: what it kept, and where the rest went", () -> s.open("Income")),
+                new PanelPieces.Figure("NET INCOME", SectorScreen.m(now.netIncome()), now.netIncome() < 0 ? Palette.BAD : Palette.TEXT_HEAD, SectorScreen.keptNote(now, then),
+                        null, "Income and costs", () -> s.open("Income")),
                 PanelPieces.Figure.of("MARGIN", SectorScreen.marginWords(now.margin()),
                         now.margin() < 0 ? Palette.BAD : now.margin() < .05 ? Palette.WARN : Palette.GOOD, SectorScreen.MARGIN_NOTE)
-                        .to("Income: the statement and its ratios", () -> s.open("Income")),
+                        .to("Income statement and ratios", () -> s.open("Income")),
                 PanelPieces.Figure.of("CASH", SectorScreen.m(now.cash()), now.cash() < 0 ? Palette.BAD : Palette.TEXT_HEAD, SectorScreen.cashNote(now))
-                        .to("Cash & debt: where the cash went", () -> s.open("Cash & debt")),
-                PanelPieces.Figure.of("OWES", SectorScreen.owesFigure(now), blocked ? Palette.BAD : now.leverage() > .6 ? Palette.WARN : Palette.TEXT_HEAD,
+                        .to("Cash flow", () -> s.open("Cash & debt")),
+                PanelPieces.Figure.of("DEBT", SectorScreen.owesFigure(now), blocked ? Palette.BAD : now.leverage() > .6 ? Palette.WARN : Palette.TEXT_HEAD,
                         SectorScreen.owesWords(blocked, credit.getBlockedMonths(x.key()), credit.getRate(x.key())))
-                        .to("Cash & debt: what it borrows on", () -> s.open("Cash & debt"))));
+                        .to("Credit terms", () -> s.open("Cash & debt"))));
         grid.setId("sector.figures");
         return grid;
     }

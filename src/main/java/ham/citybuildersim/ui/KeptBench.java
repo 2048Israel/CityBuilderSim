@@ -5035,7 +5035,7 @@ public final class KeptBench {
 
     /** Whether a label says KEPT, or "KEPT  ›" (the cell that is a door says its name and a chevron). */
     private static boolean isKept(Label l) {
-        return l.getText() != null && (l.getText().equals("KEPT") || l.getText().startsWith("KEPT  "));
+        return l.getText() != null && (l.getText().equals("NET INCOME") || l.getText().startsWith("NET INCOME  "));
     }
 
     /** Whether a cell's first node is its "KEPT" label, or the row that holds it beside an (i). */

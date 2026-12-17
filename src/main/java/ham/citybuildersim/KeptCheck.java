@@ -4666,16 +4666,16 @@ public class KeptCheck {
         check("...with the piece's card (" + row.piece().getName() + ") and the stack's row (" + row.template().getName() + ")",
                 shown.contains("\"" + row.piece().getName() + "\"") && shown.contains("\"" + row.template().getName() + "\""));
         check("...saying how many carry it, as the model counts them (" + row.fitted() + " of " + row.buildings() + " fitted)",
-                shown.contains(String.format("\"%,d of %,d fitted\"", row.fitted(), row.buildings())));
+                shown.contains(String.format("\"%,d / %,d installed\"", row.fitted(), row.buildings())));
         String verdict = switch (row.verdict().kind()) {
-            case FITTED -> "all fitted";
-            case PAYS -> "next: it pays";
-            case NOT_YET -> "not worth it yet";
-            default -> "not known yet";
+            case FITTED -> "Fully equipped";
+            case PAYS -> "Profitable upgrade";
+            case NOT_YET -> "Insufficient return";
+            default -> "Unknown";
         };
         check("...and the model's verdict on the next one (" + row.verdict().kind() + ": \"" + verdict + "\")", shown.contains("\"" + verdict + "\""));
         check("...and where it came from (known since the founding, or from abroad)",
-                shown.contains("\"known since the founding\"") || shown.contains("\"from abroad, "));
+                shown.contains("\"Since founding\"") || shown.contains("\"Imported · "));
 
         // The page drawn kept over last month's nodes is the page built new, month after month.
         // (FS5: the share against what each month draws again, Redraws, so a find that lands and adds its rows is the page's change, not a loss.)
@@ -4751,12 +4751,12 @@ public class KeptCheck {
             check("...ITS EQUIPMENT is on their page with the piece (" + tractor.piece().getName() + ")",
                     farmsShown.contains("\"ITS EQUIPMENT\"") && farmsShown.contains("\"" + tractor.piece().getName() + "\""));
             check("...where it came from, the month and the years ahead as the discovery says them", farmsShown.contains(String.format(java.util.Locale.ROOT,
-                    "\"found here, %s · %.1f years before the world\"", CityCalendar.format(d.month()), d.yearsAhead())));
+                    "\"Local discovery %s · %.1f years ahead of global adoption\"", CityCalendar.format(d.month()), d.yearsAhead())));
             check("...what it does, in the entry's words", d.entry().effect().isBlank() || farmsShown.contains(d.entry().effect()));
             boolean cannot = !Double.isFinite(tractor.verdict().earnsBack()) || !Double.isFinite(tractor.verdict().cost());
             check("...and, as the model prices it (" + tractor.verdict().kind() + (cannot ? ", no gain to be had" : "")
                             + "), what it earns back or that its gain cannot be had",
-                    cannot ? farmsShown.contains("\"its gain cannot be had yet\"") : farmsShown.contains("earns back"));
+                    cannot ? farmsShown.contains("\"Savings unavailable\"") : farmsShown.contains("Savings "));
         }
         fx(() -> lose.on(bench));
         pageReshapedCaused(town, bench, farms, 96, List.of(
@@ -9005,7 +9005,7 @@ public class KeptCheck {
                 String caption = ((javafx.scene.control.Label) rows[i].getChildren().get(rows[i].getChildren().size() - 1)).getText();
                 check("SFP1 " + output.name() + ": actual output row shows that Out's own name and money", output.good() == null && output.money() > 0
                         && words.contains(output.name()) && words.contains((String) money.invoke(null, output.money())));
-                check("SFP1 " + output.name() + ": actual row keeps its caption", caption.equals(i == 0 ? SectorFlow.POWER_SOLD_WORDS : "billed: work, not a good"));
+                check("SFP1 " + output.name() + ": actual row keeps its caption", caption.equals(i == 0 ? SectorFlow.POWER_SOLD_WORDS : "Billed services"));
             }
             return null;
         });
@@ -14848,7 +14848,7 @@ public class KeptCheck {
                 return bench.signature();
             }));
             check("ITS SHARE is on " + investors.name() + ", once, with its Order book fold shut (the book's rows are not on the page)",
-                    occurrences(shown, "\"ITS SHARE\"") == 1 && occurrences(shown, "Order book") >= 1);
+                    occurrences(shown, "\"SHARES\"") == 1 && occurrences(shown, "Order book") >= 1);
             List<Choice> hands = new ArrayList<>();
             hands.add(choice(name + " The month page", on(key, KeptBench.sectorPages().get(0), false)));
             hands.add(choice(name + " The books page", on(key, "The books", false)));
