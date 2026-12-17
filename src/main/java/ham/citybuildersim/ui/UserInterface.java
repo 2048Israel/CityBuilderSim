@@ -821,7 +821,7 @@ public class UserInterface extends Application {
         // below go over all of it, as they went over the page.
         this.frame = new Frame(this, menuScroller);
         this.stagePane.getChildren().addAll(frame.ground, frame.dim, frame.sheet, frame.zoom, frame.alerts.row, frame.needs.box,
-                frame.goal.box, frame.borrowDock, frame.dock.scroller, frame.console.box, frame.ticket.box);
+                frame.goal.box, frame.borrowDock, frame.dock.scroller, frame.console.box, frame.ticket.box, frame.layersBox);
         // The docked cards scroll where the window leaves them less room than they need (PageDock): it is told the stage it stands in.
         frame.dock.standOn(stagePane);
 
@@ -1089,12 +1089,9 @@ public class UserInterface extends Application {
             }
 
             /*
-             * 1 TO 9 AND 0 PRESS THE FIRST TEN RAIL BUTTONS (UX2), in the city and not while typing - except 0 while
-             * the land office's map head is up, where it is still the map's Fit (MapView).
+             * 1 TO 9 AND 0 PRESS THE FIRST TEN RAIL BUTTONS (UX2), in the city and not while typing.
              */
             if (!typing && frame != null && cityOpen && !isGameMenu(currentScreen) && !e.isShortcutDown() && !e.isAltDown()
-                    && !((e.getCode() == javafx.scene.input.KeyCode.DIGIT0 || e.getCode() == javafx.scene.input.KeyCode.NUMPAD0)
-                        && panKeys != null && panKeys.landTools())
                     && frame.railKey(e.getCode())) {
                 e.consume();
                 return;
@@ -7855,10 +7852,10 @@ public class UserInterface extends Application {
     /** Whether the land office's map is over the window (TR2: Follow opens, closes and moves it as the log says). */
     boolean replayMapOpen() { return landMap() != null; }
 
-    /** The expanded map closed, the office drawn again, as Esc does it; nothing when it is not over the window. */
+    /** The land office closed back to plain ground, as Esc does it; nothing when buying tools are not open. */
     void replayCloseMap() {
         MapView m = landMap();
-        if (m != null) m.collapse(true);
+        if (m != null) frame.showGround();
     }
 
     /** A logged view put on the expanded map, as the camera puts a view (MapView.replayShowView()); nothing when the map is not over the window or is on the other kind of ground. */

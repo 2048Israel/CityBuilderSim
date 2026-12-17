@@ -244,8 +244,8 @@ final class LandScreen {
      * mockup 14) on this screen's host: the one proposal is Policy's, so the tray shows what is staged anywhere, and each tab is its own scope.
      * ------------------------------------------------------------------------------------------ */
 
-    /** The office's two tabs: the ground to buy, and Zoning. */
-    static final String[] TABS = {"Buy ground", "Zoning"};
+    /** The office's two tabs: Buy land and Zoning (LND1-B). */
+    static final String[] TABS = {"Buy land", "Zoning"};
 
     /** ...and their icons: the land, the plot. */
     static final String[] TAB_ICONS = {Icons.LAND, Icons.ZONING};
@@ -555,27 +555,42 @@ final class LandScreen {
         }
     }
 
-    /**
-     * The wide office (UX21 S7b): the head with the pay toggle, the two tabs, and the one page of Buy ground - the panel's, at its own width
-     * (PanelPieces.column()) - with the office's small map at its left, as the hero had it. One page method (buyBody()) draws both forms.
-     */
+    /** Refreshes the Land office panel when the player's map pick or quick picks update (LND1-B). */
+    void syncPick() {
+        if ("showLandMenu".equals(ui.currentScreen) && !zoningTab) showLandMenu();
+    }
+
+    /** Buys the active map pick directly, or unfolds the existing funding path when short of cash or vault (LND1-B). */
+    void pressPanelBuy(List<Integer> ids) {
+        fellShort = null;
+        List<Integer> live = liveFunding(ids);
+        if (live.isEmpty()) {
+            showLandMenu();
+            return;
+        }
+        if (ui.game.landNeedsFunding(live)) {
+            startFunding();
+            showLandFunding(live);
+            return;
+        }
+        if (mapView().pickFields(live) == null) {
+            showLandMenu();
+            return;
+        }
+        buyTheLand(live);
+        mapView().afterPurchase();
+        showLandMenu();
+    }
+
+    /** Wide form of Buy land (LND1-B: no small 600x400 hero map; the main map stays grounded behind the wide sheet). */
     private void drawWideOffice(Next next) {
         VBox page = widePage();
         page.getChildren().add(Kept.scope("head", () -> head(null)));
         page.getChildren().add(Kept.scope("tabs", this::officeTabs));
-        page.getChildren().add(Kept.scope("hero", () -> {
-            ensureMap();
-            map.refresh(side, place);
-            VBox column = PanelPieces.column();
-            column.getChildren().add(Kept.scope("figures", () -> PanelPieces.figures(panelFigures())));
-            column.getChildren().add(Kept.scope("alarm", this::waitsLine));
-            buyBody(column, next);
-            // Kept (KP2): the map is the screen's own, made once; the row holds that same node on every draw.
-            HBox row = Kept.row(HERO_GAP, map.smallNode(), column);
-            row.setAlignment(Pos.TOP_LEFT);
-            row.setMinHeight(HERO_H);
-            return row;
-        }));
+        page.getChildren().add(Kept.scope("room", this::roomHead));
+        VBox column = PanelPieces.column();
+        buyBody(column, next);
+        page.getChildren().add(column);
         ui.setPage(page);
     }
 
@@ -1676,50 +1691,433 @@ final class LandScreen {
     /** The width of a panel row's ground bar, px. */
     static final double PANEL_BAR = 96;
 
-    /** The panel form: PanelPieces' head (the tabs, the four figures, the waiting line) over a body that scrolls. */
+    /** The panel form (LND1-B): tabs and free buildable land over a compact body that drives the main map beside it. */
     private void drawPanelOffice(Next next) {
-        // The map stays on the ground beside the page (Frame.place()); it is told the side and the pick, as the hero tells it, and never moved.
         mapView().refresh(side, place);
-        javafx.scene.layout.GridPane figures = Kept.scope("figures", () -> PanelPieces.figures(panelFigures()));
-        javafx.scene.Node waits = Kept.scope("alarm", this::waitsLine);
         VBox column = PanelPieces.column();
         buyBody(column, next);
         javafx.scene.control.ScrollPane scroller = PanelPieces.body(ui, column);
-        ui.setPage(PanelPieces.page(PanelPieces.head(Kept.scope("tabs", this::officeTabs), figures, waits), scroller));
+        ui.setPage(PanelPieces.page(PanelPieces.head(Kept.scope("tabs", this::officeTabs), Kept.scope("room", this::roomHead)), scroller));
     }
 
-    /** The words over the sides' chips: the cheapest dry ground a km² on each, and what a plot short of the treasury does. */
+    /** The words over the sides' chips (kept for legacy callers). */
     static final String BY_SIDE_HINT = "each side's cheapest dry km² · a plot short of the treasury funds it";
 
+    /** The disclosure label hiding the detailed numbers and chart (LND1-B). */
+    static final String PRICES_AND_NUMBERS = "Prices and every number";
+
     /**
-     * THE PAGE of Buy ground, both forms' (UX21 S7b, mockup 13): in the column of the panel, which the wide form draws at its own width beside the map.
-     * Top to bottom: the receipt and the pay toggle, the best buy as a card of its own with its Buy, THE BEST OFFERS (the stepper, the button and
-     * the ground they add as a bar), the four sides as chips with the chosen side's plots as rows under them, cheapest first, the best in green,
-     * a plot short of the money unfolding its funding in its row; the map door, then what the ground is worth, the ore and oil, the landmasses and
-     * the details. The funding and a buy that fell short are this page's (they were two pages), a row's or - for several plots - the best offers'.
+     * Top room-left summary (LND1-B): buildable dry land free in km²/m², percentage of owned dry land built,
+     * and whether any sector waits for land — no figures measured in houses.
+     */
+    private VBox roomHead() {
+        LandManager land = ui.game.getLandManager();
+        double free = land.getAvailableSqFt();
+        double owned = land.getLinkedOwnedSqFt();
+        CityNeeds.Need ground = CityNeeds.ground(ui.game, SummaryScreen.WORDS);
+        String tone = BuildScreen.verdict(ground.verdictLevel());
+
+        Label cap = Kept.label("BUILDABLE LAND FREE");
+        cap.setStyle(Palette.Fonts.sansSemiBold() + " -fx-font-size: 10px; -fx-text-fill: " + Palette.TEXT_MUTED + ";");
+
+        Label fig = Kept.label(LandManager.areaWords(free));
+        fig.setStyle(Palette.figure(22, tone));
+        fig.setMinWidth(Region.USE_PREF_SIZE);
+
+        Label built = Kept.label(String.format("%.1f%% of %s dry land built",
+                land.getUtilisation() * 100, LandManager.areaWords(owned)));
+        built.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        built.setMinWidth(0);
+        built.setWrapText(true);
+
+        HBox row = Kept.row(10, fig, built);
+        row.setAlignment(Pos.BASELINE_LEFT);
+
+        String alarm = alarmWords();
+        Label status = PanelPieces.sentence(alarm != null ? alarm : "No sector waiting for land.",
+                alarm != null ? waitingTone() : Palette.TEXT_LABEL);
+
+        VBox box = Kept.column(3, cap, row, status);
+        if (land.getUnlinkedFreeSqFt() > 0) {
+            box.getChildren().add(Kept.scope("unlinked room", () -> PanelPieces.note(
+                    "Plus " + LandManager.areaWords(land.getUnlinkedFreeSqFt()) + " free on unlinked islands (needs a port).",
+                    Palette.WARN)));
+        }
+        return box;
+    }
+
+    /**
+     * THE PAGE of Buy land (LND1-B): receipt (if bought), Pick it for me (3 compact dry patches),
+     * Or pick it yourself, Your pick (size, free land after, deposits, cash/vault after, Cash|Vault switch, Buy),
+     * inline funding/fell-short path (kept for BRW1), and Prices and every number fold.
      */
     private void buyBody(VBox column, Next next) {
         List<javafx.scene.Node> kids = column.getChildren();
         String receipt = ui.game.getLastLandReceipt();
         if (receipt != null && !receipt.isEmpty()) kids.add(Kept.scope("receipt", () -> receiptLine(receipt)));
-        kids.add(Kept.scope("pay", this::panelPay));
-        boolean turned = pricesTurned();
-        LandParcel best = officeBest();
-        OnShow shown = onShow(side, best);
-        Row bestRow = shown.best();
-        if (bestRow != null) kids.add(Kept.scope("best card", () -> bestCard(bestRow, turned)));
-        kids.add(Kept.scope("best", () -> bestOffers(next)));
-        kids.add(Kept.scope("sides head", () -> PanelPieces.heading("BY SIDE", null, BY_SIDE_HINT)));
-        kids.add(Kept.scope("sides", this::panelSides));
-        kids.add(Kept.scope("offers", () -> panelOffers(shown.side(), turned)));
-        kids.add(Kept.scope("map door", this::mapDoor));
-        kids.add(Kept.scope("strip", () -> PanelPieces.figures(panelStrip())));
-        kids.add(Kept.scope("worth", this::panelWorth));
-        Kept.scope("landmasses", () -> {
-            VBox landmasses = panelLandmasses();
-            if (landmasses != null) kids.add(landmasses);
+        kids.add(Kept.scope("quick picks", this::quickPickSection));
+        kids.add(Kept.scope("pick hint", this::pickYourselfSection));
+        kids.add(Kept.scope("your pick", this::yourPickCard));
+        if (fundingIds != null) {
+            mapView().rowTypes(listedParcels(fundingIds));
+            kids.add(Kept.scope("funding", () -> fundingBlock(fundingIds)));
+        }
+        if (fellShort != null) kids.add(Kept.scope("short", () -> fellShortCard(fellShort)));
+        kids.add(Kept.scope("numbers", this::numbersSection));
+    }
+
+    /** "Pick it for me": up to three compact dry-land quick picks scaled to the city's owned dry land (LND1-B). */
+    private VBox quickPickSection() {
+        Label title = Kept.label("Pick it for me");
+        title.setStyle(Palette.strong(Palette.SIZE_HEADING, Palette.TEXT_HEAD));
+        Label sub = PanelPieces.note("Cheapest dry land joined to the city, as a compact patch.", Palette.TEXT_MUTED);
+        VBox box = Kept.column(4, title, sub);
+
+        MapView mv = mapView();
+        List<LandQuickPicks.Pick> picks = mv.quickPicks();
+        if (picks == null) {
+            box.getChildren().add(Kept.scope("loading", () -> PanelPieces.nothing("Finding dry land around the city…")));
+            return box;
+        }
+        if (picks.isEmpty()) {
+            box.getChildren().add(Kept.scope("none", () -> PanelPieces.nothing("No dry land borders the city. Pick on the map if you want water.")));
+            return box;
+        }
+        java.util.Set<Long> active = mv.pickedBlocks();
+        javafx.scene.layout.GridPane grid = Pieces.equalColumns(picks.size(), 8);
+        VBox.setMargin(grid, new javafx.geometry.Insets(3, 0, 0, 0));
+        for (int i = 0; i < picks.size(); i++) {
+            LandQuickPicks.Pick p = picks.get(i);
+            boolean lit = !active.isEmpty() && active.equals(java.util.Set.copyOf(p.blocks()));
+            grid.add(Kept.scope("qp-" + i, () -> quickPickButton(p, lit)), i, 0);
+        }
+        box.getChildren().add(grid);
+        return box;
+    }
+
+    private VBox quickPickButton(LandQuickPicks.Pick p, boolean lit) {
+        Label area = Kept.label("+" + LandManager.areaWords(p.drySqFt()));
+        area.setStyle(Palette.figure(Palette.SIZE_HEADING, lit ? Palette.TEXT : Palette.TEXT_HEAD));
+        area.setMinWidth(0);
+
+        Label price = Kept.label(inToggle(p.usd()));
+        price.setStyle(Palette.figureRegular(Palette.SIZE_LABEL, lit ? Palette.TEXT_BODY : Palette.TEXT_LABEL));
+        price.setMinWidth(0);
+
+        VBox btn = Kept.column(2, area, price);
+        btn.setAlignment(Pos.CENTER_LEFT);
+        btn.setMaxWidth(Double.MAX_VALUE);
+        String base = "-fx-padding: 8 10 8 10; -fx-background-radius: 8; -fx-border-radius: 8; -fx-cursor: hand; -fx-border-width: "
+                + (lit ? "1.5" : "1") + ";";
+        String rest = base + " -fx-background-color: " + (lit ? Palette.BUILDING + "22" : Palette.RAISED)
+                + "; -fx-border-color: " + (lit ? Palette.BUILDING : Palette.EDGE) + ";";
+        String over = base + " -fx-background-color: " + (lit ? Palette.BUILDING + "2e" : Palette.PINNED)
+                + "; -fx-border-color: " + (lit ? Palette.BUILDING : Palette.TEXT_LABEL) + ";";
+        btn.setStyle(btn.isHover() ? over : rest);
+        Kept.give(btn.onMouseEnteredProperty(), e -> btn.setStyle(over));
+        Kept.give(btn.onMouseExitedProperty(), e -> btn.setStyle(rest));
+        Kept.give(btn.onMouseClickedProperty(), e -> {
+            fundingIds = null;
+            fellShort = null;
+            mapView().applyQuickPick(p);
+            e.consume();
         });
-        kids.add(Kept.scope("details", this::panelDetails));
+        int n = p.blockCount();
+        String tip = n + (n == 1 ? " square" : " squares") + " · " + LandManager.areaWords(p.drySqFt()) + " dry"
+                + (p.freshKm2() + p.seaKm2() > 1e-6 ? " (" + LandManager.areaWords(LandManager.sqFt(p.km2())) + " total)" : "")
+                + "\n" + money(p.localPrice(ui.game.getForeignAccounts().getRate())) + " (" + usd(mr().shownUsd(p.usd())) + ")"
+                + "\nClick to lay on the map, then adjust or buy.";
+        Kept.tip(btn, tip, 350);
+        return btn;
+    }
+
+    /** "Or pick it yourself": concise map-interaction prompt plus any drop note when blocks fell off. */
+    private VBox pickYourselfSection() {
+        Label title = Kept.label("Or pick it yourself");
+        title.setStyle(Palette.strong(Palette.SIZE_HEADING, Palette.TEXT_HEAD));
+        Label sub = PanelPieces.note("Hover a square on the map to see its price. Click to add or drop, drag to pick several.", Palette.TEXT_MUTED);
+        VBox box = Kept.column(2, title, sub);
+        String drop = mapView().pickDropNote();
+        if (drop != null && !drop.isEmpty()) {
+            box.getChildren().add(Kept.scope("drop", () -> PanelPieces.note(drop, Palette.WARN)));
+        }
+        return box;
+    }
+
+    /** "Your pick": live summary of the active map selection, Cash|Vault switch, and Buy button (LND1-B). */
+    private VBox yourPickCard() {
+        MapView mv = mapView();
+        boolean hasPick = mv.hasPick();
+        boolean pricing = mv.pickPricing();
+        List<Integer> ids = mv.pickIds();
+
+        Label head = Kept.label("Your pick");
+        head.setStyle(Palette.strong(Palette.SIZE_HEADING, Palette.TEXT_HEAD));
+        Region gap = Kept.region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        HBox top = Kept.row(6, head, gap);
+        top.setAlignment(Pos.CENTER_LEFT);
+        if (hasPick) {
+            Label clear = Kept.scope("clear", () -> {
+                Label c = Kept.label("Clear");
+                c.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_LABEL) + " -fx-cursor: hand;");
+                Kept.give(c.onMouseEnteredProperty(), e -> c.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT) + " -fx-underline: true; -fx-cursor: hand;"));
+                Kept.give(c.onMouseExitedProperty(), e -> c.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_LABEL) + " -fx-cursor: hand;"));
+                Kept.give(c.onMouseClickedProperty(), e -> {
+                    fundingIds = null;
+                    fellShort = null;
+                    mv.clearPick();
+                    e.consume();
+                });
+                return c;
+            });
+            top.getChildren().add(clear);
+        }
+
+        VBox card = Kept.column(7, top);
+        card.setMaxWidth(Double.MAX_VALUE);
+        card.setStyle("-fx-padding: 10 12 10 12; -fx-background-color: " + Palette.RAISED
+                + "; -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-width: 1; -fx-border-color: "
+                + (hasPick ? Palette.BUILDING + "99" : Palette.EDGE) + ";");
+
+        if (!hasPick) {
+            card.getChildren().add(Kept.scope("empty", () -> PanelPieces.note(
+                    "Nothing picked yet. Choose a quick pick above or click and drag along the city's edge.", Palette.TEXT_MUTED)));
+            card.getChildren().add(Kept.scope("pay row", this::payWithRow));
+            return card;
+        }
+        if (pricing) {
+            card.getChildren().add(Kept.scope("pricing", () -> PanelPieces.note("Pricing your pick…", Palette.TEXT_MUTED)));
+            card.getChildren().add(Kept.scope("pay row", this::payWithRow));
+            return card;
+        }
+        if (ids.isEmpty()) {
+            card.getChildren().add(Kept.scope("empty", () -> PanelPieces.note("Nothing picked yet.", Palette.TEXT_MUTED)));
+            card.getChildren().add(Kept.scope("pay row", this::payWithRow));
+            return card;
+        }
+
+        Game g = ui.game;
+        LandMap.Card c = LandMap.card(g, ids);
+        LandReads.Offers fields = mv.pickFields(ids);
+        List<LandParcel> parcels = listedParcels(ids);
+
+        double addedRoom = 0;
+        boolean unlinkedPick = false;
+        for (LandParcel p : parcels) {
+            addedRoom += LandmassView.roomSqFt(p);
+            unlinkedPick |= p.getUnlinkedDryKm2() > 0;
+        }
+        double afterFree = g.getLandManager().getAvailableSqFt() + addedRoom;
+
+        card.getChildren().add(Kept.scope("size", () -> pickRow("Size", pickSizeWords(c), Palette.TEXT_HEAD)));
+        String roomVal = addedRoom > 1e-3
+                ? LandManager.areaWords(afterFree) + " (+" + LandManager.areaWords(addedRoom) + ")"
+                : LandManager.areaWords(afterFree) + " (no buildable land added)";
+        String roomTone = addedRoom > 1e-3 ? Palette.GOOD : Palette.TEXT_LABEL;
+        card.getChildren().add(Kept.scope("room", () -> pickRow("Free land after", roomVal, roomTone)));
+
+        if (unlinkedPick) {
+            String islandNote = LandmassView.picksLine(parcels, g.getLandManager().getLandmasses());
+            if (!islandNote.isEmpty()) {
+                card.getChildren().add(Kept.scope("island", () -> PanelPieces.note(islandNote, Palette.WARN)));
+            }
+        }
+
+        List<DepositWords> deps = depositWords(r -> c.sites()[r.ordinal()], r -> c.amounts()[r.ordinal()],
+                fields == null ? null : fields.types()::get);
+        if (!deps.isEmpty()) {
+            card.getChildren().add(Kept.scope("deposits", () -> {
+                List<String> parts = new ArrayList<>();
+                StringBuilder tip = new StringBuilder();
+                for (DepositWords d : deps) {
+                    parts.add(d.words());
+                    if (!tip.isEmpty()) tip.append("\n");
+                    tip.append(d.tip());
+                }
+                HBox r = pickRow("Deposits", String.join(" · ", parts), Palette.ORE);
+                Kept.tip(r, tip.toString(), 300);
+                return r;
+            }));
+        }
+
+        String balLabel = c.funding() ? "Short by" : (c.vault() ? "Vault after" : "Cash after");
+        String balVal = c.funding() ? formatToggleMoney(c.vault(), c.gap()) : formatToggleMoney(c.vault(), c.after());
+        card.getChildren().add(Kept.scope("balance", () -> pickRow(balLabel, balVal,
+                c.funding() ? Palette.WARN : Palette.TEXT_HEAD)));
+        card.getChildren().add(Kept.scope("pay row", this::payWithRow));
+
+        String priceStr = inToggle(c.usd());
+        List<Integer> buyIds = List.copyOf(ids);
+        Pieces.Press press;
+        Runnable action;
+        boolean disabled = false;
+        if (c.funding()) {
+            press = new Pieces.Press(Pieces.Look.CHOOSE, "Buy for " + priceStr + " on credit", "choose a loan below · Enter");
+            action = () -> pressPanelBuy(buyIds);
+        } else if (fields == null) {
+            press = new Pieces.Press(Pieces.Look.HELD, "Reading ground…", "one moment");
+            action = null;
+            disabled = true;
+        } else {
+            press = new Pieces.Press(Pieces.Look.GO, "Buy for " + priceStr, "Enter");
+            action = () -> pressPanelBuy(buyIds);
+        }
+        Pieces.ActionButton buy = Kept.scope("buy", () -> {
+            Pieces.ActionButton b = actionButton(Icons.LAND, Palette.BUILDING, ACTION_INLINE, press, action);
+            b.setMaxWidth(Double.MAX_VALUE);
+            return b;
+        });
+        Kept.give(buy.disableProperty(), disabled);
+        card.getChildren().add(buy);
+        return card;
+    }
+
+    private static HBox pickRow(String label, String value, String tone) {
+        Label l = Kept.label(label);
+        l.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        l.setMinWidth(Region.USE_PREF_SIZE);
+        Region gap = Kept.region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        Label v = Kept.label(value);
+        v.setStyle(Palette.figure(Palette.SIZE_BODY, tone));
+        v.setWrapText(true);
+        v.setTextAlignment(javafx.scene.text.TextAlignment.RIGHT);
+        HBox row = Kept.row(8, l, gap, v);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    private static String pickSizeWords(LandMap.Card c) {
+        String whole = LandManager.areaWords(LandManager.sqFt(c.km2()));
+        double water = c.freshKm2() + c.seaKm2();
+        if (c.dryKm2() > 1e-6 && water <= 1e-6) return whole + ", all dry";
+        if (c.dryKm2() <= 1e-6) return whole + (c.seaKm2() > c.freshKm2() ? ", all sea" : ", all water");
+        double totalSqFt = LandManager.sqFt(c.km2());
+        return whole + " (" + LandManager.partFigure(LandManager.sqFt(c.dryKm2()), totalSqFt) + " dry, "
+                + LandManager.partFigure(LandManager.sqFt(water), totalSqFt) + " water)";
+    }
+
+    private String formatToggleMoney(boolean vault, double amount) {
+        return vault ? usd(mr().shownUsd(amount)) : money(amount);
+    }
+
+    /** Compact Cash | Vault switch row inside Your pick (matching mockup.png). */
+    private HBox payWithRow() {
+        Label lbl = Kept.label("Pay with");
+        lbl.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        Region gap = Kept.region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+
+        boolean vault = ui.game.isLandPaidFromVault();
+        String caption = payCaption()[1];
+        Label cash = paySegment("Cash", !vault, PAY_TIPS[0] + "\n" + caption, () -> {
+            if (ui.game.isLandPaidFromVault()) {
+                ui.game.setLandPaidFromVault(false);
+                mapView().paidOtherwise();
+                showLandMenu();
+            }
+        });
+        Label vlt = paySegment("Vault", vault, PAY_TIPS[1] + "\n" + caption, () -> {
+            if (!ui.game.isLandPaidFromVault()) {
+                ui.game.setLandPaidFromVault(true);
+                mapView().paidOtherwise();
+                showLandMenu();
+            }
+        });
+        HBox seg = Kept.row(2, cash, vlt);
+        seg.setStyle("-fx-background-color: " + Palette.STAGE + "; -fx-background-radius: 6; -fx-border-color: "
+                + Palette.EDGE + "; -fx-border-radius: 6; -fx-border-width: 1; -fx-padding: 2;");
+        HBox row = Kept.row(8, lbl, gap, seg);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    private static Label paySegment(String text, boolean lit, String tip, Runnable go) {
+        Label l = Kept.label(text);
+        l.setStyle("-fx-padding: 3 10 3 10; -fx-background-radius: 4; -fx-cursor: hand; "
+                + "-fx-background-color: " + (lit ? Palette.CONTROL : "transparent") + "; "
+                + (lit ? Palette.strong(Palette.SIZE_LABEL, Palette.TEXT) : Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
+        Kept.give(l.onMouseClickedProperty(), e -> { go.run(); e.consume(); });
+        Kept.tip(l, tip, 300);
+        return l;
+    }
+
+    private List<LandParcel> listedParcels(List<Integer> ids) {
+        LandMarket market = ui.game.getLandManager().getMarket();
+        List<LandParcel> out = new ArrayList<>(ids.size());
+        for (int id : ids) {
+            LandParcel p = market.find(id);
+            if (p != null) out.add(p);
+        }
+        return out;
+    }
+
+    /**
+     * "Prices and every number ▸ / ▾" (LND1-B): unfolds everything the old panel showed — city area, world price,
+     * crowding, margin, on-top-of-build, ore & oil, waiting sectors, landmasses, and the world price history chart.
+     */
+    private VBox numbersSection() {
+        Label toggle = Kept.label(PRICES_AND_NUMBERS + " " + (detailsOpen ? Statement.OPENED : Statement.CLOSED));
+        toggle.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.ACCENT) + " -fx-cursor: hand; -fx-padding: 4 0 2 0;");
+        Kept.give(toggle.onMouseClickedProperty(), e -> {
+            detailsOpen = !detailsOpen;
+            showLandMenu();
+            e.consume();
+        });
+        VBox box = Kept.column(8, toggle);
+        if (!detailsOpen) return box;
+
+        Kept.scope("numbers open", () -> {
+            box.getChildren().add(Kept.scope("city figs", () -> PanelPieces.figures(numbersFigures())));
+            String[] caption = payCaption();
+            box.getChildren().add(Kept.scope("pay cap", () -> infoLine(caption[0], caption[1], false,
+                    Palette.SIZE_LABEL, Palette.TEXT_MUTED, PanelPieces.WIDE)));
+            List<String> lines = new ArrayList<>(reliefLines());
+            lines.addAll(officeLines());
+            if (!lines.isEmpty()) {
+                box.getChildren().add(Kept.scope("relief", () -> {
+                    VBox rl = Kept.column(2);
+                    for (String line : lines) rl.getChildren().add(groundLine(line, Palette.TEXT_MUTED));
+                    return rl;
+                }));
+            }
+            List<String> unlinked = LandmassView.unlinkedLines(ui.game.getLandManager());
+            if (!unlinked.isEmpty()) {
+                box.getChildren().add(Kept.scope("unlinked", () -> {
+                    VBox ul = Kept.column(2);
+                    for (String line : unlinked) ul.getChildren().add(groundLine(line, Palette.WARN));
+                    return ul;
+                }));
+            }
+            box.getChildren().add(Kept.scope("strip", () -> PanelPieces.figures(panelStrip())));
+            box.getChildren().add(Kept.scope("worth", this::panelWorth));
+            VBox landmasses = panelLandmasses();
+            if (landmasses != null) box.getChildren().add(Kept.scope("landmasses", () -> landmasses));
+            HistorySave h = ui.game.getHistorySave();
+            VBox[] chart = new VBox[1];
+            StatementView.in(StatementView.PANEL_TABLE, () -> chart[0] = trendChart(h.getMonth(),
+                    new String[] { "The world's price of ground" },
+                    new double[][] { shownUsdSeries(h.aligned("landPrice")) },
+                    new String[] { Palette.BUILDING },
+                    v -> dollars(v) + "/m²"));
+            box.getChildren().add(Kept.scope("price chart", () -> ServicesScreen.card(
+                    PanelPieces.heading("THE WORLD'S PRICE OF GROUND", DETAILS_INFO, null), chart[0],
+                    PanelPieces.note(spentLine(), Palette.TEXT_BODY))));
+        });
+        return box;
+    }
+
+    /** City area and treasury/vault summary inside "Prices and every number". */
+    private List<PanelPieces.Figure> numbersFigures() {
+        Game g = ui.game;
+        ForeignAccounts fx = g.getForeignAccounts();
+        PanelPieces.Figure pays = g.isLandPaidFromVault()
+                ? PanelPieces.Figure.of("VAULT", usd(mr().shownUsd(fx.getReservesUsd())), Palette.TEXT_HEAD, "pays, " + money(fx.getReserves()) + " at today's rate")
+                : PanelPieces.Figure.of("TREASURY", money(g.getCash()), Palette.TEXT_HEAD, "pays, converted at today's rate");
+        return List.of(
+                PanelPieces.Figure.of("CITY", cityKm2(), Palette.TEXT_HEAD, cityParts()).to(worldLine(), null),
+                pays);
     }
 
     /**
@@ -1834,11 +2232,8 @@ final class LandScreen {
         PanelPieces.Figure pays = g.isLandPaidFromVault()
                 ? PanelPieces.Figure.of("VAULT", usd(mr().shownUsd(fx.getReservesUsd())), Palette.TEXT_HEAD, "pays, " + money(fx.getReserves()) + " at today's rate")
                 : PanelPieces.Figure.of("TREASURY", money(g.getCash()), Palette.TEXT_HEAD, "pays, converted at today's rate");
-        // UX21 S7b (mockup 13): the ground free first, with the houses it has room for; then the city, the cheapest dry ground and what pays.
-        String room = room(g.getLandManager().getAvailableSqFt());
-        // The room is the note (a tile's 10 px note is two lines at most); how much of the ground is built on is the tile's hover.
-        PanelPieces.Figure freeTile = PanelPieces.Figure.of("GROUND FREE", free.value(), free.tone(), room.isEmpty() ? free.note() : room);
-        if (!room.isEmpty()) freeTile = freeTile.to(free.note(), null);
+        // LND1-B: buildable dry land free and % built, no house comparison.
+        PanelPieces.Figure freeTile = PanelPieces.Figure.of("GROUND FREE", free.value(), free.tone(), free.note());
         return List.of(
                 freeTile,
                 PanelPieces.Figure.of("CITY", cityKm2(), Palette.TEXT_HEAD, cityParts()).to(worldLine(), null),
@@ -2924,10 +3319,6 @@ final class LandScreen {
             return;
         }
         stageFunding(live);
-        if (map != null && map.landTools()) {
-            map.plainGround();
-            ui.frame.place();
-        }
         showLandMenu();
     }
 
@@ -3182,6 +3573,7 @@ final class LandScreen {
 
     /** The drawing of buyOnTheLoan() (UX16): the office when every plot was bought, the red card for what was not. */
     private void drawAfterBuying(List<Integer> ids, String paper, int bought) {
+        if (bought > 0 && map != null) map.afterPurchase();
         if (bought >= ids.size()) {
             // Bought, the funding folds: the plots are off the shelf, and on the overdraft the cash is under nothing (landNeedsFunding() would still say the gap of what is gone).
             fundingIds = null;

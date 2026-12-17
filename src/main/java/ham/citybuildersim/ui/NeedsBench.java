@@ -120,8 +120,13 @@ public final class NeedsBench {
         });
     }
 
-    /** The land office's "Select every offer", pressed: how many offers its card then holds. */
-    public void pickEvery() throws Exception { f.act(() -> map().selectAll()); }
+    /** Lays the first quick pick onto the map, as pressing a "Pick it for me" button does (LND1-B). */
+    public void pickEvery() throws Exception {
+        f.act(() -> {
+            java.util.List<LandQuickPicks.Pick> qps = map().quickPicks();
+            if (qps != null && !qps.isEmpty()) map().applyQuickPick(qps.get(0));
+        });
+    }
 
     /** A circle clicked as the mouse does. */
     public void click(CityNeeds.Circle c) throws Exception { f.act(() -> FrameBench.click(f.ui.frame.needs.rows.get(c))); }

@@ -1344,8 +1344,8 @@ final class BottomConsole {
             }
         })));
         if (all) {
-            list.getChildren().add(Kept.scope("Land", () -> button(Icons.ZONING, "Land and zoning", null, Look.PLAIN, "The land office's map and zones",
-                    () -> ui.landScreen.mapView().expand())));
+            list.getChildren().add(Kept.scope("Land", () -> button(Icons.ZONING, "Land and zoning", null, Look.PLAIN, "The land office and zones",
+                    () -> { escape(); ui.landScreen.mapView().expand(); })));
             list.getChildren().add(Kept.scope("Districts", () -> button(Icons.MAP, "Districts", null, Look.PLAIN, "The city's districts on its ground",
                     () -> frame.cards.light(() -> MapBuildings.of(ui.game, "console-districts", "Districts", t -> true), "Map lenses", () -> open("lenses")))));
             readBuilds();
