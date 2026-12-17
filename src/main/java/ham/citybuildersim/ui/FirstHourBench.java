@@ -64,6 +64,7 @@ public final class FirstHourBench {
     public FirstHourBench(Game g, boolean launched, double width, double height) throws Exception {
         FollowBench.fx(() -> {
             ui = new UserInterface(g, launched);
+            ui.exitSeam = code -> exits.incrementAndGet();   // (SVS1 REV #11) a bench's window never ends the JVM: its exits are counted
             stage = new Stage();
             stage.initStyle(StageStyle.UNDECORATED);
             stage.setOpacity(0);
@@ -2026,6 +2027,58 @@ public final class FirstHourBench {
             Button b = onCard(words);
             if (b == null) throw new IllegalStateException("no card button \"" + words + "\" on show");
             b.fire();
+        });
+    }
+
+    /** (SVS1 REV #11, #15) How many exits the window asked for: its exit seam counts them here, and the JVM goes on. */
+    public int exits() { return exits.get(); }
+
+    private final java.util.concurrent.atomic.AtomicInteger exits = new java.util.concurrent.atomic.AtomicInteger();
+
+    /** The card's headline (its first label), or null with no card up. */
+    public String cardHeadline() throws Exception {
+        return read(() -> {
+            Node card = ui.replayDialog();
+            if (card == null) return null;
+            String[] first = new String[1];
+            walk(card, n -> { if (first[0] == null && n instanceof javafx.scene.control.Label l) first[0] = l.getText(); });
+            return first[0];
+        });
+    }
+
+    /**
+     * (SVS1 REV #11, #15) Quit pressed as a player presses it - Quit's question up, then its Quit - and whether the window's thread
+     * came back within {@code ms}: it never waits for the writer. A window that does wait keeps its thread until the writer goes on.
+     */
+    public boolean quitReturnsWithin(long ms) throws Exception {
+        java.util.concurrent.FutureTask<Void> t = new java.util.concurrent.FutureTask<>(() -> {
+            ui.replayQuit();
+            Button quit = onCard("Quit");
+            if (quit == null) throw new IllegalStateException("Quit's question has no Quit");
+            quit.fire();
+            return null;
+        });
+        Platform.runLater(t);
+        try { t.get(ms, java.util.concurrent.TimeUnit.MILLISECONDS); }
+        catch (java.util.concurrent.TimeoutException waited) { return false; }
+        settle();
+        return true;
+    }
+
+    /** (SVS1 REV #15) The window's close asked for as the title bar's close asks it: a close request through the stage's own handler. */
+    public void requestClose() throws Exception {
+        act(() -> stage.fireEvent(new javafx.stage.WindowEvent(stage, javafx.stage.WindowEvent.WINDOW_CLOSE_REQUEST)));
+    }
+
+    /** Whether the window is still up. */
+    public boolean windowShowing() throws Exception { return read(() -> stage.isShowing()); }
+
+    /** (SVS1 REV #17) A numbered Save handed to the writer as the Save page's button hands it (UserInterface.saveInBackground). */
+    public void saveToSlot(int slot) throws Exception {
+        act(() -> {
+            java.lang.reflect.Method m = UserInterface.class.getDeclaredMethod("saveInBackground", int.class, String.class);
+            m.setAccessible(true);
+            m.invoke(ui, slot, null);
         });
     }
 

@@ -4150,9 +4150,43 @@ public class UserInterface extends Application {
 
     private void loadSlot(int slot) {
         // (SVS1) Another city than the autosave asks first when the autosave is the only copy of the city in play or the last (see beforeAnotherCity);
-        // the autosave itself - Continue's - never asks.
-        if (slot == GameFiles.AUTOSAVE_SLOT) loadSlotNow(slot);
-        else beforeAnotherCity(() -> loadSlotNow(slot));
+        // the autosave itself - Continue's on a cold start - never asks.
+        if (slot != GameFiles.AUTOSAVE_SLOT) beforeAnotherCity(() -> loadSlotNow(slot));
+        // (SVS1 REV #1) The autosave loaded over a city in play replaces that city, and cannot autosave it first (that would write over
+        // what is being loaded): it asks. A replay's throwaway copy is no city of the player's.
+        else if (cityOpen && !replayOn()) autosaveOverCity();
+        else loadSlotNow(slot);
+    }
+
+    /** (SVS1 REV #1) Load's autosave with a city open: save the city to a numbered slot first, load without saving, or cancel. */
+    private void autosaveOverCity() {
+        String name = game.getCityName();
+        int free = game.getGameFiles().firstEmptySlot();
+        String text = "Loading the autosave replaces " + name + ", and the game cannot autosave it first: that would write over the autosave being loaded."
+                + (free > 0 ? "" : " All ten slots are in use: to keep it, cancel and save it over a slot you no longer need.");
+        List<Button> buttons = new ArrayList<>();
+        if (free > 0) buttons.add(cardButton("Save " + name + " to " + GameFiles.slotLabel(free) + ", then load", false, () -> saveThenLoad(free)));
+        buttons.add(cardButton("Load without saving", true, () -> loadSlotNow(GameFiles.AUTOSAVE_SLOT)));
+        buttons.add(cardButton("Cancel", false, null));
+        showCard("Load the autosave over " + name + "?", text, buttons.toArray(Button[]::new));
+    }
+
+    /** (SVS1 REV #1) The city in play saved to numbered slot {@code slot}, then the autosave loaded - only once that save landed whole. */
+    private void saveThenLoad(int slot) {
+        Game city = game;
+        int ticket = ++savesWaited;
+        city.saveInBackground(slot, null, whenReported(saved -> {
+            if (!stillAsked(ticket)) return;   // cancelled: the save stands, nothing is loaded
+            closeQuitDialog();
+            if (saved.whole()) {
+                loadSlotNow(GameFiles.AUTOSAVE_SLOT);
+                return;
+            }
+            showCard(GameFiles.slotLabel(slot) + " could not be saved.", saved.message(),
+                    cardButton("Cancel", false, null),
+                    cardButton("Load without saving", true, () -> loadSlotNow(GameFiles.AUTOSAVE_SLOT)));
+        }));
+        showSaving(city.getCityName(), false);
     }
 
     private void loadSlotNow(int slot) {
@@ -4362,17 +4396,23 @@ public class UserInterface extends Application {
         savingFile = game.getGameFiles().requestedSaveFile(slot);
         saveLanded = null;
         game.saveInBackground(slot, slotName,
-                result -> javafx.application.Platform.runLater(() -> saveLanded(ticket, result)));
+                whenReported(result -> saveLanded(ticket, slot, result)));   // (SVS1 REV #17) through the one mailbox, in the writer's order
         showSaveResult();
     }
 
     /** The writer's report, on the FX thread: an older Save's is ignored; the page, if it is showing, is filled in place. */
-    private void saveLanded(int ticket, GameFiles.Result result) {
+    private void saveLanded(int ticket, int slot, GameFiles.Result result) {
+        // (SVS1 REV #17) One that failed while an exit waits for the writer (its report comes after this one) is shown by that exit, before it goes.
+        boolean exitShowsIt = !result.whole() && exitWaiting();
+        if (exitShowsIt) {
+            failedSave = result;
+            failedSlot = slot;
+        }
         if (ticket != savesAsked) return;
         saveLanded = result;
         if ("showSaveResult".equals(currentScreen) && saveOutcome != null) {
             fillSaveResult();
-        } else if (!result.whole()) {
+        } else if (!result.whole() && !exitShowsIt) {
             showSaveResult();
         }
     }
@@ -4551,16 +4591,42 @@ public class UserInterface extends Application {
        window and says so, in the card Quit's question is on: Cancel (play on), Try again (the same Quit), or Quit without saving
        - the player's word, never the game's. And a New city or a Load that would replace a city whose only copy is the autosave
        asks first: the next city's autosaves would write over it (DS-SAVE finding 7). The model says when
-       (Game.saveForQuit/saveForClose/saveBeforeAnotherCity return their result, Game.exitAllowed reads it, GameFiles
+       (Game.saveForQuit/saveForClose/saveBeforeAnotherCity report their result, Game.exitAllowed reads it, GameFiles
        .autosaveOnlyCopy names the city); this is only the words and the buttons.
 
        ONE CARD. showCard() is Quit's dialog over a dimmed layer (showQuitDialog) with a headline, a text and buttons of its own,
        in the same quitDialog field, so the clock holds while it is up, Esc closes it, and a card replaces the one that is up
        rather than stacking on it. Every button closes the card first; the focus starts on the first button that costs nothing.
+
+       NEVER WAITING (SVS1 REV #11, #17; 2026-12-17). Quit, the close, a switch and Keep waited for the writer on the window's
+       thread, so a stalled writer froze the window before the player could cancel. Now each hands its save over (the model's
+       callback forms) and puts up "Saving <city>..." with a way out; the save's report comes back on this thread and acts only
+       while that card is still up, so a Cancel (or Esc) leaves the save to carry on and the exit or the switch undone. The
+       writer is first in first out, so a numbered Save handed over before an exit has reported before the exit's report comes:
+       one that failed is shown before the exit goes ahead.
        ===================================================================== */
 
     /** Whether the window's close already autosaved the city it closes with (closeRequested): stop() does not write it a second time. */
     private boolean exitSaveTried;
+
+    /** (SVS1 REV #11) How the game ends after an exit: System.exit in play; FirstHourBench puts its own here, to see an exit without the JVM ending. */
+    java.util.function.IntConsumer exitSeam = System::exit;
+
+    /** (SVS1 REV #11) The "Saving <city>..." card while an exit's, a switch's or a Keep's save is in the writer, or null. */
+    private StackPane savingCard;
+
+    /** (SVS1 REV #11) Whether the saving card that is up waits for an exit's save (Quit's or the close's) rather than a switch's. */
+    private boolean savingForExit;
+
+    /** (SVS1 REV #11) The saves a card has waited for: a report whose number is not the last is an older, cancelled one. */
+    private int savesWaited;
+
+    /** (SVS1 REV #11) The final night picture the waiting exit's save took, until that save reports; null when none is out. */
+    private NightPictures pictureOut;
+
+    /** (SVS1 REV #17) A numbered Save that failed while an exit waited for the writer, and its slot: shown before the exit goes ahead. */
+    private GameFiles.Result failedSave;
+    private int failedSlot;
 
     private static final String COSTLY = "costly";
 
@@ -4621,43 +4687,177 @@ public class UserInterface extends Application {
         }
     }
 
-    /** Quit's action: the autosave, then the exit - and the card of what to do when it did not land, which is all that returns. */
+    /** Quit's action: the autosave handed to the writer, then the exit once it landed - or the card of what to do when it did not. */
     private void quitNow() {
-        Game city = realCity();
-        NightPictures last = lastPicture();   // (GLB1-A) the quit's save takes the final night picture
-        GameFiles.Result failed = city.toggleQuit(() -> closeForExit(last));   // (TR1) the input log is closed just before the exit
-        if (failed != null) {
-            picturesBack(city, last);
-            exitNotSaved(failed);
-        }
+        exitSave(false);
     }
 
-    /** What an exit that could not save says, and the three things the player may do about it. */
-    private void exitNotSaved(GameFiles.Result failed) {
-        showCard("The city could not be saved.", failed.message() + "\n" + "Quitting now loses what was played since the last save.",
-                cardButton("Cancel", false, null),
-                cardButton("Try again", false, this::quitNow),
-                cardButton("Quit without saving", true, () -> {
-                    endPictures();
-                    closeForExit(null);
-                    System.exit(0);
-                }));
-    }
-
-    /** The window's close (the stage's close request): the real city autosaves as Quit saves it, and the window goes only if that landed. */
+    /** The window's close (the stage's close request): the real city autosaves as Quit saves it, and the window goes only once that landed. */
     private void closeRequested(javafx.stage.WindowEvent e) {
         Game city = realCity();
-        if (city == null) return;
-        NightPictures last = lastPicture();   // (GLB1-A) the close's save takes the final night picture, as stop()'s did
-        GameFiles.Result result = city.saveForClose();
-        if (Game.exitAllowed(result)) {
-            exitSaveTried = true;   // the window goes with this save: stop() does not write it a second time
-            exitPicture = last;     // ...and finishes its picture
+        if (city == null) return;   // nothing to save: the window goes
+        e.consume();                // (SVS1 REV #11) always: the window is closed by the code once its save landed
+        if (exitWaiting()) return;  // an exit's save is already in the writer, its card up
+        exitSave(true);
+    }
+
+    /**
+     * (SVS1 REV #11) An exit's autosave handed to the writer, the window never waiting for it: "Saving <city>..." is up until it
+     * reports, with Cancel (play on; the save carries on) and Quit without saving. {@code close} is the window's close, else Quit.
+     */
+    private void exitSave(boolean close) {
+        Game city = realCity();
+        NightPictures last = lastPicture();   // (GLB1-A) the exit's save takes the final night picture, as stop()'s did
+        if (city == null) {   // a replay with no city behind it: nothing to save
+            exitGoesAhead(close, last);
             return;
         }
-        picturesBack(city, last);
-        e.consume();                // refused: the window stays, the city plays on, and a later close saves again
-        exitNotSaved(result);
+        int ticket = ++savesWaited;
+        pictureOut = last;
+        java.util.function.Consumer<GameFiles.Result> told = whenReported(result -> exitSaved(close, ticket, city, last, result));
+        if (close) city.saveForClose(told);
+        else city.saveForQuit(told);
+        showSaving(city.getCityName(), true);
+    }
+
+    /** (SVS1 REV #11, #17) An exit's save reported, on this thread: the exit, the card of a refusal, or a numbered Save's failure first. */
+    private void exitSaved(boolean close, int ticket, Game city, NightPictures last, GameFiles.Result result) {
+        boolean asked = stillAsked(ticket), mine = pictureOut == last;
+        if (mine) pictureOut = null;
+        if (!asked) {   // cancelled: the player plays on; the picture goes back unless a later exit took its own
+            if (mine) picturesBack(city, last);
+            else if (last != null) last.close();
+            return;
+        }
+        closeQuitDialog();
+        if (!Game.exitAllowed(result)) {
+            picturesBack(city, last);
+            exitNotSaved(result, close);
+            return;
+        }
+        if (failedSave != null) {   // (SVS1 REV #17) a numbered Save handed over before the exit failed: the player sees it before the game goes
+            GameFiles.Result failed = failedSave;
+            int slot = failedSlot;
+            failedSave = null;
+            showCard(GameFiles.slotLabel(slot) + " could not be saved.", failed.message() + "\n" + "The autosave has the city as it is now; " + GameFiles.slotLabel(slot) + " was not written.",
+                    cardButton("Cancel", false, () -> picturesBack(city, last)),
+                    cardButton("Quit anyway", true, () -> exitGoesAhead(close, last)));
+            return;
+        }
+        exitGoesAhead(close, last);
+    }
+
+    /** (SVS1 REV #11) The exit's save landed: Quit closes the input log and exits; the close lets stop() finish the picture without saving again. */
+    private void exitGoesAhead(boolean close, NightPictures last) {
+        if (close) {
+            exitSaveTried = true;   // the window goes with this save: stop() does not write it a second time
+            exitPicture = last;     // ...and finishes its picture
+            stage.close();
+            javafx.application.Platform.exit();
+            return;
+        }
+        closeForExit(last);         // (TR1) the input log is closed just before the exit
+        exitSeam.accept(0);
+    }
+
+    /** (SVS1 REV #11) Quit without saving: the pictures end, the input log closes, and the game goes. */
+    private void quitWithoutSaving() {
+        endPictures();
+        closeForExit(null);
+        exitSeam.accept(0);
+    }
+
+    /** What an exit that could not save says, and what the player may do about it: Try again only where a retry can mend it. */
+    private void exitNotSaved(GameFiles.Result failed, boolean close) {
+        List<Button> buttons = new ArrayList<>();
+        buttons.add(cardButton("Cancel", false, null));
+        if (failed.tryAgainHelps) buttons.add(cardButton("Try again", false, () -> exitSave(close)));   // (SVS1 REV #8) never for a refusal no retry mends
+        buttons.add(cardButton("Quit without saving", true, this::quitWithoutSaving));
+        showCard(failed.exitHeadline(), failed.message() + "\n" + "Quitting now loses what was played since the last save.", buttons.toArray(Button[]::new));
+    }
+
+    /** (SVS1 REV #11) The card while a save is in the writer: Cancel plays on (the save carries on); an exit's also has Quit without saving. */
+    private void showSaving(String city, boolean exit) {
+        Button cancel = cardButton("Cancel", false, null);
+        if (exit) showCard("Saving " + city + "…", "The game quits once the save is written. Cancel keeps playing; the save still goes on.",
+                cancel, cardButton("Quit without saving", true, this::quitWithoutSaving));
+        else showCard("Saving " + city + "…", "The next step comes once the save is written. Cancel stays here; the save still goes on.", cancel);
+        savingCard = quitDialog;
+        savingForExit = exit;
+    }
+
+    /** (SVS1 REV #11) Whether the save with this number is the one the saving card still waits for: not cancelled, not replaced. */
+    private boolean stillAsked(int ticket) {
+        boolean up = savingCard != null && quitDialog == savingCard;
+        if (ticket == savesWaited) savingCard = null;
+        return up && ticket == savesWaited;
+    }
+
+    /** (SVS1 REV #17) Whether an exit's save is in the writer, its saving card up. */
+    private boolean exitWaiting() {
+        return savingForExit && savingCard != null && quitDialog == savingCard;
+    }
+
+    /*
+     * THE WRITER'S REPORTS (SVS1 REV #11, #17). A save the window hands the writer reports through one mailbox: the writer's thread
+     * only puts the report in it, and the window takes it on its own thread at the next pulse and runs the step that save waited for.
+     * One mailbox for the player's Saves and the exits' alike keeps the writer's order (first in, first out), so a numbered Save handed
+     * over before an exit is always seen before the exit's report. And the writer's thread never runs the window's next step itself (a
+     * Keep, a load, a save asked again): nothing it does for another caller can lead into them (MoneyReformCheck proves the pinned reads
+     * by every callback the writer may run).
+     */
+
+    /** (SVS1 REV #11) A save's report as the writer posts it: the number of the step it ends, and what the save did. */
+    private record SaveReport(int key, GameFiles.Result result) {}
+
+    /** (SVS1 REV #11) The reports the writer posted and this thread has not taken yet, in the writer's order. */
+    private final java.util.Queue<SaveReport> reports = new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+    /** (SVS1 REV #11) The step each handed-over save runs on its report, by its number: put here on this thread as the save is handed over. */
+    private final java.util.Map<Integer, java.util.function.Consumer<GameFiles.Result>> onReport = new java.util.HashMap<>();
+
+    /** (SVS1 REV #11) The numbers given so far. */
+    private int reportKeys;
+
+    /** (SVS1 REV #11) Takes the reports at each pulse while a save is out, and stops when none is. */
+    private final javafx.animation.AnimationTimer reportTaker = new javafx.animation.AnimationTimer() {
+        @Override public void handle(long now) { takeReports(); }
+    };
+
+    /** (SVS1 REV #11) The writer's callback for a save handed over now: its report goes to the mailbox, and {@code then} runs with it on this thread. */
+    private java.util.function.Consumer<GameFiles.Result> whenReported(java.util.function.Consumer<GameFiles.Result> then) {
+        handedOver = reportTo(reports, keepStep(then));
+        return handedOver;
+    }
+
+    /**
+     * (SVS1 REV #11) The writer's callback whenReported made last, returned read off this field. MoneyReformCheck's proof takes a
+     * callback returned as made for any callback its caller made, and one read off a field for any held in the fields the returning
+     * method reads: so whenReported reads only this and the mailbox, and the steps (onReport, which the writer never runs) are kept
+     * by keepStep, which returns no callback.
+     */
+    private java.util.function.Consumer<GameFiles.Result> handedOver;
+
+    /** (SVS1 REV #11) {@code then} kept to run on this thread when its report comes, and the number it is kept under. */
+    private int keepStep(java.util.function.Consumer<GameFiles.Result> then) {
+        int key = ++reportKeys;
+        onReport.put(key, then);
+        reportTaker.start();
+        return key;
+    }
+
+    /** (SVS1 REV #11) The callback the writer's thread runs: the report put in the mailbox, nothing else. */
+    private static java.util.function.Consumer<GameFiles.Result> reportTo(java.util.Queue<SaveReport> mailbox, int key) {
+        return result -> mailbox.add(new SaveReport(key, result));
+    }
+
+    /** (SVS1 REV #11) The reports posted so far, taken in the writer's order, each running its step. */
+    private void takeReports() {
+        for (SaveReport r = reports.poll(); r != null; r = reports.poll()) {
+            java.util.function.Consumer<GameFiles.Result> then = onReport.remove(r.key());
+            if (then != null) then.accept(r.result());
+        }
+        if (onReport.isEmpty()) reportTaker.stop();
     }
 
     /**
@@ -4666,21 +4866,40 @@ public class UserInterface extends Application {
      * whether to keep it before the next city's autosaves replace it. {@code proceed} runs when the way is clear.
      */
     private void beforeAnotherCity(Runnable proceed) {
-        if (cityOpen && !replayOn()) {
-            GameFiles.Result saved = game.saveBeforeAnotherCity();
-            if (!Game.exitAllowed(saved)) {
-                showCard(game.getCityName() + " could not be saved.", saved.message(),
-                        cardButton("Cancel", false, null),
-                        cardButton("Leave without saving", true, () -> keepTheAutosave(proceed)));
+        if (!cityOpen || replayOn()) {
+            keepTheAutosave(proceed);
+            return;
+        }
+        // (SVS1 REV #11) Handed to the writer, never waited for here: "Saving <city>..." with Cancel until it reports.
+        Game city = game;
+        int ticket = ++savesWaited;
+        city.saveBeforeAnotherCity(whenReported(saved -> {
+            if (!stillAsked(ticket)) return;   // cancelled: the save stands, the switch does not happen
+            closeQuitDialog();
+            if (Game.exitAllowed(saved)) {
+                keepTheAutosave(proceed);
                 return;
             }
-        }
-        keepTheAutosave(proceed);
+            List<Button> buttons = new ArrayList<>();
+            buttons.add(cardButton("Cancel", false, null));
+            if (saved.tryAgainHelps) buttons.add(cardButton("Try again", false, () -> beforeAnotherCity(proceed)));   // (SVS1 REV #8) only where a retry can mend it
+            buttons.add(cardButton("Leave without saving", true, () -> keepTheAutosave(proceed)));
+            showCard(saved.exitHeadline(), saved.message(), buttons.toArray(Button[]::new));
+        }));
+        showSaving(city.getCityName(), false);
     }
 
     /** The autosave's only copy of a city, offered a numbered slot before another city replaces it; {@code proceed} when nothing is in the way. */
     private void keepTheAutosave(Runnable proceed) {
-        SaveHeader only = game.getGameFiles().autosaveOnlyCopy().onlyCopy();
+        GameFiles.AutosaveToKeep toKeep = game.getGameFiles().autosaveOnlyCopy();
+        if (toKeep.unreadable() != null) {   // (SVS1 REV #3) an autosave not read just now may hold a city no slot has: asked, never taken for nothing
+            showCard("The autosave could not be read.", toKeep.unreadable() + " The next city's autosaves will replace whatever it holds.",
+                    cardButton("Cancel", false, null),
+                    cardButton("Try again", false, () -> keepTheAutosave(proceed)),
+                    cardButton("Replace it", true, proceed));
+            return;
+        }
+        SaveHeader only = toKeep.onlyCopy();
         if (only == null) {
             proceed.run();
             return;
@@ -4695,10 +4914,22 @@ public class UserInterface extends Application {
             return;
         }
         Button keep = cardButton("Save it to " + GameFiles.slotLabel(free), false, () -> {
-            GameFiles.Result kept = game.keepAutosaveIn(free, only);
-            if (kept.whole()) proceed.run();
-            else showCard(only.getCityName() + " could not be kept.", kept.message(),
-                    cardButton("Cancel", false, null), cardButton("Replace it", true, proceed));
+            // (SVS1 REV #11) Keep's load and write off this thread; its report acts only while "Saving..." is still up.
+            int ticket = ++savesWaited;
+            game.keepAutosaveIn(free, only, whenReported(kept -> {
+                if (!stillAsked(ticket)) return;
+                closeQuitDialog();
+                if (kept.whole()) {
+                    proceed.run();
+                    return;
+                }
+                // (SVS1 REV #4) A slot no longer empty, the autosave changed or holding another city: the model's words, and a way on.
+                showCard(only.getCityName() + " could not be kept.", kept.message(),
+                        cardButton("Cancel", false, null),
+                        cardButton("Choose again", false, () -> keepTheAutosave(proceed)),
+                        cardButton("Replace it", true, proceed));
+            }));
+            showSaving(only.getCityName(), false);
         });
         showCard("Keep " + only.getCityName() + "?", text, keep, replace, cancel);
     }
@@ -7887,7 +8118,7 @@ public class UserInterface extends Application {
     private void closeForExit(NightPictures last) {
         if (inputRecorder != null) inputRecorder.close();
         if (last == null) return;
-        // toggleQuit waits for its save before System.exit. Only this final job can still have a picture.
+        // The exit comes once its save reported (SVS1 REV #11). Only this final job can still have a picture.
         try { Runtime.getRuntime().addShutdownHook(new Thread(last::finishAtExit, "Last night picture")); }
         catch (IllegalStateException closing) { last.close(); }
     }

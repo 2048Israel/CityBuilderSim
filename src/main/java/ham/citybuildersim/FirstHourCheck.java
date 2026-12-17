@@ -105,6 +105,10 @@ import java.util.Set;
  *      a second button's press to the first's node, the search typed a key at a time, and a node taken out and put back after
  *      its press never given the gesture back (delta 7); a release and a second press in one turn leave the second held; a
  *      press whose consuming layer goes in it is let go at its release, and the window hidden lets a press go (delta 8).
+ *   11. The exit that could not save (SVS1 REV #1, #11, #15, #17), through the window's own handlers: Load's autosave with a city
+ *      open asks first; Quit and the close request with slot 0's write refused show the card and exit nothing (the window's
+ *      exit seam sees none); a failed numbered Save still in the writer at Quit is shown before any exit; and with the writer
+ *      held Quit gives the window back at once, "Saving..." up, its Quit without saving exiting through the seam.
  *   Where cbs.tour.pictures names a folder, section 5 writes a PNG of every card, section 4 one of the offer, and sections 1 to 3
  *   the first five minutes: the founding page as it opens, the opening policies with the defaults button, the advice box at
  *   the founding month and on the played city.
@@ -198,6 +202,7 @@ public class FirstHourCheck {
             labels();
             theFence();
             theFenceReads();
+            theExitThatCannotSave();
         } catch (Throwable t) {
             t.printStackTrace(out);
             out.println("FAIL: " + t);
@@ -2740,6 +2745,7 @@ public class FirstHourCheck {
         if (b.tourUp()) quietly(() -> { b.tourPress(b.offerUp() ? FirstHour.SKIP : FirstHour.SKIP_TOUR); return null; });
         b.menu();
         quietly(() -> { b.press("Main menu"); b.press("New city"); return null; });
+        b.until(CARD_MS, () -> b.cardHas("Replace it"));   // (SVS1 REV #11) the city's autosave is handed to the writer first, "Saving..." up until it lands
         boolean asked = b.cardHas("Replace it") && b.cardHas("Save it to " + GameFiles.slotLabel(1)) && b.cardHas("Cancel");
         check("New city with a founded city open asks first, its autosave the only copy: Save it to Slot 1, Replace it, Cancel", asked);
         if (asked) quietly(() -> { b.pressOnCard("Replace it"); return null; });
@@ -2754,6 +2760,124 @@ public class FirstHourCheck {
             b.press(b.hasButton(FirstHour.DEFAULTS) ? FirstHour.DEFAULTS : AS_IT_STANDS);
             return null;
         });
+    }
+
+    /* ----- 11 ----- */
+
+    /** How long Quit may keep the window's thread, the writer held, before it is taken to be waiting for the writer (ms). */
+    static final long RETURNS_MS = 3_000;
+
+    /** The longest a card that follows a save's report is waited for (ms): a refused write gives up after GameFiles' one-second lock wait. */
+    static final long CARD_MS = 20_000;
+
+    /**
+     * 11 (SVS1 REV #1, #11, #15, #17). The window's own handlers on a founded city, its autosave on disk: Load's autosave with the city
+     * open asks first; Quit and the close request, slot 0's write lock held by another thread (SaveSafetyCheck section 6's fixture), show
+     * the card and exit nothing; a numbered Save that fails while Quit waits for the writer is shown before any exit; and with the writer
+     * held Quit gives the window back at once, "Saving..." up, and its Quit without saving exits through the window's exit seam.
+     */
+    static void theExitThatCannotSave() throws Exception {
+        out.println("--- 11. the exit that could not save: Load, Quit and the close ask, never wait, and exit nothing on a save that failed ---");
+        long started = System.nanoTime();
+        Game g = game("exit");
+        quietly(() -> { g.newGame(Founding.defaults()); g.autosave("first hour"); g.awaitSaves(); return null; });
+        GameFiles files = g.getGameFiles();
+        FirstHourBench b = bench(g, false, WINDOWS[0]);
+        SaveWriter writer = SaveWriter.shared();
+        try {
+            b.openCity();
+            String name = g.getCityName();
+
+            // REV #1: the autosave loaded over the city in play cannot autosave it first, so it asks.
+            quietly(() -> { b.loadSlot(GameFiles.AUTOSAVE_SLOT); return null; });
+            String saveFirst = "Save " + name + " to " + GameFiles.slotLabel(files.firstEmptySlot()) + ", then load";
+            check("Load's autosave with a city open asks first: " + saveFirst + ", Load without saving, Cancel",
+                    b.cardHas(saveFirst) && b.cardHas("Load without saving") && b.cardHas("Cancel"), "card " + b.cardHeadline());
+            cancelCard(b);
+
+            // REV #15: Quit and the close request through the window's handlers, slot 0's write refused.
+            java.util.concurrent.CountDownLatch letGo = holdSlot(files, GameFiles.AUTOSAVE_SLOT);
+            try {
+                int exits = b.exits();
+                quietly(() -> b.quitReturnsWithin(WAIT_MS));
+                boolean carded = b.until(CARD_MS, () -> b.cardHas("Try again"));
+                check("Quit, slot 0's write lock held elsewhere: the card says so, with Cancel, Try again and Quit without saving",
+                        carded && b.cardHas("Cancel") && b.cardHas("Quit without saving"), "card " + b.cardHeadline());
+                check("...and nothing exited (the window's exit seam saw none), the window still up", b.exits() == exits && b.windowShowing(), "exits " + (b.exits() - exits));
+                cancelCard(b);
+                quietly(() -> { b.requestClose(); return null; });
+                carded = b.until(CARD_MS, () -> b.cardHas("Try again"));
+                check("the window's close request, the same lock held: the same card", carded && b.cardHas("Quit without saving"), "card " + b.cardHeadline());
+                check("...and nothing exited, the window still up: the close request was consumed", b.exits() == exits && b.windowShowing(),
+                        "exits " + (b.exits() - exits) + ", showing " + b.windowShowing());
+                cancelCard(b);
+            } finally { letGo.countDown(); }
+
+            // REV #17: a numbered Save still in the writer at Quit, which fails, is shown before the exit.
+            int slot = GameFiles.SLOT_COUNT;
+            letGo = holdSlot(files, slot);
+            writer.hold();
+            try {
+                int exits = b.exits();
+                quietly(() -> { b.saveToSlot(slot); return null; });
+                quietly(() -> b.quitReturnsWithin(WAIT_MS));
+                writer.release();
+                boolean carded = b.until(CARD_MS, () -> b.cardHas("Quit anyway"));
+                check("a numbered Save in the writer at Quit that fails (" + GameFiles.slotLabel(slot) + "'s lock held) is shown first: \""
+                        + GameFiles.slotLabel(slot) + " could not be saved.\", with Cancel and Quit anyway",
+                        carded && (GameFiles.slotLabel(slot) + " could not be saved.").equals(b.cardHeadline()) && b.cardHas("Cancel"), "card " + b.cardHeadline());
+                check("...and nothing exited while it was up", b.exits() == exits, "exits " + (b.exits() - exits));
+                cancelCard(b);
+            } finally {
+                writer.release();
+                letGo.countDown();
+            }
+
+            // REV #11: with the writer held, Quit never waits for it.
+            writer.hold();
+            try {
+                boolean quick = quietly(() -> b.quitReturnsWithin(RETURNS_MS));
+                if (!quick) writer.release();   // a window that waits keeps its thread until the writer goes on
+                String saving = "Saving " + name + "…", head = b.cardHeadline();
+                check("with the writer held, Quit gives the window back within " + RETURNS_MS + " ms, \"" + saving + "\" up with Quit without saving",
+                        quick && saving.equals(head) && b.cardHas("Quit without saving"), "returned " + quick + ", card " + head);
+                int exits = b.exits();
+                if (b.cardHas("Quit without saving")) quietly(() -> { b.pressOnCard("Quit without saving"); return null; });
+                check("...and its Quit without saving exits at once, through the window's exit seam, the writer still held", b.exits() == exits + 1, "exits " + (b.exits() - exits));
+            } finally { writer.release(); }
+        } finally {
+            g.awaitSaves();
+            b.close();
+        }
+        out.printf("    section 11 took %.1f s%n", (System.nanoTime() - started) / 1e9);
+    }
+
+    /** The card up, if any, cancelled. */
+    static void cancelCard(FirstHourBench b) throws Exception {
+        if (b.cardHas("Cancel")) quietly(() -> { b.pressOnCard("Cancel"); return null; });
+    }
+
+    /** Another thread holding numbered slot {@code slot}'s in-JVM write lock (slot 0 the autosave's) until the latch returned is counted down. */
+    static java.util.concurrent.CountDownLatch holdSlot(GameFiles files, int slot) throws Exception {
+        String stem = files.saveFile(slot).getFileName().toString().replaceFirst("\\.json$", "");
+        java.nio.file.Path lockFile = SavePaths.canonical(files.savesDirectory().resolve(stem + ".write.lock"));
+        java.util.concurrent.locks.ReentrantLock mutex = SaveSafetyCheck.writeLocks().computeIfAbsent(lockFile, ignored -> new java.util.concurrent.locks.ReentrantLock());
+        java.util.concurrent.CountDownLatch holding = new java.util.concurrent.CountDownLatch(1), letGo = new java.util.concurrent.CountDownLatch(1);
+        Thread owner = new Thread(() -> {
+            mutex.lock();
+            try {
+                holding.countDown();
+                letGo.await();
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+            } finally {
+                mutex.unlock();
+            }
+        }, "FirstHourCheck-slot-" + slot + "-owner");
+        owner.setDaemon(true);
+        owner.start();
+        check("fixture: another thread holds " + GameFiles.slotLabel(slot) + "'s write lock", holding.await(10, java.util.concurrent.TimeUnit.SECONDS));
+        return letGo;
     }
 
     /* ----- the fixtures ----- */
