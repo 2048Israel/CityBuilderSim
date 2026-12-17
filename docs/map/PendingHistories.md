@@ -1,6 +1,6 @@
 # PendingHistories.java - 219 lines · 20 methods · 1 constants · model
 
-`ham/citybuildersim/PendingHistories.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PendingHistories.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > A native target's temporary full history, bound to the exact city that can publish beside it.
 > WHY: a city-first crash needs its full prefix without creating a permanent origin on ordinary Resume.

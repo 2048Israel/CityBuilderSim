@@ -1,6 +1,6 @@
 # Ladder.java - 538 lines · 38 methods · 6 constants · interface
 
-`ham/citybuildersim/ui/Ladder.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/Ladder.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > One dial, drawn the one way: a "−" worth one step, a slider that snaps to
 > the step, a "+" worth one step, the reading, and a line under them saying

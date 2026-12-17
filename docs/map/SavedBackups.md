@@ -1,6 +1,6 @@
 # SavedBackups.java - 286 lines · 19 methods · 1 constants · model
 
-`ham/citybuildersim/SavedBackups.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SavedBackups.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > One recoverable rolling backup generation for a native target's city, map and history.
 > WHY: independently rotating three backups can manufacture a city/history pair that never existed.

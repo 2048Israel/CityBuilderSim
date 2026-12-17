@@ -1,6 +1,6 @@
 # Investor.java - 49 lines · 7 methods · 0 constants · model
 
-`ham/citybuildersim/Investor.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Investor.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > Whoever is paying for a building.
 > 

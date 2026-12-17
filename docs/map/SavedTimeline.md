@@ -1,6 +1,6 @@
 # SavedTimeline.java - 339 lines · 39 methods · 0 constants · model
 
-`ham/citybuildersim/SavedTimeline.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SavedTimeline.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The proven branch of a founded city, with each ancestor bounded by its earliest intervening fork.
 > WHY: a founding identity alone lets an abandoned future grow back into a rewound city.

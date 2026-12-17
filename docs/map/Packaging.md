@@ -1,6 +1,6 @@
 # Packaging.java - 717 lines · 34 methods · 13 constants · tools
 
-`ham/citybuildersim/tools/Packaging.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/tools/Packaging.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > Build EXE.bat's source archives and its check of the built image (CR1-J): the packaging JDK
 > checked against the pins, the complete corresponding sources fetched once into a cache outside

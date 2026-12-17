@@ -1,6 +1,6 @@
 # SavedPlaces.java - 39 lines · 3 methods · 0 constants · interface
 
-`ham/citybuildersim/ui/SavedPlaces.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/SavedPlaces.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The Earth's saved cities, one pin per city, the latest save first.
 > 
