@@ -3512,6 +3512,12 @@ public class PanelPagesCheck {
                     check("fullest at " + size + ", " + half + ": no name or figure runs past its column, tile or half: each wraps or stacks in its own (REV-HHS1 7)",
                             spills.isEmpty(), spills.size() + " spills: " + first(spills, 4) + "; " + laid);
                     out.println("  [fullest at " + size + ", " + half + ": " + laid + "; " + b.dockBlocks() + "; the boxes of fixed width, the fullest first: " + first(b.dockWidest(), 3) + "]");
+                    // WIN1: -Dcbs.dockPicture=DIR writes each window and half as it stands here, for a before and after (pictures are never committed).
+                    String pictures = System.getProperty("cbs.dockPicture");
+                    if (pictures != null) {
+                        new java.io.File(pictures).mkdirs();
+                        ham.citybuildersim.ui.EdgeBench.picture(b.frame, new java.io.File(pictures, "fullest-" + (int) w[0] + "x" + (int) w[1] + (statement ? "-statement" : "-flow") + ".png"));
+                    }
                     if (w == DOCK_WINDOWS[0]) {
                         // ...and drawn at the dock's least width (REV-HHS1 7: a column there is 113 px), the stacking's guard: no name or figure past
                         // its box. Its spills alone: the frame's floor keeps the books 679 px across or more at any window this harness can make

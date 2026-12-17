@@ -143,7 +143,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [EarthTerrain](map/EarthTerrain.md) | BridgeCheck, DrawnEdgeCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, FB13Check, GatewayCheck, GlobeCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LandCheck, LandmassCheck, MapCheck, MapWaitCheck, NewGameCheck, ReadPathCheck, SaveFileCheck, SlopeCheck |
 | [EconomyManager](map/EconomyManager.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BooksPanelCheck, BuildCardCheck, CapitalFlowCheck, CopperBufferCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DebtExchangeCheck, DiscoveryCheck, EducationCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignChoiceCheck, FundLedgerCheck, GdpCheck, GovernmentViewCheck, GroundInputCheck, HealthCheck, HeldQuotesCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRowsCheck, HousingCheck, InvestCheck, KeptCheck, LabourCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MortgageCheck, NewGameCheck, OilCheck, OpeningPoliciesCheck, OrderDoorCheck, OutsideCheck, PanelPagesCheck, ParkingCheck, PassThroughCheck, PlaytestFixCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PowerDrawCheck, PrizeCheck, PromisesFlowCheck, RES5Check, RailDepotCheck, ReadPathCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, SectorStatementCheck, SupplierCreditCheck, TreasuryCheck, UndemandedFeedCheck, WellCheck, ZoningCheck, ZoningViewCheck |
 | [EconomyPage](map/EconomyPage.md) | **none** |
-| [EdgeBench](map/EdgeBench.md) | BorrowScreenCheck, DrawnEdgeCheck |
+| [EdgeBench](map/EdgeBench.md) | BorrowScreenCheck, DrawnEdgeCheck, PanelPagesCheck |
 | [Education](map/Education.md) | AutoBuildCheck, BuildAdviceCheck, EducationCheck, EssentialWorksCheck, ExpectationsCheck, FoundingSchoolsCheck, LongPlaytest, PanelPagesCheck, PriceLevelCheck, PromisesFlowCheck, SchoolAttendanceCheck, SchoolingLadderCheck, SchoolingPageCheck, Village1900Check |
 | [EducationType](map/EducationType.md) | AlertsCheck, AshbourneMendsCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, BuildingDataCheck, DiscoveryCheck, DrawnEdgeCheck, EducationCheck, EssentialWorksCheck, ExpectationsCheck, FoundingSchoolsCheck, KeptCheck, LongPlaytest, NeedsBarCheck, NewUnitCheck, OutsideCheck, PanelPagesCheck, PriceLevelCheck, ReadPathCheck, ResearchViewCheck, ScaleCheck, SchoolAttendanceCheck, SchoolingLadderCheck, SchoolingPageCheck, StaffingDrawCheck, Village1900Check |
 | [Equipment](map/Equipment.md) | BooksPanelCheck, ConstructionControlCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, KeptCheck, LicenceFeesCheck, ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, ScaleCheck |
@@ -37484,122 +37484,122 @@ _(no printed sections or labelled assertions found)_
   - L3507 fullest at
   - L3510 fullest at
   - L3512 fullest at
-  - L3520 fullest drawn at the dock's least width (
-  - L3527 fullest at
-  - L3528 fullest at
-  - L3530 fullest at
-  - L3532 fullest at
+  - L3526 fullest drawn at the dock's least width (
   - L3533 fullest at
-- **L3594 12d. An ordinary family, docked: one frame (REV-HHS1 delta 2's 3)**
-  - L3616 fixture: the ordinary family's tier has seven fee parts over $10 a household, all but the parking (
-  - L3619 holdings: with nothing abroad, no paper and no bonds, financialAssets() is the savings and sharesValue(), the books' shares, to the cent (REV-HHS1 delta 2's 1)
-  - L3630 ordinary at
-  - L3632 ordinary at
-  - L3634 ordinary at
-  - L3635 ordinary at
+  - L3534 fullest at
+  - L3536 fullest at
+  - L3538 fullest at
+  - L3539 fullest at
+- **L3600 12d. An ordinary family, docked: one frame (REV-HHS1 delta 2's 3)**
+  - L3622 fixture: the ordinary family's tier has seven fee parts over $10 a household, all but the parking (
+  - L3625 holdings: with nothing abroad, no paper and no bonds, financialAssets() is the savings and sharesValue(), the books' shares, to the cent (REV-HHS1 delta 2's 1)
+  - L3636 ordinary at
   - L3638 ordinary at
   - L3640 ordinary at
-  - L3643 ordinary at
-  - L3654 ordinary at
-  - L3670 a window narrowed from
-  - L3681 fixture: the well-off family holds money abroad, the city's paper and the businesses' bonds, each paying this month, a small card balance, the student loan a...
-  - L3689 well-off at
-  - L3693 well-off at
-  - L3714 well-off at
-  - L3717 well-off at
-  - L3721 ...the money abroad is HouseholdBalance.abroadValue(), at the closing rate (
-  - L3736 fixture: the books open with \"
-  - L3745 fixture: the next month's THIS MONTH has all five rows (Food voucher, Could not fund, Drawn from savings, Borrowed, Put into savings)
-  - L3746 well-off at
-  - L3770 Every number shows the small repayment, dividend and interest at their price precision
-  - L3778 the repayment remains visible when it clears the loan
-  - L3790 fixture: a retired cell with households
-  - L3802 the retired (OUT:
-  - L3819 ordinary at
-  - L3821 ordinary at
-  - L3827 outside: a $50 voucher is a band beside the student grant and leaves $250 short
-  - L3832 outside: Every number shows the voucher and the six months that savings now cover
-  - L4080 fixture: the town has people outside the families
-  - L4122 fixture: the town has households of several shapes
-- **L4176 13. the Land office**
-  - L4182 fixture: the town has offers on the market to read
-  - L4185 land: in the panel the map is on the ground and no canvas is in the page
-  - L4193 land: the figures row holds the ground free first (
-  - L4196 land: the cheapest says how many plots are offered (
-  - L4200 land: four sides, a tab each
-  - L4208 land
-  - L4211 land
-  - L4213 land
+  - L3641 ordinary at
+  - L3644 ordinary at
+  - L3646 ordinary at
+  - L3649 ordinary at
+  - L3660 ordinary at
+  - L3676 a window narrowed from
+  - L3687 fixture: the well-off family holds money abroad, the city's paper and the businesses' bonds, each paying this month, a small card balance, the student loan a...
+  - L3695 well-off at
+  - L3699 well-off at
+  - L3720 well-off at
+  - L3723 well-off at
+  - L3727 ...the money abroad is HouseholdBalance.abroadValue(), at the closing rate (
+  - L3742 fixture: the books open with \"
+  - L3751 fixture: the next month's THIS MONTH has all five rows (Food voucher, Could not fund, Drawn from savings, Borrowed, Put into savings)
+  - L3752 well-off at
+  - L3776 Every number shows the small repayment, dividend and interest at their price precision
+  - L3784 the repayment remains visible when it clears the loan
+  - L3796 fixture: a retired cell with households
+  - L3808 the retired (OUT:
+  - L3825 ordinary at
+  - L3827 ordinary at
+  - L3833 outside: a $50 voucher is a band beside the student grant and leaves $250 short
+  - L3838 outside: Every number shows the voucher and the six months that savings now cover
+  - L4086 fixture: the town has people outside the families
+  - L4128 fixture: the town has households of several shapes
+- **L4182 13. the Land office**
+  - L4188 fixture: the town has offers on the market to read
+  - L4191 land: in the panel the map is on the ground and no canvas is in the page
+  - L4199 land: the figures row holds the ground free first (
+  - L4202 land: the cheapest says how many plots are offered (
+  - L4206 land: four sides, a tab each
   - L4214 land
+  - L4217 land
+  - L4219 land
   - L4220 land
-  - L4222 land
-  - L4228 land: THE BEST OFFERS is a heading, the count (
-  - L4230 ...and the button says
-  - L4232 land: the stepper's buttons are bordered buttons 26 px or more each way
-  - L4237 land: + moves the best N to
-  - L4241 land: − brings it back to
-  - L4246 land: the ground says
-  - L4249 land: the strip's other figures are a second row:
-  - L4252 land: the worth cards' figures are on the page:
-  - L4254 land:
-  - L4256 land:
-  - L4258 land: Margin and On top of the build are cards of the page
-  - L4268 land: the shares in words of a row add to 100%
-  - L4269 land (the best offers, the ground, what it is worth)
-  - L4273 land: nobody waits, and the line on top says it with what the best offers add to the room (the head's, above the pay toggle)
-  - L4279 land: the best buy is a card of its own, \"
-  - L4282 land: the ground the best offers add is their bar, inside them: the ground's words come after THE BEST OFFERS and before the sides
-  - L4297 land
-  - L4299 land: the best plot's row is green (its number), as its card is
-  - L4309 fixture: an offer to click
-  - L4314 land: a click on offer
-  - L4315 ...its row is lit (its number in the building pink)
-  - L4316 ...and the panel is still the panel, the map on the ground
-  - L4320 land: the pointer on offer
-  - L4323 land: ...and the next page has no offer lit
-  - L4326 land: ...nor the office opened again, the pointer on no row
-  - L4328 land: a click on the city's own ground picks no offer
-  - L4336 fixture: the treasury is empty and an offer needs funding
-  - L4341 land: an offer the city cannot pay says
-  - L4342 land: its price is red and says why, the money held being
-  - L4346 fixture: the vault is empty and the offer needs funding from it
-  - L4349 land: from the vault the figure is the vault's, in dollars (
-  - L4355 fixture: a row of the wide table is short of the vault by a figure as long as they are (
-  - L4356 land wide, from the vault
-  - L4363 fixture: the best five need funding
-  - L4366 land funding: the door opens the office itself, drawn in the panel, the map on the ground
-  - L4368 land funding: it says the gap,
-  - L4371 land funding: every offer's name is on it (
-  - L4372 land funding: no page of its own (no Funding in the path line), and Cancel is on it, under THE BEST OFFERS and over the sides
-  - L4374 land funding: the office says it is unfolded and the best offers keep their stepper and button
-  - L4375 land funding
-  - L4377 land funding: Cancel folds it, the office stays in the panel, the map on the ground
-  - L4381 fixture: the best plot needs funding
-  - L4386 land funding: one plot's funding is in its own row - its side and place picked, the gap
-  - L4389 land funding: the row's offer
-  - L4391 land funding: Cancel folds the row's funding
-  - L4397 land short: the old door shows the office with the red line - the same words, 2 of 5 plots bought - and no page of its own
-  - L4400 land short: it is under THE BEST OFFERS, over the sides
-  - L4402 land short: a draw again keeps it
-  - L4404 land short: let go, it is gone
-  - L4408 land wide: the hero holds the map and nothing is on the ground
-  - L4409 land wide
-  - L4411 land: Esc folds it to the panel, the map on the ground again
-  - L4415 land: Pick on the map lays the map's buying tools over the ground
-  - L4417 land: Esc takes the tools away, to the office in the panel with the map on the ground
-  - L4420 land: the next page has the map on the ground
-  - L4424 land zoning: the tab opens in the office, the strip of the two tabs over it
-  - L4427 land zoning: a zone's page is the same tab with its way back (‹ Zoning), the strip still over it
-  - L4429 land zoning: Buy ground draws the page again, its best offers and its sides
-  - L4433 fixture: no ground is free
-  - L4435 land: with no ground free the figure is bad and the alarm is a sentence
-  - L4437 ...and it stands above the pay toggle
-  - L4438 land: the alarm is the ground's own verdict, red, as its circle and the Land alert are
-  - L4441 land:
-  - L4442 land: nobody waits, and the alarm names nobody
-  - L4449 fixture: ground is free, the Land circle is green and
-  - L4452 land: the alarm that it waits is amber, as its mark is
-  - L4453 land: ...and the figure that counts it, its row and its card's mark
+  - L4226 land
+  - L4228 land
+  - L4234 land: THE BEST OFFERS is a heading, the count (
+  - L4236 ...and the button says
+  - L4238 land: the stepper's buttons are bordered buttons 26 px or more each way
+  - L4243 land: + moves the best N to
+  - L4247 land: − brings it back to
+  - L4252 land: the ground says
+  - L4255 land: the strip's other figures are a second row:
+  - L4258 land: the worth cards' figures are on the page:
+  - L4260 land:
+  - L4262 land:
+  - L4264 land: Margin and On top of the build are cards of the page
+  - L4274 land: the shares in words of a row add to 100%
+  - L4275 land (the best offers, the ground, what it is worth)
+  - L4279 land: nobody waits, and the line on top says it with what the best offers add to the room (the head's, above the pay toggle)
+  - L4285 land: the best buy is a card of its own, \"
+  - L4288 land: the ground the best offers add is their bar, inside them: the ground's words come after THE BEST OFFERS and before the sides
+  - L4303 land
+  - L4305 land: the best plot's row is green (its number), as its card is
+  - L4315 fixture: an offer to click
+  - L4320 land: a click on offer
+  - L4321 ...its row is lit (its number in the building pink)
+  - L4322 ...and the panel is still the panel, the map on the ground
+  - L4326 land: the pointer on offer
+  - L4329 land: ...and the next page has no offer lit
+  - L4332 land: ...nor the office opened again, the pointer on no row
+  - L4334 land: a click on the city's own ground picks no offer
+  - L4342 fixture: the treasury is empty and an offer needs funding
+  - L4347 land: an offer the city cannot pay says
+  - L4348 land: its price is red and says why, the money held being
+  - L4352 fixture: the vault is empty and the offer needs funding from it
+  - L4355 land: from the vault the figure is the vault's, in dollars (
+  - L4361 fixture: a row of the wide table is short of the vault by a figure as long as they are (
+  - L4362 land wide, from the vault
+  - L4369 fixture: the best five need funding
+  - L4372 land funding: the door opens the office itself, drawn in the panel, the map on the ground
+  - L4374 land funding: it says the gap,
+  - L4377 land funding: every offer's name is on it (
+  - L4378 land funding: no page of its own (no Funding in the path line), and Cancel is on it, under THE BEST OFFERS and over the sides
+  - L4380 land funding: the office says it is unfolded and the best offers keep their stepper and button
+  - L4381 land funding
+  - L4383 land funding: Cancel folds it, the office stays in the panel, the map on the ground
+  - L4387 fixture: the best plot needs funding
+  - L4392 land funding: one plot's funding is in its own row - its side and place picked, the gap
+  - L4395 land funding: the row's offer
+  - L4397 land funding: Cancel folds the row's funding
+  - L4403 land short: the old door shows the office with the red line - the same words, 2 of 5 plots bought - and no page of its own
+  - L4406 land short: it is under THE BEST OFFERS, over the sides
+  - L4408 land short: a draw again keeps it
+  - L4410 land short: let go, it is gone
+  - L4414 land wide: the hero holds the map and nothing is on the ground
+  - L4415 land wide
+  - L4417 land: Esc folds it to the panel, the map on the ground again
+  - L4421 land: Pick on the map lays the map's buying tools over the ground
+  - L4423 land: Esc takes the tools away, to the office in the panel with the map on the ground
+  - L4426 land: the next page has the map on the ground
+  - L4430 land zoning: the tab opens in the office, the strip of the two tabs over it
+  - L4433 land zoning: a zone's page is the same tab with its way back (‹ Zoning), the strip still over it
+  - L4435 land zoning: Buy ground draws the page again, its best offers and its sides
+  - L4439 fixture: no ground is free
+  - L4441 land: with no ground free the figure is bad and the alarm is a sentence
+  - L4443 ...and it stands above the pay toggle
+  - L4444 land: the alarm is the ground's own verdict, red, as its circle and the Land alert are
+  - L4447 land:
+  - L4448 land: nobody waits, and the alarm names nobody
+  - L4455 fixture: ground is free, the Land circle is green and
+  - L4458 land: the alarm that it waits is amber, as its mark is
+  - L4459 land: ...and the figure that counts it, its row and its card's mark
 
 ## ParkingCheck.java - 274 labelled assertions
 
