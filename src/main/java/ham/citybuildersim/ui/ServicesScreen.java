@@ -1029,7 +1029,7 @@ final class ServicesScreen {
         double floor = Math.min(Health.WELL_SERVED_RATE, h.getBaselineRate());
         List<Part> parts = new ArrayList<>();
         parts.add(Part.of("Baseline", floor, Palette.RAMP_REST)
-                .tip("the floor\n" + points(floor) + "\nWhat the rate settles near with everybody covered: no care takes it away."));
+                .tip("Baseline\n" + points(floor) + "\nMinimum with full coverage"));
         parts.add(Part.of("no doctor", h.getBaselineRate() - floor, Palette.MONEY)
                 .go(() -> open("Health", "General care")));
         parts.add(Part.of("hunger", h.getHungerRate(), Palette.PEOPLE)
@@ -1040,14 +1040,14 @@ final class ServicesScreen {
                 .go(() -> open("Health", "Death care")));
         parts.add(Part.of("outbreak", h.getOutbreakSeverity(), Palette.BUSINESS)
                 .tip("outbreak\n" + (h.isOutbreak() ? points(h.getOutbreakSeverity())
-                        + "\nIt fades on its own over a few months." : "none")));
+                        + "\nFades over several months." : "none")));
         parts.add(Part.of("violence", h.getInjuryRate(), Palette.PEOPLE_DARK)
                 .go(() -> open("Safety", OVERVIEW)));
         // ...and the 1918 influenza's sick (R0b), in its months only: a part at nothing would be keyed "none" in every other year.
         if (h.getInfluenzaRate() > 0) {
             parts.add(Part.of("the 1918 influenza", h.getInfluenzaRate(), Palette.BUSINESS_DARK)
                     .tip("the 1918 influenza\n" + points(h.getInfluenzaRate())
-                            + "\nA quarter of the people were ill over its three waves, October 1918 to March 1920."));
+                            + "\nOctober 1918–March 1920 · Three waves · One in four ill"));
         }
         double gap = h.getSickRate() - named(h);
         if (gap > .0005) parts.add(Part.of("not accounted for", gap, Palette.RAMP_REST).leftOver());
@@ -1112,25 +1112,21 @@ final class ServicesScreen {
      * Canada's own history, that a city short of water, food or care dies of
      * them sooner, and that the children's share sits inside childcare's deaths.
      */
-    static final String CAUSES_OF_DEATH_INFO = "What people died of in 1900, and how many still do. Each cause "
-            + "follows Canada's own history: typhoid fell when the water was chlorinated, TB when there was food "
-            + "and care and then streptomycin, mothers' deaths with sulfa and penicillin. A city short of water, "
-            + "food or general care dies of them sooner than history did. Babies' and children's deaths are "
-            + "counted inside childcare's: the causes name the part of them that history took away.";
+    static final String CAUSES_OF_DEATH_INFO = "Causes of death since 1900 follow Canadian trends. Chlorination reduced typhoid, better nutrition and treatment reduced TB, and antibiotics reduced maternal deaths. Water, food or care shortages raise mortality. Childcare totals include these infant and child deaths.";
 
     /** What takes a cause away, in a few words: the catalogue's finds and the care that blunts it. */
     static String lowers(CausesOfDeath.Cause cause) {
         return switch (cause) {
             case TYPHOID    -> "clean water: chlorination from 1910";
             case DIARRHOEA  -> "clean water and milk";
-            case OUTBREAK   -> "general care blunts them; the toxoid from 1925";
+            case OUTBREAK   -> "General care · Toxoid from 1925";
             case TB         -> "food, care; streptomycin from 1948";
             case PNEUMONIA  -> "general care; sulfa from 1937";
-            case CHILDBIRTH -> "a doctor at the birth; sulfa, penicillin";
+            case CHILDBIRTH -> "Medical care at birth · Sulfa drugs and penicillin";
             case INFLUENZA  -> "nothing then: it passed";
-            case HEART      -> "less smoking; coronary care from 1962";
+            case HEART      -> "Less smoking · Coronary care from 1962";
             case STROKE     -> "blood-pressure drugs from the 1960s";
-            case CANCER     -> "less smoking; the Pap test from 1948";
+            case CANCER     -> "Less smoking · Pap tests from 1948";
             case DIABETES   -> "insulin from 1922";
             case KIDNEY     -> "blood-pressure care; dialysis";
             case POLIO      -> "the polio vaccine from 1955";
@@ -1322,10 +1318,8 @@ final class ServicesScreen {
     String careInfo(CareType care, CityNeeds.Served met) {
         String who = care == CareType.CHILDCARE ? childNeedWords()
                 : care == CareType.SENIOR ? seniorNeedWords()
-                : "Everybody in the city. General care is not means-tested or age-banded.";
-        return who + "\n\nThe ring is what it serves, " + met.figure() + ": the staffed "
-                + "places, but nobody the fee turned away, over who needs one. A place with no staff treats nobody — "
-                + "check the professions table on the People screen.";
+                : "General care covers all ages and incomes.";
+        return who + "\n\nCoverage " + met.figure() + "\nCoverage excludes unstaffed places and people priced out. Check licensed jobs in People.";
     }
 
     /**
@@ -1335,9 +1329,7 @@ final class ServicesScreen {
      */
     String seniorNeedWords() {
         PopulationCohorts cohorts = ui.game.getCohorts();
-        return String.format("Everybody over the retirement age, in places: a senior (70-84) needs %.2f of a "
-                + "place, an elder (85 and over) a whole one. This city has %s seniors and %s elders, "
-                + "so it needs %s places.",
+        return String.format("Places per senior (70–84) %.2f · Per elder (85 and over) 1\nSeniors %s · Elders %s · Places needed %s",
                 CareType.SENIOR.placesPerHead(AgeBand.SENIOR), people(cohorts.get(AgeBand.SENIOR)),
                 people(cohorts.get(AgeBand.ELDER)), people(CareType.SENIOR.populationServed(cohorts)));
     }
@@ -1350,9 +1342,7 @@ final class ServicesScreen {
      */
     String childNeedWords() {
         PopulationCohorts cohorts = ui.game.getCohorts();
-        return String.format("Babies and children, in places: a baby (under 6) needs %.2f of a place, the share "
-                + "of under-6s in a daycare or preschool, and a child (6 to 12) %.2f, the share in a before- or "
-                + "after-school programme. This city has %s babies and %s children, so it needs %s places.",
+        return String.format("Daycare or preschool places per child under 6 %.2f · Before- or after-school places per child aged 6–12 %.2f\nBabies %s · Children %s · Places needed %s",
                 CareType.CHILDCARE.placesPerHead(AgeBand.BABY), CareType.CHILDCARE.placesPerHead(AgeBand.CHILD),
                 people(cohorts.get(AgeBand.BABY)), people(cohorts.get(AgeBand.CHILD)),
                 people(CareType.CHILDCARE.populationServed(cohorts)));
@@ -1385,11 +1375,7 @@ final class ServicesScreen {
     }
 
     /** The burial choice (the death care page's note). */
-    static final String BURIAL_INFO = "A household that can save a plot's price over ten years chooses burial; "
-            + "the ones that cannot are cremated. Which is to say the split is set by how much your households "
-            + "have left over, not by anything on this screen.\n\nThe ring is how much of this month's dead "
-            + "the city dealt with; the bar is the burial ground, the plots used inside the plots built. Once the ground is what is "
-            + "short, the ring is the months of it left.";
+    static final String BURIAL_INFO = "Households choose burial if they can save for a plot in ten years. Others choose cremation.\n\nRing · Share of deaths covered this month, or months of plots left when scarce\nBar · Plots used and total plots";
 
     /** A run of text in a flow: a figure in mono, or words. */
     static javafx.scene.text.Text textRun(String text, double size, String tone, boolean mono) {
@@ -1420,16 +1406,13 @@ final class ServicesScreen {
 
     /** The long sick's (i): who can die of it, at what chance by age (the elders' too, which the old note left out). */
     static final String LONG_SICK_INFO = String.format(
-            "Everybody sick this month, by how long they have been ill: the left bar fell ill this month, "
-            + "the right one has been ill a year or more. Each month the bars move one to the right, less "
-            + "whoever got better.%n%nAnyone ill for more than two months can die of it: %.0f%% a month for "
-            + "babies and seniors, %.0f%% for elders, %.0f%% for adults, %.0f%% for children and teenagers.",
+            "Illness duration runs from new cases to a year or more. Each month, continuing cases move right.%n%nMonthly death risk after two months of illness · Babies and seniors %.0f%% · Elders %.0f%% · Adults %.0f%% · Children and teens %.0f%%",
             Sickness.deathChance(AgeBand.BABY) * 100, Sickness.deathChance(AgeBand.ELDER) * 100,
             Sickness.deathChance(AgeBand.ADULT) * 100, Sickness.deathChance(AgeBand.CHILD) * 100);
 
     /** What care cures, in words. */
     static final String RECOVERY_INFO = String.format(
-            "Monthly recovery · Untreated %.0f%% · Full care up to %.0f%% as medicine advances. Deaths can begin after two months of illness.",
+            "Monthly recovery · Untreated %.0f%% · Full care up to %.0f%% as medicine improves. Deaths can begin after two months of illness.",
             Sickness.RECOVERY_UNTREATED * 100, Sickness.RECOVERY_SERVED * 100);
 
     /** The death chances by age, with the share of each band past two months and its dead last month. */
@@ -1470,8 +1453,8 @@ final class ServicesScreen {
          * way to find out that nobody is in them.
          */
         if (built - staffed > .5) {
-            box.getChildren().add(Kept.scope("empty", () -> infoLine(people(built - staffed) + " places stand empty for want of staff",
-                    "A ward with no doctors treats nobody — check the professions table on the People screen.",
+            box.getChildren().add(Kept.scope("empty", () -> infoLine(people(built - staffed) + " places unstaffed",
+                    "Treatment requires staff. Check licensed jobs in People.",
                     false, Palette.SIZE_LABEL, Palette.TEXT_HEAD, wide)));
         }
         // UX9: who is short is the ring's own figure (careMet()): the share it serves, of those who need it - not the places
@@ -1504,12 +1487,12 @@ final class ServicesScreen {
         steps.add(new FunnelStep(care.countsPlaces() ? "places needed" : "to serve", served, people(served), null));
         steps.add(new FunnelStep("places built", built, people(built), null));
         steps.add(new FunnelStep("staffed", staffed, people(staffed),
-                built - staffed > .5 ? people(built - staffed) + " places stand empty for want of staff" : null));
+                built - staffed > .5 ? people(built - staffed) + " places unstaffed" : null));
         if (priced > .5) steps.add(new FunnelStep("priced out", priced, people(priced),
-                "turned away at the door for want of the fee"));
+                "Unable to pay the fee"));
         steps.add(new FunnelStep("treated", measured ? service.getServed(care) : 0,
                 measured ? people(service.getServed(care)) : "after a month", measured ? null
-                : "Not measured yet: a save from before 0.7.46 did not keep who was treated - a month run counts them."));
+                : "Treatment counts available next month for saves before 0.7.46."));
         return steps;
     }
 
@@ -1529,10 +1512,9 @@ final class ServicesScreen {
     /** "fee $10 a visit · Set the fee ›": the price of a kind of care, and the dial (Policy › Promises › Health). */
     HBox feeLine(CareType care, String per) {
         Healthcare service = ui.game.getHealthcare();
-        return priceLine("fee " + cash(service.feeNow(care)) + " " + per + " · fees at "
+        return priceLine("Fee " + cash(service.feeNow(care)) + " " + per + " · Fees "
                         + String.format("x%.2f", service.getFeeScale()) + " the founding fee",
-                String.format("Fees cover %.0f%% of what care costs. The city funds the rest — it runs at a "
-                        + "deficit by design, and the return is on the People screen rather than on this page.",
+                String.format("Fees cover %.0f%% of care costs. The city funds the rest.",
                         service.getCostRecovery() * 100),
                 "Set the fee", "Health");
     }
@@ -1540,16 +1522,13 @@ final class ServicesScreen {
     /* ---------------------------- childcare and senior care ---------------------------- */
 
     /** What each effect of childcare and senior care says behind its (i), on the wide page and in the panel. */
-    static final String INFANT_DEATHS_INFO = "The largest single effect in the health model — an uncovered city loses babies at many "
-            + "times the rate a covered one does.",
-            BABIES_ILL_INFO = "Babies get sick twice as often as everybody else with no childcare, and no more often with "
-            + "enough of it — and a baby ill for more than two months can die of it.",
-            BIRTHS_INFO = "Nurseries make a city somewhere people are willing to have children.",
-            SENIOR_DEATHS_INFO = "The seniors' death rate (70-84), as a multiple of the band's own rate - what half covered gives it.",
-            ELDER_DEATHS_INFO = "The elders' death rate (85 and over), which senior care moves further than the seniors'.",
-            SENIORS_ILL_INFO = "Seniors and elders get sick twice as often as everybody else with no senior care, and no more "
-            + "often with enough of it.",
-            PULL_INFO = "Senior care affects the housing component of migration, worth 25% of the total.";
+    static final String INFANT_DEATHS_INFO = "Infant mortality rises sharply without childcare.",
+            BABIES_ILL_INFO = "Without childcare, babies fall ill twice as often. Full coverage removes this increase. Illness can be fatal after two months.",
+            BIRTHS_INFO = "Nurseries increase the birth rate.",
+            SENIOR_DEATHS_INFO = "Mortality at ages 70–84 relative to the rate at half coverage.",
+            ELDER_DEATHS_INFO = "Senior care reduces mortality most at age 85 and over.",
+            SENIORS_ILL_INFO = "Without senior care, seniors and elders fall ill twice as often. Full coverage removes this increase.",
+            PULL_INFO = "Senior care affects housing, which accounts for 25% of the migration score.";
 
     /** The old page's first block - covers, the people or places it serves, built, staffed, short by - as it was. */
     VBox careStatement(CareType care, List<CityNeeds.Need> all) {
@@ -1567,8 +1546,7 @@ final class ServicesScreen {
                 statementLine("Places staffed", people(staffed), staffed < built * .95 ? Palette.WARN : null));
         if (built - staffed > .5) {
             col.getChildren().add(Kept.scope("empty", () -> statementNote(String.format(
-                    "%s places stand empty for want of staff. A ward with no doctors "
-                    + "treats nobody — check the professions table on the People screen.",
+                    "%s places unstaffed · No treatment without staff. Check licensed jobs in People.",
                     people(built - staffed)))));
         }
         col.getChildren().add(statementTotal("Short by",
@@ -1584,8 +1562,7 @@ final class ServicesScreen {
         return priceLine("a burial " + cash(service.feeNow(CareType.BURIAL)) + " · a cremation "
                         + cash(service.feeNow(CareType.CREMATION)) + " · funeral fees "
                         + tightMoney(toDollars(service.getFuneralFees())) + " this month",
-                "The funeral fees are not on the dial: the Policy tab's Health page scales the three care fees, and the "
-                + "cemetery against the crematorium is its own design.",
+                "Policy adjusts the three care fees. Funeral fees are separate.",
                 "Set the fee", "Health");
     }
 
@@ -1599,12 +1576,10 @@ final class ServicesScreen {
     }
 
     /** Plots are permanent (the ground's note). */
-    static final String PLOTS_INFO = "Plots are consumed permanently — the land never comes back, and a cemetery "
-            + "cannot be un-filled. This is the only capacity in the game that is spent rather than used.";
+    static final String PLOTS_INFO = "Used plots permanently occupy land.";
 
     /** The crematoria's note. */
-    static final String CREMATORIA_INFO = "A rate rather than a stock, and it needs almost no land — which makes it "
-            + "the answer when the ground has run out and the answer when it is about to.";
+    static final String CREMATORIA_INFO = "Cremation capacity renews each month and uses little land.";
 
     /** The two alerts the death care page always had - nowhere to bury them, filling up - as lines, on that page and on Health's Overview. */
     void deathNotices(VBox page) {
@@ -1613,31 +1588,25 @@ final class ServicesScreen {
         double plots = ui.game.getBuildingManager().getCareCapacity(CareType.BURIAL);
         double left = Healthcare.plotsRemaining(plots, service.getPlotsUsed());
         if (service.getUnburied() > 0) {
-            page.getChildren().add(Kept.scope("nowhere to bury", () -> eventLine(String.format("Nowhere to bury them: %s people are lying unburied, adding %s to the sick rate.",
+            page.getChildren().add(Kept.scope("nowhere to bury", () -> eventLine(String.format("Unburied %s · Sick rate +%s",
                     people(service.getUnburied()), points(health.getUnburiedRate())), String.format(
-                    "%s people are lying unburied, adding %.1f points to the sick rate — "
-                    + "a health problem, not a decency one, and it does not go away on its "
-                    + "own. %s The backlog stops growing at %d months' worth, which is a cap "
-                    + "on the bookkeeping and not on the damage.",
+                    "Unburied %s · Sick rate +%.1f points. %s The count stops at %d months of deaths. The health risk persists until burial or cremation.",
                     people(service.getUnburied()), health.getUnburiedRate() * 100,
                     left <= 0 && plots > 0
-                            ? "Every plot in the city is full, so a cemetery or a crematorium."
-                            : "Build a cemetery or a crematorium.",
+                            ? "All plots are full. Build a cemetery or crematorium."
+                            : "Build a cemetery or crematorium.",
                     Healthcare.MAX_BACKLOG_MONTHS), Palette.BAD)));
         } else if (groundFull()) {
             // UX9: no plot free is a warning on its own, whether or not anybody was buried this month.
             page.getChildren().add(Kept.scope("ground full", () -> eventLine("Every burial plot is taken: the ground is full.",
-                    "The land never comes back and a cemetery cannot be un-filled. Whoever dies now is cremated, or "
-                    + "is left where they fell until there is a crematorium or another cemetery.", groundFullTone())));
+                    "Plots cannot be reused. Cremation or new plots are required to prevent a backlog.", groundFullTone())));
         }
         if (deathCareFilling()) {
             page.getChildren().add(Kept.scope("filling up", () -> eventLine("Death care is filling up.",
                     service.getCremationUtilisation() >= Healthcare.STRAINED
-                        ? String.format("The crematoria are at %.0f%% of what they can handle. "
-                                + "Past full, the overflow has nowhere to go but the ground.",
+                        ? String.format("Cremation capacity used %.0f%% · Excess deaths require burial plots.",
                                 service.getCremationUtilisation() * 100)
-                        : String.format("The ground runs out in about %,.0f months at this "
-                                + "rate, and it is fine until the month it is not.",
+                        : String.format("Burial plots remaining · About %,.0f months at this rate",
                                 service.monthsOfPlotsLeft(plots)), Palette.WARN)));
         }
     }
@@ -1645,9 +1614,7 @@ final class ServicesScreen {
     /** The outbreak's (i), as the old alert said it. */
     String outbreakWhole() {
         Health health = ui.game.getHealth();
-        return String.format("It began in %s and is adding %.1f points on top of the usual %.1f%%. "
-                + "It fades on its own over a few months. Hospitals make an outbreak "
-                + "milder rather than shorter — coverage cuts it by up to %.0f%%.",
+        return String.format("Started %s · Sick rate +%.1f points · Baseline %.1f%%. Outbreaks fade over several months. Hospitals reduce severity by up to %.0f%% without shortening the outbreak.",
                 CityCalendar.format(health.getOutbreakStarted()), health.getOutbreakSeverity() * 100,
                 health.getBaselineRate() * 100, Health.OUTBREAK_MITIGATION * 100);
     }
@@ -1907,13 +1874,13 @@ final class ServicesScreen {
         double plots = ui.game.getBuildingManager().getCareCapacity(CareType.BURIAL);
         HBox door = pageDoor("Death care", Icons.DEATH, "Health", "Death care");
         if (service.getUnburied() > 0) {
-            return PanelPieces.alarm(Icons.URN, BuildScreen.verdict(2), people(service.getUnburied()), "lie unburied",
-                    "nowhere to put them: they add " + points(ui.game.getHealth().getUnburiedRate()) + " to the sick rate", door);
+            return PanelPieces.alarm(Icons.URN, BuildScreen.verdict(2), people(service.getUnburied()), "unburied",
+                    "Sick rate +" + points(ui.game.getHealth().getUnburiedRate()) + " from unburied deaths", door);
         }
         if (groundFull()) {
             return PanelPieces.alarm(Icons.URN, groundFullTone(), "full", "every burial plot is taken",
-                    people(service.getPlotsUsed()) + " of " + people(plots) + " used; the " + flowText(service.getDeaths()) + " dead "
-                    + (service.getDeathCareRatio() < 1 ? "were not all dealt with" : "were dealt with") + ", the crematoria at " + pct(service.getCremationUtilisation()), door);
+                    people(service.getPlotsUsed()) + " of " + people(plots) + " used · Deaths " + flowText(service.getDeaths()) + " · "
+                    + (service.getDeathCareRatio() < 1 ? "Incomplete coverage" : "Full coverage") + " · the crematoria at " + pct(service.getCremationUtilisation()), door);
         }
         if (deathCareFilling()) {
             return PanelPieces.alarm(Icons.URN, Palette.WARN, pct(service.getCremationUtilisation()), "Cremation capacity used",
@@ -2062,8 +2029,8 @@ final class ServicesScreen {
         if (empty >= .5) {
             boolean school = !noneStands(t -> "Medical School".equals(t.getName()));
             out.add(Kept.scope("staff", () -> PanelPieces.alarm(Icons.STAFF, Palette.WARN, people(empty), "places unstaffed",
-                    careScarceWords() + (school ? "; more posts filled take more medical school places" : "; the city has no medical school to train more")
-                            + ": the Build is the medical school's",
+                    careScarceWords() + (school ? " · More medical school places needed" : " · No medical school")
+                            + " · Build a Medical School",
                     PanelPieces.buildFor(() -> ui.buildScreen.openOnBuilding(BuildAdvice.EDUCATION, "Medical School")))));
         }
         BuildingManager bm = ui.game.getBuildingManager();
@@ -2072,8 +2039,8 @@ final class ServicesScreen {
         if (cost > 0 && w.built() > w.serve()) {
             out.add(Kept.scope("money", () -> PanelPieces.alarm(Icons.BANKNOTE, Palette.MONEY_OUT, tightMoney(toDollars(cost)),
                     "monthly · spare capacity",
-                    "past 100% served a place buys nothing more; childcare and senior care are at " + careMet(CareType.CHILDCARE, all).figure()
-                            + " and " + careMet(CareType.SENIOR, all).figure(),
+                    "No benefit above 100% coverage · Childcare " + careMet(CareType.CHILDCARE, all).figure()
+                            + " · Senior care " + careMet(CareType.SENIOR, all).figure(),
                     Pieces.doorPill("Accounts", Icons.EXPAND, Palette.ACCENT, this::openHealthBooks))));
         }
         return out;
@@ -2275,10 +2242,10 @@ final class ServicesScreen {
     private static String diseasesDownWords() {
         List<String> still = new ArrayList<>();
         for (CausesOfDeath.Cause c : CausesOfDeath.of1900StillKilling()) still.add(c.label());
-        if (still.isEmpty()) return "The diseases of 1900 are gone.";
+        if (still.isEmpty()) return "No deaths from the diseases of 1900.";
         int n = still.size();
         String list = n == 1 ? still.get(0) : String.join(", ", still.subList(0, n - 1)) + " and " + still.get(n - 1);
-        return "The diseases of 1900 are down to today's level; of them, " + list + (n == 1 ? " still kills." : " still kill.");
+        return "Mortality from diseases of 1900 has reached modern levels. " + list + (n == 1 ? " still kills." : " still kill.");
     }
 
     /** The columns of the causes' table: its widths. */
@@ -2353,7 +2320,7 @@ final class ServicesScreen {
 
     /** The ladder page's one line where no stage has a seat. */
     String noLadderWords() {
-        return noSchoolStands() ? "No school stands: no child is taught." : "No school for the children stands: no child is taught.";
+        return noSchoolStands() ? "No school stands. No children in class." : "No schools for children. No children in class.";
     }
 
     /** Whether a school of this kind is not built at all: no seat, nobody in class (gate()'s "built"). */
@@ -2374,11 +2341,9 @@ final class ServicesScreen {
         return people(openings) + (Math.round(openings) == 1 ? " opening for graduates" : " openings for graduates");
     }
 
-    /** What the two gauges are, said once where a page has several courses (the Professions), and at the foot of a course not built. */
-    static final String GAUGES_WORDS = "Estimates use current wages and tuition.";
 
     /** What a course page says first where nobody would come: the school would teach nobody. */
-    static final String NOBODY_WOULD_COME = "No expected enrolment at current wages and tuition.";
+    static final String NOBODY_WOULD_COME = "No expected enrolment";
 
     /** A school's served ring as the panel reads it (UX9): its figure, how much of the ring is drawn, its tone. */
     record ServedRing(String figure, double arc, String tone) { }
@@ -2428,7 +2393,7 @@ final class ServicesScreen {
     void educationPanel(VBox page, List<CityNeeds.Need> all, List<Event> events) {
         if (educationNotRunYet()) {
             page.getChildren().add(Kept.scope("not run", () -> eventLine("Data available next month",
-                    "This city was loaded and no month has run since. Coverage, enrolment and the bill are worked out when a month runs.",
+                    "Coverage, enrolment and costs available next month.",
                     Palette.WARN)));
         }
         switch (servicePage) {
@@ -2543,11 +2508,11 @@ final class ServicesScreen {
         StringBuilder why = new StringBuilder();
         for (EducationType t : waitingCourses()) {
             boolean first = why.length() == 0;
-            why.append(first ? "" : " and ").append(people(CityNeeds.wouldCome(ui.game, t)))
-                    .append(first ? " would go on to a " : " to a ").append(t.getLabel().toLowerCase());
+            why.append(first ? "" : " · ").append(people(CityNeeds.wouldCome(ui.game, t)))
+                    .append(first ? " expected at " : " at ").append(t.getLabel().toLowerCase());
         }
         return PanelPieces.alarm(Icons.CAP_CROSS, Palette.WARN, people(holders),
-                (Math.round(holders) == 1 ? "diploma-holder" : "diploma-holders") + " and no "
+                (Math.round(holders) == 1 ? "diploma-holder" : "diploma-holders") + " · No "
                         + (noCollege && noUniversity ? "college or university" : noCollege ? "college" : "university"),
                 why + " at current wages and tuition",
                 pageDoor("After school", Icons.CAP_CROSS, "Education", AFTER_SCHOOL));
@@ -2599,7 +2564,7 @@ final class ServicesScreen {
         HBox.setHgrow(box, Priority.ALWAYS);
         box.setStyle(stepStyle(narrowest, r.tone()) + (door ? " -fx-cursor: hand;" : ""));
         if (door) Kept.give(box.onMouseClickedProperty(), e -> open("Education", SCHOOLS));
-        Kept.tip(box, stage.getLabel() + (door ? ": click for the stage by stage page." : ""), 260);
+        Kept.tip(box, stage.getLabel() + (door ? " · Open Schools" : ""), 260);
         return box;
     }
 
@@ -2667,9 +2632,7 @@ final class ServicesScreen {
     }
 
     /** What the subsidy is, as the seat's price line said it: one dial, and what its ends do. */
-    static final String SUBSIDY_INFO = "The subsidy is one dial for every course in the city, on the Policy screen, beside the price of a place, "
-            + "the grant and the loan's rate. At nothing, only the top pay tiers attend; at everything, education becomes one of the largest "
-            + "lines on the budget.";
+    static final String SUBSIDY_INFO = "Policy sets one tuition subsidy for all courses. Without it, only top earners enrol. Full subsidy can absorb a large share of the budget.";
 
     /** The ladder as a group (mockup 6): the three stages and the diplomas as steps with a chevron between, the seat share under them; a ladder with no seat is one line. */
     private VBox ladderGroup(List<CityNeeds.Need> all, boolean onSchools) {
@@ -2866,15 +2829,7 @@ final class ServicesScreen {
 
     /** What the qualification ladder is and how it is struck, as Policy's page said it (moved with the page). */
     static final String QUALIFICATION_INFO =
-            "Pay after cost is a whole path: every fee along it after subsidy, and nothing earned while it studies, valued at the dearer of the loan rate, "
-            + "the policy rate and a three percent annual floor (an estimate of a family's price of waiting). The wages forgone are what the step below earns meanwhile, "
-            + "so they are already in the gap between two bars, not taken off again. A licence follows the university years; each row's details show its own course's bill. "
-            + "A diploma's fees precede adult work; high-school enrollment keeps its coverage and affordability rule. Wages and fees stay at today's level, not a forecast.\n\n"
-            + "Both adult stages may study; the shorter working life changes what a course is worth. Enrollment applies the same return curve to each stage's "
-            + "after-cost gain, then weights those decisions by the city's current adult-stage shares. Qualification pools are split pro rata, as in the households "
-            + "model; no adult stage means no applicants. Holder counts are the band's labour supply, or the recorded holders of a professional licence. "
-            + "The bars compare the selected stage's expected work left, not everybody's actual age. Steps can invert. A far-above verdict means the gain reaches "
-            + "full willingness on the model's curve; seats or affordability can still stop people.";
+            "Net monthly return includes all fees after subsidies and assumes no earnings during study. The discount rate is the highest of the loan rate, policy rate and 3% a year. Lost wages count once when comparing options.\n\nLicences require university. Diploma fees precede adult work. Each row lists its own course costs at current wages and fees.\n\nBars use the selected age group's remaining working life. Both adult groups can enrol. Their shares and expected returns determine demand. High returns do not guarantee affordable tuition or seats.";
 
     /**
      * The posts a step of the ladder has, the figure People > Work shows (UX20: three getters gave three figures under the word "posts"):
@@ -2951,7 +2906,7 @@ final class ServicesScreen {
         key.getChildren().add(Kept.scope("key pay", () -> keySwatch(Palette.MONEY, "Net monthly return")));
         key.getChildren().add(Kept.scope("key cost", () -> keySwatch(Palette.MONEY_OUT, "Course cost")));
         c.getChildren().add(key);
-        c.getChildren().add(Kept.scope("rate", () -> PanelPieces.note("money at " + Formats.INSTANCE.pct(view.annualRate()) + " a year · "
+        c.getChildren().add(Kept.scope("rate", () -> PanelPieces.note("Discount rate " + Formats.INSTANCE.pct(view.annualRate()) + " a year · "
                 + people(view.workingMonths()) + " working months left", Palette.TEXT_MUTED)));
         c.getChildren().add(Kept.scope("subsidy", () -> subsidyLine("Tuition subsidy · %s")));
         return c;
@@ -2968,8 +2923,8 @@ final class ServicesScreen {
         RungFacts facts = rungFacts(row, view, pm, t.isAdult() && unbuilt(t) && wouldAnyoneCome(t) ? postsWords(t) : null);
         double left = facts.left(), cost = facts.cost();
         SegmentBar bar = segmentBar(List.of(
-                new Segment(left, Palette.MONEY, false, null, null, "what it pays a month after the course's cost: " + moneyFull(row.afterCost()), null),
-                new Segment(cost, Palette.MONEY_OUT, false, null, null, "what the course costs of it: " + moneyFull(cost), null)), scale, List.of(), 0, 10);
+                new Segment(left, Palette.MONEY, false, null, null, "Net monthly return " + moneyFull(row.afterCost()), null),
+                new Segment(cost, Palette.MONEY_OUT, false, null, null, "Course cost " + moneyFull(cost), null)), scale, List.of(), 0, 10);
         HBox.setHgrow(bar, Priority.ALWAYS);
         Label name = Kept.label(row.label());
         name.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
@@ -3051,33 +3006,31 @@ final class ServicesScreen {
             VBox none = Kept.column(8);
             if (!comes) none.getChildren().add(Kept.scope("nobody", () -> PanelPieces.sentence(NOBODY_WOULD_COME, Palette.TEXT_HEAD)));
             none.getChildren().add(Kept.scope("not built", () -> PanelPieces.sentence(built > 0
-                    ? "The building is up and nobody is teaching in it — every seat here is discounted by how much of the staff turned up, "
-                      + "and none of them did."
+                    ? "No teachers · No staffed seats"
                     : "Unbuilt · " + (course.requires() == null ? ""
                       : "Requires " + course.requires().label().toLowerCase() + " · Eligible "
                         + people(schools.eligibleFor(course, pm))), Palette.TEXT_LABEL)));
             if (comes) {
                 none.getChildren().add(Kept.scope("would come", () -> Kept.row(Palette.GAP,
                         figure(people(CityNeeds.wouldCome(ui.game, course)), 18, Palette.TEXT_HEAD),
-                        PanelPieces.note("would come, at today's wages and tuition · " + postsWords(course), Palette.TEXT_LABEL))));
+                        PanelPieces.note("expected enrolment · " + postsWords(course), Palette.TEXT_LABEL))));
             }
             none.getChildren().add(Kept.scope("gauges", () -> gaugeBars(course, ui.game.getLabourMarket(), PanelPieces.CARD_WIDE, false)));
-            none.getChildren().add(Kept.scope("both", () -> PanelPieces.sentence(GAUGES_WORDS, Palette.TEXT_MUTED)));
             if (built <= 0 && comes) none.getChildren().add(Kept.scope("door", () -> buildFor(BuildAdvice.Measure.school(course))));
             return none;
         }
         double[] queue = schools.cohortsInFlight(course);
         VBox funnel = funnel(courseSteps(course), PanelPieces.CARD_WIDE, gate(course).binding().equals("seats") ? 3 : 2, Palette.PEOPLE);
         if (built - seats > .5) {
-            funnel.getChildren().add(Kept.scope("empty", () -> infoLine(people(built - seats) + " seats stand empty for want of teachers",
-                    "A school with no teachers teaches nobody, exactly as a hospital with no doctors treats nobody.",
+            funnel.getChildren().add(Kept.scope("empty", () -> infoLine(people(built - seats) + " seats unstaffed",
+                    "Unstaffed seats are unavailable to students.",
                     false, Palette.SIZE_LABEL, Palette.TEXT_HEAD, PanelPieces.CARD_WIDE)));
         }
         String line = "in class " + people(inFlight) + " of " + people(seats) + " staffed seats"
                 + (built - seats > .5 ? " (" + people(built) + " built)" : "") + " · "
                 + (queue.length > 0 && queue[0] > 0 ? flowText(queue[0]) + " finish next month" : "nobody finishes next month");
         return Kept.column(10, funnel, Kept.scope("gauges", () -> gaugeBars(course, ui.game.getLabourMarket(), PanelPieces.CARD_WIDE, false)),
-                PanelPieces.heading("EVERYBODY PART WAY THROUGH", null, line),
+                PanelPieces.heading("CURRENT STUDENTS", null, line),
                 cohortBars(queue, PanelPieces.CARD_WIDE, 70, Palette.PEOPLE, -1, null, null, "finish next month", "just enrolled", Pieces::flowText,
                         k -> k == 0 ? "finishes next month" : "finishes in " + (k + 1) + " months"));
     }
@@ -3164,8 +3117,8 @@ final class ServicesScreen {
         // until a month runs after a load, say so rather than "none".
         boolean struck = !Double.isNaN(schools.getNewDiplomas());
         out.add(new Kpi("NEW LICENCES", struck ? flowText(licences) : "—",
-                !struck ? "not recorded yet: advance a month"
-                        : licences > 0 ? "from the professional schools this month" : "none this month",
+                !struck ? "Available next month"
+                        : licences > 0 ? "Professional schools this month" : "none this month",
                 Palette.TEXT_HEAD, "Education's Overview", () -> open("Education", OVERVIEW),
                 "licences", Pieces::flowText));
         out.add(new Kpi(schools.getNetCost() > 0 ? "NET COST" : "NET SURPLUS", tightMoney(toDollars(-schools.getNetCost())) + "/mo",
@@ -3267,14 +3220,14 @@ final class ServicesScreen {
         double built = bm.getBuiltEducationPlaces()[t.ordinal()];
         double inFlight = schools.getEnrolled(t);
         if (seats <= 0 && inFlight <= 0) {
-            return built > 0 ? new Gate("staff", "built: no teachers")
-                    : new Gate("built", "not built: " + people(CityNeeds.wouldCome(ui.game, t)) + " would come, " + postsWords(t));
+            return built > 0 ? new Gate("staff", "Built · No teachers")
+                    : new Gate("built", "Unbuilt · " + people(CityNeeds.wouldCome(ui.game, t)) + " would come · " + postsWords(t));
         }
         double free = Math.max(0, seats - inFlight);
         double wanted = schools.eligibleFor(t, pm) * schools.willingShare(t, market) * Education.ENROLMENT_RATE;
-        if (free <= wanted) return new Gate("seats", "held by seats");
-        if (schools.studyAffordability(t, market) <= 0) return new Gate("afford", "nobody can afford it");
-        return new Gate("students", "held by students: " + pct(schools.studyReturn(t, market)) + " return");
+        if (free <= wanted) return new Gate("seats", "Limited by seats");
+        if (schools.studyAffordability(t, market) <= 0) return new Gate("afford", "Tuition unaffordable");
+        return new Gate("students", "Limited by demand · " + pct(schools.studyReturn(t, market)) + " return");
     }
 
     /**
@@ -3290,28 +3243,15 @@ final class ServicesScreen {
     }
 
     /** The diplomas' (i): the teens' note, and what the figure is (and is not). */
-    static final String DIPLOMA_INFO = "Teens age out at a steady rate and the ones who were in school leave with "
-            + "a diploma. Every arrival to this city already has one unless a dear unskilled wage brought them "
-            + "in — otherwise the unskilled band is only ever your own children, so this line is the only "
-            + "thing that grows it.\n\nThe school leavers' diplomas, gross. The band's own movement nets off "
-            + "the diploma-holders who finished college or university, so it can fall in a month a high school handed "
-            + "diplomas out. Not kept by a save: after a load it reads \"not recorded yet\" until a month runs.";
+    static final String DIPLOMA_INFO = "Students still in school when they reach adulthood receive diplomas. Most arrivals already have one.\n\nNew diplomas count school leavers. The total number of diploma holders can fall as students finish higher qualifications. New counts resume a month after loading.";
 
     /** The basic ladder's notes: the minimum of three, and the four-and-three split. */
     static final String LADDER_INFO = String.format(
-            "The ladder serves the minimum of its three stages, not the average — the narrowest is the one "
-            + "holding the rest up, and spare places anywhere else cannot make up for it.%n%n"
-            + "Elementary and middle both teach the child band, so it is split %.0f/%.0f between them — the "
-            + "real four years then three.%n%n"
-            + "The first places are the founding schools': they were there before the city, cost it nothing and never "
-            + "close. The schools built add to them.",
+            "Coverage equals the lowest of the three stages. Spare seats elsewhere cannot fill a shortage.%n%nElementary and middle school split children %.0f/%.0f by years of study (four and three).%n%nFounding schools cost the city nothing and stay open. New schools add seats.",
             Education.ELEMENTARY_SHARE * 100, (1 - Education.ELEMENTARY_SHARE) * 100);
 
     /** The professions page's sentence. */
-    static final String PROFESSIONS_INFO = "A band row on the People screen can say the city has eight hundred "
-            + "graduates and two hundred graduate posts, and every one of those posts still stands empty if "
-            + "they are doctor posts and nobody is a doctor. These four schools are the only way to make your "
-            + "own — and the only other source is migration, which brings a licence roughly one time in ten.";
+    static final String PROFESSIONS_INFO = "Even 800 graduates cannot fill 200 medical posts without licences. Four professional schools train local graduates. About one migrant in ten brings a licence.";
 
     /* ------------------------------- the basic ladder ------------------------------- */
 
@@ -3385,8 +3325,7 @@ final class ServicesScreen {
                 } else {
                     if (!comes) none.getChildren().add(Kept.scope("nobody", () -> words(NOBODY_WOULD_COME, Palette.SIZE_BODY, Palette.TEXT_HEAD)));
                     none.getChildren().add(Kept.scope("not built", () -> words(built > 0
-                            ? "The building is up and nobody is teaching in it — every seat here is "
-                              + "discounted by how much of the staff turned up, and none of them did."
+                            ? "No teachers · No staffed seats"
                             : "Unbuilt · " + (course.requires() == null ? ""
                               : "Requires " + course.requires().label().toLowerCase()
                                 + " · Eligible " + people(eligible)),
@@ -3394,10 +3333,9 @@ final class ServicesScreen {
                     if (comes) {
                         none.getChildren().add(Kept.scope("would come", () -> Kept.row(Palette.GAP,
                                 figure(people(CityNeeds.wouldCome(ui.game, course)), 18, Palette.TEXT_HEAD),
-                                words("would come, at today's wages and tuition · " + postsWords(course), Palette.SIZE_LABEL, Palette.TEXT_LABEL))));
+                                words("expected enrolment · " + postsWords(course), Palette.SIZE_LABEL, Palette.TEXT_LABEL))));
                     }
                     none.getChildren().add(gauges);
-                    none.getChildren().add(Kept.scope("both", () -> words(GAUGES_WORDS, Palette.SIZE_CAPTION, Palette.TEXT_MUTED)));
                     if (built <= 0 && comes) none.getChildren().add(Kept.scope("door", () -> buildFor(BuildAdvice.Measure.school(course))));
                 }
                 return compact ? none : card(none);
@@ -3417,8 +3355,8 @@ final class ServicesScreen {
                     + (built - seats > .5 ? " (" + people(built) + " built)" : "") + " · "
                     + (queue.length > 0 && queue[0] > 0 ? flowText(queue[0]) + " finish next month" : "nobody finishes next month");
             if (built - seats > .5) {
-                funnel.getChildren().add(Kept.scope("empty", () -> infoLine(people(built - seats) + " seats stand empty for want of teachers",
-                        "A school with no teachers teaches nobody, exactly as a hospital with no doctors treats nobody.",
+                funnel.getChildren().add(Kept.scope("empty", () -> infoLine(people(built - seats) + " seats unstaffed",
+                        "Unstaffed seats are unavailable to students.",
                         false, Palette.SIZE_LABEL, Palette.TEXT_HEAD, 560)));
             }
             if (compact) {
@@ -3426,7 +3364,7 @@ final class ServicesScreen {
             }
             HBox top = Kept.row(24, funnel, gauges);
             top.setAlignment(Pos.CENTER_LEFT);
-            return card(top, sectionHead("EVERYBODY PART WAY THROUGH", null, hint(line)), bars);
+            return card(top, sectionHead("CURRENT STUDENTS", null, hint(line)), bars);
         });
     }
 
@@ -3449,73 +3387,49 @@ final class ServicesScreen {
         boolean seatsBind = free <= wanted;
         return List.of(
                 new FunnelStep("could enrol", eligible, people(eligible), COULD_ENROL),
-                new FunnelStep("willing", eligible * willing, pct(willing), "of whom willing: the two gauges, multiplied"),
+                new FunnelStep("willing", eligible * willing, pct(willing), "Wage return × affordability"),
                 new FunnelStep("start a month", wanted, flowText(wanted), String.format(
-                        "About one in %.0f of the willing starts in any given month — a person spends roughly "
-                        + "five years of a working life in a position to consider going back to study.",
+                        "About one in %.0f willing applicants starts each month. Workers consider study for roughly five years.",
                         1 / Education.ENROLMENT_RATE)),
-                new FunnelStep("seats free", free, people(free), "seats not taken by the students in flight"),
+                new FunnelStep("seats free", free, people(free), "Excludes seats already occupied."),
                 new FunnelStep("enrolling", intake, flowText(intake), seatsBind
-                        ? "The seats are the binding constraint: more people want in than the city can teach. "
-                          + "Another school is the answer."
-                        : "The students are the binding constraint: there are seats going spare. Another school "
-                          + "changes nothing — the two gauges are what to move."));
+                        ? "Too few seats. Build another school."
+                        : "Spare seats. Check wages and tuition before adding capacity."));
     }
 
     /** The gates' (i): why that many and not more, as the old page said it under its five lines. */
     static final String GATES_INFO = String.format(
-            "The funnel is why that many and not more. Who could enrol holds the level the course takes, "
-            + "in the workforce - for a professional school, those who do not already hold its licence: "
-            + "nobody trains twice. The two gauges, multiplied, are who of them is willing. About one in "
-            + "%.0f of the willing starts in any given month — a person spends roughly five years of a "
-            + "working life in a position to consider going back to study. The seats free are those the "
-            + "students in flight do not fill, and the smaller of the last two is who enrols: the outlined "
-            + "step is the one holding it shut. Seats binding, another school is the answer; students "
-            + "binding, another school changes nothing — the gauges are what to move.",
+            "Eligible workers need the prerequisite and cannot already hold the licence. Wage return and affordability determine willingness. About one in %.0f willing applicants starts each month over roughly five years. Enrolment is limited by demand or free seats. Add capacity only when seats limit enrolment.",
             1 / Education.ENROLMENT_RATE);
 
     /** Who could enrol, in words (the old page's note). */
-    static final String COULD_ENROL = "Who holds the level this course takes, in the workforce - and for a "
-            + "professional school, those who do not already hold its licence: nobody trains twice.";
+    static final String COULD_ENROL = "Workers need the prerequisite. Professional courses exclude current licence holders.";
 
     /** The wage return's (i) opens on this, then says what the return is measured against (returnNote()). */
-    static final String RETURN_INFO_PREFIX = "How much better off somebody is for doing it - 0 means not worth it.\n\n";
+    static final String RETURN_INFO_PREFIX = "Wage gain after costs · 0 means no benefit.\n\n";
 
     /** Who can afford it, in words. */
     static String affordNote(double afford) {
         return (afford <= 0
-                ? "Nobody. The un-subsidised part is more than "
+                ? "No enrolment · Net tuition reaches "
                   + String.format("%.0f%%", Education.MAX_BURDEN * 100)
-                  + " of what these people earn, which is the point where enrolment stops "
-                  + "entirely. Raise the subsidy or raise their wages."
-                : "Falls straight from everybody at no burden to nobody at "
+                  + " of monthly pay or more. Raise wages or the subsidy."
+                : "Affordability falls steadily from everyone at zero tuition to nobody at "
                   + String.format("%.0f%%", Education.MAX_BURDEN * 100)
-                  + " of a month's pay. This is the poverty trap, stated: a city of "
-                  + "unskilled workers produces no graduates however many schools it builds.")
-                + "\n\nMultiplied, not averaged — either one being zero is a complete answer on "
-                + "its own. A degree that pays no more than the job you have is not worth "
-                + "doing at any price, and one you cannot pay for is not worth doing at "
-                + "any salary.";
+                  + " of monthly pay. More schools alone cannot overcome unaffordable tuition.")
+                + "\n\nWillingness requires both a wage gain and affordable tuition.";
     }
 
     /** What the wage return is actually comparing, in words. */
     String returnNote(EducationType course, LabourMarket market, double back) {
         if (back <= 0) {
             return course.isProfessional()
-                    ? "The licence pays no better than the best job these graduates can "
-                      + "already hold without it. Nobody studies for years to stand still."
-                    : "The level above pays no better than the level these people are on. "
-                      + "Nobody studies for years to stand still.";
+                    ? "The licence pays no more than the best job available without it."
+                    : "The next qualification offers no wage gain.";
         }
         return course.isProfessional()
-                ? "Measured against the best job a graduate can hold WITHOUT the licence — "
-                  + "not against the licensed salary they are studying for, which would "
-                  + "compare the wage to itself. Read off live wages, so a city short of "
-                  + "this profession is a city whose people are choosing it."
-                : "Read off live wages, so a city short of a skill is a city whose people "
-                  + "are choosing to learn it — the labour market's scarcity signal arriving "
-                  + "in the classroom with nothing connecting them deliberately. A doubling "
-                  + "of the return is full participation; past that the answer is already yes.";
+                ? "Compares current pay with the best job available without this licence."
+                : "Current wages determine the return. Doubling expected pay after costs gives full willingness if tuition is affordable.";
     }
 
     /** The old course block's lines - the pipeline, the gates, the two things that move it - as they were. */
@@ -3591,7 +3505,7 @@ final class ServicesScreen {
         out.add(new Kpi("UNSERVED", energy(grid.unservedKwh()), grid.cleared() ? "of " + energy(grid.askedKwh()) + " asked at the grid" : "First clearing pending",
                 grid.unservedKwh() >= .5 ? Palette.BAD : Palette.TEXT_HEAD, "How the power ran",
                 () -> open("Utilities", OVERVIEW), null, null));
-        out.add(new Kpi("NET INCOME", tightMoney(toDollars(net)) + "/mo", "the city's own, after wages",
+        out.add(new Kpi("NET INCOME", tightMoney(toDollars(net)) + "/mo", "City income after costs",
                 Palette.TEXT_HEAD, "The utilities' books", () -> openUtilityBooks(), null, null));
         return out;
     }
@@ -3704,8 +3618,8 @@ final class ServicesScreen {
         out.add(new UtilityRow("Water", Icons.DROP, water.figure(), water.words(),
                 BuildScreen.servedTone(water), wCould, wNow, wAsked,
                 List.of(new Tick(CityNeeds.NETWORK_YELLOW * wNow, Palette.TEXT_MUTED, 1, null,
-                        "NEEDS YOU lists the water once the city asks past here: then it serves "
-                                + CityNeeds.servedPct(lines[0]) + " or less of what it asks")),
+                        "Water alert · Demand met "
+                                + CityNeeds.servedPct(lines[0]) + " or less")),
                 List.of(Part.of("business, billed", wBilled, Palette.BUSINESS),
                         Part.of("homes", wHomes, Palette.PEOPLE),
                         Part.of("residents", uh.getResidentWaterDraw(), Palette.PEOPLE_LIGHT),
@@ -3748,34 +3662,14 @@ final class ServicesScreen {
     }
 
     /** The power row's (i): the unit, the staff discount, one workforce, who is billed. */
-    static final String POWER_INFO = "Power is counted in kilowatts, a rate - the screens wrote watts until "
-            + "0.7.28, a thousand times out.\n\nGeneration is discounted by how much of the plant's staff "
-            + "turned up, so what it makes now can sit under what it could with every station built. One "
-            + "workforce runs power and water both.\n\nOnly businesses are invoiced. Households are not billed "
-            + "for power or water, so the homes' draw, and the city's own buildings', is real load and no "
-            + "revenue.\n\nShort, every industrial and commercial building's output is cut in proportion — a "
-            + "brownout shows up as a smaller economy, not as a dark screen, which is why it can run for years "
-            + "unnoticed.";
+    static final String POWER_INFO = "Power is measured in kilowatts (kW). Before 0.7.28, labels incorrectly showed watts.\n\nPower and water share staff. Vacancies reduce output. Only businesses pay for utilities. Homes and city buildings add demand without revenue. Shortages reduce industrial and commercial output proportionately.";
 
     /** A brownout's (i), as the grid's old alert said it. */
-    static final String BROWNOUT_INFO = "Every industrial and commercial building's output is cut in proportion "
-            + "— a brownout shows up as a smaller economy, not as a dark screen, which is why it can run for "
-            + "years unnoticed.";
+    static final String BROWNOUT_INFO = "A brownout reduces industrial and commercial output in proportion to the power shortage.";
 
     /** The water row's (i). */
-    static final String WATER_INFO = "Water is counted in units of 10,000 gallons a month. The people draw "
-            + "their own (residents), and every building standing draws its own on top - landscaping, cooling, "
-            + "process water - split here by who: the businesses, which are billed; the homes; and the city's own "
-            + "buildings. Splitting the residents from the buildings is the difference between \"stop building "
-            + "housing\" and \"stop building food plants\", and no single total says which.\n\nOnly commercial and "
-            + "industrial draw is invoiced; households are not billed for water. Short, industrial and "
-            + "commercial output is cut in proportion.\n\nA Water Treatment Plant treats fresh water, and the plants "
-            + "together treat no more than the city's lakes and river yield - "
-            + String.format("%,.0f", UtilitiesHandler.FRESH_UNITS_PER_KM2) + " units a month for each km² "
-            + "owned, plus what an older city already pumped; a new city is founded with the lake one plant needs. "
-            + "Past that limit the rest of their nameplate idles: "
-            + "buy lake or river at the land office, or build a Desalination Plant on owned sea, which the limit "
-            + "does not reach.";
+    static final String WATER_INFO = "One water unit is 10,000 gallons per month. Residents and buildings both use water. Only industry and commerce pay. Shortages reduce their output proportionately.\n\nWater Treatment Plant limit · "
+            + String.format("%,.0f", UtilitiesHandler.FRESH_UNITS_PER_KM2) + " units per month per km² of owned lakes and rivers, plus existing withdrawals in older cities. New cities start with water for one plant. For more capacity, buy freshwater land or build a Desalination Plant on owned sea.";
 
     /** A row's old lines, in its fold - kW for watts, and the homes for "resident draw". */
     VBox utilityStatement(String key) {
@@ -3793,7 +3687,7 @@ final class ServicesScreen {
                     sLine("Energy per MWh · Clearing prices", cash(uh.getEnergyPricePerMwh())),
                     uh.isFoundingBook() ? Kept.scope("founding", () -> sNote("Founding tariff · First clearing pending")) : null,
                     coalBurned > 0 ? Kept.scope("coal burned", () -> sLine("Coal burned", String.format("%,.0f t", coalBurned))) : null,
-                    windTurnedAwayMwh > 0 ? Kept.scope("wind turned away", () -> sLine("Wind and the works' surplus turned away", String.format("%,.0f MWh", windTurnedAwayMwh))) : null,
+                    windTurnedAwayMwh > 0 ? Kept.scope("wind turned away", () -> sLine("Curtailed wind and surplus generation", String.format("%,.0f MWh", windTurnedAwayMwh))) : null,
                     unservedMwh > 0 ? Kept.scope("load not served", () -> sLine("Load not served",
                             String.format("%,.0f MWh in %d of the month's six half-blocks", unservedMwh, halfBlocksShort))) : null,
                     sLine("Business consumption billed", power(uh.getBilledElectricityDraw())),
@@ -3806,7 +3700,7 @@ final class ServicesScreen {
         double worksPower = uh.getWaterPowerPerUnit();
         return sColumn(sLine("Unit price", cash(uh.getPricePerWaterUnit())),
                 // ...and the sea works' power in it, while the sea is needed (PW1-W): their draw at the market's price over the water the sea delivered.
-                worksPower != 0 ? Kept.scope("water price power", () -> sLine("...of which the sea works' power", cash(worksPower))) : null,
+                worksPower != 0 ? Kept.scope("water price power", () -> sLine("Included power cost for desalination", cash(worksPower))) : null,
                 sLine("Residents", people(uh.getResidentWaterDraw()) + " units"),
                 sLine("Buildings", people(uh.getBuildingWaterDraw()) + " units"),
                 sTotal("Total draw", people(uh.getWaterConsumption()) + " units", null),
@@ -3843,7 +3737,7 @@ final class ServicesScreen {
         String founding = foundingWords();
         List<Kpi> out = new ArrayList<>();
         out.add(new Kpi("CRIME", people(crime.getRatePer100k()),
-                String.format("a year per 100,000 — %.1fx Canada's", vs),
+                String.format("per 100,000 per year · %.1fx Canada", vs),
                 BuildScreen.verdict(verdictOf(all, CityNeeds.Kind.CRIME)), "Crime factors",
                 () -> open("Safety", OVERVIEW), "crimeRate", Money::people));
         out.add(new Kpi("POLICE COVER", pct(crime.getCoverage()),
@@ -3940,23 +3834,21 @@ final class ServicesScreen {
     }
 
     /** The causes' (i). */
-    static final String CAUSES_INFO = "Each adult counts under the strongest risk factor. Too few police also counts all adults at liberty. Housing and employment reduce risk.";
+    static final String CAUSES_INFO = "Each adult counts under the greatest risk. Police shortages also affect all adults outside prison. Housing and jobs reduce risk.";
 
     /** What is stolen, and the injured (the old "what it did" note). */
-    static final String STOLEN_INFO = "What is stolen goes to the offenders' households. The killings are next"
-            + " month's deaths among the adults; the injured are on this month's sick rate.";
+    static final String STOLEN_INFO = "Offenders' households receive stolen funds. Homicides count toward next month's adult deaths. Injuries raise this month's sick rate.";
 
     /** Anybody caught with no cell (the prisons' note). */
-    static final String CAUGHT_INFO = "Anybody caught with no staffed cell free stays on the street and keeps"
-            + " offending. The released go looking for work like anyone. A sentence is "
-            + Crime.SENTENCE_MONTHS + " months, so the cells needed are six months of the caught.";
+    static final String CAUGHT_INFO = "Without staffed cells, those caught remain free to reoffend. Released prisoners seek work.\nSentence "
+            + Crime.SENTENCE_MONTHS + " months · Cells needed for six months of arrests";
 
     /** The officers against Canada, and the founding constabulary. */
     static final java.util.function.Function<Crime, String> OFFICERS_INFO = crime ->
-            String.format("%s officers per 100,000 people. Canada has %s; full coverage is twice that.",
+            String.format("Officers per 100,000 · City %s · Canada %s · Full coverage twice Canada's rate",
                     people(crime.getOfficersPer100k()), people(Crime.CANADA_OFFICERS_PER_100K))
             + (SafetyType.POLICE.foundingCapacity() > 0 ? String.format(
-                    " The first %s officers are the constabulary the city was founded with, enough for %s people.",
+                    "\nFounding officers %s · Population covered %s",
                     String.format("%.1f", SafetyType.POLICE.foundingCapacity()), people(Healthcare.FOUNDING_CITY)) : "");
 
     /** The old "Where it comes from" table: reason, adults, weight, crimes. */
@@ -4006,7 +3898,7 @@ final class ServicesScreen {
     /** The one line a city with no prison gets (UX9): nothing is spent, and how many of the caught were let go. */
     String noPrisonWords() {
         double letGo = ui.game.getCrime().getNotHeld();
-        return "No prison stands; nothing is spent" + (letGo >= .5 ? ", and " + people(letGo) + " caught " + (Math.round(letGo) == 1 ? "was" : "were")
+        return "No prison · No spending" + (letGo >= .5 ? " · " + people(letGo) + " caught " + (Math.round(letGo) == 1 ? "was" : "were")
                 + " let go this month." : ".");
     }
 
@@ -4027,16 +3919,16 @@ final class ServicesScreen {
         double built = bm.getSafetyCapacity(SafetyType.PRISON), w = narrow() ? PanelPieces.CARD_WIDE : 0;
         final String hold = people(crime.prisoners()) + " in prison · " + people(crime.getPrisonersPer100k())
                 + " per 100,000 · Canada holds about " + people(Crime.CANADA_PRISONERS_PER_100K);
-        page.getChildren().add(Kept.scope("hold head", () -> narrow() ? PanelPieces.heading("CAN THE CITY HOLD WHO THE POLICE CATCH", CAUGHT_INFO, hold)
-                : sectionHead("CAN THE CITY HOLD WHO THE POLICE CATCH", CAUGHT_INFO, hint(hold))));
+        page.getChildren().add(Kept.scope("hold head", () -> narrow() ? PanelPieces.heading("PRISON CAPACITY", CAUGHT_INFO, hold)
+                : sectionHead("PRISON CAPACITY", CAUGHT_INFO, hint(hold))));
         // The cells needed are the one mark on the bar of the cells built: a city that built past its need shows it, and says what is spare.
         String spare = built >= cells[1] ? "spare " + people(built - cells[1]) : "short " + people(cells[1] - built);
-        String says = people(cells[0]) + " staffed cells of " + people(built) + " built · " + people(cells[1]) + " needed, six months of the caught · " + spare;
+        String says = people(cells[0]) + " staffed cells of " + people(built) + " built · " + people(cells[1]) + " needed for six months of arrests · " + spare;
         page.getChildren().add(Kept.scope("hold", () -> card(supplyBar(cells[1], built, cells[0], Palette.PEOPLE, "needed", null, null, w, 12),
                 narrow() ? PanelPieces.note(says, Palette.TEXT_LABEL) : words(says, Palette.SIZE_CAPTION, Palette.TEXT_MUTED),
                 buildFor(BuildAdvice.Measure.of(BuildAdvice.Kind.CELLS)))));
 
-        final String newest = "the newest at the left; each month they move one along";
+        final String newest = "Newest admissions on the left";
         page.getChildren().add(Kept.scope("months head", () -> narrow() ? PanelPieces.heading("BY MONTHS SERVED", null, newest)
                 : sectionHead("BY MONTHS SERVED", null, hint(newest))));
         page.getChildren().add(Kept.scope("months", () -> {
@@ -4051,10 +3943,9 @@ final class ServicesScreen {
                 + (crime.getReleasedEarly() > .05 ? " · " + flowText(crime.getReleasedEarly()) + " released early, no staffed cell" : "");
         page.getChildren().add(Kept.scope("this month", () -> infoLine(month, CAUGHT_INFO, false, Palette.SIZE_BODY, Palette.TEXT_HEAD, narrow() ? PanelPieces.WIDE : 1000)));
         PrisonerHousehold ledger = ui.game.getHouseholdBalance().prisoners();
-        page.getChildren().add(Kept.scope("ledger", () -> infoLine("The prisoners' ledger: " + money(ledger.totalSavings()) + " of savings held · "
-                        + money(ledger.totalDebt()) + " of debt, frozen",
-                "A prisoner's money waits for them: no interest runs on the debt, nothing is"
-                + " invested, and it goes back out with them.", false, Palette.SIZE_BODY, Palette.TEXT_LABEL, narrow() ? PanelPieces.WIDE : 900)));
+        page.getChildren().add(Kept.scope("ledger", () -> infoLine("Prisoners · " + money(ledger.totalSavings()) + " savings held · "
+                        + money(ledger.totalDebt()) + " debt frozen",
+                "No debt interest or investing during imprisonment. Savings return on release.", false, Palette.SIZE_BODY, Palette.TEXT_LABEL, narrow() ? PanelPieces.WIDE : 900)));
         page.getChildren().add(details("safety:prisons", "Prison capacity", () -> {
             javafx.scene.layout.GridPane ring = grid(new double[] {120, 90}, rightAfterFirst(2));
             gridHead(ring, "month", "prisoners");
@@ -4149,10 +4040,10 @@ final class ServicesScreen {
             page.getChildren().add(Kept.scope("nothing", () -> PanelPieces.nothing(healthBooksNothing())));
             return;
         }
-        String recovery = "fees cover " + pct(service.getCostRecovery()) + " of it";
+        String recovery = "Fees cover " + pct(service.getCostRecovery()) + " of costs";
         page.getChildren().add(Kept.scope("cost head", () -> narrow()
-                ? PanelPieces.heading("WHAT CARE COSTS, AND WHAT COMES BACK", null, recovery)
-                : sectionHead("WHAT CARE COSTS, AND WHAT COMES BACK", null, hint(recovery))));
+                ? PanelPieces.heading("CARE COSTS AND FEES", null, recovery)
+                : sectionHead("CARE COSTS AND FEES", null, hint(recovery))));
         page.getChildren().add(Kept.scope("cost", () -> moneyBars("it costs",
                 List.of(new Slice("wages", service.getPayroll(), Palette.MONEY),
                         new Slice("buildings", service.getUpkeep(), Palette.MONEY_LIGHT)),
@@ -4162,8 +4053,8 @@ final class ServicesScreen {
                 bottomLine(tightMoney(toDollars(-service.getNetCost())), service.getNetCost() > 0 ? "net cost to the city a month" : "net surplus to the city a month",
                         pct(service.getCostRecovery()) + " comes back in fees", Palette.TEXT_HEAD))));
         page.getChildren().add(Kept.scope("priced out", () -> infoLine(service.getPricedOutTotal() >= PRICED_OUT_SHOWN
-                        ? people(service.getPricedOutTotal()) + " priced out of care this month"
-                        : "nobody priced out of care this month", pricedOutWords(), false,
+                        ? people(service.getPricedOutTotal()) + " priced out this month"
+                        : "Nobody priced out this month", pricedOutWords(), false,
                 Palette.SIZE_BODY, Palette.TEXT_HEAD, narrow() ? PanelPieces.WIDE : 900)));
         // UX9: the books themselves are on the page, not behind "details": every line, with its amount.
         page.getChildren().add(Kept.scope("statement", this::healthBooksStatement));
@@ -4179,14 +4070,12 @@ final class ServicesScreen {
     String pricedOutWords() {
         Healthcare service = ui.game.getHealthcare();
         return service.getPricedOutTotal() >= PRICED_OUT_SHOWN
-                ? String.format("Fees at x%.2f the founding fee. %s were priced out of care this month "
-                        + "(childcare %s, general %s, senior %s): a household that cannot pay after its "
-                        + "savings, its shares and its credit goes without care rather than without food.",
+                ? String.format("Fees x%.2f the founding fee · Priced out this month %s\nChildcare %s · General %s · Senior %s\nHouseholds without enough savings, shares or credit prioritise food over care.",
                         service.getFeeScale(), people(service.getPricedOutTotal()),
                         people(service.getPricedOut(CareType.CHILDCARE)),
                         people(service.getPricedOut(CareType.GENERAL)),
                         people(service.getPricedOut(CareType.SENIOR)))
-                : String.format("Fees at x%.2f the founding fee, and nobody was priced out of care this month.",
+                : String.format("Fees x%.2f the founding fee · Nobody priced out this month",
                         service.getFeeScale());
     }
 
@@ -4233,9 +4122,7 @@ final class ServicesScreen {
                 Palette.TEXT_BODY, cell, true), 3, line);
         column.getChildren().add(earns);
         if (!measured) {
-            column.getChildren().add(Kept.scope("not measured", () -> sNote("This city was loaded and no month has run since: who was "
-                    + "treated is counted when a month runs, so \"seen\" and \"raised\" wait for it. The month's "
-                    + "treatment fees below were kept by the save.")));
+            column.getChildren().add(Kept.scope("not measured", () -> sNote("Treatment counts and revenue by type available next month. Total treatment fees are from the save.")));
         }
 
         column.getChildren().add(bookRow("Treatment fees", service.getTreatmentFees(), null));
@@ -4251,9 +4138,7 @@ final class ServicesScreen {
         column.getChildren().add(bookRow("Fees back", service.getFees(), null));
         column.getChildren().add(sTotal(service.getNetCost() > 0 ? "Net cost to the city" : "Net surplus to the city", tightMoney(toDollars(-service.getNetCost())), null));
         column.getChildren().add(sNote(String.format(
-                "Fees cover %.0f%% of it. A hospital is not trying to make money — what "
-                + "the rest buys is on the four pages behind this one, in deaths avoided "
-                + "and work done.", service.getCostRecovery() * 100)));
+                "Fees cover %.0f%% of costs. The city funds the rest.", service.getCostRecovery() * 100)));
 
         /* --------------------------- where the money goes --------------------------- */
         column.getChildren().add(sSub("Which kind of care the money goes on"));
@@ -4285,9 +4170,7 @@ final class ServicesScreen {
         }
         column.getChildren().add(split);
         column.getChildren().add(sNote(
-                "Wages here are the posts each building holds, discounted by how many of "
-                + "them are filled — the same figure the coverage pages are discounted by, "
-                + "so an understaffed ward is cheap and useless at the same time."));
+                "Staffing affects both wages and coverage."));
 
         /*
          * THE ENDOWMENT, which has no building and therefore no cost. Worth a
@@ -4299,10 +4182,7 @@ final class ServicesScreen {
         if (Math.abs(gap) > Money.foldAt(.001)) {
             column.getChildren().add(Kept.scope("gap", () -> sLine("Not in the table above", tightMoney(toDollars(gap)), Palette.TEXT_MUTED)));
             column.getChildren().add(Kept.scope("gap note", () -> sNote(
-                    "Healthcare buildings that provide no care type of their own, and the "
-                    + "doctor, nursery, almshouse and churchyard the city was founded with "
-                    + "— those have capacity and no payroll, which is why the coverage "
-                    + "pages count them and this table does not.")));
+                    "Includes buildings without a care type. The founding doctor, nursery, almshouse and churchyard provide care without payroll costs.")));
         }
         return column;
     }
@@ -4320,10 +4200,10 @@ final class ServicesScreen {
                     : onlyFoundingSchools() ? EDUCATION_BOOKS_FOUNDING : EDUCATION_BOOKS_NOT_RUN)));
             return;
         }
-        String dial = "the subsidy dial is at " + pct(schools.getTuitionSubsidy());
+        String dial = "Tuition subsidy " + pct(schools.getTuitionSubsidy());
         page.getChildren().add(Kept.scope("cost head", () -> narrow()
-                ? PanelPieces.heading("WHAT THE SCHOOLS COST, AND WHO PAYS THE TUITION", null, dial)
-                : sectionHead("WHAT THE SCHOOLS COST, AND WHO PAYS THE TUITION", null, hint(dial))));
+                ? PanelPieces.heading("SCHOOL COSTS AND TUITION", null, dial)
+                : sectionHead("SCHOOL COSTS AND TUITION", null, hint(dial))));
         page.getChildren().add(Kept.scope("cost", () -> moneyBars("they cost",
                 List.of(new Slice("teachers", schools.getPayroll(), Palette.MONEY),
                         new Slice("buildings", schools.getUpkeep(), Palette.MONEY_LIGHT)),
@@ -4333,11 +4213,9 @@ final class ServicesScreen {
                 bottomLine(tightMoney(toDollars(-schools.getNetCost())), schools.getNetCost() > 0 ? "net cost to the city a month" : "net surplus to the city a month",
                         schools.getGrossCost() > 0 ? pct(schools.getCostRecovery()) + " comes back in tuition" : "the founding schools cost it nothing",
                         Palette.TEXT_HEAD))));
-        page.getChildren().add(Kept.scope("forgave", () -> infoLine("What the city forgave is tuition it did not charge, not a cost: "
+        page.getChildren().add(Kept.scope("forgave", () -> infoLine("Tuition waived "
                         + money(schools.getSubsidy()) + " this month",
-                "The schools ARE the city, so the subsidy is the city declining to bill itself - forgone revenue, "
-                + "not a second cheque. It is not in the cost (Education.getGrossCost() is staff and buildings); a "
-                + "higher subsidy means less tuition collected, so the city recovers less of the same cost.",
+                "Subsidies reduce tuition revenue. Operating costs cover staff and buildings.",
                 false, Palette.SIZE_BODY, Palette.TEXT_LABEL, narrow() ? PanelPieces.WIDE : 900)));
         // UX9: the books themselves are on the page, not behind "details": every line, with its amount.
         page.getChildren().add(Kept.scope("statement", this::educationBooksStatement));
@@ -4352,7 +4230,7 @@ final class ServicesScreen {
     /** ...and the one line it is: no school standing, the founding schools alone, or a school standing in a loaded city that has not run a month. */
     static final String EDUCATION_BOOKS_NOTHING = "No school stands; nothing is spent.",
             EDUCATION_BOOKS_FOUNDING = "Founding schools · No city costs",
-            EDUCATION_BOOKS_NOT_RUN = "Nothing is spent on the schools yet: advance a month and the books fill in.";
+            EDUCATION_BOOKS_NOT_RUN = "No school spending yet · Accounts available next month";
 
     /**
      * The old Education books, every line but two: "Tuition the city covers"
@@ -4394,7 +4272,7 @@ final class ServicesScreen {
             line++;
         }
         if (line == 1) {
-            column.getChildren().add(Kept.scope("nobody", () -> sentence("Nobody is in a classroom this month, so nothing was billed.", Palette.TEXT_MUTED)));
+            column.getChildren().add(Kept.scope("nobody", () -> sentence("No students · No tuition billed this month", Palette.TEXT_MUTED)));
         } else {
             column.getChildren().add(fees);
         }
@@ -4402,8 +4280,7 @@ final class ServicesScreen {
         column.getChildren().add(bookRow("Households paid", schools.getFees(), null));
         column.getChildren().add(bookRow("The city forgave", schools.getSubsidy(), Palette.ACCENT));
         column.getChildren().add(sNote(String.format(
-                "The subsidy dial is at %.0f%%, so that is the split. It is one dial for "
-                + "every course in the city.", subsidy * 100)));
+                "Tuition subsidy · %.0f%% for all courses", subsidy * 100)));
 
         /* ------------------------------ what it costs ------------------------------ */
         column.getChildren().add(sHead("What it costs"));
@@ -4438,9 +4315,7 @@ final class ServicesScreen {
         }
         if (line > 1) column.getChildren().add(split);
         column.getChildren().add(sNote(
-                "A course with seats and no students still costs its teachers and its "
-                + "upkeep every month — which is what makes a school built in the wrong "
-                + "city expensive rather than merely idle."));
+                "Monthly wages and upkeep continue with no students."));
         return column;
     }
 
@@ -4454,7 +4329,7 @@ final class ServicesScreen {
     }
 
     /** ...and the one line it is. */
-    static final String UTILITY_BOOKS_NOTHING = "The plants sell nothing and cost nothing this month.";
+    static final String UTILITY_BOOKS_NOTHING = "No utility sales or costs this month";
 
     /**
      * Why power sold nothing while load is billed (UX9), or null while it sold something or billed nothing: sales are the kWh
@@ -4463,9 +4338,9 @@ final class ServicesScreen {
     String powerSalesWords(UtilitiesHandler uh) {
         if (uh.getElectricityRevenue() != 0 || !(uh.getBilledElectricityDraw() > 0)) return null;
         return uh.getPricePerWatt() <= 0
-                ? "Power sells at the month's clearing price, and it cleared at " + tightMoney(0) + ": the founding grid runs free. "
-                        + power(uh.getBilledElectricityDraw()) + " is billed, and nothing is charged for it."
-                : "Nothing was sold: none of the " + power(uh.getBilledElectricityDraw()) + " billed was served this month.";
+                ? "Power cleared at " + tightMoney(0) + " · Founding grid free · "
+                        + power(uh.getBilledElectricityDraw()) + " billed at no charge"
+                : "No power sold · " + power(uh.getBilledElectricityDraw()) + " billed demand unserved this month";
     }
 
     /** The share of a draw that is billed: the measured share, where the books said "four fifths" (0.7.28). */
@@ -4492,7 +4367,7 @@ final class ServicesScreen {
         if (crime.getGrossCost() <= 0) {
             page.getChildren().add(Kept.scope("nothing", () -> PanelPieces.nothing(safetyBooksNothing() + (founding == null ? "" : " " + capital(founding) + "."))));
         } else {
-            final String nofees = "no fees: the city pays all of it";
+            final String nofees = "City funded · No fees";
             page.getChildren().add(Kept.scope("cost head", () -> narrow() ? PanelPieces.heading("WHAT SAFETY COSTS", null, nofees)
                     : sectionHead("WHAT SAFETY COSTS", null, hint(nofees))));
             page.getChildren().add(Kept.scope("cost", () -> moneyBars("the police",
@@ -4504,11 +4379,10 @@ final class ServicesScreen {
                     bottomLine(tightMoney(toDollars(-crime.getGrossCost())), "cost to the city a month",
                             perHead(crime, policePay + policeKeep, prisonPay + prisonKeep), Palette.TEXT_HEAD))));
         }
-        String took = "Crime took " + money(crime.getStolenFromHouseholds()) + " from households and "
-                + money(crime.getStolenFromBusinesses()) + " from businesses this month";
+        String took = "Theft · Households " + money(crime.getStolenFromHouseholds()) + " · Businesses "
+                + money(crime.getStolenFromBusinesses()) + " this month";
         page.getChildren().add(Kept.scope("stolen", () -> infoLine(took,
-                "A theft moves money; it does not destroy it. What the businesses lose shows on"
-                + " their cash flow as its own line.", false, Palette.SIZE_BODY, Palette.TEXT_LABEL, narrow() ? PanelPieces.WIDE : 900)));
+                "Offenders receive stolen funds. Businesses record theft in cash flow.", false, Palette.SIZE_BODY, Palette.TEXT_LABEL, narrow() ? PanelPieces.WIDE : 900)));
         // UX9: the books themselves are on the page, not behind "details": every line, with its amount.
         page.getChildren().add(Kept.scope("statement", () -> safetyBooksStatement(policePay, policeKeep, prisonPay, prisonKeep)));
     }
@@ -4517,7 +4391,7 @@ final class ServicesScreen {
     String safetyBooksNothing() { return noneStands(t -> t.getSafety() != SafetyType.NONE) ? SAFETY_BOOKS_NOTHING : SAFETY_BOOKS_NOT_RUN; }
 
     static final String SAFETY_BOOKS_NOTHING = "No stations or prisons · No costs",
-            SAFETY_BOOKS_NOT_RUN = "Nothing was spent on the police or the prisons this month.";
+            SAFETY_BOOKS_NOT_RUN = "No police or prison spending this month";
 
     private static String capital(String words) { return words.substring(0, 1).toUpperCase() + words.substring(1); }
 
@@ -4538,8 +4412,7 @@ final class ServicesScreen {
                 bookRow("Stolen from households", -crime.getStolenFromHouseholds(), null),
                 bookRow("Stolen from businesses", -crime.getStolenFromBusinesses(), null),
                 bookRow("...handed to the offenders' households", crime.getStolen(), null),
-                sNote("A theft moves money; it does not destroy it. What the businesses lose shows on"
-                        + " their cash flow as its own line."));
+                sNote("Business losses appear in cash flow."));
     }
 
     /**
@@ -4548,12 +4421,12 @@ final class ServicesScreen {
      */
     String perHead(Crime crime, double police, double prisons) {
         if (crime.getOfficers() <= 0) return null;
-        String prisoner = crime.prisoners() >= .5 ? tightMoney(toDollars(prisons * 12 / crime.prisoners())) + " a prisoner a year" : null;
+        String prisoner = crime.prisoners() >= .5 ? tightMoney(toDollars(prisons * 12 / crime.prisoners())) + " per prisoner per year" : null;
         String founding = foundingWords();
-        if (founding != null) return founding + (prisoner == null ? "" : ", and " + prisoner);
-        return String.format("%s an officer on shift a year, and %s",
+        if (founding != null) return founding + (prisoner == null ? "" : " · " + prisoner);
+        return String.format("%s per officer on shift per year · %s",
                 tightMoney(toDollars(police * 12 / Math.max(1, crime.getOfficers() - SafetyType.POLICE.foundingCapacity()))),
-                prisoner == null ? "nothing a prisoner a year" : prisoner);
+                prisoner == null ? "no annual cost per prisoner" : prisoner);
     }
 
     /* =====================================================================
@@ -4665,13 +4538,13 @@ final class ServicesScreen {
         boolean wires = row != null && row.wires();
         String tone = BuildScreen.servedTone(power.served());
         if (gap > 0) {
-            String thrown = grid.curtailedKwh() >= .5 ? ": " + energy(grid.curtailedKwh()) + " made this month was thrown away" : "";
-            return PanelPieces.alarm(wires ? Icons.PYLON : Icons.UTILITIES, tone, Money.power(gap), "short at the peak" + (wires ? ", by the wires" : ""),
+            String thrown = grid.curtailedKwh() >= .5 ? " · " + energy(grid.curtailedKwh()) + " curtailed this month" : "";
+            return PanelPieces.alarm(wires ? Icons.PYLON : Icons.UTILITIES, tone, Money.power(gap), "peak shortfall" + (wires ? " · Grid limit" : ""),
                     wires ? "Grid capacity below generation" + thrown
                             : "Insufficient peak generation" + thrown,
                     buildFor(BuildAdvice.Measure.of(wires ? BuildAdvice.Kind.GRID : BuildAdvice.Kind.POWER)));
         }
-        return PanelPieces.alarm(Icons.UTILITIES, tone, energy(grid.unservedKwh()), "of the month's load went unserved",
+        return PanelPieces.alarm(Icons.UTILITIES, tone, energy(grid.unservedKwh()), "unserved this month",
                 "Shortage outside peak hours",
                 buildFor(BuildAdvice.Measure.of(BuildAdvice.Kind.POWER)));
     }
@@ -4719,7 +4592,7 @@ final class ServicesScreen {
     private VBox powerRanGroup() {
         PowerView.View v = PowerView.of(ui.game);
         if (!v.cleared()) {
-            return healthGroup(Icons.PYLON, "How the power ran, this month", null, null,
+            return healthGroup(Icons.PYLON, "Monthly dispatch", null, null,
                     PanelPieces.sentence("Founding tariff · First clearing pending", Palette.TEXT_MUTED));
         }
         // "Lost on the wires" is the model's generated energy less what it delivered (PowerView has no total for it): both are its getters.
@@ -4732,7 +4605,7 @@ final class ServicesScreen {
         chips.getChildren().add(Kept.scope("curtailed", () -> PanelPieces.iconChip("curtailed " + energy(v.curtailedKwh()) + (thrown ? ": made and thrown away" : ""),
                 thrown ? Palette.WARN : Palette.TEXT_LABEL, Icons.PYLON)));
         chips.getChildren().add(Kept.scope("price", () -> PanelPieces.iconChip("cleared at " + priceRange(v), Palette.TEXT_LABEL, Icons.COIN)));
-        return healthGroup(Icons.PYLON, "How the power ran, this month", energy(v.askedKwh()) + " asked", null,
+        return healthGroup(Icons.PYLON, "Monthly dispatch", energy(v.askedKwh()) + " asked", null,
                 Kept.scope("bar", () -> liveCauses(ran, cardWide(), 14, ServicesScreen::energy)), chips);
     }
 
@@ -4915,8 +4788,7 @@ final class ServicesScreen {
         lines.add(Kept.scope("net", () -> PanelPieces.line("External net income", tm(out), out < 0 ? Palette.MONEY_OUT : Palette.MONEY, true)));
         if (transfer != 0) {
             lines.add(Kept.scope("transfer", () -> PanelPieces.line("Waterworks transfer", tm(transfer), Palette.TEXT_MUTED, false)));
-            lines.add(Kept.scope("transfer note", () -> PanelPieces.note("The city's own buildings are not billed: the water works' power is paid by the water's books to the power's, "
-                    + "in neither one's outside income, and the treasury never sees it.", Palette.TEXT_MUTED)));
+            lines.add(Kept.scope("transfer note", () -> PanelPieces.note("Internal payment · No external revenue or treasury impact", Palette.TEXT_MUTED)));
         }
         return healthGroup(Icons.BANKNOTE, "What power earns", null, null, lines.toArray(new Node[0]));
     }
@@ -4938,7 +4810,7 @@ final class ServicesScreen {
                 segmentBar(List.of(new Segment(v.firmKw(), Palette.PEOPLE, false, null, null, "firm " + power(v.firmKw()), null)),
                         Math.max(1, Math.max(v.firmKw(), v.peakKw())),
                         List.of(new Tick(v.peakKw(), Palette.TEXT_HEAD, 2, null, "peak " + power(v.peakKw()))), bw, 12))));
-        body.getChildren().add(sectionHead("MERIT ORDER", "Load includes losses. Firm capacity uses staffed output and calm wind. Receipts use clearing prices before costs.", null));
+        body.getChildren().add(sectionHead("MERIT ORDER", "Load includes losses. Firm capacity assumes current staffing and calm winds. Receipts use clearing prices before costs.", null));
         for (PowerView.Row row : v.rows()) body.getChildren().add(Kept.scope(row.record().id(), () -> powerRun(row)));
         PowerView.Bill b = v.bill();
         body.getChildren().add(sectionHead("TARIFF PER MWh DELIVERED", "Heavy industry and mining pay transmission without distribution. Homes pay no power bill.", null));
@@ -5003,8 +4875,7 @@ final class ServicesScreen {
         lines.add(Kept.scope("net", () -> PanelPieces.line("External net income", tm(out), out < 0 ? Palette.MONEY_OUT : Palette.MONEY, true)));
         if (transfer != 0) {
             lines.add(Kept.scope("transfer", () -> PanelPieces.line("Power transfer", tm(-transfer), Palette.TEXT_MUTED, false)));
-            lines.add(Kept.scope("transfer note", () -> PanelPieces.note("The works' power is paid to the power utility, the city's own: it is in neither one's outside income, "
-                    + "and the treasury never sees it.", Palette.TEXT_MUTED)));
+            lines.add(Kept.scope("transfer note", () -> PanelPieces.note("Internal payment · No external revenue or treasury impact", Palette.TEXT_MUTED)));
         }
         return healthGroup(Icons.BANKNOTE, "What water earns", null, null, lines.toArray(new Node[0]));
     }
@@ -5106,7 +4977,7 @@ final class ServicesScreen {
         double[] cells = cellFigures();
         return PanelPieces.alarm(Icons.CELL, level > 0 ? BuildScreen.verdict(level) : Palette.WARN, flowText(crime.getNotHeld()),
                 "caught this month, and let go" + (noPrison() ? ": no prison stands" : ": the cells are full"),
-                noPrison() ? "nothing is spent on prisons, so nobody caught is held" : people(cells[0]) + " staffed cells for " + people(cells[1]) + " needed",
+                noPrison() ? "No prison spending · No arrests result in detention" : people(cells[0]) + " staffed cells for " + people(cells[1]) + " needed",
                 buildFor(BuildAdvice.Measure.of(BuildAdvice.Kind.CELLS)));
     }
 
@@ -5217,9 +5088,9 @@ final class ServicesScreen {
         double net = ui.game.getServicesManager().getServiceNetIncome();
         double transfer = uh.getWaterPowerPaid(), powerOut = uh.getPowerNetOutside(), waterOut = uh.getWaterNetOutside();
 
-        final String pays = "the city's own plants: what they sell less their wages is the city's";
-        page.getChildren().add(Kept.scope("plants head", () -> narrow() ? PanelPieces.heading("DO THE PLANTS PAY FOR THEMSELVES", null, pays)
-                : sectionHead("DO THE PLANTS PAY FOR THEMSELVES", null, hint(pays))));
+        final String pays = "City revenue less operating costs";
+        page.getChildren().add(Kept.scope("plants head", () -> narrow() ? PanelPieces.heading("UTILITY INCOME AND COSTS", null, pays)
+                : sectionHead("UTILITY INCOME AND COSTS", null, hint(pays))));
         // The power plants' costs: the wages, and what they bought (the works' power, the fuel and the upkeep) when they bought any.
         List<Slice> powerCosts = new ArrayList<>(List.of(new Slice("power wages", elecPay, Palette.MONEY)));
         if (uh.getPowerBought() != 0) powerCosts.add(new Slice("power bought", uh.getPowerBought(), Palette.MONEY_LIGHT));
@@ -5228,7 +5099,7 @@ final class ServicesScreen {
                 List.of(new Slice("power sales", elecSales, Palette.PEOPLE)),
                 "power: costs",
                 powerCosts,
-                bottomLine(tightMoney(toDollars(powerOut)), "power's net income, outside the city",
+                bottomLine(tightMoney(toDollars(powerOut)), "Power · External net income",
                         power(uh.getBilledElectricityDraw()) + " billed, " + pct(billedShare(uh.getBilledElectricityDraw(), uh.getConsumption())) + " of the draw",
                         Palette.TEXT_HEAD))));
         String unsold = powerSalesWords(uh);
@@ -5236,8 +5107,7 @@ final class ServicesScreen {
                 : words(unsold, Palette.SIZE_BODY, Palette.TEXT_LABEL)));
         // The sale to the city's own water works, once: a line of its own between the two books, on no bar.
         if (transfer != 0) {
-            String moved = "Internal transfer: power sold the city's own water works " + tightMoney(toDollars(transfer)) + " of power. It is in neither bar and neither net: "
-                    + "city buildings are not billed, so the two books pay each other and the treasury never sees it.";
+            String moved = "Internal transfer · Power sold to waterworks " + tightMoney(toDollars(transfer)) + " · Excluded from external income and treasury totals";
             page.getChildren().add(Kept.scope("transfer", () -> narrow() ? PanelPieces.sentence(moved, Palette.TEXT_LABEL)
                     : words(moved, Palette.SIZE_BODY, Palette.TEXT_LABEL)));
         }
@@ -5245,7 +5115,7 @@ final class ServicesScreen {
                 List.of(new Slice("water sales", waterSales, Palette.PEOPLE)),
                 "water: costs",
                 List.of(new Slice("water wages", waterPay, Palette.MONEY)),
-                bottomLine(tightMoney(toDollars(waterOut)), "water's net income, outside the city",
+                bottomLine(tightMoney(toDollars(waterOut)), "Water · External net income",
                         pct(billedShare(uh.getBilledWaterDraw(), uh.getWaterConsumption())) + " of it billed",
                         Palette.TEXT_HEAD))));
         // The sum of the two, the figure THEY EARN is: the power's net and the water's net, said so.
@@ -5279,12 +5149,10 @@ final class ServicesScreen {
                 upkeepAbroad != 0 ? Kept.scope("upkeep abroad", () -> bookRow("Plant upkeep, paid abroad", -upkeepAbroad, null)) : null,
                 sTotal("Net income, outside the city", tightMoney(toDollars(powerOut)), null),
                 waterPower != 0 ? Kept.scope("sold to the water", () -> bookRow("Waterworks transfer", waterPower, Palette.TEXT_MUTED)) : null,
-                // The transfer's own note, under its line: one sentence of its own, so the tariff's note stays two lines in the wide sheet (PanelPagesCheck 7).
-                waterPower != 0 ? Kept.scope("transfer note", () -> sNote("The water works' power, which the water's books pay: in neither book's outside income, and "
-                        + tightMoney(0) + " in the treasury.")) : null,
-                sNote(String.format("%s billed at the month's market price, %s a kW for shops and offices, "
-                        + "%s for heavy industry. The other %s is the homes and the city's own "
-                        + "buildings, which is real load and no outside revenue.",
+                // An internal sale leaves the treasury unchanged.
+                waterPower != 0 ? Kept.scope("transfer note", () -> sNote("Internal payment · Treasury impact "
+                        + tightMoney(0))) : null,
+                sNote(String.format("Billed %s · Shops and offices %s/kW · Industry %s/kW · Unbilled homes and city %s",
                         power(uh.getBilledElectricityDraw()), cash(uh.getPricePerWatt()), cash(uh.getIndustryPricePerWatt()),
                         power(uh.getUnbilledElectricityDraw()))),
                 sHead("Water"),
@@ -5292,8 +5160,7 @@ final class ServicesScreen {
                 bookRow("Wages", -waterPay, null),
                 sTotal("Net income, outside the city", tightMoney(toDollars(waterOut)), null),
                 waterPower != 0 ? Kept.scope("water works power", () -> bookRow("Power transfer at market price", -waterPower, Palette.TEXT_MUTED)) : null,
-                sNote(String.format("%s of %s units billed, %s of it. Households are not billed for "
-                        + "power or water, so the rest is supplied and never paid for.",
+                sNote(String.format("Water billed %s of %s units · %s · Households exempt",
                         people(uh.getBilledWaterDraw()), people(uh.getWaterConsumption()),
                         pct(billedShare(uh.getBilledWaterDraw(), uh.getWaterConsumption())))),
                 sHead("Both together"),
@@ -5308,10 +5175,6 @@ final class ServicesScreen {
                         bookRow("Power bought from grid", bought, Palette.TEXT_MUTED),
                         sLine("The transfer, together", tightMoney(toDollars(sold + bought))))) : null,
                 sTotal("Net income", tightMoney(toDollars(net)), null),
-                sLine("Staff turnout", pct(uh.getAverageUtilityFill())),
-                sNote("One workforce runs both, so they cannot be short-staffed independently."),
-                sNote("These are the utilities' own books. The plants are the city's own: what they "
-                        + "sell less their wages goes into the city's cash each month, which is why this page "
-                        + "has an income at the bottom and the other three have a cost."));
+                sLine("Staff turnout", pct(uh.getAverageUtilityFill())));
     }
 }

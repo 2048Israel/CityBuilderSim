@@ -1114,17 +1114,14 @@ final class PeopleScreen {
             line = "All housed";
             whole = line;
         } else if (doubled < .5) {
-            line = String.format("%s %s a flatshare: five single adults to a home.", households(shares), isOne(shares) ? "is" : "are");
-            whole = String.format("%s %s a flatshare — five single adults to a home, which is what "
-                    + "people do first when housing is tight. They would rather live alone.", households(shares), isOne(shares) ? "is" : "are");
+            line = flatshares(shares) + " · Five adults per home";
+            whole = line;
         } else {
-            line = String.format("%s, and %s doubled up two to a home.", flatshares(shares), households(doubled));
-            whole = String.format("%s, and %s %s doubled up two to a home. Doubling up is "
-                    + "the last resort — the city has run out of single adults to crowd and is now crowding "
-                    + "families.", flatshares(shares), households(doubled), isOne(doubled) ? "is" : "are");
+            line = flatshares(shares) + " · " + households(doubled) + " sharing, two per home";
+            whole = line + ". Families share after single adults form groups of five.";
         }
         if (spare <= -.5) {
-            whole += String.format(" The city is short of %s homes for the households that want one.",
+            whole += String.format(" · Shortfall %s homes",
                     people(-spare));
         }
         return new Homes(built, needed, spare, bm.getHomesUnderConstruction(), shares, doubled, row.level() == 0, tone, word,
@@ -1293,21 +1290,15 @@ final class PeopleScreen {
         double brake = m.getLastBrake();
         String why, tone, word;
         if (m.getLastCrowding() <= 0) {
-            why = "Nobody else can fit. Every flatshare and every doubled-up household "
-                + "the city can form has already formed — build homes and the queue "
-                + "outside starts moving again.";
+            why = "No housing capacity · All sharing options exhausted";
             tone = Palette.BAD;
             word = "full";
         } else if (m.getLastCrowding() < .95) {
-            why = String.format("Housing is tight enough to turn people away: only %.0f%% "
-                    + "of the people this city attracts can find somewhere to live. The "
-                    + "jobs are still pulling.", m.getLastCrowding() * 100);
+            why = String.format("Housing shortage · Room for %.0f%% of potential arrivals", m.getLastCrowding() * 100);
             tone = Palette.WARN;
             word = "tight";
         } else if (m.getLastDepartures() > 0 && m.getLastDecliningShare() > 0) {
-            why = String.format("People are leaving. %.0f%% of the city's payroll sits in "
-                    + "trades that have been shrinking for a year or have stopped paying "
-                    + "altogether.", m.getLastDecliningShare() * 100);
+            why = String.format("Departures · %.0f%% of payroll in industries declining for a year or no longer paying", m.getLastDecliningShare() * 100);
             tone = Palette.BAD;
             word = "leaving";
         } else if (target > population && brake < 1) {
@@ -1315,16 +1306,12 @@ final class PeopleScreen {
             // It comes before the plain "leaving": past the healthy rate the jobless drift away every month, so
             // the departures are the brake's other half, not news of their own.
             String drift = m.getLastDepartures() > 0
-                    ? " Meanwhile the jobless over it drift away." : "";
+                    ? " · Unemployed residents leaving" : "";
             why = brake <= 0
-                ? String.format("Nobody moved here for work last month: the out-of-work share was past the "
-                    + "%.0f%% at which newcomers stay away (%.1f%% now). Arrivals pick up again as it "
-                    + "falls back toward the healthy %.0f%%.%s",
+                ? String.format("No job arrivals last month · Unemployment threshold %.0f%% · Current %.1f%% · Normal %.0f%%%s",
                     Migration.ARRIVALS_STOP_OUT_OF_WORK * 100, outOfWork * 100,
                     Migration.HEALTHY_OUT_OF_WORK * 100, drift)
-                : String.format("Arrivals ran at %.0f%% of the draw's pace last month, slowed by an "
-                    + "out-of-work share past the healthy %.0f%% (%.1f%% now). They slow further as it "
-                    + "climbs, stop at %.0f%%, and quicken as it falls back.%s", brake * 100,
+                : String.format("Arrivals %.0f%% of potential · Normal unemployment %.0f%% · Current %.1f%% · Arrivals stop at %.0f%%%s", brake * 100,
                     Migration.HEALTHY_OUT_OF_WORK * 100, outOfWork * 100,
                     Migration.ARRIVALS_STOP_OUT_OF_WORK * 100, drift);
             tone = Palette.WARN;
@@ -1332,23 +1319,17 @@ final class PeopleScreen {
         } else if (m.getLastDepartures() > 0) {
             // WG2: the jobless past the healthy rate leave too, whatever the trades are doing.
             why = outOfWork > Migration.HEALTHY_OUT_OF_WORK
-                ? String.format("People are leaving, though no trade has been shrinking for a year: with "
-                    + "%.1f%% of the labour force out of work, past the healthy %.0f%%, the jobless over it "
-                    + "drift away, as do those that crime or empty pockets send.", outOfWork * 100,
+                ? String.format("Departures · Unemployment %.1f%% exceeds %.0f%% · Crime and poverty also contribute", outOfWork * 100,
                     Migration.HEALTHY_OUT_OF_WORK * 100)
-                : "People are leaving, though no trade has been shrinking for a year: crime or empty "
-                    + "pockets are sending them.";
+                : "Departures due to crime or poverty";
             tone = Palette.BAD;
             word = "leaving";
         } else if (target > population) {
-            why = "Work is going begging and there is room to house whoever takes it. "
-                + "People are still arriving.";
+            why = "Jobs and housing available · Arrivals continue";
             tone = Palette.GOOD;
             word = "growing";
         } else {
-            why = String.format("The city is about the size its jobs and housing support. Nobody is "
-                + "leaving: at no more than the healthy %.0f%% out of work the jobless stay for the next "
-                + "opening.", Migration.HEALTHY_OUT_OF_WORK * 100);
+            why = String.format("Stable population · No departures · Unemployment at or below %.0f%%", Migration.HEALTHY_OUT_OF_WORK * 100);
             tone = Palette.TEXT_MUTED;
             word = "settled";
         }
@@ -1458,12 +1439,11 @@ final class PeopleScreen {
             cover = "No EI claimants.";
             whole = cover;
         } else if (premiums >= paid) {
-            cover = "The premiums cover what EI pays out; the rest is revenue.";
+            cover = "Premiums cover EI · Surplus to general revenue";
             whole = cover;
         } else {
-            cover = String.format("The premiums cover %.0f%% of what EI paid.", premiums / paid * 100);
-            whole = String.format("The premiums cover %.0f%% of it. The rest is general revenue - a bust costs "
-                    + "the treasury twice, in EI and in the premiums on the wages that went.", premiums / paid * 100);
+            cover = String.format("Premiums cover %.0f%% of EI", premiums / paid * 100);
+            whole = String.format("Premiums cover %.0f%% · General revenue covers the shortfall", premiums / paid * 100);
         }
         return new Pool(in, out, u.getDroppedOffEi(), paid, premiums,
                 u.onEi() >= .5 ? u.getBenefitPerClaimant() : 0, em.getTaxPolicy().getEiPremiumRate(), cover, whole);
@@ -1529,15 +1509,12 @@ final class PeopleScreen {
             double reach = Migration.reach(market.bandPremium(wb));
             if (reach <= 0) continue;
             if (pulled.length() > 0) pulled.append(", ");
-            pulled.append(String.format("%s at %.0f%% of what the world can spare",
+            pulled.append(String.format("%s %.0f%%",
                     wb.label().toLowerCase(), reach * 100));
         }
         return pulled.length() > 0
-                ? "Paying over the going rate is pulling " + pulled + ". At the going rate "
-                  + "the pull is nothing at all, which is why a school is the other answer."
-                : "Nobody above a diploma is being drawn here: every band above one is paid the going "
-                  + "rate or less, and the going rate is what that trade costs everywhere. "
-                  + "Bid a band up or build the school that makes your own.";
+                ? "Share of available recruits at above-market wages · " + pulled
+                : "No extra arrivals · Pay at or below market rates";
     }
 
     /* =====================================================================
@@ -1862,8 +1839,7 @@ final class PeopleScreen {
         c.getChildren().add(cardHead(yearView ? "THE LAST TWELVE MONTHS" : "THIS MONTH", null, toggle));
         // Kept: what is drawn only sometimes is a scope of its own, so its presence shifts nothing after it.
         if (!m.available()) {
-            c.getChildren().add(Kept.scope("unavailable", () -> words("Not a year of history yet: the year shows once the city has lived thirteen "
-                    + "months.", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
+            c.getChildren().add(Kept.scope("unavailable", () -> words("Annual totals available after 13 months", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
             return c;
         }
         c.getChildren().add(Kept.scope("ends", () -> {
@@ -1929,8 +1905,7 @@ final class PeopleScreen {
             });
             if (!key.getChildren().isEmpty()) c.getChildren().add(key);
         } else {
-            c.getChildren().add(Kept.scope("year note", () -> words("Twelve months of the history's births, deaths and moves, in whole people "
-                    + "each month.", Palette.SIZE_CAPTION, Palette.TEXT_MUTED)));
+            c.getChildren().add(Kept.scope("year note", () -> words("12 months · Monthly counts rounded", Palette.SIZE_CAPTION, Palette.TEXT_MUTED)));
         }
         return c;
     }
@@ -1942,9 +1917,8 @@ final class PeopleScreen {
      */
     String notStruck() {
         return ui.game.getHistorySave().months() <= 1
-                ? "Nothing yet: the draw, and who came for it, are struck when the city's first month runs."
-                : "Not recorded yet: this city was saved before 0.7.27 kept the month's draw and who came and "
-                  + "went by skill. The month's counts are the history's. Play a month and it is all here.";
+                ? "Migration pending until month end"
+                : "Pre-0.7.27 save · Historical totals only until month end. Migration by skill resumes next month.";
     }
 
     /** The same parts taken away: a waterfall's step down is negative, and so are its parts. */
@@ -2004,13 +1978,8 @@ final class PeopleScreen {
                         || inMix[WageBand.COLLEGE.ordinal()] > 0
                         || inMix[WageBand.UNIVERSITY.ordinal()] > 0
                         || inMix[WageBand.NONE.ordinal()] > 0
-                ? "A diploma is what an ordinary arrival has. Anything else is bought: "
-                  + "those rows are here because the city is paying over the going rate "
-                  + "for them — labourers without a diploma for a dear unskilled wage, "
-                  + "graduates for a dear graduate one."
-                : "Nobody arrives without a diploma, and nobody above one either — at the "
-                  + "going rate nobody has a reason to prefer this city. Bid a band's "
-                  + "wage up, or build the school.", Palette.SIZE_LABEL, Palette.TEXT_LABEL));
+                ? "Above-market pay attracts workers without diplomas and graduates."
+                : "No arrivals outside the diploma tier · Other pay at or below market", Palette.SIZE_LABEL, Palette.TEXT_LABEL));
         body.setMaxWidth(Pieces.POPOVER_WIDTH + 40);
         openPopover(anchor, body);
     }
@@ -2029,9 +1998,7 @@ final class PeopleScreen {
                 + flowText(migration.getLastCrimeDepartures()) + " driven out by crime",
                 Palette.SIZE_BODY, Palette.TEXT_HEAD));
         body.getChildren().add(skillBar(migration.getLastDepartureMix()));
-        body.getChildren().add(words("The educated leave first, and by a wide margin — their labour market is "
-                + "national while a labourer's is local. A band whose wage has hit its "
-                + "floor with people to spare sheds them every month.", Palette.SIZE_LABEL, Palette.TEXT_LABEL));
+        body.getChildren().add(words("Graduates leave sooner. Surplus workers at the wage floor leave each month.", Palette.SIZE_LABEL, Palette.TEXT_LABEL));
         body.setMaxWidth(Pieces.POPOVER_WIDTH + 40);
         openPopover(anchor, body);
     }
@@ -2039,17 +2006,9 @@ final class PeopleScreen {
     /* ------------------------------ why they come ------------------------------ */
 
     /** WHY PEOPLE COME's (i): what the bridge is. */
-    static final String WHY_INFO = "The city draws people the way Migration strikes it each month: every post "
-            + "supports a number of residents - its worker and the household behind them - and the homes "
-            + "comfortably hold their people; jobs weigh three parts to the homes' one. Dear rent and crime cut "
-            + "both halves, and nothing raises the jobs' draw; good senior care lifts the homes' draw only. "
-            + "Arrivals close part of the gap between the draw and the city each month, "
-            + "slowed as housing runs out; people leave when a trade has been dying for a year, a band is pinned "
-            + "with people to spare, they go broke, or crime drives them out. Once the city is "
-            + Migration.BRAKE_FROM_MONTH / 12 + " years old, arrivals are also slowed as more than "
-            + String.format("%.0f%%", Migration.HEALTHY_OUT_OF_WORK * 100) + " of the labour force is out of "
-            + "work and stopped at " + String.format("%.0f%%", Migration.ARRIVALS_STOP_OUT_OF_WORK * 100)
-            + ", and the jobless over the healthy rate drift away.";
+    static final String WHY_INFO = "Jobs account for ¾ of potential population and housing ¼. High rent and crime reduce both. Senior care raises the housing component. "
+            + String.format("After %d years, unemployment above %.0f%% slows arrivals and increases departures. Arrivals stop at %.0f%%.",
+                    Migration.BRAKE_FROM_MONTH / 12, Migration.HEALTHY_OUT_OF_WORK * 100, Migration.ARRIVALS_STOP_OUT_OF_WORK * 100);
 
     /** One box of the bridge: a caption over a figure, and what a click on it does. */
     VBox bridgeBox(String caption, String value, String under, String tone, Runnable go, String tip) {
@@ -2095,8 +2054,7 @@ final class PeopleScreen {
     }
 
     /** The homes' box's tip. */
-    private static final String ROOM_TIP = "The people the city's homes comfortably hold - people, not homes - weighted one part in "
-            + "four. Click for Build › Homes.";
+    private static final String ROOM_TIP = "Housing capacity in people · ¼ of migration target · Build › Homes";
 
     /** The draw's tip: the month's target, which arrivals chase. */
     private static String drawsTip() {
@@ -3771,16 +3729,10 @@ final class PeopleScreen {
     javafx.scene.Node revealBottom = null;
 
     /** The page's (i): what its money is counted in. */
-    static final String IN_DOLLARS = "Every figure on this page is in dollars, not the thousands the rest of the "
-            + "game counts in. What a household has left is its month: what came in, less the tax, the rent, the "
-            + "fees and the shopping.";
+    static final String IN_DOLLARS = "Amounts in dollars · Income less taxes, rent, fees and shopping";
 
     /** The order a household pays in, and what happens when it comes up short: the verdict's (i). */
-    static final String PAID_IN_ORDER = "The order is fixed: the payslip first, then rent, then the fees and the card minimum, and "
-            + "the shop takes what is left. A household short of the last one "
-            + "spends its savings, then borrows — at a rate that climbs with what "
-            + "it already owes — and only when both are gone does it eat less. "
-            + "That last step is a health problem: hunger is in the sick rate.";
+    static final String PAID_IN_ORDER = "Households pay rent, fees and card minimums before shopping. Shortfalls use savings, then loans at rising rates. Hunger increases illness.";
 
     /** WITHOUT ENOUGH's tooltip: what a kind of working household is, and what short of enough means. */
     static final String WITHOUT_ENOUGH = "We group working households by family type, pay tier and age group. "
@@ -5537,24 +5489,19 @@ final class PeopleScreen {
        (a probe reads every word), and the drawing sets them out in both forms. */
 
     /** The (i) of OWN THEIR HOME: who is counted, and the rest. */
-    static final String OWN_INFO = "The households that own the home they live in, over every household in the city; the rest rent. "
-            + "The stages below say how far each has come against how far the market's buyers would take it.";
+    static final String OWN_INFO = "Owner households / all households. Others rent.";
 
     /** The (i) of A HOME COSTS: how the price is struck. */
-    static final String HOME_COST_INFO = "The mean quote of the homes standing, each class's price weighted by the homes of that class. "
-            + "Under it is the mean price the month's sales fetched, which can sit above or below the quote.";
+    static final String HOME_COST_INFO = "Average asking price weighted by homes per class, with actual sales prices below.";
 
     /** The (i) of PRICE OVER PAY: the years of a household's pay a home costs. */
-    static final String PRICE_OVER_PAY_INFO = "The years of a household's wages and pensions a home costs: the mean home's price over "
-            + "what the mean household earns in a year, gross. The higher it stands, the fewer can buy.";
+    static final String PRICE_OVER_PAY_INFO = "Mean home price / mean annual household wages and pensions before tax";
 
     /** The (i) of HOMES SOLD: what counts as a sale, and months' supply. */
-    static final String HOMES_SOLD_INFO = "Homes sold this month by every seller: owners moving on, estates, leavers, defaulters and Real Estate's own lots. "
-            + "Months' supply is the homes listed over the month's sales: how long the listings would take to clear at this pace.";
+    static final String HOMES_SOLD_INFO = "All sales this month, including repossessions. Months of supply = listings / sales.";
 
     /** The (i) of the stage rows: the bar, and its mark. */
-    static final String HOME_STAGES_INFO = "The share of each stage's households that own their home, as the bar. The mark is the share the market's "
-            + "buyers would take that stage to; a stage under its mark has buyers still to come, one over it has sellers.";
+    static final String HOME_STAGES_INFO = "Ownership by life stage · Mark shows target share. Below target indicates potential buyers, above target potential sellers.";
 
     /** A count of homes or households, which the model holds as numbers that need not be whole: under 10 with one decimal, else whole with grouping. */
     static String homeCount(double n) {

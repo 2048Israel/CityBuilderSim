@@ -1532,9 +1532,7 @@ final class GovernmentScreen {
      * (Game.getPrizePaid(), TreasuryLine.PRIZES), which the books strike in this line as the transfer to a firm it is (strikeGovernmentBooks(), R4 ★5).
      */
     VBox subsidiesSpendDetail(double total, String colour) {
-        return payers("to whom", "The sectors the city props up with its standing subsidies, and the Research Labs' share of the prize for a find made "
-                + "here: a prize is paid as a subsidy is, into the labs' owners' till. The dials are Policy › " + PolicyScreen.PROMISES + " › Subsidies and Policy › Research › "
-                + "Funding.", List.of(new Payer("The sectors kept going", ui.game.getTotalSubsidyPaid(), null),
+        return payers("to whom", "Subsidies and Research Labs prizes · Policy › " + PolicyScreen.PROMISES + " › Subsidies and Policy › Research › Funding", List.of(new Payer("Sector subsidies", ui.game.getTotalSubsidyPaid(), null),
                         new Payer("Research prizes to the labs", ui.game.getPrizePaid(), null)), total, colour);
     }
 
@@ -1958,8 +1956,7 @@ final class GovernmentScreen {
             who.add(new Payer(hh.getRowLabel(t), hh.getRowContributions(t), null));
         }
         return payers("by pay tier", String.format(
-                "%.2f%% of every wage in the city, at one rate for everybody. It is not a "
-                + "fund - this month's contributions pay this month's pensions.",
+                "Flat wage contribution %.2f%% · Monthly receipts finance current pensions.",
                 ui.game.getEconomyManager().getTaxPolicy().getContributionRate() * 100), who, total, colour);
     }
 
@@ -1977,12 +1974,7 @@ final class GovernmentScreen {
                 String.format("%.2f%%", policy.effectivePropertyRate(ui.game.getSectors().realEstate()) * 100)));
         who.add(new Payer("Homebuyers at closing", na.getHomeClosingTax(), String.format("%.2f%%", HomeLoan.CLOSING_TAX * 100)));
         return payers("Sector and household rates",
-                "Assessed on land plus buildings at what that sector's own balance sheet "
-                + "claims they are worth - a business is taxed on the value it books. The owners of "
-                + "homes are taxed on theirs at Real Estate's rate, as they pay it, and their buyers on "
-                + "the price, once. The "
-                + "city's own buildings are exempt: taxing them would move money from one "
-                + "pocket to the other and make the utilities look worse for nothing.", who, total, colour);
+                "Tax on recorded land and building values. Homeowners pay Real Estate's rate. Buyers pay once on purchase. City property is exempt.", who, total, colour);
     }
 
     /** Healthcare fees, by the kind of care that charged them - and the burials and cremations, which charge with no care bill of their own. */
@@ -2014,15 +2006,11 @@ final class GovernmentScreen {
                     cash(schools.outOfPocket(course))));
         }
         return payers("Course · household fee", String.format(
-                "What households paid after the city's %.0f%% subsidy. The rate column is "
-                + "what one seat costs a family a month.", subsidy * 100), who, total, colour);
+                "Household tuition after %.0f%% subsidy · Monthly cost per seat", subsidy * 100), who, total, colour);
     }
 
     /** P20: the fund's transfer. */
-    static final String FUND_INFO = String.format("The withdrawal dial's share of everything the city's fund holds, a "
-            + "month - by default a twelfth of %.0f%% a year, Norway's fiscal rule - from its cash, and over the default "
-            + "from what it sells; cash its rule cannot invest goes at the larger of the dial and %s a month. The "
-            + "Finances tab has the fund and its dial.", TreasuryFund.TRANSFER_RATE * 100,
+    static final String FUND_INFO = String.format("Monthly withdrawal from fund assets. Default %.0f%% annually, paid from cash. Higher rates may require sales. Uninvestable cash pays out at least %s monthly.", TreasuryFund.TRANSFER_RATE * 100,
             FundScreen.nth(TreasuryFund.IDLE_TRANSFER_SHARE));
 
     /** THE TRANSFER FROM THE CITY'S FUND (0.7.14), opened from its line: due, paid and short this month, and the fund it is struck on. Every figure a getter. */
@@ -2044,12 +2032,7 @@ final class GovernmentScreen {
 
     /** P21: the mortgage insurance. */
     static String insuranceInfo() {
-        return String.format("The landlords pay the city %.2f%% of every mortgage it insures - CMHC's premium on "
-                + "rental housing, added to the loan - and the buyers of homes who put less than a fifth down "
-                + "CMHC's premium on theirs. When a landlord's debt is written down, or an insured home sells for less "
-                + "than its defaulted loan, the city pays the bank what came off the mortgages, whatever the treasury "
-                + "holds: a guarantee is a promise. A premium is booked the month it is paid, where CMHC would earn it over "
-                + "the life of the loan.", Mortgage.premiumRate() * 100);
+        return String.format("Mortgage insurance · Rental premium %.2f%% added to loans. Buyers pay with less than 20% down. The treasury covers insured losses even when short of cash. Premiums count on receipt.", Mortgage.premiumRate() * 100);
     }
 
     /**
@@ -2092,9 +2075,7 @@ final class GovernmentScreen {
             who.add(new Payer(care.getLabel(), cost, null));
         }
         return payers("by kind of care", String.format(
-                "%s of it is wages and %s is keeping the buildings standing. Wages are "
-                + "discounted by how many of the posts are actually filled, which is why "
-                + "an understaffed ward is cheap and useless at once.",
+                "Wages %s for filled posts · Building upkeep %s",
                 m(ui.game.getHealthcare().getPayroll()), m(ui.game.getHealthcare().getUpkeep())), who, total, colour);
     }
 
@@ -2270,10 +2251,7 @@ final class GovernmentScreen {
             if (byRow[row] > 0) who.add(new Payer(hh.getRowLabel(row), byRow[row], null));
         }
         who.sort((a, b) -> Double.compare(b.amount(), a.amount()));
-        return payers("By household", String.format("Vouchers toward the groceries of %s households whose"
-                + " baskets take more than half of what they have after their bills, paid on the baskets they got at the"
-                + " last sale - %s baskets' worth at the price charged. The households' own books carry it a month later,"
-                + " as People's month shows.",
+        return payers("By household", String.format("Food vouchers · %s households spending over half their remaining income on food. Last sale %s baskets. Household accounts follow one month later.",
                 people(bal.getHouseholdsAssisted()), people(bal.getFedByAssistance())), who, total, colour);
     }
 
@@ -2283,9 +2261,7 @@ final class GovernmentScreen {
      */
     VBox researchSpendDetail(double total, String colour) {
         EconomyManager em = ui.game.getEconomyManager();
-        return payers("By cost", "The posts the research grants bought: their researchers and the support staff they need, whose pay "
-                + "is in the households' wages already, and the Research Labs' other costs. The grants are set on Policy › Research › Funding. The "
-                + "prizes the labs are paid on a find are not in this line: they are in Subsidies, a transfer to the labs' owners as a subsidy is.",
+        return payers("By cost", "Grants cover research wages, support staff and costs. Prizes appear under subsidies. Policy › Research › Funding",
                 List.of(new Payer("The posts' pay", em.getResearchPayroll(), null),
                         new Payer("The laboratories' other costs", em.getResearchCosts(), null)), total, colour);
     }
@@ -2295,8 +2271,7 @@ final class GovernmentScreen {
         EconomyManager em = ui.game.getEconomyManager();
         HouseholdAccounts hh = ui.game.getHouseholds();
         return payers("Pension per senior", String.format(
-                "%s seniors at %s each. Contributions brought in %s, so the scheme covers "
-                + "%.0f%% of itself and the rest comes out of general revenue.",
+                "%s seniors × %s · Contributions %s · Coverage %.0f%% · Remainder from general revenue",
                 people(em.getSeniors()), cash(em.getTaxPolicy().pensionPerSenior()),
                 m(em.getContributions()), em.getPensionCoverage() * 100),
                 List.of(new Payer("Paid to seniors", hh.getRowPensions(HouseholdAccounts.RETIRED),
@@ -2317,11 +2292,7 @@ final class GovernmentScreen {
         double abroad = fx.getLandLocalThisMonth();
         double fromVault = fx.getLandLocalFromVaultThisMonth();
         return payers("three ways", String.format(
-                "The land office is paid in US dollars: %s this month, at the rate of the day "
-                + "each plot was bought. Out of the vault, no cash moved - the vault's dollars "
-                + "went instead, and the bridge on Overview carries that part back. Plots "
-                + "bought back from businesses that scrapped what stood on them are paid in "
-                + "local money, as they always were.", usdFull(mr.shownUsd(fx.getLandUsdThisMonth()))),
+                "Land purchases %s at daily rates. Reserves reduce cash needed. Local buybacks use city currency.", usdFull(mr.shownUsd(fx.getLandUsdThisMonth()))),
                 List.of(new Payer("Abroad, cash converted", abroad - fromVault,
                                 usd(mr.shownUsd(fx.getLandUsdThisMonth() - fx.getLandUsdFromVaultThisMonth()))),
                         new Payer("Foreign reserves", fromVault, usd(mr.shownUsd(fx.getLandUsdFromVaultThisMonth()))),

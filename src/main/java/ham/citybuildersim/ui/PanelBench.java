@@ -389,9 +389,6 @@ public final class PanelBench {
 
     public String noLadder() throws Exception { return frame.read(() -> frame.ui.servicesScreen.noLadderWords()); }
 
-    /** What the gauges are, said once on the Professions page. */
-    public static String gaugesWords() { return ServicesScreen.GAUGES_WORDS; }
-
     /* ===== Services > Utilities and Safety (UX9, slice A3) ===== */
 
     /** A figure of a system's row as the screen works it: its label, value, note and tone. */
