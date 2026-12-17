@@ -1387,6 +1387,8 @@ public class UserInterface extends Application {
         if (chartFull != null && !screen.equals(chartFullOwner)) leaveChartFullScreen(false);
         // ...and City History, left, lets go of its chart's drag and its pending redraw (after the docs pass).
         if ("showHistoryMenu".equals(currentScreen) && !"showHistoryMenu".equals(screen)) historyScreen.leaving();
+        // ...and the founding page, left, drops the work it still owes its card (a visit's token, GLB1-B REV round 1).
+        if (FoundingScreen.SCREEN.equals(currentScreen) && !FoundingScreen.SCREEN.equals(screen)) foundingScreen.leaving();
         boolean sameScreen = screen.equals(currentScreen) && !railJump;
         railJump = false;
         if (!keepPage && sameScreen) rebuiltInPlace++;
@@ -4563,7 +4565,7 @@ public class UserInterface extends Application {
        card on a dimmed layer over windowStack: it takes every click while it
        is up, so nothing behind it can be pressed by accident.
        ===================================================================== */
-    private void showQuitDialog() {
+    void showQuitDialog() {   // package-private: OpeningBench asks the question as a player does
         if (quitDialog != null) return;
 
         Label ask = new Label("Quit to the desktop?");
@@ -4604,8 +4606,15 @@ public class UserInterface extends Application {
         dialogButtons.getFirst().requestFocus();
     }
 
+    /**
+     * Whether a question is up that an exit may be waiting on: the quit question, an exit's saving card or the card of its failure, a confirmation.
+     * The founding page founds no city while one is (GLB1-B REV round 1): a save of the last city landing after the new one is founded would
+     * close the window without saving it.
+     */
+    boolean exitAsked() { return quitDialog != null; }
+
     /** Close the dialog that is up, Quit's or a confirmation: Cancel, or Esc. */
-    private void closeQuitDialog() {
+    void closeQuitDialog() {   // package-private: OpeningBench answers it
         if (quitDialog == null) return;
         windowStack.getChildren().remove(quitDialog);
         quitDialog = null;

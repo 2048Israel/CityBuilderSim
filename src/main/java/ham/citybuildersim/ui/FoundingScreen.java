@@ -66,6 +66,13 @@ import static ham.citybuildersim.ui.Pieces.*;
  * page opens with Random already pressed, on a good first spot, and the city named for its place (FoundingName's rule, so a name the
  * player typed first stays). The tutorial's route (TOUR2) is one step: Start the city founds from step 1 with no promises, and the tour
  * starts on it.
+ *
+ * THE CITY FOUNDED IS THE ONE SHOWN AT START (REV-GLB1-B round 1, 2026-12-17). Step 2 and the dive lock the place: no click on the globe picks,
+ * and Back gives it back; the dive locks the whole panel too. A pending Earth lookup is neither the Earth nor a generated world, so Next
+ * waits on it. Text in the search shows its hits or "No place found." with Next off, and any pick empties it. Random empties the spot until its
+ * answer. Every answer a worker owes the page (the lookup, Random, the quick start, a card) and the dive's landing is for one visit - raised by
+ * show() and by leaving - and is dropped unless that visit, the screen and the globe are still the page's. No city is founded while an exit's
+ * question or save is up (UserInterface.exitAsked()): the landing that finds one founds nothing and gives the page back.
  */
 public final class FoundingScreen {
 
@@ -136,10 +143,17 @@ public final class FoundingScreen {
     /** The Enter that moved the page to step 2 is still down: it acts on nothing it opened (the fence, TOUR2). Let go by the scene's key release. */
     private boolean enterDown;
     private Scene fenceScene;
+    /**
+     * The visit: raised by show() and by leaving the page, so work for a card that was left (a lookup, Random, the quick start, a measure, the
+     * landing) is dropped when it lands unless its visit, the screen and the globe are still the page's (REV-GLB1-B round 1, 7).
+     */
+    private long visit;
 
     /* ------------------------------------------------ what a keystroke refreshes */
 
     private Label currencyLine, whyNot;
+    /** The Where line of a generated world, which names its seed: written again as the seed is typed or rolled. */
+    private Label whereSeed;
     /** The custom amounts' bounds and the gold box's words, tooltips written in the money being chosen (GLB1-B: no small line under a control). */
     private Tooltip boundsTip, goldTip;
     private Button primary, backButton, beforeChip, afterChip;
@@ -153,6 +167,24 @@ public final class FoundingScreen {
     /** The seed typed on the Earth measures the spot again once the player stops typing. */
     private PauseTransition seedWait;
 
+    /** Where OpeningBench holds a worker's answer and the dive's landing to land them late; null in play, where an answer is Platform.runLater and the landing runs as it ends. */
+    private volatile java.util.function.Consumer<Runnable> held;
+    void holding(java.util.function.Consumer<Runnable> to) { held = to; }
+
+    /** A worker's answer on the FX thread. */
+    private void later(Runnable answer) {
+        java.util.function.Consumer<Runnable> to = held;
+        if (to != null) to.accept(answer);
+        else Platform.runLater(answer);
+    }
+
+    /** The dive's landing, run as the dive ends. */
+    private void landing(Runnable landed) {
+        java.util.function.Consumer<Runnable> to = held;
+        if (to != null) to.accept(landed);
+        else landed.run();
+    }
+
     /** The worker the card is measured on, one at a time. */
     private static final ExecutorService CARDS = MapView.Worker.named("founding-card", Thread.NORM_PRIORITY, false);
 
@@ -164,6 +196,21 @@ public final class FoundingScreen {
     /** The key being measured and which ask it is, so a redraw does not ask for it twice. */
     private World.Key measuringKey;
     private long measuringAsked;
+    /** The ask Random has out, until its answer or a later ask: the spot is empty meanwhile, and says so (REV-GLB1-B round 1, 8). */
+    private long seeking;
+
+    /** Whether work begun in this visit, on this globe, is still wanted: the page is on, and no later visit or leaving has come since. */
+    private boolean wanted(long mine, MenuGlobe on) {
+        return mine == visit && on == globe && SCREEN.equals(ui.currentScreen);
+    }
+
+    /** The page left (UserInterface.clearMenu): what it still owes its card is dropped, and a dive that was under way is over. */
+    void leaving() {
+        visit++;
+        cardAsked++;
+        diving = false;
+        if (seedWait != null) seedWait.stop();
+    }
 
     /* ------------------------------------------------ the page's measures */
 
@@ -199,6 +246,10 @@ public final class FoundingScreen {
     /** From the main menu, on its globe: a fresh page on the defaults, whatever was typed last time. */
     void show(MenuGlobe on) {
         globe = on;
+        // A new visit: nothing a worker still owes the last one lands on this one (REV-GLB1-B round 1, 7).
+        long mine = ++visit;
+        cardAsked++;
+        if (seedWait != null) seedWait.stop();
         tutorial = ui.tourAfterFounding;
         step = 1;
         moreOpen = false;
@@ -236,11 +287,10 @@ public final class FoundingScreen {
         CARDS.submit(() -> {
             EarthSite.Data d = EarthSite.gameData();
             if (d.here()) d.reader().places();
-            Platform.runLater(() -> {
-                if (globe != on) return;
+            later(() -> {
+                if (!wanted(mine, on)) return;
                 earthData = d;
                 earth = d.here();
-                if (!SCREEN.equals(ui.currentScreen)) return;
                 draw();
                 // THE QUICK START (TOUR1): on the real Earth, in a player's launch, the page opens with Random already pressed, on a good first spot.
                 if (earth && ui.launched() && Double.isNaN(spotLat)) quickStart();
@@ -257,6 +307,7 @@ public final class FoundingScreen {
     /** What the globe asks of the page: a click on land picks the spot, and the view centred on the spot is the spot's own world. */
     private final MenuGlobe.Site site = new MenuGlobe.Site() {
         @Override public void picked(double lat, double lon) {
+            if (step != 1 || diving) return;
             spotPlace = null;
             pick(lat, lon, false);
         }
@@ -304,11 +355,12 @@ public final class FoundingScreen {
         // This page's controls are new; the ones the last page left for refresh() to write are gone.
         cardFigures.clear();
         cardTips.clear();
-        currencyLine = whyNot = null;
+        currencyLine = whyNot = whereSeed = null;
         boundsTip = goldTip = null;
         beforeChip = afterChip = null;
         primary = backButton = null;
         spotBox = null;
+        host.setDisable(diving);   // the dive locks the whole panel (REV-GLB1-B round 1, 6)
         host.getChildren().setAll(step == 1 ? stepOne() : stepTwo());
         if (step == 1 && moreOpen) addMoreOptions();
         else if (step == 2 && fineOpen) host.getChildren().add(panelOf(PANEL_W, ui.openingPolicies.fineTune(this::draw)));
@@ -417,9 +469,9 @@ public final class FoundingScreen {
             return block;
         }
         if (!earth) {
-            Long s = seed();
-            // Not seedWords: on a generated world the seed is the whole world, not the detail below the Earth's data (GLB1-B).
-            block.getChildren().add(line(String.format("A generated world, seed %,d.", s == null ? 0 : s), Palette.TEXT_BODY));
+            whereSeed = line(generatedWords(), Palette.TEXT_BODY);
+            // Not seedWords: on a generated world the seed is the whole world, not the detail below the Earth's data (GLB1-B); written again as it is typed or rolled.
+            block.getChildren().add(whereSeed);
             return block;
         }
         searchField = new TextField(searchText);
@@ -427,7 +479,7 @@ public final class FoundingScreen {
         searchField.setPrefHeight(34);
         searchField.setStyle(fieldStyle(Palette.SIZE_SECTION));
         HBox.setHgrow(searchField, Priority.ALWAYS);
-        searchField.textProperty().addListener((o, was, now) -> { searchText = now; fillSpot(); });
+        searchField.textProperty().addListener((o, was, now) -> { searchText = now; fillSpot(); refresh(); });
         Button random = new Button("Random");
         random.setPrefHeight(34);
         random.setStyle(Palette.strong(Palette.SIZE_SECTION - 1, Palette.TEXT_HEAD) + " -fx-background-color: " + Palette.RAISED + ";"
@@ -440,6 +492,12 @@ public final class FoundingScreen {
         spotBox = new VBox(3);
         block.getChildren().addAll(row, spotBox);
         return block;
+    }
+
+    /** The Where line of a generated world: it is named by its seed, as the field holds it. */
+    private String generatedWords() {
+        Long s = seed();
+        return String.format("A generated world, seed %,d.", s == null ? 0 : s);
     }
 
     /** Name: the field, as it has always been. */
@@ -564,7 +622,8 @@ public final class FoundingScreen {
      */
     private boolean start() {
         if (diving) return true;
-        if (problem() != null) return false;
+        // No founding while an exit's question or save is up (REV-GLB1-B round 1, 9): its save would cover the city before, and then close the new one unsaved.
+        if (problem() != null || ui.exitAsked()) return false;
         Founding f = choices();
         if (f.problem() != null) {
             refresh();
@@ -572,20 +631,31 @@ public final class FoundingScreen {
         }
         Map<String, Double> promises = ui.openingPolicies.promises();
         boolean tour = tutorial;
+        long mine = visit;
+        MenuGlobe on = globe;
         diving = true;
-        if (primary != null) primary.setDisable(true);
-        if (backButton != null) backButton.setDisable(true);
+        // The dive locks the whole panel and the globe (6): what is shown at Start is what is founded.
+        if (host != null) host.setDisable(true);
+        syncGlobe();
         Runnable landed = () -> {
-            if (!diving || !SCREEN.equals(ui.currentScreen)) {
-                diving = false;
+            if (!wanted(mine, on) || !diving) return;
+            if (ui.exitAsked()) {   // a question came up in the dive: nothing is founded, and the page is the player's again
+                unlock();
                 return;
             }
             if (tour) ui.foundCity(f);
             else ui.foundCity(f, promises);
         };
-        if (earth && !Double.isNaN(spotLat)) globe.dive(spotLat, spotLon, landed);
+        Runnable lost = () -> { if (wanted(mine, on) && diving) unlock(); };
+        if (earth && !Double.isNaN(spotLat)) globe.dive(spotLat, spotLon, () -> landing(landed), lost);
         else landed.run();
         return true;
+    }
+
+    /** A dive that ended without a city: the panel and the globe are the player's again. */
+    private void unlock() {
+        diving = false;
+        draw();
     }
 
     /* =====================================================================
@@ -596,6 +666,8 @@ public final class FoundingScreen {
     private void syncGlobe() {
         if (globe == null) return;
         globe.pickable(earth);
+        // Step 2 and the dive lock the place: the globe is to look at, its marks stay, and Back gives the click back (REV-GLB1-B round 1, 1 and 6).
+        globe.lock(step != 1 || diving);
         EarthSite.Card c = card;
         if (!earth || Double.isNaN(spotLat)) {
             globe.marks(Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, false);
@@ -624,12 +696,12 @@ public final class FoundingScreen {
                 spotBox.getChildren().add(h);
             }
             if (hits.isEmpty() && earthData != null && earthData.here()) {
-                spotBox.getChildren().add(line("No place of that name in the Earth's data", Palette.TEXT_MUTED));
+                spotBox.getChildren().add(line(NO_PLACE_WORDS, Palette.TEXT_MUTED));
             }
             return;
         }
         if (Double.isNaN(spotLat)) {
-            spotBox.getChildren().add(line(NO_SPOT_WORDS, Palette.TEXT_MUTED));
+            spotBox.getChildren().add(line(seeking == cardAsked ? SEEKING_WORDS : NO_SPOT_WORDS, Palette.TEXT_MUTED));
             return;
         }
         EarthSite.Card c = card;
@@ -669,6 +741,9 @@ public final class FoundingScreen {
     /** The card's line before a spot is picked; how the page is used. */
     static final String NO_SPOT_WORDS = "Click land on the globe, search, or press Random.";
 
+    /** The search's line when nothing is named like its text, and the spot's while Random has its place out. */
+    static final String NO_PLACE_WORDS = "No place found.", SEEKING_WORDS = "Choosing a place…";
+
     private List<EarthData.Place> hits() {
         if (earthData == null || !earthData.here() || searchText.isBlank()) return List.of();
         return EarthSite.search(earthData.reader(), searchText, HITS_SHOWN);
@@ -676,12 +751,17 @@ public final class FoundingScreen {
 
     /** A place picked from the search: the spot, the view on it, the search cleared, the card measured, and (FN1) the city named for it unless the player has named it. */
     private void pickPlace(EarthData.Place p) {
+        if (step != 1 || diving) return;
         picked++;
         spotPlace = p.name().trim();
         namedFor(spotPlace);
-        searchText = "";
-        if (searchField != null) searchField.setText("");
         pick(p.lat(), p.lon(), true);
+    }
+
+    /** The search emptied, in its field too: any pick (a hit, Random, the globe) does it, so the spot's lines are what shows (REV-GLB1-B round 1, 3). */
+    private void clearSearch() {
+        searchText = "";
+        if (searchField != null && !searchField.getText().isEmpty()) searchField.setText("");
     }
 
     /** The city named for a place picked (FN1; TOUR1's Random too): the field shows the place's name unless the player has named the city themselves. */
@@ -705,21 +785,39 @@ public final class FoundingScreen {
         }
     }
 
+    /** No spot: nothing picked, measured or asked of the ground. */
+    private void emptySpot() {
+        spotLat = spotLon = Double.NaN;
+        spotPlace = null;
+        card = null;
+        cardKey = null;
+        measuringKey = null;
+    }
+
     /** Random: a new seed, and the place it picks, which names the city as a search's pick does (the quick start's one click, TOUR1). */
     private void randomSpot() {
-        if (earthData == null || !earthData.here()) return;
+        if (step != 1 || diving || earthData == null || !earthData.here()) return;
         long seed = Founding.rollWorldSeed();
         seedIs(String.valueOf(seed));
         EarthData d = earthData.reader();
-        long asked = ++cardAsked;
-        card = null;
+        long asked = ++cardAsked, mine = visit;
+        MenuGlobe on = globe;
+        // The spot is empty until Random's answer (REV-GLB1-B round 1, 8): a redraw or a seed measured meanwhile asks for no site, so the answer is never
+        // dropped for one, and the search is emptied as any pick empties it (3).
+        emptySpot();
+        seeking = asked;
+        clearSearch();
         fillSpot();
         refresh();
         CARDS.submit(() -> {
             EarthData.Place p = EarthSite.randomPlace(d, EarthData.EARTH_2, seed);
-            Platform.runLater(() -> {
-                if (asked != cardAsked) return;
-                if (p == null) return;
+            later(() -> {
+                if (!wanted(mine, on) || asked != cardAsked) return;
+                if (p == null) {
+                    seeking = 0;
+                    fillSpot();
+                    return;
+                }
                 spotPlace = p.name().trim();
                 namedFor(spotPlace);
                 pick(p.lat(), p.lon(), true);
@@ -750,7 +848,9 @@ public final class FoundingScreen {
         if (earthData == null || !earthData.here()) return;
         EarthData d = earthData.reader();
         String seedBefore = worldSeed;
-        long asked = ++cardAsked;
+        long asked = ++cardAsked, mine = visit;
+        MenuGlobe on = globe;
+        seeking = asked;
         card = null;
         fillSpot();
         refresh();
@@ -776,8 +876,8 @@ public final class FoundingScreen {
             EarthData.Place p = chosen;
             EarthSite.Card c = chosenCard;
             long seed = chosenSeed;
-            Platform.runLater(() -> {
-                if (asked != cardAsked || !earth || !java.util.Objects.equals(seedBefore, worldSeed)) return;
+            later(() -> {
+                if (!wanted(mine, on) || step != 1 || diving || asked != cardAsked || !earth || !java.util.Objects.equals(seedBefore, worldSeed)) return;
                 if (p == null) { randomSpot(); return; }
                 seedIs(String.valueOf(seed));
                 spotPlace = p.name().trim();
@@ -793,8 +893,13 @@ public final class FoundingScreen {
         });
     }
 
-    /** A spot picked - by a click, the search or Random: the view centred on it (and closer, `closer`), its card measured. */
+    /**
+     * A spot picked - by a click, the search or Random: the search emptied, the view centred on it (and closer, `closer`), its card measured. Only on
+     * step 1 and out of the dive: step 2 and the dive have the place locked (REV-GLB1-B round 1, 1 and 6).
+     */
     void pick(double lat, double lon, boolean closer) {
+        if (step != 1 || diving) return;
+        clearSearch();
         spotLat = lat;
         spotLon = EarthProj.normaliseLon(lon);
         globe.centre(spotLat, spotLon, closer);
@@ -817,7 +922,8 @@ public final class FoundingScreen {
             refresh();
             return;
         }
-        long asked = ++cardAsked;
+        long asked = ++cardAsked, mine = visit;
+        MenuGlobe on = globe;
         card = null;
         cardKey = key;
         measuringKey = key;
@@ -833,8 +939,8 @@ public final class FoundingScreen {
                 c = null;
             }
             EarthSite.Card done = c;
-            Platform.runLater(() -> {
-                if (asked != cardAsked) return;
+            later(() -> {
+                if (!wanted(mine, on) || asked != cardAsked) return;
                 measuringKey = null;
                 card = done;
                 fillSpot();
@@ -1020,7 +1126,7 @@ public final class FoundingScreen {
         if (!here) e.setTooltip(new Tooltip(earthData == null ? "Looking for the Earth's data." : earthData.words()));
         else e.setTooltip(new Tooltip("The real Earth: pick a spot on the globe, search for a place, or let the seed pick one."
                 + " The coasts, lakes, rivers and rocks are the real ones; the seed draws the detail below the data and the fields."));
-        Button g = kindChip("Generated", !earth, false, true);
+        Button g = kindChip("Generated", earthData != null && !earth, false, true);
         // Leaving the Earth drops what its worker still owes: the quick start's spot and seed would land on the generated page (REV-TOUR1).
         g.setOnAction(x -> { if (earth) { earth = false; cardAsked++; draw(); } });
         g.setTooltip(new Tooltip("A world made from the seed: its own coast, lakes, river and ore."));
@@ -1336,6 +1442,7 @@ public final class FoundingScreen {
         for (java.util.Map.Entry<Founding.Preset, Tooltip> e : cardTips.entrySet()) e.getValue().setText(tipWords(e.getKey()));
         if (boundsTip != null) boundsTip.setText(boundsWords());
         if (goldTip != null) goldTip.setText(goldWords());
+        if (whereSeed != null) whereSeed.setText(generatedWords());
         if (beforeChip != null && afterChip != null) {
             beforeChip.setText("before: " + signedAs(false).write(SIGN_EXAMPLE));
             afterChip.setText("after: " + signedAs(true).write(SIGN_EXAMPLE));
@@ -1421,7 +1528,9 @@ public final class FoundingScreen {
 
     /** What stops the founding about the spot, on the Earth: none picked, its card not measured, or its refusal. The Where lines say so themselves. */
     private String spotProblem() {
+        if (earthData == null) return "Looking for the Earth's data…";   // neither world until the lookup lands (REV-GLB1-B round 1, 2)
         if (!earth) return null;
+        if (!searchText.isBlank()) return "Pick a place from the search.";   // the search shows its hits in place of the spot, so Next waits (3)
         if (Double.isNaN(spotLat)) return "Pick a spot on the globe, search for a place, or press Random.";
         if (card == null) return "Measuring the spot…";
         return card.refusal();

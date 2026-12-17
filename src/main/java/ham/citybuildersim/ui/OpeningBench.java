@@ -508,6 +508,92 @@ public final class OpeningBench {
     /** Start's dive waited out: whether the city's map came up within DIVE_MS. */
     public boolean waitForCity() throws Exception { return until(DIVE_MS, () -> screen().equals(mapScreen())); }
 
+    /* ----- late answers, the globe's clicks and the exit's question (REV-GLB1-B round 1) ----- */
+
+    private final List<Runnable> held = new ArrayList<>();
+
+    /** The page's worker answers and the dive's landing held, to land when released (on), or run as they always do (off); what was held stays held. */
+    public void holdAnswers(boolean on) throws Exception {
+        read(() -> {
+            ui.foundingScreen.holding(on ? r -> { synchronized (held) { held.add(r); } } : null);
+            return null;
+        });
+    }
+
+    /** How many answers are held. */
+    public int held() {
+        synchronized (held) { return held.size(); }
+    }
+
+    /** The held answers landed now, in the order they came, on the window's thread. */
+    public void releaseHeld() throws Exception {
+        act(() -> {
+            List<Runnable> now;
+            synchronized (held) {
+                now = new ArrayList<>(held);
+                held.clear();
+            }
+            for (Runnable r : now) r.run();
+        });
+    }
+
+    /** Whether the globe is in a flight, and whether the page is in Start's dive. */
+    public boolean flying() throws Exception { return read(() -> ((MenuGlobe) field("globe")).flying()); }
+    public boolean diving() throws Exception { return read(() -> (Boolean) field("diving")); }
+
+    /**
+     * A click on the globe, dx and dy pixels from where the spot is drawn, as a player clicks it (pressed, released, clicked), once the globe is
+     * still and has the spot in its picture. Whether the click was made.
+     */
+    public boolean clickGlobe(double dx, double dy) throws Exception {
+        if (!until(20_000, () -> read(() -> {
+            MenuGlobe globe = (MenuGlobe) field("globe");
+            return !globe.flying() && globe.at((Double) field("spotLat"), (Double) field("spotLon")) != null;
+        }))) return false;
+        act(() -> {
+            MenuGlobe globe = (MenuGlobe) field("globe");
+            double[] at = globe.at((Double) field("spotLat"), (Double) field("spotLon"));
+            for (javafx.event.EventType<MouseEvent> type : List.of(MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED, MouseEvent.MOUSE_CLICKED)) {
+                Event.fireEvent(globe, new MouseEvent(type, at[0] + dx, at[1] + dy, 0, 0, MouseButton.PRIMARY, 1, false, false, false, false,
+                        type == MouseEvent.MOUSE_PRESSED, false, false, true, false, true, null));
+            }
+        });
+        return true;
+    }
+
+    /** What the search field holds, and a search typed into it. */
+    public String searchShown() throws Exception { return read(() -> ((javafx.scene.control.TextField) field("searchField")).getText()); }
+    public void typeSearch(String words) throws Exception { act(() -> ((javafx.scene.control.TextField) field("searchField")).setText(words)); }
+
+    /** The world's seed field (More options open) typed into, and the seed the page holds. */
+    public void typeSeed(String seed) throws Exception { act(() -> ((javafx.scene.control.TextField) field("seedField")).setText(seed)); }
+    public String worldSeed() throws Exception { return read(() -> (String) field("worldSeed")); }
+
+    /** Every control on the page a player can use now: its words, or its kind for a field and an (i). */
+    public List<String> usable() throws Exception {
+        return read(() -> {
+            List<String> out = new ArrayList<>();
+            walk(page(), n -> {
+                if (!(n instanceof ButtonBase || n instanceof TextInputControl) || !visible(n) || n.isDisabled()) return;
+                out.add(n instanceof ButtonBase b && wordsOf(b) != null ? wordsOf(b) : n.getClass().getSimpleName());
+            });
+            return out;
+        });
+    }
+
+    /** Start pressed and, in the same turn, a spot picked as a late answer or a search's hit would pick it. */
+    public void startAndPick(String start, double lat, double lon) throws Exception {
+        act(() -> {
+            control(start, true).fire();
+            ui.foundingScreen.pick(lat, lon, true);
+        });
+    }
+
+    /** The quit question asked, answered with Cancel, and whether it is up. */
+    public void askQuit() throws Exception { act(() -> ui.showQuitDialog()); }
+    public void answerQuit() throws Exception { act(() -> ui.closeQuitDialog()); }
+    public boolean quitAsked() throws Exception { return read(() -> ui.replayDialog() != null); }
+
     /** Where the presses look: the founding page's panels while it is up, the title layer on another menu, else the page in the city's sheet. */
     private Node page() {
         if (FoundingScreen.SCREEN.equals(ui.currentScreen)) {

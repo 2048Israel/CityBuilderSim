@@ -67,6 +67,14 @@ import java.util.concurrent.Callable;
  *   9. ONE PREVIEW OF EVERYTHING STAGED (UX23, Checks to settle 1): with dials staged together, "Off every wage" is the payslip share of the
  *      founding policy with every staged dial on it together (OpeningPolicies.previewPolicy()), never one dial's move alone: with both payslip
  *      dials staged it is what neither shows alone, and the founded city's payslip loses exactly that.
+ *
+ *  10. THE CITY FOUNDED IS THE ONE SHOWN AT START (REV-GLB1-B round 1, findings 1, 2, 3, 5, 6, 7, 8 and 9), with the answers a worker owes the
+ *      page and the dive's landing held where they would land, and landed late (OpeningBench.holdAnswers): step 2 locks the place, no click on
+ *      the globe changes it, and Back unlocks it; a pending Earth lookup is neither world, Next and Enter wait on it; text in the search shows
+ *      its hits or "No place found." with Next off, and a pick (Random, the globe) empties it; Random empties the spot until its answer, so a
+ *      redraw before it lands leaves it its place; the dive locks the whole panel and a spot picked in it moves nothing and cancels nothing; a
+ *      landing that finds the quit question up founds nothing and unlocks; work for a card that was left (a Random) lands on nothing in the
+ *      next visit; and on a generated world the Where line follows the seed typed.
  */
 public final class OpeningPoliciesCheck {
 
@@ -158,6 +166,7 @@ public final class OpeningPoliciesCheck {
         beforeTheFirstMonth();
         fitsAndHoldsStill();
         onePreview();
+        theCityShown();
     }
 
     /* ----- 1 ----- */
@@ -671,6 +680,129 @@ public final class OpeningPoliciesCheck {
         String shown = b.offEveryWage();
         start(b);
         check("the city started on them pays exactly that off every wage: " + OpeningBench.pct2(policy(g).payslipShare(null)), shown.equals(OpeningBench.pct2(policy(g).payslipShare(null))));
+        b.close();
+    }
+
+    /* ----- 10 ----- */
+
+    /** The place a seed picks on the Earth, as Random does it: where the spot must be once Random's answer lands. */
+    static EarthData.Place seedsPlace(String seed) {
+        return EarthSite.randomPlace(EarthSite.gameData().reader(), EarthData.EARTH_2, Long.parseLong(seed));
+    }
+
+    static boolean at(double[] spot, EarthData.Place p) {
+        return Math.abs(spot[0] - p.lat()) < 1e-6 && Math.abs(Math.IEEEremainder(spot[1] - p.lon(), 360)) < 1e-6;
+    }
+
+    static void theCityShown() throws Exception {
+        out.println("--- 10. the city founded is the one shown ---");
+        Game g = game("shown");
+        OpeningBench b = bench(g, 1280, 720);
+        String cityBefore = g.getCityName(), foundingBefore = signature(g), founding = OpeningBench.foundingScreen();
+        toStepTwo(b);
+        double[] spot = b.spot();
+
+        // 1: step 2 locks the place.
+        fixture("a click is made on the globe at step 2", b.clickGlobe(80, 0), "the globe never stood still with the spot in its picture");
+        check("a click on the globe at step 2 changes nothing: the spot is the one Next went on with", Arrays.equals(spot, b.spot()), Arrays.toString(spot) + " -> " + Arrays.toString(b.spot()));
+        b.press(BACK);
+        fixture("a click is made on the globe at step 1", b.clickGlobe(80, 0), "the globe never stood still with the spot in its picture");
+        check("Back gives the globe back: a click at step 1 picks the spot it lands on", !Arrays.equals(spot, b.spot()), Arrays.toString(b.spot()));
+
+        // 3: the search.
+        b.press("Random");
+        fixture("Random's spot is measured and Next is lit", b.until(WAIT_MS, () -> b.enabled(NEXT)), b.buttons().toString());
+        b.typeSearch("zzqxj");
+        check("a search with no match says \"No place found.\" and leaves Next off", b.words().contains("No place found.") && !b.enabled(NEXT), b.words().toString() + " " + b.enabled(NEXT));
+        b.typeSearch("");
+        check("the search emptied again, the spot's lines and Next are back", b.enabled(NEXT) && !b.words().contains("No place found."), b.words().toString());
+        b.typeSearch("zz");
+        b.press("Random");
+        fixture("Random's second spot is measured and Next is lit", b.until(WAIT_MS, () -> b.enabled(NEXT)), b.buttons().toString());
+        check("Random empties the search: the spot it picked is what shows, not a query over it", b.searchShown().isEmpty(), "\"" + b.searchShown() + "\"");
+        b.typeSearch("zz");
+        double[] beforeClick = b.spot();
+        fixture("a click is made on the globe with a search typed", b.clickGlobe(80, 0), "the globe never stood still with the spot in its picture");
+        check("a click on the globe empties the search and picks the spot", b.searchShown().isEmpty() && !Arrays.equals(beforeClick, b.spot()), "\"" + b.searchShown() + "\" " + Arrays.toString(b.spot()));
+
+        // 8: Random empties the spot until its answer, so a redraw before it lands asks for nothing.
+        b.press("Random");
+        fixture("Random's third spot is measured and Next is lit", b.until(WAIT_MS, () -> b.enabled(NEXT)), b.buttons().toString());
+        b.holdAnswers(true);
+        b.press("Random");
+        fixture("Random's answer is on its way", b.until(WAIT_MS, () -> b.held() > 0), "held " + b.held());
+        String seed = b.worldSeed();
+        b.chooseMoney(Founding.Preset.WEALTHY);
+        b.holdAnswers(false);
+        b.releaseHeld();
+        EarthData.Place picks = seedsPlace(seed);
+        check("a redraw of the page while Random's answer is out leaves it its place: the spot is the one the seed " + seed + " picks, " + picks.name().trim(),
+                b.spotChosen() && at(b.spot(), picks), Arrays.toString(b.spot()));
+        fixture("the spot is measured and Next is lit", b.until(WAIT_MS, () -> b.enabled(NEXT)), b.buttons().toString());
+
+        // 6: a spot picked in the dive, as a late answer or a search's hit picks one, moves nothing and does not cancel the landing.
+        b.press(NEXT);
+        fixture("Next opens step 2", b.step() == 2, b.words().toString());
+        double[] shown = b.spot();
+        quietly(() -> { b.startAndPick(START, shown[0] + 1, shown[1] + 1); return null; });
+        boolean landed = b.until(30_000, () -> b.screen().equals(OpeningBench.mapScreen()));
+        check("a spot picked in the dive neither moves it nor cancels it: the city is founded on the spot shown at Start",
+                landed && Math.abs(g.getFounding().getEarthLat() - shown[0]) < 1e-3, b.screen() + " " + signature(g) + " against " + Arrays.toString(shown));
+
+        // 6 and 9: the dive locks the page, and a landing behind the quit question founds nothing.
+        toStepTwo(b);
+        String cityNow = g.getCityName(), foundingNow = signature(g);
+        b.holdAnswers(true);
+        b.press(START);
+        fixture("the dive is made and its landing is held", b.until(WAIT_MS, () -> b.held() > 0), "held " + b.held());
+        check("the dive locks the whole panel: nothing on it can be used", b.usable().isEmpty(), b.usable().toString());
+        b.askQuit();
+        b.holdAnswers(false);
+        b.releaseHeld();
+        check("a landing that finds the quit question up founds nothing: the founding page stays and the city is the one before",
+                b.screen().equals(founding) && unfounded(g, cityNow, foundingNow), b.screen() + " " + signature(g));
+        if (b.screen().equals(founding)) {
+            check("...and the page is unlocked: Back is lit again", b.enabled(BACK) && !b.diving(), b.buttons().toString());
+            quietly(() -> { b.press(START); return null; });
+            check("Start with the question up begins no dive", !b.diving() && !b.flying() && unfounded(g, cityNow, foundingNow), b.screen() + " diving " + b.diving());
+            b.answerQuit();
+        }
+
+        // 2: a pending Earth lookup is neither world.
+        b.toMenu();
+        b.holdAnswers(true);
+        b.press("New city");
+        b.replaceIfAsked(WAIT_MS);
+        fixture("New city opens the founding page, its Earth lookup held", b.screen().equals(founding) && !b.earthKnown(), b.screen());
+        b.typeName("Ashford");
+        check("while the Earth's data is being looked for, Next is off", !b.enabled(NEXT), b.buttons().toString());
+        b.key(KeyCode.ENTER);
+        check("...and Enter does not go on with a name typed: step 1 stands", b.step() == 1, "step " + b.step());
+        b.holdAnswers(false);
+        b.releaseHeld();
+        check("the lookup lands on the Earth with step 1 where it was, and Next off until a spot is picked", b.earthKnown() && b.onEarth() && b.step() == 1 && !b.enabled(NEXT),
+                b.earthKnown() + " " + b.onEarth() + " step " + b.step());
+
+        // 7: work for a card that was left lands on nothing.
+        if (b.step() == 2) b.press(BACK);   // (a page that went on with its lookup out is the red above; the case goes on from step 1)
+        b.holdAnswers(true);
+        b.press("Random");
+        fixture("Random's answer is on its way from this visit", b.until(WAIT_MS, () -> b.held() > 0), "held " + b.held());
+        b.toMenu();
+        b.holdAnswers(false);
+        b.press("New city");
+        b.replaceIfAsked(WAIT_MS);
+        fixture("the next visit's page is up on the Earth", b.screen().equals(founding) && b.until(WAIT_MS, b::earthKnown) && b.onEarth(), b.screen());
+        String named = b.nameShown();
+        b.releaseHeld();
+        check("a Random for a card that was left picks no spot for the next city", !b.spotChosen(), Arrays.toString(b.spot()));
+        check("...and names nothing: the name field is what it was", b.nameShown().equals(named), named + " -> " + b.nameShown());
+
+        // 5: the Where line says the seed the field holds.
+        b.press(MORE);
+        b.press("Generated");
+        b.typeSeed("123456789");
+        check("on a generated world the Where line follows the seed typed", b.words().contains(String.format("A generated world, seed %,d.", 123456789L)), b.words().toString());
         b.close();
     }
 

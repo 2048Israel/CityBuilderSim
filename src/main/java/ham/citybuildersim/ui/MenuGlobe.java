@@ -101,6 +101,11 @@ final class MenuGlobe extends Pane {
 
     private Site site;
     private boolean pickable = true, foundable, dragging;
+    /** The page's spot stands and the globe is to look at (step 2, the dive): a click picks nothing. */
+    private boolean locked;
+    /** The page's dive is under way, and what to run if it ends without landing. */
+    private boolean diving;
+    private Runnable diveLost;
     private double pressX, pressY;
     /** The view the picture shown was drawn for when it is the close tier's: its centre's latitude and longitude, its full-size km a pixel, and the pixel its centre is at (x, y); null when it is the globe's (drawn). */
     private double[] closeView;
@@ -163,7 +168,7 @@ final class MenuGlobe extends Pane {
             move();
         });
         setOnMouseClicked(e -> {
-            if (site == null || !pickable || flight != null || e.getButton() != MouseButton.PRIMARY || !e.isStillSincePress()) return;
+            if (site == null || !pickable || locked || flight != null || e.getButton() != MouseButton.PRIMARY || !e.isStillSincePress()) return;
             double[] ll = latLonAt(e.getX(), e.getY());
             if (ll != null) site.picked(ll[0], ll[1]);
         });
@@ -182,6 +187,7 @@ final class MenuGlobe extends Pane {
                 rest.stop();
                 if (flight != null) flight.stop();
                 if (site != null) flight = null;
+                diveLost();
                 letGo();
                 return;
             }
@@ -384,6 +390,7 @@ final class MenuGlobe extends Pane {
         setFocusTraversable(now != null);
         letGo();
         dragging = false;
+        locked = false;
         if (now != null) {
             touched = true;
             for (Pin pin : pins) pin.hide();
@@ -416,19 +423,42 @@ final class MenuGlobe extends Pane {
 
     /** The view flown to a place over 520 ms, as fly() does, and (`closer`) to PICK_KM_PX if it is wider than that. */
     void centre(double lat, double lon, boolean closer) {
-        if (camera == null) return;
+        if (camera == null || diving) return;   // a dive takes no other flight: it would end without landing
         double km = closer && camera.kmPx() > PICK_KM_PX ? PICK_KM_PX : camera.kmPx();
         travel(lat, lon, Math.clamp(km, LEAST_KM_PX, camera.mostKmPx()), 520, null);
     }
 
-    /** Start's dive: the view flown in to a place over 700 ms, down to LEAST_KM_PX, across the handoff into the ground, and `landed` run on the FX thread. */
-    void dive(double lat, double lon, Runnable landed) {
+    /**
+     * Start's dive: the view flown in to a place over 700 ms, down to LEAST_KM_PX, across the handoff into the ground, and `landed` run on the FX
+     * thread - or, when the dive ends without landing (its flight stopped, the globe taken off the scene), `lost` run instead, so the page unlocks.
+     * The globe takes no centre() in a dive.
+     */
+    void dive(double lat, double lon, Runnable landed, Runnable lost) {
         if (camera == null) {
             landed.run();
             return;
         }
-        travel(lat, lon, LEAST_KM_PX, 700, landed);
+        endFlight();
+        diving = true;
+        diveLost = lost;
+        travel(lat, lon, LEAST_KM_PX, 700, () -> {
+            diving = false;
+            diveLost = null;
+            landed.run();
+        });
     }
+
+    /** Lets the page know its dive ended without landing. */
+    private void diveLost() {
+        Runnable lost = diveLost;
+        boolean was = diving;
+        diving = false;
+        diveLost = null;
+        if (was && lost != null) lost.run();
+    }
+
+    /** The page's spot stands and the globe is to look at (step 2, the dive): a click picks nothing while it is locked. */
+    void lock(boolean on) { locked = on; }
 
     /** The place under a point of this pane, through the view the picture shown was drawn for, degrees; null off the planet. */
     double[] latLonAt(double x, double y) {
@@ -445,6 +475,9 @@ final class MenuGlobe extends Pane {
 
     /** The camera's scale, km a pixel; NaN before there is one. */
     double kmPx() { return camera == null ? Double.NaN : camera.kmPx(); }
+
+    /** Whether a flight (a centring or the dive) is under way. */
+    boolean flying() { return flight != null; }
 
     /** Where a place lies in the picture shown, in its own pixels: through the view it was drawn for; null where it is not seen. */
     private double[] drawnAt(double lat, double lon) {
@@ -631,6 +664,7 @@ final class MenuGlobe extends Pane {
         if (flight == null) return;
         flight.stop();
         flight = null;
+        diveLost();
     }
 
     /* ----- W, A, S and D (the founding page's, as the map's: MapFrame.keyVelocity()) ----- */

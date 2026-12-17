@@ -310,3 +310,30 @@ Decisions (★ mine, where the mail left a choice):
 | 18 | fixed generated defaults and 1900 on gold back; the save comparison red on a dropped option | RD | |
 | 19 | the 5% food edit by Enter back; a Fine-tune rate no preset has reaches the founded city | RD | |
 | 20 | ★ FoundingScreen's own repeat fence goes: InputFence alone, while it is up; the bench waits out a dive; FirstHourCheck asserts the exact step | RB | |
+
+### Slice RA (Sonnet): 1, 2, 3, 5's Where line, 6, 7, 8, 9
+
+OpeningPoliciesCheck section 10, through OpeningBench (seams:
+FoundingScreen.holding, MenuGlobe.flying, the bench's hold, release and
+globe click; nothing in play). Red on e8fe01093, green after (box, the
+three founding checks by name, suite OK, 236 s):
+- 1 "a click on the globe at step 2 changes nothing: the spot is the one
+  Next went on with" (MenuGlobe.lock).
+- 2 "while the Earth's data is being looked for, Next is off", "...and
+  Enter does not go on with a name typed: step 1 stands", "the lookup
+  lands on the Earth with step 1 where it was".
+- 3 "a search with no match says "No place found." and leaves Next off",
+  "Random empties the search", "a click on the globe empties the search
+  and picks the spot".
+- 5 "on a generated world the Where line follows the seed typed".
+- 6 "a spot picked in the dive neither moves it nor cancels it", "the dive
+  locks the whole panel: nothing on it can be used" (MenuGlobe.dive takes
+  a lost callback; no centre() in a dive).
+- 7 "a Random for a card that was left picks no spot for the next city",
+  "...and names nothing" (the visit token; UserInterface.clearMenu calls
+  FoundingScreen.leaving()).
+- 8 "a redraw of the page while Random's answer is out leaves it its
+  place" (Random's pending spot reads "Choosing a place…").
+- 9 "a landing that finds the quit question up founds nothing"
+  (UserInterface.exitAsked(): quitDialog, which the exit's saving card
+  and its failure card hold too).
