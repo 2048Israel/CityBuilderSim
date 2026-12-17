@@ -103,10 +103,10 @@ import java.util.Set;
  *   8. RESEARCH (the seventh slice). One page, Policy > Research, where there were three (Overview, Funding and Found: each old name lands on
  *      it), in the panel at both windows in both cities with nothing cut. The ALARM is on it exactly when the model's condition holds
  *      (nobody at work on a problem: ResearchView.overview().working() under a half, the hub's research row's own test) and offers both ways
- *      in - "A school" (Build > Education, the door the hub's row has beside it) and "Post a prize" - CAUSED from both sides: the young town
+ *      in - "Education" (Build > Education, the door the hub's row has beside it) and "Post a prize" - CAUSED from both sides: the young town
  *      with nobody at research, then a Medical School, a medicine grant and months played. Field by field, each with its icon: the problems in
  *      reach are the model's (Research.openProblems(), ResearchView's count), each named for what it touches with no code in the words, then
- *      the prize and the grant ONE line each with the model's dial; the grant is shut, with "until a school hosts the field" under it, for a
+ *      the prize and the grant ONE line each with the model's dial; the grant is shut, with "Grant unavailable. No school offers this field." under it, for a
  *      field no school hosts (ResearchView.Funding.roomPosts() the test) and open for one a school hosts; the timeline's lanes are exactly the
  *      fields with finds - CAUSED: a find in a field that had none.
  *
@@ -2871,7 +2871,7 @@ public class PolicyPagesCheck {
     static final java.util.regex.Pattern CODE_NOTE = java.util.regex.Pattern.compile("\\s*\\([^()]*\\b[A-Z]{1,2}\\d+\\b[^()]*\\)");
 
     /** What a shut grant says under its dial, in the brief's words. */
-    static final String SHUT_WHY = "until a school hosts the field";
+    static final String SHUT_WHY = "Grant unavailable. No school offers this field.";
 
     /** The month's find the lane is caused by: insulin, a medicine entry that history dates in 1922 (the young town has no medicine find). */
     static final String MEDICINE_FIND = "PM2";
@@ -2962,14 +2962,14 @@ public class PolicyPagesCheck {
         boolean prizeLines = page.fields().stream().anyMatch(f -> !f.levers().isEmpty());
         if (nobody) {
             List<String> ways = page.ways().stream().map(PolicyBench.Way::words).toList();
-            PolicyBench.Way school = page.ways().stream().filter(w -> "A school".equals(w.words())).findFirst().orElse(null);
+            PolicyBench.Way school = page.ways().stream().filter(w -> "Education".equals(w.words())).findFirst().orElse(null);
             String hub = b.needsLink("Research");
             check(city + ": the alarm offers a school - Build > Education, the door the hub's row has beside it (" + hub + ")",
                     school != null && hub != null && hub.equals("Education -> " + school.door()) && "Build/Education".equals(school.door()), ways + " " + hub);
             check(city + ": ...and a prize wherever a prize line is drawn (" + prizeLines + ")", prizeLines == ways.contains("Post a prize") && ways.size() == (prizeLines ? 2 : 1), ways.toString());
-            String viaSchool = land(() -> b.press("A school"));
+            String viaSchool = land(() -> b.press("Education"));
             PolicyBench.NeedView need = b.needs().stream().filter(n -> "Research".equals(n.area())).findFirst().orElse(null);
-            check(city + ": pressing the alarm's \"A school\" opens Build (" + viaSchool + ")", viaSchool.startsWith("(") && !viaSchool.startsWith("(showPolicyMenu"), viaSchool);
+            check(city + ": pressing the alarm's \"Education\" opens Build (" + viaSchool + ")", viaSchool.startsWith("(") && !viaSchool.startsWith("(showPolicyMenu"), viaSchool);
             if (need != null && need.row()) {
                 b.openHub();
                 String viaHub = land(() -> b.press("Education"));

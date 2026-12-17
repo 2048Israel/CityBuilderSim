@@ -94,6 +94,7 @@ public final class Ladder {
     private boolean offAtCurrent;
     private String itIs;
     private boolean greyed;
+    private boolean compact;
     private double wide = STATEMENT;
     private double[] markAt = new double[0];
     private String[] markNames = new String[0];
@@ -170,6 +171,9 @@ public final class Ladder {
 
     /** Drawn but not moveable, and dimmed: a dial with nothing under it, such as a kind of school the city has not built. */
     public Ladder greyed(boolean yes) { greyed = yes; return this; }
+
+    /** Monetary controls keep the range, increment, current value and timing in a single key. */
+    Ladder compact() { compact = true; return this; }
 
     /** The whole ladder's width; the slider takes what the buttons and the reading leave. STATEMENT by default. */
     public Ladder wide(double width) { wide = width; return this; }
@@ -321,10 +325,10 @@ public final class Ladder {
         }
         if (inline && details == null) return Kept.column(0, row);
 
-        Label ends = Kept.label(reads.apply(min) + " to " + reads.apply(max)
-                + "   ·   one step is " + stepReads.apply(step)
-                + (off ? "   ·   it is " + (itIs != null ? itIs : reads.apply(current)) : "")
-                + (apply != null ? "   ·   set at once" : ""));
+        Label ends = Kept.label(reads.apply(min) + (compact ? " – " : " to ") + reads.apply(max)
+                + (compact ? "  ·  Step " : "   ·   one step is ") + stepReads.apply(step)
+                + (off ? (compact ? "  ·  Current " : "   ·   it is ") + (itIs != null ? itIs : reads.apply(current)) : "")
+                + (apply == null ? "" : compact ? "  ·  Immediate" : "   ·   set at once"));
         ends.setStyle(Palette.words(Palette.SIZE_CAPTION,
                 greyed ? Palette.TEXT_SPENT : off ? Palette.ACCENT : Palette.TEXT_SPENT));
         if (inline) {
