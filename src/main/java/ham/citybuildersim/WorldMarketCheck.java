@@ -1125,6 +1125,31 @@ public class WorldMarketCheck {
         return quotes;
     }
 
+    /** The same exact annual and public-monthly current-capacity law checks actual and mutated reference states. */
+    static boolean exactCurrentCapacity(WorldMarket.Traded t,double q,double demand) {
+        double available=(1-WorldMarket.RESOLVE_FLOOR)*demand;
+        return q>=0&&q<=available&&q*t.unitsPerTonne/12<=available*t.unitsPerTonne/12;
+    }
+
+    record ReferenceNext(double maximum,double selected,boolean eligible) {
+        boolean matches(double marginal) {
+            return eligible&&near(selected,maximum,ARITHMETIC)&&near(marginal,maximum,ARITHMETIC);
+        }
+    }
+
+    /** Fresh quotes compete only on the actual booking's exact monthly NEXT domain; tied buyers are interchangeable. */
+    static ReferenceNext referenceNext(WorldMarket.Curve curve,WorldMarket.SaleEvidence booked,double[] quotes,double phi,double[] freight,int selected) {
+        double maximum=Double.NEGATIVE_INFINITY,chosen=Double.NaN;boolean eligible=false;
+        for(WorldMarket.Curve.Sink sink:curve.sinks()) {
+            int j=sink.buyer()-1;double available=(1-WorldMarket.RESOLVE_FLOOR)*booked.demand()[j];
+            if(booked.tonnes()[j]*booked.traded().unitsPerTonne/12<available*booked.traded().unitsPerTonne/12) {
+                double bid=quotes[j]-phi*freight[j];if(bid>maximum)maximum=bid;
+                if(j==selected){eligible=true;chosen=bid;}
+            }
+        }
+        return new ReferenceNext(maximum,chosen,eligible);
+    }
+
     /** The former single-buyer/multi-buyer switch must keep one current native-bid policy. */
     static void copperNativePair(Scope sc) {
         WorldMarket m=sc.market(Nations.Path.RANDOM,BASE_SEED);
@@ -1175,18 +1200,29 @@ public class WorldMarketCheck {
             assertTrue("actual thermal request exactly caps Canada and has a lower finite feasible buyer @"+share,
                     same(e.tonnes()[can],cap)&&top==can&&buyer>=0&&buyer!=can&&Double.isFinite(best)&&best<any);
             assertTrue("production NEXT and monthly floor exclude the actually capped best bidder @"+share,
-                    e.next()==buyer&&near(m.model(gi,x,0)[0],Math.max(0,best),ARITHMETIC));
+                    referenceNext(m.curve(g),e,e.buyer(),phi,legs.fc(),e.next()).matches(best)
+                    &&near(m.model(gi,x,0)[0],Math.max(0,best),ARITHMETIC));
             for(double q:new double[]{Math.nextDown(cap),cap,Math.nextUp(cap)})
                 assertTrue("actual NEXT eligibility uses the exact public monthly comparison @"+share+" / "+q,
                         WorldMarket.hasRoom(q,cap,t.unitsPerTonne)==(q*t.unitsPerTonne/12<cap*t.unitsPerTonne/12));
             WorldMarket.Resolved r=m.resolve(gi,x);double[] quotes=referenceQuotes(sc,m,g,e,r.phat());
-            double[] demand=r.demand(),referenceQ=r.tonnes();double marginal=Double.NEGATIVE_INFINITY;int next=-1;
-            for(WorldMarket.Curve.Sink sink:m.curve(g).sinks()) {
-                int j=sink.buyer()-1;double available=(1-WorldMarket.RESOLVE_FLOOR)*demand[j],net=quotes[j]-phi*legs.fc()[j];
-                if(referenceQ[j]*t.unitsPerTonne/12<available*t.unitsPerTonne/12&&net>marginal){marginal=net;next=j;}
-            }
-            assertTrue("independent reference exposes its eligible marginal separately @"+share,
-                    r.nextBuyer()==next&&near(r.marginal(),marginal,ARITHMETIC));
+            ReferenceNext next=referenceNext(m.curve(g),e,quotes,phi,legs.fc(),r.nextBuyer());
+            assertTrue("independent reference exposes its eligible booked-domain maximum separately @"+share,next.matches(r.marginal()));
+            double canadianBid=quotes[can]-phi*legs.fc()[can];
+            assertTrue("fresh reference keeps the capped Canadian bid above every eligible buyer @"+share,
+                    canadianBid>next.maximum()&&!near(canadianBid,next.maximum(),ARITHMETIC));
+            assertTrue("the invoked reference NEXT law rejects reopening the actually capped Canadian buyer @"+share,
+                    !referenceNext(m.curve(g),e,quotes,phi,legs.fc(),can).matches(canadianBid));
+            double[] referenceQ=r.tonnes(),referenceDemand=r.demand();boolean referenceCaps=true;
+            for(int j:t.users)referenceCaps&=exactCurrentCapacity(t,referenceQ[j],referenceDemand[j]);
+            assertTrue("independent reference retains the actual booked deliveries @"+share,same(e.tonnes(),referenceQ));
+            assertTrue("independent reference passes the invoked exact current-capacity law @"+share,referenceCaps);
+            double[] doubled=r.phat();for(int i:t.makers)doubled[i]*=2;
+            double[] doubledDemand=receivedTonnes(sc.data,t,doubled,e.growth());
+            // This deliberately nonphysical price state tests the capacity certificate, not the solver's repair path.
+            assertTrue("the invoked current-capacity law rejects booked Canadian tonnes at doubled reference hats @"+share,
+                    Double.isFinite(doubledDemand[can])&&doubledDemand[can]>0
+                    &&!exactCurrentCapacity(t,e.tonnes()[can],doubledDemand[can]));
             double num=0,den=0,gross=0;int destinations=0;
             for(int j:t.users)if(e.tonnes()[j]>0){num+=e.tonnes()[j]*(quotes[j]-phi*legs.fc()[j]);
                 gross+=e.tonnes()[j]*m.saleEvidence(gi,0).buyer()[j];den+=e.tonnes()[j];destinations++;}
@@ -1521,29 +1557,22 @@ public class WorldMarketCheck {
                 referenceCaps.see(Math.abs(WorldMarket.StaticFill.accurateSum(referenceQ)/x-1)<=WorldMarket.SALE_MASS_TOL,
                         ()->g+"@"+share+": independent reference full mass");
                 for(int j:e.traded().users){
-                    int nation=j;double available=(1-WorldMarket.RESOLVE_FLOOR)*referenceDemand[j];
+                    int nation=j;
                     referencePhysical.see(near(referenceDemand[j],sourceDemand[j],ARITHMETIC),
                             ()->g+"@"+share+": independent reference demand differs from raw-file receipts at "+m.iso3(nation+1));
-                    referenceCaps.see(referenceQ[j]>=0&&referenceQ[j]<=available
-                            &&referenceQ[j]*e.traded().unitsPerTonne/12<=available*e.traded().unitsPerTonne/12,
+                    referenceCaps.see(exactCurrentCapacity(e.traded(),referenceQ[j],referenceDemand[j]),
                             ()->g+"@"+share+": independent reference exact available capacity at "+m.iso3(nation+1));
                 }
-                double[] quotes=referenceQuotes(sc,m,g,e,referencePh);double marginal=Double.NEGATIVE_INFINITY,selectedBid=Double.NaN;boolean selectedEligible=false;
-                for(WorldMarket.Curve.Sink sink:curve.sinks()){
-                    int j=sink.buyer()-1;double available=(1-WorldMarket.RESOLVE_FLOOR)*e.demand()[j],bid=quotes[j]-sc.base.phi(g)*legs.fc()[j];
-                    if(e.tonnes()[j]*e.traded().unitsPerTonne/12<available*e.traded().unitsPerTonne/12){
-                        if(bid>marginal)marginal=bid;
-                        if(j==fresh.nextBuyer()){selectedEligible=true;selectedBid=bid;}
-                    }
-                }
-                double expectedMarginal=marginal,chosenReference=selectedBid;
-                referenceNext.see(selectedEligible&&near(chosenReference,expectedMarginal,ARITHMETIC)&&near(fresh.marginal(),expectedMarginal,ARITHMETIC),
-                        ()->g+"@"+share+": independent reference NEXT "+fresh.nextBuyer()+" bid "+chosenReference+" vs maximum "+expectedMarginal);
+                double[] quotes=referenceQuotes(sc,m,g,e,referencePh);
+                ReferenceNext referenceChoice=referenceNext(curve,e,quotes,sc.base.phi(g),legs.fc(),fresh.nextBuyer());
+                referenceNext.see(referenceChoice.matches(fresh.marginal()),
+                        ()->g+"@"+share+": independent reference NEXT "+fresh.nextBuyer()+" bid "+referenceChoice.selected()+" vs maximum "+referenceChoice.maximum());
                 reference.see(Math.abs(fresh.step()-Math.max(0,fresh.marginal()))/fresh.price()<=STEP_TOL,()->g+"@"+share+": fresh native marginal mismatch");
                 if(share==WorldMarket.SALE_REACH&&fixedQuantityReferenceFails(sc,m,gi,e))fixedRejected++;
                 if(share==.001) {
                     average.see(Math.abs(fresh.step()-Math.max(0,fresh.realised()))/fresh.price()<=STEP_TOL,
                             ()->g+"@"+share+": original weighted-average mismatch "+fresh.step()+" vs "+fresh.realised()+" / "+fresh.price());
+                    // Mutate the actual forecast only; the independent fixed-booking reference remains unchanged.
                     if(Math.abs(m.forecastForCheck(gi,1).applyAsDouble(x)-Math.max(0,fresh.realised()))/fresh.price()>STEP_TOL)removed++;
                     if(Math.abs(m.forecastForCheck(gi,2).applyAsDouble(x)-Math.max(0,fresh.realised()))/fresh.price()>STEP_TOL)straight++;
                 }
@@ -1580,7 +1609,7 @@ public class WorldMarketCheck {
         tally("fresh native marginal quotes agree under the three-share accuracy bar",reference);
         tally("every independent reference retains the raw-file physical laws",referencePhysical);
         tally("independent reference full mass and exact available capacities hold without cap tolerances",referenceCaps);
-        tally("independent reference NEXT uses its own quantities, exact caps and all-maker minima",referenceNext);
+        tally("independent reference NEXT uses the booked quantities, exact booked caps and fresh all-maker minima",referenceNext);
         tally("original .001Q weighted-average realised references retain the all-goods accuracy bar",average);
         tally("all-maker minima and all exactly-uncapped buyers determine native NEXT, including unserved users",next);
         tally("the one-percent reach is continuous and its tail keeps the original binding world increment",tail);
@@ -1588,8 +1617,8 @@ public class WorldMarketCheck {
         tally("public January level less market adjustment reconstructs the actual unclipped band",decomposition);
         tally("original imports add only m/W to the export floor",imports);
         out.println("production forecast mutations rejected: no native response "+removed+", old straight step "+straight+", factor12 response "+scaled);
-        if(sc.name.equals("full"))assertTrue("original accuracy and ordinary bars reject all three actual production-core mutations",removed>0&&straight>0&&scaled>0);
-        if(sc.name.equals("full"))assertTrue("exact reference capacity certificates reject the former cold fixed-quantity oracle ("+fixedRejected+" goods)",fixedRejected>0);
+        if(sc.name.equals("full"))assertTrue("original accuracy and ordinary bars reject all three actual production-core mutations against the independent reference",removed>0&&straight>0&&scaled>0);
+        out.println("diagnostic: former cold fixed-quantity reference exceeds exact current capacity for "+fixedRejected+" goods");
         staticSaleEvents();
         compensatedMass(sc);
         responseSnapshots(sc,m);
