@@ -62,15 +62,9 @@ final class VaultTable {
 
     private Game game() { return ui.game; }
 
-    static final String EIGHT_INFO = "The vault keeps a balance in each of the eight moneys central banks keep: the US dollar, the euro, the yen, "
-            + "the pound, the yuan, the Canadian and Australian dollars and the Swiss franc. Each is held in its own money and worth what the "
-            + "day's rate says, so the worth moves when the moneys move against each other, and nobody is paid for it. Each balance earns its "
-            + "central bank's policy rate. Where the city owes in one of them, it is in the last column. Gold is kept too, in troy ounces at the "
-            + "month's price (the US statute price, US$20.67 an ounce to 1933 and US$35 from 1934 to 1971, the market's after), and earns nothing: "
-            + "it goes in only when you pick it on the exchange, or give it a share of a mix you choose.";
+    static final String EIGHT_INFO = "USD, EUR, JPY, GBP, CNY, CAD, AUD and CHF earn their policy rates. Exchange rates change US$ values without cash flow. Gold earns no interest. Only direct purchases or custom allocations add gold. US statutory prices per troy ounce · US$20.67 through 1933, US$35 from 1934 to 1971. Market prices apply thereafter.";
 
-    static final String YEARS_INFO = "The seven against the US dollar since the city was founded, as how many US dollars one of each buys, "
-            + "100 at the start: a rise is a stronger money. The second chart is the eight central banks' policy rates.";
+    static final String YEARS_INFO = "Each index starts at 100. A rise means the currency strengthened against the US dollar. Policy rates are annual.";
 
     /** Whether the vault holds, or can hold, more than the dollar: a rate for another money, or a balance in one. */
     boolean applies() {
@@ -85,26 +79,26 @@ final class VaultTable {
         if (!applies()) return null;
         VaultView v = VaultView.of(game());
         if (ui.narrowNow()) return panelCard(v);
-        VBox c = card(cardHead(Icons.SAFE, Palette.MONEY, "IN THE VAULT, IN EIGHT MONEYS AND GOLD", EIGHT_INFO,
-                quiet("worth " + usd(v.worthUsd()) + " · " + trade.d(v.worthD()))));
+        VBox c = card(cardHead(Icons.SAFE, Palette.MONEY, "RESERVES · 8 CURRENCIES AND GOLD", EIGHT_INFO,
+                quiet("Value " + usd(v.worthUsd()) + " · " + trade.d(v.worthD()))));
         boolean owed = false;
         for (VaultView.Row r : v.rows()) owed |= r.owedOwn() > 0;
         c.getChildren().add(table(v, owed));
         String moved = revaluation(v);
-        if (moved != null) c.getChildren().add(line(moved, null));
-        c.getChildren().add(trade.fold("reserves:eight", "the eight over the years", this::years));
+        if (moved != null) c.getChildren().add(line(moved + " · No cash flow", null));
+        c.getChildren().add(trade.fold("reserves:eight", "Exchange and policy rate history", this::years));
         return c;
     }
 
     /** What the panel's card sends to the wide page's, whose fold of the eight over the years the press opens. */
-    static final String WIDE_LINE = "The move this month, the policy rates, what is owed in each money and the eight over the years.";
+    static final String WIDE_LINE = "Monthly changes, policy rates, debt by currency and charts";
 
     /**
      * The card in the panel (UX12): the moneys held with their units, worth and share, and the moneys owed with none of them held; the
      * month's move, the rates and what is owed in those held are the wide page's, where anything is held or owed.
      */
     private VBox panelCard(VaultView v) {
-        VBox c = card(cardHead(Icons.SAFE, Palette.MONEY, "IN THE VAULT, IN EIGHT MONEYS AND GOLD", EIGHT_INFO, null));
+        VBox c = card(cardHead(Icons.SAFE, Palette.MONEY, "RESERVES · 8 CURRENCIES AND GOLD", EIGHT_INFO, null));
         List<VaultView.Row> held = new ArrayList<>();
         for (VaultView.Row r : v.rows()) if (r.held() > 0) held.add(r);
         List<String> owed = new ArrayList<>();
@@ -114,13 +108,12 @@ final class VaultTable {
             // The dollars' own figure is the dollars: no bracket repeats it (as PartnersPage's money card).
             if (r.owedOwn() > 0 && !(r.held() > 0)) owed.add(r.index() == 0 ? usd(r.owedUsd()) : TradeScreen.ownMoney(r.index(), r.owedOwn()) + " (" + usd(r.owedUsd()) + ")");
         }
-        if (held.isEmpty()) c.getChildren().add(Kept.scope("nothing held", () -> muted("The vault holds nothing yet.")));
+        if (held.isEmpty()) c.getChildren().add(Kept.scope("nothing held", () -> muted("No reserves")));
         else c.getChildren().add(Kept.scope("held", () -> heldTable(v, held)));
-        if (!owed.isEmpty()) c.getChildren().add(Kept.scope("owed", () -> line("Owed, with none of it in the vault: " + String.join(" · ", owed) + ".", null)));
+        if (!owed.isEmpty()) c.getChildren().add(Kept.scope("owed", () -> line("Debt in currencies with no reserves · " + String.join(" · ", owed), null)));
         String moved = revaluation(v);
         if (moved != null) {
-            int cut = moved.indexOf(". Nothing was spent");
-            c.getChildren().add(Kept.scope("moved", () -> TradeScreen.noteLine(cut < 0 ? moved : moved.substring(0, cut) + ".", moved, PanelPieces.CARD_WIDE)));
+            c.getChildren().add(Kept.scope("moved", () -> TradeScreen.noteLine(moved, "Revaluation has no cash flow.", PanelPieces.CARD_WIDE)));
         }
         if (!held.isEmpty() || owes) c.getChildren().add(Kept.scope("wide", () -> trade.openWide(WIDE_LINE, "reserves:eight")));
         return c;
@@ -132,7 +125,7 @@ final class VaultTable {
         GridPane t = Pieces.grid(widths, rightAfterFirst(widths.length));
         t.setHgap(10);
         t.setVgap(5);
-        gridHead(t, "money", "held", "worth, US$", "share");
+        gridHead(t, "asset", "held", "value, US$", "share");
         int at = 1;
         for (VaultView.Row r : held) {
             int row = at++;
@@ -147,7 +140,7 @@ final class VaultTable {
         int last = at;
         if (held.size() > 1) {
             Kept.scope("in all", () -> {
-                t.add(gridCell("In all", Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, false), 0, last);
+                t.add(gridCell("Total", Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, false), 0, last);
                 t.add(gridCell("", Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, true), 1, last);
                 t.add(gridCell(usd(v.worthUsd()), Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, true), 2, last);
                 t.add(gridCell("100%", Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, true), 3, last);
@@ -162,8 +155,8 @@ final class VaultTable {
         GridPane t = Pieces.grid(widths, rightAfterFirst(widths.length));
         t.setHgap(12);
         t.setVgap(5);
-        List<String> head = new ArrayList<>(List.of("money", "held", "worth, US$", "share", "this month", "policy rate"));
-        if (owed) head.add("the city owes in it");
+        List<String> head = new ArrayList<>(List.of("asset", "held", "value, US$", "share", "month vs US$", "policy rate"));
+        if (owed) head.add("city debt");
         gridHead(t, head.toArray(new String[0]));
         int at = 1;
         for (VaultView.Row r : v.rows()) {
@@ -186,7 +179,7 @@ final class VaultTable {
         }
         // the total: worth in US$ and in D$, the whole share, and the month's move across the moneys
         int col = 0;
-        t.add(gridCell("In all", Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, false), col++, at);
+        t.add(gridCell("Total", Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, false), col++, at);
         t.add(gridCell("", Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, true), col++, at);
         t.add(gridCell(usd(v.worthUsd()) + " · " + trade.d(v.worthD()), Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, true), col++, at);
         t.add(gridCell(v.worthUsd() > 0 ? "100%" : "–", Palette.TEXT_HEAD, Palette.SIZE_LABEL + 1, true), col++, at);
@@ -213,10 +206,9 @@ final class VaultTable {
     private String revaluation(VaultView v) {
         if (!(Math.abs(v.crossUsd()) > .005)) return null;
         ForeignAccounts.CrossDriver driver = v.crossDriver();
-        String who = driver == null ? "" : String.format(": %s %s %.1f%% against the dollar", ForeignAccounts.MONEY_NAME[driver.index()],
-                driver.move() < 0 ? "fell" : "rose", Math.abs(driver.move()) * 100);
-        return "This month the vault's worth moved " + (v.crossUsd() < 0 ? "−" : "+") + usd(Math.abs(v.crossUsd())) + who
-                + ". Nothing was spent or earned: it is a revaluation.";
+        String who = driver == null ? "" : String.format(" · %s %s%.1f%% vs US$", ForeignAccounts.MONEY_NAME[driver.index()],
+                driver.move() < 0 ? "−" : "+", Math.abs(driver.move()) * 100);
+        return "Monthly revaluation " + (v.crossUsd() < 0 ? "−" : "+") + usd(Math.abs(v.crossUsd())) + who;
     }
 
     /** Under the fold: the seven against the US$, and the eight's policy rates. */
@@ -235,7 +227,7 @@ final class VaultTable {
         double wide = box.getWidth() > 0 ? box.getWidth() - 16 : 794;
         box.getProperties().put(CHARTS, List.of());
         if (h.months() < 2) {
-            box.getChildren().add(muted("Two months have to be recorded before there is a line to draw."));
+            box.getChildren().add(muted("Charts require two months of data."));
             return box;
         }
         String[] colours = Palette.lineColours(Collections.nCopies(WorldMoneys.EIGHT.size(), null));
@@ -254,18 +246,18 @@ final class VaultTable {
             double base = firstPositive(rate);
             if (!(base > 0)) continue;
             rates.add(new TimeChart.Line(HistorySave.worldRateKey(code), name, colours[k], 0, rate, v -> v > 0 ? 100 * base / v : Double.NaN,
-                    v -> String.format("%s %.4f a US$", code, v), ""));
+                    v -> String.format("%s %.4f/US$", code, v), ""));
         }
         // Kept (KP6): each chart a scope of its own, keyed by what it shows, so the one there keeps its window, zoom and crosshair.
         if (!rates.isEmpty()) {
-            charts.add(Kept.scope("the seven", () -> chart("THE SEVEN AGAINST THE US$", "US$ one buys, 100 at the start", rates, rateWindow, rateHidden,
+            charts.add(Kept.scope("the seven", () -> chart("7 CURRENCIES VS US$", "US$ per unit · initial index 100", rates, rateWindow, rateHidden,
                     new TimeChart.Axis((v, step, top) -> String.format("%.0f", v), false), wide)));
         }
         if (!policies.isEmpty()) {
-            charts.add(Kept.scope("the eight", () -> chart("THE EIGHT'S POLICY RATES", "a year", policies, policyWindow, policyHidden,
+            charts.add(Kept.scope("the eight", () -> chart("8 POLICY RATES", "annual", policies, policyWindow, policyHidden,
                     HistoryScreen.axisFor("percent"), wide)));
         }
-        if (rates.isEmpty() && policies.isEmpty()) box.getChildren().add(muted("This city's history holds none of the moneys' series."));
+        if (rates.isEmpty() && policies.isEmpty()) box.getChildren().add(muted("No currency history"));
         box.getChildren().addAll(charts);
         box.getProperties().put(CHARTS, List.copyOf(charts));
         return box;
@@ -287,7 +279,7 @@ final class VaultTable {
         HistorySave h = game().getHistorySave();
         TimeChart chart = TimeChart.kept("vault:" + title, ui.historyScreen, window, hidden, true);
         chart.titled(title);
-        chart.setData(h.getMonth(), lines, axis, null, false, false, null, List.of(), List.of(), List.of(), "no months recorded yet");
+        chart.setData(h.getMonth(), lines, axis, null, false, false, null, List.of(), List.of(), List.of(), "No monthly data");
         chart.setSize(width, CHART_HEIGHT);
         if (Kept.isNew(chart)) chart.withoutFullScreen();
         Label head = Kept.label(title);

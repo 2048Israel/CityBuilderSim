@@ -1210,7 +1210,7 @@ public final class MoneyBench {
     /** What we trade's Sankey draws the month (the chip's Month) rather than the year. */
     public boolean tradeMonth() throws Exception { return FollowBench.fx(() -> frame.ui.tradeScreen.openLines.contains(TradeScreen.GOODS_MONTH)); }
 
-    /** The panel's Partners table: the grid whose first heading is `first` ("nation" on the table, "good" on a nation's page) and whose second is "we sold it"; null with none. */
+    /** The panel's Partners table: the grid whose first heading is `first` ("nation" on the table, "good" on a nation's page) and whose second is "exports"; null with none. */
     private GridPane partnersTable(String first) {
         GridPane[] found = {null};
         every(frame.ui.frame.sheet, n -> {
@@ -1219,7 +1219,7 @@ public final class MoneyBench {
             for (Node c : g.getChildren()) {
                 if (c instanceof Label l && GridPane.getRowIndex(c) != null && GridPane.getRowIndex(c) == 0) {
                     head |= first.equals(l.getText());
-                    figures |= "we sold it".equals(l.getText());
+                    figures |= "exports".equals(l.getText());
                 }
             }
             if (head && figures) found[0] = g;
