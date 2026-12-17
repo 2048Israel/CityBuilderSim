@@ -7,7 +7,7 @@
 > 
 > <p>WHY BESIDE FrameBench. FrameBench presses the frame; this presses the map in it, on the same window ({@link #frame}).
 
-**Uses:** [CityMap](CityMap.md) (39), [Game](Game.md) (20), [PagePictures](PagePictures.md) (16), [MapBuildings](MapBuildings.md) (15), [UserInterface](UserInterface.md) (11), [Sector](Sector.md) (11), [SankeyPane](SankeyPane.md) (10), [SectorScreen](SectorScreen.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (9), [MapCards](MapCards.md) (8), [MapFrame](MapFrame.md) (7), [MapLenses](MapLenses.md) (7), [Frame](Frame.md) (5), [MapLit](MapLit.md) (5), [BuildCard](BuildCard.md) (4), [ConstructionScreen](ConstructionScreen.md) (4), [FrameBench](FrameBench.md) (3), [Palette](Palette.md) (3), [MapView](MapView.md) (3), [Pieces](Pieces.md) (3), [SectorsView](SectorsView.md) (3), [Money](Money.md) (2), [CityNeeds](CityNeeds.md) (2), [FollowBench](FollowBench.md) (2), [TilePainter](TilePainter.md) (2), [World](World.md) (2), [ChainView](ChainView.md) (2), [BuildScreen](BuildScreen.md) (1), [SectorBooks](SectorBooks.md) (1), [SummaryScreen](SummaryScreen.md) (1)... and 10 more
+**Uses:** [CityMap](CityMap.md) (39), [Game](Game.md) (20), [PagePictures](PagePictures.md) (17), [MapBuildings](MapBuildings.md) (15), [UserInterface](UserInterface.md) (11), [Sector](Sector.md) (11), [SankeyPane](SankeyPane.md) (10), [SectorScreen](SectorScreen.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (9), [MapCards](MapCards.md) (8), [MapFrame](MapFrame.md) (7), [MapLenses](MapLenses.md) (7), [Frame](Frame.md) (5), [MapLit](MapLit.md) (5), [BuildCard](BuildCard.md) (4), [ConstructionScreen](ConstructionScreen.md) (4), [FrameBench](FrameBench.md) (3), [Palette](Palette.md) (3), [MapView](MapView.md) (3), [Pieces](Pieces.md) (3), [SectorsView](SectorsView.md) (3), [Money](Money.md) (2), [CityNeeds](CityNeeds.md) (2), [FollowBench](FollowBench.md) (2), [TilePainter](TilePainter.md) (2), [World](World.md) (2), [ChainView](ChainView.md) (2), [BuildScreen](BuildScreen.md) (1), [SectorBooks](SectorBooks.md) (1), [SummaryScreen](SummaryScreen.md) (1)... and 10 more
 
 **Used by (2):** [MapHooksCheck](MapHooksCheck.md), [PagePictures](PagePictures.md)
 
@@ -193,7 +193,7 @@
 | 691 | 7 | `public boolean landTools() throws Exception` | The land office's tools on the map, as its Expand opens them (MapView.expand()): whether they are on. |
 | 700 | 1 | `public void leaveLandTools() throws Exception` | The land office's tools put away, the plain ground again (Frame.leaveMapTools()). |
 | 703 | 6 | `public double[] screenOf(long x, long y) throws Exception` | A plot's middle on the canvas as the plane is drawn now; null where the plane is not drawn. |
-| 711 | 1 | `public boolean buyShown() throws Exception` | The buy card over the map: whether it is shown, the offers it is for, and what its buttons say (its Buy, or, short of cash, the ways to pay). |
+| 711 | 1 | `public boolean buyShown() throws Exception` | Active land pick in the panel's Your pick card (LND1-B): whether one is active, its parcel ids, and its Buy button text. |
 | 712 | 1 | `public List<Integer> buyFor() throws Exception` |  |
 | 713 | 7 | `public List<String> buyPresses() throws Exception` |  |
 
