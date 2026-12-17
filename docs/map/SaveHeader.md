@@ -1,4 +1,4 @@
-# SaveHeader.java - 171 lines · 28 methods · 0 constants · model
+# SaveHeader.java - 183 lines · 29 methods · 0 constants · model
 
 `ham/citybuildersim/SaveHeader.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
@@ -21,7 +21,7 @@
 
 **Uses:** [SaveConversions](SaveConversions.md) (3), [World](World.md) (1), [Founding](Founding.md) (1)
 
-**Used by (16):** [FirstHourCheck](FirstHourCheck.md), [Game](Game.md), [GameFiles](GameFiles.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [OpeningPolicies](OpeningPolicies.md), [ReloadCheck](ReloadCheck.md), [ReplayCheck](ReplayCheck.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveConversions](SaveConversions.md), [SaveDump](SaveDump.md), [SaveFileCheck](SaveFileCheck.md), [SaveSlotCheck](SaveSlotCheck.md), [SavedCities](SavedCities.md), [SavedPlaces](SavedPlaces.md), [ScaleCheck](ScaleCheck.md), [UserInterface](UserInterface.md)
+**Used by (17):** [FirstHourCheck](FirstHourCheck.md), [Game](Game.md), [GameFiles](GameFiles.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [OpeningPolicies](OpeningPolicies.md), [ReloadCheck](ReloadCheck.md), [ReplayCheck](ReplayCheck.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveConversions](SaveConversions.md), [SaveDump](SaveDump.md), [SaveFileCheck](SaveFileCheck.md), [SaveSafetyCheck](SaveSafetyCheck.md), [SaveSlotCheck](SaveSlotCheck.md), [SavedCities](SavedCities.md), [SavedPlaces](SavedPlaces.md), [ScaleCheck](ScaleCheck.md), [UserInterface](UserInterface.md)
 
 ## Fields (state)
 
@@ -50,7 +50,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 21 | 151 | **type** `public class SaveHeader` | Just enough of a save to label it on the slot list. |
+| 21 | 163 | **type** `public class SaveHeader` | Just enough of a save to label it on the slot list. |
 | 24 | 3 | `static com.google.gson.JsonObject metadata(java.io.Reader input) throws java.io.IOException` | Keep only this small schema while skipping the city's large arrays and objects in the reader. |
 | 29 | 23 | `static com.google.gson.JsonObject metadata(java.io.Reader input, java.util.Set<String> extraInputFields) throws java.io.IOExcep...` | Legacy metadata inputs are explicit, so a menu never needs the full city or its history. |
 | 54 | 5 | `static SaveHeader converted(com.google.gson.JsonObject json, int sourceFormat)` | Called only after raw conversion (or with safe unsupported-format metadata); eligibility keeps the original format. |
@@ -76,7 +76,8 @@
 | 138 | 1 | `public double getLandOwned()` | The city's dry ground in square feet as last saved; 0 when the save does not know. |
 | 140 | 3 | `public boolean hasName()` |  |
 | 149 | 3 | `public String getCityName()` | The city in the slot, by name - for the slot list. |
-| 154 | 3 | `public boolean isFromNewerBuild()` | True when this file was written by a build that knows more than this one. |
-| 163 | 3 | `public boolean isNoLongerReadable()` | True when this file is older than this build loads, below GameVersion.OLDEST_LOADABLE_FORMAT (0.7.108; until then, before the sector template only) - refused as a newer build's file is. |
-| 168 | 3 | `public boolean isReadableHere()` | Loadable by this build: neither from a newer one nor older than it reads. |
+| 158 | 6 | `public boolean sameCityAs(SaveHeader other)` | Whether {@code other} holds the same founded city (SVS1, finding 7's only-copy reading): by the city's identity when both saves have one, else by the founding a slot shares with the city in play (name, world seed and ... |
+| 166 | 3 | `public boolean isFromNewerBuild()` | True when this file was written by a build that knows more than this one. |
+| 175 | 3 | `public boolean isNoLongerReadable()` | True when this file is older than this build loads, below GameVersion.OLDEST_LOADABLE_FORMAT (0.7.108; until then, before the sector template only) - refused as a newer build's file is. |
+| 180 | 3 | `public boolean isReadableHere()` | Loadable by this build: neither from a newer one nor older than it reads. |
 

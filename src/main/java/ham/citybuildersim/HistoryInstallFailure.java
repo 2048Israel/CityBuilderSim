@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Map;
 import java.util.function.Consumer;
 
 /** Save-check fixture: obstruct the final history rename after the coherent predecessor was staged. */
@@ -94,13 +93,7 @@ final class HistoryInstallFailure implements AutoCloseable, Consumer<String> {
     }
 
     private SaveWriter.Job waiting(SaveWriter writer) throws ReflectiveOperationException {
-        synchronized (writer) {
-            var field = SaveWriter.class.getDeclaredField("waiting"); field.setAccessible(true);
-            Object waiting = ((Map<?, ?>) field.get(writer)).get(files.saveFile(slot));
-            if (waiting == null) return null;
-            var job = waiting.getClass().getDeclaredField("job"); job.setAccessible(true);
-            return (SaveWriter.Job) job.get(waiting);
-        }
+        return (SaveWriter.Job) writer.lastWaitingFor(files.saveFile(slot));
     }
 
     /** Obstruct an external job used by the undrained-result fixture, without reporting it through the live Game. */

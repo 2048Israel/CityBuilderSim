@@ -150,6 +150,18 @@ public class SaveHeader {
         return cityName == null || cityName.isBlank() ? Founding.DEFAULT_CITY_NAME : cityName;
     }
 
+    /**
+     * Whether {@code other} holds the same founded city (SVS1, finding 7's only-copy reading): by the city's identity when both
+     * saves have one, else by the founding a slot shares with the city in play (name, world seed and founding cash, LB4/LB5),
+     * where every part must be there - a guess is never a match.
+     */
+    public boolean sameCityAs(SaveHeader other) {
+        if (other == null) return false;
+        if (cityId != null && other.cityId != null) return cityId.equals(other.cityId);
+        return cityName != null && worldSeed != null && foundingCash != null
+                && cityName.equals(other.cityName) && worldSeed.equals(other.worldSeed) && foundingCash.equals(other.foundingCash);
+    }
+
     /** True when this file was written by a build that knows more than this one. */
     public boolean isFromNewerBuild() {
         return SaveConversions.isFromNewerBuild(saveFormat);
