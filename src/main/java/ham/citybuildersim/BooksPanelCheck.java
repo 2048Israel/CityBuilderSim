@@ -29,9 +29,9 @@ import java.util.regex.Pattern;
  *      and KEPT the sum of every business's.
  *   2. THE GOVERNMENT'S HEADLINES ARE THEIR ROWS': Revenue's and Spending's headline, the total under their rows, the
  *      Overview's head and its flow card's are getTotalRevenue() and getTotalExpenses() and the rows' sum, and a
- *      headline's share of GDP is its rows' shares summed; the balance is revenue less spending and the gains the books carry, each on a line; EARNED
- *      and its steps are the balance and the balance and its steps are BANKED; TAX TAKE is the last twelve months' on
- *      every page that says it; OWED is the debt card's; and (UX20) the new pages say the model's: the flow's head and its closing band, the walk's three, each tax's
+ *      headline's share of GDP is its rows' shares summed; the balance is revenue less spending and the gains the books carry, each on a line; NET INCOME
+ *      and its steps are the balance and the balance and its steps are CASH CHANGE; REVENUE is the last twelve months' on
+ *      every page that says it; DEBT is the debt card's; and (UX20) the new pages say the model's: the flow's head and its closing band, the walk's three, each tax's
  *      rate and the non-taxes apart, Spending's lines, the debt's statement, and Sectors' The economy, whose four tiles are GDP's four parts,
  *      whose imports are the accounts' and whose alarms stand by their conditions.
  *   3. A DEFICIT IS NEVER GREEN, nor a month's surplus in a year that was a deficit: every balance and level NEEDS YOU
@@ -817,41 +817,41 @@ public class BooksPanelCheck {
         check("the balance is what came in less what was paid out and the gains the books carry",
                 Math.abs(balance - (revenue - spending + gains)) <= SAME * Math.max(1, Math.abs(revenue)), balance + " for " + (revenue - spending + gains));
         check("...a gain on a line of its own under the bars", said("Exchange gain (loss) on foreign debt ").contains(BooksBench.signed(GAIN)), said("Exchange gain"));
-        check("...and the one on its own paper come to it", said("Gain (loss) on its own paper come to it ").contains(BooksBench.signed(CUSTODY)), said("Gain (loss) on its own"));
+        check("...and the one on its own paper come to it", said("Unclaimed debt gain (loss) ").contains(BooksBench.signed(CUSTODY)), said("Unclaimed debt gain"));
         String word = balance >= 0 ? "SURPLUS" : "DEFICIT";
         check("the strip's verdict is the balance's, figure and word", BooksBench.signed(balance).equals(after(word)), word + " " + after(word));
         check("...and the block's", word.equals(b.at("gov.verdict")), b.at("gov.verdict"));
         double kept = revenue - spending;
         String past = (kept >= 0 ? "kept " : "short ") + BooksBench.money(Math.abs(kept));
         check("what the two bars leave is their difference", b.words().contains(past), past);
-        for (String end : new String[] {"EARNED", word, "BANKED"}) {
+        for (String end : new String[] {"NET INCOME", word, "CASH CHANGE"}) {
             String at = b.at("gov.anchor." + end);
             check("the walk passes " + end + " at the strip's figure", at != null && at.contains(after(end)), at + " for " + after(end));
         }
-        // Footed with the gains in: none of them is cash, so each is a step on the way to BANKED.
+        // Footed with the gains in: none of them is cash, so each is a step on the way to CASH CHANGE.
         double[] steps = b.steps();
-        check("EARNED and its steps come to the balance", Math.abs(g.getIncome() + steps[0] - balance) <= SAME * Math.max(1, Math.abs(revenue)),
+        check("NET INCOME and its steps come to the balance", Math.abs(g.getIncome() + steps[0] - balance) <= SAME * Math.max(1, Math.abs(revenue)),
                 g.getIncome() + " + " + steps[0] + " for " + balance);
-        check("the balance and its steps come to BANKED", Math.abs(balance + steps[1] - g.getTreasuryChange()) <= SAME * Math.max(1, Math.abs(g.getTreasuryClosing())),
+        check("the balance and its steps come to CASH CHANGE", Math.abs(balance + steps[1] - g.getTreasuryChange()) <= SAME * Math.max(1, Math.abs(g.getTreasuryClosing())),
                 balance + " + " + steps[1] + " for " + g.getTreasuryChange());
-        String bridge = "the bridge, line by line";
+        String bridge = "Adjustments";
         boolean fold = b.press(bridge);
-        check("...the gain on its own paper a step of it, in the bridge's fold", fold && after("Gain (loss) on its own paper come to it").equals(BooksBench.signed(-CUSTODY)),
-                after("Gain (loss) on its own paper come to it"));
+        check("...the gain on its own paper a step of it, in the bridge's fold", fold && after("Unclaimed debt gain (loss)").equals(BooksBench.signed(-CUSTODY)),
+                after("Unclaimed debt gain (loss)"));
         b.press(bridge);
-        String treasury = "the treasury's month, line by line", line = "Gain (loss) on its own paper come to it unclaimed (no cash)";
+        String treasury = "Treasury transactions", line = "Noncash gain (loss) on unclaimed debt";
         boolean opened = b.press(treasury);
         check("...and a line of the treasury's month", opened && after(line).equals(BooksBench.signed(-CUSTODY)), after(line));
         b.press(treasury);
-        check("EARNED is the header's figure, BANKED the cash's", after("EARNED").equals(BooksBench.signed(g.getIncome()))
-                && after("BANKED").equals(BooksBench.signed(g.getTreasuryChange())), after("EARNED") + ", " + after("BANKED"));
+        check("NET INCOME is the header's figure, CASH CHANGE the cash's", after("NET INCOME").equals(BooksBench.signed(g.getIncome()))
+                && after("CASH CHANGE").equals(BooksBench.signed(g.getTreasuryChange())), after("NET INCOME") + ", " + after("CASH CHANGE"));
         overviewSays(revenue, spending, balance);
 
         // Spending has the gains under its total, and its year leaves them out as the month does: a year's balance has them in it.
         b.government("Spending");
         check("Spending's gains stand under its total, the exchange's and its own paper's", after("Exchange gain (loss) on foreign debt").equals(BooksBench.signed(GAIN))
-                && after("Gain (loss) on its own paper come to it").equals(BooksBench.signed(CUSTODY)), after("Exchange gain (loss) on foreign debt")
-                + ", " + after("Gain (loss) on its own paper come to it"));
+                && after("Unclaimed debt gain (loss)").equals(BooksBench.signed(CUSTODY)), after("Exchange gain (loss) on foreign debt")
+                + ", " + after("Unclaimed debt gain (loss)"));
         FollowBench.fx(() -> { na().setDebtExchangeGain(0); return null; });
         custody(0);
         double[] twelve = b.twelve();
@@ -870,11 +870,11 @@ public class BooksPanelCheck {
 
         // The tax take is one figure wherever it is said: the strip's, Revenue's year, and the economy card's bar.
         double take = b.year()[1] * 100;
-        check("TAX TAKE is the last twelve months' take over the year's output", after("TAX TAKE").equals(String.format("%.1f%%", take)), after("TAX TAKE") + " for " + take);
+        check("REVENUE is the last twelve months' take over the year's output", after("REVENUE").equals(String.format("%.1f%%", take)), after("REVENUE") + " for " + take);
         String economy = b.at("gov.economy");
         check("...which is AGAINST THE ECONOMY's Taken in", economy != null && economy.contains("Taken in | " + String.format("%.2f%%", take)), economy);
-        String owed = after("OWED");
-        check("OWED is every piece of paper's principal", owed.equals(BooksBench.money(g.getDebtManager().getAllPrincipal())), owed);
+        String owed = after("DEBT");
+        check("DEBT is every piece of paper's principal", owed.equals(BooksBench.money(g.getDebtManager().getAllPrincipal())), owed);
 
         b.government("Revenue");
         String year = said("the last twelve months ");
@@ -883,7 +883,7 @@ public class BooksPanelCheck {
         b.government("Spending");
         String debt = b.at("gov.debt");
         double principal = g.getDebtManager().getAllPrincipal();
-        check("THE DEBT on Spending is OWED", debt != null && (BooksBench.nothing(principal) ? debt.contains("The city owes nothing.") : debt.contains(owed)), debt);
+        check("THE DEBT on Spending is DEBT", debt != null && (BooksBench.nothing(principal) ? debt.contains("The city owes nothing.") : debt.contains(owed)), debt);
 
         revenueRows();
         levyRates();
@@ -948,7 +948,7 @@ public class BooksPanelCheck {
         for (BudgetLines.Line l : BudgetLines.spending(na())) out += l.amount();
         check("the head's taken in and paid out are BudgetLines' lines summed, the accounts' totals, and the head says them",
                 Math.abs(in - revenue) <= SAME * Math.max(1, Math.abs(revenue)) && Math.abs(out - spending) <= SAME * Math.max(1, Math.abs(spending))
-                        && b.words().contains(BooksBench.money(in) + " taken in") && b.words().contains(BooksBench.money(out) + " paid out"),
+                        && b.words().contains(BooksBench.money(in) + " revenue") && b.words().contains(BooksBench.money(out) + " spending"),
                 in + " in for " + revenue + ", " + out + " out for " + spending);
         String head = BooksBench.money(in) + " in, " + BooksBench.money(out) + " out";
         check("the flow card's head is the same two figures", b.words().contains(head), head);
@@ -961,12 +961,12 @@ public class BooksPanelCheck {
         check("the flow closes on the balance: " + closing + " and its figure", nextTo(closing, BooksBench.money(Math.abs(balance))), closing + " for " + BooksBench.money(Math.abs(balance)));
         check("...the gains join it, each by its name and figure", nextTo("Exchange gain", BooksBench.money(GAIN)) && nextTo("Own paper gain", BooksBench.money(CUSTODY)),
                 said("Exchange gain") + ", " + said("Own paper gain"));
-        // The walk's line, EARNED, the budget and BANKED: each the model's own figure.
-        String earned = String.valueOf(b.at("gov.anchor.EARNED")), budget = String.valueOf(b.at("gov.anchor." + (balance >= 0 ? "SURPLUS" : "DEFICIT"))),
-                banked = String.valueOf(b.at("gov.anchor.BANKED"));
-        check("the walk's EARNED is the header's income", List.of(earned.split(" \\| ")).contains(BooksBench.signed(g.getIncome())), earned);
+        // The walk's line, NET INCOME, the budget and CASH CHANGE: each the model's own figure.
+        String earned = String.valueOf(b.at("gov.anchor.NET INCOME")), budget = String.valueOf(b.at("gov.anchor." + (balance >= 0 ? "SURPLUS" : "DEFICIT"))),
+                banked = String.valueOf(b.at("gov.anchor.CASH CHANGE"));
+        check("the walk's NET INCOME is the header's income", List.of(earned.split(" \\| ")).contains(BooksBench.signed(g.getIncome())), earned);
         check("...its budget tile is the balance", List.of(budget.split(" \\| ")).contains(BooksBench.signed(balance)), budget);
-        check("...and BANKED is what the treasury grew by, from what it opened with to what it closed with", g.hasTreasuryMonth()
+        check("...and CASH CHANGE is what the treasury grew by, from what it opened with to what it closed with", g.hasTreasuryMonth()
                 && List.of(banked.split(" \\| ")).contains(BooksBench.signed(g.getTreasuryChange()))
                 && banked.contains(BooksBench.money(g.getTreasuryOpening()) + " → " + BooksBench.money(g.getTreasuryClosing())), banked);
     }
@@ -1003,9 +1003,9 @@ public class BooksPanelCheck {
         double taxes = BudgetLines.taxes(na()), rest = BudgetLines.notTaxes(na());
         check("the taxes and what is not a tax are what was taken in", Math.abs(taxes + rest - na().getTotalRevenue()) <= SAME * Math.max(1, Math.abs(na().getTotalRevenue())),
                 taxes + " + " + rest + " for " + na().getTotalRevenue());
-        check("the taxes' head says what the taxes took in", nextTo("TAXES, EACH WITH ITS RATE", BooksBench.money(taxes)), BooksBench.money(taxes));
-        String restHead = BooksBench.money(rest) + " · what comes in without a dial here";
-        check("...and what is not a tax has a head of its own with its figure", b.words().contains(restHead) && b.words().contains("NOT TAXES"), restHead);
+        check("the taxes' head says what the taxes took in", nextTo("TAXES", BooksBench.money(taxes)), BooksBench.money(taxes));
+        String restHead = BooksBench.money(rest);
+        check("...and what is not a tax has a head of its own with its figure", nextTo("OTHER REVENUE", restHead), restHead);
     }
 
     /** Spending: BudgetLines' lines a row each with its figure, those with nothing in them one line, and Infrastructure's cost as a line. */
@@ -1025,7 +1025,7 @@ public class BooksPanelCheck {
         check("every line of BudgetLines with something in it is a row with its figure (" + (lines.size() - none.size()) + ")", wrong.isEmpty() && lines.size() > none.size(), wrong);
         String nothing = "nothing this month: " + String.join(" · ", none);
         check("...and those with nothing in them are one line that names them (" + none.size() + ")", none.isEmpty() ? said("nothing this month").startsWith("no ") : b.words().contains(nothing), said("nothing this month"));
-        String infra = "Roads, transit and ports together, Infrastructure's own cost: " + BooksBench.signed(g.getEconomyManager().getInfrastructureNet()) + " a month";
+        String infra = "Roads, transit and ports " + BooksBench.signed(g.getEconomyManager().getInfrastructureNet()) + " a month";
         check("Infrastructure's cost is a line, EconomyManager's own figure", b.words().contains(infra), infra);
     }
 
@@ -1034,10 +1034,10 @@ public class BooksPanelCheck {
         b.government("Spending");
         NationalAccounts a = na();
         List<String> cells = List.of(String.valueOf(b.at("gov.debt")).split(" \\| "));
-        check("THE DEBT says what is owed, the face of all of it", figureAfter(cells, "Owed, the face of all of it").equals(BooksBench.money(g.getDebtManager().getAllPrincipal())), cells.toString());
+        check("THE DEBT says what is owed, the face of all of it", figureAfter(cells, "Total face value").equals(BooksBench.money(g.getDebtManager().getAllPrincipal())), cells.toString());
         check("...its cost's first line is the coupons paid in cash", figureAfter(cells, "Coupons paid in cash").equals(BooksBench.money(a.getInterestPaidInCash())), cells.toString());
         double notCash = a.getInterestNotCash();
-        String wearing = notCash > 0 ? "The discount wearing off, no cash" : "The premium wearing off, no cash";
+        String wearing = notCash > 0 ? "Discount amortisation" : "Premium amortisation";
         check("...the discount or premium wearing off is a line only when it is something, with its figure",
                 BooksBench.nothing(notCash) ? !cells.contains(wearing) : figureAfter(cells, wearing).equals(BooksBench.money(notCash)), cells.toString());
         check("...and its last line is the budget's interest on the city's paper", figureAfter(cells, "Interest on the city's paper").equals(BooksBench.money(a.getInterestExpense())), cells.toString());
@@ -2027,7 +2027,7 @@ public class BooksPanelCheck {
         boolean debug = false;
         for (String w : b.words()) debug |= w.startsWith("Capital gains: assessed") || w.contains("noncash");
         check(when + ": no developer's line stands on Revenue", !debug);
-        check(when + ": the claims are " + (fold ? "behind a fold" : "not drawn"), (foldSaying("gains tax and unclaimed property") != null) == fold, foldSaying("gains tax"));
+        check(when + ": the claims are " + (fold ? "behind a fold" : "not drawn"), (foldSaying("Tax claims and unclaimed assets") != null) == fold, foldSaying("Tax claims and unclaimed assets"));
     }
 
     static String foldSaying(String word) throws Exception {

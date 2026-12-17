@@ -2584,7 +2584,7 @@ public class KeptCheck {
     }
 
     /** The claims fold's title on Revenue (GovernmentScreen.claimsFold()). */
-    static final String CLAIMS_TITLE = "gains tax and unclaimed property: owed and held, not revenue";
+    static final String CLAIMS_TITLE = "Tax claims and unclaimed assets";
 
     /**
      * Whether the accounts owe or hold anything the claims fold reads, from the accounts themselves: the month's gains tax struck, collected,
