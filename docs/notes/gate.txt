@@ -1,10 +1,10 @@
-# gate of Merge batch/GLB1-A: Saved cities on the globe, 0.9.348
-# date: 2026-12-16
+# gate of Merge batch/LND1-A: land receipts that count water, and the best N that stops at dry ground, 0.9.350
+# date: 2026-12-17
 # earth-2.bin: named
-# selection: the whole suite - the simulation: Game.java, GameFiles.java, SaveHeader.java, +1 more
+# selection: the whole suite - the simulation: Game.java
 # nightly: 2026-12-16 03:09 0.9.344 60c11b625 4,000 months: OK in 926 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 0 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-16-60c11b625-orgkRbBR
-# suite: 312 harnesses run in 2344s: 301 passed, 11 failed
-# cost: on box: month 13.20 yardsticks (main 12.21, +8.1%), +2.2% at matched load (main scaled to 12.92, the yardstick 7.59 ms against 6.36), 100.2 ms (main 77.7, +29.0%), at 2651661 people, 25 sectors, 823 home-market rows; 311 harnesses, 29.1 s a harness (main 30.4, -4.4%), 9049 s summed, 2344 s wall
+# suite: 314 harnesses run in 2468s: 303 passed, 11 failed
+# cost: on box: month 12.22 yardsticks (main 13.20, -7.4%), -1.4% at matched load (main scaled to 12.39, the yardstick 6.24 ms against 7.59), 76.2 ms (main 100.2, -24.0%), at 2651661 people, 25 sectors, 823 home-market rows; 311 harnesses, 30.0 s a harness (main 29.1, +3.1%), 9330 s summed, 2468 s wall; ## cost says the model is untouched, and it is not (src/main/java/ham/citybuildersim/Game.java)
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED

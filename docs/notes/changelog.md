@@ -18,6 +18,19 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.350 — LND1-A, land receipts that count water, and the best N that stops at dry ground — 2026-12-16, ready, see docs/queue/LND1-A-notes.md
+Land purchase receipts and their log notes now report dry ground and water
+separately, plus any ice on polar plots, instead of measuring dry ground alone:
+a water plot no longer reads "Bought 0 m²", multi-plot totals include both dry
+ground and water, and zero-priced bare-ice plots buy and log cleanly. "Buy the
+best N" (Game.nextLandParcels) now stops at offers with dry ground; the stepper,
+button label, exact single-offer price, ground bar, room line and BEST VALUE
+badge reflect only dry offers, while a shelf without dry ground tells the player
+to pick directly. Land funding drops bought plots and never issues debt for
+missing ones. Monthly decisions, transactions and saves are unchanged
+(LongPlaytest's 2,400-month trace is byte-identical across all eight CSVs).
+Cost at the gate: on box: month 12.22 yardsticks (main 13.20, -7.4%), -1.4% at matched load (main scaled to 12.39, the yardstick 6.24 ms against 7.59), 76.2 ms (main 100.2, -24.0%), at 2651661 people, 25 sectors, 823 home-market rows; 311 harnesses, 30.0 s a harness (main 29.1, +3.1%), 9330 s summed, 2468 s wall; ## cost says the model is untouched, and it is not (src/main/java/ham/citybuildersim/Game.java). model: untouched. Game.landAreaWords() formats receipts only when a plot is bought (LongPlaytest's 2,400-month trace is byte-identical across all eight CSVs). Game.nextLandParcels() is read only by LandScreen and test benches. LandCheck section 32 and FundingPageCheck section 5 add the red-before/green-after checks (LandCheck ~20–34 s on gatebox). No new harness.
+
 ### 0.9.349 — WIN1, the game window's minimum size, 1280x720 — 2026-12-16, ready, see docs/queue/WIN1-notes.md
 The game's window now shrinks no smaller than 1280 x 720 (a 1080p screen at
 150%), or the screen's own size where the screen is smaller; it was 960 x 540
