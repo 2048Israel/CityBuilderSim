@@ -910,7 +910,7 @@ public final class BuildScreen {
         Game.BuildQuote q = ui.game.quotePave(n);
         String words = "Pave " + formatter.format(n) + " · " + paid(q.total, n);
         if (q.total > ui.game.getCash()) return new Pieces.Press(Pieces.Look.HELD, words,
-                "Shortfall · " + money(q.total - ui.game.getCash()) + " · The treasury must cover paving.");
+                "Shortfall · " + unitPrice(q.total - ui.game.getCash()) + " · The treasury must cover paving.");
         return new Pieces.Press(Pieces.Look.GO, words, null);
     }
 
@@ -1195,7 +1195,7 @@ public final class BuildScreen {
         switch (f.bar2Kind()) {
             case LAND:
                 return new String[] {label1, value1,
-                        f.inMonths() ? "land per " + Money.write("1k") + " of monthly value added"
+                        f.inMonths() ? "land per " + money(1) + " of monthly value added"
                                 : f.kind() == BuildCard.Kind.CITY ? "land per " + ROAD_OFF : "land per " + f.per(),
                         landWords(f.bar2())};
             case UNSTAFFABLE:
@@ -1707,19 +1707,20 @@ public final class BuildScreen {
                 h.free() > 0 ? Palette.TEXT_MUTED : Palette.WARN};
     }
 
-    /** How its sector weighs one: "its whole cost $268.6M, its ground and 2,538 lorries ($173.0M) with it · it would earn $1.2M a month on it, 0.45% a month · the money gate asks $1.5M". */
+    /** The sector's investment, monthly profit or loss, return and required monthly profit. */
     static String weighedWords(BuildCard.Weighed w) {
-        StringBuilder s = new StringBuilder("Investment · ").append(money(w.cost()));
+        Formats formats = Formats.INSTANCE;
+        StringBuilder s = new StringBuilder("Investment · ").append(formats.reported(w.cost()));
         if (w.vans() > 0) {
             s.append(" including land and ").append(formatter.format(Math.round(w.vans())))
-                    .append(Math.round(w.vans()) == 1 ? " lorry (" : " lorries (").append(money(w.fleet())).append(")");
+                    .append(Math.round(w.vans()) == 1 ? " lorry (" : " lorries (").append(formats.reported(w.fleet())).append(")");
         } else {
             s.append(" including land");
         }
-        s.append(" · Estimated ").append(w.earns() >= 0 ? "profit " + money(w.earns()) : "loss " + money(-w.earns()))
-                .append("/month");
+        s.append(" · Estimated ").append(w.earns() >= 0 ? "profit " : "loss ")
+                .append(formats.reported(Math.abs(w.earns()))).append("/month");
         if (w.earns() > 0) s.append(String.format(" · Monthly return %.2f%%", 100 * w.score()));
-        if (w.hurdle() > 0) s.append(" · Required monthly profit ").append(money(w.hurdle()));
+        if (w.hurdle() > 0) s.append(" · Required monthly profit ").append(formats.reported(w.hurdle()));
         return s.toString();
     }
 
@@ -1930,7 +1931,7 @@ public final class BuildScreen {
             case NO_BRIDGE:  return new String[] {noBridgeWhy(t, "No suitable crossing"), Palette.BAD};
             case NO_LICENCE: return new String[] {"Not enough licensed staff", Palette.BAD};
             case NO_LAND:    return new String[] {"Land shortage · " + LandManager.areaWords(v.figure()), Palette.BAD};
-            case BILL:       return new String[] {"Shortfall · " + money(v.figure()) + ". Review Treasury bill and bond options.", Palette.WARN};
+            case BILL:       return new String[] {"Shortfall · " + unitPrice(v.figure()) + ". Review Treasury bill and bond options.", Palette.WARN};
             default:         return new String[] {"Current queue · " + monthsWait(v.figure()), Palette.GOOD};
         }
     }
@@ -2595,7 +2596,7 @@ public final class BuildScreen {
         }
         double gap = g.buildFundingGap(run);
         if (gap > 0) return new Pieces.Press(Pieces.Look.CREDIT, all + " on credit",
-                "Shortfall · " + money(gap) + ". Review Treasury bill and bond options.");
+                "Shortfall · " + unitPrice(gap) + ". Review Treasury bill and bond options.");
         return new Pieces.Press(Pieces.Look.GO, all, null);
     }
 
@@ -2824,7 +2825,7 @@ public final class BuildScreen {
             total = v.quote().total;
         }
         // Include a negative balance, just as Game.buildFundingGap does for this one invoice.
-        String shortfall = total > g.getCash() ? "Cash shortfall · " + money(total - g.getCash())
+        String shortfall = total > g.getCash() ? "Cash shortfall · " + unitPrice(total - g.getCash())
                 + (s.paving() ? ". Paving requires cash." : press.look() == Pieces.Look.CREDIT ? ". Review funding options." : "") : null;
         if (shortfall != null) does += "\n" + shortfall;
 
@@ -3009,8 +3010,8 @@ public final class BuildScreen {
             int ago = Math.max(0, month - e.month());
             String when = ago == 0 ? "This month" : ago == 1 ? "Last month" : ago + " months ago";
             w.add(when + " · " + formatter.format(e.count()) + " × " + e.building() + ", " + paid(e.cost(), e.count())
-                    + (e.landCost() > 0 ? " · Land " + money(e.landCost()) : "")
-                    + (e.borrowed() > 0 ? " (" + money(e.borrowed()) + " borrowed)" : ""));
+                    + (e.landCost() > 0 ? " · Land " + Formats.INSTANCE.reported(e.landCost()) : "")
+                    + (e.borrowed() > 0 ? " (" + Formats.INSTANCE.reported(e.borrowed()) + " borrowed)" : ""));
             w.add(e.why());
         }
         return w;
@@ -3040,7 +3041,8 @@ public final class BuildScreen {
     // as it stands when they fire, never the one the draw held, and a redraw does not set a slider the player is holding.
     VBox autoMarginCard(AutoBuilder ab) {
         String[] w = autoMarginWords(ab.getSlack());
-        VBox dial = Ladder.of(0, AutoBuilder.SLACK_MOST * 100, AutoBuilder.STEP * 100, v -> String.format("%.0f%%", v))
+        VBox dial = Ladder.dimensionless(0, AutoBuilder.SLACK_MOST * 100, AutoBuilder.STEP * 100)
+                .readBy(v -> String.format("%.0f%%", v))
                 .current(ab.getSlack() * 100)
                 .appliesAtOnce(v -> { ui.game.getAutoBuilder().setSlack(v / 100, ui.game.getDecisions()); showOverview(); })
                 .wide(AUTO_DIAL).build();
@@ -3050,7 +3052,8 @@ public final class BuildScreen {
     VBox autoLimitCard(AutoBuilder ab) {
         String[] w = autoLimitWords(ab, ui.game);
         double now = AutoBuilder.ratio(ui.game);
-        Ladder ladder = Ladder.of(0, AutoBuilder.DEBT_LIMIT_MOST * 100, AutoBuilder.DEBT_STEP * 100, v -> String.format("%.0f%%", v))
+        Ladder ladder = Ladder.dimensionless(0, AutoBuilder.DEBT_LIMIT_MOST * 100, AutoBuilder.DEBT_STEP * 100)
+                .readBy(v -> String.format("%.0f%%", v))
                 .current(ab.getDebtLimit() * 100)
                 .appliesAtOnce(v -> { ui.game.getAutoBuilder().setDebtLimit(v / 100, ui.game.getDecisions()); showOverview(); })
                 .wide(AUTO_DIAL);
@@ -3756,7 +3759,7 @@ public final class BuildScreen {
         Label what = Kept.label(names.toString());
         what.setStyle(Palette.strong(Palette.SIZE_HEADING + (ui.narrowNow() ? 0 : 1), Palette.TEXT_HEAD));
         what.setWrapText(true);
-        Label price = Kept.label(money(total) + " total · Treasury " + money(game.getCash()));
+        Label price = Kept.label(paid(total, units) + " total · Treasury " + money(game.getCash()));
         price.setStyle(Palette.figure(Palette.SIZE_LABEL, total > game.getCash() ? Palette.WARN : Palette.TEXT_LABEL));
         double[] needs = BuildAdvice.needs(game, order);
         StringBuilder staff = new StringBuilder();
@@ -4557,7 +4560,7 @@ public final class BuildScreen {
             String works = worksWords(v.quote());
             String span = bridgeSpanWords(v.quote());
             String deep = deepWaterWords(v.quote());
-            quoted.setText(money(v.quote().total) + " includes " + money(v.quote().salesTax)
+            quoted.setText(paid(v.quote().total, n) + " includes " + paid(v.quote().salesTax, n)
                     + " sales tax returned to the treasury during construction.  ·  " + said[0]
                     + (prep == null ? "" : "\n" + prep)
                     + (works == null ? "" : "\n" + works)
@@ -4611,7 +4614,7 @@ public final class BuildScreen {
         Kept.give(field.onKeyPressedProperty(), e -> {
             int way = e.getCode() == javafx.scene.input.KeyCode.UP ? 1 : e.getCode() == javafx.scene.input.KeyCode.DOWN ? -1 : 0;
             if (way == 0) return;
-            long at = Math.max(0, countTyped(field.getText())), next = Math.min(COUNT_MOST, ham.citybuildersim.MagnitudeSteps.count(at, way * ham.citybuildersim.MagnitudeSteps.of(at, 1)[0]));
+            long at = Math.max(0, countTyped(field.getText())), next = Math.min(COUNT_MOST, ham.citybuildersim.MagnitudeSteps.count(at, way * ham.citybuildersim.MagnitudeSteps.count(at)[0]));
             field.setText(next > 0 ? Long.toString(next) : "");
             field.positionCaret(field.getText().length());
             e.consume();
@@ -4933,10 +4936,10 @@ public final class BuildScreen {
             out.add(String.format("Choose a destination where the city owns land. The crossing can span fresh water or sea no deeper than %s. Maximum length · %s. The survey finds the shortest crossing to city-owned flat land or foothills on a connected landmass and reports any obstacles.",
                     BridgeView.shallowWords(), BridgeView.capWords()));
             out.add(String.format("The base price covers both landings. Span costs depend on length and depth. "
-                    + "Construction points use deck costs in founding US dollars per m². At depths up to %.0f m, the rate is %,.0f. "
-                    + "At the Confederation Bridge’s %.0f m depth, it is %,.0f. Rail costs %.2f times as much per metre as highway. "
-                    + "Construction uses available building capacity.", BridgeWorks.BASE_DEPTH_M, BridgeWorks.BASE_USD_PER_M2,
-                    BridgeWorks.CONFEDERATION_DEPTH_M, BridgeWorks.CONFEDERATION_USD_PER_M2, BridgeWorks.RAIL_OVER_HIGHWAY));
+                    + "Construction points use deck costs in founding US dollars per m². At depths up to %.0f m, the rate is %s. "
+                    + "At the Confederation Bridge’s %.0f m depth, it is %s. Rail costs %.2f times as much per metre as highway. "
+                    + "Construction uses available building capacity.", BridgeWorks.BASE_DEPTH_M, usdPrice(BridgeWorks.deckUsdPerM2(0) / 1000),
+                    BridgeWorks.CONFEDERATION_DEPTH_M, usdPrice(BridgeWorks.CONFEDERATION_USD_PER_M2 / 1000), BridgeWorks.RAIL_OVER_HIGHWAY));
             return out;
         }
 
@@ -5339,9 +5342,8 @@ public final class BuildScreen {
 
     /**
      * One purchase, as the receipt shows it: what and how many, what it cost
-     * all in, the sales tax in that, and when; and the unit of the city's money
-     * it was paid in (Denomination.getUnit()), so a receipt from before a
-     * reform reads in today's money, not ten times too high (REV-CUR1 delta 8, 4).
+     * all in, the sales tax in that, and when. The paid unit lets a receipt
+     * from before a reform read in today's money (REV-CUR1 delta 8, 4).
      */
     record Receipt(int serial, String name, long quantity, double total, double salesTax, int month, double unit) { }
 
@@ -6274,8 +6276,10 @@ public final class BuildScreen {
         double gap = g.buildFundingGap(funded);
         double cash = g.getCash();
         // "Build 5 · $X" for one order, "Build 3 orders · $X" for several: the run, at its invoice.
-        String button = "Build " + (funded.size() == 1 ? formatter.format(funded.values().iterator().next())
-                : funded.size() + " orders") + " · " + money(invoice);
+        boolean singleOrder = funded.size() == 1;
+        long count = singleOrder ? funded.values().iterator().next() : funded.size();
+        String price = paid(invoice, count);
+        String button = "Build " + (singleOrder ? formatter.format(count) : count + " orders") + " · " + price;
         String stops = null;
         if (ahead < run.size()) {
             java.util.Map.Entry<BuildingsTemplate, Long> at = null;
@@ -6296,9 +6300,9 @@ public final class BuildScreen {
                     + why + " - so the run stops there: this borrows only for the "
                     + (ahead == 1 ? "order" : ahead + " orders") + " before it.";
         }
-        return new RunWords(funded, invoice, gap, runNames(funded) + " · " + money(invoice) + " all in",
+        return new RunWords(funded, invoice, gap, runNames(funded) + " · " + price + " all in",
                 cash < 0 ? "the treasury is overdrawn by " + money(g.cashShortfall()) : "the treasury holds " + money(cash),
-                Math.max(0, Math.min(cash, invoice)), money(gap), button, stops);
+                Math.max(0, Math.min(cash, invoice)), unitPrice(gap), button, stops);
     }
 
     /** One loan the funding page offers, worded - what Pieces.offerCard() draws, as the land office's Offer is: its name, quote, rate's words and colour, ending, button; what booking it does to the model (a probe runs it); and what the button does - books it, then places the run. */

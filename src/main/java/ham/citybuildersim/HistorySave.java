@@ -843,7 +843,7 @@ public class HistorySave {
         LabourMarket labour = game.getLabourMarket();
         // The prices a household pays or is paid are recorded to six significant figures (EP1): fixed places (cents of thousands, four places, six)
         // kept three digits of a wage and one of a rent once the opening prices were 1900's, a thirty-eighth of today's.
-        minimumWage.add(roundSig(labour.getMinimumWage()));
+        minimumWage.add(moneySig(labour.getMinimumWage()));
         unskilledPremium.add(round4(labour.premium(JobType.NO_DIPLOMA)));
 
         double[] mix = people.getBandShare();
@@ -862,9 +862,9 @@ public class HistorySave {
         outbreak.add(round4(game.getHealth().getOutbreakSeverity()));
 
         landPrice.add(roundSig(game.getLandManager().getGroundUsdPerSqFt()));
-        foodPrice.add(roundSig(game.getSectors().retail().getFoodPrice()));
-        materialsPrice.add(roundSig(game.getBuildingManager().getConstructionMaterialPrice()));
-        orePrice.add(roundSig(game.getMarkets().get(Good.IRON).exportPrice()));
+        foodPrice.add(moneySig(game.getSectors().retail().getFoodPrice()));
+        materialsPrice.add(moneySig(game.getBuildingManager().getConstructionMaterialPrice()));
+        orePrice.add(moneySig(game.getMarkets().get(Good.IRON).exportPrice()));
 
         /* ------------------------- the edge ------------------------- */
         ForeignAccounts abroad = game.getForeignAccounts();
@@ -974,7 +974,7 @@ public class HistorySave {
         healthBill.add(money2(game.getHealthcare().getNetCost()));
 
         /* ------------------------- housing ------------------------- */
-        rentPrice.add(roundSig(game.getSectors().realEstate().getRentPrice()));
+        rentPrice.add(moneySig(game.getSectors().realEstate().getRentPrice()));
         homes.add(game.getBuildingManager().getTotalHomes());
         // The alone out of work keep their door, so a layoff takes no household from the series (HF1).
         households.add(round2(game.getFamilies().countedHouseholds()));
@@ -1046,9 +1046,9 @@ public class HistorySave {
             String company = Equity.COMPANIES[c];
             // ...to six significant figures (C5, 0.7.48): four places rounded a consolidated company to nothing.
             sharePrice.computeIfAbsent(company, k -> new ArrayList<>())
-                    .add(roundSig(exchange.pricePerFoundingShare(c)));
+                    .add(moneySig(exchange.pricePerFoundingShare(c)));
             shareValue.computeIfAbsent(company, k -> new ArrayList<>())
-                    .add(roundSig(exchange.fairPerFoundingShare(c)));
+                    .add(moneySig(exchange.fairPerFoundingShare(c)));
         }
 
         /* ------------------------- the sectors ------------------------- */
@@ -1357,6 +1357,7 @@ public class HistorySave {
     /** ...a rate in the city's money, on the founding money's grid at a unit (founding money per one): rate4 of its founding figure, back in the unit. */
     static double rateOnGrid(double v, double unit) { return rate4(v * unit) / unit; }
     private double money6(double v) { return round6(v * unit) / unit; }
+    private double moneySig(double v) { return roundSig(v * unit) / unit; }
 
     /**
      * The city's unit its money series are in (Denomination.getUnit(): founding money per one of them), saved with them: set as each

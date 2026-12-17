@@ -1148,7 +1148,7 @@ public class PolicyPreviewCheck {
                         + FloorView.PAID_LIMIT + " (" + money.apply(applied.paidUpTo()) + " a month or less)."));
         PolicyBench.FloorFigures twinFigures = PolicyBench.floorFigures(twin, twinLm.getMinimumWage());
         assertTrue("...and tied to prices, the setting is the floor the month strikes, so no figure names a date: " + twinFigures.floor() + ", " + twinFigures.dialHead(),
-                twinFigures.floor().equals(Money.moneyFull(applied.floor())) && twinFigures.dialHead().equals(Money.moneyFull(applied.floor()) + " a month")
+                twinFigures.floor().equals(Money.unitPrice(applied.floor())) && twinFigures.dialHead().equals(Money.unitPrice(applied.floor()) + " a month")
                         && java.util.stream.Stream.of(twinFigures.floor(), twinFigures.floorCaption(), twinFigures.going(), twinFigures.goingCaption(), twinFigures.averageHead(),
                                 twinFigures.dialHead(), twinFigures.knob()).noneMatch(w -> w.contains(" set") || w.contains("from next month")));
         assertTrue("...and staging that floor again moves no one: it is the floor in force, so no job is marked",
@@ -1557,8 +1557,8 @@ public class PolicyPreviewCheck {
                 got.getWage(passes) > floorThen && today[passes.ordinal()] < floorThen && predThen[passes.ordinal()] > v.floorNextThen());
         assertTrue("...and is in today's group and in the line (REV-WGB1: it left both)",
                 same(hold.workers(), group) && same(hold.passing(), passing) && hold.passing() >= filled[passes.ordinal()] - 1e-9
-                        && v.anywayWords(Money::moneyFull) != null && v.anywayWords(Money::moneyFull).contains("Workers reaching the new minimum next month under either setting · " + Formats.INSTANCE.count(Math.round(passing))
-                                + " · Average pay next month " + Money.moneyFull(hold.passingPay() / hold.passing())));
+                        && v.anywayWords(Money::unitPrice) != null && v.anywayWords(Money::unitPrice).contains("Workers reaching the new minimum next month under either setting · " + Formats.INSTANCE.count(Math.round(passing))
+                                + " · Average pay next month " + Money.unitPrice(hold.passingPay() / hold.passing())));
         String caveat = PolicyBench.floorCaveat();
         assertTrue("...and the card's caveat says a wage under the floor is paid at least the floor, one rising past it on its own paid what the market pays"
                         + " at either floor, counted apart (REV-WGB1, delta 3: it said every wage under it is paid the floor and gets the raise sooner)",
@@ -1615,8 +1615,8 @@ public class PolicyPreviewCheck {
                         && tv.payrollNextThen() == tvMore.payrollNextThen() && tv.payrollThen() == tvMore.payrollThen() && tv.lifted() == tvMore.lifted()
                         && PolicyPreview.cityPayrollAt(tied, atAverage) == PolicyPreview.cityPayrollAt(tied, atMore));
         java.util.List<String[]> rowsAt = PolicyBench.floorRows(tied, atAverage), rowsMore = PolicyBench.floorRows(tied, atMore);
-        assertTrue("...and every row of the card reads the same at both (" + rowsAt.size() + " rows), the floor's at " + Money.moneyFull(tv.held()),
-                sameRows(rowsAt, rowsMore) && rowOf(rowsAt, "Minimum wage at current prices") != null && rowOf(rowsAt, "Minimum wage at current prices")[2].equals(Money.moneyFull(tv.held())));
+        assertTrue("...and every row of the card reads the same at both (" + rowsAt.size() + " rows), the floor's at " + Money.unitPrice(tv.held()),
+                sameRows(rowsAt, rowsMore) && rowOf(rowsAt, "Minimum wage at current prices") != null && rowOf(rowsAt, "Minimum wage at current prices")[2].equals(Money.unitPrice(tv.held())));
 
         // ---- the knob and its zone (REV-WGB1, delta 3): the floor the month will strike, never the dial's raw setting ----
         PolicyBench.KnobView knobAt = PolicyBench.wageKnob(tied, atAverage), knobMore = PolicyBench.wageKnob(tied, atMore);
@@ -1638,10 +1638,10 @@ public class PolicyPreviewCheck {
                 tv.staged(), zoneAt.apply(tv.staged()), tvMore.staged(), zoneAt.apply(tvMore.staged()), tv.goingRate());
         assertTrue("fixture: the two raw settings stand in other zones than the floor the month strikes, so a knob at the setting would be in the wrong zone",
                 !zoneAt.apply(tv.staged()).equals(zoneAt.apply(tv.held())) && !zoneAt.apply(tvMore.staged()).equals(zoneAt.apply(tv.held())));
-        assertTrue("the wage line's knob at both dials stands at the floor the month strikes (" + Money.moneyFull(tv.held()) + "), not at the dial's setting,"
+        assertTrue("the wage line's knob at both dials stands at the floor the month strikes (" + Money.unitPrice(tv.held()) + "), not at the dial's setting,"
                         + " with the same words and in the zone that floor is in (" + zoneAt.apply(tv.held()) + ")",
                 knobAt.at() == tv.held() && knobMore.at() == tv.held() && knobAt.at() != tv.staged() && knobMore.at() != tvMore.staged()
-                        && knobAt.words().equals(knobMore.words()) && knobAt.words().equals("Minimum wage " + Money.moneyFull(tv.held()) + " from next month")
+                        && knobAt.words().equals(knobMore.words()) && knobAt.words().equals("Minimum wage " + Money.unitPrice(tv.held()) + " from next month")
                         && knobAt.zone().equals(zoneAt.apply(tv.held())) && knobMore.zone().equals(knobAt.zone()));
 
         // ---- the tie on fixed figures ----
@@ -1672,14 +1672,14 @@ public class PolicyPreviewCheck {
         // each figure names its date, "set" or "from next month", and the count's words say whom it counts: those paid up to 2% over the setting, or less.
         FloorView setNow = FloorView.of(tied, tm.getMinimumWage());
         PolicyBench.FloorFigures dated = PolicyBench.floorFigures(tied, tm.getMinimumWage());
-        String setWords = Money.moneyFull(setNow.floor()), nextWords = Money.moneyFull(setNow.heldNow());
+        String setWords = Money.unitPrice(setNow.floor()), nextWords = Money.unitPrice(setNow.heldNow());
         String nextZone = switch (setNow.heldNowZone()) {
             case NEVER -> lowZone;
             case GLUT -> "Can bind in a labour surplus";
             case ALWAYS -> "Can bind even in a shortage";
         };
         out.printf("   tied, applied: %s | %s | %s | %s | %s | %s | %s; %s; that job counted %s%n", dated.floor(), dated.floorCaption(), dated.going(), dated.goingCaption(),
-                dated.averageHead(), dated.dialHead(), dated.knob(), setNow.holdsWords(Money::moneyFull), tm.isPaidTheFloor(cheap));
+                dated.averageHead(), dated.dialHead(), dated.knob(), setNow.holdsWords(Money::unitPrice), tm.isPaidTheFloor(cheap));
         assertTrue("applied at the average and nothing staged, each floor figure names its date: THE FLOOR " + setWords + " set, " + nextWords + " from next month; the share of the"
                         + " going rate set, next month's with its zone; the average's head; the dial card's head; the knob",
                 !setWords.equals(nextWords) && dated.floor().equals(setWords + " set") && dated.floorCaption().equals("a month · " + nextWords + " from next month")
@@ -1691,25 +1691,25 @@ public class PolicyPreviewCheck {
         assertTrue("fixture: that job, paid half the average, is counted as paid the floor though it is paid neither the setting nor next month's floor",
                 tm.isPaidTheFloor(cheap) && tm.getWage(cheap) < setNow.heldNow() && setNow.paidTotal() >= filled[cheap.ordinal()] - 1e-9);
         assertTrue("...and the words under the knob and the count's caption count exactly whom paidTotal() counts, those " + FloorView.PAID_LIMIT + ", "
-                        + Money.moneyFull(setNow.paidUpTo()) + " a month or less, never 'paid the floor itself' or 'paid it'",
-                setNow.paidUpTo() == tm.cashMinimumWage() * (1 + LabourMarket.PINNED_TOLERANCE) && setNow.holdsWords(Money::moneyFull).equals(
-                        Math.round(setNow.paidTotal()) < 1 ? "Nobody is " + FloorView.PAID_LIMIT + ". The unskilled wage is " + Money.moneyFull(setNow.unskilledWage()) + " a month."
+                        + Money.unitPrice(setNow.paidUpTo()) + " a month or less, never 'paid the floor itself' or 'paid it'",
+                setNow.paidUpTo() == tm.cashMinimumWage() * (1 + LabourMarket.PINNED_TOLERANCE) && setNow.holdsWords(Money::unitPrice).equals(
+                        Math.round(setNow.paidTotal()) < 1 ? "Nobody is " + FloorView.PAID_LIMIT + ". The unskilled wage is " + Money.unitPrice(setNow.unskilledWage()) + " a month."
                                 : Formats.INSTANCE.count(Math.round(setNow.paidTotal())) + (Math.round(setNow.paidTotal()) == 1 ? " worker is " : " workers are ")
-                                        + FloorView.PAID_LIMIT + " (" + Money.moneyFull(setNow.paidUpTo()) + " a month or less).")
-                        && dated.paidCaption().contains(Money.moneyFull(setNow.paidUpTo()) + " a month or less") == (Math.round(setNow.paidTotal()) >= 1));
+                                        + FloorView.PAID_LIMIT + " (" + Money.unitPrice(setNow.paidUpTo()) + " a month or less).")
+                        && dated.paidCaption().contains(Money.unitPrice(setNow.paidUpTo()) + " a month or less") == (Math.round(setNow.paidTotal()) >= 1));
 
         // REV-WGB1, delta 5: whether a figure names its date is decided on all the page prints of the two floors, money, shares and zone, never on
-        // rounded dollars alone ($28.38 set and $28.10 struck both print $28, but 101% and 100% of a $28.10 going rate, two zones apart).
+        // the displayed money alone (two floors close to the going rate may print the same amount and sit in different zones).
         double going = setNow.goingRate(), bindsAt = FloorView.NEVER_UNDER * going, hair = 1e-9;   // a billionth either side: the boundary in cash is the share's, not a product rounded either way
         assertTrue("a floor a hair over the going rate and one a hair under it print the same money and share, and still name their dates: two zones;"
                         + " so do two a hair either side of where the floor starts to bind",
-                Money.moneyFull(going * (1 + hair)).equals(Money.moneyFull(going)) && Formats.INSTANCE.pct(setNow.overGoing(going * (1 + hair))).equals(Formats.INSTANCE.pct(1.0))
+                Money.unitPrice(going * (1 + hair)).equals(Money.unitPrice(going)) && Formats.INSTANCE.pct(setNow.overGoing(going * (1 + hair))).equals(Formats.INSTANCE.pct(1.0))
                         && setNow.zoneAt(going * (1 + hair)) != setNow.zoneAt(going * (1 - hair)) && PolicyBench.datesDiffer(tied, going * (1 + hair), going * (1 - hair))
                         && setNow.zoneAt(bindsAt * (1 - hair)) != setNow.zoneAt(bindsAt * (1 + hair)) && PolicyBench.datesDiffer(tied, bindsAt * (1 - hair), bindsAt * (1 + hair)));
         double[] shareOnly = null, sameAll = null;
         for (int k = 0; k < 35_000 && (shareOnly == null || sameAll == null); k++) {
             double lo = (.3 + k * 1e-5) * going, c = lo + 1e-5 * going;
-            boolean sameMoney = Money.moneyFull(lo).equals(Money.moneyFull(c)), sameZone = setNow.zoneAt(lo) == setNow.zoneAt(c);
+            boolean sameMoney = Money.unitPrice(lo).equals(Money.unitPrice(c)), sameZone = setNow.zoneAt(lo) == setNow.zoneAt(c);
             boolean sameShares = Formats.INSTANCE.pct(setNow.overGoing(lo)).equals(Formats.INSTANCE.pct(setNow.overGoing(c)))
                     && Formats.INSTANCE.pct(setNow.overAverage(lo)).equals(Formats.INSTANCE.pct(setNow.overAverage(c)));
             if (sameMoney && sameZone && !sameShares && shareOnly == null) shareOnly = new double[] {lo, c};
@@ -1719,8 +1719,8 @@ public class PolicyPreviewCheck {
             if (sameMoney && sameZone && sameShares && clear && sameAll == null) sameAll = new double[] {lo, c};
         }
         double[] so = shareOnly, sa = sameAll;
-        out.printf("   the date rule: %s%n", so == null ? "no share-only pair" : Money.moneyFull(so[0]) + " " + Formats.INSTANCE.pct(setNow.overGoing(so[0])) + " / "
-                + Formats.INSTANCE.pct(setNow.overAverage(so[0])) + " against " + Money.moneyFull(so[1]) + " " + Formats.INSTANCE.pct(setNow.overGoing(so[1])) + " / "
+        out.printf("   the date rule: %s%n", so == null ? "no share-only pair" : Money.unitPrice(so[0]) + " " + Formats.INSTANCE.pct(setNow.overGoing(so[0])) + " / "
+                + Formats.INSTANCE.pct(setNow.overAverage(so[0])) + " against " + Money.unitPrice(so[1]) + " " + Formats.INSTANCE.pct(setNow.overGoing(so[1])) + " / "
                 + Formats.INSTANCE.pct(setNow.overAverage(so[1])));
         assertTrue("two floors that print the same money in the same zone but a different share name their dates, and two that print the same everywhere do not",
                 so != null && sa != null && PolicyBench.datesDiffer(tied, so[1], so[0]) && !PolicyBench.datesDiffer(tied, sa[1], sa[0])
@@ -1732,12 +1732,12 @@ public class PolicyPreviewCheck {
         PolicyBench.KnobView keptKnob = PolicyBench.wageKnob(tied, atMore), inForceKnob = PolicyBench.wageKnob(tied, tm.getMinimumWage());
         assertTrue("fixture: applied at the average, the floor in force reads the average today, and that job is paid under the floor the month strikes",
                 same(tm.cashMinimumWage(), average) && tm.getWage(cheap) < kept.floorNextNow());
-        assertTrue("applied at the average and staged at one and a half averages, both settings strike the same floor next month (" + Money.moneyFull(kept.floorNextThen())
+        assertTrue("applied at the average and staged at one and a half averages, both settings strike the same floor next month (" + Money.unitPrice(kept.floorNextThen())
                         + "), and the card says those paid under it are unchanged, with no count, no pay row and no falling row",
                 kept.nextUnchanged() && kept.floorNextThen() == kept.floorNextNow() && keptUnder != null && "unchanged".equals(keptUnder[2])
                         && rowOf(keptRows, "Below proposed minimum today") == null && rowOf(keptRows, "Workers paid less next month") == null
                         && rowOf(keptRows, "Their average pay next month") == null && rowOf(keptRows, "Falling pay limited by the minimum") == null);
-        assertTrue("...and the knob stands at that floor staged and unstaged (" + Money.moneyFull(kept.held()) + "), not at the average the floor in force reads today",
+        assertTrue("...and the knob stands at that floor staged and unstaged (" + Money.unitPrice(kept.held()) + "), not at the average the floor in force reads today",
                 keptKnob.at() == kept.held() && inForceKnob.at() == kept.heldNow() && keptKnob.at() == inForceKnob.at() && keptKnob.zone().equals(inForceKnob.zone())
                         && inForceKnob.at() < .8 * tm.cashMinimumWage());
         quietly(() -> tied.simulateMonths(1));
@@ -1745,8 +1745,8 @@ public class PolicyPreviewCheck {
         assertTrue("tied, played: the month struck the floor where the preview put it, at " + Formats.INSTANCE.pct(LabourMarket.MAX_TIE_SHARE) + " of the average (REV-WGB1)",
                 same(tv.floorNextThen(), struck) && same(tv.floorNextThen(), LabourMarket.MAX_TIE_SHARE * average) && tv.floorNextThen() < .8 * tv.staged());
         assertTrue("...and the line under the floor says so",
-                ("Maximum target " + Formats.INSTANCE.pct(LabourMarket.MAX_TIE_SHARE) + " of average pay · Minimum wage " + Money.moneyFull(tv.floorNextThen())
-                        + " from next month").equals(tv.tieWords(Money::moneyFull)));
+                ("Maximum target " + Formats.INSTANCE.pct(LabourMarket.MAX_TIE_SHARE) + " of average pay · Minimum wage " + Money.unitPrice(tv.floorNextThen())
+                        + " from next month").equals(tv.tieWords(Money::unitPrice)));
         double tWorst = 0, tGroup = 0, tPaid = 0;
         boolean tSteps = true;
         for (JobType j : jobs) {

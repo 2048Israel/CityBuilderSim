@@ -63,7 +63,8 @@ public final class ChainPaneCheck {
                 paths++; light &= node.getOpacity() == (lit.contains(link) ? SankeyPane.LIT : SankeyPane.DIM);
             }
             ChainPicture.check("7. Only abroad actually dims every other painted ribbon", light && paths == kept.drawer().sankey().links().size(), paths);
-            ChainView.Chain next = new ChainView.Chain(chain.month() + 1, chain.nodes(), chain.edges(), chain.figures(), chain.recorded(), chain.recipes());
+            ChainView.Chain next = new ChainView.Chain(chain.month() + 1, chain.nodes(), chain.edges(), chain.figures(),
+                    chain.recorded(), chain.recipes(), chain.moneyUnit());
             ChainPane nextMonth = draw(pool, next, state);
             ChainPicture.check("7. a new month with an equal chain repaints nothing", nextMonth.drawer().laidOut() == painted && state.onlyAbroad, null);
             int[] after = pixels(kept);

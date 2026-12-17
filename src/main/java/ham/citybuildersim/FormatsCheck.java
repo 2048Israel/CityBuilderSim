@@ -94,25 +94,29 @@ public class FormatsCheck {
                 n++;
                 String text = f.dollars(dollars), figure = text.substring(1);
                 boolean past = dollars >= 999.5e12;
-                if (!figure.matches(past ? "\\d{1,3}(,\\d{3})*T" : "\\d{1,3}(\\.\\d{1,2})?[kMBT]|\\d{1,3}|\\d,\\d{3}")) shape.append(' ').append(text);
+                String pattern = dollars < Formats.WHOLE_UNTIL ? "\\d{1,3}(,\\d{3})*(\\.\\d{2})?"
+                        : past ? "\\d{1,3}(,\\d{3})*T" : "\\d{1,3}(\\.\\d{1,2})?[kMBT]";
+                if (!figure.matches(pattern)) shape.append(' ').append(text);
                 double back = readBack(figure);
-                double off = dollars < Formats.WHOLE_UNTIL ? .5 : Math.pow(10, Math.floor(Math.log10(dollars)) - 2) * .5;
+                double off = dollars < Formats.WHOLE_UNTIL ? Formats.HALF_A_CENT : Math.pow(10, Math.floor(Math.log10(dollars)) - 2) * .5;
                 if (!(Math.abs(back - dollars) <= off * (1 + 1e-6))) wrong.append(' ').append(text).append(" for ").append(dollars);
                 if (!past && dollars >= Formats.WHOLE_UNTIL && digits(figure) > 3) longer.append(' ').append(text);
             }
         }
         check("fixture: " + n + " figures of nineteen magnitudes were written", n > 200);
-        check("each is whole dollars under ten thousand, then one to three digits and one of k, M, B, T" + shape, shape.length() == 0);
-        check("each reads back as what it is, to half of its third figure" + wrong, wrong.length() == 0);
+        check("each shows whole dollars or cents under ten thousand, then one to three digits and one of k, M, B, T" + shape, shape.length() == 0);
+        check("each reads back to half a cent or half of its third figure at larger sizes" + wrong, wrong.length() == 0);
         check("no one prints more than three figures before its unit" + longer, longer.length() == 0);
         check("\"$412\", \"$8,736\", \"$98.4k\", \"$948M\", \"$1.02T\"", f.dollars(412).equals("$412") && f.dollars(8736).equals("$8,736")
                 && f.dollars(98_432).equals("$98.4k") && f.dollars(947_800_000).equals("$948M") && f.dollars(1.0234e12).equals("$1.02T"));
         check("a third figure that says nothing is dropped, \"$2.0T\"; \"$25.0M\" keeps it", f.dollars(2e12).equals("$2.0T") && f.dollars(25e6).equals("$25.0M"));
-        check("a figure is rounded before its unit is chosen: 999.97B is \"$1.0T\" and 9,999.7 is \"$10.0k\"",
-                f.dollars(999.97e9).equals("$1.0T") && f.dollars(9999.7).equals("$10.0k"));
+        check("large figures round into the next unit; 9,999.70 stays in dollars and 10,000 takes a unit",
+                f.dollars(999.97e9).equals("$1.0T") && f.dollars(9999.7).equals("$9,999.70") && f.dollars(10_000).equals("$10.0k"));
         check("a thousand trillion is \"$1,000T\", 10^18 \"$1,000,000T\", and nothing is a \"Q\"",
                 f.dollars(1e15).equals("$1,000T") && f.dollars(1e18).equals("$1,000,000T"));
-        check("no sum is \"$0\", a figure that is not a number is a dash", f.sum(0).equals("$0") && f.sum(Double.NaN).equals("—") && f.sum(Double.NEGATIVE_INFINITY).equals("—"));
+        check("zero is \"$0\", whole sums keep no cents, and a figure that is not a number is a dash",
+                f.sum(0).equals("$0") && f.sum(-0.0).equals("$0") && f.sum(1.001).equals("$1,001") && f.sum(5).equals("$5,000")
+                && f.sum(Double.NaN).equals("—") && f.sum(Double.NEGATIVE_INFINITY).equals("—"));
     }
 
     static void prices(Formats f) {
@@ -148,7 +152,33 @@ public class FormatsCheck {
                 f.paid(10.049, 1).equals("$10,049") && f.paid(10.049, 2).equals("$10.0k") && f.sum(10.049).equals("$10.0k"));
         check("99.996 is \"$100.00\", 9,999.996 is \"$10,000\", 999,999.6 is \"$1.0M\" and 0.9996 is \"$1.00\": rounded before the shape is chosen",
                 f.amount(.099996).equals("$100.00") && f.amount(9.999996).equals("$10,000") && f.amount(999.9996).equals("$1.0M") && f.amount(.0009996).equals("$1.00"));
-        check("a share of $9.4382 reads \"$9.44\", where a sum reads \"$9\"", f.amount(.0094382).equals("$9.44") && f.sum(.0094382).equals("$9"));
+        check("a share or sum of $9.4382 reads \"$9.44\"", f.amount(.0094382).equals("$9.44") && f.sum(.0094382).equals("$9.44"));
+        Currency kr = Currency.typed("Krona", "KRO", "kr", true);
+        check("a local receipt, payment and small quote use the current unit's price precision",
+                f.reported(.2722, kr).equals("272.20 kr") && f.paid(.0004, 2, kr).equals("0.40 kr")
+                        && f.sum(.000363, kr).equals("0.363 kr") && f.sum(-1.234e-20, kr).equals("−0.0000000000000000123 kr"));
+        MoneyText.Writer writer = new MoneyText.Writer();
+        MoneyText receipt = writer.keep(writer.sum(.2722) + ", " + writer.amount(.0004));
+        check("a saved receipt uses current precision and keeps its historical trace text",
+                receipt.render(kr).equals("272.20 kr, 0.40 kr") && receipt.renderForTrace(kr).equals("272 kr, 0.40 kr"));
+        check("a quarter or half of 1.60 is an editable decimal that reads back as the requested face",
+                MoneyText.input(.0016 / 4).equals("0.4") && MoneyText.input(.0016 / 2).equals("0.8")
+                        && MoneyText.parseInput("0.4") == .0016 / 4 && MoneyText.parseInput("0.8") == .0016 / 2);
+        boolean roundTrips = true;
+        for (double thousands : new double[] {0, .2722, Math.nextUp(.2722), -1.234e-81, Double.MIN_VALUE, Double.MAX_VALUE}) {
+            String input = MoneyText.input(thousands);
+            roundTrips &= input.matches("-?[0-9]+(\\.[0-9]+)?") && MoneyText.parseInput(input) == thousands;
+        }
+        check("editable dollars keep the model's precision without grouping or an exponent", roundTrips);
+        int outsideRange = 0;
+        for (String input : new String[] {"1e2147483647", "1e-2147483647"}) {
+            try {
+                MoneyText.parseInput(input);
+            } catch (NumberFormatException invalid) {
+                outsideRange++;
+            }
+        }
+        check("extreme decimal exponents are rejected as invalid money inputs", outsideRange == 2);
     }
 
     static void columns() {
@@ -178,7 +208,7 @@ public class FormatsCheck {
                 cells++;
                 if (entry.matches(".*[kMBTQ$].*")) mixed.append(' ').append(dollars);
                 double tenth = unit == Formats.Unit.ONE ? 1 : .1;
-                boolean nothing = Math.abs(dollars) < Formats.HALF_A_CENT;
+                boolean nothing = dollars == 0;
                 if (entry.startsWith("−") != (way < 0 && !nothing)) values.append(' ').append(entry).append(" for ").append(dollars);
                 String size = entry.replace("−", "").replace(",", "");
                 if (size.startsWith("<")) {
@@ -200,8 +230,10 @@ public class FormatsCheck {
         Formats.Unit wideUnit = Formats.Unit.ofRows(1e6, .001);
         check("$1 beside $1B is \"<0.1\" of a million, owed \"−<0.1\", and nothing \"0.0\"", wideUnit == Formats.Unit.MILLION && Formats.cell(1e6, wideUnit).equals("1,000.0")
                 && Formats.cell(.001, wideUnit).equals("<0.1") && Formats.cell(-.001, wideUnit).equals("−<0.1") && Formats.cell(0, wideUnit).equals("0.0"));
-        check("...in a column of dollars thirty cents are \"<1\", and a thousandth of a cent is the arithmetic's dust, \"0\"",
-                Formats.cell(.0003, Formats.Unit.ONE).equals("<1") && Formats.cell(.00000001, Formats.Unit.ONE).equals("0") && Formats.cell(-.00000001, Formats.Unit.THOUSAND).equals("0.0"));
+        check("a tiny balance, including a million founding units after a trillion-to-one reform, keeps its direction in the column",
+                Formats.cell(.0003, Formats.Unit.ONE).equals("<1") && Formats.cell(1e-9, Formats.Unit.ONE).equals("<1")
+                        && Formats.cell(-1e-9, Formats.Unit.THOUSAND).equals("−<0.1")
+                        && Formats.cell(-Double.MIN_VALUE, Formats.Unit.TRILLION).equals("−<0.1") && Formats.cell(-0.0, Formats.Unit.ONE).equals("0"));
         // ...and $100,049 + $100,049 read 100.0 + 100.0 = 200.1: each entry is rounded by itself, and the table says so.
         check("$100,049 and $100,049 are 100.0 and 100.0, their sum 200.1, and the table's head says \"in $ thousands, rounded\"",
                 Formats.cell(100.049, Formats.Unit.THOUSAND).equals("100.0") && Formats.cell(200.098, Formats.Unit.THOUSAND).equals("200.1")
@@ -247,6 +279,11 @@ public class FormatsCheck {
         check("to $25: " + axis(5, 25), axis(5, 25).equals("$0 · $5 · $10 · $15 · $20 · $25"));
         check("to 15,000 of an index: \"15k\", where it read \"15000.000\"", Formats.tick(15_000, 5_000, 15_000).equals("15k"));
         check("a gridline a hair off zero is \"0\"", Formats.tick(-1e-12, .5, 1.5).equals("0"));
+        check("tiny gridlines keep nonzero labels at the precision of the step, including on a trillion axis",
+                Formats.tick(1e-18, 5e-19, 2e-18).equals("0.000000000000000001")
+                        && Formats.tick(2e-18, 5e-19, 2e-18).equals("0.000000000000000002")
+                        && Formats.tick(1e-26, 5e-19, 2e-18).equals("0")
+                        && Formats.tick(1e-5, 1e-5, 1e12).equals("0.00000000000000001T"));
         StringBuilder off = new StringBuilder(), units = new StringBuilder(), same = new StringBuilder();
         for (int e = 0; e <= 17; e++) for (double m : new double[] {1, 2, 5}) for (int k = 2; k <= 8; k++) {
             double step = m * Math.pow(10, e), top = step * k;
@@ -306,8 +343,9 @@ public class FormatsCheck {
         System.out.println("--- 8. the minus is before the sign ---");
         check("\"−$2.0T\", \"−$412\", \"−$0.0238\", \"−US$5.0M\"", f.sum(-2e9).equals("−$2.0T") && f.sum(-.412).equals("−$412")
                 && f.amount(-.0000238).equals("−$0.0238") && f.usd(-5e3).equals("−US$5.0M"));
-        check("a figure that reads nothing has no minus: \"$0\", and \"0.0\" of dust in a column; forty cents owed are \"−<0.1\" there",
-                f.sum(-.0004).equals("$0") && Formats.cell(-.000001, Formats.Unit.THOUSAND).equals("0.0") && Formats.cell(-.0004, Formats.Unit.THOUSAND).equals("−<0.1"));
+        check("forty cents owed read \"−$0.40\" in prose, and even subcent debts keep their direction in a column",
+                f.sum(-.0004).equals("−$0.40") && Formats.cell(-.000001, Formats.Unit.THOUSAND).equals("−<0.1")
+                        && Formats.cell(-.0004, Formats.Unit.THOUSAND).equals("−<0.1"));
         Currency was = Currency.writing();
         try {
             Currency.use(Currency.typed("Krona", "KRO", "kr", true));

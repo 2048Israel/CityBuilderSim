@@ -1,7 +1,6 @@
 package ham.citybuildersim;
 
 import ham.citybuildersim.ui.FirstHourBench;
-import ham.citybuildersim.ui.Money;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.file.Path;
@@ -631,7 +630,7 @@ public class BuildAdviceCheck {
         double gap = g.buildFundingGap(Map.of(first.template(), first.count()));
         assertTrue("a negative treasury increases the amount to finance: " + overdrawn,
                 !first.paving() && gap == first.price() + 20 && "CREDIT".equals(overdrawn.action())
-                && ("Cash shortfall · " + Money.money(gap) + ". Review funding options.").equals(overdrawn.shortfall())
+                && ("Cash shortfall · " + Formats.INSTANCE.amount(gap, g.getCurrency()) + ". Review funding options.").equals(overdrawn.shortfall())
                 && overdrawn.words().contains(overdrawn.shortfall()));
     }
 

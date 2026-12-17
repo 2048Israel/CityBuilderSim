@@ -772,7 +772,7 @@ final class PartnersPage {
     /** A difference in D$ a unit, signed, with a true minus. */
     private String signedUnit(double thousands) {
         String shown = trade.unitD(Math.abs(thousands));
-        if (Math.abs(thousands) < 1e-9) return shown;
+        if (thousands == 0) return shown;
         return (thousands < 0 ? "−" : "+") + shown;
     }
 

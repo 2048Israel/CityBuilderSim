@@ -1765,6 +1765,7 @@ public class UtilitiesHandler {
         latestRows = rows;
         fuelLocal    *= scale;
         fuelImported *= scale;
+        fuelImportedByGood.replaceAll((good, cost) -> cost * scale);
         upkeepPaid   *= scale;
         fuelRow.scale(scale);
         waterPowerPaid *= scale;

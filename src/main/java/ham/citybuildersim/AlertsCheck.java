@@ -1198,7 +1198,8 @@ public class AlertsCheck {
                 case BUILDERS -> g.restoreConstructionShedding(month, 5);
                 case OVERTIME -> inbox.all().add(new Notice("overtime", "Overtime now costs more than it gains", List.of("It does."), month));
                 case AUTO_BUILD -> {
-                    ((List<String>) AlertsCheck.<List<String>>get(g.getAutoBuilder(), "held")).add("Power is held back by the budget.");
+                    AlertsCheck.<List<MoneyText>>get(g.getAutoBuilder(), "held")
+                            .add(MoneyText.text("Power is held back by the budget."));
                     inbox.all().add(new Notice("autobuild", "Automatic building is held back", List.of("Power."), month));
                 }
                 case TREASURY -> g.setCashForTest(-50);
@@ -1359,7 +1360,8 @@ public class AlertsCheck {
                         .equals("Power: the funding request for 2 plants has $50 in proceeds. " + grid));
         for (double prevented : new double[] {0, 5}) {
             var one = new AutoBuilder.Payback(100, 10, 2, 2, prevented);
-            String reason = Alerts.deferral("Care: 3 clinics wanted; " + AutoBuilder.paybackWords(one));
+            MoneyText.Writer w = new MoneyText.Writer();
+            String reason = Alerts.deferral(w.keep("Care: 3 clinics wanted; " + AutoBuilder.paybackWords(w, one)).render());
             assertTrue("a multi-unit refusal reports the test of one building and preserves its monthly figures: " + reason,
                     reason.startsWith("Care: 3 clinics requested. For one building,")
                     && reason.contains("Residents served per month · 10 (weighted average over " + BuildAdvice.LIFE_YEARS + " years)")

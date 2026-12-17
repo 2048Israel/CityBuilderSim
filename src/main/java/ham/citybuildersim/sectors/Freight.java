@@ -2017,11 +2017,11 @@ public final class Freight extends Sector {
          * a month with no railway reads a dust of rounding and not a zero:
          * a part is shown only when it is more than that.
          */
-        double all = statement().otherRevenue, trucks = haulage.getBill();
+        double revenue = statement().otherRevenue, trucks = haulage.getBill();
         // ...and a third since FR3: the handling the Ports division billed the shippers at the quay.
         double quay = portDivision.getHandlingBilled();
-        double rail = all - trucks - quay;
-        if (Math.abs(rail) <= 1e-9 * Math.max(1, Math.abs(all))) rail = 0;
+        double rail = revenue - trucks - quay;
+        if (Math.abs(rail) <= 1e-9 * Math.abs(revenue)) rail = 0;
         if (rail != 0) parts.put("Rail freight billed", rail);
         if (trucks != 0) parts.put("Haulage billed", trucks);
         if (quay != 0) parts.put(PortDivision.REVENUE_NAME, quay);

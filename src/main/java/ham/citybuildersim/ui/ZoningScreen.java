@@ -681,7 +681,7 @@ final class ZoningScreen {
     static final double SHARE_STEP = .005;
 
     /** A price share's step: five points of the going price, a twentieth (PolicyScreen's TUITION_STEP's). */
-    static final double PRICE_STEP = .05;
+    static final double PRICE_SHARE_STEP = .05;
 
     /** The forest law's step: a point of the forest. */
     static final double LAW_STEP = .01;
@@ -915,7 +915,7 @@ final class ZoningScreen {
 
     /** "Take the zone off" - staged, its chip in the tray - or, staged, "Keep it". */
     Node offControl(String s, String name, boolean off) {
-        Lever lever = new Lever(offKey(s), possessive(name) + " zone", 0, 0, 1, 1, v -> v > 0 ? "taken off" : "standing",
+        Lever lever = new Lever(offKey(s), possessive(name) + " zone", 0, Ladder.dimensionless(0, 1, 1), v -> v > 0 ? "taken off" : "standing",
                 v -> { if (v > 0) ui.game.removeZone(s); });
         policy.policyLevers.put(lever.key(), lever);
         return stepChip(off ? "Keep the zone" : "Take the zone off", () -> {
@@ -937,10 +937,10 @@ final class ZoningScreen {
         double step = share ? SHARE_STEP : km2Step();
         double top = share ? Zoning.MAX_SIZE_SHARE : km2Top();
         java.util.function.DoubleFunction<String> read = share ? Money::pct2 : v -> LandManager.km2Words(LandManager.sqFt(v));
-        Lever unit = new Lever(unitKey(s), possessive(name) + " zone, given", unitOf(kindNow(s)), 0, 1, 1,
+        Lever unit = new Lever(unitKey(s), possessive(name) + " zone, given", unitOf(kindNow(s)), Ladder.dimensionless(0, 1, 1),
                 v -> v >= .5 ? "in km²" : "as a share", v -> applyZone(s));
         policy.policyLevers.put(unit.key(), unit);
-        Lever lever = new Lever(sizeKey(s), possessive(name) + " zone" + (share ? ", of the dry ground" : ""), current, 0, top, step,
+        Lever lever = new Lever(sizeKey(s), possessive(name) + " zone" + (share ? ", of the dry ground" : ""), current, Ladder.dimensionless(0, top, step),
                 read, v -> applyZone(s));
         Ladder ladder = ladderOf(lever);
         HBox units = Kept.row(6, unitChip(s, "A share of the dry ground", Zoning.Size.SHARE, kind),
@@ -997,8 +997,8 @@ final class ZoningScreen {
     /** ITS PRICE: 0-100% of the going price a m², and what it gives up. */
     VBox priceCard(String s, String name) {
         double current = priceNow(s);
-        Lever lever = new Lever(priceKey(s), possessive(name) + " zone, of the going price", current, 0, Zoning.MAX_PRICE_SHARE,
-                PRICE_STEP, PolicyScreen::pct0, v -> applyZone(s));
+        Lever lever = new Lever(priceKey(s), possessive(name) + " zone, of the going price", current,
+                Ladder.dimensionless(0, Zoning.MAX_PRICE_SHARE, PRICE_SHARE_STEP), PolicyScreen::pct0, v -> applyZone(s));
         Ladder ladder = ladderOf(lever);
         double going = ui.game.getLandManager().getPricePerSqFt();
         String status = "The going business price is " + groundPrice(going) + " a m².";
@@ -1131,8 +1131,9 @@ final class ZoningScreen {
             int i = t.ordinal();
             boolean property = t == Zoning.Tax.PROPERTY;
             double max = property ? TaxPolicy.MAX_PROPERTY_TAX : TaxPolicy.MAX_OFFSET;
-            Lever lever = new Lever(taxKey(t, s), name + names[i], offset[i], -max, max,
-                    property ? PolicyScreen.STEP_PROPERTY : PolicyScreen.STEP_INCOME, property ? propPts : Money::pts,
+            Lever lever = new Lever(taxKey(t, s), name + names[i], offset[i],
+                    Ladder.dimensionless(-max, max, property ? PolicyScreen.STEP_PROPERTY : PolicyScreen.STEP_INCOME),
+                    property ? propPts : Money::pts,
                     v -> ui.game.setZoneTax(s, t, v));
             // A zone's tax row is the sector's own offset, held by its tax's own lever.
             Ladder ladder = ladderOf(lever).stepReads(PolicyScreen::stepWord);
@@ -1199,9 +1200,9 @@ final class ZoningScreen {
         Zoning live = ui.game.getZoning();
         ZoningView.Forest now = ZoningView.forest(ui.game, live);
         List<Dial> dials = new ArrayList<>();
-        Lever prot = new Lever(PROTECTED_KEY, "Forest protected", live.protectedShare(), 0, 1, LAW_STEP, PolicyScreen::pct0,
+        Lever prot = new Lever(PROTECTED_KEY, "Forest protected", live.protectedShare(), Ladder.dimensionless(0, 1, LAW_STEP), PolicyScreen::pct0,
                 v -> applyLaw());
-        Lever kept = new Lever(KEPT_KEY, "Forest kept from building", live.keptShare(), 0, 1, LAW_STEP, PolicyScreen::pct0,
+        Lever kept = new Lever(KEPT_KEY, "Forest kept from building", live.keptShare(), Ladder.dimensionless(0, 1, LAW_STEP), PolicyScreen::pct0,
                 v -> applyLaw());
         dials.add(new Dial(PolicyScreen.words("PROTECTED: never cut, never built on", Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL),
                 prot.key(), ladderOf(prot), policy.staged(prot.key(), prot.current())));

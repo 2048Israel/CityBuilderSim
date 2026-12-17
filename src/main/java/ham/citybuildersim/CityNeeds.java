@@ -831,7 +831,7 @@ public final class CityNeeds {
 
         /* -------------------------------- the money -------------------------------- */
         double cash = game.getCash();
-        double spending = Math.max(1, taxRaised(game));
+        double spending = Math.max(game.getDenomination().money(1), taxRaised(game));
         /*
          * A ROW THAT IS LISTED SAYS WHY (0.7.24, after the PC check): it read
          * "in hand" in amber, which looks like "fine". The line is a month's

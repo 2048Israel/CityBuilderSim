@@ -1511,7 +1511,7 @@ public final class HomeMarket {
             if (cash > (left != null ? left : cell.savings() * cell.households()) * (1 + DUST)) return Closed.NONE;
             if (bank.homeRoom().refuses(insured, loan, 0, 0)) return Closed.NONE;
         }
-        if (l.cohort == null && released > gross + spareCash(game, infos) + DUST * Math.max(1, gross)) return Closed.NONE;
+        if (l.cohort == null && released > gross + spareCash(game, infos) + DUST * Math.max(game.getDenomination().money(1), gross)) return Closed.NONE;
         double rate = reBuys ? 0 : rate(game, insured);
         if (!reBuys) {
             HomePosition pos = new HomePosition();
@@ -2863,7 +2863,7 @@ public final class HomeMarket {
             if (l.cohort == null) {
                 if (books == null) books = new ReBooks(m, collateral);
                 rel = books.released(info, qk);
-                if (rel > t.gross() + books.spare() + DUST * Math.max(1, t.gross())) continue;
+                if (rel > t.gross() + books.spare() + DUST * Math.max(game.getDenomination().money(1), t.gross())) continue;
             }
             // the households' books: no household left to own the homes (a stage's traders own one each already and sell it as they buy: REV-HO2 2)
             if (!p.traders() && cl.owners + qk / cl.households > 1 + DUST) continue;
@@ -3138,7 +3138,7 @@ public final class HomeMarket {
         i = 0;
         for (Exit e : exits.values()) { e.ask = exitOn[i] ? askAt(exitSteps[i]) : e.ask * scale; i++; }
         for (Account a : accounts.values()) { a.cash *= scale; a.callDue *= scale; a.callService *= scale; a.due *= scale; a.received *= scale; a.paid *= scale; a.facility *= scale; a.drawn *= scale; }
-        for (Map.Entry<String, Double> e : flows.entrySet()) if (!e.getKey().startsWith("homes") && !e.getKey().equals(BOUGHT_HOMES)) e.setValue(e.getValue() * scale);
+        flows.replaceAll((key, value) -> key.startsWith("homes") || key.equals(TRADERS_KEPT) ? value : value * scale);
         rekey();                                                          // ...the rows keyed by their asks as they now stand: no two meet
     }
 }

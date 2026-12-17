@@ -42,8 +42,8 @@ public record HouseholdJournal(Map<String, Activity> cells, List<HouseholdAccoun
         }
 
         public boolean cutOff() { return unfunded > 0; }
-        public boolean planCapped(Household c) {
-            return HouseholdBooks.planBelowWant(c) && unfunded <= HouseholdBooks.HALF_DOLLAR;
+        public boolean planCapped(Household c, double moneyUnit) {
+            return HouseholdBooks.planBelowWant(c, moneyUnit) && unfunded <= HouseholdBooks.HALF_DOLLAR / moneyUnit;
         }
     }
 

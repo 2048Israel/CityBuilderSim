@@ -205,8 +205,14 @@ public final class SectorStatements {
         /** The running total of each column, for a statement in columns (split()). */
         private final double[] runParts = new double[2];
         private final boolean known;
+        private final double notice;
 
-        Builder(boolean known) { this.known = known; }
+        Builder(boolean known) { this(known, 1); }
+
+        Builder(boolean known, double moneyUnit) {
+            this.known = known;
+            this.notice = NOTICE / moneyUnit;
+        }
 
         private double then(double v) { return known ? v : Double.NaN; }
 
@@ -237,7 +243,7 @@ public final class SectorStatements {
 
         /** A residual: shown from NOTICE, and counted like any line. */
         Builder residual(String id, String label, double now, double then) {
-            return add(new Row(id, label, Kind.LINE, now, then(then), 0, NOTICE));
+            return add(new Row(id, label, Kind.LINE, now, then(then), 0, notice));
         }
 
         private Builder add(Row r) {
@@ -277,7 +283,7 @@ public final class SectorStatements {
 
         /** ...and a residual in columns, shown from NOTICE. */
         Builder splitResidual(String id, String label, double capital, double kept) {
-            return split(id, label, capital, kept, 0, NOTICE);
+            return split(id, label, capital, kept, 0, notice);
         }
 
         private Builder split(String id, String label, double capital, double kept, int note, double showFrom) {
@@ -545,10 +551,15 @@ public final class SectorStatements {
      */
     public static Sankey sankey(Format f, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, SectorBooks.Debt debt,
                                 SectorFlow.Flow flow) {
+        return sankey(f, now, then, debt, flow, 1);
+    }
+
+    public static Sankey sankey(Format f, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, SectorBooks.Debt debt,
+                                SectorFlow.Flow flow, double moneyUnit) {
         Table inc = income(f, now, then, debt);
-        Table cash = cashFlow(now, then);
-        double tol = Sankey.Unit.MONEY.tolerance;
-        Sankey.Builder b = Sankey.builder(Sankey.Unit.MONEY).style(Sankey.Style.PANEL.withHeads(BOOKS_HEADS));
+        Table cash = cashFlow(now, then, moneyUnit);
+        Sankey.Builder b = Sankey.money(moneyUnit).style(Sankey.Style.PANEL.withHeads(BOOKS_HEADS));
+        double tol = b.tolerance();
         b.node(BOOKS_REVENUE, f.revenue, 1, "BUSINESS_DARK", Sankey.Icon.COIN, DOOR_INCOME + REVENUE, false,
                 "what its sales came to, as the income statement's first line says it");
 
@@ -830,8 +841,10 @@ public final class SectorStatements {
             INTEREST_ABROAD = "interestAbroad", FREE_CASH = "freeCash";
 
     /** One business's cash flows, this month against last. */
-    public static Table cashFlow(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then) {
-        Builder b = new Builder(!then.isEmpty());
+    public static Table cashFlow(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then) { return cashFlow(now, then, 1); }
+
+    public static Table cashFlow(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, double moneyUnit) {
+        Builder b = new Builder(!then.isEmpty(), moneyUnit);
         double premisesNow = now.spentOnBuildings() - now.salvage(), premisesThen = then.spentOnBuildings() - then.salvage();
         boolean buyer = now.tradePayables() > 0 || then.tradePayables() > 0
                 || (now.tradeReceivables() == 0 && then.tradeReceivables() == 0);
@@ -967,9 +980,11 @@ public final class SectorStatements {
     }
 
     /** The month's statement of changes in equity, in columns; null when last month's sheet is not on file. */
-    public static Table equity(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then) {
+    public static Table equity(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then) { return equity(now, then, 1); }
+
+    public static Table equity(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, double moneyUnit) {
         if (then.isEmpty()) return null;
-        Builder b = new Builder(false);
+        Builder b = new Builder(false, moneyUnit);
         b.split(EQ_START, "At the start of the month", then.paidIn(), then.retained(), 0);
         b.split(EQ_PROFIT, "Profit for the month", 0, now.netIncome(), 0);
         b.split(EQ_OUTSIDE, "Outside the trading result", 0, outsideTotal(now), OUTSIDE_NOTE);
@@ -1218,9 +1233,11 @@ public final class SectorStatements {
     public static String bankId(Bank.Line line) { return "b." + line.name(); }
 
     /** The bank's income statement, this month against last. */
-    public static Table bankIncome(Bank bank) {
+    public static Table bankIncome(Bank bank) { return bankIncome(bank, 1); }
+
+    public static Table bankIncome(Bank bank, double moneyUnit) {
         boolean known = bank.knowsLastMonth();
-        Builder b = new Builder(known);
+        Builder b = new Builder(known, moneyUnit);
         java.util.function.ToDoubleFunction<Bank.Line> now = bank::thisMonth, then = bank::lastMonth;
 
         b.head(B_INCOME_HEAD, "Interest income").group();
@@ -1290,9 +1307,11 @@ public final class SectorStatements {
     public static String sheetId(Bank.Sheet line) { return "bs." + line.name(); }
 
     /** The bank's balance sheet, this month against a year ago - the bank keeps a year of sheets, not last month's. */
-    public static Table bankSheet(Bank bank) {
+    public static Table bankSheet(Bank bank) { return bankSheet(bank, 1); }
+
+    public static Table bankSheet(Bank bank, double moneyUnit) {
         boolean known = bank.knowsYearAgo();
-        Builder b = new Builder(known);
+        Builder b = new Builder(known, moneyUnit);
         java.util.function.ToDoubleFunction<Bank.Sheet> now = bank::sheet, then = bank::yearAgo;
         boolean split = bank.knowsEquitySplit();
 

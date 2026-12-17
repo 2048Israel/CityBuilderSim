@@ -18,6 +18,20 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.351 — MKT1, the city's borrowing rate at month end — 2026-12-17, ready, see docs/queue/MKT1-notes.md
+The city prices its debt after settlement. Reading a quote leaves
+the rate alone. The preview shows the rate and rating after the sale.
+In the default playtest the month 78 overdraft raised the rate from
+5.9907% to 6.0657%. Reloading keeps fares and deductions already
+collected. Cutting wage tax to zero still settles the last levy.
+Currency reform converts earlier bills, grants and investment
+decisions. Small prices stay visible. Payment checks, loan minimums
+and money controls follow the new unit. A rollover that raises
+nothing books no new debt. A partial buyback leaves the balance
+owing. Saves now need format 69 to keep the full receipts. Older
+files stay untouched. The refusal names the build that opens them.
+Cost at the gate: on box: month 14.13 yardsticks (main 12.22, +15.6%), +15.8% at matched load (main scaled to 12.20, the yardstick 6.20 ms against 6.24), 87.6 ms (main 76.2, +15.0%), at 3583081 people, 25 sectors, 368 home-market rows; 311 harnesses, 31.4 s a harness (main 30.0, +4.7%), 9764 s summed, 2728 s wall; over the margin, explained under ## cost (rise 1.71 yardsticks, content 2.14 yardsticks). rise: 1.71 yardsticks content: 2.14 yardsticks Timing Game.reconcileMap on both trees in months 2000–2399 gave 5.76% of model CPU on main and 20.39% on MKT1. At matched gate costs that is 0.71 and 2.85 yardsticks. Railway siding requests rose from 4,543 to 8,518. The rest of the month fell by 0.43 yardsticks. One closing calculation replaces repeated pricing in previews. The loader reuses the validated city. SaveFileCheck compares 115 policy changes through settlement. DenominationCheck tests five issues, a short rollover, partial retirement and small payments before and after reform. FundLedgerCheck trades a small bond. MoneyWordsCheck parses the sources once and tests bad examples separately. It also checks orders, dials and receipts. No new harness or timing allowance.
+
 ### 0.9.350 — LND1-A, land receipts that count water, and the best N that stops at dry ground — 2026-12-16, ready, see docs/queue/LND1-A-notes.md
 Land purchase receipts and their log notes now report dry ground and water
 separately, plus any ice on polar plots, instead of measuring dry ground alone:

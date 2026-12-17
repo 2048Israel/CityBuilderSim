@@ -1706,6 +1706,7 @@ public class NationalAccounts {
         propertyTax *= scale;  interestExpense *= scale;
         capitalSpending *= scale;  landPurchases *= scale;
         invFood *= scale;  invMaterials *= scale;  invLuxuries *= scale;  invHeld *= scale;
+        for (int i = 0; i < writtenOffAddedBack.length; i++) writtenOffAddedBack[i] *= scale;
 
         /*
          * ...AND THE ROLLING HISTORY, which is ten years of GDP and is what
@@ -1726,6 +1727,8 @@ public class NationalAccounts {
         cityRepairs *= scale;  arrearsPaid *= scale;
         reserveCrudeBought *= scale;  reserveCrudeSold *= scale;
         fuelDuty *= scale;  portDues *= scale;
+        // The builder's payback reads the month's revenue, including transit receipts (CUR1).
+        transitFares *= scale;  transitSpending *= scale;
         interestNotCash *= scale;  retiredGain *= scale;  debtExchangeGain *= scale;
         inflationUplift *= scale;  upliftPaid *= scale;
         healthFees *= scale;  healthSpending *= scale;
@@ -1734,10 +1737,6 @@ public class NationalAccounts {
         researchSpending *= scale;
         publicIpCharges *= scale;
         subsidies *= scale;
-        // ...and the buses' lines, in the totals since B9, and the write-offs added back (CUR1's trace): left in the old money,
-        // a reform by a hundred read the month's revenue 2.3 times over, and the builder's payback with it.
-        transitFares *= scale;  transitSpending *= scale;
-        for (int k = 0; k < writtenOffAddedBack.length; k++) writtenOffAddedBack[k] *= scale;
     }
 
 }

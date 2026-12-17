@@ -1,8 +1,27 @@
 package ham.citybuildersim;
 
+import ham.citybuildersim.sectors.Agriculture;
+import ham.citybuildersim.sectors.CoalMining;
+import ham.citybuildersim.sectors.ExtractionSector;
+import ham.citybuildersim.sectors.FoodProcessing;
+import ham.citybuildersim.sectors.Forestry;
+import ham.citybuildersim.sectors.Manufacturing;
+import ham.citybuildersim.sectors.Refining;
+import ham.citybuildersim.sectors.SpreadPlanner;
+import ham.citybuildersim.sectors.WoodProducts;
+import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintStream;
+import java.lang.reflect.Method;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.function.DoubleFunction;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Proves the currency under a central bank (0.7.2): the rate answers to the
@@ -91,7 +110,9 @@ import java.nio.file.Path;
  *      program, one of "kr" and one of "€", each deciding and playing months
  *      with the other's money on the window: the peg's anchor is marked, and a
  *      decision, a plot's receipt, the treasury's lines and the investors'
- *      words are written, in the money of the city that keeps them.
+ *      words are written, in the money of the city that keeps them. A reform
+ *      converts the decisions' local amounts and rates, through the save,
+ *      including the loss and below-hurdle refusals of a mine and a logging camp.
  *
  * Numbering is the running order. Money is in thousands, as everywhere.
  *
@@ -1211,7 +1232,7 @@ public class CurrencyCheck {
         }
     }
 
-    static void twoCities() {
+    static void twoCities() throws ReflectiveOperationException, IOException {
         out.println("--- 8. two cities in one program: each keeps its lines in its own money, whichever the window shows ---");
         Currency was = Currency.writing();
         try {
@@ -1296,9 +1317,536 @@ public class CurrencyCheck {
             assertTrue("fixture: months on, each keeps lines of money: " + ownN + " and " + ownS, ownN >= 3 && ownS >= 3);
             assertTrue("no line the Krona's city kept is in the florin's" + strayN, strayN.length() == 0);
             assertTrue("...nor the florin's in the Krona's" + strayS, strayS.length() == 0);
+            reformedDecisions(north, south);
         } finally {
             System.setOut(out);
             Currency.use(was);
         }
+    }
+
+    /** Reforms the city whose suffix money is off screen, and loads its actual decisions from slot 10. */
+    static void reformedDecisions(Game north, Game south) throws ReflectiveOperationException, IOException {
+        Currency own = north.getCurrency(), shown = south.getCurrency();
+        Currency.use(shown);
+        double centre = 1.2345, crawl = .02, width = .125;
+        double yenPeg = .007123;
+        TaxPolicy tax = north.getEconomyManager().getTaxPolicy();
+        double fuelDuty = Math.min(.00001, tax.maxFuelDuty()); // 0.01 kr per litre in founding money
+        double foreignFace = 20_000 * PriceLevel.FACTOR;
+        double lot = 100 * PriceLevel.FACTOR;
+        double written;
+        String issued;
+        BuildingsTemplate store = ForeignCheck.template(north, "Convenience Store");
+        BuildingsTemplate depot = ForeignCheck.template(north, "Construction Depot");
+        Game.BuildResult storePlaced, depotsPlaced;
+        Game.BuyOutQuote buyOut;
+        long shopsStanding;
+        int siteOutput;
+        double treasury;
+        boolean bought;
+        System.setOut(quiet);
+        try {
+            north.setCurrencyRegime(ForeignAccounts.Regime.PEG);
+            north.setPegAnchor("JPY");
+            north.repeg(yenPeg);
+            tax.setFuelDuty(fuelDuty);
+            north.setBand(centre, crawl, width);
+            issued = north.handleForeignLogic("Term", foreignFace, 20, lot, true);
+            written = north.defaultOnForeignDebt("currency check");
+
+            // The two-city fixture's ordinary shop orders can still be on site. Give this purchase
+            // a standing shop, and staffed depots with enough output to quote its replacement.
+            north.setCashForTest(Founding.WEALTHY_CASH);
+            north.getLandManager().setOwnedSqFt(north.getLandManager().getOwnedSqFt()
+                    + store.getLandSqFt() + 4 * depot.getLandSqFt());
+            storePlaced = north.buildStack(store, 1, true);
+            depotsPlaced = north.buildStack(depot, 4, true);
+            Sector crews = north.getSectors().construction();
+            double[] everyPost = new double[JobType.values().length];
+            java.util.Arrays.fill(everyPost, 1);
+            crews.updateJobFillRate(everyPost);
+            crews.updateWages(north.getEconomyManager().getWageRates(), crews.postsPerTier());
+            shopsStanding = north.demolishable(store);
+            siteOutput = north.getBuildingOutputAtEveryPost();
+            treasury = north.getCash();
+            buyOut = north.quoteBuyOut(store, 1);
+            bought = north.buyOutAndDemolish(store, 1);
+        } finally {
+            System.setOut(out);
+        }
+
+        Formats formats = Formats.INSTANCE;
+        String band = " per US$, 12.5% either side, crawling 2% a year";
+        String beforeBand = "Band to " + own.write(formats.rate(centre)) + band;
+        String foreign = "Borrowed " + formats.usd(foreignFace, own) + " abroad: 20-year term bond, held as reserves";
+        String beforeDefault = "Defaulted on " + recordedAmount(written, own) + " of foreign debt";
+        assertTrue("fixture: a foreign bond was issued and its local value written off", issued.startsWith("Issued abroad") && written > 0);
+        assertTrue("the original decisions show the band, the foreign face and the local write-off in their own units",
+                beforeBand.equals(lastOf(north, DecisionLog.CURRENCY, "Band to "))
+                && foreign.equals(lastOf(north, DecisionLog.BORROWING, " abroad: "))
+                && beforeDefault.equals(lastOf(north, DecisionLog.BORROWING, "Defaulted on ")));
+        assertTrue("fixture: the fuel duty and the yen peg were both applied",
+                fuelDuty > 0 && tax.getFuelDuty() == fuelDuty
+                && north.getForeignAccounts().getRegime() == ForeignAccounts.Regime.PEG
+                && north.getForeignAccounts().getPegAnchor() == ForeignAccounts.moneyIndex("JPY")
+                && positiveWithin(north.getForeignAccounts().getPegPerAnchor(), yenPeg, 1e-12));
+        checkSmallDecisions(north, fuelDuty, yenPeg, "before reform");
+
+        String investmentPrefix = "Sold 1 Convenience Store to the city by compulsory purchase, for ";
+        double compensation = buyOut == null ? 0 : buyOut.compensation();
+        String beforeCompensation = formats.amount(compensation, own);
+        String beforeInvestment = investmentPrefix + beforeCompensation;
+        String retailer = Sectors.RETAIL;
+        String buyOutPrefix = "Bought out 1 Convenience Store from " + retailer + " for ";
+        String beforeBuyOut = buyOutPrefix + beforeCompensation + ", to demolish";
+        String originalWord = north.getLastInvestment(retailer);
+        assertTrue("fixture: bought a standing Retail shop (shop " + storePlaced + ", depots " + depotsPlaced
+                        + ", shops available " + shopsStanding + ", site output " + siteOutput + ", treasury " + treasury
+                        + ", quote " + (buyOut == null ? "none" : buyOut.total()) + ", refusal " + north.getLastHandRefusal() + ")",
+                storePlaced == Game.BuildResult.SUCCESS && depotsPlaced == Game.BuildResult.SUCCESS
+                && shopsStanding > 0 && siteOutput > 0 && buyOut != null && retailer.equals(buyOut.sector())
+                && treasury >= buyOut.total() && bought && compensation > 0);
+        String originalDecision = lastOf(north, DecisionLog.CONSTRUCTION, buyOutPrefix);
+        assertTrue("the investors' line and buyout decision show the original compensation: " + originalWord
+                        + " / " + originalDecision,
+                beforeInvestment.equals(originalWord) && beforeBuyOut.equals(originalDecision)
+                && !beforeCompensation.equals(formats.amount(compensation / 100, own)));
+
+        java.util.List<DecisionLog.Entry> snapshot = north.getDecisions().toState();
+        java.util.List<String> otherCity = south.getDecisions().entries().stream().map(DecisionLog.Entry::label).toList();
+        List<InvestmentHold> holds = investmentHolds(north);
+        GameFiles files = north.getGameFiles();
+        Path slot = files.saveFile(10);
+        boolean savedOriginal = north.saveGame(10, "the original Krona").ok;
+        assertTrue("slot 10 saves the played city before reform", savedOriginal);
+        if (!savedOriginal) return;
+        Game[] original = {north, loadReform(files, shown), loadReform(files, shown)};
+        int[] factors = {100, 10, 1000};
+        for (int i = 0; i < factors.length; i++) {
+            int factor = factors[i];
+            Game city = original[i];
+            original[i] = null;
+            String stage = " after a " + factor + ":1 reform";
+            String afterCompensation = formats.amount(compensation / factor, own);
+            String afterInvestment = investmentPrefix + afterCompensation;
+            String afterBuyOut = buyOutPrefix + afterCompensation + ", to demolish";
+            assertTrue("the Krona is reformed " + factor + ":1", city.reformCurrencyForTest(factor));
+            checkHolds(city, holds, factor, stage);
+            checkSmallDecisions(city, fuelDuty / factor, yenPeg / factor, stage);
+            String reformedWord = city.getLastInvestment(retailer);
+            String reformedDecision = lastOf(city, DecisionLog.CONSTRUCTION, buyOutPrefix);
+            assertTrue("the investors' line and buyout decision keep the count and divide the compensation by " + factor
+                            + ": " + reformedWord + " / " + reformedDecision + " (expected " + afterCompensation + ")",
+                    afterInvestment.equals(reformedWord) && afterBuyOut.equals(reformedDecision));
+            double expectedCentre = centre / factor;
+            double scaledCentre = city.getForeignAccounts().getBandCentre();
+            close("the live band centre is divided once by the reform factor" + stage,
+                    scaledCentre, expectedCentre, Math.ulp(expectedCentre));
+            // The reform multiplies by the reciprocal, which can change rounding at a tie.
+            String afterBand = "Band to " + own.write(formats.rate(scaledCentre)) + band;
+            String bandLabel = lastOf(city, DecisionLog.CURRENCY, "Band to ");
+            String afterDefault = "Defaulted on " + recordedAmount(written / factor, own) + " of foreign debt";
+            assertTrue("the band decision shows the reformed centre and keeps both percentages and US$: " + bandLabel
+                    + " (expected " + afterBand + ")", afterBand.equals(bandLabel));
+            assertTrue("reform divides the local write-off once and leaves the US$ face as issued" + stage,
+                    afterDefault.equals(lastOf(city, DecisionLog.BORROWING, "Defaulted on "))
+                    && foreign.equals(lastOf(city, DecisionLog.BORROWING, " abroad: ")));
+            String afterLimit = " shares at " + formats.amount(10.049 / factor, own);
+            assertTrue("reform converts the saved share order's local price per share" + stage,
+                    city.getDecisions().entries().stream().anyMatch(e -> DecisionLog.FUND.equals(e.kind())
+                            && e.label().startsWith("Order: buy ") && e.label().endsWith(afterLimit)));
+            assertTrue("the copy taken for a save still has the previous unit and the other city's log is unchanged" + stage,
+                    snapshot.stream().anyMatch(e -> beforeDefault.equals(e.label()))
+                    && otherCity.equals(south.getDecisions().entries().stream().map(DecisionLog.Entry::label).toList()));
+
+            List<String> labels = city.getDecisions().entries().stream().map(DecisionLog.Entry::label).toList();
+            boolean saved = city.saveGame(10, "the reformed Krona").ok;
+            Game back = loadReform(files, shown);
+            String loaded = stage + " and loading slot 10";
+            assertTrue("the save restores every decision in the reformed Krona even with florins on screen" + loaded,
+                    saved && back.getCurrency().equals(own)
+                    && labels.equals(back.getDecisions().entries().stream().map(DecisionLog.Entry::label).toList()));
+            String loadedWord = back.getLastInvestment(retailer);
+            String loadedBuyOut = lastOf(back, DecisionLog.CONSTRUCTION, buyOutPrefix);
+            assertTrue("slot 10 restores the reformed compensation in Krona in both lines with florins on screen: "
+                            + loadedWord + " / " + loadedBuyOut,
+                    saved && afterInvestment.equals(loadedWord) && afterBuyOut.equals(loadedBuyOut)
+                    && back.getLastInvestments().equals(city.getLastInvestments()));
+            checkHolds(back, holds, factor, loaded);
+            checkSmallDecisions(back, fuelDuty / factor, yenPeg / factor, loaded);
+            if (saved) checkSavedWords(slot);
+        }
+    }
+
+    private static Game loadReform(GameFiles files, Currency shown) {
+        System.setOut(quiet);
+        try {
+            Game city = new Game(files);
+            city.loadGameSave(10);
+            return city;
+        } finally {
+            System.setOut(out);
+            Currency.use(shown);
+        }
+    }
+
+    /** History prints the labels directly. Check the displayed numbers against the dials as well as the formatting. */
+    private static void checkSmallDecisions(Game city, double duty, double peg, String stage) {
+        Currency own = city.getCurrency();
+        Formats formats = Formats.INSTANCE;
+        String fuelEnd = " a litre at founding prices";
+        String fuel = lastOf(city, DecisionLog.TAX, "Fuel duty to ");
+        String yen = lastOf(city, DecisionLog.CURRENCY, " kr per ¥");
+        assertTrue("History shows the positive fuel duty in founding kr per litre" + stage + ": " + fuel,
+                fuel.equals("Fuel duty to " + formats.amount(duty, own) + fuelEnd)
+                && positiveWithin(displayedNumber(fuel, "Fuel duty to ([0-9]+(?:\\.[0-9]+)?) kr" + fuelEnd), duty * 1000, .005));
+        assertTrue("History shows the positive yen peg in kr per ¥" + stage + ": " + yen,
+                yen.endsWith(" the peg to " + own.write(formats.rate(peg)) + " per ¥")
+                && positiveWithin(displayedNumber(yen, "(?:Devalued|Revalued) the peg to ([0-9]+(?:\\.[0-9]+)?) kr per ¥"), peg, .005));
+    }
+
+    private static boolean positiveWithin(double actual, double expected, double tolerance) {
+        return actual > 0 && Math.abs(actual - expected) <= tolerance * expected;
+    }
+
+    private static double displayedNumber(String label, String pattern) {
+        Matcher number = Pattern.compile(pattern).matcher(label);
+        return number.find() ? Double.parseDouble(number.group(1).replace(",", "")) : Double.NaN;
+    }
+
+    /** The expected display for a recorded total in model thousands. */
+    private static String recordedAmount(double thousands, Currency own) {
+        Formats formats = Formats.INSTANCE;
+        return Math.abs(thousands) * 1000 < Formats.CENTS_UNTIL
+                ? formats.amount(thousands, own) : formats.sum(thousands, own);
+    }
+
+    private record InvestmentHold(String slot, DoubleFunction<String> word, double originalCost) {
+        InvestmentHold(String slot, DoubleFunction<String> word) { this(slot, word, Double.NaN); }
+    }
+
+    /** File the planners' money refusals through the same path as the monthly investors. */
+    private static List<InvestmentHold> investmentHolds(Game city) throws ReflectiveOperationException {
+        Method consider = Game.class.getDeclaredMethod("consider", BusinessInvestment.Decision.class, Investor.class, String.class);
+        consider.setAccessible(true);
+        CoalMining coal = city.getSectors().coalMining();
+        Forestry forestry = city.getSectors().forestry();
+        BuildingsTemplate mine = city.getBuildingManager().getTemplate(CoalMining.SURFACE_MINE);
+        BuildingsTemplate camp = city.getBuildingManager().getTemplate(Forestry.LOGGING_CAMP);
+        LandManager land = city.getLandManager();
+        // One thermal site and just enough forest for one camp give each planner a single candidate.
+        land.restoreSites(Resource.COAL, mine.site().sites(), mine.site().sites() * Resource.COAL.amountPerSite());
+        land.restoreSites(Resource.FOREST, 0, Forestry.FOREST_CREW_MONTHS * (forestry.crewsCut(true) + Forestry.cutOf(camp)) + 1);
+        MaterialsCheck.handWorkers(city);
+
+        List<InvestmentHold> holds = new ArrayList<>();
+        Currency shown = Currency.writing();
+        Currency.use(city.getCurrency());
+        try {
+            setQuote(city, Good.PULPWOOD, 0);
+            extractionHolds(city, coal, mine, Good.THERMAL_COAL, consider, holds);
+            extractionHolds(city, forestry, camp, Good.SAWLOGS, consider, holds);
+            nestedHolds(city, consider, holds);
+            holds.add(branchFeeHold(city, consider));
+            holds.add(steelPriceHold(city, consider));
+            holds.add(meatPriceHold(city, consider));
+            fileFarmHold(city, consider, holds);
+        } finally {
+            Currency.use(shown);
+        }
+        return holds;
+    }
+
+    private static InvestmentHold branchFeeHold(Game city, Method consider) throws ReflectiveOperationException {
+        Bank bank = city.getBank();
+        long standing = city.getBankBranchesStanding();
+        double customers = bank.getCustomers();
+        try {
+            bank.setCustomers((standing + 1) * Bank.CUSTOMERS_PER_BRANCH);
+            BusinessInvestment.Decision decision = NewUnit.heldWhile(city, city.getBusinessInvestment()::planBank);
+            double fees = bank.feesPerBranchWithAnother(standing);
+            double cost = bank.newBranchCost();
+            Currency own = city.getCurrency();
+            InvestmentHold hold = new InvestmentHold("Bank", factor -> branchFeeWords(fees, cost, own, factor));
+            fileHold(city, consider, decision, hold, standing > 0 && cost > 0
+                    && bank.customersForAnother(standing) && !bank.feesWouldCoverAnother(standing));
+            return hold;
+        } finally {
+            bank.setCustomers(customers);
+        }
+    }
+
+    private static String branchFeeWords(double fees, double cost, Currency own, double factor) {
+        return "Holding: another branch's customers would pay " + recordedAmount(fees / factor, own)
+                + " a month in fees against the " + recordedAmount(cost / factor, own) + " a branch costs";
+    }
+
+    private static InvestmentHold steelPriceHold(Game city, Method consider) throws ReflectiveOperationException {
+        Manufacturing works = city.getSectors().manufacturing();
+        BusinessInvestment plans = city.getBusinessInvestment();
+        GoodsMarket steel = city.getMarkets().get(Good.STEEL);
+        GoodsMarket rod = city.getMarkets().get(Good.COPPER_ROD);
+        double oldSteel = steel.getLocalPrice(), oldRod = rod.getLocalPrice();
+        double dearSteel = 100 * Math.max(oldSteel, Good.STEEL.worldImportPrice());
+        try {
+            steel.setLocalPrice(dearSteel);
+            rod.setLocalPrice(100 * Math.max(oldRod, Good.COPPER_ROD.worldImportPrice()));
+            List<BuildingsTemplate> templates = city.getBuildingManager().getTemplatesBySector(works.key());
+            boolean eachLoses = !templates.isEmpty() && templates.stream().allMatch(t -> works.staffing(t).passes()
+                    && works.estimatedMonthlyProfit(plans.newUnit(t), plans) < 0);
+            String head = "Holding: steel at ";
+            String tail = " a tonne and the wage bill leave nothing in it";
+            Currency own = city.getCurrency();
+            InvestmentHold hold = new InvestmentHold(works.key(),
+                    factor -> head + Formats.INSTANCE.amount(dearSteel / factor, own) + tail);
+            fileHold(city, consider, works.plan(plans, city), hold, eachLoses);
+            return hold;
+        } finally {
+            steel.setLocalPrice(oldSteel);
+            rod.setLocalPrice(oldRod);
+        }
+    }
+
+    private static InvestmentHold meatPriceHold(Game city, Method consider) throws ReflectiveOperationException {
+        FoodProcessing food = city.getSectors().foodProcessing();
+        BusinessInvestment plans = city.getBusinessInvestment();
+        BuildingsTemplate works = ForeignCheck.template(city, "Meat Works");
+        NewUnit unit = plans.newUnit(works);
+        GoodsMarket meat = city.getMarkets().get(Good.MEAT);
+        double oldMeat = meat.getLocalPrice();
+        double dearMeat = 4 * Math.max(oldMeat, Good.MEAT.worldImportPrice());
+        EnumMap<Good, Double> oldDemand = new EnumMap<>(Good.class);
+        try {
+            meat.setLocalPrice(dearMeat);
+            // Give Meat Works a buyer for all it would make, while the other plants have no orders.
+            for (Good good : food.goodsMade()) {
+                GoodsMarket market = city.getMarkets().get(good);
+                oldDemand.put(good, market.getDemand());
+                double made = unit.makes(good);
+                double demand = made > 0 ? food.getCapacity(good) + food.getPipeline(good) + made : 0;
+                market.restoreStrike(market.getSupplyFlow(), market.getSupplyStock(), demand);
+            }
+            String head = "Holding: the city eats what a " + works.getName() + " makes, but at ";
+            String tail = " a kilo for meat there is nothing left in it after the wages";
+            Currency own = city.getCurrency();
+            InvestmentHold hold = new InvestmentHold(food.key(),
+                    factor -> head + Formats.INSTANCE.amount(dearMeat / factor, own) + tail);
+            fileHold(city, consider, food.plan(plans, city), hold, food.fillFor(unit) >= FoodProcessing.FILLED
+                    && food.staffing(works).passes() && food.estimatedMonthlyProfit(unit, plans) < 0);
+            return hold;
+        } finally {
+            meat.setLocalPrice(oldMeat);
+            oldDemand.forEach((good, demand) -> {
+                GoodsMarket market = city.getMarkets().get(good);
+                market.restoreStrike(market.getSupplyFlow(), market.getSupplyStock(), demand);
+            });
+        }
+    }
+
+    private static void fileFarmHold(Game city, Method consider, List<InvestmentHold> holds)
+            throws ReflectiveOperationException {
+        Agriculture fields = city.getSectors().agriculture();
+        BusinessInvestment plans = city.getBusinessInvestment();
+        EconomyManager economy = city.getEconomyManager();
+        LandManager land = city.getLandManager();
+        Zoning.State oldZoning = land.zoningState();
+        double oldGround = land.getOwnedSqFt(), oldGroundPrice = economy.getLandPricePerSqFt();
+        Good crop = fields.planningGood();
+        GoodsMarket crops = city.getMarkets().get(crop);
+        double oldDemand = crops.getDemand(), oldQuote = crops.getLocalPrice();
+        double[] oldHistory = crops.getTakenHistory(), history = oldHistory.clone();
+        double groundPrice = 100 * Math.max(.001 * PriceLevel.FACTOR, oldGroundPrice);
+        try {
+            land.restoreOwnedSqFt(oldGround + LandManager.sqFt(3));
+            city.setZone(fields.key(), Zoning.Size.KM2, 2, 1);
+            economy.setLandPricePerSqFt(groundPrice);
+            plans.setLandAvailable(land.getAvailableSqFt(), groundPrice);
+            plans.setZoneLand(land.zoneLand());
+            double harvest = city.getBuildingManager().getTemplatesBySector(fields.key()).stream()
+                    .mapToDouble(t -> plans.newUnit(t).makes(crop)).max().orElse(0);
+            double demand = fields.getCapacity(crop) + fields.getPipeline(crop) + 2 * harvest;
+            Arrays.fill(history, demand);
+            crops.restoreTakenHistory(history);
+            crops.restoreStrike(crops.getSupplyFlow(), crops.getSupplyStock(), demand);
+            crops.setLocalPrice(100 * Math.max(oldQuote, crop.worldImportPrice()));
+            BusinessInvestment.Decision wanted = plans.planMaker(fields, city);
+            assertTrue("fixture: the ordinary planner would order a farm (" + wanted.reason + ")", wanted.build);
+            if (!wanted.build) return;
+
+            BuildingsTemplate farm = wanted.template;
+            NewUnit unit = plans.newUnit(farm);
+            double atFloor = fields.goodsMade().stream()
+                    .mapToDouble(g -> unit.makes(g) * Math.max(0, city.getMarkets().get(g).netExportPrice())).sum()
+                    - plans.runningCostOf(unit) - plans.standingCostOf(fields, farm);
+            long quantity = city.getHouseholdsWantingAHome() > 0
+                    ? Math.min(wanted.quantity, (long) (land.heldBy(fields.key()) / farm.getLandSqFt())) : wanted.quantity;
+            double rate = economy.getBusinessDebtManager().getRate(fields.key());
+            double ground = groundPrice * farm.getLandSqFt();
+            String words = "Holding: the ground under a " + farm.getName() + " costs %s and a bad year would leave %s a month on it";
+            Currency own = city.getCurrency();
+            InvestmentHold hold = new InvestmentHold(fields.key(), factor -> String.format(words,
+                    recordedAmount(ground / factor, own), recordedAmount(Math.max(0, atFloor) / factor, own)));
+            fileHold(city, consider, fields.plan(plans, city), hold,
+                    quantity > 0 && atFloor > 0 && !plans.servicesItsOwnDebt(atFloor, plans.getCostOf(farm, quantity), rate));
+            holds.add(hold);
+        } finally {
+            crops.setLocalPrice(oldQuote);
+            crops.restoreStrike(crops.getSupplyFlow(), crops.getSupplyStock(), oldDemand);
+            crops.restoreTakenHistory(oldHistory);
+            land.restoreOwnedSqFt(oldGround);
+            land.restoreZoning(oldZoning);
+            economy.setLandPricePerSqFt(oldGroundPrice);
+            plans.setLandAvailable(land.getAvailableSqFt(), land.getPricePerSqFt());
+            plans.setZoneLand(land.zoneLand());
+        }
+    }
+
+    private static void extractionHolds(Game city, ExtractionSector sector, BuildingsTemplate building, Good product,
+                                        Method consider, List<InvestmentHold> holds)
+            throws ReflectiveOperationException {
+        BusinessInvestment plans = city.getBusinessInvestment();
+        setQuote(city, product, 0);
+        SpreadPlanner.Candidate loss = sector.appraise(building, plans);
+        holds.add(fileExtractionHold(city, sector, loss, sector.key() + " (loss)", consider, true));
+
+        // Find a quote at which the actual building earns half its hurdle.
+        double target = sector.planner().hurdle(sector, plans, city, building, 1, loss.cost()) / 2;
+        NewUnit unit = plans.newUnit(building);
+        double low = 0, high = 1;
+        for (int i = 0; i < 30; i++) {
+            double quote = (low + high) / 2;
+            setQuote(city, product, quote);
+            if (sector.estimatedMonthlyProfit(unit, plans) < target) low = quote;
+            else high = quote;
+        }
+        holds.add(fileExtractionHold(city, sector, sector.appraise(building, plans), sector.key(), consider, false));
+    }
+
+    private static void setQuote(Game city, Good good, double quote) {
+        GoodsMarket market = city.getMarkets().get(good);
+        market.setLocalPrice(quote);
+        market.setWorldPrices(quote, quote);
+    }
+
+    private static InvestmentHold fileExtractionHold(Game city, ExtractionSector sector, SpreadPlanner.Candidate candidate,
+                                                     String slot, Method consider, boolean losing)
+            throws ReflectiveOperationException {
+        BusinessInvestment plans = city.getBusinessInvestment();
+        double hurdle = sector.planner().hurdle(sector, plans, city, candidate.template(), 1, candidate.cost());
+        Currency own = city.getCurrency();
+        InvestmentHold hold = new InvestmentHold(slot,
+                factor -> holdWords(candidate, hurdle, sector.planner(), own, factor), candidate.cost());
+        boolean moneyRefusal = candidate.refusal(SpreadPlanner.Gate.MONEY) != null
+                && (losing ? candidate.earns() < 0 : candidate.earns() > 0 && candidate.earns() < hurdle);
+        fileHold(city, consider, sector.plan(plans, city), hold, moneyRefusal);
+        return hold;
+    }
+
+    private static void nestedHolds(Game city, Method consider, List<InvestmentHold> holds)
+            throws ReflectiveOperationException {
+        BusinessInvestment plans = city.getBusinessInvestment();
+        WoodProducts mills = city.getSectors().woodProducts();
+        for (Good good : mills.goodsMade()) setQuote(city, good, 0);
+        SpreadPlanner.Candidate mill = SpreadPlanner.bestFed(mills.appraise(plans, city));
+        fileNestedLoss(city, consider, mills.plan(plans, city), mill, holds);
+
+        // A standing refinery feeds its conversion units even when their products have no sale value.
+        Game.BuildResult built;
+        System.setOut(quiet);
+        try {
+            built = city.buildStack(ForeignCheck.template(city, "Oil Refinery"), 1, true);
+        } finally {
+            System.setOut(out);
+        }
+        assertTrue("fixture: a refinery stands to feed its conversion units (" + built + ")",
+                built == Game.BuildResult.SUCCESS);
+        Refining refining = city.getSectors().refining();
+        for (Good good : refining.goodsMade()) setQuote(city, good, 0);
+        List<BuildingsTemplate> units = city.getBuildingManager().getTemplatesBySector(refining.key());
+        SpreadPlanner.Candidate unit = SpreadPlanner.bestFed(Refining.appraise(refining.outlook(plans), units,
+                refining.planner().city(refining, plans, city)));
+        fileNestedLoss(city, consider, refining.plan(plans, city), unit, holds);
+    }
+
+    private static void fileNestedLoss(Game city, Method consider, BusinessInvestment.Decision decision,
+                                       SpreadPlanner.Candidate candidate, List<InvestmentHold> holds)
+            throws ReflectiveOperationException {
+        if (candidate == null) {
+            assertTrue("fixture: " + decision.sector + " has a candidate with feed (" + decision.reason + ")", false);
+            return;
+        }
+        Currency own = city.getCurrency();
+        String name = candidate.template().getName();
+        String head = "Holding: " + ("AEIOU".indexOf(name.charAt(0)) >= 0 ? "an " : "a ") + name;
+        String tail = ": it does not pay";
+        InvestmentHold hold = new InvestmentHold(decision.sector,
+                factor -> lossWords(head, candidate.earns(), own, factor) + tail);
+        fileHold(city, consider, decision, hold, candidate.earns() < 0 && candidate.with().isEmpty()
+                && candidate.refusal(SpreadPlanner.Gate.MONEY) != null);
+        holds.add(hold);
+    }
+
+    private static void fileHold(Game city, Method consider, BusinessInvestment.Decision decision,
+                                 InvestmentHold hold, boolean moneyRefusal) throws ReflectiveOperationException {
+        if (!decision.build) consider.invoke(city, decision, city.getSectorInvestor(decision.sector), hold.slot());
+        String original = city.getLastInvestment(hold.slot());
+        String expected = hold.word().apply(1);
+        assertTrue("fixture: " + hold.slot() + " files " + expected + " (got " + original + ")",
+                !decision.build && moneyRefusal && expected.equals(original) && !expected.equals(hold.word().apply(100)));
+    }
+
+    private static String holdWords(SpreadPlanner.Candidate candidate, double hurdle, SpreadPlanner planner,
+                                    Currency own, double factor) {
+        String name = "Holding: a " + candidate.template().getName();
+        double earns = candidate.earns();
+        if (earns < 0) return lossWords(name, earns, own, factor);
+        String profit = recordedAmount(earns / factor, own);
+        String cost = recordedAmount(candidate.cost() / factor, own);
+        String interest = recordedAmount(hurdle / factor, own);
+        return name + " would earn " + profit + " a month on " + cost + ", which would not clear "
+                + planner.moneyGate().words() + " (" + interest + ")";
+    }
+
+    private static String lossWords(String name, double earns, Currency own, double factor) {
+        return name + " would lose " + recordedAmount(-earns / factor, own) + " a month on it";
+    }
+
+    private static void checkHolds(Game city, List<InvestmentHold> holds, int factor, String stage) {
+        Currency shown = Currency.writing();
+        try {
+            for (InvestmentHold hold : holds) {
+                String key = hold.slot();
+                String actual;
+                if (Sectors.COAL_MINING.equals(key) || Sectors.FORESTRY.equals(key)) {
+                    Currency.use(city.getCurrency());
+                    actual = BuildCard.sectorInvestors(city, city.getSectors().byKey(key)).word();
+                    Currency.use(shown);
+                } else {
+                    actual = city.getLastInvestment(key);
+                }
+                String expected = hold.word().apply(factor);
+                assertTrue(key + stage + " keeps \"" + expected + "\" (got \"" + actual + "\")", expected.equals(actual));
+                if (factor == 100 && Sectors.FORESTRY.equals(key)) {
+                    double cost = displayedNumber(actual, " a month on ([0-9,]+\\.[0-9]{2}) kr, which ");
+                    double expectedCost = hold.originalCost() * 1000 / factor;
+                    assertTrue("fixture: the reformed Logging Camp cost is in the cents range",
+                            expectedCost >= 1 && expectedCost < Formats.CENTS_UNTIL);
+                    close("the build card shows the Logging Camp cost to the cent" + stage + ": " + actual,
+                            cost, expectedCost, Formats.HALF_A_CENT + Math.ulp(expectedCost));
+                }
+            }
+        } finally {
+            Currency.use(shown);
+        }
+    }
+
+    /** No rendered local amounts or MoneyText.Writer tokens belong in the saved JSON. */
+    private static void checkSavedWords(Path file) throws IOException {
+        String json = Files.readString(file);
+        Matcher literals = Pattern.compile("[0-9][kMBTQ]? kr(?![a-z])|[\\uE000\\uE001]|\\\\u[eE]00[01]").matcher(json);
+        boolean found = literals.find();
+        String context = found ? " near " + json.substring(Math.max(0, literals.start() - 80),
+                Math.min(json.length(), literals.end() + 40)) : "";
+        assertTrue("slot 10 has no formatted Krona amounts or unfinished money tokens" + context, !found);
     }
 }

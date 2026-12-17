@@ -328,7 +328,10 @@ public class MoneyReformCheck {
         } finally {
             System.setOut(was);
         }
-        g.getDebtManager().setAdvances(1000);
+        g.getCentralBank().advanceToTreasury(1000);
+        g.publishDebtMarket();
+        close("fixture: the treasury owes 1,000 in advances and the market reads it",
+                g.getDebtManager().getAdvances(), 1000, 0);
         g.restoreConstructionShedding(g.getMonth(), 500);
         double minimum = g.minimumIssueSize(), burial = g.burialThreshold();
         assertTrue("fixture: the floor under the smallest issue binds in the founded city", minimum == Game.MINIMUM_ISSUE_FLOOR);
@@ -2139,6 +2142,7 @@ public class MoneyReformCheck {
             Game.buyOutAndDemolish(int,BuildingsTemplate,long)boolean Game.callLine(Debt,int)double
             Game.defaultOnForeignDebt(int,java.lang.String)double Game.demolish(int,BuildingsTemplate,long)boolean
             Game.demolishShell(int,int)boolean Game.fitForCity(int,BuildingsTemplate,java.lang.String)java.lang.String
+            Game.fitForCityWords(int,BuildingsTemplate,java.lang.String)MoneyText
             Game.fundBuyBond(int,int,MoneyDraft,double)boolean Game.fundBuyPackages(LoanPackage.Kind,MoneyDraft)boolean
             Game.fundBuyShares(int,int,MoneyDraft,double)boolean Game.fundCancelOrder(int,int)boolean
             Game.fundCancelPackages(int,LoanPackage.Kind)boolean Game.fundDrawOut(MoneyDraft)double Game.fundPayIn(MoneyDraft)double
@@ -2156,7 +2160,8 @@ public class MoneyReformCheck {
             Game.moneyRefused()void
             = read: a figure, a list or a part of the model, returned: nothing moves
             Bank.adequateCapitalMonths()int Bank.bindingMinimum()double Bank.bindingRatio()double Bank.bindingTarget()double
-            Bank.bindingTop()double Bank.branchHoldReason(double)java.lang.String Bank.branchOpenReason(double)java.lang.String
+            Bank.bindingTop()double Bank.branchHoldReason(double)java.lang.String Bank.branchHoldText(double)MoneyText
+            Bank.branchOpenReason(double)java.lang.String Bank.branchOpenText(double)MoneyText
             Bank.businessLoanToAssets()double Bank.buybacksOverYear()double Bank.capacity()double Bank.capitalBound()boolean
             Bank.capitalCharge(double,int,double)double Bank.capitalLimit()double Bank.capitalMinimum()double
             Bank.capitalPerDollar(double,java.lang.String)double Bank.capitalRatio()double Bank.capitalTarget()double
@@ -2276,7 +2281,8 @@ public class MoneyReformCheck {
             Game.fundTransferFromIdleDue()double Game.fundValue()double Game.fundWarrantsValue()double
             Game.fundingLot(java.lang.String)double Game.getAlerts()Alerts Game.getArrearsByLine()java.util.Map
             Game.getArrearsPaidLifetime()double Game.getArrearsPaidTo(java.lang.String)double Game.getArrearsRefusedLifetime()double
-            Game.getArrearsTotal()double Game.getAutoBuilder()AutoBuilder Game.getBank()Bank Game.getBankBranchesStanding()long
+            Game.getArrearsTotal()double Game.getAutoBuilder()AutoBuilder Game.getAutoSalesThisMonth()java.util.List
+            Game.getBank()Bank Game.getBankBranchesStanding()long
             Game.getBitumenCost()double Game.getBitumenTonnes()double Game.getBondMarket()BondMarket Game.getBranchesClosed()long
             Game.getBridgePicture()java.util.List Game.getBridges()Bridges Game.getBuildLog()BuildLog Game.getBuildQuantity()long
             Game.getBuildingManager()BuildingManager Game.getBuildingName()java.lang.String Game.getBuildingOutput()int
@@ -2315,6 +2321,7 @@ public class MoneyReformCheck {
             Game.getLandBoughtUsd(int)double Game.getLandManager()LandManager Game.getLandSellers()LandSellers
             Game.getLandmassPicture()Landmasses.Picture Game.getLastHandRefusal()java.lang.String
             Game.getLastHouseholdsAudit()MoneyAudit.Households Game.getLastInvestment(java.lang.String)java.lang.String
+            Game.getLastInvestmentForTrace(java.lang.String)java.lang.String
             Game.getLastLandReceipt()java.lang.String Game.getLastMoneyAudit()MoneyAudit.Result Game.getLastOrphanDeaths()double
             Game.getLastParkingCommonReceived()double Game.getLastResolution()TreasuryFund.Resolution
             Game.getLastSaveResult()GameFiles.Result Game.getLastUnhousedDeaths()double Game.getLicenceFee(int)double
@@ -2332,6 +2339,7 @@ public class MoneyReformCheck {
             Game.getRescueMode()TreasuryFund.RescueMode Game.getResearch()Research Game.getResearchFill()double[]
             Game.getReserve()StrategicReserve Game.getRoadRatio()double Game.getRollover()Rollover Game.getRolloverCap()Auction.Cap
             Game.getRolloverMode()Rollover.Mode Game.getRolloverShortNotes()java.util.List Game.getRolloverTailNotes()java.util.List
+            Game.rolloverShortWords()java.util.List Game.rolloverTailWords()java.util.List
             Game.getRowFeesSettled(int)double Game.getSalvageThisMonth()java.util.List Game.getSalvageThisMonth(java.lang.String)double
             Game.getSalvageUsedThisMonth()double Game.getSectorBooks()SectorBooks Game.getSectorDeposits()double
             Game.getSectorInvestor(java.lang.String)Investor Game.getSectors()Sectors Game.getServicesManager()ServicesManager
@@ -2341,6 +2349,7 @@ public class MoneyReformCheck {
             Game.getSubsidyPaid(java.lang.String)double Game.getTotalBuildingCost()double Game.getTotalSubsidyPaid()double
             Game.getTradeByGood()Sectors.TradeByGood Game.getTradeFeed()TradeLanes.Feed Game.getTreasuryCashSurplus()double
             Game.getTreasuryChange()double Game.getTreasuryClosing()double Game.getTreasuryJournal()java.util.List
+            Game.getTreasuryNotCash()double
             Game.getTreasuryOpening()double Game.getTreasuryRaised()double Game.getTreasuryRepaid()double Game.getTreasuryResidual()double
             Game.getTreasurySurplus()double Game.getTreasuryUnexplained()double Game.getUnemployment()Unemployment
             Game.getUnskilledWage()double Game.getUsedCarSpend()double Game.getUsedCarsOffered()double Game.getUsedCarsTraded()double
@@ -2432,6 +2441,7 @@ public class MoneyReformCheck {
             Game.buildRunStop(java.util.Map)Game.BuildResult Game.buybackOfferable(Debt)double Game.callCost(Debt)double
             Game.callGain(Debt)double Game.callSaving(Debt)double Game.callSpread(DebtQuote)double
             Game.cancelRefundNow(java.lang.String)double[] Game.financingWords(BusinessDebtManager.Plan)java.lang.String
+            Game.doorPriceOf(BuildingsTemplate,long)double
             Game.grantPerStudentUnder(TaxPolicy.GrantBasis,double)double Game.honestLine(Debt,Buyback.Result)Buyback.HonestLine
             Game.interestTest(java.lang.String,BuildingsTemplate,long,double,double)Game.InterestTest Game.landCashGap(java.util.List)double
             Game.landTopUpCovers(java.util.List)boolean
@@ -2440,12 +2450,16 @@ public class MoneyReformCheck {
             Game.quoteBuildOn(BuildingsTemplate,long,int)Game.BuildQuote Game.quoteBuyOut(BuildingsTemplate,long)Game.BuyOutQuote
             Game.quoteBuyback(Debt,double,double)Buyback.Result Game.quoteBuybackAtRest(Debt,double,double)Buyback.Result
             Game.quoteDemolition(BuildingsTemplate,long)Game.DemolitionQuote Game.quoteForeign(java.lang.String,double,int,double)DebtQuote
+            Game.quoteFitting(Equipment)double Game.quoteFloatingNote(double,int,double,Auction.Cap)DebtQuote
             Game.quoteForeignForCash(java.lang.String,double,int,double)DebtQuote Game.quoteLongBondForCash(double,int,double)DebtQuote
+            Game.quoteLinkedBond(double,int,double,Auction.Cap)DebtQuote Game.quoteLongBond(double,int,double,Auction.Cap)DebtQuote
             Game.quoteLongBondForCash(double,int,double,Auction.Cap)DebtQuote Game.quotePave(long)Game.BuildQuote
+            Game.quoteMediumBond(double,int,double,Auction.Cap)DebtQuote
             Game.quoteRestart(ConstructionControl.Shell)Game.BuildQuote
             Game.quoteShellDemolition(ConstructionControl.Shell)Game.DemolitionQuote Game.quoteTBill(double,int,double)DebtQuote
             Game.quoteTBill(double,int,double,Auction.Cap)DebtQuote Game.rushPreview(java.lang.String)double[]
-            Game.studentGrantBillUnder(TaxPolicy.GrantBasis,double)double Game.vaultFloorWouldBuy()double Game.worthCalling(Debt)boolean
+            Game.studentGrantBill()double Game.studentGrantBillUnder(TaxPolicy.GrantBasis,double)double
+            Game.vaultFloorWouldBuy()double Game.worthCalling(Debt)boolean
             GapFunding.defaultTerm(GapFunding.Way)int GapFunding.moreAsk(Game,double,int,Auction.Cap)Borrowing.Ask
             GapFunding.name(GapFunding.Way,int)java.lang.String GapFunding.overdraft(Game,double)GapFunding.Quote
             GapFunding.paper(Game,GapFunding.Way,double,int,Auction.Cap)GapFunding.Quote GapFunding.terms(GapFunding.Way)int[] GapFunding.termsInMonths(GapFunding.Way)int[]
@@ -2503,8 +2517,10 @@ public class MoneyReformCheck {
             Game.LenderTest.cash()double Game.LenderTest.coverage()double Game.LenderTest.decision()Mortgage.Decision
             Game.LenderTest.down()double Game.LenderTest.insured()double Game.LenderTest.loan()double Game.LenderTest.maxLoanToCost()double
             Game.LenderTest.noi()double Game.LenderTest.passes()boolean Game.LenderTest.payment()double Game.LenderTest.shortOfDown()boolean
+            Game.Salvage.<init>(java.lang.String,java.lang.String,long,double,double,double,double,boolean)void
             Game.LenderTest.tested()double Game.MapDraft.drawn()boolean Game.MapDraft.game()Game Game.Salvage.building()java.lang.String
-            Game.Salvage.buildings()long Game.Salvage.distress()boolean Game.Salvage.paid()double Game.Salvage.seller()java.lang.String
+            Game.Salvage.buildings()long Game.Salvage.distress()boolean Game.Salvage.paid()double Game.Salvage.price()double
+            Game.Salvage.seller()java.lang.String
             Game.Salvage.units()double Game.Salvage.unitsBought()double Game.SiteLeft.months()double
             Game.SiteLeft.progress()Game.SiteProgress GapFunding.Quote.covers()boolean GapFunding.Quote.gap()double
             GapFunding.Quote.monthly()double GapFunding.Quote.paper()DebtQuote GapFunding.Quote.pressedIn(int)GapFunding.Quote
@@ -2546,21 +2562,22 @@ public class MoneyReformCheck {
             Bank.Preferred.copy()Bank.Preferred : DataSave
             Exchange.State.copy()Exchange.State : DataSave
             Game.<init>()void : ui/UserInterface
-            Game.<init>(GameFiles)void : CpiCoverageFinding CpiReferenceFinding KeptPaperFixture LongPlaytest ReplayCity ShadowBasket ui/PagePictures ui/UiProbe
-            Game.<init>(GameFiles,Founding)void : LongPlaytest
+            Game.<init>(GameFiles)void : CpiCoverageFinding CpiReferenceFinding KeptPaperFixture LongPlaytest ReformFields ReformFlowTwin ReformPanelTwin ReformPayments ReformTwin ReplayCity ShadowBasket ui/PagePictures ui/UiProbe
+            Game.<init>(GameFiles,Founding)void : LongPlaytest ReformDials
             Game.autosave(java.lang.String)void : ui/UiProbe
             Game.autosaveStatus()java.lang.String : ui/UserInterface
             Game.awaitSaves()void : CpiCoverageFinding HistoryInstallFailure LongPlaytest ui/ReplayMoveProbe ui/UiProbe ui/UserInterface
             Game.keepReplayMap()Game.ReplayMap : ReplayCity
             Game.licenceFeesForSave()java.util.Map : RecipeChanges
             Game.loadGame(int)void : LongPlaytest ui/PagePictures
-            Game.loadGameSave(int)void : CpiCoverageFinding KeptPaperFixture LongPlaytest ReplayCity ui/UiProbe ui/UserInterface
+            Game.loadGameSave(int)void : CpiCoverageFinding KeptPaperFixture LongPlaytest ReformFields ReformPayments ReplayCity ui/UiProbe ui/UserInterface
             Game.markReplayCopy()void : ReplayCity
-            Game.newGame()void : CpiCoverageFinding
+            Game.newGame()void : CpiCoverageFinding ReformFlowTwin ReformPanelTwin ReformPayments ReformTwin
             Game.newGame(Founding)void : CpiReferenceFinding ui/UserInterface
             Game.prepareSaveForChecks(int,java.lang.String)SaveWriter.Job : KeptPaperFixture
             Game.recordingFolder()java.nio.file.Path : ui/InputRecorder ui/LaunchNoteBench ui/MapBench ui/ReplayMode ui/ReplayMoveProbe
-            Game.reformCurrencyForTest(double)boolean : CpiCoverageFinding
+            Game.reformCurrency(double)boolean : ReformDials
+            Game.reformCurrencyForTest(double)boolean : CpiCoverageFinding ReformDials
             Game.replayHistory(HistorySave,int)void : ReplayCity
             Game.replayHistory(HistorySave,int,java.lang.String)void : ReplayCity
             Game.replayMap(Game.ReplayMap)boolean : ReplayCity
@@ -2568,15 +2585,15 @@ public class MoneyReformCheck {
             Game.replayWriteAuthority(java.nio.file.Path)void : ReplayCity
             Game.restoreLicenceFees(java.util.Map)void : LicenceFees RecipeChanges
             Game.resumeGame()void : ui/UserInterface
-            Game.run()void : LongPlaytest ShadowBasket
+            Game.run()void : LongPlaytest ReformDials ShadowBasket
             Game.saveForClose()void : ui/UserInterface
             Game.saveForQuit()void : HistoryInstallFailure ui/UserInterface
-            Game.saveGame(int)GameFiles.Result : LongPlaytest
+            Game.saveGame(int)GameFiles.Result : LongPlaytest ReformFields ReformPayments
             Game.saveGame(int,java.lang.String)GameFiles.Result : CpiCoverageFinding HistoryInstallFailure LongPlaytest ui/KeptBench ui/UiProbe
             Game.saveInBackground(int,java.lang.String,java.util.function.Consumer)void : ui/UserInterface
             Game.setSavePicture(Game.SavePicture)void : ui/UserInterface
-            Game.simulateMonths(int)int : CpiCoverageFinding CpiReferenceFinding LongPlaytest ShadowBasket ui/BorrowBench ui/UserInterface
-            Game.toggleNextMonth()void : LongPlaytest ui/BooksBench ui/ConstructionBench ui/FirstHourBench ui/FrameBench ui/MapWaitBench ui/MoneyBench ui/OpeningBench ui/PagePictures ui/PolicyBench ui/SteadyBench ui/UiProbe ui/UserInterface
+            Game.simulateMonths(int)int : CpiCoverageFinding CpiReferenceFinding LongPlaytest ReformDials ReformFields ShadowBasket ui/BorrowBench ui/UserInterface
+            Game.toggleNextMonth()void : LongPlaytest ReformPayments ReformTwin ui/BooksBench ui/ConstructionBench ui/FirstHourBench ui/FrameBench ui/MapWaitBench ui/MoneyBench ui/OpeningBench ui/PagePictures ui/PolicyBench ui/SteadyBench ui/UiProbe ui/UserInterface
             Game.toggleQuit()void : ui/UserInterface
             Game.writeBooks()GameFiles.Result[][] : ui/HistoryScreen
             TreasuryFund.State.copy()TreasuryFund.State : DataSave
@@ -2586,18 +2603,27 @@ public class MoneyReformCheck {
             Bank.bondsWrittenDown(double)void : BondMarket
             Bank.bookLoanFees(double)void : Motoring
             Bank.buyBond(double,double)void : BondMarket
+            Bank.closeMonth()void : ReformPanelTwin
             Bank.lendHomeMortgage(double,boolean)void : HomeMarket
             Bank.lendToHouseholds(double)void : Motoring
             Bank.passToHolders(double,double,double,double)void : LoanPackage
+            Bank.payDividend(double)void : ReformPanelTwin
+            Bank.payOwners(double)double : ReformPanelTwin
+            Bank.payRunning(double,double)void : ReformPanelTwin
             Bank.receiveHotMoney(double)void : KeptPaperFixture
             Bank.receiveInsuranceClaim(double)void : HomeMarket KeptPaperFixture
             Bank.redeemBond(double,double)void : BondMarket
+            Bank.refresh(double,double,double,double,double,double)void : ReformPanelTwin
             Bank.returnHotMoney(double)void : KeptPaperFixture
-            Bank.sellBond(double,double)void : BondMarket
+            Bank.sellBond(double,double)void : BondMarket ReformPanelTwin
             Bank.sellPackage(LoanPackage.Kind,double,double)void : LoanPackage
+            Bank.sellPaperToCentralBank(double,double,double)double : ReformPanelTwin
+            Bank.setBondBook(double,double,double)void : ReformPanelTwin
             Bank.setDepositRate(double)void : ui/KeptBench
             Bank.setForeignDeposits(double)void : KeptPaperFixture
             Bank.setNewBranchExtra(java.util.function.DoubleSupplier)void : BusinessInvestment
+            Bank.setSectorLoans(double[],double[])void : ReformPanelTwin
+            Bank.takeAccountFees(double)void : ReformPanelTwin
             Bank.takeHomeMortgage(double,double)void : HomeMarket
             Bank.takeUnderwriting(double)void : BondMarket
             Bank.writeOffHomeMortgages(double)void : HomeMarket
@@ -2608,25 +2634,31 @@ public class MoneyReformCheck {
             Game.advanceDemographics()void : SimulationEngine
             Game.allowProceeds(double)void : AutoBuilder
             Game.blocker(BuildingsTemplate,long,int)Game.BuildResult : AutoBuilder
-            Game.buildFor(Investor,BuildingsTemplate,long)boolean : sectors/Forestry
-            Game.buildStack(BuildingsTemplate,long,boolean)Game.BuildResult : AutoBuilder CpiReferenceFinding LongPlaytest
+            Game.buildFor(Investor,BuildingsTemplate,long)boolean : ReformPayments sectors/Forestry
+            Game.buildStack(BuildingsTemplate,long,boolean)Game.BuildResult : AutoBuilder CpiReferenceFinding LongPlaytest ReformDials ReformFields ReformPayments
             Game.buildStack(BuildingsTemplate,long,boolean,int)Game.BuildResult : AutoBuilder
-            Game.buyBack(Debt,double,double)Buyback.Result : LongPlaytest
+            Game.buyBack(Debt,double,double)Buyback.Result : LongPlaytest ReformPayments
             Game.buyForeignCurrency(double)double : LongPlaytest
             Game.buyLandParcel(int)boolean : AutoBuilder LongPlaytest
             Game.buyLandParcels(java.util.List)int : ui/KeptBench
             Game.capitaliseBankForTest(double)double : KeptBondMarket KeptPaperFixture
             Game.drawSiteMaterials(double)void : SimulationEngine
+            Game.fitForCityWords(BuildingsTemplate,java.lang.String)MoneyText : ReformPayments
             Game.fitWhatFinished(java.util.List)void : SimulationEngine
             Game.foreignCrewsOffer()Game.ForeignOffer : SimulationEngine
             Game.fundPayIn(double)double : LongPlaytest
             Game.fundSellShares(int,double,double)void : LongPlaytest
+            Game.handleFloatingNoteLogic(double,int,double,Auction.Cap)java.lang.String : ReformTwin
             Game.handleForeignLogic(java.lang.String,double,int,double,boolean)java.lang.String : LongPlaytest
+            Game.handleLinkedBondLogic(double,int,double,Auction.Cap)java.lang.String : ReformTwin
             Game.handleLongBondForCash(double,int,double)java.lang.String : LongPlaytest
             Game.handleLongBondForCash(double,int,double,Auction.Cap)java.lang.String : AutoBuilder
             Game.handleLongBondLogic(double,int,double)java.lang.String : LongPlaytest
+            Game.handleLongBondLogic(double,int,double,Auction.Cap)java.lang.String : ReformPayments ReformTwin
             Game.handleMediumBondLogic(double,int,double)java.lang.String : LongPlaytest
+            Game.handleMediumBondLogic(double,int,double,Auction.Cap)java.lang.String : ReformTwin
             Game.handleTBillLogic(double,int,double)java.lang.String : LongPlaytest
+            Game.handleTBillLogic(double,int,double,Auction.Cap)java.lang.String : ReformTwin
             Game.homesDestroyed(BuildingsTemplate,long)long : LongPlaytest
             Game.investorsHandAbroad()void : SimulationEngine
             Game.marginalHousingCost()double : SimulationEngine
@@ -2639,6 +2671,8 @@ public class MoneyReformCheck {
             Game.payForeignInterest(double,java.lang.String)void : Debt
             Game.payHomeClaims(double)double : HomeMarket
             Game.priceTheDebtMarket()void : BuildAdvice
+            Game.publishDebtMarket()void : MoneyReformCheck ReformFields
+            Game.publishDebtMarketBetweenPresses()void : SimulationEngine
             Game.purchaseBudget(Sector)double : Markets
             Game.readPurchaseBudget(Sector)double : Markets
             Game.receiveHomeMarketCash(java.lang.String,double)void : HomeMarket
@@ -2648,8 +2682,9 @@ public class MoneyReformCheck {
             Game.repriceLabour()void : SimulationEngine
             Game.repurchaseDebt(Debt)double : LongPlaytest
             Game.resolveBank()double : LongPlaytest
+            Game.restoreTreasuryMonth(double[])void : ReformFields
             Game.setAutoSubsidised(java.lang.String,boolean)void : LongPlaytest
-            Game.setCashForTest(double)void : CpiReferenceFinding KeptPaperFixture LongPlaytest
+            Game.setCashForTest(double)void : CpiReferenceFinding KeptPaperFixture LongPlaytest ReformDials ReformFields ReformFlowTwin ReformPayments ReformTwin
             Game.settleConstructionControl(ConstructionControl.Events)void : SimulationEngine
             Game.settleCrewsOnSites()void : SimulationEngine
             Game.settleForeignCrews(Game.ForeignOffer,double)void : SimulationEngine

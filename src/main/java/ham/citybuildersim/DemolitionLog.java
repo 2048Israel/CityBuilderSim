@@ -112,6 +112,12 @@ public class DemolitionLog {
         return copy;
     }
 
+    /** Express the retained payments in the city's new unit. */
+    public void redenominate(double scale) {
+        entries.replaceAll(e -> e.proceeds == 0 ? e
+                : new Entry(e.building, e.quantity, e.sector, e.month, e.proceeds * scale));
+    }
+
     /**
      * Puts a saved log back, in the order it was written.
      *

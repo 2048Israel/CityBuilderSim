@@ -1,4 +1,4 @@
-# MortgageCheck.java - 1,356 lines · 30 methods · 5 constants · harnesses
+# MortgageCheck.java - 1,358 lines · 30 methods · 5 constants · harnesses
 
 `ham/citybuildersim/MortgageCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 > the played town happened to do. Each is set, not waited for:
 > ... (13 more lines in the source)
 
-**Uses:** [Mortgage](Mortgage.md) (96), [Bank](Bank.md) (63), [BusinessDebtManager](BusinessDebtManager.md) (38), [Game](Game.md) (24), [MoneyAudit](MoneyAudit.md) (9), [LongPlaytest](LongPlaytest.md) (7), [Equity](Equity.md) (7), [GameFiles](GameFiles.md) (6), [EconomyManager](EconomyManager.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (4), [BusinessDebt](BusinessDebt.md) (3), [BusinessInvestment](BusinessInvestment.md) (3), [Sectors](Sectors.md) (2), [BusinessLoan](BusinessLoan.md) (2), [DebtManager](DebtManager.md) (2), [Founding](Founding.md) (1), [TempDirs](TempDirs.md) (1), [Formats](Formats.md) (1), [RealEstate](RealEstate.md) (1), [NationalAccounts](NationalAccounts.md) (1), [BondMarket](BondMarket.md) (1), [Ladder](Ladder.md) (1), [BankRules](BankRules.md) (1), [TaxPolicy](TaxPolicy.md) (1), [DemolitionLog](DemolitionLog.md) (1), [SectorBooks](SectorBooks.md) (1), [HouseholdBalance](HouseholdBalance.md) (1)
+**Uses:** [Mortgage](Mortgage.md) (96), [Bank](Bank.md) (63), [BusinessDebtManager](BusinessDebtManager.md) (38), [Game](Game.md) (24), [MoneyAudit](MoneyAudit.md) (9), [LongPlaytest](LongPlaytest.md) (7), [Equity](Equity.md) (7), [GameFiles](GameFiles.md) (6), [EconomyManager](EconomyManager.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (4), [Formats](Formats.md) (3), [BusinessDebt](BusinessDebt.md) (3), [BusinessInvestment](BusinessInvestment.md) (3), [Sectors](Sectors.md) (2), [BusinessLoan](BusinessLoan.md) (2), [DebtManager](DebtManager.md) (2), [Founding](Founding.md) (1), [TempDirs](TempDirs.md) (1), [RealEstate](RealEstate.md) (1), [NationalAccounts](NationalAccounts.md) (1), [BondMarket](BondMarket.md) (1), [Ladder](Ladder.md) (1), [BankRules](BankRules.md) (1), [TaxPolicy](TaxPolicy.md) (1), [DemolitionLog](DemolitionLog.md) (1), [SectorBooks](SectorBooks.md) (1), [HouseholdBalance](HouseholdBalance.md) (1)
 
 **Used by (1):** [BuildersFirstCheck](BuildersFirstCheck.md)
 
@@ -75,15 +75,15 @@
 | 218 | 1. THE ANNUITY |
 | 283 | 2. ORIGINATION |
 | 364 | 3. THE DOWN PAYMENT |
-| 422 | 4. THE LENDER'S TEST |
-| 464 | 5. FIXED FOR THE TERM |
-| 537 | 6. INSURANCE |
-| 639 | 7. THE BANK |
-| 767 | 8. SAVE AND LOAD |
-| 884 | 9. WHERE THE OLD RULE SAID NO |
-| 996 | 10. THE LEVERAGE RATIO (round 2) |
-| 1089 | 11. A BRANCH THAT DOES NOT PAY IS CLOSED (round 2; 0.7.19) |
-| 1214 | 12. PAYOUTS AFTER PRINCIPAL (round 2) |
+| 424 | 4. THE LENDER'S TEST |
+| 466 | 5. FIXED FOR THE TERM |
+| 539 | 6. INSURANCE |
+| 641 | 7. THE BANK |
+| 769 | 8. SAVE AND LOAD |
+| 886 | 9. WHERE THE OLD RULE SAID NO |
+| 998 | 10. THE LEVERAGE RATIO (round 2) |
+| 1091 | 11. A BRANCH THAT DOES NOT PAY IS CLOSED (round 2; 0.7.19) |
+| 1216 | 12. PAYOUTS AFTER PRINCIPAL (round 2) |
 
 ## Constants
 
@@ -91,9 +91,9 @@
 |---:|---|---|---|
 | 129 | `MortgageCheck.RE` | `Sectors.REAL_ESTATE` |  |
 | 130 | `MortgageCheck.FEE` | `Bank.LOAN_FEE` |  |
-| 1217 | `MortgageCheck.PAYOUT_FIXTURE_RATE` | `.005` | The insured rate section 12's by-hand mortgages are written at: low enough that a mortgage's interest leaves the landlords' income standing while its principal can still pass it. |
-| 1220 | `MortgageCheck.HOMES_STANDING` | `50` | The homes section 12 stands for the landlords to let (buildStack, noConstruction): enough that the month's rent is more than its costs once their tenants have moved in. |
-| 1229 | `MortgageCheck.START_UP_MONTHS` | `6` | The most months section 12 plays for those homes to earn, the first month of a founded town being its start-up: a fixture bound, and the fixture fails past it. |
+| 1219 | `MortgageCheck.PAYOUT_FIXTURE_RATE` | `.005` | The insured rate section 12's by-hand mortgages are written at: low enough that a mortgage's interest leaves the landlords' income standing while its principal can still pass it. |
+| 1222 | `MortgageCheck.HOMES_STANDING` | `50` | The homes section 12 stands for the landlords to let (buildStack, noConstruction): enough that the month's rent is more than its costs once their tenants have moved in. |
+| 1231 | `MortgageCheck.START_UP_MONTHS` | `6` | The most months section 12 plays for those homes to earn, the first month of a founded town being its start-up: a fixture bound, and the fixture fails past it. |
 
 ## Fields (state)
 
@@ -102,14 +102,14 @@
 | 94 | `static int fails` |  |
 | 95 | `static PrintStream out` |  |
 | 96 | `static PrintStream quiet` |  |
-| 1233 | `double income, principal, paid, shortfall, till` |  |
-| 1235 | `double rentUnpaid` | The rent the month's settlement found no savings paid, which the next strike takes back off the landlords (Game.routeUnpaid(), HL2). |
+| 1235 | `double income, principal, paid, shortfall, till` |  |
+| 1237 | `double rentUnpaid` | The rent the month's settlement found no savings paid, which the next strike takes back off the landlords (Game.routeUnpaid(), HL2). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 92 | 1265 | **type** `public class MortgageCheck` | The landlords' insured mortgages (0.7.11): the instrument, the lender's tests, the city's insurance and the bank's book. |
+| 92 | 1267 | **type** `public class MortgageCheck` | The landlords' insured mortgages (0.7.11): the instrument, the lender's tests, the city's insurance and the bank's book. |
 | 98 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 103 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 109 | 6 | `static void same(String label, String actual, String expected)` |  |
@@ -134,71 +134,71 @@
 |---:|---:|---|---|
 | 285 | 78 | `static void origination(Path root) throws Exception` |  |
 
-### 3. THE DOWN PAYMENT (lines 364-421)
+### 3. THE DOWN PAYMENT (lines 364-423)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 366 | 55 | `static void downPayment(Path root)` |  |
+| 366 | 57 | `static void downPayment(Path root)` |  |
 
-### 4. THE LENDER'S TEST (lines 422-463)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 424 | 39 | `static void lendersTest()` |  |
-
-### 5. FIXED FOR THE TERM (lines 464-536)
+### 4. THE LENDER'S TEST (lines 424-465)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 466 | 70 | `static void fixedForTheTerm(Path root)` |  |
+| 426 | 39 | `static void lendersTest()` |  |
 
-### 6. INSURANCE (lines 537-638)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 539 | 99 | `static void insurance(Path root)` |  |
-
-### 7. THE BANK (lines 639-766)
+### 5. FIXED FOR THE TERM (lines 466-538)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 641 | 125 | `static void theBank(Path root)` |  |
+| 468 | 70 | `static void fixedForTheTerm(Path root)` |  |
 
-### 8. SAVE AND LOAD (lines 767-883)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 769 | 105 | `static void saveAndLoad(Path root) throws Exception` |  |
-| 876 | 7 | `static String describe(BusinessDebt loan)` | A loan's fields, to the bit, as one string. |
-
-### 9. WHERE THE OLD RULE SAID NO (lines 884-995)
+### 6. INSURANCE (lines 539-640)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 886 | 109 | `static void whereTheOldRuleSaidNo(Path root)` |  |
+| 541 | 99 | `static void insurance(Path root)` |  |
 
-### 10. THE LEVERAGE RATIO (round 2) (lines 996-1088)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1003 | 9 | `static Bank mortgageBank(double equity)` | A bank by hand whose business book is $1M, $900k of it insured mortgages, and whose equity is `equity`: net borrowed, so the book is everything on its sheet and the exposure is the book. |
-| 1013 | 75 | `static void leverageRatio()` |  |
-
-### 11. A BRANCH THAT DOES NOT PAY IS CLOSED (round 2; 0.7.19) (lines 1089-1213)
+### 7. THE BANK (lines 641-768)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1107 | 6 | `static void closeAMonth(Bank b, double interest, double payroll)` | One closed month of a hand-built bank: this interest, these costs. |
-| 1114 | 99 | `static void branchesClose(Path root)` |  |
+| 643 | 125 | `static void theBank(Path root)` |  |
 
-### 12. PAYOUTS AFTER PRINCIPAL (round 2) (lines 1214-1356)
+### 8. SAVE AND LOAD (lines 769-885)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1223 | 4 | `static void standLandlords(Game g)` | HOMES_STANDING homes stand for the landlords to own (in a town whose works stand: the founding town builds none at once), and they are held from ordering: what a by-hand fixture owes against, and what keeps nothing bu... |
-| 1232 | 5 | **type** `static final class LandlordMonth` | One month of the landlords' books as the dividend step reads them: what it earned and repaid, what it paid its owners, what the desk lent it, and the till as the dividend found it. |
-| 1239 | 14 | `static LandlordMonth playLandlordMonth(Game g)` | One month played, the till read where the dividend step finds it (the settle probe, after the month's investment and before the owners are paid): nothing in the month moves. |
-| 1255 | 3 | `static double rolled(LandlordMonth books, LandlordMonth paying)` | What the shortfall desk rolled of a month's principal, in the month that pays on it (Game.dividendDue(): never more than what fell due). |
-| 1265 | 13 | `static Mortgage borrowByHand(Game g, double firstMonthPrincipal)` | A mortgage written by hand on the landlords whose first month repays `firstMonthPrincipal` of principal: the annuity less its interest at PAYOUT_FIXTURE_RATE, per dollar of shortfall, from a bare lender's own mortgage... |
-| 1279 | 77 | `static void payoutsAfterPrincipal(Path root)` |  |
+| 771 | 105 | `static void saveAndLoad(Path root) throws Exception` |  |
+| 878 | 7 | `static String describe(BusinessDebt loan)` | A loan's fields, to the bit, as one string. |
+
+### 9. WHERE THE OLD RULE SAID NO (lines 886-997)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 888 | 109 | `static void whereTheOldRuleSaidNo(Path root)` |  |
+
+### 10. THE LEVERAGE RATIO (round 2) (lines 998-1090)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1005 | 9 | `static Bank mortgageBank(double equity)` | A bank by hand whose business book is $1M, $900k of it insured mortgages, and whose equity is `equity`: net borrowed, so the book is everything on its sheet and the exposure is the book. |
+| 1015 | 75 | `static void leverageRatio()` |  |
+
+### 11. A BRANCH THAT DOES NOT PAY IS CLOSED (round 2; 0.7.19) (lines 1091-1215)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1109 | 6 | `static void closeAMonth(Bank b, double interest, double payroll)` | One closed month of a hand-built bank: this interest, these costs. |
+| 1116 | 99 | `static void branchesClose(Path root)` |  |
+
+### 12. PAYOUTS AFTER PRINCIPAL (round 2) (lines 1216-1358)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1225 | 4 | `static void standLandlords(Game g)` | HOMES_STANDING homes stand for the landlords to own (in a town whose works stand: the founding town builds none at once), and they are held from ordering: what a by-hand fixture owes against, and what keeps nothing bu... |
+| 1234 | 5 | **type** `static final class LandlordMonth` | One month of the landlords' books as the dividend step reads them: what it earned and repaid, what it paid its owners, what the desk lent it, and the till as the dividend found it. |
+| 1241 | 14 | `static LandlordMonth playLandlordMonth(Game g)` | One month played, the till read where the dividend step finds it (the settle probe, after the month's investment and before the owners are paid): nothing in the month moves. |
+| 1257 | 3 | `static double rolled(LandlordMonth books, LandlordMonth paying)` | What the shortfall desk rolled of a month's principal, in the month that pays on it (Game.dividendDue(): never more than what fell due). |
+| 1267 | 13 | `static Mortgage borrowByHand(Game g, double firstMonthPrincipal)` | A mortgage written by hand on the landlords whose first month repays `firstMonthPrincipal` of principal: the annuity less its interest at PAYOUT_FIXTURE_RATE, per dollar of shortfall, from a bare lender's own mortgage... |
+| 1281 | 77 | `static void payoutsAfterPrincipal(Path root)` |  |
 

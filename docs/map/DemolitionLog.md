@@ -1,4 +1,4 @@
-# DemolitionLog.java - 142 lines · 10 methods · 2 constants · model
+# DemolitionLog.java - 148 lines · 11 methods · 2 constants · model
 
 `ham/citybuildersim/DemolitionLog.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
@@ -21,7 +21,7 @@
 > sector, with what the city paid for a bought building's ground as the
 > proceeds.
 
-**Used by (9):** [BuildLog](BuildLog.md), [BuildingStackCheck](BuildingStackCheck.md), [CalendarCheck](CalendarCheck.md), [ConsoleBench](ConsoleBench.md), [DataSave](DataSave.md), [Game](Game.md), [HouseholdCheck](HouseholdCheck.md), [MortgageCheck](MortgageCheck.md), [UserInterface](UserInterface.md)
+**Used by (10):** [BuildLog](BuildLog.md), [BuildingStackCheck](BuildingStackCheck.md), [CalendarCheck](CalendarCheck.md), [ConsoleBench](ConsoleBench.md), [DataSave](DataSave.md), [Game](Game.md), [HouseholdCheck](HouseholdCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [MortgageCheck](MortgageCheck.md), [UserInterface](UserInterface.md)
 
 ## Constants
 
@@ -45,7 +45,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 27 | 116 | **type** `public class DemolitionLog` | What the city has lost, and when. |
+| 27 | 122 | **type** `public class DemolitionLog` | What the city has lost, and when. |
 | 35 | 35 | **type** `public static class Entry` |  |
 | 45 | 7 | `Entry(String building, long quantity, String sector, int month, double proceeds)` _(in DemolitionLog.Entry)_ |  |
 | 53 | 3 | `public boolean wasPaidFor()` _(in DemolitionLog.Entry)_ |  |
@@ -54,7 +54,8 @@
 | 73 | 13 | `public void record(String building, long quantity, String sector, int month, double proceeds)` |  |
 | 94 | 13 | `public List<Entry> recent(int currentMonth)` | What to show right now: everything within KEEP_MONTHS, newest first. |
 | 109 | 5 | `public List<Entry> all()` | Every entry ever kept, newest first. |
-| 124 | 10 | `public void restore(List<Entry> saved)` | Puts a saved log back, in the order it was written. |
-| 135 | 3 | `public int size()` |  |
-| 139 | 3 | `public void clear()` |  |
+| 116 | 4 | `public void redenominate(double scale)` | Express the retained payments in the city's new unit. |
+| 130 | 10 | `public void restore(List<Entry> saved)` | Puts a saved log back, in the order it was written. |
+| 141 | 3 | `public int size()` |  |
+| 145 | 3 | `public void clear()` |  |
 

@@ -847,7 +847,7 @@ final class FinancesScreen {
                 : null;
 
         // The paper alone; Borrow's strip counts all that is owed, and each line says which (UX15).
-        String owedNote = principal < Money.NOTHING ? "Face value"
+        String owedNote = principal <= 0 ? "Face value"
                 : "Face value · " + (annual > 0 ? String.format("%.0f%% %s", principal / annual * 100, ofAnnualGdp(na))
                 : "No GDP");
 
@@ -1085,7 +1085,7 @@ final class FinancesScreen {
      * What closing a line (or the book) would book, as the screen writes it (CD6, Jerus 2026-10-23: "show green or red,
      * and a % value and dollar value"): the money with its sign, the share of the carrying value with its sign (empty at
      * no money, and under a two-hundredth of a point), and the colour - green for a gain, red for a loss, the body's
-     * ink for a figure that rounds to no money (Pieces.BRIDGE_NOTHING, as pnl() holds it).
+     * ink when there is no gain or loss.
      */
     record Gain(String money, String percent, String tone) {
         /** "+$5.1M · +33.8%", "−$725k · −4.2%", or just "$0". */
@@ -1094,7 +1094,7 @@ final class FinancesScreen {
 
     /** `gain` (carried less worth, thousands) and its `share` of the carrying value (the model's ifClosedNowShare()) written and coloured: see Gain. */
     Gain gainOf(double gain, double share) {
-        boolean nothing = !Double.isFinite(gain) || Math.abs(gain) < BRIDGE_NOTHING;
+        boolean nothing = !Double.isFinite(gain) || gain == 0;
         if (nothing) return new Gain(d(0), "", Palette.TEXT_BODY);
         double p = Math.abs(share) * 100;
         String pct = !Double.isFinite(share) || p < 0.005 ? ""
@@ -1379,14 +1379,6 @@ final class FinancesScreen {
     void hubPage(VBox page, List<CityNeeds.Need> all) {
         // An alert's door to the rescue (open(null, null, RESCUE)) lands on its choices: they stand open, beside the panel or under the chips.
         if (RESCUE.equals(scrollTarget)) standing = STANDING_RESCUE;
-        // The standing orders' choices: docked beside the panel while it is the panel, under the chips laid wide, and none when none is open.
-        // Made first, and laid out last (UX20, F3, on UX22's hub): the rollover's plan prices the debt market on the month's cash
-        // (Game.rolloverPlan()), so the debt service and the doors, read after it, read the market a page built new reads.
-        String open = standing;
-        boolean beside = narrow() && ui.frame != null;
-        if (beside && open != null) ui.frame.dock.show(HUB_DOCK, List.of(() -> standingCard(open, true)));
-        else if (ui.frame != null) ui.frame.dock.hide();
-        VBox standingWide = !beside && open != null ? Kept.scope("standing", () -> standingCard(open, false)) : null;
         // Kept (KP5): each section is a scope of its own, keyed by what it is, so what one makes shifts none of the others' nodes.
         page.getChildren().add(Kept.scope("balance", this::citySheetCard));
         page.getChildren().add(Kept.scope("service", this::serviceBand));
@@ -1395,7 +1387,12 @@ final class FinancesScreen {
         VBox ladder = Kept.scope("ladder", this::ladderCard);
         targets.put(LADDER, ladder);
         page.getChildren().add(ladder);
-        if (standingWide != null) page.getChildren().add(standingWide);
+        // The standing orders dock beside the panel or sit below the ladder on the wide sheet.
+        String open = standing;
+        boolean beside = narrow() && ui.frame != null;
+        if (beside && open != null) ui.frame.dock.show(HUB_DOCK, List.of(() -> standingCard(open, true)));
+        else if (ui.frame != null) ui.frame.dock.hide();
+        if (!beside && open != null) page.getChildren().add(Kept.scope("standing", () -> standingCard(open, false)));
     }
 
     /**
@@ -2014,7 +2011,7 @@ final class FinancesScreen {
         for (int y = 0; y < ladder.years().size(); y++) {
             DebtManager.Rung r = ladder.years().get(y);
             boolean heaviest = y == ladder.heaviest() && r.owed() > 0;
-            boolean say = r.total() >= Money.NOTHING && (y == 0 || heaviest || r.total() >= peak * .25);
+            boolean say = r.total() >= Money.foldAt() && (y == 0 || heaviest || r.total() >= peak * .25);
             boolean wall = heaviest && revenueYear > 0 && r.owed() > revenueYear * CityNeeds.YEAR_WALL;
             String sub = y == 0 && r.fromMonth() >= 0 && CityCalendar.monthOfYear(r.fromMonth()) != 1
                     ? CityCalendar.shortMonthName(r.fromMonth()) + "–" + CityCalendar.shortMonthName(r.toMonth()) : null;
@@ -2074,14 +2071,14 @@ final class FinancesScreen {
         s.append(" · ").append(d(r.owed()));
         boolean first = true;
         for (int k = 0; k < 3; k++) {
-            if (r.byKind()[k] < Money.NOTHING) continue;
+            if (r.byKind()[k] <= 0) continue;
             s.append(first ? ": " : ", ").append(KIND_NAMES[k].toLowerCase()).append(' ').append(d(r.byKind()[k]));
-            if (r.abroadByKind()[k] >= Money.NOTHING) s.append(", foreign ").append(d(r.abroadByKind()[k]));
+            if (r.abroadByKind()[k] > 0) s.append(", foreign ").append(d(r.abroadByKind()[k]));
             first = false;
         }
         if (first) s.append(" · No scheduled payments");
-        if (revenueYear > 0 && r.owed() >= Money.NOTHING) s.append(" · ").append(pc(r.owed() / revenueYear)).append(" of annualised revenue");
-        if (extraName != null && r.proposed() >= Money.NOTHING) s.append(" · ").append(extraName).append(' ').append(d(r.proposed()));
+        if (revenueYear > 0 && r.owed() > 0) s.append(" · ").append(pc(r.owed() / revenueYear)).append(" of annualised revenue");
+        if (extraName != null && r.proposed() > 0) s.append(" · ").append(extraName).append(' ').append(d(r.proposed()));
         return s.toString();
     }
 
@@ -2204,10 +2201,10 @@ final class FinancesScreen {
     String fellDueWords() {
         Game g = ui.game;
         Rollover r = g.getRollover();
-        if (r.getLastMonth() == g.getMonth() - 1 && r.getLastDue() >= Money.NOTHING) {
+        if (r.getLastMonth() == g.getMonth() - 1 && r.getLastDue() > 0) {
             return "Due last month " + d(r.getLastDue()) + "\n" + (r.getLastRaised() > 0 ? "Funds raised" : "No funds raised");
         }
-        if (g.hasTreasuryMonth() && g.getTreasuryRepaid() >= Money.NOTHING) {
+        if (g.hasTreasuryMonth() && g.getTreasuryRepaid() > 0) {
             return "Repaid last month " + d(g.getTreasuryRepaid()) + " ✓";
         }
         return null;
@@ -2416,7 +2413,7 @@ final class FinancesScreen {
         if (r.getLastMonth() < 0) return null;
         return String.format("Last, falling due in %s: %s, %s netted from the surplus, %s.",
                 CityCalendar.format(r.getLastMonth() + 1), d(r.getLastDue()), d(r.getLastNetted()),
-                r.getLastIssued() >= Money.NOTHING ? d(r.getLastIssued()) + " of new paper raised " + d(r.getLastRaised())
+                r.getLastIssued() > 0 ? d(r.getLastIssued()) + " of new paper raised " + d(r.getLastRaised())
                         : "nothing re-borrowed");
     }
 
@@ -2915,22 +2912,22 @@ final class FinancesScreen {
         // The linked bonds' indexation (CD5): an expense beside the interest and not part of it, mostly not cash.
         if (Money.something(na.getInflationUplift())) {
             card.getChildren().add(Kept.scope("uplift", () -> cardLine("Inflation uplift on linked bonds", d(na.getInflationUplift()), null, UPLIFT_INFO)));
-            if (na.getUpliftPaidInCash() >= Money.NOTHING) {
+            if (na.getUpliftPaidInCash() > 0) {
                 card.getChildren().add(Kept.scope("uplift cash", () -> cardLine("...paid in cash at maturity (earlier months' too)", d(na.getUpliftPaidInCash()), Palette.TEXT_LABEL)));
             }
         }
         double repaid = g.hasTreasuryMonth() ? g.getTreasuryRepaid() : 0;
         card.getChildren().add(cardLine("Principal that fell due last month", d(repaid), null));
-        if (r.getLastMonth() == g.getMonth() - 1 && r.getLastDue() >= Money.NOTHING) {
+        if (r.getLastMonth() == g.getMonth() - 1 && r.getLastDue() > 0) {
             card.getChildren().add(Kept.scope("rolled", () -> segmentBar(List.of(
                             seg(r.getLastNetted(), Palette.MONEY, "netted from last year's surplus " + d(r.getLastNetted())),
                             seg(r.getLastRaised(), Palette.MONEY_LIGHT, "re-borrowed as new paper " + d(r.getLastRaised()))),
                     r.getLastDue(), null, 0, 10)));
             card.getChildren().add(Kept.scope("rolled words", () -> line(String.format("%s fell due: %s paid from last year's surplus, %s.",
-                    d(r.getLastDue()), d(r.getLastNetted()), r.getLastRaised() >= Money.NOTHING
+                    d(r.getLastDue()), d(r.getLastNetted()), r.getLastRaised() > 0
                             ? d(r.getLastRaised()) + " re-borrowed (" + d(r.getLastIssued()) + " of new face)"
                             : "none re-borrowed"))));
-        } else if (repaid >= Money.NOTHING) {
+        } else if (repaid > 0) {
             card.getChildren().add(Kept.scope("repaid", () -> line(d(repaid) + " of principal fell due and was repaid; the rollover did not run on it.")));
         } else {
             card.getChildren().add(Kept.scope("none fell", () -> line("No principal fell due last month.")));
@@ -3054,7 +3051,7 @@ final class FinancesScreen {
         // CD9 (CD8-R, 2026-11-08): the booked line, in the budget's own sign and words (UX11): the Government statement books
         // getDebtExchangeGain() as it is, a gain positive, so the chip shows that figure and says whether it is a gain or a loss.
         double booked = ui.game.getEconomyManager().getNationalAccounts().getDebtExchangeGain();
-        if (Math.abs(booked) > .005) {
+        if (Math.abs(booked) > Money.foldAt(.005)) {
             card.getChildren().add(Kept.scope("moved", () -> chip("the currency's move booked " + signedD(booked) + " last month, a "
                     + (booked > 0 ? "gain" : "loss"), booked > 0 ? Palette.GOOD : Palette.BAD)));
         }
@@ -4382,7 +4379,7 @@ final class FinancesScreen {
     /** The ticket's face asked at half of what is on offer, as its "a half" chip asks it: for the pictures (PagePictures), which show a ticket with a part of its line asked. */
     void askHalf(Debt debt) {
         if (closing != debt) prepareClose(debt);
-        setCloseBox(1, boxAmount(ui.game.buybackOfferable(debt) / 2), this::showFinanceMenu);
+        setCloseBox(1, MoneyText.input(ui.game.buybackOfferable(debt) / 2), this::showFinanceMenu);
     }
 
     /** A line named by its term and kind: "10-year bond", "6-month bill", "2-year floating-rate note", "5-year bond in dollars", "5-year bond in euros". */
@@ -4407,11 +4404,11 @@ final class FinancesScreen {
         double gain = q.gainOnCarrying();
         double stopped = hl.couponStopped();
         double again = hl.costAgain();
-        String stops = stopped >= Money.NOTHING ? "It stops " + d(stopped) + " a month of coupon; "
+        String stops = stopped > 0 ? "It stops " + d(stopped) + " a month of coupon; "
                 : "It has no coupon to stop - a bill's interest is the discount wearing off; ";
         return stops + d(q.paid()) + " borrowed again at today's " + termWords(hl.months()) + " rate, "
                 + pct2(hl.rate()) + ", would cost " + d(again) + " a month."
-                + (stopped >= Money.NOTHING && Money.something(again - stopped)
+                + (stopped > 0 && Money.something(again - stopped)
                 ? " So it books " + (gain >= 0 ? "a gain" : "a loss") + " and "
                         + (again > stopped ? "raises" : "lowers") + " the city's interest by "
                         + d(Math.abs(again - stopped)) + " a month." : "");
@@ -4455,8 +4452,8 @@ final class FinancesScreen {
                     + " since the sale)", INDEXED_INFO, true, Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL, termsWide));
             terms.getChildren().add(line("uplift last month " + d(linked.getLastUplift()) + " · repays " + d(linked.owedAtMaturity())
                     + " at today's index"
-                    + (linked.getUpliftDue() >= Money.NOTHING ? " · next month pays the uplift, " + d(linked.getUpliftDue()) + ", with the face" : "")));
-        } else if (coupon < Money.NOTHING) {
+                    + (linked.getUpliftDue() > 0 ? " · next month pays the uplift, " + d(linked.getUpliftDue()) + ", with the face" : "")));
+        } else if (coupon <= 0) {
             terms.getChildren().add(Kept.scope("no coupon", () -> noteLine("no coupon - the discount wears off as interest", NOTE_INFO, termsWide)));
         }
         terms.getChildren().add(linker
@@ -4504,7 +4501,7 @@ final class FinancesScreen {
     VBox lineAtFair(Debt debt, BookDesk.Line l, Buyback.Result whole) {
         boolean taken = whole.takenFace() > 0 && whole.paid() > 0;
         double against = l.vsFace();
-        String againstWords = Money.nothing(against) ? "at its face" : against > 0 ? d(against) + " under face" : "a premium of " + d(-against);
+        String againstWords = against == 0 ? "at its face" : against > 0 ? d(against) + " under face" : "a premium of " + d(-against);
         VBox body = Kept.column(8, caption("IF YOU CLOSED IT TODAY", lineCloseInfo()),
                 cardLine("Worth today · the fair price", d(l.worth()), null),
                 cardLine("Carried · what the books hold it at", d(l.carried()), null),
@@ -4656,9 +4653,10 @@ final class FinancesScreen {
         }));
 
         // ----- how much face: the box, a quarter, a half, all on offer, and what the cash pays (UX22) -----
-        double share = g.bookCashCovers(debt);
+        double share = BookDesk.cashCovers(cash, whole);
+        String quarter = MoneyText.input(offerable / 4), half = MoneyText.input(offerable / 2);
         String typedBox = closeFace.text().trim();
-        int drawn = ui.game.moneyEpoch();   // the chips' faces are this draw's money (REV-CUR1 delta 4, 3)
+        int drawn = g.moneyEpoch();   // the chips' faces are this draw's money (REV-CUR1 delta 4, 3)
         body.add(Kept.scope("face", () -> {
             VBox box = Kept.column(6, caption("HOW MUCH FACE · ALL OF IT OR PART", CLOSE_INFO));
             javafx.scene.layout.FlowPane chips = Kept.flow(Palette.GAP, 6);
@@ -4667,11 +4665,11 @@ final class FinancesScreen {
             HBox faceBox = Kept.row(Palette.GAP, closeBox(1, "everything on offer: " + d(offerable), redraw), words("Enter sets it", Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
             faceBox.setAlignment(Pos.CENTER_LEFT);
             chips.getChildren().addAll(faceBox,
-                    stepChip("a quarter", () -> setCloseBox(1, boxAmount(offerable / 4), drawn, redraw), false, typedBox.equals(boxAmount(offerable / 4))),
-                    stepChip("a half", () -> setCloseBox(1, boxAmount(offerable / 2), drawn, redraw), false, typedBox.equals(boxAmount(offerable / 2))),
+                    stepChip("a quarter", () -> setCloseBox(1, quarter, drawn, redraw), false, typedBox.equals(quarter)),
+                    stepChip("a half", () -> setCloseBox(1, half, drawn, redraw), false, typedBox.equals(half)),
                     allChip);
             // What the cash pays: the face the treasury's cash buys at the holders' asks, cheapest first, as the share of the whole close it covers (BookDesk.cashCovers).
-            String pays = boxAmountDown(offerable * share);
+            String pays = share > 0 && share < 1 ? MoneyText.input(cashBuybackFace(g, debt, offerable * share, typedMax, cash)) : "";
             Label cashChip = stepChip(CASH_PAYS + " · " + pc(share),
                     share >= 1 ? () -> setCloseBox(1, "", redraw) : share > 0 ? () -> setCloseBox(1, pays, drawn, redraw) : () -> { },
                     false, share > 0 && share < 1 && typedBox.equals(pays), icon(Icons.COIN, Palette.TEXT_LABEL, 12));
@@ -4687,7 +4685,7 @@ final class FinancesScreen {
             if (faceUnread) {
                 box.getChildren().add(Kept.scope("face unread", () -> words("“" + closeFace.text().trim() + "” is not an amount: digits, then k, M, B or T - "
                         + "500M, 2.5B, 12,000,000. Everything on offer is asked for instead.", Palette.SIZE_LABEL, Palette.BAD)));
-            } else if (!Double.isNaN(typedFace) && typedFace > offerable + .5) {
+            } else if (!Double.isNaN(typedFace) && typedFace > offerable) {
                 box.getChildren().add(Kept.scope("face over", () -> muted("Only " + d(offerable) + " is on offer; that is what the ticket asks for.")));
             }
             box.getChildren().add(caption("THE MOST TO PAY, FOR EACH 100 OF FACE", null));
@@ -4816,7 +4814,7 @@ final class FinancesScreen {
                         swatch(holderColour(Buyback.Holder.UNSETTLED), "the cancelled sale", false),
                         swatch(Palette.TEXT_MUTED, "offered and not taken, outlined", true)));
             }
-            if (taken && q.overFair() >= BRIDGE_NOTHING) {
+            if (taken && q.overFair() > 0) {
                 offers.getChildren().add(Kept.scope("offers why", () -> muted("Each holder offers at the price where its own rule would stop wanting "
                         + "the paper: the households and the businesses hold the city's paper for its spread over the deposit rate, the world for "
                         + "its excess return, so they ask more than fair; the bank sells at fair (D34). A smaller face takes the cheaper offers first.")));
@@ -4837,7 +4835,7 @@ final class FinancesScreen {
                         cardLine("Over fair · what the auction cost", d(q.overFair()), null),
                         caption("THE JOURNAL", null, hint("what the first of them books")),
                         cardLine("Dr  City paper payable", d(q.takenFace()), null),
-                        sideways > Money.NOTHING ? cardLine("Dr  Unamortised premium", d(sideways), null)
+                        sideways > 0 ? cardLine("Dr  Unamortised premium", d(sideways), null)
                                 : cardLine("Cr  Unamortised discount", d(Math.max(0, -sideways)), null),
                         cardLine("Cr  Cash", d(q.paid()), null),
                         gain >= 0 ? cardLine("Cr  Gain on debt retired", d(gain), null) : cardLine("Dr  Loss on debt retired", d(-gain), null));
@@ -4901,7 +4899,7 @@ final class FinancesScreen {
                 {"the world", Palette.BUILDING_DARK, debt.worldPrincipal(), l.world()}};
         for (Object[] w : who) {
             // A holder with nothing of it is no line (a share that rounds to nothing is none).
-            if ((double) w[2] < Money.NOTHING) continue;
+            if ((double) w[2] < Money.foldAt()) continue;
             card.getChildren().add(Kept.scope(w[0], () -> holderLine((String) w[0], (String) w[1], d((double) w[2]) + " · " + pc((double) w[3]))));
         }
         if (debt.centralBankPrincipal() > 0) {
@@ -5212,7 +5210,7 @@ final class FinancesScreen {
 
         @Override void draw(double w) {
             double[] totals = new double[ROWS.length];
-            double max = Math.max(worth, 1);
+            double max = Math.max(worth, Money.foldAt(1));
             for (int r = 0; r < ROWS.length; r++) {
                 for (double v : byKind[r]) totals[r] += v;
                 max = Math.max(max, totals[r]);
@@ -5588,14 +5586,15 @@ final class FinancesScreen {
     /** The key a Close it now box keeps the text the page was last drawn on under, for its focus listener (closeBox()). */
     private static final String CLOSE_SHOWN = "finances.closeShown";
 
-    /** A face as a box takes it back: whole dollars with commas ("1,250,000,000"), so a chip that fills the box says it exactly. */
-    static String boxAmount(double thousands) {
-        return String.format("%,.0f", Money.toDollars(thousands));
-    }
-
-    /** A face as a box takes it back, rounded down to the whole dollar: what the cash pays must not be asked a dollar over (the cash chip's, UX22). */
-    static String boxAmountDown(double thousands) {
-        return String.format("%,.0f", Math.floor(Money.toDollars(thousands)));
+    /** Keeps the cash preset payable if rounding the cost of its slices puts it over cash. */
+    private static double cashBuybackFace(Game g, Debt debt, double face, double maxPer100, double cash) {
+        if (debt.unsettledFace() > 0 || debt.getSettleDue() > 0) return face;
+        double paid = g.quoteBuyback(debt, face, maxPer100).paid();
+        while (paid > cash && face > 0) {
+            face = Math.max(0, Math.nextDown(face * (cash / paid)));
+            paid = g.quoteBuyback(debt, face, maxPer100).paid();
+        }
+        return face;
     }
 
     /**
@@ -5604,7 +5603,7 @@ final class FinancesScreen {
      */
     String bankBuybackWords(Game g, Debt debt, Buyback.Result q) {
         double gain = g.bankBuybackGain(debt, q);
-        String what = Money.nothing(gain) ? "no gain or loss on what it carries"
+        String what = gain == 0 ? "no gain or loss on what it carries"
                 : (gain < 0 ? "a loss of " + d(-gain) : "a gain of " + d(gain)) + " on what it carries";
         return "The commercial bank gives up " + d(q.bankFace()) + " of it: " + what + ", "
                 + PolicyScreen.capitalFromTo(g.getBank().bindingRatio(), g.bankRatioAfterBuyback(debt, q));
@@ -5612,13 +5611,13 @@ final class FinancesScreen {
 
     /**
      * Why the gain at the holders' asks is not the gain at fair, in a sentence (BB1, CD6-C ★1), from the quote's own figures:
-     * the offers taken are at fair, so the two agree (the over-fair figure rounds to no money, as gainOf() holds it), or the
+     * the offers taken are at fair, so the two agree, or the
      * holders ask this much over fair, the one that asks the most named with its amount.
      */
     String whyTheyDiffer(Buyback.Result q) {
         if (q.cancelledFace() > 0) return "The quote returns " + d(q.cancelledCash())
                 + " of original proceeds to cancel the unpaid sale and buys the paid holdings at their holders' offers.";
-        if (q.overFair() < BRIDGE_NOTHING) return "The offers taken are at fair, so the two agree.";
+        if (q.overFair() <= 0) return "The offers taken are at fair, so the two agree.";
         Buyback.Holder most = null;
         for (Buyback.Holder h : Buyback.Holder.values()) if (most == null || q.overFair(h) > q.overFair(most)) most = h;
         return "The holders ask " + d(q.overFair()) + " over fair for this face - " + holderName(most) + " the most, "
@@ -5726,7 +5725,7 @@ final class FinancesScreen {
                 }
                 lines.add(words(whyTheyDiffer(q), Palette.SIZE_LABEL, Palette.TEXT_BODY));
                 VBox body = Kept.column(6, lines.toArray(new Node[0]));
-                if (q.overFair() >= BRIDGE_NOTHING) {
+                if (q.overFair() > 0) {
                     body.getChildren().add(Kept.scope("books why", () -> muted("Each holder offers at the price where its own rule would stop wanting "
                             + "the paper: the households and the businesses hold the city's paper for its spread over the deposit rate, the world for "
                             + "its excess return, so they ask more than fair; the bank sells at fair (D34). A smaller face takes the cheaper offers first.")));
@@ -5744,15 +5743,16 @@ final class FinancesScreen {
         VBox ticket = card(caption("THE TICKET", CLOSE_INFO, hint("a reverse auction, struck on the city as it stands")));
         ticket.getChildren().add(caption("HOW MUCH FACE TO BUY BACK · ALL OF IT OR PART", null));
         // The quick picks (BB1, CD6-C ★1): a quarter, a half, all on offer; the one the box holds is underlined.
+        String quarter = MoneyText.input(offerable / 4), half = MoneyText.input(offerable / 2);
         String typedBox = closeFace.text().trim();
-        int drawn = ui.game.moneyEpoch();   // the chips' faces are this draw's money (REV-CUR1 delta 4, 3)
+        int drawn = g.moneyEpoch();   // the chips' faces are this draw's money (REV-CUR1 delta 4, 3)
         javafx.scene.layout.FlowPane faceRow = Kept.flow(Palette.GAP, 6);
         HBox faceBox = Kept.row(Palette.GAP, closeBox(1, "everything on offer: " + d(offerable), redraw),
                 words("Enter sets it", Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
         faceBox.setAlignment(Pos.CENTER_LEFT);
         faceRow.getChildren().addAll(faceBox,
-                stepChip("a quarter", () -> setCloseBox(1, boxAmount(offerable / 4), drawn, redraw), false, typedBox.equals(boxAmount(offerable / 4))),
-                stepChip("a half", () -> setCloseBox(1, boxAmount(offerable / 2), drawn, redraw), false, typedBox.equals(boxAmount(offerable / 2))),
+                stepChip("a quarter", () -> setCloseBox(1, quarter, drawn, redraw), false, typedBox.equals(quarter)),
+                stepChip("a half", () -> setCloseBox(1, half, drawn, redraw), false, typedBox.equals(half)),
                 stepChip("all on offer", () -> setCloseBox(1, "", redraw), true, closeFace.text().isBlank()));
         ticket.getChildren().add(faceRow);
         ticket.getChildren().add(muted("The cheapest offers are taken first, so the less of the line you ask for, the less each 100 costs; "
@@ -5764,7 +5764,7 @@ final class FinancesScreen {
         if (faceUnread) {
             ticket.getChildren().add(Kept.scope("face unread", () -> words("“" + closeFace.text().trim() + "” is not an amount: digits, then k, M, B or T - "
                     + "500M, 2.5B, 12,000,000. Everything on offer is asked for instead.", Palette.SIZE_LABEL, Palette.BAD)));
-        } else if (!Double.isNaN(typedFace) && typedFace > offerable + .5) {
+        } else if (!Double.isNaN(typedFace) && typedFace > offerable) {
             ticket.getChildren().add(Kept.scope("face over", () -> muted("Only " + d(offerable) + " is on offer; that is what the ticket asks for.")));
         }
         ticket.getChildren().add(caption("THE MOST TO PAY, FOR EACH 100 OF FACE", null));
@@ -5865,7 +5865,7 @@ final class FinancesScreen {
             double gain = q.gainOnCarrying();
             VBox journal = Kept.scope("journal", () -> card(caption("THE JOURNAL", null, hint("what the first of them books")),
                     cardLine("Dr  City paper payable", d(q.takenFace()), null),
-                    sideways > Money.NOTHING ? cardLine("Dr  Unamortised premium", d(sideways), null)
+                    sideways > 0 ? cardLine("Dr  Unamortised premium", d(sideways), null)
                                   : cardLine("Cr  Unamortised discount", d(Math.max(0, -sideways)), null),
                     cardLine("Cr  Cash", d(q.paid()), null),
                     gain >= 0 ? cardLine("Cr  Gain on debt retired", d(gain), null)
@@ -6327,15 +6327,18 @@ final class FinancesScreen {
         if (typed == null) return Double.NaN;
         java.util.regex.Matcher m = askWords().matcher(typed.trim());
         if (!m.matches()) return Double.NaN;
-        double scale = switch (m.group(2) == null ? "" : m.group(2).toLowerCase(java.util.Locale.ROOT)) {
-            case "k" -> 1e3;
-            case "m" -> 1e6;
-            case "b" -> 1e9;
-            case "t" -> 1e12;
-            default  -> 1;
+        String exponent = switch (m.group(2) == null ? "" : m.group(2).toLowerCase(java.util.Locale.ROOT)) {
+            case "k" -> "e3";
+            case "m" -> "e6";
+            case "b" -> "e9";
+            case "t" -> "e12";
+            default  -> "";
         };
-        double dollars = Double.parseDouble(m.group(1).replace(",", "")) * scale;
-        return Double.isFinite(dollars) ? dollars / 1000 : Double.NaN;
+        try {
+            return MoneyText.parseInput(m.group(1).replace(",", "") + exponent);
+        } catch (NumberFormatException ignored) {
+            return Double.NaN;
+        }
     }
 
     /** The ask's box as the draw made it: the one a month landing puts the focus back in where the page was built anew under the typing. */
@@ -6906,8 +6909,8 @@ final class FinancesScreen {
        ===================================================================== */
 
     /** A bond's price, per 100 of face. */
-    static String per100(double price) {
-        return Double.isFinite(price) && price > 0 ? String.format("%.2f", price * 100) : "—";
+    static String per100(double ratio) {
+        return Double.isFinite(ratio) && ratio > 0 ? String.format("%.2f", ratio * 100) : "—";
     }
 
     /** No bond outstanding: the spec's T70. */
@@ -6944,7 +6947,7 @@ final class FinancesScreen {
             String share = all > 0 ? " · " + pc(held[i] / all) : "";
             parts.add(seg(held[i], BOND_HOLDER_COLOURS[i], BOND_HOLDERS[i] + " " + d(held[i]) + share));
             // Kept (KP5): a holder that holds nothing has no entry, so each entry is a scope keyed by who it is.
-            if (key && held[i] >= Money.NOTHING) k.getChildren().add(Kept.scope("holder:" + at, () -> keySwatch(BOND_HOLDER_COLOURS[at],
+            if (key && held[i] >= Money.foldAt()) k.getChildren().add(Kept.scope("holder:" + at, () -> keySwatch(BOND_HOLDER_COLOURS[at],
                     BOND_HOLDERS[at] + " " + d(held[at]) + share)));
         }
         Region bar = segmentBar(parts, 0, null, 0, band);

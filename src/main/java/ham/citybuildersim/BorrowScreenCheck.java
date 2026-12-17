@@ -291,6 +291,62 @@ public class BorrowScreenCheck {
                 && Collections.indexOfSubList(says, List.of("COUPON", BorrowBench.money(g.getDebtManager().getMonthlyCoupon()))) >= 0;
     }
 
+    /** Cash publishes the market before the draw. A saved older market still distinguishes the strip's priced and standing rates. */
+    static void overdrawnStrip(On on) throws Exception {
+        b.open(on);
+        b.set(home("Term", 10, false));
+        DebtManager ledger = g.getDebtManager();
+        double wealth = g.getCash();
+        double overdrawn = -.4 * g.getEconomyManager().getNationalAccounts().getAnnualisedGdp();
+        double[] standing = ledger.marketToSave();
+        try {
+            double[] posted = FollowBench.fx(() -> {
+                g.setCashForTest(overdrawn);
+                return ledger.marketToSave();
+            });
+            double[] live = BorrowCheck.liveMarket(g);
+            double[] expected = standing.clone();
+            System.arraycopy(live, 0, expected, 0, live.length);
+            check(on + ": overdrawn cash publishes a larger overdraft and higher rate before the draw",
+                    posted[2] > standing[2] && posted[4] > standing[4]);
+            check(on + ": the posted market matches the live inputs and rate and keeps the struck expectations",
+                    sameMarket(posted, expected), Arrays.toString(posted) + " vs " + Arrays.toString(expected));
+            b.frame.redraw();
+            check(on + ": drawing the overdrawn city leaves every posted market field intact",
+                    sameMarket(posted, ledger.marketToSave()));
+
+            // Draw at the old cash balance first so the probe cannot reuse the overdrawn strip.
+            b.change(() -> g.setCashForTest(wealth));
+            b.change(() -> {
+                g.setCashForTest(overdrawn);
+                ledger.restoreMarket(standing);
+            });
+            Borrowing.Ask ask = b.ask();
+            DebtQuote quote = b.shown();
+            Borrowing.Effect e = Borrowing.effect(g, ask, quote);
+            check(on + ": fixture: overdrawn, the rate the books are priced at is not the standing one",
+                    !BorrowBench.percent(e.rateBefore()).equals(BorrowBench.percent(g.getInterestRate())));
+            check(on + ": ...and the strip's debt, rate and rating are the quote's before",
+                    strip(on, e) && missing(on, ask, quote).isEmpty(), b.says(on).toString());
+            check(on + ": drawing the quote leaves every saved market field intact",
+                    sameMarket(standing, ledger.marketToSave()));
+            b.set(ask.with(0));
+            check(on + ": ...and with nothing asked", strip(on, Borrowing.effect(g, b.ask(), null)), b.says(on).toString());
+            check(on + ": drawing with nothing asked leaves every saved market field intact",
+                    sameMarket(standing, ledger.marketToSave()));
+        } finally {
+            b.change(() -> {
+                g.setCashForTest(wealth);
+                ledger.restoreMarket(standing);
+            });
+        }
+    }
+
+    static boolean sameMarket(double[] a, double[] b) {
+        return Arrays.equals(Arrays.stream(a).mapToLong(Double::doubleToRawLongBits).toArray(),
+                Arrays.stream(b).mapToLong(Double::doubleToRawLongBits).toArray());
+    }
+
     /** A line reopened is quoted for the months it has left, by name on each surface. */
     static void reopened() throws Exception {
         month();
@@ -452,18 +508,7 @@ public class BorrowScreenCheck {
             check(on + ": " + t.options + " options asked for by their tiles, each quote on show Game's own for those terms, line for line", t.options > (on == On.PANEL ? 100 : 40) && t.wrong.isEmpty(), t.first());
         }
 
-        for (On on : List.of(On.PANEL, On.WIDE)) {
-            b.open(on);
-            b.set(home("Term", 10, false));
-            double wealth = g.getCash();
-            b.change(() -> g.setCashForTest(-.4 * g.getEconomyManager().getNationalAccounts().getAnnualisedGdp()));
-            Borrowing.Effect e = Borrowing.effect(g, b.ask(), b.shown());
-            check(on + ": fixture: overdrawn, the rate the books are priced at is not the standing one", !BorrowBench.percent(e.rateBefore()).equals(BorrowBench.percent(g.getInterestRate())));
-            check(on + ": ...and the strip's debt, rate and rating are the quote's before", strip(on, e) && missing(on, b.ask(), b.shown()).isEmpty(), b.says(on).toString());
-            b.set(b.ask().with(0));
-            check(on + ": ...and with nothing asked", strip(on, Borrowing.effect(g, b.ask(), null)), b.says(on).toString());
-            b.change(() -> g.setCashForTest(wealth));
-        }
+        for (On on : List.of(On.PANEL, On.WIDE)) overdrawnStrip(on);
 
         out.println("--- 2. the button books what is shown ---");
         for (On on : On.values()) books(on);

@@ -4853,9 +4853,9 @@ final class MapView {
             + String.format("%,.0f", DepositMarks.ICON_CELLS_MOST * (double) World.CELL * World.PLOT_M / 1000) + " km) the map is too wide for them.";
 
     /** ...and the Trade routes chip's (WN3). */
-    static String tradeTip() {
+    private String tradeTip() {
         return "This month's trade as routes from the city: violet what we sell, sand what we buy, the width by money, none for a partner under "
-                + Currency.writing().write("0.3M") + " a month at 2025's prices (the same trade in the money of the day)."
+                + Money.unitPrice(tradeFeed().minLane()) + " a month."
                 + " Partners the same way share a lane. On a generated world, the biggest partners as arrows at the map's edge.";
     }
 
@@ -5982,6 +5982,8 @@ final class MapView {
         close.setMinWidth(Region.USE_PREF_SIZE);
         nationsChip = layerChip("Nations", NATIONS_TIP, this::flipNations);
         tradeChip = layerChip("Trade routes", tradeTip(), this::flipTrade);
+        javafx.scene.control.Tooltip tradeTooltip = Kept.tipOf(tradeChip);
+        tradeTooltip.setOnShowing(event -> tradeTooltip.setText(tradeTip()));
         bordersChip = layerChip("Borders", BORDERS_TIP, this::flipBorders);
         resourcesChip = layerChip("Resources", RESOURCES_TIP, this::flipResources);
         nationsGroup = new HBox(Palette.GAP_TIGHT, nationsChip, tradeChip, bordersChip, resourcesChip);

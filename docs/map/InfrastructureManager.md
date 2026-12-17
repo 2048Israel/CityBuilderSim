@@ -53,7 +53,7 @@
 | 228 | THE CARS (2026-09-16) |
 | 320 | · the remembered jam |
 | 498 | · the fare |
-| 547 | WHO RIDES, BY WHAT THEY PAY (0.7.49) |
+| 550 | WHO RIDES, BY WHAT THEY PAY (0.7.49) |
 | 898 | STREETS AND HIGHWAYS, TWO NEEDS (FR7, 2026-10-18) |
 | 1043 | · REPAIRS BY TRAFFIC (FR7 2.2) |
 | 1082 | · results |
@@ -75,7 +75,7 @@
 | 271 | `InfrastructureManager.CAR_LOAD_AT_SATURATION` | `3.0` | What a city where every household owns a car asks of the road, against the same city where none does. |
 | 289 | `InfrastructureManager.CAR_OWNER_RIDES_AT_GRIDLOCK` | `.75` | How many of the people who own a car get on the tram anyway once the road is completely gridlocked. |
 | 292 | `InfrastructureManager.JAM_MEMORY` | `.25` | How fast the remembered commute catches up with this month's. |
-| 604 | `InfrastructureManager.MODE_SPREAD` | `1.0 / 3` | How a cell splits between two costs: all on the bus at half the drive's cost, all in the car at twice it, the straight line between. |
+| 607 | `InfrastructureManager.MODE_SPREAD` | `1.0 / 3` | How a cell splits between two costs: all on the bus at half the drive's cost, all in the car at twice it, the straight line between. |
 | 952 | `InfrastructureManager.THROUGH_MAX_SHARE` | `.55` | The most of a city's load that is through trips - long trips across it and the freight to its gates - in the largest cities, a share of the load past the gates'. |
 | 963 | `InfrastructureManager.THROUGH_HALF_AREA_KM2` | `83.4` | The built-up area, in km2, at which the through share is half of THROUGH_MAX_SHARE. |
 | 1056 | `InfrastructureManager.STREET_VEHICLES_A_DAY_AT_CAPACITY` | `450` | Vehicles a day that cross a gravel or paved street plot when the streets are at their whole capacity (a utilisation of 1): this batch's scale, struck so that the quiet line, 200 a day, is a utilisation of 0.444 - and ... |
@@ -97,8 +97,8 @@
 | 436 | `private final double[] seaShare` | ...AND THE SHIPS' (0.7.86, batch O9; Ports): what share of each stream the city's berths take, handed over beside the railway's by Game.chargeFreight(). |
 | 534 | `private double fareShare` |  |
 | 537 | `private double fareDial` | The dial as the month was told it (0.7.49): what the owners weigh, at fareLevel. |
-| 607 | `private double captiveShare` | The share of the working cells' workers with no car of their own; 1 until told (no cars). |
-| 610 | `private double fuelPerJourney` | What a journey to work by car burns, in today's money; 0 until told. |
+| 610 | `private double captiveShare` | The share of the working cells' workers with no car of their own; 1 until told (no cars). |
+| 613 | `private double fuelPerJourney` | What a journey to work by car burns, in today's money; 0 until told. |
 | 745 | `private double fareLevel` | The level a ride is charged at - the level the month's money constants are struck at (TaxPolicy.getExpectedLevel(), Expectations.getStruckLevel()): told by Game with every re-strike; 1 until it is. |
 | 754 | `private double fareUnit` | The currency's unit (Denomination.getUnit()), which turns the dial into founding money for the ridership curve (B6, 0.7.47): told by Game with every re-strike and at a reform's end; 1 until it is. |
 | 863 | `private final boolean differ` | See streamsDiffer(): with nobody on a tram there is nothing to blend, and blending anyway moves the answer by an ulp. |
@@ -162,24 +162,24 @@
 | 491 | 1 | `public double getTransitCapacity()` | What the transit stock could carry, before the road under it is considered. |
 | 494 | 3 | `public double getUsableTransit()` | ...and what it can actually carry, which a city with no streets cannot raise: the transit runs on the streets, not the highways (FR7). |
 
-### the fare (lines 498-546)
+### the fare (lines 498-549)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 528 | 5 | `public static double ridershipAt(double fare)` | What share of the ceiling would ride at a given fare, on the first pass's straight line. |
 | 540 | 4 | `public void setFare(double fare)` | Told to the network each month, because the dial is the player's: in today's unit, read in founding money (fareUnit). |
 | 545 | 1 | `public double getFareShare()` |  |
+| 548 | 1 | `public double getFareDial()` | The most recent fare dial applied to the commute, in today's unit. |
 
-### WHO RIDES, BY WHAT THEY PAY (0.7.49) (lines 547-897)
+### WHO RIDES, BY WHAT THEY PAY (0.7.49) (lines 550-897)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 613 | 4 | `public void setCommute(double captive, double fuel)` | Told by Game each month: the captive share (0 to 1; 1 if not finite) and a journey's fuel in today's money (0 or more). |
-| 618 | 1 | `public double getCaptiveShare()` |  |
-| 619 | 1 | `public double getFuelPerJourney()` |  |
-| 622 | 1 | `public void redenominateFuel(double scale)` | A currency reform: the fuel struck is money, divided where it sits. |
-| 631 | 1 | `public void redenominateFare(double scale)` | ...and the dial as the month was told it (CUR1), which is money in today's unit: the policy's own was divided (TaxPolicy.redenominate()) and the unit raised (setFareUnit()), but this copy waited for the month's re-tel... |
-| 634 | 1 | `double getFareDial()` | The dial as the month was told it, in today's unit: times getFareUnit() it is founding money, the same real fare across a reform (DenominationCheck). |
+| 616 | 4 | `public void setCommute(double captive, double fuel)` | Told by Game each month: the captive share (0 to 1; 1 if not finite) and a journey's fuel in today's money (0 or more). |
+| 621 | 1 | `public double getCaptiveShare()` |  |
+| 622 | 1 | `public double getFuelPerJourney()` |  |
+| 625 | 1 | `public void redenominateFuel(double scale)` | A currency reform: the fuel struck is money, divided where it sits. |
+| 634 | 1 | `public void redenominateFare(double scale)` | ...and the dial as the month was told it (CUR1), which is money in today's unit: the policy's own was divided (TaxPolicy.redenominate()) and the unit raised (setFareUnit()), but this copy waited for the month's re-tel... |
 | 643 | 6 | `public static double transitChosen(double driveCost, double rideCost)` | The share of a cell that chooses transit, driving at one cost and riding at the other: 1/2 at equal costs, 1 at a ride of half the drive or less, 0 at twice it or more, the straight line in (drive - ride) / (drive + r... |
 | 651 | 1 | `public double ownersChoosingAt(double dial)` | The owners in reach who choose the bus on cost, at a dial: a ride (the dial at fareLevel) against a journey's fuel. |
 | 654 | 4 | `public double ownersRidingAt(double dial)` | ...and who ride, at a dial: those, and of the rest the jam's share, walked down by the old fare curve (ridershipAt()). |

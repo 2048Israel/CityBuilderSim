@@ -1079,7 +1079,7 @@ public class FundCheck {
         quarter.getPreferred().get(0).warrantShares = 20.25;
         double quarterCut = quarter.repairWarrants(100);
         Inbox small = new Inbox();
-        small.repairedAtLoad(10, quarterCut, quarter.warrantSharesOut(), 100, 1.0, null);
+        small.repairedAtLoad(10, quarterCut, quarter.warrantSharesOut(), 100, 1.0, null, Currency.DANZIK);
         Notice smallLetter = small.live(Inbox.REPAIRED_AT_LOAD);
         String smallSaid = smallLetter == null ? "" : String.join(" ", smallLetter.getBody());
         close("warrants on 20.25 of 100 shares lose a quarter of a share at the load", quarterCut, .25, 1e-12);
@@ -1087,7 +1087,7 @@ public class FundCheck {
                 smallSaid.contains("So 0.25 warrant shares were cancelled") && smallSaid.contains("warrants on 20 shares"));
         // REV-FWR1 delta 6: a carry cut to nothing, the month's due down to what it had paid: the letter says none carries over.
         Inbox none = new Inbox();
-        none.repairedAtLoad(10, 0, 0, 100, 0, new double[] { 500, 40, 460, 0, 30, 300, 40 });
+        none.repairedAtLoad(10, 0, 0, 100, 0, new double[] { 500, 40, 460, 0, 30, 300, 40 }, Currency.DANZIK);
         Notice noneLetter = none.live(Inbox.REPAIRED_AT_LOAD);
         String noneSaid = noneLetter == null ? "" : String.join(" ", noneLetter.getBody());
         check("a carry cut to nothing reads \"No unpaid amount carries over.\", and nothing of a payment to come: \"" + noneSaid + "\"",
