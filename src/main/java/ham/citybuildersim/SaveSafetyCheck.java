@@ -33,7 +33,7 @@ import java.util.concurrent.locks.ReentrantLock;
  *       a writer of their own, and the one that had loaded a slot before the other saved it wrote its older city over the newer, twice
  *       (on 0.9.345 the other copy's month 6 was lost to month 5 in the slot and in its backup). SaveFolderClaim gives the folder one
  *       owner; the second program is told IN_USE and writes nothing, and a claim ends with the program that held it. The second
- *       program is the game's own start-up (CityBuilderSim.main, stopped after its gate by -Dcbs.startupOnly=true), and it leaves the
+ *       program is the game's own start-up gate (CityBuilderSim.gate, main's first act, in a JVM of its own), and it leaves the
  *       running game's log as it was (SVS1 REV #15, #20). REV5 holds the same with in-use.lock read-only (SVS1 REV #5).
  *   2b. ONE WRITER, TWO REQUESTS FOR ONE SLOT: each is written in turn and each caller is told once (REV-SAVE1-r3 P1): the writer
  *       replaced a waiting job for the same file and the replaced job's caller was never told.
@@ -57,8 +57,8 @@ import java.util.concurrent.locks.ReentrantLock;
  * whichever runs first pays for the founding in its time.
  *
  * Child: 2a (twice) and REV5 (once) start a JVM (this class with --child launch <root>) whose APPDATA, XDG_DATA_HOME and user.home
- * name a scratch root; it runs CityBuilderSim.main with the start-up-only switch, which stops right after the gate and says what it
- * decided, and it refuses to run main at all unless the game's folder it finds is the scratch root's. It builds no Game.
+ * name a scratch root; it runs the game's start-up gate, CityBuilderSim.gate (main's first act), and says what it decided, and it
+ * refuses to run it at all unless the game's folder it finds is the scratch root's. It builds no Game, and never runs main itself.
  */
 public class SaveSafetyCheck {
 
@@ -333,15 +333,19 @@ public class SaveSafetyCheck {
         double seconds = (System.nanoTime() - began) / 1e9;
         List<String> lines = new ArrayList<>();
         for (String line : Files.readAllLines(log, StandardCharsets.ISO_8859_1))
-            if (line.startsWith("CHILD ") || line.startsWith(CityBuilderSim.STARTUP_LINE) || line.contains("Exception")) lines.add(line);
+            if (line.startsWith("CHILD ") || line.startsWith(STARTUP_LINE) || line.contains("Exception")) lines.add(line);
         return new Child(finished ? p.exitValue() : -1, !finished, seconds, lines);
     }
 
     /* ============================== the child ============================== */
 
+    /** How the child's line saying what the start-up's gate decided begins, followed by the claim's outcome (SVS1 REV #15). */
+    static final String STARTUP_LINE = "START-UP ";
+
     /**
-     * What the child JVM does (SVS1 REV #15): the game's own start-up, CityBuilderSim.main, with the start-up-only switch, so it stops
-     * right after its gate and says what it decided. It runs only when the game's folder here is the scratch root's, never the player's.
+     * What the child JVM does (SVS1 REV #15): the game's own start-up gate, CityBuilderSim.gate (main's first act, the claim and the
+     * log), then a line saying what it decided; never the rest of main, which marks a player's game (LaunchNoteCheck 7). It runs only
+     * when the game's folder here is the scratch root's, never the player's.
      */
     static void child(String mode, Path root) {
         if (mode.equals("launch")) {
@@ -352,9 +356,10 @@ public class SaveSafetyCheck {
                 out.println("CHILD launch refused: the game's folder here is " + found + " (legacy " + legacy + "), not under " + root);
             } else {
                 System.setOut(out);
-                System.setProperty(CityBuilderSim.STARTUP_ONLY, "true");
-                CityBuilderSim.main(new String[0]);
-                out.println("CHILD launch went past the start-up's gate");
+                SaveFolderClaim.Outcome claim = CityBuilderSim.gate();
+                System.out.println(STARTUP_LINE + claim + (GameLog.isRunning()   // through System.out, so the log it opened has it too
+                        ? ": the log is open and the game would start"
+                        : ": the window would say the game is already running, and nothing of the folder was opened"));
             }
         } else out.println("CHILD " + mode + " is not a mode");
         out.flush();
@@ -390,10 +395,10 @@ public class SaveSafetyCheck {
     /**
      * 2a (DS-SAVE finding 2; SVS1 REV #15, #20). This program claims a fresh game folder (and a second claim of it in this JVM is the
      * same claim), and the folder holds the running game's log. The second copy is the game's own start-up: a JVM that runs
-     * CityBuilderSim.main with the start-up-only switch (CityBuilderSim.STARTUP_ONLY: it stops right after the gate, before JavaFX),
+     * CityBuilderSim.gate, main's first act (the claim, then the log), and says what it decided, before anything of JavaFX,
      * finding the folder the way the game finds it. On the folder in use it says the game is already running, opens no saves folder,
      * leaves the running game's log as it was and rotates nothing. Once the folder is let go the start-up claims it and opens its log
-     * there (so the switch stops past the log, and the first copy's log check is not empty); the one that ended left nothing behind.
+     * there (the gate ends past the log, and the first copy's log check is not empty); the one that ended left nothing behind.
      */
     static void secondCopy() throws Exception {
         out.println("--- 2a. a second copy of the game on a folder in use opens nothing for writing, its log included ---");
@@ -415,8 +420,8 @@ public class SaveSafetyCheck {
             List<String> expected = new ArrayList<>(SaveFolderClaim.LOCK_FILES);
             expected.add(GameLog.LOG_FILE);
             Collections.sort(expected);
-            check("a second copy started through the game's own start-up (CityBuilderSim.main) on the folder in use says it is already running (IN_USE)",
-                    second.exit() == 0 && second.said(CityBuilderSim.STARTUP_LINE + SaveFolderClaim.Outcome.IN_USE));
+            check("a second copy started through the game's own start-up gate (CityBuilderSim.gate, main's first act) on the folder in use says it is already running (IN_USE)",
+                    second.exit() == 0 && second.said(STARTUP_LINE + SaveFolderClaim.Outcome.IN_USE));
             check("...and opened nothing for writing: no saves folder", !Files.exists(folder.resolve(GameFiles.SAVES_FOLDER)));
             check("...and left the running game's log as it was: the same lines, and no previous log rotated out of it",
                     Files.readString(log, StandardCharsets.UTF_8).equals(RUNNING_GAME_LOG) && !Files.exists(previousLog));
@@ -426,12 +431,19 @@ public class SaveSafetyCheck {
             Child third = runChild("launch", root);
             childFigures("the next copy, the folder let go", third);
             check("once the folder is let go the game's start-up claims it (CLAIMED): the claim is the running game's only",
-                    third.exit() == 0 && third.said(CityBuilderSim.STARTUP_LINE + SaveFolderClaim.Outcome.CLAIMED));
-            check("...and opens its log there, the earlier log rotated out whole: the start-up-only switch stops past the log",
+                    third.exit() == 0 && third.said(STARTUP_LINE + SaveFolderClaim.Outcome.CLAIMED));
+            check("...and opens its log there, the earlier log rotated out whole: the gate ends past the log",
                     Files.exists(previousLog) && Files.readString(previousLog, StandardCharsets.UTF_8).equals(RUNNING_GAME_LOG)
-                            && Files.readString(log, StandardCharsets.UTF_8).contains(CityBuilderSim.STARTUP_LINE));
+                            && Files.readString(log, StandardCharsets.UTF_8).contains(STARTUP_LINE));
             check("...and that program having ended, it left nothing: this program claims the folder again (CLAIMED)",
                     SaveFolderClaim.claim(folder) == SaveFolderClaim.Outcome.CLAIMED);
+            // The children ran the gate alone (main marks a player's game: LaunchNoteCheck 7); that gate is main's first act.
+            String launcher = Files.readString(Path.of("src", "main", "java", "ham", "citybuildersim", "CityBuilderSim.java"), StandardCharsets.UTF_8);
+            java.util.regex.Matcher opens = java.util.regex.Pattern.compile("public static void main\\(String\\[\\] args\\) \\{\\s*(?:(?://[^\\n]*|/\\*(?s:.*?)\\*/)\\s*)*([^;]*);").matcher(launcher);
+            boolean found = opens.find();
+            check("...and that gate is the game's own start-up: main's first act is gate(), before anything else it does",
+                    found && opens.group(1).trim().equals("gate()"));
+            if (found) figure("main opens with " + opens.group(1).trim());
         } finally {
             SaveFolderClaim.releaseForChecks(folder);
         }
@@ -472,7 +484,7 @@ public class SaveSafetyCheck {
             Child second = runChild("launch", root);
             childFigures("second copy", second);
             check("a second copy through the game's own start-up on that folder says it is already running (IN_USE)",
-                    second.exit() == 0 && second.said(CityBuilderSim.STARTUP_LINE + SaveFolderClaim.Outcome.IN_USE));
+                    second.exit() == 0 && second.said(STARTUP_LINE + SaveFolderClaim.Outcome.IN_USE));
             check("...and opened nothing there: no saves folder and no log",
                     !Files.exists(folder.resolve(GameFiles.SAVES_FOLDER)) && !Files.exists(folder.resolve(GameLog.LOG_FILE)));
         } finally {

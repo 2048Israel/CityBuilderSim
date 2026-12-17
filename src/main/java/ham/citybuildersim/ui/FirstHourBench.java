@@ -2021,6 +2021,20 @@ public final class FirstHourBench {
     /** Whether the card up over the window has a button with these words. */
     public boolean cardHas(String words) throws Exception { return read(() -> onCard(words) != null); }
 
+    /** (SVS1) Whether a line of the card up over the window says these words. */
+    public boolean cardSays(String words) throws Exception {
+        return read(() -> {
+            Node card = ui.replayDialog();
+            if (card == null) return false;
+            boolean[] hit = new boolean[1];
+            walk(card, n -> { if (n instanceof javafx.scene.control.Label l && l.getText() != null && l.getText().contains(words)) hit[0] = true; });
+            return hit[0];
+        });
+    }
+
+    /** (SVS1) Whether the window holds a numbered Save's failure back for the exit waiting in the writer. */
+    public boolean saveFailureHeld() throws Exception { return read(() -> ui.failedSave != null); }
+
     /** The card's button with these words pressed. */
     public void pressOnCard(String words) throws Exception {
         act(() -> {

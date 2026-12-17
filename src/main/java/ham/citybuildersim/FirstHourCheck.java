@@ -2833,6 +2833,35 @@ public class FirstHourCheck {
                 letGo.countDown();
             }
 
+            // SVS1: that failure held back for an exit which then does not go. Slot 0's lock held too, so the exit's own save is refused
+            // a lock wait (GameFiles.WRITE_LOCK_WAIT_MILLIS) after the numbered Save's failure reports.
+            java.util.concurrent.CountDownLatch letGoSlot = holdSlot(files, slot), letGoAutosave = holdSlot(files, GameFiles.AUTOSAVE_SLOT);
+            writer.hold();
+            try {
+                quietly(() -> { b.saveToSlot(slot); return null; });
+                quietly(() -> b.quitReturnsWithin(WAIT_MS));
+                writer.release();
+                boolean carded = b.until(CARD_MS, () -> b.cardHas("Try again"));
+                String either = GameFiles.slotLabel(slot) + " could not be saved either";
+                check("the exit's own save refused as well (slot 0's lock held too): its card says \"" + either + "\", whichever way it is left",
+                        carded && b.cardSays(either), "card " + b.cardHeadline());
+                cancelCard(b);
+                writer.hold();
+                quietly(() -> { b.saveToSlot(slot); b.menu(); return null; });   // the Save's page left for the menu, as a player goes on to Quit
+                String before = b.screen();
+                quietly(() -> b.quitReturnsWithin(WAIT_MS));
+                writer.release();
+                boolean held = b.until(CARD_MS, b::saveFailureHeld);
+                if (held) cancelCard(b);   // the saving card's Cancel, the exit's save still waiting for slot 0's lock
+                boolean shown = b.until(CARD_MS, () -> "showSaveResult".equals(b.screen()));
+                check("Quit cancelled after the numbered Save failed while it waited: once the exit's save reports, the Save's page shows the failure",
+                        held && shown && !"showSaveResult".equals(before), "held " + held + ", screen " + before + " then " + b.screen());
+            } finally {
+                writer.release();
+                letGoAutosave.countDown();
+                letGoSlot.countDown();
+            }
+
             // REV #11: with the writer held, Quit never waits for it.
             writer.hold();
             try {

@@ -375,7 +375,11 @@ public class Game {
 
         forgetTheCity();
         // (REV-SVS1 #3) The generation slot 0 holds as this city begins: the window asked about it, so its autosaves may replace it.
-        if (!validatingSave) autosaveFoundHere = autosaveGeneration();
+        // One this game wrote itself is autosaveWrittenHere's already, so a new city in the same window holds what a fresh game would.
+        if (!validatingSave) {
+            String there = autosaveGeneration();
+            autosaveFoundHere = there != null && there.equals(autosaveWrittenHere) ? null : there;
+        }
         earlierHistories = List.of();
         startBetweenMonths();
 

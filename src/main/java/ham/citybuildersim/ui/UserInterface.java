@@ -4628,7 +4628,7 @@ public class UserInterface extends Application {
     private NightPictures pictureOut;
 
     /** (SVS1 REV #17) A numbered Save that failed while an exit waited for the writer, and its slot: shown before the exit goes ahead. */
-    private GameFiles.Result failedSave;
+    GameFiles.Result failedSave;   // package-private: FirstHourBench.saveFailureHeld reads it
     private int failedSlot;
 
     private static final String COSTLY = "costly";
@@ -4730,6 +4730,7 @@ public class UserInterface extends Application {
         if (!asked) {   // cancelled: the player plays on; the picture goes back unless a later exit took its own
             if (mine) picturesBack(city, last);
             else if (last != null) last.close();
+            if (!exitWaiting()) heldFailureShown();   // (SVS1) a numbered Save that failed while it waited, unless another exit waits to show it
             return;
         }
         closeQuitDialog();
@@ -4772,11 +4773,23 @@ public class UserInterface extends Application {
 
     /** What an exit that could not save says, and what the player may do about it: Try again only where a retry can mend it. */
     private void exitNotSaved(GameFiles.Result failed, boolean close) {
+        String also = "";
+        if (failedSave != null) {   // (SVS1) a numbered Save that failed while this exit waited: said on this card, whichever way it is left
+            also = "\n" + GameFiles.slotLabel(failedSlot) + " could not be saved either: " + failedSave.message();
+            failedSave = null;
+        }
         List<Button> buttons = new ArrayList<>();
         buttons.add(cardButton("Cancel", false, null));
         if (failed.tryAgainHelps) buttons.add(cardButton("Try again", false, () -> exitSave(close)));   // (SVS1 REV #8) never for a refusal no retry mends
         buttons.add(cardButton("Quit without saving", true, this::quitWithoutSaving));
-        showCard(failed.exitHeadline(), failed.message() + "\n" + "Quitting now loses what was played since the last save.", buttons.toArray(Button[]::new));
+        showCard(failed.exitHeadline(), failed.message() + also + "\n" + "Quitting now loses what was played since the last save.", buttons.toArray(Button[]::new));
+    }
+
+    /** (SVS1) An exit given up while its save was in the writer: a numbered Save that failed meanwhile, held back for that exit, is shown now. */
+    private void heldFailureShown() {
+        if (failedSave == null) return;
+        failedSave = null;
+        showSaveResult();
     }
 
     /** (SVS1 REV #11) The card while a save is in the writer: Cancel plays on (the save carries on); an exit's also has Quit without saving. */
