@@ -54,3 +54,15 @@ None, so Start is the defaults.
 "The treasury pays whatever the premiums do not cover." (PolicyPreview's
 own account: the promises cost the treasury their benefits less what the
 premiums raise); "workers don't" left it unclear what they do not do.
+
+## On main first (dc6034b43, probe target/probe GlbFitProbe, FirstHourBench)
+
+- 1280 x 720: the founding page (Random spot pressed, Found lit) scrolls
+  160 px, Found the city below the window's edge; the opening policies
+  popup scrolls 112 px. 1920 x 1080: neither scrolls, no faults. Picture
+  target/GLB1-B-pictures/before/ (not committed). The brief's account holds.
+- Found the city (game.newGame) took 1,155 ms at 1280 x 720 and 2,135 ms at
+  1920 x 1080 on the laptop: the wait Start will carry.
+- Routes into founding on main: the main screen's New city and Tutorial
+  (Start with the tutorial for a new player); the Esc box's Main menu leads
+  there. The Load page has no "new city" button on main: no third route.
