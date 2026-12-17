@@ -518,8 +518,8 @@ public final class GameFiles {
      * What the window is told before another city's autosaves take slot 0: the autosave's city when the autosave is its only
      * copy, or why slot 0 could not be read (REV-SVS1 #3: a file held by a sync program for a moment read as "nothing to keep",
      * and the window let the next city's autosaves take it). At most one of the two is set.
-     * {@code generation} is the token of the write slot 0 held as it was read, null when nothing there could be read: the generation
-     * the next city's autosaves may replace (REV-SVS1 round 2 #1, Game.autosaveToKeep), whatever slot 0 holds by the time it begins.
+     * {@code generation} is which write slot 0 held as it was read (generationOf), null when there was none: the generation the
+     * next city's autosaves may replace (REV-SVS1 round 2 #1, Game.autosaveToKeep), whatever slot 0 holds by the time it begins.
      */
     public record AutosaveToKeep(SaveHeader onlyCopy, String unreadable, String generation) {
         /** Nothing to ask: no file, one from a newer build's format (SAVE1 keeps its bytes), or a city a numbered slot holds whole. */
@@ -536,12 +536,27 @@ public final class GameFiles {
      */
     public AutosaveToKeep autosaveOnlyCopy() {
         SaveHeader autosave = readHeader(AUTOSAVE_SLOT);
-        if (autosave == null) return new AutosaveToKeep(null, slotIsEmpty(AUTOSAVE_SLOT) ? null : AUTOSAVE_UNREADABLE, null);
-        String generation = autosave.getSavePairToken();
+        if (autosave == null) return slotIsEmpty(AUTOSAVE_SLOT) ? new AutosaveToKeep(null, null, null)
+                : new AutosaveToKeep(null, AUTOSAVE_UNREADABLE, generationOf(AUTOSAVE_SLOT, null));
+        String generation = generationOf(AUTOSAVE_SLOT, autosave);
         if (!autosave.isReadableHere()) return new AutosaveToKeep(null, null, generation);
         for (int slot = 1; slot <= SLOT_COUNT; slot++)
             if (keepsWhole(slot, autosave)) return new AutosaveToKeep(null, null, generation);
         return new AutosaveToKeep(autosave, null, generation);
+    }
+
+    /**
+     * Which write a slot's file is, as the autosave's guard tells writes apart (REV-SVS1 round 2): its token, read from {@code header};
+     * for a file with no token, or one not read (header null: damaged, or held by another program), its size and last-modified
+     * time. Null when there is no file or nothing of it can be read.
+     */
+    @OptionalReads.Entry
+    public String generationOf(int slot, SaveHeader header) {
+        if (header != null && header.getSavePairToken() != null) return header.getSavePairToken();
+        return OptionalReads.read("save generation", directory, () -> {
+            Path file = saveFile(slot);
+            return OptionalReads.absent(file) ? null : "file of " + Files.size(file) + " bytes, modified " + Files.getLastModifiedTime(file);
+        }).value();
     }
 
     /*

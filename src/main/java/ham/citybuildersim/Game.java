@@ -19834,7 +19834,7 @@ public class Game {
         reportSaves();
 
         SaveWriter.Job job = prepareSave(GameFiles.AUTOSAVE_SLOT, "Autosave - " + reason, true);
-        job.onlyIf((files, slot) -> autosaveMayReplace(files));
+        job.onlyIf((files, slot) -> autosaveMayReplace(files, job.data().getCityId()));
         java.util.Queue<Written> written = savesWritten;   // this city's: one that lands after the next is founded is not the next one's news (NGR1)
         SaveWriter.shared().submit(job,
                 result -> {
@@ -19967,7 +19967,10 @@ public class Game {
     /** The same, written only if {@code onlyIf} (null: always) finds the slot as its caller needs it (REV-SVS1 #4, Keep). */
     private void save(int slot, String slotName, SaveWriter.Precondition onlyIf){
         awaitSaves();
-        lastSaveResult = prepareSave(slot, slotName, false).onlyIf(onlyIf).write();
+        SaveWriter.Job job = prepareSave(slot, slotName, false).onlyIf(onlyIf);
+        lastSaveResult = job.write();
+        // (REV-SVS1 round 2 #2) A save of slot 0 is this game's own write, as an autosave is, so its next autosave may replace it.
+        if (slot == GameFiles.AUTOSAVE_SLOT && lastSaveResult.ok) autosaveWrittenHere = job.data().getSavePairToken();
         inbox.optionalAvailability(month, lastSaveResult.optionalIssues,
                 writtenContext(lastSaveResult, dataSave.getCityId()));
         dataSave.projectWriteSession(historySave);
@@ -20987,18 +20990,18 @@ public class Game {
     /** The generation slot 0 holds now, or null when it holds nothing this game can read. */
     private String autosaveGeneration() {
         SaveHeader there = gameFiles.readHeader(GameFiles.AUTOSAVE_SLOT);
-        return there == null ? null : there.getSavePairToken();
+        return there == null ? null : gameFiles.generationOf(GameFiles.AUTOSAVE_SLOT, there);
     }
 
     /** The autosave's condition (SaveWriter.Precondition), on the writer's thread under slot 0's write lock: null to write. */
-    private String autosaveMayReplace(GameFiles files) {
+    private String autosaveMayReplace(GameFiles files, String cityId) {
         if (files.slotIsEmpty(GameFiles.AUTOSAVE_SLOT)) return null;
         SaveHeader there = files.readHeader(GameFiles.AUTOSAVE_SLOT);
+        if (there != null && (there.getCityId() == null || there.getCityId().equals(cityId))) return null;
+        // (REV-SVS1 round 2) A file not read - a damaged one the player let go with Replace it - is told apart by its size and time (generationOf).
+        String generation = files.generationOf(GameFiles.AUTOSAVE_SLOT, there);
+        if (generation != null && (generation.equals(autosaveFoundHere) || generation.equals(autosaveWrittenHere))) return null;
         if (there == null) return AUTOSAVE_UNREADABLE_NOW;
-        if (there.getCityId() == null) return null;
-        // (REV-SVS1 round 2 #2) This city's own id is no leave: an older build may have put a newer branch of it there.
-        String token = there.getSavePairToken();
-        if (token != null && (token.equals(autosaveFoundHere) || token.equals(autosaveWrittenHere))) return null;
         autosaveHeldElsewhere = true;
         return AUTOSAVE_HOLDS_ANOTHER;
     }

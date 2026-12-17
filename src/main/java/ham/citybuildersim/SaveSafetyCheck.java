@@ -920,36 +920,78 @@ public class SaveSafetyCheck {
     }
 
     /**
-     * REV 3e (REV-SVS1 round 2 #2). The city in play is autosaved; an older build opens a copy of that autosave, plays on and autosaves
-     * it, and its newer branch of the same city lands in this folder's slot 0. The same city id is no leave to write over it.
+     * REV 3f and 3g (REV-SVS1 round 2, the game's own slot 0: guards that a tokenless autosave of the city in play and a save of slot 0 by hand stay replaceable). A city autosaved, its token then taken out of slot 0's city file
+     * (SAVE1's "missing city token"), and the autosave loaded and played on: its autosaves replace the write it was loaded from (3f).
+     * The same game saves slot 0 by hand (Game.saveGame), then autosaves: that is its own write too (3g).
      */
-    static void rev3e() throws Exception {
-        out.println("--- REV 3e. a newer branch of this city put in the autosave by another build is never written over ---");
-        Game g = autosavedNewCity("rev 3e");
-        GameFiles files = cityFiles;
-        Path auto = files.saveFile(GameFiles.AUTOSAVE_SLOT);
-        Path bak = auto.resolveSibling(auto.getFileName() + ".bak");
-        GameFiles branch = scratch();
-        syncSlot(files, GameFiles.AUTOSAVE_SLOT, branch, GameFiles.AUTOSAVE_SLOT);
-        Game older = loaded(branch, GameFiles.AUTOSAVE_SLOT);
-        playTo(older, g.getMonth() + 2);
-        older.autosave("rev 3e, the other build");
-        older.awaitSaves();
-        String ours = tokenOf(auto);
-        syncSlot(branch, GameFiles.AUTOSAVE_SLOT, files, GameFiles.AUTOSAVE_SLOT);
-        String theirs = hashOf(auto), theirBackup = hashOf(bak);
-        figure("slot 0: " + describe(auto) + ", this city's last write at month " + g.getMonth());
-        check("fixture: slot 0 holds this city, a later month of it that this game did not write",
-                cityOf(g).equals(cityIdOf(auto)) && monthOf(auto) > g.getMonth() && tokenOf(auto) != null && !tokenOf(auto).equals(ours));
+    static void rev3f() throws Exception {
+        out.println("--- REV 3f. the autosave loaded with no token is replaced by its own city's autosaves ---");
+        GameFiles k = scratch();
+        Game first = found(k);
+        playTo(first, 2);
+        first.autosave("rev 3f");
+        first.awaitSaves();
+        Path auto = k.saveFile(GameFiles.AUTOSAVE_SLOT);
+        JsonObject city = parsed(auto);
+        city.remove("savePairToken");
+        Files.writeString(auto, city.toString());
+        Game g = loaded(k, GameFiles.AUTOSAVE_SLOT);
+        check("fixture: the autosave loaded holds its city but no token", g.getLoadFailure() == null && tokenOf(auto) == null
+                && cityOf(g).equals(cityIdOf(auto)));
         playTo(g, g.getMonth() + 1);
-        g.autosave("rev 3e first");
+        g.autosave("rev 3f");
         g.awaitSaves();
-        g.autosave("rev 3e second");
+        figure("after the loaded city's autosave: slot 0 " + describe(auto) + "; " + g.autosaveStatus());
+        check("REV 3f: the autosave it was loaded from, with no token, is replaced: slot 0 is this city at month " + g.getMonth(),
+                monthOf(auto) == g.getMonth() && tokenOf(auto) != null && cityOf(g).equals(cityIdOf(auto)));
+
+        out.println("--- REV 3g. a save of slot 0 by hand is this game's own write: its next autosave replaces it ---");
+        GameFiles.Result own = g.saveGame(GameFiles.AUTOSAVE_SLOT, "rev 3g");
+        check("fixture: the game saves slot 0 by hand", own.ok && tokenOf(auto) != null);
+        playTo(g, g.getMonth() + 1);
+        g.autosave("rev 3g");
         g.awaitSaves();
-        figure("after two autosaves: slot 0 " + describe(auto) + "; backup " + describe(bak) + "; " + g.autosaveStatus());
-        check("REV 3e: two autosaves later the other build's branch of this city is in slot 0, byte for byte", theirs.equals(hashOf(auto)));
-        check("...and slot 0's backup is as it was", theirBackup.equals(hashOf(bak)));
-        check("...and the status says autosaves are off", g.autosaveStatus().startsWith(AUTOSAVES_OFF));
+        figure("after the autosave: slot 0 " + describe(auto) + "; " + g.autosaveStatus());
+        check("REV 3g: the next autosave replaces the game's own save of slot 0: slot 0 is this city at month " + g.getMonth(),
+                monthOf(auto) == g.getMonth() && cityOf(g).equals(cityIdOf(auto)));
+    }
+
+    /**
+     * REV 3h (REV-SVS1 round 2, the unreadable card). A damaged autosave: the window asks and the player says Replace it, and the
+     * next city's autosaves replace that file. The control: the same ask, then another build writes another city over the damaged
+     * file before the founding; that one still pauses the autosaves.
+     */
+    static void rev3h() throws Exception {
+        out.println("--- REV 3h. Replace it on an autosave that cannot be read lets the next city's autosaves replace that file ---");
+        GameFiles k = scratch();
+        Game g = new Game(k);
+        Path auto = k.saveFile(GameFiles.AUTOSAVE_SLOT);
+        Files.createDirectories(k.savesDirectory());
+        Files.writeString(auto, "{ \"month\": 7, damaged");
+        GameFiles.AutosaveToKeep asked = g.autosaveToKeep();
+        check("fixture: the window is told the autosave could not be read", GameFiles.AUTOSAVE_UNREADABLE.equals(asked.unreadable()));
+        g.newGame();
+        playTo(g, 1);
+        g.autosave("rev 3h");
+        g.awaitSaves();
+        figure("Replace it, then the new city's autosave: slot 0 " + describe(auto) + "; " + g.autosaveStatus());
+        check("REV 3h: the next city's autosave replaces the damaged file the player let go: slot 0 is the new city",
+                cityOf(g).equals(cityIdOf(auto)) && monthOf(auto) == g.getMonth());
+
+        Files.writeString(auto, "{ \"month\": 9, damaged again");
+        GameFiles.AutosaveToKeep askedAgain = g.autosaveToKeep();
+        GameFiles other = otherCity();
+        syncSlot(other, GameFiles.AUTOSAVE_SLOT, k, GameFiles.AUTOSAVE_SLOT);
+        String theirs = hashOf(auto);
+        check("fixture: asked about a damaged autosave, which another build then replaces with another city",
+                GameFiles.AUTOSAVE_UNREADABLE.equals(askedAgain.unreadable()) && !cityOf(g).equals(cityIdOf(auto)) && cityIdOf(auto) != null);
+        g.newGame();
+        playTo(g, 1);
+        g.autosave("rev 3h, control");
+        g.awaitSaves();
+        figure("control: slot 0 " + describe(auto) + "; " + g.autosaveStatus());
+        check("control: the city put there after the ask is not written over, and the autosaves pause",
+                theirs.equals(hashOf(auto)) && g.autosaveStatus().startsWith(AUTOSAVES_OFF));
     }
 
     /**
@@ -1375,7 +1417,8 @@ public class SaveSafetyCheck {
         section("REV2", SaveSafetyCheck::rev2);
         section("REV3", SaveSafetyCheck::rev3);
         section("REV3d", SaveSafetyCheck::rev3d);
-        section("REV3e", SaveSafetyCheck::rev3e);
+        section("REV3f", SaveSafetyCheck::rev3f);
+        section("REV3h", SaveSafetyCheck::rev3h);
         section("REV4", SaveSafetyCheck::rev4);
         section("REV4c", SaveSafetyCheck::rev4c);
         section("REV16", SaveSafetyCheck::rev16);
