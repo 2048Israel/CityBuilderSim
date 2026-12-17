@@ -12053,7 +12053,7 @@ public class KeptCheck {
         // The three figures. (UX23: the idle and the researchers to each 1,000 workers, the doors to Funding and Found and a row a kind of school went with the
         // Overview; the schools' research posts are Services > Education's, section 101.)
         check("IN REACH is the problems open (" + ov.inReach() + ")",
-                has(sig, label("IN REACH")) && has(sig, label(String.valueOf(ov.inReach()))) && has(sig, label(ov.inReach() == 1 ? "problem" : "problems")));
+                has(sig, label("IN REACH")) && has(sig, label(String.valueOf(ov.inReach()))) && has(sig, label(ov.inReach() == 1 ? "project" : "projects")));
         check("ACTIVE is the people at work on a problem (" + Money.people(ov.working()) + "), the researchers' word and the research bill (" + Money.money(ov.researchBill()) + " a month)",
                 has(sig, label("ACTIVE")) && has(sig, label(Money.people(ov.working())))
                         && has(sig, label((Math.round(ov.working()) == 1 ? "researcher" : "researchers") + " · " + Money.money(ov.researchBill()) + " a month")));

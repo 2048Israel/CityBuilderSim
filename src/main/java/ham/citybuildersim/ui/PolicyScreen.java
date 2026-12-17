@@ -2136,17 +2136,17 @@ final class PolicyScreen {
         Bank bank = ui.game.getBank();
         p.getChildren().add(Kept.scope("stands", () -> bankStands(bank)));
         p.getChildren().add(Kept.scope("binds", () -> bindingAlarm(bank)));
-        p.getChildren().add(Kept.scope("head:bank", () -> sectionHead("ON THE BANK", quiet("set at once · green is where the bank stands"))));
+        p.getChildren().add(Kept.scope("head:bank", () -> sectionHead("BANK RULES", "Changes apply immediately. Green marks the bank’s current ratio.", null)));
         for (BankRules.Dial d : ON_THE_BANK) p.getChildren().add(Kept.scope("rule:" + d.name(), () -> ruleRow(bank, d)));
-        p.getChildren().add(Kept.scope("head:window", () -> sectionHead("THE WINDOW", quiet("overnight borrowing from the central bank, on collateral"))));
+        p.getChildren().add(Kept.scope("head:window", () -> sectionHead("DISCOUNT WINDOW", "Overnight loans from the central bank require collateral.", null)));
         for (BankRules.Dial d : THE_WINDOW) p.getChildren().add(Kept.scope("rule:" + d.name(), () -> ruleRow(bank, d)));
-        p.getChildren().add(Kept.scope("head:borrowers", () -> sectionHead("ON BORROWERS", quiet("households' cards and mortgages, and business credit"))));
+        p.getChildren().add(Kept.scope("head:borrowers", () -> sectionHead("BORROWING LIMITS", null, null)));
         for (BankRules.Dial d : ON_BORROWERS) p.getChildren().add(Kept.scope("rule:" + d.name(), () -> ruleRow(bank, d)));
         CreditRules credit = bank.credit();
         for (CreditRules.Dial d : CreditRules.Dial.values()) {
             // ...what the bank keeps of the loans it sells is its own line, after the home loan's terms (LP1).
             if (d == CreditRules.Dial.RETENTION)
-                p.getChildren().add(Kept.scope("head:sold", () -> sectionHead("LOANS THE BANK SELLS", quiet("what it keeps of them · set at once"))));
+                p.getChildren().add(Kept.scope("head:sold", () -> sectionHead("LOAN SALES", null, null)));
             p.getChildren().add(Kept.scope("lending:" + d.name(), () -> lendingRow(credit, d)));
             if (d == CreditRules.Dial.CARD_MINIMUM) p.getChildren().add(Kept.scope("cardLine", () -> muted(CreditRulesPane.cardLine(ui.game))));
             if (d == CreditRules.Dial.AMORTIZATION) p.getChildren().add(Kept.scope("homeLine", () -> muted(CreditRulesPane.homeLine(ui.game))));
@@ -2156,11 +2156,11 @@ final class PolicyScreen {
     /** WHERE THE BANK STANDS: its book and equity, its capital on the risk-weighted book against its minimum, and its leverage (Bank's getters). */
     HBox bankStands(Bank bank) {
         return statRow(
-                Kept.scope("book", () -> stat("THE BANK'S BOOK", money(bank.exposure()), Palette.TEXT_HEAD, "its equity " + money(bank.equity()))),
-                Kept.scope("capital", () -> stat("CAPITAL, RISK-WEIGHTED", ratioWords(bank.capitalRatio()), Palette.TEXT_HEAD,
-                        "against the " + pct2(bank.capitalMinimum()) + " minimum")),
+                Kept.scope("book", () -> stat("TOTAL EXPOSURE", money(bank.exposure()), Palette.TEXT_HEAD, "Equity " + money(bank.equity()))),
+                Kept.scope("capital", () -> stat("CAPITAL RATIO", ratioWords(bank.capitalRatio()), Palette.TEXT_HEAD,
+                        "Minimum " + pct2(bank.capitalMinimum()))),
                 Kept.scope("leverage", () -> stat("LEVERAGE", ratioWords(bank.leverageRatio()), bank.leverageBinds() ? Palette.WARN : Palette.TEXT_HEAD,
-                        bank.leverageBinds() ? "binds: its own target " + pct2(bank.leverageTarget()) : "against the " + pct2(bank.leverageMinimum()) + " floor")));
+                        bank.leverageBinds() ? "Binding · Target " + pct2(bank.leverageTarget()) : "Minimum " + pct2(bank.leverageMinimum()))));
     }
 
     /** A ratio the bank reports, as words: a dash while it has nothing on its books (Bank answers an unbounded one). */
@@ -2170,11 +2170,12 @@ final class PolicyScreen {
     HBox bindingAlarm(Bank bank) {
         boolean lev = bank.leverageBinds();
         Label big = figure(ratioWords(bank.bindingRatio()), Palette.SIZE_LEAD, Palette.WARN);
-        Label what = words((lev ? "leverage" : "capital") + " is what holds lending back", Palette.SIZE_BODY + 1, Palette.TEXT_HEAD);
+        Label what = words(lev ? "Leverage constraint" : "Capital constraint", Palette.SIZE_BODY + 1, Palette.TEXT_HEAD);
         HBox said = Kept.row(Palette.GAP, big, what);
         said.setAlignment(Pos.BASELINE_LEFT);
-        Label how = muted("equity " + money(bank.equity()) + " on " + (lev ? money(bank.exposure()) + ", whatever it weighs: the floor is " : money(bank.getWeightedBook())
-                + " of risk-weighted book: the minimum is ") + pct2(bank.bindingMinimum()) + ", the bank keeps " + pct2(bank.bindingTarget()) + " (its own target).");
+        Label how = muted("Equity " + money(bank.equity()) + (lev ? " · Exposure " + money(bank.exposure())
+                : " · Risk-weighted assets " + money(bank.getWeightedBook()))
+                + " · Minimum " + pct2(bank.bindingMinimum()) + " · Target " + pct2(bank.bindingTarget()));
         VBox text = Kept.column(2, said, how);
         text.setMinWidth(0);
         HBox.setHgrow(text, Priority.ALWAYS);
@@ -2209,7 +2210,9 @@ final class PolicyScreen {
         List<Line.Mark> marks = ruleMarks(bank, d);
         List<Node> rows = new ArrayList<>();
         rows.add(ruleHead(ruleIcon(d), d.label, d.explanation, binds ? "binds" : null));
-        rows.add(ladder.build());
+        if (d == BankRules.Dial.COUNTERCYCLICAL) rows.add(muted("Basel III  0–2.5%"));
+        if (d == BankRules.Dial.LARGE_EXPOSURE) rows.add(muted("Basel  25% of Tier 1 capital"));
+        rows.add(ladder.compact().build());
         if (!marks.isEmpty() || binds) {
             Line line = Kept.of(Line.class, Line::new);
             line.getProperties().put("rule", d.name());
@@ -2226,7 +2229,26 @@ final class PolicyScreen {
 
     /** One of the borrowers' rules (HO4's CreditRules): its name and what it does, and its Ladder, set at once. */
     VBox lendingRow(CreditRules rules, CreditRules.Dial d) {
-        VBox c = cardBody(ruleHead(lendingIcon(d), d.label, d.explanation, null), CreditRulesPane.ladder(rules, d, this::showPolicyMenu, PANEL_DIAL).build());
+        String definition = switch (d) {
+            case CARD_RATE_CAP -> "Maximum annual interest on credit cards.";
+            case CARD_MINIMUM -> "Minimum monthly repayment as a share of the balance.";
+            case STRESS_ADD -> "The city adds this margin to the contract rate for both debt service tests.";
+            case AMORTIZATION -> "Repayment period for new mortgages. Existing terms stay fixed.";
+            case RETENTION -> "The bank keeps this share of each uninsured loan it sells. The city covers insured losses.";
+            default -> d.explanation;
+        };
+        String benchmark = switch (d) {
+            case CARD_RATE_CAP -> "Canada  60% before January 2025 · 35% since";
+            case CARD_MINIMUM -> "Minimum  Interest + " + pct0(Bank.CARD_MIN_PRINCIPAL) + " if higher · Typical 3% · Quebec 5%";
+            case STRESS_ADD -> "Canada  Insured October 2016 · 5-year posted rate\nUninsured January 2018 · Higher of posted or contract + 2 points\nFloor since June 2021  5.25% · City  No floor";
+            case MIN_DOWN -> "Below " + pct0(ham.citybuildersim.HomeLoan.INSURED_BELOW) + "  Insurance premium added to loan";
+            case AMORTIZATION -> "Canada  40 years (2006–08) · Insured 25 (2012) · First home 30 (December 2024)";
+            case RETENTION -> "US  5% · Insured loans exempt";
+            default -> null;
+        };
+        VBox c = cardBody(ruleHead(lendingIcon(d), d.label, definition, null));
+        if (benchmark != null) c.getChildren().add(muted(benchmark));
+        c.getChildren().add(CreditRulesPane.ladder(rules, d, this::showPolicyMenu, PANEL_DIAL).compact().build());
         c.setStyle(cardStyle(Palette.EDGE));
         return c;
     }
@@ -2237,13 +2259,14 @@ final class PolicyScreen {
         return d == CreditRules.Dial.CARD_RATE_CAP || d == CreditRules.Dial.CARD_MINIMUM ? Icons.BANKNOTE : Icons.HOMES;
     }
 
-    /** A rule's head: its icon, its name, a chip when it binds, and what it does in a line under. */
+    /** A rule's head: its icon, its name, a chip when it binds, and its definition in an (i). */
     private Node ruleHead(String icon, String name, String says, String chip) {
         Label n = words(name, Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD);
         HBox top = Kept.row(Palette.GAP, Kept.scope("icon", () -> iconSquare(icon, chip == null ? Palette.MONEY : Palette.WARN, 24, 13)), n);
         if (chip != null) top.getChildren().add(Kept.scope("chip", () -> chip(chip, Palette.WARN)));
         top.setAlignment(Pos.CENTER_LEFT);
-        return Kept.column(2, top, muted(says));
+        top.getChildren().add(infoButton(says, true));
+        return top;
     }
 
     /** P2: what the hub says when nothing is binding. */
@@ -2555,7 +2578,7 @@ final class PolicyScreen {
             + "business taxed harder earns less, and that arrives in its own books rather than in this preview.";
 
     /** The caveat's line on a card. */
-    static final String CAVEAT_LINE = "Struck on this month's books; behaviour is not projected.";
+    static final String CAVEAT_LINE = "Estimate · Unchanged activity";
 
     /** The policy an individual dial previews at its thumb's value. The common rate has a separate resting state. */
     TaxPolicy previewFor(String key, double v, double current, double step) {
@@ -2645,8 +2668,7 @@ final class PolicyScreen {
             VBox farm = Kept.scope("farmland", () -> farmlandRow(live));
             if (farm != null) rows.getChildren().add(farm);
         }
-        rows.getChildren().add(words("Select a tax name to see its estimate. Select All three to set one rate.",
-                Palette.SIZE_LABEL, Palette.TEXT_MUTED, " -fx-padding: 10 6 4 6;"));
+
     }
 
     /** THE TAKE (what the taxes took last month, and its share of a year's output), THE BUDGET (after every promise, PolicyPreview's) and OFF A PAYSLIP (what a wage loses to the wage tax and the premiums). */
@@ -2847,7 +2869,7 @@ final class PolicyScreen {
      * When expanded, use the held thumb, even across a month, just like Levers.drawCard. */
     VBox inlineDial(Lever lever, Ladder ladder, double width, String previous, double reference, VBox notes,
                     DoubleFunction<List<Effect>> effectsAt, DoubleFunction<String> standing) {
-        ladder.stepReads(PolicyScreen::stepWord).wide(width);
+        ladder.compact().stepReads(PolicyScreen::stepWord).wide(width);
         VBox dial;
         if (notes == null) {
             dial = ladder.inline(previous, reference, null);
@@ -2874,15 +2896,14 @@ final class PolicyScreen {
 
     /** Range, notes and the live changes are one press from the tax or payer name. */
     VBox taxNotes(String title, String info, String status, boolean sales) {
-        HBox head = Kept.row(6, words(title, Palette.SIZE_BODY, Palette.TEXT_LABEL), infoButton(info, true));
+        HBox head = Kept.row(6, words(title, Palette.SIZE_BODY, Palette.TEXT_LABEL),
+                infoButton(info + " Estimates hold activity constant.", true));
         head.setAlignment(Pos.CENTER_LEFT);
-        VBox notes = Kept.column(5, head, muted(status));
+        VBox notes = Kept.column(5, head);
         notes.setStyle("-fx-padding: 6 8 12 8;");
-        notes.getChildren().add(infoLine(sales ? "At a current rate of 0%, the estimate excludes supplier credits."
-                : "Based on the latest accounts, before any change in behaviour.",
-                (sales ? SALES_SCALED + " " : "") + "This estimate assumes the same activity at the new rate. "
-                        + "Businesses and households may change how much they earn or spend.",
-                true, Palette.SIZE_LABEL, Palette.TEXT_MUTED, docking ? DOCK_DIAL : PANEL_DIAL));
+        if (status != null) notes.getChildren().add(Kept.scope("status", () -> muted(status)));
+        if (sales) notes.getChildren().add(Kept.scope("credits", () -> words(
+                "At 0%, estimates exclude supplier credits.", Palette.SIZE_LABEL, Palette.WARN)));
         return notes;
     }
 
@@ -2996,10 +3017,10 @@ final class PolicyScreen {
     VBox togetherCard(TaxPolicy live) {
         TaxPolicy after = stagedPolicy();
         Lever lever = togetherLever(live);
-        Ladder ladder = ladderOf(lever).stepReads(PolicyScreen::stepWord);
+        Ladder ladder = ladderOf(lever).compact().stepReads(PolicyScreen::stepWord);
         if (after.incomeRatesSplit()) ladder.resting("three rates");
         VBox notes = taxNotes("One rate for all three", EVERY_TAX_INFO,
-                "Move this slider to set profit, sales and wage tax to one rate. Property tax is separate.", false);
+                null, false);
         Label profit = chip("Profit " + pct2(after.getProfitTaxRate()), Palette.TEXT_LABEL);
         Label sales = chip("Sales " + pct2(after.getSalesTaxRate()), Palette.TEXT_LABEL);
         Label wage = chip("Wage " + pct2(after.getWageTaxRate()), Palette.TEXT_LABEL);
@@ -3038,15 +3059,15 @@ final class PolicyScreen {
         double duty = live.getFuelDuty(), level = live.getExpectedLevel();
         box.getChildren().add(Kept.scope("fuel", () -> dutyRow("Fuel duty", FUEL_PAGE,
                 duty <= 0 ? "none" : unitPrice(duty * level) + " a litre",
-                money(fuelTook) + " last month on " + shortNumber(litres) + " L of petrol at the pump")));
+                money(fuelTook) + " last month on " + shortNumber(litres) + " L petrol")));
         double tonnes = PolicyPreview.portTonnes(ui.game), portTook = ui.game.getEconomyManager().getPortDues();
         double dues = live.getPortDues();
         box.getChildren().add(Kept.scope("port", () -> dutyRow("Port dues", PORT_DUES_PAGE,
                 dues <= 0 ? "none" : times(dues),
-                tonnes > 0 ? money(portTook) + " last month on " + shortNumber(tonnes) + " t across the berths" : "no cargo crossed a berth last month")));
+                tonnes > 0 ? money(portTook) + " last month on " + shortNumber(tonnes) + " t cargo" : "No cargo last month")));
         double gains = live.getCapitalGainsInclusion();
         box.getChildren().add(Kept.scope("gains", () -> dutyRow("Capital gains", GAINS_PAGE, pct0(gains),
-                "the share of a gain taxed, when shares are sold" + (Math.abs(gains - TaxPolicy.DEFAULT_CAPITAL_GAINS_INCLUSION) < 1e-9 ? " · the default" : ""))));
+                "Taxable share of realised gains" + (Math.abs(gains - TaxPolicy.DEFAULT_CAPITAL_GAINS_INCLUSION) < 1e-9 ? " · the default" : ""))));
         return box;
     }
 
@@ -3060,7 +3081,7 @@ final class PolicyScreen {
     /** The capital gains page: the inclusion dial, lifted out of the old Wage page, alone. */
     void gainsPage(VBox page) {
         TaxPolicy live = policy();
-        page.getChildren().add(sectionHead("CAPITAL GAINS", null, quiet("the share of a gain taxed, at the holder's wage tax")));
+        page.getChildren().add(sectionHead("CAPITAL GAINS", null, quiet("Taxable share · Wage tax rate")));
         page.getChildren().add(Kept.scope("gainsInclusion", () -> gainsInclusionCard(live)));
     }
 
@@ -3099,7 +3120,7 @@ final class PolicyScreen {
         TaxPolicy live = policy();
         double litres = PolicyPreview.fuelLitres(ui.game), took = ui.game.getEconomyManager().getFuelDuty();
         page.getChildren().add(sectionHead("THE FUEL DUTY", FUEL_INFO, quiet(money(took) + " last month on "
-                + shortNumber(litres) + " L of petrol at the pump")));
+                + shortNumber(litres) + " L petrol")));
         page.getChildren().add(Kept.scope(FUEL_DUTY, () -> fuelDutyCard(live)));
     }
 
@@ -3108,11 +3129,10 @@ final class PolicyScreen {
         double current = live.getFuelDuty(), level = live.getExpectedLevel();
         java.util.function.DoubleFunction<String> reads = v -> v <= 0 ? "none" : unitPrice(v * level) + " a litre";
         Lever lever = new Lever(FUEL_DUTY, "The fuel duty", current, fuelDutyGrid(), reads, live::setFuelDuty);
-        Ladder ladder = ladderOf(lever);
+        Ladder ladder = ladderOf(lever).compact();
         DoubleFunction<List<Effect>> effects = fuelDutyEffects(live);
-        String status = current <= 0 ? "None: the pump's price is the grocers' and their sales tax."
-                : "Set at " + unitPrice(current) + " a litre at founding prices, " + Formats.factor(level)
-                  + " the prices people expect.";
+        String status = current <= 0 ? "No duty"
+                : "Founding prices  " + unitPrice(current) + "/L · Expected prices " + Formats.factor(level);
         return dialIn(new DialCard(Icons.ofTax("fuel"), Palette.MONEY, "THE FUEL DUTY", FUEL_INFO, null, status, null, ladder,
                 staged(FUEL_DUTY, current), effects, CAVEAT_LINE, FUEL_CAVEAT + " " + CAVEAT, null));
     }
@@ -3168,8 +3188,8 @@ final class PolicyScreen {
         TaxPolicy live = policy();
         double tonnes = PolicyPreview.portTonnes(ui.game), took = ui.game.getEconomyManager().getPortDues();
         page.getChildren().add(sectionHead("THE PORT DUES", portDuesInfo(), quiet(tonnes > 0
-                ? money(took) + " last month on " + shortNumber(tonnes) + " t across the berths"
-                : "no cargo crossed a berth last month")));
+                ? money(took) + " last month on " + shortNumber(tonnes) + " t cargo"
+                : "No cargo last month")));
         page.getChildren().add(Kept.scope(PORT_DUES, () -> portDuesCard(live)));
     }
 
@@ -3179,13 +3199,13 @@ final class PolicyScreen {
         java.util.function.DoubleFunction<String> reads = v -> v <= 0 ? "none" : times(v) + " the default due";
         Lever lever = new Lever(PORT_DUES, "The port dues", current,
                 Ladder.dimensionless(0, TaxPolicy.MAX_PORT_DUES, PORT_DUES_STEP), reads, live::setPortDues);
-        Ladder ladder = ladderOf(lever).marks(new double[] {TaxPolicy.DEFAULT_PORT_DUES}, new String[] {"the default"});
+        Ladder ladder = ladderOf(lever).compact().marks(new double[] {TaxPolicy.DEFAULT_PORT_DUES}, new String[] {"the default"});
         DoubleFunction<List<Effect>> effects = portDuesEffects(live);
-        String status = current <= 0 ? "None: cargo crosses the berths free of dues, and their cost falls on the treasury alone."
+        String status = current <= 0 ? "No dues · Treasury covers costs"
                 : Math.abs(current - TaxPolicy.DEFAULT_PORT_DUES) <= 1e-9
-                  ? "The default: a kind's dues recover its terminals' cost over its life at the city's borrowing rate."
-                  : times(current) + " the default due a tonne: " + (current < TaxPolicy.DEFAULT_PORT_DUES
-                        ? "short of recovering the berths' cost over their life." : "past recovering the berths' cost over their life.");
+                  ? "Default · Full cost recovery"
+                  : times(current) + " per tonne · " + (current < TaxPolicy.DEFAULT_PORT_DUES
+                        ? "Partial cost recovery" : "Above cost");
         return dialIn(new DialCard(Icons.ofTax("port"), Palette.MONEY, "THE PORT DUES", portDuesInfo(), null, status, null, ladder,
                 staged(PORT_DUES, current), effects, CAVEAT_LINE, PORT_DUES_CAVEAT + " " + CAVEAT, null));
     }
@@ -3258,13 +3278,13 @@ final class PolicyScreen {
         double current = live.getCapitalGainsInclusion();
         Lever lever = new Lever("gainsInclusion", "Capital gains inclusion", current, Ladder.dimensionless(0, 1, .05),
                 PolicyScreen::pct0, live::setCapitalGainsInclusion);
-        Ladder ladder = ladderOf(lever).marks(new double[] {TaxPolicy.DEFAULT_CAPITAL_GAINS_INCLUSION}, new String[] {"the default"});
+        Ladder ladder = ladderOf(lever).compact().marks(new double[] {TaxPolicy.DEFAULT_CAPITAL_GAINS_INCLUSION}, new String[] {"the default"});
         String info = "This share of realised net gains is taxed at the holder's wage-tax rate. Unused losses carry forward. "
                 + "Acquisition cost follows the holder when a household changes shape. "
                 + "Dividends credit the company's profit tax by integration.";
         return dialIn(new DialCard(Icons.ofTax("gains"), Palette.MONEY, "CAPITAL GAINS", info,
-                pct0(current) + " included", "Collected when shares are sold.", null, ladder,
-                staged("gainsInclusion", current), v -> List.of(), "Applied to future realisations.", info, null));
+                pct0(current) + " included", "Tax on sale", null, ladder,
+                staged("gainsInclusion", current), v -> List.of(), "Future sales only", info, null));
     }
 
     /** P9, the offsets' note. */
@@ -3297,12 +3317,8 @@ final class PolicyScreen {
 
     /** How the tax applies, beside its estimate. */
     VBox cityNotes(String which, TaxPolicy live) {
-        String status = switch (which) {
-            case "Wage" -> "Each pay band uses the city base rate plus its individual adjustment, within the rate limits.";
-            case "Property" -> "The current monthly base rate is " + String.format("%.4f%%", live.getMonthlyPropertyTaxRate() * 100)
-                    + " of assessed value before sector adjustments.";
-            default -> "Each sector uses the city base rate plus its individual adjustment, within the rate limits.";
-        };
+        String status = "Property".equals(which)
+                ? "Monthly base rate  " + String.format("%.4f%%", live.getMonthlyPropertyTaxRate() * 100) : null;
         String info = switch (which) {
             case "Profit" -> PROFIT_INFO + " " + BASE_INFO;
             case "Sales" -> SALES_INFO + " " + BASE_INFO;
@@ -3613,9 +3629,9 @@ final class PolicyScreen {
         BandEstimates bands = wages ? new BandEstimates() : null;
         int sectors = paying.size() - ("Profit".equals(tax) ? 1 : 0);
         box.getChildren().add(Kept.scope("books", () -> booksOf(tax, sectors, refunds.size())));
-        String group = wages ? "pay band" : "sector";
-        box.getChildren().add(words("The tick marks the base rate. Each " + group + " can have its own adjustment.",
-                Palette.SIZE_BODY, Palette.TEXT_LABEL, " -fx-padding: 10 6 4 6;"));
+
+        box.getChildren().add(sectionHead(wages ? "PAY BAND ADJUSTMENTS" : "SECTOR ADJUSTMENTS",
+                "Ticks mark the city rate. Select a name for estimates. Reset restores the city rate.", quiet("Tick · Base rate")));
         if (wages) {
             bands.count = Kept.scope("bands", () -> words(bands.caption(paying.size()),
                     Palette.SIZE_LABEL, Palette.TEXT_MUTED, " -fx-padding: 2 6 4 6;"));
@@ -3645,8 +3661,7 @@ final class PolicyScreen {
             String none = nothingToTax();
             if (none != null) box.getChildren().add(Kept.scope("none", () -> muted(none)));
         }
-        box.getChildren().add(words("Select a name to see the estimate. Reset removes the difference from the city rate.",
-                Palette.SIZE_LABEL, Palette.TEXT_MUTED, " -fx-padding: 10 6 4 6;"));
+
         if (docking) box.setStyle(DOCK_GROUND);
         return box;
     }
@@ -3714,7 +3729,7 @@ final class PolicyScreen {
                 VBox detail = open ? Kept.scope("notes", () -> taxNotes(ownRateTitle(p.name()), OFFSET_INFO, p.base(), "Sales".equals(which))) : null;
                 notes = detail;
                 DoubleFunction<String> standing = v -> againstCity(v, city, offsetRate(stagedPolicyWith(p.key(), v), p.key()));
-                Ladder ladder = ladderOf(lever);
+                Ladder ladder = ladderOf(lever).compact();
                 VBox dial = Kept.scope("dial", () -> inlineDial(lever, ladder, PAYER_DIAL, now.equals(then) ? null : now,
                         0, detail, open ? offsetEffects(p, which) : null, standing));
                 places.drawn.put(p.key(), new PayerPlace(group, ladder.control()));
@@ -3803,10 +3818,8 @@ final class PolicyScreen {
         double relief = live.getFarmlandRelief();
         double ground = ui.game.getEconomyManager().landValueOf(fields);
         Lever lever = farmlandLever(live);
-        VBox notes = taxNotes(lever.name(), FARMLAND_INFO, ground > 0
-                ? "Farmland at today’s land price is worth " + money(ground) + "."
-                : "No land is under cultivation. Relief costs nothing this month.", false);
-        notes.getChildren().add(muted(FARMLAND_CAVEAT));
+        VBox notes = taxNotes(lever.name(), FARMLAND_INFO + " " + FARMLAND_CAVEAT, ground > 0
+                ? "Farmland value  " + money(ground) : "No cultivated land · No relief cost", false);
         String old = moved(staged(lever.key(), relief), relief, lever.step()) ? pct0(relief) : null;
         VBox dial = inlineDial(lever, ladderOf(lever), TAX_DIAL, old, Double.NaN, notes, farmlandEffects(live), null);
         HBox row = Kept.row(6, taxName(muted("Current relief " + pct0(relief))), dial);
@@ -3931,7 +3944,7 @@ final class PolicyScreen {
     }
 
     /** The line under the floor's effects (WGB1: it said only the year's, and the year's alone was counted). */
-    static final String FLOOR_CAVEAT_SHORT = "Estimates exclude migration. Wages adjust over about a year.";
+    static final String FLOOR_CAVEAT_SHORT = "No migration · Wage adjustment ≈ 1 year";
 
     /** P24; WGB1 the next month's hold. */
     static final String FLOOR_CAVEAT = "Next month, each job pays at least the minimum wage in effect then. "
@@ -4608,7 +4621,8 @@ final class PolicyScreen {
         Node[] options = new Node[all.length];
         for (int i = 0; i < all.length; i++) {
             LabourMarket.FloorTie tie = all[i];
-            VBox o = option(tieName(tie, share), tieSays(tie), tie == want, tie == now, () -> choose(FLOOR_TIE, now, tie));
+            VBox o = option(tieName(tie, share), tieSays(tie), tie == want, tie == now,
+                    () -> choose(FLOOR_TIE, now, tie), tie == LabourMarket.FloorTie.NOTHING);
             options[i] = o;
         }
         VBox c = card(cardHead(Icons.POLICY, Palette.MONEY, "WAGE INDEXATION", TIE_INFO, null), Kept.column(Palette.GAP, options),
@@ -4645,7 +4659,7 @@ final class PolicyScreen {
         double min = market.getMinSettable() * unit, max = market.getMaxSettable() * unit;
         Ladder.Grid grid = Ladder.money(min, max, (max - min) / 200, denomination);
         DoubleFunction<String> today = v -> unitPrice(market.cashAt(v));
-        Ladder ladder = ownLadder("floor", floor, grid, today).stepReads(v -> today.apply(v) + " a month");
+        Ladder ladder = ownLadder("floor", floor, grid, today).compact().stepReads(v -> today.apply(v) + " a month");
         double want = staged("floor", floor);
         String info = FLOOR_INFO + " " + floorTieWords(market) + ".\nMonthly wage at founding prices " + unitPrice(floor)
                 + " · Adjustment " + String.format("%+.0f%%", market.getMinimumWageAdjustment() * 100)
@@ -5327,11 +5341,17 @@ final class PolicyScreen {
 
     /** One option of a choice: its chip (lit when it is the one staged or in force), "in force" beside it when it is, and what it does underneath. */
     private VBox option(String name, String says, boolean lit, boolean inForce, Runnable pick) {
+        return option(name, says, lit, inForce, pick, true);
+    }
+
+    private VBox option(String name, String says, boolean lit, boolean inForce, Runnable pick, boolean visible) {
         Label choice = choiceChip(name, lit, pick);
         FlowPane head = flowOf(6, 4, choice);
         if (inForce) head.getChildren().add(Kept.scope("inForce", () -> chip("in force", Palette.MONEY)));
         head.setAlignment(Pos.CENTER_LEFT);
-        VBox col = Kept.column(6, head, words(says, Palette.SIZE_LABEL, lit ? Palette.TEXT_BODY : Palette.TEXT_MUTED));
+        VBox col = Kept.column(6, head);
+        if (visible) col.getChildren().add(words(says, Palette.SIZE_BODY, lit ? Palette.TEXT_BODY : Palette.TEXT_MUTED));
+        else head.getChildren().add(infoButton(says, true));
         col.setMinWidth(0);
         return col;
     }
@@ -6958,7 +6978,7 @@ final class PolicyScreen {
     /** WHAT WORKERS PAY IN (P-4): the contribution, its own Apply; collected, covered, out of the treasury and a payslip before and after (M3: struck on the wage bill, so a dial at nothing previews something - B9). */
     VBox contributionCard(EconomyManager em, TaxPolicy policy) {
         double contribution = policy.getContributionRate();
-        Ladder ladder = ownLadder("contrib", contribution, Ladder.dimensionless(0, TaxPolicy.MAX_CONTRIBUTION, .0025), Money::pct2);
+        Ladder ladder = ownLadder("contrib", contribution, Ladder.dimensionless(0, TaxPolicy.MAX_CONTRIBUTION, .0025), Money::pct2).compact();
         double want = staged("contrib", contribution);
         DoubleFunction<List<Effect>> effects = contributionEffects(policy);
         return dialCard(new DialCard(Icons.STAFF, Palette.MONEY, "WHAT WORKERS PAY IN",
@@ -6993,7 +7013,7 @@ final class PolicyScreen {
     /** WHAT SENIORS RECEIVE (P-5): the pension, of the FOUNDING unskilled wage (B10, D9), its own Apply; each senior, paid, out of the treasury and what one pensioner household would have. */
     VBox pensionDialCard(EconomyManager em, TaxPolicy policy, HouseholdBalance bal) {
         double replacement = policy.getPensionReplacement();
-        Ladder ladder = ownLadder("pension", replacement, Ladder.dimensionless(0, TaxPolicy.MAX_REPLACEMENT, .01), PolicyScreen::pct0);
+        Ladder ladder = ownLadder("pension", replacement, Ladder.dimensionless(0, TaxPolicy.MAX_REPLACEMENT, .01), PolicyScreen::pct0).compact();
         double want = staged("pension", replacement);
         DoubleFunction<List<Effect>> effects = pensionEffects(policy);
         // The wage base is struck at the expected price level since 0.7.42 (the UI spec's B10, D13): it keeps up
@@ -7164,7 +7184,7 @@ final class PolicyScreen {
      */
     VBox foodAssistanceCard(TaxPolicy policy) {
         double share = policy.getFoodAssistance();
-        Ladder ladder = ownLadder("foodAssistance", share, Ladder.dimensionless(0, TaxPolicy.MAX_FOOD_ASSISTANCE, .05), PolicyScreen::pct0);
+        Ladder ladder = ownLadder("foodAssistance", share, Ladder.dimensionless(0, TaxPolicy.MAX_FOOD_ASSISTANCE, .05), PolicyScreen::pct0).compact();
         double want = staged("foodAssistance", share);
         DoubleFunction<List<Effect>> effects = foodEffects(policy);
         String status = foodStatus(share);
@@ -7249,7 +7269,7 @@ final class PolicyScreen {
     /** What workers pay for EI (E-3), its own Apply: raised, and what EI and the grants take from the treasury. */
     VBox eiPremiumCard(EconomyManager em, TaxPolicy policy) {
         double premium = policy.getEiPremiumRate(), benefit = policy.getEiBenefitRate();
-        Ladder ladder = ownLadder("eiPremium", premium, Ladder.dimensionless(0, TaxPolicy.MAX_EI_PREMIUM, .0005), Money::pct2);
+        Ladder ladder = ownLadder("eiPremium", premium, Ladder.dimensionless(0, TaxPolicy.MAX_EI_PREMIUM, .0005), Money::pct2).compact();
         double want = staged("eiPremium", premium);
         DoubleFunction<List<Effect>> effects = eiPremiumEffects(policy);
         return dialCard(new DialCard(Icons.COIN, Palette.MONEY, "WHAT WORKERS PAY FOR EI",
@@ -7272,7 +7292,7 @@ final class PolicyScreen {
     /** What EI replaces (E-3), its own Apply: the pool's bill, a claimant's cheque and the treasury's share, struck on the pool (M5). */
     VBox eiBenefitCard(EconomyManager em, TaxPolicy policy, Unemployment u) {
         double premium = policy.getEiPremiumRate(), benefit = policy.getEiBenefitRate();
-        Ladder ladder = ownLadder("eiBenefit", benefit, Ladder.dimensionless(0, TaxPolicy.MAX_EI_BENEFIT, .01), PolicyScreen::pct0);
+        Ladder ladder = ownLadder("eiBenefit", benefit, Ladder.dimensionless(0, TaxPolicy.MAX_EI_BENEFIT, .01), PolicyScreen::pct0).compact();
         double want = staged("eiBenefit", benefit);
         DoubleFunction<List<Effect>> effects = eiBenefitEffects(policy);
         String status = "Of the wage a claimant lost, up to the insured maximum of " + moneyFull(insuredMaximum(u)) + " a month"
@@ -7434,7 +7454,7 @@ final class PolicyScreen {
         double breakEven = care.breakEvenScale();
         // A tenth of the founding fee a step: 150 steps from 0 to 15, few enough for the keys to walk, fine
         // enough to land on a break-even quoted to a tenth.
-        Ladder ladder = ownLadder("healthFee", scale, Ladder.dimensionless(0, TaxPolicy.MAX_HEALTH_FEE_SCALE, .1), PolicyScreen::times);
+        Ladder ladder = ownLadder("healthFee", scale, Ladder.dimensionless(0, TaxPolicy.MAX_HEALTH_FEE_SCALE, .1), PolicyScreen::times).compact();
         if (breakEven > 0 && breakEven <= TaxPolicy.MAX_HEALTH_FEE_SCALE) {
             ladder.marks(new double[] {breakEven}, new String[] {"break-even " + times(breakEven)});
         }
@@ -7480,7 +7500,7 @@ final class PolicyScreen {
     VBox healthPremiumCard(EconomyManager em, Healthcare care, TaxPolicy policy) {
         double scale = policy.getHealthFeeScale(), premium = policy.getHealthPremiumRate();
         double wages = em.getWageBill(), gross = care.getGrossCost();
-        Ladder ladder = ownLadder("healthPremium", premium, Ladder.dimensionless(0, TaxPolicy.MAX_HEALTH_PREMIUM, .0005), Money::pct2);
+        Ladder ladder = ownLadder("healthPremium", premium, Ladder.dimensionless(0, TaxPolicy.MAX_HEALTH_PREMIUM, .0005), Money::pct2).compact();
         double want = staged("healthPremium", premium);
         DoubleFunction<List<Effect>> effects = healthPremiumEffects(policy);
         String status = "Off every wage in the city, employee side, beside the EI premium - into the "
@@ -7807,7 +7827,7 @@ final class PolicyScreen {
     VBox kindCard(Course c, TaxPolicy policy) {
         Lever own = policyLevers.get(schoolKey(c.kind()));
         double otherwise = staged(EVERY_SCHOOL, own.current());
-        Ladder ladder = ladderOf(own)
+        Ladder ladder = ladderOf(own).compact()
                 .showing(stagedScaleOf(policy, c.kind()))
                 .stages(v -> {
                     // Against what the kind would otherwise be charged: with every school at once staged, putting
@@ -7853,7 +7873,7 @@ final class PolicyScreen {
 
     /** The city's share of tuition (K-1, registered): what households pay and what the city waives before and after, and THE BUDGET. */
     VBox shareCard(Lever lever, Education schools, TaxPolicy policy) {
-        Ladder ladder = ladderOf(lever);
+        Ladder ladder = ladderOf(lever).compact();
         DoubleFunction<List<Effect>> effects = shareEffects(policy);
         return dialCard(new DialCard(Icons.EDUCATION, Palette.MONEY, "WHO PAYS FOR SCHOOL", SHARE_INFO,
                 pct0(schools.getTuitionSubsidy()) + " the city's share", "of every course fee", null, ladder,
@@ -7893,7 +7913,7 @@ final class PolicyScreen {
     VBox everySchoolCard(Lever lever, TaxPolicy policy) {
         Education schools = ui.game.getEducation();
         boolean split = policy.tuitionScalesSplit();
-        Ladder ladder = ladderOf(lever).stages(v -> {
+        Ladder ladder = ladderOf(lever).compact().stages(v -> {
             // Moving every school at once takes back whatever one kind had staged: it is a price for all nine.
             for (EducationType kind : schoolKinds()) unstage(schoolKey(kind));
             propose(lever, v);
@@ -7982,7 +8002,7 @@ final class PolicyScreen {
                 : Ladder.dimensionless(0, basisMax, .01);
         Lever amountLever = new Lever("grantAmount", "...at", amountNow, amountGrid,
                 v -> docking && wantBasis == TaxPolicy.GrantBasis.FIXED ? unitPrice(v * ui.game.getExpectations().getExpectedLevel()) : amountWords(wantBasis, v, ui.game.getExpectations().getExpectedLevel()), v -> policy.setGrant(wantBasis, v));
-        Ladder ladder = ladderOf(amountLever);
+        Ladder ladder = ladderOf(amountLever).compact();
         double each = ui.game.grantPerStudentUnder(basis, amount);
         DoubleFunction<List<Effect>> effects = grantEffects(policy);
         String caveat = "Against today's students, wage, surplus and courses. A smaller grant "
@@ -8027,7 +8047,7 @@ final class PolicyScreen {
     VBox loanCard(Lever lever, TaxPolicy policy) {
         HouseholdBalance bal = ui.game.getHouseholdBalance();
         double rate = policy.getStudentLoanRate();
-        Ladder ladder = ladderOf(lever);
+        Ladder ladder = ladderOf(lever).compact();
         List<Node> lines = List.of(
                 cardLine("Owed on student loans today", money(bal.totalStudentDebt()), null),
                 cardLine("...of it by graduates, repaying", money(bal.totalGraduateDebt()), null),

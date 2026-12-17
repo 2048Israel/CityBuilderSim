@@ -120,18 +120,17 @@ final class ResearchScreen {
         ResearchView.Overview ov = ResearchView.overview(g);
         boolean researching = g.foundedUnfitted();
         Map<Field, ResearchView.Funding> funding = new EnumMap<>(Field.class);
-        boolean room = false, levers = false;
+        boolean levers = false;
         for (ResearchView.FieldReach r : ov.fields()) {
             ResearchView.Funding fu = ResearchView.funding(g, r.field());
             funding.put(r.field(), fu);
-            room |= fu.roomPosts() > 0;
             levers |= drawsLevers(r, fu);
         }
         prizeLine = null;
         page.getChildren().add(Kept.scope("figures", () -> figures(ov)));
         if (nobodyAtResearch(ov)) {
-            final boolean hosted = room, drawn = levers;
-            page.getChildren().add(Kept.scope("alarm", () -> alarm(ov, hosted, drawn)));
+            final boolean drawn = levers;
+            page.getChildren().add(Kept.scope("alarm", () -> alarm(ov, drawn)));
         }
         if (!researching) page.getChildren().add(Kept.scope("default", () -> defaultCard(ov)));
         boolean any = false;
@@ -159,7 +158,7 @@ final class ResearchScreen {
     /** The three figures on top: the problems in reach, who is at work on them and what it costs a month, what was found here and what came from abroad. */
     HBox figures(ResearchView.Overview ov) {
         return PolicyScreen.statRow(
-                Kept.scope("reach", () -> PolicyScreen.stat("IN REACH", String.valueOf(ov.inReach()), Palette.TEXT_HEAD, ov.inReach() == 1 ? "problem" : "problems")),
+                Kept.scope("reach", () -> PolicyScreen.stat("IN REACH", String.valueOf(ov.inReach()), Palette.TEXT_HEAD, ov.inReach() == 1 ? "project" : "projects")),
                 Kept.scope("working", () -> PolicyScreen.stat("ACTIVE", people(ov.working()), Palette.TEXT_HEAD,
                         (Math.round(ov.working()) == 1 ? "researcher" : "researchers") + " · " + money(ov.researchBill()) + " a month")),
                 Kept.scope("found", () -> PolicyScreen.stat("LOCAL DISCOVERIES", String.valueOf(ov.foundHere()), Palette.TEXT_HEAD, ov.fromAbroad() + " from abroad")));
@@ -170,7 +169,7 @@ final class ResearchScreen {
      * there are some; amber where there are none), and the two ways in - a school (Build's education, the hub's own door) and a prize (the first prize line
      * on the page, where a field has one).
      */
-    HBox alarm(ResearchView.Overview ov, boolean hosted, boolean levers) {
+    HBox alarm(ResearchView.Overview ov, boolean levers) {
         boolean reach = ov.inReach() > 0;
         String tone = reach ? Palette.BAD : Palette.WARN;
         Label big = PolicyScreen.figure(reach ? String.valueOf(ov.inReach()) : people(ov.working()), Palette.SIZE_LEAD, tone);
@@ -178,8 +177,6 @@ final class ResearchScreen {
                 : "researchers without projects", Palette.SIZE_BODY + 1, Palette.TEXT_HEAD);
         HBox said = Kept.row(Palette.GAP, big, what);
         said.setAlignment(Pos.BASELINE_LEFT);
-        Label why = PolicyScreen.muted(hosted ? "No research funding"
-                : "No eligible school. Only prizes can attract labs.");
         HBox ways = Kept.row(6);
         ways.getChildren().add(Kept.scope("school", () -> {
             HBox pill = doorPill("Education", Icons.SCHOOLHOUSE, Palette.BUILDING, () -> policy.go(SCHOOL_DOOR));
@@ -193,7 +190,7 @@ final class ResearchScreen {
                 return pill;
             }));
         }
-        VBox text = Kept.column(4, said, why, ways);
+        VBox text = Kept.column(4, said, ways);
         text.setMinWidth(0);
         HBox.setHgrow(text, Priority.ALWAYS);
         HBox row = Kept.row(10, Kept.scope("icon", () -> iconSquare(Icons.FLASK, tone, 30, 16)), text);
@@ -265,7 +262,7 @@ final class ResearchScreen {
         Region gap = Kept.region();
         HBox.setHgrow(gap, Priority.ALWAYS);
         HBox head = Kept.row(10, Kept.scope("icon", () -> iconSquare(fieldIcon(f), fieldColour(f), 30, 15)),
-                Kept.column(1, name, PolicyScreen.muted(r.schoolsWords() + " · " + findsWords(r))), gap,
+                name, PolicyScreen.words(r.schoolsWords() + " · " + findsWords(r), Palette.SIZE_BODY, Palette.TEXT_LABEL), gap,
                 // Two scopes, one a state: the chip and the muted words are two kinds of label (the words wrap, the chip's does not), and a label one state
                 // kept would bring its wrap into the other's when a month moves a field's problems from none to some (KeptCheck 95: "1 in reach" wrapped).
                 r.inReach() > 0 ? Kept.scope("reach", () -> chip(r.inReach() + " in reach", Palette.WARN))

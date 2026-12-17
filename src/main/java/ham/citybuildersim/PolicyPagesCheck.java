@@ -1105,7 +1105,7 @@ public class PolicyPagesCheck {
                         && lever.readMax().equals(Money.pct2(TaxPolicy.MAX_INCOME_TAX)) && lever.readCurrent().equals(Money.pct2(policy.getIncomeTaxRate())));
         words = b.words();
         check(city + ": ...the page prints its ends, its step and its reading",
-                lever != null && words.stream().anyMatch(w -> w.startsWith(lever.readMin() + " to " + lever.readMax() + "   ·   one step is ")
+                lever != null && words.stream().anyMatch(w -> w.startsWith(lever.readMin() + " – " + lever.readMax() + "  ·  Step ")
                         && w.contains(String.format("%.2f", lever.step() * 100))) && words.contains(lever.readCurrent()));
         check(city + ": ...and its three chips (Profit, Sales, Wage at their rates) are on the page",
                 words.contains("Profit " + Money.pct2(policy.getProfitTaxRate())) && words.contains("Sales " + Money.pct2(policy.getSalesTaxRate()))
@@ -1644,10 +1644,10 @@ public class PolicyPagesCheck {
         // Where the bank stands, and the rule that binds it: Bank's getters.
         boolean lev = bank.leverageBinds();
         check(city + ": where the bank stands is Bank's: its book " + Money.money(bank.exposure()) + ", its equity " + Money.money(bank.equity()) + ", capital against the " + Money.pct2(bank.capitalMinimum()) + " minimum",
-                words.contains("THE BANK'S BOOK") && words.contains(Money.money(bank.exposure())) && words.contains("its equity " + Money.money(bank.equity()))
-                        && words.contains("against the " + Money.pct2(bank.capitalMinimum()) + " minimum"), words.toString());
+                words.contains("TOTAL EXPOSURE") && words.contains(Money.money(bank.exposure())) && words.contains("Equity " + Money.money(bank.equity()))
+                        && words.contains("Minimum " + Money.pct2(bank.capitalMinimum())), words.toString());
         check(city + ": the rule that binds is named with Bank.bindingRatio() (" + Money.pct2(bank.bindingRatio()) + "), " + (lev ? "leverage" : "capital"),
-                words.contains((lev ? "leverage" : "capital") + " is what holds lending back") && words.contains(Money.pct2(bank.bindingRatio())) || bank.bindingRatio() > 1e6, words.toString());
+                words.contains(lev ? "Leverage constraint" : "Capital constraint") && words.contains(Money.pct2(bank.bindingRatio())) || bank.bindingRatio() > 1e6, words.toString());
 
         // Each rule: one slider with the BankRules dial's ends, step and reading.
         for (BankRules.Dial d : BankRules.Dial.values()) dialOnPage(city, d.label, d.min, d.max, d.step, rules.get(d), BankRules.reading(d, rules.get(d)));
@@ -1793,7 +1793,7 @@ public class PolicyPagesCheck {
                     && rows.stream().filter(RowView::dial).count() == expected
                     && rows.stream().allMatch(r -> "The bank".equals(r.name()) ? !r.dial() : r.dial() && r.tick()), rows.toString());
             check(city + ": ...the tick marks the base rate, with adjustments for each sector or band",
-                    words.stream().anyMatch(w -> w.contains("The tick marks the base rate.") && w.contains("adjust")));
+                    words.contains("Tick · Base rate") && words.contains("Wage".equals(tax) ? "PAY BAND ADJUSTMENTS" : "SECTOR ADJUSTMENTS"));
             if (unpaid != null) b.press(unpaid);
             if ("Sales".equals(tax) && !owed.isEmpty()) b.press("Refunds (" + owed.size() + ")");
         }
