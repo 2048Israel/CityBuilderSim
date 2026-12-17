@@ -327,10 +327,10 @@ final class GovernmentScreen {
                         needLevel(all, CityNeeds.Kind.BORROWING) >= 2 ? Palette.BAD : Palette.TEXT_HEAD,
                         "Debt service",
                         owed <= 0 ? rated : annual > 0 ? String.format("%.0f%% of GDP", owed / annual * 100) : rated),
-                new Kpi("REVENUE", annual > 0 ? String.format("%.1f%%", yearOf(revenue, REVENUE_KEYS) / annual * 100) : "—",
+                new Kpi("REVENUE / GDP", annual > 0 ? String.format("%.1f%%", yearOf(revenue, REVENUE_KEYS) / annual * 100) : "—",
                         annual > 0 ? ofAnnualGdp(na) + (trailing(REVENUE_KEYS) ? ", the last twelve months" : "")
                                 : "No GDP", Palette.TEXT_HEAD,
-                        "Revenue sources", annual > 0 ? trailing(REVENUE_KEYS) ? "of GDP, the year" : "of GDP, this month" : "No GDP"));
+                        "Revenue sources", annual > 0 ? trailing(REVENUE_KEYS) ? "12 months" : "Annualised" : "No GDP"));
     }
 
     /** Where each of the five figures goes. */
@@ -900,7 +900,7 @@ final class GovernmentScreen {
                 return year;
             }));
         } else if (b.annual() > 0) {
-            right.getChildren().add(Kept.scope("rate", () -> words(monthShare(b, na, Math.abs(balance)), Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
+            right.getChildren().add(Kept.scope("rate", () -> words((balance >= 0 ? "Surplus " : "Deficit ") + shareShort(b.ofGdp(Math.abs(balance))) + " of GDP, annualised", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
         }
         HBox row = Kept.row(16, left);
         if (!right.getChildren().isEmpty()) row.getChildren().add(right);
@@ -1138,8 +1138,8 @@ final class GovernmentScreen {
     static String wealthWords(GovernmentView view) {
         if (Double.isFinite(view.wealthYears())) return "The government " + GovernmentView.yearsWords(view.wealthYears())
                 + " · " + view.band().label();
-        return "Net " + m(view.netWealth()) + (view.annualRevenue() <= 0
-                ? " · No revenue" : " · 12 months needed");
+        return "Net worth " + m(view.netWealth()) + (view.annualRevenue() <= 0
+                ? " · No revenue" : "");
     }
 
     /** Both too little and too much wealth call for attention; no band is drawn before a comparable year exists. */

@@ -19,9 +19,9 @@
 >      and KEPT the sum of every business's.
 >   2. THE GOVERNMENT'S HEADLINES ARE THEIR ROWS': Revenue's and Spending's headline, the total under their rows, the
 >      Overview's head and its flow card's are getTotalRevenue() and getTotalExpenses() and the rows' sum, and a
->      headline's share of GDP is its rows' shares summed; the balance is revenue less spending and the gains the books carry, each on a line; EARNED
->      and its steps are the balance and the balance and its steps are BANKED; TAX TAKE is the last twelve months' on
->      every page that says it; OWED is the debt card's; and (UX20) the new pages say the model's: the flow's head and its closing band, the walk's three, each tax's
+>      headline's share of GDP is its rows' shares summed; the balance is revenue less spending and the gains the books carry, each on a line; NET INCOME
+>      and its steps are the balance and the balance and its steps are CASH CHANGE; REVENUE is the last twelve months' on
+>      every page that says it; DEBT is the debt card's; and (UX20) the new pages say the model's: the flow's head and its closing band, the walk's three, each tax's
 >      rate and the non-taxes apart, Spending's lines, the debt's statement, and Sectors' The economy, whose four tiles are GDP's four parts,
 >      whose imports are the accounts' and whose alarms stand by their conditions.
 >   3. A DEFICIT IS NEVER GREEN, nor a month's surplus in a year that was a deficit: every balance and level NEEDS YOU

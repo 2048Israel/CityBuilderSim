@@ -3583,28 +3583,28 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L823 ...and the block's
   - L826 what the two bars leave is their difference
   - L829 the walk passes
-  - L833 EARNED and its steps come to the balance
-  - L835 the balance and its steps come to BANKED
+  - L833 NET INCOME and its steps come to the balance
+  - L835 the balance and its steps come to CASH CHANGE
   - L839 ...the gain on its own paper a step of it, in the bridge's fold
   - L844 ...and a line of the treasury's month
-  - L846 EARNED is the header's figure, BANKED the cash's
+  - L846 NET INCOME is the header's figure, CASH CHANGE the cash's
   - L852 Spending's gains stand under its total, the exchange's and its own paper's
   - L863 the year's paid out is what came in less the balance and the gains the balance has, its own paper's with them
   - L867 ...which is AGAINST THE ECONOMY's Paid out
-  - L873 TAX TAKE is the last twelve months' take over the year's output
+  - L873 REVENUE is the last twelve months' take over the year's output
   - L875 ...which is AGAINST THE ECONOMY's Taken in
-  - L877 OWED is every piece of paper's principal
+  - L877 DEBT is every piece of paper's principal
   - L881 ...and Revenue's line for the year says it
-  - L886 THE DEBT on Spending is OWED
+  - L886 THE DEBT on Spending is DEBT
   - L924 Wide Revenue fits the entire duty per litre with a three-letter currency sign
   - L949 the head's taken in and paid out are BudgetLines' lines summed, the accounts' totals, and the head says them
   - L954 the flow card's head is the same two figures
   - L959 fixture: a month that kept money, with gains the balance carries and no cash paid
   - L961 the flow closes on the balance:
   - L962 ...the gains join it, each by its name and figure
-  - L967 the walk's EARNED is the header's income
+  - L967 the walk's NET INCOME is the header's income
   - L968 ...its budget tile is the balance
-  - L969 ...and BANKED is what the treasury grew by, from what it opened with to what it closed with
+  - L969 ...and CASH CHANGE is what the treasury grew by, from what it opened with to what it closed with
   - L1000 fixture: taxes with a rate to read and lines that are not taxes, both with something in them (
   - L1001 every tax with a dial has its rate in its row, as TaxPolicy has it, and no line that is not a tax has one
   - L1002 the taxes stand first and what is not a tax apart, after them
@@ -37332,12 +37332,12 @@ _(no printed sections or labelled assertions found)_
 - **L473 5. Services > Health**
   - L489 overview: the head's OFF SICK is the sick rate (Health.getSickRate())
   - L490 overview: the head's BURIAL GROUND is the ground in months (Healthcare.monthsOfPlotsLeft(),
-  - L491 overview: the head's THE BILL is what health costs the city as spending (Healthcare.getGrossCost(),
+  - L491 overview: the head's COST is what health costs the city as spending (Healthcare.getGrossCost(),
   - L494 overview: ...and under it the net by its sign (Healthcare.getNetCost(), \"
   - L496 overview: the head's BACK IN FEES is the share of the cost fees cover (Healthcare.getCostRecovery(),
   - L501 overview:
   - L507 fixture: the month's wages and buildings differ and no fee came back
-  - L509 overview: the bill is the last line, its wages, buildings and fees the books' (Healthcare.getPayroll(), getUpkeep(), getFees()), and \"The books, wide\" is i...
+  - L509 overview: the bill is the last line, its wages, buildings and fees the books' (Healthcare.getPayroll(), getUpkeep(), getFees()), and \"Accounts\" is its door
   - L515 general care: the head's ring is the served share the model gives (
   - L519 general care: its fee is the model's (Healthcare.feeNow(GENERAL),
   - L523 childcare: the head's companions are the model's: INFANT DEATHS Healthcare.mortalityFactor(BABY), BIRTHS Healthcare.birthFactor(), A PLACE'S FEE Healthcare.f...
@@ -37360,7 +37360,7 @@ _(no printed sections or labelled assertions found)_
   - L600 fixture: three or more die of the influenza in 1909, more than of any cause this year, and it belongs to the year
   - L602 overview: the line names the cause that killed, and counts the table's causes
   - L605 wide: the table lists it now
-  - L611 books: \"The books, wide\" opens Health's Books sheet, and wide
+  - L611 books: \"Accounts\" opens Health's Books sheet, and wide
   - L614 books wide: the statement says \"
   - L616 books wide: Treatment fees, Funeral fees and Fees collected are the model's (Healthcare.getTreatmentFees(), getFuneralFees(), getFees())
   - L618 ...the chart is above the statement, and nothing hides behind \"details\"
@@ -37468,12 +37468,12 @@ _(no printed sections or labelled assertions found)_
   - L1210 overview: the head's POWER is the served share the model gives at the peak (CityNeeds' POWER row,
   - L1212 overview: the head's WATER is the served share the model gives (CityNeeds' WATER row,
   - L1214 overview: the head's UNSERVED is the month's unserved energy (UtilitiesHandler.getUnservedKwh(),
-  - L1216 overview: the head's THEY EARN is what the two plants net together (ServicesManager.getServiceNetIncome(),
+  - L1216 overview: the head's NET INCOME is what the two plants net together (ServicesManager.getServiceNetIncome(),
   - L1220 power: the head's PLANTS is what the plants make now (UtilitiesHandler.getProduction(),
   - L1223 power: what power earns is the book's: sales getElectricityRevenue() (
   - L1227 water: the head's MADE is what the works make now (UtilitiesHandler.getWaterProduction(),
   - L1231 water: what water earns is the book's: sales getWaterRevenue() (
-  - L1237 books: \"The books, wide\" opens Utilities' Books sheet, and wide
+  - L1237 books: \"Accounts\" opens Utilities' Books sheet, and wide
   - L1240 books: the statement says \"
   - L1242 books: the bars are named the same in every town (water: costs, never water: wages), and the sum of both is written
   - L1245 books: power that bills load and sells nothing says why (
@@ -37505,7 +37505,7 @@ _(no printed sections or labelled assertions found)_
   - L1348 books wide (Utilities, with the transfer)
   - L1350 books wide (Utilities, with the transfer) at
   - L1357 overview: the money line says each plant's outside net, the sale as an internal transfer worth
-  - L1358 overview: the head's THEY EARN is the services' net (
+  - L1358 overview: the head's NET INCOME is the services' net (
   - L1360 power: its earnings lead with the outside figure (
   - L1362 power: its wages are the book's (UtilitiesHandler.getElectricityPayroll(),
   - L1364 water: its wages are the book's (UtilitiesHandler.getWaterPayroll(),
@@ -37521,9 +37521,9 @@ _(no printed sections or labelled assertions found)_
   - L1421 the old door Safety > Books lands on the Books sheet
   - L1426 overview: the head's big figure is the month's crimes (Crime.getCrimes(),
   - L1430 overview: the head's POLICE COVER is the month's coverage (Crime.getCoverage(),
-  - L1433 overview: the head's TAKEN OFF is what the police take off the crimes with none (1 - Crime.getCrimes() / crimesWithoutPolice(),
+  - L1433 overview: the head's PREVENTED is what the police take off the crimes with none (1 - Crime.getCrimes() / crimesWithoutPolice(),
   - L1436 overview: the head's IN PRISON is the prisoners (Crime.prisoners(),
-  - L1438 overview: the head's THE BILL is what safety costs the city as spending (Crime.getGrossCost(),
+  - L1438 overview: the head's COST is what safety costs the city as spending (Crime.getGrossCost(),
   - L1441 overview: the police group's head says the cover (
   - L1443 overview: the police group's chips are the crimes with none and with these police (Crime.crimesWithoutPolice(), getCrimes())
   - L1445 overview: what it did - the tiles are the violent, killed and property crimes (Crime.getViolent(), getKilled(), getProperty()) and the chips the caught and t...
@@ -37537,7 +37537,7 @@ _(no printed sections or labelled assertions found)_
   - L1482 the founding constabulary's words stand while the police cost 0 and officers are on shift, in the police group
   - L1485 fixture: no police station and no prison stands
   - L1487 overview: nothing spent is the bill's ONE line, with the constabulary said in it
-  - L1489 books: \"The books, wide\" opens Safety's Books sheet, and wide
+  - L1489 books: \"Accounts\" opens Safety's Books sheet, and wide
   - L1490 books: no police station and no prison is ONE line, with the constabulary said in it, and no chart
   - L1492 ...and the figures row says the founding officers (
   - L1493 ...and what crime took is still there, with no click
@@ -37551,7 +37551,7 @@ _(no printed sections or labelled assertions found)_
   - L1526 fixture: a police station stands and the police cost something
   - L1527 the founding constabulary's words are gone while the police cost something (
   - L1530 overview: the founding constabulary is said nowhere while the police cost something, and the bill is the police's and the prisons' (
-  - L1532 overview: with a station paid, the head's THE BILL is what safety costs (Crime.getGrossCost(),
+  - L1532 overview: with a station paid, the head's COST is what safety costs (Crime.getGrossCost(),
   - L1534 books: what crime took is the crime's, and something was taken (Crime.getStolenFromHouseholds()
   - L1537 books: the police cost is a chart and its lines, and nothing of a constabulary not on the payroll
   - L1540 books: what it costs is the books' (BuildingManager.getSafetyPayroll(POLICE)

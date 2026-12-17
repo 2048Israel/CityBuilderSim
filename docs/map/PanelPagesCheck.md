@@ -102,7 +102,7 @@
 | 726 | `PanelPagesCheck.E_OVERVIEW` | `"services-education-overview", E_SCHOOLS = "services-education-schools", E_AF...` |  |
 | 729 | `PanelPagesCheck.EDUCATION_PAGES` | `{ { E_OVERVIEW, "Overview" }, { E_SCHOOLS, "Schools" }, { E_AFTER, "After sch...` | Education's pages: the walk's name and the page the system's own strip names. |
 | 1112 | `PanelPagesCheck.U_OVERVIEW` | `"services-utilities-overview", U_POWER = "services-utilities-power", U_WATER ...` |  |
-| 1115 | `PanelPagesCheck.U_BOOKS` | `"services-utilities-books"` | The sheet's name in a label: Utilities has no Books page of the walk, it is opened by the money line's "The books, wide" (booksOf). |
+| 1115 | `PanelPagesCheck.U_BOOKS` | `"services-utilities-books"` | The sheet's name in a label: Utilities has no Books page of the walk, it is opened by the money line's "Accounts" (booksOf). |
 | 1161 | `PanelPagesCheck.UTILITIES_PAGES` | `{ { U_OVERVIEW, "Overview" }, { U_POWER, "Power" }, { U_WATER, "Water" } }` | Utilities' pages: the walk's name and the page the system's own strip names. |
 | 1371 | `PanelPagesCheck.S_OVERVIEW` | `"services-safety-overview"` |  |
 | 1374 | `PanelPagesCheck.S_POLICE` | `"services-safety-police", S_PRISONS = "services-safety-prisons", S_BOOKS = "s...` | Safety is one page (UX20): the names of its old Police, Prisons and Books pages stand for their old doors, which open the overview and the sheet. |
@@ -176,7 +176,7 @@
 | 435 | 1 | `static String flow(double v)` | A flow as Services writes it ("under 1", "3"). |
 | 438 | 9 | `static String groundFigure()` | The ground as Services words it (Healthcare.plotsRemaining(), getBurials(), monthsOfPlotsLeft()): a figure for the head's BURIAL GROUND and Death care's big figure. |
 | 449 | 16 | `static void pagesFit(String area, String[][] pages) throws Exception` | A system's pages, each opened by its screen's own door, in both windows, in the panel and Wide: each is the page the strip names and every word of it fits (MoneyPagesCheck's fits). |
-| 467 | 4 | `static void booksOf(String overview) throws Exception` | A system's books sheet by its own door: its overview's last line, "The books, wide", pressed; the sheet opens wide. |
+| 467 | 4 | `static void booksOf(String overview) throws Exception` | A system's books sheet by its own door: its overview's last line, "Accounts", pressed; the sheet opens wide. |
 | 472 | 251 | `static void health() throws Exception` |  |
 
 ### 6. Services > Education (UX20: mockup 6; Education has no Books tab, its sheet is the overview's last line) (lines 724-1109)

@@ -870,7 +870,7 @@ public class BooksPanelCheck {
 
         // The tax take is one figure wherever it is said: the strip's, Revenue's year, and the economy card's bar.
         double take = b.year()[1] * 100;
-        check("REVENUE is the last twelve months' take over the year's output", after("REVENUE").equals(String.format("%.1f%%", take)), after("REVENUE") + " for " + take);
+        check("REVENUE is the last twelve months' take over the year's output", after("REVENUE / GDP").equals(String.format("%.1f%%", take)), after("REVENUE / GDP") + " for " + take);
         String economy = b.at("gov.economy");
         check("...which is AGAINST THE ECONOMY's Taken in", economy != null && economy.contains("Taken in | " + String.format("%.2f%%", take)), economy);
         String owed = after("DEBT");
@@ -1207,7 +1207,7 @@ public class BooksPanelCheck {
         double head = shareIn(lead);
         check(page + ": the headline's share of GDP is its rows' shares summed", Math.abs(head - shares) <= HEADLINE_OFF + rows * ROW_OFF, head + "% for " + shares + "%");
         b.government("Overview");
-        String key = BooksBench.money(total) + " " + verb;
+        String key = BooksBench.money(total) + ("Revenue".equals(page) ? " revenue" : " spending");
         check(page + ": the Overview's head says so", b.words().contains(key), key);
         String flow = BooksBench.money(na().getTotalRevenue()) + " in, " + BooksBench.money(na().getTotalExpenses()) + " out";
         String mine = "Revenue".equals(page) ? BooksBench.money(total) + " in, " : ", " + BooksBench.money(total) + " out";
