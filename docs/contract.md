@@ -87,13 +87,40 @@ own words, and it is the requirement.
 - **The month is a sequence, not a set.** `Game.nextMonth()` and
   `SimulationEngine.simulateMonth()` hold it; `docs/month-order.md` lists it.
   A line that lands in one phase and not the other is the classic bug here.
-- **Old saves need not load until the game is published** (2026-10-10; being on
-  itch.io is not that yet, 2026-10-27: "Not yet"; he says when). Write no
-  conversion code. A change that would make an old save load *wrongly* (not
-  merely incompletely: Gson leaves a missing key alone) bumps `SAVE_FORMAT`
-  and raises `GameVersion.OLDEST_LOADABLE_FORMAT` to it in the same batch, said
-  in its notes; the loader then refuses the save and names the build that
-  still opens it.
+- **From the late-January 2027 launch build, saves carry forward** (SAVE1,
+  Jerus, 2026-12-11: "at luanch saves must no longer break"). Until then a
+  change that would read a save wrongly bumps `SAVE_FORMAT` and raises
+  `GameVersion.OLDEST_LOADABLE_FORMAT` with it. At launch pin
+  `GameVersion.LAUNCH_SAVE_FORMAT` to the last distributed free demo's recorded
+  format (`docs/steam/distributed-demo.md`); that floor never rises. Every later public format, including
+  opt-in beta formats, ships its tested n-to-n+1 converter with the bump.
+  Conversion runs oldest first, logs the steps, and keeps the original save,
+  history and map before any overwrite. Each default release keeps native
+  young and grown fixtures for its format; the compatibility check loads old
+  formats and continues the newest cities. Never replace historical fixtures.
+- **Plain words** (2026-12-14, Jerus: "isnt clear professional terminology
+  with a super tiny amount of personality rather than metaphors everywhere?
+  ... and not just the tutorial, like the text everywhere"; why: "its like
+  calling corporate bonds "promises of merchants" and interest rates "the
+  price of tomorrow" normal people are confused, and people who really know
+  are even more confused"). Every word a player reads uses the standard term
+  an economist or a city planner would use (treasury, revenue, credit rating,
+  minimum wage, utilities), never a metaphor in a label, an instruction or an
+  explanation. One thing has one name everywhere: the name on the screen it
+  points at. Write whole sentences, or a label and a figure. A screen or card
+  has at most one light line of personality, never in a label, a figure or an
+  instruction ("Your town is waiting, Mayor." is the size). A word change
+  never moves or drops a figure, a warning or a cost. The test: if a player
+  who knows the subject has to wonder whether a word means the thing they
+  know, it is the wrong word. Plain terms also translate (Spanish comes first
+  after the launch).
+- **Few words** (2026-12-17, Jerus, on GLB1-B's founding pictures: "Remember
+  super few text, like small text below buttons is basically banned"; why:
+  "Cause like be honest, games dont have that"). A button, card, toggle or
+  slider has its label and its figure, and nothing in small type under it. An
+  explanation goes in an (i) tooltip or nowhere. Warnings and figures stay. A
+  batch that builds or changes a screen follows it there; the other screens
+  are WRD1's (`docs/queue/WRD1.md`), not swept by other batches.
 - **Every `println` is the log.** There is no separate logging call.
 - **Line endings: the repository stores LF** (`.gitattributes`), the `.bat`
   files CRLF. Never convert a file wholesale; `git ls-files --eol` shows no
@@ -371,6 +398,23 @@ own words, and it is the requirement.
   bank, bonds, the treasury and funds; `DataSave`, `HistorySave`, the load
   path, `SAVE_FORMAT`; threads and the UI-wide; BP1: a review costs 190k-260k
   tokens). The review line is a floor.
+- **Review rounds: one full review, then fixes only** (Jerus, 2026-12-15,
+  desk chat, on capping rounds with follow-up batches: "but then follow up
+  batches explode, into endless recurssion.. everywhere endless recursion even
+  now partially. then follow up have review upons review, and follow ups of
+  follow ups endlessly..."; on this rule: "Yes, send it"). Round 1 is the only
+  full review; its findings are the batch's complete list. Round 2 and later
+  check only that those findings were fixed properly and that the fixes did
+  not break the lines they touched: never a fresh hunt over the delta. A new
+  problem found after round 1 holds the batch only if a player would actually
+  lose a save or money, or the game would crash; "would actually" means a
+  player could plausibly reach it, not a setup no player has (SAVE1's
+  symlinked `XDG_DATA_HOME`). Anything else is dropped under "No batch adds
+  rows": no row, no Pending, no note asking for one, no follow-up batch. A
+  reviewer's brief for round 2 or later says so. WHY: every round reviewed
+  new code and every fix made new code, so a reviewer always found something:
+  SAVE1 reached 19 rounds, CUR1 11. With the list fixed at round 1 it only
+  shrinks, and the batch ends.
 - **The orchestrator answers what it safely can** (BP1, 2026-10-23: "dont most
   end up being rec?"): a session's question on the process, the code or its
   brief; a batch's recommended calls, taken and said in the notes; a Pending

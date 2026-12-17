@@ -3912,6 +3912,8 @@ public class BusinessDebtManager {
         projectSettledRepaid *= scale;
         lentBySector.replaceAll((k, v) -> v * scale);
         repaidBySector.replaceAll((k, v) -> v * scale);
+        feesThisMonth *= scale;
+        feesBySector.replaceAll((k, v) -> v * scale);
         for (BusinessDebt loan : loans) {
             if (loan != null) loan.redenominate(scale);
         }
@@ -3919,12 +3921,30 @@ public class BusinessDebtManager {
         writtenOffThisMonth.replaceAll((sector, off) -> off * scale);
         writtenOffTotal.replaceAll((sector, off) -> off * scale);
         assets.replaceAll((sector, value) -> value * scale);
+        cashBalance.replaceAll((sector, cash) -> cash * scale);
+        monthObligations.replaceAll((sector, due) -> due * scale);
+        overdraftForgiven.replaceAll((sector, forgiven) -> forgiven * scale);
         // ...and 0.7.8's two bases: what each owed when the capital rule was
         // set and when the insolvency check judged it. Money, like the rest.
         principalAtRule.replaceAll((sector, owed) -> owed * scale);
         principalJudged.replaceAll((sector, owed) -> owed * scale);
         // ...and the month's defaulted debt; its share is a share.
         defaultedThisMonth.replaceAll((sector, owed) -> owed * scale);
+        loansDefaultedThisMonth.replaceAll((sector, owed) -> owed * scale);
+        bondsDefaultedThisMonth.replaceAll((sector, owed) -> owed * scale);
+        cannotPayShort.replaceAll((sector, shortfall) -> shortfall * scale);
+        backstopInBanThisMonth.replaceAll((sector, amount) -> amount * scale);
+        interimHanded.replaceAll((sector, amount) -> amount * scale);
+        interimLentThisMonth.replaceAll((sector, amount) -> amount * scale);
+        interimMaturedThisMonth.replaceAll((sector, amount) -> amount * scale);
+        interimWrittenOffThisMonth.replaceAll((sector, amount) -> amount * scale);
+        largeRefused.replaceAll((sector, amount) -> amount * scale);
+        largestProjectExcess.replaceAll((sector, amount) -> amount * scale);
+        lineLentPastOldRule.replaceAll((sector, amount) -> amount * scale);
+        lineLentRationed.replaceAll((sector, amount) -> amount * scale);
+        notRenewedAtDefaultPoint.replaceAll((sector, amount) -> amount * scale);
+        refusedAtDefaultPoint.replaceAll((sector, amount) -> amount * scale);
+        shortfallLent.replaceAll((sector, amount) -> amount * scale);
         writtenThisMonth.replaceAll(w -> new Written(w.sector(), w.amount() * scale, w.leverage(), w.rate(), w.project()));
         // ...and the quarter's readings, which are money.
         for (double[] r : statements.values()) for (int i = 0; i < r.length; i++) r[i] *= scale;

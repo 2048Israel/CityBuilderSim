@@ -1,6 +1,6 @@
 # HomePower.java - 208 lines · 21 methods · 0 constants · model
 
-`ham/citybuildersim/HomePower.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HomePower.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > What the households' homes pay the utility for their power (PW8): the kW the homes the households live in draw, cell by cell,
 > the bill struck on it at the month's end, and the bill the settlement charged.
@@ -18,7 +18,7 @@
 
 **Uses:** [RateCase](RateCase.md) (5), [HousingRecipe](HousingRecipe.md) (2), [HousingChoice](HousingChoice.md) (2), [HouseholdBalance](HouseholdBalance.md) (2), [HousingInventory](HousingInventory.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (1)
 
-**Used by (5):** [DataSave](DataSave.md), [Game](Game.md), [HomePowerCheck](HomePowerCheck.md), [HousingMarket](HousingMarket.md), [SaveFileCheck](SaveFileCheck.md)
+**Used by (6):** [DataSave](DataSave.md), [Game](Game.md), [HomePowerCheck](HomePowerCheck.md), [HousingMarket](HousingMarket.md), [ReformFields](ReformFields.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Fields (state)
 

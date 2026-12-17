@@ -121,6 +121,7 @@ public final class LoanPackage {
         double s = smm(cpr), d = smm(cdr);
         double[] cash = new double[months], principal = new double[months];
         int t = 0;
+        // The quote projects a standardized pool per 100 of face.
         while (balance > 1e-6 && t < months) {
             int left = amortization - t;
             double sched;
@@ -250,7 +251,7 @@ public final class LoanPackage {
          * claim on the market's pool, in founding money: settleUp divides it by the currency's unit, so a reform drops the same packages (DenominationCheck).
          */
         static final double CENT = MoneyAudit.CENT;
-        /** The least a balance is read as, so a book with no loans does not divide by zero. */
+        /** The least a balance is read as, in founding money, so an empty book does not divide by zero. */
         static final double TINY = 1e-9;
 
         /** The packages the bank has sold and still has a claim on, oldest first. */
@@ -560,9 +561,10 @@ public final class LoanPackage {
             cardPassThrough(hb, paid);                                                     // a, the card packages'
             pool(market, paid);                                                            // b
             settleUp(g, paid);                                                             // c
-            observe(Kind.UNINSURED, 12 * market.defaults(false) / Math.max(hb.homeMortgageBalance(false) + market.defaults(false), TINY));      // d
-            observe(Kind.INSURED, 12 * market.defaults(true) / Math.max(hb.homeMortgageBalance(true) + market.defaults(true), TINY));
-            observe(Kind.CARDS, 12 * hb.getWrittenOff() / Math.max(cardBefore, TINY));    // the cards': the year's charge-off rate at this month's
+            double tiny = g.getDenomination().money(TINY);
+            observe(Kind.UNINSURED, 12 * market.defaults(false) / Math.max(hb.homeMortgageBalance(false) + market.defaults(false), tiny));      // d
+            observe(Kind.INSURED, 12 * market.defaults(true) / Math.max(hb.homeMortgageBalance(true) + market.defaults(true), tiny));
+            observe(Kind.CARDS, 12 * hb.getWrittenOff() / Math.max(cardBefore, tiny));    // the cards': the year's charge-off rate at this month's
             cdrAt = (cdrAt + 1) % REFERENCE;
             sell(g, contracts, cityLent);                                                  // e
             ringAt = (ringAt + 1) % YEAR;                                                  // LP1: the slot stands full till sell() opens it: every reader sees the YEAR completed months
@@ -793,7 +795,7 @@ public final class LoanPackage {
                 }
             }
             double kept = Math.max(0, cardBefore - hb.totalRepaid() - hb.getWrittenOff());   // what is left of the old book
-            cardLax = Math.max(0, Math.min(1, (cardLax * kept + lax * added) / Math.max(book, TINY)));
+            cardLax = Math.max(0, Math.min(1, (cardLax * kept + lax * added) / Math.max(book, g.getDenomination().money(TINY))));
             cardBefore = book;
         }
 

@@ -252,33 +252,50 @@ final class ReplayMode {
 
     /* ------------------------------- the menu's entries ------------------------------- */
 
-    /**
-     * The main menu's two entries (TR1): "Record this city" - only while a city is open - which says under it what it keeps,
-     * and "Replay a recording", always.
-     */
-    List<Node> menuEntries() {
-        List<Node> entries = new ArrayList<>();
+    /** Only on the pause box. Toggling updates the same button, with no new screen or city snapshot. */
+    Button recordButton() {
         Game g = ui.game;
-        if (ui.replayCityOpen() && g != null && !g.isReplayCopy()) {
+        Button b = new Button();
+        b.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        Runnable draw = () -> {
             boolean recording = g.isRecording();
-            String under = "every month kept for replay";
+            String tip = recording ? "Stop recording" : "Record this city";
+            b.setAccessibleText(tip);
+            b.setTooltip(new javafx.scene.control.Tooltip(tip));
+            b.setText(recording ? megabytes(Recording.at(g.recordingFolder()).bytes()) : null);
+            b.setContentDisplay(javafx.scene.control.ContentDisplay.RIGHT);
+            b.setGraphicTextGap(9);
+            javafx.scene.canvas.Canvas film = new javafx.scene.canvas.Canvas(22, 22);
+            var pen = film.getGraphicsContext2D();
             if (recording) {
-                Recording r = Recording.at(g.recordingFolder());
-                int kept = r.months().length;
-                under = (kept == 0 ? "nothing written yet" : kept + (kept == 1 ? " month" : " months") + " kept") + " · " + megabytes(r.bytes());
+                pen.setFill(javafx.scene.paint.Color.web("#ed4747"));
+                pen.fillRoundRect(2, 2, 18, 18, 4, 4);
+            } else {
+                pen.setLineWidth(1.6);
+                pen.setStroke(javafx.scene.paint.Color.web(Palette.TEXT_LABEL));
+                pen.strokeRoundRect(1, 2, 20, 18, 3, 3);
+                for (int x : new int[] {6, 16}) pen.strokeLine(x, 2, x, 20);
+                pen.strokeLine(1, 11, 21, 11);
+                for (int y : new int[] {6, 16}) {
+                    pen.strokeLine(1, y, 6, y);
+                    pen.strokeLine(16, y, 21, y);
+                }
             }
-            Button record = ui.replayButton("Record this city: " + (recording ? "on" : "off"), under, false);
-            record.setOnAction(e -> {
-                g.setRecording(!g.isRecording());
-                System.out.println("Recording " + (g.isRecording() ? "on" : "off") + " for " + g.getCityName() + ".");
-                ui.showMainMenu();
-            });
-            entries.add(record);
-        }
-        Button replay = ui.replayButton("Replay a recording", "film a recorded city again, month by month", false);
-        replay.setOnAction(e -> showList(null));
-        entries.add(replay);
-        return entries;
+            b.setGraphic(film);
+        };
+        Runnable highlight = () -> b.setStyle("-fx-padding: 8; -fx-cursor: hand; -fx-background-radius: 7;"
+                + "-fx-font-size: 13px; -fx-text-fill: " + Palette.TEXT_LABEL + "; -fx-background-color: "
+                + (b.isHover() || b.isFocused() ? Palette.HOVER : "transparent") + ";");
+        highlight.run();
+        b.hoverProperty().addListener(o -> highlight.run());
+        b.focusedProperty().addListener(o -> highlight.run());
+        draw.run();
+        b.setOnAction(e -> {
+            g.setRecording(!g.isRecording());
+            System.out.println("Recording " + (g.isRecording() ? "on" : "off") + " for " + g.getCityName() + ".");
+            draw.run();
+        });
+        return b;
     }
 
     private static String megabytes(long bytes) {
@@ -462,10 +479,9 @@ final class ReplayMode {
         player = null;
         ghost = null;
         realGame = null;
-        ui.showMainMenu();
-        // Continue goes back to the real city's own screen, not to the replay's last, which the menu has just taken as its.
         ui.replaySetResumeTo(realResume);
         realResume = null;
+        ui.returnToGlobe();
     }
 
     /** Opens the recording in a folder at its first month (a harness's way in; the list's rows enter the recording they were drawn from). */

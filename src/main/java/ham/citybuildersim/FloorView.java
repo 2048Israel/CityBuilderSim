@@ -68,11 +68,11 @@ public final class FloorView {
     private final double stagedFloor;
 
     // Against the going rate.
-    private final double goingRate, floor, staged, unskilledWage;
+    private final double goingRate, floor, staged, unskilledWage, held, heldNow;
     private final double floorOverGoing, stagedOverGoing, unskilledOverGoing;
 
     // Against the average wage, the nations.
-    private final double averageWage, floorOverAverage, stagedOverAverage, lowBandsShare;
+    private final double averageWage, floorOverAverage, stagedOverAverage, heldNowOverAverage, lowBandsShare;
     private final List<Nation> nations;
     private final Nation lowestNation, highestNation, canada, bandLow, bandHigh;
     private final int nationsInBand;
@@ -91,6 +91,10 @@ public final class FloorView {
     // The preview, the floor's own move only.
     private final double lifted, liftedShare, liftedPayNow, liftedPayThen, payrollNow, payrollThen, payrollMove;
 
+    // ...and its hold next month (WGB1).
+    private final double liftedNext, liftedNextShare, liftedPayToday, liftedPayNext, payrollNextNow, payrollNextThen, liftedAnyway, anywayTarget;
+    private final double floorNextNow, floorNextThen, passingNext, passingPay, fallingNext, fallingShare, stagedTieShare;
+
     // Per job, and the joined market.
     private final List<JobRow> jobs;
     private final boolean joined;
@@ -108,9 +112,14 @@ public final class FloorView {
         goingRate = market.cashGoingRate();
         floor = market.cashMinimumWage();
         staged = market.cashAt(stagedFloor);
+        // The floors as the dial holds them (REV-WGB1): under the tie to the average wage the share is held to its bounds, so a dial past 70% of the
+        // average holds the floor at 70% of it; the dial itself under the other ties. What the shares, the zones, the rows and the year read.
+        double cappedNow = PolicyPreview.floorCappedAt(g, market.getMinimumWage()), cappedThen = PolicyPreview.floorCappedAt(g, stagedFloor);
+        held = market.cashAt(cappedThen);
+        heldNow = market.cashAt(cappedNow);
         unskilledWage = market.getWage(JobType.NO_DIPLOMA);
         floorOverGoing = over(floor, goingRate);
-        stagedOverGoing = over(staged, goingRate);
+        stagedOverGoing = over(held, goingRate);
         unskilledOverGoing = over(unskilledWage, goingRate);
 
         // Every job: posts and the posts filled as getJobsFilled() counts them (posts x fill rate, unrounded).
@@ -122,8 +131,8 @@ public final class FloorView {
             int i = job.ordinal();
             long n = i < posts.length ? posts[i] : 0;
             double filled = i < posts.length && i < fill.length ? posts[i] * fill[i] : 0;
-            double now = market.targetWageAt(job, market.getMinimumWage());
-            double then = market.targetWageAt(job, stagedFloor);
+            double now = market.targetWageAt(job, cappedNow);
+            double then = market.targetWageAt(job, cappedThen);
             rows.add(new JobRow(job, n, filled, market.getWage(job), now, then, PolicyPreview.floorMoves(now, then), n == 0));
             filledTotal += filled;
             if (WageBand.of(job).ordinal() < 2) lowBandsFilled += filled;
@@ -136,7 +145,8 @@ public final class FloorView {
         averageWage = people.getAverageWage();
         boolean employed = averageWage > 0 && Double.isFinite(averageWage);
         floorOverAverage = employed ? floor / averageWage : Double.NaN;
-        stagedOverAverage = employed ? staged / averageWage : Double.NaN;
+        stagedOverAverage = employed ? held / averageWage : Double.NaN;
+        heldNowOverAverage = employed ? heldNow / averageWage : Double.NaN;
 
         // The nations: every one with a finite ratio, lowest first.
         List<Nation> found = new ArrayList<>();
@@ -195,6 +205,24 @@ public final class FloorView {
         payrollThen = move.billThen();
         payrollMove = move.billThen() - move.billNow();
 
+        // ...and its hold next month: the floor as the month strikes it, today's group under it by band, and those falling to it (REV-WGB1).
+        PolicyPreview.FloorHold hold = PolicyPreview.floorHoldAt(g, stagedFloor);
+        liftedNext = hold.workers();
+        liftedNextShare = over(hold.workers(), postsFilled);
+        liftedPayToday = hold.workers() > 0 ? hold.payToday() / hold.workers() : Double.NaN;
+        liftedPayNext = hold.workers() > 0 ? hold.payNext() / hold.workers() : Double.NaN;
+        payrollNextNow = hold.billNow();
+        payrollNextThen = hold.billThen();
+        liftedAnyway = hold.anyway();
+        anywayTarget = hold.anyway() > 0 ? hold.anywayTarget() / hold.anyway() : Double.NaN;
+        floorNextNow = hold.floorNow();
+        floorNextThen = hold.floorThen();
+        passingNext = hold.passing();
+        passingPay = hold.passing() > 0 ? hold.passingPay() / hold.passing() : Double.NaN;
+        fallingNext = hold.falling();
+        fallingShare = over(hold.falling(), postsFilled);
+        stagedTieShare = tie == LabourMarket.FloorTie.AVERAGE_WAGE ? market.tieShareSetAt(stagedFloor) : Double.NaN;
+
         joined = people.fillByBand().joinedAbove(lowestBand);
     }
 
@@ -218,20 +246,45 @@ public final class FloorView {
     public double goingRate() { return goingRate; }
     /** The floor in force in today's money: LabourMarket.cashMinimumWage(). */
     public double floor() { return floor; }
-    /** The staged floor in today's money: LabourMarket.cashAt(stagedFloor). */
+    /** The staged floor in today's money, the dial's reading: LabourMarket.cashAt(stagedFloor). */
     public double staged() { return staged; }
+    /**
+     * The floor the staged dial holds, in today's money (REV-WGB1): LabourMarket.cashAt(PolicyPreview.floorCappedAt()). Under the tie to the average wage
+     * the share held to its bounds (a dial at 150% of the average holds the floor at 70% of it); staged() exactly under the other ties.
+     */
+    public double held() { return held; }
+
+    /**
+     * Whether the staged dial and the floor in force give the same floor next month (REV-WGB1): under the tie to the average wage, two settings past
+     * 70% of the average; then nobody's pay moves and the card says unchanged. PolicyPreview.floorMoves() on floorNextNow() and floorNextThen().
+     */
+    public boolean nextUnchanged() { return !PolicyPreview.floorMoves(floorNextNow(), floorNextThen()); }
+    /** ...and the floor in force as the tie holds it next month (cashAt(floorCappedAt()) at the floor in force); floor() exactly under the other ties. */
+    public double heldNow() { return heldNow; }
     /** What the unskilled job is paid now: the lowest band's job, LabourMarket.getWage(NO_DIPLOMA). */
     public double unskilledWage() { return unskilledWage; }
     /** The floor over the going rate; NaN when the going rate is nothing. */
     public double floorOverGoing() { return floorOverGoing; }
-    /** The staged floor over the going rate. */
+    /** The floor the staged dial holds over the going rate (held()). */
     public double stagedOverGoing() { return stagedOverGoing; }
     /** The unskilled wage over the going rate. */
     public double unskilledOverGoing() { return unskilledOverGoing; }
     /** The zone the floor in force falls in; null when its share is not a number. */
     public Zone floorZone() { return zoneOf(floorOverGoing); }
-    /** The zone the staged floor falls in. */
+    /** The zone the floor the staged dial holds falls in. */
     public Zone stagedZone() { return zoneOf(stagedOverGoing); }
+
+    /** The floor the month strikes from the floor in force (heldNow()) over the going rate, and its zone (REV-WGB1: under the tie, after Apply, not the setting's). */
+    public double heldNowOverGoing() { return over(heldNow, goingRate); }
+
+    /** ...its zone. */
+    public Zone heldNowZone() { return zoneOf(heldNowOverGoing()); }
+
+    /** ...over the average wage; NaN with nobody employed. */
+    public double heldNowOverAverage() { return heldNowOverAverage; }
+
+    /** The zone a figure in today's money stands in, by its share of the going rate (zoneOf(): the one boundary, equality in the glut). */
+    public Zone zoneAt(double cash) { return zoneOf(over(cash, goingRate)); }
 
     /* =====================================================================
        AGAINST THE AVERAGE WAGE, AND THE NATIONS
@@ -241,7 +294,7 @@ public final class FloorView {
     public double averageWage() { return averageWage; }
     /** The floor's share of the average wage; NaN with nobody employed. */
     public double floorOverAverage() { return floorOverAverage; }
-    /** The staged floor's share of the average wage; NaN with nobody employed. */
+    /** The share of the average wage the staged dial holds the floor at (held(): under the tie, within its bounds); NaN with nobody employed. */
     public double stagedOverAverage() { return stagedOverAverage; }
     /** The share of the posts filled that are in the two lowest wage bands (why a city reads high against the average wage); NaN with none filled. */
     public double lowBandsShare() { return lowBandsShare; }
@@ -301,6 +354,25 @@ public final class FloorView {
     public double everyoneElse() { return everyoneElse; }
     /** The posts paid the floor over the posts filled; NaN with none filled. */
     public double paidShare() { return over(paidTotal, postsFilled); }
+
+    /**
+     * The most a worker paidTotal() counts is paid (REV-WGB1): the floor in force as set times 1 + PINNED_TOLERANCE, LabourMarket.isPaidTheFloor()'s rule.
+     * Anyone paid less is counted too, so after Apply, before the month strikes the floor, a worker paid under the setting is among them.
+     */
+    public double paidUpTo() { return floor * (1 + LabourMarket.PINNED_TOLERANCE); }
+
+    /** Whom paidTotal() counts, in words (REV-WGB1), the one limit the tile, the sentence under the knob and the line under the tiles all say. */
+    public static final String PAID_LIMIT = "paid up to " + Math.round(LabourMarket.PINNED_TOLERANCE * 100) + "% above the set minimum";
+
+    /** ...and whom nearTotal() counts (LabourMarket.isNearTheFloor()): the band past that limit. */
+    public static final String NEAR_LIMIT = "paid more than " + Math.round(LabourMarket.PINNED_TOLERANCE * 100) + "% and up to "
+            + Math.round(LabourMarket.NEAR_FLOOR * 100) + "% above the set minimum";
+
+    /** A figure in today's money over the going rate; NaN when the going rate is not a positive number (REV-WGB1: the page compares a setting's with next month's). */
+    public double overGoing(double cash) { return over(cash, goingRate); }
+
+    /** ...over the average wage; NaN with nobody employed. */
+    public double overAverage(double cash) { return averageWage > 0 && Double.isFinite(averageWage) ? cash / averageWage : Double.NaN; }
     /** The posts paid a little over the floor, over the posts filled; NaN with none filled. */
     public double nearShare() { return over(nearTotal, postsFilled); }
     /** The posts neither paid the floor nor near it, over the posts filled; NaN with none filled. */
@@ -336,6 +408,42 @@ public final class FloorView {
     /** The city's wage bill a month once wages have walked to the staged floor, less what it is at the floor in force. */
     public double payrollMove() { return payrollMove; }
 
+    /**
+     * Today's group (REV-WGB1): for a raised floor the posts filled paid under it today, as the month strikes it (floorNextThen()), whatever their wages
+     * do next month; for a lowered one the posts filled paid less next month (PolicyPreview.floorHoldAt()).
+     */
+    public double liftedNext() { return liftedNext; }
+    /** Those workers over the posts filled; NaN with none filled. */
+    public double liftedNextShare() { return liftedNextShare; }
+    /** Their average monthly pay today; NaN with none in the group. */
+    public double liftedPayToday() { return liftedPayToday; }
+    /** Their average monthly pay next month at the staged floor; NaN with none in the group. */
+    public double liftedPayNext() { return liftedPayNext; }
+    /** The city's wage bill next month at the floor in force, the posts filled (FloorHold.billNow()). */
+    public double payrollNextNow() { return payrollNextNow; }
+    /** ...and at the staged floor (FloorHold.billThen()). */
+    public double payrollNextThen() { return payrollNextThen; }
+    /** The posts filled among those a raised floor raises to it next month whose own targets are over it: rising there anyway (FloorHold.anyway()). */
+    public double liftedAnyway() { return liftedAnyway; }
+    /** Their average target, the same at both floors; NaN with none. */
+    public double anywayTarget() { return anywayTarget; }
+    /** The floor in today's money next month at the floor in force, as the month strikes it (PolicyPreview.floorNextAt(): the tie to the average wage). */
+    public double floorNextNow() { return floorNextNow; }
+    /** ...and with the staged floor set today: under the tie it can differ from staged() (a share held at MAX_TIE_SHARE). */
+    public double floorNextThen() { return floorNextThen; }
+    /** Whether the staged floor, as the month strikes it, is over the floor in force's next month (the rows read "under the new floor today"). */
+    public boolean raisedNext() { return floorNextThen > floorNextNow && PolicyPreview.floorMoves(floorNextNow, floorNextThen); }
+    /** The posts filled in today's group whose wages pass the raised floor next month on their own (FloorHold.passing()). */
+    public double passingNext() { return passingNext; }
+    /** Their average pay next month, the same at both floors; NaN with none. */
+    public double passingPay() { return passingPay; }
+    /** The posts filled paid over the raised floor today whose wages fall under it next month, so it holds them at it (FloorHold.falling()). */
+    public double fallingNext() { return fallingNext; }
+    /** Those workers over the posts filled; NaN with none filled. */
+    public double fallingShare() { return fallingShare; }
+    /** A count of people over the posts filled (REV-WGB1: each row's count with its own share, so a row reading 0 before reads 0, not the share after); NaN with none filled. */
+    public double ofFilled(double count) { return over(count, postsFilled); }
+
     /* =====================================================================
        PER JOB, AND THE JOINED MARKET
        ===================================================================== */
@@ -353,11 +461,39 @@ public final class FloorView {
        THE WORDS
        ===================================================================== */
 
-    /** Who the floor holds: how many workers are paid it, or that nobody is and what unskilled work goes for. `money` is the screen's money writer. */
+    /**
+     * Whom paidTotal() counts, exactly (REV-WGB1): the workers paid up to PINNED_TOLERANCE above the floor in force as set (PAID_LIMIT, paidUpTo()), not those
+     * paid the floor itself; or that nobody is, and what unskilled work goes for. `money` is the screen's money writer.
+     */
     public String holdsWords(DoubleFunction<String> money) {
         long n = Math.round(paidTotal);
-        if (n >= 1) return "Holds " + FORMAT.count(n) + " " + (n == 1 ? "worker" : "workers") + ": they are paid the floor itself.";
-        return "Nobody here is paid it: unskilled work goes for " + money.apply(unskilledWage) + ".";
+        if (n >= 1) return FORMAT.count(n) + " " + (n == 1 ? "worker is " : "workers are ") + PAID_LIMIT + " (" + money.apply(paidUpTo()) + " a month or less).";
+        return "Nobody is " + PAID_LIMIT + ". The unskilled wage is " + money.apply(unskilledWage) + " a month.";
+    }
+
+    /**
+     * What today's group under a raised floor was doing without it (WGB1, REV-WGB1), one line: those whose wages pass it next month on their own (the
+     * same pay at either floor), and those it raises whose own targets are over it, so it brings the raise sooner. Null when the floor is not raised
+     * or neither is anyone.
+     */
+    public String anywayWords(DoubleFunction<String> money) {
+        long pass = Math.round(passingNext), n = Math.round(liftedAnyway);
+        if (!raisedNext() || pass + n < 1) return null;
+        String passWords = pass < 1 ? null : "Workers reaching the new minimum next month under either setting · " + FORMAT.count(pass)
+                + " · Average pay next month " + money.apply(passingPay);
+        if (n < 1) return passWords;
+        String anyway = "Workers getting a raise sooner · " + FORMAT.count(n) + " · Average target pay under either setting " + money.apply(anywayTarget);
+        return passWords == null ? anyway : passWords + "\n" + anyway;
+    }
+
+    /**
+     * That the tie to the average wage strikes the staged floor at another figure next month (REV-WGB1): a floor staged at the average wage holds the
+     * share at MAX_TIE_SHARE, and the month sets the floor at that share of the average before the wages are walked. Null when the month keeps it.
+     */
+    public String tieWords(DoubleFunction<String> money) {
+        if (tie != LabourMarket.FloorTie.AVERAGE_WAGE || !PolicyPreview.floorMoves(staged, floorNextThen)) return null;
+        String target = stagedTieShare >= LabourMarket.MAX_TIE_SHARE ? "Maximum target" : stagedTieShare <= LabourMarket.MIN_TIE_SHARE ? "Minimum target" : "Target";
+        return target + " " + FORMAT.pct(stagedTieShare) + " of average pay · Minimum wage " + money.apply(floorNextThen) + " from next month";
     }
 
     /** That diploma holders fill the unskilled posts, so both bands pay the one wage; null when the bands are not one market. */
@@ -367,10 +503,9 @@ public final class FloorView {
         return "One market: " + above.label().toLowerCase(Locale.ROOT) + " holders fill the unskilled posts, so both pay " + money.apply(unskilledWage) + ".";
     }
 
-    /** Why the gauge against the average wage reads high, when it does (the floor's share of it is over the middle band's top); null otherwise. */
+    /** Job mix when the minimum-to-average ratio exceeds the shaded range. */
     public String readsHighWords() {
         if (bandHigh == null || Double.isNaN(floorOverAverage) || !(floorOverAverage > bandHigh.kaitz())) return null;
-        return "This city reads high because " + FORMAT.pct(lowBandsShare) + " of its posts are unskilled or diploma posts, paid near the floor; "
-                + "the gauge against unskilled work is the one that says whether the floor bites.";
+        return "The ratio is above the shaded range. Unskilled and diploma jobs account for " + FORMAT.pct(lowBandsShare) + " of filled jobs.";
     }
 }

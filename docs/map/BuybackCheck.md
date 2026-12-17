@@ -1,6 +1,6 @@
 # BuybackCheck.java - 1,640 lines · 50 methods · 9 constants · harnesses
 
-`ham/citybuildersim/BuybackCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BuybackCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The city's paper bought back in a reverse auction (CD4, spec-city-debt.md
 > section 6.2-6.3; D12, D17-D19, D26, D34): every holder but the central bank
@@ -66,7 +66,7 @@
 
 **Uses:** [Buyback](Buyback.md) (199), [Game](Game.md) (32), [Debt](Debt.md) (30), [Auction](Auction.md) (22), [PriceLevel](PriceLevel.md) (22), [MoneyAudit](MoneyAudit.md) (15), [DebtManager](DebtManager.md) (13), [Founding](Founding.md) (13), [HouseholdBalance](HouseholdBalance.md) (9), [GameFiles](GameFiles.md) (6), [LongTermBond](LongTermBond.md) (5), [CapitalFlows](CapitalFlows.md) (4), [Sectors](Sectors.md) (4), [Bank](Bank.md) (4), [RestructureCheck](RestructureCheck.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2), [OutwardInvestment](OutwardInvestment.md) (2), [CallTree](CallTree.md) (2), [MediumTermBond](MediumTermBond.md) (2), [CentralBank](CentralBank.md) (1), [ForeignDebtCheck](ForeignDebtCheck.md) (1), [Rollover](Rollover.md) (1), [HistorySave](HistorySave.md) (1), [TempDirs](TempDirs.md) (1), [DebtQuote](DebtQuote.md) (1), [BuildingManager](BuildingManager.md) (1)
 
-**Used by (1):** [AshbourneMendsCheck](AshbourneMendsCheck.md)
+**Used by (2):** [AshbourneMendsCheck](AshbourneMendsCheck.md), [ReformPayments](ReformPayments.md)
 
 ## Sections
 

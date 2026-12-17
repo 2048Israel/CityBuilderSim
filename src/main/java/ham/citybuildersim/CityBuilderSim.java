@@ -22,10 +22,23 @@ import javafx.application.Application;
  */
 public class CityBuilderSim {
 
-    public static void main(String[] args) {
+    /**
+     * The start-up's gate, main's first act (SVS1 REV #15, #20): the save folder's claim, then the log. A second copy of the game
+     * on a folder in use touches nothing there, so the running game's log is neither rotated nor written, and its window only
+     * says the game is already running; the window takes this result (SaveFolderClaim.atLaunch) rather than claiming again.
+     * SaveSafetyCheck 2a and REV 5 run it in a child JVM of their own, on a scratch folder: the gate alone, never the rest of main,
+     * which marks a player's game.
+     */
+    static SaveFolderClaim.Outcome gate() {
 
         /*
-         * Logging first, before anything else can fail.
+         * The save folder's claim first (SVS1 REV #20), before the log or
+         * anything else opens a file of the folder.
+         */
+        SaveFolderClaim.Outcome claim = SaveFolderClaim.claimAtLaunch(GameFiles.defaultDirectory());
+
+        /*
+         * Logging next, before anything else can fail.
          *
          * Everything the game prints goes to System.out, and in a packaged
          * build there is no console attached - so without this, every
@@ -33,7 +46,15 @@ public class CityBuilderSim {
          * nowhere. Starting it here means even a crash during startup lands in
          * the file.
          */
-        GameLog.start(new GameFiles());
+        if (claim != SaveFolderClaim.Outcome.IN_USE) GameLog.start(new GameFiles());
+        if (claim == SaveFolderClaim.Outcome.UNAVAILABLE)
+            System.out.println("The save folder could not be claimed; the game runs without the claim (SaveFolderClaim).");
+        return claim;
+    }
+
+    public static void main(String[] args) {
+
+        gate();
 
         installCrashHandler();
 

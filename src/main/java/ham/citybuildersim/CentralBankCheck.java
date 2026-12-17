@@ -1073,8 +1073,9 @@ public class CentralBankCheck {
         /*
          * The bank is in resolution here and bids nothing (Game.auctionBidders()), so it is brought back into business first
          * (ASH4-A, 2026-11-30), with room over Bank.RISK_CITY for the note. Under Auction.MAX_SPARE_IN_ONE_ISSUE the households bid a
-         * quarter of a spare of 1.20 (0.30) and the firms 0.06, short of the smallest issue worth selling, Game.minimumIssueSize(),
-         * whose floor MINIMUM_ISSUE_FLOOR a reform does not scale (1.29), so without the bank the sale books nothing.
+         * quarter of a spare of 1.20 (0.30) and the firms 0.06. Until REV-CUR1 delta 2 (3) that was short of the smallest issue
+         * worth selling, Game.minimumIssueSize(), its floor left unscaled by the reform above at 1.29, and without the bank the sale
+         * booked nothing; the floor is the founding's in today's unit now (0.0129), and the bank's bid stays as the note's fixture.
          */
         Bank thin = city.getBank();
         thin.injectCapital(Math.max(0, thin.resolutionExitEquity() - thin.equity())

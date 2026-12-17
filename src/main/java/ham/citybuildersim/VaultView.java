@@ -14,7 +14,8 @@ import java.util.List;
  * of its own choosing: the worths add to getReservesUsd() to the bit (the same additions in the same order), the shares to 1, and the month's move is the
  * history's - read from the saved series, so a city just loaded shows it.
  * <p>
- * UNITS. Money in the model is thousands: held is thousands of the money's own units, worthUsd thousands of US$, worthD thousands of the city's money
+ * UNITS. Every foreign figure here is in today's units, as MoneyReform (CUR1) shows them (a unit of 1 until a money reforms, so the model's own figure); the shares and worthD are not.
+ * Money in the model is thousands: held is thousands of the money's own units, worthUsd thousands of US$, worthD thousands of the city's money
  * (at the rate of the day, D$ a US$). move is a share (a euro up 2% against the US$ is +0.02; the US$ itself 0), NaN where the history does not hold two
  * months of it - and gold's is the price's own (Game.getGoldMove: pure, so a city just loaded shows it). policyRate is a fraction a year, NaN with no policy rates. owedOwn is what the city owes in the money (DebtManager.getForeignPrincipalIn,
  * CD8: the principal of every foreign piece written in it), thousands of its own units, and owedUsd that at the vault's rate for it (NaN with owed and no rate).
@@ -37,6 +38,7 @@ public record VaultView(List<Row> rows, double worthUsd, double worthD, double d
         PolicyRates policy = g.getPolicyRates();
         DebtManager debts = g.getDebtManager();
         HistorySave history = g.getHistorySave();
+        MoneyReform mr = g.getMoneyReform();
         double rate = fx.getRate();
         // the same additions in the same order as getReservesUsd(): the US$'s balance first, then each of the others at its day's rate
         double total = fx.getHoldingUsd(0);
@@ -44,12 +46,16 @@ public record VaultView(List<Row> rows, double worthUsd, double worthD, double d
         List<Row> rows = new ArrayList<>(ForeignAccounts.MONEYS);
         for (int k = 0; k < ForeignAccounts.MONEYS; k++) {
             String code = ForeignAccounts.codeOf(k);
+            boolean gold = k == ForeignAccounts.GOLD;
             double usd = fx.getHoldingUsd(k), owed = debts.getForeignPrincipalIn(code), usdPer = fx.getMoneyUsd(k);
-            rows.add(new Row(k, code, ForeignAccounts.MONEY_NAME[k], ForeignAccounts.markOf(k), fx.getHolding(k), fx.hasRate(k), usdPer, usd, usd * rate,
-                    total > 0 ? usd / total : 0, k == ForeignAccounts.GOLD ? g.getGoldMove() : move(history, code),
-                    policy == null || k == ForeignAccounts.GOLD ? Double.NaN : policy.rate(k), owed, owed == 0 ? 0 : owed * usdPer));
+            // CUR1: the model keeps founding units; the row is in today's (ounces and the city's D$ are not a foreign money's units)
+            rows.add(new Row(k, code, ForeignAccounts.MONEY_NAME[k], ForeignAccounts.markOf(k), gold ? fx.getHolding(k) : mr.shownIn(code, fx.getHolding(k)), fx.hasRate(k),
+                    gold ? mr.shownUsd(usdPer) : mr.shownUsdPer(code, usdPer), mr.shownUsd(usd), usd * rate,
+                    total > 0 ? usd / total : 0, gold ? g.getGoldMove() : move(history, code, g.getMonth()),
+                    policy == null || gold ? Double.NaN : policy.rate(k), gold ? owed : mr.shownIn(code, owed), owed == 0 ? 0 : mr.shownUsd(owed * usdPer)));
         }
-        return new VaultView(List.copyOf(rows), total, fx.getReserves(), rate, fx.getLastVaultCrossUsd(), fx.getLastVaultCrossDriver(), fx.getLastVaultRevaluation());
+        return new VaultView(List.copyOf(rows), mr.shownUsd(total), fx.getReserves(), mr.shownLocalPerUsd(rate), mr.shownUsd(fx.getLastVaultCrossUsd()), fx.getLastVaultCrossDriver(),
+                fx.getLastVaultRevaluation());
     }
 
     /**
@@ -57,9 +63,9 @@ public record VaultView(List<Row> rows, double worthUsd, double worthD, double d
      * money), the month before's over this month's, less one - the share more US$ a unit buys, which is the direction ForeignAccounts.CrossDriver's move
      * has. 0 for the US$; NaN where the history does not hold two months of it, or a figure is not above 0 (a city with no world file, or one whose moneys came late).
      */
-    static double move(HistorySave history, String code) {
+    static double move(HistorySave history, String code, int currentMonth) {
         if (Nations.DOLLAR.equals(code)) return 0;
-        double[] tail = history.alignedTail(HistorySave.worldRateKey(code), 2);
+        double[] tail = history.monthlyWindow(HistorySave.worldRateKey(code), currentMonth, 2);
         if (tail.length < 2 || !(tail[0] > 0) || !(tail[1] > 0)) return Double.NaN;
         return tail[0] / tail[1] - 1;
     }

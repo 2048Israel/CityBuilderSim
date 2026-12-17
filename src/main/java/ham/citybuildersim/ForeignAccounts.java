@@ -4002,6 +4002,11 @@ public class ForeignAccounts {
         parityBase *= scale;
         parity   *= scale;
         lastVaultRate *= scale;
+        // The mint's local price per ounce and its local rate per US dollar (CUR1).
+        mintPrice *= scale;
+        mintRate *= scale;
+        moneyBase *= scale;
+        retirableBase *= scale;
         packagesBought *= scale; packageInterest *= scale; packagePrincipal *= scale; packageLosses *= scale; packagesHeld *= scale;
 
         cumulativeBalance *= scale;

@@ -1,6 +1,6 @@
-# GoalCard.java - 197 lines · 9 methods · 3 constants · interface
+# GoalCard.java - 212 lines · 9 methods · 3 constants · interface
 
-`ham/citybuildersim/ui/GoalCard.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/GoalCard.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The city's first goal on the map (FG1, Jerus 2026-12-11): a card under the needs sidebar, its width, naming the next
 > city region of the Rankings to pass in people - "NEXT TO PASS · Hobart · 60,001 people" - with a bar of how far the
@@ -13,7 +13,7 @@
 > the panel. Under the wide sheet, on the menu and in cinematic mode it is away, as the bar's words are. Nothing is worked
 > out here: the goal, its words and its hover are FirstGoal's.
 
-**Uses:** [Kept](Kept.md) (17), [FirstGoal](FirstGoal.md) (14), [Palette](Palette.md) (8), [NeedsBar](NeedsBar.md) (7), [UserInterface](UserInterface.md) (2), [MapView](MapView.md) (1), [WorldMeasures](WorldMeasures.md) (1)
+**Uses:** [Kept](Kept.md) (17), [FirstGoal](FirstGoal.md) (14), [Palette](Palette.md) (8), [NeedsBar](NeedsBar.md) (7), [UserInterface](UserInterface.md) (2), [FirstHour](FirstHour.md) (1), [MapView](MapView.md) (1), [WorldMeasures](WorldMeasures.md) (1)
 
 **Used by (2):** [Frame](Frame.md), [NeedsBench](NeedsBench.md)
 
@@ -36,22 +36,22 @@
 | 48 | `private FirstGoal.Goal goalAs` | A fixture's goal drawn in place of the city's (NeedsBarCheck 10: every region's words in the card), null for the city's own. |
 | 51 | `Label head, name, figure, yours` | The labels as they were last drawn, for the checks: the head, the name, the figure and the city's own. |
 | 54 | `Region fill` | The bar's fill as it was last drawn, for the checks. |
-| 73 | `private javafx.scene.Node key` | The map's key, watched (MapView.legendNode()): it stands at the ground's foot left of the zoom, and at 1536x864 its top reaches up into the card's place. |
-| 76 | `private boolean wanted, covered` | Whether the frame wants the card (place()'s `shown`), and whether the key now covers its place. |
-| 78 | `private final javafx.beans.InvalidationListener keyMoved` |  |
+| 88 | `private javafx.scene.Node key` | The map's key, watched (MapView.legendNode()): it stands at the ground's foot left of the zoom, and at 1536x864 its top reaches up into the card's place. |
+| 91 | `private boolean wanted, covered` | Whether the frame wants the card (place()'s `shown`), and whether the key now covers its place. |
+| 93 | `private final javafx.beans.InvalidationListener keyMoved` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 26 | 172 | **type** `final class GoalCard` | The city's first goal on the map (FG1, Jerus 2026-12-11): a card under the needs sidebar, its width, naming the next city region of the Rankings to pass in people - "NEXT TO PASS · Hobart · 60,001 people" - with a bar... |
-| 56 | 11 | `GoalCard(UserInterface ui, NeedsBar needs)` |  |
-| 88 | 12 | `void place(MapView map, NeedsBar needs, boolean shown)` | The card for the frame as it is laid now, with every redraw, straight after the needs sidebar's place(): shown where the bar is shown with its words, read and drawn then, at the bar's own margin. |
-| 101 | 12 | `private void watch(javafx.scene.Node k)` |  |
-| 119 | 8 | `private void cover()` | The card shown where the frame wants it and the key does not cover its place. |
-| 129 | 1 | `boolean covered()` | Whether the map's key covers the card's place now, so it stands aside (for the checks). |
-| 131 | 44 | `private void draw()` |  |
-| 177 | 5 | `void open()` | The click: the Rankings on people, with the region to pass open (past the top, the largest). |
-| 184 | 1 | `FirstGoal.Goal goal()` | The goal as it was last drawn, for the checks. |
-| 190 | 7 | `void goalAs(FirstGoal.Goal g)` | A fixture's goal in place of the city's (NeedsBench.goalAs()), drawn in the card at once where it stands, the rest of the window untouched (NeedsBarCheck 10 walks all 63 goals); null for the city's own again from the ... |
+| 26 | 187 | **type** `final class GoalCard` | The city's first goal on the map (FG1, Jerus 2026-12-11): a card under the needs sidebar, its width, naming the next city region of the Rankings to pass in people - "NEXT TO PASS · Hobart · 60,001 people" - with a bar... |
+| 56 | 26 | `GoalCard(UserInterface ui, NeedsBar needs, Region zoom)` |  |
+| 103 | 12 | `void place(MapView map, NeedsBar needs, boolean shown)` | The card for the frame as it is laid now, with every redraw, straight after the needs sidebar's place(): shown where the bar is shown with its words, read and drawn then, at the bar's own margin. |
+| 116 | 12 | `private void watch(javafx.scene.Node k)` |  |
+| 134 | 8 | `private void cover()` | The card shown where the frame wants it and the key does not cover its place. |
+| 144 | 1 | `boolean covered()` | Whether the map's key covers the card's place now, so it stands aside (for the checks). |
+| 146 | 44 | `private void draw()` |  |
+| 192 | 5 | `void open()` | The click: the Rankings on people, with the region to pass open (past the top, the largest). |
+| 199 | 1 | `FirstGoal.Goal goal()` | The goal as it was last drawn, for the checks. |
+| 205 | 7 | `void goalAs(FirstGoal.Goal g)` | A fixture's goal in place of the city's (NeedsBench.goalAs()), drawn in the card at once where it stands, the rest of the window untouched (NeedsBarCheck 10 walks all 63 goals); null for the city's own again from the ... |
 

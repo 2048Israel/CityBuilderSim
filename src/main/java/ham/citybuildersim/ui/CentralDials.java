@@ -308,8 +308,11 @@ final class CentralDials {
                 cardLine("Prices since founding", String.format("%s of %s", Formats.times(index), Formats.times(Denomination.UNLOCK_AT)), null),
                 bulletBar(index, Denomination.UNLOCK_AT, Palette.MONEY, 0, "prices since founding, against where a reform unlocks"));
         if (!g.canReformCurrency()) {
-            c.getChildren().add(Kept.scope("notYet", () -> muted(String.format("Not yet: at %.0f times founding prices this becomes available, and until then "
-                    + "a reform would be a change of units nobody asked for.", Denomination.UNLOCK_AT))));
+            String reason = unit.getUnit() >= Denomination.MAX_UNIT
+                    ? "The currency unit has reached its maximum. Further reform is unavailable."
+                    : String.format("Not yet: at %.0f times founding prices this becomes available, and until then "
+                            + "a reform would be a change of units nobody asked for.", Denomination.UNLOCK_AT);
+            c.getChildren().add(Kept.scope("notYet", () -> muted(reason)));
             return c;
         }
         double factor = policy.staged("reform", 0);
@@ -340,22 +343,25 @@ final class CentralDials {
                         unitPrice(Game.afterReform(labour.cashMinimumWage(), factor)))),
                 Kept.scope("cash", () -> PolicyScreen.priceTag("The city's cash", money(g.getCash()), money(Game.afterReform(g.getCash(), factor)))),
                 // A RATE, NOT A SUM: local money per US dollar, so the reform divides it, as a price is.
-                Kept.scope("dollar", () -> PolicyScreen.priceTag("US$1 costs", fxRate(fx.getRate()), fxRate(Game.afterReform(fx.getRate(), factor)))));
+                Kept.scope("dollar", () -> PolicyScreen.priceTag("US$1 costs", fxRate(g.getMoneyReform().shownLocalPerUsd(fx.getRate())), fxRate(g.getMoneyReform().shownLocalPerUsd(Game.afterReform(fx.getRate(), factor))))));
         int across = ui.narrowNow() ? 2 : 3;
         GridPane grid = equalColumns(across, 8);
         for (int i = 0; i < tags.size(); i++) grid.add(tags.get(i), i % across, i / across);
         c.getChildren().add(Kept.scope("tags", () -> grid));
         c.getChildren().add(Kept.scope("one", () -> muted(String.format("One new one is %,.0f of today's. Nothing happens until you confirm.", factor))));
         String now = unit.name(g.getCurrency()), then = PolicyScreen.afterName(unit, factor, g.getCurrency());
+        int drawn = g.moneyEpoch();   // the factor is this money's: a reform since, or a press taken before one, issues nothing (REV-CUR1 delta 5, 3)
         c.getChildren().add(Kept.scope("foot", () -> {
             Pieces.ActionButton go = actionButton(Icons.BANKNOTE, Palette.MONEY, ACTION_TALL,
                     new Press(Look.GO, "Issue the new " + g.getCurrency().name(),
                             "the " + now + " becomes the " + then + ": one for " + String.format("%,.0f", factor)),
                     () -> {
-                        if (g.reformCurrency(factor)) {
+                        if (g.reformCurrency(factor, Kept.pressedIn(drawn))) {
                             GameLog.note(String.format("Currency reform: one new %s for %,.0f old ones.", g.getCurrency().name(), factor));
+                        } else {
+                            policy.dropProposal();   // refused: nothing moved, and the proposal goes
                         }
-                        policy.dropProposal();
+                        // Issued, the window counts what else was staged (a rate) as it drops it, so the one line says so (REV-CUR1 delta 7, 11).
                         ui.redraw();
                     });
             go.setMaxWidth(420);
@@ -494,7 +500,8 @@ final class CentralDials {
                             () -> bank.openCentral(CentralBankScreen.DIALS, CURRENCY)))));
         }
         double want = policy.staged("policy", rate);
-        Ladder ladder = policy.ownLadder("policy", rate, DebtManager.MIN_POLICY_RATE, DebtManager.MAX_POLICY_RATE, RATE_STEP, Money::pct2);
+        Ladder ladder = policy.ownLadder("policy", rate,
+                Ladder.dimensionless(DebtManager.MIN_POLICY_RATE, DebtManager.MAX_POLICY_RATE, RATE_STEP), Money::pct2);
         // REV-UX12A: the mark is what the rule in force wants (wanted()), where the dial stops it, as the figures above say it.
         double wants = wanted(market, px.hasRate());
         if (!Double.isNaN(wants)) ladder.marks(new double[] {Math.max(DebtManager.MIN_POLICY_RATE, Math.min(DebtManager.MAX_POLICY_RATE, wants))}, new String[] {"rule"});
@@ -519,7 +526,8 @@ final class CentralDials {
         double target = market.getInflationTarget();
         boolean known = px.hasRate();
         double core = px.ruleInflation();
-        Ladder ladder = Ladder.of(DebtManager.MIN_INFLATION_TARGET, DebtManager.MAX_INFLATION_TARGET, PolicyScreen.TARGET_STEP, DebtManager::targetWords)
+        Ladder ladder = Ladder.dimensionless(DebtManager.MIN_INFLATION_TARGET, DebtManager.MAX_INFLATION_TARGET, PolicyScreen.TARGET_STEP)
+                .readBy(DebtManager::targetWords)
                 .current(target)
                 .appliesAtOnce(v -> {
                     market.setInflationTarget(PolicyScreen.halfPoint(v));
@@ -559,7 +567,7 @@ final class CentralDials {
         DebtManager market = ui.game.getDebtManager();
         CentralBank cb = ui.game.getCentralBank();
         PolicyScreen policy = ui.policyScreen;
-        Ladder ladder = Ladder.of(0, CentralBank.MAX_QE_SHARE, PolicyScreen.HOLDINGS_STEP, CentralDials::exactShare)
+        Ladder ladder = Ladder.dimensionless(0, CentralBank.MAX_QE_SHARE, PolicyScreen.HOLDINGS_STEP).readBy(CentralDials::exactShare)
                 .current(cb.getTargetShare())
                 .appliesAtOnce(v -> {
                     cb.setTargetShare(Math.round(v * 100) / 100.0);
@@ -576,7 +584,7 @@ final class CentralDials {
     /** How far it advances the treasury: a slider by months. At the ceiling the next advance is refused, in red. */
     VBox advancesCard() {
         CentralBank cb = ui.game.getCentralBank();
-        Ladder ladder = Ladder.of(0, CentralBank.MAX_ADVANCES_CEILING, PolicyScreen.CEILING_STEP, CentralDials::exactMonths)
+        Ladder ladder = Ladder.dimensionless(0, CentralBank.MAX_ADVANCES_CEILING, PolicyScreen.CEILING_STEP).readBy(CentralDials::exactMonths)
                 .current(cb.getAdvancesCeilingMonths())
                 .appliesAtOnce(v -> {
                     cb.setAdvancesCeilingMonths(v);
@@ -644,7 +652,8 @@ final class CentralDials {
                             }, null), null);
                 }
                 boolean shut = d == HoldingsRules.Dial.AUCTION_SHARE && !rules.directPurchasesAllowed();
-                return rule(d.label, d.explanation, Ladder.of(d.min, d.max, d.step, v -> HoldingsRules.reading(d, v)).stepReads(Money::pct2)
+                return rule(d.label, d.explanation, Ladder.dimensionless(d.min, d.max, d.step)
+                        .readBy(v -> HoldingsRules.reading(d, v)).stepReads(Money::pct2)
                         .current(rules.get(d)).greyed(shut)
                         .appliesAtOnce(v -> {
                             rules.set(d, v);
@@ -665,7 +674,8 @@ final class CentralDials {
         BankRules rules = ui.game.getBank().rules();
         List<Node> rows = new ArrayList<>();
         for (BankRules.Dial d : BankRules.Dial.values()) {
-            rows.add(Kept.scope(d, () -> rule(d.label, d.explanation, Ladder.of(d.min, d.max, d.step, v -> BankRules.reading(d, v))
+            rows.add(Kept.scope(d, () -> rule(d.label, d.explanation, Ladder.dimensionless(d.min, d.max, d.step)
+                    .readBy(v -> BankRules.reading(d, v))
                     .current(rules.get(d))
                     .appliesAtOnce(v -> {
                         rules.set(d, v);

@@ -1,6 +1,6 @@
 # CreditRules.java - 125 lines · 20 methods · 0 constants · model
 
-`ham/citybuildersim/CreditRules.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CreditRules.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The city's saved rules for lending to households (HO4): the card's rate cap
 > and its minimum payment, and the home loan's stress test, GDS and TDS,
@@ -22,7 +22,7 @@
 
 **Uses:** [HomeLoan](HomeLoan.md) (9), [DecisionLog](DecisionLog.md) (3), [Bank](Bank.md) (2)
 
-**Used by (13):** [Bank](Bank.md), [CardCheck](CardCheck.md), [CreditRulesPane](CreditRulesPane.md), [HomeLoan](HomeLoan.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdBalance](HouseholdBalance.md), [PackageCheck](PackageCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyPreview](PolicyPreview.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [SaveFileCheck](SaveFileCheck.md)
+**Used by (14):** [Bank](Bank.md), [CardCheck](CardCheck.md), [CreditRulesPane](CreditRulesPane.md), [HomeLoan](HomeLoan.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdBalance](HouseholdBalance.md), [PackageCheck](PackageCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyPreview](PolicyPreview.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicySaveInventory](PolicySaveInventory.md), [PolicyScreen](PolicyScreen.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Sections
 

@@ -916,10 +916,10 @@ public final class NationsMap {
      */
     static String moneyWords(Nations.Year y, double dollarsAUsd, double monthRate) {
         boolean known = dollarsAUsd > 0 && !Double.isInfinite(dollarsAUsd);
-        if (Nations.DOLLAR.equals(y.money())) return "the US dollar" + (known ? " · US$1 = " + Currency.writing().write(sig3(dollarsAUsd)) : "");
+        if (Nations.DOLLAR.equals(y.money())) return "the US dollar" + (known ? " · US$1 = " + MoneyText.localRate(dollarsAUsd) : "");
         double rate = monthRate > 0 && !Double.isInfinite(monthRate) ? monthRate : y.rateToUsd();
         if (!(rate > 0) || Double.isInfinite(rate)) return y.money() == null ? "-" : y.money();
-        return y.money() + " " + sig3(rate) + " a US$" + (known ? " · " + y.money() + " 1 = " + Currency.writing().write(sig3(dollarsAUsd / rate)) : "");
+        return y.money() + " " + sig3(rate) + " a US$" + (known ? " · " + y.money() + " 1 = " + MoneyText.localRate(dollarsAUsd / rate) : "");
     }
 
     static String markWords(int mark) {
@@ -946,7 +946,7 @@ public final class NationsMap {
 
     /** The city's money, given in thousands (the trade's unit), as words: 25,000 is "$25.0M" (the sign put where the city puts it: "25.0M kr"); "-" for NaN. */
     public static String city(double thousands) {
-        return Double.isNaN(thousands) ? "-" : Currency.writing().write(Formats.figure(thousands * 1000));
+        return Double.isNaN(thousands) ? "-" : Formats.INSTANCE.sum(thousands);
     }
 
     /** The haul as words: the tonnes sold and the tonnes bought, each as people() writes a count, " t out" and " t in", only those that are more than none; "-" for neither. */

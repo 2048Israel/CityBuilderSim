@@ -787,14 +787,14 @@ public class BuildCardCheck {
                     // ...a market card's: the city's own Strategic Reserve (0.7.85) has no investors.
                     if (!f.market()) continue;
                     BuildCard.Investors i = BuildCard.investors(g, f.template());
-                    words &= i.word().equals(Formats.INSTANCE.read(g.getLastInvestment(i.slot())))
+                    words &= i.word().equals(g.getLastInvestment(i.slot()))
                             && i.slot().equals(ham.citybuildersim.sectors.Retail.isStation(f.template()) ? Game.STATIONS_SLOT
                                     : f.template().isOwnedBySector() ? f.template().getSector() : "Bank");
                     if (!i.word().isEmpty()) said++;
                 }
             }
         }
-        assertTrue("every market card's word is Game.getLastInvestment(), its money as a page reads it (UX8), under its sector, the branch's under"
+        assertTrue("every market card shows the report from Game.getLastInvestment() under its sector, the branch's under"
                 + " \"Bank\" and a filling station's under the forecourts' own (0.7.83; " + said
                 + " of them with a word, the month after the load)", words && said > 0);
         assertTrue("...and the bank has a word of its own, filed under \"Bank\": "
@@ -1165,7 +1165,7 @@ public class BuildCardCheck {
             }
             List<BuildCard.Investors> weighed = BuildCard.sectorBuildings(g, s);
             weighsEach &= BuildCard.weighings == before + mine;
-            own &= si.word().equals(Formats.INSTANCE.read(g.getLastInvestment(s.key()))) && weighed.size() == mine
+            own &= si.word().equals(g.getLastInvestment(s.key())) && weighed.size() == mine
                     && si.landBlocked() == g.getLandBlockedSectors().contains(s.key());
             for (BuildCard.Investors i : weighed) own &= i.owner() == s;
             same &= saysWhatTheyWeigh(si, weighed);
@@ -1936,12 +1936,14 @@ public class BuildCardCheck {
                 String.format("earns %s on %s, the bar %s; %s", Formats.INSTANCE.amount(w.earns()), Formats.INSTANCE.amount(w.cost()),
                         Formats.INSTANCE.amount(w.hurdle()), w.why()));
         SpreadPlanner.Candidate c = steel.appraise(pellets, plans);
-        // ...asked for the plant itself, as the planner asks it (City.money(t, ...), BA1): the interest on the wait for it is in the bar. On the
-        // chained world prices (CU2) the plant earns, and its words name that bar; where it lost, as on main, they named no bar and the two agreed.
-        assertTrue("its refusal is the planner's money gate in its own words (SpreadPlanner.City.money()), on its whole cost - the plant"
+        // City.moneyText includes interest on the wait for this plant (BA1).
+        // At chained world prices (CU2) the plant earns, so the refusal names the interest hurdle.
+        MoneyText moneyRefusal = steel.planner().city(steel, plans, g).moneyText(pellets, w.earns(), w.cost());
+        assertTrue("its refusal is the planner's money gate in its own words (SpreadPlanner.City.moneyText()), on its whole cost - the plant"
                 + " alone, no van and no truck in it, since the pellets and their feed are bulk and go by Haulage's trucks (FR2) - with"
                 + " its city legs at the quote in what it earns", w.why().equals(Formats.INSTANCE.read(c.refusal(SpreadPlanner.Gate.MONEY)))
-                && w.why().equals(Formats.INSTANCE.read(steel.planner().city(steel, plans, g).money(pellets, w.earns(), w.cost()))) && w.fleet() == 0 && w.vans() == 0
+                && moneyRefusal != null && w.why().equals(Formats.INSTANCE.read(moneyRefusal.render()))
+                && w.fleet() == 0 && w.vans() == 0
                 && Math.abs(w.cost() - plans.getCostOf(pellets, 1)) <= 1e-9 * w.cost()
                 && ProcessingSector.cityLegs(pellets, 1, steel.legPrice()) > 0);
         BuildCard.Investors inv = BuildCard.investors(g, pellets);
@@ -2530,9 +2532,9 @@ public class BuildCardCheck {
             String words = gate == null ? "" : lenderWords(gate);
             out.println("      the card says: " + words);
             assertTrue("...in the lender's words, with what it lends, the payment and the cover against what it asks",
-                    words.startsWith("the lender would lend $") && words.contains(", a payment of $") && words.contains(" a month at the insured "
+                    words.startsWith("Mortgage · $") && words.contains(" · Monthly payment $") && words.contains(" · Insured rate "
                             + String.format("%.2f%%", refused.insured() * 100))
-                    && words.contains(String.format("covers it %.2f× - the lender asks %.2f×", refused.coverage(), refused.asks())));
+                    && words.contains(String.format("Debt service coverage %.2f× · Minimum %.2f×", refused.coverage(), refused.asks())));
             long before = g.getBuildingManager().getQuantity(house.getId()) + g.getBuildingManager().underConstructionByName("House");
             landlordsOrder(g, house, refused.cash(), refused.rent());
             String said = g.getLastInvestment(slot);
@@ -2554,7 +2556,7 @@ public class BuildCardCheck {
             words = gate == null ? "" : lenderWords(gate);
             out.println("      the card says: " + words);
             assertTrue("...in the lender's words: what it wants of its own and what it would put in",
-                    words.startsWith("the lender wants $") && words.contains(String.format(" of its own for the %.0f%% down payment, and it would put in $",
+                    words.startsWith("Required down payment · $") && words.contains(String.format(" (%.0f%%) · Available cash $",
                             (1 - Mortgage.MORTGAGE_MAX_LOAN_TO_COST) * 100)));
             landlordsOrder(g, house, shortOf.cash(), shortOf.rent());
             said = g.getLastInvestment(slot);
@@ -2991,6 +2993,26 @@ public class BuildCardCheck {
         int needed = 0, unneeded = 0, staffed = 0, unstaffed = 0, mine = 0, others = 0;
         for (BuildAdvice.Category c : BuildAdvice.categories()) {
             BuildTiles.Page p = tilesOf(g, c);
+            if (c.name().equals(BuildAdvice.ROADS)) {
+                var road = p.tile("Gravel Road");
+                var berth = p.tile("Bulk Berth");
+                assertTrue("Infrastructure names both tests even when all visible tiles pass",
+                        road != null && berth != null && road.figures().kind() == BuildCard.Kind.CITY
+                        && berth.figures().kind() == BuildCard.Kind.BERTHS
+                        && road.infrastructureTest().startsWith("Output ")
+                        && berth.infrastructureTest().startsWith("Staffing ")
+                        && berth.infrastructureTest().contains("99.5% of jobs, including arrivals"));
+                for (BuildTiles.Tile t : p.tiles()) {
+                    var f = t.figures();
+                    String tip = t.infrastructureTest();
+                    boolean output = f.kind() == BuildCard.Kind.CITY;
+                    boolean noJobs = !output && t.posts() == 0;
+                    assertTrue(t.name() + " names the filter it passes or fails: " + tip,
+                            output ? tip.contains("Output") && (!(f.built() > 0) || tip.contains(f.unit() >= .995 * f.built() ? "at least" : "below"))
+                            : noJobs ? t.staffed() && tip.equals("Staffing is not required.")
+                            : tip.startsWith("Staffing ") && tip.contains(f.staffableWithArrivals() >= .995 ? "at least" : "less than"));
+                }
+            }
             for (BuildTiles.Tile t : p.tiles()) {
                 BuildCard.Figures f = t.figures();
                 boolean posts = f.kind() == BuildCard.Kind.CITY ? !(f.built() > 0) || f.unit() >= .995 * f.built()

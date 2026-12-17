@@ -1,6 +1,6 @@
 # GlobePicture.java - 513 lines · 45 methods · 11 constants · model
 
-`ham/citybuildersim/GlobePicture.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/GlobePicture.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The planet's picture: a code a texel on a latitude-longitude grid at ARCMIN - a World class and, since ET1, its relief - made from the Earth's data by the far rule through the grid's camera - ice and desert, the forest dithered, the rivers wide enough for a texel - and a frame of the globe drawn from it, each pixel's orthographic inverse then its texel.
 > 
@@ -53,7 +53,7 @@
 
 **Uses:** [World](World.md) (8), [EarthData](EarthData.md) (8), [EarthTerrain](EarthTerrain.md) (5), [TileRaster](TileRaster.md) (5), [EarthMemory](EarthMemory.md) (4), [GlobeFrame](GlobeFrame.md) (4), [EarthProj](EarthProj.md) (2)
 
-**Used by (11):** [Arrival](Arrival.md), [EarthTerrainCheck](EarthTerrainCheck.md), [FoundingScreen](FoundingScreen.md), [FrameCheck](FrameCheck.md), [GlobeCheck](GlobeCheck.md), [GlobeFrame](GlobeFrame.md), [LandMap](LandMap.md), [MapCheck](MapCheck.md), [MapView](MapView.md), [MapWaitCheck](MapWaitCheck.md), [ReliefRenders](ReliefRenders.md)
+**Used by (12):** [Arrival](Arrival.md), [EarthTerrainCheck](EarthTerrainCheck.md), [FoundingScreen](FoundingScreen.md), [FrameCheck](FrameCheck.md), [GlobeCheck](GlobeCheck.md), [GlobeFrame](GlobeFrame.md), [LandMap](LandMap.md), [MapCheck](MapCheck.md), [MapView](MapView.md), [MapWaitCheck](MapWaitCheck.md), [MenuGlobe](MenuGlobe.md), [ReliefRenders](ReliefRenders.md)
 
 ## Sections
 

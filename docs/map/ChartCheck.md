@@ -1,6 +1,6 @@
-# ChartCheck.java - 1,246 lines · 36 methods · 0 constants · harnesses
+# ChartCheck.java - 1,260 lines · 36 methods · 0 constants · harnesses
 
-`ham/citybuildersim/ChartCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ChartCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The charts (0.7.23): the player's decisions as the model records them,
 > and the arithmetic City History's charts are drawn by - the window, the
@@ -64,22 +64,22 @@
 >      from 0 and from a few, up to thousands, on a scale not asked to
 > ... (30 more lines in the source)
 
-**Uses:** [ChartModel](ChartModel.md) (154), [DecisionLog](DecisionLog.md) (56), [YearBook](YearBook.md) (42), [ChartBench](ChartBench.md) (40), [Game](Game.md) (25), [GameFiles](GameFiles.md) (7), [CityCalendar](CityCalendar.md) (7), [ConstructionControl](ConstructionControl.md) (5), [HistorySave](HistorySave.md) (5), [Sectors](Sectors.md) (4), [GameVersion](GameVersion.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (2), [Rollover](Rollover.md) (2), [TaxPolicy](TaxPolicy.md) (2), [Founding](Founding.md) (1), [Sector](Sector.md) (1), [TempDirs](TempDirs.md) (1), [Debt](Debt.md) (1), [TreasuryFund](TreasuryFund.md) (1), [SaveFileCheck](SaveFileCheck.md) (1), [Health](Health.md) (1)
+**Uses:** [ChartModel](ChartModel.md) (154), [DecisionLog](DecisionLog.md) (56), [YearBook](YearBook.md) (42), [ChartBench](ChartBench.md) (40), [Game](Game.md) (25), [GameFiles](GameFiles.md) (7), [CityCalendar](CityCalendar.md) (7), [ConstructionControl](ConstructionControl.md) (5), [HistorySave](HistorySave.md) (5), [Sectors](Sectors.md) (4), [GameVersion](GameVersion.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (2), [Rollover](Rollover.md) (2), [TaxPolicy](TaxPolicy.md) (2), [Founding](Founding.md) (1), [Sector](Sector.md) (1), [TempDirs](TempDirs.md) (1), [Debt](Debt.md) (1), [LabourMarket](LabourMarket.md) (1), [TreasuryFund](TreasuryFund.md) (1), [SaveFileCheck](SaveFileCheck.md) (1), [Health](Health.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
 | 197 | 1. THE DECISION LOG |
-| 350 | 2. A SAVE AND A LOAD |
-| 403 | 3. THE SPANS ARE THE YEAR BOOK'S |
-| 559 | 4. THE TICKS |
-| 641 | 5. PAN AND ZOOM CLAMP |
-| 690 | 6. THE FLAGS |
-| 741 | 7. A YOUNG CITY'S WINDOW |
-| 791 | 8. A CHART DRAWS FROM WHAT IT WAS HANDED |
-| 958 | 9. NO AXIS FLOOR UNDER A SERIES THAT STAYS OVER ZERO |
-| 996 | 10-14. THE CHART FOR EVERY CHART (UX23-C) |
+| 364 | 2. A SAVE AND A LOAD |
+| 417 | 3. THE SPANS ARE THE YEAR BOOK'S |
+| 573 | 4. THE TICKS |
+| 655 | 5. PAN AND ZOOM CLAMP |
+| 704 | 6. THE FLAGS |
+| 755 | 7. A YOUNG CITY'S WINDOW |
+| 805 | 8. A CHART DRAWS FROM WHAT IT WAS HANDED |
+| 972 | 9. NO AXIS FLOOR UNDER A SERIES THAT STAYS OVER ZERO |
+| 1010 | 10-14. THE CHART FOR EVERY CHART (UX23-C) |
 
 ## Fields (state)
 
@@ -88,14 +88,14 @@
 | 110 | `static int fails` |  |
 | 111 | `static PrintStream out` |  |
 | 112 | `static PrintStream quiet` |  |
-| 999 | `static String fxDown` | Why the toolkit is down - the chart's own sections are then skipped - or null while it is up; asked once. |
-| 1000 | `static boolean fxAsked` |  |
+| 1013 | `static String fxDown` | Why the toolkit is down - the chart's own sections are then skipped - or null while it is up; asked once. |
+| 1014 | `static boolean fxAsked` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 108 | 1139 | **type** `public class ChartCheck` | The charts (0.7.23): the player's decisions as the model records them, and the arithmetic City History's charts are drawn by - the window, the ticks, the scales, the bands, the lanes and the flags, and the years under... |
+| 108 | 1153 | **type** `public class ChartCheck` | The charts (0.7.23): the player's decisions as the model records them, and the arithmetic City History's charts are drawn by - the window, the ticks, the scales, the bands, the lanes and the flags, and the years under... |
 | 114 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 119 | 5 | `static void same(String label, Object actual, Object expected)` |  |
 | 125 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
@@ -104,7 +104,7 @@
 | 149 | 21 | `static Game city(Path root, String name)` | A played city with a little of everything a decision touches: works, people, a bank, depots, every sector held so no planner orders anything, and on site a University and two Middle Schools of the city's own. |
 | 171 | 25 | `public static void main(String[] args) throws Exception` |  |
 
-### 1. THE DECISION LOG (lines 197-349)
+### 1. THE DECISION LOG (lines 197-363)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -113,73 +113,73 @@
 | 212 | 12 | `static void decides(Game g, String what, String kind, java.util.function.Supplier<String> saying, Runnable hand)` | ...with what it should say worked out after the hand, from what the hand did: a face, a clamped floor. |
 | 226 | 6 | `static void changesNothing(Game g, String what, Runnable hand)` | ...and the same hand again, changing nothing, records nothing. |
 | 234 | 4 | `static double newestFace(Game g)` | The face of the paper the city issued last: the newest debt on its books. |
-| 239 | 110 | `static Game theLogRecordsEachKind(Path root)` |  |
+| 239 | 124 | `static Game theLogRecordsEachKind(Path root)` |  |
 
-### 2. A SAVE AND A LOAD (lines 350-402)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 352 | 50 | `static void theLogSurvivesASave(Path root, Game g) throws Exception` |  |
-
-### 3. THE SPANS ARE THE YEAR BOOK'S (lines 403-558)
+### 2. A SAVE AND A LOAD (lines 364-416)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 406 | 14 | `static HistorySave built(int months, String[] series, double[]...values)` | A history of `months` months with these series, each as long as the axis. |
-| 421 | 5 | `static double[] flat(int months, double v)` |  |
-| 427 | 87 | `static void theSpansAreTheYearBooks()` |  |
-| 523 | 35 | `static void whatIsRunning()` | What City History's RUNNING NOW reads (0.7.37): YearBook.running(). |
+| 366 | 50 | `static void theLogSurvivesASave(Path root, Game g) throws Exception` |  |
 
-### 4. THE TICKS (lines 559-640)
+### 3. THE SPANS ARE THE YEAR BOOK'S (lines 417-572)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 561 | 79 | `static void theTicks()` |  |
+| 420 | 14 | `static HistorySave built(int months, String[] series, double[]...values)` | A history of `months` months with these series, each as long as the axis. |
+| 435 | 5 | `static double[] flat(int months, double v)` |  |
+| 441 | 87 | `static void theSpansAreTheYearBooks()` |  |
+| 537 | 35 | `static void whatIsRunning()` | What City History's RUNNING NOW reads (0.7.37): YearBook.running(). |
 
-### 5. PAN AND ZOOM CLAMP (lines 641-689)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 643 | 46 | `static void panAndZoomClamp()` |  |
-
-### 6. THE FLAGS (lines 690-740)
+### 4. THE TICKS (lines 573-654)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 692 | 48 | `static void theFlags()` |  |
+| 575 | 79 | `static void theTicks()` |  |
 
-### 7. A YOUNG CITY'S WINDOW (lines 741-790)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 743 | 47 | `static void aYoungCitysWindow()` |  |
-
-### 8. A CHART DRAWS FROM WHAT IT WAS HANDED (lines 791-957)
+### 5. PAN AND ZOOM CLAMP (lines 655-703)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 800 | 22 | `static List<double[]> walk0749(List<Integer> months, double[][] layers, double lo, double hi)` | 0.7.49's TimeChart.drawStack(), its walk without the canvas: each layer's points {month, top, bottom} over the months it was handed, the way it read them - straight out of the arrays, by the list's index. |
-| 824 | 7 | `static List<double[]> runs0750(List<Integer> months, double[][] layers, double lo, double hi)` | The same points as ChartModel.stackRuns() gives them, every layer's runs in the order the chart fills them. |
-| 832 | 5 | `static boolean samePoints(List<double[]> a, List<double[]> b)` |  |
-| 845 | 11 | `static double[] frame(List<Integer> months, double[][] layers, double[][] lines, ChartModel w, double pointer)` | What the chart does on every frame, from what it holds: the stack's runs and reach, each line read at every month in the window, and the hover's readout at the month nearest `pointer` - every line's and layer's value ... |
-| 857 | 100 | `static void aChartDrawsFromItsSnapshot(Path root)` |  |
+| 657 | 46 | `static void panAndZoomClamp()` |  |
 
-### 9. NO AXIS FLOOR UNDER A SERIES THAT STAYS OVER ZERO (lines 958-995)
+### 6. THE FLAGS (lines 704-754)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 960 | 35 | `static void aSeriesThatCannotGoUnderZero()` |  |
+| 706 | 48 | `static void theFlags()` |  |
 
-### 10-14. THE CHART FOR EVERY CHART (UX23-C) (lines 996-1246)
+### 7. A YOUNG CITY'S WINDOW (lines 755-804)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1002 | 8 | `static boolean fxUp(String section)` |  |
-| 1012 | 1 | `static String said(ChartModel.Lay y)` | "pane/side/under" of a lay. |
-| 1014 | 55 | `static void theOwnPaneRule() throws Exception` |  |
-| 1070 | 44 | `static void anExactWindow() throws Exception` |  |
-| 1115 | 45 | `static void theIndex() throws Exception` |  |
-| 1161 | 12 | `static void everyLineInItsOwnUnit() throws Exception` |  |
-| 1174 | 43 | `static void keptForTheSession(Path root, Game g) throws Exception` |  |
-| 1218 | 28 | `static void aScreensOwnLines() throws Exception` |  |
+| 757 | 47 | `static void aYoungCitysWindow()` |  |
+
+### 8. A CHART DRAWS FROM WHAT IT WAS HANDED (lines 805-971)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 814 | 22 | `static List<double[]> walk0749(List<Integer> months, double[][] layers, double lo, double hi)` | 0.7.49's TimeChart.drawStack(), its walk without the canvas: each layer's points {month, top, bottom} over the months it was handed, the way it read them - straight out of the arrays, by the list's index. |
+| 838 | 7 | `static List<double[]> runs0750(List<Integer> months, double[][] layers, double lo, double hi)` | The same points as ChartModel.stackRuns() gives them, every layer's runs in the order the chart fills them. |
+| 846 | 5 | `static boolean samePoints(List<double[]> a, List<double[]> b)` |  |
+| 859 | 11 | `static double[] frame(List<Integer> months, double[][] layers, double[][] lines, ChartModel w, double pointer)` | What the chart does on every frame, from what it holds: the stack's runs and reach, each line read at every month in the window, and the hover's readout at the month nearest `pointer` - every line's and layer's value ... |
+| 871 | 100 | `static void aChartDrawsFromItsSnapshot(Path root)` |  |
+
+### 9. NO AXIS FLOOR UNDER A SERIES THAT STAYS OVER ZERO (lines 972-1009)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 974 | 35 | `static void aSeriesThatCannotGoUnderZero()` |  |
+
+### 10-14. THE CHART FOR EVERY CHART (UX23-C) (lines 1010-1260)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1016 | 8 | `static boolean fxUp(String section)` |  |
+| 1026 | 1 | `static String said(ChartModel.Lay y)` | "pane/side/under" of a lay. |
+| 1028 | 55 | `static void theOwnPaneRule() throws Exception` |  |
+| 1084 | 44 | `static void anExactWindow() throws Exception` |  |
+| 1129 | 45 | `static void theIndex() throws Exception` |  |
+| 1175 | 12 | `static void everyLineInItsOwnUnit() throws Exception` |  |
+| 1188 | 43 | `static void keptForTheSession(Path root, Game g) throws Exception` |  |
+| 1232 | 28 | `static void aScreensOwnLines() throws Exception` |  |
 

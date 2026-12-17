@@ -1,5 +1,6 @@
 package ham.citybuildersim;
 
+import ham.citybuildersim.ui.FirstHourBench;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.file.Path;
@@ -39,7 +40,7 @@ import java.util.Set;
  *      Game.quoteBuild() for it, to the bit; and the building fits the land
  *      the cards before it leave, or none that closes the need does.
  *      3b. THE CASH, NO CAP: every count is what keeps its need ahead
- *      whatever the cash, and a card is on credit exactly when the cash the
+ *      whatever the cash, and the plan needs credit exactly when the cash the
  *      ones before left is short of its quote - by that much; with no cash,
  *      every one, its count unchanged. (Until 0.7.51 the count was cut to
  *      what the cash left afforded.)
@@ -584,7 +585,7 @@ public class BuildAdviceCheck {
      * cash left afforded (BuildAdvice's THE SUGGESTIONS says why it went).
      */
     static void theCash(Path root) {
-        out.println("\n--- 3b. the cash: no cap - every count is what keeps it ahead, and a card is on credit exactly"
+        out.println("\n--- 3b. the cash: no cap - every count is what keeps it ahead, and the plan needs credit exactly"
                 + " when the cash the ones before left is short of its quote ---");
         Game g = shortCity(root, "short-cash", true);
         List<BuildAdvice.Suggestion> rich = BuildAdvice.suggest(g);
@@ -605,7 +606,7 @@ public class BuildAdviceCheck {
             amounts &= Double.doubleToLongBits(s.credit()) == Double.doubleToLongBits(owed);
             left = Math.max(0, left - s.price());
         }
-        assertTrue("...a card is on credit exactly when its quote is more than the cash the ones before left", exactly);
+        assertTrue("...a plan entry needs credit exactly when its quote is more than the cash the ones before left", exactly);
         assertTrue("...and what is on credit is its quote less that cash, to the bit", amounts);
         g.setCashForTest(0);
         List<BuildAdvice.Suggestion> none = BuildAdvice.suggest(g);
@@ -613,7 +614,24 @@ public class BuildAdviceCheck {
         for (BuildAdvice.Suggestion b : none) {
             credit &= b.needsCredit() && Double.doubleToLongBits(b.credit()) == Double.doubleToLongBits(b.price());
         }
-        assertTrue("with no cash, every card is on credit for its whole quote, its count unchanged", credit);
+        assertTrue("with no cash, the plan needs credit for each whole quote, its count unchanged", credit);
+
+        // The plan and an individual click answer different questions. Choose the second first.
+        g.setCashForTest(rich.get(1).price());
+        BuildAdvice.Suggestion second = BuildAdvice.suggest(g).get(1);
+        var now = FirstHourBench.recommendation(g, second);
+        assertTrue("fixture: the second order would need credit after the first", second.needsCredit() && second.credit() > 0);
+        assertTrue("the second order alone spends cash without offering credit: " + now,
+                second.price() == g.getCash() && "GO".equals(now.action()) && now.shortfall() == null);
+
+        g.setCashForTest(-20);
+        BuildAdvice.Suggestion first = BuildAdvice.suggest(g).get(0);
+        var overdrawn = FirstHourBench.recommendation(g, first);
+        double gap = g.buildFundingGap(Map.of(first.template(), first.count()));
+        assertTrue("a negative treasury increases the amount to finance: " + overdrawn,
+                !first.paving() && gap == first.price() + 20 && "CREDIT".equals(overdrawn.action())
+                && ("Cash shortfall · " + Formats.INSTANCE.amount(gap, g.getCurrency()) + ". Review funding options.").equals(overdrawn.shortfall())
+                && overdrawn.words().contains(overdrawn.shortfall()));
     }
 
     /** The same buildings, in the same counts, in the same order. */
@@ -1944,7 +1962,7 @@ public class BuildAdviceCheck {
                 clinics, demand, first, schoolName, least), willing > 0 && demand > first * 1.1 && demand > 2 * least && BuildAdvice.warranted(g, m));
         boolean[] saved = {false};
         assertTrue("fixture: the city saves under its scratch folder (" + g.getGameFiles().savesDirectory() + "), never the player's", underScratch(root, g));
-        quietly(() -> saved[0] = g.saveGame(10, "warrant-held").ok);
+        quietly(() -> { g.awaitSaves(); saved[0] = g.saveGame(10, "warrant-held").whole(); });
         assertTrue("fixture: the town is saved to slot 10 of it, the base of every writer's city", saved[0]);
         Town town = new Town(root, g, m, schoolName, clinicName, clinics, demand);
         // The set-ups, from the demand each clinic makes: fewer clinics than the first work needs, and enough more to cross it.
@@ -2080,7 +2098,7 @@ public class BuildAdviceCheck {
     }
 
     /**
-     * 6. A LOAD, in a city of its own: the city on the clinics under the first work saved to slot 11 (slot 10 is the town's, which the
+     * 6. A LOAD, in a city of its own: the city on the clinics under the first work saved to slot 0 (slot 10 is the town's, which the
      * blocks after it load), more finished, warm there, and the save loaded back (its scratch folder, never the player's).
      */
     static void warrantLoad(Town town, long fewer, long more) {
@@ -2092,12 +2110,12 @@ public class BuildAdviceCheck {
         boolean was = BuildAdvice.warranted(h, m);
         boolean[] saved = {false};
         assertTrue("fixture: this city saves under its scratch folder (" + h.getGameFiles().savesDirectory() + "), never the player's", underScratch(town.root(), h));
-        quietly(() -> saved[0] = h.saveGame(11, "warrant-held").ok);
+        quietly(() -> { h.awaitSaves(); saved[0] = h.saveGame(0, "warrant-held").whole(); });
         quietly(() -> h.buildStack(clinic, more, true));
-        assertTrue("fixture: the " + fewer + " clinics are saved to slot 11, and " + more + " more moved warranted() from " + was + " to "
+        assertTrue("fixture: the " + fewer + " clinics are saved to slot 0, and " + more + " more moved warranted() from " + was + " to "
                 + BuildAdvice.warranted(h, m), saved[0] && !was && BuildAdvice.warranted(h, m));
         warrantWriter("a load (the save of " + fewer + " clinics loaded back over " + (fewer + more) + ")", h, m, town.schoolName(),
-                () -> h.loadGameSave(11));
+                () -> h.loadGameSave(0));
         assertTrue("...and the load put back the " + fewer + " clinics", h.getBuildingManager().getQuantity(
                 h.getBuildingManager().getTemplateByName(town.clinicName()).getId()) == fewer && BuildAdvice.warranted(h, m) == was);
     }

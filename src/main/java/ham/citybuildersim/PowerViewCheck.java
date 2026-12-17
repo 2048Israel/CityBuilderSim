@@ -36,6 +36,13 @@ public final class PowerViewCheck {
     static String savedModel(Game g) {
         var tree = JSON.toJsonTree(g.prepareSaveForChecks(10, "purity").data()).getAsJsonObject();
         tree.remove("savedAt");
+        tree.remove("savePairToken");
+        return tree.toString();
+    }
+
+    static String historyFigures(Game g) {
+        var tree = JSON.toJsonTree(g.getHistorySave().snapshot()).getAsJsonObject();
+        tree.remove("savePairToken");
         return tree.toString();
     }
 
@@ -126,12 +133,12 @@ public final class PowerViewCheck {
         PowerPriceCheck.quietly(() -> c.g.simulateMonths(4));
         Game g = c.g;
         PowerView.View before = PowerView.of(g);
-        String saved = JSON.toJson(before), history = JSON.toJson(g.getHistorySave().snapshot());
+        String saved = JSON.toJson(before), history = historyFigures(g);
         boolean written = g.saveGame(10, "power observations").ok;
         Game loaded = new Game(g.getGameFiles());
         PowerPriceCheck.quietly(() -> loaded.loadGameSave(10));
         boolean same = saved.equals(JSON.toJson(PowerView.of(loaded)))
-                && history.equals(JSON.toJson(loaded.getHistorySave().snapshot()));
+                && history.equals(historyFigures(loaded));
         // The ending fleet and live fuel prices cannot rewrite the saved observation.
         UtilitiesHandler u = loaded.getServicesManager().getUtilitiesHandler();
         u.setPlants(Map.of()); u.setFuelPrice(x -> PowerDispatch.VOLL_A_KWH); u.updateEnergyRatio();
@@ -158,7 +165,7 @@ public final class PowerViewCheck {
         String pending = JSON.toJson(c.u.toPowerState().pendingDispatch);
         UtilitiesHandler.PowerState originalState = c.u.toPowerState();
         String struck = JSON.toJson(c.u.getStruckBook()), paid = JSON.toJson(PowerView.of(c.g).paid());
-        String history = JSON.toJson(c.g.getHistorySave().snapshot());
+        String history = historyFigures(c.g);
         boolean caused = c.u.getLatestRows().stream().anyMatch(r -> r.fuel == Good.THERMAL_COAL && r.kwh > 0 && r.fuelUnits > 0)
                 && c.u.toPowerState().pendingDispatch.month() == c.g.getMonth();
         boolean saved = c.g.saveGame(10, "pending power dispatch").ok;
@@ -171,7 +178,7 @@ public final class PowerViewCheck {
         boolean retained = actual == restored && month.equals(JSON.toJson(u.getLatestMonth()))
                 && rows.equals(JSON.toJson(u.getLatestRows())) && pending.equals(JSON.toJson(u.toPowerState().pendingDispatch));
         boolean olderFacts = struck.equals(JSON.toJson(u.getStruckBook())) && paid.equals(JSON.toJson(PowerView.of(loaded).paid()))
-                && history.equals(JSON.toJson(loaded.getHistorySave().snapshot()));
+                && history.equals(historyFigures(loaded));
         // Reset future-only fixture inputs to the native catalogue and native world-price fallback in both twins.
         // The completed pending Month/rows remain byte-for-byte untouched by this alignment.
         c.u.setFuelPrice(null); u.setFuelPrice(null);

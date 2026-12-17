@@ -1,6 +1,6 @@
-# BankSheetFlow.java - 197 lines · 13 methods · 7 constants · model
+# BankSheetFlow.java - 201 lines · 15 methods · 7 constants · model
 
-`ham/citybuildersim/BankSheetFlow.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BankSheetFlow.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The commercial bank's statement of financial position as a Sankey (UX22, docs/queue/UX22.md 9; mockup 18): where
 > its money comes from, the bank at its TOTAL ASSETS, the loans at their gross, and what it holds - every band a
@@ -23,7 +23,7 @@
 > 
 > <p>Pure: reads the table handed in and changes nothing.
 
-**Uses:** [Sankey](Sankey.md) (27), [SectorStatements](SectorStatements.md) (23), [Bank](Bank.md) (22), [Formats](Formats.md) (4)
+**Uses:** [Sankey](Sankey.md) (28), [SectorStatements](SectorStatements.md) (25), [Bank](Bank.md) (22), [Formats](Formats.md) (4)
 
 **Used by (3):** [BankScreen](BankScreen.md), [MoneyPagesCheck](MoneyPagesCheck.md), [SankeyCheck](SankeyCheck.md)
 
@@ -31,11 +31,11 @@
 
 | line | constant | says |
 |---:|---|---|
-| 62 | `BankSheetFlow.Side.NONE` |  |
-| 62 | `BankSheetFlow.Side.ASSETS` |  |
-| 62 | `BankSheetFlow.Side.LIABILITIES` |  |
-| 62 | `BankSheetFlow.Side.EQUITY` |  |
-| 62 | `BankSheetFlow.Side.MEMO` |  |
+| 66 | `BankSheetFlow.Side.NONE` |  |
+| 66 | `BankSheetFlow.Side.ASSETS` |  |
+| 66 | `BankSheetFlow.Side.LIABILITIES` |  |
+| 66 | `BankSheetFlow.Side.EQUITY` |  |
+| 66 | `BankSheetFlow.Side.MEMO` |  |
 
 ## Constants
 
@@ -53,19 +53,21 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 27 | 171 | **type** `public final class BankSheetFlow` | The commercial bank's statement of financial position as a Sankey (UX22, docs/queue/UX22.md 9; mockup 18): where its money comes from, the bank at its TOTAL ASSETS, the loans at their gross, and what it holds - every ... |
+| 27 | 175 | **type** `public final class BankSheetFlow` | The commercial bank's statement of financial position as a Sankey (UX22, docs/queue/UX22.md 9; mockup 18): where its money comes from, the bank at its TOTAL ASSETS, the loans at their gross, and what it holds - every ... |
 | 29 | 1 | `private BankSheetFlow()` |  |
-| 53 | 3 | `public static Sankey of(SectorStatements.Table sheet)` | This month's sheet. |
-| 58 | 3 | `public static Sankey yearAgo(SectorStatements.Table sheet)` | ...and a year ago's, off the statement's other column (mockup 18's docked card); empty when the year ago is not known. |
-| 62 | 1 | **type** `private enum Side` |  |
-| 64 | 78 | `private static Sankey build(SectorStatements.Table sheet, boolean then)` |  |
-| 144 | 3 | `private static double figure(SectorStatements.Row r, boolean then)` | A row's figure this month or a year ago; NaN for a row with none. |
-| 149 | 8 | `private static String equityNote(SectorStatements.Table sheet, boolean then)` | Equity's note: what it is made of, its paid-in and what it kept or lost. |
-| 158 | 3 | `private static boolean is(String id, Bank.Sheet line)` |  |
-| 162 | 5 | `private static String loanTone(String id)` |  |
-| 168 | 5 | `private static Sankey.Icon loanIcon(String id)` |  |
-| 174 | 5 | `private static String heldTone(String id)` |  |
-| 180 | 6 | `private static Sankey.Icon heldIcon(String id)` |  |
-| 187 | 4 | `private static String fundingTone(String id)` |  |
-| 192 | 5 | `private static Sankey.Icon fundingIcon(String id)` |  |
+| 53 | 1 | `public static Sankey of(SectorStatements.Table sheet)` | This month's sheet. |
+| 55 | 3 | `public static Sankey of(SectorStatements.Table sheet, double moneyUnit)` |  |
+| 60 | 1 | `public static Sankey yearAgo(SectorStatements.Table sheet)` | ...and a year ago's, off the statement's other column (mockup 18's docked card); empty when the year ago is not known. |
+| 62 | 3 | `public static Sankey yearAgo(SectorStatements.Table sheet, double moneyUnit)` |  |
+| 66 | 1 | **type** `private enum Side` |  |
+| 68 | 78 | `private static Sankey build(SectorStatements.Table sheet, boolean then, double moneyUnit)` |  |
+| 148 | 3 | `private static double figure(SectorStatements.Row r, boolean then)` | A row's figure this month or a year ago; NaN for a row with none. |
+| 153 | 8 | `private static String equityNote(SectorStatements.Table sheet, boolean then)` | Equity's note: what it is made of, its paid-in and what it kept or lost. |
+| 162 | 3 | `private static boolean is(String id, Bank.Sheet line)` |  |
+| 166 | 5 | `private static String loanTone(String id)` |  |
+| 172 | 5 | `private static Sankey.Icon loanIcon(String id)` |  |
+| 178 | 5 | `private static String heldTone(String id)` |  |
+| 184 | 6 | `private static Sankey.Icon heldIcon(String id)` |  |
+| 191 | 4 | `private static String fundingTone(String id)` |  |
+| 196 | 5 | `private static Sankey.Icon fundingIcon(String id)` |  |
 

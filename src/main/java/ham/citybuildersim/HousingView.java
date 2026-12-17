@@ -38,6 +38,9 @@ public final class HousingView {
     /** A difference in homes, bays or households below which two counts are the same count (the inventory's own tolerance is finer). */
     public static final double DUST = 1e-6;
 
+    /** A housing statement amount too small to call out, in founding thousands. */
+    private static final double MONEY_DUST = 1e-6;
+
     /** Who holds a share of one class's homes, and how much of it is lived in and listed for sale (HousingInventory's own figures). */
     public record Tenure(double owned, double occupied, double listedVacant, double listedOccupied) {
         public static final Tenure NONE = new Tenure(0, 0, 0, 0);
@@ -154,10 +157,12 @@ public final class HousingView {
      *
      * @param homes        every home standing (the forms' sum) against `inventoryHomes`, the inventory's own count
      * @param parking      the pools' sums: S, I, L, V, private bays and their use, demand, unserved, receipts, common cash and call
+     * @param moneyUnit    founding currency units per current currency unit
      */
     public record View(boolean drawn, List<Form> forms, double homes, double onSiteHomes, long buildings, long onSite,
                        long inventoryHomes, long inventoryOnSite, List<Listing> listings, Sales sales, Left left, Bills bills,
-                       Books books, Parked parking, double accountCash, double accountCall, int clearedMonth) {
+                       Books books, Parked parking, double accountCash, double accountCall, int clearedMonth, double moneyUnit) {
+        public double moneyDust() { return MONEY_DUST / moneyUnit; }
         public Tenure realEstate() { Tenure t = Tenure.NONE; for (Form f : forms) t = t.plus(f.realEstate()); return t; }
         public Tenure household() { Tenure t = Tenure.NONE; for (Form f : forms) t = t.plus(f.household()); return t; }
         public Tenure mustSell() { Tenure t = Tenure.NONE; for (Form f : forms) t = t.plus(f.mustSell()); return t; }
@@ -251,7 +256,7 @@ public final class HousingView {
 
         return new View(!forms.isEmpty(), List.copyOf(forms), allHomes, allOnSite, buildings, onSite, inv.homes(), inv.pipelineHomes(),
                 listings(homes, forms), sales(homes), left(market), bills(game.getHouseholdBalance()), books(re), parked(parking),
-                homes.accountCash(), callOf(homes), market.clearedMonth());
+                homes.accountCash(), callOf(homes), market.clearedMonth(), game.getDenomination().getUnit());
     }
 
     static Tenure tenure(HousingInventory inv, Key k, Owner o) {

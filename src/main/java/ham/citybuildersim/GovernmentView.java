@@ -59,7 +59,7 @@ public final class GovernmentView {
         debt = paper + game.getCentralBank().getAdvancesToTreasury() + game.getDebtManager().getIndexationOwed();
         HistorySave history = game.getHistorySave();
         annualRevenue = history.monthsRecorded("revenue") >= REVENUE_MONTHS
-                ? history.recentTotal("revenue", REVENUE_MONTHS) : Double.NaN;
+                ? history.recentTotal("revenue", REVENUE_MONTHS, game.getMonth()) : Double.NaN;
         netWealth = treasury + fundCash + fundHoldings + vault - debt;
         wealthYears = annualRevenue > 0 && Double.isFinite(annualRevenue) && Double.isFinite(netWealth)
                 ? netWealth / annualRevenue : Double.NaN;
@@ -82,6 +82,15 @@ public final class GovernmentView {
     public double netWealth() { return netWealth; }
     public double wealthYears() { return wealthYears; }
     public Band band() { return bandFor(wealthYears); }
+
+    /**
+     * Years of revenue as the sentence says them after "The government" (FWR1): "holds 3.2 years of its revenue", and for a government in
+     * debt "owes 12.6 years of its revenue", never "holds -12.6 years" (Jerus, 2026-12-14). A figure that rounds to nothing is held.
+     */
+    public static String yearsWords(double years) {
+        String figure = String.format("%.1f", Math.abs(years));
+        return (years < 0 && !figure.equals(String.format("%.1f", 0.0)) ? "owes " : "holds ") + figure + " years of its revenue";
+    }
 
     /** Exact endpoints: 0.1 thin, 0.5 sound, 2 sound, 5 rich; unavailable is no band. */
     public static Band bandFor(double years) {

@@ -212,7 +212,7 @@ public final class ResearchView {
 
     /**
      * One piece of equipment on one stack, as the Investors page and the Found page list it: how many of the stack's buildings there are, how many lack
-     * the piece, how many are being fitted now, the verdict on the piece (the same call the Fit pill makes) and the discovery that made the piece known
+     * the piece, how many are being fitted now, the private fitting verdict and the discovery that made the piece known
      * (null when it was known at the founding or by a year).
      */
     public record PieceRow(BuildingsTemplate template, Equipment piece, long buildings, long unfitted, long onSite, EquipmentFit.Verdict verdict,
@@ -254,8 +254,8 @@ public final class ResearchView {
 
     /**
      * The equipment standing in the city, in a city founded the 1900 way: for each template with a stack of buildings (the sector's own when `sectorKey`
-     * is not null, the whole city's when it is), in the templates' order, a row for each of its pieces known at the city's month. The verdict is
-     * EquipmentFit.verdict() on the stack, the very call the Fit pill makes, so the two never disagree. Empty in a city founded the default way.
+     * is not null, the whole city's when it is), in the templates' order, a row for each of its pieces known at the city's month. The equipment card shows
+     * the private fitting verdict from EquipmentFit.verdict() on the stack. Empty in a city founded the default way.
      */
     public static List<PieceRow> equipment(Game game, String sectorKey) {
         List<PieceRow> out = new ArrayList<>();
@@ -954,14 +954,25 @@ public final class ResearchView {
      * grant that fills the room (GRANT_REACH) - and past the grant in force, whatever the room has become. A step of a post's cost itself would have been
      * a post a step, but the cost walks with the wages and a month landing under a held thumb would move every step of the dial under it; a round step
      * stays put until the cost passes one. Where a post has no cost (no wages to read) a plain dial of a hundred steps.
+     * The funding figures are in founding money.
      */
-    public static Dial grantDial(Funding f) {
-        double cost = f.postCost();
-        if (!(cost > 0) || !Double.isFinite(cost)) return new Dial(0, Math.max(100, Math.ceil(f.grant())), 1);
-        int room = f.roomPosts();
-        double posts = Math.max(Math.max(room + GRANT_REACH_POSTS, Math.ceil(room * GRANT_REACH)), Math.ceil(f.grant() / cost));
-        double step = niceFloor(cost);
-        return new Dial(0, Math.ceil(posts * cost / step - 1e-9) * step, step);
+    public static Dial grantDial(Funding foundingFunding) {
+        return foundingGrantDial(foundingFunding.roomPosts(), foundingFunding.postCost(), foundingFunding.grant());
+    }
+
+    /** The grant dial's round step and reach calculated in founding money. */
+    public static Dial foundingGrantDial(Funding f, Denomination denomination) {
+        double unit = denomination.getUnit();
+        return foundingGrantDial(f.roomPosts(), f.postCost() * unit, f.grant() * unit);
+    }
+
+    private static Dial foundingGrantDial(int room, double foundingCost, double foundingGrant) {
+        if (!(foundingCost > 0) || !Double.isFinite(foundingCost)) {
+            return new Dial(0, Math.max(100, Math.ceil(foundingGrant)), 1);
+        }
+        double posts = Math.max(Math.max(room + GRANT_REACH_POSTS, Math.ceil(room * GRANT_REACH)), Math.ceil(foundingGrant / foundingCost));
+        double foundingStep = niceFloor(foundingCost);
+        return new Dial(0, Math.ceil(posts * foundingCost / foundingStep - 1e-9) * foundingStep, foundingStep);
     }
 
     /** The greatest of 1, 2 and 5 times a power of ten that is not above `x` (0 for x not above nothing). */
@@ -992,13 +1003,23 @@ public final class ResearchView {
     /**
      * The prize dial of a field: from nothing to a round number (1, 2 or 5 times a power of ten) that reaches PRIZE_DIAL_YEARS researcher-years of a post's
      * cost, twice the least prize that brings a lab (PRIZE_REACH) and the prize in force; in PRIZE_STEPS steps. Where a post has no cost a plain dial.
+     * The funding figures are in founding money.
      */
-    public static Dial prizeDial(Funding f) {
-        double cost = f.postCost();
-        double base = cost > 0 && Double.isFinite(cost) ? PRIZE_DIAL_YEARS * Research.MONTHS_A_YEAR * cost : 1000;
-        double lab = Double.isNaN(f.labThreshold()) ? 0 : PRIZE_REACH * f.labThreshold();
-        double max = niceCeil(Math.max(Math.max(base, lab), f.prize()));
-        return new Dial(0, max, max / PRIZE_STEPS);
+    public static Dial prizeDial(Funding foundingFunding) {
+        return foundingPrizeDial(foundingFunding.postCost(), foundingFunding.labThreshold(), foundingFunding.prize());
+    }
+
+    /** The prize dial's round reach calculated in founding money. */
+    public static Dial foundingPrizeDial(Funding f, Denomination denomination) {
+        double unit = denomination.getUnit();
+        return foundingPrizeDial(f.postCost() * unit, f.labThreshold() * unit, f.prize() * unit);
+    }
+
+    private static Dial foundingPrizeDial(double foundingCost, double foundingLabThreshold, double foundingPrize) {
+        double foundingBase = foundingCost > 0 && Double.isFinite(foundingCost) ? PRIZE_DIAL_YEARS * Research.MONTHS_A_YEAR * foundingCost : 1000;
+        double foundingLab = Double.isNaN(foundingLabThreshold) ? 0 : PRIZE_REACH * foundingLabThreshold;
+        double foundingMax = niceCeil(Math.max(Math.max(foundingBase, foundingLab), foundingPrize));
+        return new Dial(0, foundingMax, foundingMax / PRIZE_STEPS);
     }
 
     /** The researchers that `labs` Research Labs give once they are staffed: Research.LAB_POSTS posts each. */

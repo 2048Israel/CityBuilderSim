@@ -590,7 +590,7 @@ public class NeedsBarCheck {
             double[] c = card.box();
             check("a card of the bar's width, " + (int) NeedsBench.goalGap() + " px under its foot, clear of the zoom and the console, in the window" + at,
                     c != null && bar != null && near(c[0], bar[0], PX) && near(c[2], bar[2], PX) && near(c[1], bar[1] + bar[3] + NeedsBench.goalGap(), PX)
-                            && clear(c, zoom) && (console == null || clear(c, console)) && c[1] + c[3] < win[1],
+                            && clear(c, zoom) && (console == null || clear(c, console)) && c[1] + c[3] < win[1] && c[0] >= 0 && c[0] + c[2] <= win[0],
                     box(c) + " bar " + box(bar) + " zoom " + box(zoom) + " console " + box(console));
             long people = OnFx.people(g);
             FirstGoal.Goal goal = FirstGoal.of(wm, people);
@@ -665,10 +665,11 @@ public class NeedsBarCheck {
         f.open("ground", null, null);
         check("...and the map has it again", b.goal().box() != null);
 
+        // TOUR2: the last card names the same goal, then says where its card stands (FirstHour.GOAL_WHERE); past the top, only where.
         String tour = OnFx.lastStop(g);
-        check("the tour's last stop ends with the same goal: \"" + FirstGoal.tourLine(FirstGoal.of(wm, OnFx.people(g))) + "\"",
-                FirstGoal.of(wm, OnFx.people(g)).pastTheTop() ? tour.endsWith(FirstHour.TOUR_PLAY)
-                        : tour.endsWith(" " + FirstGoal.tourLine(FirstGoal.of(wm, OnFx.people(g)))), tour);
+        check("the tour's last card names the same goal: \"" + FirstGoal.tourLine(FirstGoal.of(wm, OnFx.people(g))) + "\", and where the card stands",
+                FirstGoal.of(wm, OnFx.people(g)).pastTheTop() ? tour.equals(FirstHour.GOAL_WHERE)
+                        : tour.equals(FirstGoal.tourLine(FirstGoal.of(wm, OnFx.people(g))) + " " + FirstHour.GOAL_WHERE), tour);
     }
 
     /** The city's figures the section reads, on the FX thread where the window's draws read them. */
@@ -682,8 +683,8 @@ public class NeedsBarCheck {
         static String lastStop(Game g) throws Exception {
             String[] s = new String[1];
             ham.citybuildersim.ui.FollowBench.fx(() -> {
-                List<FirstHour.Stop> stops = FirstHour.stops(g);
-                s[0] = stops.get(stops.size() - 1).words();
+                List<FirstHour.Card> cards = FirstHour.cards(g);
+                s[0] = cards.get(cards.size() - 1).words();
                 return null;
             });
             return s[0];
@@ -830,7 +831,7 @@ public class NeedsBarCheck {
             NeedsBench.Seen ring = b.build(m), service = b.care(care);
             check("...its rings, Build's and Services', open, in the verdict's colour, and the line says who is priced out" + at,
                     ring.arc() < 1 && same("", service, ring).isEmpty() && ring.colour().equals(NeedsBench.colour(row.met().level())) && row.met().level() > 0
-                            && ring.words().contains("priced out") && !ring.words().contains(CityNeeds.SERVED), ring + " " + service);
+                            && ring.words().contains(ham.citybuildersim.ui.Money.people(hc.getPricedOut(care)) + " cannot afford care") && !ring.words().contains(CityNeeds.SERVED), ring + " " + service);
             CityNeeds.Ring health = null;
             for (CityNeeds.Ring r : b.rings()) if (r.circle() == CityNeeds.Circle.HEALTH) health = r;
             check("...and the sidebar's Health is no better" + at, health.met().level() >= row.met().level() && health.met().share() < 1, String.valueOf(health));

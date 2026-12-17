@@ -1,6 +1,6 @@
-# ZoningScreen.java - 1,288 lines · 86 methods · 26 constants · interface
+# ZoningScreen.java - 1,289 lines · 86 methods · 26 constants · interface
 
-`ham/citybuildersim/ui/ZoningScreen.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/ZoningScreen.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > Policy › Zoning (0.7.109, batch Z2): the fifth Policy area - the city's
 > ground and its zones on one page, a sector's zone on its own page of dial
@@ -38,7 +38,7 @@
 > PolicyPreview's (the tax take, THE BUDGET, zoningTaxChange()) and
 > LandManager's - ZoningViewCheck holds them; nothing here adds up a figure.
 
-**Uses:** [Palette](Palette.md) (85), [PolicyScreen](PolicyScreen.md) (83), [Kept](Kept.md) (69), [ZoningView](ZoningView.md) (65), [Zoning](Zoning.md) (55), [LandManager](LandManager.md) (40), [Icons](Icons.md) (19), [Pieces](Pieces.md) (16), [PolicyPreview](PolicyPreview.md) (9), [Money](Money.md) (9), [Ladder](Ladder.md) (6), [TaxPolicy](TaxPolicy.md) (6), [Sector](Sector.md) (4), [PanelPieces](PanelPieces.md) (4), [Game](Game.md) (4), [BuildCard](BuildCard.md) (4), [UserInterface](UserInterface.md) (3), [Formats](Formats.md) (2), [Forestry](Forestry.md) (2), [LandMap](LandMap.md) (1), [Sectors](Sectors.md) (1), [EconomyManager](EconomyManager.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1)
+**Uses:** [Palette](Palette.md) (85), [PolicyScreen](PolicyScreen.md) (83), [Kept](Kept.md) (69), [ZoningView](ZoningView.md) (65), [Zoning](Zoning.md) (55), [LandManager](LandManager.md) (40), [Icons](Icons.md) (19), [Pieces](Pieces.md) (16), [Ladder](Ladder.md) (13), [PolicyPreview](PolicyPreview.md) (9), [Money](Money.md) (9), [TaxPolicy](TaxPolicy.md) (6), [Sector](Sector.md) (4), [PanelPieces](PanelPieces.md) (4), [Game](Game.md) (4), [BuildCard](BuildCard.md) (4), [UserInterface](UserInterface.md) (3), [Formats](Formats.md) (2), [Forestry](Forestry.md) (2), [LandMap](LandMap.md) (1), [Sectors](Sectors.md) (1), [EconomyManager](EconomyManager.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1)
 
 **Used by (6):** [BuildScreen](BuildScreen.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [PagePictures](PagePictures.md), [PolicyBench](PolicyBench.md), [PolicyScreen](PolicyScreen.md)
 
@@ -52,8 +52,8 @@
 | 381 | THE GROUND (board 1) |
 | 660 | THE STAGED SET: the zone's and the law's keys, beside the taxes' |
 | 841 | A SECTOR'S ZONE (board 2): HOW MUCH GROUND, ITS PRICE, ITS TAXES |
-| 1165 | THE FOREST LAW (board 3) |
-| 1257 | THE HUB'S CARD (Policy's fifth area card) |
+| 1166 | THE FOREST LAW (board 3) |
+| 1258 | THE HUB'S CARD (Policy's fifth area card) |
 
 ## Constants
 
@@ -73,7 +73,7 @@
 | 500 | `ZoningScreen.PICK` | `"zoning:pick"` | The open line of the sector picker. |
 | 678 | `ZoningScreen.PROTECTED_KEY` | `"forest:protected", KEPT_KEY = "forest:kept"` | The forest law's two staged keys: its protected share and its kept share. |
 | 681 | `ZoningScreen.SHARE_STEP` | `.005` | A share of the dry ground's step: half a point. |
-| 684 | `ZoningScreen.PRICE_STEP` | `.05` | A price share's step: five points of the going price, a twentieth (PolicyScreen's TUITION_STEP's). |
+| 684 | `ZoningScreen.PRICE_SHARE_STEP` | `.05` | A price share's step: five points of the going price, a twentieth (PolicyScreen's TUITION_STEP's). |
 | 687 | `ZoningScreen.LAW_STEP` | `.01` | The forest law's step: a point of the forest. |
 | 690 | `ZoningScreen.KM2_STEPS` | `200` | How many steps a km² dial is cut into across the city's dry ground, before its step is rounded to 1, 2 or 5 of a power of ten. |
 | 805 | `ZoningScreen.BUDGET_INFO` | `PolicyScreen.BUDGET_INFO + " On a zone's page it adds the property tax its st...` | THE BUDGET's (i) on these pages. |
@@ -84,7 +84,7 @@
 | 862 | `ZoningScreen.GROUND_CAVEAT` | `"Ground as it stands: what the city buys next widens a share."` | The caveat a zone's ground owes: amounts, not places. |
 | 891 | `ZoningScreen.RESERVE_INFO` | `"A farmland reserve, as BC's Agricultural Land Reserve, Oregon's exclusive fa...` | THE FARMLAND RESERVE's (i) (RG1). |
 | 1033 | `ZoningScreen.PANEL_LADDER` | `PanelPieces.CARD_WIDE - 26` | A dial's ladder on a card in the panel (UX21): the panel card's width less its padding and edge, where the wide card's 520 runs past it. |
-| 1170 | `ZoningScreen.FOREST_INFO` | `LAW_INFO + " What it would do is the long run: the protected share of the for...` | The law's (i) on its page. |
+| 1171 | `ZoningScreen.FOREST_INFO` | `LAW_INFO + " What it would do is the long run: the protected share of the for...` | The law's (i) on its page. |
 
 ## Fields (state)
 
@@ -99,7 +99,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 69 | 1220 | **type** `final class ZoningScreen` | Policy › Zoning (0.7.109, batch Z2): the fifth Policy area - the city's ground and its zones on one page, a sector's zone on its own page of dial cards, and the forest law on a third - drawn in Policy's own style (the... |
+| 69 | 1221 | **type** `final class ZoningScreen` | Policy › Zoning (0.7.109, batch Z2): the fifth Policy area - the city's ground and its zones on one page, a sector's zone on its own page of dial cards, and the forest law on a third - drawn in Policy's own style (the... |
 | 79 | 13 | **type** `interface Host` | The screen these pages are drawn on (UX21 S7a): which page is open, how a door opens another, how the page is drawn again and which of its lines are unfolded. |
 | 81 | 1 | `String page()` _(in ZoningScreen.Host)_ | The page open: THE_GROUND, THE_FOREST or a zone's. |
 | 84 | 1 | `void open(String page)` _(in ZoningScreen.Host)_ | Opens a page, at its top, a proposal about another page dropped. |
@@ -191,7 +191,7 @@
 | 818 | 19 | `Region tray()` | The tray (Policy's, 0.7.36): a chip a change, THE BUDGET before and after the set, "Apply it" or "Apply all N", and "Leave it as it is". |
 | 839 | 1 | `static String applyWords(int count)` | "Apply it", "Apply all 3". |
 
-### A SECTOR'S ZONE (board 2): HOW MUCH GROUND, ITS PRICE, ITS TAXES (lines 841-1164)
+### A SECTOR'S ZONE (board 2): HOW MUCH GROUND, ITS PRICE, ITS TAXES (lines 841-1165)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -208,24 +208,24 @@
 | 1097 | 7 | `static String taxKey(Zoning.Tax t, String s)` | A tax row's key, as Policy › Taxes' rows have it. |
 | 1106 | 4 | `static String taxName(Zoning.Tax t)` | "Profit", "Sales", "Property". |
 | 1112 | 5 | `static String taxWords(Zoning.Tax t, double city, double offset, double rate, double then, double paid)` | A tax row's words over its dial: "PROFIT · the city's 15.00% −2.00 pts → 13.00% · $1.2M last month". |
-| 1119 | 40 | `VBox taxesCard(String s, String name)` | ITS TAXES: the sector's three offsets, as Policy › Taxes' rows, the same keys. |
-| 1161 | 3 | `static String sameDials(String name)` | The study's line: "The same dials as Policy › Taxes: a move here moves it for every Agriculture building." |
+| 1119 | 41 | `VBox taxesCard(String s, String name)` | ITS TAXES: the sector's three offsets, as Policy › Taxes' rows, the same keys. |
+| 1162 | 3 | `static String sameDials(String name)` | The study's line: "The same dials as Policy › Taxes: a move here moves it for every Agriculture building." |
 
-### THE FOREST LAW (board 3) (lines 1165-1256)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1174 | 22 | `void forestPage(VBox page)` |  |
-| 1198 | 17 | `private VBox lawDialsCard()` | THE FOREST LAW's card, on its page and on the ground's: the two dials, staged by their own keys, and what they would do in the long run. |
-| 1217 | 8 | `private void crewRule(VBox page)` | THE CREW RULE (E) (0.7.142, batch I13; board 3's last line): Forestry's rule on the forest it may cut now, a card when there is one. |
-| 1232 | 9 | `static String crewRuleWords(BuildCard.CrewRule rule, BuildingsTemplate smallest)` | The crew rule in a line (0.7.142; spec-zoning board 3: "room for 1 more crew now; the forest carries 7"): a crew is added only while the forest Forestry may cut lasts FOREST_CREW_MONTHS of every crew's cut - BuildCard... |
-| 1243 | 13 | `List<Effect> forestEffects(ZoningView.Forest now, String key, double v)` | WHAT IT WOULD DO at any value of either thumb (pure: the probe reads them): the wood kept standing for ever, the most that may be cut, the forest a building may take, the ground free for anyone. |
-
-### THE HUB'S CARD (Policy's fifth area card) (lines 1257-1288)
+### THE FOREST LAW (board 3) (lines 1166-1257)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1262 | 14 | `VBox areaCard()` | Policy's ZONING area card: the zoned ground, the dry ground as slices, the zones' line and the law. |
-| 1278 | 8 | `static SegmentBar areaSlices(List<Slice> slices)` | Area slices as one bar, a part's name and ground its tooltip. |
-| 1287 | 1 | `static String pct0(double share)` |  |
+| 1175 | 22 | `void forestPage(VBox page)` |  |
+| 1199 | 17 | `private VBox lawDialsCard()` | THE FOREST LAW's card, on its page and on the ground's: the two dials, staged by their own keys, and what they would do in the long run. |
+| 1218 | 8 | `private void crewRule(VBox page)` | THE CREW RULE (E) (0.7.142, batch I13; board 3's last line): Forestry's rule on the forest it may cut now, a card when there is one. |
+| 1233 | 9 | `static String crewRuleWords(BuildCard.CrewRule rule, BuildingsTemplate smallest)` | The crew rule in a line (0.7.142; spec-zoning board 3: "room for 1 more crew now; the forest carries 7"): a crew is added only while the forest Forestry may cut lasts FOREST_CREW_MONTHS of every crew's cut - BuildCard... |
+| 1244 | 13 | `List<Effect> forestEffects(ZoningView.Forest now, String key, double v)` | WHAT IT WOULD DO at any value of either thumb (pure: the probe reads them): the wood kept standing for ever, the most that may be cut, the forest a building may take, the ground free for anyone. |
+
+### THE HUB'S CARD (Policy's fifth area card) (lines 1258-1289)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1263 | 14 | `VBox areaCard()` | Policy's ZONING area card: the zoned ground, the dry ground as slices, the zones' line and the law. |
+| 1279 | 8 | `static SegmentBar areaSlices(List<Slice> slices)` | Area slices as one bar, a part's name and ground its tooltip. |
+| 1288 | 1 | `static String pct0(double share)` |  |
 

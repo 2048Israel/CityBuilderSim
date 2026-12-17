@@ -120,6 +120,11 @@ import java.util.Map;
  *      scope, read afresh after every order it places, and each one it reads
  *      held is the bare figure to the bit (LabourCheck 14 holds them to every
  *      path that moves them).
+ *  12. A REFORM DIVIDES WHAT THE BUILDER KEEPS IN MONEY (CUR1's trace): the
+ *      payback's year of what a resident pays, the month it is weighed
+ *      against, and the builder's totals, a sixteenth after a reform by
+ *      sixteen. Left in the old money, the payback read the month alone for
+ *      a year after any reform.
  *
  * Every fixture causes its condition.
  */
@@ -132,6 +137,27 @@ public class AutoBuildCheck {
     static void assertTrue(String label, boolean ok) {
         if (!ok) fails++;
         out.printf("%-110s %s%n", label, ok ? "OK" : "FAIL");
+    }
+
+    /** Section 12: the decades' city, done with, reformed by sixteen (exact in binary); what its builder keeps in money divided with it. */
+    static void reformedPayback(Game g) {
+        out.println("\n--- 12. a reform divides the payback's year and the builder's totals (CUR1) ---");
+        AutoBuilder ab = g.getAutoBuilder();
+        double year = ab.paidYear(), month = AutoBuilder.monthPaid(g), spent = ab.getSpent(), borrowed = ab.getBorrowed(), land = ab.getLandSpent();
+        double logged = 0, loggedBorrowed = 0, loggedLand = 0;
+        for (AutoBuilder.Entry e : ab.log()) { logged += e.cost(); loggedBorrowed += e.borrowed(); loggedLand += e.landCost(); }
+        assertTrue("fixture: the builder has a year of what a resident pays, and has spent", year > 0 && month > 0 && spent > 0);
+        assertTrue("fixture: the reform by sixteen goes through", g.reformCurrencyForTest(16));
+        assertTrue("the payback's year is a sixteenth, as the month it is weighed against", ab.paidYear() * 16 == year
+                && Math.abs(AutoBuilder.monthPaid(g) * 16 - month) <= 1e-12 * month);
+        assertTrue("...and the builder's totals", ab.getSpent() * 16 == spent && ab.getBorrowed() * 16 == borrowed && ab.getLandSpent() * 16 == land);
+        double loggedAfter = 0, loggedBorrowedAfter = 0, loggedLandAfter = 0;
+        for (AutoBuilder.Entry e : ab.log()) { loggedAfter += e.cost(); loggedBorrowedAfter += e.borrowed(); loggedLandAfter += e.landCost(); }
+        // Each of the log's three on a line of its own, and each there to divide (REV-CUR1 delta 3, E: a nought would pass any division).
+        assertTrue("fixture: the log holds costs, borrowing and land", logged > 0 && loggedBorrowed > 0 && loggedLand > 0);
+        assertTrue("...and its log's costs, as the Build screen writes them (REV-CUR1 delta 2, 7)", loggedAfter * 16 == logged);
+        assertTrue("...its borrowing", loggedBorrowedAfter * 16 == loggedBorrowed);
+        assertTrue("...and its land", loggedLandAfter * 16 == loggedLand);
     }
 
     /** Two money figures, in thousands, equal to the cent. */
@@ -168,6 +194,7 @@ public class AutoBuildCheck {
         cashWorksOverLimit(root);
         historicalBuilding();
         labourHeldThroughAPass();
+        reformedPayback(decades);
 
         out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);

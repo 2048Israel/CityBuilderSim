@@ -1,6 +1,6 @@
 # Rollover.java - 380 lines · 33 methods · 3 constants · model
 
-`ham/citybuildersim/Rollover.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Rollover.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > What falls due next month, refinanced: the treasury's rollover setting and the ledger of the surplus it has netted (0.7.13).
 > 
@@ -66,7 +66,7 @@
 
 **Uses:** [Auction](Auction.md) (5), [ForeignAccounts](ForeignAccounts.md) (2)
 
-**Used by (27):** [AshbourneMendsCheck](AshbourneMendsCheck.md), [AuctionCheck](AuctionCheck.md), [BankScreen](BankScreen.md), [BorrowCheck](BorrowCheck.md), [BuildScreen](BuildScreen.md), [BuybackCheck](BuybackCheck.md), [CentralBankCheck](CentralBankCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [ChartCheck](ChartCheck.md), [CityNeeds](CityNeeds.md), [ConsoleBench](ConsoleBench.md), [DataSave](DataSave.md), [DebtExchangeCheck](DebtExchangeCheck.md), [DebtMoneysCheck](DebtMoneysCheck.md), [DeskCheck](DeskCheck.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [FirstHourCheck](FirstHourCheck.md), [FloatLinkCheck](FloatLinkCheck.md), [ForeignDebtCheck](ForeignDebtCheck.md), [Game](Game.md), [LandScreen](LandScreen.md), [LongPlaytest](LongPlaytest.md), [NewGameCheck](NewGameCheck.md), [SaveFileCheck](SaveFileCheck.md), [StepsCheck](StepsCheck.md), [TreasuryCheck](TreasuryCheck.md)
+**Used by (31):** [AshbourneMendsCheck](AshbourneMendsCheck.md), [AuctionCheck](AuctionCheck.md), [BankScreen](BankScreen.md), [BorrowCheck](BorrowCheck.md), [BuildScreen](BuildScreen.md), [BuybackCheck](BuybackCheck.md), [CentralBankCheck](CentralBankCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [ChartCheck](ChartCheck.md), [CityNeeds](CityNeeds.md), [ConsoleBench](ConsoleBench.md), [DataSave](DataSave.md), [DebtExchangeCheck](DebtExchangeCheck.md), [DebtMoneysCheck](DebtMoneysCheck.md), [DeskCheck](DeskCheck.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [FirstHourCheck](FirstHourCheck.md), [FloatLinkCheck](FloatLinkCheck.md), [ForeignDebtCheck](ForeignDebtCheck.md), [Game](Game.md), [LandScreen](LandScreen.md), [LongPlaytest](LongPlaytest.md), [NewGameCheck](NewGameCheck.md), [ReformFields](ReformFields.md), [ReformPayments](ReformPayments.md), [ReformTwin](ReformTwin.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveFileCheck](SaveFileCheck.md), [StepsCheck](StepsCheck.md), [TreasuryCheck](TreasuryCheck.md)
 
 ## Enum constants
 

@@ -1,6 +1,6 @@
 # IndustryPicture.java - 1,656 lines · 85 methods · 35 constants · model
 
-`ham/citybuildersim/IndustryPicture.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/IndustryPicture.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > Each materials industry's month drawn as a picture, laid out to scale
 > (0.7.143, batch I12; docs/studies/spec-materials.md 2.13, the study's
@@ -49,7 +49,7 @@
 
 **Uses:** [IndustryView](IndustryView.md) (90), [Good](Good.md) (82), [RefineryView](RefineryView.md) (59), [Sectors](Sectors.md) (14), [Resource](Resource.md) (13), [CoalMining](CoalMining.md) (12), [Deposit](Deposit.md) (7), [BuildingsTemplate](BuildingsTemplate.md) (6), [Trade](Trade.md) (6), [Game](Game.md) (5), [HeavyIndustry](HeavyIndustry.md) (4), [Forestry](Forestry.md) (3), [Quarrying](Quarrying.md) (1), [SpreadPlanner](SpreadPlanner.md) (1)
 
-**Used by (7):** [HousingPicture](HousingPicture.md), [HousingViewCheck](HousingViewCheck.md), [IndustryViewCheck](IndustryViewCheck.md), [KeptBench](KeptBench.md), [SectorPicture](SectorPicture.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md)
+**Used by (8):** [HousingPicture](HousingPicture.md), [HousingViewCheck](HousingViewCheck.md), [IndustryViewCheck](IndustryViewCheck.md), [KeptBench](KeptBench.md), [ReformPanelTwin](ReformPanelTwin.md), [SectorPicture](SectorPicture.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md)
 
 ## Sections
 

@@ -1,6 +1,6 @@
 # HousingForms.java - 112 lines · 11 methods · 3 constants · model
 
-`ham/citybuildersim/HousingForms.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HousingForms.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The fourteen fixed forms, geometry and capital partitions of the RES1 catalogue.
 > WHY (RES3): mixed homes need one actual project quote, partitioned without charging
@@ -8,7 +8,7 @@
 
 **Uses:** [HousingRecipe](HousingRecipe.md) (47), [BuildingsTemplate](BuildingsTemplate.md) (3), [BuildingType](BuildingType.md) (1), [Good](Good.md) (1), [JobType](JobType.md) (1)
 
-**Used by (13):** [BuildingDataCheck](BuildingDataCheck.md), [BuildingManager](BuildingManager.md), [DenominationCheck](DenominationCheck.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [HousingView](HousingView.md), [HousingViewCheck](HousingViewCheck.md), [Parking](Parking.md), [ParkingCheck](ParkingCheck.md), [RES5Check](RES5Check.md), [ResearchCheck](ResearchCheck.md)
+**Used by (14):** [BuildingDataCheck](BuildingDataCheck.md), [BuildingManager](BuildingManager.md), [DenominationCheck](DenominationCheck.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [HousingView](HousingView.md), [HousingViewCheck](HousingViewCheck.md), [Parking](Parking.md), [ParkingCheck](ParkingCheck.md), [RES5Check](RES5Check.md), [ReformPanelTwin](ReformPanelTwin.md), [ResearchCheck](ResearchCheck.md)
 
 ## Constants
 

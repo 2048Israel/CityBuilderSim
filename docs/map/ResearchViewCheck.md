@@ -1,6 +1,6 @@
 # ResearchViewCheck.java - 1,761 lines · 48 methods · 4 constants · harnesses
 
-`ham/citybuildersim/ResearchViewCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ResearchViewCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > What the research screens read (R5, slice A: ResearchView, three series in HistorySave, ChartModel.flags(log, more), Recipes.chosen()).
 > 
@@ -25,7 +25,7 @@
 >      length rule, the empty case included.
 >   5. THE FLAGS. One entry a discovery, of its kind, at its month, in the words of its source; not in the decision log; and ChartModel.flags(log, more) puts a
 >      month's decisions and discoveries in one flag, decisions first, and keeps other months apart.
->   6. THE EQUIPMENT. fitted + unfitted = buildings; the verdict is the Fit pill's; a piece not known at the month is absent and appears once it is; what is
+>   6. THE EQUIPMENT. fitted + unfitted = buildings; the verdict is the private fitting verdict; a piece is listed once it is known; what is
 >      on site is counted; the sector filter keeps only its sector's templates, in every sector the city's stacks stand in (a third, a Fabrication
 >      Shop in Manufacturing, caused: R2b-V); the discovery that made a piece known is on its row.
 >   7. THE RECIPES IN USE. Each listed recipe is non-default and known; running is Recipes.chosen() over the parts' sizes (a template with no piece is all

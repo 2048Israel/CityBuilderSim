@@ -1,6 +1,6 @@
-# FundLedger.java - 810 lines · 97 methods · 8 constants · model
+# FundLedger.java - 822 lines · 100 methods · 8 constants · model
 
-`ham/citybuildersim/FundLedger.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FundLedger.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The city's fund's cost basis: what each holding cost, by the average-cost method, what its sales and maturities realized, what it has paid in income, and every trade, income, transfer and event the fund saw (0.7.39).
 > 
@@ -58,7 +58,7 @@
 
 **Uses:** [CorporateBond](CorporateBond.md) (8), [Equity](Equity.md) (4), [TreasuryFund](TreasuryFund.md) (3), [OrderBook](OrderBook.md) (1), [Game](Game.md) (1), [Exchange](Exchange.md) (1)
 
-**Used by (18):** [BondMarket](BondMarket.md), [CapitalGainsCheck](CapitalGainsCheck.md), [EstateCustody](EstateCustody.md), [Exchange](Exchange.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FundCheck](FundCheck.md), [FundLedgerCheck](FundLedgerCheck.md), [FundScreen](FundScreen.md), [FundView](FundView.md), [Game](Game.md), [HouseholdBalance](HouseholdBalance.md), [KeptBondMarket](KeptBondMarket.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md), [ShortSellingCheck](ShortSellingCheck.md), [TreasuryFund](TreasuryFund.md)
+**Used by (20):** [BondMarket](BondMarket.md), [BorrowBench](BorrowBench.md), [BorrowScreenCheck](BorrowScreenCheck.md), [CapitalGainsCheck](CapitalGainsCheck.md), [EstateCustody](EstateCustody.md), [Exchange](Exchange.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FundCheck](FundCheck.md), [FundLedgerCheck](FundLedgerCheck.md), [FundScreen](FundScreen.md), [FundView](FundView.md), [Game](Game.md), [HouseholdBalance](HouseholdBalance.md), [KeptBondMarket](KeptBondMarket.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md), [ShortSellingCheck](ShortSellingCheck.md), [TreasuryFund](TreasuryFund.md)
 
 ## Sections
 
@@ -69,18 +69,18 @@
 | 99 | a lot |
 | 168 | a row |
 | 227 | the state |
-| 329 | the rows |
-| 398 | the hooks |
-| 728 | an older save |
-| 781 | a reform |
-| 801 | totals, for the checks |
+| 340 | the rows |
+| 409 | the hooks |
+| 739 | an older save |
+| 792 | a reform |
+| 813 | totals, for the checks |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
 | 68 | `FundLedger.ACTIVITY_ROWS` | `1000` | The newest activity rows kept: the played research cities made 0-5 a month, and 37 in the busiest month after a pay-in, so this is some fifteen years of a quiet fund and two of a busy one. |
-| 71 | `FundLedger.DUST` | `OrderBook.DUST` | Anything this small, in units or money, is the arithmetic's dust: a lot holding less is closed, a fill this small is no trade (OrderBook.DUST). |
+| 71 | `FundLedger.DUST` | `OrderBook.DUST` | The arithmetic's dust for share counts, and the founding threshold for cash and face. |
 | 74 | `FundLedger.WRITE_DOWN_ROW` | `1e-3` | A write-down that takes less than this share of a bond's face is booked on its lot but given no row: a restructure keeping all but a sliver of the face (the 600-month research city's year made 24 such, each under D$1;... |
 | 77 | `FundLedger.BARGAIN` | `.05` | A buy that paid at least this share less than what it bought was worth at the step - a share's fair value, a bond's value - was a bargain, and its lot and its row say so (the spec's 5: the 600-month research city's ru... |
 | 82 | `FundLedger.BUY` | `"BUY", SELL = "SELL", LAPSED = "LAPSED", DIVIDEND = "DIVIDEND", COUPON = "COU...` | What an activity row records. |
@@ -115,12 +115,13 @@
 | 232 | `private int trackingSince` | The month the ledger began: -1 for a city founded with it, the load month for an older save it was seeded on. |
 | 234 | `private int dropped` | Rows dropped past ACTIVITY_ROWS, over the ledger's life. |
 | 237 | `private transient Map<String, Lot> index` | Lots by key, rebuilt on demand (never saved). |
+| 239 | `private transient double moneyDust` | Cash and face dust in the current currency, derived from the city's denomination. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 63 | 748 | **type** `public final class FundLedger` | The city's fund's cost basis: what each holding cost, by the average-cost method, what its sales and maturities realized, what it has paid in income, and every trade, income, transfer and event the fund saw (0.7.39). |
+| 63 | 760 | **type** `public final class FundLedger` | The city's fund's cost basis: what each holding cost, by the average-cost method, what its sales and maturities realized, what it has paid in income, and every trade, income, transfer and event the fund saw (0.7.39). |
 
 ### the dials (lines 65-78)
 
@@ -160,7 +161,7 @@
 | 157 | 1 | `public boolean isBond()` _(in FundLedger.Lot)_ |  |
 | 158 | 1 | `public boolean isRescue()` _(in FundLedger.Lot)_ |  |
 | 160 | 1 | `public double boughtValue()` _(in FundLedger.Lot)_ | What its buys were worth at the step's value when it made them (a share's fair value, a bond's value), against `bought`, what they cost. |
-| 162 | 1 | `public double underValue()` _(in FundLedger.Lot)_ | How far under that value it bought, as a share of it: 0.26 for 74 paid for 100 worth; NaN with nothing bought since tracking began. |
+| 162 | 1 | `public double underValue(double moneyDust)` _(in FundLedger.Lot)_ | How far under that value it bought, as a share of it: 0.26 for 74 paid for 100 worth; NaN with nothing bought since tracking began. |
 | 164 | 1 | `public double lastIncome()` _(in FundLedger.Lot)_ | The income it was paid in the last month it was paid any, and that month (-1: none yet). |
 | 165 | 1 | `public int lastIncomeMonth()` _(in FundLedger.Lot)_ |  |
 
@@ -184,87 +185,90 @@
 | 215 | 1 | `public double asked()` _(in FundLedger.Activity)_ | A hand order's units asked for and its price a unit. |
 | 216 | 1 | `public double limit()` _(in FundLedger.Activity)_ |  |
 | 218 | 1 | `public double lapsed()` _(in FundLedger.Activity)_ | ...and what of it lapsed, unfilled, at the step that withdrew it. |
-| 220 | 1 | `public double average()` _(in FundLedger.Activity)_ | The average price a unit it filled at, or NaN for nothing filled. |
+| 220 | 1 | `public double average(double quantityDust)` _(in FundLedger.Activity)_ | The average price a unit it filled at, or NaN for nothing filled. |
 | 222 | 1 | `public double value()` _(in FundLedger.Activity)_ | A buy's units at the step's value when it filled (money); 0 where it was not known. |
-| 224 | 1 | `public double underValue()` _(in FundLedger.Activity)_ | How far under that value it paid, as a share of it, or NaN. |
+| 224 | 1 | `public double underValue(double moneyDust)` _(in FundLedger.Activity)_ | How far under that value it paid, as a share of it, or NaN. |
 
-### the state (lines 227-328)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 239 | 1 | `public FundLedger()` |  |
-| 242 | 8 | `public FundLedger copy()` | A deep copy: what a save writes and a load takes, so the two never share a row. |
-| 252 | 7 | `public void reset()` | Empty, for a new city or a fund reset: tracking from the founding. |
-| 260 | 9 | `private Map<String, Lot> index()` |  |
-| 271 | 1 | `public Lot lot(String key)` | A lot by its key, or null. |
-| 274 | 1 | `public List<Lot> getLots()` | Every lot, held and closed, in the order each was opened. |
-| 277 | 1 | `public List<Activity> getActivity()` | Every row kept, oldest first. |
-| 280 | 1 | `public int getTrackingSince()` | The month the ledger began: -1 for a city founded with it. |
-| 283 | 1 | `public int getDropped()` | Rows dropped past ACTIVITY_ROWS. |
-| 286 | 14 | `private Lot shareLot(String company, boolean rescue, int month)` | A share lot, opened if new. |
-| 302 | 18 | `private Lot bondLot(CorporateBond b, int month)` | A bond's lot, opened if new, carrying what the bond is. |
-| 322 | 6 | `private static void reopen(Lot l, int month)` | A lot bought into again after it closed is held again; its record stands. |
-
-### the rows (lines 329-397)
+### the state (lines 227-339)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 331 | 11 | `private Activity add(int month, String kind, String key, boolean hand)` |  |
-| 344 | 8 | `private void trim()` | Drops the oldest rows past ACTIVITY_ROWS, never one still open. |
-| 354 | 3 | `private Activity monthRow(int month, String kind, String key, boolean buy)` | This month's row of a kind for a lot (the rule's or the model's), made if there is none: the rows aggregate a month. |
-| 359 | 11 | `private Activity monthRow(int month, String kind, String key, boolean buy, boolean hand)` | ...or the hand's, for a fill with no order of its own on record. |
-| 377 | 9 | `private Activity openHand(String key, boolean buy)` | The hand's open order for this lot and side that a fill belongs to: the oldest that has not filled what it asked for - the book matches the hand's orders on one name in the order they were posted - or, past them all, ... |
-| 388 | 9 | `private Activity fillRow(int month, String key, boolean hand, boolean buy)` | Where a fill is written: the hand's open order for the lot and side if it is the hand's, otherwise this month's row. |
+| 241 | 1 | `void seedMoneyTolerance(double unit)` |  |
+| 244 | 1 | `public double moneyDust()` | The rounding threshold for amounts in local money. |
+| 247 | 1 | `public double quantityDust(boolean bond)` | Shares stay in the same unit, while bond quantities are local face. |
+| 249 | 1 | `public FundLedger()` |  |
+| 252 | 9 | `public FundLedger copy()` | A deep copy: what a save writes and a load takes, so the two never share a row. |
+| 263 | 7 | `public void reset()` | Empty, for a new city or a fund reset: tracking from the founding. |
+| 271 | 9 | `private Map<String, Lot> index()` |  |
+| 282 | 1 | `public Lot lot(String key)` | A lot by its key, or null. |
+| 285 | 1 | `public List<Lot> getLots()` | Every lot, held and closed, in the order each was opened. |
+| 288 | 1 | `public List<Activity> getActivity()` | Every row kept, oldest first. |
+| 291 | 1 | `public int getTrackingSince()` | The month the ledger began: -1 for a city founded with it. |
+| 294 | 1 | `public int getDropped()` | Rows dropped past ACTIVITY_ROWS. |
+| 297 | 14 | `private Lot shareLot(String company, boolean rescue, int month)` | A share lot, opened if new. |
+| 313 | 18 | `private Lot bondLot(CorporateBond b, int month)` | A bond's lot, opened if new, carrying what the bond is. |
+| 333 | 6 | `private void reopen(Lot l, int month)` | A lot bought into again after it closed is held again; its record stands. |
 
-### the hooks (lines 398-727)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 405 | 12 | `void boughtShare(String company, boolean hand, double q, double price, double value, int month)` | The fund bought shares of a company's market book, by its rule or the player's hand: `q` at `price` (Exchange's settle), when the company's fair value a share was `value`. |
-| 419 | 4 | `void receivedShareInKind(String company, double quantity, double basis, int month)` | Property received without cash: the transferred average basis, never a purchase/proceeds fiction (HT1). |
-| 423 | 4 | `void receivedBondInKind(CorporateBond bond, double face, double basis, int month)` |  |
-| 429 | 5 | `private static void worth(Lot l, Activity a, double q, double value)` | A buy's units at the step's value, on its lot and its row; nothing where the value is not known. |
-| 436 | 5 | `private static void paid(Lot l, double amount, int month)` | Income to a lot: its total, and the last month's that paid any. |
-| 443 | 4 | `static double basisReleased(double basis, double sold, double held)` | Average-cost stock released by a sale; a final fill releases the remaining rounding too (HT1). |
-| 455 | 31 | `void soldShare(String company, boolean hand, double q, double price, double fromRescue, double marketBefore, double rescueBefor...` | ...sold `q` at `price`: `fromRescue` of them out of the rescue book (the hand's sale takes the market book first), the market and rescue books' units before the sale, and the rescue book's cost before it (TreasuryFund... |
-| 488 | 12 | `void boughtBond(CorporateBond b, boolean hand, double q, double price, double value, int month)` | The fund bought `q` of a bond's face at `price` a unit of face, when the bond's value a unit was `value`. |
-| 502 | 16 | `void soldBond(CorporateBond b, boolean hand, double q, double price, double faceBefore, int month)` | ...sold `q` of its face at `price`, out of `faceBefore`. |
-| 520 | 8 | `void coupon(int bondId, double amount, int month)` | A bond's coupon to the fund, by the bond's id - it may have been repaid since the coupon was struck: income, never cost. |
-| 530 | 18 | `void matured(CorporateBond b, double face, int month)` | A bond repaid: the face against what it cost. |
-| 554 | 16 | `void writtenDown(CorporateBond b, double before, double after, int month)` | A default or a restructure took the face from `before` to `after`: that share of the ACB out, a realized loss, no proceeds. |
-| 572 | 12 | `void sharesGone(String company, int month)` | A company's shares gone with the company, the fund's market book among them (LF1, Exchange.cancelShortHeld()): what is left of their cost, a realized loss. |
-| 586 | 13 | `void gone(CorporateBond b, int month)` | A bond whose face a backstop wrote to dust, taken off the market: what is left of its cost, a realized loss. |
-| 601 | 9 | `void dividend(String company, double amount, double rescueShare, int month)` | A dividend: income on each book's lot, by the share each holds; one row a month for them all. |
-| 612 | 7 | `void lendingFee(String company, double amount, int month)` | The lending fee the world paid for the shares the market book lent a short (LF1): income on the market lot, one row a month for them all, as the dividend's. |
-| 621 | 17 | `void split(String company, double k, int month)` | A company's shares split (k > 1) or consolidated: the ACB stands, the average a share moves by 1/k. |
-| 645 | 10 | `double rescueTakes(String company, int month)` | THE RESCUE: before the register takes every share, the fund's market-book shares of the company pass for nothing - their ACB realized as a loss. |
-| 656 | 9 | `void rescued(String company, TreasuryFund.Resolution r, double marketAcbLost, int month)` |  |
-| 667 | 7 | `void preferred(String what, double money, double realized, int month)` | The preferred: bought (par), a dividend, redeemed at par, or cancelled at a failure (`par` negative: a realized loss). |
-| 676 | 7 | `void warrants(String what, double money, double shares, int month)` | The warrants: bought back (`money`, all of it realized, they cost nothing) or exercised into `shares` of the rescue book. |
-| 685 | 5 | `void flow(String kind, double money, boolean hand, int month)` | Money in or out of the fund as a whole: a pay-in (by the dial or by hand), a draw-out, the month's transfer. |
-| 695 | 8 | `void handPosted(String key, boolean buy, double units, double limit, int month)` | One of the player's orders posted at the step: a row from now until the step that withdraws it, at `limit` a unit for `units`. |
-| 705 | 8 | `void handDropped(String key, boolean buy, double asked, double limit, String why, int month)` | ...one that could not be posted at all: the company was not listed or worth nothing, the bond had gone or was worth nothing, a bond buy too small to post, nothing was held to sell, or no room under the cap. |
-| 715 | 7 | `void handClosed(String key, boolean buy)` | The step withdrew what was left of the hand's orders on a lot and side: each closes, what it did not fill lapsed. |
-| 724 | 3 | `void closeAllHand()` | Every open hand row, closed: an older save, or a fund reset. |
-
-### an older save (lines 728-780)
+### the rows (lines 340-408)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 738 | 42 | `void seed(Game g, int month)` | Seeds the ledger of a save from before it: each market lot and bond at its market value at the load month (`seeded`, `since` that month), with the dividends paid to the city before it; the rescue lot exact from the co... |
+| 342 | 11 | `private Activity add(int month, String kind, String key, boolean hand)` |  |
+| 355 | 8 | `private void trim()` | Drops the oldest rows past ACTIVITY_ROWS, never one still open. |
+| 365 | 3 | `private Activity monthRow(int month, String kind, String key, boolean buy)` | This month's row of a kind for a lot (the rule's or the model's), made if there is none: the rows aggregate a month. |
+| 370 | 11 | `private Activity monthRow(int month, String kind, String key, boolean buy, boolean hand)` | ...or the hand's, for a fill with no order of its own on record. |
+| 388 | 9 | `private Activity openHand(String key, boolean buy)` | The hand's open order for this lot and side that a fill belongs to: the oldest that has not filled what it asked for - the book matches the hand's orders on one name in the order they were posted - or, past them all, ... |
+| 399 | 9 | `private Activity fillRow(int month, String key, boolean hand, boolean buy)` | Where a fill is written: the hand's open order for the lot and side if it is the hand's, otherwise this month's row. |
 
-### a reform (lines 781-800)
+### the hooks (lines 409-738)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 784 | 16 | `public void redenominate(double scale)` | Every money figure in the new unit: a lot's cost and record, a row's money, a bond's face and a share's price limit; share counts and a bond's price a unit of face do not move. |
+| 416 | 12 | `void boughtShare(String company, boolean hand, double q, double price, double value, int month)` | The fund bought shares of a company's market book, by its rule or the player's hand: `q` at `price` (Exchange's settle), when the company's fair value a share was `value`. |
+| 430 | 4 | `void receivedShareInKind(String company, double quantity, double basis, int month)` | Property received without cash: the transferred average basis, never a purchase/proceeds fiction (HT1). |
+| 434 | 4 | `void receivedBondInKind(CorporateBond bond, double face, double basis, int month)` |  |
+| 440 | 5 | `private static void worth(Lot l, Activity a, double q, double value)` | A buy's units at the step's value, on its lot and its row; nothing where the value is not known. |
+| 447 | 5 | `private static void paid(Lot l, double amount, int month)` | Income to a lot: its total, and the last month's that paid any. |
+| 454 | 4 | `static double basisReleased(double basis, double sold, double held)` | Average-cost stock released by a sale; a final fill releases the remaining rounding too (HT1). |
+| 466 | 31 | `void soldShare(String company, boolean hand, double q, double price, double fromRescue, double marketBefore, double rescueBefor...` | ...sold `q` at `price`: `fromRescue` of them out of the rescue book (the hand's sale takes the market book first), the market and rescue books' units before the sale, and the rescue book's cost before it (TreasuryFund... |
+| 499 | 12 | `void boughtBond(CorporateBond b, boolean hand, double q, double price, double value, int month)` | The fund bought `q` of a bond's face at `price` a unit of face, when the bond's value a unit was `value`. |
+| 513 | 16 | `void soldBond(CorporateBond b, boolean hand, double q, double price, double faceBefore, int month)` | ...sold `q` of its face at `price`, out of `faceBefore`. |
+| 531 | 8 | `void coupon(int bondId, double amount, int month)` | A bond's coupon to the fund, by the bond's id - it may have been repaid since the coupon was struck: income, never cost. |
+| 541 | 18 | `void matured(CorporateBond b, double face, int month)` | A bond repaid: the face against what it cost. |
+| 565 | 16 | `void writtenDown(CorporateBond b, double before, double after, int month)` | A default or a restructure took the face from `before` to `after`: that share of the ACB out, a realized loss, no proceeds. |
+| 583 | 12 | `void sharesGone(String company, int month)` | A company's shares gone with the company, the fund's market book among them (LF1, Exchange.cancelShortHeld()): what is left of their cost, a realized loss. |
+| 597 | 13 | `void gone(CorporateBond b, int month)` | A bond whose face a backstop wrote to dust, taken off the market: what is left of its cost, a realized loss. |
+| 612 | 9 | `void dividend(String company, double amount, double rescueShare, int month)` | A dividend: income on each book's lot, by the share each holds; one row a month for them all. |
+| 623 | 7 | `void lendingFee(String company, double amount, int month)` | The lending fee the world paid for the shares the market book lent a short (LF1): income on the market lot, one row a month for them all, as the dividend's. |
+| 632 | 17 | `void split(String company, double k, int month)` | A company's shares split (k > 1) or consolidated: the ACB stands, the average a share moves by 1/k. |
+| 656 | 10 | `double rescueTakes(String company, int month)` | THE RESCUE: before the register takes every share, the fund's market-book shares of the company pass for nothing - their ACB realized as a loss. |
+| 667 | 9 | `void rescued(String company, TreasuryFund.Resolution r, double marketAcbLost, int month)` |  |
+| 678 | 7 | `void preferred(String what, double money, double realized, int month)` | The preferred: bought (par), a dividend, redeemed at par, or cancelled at a failure (`par` negative: a realized loss). |
+| 687 | 7 | `void warrants(String what, double money, double shares, int month)` | The warrants: bought back (`money`, all of it realized, they cost nothing) or exercised into `shares` of the rescue book. |
+| 696 | 5 | `void flow(String kind, double money, boolean hand, int month)` | Money in or out of the fund as a whole: a pay-in (by the dial or by hand), a draw-out, the month's transfer. |
+| 706 | 8 | `void handPosted(String key, boolean buy, double units, double limit, int month)` | One of the player's orders posted at the step: a row from now until the step that withdraws it, at `limit` a unit for `units`. |
+| 716 | 8 | `void handDropped(String key, boolean buy, double asked, double limit, String why, int month)` | ...one that could not be posted at all: the company was not listed or worth nothing, the bond had gone or was worth nothing, a bond buy too small to post, nothing was held to sell, or no room under the cap. |
+| 726 | 7 | `void handClosed(String key, boolean buy)` | The step withdrew what was left of the hand's orders on a lot and side: each closes, what it did not fill lapsed. |
+| 735 | 3 | `void closeAllHand()` | Every open hand row, closed: an older save, or a fund reset. |
 
-### totals, for the checks (lines 801-810)
+### an older save (lines 739-791)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 804 | 1 | `public double purchases()` | What every trade it booked paid, and what every sale and maturity brought in - since tracking began. |
-| 805 | 1 | `public double proceeds()` |  |
-| 807 | 1 | `public double realized()` | The realized gain on every lot. |
-| 809 | 1 | `public double acbHeld()` | The ACB of every market and bond lot (the rescue lot's is TreasuryFund.getRescueCost()). |
+| 749 | 42 | `void seed(Game g, int month)` | Seeds the ledger of a save from before it: each market lot and bond at its market value at the load month (`seeded`, `since` that month), with the dividends paid to the city before it; the rescue lot exact from the co... |
+
+### a reform (lines 792-812)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 795 | 17 | `public void redenominate(double scale)` | Every money figure in the new unit: a lot's cost and record, a row's money, a bond's face and a share's price limit; share counts and a bond's price a unit of face do not move. |
+
+### totals, for the checks (lines 813-822)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 816 | 1 | `public double purchases()` | What every trade it booked paid, and what every sale and maturity brought in - since tracking began. |
+| 817 | 1 | `public double proceeds()` |  |
+| 819 | 1 | `public double realized()` | The realized gain on every lot. |
+| 821 | 1 | `public double acbHeld()` | The ACB of every market and bond lot (the rescue lot's is TreasuryFund.getRescueCost()). |
 

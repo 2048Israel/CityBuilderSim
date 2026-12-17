@@ -1,6 +1,6 @@
-# TradeRiver.java - 104 lines · 5 methods · 4 constants · model
+# TradeRiver.java - 106 lines · 6 methods · 4 constants · model
 
-`ham/citybuildersim/TradeRiver.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/TradeRiver.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > Trade's river as a Sankey (UX24, docs/queue/UX24.md 3): the month across the city's edge in three
 > stages, what came in, THE MONTH, what went out, every band a figure ForeignAccounts keeps.
@@ -22,7 +22,7 @@
 > 
 > <p>Pure: reads the accounts handed in and changes nothing.
 
-**Uses:** [Sankey](Sankey.md) (18), [Sectors](Sectors.md) (4), [ForeignAccounts](ForeignAccounts.md) (1), [Formats](Formats.md) (1)
+**Uses:** [Sankey](Sankey.md) (18), [Sectors](Sectors.md) (5), [ForeignAccounts](ForeignAccounts.md) (2), [Formats](Formats.md) (1)
 
 **Used by (5):** [KeptBench](KeptBench.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [SankeyCheck](SankeyCheck.md), [TradeScreen](TradeScreen.md)
 
@@ -39,10 +39,11 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 27 | 78 | **type** `public final class TradeRiver` | Trade's river as a Sankey (UX24, docs/queue/UX24.md 3): the month across the city's edge in three stages, what came in, THE MONTH, what went out, every band a figure ForeignAccounts keeps. |
+| 27 | 80 | **type** `public final class TradeRiver` | Trade's river as a Sankey (UX24, docs/queue/UX24.md 3): the month across the city's edge in three stages, what came in, THE MONTH, what went out, every band a figure ForeignAccounts keeps. |
 | 29 | 1 | `private TradeRiver()` |  |
-| 46 | 30 | `public static Sankey of(ForeignAccounts fx, Sectors.TradeByGood goods)` | The river's bands, built from the month's accounts and its goods (for the notes that name them). |
-| 78 | 5 | `public static List<String> side(Sankey s, boolean in)` | The bands of one side as drawn: the in side's (column 0) or the out side's (column 2), by name, in order. |
-| 85 | 12 | `public static String topGoods(Sectors.TradeByGood t, boolean sold)` | The two goods that moved most one way, with their money ("steel $1.2M, coal $340K"), or "" with none (B8: the words were static and untrue). |
-| 99 | 5 | `private static String mostly(Sectors.TradeByGood t, boolean sold)` | A band's note: "mostly" its two goods, or null with none. |
+| 46 | 1 | `public static Sankey of(ForeignAccounts fx, Sectors.TradeByGood goods)` | The river's bands, built from the month's accounts and its goods (for the notes that name them). |
+| 48 | 30 | `public static Sankey of(ForeignAccounts fx, Sectors.TradeByGood goods, double moneyUnit)` |  |
+| 80 | 5 | `public static List<String> side(Sankey s, boolean in)` | The bands of one side as drawn: the in side's (column 0) or the out side's (column 2), by name, in order. |
+| 87 | 12 | `public static String topGoods(Sectors.TradeByGood t, boolean sold)` | The two goods that moved most one way, with their money ("steel $1.2M, coal $340K"), or "" with none (B8: the words were static and untrue). |
+| 101 | 5 | `private static String mostly(Sectors.TradeByGood t, boolean sold)` | A band's note: "mostly" its two goods, or null with none. |
 

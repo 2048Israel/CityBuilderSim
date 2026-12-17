@@ -1,6 +1,6 @@
 # NewUnitCheck.java - 1,323 lines · 38 methods · 3 constants · harnesses
 
-`ham/citybuildersim/NewUnitCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/NewUnitCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > A new building is read as it would run, not as the fleet standing runs: NewUnit beside the template, read by every
 > future-building figure.
@@ -58,7 +58,7 @@
 > are said to be skipped, section 7 orders through buildStack() and says so, and the rest runs: the harness exits 0
 > without them, as KeptCheck does.
 
-**Uses:** [WorksValue](WorksValue.md) (58), [Game](Game.md) (52), [BuildCard](BuildCard.md) (46), [NewUnit](NewUnit.md) (45), [JobType](JobType.md) (44), [Good](Good.md) (44), [BuildingsTemplate](BuildingsTemplate.md) (33), [HistoricalLicenceCheck](HistoricalLicenceCheck.md) (20), [BuildAdvice](BuildAdvice.md) (18), [KeptCheck](KeptCheck.md) (14), [EquipmentFit](EquipmentFit.md) (11), [BuildingsStacks](BuildingsStacks.md) (11), [HistoricalRecipeCheck](HistoricalRecipeCheck.md) (11), [ResearchCatalog](ResearchCatalog.md) (10), [WageBand](WageBand.md) (9), [BuildingManager](BuildingManager.md) (9), [KeptBench](KeptBench.md) (8), [Founding](Founding.md) (6), [Sector](Sector.md) (5), [Recipe](Recipe.md) (5), [Recipes](Recipes.md) (4), [RecipeCheck](RecipeCheck.md) (4), [Bank](Bank.md) (3), [BusinessInvestment](BusinessInvestment.md) (3), [HeldQuotesCheck](HeldQuotesCheck.md) (3), [BuildingType](BuildingType.md) (3), [RecipeChange](RecipeChange.md) (2), [PopulationManager](PopulationManager.md) (2), [SpreadPlanner](SpreadPlanner.md) (2), [ConstructionControl](ConstructionControl.md) (2)... and 14 more
+**Uses:** [WorksValue](WorksValue.md) (58), [Game](Game.md) (52), [BuildCard](BuildCard.md) (47), [NewUnit](NewUnit.md) (45), [JobType](JobType.md) (44), [Good](Good.md) (44), [BuildingsTemplate](BuildingsTemplate.md) (33), [HistoricalLicenceCheck](HistoricalLicenceCheck.md) (20), [BuildAdvice](BuildAdvice.md) (18), [KeptCheck](KeptCheck.md) (14), [EquipmentFit](EquipmentFit.md) (11), [BuildingsStacks](BuildingsStacks.md) (11), [HistoricalRecipeCheck](HistoricalRecipeCheck.md) (11), [ResearchCatalog](ResearchCatalog.md) (10), [WageBand](WageBand.md) (9), [BuildingManager](BuildingManager.md) (9), [KeptBench](KeptBench.md) (8), [Founding](Founding.md) (6), [Sector](Sector.md) (5), [Recipe](Recipe.md) (5), [Recipes](Recipes.md) (4), [RecipeCheck](RecipeCheck.md) (4), [Bank](Bank.md) (3), [BusinessInvestment](BusinessInvestment.md) (3), [HeldQuotesCheck](HeldQuotesCheck.md) (3), [BuildingType](BuildingType.md) (3), [RecipeChange](RecipeChange.md) (2), [PopulationManager](PopulationManager.md) (2), [SpreadPlanner](SpreadPlanner.md) (2), [ConstructionControl](ConstructionControl.md) (2)... and 14 more
 
 ## Sections
 

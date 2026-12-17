@@ -831,7 +831,7 @@ public final class CityNeeds {
 
         /* -------------------------------- the money -------------------------------- */
         double cash = game.getCash();
-        double spending = Math.max(1, taxRaised(game));
+        double spending = Math.max(game.getDenomination().money(1), taxRaised(game));
         /*
          * A ROW THAT IS LISTED SAYS WHY (0.7.24, after the PC check): it read
          * "in hand" in amber, which looks like "fine". The line is a month's
@@ -1326,6 +1326,19 @@ public final class CityNeeds {
         NationalAccounts na = game.getEconomyManager().getNationalAccounts();
         return na.getTaxBusiness() + na.getTaxIndustrial() + na.getTaxSales()
                 + na.getTaxWage() + na.getPropertyTax();
+    }
+
+    /**
+     * Each tax's share of what the city raised last month (taxRaised, THE TAKE), profit · sales · wage · property, from the budget's
+     * revenue lines (BudgetLines.revenueAmounts): a net refund on Sales is a share under nought; NaN each while the take is nought or under
+     * (the Policy tab's YOUR TAXES rows, TXS1-B).
+     */
+    public static double[] taxShares(Game game) {
+        List<Double> lines = BudgetLines.revenueAmounts(game.getEconomyManager().getNationalAccounts());
+        double take = taxRaised(game);
+        double[] shares = new double[4];
+        for (int i = 0; i < shares.length; i++) shares[i] = take > 0 ? lines.get(i) / take : Double.NaN;
+        return shares;
     }
 
     /** Wage bands pinned to the minimum wage with people spare in them. */

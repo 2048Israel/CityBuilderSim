@@ -61,7 +61,7 @@ public final class SectorView {
     public static final double UNIT = 1;
 
     /** ...and in money: a cent, in the thousands the books keep. */
-    public static final double CENT = 1e-5;
+    public static final double CENT = Sankey.Unit.MONEY.tolerance;
 
     /** A share of a figure below which a remainder is a rounding of the sums and not a part (IndustryViewCheck's near()). */
     private static final double REST = 1e-6;
@@ -247,7 +247,9 @@ public final class SectorView {
      */
     public record View(Sector sector, Form form, String unit, boolean counted, double rate, long standing, long onSite,
                        List<Feed> feeds, List<Works> works, List<Product> products, List<Band> closing,
-                       IndustryView.Power power, Tank tank, List<Added> added, Map<Good, Double> recordSales) {
+                       IndustryView.Power power, Tank tank, List<Added> added, Map<Good, Double> recordSales, double moneyUnit) {
+
+        public double cent() { return CENT / moneyUnit; }
 
         /** Whether there is a picture: a building standing (or the one block of a sector with no template), and in goods the month counted. */
         public boolean drawn() {
@@ -350,15 +352,16 @@ public final class SectorView {
          * A good with no market has no record and is no gap; after a load there is no record, and so none.
          */
         public Map<Good, Double> booksGap() {
+            double cent = cent();
             Map<Good, Double> out = new EnumMap<>(Good.class);
             if (!counted) return out;
             for (Product p : products) {
                 if (p.good() == null || !p.good().traded()) continue;
                 double gap = p.money() - recordSales.getOrDefault(p.good(), 0.0);
-                if (Math.abs(gap) > CENT) out.put(p.good(), gap);
+                if (Math.abs(gap) > cent) out.put(p.good(), gap);
             }
             for (Map.Entry<Good, Double> e : recordSales.entrySet()) {
-                if (product(e.getKey()) == null && e.getValue() > CENT) out.put(e.getKey(), -e.getValue());
+                if (product(e.getKey()) == null && e.getValue() > cent) out.put(e.getKey(), -e.getValue());
             }
             return out;
         }
@@ -368,6 +371,7 @@ public final class SectorView {
          * each in words; empty for every picture drawn. It adds the lists up again and does not read how the bands were made.
          */
         public List<String> foot() {
+            double cent = cent();
             List<String> out = new ArrayList<>();
             if (!drawn()) return out;
             if (form == Form.GOODS) {
@@ -412,8 +416,8 @@ public final class SectorView {
                 double fed = 0, took = 0, in = 0, made = 0, split = 0;
                 for (Feed f : feeds) for (Part p : f.parts()) fed += f.moneyOf(p);
                 for (Product pr : products) for (Part p : pr.takers()) took += pr.moneyOf(p);
-                if (Math.abs(fed - inputsMoney()) > CENT) out.add(String.format("its feeds: %,.5f in their parts and %,.5f in the books", fed, inputsMoney()));
-                if (Math.abs(took - revenueMoney()) > CENT) out.add(String.format("its takers: %,.5f in their parts and %,.5f in the books", took, revenueMoney()));
+                if (Math.abs(fed - inputsMoney()) > cent) out.add(String.format("its feeds: %,.5f in their parts and %,.5f in the books", fed, inputsMoney()));
+                if (Math.abs(took - revenueMoney()) > cent) out.add(String.format("its takers: %,.5f in their parts and %,.5f in the books", took, revenueMoney()));
                 for (Works w : works) {
                     double wi = worksIn(w), wo = worksOut(w);
                     in += wi;
@@ -422,14 +426,14 @@ public final class SectorView {
                         if (b.kind() != Kind.ADDED) continue;
                         if (b.in()) wi += b.amount(); else wo += b.amount();
                     }
-                    if (Math.abs(wi - wo) > CENT) out.add(String.format("%s: %,.5f in and %,.5f out", w.name(), wi, wo));
+                    if (Math.abs(wi - wo) > cent) out.add(String.format("%s: %,.5f in and %,.5f out", w.name(), wi, wo));
                 }
-                if (!works.isEmpty() && (Math.abs(in - inputsMoney()) > CENT || Math.abs(made - revenueMoney()) > CENT)) {
+                if (!works.isEmpty() && (Math.abs(in - inputsMoney()) > cent || Math.abs(made - revenueMoney()) > cent)) {
                     out.add(String.format("its works: %,.5f in and %,.5f out against %,.5f and %,.5f in the books", in, made,
                             inputsMoney(), revenueMoney()));
                 }
                 for (Added a : added) split += a.amount();
-                if (!added.isEmpty() && Math.abs(split - addedMoney()) > CENT) {
+                if (!added.isEmpty() && Math.abs(split - addedMoney()) > cent) {
                     out.add(String.format("its added value: %,.5f in the statement's rows and %,.5f in the flow", split, addedMoney()));
                 }
             }
@@ -445,6 +449,8 @@ public final class SectorView {
     public static View of(Game game, Sector sector) {
         if (game == null || !covers(sector)) return null;
         Form form = formOf(sector);
+        double moneyUnit = game.getDenomination().getUnit();
+        double cent = CENT / moneyUnit;
         boolean goods = form == Form.GOODS;
         SectorFlow.Flow flow = SectorFlow.of(game, sector);
         SectorFlow.Plant plant = flow.plant();
@@ -507,12 +513,12 @@ public final class SectorView {
                     continue;
                 }
                 fed.add(in.good());
-                feeds.add(goodFeed(sector, markets, in.good(), in, counted, goods, recipeUse.getOrDefault(in.good(), 0.0), closing));
+                feeds.add(goodFeed(sector, markets, in.good(), in, counted, goods, recipeUse.getOrDefault(in.good(), 0.0), closing, cent));
             }
             if (goods) {
                 for (Good g : recipeUse.keySet()) {
                     if (fed.contains(g) || !(recipeUse.get(g) > 0)) continue;
-                    feeds.add(goodFeed(sector, markets, g, null, counted, true, recipeUse.get(g), closing));
+                    feeds.add(goodFeed(sector, markets, g, null, counted, true, recipeUse.get(g), closing, cent));
                 }
             }
         }
@@ -523,19 +529,19 @@ public final class SectorView {
             Set<Good> made = new LinkedHashSet<>();
             for (SectorFlow.Out o : flow.outputs()) {
                 if (o.work()) {
-                    products.add(workProduct(game, sector, o));
+                    products.add(workProduct(game, sector, o, cent));
                     continue;
                 }
                 made.add(o.good());
                 if (basket == null) basket = basketGoods(game);
                 products.add(goodProduct(sector, markets, o.good(), o, counted, goods, recipeMake.getOrDefault(o.good(), 0.0),
-                        basket, closing));
+                        basket, closing, cent));
             }
             if (goods) {
                 for (Good g : recipeMake.keySet()) {
                     if (made.contains(g) || !(recipeMake.get(g) > 0)) continue;
                     if (basket == null) basket = basketGoods(game);
-                    products.add(goodProduct(sector, markets, g, null, counted, true, recipeMake.get(g), basket, closing));
+                    products.add(goodProduct(sector, markets, g, null, counted, true, recipeMake.get(g), basket, closing, cent));
                 }
             }
         }
@@ -585,7 +591,7 @@ public final class SectorView {
         return new View(sector, form, goods ? "t" : "$", counted, rate, plant.standing(), plant.onSite(),
                 Collections.unmodifiableList(feeds), Collections.unmodifiableList(works), Collections.unmodifiableList(products),
                 Collections.unmodifiableList(closing), power, new Tank(Collections.unmodifiableList(held)),
-                goods ? List.of() : Collections.unmodifiableList(addedRows(game, sector)), Collections.unmodifiableMap(recordSales));
+                goods ? List.of() : Collections.unmodifiableList(addedRows(game, sector)), Collections.unmodifiableMap(recordSales), moneyUnit);
     }
 
     /** Every covered sector, in Sectors.KEYS' order (pure). */
@@ -616,7 +622,7 @@ public final class SectorView {
      * bought for the fleet are FLEET bands. After a load in the money form its parts are the books' money, with no seller.
      */
     private static Feed goodFeed(Sector sector, Markets markets, Good g, SectorFlow.In in, boolean counted, boolean goods, double recipe,
-                                 List<Band> closing) {
+                                 List<Band> closing, double cent) {
         Sector.Input row = sector.inputRow(g);
         Sector.Output own = sector.captive(g) ? sector.outputRow(g) : null;
         double captive = own == null ? 0 : n(own.captive);
@@ -633,11 +639,11 @@ public final class SectorView {
             city = Math.max(home, named);
             parts.addAll(sellers);
             if (home - named > REST * Math.max(1, home)) parts.add(new Part(Origin.HOME, null, home - named));
-            else if (sellers.isEmpty() && homeMoney > CENT) parts.add(new Part(Origin.HOME, null, 0));
-            if (landed > 0 || abroad > CENT) parts.add(new Part(Origin.WORLD, null, landed));
+            else if (sellers.isEmpty() && homeMoney > cent) parts.add(new Part(Origin.HOME, null, 0));
+            if (landed > 0 || abroad > cent) parts.add(new Part(Origin.WORLD, null, landed));
         } else {
-            if (homeMoney > CENT) parts.add(new Part(Origin.HOME, null, homeMoney));
-            if (abroad > CENT) parts.add(new Part(Origin.WORLD, null, abroad));
+            if (homeMoney > cent) parts.add(new Part(Origin.HOME, null, homeMoney));
+            if (abroad > cent) parts.add(new Part(Origin.WORLD, null, abroad));
         }
         if (goods && counted) {
             double bought = captive + city + landed;
@@ -664,7 +670,7 @@ public final class SectorView {
      * recorded; the households took the emergency services; the grid is the city's; the work sold abroad went to the world; and Freight's
      * bills are each shipper's own input row of the same name, what no shipper holds being no one's.
      */
-    private static Product workProduct(Game game, Sector sector, SectorFlow.Out o) {
+    private static Product workProduct(Game game, Sector sector, SectorFlow.Out o, double cent) {
         List<Part> takers = new ArrayList<>();
         double money = o.money();
         String name = o.name();
@@ -685,7 +691,7 @@ public final class SectorView {
                     named += bill;
                 }
             }
-            if (money - named > CENT) takers.add(new Part(Origin.HOME, null, money - named));
+            if (money - named > cent) takers.add(new Part(Origin.HOME, null, money - named));
         } else {
             takers.add(new Part(Origin.HOME, null, money));
         }
@@ -707,7 +713,7 @@ public final class SectorView {
      * past what was made came out of last month's store; what was made past it went into it.
      */
     private static Product goodProduct(Sector sector, Markets markets, Good g, SectorFlow.Out o, boolean counted, boolean goods, double recipe,
-                                       Set<Good> basket, List<Band> closing) {
+                                       Set<Good> basket, List<Band> closing, double cent) {
         Sector.Output row = sector.outputRow(g);
         double captive = row == null || !sector.captive(g) ? 0 : n(row.captive);
         double made = row == null ? 0 : n(row.produced) + n(row.exportBound) + captive;
@@ -722,11 +728,11 @@ public final class SectorView {
             takers.addAll(buyers);
             String rest = !g.traded() && basket.contains(g) ? Trade.HOUSEHOLDS : null;
             if (sold - named > REST * Math.max(1, sold)) takers.add(new Part(Origin.HOME, rest, sold - named));
-            else if (buyers.isEmpty() && homeMoney > CENT) takers.add(new Part(Origin.HOME, rest, 0));
-            if (shipped > 0 || abroad > CENT) takers.add(new Part(Origin.WORLD, null, shipped));
+            else if (buyers.isEmpty() && homeMoney > cent) takers.add(new Part(Origin.HOME, rest, 0));
+            if (shipped > 0 || abroad > cent) takers.add(new Part(Origin.WORLD, null, shipped));
         } else {
-            if (homeMoney > CENT) takers.add(new Part(Origin.HOME, null, homeMoney));
-            if (abroad > CENT) takers.add(new Part(Origin.WORLD, null, abroad));
+            if (homeMoney > cent) takers.add(new Part(Origin.HOME, null, homeMoney));
+            if (abroad > cent) takers.add(new Part(Origin.WORLD, null, abroad));
         }
         double fromStore = 0, intoStore = 0;
         if (counted) {

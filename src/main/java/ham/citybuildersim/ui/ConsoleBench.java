@@ -218,8 +218,8 @@ public final class ConsoleBench {
     }
 
     private static void layout(FrameBench bench, Checks checks) throws Exception {
-        for (int width : List.of(1920, 1536, 1024)) {
-            bench.size(width, width == 1920 ? 1080 : width == 1536 ? 864 : 768);
+        for (int width : List.of(1920, 1536, 1280)) { // 1280 x 720 the least window (WIN1; 1024 x 768 before)
+            bench.size(width, width == 1920 ? 1080 : width == 1536 ? 864 : 720);
             bench.open("ground", null, null);
             for (boolean panel : List.of(false, true)) {
                 if (panel) bench.read(() -> { bench.ui().buildScreen.openCategory("Overview"); return null; });
@@ -333,7 +333,7 @@ public final class ConsoleBench {
                 checks.that("a door's words pushed " + (int) BottomConsole.PAD + " px down onto the foot are found past the inset, and found clean again",
                         bench.read(() -> pushed(console(bench), "Borrow", BottomConsole.PAD)));
                 checks.that("a caption pushed " + (int) BottomConsole.PAD + " px up into the crown's edge is found past the inset, and found clean again",
-                        bench.read(() -> pushed(console(bench), "THE ADVICE", -BottomConsole.PAD)));
+                        bench.read(() -> pushed(console(bench), "ADVICE", -BottomConsole.PAD)));
             }
             click(bench, () -> console(bench).knob);
             clean(bench, checks, width + ", folded");
@@ -440,7 +440,8 @@ public final class ConsoleBench {
         checkFigures(game, bench, checks);
         fresh(bench, checks, "the two wings at month " + game.getMonth());
         click(bench, () -> console(bench).wings.getChildren().get(1));
-        bench.size(1024, 480);
+        // As small as the window is let be, here and below (480 tall until TOUR2 gave the window a least; 1024 wide until WIN1 grew it to 1280 x 720).
+        bench.size(LeastWindow.WIDE, LeastWindow.HIGH);
         settle(bench);
         double run = bench.read(() -> Frame.run(console(bench).scroll));
         checks.that("the debt card fixture has a real scroll run (" + run + " px)", run > 10);
@@ -559,7 +560,7 @@ public final class ConsoleBench {
                         case POLICY_RATE -> Money.pct2(game.getDebtManager().getPolicyRate());
                     };
                     List<String> shown = words(console(bench).wings.getChildren().get(1));
-                    return shown.contains(value) && (key != ConsoleFigure.NEXT_DUE || shown.contains(due == null ? "no city debt" : CityCalendar.formatShort(due.getMaturityMonth())));
+                    return shown.contains(value) && (key != ConsoleFigure.NEXT_DUE || shown.contains(due == null ? "No maturities" : CityCalendar.formatShort(due.getMaturityMonth())));
                 }));
             }
         } finally {
@@ -605,7 +606,7 @@ public final class ConsoleBench {
     /** A card arrives at its heading; the two sibling logs keep a reader across their real redraw. */
     private static void places(Game game, FrameBench bench, Checks checks) throws Exception {
         checks.out.println("--- console arrival and capped construction logs hold their words ---");
-        bench.size(1024, 480);
+        bench.size(LeastWindow.WIDE, LeastWindow.HIGH);
         bench.read(() -> { console(bench).open("quick"); return null; });
         settle(bench);
         checks.that("Quick build fits before another card opens", bench.read(() -> Frame.run(console(bench).scroll) <= .5));
@@ -616,7 +617,7 @@ public final class ConsoleBench {
                 bench.read(() -> Math.abs(Frame.scrollPx(console(bench).scroll)) <= .5));
         checks.that("the arriving debt heading and close are inside its viewport", bench.read(() -> {
             BottomConsole c = console(bench);
-            Node heading = nodes(c.body).stream().filter(n -> n instanceof Labeled l && "The city's paper".equals(l.getText())).findFirst().orElse(null);
+            Node heading = nodes(c.body).stream().filter(n -> n instanceof Labeled l && "Debt issues".equals(l.getText())).findFirst().orElse(null);
             return inside(c.scroll, heading) && inside(c.scroll, named(c.card, BottomConsole.CLOSE));
         }));
         repeatedArrivals(bench, checks);
@@ -710,7 +711,7 @@ public final class ConsoleBench {
         postLayout(bench);
         debtArrival(bench, checks, "two draws before the debt card's first layout");
 
-        bench.size(1536, 480);
+        bench.size(1536, LeastWindow.HIGH);
         bench.rail("population");
         bench.read(() -> { console(bench).open("quick"); return null; });
         postLayout(bench);
@@ -723,7 +724,7 @@ public final class ConsoleBench {
         checks.that("opening debt really routes the panel to the ground and changes the console's room", bench.read(() ->
                 "ground".equals(bench.ui().frame.modeName()) && console(bench).shell.getWidth() > panelRoom + .5));
         debtArrival(bench, checks, "the panel-to-ground repacking arrival");
-        bench.size(1024, 480);
+        bench.size(LeastWindow.WIDE, LeastWindow.HIGH);
         settle(bench);
         pendingArrivalInput(bench, checks, false);
         pendingArrivalInput(bench, checks, true);
@@ -753,7 +754,7 @@ public final class ConsoleBench {
             checks.that(at + ": debt still has fitting geometry and its first Scene listener is pending", pending != null
                     && arrivalScene.get(c) == scene && settled.get(c) == null && Frame.run(c.scroll) <= 0
                     && c.scroll.getVvalue() == c.scroll.getVmin());
-            Node target = "plain label press".equals(input) ? logWord(c.scroll, "The city's paper") : c.scroll;
+            Node target = "plain label press".equals(input) ? logWord(c.scroll, "Debt issues") : c.scroll;
             int[] routed = {0};
             javafx.event.EventHandler<Event> heard = e -> {
                 if (e.getTarget() == target && ("Home".equals(input) && e instanceof KeyEvent key
@@ -947,7 +948,7 @@ public final class ConsoleBench {
                 Frame.run(console(bench).scroll) > 10 && Math.abs(Frame.scrollPx(console(bench).scroll)) <= .5));
         checks.that(at + ": the heading and close are inside the viewport", bench.read(() -> {
             BottomConsole c = console(bench);
-            Node heading = logWord(c.scroll, "The city's paper");
+            Node heading = logWord(c.scroll, "Debt issues");
             return inside(c.scroll, heading) && inside(c.scroll, named(c.card, BottomConsole.CLOSE));
         }));
     }
@@ -978,7 +979,10 @@ public final class ConsoleBench {
                 return new Node[]{logWord(pane, "in 4 months"), logWord(pane, title), logWord(pane, "in 5 months"), logWord(pane, next)};
             });
             bench.read(() -> {
-                double px = Frame.scrollPx(pane) + wordTop(reading[0]) - wordTop(pane.lookup(".viewport")) - 2;
+                // The target is two scene pixels in from the edge. Scroll travel is in the pane's units.
+                double edge = wordTop(pane.lookup(".viewport")) + 2;
+                double px = Frame.scrollPx(pane) + pane.sceneToLocal(0, wordTop(reading[0])).getY()
+                        - pane.sceneToLocal(0, edge).getY();
                 pane.setVvalue(pane.getVmin() + px / Frame.run(pane) * (pane.getVmax() - pane.getVmin()));
                 return null;
             });
@@ -1460,7 +1464,7 @@ public final class ConsoleBench {
                 press(bench, () -> console(bench).card, "Buy back");
                 checks.that("Buy back on the debt-card piece selects that exact paper over the map", "ground".equals(bench.mode())
                         && bench.read(() -> bench.ui().financesScreen.closing == paper && console(bench).showingCard()
-                                && bench.ui().financesScreen.closeFaceText.isBlank() && bench.ui().financesScreen.closeMaxText.isBlank()));
+                                && bench.ui().financesScreen.closeFace.text().isBlank() && bench.ui().financesScreen.closeMaxText.isBlank()));
                 pressNamed(bench, () -> console(bench).card, BottomConsole.CLOSE);
                 checks.that("closing the buyback leaves the map on show", "ground".equals(bench.mode()) && !bench.read(() -> console(bench).showingCard()));
             }

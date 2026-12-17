@@ -1,6 +1,6 @@
-# HousingPicture.java - 577 lines · 44 methods · 15 constants · model
+# HousingPicture.java - 578 lines · 44 methods · 15 constants · model
 
-`ham/citybuildersim/HousingPicture.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HousingPicture.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The city's homes laid out as a picture, to scale (REU1): a row for each residential form standing or on site, its building's
 > pictogram and its name, and one bar of its homes to the city's one scale, split by who holds them and whether anyone lives
@@ -18,9 +18,9 @@
 > Pure: it lays out HousingView's figures and computes none (a sum for a scale's widest bar is the only arithmetic), as
 > IndustryPicture does; ui/SectorScreen paints it with the materials' painter. HousingViewCheck holds both.
 
-**Uses:** [HousingView](HousingView.md) (45), [IndustryPicture](IndustryPicture.md) (43), [RefineryView](RefineryView.md) (16), [IndustryView](IndustryView.md) (1)
+**Uses:** [IndustryPicture](IndustryPicture.md) (43), [HousingView](HousingView.md) (39), [RefineryView](RefineryView.md) (16), [IndustryView](IndustryView.md) (1)
 
-**Used by (2):** [HousingViewCheck](HousingViewCheck.md), [SectorScreen](SectorScreen.md)
+**Used by (3):** [HousingViewCheck](HousingViewCheck.md), [ReformPanelTwin](ReformPanelTwin.md), [SectorScreen](SectorScreen.md)
 
 ## Sections
 
@@ -30,8 +30,8 @@
 | 96 | · the geometry |
 | 256 | · the words |
 | 340 | · the strip's cells |
-| 515 | · the table of every class |
-| 554 | · the listings |
+| 516 | · the table of every class |
+| 555 | · the listings |
 
 ## Enum constants
 
@@ -60,8 +60,8 @@
 | 344 | `HousingPicture.STRIP_WORDS` | `"every figure the model's own; a bar's parts in the picture's colours"` |  |
 | 346 | `HousingPicture.STRIP_ACROSS` | `4` | The strip's cells a row on the wide page: all eight in one row left each too narrow for its lines' words and figures. |
 | 376 | `HousingPicture.SELLER_WORDS` | `{ "from Real Estate", "from estates", "from leavers", "from defaults", "spare...` | The sellers' words in HomeMarket's SELLERS order. |
-| 518 | `HousingPicture.TABLE_HEADS` | `List.of("form · home", "homes", "on site", "owners'", "let", "empty", "listed...` | The table's columns. |
-| 557 | `HousingPicture.LISTINGS_MOST` | `12` | The most rows of listings the page writes; the rest are summed in one line. |
+| 519 | `HousingPicture.TABLE_HEADS` | `List.of("form · home", "homes", "on site", "owners'", "let", "empty", "listed...` | The table's columns. |
+| 558 | `HousingPicture.LISTINGS_MOST` | `12` | The most rows of listings the page writes; the rest are summed in one line. |
 
 ## Fields (state)
 
@@ -73,7 +73,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 35 | 543 | **type** `public final class HousingPicture` | The city's homes laid out as a picture, to scale (REU1): a row for each residential form standing or on site, its building's pictogram and its name, and one bar of its homes to the city's one scale, split by who holds... |
+| 35 | 544 | **type** `public final class HousingPicture` | The city's homes laid out as a picture, to scale (REU1): a row for each residential form standing or on site, its building's pictogram and its name, and one bar of its homes to the city's one scale, split by who holds... |
 | 37 | 1 | `private HousingPicture()` |  |
 
 ### the parts and their colours (the legend's order) (lines 39-95)
@@ -120,7 +120,7 @@
 | 329 | 5 | `public static String scaleWords(IndustryPicture.Picture p)` | The scale: "1 px = 12 homes". |
 | 336 | 3 | `public static String emptyWords(View v)` | Why nothing is drawn. |
 
-### the strip's cells (lines 340-514)
+### the strip's cells (lines 340-515)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -133,22 +133,22 @@
 | 414 | 17 | `static IndustryPicture.Cell leftCell(View v)` |  |
 | 432 | 19 | `static IndustryPicture.Cell booksCell(View v)` |  |
 | 452 | 14 | `static IndustryPicture.Cell billsCell(View v)` |  |
-| 467 | 18 | `static IndustryPicture.Cell commonCell(View v)` |  |
-| 486 | 17 | `static IndustryPicture.Cell parkingCell(View v)` |  |
-| 504 | 10 | `static IndustryPicture.Cell siteCell(View v)` |  |
+| 467 | 19 | `static IndustryPicture.Cell commonCell(View v)` |  |
+| 487 | 17 | `static IndustryPicture.Cell parkingCell(View v)` |  |
+| 505 | 10 | `static IndustryPicture.Cell siteCell(View v)` |  |
 
-### the table of every class (lines 515-553)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 522 | 1 | **type** `public record TableLine(String key, boolean form, List<String> cells)` | A line of the table: a form's (its sums and its catalogue) or one of its classes'. |
-| 525 | 10 | `public static List<TableLine> table(View v)` | Every form's line and its classes' under it. |
-| 536 | 12 | `static TableLine classLine(Home h)` |  |
-| 550 | 3 | `public static String staleWords(int months)` | "3 mo ago". |
-
-### the listings (lines 554-577)
+### the table of every class (lines 516-554)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 560 | 17 | `public static List<String> listingLines(View v)` | The listings as lines: seller, form and class, homes, ask and months listed; past LISTINGS_MOST one line sums the rest. |
+| 523 | 1 | **type** `public record TableLine(String key, boolean form, List<String> cells)` | A line of the table: a form's (its sums and its catalogue) or one of its classes'. |
+| 526 | 10 | `public static List<TableLine> table(View v)` | Every form's line and its classes' under it. |
+| 537 | 12 | `static TableLine classLine(Home h)` |  |
+| 551 | 3 | `public static String staleWords(int months)` | "3 mo ago". |
+
+### the listings (lines 555-578)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 561 | 17 | `public static List<String> listingLines(View v)` | The listings as lines: seller, form and class, homes, ask and months listed; past LISTINGS_MOST one line sums the rest. |
 

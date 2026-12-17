@@ -115,9 +115,6 @@ final class OpeningPolicies {
     /** Whether this city is the player's first (TOUR1), asked as the popup comes up: the defaults button is on a first city's page only. */
     private boolean firstCity;
 
-    /** Whether the Enter that founded the city is still held: its repeats start nothing. */
-    private boolean enterHeld;
-
     /* ----- up and away ----- */
 
     /** Up, on the city just founded: nothing staged - nothing of the last city's among it. */
@@ -141,10 +138,9 @@ final class OpeningPolicies {
     /** Whether Enter presses the defaults button: on a first city, while nothing is staged (with something staged, Enter starts the city with it, as ever). */
     private boolean enterIsDefaults() { return firstCity && changes().isEmpty(); }
 
-    /** Nothing of the last city's popup: its sectors folded, no Enter held, and no first city's button (NGR1; UserInterface.leaveTheLastCity()). */
+    /** Nothing of the last city's popup: its sectors folded, and no first city's button (NGR1; UserInterface.leaveTheLastCity()). */
     void leaveCity() {
         moreOpen = false;
-        enterHeld = false;
         firstCity = false;
     }
 
@@ -178,19 +174,15 @@ final class OpeningPolicies {
 
     /* ----- the keys ----- */
 
-    /** Enter founded the city, and is down: it starts nothing until it is let go. */
-    void heldEnter() { enterHeld = isUp(); }
-
-    /** A key let go. */
-    void released(KeyCode code) {
-        if (code == KeyCode.ENTER) enterHeld = false;
-    }
-
-    /** A key pressed while the popup is up: Enter starts, Esc starts as it stands, P opens no menu over it. True when the key was one of them. */
+    /**
+     * A key pressed while the popup is up: Enter starts, Esc starts as it stands, P opens no menu over it. True when the key was one of them.
+     * The Enter that founded the city, still down, never comes: the popup is a new screen, which raised the window's fence (FO2's held
+     * Enter, folded into it by TOUR2).
+     */
     boolean key(KeyCode code) {
         if (!isUp()) return false;
         switch (code) {
-            case ENTER -> { if (!enterHeld) { if (enterIsDefaults()) useDefaults(); else start(); } }
+            case ENTER -> { if (enterIsDefaults()) useDefaults(); else start(); }
             case ESCAPE -> startAsItStands();
             case P -> { }
             default -> { return false; }
@@ -201,25 +193,26 @@ final class OpeningPolicies {
     /* ----- the dials, as PolicyScreen's Levers have them ----- */
 
     /** One of the five dials: its staged key, its name on the page and on its chip, what it is of, the city's value, its top, its step and how it reads. */
-    record Dial(String key, String name, String chip, String of, ToDoubleFunction<TaxPolicy> now, double max, double step, DoubleFunction<String> read) {
+    record Dial(String key, String name, String chip, String of, ToDoubleFunction<TaxPolicy> now,
+                Ladder.Grid grid, DoubleFunction<String> read) {
         /** The dial as PolicyScreen's Lever has it, at the city's own value: its ends, its step and its reading are the one source of every word about it. */
         PolicyScreen.Lever lever(TaxPolicy policy) {
-            return new PolicyScreen.Lever(key, name, now.applyAsDouble(policy), 0, max, step, read, v -> { });
+            return new PolicyScreen.Lever(key, name, now.applyAsDouble(policy), grid, read, v -> { });
         }
     }
 
     /** The dials, in the order of their rows. */
     static final List<Dial> DIALS = List.of(
             new Dial("contrib", "What workers pay in", "Pension contribution", "of every wage", TaxPolicy::getContributionRate,
-                    TaxPolicy.MAX_CONTRIBUTION, .0025, Money::pct2),
+                    Ladder.dimensionless(0, TaxPolicy.MAX_CONTRIBUTION, .0025), Money::pct2),
             new Dial("pension", "What seniors receive", "Pension", "of the founding unskilled wage", TaxPolicy::getPensionReplacement,
-                    TaxPolicy.MAX_REPLACEMENT, .01, PolicyScreen::pct0),
+                    Ladder.dimensionless(0, TaxPolicy.MAX_REPLACEMENT, .01), PolicyScreen::pct0),
             new Dial("eiPremium", "What workers pay for EI", "EI premium", "of every wage", TaxPolicy::getEiPremiumRate,
-                    TaxPolicy.MAX_EI_PREMIUM, .0005, Money::pct2),
+                    Ladder.dimensionless(0, TaxPolicy.MAX_EI_PREMIUM, .0005), Money::pct2),
             new Dial("eiBenefit", "What EI replaces", "EI benefit", "of the wage they lost", TaxPolicy::getEiBenefitRate,
-                    TaxPolicy.MAX_EI_BENEFIT, .01, PolicyScreen::pct0),
+                    Ladder.dimensionless(0, TaxPolicy.MAX_EI_BENEFIT, .01), PolicyScreen::pct0),
             new Dial("foodAssistance", "Food assistance", "Food assistance", "of an eligible household's baskets", TaxPolicy::getFoodAssistance,
-                    TaxPolicy.MAX_FOOD_ASSISTANCE, .05, PolicyScreen::pct0));
+                    Ladder.dimensionless(0, TaxPolicy.MAX_FOOD_ASSISTANCE, .05), PolicyScreen::pct0));
 
     /** A dial by its key. */
     static Dial dial(String key) {
@@ -260,8 +253,7 @@ final class OpeningPolicies {
     /** The panel in the middle of the window, over the founding screen's dimmed backdrop. */
     private void panel() {
         Node top = firstCity ? Kept.scope("top", this::titleWithDefaults) : title();
-        Label lead = PolicyScreen.words("The promises the city starts with, by whom they are for. Change any before the first month, or start as it"
-                + " stands: every one stays on Policy › Promises, to set or take back whenever you want.", Palette.SIZE_BODY, Palette.TEXT_LABEL);
+        Label lead = PolicyScreen.words("Choose your initial settings or use the defaults. You can change these settings later in Policy › " + PolicyScreen.PROMISES + ".", Palette.SIZE_BODY, Palette.TEXT_LABEL);
         lead.setMaxWidth(PANEL - 2 * PANEL_PAD);
 
         Node head = Kept.scope("head", this::head);
@@ -495,7 +487,7 @@ final class OpeningPolicies {
      */
     private Node dial(PolicyScreen policy, Dial d) {
         PolicyScreen.Lever lever = d.lever(policy.policy());
-        Ladder ladder = policy.ownLadder(lever.key(), lever.current(), lever.min(), lever.max(), lever.step(), lever.read())
+        Ladder ladder = policy.ownLadder(lever.key(), lever.current(), lever.grid(), lever.read())
                 .wide(DIAL).marks(new double[] {lever.current()}, new String[] {"today"});
         Label name = Kept.label(lever.name());
         name.setStyle(Palette.strong(Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD));

@@ -1,6 +1,6 @@
-# TradeFlow.java - 153 lines · 11 methods · 7 constants · model
+# TradeFlow.java - 157 lines · 13 methods · 7 constants · model
 
-`ham/citybuildersim/TradeFlow.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/TradeFlow.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > What the city trades across its edge, by good and by partner, as a Sankey (UX22, docs/queue/UX22.md 14; mockup 19):
 > from the nations it bought from, through the goods it bought, the city and the goods it sold, to the nations it sold
@@ -23,7 +23,7 @@
 > 
 > <p>Pure: reads the snapshot handed in and changes nothing.
 
-**Uses:** [Sankey](Sankey.md) (22), [Good](Good.md) (15), [PartnerTrade](PartnerTrade.md) (9)
+**Uses:** [Sankey](Sankey.md) (21), [Good](Good.md) (15), [PartnerTrade](PartnerTrade.md) (11)
 
 **Used by (3):** [MoneyPagesCheck](MoneyPagesCheck.md), [SankeyCheck](SankeyCheck.md), [TradeScreen](TradeScreen.md)
 
@@ -43,16 +43,18 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 33 | 121 | **type** `public final class TradeFlow` | What the city trades across its edge, by good and by partner, as a Sankey (UX22, docs/queue/UX22.md 14; mockup 19): from the nations it bought from, through the goods it bought, the city and the goods it sold, to the ... |
+| 33 | 125 | **type** `public final class TradeFlow` | What the city trades across its edge, by good and by partner, as a Sankey (UX22, docs/queue/UX22.md 14; mockup 19): from the nations it bought from, through the goods it bought, the city and the goods it sold, to the ... |
 | 35 | 1 | `private TradeFlow()` |  |
 | 59 | 1 | `public static String from(int nation)` | A nation's node on the bought side, keyed by its number. |
 | 62 | 1 | `public static String to(int nation)` | ...and on the sold side. |
 | 65 | 1 | `public static String in(Good g)` | A good's node bought (its key after the ':' the Good's name, for its icon). |
 | 68 | 1 | `public static String out(Good g)` | ...and sold. |
-| 71 | 3 | `public static Sankey byPartner(PartnerTrade.Snapshot s)` | This year's trade by partner, off the snapshot's year cells. |
-| 76 | 3 | `public static Sankey byPartnerMonth(PartnerTrade.Snapshot s)` | ...and the month's, off its month cells (PartnerTrade.monthCells()). |
-| 81 | 9 | `public static List<Good> named(List<PartnerTrade.Cell> cells, boolean sold)` | The goods named on one side, the largest first by the cells' value: the first `named` with any trade. |
-| 91 | 9 | `private static Map<Good, Double> totals(List<PartnerTrade.Cell> cells, boolean sold)` |  |
-| 101 | 45 | `private static Sankey build(PartnerTrade.Snapshot s, List<PartnerTrade.Cell> cells, String when)` |  |
-| 148 | 5 | `private static void nation(Sankey.Builder b, PartnerTrade.Snapshot s, int n, boolean sold)` | A nation's node, once, on its side. |
+| 71 | 1 | `public static Sankey byPartner(PartnerTrade.Snapshot s)` | This year's trade by partner, off the snapshot's year cells. |
+| 73 | 3 | `public static Sankey byPartner(PartnerTrade.Snapshot s, double moneyUnit)` |  |
+| 78 | 1 | `public static Sankey byPartnerMonth(PartnerTrade.Snapshot s)` | ...and the month's, off its month cells (PartnerTrade.monthCells()). |
+| 80 | 3 | `public static Sankey byPartnerMonth(PartnerTrade.Snapshot s, double moneyUnit)` |  |
+| 85 | 9 | `public static List<Good> named(List<PartnerTrade.Cell> cells, boolean sold)` | The goods named on one side, the largest first by the cells' value: the first `named` with any trade. |
+| 95 | 9 | `private static Map<Good, Double> totals(List<PartnerTrade.Cell> cells, boolean sold)` |  |
+| 105 | 45 | `private static Sankey build(PartnerTrade.Snapshot s, List<PartnerTrade.Cell> cells, String when, double moneyUnit)` |  |
+| 152 | 5 | `private static void nation(Sankey.Builder b, PartnerTrade.Snapshot s, int n, boolean sold)` | A nation's node, once, on its side. |
 

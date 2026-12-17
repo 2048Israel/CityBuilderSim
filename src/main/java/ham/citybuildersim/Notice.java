@@ -38,20 +38,54 @@ public class Notice implements Cloneable {
     private String key;
 
     private String title;
-    private List<String> body = new ArrayList<>();
+    private List<MoneyText> body = new ArrayList<>();
+    private boolean wrapped;
+    private transient Currency currency;
 
     private int raised;
     private int read;
     private int resolved;
 
+    /** Immutable subject of a disk-pair warning; absent in notices written by older builds. */
+    private SaveContext saveContext;
+
+    /** A repair belongs to one actual destination and founding city, independently of a fork's timeline. */
+    record SaveContext(String target, String cityId) {
+        static SaveContext of(java.nio.file.Path target, String cityId) {
+            return new SaveContext(target.toAbsolutePath().normalize().toString(), cityId);
+        }
+    }
+
+    SaveContext saveContext() { return saveContext; }
+
+    /** Unknown old autosave subjects concern slot zero; an unknown saved-history subject remains conservative. */
+    boolean concernsSave(SaveContext context, int slot) {
+        if (saveContext != null) return saveContext.equals(context);
+        return getKey().equals("saved-history") || slot == GameFiles.AUTOSAVE_SLOT;
+    }
+
+    /** Unknown saved-history origins cannot be settled by a proof about a known different subject. */
+    boolean repairedBy(SaveContext context, int slot) {
+        return saveContext != null ? saveContext.equals(context)
+                : context == null || slot == GameFiles.AUTOSAVE_SLOT && !getKey().equals("saved-history");
+    }
+
     /** Gson needs it. */
     Notice() { }
 
     Notice(String key, String title, List<String> body, int month) {
+        this(key, title, body.stream().map(MoneyText::text).toList(), month, false, null);
+    }
+
+    Notice(String key, String title, List<MoneyText> body, int month, boolean wrapped, Currency currency) {
         this.key = key;
-        this.title = title;
-        this.body = new ArrayList<>(body);
+        refreshWords(title, body, wrapped, currency);
         this.raised = month;
+    }
+
+    Notice(String key, String title, List<String> body, int month, SaveContext context) {
+        this(key, title, body, month);
+        saveContext = context;
     }
 
     /**
@@ -63,7 +97,7 @@ public class Notice implements Cloneable {
     Notice copy() {
         try {
             Notice c = (Notice) super.clone();
-            if (body != null) c.body = new ArrayList<>(body);
+            if (body != null) c.body = new ArrayList<>(body.stream().map(MoneyText::copy).toList());
             return c;
         } catch (CloneNotSupportedException e) {
             throw new AssertionError(e);
@@ -75,8 +109,15 @@ public class Notice implements Cloneable {
 
     /** Never null, even on a notice from a save written before the field existed. */
     public List<String> getBody() {
-        if (body == null) body = new ArrayList<>();
-        return body;
+        if (body == null || body.isEmpty()) return new ArrayList<>();
+        Currency own = currency == null ? Currency.writing() : currency;
+        List<String> lines = new ArrayList<>();
+        for (MoneyText line : body) {
+            String rendered = line.render(own);
+            if (wrapped && !rendered.isEmpty()) lines.addAll(Inbox.wrapped(rendered, Inbox.BODY_COLUMNS));
+            else lines.add(rendered);
+        }
+        return lines;
     }
 
     public int getRaised()   { return raised; }
@@ -90,8 +131,23 @@ public class Notice implements Cloneable {
     public boolean isUrgent() { return read <= 0 && resolved <= 0; }
 
     void refresh(String title, List<String> body) {
+        refreshWords(title, body.stream().map(MoneyText::text).toList(), false, currency);
+    }
+
+    void refreshWords(String title, List<MoneyText> body, boolean wrapped, Currency currency) {
         this.title = title;
         this.body = new ArrayList<>(body);
+        this.wrapped = wrapped;
+        useCurrency(currency);
+    }
+
+    void useCurrency(Currency currency) {
+        this.currency = currency != null && body != null && body.stream().anyMatch(line -> line != null && line.hasAmounts())
+                ? currency : null;
+    }
+
+    void redenominate(double scale) {
+        if (body != null) body.replaceAll(line -> line.scaled(scale));
     }
 
     void markRead(int month) {

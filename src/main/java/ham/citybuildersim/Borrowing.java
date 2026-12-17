@@ -337,12 +337,12 @@ public final class Borrowing {
 
     /** True when a quote sells something. */
     public static boolean sells(DebtQuote quote) {
-        return quote != null && !quote.isEmpty() && quote.faceValue() > 0;
+        return quote != null && quote.hasSale();
     }
 
     /** True when a quote brings the treasury money: a sale that does not cover its own fixed cost raises nothing, and is not offered. */
     public static boolean raises(DebtQuote quote) {
-        return sells(quote) && quote.cashReceived() > 0;
+        return quote != null && !quote.isEmpty();
     }
 
     /**
@@ -353,10 +353,10 @@ public final class Borrowing {
      * ratio and the rating are the city's own getters' at that debt and that rate.
      */
     public static Effect effect(Game game, Ask ask, DebtQuote quote) {
-        game.priceTheDebtMarket();
         DebtManager ledger = game.getDebtManager();
+        EconomyManager economy = game.getEconomyManager();
         double before = game.getCityDebt(), cash = game.getCash();
-        double gdp = game.getEconomyManager().getNationalAccounts().getAnnualisedGdp();
+        double gdp = economy.getNationalAccounts().getAnnualisedGdp();
         double ceiling = ledger.ceilingRate(), rate = ledger.rateOwing(before, 0);
         String rating = Game.ratingOf(rate, ledger.floorRate(), ceiling);
         if (!sells(quote)) {
@@ -368,7 +368,8 @@ public final class Borrowing {
         double cashAfter = cash + received;
         if (ask.abroad() && ask.hold()) cashAfter -= Math.max(0, Math.min(received, cashAfter));
         double soldAtHome = ask.abroad() ? 0 : face;
-        double rateAfter = ledger.rateOwing(after, soldAtHome);
+        // Booking publishes the city's current GDP and tax take after selling at the quoted terms.
+        double rateAfter = ledger.rateOwing(after, soldAtHome, economy.getMonthGdp(), economy.getTaxIncomeNow());
         return new Effect(before, after, gdp, game.debtToGdp(before), game.debtToGdp(after), rate, rateAfter, rating,
                 Game.ratingOf(rateAfter, ledger.floorOwing(soldAtHome), ceiling), cash, cashAfter);
     }
@@ -404,8 +405,23 @@ public final class Borrowing {
                 && now.monthlyInterest() <= shown.monthlyInterest() + PRESS_TOLERANCE * shown.faceValue() / 12;
     }
 
+    /** issue() for an ask whose amount the screen drafted (REV-CUR1 delta 4): nothing, and the inbox's one line, when it is of another money,
+     *  or when it is not the ask's own amount, a draft cleared or moved since the quote was drawn (delta 5). */
+    @Game.Gated
+    public static Booked issue(Game game, MoneyDraft sum, Ask ask, DebtQuote shown) {
+        if (!game.gate(sum)) return new Booked(false, false, null, REFORMED);
+        if (sum == null || sum.amount() != ask.amount()) {
+            game.moneyRefused();
+            return new Booked(false, false, null, REFORMED);
+        }
+        return issue(game, ask, shown);
+    }
+
+    /** What a refused draft says on the page; the inbox says it too. */
+    public static final String REFORMED = Inbox.REFORMED_TITLE + ".";
+
     /**
-     * Books the ask as the player was shown it: the sale is struck again on the city as it is, and where it is not that quote to the last bit
+     * Books the ask as the player was shown it: the sale is quoted again on the published market, and where it differs to the last bit
      * - a month turned under it, or the city moved - today's is booked if it is within() the one shown, as a desk fills a limit, and otherwise
      * nothing is and today's is handed back. Booked, the market is handed the city's books again, so the rate, the rating and the debt the
      * screens read next are the ones the quote booked named.
@@ -430,8 +446,6 @@ public final class Borrowing {
                     case "Linked" -> game.handleLinkedBondLogic(ask.amount(), ask.term(), lot, ask.cap());
                     default -> throw new IllegalArgumentException("No such instrument: " + ask.kind());
                 };
-        game.priceTheDebtMarket();
-        game.getDebtManager().updateInterest();
         return new Booked(words != null && words.endsWith(now.summary()), moved, now, words);
     }
 }

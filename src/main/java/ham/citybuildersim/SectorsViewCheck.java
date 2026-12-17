@@ -1,5 +1,7 @@
 package ham.citybuildersim;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
@@ -37,6 +39,9 @@ public class SectorsViewCheck {
 
     /** Two figures that are one sum worked in two ways differ by a billionth at most. */
     static final double NEAR = 1e-9;
+
+    /** The list folds losses and movements below half a founding dollar, in the model's thousands. */
+    static final double HALF_FOUNDING_DOLLAR = .5 / 1000;
 
     static void check(String label, boolean ok, Object seen) {
         if (!ok) fails++;
@@ -99,6 +104,7 @@ public class SectorsViewCheck {
             sections(new City("the city of millions", g, SectorsView.rows(g)));
             held(g, real);
             moves(g, real);
+            reformedMoves(g.getSectors().all().iterator().next());
         } catch (Throwable t) {
             t.printStackTrace(out);
             fails++;
@@ -170,14 +176,15 @@ public class SectorsViewCheck {
             }
             check(c.name() + ": each row's runsAt, let, gate, workers, standing, on site, kept, kept before, compared, family, group and news are the getters'",
                     off == 0, off == 0 ? "" : off + " off: " + said);
+            double changeFloor = g.getDenomination().money(HALF_FOUNDING_DOLLAR);
             int moves = 0, offMove = 0;
             for (SectorsView.Row r : rows) {
                 double move = books.get(r.sector()).netIncome() - books.previous(r.sector()).netIncome();
-                boolean still = Math.abs(move * 1000) < .5;
+                boolean still = Math.abs(move) < changeFloor;
                 boolean ok = !r.compared() ? r.moved().isEmpty() && SectorsView.TONE_MUTED.equals(r.moveTone())
                         : same(r.move(), move) && (still ? r.moved().equals("no change") && SectorsView.TONE_MUTED.equals(r.moveTone())
                         : r.moved().startsWith(move > 0 ? "+" : "−") && (move > 0 ? SectorsView.TONE_GOOD : SectorsView.TONE_BAD).equals(r.moveTone()));
-                if (!ok) offMove++;
+                if (!ok || !same(r.changeFloor(), changeFloor)) offMove++;
                 if (r.compared() && !still) moves++;
             }
             check(c.name() + ": each row's move on last month is its books' two months apart, its sign and tone the move's, no change and muted under half a dollar (" + moves + " moved)",
@@ -239,7 +246,7 @@ public class SectorsViewCheck {
 
     /** A row made by hand: a sector, what stands, the gate it names and its ratio; nothing else is read by heldMost(). */
     static SectorsView.Row row(Sector s, long standing, int gate, double ratio) {
-        return new SectorsView.Row(s, "Industry", "Food mills", standing > 0 ? .5 : Double.NaN, Double.NaN, gate, ratio, 0, standing, 0, 0, 0, false, Double.NaN, null);
+        return new SectorsView.Row(s, "Industry", "Food mills", standing > 0 ? .5 : Double.NaN, Double.NaN, gate, ratio, 0, standing, 0, 0, 0, false, HALF_FOUNDING_DOLLAR, Double.NaN, null);
     }
 
     static void gateHeldMost(List<City> cities) {
@@ -581,7 +588,9 @@ public class SectorsViewCheck {
             Game g = c.game();
             SectorBooks books = g.getSectorBooks();
             List<Sector> order = SectorsView.marketOrder(g);
-            SectorsView.Figures f = SectorsView.figures(books, order);
+            Denomination denomination = g.getDenomination();
+            SectorsView.Figures f = SectorsView.figures(books, order, denomination);
+            double changeFloor = denomination.money(HALF_FOUNDING_DOLLAR);
             double kept = 0, before = 0, workers = 0;
             long posts = 0;
             List<SectorsView.Row> losing = new ArrayList<>();
@@ -591,7 +600,7 @@ public class SectorsViewCheck {
                 before += r.keptBefore();
                 workers += r.workers();
                 posts += SectorFlow.plant(r.sector()).posts();
-                if (r.kept() < 0 && r.kept() * 1000 <= -.5) losing.add(r);
+                if (r.kept() <= -changeFloor) losing.add(r);
                 standingWithPosts |= r.standing() > 0 && SectorFlow.plant(r.sector()).posts() > 0;
             }
             losing.sort((a, b) -> Double.compare(a.kept(), b.kept()));
@@ -613,8 +622,40 @@ public class SectorsViewCheck {
                             && f.moved().matches("after tax|no change on last month|[+−].+ on last month") && readsWhole(f.range() + f.throttles() + f.moved()),
                     f.range() + " / " + f.throttles() + " / " + f.moved());
             double move = f.kept() - f.before();
-            String tone = !f.compared() || Math.abs(move * 1000) < .5 ? SectorsView.TONE_MUTED : move > 0 ? SectorsView.TONE_GOOD : SectorsView.TONE_BAD;
+            String tone = !f.compared() || Math.abs(move) < changeFloor ? SectorsView.TONE_MUTED : move > 0 ? SectorsView.TONE_GOOD : SectorsView.TONE_BAD;
             check(c.name() + ": the move's tone is its sign's (muted, good or bad)", f.moveTone().equals(tone), f.moved() + " " + f.moveTone());
+        }
+    }
+
+    /** A loss or gain that cleared the founding cutoff still shows its sign after a reform. */
+    static void reformedMoves(Sector sector) {
+        head("--- 10. the sector row and strip keep the sign of a material change after reform ---");
+        Denomination denomination = new Denomination();
+        denomination.lop(1000);
+        double changeFloor = denomination.money(HALF_FOUNDING_DOLLAR);
+        Gson gson = new Gson();
+        JsonObject entry = new JsonObject();
+        entry.addProperty("sector", sector.key());
+        entry.addProperty("month", 1);
+        SectorBooks.SectorMonth before = gson.fromJson(entry, SectorBooks.SectorMonth.class);
+        entry.addProperty("month", 2);
+        SectorBooks books = new SectorBooks();
+
+        for (double move : new double[] { -2 * changeFloor, -changeFloor / 2, 2 * changeFloor }) {
+            entry.addProperty("netIncome", move);
+            books.restoreFrom(List.of(gson.fromJson(entry, SectorBooks.SectorMonth.class)), List.of(before));
+            SectorsView.Figures strip = SectorsView.figures(books, List.of(sector), denomination);
+            SectorsView.Row row = new SectorsView.Row(sector, null, null, Double.NaN, Double.NaN, -1, Double.NaN,
+                    0, 0, 0, move, 0, true, changeFloor, Double.NaN, null);
+            boolean muted = Math.abs(move) < changeFloor;
+            String sign = move < 0 ? "\u2212" : "+";
+            String tone = muted ? SectorsView.TONE_MUTED : move < 0 ? SectorsView.TONE_BAD : SectorsView.TONE_GOOD;
+            check("after reform the row and strip agree on the movement and the strip counts material losses",
+                    strip.compared() && row.moveTone().equals(tone) && strip.moveTone().equals(tone)
+                            && (muted ? row.moved().equals("no change") && strip.moved().equals("no change on last month")
+                                    : row.moved().startsWith(sign) && strip.moved().startsWith(sign))
+                            && strip.losing().equals(!muted && move < 0 ? List.of(sector) : List.of()),
+                    move + " through " + row.moved() + " / " + strip.moved());
         }
     }
 }

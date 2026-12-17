@@ -1,6 +1,6 @@
 # Zoning.java - 411 lines · 40 methods · 3 constants · model
 
-`ham/citybuildersim/Zoning.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Zoning.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The city's zoning (0.7.107, batch Z1): ground held for one sector's
 > buildings - a share of the city's dry ground or a size in square
@@ -66,7 +66,7 @@
 
 **Uses:** [TaxPolicy](TaxPolicy.md) (1), [LandManager](LandManager.md) (1), [Sectors](Sectors.md) (1)
 
-**Used by (27):** [AdviceValueOracle](AdviceValueOracle.md), [BuildScreen](BuildScreen.md), [CityNeeds](CityNeeds.md), [DataSave](DataSave.md), [EconomyManager](EconomyManager.md), [FarmlandReserveCheck](FarmlandReserveCheck.md), [ForestryCheck](ForestryCheck.md), [Game](Game.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LandCheck](LandCheck.md), [LandClassCheck](LandClassCheck.md), [LandManager](LandManager.md), [LandMap](LandMap.md), [LandmassCheck](LandmassCheck.md), [PolicyOpenCheck](PolicyOpenCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyPreview](PolicyPreview.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [SaveFileCheck](SaveFileCheck.md), [SectorsViewCheck](SectorsViewCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md), [WorksValue](WorksValue.md), [ZoningCheck](ZoningCheck.md), [ZoningScreen](ZoningScreen.md), [ZoningView](ZoningView.md), [ZoningViewCheck](ZoningViewCheck.md)
+**Used by (28):** [AdviceValueOracle](AdviceValueOracle.md), [BuildScreen](BuildScreen.md), [CityNeeds](CityNeeds.md), [CurrencyCheck](CurrencyCheck.md), [DataSave](DataSave.md), [EconomyManager](EconomyManager.md), [FarmlandReserveCheck](FarmlandReserveCheck.md), [ForestryCheck](ForestryCheck.md), [Game](Game.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LandCheck](LandCheck.md), [LandClassCheck](LandClassCheck.md), [LandManager](LandManager.md), [LandMap](LandMap.md), [LandmassCheck](LandmassCheck.md), [PolicyOpenCheck](PolicyOpenCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyPreview](PolicyPreview.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [SaveFileCheck](SaveFileCheck.md), [SectorsViewCheck](SectorsViewCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md), [WorksValue](WorksValue.md), [ZoningCheck](ZoningCheck.md), [ZoningScreen](ZoningScreen.md), [ZoningView](ZoningView.md), [ZoningViewCheck](ZoningViewCheck.md)
 
 ## Sections
 

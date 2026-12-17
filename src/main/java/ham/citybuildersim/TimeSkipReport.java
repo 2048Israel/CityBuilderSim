@@ -309,13 +309,20 @@ public class TimeSkipReport {
         /** The sale as a line of the report: when, who, what, the stop and the tail, and where the rest of a short one came from. */
         public String line() {
             StringBuilder s = new StringBuilder();
-            s.append(CityCalendar.formatShort(month)).append(": ").append(by).append(" sold a ").append(paper)
-                    .append(" at ").append(String.format(java.util.Locale.ROOT, "%.2f%%", stop * 100))
-                    .append(", a tail of ").append(String.format(java.util.Locale.ROOT, "%.0f", tail * 10_000))
-                    .append(" basis points, ").append(DecisionLog.money(sold)).append(" of ").append(DecisionLog.money(asked))
-                    .append(" of face for ").append(DecisionLog.money(raised));
+            boolean failedRollover = by.equals("The rollover") && sold == 0;
+            s.append(CityCalendar.formatShort(month)).append(": ").append(by);
+            if (failedRollover) {
+                s.append(" could not sell the ").append(paper).append(" (").append(DecisionLog.money(asked)).append(" of face offered)");
+            } else {
+                s.append(" sold a ").append(paper)
+                        .append(" at ").append(String.format(java.util.Locale.ROOT, "%.2f%%", stop * 100))
+                        .append(", a tail of ").append(String.format(java.util.Locale.ROOT, "%.0f", tail * 10_000))
+                        .append(" basis points, ").append(DecisionLog.money(sold)).append(" of ").append(DecisionLog.money(asked))
+                        .append(" of face for ").append(DecisionLog.money(raised));
+            }
             if (shortSale) {
-                s.append(String.format(java.util.Locale.ROOT, ", short at its cap of %.2f%%", ceiling * 100));
+                s.append(String.format(java.util.Locale.ROOT, failedRollover ? " at its cap of %.2f%%" : ", short at its cap of %.2f%%",
+                        ceiling * 100));
                 if (fromAdvances > 0) {
                     s.append("; ").append(DecisionLog.money(fromAdvances)).append(" of the maturity paid by the central bank's advances");
                     if (fromCash > 0) s.append(" and ").append(DecisionLog.money(fromCash)).append(" from the treasury's cash");
@@ -326,9 +333,31 @@ public class TimeSkipReport {
             }
             return s.append('.').toString();
         }
+
+        /** The sale in a unit a reform divided by: its money times the scale, its yields, cover and month as they were. */
+        AutoSale scaled(double scale) {
+            return new AutoSale(by, month, paper, asked * scale, sold * scale, raised * scale, stop, tail, cover, shortSale, ceiling,
+                    fromCash * scale, fromAdvances * scale, heldOpen * scale);
+        }
     }
 
     private final List<AutoSale> autoSales = new ArrayList<>();
+
+    /**
+     * A reform during the skip (REV-CUR1 14; Game.reformCurrency()): the opening's money, the months' sums and the sales made before
+     * it go into the new unit with the city's, so every change, sum and sale reads one unit, today's. A change across the reform was
+     * the closing in the new unit less the opening in the old, and a sum added the two.
+     */
+    public void redenominate(double scale) {
+        for (Snapshot s : new Snapshot[] { before, after }) {
+            if (s == null) continue;
+            s.cash *= scale;  s.monthlyGdp *= scale;  s.annualGdp *= scale;
+            s.cityDebt *= scale;  s.businessDebt *= scale;  s.cumulativeWriteOffs *= scale;
+        }
+        advancedDuringSkip *= scale;
+        advancesOwedAtEnd *= scale;
+        autoSales.replaceAll(a -> a.scaled(scale));
+    }
 
     /** The most automatic sales a report keeps: a skip of centuries is not a ledger of them. */
     private static final int AUTO_SALES_MOST = 5000;

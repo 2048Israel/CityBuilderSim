@@ -10,15 +10,52 @@ package ham.citybuildersim;
  * agree, and the day they stop agreeing the menu lies about what is in a slot -
  * which is the one thing a save menu must never do.
  *
- * So this parses the save itself. gson fills whichever fields it recognises and
- * ignores the rest, so these field names are deliberately IDENTICAL to the ones
- * in DataSave: the same JSON deserialises into either class, and the header can
- * never describe a different city from the file it came from.
+ * A native save streams only these fields, which match DataSave; its history
+ * is never needed for a label. An older supported format goes through its
+ * metadata converter chain before its header fields are interpreted. The
+ * original format determines eligibility; migrated fields supply its figures.
  *
- * The cost is reading the whole file to show one line. At roughly 15 KB a save
- * and eleven slots, that is nothing.
+ * The menu reads the file itself rather than trusting separate metadata that
+ * could outlive a failed save.
  */
 public class SaveHeader {
+
+    /** Keep only this small schema while skipping the city's large arrays and objects in the reader. */
+    static com.google.gson.JsonObject metadata(java.io.Reader input) throws java.io.IOException {
+        return metadata(input, java.util.Set.of());
+    }
+
+    /** Legacy metadata inputs are explicit, so a menu never needs the full city or its history. */
+    static com.google.gson.JsonObject metadata(java.io.Reader input, java.util.Set<String> extraInputFields)
+            throws java.io.IOException {
+        var reader = new com.google.gson.stream.JsonReader(input);
+        if (reader.peek() == com.google.gson.stream.JsonToken.END_DOCUMENT) return null;
+        if (reader.peek() == com.google.gson.stream.JsonToken.NULL) { reader.nextNull(); return null; }
+        if (reader.peek() != com.google.gson.stream.JsonToken.BEGIN_OBJECT)
+            throw new IllegalArgumentException("This save file is empty or damaged.");
+        var names = new java.util.HashSet<String>();
+        for (var field : SaveHeader.class.getDeclaredFields())
+            if (!java.lang.reflect.Modifier.isStatic(field.getModifiers())) names.add(field.getName());
+        names.addAll(extraInputFields);
+        var metadata = new com.google.gson.JsonObject();
+        reader.beginObject();
+        while (reader.hasNext()) {
+            String name = reader.nextName();
+            if (names.contains(name)) metadata.add(name, com.google.gson.JsonParser.parseReader(reader));
+            else reader.skipValue();
+        }
+        reader.endObject();
+        if (reader.peek() != com.google.gson.stream.JsonToken.END_DOCUMENT)
+            throw new IllegalArgumentException("This save file has trailing data.");
+        return metadata;
+    }
+
+    /** Called only after raw conversion (or with safe unsupported-format metadata); eligibility keeps the original format. */
+    static SaveHeader converted(com.google.gson.JsonObject json, int sourceFormat) {
+        SaveHeader header = new com.google.gson.Gson().fromJson(json, SaveHeader.class);
+        header.saveFormat = sourceFormat;
+        return header;
+    }
 
     /* Field names must match DataSave exactly - see above. */
     private int month;
@@ -29,6 +66,21 @@ public class SaveHeader {
     private String gameVersion;
     private int saveFormat;
     private long savedAt;
+
+    // GLB1-A. Read at the same time as the rest of the slot, with SAVE1's header conversions.
+    private String savePairToken, cityId, worldKind, earthData;
+    private Double earthLat, earthLon;
+
+    public String getSavePairToken() { return savePairToken; }
+    public String getCityId() { return cityId; }
+    public Double getEarthLat() { return earthLat; }
+    public Double getEarthLon() { return earthLon; }
+
+    public boolean hasEarthSite() {
+        return World.Kind.EARTH.name().equals(worldKind) && earthData != null && !earthData.isBlank()
+                && earthLat != null && Math.abs(earthLat) <= 90
+                && earthLon != null && Double.isFinite(earthLon);
+    }
 
     /** The city's name (0.7.10), DataSave's founding record's; absent on an older save. */
     private String cityName;
@@ -98,9 +150,21 @@ public class SaveHeader {
         return cityName == null || cityName.isBlank() ? Founding.DEFAULT_CITY_NAME : cityName;
     }
 
+    /**
+     * Whether {@code other} holds the same founded city (SVS1, finding 7's only-copy reading): by the city's identity when both
+     * saves have one, else by the founding a slot shares with the city in play (name, world seed and founding cash, LB4/LB5),
+     * where every part must be there - a guess is never a match.
+     */
+    public boolean sameCityAs(SaveHeader other) {
+        if (other == null) return false;
+        if (cityId != null && other.cityId != null) return cityId.equals(other.cityId);
+        return cityName != null && worldSeed != null && foundingCash != null
+                && cityName.equals(other.cityName) && worldSeed.equals(other.worldSeed) && foundingCash.equals(other.foundingCash);
+    }
+
     /** True when this file was written by a build that knows more than this one. */
     public boolean isFromNewerBuild() {
-        return GameVersion.isFromNewerBuild(saveFormat);
+        return SaveConversions.isFromNewerBuild(saveFormat);
     }
 
     /**
@@ -109,11 +173,11 @@ public class SaveHeader {
      * sector template only) - refused as a newer build's file is.
      */
     public boolean isNoLongerReadable() {
-        return GameVersion.isNoLongerReadable(saveFormat);
+        return SaveConversions.isNoLongerReadable(saveFormat);
     }
 
     /** Loadable by this build: neither from a newer one nor older than it reads. */
     public boolean isReadableHere() {
-        return !isFromNewerBuild() && !isNoLongerReadable();
+        return SaveConversions.canRead(saveFormat);
     }
 }

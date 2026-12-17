@@ -399,6 +399,10 @@ adds its line here, not in `CLAUDE.md`.
                                    parking out; what is left over, or the short the savings or a loan
                                    cover, its closing band - for a shape and band, or a pay tier's row;
                                    pure, People > Household money draws it, SankeyCheck holds it
+        HouseholdBooks.java        a household's books' figures (HHS1, REV-HHS1 delta 3): the shares of
+                                   take-home, the months owed, the ledger's gap, a tier's take-home, the
+                                   plan held below the want, a cell's part of the city; the model's getters
+                                   put together, pure, PeopleScreen formats them, PanelPagesCheck 12d holds it
         GovernmentFlow.java, BudgetLines.java
                                    Government's month as a Sankey (UX20, mockup 14): each tax and income
                                    in, each line of spending out, the surplus or the deficit its closing
@@ -1119,6 +1123,12 @@ adds its line here, not in `CLAUDE.md`.
                                    effects as AudioClips, the music as MediaPlayers on shuffle from
                                    audio/credits.tsv, on a daemon thread of its own, silent unless
                                    CityBuilderSim.main marked a player's game) with SoundBench.java,
+                                   and InputFence.java (TOUR2, 2026-12-13: a filter on the stage, risen at
+                                   each change of screen, card or popup, so a key held or a double-click
+                                   begun before the change acts on nothing after it),
+                                   and LeastWindow.java (TOUR2, 2026-12-14: the window's least, a scene of
+                                   1280 x 720 since WIN1 (960 x 540 before) or the screen's visual
+                                   bounds, kept on whichever screen and scale the window is on),
                                    and ConstructionScreen.java (the Build
                                    tab's construction page, 0.7.22), and TimeChart.java (City History's
                                    charts, 0.7.23: pan, zoom, ranges, an overview, named crises, the

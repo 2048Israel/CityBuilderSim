@@ -5,6 +5,7 @@ import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.PrintStream;
 import java.net.ProxySelector;
 import java.net.URI;
 import java.net.URL;
@@ -12,6 +13,9 @@ import java.net.URLClassLoader;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
@@ -31,6 +35,8 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.jar.JarFile;
 import java.util.regex.Pattern;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 import java.util.stream.Stream;
 
 /**
@@ -43,6 +49,9 @@ import java.util.stream.Stream;
  *     java -cp ...                                               ham.citybuildersim.tools.Packaging fetch  <cache folder>
  *     java -cp ...                                               ham.citybuildersim.tools.Packaging stage  <cache folder> <image folder>
  *     java -cp ...                                               ham.citybuildersim.tools.Packaging verify <image folder>
+ *     java -cp ...                                               ham.citybuildersim.tools.Packaging jmods  <cache folder> <jmods folder>
+ *     java -cp ...                                               ham.citybuildersim.tools.Packaging sign     <settings file> <image folder>
+ *     java -cp ...                                               ham.citybuildersim.tools.Packaging unsigned <settings file> <image folder>
  *
  * Each exits 0 when all is well and 1, after a plain sentence for each lack, when not. The pins
  * are the jar's copy of tools/credits/source-archives.properties, the same the Credits page reads.
@@ -64,6 +73,21 @@ public final class Packaging {
 
     /** The Microsoft files tools/credits/microsoft/NOTICE.txt names and whose terms were audited; another needs a new audit. */
     public static final Pattern MICROSOFT_COVERED = Pattern.compile("(?i)(?:msvcp140(?:_[12])?|vcruntime140(?:_1)?|ucrtbase|api-ms-win-[a-z0-9-]+)\\.dll");
+
+    /** The JavaFX modules the runtime must hold (SIGN1): the three pom.xml names and the two they require. */
+    public static final List<String> JAVAFX_MODULES = List.of("javafx.base", "javafx.graphics", "javafx.controls", "javafx.fxml", "javafx.media");
+
+    /** Where Build EXE.bat looks for the signing settings when CBS_SIGNING names no other file (SIGN1): outside the repository. */
+    public static final String SIGNING_SETTINGS = "%USERPROFILE%\\Tools\\CityBuilderSim-signing\\signing.txt";
+
+    /** The one line a build without signing settings prints, and goes on (SIGN1). */
+    public static final String SIGNING_SKIPPED = "signing skipped: no Artifact Signing settings";
+
+    /** The settings the signing step needs, each a "key=value" line of the settings file. */
+    public static final List<String> SIGNING_KEYS = List.of("signtool", "dlib", "metadata", "timestamp");
+
+    /** Files one signtool call signs, so its command line stays far under Windows' 32,767 characters. */
+    public static final int SIGN_BATCH = 20;
 
     /** The words that open the GNU GPL, version 2, as OpenJDK's legal/java.base/LICENSE carries it. */
     public static final String GPL2 = "Version 2, June 1991";
@@ -89,8 +113,12 @@ public final class Packaging {
             case "fetch" -> { need(args, 2); problems = fetch(Path.of(args[1]), pins); }
             case "stage" -> { need(args, 3); problems = stage(Path.of(args[1]), Path.of(args[2]), pins, Packaging::credit); }
             case "verify" -> { need(args, 2); problems = verify(Path.of(args[1]), pins, Packaging::credit, REAL); }
+            case "jmods" -> { need(args, 3); problems = jmods(Path.of(args[1]), Path.of(args[2]), pins); }
+            case "sign" -> { need(args, 3); System.exit(sign(Path.of(args[1]), Path.of(args[2]), Packaging::run, System.out)); }
+            case "unsigned" -> { need(args, 3); System.exit(unsigned(Path.of(args[1]), Path.of(args[2]), System.out)); }
             default -> {
-                System.out.println("usage: Packaging jdk <JDK> | fetch <cache> | stage <cache> <image> | verify <image>");
+                System.out.println("usage: Packaging jdk <JDK> | fetch <cache> | stage <cache> <image> | verify <image>"
+                        + " | jmods <cache> <folder> | sign <settings> <image> | unsigned <settings> <image>");
                 System.exit(2);
             }
         }
@@ -188,7 +216,7 @@ public final class Packaging {
      */
     public static List<String> pinProblems(Properties pins) {
         List<String> problems = new ArrayList<>();
-        for (String a : Credits.archives(pins)) {
+        for (String a : pinnedFiles(pins)) {
             String v = pins.getProperty(a + ".version", ""), file = pins.getProperty(a + ".file", ""), url = pins.getProperty(a + ".url", "");
             if (v.isBlank()) { problems.add("the pins give " + a + " no version."); continue; }
             if (!file.contains(v) && !file.contains(v.replace('+', '_')))
@@ -210,6 +238,13 @@ public final class Packaging {
 
     /* ----- the archives ----- */
 
+    /** The archives, then the inputs (SIGN1): every file the pins fetch and check. */
+    public static List<String> pinnedFiles(Properties pins) {
+        List<String> out = new ArrayList<>(Credits.archives(pins));
+        out.addAll(Credits.inputs(pins));
+        return out;
+    }
+
     /** A file's SHA-256 in lower-case hex, read as a stream. */
     public static String sha256(Path file) throws IOException {
         try (InputStream in = Files.newInputStream(file)) {
@@ -227,13 +262,13 @@ public final class Packaging {
         return Files.isRegularFile(file) && sha256(file).equalsIgnoreCase(sha);
     }
 
-    /** Fetches each pinned archive the cache lacks or holds changed, through the system's proxy settings; a download whose hash differs is thrown away. */
+    /** Fetches each pinned archive and input the cache lacks or holds changed, through the system's proxy settings; a download whose hash differs is thrown away. */
     public static List<String> fetch(Path cache, Properties pins) throws IOException {
         List<String> problems = new ArrayList<>();
         Files.createDirectories(cache);
         HttpClient http = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.ALWAYS)
                 .proxy(ProxySelector.getDefault()).connectTimeout(Duration.ofSeconds(30)).build();
-        for (String a : Credits.archives(pins)) {
+        for (String a : pinnedFiles(pins)) {
             String name = pins.getProperty(a + ".file"), sha = pins.getProperty(a + ".sha256"), url = pins.getProperty(a + ".url");
             Path file = cache.resolve(name);
             if (pinned(file, sha)) {
@@ -317,6 +352,14 @@ public final class Packaging {
                 problems.add("the runtime's java.base does not name \"" + want + "\" (" + key + "): it is not the runtime whose source is pinned.");
         }
         if (!Files.isRegularFile(runtime.resolve("NOTICE"))) problems.add("runtime/NOTICE, the runtime distribution's notice, is not there.");
+
+        // SIGN1: JavaFX linked into the runtime, its DLLs in runtime/bin/javafx, where its loader looks first; else it
+        // unpacks them from the jar into the player's .openjfx\cache at start-up, unsigned, and Smart App Control blocks them.
+        String modules = Files.isRegularFile(releaseFile) ? release(releaseFile).getOrDefault("MODULES", "") : "";
+        for (String m : JAVAFX_MODULES) if (!List.of(modules.split(" ")).contains(m))
+            problems.add("runtime/release's MODULES lacks " + m + ": jlink the pinned jmods, or JavaFX unpacks its DLLs into the player's folder.");
+        if (!Files.isRegularFile(runtime.resolve("bin").resolve("javafx").resolve("glass.dll")))
+            problems.add("runtime/bin/javafx/glass.dll is not there: JavaFX's DLLs are not inside the image.");
 
         // Its legal folder, whole, every reference inside it, under the GPL.
         List<String> legalProblems = new ArrayList<>();
@@ -402,6 +445,225 @@ public final class Packaging {
             }
         }
         return out;
+    }
+
+    /* ===== SIGN1 (Jerus, 2026-12-16): JavaFX inside the image, and every exe and dll signed =====
+     * Smart App Control blocked the demo on a Windows 11 PC (0x11C7): it blocks exe and dll files that
+     * carry no signature it trusts. The launcher was the image's one unsigned file, and JavaFX unpacked
+     * its own DLLs, unsigned, into the player's .openjfx\cache at every start-up. Now its jmods are
+     * linked into the runtime, the build signs what is unsigned through Azure Artifact Signing once its
+     * settings exist, and the check after it names every file still unsigned. */
+
+    /** Extracts the pinned jmods archive's .jmod files from the cache into the folder, flat, for jlink's --module-path; a missing or changed archive is a problem. */
+    public static List<String> jmods(Path cache, Path folder, Properties pins) throws IOException {
+        List<String> problems = new ArrayList<>();
+        if (!Credits.inputs(pins).contains("jmods")) return List.of("the pins name no jmods input.");
+        String name = pins.getProperty("jmods.file");
+        Path zip = cache.resolve(name);
+        if (!Files.isRegularFile(zip)) return List.of(name + " is not in " + cache + ": run Packaging fetch first.");
+        if (!pinned(zip, pins.getProperty("jmods.sha256"))) return List.of(name + " in " + cache + " differs from its pin.");
+        Files.createDirectories(folder);
+        int n = 0;
+        try (ZipFile z = new ZipFile(zip.toFile())) {
+            for (ZipEntry e : java.util.Collections.list(z.entries())) {
+                if (e.isDirectory() || !e.getName().endsWith(".jmod")) continue;
+                // The base name alone, so no entry writes outside the folder.
+                try (InputStream in = z.getInputStream(e)) {
+                    Files.copy(in, folder.resolve(e.getName().substring(e.getName().lastIndexOf('/') + 1)), StandardCopyOption.REPLACE_EXISTING);
+                }
+                n++;
+            }
+        }
+        if (n == 0) problems.add(name + " holds no jmod.");
+        else System.out.println("  " + n + " jmods from " + name + " in " + folder + ".");
+        return problems;
+    }
+
+    /**
+     * True when the file is a Windows executable or library whose PE header's certificate table (data
+     * directory 4) holds a PKCS #7 Authenticode signature, WIN_CERT_TYPE_PKCS_SIGNED_DATA; false for any
+     * other file, a table that is empty or runs past the file's end. Whether the signature is still
+     * good is signtool's and Windows' to say; nothing here edits a file after it is signed.
+     */
+    public static boolean signed(Path file) throws IOException {
+        try (FileChannel ch = FileChannel.open(file)) {
+            long size = ch.size();
+            ByteBuffer dos = read(ch, 0, 64, size);
+            if (dos == null || dos.getShort(0) != 0x5A4D) return false;                     // "MZ"
+            long pe = Integer.toUnsignedLong(dos.getInt(0x3C));
+            ByteBuffer coff = read(ch, pe, 24, size);
+            if (coff == null || coff.getInt(0) != 0x00004550) return false;                 // "PE\0\0"
+            int optional = Short.toUnsignedInt(coff.getShort(20));
+            ByteBuffer opt = read(ch, pe + 24, optional, size);
+            if (opt == null || optional < 2) return false;
+            int magic = Short.toUnsignedInt(opt.getShort(0));
+            int dirs = magic == 0x20B ? 112 : magic == 0x10B ? 96 : -1;                    // PE32+ or PE32
+            if (dirs < 0 || dirs + 5 * 8 > optional || opt.getInt(dirs - 4) <= 4) return false;
+            long at = Integer.toUnsignedLong(opt.getInt(dirs + 32)), length = Integer.toUnsignedLong(opt.getInt(dirs + 36));
+            if (at == 0 || length < 8 || at + length > size) return false;
+            ByteBuffer cert = read(ch, at, 8, size);
+            long certLength = Integer.toUnsignedLong(cert.getInt(0));
+            return certLength >= 8 && certLength <= length && cert.getShort(6) == 0x0002;
+        }
+    }
+
+    private static ByteBuffer read(FileChannel ch, long at, int n, long size) throws IOException {
+        if (at < 0 || at + n > size) return null;
+        ByteBuffer b = ByteBuffer.allocate(n).order(ByteOrder.LITTLE_ENDIAN);
+        while (b.hasRemaining()) if (ch.read(b, at + b.position()) < 0) return null;
+        return b;
+    }
+
+    /** Every exe and dll under the image with no signature, as paths under it with '/', in order. */
+    public static List<String> unsignedFiles(Path image) throws IOException {
+        List<String> out = new ArrayList<>();
+        try (Stream<Path> s = Files.walk(image)) {
+            for (Path p : s.filter(Files::isRegularFile).filter(Packaging::executable).sorted().toList())
+                if (!signed(p)) out.add(image.relativize(p).toString().replace('\\', '/'));
+        }
+        return out;
+    }
+
+    private static boolean executable(Path p) {
+        String n = p.getFileName().toString().toLowerCase(java.util.Locale.ROOT);
+        return n.endsWith(".exe") || n.endsWith(".dll");
+    }
+
+    /**
+     * The signing settings: one "key=value" line each for SIGNING_KEYS, read as written, so a Windows
+     * path needs no escaping; "#" opens a comment line. Null when the file is not there, which is a
+     * build before Jerus's Artifact Signing account exists. A file that is there but lacks a key, names
+     * a file that is not there or a timestamp that is not an http address adds a problem: once the file
+     * exists, signing is configured, and a build that cannot sign stops. So does a dlib that is not a
+     * DLL for signtool's own machine, or metadata without its three fields: signtool, its dlib not
+     * loaded, falls back to the Windows certificate store, and with one code-signing certificate there
+     * would sign the game with it (SIGN1, a real signtool and a text file for a dlib: it went to the store).
+     */
+    public static Map<String, String> signing(Path settings, List<String> problems) throws IOException {
+        if (!Files.isRegularFile(settings)) return null;
+        Map<String, String> out = new LinkedHashMap<>();
+        for (String line : Files.readAllLines(settings, StandardCharsets.UTF_8)) {
+            String t = line.strip();
+            int eq = t.indexOf('=');
+            if (t.isEmpty() || t.startsWith("#") || eq <= 0) continue;
+            String value = t.substring(eq + 1).strip();
+            if (value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"")) value = value.substring(1, value.length() - 1);
+            out.put(t.substring(0, eq).strip(), value);
+        }
+        for (String key : SIGNING_KEYS) {
+            String v = out.get(key);
+            if (v == null || v.isBlank()) problems.add(settings + " gives no " + key + ".");
+            else if (!key.equals("timestamp") && !isFile(v)) problems.add(settings + "'s " + key + ", " + v + ", is not there.");
+            else if (key.equals("timestamp") && !v.matches("https?://\\S+")) problems.add(settings + "'s timestamp, " + v + ", is not an http address.");
+        }
+        if (problems.isEmpty()) {
+            int[] tool = peHeader(Path.of(out.get("signtool"))), dlib = peHeader(Path.of(out.get("dlib")));
+            if (tool == null) problems.add(settings + "'s signtool, " + out.get("signtool") + ", is not a Windows program.");
+            else if (dlib == null || (dlib[1] & 0x2000) == 0 || dlib[0] != tool[0])
+                problems.add(settings + "'s dlib, " + out.get("dlib") + ", is not a DLL for signtool's machine: take the x64 dlib with the x64 signtool.");
+            String metadata = Files.readString(Path.of(out.get("metadata")), StandardCharsets.UTF_8);
+            for (String field : METADATA_FIELDS)
+                if (!Pattern.compile("\"" + field + "\"\\s*:\\s*\"[^\"]+\"").matcher(metadata).find())
+                    problems.add(settings + "'s metadata, " + out.get("metadata") + ", gives no \"" + field + "\".");
+        }
+        return out;
+    }
+
+    /** The fields Artifact Signing's metadata json must give; CorrelationId and ExcludeCredentials are its own business. */
+    public static final List<String> METADATA_FIELDS = List.of("Endpoint", "CodeSigningAccountName", "CertificateProfileName");
+
+    /** A PE file's COFF machine and characteristics, or null when the file is not one. */
+    public static int[] peHeader(Path file) throws IOException {
+        try (FileChannel ch = FileChannel.open(file)) {
+            long size = ch.size();
+            ByteBuffer dos = read(ch, 0, 64, size);
+            if (dos == null || dos.getShort(0) != 0x5A4D) return null;
+            ByteBuffer coff = read(ch, Integer.toUnsignedLong(dos.getInt(0x3C)), 24, size);
+            if (coff == null || coff.getInt(0) != 0x00004550) return null;
+            return new int[] {Short.toUnsignedInt(coff.getShort(4)), Short.toUnsignedInt(coff.getShort(22))};
+        }
+    }
+
+    /** True when the text names a file that is there; a text that is no path at all (a control character) is not. */
+    private static boolean isFile(String path) {
+        try {
+            return Files.isRegularFile(Path.of(path));
+        } catch (java.nio.file.InvalidPathException e) {
+            return false;
+        }
+    }
+
+    /**
+     * The signtool command that signs these files through Artifact Signing, SHA-256 with an RFC 3161
+     * timestamp: the switches of Microsoft's page, learn.microsoft.com/azure/artifact-signing/how-to-signing-integrations
+     * (read 2026-12-16), /debug among them, so a refused signing says why in the build's output.
+     */
+    public static List<String> signCommand(Map<String, String> s, List<String> files) {
+        List<String> cmd = new ArrayList<>(List.of(s.get("signtool"), "sign", "/v", "/debug", "/fd", "SHA256", "/tr", s.get("timestamp"), "/td", "SHA256",
+                "/dlib", s.get("dlib"), "/dmdf", s.get("metadata")));
+        cmd.addAll(files);
+        return cmd;
+    }
+
+    /**
+     * Signs every unsigned exe and dll in the image, SIGN_BATCH to a signtool call; a file that carries
+     * a signature (Temurin's, Microsoft's) keeps it, untouched. Without settings it prints SIGNING_SKIPPED
+     * and returns 0, so the build goes on unsigned. 1 when the settings are faulty or signtool fails.
+     */
+    public static int sign(Path settings, Path image, Function<List<String>, Integer> signtool, PrintStream out) throws IOException {
+        List<String> problems = new ArrayList<>();
+        Map<String, String> s = signing(settings, problems);
+        if (s == null) {
+            out.println(SIGNING_SKIPPED + " in " + settings);
+            return 0;
+        }
+        for (String p : problems) out.println("  " + p);
+        if (!problems.isEmpty()) {
+            out.println("Packaging sign: the settings cannot sign, so no build.");
+            return 1;
+        }
+        List<String> files = unsignedFiles(image);
+        out.println("  signing " + files.size() + " unsigned exe and dll file" + (files.size() == 1 ? "" : "s") + " through Artifact Signing...");
+        for (int i = 0; i < files.size(); i += SIGN_BATCH) {
+            List<String> batch = files.subList(i, Math.min(files.size(), i + SIGN_BATCH)).stream().map(f -> image.resolve(f).toString()).toList();
+            int exit = signtool.apply(signCommand(s, batch));
+            if (exit != 0) {
+                out.println("Packaging sign: signtool failed (exit " + exit + ") on " + batch.size() + " files from " + files.get(i) + ", so no build.");
+                return 1;
+            }
+        }
+        out.println("Packaging sign: " + files.size() + " signed.");
+        return 0;
+    }
+
+    /** Runs a command with its output on the console, and returns its exit code. */
+    static int run(List<String> command) {
+        try {
+            return new ProcessBuilder(command).inheritIO().start().waitFor();
+        } catch (IOException e) {
+            System.out.println("  " + command.get(0) + " could not be started: " + e.getMessage());
+            return -1;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return -1;
+        }
+    }
+
+    /**
+     * The check after the signing step: names every exe and dll in the image without a signature, and
+     * their count; 1, the image not fit, only when the settings file exists (signing is configured)
+     * and a file is left unsigned. Without it the list is the build's report, and the build goes on.
+     */
+    public static int unsigned(Path settings, Path image, PrintStream out) throws IOException {
+        List<String> files = unsignedFiles(image);
+        long all;
+        try (Stream<Path> s = Files.walk(image)) { all = s.filter(Files::isRegularFile).filter(Packaging::executable).count(); }
+        for (String f : files) out.println("  unsigned: " + f);
+        boolean configured = Files.isRegularFile(settings);
+        if (files.isEmpty()) out.println("Packaging unsigned: all " + all + " exe and dll files are signed.");
+        else out.println("Packaging unsigned: " + files.size() + " of " + all + " exe and dll files carry no signature; "
+                + (configured ? "signing is configured, so the image is not fit." : "signing is not configured, so the build goes on."));
+        return configured && !files.isEmpty() ? 1 : 0;
     }
 
     /* ----- the probes ----- */

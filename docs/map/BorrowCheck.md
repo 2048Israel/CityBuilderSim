@@ -1,6 +1,6 @@
-# BorrowCheck.java - 629 lines · 28 methods · 6 constants · harnesses
+# BorrowCheck.java - 843 lines · 34 methods · 6 constants · harnesses
 
-`ham/citybuildersim/BorrowCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BorrowCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The model behind the borrow screen (Borrowing): what it offers, what it quotes, what it says the quote does to the city, and the one
 > door that books it.
@@ -26,76 +26,83 @@
 >      and the ask is fitted to what the market has.
 >   7. Debt to GDP is the debt over a year's output, a young city's scaled to a year, and the rate and the rating at today's debt are today's.
 >   8. The months after close in the money audit, to its tolerance, with everything above on the books.
+>   9. A month with a rollover publishes its closing market. Reading it in either order leaves it as posted, and a sale publishes its proceeds.
 
-**Uses:** [Borrowing](Borrowing.md) (192), [Game](Game.md) (25), [Auction](Auction.md) (23), [DebtQuote](DebtQuote.md) (23), [NationalAccounts](NationalAccounts.md) (4), [DebtMoneysCheck](DebtMoneysCheck.md) (3), [DebtManager](DebtManager.md) (3), [FloatLinkCheck](FloatLinkCheck.md) (2), [MoneyAudit](MoneyAudit.md) (2), [BondMarket](BondMarket.md) (2), [Debt](Debt.md) (2), [Rollover](Rollover.md) (1), [CallTree](CallTree.md) (1), [WorldMoneys](WorldMoneys.md) (1), [Founding](Founding.md) (1)
+**Uses:** [Borrowing](Borrowing.md) (214), [Game](Game.md) (32), [DebtQuote](DebtQuote.md) (28), [Auction](Auction.md) (24), [DebtManager](DebtManager.md) (7), [TaxPolicy](TaxPolicy.md) (6), [Debt](Debt.md) (5), [EconomyManager](EconomyManager.md) (5), [NationalAccounts](NationalAccounts.md) (4), [DebtMoneysCheck](DebtMoneysCheck.md) (3), [Rollover](Rollover.md) (3), [ShortTermTBill](ShortTermTBill.md) (3), [BuildAdvice](BuildAdvice.md) (3), [FloatLinkCheck](FloatLinkCheck.md) (2), [MoneyAudit](MoneyAudit.md) (2), [BondMarket](BondMarket.md) (2), [BookDesk](BookDesk.md) (2), [WageBand](WageBand.md) (2), [CallTree](CallTree.md) (1), [WorldMoneys](WorldMoneys.md) (1), [Founding](Founding.md) (1), [PriceIndex](PriceIndex.md) (1), [DecisionLog](DecisionLog.md) (1), [GameFiles](GameFiles.md) (1)
 
-**Used by (5):** [BorrowScreenCheck](BorrowScreenCheck.md), [ConsoleBench](ConsoleBench.md), [FundingPageCheck](FundingPageCheck.md), [GapFundingCheck](GapFundingCheck.md), [SoundCheck](SoundCheck.md)
+**Used by (7):** [BorrowScreenCheck](BorrowScreenCheck.md), [CalendarCheck](CalendarCheck.md), [ConsoleBench](ConsoleBench.md), [FundingPageCheck](FundingPageCheck.md), [GapFundingCheck](GapFundingCheck.md), [MoneyReformCheck](MoneyReformCheck.md), [SoundCheck](SoundCheck.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 273 | · 1. every option's quote |
-| 340 | · 2. every option issued |
-| 359 | · 3. the treasury overdrawn, the central bank on the books |
-| 424 | · 4. the quote under a month that turns |
-| 483 | · 5. the presets |
-| 519 | · 6. what is not on offer |
-| 567 | · 7. debt to GDP |
-| 585 | · 8. the months after |
+| 275 | · 1. every option's quote |
+| 342 | · 2. every option issued |
+| 361 | · 3. the treasury overdrawn, the central bank on the books |
+| 426 | · 4. the quote under a month that turns |
+| 485 | · 5. the presets |
+| 521 | · 6. what is not on offer |
+| 569 | · 7. debt to GDP |
+| 587 | · 8. the months after |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 45 | `BorrowCheck.CENT` | `1e-5` | The model's unit is a thousand, so a cent is a hundred-thousandth of it. |
-| 48 | `BorrowCheck.EXPORTS` | `500_000` | The month's exports (thousands) the window abroad is judged on here: the town sells nothing abroad and the window would shut. |
-| 51 | `BorrowCheck.SPARE` | `5_000_000` | What the households could put into paper and the bank has room for, handed so a sale fills: many times everything sold here. |
-| 54 | `BorrowCheck.NAMED_YIELD` | `.60` | The highest yield named where one is: far over any fair here. |
-| 57 | `BorrowCheck.BIG` | `2_000` | How many times a plain ask the large one is: enough to move the town's rating. |
-| 60 | `BorrowCheck.DEAR_FUNDS` | `.05` | How far over the dial the bank's money is made to cost where the floor is read, a fraction a year. |
+| 47 | `BorrowCheck.CENT` | `1e-5` | The model's unit is a thousand, so a cent is a hundred-thousandth of it. |
+| 50 | `BorrowCheck.EXPORTS` | `500_000` | The month's exports (thousands) the window abroad is judged on here: the town sells nothing abroad and the window would shut. |
+| 53 | `BorrowCheck.SPARE` | `5_000_000` | What the households could put into paper and the bank has room for, handed so a sale fills: many times everything sold here. |
+| 56 | `BorrowCheck.NAMED_YIELD` | `.60` | The highest yield named where one is: far over any fair here. |
+| 59 | `BorrowCheck.BIG` | `2_000` | How many times a plain ask the large one is: enough to move the town's rating. |
+| 62 | `BorrowCheck.DEAR_FUNDS` | `.05` | How far over the dial the bank's money is made to cost where the floor is read, a fraction a year. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 39 | `static int fails` |  |
-| 40 | `static int asserted` |  |
-| 41 | `static PrintStream out` |  |
-| 42 | `static PrintStream quiet` |  |
+| 41 | `static int fails` |  |
+| 42 | `static int asserted` |  |
+| 43 | `static PrintStream out` |  |
+| 44 | `static PrintStream quiet` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 37 | 593 | **type** `public final class BorrowCheck` | The model behind the borrow screen (Borrowing): what it offers, what it quotes, what it says the quote does to the city, and the one door that books it. |
-| 62 | 5 | `static void check(String label, boolean ok)` |  |
-| 69 | 6 | `static void cent(String label, double actual, double expected)` | Equal to the cent, the figures printed where they are not. |
-| 77 | 6 | `static void bit(String label, double actual, double expected)` | Equal to the last bit. |
-| 84 | 5 | `static void quietly(Runnable work)` |  |
-| 91 | 3 | `static void open(Game g)` | The window abroad open, as a city that exports has it. |
-| 96 | 4 | `static void rich(Game g)` | The bidders handed what fills a sale, between months: the households' spare and the bank's room. |
-| 101 | 5 | `static void press(Game g)` |  |
-| 107 | 4 | `static boolean closes(Game g)` |  |
-| 113 | 7 | `static Game town(String label)` | A trading town three months old with the world's moneys on, the rollover off so nothing but the player borrows. |
-| 122 | 4 | `static Borrowing.Ask home(Game g, String kind, int term, Auction.Cap cap, boolean callable)` | An ask at home: the smallest issue, many times over, so a sale of any kind raises money past its fee. |
-| 127 | 4 | `static Borrowing.Ask abroad(Game g, String kind, String money, int term, boolean hold)` |  |
-| 133 | 11 | `static DebtQuote games(Game g, Borrowing.Ask a)` | Game's own quote for these terms, asked for through its own doors. |
-| 146 | 10 | `static List<Borrowing.Ask> atHome(Game g, Auction.Cap cap)` | Every option the old page offered, at one cap: five kinds at home at each term, the bonds that may be called called too. |
-| 158 | 7 | `static List<Borrowing.Ask> overseas(Game g, boolean hold)` | ...and abroad: the bills and the bonds in each of the eight moneys, at each term. |
-| 166 | 4 | `static String name(Borrowing.Ask a)` |  |
-| 172 | 1 | **type** `record Moved(double cash, double face, double coupon, double debt)` | What an issue did, read off the books either side of it. |
-| 175 | 34 | `static String sale(Game g, Borrowing.Ask a)` | One sale through the one door, every figure the screens show held to the books after it. |
-| 210 | 3 | `static void is(Consumer<String> bad, String what, double actual, double expected)` |  |
-| 214 | 5 | `static Borrowing.Booked booked(Game g, Borrowing.Ask a, DebtQuote q)` |  |
-| 221 | 8 | `static double par(double rate, double years)` | What a point of rate is worth of a par bond's price at this rate over these years: the annuity, year by year. |
-| 231 | 6 | `static boolean stands(Borrowing.Ask a, DebtQuote now, DebtQuote shown)` | Today's quote against the one shown, worked out here: the same paper and no figure worse for the city by more than the tolerance of rate. |
-| 239 | 4 | `static DebtQuote shown(DebtQuote q, double rate, double cash, double face, double month)` | Today's quote as it would have been shown with its rate, its cash and face scaled, and its month moved. |
-| 245 | 8 | `static void pressed(Game g, Borrowing.Ask a, String label, boolean books, java.util.function.UnaryOperator<DebtQuote> shown)` | A press on a quote shown, made from today's: today's is booked, or nothing moves. |
-| 255 | 9 | `static void allSell(String label, Game g, List<Borrowing.Ask> asks)` | Every one of these sold, the ones that went wrong named. |
-| 265 | 334 | `public static void main(String[] args)` |  |
-| 600 | 3 | `static boolean why(Borrowing.Choice c)` |  |
-| 605 | 3 | `static double ledgerFace(Game g, String money)` | What is owed in a money, in its own units. |
-| 609 | 4 | `static Borrowing.Preset preset(Game g, Borrowing.Ask a, String key)` |  |
-| 615 | 14 | `static void presets(Game g, Borrowing.Ask a)` | Each preset against the getter it is, in the ask's money. |
+| 39 | 805 | **type** `public final class BorrowCheck` | The model behind the borrow screen (Borrowing): what it offers, what it quotes, what it says the quote does to the city, and the one door that books it. |
+| 64 | 5 | `static void check(String label, boolean ok)` |  |
+| 71 | 6 | `static void cent(String label, double actual, double expected)` | Equal to the cent, the figures printed where they are not. |
+| 79 | 6 | `static void bit(String label, double actual, double expected)` | Equal to the last bit. |
+| 86 | 5 | `static void quietly(Runnable work)` |  |
+| 93 | 3 | `static void open(Game g)` | The window abroad open, as a city that exports has it. |
+| 98 | 4 | `static void rich(Game g)` | The bidders handed what fills a sale, between months: the households' spare and the bank's room. |
+| 103 | 5 | `static void press(Game g)` |  |
+| 109 | 4 | `static boolean closes(Game g)` |  |
+| 115 | 7 | `static Game town(String label)` | A trading town three months old with the world's moneys on, the rollover off so nothing but the player borrows. |
+| 124 | 4 | `static Borrowing.Ask home(Game g, String kind, int term, Auction.Cap cap, boolean callable)` | An ask at home: the smallest issue, many times over, so a sale of any kind raises money past its fee. |
+| 129 | 4 | `static Borrowing.Ask abroad(Game g, String kind, String money, int term, boolean hold)` |  |
+| 135 | 11 | `static DebtQuote games(Game g, Borrowing.Ask a)` | Game's own quote for these terms, asked for through its own doors. |
+| 148 | 10 | `static List<Borrowing.Ask> atHome(Game g, Auction.Cap cap)` | Every option the old page offered, at one cap: five kinds at home at each term, the bonds that may be called called too. |
+| 160 | 7 | `static List<Borrowing.Ask> overseas(Game g, boolean hold)` | ...and abroad: the bills and the bonds in each of the eight moneys, at each term. |
+| 168 | 4 | `static String name(Borrowing.Ask a)` |  |
+| 174 | 1 | **type** `record Moved(double cash, double face, double coupon, double debt)` | What an issue did, read off the books either side of it. |
+| 177 | 34 | `static String sale(Game g, Borrowing.Ask a)` | One sale through the one door, every figure the screens show held to the books after it. |
+| 212 | 3 | `static void is(Consumer<String> bad, String what, double actual, double expected)` |  |
+| 216 | 5 | `static Borrowing.Booked booked(Game g, Borrowing.Ask a, DebtQuote q)` |  |
+| 223 | 8 | `static double par(double rate, double years)` | What a point of rate is worth of a par bond's price at this rate over these years: the annuity, year by year. |
+| 233 | 6 | `static boolean stands(Borrowing.Ask a, DebtQuote now, DebtQuote shown)` | Today's quote against the one shown, worked out here: the same paper and no figure worse for the city by more than the tolerance of rate. |
+| 241 | 4 | `static DebtQuote shown(DebtQuote q, double rate, double cash, double face, double month)` | Today's quote as it would have been shown with its rate, its cash and face scaled, and its month moved. |
+| 247 | 8 | `static void pressed(Game g, Borrowing.Ask a, String label, boolean books, java.util.function.UnaryOperator<DebtQuote> shown)` | A press on a quote shown, made from today's: today's is booked, or nothing moves. |
+| 257 | 9 | `static void allSell(String label, Game g, List<Borrowing.Ask> asks)` | Every one of these sold, the ones that went wrong named. |
+| 267 | 336 | `public static void main(String[] args)` |  |
+| 604 | 3 | `static boolean why(Borrowing.Choice c)` |  |
+| 609 | 5 | `static double[] liveMarket(Game g)` | The five closing figures in marketToSave() order, read live without repricing. |
+| 615 | 85 | `static void closingMarket(Game g, Auction.Cap fill)` |  |
+| 701 | 65 | `static void payrollMarket(Game g, Borrowing.Ask ask)` |  |
+| 768 | 34 | `static void savedPayrollMarket(Game g, Borrowing.Ask ask)` | Reuse the staffed town from the closing-market checks, founded on GameFiles.scratch. |
+| 803 | 8 | `static void payrollChange(Game g, String dial, Runnable move)` |  |
+| 812 | 5 | `static void leavesPostedMarket(DebtManager ledger, double[] sentinel, String label, Runnable read)` |  |
+| 819 | 3 | `static double ledgerFace(Game g, String money)` | What is owed in a money, in its own units. |
+| 823 | 4 | `static Borrowing.Preset preset(Game g, Borrowing.Ask a, String key)` |  |
+| 829 | 14 | `static void presets(Game g, Borrowing.Ask a)` | Each preset against the getter it is, in the ask's money. |
 

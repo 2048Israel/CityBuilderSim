@@ -101,14 +101,14 @@ public final class PromisesFlow {
     private final Sankey sankey;
 
     private PromisesFlow(List<Source> sources, List<Promise> promises, List<Band> bands, List<Zero> zeros, double pastCost,
-                         double waived) {
+                         double waived, double moneyUnit) {
         this.sources = List.copyOf(sources);
         this.promises = List.copyOf(promises);
         this.bands = List.copyOf(bands);
         this.zeros = List.copyOf(zeros);
         this.pastCost = pastCost;
         this.waived = waived;
-        this.sankey = build(this.sources, this.promises, this.bands);
+        this.sankey = build(this.sources, this.promises, this.bands, moneyUnit);
     }
 
     /**
@@ -216,12 +216,12 @@ public final class PromisesFlow {
         List<Source> origins = List.of(
                 new Source(TREASURY, "The treasury", fromTreasury,
                         "general revenue" + (total > 0 ? ", " + f.pct(fromTreasury / total) : ""), TREASURY_DOOR, "MONEY_DARK", Sankey.Icon.GOVERNMENT),
-                new Source(FEES, "Care's fees", fromFees, "treatments, funerals", HEALTH_DOOR, "MONEY_LIGHT", Sankey.Icon.COIN),
+                new Source(FEES, "Health fees", fromFees, "treatments, funerals", HEALTH_DOOR, "MONEY_LIGHT", Sankey.Icon.COIN),
                 new Source(TUITION, "Tuition", tuitionBand, "what households paid", SCHOOLS_DOOR, "MONEY_LIGHT", Sankey.Icon.HOUSEHOLDS),
                 new Source(PREMIUMS, "The premiums", fromPremiums, rates, PENSIONS_DOOR, "MONEY", Sankey.Icon.COIN));
 
         return new PromisesFlow(origins, six, bands, zeros(origins, six, policy, protectedSectors, rates, pastPremiums, pastFees, pastTuition),
-                pastPremiums + pastFees + pastTuition, nz(schools.getSubsidy()));
+                pastPremiums + pastFees + pastTuition, nz(schools.getSubsidy()), g.getDenomination().getUnit());
     }
 
     /** The sources and promises at $0, each named with why and the page that sets it. */
@@ -238,7 +238,7 @@ public final class PromisesFlow {
                 default -> 0;
             };
             // A source that raised something and paid nothing raised it past what its promise cost: said, not hidden.
-            String why = over > 0 ? "raised " + f.sum(over) + " past what its promises cost: the treasury's revenue" : switch (s.key()) {
+            String why = over > 0 ? "Excess revenue to the treasury " + f.sum(over) : switch (s.key()) {
                 case TREASURY -> "nothing from general revenue";
                 case FEES -> "no fees paid at the clinics";
                 case TUITION -> "no tuition paid";
@@ -249,7 +249,7 @@ public final class PromisesFlow {
         for (Promise p : six) {
             if (p.amount() > 0) continue;
             String why = switch (p.key()) {
-                case SENIORS -> "no pension paid";
+                case SENIORS -> "no pension due at current rates";
                 case OUT_OF_WORK -> "nobody drew EI";
                 case HUNGRY -> policy.getFoodAssistance() > 0 ? "no household held a voucher" : "no food assistance";
                 case SICK -> "the service cost nothing";
@@ -262,8 +262,8 @@ public final class PromisesFlow {
     }
 
     /** The Sankey: a node for each source and promise above $0, a band for each band above $0, in the largest-first order. */
-    private static Sankey build(List<Source> sources, List<Promise> promises, List<Band> bands) {
-        Sankey.Builder b = Sankey.builder(Sankey.Unit.MONEY).style(Sankey.Style.PANEL.withHeads(HEADS));
+    private static Sankey build(List<Source> sources, List<Promise> promises, List<Band> bands, double moneyUnit) {
+        Sankey.Builder b = Sankey.money(moneyUnit).style(Sankey.Style.PANEL.withHeads(HEADS));
         for (Source s : sources) if (s.amount() > 0) b.node(s.key(), s.label(), 0, s.tone(), s.icon(), s.door(), false, s.words());
         for (Promise p : promises) if (p.amount() > 0) b.node(p.key(), p.label(), 1, p.tone(), p.icon(), p.door(), false, p.whom());
         for (Band band : bands) b.flow(band.from(), band.to(), band.amount());

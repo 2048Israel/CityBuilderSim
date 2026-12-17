@@ -95,6 +95,16 @@ public class HistorySave {
        ------------------------------------------------------------------ */
     private List<Integer> month = new ArrayList<>();
 
+    /** The city/history write this snapshot belongs to (SAVE1); absent in legacy files. */
+    private String savePairToken;
+    /** The founded city whose observations these are; absent in legacy files. */
+    private String cityId;
+    private String timelineId;
+    private Map<String, Integer> timelineAncestors;
+
+    /** A restored history whose ownership or ordering failed validation; catching up cannot repair it. */
+    private transient boolean untrusted;
+
     /**
      * How many months each folded year holds, oldest first (0.7.55): the
      * first foldedMonths.size() entries of the axis, and of every series
@@ -777,28 +787,45 @@ public class HistorySave {
     public void recordMonth(Game game) {
 
         settle();
+        if (untrusted) return;
+        int incoming = game.getMonth();
+        if (month == null || (!month.isEmpty() && month.get(month.size() - 1) == null)) {
+            untrusted = true;
+            return;
+        }
+        if (!month.isEmpty()) {
+            int last = month.get(month.size() - 1);
+            if (last > incoming) return;
+            if (last == incoming) {
+                // Refresh this month's figures without duplicating its axis point or dropping finished partner years.
+                List<PartnerTrade.Table> years = tradeByPartner;
+                restoreFrom(cutAt(incoming - 1));
+                tradeByPartner = years;
+            }
+        }
+        unit = game.getDenomination().getUnit();
         EconomyManager economy = game.getEconomyManager();
         NationalAccounts accounts = economy.getNationalAccounts();
         PopulationManager people = game.getPopulationManager();
 
         month.add(game.getMonth());
 
-        cash.add(round2(game.getCash()));
-        gdp.add(round2(economy.getMonthGdp()));
+        cash.add(money2(game.getCash()));
+        gdp.add(money2(economy.getMonthGdp()));
         // ...and the four parts it is the sum of (0.7.6), off the same accounts.
-        consumption.add(round2(accounts.getConsumption()));
-        investment.add(round2(accounts.getInvestment()));
-        government.add(round2(accounts.getGovernment()));
-        netExports.add(round2(accounts.getNetExports()));
-        debt.add(round2(game.getDebtManager().getAllPrincipal()));
+        consumption.add(money2(accounts.getConsumption()));
+        investment.add(money2(accounts.getInvestment()));
+        government.add(money2(accounts.getGovernment()));
+        netExports.add(money2(accounts.getNetExports()));
+        debt.add(money2(game.getDebtManager().getAllPrincipal()));
         // Four decimals: a rate is a fraction and rounding it to cents would
         // record every rate under 0.5% as zero.
         interestRate.add(Math.round(game.getDebtManager().getRate() * 10000.0) / 10000.0);
-        revenue.add(round2(accounts.getTotalRevenue()));
-        surplus.add(round2(accounts.getBalance()));
-        retiredGain.add(round2(accounts.getRetiredGain()));
-        debtExchange.add(round2(accounts.getDebtExchangeGain()));
-        cityCapital.add(round2(accounts.getCapitalSpending()));
+        revenue.add(money2(accounts.getTotalRevenue()));
+        surplus.add(money2(accounts.getBalance()));
+        retiredGain.add(money2(accounts.getRetiredGain()));
+        debtExchange.add(money2(accounts.getDebtExchangeGain()));
+        cityCapital.add(money2(accounts.getCapitalSpending()));
 
         jobs.add(people.getTotalJobs());
         workforce.add(people.getWorkforce());
@@ -811,12 +838,12 @@ public class HistorySave {
         deaths.add(Math.round(pyramid.getLastDeaths()));
         arrivals.add(Math.round(flows.getLastArrivals()));
         departures.add(Math.round(flows.getLastDepartures()));
-        totalWage.add(round2(people.getTotalWage()));
+        totalWage.add(money2(people.getTotalWage()));
 
         LabourMarket labour = game.getLabourMarket();
         // The prices a household pays or is paid are recorded to six significant figures (EP1): fixed places (cents of thousands, four places, six)
         // kept three digits of a wage and one of a rent once the opening prices were 1900's, a thirty-eighth of today's.
-        minimumWage.add(roundSig(labour.getMinimumWage()));
+        minimumWage.add(moneySig(labour.getMinimumWage()));
         unskilledPremium.add(round4(labour.premium(JobType.NO_DIPLOMA)));
 
         double[] mix = people.getBandShare();
@@ -824,7 +851,7 @@ public class HistorySave {
 
         Education schools = game.getEducation();
         schoolCoverage.add(round4(schools.basicCoverage()));
-        schoolBill.add(round2(schools.getNetCost()));
+        schoolBill.add(money2(schools.getNetCost()));
 
         energyRatio.add(round4(game.getEnergyRatio()));
         recordPower(game);
@@ -835,32 +862,32 @@ public class HistorySave {
         outbreak.add(round4(game.getHealth().getOutbreakSeverity()));
 
         landPrice.add(roundSig(game.getLandManager().getGroundUsdPerSqFt()));
-        foodPrice.add(roundSig(game.getSectors().retail().getFoodPrice()));
-        materialsPrice.add(roundSig(game.getBuildingManager().getConstructionMaterialPrice()));
-        orePrice.add(roundSig(game.getMarkets().get(Good.IRON).exportPrice()));
+        foodPrice.add(moneySig(game.getSectors().retail().getFoodPrice()));
+        materialsPrice.add(moneySig(game.getBuildingManager().getConstructionMaterialPrice()));
+        orePrice.add(moneySig(game.getMarkets().get(Good.IRON).exportPrice()));
 
         /* ------------------------- the edge ------------------------- */
         ForeignAccounts abroad = game.getForeignAccounts();
-        fxRate.add(round4(abroad.getRate()));
-        fxParity.add(round4(abroad.getParity()));
-        fxFair.add(round4(abroad.getFairLevel()));
+        fxRate.add(money4(abroad.getRate()));
+        fxParity.add(money4(abroad.getParity()));
+        fxFair.add(money4(abroad.getFairLevel()));
         fxMarket.add(round4(abroad.deviationFromFair()));
-        fxShadow.add(round4(abroad.getShadowRate()));
+        fxShadow.add(money4(abroad.getShadowRate()));
         fxCover.add(round2(Math.min(99, abroad.importCover())));
         reservesUsd.add(round2(abroad.getReservesUsd()));
         foreignDebtUsd.add(round2(abroad.getForeignDebtUsd()));
-        currentAccount.add(round2(abroad.currentAccount()));
-        exportsAbroad.add(round2(abroad.getExports()));
-        importsAbroad.add(round2(abroad.tradeImports()));
-        ipCharges.add(round2(LicenceFees.paid(game)));
-        ipAccrued.add(round2(LicenceFees.accrued(game)));
-        publicIpCharges.add(round2(game.getPublicIpPaid()));
-        publicIpAccrued.add(round2(game.getPublicIpPending()));
+        currentAccount.add(money2(abroad.currentAccount()));
+        exportsAbroad.add(money2(abroad.getExports()));
+        importsAbroad.add(money2(abroad.tradeImports()));
+        ipCharges.add(money2(LicenceFees.paid(game)));
+        ipAccrued.add(money2(LicenceFees.accrued(game)));
+        publicIpCharges.add(money2(game.getPublicIpPaid()));
+        publicIpAccrued.add(money2(game.getPublicIpPending()));
         // ...and the world's moneys, where the city has them (WN4): the seven majors against the US dollar, the cycle and the risk-off.
         WorldMoneys moneys = game.getWorldMoneys();
         if (moneys != null) {
             for (String code : WorldMoneys.EIGHT) {
-                if (!code.equals(Nations.DOLLAR)) worldMoney.computeIfAbsent(worldRateKey(code), k -> new ArrayList<>()).add(round4(moneys.rate(code)));
+                if (!code.equals(Nations.DOLLAR)) worldMoney.computeIfAbsent(worldRateKey(code), k -> new ArrayList<>()).add(rate4(moneys.rate(code)));
             }
             worldMoney.computeIfAbsent(WORLD_CYCLE, k -> new ArrayList<>()).add(round6(moneys.cycle()));
             worldMoney.computeIfAbsent(WORLD_RISK_OFF, k -> new ArrayList<>()).add(round6(moneys.riskOff()));
@@ -876,52 +903,52 @@ public class HistorySave {
         usPrices.add(game.getWorldEconomy().getPriceLevel());
         expectedInflation.add(round4(game.getExpectations().getExpectedInflation()));
         credibility.add(round4(game.getExpectations().getCredibility()));
-        businessDebt.add(round2(economy.getBusinessDebtManager().getTotalPrincipal()));
-        businessBonds.add(round2(game.getBondMarket().totalFace()));
+        businessDebt.add(money2(economy.getBusinessDebtManager().getTotalPrincipal()));
+        businessBonds.add(money2(game.getBondMarket().totalFace()));
 
         Bank lender = game.getBank();
-        bankDeposits.add(round2(lender.depositsGathered()));
-        bankLent.add(round2(lender.getBook()));
-        bankEquity.add(round2(lender.equity()));
-        bankWriteOffs.add(round2(lender.getWriteOffs()));
-        bankCapacity.add(round2(lender.capacity()));
+        bankDeposits.add(money2(lender.depositsGathered()));
+        bankLent.add(money2(lender.getBook()));
+        bankEquity.add(money2(lender.equity()));
+        bankWriteOffs.add(money2(lender.getWriteOffs()));
+        bankCapacity.add(money2(lender.capacity()));
         // CLAMPED AT TEN. strain() is Double.MAX_VALUE in a city with no bank,
         // which is correct and unplottable - it would flatten every other point
         // on the chart into the axis. Ten times capacity is already off any
         // scale a player cares about.
         bankStrain.add(round4(Math.min(10, lender.strain())));
-        bankProfit.add(round2(lender.getNetIncome()));
+        bankProfit.add(money2(lender.getNetIncome()));
         bankBranches.add(round2(lender.getBranches()));
-        householdSavings.add(round2(game.getHouseholds().getCumulativeSaving()));
-        capitalGainsTax.add(round2(game.getHouseholdBalance().getCapitalGainsTax()));
-        unclaimedReceipts.add(round2(game.getEstateCustody().cashReceived()));
-        custodyNoncash.add(round2(game.getEstateCustody().noncashReceived()));
-        custodyLoss.add(round2(game.getEstateCustody().assetLoss()));
-        custodyDebtGain.add(round2(game.getEstateCustody().debtGain()));
-        custodyPaperRetired.add(round2(game.getEstateCustody().paperConsolidated()));
-        custodyBook.add(round2(game.getEstateCustody().getLedger().acbHeld()));
-        custodyPaper.add(round2(game.getEstateCustody().pendingPaper()));
-        custodyPaperFinding.add(round2(game.getEstateCustody().paperFinding()));
+        householdSavings.add(money2(game.getHouseholds().getCumulativeSaving()));
+        capitalGainsTax.add(money2(game.getHouseholdBalance().getCapitalGainsTax()));
+        unclaimedReceipts.add(money2(game.getEstateCustody().cashReceived()));
+        custodyNoncash.add(money2(game.getEstateCustody().noncashReceived()));
+        custodyLoss.add(money2(game.getEstateCustody().assetLoss()));
+        custodyDebtGain.add(money2(game.getEstateCustody().debtGain()));
+        custodyPaperRetired.add(money2(game.getEstateCustody().paperConsolidated()));
+        custodyBook.add(money2(game.getEstateCustody().getLedger().acbHeld()));
+        custodyPaper.add(money2(game.getEstateCustody().pendingPaper()));
+        custodyPaperFinding.add(money2(game.getEstateCustody().paperFinding()));
         custodyUsd.add(round2(game.getEstateCustody().usd()));
         custodyCars.add(round2(game.getEstateCustody().cars()));
-        custodyLossCarry.add(round2(game.getEstateCustody().lossCarried()));
-        custodyCouponDue.add(round2(game.getEstateCustody().pendingCoupons()));
-        dividendTax.add(round2(game.getHouseholdBalance().getDividendTax()));
-        capitalTaxConsolidated.add(round2(game.getHouseholdBalance().getCapitalTaxConsolidated()));
-        capitalTaxWrittenOff.add(round2(game.getHouseholdBalance().getCapitalTaxWrittenOff()));
-        capitalTaxOutstanding.add(round2(game.getHouseholdBalance().getCapitalTaxOutstanding()));
-        capitalTaxAssessed.add(round2(game.getHouseholdBalance().getCapitalTaxAssessed()));
+        custodyLossCarry.add(money2(game.getEstateCustody().lossCarried()));
+        custodyCouponDue.add(money2(game.getEstateCustody().pendingCoupons()));
+        dividendTax.add(money2(game.getHouseholdBalance().getDividendTax()));
+        capitalTaxConsolidated.add(money2(game.getHouseholdBalance().getCapitalTaxConsolidated()));
+        capitalTaxWrittenOff.add(money2(game.getHouseholdBalance().getCapitalTaxWrittenOff()));
+        capitalTaxOutstanding.add(money2(game.getHouseholdBalance().getCapitalTaxOutstanding()));
+        capitalTaxAssessed.add(money2(game.getHouseholdBalance().getCapitalTaxAssessed()));
 
         double policy = game.getDebtManager().getPolicyRate();
         policyRate.add(round4(policy));
         bankPrime.add(round4(lender.prime(policy)));
         bankDepositRate.add(round4(lender.depositRate()));
-        bankFees.add(round2(lender.feeIncome()));
+        bankFees.add(money2(lender.feeIncome()));
         bankCapitalRatio.add(round4(lender.getWeightedBook() > 0 ? Math.min(10, lender.capitalRatio()) : 10));
         bankCapitalTarget.add(round4(lender.capitalTarget()));
-        bankAllowance.add(round2(lender.getAllowance()));
-        bankProvisions.add(round2(lender.provisions()));
-        bankDividends.add(round2(lender.getDividendsPaid()));
+        bankAllowance.add(money2(lender.getAllowance()));
+        bankProvisions.add(money2(lender.provisions()));
+        bankDividends.add(money2(lender.getDividendsPaid()));
         // Clamped at ten times, like the ratio: a month's income over a
         // sliver of equity is not a return anybody earns.
         bankReturnOnEquity.add(round4(Math.max(-10, Math.min(10, lender.returnOnEquity()))));
@@ -930,24 +957,24 @@ public class HistorySave {
         bankLeverageTarget.add(round4(lender.leverageTarget()));
 
         CentralBank cb = game.getCentralBank();
-        m0.add(round2(cb.m0()));
-        m2.add(round2(game.getM2()));
-        advancesToTreasury.add(round2(cb.getAdvancesToTreasury()));
-        reserves.add(round2(cb.getReserves()));
-        remittance.add(round2(cb.getRemitted()));
+        m0.add(money2(cb.m0()));
+        m2.add(money2(game.getM2()));
+        advancesToTreasury.add(money2(cb.getAdvancesToTreasury()));
+        reserves.add(money2(cb.getReserves()));
+        remittance.add(money2(cb.getRemitted()));
 
         /* ------------------------ the budget ------------------------ */
-        taxWage.add(round2(accounts.getTaxWage()));
-        taxProperty.add(round2(accounts.getPropertyTax()));
-        taxSales.add(round2(accounts.getTaxSales()));
-        taxBusiness.add(round2(accounts.getTaxBusiness()));
-        taxIndustrial.add(round2(accounts.getTaxIndustrial()));
-        contributions.add(round2(accounts.getContributions()));
-        pensionBill.add(round2(accounts.getPensions()));
-        healthBill.add(round2(game.getHealthcare().getNetCost()));
+        taxWage.add(money2(accounts.getTaxWage()));
+        taxProperty.add(money2(accounts.getPropertyTax()));
+        taxSales.add(money2(accounts.getTaxSales()));
+        taxBusiness.add(money2(accounts.getTaxBusiness()));
+        taxIndustrial.add(money2(accounts.getTaxIndustrial()));
+        contributions.add(money2(accounts.getContributions()));
+        pensionBill.add(money2(accounts.getPensions()));
+        healthBill.add(money2(game.getHealthcare().getNetCost()));
 
         /* ------------------------- housing ------------------------- */
-        rentPrice.add(roundSig(game.getSectors().realEstate().getRentPrice()));
+        rentPrice.add(moneySig(game.getSectors().realEstate().getRentPrice()));
         homes.add(game.getBuildingManager().getTotalHomes());
         // The alone out of work keep their door, so a layoff takes no household from the series (HF1).
         households.add(round2(game.getFamilies().countedHouseholds()));
@@ -969,14 +996,14 @@ public class HistorySave {
         unhoused.add(round2(noDoor));
         orphans.add(round2(families.getOrphansTotal()));
         evicted.add(round2(game.getHouseholdBalance().getEvicted()));
-        eiPaid.add(round2(accounts.getEiBenefits()));
-        eiPremiums.add(round2(accounts.getEiPremiums()));
-        healthPremiums.add(round2(accounts.getHealthPremiums()));
-        studentGrants.add(round2(accounts.getStudentGrants()));
-        foodAssistance.add(round2(game.getEconomyManager().getFoodAssistance()));
+        eiPaid.add(money2(accounts.getEiBenefits()));
+        eiPremiums.add(money2(accounts.getEiPremiums()));
+        healthPremiums.add(money2(accounts.getHealthPremiums()));
+        studentGrants.add(money2(accounts.getStudentGrants()));
+        foodAssistance.add(money2(game.getEconomyManager().getFoodAssistance()));
         fedByAssistance.add(round2(game.getHouseholdBalance().getFedByAssistance()));
-        studentLoansOwed.add(round2(game.getHouseholdBalance().totalStudentDebt()));
-        studentLoanInterest.add(round2(accounts.getStudentLoanInterest()));
+        studentLoansOwed.add(money2(game.getHouseholdBalance().totalStudentDebt()));
+        studentLoanInterest.add(money2(accounts.getStudentLoanInterest()));
         Sickness sickness = game.getSickness();
         sickPastTwoMonths.add(round2(sickness.peoplePastTwoMonths(pyramid)));
         diedOfIllness.add(round2(sickness.getLastDeaths()));
@@ -999,9 +1026,9 @@ public class HistorySave {
         prisoners.add(round2(crime.prisoners()));
         owners.add(round2(people.getOwners()));
         caughtNotHeld.add(round2(crime.getNotHeld()));
-        stolen.add(round2(crime.getStolen()));
+        stolen.add(money2(crime.getStolen()));
         deathsKilled.add(round2(pyramid.getKilled(AgeBand.ADULT)));
-        safetyBill.add(round2(crime.getGrossCost()));
+        safetyBill.add(money2(crime.getGrossCost()));
         for (Crime.Cause cause : Crime.Cause.values()) {
             crimeByCause.computeIfAbsent(cause.name(), k -> new ArrayList<>())
                     .add(round2(crime.getCrimes(cause)));
@@ -1019,15 +1046,15 @@ public class HistorySave {
             String company = Equity.COMPANIES[c];
             // ...to six significant figures (C5, 0.7.48): four places rounded a consolidated company to nothing.
             sharePrice.computeIfAbsent(company, k -> new ArrayList<>())
-                    .add(roundSig(exchange.pricePerFoundingShare(c)));
+                    .add(moneySig(exchange.pricePerFoundingShare(c)));
             shareValue.computeIfAbsent(company, k -> new ArrayList<>())
-                    .add(roundSig(exchange.fairPerFoundingShare(c)));
+                    .add(moneySig(exchange.fairPerFoundingShare(c)));
         }
 
         /* ------------------------- the sectors ------------------------- */
         for (Sector sector : game.getSectors().all()) {
             sectorNetIncome.computeIfAbsent(sector.key(), k -> new ArrayList<>())
-                    .add(round2(sector.statement().netIncome));
+                    .add(money2(sector.statement().netIncome));
             sectorWorkers.computeIfAbsent(sector.key(), k -> new ArrayList<>())
                     .add(round2(sector.getWorkers()));
         }
@@ -1041,8 +1068,8 @@ public class HistorySave {
         }
         basketLinkedAt.add((double) basket.getLinkedMonth());
         ham.citybuildersim.sectors.Retail shops = game.getSectors().retail();
-        shelfPrice.add(round6(finite(shops.getStoreSellPrice())));
-        shelfFloor.add(round6(finite(shops.getFloorPrice())));
+        shelfPrice.add(money6(finite(shops.getStoreSellPrice())));
+        shelfFloor.add(money6(finite(shops.getFloorPrice())));
         basketsAsked.add(round2(finite(shops.getDemandAtPrice())));
         basketsHanded.add((double) shops.getProductsSold());
         HouseholdBalance fed = game.getHouseholdBalance();
@@ -1064,7 +1091,7 @@ public class HistorySave {
                         .add(round2(finite(research.researchers(field) + research.labResearchers(field))));
             }
             researchSeries.computeIfAbsent(RESEARCH_SPEND, k -> new ArrayList<>())
-                    .add(round2(finite(economy.getResearchBill() + game.getPrizePaid())));
+                    .add(money2(finite(economy.getResearchBill() + game.getPrizePaid())));
             double fitted = ResearchView.fittedShare(game);
             if (!Double.isNaN(fitted) || researchSeries.containsKey(EQUIPMENT_FITTED)) {
                 researchSeries.computeIfAbsent(EQUIPMENT_FITTED, k -> new ArrayList<>()).add(round4(finite(fitted)));
@@ -1075,9 +1102,10 @@ public class HistorySave {
            Last, after the share prices: the warrants' value in fundValue()
            reads the bank's price history (Game.bankVolatility()), which has
            this month in it only from here. */
-        fundValue.add(round2(game.fundValue()));
-        fundPutIn.add(round2(game.getFund().getPutIn()));
-        fundTakenOut.add(round2(game.getFund().getTakenOut()));
+        if (game.historyRecordProbeForTest != null) game.historyRecordProbeForTest.accept(1);
+        fundValue.add(money2(game.fundValue()));
+        fundPutIn.add(money2(game.getFund().getPutIn()));
+        fundTakenOut.add(money2(game.getFund().getTakenOut()));
 
         // ...and a year past the newest MONTHLY_KEPT months folds (0.7.55).
         foldOldYears();
@@ -1102,6 +1130,7 @@ public class HistorySave {
      */
     public void foldOldYears() {
         settle();
+        if (untrusted) return;
         while (true) {
             int first = yearlyPoints();
             int monthly = month.size() - first;
@@ -1140,6 +1169,13 @@ public class HistorySave {
         int offset = axis - raw.size();
         int s = Math.max(0, from - offset), e = Math.min(raw.size(), to - offset);
         if (e <= s) return;
+        Number folded = foldedValue(name, raw, s, e);
+        List<Number> list = (List<Number>) raw;
+        list.subList(s, e).clear();
+        list.add(s, folded);
+    }
+
+    private static Number foldedValue(String name, List<? extends Number> raw, int s, int e) {
         YearBook.Kind kind = YearBook.kindOf(name);
         boolean whole = raw.get(s) instanceof Long;
         Number folded;
@@ -1167,9 +1203,84 @@ public class HistorySave {
         } else {
             folded = raw.get(e - 1);
         }
-        List<Number> list = (List<Number>) raw;
-        list.subList(s, e).clear();
-        list.add(s, folded);
+        return folded;
+    }
+
+    /** Exact stored observations, allowing only the same complete-year folding the model performs. */
+    boolean containsRecordedPrefix(HistorySave prior, int cutoff) {
+        if (untrusted || prior.untrusted || !orderedAxis() || !prior.orderedAxis()) return false;
+        Map<String, List<? extends Number>> into = seriesByName(), from = prior.seriesByName();
+        int at = 0;
+        for (int p = 0; p < prior.months();) {
+            int start = prior.firstMonthOf(p), end = prior.month.get(p);
+            if (end > cutoff) return false;
+            while (at < months() && month.get(at) < start) at++;
+            if (at >= months() || firstMonthOf(at) != start) return false;
+            int pe = p, ne = at;
+            end = Math.max(end, month.get(ne));
+            boolean grew;
+            do {
+                grew = false;
+                while (pe + 1 < prior.months() && prior.firstMonthOf(pe + 1) <= end) {
+                    if (prior.firstMonthOf(pe + 1) != prior.month.get(pe) + 1) return false;
+                    pe++; if (prior.month.get(pe) > end) { end = prior.month.get(pe); grew = true; }
+                }
+                while (ne + 1 < months() && firstMonthOf(ne + 1) <= end) {
+                    if (firstMonthOf(ne + 1) != month.get(ne) + 1) return false;
+                    ne++; if (month.get(ne) > end) { end = month.get(ne); grew = true; }
+                }
+            } while (grew);
+            if (end > cutoff || prior.month.get(pe) != end || month.get(ne) != end) return false;
+            for (var entry : from.entrySet()) {
+                List<? extends Number> old = entry.getValue();
+                if (old == null || old.isEmpty()) continue;
+                if (old.size() > prior.months()) return false;
+                int oldOffset = prior.months() - old.size();
+                int os = Math.max(p, oldOffset), oe = pe + 1;
+                if (os >= oe) continue;
+                List<? extends Number> next = into.get(entry.getKey());
+                if (next == null || next.size() > months()) return false;
+                int nextOffset = months() - next.size(), ns = Math.max(at, nextOffset), last = ne + 1;
+                if (ns >= last || prior.firstMonthOf(os) != firstMonthOf(ns)) return false;
+                if (oe - os > 1 && hasNull(old, os - oldOffset, oe - oldOffset)
+                        || last - ns > 1 && hasNull(next, ns - nextOffset, last - nextOffset)) return false;
+                Number a = prefixValue(entry.getKey(), old, os - oldOffset, oe - oldOffset);
+                Number b = prefixValue(entry.getKey(), next, ns - nextOffset, last - nextOffset);
+                if (!sameStoredNumber(a, b)) return false;
+            }
+            p = pe + 1; at = ne + 1;
+        }
+        Map<Integer, PartnerTrade.Table> tables = new java.util.HashMap<>();
+        if (tradeByPartner != null) for (PartnerTrade.Table table : tradeByPartner)
+            if (table == null || tables.put(table.year(), table) != null) return false;
+        if (prior.tradeByPartner != null) for (PartnerTrade.Table table : prior.tradeByPartner) {
+            if (table == null || table.year() >= CityCalendar.yearOf(cutoff)
+                    || !table.equals(tables.remove(table.year()))) return false;
+        }
+        Map<Integer, DebtStatistics.Survey> surveys = new java.util.HashMap<>();
+        if (debtSurveys != null) for (DebtStatistics.Survey survey : debtSurveys)
+            if (survey == null || surveys.put(survey.month(), survey) != null) return false;
+        if (prior.debtSurveys != null) for (DebtStatistics.Survey survey : prior.debtSurveys) {
+            if (survey == null || survey.month() > cutoff || !survey.equals(surveys.remove(survey.month()))) return false;
+        }
+        return true;
+    }
+
+    private static Number prefixValue(String name, List<? extends Number> values, int from, int to) {
+        if (to - from == 1) return values.get(from);
+        return foldedValue(name, values, from, to);
+    }
+
+    private static boolean hasNull(List<? extends Number> values, int from, int to) {
+        for (int i = from; i < to; i++) if (values.get(i) == null) return true;
+        return false;
+    }
+
+    private static boolean sameStoredNumber(Number first, Number second) {
+        if (first == null || second == null) return first == second;
+        if (first instanceof Long || second instanceof Long)
+            return first instanceof Long && second instanceof Long && first.longValue() == second.longValue();
+        return Double.doubleToLongBits(first.doubleValue()) == Double.doubleToLongBits(second.doubleValue());
     }
 
     /**
@@ -1219,6 +1330,54 @@ public class HistorySave {
     private static double round2(double v) { return Math.round(v * 100.0) / 100.0; }
     private static double round4(double v) { return Math.round(v * 10000.0) / 10000.0; }
 
+    /**
+     * The city's money is rounded in the founding money's cents (REV-CUR1 3): the grid redenominate() leaves the months
+     * before a reform on, so one rule holds for both. WHY: the fresh months were rounded to today's cents and the old ones
+     * rebased exactly, so a reform by a hundred recorded every month after it to a founding dollar, and the rollover and
+     * the fund (Game.monthOfSpending(), surplusOverLastYear()) read those months: even a reform by two moved their
+     * inputs. Rates are kept to four founding places for the same reason (rateOnGrid()), and a rate a reform divided past
+     * them no longer records as nought. At a unit of one each is the rounding it replaced, to the bit, for any rate from a tenth up.
+     */
+    private double money2(double v) { return round2(v * unit) / unit; }
+    private double money4(double v) { return rateOnGrid(v, unit); }
+
+    /** The fewest significant figures a rate keeps below a tenth, where four places would keep fewer (REV-CUR1 3; EP1b's century file). */
+    static final int RATE_DIGITS = 4;
+
+    /**
+     * A rate to four places, or below a tenth to RATE_DIGITS significant figures: a positive rate never records as nought, at any size.
+     * WHY: four places alone recorded a rate under half a ten-thousandth as 0, and the century file's early euro and yuan, in today's
+     * money, are such rates. From a tenth up it is round4, to the bit.
+     */
+    static double rate4(double v) {
+        if (v == 0 || !Double.isFinite(v) || Math.abs(v) >= 0.1) return round4(v);
+        return new BigDecimal(v).round(new MathContext(RATE_DIGITS)).doubleValue();
+    }
+
+    /** ...a rate in the city's money, on the founding money's grid at a unit (founding money per one): rate4 of its founding figure, back in the unit. */
+    static double rateOnGrid(double v, double unit) { return rate4(v * unit) / unit; }
+    private double money6(double v) { return round6(v * unit) / unit; }
+    private double moneySig(double v) { return roundSig(v * unit) / unit; }
+
+    /**
+     * The city's unit its money series are in (Denomination.getUnit(): founding money per one of them), saved with them: set as each
+     * month is recorded and moved with every rebase (redenominate()), so a copy cut at an earlier month can be put back in the unit
+     * that month was in (inUnit(); REV-CUR1 14, ReplayCity). 0 in a history from before it: not known.
+     */
+    private double unit;
+
+    /** The unit the money series are in, 0 where a history from before CUR1's review does not say. */
+    public double getUnit() { return unit; }
+
+    /**
+     * This history's money in another unit (founding money per one), in place: what a month loaded from a recording shows beside the
+     * recording's history, rebased by every reform since (ReplayCity). Nothing where this history does not know its own unit.
+     */
+    public HistorySave inUnit(double target) {
+        if (unit > 0 && target > 0 && target != unit) redenominate(unit / target);
+        return this;
+    }
+
     /** Share prices are recorded to six significant figures: a consolidated company's price per founding share is far under a ten-thousandth (C5); and, since EP1, so are the wage, the rent and the prices of food, materials, ore and ground, which 1900's thirty-eighth of today's prices left two or three digits at four places. */
     static final int SHARE_PRICE_DIGITS = 6;
 
@@ -1259,6 +1418,13 @@ public class HistorySave {
         if (loaded == null) return;
         settle();
 
+        savePairToken = loaded.savePairToken;
+        cityId = loaded.cityId;
+        timelineId = loaded.timelineId;
+        timelineAncestors = loaded.timelineAncestors == null ? null : new java.util.TreeMap<>(loaded.timelineAncestors);
+        untrusted = loaded.untrusted;
+        // The unit its money is in (REV-CUR1 14): 0 from a file from before it.
+        unit = loaded.unit;
         month = copy(loaded.month);
         // ...and how many months each folded year holds (0.7.55); none in an
         // older file, and never more than the axis has entries.
@@ -1487,6 +1653,10 @@ public class HistorySave {
     /** How many finished years of trade by partner the history holds. */
     public int tradeYears() { return tradeByPartner == null ? 0 : tradeByPartner.size(); }
 
+    boolean hasTradeAtOrAfter(int year) {
+        return tradeByPartner != null && tradeByPartner.stream().anyMatch(t -> t != null && t.year() >= year);
+    }
+
     /** Sets the finished years (Game, when a year finishes): a copy of the list; the tables are immutable. */
     public void setTradeByPartner(List<PartnerTrade.Table> years) {
         settle();
@@ -1644,7 +1814,7 @@ public class HistorySave {
             dropEmpty(copy.researchSeries);
             dropEmpty(copy.powerSeries);
         }
-        if (dropped > 0 && copy.tradeByPartner != null) {
+        if (copy.tradeByPartner != null) {
             int thisYear = CityCalendar.yearOf(lastMonth);
             copy.tradeByPartner.removeIf(t -> t.year() >= thisYear);
         }
@@ -1670,6 +1840,63 @@ public class HistorySave {
 
     /** The axis: each entry's month, and a folded year's last month (0.7.55). */
     public List<Integer> getMonth() { return month; }
+
+    String getSavePairToken() { return savePairToken; }
+    String getCityId() { return cityId; }
+    String getTimelineId() { return timelineId; }
+    Map<String, Integer> getTimelineAncestors() { return timelineAncestors == null ? Map.of() : timelineAncestors; }
+    void setTimeline(String id, Map<String, Integer> ancestors) {
+        settle();
+        timelineId = id;
+        timelineAncestors = ancestors == null || ancestors.isEmpty() ? null : new java.util.TreeMap<>(ancestors);
+    }
+
+    void setCityId(String id) {
+        settle();
+        cityId = id;
+    }
+
+    /** Metadata changes settle older lazy snapshots before touching their source. */
+    void setSavePairToken(String token) {
+        settle();
+        savePairToken = token;
+    }
+
+    /** Only a newly accepted load may restore trust; a later city month or successful city write proves nothing. */
+    void trustLoadedPair(boolean trusted) {
+        settle();
+        untrusted = !trusted;
+    }
+
+    boolean isUntrusted() { return untrusted; }
+
+    /** Folded years still occupy strictly increasing positions on the same axis. */
+    boolean orderedAxis() {
+        if (month == null || yearlyPoints() > month.size()) return false;
+        long previous = Long.MIN_VALUE;
+        for (int i = 0; i < month.size(); i++) {
+            Integer entry = month.get(i);
+            Integer width = i < yearlyPoints() ? foldedMonths.get(i) : 1;
+            if (entry == null || width == null || width < 1 || width > 12
+                    || (long) entry - width + 1 <= previous) return false;
+            previous = entry;
+        }
+        return true;
+    }
+
+    boolean endsAt(int cityMonth) {
+        return orderedAxis() && (month.isEmpty() ? cityMonth == Game.FOUNDING_MONTH
+                : month.get(month.size() - 1) == cityMonth);
+    }
+
+    /** A refused history write remains a partial result even when the city itself lands. */
+    String writeProblem(int cityMonth) {
+        if (untrusted) return "The loaded history could not be confirmed as this city's history; its existing entries were left unchanged.";
+        if (!orderedAxis()) return "The history's recorded months are not in increasing order.";
+        if (month.isEmpty() && cityMonth != Game.FOUNDING_MONTH)
+            return "The history has no recorded months for the saved city's month " + cityMonth + ".";
+        return null;
+    }
 
     /** How many of the axis's entries, from the first, are folded years (0.7.55); 0 in a history of MONTHLY_KEPT months or fewer. */
     public int yearlyPoints() { return foldedMonths == null ? 0 : foldedMonths.size(); }
@@ -1769,6 +1996,47 @@ public class HistorySave {
         return out;
     }
 
+    /**
+     * Exactly {@code count} calendar months ending at {@code throughMonth}, oldest first.
+     * Missing dates and unrecorded values stay NaN. A folded FLOW supplies its existing
+     * monthly average only to the dates its interval represents; levels and rates stay as stored.
+     */
+    public double[] monthlyWindow(String name, int throughMonth, int count) {
+        double[] out = new double[Math.max(0, count)];
+        java.util.Arrays.fill(out, Double.NaN);
+        List<? extends Number> values = seriesByName().get(name);
+        if (count <= 0 || values == null) return out;
+        int offset = month.size() - values.size(), start = throughMonth - count + 1;
+        boolean flow = YearBook.kindOf(name) == YearBook.Kind.FLOW;
+        for (int i = firstInWindow(throughMonth, count); i < month.size() && firstMonthOf(i) <= throughMonth; i++) {
+            int j = i - offset;
+            if (j < 0 || j >= values.size()) continue;
+            double value = values.get(j).doubleValue();
+            if (flow) value /= monthsIn(i);
+            int from = Math.max(start, firstMonthOf(i)), in = monthsInWindow(i, throughMonth, count);
+            java.util.Arrays.fill(out, from - start, from - start + in, value);
+        }
+        return out;
+    }
+
+    /** First interval that could overlap the calendar window; no whole-history scan for a recent window. */
+    int firstInWindow(int throughMonth, int count) {
+        if (count <= 0) return month.size();
+        int start = throughMonth - count + 1, lo = 0, hi = month.size();
+        while (lo < hi) {
+            int mid = (lo + hi) >>> 1;
+            if (month.get(mid) < start) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+
+    /** The represented dates of one entry inside a calendar window, including a clipped folded interval. */
+    int monthsInWindow(int i, int throughMonth, int count) {
+        return count <= 0 ? 0 : Math.max(0, Math.min(month.get(i), throughMonth)
+                - Math.max(firstMonthOf(i), throughMonth - count + 1) + 1);
+    }
+
     /** A series as it is stored, padded at the front as aligned() is: a folded year's flow is the year's sum (0.7.55). */
     public double[] raw(String name) {
         List<? extends Number> raw = seriesByName().get(name);
@@ -1851,14 +2119,24 @@ public class HistorySave {
      * months of it inside, at its monthly average (0.7.55).
      */
     public double recentTotal(String series, int months) {
-        double[] a = aligned(series);
-        int from = a.length, covered = 0;
-        while (from > 0 && covered < months) covered += monthsIn(--from);
+        return recentTotal(series, months, month.isEmpty() ? 0 : month.get(month.size() - 1));
+    }
+
+    /** The same available-flow sum, anchored to a caller's actual calendar month rather than the graph's endpoint. */
+    public double recentTotal(String series, int months, int throughMonth) {
+        List<? extends Number> values = seriesByName().get(series);
+        if (values == null || months <= 0) return 0;
+        int offset = month.size() - values.size();
+        boolean flow = YearBook.kindOf(series) == YearBook.Kind.FLOW;
         double sum = 0;
-        for (int i = from; i < a.length; i++) {
-            if (Double.isNaN(a[i])) continue;
-            int in = i == from ? monthsIn(i) - Math.max(0, covered - months) : monthsIn(i);
-            sum += in == 1 ? a[i] : a[i] * in;
+        for (int i = firstInWindow(throughMonth, months); i < month.size() && firstMonthOf(i) <= throughMonth; i++) {
+            int j = i - offset;
+            if (j < 0 || j >= values.size()) continue;
+            double value = values.get(j).doubleValue();
+            if (Double.isNaN(value)) continue;
+            if (flow) value /= monthsIn(i);
+            int in = monthsInWindow(i, throughMonth, months);
+            sum += in == 1 ? value : value * in;
         }
         return sum;
     }
@@ -1873,7 +2151,7 @@ public class HistorySave {
         int from = yearlyPoints();
         // A folded year is a year already (0.7.55): the worst of them, then
         // the worst twelve months in a row among the months.
-        if (from == 0) return worstYear(a);
+        if (from == 0) return worstYear(a, 0);
         double[] tail = java.util.Arrays.copyOfRange(a, Math.min(from, a.length), a.length);
         boolean years = false, months = false;
         double folded = -Double.MAX_VALUE;
@@ -1881,21 +2159,25 @@ public class HistorySave {
             if (!Double.isNaN(a[i])) { folded = Math.max(folded, a[i]); years = true; }
         }
         for (double v : tail) if (!Double.isNaN(v)) { months = true; break; }
-        if (!years) return worstYear(tail);
-        return months ? Math.max(folded, worstYear(tail)) : folded;
+        if (!years) return worstYear(tail, from);
+        return months ? Math.max(folded, worstYear(tail, from)) : folded;
     }
 
     /** worstYear()'s twelve months in a row, over a run of months. */
-    private static double worstYear(double[] a) {
+    private double worstYear(double[] a, int base) {
         int from = 0;
         while (from < a.length && Double.isNaN(a[from])) from++;
         if (from >= a.length) return 0;
-        int window = 12;
+        int left = from, window = YearBook.MONTHS_A_YEAR;
         double sum = 0, worst = -Double.MAX_VALUE;
         for (int i = from; i < a.length; i++) {
             sum += Double.isNaN(a[i]) ? 0 : a[i];
-            if (i - window >= from) sum -= Double.isNaN(a[i - window]) ? 0 : a[i - window];
-            if (i - from + 1 >= window || i == a.length - 1) worst = Math.max(worst, sum);
+            while (month.get(base + left) < month.get(base + i) - window + 1) {
+                sum -= Double.isNaN(a[left]) ? 0 : a[left];
+                left++;
+            }
+            if (month.get(base + i) - month.get(base + from) + 1 >= window || i == a.length - 1)
+                worst = Math.max(worst, sum);
         }
         return worst;
     }
@@ -2167,6 +2449,7 @@ public class HistorySave {
      */
     public void redenominate(double scale) {
         settle();
+        if (unit > 0) unit /= scale;
         scaleAll(scale, cash, gdp, debt, revenue, surplus, retiredGain, debtExchange, cityCapital,
                 totalWage, minimumWage, schoolBill,
                 foodPrice, materialsPrice, orePrice);
@@ -2246,6 +2529,11 @@ public class HistorySave {
     @SuppressWarnings("unchecked")
     public HistorySave slim(java.util.Set<String> keep) {
         HistorySave out = new HistorySave();
+        out.savePairToken = savePairToken;
+        out.cityId = cityId;
+        out.timelineId = timelineId;
+        out.timelineAncestors = timelineAncestors == null ? null : new java.util.TreeMap<>(timelineAncestors);
+        out.untrusted = untrusted;
         out.month = copy(month);
         out.foldedMonths = copy(foldedMonths);
         out.trimFoldedMonths();
@@ -2328,7 +2616,7 @@ public class HistorySave {
             List<? extends Number> list = series.get(name);
             if (list != null) wanted.add(list);
         }
-        Set<String> fields = new HashSet<>(List.of("month", "foldedMonths"));
+        Set<String> fields = new HashSet<>(List.of("month", "foldedMonths", "savePairToken", "cityId", "timelineId", "timelineAncestors"));
         for (Field f : HistorySave.class.getDeclaredFields()) {
             if (Modifier.isStatic(f.getModifiers())) continue;
             try {

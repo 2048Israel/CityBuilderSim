@@ -427,14 +427,19 @@ public class Mortgage extends BusinessDebt {
         /** The advisor's line when not even one passes: the down payment it needs, or the lender's figure against its own. */
         public String refusal(String building) { return refusal(building, MORTGAGE_MAX_LOAN_TO_COST); }
 
-        public String refusal(String building, double maxLoanToCost) {
-            if (DEBT_TO_INCOME.equals(trimmedBy)) return "Declined " + building + " - mortgage exceeds the debt-to-income limit";
-            if (shortOfDown) {
-                return String.format("Holding: needs %s of its own for the %.0f%% down payment on a %s",
-                        Formats.INSTANCE.cash(ownFundsForOne), (1 - maxLoanToCost) * 100, building);
+        public String refusal(String building, double maxLoanToCost) { return refusalText(building, maxLoanToCost).render(); }
+
+        private MoneyText refusalText(String building, double maxLoanToCost) {
+            if (DEBT_TO_INCOME.equals(trimmedBy)) {
+                return MoneyText.text("Declined " + building + " - mortgage exceeds the debt-to-income limit");
             }
-            return String.format("Declined %s - its rent would cover the mortgage %.2f×; the lender asks %.2f×",
-                    building, coverageOfOne, MORTGAGE_DEBT_COVERAGE);
+            if (shortOfDown) {
+                MoneyText.Writer w = new MoneyText.Writer();
+                return w.keep(String.format("Holding: needs %s of its own for the %.0f%% down payment on a %s",
+                        w.cash(ownFundsForOne), (1 - maxLoanToCost) * 100, building));
+            }
+            return MoneyText.text(String.format("Declined %s - its rent would cover the mortgage %.2f×; the lender asks %.2f×",
+                    building, coverageOfOne, MORTGAGE_DEBT_COVERAGE));
         }
 
         /**
@@ -447,13 +452,17 @@ public class Mortgage extends BusinessDebt {
         }
 
         public String refusal(String building, double testedRate, double insuredRate, double maxLoanToCost) {
-            if (shortOfDown || DEBT_TO_INCOME.equals(trimmedBy)) return refusal(building, maxLoanToCost);
+            return refusalText(building, testedRate, insuredRate, maxLoanToCost).render();
+        }
+
+        MoneyText refusalText(String building, double testedRate, double insuredRate, double maxLoanToCost) {
+            if (shortOfDown || DEBT_TO_INCOME.equals(trimmedBy)) return refusalText(building, maxLoanToCost);
             String rate = testedRate < insuredRate
                     ? String.format("at %.2f%% real (the insured %.2f%% less the inflation expected)",
                             testedRate * 100, insuredRate * 100)
                     : String.format("at the insured %.2f%%", insuredRate * 100);
-            return String.format("Declined %s - its rent would cover the mortgage %.2f× %s; the lender asks %.2f×",
-                    building, coverageOfOne, rate, MORTGAGE_DEBT_COVERAGE);
+            return MoneyText.text(String.format("Declined %s - its rent would cover the mortgage %.2f× %s; the lender asks %.2f×",
+                    building, coverageOfOne, rate, MORTGAGE_DEBT_COVERAGE));
         }
 
         /** ...and the words for an order cut down from what was asked, or nothing when it was not. */

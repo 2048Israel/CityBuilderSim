@@ -260,11 +260,15 @@ public final class FollowBench {
                 frameTakes && folds == Verdict.KEEP && ham.citybuildersim.ui.Frame.GROUND.equals(ui.currentScreen));
         layout(ui);
         String onMap = ui.currentScreen;
+        // Each key comes up after it goes down, as the recorder logs them. That Esc comes up on the map, where the rules drop an Esc.
+        Verdict foldUp = re.play(key(ms += 10, false, KeyCode.ESCAPE, null), onMap);
         boolean opens = ui.escapeOpensMenu();
-        Verdict esc = re.play(key(ms += 10, true, KeyCode.ESCAPE, null), onMap);
-        Verdict p = re.play(key(ms += 10, true, KeyCode.P, "p"), onMap);
+        Verdict esc = re.play(key(ms += 10, true, KeyCode.ESCAPE, null), onMap), escUp = re.play(key(ms += 10, false, KeyCode.ESCAPE, null), onMap);
+        Verdict p = re.play(key(ms += 10, true, KeyCode.P, "p"), onMap), pUp = re.play(key(ms += 10, false, KeyCode.P, null), onMap);
+        add(out, "an Esc whose press was re-enacted is let go where the rules would drop an Esc (TOUR2: the window's input fence took the next Esc for it held), and one whose press was dropped is dropped",
+                foldUp == Verdict.KEEP && escUp == Verdict.DROP_MENU_KEY);
         add(out, "Esc and P are dropped while they would open the game menu, and the screen does not change",
-                opens && esc == Verdict.DROP_MENU_KEY && p == Verdict.DROP_MENU_KEY && onMap.equals(ui.currentScreen));
+                opens && esc == Verdict.DROP_MENU_KEY && p == Verdict.DROP_MENU_KEY && pUp == Verdict.DROP_MENU_KEY && onMap.equals(ui.currentScreen));
 
         // Esc that puts a mark's card away is kept and reaches the game's own handler (UX23: on the map, a red mark's card is what Esc closes first). The replay's copy
         // of the city is given a red alert where it has none: the power demand far past the plants' (AlertsCheck.cause's POWER).
@@ -277,6 +281,7 @@ public final class FollowBench {
         boolean carded = ui.frame.alerts.openFirstCardForCheck();
         boolean opensThen = ui.escapeOpensMenu();
         Verdict closing = re.play(key(ms += 10, true, KeyCode.ESCAPE, null), onMap);
+        re.play(key(ms += 10, false, KeyCode.ESCAPE, null), onMap);
         add(out, "Esc with a mark's card open is kept and reaches the game's key handler, which puts the card away, and the screen does not change",
                 carded && !opensThen && closing == Verdict.KEEP && !ui.frame.alerts.cardOpen() && onMap.equals(ui.currentScreen));
 
@@ -905,8 +910,28 @@ public final class FollowBench {
         add(out, "in the copy, the prefs save writes no prefs file to the copy's own folder either",
                 !Files.exists(ui.game.getGameFiles().getDirectory().resolve(GamePrefs.FILE)));
 
+        // GLB1-A: P interrupts the replay's current panel. Leave from the panel goes to
+        // the globe even though this replay was entered from a session with a real city.
+        clicked(ui, railCell(ui, "People"));
+        boolean people = "showPopulationInfoMenu".equals(ui.currentScreen);
+        for (var type : List.of(KeyEvent.KEY_PRESSED, KeyEvent.KEY_RELEASED))
+            javafx.event.Event.fireEvent(ui.windowStack, new KeyEvent(type, "", "p", KeyCode.P, false, false, false, false));
+        layout(ui);
+        Button[] back = new Button[1];
+        walk(ui.titleContent(), n -> {
+            if (n instanceof Button b && b.getGraphic() != null) walk(b.getGraphic(), face -> {
+                if (face instanceof Label l && "Back to the replay".equals(l.getText())) back[0] = b;
+            });
+        });
+        add(out, "fixture: People opened in the copy and P offered Back to the replay", people && back[0] != null);
+        if (back[0] != null) back[0].fire();
+        add(out, "P and Back to the replay restore the open People panel",
+                people && back[0] != null && mode.isOn() && "showPopulationInfoMenu".equals(ui.currentScreen));
+
         // Back out, the next prefs save is the player's own, with the player's values.
         mode.leave();
+        add(out, "Leave from the replay bar returns to the globe with the real city still open",
+                ui.replayCityOpen() && ui.titleContent().getChildren().stream().anyMatch(MenuGlobe.class::isInstance));
         add(out, "leaving the replay gives the window the player's own prefs, the values they had", !mode.isOn() && ui.game == game && gson.toJson(ui.prefs).equals(values));
         ui.prefs.save(game.getGameFiles());
         add(out, "the first prefs save after the replay leaves the player's file as it was before the copy's clicks", Arrays.equals(before, ReplayCheck.bytesOrNull(file)));

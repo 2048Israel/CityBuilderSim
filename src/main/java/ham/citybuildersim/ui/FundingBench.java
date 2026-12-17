@@ -108,6 +108,14 @@ public final class FundingBench {
         return placed[0];
     }
 
+    /** Build's page of `t`'s category with no card picked: its foot says what limits a build, and offers the best plot ("Buy the best: ...", BuildScreen.idle()). */
+    public void buildIdle(BuildingsTemplate t) throws Exception {
+        act(() -> {
+            ui.buildScreen.panel.picked = null;
+            ui.buildScreen.openCategory(BuildAdvice.categoryOf(t).name());
+        });
+    }
+
     /** The count typed on a building's card (BuildScreen.orderQty), as the player's stepper leaves it. */
     public void order(String name, long n) throws Exception { act(() -> ui.buildScreen.orderQty.put(name, n)); }
 
@@ -177,6 +185,17 @@ public final class FundingBench {
     public List<Integer> landFunding() throws Exception { return fx(() -> ui.landScreen.fundingIds); }
 
     /* ----- what is on show ----- */
+
+    /** The style of the first line on the sheet that says exactly `text`, null when none does (WGB1: the offer card's credit line's colour). */
+    public String styleOf(String text) throws Exception {
+        return fx(() -> {
+            String[] at = {null};
+            FrameBench.walk(ui.frame.sheet, k -> {
+                if (at[0] == null && k instanceof Labeled l && text.equals(l.getText()) && PagePictures.shown(k)) at[0] = String.valueOf(l.getStyle());
+            });
+            return at[0];
+        });
+    }
 
     /** The words on the sheet, in order. */
     public List<String> says() throws Exception {
@@ -280,6 +299,216 @@ public final class FundingBench {
             b.fire();
         });
     }
+
+    /* ----- a press drawn before a reform (REV-CUR1 delta 4, 1 and 2) ----- */
+
+    /** What Build's card of that way runs when pressed, as the page works it out now (its issue, then the build), for a release later. */
+    public Runnable buildAction(Map<BuildingsTemplate, Long> run, BuildingsTemplate first, GapFunding.Way way) throws Exception {
+        return fx(() -> {
+            for (BuildScreen.RunOffer o : ui.buildScreen.runOffers(run, from(first, true))) if (o.way() == way) return o.issue();
+            return null;
+        });
+    }
+
+    /** ...the land office's card of that way, or the map's (LandScreen.cardOffers(): what MapView's Buy on a loan runs). */
+    public Runnable landAction(List<Integer> ids, GapFunding.Way way, boolean map) throws Exception {
+        return fx(() -> {
+            for (LandScreen.Offer o : map ? ui.landScreen.cardOffers(ids) : ui.landScreen.offers(ids)) if (o.way() == way) return o.issue();
+            return null;
+        });
+    }
+
+    /** The land office's dollar bond (or note) paid from the vault, as the page works it out now: what its press runs, or null where it is not offered. */
+    public Runnable landDollarAction(List<Integer> ids, boolean bond) throws Exception {
+        return fx(() -> {
+            for (LandScreen.Offer o : ui.landScreen.offers(ids)) if (o.way() == null && o.name().contains(bond ? "dollar bond" : "dollar note")) return o.issue();
+            return null;
+        });
+    }
+
+    /** What carries these words does when clicked, as drawn now: the handler itself, so a page drawn again before the release does not renew it. */
+    public Runnable doorAction(String says) throws Exception {
+        return fx(() -> {
+            Node[] at = {null};
+            FrameBench.walk(ui.frame.sheet, k -> {
+                if (at[0] != null || !(k instanceof Labeled l) || !says.equals(l.getText()) || !PagePictures.shown(k)) return;
+                Node n = k;
+                while (n != null && n != ui.frame.sheet && n.getOnMouseClicked() == null) n = n.getParent();
+                if (n != null && n != ui.frame.sheet) at[0] = n;
+            });
+            if (at[0] == null) return null;
+            Node n = at[0];
+            javafx.event.EventHandler<? super MouseEvent> h = n.getOnMouseClicked();
+            return () -> h.handle(FrameBench.mouse(n, MouseEvent.MOUSE_CLICKED, false));
+        });
+    }
+
+    /** A press kept from an earlier draw let go now, as the hand lets go of it. */
+    public void letGo(Runnable press) throws Exception { act(press); }
+
+    /* ----- a press held across a reform, and the map's own controls (REV-CUR1 delta 5) ----- */
+
+    private MapView map() { return ui.landScreen.mapView(); }
+
+    private Node root() { return ui.frame.ground.getScene().getRoot(); }
+
+    /** The first node on show in the window that answers. */
+    private Node first(Predicate<Node> which) {
+        Node[] at = {null};
+        FrameBench.walk(root(), k -> { if (at[0] == null && PagePictures.shown(k) && which.test(k)) at[0] = k; });
+        return at[0];
+    }
+
+    /** A live action button whose words carry each of these: a paper card's, as its card says them; the map card's bond, "Issue a" and "and buy". */
+    public static Predicate<Node> paper(String... words) {
+        return n -> n instanceof Pieces.ActionButton a && a.press() != null && a.press().look() != Pieces.Look.HELD && a.press().main() != null
+                && java.util.Arrays.stream(words).allMatch(a.press().main()::contains);
+    }
+
+    /** A label with a hand on the map's head or its card whose words start so: "Select every offer", "Fit", "Back to the land office". */
+    public static Predicate<Node> chipSays(String start) {
+        return n -> n instanceof Labeled l && n.getOnMouseClicked() != null && l.getText() != null && l.getText().startsWith(start);
+    }
+
+    /** The node pressed as the pointer presses it, the focus to it where it takes focus (else off any box); in KEYS an arrow then pressed and let go at the focus. */
+    private void down(Node n, BorrowBench.Hold way) {
+        if (way == BorrowBench.Hold.RIGHT) {   // the other button alone (REV-CUR1 delta 7, 1)
+            BorrowBench.handButton = javafx.scene.input.MouseButton.SECONDARY;
+            try { Event.fireEvent(n, BorrowBench.hand(n, MouseEvent.MOUSE_PRESSED, true)); } finally { BorrowBench.handButton = javafx.scene.input.MouseButton.PRIMARY; }
+        } else {
+            Event.fireEvent(n, FrameBench.mouse(n, MouseEvent.MOUSE_PRESSED, true));
+        }
+        if (n.isFocusTraversable()) n.requestFocus();
+        else root().requestFocus();
+        if (way == BorrowBench.Hold.KEYS) {
+            key(javafx.scene.input.KeyEvent.KEY_PRESSED, javafx.scene.input.KeyCode.RIGHT);
+            key(javafx.scene.input.KeyEvent.KEY_RELEASED, javafx.scene.input.KeyCode.RIGHT);
+        }
+    }
+
+    private void key(javafx.event.EventType<javafx.scene.input.KeyEvent> type, javafx.scene.input.KeyCode code) {
+        Node f = ui.frame.ground.getScene().getFocusOwner();
+        String ch = code == javafx.scene.input.KeyCode.SPACE ? " " : "";
+        Event.fireEvent(f != null ? f : root(), new javafx.scene.input.KeyEvent(type, ch, ch, code, false, false, false, false));
+    }
+
+    /**
+     * The first node on show that answers held while `reform` lands (the window drawn again after it, as a month draws it), then let go
+     * as holding says: the mouse alone; Space pressed and let go with the hand still down (the clock stopped, the page drawn again under
+     * it); an arrow pressed and let go mid-hold, then Space. Null where nothing answers, else the money's epoch at the press, once the reform
+     * landed under the hand, and at the release.
+     */
+    public int[] hold(BorrowBench.Hold way, Predicate<Node> which, Runnable reform) throws Exception { return hold(way, which, reform, null); }
+
+    /** ...with `whileHeld` run on the FX thread as the hand is about to let go: what the page and the inbox say with the press still down. */
+    public int[] hold(BorrowBench.Hold way, Predicate<Node> which, Runnable reform, Runnable whileHeld) throws Exception {
+        Node[] at = {null};
+        List<Node> stood = new ArrayList<>();
+        int from = fx(() -> {
+            at[0] = first(which);
+            if (at[0] != null) {
+                down(at[0], way);
+                stood.addAll(BorrowBench.stoodIn(at[0]));
+            }
+            return ui.game.moneyEpoch();
+        });
+        if (at[0] == null) return null;
+        act(() -> {
+            reform.run();
+            ui.redraw();
+        });
+        int crossed = fx(() -> ui.game.moneyEpoch());   // the reform's, not the release's: a press that runs moves the epoch itself
+        fx(() -> {
+            if (way != BorrowBench.Hold.MOUSE && way != BorrowBench.Hold.RIGHT) {
+                ui.clockRunning = true;   // as it ran when the month's reform landed: Space stops it
+                key(javafx.scene.input.KeyEvent.KEY_PRESSED, javafx.scene.input.KeyCode.SPACE);
+                key(javafx.scene.input.KeyEvent.KEY_RELEASED, javafx.scene.input.KeyCode.SPACE);
+                if (way == BorrowBench.Hold.SECOND) BorrowBench.second(at[0], stood);
+            }
+            return null;
+        });
+        settle();   // the hand lets go a moment after its other gestures: what they queued has run by then (Kept.off()'s marks)
+        int to = fx(() -> {
+            if (whileHeld != null) whileHeld.run();
+            if (way == BorrowBench.Hold.RIGHT) BorrowBench.handButton = javafx.scene.input.MouseButton.SECONDARY;
+            try {
+                BorrowBench.release(at[0], stood, true);   // where JavaFX sends it: the nearest node still on show, if the press's was taken off
+            } finally {
+                BorrowBench.handButton = javafx.scene.input.MouseButton.PRIMARY;
+            }
+            ui.clockRunning = false;
+            return ui.game.moneyEpoch();
+        });
+        settle();
+        return new int[] { from, crossed, to };
+    }
+
+    /** The first node on show that answers pressed afresh (BorrowBench.passes()): whether its press, release and click reach it; null where none is on show. */
+    public Boolean passes(Predicate<Node> which) throws Exception {
+        Boolean ok = fx(() -> {
+            Node n = first(which);
+            return n == null ? null : BorrowBench.passes(n);
+        });
+        settle();
+        return ok;
+    }
+
+    /** The first node on show that answers pressed as a click presses it, in the money it was drawn in: whether one was on show. */
+    public boolean click(Predicate<Node> which) throws Exception {
+        boolean[] did = {false};
+        act(() -> {
+            Node n = first(which);
+            if (n == null) return;
+            for (javafx.event.EventType<MouseEvent> type : List.of(MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED, MouseEvent.MOUSE_CLICKED)) {
+                Event.fireEvent(n, FrameBench.mouse(n, type, type == MouseEvent.MOUSE_PRESSED));
+            }
+            did[0] = true;
+        });
+        return did[0];
+    }
+
+    /** The land office's tools on the map, as its Expand opens them (MapView.expand()): whether they are on. */
+    public boolean mapTools() throws Exception {
+        act(() -> {
+            ui.landScreen.showLandMenu();
+            map().expand();
+        });
+        return fx(() -> map().landTools());
+    }
+
+    /** Whether the land office's tools are on the map. */
+    public boolean onMap() throws Exception { return fx(() -> map().landTools()); }
+
+    /** The offers on the map's buy card, none where it is put away. */
+    public List<Integer> mapPicks() throws Exception {
+        return fx(() -> map().buyCard() != null && map().buyCard().isVisible() ? List.copyOf(map().buyCardOffers()) : List.of());
+    }
+
+    /** What the buy card's buttons say, once its fields are read (MWT2: it may first say they are being read). */
+    public List<String> mapPresses(long waitMs) throws Exception {
+        List<String> out = new ArrayList<>();
+        for (long until = System.currentTimeMillis() + waitMs; ; Thread.sleep(40)) {
+            out.clear();
+            fx(() -> {
+                if (map().buyCard() != null) FrameBench.walk(map().buyCard(), n -> {
+                    if (n instanceof Pieces.ActionButton b && b.press() != null && b.press().main() != null) out.add(b.press().main());
+                });
+                return null;
+            });
+            if (!out.isEmpty() || System.currentTimeMillis() > until) return out;
+        }
+    }
+
+    /** The map's view on the plane, {x, y, scale}; null on the globe. */
+    public double[] mapView() throws Exception {
+        return fx(() -> {
+            ham.citybuildersim.MapFrame f = map().planeFrame();
+            return f == null ? null : new double[] { f.centreX(), f.centreY(), f.scale() };
+        });
+    }
+
+    /** The map's view put on a point at a scale. */
+    public void mapLookAt(double x, double y, double scale) throws Exception { act(() -> map().lookAt(x, y, scale)); }
 
     /* ----- Finances' Borrow page ----- */
 

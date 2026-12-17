@@ -878,7 +878,10 @@ public final class LandMap {
     }
 
     /** Whose a plot is, in the hover card's words: "The city's centre", "The city's: North 3, bought in month 1,204", "On offer: North 3 · 0.842 km², 0.79 dry · US$12.1M", "Not the city's". */
-    public static String ownerWords(CityLand land, Pick p) {
+    public static String ownerWords(CityLand land, Pick p) { return ownerWords(land, p, null); }
+
+    /** ...with an offer's US$ in today's units (CUR1: the model keeps the founding dollar; `reform` null says the model's figure). */
+    public static String ownerWords(CityLand land, Pick p, MoneyReform reform) {
         switch (p.owner()) {
             case CENTRE:
                 return "The city's centre, its land at the founding";
@@ -890,7 +893,7 @@ public final class LandMap {
             case OFFER: {
                 LandParcel o = p.offer();
                 return "On offer: " + o.where() + " · " + area(o.getKm2()) + ", "
-                        + LandManager.partFigure(LandManager.sqFt(o.getDryKm2()), LandManager.sqFt(o.getKm2())) + " dry · " + usd(o.getPriceUsd());
+                        + LandManager.partFigure(LandManager.sqFt(o.getDryKm2()), LandManager.sqFt(o.getKm2())) + " dry · " + usd(reform == null ? o.getPriceUsd() : reform.shownUsd(o.getPriceUsd()));
             }
             default:
                 return "Not the city's";

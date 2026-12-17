@@ -1,6 +1,6 @@
-# ReloadCheck.java - 1,167 lines · 56 methods · 25 constants · harnesses
+# ReloadCheck.java - 1,264 lines · 60 methods · 25 constants · harnesses
 
-`ham/citybuildersim/ReloadCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ReloadCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > Plays a city, saves it, loads the save into a second game, runs both a month
 > and compares what each would save: a reloaded city has to play its next
@@ -64,7 +64,7 @@
 > Blast Furnace on an empty one), so a harness with the first two alone would
 > ... (27 more lines in the source)
 
-**Uses:** [Game](Game.md) (31), [Good](Good.md) (17), [Trade](Trade.md) (17), [LongPlaytest](LongPlaytest.md) (13), [SectorBooks](SectorBooks.md) (11), [GameFiles](GameFiles.md) (11), [Health](Health.md) (10), [GoodsMarket](GoodsMarket.md) (9), [Sector](Sector.md) (6), [EarthData](EarthData.md) (6), [RealEstate](RealEstate.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [Landmasses](Landmasses.md) (3), [LandParcel](LandParcel.md) (2), [SectorStatements](SectorStatements.md) (2), [TimeSkipReport](TimeSkipReport.md) (2), [PriceIndex](PriceIndex.md) (2), [EarthSite](EarthSite.md) (2), [Founding](Founding.md) (1), [LandManager](LandManager.md) (1), [LandMarket](LandMarket.md) (1), [CapitalFlows](CapitalFlows.md) (1), [Construction](Construction.md) (1), [SaveWriter](SaveWriter.md) (1), [SaveHeader](SaveHeader.md) (1)
+**Uses:** [Game](Game.md) (32), [GameFiles](GameFiles.md) (18), [Good](Good.md) (17), [Trade](Trade.md) (17), [LongPlaytest](LongPlaytest.md) (13), [SectorBooks](SectorBooks.md) (11), [Health](Health.md) (10), [GoodsMarket](GoodsMarket.md) (9), [SavedHistory](SavedHistory.md) (9), [Sector](Sector.md) (6), [EarthData](EarthData.md) (6), [SaveFileCheck](SaveFileCheck.md) (5), [RealEstate](RealEstate.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [Landmasses](Landmasses.md) (3), [LandParcel](LandParcel.md) (2), [DataSave](DataSave.md) (2), [SectorStatements](SectorStatements.md) (2), [TimeSkipReport](TimeSkipReport.md) (2), [PriceIndex](PriceIndex.md) (2), [EarthSite](EarthSite.md) (2), [Founding](Founding.md) (1), [LandManager](LandManager.md) (1), [LandMarket](LandMarket.md) (1), [HistorySave](HistorySave.md) (1), [SavedTimeline](SavedTimeline.md) (1), [CapitalFlows](CapitalFlows.md) (1), [Construction](Construction.md) (1), [SaveWriter](SaveWriter.md) (1), [SaveHeader](SaveHeader.md) (1)
 
 **Used by (2):** [BridgeCheck](BridgeCheck.md), [LandmassCheck](LandmassCheck.md)
 
@@ -77,10 +77,10 @@
 | 286 | · the two files |
 | 344 | · the caused point |
 | 505 | · one checkpoint |
-| 805 | · the report |
-| 1011 | · the autosave (FB3, REV-FB3-1) |
-| 1090 | · the Earth |
-| 1112 | · the run |
+| 895 | · the report |
+| 1101 | · the autosave (FB3, REV-FB3-1) |
+| 1187 | · the Earth |
+| 1209 | · the run |
 
 ## Constants
 
@@ -108,7 +108,7 @@
 | 178 | `ReloadCheck.CAUSED_TRADE_UNITS` | `1, CAUSED_TRADE_PRICE = 1` | The units and the price of the trade the harness places by hand on each seller-priced market's list after the first month on (FS17), so the second month has a trade of the first to clear. |
 | 181 | `ReloadCheck.CENT` | `0.005` | Two numbers are the same when they differ by no more than a cent... |
 | 184 | `ReloadCheck.RELATIVE` | `1e-9` | ...and by no more than a billionth of the larger (or of 1, for the tiny). |
-| 192 | `ReloadCheck.EXEMPT` | `Set.of("slotName", "savedAt")` | The keys no two saves of one city share, whatever it did: the slot's name and the time it was written. |
+| 192 | `ReloadCheck.EXEMPT` | `Set.of("slotName", "savedAt", "savePairToken")` | The write metadata that may differ between saves: the slot's name, write time and unique pair token. |
 | 195 | `ReloadCheck.SHOWN` | `12` | How many differing paths a failing line lists, each with both values; the rest is counted. |
 | 197 | `ReloadCheck.QUIET` | `new PrintStream(OutputStream.nullOutputStream())` |  |
 
@@ -131,19 +131,19 @@
 | 263 | `int skips, skipsWithOutbreak, skipsSick` |  |
 | 265 | `double countAtLoad` | Real Estate's count of the places it owns in the live city right after the load (RN2), which a month on is read against. |
 | 267 | `HandOrder order` | The hand order the harness made on the live city before this point (FB3, FW6-C), or null: a point with one is the caused point. |
-| 1016 | `String problem` | Why it could not be compared (a load that failed), or null. |
-| 1018 | `int month, savedMonth` | The month the live city stood at once its autosave was written, and the slot's header: its name and month. |
-| 1019 | `String name` |  |
-| 1021 | `boolean fired` | Whether the month's end wrote it: the counter started again. |
-| 1023 | `int drawsClosed` | The draws the autosaved month closed at its end (Markets.drawsClosedLastMonth()): what its autosave would have carried before FB3 closed them first. |
-| 1025 | `final Cause draws` | Every market's draws since the month closed, right after the load (as cause 3i compares them). |
-| 1026 | `Compared history, save` |  |
+| 1106 | `String problem` | Why it could not be compared (a load that failed), or null. |
+| 1108 | `int month, savedMonth` | The month the live city stood at once its autosave was written, and the slot's header: its name and month. |
+| 1109 | `String name` |  |
+| 1111 | `boolean fired` | Whether the month's end wrote it: the counter started again. |
+| 1113 | `int drawsClosed` | The draws the autosaved month closed at its end (Markets.drawsClosedLastMonth()): what its autosave would have carried before FB3 closed them first. |
+| 1115 | `final Cause draws` | Every market's draws since the month closed, right after the load (as cause 3i compares them). |
+| 1116 | `Compared history, save` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 116 | 1052 | **type** `public class ReloadCheck` | Plays a city, saves it, loads the save into a second game, runs both a month and compares what each would save: a reloaded city has to play its next month as the city that kept running. |
+| 116 | 1149 | **type** `public class ReloadCheck` | Plays a city, saves it, loads the save into a second game, runs both a month and compares what each would save: a reloaded city has to play its next month as the city that kept running. |
 
 ### the findings (lines 199-274)
 
@@ -190,65 +190,70 @@
 | 470 | 12 | `private static void causeGround(Game g)` | RES3-G2 (2026-11-26): THE CAUSED ORDER'S GROUND. |
 | 489 | 15 | `private static String refusedBecause(Game g, long quantity, Map<String, Integer> before)` | RES3-G: what the caused order met, in the exception's words, so that a refusal names its cause (the gate box refused it at month 1202, in a city the PC's run of the same commit does not reach, and the exception said o... |
 
-### one checkpoint (lines 505-804)
+### one checkpoint (lines 505-894)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 513 | 1 | `static Point reload(GameFiles files, Game g, String city)` | The city {@code g} saved where it stands and loaded into a second game, observed right after the load (the markets' tally, the shares, the price index's weights), then both run a month (the sector books, Construction,... |
-| 516 | 32 | `static Point reload(GameFiles files, Game g, String city, HandOrder order)` | ...with the hand order the harness made on the live city before it, if any (FB3, FW6-C), so a month on can read the seller rows it put back. |
-| 550 | 6 | `private static Compared[] saveAndCompare(GameFiles files, Game g, Game back, String when)` | Both cities saved (the live one to slot 2, the reloaded to slot 3) and their files compared: {the history's, the save's}. |
-| 565 | 60 | `private static void observeTheLoad(Point p, Game g, Game back)` | Right after the load, before any month: (c) every market's tally of the month just closed - the goods imported, exported, filled at home, offered and bid for, and the units drawn since (FB3, FW6-C); the trades list ha... |
-| 627 | 12 | `private static void compareDraws(Cause c, String good, List<Trade> live, List<Trade> re)` | (i) One market's draws since the month closed, the live city's against the reloaded city's: how many, and each one's seller, buyer, units and price. |
-| 641 | 3 | `private static SectorBooks.Shares shareRecord(double[] a)` | FS17: a record of the books' shares as SectorBooks.sharesToSave() lays it out in its slots. |
-| 645 | 14 | `private static void compareShares(Cause c, String what, SectorBooks.Shares live, SectorBooks.Shares re)` |  |
-| 665 | 43 | `private static void observeAMonthOn(Point p, Game g, Game back)` | A month on: (a) each sector book's stock revaluation and whether it was counted, (b) Construction's materials drawn at home and imported in the month last struck, (k) Real Estate's count and share (RN2), and (c) the i... |
-| 709 | 4 | `private static double soldAtHome(Sector s, Good good)` |  |
-| 718 | 11 | `private static Map<Good, Set<Trade>> sellerPricedTrades(Point p, Game g)` | (j) Every seller-priced market's trades as the live city has them a month on (FB3, FW6-C), kept by object: Trade is a record, so a set that asked equals() would call this month's sale the last one's. |
-| 735 | 11 | `private static void placeATradeByHand(Point p, Game g, Game back, Map<Good, Set<Trade>> firstMonth)` | FS17: on the caused point, after the first month on's saves are compared and before the second month, a trade placed by hand on every seller-priced market's list, on both twins (GoodsMarket.record, the model's own fil... |
-| 748 | 1 | `static String handTradeSaw(Good good)` | FS17: what a seller-priced market's fixture counts of the trade the harness placed on its list. |
-| 751 | 8 | `private static void tradesOfTheFirstMonthGone(Point p, Game g, Map<Good, Set<Trade>> firstMonth)` | ...and a month later none of those trades is on its market's list: a seller-priced good's month begins as a traded good's does (Markets.startSellerPricedMonth()). |
-| 766 | 23 | `private static void skips(Point p, Game g, Game back)` | (f) Two skips run on each city from the same month, and the second report's health figures compared. |
-| 790 | 1 | `private static int outbreakMonths(TimeSkipReport report)` |  |
-| 797 | 7 | `private static void startOutbreak(Game game)` | FS17: an outbreak put in force by Health's own restore, in the order getState() lays it out: the severity (CAUSED_OUTBREAK), the month it began (this one) and a sick rate with the outbreak on top of what the city had ... |
+| 516 | 35 | `static Point reload(GameFiles files, Game g, String city, HandOrder order)` | ...with the hand order the harness made on the live city before it, if any (FB3, FW6-C), so a month on can read the seller rows it put back. |
+| 553 | 26 | `private static Compared[] saveAndCompare(GameFiles files, Game g, Game back, String when)` | Both cities saved (the live one to slot 2, the reloaded to slot 3) and their files compared: {the history's, the save's}. |
+| 581 | 1 | **type** `private record DisplacedHistory(byte[] bytes, SavedHistory.Reference reference)` | Pins keep the actual pre-write current/backup bytes available for proof after their paths are replaced. |
+| 583 | 13 | `private static List<DisplacedHistory> captureDisplacedHistory(Path history) throws IOException` |  |
+| 598 | 30 | `private static String conservedArchives(GameFiles files, Game back, Map<Path, String> before, List<DisplacedHistory> displaced,...` | Foreign sibling histories require exact originals; only proved actual prefixes discharge that obligation. |
+| 629 | 4 | `private static String historyBytesHash(byte[] bytes)` |  |
+| 635 | 11 | `private static Compared compareProvedFigures(Path live, Path reloaded)` | Only saveAndCompare separates metadata: it independently proves the exact child, origin duty, pair and reopened figures. |
+| 655 | 60 | `private static void observeTheLoad(Point p, Game g, Game back)` | Right after the load, before any month: (c) every market's tally of the month just closed - the goods imported, exported, filled at home, offered and bid for, and the units drawn since (FB3, FW6-C); the trades list ha... |
+| 717 | 12 | `private static void compareDraws(Cause c, String good, List<Trade> live, List<Trade> re)` | (i) One market's draws since the month closed, the live city's against the reloaded city's: how many, and each one's seller, buyer, units and price. |
+| 731 | 3 | `private static SectorBooks.Shares shareRecord(double[] a)` | FS17: a record of the books' shares as SectorBooks.sharesToSave() lays it out in its slots. |
+| 735 | 14 | `private static void compareShares(Cause c, String what, SectorBooks.Shares live, SectorBooks.Shares re)` |  |
+| 755 | 43 | `private static void observeAMonthOn(Point p, Game g, Game back)` | A month on: (a) each sector book's stock revaluation and whether it was counted, (b) Construction's materials drawn at home and imported in the month last struck, (k) Real Estate's count and share (RN2), and (c) the i... |
+| 799 | 4 | `private static double soldAtHome(Sector s, Good good)` |  |
+| 808 | 11 | `private static Map<Good, Set<Trade>> sellerPricedTrades(Point p, Game g)` | (j) Every seller-priced market's trades as the live city has them a month on (FB3, FW6-C), kept by object: Trade is a record, so a set that asked equals() would call this month's sale the last one's. |
+| 825 | 11 | `private static void placeATradeByHand(Point p, Game g, Game back, Map<Good, Set<Trade>> firstMonth)` | FS17: on the caused point, after the first month on's saves are compared and before the second month, a trade placed by hand on every seller-priced market's list, on both twins (GoodsMarket.record, the model's own fil... |
+| 838 | 1 | `static String handTradeSaw(Good good)` | FS17: what a seller-priced market's fixture counts of the trade the harness placed on its list. |
+| 841 | 8 | `private static void tradesOfTheFirstMonthGone(Point p, Game g, Map<Good, Set<Trade>> firstMonth)` | ...and a month later none of those trades is on its market's list: a seller-priced good's month begins as a traded good's does (Markets.startSellerPricedMonth()). |
+| 856 | 23 | `private static void skips(Point p, Game g, Game back)` | (f) Two skips run on each city from the same month, and the second report's health figures compared. |
+| 880 | 1 | `private static int outbreakMonths(TimeSkipReport report)` |  |
+| 887 | 7 | `private static void startOutbreak(Game game)` | FS17: an outbreak put in force by Health's own restore, in the order getState() lays it out: the severity (CAUSED_OUTBREAK), the month it began (this one) and a sick rate with the outbreak on top of what the city had ... |
 
-### the report (lines 805-1010)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 808 | 5 | `static void check(String label, boolean ok, String detail, List<String> more)` | One labelled assertion, printed either way; a failing one lists, under its line, what differs. |
-| 814 | 1 | `static void check(String label, boolean ok, String detail)` |  |
-| 817 | 6 | `static void nothingDiffers(String label, Findings f, String what)` | An assertion that nothing differs: the first difference on its line, the others (to SHOWN) under it, the rest counted. |
-| 824 | 5 | `static String seen(Map<String, Integer> saw)` |  |
-| 830 | 5 | `static Map<String, Integer> sawTogether(List<Point> points, Function<Point, Cause> cause)` |  |
-| 836 | 3 | `static boolean allAbove0(Map<String, Integer> saw)` |  |
-| 840 | 1 | `static String when(Point p, int monthsOn)` |  |
-| 843 | 16 | `static void history(List<Point> points)` | Sections 1 and 4's history lines: the fixture line first, then each checkpoint a month on and two months on. |
-| 861 | 12 | `static void whole(List<Point> points)` | Sections 2 and 4's whole-save lines. |
-| 874 | 74 | `static void section3(List<Point> points)` |  |
-| 957 | 4 | `static void closeEveryHome(RealEstate landlord)` | RES3-G: EVERY HOME CLOSED, THE SHARE WHOLE TO THE LAST BIT. |
-| 963 | 1 | `static Point causedPoint(List<Point> points)` | The caused point (FS17): the city after its last checkpoint, with the causes set by hand, or null. |
-| 966 | 4 | `static Point pointOf(List<Point> points, String city)` | The point of the city named, compared without a problem, or null (REV-FB16: the caused point's and the last one's). |
-| 975 | 10 | `static void onCausedPoint(Point caused, String id, Function<Point, Cause> which, String...keys)` | FS17: the fixture of a cause the harness sets by hand: the caused point's OWN city showed each of the named figures above zero, whatever the checkpoints showed (a figure the checkpoints alone could supply would be fou... |
-| 987 | 12 | `static void causedCause(List<Point> points, Function<Point, Cause> which, String id, String when, String label)` | A cause whose fixture the caused point supplies (FB3, FW6-C): the line says what the checkpoints alone showed. |
-| 1001 | 9 | `static void cause(List<Point> points, Function<Point, Cause> which, String id, String when, String label)` | One cause: the fixture line (the live city showed it at work, in every way named), then its parity at each checkpoint. |
-
-### the autosave (FB3, REV-FB3-1) (lines 1011-1089)
+### the report (lines 895-1100)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1014 | 14 | **type** `static final class Autosaved` | What section 5 found: the city the month-end autosave holds, loaded from that slot, against the city that wrote it. |
-| 1035 | 34 | `static Autosaved autosaveAndReload(GameFiles files, Game g)` | The live city played on, a month at a time, to the month its autosave falls due in, under a save clock past the floor at every look (SaveSlotCheck's), so the game writes the autosave where it writes it: at that month'... |
-| 1071 | 18 | `static void section5(Autosaved a)` | Section 5's lines: the two fixtures (the game wrote the autosave at its month's end, in a month that drew), then the draws, the history and the save. |
+| 898 | 5 | `static void check(String label, boolean ok, String detail, List<String> more)` | One labelled assertion, printed either way; a failing one lists, under its line, what differs. |
+| 904 | 1 | `static void check(String label, boolean ok, String detail)` |  |
+| 907 | 6 | `static void nothingDiffers(String label, Findings f, String what)` | An assertion that nothing differs: the first difference on its line, the others (to SHOWN) under it, the rest counted. |
+| 914 | 5 | `static String seen(Map<String, Integer> saw)` |  |
+| 920 | 5 | `static Map<String, Integer> sawTogether(List<Point> points, Function<Point, Cause> cause)` |  |
+| 926 | 3 | `static boolean allAbove0(Map<String, Integer> saw)` |  |
+| 930 | 1 | `static String when(Point p, int monthsOn)` |  |
+| 933 | 16 | `static void history(List<Point> points)` | Sections 1 and 4's history lines: the fixture line first, then each checkpoint a month on and two months on. |
+| 951 | 12 | `static void whole(List<Point> points)` | Sections 2 and 4's whole-save lines. |
+| 964 | 74 | `static void section3(List<Point> points)` |  |
+| 1047 | 4 | `static void closeEveryHome(RealEstate landlord)` | RES3-G: EVERY HOME CLOSED, THE SHARE WHOLE TO THE LAST BIT. |
+| 1053 | 1 | `static Point causedPoint(List<Point> points)` | The caused point (FS17): the city after its last checkpoint, with the causes set by hand, or null. |
+| 1056 | 4 | `static Point pointOf(List<Point> points, String city)` | The point of the city named, compared without a problem, or null (REV-FB16: the caused point's and the last one's). |
+| 1065 | 10 | `static void onCausedPoint(Point caused, String id, Function<Point, Cause> which, String...keys)` | FS17: the fixture of a cause the harness sets by hand: the caused point's OWN city showed each of the named figures above zero, whatever the checkpoints showed (a figure the checkpoints alone could supply would be fou... |
+| 1077 | 12 | `static void causedCause(List<Point> points, Function<Point, Cause> which, String id, String when, String label)` | A cause whose fixture the caused point supplies (FB3, FW6-C): the line says what the checkpoints alone showed. |
+| 1091 | 9 | `static void cause(List<Point> points, Function<Point, Cause> which, String id, String when, String label)` | One cause: the fixture line (the live city showed it at work, in every way named), then its parity at each checkpoint. |
 
-### the Earth (lines 1090-1111)
+### the autosave (FB3, REV-FB3-1) (lines 1101-1186)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1093 | 18 | `static boolean earthHere()` | Whether section 4 can run: earth-2.bin named (-Dcbs.earth, or at data/earth-2.bin) and the game reading it; says so in one line where not. |
+| 1104 | 14 | **type** `static final class Autosaved` | What section 5 found: the city the month-end autosave holds, loaded from that slot, against the city that wrote it. |
+| 1125 | 41 | `static Autosaved autosaveAndReload(GameFiles files, Game g)` | The live city played on, a month at a time, to the month its autosave falls due in, under a save clock past the floor at every look (SaveSlotCheck's), so the game writes the autosave where it writes it: at that month'... |
+| 1168 | 18 | `static void section5(Autosaved a)` | Section 5's lines: the two fixtures (the game wrote the autosave at its month's end, in a month that drew), then the draws, the history and the save. |
 
-### the run (lines 1112-1167)
+### the Earth (lines 1187-1208)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1114 | 53 | `public static void main(String[] args)` |  |
+| 1190 | 18 | `static boolean earthHere()` | Whether section 4 can run: earth-2.bin named (-Dcbs.earth, or at data/earth-2.bin) and the game reading it; says so in one line where not. |
+
+### the run (lines 1209-1264)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1211 | 53 | `public static void main(String[] args)` |  |
 

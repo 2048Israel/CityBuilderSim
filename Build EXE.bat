@@ -81,7 +81,11 @@ rem  java.se set. jdk.localedata is added on top so the money and number
 rem  formatting behaves on machines that are not set to English. jdk.crypto.ec
 rem  is Send feedback's (LN1): on Java 21 the elliptic curves an https
 rem  handshake needs are there, and without it the site refuses the handshake.
-set "MODULES=java.base,java.desktop,java.scripting,java.sql,jdk.jfr,jdk.unsupported,jdk.localedata,jdk.crypto.ec"
+rem  The javafx ones are pom.xml's three (SIGN1), linked from OpenJFX's jmods
+rem  so that JavaFX's DLLs sit in runtime\bin\javafx: from the jar, JavaFX
+rem  unpacks them unsigned into the player's .openjfx\cache at every start,
+rem  and Smart App Control blocks them there.
+set "MODULES=java.base,java.desktop,java.scripting,java.sql,jdk.jfr,jdk.unsupported,jdk.localedata,jdk.crypto.ec,javafx.controls,javafx.fxml,javafx.media"
 
 echo.
 echo  ===  Building %APPNAME% %APPVER%  ===
@@ -202,6 +206,15 @@ rem  cache outside git (about 175 MB; CBS_SOURCE_CACHE names another folder)
 rem  and checked every build. One missing or changed and there is no build.
 set "SOURCES=%USERPROFILE%\Tools\CityBuilderSim-sources"
 if defined CBS_SOURCE_CACHE set "SOURCES=%CBS_SOURCE_CACHE%"
+rem  SIGN1: the cache holds the pinned JavaFX jmods too, fetched and checked
+rem  the same way; they are linked into the runtime, never staged.
+rem
+rem  The signing settings (SIGN1, Jerus, 2026-12-16): a file outside git,
+rem  never in the repository, naming signtool, Artifact Signing's dlib, its
+rem  metadata json and the timestamp address; CBS_SIGNING names another file.
+rem  Until it exists the build says "signing skipped" and goes on unsigned.
+set "SIGNING=%USERPROFILE%\Tools\CityBuilderSim-signing\signing.txt"
+if defined CBS_SIGNING set "SIGNING=%CBS_SIGNING%"
 "%JDK%\bin\java.exe" -cp "%JARPATH%" ham.citybuildersim.tools.Packaging fetch "%SOURCES%"
 if not "%ERRORLEVEL%"=="0" (
     echo.
@@ -263,11 +276,15 @@ rem ------------------------------ the runtime ------------------------------
 rem  Temurin's own jlink makes the runtime, with the options jpackage would
 rem  have used itself, and jpackage takes it as it is. Temurin's NOTICE, its
 rem  distribution's notice, goes beside the runtime's release file and legal
-rem  folder, where the Credits page reads them.
+rem  folder, where the Credits page reads them. JavaFX's modules come from
+rem  the pinned jmods, unpacked from the cache into build\javafx-jmods (SIGN1).
 if exist "build\runtime" rmdir /s /q "build\runtime"
+if exist "build\javafx-jmods" rmdir /s /q "build\javafx-jmods"
+"%JDK%\bin\java.exe" -cp "%JARPATH%" ham.citybuildersim.tools.Packaging jmods "%SOURCES%" "build\javafx-jmods"
+if not "%ERRORLEVEL%"=="0" goto unfit
 rem  source\README.txt gives this command as runtime.jlink in the pins, and
 rem  PackagingCheck holds the two the same: change one, change the other.
-"%JDK%\bin\jlink.exe" --add-modules %MODULES% --strip-native-commands --strip-debug --no-man-pages --no-header-files --output "build\runtime"
+"%JDK%\bin\jlink.exe" --module-path "build\javafx-jmods" --add-modules %MODULES% --strip-native-commands --strip-debug --no-man-pages --no-header-files --output "build\runtime"
 if not "%ERRORLEVEL%"=="0" (
     echo.
     echo   jlink failed - the reason is above.
@@ -358,6 +375,19 @@ echo  Staging the source archives and the notices...
 "%JDK%\bin\java.exe" -cp "%JARPATH%" ham.citybuildersim.tools.Packaging stage "%SOURCES%" "%DIST%\%APPNAME%"
 if not "%ERRORLEVEL%"=="0" goto unfit
 "%JDK%\bin\java.exe" -cp "%JARPATH%" ham.citybuildersim.tools.Packaging verify "%DIST%\%APPNAME%"
+if not "%ERRORLEVEL%"=="0" goto unfit
+
+rem ------------------------------- the signatures -------------------------------
+rem  SIGN1 (Jerus, 2026-12-16): Smart App Control blocks an exe or dll that
+rem  carries no signature it trusts, and the launcher carried none. Every
+rem  unsigned exe and dll in the image is signed with signtool through Azure
+rem  Artifact Signing, SHA-256 with an RFC 3161 timestamp, the files Temurin
+rem  and Microsoft signed left as they are. Without the settings file the
+rem  step prints one line and the build goes on. Then the check names every
+rem  exe and dll still unsigned; once the settings exist, one left is a stop.
+"%JDK%\bin\java.exe" -cp "%JARPATH%" ham.citybuildersim.tools.Packaging sign "%SIGNING%" "%DIST%\%APPNAME%"
+if not "%ERRORLEVEL%"=="0" goto unfit
+"%JDK%\bin\java.exe" -cp "%JARPATH%" ham.citybuildersim.tools.Packaging unsigned "%SIGNING%" "%DIST%\%APPNAME%"
 if not "%ERRORLEVEL%"=="0" goto unfit
 
 rem ------------------------------- the zip -------------------------------

@@ -1,5 +1,6 @@
 package ham.citybuildersim.ui;
 
+import ham.citybuildersim.Denomination;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleFunction;
 import javafx.geometry.Pos;
@@ -28,7 +29,7 @@ import static ham.citybuildersim.ui.Levers.*;
  * one of them with an ad-hoc pair of buttons of its own. Three shapes of one
  * control, each with its own idea of how wide the reading was and whether
  * the ends were said. This replaced all three: every dial on the policy tab,
- * and the fare on Services, is Ladder.of(...).build().
+ * and the fare on Services, uses the same Ladder with a grid in its own units.
  *
  * THE SENSITIVITY IS THE STEP, AND NOTHING ELSE. The buttons move one step,
  * the slider snaps to it, and the ends line says what it is. There is no
@@ -98,23 +99,47 @@ public final class Ladder {
     private String[] markNames = new String[0];
     private DoubleConsumer track;
     private String idle;
+    private String resting;
+    private Slider control;
 
-    private Ladder(double min, double max, double step, DoubleFunction<String> reads) {
-        this.min = min;
-        this.max = Math.max(min, max);
-        this.step = step;
+    /** The money it was drawn in (Kept.epoch()): a move is handed on in it only. */
+    private final int drawnIn = Kept.epoch();
+
+    private Ladder(Grid grid, DoubleFunction<String> reads) {
+        this.min = grid.min();
+        this.max = grid.max();
+        this.step = grid.step();
         this.reads = reads;
         this.stepReads = reads;
         this.current = min;
     }
 
-    /**
-     * A dial from min to max in steps of step, read by reads - the same
-     * formatter for the reading, the ends and, unless stepReads() says
-     * otherwise, the step.
-     */
-    public static Ladder of(double min, double max, double step, DoubleFunction<String> reads) {
-        return new Ladder(min, max, step, reads);
+    /** A control's bounds and step in the units its callbacks take. */
+    public static final class Grid {
+        private final double min, max, step;
+
+        private Grid(double min, double max, double step) {
+            this.min = min;
+            this.max = Math.max(min, max);
+            this.step = step;
+        }
+
+        public double min() { return min; }
+        public double max() { return max; }
+        public double step() { return step; }
+
+        /** Reads the thumb, bounds and step using one formatter by default. */
+        public Ladder readBy(DoubleFunction<String> reads) { return new Ladder(this, reads); }
+    }
+
+    /** A grid for counts, physical quantities, ratios or other values outside the local currency. */
+    public static Grid dimensionless(double min, double max, double step) {
+        return new Grid(min, max, step);
+    }
+
+    /** A grid in founding money, converted to the city's current unit. */
+    public static Grid money(double min, double max, double step, Denomination denomination) {
+        return new Grid(denomination.money(min), denomination.money(max), denomination.money(step));
     }
 
     /** What the city is charging now: the reading is in accent when the thumb is off it. */
@@ -162,11 +187,33 @@ public final class Ladder {
     /** What the reading says, in grey, while the thumb sits on the current value and nothing is staged (0.7.36): "three rates" for a dial whose current is one of several. */
     public Ladder idle(String words) { idle = words; return this; }
 
+    /** The thumb represents just one of several different rates until the player moves it. */
+    Ladder resting(String words) { resting = words; return this; }
+
+    /** The actual slider after build, for pages that follow a held thumb through a redraw. */
+    Slider control() { return control; }
+
+    /** Follow a built dial alongside its own estimate, including a thumb held through a redraw. */
+    void alsoTrack(DoubleConsumer next) {
+        track = track == null ? next : track.andThen(next);
+        if (Kept.held(control)) next.accept(shown());
+    }
+
     /** The keys a slider keeps the latest build's ladder and reading label under, for the listener added once to read. */
     private static final String LADDER = "kept.ladder", READING_LABEL = "kept.reading";
 
     /** The dial: the row of −, slider, + and reading over the ends line. */
     public VBox build() {
+        return build(false, null, Double.NaN, null);
+    }
+
+    /** A dial in a table (TXS2). The same slider, steps, reading and hand, with its range in the
+     * row's optional details. A reference tick is in slider units (zero for a tax offset). */
+    VBox inline(String previous, double reference, VBox details) {
+        return build(true, previous, reference, details);
+    }
+
+    private VBox build(boolean inline, String previous, double reference, VBox details) {
 
         if ((stage == null) == (apply == null)) {
             throw new IllegalStateException("a ladder either stages or applies at once - exactly one callback");
@@ -178,13 +225,15 @@ public final class Ladder {
         // on it left alone: while it is held (a month landed mid-drag) neither its range nor its thumb
         // is set, and the reading says what the listener would for the thumb's own snapped value.
         Slider bar = Kept.of(Slider.class, () -> new Slider(min, max, at));
+        control = bar;
         Kept.grip(bar);
         bar.getProperties().put(LADDER, this);
         bar.setBlockIncrement(step);
-        bar.setMajorTickUnit(Math.max(step, 1e-9));
+        bar.setMajorTickUnit(step > 0 ? step : 1e-9);
         bar.setMinorTickCount(0);
         bar.setSnapToTicks(true);
-        double slider = Math.max(60, wide - READING - 2 * BUTTON - 3 * GAP);
+        double readingWidth = inline ? 58 : READING;
+        double slider = Math.max(60, wide - readingWidth - 2 * BUTTON - 3 * GAP);
         bar.setPrefWidth(slider);
         bar.setMaxWidth(slider);
         Kept.give(bar.disableProperty(), greyed);
@@ -195,18 +244,32 @@ public final class Ladder {
 
         // The reading's words and style are worked out first and set once each (KP2b): a label made empty and then told its words is two
         // changes of its text a draw, and the CSS and layout they ask for run every month.
-        Said says = said(thumb, held ? moved(thumb, current, step) : off);
+        Said says = !held && resting != null ? new Said(resting, Palette.words(Palette.SIZE_BODY, Palette.TEXT_MUTED))
+                : said(thumb, held ? moved(thumb, current, step) : off);
         Label reading = Kept.label(says.text());
         reading.setStyle(says.style());
-        reading.setPrefWidth(READING);
-        reading.setMinWidth(READING);
+        reading.setPrefWidth(readingWidth);
+        reading.setMinWidth(readingWidth);
         reading.setAlignment(Pos.CENTER_RIGHT);
         reading.setWrapText(true);
         bar.getProperties().put(READING_LABEL, reading);
 
         // Added once, and it reads the ladder and the reading of the latest build: what the first build
         // captured is last month's. The ladder's own sets at a draw are not the player's, and say nothing.
+        // The money the hand took the thumb in (REV-CUR1 delta 4, 6): a page drawn while it is held - Space pressed mid-drag runs the clock - hands
+        // the release to the latest ladder, drawn in the new money, while the thumb stands where the old money put it; the press says which.
+        // The mouse's press and each key's are kept apart, each ended by its own release (Kept, THE PRESS; delta 5, 6): an arrow let go
+        // mid-drag, its press taken by the clock's speed, ends nothing of the drag's.
+        Kept.armed(bar);
         if (Kept.isNew(bar)) {
+            // The hand's gesture is the primary button's (REV-CUR1 delta 6, 1): another button pressed, alone or mid-drag, moves no thumb and
+            // commits nothing; its release is not the drag's.
+            bar.addEventFilter(javafx.scene.input.MouseEvent.ANY, e -> {
+                javafx.event.EventType<? extends javafx.scene.input.MouseEvent> t = e.getEventType();
+                if (t == javafx.scene.input.MouseEvent.MOUSE_DRAGGED ? !e.isPrimaryButtonDown()
+                        : (t == javafx.scene.input.MouseEvent.MOUSE_PRESSED || t == javafx.scene.input.MouseEvent.MOUSE_RELEASED
+                                || t == javafx.scene.input.MouseEvent.MOUSE_CLICKED) && e.getButton() != javafx.scene.input.MouseButton.PRIMARY) e.consume();
+            });
             bar.valueProperty().addListener((o, was, now) -> {
                 if (Kept.drawing()) return;
                 Ladder l = (Ladder) bar.getProperties().get(LADDER);
@@ -215,17 +278,48 @@ public final class Ladder {
                 if (l.track != null) l.track.accept(v);
             });
         }
-        Runnable commit = () -> hand(bar.getValue());
-        Kept.give(bar.onMouseReleasedProperty(), e -> commit.run());
-        bar.setOnKeyReleased(e -> commit.run());
+        java.util.function.IntConsumer commit = in -> {
+            if (!Kept.current(in)) {   // taken in the old money: let go, told, the thumb back where the new money draws it
+                settle(bar, min, max, at);
+                read(reading, at, off);
+                return;
+            }
+            hand(bar.getValue(), in);
+        };
+        Kept.give(bar.onMouseReleasedProperty(), e -> commit.accept(Kept.pressedIn(bar, drawnIn)));
+        // A key's release hands on only the move its own press made here.
+        bar.setOnKeyReleased(e -> { Integer in = Kept.released(bar); if (in != null) commit.accept(Math.min(in, drawnIn)); });
 
+        double tolerance = step * 1e-9;
+        boolean canStep = !greyed && step > 0;
+        javafx.scene.Node rate = reading;
+        if (previous != null) rate = Kept.scope("previous", () -> {
+            javafx.scene.text.Text was = Kept.text();
+            was.setText(previous);
+            was.setStrikethrough(true);
+            was.setStyle(Palette.figure(Palette.SIZE_LABEL, Palette.TEXT_MUTED) + " -fx-fill: " + Palette.TEXT_MUTED + ";");
+            VBox pair = Kept.column(0, was, reading);
+            pair.setAlignment(Pos.CENTER_RIGHT);
+            return pair;
+        });
         HBox row = Kept.row(GAP,
-                stepButton("−", !greyed && at - step >= min - 1e-12, () -> hand(at - step)),
+                stepButton("−", canStep && at - step >= min - tolerance, () -> hand(at - step)),
                 bar,
-                stepButton("+", !greyed && at + step <= max + 1e-12, () -> hand(at + step)),
-                reading);
+                stepButton("+", canStep && at + step <= max + tolerance, () -> hand(at + step)),
+                rate);
         row.setAlignment(Pos.CENTER_LEFT);
         row.setMaxWidth(wide);
+        if (reference >= min && reference <= max && max > min) {
+            // Leave the thumb clear, including when it sits on the reference itself.
+            javafx.scene.layout.Region tick = Kept.region();
+            Kept.give(tick.managedProperty(), false);
+            Kept.give(tick.mouseTransparentProperty(), true);
+            tick.setStyle("-fx-border-color: " + Palette.TEXT_LABEL + "; -fx-border-width: 5 0 5 0;");
+            tick.resize(2, BUTTON);
+            tick.relocate(BUTTON + GAP + Marks.INSET - 1 + (slider - 2 * Marks.INSET) * (reference - min) / (max - min), 0);
+            row.getChildren().add(tick);
+        }
+        if (inline && details == null) return Kept.column(0, row);
 
         Label ends = Kept.label(reads.apply(min) + " to " + reads.apply(max)
                 + "   ·   one step is " + stepReads.apply(step)
@@ -233,11 +327,16 @@ public final class Ladder {
                 + (apply != null ? "   ·   set at once" : ""));
         ends.setStyle(Palette.words(Palette.SIZE_CAPTION,
                 greyed ? Palette.TEXT_SPENT : off ? Palette.ACCENT : Palette.TEXT_SPENT));
+        if (inline) {
+            ends.setWrapText(true);
+            details.getChildren().add(ends);
+            return Kept.column(0, row);
+        }
 
         VBox box = Kept.column(1, row);
         if (markAt.length > 0) {
             Marks under = Kept.of(Marks.class, Marks::new);
-            under.set(min, this.max, markAt, markNames, slider);
+            under.set(min, max, tolerance, markAt, markNames, slider);
             HBox lane = Kept.row(0, under);
             lane.setPadding(MARKS_ROOM);
             lane.setMaxWidth(wide);
@@ -302,7 +401,7 @@ public final class Ladder {
     static final class Marks extends javafx.scene.layout.Pane {
         /** Half the slider's thumb: the track's travel starts and ends this far in. */
         static final double INSET = 8;
-        private double min, max;
+        private double min, max, tolerance;
         private double[] at = new double[0];
         private final java.util.List<javafx.scene.layout.Region> ticks = new java.util.ArrayList<>();
         private final java.util.List<Label> names = new java.util.ArrayList<>();
@@ -317,11 +416,13 @@ public final class Ladder {
         }
 
         /** What the marks show now: the dial's ends, where each mark sits and what it is called, and the width. */
-        void set(double min, double max, double[] at, String[] names, double width) {
-            boolean moved = !told || this.min != min || this.max != max || !java.util.Arrays.equals(this.at, at);
+        void set(double min, double max, double tolerance, double[] at, String[] names, double width) {
+            boolean moved = !told || this.min != min || this.max != max || this.tolerance != tolerance
+                    || !java.util.Arrays.equals(this.at, at);
             told = true;
             this.min = min;
             this.max = max;
+            this.tolerance = tolerance;
             this.at = at.clone();
             boolean built = false;
             if (ticks.size() != at.length) {
@@ -394,7 +495,7 @@ public final class Ladder {
             double w = getWidth();
             double[][] p = placed(w);
             for (int i = 0; i < at.length; i++) {
-                boolean on = at[i] >= min - 1e-12 && at[i] <= max + 1e-12;
+                boolean on = at[i] >= min - tolerance && at[i] <= max + tolerance;
                 ticks.get(i).setVisible(on);
                 names.get(i).setVisible(on);
                 if (!on) continue;
@@ -420,8 +521,13 @@ public final class Ladder {
      * every move to a staged dial (back at the city's value it unstages), a
      * move off the current value to an at-once one.
      */
-    private void hand(double value) {
+    private void hand(double value) { hand(value, Kept.pressedIn(drawnIn)); }
+
+    /** ...the move taken in the money's `in`: a drag or a step drawn before a reform, or pressed before one, and let go after it holds the old
+     *  money: let go, and the inbox says so (REV-CUR1 delta 3, A; delta 5). */
+    private void hand(double value, int in) {
         if (greyed) return;
+        if (!Kept.current(in)) return;
         double v = bounded(snapped(value, min, step));
         if (stage != null) stage.accept(v);
         else if (moved(v, current, step)) apply.accept(v);
@@ -449,7 +555,8 @@ public final class Ladder {
                 + " -fx-background-color: " + (live ? Palette.CONTROL : Palette.PANEL) + ";"
                 + " -fx-text-fill: " + (live ? Palette.TEXT_HEAD : Palette.TEXT_SPENT) + ";"
                 + (live ? " -fx-cursor: hand;" : ""));
-        Kept.give(button.onActionProperty(), e -> go.run());
+        Kept.armed(button);
+        Kept.give(button.onActionProperty(), e -> Kept.letGo(button, go));   // its move as its press took it (Kept, THE PRESS)
         return button;
     }
 }

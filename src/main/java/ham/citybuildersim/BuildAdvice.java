@@ -2729,7 +2729,6 @@ public final class BuildAdvice {
 
     /** ...the real rate it is struck at, a year: the debt market's for LIFE_MONTHS less expected inflation (BusinessInvestment.realTestRate()). */
     public static double lifeRate(Game game) {
-        game.priceTheDebtMarket();
         return game.getBusinessInvestment().realTestRate(game.getDebtManager().quoteRate(0, LIFE_MONTHS));
     }
 
@@ -3649,7 +3648,7 @@ public final class BuildAdvice {
     static int screenSurveys;
 
     /** What the screens last read, and what it was read against. */
-    private record Shown(java.lang.ref.WeakReference<Landmasses> landmasses, int month, int version, long stamp, String fingerprint,
+    private record Shown(java.lang.ref.WeakReference<Landmasses> landmasses, int month, int version, long stamp, double unit, String fingerprint,
                          Map<Integer, Link> byIsland, Link advice) { }
 
     private static volatile Shown shownKept;
@@ -3679,11 +3678,12 @@ public final class BuildAdvice {
         Bridges bridges = game.getBridges();
         CityLand land = game.getLandManager().getCityLand();
         long stamp = land == null ? 0 : land.stamp();
+        double unit = game.getDenomination().getUnit();
         StringBuilder fingerprint = new StringBuilder().append(linkedTerminals(lms));
         for (int id : lms.unlinkedIds()) fingerprint.append(';').append(id).append(':').append(lms.portsAt(id)).append(':').append(bridges.buildingTo(id) ? 1 : 0);
         Shown kept = shownKept;
         if (kept != null && kept.landmasses().get() == lms && kept.month() == game.getMonth() && kept.version() == lms.version()
-                && kept.stamp() == stamp && kept.fingerprint().equals(fingerprint.toString())) return kept;
+                && kept.stamp() == stamp && kept.unit() == unit && kept.fingerprint().equals(fingerprint.toString())) return kept;
         shownReads++;
         Map<Integer, Link> by = new java.util.LinkedHashMap<>();
         for (Landmasses.Row r : lms.rows()) {
@@ -3697,7 +3697,7 @@ public final class BuildAdvice {
             if (advice == null && l.kind() != LinkKind.NONE) advice = l;
             if (first == null) first = l;
         }
-        Shown now = new Shown(new java.lang.ref.WeakReference<>(lms), game.getMonth(), lms.version(), stamp, fingerprint.toString(), by,
+        Shown now = new Shown(new java.lang.ref.WeakReference<>(lms), game.getMonth(), lms.version(), stamp, unit, fingerprint.toString(), by,
                 advice != null ? advice : first);
         shownKept = now;
         return now;

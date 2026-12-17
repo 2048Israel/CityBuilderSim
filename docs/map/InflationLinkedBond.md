@@ -1,6 +1,6 @@
 # InflationLinkedBond.java - 311 lines · 28 methods · 2 constants · model
 
-`ham/citybuildersim/InflationLinkedBond.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/InflationLinkedBond.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > An inflation-linked bond: a REAL coupon every month on a principal that
 > follows the city's price index, and at the end the indexed principal, never
@@ -41,7 +41,7 @@
 
 **Uses:** [Debt](Debt.md) (1), [Game](Game.md) (1)
 
-**Used by (17):** [BookDesk](BookDesk.md), [Borrowing](Borrowing.md), [BottomConsole](BottomConsole.md), [CapitalGainsCheck](CapitalGainsCheck.md), [ConsoleBench](ConsoleBench.md), [DebtManager](DebtManager.md), [DeskCheck](DeskCheck.md), [FinanceFigures](FinanceFigures.md), [FinanceSheets](FinanceSheets.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [FloatLinkCheck](FloatLinkCheck.md), [Game](Game.md), [GovernmentViewCheck](GovernmentViewCheck.md), [IssueCapCheck](IssueCapCheck.md), [KeptCheck](KeptCheck.md), [KeptPaperFixture](KeptPaperFixture.md)
+**Used by (18):** [BookDesk](BookDesk.md), [Borrowing](Borrowing.md), [BottomConsole](BottomConsole.md), [CapitalGainsCheck](CapitalGainsCheck.md), [ConsoleBench](ConsoleBench.md), [DebtManager](DebtManager.md), [DeskCheck](DeskCheck.md), [FinanceFigures](FinanceFigures.md), [FinanceSheets](FinanceSheets.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [FloatLinkCheck](FloatLinkCheck.md), [Game](Game.md), [GovernmentViewCheck](GovernmentViewCheck.md), [IssueCapCheck](IssueCapCheck.md), [KeptCheck](KeptCheck.md), [KeptPaperFixture](KeptPaperFixture.md), [ReformTwin](ReformTwin.md)
 
 ## Constants
 
