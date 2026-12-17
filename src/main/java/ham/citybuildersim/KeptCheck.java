@@ -3382,6 +3382,7 @@ public class KeptCheck {
         try {
             fx(() -> {
                 KeptBench.Page page = bench.land();
+                bench.landDetails(true);
                 bench.drawKept(page);
                 bench.settle();
                 check("before the island purchase the model has one row and the page has no landmasses box", city.books().single() && city.books().rows().size() == 1 && landmassGrid(bench) == null);
@@ -3690,6 +3691,7 @@ public class KeptCheck {
         KeptBench.Page land = fx(bench::land);
         fx(() -> {
             bench.home(land);
+            bench.landDetails(true);
             bench.drawKept(land);
             bench.passes();
             return null;
