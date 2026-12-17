@@ -105,7 +105,11 @@ every works; the hint needs none and is exact without one.
   months: `871a15a2909790d3` on main and on RLY1, 3,075 searches and 3,021
   null on both.
 - LongPlaytest's default trace (`-Dplaytest.trace`, the eight CSVs), main and
-  RLY1 on the laptop: TRACE-RESULT
+  RLY1 on the laptop: all eight files byte-identical
+  (`%TEMP%/cbs-RLY1/trace/{main,branch}.md5`; month.csv
+  `ceaf6a4b8da5375174f8a42760ec4ed8`, pop.csv `11f728715c2100288876b85e067b0468`,
+  bank.csv `8edf25a2dac47cfd7a8a66cc650b239f`). ★ So no ensemble (EN1: an
+  unchanged default trace needs no 80).
 - Population at month 2405 the same on both (4,992,216); LongPlaytest passed
   on both.
 
@@ -146,7 +150,21 @@ the map's own CPU are the measure here, and the box's gate the yardsticks.
   reading its plot (3 reds: no siding through the opened row, astray),
   keeping nothing (2 reds), reading the plot before the kept one (2 reds);
   the unmutated copy 0 reds.
-- PICK-RESULT
+- `./batch-check.sh --pick` on 5573ef257 (main c98b6f1b9, 0.9.352, merged),
+  on the laptop (the box ran SCH1-R11's ensemble): 14 picked, 16 run in
+  1,728 s, exit 3, PowerPlanCheck 9 the only red, main's known red ("whole-order
+  delivery obligation"). MainLineCheck, MapCheck, IslandRailCheck,
+  QuayRailCheck, GatewayCheck, JunctionCheck, RailDrawCheck, TruckRouteCheck,
+  PlanCheck, BridgeMapCheck, CrossingCheck, EarthTerrainCheck, IslandNetCheck
+  and TimingCheck passed. 15 timing assertions soft on the laptop's load
+  (MapCheck 12: the sidecar at 5 and 10 billion, screens and stamps;
+  EarthTerrainCheck 2; PlanCheck 1), none of them the sidings'; the gate
+  judges them on the box.
+- The pick's review line: "needed - threading: AtomicLong, volatile in
+  CityRuns.java". Those are the harness counters and the verify switch, as
+  SPD1-L's: the counters are added once a search, the switch read once a
+  search; the hints (`sidingBlocks`) are the city's own CityRuns', on the
+  model thread like the rest of its fields.
 
 ## For the manual
 

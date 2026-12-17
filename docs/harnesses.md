@@ -2,7 +2,7 @@
 
 Generated 2026-12-17 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**327 harness files, 42,714 labelled assertions.** AllChecks runs 327 of them.
+**327 harness files, 42,720 labelled assertions.** AllChecks runs 327 of them.
 
 ## Which harnesses read which class
 
@@ -31199,7 +31199,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L316 every month books its opening filled-post wage bill, including zero-bill startup
   - L320 the first decade's luxury shops retain a profit after wages and tax
 
-## MainLineCheck.java - 189 labelled assertions
+## MainLineCheck.java - 195 labelled assertions
 
 > The main line is the railway's run from its gateway to the freight station,
 > the yard nearest the gate arm's end, and it is drawn double where the city
@@ -31215,213 +31215,220 @@ _(this harness does not label its checks through a helper - it prints its findin
 >      arm's end, not between the hub and the yard.
 > ...
 
-- **L220 1. no yard**
-  - L228 the fixture lays a railway with an east gate arm
-  - L229 ...and no yard, so freightStation() is null
-  - L250 every plot of the gate arm (the hub and the row east of it) is M_MAIN
-  - L251 ...and no other plot of the track is M_MAIN
-- **L253 2. a yard on the gate arm**
-  - L263 the gate arm is long enough for a yard part way out
-  - L282 M_MAIN runs from the yard's anchor out to the gate arm's end
-  - L283 ...and not between the hub and the yard
-- **L285 3. a yard on the opposite arm**
-  - L294 the fixture lays the opposite (west) arm
-  - L296 ...far enough to put a yard before its end
-  - L322 the whole gate arm and the hub are M_MAIN
-  - L323 ...the opposite arm from the hub to the yard is M_MAIN
-  - L324 ...the opposite arm beyond the yard is not
-  - L325 ...and no other arm is M_MAIN
-- **L327 4. a yard on a later corridor**
-  - L341 a third corridor opens and one of its arms has steps
-  - L346 ...its interchange lies on an earlier arm
-  - L356 ...the earlier arm's plot at the interchange is M_MAIN
-  - L365 ...the later arm from its start to the yard is M_MAIN
-  - L366 ...the later arm beyond the yard is not
-- **L369 5. two yards**
-  - L382 of two yards on the gate arm, the one nearer its end is the freight station
-- **L385 6. no gateway**
-  - L396 with NO_GATEWAY nothing is marked M_MAIN
-  - L397 ...and freightStation() is null
-- **L399 7. double track**
-  - L416 setDoubleMain(true) marks M_DOUBLE on exactly the M_MAIN plots
-  - L423 ...false marks no M_DOUBLE
-  - L424 ...and signature() differs between the two
-- **L426 8. the hashes**
-  - L445 a nearer yard moving the station changes fill()'s hash with marks
-  - L446 ...with marks == null it does not
-  - L447 ...and frameHash() does not
-- **L449 9. on a real map**
-  - L453 yardCity's runs have a Freight Line, so the main line is double
-  - L457 ...with no gateway its freight station is null
-  - L458 ...and no tile's marks carry M_MAIN \| M_DOUBLE
-  - L460 ...its freight station is not null
-  - L461 ...and some tile's marks carry M_MAIN \| M_DOUBLE
-- **L464 10. a gate arm that bends**
-  - L469 the fixture starts a railway whose gate arm heads east
-  - L480 ...and bends it by hand into three stretches
-  - L494 every step of the bent gate arm, past its first stretch too, is M_MAIN
-  - L495 ...and each 45-degree step's corner with it
-  - L496 ...and no other plot: as many marked as the arm's steps, its start and its corners
-- **L601 the main arm (FX2)**
-  - L608 the fixture lays a railway with an east gate arm and the arm opposite it, both with track
-  - L614 the gate arm waits at the sea the city owns: its end is fewer than LOOK plots short of it
-  - L615 ...and the arm opposite it runs to the box's west edge, within LOOK plots of it
-  - L620 with no main arm set, mainArm() is the gate arm
-  - L621 ...mainLine() is the gate arm whole, from its start to its end
-  - L622 ...and fill() marks M_MAIN on every step of the gate arm and on no plot of any other arm
-  - L630 fixture: both arms are long enough for a yard part way along them
-  - L635 with no main arm set, the freight station is the yard nearest the gate arm's end: the gate arm's
-  - L637 setMainArm(west): mainArm() is the west arm
-  - L638 ...the freight station is the yard nearest the west arm's end: the west arm's, with a yard on the gate arm too
-  - L642 ...fill() marks M_MAIN from that yard's anchor out to the west arm's end
-  - L643 ...on no plot of the gate arm past the hub
-  - L644 ...and on no plot of any other arm, or off the arms
-  - L646 ...wayTo(the station) starts at the west arm's end plot's middle
-  - L651 ...runs along the west arm to the yard and goes no nearer the hub than it
-  - L660 fixture: a shorter railway has track on its gate and west arms and an arm with no steps
-  - L663 an arm with steps set as the main arm is the main arm
-  - L665 setMainArm(-1): the main arm is the gate arm
-  - L667 setMainArm(an arm with no steps): the main arm is the gate arm
-  - L669 ...and so is an index past the net's arms
-  - L671 ...and the main line is the gate arm whole
-  - L686 a corridor opens on the west arm, and its arm has track
-  - L697 ...the yard on it is the freight station, with the west arm the main arm
-  - L699 ...fill() marks M_MAIN on the west arm whole and on the corridor's arm to the yard
-  - L700 ...and on no plot of the gate arm, nor anywhere else but the hub
-  - L702 wayTo() reaches the corridor's yard
-  - L709 ...it starts at the west arm's end plot's middle
-  - L710 ...it turns at the corridor's start and never comes in to the hub's column
-  - L711 ...it has no plot twice: no doubling back
-  - L712 ...and every quarter plot of it is a plot the railway covers
-- **L747 two yards stacked on a corridor (FX3)**
-  - L775 the fixture lays a north-south corridor whose interchange is on the spine and whose track runs clear through both boxes
-  - L796 wayTo() reaches yard
-  - L802 each yard has a route to every one of its TileRaster.YARD_TRACKS sidings
-  - L831 each yard's every route ends on a north-south siding: its last leg has the same x at both ends
-  - L832 ...and enters the fan at an apex on the corridor's column: its last point on x = ix + 0.5 is no more than YARD_LADDER
-  - L855 no train runs across a siding: no leg of any route crosses another route's siding strictly inside both
-- **L920 the railway's ways: a main line, sidings, branches and the plots left over (FR7 slice 3)**
-  - L949 the railway is the gate arm, branches and sidings: no opposite arm, no perpendicular pair, no corridor
-  - L950 the main line waits at the city's ground, fewer than LOOK plots short of the box's east edge
-  - L956 the plots drawn are the main line's, the sidings' and the branches'
-  - L957 the surplus is the model's track less those drawn, and there is one (the fixture lays more track than the ways use)
-  - L960 the legend's words carry it: \"
-  - L975 the trains' way reaches every yard and every siding
-  - L987 every drawn track plot lies on a yard's way, a siding's way, or in a yard's box
-  - L999 no arm ends in country: each branch ends in a yard's box, each siding beside a works' box
-  - L1006 each yard keeps its own size: the first asked 24 x 24, the second 8 x 7, each laid YARD_LONG along its line and its footprint's
-  - L1013 the first yard stands on the main line
-  - L1021 the further yard stands beside the largest group of works: within YARD_APART of its middle
-  - L1022 ...and not beside the mine by the hub: farther from it than BRANCH_FROM
-  - L1023 ...it is more than a district from the line, so a branch reaches it: one
-  - L1029 ...a straight arm off the main line (its first plot on the gate arm, one stretch)
-  - L1030 ...as long as it needs: it ends on the yard's far edge, no farther
-  - L1034 two spurs, two sidings
-  - L1036 the first goes to the largest bulk works within a district of the line (w3), the second to the next (w1)
-  - L1038 ...each straight from the line: its plots are the distance to the works' edge
-  - L1050 ...leaving the main line, and ending in a loading shed (M_SHED), the only sheds there are
-  - L1055 ...none to the works a district away (the largest of all), to a well, nor to a smaller one: only two spurs
-  - L1060 laid again to the same counts, nothing moves
-  - L1066 the net reads back from its sidecar as it was (the branches and sidings are arms)
-  - L1068 ...and laying it again to the same counts moves nothing
-  - L1070 the sidecar round trip:
-  - L1080 two yards bundled stay where the works are bundled: no group a district from the first, so the second stands beside it, with no branch
-  - L1091 a short track (72 plots, a spur's) beside a station: the line runs to the city's edge anyway (FX5), so the 72 plots
-  - L1098 ...and with no station the 72 plots are the whole line, short of the city's edge, and no siding is laid
-  - L1107 with no gateway the main line is the hub alone: one plot, no arm, no siding, no branch, the rest the surplus
-  - L1109 ...and the yard still stands, in the hub's cell
-  - L1119 a gate arm that waits at the sea the city owns: the arm opposite it runs to the city's edge as the main line, the perpendicular pair has no track
-  - L1121 ...and the rest of the track is the surplus
-  - L1134 a railway grown as before (
-  - L1147 fixture: a highway runs across the works' column, so the straight way south is across it
-  - L1148 ...yet the works has its siding
-  - L1151 ...which turns once (two stretches) and has no plot on a highway or beside one
-  - L1165 a siding's route is a works' route: yard -1, not the station, no yard siding
-  - L1182 a bulk unit train (hoppers) runs to a siding too, and to the yards; no tank, mixed or container train goes to a siding
-  - L1187 with only a siding's route, only hopper trains run on it: the others have no route
-  - L1234 the yard city's spur is laid as a siding into the works beside its line: one, ending beside the works' box
-  - L1275 ...and every other route belongs to a yard, as before
-- **L1296 a station alone lays its main line (FX5)**
-  - L1300 fixture: the Rail Depot's yard is smaller than the district's interior, so a spot on the line takes it
-  - L1309 a city with one Rail Depot and no track lays the main line: the gate arm has steps
-  - L1310 ...and it waits at the city's ground, fewer than LOOK plots short of the box's east edge
-  - L1312 ...the model has no track, so none is a siding's or a branch's, and there is no surplus
-  - L1315 ...the depot's yard is laid, asked for its own footprint, YARD_LONG along its line (FX5)
-  - L1317 ...and its box covers the main line: the yard's whole length along the east gate arm,
-  - L1324 control: the same ground with no station and no track lays no line
-  - L1333 a station with
-  - L1335 ...and lays no siding (the track is short of the line) and shows no surplus
-  - L1341 with the station gone and no track, its yard stands idle and the main line is held, not taken back (MF1)
-  - L1345 ...and with its idle time up, no station and no track, the line is taken back
-- **L1410 a yard is as long as a unit train along its line (FX5)**
-  - L1416 fixture: a unit train's length rounded up and two ladders (YARD_LONG) is longer than a cell's interior, so its yard must run on into the next cell
-  - L1423 fixture: both yards are laid on open ground
-  - L1432 ...it is YARD_LONG plots along its line,
-  - L1433 ...and min(w, h) of its footprint across,
-  - L1434 ...it covers a ring plot, the street between two cells
-  - L1435 ...and keeps the footprint it was asked for,
-  - L1451 a plan is given every plot of both long boxes as yard ground
-  - L1452 ...and lays no street on any of them: the ring street stops at the yard on both sides
-  - L1453 ...which the fixture causes: without the yards' ground the same plan lays a street across them
-  - L1460 water on every ring plot but the line's: both yards are still laid
-  - L1468 ...inside one cell, over no ring plot
-  - L1469 ...and it was asked for
-  - L1481 water on the rings and 28 plots into every cell: both yards are still laid
-  - L1498 laid again the next month, the long yards are the same boxes
-  - L1499 ...kept, not taken up and laid anew: the same box objects
-  - L1502 a yard laid short by the ground is kept short the next month too, the same box
-  - L1506 a yard asked for at another footprint is laid again, long where the ground allows, and keeps the new ask
-  - L1515 the long yards read back from the sidecar: the same runs
-  - L1518 ...each with the footprint it was asked for, not its box's size
-  - L1521 ...and laid again to the same asks it moves nothing: the yards are not laid anew
-  - L1528 a sidecar of FORMAT 9 reads each yard's footprint as its box's own width and height, and does not fail
-  - L1530 the sidecar round trip:
-  - L1548 the yard city's yards, laid by the map, are each asked for their type's footprint
-  - L1549 ...each stands on its line, YARD_LONG, the cell's interior or its footprint's length along it
-  - L1570 a long yard across a district's edge is one district's work, once
-  - L1571 ...clipped to the plots that district's frame holds as its own, 1 to DISTRICT - 1
-  - L1572 ...the district that holds more of its plots
-  - L1574 a yard wholly inside one district is that district's work as it was, its own box
-- **L1669 the railway's corner and its dead end (MF2)**
-  - L1680 fixture: the railway and the highways each have a hub, on rows of their own
-  - L1692 fixture: the gate arm heads east, the arm opposite it west, and both have track, with one yard
-  - L1696 fixture: the gate arm waits at the sea and the west arm runs on to the city's edge, where the world line leaves
-  - L1704 no corner of the railway turns more than 45 degrees (a stretch to the next, over every arm): the sharpest is
-  - L1712 ...nor any corner of the trains' way to a yard (wayTo()): the sharpest is
-  - L1732 the yard's way from the main arm's end walks plots the railway covers, no plot twice
-  - L1741 a highway's arm may still turn 90 degrees at the sea (its rules are as they were): the sharpest of its corners is
-  - L1742 ...and lays the plots it laid before:
-- **L1751 the station's yard laid short is laid again longer (TN1)**
-  - L1758 fixture: on open ground the station's Rail Depot is laid YARD_LONG along its line,
-  - L1779 fixture: with water 28 plots into every cell the station's yard is laid, short of YARD_LONG
-  - L1784 weighed in January (month
-  - L1788 the water gone, in a month that is no multiple of YARD_REWEIGH_MONTHS it is not weighed: the same box
-  - L1795 ...the next January it is laid again YARD_LONG along its line, on the main line, though nothing the railway is stamped by moved (red before TN1: a yard was k...
-  - L1797 ...and keeps the footprint it was asked for,
-  - L1800 ...and, YARD_LONG, it stays: laid again years later it is the same box object
-  - L1822 fixture: the main line runs east off the quarter line, a straight stretch longer than YARD_LONG
-  - L1823 fixture: the station's yard is laid at its footprint, shorter than the shortest train's tier (
-  - L1839 weighed in January, the station's yard is laid again YARD_LONG along the stretch off the quarter line, the track its whole length (red before TN1)
-  - L1841 ...on owned dry ground, off every highway: it fits
-  - L1842 ...and the trains' way reaches it (wayTo())
-  - L1859 fixture (STY1): with the canal
-  - L1866 ...its routes hold the mixed train and no unit train, and none of the month's unit trains of hoppers runs: every one unfit
-  - L1881 weighed in January, the station's yard is laid again YARD_LONG along the stretch off the quarter line, the track its whole length (red before STY1: kept at t...
-  - L1883 ...on owned dry ground, off every highway: it fits
-  - L1888 ...a route of it holds a unit train,
-  - L1907 Bergen's new ground can hold the unit-train box through the hub and beyond the old approach
-  - L1911 the existing station holds its box until the January review
-  - L1916 Bergen's January station has continuous quarter-line track through its unit-train box
-  - L1918 a hopper train has an approach from outside the station and fits its fan
-  - L1925 the sidecar carries the station's track and hopper route
-  - L1928 ...the loaded line and station are identical
-  - L1931 laying the loaded railway keeps the whole station and its hopper route
-- **L2047 (RR1) a main line that reaches no edge runs on past no train's way**
-  - L2062 fixture: on the island the gate arm waits at the sea, and so do
-  - L2066 no arm past the gate arm runs on past the trains' way: each has no steps or ends on the station's yard (red before RR1: they ran on to the sea)
-  - L2068 ...and the trains still reach the station along the line
-  - L2072 laid again a month later on ground whose version moved (the line grown again where it waited): the same
-  - L2082 control: open west to the city's edge, the arm opposite the gate arm runs on to it as FX2 has it, within LOOK plots of the box's west edge
+- **L229 1. no yard**
+  - L237 the fixture lays a railway with an east gate arm
+  - L238 ...and no yard, so freightStation() is null
+  - L259 every plot of the gate arm (the hub and the row east of it) is M_MAIN
+  - L260 ...and no other plot of the track is M_MAIN
+- **L262 2. a yard on the gate arm**
+  - L272 the gate arm is long enough for a yard part way out
+  - L291 M_MAIN runs from the yard's anchor out to the gate arm's end
+  - L292 ...and not between the hub and the yard
+- **L294 3. a yard on the opposite arm**
+  - L303 the fixture lays the opposite (west) arm
+  - L305 ...far enough to put a yard before its end
+  - L331 the whole gate arm and the hub are M_MAIN
+  - L332 ...the opposite arm from the hub to the yard is M_MAIN
+  - L333 ...the opposite arm beyond the yard is not
+  - L334 ...and no other arm is M_MAIN
+- **L336 4. a yard on a later corridor**
+  - L350 a third corridor opens and one of its arms has steps
+  - L355 ...its interchange lies on an earlier arm
+  - L365 ...the earlier arm's plot at the interchange is M_MAIN
+  - L374 ...the later arm from its start to the yard is M_MAIN
+  - L375 ...the later arm beyond the yard is not
+- **L378 5. two yards**
+  - L391 of two yards on the gate arm, the one nearer its end is the freight station
+- **L394 6. no gateway**
+  - L405 with NO_GATEWAY nothing is marked M_MAIN
+  - L406 ...and freightStation() is null
+- **L408 7. double track**
+  - L425 setDoubleMain(true) marks M_DOUBLE on exactly the M_MAIN plots
+  - L432 ...false marks no M_DOUBLE
+  - L433 ...and signature() differs between the two
+- **L435 8. the hashes**
+  - L454 a nearer yard moving the station changes fill()'s hash with marks
+  - L455 ...with marks == null it does not
+  - L456 ...and frameHash() does not
+- **L458 9. on a real map**
+  - L462 yardCity's runs have a Freight Line, so the main line is double
+  - L466 ...with no gateway its freight station is null
+  - L467 ...and no tile's marks carry M_MAIN \| M_DOUBLE
+  - L469 ...its freight station is not null
+  - L470 ...and some tile's marks carry M_MAIN \| M_DOUBLE
+- **L473 10. a gate arm that bends**
+  - L478 the fixture starts a railway whose gate arm heads east
+  - L489 ...and bends it by hand into three stretches
+  - L503 every step of the bent gate arm, past its first stretch too, is M_MAIN
+  - L504 ...and each 45-degree step's corner with it
+  - L505 ...and no other plot: as many marked as the arm's steps, its start and its corners
+- **L611 the main arm (FX2)**
+  - L618 the fixture lays a railway with an east gate arm and the arm opposite it, both with track
+  - L624 the gate arm waits at the sea the city owns: its end is fewer than LOOK plots short of it
+  - L625 ...and the arm opposite it runs to the box's west edge, within LOOK plots of it
+  - L630 with no main arm set, mainArm() is the gate arm
+  - L631 ...mainLine() is the gate arm whole, from its start to its end
+  - L632 ...and fill() marks M_MAIN on every step of the gate arm and on no plot of any other arm
+  - L640 fixture: both arms are long enough for a yard part way along them
+  - L645 with no main arm set, the freight station is the yard nearest the gate arm's end: the gate arm's
+  - L647 setMainArm(west): mainArm() is the west arm
+  - L648 ...the freight station is the yard nearest the west arm's end: the west arm's, with a yard on the gate arm too
+  - L652 ...fill() marks M_MAIN from that yard's anchor out to the west arm's end
+  - L653 ...on no plot of the gate arm past the hub
+  - L654 ...and on no plot of any other arm, or off the arms
+  - L656 ...wayTo(the station) starts at the west arm's end plot's middle
+  - L661 ...runs along the west arm to the yard and goes no nearer the hub than it
+  - L670 fixture: a shorter railway has track on its gate and west arms and an arm with no steps
+  - L673 an arm with steps set as the main arm is the main arm
+  - L675 setMainArm(-1): the main arm is the gate arm
+  - L677 setMainArm(an arm with no steps): the main arm is the gate arm
+  - L679 ...and so is an index past the net's arms
+  - L681 ...and the main line is the gate arm whole
+  - L696 a corridor opens on the west arm, and its arm has track
+  - L707 ...the yard on it is the freight station, with the west arm the main arm
+  - L709 ...fill() marks M_MAIN on the west arm whole and on the corridor's arm to the yard
+  - L710 ...and on no plot of the gate arm, nor anywhere else but the hub
+  - L712 wayTo() reaches the corridor's yard
+  - L719 ...it starts at the west arm's end plot's middle
+  - L720 ...it turns at the corridor's start and never comes in to the hub's column
+  - L721 ...it has no plot twice: no doubling back
+  - L722 ...and every quarter plot of it is a plot the railway covers
+- **L757 two yards stacked on a corridor (FX3)**
+  - L785 the fixture lays a north-south corridor whose interchange is on the spine and whose track runs clear through both boxes
+  - L806 wayTo() reaches yard
+  - L812 each yard has a route to every one of its TileRaster.YARD_TRACKS sidings
+  - L841 each yard's every route ends on a north-south siding: its last leg has the same x at both ends
+  - L842 ...and enters the fan at an apex on the corridor's column: its last point on x = ix + 0.5 is no more than YARD_LADDER
+  - L865 no train runs across a siding: no leg of any route crosses another route's siding strictly inside both
+- **L930 the railway's ways: a main line, sidings, branches and the plots left over (FR7 slice 3)**
+  - L959 the railway is the gate arm, branches and sidings: no opposite arm, no perpendicular pair, no corridor
+  - L960 the main line waits at the city's ground, fewer than LOOK plots short of the box's east edge
+  - L966 the plots drawn are the main line's, the sidings' and the branches'
+  - L967 the surplus is the model's track less those drawn, and there is one (the fixture lays more track than the ways use)
+  - L970 the legend's words carry it: \"
+  - L985 the trains' way reaches every yard and every siding
+  - L997 every drawn track plot lies on a yard's way, a siding's way, or in a yard's box
+  - L1009 no arm ends in country: each branch ends in a yard's box, each siding beside a works' box
+  - L1016 each yard keeps its own size: the first asked 24 x 24, the second 8 x 7, each laid YARD_LONG along its line and its footprint's
+  - L1023 the first yard stands on the main line
+  - L1031 the further yard stands beside the largest group of works: within YARD_APART of its middle
+  - L1032 ...and not beside the mine by the hub: farther from it than BRANCH_FROM
+  - L1033 ...it is more than a district from the line, so a branch reaches it: one
+  - L1039 ...a straight arm off the main line (its first plot on the gate arm, one stretch)
+  - L1040 ...as long as it needs: it ends on the yard's far edge, no farther
+  - L1044 two spurs, two sidings
+  - L1046 the first goes to the largest bulk works within a district of the line (w3), the second to the next (w1)
+  - L1048 ...each straight from the line: its plots are the distance to the works' edge
+  - L1060 ...leaving the main line, and ending in a loading shed (M_SHED), the only sheds there are
+  - L1065 ...none to the works a district away (the largest of all), to a well, nor to a smaller one: only two spurs
+  - L1070 laid again to the same counts, nothing moves
+  - L1076 the net reads back from its sidecar as it was (the branches and sidings are arms)
+  - L1078 ...and laying it again to the same counts moves nothing
+  - L1080 the sidecar round trip:
+  - L1090 two yards bundled stay where the works are bundled: no group a district from the first, so the second stands beside it, with no branch
+  - L1101 a short track (72 plots, a spur's) beside a station: the line runs to the city's edge anyway (FX5), so the 72 plots
+  - L1108 ...and with no station the 72 plots are the whole line, short of the city's edge, and no siding is laid
+  - L1117 with no gateway the main line is the hub alone: one plot, no arm, no siding, no branch, the rest the surplus
+  - L1119 ...and the yard still stands, in the hub's cell
+  - L1129 a gate arm that waits at the sea the city owns: the arm opposite it runs to the city's edge as the main line, the perpendicular pair has no track
+  - L1131 ...and the rest of the track is the surplus
+  - L1144 a railway grown as before (
+  - L1157 fixture: a highway runs across the works' column, so the straight way south is across it
+  - L1158 ...yet the works has its siding
+  - L1161 ...which turns once (two stretches) and has no plot on a highway or beside one
+  - L1175 a siding's route is a works' route: yard -1, not the station, no yard siding
+  - L1192 a bulk unit train (hoppers) runs to a siding too, and to the yards; no tank, mixed or container train goes to a siding
+  - L1197 with only a siding's route, only hopper trains run on it: the others have no route
+  - L1244 the yard city's spur is laid as a siding into the works beside its line: one, ending beside the works' box
+  - L1285 ...and every other route belongs to a yard, as before
+- **L1306 a station alone lays its main line (FX5)**
+  - L1310 fixture: the Rail Depot's yard is smaller than the district's interior, so a spot on the line takes it
+  - L1319 a city with one Rail Depot and no track lays the main line: the gate arm has steps
+  - L1320 ...and it waits at the city's ground, fewer than LOOK plots short of the box's east edge
+  - L1322 ...the model has no track, so none is a siding's or a branch's, and there is no surplus
+  - L1325 ...the depot's yard is laid, asked for its own footprint, YARD_LONG along its line (FX5)
+  - L1327 ...and its box covers the main line: the yard's whole length along the east gate arm,
+  - L1334 control: the same ground with no station and no track lays no line
+  - L1343 a station with
+  - L1345 ...and lays no siding (the track is short of the line) and shows no surplus
+  - L1351 with the station gone and no track, its yard stands idle and the main line is held, not taken back (MF1)
+  - L1355 ...and with its idle time up, no station and no track, the line is taken back
+- **L1420 a yard is as long as a unit train along its line (FX5)**
+  - L1426 fixture: a unit train's length rounded up and two ladders (YARD_LONG) is longer than a cell's interior, so its yard must run on into the next cell
+  - L1433 fixture: both yards are laid on open ground
+  - L1442 ...it is YARD_LONG plots along its line,
+  - L1443 ...and min(w, h) of its footprint across,
+  - L1444 ...it covers a ring plot, the street between two cells
+  - L1445 ...and keeps the footprint it was asked for,
+  - L1461 a plan is given every plot of both long boxes as yard ground
+  - L1462 ...and lays no street on any of them: the ring street stops at the yard on both sides
+  - L1463 ...which the fixture causes: without the yards' ground the same plan lays a street across them
+  - L1470 water on every ring plot but the line's: both yards are still laid
+  - L1478 ...inside one cell, over no ring plot
+  - L1479 ...and it was asked for
+  - L1491 water on the rings and 28 plots into every cell: both yards are still laid
+  - L1508 laid again the next month, the long yards are the same boxes
+  - L1509 ...kept, not taken up and laid anew: the same box objects
+  - L1512 a yard laid short by the ground is kept short the next month too, the same box
+  - L1516 a yard asked for at another footprint is laid again, long where the ground allows, and keeps the new ask
+  - L1525 the long yards read back from the sidecar: the same runs
+  - L1528 ...each with the footprint it was asked for, not its box's size
+  - L1531 ...and laid again to the same asks it moves nothing: the yards are not laid anew
+  - L1538 a sidecar of FORMAT 9 reads each yard's footprint as its box's own width and height, and does not fail
+  - L1540 the sidecar round trip:
+  - L1558 the yard city's yards, laid by the map, are each asked for their type's footprint
+  - L1559 ...each stands on its line, YARD_LONG, the cell's interior or its footprint's length along it
+  - L1580 a long yard across a district's edge is one district's work, once
+  - L1581 ...clipped to the plots that district's frame holds as its own, 1 to DISTRICT - 1
+  - L1582 ...the district that holds more of its plots
+  - L1584 a yard wholly inside one district is that district's work as it was, its own box
+- **L1679 the railway's corner and its dead end (MF2)**
+  - L1690 fixture: the railway and the highways each have a hub, on rows of their own
+  - L1702 fixture: the gate arm heads east, the arm opposite it west, and both have track, with one yard
+  - L1706 fixture: the gate arm waits at the sea and the west arm runs on to the city's edge, where the world line leaves
+  - L1714 no corner of the railway turns more than 45 degrees (a stretch to the next, over every arm): the sharpest is
+  - L1722 ...nor any corner of the trains' way to a yard (wayTo()): the sharpest is
+  - L1742 the yard's way from the main arm's end walks plots the railway covers, no plot twice
+  - L1751 a highway's arm may still turn 90 degrees at the sea (its rules are as they were): the sharpest of its corners is
+  - L1752 ...and lays the plots it laid before:
+- **L1761 the station's yard laid short is laid again longer (TN1)**
+  - L1768 fixture: on open ground the station's Rail Depot is laid YARD_LONG along its line,
+  - L1789 fixture: with water 28 plots into every cell the station's yard is laid, short of YARD_LONG
+  - L1794 weighed in January (month
+  - L1798 the water gone, in a month that is no multiple of YARD_REWEIGH_MONTHS it is not weighed: the same box
+  - L1805 ...the next January it is laid again YARD_LONG along its line, on the main line, though nothing the railway is stamped by moved (red before TN1: a yard was k...
+  - L1807 ...and keeps the footprint it was asked for,
+  - L1810 ...and, YARD_LONG, it stays: laid again years later it is the same box object
+  - L1832 fixture: the main line runs east off the quarter line, a straight stretch longer than YARD_LONG
+  - L1833 fixture: the station's yard is laid at its footprint, shorter than the shortest train's tier (
+  - L1849 weighed in January, the station's yard is laid again YARD_LONG along the stretch off the quarter line, the track its whole length (red before TN1)
+  - L1851 ...on owned dry ground, off every highway: it fits
+  - L1852 ...and the trains' way reaches it (wayTo())
+  - L1869 fixture (STY1): with the canal
+  - L1876 ...its routes hold the mixed train and no unit train, and none of the month's unit trains of hoppers runs: every one unfit
+  - L1891 weighed in January, the station's yard is laid again YARD_LONG along the stretch off the quarter line, the track its whole length (red before STY1: kept at t...
+  - L1893 ...on owned dry ground, off every highway: it fits
+  - L1898 ...a route of it holds a unit train,
+  - L1917 Bergen's new ground can hold the unit-train box through the hub and beyond the old approach
+  - L1921 the existing station holds its box until the January review
+  - L1926 Bergen's January station has continuous quarter-line track through its unit-train box
+  - L1928 a hopper train has an approach from outside the station and fits its fan
+  - L1935 the sidecar carries the station's track and hopper route
+  - L1938 ...the loaded line and station are identical
+  - L1941 laying the loaded railway keeps the whole station and its hopper route
+- **L2057 (RR1) a main line that reaches no edge runs on past no train's way**
+  - L2072 fixture: on the island the gate arm waits at the sea, and so do
+  - L2076 no arm past the gate arm runs on past the trains' way: each has no steps or ends on the station's yard (red before RR1: they ran on to the sea)
+  - L2078 ...and the trains still reach the station along the line
+  - L2082 laid again a month later on ground whose version moved (the line grown again where it waited): the same
+  - L2092 control: open west to the city's edge, the arm opposite the gate arm runs on to it as FX2 has it, within LOOK plots of the box's west edge
+- **L2127 a works the line cannot reach: searched again, each way is read first where it was blocked, and a way opened is found as before (RLY1)**
+  - L2147 fixture: the main line runs east-west below the wall and past the works, which stands above it within SIDING_REACH of the line
+  - L2150 fixture: the works is searched and every way to it is blocked by the wall: no siding, and the ways walked read more plots than one a way
+  - L2158 searched again, the same ways, every one passed over at the plot that blocked it last time: one plot read a way, where the first search walked
+  - L2171 the wall open at one plot: the siding is laid through it, straight from the line to the works' edge, the shortest way
+  - L2173 ...the ways ahead of it in the search's order were passed over at the wall, and its own kept plot, open now, was read and walked past: a kept plot is read, n...
+  - L2176 ...and each of the three searches, run again with nothing kept (verifySidings), gave the same answer: none astray
 
 ## ManufacturingCheck.java - 91 labelled assertions
 
