@@ -4,7 +4,7 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 879 files, 957,685 lines, 45,223 methods, 9,588 constants. `GameVersion.VERSION` is "0.9.351", `SAVE_FORMAT` 69.
+**The tree:** 879 files, 958,191 lines, 45,248 methods, 9,591 constants. `GameVersion.VERSION` is "0.9.351", `SAVE_FORMAT` 69.
 
 ## model (364 files)
 
@@ -130,11 +130,11 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [FuelSplit.java](FuelSplit.md) | 229 | 8 | FUEL, split into the PETROL and DIESEL it became: a save written before 0.7.76 converted once, on its load, before anything is restored (batch O1; ... | 2 |
 | [FundLedger.java](FundLedger.md) | 822 | 100 | The city's fund's cost basis: what each holding cost, by the average-cost method, what its sales and maturities realized, what it has paid in incom... | 20 |
 | [FundView.java](FundView.md) | 1,018 | 46 | The city's fund as the screens read it (0.7.39): every holding with its average cost and P&L, what the fund has made since it began and by kind, it... | 15 |
-| [Game.java](Game.md) | 27,057 | 1317 | sections: A FOUNDING FINDS NO OTHER CITY (NGR1, 2026-11-30), THE CITY FOUNDED THE 1900 WAY, AND WHAT A NEW BUILDING COMES WITH (R1b, 2026-11-05; do... | 468 |
-| [GameFiles.java](GameFiles.md) | 1,636 | 132 | Where the game keeps its files, and how it writes them. | 299 |
+| [Game.java](Game.md) | 27,074 | 1319 | sections: A FOUNDING FINDS NO OTHER CITY (NGR1, 2026-11-30), THE CITY FOUNDED THE 1900 WAY, AND WHAT A NEW BUILDING COMES WITH (R1b, 2026-11-05; do... | 468 |
+| [GameFiles.java](GameFiles.md) | 1,652 | 133 | Where the game keeps its files, and how it writes them. | 301 |
 | [GameLog.java](GameLog.md) | 640 | 32 | Everything the game prints, written somewhere a player can find it. | 14 |
 | [GamePrefs.java](GamePrefs.md) | 371 | 50 | How the player likes the window, kept between runs. | 35 |
-| [GameVersion.java](GameVersion.md) | 8,458 | 6 | What build this is, and what shape its saves are. | 37 |
+| [GameVersion.java](GameVersion.md) | 8,458 | 6 | What build this is, and what shape its saves are. | 38 |
 | [GapFunding.java](GapFunding.md) | 147 | 16 | How the gap past the cash is paid on the page every "on credit" button opens (UX16): on the overdraft, by a bill or a bond for the gap at the term ... | 8 |
 | [Gateways.java](Gateways.md) | 207 | 11 | The city's two gateways - the highway's and the railway's - as one point on the city's edge: the bearing, every SeaRoutes.BEARING_STEP degrees, wit... | 2 |
 | [Geology.java](Geology.md) | 1,326 | 49 | The Earth's geology as its deposits read it: each USGS province's class - ocean, shield, fold belt, rift, shelf, basin or other - by the data's nam... | 11 |
@@ -295,11 +295,11 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [SankeyPaneSections.java](SankeyPaneSections.md) | 337 | 15 | SankeyCheck's sections 4 and 5: ui.SankeyPane on the page, kept across the clock's redraw, and its camera. | 1 |
 | [SaveConversions.java](SaveConversions.md) | 652 | 57 | The ordered, one-format steps that bring a saved city and its history to this build. | 7 |
 | [SaveCopy.java](SaveCopy.md) | 54 | 5 | The small copies a save's snapshot is made of: a list or map copied, with each element copied too where the elements can change. | 9 |
-| [SaveFolderClaim.java](SaveFolderClaim.md) | 153 | 7 | The one game that may write a save folder: an operating-system lock on small files in the game's folder, taken by the launcher before anything else... | 3 |
+| [SaveFolderClaim.java](SaveFolderClaim.md) | 173 | 8 | The one game that may write a save folder: an operating-system lock on small files in the game's folder, taken by the launcher before anything else... | 4 |
 | [SaveHeader.java](SaveHeader.md) | 183 | 29 | Just enough of a save to label it on the slot list. | 17 |
 | [SavePaths.java](SavePaths.md) | 79 | 6 | Physical save paths, including absent targets beneath real parents. | 18 |
 | [SaveWriter.java](SaveWriter.md) | 434 | 28 | The one thread saves are written on, for the whole JVM: it takes a finished snapshot of a city and turns it into the save, the map and the history ... | 16 |
-| [SavedBackups.java](SavedBackups.md) | 348 | 22 | One recoverable rolling backup generation for a native target's city, map and history. | 3 |
+| [SavedBackups.java](SavedBackups.md) | 412 | 29 | One recoverable rolling backup generation for a native target's city, map and history. | 3 |
 | [SavedCities.java](SavedCities.md) | 327 | 24 | The player's other saved cities as the Rankings board reads them (spec-leaderboards 5, LB3): slots 1 to GameFiles.SLOT_COUNT of a GameFiles, read o... | 6 |
 | [SavedGenerations.java](SavedGenerations.md) | 431 | 42 | Bounded publication transactions whose exact content witnesses identify their timelines. | 12 |
 | [SavedHistory.java](SavedHistory.md) | 982 | 81 | Ownership and time bounds of a saved history, independently of a successful pair write. | 17 |
@@ -455,7 +455,7 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [FinancesBench.java](FinancesBench.md) | 1,331 | 132 | Finances' pages in the real window, in the panel and wide, read from outside for FinancesPanelCheck (UX11): every page of the walk (PagePictures) o... | 5 |
 | [FinancesPanel.java](FinancesPanel.md) | 115 | 6 | Finances in the panel (batch UX11): the page's figures in a row and its tabs, which stay, and under them the page in one column, a card's width. | 1 |
 | [FinancesScreen.java](FinancesScreen.md) | 7,433 | 347 | The Finances tab: what the city owes and when it falls due, what its paper costs and who holds it, why its money costs what it does, every piece an... | 26 |
-| [FirstHourBench.java](FirstHourBench.md) | 2,170 | 280 | The real window for FirstHourCheck (TOUR1): made as a player's launch makes it, or as every bench makes it, on a scratch city; the main menu's New ... | 3 |
+| [FirstHourBench.java](FirstHourBench.md) | 2,210 | 283 | The real window for FirstHourCheck (TOUR1): made as a player's launch makes it, or as every bench makes it, on a scratch city; the main menu's New ... | 3 |
 | [FollowBench.java](FollowBench.md) | 961 | 34 | The Reenactor on the real window (TR2, 2026-11-09): a city's window made as the game makes it (UserInterface.start on an undecorated stage that is ... | 52 |
 | [FollowRules.java](FollowRules.md) | 106 | 3 | What Follow re-enacts of a logged sitting and what it drops (TR2, 2026-11-09): the verdict on one logged input event, from the screen the player ha... | 5 |
 | [FoundingScreen.java](FoundingScreen.md) | 1,671 | 74 | Found a city: its name, its money, what the founders leave in the treasury and the vault, the ground it stands on and the world it is founded into. | 4 |
@@ -545,7 +545,7 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [TradePanel.java](TradePanel.md) | 47 | 3 | Trade &amp; the world in the panel (UX12): its four pages (UX22; six until then) in the panel's 560 px. | 1 |
 | [TradeScreen.java](TradeScreen.md) | 4,635 | 206 | The Trade & the world tab: how the city stands against the world this month - what it sells and buys abroad, the month's balance of payments, what ... | 14 |
 | [UiProbe.java](UiProbe.md) | 790 | 25 | What the window costs the JavaFX thread as a city ages, measured: it grows the playtest's city to the months it is given, opens the real window on ... | 0 |
-| [UserInterface.java](UserInterface.md) | 8,597 | 328 | The window: the stage and its theme, the header - the clock and the speed, the money block, five headline tiles, the rating and the inbox - the rai... | 82 |
+| [UserInterface.java](UserInterface.md) | 8,616 | 329 | The window: the stage and its theme, the header - the clock and the speed, the money block, five headline tiles, the rating and the inbox - the rai... | 82 |
 | [VaultTable.java](VaultTable.md) | 317 | 17 | The vault in eight moneys and gold (WN6, GD2; docs/studies/spec-nations.md 8, board 3): the first card of Trade &gt; The reserves where the vault h... | 1 |
 | [WalkRows.java](WalkRows.md) | 127 | 6 | A waterfall of many steps in the panel's width (UX12): one row a step - its name, its bar standing where the running total was before it and reachi... | 2 |
 | [ZoningScreen.java](ZoningScreen.md) | 1,289 | 86 | Policy › Zoning (0.7.109, batch Z2): the fifth Policy area - the city's ground and its zones on one page, a sector's zone on its own page of dial c... | 6 |
@@ -653,7 +653,7 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [FieldOperatorsCheck.java](FieldOperatorsCheck.md) | 474 | 22 | Driverless field work (R6d, FE8: Deere's goal of a fully autonomous corn and soybean season by 2030, projected 2033, window 2030-2036): the autonom... | 0 |
 | [FinancesPanelCheck.java](FinancesPanelCheck.md) | 1,739 | 68 | Finances holds in the panel and on the wide sheet: every page opens in both and fits, every figure at a page's head is the model's and the row's it... | 0 |
 | [FirstGoalCheck.java](FirstGoalCheck.md) | 257 | 12 | The city's first goal held to what it promises (FG1, Jerus 2026-12-11: "next to pass: <real city region> at N people", one step up the Rankings at ... | 0 |
-| [FirstHourCheck.java](FirstHourCheck.md) | 2,941 | 106 | TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the opening policies' defaults bu... | 0 |
+| [FirstHourCheck.java](FirstHourCheck.md) | 3,037 | 108 | TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the opening policies' defaults bu... | 0 |
 | [FitoutCheck.java](FitoutCheck.md) | 757 | 32 | A new building's equipment is chosen and priced at its order, kept on its site, saved, and delivered at its finish (R1e): Fitout, BuildingsStacks' ... | 0 |
 | [FittingCheck.java](FittingCheck.md) | 1,418 | 43 | Fitting the equipment (R1b): the 1900 forms at rest between the presses, a Game's forms cleared when it founds or loads another city, the city foun... | 25 |
 | [FloatLinkCheck.java](FloatLinkCheck.md) | 2,092 | 71 | The floating-rate note and the inflation-linked bond (CD5, spec-city-debt.md sections 2.4, 2.5, 5.3 and 5.4; D25): a floater pays the month's polic... | 5 |
@@ -754,7 +754,7 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [MonetaryCheck.java](MonetaryCheck.md) | 2,011 | 51 | Money: what a basket costs, what the world charges, and what the rate does. | 3 |
 | [MoneyDatesCheck.java](MoneyDatesCheck.md) | 268 | 10 | Proves Canada's dated gold in a city founded the 1900 way: both episodes, Money the player's from the first month, and a reserve exhaustion that su... | 2 |
 | [MoneyPagesCheck.java](MoneyPagesCheck.md) | 3,143 | 116 | The Bank, the central bank and Trade hold in the panel: every page fits, every dial says the value the model holds and no other, and what is in dan... | 9 |
-| [MoneyReformCheck.java](MoneyReformCheck.md) | 2,732 | 88 | The moneys reforming themselves (CUR1, MoneyReform): the rule, the units and how often it fires on the real world, without a city. | 1 |
+| [MoneyReformCheck.java](MoneyReformCheck.md) | 2,733 | 88 | The moneys reforming themselves (CUR1, MoneyReform): the rule, the units and how often it fires on the real world, without a city. | 1 |
 | [MoneySignCheck.java](MoneySignCheck.md) | 410 | 10 | The money's sign is the city's to choose and place (FM1). | 0 |
 | [MoneyWordsCheck.java](MoneyWordsCheck.md) | 1,201 | 38 | The words of every page, read off the nodes, in a city whose money is written after the figure (FM1). | 1 |
 | [MonthPostsCheck.java](MonthPostsCheck.md) | 23 | 2 | Proves the labour figures held for a pass and across a month survive every writer, with the original walks compared as raw bits (AP5/AP6). | 0 |
@@ -829,7 +829,7 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [SankeyCheck.java](SankeyCheck.md) | 996 | 31 | The one Sankey drawer (UX24, docs/queue/UX24.md): Sankey's arithmetic and layout, Trade's river and every sector's books' money (the Operations flo... | 1 |
 | [SaveCompatibilityCheck.java](SaveCompatibilityCheck.md) | 6,716 | 214 | Native cities carried across save formats, and failures that must leave a running city alone. | 0 |
 | [SaveFileCheck.java](SaveFileCheck.md) | 8,384 | 159 | Verifies where saves go and how they are written. | 24 |
-| [SaveSafetyCheck.java](SaveSafetyCheck.md) | 1,392 | 63 | A save never loses a city the player had, and never tells him it kept one it did not (DS-SAVE, the save-safety study). | 1 |
+| [SaveSafetyCheck.java](SaveSafetyCheck.md) | 1,625 | 71 | A save never loses a city the player had, and never tells him it kept one it did not (DS-SAVE, the save-safety study). | 1 |
 | [SaveSlotCheck.java](SaveSlotCheck.md) | 2,526 | 65 | Verifies the slot system: ten saves plus an autosave, the version stamp, and the labels the menu is drawn from. | 2 |
 | [ScaleCheck.java](ScaleCheck.md) | 2,536 | 70 | A city past 2^31 people (0.7.53): its counts read back whole, its posts, doors and household places add up to the last one, and a save gives them a... | 3 |
 | [SchoolAttendanceCheck.java](SchoolAttendanceCheck.md) | 369 | 15 | Verifies who goes to school by year (EDU3, 2026-12-02; SchoolAttendance): a basic stage teaches the year's share of its age in a city founded the 1... | 0 |

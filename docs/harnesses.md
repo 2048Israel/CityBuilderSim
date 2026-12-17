@@ -2,7 +2,7 @@
 
 Generated 2026-12-17 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**327 harness files, 42,679 labelled assertions.** AllChecks runs 327 of them.
+**327 harness files, 42,714 labelled assertions.** AllChecks runs 327 of them.
 
 ## Which harnesses read which class
 
@@ -198,7 +198,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [GameFiles](map/GameFiles.md) | AgricultureCheck, AlertsCheck, ArrivalMixCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksPanelCheck, BorrowCheck, BorrowScreenCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChainViewCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DemoCapCheck, DenominationCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, ER1Check, EarthFoundingCheck, EducationCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FarmlandReserveCheck, FinancesPanelCheck, FirstHourCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, FundingPageCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingChoiceCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InvestCheck, IslandLinkCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LargeExposureCheck, LaunchNoteCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneyPagesCheck, MoneyReformCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerDrawCheck, PowerFloorCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SankeyCheck, SaveCompatibilityCheck, SaveFileCheck, SaveSafetyCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, SoundCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WholesaleFundingCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [GameLog](map/GameLog.md) | RobustnessCheck, SaveSafetyCheck |
 | [GamePrefs](map/GamePrefs.md) | AlertsCheck, BooksPanelCheck, BorrowScreenCheck, ConstructionPageCheck, DemoCapCheck, DrawnEdgeCheck, FinancesPanelCheck, FirstHourCheck, FrameCheck, FundingPageCheck, KeptCheck, LaunchNoteCheck, MapCheck, MapHooksCheck, MoneyPagesCheck, NeedsBarCheck, OpeningPoliciesCheck, PanelPagesCheck, PolicyPagesCheck, RankingsCheck, ReplayCheck, SoundCheck, TruckRouteCheck, UiSteadyCheck |
-| [GameVersion](map/GameVersion.md) | BankRulesCheck, BridgeCheck, CapitalGainsCheck, CardCheck, ChartCheck, ConstructionControlCheck, CreditsCheck, EarthDepositsCheck, EarthTerrainCheck, EnsembleCheck, GoldMiningCheck, KeptCheck, LandmassCheck, LaunchNoteCheck, MaterialsCheck, ModernEngineeringCheck, RankingsCheck, ReplayCheck, RobustnessCheck, SaveCompatibilityCheck, SaveFileCheck, SaveSafetyCheck, SaveSlotCheck, SectorStatementCheck, WellCheck |
+| [GameVersion](map/GameVersion.md) | BankRulesCheck, BridgeCheck, CapitalGainsCheck, CardCheck, ChartCheck, ConstructionControlCheck, CreditsCheck, EarthDepositsCheck, EarthTerrainCheck, EnsembleCheck, FirstHourCheck, GoldMiningCheck, KeptCheck, LandmassCheck, LaunchNoteCheck, MaterialsCheck, ModernEngineeringCheck, RankingsCheck, ReplayCheck, RobustnessCheck, SaveCompatibilityCheck, SaveFileCheck, SaveSafetyCheck, SaveSlotCheck, SectorStatementCheck, WellCheck |
 | [GapFunding](map/GapFunding.md) | FundingPageCheck, GapFundingCheck, MoneyReformCheck |
 | [Gateways](map/Gateways.md) | GatewayCheck |
 | [Geology](map/Geology.md) | CoalMiningCheck, EarthDepositsCheck, EarthTerrainCheck, GoldMiningCheck, MapWaitCheck |
@@ -450,7 +450,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [SaveConversions](map/SaveConversions.md) | ReplayCheck, SaveCompatibilityCheck |
 | [SaveCopy](map/SaveCopy.md) | SaveSlotCheck |
 | [SaveDump](map/SaveDump.md) | **none** |
-| [SaveFolderClaim](map/SaveFolderClaim.md) | SaveSafetyCheck |
+| [SaveFolderClaim](map/SaveFolderClaim.md) | FirstHourCheck, SaveSafetyCheck |
 | [SaveHeader](map/SaveHeader.md) | FirstHourCheck, ModernEngineeringCheck, ReloadCheck, ReplayCheck, SaveCompatibilityCheck, SaveFileCheck, SaveSafetyCheck, SaveSlotCheck, ScaleCheck |
 | [SavePaths](map/SavePaths.md) | FirstHourCheck, ReplayCheck, SaveCompatibilityCheck, SaveFileCheck, SaveSafetyCheck, SaveSlotCheck |
 | [SaveWriter](map/SaveWriter.md) | FirstHourCheck, LicenceFeesCheck, ModernEngineeringCheck, ParkingCheck, PolicyPreviewCheck, PublicLicenceCheck, ReloadCheck, ReplayCheck, SaveCompatibilityCheck, SaveSafetyCheck, SaveSlotCheck |
@@ -14884,7 +14884,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L222 a copy with
   - L228 the held ladder follows the file it is given: the copies' are their own, and the real file's comes back with its very Figures
 
-## FirstHourCheck.java - 222 labelled assertions
+## FirstHourCheck.java - 235 labelled assertions
 
 > TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the
 > opening policies' defaults button, the advice box's next step, and the tutorial: its offer at a founding, its eight
@@ -14900,239 +14900,253 @@ _(this harness does not label its checks through a helper - it prints its findin
 >      A window made as every bench makes it opens the page as it was, so no bench waits on a globe measure it did not
 > ...
 
-- **L218 1. the quick start: a fresh profile founds a city in one click**
-  - L297 Random spot: the quick start's spot is there and measured before it is pressed
-  - L302 Random spot: pressed again it picks another place (
-  - L303 Random spot: the city is named for the new place while nobody typed a name
-  - L309 Random spot: once a name is typed, another spot picked leaves it alone
-  - L312 Generated pressed while the quick start's draws are on the worker: their spot and seed are dropped, the page keeps the seed it showed (the one Found founds)
-  - L314 the generated world: its chip opens the seed's page, as it did
-  - L315 ...and Found the city is lit at once with the typed name, no spot asked for
-  - L317 ...one press founds Ashford on a generated world, not on the Earth
-  - L330 a window made as every bench makes it opens the founding page as before: on the Earth, no spot chosen, no name
-  - L332 ...with nothing measured and Found the city dark, so no bench waits on a globe measure it did not ask for
-- **L339 2. the defaults button: a first city starts on the form's defaults in one click**
-  - L380 the defaults button's city promises nothing, protects no sector and has decided nothing: the city as founded
-  - L381 the button's city and \"Start the city\" with nothing staged
-  - L382 the button's city and \"Start as it stands\"
-  - L383 the button's city and the city newGame() founds, no window at all
-  - L384 the button's city and \"Start the city\" with nothing staged are the same save
-  - L385 the button's city and \"Start as it stands\" are the same save
-  - L392 the twin started by \"
-  - L394 ...its city opens on its map
-  - L405 Enter on a first city's popup, nothing staged, opens the city as it was founded
-  - L412 with a dial staged, the defaults button is no longer the button Enter presses, and is still on show
-  - L415 ...and Enter starts the city with the dial staged, as it always did: food assistance is
-  - L423 the defaults button, pressed over a staged dial, is the defaults: the dial is not put on the city
-  - L437 fixture: the scratch folder holds a saved city in
-- **L482 3. the advice box always names a next step, the game's own action**
-  - L523 fixture: the city founded stands at its founding month with nothing on its row
-  - L525 at the founding month, paused, the step is PLAY, in FirstHour.PLAY's words
-  - L527 ...whatever the player has seen: PLAY is the first thing a founded city asks
-  - L529 at the founding month with the clock running, nothing seen and no alert, the step is BUILD
-  - L532 fixture: a month on, the city has run, owes nothing, builds nothing by itself and has decided nothing
-  - L537 past the founding month,
-  - L539 ...Build seen: Borrow is suggested only if a project needs funding,
-  - L542 ...Build and Borrow seen: POLICIES,
-  - L544 ...Build, Borrow and Policy seen, the clock paused: PLAY again
-  - L546 ...Build, Borrow and Policy seen, the clock running: QUIET
-  - L551 automatic building on stands for Build seen: DEBT with nothing seen
-  - L553 ...and Borrow seen after it: POLICIES
-  - L557 fixture: a real borrowing (Borrowing.issue) was booked and the city owes:
-  - L559 a real borrowing is not a policy: it logs a borrowing, and with Build seen the box names POLICIES next
-  - L567 fixture: a bond is on the books with no decision logged, so the city owes and has decided nothing
-  - L569 ...owing stands for Borrow seen: with Build seen, POLICIES
-  - L575 fixture: a real policy setter logged a decision (a standing subsidy for
-  - L576 a decision of Policy's own kinds stands for Policy seen: with Build and Borrow seen, PLAY paused
-  - L578 ...and QUIET with the clock running
-  - L593 never none:
-  - L646 fixture: the played city's row carried several kinds (
-  - L648 fixture: months with a warning on the row were played (
-  - L649 every month the row has an alert with a page, next() is WARNING naming the first such alert, its page and the game's words for both:
-  - L651 ...and a month with an empty row is never WARNING: the clock and the seen steps change nothing under a warning
-  - L653 with the whole row put away and its conditions still open, the clock running and every step seen, the box says QUIET in words that claim no more
-  - L657 the box names only pages the Alerts model gives:
-- **L866 4. the tutorial is offered when a city is founded, and only then**
-  - L929 asked at every founding: the new city and history share a fresh root identity, with no prior pair, origin or session
-  - L932 asked at every founding: a second city founded in the same window is offered the tutorial again
-  - L935 ...and its Skip leaves it on its map with no tour up
-  - L942 fixture: the scratch folder holds the city in slot 10 and in the autosave
-  - L947 a save loaded as the Load page loads it (slot 10) opens on its map, and is not offered the tutorial
-  - L956 Continue on a cold start loads the autosave, opens on its map, and is not offered the tutorial
-- **L1010 5. eight cards, each on its own control where it has one**
-  - L1014 the cards are Jerus's eight, in his order: build, investors, automatic building, borrow, rules, warnings, the rest of the rail, go
-  - L1021 ...each has a title and its words,
-  - L1025 ...build points at the city's categories on Build, automatic building at its card on Build, borrow at the rail's Finances and opens it,
-  - L1032 ...the investors card points at nothing and opens nothing: the market has no control of its own, so it stands in the middle
-  - L1043 the build card's chips name every building the city builds itself and no other (BuildAdvice's city categories:
-  - L1046 ...the chips use Build's category names in order
-  - L1047 ...and automatic building's words name the same services
-  - L1053 the borrow card's ladder is every letter Game.ratingOf gives, best to worst:
-  - L1062 ...at every rating, the card shows AAA, BBB and CCC with the city's own among them in the ladder's order, and only the city's own is marked \"
-  - L1063 ...and on a founded city the letter marked is the city's own, Game.getCreditRating() (
-  - L1066 the four policy chips use the names of the corresponding Policy tabs
-  - L1071 the rail card's entries are the rail less
-  - L1074 ...Finances is among them (Jerus, 12-13), and neither Build nor Policy is
-  - L1077 the warnings card shows none of the city's own where its row is empty (the examples instead)
-  - L1081 ...and where it has some, its first
-  - L1101 the warnings card's examples are each in the tone the game gives its figure: hunger red from CityNeeds.HUNGER_RED, out of work amber past JOBLESS_HIGH
-  - L1106 the last card's words are the city's goal, FirstGoal's, and where its card stands:
-  - L1107 ...its title is the city's own year (
-  - L1135 fixture: at
-  - L1139 below the fold: ...the tour scrolled it into Build's view, so its ring stands over the control and the shade's hole
-  - L1161 a card whose control the window cannot show (
-  - L1165 ...with its buttons, so the player is not stuck:
-  - L1168 ...and
-  - L1174 fixture: the map's key, out since before the tour, covers the goal card's place at
-  - L1175 ...and with the goal card aside, the last card points at its fallback
-  - L1182 fixture: at
-  - L1183 ...and with the goal card back, the ring goes back to it from the clock's play, over the shade's hole
-  - L1320 fixture: the city played month by month in the window until its alert row has alerts (month
-  - L1331 ...the warnings card stands on the alert row, and its chips are the city's own, not the examples:
-  - L1333 ...and the ring goes round the row's chips, not the strip the row may fill
-  - L1368 a press on the highlighted control (
-  - L1371 ...and a press on the last card's control (
-  - L1446 the tour can always go on: in
-  - L1478 fixture: one of the screens leaves less than the least and its frame (1920 x 1080 at 200%, under its taskbar)
-  - L1479 fixture: the work area of 820 px at 150%, given as 547, or as its fraction rounded up, is
-  - L1481 fixture: on
-  - L1484 the window's least on each screen, its taskbar left out and a window's frame round the scene: the scene
-  - L1489 the screen a 1000 px window is on, of a 1920 x 1080 screen and a 1366 x 768 one at its right, is the one holding the most of it: wholly on the second, the se...
-  - L1499 a stage LeastWindow keeps, its scale set to 100% and a frame of
-  - L1501 ...moved onto a 1280 x 720 screen, its least follows,
-  - L1503 ...moved back onto 1920 x 1080, the window grows once, to
-  - L1504 ...shrunk again and rescaled to 200% onto 3840 x 2160, from the 100% set at the start, it follows:
-  - L1505 ...and rescaled to 100% there, the least the same in logical px, it is sent again (JavaFX sends a least only as it changes, in the scale of that moment)
-  - L1507 ...shrunk again and moved back with its room read mid-change, the frame the stage less its scene: the room is read twice at most and the least stops short of
-  - L1510 ...back at 200% on 3840 x 2160 and moved onto 1920 x 1080, its scale left at 200% as Windows leaves it until most of the window is there: its least is what
-  - L1516 fixture: the screen the game's window is on holds the least and the window's frame (
-  - L1519 the game's window goes no smaller than its least: asked for a scene of
-  - L1556 the automatic building card, the switch off: it says so, recommends it, and offers
-  - L1572 a right-click in the ring and on the card's switch is no press: automatic building stays off, no decision made, the same card up
-  - L1577 the card's switch pressed turns automatic building on, a decision in the log, and the card says it is on, with Next alone
-  - L1583 ...and pressed again turns it off, a second decision, the card as it was
-  - L1597 ...and nothing else of the city changes: the same month, money and buildings
-  - L1599 ...and it stays on once the tour is skipped
-  - L1605 a city with automatic building on already is told so:
-  - L1608 ...and its Enter moves on and leaves it on, no decision made
-  - L1618 fixture: the automatic building card is up
-- **L1624 6. skipping leaves the city untouched and the clock as it was; the last card starts it**
-  - L1682 fixture: Build is on show on
-  - L1687 started over Build >
-  - L1693 ...and automatic building's card stands on its own control there, ringed and whole
-  - L1696 ...and Skip tour puts back Build on
-  - L1703 fixture:
-  - L1710 fixture: started over
-  - L1713 ...and left there,
-  - L1727 fixture (
-  - L1731 (
-  - L1737 (
+- **L221 1. the quick start: a fresh profile founds a city in one click**
+  - L300 Random spot: the quick start's spot is there and measured before it is pressed
+  - L305 Random spot: pressed again it picks another place (
+  - L306 Random spot: the city is named for the new place while nobody typed a name
+  - L312 Random spot: once a name is typed, another spot picked leaves it alone
+  - L315 Generated pressed while the quick start's draws are on the worker: their spot and seed are dropped, the page keeps the seed it showed (the one Found founds)
+  - L317 the generated world: its chip opens the seed's page, as it did
+  - L318 ...and Found the city is lit at once with the typed name, no spot asked for
+  - L320 ...one press founds Ashford on a generated world, not on the Earth
+  - L333 a window made as every bench makes it opens the founding page as before: on the Earth, no spot chosen, no name
+  - L335 ...with nothing measured and Found the city dark, so no bench waits on a globe measure it did not ask for
+- **L342 2. the defaults button: a first city starts on the form's defaults in one click**
+  - L383 the defaults button's city promises nothing, protects no sector and has decided nothing: the city as founded
+  - L384 the button's city and \"Start the city\" with nothing staged
+  - L385 the button's city and \"Start as it stands\"
+  - L386 the button's city and the city newGame() founds, no window at all
+  - L387 the button's city and \"Start the city\" with nothing staged are the same save
+  - L388 the button's city and \"Start as it stands\" are the same save
+  - L395 the twin started by \"
+  - L397 ...its city opens on its map
+  - L408 Enter on a first city's popup, nothing staged, opens the city as it was founded
+  - L415 with a dial staged, the defaults button is no longer the button Enter presses, and is still on show
+  - L418 ...and Enter starts the city with the dial staged, as it always did: food assistance is
+  - L426 the defaults button, pressed over a staged dial, is the defaults: the dial is not put on the city
+  - L440 fixture: the scratch folder holds a saved city in
+- **L485 3. the advice box always names a next step, the game's own action**
+  - L526 fixture: the city founded stands at its founding month with nothing on its row
+  - L528 at the founding month, paused, the step is PLAY, in FirstHour.PLAY's words
+  - L530 ...whatever the player has seen: PLAY is the first thing a founded city asks
+  - L532 at the founding month with the clock running, nothing seen and no alert, the step is BUILD
+  - L535 fixture: a month on, the city has run, owes nothing, builds nothing by itself and has decided nothing
+  - L540 past the founding month,
+  - L542 ...Build seen: Borrow is suggested only if a project needs funding,
+  - L545 ...Build and Borrow seen: POLICIES,
+  - L547 ...Build, Borrow and Policy seen, the clock paused: PLAY again
+  - L549 ...Build, Borrow and Policy seen, the clock running: QUIET
+  - L554 automatic building on stands for Build seen: DEBT with nothing seen
+  - L556 ...and Borrow seen after it: POLICIES
+  - L560 fixture: a real borrowing (Borrowing.issue) was booked and the city owes:
+  - L562 a real borrowing is not a policy: it logs a borrowing, and with Build seen the box names POLICIES next
+  - L570 fixture: a bond is on the books with no decision logged, so the city owes and has decided nothing
+  - L572 ...owing stands for Borrow seen: with Build seen, POLICIES
+  - L578 fixture: a real policy setter logged a decision (a standing subsidy for
+  - L579 a decision of Policy's own kinds stands for Policy seen: with Build and Borrow seen, PLAY paused
+  - L581 ...and QUIET with the clock running
+  - L596 never none:
+  - L649 fixture: the played city's row carried several kinds (
+  - L651 fixture: months with a warning on the row were played (
+  - L652 every month the row has an alert with a page, next() is WARNING naming the first such alert, its page and the game's words for both:
+  - L654 ...and a month with an empty row is never WARNING: the clock and the seen steps change nothing under a warning
+  - L656 with the whole row put away and its conditions still open, the clock running and every step seen, the box says QUIET in words that claim no more
+  - L660 the box names only pages the Alerts model gives:
+- **L869 4. the tutorial is offered when a city is founded, and only then**
+  - L932 asked at every founding: the new city and history share a fresh root identity, with no prior pair, origin or session
+  - L935 asked at every founding: a second city founded in the same window is offered the tutorial again
+  - L938 ...and its Skip leaves it on its map with no tour up
+  - L945 fixture: the scratch folder holds the city in slot 10 and in the autosave
+  - L950 a save loaded as the Load page loads it (slot 10) opens on its map, and is not offered the tutorial
+  - L959 Continue on a cold start loads the autosave, opens on its map, and is not offered the tutorial
+- **L1013 5. eight cards, each on its own control where it has one**
+  - L1017 the cards are Jerus's eight, in his order: build, investors, automatic building, borrow, rules, warnings, the rest of the rail, go
+  - L1024 ...each has a title and its words,
+  - L1028 ...build points at the city's categories on Build, automatic building at its card on Build, borrow at the rail's Finances and opens it,
+  - L1035 ...the investors card points at nothing and opens nothing: the market has no control of its own, so it stands in the middle
+  - L1046 the build card's chips name every building the city builds itself and no other (BuildAdvice's city categories:
+  - L1049 ...the chips use Build's category names in order
+  - L1050 ...and automatic building's words name the same services
+  - L1056 the borrow card's ladder is every letter Game.ratingOf gives, best to worst:
+  - L1065 ...at every rating, the card shows AAA, BBB and CCC with the city's own among them in the ladder's order, and only the city's own is marked \"
+  - L1066 ...and on a founded city the letter marked is the city's own, Game.getCreditRating() (
+  - L1069 the four policy chips use the names of the corresponding Policy tabs
+  - L1074 the rail card's entries are the rail less
+  - L1077 ...Finances is among them (Jerus, 12-13), and neither Build nor Policy is
+  - L1080 the warnings card shows none of the city's own where its row is empty (the examples instead)
+  - L1084 ...and where it has some, its first
+  - L1104 the warnings card's examples are each in the tone the game gives its figure: hunger red from CityNeeds.HUNGER_RED, out of work amber past JOBLESS_HIGH
+  - L1109 the last card's words are the city's goal, FirstGoal's, and where its card stands:
+  - L1110 ...its title is the city's own year (
+  - L1138 fixture: at
+  - L1142 below the fold: ...the tour scrolled it into Build's view, so its ring stands over the control and the shade's hole
+  - L1164 a card whose control the window cannot show (
+  - L1168 ...with its buttons, so the player is not stuck:
+  - L1171 ...and
+  - L1177 fixture: the map's key, out since before the tour, covers the goal card's place at
+  - L1178 ...and with the goal card aside, the last card points at its fallback
+  - L1185 fixture: at
+  - L1186 ...and with the goal card back, the ring goes back to it from the clock's play, over the shade's hole
+  - L1323 fixture: the city played month by month in the window until its alert row has alerts (month
+  - L1334 ...the warnings card stands on the alert row, and its chips are the city's own, not the examples:
+  - L1336 ...and the ring goes round the row's chips, not the strip the row may fill
+  - L1371 a press on the highlighted control (
+  - L1374 ...and a press on the last card's control (
+  - L1449 the tour can always go on: in
+  - L1481 fixture: one of the screens leaves less than the least and its frame (1920 x 1080 at 200%, under its taskbar)
+  - L1482 fixture: the work area of 820 px at 150%, given as 547, or as its fraction rounded up, is
+  - L1484 fixture: on
+  - L1487 the window's least on each screen, its taskbar left out and a window's frame round the scene: the scene
+  - L1492 the screen a 1000 px window is on, of a 1920 x 1080 screen and a 1366 x 768 one at its right, is the one holding the most of it: wholly on the second, the se...
+  - L1502 a stage LeastWindow keeps, its scale set to 100% and a frame of
+  - L1504 ...moved onto a 1280 x 720 screen, its least follows,
+  - L1506 ...moved back onto 1920 x 1080, the window grows once, to
+  - L1507 ...shrunk again and rescaled to 200% onto 3840 x 2160, from the 100% set at the start, it follows:
+  - L1508 ...and rescaled to 100% there, the least the same in logical px, it is sent again (JavaFX sends a least only as it changes, in the scale of that moment)
+  - L1510 ...shrunk again and moved back with its room read mid-change, the frame the stage less its scene: the room is read twice at most and the least stops short of
+  - L1513 ...back at 200% on 3840 x 2160 and moved onto 1920 x 1080, its scale left at 200% as Windows leaves it until most of the window is there: its least is what
+  - L1519 fixture: the screen the game's window is on holds the least and the window's frame (
+  - L1522 the game's window goes no smaller than its least: asked for a scene of
+  - L1559 the automatic building card, the switch off: it says so, recommends it, and offers
+  - L1575 a right-click in the ring and on the card's switch is no press: automatic building stays off, no decision made, the same card up
+  - L1580 the card's switch pressed turns automatic building on, a decision in the log, and the card says it is on, with Next alone
+  - L1586 ...and pressed again turns it off, a second decision, the card as it was
+  - L1600 ...and nothing else of the city changes: the same month, money and buildings
+  - L1602 ...and it stays on once the tour is skipped
+  - L1608 a city with automatic building on already is told so:
+  - L1611 ...and its Enter moves on and leaves it on, no decision made
+  - L1621 fixture: the automatic building card is up
+- **L1627 6. skipping leaves the city untouched and the clock as it was; the last card starts it**
+  - L1685 fixture: Build is on show on
+  - L1690 started over Build >
+  - L1696 ...and automatic building's card stands on its own control there, ringed and whole
+  - L1699 ...and Skip tour puts back Build on
+  - L1706 fixture:
+  - L1713 fixture: started over
+  - L1716 ...and left there,
+  - L1730 fixture (
+  - L1734 (
   - L1740 (
-  - L1745 (
-  - L1758 fixture: the city is in its second year (
-  - L1768 its borrow card marks the city's own letter,
-  - L1772 ...and its last card's button is
-  - L1775 ...and
-  - L1786 an empty folder, no city open (a new player): the column opens on
-  - L1788 ...it is the filled one, with the focus, its words \"
-  - L1792 ...New city's words are \"
-  - L1796 ...they promise nothing of the tutorial, which a city founded through New city is still offered, and name what comes: the opening policies
-  - L1798 ...the steps it promises are the tour's cards
-  - L1801 ...and the start screen fits: nothing past the window, cut short or over other words
-  - L1807 an autosave in the folder, no city open: Continue, New city, Load a city,
-  - L1810 ...
-  - L1813 a generated city stays under Load a city and has no Earth pin
-  - L1818 one pin for the Earth city in both slots
-  - L1823 a separate picture lands beside the autosave
-  - L1825 the pin opens Play and the older save without loading a city
-  - L1827 the pin shows the latest save's night picture
-  - L1829 Back restores the globe
-  - L1839 the pin checks its token independently of the writer's timed lock
-  - L1842 the picture lands independently of the writer's timed lock
-  - L1849 a same-month overwrite rejects the waiting picture and invalidates the old pin
-  - L1855 a deleted save cannot regain a preview
-  - L1860 a save that cannot be read and no autosave: no new player's button, and no dead Continue on top: New city first, filled, with the focus, then Load a city and
-  - L1866 ...a press opens the founding page
-  - L1869 ...and the menu again leaves it: the next founding opens the opening policies, not the tour
-  - L1891 fixture: the pause box, Resume first, Quit to desktop last, and a film icon off the column
-  - L1894 the film starts recording and the stop square gives its size
-  - L1895 the square stops recording and gives the film back
-  - L1898 ...and with the tutorial's row it fits: nothing past the window, cut short or over other words
-  - L1952 the INFLATION tile's figure is FIRST_RATE, the months and a ~ until the basket is fixed
-  - L1958 the OUT OF WORK tile's line, the Jobs reading and the People page's note say CityNeeds.NO_WORKERS_FREE under the short line, and the page's note not above it
-  - L1964 the console counts debt issues, excluding any overdraft (
-  - L1968 a 50,000 overdraft counts as debt but adds no issues to the console
-  - L1972 ...and the console's OWED note is OWED_NOTE (
-  - L1973 the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail
-  - L1978 the alert chip's four short names are the AlertRow constants, by kind (an amber of each cannot be caused on the bench: held through the chip's own rule)
-  - L1982 forecast factor 13.9 means an increase of 1,290%, without a second multiplier
-  - L1984 the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names
-- **L1991 7. the first hour's labels say it plainly, found by their ids**
-  - L2043 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
-  - L2044 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
-- **L2270 8. the input fence: a key held or a double-click begun before a change of screen acts on nothing after it**
-  - L2283 the table is whole: every change by every input is played or is no pair, with why (
-- **L2462 9. the fence reads the window: what a key or a click means, and what is down**
-  - L2475 fixture: Enter on the founding search for \"
-  - L2479 Enter held on the founding search: its repeats, Enter now Found's, found no city: the founding page stands, the repeats held back by the fence
-  - L2483 ...and a fresh Enter founds it, into the first card
-  - L2490 fixture: a press in the first card's ring, its button held, moves on to the second card
-  - L2493 a press of the other button while the first, pressed before the card changed, is still down is held back
-  - L2507 every point of the last ring's box, its middle, its line and its corners, lands in the tour's layer: on the layer, or on its shade at the corners
-  - L2518 a click on the last ring's line or in its corners, at the eight points off its middle, leaves the card and the clock as they were
-  - L2528 fixture: a click in the last card's ring ends the tour, and the rail's 1 opens its first page
-  - L2529 the last ring's release, sent to its layer out of the window, lets the window's press go before the pointer moves: the clock draws the months
-  - L2531 after the last ring's layer went in its own press, no button counts as down: the next fresh key, 2, opens the rail's second page
-  - L2540 fixture: a press whose release the window never hears, its button held, then the rail's 3 opens its third page
-  - L2541 ...and once the pointer moves with no button down, the next fresh key, 4, opens the rail's fourth page
-  - L2552 fixture:
-  - L2556 Esc held on
-  - L2561 fixture: Build opened wide
-  - L2564 Esc held on the wide sheet: it folds into the panel, and its repeats step nothing up: Build stands in the panel, the repeats held back
-- **L2577 10. the fence's two rules: a held key acts once, a second click only where the first landed**
-  - L2581 fixture: Build opened on its Education category, in the panel
-  - L2584 Esc held on Build's category: it steps up to Build's overview once, Build stands in the panel, the repeats held back
-  - L2590 fixture: a popover opens over Build
-  - L2593 Esc held on a popover: it closes, and its repeats close nothing behind it: Build stands in the panel, the repeats held back
-  - L2600 fixture: the console's knob on the ground, unfolded
-  - L2607 a double-click on the console's knob folds it once: its second click unfolds nothing and lands on nothing under it, held back
-  - L2614 fixture: the map's key out on the ground
-  - L2621 a double-click on the map key's head folds it once: its second click, on the map under it, held back
-  - L2627 fixture: a letter folded on the Letters tab
-  - L2633 a double-click on a letter's head unfolds it once: its second click, on the head drawn open, folds nothing, held back
-  - L2643 fixture: a block of an offer picked on the land office's map, Enter down while it is priced
-  - L2646 fixture: the price lands, the offer is read, and the buy box holds a quote Enter would act on
-  - L2648 Enter held through the land office's pricing: its repeats, once the quote is in, buy nothing and borrow nothing, held back
-  - L2658 the bench types the founding search a key at a time: the window hears
-  - L2666 fixture: Random spot pressed, Enter down while it measures
-  - L2668 fixture: the spot measured, Found ready
-  - L2670 Enter held through Random spot's measuring: its repeats, once Found is ready, found no city: the founding page stands, held back
-  - L2680 the bench sends a click as the scene does: Found the city clicked, its page gone with its release, the press goes to what the page
-  - L2687 fixture: the opening policies, \"+ more\" on show
-  - L2693 fixture: \"+ more\" clicked opens the rest of the sectors, a sector's chip now under the pointer
-  - L2696 a double-click on \"+ more\": its second click, on the sector's chip the first one showed, stages no subsidy, held back
-  - L2700 fixture: another sector's chip on show, not the one under \"+ more\"
-  - L2706 the bench sends a second button's press to the node the first press went to, as the scene does:
-  - L2716 fixture: the tour's first card, a point of its shade off the card and the ring
-  - L2720 presses on the tour's shade leave no filter on it: the window keeps none on a node once the button is up
-  - L2726 a press, its release and a second press in one turn: the window still counts the second down when the release's runLater has run
-  - L2728 the bench sends a release as the scene does: a node taken out and put back after its press does not get the gesture back, the release goes to what it hung from
-  - L2733 a press whose consuming layer goes in it is let go at its release, sent out of the window: no button counts as down after
-  - L2735 the window hidden with a button down, as closing it does, lets the press go and takes its release filters off the pressed node
-  - L2750 New city with a founded city open asks first, its autosave the only copy: Save it to Slot 1, Replace it, Cancel
-- **L2780 11. the exit that could not save: Load, Quit and the close ask, never wait, and exit nothing on a save that failed**
-  - L2794 Load's autosave with a city open asks first:
-  - L2804 Quit, slot 0's write lock held elsewhere: the card says so, with Cancel, Try again and Quit without saving
-  - L2806 ...and nothing exited (the window's exit seam saw none), the window still up
-  - L2810 the window's close request, the same lock held: the same card
-  - L2811 ...and nothing exited, the window still up: the close request was consumed
-  - L2826 a numbered Save in the writer at Quit that fails (
-  - L2829 ...and nothing exited while it was up
-  - L2846 the exit's own save refused as well (slot 0's lock held too): its card says \"
-  - L2857 Quit cancelled after the numbered Save failed while it waited: once the exit's save reports, the Save's page shows the failure
-  - L2871 with the writer held, Quit gives the window back within
-  - L2875 ...and its Quit without saving exits at once, through the window's exit seam, the writer still held
-  - L2908 fixture: another thread holds
+  - L1743 (
+  - L1748 (
+  - L1761 fixture: the city is in its second year (
+  - L1771 its borrow card marks the city's own letter,
+  - L1775 ...and its last card's button is
+  - L1778 ...and
+  - L1789 an empty folder, no city open (a new player): the column opens on
+  - L1791 ...it is the filled one, with the focus, its words \"
+  - L1795 ...New city's words are \"
+  - L1799 ...they promise nothing of the tutorial, which a city founded through New city is still offered, and name what comes: the opening policies
+  - L1801 ...the steps it promises are the tour's cards
+  - L1804 ...and the start screen fits: nothing past the window, cut short or over other words
+  - L1810 an autosave in the folder, no city open: Continue, New city, Load a city,
+  - L1813 ...
+  - L1816 a generated city stays under Load a city and has no Earth pin
+  - L1821 one pin for the Earth city in both slots
+  - L1826 a separate picture lands beside the autosave
+  - L1828 the pin opens Play and the older save without loading a city
+  - L1830 the pin shows the latest save's night picture
+  - L1832 Back restores the globe
+  - L1842 the pin checks its token independently of the writer's timed lock
+  - L1845 the picture lands independently of the writer's timed lock
+  - L1852 a same-month overwrite rejects the waiting picture and invalidates the old pin
+  - L1858 a deleted save cannot regain a preview
+  - L1863 a save that cannot be read and no autosave: no new player's button, and no dead Continue on top: New city first, filled, with the focus, then Load a city and
+  - L1869 ...a press opens the founding page
+  - L1872 ...and the menu again leaves it: the next founding opens the opening policies, not the tour
+  - L1894 fixture: the pause box, Resume first, Quit to desktop last, and a film icon off the column
+  - L1897 the film starts recording and the stop square gives its size
+  - L1898 the square stops recording and gives the film back
+  - L1901 ...and with the tutorial's row it fits: nothing past the window, cut short or over other words
+  - L1955 the INFLATION tile's figure is FIRST_RATE, the months and a ~ until the basket is fixed
+  - L1961 the OUT OF WORK tile's line, the Jobs reading and the People page's note say CityNeeds.NO_WORKERS_FREE under the short line, and the page's note not above it
+  - L1967 the console counts debt issues, excluding any overdraft (
+  - L1971 a 50,000 overdraft counts as debt but adds no issues to the console
+  - L1975 ...and the console's OWED note is OWED_NOTE (
+  - L1976 the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail
+  - L1981 the alert chip's four short names are the AlertRow constants, by kind (an amber of each cannot be caused on the bench: held through the chip's own rule)
+  - L1985 forecast factor 13.9 means an increase of 1,290%, without a second multiplier
+  - L1987 the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names
+- **L1994 7. the first hour's labels say it plainly, found by their ids**
+  - L2046 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
+  - L2047 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
+- **L2273 8. the input fence: a key held or a double-click begun before a change of screen acts on nothing after it**
+  - L2286 the table is whole: every change by every input is played or is no pair, with why (
+- **L2465 9. the fence reads the window: what a key or a click means, and what is down**
+  - L2478 fixture: Enter on the founding search for \"
+  - L2482 Enter held on the founding search: its repeats, Enter now Found's, found no city: the founding page stands, the repeats held back by the fence
+  - L2486 ...and a fresh Enter founds it, into the first card
+  - L2493 fixture: a press in the first card's ring, its button held, moves on to the second card
+  - L2496 a press of the other button while the first, pressed before the card changed, is still down is held back
+  - L2510 every point of the last ring's box, its middle, its line and its corners, lands in the tour's layer: on the layer, or on its shade at the corners
+  - L2521 a click on the last ring's line or in its corners, at the eight points off its middle, leaves the card and the clock as they were
+  - L2531 fixture: a click in the last card's ring ends the tour, and the rail's 1 opens its first page
+  - L2532 the last ring's release, sent to its layer out of the window, lets the window's press go before the pointer moves: the clock draws the months
+  - L2534 after the last ring's layer went in its own press, no button counts as down: the next fresh key, 2, opens the rail's second page
+  - L2543 fixture: a press whose release the window never hears, its button held, then the rail's 3 opens its third page
+  - L2544 ...and once the pointer moves with no button down, the next fresh key, 4, opens the rail's fourth page
+  - L2555 fixture:
+  - L2559 Esc held on
+  - L2564 fixture: Build opened wide
+  - L2567 Esc held on the wide sheet: it folds into the panel, and its repeats step nothing up: Build stands in the panel, the repeats held back
+- **L2580 10. the fence's two rules: a held key acts once, a second click only where the first landed**
+  - L2584 fixture: Build opened on its Education category, in the panel
+  - L2587 Esc held on Build's category: it steps up to Build's overview once, Build stands in the panel, the repeats held back
+  - L2593 fixture: a popover opens over Build
+  - L2596 Esc held on a popover: it closes, and its repeats close nothing behind it: Build stands in the panel, the repeats held back
+  - L2603 fixture: the console's knob on the ground, unfolded
+  - L2610 a double-click on the console's knob folds it once: its second click unfolds nothing and lands on nothing under it, held back
+  - L2617 fixture: the map's key out on the ground
+  - L2624 a double-click on the map key's head folds it once: its second click, on the map under it, held back
+  - L2630 fixture: a letter folded on the Letters tab
+  - L2636 a double-click on a letter's head unfolds it once: its second click, on the head drawn open, folds nothing, held back
+  - L2646 fixture: a block of an offer picked on the land office's map, Enter down while it is priced
+  - L2649 fixture: the price lands, the offer is read, and the buy box holds a quote Enter would act on
+  - L2651 Enter held through the land office's pricing: its repeats, once the quote is in, buy nothing and borrow nothing, held back
+  - L2661 the bench types the founding search a key at a time: the window hears
+  - L2669 fixture: Random spot pressed, Enter down while it measures
+  - L2671 fixture: the spot measured, Found ready
+  - L2673 Enter held through Random spot's measuring: its repeats, once Found is ready, found no city: the founding page stands, held back
+  - L2683 the bench sends a click as the scene does: Found the city clicked, its page gone with its release, the press goes to what the page
+  - L2690 fixture: the opening policies, \"+ more\" on show
+  - L2696 fixture: \"+ more\" clicked opens the rest of the sectors, a sector's chip now under the pointer
+  - L2699 a double-click on \"+ more\": its second click, on the sector's chip the first one showed, stages no subsidy, held back
+  - L2703 fixture: another sector's chip on show, not the one under \"+ more\"
+  - L2709 the bench sends a second button's press to the node the first press went to, as the scene does:
+  - L2719 fixture: the tour's first card, a point of its shade off the card and the ring
+  - L2723 presses on the tour's shade leave no filter on it: the window keeps none on a node once the button is up
+  - L2729 a press, its release and a second press in one turn: the window still counts the second down when the release's runLater has run
+  - L2731 the bench sends a release as the scene does: a node taken out and put back after its press does not get the gesture back, the release goes to what it hung from
+  - L2736 a press whose consuming layer goes in it is let go at its release, sent out of the window: no button counts as down after
+  - L2738 the window hidden with a button down, as closing it does, lets the press go and takes its release filters off the pressed node
+  - L2753 New city with a founded city open asks first, its autosave the only copy: Save it to Slot 1, Replace it, Cancel
+- **L2784 11. the exit that could not save: Load, Quit and the close ask, never wait, and exit nothing on a save that failed**
+  - L2798 Load's autosave with a city open asks first:
+  - L2806 fixture: the city in play is a month past the autosave
+  - L2813 fixture: the card offers
+  - L2817 Save then load into
+  - L2820 ...
+  - L2821 ...and nothing was loaded: the city in play is still at month
+  - L2830 Quit, slot 0's write lock held elsewhere: the card says so, with Cancel, Try again and Quit without saving
+  - L2832 ...and nothing exited (the window's exit seam saw none), the window still up
+  - L2836 the window's close request, the same lock held: the same card
+  - L2837 ...and nothing exited, the window still up: the close request was consumed
+  - L2852 a numbered Save in the writer at Quit that fails (
+  - L2855 ...and nothing exited while it was up
+  - L2874 fixture:
+  - L2877 a numbered Save in the writer at Quit whose city landed without its history is shown first: \"
+  - L2879 ...its card never says \"could not be saved\" or \"was not written\"
+  - L2881 ...and nothing exited while it was up
+  - L2898 the exit's own save refused as well (slot 0's lock held too): its card says \"
+  - L2909 Quit cancelled after the numbered Save failed while it waited: once the exit's save reports, the Save's page shows the failure
+  - L2923 with the writer held, Quit gives the window back within
+  - L2927 ...and its Quit without saving exits at once, through the window's exit seam, the writer still held
+- **L2945 12. the second copy's window: the launcher's claim IN_USE, it says the game is already running and builds no city**
+  - L2950 fixture: the window's scratch folder has no saves folder
+  - L2958 a window started with no game, the launcher's claim IN_USE, says the game is already running, and Close
+  - L2961 ...and makes no Game
+  - L2962 ...and opens no saves folder, and asks for no exit
+  - L3004 fixture: another thread holds
 
 ## FitoutCheck.java - 75 labelled assertions
 
@@ -46564,7 +46578,7 @@ _(no printed sections or labelled assertions found)_
   - L8348 every sector's losing streak survives a load
   - L8355 every sector's operating-loss streak (AQ1, the one the bleed reads) survives a load
 
-## SaveSafetyCheck.java - 153 labelled assertions
+## SaveSafetyCheck.java - 175 labelled assertions
 
 > A save never loses a city the player had, and never tells him it kept one it did not (DS-SAVE, the save-safety study).
 > 
@@ -46577,185 +46591,213 @@ _(no printed sections or labelled assertions found)_
 >       (on 0.9.345 the other copy's month 6 was lost to month 5 in the slot and in its backup). SaveFolderClaim gives the folder one
 >       owner; the second program is told IN_USE and writes nothing, and a claim ends with the program that held it. The second
 >       program is the game's own start-up gate (CityBuilderSim.gate, main's first act, in a JVM of its own), and it leaves the
->       running game's log as it was (SVS1 REV #15, #20). REV5 holds the same with in-use.lock read-only (SVS1 REV #5).
+>       running game's log as it was (SVS1 REV #15, #20). REV5 holds the same with in-use.lock read-only (SVS1 REV #5),
 > ...
 
-- **L410 2a. a second copy of the game on a folder in use opens nothing for writing, its log included**
-  - L420 fixture: this program claims a fresh folder (CLAIMED)
-  - L421 ...and a second claim of the folder it holds, in the same JVM, is CLAIMED too
-  - L429 a second copy started through the game's own start-up gate (CityBuilderSim.gate, main's first act) on the folder in use says it is already running (IN_USE)
-  - L431 ...and opened nothing for writing: no saves folder
-  - L432 ...and left the running game's log as it was: the same lines, and no previous log rotated out of it
-  - L434 ...and left no file in the folder but the claim's own locks and that log
-  - L439 once the folder is let go the game's start-up claims it (CLAIMED): the claim is the running game's only
-  - L441 ...and opens its log there, the earlier log rotated out whole: the gate ends past the log
-  - L444 ...and that program having ended, it left nothing: this program claims the folder again (CLAIMED)
-  - L450 ...and that gate is the game's own start-up: main's first act is gate(), before anything else it does
-- **L475 REV5. a lock file the game cannot open still leaves one copy of the game on the folder**
-  - L483 fixture: in-use.lock is read-only, and this program cannot open it for writing
-  - L487 this program claims the folder whose in-use.lock it cannot open (CLAIMED, not UNAVAILABLE)
-  - L492 a second copy through the game's own start-up on that folder says it is already running (IN_USE)
-  - L494 ...and opened nothing there: no saves folder and no log
-- **L507 2b. one writer, two requests for one slot: each is written in turn and each caller is told once**
-  - L523 fixture: nothing is written while the writer is held
-  - L530 both requests for the one slot are written, in the order they were asked for
-  - L531 ...and the writer counts both: two writes, never two at once
-  - L532 the first caller is told exactly once, that its save was written
-  - L533 the second caller is told exactly once, that its save was written
-- **L543 6. quit with a failing save: the failure is returned, nothing is exited on it, and the player is not told the city is autosaved**
-  - L551 fixture: the autosave is month 3 and its history ends at 3
-  - L572 fixture: another thread holds slot 0's write mutex
-  - L582 the exit save that could not land is returned, and it is not whole
-  - L583 ...so the exit is not allowed on it: Game.exitAllowed is false
-  - L584 the player is not told \"
-  - L585 ...the player is told the last autosave could not be written
-  - L586 the refused attempt changed no file: slot 0's city is still month 3
-  - L587 ...and its history still ends at month 3
-  - L592 the retry the quit dialog offers lands whole
-  - L593 ...and the exit is allowed on it
-  - L594 ...and the player is told \"
-  - L595 ...and slot 0 is the city at month 5, history and all
-  - L624 fixture: another thread holds slot 0's write mutex
-- **L639 7. one autosave for every city: the autosave's only copy is kept in a numbered slot and loads**
-  - L649 fixture: city A at month 5 is autosaved as it stands, as the window does before it asks
-  - L653 with nothing kept, the autosave is city A's only copy, at month 5
-  - L655 ...and the first empty numbered slot is 1: nothing the player keeps is written
-  - L659 keeping the autosave in slot
-  - L660 ...and the autosave is then no longer city A's only copy
-  - L672 fixture: city B is another city than A
-  - L673 fixture: slot 0 is city B after its two autosaves
-  - L676 slot
-  - L677 ...as city A at month 5, with city A's identity
-  - L685 a cold start on the copied folder: the autosave is city B's only copy
-  - L690 ...a game with no city in play keeps it in slot
-  - L691 ...and that game still has no city in play
-  - L693 ...slot
-- **L703 8. a month that throws never becomes the autosave**
-  - L714 fixture: the autosave is month
-  - L719 fixture: the month threw after the calendar moved on to
-  - L724 the close after a month that threw writes nothing: it is refused
-  - L725 the part-played month never becomes the autosave: slot 0's city is still month
-  - L726 ...and its history still ends at month
-  - L727 ...and the status says autosaves are off
-  - L732 ...and the inbox holds the \"
-- **L734 8b. the same fault inside a two-month skip keeps the autosave (control)**
-  - L736 fixture: a new city turns the autosaves back on
-  - L741 fixture: the new city's autosave is month
-  - L747 a skip that stopped inside a month keeps the autosave from before it: slot 0 is still month
-  - L749 ...and the close after it writes nothing, and is refused for good saying the months after the skip's start are not saved
-  - L752 ...and the status does not say \"
-- **L762 REV 2. a numbered slot keeps the autosave's city only when it holds it whole, as the autosave does**
-  - L770 fixture: the city is saved to slot
-  - L772 control: an autosave with nothing changed since the numbered save is kept there, so the window has nothing to ask
-  - L782 fixture: the tax moved with the clock paused, and the autosave holds it at the month slot
-  - L784 a tax moved while paused after the numbered save: the autosave is the only copy of it, and the window is told
-  - L793 fixture: slot
-  - L795 a later month of another branch does not keep the autosave's edit: the window is told
-  - L798 control: slot
-  - L805 fixture: slot
-  - L806 a slot whose history cannot be read just now is not a copy: the window is told
-- **L816 REV 3a. an autosave that cannot be read just now is not 'nothing to keep'**
-  - L832 ...nothing of slot 0 was rotated or replaced: its files and its city are as they were
-  - L838 ...the next autosave, once the file is free, lands: slot 0 is this city's month
-  - L845 fixture: the autosave cannot be read while another program holds it
-  - L848 the autosave held by another program is not read as nothing to keep
-  - L851 ...the window is told it could not be read just now, in the model's words
-- **L853 REV 3c. the city's autosave over an autosave it cannot read is refused, and the next one lands**
-  - L857 ...the status says the last autosave could not be written
-- **L862 REV 3b. another city put in the autosave from outside this game is never written over**
-  - L868 fixture: slot 0 holds another city, put there by a sync
-  - L878 two autosaves later the other city is in slot 0, byte for byte
-  - L879 ...and slot 0's backup is as it was
-  - L880 ...and the status says autosaves are off
-  - L884 ...and the inbox holds the \"
-  - L887 the close tries the autosave, is refused, and does not let the window go
-  - L888 ...and the other city is still in slot 0
-- **L897 REV 3d. a new city's autosaves replace only the generation the window asked about**
-  - L903 fixture: the window asks about slot 0 as this game wrote it
-  - L908 fixture: while the founding screen is up, another build puts another city in slot 0
-  - L917 REV 3d: two autosaves of the new city later the city put there after the ask is in slot 0, byte for byte
-  - L918 ...and slot 0's backup is as it was
-  - L919 ...and the status says autosaves are off
-- **L927 REV 3e. a newer branch of this city put in the autosave by another build is never written over**
-  - L942 fixture: slot 0 holds this city, a later month of it that this game did not write
-  - L950 REV 3e: two autosaves later the other build's branch of this city is in slot 0, byte for byte
-  - L951 ...and slot 0's backup is as it was
-  - L952 ...and the status says autosaves are off
-- **L961 REV 4a. Keep writes only to a slot still empty, and its throwaway game brings no old save over**
-  - L971 fixture: the window is shown the other city as the autosave's only copy, Slot 1 is empty and slot
-  - L979 Keep into a slot filled since the window asked is refused, and says so
-  - L980 ...and that slot's city is as the sync left it, byte for byte
-  - L981 Keep's throwaway game brings no old single save into Slot 1
-- **L983 REV 4b. Keep saves only the autosave the player was shown**
-  - L989 fixture: shown the other city, the autosave then holds another
-  - L995 Keep after the autosave changed is refused, and says so
-  - L996 ...and slot
-- **L1005 REV 4c. Keep keeps the autosave the player was shown, not the paused edit a failed switch save never wrote**
-  - L1018 fixture: the switch's save of the edit fails, and slot 0 is the autosave as it was
-  - L1021 fixture: Leave without saving shows the autosave as this city's only copy, at the month in play
-  - L1030 Keep after a failed switch save is a whole save
-  - L1031 REV 4c: slot
-  - L1033 ...and the autosave is then no longer the city's only copy: slot
-  - L1034 ...and the city in play keeps its edit
-- **L1043 REV 16. the recording's backlog counts recorded months in the writer's hands, a month's two writes as one**
-  - L1076 fixture: nothing of the recording is in the writer's hands before
-  - L1077 fixture: each month's second write joins its own month, and the two months are two
-  - L1078 two recorded months of two writes each behind a held writer: the backlog is 2
-  - L1079 ...still 2 once the first month's file has landed and its history is being written
-  - L1080 ...1 once both of the first month's writes have landed
-  - L1081 ...0 once both months have landed
-- **L1104 REV 19. a Keep of another city's autosave leaves the window writing the money of the city in play**
-  - L1112 fixture: the window writes the city in play's money, not the other city's, and is shown the other city
-  - L1117 after Keep's throwaway game loaded the other city, the window still writes the city in play's money
-- **L1129 REV 6. a save refused at the city's rename leaves the slot's backup as it was, and the backup still loads**
-  - L1144 fixture: this build refuses the newer build's city in slot
-  - L1155 fixture: the save is refused at the city's rename, and slot
-  - L1156 a save refused at the city's rename leaves the slot's backup as it was: this build's copy
-  - L1164 ...and the backup still loads, at month
-- **L1187 REV 8. after a month that threw, Quit, the close and a switch say what was played since is not saved**
-  - L1195 fixture: the month threw after the calendar moved on, and the autosave is month
-  - L1202 Quit, the close and a switch after a month that threw are refused, not left as if there were nothing to save
-  - L1203 ...each says autosaves are off since the simulation failed and what was played since is not saved
-  - L1205 ...and none offers to try again, which cannot help
-  - L1206 ...and the autosave is still month
-- **L1215 REV 10. a Quit whose recording cannot be reached returns a result the window can act on, and never throws**
-  - L1221 fixture: the city records, and its recording has a month on disk
-  - L1232 Quit with the recording's folder out of reach does not throw
-  - L1233 ...it returns a result the exit is not allowed on, so the window shows its card
-  - L1234 ...which says the city was saved and the recording's history was not
-  - L1236 ...and the autosave is the city at month
-  - L1239 the retry the card offers lands whole
-- **L1250 REV 18. a Quit whose history could not be written is said one way, the moment it ends**
-  - L1267 fixture: the city landed and its history was refused
-  - L1268 the moment Quit is told, the status no longer says \"
-  - L1269 ...it says the city was saved but not its history
-  - L1271 the card's headline and message say one thing: the city saved, its history not - never \"could not be saved\" beside \"Saved\"
-- **L1282 REV 11. Quit, the close, a switch and Keep return at once, report once, and never change the window's money**
-  - L1317 Quit, the close and a switch asked of a held writer each return at once, told nothing yet
-  - L1318 ...and once it goes on each is told exactly once, off the thread that asked
-  - L1328 fixture: the window writes the city in play's money and is shown the other city's autosave, in another money
-  - L1351 Keep of another city's autosave returns at once, before it reports
-  - L1352 ...it is told exactly once
-  - L1353 ...and the window writes the city in play's money all the while Keep's throwaway game loads the other city
-  - L1369 2a
-  - L1370 REV5
-  - L1371 2b
-  - L1372 6
-  - L1373 7
-  - L1374 8
-  - L1375 REV2
-  - L1376 REV3
-  - L1377 REV3d
-  - L1378 REV3e
-  - L1379 REV4
-  - L1380 REV4c
-  - L1381 REV16
-  - L1382 REV19
-  - L1383 REV6
-  - L1384 REV8
-  - L1385 REV10
-  - L1386 REV18
-  - L1387 REV11
+- **L419 2a. a second copy of the game on a folder in use opens nothing for writing, its log included**
+  - L429 fixture: this program claims a fresh folder (CLAIMED)
+  - L430 ...and a second claim of the folder it holds, in the same JVM, is CLAIMED too
+  - L440 a second copy started through the game's own start-up gate (CityBuilderSim.gate, main's first act) on the folder in use says it is already running (IN_USE)
+  - L442 ...and opened nothing for writing: saves/ holds only this program's own lock, and the folder the files it had before
+  - L444 ...and left the running game's log as it was: the same lines, and no previous log rotated out of it
+  - L446 ...and left no file in the folder but the claim's own locks and that log
+  - L451 once the folder is let go the game's start-up claims it (CLAIMED): the claim is the running game's only
+  - L453 ...and opens its log there, the earlier log rotated out whole: the gate ends past the log
+  - L456 ...and that program having ended, it left nothing: this program claims the folder again (CLAIMED)
+  - L462 ...and that gate is the game's own start-up: main's first act is gate(), before anything else it does
+- **L487 REV5. a lock file the game cannot open still leaves one copy of the game on the folder**
+  - L495 fixture: in-use.lock is read-only, and this program cannot open it for writing
+  - L499 this program claims the folder whose in-use.lock it cannot open (CLAIMED, not UNAVAILABLE)
+  - L504 a second copy through the game's own start-up on that folder says it is already running (IN_USE)
+  - L506 ...and opened nothing there: no log, and saves/ holds only this program's own lock
+- **L521 REV5b. both lock files beside saves/ read-only: the one in saves/ still leaves one copy of the game on the folder**
+  - L533 fixture: in-use.lock and in-use-2.lock are read-only, and this program can open neither for writing
+  - L537 fixture: ...and saves/ takes a file, as a save's .tmp
+  - L540 this program claims the folder by the lock file in saves/, the two beside it read-only (CLAIMED, not UNAVAILABLE)
+  - L546 a second copy through the game's own start-up on that folder says it is already running (IN_USE, not UNAVAILABLE)
+  - L548 ...and opened nothing there: no log, and the folder's files are those it had before
+- **L562 REV5c. all three lock files read-only: the one in saves/ is made writable again, and one copy of the game holds the folder**
+  - L574 fixture: in-use.lock, in-use-2.lock and saves/in-use.lock are read-only, and this program can open none for writing
+  - L578 this program claims the folder by saves/in-use.lock, made writable again (CLAIMED, not UNAVAILABLE)
+  - L580 ...and the two lock files beside saves/ are left read-only, as found
+  - L586 a second copy through the game's own start-up on that folder says it is already running (IN_USE, not UNAVAILABLE)
+  - L588 ...and opened nothing there: no log, and the folder's files are those it had before
+- **L601 2b. one writer, two requests for one slot: each is written in turn and each caller is told once**
+  - L617 fixture: nothing is written while the writer is held
+  - L624 both requests for the one slot are written, in the order they were asked for
+  - L625 ...and the writer counts both: two writes, never two at once
+  - L626 the first caller is told exactly once, that its save was written
+  - L627 the second caller is told exactly once, that its save was written
+- **L637 6. quit with a failing save: the failure is returned, nothing is exited on it, and the player is not told the city is autosaved**
+  - L645 fixture: the autosave is month 3 and its history ends at 3
+  - L666 fixture: another thread holds slot 0's write mutex
+  - L676 the exit save that could not land is returned, and it is not whole
+  - L677 ...so the exit is not allowed on it: Game.exitAllowed is false
+  - L678 the player is not told \"
+  - L679 ...the player is told the last autosave could not be written
+  - L680 the refused attempt changed no file: slot 0's city is still month 3
+  - L681 ...and its history still ends at month 3
+  - L686 the retry the quit dialog offers lands whole
+  - L687 ...and the exit is allowed on it
+  - L688 ...and the player is told \"
+  - L689 ...and slot 0 is the city at month 5, history and all
+  - L718 fixture: another thread holds slot 0's write mutex
+- **L733 7. one autosave for every city: the autosave's only copy is kept in a numbered slot and loads**
+  - L743 fixture: city A at month 5 is autosaved as it stands, as the window does before it asks
+  - L747 with nothing kept, the autosave is city A's only copy, at month 5
+  - L749 ...and the first empty numbered slot is 1: nothing the player keeps is written
+  - L753 keeping the autosave in slot
+  - L754 ...and the autosave is then no longer city A's only copy
+  - L766 fixture: city B is another city than A
+  - L767 fixture: slot 0 is city B after its two autosaves
+  - L770 slot
+  - L771 ...as city A at month 5, with city A's identity
+  - L779 a cold start on the copied folder: the autosave is city B's only copy
+  - L784 ...a game with no city in play keeps it in slot
+  - L785 ...and that game still has no city in play
+  - L787 ...slot
+- **L797 8. a month that throws never becomes the autosave**
+  - L808 fixture: the autosave is month
+  - L813 fixture: the month threw after the calendar moved on to
+  - L818 the close after a month that threw writes nothing: it is refused
+  - L819 the part-played month never becomes the autosave: slot 0's city is still month
+  - L820 ...and its history still ends at month
+  - L821 ...and the status says autosaves are off
+  - L826 ...and the inbox holds the \"
+- **L828 8b. the same fault inside a two-month skip keeps the autosave (control)**
+  - L830 fixture: a new city turns the autosaves back on
+  - L835 fixture: the new city's autosave is month
+  - L841 a skip that stopped inside a month keeps the autosave from before it: slot 0 is still month
+  - L843 ...and the close after it writes nothing, and is refused for good saying the months after the skip's start are not saved
+  - L846 ...and the status does not say \"
+- **L856 REV 2. a numbered slot keeps the autosave's city only when it holds it whole, as the autosave does**
+  - L864 fixture: the city is saved to slot
+  - L866 control: an autosave with nothing changed since the numbered save is kept there, so the window has nothing to ask
+  - L876 fixture: the tax moved with the clock paused, and the autosave holds it at the month slot
+  - L878 a tax moved while paused after the numbered save: the autosave is the only copy of it, and the window is told
+  - L887 fixture: slot
+  - L889 a later month of another branch does not keep the autosave's edit: the window is told
+  - L892 control: slot
+  - L899 fixture: slot
+  - L900 a slot whose history cannot be read just now is not a copy: the window is told
+- **L910 REV 3a. an autosave that cannot be read just now is not 'nothing to keep'**
+  - L926 ...nothing of slot 0 was rotated or replaced: its files and its city are as they were
+  - L932 ...the next autosave, once the file is free, lands: slot 0 is this city's month
+  - L939 fixture: the autosave cannot be read while another program holds it
+  - L942 the autosave held by another program is not read as nothing to keep
+  - L945 ...the window is told it could not be read just now, in the model's words
+- **L947 REV 3c. the city's autosave over an autosave it cannot read is refused, and the next one lands**
+  - L951 ...the status says the last autosave could not be written
+- **L956 REV 3b. another city put in the autosave from outside this game is never written over**
+  - L962 fixture: slot 0 holds another city, put there by a sync
+  - L972 two autosaves later the other city is in slot 0, byte for byte
+  - L973 ...and slot 0's backup is as it was
+  - L974 ...and the status says autosaves are off
+  - L978 ...and the inbox holds the \"
+  - L981 the close tries the autosave, is refused, and does not let the window go
+  - L982 ...and the other city is still in slot 0
+- **L991 REV 3d. a new city's autosaves replace only the generation the window asked about**
+  - L997 fixture: the window asks about slot 0 as this game wrote it
+  - L1002 fixture: while the founding screen is up, another build puts another city in slot 0
+  - L1011 REV 3d: two autosaves of the new city later the city put there after the ask is in slot 0, byte for byte
+  - L1012 ...and slot 0's backup is as it was
+  - L1013 ...and the status says autosaves are off
+- **L1022 REV 3f. the autosave loaded with no token is replaced by its own city's autosaves**
+  - L1033 fixture: the autosave loaded holds its city but no token
+  - L1039 REV 3f: the autosave it was loaded from, with no token, is replaced: slot 0 is this city at month
+- **L1042 REV 3g. a save of slot 0 by hand is this game's own write: its next autosave replaces it**
+  - L1044 fixture: the game saves slot 0 by hand
+  - L1049 REV 3g: the next autosave replaces the game's own save of slot 0: slot 0 is this city at month
+- **L1059 REV 3h. Replace it on an autosave that cannot be read lets the next city's autosaves replace that file**
+  - L1066 fixture: the window is told the autosave could not be read
+  - L1072 REV 3h: the next city's autosave replaces the damaged file the player let go: slot 0 is the new city
+  - L1080 fixture: asked about a damaged autosave, which another build then replaces with another city
+  - L1087 control: the city put there after the ask is not written over, and the autosaves pause
+- **L1097 REV 4a. Keep writes only to a slot still empty, and its throwaway game brings no old save over**
+  - L1107 fixture: the window is shown the other city as the autosave's only copy, Slot 1 is empty and slot
+  - L1115 Keep into a slot filled since the window asked is refused, and says so
+  - L1116 ...and that slot's city is as the sync left it, byte for byte
+  - L1117 Keep's throwaway game brings no old single save into Slot 1
+- **L1119 REV 4b. Keep saves only the autosave the player was shown**
+  - L1125 fixture: shown the other city, the autosave then holds another
+  - L1131 Keep after the autosave changed is refused, and says so
+  - L1132 ...and slot
+- **L1141 REV 4c. Keep keeps the autosave the player was shown, not the paused edit a failed switch save never wrote**
+  - L1154 fixture: the switch's save of the edit fails, and slot 0 is the autosave as it was
+  - L1157 fixture: Leave without saving shows the autosave as this city's only copy, at the month in play
+  - L1166 Keep after a failed switch save is a whole save
+  - L1167 REV 4c: slot
+  - L1169 ...and the autosave is then no longer the city's only copy: slot
+  - L1170 ...and the city in play keeps its edit
+- **L1179 REV 16. the recording's backlog counts recorded months in the writer's hands, a month's two writes as one**
+  - L1212 fixture: nothing of the recording is in the writer's hands before
+  - L1213 fixture: each month's second write joins its own month, and the two months are two
+  - L1214 two recorded months of two writes each behind a held writer: the backlog is 2
+  - L1215 ...still 2 once the first month's file has landed and its history is being written
+  - L1216 ...1 once both of the first month's writes have landed
+  - L1217 ...0 once both months have landed
+- **L1240 REV 19. a Keep of another city's autosave leaves the window writing the money of the city in play**
+  - L1248 fixture: the window writes the city in play's money, not the other city's, and is shown the other city
+  - L1253 after Keep's throwaway game loaded the other city, the window still writes the city in play's money
+- **L1265 REV 6. a save refused at the city's rename leaves the slot's backup as it was, and the backup still loads**
+  - L1280 fixture: this build refuses the newer build's city in slot
+  - L1291 fixture: the save is refused at the city's rename, and slot
+  - L1292 a save refused at the city's rename leaves the slot's backup as it was: this build's copy
+  - L1300 ...and the backup still loads, at month
+  - L1321 fixture:
+- **L1334 REV 6b. a save whose city's .tmp cannot be written leaves the slot's backup as it was, though its history is written**
+  - L1348 fixture: the city's .tmp could not be written, slot
+  - L1350 REV 6b: a save whose city's .tmp could not be written leaves the slot's backup trio whole as it was: this build's copy
+- **L1360 REV 6c. a save stopped between installing the backup and its city's rename: the next start puts the backup back**
+  - L1387 fixture: the save was stopped while its city's rename was tried again, the newer build's city already the slot's backup
+  - L1393 REV 6c: the next start's recovery puts the slot's backup trio back as it was before the stopped save: this build's copy
+- **L1417 REV 8. after a month that threw, Quit, the close and a switch say what was played since is not saved**
+  - L1425 fixture: the month threw after the calendar moved on, and the autosave is month
+  - L1432 Quit, the close and a switch after a month that threw are refused, not left as if there were nothing to save
+  - L1433 ...each says autosaves are off since the simulation failed and what was played since is not saved
+  - L1435 ...and none offers to try again, which cannot help
+  - L1436 ...and the autosave is still month
+- **L1445 REV 10. a Quit whose recording cannot be reached returns a result the window can act on, and never throws**
+  - L1451 fixture: the city records, and its recording has a month on disk
+  - L1462 Quit with the recording's folder out of reach does not throw
+  - L1463 ...it returns a result the exit is not allowed on, so the window shows its card
+  - L1464 ...which says the city was saved and the recording's history was not
+  - L1466 ...and the autosave is the city at month
+  - L1469 the retry the card offers lands whole
+- **L1480 REV 18. a Quit whose history could not be written is said one way, the moment it ends**
+  - L1497 fixture: the city landed and its history was refused
+  - L1498 the moment Quit is told, the status no longer says \"
+  - L1499 ...it says the city was saved but not its history
+  - L1501 the card's headline and message say one thing: the city saved, its history not - never \"could not be saved\" beside \"Saved\"
+- **L1512 REV 11. Quit, the close, a switch and Keep return at once, report once, and never change the window's money**
+  - L1547 Quit, the close and a switch asked of a held writer each return at once, told nothing yet
+  - L1548 ...and once it goes on each is told exactly once, off the thread that asked
+  - L1558 fixture: the window writes the city in play's money and is shown the other city's autosave, in another money
+  - L1581 Keep of another city's autosave returns at once, before it reports
+  - L1582 ...it is told exactly once
+  - L1583 ...and the window writes the city in play's money all the while Keep's throwaway game loads the other city
+  - L1599 2a
+  - L1600 REV5
+  - L1601 REV5b
+  - L1602 REV5c
+  - L1603 2b
+  - L1604 6
+  - L1605 7
+  - L1606 8
+  - L1607 REV2
+  - L1608 REV3
+  - L1609 REV3d
+  - L1610 REV3f
+  - L1611 REV3h
+  - L1612 REV4
+  - L1613 REV4c
+  - L1614 REV16
+  - L1615 REV19
+  - L1616 REV6
+  - L1617 REV8
+  - L1618 REV10
+  - L1619 REV18
+  - L1620 REV11
 
 ## SaveSlotCheck.java - 272 labelled assertions
 

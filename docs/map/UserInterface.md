@@ -1,4 +1,4 @@
-# UserInterface.java - 8,597 lines · 328 methods · 70 constants · interface
+# UserInterface.java - 8,616 lines · 329 methods · 71 constants · interface
 
 `ham/citybuildersim/ui/UserInterface.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
@@ -21,7 +21,7 @@
 > through its field (policyScreen.showPolicyMenu()). Nothing in the model
 > imports this package.
 
-**Uses:** [Palette](Palette.md) (370), [Kept](Kept.md) (223), [GameFiles](GameFiles.md) (44), [Game](Game.md) (25), [HeadlineTile](HeadlineTile.md) (22), [Icons](Icons.md) (17), [FirstHour](FirstHour.md) (16), [NightPictures](NightPictures.md) (16), [Pieces](Pieces.md) (14), [MapView](MapView.md) (14), [CityCalendar](CityCalendar.md) (12), [SaveHeader](SaveHeader.md) (12), [MoneyDraft](MoneyDraft.md) (11), [Alerts](Alerts.md) (11), [Expectations](Expectations.md) (11), [PeopleScreen](PeopleScreen.md) (10), [BuildScreen](BuildScreen.md) (8), [Currency](Currency.md) (8), [Sound](Sound.md) (8), [FinancesScreen](FinancesScreen.md) (7), [AlertsScreen](AlertsScreen.md) (7), [GameVersion](GameVersion.md) (7), [Notice](Notice.md) (7), [BankScreen](BankScreen.md) (6), [ReplayMode](ReplayMode.md) (6), [MoneyText](MoneyText.md) (6), [DemolitionLog](DemolitionLog.md) (6), [CameraPath](CameraPath.md) (6), [FoundingScreen](FoundingScreen.md) (5), [GamePrefs](GamePrefs.md) (5)... and 71 more
+**Uses:** [Palette](Palette.md) (370), [Kept](Kept.md) (223), [GameFiles](GameFiles.md) (45), [Game](Game.md) (27), [HeadlineTile](HeadlineTile.md) (22), [Icons](Icons.md) (17), [FirstHour](FirstHour.md) (16), [NightPictures](NightPictures.md) (16), [Pieces](Pieces.md) (14), [MapView](MapView.md) (14), [CityCalendar](CityCalendar.md) (12), [SaveHeader](SaveHeader.md) (12), [MoneyDraft](MoneyDraft.md) (11), [Alerts](Alerts.md) (11), [Expectations](Expectations.md) (11), [PeopleScreen](PeopleScreen.md) (10), [BuildScreen](BuildScreen.md) (8), [Currency](Currency.md) (8), [Sound](Sound.md) (8), [FinancesScreen](FinancesScreen.md) (7), [AlertsScreen](AlertsScreen.md) (7), [GameVersion](GameVersion.md) (7), [Notice](Notice.md) (7), [BankScreen](BankScreen.md) (6), [ReplayMode](ReplayMode.md) (6), [MoneyText](MoneyText.md) (6), [DemolitionLog](DemolitionLog.md) (6), [CameraPath](CameraPath.md) (6), [FoundingScreen](FoundingScreen.md) (5), [GamePrefs](GamePrefs.md) (5)... and 71 more
 
 **Used by (82):** [AlertRow](AlertRow.md), [AlertsScreen](AlertsScreen.md), [Arrival](Arrival.md), [BankScreen](BankScreen.md), [BondPremiumCheck](BondPremiumCheck.md), [BooksBench](BooksBench.md), [BorrowBench](BorrowBench.md), [BorrowScreen](BorrowScreen.md), [BorrowTicket](BorrowTicket.md), [BottomConsole](BottomConsole.md), [BuildCatalogue](BuildCatalogue.md), [BuildMenuCheck](BuildMenuCheck.md), [BuildPanel](BuildPanel.md), [BuildScreen](BuildScreen.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [ChartFitBench](ChartFitBench.md), [CityBuilderSim](CityBuilderSim.md), [ClockCheck](ClockCheck.md), [ConstructionScreen](ConstructionScreen.md), [Danger](Danger.md), [DemoEndScreen](DemoEndScreen.md), [EdgeBench](EdgeBench.md), [FeedbackScreen](FeedbackScreen.md), [FinancesScreen](FinancesScreen.md), [FirstHourBench](FirstHourBench.md), [FollowBench](FollowBench.md), [FollowRules](FollowRules.md), [FoundingScreen](FoundingScreen.md), [Frame](Frame.md), [FrameBench](FrameBench.md), [FundScreen](FundScreen.md), [FundingBench](FundingBench.md), [GoalCard](GoalCard.md), [GovernmentScreen](GovernmentScreen.md), [HistoryScreen](HistoryScreen.md), [InfrastructureScreen](InfrastructureScreen.md), [InputRecorder](InputRecorder.md), [Kept](Kept.md), [KeptBench](KeptBench.md), [LandCheck](LandCheck.md), [LandScreen](LandScreen.md), [LaunchNoteBench](LaunchNoteBench.md), [LaunchNoteScreen](LaunchNoteScreen.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [MapCheck](MapCheck.md), [MapHooksCheck](MapHooksCheck.md), [MapView](MapView.md), [MapWaitBench](MapWaitBench.md), [MoneyBench](MoneyBench.md), [NeedsBar](NeedsBar.md), [NewGameCheck](NewGameCheck.md), [OpeningBench](OpeningBench.md), [OpeningPolicies](OpeningPolicies.md), [PageDock](PageDock.md), [PagePictures](PagePictures.md), [PanelPieces](PanelPieces.md), [PartnersPage](PartnersPage.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [PolicyScreen](PolicyScreen.md), [RankingsScreen](RankingsScreen.md), [Reenactor](Reenactor.md), [RendererBench](RendererBench.md), [ReplayCamera](ReplayCamera.md), [ReplayGraphLayer](ReplayGraphLayer.md), [ReplayMode](ReplayMode.md), [ReplayMoveProbe](ReplayMoveProbe.md), [ResearchScreen](ResearchScreen.md), [SectorScreen](SectorScreen.md), [ServicesScreen](ServicesScreen.md), [SoundBench](SoundBench.md), [SteadyBench](SteadyBench.md), [SummaryScreen](SummaryScreen.md), [TimeChart](TimeChart.md), [Tour](Tour.md), [TradeScreen](TradeScreen.md), [UiProbe](UiProbe.md), [VaultTable](VaultTable.md), [ZoningScreen](ZoningScreen.md), [ZoningViewCheck](ZoningViewCheck.md)
 
@@ -58,41 +58,41 @@
 | 3334 | THE MAIN MENU (0.7.21) |
 | 3581 | ONE EARTH, AND A SEPARATE PAUSE BOX (GLB1-A) |
 | 3960 | THE SAVE SYSTEM |
-| 4313 | WHAT THE WINDOW MAY KEEP OF A CITY (NGR1, 2026-11-30) |
-| 4379 | THE PLAYER'S SAVE OFF THE CLOCK (UP6, 2026-11-06) |
-| 4530 | QUIT ASKS FIRST (0.7.20) |
-| 4597 | THE EXIT THAT COULD NOT SAVE, AND THE CITY THAT ASKS FIRST (SVS1, 2026-12-16) |
-| 4961 | THE ONE COPY (SVS1, 2026-12-16) |
-| 4988 | A CONFIRMATION, WITH THE MONEY IN IT (0.7.22) |
-| 5058 | EVERY TOOLTIP, DRESSED ONCE (0.7.20) |
-| 5101 | SETTINGS. |
-| 5214 | · the Credits page (CR1, 2026-11-09) |
-| 5353 | THE MAIN SCREEN IS GONE, AND THAT IS THE POINT. |
-| 5376 | ECONOMY IS GONE, AND IT SPLIT IN TWO. |
-| 5393 | THE SCROLLER |
-| 5477 | · WHAT THE HARNESS READS. BuildMenuCheck sits in the model package and |
-| 5501 | SIMULATE MULTIPLE MONTHS |
-| 5616 | · · headlines |
-| 5632 | · · deltas |
-| 5682 | · · land |
-| 5690 | · · buildings |
-| 5706 | · · demolitions |
-| 5730 | · · health |
-| 5774 | · · households |
-| 5930 | THE FRAME FOLDS AWAY (0.7.24) |
-| 6093 | CONSTRUCTION PANEL |
-| 6469 | THE RAIL |
-| 6752 | THE RAIL GOES TO THE TOP OF ITS SECTION, NOT TO WHERE YOU LEFT OFF |
-| 6991 | THE INBOX |
-| 7028 | · · what an urgent notice gets |
-| 7037 | · the envelope |
-| 7287 | AN ALERT DISMISSED (UX3) |
-| 7341 | TOASTS (0.7.20) |
-| 7469 | TIME, AND WHAT THE MONTH IS WORTH |
-| 7771 | THE CHART OVER THE WHOLE WINDOW (0.7.23) |
-| 7981 | THE DEMO'S END (CAP1, 2026-12-12). |
-| 8028 | TWELVE PIPS, AND ONE OF THEM MOVED. |
-| 8063 | THE REPLAY AND THE RECORDING (TR1, 2026-10-31) |
+| 4321 | WHAT THE WINDOW MAY KEEP OF A CITY (NGR1, 2026-11-30) |
+| 4387 | THE PLAYER'S SAVE OFF THE CLOCK (UP6, 2026-11-06) |
+| 4540 | QUIT ASKS FIRST (0.7.20) |
+| 4607 | THE EXIT THAT COULD NOT SAVE, AND THE CITY THAT ASKS FIRST (SVS1, 2026-12-16) |
+| 4972 | THE ONE COPY (SVS1, 2026-12-16) |
+| 5007 | A CONFIRMATION, WITH THE MONEY IN IT (0.7.22) |
+| 5077 | EVERY TOOLTIP, DRESSED ONCE (0.7.20) |
+| 5120 | SETTINGS. |
+| 5233 | · the Credits page (CR1, 2026-11-09) |
+| 5372 | THE MAIN SCREEN IS GONE, AND THAT IS THE POINT. |
+| 5395 | ECONOMY IS GONE, AND IT SPLIT IN TWO. |
+| 5412 | THE SCROLLER |
+| 5496 | · WHAT THE HARNESS READS. BuildMenuCheck sits in the model package and |
+| 5520 | SIMULATE MULTIPLE MONTHS |
+| 5635 | · · headlines |
+| 5651 | · · deltas |
+| 5701 | · · land |
+| 5709 | · · buildings |
+| 5725 | · · demolitions |
+| 5749 | · · health |
+| 5793 | · · households |
+| 5949 | THE FRAME FOLDS AWAY (0.7.24) |
+| 6112 | CONSTRUCTION PANEL |
+| 6488 | THE RAIL |
+| 6771 | THE RAIL GOES TO THE TOP OF ITS SECTION, NOT TO WHERE YOU LEFT OFF |
+| 7010 | THE INBOX |
+| 7047 | · · what an urgent notice gets |
+| 7056 | · the envelope |
+| 7306 | AN ALERT DISMISSED (UX3) |
+| 7360 | TOASTS (0.7.20) |
+| 7488 | TIME, AND WHAT THE MONTH IS WORTH |
+| 7790 | THE CHART OVER THE WHOLE WINDOW (0.7.23) |
+| 8000 | THE DEMO'S END (CAP1, 2026-12-12). |
+| 8047 | TWELVE PIPS, AND ONE OF THEM MOVED. |
+| 8082 | THE REPLAY AND THE RECORDING (TR1, 2026-10-31) |
 
 ## Constants
 
@@ -146,28 +146,29 @@
 | 3890 | `UserInterface.MENU_BUTTON` | `360` | The menu's buttons' width, as the mockups draw them. |
 | 3893 | `UserInterface.MENU_FACE_BIG` | `96, MENU_WORD_BIG = 22, MENU_UNDER_BIG = 13` | A new player's first button (TOUR2): its least height where the window has room, as start-screen-new.png draws it, and its words' size and the line's under them. |
 | 3972 | `UserInterface.SAVED_AT` | `java.time.format.DateTimeFormatter.ofPattern("d MMM HH:mm")` |  |
-| 4642 | `UserInterface.COSTLY` | `"costly"` |  |
-| 5078 | `UserInterface.TIP_WIDTH` | `420` | The width a tooltip's text wraps at, unless it asked for its own. |
-| 5268 | `UserInterface.VOLUME_WIDTH` | `220` | How wide a volume's slider is on Settings (SND1). |
-| 5271 | `UserInterface.VOLUME_STEP` | `5` | A volume's step on its slider, in points of 0 to 100. |
-| 5403 | `UserInterface.PAGE_FOOT` | `24` | Room left under the end of every scrolled page: a margin, since nothing floats over the stage's foot (0.7.21; it was 90, the dome's 74 and a margin). |
-| 5405 | `UserInterface.PAGE_FOOT_ROOM` | `new javafx.geometry.Insets(0, 0, PAGE_FOOT, 0)` | One bottom margin for every kept scrolling page; the dimensions follow PAGE_FOOT. |
-| 5475 | `UserInterface.SCROLLED_CHROME` | `"scrolled.chrome"` | The key in a scroller's properties for the chrome its height is bound to (scrolled()). |
-| 6047 | `UserInterface.MONTHS_LEAST` | `52` | The least width of the Building chip's months, "\u00b7 99 mo" at 11 px mono, so a month that changes a digit moves nothing at the strip's right. |
-| 6330 | `UserInterface.PANEL_TEXT` | `256` | How wide the construction panel's lines wrap: the panel less its padding. |
-| 6491 | `UserInterface.RAIL_WIDTH` | `Palette.RAIL` | The rail's width: an icon over its name, as the mockups draw it (0.7.21; it was 46). |
-| 6494 | `UserInterface.RAIL_BUTTON` | `54` | A rail button's height, and the least it may shrink to on a short window. |
-| 6495 | `UserInterface.RAIL_BUTTON_MIN` | `40` |  |
-| 6498 | `UserInterface.RAIL_ICON` | `20` | How big a rail icon is drawn: its 24-unit grid at 20 pixels. |
-| 7015 | `UserInterface.INBOX_WIDTH` | `530` | See noticeRow: sized to the notice bodies, which are hand-wrapped at about 62 characters. |
-| 7377 | `UserInterface.TOAST_SECONDS` | `8` | How long a toast stays before it fades, in seconds. |
-| 7380 | `UserInterface.TOAST_MAX` | `3` | How many toasts at once. |
-| 7383 | `UserInterface.TOAST_WIDTH` | `340` | How wide a toast's text wraps. |
-| 7386 | `UserInterface.TOAST_RIGHT` | `Frame.GUTTER + 8, TOAST_FOOT = 16` | The toasts' corner: this far in from the stage's right edge, left of the map's zoom in the gutter (UX2), and this far up from its foot. |
-| 7389 | `UserInterface.DISMISSED_SECONDS` | `6` | How long "Dismissed" stays, with its Undo, in seconds. |
-| 7392 | `UserInterface.TOAST_LOOK` | `"-fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 6;" + "...` | A toast's look: the panels' ground and edge, quiet beside the marks. |
-| 7427 | `UserInterface.TOAST_LIFE` | `"cbs.toast.life"` | The property a toast carries its timer under, for the bench that runs it to its end (FrameBench.toastLeaves). |
-| 7733 | `UserInterface.SPEED_MIN_WIDTH` | `34` | The least the reading is wide, in pixels: the width it held before UP7, so that at pace it sits where it did. |
+| 4652 | `UserInterface.COSTLY` | `"costly"` |  |
+| 4985 | `UserInterface.ALREADY_RUNNING` | `"Only one copy of the game can use your saved cities at a time.Switch to the ...` | What the second copy's window says, the whole of it but its Close button. |
+| 5097 | `UserInterface.TIP_WIDTH` | `420` | The width a tooltip's text wraps at, unless it asked for its own. |
+| 5287 | `UserInterface.VOLUME_WIDTH` | `220` | How wide a volume's slider is on Settings (SND1). |
+| 5290 | `UserInterface.VOLUME_STEP` | `5` | A volume's step on its slider, in points of 0 to 100. |
+| 5422 | `UserInterface.PAGE_FOOT` | `24` | Room left under the end of every scrolled page: a margin, since nothing floats over the stage's foot (0.7.21; it was 90, the dome's 74 and a margin). |
+| 5424 | `UserInterface.PAGE_FOOT_ROOM` | `new javafx.geometry.Insets(0, 0, PAGE_FOOT, 0)` | One bottom margin for every kept scrolling page; the dimensions follow PAGE_FOOT. |
+| 5494 | `UserInterface.SCROLLED_CHROME` | `"scrolled.chrome"` | The key in a scroller's properties for the chrome its height is bound to (scrolled()). |
+| 6066 | `UserInterface.MONTHS_LEAST` | `52` | The least width of the Building chip's months, "\u00b7 99 mo" at 11 px mono, so a month that changes a digit moves nothing at the strip's right. |
+| 6349 | `UserInterface.PANEL_TEXT` | `256` | How wide the construction panel's lines wrap: the panel less its padding. |
+| 6510 | `UserInterface.RAIL_WIDTH` | `Palette.RAIL` | The rail's width: an icon over its name, as the mockups draw it (0.7.21; it was 46). |
+| 6513 | `UserInterface.RAIL_BUTTON` | `54` | A rail button's height, and the least it may shrink to on a short window. |
+| 6514 | `UserInterface.RAIL_BUTTON_MIN` | `40` |  |
+| 6517 | `UserInterface.RAIL_ICON` | `20` | How big a rail icon is drawn: its 24-unit grid at 20 pixels. |
+| 7034 | `UserInterface.INBOX_WIDTH` | `530` | See noticeRow: sized to the notice bodies, which are hand-wrapped at about 62 characters. |
+| 7396 | `UserInterface.TOAST_SECONDS` | `8` | How long a toast stays before it fades, in seconds. |
+| 7399 | `UserInterface.TOAST_MAX` | `3` | How many toasts at once. |
+| 7402 | `UserInterface.TOAST_WIDTH` | `340` | How wide a toast's text wraps. |
+| 7405 | `UserInterface.TOAST_RIGHT` | `Frame.GUTTER + 8, TOAST_FOOT = 16` | The toasts' corner: this far in from the stage's right edge, left of the map's zoom in the gutter (UX2), and this far up from its foot. |
+| 7408 | `UserInterface.DISMISSED_SECONDS` | `6` | How long "Dismissed" stays, with its Undo, in seconds. |
+| 7411 | `UserInterface.TOAST_LOOK` | `"-fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 6;" + "...` | A toast's look: the panels' ground and edge, quiet beside the marks. |
+| 7446 | `UserInterface.TOAST_LIFE` | `"cbs.toast.life"` | The property a toast carries its timer under, for the bench that runs it to its end (FrameBench.toastLeaves). |
+| 7752 | `UserInterface.SPEED_MIN_WIDTH` | `34` | The least the reading is wide, in pixels: the width it held before UP7, so that at pace it sits where it did. |
 
 ## Fields (state)
 
@@ -275,57 +276,58 @@
 | 3928 | `private final boolean primary` |  |
 | 3929 | `private double padding` |  |
 | 3932 | `final double face` | Its least height where the window has room: MENU_FACE, or MENU_FACE_BIG for a new player's first button. |
-| 4394 | `private int savesAsked` | How many Saves this session has asked for: tells the last one's landing from an older one's. |
-| 4397 | `private java.nio.file.Path savingFile` | Where the last Save goes, for the "Saving..." line. |
-| 4400 | `private GameFiles.Result saveLanded` | The last Save's result, or null while it is in the writer. |
-| 4403 | `private Label saveOutcome, saveDetail, saveAdvice` | The result page's three lines, set in place when the Save lands. |
-| 4508 | `GamePrefs prefs` | How the player likes the window. |
-| 4511 | `Sound sound` | The game's sound (SND1): JavaFX's in a player's game, silent in every harness, bench and probe; SoundBench swaps in a recording one. |
-| 4621 | `private boolean exitSaveTried` | Whether the window's close already autosaved the city it closes with (closeRequested): stop() does not write it a second time. |
-| 4624 | `java.util.function.IntConsumer exitSeam` | (SVS1 REV #11) How the game ends after an exit: System.exit in play; FirstHourBench puts its own here, to see an exit without the JVM ending. |
-| 4627 | `private StackPane savingCard` | (SVS1 REV #11) The "Saving <city>..." card while an exit's, a switch's or a Keep's save is in the writer, or null. |
-| 4630 | `private boolean savingForExit` | (SVS1 REV #11) Whether the saving card that is up waits for an exit's save (Quit's or the close's) rather than a switch's. |
-| 4633 | `private int savesWaited` | (SVS1 REV #11) The saves a card has waited for: a report whose number is not the last is an older, cancelled one. |
-| 4636 | `private NightPictures pictureOut` | (SVS1 REV #11) The final night picture the waiting exit's save took, until that save reports; null when none is out. |
-| 4639 | `GameFiles.Result failedSave` | (SVS1 REV #17) A numbered Save that failed while an exit waited for the writer, and its slot: shown before the exit goes ahead. |
-| 4640 | `private int failedSlot` | package-private: FirstHourBench.saveFailureHeld reads it |
-| 4838 | `private final java.util.Queue<SaveReport> reports` | (SVS1 REV #11) The reports the writer posted and this thread has not taken yet, in the writer's order. |
-| 4841 | `private final java.util.Map<Integer, java.util.function.Consumer<GameFiles.Result>> onReport` | (SVS1 REV #11) The step each handed-over save runs on its report, by its number: put here on this thread as the save is handed over. |
-| 4844 | `private int reportKeys` | (SVS1 REV #11) The numbers given so far. |
-| 4847 | `private final javafx.animation.AnimationTimer reportTaker` | (SVS1 REV #11) Takes the reports at each pulse while a save is out, and stops when none is. |
-| 4863 | `private java.util.function.Consumer<GameFiles.Result> handedOver` | (SVS1 REV #11) The writer's callback whenReported made last, returned read off this field. |
-| 6014 | `boolean benchNarrow` | The form a window with no frame draws its pages in (KeptBench). |
-| 6909 | `private boolean railJump` | Set for exactly one clearMenu, by goHome(). |
-| 7018 | `String inboxExpanded` | Which letter's body is unfolded on Alerts' Letters tab, by key. |
-| 7397 | `private final java.util.Set<String> toasted` | The notices already toasted, as key@raised. |
-| 7399 | `private final java.util.Set<javafx.animation.Animation> toastLifetimes` | Every toast's running or hover-held lifetime, including one already removed by the stack's cap or filter. |
-| 7645 | `private final List<javafx.scene.Node> pressedChain` | The node the gesture's press went to and the nodes it hung from then, while a button is down, each with a filter for a release sent to it out of the window. |
-| 7646 | `private final javafx.event.EventHandler<javafx.scene.input.MouseEvent> releasedApart` |  |
-| 7736 | `private double speedWidth` | The reading's one width, measured on its first draw. |
-| 7790 | `private javafx.scene.Node chartFull` | The chart's pane while it has the window, its clock line, and what closes it; null otherwise. |
-| 7791 | `private Label chartFullClock` |  |
-| 7792 | `private java.util.function.Consumer<Boolean> chartFullLeave` |  |
-| 7795 | `private String chartFullOwner` | The screen that laid the pane (a clearMenu() name): its own redraws keep it, any other screen closes it (0.7.61: City History's chart, the land office's map). |
-| 7798 | `private MapView panKeys` | The map W, A, S and D pan while it is over the window (0.7.135, batch E9): MapView's expand() sets it, its collapse() clears it. |
-| 7858 | `private double chartFullTop` | The overlay's top margin while it lies under the header (MS1): the header's height, 0 when it covers the window. |
-| 7861 | `private javafx.beans.value.ChangeListener<Number> chartFullHeaderHeight` | ...and the listener holding it there, or null. |
-| 7995 | `private boolean capToShow` | Asked for by the clock's frame when it stopped at the cap: the closing screen goes up after the frame, not inside it; leaveTheLastCity drops it (NGR1). |
-| 8075 | `private ReplayMode replayMode` | The replay (the list of recordings, the copy on show, the time bar); null until first asked for (replayMode()). |
-| 8078 | `private InputRecorder inputRecorder` | The input log's recorder (TR1); null until start() has made the scene. |
-| 8081 | `private boolean cinematic` | Whether cinematic mode is on: the header, the rail, the construction panel and its tab, the toasts, the inbox's list, the time bar and the mouse cursor hidden. |
-| 8084 | `private javafx.scene.Node cinematicLifted` | The expanded map's pane while cinematic mode holds it at the window's top (it lay under the header), to put back under the header when cinematic mode ends. |
-| 8087 | `private boolean cinematicKeepsChrome` | Whether cinematic mode that is on keeps the header and the rail (TR2: Follow's clicks land where the player's layout put them). |
-| 8157 | `private NightPictures exitPicture` | The close request's save landed with this final picture (SVS1): stop() finishes it rather than saving again. |
-| 8159 | `private NightPictures pictures` |  |
-| 8206 | `private Reenactor reenactor` | Follow's re-enactor, made on first use (TR2). |
-| 8260 | `private boolean replayMonth` | Set while a replay's other month of the city on show is put on (replayAnotherMonth()). |
-| 8465 | `private GamePrefs playerPrefs` | The player's own prefs while a replay's copy is on screen holding prefs of its own (replayHoldPrefs); null when none is. |
+| 4402 | `private int savesAsked` | How many Saves this session has asked for: tells the last one's landing from an older one's. |
+| 4405 | `private java.nio.file.Path savingFile` | Where the last Save goes, for the "Saving..." line. |
+| 4408 | `private GameFiles.Result saveLanded` | The last Save's result, or null while it is in the writer. |
+| 4411 | `private Label saveOutcome, saveDetail, saveAdvice` | The result page's three lines, set in place when the Save lands. |
+| 4518 | `GamePrefs prefs` | How the player likes the window. |
+| 4521 | `Sound sound` | The game's sound (SND1): JavaFX's in a player's game, silent in every harness, bench and probe; SoundBench swaps in a recording one. |
+| 4631 | `private boolean exitSaveTried` | Whether the window's close already autosaved the city it closes with (closeRequested): stop() does not write it a second time. |
+| 4634 | `java.util.function.IntConsumer exitSeam` | (SVS1 REV #11) How the game ends after an exit: System.exit in play; FirstHourBench puts its own here, to see an exit without the JVM ending. |
+| 4637 | `private StackPane savingCard` | (SVS1 REV #11) The "Saving <city>..." card while an exit's, a switch's or a Keep's save is in the writer, or null. |
+| 4640 | `private boolean savingForExit` | (SVS1 REV #11) Whether the saving card that is up waits for an exit's save (Quit's or the close's) rather than a switch's. |
+| 4643 | `private int savesWaited` | (SVS1 REV #11) The saves a card has waited for: a report whose number is not the last is an older, cancelled one. |
+| 4646 | `private NightPictures pictureOut` | (SVS1 REV #11) The final night picture the waiting exit's save took, until that save reports; null when none is out. |
+| 4649 | `GameFiles.Result failedSave` | (SVS1 REV #17) A numbered Save that failed while an exit waited for the writer, and its slot: shown before the exit goes ahead. |
+| 4650 | `private int failedSlot` | package-private: FirstHourBench.saveFailureHeld reads it |
+| 4849 | `private final java.util.Queue<SaveReport> reports` | (SVS1 REV #11) The reports the writer posted and this thread has not taken yet, in the writer's order. |
+| 4852 | `private final java.util.Map<Integer, java.util.function.Consumer<GameFiles.Result>> onReport` | (SVS1 REV #11) The step each handed-over save runs on its report, by its number: put here on this thread as the save is handed over. |
+| 4855 | `private int reportKeys` | (SVS1 REV #11) The numbers given so far. |
+| 4858 | `private final javafx.animation.AnimationTimer reportTaker` | (SVS1 REV #11) Takes the reports at each pulse while a save is out, and stops when none is. |
+| 4874 | `private java.util.function.Consumer<GameFiles.Result> handedOver` | (SVS1 REV #11) The writer's callback whenReported made last, returned read off this field. |
+| 4982 | `GameFiles launchFiles` | For checks (SVS1 REV round 2 #8): the scratch folder a window started with no game claims and founds on; null is the player's. |
+| 6033 | `boolean benchNarrow` | The form a window with no frame draws its pages in (KeptBench). |
+| 6928 | `private boolean railJump` | Set for exactly one clearMenu, by goHome(). |
+| 7037 | `String inboxExpanded` | Which letter's body is unfolded on Alerts' Letters tab, by key. |
+| 7416 | `private final java.util.Set<String> toasted` | The notices already toasted, as key@raised. |
+| 7418 | `private final java.util.Set<javafx.animation.Animation> toastLifetimes` | Every toast's running or hover-held lifetime, including one already removed by the stack's cap or filter. |
+| 7664 | `private final List<javafx.scene.Node> pressedChain` | The node the gesture's press went to and the nodes it hung from then, while a button is down, each with a filter for a release sent to it out of the window. |
+| 7665 | `private final javafx.event.EventHandler<javafx.scene.input.MouseEvent> releasedApart` |  |
+| 7755 | `private double speedWidth` | The reading's one width, measured on its first draw. |
+| 7809 | `private javafx.scene.Node chartFull` | The chart's pane while it has the window, its clock line, and what closes it; null otherwise. |
+| 7810 | `private Label chartFullClock` |  |
+| 7811 | `private java.util.function.Consumer<Boolean> chartFullLeave` |  |
+| 7814 | `private String chartFullOwner` | The screen that laid the pane (a clearMenu() name): its own redraws keep it, any other screen closes it (0.7.61: City History's chart, the land office's map). |
+| 7817 | `private MapView panKeys` | The map W, A, S and D pan while it is over the window (0.7.135, batch E9): MapView's expand() sets it, its collapse() clears it. |
+| 7877 | `private double chartFullTop` | The overlay's top margin while it lies under the header (MS1): the header's height, 0 when it covers the window. |
+| 7880 | `private javafx.beans.value.ChangeListener<Number> chartFullHeaderHeight` | ...and the listener holding it there, or null. |
+| 8014 | `private boolean capToShow` | Asked for by the clock's frame when it stopped at the cap: the closing screen goes up after the frame, not inside it; leaveTheLastCity drops it (NGR1). |
+| 8094 | `private ReplayMode replayMode` | The replay (the list of recordings, the copy on show, the time bar); null until first asked for (replayMode()). |
+| 8097 | `private InputRecorder inputRecorder` | The input log's recorder (TR1); null until start() has made the scene. |
+| 8100 | `private boolean cinematic` | Whether cinematic mode is on: the header, the rail, the construction panel and its tab, the toasts, the inbox's list, the time bar and the mouse cursor hidden. |
+| 8103 | `private javafx.scene.Node cinematicLifted` | The expanded map's pane while cinematic mode holds it at the window's top (it lay under the header), to put back under the header when cinematic mode ends. |
+| 8106 | `private boolean cinematicKeepsChrome` | Whether cinematic mode that is on keeps the header and the rail (TR2: Follow's clicks land where the player's layout put them). |
+| 8176 | `private NightPictures exitPicture` | The close request's save landed with this final picture (SVS1): stop() finishes it rather than saving again. |
+| 8178 | `private NightPictures pictures` |  |
+| 8225 | `private Reenactor reenactor` | Follow's re-enactor, made on first use (TR2). |
+| 8279 | `private boolean replayMonth` | Set while a replay's other month of the city on show is put on (replayAnotherMonth()). |
+| 8484 | `private GamePrefs playerPrefs` | The player's own prefs while a replay's copy is on screen holding prefs of its own (replayHoldPrefs); null when none is. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 53 | 8545 | **type** `public class UserInterface extends Application` | The window: the stage and its theme, the header - the clock and the speed, the money block, five headline tiles, the rating and the inbox - the rail down the left, the alert row (UX3; AlertRow) and the construction pa... |
+| 53 | 8564 | **type** `public class UserInterface extends Application` | The window: the stage and its theme, the header - the clock and the speed, the money block, five headline tiles, the rating and the inbox - the rail down the left, the alert row (UX3; AlertRow) and the construction pa... |
 
 ### THE SCREENS, one class each since 2026-09-18, in the order the rail (lines 57-87)
 
@@ -487,7 +489,7 @@
 | 3942 | 6 | `void setVerticalPadding(double value)` _(in UserInterface.MenuButton)_ |  |
 | 3949 | 9 | `private void paint()` _(in UserInterface.MenuButton)_ |  |
 
-### THE SAVE SYSTEM (lines 3960-4312)
+### THE SAVE SYSTEM (lines 3960-4320)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -501,354 +503,355 @@
 | 4139 | 22 | `private void showLoadMenu()` |  |
 | 4162 | 9 | `private void loadSlot(int slot)` |  |
 | 4173 | 11 | `private void autosaveOverCity()` | (SVS1 REV #1) Load's autosave with a city open: save the city to a numbered slot first, load without saving, or cancel. |
-| 4186 | 16 | `private void saveThenLoad(int slot)` | (SVS1 REV #1) The city in play saved to numbered slot {@code slot}, then the autosave loaded - only once that save landed whole. |
-| 4203 | 29 | `private void loadSlotNow(int slot)` |  |
-| 4240 | 13 | `void openCity()` | Where a city opens. |
-| 4265 | 47 | `private void anotherCity()` | Another city has just replaced the one on screen - founded, or loaded (0.7.20): its toasts and its purchases are not this one's. |
+| 4189 | 16 | `private void saveThenLoad(int slot)` | (SVS1 REV #1) The city in play saved to numbered slot {@code slot}, then the autosave loaded - only once that save landed whole. |
+| 4207 | 3 | `private static String notWhole(int slot, GameFiles.Result saved)` | (SVS1 REV round 2 #9) A numbered Save that is not whole, in its message's terms: a city that landed without its history was saved. |
+| 4211 | 29 | `private void loadSlotNow(int slot)` |  |
+| 4248 | 13 | `void openCity()` | Where a city opens. |
+| 4273 | 47 | `private void anotherCity()` | Another city has just replaced the one on screen - founded, or loaded (0.7.20): its toasts and its purchases are not this one's. |
 
-### WHAT THE WINDOW MAY KEEP OF A CITY (NGR1, 2026-11-30) (lines 4313-4378)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4334 | 26 | `private void leaveTheLastCity()` | The player has opened another city - a founding, or a load that went through: nothing half made of the last one is this one's. |
-| 4362 | 16 | `void foundCity(Founding choices)` | The founding screen's last step: found the city as chosen, and offer its opening policies (FO2), whose Start or Skip opens it. |
-
-### THE PLAYER'S SAVE OFF THE CLOCK (UP6, 2026-11-06) (lines 4379-4529)
+### WHAT THE WINDOW MAY KEEP OF A CITY (NGR1, 2026-11-30) (lines 4321-4386)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4405 | 8 | `private void saveInBackground(int slot, String slotName)` |  |
-| 4415 | 15 | `private void saveLanded(int ticket, int slot, GameFiles.Result result)` | The writer's report, on the FX thread: an older Save's is ignored; the page, if it is showing, is filled in place. |
-| 4431 | 26 | `private void showSaveResult()` |  |
-| 4459 | 47 | `private void fillSaveResult()` | Sets the three lines from saveLanded (null while the Save is in the writer); every value is set on both sides. |
-| 4520 | 9 | `private void toggleFullScreen()` | In and out of full screen, and remembered. |
+| 4342 | 26 | `private void leaveTheLastCity()` | The player has opened another city - a founding, or a load that went through: nothing half made of the last one is this one's. |
+| 4370 | 16 | `void foundCity(Founding choices)` | The founding screen's last step: found the city as chosen, and offer its opening policies (FO2), whose Start or Skip opens it. |
 
-### QUIT ASKS FIRST (0.7.20) (lines 4530-4596)
+### THE PLAYER'S SAVE OFF THE CLOCK (UP6, 2026-11-06) (lines 4387-4539)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4546 | 31 | `private void showQuitDialog()` |  |
-| 4579 | 7 | `private void openDialog(StackPane layer, List<Button> buttons)` | Both confirmations start on their safe button and take over keyboard focus until closed. |
-| 4588 | 8 | `private void closeQuitDialog()` | Close the dialog that is up, Quit's or a confirmation: Cancel, or Esc. |
+| 4413 | 8 | `private void saveInBackground(int slot, String slotName)` |  |
+| 4423 | 17 | `private void saveLanded(int ticket, int slot, GameFiles.Result result)` | The writer's report, on the FX thread: an older Save's is ignored; the page, if it is showing, is filled in place. |
+| 4441 | 26 | `private void showSaveResult()` |  |
+| 4469 | 47 | `private void fillSaveResult()` | Sets the three lines from saveLanded (null while the Save is in the writer); every value is set on both sides. |
+| 4530 | 9 | `private void toggleFullScreen()` | In and out of full screen, and remembered. |
 
-### THE EXIT THAT COULD NOT SAVE, AND THE CITY THAT ASKS FIRST (SVS1, 2026-12-16) (lines 4597-4960)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4645 | 3 | `private Game realCity()` | The city the exits save: the real one while a replay's throwaway copy is on screen (as stop() always picked it), or null before one exists. |
-| 4650 | 12 | `private Button cardButton(String text, boolean costly, Runnable then)` | A card's button: closes the card, then does {@code then} (nothing for Cancel); {@code costly} is the alarm colour and never the first focus. |
-| 4664 | 36 | `private void showCard(String headline, String text, Button...buttons)` | A card over the window: a headline, a text, buttons left to right as given; it replaces any dialog that is up. |
-| 4702 | 3 | `private void quitNow()` | Quit's action: the autosave handed to the writer, then the exit once it landed - or the card of what to do when it did not. |
-| 4707 | 7 | `private void closeRequested(javafx.stage.WindowEvent e)` | The window's close (the stage's close request): the real city autosaves as Quit saves it, and the window goes only once that landed. |
-| 4719 | 14 | `private void exitSave(boolean close)` | (SVS1 REV #11) An exit's autosave handed to the writer, the window never waiting for it: "Saving <city>..." is up until it reports, with Cancel (play on; the save carries on) and Quit without saving. |
-| 4735 | 26 | `private void exitSaved(boolean close, int ticket, Game city, NightPictures last, GameFiles.Result result)` | (SVS1 REV #11, #17) An exit's save reported, on this thread: the exit, the card of a refusal, or a numbered Save's failure first. |
-| 4763 | 11 | `private void exitGoesAhead(boolean close, NightPictures last)` | (SVS1 REV #11) The exit's save landed: Quit closes the input log and exits; the close lets stop() finish the picture without saving again. |
-| 4776 | 5 | `private void quitWithoutSaving()` | (SVS1 REV #11) Quit without saving: the pictures end, the input log closes, and the game goes. |
-| 4783 | 12 | `private void exitNotSaved(GameFiles.Result failed, boolean close)` | What an exit that could not save says, and what the player may do about it: Try again only where a retry can mend it. |
-| 4797 | 5 | `private void heldFailureShown()` | (SVS1) An exit given up while its save was in the writer: a numbered Save that failed meanwhile, held back for that exit, is shown now. |
-| 4804 | 8 | `private void showSaving(String city, boolean exit)` | (SVS1 REV #11) The card while a save is in the writer: Cancel plays on (the save carries on); an exit's also has Quit without saving. |
-| 4814 | 5 | `private boolean stillAsked(int ticket)` | (SVS1 REV #11) Whether the save with this number is the one the saving card still waits for: not cancelled, not replaced. |
-| 4821 | 3 | `private boolean exitWaiting()` | (SVS1 REV #17) Whether an exit's save is in the writer, its saving card up. |
-| 4835 | 1 | **type** `private record SaveReport(int key, GameFiles.Result result)` | (SVS1 REV #11) A save's report as the writer posts it: the number of the step it ends, and what the save did. |
-| 4852 | 4 | `private java.util.function.Consumer<GameFiles.Result> whenReported(java.util.function.Consumer<GameFiles.Result> then)` | (SVS1 REV #11) The writer's callback for a save handed over now: its report goes to the mailbox, and {@code then} runs with it on this thread. |
-| 4866 | 6 | `private int keepStep(java.util.function.Consumer<GameFiles.Result> then)` | (SVS1 REV #11) {@code then} kept to run on this thread when its report comes, and the number it is kept under. |
-| 4874 | 3 | `private static java.util.function.Consumer<GameFiles.Result> reportTo(java.util.Queue<SaveReport> mailbox, int key)` | (SVS1 REV #11) The callback the writer's thread runs: the report put in the mailbox, nothing else. |
-| 4879 | 7 | `private void takeReports()` | (SVS1 REV #11) The reports posted so far, taken in the writer's order, each running its step. |
-| 4892 | 23 | `private void beforeAnotherCity(Runnable proceed)` | A New city or a Load is about to replace the city in play: it is autosaved first, so the autosave holds its latest month (a refusal asks whether to leave it), and when the autosave then holds a city no numbered slot h... |
-| 4917 | 43 | `private void keepTheAutosave(Runnable proceed)` | The autosave's only copy of a city, offered a numbered slot before another city replaces it; {@code proceed} when nothing is in the way. |
-
-### THE ONE COPY (SVS1, 2026-12-16) (lines 4961-4987)
+### QUIT ASKS FIRST (0.7.20) (lines 4540-4606)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4968 | 19 | `private void showAlreadyRunning(Stage window)` |  |
+| 4556 | 31 | `private void showQuitDialog()` |  |
+| 4589 | 7 | `private void openDialog(StackPane layer, List<Button> buttons)` | Both confirmations start on their safe button and take over keyboard focus until closed. |
+| 4598 | 8 | `private void closeQuitDialog()` | Close the dialog that is up, Quit's or a confirmation: Cancel, or Esc. |
 
-### A CONFIRMATION, WITH THE MONEY IN IT (0.7.22) (lines 4988-5057)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5000 | 57 | `void confirm(String ask, String why, java.util.List<String[]> lines, String yesText, Runnable yes)` |  |
-
-### EVERY TOOLTIP, DRESSED ONCE (0.7.20) (lines 5058-5100)
+### THE EXIT THAT COULD NOT SAVE, AND THE CITY THAT ASKS FIRST (SVS1, 2026-12-16) (lines 4607-4971)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5080 | 13 | `private void dressTooltips()` |  |
-| 5095 | 5 | `static void hideTooltips()` | Every tooltip showing, put away - so one is not left hanging over the menu Esc opens. |
+| 4655 | 3 | `private Game realCity()` | The city the exits save: the real one while a replay's throwaway copy is on screen (as stop() always picked it), or null before one exists. |
+| 4660 | 12 | `private Button cardButton(String text, boolean costly, Runnable then)` | A card's button: closes the card, then does {@code then} (nothing for Cancel); {@code costly} is the alarm colour and never the first focus. |
+| 4674 | 36 | `private void showCard(String headline, String text, Button...buttons)` | A card over the window: a headline, a text, buttons left to right as given; it replaces any dialog that is up. |
+| 4712 | 3 | `private void quitNow()` | Quit's action: the autosave handed to the writer, then the exit once it landed - or the card of what to do when it did not. |
+| 4717 | 7 | `private void closeRequested(javafx.stage.WindowEvent e)` | The window's close (the stage's close request): the real city autosaves as Quit saves it, and the window goes only once that landed. |
+| 4729 | 14 | `private void exitSave(boolean close)` | (SVS1 REV #11) An exit's autosave handed to the writer, the window never waiting for it: "Saving <city>..." is up until it reports, with Cancel (play on; the save carries on) and Quit without saving. |
+| 4745 | 27 | `private void exitSaved(boolean close, int ticket, Game city, NightPictures last, GameFiles.Result result)` | (SVS1 REV #11, #17) An exit's save reported, on this thread: the exit, the card of a refusal, or a numbered Save's failure first. |
+| 4774 | 11 | `private void exitGoesAhead(boolean close, NightPictures last)` | (SVS1 REV #11) The exit's save landed: Quit closes the input log and exits; the close lets stop() finish the picture without saving again. |
+| 4787 | 5 | `private void quitWithoutSaving()` | (SVS1 REV #11) Quit without saving: the pictures end, the input log closes, and the game goes. |
+| 4794 | 12 | `private void exitNotSaved(GameFiles.Result failed, boolean close)` | What an exit that could not save says, and what the player may do about it: Try again only where a retry can mend it. |
+| 4808 | 5 | `private void heldFailureShown()` | (SVS1) An exit given up while its save was in the writer: a numbered Save that failed meanwhile, held back for that exit, is shown now. |
+| 4815 | 8 | `private void showSaving(String city, boolean exit)` | (SVS1 REV #11) The card while a save is in the writer: Cancel plays on (the save carries on); an exit's also has Quit without saving. |
+| 4825 | 5 | `private boolean stillAsked(int ticket)` | (SVS1 REV #11) Whether the save with this number is the one the saving card still waits for: not cancelled, not replaced. |
+| 4832 | 3 | `private boolean exitWaiting()` | (SVS1 REV #17) Whether an exit's save is in the writer, its saving card up. |
+| 4846 | 1 | **type** `private record SaveReport(int key, GameFiles.Result result)` | (SVS1 REV #11) A save's report as the writer posts it: the number of the step it ends, and what the save did. |
+| 4863 | 4 | `private java.util.function.Consumer<GameFiles.Result> whenReported(java.util.function.Consumer<GameFiles.Result> then)` | (SVS1 REV #11) The writer's callback for a save handed over now: its report goes to the mailbox, and {@code then} runs with it on this thread. |
+| 4877 | 6 | `private int keepStep(java.util.function.Consumer<GameFiles.Result> then)` | (SVS1 REV #11) {@code then} kept to run on this thread when its report comes, and the number it is kept under. |
+| 4885 | 3 | `private static java.util.function.Consumer<GameFiles.Result> reportTo(java.util.Queue<SaveReport> mailbox, int key)` | (SVS1 REV #11) The callback the writer's thread runs: the report put in the mailbox, nothing else. |
+| 4890 | 7 | `private void takeReports()` | (SVS1 REV #11) The reports posted so far, taken in the writer's order, each running its step. |
+| 4903 | 23 | `private void beforeAnotherCity(Runnable proceed)` | A New city or a Load is about to replace the city in play: it is autosaved first, so the autosave holds its latest month (a refusal asks whether to leave it), and when the autosave then holds a city no numbered slot h... |
+| 4928 | 43 | `private void keepTheAutosave(Runnable proceed)` | The autosave's only copy of a city, offered a numbered slot before another city replaces it; {@code proceed} when nothing is in the way. |
 
-### SETTINGS. (lines 5101-5213)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5109 | 104 | `void showSettingsMenu()` |  |
-
-### the Credits page (CR1, 2026-11-09) (lines 5214-5352)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5223 | 37 | `private void showCreditsMenu()` | The Credits page: the data's, fonts', icons' and libraries' notices and licences in full, each as Credits reads it from the jar (the game is sold, and those licences ask that the credit reach the player). |
-| 5277 | 35 | `private VBox volumeRow(String label, int value, String what, java.util.function.IntConsumer set)` | A volume (SND1): its name, a slider from 0 to 100 in VOLUME_STEPs and the figure, what it is under them. |
-| 5314 | 4 | `private void keepVolume()` | A volume let go: kept on disk, and a click at the new level. |
-| 5323 | 29 | `private VBox toggleRow(String label, boolean on, String what, Runnable flip)` | A setting: what it is, what it does, and a switch that says which way it is set without having to read the word next to it. |
-
-### THE MAIN SCREEN IS GONE, AND THAT IS THE POINT. (lines 5353-5375)
-
-### ECONOMY IS GONE, AND IT SPLIT IN TWO. (lines 5376-5392)
-
-### THE SCROLLER (lines 5393-5476)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5408 | 3 | `javafx.scene.control.ScrollPane scrolled(VBox column)` | A left-aligned column inside a scroll pane, which these screens all want. |
-| 5419 | 3 | `javafx.scene.control.ScrollPane scrolled(VBox column, double chrome)` | this scroller - a title alone is about 150; a title with a vitals bar and two strips pinned over it is a good deal more, and getting it wrong is a scrollbar that appears when there is nothing to scroll. |
-| 5428 | 45 | `javafx.scene.control.ScrollPane scrolled(VBox column, double chrome, boolean fromBottom)` | The same, with the position kept from the bottom of the page instead of as a fraction (fromBottom) - for a page that grows and shrinks ABOVE the controls the player is using; see keptScrollerFromBottom. |
-
-### WHAT THE HARNESS READS. BuildMenuCheck sits in the model package and (lines 5477-5500)
+### THE ONE COPY (SVS1, 2026-12-16) (lines 4972-5006)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5485 | 1 | `public List<String> whatItDoes(BuildingsTemplate t)` |  |
-| 5486 | 1 | `public List<String> whatCareItGives(BuildingsTemplate t)` |  |
-| 5487 | 1 | `public String jobLabel(JobType job)` |  |
-| 5490 | 6 | `public List<String> buildPages()` | Build's pages as the window names them: where it opens (BuildScreen.BUILD_HOME), then the strip's categories in order. |
-| 5498 | 1 | `public String buildOpensOn()` | The page Build opens on in this window now: the Overview, until the player opens a category (0.7.24). |
+| 4987 | 19 | `private void showAlreadyRunning(Stage window)` |  |
 
-### SIMULATE MULTIPLE MONTHS (lines 5501-5929)
+### A CONFIRMATION, WITH THE MONEY IN IT (0.7.22) (lines 5007-5076)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5509 | 54 | `private void showSimulateMonthsMenu()` |  |
-| 5575 | 225 | `private void showSimulateResultMenu(int requested, int completed)` | What happened while the player was not watching. |
-| 5802 | 10 | `private void addSkipLine(VBox section, String label, double start, double end, double change, boolean isMoney)` | "Population  192 -> 664  (+472)", coloured by direction. |
-| 5821 | 20 | `private void addChangeLine(VBox section, String label, double change, boolean isMoney, boolean higherIsBetter)` | A signed change, coloured by whether it is good news. |
-| 5843 | 3 | `void showSectorReport(String title, VBox column, Runnable back)` | Shared scaffolding for the sector report screens - of which none is left: Household money, the last, became a page of its own in 0.7.27, and nothing calls this now. |
-| 5853 | 75 | `void showSectorReport(String title, VBox column, Runnable back, Button extra)` | somewhere else - e.g. the industrial report linking to its financial statements. |
+| 5019 | 57 | `void confirm(String ask, String why, java.util.List<String[]> lines, String yesText, Runnable yes)` |  |
 
-### THE FRAME FOLDS AWAY (0.7.24) (lines 5930-6092)
+### EVERY TOOLTIP, DRESSED ONCE (0.7.20) (lines 5077-5119)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5958 | 3 | `public void openBorrowTicket()` | The borrow ticket opened over the map (UX15; BorrowTicket): the one method a console's Borrow calls, and Finances' "Quick borrow". |
-| 5963 | 4 | `public void openBorrowFor(ham.citybuildersim.Borrowing.Ask ask, int epoch)` | Finances' Borrow, At home, opened on a whole ask taken (UX16): Build's funding page's "More ways to borrow", the gap filled in as a bond's sale that raises it. |
-| 5972 | 8 | `void toastsOver(double tall)` | The toasts stand over what lies at the stage's foot, `tall` pixels of it: the borrow ticket while it is out, the bottom console where it reaches their corner (UXE1); nothing for none. |
-| 5982 | 3 | `double toastsLifted()` | How far over the stage's foot the toasts stand lifted (BorrowBench, ToastRoom). |
-| 5987 | 10 | `private void placeFrame()` | The construction panel and its tab, shown as the player left them - and none of it on the menus - and the frame. |
-| 5999 | 1 | `boolean narrowNow()` | Whether the page on show is drawn in its narrow form, in the panel beside the map (UX10; Frame.inPanel()); a window with no frame, a bench's, draws the form its bench asks for. |
-| 6009 | 3 | `Object inputMeaning()` | What a held arrow or a second click on the same node means now, as one reading the input fence compares (InputFence, TOUR2): where it reads differently, the arrow's repeats, or the second click, act on nothing. |
-| 6024 | 6 | `static HBox constructionTabBox()` | The building chip, empty: the construction panel's door in the strip (UX2; the panel's fold on the stage's right edge, 44 wide, until then), its parts in a row (refreshConstructionTab()). |
-| 6041 | 4 | `void refreshConstructionTab(boolean inCity, boolean open)` | The tab the construction panel folds to, drawn kept (UP7; tabPool): a crane, how many sites, and the words down it. |
-| 6049 | 43 | `private void drawConstructionTab(boolean inCity, boolean open)` |  |
+| 5099 | 13 | `private void dressTooltips()` |  |
+| 5114 | 5 | `static void hideTooltips()` | Every tooltip showing, put away - so one is not left hanging over the menu Esc opens. |
 
-### CONSTRUCTION PANEL (lines 6093-6468)
+### SETTINGS. (lines 5120-5232)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6118 | 6 | `void refreshConstructionPanel()` | The construction panel, drawn kept (UP2): the nodes the last draw made, with this month's sites set on them (sitesPool). |
-| 6125 | 7 | `private void drawConstructionPanel()` |  |
-| 6133 | 21 | `private HBox constructionHead()` |  |
-| 6156 | 67 | `private void constructionBody(List<javafx.scene.Node> into, BuildingManager buildingManager)` | ...and what is under the head: the output, the sites or the idle line, the logs. |
-| 6224 | 37 | `private void constructionSites(List<javafx.scene.Node> into, BuildingManager buildingManager, List<BuildingsStacks> sites, int ...` |  |
-| 6263 | 55 | `private VBox siteRow(BuildingsStacks site, BuildingManager.Plan pacePlan)` | One site's row: its name, its bar, and its months. |
-| 6320 | 8 | `static Region areaSwatch(String colour, double size)` | A small square in an area's colour, before a heading (0.7.21): the pages' titles' swatch, smaller. |
-| 6342 | 11 | `private void addDemolitionLog(List<javafx.scene.Node> into)` | What the city has lost lately, under what it is building. |
-| 6354 | 49 | `private javafx.scene.Node demolishedLog(List<javafx.scene.Node> into, java.util.List<DemolitionLog.Entry> lost)` |  |
-| 6416 | 13 | `private void addBuildLog(List<javafx.scene.Node> into)` | What the city has GAINED lately, above what it has lost. |
-| 6430 | 37 | `private javafx.scene.Node builtLog(List<javafx.scene.Node> into, java.util.List<BuildLog.Entry> built)` |  |
+| 5128 | 104 | `void showSettingsMenu()` |  |
 
-### THE RAIL (lines 6469-6751)
+### the Credits page (CR1, 2026-11-09) (lines 5233-5371)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6510 | 1 | **type** `private record Tab(String key, String svg, String label, String name, Runnable go)` | One destination. |
-| 6517 | 14 | `static String areaOf(String key)` | Which of the four areas a rail key is in (0.7.21): building and land, people and services, business and trade, money and policy. |
-| 6538 | 16 | `Label pageTitle(String text)` | A page's title, with its area's swatch before it (0.7.21): a small square in the colour of the rail tab that owns the screen showing, as the mockups set the title. |
-| 6585 | 56 | `private Tab[] tabs()` | The rail, in the order a city is actually run. |
-| 6652 | 60 | `String tabFor(String screen)` | Which tab owns the screen that is showing. |
-| 6718 | 7 | `void refreshTabRail()` | The rail, drawn kept (UP2): the twelve destinations, the gap, the minimap and Menu. |
-| 6726 | 14 | `private void drawTabRail()` |  |
-| 6747 | 4 | `void openMapOn(MiniMapFrame.Box frame)` | The minimap's click (0.7.134): the land office, as its rail button opens it, and its map over the window on the minimap's frame - the city's built-up ground (MiniMapFrame.frame(); none yet, as Expand opens it). |
+| 5242 | 37 | `private void showCreditsMenu()` | The Credits page: the data's, fonts', icons' and libraries' notices and licences in full, each as Credits reads it from the jar (the game is sold, and those licences ask that the credit reach the player). |
+| 5296 | 35 | `private VBox volumeRow(String label, int value, String what, java.util.function.IntConsumer set)` | A volume (SND1): its name, a slider from 0 to 100 in VOLUME_STEPs and the figure, what it is under them. |
+| 5333 | 4 | `private void keepVolume()` | A volume let go: kept on disk, and a click at the new level. |
+| 5342 | 29 | `private VBox toggleRow(String label, boolean on, String what, Runnable flip)` | A setting: what it is, what it does, and a switch that says which way it is set without having to read the word next to it. |
 
-### THE RAIL GOES TO THE TOP OF ITS SECTION, NOT TO WHERE YOU LEFT OFF (lines 6752-6990)
+### THE MAIN SCREEN IS GONE, AND THAT IS THE POINT. (lines 5372-5394)
 
-| line | len | member | says |
-|---:|---:|---|---|
-| 6800 | 5 | `private void goHome(Tab tab)` | Press a tab: forget where you were inside it - Build's category apart, since 0.7.20 - and land at the top. |
-| 6827 | 27 | `private void resetSection(String key)` | A section's own idea of where you were, forgotten. |
-| 6860 | 34 | `Runnable sectionsAgain()` | Every selection resetSection forgets, and Build's category, which the rail keeps, as they stand now: run, it puts them back (TOUR2, REV-TOUR2 1 and 8). |
-| 6896 | 4 | `void openHome(String key)` | A rail page opened at its home, Build on its Overview though the rail keeps Build's category: the tour's cards (TOUR2, REV-TOUR2 1). |
-| 6926 | 64 | `private VBox railButton(String svg, String label, String name, String area, boolean active, Runnable go)` | One button on the rail: its icon over its name (0.7.21). |
+### ECONOMY IS GONE, AND IT SPLIT IN TWO. (lines 5395-5411)
 
-### THE INBOX (lines 6991-7036)
+### THE SCROLLER (lines 5412-5495)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7024 | 12 | `void refreshInbox()` | The envelope and the toasts. |
+| 5427 | 3 | `javafx.scene.control.ScrollPane scrolled(VBox column)` | A left-aligned column inside a scroll pane, which these screens all want. |
+| 5438 | 3 | `javafx.scene.control.ScrollPane scrolled(VBox column, double chrome)` | this scroller - a title alone is about 150; a title with a vitals bar and two strips pinned over it is a good deal more, and getting it wrong is a scrollbar that appears when there is nothing to scroll. |
+| 5447 | 45 | `javafx.scene.control.ScrollPane scrolled(VBox column, double chrome, boolean fromBottom)` | The same, with the position kept from the bottom of the page instead of as a fraction (fromBottom) - for a page that grows and shrinks ABOVE the controls the player is using; see keptScrollerFromBottom. |
 
-### the envelope (lines 7037-7286)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 7044 | 5 | `void refreshInboxButton()` |  |
-| 7050 | 54 | `private void drawInboxButton()` |  |
-| 7118 | 69 | `VBox noticeRow(Notice notice)` | One notice: its title, and its body when it is unfolded. |
-| 7188 | 22 | `String dealLabel(String key)` |  |
-| 7220 | 55 | `void deal(Notice notice)` | Take the player to the control that answers it. |
-| 7277 | 9 | `void openLandmass(int island)` | The card that would link a landmass: its bridge's or its port's, or the land office where the shore must be bought first. |
-
-### AN ALERT DISMISSED (UX3) (lines 7287-7340)
+### WHAT THE HARNESS READS. BuildMenuCheck sits in the model package and (lines 5496-5519)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7296 | 1 | `AlertRow alertRow()` | The alert row. |
-| 7299 | 7 | `void dismissAlert(Alerts.Kind kind)` | Puts an alert away until it worsens a step or for a year (Alerts.dismiss()), with the toast that takes it back. |
-| 7308 | 5 | `void undismissAlert(Alerts.Kind kind)` | ...and back on the row. |
-| 7315 | 25 | `private void toastDismissed(Alerts.Alert a)` | "Dismissed · Streets jammed · Undo", and when it is back. |
+| 5504 | 1 | `public List<String> whatItDoes(BuildingsTemplate t)` |  |
+| 5505 | 1 | `public List<String> whatCareItGives(BuildingsTemplate t)` |  |
+| 5506 | 1 | `public String jobLabel(JobType job)` |  |
+| 5509 | 6 | `public List<String> buildPages()` | Build's pages as the window names them: where it opens (BuildScreen.BUILD_HOME), then the strip's categories in order. |
+| 5517 | 1 | `public String buildOpensOn()` | The page Build opens on in this window now: the Overview, until the player opens a category (0.7.24). |
 
-### TOASTS (0.7.20) (lines 7341-7468)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 7402 | 1 | `int toastLifeCount()` |  |
-| 7405 | 4 | `private void stopToastLives()` | The owning window or city is gone: no toast can finish against its old stack. |
-| 7411 | 14 | `private void refreshToasts()` | New urgent letters become toasts (an alert's notices are its mark's, UX3); read or settled ones leave the stack. |
-| 7430 | 17 | `Label toast(Notice notice)` | One letter's toast: its title, a timer, and a door to the inbox. |
-| 7449 | 19 | `private javafx.animation.Animation toastLives(Region toast, double seconds)` | A toast's life started: it stays, fades and leaves the stack; held while the pointer is on it, so it cannot fade under a click. |
-
-### TIME, AND WHAT THE MONTH IS WORTH (lines 7469-7770)
+### SIMULATE MULTIPLE MONTHS (lines 5520-5948)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7499 | 77 | `private void startClock()` | Starts the frame loop. |
-| 7583 | 10 | `void hearTheMonth()` | The month on show, told to the sound (SND1) as the frame lays it (placeFrame()): an alert red that was not, or a milestone, the People page's own (PeopleScreen.milestone()). |
-| 7595 | 5 | `private void drawPaced()` | The clock's redraw of the open screen: begun for the pace, which takes its cost when the layout pass after it is done. |
-| 7617 | 12 | `private void holdPresses()` | A PRESS IS NEVER REBUILT AWAY (0.7.40; see the clock's fields): a press anywhere in the window holds the clock's redraw, and the release lets it go once the release - and the click the scene makes of it - has been del... |
-| 7634 | 9 | `private void released(javafx.scene.input.MouseEvent e)` | A release heard: its button up at once, and the hold let go once the release, and the click the scene makes of it, are delivered (a runLater, after both) - if no button is down by then: a fresh press before it keeps i... |
-| 7650 | 10 | `private void watchPressed(Object target)` |  |
-| 7662 | 5 | `private void letAllGo()` | No button is down after all: a move without one, or the window gone from under the pointer. |
-| 7669 | 6 | `private static boolean holdsClock(Object target)` | Whether what is pressed, or what it stands on, is something the clock waits for (HOLDS_CLOCK). |
-| 7677 | 6 | `private void setPressHeld(boolean held)` | Holds the redraw, or lets it go - and says so on the scene, for TimeChart. |
-| 7690 | 4 | `void redrawSoon()` | The open screen redrawn on the next frame no button is held on (0.7.40): for a change made as a press takes the focus - Finances' ask, set as its box is left - which a redraw at once would take from under the release. |
-| 7696 | 4 | `static boolean pressHeld(javafx.scene.Node node)` | Whether a mouse button is down in the scene a node is in (0.7.40): what a redraw on a timer waits for. |
-| 7708 | 6 | `private void paintDay()` | The day, repainted in place. |
-| 7722 | 3 | `private String speedReached()` | The speed's reading between the arrows (UP2, UP7): the speed reached, alone and in amber, in place of the rung, when the months landed over the last two seconds add up to more than a tenth under the rung ("39×" for a ... |
-| 7727 | 4 | `private static String speedStyle(boolean amber)` | The reading's style: the figures' face at 11 px, in the header's heading colour at pace and in amber (WARN) when the city is short of the rung. |
-| 7747 | 10 | `double speedWidth()` | The reading's width, for ever (UP7): the widest text it can show - every rung's words and every speed ClockPace can say it reached under the top rung - measured once in the label's own font (the figures' face, 11 px),... |
-| 7762 | 8 | `void paintSpeed()` | The reading, repainted in place and only where it changes (the words, the colour): no rebuild, and no layout for a figure that is the same. |
+| 5528 | 54 | `private void showSimulateMonthsMenu()` |  |
+| 5594 | 225 | `private void showSimulateResultMenu(int requested, int completed)` | What happened while the player was not watching. |
+| 5821 | 10 | `private void addSkipLine(VBox section, String label, double start, double end, double change, boolean isMoney)` | "Population  192 -> 664  (+472)", coloured by direction. |
+| 5840 | 20 | `private void addChangeLine(VBox section, String label, double change, boolean isMoney, boolean higherIsBetter)` | A signed change, coloured by whether it is good news. |
+| 5862 | 3 | `void showSectorReport(String title, VBox column, Runnable back)` | Shared scaffolding for the sector report screens - of which none is left: Household money, the last, became a page of its own in 0.7.27, and nothing calls this now. |
+| 5872 | 75 | `void showSectorReport(String title, VBox column, Runnable back, Button extra)` | somewhere else - e.g. the industrial report linking to its financial statements. |
 
-### THE CHART OVER THE WHOLE WINDOW (0.7.23) (lines 7771-7980)
+### THE FRAME FOLDS AWAY (0.7.24) (lines 5949-6111)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7801 | 4 | `void panKeysTo(MapView map)` | ...set, or cleared with null: the map that had them lets go of any key held, whose key-up it would no longer hear (REV-UX2). |
-| 7807 | 3 | `private MapView landMap()` | The land office's map with its own head on the ground (the map over the window until UX2), or null: what a replay moves and Follow opens and closes. |
-| 7812 | 3 | `private MapView groundMap()` | The plain ground where it is in front of the page or beside the panel, or null: where a click opens a building's card (UX5). |
-| 7822 | 3 | `void showChartFullScreen(Region pane, Label clockLine, java.util.function.Consumer<Boolean> leave)` | Lays the chart's pane over the whole window. |
-| 7834 | 22 | `void showChartFullScreen(Region pane, Label clockLine, java.util.function.Consumer<Boolean> leave, boolean underHeader)` | ...or, with `underHeader` (MS1, the expanded map's: Jerus, 2026-10-26, "i should be able to see the top part of the screen aka population, gdp, treasury, rate, exchange rate inflation all that i already see"), laid ov... |
-| 7864 | 3 | `private double headerHeight()` | The header's height as laid out, never under its own minimum (it has not been laid out before its first pulse). |
-| 7869 | 1 | `double chartFullTop()` | How far down the window the overlay starts: the header's height while it lies under it (MapView.fitPane() sizes the canvas to the room under), 0 over the whole window. |
-| 7872 | 9 | `private void letGoOfHeader()` | The header's listener removed and the overlay's margin back to none: the pane may be laid again, over all of the window or under it. |
-| 7888 | 3 | `private void mapAwayFromHeader()` | A header control that opens a panel under the pane (the inbox's list) takes the map away first (MS1), as another screen's coming does (clearMenu()): the panel would open hidden under it. |
-| 7893 | 8 | `void closeChartFullScreen()` | Takes the pane off the window; the screen redraws its page. |
-| 7903 | 4 | `private void leaveChartFullScreen(boolean redraw)` | Esc, P or another screen: the screen's own way back, which calls closeChartFullScreen(). |
-| 7909 | 1 | `boolean isChartFullScreen()` | Whether a chart has the whole window. |
-| 7912 | 1 | `boolean isShowing(String screen)` | Whether this screen - a clearMenu() name, "showHistoryMenu" - is the one on show: a late redraw asks before it draws. |
-| 7919 | 4 | `double clockMonths()` | The game's clock in months (0.7.97, batch O13): the month and the share of the next the clock has run - what the map's boats sail on (MapView.BOAT_GAME_MONTHS). |
-| 7925 | 4 | `String clockWords()` | The date and what the clock is doing, for a line that stands in for the header: "14 February 2151 · paused". |
-| 7931 | 8 | `private static boolean overAChart(Object target)` | Whether a wheel event's target is inside a chart that takes the wheel (TimeChart.WHEEL_OWNER). |
-| 7953 | 11 | `private boolean stopIfSomethingHappened()` | Stops the clock when the city has something to say, if the player wants that. |
-| 7966 | 14 | `void setClockRunning(boolean run)` | Play, or pause. |
+| 5977 | 3 | `public void openBorrowTicket()` | The borrow ticket opened over the map (UX15; BorrowTicket): the one method a console's Borrow calls, and Finances' "Quick borrow". |
+| 5982 | 4 | `public void openBorrowFor(ham.citybuildersim.Borrowing.Ask ask, int epoch)` | Finances' Borrow, At home, opened on a whole ask taken (UX16): Build's funding page's "More ways to borrow", the gap filled in as a bond's sale that raises it. |
+| 5991 | 8 | `void toastsOver(double tall)` | The toasts stand over what lies at the stage's foot, `tall` pixels of it: the borrow ticket while it is out, the bottom console where it reaches their corner (UXE1); nothing for none. |
+| 6001 | 3 | `double toastsLifted()` | How far over the stage's foot the toasts stand lifted (BorrowBench, ToastRoom). |
+| 6006 | 10 | `private void placeFrame()` | The construction panel and its tab, shown as the player left them - and none of it on the menus - and the frame. |
+| 6018 | 1 | `boolean narrowNow()` | Whether the page on show is drawn in its narrow form, in the panel beside the map (UX10; Frame.inPanel()); a window with no frame, a bench's, draws the form its bench asks for. |
+| 6028 | 3 | `Object inputMeaning()` | What a held arrow or a second click on the same node means now, as one reading the input fence compares (InputFence, TOUR2): where it reads differently, the arrow's repeats, or the second click, act on nothing. |
+| 6043 | 6 | `static HBox constructionTabBox()` | The building chip, empty: the construction panel's door in the strip (UX2; the panel's fold on the stage's right edge, 44 wide, until then), its parts in a row (refreshConstructionTab()). |
+| 6060 | 4 | `void refreshConstructionTab(boolean inCity, boolean open)` | The tab the construction panel folds to, drawn kept (UP7; tabPool): a crane, how many sites, and the words down it. |
+| 6068 | 43 | `private void drawConstructionTab(boolean inCity, boolean open)` |  |
 
-### THE DEMO'S END (CAP1, 2026-12-12). (lines 7981-8027)
+### CONSTRUCTION PANEL (lines 6112-6487)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7998 | 3 | `private boolean atTheCap()` | Whether the city on show is at the demo build's cap. |
-| 8003 | 6 | `private boolean stopAtTheCap()` | At the cap, the clock stopped and the closing screen asked for; false, and nothing done, anywhere else. |
-| 8011 | 4 | `void showDemoEnd()` | The closing screen, Continue's way back kept as Esc keeps it (showMainMenu) so "Read the city" returns to the screen it covered. |
-| 8017 | 4 | `void backToTheCity()` | Back from the closing screen to the city, on the screen it covered: Continue's way (showMainMenu). |
-| 8023 | 4 | `static String speedLabel(int index)` | "0.25×", "1×", "10×" - no trailing zeros on the round ones; the header's speed reads it (0.7.21: "×", the mockups', for "x"). |
+| 6137 | 6 | `void refreshConstructionPanel()` | The construction panel, drawn kept (UP2): the nodes the last draw made, with this month's sites set on them (sitesPool). |
+| 6144 | 7 | `private void drawConstructionPanel()` |  |
+| 6152 | 21 | `private HBox constructionHead()` |  |
+| 6175 | 67 | `private void constructionBody(List<javafx.scene.Node> into, BuildingManager buildingManager)` | ...and what is under the head: the output, the sites or the idle line, the logs. |
+| 6243 | 37 | `private void constructionSites(List<javafx.scene.Node> into, BuildingManager buildingManager, List<BuildingsStacks> sites, int ...` |  |
+| 6282 | 55 | `private VBox siteRow(BuildingsStacks site, BuildingManager.Plan pacePlan)` | One site's row: its name, its bar, and its months. |
+| 6339 | 8 | `static Region areaSwatch(String colour, double size)` | A small square in an area's colour, before a heading (0.7.21): the pages' titles' swatch, smaller. |
+| 6361 | 11 | `private void addDemolitionLog(List<javafx.scene.Node> into)` | What the city has lost lately, under what it is building. |
+| 6373 | 49 | `private javafx.scene.Node demolishedLog(List<javafx.scene.Node> into, java.util.List<DemolitionLog.Entry> lost)` |  |
+| 6435 | 13 | `private void addBuildLog(List<javafx.scene.Node> into)` | What the city has GAINED lately, above what it has lost. |
+| 6449 | 37 | `private javafx.scene.Node builtLog(List<javafx.scene.Node> into, java.util.List<BuildLog.Entry> built)` |  |
 
-### TWELVE PIPS, AND ONE OF THEM MOVED. (lines 8028-8062)
+### THE RAIL (lines 6488-6770)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 8049 | 13 | `static void popPip(Region pip)` | A quarter second of "that landed", on the figure the month just changed - and since 0.7.26 on the land office's figures the month moved. |
+| 6529 | 1 | **type** `private record Tab(String key, String svg, String label, String name, Runnable go)` | One destination. |
+| 6536 | 14 | `static String areaOf(String key)` | Which of the four areas a rail key is in (0.7.21): building and land, people and services, business and trade, money and policy. |
+| 6557 | 16 | `Label pageTitle(String text)` | A page's title, with its area's swatch before it (0.7.21): a small square in the colour of the rail tab that owns the screen showing, as the mockups set the title. |
+| 6604 | 56 | `private Tab[] tabs()` | The rail, in the order a city is actually run. |
+| 6671 | 60 | `String tabFor(String screen)` | Which tab owns the screen that is showing. |
+| 6737 | 7 | `void refreshTabRail()` | The rail, drawn kept (UP2): the twelve destinations, the gap, the minimap and Menu. |
+| 6745 | 14 | `private void drawTabRail()` |  |
+| 6766 | 4 | `void openMapOn(MiniMapFrame.Box frame)` | The minimap's click (0.7.134): the land office, as its rail button opens it, and its map over the window on the minimap's frame - the city's built-up ground (MiniMapFrame.frame(); none yet, as Expand opens it). |
 
-### THE REPLAY AND THE RECORDING (TR1, 2026-10-31) (lines 8063-8597)
+### THE RAIL GOES TO THE TOP OF ITS SECTION, NOT TO WHERE YOU LEFT OFF (lines 6771-7009)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 8090 | 4 | `ReplayMode replayMode()` | The replay's mode, made when first asked for: the first main menu is drawn in start() before the recorder is, and a harness's window never starts. |
-| 8096 | 6 | `private void startReplayAndRecording()` | Called at the end of start(): the recorder listening to this scene. |
-| 8108 | 17 | `public void stop()` | The platform calls this as the last window goes: the input log is closed (flushed) with it, and the city is autosaved as Quit autosaves it (UP6), unless a broken skip has suspended autosaves (UP6b). |
-| 8132 | 6 | `private NightPictures lastPicture()` | The final save's night picture (GLB1-A), set on the real city before its exit save, which takes it; with no city in play the pictures end and there is none. |
-| 8140 | 7 | `private void closeForExit(NightPictures last)` | The exit goes ahead: the input log closed, if one is open, and the final picture finished by a shutdown hook. |
-| 8149 | 6 | `private void picturesBack(Game city, NightPictures last)` | (SVS1) An exit save refused, the window stays: the final picture is dropped and the city's pictures carry on as before it. |
-| 8161 | 5 | `private void beginPictures()` |  |
-| 8167 | 8 | `private void endPictures()` |  |
-| 8176 | 8 | `void saveForGlobe()` |  |
-| 8186 | 6 | `private NightPictures finalPicture(Game city)` | Cancel the old queue before the last save. |
-| 8194 | 3 | `boolean replayOn()` | Whether a replay is on: the game on screen is its throwaway copy. |
-| 8199 | 5 | `private boolean replayKey(javafx.scene.input.KeyEvent e, boolean typing)` | A key the replay takes (ReplayMode.key()); false when none is on. |
-| 8208 | 4 | `Reenactor reenactor()` |  |
-| 8214 | 3 | `boolean typingNow()` | Whether the focus is in a text field: the key handler's `typing`. |
-| 8224 | 4 | `boolean escapeOpensMenu()` | Whether Esc would open the game menu now (TR2: Follow drops it then). |
-| 8230 | 3 | `boolean pOpensMenu()` | Whether P (not typing) would open the game menu now: it does whenever no dialog is up, and it leaves the full chart on the way. |
-| 8235 | 3 | `private double replayClockMonths()` | The clock the map's boats, trains and trucks sail on in a replay (ReplayMode.clockMonths()). |
-| 8240 | 3 | `private boolean replayMenu()` | In a replay: the replay's own menu drawn in place of the main menu; false otherwise, and the main menu draws. |
-| 8245 | 3 | `void showReplayList()` | The list of recordings. |
-| 8250 | 3 | `private void replayRetitle()` | The window's title for a replay, after openCity() has set the city's. |
-| 8255 | 3 | `private boolean replayKeepsMap()` | Whether a load in a replay leaves alone the map and its view: the land office's is the next shot's start, and the plain ground's (UX5) the one the sitting's next click is in. |
-| 8263 | 8 | `void replayAnotherMonth()` | Another month of the replay's city on screen, loaded whole: as replayAnotherCity(), and the plain ground keeps its view, its card and its lit set, under a page too, as the sitting it replays did from month to month (U... |
-| 8273 | 3 | `void replayMapChanged()` | The land office's map redrawn from the copy's new map (a quick step swapped it). |
-| 8278 | 8 | `double[] loggedMapView()` | The view the input log keeps, {globe, a, b, scale, roll, plain} (MapView.replayView()): the land office's map's, else the plain ground's where that is in front of the page or beside the panel (UX5), else null. |
-| 8288 | 4 | `double[] replayGroundView()` | The plain ground's view as the map reads it, or null while it is not in front. |
-| 8294 | 3 | `boolean replayHoldsGround()` | Whether Follow holds the plain ground in front to the view its log has (ReplayMode.holdsGround()): the input re-enacted on it moves no view. |
-| 8299 | 6 | `boolean replaySetGroundView(CameraPath.View view)` | A logged view put on the plain ground: false, and nothing done, while it is not in front. |
-| 8307 | 3 | `ReplayCamera replayCamera()` | The replay's camera (MapView.replayCamera()), or null when no replay is on. |
-| 8312 | 4 | `CameraPath.View expandedMapCameraView()` | The expanded map's view as a camera view (month 0), or null when it is not over the window (MapView.cameraView()). |
-| 8318 | 4 | `CameraPath.View expandedMapWhole()` | ...and the widest view the camera flies out to (MapView.cameraWhole()). |
-| 8324 | 4 | `void replayWake()` | The expanded map's frames asked for (the camera has a move to make). |
-| 8330 | 4 | `void replayCancelMove(ReplayCamera camera)` | A cancelled camera move releases its store now, even when Ready has stopped the map's frames (CM1b). |
-| 8336 | 1 | `void replayOpenMap()` | The land office's map over the window on the city, as Expand opens it (the replay's M key). |
-| 8339 | 1 | `boolean replayMapOpen()` | Whether the land office's map is over the window (TR2: Follow opens, closes and moves it as the log says). |
-| 8342 | 4 | `void replayCloseMap()` | The expanded map closed, the office drawn again, as Esc does it; nothing when it is not over the window. |
-| 8348 | 4 | `void replaySetMapView(CameraPath.View view)` | A logged view put on the expanded map, as the camera puts a view (MapView.replayShowView()); nothing when the map is not over the window or is on the other kind of ground. |
-| 8354 | 3 | `String replayTabOf(String screen)` | The rail tab a screen belongs to ("land", "bank"...), or "" for a screen that is on no tab (the game menus, the funding pages...). |
-| 8359 | 11 | `boolean replayGoTab(String screen)` | Goes to the rail tab a screen belongs to, as pressing its rail button does (goHome); false when the screen is on no tab. |
-| 8372 | 5 | `List<String> railKeys()` | The rail's keys, top to foot ("build", "land"... |
-| 8379 | 1 | `String railIcon(String key)` | A rail entry's icon and its name on the rail, by its key (null for no such entry): the tour's rail card draws the rail's own (TOUR2). |
-| 8380 | 1 | `String railLabel(String key)` |  |
-| 8386 | 8 | `void railPress(String key)` | A rail button pressed (UX2): its page again closes onto the map; any other opens it, the land office's map head put away first. |
-| 8399 | 5 | `private void noteSeen(String screen)` | The first hour's seen steps (TOUR1): the one seam every screen passes, clearMenu(), names the screen drawn - Build's, Policy's, and the Finances tab with its Borrow area on - and the step it is is put in seenSteps, so... |
-| 8410 | 16 | `void doNextStep(FirstHour.Next next)` | The advice box's next step done (TOUR1; the link in the console's quick-build wing): the game's own action for it, as its own control does it - the clock's play (then the redraw), the page the alert's card names, the ... |
-| 8428 | 4 | `void openRail(String key)` | A rail page opened as its button opens it, the land office's map head put away first (railPress() without its toggle). |
-| 8434 | 9 | `boolean pressRail(String key)` | The rail button with this key pressed, as the player's click does (goHome); false for a key the rail has not (UX1). |
-| 8446 | 1 | `Stage replayStage()` | What ReplayMode needs of this class's private parts, one small method each. |
-| 8448 | 1 | `Scene replayScene()` |  |
-| 8450 | 1 | `VBox replayPage()` |  |
-| 8452 | 1 | `Button replayButton(String text, String under, boolean primary)` |  |
-| 8454 | 1 | `boolean replayCityOpen()` |  |
-| 8456 | 1 | `void replaySetCityOpen(boolean open)` |  |
-| 8458 | 1 | `Runnable replayResumeTo()` |  |
-| 8460 | 1 | `void replaySetResumeTo(Runnable again)` |  |
-| 8462 | 1 | `void replayStopClock()` |  |
-| 8473 | 5 | `void replayHoldPrefs()` | The copy takes prefs of its own (TR2-G): the player's values, in a copy that never writes (GamePrefs.copyForReplay), so a click in the copy on the construction tab, a map toggle or the Reports' pins changes the copy's... |
-| 8480 | 5 | `void replayReleasePrefs()` | The replay is left: the player's own prefs are the window's again, as they were when it was entered. |
-| 8487 | 4 | `void replayAnotherCity()` | Another city on screen (the copy's month loaded, or the real city given back): the per-city reset a load does, and the notices it already had not toasted. |
-| 8492 | 1 | `void replayOpenCity()` |  |
-| 8494 | 1 | `void replayQuit()` |  |
-| 8496 | 1 | `void replayPlaceMenu(Runnable place)` |  |
-| 8499 | 1 | `javafx.scene.Node replayTitleLayer()` | The layers that stay above the time bar: the title layer (the menu) and the dialog that is up. |
-| 8501 | 1 | `javafx.scene.Node replayDialog()` |  |
-| 8504 | 1 | `boolean replayPressHeld()` | Whether a mouse button is down: nothing is rebuilt or loaded under a press (0.7.40). |
-| 8507 | 1 | `boolean replayGameMenuUp()` | Whether a menu of the game's own is up (the replay's menu, the list): the screens' keys and the time bar's step aside. |
-| 8509 | 1 | `void replayHideTooltips()` |  |
-| 8512 | 4 | `BorderPane replayRoot()` | The window's root: the BorderPane the header, the rail and the stage hang off, the first layer of windowStack. |
-| 8518 | 1 | `boolean isCinematic()` | Whether cinematic mode is on. |
-| 8521 | 1 | `boolean cinematicHidesChrome()` | Whether cinematic mode is on and takes the chrome away (not the form Follow keeps, TR2): what a map expanded in it follows. |
-| 8531 | 3 | `void replayCinematic(boolean on)` | Cinematic mode on or off (ReplayMode: the C key and the bar's button). |
-| 8540 | 34 | `void replayCinematic(boolean on, boolean keepChrome)` | ...and, with {@code keepChrome} (TR2, while Follow plays), the header and the rail stay and the map's pane stays under the header: the player's clicks that Follow re-enacts land where his layout put them. |
-| 8576 | 3 | `private void replayCinematicPane(boolean underHeader)` | A pane laid under the header while cinematic mode is on (showChartFullScreen()) starts at the window's top. |
-| 8581 | 16 | `private void liftChartPane(boolean lift)` | The expanded map's pane at the window's top (chartFullTop() 0, no margin) or, ending cinematic mode, back under the header as it was. |
+| 6819 | 5 | `private void goHome(Tab tab)` | Press a tab: forget where you were inside it - Build's category apart, since 0.7.20 - and land at the top. |
+| 6846 | 27 | `private void resetSection(String key)` | A section's own idea of where you were, forgotten. |
+| 6879 | 34 | `Runnable sectionsAgain()` | Every selection resetSection forgets, and Build's category, which the rail keeps, as they stand now: run, it puts them back (TOUR2, REV-TOUR2 1 and 8). |
+| 6915 | 4 | `void openHome(String key)` | A rail page opened at its home, Build on its Overview though the rail keeps Build's category: the tour's cards (TOUR2, REV-TOUR2 1). |
+| 6945 | 64 | `private VBox railButton(String svg, String label, String name, String area, boolean active, Runnable go)` | One button on the rail: its icon over its name (0.7.21). |
+
+### THE INBOX (lines 7010-7055)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7043 | 12 | `void refreshInbox()` | The envelope and the toasts. |
+
+### the envelope (lines 7056-7305)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7063 | 5 | `void refreshInboxButton()` |  |
+| 7069 | 54 | `private void drawInboxButton()` |  |
+| 7137 | 69 | `VBox noticeRow(Notice notice)` | One notice: its title, and its body when it is unfolded. |
+| 7207 | 22 | `String dealLabel(String key)` |  |
+| 7239 | 55 | `void deal(Notice notice)` | Take the player to the control that answers it. |
+| 7296 | 9 | `void openLandmass(int island)` | The card that would link a landmass: its bridge's or its port's, or the land office where the shore must be bought first. |
+
+### AN ALERT DISMISSED (UX3) (lines 7306-7359)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7315 | 1 | `AlertRow alertRow()` | The alert row. |
+| 7318 | 7 | `void dismissAlert(Alerts.Kind kind)` | Puts an alert away until it worsens a step or for a year (Alerts.dismiss()), with the toast that takes it back. |
+| 7327 | 5 | `void undismissAlert(Alerts.Kind kind)` | ...and back on the row. |
+| 7334 | 25 | `private void toastDismissed(Alerts.Alert a)` | "Dismissed · Streets jammed · Undo", and when it is back. |
+
+### TOASTS (0.7.20) (lines 7360-7487)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7421 | 1 | `int toastLifeCount()` |  |
+| 7424 | 4 | `private void stopToastLives()` | The owning window or city is gone: no toast can finish against its old stack. |
+| 7430 | 14 | `private void refreshToasts()` | New urgent letters become toasts (an alert's notices are its mark's, UX3); read or settled ones leave the stack. |
+| 7449 | 17 | `Label toast(Notice notice)` | One letter's toast: its title, a timer, and a door to the inbox. |
+| 7468 | 19 | `private javafx.animation.Animation toastLives(Region toast, double seconds)` | A toast's life started: it stays, fades and leaves the stack; held while the pointer is on it, so it cannot fade under a click. |
+
+### TIME, AND WHAT THE MONTH IS WORTH (lines 7488-7789)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7518 | 77 | `private void startClock()` | Starts the frame loop. |
+| 7602 | 10 | `void hearTheMonth()` | The month on show, told to the sound (SND1) as the frame lays it (placeFrame()): an alert red that was not, or a milestone, the People page's own (PeopleScreen.milestone()). |
+| 7614 | 5 | `private void drawPaced()` | The clock's redraw of the open screen: begun for the pace, which takes its cost when the layout pass after it is done. |
+| 7636 | 12 | `private void holdPresses()` | A PRESS IS NEVER REBUILT AWAY (0.7.40; see the clock's fields): a press anywhere in the window holds the clock's redraw, and the release lets it go once the release - and the click the scene makes of it - has been del... |
+| 7653 | 9 | `private void released(javafx.scene.input.MouseEvent e)` | A release heard: its button up at once, and the hold let go once the release, and the click the scene makes of it, are delivered (a runLater, after both) - if no button is down by then: a fresh press before it keeps i... |
+| 7669 | 10 | `private void watchPressed(Object target)` |  |
+| 7681 | 5 | `private void letAllGo()` | No button is down after all: a move without one, or the window gone from under the pointer. |
+| 7688 | 6 | `private static boolean holdsClock(Object target)` | Whether what is pressed, or what it stands on, is something the clock waits for (HOLDS_CLOCK). |
+| 7696 | 6 | `private void setPressHeld(boolean held)` | Holds the redraw, or lets it go - and says so on the scene, for TimeChart. |
+| 7709 | 4 | `void redrawSoon()` | The open screen redrawn on the next frame no button is held on (0.7.40): for a change made as a press takes the focus - Finances' ask, set as its box is left - which a redraw at once would take from under the release. |
+| 7715 | 4 | `static boolean pressHeld(javafx.scene.Node node)` | Whether a mouse button is down in the scene a node is in (0.7.40): what a redraw on a timer waits for. |
+| 7727 | 6 | `private void paintDay()` | The day, repainted in place. |
+| 7741 | 3 | `private String speedReached()` | The speed's reading between the arrows (UP2, UP7): the speed reached, alone and in amber, in place of the rung, when the months landed over the last two seconds add up to more than a tenth under the rung ("39×" for a ... |
+| 7746 | 4 | `private static String speedStyle(boolean amber)` | The reading's style: the figures' face at 11 px, in the header's heading colour at pace and in amber (WARN) when the city is short of the rung. |
+| 7766 | 10 | `double speedWidth()` | The reading's width, for ever (UP7): the widest text it can show - every rung's words and every speed ClockPace can say it reached under the top rung - measured once in the label's own font (the figures' face, 11 px),... |
+| 7781 | 8 | `void paintSpeed()` | The reading, repainted in place and only where it changes (the words, the colour): no rebuild, and no layout for a figure that is the same. |
+
+### THE CHART OVER THE WHOLE WINDOW (0.7.23) (lines 7790-7999)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7820 | 4 | `void panKeysTo(MapView map)` | ...set, or cleared with null: the map that had them lets go of any key held, whose key-up it would no longer hear (REV-UX2). |
+| 7826 | 3 | `private MapView landMap()` | The land office's map with its own head on the ground (the map over the window until UX2), or null: what a replay moves and Follow opens and closes. |
+| 7831 | 3 | `private MapView groundMap()` | The plain ground where it is in front of the page or beside the panel, or null: where a click opens a building's card (UX5). |
+| 7841 | 3 | `void showChartFullScreen(Region pane, Label clockLine, java.util.function.Consumer<Boolean> leave)` | Lays the chart's pane over the whole window. |
+| 7853 | 22 | `void showChartFullScreen(Region pane, Label clockLine, java.util.function.Consumer<Boolean> leave, boolean underHeader)` | ...or, with `underHeader` (MS1, the expanded map's: Jerus, 2026-10-26, "i should be able to see the top part of the screen aka population, gdp, treasury, rate, exchange rate inflation all that i already see"), laid ov... |
+| 7883 | 3 | `private double headerHeight()` | The header's height as laid out, never under its own minimum (it has not been laid out before its first pulse). |
+| 7888 | 1 | `double chartFullTop()` | How far down the window the overlay starts: the header's height while it lies under it (MapView.fitPane() sizes the canvas to the room under), 0 over the whole window. |
+| 7891 | 9 | `private void letGoOfHeader()` | The header's listener removed and the overlay's margin back to none: the pane may be laid again, over all of the window or under it. |
+| 7907 | 3 | `private void mapAwayFromHeader()` | A header control that opens a panel under the pane (the inbox's list) takes the map away first (MS1), as another screen's coming does (clearMenu()): the panel would open hidden under it. |
+| 7912 | 8 | `void closeChartFullScreen()` | Takes the pane off the window; the screen redraws its page. |
+| 7922 | 4 | `private void leaveChartFullScreen(boolean redraw)` | Esc, P or another screen: the screen's own way back, which calls closeChartFullScreen(). |
+| 7928 | 1 | `boolean isChartFullScreen()` | Whether a chart has the whole window. |
+| 7931 | 1 | `boolean isShowing(String screen)` | Whether this screen - a clearMenu() name, "showHistoryMenu" - is the one on show: a late redraw asks before it draws. |
+| 7938 | 4 | `double clockMonths()` | The game's clock in months (0.7.97, batch O13): the month and the share of the next the clock has run - what the map's boats sail on (MapView.BOAT_GAME_MONTHS). |
+| 7944 | 4 | `String clockWords()` | The date and what the clock is doing, for a line that stands in for the header: "14 February 2151 · paused". |
+| 7950 | 8 | `private static boolean overAChart(Object target)` | Whether a wheel event's target is inside a chart that takes the wheel (TimeChart.WHEEL_OWNER). |
+| 7972 | 11 | `private boolean stopIfSomethingHappened()` | Stops the clock when the city has something to say, if the player wants that. |
+| 7985 | 14 | `void setClockRunning(boolean run)` | Play, or pause. |
+
+### THE DEMO'S END (CAP1, 2026-12-12). (lines 8000-8046)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 8017 | 3 | `private boolean atTheCap()` | Whether the city on show is at the demo build's cap. |
+| 8022 | 6 | `private boolean stopAtTheCap()` | At the cap, the clock stopped and the closing screen asked for; false, and nothing done, anywhere else. |
+| 8030 | 4 | `void showDemoEnd()` | The closing screen, Continue's way back kept as Esc keeps it (showMainMenu) so "Read the city" returns to the screen it covered. |
+| 8036 | 4 | `void backToTheCity()` | Back from the closing screen to the city, on the screen it covered: Continue's way (showMainMenu). |
+| 8042 | 4 | `static String speedLabel(int index)` | "0.25×", "1×", "10×" - no trailing zeros on the round ones; the header's speed reads it (0.7.21: "×", the mockups', for "x"). |
+
+### TWELVE PIPS, AND ONE OF THEM MOVED. (lines 8047-8081)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 8068 | 13 | `static void popPip(Region pip)` | A quarter second of "that landed", on the figure the month just changed - and since 0.7.26 on the land office's figures the month moved. |
+
+### THE REPLAY AND THE RECORDING (TR1, 2026-10-31) (lines 8082-8616)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 8109 | 4 | `ReplayMode replayMode()` | The replay's mode, made when first asked for: the first main menu is drawn in start() before the recorder is, and a harness's window never starts. |
+| 8115 | 6 | `private void startReplayAndRecording()` | Called at the end of start(): the recorder listening to this scene. |
+| 8127 | 17 | `public void stop()` | The platform calls this as the last window goes: the input log is closed (flushed) with it, and the city is autosaved as Quit autosaves it (UP6), unless a broken skip has suspended autosaves (UP6b). |
+| 8151 | 6 | `private NightPictures lastPicture()` | The final save's night picture (GLB1-A), set on the real city before its exit save, which takes it; with no city in play the pictures end and there is none. |
+| 8159 | 7 | `private void closeForExit(NightPictures last)` | The exit goes ahead: the input log closed, if one is open, and the final picture finished by a shutdown hook. |
+| 8168 | 6 | `private void picturesBack(Game city, NightPictures last)` | (SVS1) An exit save refused, the window stays: the final picture is dropped and the city's pictures carry on as before it. |
+| 8180 | 5 | `private void beginPictures()` |  |
+| 8186 | 8 | `private void endPictures()` |  |
+| 8195 | 8 | `void saveForGlobe()` |  |
+| 8205 | 6 | `private NightPictures finalPicture(Game city)` | Cancel the old queue before the last save. |
+| 8213 | 3 | `boolean replayOn()` | Whether a replay is on: the game on screen is its throwaway copy. |
+| 8218 | 5 | `private boolean replayKey(javafx.scene.input.KeyEvent e, boolean typing)` | A key the replay takes (ReplayMode.key()); false when none is on. |
+| 8227 | 4 | `Reenactor reenactor()` |  |
+| 8233 | 3 | `boolean typingNow()` | Whether the focus is in a text field: the key handler's `typing`. |
+| 8243 | 4 | `boolean escapeOpensMenu()` | Whether Esc would open the game menu now (TR2: Follow drops it then). |
+| 8249 | 3 | `boolean pOpensMenu()` | Whether P (not typing) would open the game menu now: it does whenever no dialog is up, and it leaves the full chart on the way. |
+| 8254 | 3 | `private double replayClockMonths()` | The clock the map's boats, trains and trucks sail on in a replay (ReplayMode.clockMonths()). |
+| 8259 | 3 | `private boolean replayMenu()` | In a replay: the replay's own menu drawn in place of the main menu; false otherwise, and the main menu draws. |
+| 8264 | 3 | `void showReplayList()` | The list of recordings. |
+| 8269 | 3 | `private void replayRetitle()` | The window's title for a replay, after openCity() has set the city's. |
+| 8274 | 3 | `private boolean replayKeepsMap()` | Whether a load in a replay leaves alone the map and its view: the land office's is the next shot's start, and the plain ground's (UX5) the one the sitting's next click is in. |
+| 8282 | 8 | `void replayAnotherMonth()` | Another month of the replay's city on screen, loaded whole: as replayAnotherCity(), and the plain ground keeps its view, its card and its lit set, under a page too, as the sitting it replays did from month to month (U... |
+| 8292 | 3 | `void replayMapChanged()` | The land office's map redrawn from the copy's new map (a quick step swapped it). |
+| 8297 | 8 | `double[] loggedMapView()` | The view the input log keeps, {globe, a, b, scale, roll, plain} (MapView.replayView()): the land office's map's, else the plain ground's where that is in front of the page or beside the panel (UX5), else null. |
+| 8307 | 4 | `double[] replayGroundView()` | The plain ground's view as the map reads it, or null while it is not in front. |
+| 8313 | 3 | `boolean replayHoldsGround()` | Whether Follow holds the plain ground in front to the view its log has (ReplayMode.holdsGround()): the input re-enacted on it moves no view. |
+| 8318 | 6 | `boolean replaySetGroundView(CameraPath.View view)` | A logged view put on the plain ground: false, and nothing done, while it is not in front. |
+| 8326 | 3 | `ReplayCamera replayCamera()` | The replay's camera (MapView.replayCamera()), or null when no replay is on. |
+| 8331 | 4 | `CameraPath.View expandedMapCameraView()` | The expanded map's view as a camera view (month 0), or null when it is not over the window (MapView.cameraView()). |
+| 8337 | 4 | `CameraPath.View expandedMapWhole()` | ...and the widest view the camera flies out to (MapView.cameraWhole()). |
+| 8343 | 4 | `void replayWake()` | The expanded map's frames asked for (the camera has a move to make). |
+| 8349 | 4 | `void replayCancelMove(ReplayCamera camera)` | A cancelled camera move releases its store now, even when Ready has stopped the map's frames (CM1b). |
+| 8355 | 1 | `void replayOpenMap()` | The land office's map over the window on the city, as Expand opens it (the replay's M key). |
+| 8358 | 1 | `boolean replayMapOpen()` | Whether the land office's map is over the window (TR2: Follow opens, closes and moves it as the log says). |
+| 8361 | 4 | `void replayCloseMap()` | The expanded map closed, the office drawn again, as Esc does it; nothing when it is not over the window. |
+| 8367 | 4 | `void replaySetMapView(CameraPath.View view)` | A logged view put on the expanded map, as the camera puts a view (MapView.replayShowView()); nothing when the map is not over the window or is on the other kind of ground. |
+| 8373 | 3 | `String replayTabOf(String screen)` | The rail tab a screen belongs to ("land", "bank"...), or "" for a screen that is on no tab (the game menus, the funding pages...). |
+| 8378 | 11 | `boolean replayGoTab(String screen)` | Goes to the rail tab a screen belongs to, as pressing its rail button does (goHome); false when the screen is on no tab. |
+| 8391 | 5 | `List<String> railKeys()` | The rail's keys, top to foot ("build", "land"... |
+| 8398 | 1 | `String railIcon(String key)` | A rail entry's icon and its name on the rail, by its key (null for no such entry): the tour's rail card draws the rail's own (TOUR2). |
+| 8399 | 1 | `String railLabel(String key)` |  |
+| 8405 | 8 | `void railPress(String key)` | A rail button pressed (UX2): its page again closes onto the map; any other opens it, the land office's map head put away first. |
+| 8418 | 5 | `private void noteSeen(String screen)` | The first hour's seen steps (TOUR1): the one seam every screen passes, clearMenu(), names the screen drawn - Build's, Policy's, and the Finances tab with its Borrow area on - and the step it is is put in seenSteps, so... |
+| 8429 | 16 | `void doNextStep(FirstHour.Next next)` | The advice box's next step done (TOUR1; the link in the console's quick-build wing): the game's own action for it, as its own control does it - the clock's play (then the redraw), the page the alert's card names, the ... |
+| 8447 | 4 | `void openRail(String key)` | A rail page opened as its button opens it, the land office's map head put away first (railPress() without its toggle). |
+| 8453 | 9 | `boolean pressRail(String key)` | The rail button with this key pressed, as the player's click does (goHome); false for a key the rail has not (UX1). |
+| 8465 | 1 | `Stage replayStage()` | What ReplayMode needs of this class's private parts, one small method each. |
+| 8467 | 1 | `Scene replayScene()` |  |
+| 8469 | 1 | `VBox replayPage()` |  |
+| 8471 | 1 | `Button replayButton(String text, String under, boolean primary)` |  |
+| 8473 | 1 | `boolean replayCityOpen()` |  |
+| 8475 | 1 | `void replaySetCityOpen(boolean open)` |  |
+| 8477 | 1 | `Runnable replayResumeTo()` |  |
+| 8479 | 1 | `void replaySetResumeTo(Runnable again)` |  |
+| 8481 | 1 | `void replayStopClock()` |  |
+| 8492 | 5 | `void replayHoldPrefs()` | The copy takes prefs of its own (TR2-G): the player's values, in a copy that never writes (GamePrefs.copyForReplay), so a click in the copy on the construction tab, a map toggle or the Reports' pins changes the copy's... |
+| 8499 | 5 | `void replayReleasePrefs()` | The replay is left: the player's own prefs are the window's again, as they were when it was entered. |
+| 8506 | 4 | `void replayAnotherCity()` | Another city on screen (the copy's month loaded, or the real city given back): the per-city reset a load does, and the notices it already had not toasted. |
+| 8511 | 1 | `void replayOpenCity()` |  |
+| 8513 | 1 | `void replayQuit()` |  |
+| 8515 | 1 | `void replayPlaceMenu(Runnable place)` |  |
+| 8518 | 1 | `javafx.scene.Node replayTitleLayer()` | The layers that stay above the time bar: the title layer (the menu) and the dialog that is up. |
+| 8520 | 1 | `javafx.scene.Node replayDialog()` |  |
+| 8523 | 1 | `boolean replayPressHeld()` | Whether a mouse button is down: nothing is rebuilt or loaded under a press (0.7.40). |
+| 8526 | 1 | `boolean replayGameMenuUp()` | Whether a menu of the game's own is up (the replay's menu, the list): the screens' keys and the time bar's step aside. |
+| 8528 | 1 | `void replayHideTooltips()` |  |
+| 8531 | 4 | `BorderPane replayRoot()` | The window's root: the BorderPane the header, the rail and the stage hang off, the first layer of windowStack. |
+| 8537 | 1 | `boolean isCinematic()` | Whether cinematic mode is on. |
+| 8540 | 1 | `boolean cinematicHidesChrome()` | Whether cinematic mode is on and takes the chrome away (not the form Follow keeps, TR2): what a map expanded in it follows. |
+| 8550 | 3 | `void replayCinematic(boolean on)` | Cinematic mode on or off (ReplayMode: the C key and the bar's button). |
+| 8559 | 34 | `void replayCinematic(boolean on, boolean keepChrome)` | ...and, with {@code keepChrome} (TR2, while Follow plays), the header and the rail stay and the map's pane stays under the header: the player's clicks that Follow re-enacts land where his layout put them. |
+| 8595 | 3 | `private void replayCinematicPane(boolean underHeader)` | A pane laid under the header while cinematic mode is on (showChartFullScreen()) starts at the window's top. |
+| 8600 | 16 | `private void liftChartPane(boolean lift)` | The expanded map's pane at the window's top (chartFullTop() 0, no margin) or, ending cinematic mode, back under the header as it was. |
 

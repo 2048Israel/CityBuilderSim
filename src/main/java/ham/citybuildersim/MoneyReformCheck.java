@@ -2562,7 +2562,7 @@ public class MoneyReformCheck {
             Bank.Preferred.copy()Bank.Preferred : DataSave
             Exchange.State.copy()Exchange.State : DataSave
             Game.<init>()void : ui/UserInterface
-            Game.<init>(GameFiles)void : CpiCoverageFinding CpiReferenceFinding KeptPaperFixture LongPlaytest ReformFields ReformFlowTwin ReformPanelTwin ReformPayments ReformTwin ReplayCity ShadowBasket ui/PagePictures ui/UiProbe
+            Game.<init>(GameFiles)void : CpiCoverageFinding CpiReferenceFinding KeptPaperFixture LongPlaytest ReformFields ReformFlowTwin ReformPanelTwin ReformPayments ReformTwin ReplayCity ShadowBasket ui/PagePictures ui/UiProbe ui/UserInterface
             Game.<init>(GameFiles,Founding)void : LongPlaytest ReformDials
             Game.autosave(java.lang.String)void : ui/UiProbe
             Game.autosaveStatus()java.lang.String : ui/UserInterface
@@ -2596,6 +2596,7 @@ public class MoneyReformCheck {
             Game.saveForQuit(java.util.function.Consumer)void : ui/UserInterface
             Game.saveGame(int)GameFiles.Result : LongPlaytest ReformFields ReformPayments
             Game.saveGame(int,java.lang.String)GameFiles.Result : CpiCoverageFinding HistoryInstallFailure LongPlaytest ui/KeptBench ui/UiProbe
+            Game.saveInBackground(int,java.lang.String,SaveWriter.Precondition,java.util.function.Consumer)void : ui/UserInterface
             Game.saveInBackground(int,java.lang.String,java.util.function.Consumer)void : ui/UserInterface
             Game.setSavePicture(Game.SavePicture)void : ui/UserInterface
             Game.simulateMonths(int)int : CpiCoverageFinding CpiReferenceFinding LongPlaytest ReformDials ReformFields ShadowBasket ui/BorrowBench ui/UserInterface
