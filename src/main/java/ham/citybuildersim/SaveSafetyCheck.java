@@ -1204,6 +1204,100 @@ public class SaveSafetyCheck {
         Game back = loaded(copy, SLOT);
         figure("the backup's three files loaded as a slot of their own: " + (back.getLoadFailure() == null ? "month " + back.getMonth() : back.getLoadFailure()));
         check("...and the backup still loads, at month " + month, back.getLoadFailure() == null && back.getMonth() == month);
+        rev6b();
+        rev6c();
+    }
+
+    /** The slot's three backup files' hashes: its city's, its map's and its history's. */
+    static List<String> backupTrio(GameFiles files, int slot) {
+        List<String> trio = new ArrayList<>();
+        for (Path member : List.of(files.saveFile(slot), files.mapFile(slot), files.historyFile(slot)))
+            trio.add(hashOf(member.resolveSibling(member.getFileName() + ".bak")));
+        return trio;
+    }
+
+    /** REV 6's slot made again: this build saves the shared city, then a build one save format up saves over it. The backup trio that loads. */
+    static List<String> newerOverOurs(Game g, String label) {
+        Path save = cityFiles.saveFile(SLOT);
+        GameFiles.Result ours = g.saveGame(SLOT, label);
+        String loadable = hashOf(save);
+        SaveWriter.Job job = g.prepareSaveForChecks(SLOT, label + ", a newer build");
+        job.data().stamp("0.99.0", GameVersion.SAVE_FORMAT + 1, System.currentTimeMillis());
+        GameFiles.Result theirs = job.write();
+        check("fixture: " + label + ": a build at format " + (GameVersion.SAVE_FORMAT + 1) + " saved over this build's copy of slot " + SLOT
+                + ", which became the slot's backup", ours.whole() && theirs.whole() && !loadable.equals(hashOf(save))
+                && loadable.equals(hashOf(save.resolveSibling(save.getFileName() + ".bak"))));
+        return backupTrio(cityFiles, SLOT);
+    }
+
+    /**
+     * REV 6b (REV-SVS1 round 2 #6). REV 6's slot, and this build's next save into it cannot write its city's .tmp, as a full disk or
+     * an antivirus that blocks a new file refuses it (a folder stands where the .tmp goes). The history is written after it all the
+     * same (SAVE1's partial-save law); before the mend its swap installed the newer build's city as the backup, and nothing put back
+     * the backup that loaded.
+     */
+    static void rev6b() throws Exception {
+        out.println("--- REV 6b. a save whose city's .tmp cannot be written leaves the slot's backup as it was, though its history is written ---");
+        Game g = sharedCity();
+        List<String> loadable = newerOverOurs(g, "rev 6b");
+        Path save = cityFiles.saveFile(SLOT), history = cityFiles.historyFile(SLOT);
+        String newer = hashOf(save), historyBefore = hashOf(history);
+        Path tmp = save.resolveSibling(save.getFileName() + ".tmp");
+        Files.createDirectories(tmp);
+        Files.writeString(tmp.resolve("held"), "held");
+        GameFiles.Result blocked;
+        try { blocked = g.saveGame(SLOT, "rev 6b, the city's .tmp blocked"); }
+        finally { Files.deleteIfExists(tmp.resolve("held")); Files.deleteIfExists(tmp); }
+        List<String> after = backupTrio(cityFiles, SLOT);
+        figure("this build's save with the city's .tmp blocked: " + result(blocked) + "; the history written: " + !historyBefore.equals(hashOf(history))
+                + "; the backup trio: " + (loadable.equals(after) ? "this build's copy, whole" : after.get(0).equals(newer) ? "the newer build's city" : after));
+        check("fixture: the city's .tmp could not be written, slot " + SLOT + "'s city is still the newer build's, and its history was written",
+                !blocked.ok && !blocked.unchanged && newer.equals(hashOf(save)) && !historyBefore.equals(hashOf(history)));
+        check("REV 6b: a save whose city's .tmp could not be written leaves the slot's backup trio whole as it was: this build's copy", loadable.equals(after));
+    }
+
+    /**
+     * REV 6c (REV-SVS1 round 2 #7). REV 6's slot, and this build's save into it stopped while its city's rename is tried again (the
+     * city held, GameFiles.swapHeldForChecks), after the newer build's city became the backup: the slot's folder is copied as a crash,
+     * a power cut or Quit without saving (System.exit) leaves it there. The copy's next write runs recovery where the game runs it
+     * (SavedBackups.recover under the slot's write lock, GameFiles.writeLocked); before the mend nothing pointed at the backup kept aside.
+     */
+    static void rev6c() throws Exception {
+        out.println("--- REV 6c. a save stopped between installing the backup and its city's rename: the next start puts the backup back ---");
+        Game g = sharedCity();
+        List<String> loadable = newerOverOurs(g, "rev 6c");
+        Path save = cityFiles.saveFile(SLOT), held = SavePaths.canonical(save);
+        String newer = hashOf(save);
+        GameFiles crashed = scratch();
+        Path from = cityFiles.savesDirectory(), to = crashed.savesDirectory();
+        List<String> atStop = new ArrayList<>();
+        List<String> uncopied = new ArrayList<>();
+        GameFiles.swapHeldForChecks = file -> SavePaths.canonical(file).equals(held);
+        GameFiles.onSwapRefused = tries -> {
+            if (tries != 1) return;
+            atStop.addAll(backupTrio(cityFiles, SLOT));
+            try (var walk = Files.walk(from)) {
+                for (Path p : walk.toList()) {
+                    Path dest = to.resolve(from.relativize(p).toString());
+                    if (Files.isDirectory(p)) Files.createDirectories(dest);
+                    else if (!p.getFileName().toString().endsWith(".lock")) Files.copy(p, dest, StandardCopyOption.REPLACE_EXISTING);
+                }
+            } catch (IOException e) { uncopied.add(e.toString()); }
+        };
+        GameFiles.Result stopped;
+        try { stopped = g.saveGame(SLOT, "rev 6c, stopped at the rename"); }
+        finally { GameFiles.swapHeldForChecks = null; GameFiles.onSwapRefused = null; }
+        figure("this build's save, its city held at the rename: " + result(stopped) + "; the folder copied at its first retry: "
+                + (uncopied.isEmpty() ? "whole" : uncopied) + "; the backup then: " + (atStop.isEmpty() ? "not reached"
+                : atStop.get(0).equals(newer) ? "the newer build's city" : loadable.equals(atStop) ? "this build's copy" : atStop));
+        check("fixture: the save was stopped while its city's rename was tried again, the newer build's city already the slot's backup",
+                uncopied.isEmpty() && !atStop.isEmpty() && newer.equals(atStop.get(0)) && newer.equals(hashOf(crashed.saveFile(SLOT))));
+        crashed.withWriteLock(crashed.saveFile(SLOT), () -> GameFiles.Result.failed(crashed.saveFile(SLOT), "recovery only"));
+        List<String> recovered = backupTrio(crashed, SLOT);
+        figure("the stopped folder's backup trio after the next start's recovery: " + (loadable.equals(recovered) ? "this build's copy, whole"
+                : recovered.get(0).equals(newer) ? "the newer build's city" : recovered));
+        check("REV 6c: the next start's recovery puts the slot's backup trio back as it was before the stopped save: this build's copy",
+                loadable.equals(recovered));
     }
 
     /** What autosaveStatus() says after an autosave that saved the city but not its history (SVS1 REV #18). */

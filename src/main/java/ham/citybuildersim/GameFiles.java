@@ -1617,6 +1617,7 @@ public final class GameFiles {
                 }
                 continue;
             }
+            if (bundled != null) bundled.landed(file);
             if (publication != null) { publication.swapped(); publication.committed(); }
             if (tried > 0) {
                 WAITED.incrementAndGet();

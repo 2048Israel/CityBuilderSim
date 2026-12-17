@@ -27,6 +27,12 @@ final class SavedBackups {
         return SavePaths.bounded(files.getDirectory(), city.resolveSibling(city.getFileName() + ".backup-pending.json"));
     }
 
+    /** The journal of the slot's backups kept aside while a city swap that installed the next generation is under way (SVS1 REV 7). */
+    private static Path kept(GameFiles files, int slot) {
+        Path city = files.saveFile(slot);
+        return SavePaths.bounded(files.getDirectory(), city.resolveSibling(city.getFileName() + ".backup-kept.json"));
+    }
+
     private static Path source(GameFiles files, Member member) throws IOException {
         Path relative = Path.of(member.source());
         Path root = SavePaths.canonical(files.savesDirectory());
@@ -39,7 +45,10 @@ final class SavedBackups {
     }
 
     private static Journal read(GameFiles files, int slot) throws IOException {
-        Path journal = journal(files, slot);
+        return read(files, slot, journal(files, slot));
+    }
+
+    private static Journal read(GameFiles files, int slot, Path journal) throws IOException {
         if (Files.notExists(journal, LinkOption.NOFOLLOW_LINKS)) return null;
         try (var in = Files.newBufferedReader(journal, StandardCharsets.UTF_8)) {
             Journal state = GSON.fromJson(in, Journal.class);
@@ -99,6 +108,59 @@ final class SavedBackups {
     static void recover(GameFiles files, int slot) throws IOException {
         Journal pending = recoveryJournal(files, slot);
         if (pending != null) optionalInstall(files, slot, pending, false);
+        restoreKept(files, slot);
+    }
+
+    /**
+     * (SVS1 REV 7) The slot's backups kept aside by Plan.install go back if the city swap they were kept for never landed: a crash,
+     * a power cut or Quit without saving during the rename's retries left the next generation installed and nothing else to say so.
+     * It never landed while the slot's city is still the copy its backup holds; once it landed, the kept copies are dropped.
+     */
+    private static void restoreKept(GameFiles files, int slot) {
+        KeptAside pending = keptJournal(files, slot);
+        if (pending == null) return;
+        if (!pending.landed() && !optionalInstall(files, slot, pending.previous(), true)) return;
+        dropKept(files, slot, pending.previous());
+    }
+
+    private record KeptAside(Journal previous, boolean landed) { }
+
+    @OptionalReads.Entry
+    private static KeptAside keptJournal(GameFiles files, int slot) {
+        var result = OptionalReads.read("backup recovery discovery", files.getDirectory(), () -> {
+            Path city = files.saveFile(slot);
+            return OptionalReads.frozen(city) ? null : OptionalReads.backup(city, () -> {
+                Journal previous = read(files, slot, kept(files, slot));
+                if (previous == null) return null;
+                Path backup = city.resolveSibling(city.getFileName() + ".bak");
+                boolean landed = Files.notExists(city, LinkOption.NOFOLLOW_LINKS) || Files.notExists(backup, LinkOption.NOFOLLOW_LINKS)
+                        || !GameFiles.fileHash(city).equals(GameFiles.fileHash(backup));
+                return new KeptAside(previous, landed);
+            }).value();
+        });
+        if (!result.available()) OptionalReads.freezeAllBackups();
+        return result.value();
+    }
+
+    /** The kept journal goes before the copies it names, so no journal is left naming copies that are gone. */
+    @OptionalReads.Entry
+    private static void dropKept(GameFiles files, int slot, Journal previous) {
+        var result = OptionalReads.read("backup cleanup", files.getDirectory(), () -> {
+            Files.deleteIfExists(kept(files, slot));
+            cleanup(files, previous);
+            return true;
+        });
+        if (!result.available()) OptionalReads.freezeAllBackups();
+    }
+
+    /** A journal is written whole and forced before it replaces the one it names. */
+    private static void writeJournal(Path journal, Journal state) throws IOException {
+        Path tmp = Files.createTempFile(journal.getParent(), ".backup-journal-", ".tmp");
+        try {
+            Files.writeString(tmp, GSON.toJson(state), StandardCharsets.UTF_8);
+            try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
+            GameFiles.moveOver(tmp, journal);
+        } finally { Files.deleteIfExists(tmp); }
     }
 
     @OptionalReads.Entry
@@ -145,14 +207,7 @@ final class SavedBackups {
               return true;
             });
             if (!staged.available()) return;
-            if (publish) {
-                Path journal = journal(files, slot), tmp = Files.createTempFile(journal.getParent(), ".backup-journal-", ".tmp");
-                try {
-                    Files.writeString(tmp, GSON.toJson(state), StandardCharsets.UTF_8);
-                    try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
-                    GameFiles.moveOver(tmp, journal);
-                } finally { Files.deleteIfExists(tmp); }
-            }
+            if (publish) writeJournal(journal(files, slot), state);
             // Every copy and force has completed before a published backup changes.
             for (int i = 0; i < state.members().size(); i++) {
                 Path target = SavePaths.within(files.getDirectory(), root.resolve(state.members().get(i).target()));
@@ -265,7 +320,7 @@ final class SavedBackups {
         /** The swap of {@code file} installs the staged generation before its rename, the slot's backup as it stood kept aside first. */
         void install(Path file) throws IOException {
             if (installed || state == null) return;
-            previous = optionalPrevious();
+            previous = optionalPrevious(file);
             if (previous == null) return;
             installedBy = file;
             installed = SavedBackups.optionalInstall(files, slot, state, true);
@@ -279,13 +334,21 @@ final class SavedBackups {
         void refused(Path file) {
             if (!installed || restored || previous == null || !file.equals(installedBy)) return;
             restored = true;
-            SavedBackups.optionalInstall(files, slot, previous, true);
+            if (SavedBackups.optionalInstall(files, slot, previous, true)) dropKept(files, slot, previous);
+        }
+
+        /** The swap that installed the generation landed: the backups kept aside for it are dropped with their journal (SVS1 REV 7). */
+        void landed(Path file) {
+            if (installed && !restored && previous != null && file.equals(installedBy)) dropKept(files, slot, previous);
         }
 
         @OptionalReads.Entry
-        private Journal optionalPrevious() {
+        private Journal optionalPrevious(Path file) {
             var result = OptionalReads.read("backup plan", files.getDirectory(), () -> {
                 Path city = files.saveFile(slot);
+                // (SVS1 REV 6b) Only the city's own swap installs: a city that did not land (its .tmp unwritten) leaves the backup as
+                // it stood, and its history, written after it all the same, does not make the outgoing city the slot's backup.
+                if (!SavePaths.canonical(file).equals(SavePaths.canonical(city))) return null;
                 return OptionalReads.frozen(city) ? null : OptionalReads.backup(city, this::stagePrevious).value();
             });
             if (!result.available()) OptionalReads.freezeAllBackups();
@@ -314,7 +377,10 @@ final class SavedBackups {
                 }
                 // No backup yet: nothing is kept aside, and cleanup() (which finds a folder by its members) would leave it behind.
                 if (members.stream().allMatch(member -> member.source() == null)) Files.delete(folder);
-                return new Journal(List.copyOf(members));
+                // (SVS1 REV 7) Journaled before the next generation is installed, so recovery finds them if the swap never lands.
+                Journal kept = new Journal(List.copyOf(members));
+                writeJournal(SavedBackups.kept(files, slot), kept);
+                return kept;
             } catch (IOException | RuntimeException failure) {
                 try (var entries = Files.newDirectoryStream(folder)) { for (Path entry : entries) Files.deleteIfExists(entry); }
                 Files.deleteIfExists(folder);
@@ -329,10 +395,8 @@ final class SavedBackups {
                 Path city = files.saveFile(slot);
                 if (OptionalReads.frozen(city)) return true;
                 var absent = OptionalReads.backup(city, () -> OptionalReads.absent(journal(files, slot)));
-                if (Boolean.TRUE.equals(absent.value())) {
-                    cleanup(files, state);
-                    if (previous != null) cleanup(files, previous);
-                }
+                // The backups kept aside are dropped by landed() or refused(), or by recovery while their journal stands.
+                if (Boolean.TRUE.equals(absent.value())) cleanup(files, state);
                 return true;
             });
             if (!result.available()) OptionalReads.freezeAllBackups();
