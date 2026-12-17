@@ -54,7 +54,10 @@ import java.util.concurrent.atomic.AtomicLong;
  * written, one after the other, never at once, and the file is whole after
  * each; R16-Q1 that two autosaves and a Save As queued behind one another are
  * each written whole in the order asked and each told once, reopen with their
- * own exact figures, and, none being overtaken, share the one timeline;
+ * own exact figures, and, none being overtaken, share the one timeline, and
+ * that the Save As, loaded once the city has moved on and saved as another
+ * slot, owns a branch bounded at its month and keeps its complete native
+ * origin after its own slot is saved over;
  * 7c.5 that a load, a
  * numbered save, a skip and Quit each wait for an autosave still held in the
  * writer; 7c.6 that a write which fails is reported on the calling thread,
@@ -1860,16 +1863,23 @@ public class SaveSlotCheck {
         wholeOnDisk("not held", city, files);
     }
 
+    /** The numbered slot R16-Q1 saves the older generation as: one no other off-clock section writes. */
+    static final int STALE_SLOT = 8;
+
     /**
      * Two autosaves and a Save As between them queue whole (SVS1: inside one JVM, writes to one slot queue whole, callbacks kept, never
      * replaced by path): the autosave asked for first, the Save As at another target, and a second autosave of a changed policy are each
      * written, in the order asked, and each caller is told once. It used to be that the second autosave replaced the first in its place
      * and overtook the Save As, which then forked a bounded branch of its own with a native origin (R16-Q1); written in order, nothing is
-     * overtaken, so all three are one timeline.
+     * overtaken, so all three are one timeline. The stale Save As is then made as a player makes one in one game (REV-SVS1 #12): the
+     * city plays on and saves, the Save As B is loaded as an older generation and saved as another slot, and that slot must reopen
+     * exactly, own a branch bounded at B's month and keep B's complete native origin after B's slot is saved over, while the city's
+     * own line reopens as it wrote it.
      */
     static void queuedSaveAs(Game city, GameFiles files) throws Exception {
         System.out.println("\n--- R16-Q1 two autosaves and a Save As queue whole, each written in the order asked and told once ---");
         SaveWriter writer = SaveWriter.shared();
+        long sectionBegan = System.nanoTime();
         city.awaitSaves();
         int before = writer.writes(), month = city.getMonth();
         double oldRate = city.getEconomyManager().getTaxPolicy().getPropertyTaxRate();
@@ -1900,8 +1910,8 @@ public class SaveSlotCheck {
             assertTrue("R16-Q1 the Save As written between the two autosaves reopens with its own exact figures, policy, history and map",
                     queueReopens(files, 10, older, oldState));
             // Written in the order asked, no job is overtaken (SavedTimeline: a ticket is stale only when a later one was written
-            // first), so none forks: A, B and C are one timeline with no ancestors and no origin. The overtaken Save As of R16-Q1's
-            // first form - a separate bounded branch with a durable native origin - cannot be made through the writer any more.
+            // first), so none forks: A, B and C are one timeline with no ancestors and no origin. The stale Save As of R16-Q1's first
+            // form is made below as a player makes one in one game: an older generation loaded and saved as another slot.
             DataSave dataA = first.data(), dataB = older.data(), dataC = current.data();
             for (var named : List.of(java.util.Map.entry("A", dataA), java.util.Map.entry("B", dataB), java.util.Map.entry("C", dataC))) {
                 SavedTimeline.Origin o = named.getValue().getHistoryOrigin();
@@ -1913,10 +1923,47 @@ public class SaveSlotCheck {
                             && java.util.Objects.equals(dataB.getTimelineId(), dataC.getTimelineId())
                             && dataB.getTimelineAncestors().isEmpty() && dataC.getTimelineAncestors().isEmpty()
                             && dataB.getHistoryOrigin() == null && dataC.getHistoryOrigin() == null);
+            // REV-SVS1 #12: the staleness a player reaches in one game. The city plays a month past B and saves (D); the player loads
+            // B, now an older generation of the city, and saves it as slot 8 (E). E must own a branch bounded at B's month, with B's
+            // whole history kept with it however B's slot changes later, while the city's own line goes on from D untouched.
+            long staleBegan = System.nanoTime();
+            quietly(() -> city.simulateMonths(1));
+            city.awaitSaves();
             SaveWriter.Job next = city.prepareSaveForChecks(GameFiles.AUTOSAVE_SLOT, "R16 queue D current");
-            assertTrue("R16-Q1 the next current save continues C's timeline after B's write",
-                    next.write().whole() && java.util.Objects.equals(next.data().getTimelineId(), current.data().getTimelineId())
-                            && queueReopens(files, GameFiles.AUTOSAVE_SLOT, next, currentState));
+            JsonObject nextState = queueState(city);
+            String line = current.data().getTimelineId();
+            assertTrue("R16-Q1 the next current save, a month on, continues C's timeline after B's write",
+                    next.write().whole() && next.data().getMonth() == month + 1 && java.util.Objects.equals(next.data().getTimelineId(), line));
+            Game back = new Game(files);
+            quietly(() -> back.loadGameSave(10));
+            SaveWriter.Job stale = back.prepareSaveForChecks(STALE_SLOT, "R16 older generation Save As");
+            assertTrue("R16-Q1 fixture: the player loads B, a month older than the city's last save, and saves it as slot " + STALE_SLOT,
+                    back.getLoadFailure() == null && back.getMonth() == month && stale.write().whole());
+            DataSave dataE = stale.data();
+            SavedTimeline.Origin origin = dataE.getHistoryOrigin();
+            System.out.println("      R16-Q1 E: timeline " + dataE.getTimelineId() + ", ancestors " + dataE.getTimelineAncestors() + ", origin "
+                    + (origin == null ? "none" : "through month " + origin.throughMonth + " of " + origin.timelineId));
+            assertTrue("R16-Q1 the older generation's Save As owns a separate branch bounded at B's month, the city's line its one ancestor",
+                    !java.util.Objects.equals(dataE.getTimelineId(), line)
+                            && java.util.Map.of(line, month).equals(dataE.getTimelineAncestors()));
+            // B's slot is then saved over by the city a month on: E's native history must not have lived there.
+            assertTrue("R16-Q1 fixture: the city saves over B's slot 10 a month on", city.prepareSaveForChecks(10, "R16 current over B").write().whole());
+            Path nativeOrigin = origin == null ? files.historyFile(STALE_SLOT).resolveSibling("missing-origin")
+                    : files.historyFile(STALE_SLOT).resolveSibling(files.historyFile(STALE_SLOT).getFileName()
+                            + ".history-origin." + origin.snapshotHash + ".original");
+            boolean ownOrigin = origin != null && origin.throughMonth == month && Files.isRegularFile(nativeOrigin)
+                    && origin.snapshotHash.equals(GameFiles.fileHash(nativeOrigin))
+                    && java.util.Objects.equals(origin.timelineId, dataE.getTimelineId())
+                    && queueHistory(older.history()).equals(queueHistory(new com.google.gson.Gson().fromJson(
+                            Files.readString(nativeOrigin), HistorySave.class)));
+            assertTrue("R16-Q1 the older generation's Save As, its source slot replaced, reopens with B's exact figures, policy, history and map",
+                    queueReopens(files, STALE_SLOT, stale, oldState) && queueHistory(older.history()).equals(queueHistory(stale.history())));
+            assertTrue("R16-Q1 ...and keeps its durable complete native origin through B's month, of its own branch, beside its history",
+                    ownOrigin);
+            assertTrue("R16-Q1 ...and the city's current autosave still reopens as D wrote it",
+                    queueReopens(files, GameFiles.AUTOSAVE_SLOT, next, nextState));
+            System.out.printf(java.util.Locale.ROOT, "      R16-Q1 section took %.1f s, the older generation's Save As %.1f s of it%n",
+                    (System.nanoTime() - sectionBegan) / 1e9, (System.nanoTime() - staleBegan) / 1e9);
         } finally {
             writer.release();
             city.awaitSaves();
@@ -1958,8 +2005,9 @@ public class SaveSlotCheck {
      * then runs on this thread. One that did not wait would see the slot
      * before the held autosave, or return before the release. The skip case counts
      * the writes: the held autosave, the skip's before and, since UP6, its end (asked for, not waited
-     * for, so the case waits for it); since SVS1 the writer keeps every job, so a skip that did not wait would write all three as well:
-     * what shows the wait is the return after the release, asserted first.
+     * for, so the case waits for it); since SVS1 the writer keeps every job, so a skip that did not wait would write all three as well,
+     * and its last wait would still return after the release: what shows the wait before its first month is the skip's own "before"
+     * autosave, which takes its picture only after the release, with the held autosave on disk.
      */
     static void theWaits(Game city, GameFiles files) throws Exception {
         System.out.println("\n--- the autosave off the clock: a load, a numbered save, a skip and Quit each wait for it ---");
@@ -2007,19 +2055,40 @@ public class SaveSlotCheck {
         /* ---- a skip ---- */
         // The save clock stands still and a skip's counter starts at its own autosave: no month of the
         // three is due, so the only writes are the held autosave and the skip's own two (UP6: before and at its end).
+        // (REV-SVS1 #14) Since SVS1 the skip's last wait alone gives the return after the release and the three writes, so the wait
+        // before its first month is seen where it stands: the skip's own autosave, asked for before that month, takes its picture
+        // only once the writer was released and the held autosave is on disk.
+        long skipBegan = System.nanoTime();
         releasedAt.set(0);
         int writesBefore = writer.writes();
         writer.hold();
         city.autosave("7c.5 skip");
+        long[] releasedAtBefore = {-1};
+        String[] diskAtBefore = {null};
+        city.setSavePicture((slot, token, map) -> {
+            if (diskAtBefore[0] == null) {
+                releasedAtBefore[0] = releasedAt.get();
+                diskAtBefore[0] = autosaveName(files);
+            }
+            return () -> { };
+        });
         letGo = releaseLater(letGoAfterMs, releasedAt);
-        quietly(() -> city.simulateMonths(3));
+        try {
+            quietly(() -> city.simulateMonths(3));
+        } finally {
+            city.setSavePicture(null);
+        }
         returnedAt = System.nanoTime();
         letGo.join();
+        assertTrue("a skip's autosave before its first month is asked for after the writer was released, the held autosave on disk ("
+                        + diskAtBefore[0] + ")",
+                releasedAtBefore[0] > 0 && "Autosave - 7c.5 skip".equals(diskAtBefore[0]));
         assertTrue("a skip returns after the writer was released", releasedAt.get() != 0 && returnedAt >= releasedAt.get());
         city.awaitSaves();      // the skip's end autosave is asked for, not waited for (UP6)
         assertEquals("...the held autosave and the skip's before and end were all written, each one",
                 writer.writes() - writesBefore, 3);
         assertEquals("...and the file holds the skip's end", autosaveName(files), "Autosave - after skipping 3 months");
+        System.out.printf(java.util.Locale.ROOT, "      the skip's case took %.1f s%n", (System.nanoTime() - skipBegan) / 1e9);
 
         /* ---- Quit ---- */
         releasedAt.set(0);

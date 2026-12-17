@@ -5283,13 +5283,18 @@ public final class SaveCompatibilityCheck {
                 actual.districts().size(), purchase.getCityLand().purchases().size(),
                 reconcileNanos[10] / 1e6, reconcileNanos[19] / 1e6, purchaseNanos[0] / 1e6, purchaseNanos[1] / 1e6);
 
+        // REV-SVS1 #12: one game, and one writer for both its jobs, a job never overtaken. The player's Save As B is captured while
+        // that writer is busy, the city plays a month and saves over B's source slot (newer A), and B, now an older generation of
+        // the city, is loaded and saved as another slot: each keeps the dated journal, stamp and history captured at B's month. The
+        // writer is the fixture's own, as SAVE1's was: held, the shared one would stop the month itself (a skip's recorder waits).
+        long heldBegan = System.nanoTime();
         Game loadedA = new Game(files);
         quiet(() -> { loadedA.loadGameSave(10); return null; });
         SaveWriter writer = new SaveWriter();
-        List<Integer> completed = new ArrayList<>();
-        List<GameFiles.Result> results = new ArrayList<>();
+        List<Integer> completed = java.util.Collections.synchronizedList(new ArrayList<>());
+        List<GameFiles.Result> results = java.util.Collections.synchronizedList(new ArrayList<>());
         writer.hold();
-        SaveWriter.Job saveAs;
+        SaveWriter.Job saveAs, newerA;
         String oldHistory;
         long capturedStamp;
         try {
@@ -5298,31 +5303,45 @@ public final class SaveCompatibilityCheck {
             capturedStamp = saveAs.data().getMapStamp();
             writer.submit(saveAs, r -> { completed.add(0); results.add(r); });
             quiet(() -> { loadedA.simulateMonths(1); return null; });
-            // (SVS1) The writer now keeps every job in order, so a newer A no longer jumps ahead of B inside it (it coalesced an
-            // older A away and wrote the newer first); a second writer stands in for whatever replaces B's source slot while B
-            // waits, which is what this fixture proves B safe from. The files see SAVE1's order: newer A, then B.
-            SaveWriter other = new SaveWriter();
-            other.submit(loadedA.prepareSaveForChecks(10, "newer autosave A"), r -> { completed.add(10); results.add(r); });
-            other.awaitIdle();
+            newerA = loadedA.prepareSaveForChecks(10, "newer A over its source slot");
+            writer.submit(newerA, r -> { completed.add(10); results.add(r); });
         } finally {
             writer.release();
             writer.awaitIdle();
         }
-        check("newer A replaces the source slot while the already captured Save As B waits in the held writer; both land whole",
-                completed.equals(List.of(10, 0)) && results.size() == 2 && results.stream().allMatch(GameFiles.Result::whole)
+        check("the captured Save As B and the newer A asked for after it are each written whole by the one writer, in the order asked",
+                completed.equals(List.of(0, 10)) && results.size() == 2 && results.stream().allMatch(GameFiles.Result::whole)
+                        && newerA.data().getMonth() == saveAs.data().getMonth() + 1
                         && !Arrays.equals(oldMap, Files.readAllBytes(files.mapFile(10))));
         byte[] writtenB = Files.readAllBytes(files.mapFile(0));
-        check("Save As B writes its captured map bytes and stamp after newer A replaces their source slot",
+        check("Save As B writes its captured map bytes and stamp, and newer A replaces their source slot after it",
                 capturedStamp == CityMap.stampIn(oldMap) && capturedStamp == CityMap.stampIn(writtenB)
                         && Arrays.equals(oldMap, writtenB)
                         && object(Files.readAllBytes(files.saveFile(0))).get("mapStamp").getAsLong() == capturedStamp);
         Game reopenedB = new Game(files);
         quiet(() -> { reopenedB.loadGameSave(0); return null; });
         byte[] restoredB = quiet(() -> reopenedB.getCityMap().writeSidecar(reopenedB.getMonth()));
-        check("Save As B reopens with its captured old dated journal and history after newer A writes first",
-                reopenedB.getLoadFailure() == null && historyDigest(reopenedB.getHistorySave()).equals(oldHistory)
-                        && Arrays.equals(oldMap, restoredB));
+        check("Save As B, an older generation once newer A replaced its source slot, reopens with its captured old dated journal and history",
+                reopenedB.getLoadFailure() == null && reopenedB.getMonth() == saveAs.data().getMonth()
+                        && historyDigest(reopenedB.getHistorySave()).equals(oldHistory) && Arrays.equals(oldMap, restoredB));
+        SaveWriter.Job stale = reopenedB.prepareSaveForChecks(OLDER_GENERATION_SLOT, "older generation B saved as another slot");
+        check("the older generation B, loaded, is saved whole as another slot", quiet(() -> stale.write().whole()));
+        Game reopenedStale = new Game(files);
+        quiet(() -> { reopenedStale.loadGameSave(OLDER_GENERATION_SLOT); return null; });
+        byte[] restoredStale = quiet(() -> reopenedStale.getCityMap().writeSidecar(reopenedStale.getMonth()));
+        String branchOf = saveAs.data().getTimelineId();
+        System.out.println("SAVE1 older generation Save As: timeline " + stale.data().getTimelineId() + ", ancestors "
+                + stale.data().getTimelineAncestors() + "; B's timeline " + branchOf + ", newer A's " + newerA.data().getTimelineId());
+        check("the older generation's Save As reopens with B's captured old dated journal, stamp and history, on a branch bounded at B's month",
+                reopenedStale.getLoadFailure() == null && historyDigest(reopenedStale.getHistorySave()).equals(oldHistory)
+                        && Arrays.equals(oldMap, restoredStale) && stale.data().getMapStamp() == capturedStamp
+                        && !java.util.Objects.equals(stale.data().getTimelineId(), branchOf)
+                        && Integer.valueOf(saveAs.data().getMonth()).equals(stale.data().getTimelineAncestors().get(branchOf)));
+        System.out.printf(java.util.Locale.ROOT, "SAVE1 the captured Save As and its older generation took %.1f s%n", (System.nanoTime() - heldBegan) / 1e9);
     }
+
+    /** The numbered slot the older generation B is saved as: one the pinned-map fixture writes nowhere else. */
+    private static final int OLDER_GENERATION_SLOT = 9;
 
     private static boolean olderMapRecordsKept(CityMap before, CityMap after, int month) {
         if (before == null || after == null) return false;

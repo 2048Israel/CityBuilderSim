@@ -438,6 +438,7 @@ public class ReplayCheck {
      * that first write's full own origin and graphs, on a branch of its own beside B's.
      */
     private static void r16QueuedFirstRecording(GameFiles source, Recording original, int m0) throws Exception {
+        long sectionBegan = System.nanoTime();
         GameFiles files = GameFiles.scratch("replay-R16-queued-first");
         Files.createDirectories(files.savesDirectory());
         for (Path input : List.of(source.saveFile(ReplayCity.SLOT), source.historyFile(ReplayCity.SLOT), source.mapFile(ReplayCity.SLOT)))
@@ -524,6 +525,19 @@ public class ReplayCheck {
         helper("R16-Q2 A21 durably carries the full own origin of A's first write, A20, on A's own branch, independently of B's branch",
                 completeOrigin && checkpointB != null
                         && !java.util.Objects.equals(checkpointA.getTimelineId(), checkpointB.getTimelineId()));
+        // REV-SVS1 #13: the graphs above are A20's by the recording's cadence (a history is written with a timeline's first month, an
+        // autosave or the switch off). Switching A's recording off writes A's history as it stands; reopened, A21 is A21 in full.
+        long flushBegan = System.nanoTime();
+        printed(() -> { a.setRecording(false); a.awaitSaves(); });
+        ReplayCity flushed = new ReplayCity(Recording.at(folder));
+        boolean reloadedA = flushed.loadWhole(m0 + 21) == null;
+        helper("R16-Q2 with A's recording flushed and reopened, A21 replays its exact figures and complete own A21 graphs, none of B's",
+                reloadedA && figuresA21.equals(figuresOf(flushed.game()))
+                        && sameHistoryFigures(historyA21, flushed.game().getHistorySave())
+                        && sameHistoryFigures(historyA21, flushed.graphHistory())
+                        && !sameHistoryFigures(historyB20, flushed.graphHistory()));
+        System.out.printf(java.util.Locale.ROOT, "      R16-Q2 section took %.1f s, the flush and reopen %.1f s of it%n",
+                (System.nanoTime() - sectionBegan) / 1e9, (System.nanoTime() - flushBegan) / 1e9);
     }
 
     /** Copy real native snapshots and recording bytes; each destructive rewind gets its own namespace. */
