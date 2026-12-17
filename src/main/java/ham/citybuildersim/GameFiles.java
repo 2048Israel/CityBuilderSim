@@ -1494,6 +1494,12 @@ public final class GameFiles {
     static volatile java.util.function.IntConsumer onSwapRefused;
 
     /**
+     * A test seam (SVS1 REV 6): every try of a swap over a file it names is refused as Windows refuses a move over a file a
+     * sync program or a scan holds open, on any system, so the retries run out and the write fails as it would. Null in play.
+     */
+    static volatile java.util.function.Predicate<Path> swapHeldForChecks;
+
+    /**
      * The tail both writes share: the existing file copied to .bak, then the
      * finished .tmp moved over it. The rule is stated once, here.
      *
@@ -1506,6 +1512,7 @@ public final class GameFiles {
      * SWAP_RETRY_MS apart, and only then reported (SaveSlotCheck 7d).
      */
     private Result swapIn(Path file, Path tmp, SavedGenerations.Publication publication, String cityHash) throws IOException {
+        SavedBackups.Plan bundled = null;
         try {
             String name = file.getFileName().toString();
             String base = name.endsWith(".bak") ? name.substring(0, name.length() - 4) : name;
@@ -1524,7 +1531,8 @@ public final class GameFiles {
             }
             SavedBackups.Plan bundle = nativeBackups.get();
             if (bundle != null && bundle.handles(file)) {
-                bundle.install();
+                bundled = bundle;
+                bundle.install(file);
                 rotate = false;
             }
             if (OptionalReads.frozen(file)) rotate = false;
@@ -1537,22 +1545,32 @@ public final class GameFiles {
         } catch (IOException | RuntimeException failure) {
             SaveConversions.rethrowResourceFailure(failure);
             deleteQuietly(tmp);
+            if (bundled != null) bundled.refused(file);
             return Result.refused(file, Result.failed(file, failure).error);
         }
 
+        // (SVS1 REV 6) A swap that installed the backup generation and then did not land puts the slot's backup back as it stood:
+        // the outgoing city may be one this build refuses (a newer build's), and a rename a sync program refused left that city
+        // as the slot's only copy twice over, the backup that loaded gone.
         for (int tried = 0; ; tried++) {
             try {
+                java.util.function.Predicate<Path> heldForChecks = swapHeldForChecks;
+                if (heldForChecks != null && heldForChecks.test(file)) throw new AccessDeniedException(file.toString());
                 moveOver(tmp, file);
             } catch (FileSystemException e) {
                 // A missing .tmp, or any other failure that waiting cannot mend, is reported at once.
                 boolean held = e instanceof AccessDeniedException || e.getClass() == FileSystemException.class;
-                if (!held || tried >= SWAP_RETRIES) throw e;
+                if (!held || tried >= SWAP_RETRIES) {
+                    if (bundled != null) bundled.refused(file);
+                    throw e;
+                }
                 java.util.function.IntConsumer seam = onSwapRefused;
                 if (seam != null) seam.accept(tried + 1);
                 try {
                     Thread.sleep(SWAP_RETRY_MS);
                 } catch (InterruptedException stop) {
                     Thread.currentThread().interrupt();
+                    if (bundled != null) bundled.refused(file);
                     throw e;
                 }
                 continue;

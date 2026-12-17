@@ -867,6 +867,52 @@ public class SaveSafetyCheck {
                 Currency.writing().code().equals(mine));
     }
 
+    /**
+     * REV 6 (REV-SVS1 #6). A slot whose city this build refuses though its pairing is whole, as a newer build sharing the folder
+     * leaves it: the city saved to slot 10 by this build (it loads), then saved there by a build one save format up (the same writer,
+     * stamped as that build stamps), which moves this build's copy into the backup. This build's next save into the slot is refused at
+     * the city's rename, as a sync program or a scan holding the city refuses it on Windows (GameFiles.swapHeldForChecks). The backup
+     * must still be this build's copy, and load: before the mend it was replaced by the newer build's city ahead of the rename.
+     */
+    static void rev6() throws Exception {
+        out.println("--- REV 6. a save refused at the city's rename leaves the slot's backup as it was, and the backup still loads ---");
+        Game g = sharedCity();
+        g.awaitSaves();
+        GameFiles files = cityFiles;
+        Path save = files.saveFile(SLOT), bak = save.resolveSibling(save.getFileName() + ".bak");
+        GameFiles.Result ours = g.saveGame(SLOT, "rev 6");
+        String loadable = hashOf(save);
+        int month = monthOf(save);
+        SaveWriter.Job job = g.prepareSaveForChecks(SLOT, "rev 6, a newer build");
+        job.data().stamp("0.99.0", GameVersion.SAVE_FORMAT + 1, System.currentTimeMillis());
+        GameFiles.Result theirs = job.write();
+        String newer = hashOf(save);
+        String refusal = loaded(files, SLOT).getLoadFailure();
+        figure("slot " + SLOT + " by this build: " + result(ours) + "; then by a build at format " + (GameVersion.SAVE_FORMAT + 1) + ": "
+                + result(theirs) + "; this build's load of it: " + refusal + "; the backup is this build's copy: " + loadable.equals(hashOf(bak)));
+        check("fixture: this build refuses the newer build's city in slot " + SLOT + ", and the slot's backup is this build's copy of month " + month,
+                ours.whole() && theirs.whole() && refusal != null && !newer.equals(loadable) && loadable.equals(hashOf(bak)));
+
+        Path held = SavePaths.canonical(save);
+        GameFiles.Result blocked;
+        GameFiles.swapHeldForChecks = file -> SavePaths.canonical(file).equals(held);
+        try { blocked = g.saveGame(SLOT, "rev 6, held"); }
+        finally { GameFiles.swapHeldForChecks = null; }
+        figure("this build's save while the city is held at its rename: " + result(blocked) + "; slot " + SLOT + "'s city is the newer build's: "
+                + newer.equals(hashOf(save)) + "; the backup: " + (loadable.equals(hashOf(bak)) ? "this build's copy" : newer.equals(hashOf(bak))
+                ? "the newer build's city" : hashOf(bak)));
+        check("fixture: the save is refused at the city's rename, and slot " + SLOT + "'s city is still the newer build's", !blocked.ok && newer.equals(hashOf(save)));
+        check("a save refused at the city's rename leaves the slot's backup as it was: this build's copy", loadable.equals(hashOf(bak)));
+
+        GameFiles copy = scratch();
+        Files.createDirectories(copy.savesDirectory());
+        for (Path member : List.of(files.saveFile(SLOT), files.historyFile(SLOT), files.mapFile(SLOT)))
+            copyOver(member.resolveSibling(member.getFileName() + ".bak"), copy.savesDirectory().resolve(member.getFileName()));
+        Game back = loaded(copy, SLOT);
+        figure("the backup's three files loaded as a slot of their own: " + (back.getLoadFailure() == null ? "month " + back.getMonth() : back.getLoadFailure()));
+        check("...and the backup still loads, at month " + month, back.getLoadFailure() == null && back.getMonth() == month);
+    }
+
     public static void main(String[] args) throws Exception {
         PrintStream real = System.out;
         out = real;
@@ -889,6 +935,7 @@ public class SaveSafetyCheck {
         section("REV4", SaveSafetyCheck::rev4);
         section("REV16", SaveSafetyCheck::rev16);
         section("REV19", SaveSafetyCheck::rev19);
+        section("REV6", SaveSafetyCheck::rev6);
 
         out.printf("SaveSafetyCheck: %d failed, %.1f s%n", fails, (System.nanoTime() - began) / 1e9);
         System.exit(fails > 0 ? 1 : 0);

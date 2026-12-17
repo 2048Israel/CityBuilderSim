@@ -183,6 +183,10 @@ final class SavedBackups {
         private final int slot;
         private final Journal state;
         private boolean installed;
+        /** The slot's backups as they stood before install (SVS1 REV 6), the swap that installed, and whether they went back. */
+        private Journal previous;
+        private Path installedBy;
+        private boolean restored;
 
         Plan(GameFiles files, int slot, HistorySave incoming) throws IOException {
             this.files = files; this.slot = slot;
@@ -258,9 +262,64 @@ final class SavedBackups {
                     || target.equals(SavePaths.canonical(files.historyFile(slot)));
         }
 
-        void install() throws IOException {
+        /** The swap of {@code file} installs the staged generation before its rename, the slot's backup as it stood kept aside first. */
+        void install(Path file) throws IOException {
             if (installed || state == null) return;
+            previous = optionalPrevious();
+            if (previous == null) return;
+            installedBy = file;
             installed = SavedBackups.optionalInstall(files, slot, state, true);
+        }
+
+        /**
+         * The swap that installed the generation did not land: the slot's backup goes back as it stood (SVS1 REV 6). The outgoing
+         * city may be one this build refuses, a newer build's; left installed, a rename a sync program refused made that city the
+         * slot's only copy twice over and the backup that loaded was gone. A later member's swap installs nothing again.
+         */
+        void refused(Path file) {
+            if (!installed || restored || previous == null || !file.equals(installedBy)) return;
+            restored = true;
+            SavedBackups.optionalInstall(files, slot, previous, true);
+        }
+
+        @OptionalReads.Entry
+        private Journal optionalPrevious() {
+            var result = OptionalReads.read("backup plan", files.getDirectory(), () -> {
+                Path city = files.saveFile(slot);
+                return OptionalReads.frozen(city) ? null : OptionalReads.backup(city, this::stagePrevious).value();
+            });
+            if (!result.available()) OptionalReads.freezeAllBackups();
+            return result.value();
+        }
+
+        /** Copies of the slot's three backups as they stand (an absent one recorded absent), staged as prepare() stages the outgoing city. */
+        private Journal stagePrevious() throws IOException {
+            Path city = files.saveFile(slot);
+            Path root = SavePaths.canonical(files.savesDirectory());
+            Path bundles = SavePaths.within(files.getDirectory(), root.resolve(".backup-bundles"));
+            Files.createDirectories(bundles);
+            Path folder = Files.createDirectory(bundles.resolve(city.getFileName() + "-previous-" + java.util.UUID.randomUUID()));
+            List<Member> members = new ArrayList<>();
+            try {
+                for (Path original : List.of(city, files.mapFile(slot), files.historyFile(slot))) {
+                    String target = original.getFileName() + ".bak";
+                    Path backup = SavePaths.within(files.getDirectory(), root.resolve(target));
+                    if (Files.notExists(backup, LinkOption.NOFOLLOW_LINKS)) { members.add(new Member(target, null, null)); continue; }
+                    String hash = GameFiles.fileHash(backup);
+                    Path copy = folder.resolve(target);
+                    Files.copy(backup, copy);
+                    if (!hash.equals(GameFiles.fileHash(copy))) throw new IOException("The slot's backup changed while it was kept aside.");
+                    try (FileChannel channel = FileChannel.open(copy, StandardOpenOption.WRITE)) { channel.force(true); }
+                    members.add(new Member(target, root.relativize(copy).toString().replace('\\', '/'), hash));
+                }
+                // No backup yet: nothing is kept aside, and cleanup() (which finds a folder by its members) would leave it behind.
+                if (members.stream().allMatch(member -> member.source() == null)) Files.delete(folder);
+                return new Journal(List.copyOf(members));
+            } catch (IOException | RuntimeException failure) {
+                try (var entries = Files.newDirectoryStream(folder)) { for (Path entry : entries) Files.deleteIfExists(entry); }
+                Files.deleteIfExists(folder);
+                throw failure;
+            }
         }
 
         @OptionalReads.Entry
@@ -270,7 +329,10 @@ final class SavedBackups {
                 Path city = files.saveFile(slot);
                 if (OptionalReads.frozen(city)) return true;
                 var absent = OptionalReads.backup(city, () -> OptionalReads.absent(journal(files, slot)));
-                if (Boolean.TRUE.equals(absent.value())) cleanup(files, state);
+                if (Boolean.TRUE.equals(absent.value())) {
+                    cleanup(files, state);
+                    if (previous != null) cleanup(files, previous);
+                }
                 return true;
             });
             if (!result.available()) OptionalReads.freezeAllBackups();
