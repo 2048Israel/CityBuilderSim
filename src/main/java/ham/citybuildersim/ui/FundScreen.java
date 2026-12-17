@@ -2908,9 +2908,7 @@ final class FundScreen {
                 pct2(TreasuryFund.MAX_WITHDRAWAL_STEPS * TreasuryFund.WITHDRAWAL_STEP));
     }
 
-    /** The withdrawal's caveat, under what it would do. */
-    static final String WITHDRAWAL_CAVEAT = "Estimate · prices and order fills may change";
-    /** ...and the sentence behind it, its (i). */
+    /** Limitations of the withdrawal estimate. */
     static final String WITHDRAWAL_CAVEAT_INFO = "Next month's opening value may change with prices, dividends, coupons and lending fees. "
             + "Sales require bids. Any remaining shortfall goes unpaid.";
 
@@ -2970,7 +2968,7 @@ final class FundScreen {
                 v -> pct2(v) + " monthly").compact();
         return Levers.dialCard(new Levers.DialCard(Icons.SAFE, Palette.MONEY, "MONTHLY WITHDRAWAL", withdrawalInfo(),
                         pct2(rate) + " monthly", withdrawalWords(rate), null, ladder, want, withdrawalEffects(g),
-                        WITHDRAWAL_CAVEAT, WITHDRAWAL_CAVEAT_INFO,
+                        null, WITHDRAWAL_CAVEAT_INFO,
                         ui.policyScreen.applyFoot("fundWithdrawal", want <= 0 ? "Stop withdrawals"
                                 : "Withdraw " + pct2(want) + " monthly", () -> g.setFundWithdrawal(want))),
                 ladderWidth, stacked);

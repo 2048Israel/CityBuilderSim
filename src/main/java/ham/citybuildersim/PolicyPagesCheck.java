@@ -1104,9 +1104,10 @@ public class PolicyPagesCheck {
                 lever != null && lever.min() == 0 && lever.max() == TaxPolicy.MAX_INCOME_TAX && lever.readMin().equals(Money.pct2(0))
                         && lever.readMax().equals(Money.pct2(TaxPolicy.MAX_INCOME_TAX)) && lever.readCurrent().equals(Money.pct2(policy.getIncomeTaxRate())));
         words = b.words();
-        check(city + ": ...the page prints its ends, its step and its reading",
-                lever != null && words.stream().anyMatch(w -> w.startsWith(lever.readMin() + " – " + lever.readMax() + "  ·  Step ")
-                        && w.contains(String.format("%.2f", lever.step() * 100))) && words.contains(lever.readCurrent()));
+        check(city + ": ...the reading shows both ends and the step on hover",
+                lever != null && b.rangeTips().stream().anyMatch(w -> w.startsWith(lever.readMin() + " – " + lever.readMax() + "  ·  Step ")
+                        && w.contains(String.format("%.2f", lever.step() * 100))) && words.contains(lever.readCurrent())
+                        && words.stream().noneMatch(w -> w.contains("  ·  Step ") || w.contains("one step is")));
         check(city + ": ...and its three chips (Profit, Sales, Wage at their rates) are on the page",
                 words.contains("Profit " + Money.pct2(policy.getProfitTaxRate())) && words.contains("Sales " + Money.pct2(policy.getSalesTaxRate()))
                         && words.contains("Wage " + Money.pct2(policy.getWageTaxRate())));
@@ -2284,12 +2285,12 @@ public class PolicyPagesCheck {
 
     /** Transfers' six sub-pages by the names today's pages have, each with the heading of its outcome card and of the first card after it: the outcome comes first. */
     static final String[][] SUB_PAGES = {
-            {"Pensions", "THE PENSION COVER", "WHAT WORKERS PAY IN"},
-            {"Out of work", "THE EI COVER", "WHAT WORKERS PAY FOR EI"},
-            {"Food", "WHO GOES WITHOUT", "FOOD ASSISTANCE"},
-            {"Health", "WHO WAS TURNED AWAY AT THE DOOR", "WHO PAYS FOR CARE"},
-            {"Schools", "WHO CAN AFFORD A PLACE", "WHO PAYS FOR SCHOOL"},
-            {"Subsidies", "PROTECTED", "WHAT THE CITY WILL NOT LET FAIL"}};
+            {"Pensions", "PENSION COVERAGE", "PENSION CONTRIBUTION"},
+            {"Out of work", "EI COVERAGE", "EI PREMIUM"},
+            {"Food", "FOOD SHORTAGES", "FOOD ASSISTANCE"},
+            {"Health", "UNAFFORDABLE CARE", "HEALTHCARE FUNDING"},
+            {"Schools", "TUITION AFFORDABILITY", "TUITION SUBSIDY"},
+            {"Subsidies", "PROTECTED", "AUTOMATIC SUBSIDIES"}};
 
     /** The icon each promise's row wears. */
     static final Map<String, String> ROW_ICONS = Map.of(PromisesFlow.HUNGRY, Icons.FOOD, PromisesFlow.SENIORS, Icons.CANE,
@@ -2485,7 +2486,7 @@ public class PolicyPagesCheck {
         TaxPolicy live = policy();
         List<String> words = b.words();
         check(city + ": under the list, PAYROLL DEDUCTIONS: the total (TaxPolicy.payslipShare, " + Money.pct2(live.payslipShare(null)) + ") and the four rates",
-                words.contains("PAYROLL DEDUCTIONS") && words.contains("Base wage tax plus contributions and premiums, before wage band adjustments.")
+                words.contains("PAYROLL DEDUCTIONS") && words.contains("Base rates · Before pay band adjustments")
                         && words.contains(Money.pct2(live.payslipShare(null))) && words.contains(Money.pct2(live.getWageTaxRate()))
                         && words.contains(Money.pct2(live.getContributionRate())) && words.contains(Money.pct2(live.getEiPremiumRate()))
                         && words.contains(Money.pct2(live.getHealthPremiumRate())), words.toString());
@@ -2610,7 +2611,7 @@ public class PolicyPagesCheck {
         List<String> words = b.words();
         check(city + ": the switch says By whom and The money still, drawn one way", words.contains("By whom") && words.contains("The money"));
         check(city + ": the chart key shows what width means and when the costs were measured",
-                words.contains("Wider bands show larger amounts. Pensions use the current rate. Other costs are from last month."), words.toString());
+                words.contains("Width = amount · Current pensions · Other costs last month"), words.toString());
         check(city + ": the head is total() " + Money.money(flow.total()) + ", treasuryShare() " + Money.money(flow.treasuryShare()) + " and raised() " + Money.money(flow.raised()),
                 words.contains(Money.money(flow.total())) && words.contains(Money.money(flow.treasuryShare())) && words.contains(Money.money(flow.raised())), words.toString());
         PolicyBench.FlowView view = b.flow();
@@ -2622,7 +2623,7 @@ public class PolicyPagesCheck {
         for (PromisesFlow.Promise p : flow.promises()) zeroLaw &= (p.amount() > 0) == nodes.contains(p.key());
         check(city + ": a source or promise has a node when it is above $0 and none at $0", zeroLaw, nodes.toString());
         // The zeros: each is on the one line under the flow, none has a node, and the line is one run of words after its lead.
-        int lead = words.indexOf("At $0, so not drawn:");
+        int lead = words.indexOf("Excluded · $0");
         boolean named = true;
         List<String> pills = new ArrayList<>();
         for (PromisesFlow.Zero z : flow.zeros()) {
@@ -2840,10 +2841,10 @@ public class PolicyPagesCheck {
                 b.docked() + " " + b.dockHead() + " " + b.at() + " " + crumbs);
         if (row == null) return;
         check(city + ", " + head + ": ...the list by whom stands under it in the panel with this row marked open and no other (" + row.key() + ")",
-                list.contains("WHO THE CITY LOOKS AFTER") && b.whomDrawn().size() == 6 && b.whomOpen().equals(List.of(row.key())), b.whomOpen() + " of " + b.whomDrawn());
+                list.contains("PROGRAMMES") && b.whomDrawn().size() == 6 && b.whomOpen().equals(List.of(row.key())), b.whomOpen() + " of " + b.whomDrawn());
         boolean line = !row.line().isEmpty();
         check(city + ", " + head + ": ...the dock starts from the outcome: how they are doing, the row's own figure \"" + row.figure() + "\" and words (PolicyBench.whom(), by the same getter)" + (line ? " and line" : ""),
-                dock.size() > 5 && dock.get(0).equals(head) && "×".equals(dock.get(1)) && "HOW THEY ARE DOING".equals(dock.get(2)) && dock.get(3).equals(row.figure()) && dock.get(4).equals(row.says())
+                dock.size() > 5 && dock.get(0).equals(head) && "×".equals(dock.get(1)) && "OUTCOMES".equals(dock.get(2)) && dock.get(3).equals(row.figure()) && dock.get(4).equals(row.says())
                         && (!line || dock.get(5).equals(row.line())), dock.subList(0, Math.min(7, dock.size())).toString());
         check(city + ", " + head + ": ...then the page's own cards (" + sub[1] + ", " + sub[2] + ") in their order, the dock's and not the panel's",
                 dock.indexOf(sub[1]) > 4 && dock.indexOf(sub[2]) > dock.indexOf(sub[1]) && !list.contains(sub[1]) && !list.contains(sub[2]), dock.indexOf(sub[1]) + " " + dock.indexOf(sub[2]));

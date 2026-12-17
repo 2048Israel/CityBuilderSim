@@ -172,8 +172,9 @@ public final class Ladder {
     /** Drawn but not moveable, and dimmed: a dial with nothing under it, such as a kind of school the city has not built. */
     public Ladder greyed(boolean yes) { greyed = yes; return this; }
 
-    /** Monetary controls keep the range, increment, current value and timing in a single key. */
+    /** On money pages the reading carries the range, step, live value and timing in its tooltip. */
     Ladder compact() { compact = true; return this; }
+    boolean isCompact() { return compact; }
 
     /** The whole ladder's width; the slider takes what the buttons and the reading leave. STATEMENT by default. */
     public Ladder wide(double width) { wide = width; return this; }
@@ -323,13 +324,18 @@ public final class Ladder {
             tick.relocate(BUTTON + GAP + Marks.INSET - 1 + (slider - 2 * Marks.INSET) * (reference - min) / (max - min), 0);
             row.getChildren().add(tick);
         }
-        if (inline && details == null) return Kept.column(0, row);
+        if (compact) {
+            Kept.tip(reading, reads.apply(min) + " – " + reads.apply(max) + "  ·  Step " + stepReads.apply(step)
+                    + (off ? "  ·  Current " + (itIs != null ? itIs : reads.apply(current)) : "")
+                    + (apply != null ? "  ·  Immediate" : ""), 150);
+        }
+        if (inline && (compact || details == null)) return Kept.column(0, row);
 
-        Label ends = Kept.label(reads.apply(min) + (compact ? " – " : " to ") + reads.apply(max)
-                + (compact ? "  ·  Step " : "   ·   one step is ") + stepReads.apply(step)
-                + (off ? (compact ? "  ·  Current " : "   ·   it is ") + (itIs != null ? itIs : reads.apply(current)) : "")
-                + (apply == null ? "" : compact ? "  ·  Immediate" : "   ·   set at once"));
-        ends.setStyle(Palette.words(Palette.SIZE_CAPTION,
+        Label ends = compact ? null : Kept.label(reads.apply(min) + " to " + reads.apply(max)
+                + "   ·   one step is " + stepReads.apply(step)
+                + (off ? "   ·   it is " + (itIs != null ? itIs : reads.apply(current)) : "")
+                + (apply != null ? "   ·   set at once" : ""));
+        if (ends != null) ends.setStyle(Palette.words(Palette.SIZE_CAPTION,
                 greyed ? Palette.TEXT_SPENT : off ? Palette.ACCENT : Palette.TEXT_SPENT));
         if (inline) {
             ends.setWrapText(true);
@@ -346,7 +352,7 @@ public final class Ladder {
             lane.setMaxWidth(wide);
             box.getChildren().add(lane);
         }
-        box.getChildren().add(ends);
+        if (ends != null) box.getChildren().add(ends);
         box.setMaxWidth(wide);
         box.setStyle("-fx-padding: 6 0 10 0;");
         Kept.give(box.opacityProperty(), greyed ? .55 : 1);

@@ -380,7 +380,7 @@ public class MoneyPagesCheck {
         check("the policy rate: a step up is staged and moves nothing of the model's", market.getPolicyRate() == was
                 && b.staged("policy") != null && Math.abs(b.staged("policy") - was - MoneyBench.rateStep()) < SAME, b.staged("policy") + " of " + was);
         check("...its reading is the staged value, and the line under it the city's", MoneyBench.pct2(was + MoneyBench.rateStep()).equals(d.reads())
-                && d.ends().contains("it is " + MoneyBench.pct2(was)), d.reads() + " / " + d.ends());
+                && d.ends().contains("Current " + MoneyBench.pct2(was)), d.reads() + " / " + d.ends());
         b.stage(MoneyBench.regimeKey(), (fx.getRegime().ordinal() + 1) % 3);
         Double regime = b.staged(MoneyBench.regimeKey());
         check("...Leave it as it is drops it", b.press(MoneyBench.RATE, "Leave it as it is") && b.staged("policy") == null && market.getPolicyRate() == was);

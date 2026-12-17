@@ -409,9 +409,9 @@ public final class MoneyBench {
             Parent row = s.getParent();
             Button[] b = new Button[2];
             for (Node n : row.getChildrenUnmodifiable()) if (n instanceof Button k) b["+".equals(k.getText()) ? 1 : 0] = k;
-            String[] ends = {""};
-            every(row.getParent(), n -> { if (n instanceof Label l && l.getText() != null && l.getText().contains("one step is")) ends[0] = l.getText(); });
-            return new Dial(s.getMin(), s.getMax(), s.getMajorTickUnit(), s.getValue(), reading.getText(), ends[0], s.isDisabled(), !b[0].isDisabled(), !b[1].isDisabled());
+            javafx.scene.control.Tooltip range = Kept.tipOf(reading);
+            String ends = range == null ? "" : range.getText();
+            return new Dial(s.getMin(), s.getMax(), s.getMajorTickUnit(), s.getValue(), reading.getText(), ends, s.isDisabled(), !b[0].isDisabled(), !b[1].isDisabled());
         });
     }
 

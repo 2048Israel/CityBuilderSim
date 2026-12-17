@@ -2578,7 +2578,7 @@ final class PolicyScreen {
             + "business taxed harder earns less, and that arrives in its own books rather than in this preview.";
 
     /** The caveat's line on a card. */
-    static final String CAVEAT_LINE = "Estimate · Unchanged activity";
+    static final String CAVEAT_LINE = "Struck on this month's books; behaviour is not projected.";
 
     /** The policy an individual dial previews at its thumb's value. The common rate has a separate resting state. */
     TaxPolicy previewFor(String key, double v, double current, double step) {
@@ -3134,7 +3134,7 @@ final class PolicyScreen {
         String status = current <= 0 ? "No duty"
                 : "Founding prices  " + unitPrice(current) + "/L · Expected prices " + Formats.factor(level);
         return dialIn(new DialCard(Icons.ofTax("fuel"), Palette.MONEY, "THE FUEL DUTY", FUEL_INFO, null, status, null, ladder,
-                staged(FUEL_DUTY, current), effects, CAVEAT_LINE, FUEL_CAVEAT + " " + CAVEAT, null));
+                staged(FUEL_DUTY, current), effects, null, FUEL_CAVEAT + " " + CAVEAT, null));
     }
 
     /** The fuel duty's founding cap divided into the same steps for both the dial and its preview. */
@@ -3207,7 +3207,7 @@ final class PolicyScreen {
                   : times(current) + " per tonne · " + (current < TaxPolicy.DEFAULT_PORT_DUES
                         ? "Partial cost recovery" : "Above cost");
         return dialIn(new DialCard(Icons.ofTax("port"), Palette.MONEY, "THE PORT DUES", portDuesInfo(), null, status, null, ladder,
-                staged(PORT_DUES, current), effects, CAVEAT_LINE, PORT_DUES_CAVEAT + " " + CAVEAT, null));
+                staged(PORT_DUES, current), effects, null, PORT_DUES_CAVEAT + " " + CAVEAT, null));
     }
 
     /** The port dues' effects at any value of its thumb (pure: the probe reads them): the dues a month, the handling a tonne of each kind with a berth, THE BUDGET. */
@@ -6669,7 +6669,7 @@ final class PolicyScreen {
     /** BY WHOM: the six rows, worst first, each a door to its sub-page. */
     VBox promisesWhom() {
         VBox box = Kept.column(Palette.GAP);
-        box.getChildren().add(Kept.scope("head", () -> sectionHead("WHO THE CITY LOOKS AFTER", null, quiet("worst first · a row opens its page"))));
+        box.getChildren().add(Kept.scope("head", () -> sectionHead("PROGRAMMES", null, null)));
         // The row whose page is docked beside the panel is marked open (slice 18); it is a scope of its own, since its style is not the others'.
         String docked = dockedPage();
         for (Whom w : whom()) {
@@ -6699,7 +6699,7 @@ final class PolicyScreen {
         String tone = whomTone(w.level());
         HBox top = Kept.row(10, Kept.scope("icon", () -> iconSquare(w.icon(), tone, 34, 18)), howTheyAre(w));
         top.setAlignment(Pos.TOP_LEFT);
-        VBox c = cardBody(Kept.scope("outcome head", () -> sectionHead("HOW THEY ARE DOING", null)), top);
+        VBox c = cardBody(Kept.scope("outcome head", () -> sectionHead("OUTCOMES", null)), top);
         c.setStyle(cardStyle(w.level() == 0 ? Palette.EDGE : tone));
         return c;
     }
@@ -6749,7 +6749,7 @@ final class PolicyScreen {
         }
         VBox card = card(cardHead(Icons.ofTax("wage"), Palette.MONEY, "PAYROLL DEDUCTIONS", PAYSLIP_INFO,
                 figure(pct2(total), Palette.SIZE_LEAD, Palette.TEXT_HEAD)),
-                muted("Base wage tax plus contributions and premiums, before wage band adjustments."));
+                muted("Base rates · Before pay band adjustments"));
         if (!parts.isEmpty()) card.getChildren().add(Kept.scope("bar", () -> segmentBar(parts, 0, List.of(), 0, 12)));
         for (int i = 0; i < names.length; i++) {
             final int at = i;
@@ -6778,13 +6778,13 @@ final class PolicyScreen {
         VBox box = Kept.column(Palette.GAP);
         PromisesFlow.Source treasury = flow.source(PromisesFlow.TREASURY);
         box.getChildren().add(Kept.scope("head", () -> statRow(
-                Kept.scope("total", () -> stat("MONTHLY TRANSFERS", money(flow.total()), Palette.TEXT_HEAD, "Gross costs of six programmes")),
-                Kept.scope("treasury", () -> stat("OUT OF THE TREASURY", money(flow.treasuryShare()), Palette.TEXT_HEAD, treasury == null ? "" : treasury.words())),
-                Kept.scope("raised", () -> stat("RAISED FOR THEM", money(flow.raised()), Palette.TEXT_HEAD, "Health fees, tuition, contributions and premiums")))));
+                Kept.scope("total", () -> stat("MONTHLY TRANSFERS", money(flow.total()), Palette.TEXT_HEAD, "6 programmes · Gross")),
+                Kept.scope("treasury", () -> stat("TREASURY", money(flow.treasuryShare()), Palette.TEXT_HEAD, treasury == null ? "" : treasury.words())),
+                Kept.scope("raised", () -> stat("EARMARKED REVENUE", money(flow.raised()), Palette.TEXT_HEAD, "Fees, tuition, contributions, premiums")))));
         Sankey sankey = flow.sankey();
         VBox card = card();
         if (sankey.empty()) {
-            card.getChildren().add(Kept.scope("empty", () -> muted("The six programmes have no costs to show.")));
+            card.getChildren().add(Kept.scope("empty", () -> muted("No programme costs")));
         } else {
             card.getChildren().add(Kept.scope("sankey", () -> SankeyPane.of(sankey, narrow ? SankeyPane.PANEL : SankeyPane.WIDE, 340, this::promiseDoor)));
         }
@@ -6792,7 +6792,7 @@ final class PolicyScreen {
             card.getChildren().add(Kept.scope("zeros", () -> {
                 FlowPane line = Kept.flow(8, 6);
                 line.setAlignment(Pos.CENTER_LEFT);
-                line.getChildren().add(Kept.scope("lead", () -> words("At " + money(0) + ", so not drawn:", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
+                line.getChildren().add(Kept.scope("lead", () -> words("Excluded · " + money(0), Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
                 for (PromisesFlow.Zero z : flow.zeros()) {
                     line.getChildren().add(Kept.scope("zero:" + z.key(), () -> doorPill(z.label() + " · " + z.words(), zeroIcon(z.key()), Palette.MONEY,
                             () -> promiseDoor(z.door()))));
@@ -6805,7 +6805,7 @@ final class PolicyScreen {
             box.getChildren().add(Kept.scope("past", () -> words("Excess revenue " + money(flow.pastCost())
                     + " · Contributions, premiums, fees and tuition above programme costs go to the treasury. The chart excludes this revenue.", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
         }
-        box.getChildren().add(Kept.scope("foot", () -> noteLine("Wider bands show larger amounts. Pensions use the current rate. Other costs are from last month.", MONEY_FLOW_INFO
+        box.getChildren().add(Kept.scope("foot", () -> noteLine("Width = amount · Current pensions · Other costs last month", MONEY_FLOW_INFO
                 + (flow.tuitionWaived() > 0 ? " Tuition waived " + money(flow.tuitionWaived()) + " · The chart excludes this loss of revenue." : ""),
                 narrow ? 470 : 1100)));
         return box;
@@ -6907,12 +6907,12 @@ final class PolicyScreen {
         double collected = em.getContributions(), paid = em.getPensionsPaid();
 
         // Kept (KP6): every card is a scope of its own; the pensioner household's is keyed by which card it is, since there may be none.
-        VBox cover = Kept.scope("cover", () -> card(cardHead(Icons.CANE, Palette.MONEY, "THE PENSION COVER", COVER_INFO, null),
+        VBox cover = Kept.scope("cover", () -> card(cardHead(Icons.CANE, Palette.MONEY, "PENSION COVERAGE", COVER_INFO, null),
                 figure(paid > 0 ? "covered " + pct0(em.getPensionCoverage()) : "no pension paid", Palette.SIZE_LEAD, Palette.TEXT_HEAD),
-                bulletBar(collected, paid, Palette.MONEY, 0, "contributions " + money(collected) + " against pensions paid "
-                        + money(paid) + " (the tick)"),
-                cardLine("From general revenue, a month", money(em.getPensionShortfall()), null),
-                cardLine(people(em.getSeniors()) + " seniors, each", moneyFull(policy.pensionPerSenior()) + " a month", null)));
+                bulletBar(collected, paid, Palette.MONEY, 0, "Contributions " + money(collected) + " · Pensions "
+                        + money(paid) + " (tick)"),
+                cardLine("General revenue/month", money(em.getPensionShortfall()), null),
+                cardLine(people(em.getSeniors()) + " seniors · Each", moneyFull(policy.pensionPerSenior()) + " a month", null)));
 
         int retired = HouseholdAccounts.RETIRED;
         VBox household;
@@ -6928,20 +6928,20 @@ final class PolicyScreen {
             double left = bal.getAfterFixed(retired), basket = bal.getSubsistence(retired);
             Month m = pensionerMonth();
             List<Step> steps = List.of(
-                    Step.total("has to spend", has, Palette.MONEY),
-                    Step.of("rent and bills", -fixed, Palette.RAMP_REST),
-                    Step.total("left for the shop", left, Palette.MONEY_DARK));
-            household = Kept.scope("household", () -> card(cardHead(Icons.HOMES, Palette.MONEY, "A PENSIONER HOUSEHOLD",
+                    Step.total("Income", has, Palette.MONEY),
+                    Step.of("Rent and bills", -fixed, Palette.RAMP_REST),
+                    Step.total("After bills", left, Palette.MONEY_DARK));
+            household = Kept.scope("household", () -> card(cardHead(Icons.HOMES, Palette.MONEY, "RETIRED HOUSEHOLD",
                             "One household of the retired row, from its own ledger: what it had to spend this month, what "
                             + "its rent, fees and interest took, and what was left for the shop - against a basket for "
                             + "everybody in it. " + m.says(), chip(m.word(), m.tone())),
                     waterfall(steps, Money::moneyFull, 0, 120),
-                    bulletBar(left, basket, Palette.MONEY_DARK, 0, "left " + moneyFull(left) + " against a basket costing "
-                            + moneyFull(basket) + " (the tick)"),
+                    bulletBar(left, basket, Palette.MONEY_DARK, 0, "After bills " + moneyFull(left) + " · Basket "
+                            + moneyFull(basket) + " (tick)"),
                     words(m.says(), Palette.SIZE_LABEL + 1, m.tone())));
         } else {
-            household = Kept.scope("noHousehold", () -> card(cardHead(Icons.HOMES, Palette.MONEY, "A PENSIONER HOUSEHOLD", null, null),
-                    muted("No pensioner household in the city this month.")));
+            household = Kept.scope("noHousehold", () -> card(cardHead(Icons.HOMES, Palette.MONEY, "RETIRED HOUSEHOLD", null, null),
+                    muted("No retired households")));
         }
         page.getChildren().add(side(cover, household));
         page.getChildren().add(side(Kept.scope("contribution", () -> contributionCard(em, policy)),
@@ -6954,20 +6954,20 @@ final class PolicyScreen {
      * them against a payroll of $0 and said nothing of it.
      */
     String payrollBasis(EconomyManager em, String payroll) {
-        return em.getWageBill() > 0 ? "Against " + payroll + " payroll." : NO_PAYROLL;
+        return em.getWageBill() > 0 ? "Payroll · " + payroll : NO_PAYROLL;
     }
 
     /** payrollBasis() with no wage paid. */
-    static final String NO_PAYROLL = "No wage is paid here yet, so there is no payroll to count these on.";
+    static final String NO_PAYROLL = "No payroll";
 
     /** What the seniors' figures stand against (EIF1): those who live here, and with none that there are none. */
     static String seniorsBasis(EconomyManager em) {
-        return em.getSeniors() > 0 ? "Against today's number of seniors." : "No senior lives here yet, so there is no pension to pay.";
+        return em.getSeniors() > 0 ? "Current seniors" : "No seniors · No pensions";
     }
 
     /** What EI's figures stand against (EIF1): the claimants as they stand, and with none that there are none. */
     static String claimantsBasis(Unemployment u) {
-        return u.onEi() > 0 ? "Against today's claimants." : "Nobody is on EI, so there is nothing to pay.";
+        return u.onEi() > 0 ? "Current claimants" : "No EI recipients";
     }
 
     /** The insured maximum (EIF1): the month's own, and before the first month has struck one what today's unskilled wage makes it. */
@@ -6981,10 +6981,10 @@ final class PolicyScreen {
         Ladder ladder = ownLadder("contrib", contribution, Ladder.dimensionless(0, TaxPolicy.MAX_CONTRIBUTION, .0025), Money::pct2).compact();
         double want = staged("contrib", contribution);
         DoubleFunction<List<Effect>> effects = contributionEffects(policy);
-        return dialCard(new DialCard(Icons.STAFF, Palette.MONEY, "WHAT WORKERS PAY IN",
+        return dialCard(new DialCard(Icons.STAFF, Palette.MONEY, "PENSION CONTRIBUTION",
                 "Off every wage in the city, before the worker sees it - the pension contribution, charged on the same "
                 + "payroll as the wage tax and the two premiums.", pct2(contribution) + " of every wage",
-                "Off every wage in the city, before the worker sees it.", null, ladder, want, effects,
+                null, null, ladder, want, effects,
                 payrollBasis(em, "last month's"), (em.getWageBill() > 0 ? "Against last month's payroll, which is the base it is charged on. " : NO_PAYROLL + " ") + CAVEAT,
                 applyFoot("contrib", "Set contributions to " + pct2(want), () -> policy.setContributionRate(want))), dialPx(380), true);
     }
@@ -6999,13 +6999,13 @@ final class PolicyScreen {
         return v -> {
             TaxPolicy after = with("contrib", v);
             return List.of(
-                    Effect.of("Collected a month", em.contributionsAt(contribution), em.contributionsAt(v), PolicyScreen::amount)
+                    Effect.of("Monthly contributions", em.contributionsAt(contribution), em.contributionsAt(v), PolicyScreen::amount)
                             .delta(PolicyScreen::moneyMove),
                     Effect.of("Covered", drawn ? PolicyPreview.pensionCoverageUnder(ui.game, policy) : 0,
                             drawn ? PolicyPreview.pensionCoverageUnder(ui.game, after) : 0, drawn ? PolicyScreen::pct0 : x -> "no pension paid").scale(1),
-                    Effect.of("Out of the treasury, a month", PolicyPreview.pensionGapUnder(ui.game, policy),
+                    Effect.of("Treasury/month", PolicyPreview.pensionGapUnder(ui.game, policy),
                             PolicyPreview.pensionGapUnder(ui.game, after), PolicyScreen::amount).delta(PolicyScreen::moneyMove),
-                    Effect.of("A payslip loses, at the wage rate", policy.payslipShare(null), after.payslipShare(null), Money::pct2)
+                    Effect.of("Payroll deductions at base rate", policy.payslipShare(null), after.payslipShare(null), Money::pct2)
                             .delta(Money::points));
         };
     }
@@ -7018,7 +7018,7 @@ final class PolicyScreen {
         DoubleFunction<List<Effect>> effects = pensionEffects(policy);
         // The wage base is struck at the expected price level since 0.7.42 (the UI spec's B10, D13): it keeps up
         // with what people expect prices to do; wages pull ahead of it. Its founding figure behind the (i).
-        return dialCard(new DialCard(Icons.CANE, Palette.MONEY, "WHAT SENIORS RECEIVE",
+        return dialCard(new DialCard(Icons.CANE, Palette.MONEY, "PENSION BENEFIT",
                 "Of the founding unskilled wage, paid flat to every senior in the city: " + pct0(replacement) + " of "
                 + unitPrice(policy.pensionPerSeniorAt(1)) + " a month in today's money - founding "
                 + unitPrice(policy.foundingPensionWage()) + String.format(" × %.3f", policy.getExpectedLevel())
@@ -7026,7 +7026,7 @@ final class PolicyScreen {
                 + " the labour market, so wages pull ahead of it as the city grows richer - a design question the"
                 + " model has filed and not yet answered.",
                 pct0(replacement) + " of the founding unskilled wage",
-                "Of the founding unskilled wage, paid flat to every senior in the city.", null, ladder, want, effects,
+                null, null, ladder, want, effects,
                 seniorsBasis(em), seniorsBasis(em) + " " + CAVEAT,
                 applyFoot("pension", "Set the pension to " + pct0(want), () -> policy.setPensionReplacement(want))), dialPx(380), true);
     }
@@ -7038,14 +7038,14 @@ final class PolicyScreen {
         return v -> {
             TaxPolicy after = with("pension", v);
             List<Effect> out = new ArrayList<>();
-            out.add(Effect.of("Each senior gets, a month", policy.pensionPerSenior(), after.pensionPerSenior(), Money::moneyFull)
+            out.add(Effect.of("Per senior/month", policy.pensionPerSenior(), after.pensionPerSenior(), Money::moneyFull)
                     .delta(PolicyScreen::moneyMoveFull));
             out.add(Effect.of("Paid altogether", em.getPensionsPaid(), em.pensionsPaidUnder(after), PolicyScreen::amount)
                     .delta(PolicyScreen::moneyMove));
-            out.add(Effect.of("Out of the treasury, a month", PolicyPreview.pensionGapUnder(ui.game, policy),
+            out.add(Effect.of("Treasury/month", PolicyPreview.pensionGapUnder(ui.game, policy),
                     PolicyPreview.pensionGapUnder(ui.game, after), PolicyScreen::amount).delta(PolicyScreen::moneyMove));
             if (ui.game.getHouseholds().getRowHouseholds(HouseholdAccounts.RETIRED) >= .5) {
-                out.add(Effect.of("A pensioner household has", bal.getDisposable(HouseholdAccounts.RETIRED),
+                out.add(Effect.of("Retired household income", bal.getDisposable(HouseholdAccounts.RETIRED),
                         PolicyPreview.pensionerHasUnder(ui.game, after), Money::moneyFull).delta(PolicyScreen::moneyMoveFull)
                         .info("What one household of the retired row would have to spend, its income being the pension: "
                                 + "the pension bill moved and split across its households by the month's own rule. What it "
@@ -7091,15 +7091,15 @@ final class PolicyScreen {
         double collected = em.getEiPremiums(), paid = em.getEiBenefits();
         double students = families.getSeekers(FamilyModel.Seeker.STUDENT);
 
-        VBox cover = Kept.scope("cover", () -> card(cardHead(Icons.STAFF, Palette.MONEY, "THE EI COVER", EI_INFO, null),
+        VBox cover = Kept.scope("cover", () -> card(cardHead(Icons.STAFF, Palette.MONEY, "EI COVERAGE", EI_INFO, null),
                 figure(paid > 0 ? "premiums cover " + pct0(em.getEiCoverage()) : "nobody drew EI", Palette.SIZE_LEAD, Palette.TEXT_HEAD),
-                bulletBar(collected, paid, Palette.MONEY, 0, "last month's books: premiums " + money(collected) + " against EI paid "
-                        + money(paid) + " (the tick)"),
-                cardLine(people(u.onEi()) + " on EI", "12 months a claim", null),
-                cardLine(u.getInsuredCap() > 0 ? "Insured to" : "Insured to, at today's unskilled wage", moneyFull(insuredMaximum(u)) + " a month", null),
-                cardLine("EI past its premiums, last month", money(p.eiPastPremiums()), null),
+                bulletBar(collected, paid, Palette.MONEY, 0, "last month's books: premiums " + money(collected) + " · EI paid "
+                        + money(paid) + " (tick)"),
+                cardLine(people(u.onEi()) + " on EI", "12 months/claim", null),
+                cardLine(u.getInsuredCap() > 0 ? "Insured to" : "Insurable wage ceiling · Unskilled basis", moneyFull(insuredMaximum(u)) + " a month", null),
+                cardLine("EI shortfall last month", money(p.eiPastPremiums()), null),
                 cardLine("Grants to " + people(students) + " students", money(p.grants()), null),
-                doorPill("A student is granted " + grantWords(policy.getGrantBasis(), policy.getGrantAmount(),
+                doorPill("Student grant  " + grantWords(policy.getGrantBasis(), policy.getGrantAmount(),
                         ui.game.getExpectations().getExpectedLevel()) + " · Schools",
                         Icons.EDUCATION, Palette.MONEY, () -> open(PROMISES, "Schools"))));
         page.getChildren().add(cover);
@@ -7112,7 +7112,7 @@ final class PolicyScreen {
     /* =====================================================================
        PROMISES - food (0.7.45; the UI spec's 2.3 and D6)
 
-       WHO GOES WITHOUT leads, because the dial below it reaches only one of
+       FOOD SHORTAGES leads, because the dial below it reaches only one of
        the two hungers: a voucher is money, and money feeds a household the
        price shut out; it cannot put a basket on a shelf the shops could not
        fill. In the 2,400-month research city 0.04 of its 26.8 points of
@@ -7124,27 +7124,35 @@ final class PolicyScreen {
     void foodPage(VBox page) {
         TaxPolicy policy = policy();
         Runnable shops = () -> ui.sectorScreen.openSectorBooks(ui.game.getSectors().retail(), "Operations");
-        page.getChildren().add(Kept.scope("without", () -> ui.narrowNow() ? whoGoesWithoutIn(shops) : Pieces.whoGoesWithout(ui.game, shops)));
+        page.getChildren().add(Kept.scope("without", () -> whoGoesWithoutIn(shops)));
         page.getChildren().add(Kept.scope("assistance", () -> foodAssistanceCard(policy)));
         page.getChildren().add(Kept.scope("who", this::whoWouldGetIt));
     }
 
-    /** WHO GOES WITHOUT in the panel (UX23): Pieces.whoGoesWithout's card with its figure wrapped, since "under 0.01% of the people measured ate less than a basket" is wider than the panel. */
+    /** The same food breakdown in both layouts, wrapping in the dock. */
     VBox whoGoesWithoutIn(Runnable shops) {
-        Hunger h = hunger(ui.game);
+        HouseholdBalance hb = ui.game.getHouseholdBalance();
+        Hunger h = hunger(hb);
+        String rest = CityNeeds.unmeasured(hb);
+        String price = "Unaffordable  " + smallShare(h.pricedOut());
+        String shortage = "Supply shortage  " + smallShare(h.shortOfStock());
         List<Segment> halves = List.of(
-                new Segment(h.pricedOut(), Palette.PEOPLE, false, null, null, h.pricedOutWords(), null),
-                new Segment(h.shortOfStock(), Palette.PEOPLE_LIGHT, false, null, null, h.shortWords(), null));
+                new Segment(h.pricedOut(), Palette.PEOPLE, false, null, null, price, null),
+                new Segment(h.shortOfStock(), Palette.PEOPLE_LIGHT, false, null, null, shortage, null));
         FlowPane key = flowOf(14, 4,
-                keySwatch(Palette.PEOPLE, h.pricedOutWords(), false, Palette.SIZE_LABEL),
-                keySwatch(Palette.PEOPLE_LIGHT, h.shortWords(), false, Palette.SIZE_LABEL));
-        Label figure = figure(h.figure(), Palette.SIZE_LEAD, Palette.TEXT_HEAD);
+                keySwatch(Palette.PEOPLE, price, false, Palette.SIZE_LABEL),
+                keySwatch(Palette.PEOPLE_LIGHT, shortage, false, Palette.SIZE_LABEL));
+        Label figure = figure(hb.isHungerMeasured()
+                ? smallShare(h.rate()) + " of residents measured lacked food" : "No purchases measured", Palette.SIZE_LEAD, Palette.TEXT_HEAD);
         figure.setWrapText(true);
         figure.setMinWidth(0);
-        VBox c = card(cardHead(Icons.FOOD, Palette.PEOPLE, "WHO GOES WITHOUT", h.info(), null), figure,
-                segmentBar(halves, 1, List.of(), 0, 12), key, words(h.sentence(), Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
+        VBox c = card(cardHead(Icons.FOOD, Palette.PEOPLE, "FOOD SHORTAGES", h.info(), null), figure,
+                segmentBar(halves, 1, List.of(), 0, 12), key);
+        if (!rest.isEmpty()) c.getChildren().add(Kept.scope("unmeasured", () -> muted(rest)));
+        if (h.shortOfStock() > 0) c.getChildren().add(Kept.scope("shortage",
+                () -> words("Vouchers cannot cover a supply shortage.", Palette.SIZE_BODY, Palette.WARN)));
         if (h.shortLarger() && shops != null) {
-            c.getChildren().add(Kept.scope("shops", () -> doorPill("The shops · Sectors › Retail", Icons.SHOPS, Palette.BUSINESS, shops)));
+            c.getChildren().add(Kept.scope("shops", () -> doorPill("Sectors › Retail", Icons.SHOPS, Palette.BUSINESS, shops)));
         }
         return c;
     }
@@ -7169,9 +7177,9 @@ final class PolicyScreen {
     /** The dial card's status (pure: the probe reads it): who a voucher would go to at the last sale's price. */
     String foodStatus(double share) {
         double households = PolicyPreview.foodAssistanceHouseholds(ui.game);
-        if (!(households > 0)) return "Nobody's baskets take more than half of what they have after their bills: a voucher would go to nobody.";
-        return Money.people(households) + (share > 0 ? " households hold a voucher" : " households would hold a voucher")
-                + ": their baskets take more than half of what they have after their bills.";
+        if (!(households > 0)) return "No eligible households · Food costs ≤ 50% of income after bills";
+        return Money.people(households) + (share > 0 ? " households with vouchers" : " households would hold a voucher")
+                + " · Food costs > 50% after bills";
     }
 
     /**
@@ -7189,12 +7197,10 @@ final class PolicyScreen {
         DoubleFunction<List<Effect>> effects = foodEffects(policy);
         String status = foodStatus(share);
         return dialCard(new DialCard(Icons.FOOD, Palette.MONEY, "FOOD ASSISTANCE",
-                status + " The treasury pays this share of their baskets at the shelf price, on the baskets they get, "
-                + "in the month of the sale; the means test reads what a household has after its fixed bills and its "
-                + "investment income over the year.",
-                pct0(share) + " of an eligible household's baskets", status, null, ladder, want, effects,
-                "Against the last sale: a voucher bids, so who gets the baskets moves too.",
-                "Against the last sale: a voucher bids, so who gets the baskets moves too. " + CAVEAT,
+                "Vouchers cover this share of eligible purchases. Eligibility depends on income after fixed bills and annual investment income.",
+                pct0(share) + " of eligible purchases", status, null, ladder, want, effects,
+                null,
+                "Estimates use the last sale. Vouchers can change who gets food. " + CAVEAT,
                 applyFoot("foodAssistance", "Set food assistance to " + pct0(want), () -> policy.setFoodAssistance(want))), dialPx(380), true);
     }
 
@@ -7202,11 +7208,11 @@ final class PolicyScreen {
     DoubleFunction<List<Effect>> foodEffects(TaxPolicy policy) {
         double share = policy.getFoodAssistance();
         return v -> List.of(
-                Effect.of("Paid a month, at the last sale", PolicyPreview.foodAssistanceAt(ui.game, share),
+                Effect.of("Last sale", PolicyPreview.foodAssistanceAt(ui.game, share),
                         PolicyPreview.foodAssistanceAt(ui.game, v), PolicyScreen::amount).delta(PolicyScreen::moneyMove),
-                Effect.of("Households with a voucher", PolicyPreview.foodAssistanceHouseholdsAt(ui.game, share),
+                Effect.of("Voucher households", PolicyPreview.foodAssistanceHouseholdsAt(ui.game, share),
                         PolicyPreview.foodAssistanceHouseholdsAt(ui.game, v), Money::people),
-                Effect.of("Baskets it pays for", PolicyPreview.foodAssistanceBasketsAt(ui.game, share),
+                Effect.of("Baskets covered", PolicyPreview.foodAssistanceBasketsAt(ui.game, share),
                         PolicyPreview.foodAssistanceBasketsAt(ui.game, v), Money::people),
                 budgetEffect(with("foodAssistance", v), stagedShare()));
     }
@@ -7240,21 +7246,21 @@ final class PolicyScreen {
      * "got .00 of a basket", the orphans' alarm "fed .00 of a basket".
      */
     static String basketShare(double share) {
-        if (share >= .995) return "got every basket";
-        if (!(share > 0)) return "got no basket";
-        if (share < .005) return "got almost no basket";
+        if (share >= .995) return "Full allocation";
+        if (!(share > 0)) return "No food";
+        if (share < .005) return "Almost no food";
         return "got " + String.format("%.2f", share) + " of a basket";
     }
 
     /** WHO WOULD GET IT (the UI spec's 2.3 item 3): a row a household kind, its baskets got per basket needed, who a voucher reaches. */
     VBox whoWouldGetIt() {
         List<AidRow> rows = aidRows();
-        VBox c = card(cardHead(Icons.POPULATION, Palette.PEOPLE, "WHO WOULD GET IT",
+        VBox c = card(cardHead(Icons.POPULATION, Palette.PEOPLE, "ELIGIBILITY",
                 "Each kind of household a voucher would reach at the last sale's price: how much of what it needs it got"
                 + " at that sale - the bar, a basket a head the whole of it - how many of them its means test lets in,"
                 + " and how many were paid one. Before the dial is on, nobody was paid.", null));
         if (rows.isEmpty()) {
-            c.getChildren().add(Kept.scope("nobody", () -> muted("Nobody: every household's baskets take less than half of what it has after its bills.")));
+            c.getChildren().add(Kept.scope("nobody", () -> muted("No households above the 50% threshold")));
             return c;
         }
         List<RankRow> ranked = new ArrayList<>();
@@ -7272,9 +7278,9 @@ final class PolicyScreen {
         Ladder ladder = ownLadder("eiPremium", premium, Ladder.dimensionless(0, TaxPolicy.MAX_EI_PREMIUM, .0005), Money::pct2).compact();
         double want = staged("eiPremium", premium);
         DoubleFunction<List<Effect>> effects = eiPremiumEffects(policy);
-        return dialCard(new DialCard(Icons.COIN, Palette.MONEY, "WHAT WORKERS PAY FOR EI",
+        return dialCard(new DialCard(Icons.COIN, Palette.MONEY, "EI PREMIUM",
                 "Off every wage in the city, beside the pension contribution.", pct2(premium) + " of every wage",
-                "Off every wage in the city, beside the pension contribution.", null, ladder, want, effects,
+                null, null, ladder, want, effects,
                 payrollBasis(em, "last month's"), payrollBasis(em, "last month's") + " " + CAVEAT,
                 applyFoot("eiPremium", "Set the EI premium to " + pct2(want), () -> policy.setEiPremiumRate(want))), dialPx(380), true);
     }
@@ -7284,8 +7290,8 @@ final class PolicyScreen {
         EconomyManager em = ui.game.getEconomyManager();
         double premium = policy.getEiPremiumRate(), benefit = policy.getEiBenefitRate();
         return v -> List.of(
-                Effect.of("Raised a month", em.premiumAt(premium), em.premiumAt(v), PolicyScreen::amount).delta(PolicyScreen::moneyMove),
-                Effect.of("EI and the grants, less the premiums", PolicyPreview.eiTreasuryAt(ui.game, premium, benefit),
+                Effect.of("Monthly revenue", em.premiumAt(premium), em.premiumAt(v), PolicyScreen::amount).delta(PolicyScreen::moneyMove),
+                Effect.of("EI + grants − premiums", PolicyPreview.eiTreasuryAt(ui.game, premium, benefit),
                         PolicyPreview.eiTreasuryAt(ui.game, v, benefit), PolicyScreen::cost).delta(PolicyScreen::moneyMove));
     }
 
@@ -7295,13 +7301,13 @@ final class PolicyScreen {
         Ladder ladder = ownLadder("eiBenefit", benefit, Ladder.dimensionless(0, TaxPolicy.MAX_EI_BENEFIT, .01), PolicyScreen::pct0).compact();
         double want = staged("eiBenefit", benefit);
         DoubleFunction<List<Effect>> effects = eiBenefitEffects(policy);
-        String status = "Of the wage a claimant lost, up to the insured maximum of " + moneyFull(insuredMaximum(u)) + " a month"
-                + (u.getInsuredCap() > 0 ? "." : " at today's unskilled wage.");
+        String status = "Insurable wage ceiling  " + moneyFull(insuredMaximum(u)) + " a month"
+                + (u.getInsuredCap() > 0 ? "" : " · Current unskilled wage");
         String now = eiNow(u, benefit);
-        return dialCard(new DialCard(Icons.STAFF, Palette.MONEY, "WHAT EI REPLACES",
+        return dialCard(new DialCard(Icons.STAFF, Palette.MONEY, "EI BENEFIT",
                 status + " The bill is struck on the claimants as they stand - every cohort's insured wage, capped, at the "
                 + "rate - which is what the treasury pays at the top of next month.",
-                pct0(benefit) + " of the wage they lost, for twelve months", status, null, ladder, want, effects,
+                pct0(benefit) + " of lost wages · 12 months", status, null, ladder, want, effects,
                 now, now + " " + EI_NOW_INFO + " " + CAVEAT,
                 applyFoot("eiBenefit", "Set EI to " + pct0(want), () -> policy.setEiBenefitRate(want))), dialPx(380), true);
     }
@@ -7320,10 +7326,10 @@ final class PolicyScreen {
         Unemployment u = ui.game.getUnemployment();
         double premium = policy.getEiPremiumRate(), benefit = policy.getEiBenefitRate();
         return v -> List.of(
-                Effect.of("Paid a month, on the pool", u.benefitsAt(benefit), u.benefitsAt(v), PolicyScreen::amount).delta(PolicyScreen::moneyMove),
-                Effect.of("A claimant's cheque, on average", u.benefitPerClaimantAt(benefit), u.benefitPerClaimantAt(v), Money::moneyFull)
+                Effect.of("Monthly benefits", u.benefitsAt(benefit), u.benefitsAt(v), PolicyScreen::amount).delta(PolicyScreen::moneyMove),
+                Effect.of("Average benefit", u.benefitPerClaimantAt(benefit), u.benefitPerClaimantAt(v), Money::moneyFull)
                         .delta(PolicyScreen::moneyMoveFull),
-                Effect.of("EI and the grants, less the premiums", PolicyPreview.eiTreasuryAt(ui.game, premium, benefit),
+                Effect.of("EI + grants − premiums", PolicyPreview.eiTreasuryAt(ui.game, premium, benefit),
                         PolicyPreview.eiTreasuryAt(ui.game, premium, v), PolicyScreen::cost).delta(PolicyScreen::moneyMove));
     }
 
@@ -7382,10 +7388,9 @@ final class PolicyScreen {
     String coverWords() {
         Healthcare care = ui.game.getHealthcare();
         double gross = care.getGrossCost(), raised = ui.game.getEconomyManager().getHealthPremiums();
-        if (gross <= 0) return "The service cost nothing this month: there are no staff or buildings to pay, and what the fees "
-                + "and funerals bring in is the treasury's.";
-        return String.format("Fees cover %.0f%% of the cost%s.", care.getCostRecovery() * 100,
-                raised > 0 ? String.format(" and the premium another %.0f%%", raised / gross * 100) : "");
+        if (gross <= 0) return "No operating costs · Fees go to the treasury";
+        return String.format("Fees %.0f%% of cost%s", care.getCostRecovery() * 100,
+                raised > 0 ? String.format(" · Premium %.0f%%", raised / gross * 100) : "");
     }
 
     void healthPage(VBox page) {
@@ -7408,7 +7413,7 @@ final class PolicyScreen {
         FlowPane key = Kept.flow(16, 4);
         for (Slice s : parts) key.getChildren().add(Kept.scope("slice:" + s.name(), () -> keySwatch(s.colour(), s.name() + " " + money(s.amount()))));
         // The outcome first (UX23): who was turned away, then who pays for care.
-        page.getChildren().add(sectionHead("WHO WAS TURNED AWAY AT THE DOOR", turnedAwayInfo(), quiet(
+        page.getChildren().add(sectionHead("UNAFFORDABLE CARE", turnedAwayInfo(), quiet(
                 care.getPricedOutTotal() > 0 ? people(care.getPricedOutTotal()) + " priced out of care this month"
                         : "nobody priced out this month")));
         List<Node> cells = new ArrayList<>();
@@ -7416,15 +7421,15 @@ final class PolicyScreen {
             double out = care.getPricedOut(kind);
             cells.add(Kept.scope("turned:" + kind.name(), () -> card(words(kind.getLabel(), Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL),
                     figure(people(out), Palette.SIZE_LEAD, out > 0 ? Palette.BAD : Palette.TEXT_HEAD),
-                    muted(out > 0 ? String.format("priced out - coverage cut to %.0f%% of what the beds could do",
+                    muted(out > 0 ? String.format("priced out · %.0f%% of capacity accessible",
                             care.getAffordability(kind) * 100) : "nobody priced out"))));
         }
         page.getChildren().add(side(cells.toArray(new Node[0])));
-        page.getChildren().add(Kept.scope("pays", () -> card(cardHead(Icons.HEALTH, Palette.MONEY, "WHO PAYS FOR CARE", whole, cornerChip),
+        page.getChildren().add(Kept.scope("pays", () -> card(cardHead(Icons.HEALTH, Palette.MONEY, "HEALTHCARE FUNDING", whole, cornerChip),
                 figure(money(gross) + " a month", Palette.SIZE_LEAD, Palette.TEXT_HEAD),
-                muted("what the clinics' staff and buildings cost this month"),
+                muted("Staff and buildings"),
                 sliceBar(parts), key,
-                cardLine("The treasury's share", cost(treasury), null),
+                cardLine("Treasury share", cost(treasury), null),
                 noteLine(coverWords(), whole, ui.narrowNow() ? (docking ? DOCK_DIAL : 470) : 1100))));
         page.getChildren().add(side(Kept.scope("fee", () -> feeCard(care, policy)),
                 Kept.scope("premium", () -> healthPremiumCard(em, care, policy))));
@@ -7460,19 +7465,18 @@ final class PolicyScreen {
         }
         double want = staged("healthFee", scale);
         DoubleFunction<List<Effect>> effects = feeEffects(policy);
-        String status = "The founding fee times this, on general care, childcare and senior care."
-                + (breakEven > 0 ? String.format(" This city's fees would meet its whole cost at x%.2f%s.", breakEven,
-                        breakEven > TaxPolicy.MAX_HEALTH_FEE_SCALE ? ", beyond the dial's reach" : "") : "");
+        String status = breakEven > 0 ? String.format("Break-even ×%.2f%s", breakEven,
+                breakEven > TaxPolicy.MAX_HEALTH_FEE_SCALE ? " · Above maximum" : "") : null;
         String caveat = (breakEven > 0 && want >= breakEven ? "Past this city's break-even: a business. "
                 : want <= 0 ? "Free at the point of use. " : "")
                 + "Against this month's patients, and that is the half this preview cannot "
                 + "do: a dearer fee turns some of them away, and they leave the bill and the "
                 + "clinic together.";
-        return dialCard(new DialCard(Icons.HEALTH, Palette.MONEY, "WHAT A PATIENT PAYS",
-                status + " Funeral fees are not scaled: the cemetery against the crematorium is its own design."
+        return dialCard(new DialCard(Icons.HEALTH, Palette.MONEY, "PATIENT FEES",
+                "The multiplier covers general, child and senior care. Funeral fees stay fixed."
                 + struckWords("fee"),
                 times(scale) + " the founding fee", status, null, ladder, want, effects,
-                "Who it turns away is not projected.", caveat + " " + CAVEAT,
+                "Excludes changes in access", caveat + " " + CAVEAT,
                 applyFoot("healthFee", "Set the fee to " + times(want), () -> policy.setHealthFeeScale(want))), dialPx(380), true);
     }
 
@@ -7483,11 +7487,11 @@ final class PolicyScreen {
         return v -> {
             List<Effect> out = new ArrayList<>();
             for (CareType kind : new CareType[] {CareType.GENERAL, CareType.CHILDCARE, CareType.SENIOR}) {
-                out.add(Effect.of(kind.getLabel() + ", a head a month", care.feeNow(kind), care.feeAtOne(kind) * v, Money::moneyFull));
+                out.add(Effect.of(kind.getLabel() + " per person/month", care.feeNow(kind), care.feeAtOne(kind) * v, Money::moneyFull));
             }
-            out.add(Effect.of("Fees a month, if everybody paid", care.fullTreatmentFees(), care.treatmentFeesAtOne() * v, PolicyScreen::amount)
+            out.add(Effect.of("Monthly fees at full payment", care.fullTreatmentFees(), care.treatmentFeesAtOne() * v, PolicyScreen::amount)
                     .delta(PolicyScreen::moneyMove));
-            out.add(Effect.of("The treasury's share", PolicyPreview.careTreasuryShareAt(ui.game, scale, premium),
+            out.add(Effect.of("Treasury share", PolicyPreview.careTreasuryShareAt(ui.game, scale, premium),
                     PolicyPreview.careTreasuryShareAt(ui.game, v, premium), PolicyScreen::cost).delta(PolicyScreen::moneyMove)
                     .info("What the treasury would pay towards care a month with every patient paying the fee, at the city's "
                             + "scale and at this one: struck at full service on both sides, so the move is the dial's and "
@@ -7506,8 +7510,8 @@ final class PolicyScreen {
         String status = "Off every wage in the city, employee side, beside the EI premium - into the "
                 + "treasury as revenue against the service's cost. No employer share, and "
                 + "nothing balances it: a shortfall is the treasury's and so is a surplus.";
-        return dialCard(new DialCard(Icons.COIN, Palette.MONEY, "WHAT EVERY WAGE PAYS", status,
-                pct2(premium) + " of every wage", firstWords(status), null, ladder, want, effects,
+        return dialCard(new DialCard(Icons.COIN, Palette.MONEY, "HEALTH PREMIUM", status,
+                pct2(premium) + " of every wage", null, null, ladder, want, effects,
                 payrollBasis(em, "this month's"), (gross > 0 && wages > 0
                         ? String.format("Against this month's payroll. The whole cost is %.2f%% of it.", gross / wages * 100)
                         : payrollBasis(em, "this month's")) + " " + CAVEAT,
@@ -7589,20 +7593,20 @@ final class PolicyScreen {
             // expected price level - not "kept up with the cost of living", which is the index. The founding
             // figure and the level are behind the card's (i), grantInfo(). To the cent (unitPrice()): a reform
             // makes it a few dollars, which whole-dollar rounding would lose.
-            case FIXED         -> unitPrice(amount * level) + " a month in today's money";
-            case SURPLUS_SHARE -> String.format("%.0f%% of last month's surplus, shared out", amount * 100);
-            case TUITION_SHARE -> String.format("%.0f%% of their course's tuition", amount * 100);
-            default            -> String.format("%.0f%% of an unskilled wage a month", amount * 100);
+            case FIXED         -> unitPrice(amount * level) + "/month at current prices";
+            case SURPLUS_SHARE -> String.format("%.0f%% of last month's surplus", amount * 100);
+            case TUITION_SHARE -> String.format("%.0f%% of tuition", amount * 100);
+            default            -> String.format("%.0f%% of monthly unskilled pay", amount * 100);
         };
     }
 
     /** What a basis is called on its chip. */
     static String basisName(TaxPolicy.GrantBasis basis) {
         return switch (basis) {
-            case FIXED         -> "a fixed amount, kept up with prices";
-            case SURPLUS_SHARE -> "a share of last month's surplus";
-            case TUITION_SHARE -> "a share of tuition";
-            default            -> "a share of the unskilled wage";
+            case FIXED         -> "Fixed · Price adjusted";
+            case SURPLUS_SHARE -> "Last month’s surplus";
+            case TUITION_SHARE -> "Tuition";
+            default            -> "Unskilled wage";
         };
     }
 
@@ -7670,10 +7674,8 @@ final class PolicyScreen {
         // Kept (KP6): every card is a scope of its own; the banner comes and goes.
         if (!anyStanding) {
             page.getChildren().add(Kept.<Node>scope("noSchool", () -> {
-                HBox banner = statusBanner("No school yet", Palette.TEXT_LABEL,
-                        foundingOnly ? "The city has built no school of its own yet. The dials set the price, the share and the grant of the founding schools' places, "
-                                + "and of the first it builds."
-                                : "No school is standing yet. The dials still set the price, the share and the grant for the first one.",
+                HBox banner = statusBanner(foundingOnly ? "Founding schools only" : "No schools", Palette.TEXT_LABEL,
+                        "Settings apply to new schools.",
                         Icons.EDUCATION);
                 HBox build = doorPill("Build · Education", Icons.BUILD, Palette.BUILDING, () -> ui.buildScreen.openCategory(BuildAdvice.EDUCATION));
                 // In the panel the door stands under the banner: beside its words there is no room for it.
@@ -7683,8 +7685,8 @@ final class PolicyScreen {
             }));
         }
 
-        page.getChildren().add(quietHead("WHO CAN AFFORD A PLACE", BURDEN_INFO,
-                "a place's fee after the city's share, against a month's wage · click a row for its price"));
+        page.getChildren().add(quietHead("TUITION AFFORDABILITY", BURDEN_INFO,
+                "Net tuition / Monthly pay"));
         page.getChildren().add(Kept.scope("burden", () -> burdenRows(schools, policy, places)));
 
         page.getChildren().add(side(Kept.scope("share", () -> shareCard(shareLever, schools, policy)),
@@ -7752,9 +7754,9 @@ final class PolicyScreen {
     /** One course: its name ("▸ its price"), its bar - red past the line where nobody enrols - with the staged burden a ghost, its figure, and "no school" when none stands. */
     HBox courseRow(Course c, double scale, boolean shown, Runnable toggle) {
         Label name = words(c.kind().getLabel(), Palette.SIZE_BODY + 1, c.standing() ? Palette.TEXT_BODY : Palette.TEXT_MUTED);
-        Label mark = Kept.label((shown ? "▾ " : "▸ ") + "its price");
-        mark.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.ACCENT));
-        VBox named = Kept.column(0, name, mark);
+        Label mark = Kept.label(shown ? "▾" : "▸");
+        mark.setStyle(Palette.words(Palette.SIZE_BODY, Palette.ACCENT));
+        HBox named = Kept.row(4, mark, name);
         HBox lead = Kept.row(8, iconSquare(Icons.EDUCATION, Palette.MONEY, 24, 13), named);
         HBox.setHgrow(named, Priority.ALWAYS);
         lead.setAlignment(Pos.CENTER_LEFT);
@@ -7773,7 +7775,7 @@ final class PolicyScreen {
         }
         bars.setMinWidth(120);
         HBox.setHgrow(bars, Priority.ALWAYS);
-        Label figure = words((moved ? pct0(c.now()) + " → " + pct0(c.then()) : pct0(c.now())) + " of a month's wage",
+        Label figure = words((moved ? pct0(c.now()) + " → " + pct0(c.then()) : pct0(c.now())) + " of pay",
                 Palette.SIZE_LABEL + 1, over || overThen ? Palette.BAD_TEXT : Palette.TEXT_LABEL);
         figure.setPrefWidth(200);
         figure.setMinWidth(150);
@@ -7842,12 +7844,12 @@ final class PolicyScreen {
         FlowPane figures = chips(chip("places " + people(c.places()), Palette.TEXT_LABEL),
                 chip("students " + people(c.students()), Palette.TEXT_LABEL),
                 chip("cost " + money(c.cost()), Palette.TEXT_LABEL), chip("revenue " + money(c.revenue()), Palette.TEXT_LABEL));
-        VBox card = dialCard(new DialCard(Icons.EDUCATION, Palette.MONEY, c.kind().getLabel().toUpperCase() + ": ITS OWN PRICE",
+        VBox card = dialCard(new DialCard(Icons.EDUCATION, Palette.MONEY, c.kind().getLabel().toUpperCase() + " · TUITION",
                 "Each kind of school at its own price. Beside it: the places its buildings "
                 + "seat, the students in it this month, what its staff and buildings cost the "
                 + "treasury, and the tuition its students paid.",
-                null, c.standing() ? "Its own price, against the founding table." : "No school of this kind stands; every school at once still sets its price.",
-                List.of(figures), ladder, stagedScaleOf(policy, c.kind()), effects, CAVEAT_LINE, SCHOOL_CAVEAT + " " + CAVEAT, null),
+                null, c.standing() ? null : "No school · City rate applies",
+                List.of(figures), ladder, stagedScaleOf(policy, c.kind()), effects, null, SCHOOL_CAVEAT + " " + CAVEAT, null),
                 440, false);
         Pieces.vMargin(card, docking ? OPENED_CARD_ROOM_DOCKED : OPENED_CARD_ROOM);
         return card;
@@ -7860,12 +7862,12 @@ final class PolicyScreen {
         return v -> {
             TaxPolicy after = stagedPolicyWith(own.key(), v);
             return List.of(
-                    Effect.of("A place, of a month's wage", c.now(),
+                    Effect.of("Tuition / Monthly pay", c.now(),
                             PolicyPreview.schoolBurden(ui.game, c.kind(), v, stagedShare()), PolicyScreen::pct0)
                             .scale(Math.max(1, c.now()))
                             .verdict(PolicyPreview.schoolBurden(ui.game, c.kind(), v, stagedShare()) >= Education.MAX_BURDEN ? Palette.BAD : null)
                             .delta(d -> points(d).replace(" points", " pts")),
-                    Effect.of("Billed a month, every course", schools.billedAt(policy::tuitionScaleOf),
+                    Effect.of("Monthly tuition · All courses", schools.billedAt(policy::tuitionScaleOf),
                             schools.billedAt(after::tuitionScaleOf), PolicyScreen::amount).delta(PolicyScreen::moneyMove),
                     budgetEffect(after, stagedShare()));
         };
@@ -7875,9 +7877,9 @@ final class PolicyScreen {
     VBox shareCard(Lever lever, Education schools, TaxPolicy policy) {
         Ladder ladder = ladderOf(lever).compact();
         DoubleFunction<List<Effect>> effects = shareEffects(policy);
-        return dialCard(new DialCard(Icons.EDUCATION, Palette.MONEY, "WHO PAYS FOR SCHOOL", SHARE_INFO,
-                pct0(schools.getTuitionSubsidy()) + " the city's share", "of every course fee", null, ladder,
-                stagedShare(), effects, CAVEAT_LINE, SCHOOL_CAVEAT + " " + CAVEAT, null), dialPx(360), true);
+        return dialCard(new DialCard(Icons.EDUCATION, Palette.MONEY, "TUITION SUBSIDY", SHARE_INFO,
+                pct0(schools.getTuitionSubsidy()) + " of tuition", null, null, ladder,
+                stagedShare(), effects, null, SCHOOL_CAVEAT + " " + CAVEAT, null), dialPx(360), true);
     }
 
     /** The city's share's effects at any value of its thumb (pure: the probe reads them). */
@@ -7887,9 +7889,9 @@ final class PolicyScreen {
             TaxPolicy after = stagedPolicy();
             double before = schools.getTuitionSubsidy();
             return List.of(
-                    Effect.of("Households pay a month", PolicyPreview.tuitionPaid(ui.game, policy, before),
+                    Effect.of("Households/month", PolicyPreview.tuitionPaid(ui.game, policy, before),
                             PolicyPreview.tuitionPaid(ui.game, after, v), PolicyScreen::amount).delta(PolicyScreen::moneyMove),
-                    Effect.of("The city waives, a month", PolicyPreview.tuitionWaived(ui.game, policy, before),
+                    Effect.of("Waived/month", PolicyPreview.tuitionWaived(ui.game, policy, before),
                             PolicyPreview.tuitionWaived(ui.game, after, v), PolicyScreen::amount).colour(Palette.TEXT_SPENT)
                             .info("Tuition the city does not collect: revenue forgone, not money out of the treasury."),
                     budgetEffect(after, v));
@@ -7898,15 +7900,15 @@ final class PolicyScreen {
 
     /** THE SCHOOLS THIS MONTH (K-2), footing: staff and buildings, less what households paid, is the net cost; the tuition waived beside it in grey, outside the sum (B17, D13). */
     VBox schoolsMonthCard(Education schools) {
-        return card(cardHead(Icons.EDUCATION, Palette.MONEY, "THE SCHOOLS THIS MONTH",
+        return card(cardHead(Icons.EDUCATION, Palette.MONEY, "MONTHLY SCHOOL COSTS",
                         "What the schools cost the city this month, footing: their staff and buildings, less the tuition "
                         + "households paid, is the net cost. The tuition the city covers is not in the sum - it is revenue "
                         + "the city chose not to collect, not money it paid out (it was drawn as a cost until 0.7.36, and "
                         + "the four lines did not foot).", null),
                 cardLine("Staff and buildings", signedTight(schools.getPayroll() + schools.getUpkeep(), true), null),
-                cardLine("Tuition households pay", signedTight(schools.getFees(), false), null),
-                cardLine("Net cost to the city", signedTight(schools.getNetCost(), true), Palette.TEXT_HEAD),
-                muted("The city waived " + money(schools.getSubsidy()) + " of tuition: forgone, outside the sum."));
+                cardLine("Tuition receipts", signedTight(schools.getFees(), false), null),
+                cardLine("Net city cost", signedTight(schools.getNetCost(), true), Palette.TEXT_HEAD),
+                muted("Waived " + money(schools.getSubsidy()) + " · Excluded"));
     }
 
     /** Every school at once (K-3, registered): its dial ("a price per school" until moved, once the nine have parted), what the courses are billed and households pay, and THE BUDGET. */
@@ -7920,9 +7922,9 @@ final class PolicyScreen {
         });
         if (split) ladder.idle("a price per school");
         DoubleFunction<List<Effect>> effects = everySchoolEffects(policy);
-        return dialCard(new DialCard(Icons.EDUCATION, Palette.MONEY, "WHAT A PLACE IS PRICED AT", PRICE_INFO + struckWords("price"),
-                split ? "a price per school" : scaleWords(policy.getTuitionScale()), "Every school at once.", null, ladder,
-                staged(EVERY_SCHOOL, lever.current()), effects, CAVEAT_LINE, SCHOOL_CAVEAT + " " + CAVEAT, null), dialPx(360), true);
+        return dialCard(new DialCard(Icons.EDUCATION, Palette.MONEY, "CITY TUITION RATE", PRICE_INFO + struckWords("price"),
+                split ? "a price per school" : scaleWords(policy.getTuitionScale()), null, null, ladder,
+                staged(EVERY_SCHOOL, lever.current()), effects, null, SCHOOL_CAVEAT + " " + CAVEAT, null), dialPx(360), true);
     }
 
     /** Every school's price's effects at any value of its thumb (pure: the probe reads them). */
@@ -7932,9 +7934,9 @@ final class PolicyScreen {
         return v -> {
             TaxPolicy after = previewFor(EVERY_SCHOOL, v, lever.current(), TUITION_STEP);
             return List.of(
-                    Effect.of("Billed a month, before the city's share", schools.billedAt(policy::tuitionScaleOf),
+                    Effect.of("Gross monthly tuition", schools.billedAt(policy::tuitionScaleOf),
                             schools.billedAt(after::tuitionScaleOf), PolicyScreen::amount).delta(PolicyScreen::moneyMove),
-                    Effect.of("Households pay a month", PolicyPreview.tuitionPaid(ui.game, policy, schools.getTuitionSubsidy()),
+                    Effect.of("Households/month", PolicyPreview.tuitionPaid(ui.game, policy, schools.getTuitionSubsidy()),
                             PolicyPreview.tuitionPaid(ui.game, after, stagedShare()), PolicyScreen::amount).delta(PolicyScreen::moneyMove),
                     budgetEffect(after, stagedShare()));
         };
@@ -8009,10 +8011,10 @@ final class PolicyScreen {
                 + "is a bigger student loan, repaid out of wages for nine and a half years"
                 + (wantBasis == TaxPolicy.GrantBasis.SURPLUS_SHARE
                         ? "; and a share of the surplus is nothing in a deficit month, whoever is studying." : ".");
-        return dialCard(new DialCard(Icons.EDUCATION, Palette.MONEY, "WHAT A STUDENT IS GRANTED", grantInfo(policy),
+        return dialCard(new DialCard(Icons.EDUCATION, Palette.MONEY, "STUDENT GRANT", grantInfo(policy),
                 null, grantWords(basis, amount, ui.game.getExpectations().getExpectedLevel()), List.of(pick), ladder,
                 staged("grantAmount", amountNow), effects,
-                firstWords(caveat), caveat + " " + CAVEAT, null), dialPx(380), true);
+                null, caveat + " " + CAVEAT, null), dialPx(380), true);
     }
 
     /** The grant's amount's effects at any value of its thumb (pure: the probe reads them). */
@@ -8024,9 +8026,9 @@ final class PolicyScreen {
         return v -> {
             TaxPolicy after = stagedPolicyWith("grantAmount", v);
             return List.of(
-                    Effect.of("Each student, this month", each, ui.game.grantPerStudentUnder(wantBasis, v), Money::unitPrice)
+                    Effect.of("Per student this month", each, ui.game.grantPerStudentUnder(wantBasis, v), Money::unitPrice)
                             .delta(PolicyScreen::unitPriceMove),
-                    Effect.of("Paid a month", ui.game.studentGrantBillUnder(basis, amount), ui.game.studentGrantBillUnder(wantBasis, v),
+                    Effect.of("Monthly grants", ui.game.studentGrantBillUnder(basis, amount), ui.game.studentGrantBillUnder(wantBasis, v),
                             PolicyScreen::amount).delta(PolicyScreen::moneyMove),
                     budgetEffect(after, stagedShare()));
         };
@@ -8049,14 +8051,14 @@ final class PolicyScreen {
         double rate = policy.getStudentLoanRate();
         Ladder ladder = ladderOf(lever).compact();
         List<Node> lines = List.of(
-                cardLine("Owed on student loans today", money(bal.totalStudentDebt()), null),
-                cardLine("...of it by graduates, repaying", money(bal.totalGraduateDebt()), null),
+                cardLine("Outstanding student loans", money(bal.totalStudentDebt()), null),
+                cardLine("Graduates repaying", money(bal.totalGraduateDebt()), null),
                 cardLine("Repaid last month", money(ui.game.getStudentLoansRepaid()), null),
                 cardLine("Interest received last month", money(ui.game.getEconomyManager().getStudentLoanInterest()), null));
         DoubleFunction<List<Effect>> effects = loanEffects(policy);
-        return dialCard(new DialCard(Icons.BANKNOTE, Palette.MONEY, "WHAT THE LOAN COSTS THEM AFTERWARDS", LOAN_INFO,
-                pct2(rate) + " a year", "on a graduate's balance while they repay it", lines, ladder,
-                staged("loanRate", rate), effects, firstWords(LOAN_CAVEAT), LOAN_CAVEAT + " " + CAVEAT, null), dialPx(380), true);
+        return dialCard(new DialCard(Icons.BANKNOTE, Palette.MONEY, "GRADUATE LOAN INTEREST", LOAN_INFO,
+                pct2(rate) + " a year", null, lines, ladder,
+                staged("loanRate", rate), effects, null, LOAN_CAVEAT + " " + CAVEAT, null), dialPx(380), true);
     }
 
     /** The loan rate's effects at any value of its thumb (pure: the probe reads them). */
@@ -8064,7 +8066,7 @@ final class PolicyScreen {
         HouseholdBalance bal = ui.game.getHouseholdBalance();
         double rate = policy.getStudentLoanRate();
         return v -> List.of(
-                Effect.of("A month's interest, on today's balances", bal.studentInterestAt(rate), bal.studentInterestAt(v),
+                Effect.of("Monthly interest at current balances", bal.studentInterestAt(rate), bal.studentInterestAt(v),
                         PolicyScreen::amount).delta(PolicyScreen::moneyMove),
                 budgetEffect(stagedPolicyWith("loanRate", v), stagedShare()));
     }
@@ -8084,21 +8086,17 @@ final class PolicyScreen {
        ===================================================================== */
 
     /** P69. */
-    static final String SUBSIDY_INFO = "A protected sector is topped up to break-even every month it loses money, "
-            + "so it never sells its capacity to pay a bill. The city pays whatever it "
-            + "takes - and goes overdrawn if it must, which costs interest. "
-            + "A subsidy is the only lever on this tab that reaches a sector already in "
-            + "default, because a sector that cannot borrow cannot trade its way out. "
-            + "It is also the only one with no natural end: nothing here stops paying.";
+    static final String SUBSIDY_INFO = "The city covers monthly losses, even in default, so the sector keeps its capacity. "
+            + "Payments continue until switched off. The city pays interest on any overdraft.";
 
     void subsidyPage(VBox page) {
         BusinessDebtManager credit = ui.game.getEconomyManager().getBusinessDebtManager();
         boolean narrow = ui.narrowNow();
         // The outcome first (UX23): how many are protected, what it cost, who is shut out of borrowing.
         page.getChildren().add(Kept.scope("outcome", () -> subsidyOutcome(credit)));
-        page.getChildren().add(quietHead("WHAT THE CITY WILL NOT LET FAIL", SUBSIDY_INFO,
-                "paid last month " + money(ui.game.getTotalSubsidyPaid()) + " · a toggle applies at once"));
-        page.getChildren().add(noteLine(firstWords(SUBSIDY_INFO), SUBSIDY_INFO, narrow ? 470 : 1100));
+        page.getChildren().add(quietHead("AUTOMATIC SUBSIDIES", SUBSIDY_INFO,
+                "Last month " + money(ui.game.getTotalSubsidyPaid()) + " · Immediate"));
+
         if (!narrow) {
             page.getChildren().add(sectorGrid(5, sector -> subsidyCard(sector, ui.game.isAutoSubsidised(sector), subsidyStatus(sector),
                     credit.isBorrowingBlocked(sector.key()), () -> toggleSubsidy(sector))));
@@ -8108,7 +8106,7 @@ final class PolicyScreen {
         VBox list = card();
         list.setSpacing(4);
         for (Sector sector : ui.game.getSectors().all()) {
-            list.getChildren().add(Kept.scope("sector:" + sector.key(), () -> subsidyRow(sector, ui.game.isAutoSubsidised(sector), subsidyStatus(sector),
+            list.getChildren().add(Kept.scope("sector:" + sector.key(), () -> subsidyRow(sector, ui.game.isAutoSubsidised(sector),
                     credit.isBorrowingBlocked(sector.key()))));
         }
         page.getChildren().add(list);
@@ -8118,7 +8116,7 @@ final class PolicyScreen {
     String subsidyStatus(Sector sector) {
         boolean on = ui.game.isAutoSubsidised(sector);
         double paid = ui.game.getSubsidyPaid(sector);
-        return on ? (paid > 0 ? "protected · " + money(paid) + " paid last month" : "protected, and it did not need it last month") : "not protected";
+        return on ? (paid > 0 ? "Protected · " + money(paid) + " paid last month" : "Protected · No payment") : "Off";
     }
 
     /** A sector's toggle, which applies at once. */
@@ -8137,17 +8135,18 @@ final class PolicyScreen {
         }
         final int protectedNow = kept, total = all, blocked = shut;
         return statRow(
-                Kept.scope("kept", () -> stat("PROTECTED", protectedNow + " of " + total, Palette.TEXT_HEAD, "sectors topped up to break-even")),
-                Kept.scope("paid", () -> stat("PAID LAST MONTH", money(ui.game.getTotalSubsidyPaid()), Palette.TEXT_HEAD, "out of the treasury")),
+                Kept.scope("kept", () -> stat("PROTECTED", protectedNow + " of " + total, Palette.TEXT_HEAD, "Subsidised sectors")),
+                Kept.scope("paid", () -> stat("PAID LAST MONTH", money(ui.game.getTotalSubsidyPaid()), Palette.TEXT_HEAD, "Treasury")),
                 Kept.scope("shut", () -> stat("CANNOT BORROW", String.valueOf(blocked), blocked > 0 ? Palette.BAD : Palette.TEXT_HEAD,
-                        blocked > 0 ? "shut out of credit" : "none shut out")));
+                        blocked > 0 ? "Credit blocked" : "No restrictions")));
     }
 
     /** A sector's row in the panel: its icon and name, its status under it, what it was paid last month at the right, the lockout's tag, and its toggle. */
-    HBox subsidyRow(Sector sector, boolean on, String status, boolean blocked) {
+    HBox subsidyRow(Sector sector, boolean on, boolean blocked) {
         double paid = ui.game.getSubsidyPaid(sector);
         Label name = words(sector.label(), Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD);
-        VBox named = Kept.column(1, name, words(status, Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+        HBox named = Kept.row(6, name);
+        if (on) named.getChildren().add(Kept.scope("on", () -> tag("On", Palette.MONEY)));
         named.setMinWidth(0);
         HBox.setHgrow(named, Priority.ALWAYS);
         HBox row = Kept.row(8, Kept.scope("icon", () -> iconSquare(Icons.ofSector(sector), Palette.BUSINESS, 24, 13)), named);
