@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — SVS1, save safety before the launch — 2026-12-17, ready, see docs/queue/SVS1-notes.md
 Only one copy of the game can use the saved cities at a time; a second copy says so and opens nothing for writing.
