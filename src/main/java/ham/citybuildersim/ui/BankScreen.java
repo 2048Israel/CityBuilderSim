@@ -634,7 +634,7 @@ final class BankScreen {
         StatementView.Columns toolbar = c;
         String key = income ? "bank:income" : "bank:sheet", nilKey = income ? NIL_INCOME : NIL_SHEET;
         boolean showNil = openLines.contains(nilKey);
-        VBox table = StatementView.table(t, key, "this month", income ? LAST_MONTH : A_YEAR_AGO, c,
+        VBox table = StatementView.table(BankLabels.display(t), key, "this month", income ? LAST_MONTH : A_YEAR_AGO, c,
                 income ? bank.thisMonth(Bank.Line.REVENUE) : bank.sheet(Bank.Sheet.ASSETS),
                 income ? bank.lastMonth(Bank.Line.REVENUE) : bank.yearAgo(Bank.Sheet.ASSETS), openLines, null,
                 id -> income ? (SectorStatements.B_PROVISIONS.equals(id) ? PROVISIONS_INFO

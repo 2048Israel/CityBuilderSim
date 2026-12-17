@@ -807,7 +807,7 @@ final class CentralBankScreen {
         boolean narrow = StatementView.narrow();
         StatementView.Columns c = sectors.columns(shareWord);
         boolean showNil = openLines.contains(nilKey);
-        VBox table = StatementView.table(t, key, "this month", thenWord, c, t.now(baseRow), t.row(baseRow).then(), openLines, null, info, ui::redraw, showNil);
+        VBox table = StatementView.table(BankLabels.display(t), key, "this month", thenWord, c, t.now(baseRow), t.row(baseRow).then(), openLines, null, info, ui::redraw, showNil);
         VBox card = StatementView.card(StatementView.titleBlock("The central bank", t.title(), period, unit),
                 narrow ? null : StatementView.toolbar(c, () -> { sectors.showChange = !sectors.showChange; ui.redraw(); },
                         () -> { sectors.showShare = !sectors.showShare; ui.redraw(); }, null, null), table);

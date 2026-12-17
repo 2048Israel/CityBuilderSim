@@ -1213,21 +1213,21 @@ public final class SectorStatements {
 
     /** The interest income lines: {label, line}. */
     static final Object[][] BANK_INTEREST = {
-            { "Business loans", Bank.Line.FROM_BUSINESSES },
-            { "Corporate bonds", Bank.Line.FROM_BONDS },
-            { "Household loans", Bank.Line.FROM_HOUSEHOLDS },
-            { "City securities", Bank.Line.FROM_CITY },
-            { "Earned discount on city securities", Bank.Line.DISCOUNT },
-            { "Carry trade", Bank.Line.FROM_CARRY },
-            { "Central bank reserves", Bank.Line.FROM_RESERVES } };
+            { "From the businesses", Bank.Line.FROM_BUSINESSES },
+            { "On the businesses' bonds it holds", Bank.Line.FROM_BONDS },
+            { "From the families", Bank.Line.FROM_HOUSEHOLDS },
+            { "From the city, on its paper", Bank.Line.FROM_CITY },
+            { "The discount on the city's paper, earned", Bank.Line.DISCOUNT },
+            { "From the carry trade", Bank.Line.FROM_CARRY },
+            { "On its reserves at the central bank", Bank.Line.FROM_RESERVES } };
 
     /** ...and the fees. */
     static final Object[][] BANK_FEES = {
-            { "Household accounts", Bank.Line.ACCOUNT_FEES },
-            { "Business loan fees", Bank.Line.LOAN_FEES_PAID },
-            { "Household loan fees added to principal", Bank.Line.LOAN_FEES_OWED },
-            { "Corporate bond underwriting", Bank.Line.UNDERWRITING },
-            { "Loan servicing", Bank.Line.SERVICING } };
+            { "On the families' accounts", Bank.Line.ACCOUNT_FEES },
+            { "On the businesses' new loans", Bank.Line.LOAN_FEES_PAID },
+            { "On the families' new borrowing", Bank.Line.LOAN_FEES_OWED },
+            { "Underwriting the businesses' bonds", Bank.Line.UNDERWRITING },
+            { "Servicing the loans it sold", Bank.Line.SERVICING } };
 
     /** A bank line's id on the statement. */
     public static String bankId(Bank.Line line) { return "b." + line.name(); }
@@ -1254,11 +1254,11 @@ public final class SectorStatements {
         b.head(B_EXPENSE_HEAD, "Interest expense").group();
         b.line(bankId(Bank.Line.SAVERS), "Paid to savers", -now.applyAsDouble(Bank.Line.SAVERS),
                 -then.applyAsDouble(Bank.Line.SAVERS), 0);
-        b.line(bankId(Bank.Line.WINDOW), "Overnight borrowing", -now.applyAsDouble(Bank.Line.WINDOW),
+        b.line(bankId(Bank.Line.WINDOW), "Borrowed overnight at the window", -now.applyAsDouble(Bank.Line.WINDOW),
                 -then.applyAsDouble(Bank.Line.WINDOW), 0);
-        b.line(bankId(Bank.Line.WHOLESALE_ABROAD), "Foreign term borrowing", -now.applyAsDouble(Bank.Line.WHOLESALE_ABROAD),
+        b.line(bankId(Bank.Line.WHOLESALE_ABROAD), "Term wholesale borrowing abroad", -now.applyAsDouble(Bank.Line.WHOLESALE_ABROAD),
                 -then.applyAsDouble(Bank.Line.WHOLESALE_ABROAD), 0);
-        b.line(bankId(Bank.Line.PASSED_INTEREST), "Interest passed to loan buyers", -now.applyAsDouble(Bank.Line.PASSED_INTEREST),
+        b.line(bankId(Bank.Line.PASSED_INTEREST), "Passed to the holders of the loans it sold", -now.applyAsDouble(Bank.Line.PASSED_INTEREST),
                 -then.applyAsDouble(Bank.Line.PASSED_INTEREST), 0);
         b.groupTotal(B_EXPENSE, "Interest expense");
         b.subtotal(B_NII, "NET INTEREST INCOME");
@@ -1269,30 +1269,30 @@ public final class SectorStatements {
             b.line(bankId(l), (String) f[0], now.applyAsDouble(l), then.applyAsDouble(l), 0);
         }
         b.groupTotal(B_FEES, "Fees");
-        b.line(bankId(Bank.Line.TRADING), "Trading income", now.applyAsDouble(Bank.Line.TRADING),
+        b.line(bankId(Bank.Line.TRADING), "The trading desk", now.applyAsDouble(Bank.Line.TRADING),
                 then.applyAsDouble(Bank.Line.TRADING), 0);
-        b.line(bankId(Bank.Line.PAPER_GAINS), "City securities gains", now.applyAsDouble(Bank.Line.PAPER_GAINS),
+        b.line(bankId(Bank.Line.PAPER_GAINS), "Gains on the city's paper", now.applyAsDouble(Bank.Line.PAPER_GAINS),
                 then.applyAsDouble(Bank.Line.PAPER_GAINS), 0);
-        b.line(bankId(Bank.Line.BOND_GAINS), "Corporate bond gains", now.applyAsDouble(Bank.Line.BOND_GAINS),
+        b.line(bankId(Bank.Line.BOND_GAINS), "Gains on the businesses' bonds", now.applyAsDouble(Bank.Line.BOND_GAINS),
                 then.applyAsDouble(Bank.Line.BOND_GAINS), 0);
-        b.line(bankId(Bank.Line.PACKAGE_GAINS), "Gains on loan sales", now.applyAsDouble(Bank.Line.PACKAGE_GAINS),
+        b.line(bankId(Bank.Line.PACKAGE_GAINS), "Gains on the loans it sold", now.applyAsDouble(Bank.Line.PACKAGE_GAINS),
                 then.applyAsDouble(Bank.Line.PACKAGE_GAINS), 0);
         b.subtotal(B_TOI, "TOTAL OPERATING INCOME");
-        b.line(B_PROVISIONS, "Loan loss provisions", -now.applyAsDouble(Bank.Line.PROVISIONS),
+        b.line(B_PROVISIONS, "Provisions for loans expected to go bad", -now.applyAsDouble(Bank.Line.PROVISIONS),
                 -then.applyAsDouble(Bank.Line.PROVISIONS), 0);
         b.subtotal(B_AFTER_PROVISIONS, "AFTER PROVISIONS");
-        b.line(B_PAYROLL, "Payroll", -now.applyAsDouble(Bank.Line.PAYROLL), -then.applyAsDouble(Bank.Line.PAYROLL), 0);
-        b.line(B_UPKEEP, "Branch upkeep", -now.applyAsDouble(Bank.Line.UPKEEP),
+        b.line(B_PAYROLL, "Its staff", -now.applyAsDouble(Bank.Line.PAYROLL), -then.applyAsDouble(Bank.Line.PAYROLL), 0);
+        b.line(B_UPKEEP, "Its branches' upkeep", -now.applyAsDouble(Bank.Line.UPKEEP),
                 -then.applyAsDouble(Bank.Line.UPKEEP), 0);
         b.subtotal(B_PRE_TAX, "PROFIT BEFORE TAX");
-        b.line(B_TAX, "Tax on prior month's profit", -now.applyAsDouble(Bank.Line.TAX), -then.applyAsDouble(Bank.Line.TAX), 0);
-        b.total(B_PROFIT, "NET PROFIT");
-        b.line(B_DIVIDENDS, "Dividends", -now.applyAsDouble(Bank.Line.DIVIDENDS),
+        b.line(B_TAX, "Tax, a month in arrears", -now.applyAsDouble(Bank.Line.TAX), -then.applyAsDouble(Bank.Line.TAX), 0);
+        b.total(B_PROFIT, "PROFIT FOR THE MONTH");
+        b.line(B_DIVIDENDS, "Paid to its shareholders", -now.applyAsDouble(Bank.Line.DIVIDENDS),
                 -then.applyAsDouble(Bank.Line.DIVIDENDS), 0);
-        b.line(B_BUYBACKS, "Buybacks", -now.applyAsDouble(Bank.Line.BUYBACKS),
+        b.line(B_BUYBACKS, "Its own shares bought back", -now.applyAsDouble(Bank.Line.BUYBACKS),
                 -then.applyAsDouble(Bank.Line.BUYBACKS), 0);
-        b.total(B_KEPT, "RETAINED PROFIT");
-        return b.table("Income statement");
+        b.total(B_KEPT, "KEPT IN THE BANK");
+        return b.table("Statement of profit or loss");
     }
 
     /** The bank's balance sheet's row ids, which the screens and SectorStatementCheck look a row up by. */
@@ -1316,19 +1316,19 @@ public final class SectorStatements {
         boolean split = bank.knowsEquitySplit();
 
         b.head(BS_ASSETS_HEAD, "ASSETS");
-        sheetLine(b, "Central bank reserves", Bank.Sheet.RESERVES, now, then);
-        sheetLine(b, "City securities", Bank.Sheet.CITY_PAPER, now, then);
-        sheetLine(b, "Corporate bonds", Bank.Sheet.BONDS, now, then);
+        sheetLine(b, "Reserves at the central bank", Bank.Sheet.RESERVES, now, then);
+        sheetLine(b, "The city's paper", Bank.Sheet.CITY_PAPER, now, then);
+        sheetLine(b, "The businesses' bonds it holds", Bank.Sheet.BONDS, now, then);
         b.head(BS_LOANS_HEAD, "Loans and advances").group();
-        sheetLine(b, "Business loans", Bank.Sheet.BUSINESS_LOANS, now, then);
+        sheetLine(b, "To the businesses", Bank.Sheet.BUSINESS_LOANS, now, then);
         sheetLine(b, "Interim financing", Bank.Sheet.INTERIM, now, then);
-        sheetLine(b, "Insured rental mortgages", Bank.Sheet.MORTGAGES, now, then);
-        sheetLine(b, "Household loans", Bank.Sheet.FAMILIES, now, then);   // UX12: their credit lines and, since HO1, their homes
-        sheetLine(b, "Carry trade loans", Bank.Sheet.CARRY, now, then);
-        b.groupTotal(BS_GROSS, "Gross loans and advances");
-        sheetLine(b, "Less loan loss allowance", Bank.Sheet.ALLOWANCE, now, then);
-        b.groupTotal(BS_NET, "Net loans and advances");
-        sheetLine(b, "Trading shares at carrying value", Bank.Sheet.DESK, now, then);
+        sheetLine(b, "The landlords' insured mortgages", Bank.Sheet.MORTGAGES, now, then);
+        sheetLine(b, "Lent to the families", Bank.Sheet.FAMILIES, now, then);   // UX12: their credit lines and, since HO1, their homes
+        sheetLine(b, "Lent to the carry trade", Bank.Sheet.CARRY, now, then);
+        b.groupTotal(BS_GROSS, "Loans and advances, gross");
+        sheetLine(b, "Less the allowance for bad loans", Bank.Sheet.ALLOWANCE, now, then);
+        b.groupTotal(BS_NET, "Loans and advances, net");
+        sheetLine(b, "The trading desk's shares, at their mark", Bank.Sheet.DESK, now, then);
         double named = 0, namedThen = 0;
         for (Bank.Sheet l : Bank.SHEET_ASSETS) { named += now.applyAsDouble(l); namedThen += then.applyAsDouble(l); }
         b.residual(BS_ASSETS_REST, "NOT ACCOUNTED FOR", now.applyAsDouble(Bank.Sheet.ASSETS) - named,
@@ -1338,12 +1338,12 @@ public final class SectorStatements {
         b.restart();
         b.head(BS_LIABILITIES_HEAD, "LIABILITIES");
         sheetLine(b, "Net funding outside settled wholesale", Bank.Sheet.DEPOSIT_FUNDING, now, then);
-        sheetLine(b, "Overnight borrowing", Bank.Sheet.WINDOW, now, then);
-        sheetLine(b, "Window interest payable", Bank.Sheet.WINDOW_INTEREST_DUE, now, then);
-        sheetLine(b, "Foreign term borrowing", Bank.Sheet.WHOLESALE_ABROAD, now, then);   // BFW1: a twelve-month ladder, a twelfth repriced a month
-        sheetLine(b, "Foreign deposits", Bank.Sheet.FOREIGN_DEPOSITS, now, then);
-        sheetLine(b, "Shares sold short", Bank.Sheet.DESK_SHORT, now, then);
-        sheetLine(b, "Unearned discount on city securities", Bank.Sheet.UNEARNED_DISCOUNT, now, then);
+        sheetLine(b, "Borrowed overnight at the window", Bank.Sheet.WINDOW, now, then);
+        sheetLine(b, "Window interest accrued, still to pay", Bank.Sheet.WINDOW_INTEREST_DUE, now, then);
+        sheetLine(b, "Term wholesale borrowing abroad", Bank.Sheet.WHOLESALE_ABROAD, now, then);   // BFW1: a twelve-month ladder, a twelfth repriced a month
+        sheetLine(b, "Deposits from abroad", Bank.Sheet.FOREIGN_DEPOSITS, now, then);
+        sheetLine(b, "Shares the desk has sold short", Bank.Sheet.DESK_SHORT, now, then);
+        sheetLine(b, "The discount on the city's paper, unearned", Bank.Sheet.UNEARNED_DISCOUNT, now, then);
         named = 0;
         namedThen = 0;
         for (Bank.Sheet l : Bank.SHEET_LIABILITIES) { named += now.applyAsDouble(l); namedThen += then.applyAsDouble(l); }
@@ -1355,7 +1355,7 @@ public final class SectorStatements {
         if (split) {
             sheetLine(b, "Paid-in capital", Bank.Sheet.PAID_IN, now, then);
             sheetLine(b, "Retained earnings", Bank.Sheet.RETAINED, now, then);
-            sheetLine(b, "City preferred shares", Bank.Sheet.PREFERRED, now, then);
+            sheetLine(b, "Preferred shares, the city's", Bank.Sheet.PREFERRED, now, then);
             double parts = now.applyAsDouble(Bank.Sheet.PAID_IN) + now.applyAsDouble(Bank.Sheet.RETAINED)
                     + now.applyAsDouble(Bank.Sheet.PREFERRED);
             double partsThen = then.applyAsDouble(Bank.Sheet.PAID_IN) + then.applyAsDouble(Bank.Sheet.RETAINED)
@@ -1363,18 +1363,18 @@ public final class SectorStatements {
             b.residual(BS_EQUITY_REST, "NOT ACCOUNTED FOR", now.applyAsDouble(Bank.Sheet.EQUITY) - parts,
                     then.applyAsDouble(Bank.Sheet.EQUITY) - partsThen);
         } else {
-            b.line(BS_EQUITY_WHOLE, "Equity (older save, no breakdown)",
+            b.line(BS_EQUITY_WHOLE, "Its equity, whole: a save from before its parts were kept",
                     now.applyAsDouble(Bank.Sheet.EQUITY), then.applyAsDouble(Bank.Sheet.EQUITY), 0);
         }
         b.groupTotal(BS_EQUITY, "TOTAL EQUITY");
         b.total(BS_CLAIMS, "TOTAL LIABILITIES AND EQUITY");
 
-        b.head(BS_MEMO_HEAD, "Off-balance-sheet deposits");
-        b.memo(sheetId(Bank.Sheet.HOUSEHOLD_DEPOSITS), "Household deposits",
+        b.head(BS_MEMO_HEAD, "Memorandum: deposits it holds, not on its sheet");
+        b.memo(sheetId(Bank.Sheet.HOUSEHOLD_DEPOSITS), "The families' deposits",
                 now.applyAsDouble(Bank.Sheet.HOUSEHOLD_DEPOSITS), then.applyAsDouble(Bank.Sheet.HOUSEHOLD_DEPOSITS));
-        b.memo(sheetId(Bank.Sheet.SECTOR_DEPOSITS), "Business deposits",
+        b.memo(sheetId(Bank.Sheet.SECTOR_DEPOSITS), "The businesses' tills",
                 now.applyAsDouble(Bank.Sheet.SECTOR_DEPOSITS), then.applyAsDouble(Bank.Sheet.SECTOR_DEPOSITS));
-        return b.table("Balance sheet");
+        return b.table("Statement of financial position");
     }
 
     private static void sheetLine(Builder b, String label, Bank.Sheet line,

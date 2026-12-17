@@ -3413,7 +3413,7 @@ final class FinancesScreen {
         double dial = l.getPolicyRate();
         // Tied to the US's rate (XR5, a peg): the market expects the dial to stay tied, so the curve is priced on that path and not on the inflation rule.
         if (l.isTied()) {
-            String tie = "Peg · US rate plus spread " + pct2(dial) + ". Markets expect no change.";
+            String tie = "Linked policy rate " + pct2(dial) + " · Markets expect the link to hold.";
             return l.isStruck() ? tie + " " + beliefWords(l, credibility) : tie;
         }
         if (!l.isStruck()) return "No rate decision yet · Expected policy rate " + pct2(dial);

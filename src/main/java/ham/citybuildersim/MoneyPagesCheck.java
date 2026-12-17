@@ -1620,7 +1620,7 @@ public class MoneyPagesCheck {
             for (String id : kept) {
                 SectorStatements.Row r = t.row(id);
                 List<String> words = b.rowWords(id);
-                int at = words.indexOf(r.label());
+                int at = words.indexOf(MoneyBench.bankLabel(r));
                 if (r.kind() == SectorStatements.Kind.HEAD) continue;
                 String now = MoneyBench.figure(t, r.now());
                 if (!(at >= 0 && at + 1 < words.size() && words.get(at + 1).equals(now))) { wrong++; first = id + " " + words + " now " + now; }
@@ -2231,7 +2231,7 @@ public class MoneyPagesCheck {
             for (String id : kept) {
                 SectorStatements.Row r = t.row(id);
                 List<String> row = b.rowWords(id);
-                int at = row.indexOf(r.label());
+                int at = row.indexOf(MoneyBench.bankLabel(r));
                 if (r.kind() == SectorStatements.Kind.HEAD) continue;
                 String now = MoneyBench.figure(t, r.now());
                 if (!(at >= 0 && at + 1 < row.size() && row.get(at + 1).equals(now))) { wrong++; first = id + " " + row + " now " + now; }
