@@ -1,6 +1,6 @@
 # ReformTwin.java - 293 lines · 16 methods · 2 constants · model
 
-`ham/citybuildersim/ReformTwin.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ReformTwin.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > Domestic debt and the month's history agree across currency reforms.
 

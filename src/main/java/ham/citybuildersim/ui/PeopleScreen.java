@@ -7296,7 +7296,17 @@ final class PeopleScreen {
         charge(costs, tier ? "Lamp oil and coal for the homes" : "Lamp oil and coal for the home", fee.homeFuel(), null);
         charge(costs, "Parking bays they lease", fee.parking(), null);
         charge(costs, tier ? "Power for the homes" : "Power for the home", fee.power(), null);
-        charge(costs, "Card and student loan charges", s.payments(), null);
+        HBox loans = Kept.scope("loan charges", () -> charge(costs, "Card and student loan charges", s.payments(), null));
+        if (loans != null) {
+            Label caption = (Label) loans.getChildren().getFirst();
+            caption.setWrapText(true);
+            caption.setMinWidth(0);
+            caption.setMinHeight(Region.USE_PREF_SIZE);
+            Label amount = (Label) loans.getChildren().getLast();
+            amount.setMinWidth(Region.USE_PREF_SIZE);
+            // Leave room for pixel snapping at a fractional dock width.
+            hMargin(amount, new javafx.geometry.Insets(0, 2, 0, 0));
+        }
         charge(costs, "Mortgage and other ownership costs", s.ownership(), null);
         leftLine(costs, s);
     }
@@ -7471,9 +7481,12 @@ final class PeopleScreen {
         costLines(costs, s);
     }
 
-    private void charge(VBox panel, String label, double thousands, String tone) {
+    private HBox charge(VBox panel, String label, double thousands, String tone) {
         double dollars = toDollars(thousands);
-        if (dollars != 0) panel.getChildren().add(statementLine(label, costMoney(dollars), tone));
+        if (dollars == 0) return null;
+        HBox row = statementLine(label, costMoney(dollars), tone);
+        panel.getChildren().add(row);
+        return row;
     }
 
     /* =====================================================================

@@ -1,6 +1,6 @@
 # Equity.java - 1,378 lines · 121 methods · 22 constants · model
 
-`ham/citybuildersim/Equity.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Equity.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The share register: who owns the city's companies, what they paid for them,
 > and what the companies pay them back.

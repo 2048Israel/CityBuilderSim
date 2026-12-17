@@ -1,6 +1,6 @@
-# PeopleScreen.java - 7,589 lines · 354 methods · 96 constants · interface
+# PeopleScreen.java - 7,602 lines · 354 methods · 96 constants · interface
 
-`ham/citybuildersim/ui/PeopleScreen.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/PeopleScreen.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The People tab and its second page, Household money.
 > 
@@ -38,7 +38,7 @@
 > another. Since KP7 Household money has a pool of its own too. KeptCheck
 > holds both kept pages to ones built new.
 
-**Uses:** [Palette](Palette.md) (861), [Kept](Kept.md) (490), [PanelPieces](PanelPieces.md) (104), [Icons](Icons.md) (102), [Pieces](Pieces.md) (87), [AgeBand](AgeBand.md) (78), [HouseholdAccounts](HouseholdAccounts.md) (71), [PayTier](PayTier.md) (51), [Household](Household.md) (51), [HouseholdBalance](HouseholdBalance.md) (41), [FamilyStructure](FamilyStructure.md) (34), [HouseholdFlow](HouseholdFlow.md) (34), [FamilyModel](FamilyModel.md) (33), [HouseholdBooks](HouseholdBooks.md) (31), [WageBand](WageBand.md) (25), [Migration](Migration.md) (20), [AdultStage](AdultStage.md) (20), [CityNeeds](CityNeeds.md) (17), [HousingView](HousingView.md) (17), [Statement](Statement.md) (16), [Money](Money.md) (15), [PopulationManager](PopulationManager.md) (12), [Unemployment](Unemployment.md) (11), [PopulationCohorts](PopulationCohorts.md) (10), [UnemployedHousehold](UnemployedHousehold.md) (9), [EducationType](EducationType.md) (8), [JobType](JobType.md) (8), [LabourMarket](LabourMarket.md) (7), [BuildScreen](BuildScreen.md) (6), [Formats](Formats.md) (5)... and 33 more
+**Uses:** [Palette](Palette.md) (861), [Kept](Kept.md) (491), [PanelPieces](PanelPieces.md) (104), [Icons](Icons.md) (102), [Pieces](Pieces.md) (87), [AgeBand](AgeBand.md) (78), [HouseholdAccounts](HouseholdAccounts.md) (71), [PayTier](PayTier.md) (51), [Household](Household.md) (51), [HouseholdBalance](HouseholdBalance.md) (41), [FamilyStructure](FamilyStructure.md) (34), [HouseholdFlow](HouseholdFlow.md) (34), [FamilyModel](FamilyModel.md) (33), [HouseholdBooks](HouseholdBooks.md) (31), [WageBand](WageBand.md) (25), [Migration](Migration.md) (20), [AdultStage](AdultStage.md) (20), [CityNeeds](CityNeeds.md) (17), [HousingView](HousingView.md) (17), [Statement](Statement.md) (16), [Money](Money.md) (15), [PopulationManager](PopulationManager.md) (12), [Unemployment](Unemployment.md) (11), [PopulationCohorts](PopulationCohorts.md) (10), [UnemployedHousehold](UnemployedHousehold.md) (9), [EducationType](EducationType.md) (8), [JobType](JobType.md) (8), [LabourMarket](LabourMarket.md) (7), [BuildScreen](BuildScreen.md) (6), [Formats](Formats.md) (5)... and 33 more
 
 **Used by (9):** [BankScreen](BankScreen.md), [FirstHourBench](FirstHourBench.md), [HouseholdDebtPanel](HouseholdDebtPanel.md), [KeptBench](KeptBench.md), [MoneyBench](MoneyBench.md), [PanelBench](PanelBench.md), [Pieces](Pieces.md), [SectorScreen](SectorScreen.md), [UserInterface](UserInterface.md)
 
@@ -77,8 +77,8 @@
 | 6372 | · · and outside the families |
 | 6561 | THE MONEY BLOCKS BOTH PANELS SHARE |
 | 7072 | · · the month |
-| 7479 | THE TIER TABLE, AS A TABLE. |
-| 7585 | · Small helpers so the report screens stay readable. Shared by the sector |
+| 7492 | THE TIER TABLE, AS A TABLE. |
+| 7598 | · Small helpers so the report screens stay readable. Shared by the sector |
 
 ## Enum constants
 
@@ -241,7 +241,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 57 | 7533 | **type** `final class PeopleScreen` | The People tab and its second page, Household money. |
+| 57 | 7546 | **type** `final class PeopleScreen` | The People tab and its second page, Household money. |
 | 62 | 1 | `PeopleScreen(UserInterface ui)` |  |
 
 ### PEOPLE (0.7.27) (lines 64-144)
@@ -716,7 +716,7 @@
 | 6552 | 3 | `private static BookRow totalRow(String label, String brief, String figure, String tone, double dollars)` | The line a block adds up to, as a row. |
 | 6557 | 3 | `private static BookRow noteRow(String text)` | A note under a block's lines, as a row: the sentence is its label. |
 
-### THE MONEY BLOCKS BOTH PANELS SHARE (lines 6561-7478)
+### THE MONEY BLOCKS BOTH PANELS SHARE (lines 6561-7491)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -749,25 +749,25 @@
 | 7210 | 6 | `private static String gapWords(HouseholdBooks books)` | Board received is already in the cash tile. |
 | 7218 | 19 | `private void incomeLines(VBox panel, HouseholdAccounts.Statement s, FamilyStructure shape, String tier, boolean supplements)` | The same receipts as the flow. |
 | 7239 | 44 | `private void statementLines(VBox panel, VBox costs, VBox foot, double barWidth, HouseholdAccounts hh, FamilyStructure shape, Pa...` | Every number, in two columns in the dock and one in Wide. |
-| 7285 | 18 | `private void costLines(VBox costs, HouseholdAccounts.Statement s)` | Each charge of the fees band in the same order as HouseholdFlow.FEE_PARTS, including for pensioners. |
-| 7304 | 5 | `private void leftLine(VBox costs, HouseholdAccounts.Statement s)` |  |
-| 7311 | 11 | `private javafx.scene.layout.FlowPane booksToggle()` | The two chips of the books' halves, the flow and the statement: Wide's switch row's (dockSwitch()) and the docked head's. |
-| 7324 | 1 | `private HBox booksSwitch()` | Wide's switch (dockSwitch() with no gap note): what each half says of itself on its right. |
-| 7327 | 17 | `private HBox dockSwitch(String gap, double inner)` | The switch of the books' two halves, and what each says of itself on its right (UX20, mockup 13); or there, `gap`, the books' note that the ledger and the statement disagree (gapWords(), null where they agree). |
-| 7350 | 5 | `private javafx.scene.Node booksFlow(Sankey flow, String key, PayTier tier)` | A household's month, or a tier's, as the books draw it: its flow at the books' width, every label with its pictogram, the tax's door to Government and the rent's to the homes. |
-| 7357 | 4 | `private void flowDoor(String door)` | Where a node's door of the books' flow goes: the tax to Government's overview, the rent to the homes on People. |
-| 7363 | 11 | `void openHomes()` | People's homes group, scrolled to once the page is laid out: in the panel and in Wide, its "details" open or shut (REV-UX20: the card behind the fold is not there while it is shut). |
-| 7379 | 23 | `static String flowIcon(String key, PayTier tier)` | The pictogram a node of a household's flow wears (HouseholdFlow's keys): the pay the pay tier's, the tax Government's, the rent the homes', the basket the shops', the fees each part's own; null for a key it does not k... |
-| 7404 | 9 | `static int tierRowOf(String cellKey)` | The row a tier's key names ("tier:2" is 2), or -1 for a key that names none. |
-| 7418 | 32 | `private VBox tierBooks(String cellKey, HouseholdAccounts hh)` | A pay tier's books, opened by its column head (UX20): its month as a flow, every household of the tier, from the accounts' rows, and the statement of the same rows one click away. |
-| 7452 | 21 | `private void tierStatement(VBox panel, VBox costs, HouseholdAccounts hh, int row)` | Every household of this tier together. |
-| 7474 | 4 | `private void charge(VBox panel, String label, double thousands, String tone)` |  |
+| 7285 | 28 | `private void costLines(VBox costs, HouseholdAccounts.Statement s)` | Each charge of the fees band in the same order as HouseholdFlow.FEE_PARTS, including for pensioners. |
+| 7314 | 5 | `private void leftLine(VBox costs, HouseholdAccounts.Statement s)` |  |
+| 7321 | 11 | `private javafx.scene.layout.FlowPane booksToggle()` | The two chips of the books' halves, the flow and the statement: Wide's switch row's (dockSwitch()) and the docked head's. |
+| 7334 | 1 | `private HBox booksSwitch()` | Wide's switch (dockSwitch() with no gap note): what each half says of itself on its right. |
+| 7337 | 17 | `private HBox dockSwitch(String gap, double inner)` | The switch of the books' two halves, and what each says of itself on its right (UX20, mockup 13); or there, `gap`, the books' note that the ledger and the statement disagree (gapWords(), null where they agree). |
+| 7360 | 5 | `private javafx.scene.Node booksFlow(Sankey flow, String key, PayTier tier)` | A household's month, or a tier's, as the books draw it: its flow at the books' width, every label with its pictogram, the tax's door to Government and the rent's to the homes. |
+| 7367 | 4 | `private void flowDoor(String door)` | Where a node's door of the books' flow goes: the tax to Government's overview, the rent to the homes on People. |
+| 7373 | 11 | `void openHomes()` | People's homes group, scrolled to once the page is laid out: in the panel and in Wide, its "details" open or shut (REV-UX20: the card behind the fold is not there while it is shut). |
+| 7389 | 23 | `static String flowIcon(String key, PayTier tier)` | The pictogram a node of a household's flow wears (HouseholdFlow's keys): the pay the pay tier's, the tax Government's, the rent the homes', the basket the shops', the fees each part's own; null for a key it does not k... |
+| 7414 | 9 | `static int tierRowOf(String cellKey)` | The row a tier's key names ("tier:2" is 2), or -1 for a key that names none. |
+| 7428 | 32 | `private VBox tierBooks(String cellKey, HouseholdAccounts hh)` | A pay tier's books, opened by its column head (UX20): its month as a flow, every household of the tier, from the accounts' rows, and the statement of the same rows one click away. |
+| 7462 | 21 | `private void tierStatement(VBox panel, VBox costs, HouseholdAccounts hh, int row)` | Every household of this tier together. |
+| 7484 | 7 | `private HBox charge(VBox panel, String label, double thousands, String tone)` |  |
 
-### THE TIER TABLE, AS A TABLE. (lines 7479-7584)
+### THE TIER TABLE, AS A TABLE. (lines 7492-7597)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7522 | 26 | `HBox flowBar(double tax, double rent, double fees, double shops, double left, double width)` | Where a household's month went, as one bar. |
-| 7550 | 11 | `Region barPart(double width, String colour, String what)` | One segment. |
-| 7563 | 21 | `javafx.scene.layout.FlowPane flowKey()` | The key under the bar, so the colours mean something the first time; it wraps where its box is narrower than its five parts (the docked statement's half, REV-HHS1 delta 2's 3). |
+| 7535 | 26 | `HBox flowBar(double tax, double rent, double fees, double shops, double left, double width)` | Where a household's month went, as one bar. |
+| 7563 | 11 | `Region barPart(double width, String colour, String what)` | One segment. |
+| 7576 | 21 | `javafx.scene.layout.FlowPane flowKey()` | The key under the bar, so the colours mean something the first time; it wraps where its box is narrower than its five parts (the docked statement's half, REV-HHS1 delta 2's 3). |
 

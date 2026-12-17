@@ -1,6 +1,6 @@
 # ReformDials.java - 488 lines · 28 methods · 5 constants · model
 
-`ham/citybuildersim/ReformDials.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ReformDials.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The paths a policy amount takes from a real step button to the proposed value in the new currency.
 

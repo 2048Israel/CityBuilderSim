@@ -1,6 +1,6 @@
 # LeastWindow.java - 171 lines · 11 methods · 1 constants · interface
 
-`ham/citybuildersim/ui/LeastWindow.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/LeastWindow.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The least the game's window is let be: the scene, what the player sees, at least WIDE x HIGH logical px, or what the visual
 > bounds of the screen the window is on leave where they are smaller, kept as the window moves between screens and scales.

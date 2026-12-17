@@ -1,6 +1,6 @@
 # FirstHour.java - 369 lines · 15 methods · 49 constants · model
 
-`ham/citybuildersim/FirstHour.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FirstHour.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The first hour's words, in one place: the tour's cards and the advice box's next steps read the same strings, and
 > the advice box's next step for a city is chosen here (TOUR1, 2026-12-11; the tour in eight cards, TOUR2, 2026-12-13).

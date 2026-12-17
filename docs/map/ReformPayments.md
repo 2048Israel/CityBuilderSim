@@ -1,6 +1,6 @@
 # ReformPayments.java - 270 lines · 15 methods · 0 constants · model
 
-`ham/citybuildersim/ReformPayments.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ReformPayments.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > Payments at currency units that exposed the issue floor and the shortfall tolerances.
 
