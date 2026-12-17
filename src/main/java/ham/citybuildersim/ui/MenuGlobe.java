@@ -5,12 +5,17 @@ import ham.citybuildersim.EarthProj;
 import ham.citybuildersim.EarthSite;
 import ham.citybuildersim.GlobeFrame;
 import ham.citybuildersim.GlobePicture;
+import ham.citybuildersim.MapFrame;
+import ham.citybuildersim.MapTiles;
+import ham.citybuildersim.TileRaster;
+import ham.citybuildersim.World;
 import ham.citybuildersim.ui.Palette.Fonts;
 import ham.citybuildersim.ui.SavedPlaces.City;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
+import javafx.animation.AnimationTimer;
 import javafx.animation.PauseTransition;
 import javafx.animation.Transition;
 import javafx.application.Platform;
@@ -23,6 +28,8 @@ import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.PixelFormat;
 import javafx.scene.image.WritableImage;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
@@ -39,12 +46,43 @@ import javafx.util.Duration;
  * WHY (GLB1-A): a full-size globe takes longer than a pulse to paint. Keep only
  * the next view while one is drawing. During a drag use a smaller image, never
  * smaller hit targets. At rest spend the pixels on the coast again.
+ *
+ * WHY (GLB1-B): founding a city is this globe in another mode (found()): no
+ * pins, a click picks a place, and the view may come down to 150 m a pixel. Two
+ * tiers by the camera's scale, as the founding page's own globe had: WIDE, the
+ * map's globe through GlobePicture.view(), and CLOSE, the ground drawn round
+ * the view's centre on its plane. One camera, one worker, one frame in flight.
  */
 final class MenuGlobe extends Pane {
+    /** What the founding page lets the globe ask of it. */
+    interface Site {
+        /** A click on the planet that was not a drag: the place under it, degrees. */
+        void picked(double lat, double lon);
+
+        /** The Earth world a view centred at (lat, lon) is drawn on: the spot's own while the view is centred on it, else the default world's. */
+        World.Key key(double lat, double lon);
+    }
+
+    /** How close a pick from the search or Random spot opens: 0.3 km a pixel, the 5 km round the site 33 pixels across. */
+    static final double PICK_KM_PX = 0.3;
+
+    /** The closest view in founding mode: 150 m a pixel, five plots (the founding globe's closest since spec-earth 2). */
+    static final double LEAST_KM_PX = 5 * World.PLOT_M / 1000.0;
+
+    /** The widest scale the camera's globe is still north up and never its plane: GlobeFrame.HANDOFF_KM x ZOOM_STEP^ROLL_NOTCHES, 0.75 km a pixel, where its roll starts to ease (GLB1-B: a big canvas's half pixel is under it). */
+    private static final double NORTH_UP_KM_PX = GlobeFrame.HANDOFF_KM * Math.pow(GlobeFrame.ZOOM_STEP, GlobeFrame.ROLL_NOTCHES);
+
+    /** The close ground's light, as paint() gives the disc's centre (a = b = 0, z = 1): the wide pass's, so the handoff does not flash. */
+    private static final double CENTRE_LIGHT = .16 + .92 * Math.pow(.77, .8);
+
     private static final int[] COLOURS = GlobePicture.colours(false);
     private static final double RADIUS = EarthProj.RADIUS_M / 1000;
     /** Around the cost of the small founding globe on four workers (GLB1-A notes). */
     private static final double MOVING_PIXELS = 640 * 360;
+    /** The close ground at rest is drawn at this many pixels, not the 4,000,000 the globe is: its terrain costs 0.2 microseconds a pixel on 20 cores, so a frame at rest stays under the 150 ms that a drag waits for (GLB1-B's probe at 1920 x 1080). */
+    private static final double CLOSE_PIXELS = 500_000;
+    /** The far rule (the wide view below the picture's scale) is drawn at rest at FAR_PIXEL_KM / kmPx pixels, pixels times km a pixel: 500,000 kept a 1920 x 1080 frame between 100 and 340 ms from 0.8 to 2.5 km a pixel on this laptop (GLB1-B's probe), and past 2.5 the texture is drawn at full size. */
+    private static final double FAR_PIXEL_KM = 500_000;
     private final ImageView earth = new ImageView();
     private final Region shade = new Region();
     private final Pane marks = new Pane();
@@ -59,6 +97,23 @@ final class MenuGlobe extends Pane {
     private double startX, startY, left, fit;
     private Transition flight;
 
+    /* ----- founding mode (GLB1-B) ----- */
+
+    private Site site;
+    private boolean pickable = true, foundable, dragging;
+    private double pressX, pressY;
+    /** The view the picture shown was drawn for when it is the close tier's: its centre's latitude and longitude, its full-size km a pixel, and the pixel its centre is at (x, y); null when it is the globe's (drawn). */
+    private double[] closeView;
+    private double spotLat = Double.NaN, spotLon = Double.NaN, siteLat = Double.NaN, siteLon = Double.NaN, ringKm = Double.NaN;
+    private final Circle spotDot = new Circle(3.5, Color.web(Palette.WARN));
+    private final Circle siteRing = new Circle();
+    private final Line siteAcross = new Line(), siteDown = new Line();
+    /** W, A, S and D held, and when they last turned the view. */
+    private boolean keyW, keyA, keyS, keyD;
+    private long keyNanos;
+    /** The frames that turn the view while a key is held: made at the first key (an AnimationTimer needs the toolkit, which a harness's window has not started). */
+    private AnimationTimer keys;
+
     MenuGlobe(List<SavedPlaces.Slot> slots, BiConsumer<MenuGlobe, City> choose) {
         this.choose = choose;
         setMinSize(0, 0);
@@ -72,9 +127,23 @@ final class MenuGlobe extends Pane {
         marks.setPickOnBounds(false);
         getChildren().addAll(earth, shade, marks);
         getChildren().forEach(n -> n.setManaged(false));
+        siteRing.setFill(Color.TRANSPARENT);
+        for (var n : List.of(siteRing, siteAcross, siteDown, spotDot)) {
+            n.setManaged(false);
+            n.setMouseTransparent(true);
+            n.setVisible(false);
+        }
+        for (var n : List.of(siteRing, siteAcross, siteDown)) n.setStrokeWidth(1.5);
+        marks.getChildren().addAll(siteRing, siteAcross, siteDown, spotDot);
         rest.setOnFinished(e -> { moving = false; request(); });
         setCursor(Cursor.OPEN_HAND);
         setOnMousePressed(e -> {
+            if (site != null) {
+                requestFocus();
+                pressX = e.getX();
+                pressY = e.getY();
+                dragging = false;
+            }
             if (!e.isPrimaryButtonDown() || flight != null) return;
             startX = e.getX();
             startY = e.getY();
@@ -83,22 +152,37 @@ final class MenuGlobe extends Pane {
         setOnMouseReleased(e -> setCursor(Cursor.OPEN_HAND));
         setOnMouseDragged(e -> {
             if (!e.isPrimaryButtonDown() || flight != null || camera == null) return;
-            camera.drag(startX - left, startY, e.getX() - left, e.getY());
+            // A click that wobbles a few pixels still picks: the view turns only once the pointer is past them.
+            if (site != null && !dragging) {
+                if (Math.abs(e.getX() - pressX) + Math.abs(e.getY() - pressY) <= 4) return;
+                dragging = true;
+            }
+            turn(startX - left, startY, e.getX() - left, e.getY());
             startX = e.getX();
             startY = e.getY();
             move();
         });
+        setOnMouseClicked(e -> {
+            if (site == null || !pickable || flight != null || e.getButton() != MouseButton.PRIMARY || !e.isStillSincePress()) return;
+            double[] ll = latLonAt(e.getX(), e.getY());
+            if (ll != null) site.picked(ll[0], ll[1]);
+        });
         setOnScroll(e -> {
             if (flight != null || camera == null || e.getDeltaY() == 0) return;
-            double km = Math.clamp(camera.kmPx() * Math.exp(-e.getDeltaY() / 220), fit / 4, camera.mostKmPx());
-            camera.zoomAt(e.getX() - left, e.getY(), km / camera.kmPx());
+            double km = Math.clamp(camera.kmPx() * Math.exp(-e.getDeltaY() / 220), site == null ? fit / 4 : LEAST_KM_PX, camera.mostKmPx());
+            zoom(e.getX() - left, e.getY(), km / camera.kmPx());
             move();
             e.consume();
         });
+        setOnKeyPressed(e -> { if (site != null && held(e.getCode(), true)) e.consume(); });
+        setOnKeyReleased(e -> { if (site != null && held(e.getCode(), false)) e.consume(); });
+        focusedProperty().addListener((o, was, now) -> { if (!now) letGo(); });
         sceneProperty().addListener((o, was, now) -> {
             if (now == null) {
                 rest.stop();
                 if (flight != null) flight.stop();
+                if (site != null) flight = null;
+                letGo();
                 return;
             }
             // A direct load can attach the title and open the ground in the same FX turn.
@@ -140,6 +224,7 @@ final class MenuGlobe extends Pane {
         double lon = camera == null ? -38 : camera.centreLon();
         camera = new GlobeFrame(width, h, lat, lon);
         camera.set(lat, lon, km);
+        if (site != null && !isWide()) camera.set(lat, lon, snapped(camera.kmPx()));
         if (!touched && !pins.isEmpty()) face(pins.getFirst().city);
         earth.setX(left);
         earth.setFitWidth(width);
@@ -159,18 +244,36 @@ final class MenuGlobe extends Pane {
     private void request() {
         if (!read || getScene() == null || camera == null) return;
         if (busy) { pending = true; return; }
-        busy = true;
         int width = (int) camera.width(), height = (int) camera.height();
-        double scale = Math.min(1, Math.sqrt((moving ? MOVING_PIXELS : 4_000_000) / (width * (double) height)));
-        int w = Math.max(1, (int) Math.round(width * scale)), h = Math.max(1, (int) Math.round(height * scale));
+        boolean close = site != null && !isWide();
+        // The wide view below the picture's scale is drawn by the far rule only at rest, and where the rule's budget
+        // reaches it (GLB1-B): moving, or where it would be the texture anyway, the texture draws it as the title does,
+        // because the rule costs up to seconds a frame there.
+        boolean far = site != null && !close && camera.kmPx() < GlobeFrame.PICTURE_FROM_KM;
+        double rule = far && !moving ? rulePixels(width, height) : 0;
+        double scale = Math.min(1, Math.sqrt((moving ? MOVING_PIXELS : close ? CLOSE_PIXELS : rule > 0 ? rule : 4_000_000) / (width * (double) height)));
+        // The close ground is drawn a whole number of plots a pixel, so a smaller image takes the size at which those
+        // plots are the camera's scale (a rounded scale would slip the pointer's grip on a drag): `every` plots a pixel
+        // in an image of width x p / every, p being the plots a pixel the camera has.
+        double p = camera.kmPx() * 1000 / World.PLOT_M;
+        long every = Math.max(1, Math.round(p / scale));
+        int w = Math.max(1, (int) Math.round(close ? width * p / every : width * scale));
+        int h = Math.max(1, (int) Math.round(close ? height * p / every : height * scale));
         GlobeFrame view = camera.copy(width, height, camera.kmPx());
         GlobeFrame small = camera.copy(w, h, camera.kmPx() * width / w);
+        // The world the view is drawn on is the page's to say, asked here on the FX thread. The close tier's image is
+        // whole plots a pixel and its middle plot is pixel (w / 2, h / 2): the scale and centre it truly has, at full
+        // size, are what the marks are laid by.
+        World.Key key = site == null || far && rule == 0 ? null : site.key(camera.centreLat(), camera.centreLon());
+        double[] seen = close ? new double[] { camera.centreLat(), camera.centreLon(), plots(small.kmPx()) * World.PLOT_M / 1000.0 * w / width,
+            (w / 2) * (double) width / w, (h / 2) * (double) height / h } : null;
         EarthData reader = data;
+        busy = true;
         Thread.ofVirtual().name("Menu frame").start(() -> {
             try {
                 GlobePicture picture = reader == null ? null : GlobePicture.best(reader);
-                int[] pixels = paint(picture, small, w, h);
-                Platform.runLater(() -> show(view, pixels, w, h));
+                int[] pixels = paint(picture, small, w, h, key, close && reader != null);
+                Platform.runLater(() -> show(view, seen, pixels, w, h));
             } catch (RuntimeException e) {
                 System.out.println("Could not draw the menu globe: " + e);
                 Platform.runLater(this::finished);
@@ -183,7 +286,7 @@ final class MenuGlobe extends Pane {
         if (pending) { pending = false; request(); }
     }
 
-    private void show(GlobeFrame view, int[] pixels, int w, int h) {
+    private void show(GlobeFrame view, double[] seen, int[] pixels, int w, int h) {
         try {
             if (getScene() == null || view.width() != camera.width() || view.height() != camera.height()) return;
             WritableImage image = earth.getImage() instanceof WritableImage old && old.getWidth() == w && old.getHeight() == h
@@ -191,19 +294,35 @@ final class MenuGlobe extends Pane {
             image.getPixelWriter().setPixels(0, 0, w, h, PixelFormat.getIntArgbPreInstance(), pixels, 0, w);
             earth.setImage(image);
             drawn = view;
-            List<Bounds> labels = new ArrayList<>();
-            for (Pin pin : pins) pin.place(labels);
+            closeView = seen;
+            if (site != null) placeMarks();
+            else if (seen == null) {
+                List<Bounds> labels = new ArrayList<>();
+                for (Pin pin : pins) pin.place(labels);
+            }
         } finally {
             finished();
         }
     }
 
-    /** The prototype's light from the upper left, a blue limb, and a dark sea until the first texture is ready. */
-    private static int[] paint(GlobePicture picture, GlobeFrame view, int w, int h) {
+    /**
+     * The prototype's light from the upper left, a blue limb, and a dark sea until the first texture is ready.
+     * In founding mode `key` names the world the view is drawn on (GlobePicture.view()), and `ground` has the
+     * close tier's ground drawn round the view's centre instead, in the light of the disc's centre (GLB1-B).
+     */
+    private static int[] paint(GlobePicture picture, GlobeFrame view, int w, int h, World.Key key, boolean ground) {
+        if (ground) {
+            int[] px = ground(key, view.centreLat(), view.centreLon(), view.kmPx(), w, h);
+            GlobePicture.bands(h, GlobePicture.cores(), (from, to) -> {
+                for (int i = from * w; i < to * w; i++) px[i] = rgb(CENTRE_LIGHT * (px[i] >> 16 & 255), CENTRE_LIGHT * (px[i] >> 8 & 255), CENTRE_LIGHT * (px[i] & 255));
+            });
+            return px;
+        }
         int[] px = new int[w * h];
         double r = RADIUS / view.kmPx();
+        if (picture != null && key != null) picture.view(view, key, COLOURS, 0, px);
         GlobePicture.bands(h, GlobePicture.cores(), (from, to) -> {
-            if (picture != null) picture.frame(view, COLOURS, 0, px, from, to);
+            if (picture != null && key == null) picture.frame(view, COLOURS, 0, px, from, to);
             for (int y = from; y < to; y++) {
                 double b = (h * .5 - y - .5) / r;
                 for (int x = 0; x < w; x++) {
@@ -252,6 +371,314 @@ final class MenuGlobe extends Pane {
         flight.play();
     }
 
+    /* =====================================================================
+       FOUNDING MODE (GLB1-B): the founding page's globe, moved here
+       ===================================================================== */
+
+    private static final Color FOUNDABLE = Color.web(Palette.ACCENT_LIGHT), NOT_FOUNDABLE = Color.web(Palette.BAD_SOFT);
+
+    /** Founding mode on for a page, or off with null: the pins are shown again, and the view no closer than the title lets it be. */
+    void found(Site now) {
+        boolean was = site != null;
+        site = now;
+        setFocusTraversable(now != null);
+        letGo();
+        dragging = false;
+        if (now != null) {
+            touched = true;
+            for (Pin pin : pins) pin.hide();
+        } else if (was) {
+            endFlight();
+            moving = false;
+            closeView = null;
+            if (camera != null && camera.kmPx() < fit / 4) camera.set(camera.centreLat(), camera.centreLon(), fit / 4);
+        }
+        placeMarks();
+        request();
+    }
+
+    /** Whether a click picks a place and the marks show: false on a generated world, which has no Earth to pick on. */
+    void pickable(boolean on) {
+        pickable = on;
+        placeMarks();
+    }
+
+    /** The marks of the page's spot and its site (NaN for none): the site's ring has the radius ringKm and is the accent where `foundable`, else the warning. */
+    void marks(double spotLat, double spotLon, double siteLat, double siteLon, double ringKm, boolean foundable) {
+        this.spotLat = spotLat;
+        this.spotLon = spotLon;
+        this.siteLat = siteLat;
+        this.siteLon = siteLon;
+        this.ringKm = ringKm;
+        this.foundable = foundable;
+        placeMarks();
+    }
+
+    /** The view flown to a place over 520 ms, as fly() does, and (`closer`) to PICK_KM_PX if it is wider than that. */
+    void centre(double lat, double lon, boolean closer) {
+        if (camera == null) return;
+        double km = closer && camera.kmPx() > PICK_KM_PX ? PICK_KM_PX : camera.kmPx();
+        travel(lat, lon, Math.clamp(km, LEAST_KM_PX, camera.mostKmPx()), 520, null);
+    }
+
+    /** Start's dive: the view flown in to a place over 700 ms, down to LEAST_KM_PX, across the handoff into the ground, and `landed` run on the FX thread. */
+    void dive(double lat, double lon, Runnable landed) {
+        if (camera == null) {
+            landed.run();
+            return;
+        }
+        travel(lat, lon, LEAST_KM_PX, 700, landed);
+    }
+
+    /** The place under a point of this pane, through the view the picture shown was drawn for, degrees; null off the planet. */
+    double[] latLonAt(double x, double y) {
+        if (camera == null) return null;
+        if (closeView != null) return planeLatLonAt(closeView[0], closeView[1], closeView[2], closeView[3], closeView[4], x - left, y);
+        return drawn == null ? null : drawn.latLonAt(x - left, y);
+    }
+
+    /** Where a place is drawn, in this pane's coordinates; null where it is not seen. */
+    double[] at(double lat, double lon) {
+        double[] p = drawnAt(lat, lon);
+        return p == null ? null : new double[] { left + p[0], p[1] };
+    }
+
+    /** The camera's scale, km a pixel; NaN before there is one. */
+    double kmPx() { return camera == null ? Double.NaN : camera.kmPx(); }
+
+    /** Where a place lies in the picture shown, in its own pixels: through the view it was drawn for; null where it is not seen. */
+    private double[] drawnAt(double lat, double lon) {
+        if (camera == null) return null;
+        if (closeView != null) return planeAt(closeView[0], closeView[1], closeView[2], closeView[3], closeView[4], lat, lon);
+        return drawn == null ? null : drawn.at(lat, lon);
+    }
+
+    /** The marks laid through the view last drawn, so they sit on the picture shown in both tiers; none for NaN, off the picture, or while nothing is pickable. */
+    private void placeMarks() {
+        double[] s = markAt(spotLat, spotLon), c = markAt(siteLat, siteLon);
+        spotDot.setVisible(s != null);
+        if (s != null) {
+            spotDot.setCenterX(s[0]);
+            spotDot.setCenterY(s[1]);
+        }
+        double km = closeView != null ? closeView[2] : drawn == null ? Double.NaN : drawn.kmPx(), r = ringKm / km;
+        Color stroke = foundable ? FOUNDABLE : NOT_FOUNDABLE;
+        siteRing.setVisible(c != null && r >= 4);
+        siteAcross.setVisible(c != null);
+        siteDown.setVisible(c != null);
+        if (c == null) return;
+        siteRing.setCenterX(c[0]);
+        siteRing.setCenterY(c[1]);
+        if (r >= 4) siteRing.setRadius(r);
+        siteAcross.setStartX(c[0] - 6);
+        siteAcross.setEndX(c[0] + 6);
+        siteAcross.setStartY(c[1]);
+        siteAcross.setEndY(c[1]);
+        siteDown.setStartX(c[0]);
+        siteDown.setEndX(c[0]);
+        siteDown.setStartY(c[1] - 6);
+        siteDown.setEndY(c[1] + 6);
+        siteRing.setStroke(stroke);
+        siteAcross.setStroke(stroke);
+        siteDown.setStroke(stroke);
+    }
+
+    /** A mark's place in this pane: null for NaN, for a place not seen, and for one off the picture. */
+    private double[] markAt(double lat, double lon) {
+        if (site == null || !pickable || camera == null || Double.isNaN(lat) || Double.isNaN(lon)) return null;
+        double[] p = drawnAt(lat, lon);
+        return p != null && p[0] >= 0 && p[0] <= camera.width() && p[1] >= 0 && p[1] <= camera.height() ? new double[] { left + p[0], p[1] } : null;
+    }
+
+    /* ----- the two tiers ----- */
+
+    /** The scale from which the view is drawn through the map's globe: wider is WIDE, closer CLOSE. The camera's own canvas's half pixel (GlobeFrame.halfPixelKm(), it is no longer 560 x 270), but never closer than NORTH_UP_KM_PX. */
+    private double handoff() {
+        return Math.max(GlobeFrame.halfPixelKm(camera.width(), camera.height()), NORTH_UP_KM_PX);
+    }
+
+    /** Whether the camera is wide: drawn through the map's globe. */
+    private boolean isWide() { return camera.kmPx() >= handoff(); }
+
+    /** A scale as drawn: close, a whole number of plots a pixel, five at least. */
+    private double snapped(double km) {
+        return km >= handoff() ? km : Math.max(5, plots(km)) * World.PLOT_M / 1000.0;
+    }
+
+    /** The pixels the far rule is drawn at, at rest: FAR_PIXEL_KM / kmPx; 0 where that leaves its image's km a pixel at the picture's scale or past, where GlobePicture.view() would draw the texture anyway, so the texture is drawn at full size instead. */
+    private double rulePixels(int width, int height) {
+        double px = Math.min(4_000_000, FAR_PIXEL_KM / camera.kmPx());
+        double scale = Math.min(1, Math.sqrt(px / (width * (double) height)));
+        return camera.kmPx() / scale >= GlobeFrame.PICTURE_FROM_KM ? 0 : px;
+    }
+
+    /** The plots a pixel of a scale, rounded: what ground() draws at. */
+    private static long plots(double kmPx) { return Math.max(1, Math.round(kmPx * 1000 / World.PLOT_M)); }
+
+    /** A zoom by a factor (under one closer) at a point of the picture: the point under it stays under it - through the globe while wide, round the view's centre close. */
+    private void zoom(double x, double y, double by) {
+        if (site == null) {
+            camera.zoomAt(x, y, by);
+            return;
+        }
+        double was = camera.kmPx(), to = snapped(Math.max(LEAST_KM_PX, Math.min(camera.mostKmPx(), was * by)));
+        double lat = camera.centreLat(), lon = camera.centreLon(), cx = Math.floor(camera.width() / 2), cy = Math.floor(camera.height() / 2);
+        if (was >= handoff() && to >= handoff()) {
+            camera.zoomAt(x, y, to / was);
+            if (camera.kmPx() < handoff()) camera.set(camera.centreLat(), camera.centreLon(), handoff());
+            return;
+        }
+        double[] p = was >= handoff() ? camera.latLonAt(x, y) : planeLatLonAt(lat, lon, was, cx, cy, x, y);
+        if (p != null) {
+            // The point back under the pointer on the plane round the old centre, at the new scale.
+            EarthProj plane = new EarthProj(lat, EarthProj.normaliseLon(lon));
+            double[] xy = new double[2], ll = new double[2];
+            if (plane.forward(p[0], p[1], xy) && plane.inverse(xy[0] - (x - cx) * to * 1000, xy[1] + (y - cy) * to * 1000, ll)) {
+                lat = ll[0];
+                lon = ll[1];
+            }
+        }
+        camera.set(lat, lon, to);
+    }
+
+    /** The view turned by the pointer from (x0, y0) to (x1, y1): the point grabbed stays under it - the globe's drag while wide, the plane round the view's centre slid close. */
+    private void turn(double x0, double y0, double x1, double y1) {
+        if (site == null || isWide()) camera.drag(x0, y0, x1, y1);
+        else slide(x1 - x0, y1 - y0);
+    }
+
+    /** Close, the ground slid by (dx, dy) pixels: the new centre is the point that lay (dx, dy) back from it, on the plane round the old. */
+    private void slide(double dx, double dy) {
+        double[] ll = new double[2];
+        double m = camera.kmPx() * 1000;
+        if (new EarthProj(camera.centreLat(), EarthProj.normaliseLon(camera.centreLon())).inverse(-dx * m, dy * m, ll)) {
+            camera.set(ll[0], ll[1], camera.kmPx());
+        }
+    }
+
+    /** The latitude and longitude at pixel (px, py) of a view of the plane round (lat, lon), km a pixel, whose centre is pixel (cx, cy); null off the planet. */
+    private static double[] planeLatLonAt(double lat, double lon, double kmPx, double cx, double cy, double px, double py) {
+        double[] ll = new double[2];
+        return new EarthProj(lat, EarthProj.normaliseLon(lon)).inverse((px - cx) * kmPx * 1000, (cy - py) * kmPx * 1000, ll) ? ll : null;
+    }
+
+    /** Where a latitude and longitude lie in that view; null where it is not seen. */
+    private static double[] planeAt(double lat, double lon, double kmPx, double cx, double cy, double atLat, double atLon) {
+        double[] xy = new double[2];
+        if (!new EarthProj(lat, EarthProj.normaliseLon(lon)).forward(atLat, atLon, xy)) return null;
+        return new double[] { cx + xy[0] / 1000 / kmPx, cy - xy[1] / 1000 / kmPx };
+    }
+
+    /**
+     * The ground close, w x h pixels, a whole number of plots a pixel: the city's own far view (MapTiles.nodeTerrain())
+     * on the Earth world `key` names - centred at (lat0, lon0), the view's centre, so the world's middle plot is the
+     * view's middle pixel - each pixel's colour by its cover and relief as the map's far nodes are (ET1 slice D); the
+     * void past the planet's rim. Cut in nodes, a band of them a core, on the frames' pool, as the globe's frames are
+     * (the small moving image has only a few rows of nodes). Ported from the founding page's groundPixels (GLB1-B):
+     * its canvas's size is a parameter.
+     */
+    static int[] ground(World.Key key, double lat0, double lon0, double kmPx, int w, int h) {
+        long s = plots(kmPx);
+        int n = MapFrame.NODE_PX, across = (w + n - 1) / n, down = (h + n - 1) / n;
+        long x0 = World.SIDE / 2 - (w / 2) * s, y0 = World.SIDE / 2 - (h / 2) * s;
+        int[] out = new int[w * h];
+        GlobePicture.bands(across * down, GlobePicture.cores(), (k0, k1) -> {
+            for (int k = k0; k < k1; k++) {
+                int nx = k % across, ny = k / across;
+                byte[] relief = new byte[n * n], node = MapTiles.nodeTerrain(key, x0 + (long) nx * n * s, y0 + (long) ny * n * s, s, relief);
+                for (int v = 0; v < n && ny * n + v < h; v++) {
+                    for (int u = 0; u < n && nx * n + u < w; u++) {
+                        int i = nx * n + u, j = ny * n + v;
+                        double mx = EarthProj.metresX(x0 + (i + 0.5) * s), my = EarthProj.metresY(y0 + (j + 0.5) * s);
+                        out[j * w + i] = EarthProj.onPlanet(mx, my) ? TileRaster.colour(node[v * n + u], relief[v * n + u]) : TileRaster.VOID;
+                    }
+                }
+            }
+        });
+        return out;
+    }
+
+    /* ----- flights ----- */
+
+    /** A flight to a place at a scale: the position by the zoom's own curve (the place keeps its pixel while the scale falls geometrically), the scale geometric, `landed` run at the end. */
+    private void travel(double lat, double lon, double toKm, double millis, Runnable landed) {
+        endFlight();
+        rest.stop();
+        moving = touched = true;
+        double lat0 = camera.centreLat(), lon0 = camera.centreLon(), km0 = camera.kmPx();
+        double delta = Math.IEEEremainder(lon - lon0, 360), r = toKm / km0;
+        Transition t = new Transition() {
+            { setCycleDuration(Duration.millis(millis)); }
+            @Override protected void interpolate(double f) {
+                double u = Math.abs(r - 1) < 1e-9 ? f : (1 - Math.pow(r, f)) / (1 - r);
+                double km = f >= 1 ? toKm : km0 * Math.pow(r, f);
+                camera.set(lat0 + u * (lat - lat0), lon0 + u * delta, snapped(km));
+                request();
+            }
+        };
+        flight = t;
+        t.setOnFinished(e -> {
+            if (flight != t) return;
+            flight = null;
+            moving = false;
+            request();
+            if (landed != null) landed.run();
+        });
+        t.play();
+    }
+
+    private void endFlight() {
+        if (flight == null) return;
+        flight.stop();
+        flight = null;
+    }
+
+    /* ----- W, A, S and D (the founding page's, as the map's: MapFrame.keyVelocity()) ----- */
+
+    /** A key down or up on the focused globe: true when it was one of the four. */
+    private boolean held(KeyCode code, boolean down) {
+        switch (code) {
+            case W: keyW = down; break;
+            case A: keyA = down; break;
+            case S: keyS = down; break;
+            case D: keyD = down; break;
+            default: return false;
+        }
+        if (keyW || keyA || keyS || keyD) {
+            if (keyNanos == 0) keyNanos = System.nanoTime();
+            if (keys == null) keys = new AnimationTimer() {
+                @Override public void handle(long now) { keysFrame(); }
+            };
+            keys.start();
+        }
+        return true;
+    }
+
+    /** The focus gone: the keys let go, whose key-ups it would not hear. */
+    private void letGo() {
+        keyW = keyA = keyS = keyD = false;
+    }
+
+    /** A frame of the keys held: the view turned by MapFrame.keyVelocity() over the time since the last - the globe's keyPan() while wide, the ground slid close. */
+    private void keysFrame() {
+        if (!(keyW || keyA || keyS || keyD) || camera == null || getScene() == null) {
+            keyNanos = 0;
+            if (keys != null) keys.stop();
+            return;
+        }
+        long now = System.nanoTime();
+        double dt = keyNanos == 0 ? 0 : (now - keyNanos) / 1e9;
+        keyNanos = now;
+        if (flight != null) return;
+        double[] v = MapFrame.keyVelocity(keyW, keyA, keyS, keyD);
+        if (isWide()) camera.keyPan(v, dt);
+        else {
+            double[] d = MapFrame.keyStep(v, dt);
+            slide(d[0], d[1]);
+        }
+        move();
+    }
+
     private final class Pin {
         final City city;
         final Button name = new Button();
@@ -291,6 +718,12 @@ final class MenuGlobe extends Pane {
                 n.setManaged(false);
                 n.setVisible(false);
             }
+        }
+
+        void hide() {
+            dot.setVisible(false);
+            stem.setVisible(false);
+            name.setVisible(false);
         }
 
         void place(List<Bounds> labels) {
