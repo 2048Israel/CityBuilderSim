@@ -161,6 +161,29 @@ public final class OpeningBench {
     /** The screen on show (UserInterface.currentScreen). */
     public String screen() throws Exception { return read(() -> ui.currentScreen); }
 
+    /**
+     * New city over a city whose autosave is its only copy asks first since SVS1 (DS-SAVE finding 7): the card's "Replace it"
+     * pressed, as a player who lets the city go presses it, once the card is up; nothing once the founding page is. Whether it was.
+     */
+    public boolean replaceIfAsked(long ms) throws Exception {
+        long end = System.currentTimeMillis() + ms;
+        while (System.currentTimeMillis() < end) {
+            if (FoundingScreen.SCREEN.equals(screen())) return false;
+            boolean pressed = read(() -> {
+                Node card = ui.replayDialog();
+                if (card == null) return false;
+                Button[] hit = new Button[1];
+                walk(card, n -> { if (hit[0] == null && n instanceof Button b && "Replace it".equals(b.getText())) hit[0] = b; });
+                if (hit[0] == null) return false;
+                hit[0].fire();
+                return true;
+            });
+            if (pressed) return true;
+            Thread.sleep(50);
+        }
+        return false;
+    }
+
     /** Whether the screen on show is one of the game's menus, the city's chrome away. */
     public boolean onMenu() throws Exception { return read(() -> ui.replayGameMenuUp()); }
 

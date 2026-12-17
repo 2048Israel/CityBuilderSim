@@ -308,6 +308,7 @@ public class FirstHourCheck {
         FirstHourBench b = bench(g, true, size);
         b.toMenu();
         b.press("New city");
+        letTheCityGo(b);
         b.until(WAIT_MS, b::earthKnown);
         check("Random: the quick start's spot is there and measured before it is pressed", b.until(WAIT_MS, () -> b.spotChosen() && b.enabled(NEXT_IT)));
         double[] first = b.spot();
@@ -342,6 +343,7 @@ public class FirstHourCheck {
         FirstHourBench b = bench(g, false, WINDOWS[0]);
         b.toMenu();
         b.press("New city");
+        letTheCityGo(b);
         b.until(WAIT_MS, b::earthKnown);
         Thread.sleep(BENCH_QUIET_MS);
         check("a window made as every bench makes it opens the founding page as before: on the Earth, no spot chosen, no name",
@@ -401,10 +403,20 @@ public class FirstHourCheck {
     static void toStepTwo(FirstHourBench b) throws Exception {
         b.toMenu();
         b.press("New city");
+        letTheCityGo(b);
         b.until(WAIT_MS, b::earthKnown);
         b.press("Random");
         b.until(WAIT_MS, () -> b.enabled(NEXT_IT));
         quietly(() -> { b.press(NEXT_IT); return null; });
+    }
+
+    /**
+     * New city over a city whose autosave is its only copy asks first since SVS1 (DS-SAVE finding 7); the player here lets
+     * it go, Replace it, as toFounding's does (GLB1-B: these fixtures found from a city that is open). Nothing when no card comes.
+     */
+    static void letTheCityGo(FirstHourBench b) throws Exception {
+        b.until(CARD_MS, () -> b.cardHas("Replace it") || b.screen().equals(FirstHourBench.foundingScreen()));
+        if (b.cardHas("Replace it")) quietly(() -> { b.pressOnCard("Replace it"); return null; });
     }
 
     /** Start the city pressed on step 2, and the dive into the spot waited out: the city's map. */
@@ -419,6 +431,7 @@ public class FirstHourCheck {
         FirstHourBench b = bench(g, false, WINDOWS[1]);
         b.toMenu();
         b.press("New city");
+        letTheCityGo(b);
         b.until(WAIT_MS, b::earthKnown);
         b.press("Random");
         b.until(WAIT_MS, () -> b.enabled(NEXT_IT));

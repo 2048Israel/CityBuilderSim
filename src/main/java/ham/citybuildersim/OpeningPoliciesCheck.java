@@ -696,6 +696,7 @@ public final class OpeningPoliciesCheck {
     static void toStepOne(OpeningBench b) throws Exception {
         b.toMenu();
         b.press("New city");
+        b.replaceIfAsked(WAIT_MS);   // (SVS1) the open city's autosave its only copy: the player lets it go
         fixture("New city opens the founding page", b.screen().equals(OpeningBench.foundingScreen()), b.screen());
         fixture("the Earth's data is here and the page stands on it", b.until(WAIT_MS, b::earthKnown) && b.onEarth(), "earth known " + b.earthKnown());
         b.press("Random");
