@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — RLY1, the railway sidings' slowdown — 2026-12-17, ready, see docs/queue/RLY1-notes.md
 Large cities with a railway run their months faster again. Each time the railway was laid, the map looked for a siding to every works the main line could not reach, plot by plot along hundreds of ways, and almost always found none; in a city of 3.4 million people that search took more than a fifth of the month (22%), and the map as a whole 29%.
