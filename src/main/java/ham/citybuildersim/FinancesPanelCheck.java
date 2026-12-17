@@ -527,12 +527,12 @@ public class FinancesPanelCheck {
             String form = wide ? "wide" : "the panel";
             check("the page has its range's walk, " + form, w != null);
             if (w == null) continue;
-            check("...and writes its start, " + form, b.says("Worth in " + CityCalendar.formatShort(w.fromMonth())) && b.says(Money.money(w.start())));
-            check("...its end, " + form, b.says("Worth in " + CityCalendar.formatShort(w.toMonth())) && b.says(Money.money(w.end())));
+            check("...and writes its start, " + form, b.says("Value · " + CityCalendar.formatShort(w.fromMonth())) && b.says(Money.money(w.start())));
+            check("...its end, " + form, b.says("Value · " + CityCalendar.formatShort(w.toMonth())) && b.says(Money.money(w.end())));
             check("fixture: something was put in, and something paid out, " + form, Money.something(w.putIn()) && Money.something(w.takenOut()), w.toString());
-            check("...what was put in, " + form, b.says("Put in since") && b.says(Money.signed(w.putIn(), false)));
-            check("...what was paid out, " + form, b.says("Paid out since, to the budget and by hand") && b.says(Money.signed(-w.takenOut(), false)));
-            check("...and what was made, " + form, b.says("Made since") && b.says(Money.money(Math.abs(w.made()))));
+            check("...what was put in, " + form, b.says("Contributions") && b.says(Money.signed(w.putIn(), false)));
+            check("...what was paid out, " + form, b.says("Withdrawals and transfers") && b.says(Money.signed(-w.takenOut(), false)));
+            check("...and what was made, " + form, b.says("Net gain") && b.says(Money.money(Math.abs(w.made()))));
             check("the chart opens on the worth alone, " + form, b.fundChartLines().equals(List.of("fundValue")), b.fundChartLines().toString());
         }
     }
@@ -602,14 +602,14 @@ public class FinancesPanelCheck {
     /** Section 5's last part, on the town of section 6 that never had a fund: one put in and taken out again, before the chart's window. */
     static void emptied() throws Exception {
         out.println("\n--- 5: a fund emptied before its chart's window ---");
-        String never = "Nothing has been paid in";
+        String never = "No deposits yet";
         for (boolean wide : new boolean[] {false, true}) {
             on("finances-the-city-s-fund-portfolio", wide);
             check("fixture: a town whose fund never had anything, and it says so" + (wide ? ", wide" : ", in the panel"), !Money.something(g.getFund().getPutIn()) && b.says(never));
             // (17, LP4) The loans' card on a fund worth nothing: no room because there is no worth, never that it holds its share already.
             FundView.PackageDesk desk = FundView.packageDesk(g);
             check("the bank's loans on a fund worth nothing: its rule has no room because the fund is worth nothing, not because it holds its share" + (wide ? ", wide" : ", in the panel"),
-                    !(desk.worth() > 0) && desk.room() == 0 && b.says(wordOf("loansNoRoom", desk)) && b.says("worth nothing yet") && !b.says("of its worth or more in loans"),
+                    !(desk.worth() > 0) && desk.room() == 0 && b.says(wordOf("loansNoRoom", desk)) && b.says("zero fund value") && !b.says("loans at or above"),
                     desk.worth() + " worth, " + desk.room() + " room");
         }
         int at = g.getMonth();
@@ -1289,7 +1289,7 @@ public class FinancesPanelCheck {
             // The verdict says what the fund is doing, in no danger colour, with the model's figures.
             FundView.Portfolio pf = FundView.portfolio(g);
             FinancesBench.Verdict v = b.fundVerdict();
-            check("the page opens on a verdict" + form, v != null && v.title().startsWith("It "), v == null ? "none" : v.title());
+            check("the page opens on a verdict" + form, v != null && (v.title().startsWith("Treasury transfer ") || v.title().equals("No treasury transfer last month")), v == null ? "none" : v.title());
             if (v != null) {
                 check("the verdict is neutral: no green, amber or red, though the fund has made " + Money.signed(pf.gain(), false) + form, !v.danger() && Money.something(pf.gain()));
                 check("...and says what went out and what came in, the model's figures" + form,
@@ -1369,11 +1369,11 @@ public class FinancesPanelCheck {
             }
 
             // The rules, docked beside the panel, or in the wide page's own column.
-            if (wide) check("laid wide the rules stand in the page's own column and dock nothing", b.docked() == null && b.dockedCards() == 0 && b.says("ITS RULES") && b.rulesSay("PAY IN"),
+            if (wide) check("laid wide the rules stand in the page's own column and dock nothing", b.docked() == null && b.dockedCards() == 0 && b.says("FUND RULES") && b.rulesSay("PAY IN"),
                     String.valueOf(b.docked()));
             else check("in the panel the rules are docked beside it: " + FinancesBench.FUND_DOCK, FinancesBench.FUND_DOCK.equals(b.docked()) && b.dockedCards() == 1
-                    && b.dockSays("ITS RULES") && !b.says("ITS RULES") && b.dockSays("PAY IN") && b.dockSays("THE YEARLY SHARE"), b.docked() + ", " + b.dockedCards() + " cards");
-            check("the switch has the two rules, A share of its worth first" + form, b.settings().containsAll(FinancesBench.FUND_RULES) && FinancesBench.FUND_RULES.get(0).equals("A share of its worth"));
+                    && b.dockSays("FUND RULES") && !b.says("FUND RULES") && b.dockSays("PAY IN") && b.dockSays("ANNUAL CONTRIBUTION"), b.docked() + ", " + b.dockedCards() + " cards");
+            check("the switch has the two rules, % of value first" + form, b.settings().containsAll(FinancesBench.FUND_RULES) && FinancesBench.FUND_RULES.equals(List.of("% of value", "Income")));
             check("the model starts on A share of its worth, with the steps dial drawn" + form, rule() == TreasuryFund.WithdrawalRule.SHARE_OF_WORTH && b.rulesSay("WHAT IT WOULD DO"));
             check("...and what it owes is the model's figure, " + Money.money(g.fundTransferDue()) + form, Money.money(g.fundTransferDue()).equals(b.fundOwes("due")) && b.fundOwes("earned") == null,
                     b.fundOwes("due") + " / " + b.fundOwes("earned"));
@@ -1436,7 +1436,7 @@ public class FinancesPanelCheck {
                 check("a door that names \"" + old + "\" opens the one page" + form, b.at().equals(FinancesBench.FUND + " › Portfolio") && FinancesBench.fundPageOf(old).equals("Portfolio"), b.at());
                 switch (old) {
                     case "Portfolio" -> check("...at its top" + form, b.scrolled() == 0, String.valueOf(b.scrolled()));
-                    case "Rules & cash" -> check("...with its rules open" + form, wide ? b.says("ITS RULES") : FinancesBench.FUND_DOCK.equals(b.docked()) && b.dockSays("ITS RULES"), b.docked());
+                    case "Rules & cash" -> check("...with its rules open" + form, wide ? b.says("FUND RULES") : FinancesBench.FUND_DOCK.equals(b.docked()) && b.dockSays("FUND RULES"), b.docked());
                     default -> check("...scrolled to the " + (old.equals("Activity") ? "month" : "holdings") + form, b.scrolled() > 0, String.valueOf(b.scrolled()));
                 }
             }
@@ -1448,7 +1448,7 @@ public class FinancesPanelCheck {
        ===================================================================== */
 
     /** The card's title, and the titles of the cards it stands after: the month's in the panel, what the fund holds laid wide. */
-    static final String LOANS_TITLE = "THE BANK'S LOANS", MONTH_TITLE = "ITS CASH LAST MONTH", HOLDS_TITLE = "WHAT IT HOLDS";
+    static final String LOANS_TITLE = "THE BANK'S LOANS", MONTH_TITLE = "CASH FLOW LAST MONTH", HOLDS_TITLE = "ASSET ALLOCATION";
 
     /** The month's sale the fixture gives the bank's book, in thousands: insured offered 800, of which the fund bought 300 at 102.32 and investors abroad 500; uninsured offered 400, all of it abroad; cards none. */
     static final double OFFERED_INSURED = 800, FUND_INSURED = 300, ABROAD_INSURED = 500, PRICE_INSURED = 102.32, OFFERED_UNINSURED = 400;
@@ -1480,7 +1480,7 @@ public class FinancesPanelCheck {
         int to = card.size();
         for (int i = from + 1; i < card.size() && to == card.size(); i++) {
             String w = card.get(i);
-            boolean next = w.startsWith("An order of any kind") || w.equals(wordOf("loansShort", LoanPackage.Kind.INSURED));
+            boolean next = w.startsWith("Any type next month") || w.equals(wordOf("loansShort", LoanPackage.Kind.INSURED));
             for (LoanPackage.Kind k : LoanPackage.Kind.values()) next |= w.equals(wordOf("loansName", k));
             if (next) to = i;
         }
@@ -1494,7 +1494,7 @@ public class FinancesPanelCheck {
     }
 
     /** Whether a row says an order of its kind waits. */
-    static boolean ordered(List<String> row) { return row.stream().anyMatch(w -> w.startsWith("Your order for next month")); }
+    static boolean ordered(List<String> row) { return row.stream().anyMatch(w -> w.startsWith("Pending next month")); }
 
     /** What the fund has ordered of loans, of any kind and of each. */
     static double orders(TreasuryFund fund) {
@@ -1594,7 +1594,7 @@ public class FinancesPanelCheck {
             boolean says = row.contains(sale) && (sold
                     ? sale.contains(Money.money(k.offered())) && sale.contains(Money.money(k.abroadBought()))
                             && (k.fundBought() > 0 ? sale.contains(Money.money(k.fundBought())) && sale.contains(String.format("%.2f", k.fundPrice())) : sale.contains("none"))
-                    : !sale.contains(Money.money(k.abroadBought())) && !sale.contains("fund bought"));
+                    : !sale.contains(Money.money(k.abroadBought())) && !sale.contains("fund ") && sale.equals("No offers this month"));
             check(name + ": the row says the month's sale, " + (sold ? "offered " + Money.money(k.offered()) + ", the fund " + (k.fundBought() > 0 ? "bought " + Money.money(k.fundBought())
                     + " at " + String.format("%.2f", k.fundPrice()) : "bought none") + ", abroad " + Money.money(k.abroadBought()) : "none offered") + state + form, says, sale);
             double order = k.order();
@@ -1602,11 +1602,12 @@ public class FinancesPanelCheck {
                     order > 0 ? row.contains(wordOf("loansOrder", g, order)) && row.stream().anyMatch(w -> w.startsWith("Cancel")) : !ordered(row), row.toString());
         }
         check((desk.anyOrder() > 0 ? "an order of any kind, " + Money.money(desk.anyOrder()) + ", has its line" : "no order of any kind is written") + state + form,
-                desk.anyOrder() > 0 ? card.contains(wordOf("loansAnyOrder", g, desk.anyOrder())) : card.stream().noneMatch(w -> w.startsWith("An order of any kind")));
+                desk.anyOrder() > 0 ? card.contains(wordOf("loansAnyOrder", g, desk.anyOrder())) : card.stream().noneMatch(w -> w.startsWith("Any type next month")));
         check("the ticket says the free cash for an order, " + Money.money(desk.cashFree()) + state + form, card.contains(wordOf("loansFree", g, desk.cashFree())));
         String past = wordOf("loansPastTheRule", desk);
         check("the ticket says an order is held to the free cash, not to the rule's room, so it can take the fund past its share of its worth (REV-LP4)" + state + form,
-                card.contains(past) && past.contains("not to the rule's room") && past.contains("past " + Math.round(100 * LoanPackage.FUND_SHARE) + "%"), past);
+                card.contains(past) && past.contains("Order limit · Free cash reserved now for next month.")
+                        && past.contains("Exceeding the " + Math.round(100 * LoanPackage.FUND_SHARE) + "% loan limit suspends automatic purchases."), past);
     }
 
     static void loans() throws Exception {
@@ -1631,7 +1632,7 @@ public class FinancesPanelCheck {
             List<String> all = b.words();
             int at = all.indexOf(LOANS_TITLE), after = all.indexOf(wide ? HOLDS_TITLE : MONTH_TITLE);
             check("THE BANK'S LOANS stands on the one page, after " + (wide ? HOLDS_TITLE : MONTH_TITLE) + "'s card" + form, at >= 0 && after >= 0 && after < at, at + " after " + after);
-            if (wide) check("...and before the card of the kinds the fund has held, laid wide", at >= 0 && all.indexOf("SINCE IT BEGAN, BY KIND") > at, String.valueOf(all.indexOf("SINCE IT BEGAN, BY KIND")));
+            if (wide) check("...and before the card of the kinds the fund has held, laid wide", at >= 0 && all.indexOf("LIFETIME RETURNS BY ASSET") > at, String.valueOf(all.indexOf("LIFETIME RETURNS BY ASSET")));
             loansSaid(", as the city stands", form);
 
             // The bank's month as the fixture gives it: every shape of sale, the fund holding some of each kind, and room under the rule.
@@ -1726,14 +1727,14 @@ public class FinancesPanelCheck {
         // The rest of the free cash goes into an order of any kind, so that the ticket has none to place.
         b.frame.change(() -> g.fundBuyPackages(g.fundCashFree()));
         double before = orders(fund);
-        boolean held = pressLoans("The fund's free cash is", true) || pressLoans("Choose an amount", false);
+        boolean held = pressLoans("No free cash ·", true) || pressLoans("Choose an amount", false);
         check("with no free cash to order with the button holds, and pressing it places nothing" + form, held && same(orders(fund), before), orders(fund) + " against " + before);
-        if (!(g.fundCashFree() > 0)) check("...it says the fund's free cash is " + Money.money(0) + form, loansCard().stream().anyMatch(w -> w.startsWith("The fund's free cash is")));
+        if (!(g.fundCashFree() > 0)) check("...it says the fund's free cash is " + Money.money(0) + form, loansCard().stream().anyMatch(w -> w.equals("No free cash · " + Money.money(0))));
         quietly(() -> { b.frame.month(); return null; });
         card = loansCard();
         check("a month played takes every order from the fund, of any kind and of each" + form, orders(fund) == 0, String.valueOf(orders(fund)));
         check("...and from the card: no row has its order, no line is any kind's, no Cancel stands" + form,
-                !card.isEmpty() && card.stream().noneMatch(w -> w.startsWith("Your order for next month") || w.startsWith("An order of any kind") || w.startsWith("Cancel")), card.toString());
+                !card.isEmpty() && card.stream().noneMatch(w -> w.startsWith("Pending next month") || w.startsWith("Any type next month") || w.startsWith("Cancel")), card.toString());
         loansSaid(", after a month's sale", form);
     }
 }

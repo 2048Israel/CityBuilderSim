@@ -287,7 +287,7 @@ final class FundScreen {
 
     /** Units of a holding: shares, or face in money. */
     static String units(Game g, boolean bond, double n) {
-        return bond ? d(g, n) + " of face" : shares(n) + (Math.abs(n - 1) < 1e-9 ? " share" : " shares");
+        return bond ? d(g, n) + " face value" : shares(n) + (Math.abs(n - 1) < 1e-9 ? " share" : " shares");
     }
 
     /** A share as a percentage, to one place, with a true minus. */
@@ -325,8 +325,8 @@ final class FundScreen {
     /** The time a bond has left: "3y 5m left", "5 months left", "a month left", "falls due this month". */
     static String left(int now, int maturity) {
         int r = maturity - now;
-        if (r <= 0) return "falls due this month";
-        if (r == 1) return "a month left";
+        if (r <= 0) return "due this month";
+        if (r == 1) return "1 month left";
         return CityCalendar.until(now, maturity).replaceFirst("^in ", "") + " left";
     }
 
@@ -336,9 +336,9 @@ final class FundScreen {
     /** A security's name by its key: the company's, "the rescue book", or the bond's. */
     static String securityName(Game g, String key) {
         if (key == null) return "";
-        if (key.equals(FundLedger.PREFERRED_KEY)) return "The bank's preferred";
-        if (key.equals(FundLedger.WARRANTS_KEY)) return "Warrants on the bank";
-        if (key.equals(FundLedger.PACKAGES_KEY)) return "Loans from the bank";
+        if (key.equals(FundLedger.PREFERRED_KEY)) return "Bank preferred shares";
+        if (key.equals(FundLedger.WARRANTS_KEY)) return "Bank warrants";
+        if (key.equals(FundLedger.PACKAGES_KEY)) return "Bank loans";
         int c = FundView.companyOf(key);
         if (c >= 0) return Equity.COMPANIES[c];
         int id = FundView.bondIdOf(key);
@@ -368,41 +368,40 @@ final class FundScreen {
             int lo = window.firstMonthShown(), hi = window.lastMonthShown();
             FundView.RangeReturn r = FundView.rangeReturn(h, lo, hi);
             String over = wholeRange(window) && r.recordedFrom() <= lo ? "over " + rangeName(window.range())
-                    : "from " + month(r.fromMonth()) + " to " + month(r.toMonth());
+                    : month(r.fromMonth()) + "–" + month(r.toMonth());
             if (r.recorded()) {
                 Pnl pnl = pnl(sym(g), r.gain(), r.pct());
                 ret = pnl.text() + " " + over;
                 tone = pnl.tone();
-                if (r.recordedFrom() > lo) recorded = "recorded from " + month(r.recordedFrom()) + " on";
+                if (r.recordedFrom() > lo) recorded = "History since " + month(r.recordedFrom());
             } else {
-                ret = r.recordedFrom() >= 0 ? "recorded from " + month(r.recordedFrom()) + " on: a month more to compare"
-                        : "not recorded yet: its worth is kept from this build on, a month at a time";
+                ret = r.recordedFrom() >= 0 ? "History since " + month(r.recordedFrom()) + " · 1 more month needed"
+                        : "No return history";
             }
         } else {
-            ret = "not recorded yet: its worth is kept from this build on, a month at a time";
+            ret = "No return history";
         }
         String since;
         if (p.putIn() > 0) {
-            since = "Since it began: " + pnl(sym(g), p.gain(), Double.NaN).text().replaceFirst("^[▲▼] ", "")
-                    + " on " + d(g, p.putIn()) + " put in" + (Double.isFinite(p.multiple())
+            since = "Lifetime gain " + pnl(sym(g), p.gain(), Double.NaN).text().replaceFirst("^[▲▼] ", "")
+                    + " · contributed " + d(g, p.putIn()) + (Double.isFinite(p.multiple())
                     ? " · " + Formats.factor(p.multiple()) : "");
         } else {
-            since = "Since it began: nothing put in yet";
+            since = "No contribution history";
         }
         TreasuryFund f = g.getFund();
-        String sinceInfo = String.format("What the city has put in: %s of pay-ins (its yearly share %s, by hand %s), %s for the "
-                        + "bank's rescues and %s of the bank's preferred - %s in all. What it has taken out: %s of the "
-                        + "monthly transfer and %s drawn out by hand - %s. It is worth %s now, so it has made %s: worth plus "
-                        + "taken out less put in. Exact on any save, from the fund's own record of every flow in and out.",
+        String sinceInfo = String.format("Deposits %s (annual %s, manual %s) · bank rescues %s · preferred shares %s · total invested %s. "
+                        + "Transfers %s · manual withdrawals %s · total withdrawn %s. "
+                        + "Value %s · net gain %s. Net gain includes withdrawals and excludes contributions.",
                 d(g, f.getPaidInFromSurplus() + f.getPaidInFromCash() + f.getHandPaidIn()),
                 d(g, f.getPaidInFromSurplus() + f.getPaidInFromCash()), d(g, f.getHandPaidIn()), d(g, f.getRescuesPaid()),
                 d(g, f.getPreferredBought()), d(g, p.putIn()), d(g, f.getTransfersPaid()), d(g, f.getHandDrawnOut()),
                 d(g, p.takenOut()), d(g, p.value()), signed(g, p.gain()));
-        String cashNote = p.reserved() > 0 ? d(g, p.reserved()) + " held for your orders; it earns nothing"
-                : "waits for the book; it earns nothing";
+        String cashNote = p.reserved() > 0 ? d(g, p.reserved()) + " reserved for orders · no interest"
+                : "No interest";
         String incomeNote = incomeNote(p.transferLastMonth(), p.incomeLastMonth());
         String transferNote = p.transferShort() > 0 ? d(g, p.transferShort()) + (g.getFund().getToRaise() > 0
-                        ? " of it sold for, to pay next month" : " of it not paid, for want of cash")
+                        ? " in sales for next month" : " unpaid · insufficient cash")
                 : withdrawalShare(g.getFund().getWithdrawal());
         return new Hero(d(g, p.value()), ret, tone, since, sinceInfo, d(g, p.cash()), cashNote, d(g, p.incomeLastMonth()),
                 incomeNote, d(g, p.transferLastMonth()), transferNote,
@@ -436,19 +435,19 @@ final class FundScreen {
                    Pnl unrealized, double share, double worth, String paidNow) { }
 
     /** The holdings' groups, in the page's order. */
-    static final String SHARES = "COMPANY SHARES", RESCUE = "THE RESCUE BOOK", BONDS = "BONDS", LOANS = "LOANS FROM THE BANK";
+    static final String SHARES = "SHARES", RESCUE = "BANK RESCUE", BONDS = "BONDS", LOANS = "BANK LOANS";
 
     /**
      * What the fund's income is made of, in words (LF1c): a share lot's income holds the lending fees the world pays for the shares the
      * market book lent a short (FundLedger.lendingFee()) beside its dividends, and a bond's its coupons. It said dividends and coupons
      * only, and the fees were in the figure with no name.
      */
-    static final String INCOME_KINDS = "dividends, coupons and lending fees";
+    static final String INCOME_KINDS = "dividends, coupons, lending fees and loan interest";
 
     /** The note under INCOME LAST MONTH: how much of the transfer the income covered when there was both, else what the income is made of. */
     static String incomeNote(double transferLastMonth, double incomeLastMonth) {
         return transferLastMonth > 0 && incomeLastMonth > 0
-                ? "covered " + pct1(incomeLastMonth / transferLastMonth).replace(".0%", "%") + " of the transfer"
+                ? "Transfer coverage " + pct1(incomeLastMonth / transferLastMonth).replace(".0%", "%")
                 : INCOME_KINDS;
     }
 
@@ -461,13 +460,13 @@ final class FundScreen {
 
     /** The record's line for a security written off with what it was: a bond's face is gone, a company's shares go with the company (LF1c: it said "its face gone" of both). */
     static String writtenOffWords(String name, boolean bond) {
-        return "Written off: " + name + (bond ? ", its face gone" : ", its shares gone with the company");
+        return "Written off · " + name + (bond ? " · face value lost" : " · shares cancelled on company closure");
     }
 
     /** The record's one line a month for the fees the world paid on the shares the market book lent a short, in this many companies (LF1c: it was the row's kind, LENDING_FEE). */
     static String lendingFeeWords(double companies) {
         int n = (int) Math.round(companies);
-        return "Lending fees from the world on the shares lent to a short in " + n + (companies == 1 ? " company" : " companies");
+        return "Share lending fees from foreign short sellers · " + n + (companies == 1 ? " company" : " companies");
     }
 
     static List<Holding> holdings(Game g) {
@@ -485,33 +484,33 @@ final class FundScreen {
             };
             FundLedger.Lot lot = g.getFund().getLedger().lot(p.key());
             String sub = switch (p.kind()) {
-                case FundView.RESCUE -> "the rescue book · " + pct1(p.stake()) + " of the bank · "
-                        + d(g, p.income() + p.incomeBefore()) + " of dividends on " + d(g, p.acb()) + " of cost";
-                case FundView.SHARE -> pct1(p.stake()) + " of it";
+                case FundView.RESCUE -> "Bank rescue · stake " + pct1(p.stake()) + " · dividends "
+                        + d(g, p.income() + p.incomeBefore()) + " · cost " + d(g, p.acb());
+                case FundView.SHARE -> "Stake " + pct1(p.stake());
                 case FundView.BOND -> p.maturity() - now <= 12
-                        ? String.format("%.2f%% · repays %s %s (%s)", p.coupon() * 100, d(g, p.units()),
+                        ? String.format("%.2f%% · %s due %s (%s)", p.coupon() * 100, d(g, p.units()),
                                 p.maturity() - now <= 0 ? "this month" : CityCalendar.until(now, p.maturity()), month(p.maturity()))
                         : String.format("%.2f%% · %s · %s", p.coupon() * 100, month(p.maturity()),
                                 CityCalendar.until(now, p.maturity()));
-                case FundView.PREFERRED -> String.format("%.0f%% a year, at par", Bank.PREFERRED_RATE * 100);
-                case FundView.PACKAGES -> "shares of the bank's mortgages and card balances, at what the borrowers owe";
-                default -> "bought back or exercised; they cost nothing";
+                case FundView.PREFERRED -> String.format("%.0f%% annually · par", Bank.PREFERRED_RATE * 100);
+                case FundView.PACKAGES -> "Mortgage and card balances at outstanding principal";
+                default -> "Repurchase or exercise · zero cost";
             };
             String priceNote = p.stale(now) ? (p.company() >= 0 && g.getExchange().markedAtFair(p.company())
-                    ? "marked at fair value: the quote is its last trade, " : "the quote is its last trade, ") + month(p.priceMonth())
-                    : p.isShare() && p.priceMonth() < 0 ? "never traded: the quote is fair value" : null;
-            String avg = FundView.WARRANTS.equals(p.kind()) ? "nothing"
+                    ? "Fair value · last trade quote " : "Last trade quote ") + month(p.priceMonth())
+                    : p.isShare() && p.priceMonth() < 0 ? "No trades · fair value quote" : null;
+            String avg = FundView.WARRANTS.equals(p.kind()) ? "Free"
                     : FundView.PREFERRED.equals(p.kind()) ? "at par"
                     : FundView.PACKAGES.equals(p.kind()) ? "—" : price(g, bond, p.average());
-            String tag = p.seeded() ? "cost from " + month(p.since()) : null;
+            String tag = p.seeded() ? "Cost since " + month(p.since()) : null;
             String bargain = bargain(lot, g.getFund().getLedger().moneyDust());
             if (bargain != null) tag = tag == null ? bargain : tag + " · " + bargain;
             String paidNow = lot != null && lot.lastIncomeMonth() == now && !Money.isZero(tidyMoney(money(lot.lastIncome())))
-                    ? "paid +" + d(g, lot.lastIncome()) + " this month" : null;
+                    ? "Income +" + d(g, lot.lastIncome()) + " this month" : null;
             String unitsWords = FundView.PREFERRED.equals(p.kind()) ? d(g, p.units()) + " at par"
                     : FundView.PACKAGES.equals(p.kind()) ? d(g, p.units()) + " owed"
-                    : FundView.WARRANTS.equals(p.kind()) ? shares(p.units()) + " shares' worth" : units(g, bond, p.units());
-            String priceWords = FundView.PREFERRED.equals(p.kind()) ? "par" : FundView.PACKAGES.equals(p.kind()) ? "at balance" : price(g, bond, p.price());
+                    : FundView.WARRANTS.equals(p.kind()) ? shares(p.units()) + " underlying shares" : units(g, bond, p.units());
+            String priceWords = FundView.PREFERRED.equals(p.kind()) ? "par" : FundView.PACKAGES.equals(p.kind()) ? "balance" : price(g, bond, p.price());
             out.add(new Holding(group, p.key(), p.name(), sub, p.company(), p.bondId(), p.issuer(), unitsWords, priceWords,
                     priceNote, Formats.cell(p.value(), unit), avg, tag, pnl(sym(g), p.unrealized(), p.unrealizedPct()),
                     total > 0 ? p.value() / total : 0, p.value(), paidNow));
@@ -542,7 +541,7 @@ final class FundScreen {
     static String bargain(FundLedger.Lot lot, double moneyDust) {
         double underValue = lot == null ? Double.NaN : lot.underValue(moneyDust);
         if (!(underValue >= FundLedger.BARGAIN)) return null;
-        return "bought " + Math.round(underValue * 100) + "% below value";
+        return "Purchased " + Math.round(underValue * 100) + "% below value";
     }
 
     /** The lines of SINCE IT BEGAN, BY KIND, and its total. */
@@ -555,15 +554,15 @@ final class FundScreen {
         Formats.Unit unit = kindsUnit(g);
         for (FundView.Kind k : p.kinds()) {
             String note = null;
-            if ("Company bonds".equals(k.name()) && f.getBondFaceLost() > 0) note = d(g, f.getBondFaceLost()) + " of face lost to defaults";
-            if ("Preferred & warrants".equals(k.name()) && k.note() != null) note = "some cancelled by a rescue: the hole took it";
-            if ("Loans from the bank".equals(k.name()) && f.getPackageLosses() > 0) note = d(g, f.getPackageLosses()) + " lost to the borrowers' defaults, borne by the fund";
+            if ("Company bonds".equals(k.name()) && f.getBondFaceLost() > 0) note = d(g, f.getBondFaceLost()) + " face value lost to defaults";
+            if ("Preferred & warrants".equals(k.name()) && k.note() != null) note = "Partial cancellation to absorb bank losses";
+            if ("Loans from the bank".equals(k.name()) && f.getPackageLosses() > 0) note = d(g, f.getPackageLosses()) + " fund loss on defaults";
             out.add(new KindLine(k.name(), Formats.cell(k.putIn(), unit), Formats.cell(k.gotBack(), unit), Formats.cell(k.worth(), unit), Formats.cell(k.income(), unit),
                     pnl(sym(g), k.gain(), k.putIn() > 0 ? k.gain() / k.putIn() : Double.NaN), note));
         }
         out.add(new KindLine("The fund", Formats.cell(p.putIn(), unit), Formats.cell(p.takenOut(), unit), Formats.cell(p.value(), unit), "",
                 pnl(sym(g), p.gain(), p.putIn() > 0 ? p.gain() / p.putIn() : Double.NaN),
-                "put in: pay-ins, rescues, preferred; got back: the transfers and draw-outs; worth: with its cash"));
+                "Contributions include bank rescues and preferred shares. Withdrawals include transfers. Value includes cash."));
         return out;
     }
 
@@ -574,8 +573,8 @@ final class FundScreen {
         List<Closed> out = new ArrayList<>();
         for (FundLedger.Lot l : FundView.closedLots(g)) {
             String how = l.isBond() ? (l.proceeds() > 0 && l.maturity() >= 0 && l.closedMonth() >= l.maturity() ? "repaid "
-                    : l.proceeds() > 0 ? "sold " : "written off ") : l.isRescue() ? "sold " : l.proceeds() > 0 ? "sold " : "taken in a rescue ";
-            out.add(new Closed(l.key(), l.isRescue() ? l.name() + ", the rescue book" : l.name(), how + month(l.closedMonth()),
+                    : l.proceeds() > 0 ? "sold " : "written off ") : l.isRescue() ? "sold " : l.proceeds() > 0 ? "sold " : "cancelled in rescue ";
+            out.add(new Closed(l.key(), l.isRescue() ? l.name() + " · bank rescue" : l.name(), how + month(l.closedMonth()),
                     pnl(sym(g), l.realized(), l.acbOut() > 0 ? l.realized() / l.acbOut() : Double.NaN), d(g, l.income())));
         }
         return out;
@@ -600,32 +599,32 @@ final class FundScreen {
             String sub, tag, mv;
             switch (h.kind()) {
                 case FundView.BOND -> {
-                    sub = h.issuer() + " · " + String.format("%.2f%%", h.coupon() * 100) + " · falls due "
+                    sub = h.issuer() + " · " + String.format("%.2f%%", h.coupon() * 100) + " · due "
                             + month(h.maturity());
                     tag = "BOND";
-                    mv = "yields " + pct2(h.yield()) + " · " + left(now, h.maturity());
+                    mv = "yield " + pct2(h.yield()) + " · " + left(now, h.maturity());
                 }
                 case FundView.CLOSED -> {
                     FundLedger.Lot l = g.getFund().getLedger().lot(h.key());
-                    sub = "closed " + month(h.priceMonth()) + (l == null ? "" : ": realized "
-                            + pnl(sym(g), l.realized(), Double.NaN).text() + ", income " + d(g, l.income()));
+                    sub = "Closed " + month(h.priceMonth()) + (l == null ? "" : " · realized "
+                            + pnl(sym(g), l.realized(), Double.NaN).text() + " · income " + d(g, l.income()));
                     tag = "CLOSED";
-                    mv = "no longer on any book";
+                    mv = "Off market";
                 }
-                case FundView.PREFERRED -> { sub = "held, not traded"; tag = "PREFERRED"; mv = pct2(h.yield()) + " a year"; }
-                case FundView.WARRANTS -> { sub = "held, not traded"; tag = "WARRANTS"; mv = ""; }
-                case FundView.PACKAGES -> { sub = "held, not traded"; tag = "LOANS"; mv = ""; }
+                case FundView.PREFERRED -> { sub = "Non-tradable"; tag = "PREFERRED"; mv = pct2(h.yield()) + " a year"; }
+                case FundView.WARRANTS -> { sub = "Non-tradable"; tag = "WARRANTS"; mv = ""; }
+                case FundView.PACKAGES -> { sub = "Non-tradable"; tag = "LOANS"; mv = ""; }
                 default -> {
-                    sub = h.priceMonth() >= 0 ? "the quote · last traded " + month(h.priceMonth()) : "the quote · never traded";
+                    sub = h.priceMonth() >= 0 ? "Last trade " + month(h.priceMonth()) : "No trades";
                     tag = h.company() == Equity.BANK ? "BANK" : "SHARES";
                     String m = move(h.move());
-                    mv = m != null ? m + " over 1Y"
+                    mv = m != null ? m + " · 1Y"
                             : FundView.recordShort(g.getHistorySave(), h.name(), FundView.MOVE_MONTHS)
-                            ? "1Y: its record is shorter than a year" : "1Y: not recorded precisely enough";
+                            ? "1Y · short history" : "1Y · insufficient precision";
                 }
             }
             String priceWords = FundView.PREFERRED.equals(h.kind()) ? "par" : FundView.CLOSED.equals(h.kind()) ? ""
-                    : FundView.PACKAGES.equals(h.kind()) ? "at balance" : price(g, bond, h.price());
+                    : FundView.PACKAGES.equals(h.kind()) ? "balance" : price(g, bond, h.price());
             out.add(new Found(h.section(), h.key(), h.name(), sub, tag, priceWords, mv,
                     h.held() > 0 ? "held " + d(g, h.held()) : "", h.spark(), h.company(), h.issuer()));
         }
@@ -649,31 +648,31 @@ final class FundScreen {
             // The price is the quote (EM2): the middle of the book, or the last trade held inside a side that stands; only a quote that is
             // the last trade itself grows stale, and is marked at fair value a year on.
             boolean lastIsQuote = ex.quoteIsLastTrade(c);
-            String note = "the quote: " + ex.quoteWords(c) + (ex.hasTraded(c) ? "; last traded " + month(book.lastTradeMonth()) : "")
-                    + (ex.markedAtFair(c) ? " - the city's holding is marked at fair value, a year on; the others' at it"
-                        : lastIsQuote && now - book.lastTradeMonth() > FundView.STALE_MONTHS ? " - every holding is marked at it" : "");
+            String note = ex.quoteWords(c) + (ex.hasTraded(c) ? " · last trade " + month(book.lastTradeMonth()) : "")
+                    + (ex.markedAtFair(c) ? " · after 1 year, city at fair value, others at quote"
+                    : lastIsQuote && now - book.lastTradeMonth() > FundView.STALE_MONTHS ? " · all holdings at last trade" : "");
             double div = reg.dividendPerShareAnnual(c);
-            facts.add(new String[] {"PRICE", price(g, false, p), "the quote: " + ex.quoteWords(c)});
+            facts.add(new String[] {"PRICE", price(g, false, p), null});
             facts.add(new String[] {"FAIR VALUE", price(g, false, ex.fair(c)), reg.valuedOnRecord(c)
-                    ? String.format("spare cash (%s a share), after its cost cushion and %s lab stake, plus yearly net income at %.0f%%",
+                    ? String.format("Excess cash %s/share after operating reserve and %s research investment · net income capitalized at %.0f%%",
                             price(g, false, ex.fairSpare(c)), d(g, g.getCompanyReserved(c)), Equity.requiredReturn(DebtManager.WORLD_BASE_RATE) * 100)
-                    : "on its prospects in its first year: book, or its dividend capitalised"});
-            facts.add(new String[] {"MARKET VALUE", d(g, ex.marketCap(reg, c)), "every share in owners' hands, at the price"});
-            facts.add(new String[] {"DIVIDEND", div > 0 ? price(g, false, div) + " a share a year" : "none this year",
-                    div > 0 ? pct2(ex.yieldAt(reg, c, p)) + " at the price" : "it paid nothing over the last twelve months"});
-            facts.add(new String[] {"THE FUND'S SHARE", pct1(reg.cityShare(c)), reg.getCityRescueShares(c) > 0
-                    ? pct1(reg.getShares(c) > 0 ? reg.getCityRescueShares(c) / reg.getShares(c) : 0) + " of it the rescue book"
-                    : "both books"});
+                    : "First year · book value or capitalized dividends"});
+            facts.add(new String[] {"MARKET CAP", d(g, ex.marketCap(reg, c)), null});
+            facts.add(new String[] {"DIVIDEND", div > 0 ? price(g, false, div) + "/share per year" : "None in 12 months",
+                    div > 0 ? "Yield " + pct2(ex.yieldAt(reg, c, p)) : null});
+            facts.add(new String[] {"FUND STAKE", pct1(reg.cityShare(c)), reg.getCityRescueShares(c) > 0
+                    ? pct1(reg.getShares(c) > 0 ? reg.getCityRescueShares(c) / reg.getShares(c) : 0) + " from bank rescue"
+                    : null});
             double mkt = reg.getShares(c) > 0 ? reg.getCityMarketShares(c) / reg.getShares(c) : 0;
-            facts.add(new String[] {"AGAINST THE CAP", pct1(mkt) + " of " + pct1(TreasuryFund.OWNERSHIP_LIMIT).replace(".0", ""),
-                    "past it the rule sells " + nth(TreasuryFund.LIMIT_SALE_SHARE) + " of the excess a month at fair value"});
-            facts.add(new String[] {"IN ISSUE", shares(reg.getShares(c)), "shares"});
+            facts.add(new String[] {"MARKET STAKE / CAP", pct1(mkt) + " of " + pct1(TreasuryFund.OWNERSHIP_LIMIT).replace(".0", ""),
+                    "Monthly offer at fair value · " + nth(TreasuryFund.LIMIT_SALE_SHARE) + " of excess"});
+            facts.add(new String[] {"SHARES OUTSTANDING", shares(reg.getShares(c)), null});
             double bid = ex.bestBid(c), ask = ex.bestAsk(c);
             facts.add(new String[] {"BID / ASK / LAST", (Double.isNaN(bid) ? "none" : price(g, false, bid)) + " / "
                     + (Double.isNaN(ask) ? "none" : price(g, false, ask)) + " / "
                     + (ex.hasTraded(c) ? price(g, false, ex.lastTrade(c)) : "none"), c == Equity.BANK
-                    ? "the desk's asks are new shares; the fund never buys them"
-                    : "on today's book, the step posts it afresh; last traded " + (ex.hasTraded(c) ? month(book.lastTradeMonth()) : "never")});
+                    ? "New bank shares are ineligible."
+                    : "Orders reset monthly · last trade " + (ex.hasTraded(c) ? month(book.lastTradeMonth()) : "never")});
             String tag = c == Equity.BANK ? "BANK" : "SHARES";
             return new Security(Equity.COMPANIES[c], tag, price(g, false, p), p, note, facts);
         }
@@ -682,19 +681,19 @@ final class FundScreen {
         if (b != null) {
             BondMarket bm = g.getBondMarket();
             double v = bm.modelPrice(b, now), last = bm.lastPrice(b);
-            String note = Double.isNaN(last) ? "its value: it has never traded" : "its value; last traded at " + per100(last)
-                    + " in " + month(bm.bookOf(b).lastTradeMonth());
-            facts.add(new String[] {"PRICE", per100(v) + " per 100", "the curve and its issuer's risk"});
-            facts.add(new String[] {"YIELD", pct2(bm.modelYield(b, now)), "at its value"});
-            facts.add(new String[] {"COUPON", pct2(b.coupon()), "a year, paid monthly"});
-            facts.add(new String[] {"FALLS DUE", month(b.maturityMonth()), CityCalendar.until(now, b.maturityMonth())});
+            String note = Double.isNaN(last) ? "Model price · no trades"
+                    : "Model price · last trade " + per100(last) + " per 100 · " + month(bm.bookOf(b).lastTradeMonth());
+            facts.add(new String[] {"PRICE", per100(v) + " per 100", "Yield curve and issuer risk"});
+            facts.add(new String[] {"YIELD", pct2(bm.modelYield(b, now)), "At model price"});
+            facts.add(new String[] {"COUPON", pct2(b.coupon()), "Annual · paid monthly"});
+            facts.add(new String[] {"MATURITY", month(b.maturityMonth()), CityCalendar.until(now, b.maturityMonth())});
             facts.add(new String[] {"ISSUER", b.issuer(), "issued " + month(b.issueMonth())});
-            facts.add(new String[] {"EXPECTED LOSS", pct2(bm.expectedLoss(b.issuer())) + " a year",
-                    "its issuer's default rate times what a bond loses"});
-            facts.add(new String[] {"THE FUND HOLDS", d(g, b.city()), pct1(b.face() > 0 ? b.city() / b.face() : 0)
-                    + " of it; the bar, everyone who holds it"});
+            facts.add(new String[] {"EXPECTED LOSS", pct2(bm.expectedLoss(b.issuer())) + " annually",
+                    "Default rate × loss given default"});
+            facts.add(new String[] {"FUND HOLDING", d(g, b.city()), pct1(b.face() > 0 ? b.city() / b.face() : 0)
+                    + " of issue"});
             facts.add(new String[] {"OUTSTANDING", d(g, b.face()), b.writtenOff() > 0 ? d(g, b.writtenOff()) + " written off"
-                    : "none written off"});
+                    : "No write-offs"});
             return new Security(FundView.bondName(b), "BOND", per100(v) + " per 100", v, note, facts);
         }
         if (key.equals(FundLedger.PREFERRED_KEY) || key.equals(FundLedger.WARRANTS_KEY) || key.equals(FundLedger.PACKAGES_KEY)) {
@@ -702,10 +701,10 @@ final class FundScreen {
             String v = p == null ? d(g, 0) : d(g, p.value());
             boolean pref = key.equals(FundLedger.PREFERRED_KEY), loans = key.equals(FundLedger.PACKAGES_KEY);
             return new Security(securityName(g, key), loans ? "LOANS" : pref ? "PREFERRED" : "WARRANTS", v, p == null ? 0 : p.value(), loans
-                    ? "held, not traded: what the borrowers owe, paid down and written off as they pay and default" : pref
-                    ? "held, not traded: the bank redeems it at par" : "held, not traded: the bank buys them back, or they are exercised", facts);
+                    ? "Non-tradable · balance net of repayments and defaults" : pref
+                    ? "Non-tradable · redeemable at par" : "Non-tradable · repurchase or exercise", facts);
         }
-        return new Security(securityName(g, key), "GONE", "—", Double.NaN, "no longer on any book", facts);
+        return new Security(securityName(g, key), "CLOSED", "—", Double.NaN, "Off market", facts);
     }
 
     /** The lines of YOUR POSITION: a label, a figure, its colour (null: the head's ink), and a muted line under it (null: none). */
@@ -725,11 +724,11 @@ final class FundScreen {
         }
         if (lots.isEmpty()) {
             FundLedger.Lot l = g.getFund().getLedger().lot(key);
-            out.add(new PositionLine("The fund holds", "none", Palette.TEXT_MUTED, null));
+            out.add(new PositionLine("Fund holding", "none", Palette.TEXT_MUTED, null));
             if (l != null && (l.realized() != 0 || l.income() > 0)) {
                 Pnl r = pnl(sym(g), l.realized(), l.acbOut() > 0 ? l.realized() / l.acbOut() : Double.NaN);
-                out.add(new PositionLine("Realized, while it held it", r.text(), r.tone(), null));
-                out.add(new PositionLine("...and its income", d(g, l.income()), null, null));
+                out.add(new PositionLine("Realized gain", r.text(), r.tone(), null));
+                out.add(new PositionLine("Income", d(g, l.income()), null, null));
             }
             return out;
         }
@@ -737,50 +736,49 @@ final class FundScreen {
         double sumValue = 0, sumAcb = 0, sumReal = 0, sumIncome = 0;
         for (FundView.Position p : lots) {
             boolean bond = p.isBond();
-            String head = two ? (FundView.RESCUE.equals(p.kind()) ? "THE RESCUE BOOK" : "THE MARKET BOOK") : null;
+            String head = two ? (FundView.RESCUE.equals(p.kind()) ? "BANK RESCUE" : "MARKET PURCHASES") : null;
             if (head != null) out.add(new PositionLine(head, "", null, null));
             boolean loans = FundView.PACKAGES.equals(p.kind());
-            out.add(new PositionLine(bond ? "Face" : FundView.PREFERRED.equals(p.kind()) ? "At par" : loans ? "At balance" : "Shares",
+            out.add(new PositionLine(bond ? "Face value" : FundView.PREFERRED.equals(p.kind()) ? "At par" : loans ? "At balance" : "Shares",
                     bond || loans ? d(g, p.units()) : FundView.PREFERRED.equals(p.kind()) ? d(g, p.units()) : shares(p.units()), null, null));
             if (!FundView.WARRANTS.equals(p.kind()) && !FundView.PREFERRED.equals(p.kind()) && !loans) {
                 out.add(new PositionLine("Average cost", price(g, bond, p.average()), null,
-                        p.seeded() ? "counted at its market value in " + month(p.since()) + ", when cost tracking began" : null));
+                        p.seeded() ? "Cost tracking started at market value · " + month(p.since()) : null));
                 FundLedger.Lot lot = g.getFund().getLedger().lot(p.key());
                 double underValue = lot == null ? Double.NaN : lot.underValue(g.getFund().getLedger().moneyDust());
                 if (underValue >= FundLedger.BARGAIN) {
-                    out.add(new PositionLine("Bought below value", pct1(underValue) + " under", null,
-                            "what its buys paid against what they bought was worth at the step's "
-                                    + (bond ? "value" : "fair value") + ", " + d(g, lot.boughtValue())));
+                    out.add(new PositionLine("Purchase discount", pct1(underValue), null,
+                            (bond ? "Value at purchase " : "Fair value at purchase ") + d(g, lot.boughtValue())));
                 }
             }
             out.add(new PositionLine("Adjusted cost base", loans ? "—" : d(g, p.acb()), null, FundView.WARRANTS.equals(p.kind())
-                    ? "they came with the preferred, for nothing" : loans ? "no cost is kept of them: they are carried at what the borrowers owe" : null));
+                    ? "Free with preferred shares" : loans ? "Outstanding balance · cost untracked" : null));
             out.add(new PositionLine("Market value", d(g, p.value()), null, !p.stale(g.getMonth()) ? null
                     : p.company() >= 0 && g.getExchange().markedAtFair(p.company())
-                    ? "at fair value: last traded " + month(p.priceMonth()) : "at its last trade, " + month(p.priceMonth())));
+                    ? "Fair value · last trade " + month(p.priceMonth()) : "Last trade price · " + month(p.priceMonth())));
             if (!loans) {
                 Pnl un = pnl(sym(g), p.unrealized(), p.unrealizedPct());
                 out.add(new PositionLine("Unrealized", un.text(), un.tone(), null));
             }
             Pnl re = pnl(sym(g), p.realized(), Double.NaN);
-            out.add(new PositionLine("Realized", re.text(), re.tone(), loans ? "what the borrowers' defaults took off the balance" : null));
+            out.add(new PositionLine("Realized", re.text(), re.tone(), loans ? "Loan defaults" : null));
             String since = p.since() >= 0 ? "since " + month(p.since()) : null;
             out.add(new PositionLine(incomeLabel(p.kind()), d(g, p.income()), null,
-                    p.incomeBefore() > 0 ? "before " + month(p.since()) + ": " + d(g, p.incomeBefore()) : since));
+                    p.incomeBefore() > 0 ? "before " + month(p.since()) + " · " + d(g, p.incomeBefore()) : since));
             if (FundView.RESCUE.equals(p.kind())) {
                 double yoc = FundView.yieldOnCost(g, p);
-                if (Double.isFinite(yoc)) out.add(new PositionLine("Yield on what it cost", pct1(yoc) + " a year", null,
-                        "the dividend a share over the average cost a share"));
+                if (Double.isFinite(yoc)) out.add(new PositionLine("Yield on cost", pct1(yoc) + " annually", null,
+                        null));
             }
             Pnl tot = pnl(sym(g), p.totalReturn(), p.acb() > 0 ? p.totalReturn() / p.acb() : Double.NaN);
-            out.add(new PositionLine("Total return", tot.text(), tot.tone(), "unrealized, realized and income together"));
+            out.add(new PositionLine("Total return", tot.text(), tot.tone(), null));
             sumValue += p.value();
             sumAcb += Double.isNaN(p.acb()) ? 0 : p.acb();
             sumReal += p.realized();
             sumIncome += p.income();
         }
         if (two) {
-            out.add(new PositionLine("BOTH BOOKS", "", null, null));
+            out.add(new PositionLine("TOTAL", "", null, null));
             out.add(new PositionLine("Market value", d(g, sumValue), null, null));
             out.add(new PositionLine("Adjusted cost base", d(g, sumAcb), null, null));
             Pnl un = pnl(sym(g), sumValue - sumAcb, sumAcb > 0 ? (sumValue - sumAcb) / sumAcb : Double.NaN);
@@ -827,104 +825,103 @@ final class FundScreen {
         double limit = limitFor(g, key, buy, kind, steps);
         FundView.Quote q = FundView.quote(g, new FundView.Order(key, buy, byAmount, Math.max(0, figure), limit));
         List<PositionLine> lines = new ArrayList<>();
-        if (q == null) return new Ticket(null, lines, new Press(Look.HELD, "Not on any book", "it cannot be traded"), null, 0);
+        if (q == null) return new Ticket(null, lines, new Press(Look.HELD, "Unavailable for trading", null), null, 0);
         FundLedger ledger = g.getFund().getLedger();
         double dust = ledger.quantityDust(bond);
         double moneyDust = ledger.moneyDust();
-        String u = bond ? "of face" : "shares";
-        String unitsWord = bond ? d(g, q.units()) + " of face" : shares(q.units()) + " shares";
-        lines.add(new PositionLine("At", price(g, bond, q.price()), null, limit > 0 ? null : bond
-                ? "its value: the price the rule posts at" : "fair value: what the rule asks; it bids "
-                        + pct1(TreasuryFund.RULE_PREMIUM).replace(".0", "") + " over, at the desk's ask"));
+        String u = bond ? "face value" : "shares";
+        String unitsWord = bond ? d(g, q.units()) + " face value" : shares(q.units()) + " shares";
+        lines.add(new PositionLine("Order price", price(g, bond, q.price()), null, limit > 0 ? null : bond
+                ? "Automatic orders at model price" : "Automatic ask at fair value · bid "
+                        + pct1(TreasuryFund.RULE_PREMIUM).replace(".0", "") + " above fair value"));
         if (q.units() > 0) {
-            lines.add(new PositionLine(buy ? "You would buy" : "You would sell", unitsWord + " · " + d(g, q.money()), null,
-                    q.capped() ? "capped at the room under the " + pct1(TreasuryFund.OWNERSHIP_LIMIT).replace(".0", "")
-                            + " cap: past it the rule asks the excess back " + nth(TreasuryFund.LIMIT_SALE_SHARE)
-                            + " a month at fair value, from the next step, ahead of the companies' buybacks" : null));
-            lines.add(new PositionLine(buy ? "Offered at or under it today" : "Bid at or over it today",
-                    q.offeredUnits() > dust ? (bond ? d(g, q.offeredUnits()) + " of face" : shares(q.offeredUnits()))
-                            + " for " + d(g, q.offeredMoney()) + ", " + price(g, bond, q.offeredAverage()) + " on average" : "nothing",
-                    null, "on today's book: the step withdraws every order and posts again before yours"));
+            lines.add(new PositionLine(buy ? "Buy" : "Sell", unitsWord + " · " + d(g, q.money()), null,
+                    q.capped() ? "Limited to " + pct1(TreasuryFund.OWNERSHIP_LIMIT).replace(".0", "")
+                            + " ownership. Monthly offer from next month · " + nth(TreasuryFund.LIMIT_SALE_SHARE)
+                            + " of excess at fair value before buybacks." : null));
+            lines.add(new PositionLine(buy ? "Asks ≤ order price" : "Bids ≥ order price",
+                    q.offeredUnits() > dust ? (bond ? d(g, q.offeredUnits()) + " face value" : shares(q.offeredUnits()))
+                            + " for " + d(g, q.offeredMoney()) + " · avg " + price(g, bond, q.offeredAverage()) : "none",
+                    null, "Orders reset before yours posts."));
             if (q.rests() > dust) {
-                String ahead = q.aheadUnits() > dust ? "behind " + (bond ? d(g, q.aheadUnits()) + " of face" : shares(q.aheadUnits()) + " shares")
-                        + " at or " + (buy ? "over" : "under") + " its price"
-                        + (q.aheadRule() > dust ? ", " + (bond ? d(g, q.aheadRule()) : shares(q.aheadRule())) + " of them the rule's own" : "")
-                        + (Double.isFinite(q.aheadBuyback()) ? ", the company's own buyback at " + price(g, false, q.aheadBuyback()) + " first" : "")
-                        : "nobody ahead of it at that price";
-                lines.add(new PositionLine("Would wait for the month", (bond ? d(g, q.rests()) + " of face" : shares(q.rests()) + " shares"), null, ahead));
+                String ahead = q.aheadUnits() > dust ? "Ahead · " + (bond ? d(g, q.aheadUnits()) + " face value" : shares(q.aheadUnits()) + " shares")
+                        + (buy ? " at or above your price" : " at or below your price")
+                        + (q.aheadRule() > dust ? " · automatic " + (bond ? d(g, q.aheadRule()) : shares(q.aheadRule())) : "")
+                        + (Double.isFinite(q.aheadBuyback()) ? " · priority buyback " + price(g, false, q.aheadBuyback()) : "")
+                        : "No prior orders at this price";
+                lines.add(new PositionLine("Open for one month", (bond ? d(g, q.rests()) + " face value" : shares(q.rests()) + " shares"), null, ahead));
             }
         }
         if (Double.isFinite(q.overFair()) && Math.abs(q.overFair()) > 1e-9) {
-            lines.add(new PositionLine(q.overFair() > 0 ? "Over fair value" : "Under fair value", signedPct(q.overFair()), null,
-                    buy ? (q.overFair() > 0 ? "the seller is paid more than the register reckons; the fund carries it at the last trade"
-                            : "a seller has to come down to it")
-                            : (q.overFair() > 0 ? "a buyer has to come up to it" : "the buyer pays less than the register reckons")));
+            lines.add(new PositionLine(q.overFair() > 0 ? "Above fair value" : "Below fair value", signedPct(q.overFair()), null,
+                    buy ? (q.overFair() > 0 ? "Premium paid. The last trade sets the valuation."
+                            : "A seller must accept the lower price.")
+                            : (q.overFair() > 0 ? "A buyer must accept the higher price." : "Sale below fair value.")));
         }
-        lines.add(new PositionLine("Fee", "none", null, "the books charge nobody to trade"));
+        lines.add(new PositionLine("Fee", "none", null, null));
         double free = g.fundCashFree();
         boolean short_ = buy && q.money() > free + moneyDust;
         if (buy) {
-            lines.add(new PositionLine("The fund's free cash", d(g, q.cash()) + " → " + d(g, q.cashAfter()),
-                    q.cashAfter() < -moneyDust ? Palette.WARN : null, "held for this order from now until the step after next; "
-                    + "the rule bids with the rest"));
+            lines.add(new PositionLine("Free cash", d(g, q.cash()) + " → " + d(g, q.cashAfter()),
+                    q.cashAfter() < -moneyDust ? Palette.WARN : null, "Cash reserved now until fill or expiry after next month."));
             if (short_ && free > 0) {
-                lines.add(new PositionLine("More than its free cash", "only " + d(g, free) + " of it is placed", Palette.WARN,
-                        "an order holds its money from the moment it is placed; pay in for the rest"));
+                lines.add(new PositionLine("Insufficient cash", "Limit " + d(g, free), Palette.WARN,
+                        "Pay in to cover the balance."));
             }
         }
         if (q.units() > 0) {
-            lines.add(new PositionLine("The position after", (bond ? d(g, q.unitsAfter()) + " " + u : shares(q.unitsAfter()) + " " + u),
-                    null, "if all of it fills: cost " + d(g, q.acbAfter()) + ", " + price(g, bond, q.averageAfter()) + " on average"));
+            lines.add(new PositionLine("Position after fill", (bond ? d(g, q.unitsAfter()) + " " + u : shares(q.unitsAfter()) + " " + u),
+                    null, "Full fill · cost " + d(g, q.acbAfter()) + " · avg " + price(g, bond, q.averageAfter())));
             if (!buy) {
                 Pnl r = pnl(sym(g), q.realized(), q.acbOut() > 0 && q.offeredUnits() > 0 && q.units() > 0
                         ? q.realized() / (q.acbOut() * q.offeredUnits() / q.units()) : Double.NaN);
-                lines.add(new PositionLine("Cost out", d(g, q.acbOut()), null, "its share of the adjusted cost base"));
-                lines.add(new PositionLine("Realized on what is bid today", r.text(), r.tone(), null));
+                lines.add(new PositionLine("Cost basis sold", d(g, q.acbOut()), null, null));
+                lines.add(new PositionLine("Realized at current bids", r.text(), r.tone(), null));
             }
             if (Double.isFinite(q.markAfter())) {
-                lines.add(new PositionLine("The last trade would be", price(g, bond, q.markAfter()),
-                        null, bond ? "the bond's last trade; the fund marks its bonds at their value"
-                        : "the price every holding is marked at" + (!Double.isFinite(q.markMove()) ? ""
-                        : Math.abs(q.markMove()) < 0.0005 ? ": what the fund keeps would be marked where it is now"
-                        : ": what the fund keeps would be marked " + signedPct(q.markMove()))));
+                lines.add(new PositionLine("Last trade after fill", price(g, bond, q.markAfter()),
+                        null, bond ? "Bond held at model price"
+                        : "Valuation" + (!Double.isFinite(q.markMove()) ? ""
+                        : Math.abs(q.markMove()) < 0.0005 ? " unchanged"
+                        : " " + signedPct(q.markMove()))));
             }
             if (!bond) {
-                lines.add(new PositionLine("The market book against the cap", pct1(q.capBefore()) + " → " + pct1(q.capAfter()), null,
-                        (q.capOrders() >= 0.0005 ? (buy ? "counting the " + pct1(q.capOrders()) + " the fund's other buys on it could add"
-                                : "the fund's buys on it could add " + pct1(q.capOrders())) + "; " : "")
-                                + (buy && q.ruleGivesWay() > FundLedger.DUST ? "the rule's bid makes way for "
-                                + shares(q.ruleGivesWay()) + " shares of yours; " : "")
-                                + "room for " + shares(q.room()) + " shares, " + d(g, q.cappedAt()) + " at this price"));
+                lines.add(new PositionLine("Market stake / cap", pct1(q.capBefore()) + " → " + pct1(q.capAfter()), null,
+                        (q.capOrders() >= 0.0005 ? (buy ? "Includes " + pct1(q.capOrders()) + " in other buys"
+                                : "Open buys +" + pct1(q.capOrders())) + " · " : "")
+                                + (buy && q.ruleGivesWay() > FundLedger.DUST ? "Automatic bid reduced by "
+                                + shares(q.ruleGivesWay()) + " shares · " : "")
+                                + "Capacity " + shares(q.room()) + " shares · " + d(g, q.cappedAt())));
             }
         }
         // ...and a buy the cap leaves no room for: the step would post none of it (Exchange.fundRoom()).
         boolean noRoom = buy && !bond && q.capped() && !(q.units() > FundLedger.DUST);
         String cap = pct1(TreasuryFund.OWNERSHIP_LIMIT).replace(".0", "");
         if (noRoom) {
-            lines.add(new PositionLine("The market book against the cap", pct1(q.capBefore()) + " held"
-                    + (q.capOrders() >= 0.0005 ? ", " + pct1(q.capOrders()) + " more in your orders" : ""), null,
-                    "no room for this order under the " + cap + " cap: the step would post none of it"));
+            lines.add(new PositionLine("Market stake / cap", pct1(q.capBefore()) + " held"
+                    + (q.capOrders() >= 0.0005 ? " · " + pct1(q.capOrders()) + " in orders" : ""), null,
+                    "Order blocked by " + cap + " ownership cap"));
         }
         Press press;
         String held = null;
         double holding = q.unitsHeld();
         String money = d(g, short_ ? free : q.money());
         if (buy && !(free > 0)) {
-            press = new Press(Look.HELD, "The fund's free cash is " + d(g, 0), "pay in from the treasury first");
+            press = new Press(Look.HELD, "No free cash · " + d(g, 0), null);
             held = "pay in";
         } else if (!buy && !(holding > dust)) {
-            press = new Press(Look.HELD, "The fund holds none to sell", null);
+            press = new Press(Look.HELD, "Nothing to sell", null);
         } else if (noRoom) {
-            press = new Press(Look.HELD, "No room under the " + cap + " cap", q.capOrders() >= 0.0005
-                    ? "what the fund holds of it and your orders on it come to it" : "the fund holds that much of it already");
+            press = new Press(Look.HELD, (q.capOrders() >= 0.0005 ? "Holdings and orders" : "Holdings")
+                    + " at " + cap + " cap", null);
         } else if (!(figure > 0) || !(q.units() > dust)) {
-            press = new Press(Look.CHOOSE, buy ? "Choose an amount" : "Choose how many", null);
+            press = new Press(Look.CHOOSE, buy ? "Choose an amount" : "Choose a quantity", null);
         } else if (!review) {
-            press = new Press(Look.GO, "Review: " + (buy ? "buy " : "sell ") + (buy && (byAmount || short_) ? money + " of "
+            press = new Press(Look.GO, "Review · " + (buy ? "buy " : "sell ") + (buy && (byAmount || short_) ? money + " of "
                     : unitsWord + " of ") + name, null);
         } else {
-            press = new Press(Look.GO, "Place it: " + (buy ? "buy " : "sell ") + (buy && (byAmount || short_) ? money
-                    : unitsWord), "on the book at the next step, good for a month");
+            press = new Press(Look.GO, "Place order · " + (buy ? "buy " : "sell ") + (buy && (byAmount || short_) ? money
+                    : unitsWord) + " · next month only", null);
         }
         return new Ticket(q, lines, press, held, limit);
     }
@@ -999,10 +996,10 @@ final class FundScreen {
                 }
                 if (inside.size() == 1) out.add(inside.get(0));
                 else {
-                    String verb = FundLedger.BUY.equals(a.kind()) ? "bought" : "sold";
+                    String verb = FundLedger.BUY.equals(a.kind()) ? "Bought" : "Sold";
                     FundView.ActivityTotals totals = FundView.activityTotals(lines.subList(i, j));
-                    out.add(new Act(a.month(), "The rule " + verb + " " + totals.lines() + (bondRow ? " bonds" : " companies' shares"),
-                            "the rule", "", d(g, totals.money()), FundLedger.SELL.equals(a.kind()) ? pnl(sym(g), totals.realized(), Double.NaN) : null,
+                    out.add(new Act(a.month(), verb + " " + totals.lines() + (bondRow ? " bonds" : " companies' shares"),
+                            "Automatic", "", d(g, totals.money()), FundLedger.SELL.equals(a.kind()) ? pnl(sym(g), totals.realized(), Double.NaN) : null,
                             totals.realized(), null, false, inside));
                 }
                 i = j;
@@ -1023,10 +1020,10 @@ final class FundScreen {
             if ("gone".equals(l.row().note())) off++;
             inside.add(act(g, l));
         }
-        String what = off == totals.lines() ? "Written off: " + off + " " + sector + " bonds, their face gone"
-                : "Written down: " + totals.lines() + " " + sector + " bonds, " + d(g, totals.units()) + " of their face"
-                + (off > 0 ? ", " + off + " of them written off" : "");
-        return new Act(down.get(0).month(), what, "the model", "", totals.money() > 0 ? d(g, totals.money()) : "",
+        String what = off == totals.lines() ? "Written off · " + off + " " + sector + " bonds · full face value"
+                : "Written down · " + totals.lines() + " " + sector + " bonds · " + d(g, totals.units()) + " face value"
+                + (off > 0 ? " · " + off + " written off" : "");
+        return new Act(down.get(0).month(), what, "System", "", totals.money() > 0 ? d(g, totals.money()) : "",
                 totals.realized() != 0 ? pnl(sym(g), totals.realized(), Double.NaN) : null, totals.realized(), null, false, inside, sector);
     }
 
@@ -1034,11 +1031,11 @@ final class FundScreen {
     static Act act(Game g, FundView.Line l) {
         if (l.row() == null) {
             if (l.resolution() != null) {
-                return new Act(l.month(), "Rescued the bank for its shares: " + d(g, l.resolution().paid())
-                        + " (from the record of rescues)", "the model", "", d(g, l.resolution().paid()), null, 0,
+                return new Act(l.month(), "Bank rescue · shares for " + d(g, l.resolution().paid())
+                        + " (rescue log)", "System", "", d(g, l.resolution().paid()), null, 0,
                         FundLedger.rescueKey(Equity.COMPANIES[Equity.BANK]), true, List.of());
             }
-            return new Act(l.month(), l.entry().label() + " (from the decision log)", "you", "", "", null, 0, null, true, List.of());
+            return new Act(l.month(), l.entry().label() + " (decision log)", "Manual", "", "", null, 0, null, true, List.of());
         }
         FundLedger.Activity a = l.row();
         boolean bond = a.key() != null && a.key().startsWith("B:");
@@ -1049,55 +1046,55 @@ final class FundScreen {
                 || FundLedger.MATURED.equals(a.kind()))
                 ? (bond ? d(g, a.units()) + " face" : shares(a.units())) : "";
         Pnl real = a.realized() != 0 ? pnl(sym(g), a.realized(), Double.NaN) : null;
-        String what, by = a.hand() ? "your order" : "the model";
+        String what, by = a.hand() ? "Manual" : "System";
         switch (a.kind()) {
             case FundLedger.BUY, FundLedger.SELL -> {
                 boolean b = FundLedger.BUY.equals(a.kind());
                 if (a.hand() && a.asked() > 0) {
                     String done = (bond ? d(g, a.units()) : shares(a.units())) + " of " + (bond ? d(g, a.asked()) + " face" : shares(a.asked()) + " shares");
                     String at = a.units() > dust ? " at " + price(g, bond, a.average(dust)) : "";
-                    what = "Your order: " + (b ? "bought " : "sold ") + done + " of " + name + at
-                            + (a.open() ? " so far, on the book until the next step"
-                            : a.lapsed() > dust ? " - " + (bond ? d(g, a.lapsed()) + " face" : shares(a.lapsed()))
-                            + " lapsed" + (b ? ", " + d(g, a.lapsed() * a.limit()) + " back to the fund" : "") : "");
+                    what = (b ? "Bought " : "Sold ") + done + " of " + name + at
+                            + (a.open() ? " · open until next month"
+                            : a.lapsed() > dust ? " · " + (bond ? d(g, a.lapsed()) + " face value" : shares(a.lapsed()))
+                            + " expired" + (b ? " · " + d(g, a.lapsed() * a.limit()) + " released" : "") : "");
                 } else {
-                    what = (a.hand() ? "Your order " : "The rule ") + (b ? "bought " : "sold ") + name
+                    what = (b ? "Bought " : "Sold ") + name
                             + (a.units() > dust ? " at " + price(g, bond, a.average(dust)) : "");
-                    by = a.hand() ? "your order" : "the rule";
+                    by = a.hand() ? "Manual" : "Automatic";
                 }
-                if (!a.hand()) by = "the rule";
+                if (!a.hand()) by = "Automatic";
                 double underValue = a.underValue(ledger.moneyDust());
-                if (b && underValue >= FundLedger.BARGAIN) what += ", " + Math.round(underValue * 100) + "% under its value";
+                if (b && underValue >= FundLedger.BARGAIN) what += " · " + Math.round(underValue * 100) + "% below value";
                 if (a.hand() && !bond && a.units() > FundLedger.DUST) what += markAfter(g, a);
             }
-            case FundLedger.LAPSED -> what = "Your order to " + (a.buy() ? "buy " : "sell ") + name + " was not posted: "
-                    + (a.note() == null ? "nothing to post" : a.note());
+            case FundLedger.LAPSED -> what = (a.buy() ? "Buy rejected · " : "Sell rejected · ") + name + " · "
+                    + (a.note() == null ? "no eligible quantity" : a.note());
             case FundLedger.DIVIDEND -> what = "Dividends from " + (int) Math.round(a.units()) + (a.units() == 1 ? " company" : " companies");
             case FundLedger.COUPON -> what = "Coupons on " + (int) Math.round(a.units()) + (a.units() == 1 ? " bond" : " bonds");
             case FundLedger.LENDING_FEE -> what = lendingFeeWords(a.units());
             case FundLedger.MATURED -> what = name + " repaid at par";
             case FundLedger.WRITTEN_DOWN -> what = "gone".equals(a.note()) ? writtenOffWords(name, bond)
-                    : "Written down: " + name + ", " + d(g, a.units()) + " of its face";
-            case FundLedger.RESCUE -> what = "Rescued the bank for its shares: " + d(g, a.money())
-                    + (a.realized() < 0 ? "; its market-book shares went with the rest, for nothing" : "");
+                    : "Written down · " + name + " · " + d(g, a.units()) + " face value";
+            case FundLedger.RESCUE -> what = "Bank rescue · shares for " + d(g, a.money())
+                    + (a.realized() < 0 ? " · market shares cancelled without compensation" : "");
             case FundLedger.PREFERRED -> what = switch (a.note() == null ? "" : a.note()) {
-                case "bought" -> "Bought the bank's preferred";
-                case "redeemed" -> "The bank redeemed its preferred at par";
-                case "cancelled" -> "The bank's preferred cancelled: the hole took it";
-                default -> "Dividends on the bank's preferred";
+                case "bought" -> "Bought bank preferred shares";
+                case "redeemed" -> "Bank preferred shares redeemed at par";
+                case "cancelled" -> "Bank preferred shares cancelled to absorb losses";
+                default -> "Bank preferred dividends";
             };
             case FundLedger.WARRANTS -> what = switch (a.note() == null ? "" : a.note()) {
-                case "bought back" -> "The bank bought its warrants back";
-                case "exercised" -> "The warrants exercised: " + shares(a.units()) + " new shares into the rescue book";
-                default -> "The warrants cancelled with the preferred";
+                case "bought back" -> "Bank repurchased warrants";
+                case "exercised" -> "Warrants exercised · " + shares(a.units()) + " new rescue shares";
+                default -> "Warrants cancelled with preferred shares";
             };
-            case FundLedger.PAY_IN -> { what = a.hand() ? "Paid in from the treasury" : "Paid in by the yearly share, at the year end"; by = a.hand() ? "you" : "the rule"; }
-            case FundLedger.DRAW_OUT -> { what = "Drawn out to the treasury"; by = "you"; }
-            case FundLedger.TRANSFER -> what = "The withdrawal to the treasury";
+            case FundLedger.PAY_IN -> { what = a.hand() ? "Treasury deposit" : "Year-end contribution"; by = a.hand() ? "Manual" : "Automatic"; }
+            case FundLedger.DRAW_OUT -> { what = "Manual withdrawal to treasury"; by = "Manual"; }
+            case FundLedger.TRANSFER -> what = "Monthly treasury transfer";
             case FundLedger.SPLIT -> what = name + " split " + (a.note() == null ? "" : a.note());
-            case FundLedger.TRACKING -> what = a.units() > 0 ? "Cost tracking began with " + (int) Math.round(a.units())
+            case FundLedger.TRACKING -> what = a.units() > 0 ? "Initial cost tracking · " + (int) Math.round(a.units())
                     + (Math.round(a.units()) == 1 ? " holding" : " holdings")
-                    + ": those bought on the market counted at their market value this month" : "Cost tracking began";
+                    + " · market purchases at current value" : "Cost tracking began";
             default -> what = a.kind();
         }
         String money = a.money() > 0 ? d(g, a.money()) : "";
@@ -1110,7 +1107,7 @@ final class FundScreen {
         if (c < 0) return "";
         OrderBook book = g.getExchange().bookOf(c);
         if (book == null || book.lastTradeMonth() != a.month() || !(book.lastPrice() > 0)) return "";
-        return " - the month's last trade, " + price(g, false, book.lastPrice()) + ", is its mark";
+        return " · last trade price " + price(g, false, book.lastPrice());
     }
 
     /* =====================================================================
@@ -1119,21 +1116,17 @@ final class FundScreen {
 
     /** WHAT IT HOLDS' (i). */
     static String holdsInfo() {
-        return String.format("Shares at the exchange's price, bonds at the market's valuation, the preferred at par and "
-                        + "its warrants at their Black-Scholes value. The rule keeps %s of its market book and cash in "
-                        + "shares and the rest in bonds, and trades back when shares pass %s or fall %.0f points under "
-                        + "the aim. It buys only on the market - never a new issue, never the city's own paper - and what "
-                        + "does not fit waits as cash, which earns nothing, as the treasury's own does not; cash past the "
-                        + "room its caps leave - %s of each company, and the bonds in issue - goes to the budget, %s a month.",
+        return String.format("Block size reflects value. Shares use market quotes, bonds use model prices, preferred shares use par and warrants use Black-Scholes. "
+                + "Target equities %s of market holdings plus cash. Rebalance above %s or %.0f percentage points below target. "
+                + "New issues and city debt are ineligible. Cash earns no interest. Capacity depends on the %s ownership cap and outstanding bonds. "
+                + "Monthly transfer of excess cash · %s.",
                 pct1(TreasuryFund.EQUITY_WEIGHT), pct1(TreasuryFund.REBALANCE_OVER), TreasuryFund.REBALANCE_UNDER * 100,
                 pct1(TreasuryFund.OWNERSHIP_LIMIT).replace(".0", ""), nth(TreasuryFund.IDLE_TRANSFER_SHARE));
     }
 
     /** THE CITY'S FUND's (i). */
-    static final String HERO_INFO = "Everything the fund holds at the marks every other holder uses, and its cash. The "
-            + "return beside it is over the chart's window: what it gained less what was paid in and taken out in that "
-            + "time, against what it was worth at the start (Modified Dietz, each flow weighted by the time it was in). "
-            + "Green is a gain and red a loss; the prices themselves never are.";
+    static final String HERO_INFO = "Fund value includes cash. Return uses Modified Dietz over the selected period, "
+            + "weighting deposits and withdrawals by time invested. Green indicates a gain and red a loss.";
 
     /** WHAT IT IS WORTH: the fund's worth and its return over the chart's window, what made it, and the worth over the years with the bank's rescue marked (the old Portfolio's hero, drawn in the one page's column). */
     Node worthCard(Game g) {
@@ -1156,7 +1149,7 @@ final class FundScreen {
         return Kept.scope("hero", () -> {
             Label ret = words(w.ret(), Palette.SIZE_BODY + 1, w.retTone());
             List<Node> said = new ArrayList<>();
-            said.add(caption("WHAT IT IS WORTH", HERO_INFO, g.getFund().getResolutions().isEmpty() ? null : Kept.scope("rescued", () -> muted("the bank's rescue flagged"))));
+            said.add(caption("FUND VALUE", HERO_INFO, g.getFund().getResolutions().isEmpty() ? null : Kept.scope("rescued", () -> muted("Bank rescues marked"))));
             if (!narrow) {
                 said.add(Kept.scope("value", () -> {
                     Label value = figure(w.value(), 28, Palette.TEXT_HEAD);
@@ -1173,17 +1166,16 @@ final class FundScreen {
             if (w.recorded() != null) said.add(Kept.scope("recorded", () -> muted(w.recorded())));
             Node walked = walk == null || bare ? null : Kept.scope("walk", () -> walkLines(g, walk));
             Node since = Kept.scope("since", () -> infoLine(w.since(), w.sinceInfo(), true, Palette.SIZE_BODY, Palette.TEXT_LABEL, narrow ? PanelPieces.CARD_WIDE : 700));
-            Node picture = bare ? Kept.scope("bare", () -> line("Nothing has been paid in: its worth is drawn from the month something is. Pay in is on Rules & cash."))
+            Node picture = bare ? null
                     : h.months() >= 2 ? Kept.scope("chart", () -> {
                 TimeChart chart = worthChart(g);
                 chart.onSettled(this::redraw);
                 return chart;
-            }) : Kept.scope("nochart", () -> line("The fund's worth is recorded a month at a time from this "
-                    + "build on; a month on, the chart starts."));
+            }) : Kept.scope("nochart", () -> line("Chart available next month."));
             // The return, the chart, and what made it, one under the other: in the panel and in the wide page's column beside the rules alike.
             VBox left = Kept.column(6);
             left.getChildren().addAll(said);
-            left.getChildren().add(picture);
+            if (picture != null) left.getChildren().add(picture);
             if (walked != null) left.getChildren().add(walked);
             left.getChildren().add(since);
             return card(left);
@@ -1267,8 +1259,7 @@ final class FundScreen {
             // The rules stand beside the panel; the orders that wait and the yearly share's facts stay under the page, the rest is Wide's.
             if (ui.frame != null) ui.frame.dock.show(DOCK, List.of(() -> rulesCard(g, true)));
             rulesDetails(page, true);
-            page.getChildren().add(Kept.scope("wide", () -> card(PanelPieces.openWide(ui, "Every holding with its cost, since it began by kind, the record and what the rule owes",
-                    "The holdings as a table, what each kind has made, every line of the record, and the rest of the rules' cards."))));
+            page.getChildren().add(Kept.scope("wide", () -> card(PanelPieces.openWide(ui, "Holdings, returns, activity and rules", null))));
             return;
         }
         if (ui.frame != null) ui.frame.dock.hide();
@@ -1300,21 +1291,23 @@ final class FundScreen {
 
     /** The verdict's words: what the fund paid the treasury against what it earned (pure: the probe reads them). It has no danger line, so nothing here is a verdict's colour. */
     static String verdictTitle(double transfer, double income, boolean earns) {
-        if (!(transfer > 0)) return "It paid the treasury nothing last month";
-        if (!(income > 0)) return "It pays the treasury and earned nothing";
+        if (!(transfer > 0)) return "No treasury transfer last month";
+        if (!(income > 0)) return "Treasury transfer without income";
         double ratio = transfer / income;
-        if (earns || Math.abs(ratio - 1) < .005) return "It pays the treasury what it earns";
-        if (ratio < 1) return "It pays the treasury less than it earns";
-        if (Math.abs(ratio - 2) < .05) return "It pays the treasury twice what it earns";
-        return String.format("It pays the treasury %.1f times what it earns", ratio);
+        if (earns || Math.abs(ratio - 1) < .005) return earns ? "Treasury transfer from prior income" : "Treasury transfer matches income";
+        if (ratio < 1) return "Treasury transfer below income";
+        if (Math.abs(ratio - 2) < .05) return "Treasury transfer at twice income";
+        return String.format("Treasury transfer %.1f× income", ratio);
     }
 
     /** ...and the line under it: what went out and by which rule, and what came in against it. */
     static String verdictLine(Game g, FundView.Portfolio p) {
         TreasuryFund f = g.getFund();
-        String rule = f.paysWhatItEarns() ? "what it earns, paid the month after" : withdrawalShare(f.getWithdrawal());
-        return d(g, p.transferLastMonth()) + " out last month, " + rule + "; " + d(g, p.incomeLastMonth()) + " came in (" + INCOME_KINDS + ")"
-                + (p.transferLastMonth() > 0 && p.incomeLastMonth() > 0 ? ": " + pct1(p.incomeLastMonth() / p.transferLastMonth()).replace(".0%", "%") + " of the transfer" : "") + ".";
+        String rule = f.paysWhatItEarns() ? "Previous month's income" : withdrawalShare(f.getWithdrawal());
+        return "Last month · transfer " + d(g, p.transferLastMonth()) + " · " + rule
+                + " · income " + d(g, p.incomeLastMonth()) + " (" + INCOME_KINDS + ")"
+                + (p.transferLastMonth() > 0 && p.incomeLastMonth() > 0 ? " · coverage "
+                + pct1(p.incomeLastMonth() / p.transferLastMonth()).replace(".0%", "%") : "");
     }
 
     /**
@@ -1334,11 +1327,10 @@ final class FundScreen {
     VBox verdictCard(Game g) {
         FundView.Portfolio p = FundView.portfolio(g);
         boolean empty = p.value() == 0 && p.putIn() == 0;
-        Label title = strongWords(empty ? "The fund is empty" : verdictTitle(p.transferLastMonth(), p.incomeLastMonth(), g.getFund().paysWhatItEarns()),
+        Label title = strongWords(empty ? "No deposits yet" : verdictTitle(p.transferLastMonth(), p.incomeLastMonth(), g.getFund().paysWhatItEarns()),
                 Palette.SIZE_HEADING + 2, Palette.TEXT_HEAD);
-        Label says = words(empty ? "Nothing has been paid in: the rules beside the page pay in, and set what it pays the treasury." : verdictLine(g, p),
-                Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL);
-        VBox words = Kept.column(2, title, says);
+        VBox words = Kept.column(2, title);
+        if (!empty) words.getChildren().add(Kept.scope("flows", () -> words(verdictLine(g, p), Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL)));
         HBox.setHgrow(words, Priority.ALWAYS);
         HBox row = Kept.row(12, Pieces.icon(Icons.SAFE, Palette.MONEY, 30), words);
         row.setAlignment(Pos.CENTER_LEFT);
@@ -1350,7 +1342,7 @@ final class FundScreen {
     /** What the rescue of the bank drew on the fund, as marks over the worth's chart: each resolution's month and what the city paid (TreasuryFund.getResolutions()). */
     static List<ChartModel.Mark> rescueMarks(Game g) {
         List<ChartModel.Mark> out = new ArrayList<>();
-        for (TreasuryFund.Resolution r : g.getFund().getResolutions()) out.add(new ChartModel.Mark(r.month(), "the bank rescued, " + d(g, r.paid())));
+        for (TreasuryFund.Resolution r : g.getFund().getResolutions()) out.add(new ChartModel.Mark(r.month(), "Bank rescue · " + d(g, r.paid())));
         return out;
     }
 
@@ -1389,7 +1381,7 @@ final class FundScreen {
                     : bond ? FILL_BOND : h.worth() / total >= BIG_BLOCK ? FILL_BIG : FILL_SHARE;
             out.add(new Cell(key, h.name(), null, h.worth(), fill, h.paidNow()));
         }
-        if (cash > 0) out.add(new Cell(CASH, "Its cash", Icons.COIN, cash, FILL_CASH, "earns nothing"));
+        if (cash > 0) out.add(new Cell(CASH, "Cash", Icons.COIN, cash, FILL_CASH, "no interest"));
         out.sort((a, b) -> Double.compare(b.worth(), a.worth()));
         return out;
     }
@@ -1404,11 +1396,11 @@ final class FundScreen {
         double total = 0;
         for (Cell c : cells) total += c.worth();
         double whole = total;
-        Label aim = words("shares " + pct1(g.fundEquityShare()) + " · the aim " + pct1(TreasuryFund.EQUITY_WEIGHT), Palette.SIZE_LABEL, Palette.TEXT_MUTED);
-        Node head = sectionHead("WHAT IT HOLDS", holdsInfo(), aim);
+        Label aim = words("Shares " + pct1(g.fundEquityShare()) + " · target " + pct1(TreasuryFund.EQUITY_WEIGHT), Palette.SIZE_LABEL, Palette.TEXT_MUTED);
+        Node head = sectionHead("ASSET ALLOCATION", holdsInfo(), aim);
         Node map;
         if (cells.isEmpty()) {
-            map = Kept.scope("nothing", () -> line("It holds nothing, and no cash."));
+            map = Kept.scope("nothing", () -> line("No holdings or cash."));
         } else {
             map = Kept.scope("treemap", () -> {
                 Treemap tm = Kept.of(Treemap.class, Treemap::new);
@@ -1424,7 +1416,7 @@ final class FundScreen {
                 return tm;
             });
         }
-        return card(head, Kept.scope("sized", () -> muted("sized by worth · a click opens a holding")), map, Kept.scope("search", () -> searchBlock(g)));
+        return card(head, map, Kept.scope("search", () -> searchBlock(g)));
     }
 
     /** One block: its name with its icon, its worth and its share of the fund, whichever of them the block is big enough to hold (Treemap.fit()). */
@@ -1548,9 +1540,7 @@ final class FundScreen {
     static final String FLOW_IN = Palette.MONEY, FLOW_OUT = "#b0563b";
 
     /** ITS CASH LAST MONTH's (i). */
-    static final String MONTH_INFO = "What came into the fund's cash and went out of it in the month just played, each from the fund's own counters: "
-            + "the dividends, lending fees and coupons it was paid, the bonds that repaid, what it sold, what it paid the treasury and what it bought. "
-            + "The whole record, line by line, opens Wide.";
+    static final String MONTH_INFO = "Monthly investment cash flows and treasury transfers. Open Wide for the full activity log.";
 
     /** The month's steps, in the order they are drawn: what came in, then what went out. Each is the fund's own counter; a step that is nothing is not drawn (pure: the probe reads them). */
     static List<Pieces.Step> monthSteps(Game g) {
@@ -1560,9 +1550,9 @@ final class FundScreen {
         step(out, "lending fees", f.getMonthLendingFees(), Icons.COIN);
         step(out, "coupons", f.getMonthCoupons(), Icons.PAPER);
         step(out, "bonds repaid", f.getMonthPrincipal(), Icons.PAPER);
-        step(out, "sold", f.getMonthSold(), Icons.EXCHANGE);
-        step(out, "to the treasury", -(f.getTransferPaid() + f.getTransferPaidLate()), Icons.ARROW_OUT);
-        step(out, "bought", -f.getMonthBought(), Icons.EXCHANGE);
+        step(out, "sales", f.getMonthSold(), Icons.EXCHANGE);
+        step(out, "treasury transfers", -(f.getTransferPaid() + f.getTransferPaidLate()), Icons.ARROW_OUT);
+        step(out, "purchases", -f.getMonthBought(), Icons.EXCHANGE);
         return out;
     }
 
@@ -1576,10 +1566,10 @@ final class FundScreen {
     /** ITS CASH LAST MONTH: the waterfall of what came in and went out. */
     VBox monthCard(Game g) {
         List<Pieces.Step> steps = monthSteps(g);
-        VBox card = card(caption("ITS CASH LAST MONTH", MONTH_INFO, muted("what came in and went out")));
+        VBox card = card(caption("CASH FLOW LAST MONTH", MONTH_INFO));
         card.getProperties().put(MONTH, "fund");
         if (steps.isEmpty()) {
-            card.getChildren().add(Kept.scope("nothing", () -> line("Nothing came into the fund's cash or went out of it last month.")));
+            card.getChildren().add(Kept.scope("nothing", () -> line("No cash flows.")));
             return card;
         }
         card.getChildren().add(Kept.scope("fall", () -> Pieces.waterfall(steps, v -> signed(g, v), 0, fin.narrow() ? 190 : 230)));
@@ -1592,11 +1582,11 @@ final class FundScreen {
      */
     private VBox walkLines(Game g, FundView.RangeWalk w) {
         VBox lines = Kept.column(1);
-        lines.getChildren().add(PanelPieces.line("Worth in " + month(w.fromMonth()), d(g, w.start()), null, false));
-        if (Money.something(w.putIn())) lines.getChildren().add(Kept.scope("in", () -> PanelPieces.line("Put in since", signed(g, w.putIn()), null, false)));
-        if (Money.something(w.takenOut())) lines.getChildren().add(Kept.scope("out", () -> PanelPieces.line("Paid out since, to the budget and by hand", signed(g, -w.takenOut()), null, false)));
-        lines.getChildren().add(Kept.scope("made", () -> PanelPieces.line("Made since", signed(g, w.made()), FinanceSheets.gainTone(w.made()), false)));
-        lines.getChildren().add(Kept.scope("end", () -> PanelPieces.line("Worth in " + month(w.toMonth()), d(g, w.end()), null, true)));
+        lines.getChildren().add(PanelPieces.line("Value · " + month(w.fromMonth()), d(g, w.start()), null, false));
+        if (Money.something(w.putIn())) lines.getChildren().add(Kept.scope("in", () -> PanelPieces.line("Contributions", signed(g, w.putIn()), null, false)));
+        if (Money.something(w.takenOut())) lines.getChildren().add(Kept.scope("out", () -> PanelPieces.line("Withdrawals and transfers", signed(g, -w.takenOut()), null, false)));
+        lines.getChildren().add(Kept.scope("made", () -> PanelPieces.line("Net gain", signed(g, w.made()), FinanceSheets.gainTone(w.made()), false)));
+        lines.getChildren().add(Kept.scope("end", () -> PanelPieces.line("Value · " + month(w.toMonth()), d(g, w.end()), null, true)));
         return lines;
     }
 
@@ -1615,9 +1605,9 @@ final class FundScreen {
     TimeChart worthChart(Game g) {
         HistorySave h = g.getHistorySave();
         List<TimeChart.Line> lines = List.of(
-                new TimeChart.Line("fundValue", "what it is worth", Palette.MONEY, 0, h.aligned("fundValue"),
+                new TimeChart.Line("fundValue", "fund value", Palette.MONEY, 0, h.aligned("fundValue"),
                         v -> HistoryScreen.plotScale("money", v), v -> d(g, v), ""),
-                new TimeChart.Line("fundNet", "put in, less taken out", Palette.RAMP_REST, 0, FundView.netPutIn(h),
+                new TimeChart.Line("fundNet", "net contributions", Palette.RAMP_REST, 0, FundView.netPutIn(h),
                         v -> HistoryScreen.plotScale("money", v), v -> d(g, v), ""));
         // Kept (KP5), as the Bank's charts are: made once in its scope (its window and its hidden lines are the screen's), told its
         // data and its size at every draw.
@@ -1638,45 +1628,42 @@ final class FundScreen {
     /** WHAT IT HOLDS: the four parts as one bar, and the shares against the rule's aim (the Holdings page's until 0.7.39, moved whole). */
     VBox holdsCard(Game g) {
         TreasuryFund fund = g.getFund();
-        VBox holds = card(caption("WHAT IT HOLDS", holdsInfo(), hint(d(g, g.fundValue()) + " altogether")));
+        VBox holds = card(caption("ASSET ALLOCATION", holdsInfo(), hint(d(g, g.fundValue()))));
         holds.getChildren().add(segmentBar(List.of(
-                seg(fund.getCash(), Palette.MONEY_LIGHT, "its cash " + d(g, fund.getCash())),
-                seg(g.fundMarketSharesValue(), Palette.BUSINESS, "company shares, its market book " + d(g, g.fundMarketSharesValue())),
-                seg(g.fundBondsValue(), Palette.MONEY, "company bonds " + d(g, g.fundBondsValue())),
-                seg(g.fundRescueValue(), Palette.MONEY_DARK, "the rescue book " + d(g, g.fundRescueValue()))), 0, null, 0, 16));
+                seg(fund.getCash(), Palette.MONEY_LIGHT, "cash " + d(g, fund.getCash())),
+                seg(g.fundMarketSharesValue(), Palette.BUSINESS, "market purchases · shares " + d(g, g.fundMarketSharesValue())),
+                seg(g.fundBondsValue(), Palette.MONEY, "corporate bonds " + d(g, g.fundBondsValue())),
+                seg(g.fundRescueValue(), Palette.MONEY_DARK, "bank rescue " + d(g, g.fundRescueValue()))), 0, null, 0, 16));
         holds.getChildren().add(keyRow(keySwatch(Palette.MONEY_LIGHT, "cash " + d(g, fund.getCash())),
                 keySwatch(Palette.BUSINESS, "shares " + d(g, g.fundMarketSharesValue())),
                 keySwatch(Palette.MONEY, "bonds " + d(g, g.fundBondsValue())),
-                keySwatch(Palette.MONEY_DARK, "the rescue book " + d(g, g.fundRescueValue()))));
-        holds.getChildren().add(cardLine("Shares, of its market book and cash", pct1(g.fundEquityShare())
-                + " · the rule's aim " + pct1(TreasuryFund.EQUITY_WEIGHT), null));
+                keySwatch(Palette.MONEY_DARK, "bank rescue " + d(g, g.fundRescueValue()))));
+        holds.getChildren().add(cardLine("Equities / (market holdings + cash)", pct1(g.fundEquityShare())
+                + " · target " + pct1(TreasuryFund.EQUITY_WEIGHT), null));
         holds.getChildren().add(segmentBar(List.of(seg(g.fundEquityShare(), Palette.BUSINESS, "shares "
                         + pct1(g.fundEquityShare()))), 1,
-                List.of(new Tick(TreasuryFund.EQUITY_WEIGHT, Palette.TEXT_HEAD, 3, "aim " + pct1(TreasuryFund.EQUITY_WEIGHT), null),
-                        new Tick(TreasuryFund.REBALANCE_OVER, Palette.TEXT_MUTED, 2, null, "it sells shares past "
+                List.of(new Tick(TreasuryFund.EQUITY_WEIGHT, Palette.TEXT_HEAD, 3, "target " + pct1(TreasuryFund.EQUITY_WEIGHT), null),
+                        new Tick(TreasuryFund.REBALANCE_OVER, Palette.TEXT_MUTED, 2, null, "Sell above "
                                 + pct1(TreasuryFund.REBALANCE_OVER)),
                         new Tick(TreasuryFund.EQUITY_WEIGHT - TreasuryFund.REBALANCE_UNDER, Palette.TEXT_MUTED, 2, null,
-                                "it buys shares under " + pct1(TreasuryFund.EQUITY_WEIGHT - TreasuryFund.REBALANCE_UNDER))),
+                                "Buy below " + pct1(TreasuryFund.EQUITY_WEIGHT - TreasuryFund.REBALANCE_UNDER))),
                 0, 10));
         return holds;
     }
 
     /** HOLDINGS' (i). */
-    static final String HOLDINGS_INFO = "Every lot the fund holds, at its mark, with what it cost by the average-cost "
-            + "method: a buy adds what it paid to the lot's adjusted cost base, a sale takes out the cost of what it "
-            + "sold in proportion, and the average is the cost base over the units - so a split moves the average and "
-            + "not the cost. The rule's buys and yours are one lot a company; the bank's rescue book is its own. "
-            + "Dividends, coupons and lending fees are income, not cost. A holding bought before this build tracked costs is counted "
-            + "at its market value in the month it began, and says so.";
+    static final String HOLDINGS_INFO = "Average cost equals adjusted cost base divided by units. Sales reduce cost proportionally. "
+            + "Splits preserve total cost. Market trades share a lot per company. Rescue shares have a separate lot. "
+            + "Older holdings start at market value when tracking began.";
 
     VBox holdingsCard(Game g) {
         List<Holding> all = holdings(g);
-        VBox card = card(caption("HOLDINGS", HOLDINGS_INFO, hint(all.isEmpty() ? "none" : all.size() + (all.size() == 1 ? " lot" : " lots") + " · a click on one opens its page")));
+        VBox card = card(caption("HOLDINGS", HOLDINGS_INFO, all.isEmpty() ? null : hint(all.size() + (all.size() == 1 ? " lot" : " lots"))));
         if (all.isEmpty()) {
-            card.getChildren().add(Kept.scope("none", () -> line("It holds nothing yet: what is paid in waits as cash until the book offers something.")));
+            card.getChildren().add(Kept.scope("none", () -> line("No holdings.")));
             return card;
         }
-        card.getChildren().add(Kept.scope("find", () -> searchBox(holdingAsked, "Find a holding: a company, a coupon, a year", 360, typed -> {
+        card.getChildren().add(Kept.scope("find", () -> searchBox(holdingAsked, "Company, coupon or year", 360, typed -> {
             holdingAsked = typed;
             redraw();
         }, () -> {
@@ -1686,7 +1673,7 @@ final class FundScreen {
         SheetTable.Sheet sheet = FinanceSheets.holdings(g, holdingAsked, landed, open, this::fold, this::openSecurity);
         // Kept (KP5): a row is a scope keyed by the lot it shows; a table of other rows is the same table.
         card.getChildren().add(Kept.scope("table", () -> SheetTable.of(sheet, open.contains("fund:everyHolding"), () -> fold("fund:everyHolding"))));
-        if (sheet.lines() == 0) card.getChildren().add(Kept.scope("nothing", () -> line("Nothing it holds has \"" + holdingAsked.trim() + "\" in its name.")));
+        if (sheet.lines() == 0) card.getChildren().add(Kept.scope("nothing", () -> line("No holdings match \"" + holdingAsked.trim() + "\".")));
         return card;
     }
 
@@ -1758,18 +1745,15 @@ final class FundScreen {
     static final double POP_MILLIS = 220;
 
     /** SINCE IT BEGAN, BY KIND's (i). */
-    static final String KINDS_INFO = "Each kind of holding since the fund began: what the city put into it (bought on "
-            + "the book, paid in a rescue, the preferred), what came back out of it (sold, repaid, redeemed), what it is "
-            + "worth now and the income it paid. Its gain is worth plus got back plus income less put in, and the four add "
-            + "up to the fund's own gain. Exact from the fund's record of every flow, on any save, whatever each lot's cost "
-            + "was before cost tracking began.";
+    static final String KINDS_INFO = "Lifetime gain by asset class equals current value plus proceeds and income minus invested capital. "
+            + "The fund total includes cash and uses all recorded flows, even before cost tracking began.";
 
     VBox kindsCard(Game g) {
-        VBox card = card(caption("SINCE IT BEGAN, BY KIND", KINDS_INFO, hint(kindsUnit(g).rounded())));
+        VBox card = card(caption("LIFETIME RETURNS BY ASSET", KINDS_INFO, hint(kindsUnit(g).rounded())));
         GridPane t = Kept.grid();
         t.setHgap(8);
         t.setVgap(3);
-        String[] heads = {"", "PUT IN", "GOT BACK", "WORTH", "INCOME", "GAIN"};
+        String[] heads = {"", "INVESTED", "PROCEEDS", "VALUE", "INCOME", "GAIN"};
         for (int i = 0; i < heads.length; i++) {
             Label l = Kept.label(heads[i]);
             l.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
@@ -1818,9 +1802,8 @@ final class FundScreen {
 
     VBox closedCard(Game g) {
         List<Closed> all = closed(g);
-        VBox card = card(caption("CLOSED", "Lots the fund no longer holds - sold out, repaid at maturity, written off "
-                + "in a default, or passed to the rescue book in a rescue - with what they realized against what they "
-                + "cost, and the income they paid while it held them. Newest first."));
+        VBox card = card(caption("CLOSED POSITIONS", "Sales, maturities, write-offs and bank rescues, most recent first. "
+                + "Realized gains exclude income."));
         // Kept (KP5): a row is a scope keyed by the lot and the month it closed in, the fold's insides built only while it is open.
         if (all.isEmpty()) {
             card.getChildren().add(Kept.scope("none", () -> line("None yet.")));
@@ -1834,7 +1817,7 @@ final class FundScreen {
         if (all.size() > CLOSED_ROWS) {
             // The fold lists the newest CLOSED_FOLD_ROWS (CD9): every one was drawn before, thousands in an old fund.
             int end = Math.min(all.size(), CLOSED_ROWS + CLOSED_FOLD_ROWS);
-            String title = end == all.size() ? "every closed lot (" + all.size() + ")" : "the newest " + end + " closed lots (of " + all.size() + ")";
+            String title = end == all.size() ? "All closed lots (" + all.size() + ")" : "Newest " + end + " of " + all.size();
             card.getChildren().add(Kept.scope("fund:closed", () -> details("fund:closed", title, open, this::redraw, () -> {
                 VBox more = Kept.column(2);
                 for (int i = CLOSED_ROWS; i < end; i++) {
@@ -1842,7 +1825,7 @@ final class FundScreen {
                     more.getChildren().add(Kept.scope("closed:" + c.key() + "|" + c.when(), () -> closedRow(c)));
                 }
                 if (end < all.size()) {
-                    more.getChildren().add(Kept.scope("older", () -> words("and " + (all.size() - end) + " older, not listed",
+                    more.getChildren().add(Kept.scope("older", () -> words((all.size() - end) + " older lots omitted",
                             Palette.SIZE_CAPTION, Palette.TEXT_MUTED)));
                 }
                 return more;
@@ -1875,11 +1858,8 @@ final class FundScreen {
     static final String[] FILTERS = {"All", "Shares", "Bonds", "Held"};
 
     /** Search's (i): the spec's D1. */
-    static final String SEARCH_INFO = "Every company listed on the exchange, every business's bond still outstanding, and "
-            + "the bank's preferred and its warrants while the fund holds them. Type a company's or an issuer's name, "
-            + "a bond's number (\"#142\"), a coupon (\"2.8\"), the year it falls due, or a kind - bond, share, bank, "
-            + "preferred. Names that start with what you typed come first, then what the fund holds, then the biggest. "
-            + "Empty, it is the market: your holdings, the shares by their value, the bonds by their face.";
+    static final String SEARCH_INFO = "Search listed shares, outstanding corporate bonds and holdings by issuer, bond ID (\"#142\"), "
+            + "coupon (\"2.8\"), maturity year or type. Prefix matches rank first, then holdings and larger issues.";
 
     /** The key in a result row's properties that names its security, for the bench to read. */
     static final String FOUND = "fund.found";
@@ -1902,7 +1882,7 @@ final class FundScreen {
             return list;
         });
         Node top = Kept.scope("top", () -> {
-            box = searchBox(query, "find a company, a coupon, a year", fin.narrow() ? PanelPieces.CARD_WIDE - 26 : 520, typed -> {
+            box = searchBox(query, "Company, coupon or year", fin.narrow() ? PanelPieces.CARD_WIDE - 26 : 520, typed -> {
                 query = typed;
                 searchRows = SEARCH_ROWS;
                 fillResults(g, results);
@@ -1942,8 +1922,8 @@ final class FundScreen {
         if (!searching()) return;
         List<FundView.Hit> all = FundView.search(g, query, filter);
         if (all.isEmpty()) {
-            results.getChildren().add(Kept.scope("none", () -> line(query.isBlank() ? "Nothing on the market."
-                    : "Nothing matches \"" + query.trim() + "\".")));
+            results.getChildren().add(Kept.scope("none", () -> line(query.isBlank() ? "No securities."
+                    : "No matches for \"" + query.trim() + "\".")));
             return;
         }
         // FP1 keeps a result row in its place when the market changes its securities. Every field and click target is set again.
@@ -1967,7 +1947,7 @@ final class FundScreen {
         }
         if (query.isBlank() && !anyBond && ("All".equals(filter) || "Bonds".equals(filter))) {
             results.getChildren().add(Kept.scope("noBonds", () -> groupHead(FundView.BONDS_SECTION)));
-            results.getChildren().add(Kept.scope("noBond", () -> line("No company has a bond outstanding.")));
+            results.getChildren().add(Kept.scope("noBond", () -> line("No outstanding corporate bonds.")));
         }
         if (shown < all.size()) {
             // WHY (RES3): Show more is a click, not a key, so it redraws kept: the rows on show are handed back and only the next
@@ -2093,7 +2073,7 @@ final class FundScreen {
                 String mv = windowMove(series[0], h.getMonth(), priceWindow);
                 if (mv != null) headBox.getChildren().add(Kept.scope("move", () -> words(mv, Palette.SIZE_LABEL + 1, Palette.TEXT_BODY)));
                 Label title = Kept.scope("title", () -> {
-                    Label t = Kept.label("ITS PRICE, A SHARE TODAY");
+                    Label t = Kept.label("SHARE PRICE");
                     t.setStyle(Palette.strong(Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
                     t.setMinWidth(Region.USE_PREF_SIZE);
                     return t;
@@ -2132,8 +2112,8 @@ final class FundScreen {
             page.getChildren().addAll(left, right);
             Node book = Kept.scope("book", () -> bookCard(g, key));
             if (book != null) page.getChildren().add(book);
-            page.getChildren().add(Kept.scope("wide", () -> card(PanelPieces.openWide(ui, "Its facts and its whole record",
-                    s.facts().isEmpty() ? "Every trade in it and what happened to it." : "What it earns, what it owes and who holds it; every trade in it."))));
+            page.getChildren().add(Kept.scope("wide", () -> card(PanelPieces.openWide(ui,
+                    s.facts().isEmpty() ? "Activity" : "Security details and activity", null))));
             return;
         }
         right.setMinWidth(320);
@@ -2155,8 +2135,8 @@ final class FundScreen {
         double a = series[i0], b = series[i1];
         if (!(a > 0) || !(b > 0) || i1 <= i0) return null;
         String m = move(b / a - 1, axis.get(i1) - axis.get(i0));
-        return m == null ? null : m + (wholeRange(window) ? " over " + rangeName(window.range())
-                : " from " + month(axis.get(i0)) + " to " + month(axis.get(i1)));
+        return m == null ? null : m + (wholeRange(window) ? " · " + rangeName(window.range())
+                : " · " + month(axis.get(i0)) + "–" + month(axis.get(i1)));
     }
 
     /** A company's price a share today, its fair value, and the fund's average cost, on City History's chart. */
@@ -2164,13 +2144,13 @@ final class FundScreen {
         HistorySave h = g.getHistorySave();
         double[][] s = FundView.sharePrices(g, c);
         List<TimeChart.Line> lines = new ArrayList<>(List.of(
-                new TimeChart.Line("last", "the quote", Palette.BUSINESS, 0, s[0],
+                new TimeChart.Line("last", "quote", Palette.BUSINESS, 0, s[0],
                         v -> HistoryScreen.plotScale("share", v), v -> price(g, false, v), ""),
                 new TimeChart.Line("fair", "fair value", Palette.RAMP_REST, 0, s[1],
                         v -> HistoryScreen.plotScale("share", v), v -> price(g, false, v), "")));
         boolean cost = false;
         for (double v : s[2]) if (v > 0) { cost = true; break; }
-        if (cost) lines.add(new TimeChart.Line("cost", "your average cost", Palette.MONEY_LIGHT, 0, s[2],
+        if (cost) lines.add(new TimeChart.Line("cost", "average cost", Palette.MONEY_LIGHT, 0, s[2],
                 v -> HistoryScreen.plotScale("share", v), v -> price(g, false, v), ""));
         // Kept (KP5), as the Bank's charts are: made once in its scope (its window and its hidden lines are the screen's), told its
         // data and its size at every draw.
@@ -2191,22 +2171,20 @@ final class FundScreen {
         List<Column> cols = new ArrayList<>();
         for (FundView.YearFlow y : flows) {
             List<Segment> parts = new ArrayList<>();
-            parts.add(seg(y.fundCoupons(), Palette.MONEY_LIGHT, "the fund's coupons " + d(g, y.fundCoupons())));
-            if (y.fundFace() > 0) parts.add(seg(y.fundFace(), Palette.MONEY, "the fund's face " + d(g, y.fundFace())));
+            parts.add(seg(y.fundCoupons(), Palette.MONEY_LIGHT, "fund coupons " + d(g, y.fundCoupons())));
+            if (y.fundFace() > 0) parts.add(seg(y.fundFace(), Palette.MONEY, "fund principal " + d(g, y.fundFace())));
             double rest = (y.coupons() - y.fundCoupons()) + (y.face() - y.fundFace());
-            if (rest > 0) parts.add(FinancesScreen.ghost(rest, Palette.MONEY_LIGHT, null, "the rest of the bond's " + d(g, rest)));
+            if (rest > 0) parts.add(FinancesScreen.ghost(rest, Palette.MONEY_LIGHT, null, "Other holders " + d(g, rest)));
             cols.add(new Column(String.valueOf(y.year()), null, y.face() > 0 ? d(g, y.fundFace() + y.fundCoupons()) : null,
                     parts, false, y.face() > 0 ? "repaid" : null, Palette.MONEY,
-                    y.year() + ": " + d(g, y.coupons() + y.face()) + " in all, " + d(g, y.fundCoupons() + y.fundFace())
-                            + " of it the fund's", null));
+                    y.year() + " · total " + d(g, y.coupons() + y.face()) + " · fund " + d(g, y.fundCoupons() + y.fundFace()), null));
         }
-        VBox card = card(caption("WHAT IT STILL PAYS", "A bond's price is not kept month by month, so its chart is its "
-                + "cash: a twelfth of its coupon on its face every month it has left, and the face in its last, a column "
-                + "a calendar year. Solid is the fund's part; outlined, the rest of the bond's."));
-        if (cols.isEmpty()) card.getChildren().add(Kept.scope("nothing", () -> line("Nothing: it falls due this month.")));
+        VBox card = card(caption("REMAINING PAYMENTS", "Annual totals include one twelfth of the coupon each month and principal at maturity. "
+                + "Solid bars show fund payments. Outlines show other holders."));
+        if (cols.isEmpty()) card.getChildren().add(Kept.scope("nothing", () -> line("Due this month.")));
         else card.getChildren().add(Kept.scope("columns", () -> columns(cols, 0, 0, 180)));
-        card.getChildren().add(Kept.scope("key", () -> keyRow(keySwatch(Palette.MONEY_LIGHT, "coupons"), keySwatch(Palette.MONEY, "face"),
-                FinancesScreen.swatch(Palette.MONEY_LIGHT, "the rest of the bond", true))));
+        card.getChildren().add(Kept.scope("key", () -> keyRow(keySwatch(Palette.MONEY_LIGHT, "coupons"), keySwatch(Palette.MONEY, "principal"),
+                FinancesScreen.swatch(Palette.MONEY_LIGHT, "other holders", true))));
         return card;
     }
 
@@ -2223,7 +2201,7 @@ final class FundScreen {
                 cap.setStyle(Palette.strong(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
                 cap.setWrapText(true);
                 VBox t = Kept.column(3, cap, words(f[1], Palette.SIZE_HEADING + 1, Palette.TEXT_HEAD));
-                if ("AGAINST THE CAP".equals(f[0]) && c >= 0) {
+                if ("MARKET STAKE / CAP".equals(f[0]) && c >= 0) {
                     t.getChildren().add(Kept.scope("bullet", () -> {
                         Equity reg = g.getEquity();
                         double mkt = reg.getShares(c) > 0 ? reg.getCityMarketShares(c) / reg.getShares(c) : 0;
@@ -2231,12 +2209,12 @@ final class FundScreen {
                     }));
                 }
                 CorporateBond bond = c < 0 ? g.getBondMarket().bond(FundView.bondIdOf(key)) : null;
-                if ("THE FUND HOLDS".equals(f[0]) && bond != null) {
+                if ("FUND HOLDING".equals(f[0]) && bond != null) {
                     // Its holders as the bond market's one bar: households, the bank, companies, the world, the fund.
                     t.getChildren().add(Kept.scope("holders", () -> fin.holdersBar(new double[] {bond.households(), bond.bank(), bond.companiesTotal(),
                             bond.world(), bond.city()}, 6, false)));
                 }
-                t.getChildren().add(words(f[2], Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+                if (f[2] != null) t.getChildren().add(Kept.scope("detail", () -> words(f[2], Palette.SIZE_CAPTION, Palette.TEXT_MUTED)));
                 t.setStyle(FinancesScreen.cardStyle(Palette.EDGE));
                 t.setMaxWidth(Double.MAX_VALUE);
                 return t;
@@ -2254,14 +2232,13 @@ final class FundScreen {
         OrderBook book = c >= 0 ? g.getExchange().bookOf(c) : b != null ? g.getBondMarket().bookOf(b) : null;
         if (book == null) return null;
         boolean bond = b != null;
-        VBox card = card(caption("THE BOOK", "What rests on its book now, a row a price: what is asked over what is bid, "
-                + "the best nearest the middle. The step withdraws every order and every participant posts again; "
-                + "between steps a household short of money sells into the bids." + (c == Equity.BANK
-                ? " The desk's asks in the bank's own shares are new shares, which the fund never buys." : "")));
+        VBox card = card(caption("ORDER BOOK", "Best asks and bids meet in the middle. Orders reset monthly. "
+                + "Households may sell into bids between resets." + (c == Equity.BANK
+                ? " The fund cannot buy newly issued bank shares." : "")));
         List<OrderBook.Level> bids = book.levels(OrderBook.Side.BUY), asks = book.levels(OrderBook.Side.SELL);
         // Kept (KP5): a level is a scope keyed by its side and price; what is missing, and the key, are scopes of their own.
         if (bids.isEmpty() && asks.isEmpty()) {
-            card.getChildren().add(Kept.scope("nobody", () -> line("Nobody is bidding and nobody is selling.")));
+            card.getChildren().add(Kept.scope("nobody", () -> line("No bids or asks.")));
             return card;
         }
         int shown = 8;
@@ -2276,8 +2253,8 @@ final class FundScreen {
             OrderBook.Level l = askRows.get(i);
             card.getChildren().add(Kept.scope("ask:" + i, () -> depthRow(g, l, false, widest, bond)));
         }
-        if (asks.isEmpty()) card.getChildren().add(Kept.scope("noAsks", () -> muted("nobody is asking")));
-        if (bids.isEmpty()) card.getChildren().add(Kept.scope("noBids", () -> muted("nobody is bidding")));
+        if (asks.isEmpty()) card.getChildren().add(Kept.scope("noAsks", () -> muted("No asks")));
+        if (bids.isEmpty()) card.getChildren().add(Kept.scope("noBids", () -> muted("No bids")));
         for (int i = 0; i < Math.min(shown, bids.size()); i++) {
             OrderBook.Level l = bids.get(i);
             final int at = i;
@@ -2310,16 +2287,15 @@ final class FundScreen {
         HBox row = Kept.row(6, left, p, right, q);
         row.setAlignment(Pos.CENTER_LEFT);
         // Kept (KP5): the row's own tooltip (Kept.tip), its words set each draw.
-        Kept.tip(row, (bid ? "bid" : "asked") + " at " + price(g, bond, l.price()) + " · "
-                + (bond ? d(g, l.quantity()) + " of face" : shares(l.quantity()) + " shares") + " · " + l.orders()
+        Kept.tip(row, (bid ? "bid" : "ask") + " at " + price(g, bond, l.price()) + " · "
+                + (bond ? d(g, l.quantity()) + " face value" : shares(l.quantity()) + " shares") + " · " + l.orders()
                 + (l.orders() == 1 ? " order" : " orders"), 150);
         return row;
     }
 
     /** This security's own record: its newest SECURITY_ROWS lines. */
     VBox recordCard(Game g, String key) {
-        VBox card = card(caption("ITS RECORD", "Every trade in it, by the rule and by your orders, and what happened to it - a "
-                + "split, a maturity, a write-down - newest first."));
+        VBox card = card(caption("ACTIVITY", "Trades and corporate actions, most recent first."));
         List<Act> rows = acts(g, "All", key, 0);
         // Kept (KP5): a row is a scope keyed by its month and words; what the card says only sometimes is a scope of its own.
         if (rows.isEmpty()) card.getChildren().add(Kept.scope("nothing", () -> line("Nothing yet.")));
@@ -2328,16 +2304,14 @@ final class FundScreen {
             if (n++ >= SECURITY_ROWS) break;
             card.getChildren().add(Kept.scope("act:" + a.month() + ":" + a.what(), () -> actRow(g, a, false, "")));
         }
-        if (rows.size() > SECURITY_ROWS) card.getChildren().add(Kept.scope("all", () -> doorPill("All of it on Activity", Icons.REPORTS, Palette.MONEY, () -> go("Activity"))));
+        if (rows.size() > SECURITY_ROWS) card.getChildren().add(Kept.scope("all", () -> doorPill("All activity", Icons.REPORTS, Palette.MONEY, () -> go("Activity"))));
         return card;
     }
 
     /** YOUR POSITION. */
     VBox positionCard(Game g, String key) {
-        VBox card = card(caption("YOUR POSITION", "What the fund holds of it, what that cost by the average-cost method, what "
-                + "it is worth at the mark, and what it has made: unrealized on what it still holds, realized on what it "
-                + "sold, and the income it was paid. The bank's shares can be in two books: the market book, which the rule "
-                + "trades, and the rescue book, which the city took in a rescue and the rule never sells."));
+        VBox card = card(caption("YOUR POSITION", "Total return includes realized gains, unrealized gains and income. "
+                + "The fund trades market holdings automatically. Rescue shares require a manual sale."));
         for (PositionLine l : position(g, key)) {
             // Kept (KP5): a line is a scope keyed by its label, its note a scope within it.
             Kept.scope((l.value().isEmpty() ? "head:" : "line:") + l.label(), () -> {
@@ -2382,11 +2356,11 @@ final class FundScreen {
     VBox stakeCard(Game g) {
         double stake = g.cityStakeInBank();
         HBox ring = Kept.row(10, ring(stake, Palette.MONEY, 56, 6, FinancesScreen.pc(stake), 11),
-                words("the city's stake in its bank, both books", Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
+                words("Total bank stake", Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
         ring.setAlignment(Pos.CENTER_LEFT);
         ring.setStyle("-fx-cursor: hand;");
         Kept.give(ring.onMouseClickedProperty(), e -> ui.bankScreen.openPage("Capital & owners"));
-        return card(caption("THE CITY'S STAKE", null), ring, doorPill("The bank's owners", Icons.BANK, Palette.MONEY, () -> ui.bankScreen.openPage("Capital & owners")));
+        return card(caption("CITY OWNERSHIP", null), ring, doorPill("Capital & owners", Icons.BANK, Palette.MONEY, () -> ui.bankScreen.openPage("Capital & owners")));
     }
 
     /* ------------------------------ the ticket ------------------------------ */
@@ -2403,19 +2377,13 @@ final class FundScreen {
     }
 
     /** THE ORDER TICKET's (i). */
-    static final String TICKET_INFO = "An order goes on the book at the next month's step, after every other participant "
-            + "has posted - the rule first - and is good for that month: it takes what is offered at or better than its "
-            + "price, at the offers' own prices, and what is left waits at its price until the step after withdraws it. "
-            + "Fair value is what the rule asks at, and a bond's value what it bids; a share it bids at the desk's ask, "
-            + pct1(TreasuryFund.RULE_PREMIUM).replace(".0", "") + " over fair. You may name another. A buy's money is held for it from the moment you "
-            + "place it until it fills or lapses, and the rule bids with the rest. A buy goes no further than the room "
-            + "under the cap the rule keeps of a company, counting what the fund holds of it and your other buys on it, on "
-            + "the book or waiting, as if all of them filled; the rule's own bid makes way for yours, from the moment you "
-            + "place it. Past the cap the rule asks the excess back " + nth(TreasuryFund.LIMIT_SALE_SHARE)
-            + " a month at fair value, from the next step, ahead of the companies' buybacks. "
-            + "The quote reads today's book, which the step withdraws and posts afresh, so it says what stands now, not "
-            + "what will fill. Steps follow the figure's leading digit and its tenth, never below the least money "
-            + "step for an amount or a bond's face, and one for a count of shares.";
+    static final String TICKET_INFO = "Orders reset monthly. Yours posts last next month and expires at month-end. "
+            + "Orders fill at posted prices within your limit. Cash stays reserved until fill or expiry. "
+            + "Automatic orders use model prices for bonds. Share asks use fair value and bids add "
+            + pct1(TreasuryFund.RULE_PREMIUM).replace(".0", "") + ". Pending buys count toward the ownership cap and take priority over automatic bids. "
+            + "Before buybacks each month, the fund offers "
+            + nth(TreasuryFund.LIMIT_SALE_SHARE) + " of the excess at fair value, starting next month. Fills are uncertain. "
+            + "Minimum increments are one share or the smallest money step.";
 
     VBox ticketCard(Game g, String key) {
         if (!key.equals(ticketKey)) resetTicket(key);
@@ -2423,7 +2391,7 @@ final class FundScreen {
         int drawn = g.moneyEpoch();   // the ticket, its steps and its quote are this draw's money (REV-CUR1 delta 4, 4)
         MoneyDraft drawnAmount = amount;
         Ticket t = ticket(g, key, buy, byAmount, amount.amount(), priceKind, steps, review);
-        VBox card = card(caption("THE ORDER TICKET", TICKET_INFO));
+        VBox card = card(caption("ORDER TICKET", TICKET_INFO));
 
         /* ----- buy or sell; by amount or by quantity ----- */
         HBox side = Settings.cells(new String[] {"Buy", "Sell"}, buy ? "Buy" : "Sell", pick -> {
@@ -2476,7 +2444,7 @@ final class FundScreen {
             }
         }
         if (buy && g.fundCashFree() > 0) {
-            up.getChildren().add(Kept.scope("up:free", () -> stepChip("all its free cash", () -> {
+            up.getChildren().add(Kept.scope("up:free", () -> stepChip("All free cash", () -> {
                 byAmount = true;
                 amount = new MoneyDraft(g.fundCashFree(), Kept.pressedIn(g.moneyEpoch()));   // read now, as its press took it
                 review = false;
@@ -2502,7 +2470,7 @@ final class FundScreen {
         ActionButton go = actionButton(Icons.EXCHANGE, Palette.MONEY, ACTION_TALL, t.press(), () -> press(g, key, t, epoch, drawnAmount));
         go.setMaxWidth(Double.MAX_VALUE);
         card.getChildren().add(go);
-        if (review) card.getChildren().add(Kept.scope("change", () -> door("Change it", Palette.ACCENT, () -> { review = false; redraw(); })));
+        if (review) card.getChildren().add(Kept.scope("change", () -> door("Edit order", Palette.ACCENT, () -> { review = false; redraw(); })));
         if (t.held() != null) {
             double needs = t.quote() == null ? 0 : Math.max(0, t.quote().money() - g.fundCashFree());
             card.getChildren().add(Kept.scope("payIn", () -> doorPill("Pay in", Icons.COIN, Palette.MONEY, () -> {
@@ -2530,7 +2498,7 @@ final class FundScreen {
             redraw();
         });
         HBox own = Kept.row(6, stepper("−1%", 40, () -> { priceKind = OWN; steps--; review = false; redraw(); }),
-                figure(OWN.equals(priceKind) ? signedPct(steps / 100.0) + " on fair" : "your own price",
+                figure(OWN.equals(priceKind) ? signedPct(steps / 100.0) + " vs fair value" : "Custom price",
                         Palette.SIZE_LABEL, OWN.equals(priceKind) ? Palette.TEXT_HEAD : Palette.TEXT_MUTED),
                 stepper("+1%", 40, () -> { priceKind = OWN; steps++; review = false; redraw(); }));
         own.setAlignment(Pos.CENTER_LEFT);
@@ -2547,7 +2515,7 @@ final class FundScreen {
         double fair = c >= 0 ? g.getExchange().fair(c) : b != null ? g.getBondMarket().modelPrice(b, g.getMonth()) : Double.NaN;
         OrderBook book = c >= 0 ? g.getExchange().bookOf(c) : b != null ? g.getBondMarket().bookOf(b) : null;
         Map<String, String> kinds = new LinkedHashMap<>();
-        kinds.put((bond ? "Value " : "Fair value ") + price(g, bond, fair) + (bond ? " (the rule's)" : " (the rule's ask)"), FAIR);
+        kinds.put((bond ? "Value " : "Fair value ") + price(g, bond, fair) + (bond ? " (automatic)" : " (automatic ask)"), FAIR);
         if (book != null && book.bestBid() > 0) kinds.put("Best bid " + price(g, bond, book.bestBid()), BID);
         if (book != null && book.bestAsk() > 0) kinds.put("Best ask " + price(g, bond, book.bestAsk()), ASK);
         if (book != null && book.lastPrice() > 0) kinds.put("Last " + price(g, bond, book.lastPrice()), LAST);
@@ -2556,9 +2524,9 @@ final class FundScreen {
 
     /** The ticket's figure in words, and the other unit it comes to: "D$1.0M" and "≈ 9.87 shares". */
     static String[] ticketFigure(Game g, Ticket t, boolean bond, boolean byAmount, double amount) {
-        String fig = byAmount ? d(g, amount) : bond ? d(g, amount) + " of face" : shares(amount) + " shares";
+        String fig = byAmount ? d(g, amount) : bond ? d(g, amount) + " face value" : shares(amount) + " shares";
         String other = t.quote() == null || !(amount > 0) ? null
-                : byAmount ? "≈ " + (bond ? d(g, t.quote().units()) + " of face" : shares(t.quote().units()) + " shares")
+                : byAmount ? "≈ " + (bond ? d(g, t.quote().units()) + " face value" : shares(t.quote().units()) + " shares")
                 : "≈ " + d(g, t.quote().money());
         return new String[] {fig, other};
     }
@@ -2617,7 +2585,7 @@ final class FundScreen {
             TreasuryFund.HandOrder o = waiting.get(i);
             String k = o.bond() ? FundLedger.bondKey(o.bondId()) : FundLedger.shareKey(Equity.COMPANIES[o.company()]);
             if (key != null && !FundView.sameLot(key, k)) continue;
-            if (!any) { box.getChildren().add(Kept.scope("waitingHead", () -> captionLine("WAITING FOR THE NEXT STEP"))); any = true; }
+            if (!any) { box.getChildren().add(Kept.scope("waitingHead", () -> captionLine("PENDING NEXT MONTH"))); any = true; }
             int at = i;
             box.getChildren().add(Kept.scope("waiting:" + i, () -> orderRow(orderWords(g, o, false), "Cancel", () -> {
                 g.fundCancelOrder(Kept.gesture(), at);   // its gesture's money (Game.Gated)
@@ -2629,7 +2597,7 @@ final class FundScreen {
         for (TreasuryFund.HandOrder o : f.getPosted()) {
             String k = o.bond() ? FundLedger.bondKey(o.bondId()) : FundLedger.shareKey(Equity.COMPANIES[o.company()]);
             if (key != null && !FundView.sameLot(key, k)) continue;
-            if (!posted) { box.getChildren().add(Kept.scope("postedHead", () -> captionLine("ON THE BOOK UNTIL THE NEXT STEP"))); posted = true; }
+            if (!posted) { box.getChildren().add(Kept.scope("postedHead", () -> captionLine("OPEN UNTIL NEXT MONTH"))); posted = true; }
             box.getChildren().add(Kept.scope("posted:" + place++, () -> orderRow(orderWords(g, o, true), null, null)));
         }
         return any || posted ? box : null;
@@ -2654,12 +2622,12 @@ final class FundScreen {
     /** An order of the player's, in words: "Buy D$4.0M of Construction at fair value", or posted, "...: 0 of 39.47 filled". */
     static String orderWords(Game g, TreasuryFund.HandOrder o, boolean posted) {
         String name = o.bond() ? securityName(g, FundLedger.bondKey(o.bondId())) : Equity.COMPANIES[o.company()];
-        String size = o.buy() ? d(g, o.amount()) + " of " : o.bond() ? d(g, o.amount()) + " face of " : shares(o.amount()) + " shares of ";
-        String at = o.limit() > 0 ? " at " + price(g, o.bond(), o.limit()) : o.bond() ? " at its value" : " at fair value";
-        String words = (o.buy() ? "Buy " : "Sell ") + size + name + (posted ? " at " + price(g, o.bond(), o.price()) : at);
+        String size = o.buy() ? d(g, o.amount()) : o.bond() ? d(g, o.amount()) + " face value" : shares(o.amount()) + " shares";
+        String at = o.limit() > 0 ? price(g, o.bond(), o.limit()) : o.bond() ? "model price" : "fair value";
+        String words = (o.buy() ? "Buy " : "Sell ") + name + " · " + size + " · " + (posted ? price(g, o.bond(), o.price()) : at);
         if (posted) {
-            words += ": " + (o.bond() ? d(g, o.filled()) : shares(o.filled())) + " of " + (o.bond() ? d(g, o.units()) : shares(o.units()))
-                    + " filled" + (o.filled() > 0 ? " for " + d(g, o.spent()) : "");
+            words += " · filled " + (o.bond() ? d(g, o.filled()) : shares(o.filled())) + " of " + (o.bond() ? d(g, o.units()) : shares(o.units()))
+                    + (o.filled() > 0 ? " for " + d(g, o.spent()) : "");
         } else {
             words += " · placed " + month(o.month());
         }
@@ -2680,24 +2648,20 @@ final class FundScreen {
         // words, so a month that goes takes its own nodes with it.
         page.getChildren().add(Kept.scope("orders", () -> {
             VBox waiting = Kept.scope("waiting", () -> waitingFor(g, null));
-            return card(caption("YOUR ORDERS", "Waiting for the next step - each can be cancelled until then - "
-                            + "and on the book from the last step until the next, with what has filled so far."),
-                    waiting != null ? waiting : Kept.scope("none", () -> line("None waiting and none on the book.")));
+            return card(caption("YOUR ORDERS", "Pending orders can be cancelled before next month. Open orders show fills to date."),
+                    waiting != null ? waiting : Kept.scope("none", () -> line("No pending or open orders.")));
         }));
         page.getChildren().add(Kept.scope("head", () -> {
             HBox which = Settings.cells(GROUPS, group, pick -> { group = pick; activityMonths = ACTIVITY_MONTHS; redraw(); });
-            return sectionHead("WHAT IT DID", "Every trade the rule and your orders made, what the fund was paid, "
-                    + "what went in and out of it, and what happened to it, newest first. A month's trades by the rule in "
-                    + "one market are one line, and so are a month's write-downs of one sector's bonds: open it for the lots. "
-                    + "Before this build kept a record, the rescues and the fund's and the bank's decisions fill in, from the "
-                    + "decision log.", which);
+            return sectionHead("ACTIVITY", "Monthly totals group automatic trades by market and bond write-downs by sector. "
+                    + "Older entries include rescue and decision logs.", which);
         }));
         FundView.ActivityRecord record = FundView.activityRecord(g, group, activityMonths);
         List<Act> recent = acts(g, record.recent(), null);
         FundView.ActivityTotals totals = FundView.activityTotals(record.recent());
         page.getChildren().add(Kept.scope("recent", () -> record.recent().isEmpty()
-                ? card(Kept.scope("nothing", () -> line("Nothing in the last " + activityMonths + " months.")))
-                : card(Kept.scope("table", () -> SheetTable.of(FinanceSheets.activity(g, recent, totals, "the last " + activityMonths + " months", open, this::fold, this::openSecurity))))));
+                ? card(Kept.scope("nothing", () -> line("No activity in " + activityMonths + " months.")))
+                : card(Kept.scope("table", () -> SheetTable.of(FinanceSheets.activity(g, recent, totals, "Last " + activityMonths + " months", open, this::fold, this::openSecurity))))));
         for (FundView.ActivityYear year : record.years()) {
             page.getChildren().add(Kept.scope("year:" + year.year(), () -> {
                 String key = "fund:year:" + year.year();
@@ -2707,7 +2671,7 @@ final class FundScreen {
                 Kept.give(head.onMouseClickedProperty(), e -> { if (!open.remove(key)) open.add(key); redraw(); });
                 Pnl net = pnl(sym(g), year.net(), Double.NaN);
                 Label figure = words("Net realized + income " + net.text(), Palette.SIZE_LABEL, net.tone());
-                Kept.tip(figure, "Realized gains and losses plus income in these recorded months, under the selected chip.", 150);
+                Kept.tip(figure, "Realized gains and losses plus income for the selected activity.", 150);
                 HBox header = Kept.row(14, head, figure);
                 header.setAlignment(Pos.CENTER_LEFT);
                 VBox content = Kept.column(0, header);
@@ -2718,8 +2682,8 @@ final class FundScreen {
         }
         FundLedger ledger = g.getFund().getLedger();
         if (ledger.getDropped() > 0) {
-            page.getChildren().add(Kept.scope("dropped", () -> muted("The record keeps its newest " + FundLedger.ACTIVITY_ROWS + " lines; "
-                    + ledger.getDropped() + " older ones have gone.")));
+            page.getChildren().add(Kept.scope("dropped", () -> muted("Latest " + FundLedger.ACTIVITY_ROWS + " entries · "
+                    + ledger.getDropped() + " older entries removed")));
         }
     }
 
@@ -2771,7 +2735,7 @@ final class FundScreen {
     static final String DOCK = "finances-fund";
 
     /** The withdrawal's two rules as its switch names them, in TreasuryFund.WithdrawalRule's order. */
-    static final String[] RULE_NAMES = {"A share of its worth", "What it earns"};
+    static final String[] RULE_NAMES = {"% of value", "Income"};
 
     /** The key in a line's properties that says it is what the rule owes, for the bench to find it: "due" for next month's transfer, "earned" for the income behind it. */
     static final String OWES = "fund.owes";
@@ -2786,8 +2750,6 @@ final class FundScreen {
         return RULE_NAMES[rule == TreasuryFund.WithdrawalRule.WHAT_IT_EARNS ? 1 : 0];
     }
 
-    /** The rules' sentence under What it earns: what it pays, and when. */
-    static final String EARNS_WORDS = "The month's dividends, coupons and interest on the bank's loans it holds, paid the month after: the fund never draws down.";
 
     /**
      * The fund's rules in the dock's card shape: the withdrawal - its switch of the two rules, what the rule owes the treasury
@@ -2801,7 +2763,7 @@ final class FundScreen {
         List<Node> body = new ArrayList<>();
         // Kept (KP5): each part of the card is a scope of its own; the steps dial is drawn only under A share of its worth.
         body.add(Kept.scope("rule", () -> {
-            Label what = strongWords("THE WITHDRAWAL", Palette.SIZE_CAPTION, Palette.TEXT_MUTED);
+            Label what = strongWords("WITHDRAWAL RULE", Palette.SIZE_CAPTION, Palette.TEXT_MUTED);
             HBox head = Kept.row(8, what, Kept.scope("info", () -> infoButton(withdrawalInfo(), true)));
             head.setAlignment(Pos.CENTER_LEFT);
             HBox pick = Settings.cells(RULE_NAMES, nameOf(g.getFundWithdrawalRule()), name -> {
@@ -2812,16 +2774,15 @@ final class FundScreen {
         }));
         body.add(Kept.scope("owes", () -> {
             VBox rows = Kept.column(3);
-            HBox due = PanelPieces.line("Owed to the treasury next month", d(g, g.fundTransferDue()), null, true);
+            HBox due = PanelPieces.line("Due to treasury next month", d(g, g.fundTransferDue()), null, true);
             due.getProperties().put(OWES, "due");
             rows.getChildren().add(due);
             if (earns) {
                 rows.getChildren().add(Kept.scope("earned", () -> {
-                    HBox income = PanelPieces.line("...the month's dividends, coupons and loan interest", d(g, fund.earnedOwed()), null, false);
+                    HBox income = PanelPieces.line("Dividends, coupons and loan interest", d(g, fund.earnedOwed()), null, false);
                     income.getProperties().put(OWES, "earned");
                     return income;
                 }));
-                rows.getChildren().add(Kept.scope("says", () -> muted(EARNS_WORDS)));
             }
             return rows;
         }));
@@ -2829,11 +2790,11 @@ final class FundScreen {
         body.add(Kept.scope("yearly", () -> {
             Label share = figure(String.format("%.0f%%", fund.getDial() * 100), Palette.SIZE_LEAD, fund.getDial() > 0 ? Palette.TEXT_HEAD : Palette.TEXT_SPENT);
             double surplus = g.surplusThisYearSoFar();
-            Label so = words("this year so far " + signed(g, surplus), Palette.SIZE_LABEL, surplus < 0 ? Palette.WARN : Palette.TEXT_MUTED);
-            return Kept.column(6, sectionHead("THE YEARLY SHARE", dialInfo(), share), dialSteps(g), so);
+            Label so = words("Surplus this year " + signed(g, surplus), Palette.SIZE_LABEL, surplus < 0 ? Palette.WARN : Palette.TEXT_MUTED);
+            return Kept.column(6, sectionHead("ANNUAL CONTRIBUTION", dialInfo(), share), dialSteps(g), so);
         }));
         body.add(Kept.scope("move", () -> {
-            Label held = words("the treasury " + d(g, g.getCash()) + " · its cash " + d(g, fund.getCash()), Palette.SIZE_CAPTION, Palette.TEXT_MUTED);
+            Label held = words("Treasury " + d(g, g.getCash()) + " · fund cash " + d(g, fund.getCash()), Palette.SIZE_CAPTION, Palette.TEXT_MUTED);
             VBox move = Kept.column(6, sectionHead("PAY IN, DRAW OUT", moveInfo(g), held));
             move.getChildren().addAll(moveRows(g));
             return move;
@@ -2841,8 +2802,8 @@ final class FundScreen {
         double stake = g.cityStakeInBank();
         if (g.fundRescueValue() > 0 || stake > 0) {
             body.add(Kept.scope("rescue", () -> {
-                VBox named = Kept.column(1, words("The rescue book", Palette.SIZE_BODY, Palette.TEXT_HEAD),
-                        words("the bank's shares, taken in a resolution · " + pct1(stake) + " of the bank · outside the cap", Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+                VBox named = Kept.column(1, words("Bank rescue", Palette.SIZE_BODY, Palette.TEXT_HEAD),
+                        words("Total bank stake " + pct1(stake) + " · rescue shares exempt from cap", Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
                 HBox.setHgrow(named, Priority.ALWAYS);
                 HBox row = Kept.row(10, iconSquare(Icons.LIFEBUOY, Palette.ACCENT, 28, 14), named,
                         figure(d(g, g.fundRescueValue()), Palette.SIZE_BODY, Palette.TEXT_HEAD));
@@ -2850,7 +2811,7 @@ final class FundScreen {
                 return row;
             }));
         }
-        return PanelPieces.dockCard(Icons.SLIDERS, Palette.MONEY, "ITS RULES", null, docked, body.toArray(new Node[0]));
+        return PanelPieces.dockCard(Icons.SLIDERS, Palette.MONEY, "FUND RULES", null, docked, body.toArray(new Node[0]));
     }
 
     /**
@@ -2880,10 +2841,9 @@ final class FundScreen {
 
     /** The yearly share's (i). */
     static String dialInfo() {
-        return String.format("Once a year, when December closes, the fund takes this share of the year's surplus - "
-                + "before the rollover nets it, and the surplus is used once between them. A year in deficit saves "
-                + "nothing. Past 100%% the rest comes from the treasury's cash, never taking it under a month of its "
-                + "spending. Up to %.0f%%.", TreasuryFund.MAX_DIAL * 100);
+        return String.format("Each December, the fund receives this share of the annual surplus before debt rollover. "
+                + "A deficit means no contribution. Above 100%%, the treasury uses cash but retains one month of spending. "
+                + "Maximum %.0f%%.", TreasuryFund.MAX_DIAL * 100);
     }
 
     /**
@@ -2891,9 +2851,7 @@ final class FundScreen {
      * card is what is left of the old THE YEARLY SHARE under them). ("THE DIAL" until UX11: the dial is the policy rate, and one thing has the name.)
      */
     VBox dialCard(Game g) {
-        return card(caption("THE YEARLY SHARE, IN FULL", dialInfo()),
-                line("Once a year, in December, the fund takes this share of the year's surplus."),
-                dialFacts(g));
+        return card(caption("DECEMBER CONTRIBUTION", dialInfo()), dialFacts(g));
     }
 
     /** The yearly share's four steps, as chips (UX22: the card's, and the docked rules' too). */
@@ -2917,19 +2875,19 @@ final class FundScreen {
         // CD7: the surplus above leaves out the D$'s move on the foreign debt (it moved no cash), so the budget's own surplus can differ from it by that.
         double exchange = g.debtExchangeThisYearSoFar();
         if (Money.something(exchange)) {
-            card.getChildren().add(Kept.scope("exchange", () -> muted("the " + Money.ours() + "'s move on the foreign debt, " + signed(g, exchange) + ", left out: it moved no cash")));
+            card.getChildren().add(Kept.scope("exchange", () -> muted("Excluded noncash change on foreign debt · " + Money.ours() + " " + signed(g, exchange))));
         }
-        card.getChildren().add(cardLine("...kept for the fund from the rollover", d(g, g.fundReservation()), null));
-        card.getChildren().add(cardLine("A month of the treasury's spending, the floor", d(g, g.monthOfSpending()), null));
-        card.getChildren().add(cardLine("The last pay-in", fund.getLastPayInMonth() >= 0
+        card.getChildren().add(cardLine("Reserved before rollover", d(g, g.fundReservation()), null));
+        card.getChildren().add(cardLine("Cash floor · 1 month of spending", d(g, g.monthOfSpending()), null));
+        card.getChildren().add(cardLine("Last contribution", fund.getLastPayInMonth() >= 0
                 ? CityCalendar.formatShort(fund.getLastPayInMonth()) : "never", null));
-        card.getChildren().add(Kept.scope("fund:life", () -> details("fund:life", "what it has been paid", open, this::redraw, () -> FinancesScreen.column(
-                statementLine("The last pay-in", fund.getLastPayInMonth() >= 0
-                        ? String.format("%s: %s from the surplus, %s from cash", CityCalendar.format(fund.getLastPayInMonth()),
+        card.getChildren().add(Kept.scope("fund:life", () -> details("fund:life", "Contribution history", open, this::redraw, () -> FinancesScreen.column(
+                statementLine("Last contribution", fund.getLastPayInMonth() >= 0
+                        ? String.format("%s · surplus %s · cash %s", CityCalendar.format(fund.getLastPayInMonth()),
                                 d(g, fund.getLastPayInFromSurplus()), d(g, fund.getLastPayInFromCash())) : "never"),
-                statementLine("Paid in by the yearly share, over its life", d(g, fund.getPaidInFromSurplus()) + " from the surplus · "
-                        + d(g, fund.getPaidInFromCash()) + " from cash"),
-                statementLine("...and by hand, in and out", d(g, fund.getHandPaidIn()) + " in  ·  "
+                statementLine("Annual contributions to date", d(g, fund.getPaidInFromSurplus()) + " surplus · "
+                        + d(g, fund.getPaidInFromCash()) + " cash"),
+                statementLine("Manual transfers to date", d(g, fund.getHandPaidIn()) + " in  ·  "
                         + d(g, fund.getHandDrawnOut()) + " out")))));
         return card;
     }
@@ -2941,25 +2899,20 @@ final class FundScreen {
 
     /** The withdrawal's (i). */
     static String withdrawalInfo() {
-        return String.format("What the fund pays the budget every month, as a share of everything it holds - its cash and "
-                + "both books at their marks - as the revenue line \"Transfer from the fund\". A step is %s a month, a "
-                + "twelfth of the %.0f%% a year Norway's fiscal rule takes, which is the default: about what the fund is "
-                + "expected to earn, so it keeps its worth. At nothing it pays nothing and keeps all it earns. At or under the "
-                + "default it pays from its cash only, and what the cash cannot cover is not paid. Over it the withdrawal spends the "
-                + "fund: what its cash cannot cover is sold from its market book at the step, shares and bonds pro rata - "
-                + "the shares at the desk's bid, the bonds at their value; never the rescue book - and paid at the next "
-                + "month's top, and the rule buys nothing "
-                + "meanwhile; what the sale does not raise is not paid. Up to %s a month.",
+        return String.format("The income rule pays dividends, coupons and loan interest to the treasury the following month. Principal stays invested. "
+                + "The percentage rule applies to all holdings and cash. Monthly step %s · default %.0f%% annually (Norway\'s rule). "
+                + "Zero stops withdrawals. At or below default, cash limits payments. Above default, purchases pause and the fund offers "
+                + "market holdings pro rata to cover shortfalls, shares at bid and bonds at model price. Rescue assets stay exempt. "
+                + "Sales pay the following month. Unfunded amounts remain unpaid. Monthly maximum %s.",
                 pct2(TreasuryFund.WITHDRAWAL_STEP), TreasuryFund.TRANSFER_RATE * 100,
                 pct2(TreasuryFund.MAX_WITHDRAWAL_STEPS * TreasuryFund.WITHDRAWAL_STEP));
     }
 
     /** The withdrawal's caveat, under what it would do. */
-    static final String WITHDRAWAL_CAVEAT = "next month's on the fund as it stands - its prices and what the book takes will move it";
+    static final String WITHDRAWAL_CAVEAT = "Estimate · prices and order fills may change";
     /** ...and the sentence behind it, its (i). */
-    static final String WITHDRAWAL_CAVEAT_INFO = "Next month's withdrawal is struck on what the fund is worth at the top of "
-            + "next month; this reads it on the fund as it stands. Its prices move by then, its dividends, coupons and lending fees come "
-            + "in, and a sale fills only as far as somebody bids for it - what it cannot sell is not paid.";
+    static final String WITHDRAWAL_CAVEAT_INFO = "Next month's opening value may change with prices, dividends, coupons and lending fees. "
+            + "Sales require bids. Any remaining shortfall goes unpaid.";
 
     /**
      * The withdrawal's status line (pure: the probe reads it): nothing at 0,
@@ -2969,20 +2922,20 @@ final class FundScreen {
      */
     static String withdrawalWords(double rate) {
         int steps = TreasuryFund.stepsFor(rate);
-        if (steps <= 0) return "nothing to the treasury: it keeps all it earns";
+        if (steps <= 0) return "No withdrawals";
         double share = steps * TreasuryFund.WITHDRAWAL_STEP;
-        String year = String.format("%.0f%% a year", share * TreasuryFund.YEAR_MONTHS * 100);
-        if (steps == TreasuryFund.DEFAULT_WITHDRAWAL_STEPS) return year + " - Norway's rule: what it is expected to earn";
+        String year = String.format("%.0f%% annually", share * TreasuryFund.YEAR_MONTHS * 100);
+        if (steps == TreasuryFund.DEFAULT_WITHDRAWAL_STEPS) return year + " · Norway's rule";
         double months = Math.log(.5) / Math.log(1 - share);
         String halve = months < 2 * TreasuryFund.YEAR_MONTHS ? String.format("%.1f months", months)
                 : String.format("%.1f years", months / TreasuryFund.YEAR_MONTHS);
-        return year + " (12 × the rate) · earning nothing it would halve in " + halve
-                + (steps > TreasuryFund.DEFAULT_WITHDRAWAL_STEPS ? " · past its cash it sells to pay" : "");
+        return year + " (12 × monthly rate) · time to halve at zero return " + halve
+                + (steps > TreasuryFund.DEFAULT_WITHDRAWAL_STEPS ? " · cash shortfalls trigger sales" : "");
     }
 
     /** The withdrawal in a few words, as the page's head reads it: "0.25% of its worth a month". */
     static String withdrawalShare(double rate) {
-        return rate > 0 ? pct2(rate) + " of its worth a month" : "the withdrawal at nothing";
+        return rate > 0 ? pct2(rate) + " of value monthly" : "withdrawals off";
     }
 
     /**
@@ -3000,11 +2953,11 @@ final class FundScreen {
             PolicyPreview.Withdrawal then = PolicyPreview.fundWithdrawalAt(g, v);
             boolean sells = TreasuryFund.stepsFor(v) > TreasuryFund.DEFAULT_WITHDRAWAL_STEPS;
             return List.of(
-                    Pieces.Effect.of("To the treasury next month", g.fundTransferDue(), then.due(), money).delta(move),
-                    Pieces.Effect.of("...from its cash", now.fromCash(), then.fromCash(), money).delta(move),
-                    sells ? Pieces.Effect.of("...sold from its market book", now.toSell(), then.toSell(), money).delta(move)
-                            : Pieces.Effect.of("...not paid, for want of cash", now.unpaid(), then.unpaid(), money).delta(move),
-                    Pieces.Effect.of("Worth in a year, earning nothing", now.yearOn(), then.yearOn(), money).delta(move));
+                    Pieces.Effect.of("Due to treasury next month", g.fundTransferDue(), then.due(), money).delta(move),
+                    Pieces.Effect.of("From cash", now.fromCash(), then.fromCash(), money).delta(move),
+                    sells ? Pieces.Effect.of("Market sales needed", now.toSell(), then.toSell(), money).delta(move)
+                            : Pieces.Effect.of("Unpaid · insufficient cash", now.unpaid(), then.unpaid(), money).delta(move),
+                    Pieces.Effect.of("1-year value at zero return", now.yearOn(), then.yearOn(), money).delta(move));
         };
     }
 
@@ -3014,23 +2967,20 @@ final class FundScreen {
         double want = ui.policyScreen.staged("fundWithdrawal", rate);
         Ladder ladder = ui.policyScreen.ownLadder("fundWithdrawal", rate,
                 Ladder.dimensionless(0, TreasuryFund.MAX_WITHDRAWAL_STEPS * TreasuryFund.WITHDRAWAL_STEP, TreasuryFund.WITHDRAWAL_STEP),
-                v -> pct2(v) + " a month");
-        return Levers.dialCard(new Levers.DialCard(Icons.SAFE, Palette.MONEY, "THE WITHDRAWAL", withdrawalInfo(),
-                        pct2(rate) + " a month", withdrawalWords(rate), null, ladder, want, withdrawalEffects(g),
+                v -> pct2(v) + " monthly").compact();
+        return Levers.dialCard(new Levers.DialCard(Icons.SAFE, Palette.MONEY, "MONTHLY WITHDRAWAL", withdrawalInfo(),
+                        pct2(rate) + " monthly", withdrawalWords(rate), null, ladder, want, withdrawalEffects(g),
                         WITHDRAWAL_CAVEAT, WITHDRAWAL_CAVEAT_INFO,
-                        ui.policyScreen.applyFoot("fundWithdrawal", want <= 0 ? "Withdraw nothing"
-                                : "Withdraw " + pct2(want) + " a month", () -> g.setFundWithdrawal(want))),
+                        ui.policyScreen.applyFoot("fundWithdrawal", want <= 0 ? "Stop withdrawals"
+                                : "Withdraw " + pct2(want) + " monthly", () -> g.setFundWithdrawal(want))),
                 ladderWidth, stacked);
     }
 
     /** The transfer's (i): the withdrawal dial in force, read. */
     static String transferInfo(TreasuryFund fund) {
-        return String.format("The withdrawal's share of everything the fund holds, every month - %s a month now, %.0f%% a "
-                + "year - as the budget's revenue line \"Transfer from the fund\". At or under Norway's rule, %.0f%% a year "
-                + "and the default, it is paid from the fund's cash only, and what the cash cannot cover is not paid; over "
-                + "it, what the cash cannot cover is sold from its market book and paid the month after. Cash past "
-                + "the room the rule's caps leave is withdrawn at the larger of that share and %s a month; at "
-                + "a withdrawal of 0 nothing is. THE WITHDRAWAL sets it.", pct2(fund.getWithdrawal()),
+        return String.format("Percentage rule · %s monthly · %.0f%% annually. Up to the default of %.0f%% annually, "
+                + "cash limits treasury transfers. Above it, sales cover shortfalls the following month. "
+                + "Excess cash transfers at the higher of the monthly rate or %s. Zero stops all percentage withdrawals.", pct2(fund.getWithdrawal()),
                 fund.getWithdrawal() * TreasuryFund.YEAR_MONTHS * 100, TreasuryFund.TRANSFER_RATE * 100,
                 nth(TreasuryFund.IDLE_TRANSFER_SHARE));
     }
@@ -3038,35 +2988,35 @@ final class FundScreen {
     /** TO THE TREASURY: last month's, paid and not, this year's, next month's, and what came in. */
     VBox transferCard(Game g) {
         TreasuryFund fund = g.getFund();
-        VBox card = card(caption("TO THE TREASURY", transferInfo(fund)));
-        card.getChildren().add(cardLine("Last month's, on what it was worth", d(g, fund.getTransferDue()), null));
+        VBox card = card(caption("TREASURY TRANSFERS", transferInfo(fund)));
+        card.getChildren().add(cardLine("Due last month", d(g, fund.getTransferDue()), null));
         // The part of it taken from cash the rule cannot invest (RB1): shown only when there was one, as the card says only sometimes.
         if (fund.getTransferFromIdle() > 0) {
-            card.getChildren().add(Kept.scope("fromIdle", () -> cardLine("...of it from cash its rule cannot invest", d(g, fund.getTransferFromIdle()), null)));
+            card.getChildren().add(Kept.scope("fromIdle", () -> cardLine("From excess cash", d(g, fund.getTransferFromIdle()), null)));
         }
-        card.getChildren().add(cardLine("...paid from its cash", d(g, fund.getTransferPaid()), null));
+        card.getChildren().add(cardLine("Paid from cash", d(g, fund.getTransferPaid()), null));
         // Over the default the short is what the step sells for, paid at the next top (0.7.48): its own words, no warning.
         // Kept (KP5): what the card says only sometimes is a scope of its own.
         if (fund.getToRaise() > 0) {
-            card.getChildren().add(Kept.scope("toRaise", () -> cardLine("...sold for, to pay next month", d(g, fund.getToRaise()), null)));
+            card.getChildren().add(Kept.scope("toRaise", () -> cardLine("Sales needed for next month", d(g, fund.getToRaise()), null)));
         } else {
-            card.getChildren().add(Kept.scope("short", () -> cardLine("...not paid, for want of cash", d(g, fund.getTransferShort()),
+            card.getChildren().add(Kept.scope("short", () -> cardLine("Unpaid · insufficient cash", d(g, fund.getTransferShort()),
                     fund.getTransferShort() > 0 ? Palette.WARN : Palette.TEXT_SPENT)));
         }
         if (fund.getTransferPaidLate() > 0) {
-            card.getChildren().add(Kept.scope("late", () -> cardLine("...and the month before's, paid from what it sold", d(g, fund.getTransferPaidLate()), null)));
+            card.getChildren().add(Kept.scope("late", () -> cardLine("Prior month paid from sales", d(g, fund.getTransferPaidLate()), null)));
         }
         // ...and the year's short without what the step is selling for, the line above's, which the next month
         // pays: "not paid" was counting it (0.7.102, Jerus's B - the fund summary neutral while the dial sells).
         double notPaidThisYear = Math.max(0, fund.getTransferShortThisYear() - Math.max(0, fund.getToRaise()));
-        card.getChildren().add(cardLine("This year so far", d(g, fund.getTransfersThisYear())
-                + (notPaidThisYear > 0 ? " · " + d(g, notPaidThisYear) + " not paid" : ""), null));
-        card.getChildren().add(cardLine("Next month's, on what it is worth now", d(g, g.fundTransferDue()), null));
+        card.getChildren().add(cardLine("Year to date", d(g, fund.getTransfersThisYear())
+                + (notPaidThisYear > 0 ? " · " + d(g, notPaidThisYear) + " unpaid" : ""), null));
+        card.getChildren().add(cardLine("Due next month at current value", d(g, g.fundTransferDue()), null));
         if (g.fundTransferFromIdleDue() > 0) {
-            card.getChildren().add(Kept.scope("fromIdleNext", () -> cardLine("...of it from cash its rule cannot invest",
+            card.getChildren().add(Kept.scope("fromIdleNext", () -> cardLine("From excess cash",
                     d(g, g.fundTransferFromIdleDue()), null)));
         }
-        card.getChildren().add(caption("WHAT CAME IN LAST MONTH", null));
+        card.getChildren().add(caption("INCOME AND TRADES LAST MONTH", null));
         card.getChildren().add(cardLine("Dividends", d(g, fund.getMonthDividends()), null));
         card.getChildren().add(cardLine("Coupons", d(g, fund.getMonthCoupons()), null));
         // The fee the world paid for the shares it lent a short (LF1): shown only in a month it was paid, as the card says only sometimes.
@@ -3074,29 +3024,28 @@ final class FundScreen {
             card.getChildren().add(Kept.scope("lendingFee", () -> cardLine("Lending fees", d(g, fund.getMonthLendingFees()), null)));
         }
         card.getChildren().add(cardLine("Bonds repaid", d(g, fund.getMonthPrincipal()), null));
-        card.getChildren().add(cardLine("Bought and sold", d(g, fund.getMonthBought()) + " bought · "
+        card.getChildren().add(cardLine("Trades", d(g, fund.getMonthBought()) + " bought · "
                 + d(g, fund.getMonthSold()) + " sold", null));
         return card;
     }
 
     /** The rescue book's (i). */
-    static final String RESCUE_BOOK_INFO = "What the city holds from rescuing its bank: the shares it took when it "
-            + "resolved it, which the rule never sells, and the preferred and warrants it bought when the bank was "
-            + "under its minimum. By hand, any of it the exchange trades may be sold.";
+    static final String RESCUE_BOOK_INFO = "Bank rescue assets include shares from resolutions, preferred shares and warrants. "
+            + "Only manual orders can sell listed rescue shares.";
 
     /** THE RESCUE BOOK: the city's stake in its bank as a ring, the book's lines, and the preferred's terms (0.7.39). */
     VBox rescueBookCard(Game g) {
         Bank bank = g.getBank();
         double stake = g.cityStakeInBank();
         HBox ring = Kept.row(10, ring(stake, Palette.MONEY, 56, 6, FinancesScreen.pc(stake), 11),
-                words("the city's stake in its bank", Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
+                words("City stake in bank", Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
         ring.setAlignment(Pos.CENTER_LEFT);
-        VBox card = card(caption("THE RESCUE BOOK", RESCUE_BOOK_INFO), ring,
-                cardLine("Shares it took in a resolution, or from its warrants", d(g, g.fundRescueSharesValue()), null),
-                cardLine("The bank's preferred, at par", d(g, g.fundPreferredValue()), null),
-                cardLine("...its dividends owed and unpaid", d(g, bank.getPreferredArrears()),
+        VBox card = card(caption("BANK RESCUE", RESCUE_BOOK_INFO), ring,
+                cardLine("Resolution and warrant shares", d(g, g.fundRescueSharesValue()), null),
+                cardLine("Preferred shares at par", d(g, g.fundPreferredValue()), null),
+                cardLine("Unpaid preferred dividends", d(g, bank.getPreferredArrears()),
                         bank.getPreferredArrears() > 0 ? Palette.WARN : null),
-                cardLine("The warrants on its shares", d(g, g.fundWarrantsValue()), null));
+                cardLine("Warrants", d(g, g.fundWarrantsValue()), null));
         for (String t : rescueTerms(g)) card.getChildren().add(Kept.scope("term:" + t, () -> muted(t)));
         return card;
     }
@@ -3107,11 +3056,11 @@ final class FundScreen {
         int now = g.getMonth();
         for (Bank.Preferred p : g.getBank().getPreferred()) {
             if (p.par() > 0) {
-                out.add(String.format("%s at par, bought %s: %.0f%% a year now, redeemed at its third anniversary, %s",
+                out.add(String.format("%s par · bought %s · %.0f%% annually · 3-year redemption %s",
                         d(g, p.par()), month(p.issued()), p.rate(now) * 100, month(p.issued() + Bank.PREFERRED_REDEEM_MONTHS)));
             }
             if (p.warrantsOut()) {
-                out.add(String.format("Warrants on %s shares at %s, expiring %s", shares(p.warrantShares()),
+                out.add(String.format("Warrants · %s shares · strike %s · expiry %s", shares(p.warrantShares()),
                         price(g, false, p.strike()), month(p.warrantsExpire())));
             }
         }
@@ -3125,19 +3074,17 @@ final class FundScreen {
 
     /** What the fund can transfer, and the smallest step in the city's current money. */
     private static String moveInfo(Game g) {
-        return "Transfers between the treasury and its fund leave revenue, spending and the budget surplus unchanged. "
-                + "The treasury journal records each transfer. The treasury can pay in available cash. "
-                + "You can draw out the fund's free cash. Sell holdings or cancel orders to free up more cash. "
-                + "The steps follow the amount's leading digit and its tenth. The smallest step is " + d(g, moneySteps(g, 0)[0]) + ".";
+        return "Manual transfers use available cash. They appear in the treasury journal without affecting revenue, spending or surplus. "
+                + "Sell holdings or cancel orders to release cash. Minimum step " + d(g, moneySteps(g, 0)[0]) + ".";
     }
 
     /** PAY IN, DRAW OUT: the amount and its steps (FinancesScreen.fundAsk), and the two moves. */
     VBox moveCard(Game g) {
         TreasuryFund fund = g.getFund();
         VBox card = card(caption("PAY IN, DRAW OUT", moveInfo(g)),
-                cardLine("The treasury holds", d(g, g.getCash()), null),
-                cardLine("The fund's cash", d(g, fund.getCash()), null),
-                cardLine("...of it free, not held for your orders", d(g, g.fundCashFree()), null));
+                cardLine("Treasury cash", d(g, g.getCash()), null),
+                cardLine("Fund cash", d(g, fund.getCash()), null),
+                cardLine("Free cash after orders", d(g, g.fundCashFree()), null));
         card.getChildren().addAll(moveRows(g));
         return card;
     }
@@ -3146,7 +3093,7 @@ final class FundScreen {
     List<Node> moveRows(Game g) {
         int drawn = g.moneyEpoch();   // the steps are this draw's money (REV-CUR1 delta 4)
         List<Node> rows = new ArrayList<>();
-        rows.add(figure(fin.fundAsk.amount() <= 0 ? "nothing asked for yet" : d(g, fin.fundAsk.amount()),
+        rows.add(figure(fin.fundAsk.amount() <= 0 ? "Choose an amount" : d(g, fin.fundAsk.amount()),
                 Palette.SIZE_TITLE, fin.fundAsk.amount() > 0 ? Palette.TEXT_HEAD : Palette.TEXT_SPENT));
         FlowPane up = Kept.flow(6, 6), down = Kept.flow(6, 6);
         // Kept (KP5): a step is a scope keyed by its words in its row.
@@ -3179,27 +3126,24 @@ final class FundScreen {
 
     /** PAY IN's press: choose, nothing in the treasury, or what it would move. */
     static Press payInPress(Game g, double ask) {
-        return !(ask > 0) ? new Press(Look.CHOOSE, "Pay in · choose how much", null)
-                : !(g.getCash() > 0) ? new Press(Look.HELD, "The treasury holds nothing to pay in", null)
-                : new Press(Look.GO, "Pay in " + d(g, Math.min(ask, g.getCash())), "from the treasury's cash");
+        return !(ask > 0) ? new Press(Look.CHOOSE, "Pay in", null)
+                : !(g.getCash() > 0) ? new Press(Look.HELD, "No treasury cash", null)
+                : new Press(Look.GO, "Pay in " + d(g, Math.min(ask, g.getCash())), null);
     }
 
     /** DRAW OUT's press: only the fund's free cash - not what the player's buys hold - can be drawn. */
     static Press drawOutPress(Game g, double ask) {
-        return !(ask > 0) ? new Press(Look.CHOOSE, "Draw out · choose how much", null)
-                : !(g.fundCashFree() > 0) ? new Press(Look.HELD, "No free cash to draw", "sell first, or cancel an order")
-                : new Press(Look.GO, "Draw out " + d(g, Math.min(ask, g.fundCashFree())), "into the treasury");
+        return !(ask > 0) ? new Press(Look.CHOOSE, "Draw out", null)
+                : !(g.fundCashFree() > 0) ? new Press(Look.HELD, "No cash available · sell or cancel orders", null)
+                : new Press(Look.GO, "Draw out " + d(g, Math.min(ask, g.fundCashFree())), null);
     }
 
     /** THE RULE's sentence on the cap. */
     static String capRule() {
-        return String.format("It holds no more than %s of any company on its market book, counting its bid and your "
-                        + "orders as if they filled, its own bid making way for yours; past it - a company's buyback can "
-                        + "lift it there - it asks the excess back %s a month at fair value, from the next "
-                        + "step, ahead of the companies' buybacks. The rescue book is outside the cap. Each month it bids "
-                        + "for its aim - a share at the desk's ask, fair value plus %s, a bond at its value - and takes "
-                        + "only what is asked at or under it; what does not fit waits as cash, and cash past what its caps "
-                        + "leave room for - %s of each company, and the bonds in issue - goes to the budget, %s a month.",
+        return String.format("Company cap %s including buy orders. Rescue shares exempt. "
+                + "Monthly offer before buybacks · %s of excess at fair value from next month. "
+                + "Share bids at fair value plus %s · bonds at model price. Capacity · %s per company plus outstanding bonds. "
+                + "Excess cash transfer · %s monthly.",
                 pct1(TreasuryFund.OWNERSHIP_LIMIT).replace(".0", ""), nth(TreasuryFund.LIMIT_SALE_SHARE),
                 pct1(TreasuryFund.RULE_PREMIUM).replace(".0", ""), pct1(TreasuryFund.OWNERSHIP_LIMIT).replace(".0", ""),
                 nth(TreasuryFund.IDLE_TRANSFER_SHARE));
@@ -3207,12 +3151,12 @@ final class FundScreen {
 
     /** THE RULE: the shares against the aim, the cap in words, and the treasury's rescue setting. */
     VBox ruleCard(Game g) {
-        VBox card = card(caption("THE RULE", holdsInfo()));
-        card.getChildren().add(cardLine("Shares, of its market book and cash", pct1(g.fundEquityShare())
-                + " · the aim " + pct1(TreasuryFund.EQUITY_WEIGHT), null));
+        VBox card = card(caption("INVESTMENT RULE", holdsInfo()));
+        card.getChildren().add(cardLine("Equities / (market holdings + cash)", pct1(g.fundEquityShare())
+                + " · target " + pct1(TreasuryFund.EQUITY_WEIGHT), null));
         card.getChildren().add(segmentBar(List.of(seg(g.fundEquityShare(), Palette.BUSINESS, "shares "
                         + pct1(g.fundEquityShare()))), 1,
-                List.of(new Tick(TreasuryFund.EQUITY_WEIGHT, Palette.TEXT_HEAD, 3, "aim " + pct1(TreasuryFund.EQUITY_WEIGHT), null),
+                List.of(new Tick(TreasuryFund.EQUITY_WEIGHT, Palette.TEXT_HEAD, 3, "target " + pct1(TreasuryFund.EQUITY_WEIGHT), null),
                         new Tick(TreasuryFund.REBALANCE_OVER, Palette.TEXT_MUTED, 2, null, null),
                         new Tick(TreasuryFund.EQUITY_WEIGHT - TreasuryFund.REBALANCE_UNDER, Palette.TEXT_MUTED, 2, null, null)),
                 0, 10));
@@ -3236,18 +3180,12 @@ final class FundScreen {
     static final String LOANS_TITLE = "THE BANK'S LOANS";
 
     /** THE BANK'S LOANS' (i). */
-    static final String LOANS_INFO = "Each month the bank sells part of the loans it has just made - insured mortgages, uninsured mortgages "
-            + "and card balances - at a price per 100 of balance that follows what they will earn and what the buyers expect them to lose. "
-            + "The fund's rule buys insured mortgages only, within " + FinancesScreen.pc(LoanPackage.FUND_SHARE) + " of its worth, what it holds "
-            + "of every kind counted against that; it never buys uninsured mortgages or card balances. Your order names a kind and an amount, "
-            + "and joins next month's sale of that kind ahead of the rule, at the fund's price: what the loans are worth at the city's own "
-            + "rates. The fund buys, by rule or by order, only where that price is at par or better, or under par when the bank is short of "
-            + "capital; where the city's rates stand above the world's, its price is the lower, and investors abroad may take loans the fund "
-            + "will not. Your order is held to the fund's cash, not to the rule's room: it can take the fund past "
-            + FinancesScreen.pc(LoanPackage.FUND_SHARE) + " of its worth in loans, as the fund's owner may, and what you buy of insured "
-            + "mortgages counts against the room, so the rule buys none while the fund is past its share. "
-            + "The cash is held from the moment you place the order; what the sale does not take is dropped, and its cash is the rule's again. "
-            + "Investors abroad take what the fund does not: the bank sells as much either way.";
+    static final String LOANS_INFO = "The bank sells new loans monthly. Prices per 100 reflect local rates and expected losses. "
+            + "Automatic purchases cover insured mortgages only. All loans count toward the "
+            + FinancesScreen.pc(LoanPackage.FUND_SHARE) + " limit. Your orders take priority and may exceed "
+            + FinancesScreen.pc(LoanPackage.FUND_SHARE) + ". Cash is reserved immediately. Unfilled orders expire after next month's sale. "
+            + "The fund can buy below par only if the bank lacks capital. Higher local rates lower the fund's price. "
+            + "Foreign investors buy the balance.";
 
     /** A kind's name on its row. */
     static String loansName(LoanPackage.Kind kind) {
@@ -3271,26 +3209,24 @@ final class FundScreen {
     }
 
     /** The rule's room, named. */
-    static String loansRoomTitle() { return "Room under its rule for insured loans"; }
+    static String loansRoomTitle() { return "Insured mortgage capacity"; }
 
     /** ...and what it is: the rule's share of the fund's worth, less what the fund holds (each row shows its own kind's holding). */
     static String loansRoomNote(Game g, FundView.PackageDesk desk) {
-        return FinancesScreen.pc(desk.ruleShare()) + " of its worth, " + d(g, desk.worth()) + ", less the loans it holds";
+        return FinancesScreen.pc(desk.ruleShare()) + " of fund value (" + d(g, desk.worth()) + ") less all loans";
     }
 
     /** What the card says with no room: the rule buys no insured loans now, because the fund is worth nothing or holds its share already. */
     static String loansNoRoom(FundView.PackageDesk desk) {
         if (!(desk.worth() > 0))
-            return "No room under its rule for insured loans: it buys within " + FinancesScreen.pc(desk.ruleShare())
-                    + " of the fund's worth, and the fund is worth nothing yet";
-        return "No room under its rule for insured loans: it holds " + FinancesScreen.pc(desk.ruleShare())
-                + " of its worth or more in loans, so the rule buys none now";
+            return "No automatic purchases · zero fund value · loan limit " + FinancesScreen.pc(desk.ruleShare());
+        return "No automatic purchases · loans at or above " + FinancesScreen.pc(desk.ruleShare()) + " of fund value";
     }
 
     /** LP4 (REV-LP4): the order is the owner's, held to the fund's cash alone, so it can take the fund past the share the rule keeps to. */
     static String loansPastTheRule(FundView.PackageDesk desk) {
-        return "Your order is held to the fund's free cash, not to the rule's room: it can take the fund past " + FinancesScreen.pc(desk.ruleShare())
-                + " of its worth in loans, and the rule buys none while it is past";
+        return "Order limit · Free cash reserved now for next month. Exceeding the " + FinancesScreen.pc(desk.ruleShare())
+                + " loan limit suspends automatic purchases.";
     }
 
     /** What the fund holds of a kind, at par. */
@@ -3298,25 +3234,25 @@ final class FundScreen {
 
     /** The month's sale of a kind: what the bank offered, what the fund took at what price per 100, and what went abroad. */
     static String loansSale(Game g, FundView.PackageKind k) {
-        if (!(k.offered() > 0)) return "The bank offered none this month";
-        String fund = k.fundBought() > 0 ? "the fund bought " + d(g, k.fundBought()) + " at " + price(g, true, k.fundPrice() / 100) : "the fund bought none";
-        return "The bank offered " + d(g, k.offered()) + ": " + fund + ", abroad " + d(g, k.abroadBought());
+        if (!(k.offered() > 0)) return "No offers this month";
+        String fund = k.fundBought() > 0 ? "fund " + d(g, k.fundBought()) + " at " + price(g, true, k.fundPrice() / 100) : "fund none";
+        return "Offered " + d(g, k.offered()) + " · " + fund + " · foreign buyers " + d(g, k.abroadBought());
     }
 
     /** The player's order of a kind, waiting for next month's sale. */
-    static String loansOrder(Game g, double order) { return "Your order for next month: " + d(g, order); }
+    static String loansOrder(Game g, double order) { return "Pending next month · " + d(g, order); }
 
     /** An order of any kind (only a harness or an older save places one): there is no Cancel for it here. */
-    static String loansAnyOrder(Game g, double order) { return "An order of any kind for next month: " + d(g, order); }
+    static String loansAnyOrder(Game g, double order) { return "Any type next month · " + d(g, order); }
 
     /** What the fund has free to hold for a new order. */
-    static String loansFree(Game g, double free) { return "Free cash for an order: " + d(g, free); }
+    static String loansFree(Game g, double free) { return "Free cash " + d(g, free); }
 
     /** The order button: held with no free cash, to choose with no amount, else to place (an amount past the free cash is placed as the free cash, as Game does). */
     static Press loansPress(Game g, FundView.PackageDesk desk, LoanPackage.Kind kind, double amount) {
-        if (!(desk.cashFree() > 0)) return new Press(Look.HELD, "The fund's free cash is " + d(g, 0), "pay in from the treasury first");
+        if (!(desk.cashFree() > 0)) return new Press(Look.HELD, "No free cash · " + d(g, 0), null);
         if (!(amount > 0)) return new Press(Look.CHOOSE, "Choose an amount", null);
-        return new Press(Look.GO, "Order " + d(g, Math.min(amount, desk.cashFree())) + " of " + loansWords(kind), "for next month's sale, its cash held from now");
+        return new Press(Look.GO, "Order " + d(g, Math.min(amount, desk.cashFree())) + " of " + loansWords(kind), null);
     }
 
     /**
@@ -3378,12 +3314,12 @@ final class FundScreen {
             down.getChildren().add(Kept.scope("down:-" + s, () -> stepChip("−" + d(g, s), () -> { loansAmount = loansAmount.less(s, Kept.pressedIn(drawn)); redraw(); }, true)));
         }
         if (desk.cashFree() > 0) {
-            up.getChildren().add(Kept.scope("up:free", () -> stepChip("all its free cash", () -> { loansAmount = new MoneyDraft(desk.cashFree(), Kept.pressedIn(drawn)); redraw(); }, false)));
+            up.getChildren().add(Kept.scope("up:free", () -> stepChip("All free cash", () -> { loansAmount = new MoneyDraft(desk.cashFree(), Kept.pressedIn(drawn)); redraw(); }, false)));
         }
         down.getChildren().add(Kept.scope("down:clear", () -> stepChip("clear", () -> { loansAmount = MoneyDraft.NONE; redraw(); }, true)));
         box.getChildren().addAll(up, down);
         box.getChildren().add(Kept.scope("free", () -> muted(loansFree(g, desk.cashFree()))));
-        box.getChildren().add(Kept.scope("past", () -> muted(loansPastTheRule(desk))));
+        box.getChildren().add(Kept.scope("past", () -> words(loansPastTheRule(desk), Palette.SIZE_BODY, Palette.WARN)));
         Press press = loansPress(g, desk, loansKind, loansAmount.amount());
         int epoch = g.moneyEpoch();   // as the transfer's (REV-CUR1 delta 3, A): the sum drawn, as its press took it (delta 5)
         MoneyDraft asked = loansAmount;

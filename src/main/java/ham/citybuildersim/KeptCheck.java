@@ -8175,7 +8175,7 @@ public class KeptCheck {
 
             String sym = town.getCurrency().symbol();
             double face = ofDown.stream().mapToDouble(FundLedger.Activity::units).sum(), realized = ofDown.stream().mapToDouble(FundLedger.Activity::realized).sum();
-            String said = "Written down: " + ofDown.size() + " " + down + " bonds, " + KeptBench.fundMoney(town, face) + " of their face, 1 of them written off";
+            String said = "Written down · " + ofDown.size() + " " + down + " bonds · " + KeptBench.fundMoney(town, face) + " face value · 1 written off";
             List<KeptBench.FundLine> lines = KeptBench.fundLines(town, null).stream().filter(l -> l.month() == in && l.what().startsWith("Written ")).toList();
             for (KeptBench.FundLine l : lines) System.out.println("  " + l.what() + " | " + l.realized() + " | " + l.inside().size() + " inside");
             KeptBench.FundLine one = lines.stream().filter(l -> l.what().equals(said)).findFirst().orElse(null);
@@ -8190,7 +8190,7 @@ public class KeptCheck {
             check("...each lot's own page keeps its own line (" + lots.size() + ")", lots.size() == ofDown.size());
             check("...and the line opens to those, each once, and to no other sector's", one.inside().stream().map(KeptBench.FundLine::what).sorted().toList().equals(lots.stream().sorted().toList())
                     && one.inside().stream().allMatch(l -> l.inside().isEmpty()));
-            check("the other sector's month is a line of its own", lines.stream().filter(l -> l.what().startsWith("Written down: " + others.size() + " " + other + " bonds, ")
+            check("the other sector's month is a line of its own", lines.stream().filter(l -> l.what().startsWith("Written down · " + others.size() + " " + other + " bonds · ")
                     && l.inside().size() == others.size()).count() == 1);
             check("a sector's one lot and a company's shares gone stay plain lines (" + lines.size() + " lines in all)", lines.size() == 4
                     && lines.stream().filter(l -> l.inside().isEmpty()).count() == 2);
@@ -8232,7 +8232,7 @@ public class KeptCheck {
             ledger.gone(off.get(1), in);
             bench.drawKept(page);
             bench.settle();
-            String more = bench.chipWith(w -> w.startsWith("▾ Written down: " + (ofDown.size() + 1) + " " + down + " bonds, ") && w.endsWith(", 2 of them written off"));
+            String more = bench.chipWith(w -> w.startsWith("▾ Written down · " + (ofDown.size() + 1) + " " + down + " bonds · ") && w.endsWith(" · 2 written off"));
             check("a lot more written off in that month leaves the line open, with its new count", more != null);
             check("a press shuts it again", more != null && bench.pressChip(more) && lots.stream().noneMatch(w -> has(bench.signature(), label(w))));
             return null;

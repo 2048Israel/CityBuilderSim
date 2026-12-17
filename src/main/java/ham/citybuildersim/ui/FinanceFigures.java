@@ -212,16 +212,16 @@ final class FinanceFigures {
         FundScreen.Hero h = FundScreen.hero(g, null);
         int lots = FundView.positions(g).size();
         return List.of(
-                money("fund.worth", "WORTH", p.value(), lots == 0 ? "all of it cash" : lots + (lots == 1 ? " holding" : " holdings") + " and its cash"),
-                new Fig("fund.made", "MADE SINCE IT BEGAN", p.gain(), Money.signed(p.gain(), false),
-                        p.putIn() > 0 ? "on " + Money.money(p.putIn()) + " put in" : "nothing put in yet", FinanceSheets.gainTone(p.gain()),
-                        "Its worth, plus all it has paid out, less all that was put in: what every year of it has made, the dividends, coupons and lending fees with the prices.", null, null),
-                money("fund.cash", "ITS CASH", p.cash(), p.reserved() > 0 ? Money.money(p.reserved()) + " held for your orders" : "it earns nothing"),
+                money("fund.worth", "FUND VALUE", p.value(), lots == 0 ? null : lots + (lots == 1 ? " holding" : " holdings") + " + cash"),
+                new Fig("fund.made", "LIFETIME GAIN", p.gain(), Money.signed(p.gain(), false),
+                        p.putIn() > 0 ? "Paid in " + Money.money(p.putIn()) : null, FinanceSheets.gainTone(p.gain()),
+                        "Fund value plus distributions less contributions.", null, null),
+                money("fund.cash", "CASH", p.cash(), p.reserved() > 0 ? Money.money(p.reserved()) + " reserved" : "No interest"),
                 // A fifth of the panel holds two lines of a note: the whole ones are the wide strip's, and in the panel the tips'.
-                new Fig("fund.income", "INCOME LAST MONTH", p.incomeLastMonth(), Money.money(p.incomeLastMonth()),
-                        FundScreen.INCOME_KINDS.equals(h.incomeNote()) ? "dividends, coupons" : h.incomeNote(), Palette.TEXT_HEAD, FinancesScreen.upFirst(FundScreen.INCOME_KINDS) + ".", null, null)
+                new Fig("fund.income", "INCOME", p.incomeLastMonth(), Money.money(p.incomeLastMonth()),
+                        FundScreen.INCOME_KINDS.equals(h.incomeNote()) ? "last month" : h.incomeNote(), Palette.TEXT_HEAD, FinancesScreen.upFirst(FundScreen.INCOME_KINDS) + ".", null, null)
                         .inFull(h.incomeNote()),
-                new Fig("fund.paid", "PAID THE TREASURY", p.transferLastMonth(), Money.money(p.transferLastMonth()), h.transferTone() == null ? "last month" : "not all of it",
+                new Fig("fund.paid", "TO TREASURY", p.transferLastMonth(), Money.money(p.transferLastMonth()), h.transferTone() == null ? "last month" : "Shortfall",
                         h.transferTone() == null ? Palette.TEXT_HEAD : h.transferTone(), null, null, null).inFull(h.transferNote()));
     }
 
@@ -241,9 +241,9 @@ final class FinanceFigures {
         List<Fig> out = new ArrayList<>();
         // What the price is stands whole under the name on both forms; the cell says it on hovering.
         out.add(new Fig("sec.price", "PRICE", s.raw(), s.price(), null, Palette.TEXT_HEAD, s.priceNote() == null ? null : FinancesScreen.upFirst(s.priceNote()) + ".", null, null));
-        out.add(money("sec.worth", "YOU HOLD", worth, held ? "at cost " + Money.money(cost) : "none of it"));
+        out.add(money("sec.worth", "FUND POSITION", worth, held ? "Cost " + Money.money(cost) : "No position"));
         out.add(new Fig("sec.unrealized", "UNREALIZED", unrealized, Money.signed(unrealized, false), held && cost > 0 ? FinanceSheets.ofCarried(unrealized / cost) : "", FinanceSheets.gainTone(unrealized), null, null, null));
-        out.add(new Fig("sec.all", "MADE IN ALL", all, Money.signed(all, false), "with what it paid", FinanceSheets.gainTone(all), null, null, null));
+        out.add(new Fig("sec.all", "TOTAL RETURN", all, Money.signed(all, false), null, FinanceSheets.gainTone(all), null, null, null));
         return out;
     }
 
