@@ -90,3 +90,23 @@ zoom, the pixel budget, frame() and the pins).
 - Smoke run in a real window: a pick returns the clicked pixel in both
   tiers, a close drag keeps the grabbed point to 0.2 px, W turns north,
   centre 544 ms, dive 750 ms.
+
+## Slice S2a: step 2's model and panels (Sonnet)
+
+OpeningPolicies is no longer a popup: it holds what step 2 stages
+(staged, keyed by OpeningPolicies.DIALS) and draws its panels
+(policies(), fineTune()). QUESTIONS is GLB1.md's table on the DIALS keys;
+None is staged as nothing. UserInterface.foundCity(Founding, Map) founds,
+then stages and applies the promises the way the popup's Start did
+(dropProposal, stage, applyOpening); with no promises it is the popup's
+"Start as it stands" without the popup.
+- ★ Step 2 previews against a fresh founding policy (openingPolicy():
+  new TaxPolicy, openAtFounding), since the city is not founded until
+  Start. The slice's probe: a city founded with no promises has the five
+  dials at 0, wage tax 0.15, payslip share 0.15, equal to the preview;
+  founded on Lean, [0.04, 0.60, 0.016, 0.75, 0.25] and payslip 0.206,
+  equal to the preview's.
+- PolicyScreen.applyFoot no longer asks whether the popup is up; the
+  popup's key branch, backdrop and game-menu entries are gone.
+- PagePictures' two opening pages show the Policy tab's Pensions page with
+  the same staged values until S2b gives them the founding steps.
