@@ -10,6 +10,7 @@ import static ham.citybuildersim.ui.Levers.*;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import javafx.animation.FadeTransition;
 import javafx.application.Application;
 import javafx.geometry.Pos;
@@ -1049,12 +1050,6 @@ public class UserInterface extends Application {
             // A replay's keys (TR1; ReplayMode.key()): taken, and consumed, before the clock's Space and the ladder's arrows.
             if (replayKey(e, typing)) { e.consume(); return; }
 
-            // THE OPENING POLICIES (FO2): Enter starts, Esc skips, and P opens no menu over them.
-            if (openingPolicies.key(e.getCode())) {
-                e.consume();
-                return;
-            }
-
             /*
              * THE MAP'S CARD TAKES ESC, ENTER AND CTRL+A (0.7.137, batch M6;
              * docs/studies/spec-earth.md 3): while the land office's map is
@@ -1483,7 +1478,7 @@ public class UserInterface extends Application {
         // is open (0.7.22): on a cold start there is nothing of a city to
         // show around them. See menuPage().
         boolean overBackdrop = !cityOpen && coldMenu(screen);
-        boolean founding = FoundingScreen.SCREEN.equals(screen) || OpeningPolicies.SCREEN.equals(screen);
+        boolean founding = FoundingScreen.SCREEN.equals(screen);
         showTitleLayer("showMainMenu".equals(screen) || founding || overBackdrop, founding || overBackdrop, keepPage);
         refreshConstructionPanel();
         refreshHeader();
@@ -1670,7 +1665,7 @@ public class UserInterface extends Application {
 
     /** The screens isGameMenu() names, in one list so a check can walk them (TR2's review: ReplayCheck kept a copy of it). */
     static final List<String> GAME_MENUS = List.of("showMainMenu", "showSavingMenu", "showSaveSlotConfirm",
-            "showLoadMenu", "loadSlot", "showSaveResult", "showSettingsMenu", "showCreditsMenu", FoundingScreen.SCREEN, OpeningPolicies.SCREEN, ReplayMode.LIST,
+            "showLoadMenu", "loadSlot", "showSaveResult", "showSettingsMenu", "showCreditsMenu", FoundingScreen.SCREEN, ReplayMode.LIST,
             LaunchNoteScreen.SCREEN, FeedbackScreen.SCREEN, DemoEndScreen.SCREEN);
 
     /**
@@ -4303,25 +4298,35 @@ public class UserInterface extends Application {
         financesScreen.leaveCity();
         tradeScreen.leaveCity();
         policyScreen.leaveCity();
-        openingPolicies.leaveCity();
+        openingPolicies.reset();
     }
 
-    /** The founding screen's last step: found the city as chosen, and offer its opening policies (FO2), whose Start or Skip opens it. */
-    void foundCity(Founding choices) {
+    /** The founding screen's last step with no promises (a harness's or a picture's founding): the city as founded, nothing promised. */
+    void foundCity(Founding choices) { foundCity(choices, Map.of()); }
+
+    /**
+     * The founding page's last step: found the city as chosen, put the promises its second step made on it, and open it (GLB1-B).
+     *
+     * WHY. This is the opening policies' old popup path (FO2) with the popup gone: its "Start the city" staged the promises on PolicyScreen and put
+     * them on the city through applyOpening(), and its "Start as it stands" put nothing on it - so no promises here founds exactly the city
+     * that founding was. The tutorial's founding (TOUR2) opens the city as founded and takes no promises, as it took no popup.
+     */
+    void foundCity(Founding choices, Map<String, Double> promises) {
         boolean intoTour = tourAfterFounding;   // anotherCity() puts the flag back
         game.newGame(choices);
         bindMoney();
         leaveTheLastCity();
         anotherCity();
-        if (intoTour) {
-            // (TOUR2) The start screen's Tutorial opened the founding: the city opens as founded - the opening policies at their
-            // defaults, no popup, as their "Use the defaults" leaves them - and the tour starts on it, with no offer first.
-            policyScreen.dropProposal();
-            openCity();
-            tour.start();
-            return;
+        policyScreen.dropProposal();
+        if (!intoTour && !promises.isEmpty()) {
+            for (Map.Entry<String, Double> promise : promises.entrySet()) policyScreen.stage(promise.getKey(), promise.getValue());
+            policyScreen.applyOpening();
         }
-        openingPolicies.show();
+        // A tooltip still up would hang over the map.
+        hideTooltips();
+        openCity();
+        if (intoTour) tour.start();     // (TOUR2) no offer first
+        else offerTour();               // (TOUR1) the city is open: a player's window offers the tutorial, once for this founding
     }
 
     /* ===== THE PLAYER'S SAVE OFF THE CLOCK (UP6, 2026-11-06) ================

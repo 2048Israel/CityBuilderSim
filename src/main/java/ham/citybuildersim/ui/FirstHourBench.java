@@ -113,7 +113,8 @@ public final class FirstHourBench {
 
     public static String noteScreen() { return LaunchNoteScreen.SCREEN; }
     public static String foundingScreen() { return FoundingScreen.SCREEN; }
-    public static String popup() { return OpeningPolicies.SCREEN; }
+    /** The opening policies' popup's screen name: no screen has it since GLB1-B (founding's step 2 is part of the founding page), so no check finds it up. */
+    public static String popup() { return "showOpeningPolicies"; }
     /** The tour's layer by the name describe() gives it. */
     public static String tourLayerId() { return Tour.LAYER_ID; }
     public static String mapScreen() { return Frame.GROUND; }
@@ -405,7 +406,7 @@ public final class FirstHourBench {
     /* ----- readings: the popup ----- */
 
     /** Every change staged on the popup, in its words. */
-    public List<String> staged() throws Exception { return read(() -> ui.openingPolicies.changes().stream().map(OpeningPolicies.Change::words).toList()); }
+    public List<String> staged() throws Exception { return read(() -> ui.openingPolicies.changes()); }
 
     /* ----- the advice box: the console's quick-build wing (TOUR1) ----- */
 

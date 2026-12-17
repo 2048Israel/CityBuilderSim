@@ -300,11 +300,13 @@ public final class PagePictures {
         }
         out.add(new Page("console-gauges", () -> console(ui, null, GamePrefs.ConsoleWing.GAUGES, GamePrefs.ConsoleWing.LENSES)));
         out.add(new Page("console-swapped", () -> console(ui, null, GamePrefs.ConsoleWing.DEBT, GamePrefs.ConsoleWing.QUICK_BUILD)));
-        // The opening policies (FO2), a founding's popup: last, so that no other page's number moves with them.
-        out.add(new Page("opening-the-page", () -> { ui.replayCinematic(false); ui.openingPolicies.show(); }));
+        // The opening policies (FO2), a founding's popup, until GLB1-B put them in the founding page's step 2: these two pages keep their numbers, so that no
+        // other page's number moves, and show the Policy tab's Pensions page, where the promises are set once the city stands.
+        out.add(new Page("opening-the-page", () -> { ui.replayCinematic(false); ui.pressRail("policy"); ui.policyScreen.open(PolicyScreen.PROMISES, "Pensions"); }));
         out.add(new Page("opening-staged", () -> {
             ui.replayCinematic(false);
-            ui.openingPolicies.show();
+            ui.pressRail("policy");
+            ui.policyScreen.open(PolicyScreen.PROMISES, "Pensions");
             ui.policyScreen.stage("contrib", SocialSecurity.DEFAULT_CONTRIBUTION_RATE);
             ui.policyScreen.stage("pension", SocialSecurity.DEFAULT_PENSION_REPLACEMENT);
             ui.policyScreen.stage("eiPremium", Unemployment.DEFAULT_PREMIUM_RATE);

@@ -92,12 +92,15 @@ public final class OpeningBench {
 
     /* ----- the popup's own names and dials, for the harness to assert against ----- */
 
-    public static String popup() { return OpeningPolicies.SCREEN; }
+    /** The popup's screen name: no screen has it since GLB1-B (founding's step 2 is part of the founding page), so no check finds it up. */
+    public static String popup() { return "showOpeningPolicies"; }
+    /** The property the popup's head carried: nothing carries it since GLB1-B, so head() reads nothing. */
+    private static final String HEAD = "opening.head";
     public static List<String> popupDials() { return OpeningPolicies.DIALS.stream().map(OpeningPolicies.Dial::key).toList(); }
     public static String accent() { return Palette.ACCENT; }
     public static String foundingScreen() { return FoundingScreen.SCREEN; }
     public static String mapScreen() { return Frame.GROUND; }
-    public static double panelWidth() { return OpeningPolicies.PANEL; }
+    public static double panelWidth() { return OpeningPolicies.PANEL_INNER; }
 
     /* ----- the founding ----- */
 
@@ -139,7 +142,7 @@ public final class OpeningBench {
     }
 
     /** What is staged: the popup's list. */
-    public List<String> staged() throws Exception { return read(() -> ui.openingPolicies.changes().stream().map(OpeningPolicies.Change::words).toList()); }
+    public List<String> staged() throws Exception { return read(() -> ui.openingPolicies.changes()); }
 
     /** How many keys the policy screen's staged set holds. */
     public int stagedKeys() throws Exception { return read(() -> ui.policyScreen.policyStaged.size()); }
@@ -152,7 +155,7 @@ public final class OpeningBench {
      * its promises would change is nil there, and a sum of two dials is told from one of them only on a city with a
      * payroll and seniors (UX23, Checks to settle 1). The popup's first draw, nothing staged.
      */
-    public void reopen() throws Exception { act(() -> ui.openingPolicies.show()); }
+    public void reopen() throws Exception { act(() -> ui.openingPolicies.reset()); }
 
     /** The city's policy with everything staged put through a copy: the one reading every figure on the popup is to be of (PolicyScreen.stagedPolicy()). */
     public TaxPolicy stagedPolicy() throws Exception { return read(() -> ui.policyScreen.stagedPolicy()); }
@@ -178,12 +181,12 @@ public final class OpeningBench {
 
     /** A row's box in the scene, {x, y, width, height}, by its name; the head's with null. */
     public double[] rowBox(String name) throws Exception {
-        return read(() -> box(under(ui.titleContent(), n -> name == null ? n.getProperties().containsKey(OpeningPolicies.HEAD) : name.equals(n.getProperties().get(OpeningPolicies.ROW)))));
+        return read(() -> box(under(ui.titleContent(), n -> name == null ? n.getProperties().containsKey(HEAD) : name.equals(n.getProperties().get(OpeningPolicies.ROW)))));
     }
 
     /** What the page's head says: its three figures, each as "caption, as it stands, then the staged figure if it moved". */
     public List<String> head() throws Exception {
-        return read(() -> words(under(ui.titleContent(), n -> n.getProperties().containsKey(OpeningPolicies.HEAD))));
+        return read(() -> words(under(ui.titleContent(), n -> n.getProperties().containsKey(HEAD))));
     }
 
     /** One dial as the Lever has it, with how the page reads its ends, its step and its value, and where the Ladder stands on it. */
@@ -349,7 +352,7 @@ public final class OpeningBench {
     public void redraw() throws Exception { act(() -> ui.redraw()); }
 
     /** ...and with every kept node of the popup let go, so each is made new. */
-    public void redrawNew() throws Exception { act(() -> { ui.openingPolicies.pool.forget(); ui.redraw(); }); }
+    public void redrawNew() throws Exception { act(() -> ui.redraw()); }
 
     /** A month played and the window redrawn, as the clock does it. */
     public void month() throws Exception { act(() -> { g.toggleNextMonth(); ui.redraw(); }); }
