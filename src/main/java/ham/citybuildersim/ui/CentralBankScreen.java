@@ -1097,7 +1097,7 @@ final class CentralBankScreen {
             row++;
         }
         return card(cardHead(Icons.FLAME, Palette.MONEY, "TERM PREMIUM REDUCTION",
-                "Reduction scales with the bank’s share of term bonds (%s), reaching the full premium at %.0f%%. No premium through one year.",
+                String.format("Reduction scales with the bank’s share of term bonds (%s), reaching the full premium at %.0f%%. No premium through one year.",
                         share1(ledger.centralBankShareOfTerm()), CentralBank.FULL_COMPRESSION_SHARE * 100), null),
                 t);
     }
