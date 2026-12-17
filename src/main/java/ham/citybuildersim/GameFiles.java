@@ -504,6 +504,141 @@ public final class GameFiles {
         return header != null && header.isReadableHere();
     }
 
+    /*
+     * ONE AUTOSAVE FOR EVERY CITY (SVS1, 2026-12-16; DS-SAVE finding 7). There is one autosave slot, and the next city's
+     * autosaves take it: the first moves the last city to the backup, the second moves it out of the backup too. A player who
+     * kept a city only in the autosave and started a new one - from the menu at a cold start, or from inside a city - lost it
+     * after two autosaves (SaveSafetyCheck 7 on 0.9.345: city A's month 5 in neither file). The window asks before another
+     * city takes the slot whenever this reads a city (UserInterface, THE AUTOSAVE'S CITY), and keeping it is a numbered
+     * save through the ordinary write (Game.keepAutosaveIn). An autosave from a newer build is not offered: this build cannot
+     * open it, and SAVE1 keeps its exact bytes as an original before any write over it (discoverConversionProtection).
+     */
+
+    /**
+     * What the window is told before another city's autosaves take slot 0: the autosave's city when the autosave is its only
+     * copy, or why slot 0 could not be read (REV-SVS1 #3: a file held by a sync program for a moment read as "nothing to keep",
+     * and the window let the next city's autosaves take it). At most one of the two is set.
+     * {@code generation} is which write slot 0 held as it was read (generationOf), null when there was none: the generation the
+     * next city's autosaves may replace (REV-SVS1 round 2 #1, Game.autosaveToKeep), whatever slot 0 holds by the time it begins.
+     */
+    public record AutosaveToKeep(SaveHeader onlyCopy, String unreadable, String generation) {
+        /** Nothing to ask: no file, one from a newer build's format (SAVE1 keeps its bytes), or a city a numbered slot holds whole. */
+        public boolean nothingToKeep() { return onlyCopy == null && unreadable == null; }
+    }
+
+    /** What the window is told when slot 0 holds a file this game could not read just now (REV-SVS1 #3). */
+    public static final String AUTOSAVE_UNREADABLE = "The autosave could not be read just now, so the game cannot tell whether it holds a city no slot has.";
+
+    /**
+     * The autosave's city when the autosave is its only copy: slot 0 holds a city this build can open, and no numbered slot
+     * holds it whole (keepsWhole). Nothing to keep when there is nothing there, a file from another build's format, or a city a
+     * numbered slot keeps; a file that is there and cannot be read is said so, never taken for nothing.
+     */
+    public AutosaveToKeep autosaveOnlyCopy() {
+        SaveHeader autosave = readHeader(AUTOSAVE_SLOT);
+        if (autosave == null) return slotIsEmpty(AUTOSAVE_SLOT) ? new AutosaveToKeep(null, null, null)
+                : new AutosaveToKeep(null, AUTOSAVE_UNREADABLE, generationOf(AUTOSAVE_SLOT, null));
+        String generation = generationOf(AUTOSAVE_SLOT, autosave);
+        if (!autosave.isReadableHere()) return new AutosaveToKeep(null, null, generation);
+        for (int slot = 1; slot <= SLOT_COUNT; slot++)
+            if (keepsWhole(slot, autosave)) return new AutosaveToKeep(null, null, generation);
+        return new AutosaveToKeep(autosave, null, generation);
+    }
+
+    /**
+     * Which write a slot's file is, as the autosave's guard tells writes apart (REV-SVS1 round 2): its token, read from {@code header};
+     * for a file with no token, or one not read (header null: damaged, or held by another program), its size and last-modified
+     * time. Null when there is no file or nothing of it can be read.
+     */
+    @OptionalReads.Entry
+    public String generationOf(int slot, SaveHeader header) {
+        if (header != null && header.getSavePairToken() != null) return header.getSavePairToken();
+        return OptionalReads.read("save generation", directory, () -> {
+            Path file = saveFile(slot);
+            return OptionalReads.absent(file) ? null : "file of " + Files.size(file) + " bytes, modified " + Files.getLastModifiedTime(file);
+        }).value();
+    }
+
+    /*
+     * A COPY IS PROVED, NOT GUESSED (REV-SVS1 #2, 2026-12-16). The city's identity and its month were taken for a copy: a tax
+     * moved while paused after a numbered save, a later month of another branch and a slot that could not be loaded all
+     * "kept" the autosave, the window did not ask, and the next city's two autosaves erased the only copy (SaveSafetyCheck REV
+     * 2). A numbered slot keeps the autosave only when its city file and its history are the autosave's, key for key, apart
+     * from what every write stamps afresh. The history is compared too: a numbered save whose history did not land (Job.write
+     * carries it as historyError and keeps the city) holds the city beside an older history, so the city file alone does not
+     * prove the graphs are kept. The map's sidecar is not compared: the city's mapStamp, which is, is its proof. Read streaming,
+     * nothing added to a save.
+     */
+
+    /** The top-level keys every write stamps afresh into a city file or its history (SaveWriter.Job, Game.fillSave, SavedTimeline): the write's token, when and by which build, the slot's name, the timeline stamps. */
+    static final java.util.Set<String> WRITE_STAMPS = java.util.Set.of(
+            "savePairToken", "savedAt", "gameVersion", "slotName", "timelineId", "timelineAncestors", "historyOrigin");
+
+    /** Whether numbered slot {@code slot} holds the autosave's city whole: the same city, loadable here, its city and history the autosave's apart from WRITE_STAMPS. Unsure is no. */
+    @OptionalReads.Entry
+    boolean keepsWhole(int slot, SaveHeader autosave) {
+        SaveHeader kept = readHeader(slot);
+        if (kept == null || !kept.isReadableHere() || !autosave.sameCityAs(kept) || kept.getMonth() != autosave.getMonth()) return false;
+        return Boolean.TRUE.equals(OptionalReads.read("save copy", directory, () ->
+                sameApartFromStamps(saveFile(AUTOSAVE_SLOT), saveFile(slot))
+                        && sameApartFromStamps(historyFile(AUTOSAVE_SLOT), historyFile(slot))).value());
+    }
+
+    /** Two JSON objects the same key for key, in the same order, apart from the top-level WRITE_STAMPS; two absent files are the same. */
+    static boolean sameApartFromStamps(Path a, Path b) throws IOException {
+        boolean hasA = !OptionalReads.absent(a), hasB = !OptionalReads.absent(b);
+        if (!hasA || !hasB) return hasA == hasB;
+        try (var ra = new com.google.gson.stream.JsonReader(Files.newBufferedReader(a));
+             var rb = new com.google.gson.stream.JsonReader(Files.newBufferedReader(b))) {
+            ra.setLenient(true);                      // a history may carry NaN, as Gson wrote it
+            rb.setLenient(true);
+            ra.beginObject();
+            rb.beginObject();
+            while (true) {
+                String na = nextUnstamped(ra), nb = nextUnstamped(rb);
+                if (na == null || nb == null) return na == null && nb == null;
+                if (!na.equals(nb) || !sameValue(ra, rb)) return false;
+            }
+        }
+    }
+
+    /** The next top-level key that is not a write's stamp (its value skipped), or null at the object's end. */
+    private static String nextUnstamped(com.google.gson.stream.JsonReader r) throws IOException {
+        while (r.hasNext()) {
+            String name = r.nextName();
+            if (!WRITE_STAMPS.contains(name)) return name;
+            r.skipValue();
+        }
+        return null;
+    }
+
+    /** One value of each reader, token for token: numbers as written, so a figure that differs in its last digit differs. */
+    private static boolean sameValue(com.google.gson.stream.JsonReader a, com.google.gson.stream.JsonReader b) throws IOException {
+        int depth = 0;
+        do {
+            var token = a.peek();
+            if (token != b.peek()) return false;
+            switch (token) {
+                case BEGIN_OBJECT -> { a.beginObject(); b.beginObject(); depth++; }
+                case END_OBJECT -> { a.endObject(); b.endObject(); depth--; }
+                case BEGIN_ARRAY -> { a.beginArray(); b.beginArray(); depth++; }
+                case END_ARRAY -> { a.endArray(); b.endArray(); depth--; }
+                case NAME -> { if (!a.nextName().equals(b.nextName())) return false; }
+                case STRING, NUMBER -> { if (!a.nextString().equals(b.nextString())) return false; }
+                case BOOLEAN -> { if (a.nextBoolean() != b.nextBoolean()) return false; }
+                case NULL -> { a.nextNull(); b.nextNull(); }
+                default -> { return false; }
+            }
+        } while (depth > 0);
+        return true;
+    }
+
+    /** The first numbered slot with nothing in it, or -1 when all of them hold something. */
+    public int firstEmptySlot() {
+        for (int slot = 1; slot <= SLOT_COUNT; slot++) if (slotIsEmpty(slot)) return slot;
+        return -1;
+    }
+
     /** An immutable original, identified by its source format and bytes, survives every later rolling .bak. */
     static Path conversionOriginal(Path file, int format, byte[] bytes) {
         return conversionOriginal(file, format, byteHash(bytes));
@@ -1100,6 +1235,12 @@ public final class GameFiles {
 
         /** This attempt was refused before its write action began; it changed no save files. */
         public final boolean unchanged;
+
+        /**
+         * Whether the same save asked again could land (SVS1 REV #8): false when nothing a retry does can change it - autosaves are
+         * off since a month failed - so the window leaves "Try again" out. True for every other result.
+         */
+        public final boolean tryAgainHelps;
         final List<OptionalReads.Issue> optionalIssues;
 
         private Result(boolean ok, Path file, String error, String historyError) {
@@ -1111,16 +1252,22 @@ public final class GameFiles {
         }
 
         private Result(boolean ok, Path file, String error, String historyError, boolean unchanged, List<OptionalReads.Issue> issues) {
+            this(ok, file, error, historyError, unchanged, issues, true);
+        }
+
+        private Result(boolean ok, Path file, String error, String historyError, boolean unchanged, List<OptionalReads.Issue> issues,
+                boolean tryAgainHelps) {
             this.ok = ok;
             this.file = file;
             this.error = error;
             this.historyError = historyError;
             this.unchanged = unchanged;
             this.optionalIssues = List.copyOf(issues);
+            this.tryAgainHelps = tryAgainHelps;
         }
 
         Result withOptionalIssues(List<OptionalReads.Issue> issues) {
-            return new Result(ok, file, error, historyError, unchanged, OptionalReads.merge(optionalIssues, issues));
+            return new Result(ok, file, error, historyError, unchanged, OptionalReads.merge(optionalIssues, issues), tryAgainHelps);
         }
 
         static Result succeeded(Path file) { return new Result(true, file, null, null); }
@@ -1131,6 +1278,9 @@ public final class GameFiles {
         }
 
         static Result refused(Path file, String reason) { return new Result(false, file, reason, null, true); }
+
+        /** A refusal no retry can change (SVS1 REV #8): nothing was written, and asking again writes nothing either. */
+        static Result refusedForGood(Path file, String reason) { return new Result(false, file, reason, null, true, List.of(), false); }
 
         static Result failed(Path file, Throwable cause) {
             String detail = (cause.getMessage() == null)
@@ -1152,9 +1302,9 @@ public final class GameFiles {
             return ok && historyError == null;
         }
 
-        /** One line, fit to show a player. */
+        /** One line, fit to show a player; a refusal no retry can change is its reason alone, which says what to do. */
         public String message() {
-            if (!ok) return "Could not save to " + file + " - " + error;
+            if (!ok) return tryAgainHelps ? "Could not save to " + file + " - " + error : error;
             if (historyError == null) return "Saved to " + file;
             return "Saved to " + file + ", but its history could not be written: " + historyError;
         }
@@ -1164,6 +1314,15 @@ public final class GameFiles {
             if (!ok) return "Save failed.";
             if (historyError == null) return "Saved.";
             return "Saved, but its history could not be written: " + historyError;
+        }
+
+        /**
+         * The headline of the card an exit or a switch shows when its save is not whole (SVS1 REV #18), in the same terms as message():
+         * a city that was saved without its history is never headed "could not be saved" over a message that says it was saved.
+         */
+        public String exitHeadline() {
+            if (ok) return historyError == null ? "The city was saved." : "The city was saved, but its history was not.";
+            return tryAgainHelps ? "The city could not be saved." : "The city was not saved: autosaves are off.";
         }
     }
 
@@ -1377,6 +1536,12 @@ public final class GameFiles {
     static volatile java.util.function.IntConsumer onSwapRefused;
 
     /**
+     * A test seam (SVS1 REV 6): every try of a swap over a file it names is refused as Windows refuses a move over a file a
+     * sync program or a scan holds open, on any system, so the retries run out and the write fails as it would. Null in play.
+     */
+    static volatile java.util.function.Predicate<Path> swapHeldForChecks;
+
+    /**
      * The tail both writes share: the existing file copied to .bak, then the
      * finished .tmp moved over it. The rule is stated once, here.
      *
@@ -1389,6 +1554,7 @@ public final class GameFiles {
      * SWAP_RETRY_MS apart, and only then reported (SaveSlotCheck 7d).
      */
     private Result swapIn(Path file, Path tmp, SavedGenerations.Publication publication, String cityHash) throws IOException {
+        SavedBackups.Plan bundled = null;
         try {
             String name = file.getFileName().toString();
             String base = name.endsWith(".bak") ? name.substring(0, name.length() - 4) : name;
@@ -1407,7 +1573,8 @@ public final class GameFiles {
             }
             SavedBackups.Plan bundle = nativeBackups.get();
             if (bundle != null && bundle.handles(file)) {
-                bundle.install();
+                bundled = bundle;
+                bundle.install(file);
                 rotate = false;
             }
             if (OptionalReads.frozen(file)) rotate = false;
@@ -1420,26 +1587,37 @@ public final class GameFiles {
         } catch (IOException | RuntimeException failure) {
             SaveConversions.rethrowResourceFailure(failure);
             deleteQuietly(tmp);
+            if (bundled != null) bundled.refused(file);
             return Result.refused(file, Result.failed(file, failure).error);
         }
 
+        // (SVS1 REV 6) A swap that installed the backup generation and then did not land puts the slot's backup back as it stood:
+        // the outgoing city may be one this build refuses (a newer build's), and a rename a sync program refused left that city
+        // as the slot's only copy twice over, the backup that loaded gone.
         for (int tried = 0; ; tried++) {
             try {
+                java.util.function.Predicate<Path> heldForChecks = swapHeldForChecks;
+                if (heldForChecks != null && heldForChecks.test(file)) throw new AccessDeniedException(file.toString());
                 moveOver(tmp, file);
             } catch (FileSystemException e) {
                 // A missing .tmp, or any other failure that waiting cannot mend, is reported at once.
                 boolean held = e instanceof AccessDeniedException || e.getClass() == FileSystemException.class;
-                if (!held || tried >= SWAP_RETRIES) throw e;
+                if (!held || tried >= SWAP_RETRIES) {
+                    if (bundled != null) bundled.refused(file);
+                    throw e;
+                }
                 java.util.function.IntConsumer seam = onSwapRefused;
                 if (seam != null) seam.accept(tried + 1);
                 try {
                     Thread.sleep(SWAP_RETRY_MS);
                 } catch (InterruptedException stop) {
                     Thread.currentThread().interrupt();
+                    if (bundled != null) bundled.refused(file);
                     throw e;
                 }
                 continue;
             }
+            if (bundled != null) bundled.landed(file);
             if (publication != null) { publication.swapped(); publication.committed(); }
             if (tried > 0) {
                 WAITED.incrementAndGet();

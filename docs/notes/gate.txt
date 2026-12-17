@@ -1,10 +1,10 @@
-# gate of Merge batch/MKT1: the city's borrowing rate at month end, 0.9.351
+# gate of Merge batch/SVS1: save safety before the launch (Jerus, 2026-12-12 18:2x, desk chat: "And yes move them from parked to list"): DS-SAVE findings 2, 3, 5, 6, 7 and 8 (two writers on one slot, a city of two dates after a crash, a failed retry eating the good backup, quit dropping the latest play, one autosave for every city, a broken month becoming the autosave); right after SAVE1, on the same files, 0.9.352
 # date: 2026-12-17
 # earth-2.bin: named
-# selection: the whole suite - the simulation: AuctionTally.java, AutoBuilder.java, Bank.java, +98 more
+# selection: the whole suite - the simulation: Game.java, GameFiles.java, HistoryInstallFailure.java, +4 more
 # nightly: 2026-12-16 03:09 0.9.344 60c11b625 4,000 months: OK in 926 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 0 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-16-60c11b625-orgkRbBR
-# suite: 324 harnesses run in 2728s: 312 passed, 12 failed
-# cost: on box: month 14.13 yardsticks (main 12.22, +15.6%), +15.8% at matched load (main scaled to 12.20, the yardstick 6.20 ms against 6.24), 87.6 ms (main 76.2, +15.0%), at 3583081 people, 25 sectors, 368 home-market rows; 311 harnesses, 31.4 s a harness (main 30.0, +4.7%), 9764 s summed, 2728 s wall; over the margin, explained under ## cost (rise 1.71 yardsticks, content 2.14 yardsticks)
+# suite: 314 harnesses run in 2329s: 303 passed, 11 failed
+# cost: on box: month 14.37 yardsticks (main 14.13, +1.7%), +1.8% at matched load (main scaled to 14.12, the yardstick 6.18 ms against 6.20), 88.8 ms (main 87.6, +1.4%), at 3583081 people, 25 sectors, 368 home-market rows; 312 harnesses, 31.6 s a harness (main 31.4, +0.6%), 9851 s summed, 2329 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -36,9 +36,6 @@ SectorStatementCheck | 1 FAILED
 OilCheck | exit 1
 OilCheck | a town with no station, its drivers' petrol all past the stations at the queue's price, is given one FAIL  11,330 L past them: "the city could staff 33% of a Filling Station now and 78% with a year's arrivals; it wants 80%"
 OilCheck | 1 FAILED
-CopperRefiningCheck | exit 1
-CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
-CopperRefiningCheck | 1 FAILED
 Village1900Check | exit 1
 Village1900Check | ...and today's twin's, with its students counted, ask more of theirs, and less than the 1900 village's                 FAIL  0.430 with 34 students, against 0.445 and 0.854
 Village1900Check | 1 FAILED
@@ -48,3 +45,6 @@ GroundSkipCheck | 1 FAILED
 HomePowerCheck | exit 1
 HomePowerCheck | FAIL premise (i): played to the month it opens, a House more stands, and its tenants are billed under a tenth of its nameplate - month 362 of 362, Houses 704 to 704, billed 0.0508911747 of 1.00000000 kW
 HomePowerCheck | HomePowerCheck: 1 FAILED of 162
+CopperRefiningCheck | exit 1
+CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
+CopperRefiningCheck | 1 FAILED
