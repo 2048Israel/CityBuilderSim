@@ -1865,10 +1865,14 @@ public final class MapWaitCheck {
             check("fixture: the city pays its land in cash, and has the cash to buy", !c.g.isLandPaidFromVault() && c.g.getCash() > c.g.landPriceLocal(List.of(listed.getId())));
             firstOfficeOpen(fixture, c, b, gate);
             officeBounds(b, land, market);
-            showOffer(b, land, market, true);
-            LandParcel panelClick = clickable(b, land, market, listed, true);
-            check("fixture: an offer holding a typed deposit is visible on the map beside the panel", panelClick != null);
-            if (panelClick != null) clickAndReadPick(fixture, c, b, panelClick, gate);
+            long[] listedAt = pickableIn(b, land, market, listed);
+            check("fixture: the listed offer containing the real typed field has a pickable frontier plot", listedAt != null);
+            if (listedAt != null) {
+                double[] bounds = b.freeBounds();
+                b.putPlot(listedAt[0], listedAt[1], (bounds[0] + bounds[2]) / 2, bounds[3] / 2);
+                b.settle(false);
+                clickAndReadPick(fixture, c, b, listed, listedAt, gate);
+            }
             officePurchase(fixture, c, b, listed, gate);
         } finally {
             if (gate[0] != null) gate[0].letGo();
@@ -1878,9 +1882,20 @@ public final class MapWaitCheck {
         generatedOffice();
     }
 
+    /** A free plot inside `p` whose block is currently pickable on the city's frontier, or null. */
+    static long[] pickableIn(MapWaitBench b, CityLand land, LandMarket market, LandParcel p) throws Exception {
+        int level = market.getLevel();
+        for (double[] free : LandMap.freeCells(land, p)) {
+            long x = (long) Math.floor((free[0] + free[2]) / 2), y = (long) Math.floor((free[1] + free[3]) / 2);
+            if (b.blockPickable(LandMap.blockAt(level, x, y))) return new long[] { x, y };
+        }
+        return null;
+    }
+
     /** LND1-B: opening the Land office cold computes Earth quick picks on QUOTES, never auto-retries on failure, and retries on reopen with fxReads == 0. */
     static void firstOfficeOpen(byte[] fixture, LandmassCheck.City c, MapWaitBench b, Gate[] held) throws Exception {
         Gate gate = coldInputs(fixture, b);
+        gate.hold((pos, t) -> t.getName().equals("city-map") || t.getName().equals("land-quote") || t.getName().equals(FX));
         held[0] = gate;
         b.coldQuickPicks();
         AtomicBoolean failed = new AtomicBoolean();
@@ -1909,16 +1924,17 @@ public final class MapWaitCheck {
     }
 
     /** LND1-B: picking an offer with a typed deposit (and real map clicking beside the panel) waits off-FX for offerRead, shows READING_TYPES & disabled Buy, then updates with exact counts. */
-    static void clickAndReadPick(byte[] fixture, LandmassCheck.City c, MapWaitBench b, LandParcel target, Gate[] held) throws Exception {
+    static void clickAndReadPick(byte[] fixture, LandmassCheck.City c, MapWaitBench b, LandParcel target, long[] at, Gate[] held) throws Exception {
         CityLand land = c.g.getCityLand();
         List<Typed> reading = typedOf(List.of(target), null), complete = typedOf(List.of(target), land);
         boolean hasTyped = !complete.isEmpty() && complete.stream().allMatch(t -> t.words() != null && !t.words().isEmpty() && !t.complete().equals(t.reading()));
-        long[] at = clickAt(land, target);
+        check("fixture: the target offer holds typed deposits whose types differ from the unread tooltip (" + complete.size() + ")", hasTyped);
         check("fixture: the target offer's free ground is on the map clear of the panel", at != null && room(b.screenOf(at[0], at[1])));
-        if (at == null) return;
+        if (!hasTyped || at == null) return;
 
         // 1. Real primary click on the main map beside the panel: returns immediately with zero FX reads and picks the square.
         Gate gate = coldInputs(fixture, b);
+        gate.hold((pos, t) -> t.getName().equals("city-map") || t.getName().equals("land-quote") || t.getName().equals(FX));
         held[0] = gate;
         Run<Object> click = Run.start("real click beside panel", () -> { b.clickPlot(at[0], at[1]); return null; });
         boolean returned = inputReturns(click, gate);
@@ -1933,10 +1949,9 @@ public final class MapWaitCheck {
         b.settle(false);
 
         // 2. Picking the typed listed offer while offerRead is held: Your pick shows disabled Reading ground… and READING_TYPES tooltip, then fills exact counts on release.
-        if (!hasTyped) return;
         gate = coldInputs(fixture, b);
         held[0] = gate;
-        Run<Object> pick = Run.start("typed offer pick", () -> { b.showOffer(target.getId()); b.panelOffice(); return null; });
+        Run<Object> pick = Run.start("typed offer pick", () -> { b.showOffer(target.getId()); b.redrawOffice(); return null; });
         returned = inputReturns(pick, gate);
         check("picking a typed offer returns while offerRead is held in the worker", returned && gate.stuck(1) && b.readPending("offerRead"));
         check("picking the typed offer reads nothing of the Earth's file on FX", returned && fxReads(gate) == 0);
@@ -1982,11 +1997,12 @@ public final class MapWaitCheck {
         double price = c.g.landPriceLocal(List.of(buying.getId()));
         check("fixture: the offer is affordable in cash", price > 0 && !c.g.landNeedsFunding(List.of(buying.getId())));
         b.showOffer(buying.getId());
-        b.panelOffice();
+        b.redrawOffice();
         b.settle(false);
         check("fixture: Your pick is warmed and Buy is enabled", !b.readPending("offerRead") && b.panelBuyState(false));
         MapWaitBench.PurchaseState was = b.purchaseState();
         Gate gate = coldRetained(fixture);
+        gate.hold((pos, t) -> t.getName().equals("city-map") || t.getName().equals("land-quote") || t.getName().equals(FX));
         held[0] = gate;
         b.coldQuickPicks();
         Run<Boolean> buy = Run.start("real Buy in Your pick", b::pressPanelBuyButton);
