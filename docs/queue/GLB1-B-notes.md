@@ -277,3 +277,36 @@ founding page shows it; no month reads it.
 
 Nothing decided for him here. The money cards' and questions' words are
 in tooltips now; if a word should come back on the page it is his call.
+
+## REV-GLB1-B round 1 (dd8881c5c, 20 findings, 15 P1)
+
+The orchestrator's mail of 2026-12-17 18:11 (cbs\bus\GLB1-B\cur\
+20261217-181131-726-orchestrator-975f.txt) has the findings verbatim and
+how to mend them. Each mend is red before and green after on the merged
+tree (0.9.352; main since then moved only QUEUE.md and CUR2's brief).
+CUR2, the founding money, is the row after this one, not built here.
+
+Decisions (★ mine, where the mail left a choice):
+
+| # | mend | slice | red / green |
+|---|---|---|---|
+| 1 | the globe picks only on step 1, not on step 2 or in the dive; Back gives it back | RA | |
+| 2 | ★ a pending Earth lookup is neither world: Next and Start off until it lands, its answer kept only for its own visit and query | RA | |
+| 3 | ★ text in the search: its hits, or "No place found.", in place of the spot lines and Next off; any pick (a hit, Random, the globe) empties the search | RA | |
+| 4 | ★ OpeningPolicies.settle() stages every Fine-tune ladder's shown value; Next, Back, Start and Enter settle first | RB | |
+| 5 | the Where line's seed follows the field and Random; MenuGlobe repaints its close terrain when the site's seed changes | RA, RC | |
+| 6 | ★ the dive locks the whole panel and the globe; MenuGlobe takes no centre() in a dive; a dive that ends without landing unlocks the page | RA | |
+| 7 | ★ a visit token, raised by show() and by leaving: every late answer (a lookup, Random, a seed, quick start, a measure, the landing) is dropped unless its token, the screen and the globe still match | RA | |
+| 8 | ★ Random empties the spot until its answer, so no redraw or seed measure asks for the old site | RA | |
+| 9 | ★ no founding while an exit's save or the quit question is up: Start off, and a landing that finds one founds nothing and unlocks | RA | |
+| 10 | a click outside the drawn globe picks nothing; the projection is the current size's, or the click is dropped until the repaint | RC | |
+| 11 | P does nothing on step 2 or in the dive; the P guard and the running-clock test come back | RB | |
+| 12 | + and - buttons on the founding globe as before, and the keys | RC | |
+| 13 | PagePictures' two opening pages draw step 2 (all None; Lean with Fine-tune) on a fixed generated world | RD | |
+| 14 | own amounts fit their fields at both sizes; the fit check counts a field's text | RD | |
+| 15 | ★ the EI choices' tooltips name the insured maximum and the twelve months from Unemployment's own figures; the cap check comes back | RD | |
+| 16 | ★ the page's redraw refreshes in place (no rebuild): the check holds node identity and focus, and a fresh draw equal to the kept one | RB | |
+| 17 | positive first-month pensions and pension per senior, exact dial equality, Generous' zero premium, back | RD | |
+| 18 | fixed generated defaults and 1900 on gold back; the save comparison red on a dropped option | RD | |
+| 19 | the 5% food edit by Enter back; a Fine-tune rate no preset has reaches the founded city | RD | |
+| 20 | ★ FoundingScreen's own repeat fence goes: InputFence alone, while it is up; the bench waits out a dive; FirstHourCheck asserts the exact step | RB | |
