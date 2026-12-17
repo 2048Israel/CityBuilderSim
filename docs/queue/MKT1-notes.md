@@ -1266,3 +1266,164 @@ meaning through a reform. BondMarket starts the largest-face
 search at negative infinity. The research default is already
 in founding money. A deposit in the ground is a quantity of
 the resource. Neither uses the city's current unit.
+
+### First pick and the opening screens
+
+The first laptop pick (c93ecfdde) ran 322 harnesses. Six had
+new red lines. BorrowCheck and BorrowScreenCheck distinguished
+two questions. A foreign sale can find a buyer and still fail
+to cover the fee. The repayment preview needs the offered
+face. Issuance needs positive net proceeds. The refusal once
+again says that the fixed cost used up the proceeds. All
+issuance paths retain the positive-receipt check.
+
+The two additional DenominationCheck lines were FWR1's records
+of a repair at load. Cancelled warrants count shares and do
+not scale. The seven amounts in the pending transfer repair
+do. AlertsCheck had put a String into the automatic builder's
+list of MoneyText. Its caused refusal now uses the writer's
+type. The same assertions run. These changes are e360c2081.
+
+The Health monthly bill on the wide Books page was clipped
+at both tested sizes. Moving the sparkline beside the heading
+leaves the full row for the bill with its cents and monthly
+unit. The same picture comparison in SankeyCheck that failed
+on Windows main in KAN1 also failed on this laptop. The box
+passed it without an exemption or a change to the test.
+
+The merge of WRD1-A1 keeps the new Build wording, the two
+founding US-dollar bridge benchmarks, the actual order and
+shortfall prices and the Land figure beside the order. The
+alerts fixture uses the writer that produces a payback refusal.
+The box ran 13 harnesses on 4907d2acd. The four borrowing,
+repair and alert checks had only the seven registered
+DenominationCheck lines. MoneyWordsCheck passed 393 assertions.
+Health passed. PanelPagesCheck now reported the three figures
+in the household ledger note making a fourth line at 1280 by
+560. The shorter note in 23cfc1ac8 retained those figures.
+
+### Current main and the short sale
+
+The second pick was superseded by the required main merge. TXS2
+keeps the one-row Taxes page and its previous-rate display.
+HHS2 keeps the household journal and its two views. The compact
+flow inherits the detailed flow's money tolerance. The journal
+is a settled output in PolicySaveInventory. Both batches' save
+proofs run. Windows LongPlaytest on b035d7839 passed. All eight
+files in %TEMP%/cbs-MKT1-evidence/trace/delta9 match delta8final
+byte for byte, including the month of the overdraft.
+
+On 16 December the orchestrator limited further review to the
+cash and debt from the short sale. The other work described
+above had already been completed. dfd918d0b adds the exact
+second reform to the existing rollover test. At a cumulative
+unit of 10^6 the city owes 20,000 founding kr, with room to sell
+10,000. One twin keeps its founding money. The other drops
+three zeros twice. Both must report what they booked, principal
+and proceeds, and the same draw on cash to cover the balance.
+
+In target/mkt/d9/issues/twice-red the one-line mutation back
+to rounding in current units lost all proceeds and the sale.
+The city needed 18,460 founding kr in cash instead of 9,180.68.
+The unmutated twin passed (twice-green). A separate build from
+an archive of clean CUR1 main 60c11b625 ran the same numeric
+rollovers through 10^6 in target/mkt/d9/cur-main/proof/main.
+CUR1 alone fixes this example. Its city cent grid produces
+10,000 founding kr in replacement principal and 9,289.316339
+in proceeds, the same as MKT1 to the tested precision.
+The last-place difference between the two implementations is
+under 10^-11 founding kr. The merged code uses CUR1's cents
+once. It tests the amount after rounding, including the case
+where positive bids would leave no cash to book.
+
+### What the merges changed
+
+I repeated the two-reform experiment after merging CUR1, SAVE1
+and WRD1-A. Every printed booking in the plain and reformed
+pairs matches clean CUR1 byte for byte. The two runs are in
+target/mkt/d9/cur-main/final-proof/{main,mkt}. At 10^6 the
+rollover draws 9,180.683661 founding kr from cash. The test
+also checks that a bid that rounds to zero pays no proceeds,
+creates no new principal and reports a failed sale. The debt
+that fell due still has to be paid. The final pick repeats
+these checks in DenominationCheck.
+
+The first laptop pick with CUR1 exposed a holding that became
+visible while the fund rule was held. The fund already owned
+3.3389047495706787e-16 Food Processing shares. A split of 10^10
+made them visible as 3.338904749570679e-6. KeptCheck 63 now
+watches the second hold from its actual start. It accounts for
+the opening shares and split, observes each new ledger entry
+and reconciles any fill of the one open hand order to the
+increase in cumulative purchases. It saw no other buys.
+ChainPaneCheck carries the same unit into the following month
+when asking for the same picture. KnownRedsCheck's child saw
+the extra local JVM options banner. It and the Windows Sankey
+picture comparison passed on the box without edits. A later
+box connection dropped and the laptop fallback was superseded
+by the required main merge. I stopped only that pick's tree.
+
+★ Keep SAVE1's preflight, identity fields and history rules.
+Format 69 is the first one with all the receipts and the wage
+levy by tier. CUR1 already carried the applied fare in late
+format 68 files. The first readable format is 69 and the
+launch floor is still unpinned. Fund returns in the calendar
+test use the same minimum price in the city's unit. The five
+new save identity and timeline fields are metadata.
+
+SaveCompatibilityCheck passed on the archived files. I also
+captured the young and grown 69 cities with the publisher's
+capture method in target/mkt/d9/format69. I ran nativeFixtures
+there with the archived 68 pair and the new pair. The first
+run caught the assumption that even a matching backup lacked
+identity. An exact match on city, timeline and pair restores
+all 18 young rows. A history-only reload still leaves the
+whole-pair warning live. The check now requires the full
+digest there, and independently requires the single fresh
+point on an unmarked copy. Both routes check the warning,
+the untouched bytes and the four subsequent writes. The
+second run passed, including three audited months from each
+age. The archived fixtures are unchanged. Release capture
+belongs to the publisher.
+
+WRD1-A's policy and finance wording stays with the current
+prices. The merge through 7e4c1433c preserves GLB1-A's two
+UserInterface callers, WIN1's 1280 by 720 minimum and column
+measurements and LND1-A's live offers and dry, water and ice
+areas. LandCheck now proves that rounding to a whole unit
+would lose cents in both prices. MoneyWordsCheck computes the
+dry and water words from the listed parcels and checks the
+converted amount and rate before and after reform. Both failed
+on the merge and passed on d2ebc760f.
+
+### Final checks before review
+
+The box pick on d2ebc760f found the card and student loan
+charge and its amount cut off in the 1280 by 720 household
+statement. Wrapping the caption alone still let the amount
+spill 0.8 px on Windows. The row now reserves the amount's
+width and two pixels for rounding. The words and amount stay
+in full. PanelPagesCheck passed on the box. ReplayCheck's
+failed-worker fixture also failed once. It passed unchanged
+on the laptop, on the box by name and in the next full pick.
+
+The pick on 119515aaf was ALL. The box ran 324 harnesses in
+2,766 seconds. 312 passed and 12 had only main's registered
+lines, exit 3. The logs are in target/mkt/d9/pick350b. No
+new exemption or change to a timing limit. The maps were
+regenerated and Stale reported zero firm findings.
+
+Windows LongPlaytest passed on 119515aaf. Compared with
+b035d7839 before the CUR1 and later merges, all eight raw
+files changed. The first difference is at month 657. Cash
+moves from 20,915.898 to 20,915.900 in the trace's thousands,
+savings from 57,892.962 to 57,892.967 and company bond face
+from 3,614.868 to 3,614.867. The household, population, build
+and labour files first differ at months 658 through 661. The
+first different borrowing row is month 713 in place of 706.
+The population at month 2,405 moves from 4,613,920 to 4,992,216.
+The month 78 example is unchanged. These are measurements
+across all the intervening merges. They do not isolate a
+single change as the cause. The two sets of files and hashes
+are in %TEMP%/cbs-MKT1-evidence/trace/{delta9,delta9final}.
+The 80 follows review.
