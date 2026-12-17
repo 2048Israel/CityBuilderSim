@@ -15,6 +15,9 @@ owing. Saves now need format 69 to keep the full receipts. Older
 files stay untouched. The refusal names the build that opens them.
 
 ## cost
+rise: 1.71 yardsticks
+content: 2.14 yardsticks
+Timing Game.reconcileMap on both trees in months 2000–2399 gave 5.76% of model CPU on main and 20.39% on MKT1. At matched gate costs that is 0.71 and 2.85 yardsticks. Railway siding requests rose from 4,543 to 8,518. The rest of the month fell by 0.43 yardsticks.
 One closing calculation replaces repeated pricing in previews.
 The loader reuses the validated city. SaveFileCheck compares
 115 policy changes through settlement. DenominationCheck tests
