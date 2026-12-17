@@ -1182,7 +1182,7 @@ public final class FundingPageCheck {
                 boolean credit = p.b.click(FundingBench.paper("Buy for ", " on credit"));
                 check(on + "\"Buy for ... on credit\" unfolds funding for the picked parcels (" + p.b.landFunding() + ")", credit && picks.equals(p.b.landFunding()));
                 boolean clear = p.b.click(FundingBench.chipSays("Clear"));
-                check(on + "\"Clear\" clears the pick and folds funding", clear && p.b.mapPicks().isEmpty() && p.b.landFunding().isEmpty());
+                check(on + "\"Clear\" clears the pick and folds funding", clear && p.b.mapPicks().isEmpty() && p.b.landFunding() == null);
                 p.b.leaveLandOffice();
                 check(on + "leaving the land office puts buying tools away", !p.b.onMap());
             }
