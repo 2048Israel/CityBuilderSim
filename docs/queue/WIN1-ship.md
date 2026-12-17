@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — WIN1, the game window's minimum size, 1280x720 — 2026-12-16, ready, see docs/queue/WIN1-notes.md
 The game's window now shrinks no smaller than 1280 x 720 (a 1080p screen at
