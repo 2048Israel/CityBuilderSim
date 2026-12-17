@@ -7,13 +7,15 @@ import java.nio.channels.OverlappingFileLockException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
- * The one game that may write a save folder: an operating-system lock on a small file in the game's folder, taken when the
- * window starts and held until the program ends, so a second copy of the game started on the same folder says so and opens
- * nothing for writing. No JavaFX.
+ * The one game that may write a save folder: an operating-system lock on small files in the game's folder, taken by the
+ * launcher before anything else opens a file there (CityBuilderSim.main, SVS1 REV #20) and held until the program ends, so a
+ * second copy of the game started on the same folder says so and opens nothing for writing, its log included. No JavaFX.
  *
  * WHY (SVS1, 2026-12-16; DS-SAVE finding 2, REV-SAVE1-r3's three two-writer findings)
  *
@@ -24,15 +26,27 @@ import java.util.Map;
  * window offered from another's backups, had only a JVM mutex between them. One owner a folder closes the class where it
  * starts.
  *
- * The lock file sits beside saves/, not in it. The operating system lets go of the lock when the process ends, however it
- * ends, so a crash leaves nothing to clear and the next start claims the folder again. A folder that cannot be locked at all
- * (a filesystem without locks, a folder the game cannot write) is not refused: the game runs as it always has, and its saves
- * fail there as they would have, with their own messages.
+ * The lock files sit beside saves/, not in it, so a sync client that carries the saves never carries them. The operating
+ * system lets go of the locks when the process ends, however it ends, so a crash leaves nothing to clear and the next start
+ * claims the folder again. A folder that cannot be locked at all (a filesystem without locks, a folder the game cannot write)
+ * is not refused: the game runs as it always has, and its saves fail there as they would have, with their own messages.
+ *
+ * TWO FILES (SVS1 REV #5, 2026-12-17). One lock file the game could not open (restored read-only from a backup, copied from a
+ * read-only medium, owned by another account) made every copy's claim UNAVAILABLE, and two copies ran on writable saves. Each
+ * claim now locks every file of LOCK_FILES it can open, in the one order: IN_USE at the first another program holds, CLAIMED
+ * when it locked one or more, UNAVAILABLE only when it could open none. A copy that cannot open in-use.lock still meets the
+ * other copy's lock on in-use-2.lock, and with the same order two claims never each hold the file the other wants.
  */
 public final class SaveFolderClaim {
 
-    /** The lock's file, in the game's folder beside saves/: empty, and never read. */
+    /** The lock's first file, in the game's folder beside saves/: empty, and never read. */
     public static final String LOCK_FILE = "in-use.lock";
+
+    /** The lock's second file beside the first, locked as well, so a copy that cannot open one still meets the other's lock here (SVS1 REV #5). */
+    public static final String FALLBACK_LOCK_FILE = "in-use-2.lock";
+
+    /** Every lock file, in the one order each copy takes them (SVS1 REV #5). */
+    public static final List<String> LOCK_FILES = List.of(LOCK_FILE, FALLBACK_LOCK_FILE);
 
     /** What a claim found. */
     public enum Outcome {
@@ -46,10 +60,28 @@ public final class SaveFolderClaim {
 
     private record Held(FileChannel channel, FileLock lock) { }
 
-    /** The folders this program holds, by their physical path; kept until it ends, so nothing lets go of a lock early. */
-    private static final Map<Path, Held> HELD = new HashMap<>();
+    /** The folders this program holds, by their physical path, with the locks it took; kept until it ends, so nothing lets go early. */
+    private static final Map<Path, List<Held>> HELD = new HashMap<>();
+
+    /** What the launcher's claim found, for the window to take (SVS1 REV #20); null when no launcher claimed (a bench, a check). */
+    private static volatile Outcome atLaunch;
 
     private SaveFolderClaim() { }
+
+    /**
+     * The launcher's claim (SVS1 REV #20): CityBuilderSim.main's first act, before the log or anything else opens a file of the
+     * folder. Claims {@code directory} and keeps what it found, so the window takes this result rather than claiming again.
+     */
+    public static Outcome claimAtLaunch(Path directory) {
+        Outcome found = claim(directory);
+        atLaunch = found;
+        return found;
+    }
+
+    /** What the launcher's claim found, or null when this program was not started by the launcher (SVS1 REV #20). */
+    public static Outcome atLaunch() {
+        return atLaunch;
+    }
 
     /**
      * Claims {@code directory} (the game's folder, GameFiles.getDirectory()) for this program, for as long as it runs. A second
@@ -65,33 +97,53 @@ public final class SaveFolderClaim {
             return Outcome.UNAVAILABLE;
         }
         if (HELD.containsKey(folder)) return Outcome.CLAIMED;
-        FileChannel channel = null;
-        try {
-            channel = FileChannel.open(folder.resolve(LOCK_FILE), StandardOpenOption.CREATE, StandardOpenOption.WRITE);
-            FileLock lock = channel.tryLock();
-            if (lock == null) {
-                channel.close();
-                return Outcome.IN_USE;
+        // (SVS1 REV #5) Every lock file it can open, in the one order: IN_USE at the first held elsewhere, UNAVAILABLE only on none.
+        List<Held> locked = new ArrayList<>();
+        List<String> unopened = new ArrayList<>();
+        for (String name : LOCK_FILES) {
+            FileChannel channel = null;
+            try {
+                channel = FileChannel.open(folder.resolve(name), StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+                FileLock lock = channel.tryLock();
+                if (lock == null) {
+                    closeQuietly(channel);
+                    letGo(locked);
+                    return Outcome.IN_USE;
+                }
+                locked.add(new Held(channel, lock));
+            } catch (OverlappingFileLockException ours) {
+                // Only this program can overlap its own lock: the folder reached by another spelling of its path.
+                closeQuietly(channel);
+                letGo(locked);
+                return Outcome.CLAIMED;
+            } catch (IOException | RuntimeException failure) {
+                closeQuietly(channel);
+                unopened.add(name + " (" + failure + ")");
             }
-            HELD.put(folder, new Held(channel, lock));
-            return Outcome.CLAIMED;
-        } catch (OverlappingFileLockException ours) {
-            // Only this program can overlap its own lock: the folder reached by another spelling of its path.
-            closeQuietly(channel);
-            return Outcome.CLAIMED;
-        } catch (IOException | RuntimeException failure) {
-            closeQuietly(channel);
-            System.out.println("The save folder could not be claimed (" + failure + "); the game runs without the claim.");
+        }
+        if (locked.isEmpty()) {
+            System.out.println("The save folder could not be claimed (" + String.join(", ", unopened) + "); the game runs without the claim.");
             return Outcome.UNAVAILABLE;
         }
+        if (!unopened.isEmpty())
+            System.out.println("The save folder is claimed, though " + String.join(", ", unopened) + " could not be locked.");
+        HELD.put(folder, List.copyOf(locked));
+        return Outcome.CLAIMED;
     }
 
     /** For checks: lets go of a folder this program claimed, so a check's scratch folder can be claimed again or deleted. */
     static synchronized void releaseForChecks(Path directory) {
-        Held held = HELD.remove(SavePaths.canonical(directory));
-        if (held == null) return;
-        try { held.lock().release(); } catch (IOException ignored) { /* closing the channel lets go too */ }
-        closeQuietly(held.channel());
+        List<Held> held = HELD.remove(SavePaths.canonical(directory));
+        if (held != null) letGo(held);
+    }
+
+    /** Lets go of locks this program took, the last first. */
+    private static void letGo(List<Held> locks) {
+        for (int i = locks.size() - 1; i >= 0; i--) {
+            Held held = locks.get(i);
+            try { held.lock().release(); } catch (IOException ignored) { /* closing the channel lets go too */ }
+            closeQuietly(held.channel());
+        }
     }
 
     private static void closeQuietly(FileChannel channel) {

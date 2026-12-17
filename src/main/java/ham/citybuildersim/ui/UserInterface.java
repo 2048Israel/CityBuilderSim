@@ -615,7 +615,10 @@ public class UserInterface extends Application {
         this.stage = primaryStage;
         if (game == null) {
             // (SVS1) One copy of the game on the saved cities (see THE ONE COPY); a bench hands in its own game and never asks.
-            if (SaveFolderClaim.claim(GameFiles.defaultDirectory()) == SaveFolderClaim.Outcome.IN_USE) {
+            // (SVS1 REV #20) The launcher claimed before its log opened: the window takes that result, and claims only when no launcher did.
+            SaveFolderClaim.Outcome claim = SaveFolderClaim.atLaunch();
+            if (claim == null) claim = SaveFolderClaim.claim(GameFiles.defaultDirectory());
+            if (claim == SaveFolderClaim.Outcome.IN_USE) {
                 showAlreadyRunning(primaryStage);
                 return;
             }

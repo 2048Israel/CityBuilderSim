@@ -22,10 +22,30 @@ import javafx.application.Application;
  */
 public class CityBuilderSim {
 
+    /**
+     * The start-up-only switch (SVS1 REV #15): -Dcbs.startupOnly=true makes main stop right after its gate (the claim and the
+     * log), before JavaFX starts, printing what it decided on a line that begins STARTUP_LINE. SaveSafetyCheck 2a and REV5 run
+     * the game's own start-up so; off in play, where nothing sets it.
+     */
+    public static final String STARTUP_ONLY = "cbs.startupOnly";
+
+    /** How the start-up-only switch's line begins, followed by the claim's outcome (SVS1 REV #15). */
+    public static final String STARTUP_LINE = "START-UP ";
+
     public static void main(String[] args) {
 
         /*
-         * Logging first, before anything else can fail.
+         * The save folder's claim first (SVS1 REV #20), before the log or
+         * anything else opens a file of the folder: a second copy of the
+         * game on a folder in use touches nothing there, so the running
+         * game's log is neither rotated nor written, and its window only
+         * says the game is already running. The window takes this result
+         * (SaveFolderClaim.atLaunch) rather than claiming again.
+         */
+        SaveFolderClaim.Outcome claim = SaveFolderClaim.claimAtLaunch(GameFiles.defaultDirectory());
+
+        /*
+         * Logging next, before anything else can fail.
          *
          * Everything the game prints goes to System.out, and in a packaged
          * build there is no console attached - so without this, every
@@ -33,7 +53,17 @@ public class CityBuilderSim {
          * nowhere. Starting it here means even a crash during startup lands in
          * the file.
          */
-        GameLog.start(new GameFiles());
+        if (claim != SaveFolderClaim.Outcome.IN_USE) GameLog.start(new GameFiles());
+        if (claim == SaveFolderClaim.Outcome.UNAVAILABLE)
+            System.out.println("The save folder could not be claimed; the game runs without the claim (SaveFolderClaim).");
+
+        // (SVS1 REV #15) The start-up-only switch: what the gate decided, and no further.
+        if (Boolean.getBoolean(STARTUP_ONLY)) {
+            System.out.println(STARTUP_LINE + claim + (GameLog.isRunning()
+                    ? ": the log is open and the game would start"
+                    : ": the window would say the game is already running, and nothing of the folder was opened"));
+            System.exit(0);
+        }
 
         installCrashHandler();
 
