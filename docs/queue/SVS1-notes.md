@@ -98,6 +98,14 @@ The orchestrator (12-17 11:17): mend what a player can reach and would lose a sa
 | 9 | mended | a numbered save whose city landed without its history is worded as saved (UserInterface.notWhole): save then load's card (its button then "Load anyway"), the failed-save card at an exit (no "was not written"), exitNotSaved's line (no "either"). It is still held for the exit: the slot would load without the history the player made. FirstHourCheck 11 |
 | - | found in G's work, mended | "Replace it" on an autosave that cannot be read authorized nothing, so a damaged autosave the player let go was refused by every later autosave: the file is authorized by its size and time (GameFiles.generationOf); one that becomes another city still pauses. SaveSafetyCheck REV 3h. Guards: REV 3f (a tokenless autosave of the city in play stays replaceable), REV 3g (a save of slot 0 by hand is the game's own write) |
 
+## REV-SVS1 round 3 (on ab66c5616): eight of the nine round-2 fixes pass; #2 left, the orchestrator's call
+
+The reviewer checked SaveSafetyCheck 432-446 and FirstHourCheck 12: 2a keeps its premise. One finding is left, verbatim:
+
+> P1 #2 Game.java:21014 - Still reachable without sync. Pre-SVS1 0.9.351 (dc6034b43) takes no folder claim and uses the same format 69. Open the same month 5 autosave in both builds, pause SVS1, play to month 7 in 0.9.351 and quit it. SavedTimeline.java:231 keeps cityId across branches. SVS1 accepts the unseen month 7 token by cityId alone. Two stale autosaves replace both city copies. GameFiles.java:1103 keeps no conversion original for the current format. ... Restore REV 3e with this order and retain the own-write and tokenless controls.
+
+**The orchestrator's call (12-17 14:54): not mended; it does not hold the batch.** It needs a build that writes format 69 without the folder claim, playing the same city at the same time as SVS1. Only one such build exists: 0.9.351, shipped 12-17 and never uploaded. The demo's players have 0.9.348, format 68, which the floor of 69 refuses, and itch has older builds still. SVS1 ships as the next version, and every build from it on takes the claim. Restoring REV 3e broke 13 of SAVE1's ordinary SaveCompatibilityCheck flows when it was tried (round 2, #2's row), a worse risk to players than this case.
+
 ## Checks
 
 - **Round 2, on the box, after the merge of 0.9.351 MKT1 (a63349deb):** the ten named, SaveSafetyCheck, SaveSlotCheck, SaveFileCheck, SaveCompatibilityCheck, ReloadCheck, ReplayCheck, MoneyReformCheck, FirstHourCheck, NewGameCheck and LaunchNoteCheck, green (back in 261 s) once MoneyReformCheck's inventory named the window's two new calls into Game (the four-argument saveInBackground, and Game(GameFiles) for a check's scratch window). SaveSafetyCheck 154 assertions in 22 sections, 12.2 s; FirstHourCheck section 11 13.2 s. Each round-2 mend red under its one-site mutation first (target/checks/sliceS-mut.out, rev5c-mut.out, the slices' progress files).
