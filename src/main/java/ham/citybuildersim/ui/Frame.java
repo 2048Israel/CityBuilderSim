@@ -435,6 +435,10 @@ final class Frame {
         if (map != null) {
             map.setLandTools(wantTools);
             map.besideLeft(now == PANEL ? PANEL_WIDTH : 0);
+        } else if (menu && seen != null) {
+            // REV-LND1-B #10: menu pages (Settings, Save, Load, Main Menu) shut down buying tools and clear any active pick.
+            seen.setLandTools(false);
+            seen.besideLeft(0);
         }
         boolean tools = map != null && map.landTools();
         if (now != mode) {
