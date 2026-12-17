@@ -4212,11 +4212,13 @@ public class PanelPagesCheck {
                 said.toString());
         boolean nobodyWaits = b.waiting().isEmpty();
         if (nobodyWaits) {
-            check("land: nobody waits, and the header says No sector waiting for land.",
-                    said.contains("No sector waiting for land."), said.toString());
+            check("land: nobody waits, so no alarm line or prose filler under the header (Few words)",
+                    !said.contains("No ground is free") && !said.contains("Waiting for room"), said.toString());
         }
-        check("land: panel holds Pick it for me, Or pick it yourself, Your pick (empty), Cash/Vault switch and Prices and every number folded",
-                said.contains("Pick it for me") && said.contains("Or pick it yourself") && said.contains("Your pick")
+        check("land: panel holds Pick it for me, Your pick (empty), Cash/Vault switch and Prices and every number folded, with no small explanatory lines under headings",
+                said.contains("Pick it for me") && said.contains("Your pick")
+                        && !said.contains("Or pick it yourself")
+                        && !said.contains("Cheapest dry land joined to the city, as a compact patch.")
                         && said.contains("Pay with") && said.contains("Cash") && said.contains("Vault")
                         && said.contains("Prices and every number ▸") && !said.contains("THE WORLD ASKS"),
                 said.toString());
@@ -4241,7 +4243,7 @@ public class PanelPagesCheck {
             held("land (quick pick laid)");
             b.pressRow("Clear");
             check("land: Clear clears the pick on the map and empties Your pick",
-                    !b.hasPick() && b.pickIds().isEmpty() && !b.says("Clear") && b.says("Nothing picked yet"),
+                    !b.hasPick() && b.pickIds().isEmpty() && !b.says("Clear") && b.says("Click or drag on the map."),
                     b.words().toString());
         }
 
