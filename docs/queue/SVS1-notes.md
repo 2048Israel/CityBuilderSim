@@ -1,6 +1,6 @@
 # SVS1 notes: save safety before the launch
 
-Brief: `docs/queue/SVS1.md` (Jerus, 2026-12-12, desk chat: "And yes move them from parked to list"): DS-SAVE findings 2, 3, 5, 6, 7 and 8, DS-LONG2 #2, and REV-SAVE1-r3's three two-writer findings; and SaveSlotCheck 7d on Windows (the orchestrator, 2026-12-16). Cut from origin/main 44ba2cf90 (SAVE1, 0.9.345) on 2026-12-16, merged with 6457ced93 (0.9.347). Commits: aaf2ef6b7 the model, 5ab8ab3f9 the checks, d64b25835 the window, 45b1eff7d the first box run's mends, then 7d and the records.
+Brief: `docs/queue/SVS1.md` (Jerus, 2026-12-12, desk chat: "And yes move them from parked to list"): DS-SAVE findings 2, 3, 5, 6, 7 and 8, DS-LONG2 #2, and REV-SAVE1-r3's three two-writer findings; and SaveSlotCheck 7d on Windows (the orchestrator, 2026-12-16). Cut from origin/main 44ba2cf90 (SAVE1, 0.9.345) on 2026-12-16, merged with 6457ced93 (0.9.347), 9ed75693a (0.9.348 GLB1-A, 45d061c43) and 7e4c1433c (0.9.349 WIN1, 0.9.350 LND1-A, 430a0a988). Commits: aaf2ef6b7 the model, 5ab8ab3f9 the checks, d64b25835 the window, 45b1eff7d the first box run's mends, then 7d and the records; REV round 1: a2f786f52, b5dcea7eb, a985347b8, the C1 commit, 612335c4e, 080227b2b, 13efecae3.
 
 ## Step 0: what SAVE1 closed (green on main 44ba2cf90)
 
@@ -39,6 +39,11 @@ The reproduction ran 194 s on the laptop (child JVMs about 16-18 s each). The gr
 - ★ No fsync before the swap: no fixture can cause a power cut, SAVE1's staged history closes the crash case (finding 3 green), and the cost would land on every write.
 - ★ Finding 5's "Restore the previous save" button is not built: SAVE1 already keeps the backup through a failed save and the next good one; restoring through SavedBackups' journals would put that backup at risk.
 - ★ The month's latch rethrows; only the window's clock catches it and pauses. The default trace is unchanged (the seam is null in play): no ensemble.
+- ★ (REV #8) A broken skip's exit is refused too, saying the months after its return point are not saved; UP6b's return point is kept as it was, only the silence goes. The refusal has no Try again (nothing a retry mends); Cancel, then a numbered save, keeps the play.
+- ★ (REV #11) A save the window hands over never blocks it: Cancel leaves the save running and drops only what was to follow it; Quit without saving exits at once, the write in flight finishing or not (SAVE1's swaps and staged history leave no torn file, finding 3 green).
+- ★ (REV #6) The slot's backup is kept aside before it is replaced and put back if the swap does not land, rather than installed after the rename: SAVE1's R17 fixtures expect the outgoing copy in `.bak` at the city swap. Cost: each save of a slot with a backup copies its three backup files once more.
+- ★ (REV #5) A second lock file, `in-use-2.lock`, beside the first, both locked by every copy in one order: a copy that cannot open the first still meets the other's lock on the second.
+- ★ (REV #15) `-Dcbs.startupOnly=true` stops main after its claim and log, before JavaFX: the only way a check can see the real gate; off in play.
 - ★ FirstHourCheck's `toFounding` presses New city after founding a city, so it now meets "Keep <city>?"; restated, not hidden: it asserts the card's three buttons and answers Replace it, as a player letting a tutorial city go would.
 
 ## Slices
@@ -46,6 +51,35 @@ The reproduction ran 194 s on the laptop (child JVMs about 16-18 s each). The gr
 1. The reproduction on main (step 0 and every finding's figures above).
 2. The model mends and SaveSafetyCheck; it found the two reflective casts of `SaveWriter.waiting` (now `lastWaitingFor`) and that a held-open file does not refuse a swap on Linux (section 6 now holds the slot's JVM write mutex, both platforms).
 3. The window: cut off by a network error after the four wirings; I finished it: the ONE COPY banner said finding 1 (it is 2), and the close marked the exit saved even when refused, so a cancelled close followed by another exit would not have saved: now marked only when the save landed. FirstHourCheck's `toFounding` restated (above).
+
+## REV-SVS1 round 1 (on 3aba0f53f): 20 findings, 18 mended, 2 not reachable
+
+Under the review-rounds rule this is the batch's whole list. Each mend has a fixture red before and green after (a one-site mutation where the mend is a check's restatement); a finding a player cannot reach is left with the line that shows it.
+
+| # | verdict | where, and the fixture |
+|---|---|---|
+| 1 | mended | Load's autosave with a city open asks: "Load the autosave over <city>?" - Save <city> to Slot N, then load / Load without saving / Cancel (UserInterface.autosaveOverCity, saveThenLoad). FirstHourCheck 11 |
+| 2 | mended | a numbered slot is a copy only when it holds the autosave's city whole, apart from per-write stamps (GameFiles.keepsWhole, sameApartFromStamps); a later branch or a slot unreadable just now is not a copy. SaveSafetyCheck REV 2 |
+| 3 | mended | the autosave never writes over another city it was not allowed to replace (Game.autosaveMayReplace, SaveWriter.Precondition under the slot's lock); an autosave unreadable just now asks (AutosaveToKeep.unreadable, "The autosave could not be read."). SaveSafetyCheck REV 3a-c (Windows: a lock; elsewhere permissions taken away, b5dcea7eb) |
+| 4 | mended | Keep writes only into a slot still empty from the generation shown, its keeper imports nothing (importsLegacy) and a refusal says so ("<city> could not be kept." Cancel / Choose again / Replace it). SaveSafetyCheck REV 4 |
+| 5 | mended | the claim locks every lock file it can open, in-use.lock then in-use-2.lock; UNAVAILABLE only when none opens (SaveFolderClaim.claim). SaveSafetyCheck REV 5 (a read-only in-use.lock) |
+| 6 | mended, SAVE1's code, reachable another way | not by null buildings: this tree cannot write them (Game.java:19820 sendBuildingSave, DataSave.java:1140 throws first) and unknown building ids are skipped at load (Game.java:20785-20800). It is reached by a newer build's paired city: SavedHistory.read (SavedHistory.java:230-330) never reads saveFormat, so SavedBackups.prepare (:207-219) takes it as the backup, Load refuses it (Game.java:24067 isFromNewerBuild), and this build may save over that slot. Mend: SavedBackups.Plan.install(file) keeps the slot's .bak trio aside; GameFiles.swapIn's refused(file) puts it back when the swap that installed it did not land. SaveSafetyCheck REV 6 (red: the backup came back "This save is from a newer version of the game") |
+| 7 | not reachable, left | "Changing the last population to 9,000 leaves the token and axis intact": every write stamps its own random pair token (SaveWriter.java:73, UUID.randomUUID() per Job), so a crash or a sync that mixes two writes mixes two tokens, which SAVE1 refuses or labels; the same token over altered figures is a hand-edited file, outside the brief |
+| 8 | mended | an exit or switch while a broken month, or a broken skip past its kept return point, has turned the autosaves off is refused for good and says what is not saved (Game.saveForExit, monthBrokeAt, Result.refusedForGood; no Try again). SaveSafetyCheck REV 8, 8b restated |
+| 9 | not reachable, left | the null GDP is DS-SAVE's own probe, `null` written over one month of a 6,025-month city: the game records GDP as a number (HistorySave.java:813), its writer emits null only for a null entry (:2687-2689), nothing adds one, the readers only keep a null a file already holds (:2797-2802). A mend and fixture were built and taken out again (a damaged-file fixture, 4.5-38 s for nothing a player meets); the broken month itself is #8 |
+| 10 | mended | no exit, close or switch save throws: a failure anywhere, the recording's target included, is its result after everything it handed over (Game.saveForExit, exitOutcome; seam failNextRecordingTargetForTest, null in play). SaveSafetyCheck REV 10 |
+| 11 | mended | Quit, the close, a switch and Keep never wait on the FX thread: "Saving <city>..." with Cancel, and Quit without saving for an exit; the model's callback forms (saveForQuit/saveForClose/saveBeforeAnotherCity/keepAutosaveIn with a Consumer); one mailbox in the writer's order (whenReported, keepStep, takeReports); Keep's throwaway game on its own thread, never setting Currency.writing (writesWindowsMoney). SaveSafetyCheck REV 11, FirstHourCheck 11 |
+| 12 | mended (checks) | the stale Save As restated to a staleness one game reaches: an older generation loaded and saved as another slot (a branch bounded at its month, SAVE1's durable full origin, an exact reopen after its source slot moves on), one writer. SaveSlotCheck R16-Q1, SaveCompatibilityCheck's deferred map generation; red under SavedTimeline:112 `branch = initial` and under writeCity without its origin |
+| 13 | mended (checks) | R16-Q2 flushes A's recording and reopens it to assert A21 whole. ReplayCheck; red when setRecording(false) skips its history |
+| 14 | mended (checks) | the skip's wait before its first month seen on its own. SaveSlotCheck theWaits; red with that wait removed |
+| 15 | mended (checks) | the start-up: the child runs CityBuilderSim.main through its gate (-Dcbs.startupOnly=true) on a scratch folder (SaveSafetyCheck 2a); the close and Quit: their real handlers with a refused save (FirstHourCheck 11, the exit seam UserInterface.exitSeam) |
+| 16 | mended | the recording backlog counts recorded months, not paths (RecordedMonth, RECORD_BACKLOG). SaveSafetyCheck REV 16 |
+| 17 | mended | a numbered save that failed while an exit waits is shown first ("Slot N could not be saved." Cancel / Quit anyway; UserInterface.saveLanded). FirstHourCheck 11 |
+| 18 | mended | the autosave's failed state is set in the writer's callback; a history-only failure has one message ("saved the city, but not its history"; Result.exitHeadline). SaveSafetyCheck REV 18 |
+| 19 | mended | the keeper never touches Currency.writing (above, #11; the finally of a2f786f52 is gone with it). SaveSafetyCheck REV 11, REV 19 |
+| 20 | mended | the claim is main's first act, before GameLog rotates or opens anything; the window takes main's result (SaveFolderClaim.claimAtLaunch/atLaunch). SaveSafetyCheck 2a: the running game's log as it was |
+
+Slices: A and A2 (2, 3, 4, 16, 19), S (6), C1 (12-14), B1 (8, 10, 18, 11's model), B2 (11, 17, 1, 15's window half, the cards), D (5, 20, 15's start-up), all Opus; four network drops resumed. Mine: the GLB1-A merge (GLB1-A's final-save night picture kept on refusable exits: lastPicture before the save, closeForExit only when the exit goes ahead, picturesBack on a refusal, the close's picture finished in stop()), REV 2/3's cross-platform hold, #8's broken skip, and MoneyReformCheck's proof: its Flow takes every field a callback-returning method reads as that callback's source, so whenReported reads only the mailbox and handedOver and keepStep keeps the steps.
 
 ## Checks
 
@@ -69,4 +103,7 @@ Nothing to decide. The wording of the three cards is in "What changed".
 - Only one copy of Civic Ledger can use your saved cities at a time; a second copy says so and closes.
 - If Quit or closing the window cannot save the city (a full disk, a locked folder), the game stays open and asks: Cancel, Try again, or Quit without saving.
 - Starting a new city or loading another one first autosaves the city you are playing. If the autosave is then the only copy of a city, the game asks whether to save it to an empty slot before the next city's autosaves replace it.
-- If the simulation fails in a month, the clock stops and autosaves pause until the city is loaded again, so a broken month never replaces your last good autosave.
+- If the simulation fails in a month, the clock stops and autosaves pause until the city is loaded again, so a broken month never replaces your last good autosave. Quitting or switching cities after that tells you what is not saved, so you can save it to a numbered slot first.
+- While the game saves on Quit, on closing the window or before another city, it shows "Saving <city>..." and stays responsive: Cancel keeps playing, and on Quit "Quit without saving" leaves at once.
+- Loading the autosave while another city is open asks first, and offers to save that city to an empty slot before loading.
+- If a save to a numbered slot failed just before you quit, the game shows that first instead of quitting.
