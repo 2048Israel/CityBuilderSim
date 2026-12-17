@@ -25552,6 +25552,9 @@ public class Game {
 
             // addStack adds to an existing stack. Replace the old stacks and their
             // housing cohorts first, retaining the yard already restored above.
+            boolean historical = foundedUnfitted();
+            for (BuildingsTemplate template : buildingManager.getTemplates())
+                if (template != null) template.restoreCrew(historical);
             buildingManager.clearStacks();
             for (int id = 0; id < highestId; id++) {
 

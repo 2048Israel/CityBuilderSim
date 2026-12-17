@@ -648,10 +648,11 @@ public class BuildingsTemplate {
     private String recipePieceId;
     private java.util.List<RecipeChange> recipeChanges = java.util.List.of();
     private Recipe runningFleet;
-    private Game crewGame;
-    private BuildingsStacks crewStack;
-    private boolean crewChanged;
-    private long[] changedCrew;
+    // Live crew context and cached counts are rebuilt by the recipe pass after loading.
+    private transient Game crewGame;
+    private transient BuildingsStacks crewStack;
+    private transient boolean crewChanged;
+    private transient long[] changedCrew;
     private double recipeProduction, recipeLand;
     private Site recipeSite;
     private double steamRailShare;
@@ -1667,6 +1668,23 @@ public class BuildingsTemplate {
             crewChanged = true;
             changedCrew = null;
         } else if (crewStack == null) runningFleet = null;
+    }
+
+    /** Detaches the old city's crew before the stacks are replaced. Fitted cities use the catalogue process. */
+    void restoreCrew(boolean historical) {
+        crewGame = null;
+        crewStack = null;
+        crewChanged = false;
+        changedCrew = null;
+        if (historical) return;
+        if (hasRunningRecipes()) {
+            setFigures(defaultRecipe());
+            runsFitted = null;
+            runsUnfitted = null;
+            if (!recipeChanges.isEmpty())
+                runRecipeExtras(recipeProduction, recipeLand, 0, 0.55, recipeSite == null ? 0 : recipeSite.dig());
+        }
+        dateJobs(1);
     }
 
     private long[] changedCrew() {
