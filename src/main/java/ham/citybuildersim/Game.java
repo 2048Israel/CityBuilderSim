@@ -3475,9 +3475,10 @@ public class Game {
         double usd = parcel.getPriceUsd();
         double fromVault = landPaidFromVault ? Math.min(usd, foreign.getReservesUsd()) : 0;
         restorePendingMap();
-        double cost = landManager.buyParcel(parcelId, landPayable(parcel),
+        int boughtBefore = landManager.getBlocksPurchased();
+        landManager.buyParcel(parcelId, landPayable(parcel),
                 populationManager.getPopulation(), deferSiteSummaries);
-        if (cost <= 0) {
+        if (landManager.getBlocksPurchased() == boughtBefore) {
             return false;
         }
         // An offer with sellers named (WN5) pays each part in its seller's money, from the vault's holding of it first; one with none is paid as it always was.
@@ -3517,7 +3518,9 @@ public class Game {
          * kept - "for US$101,800k, converting D$72,000k" - beside an office
          * whose cards said "US$101.8M" and "$72.0M" for the same plot.
          */
-        if (paidFromVault <= 0) {
+        if (usd <= 0) {
+            lastLandReceipt = String.format("Bought %s for %s.", area, usdPaid(usd));
+        } else if (paidFromVault <= 0) {
             lastLandReceipt = String.format("Bought %s for %s, converting %s of cash at %s"
                     + " to the dollar.", area, usdPaid(usd), localPaid(convertedLocal),
                     getCurrency().write(Formats.INSTANCE.rate(moneyReform.shownLocalPerUsd(rate))));
@@ -3901,13 +3904,15 @@ public class Game {
      * the cash buyLandParcel() needs.
      */
     public double landCashGap(java.util.List<Integer> ids) {
-        return Math.max(0, landPriceLocal(ids) - cash);
+        double price = landPriceLocal(ids);
+        return price > 0 ? Math.max(0, price - cash) : 0;
     }
 
     /** Converting: the first of these plots, in turn, whose local price together the cash covers, nothing borrowed (UX16, the land office's "only what the cash covers"); an overdrawn treasury covers none. */
     public java.util.List<Integer> landCovered(java.util.List<Integer> ids) {
         java.util.List<Integer> out = new java.util.ArrayList<>();
         for (int id : ids) {
+            if (landManager.getMarket().find(id) == null) continue;
             out.add(id);
             if (landPriceLocal(out) > Math.max(0, cash)) {
                 out.remove(out.size() - 1);
@@ -3924,6 +3929,7 @@ public class Game {
 
     /** True when buying these the way the toggle pays needs money the city does not have: the land office's funding page. */
     public boolean landNeedsFunding(java.util.List<Integer> ids) {
+        if (ids == null || ids.isEmpty()) return false;
         return landPaidFromVault ? landVaultGapUsd(ids) > 0 : landCashGap(ids) > 0;
     }
 
@@ -3979,7 +3985,8 @@ public class Game {
         try {
             for (int id : ids) {
                 LandParcel parcel = landManager.getMarket().find(id);
-                if (parcel == null || !buyLandParcel(id, deferSiteSummaries)) break;
+                if (parcel == null) continue;
+                if (!buyLandParcel(id, deferSiteSummaries)) break;
                 bought++;
                 dryKm2 += parcel.getDryKm2();
                 waterKm2 += parcel.getKm2(CityLand.FRESH) + parcel.getKm2(CityLand.SEA);

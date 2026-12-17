@@ -4164,6 +4164,15 @@ public class LandCheck {
         report("all-water shelf: LandScreen.next() has n=0, listed=0, empty ids and says no offer has dry ground",
                 wN == 0 && wListed == 0 && wIds.isEmpty() && emptyLine != null && emptyLine.toLowerCase(java.util.Locale.ROOT).contains("dry ground"),
                 "n=" + wN + " listed=" + wListed + " ids=" + wIds.size() + " emptyLine=\"" + emptyLine + "\"");
+        java.lang.reflect.Method officeBestM = waterScreen.getClass().getDeclaredMethod("officeBest");
+        officeBestM.setAccessible(true);
+        java.lang.reflect.Method sideChipsM = waterScreen.getClass().getDeclaredMethod("sideChips");
+        sideChipsM.setAccessible(true);
+        Object waterBest = officeBestM.invoke(waterScreen);
+        boolean anyWaterBestChip = false;
+        for (Object chip : (java.util.List<?>) sideChipsM.invoke(waterScreen)) {
+            if (Boolean.TRUE.equals(component(chip, "bestValue"))) anyWaterBestChip = true;
+        }
 
         // Vault payment on a single pure-water plot
         waterShelfCity.setLandPaidFromVault(true);
@@ -4195,19 +4204,164 @@ public class LandCheck {
                         && logWb.contains("Bought 2 plots, " + wantSumW + " in all, for "),
                 recWb);
 
-        // (f) Ice-only parcel (Earth polar ground: total > 0, dry == 0, water == 0)
+        // (f) Ice-only parcel priced by LandMarket.price() (Earth polar ground: total > 0, dry == 0, water == 0 -> price == 0)
         Game iceCity = dollarCity("landcheck-lnd1a-ice");
         iceCity.setCashForTest(50_000_000);
+        double[] iceKm2 = new double[] { 0.1152, 0, 0, 0, 0 };
+        double icePrice = LandMarket.price(iceKm2, new double[Resource.values().length],
+                iceCity.getLandManager().getGroundUsdPerSqFt(), 1);
+        assertTrue("fixture: LandMarket.price() prices bare ice at zero", icePrice == 0);
         LandParcel pIce = new LandParcel(601, 0, 0, 0, 0, 0, 0, 0,
-                new double[] { 0.1152, 0, 0, 0, 0 }, new int[CityLand.KINDS], new double[CityLand.KINDS], 1.0, 1);
+                iceKm2, new int[Resource.values().length], new double[Resource.values().length], icePrice, 1);
         iceCity.getLandManager().getMarket().putOffers(java.util.List.of(pIce));
         assertTrue("ice-only shelf: nextLandParcels(5) returns empty", iceCity.nextLandParcels(5).isEmpty());
-        boolean boughtIce = quietly(() -> iceCity.buyLandParcel(pIce.getId()), true);
+
+        // Finding 4: no BEST VALUE on all-water or ice-only shelves, and ice-only empty line does not say "water"
+        Object iceScreen = landScreen(iceCity);
+        Object iceBest = officeBestM.invoke(iceScreen);
+        boolean anyIceBestChip = false;
+        for (Object chip : (java.util.List<?>) sideChipsM.invoke(iceScreen)) {
+            if (Boolean.TRUE.equals(component(chip, "bestValue"))) anyIceBestChip = true;
+        }
+        report("all-water and ice-only shelves have no BEST VALUE offer and no BEST VALUE side chip",
+                waterBest == null && iceBest == null && !anyWaterBestChip && !anyIceBestChip,
+                "waterBest=" + waterBest + " iceBest=" + iceBest + " chips=" + anyWaterBestChip + "/" + anyIceBestChip);
+        String iceEmptyLine = screenBestEmptyLine(iceScreen);
+        report("ice-only shelf empty line names dry ground and does not tell the player to pick water",
+                iceEmptyLine != null && iceEmptyLine.toLowerCase(java.util.Locale.ROOT).contains("dry ground")
+                        && !iceEmptyLine.toLowerCase(java.util.Locale.ROOT).contains("water"),
+                "emptyLine=\"" + iceEmptyLine + "\"");
+
+        // Finding 2: buying bare ice priced at zero succeeds, writes & logs its receipt, and does not stop a batch early
+        boolean[] boughtIce = { false };
+        String logIce = captureOut(() -> boughtIce[0] = iceCity.buyLandParcel(pIce.getId()));
         String recIce = iceCity.getLastLandReceipt();
         String wantIce = LandManager.areaWords(LandManager.sqFt(0.1152)) + " of ice";
-        report("ice-only plot receipt names its ice, never \"0 m\u00b2\"",
-                boughtIce && recIce.startsWith("Bought " + wantIce + " for ") && !saysZeroArea(recIce),
-                recIce);
+        String wantZeroUsd = Formats.INSTANCE.usdPrice(0, iceCity.getCurrency());
+        report("zero-priced bare-ice plot reads as bought, logs receipt, and does not claim conversion or vault",
+                boughtIce[0] && recIce.startsWith("Bought " + wantIce + " for " + wantZeroUsd)
+                        && !saysZeroArea(recIce) && !recIce.contains("converting") && !recIce.contains("vault")
+                        && logIce.contains(recIce),
+                "bought=" + boughtIce[0] + " receipt=\"" + recIce + "\"");
+        LandParcel pIce2 = new LandParcel(602, 0, 0, 0, 0, 0, 0, 0,
+                iceKm2, new int[CityLand.KINDS], new double[CityLand.KINDS], icePrice, 1);
+        LandParcel pAfterIce = new LandParcel(603, 0, 1, 0, 0, 0, 0, 0,
+                new double[] { 0.1008, 0.1008, 0, 0, 0 }, new int[CityLand.KINDS], new double[CityLand.KINDS], 2.5, 1);
+        iceCity.getLandManager().getMarket().putOffers(java.util.List.of(pIce2, pAfterIce));
+        int[] iceBatch = { 0 };
+        String logIceBatch = captureOut(() -> iceBatch[0] = iceCity.buyLandParcels(java.util.List.of(pIce2.getId(), pAfterIce.getId())));
+        String recIceBatch = iceCity.getLastLandReceipt();
+        report("batch starting with zero-priced bare ice buys both plots and does not stop early",
+                iceBatch[0] == 2 && iceCity.getLandManager().getMarket().find(pAfterIce.getId()) == null
+                        && recIceBatch.startsWith("Bought 2 plots, ") && logIceBatch.contains("Bought 2 plots, "),
+                "bought=" + iceBatch[0] + " receipt=\"" + recIceBatch + "\"");
+
+        // (g) Finding 1: buying 2 of 5 funded plots leaves live-only funding, and missing IDs never abort buyLandParcels()
+        Game fundCity = dollarCity("landcheck-lnd1a-funding");
+        java.util.List<Integer> five = fundCity.nextLandParcels(5);
+        assertTrue("fixture: five dry offers standing for funding test", five.size() == 5);
+        double firstTwoPrice = fundCity.landPriceLocal(five.subList(0, 2));
+        double thirdPrice = fundCity.landPriceLocal(five.subList(2, 3));
+        fundCity.setCashForTest(firstTwoPrice + thirdPrice / 2);
+        java.util.List<Integer> covered = fundCity.landCovered(five);
+        assertTrue("fixture: cash covers first 2 of 5 plots", covered.equals(five.subList(0, 2)));
+        Object fundScreen = landScreen(fundCity);
+        java.lang.reflect.Method stageFundingM = fundScreen.getClass().getDeclaredMethod("stageFunding", java.util.List.class);
+        stageFundingM.setAccessible(true);
+        java.lang.reflect.Method settleFundingM = fundScreen.getClass().getDeclaredMethod("settleFunding");
+        settleFundingM.setAccessible(true);
+        java.lang.reflect.Field fundingIdsF = fundScreen.getClass().getDeclaredField("fundingIds");
+        fundingIdsF.setAccessible(true);
+        java.lang.reflect.Method fundingM = fundScreen.getClass().getDeclaredMethod("funding", java.util.List.class);
+        fundingM.setAccessible(true);
+        java.lang.reflect.Method offersM = fundScreen.getClass().getDeclaredMethod("offers", java.util.List.class);
+        offersM.setAccessible(true);
+        stageFundingM.invoke(fundScreen, five);
+        int boughtTwo = quietly(() -> fundCity.buyLandParcels(covered), true);
+        assertTrue("fixture: 2 covered plots bought", boughtTwo == 2);
+        settleFundingM.invoke(fundScreen);
+        @SuppressWarnings("unchecked")
+        java.util.List<Integer> afterSettle = (java.util.List<Integer>) fundingIdsF.get(fundScreen);
+        java.util.List<Integer> restThree = five.subList(2, 5);
+        Object settledSummary = fundingM.invoke(fundScreen, afterSettle == null ? java.util.List.of() : afterSettle);
+        String settledPriceLine = (String) component(settledSummary, "priceLine");
+        java.util.List<?> settledOffers = (java.util.List<?>) offersM.invoke(fundScreen, afterSettle == null ? java.util.List.of() : afterSettle);
+        String settledBtn = settledOffers.isEmpty() ? "" : (String) component(component(settledOffers.get(0), "action"), "main");
+        java.util.List<?> staleOffers = (java.util.List<?>) offersM.invoke(fundScreen, five);
+        String staleBtn = staleOffers.isEmpty() ? "" : (String) component(component(staleOffers.get(0), "action"), "main");
+        report("settleFunding drops bought plots: fundingIds shrinks 5->3 and offers say \"Buy 3 plots\"",
+                restThree.equals(afterSettle) && settledPriceLine.startsWith("3 plots cost ")
+                        && settledBtn.startsWith("Buy 3 plots") && staleBtn.startsWith("Buy 3 plots"),
+                "fundingIds=" + afterSettle + " priceLine=\"" + settledPriceLine + "\" btn=\"" + settledBtn + "\" staleBtn=\"" + staleBtn + "\"");
+        fundCity.setCashForTest(thirdPrice * 1.1);
+        java.util.List<Integer> coveredStale = fundCity.landCovered(five);
+        report("landCovered skips missing IDs and covers the next live plot",
+                coveredStale.equals(java.util.List.of(five.get(2))),
+                "coveredStale=" + coveredStale + " expected=[" + five.get(2) + "]");
+        fundCity.setCashForTest(fundCity.landPriceLocal(restThree) * 2);
+        int boughtRest = quietly(() -> fundCity.buyLandParcels(five), true);
+        report("buyLandParcels skips missing IDs and buys the remaining 3 live plots",
+                boughtRest == 3, "bought=" + boughtRest);
+
+        // (h) Finding 3: single dry offer uses paid/usdPaid (exact cents, not rounded totals)
+        Game oneDryCity = dollarCity("landcheck-lnd1a-onedry");
+        oneDryCity.setCashForTest(50_000_000);
+        double rateOne = oneDryCity.getForeignAccounts().getRate();
+        // Pick a USD price under 10k whose exact cents differ from rounded integer dollars in both USD and local
+        double oneUsd = 5.56494375;
+        double oneLocal = oneUsd * rateOne;
+        LandParcel pOneDry = new LandParcel(701, 0, 0, 0, 0, 0, 0, 0,
+                new double[] { 0.1008, 0.1008, 0, 0, 0 }, new int[CityLand.KINDS], new double[CityLand.KINDS], oneUsd, 1);
+        LandParcel pOneWater = new LandParcel(702, 0, 1, 0, 0, 0, 0, 0,
+                new double[] { 0.1008, 0, 0, 0.1008, 0 }, new int[CityLand.KINDS], new double[CityLand.KINDS], 1.5, 1);
+        oneDryCity.getLandManager().getMarket().putOffers(java.util.List.of(pOneDry, pOneWater));
+        String wantOneLocal = Formats.INSTANCE.paid(oneLocal, 1, oneDryCity.getCurrency());
+        String wantOneUsd = Formats.INSTANCE.usdPrice(oneDryCity.getMoneyReform().shownUsd(oneUsd), oneDryCity.getCurrency());
+        String roundedLocal = Formats.INSTANCE.sum(oneLocal, oneDryCity.getCurrency());
+        String roundedUsd = Formats.INSTANCE.usd(oneDryCity.getMoneyReform().shownUsd(oneUsd), oneDryCity.getCurrency());
+        assertTrue("fixture: single dry offer exact price differs from rounded total in both moneys",
+                !wantOneLocal.equals(roundedLocal) && !wantOneUsd.equals(roundedUsd));
+        Object oneDryScreen = landScreen(oneDryCity);
+        Object oneNextConv = screenNext(oneDryScreen, 5);
+        String oneConvTotal = (String) component(oneNextConv, "total");
+        String oneConvOther = (String) component(oneNextConv, "other");
+        report("single dry offer (converting) shows exact unit price and exact listed USD, not rounded totals",
+                wantOneLocal.equals(oneConvTotal) && (wantOneUsd + " listed").equals(oneConvOther),
+                "total=\"" + oneConvTotal + "\" (want \"" + wantOneLocal + "\"), other=\"" + oneConvOther + "\" (want \"" + wantOneUsd + " listed\")");
+        oneDryCity.setLandPaidFromVault(true);
+        Object oneNextVault = screenNext(oneDryScreen, 5);
+        String oneVaultTotal = (String) component(oneNextVault, "total");
+        String oneVaultOther = (String) component(oneNextVault, "other");
+        report("single dry offer (vault) shows exact USD price and exact local price, not rounded totals",
+                wantOneUsd.equals(oneVaultTotal) && (wantOneLocal + " at today's rate").equals(oneVaultOther),
+                "total=\"" + oneVaultTotal + "\" (want \"" + wantOneUsd + "\"), other=\"" + oneVaultOther + "\" (want \"" + wantOneLocal + " at today's rate\")");
+
+        // (i) Finding 5: overdrawn treasury on an all-water shelf does not claim funding for zero plots
+        Game overdrawnWater = dollarCity("landcheck-lnd1a-overdrawn-water");
+        overdrawnWater.setCashForTest(-500);
+        overdrawnWater.getLandManager().getMarket().putOffers(java.util.List.of(
+                new LandParcel(801, 0, 0, 0, 0, 0, 0, 0,
+                        new double[] { 0.1008, 0, 0, 0.1008, 0 }, new int[CityLand.KINDS], new double[CityLand.KINDS], 1.5, 1)));
+        Object odScreen = landScreen(overdrawnWater);
+        Object odNext = screenNext(odScreen, 5);
+        report("overdrawn all-water shelf: empty ids have zero gap, need no funding, and next().funding is false",
+                overdrawnWater.nextLandParcels(5).isEmpty()
+                        && overdrawnWater.landCashGap(java.util.List.of()) == 0
+                        && !overdrawnWater.landNeedsFunding(java.util.List.of())
+                        && Boolean.FALSE.equals(component(odNext, "funding")),
+                "gap=" + overdrawnWater.landCashGap(java.util.List.of())
+                        + " needs=" + overdrawnWater.landNeedsFunding(java.util.List.of())
+                        + " nextFunding=" + component(odNext, "funding"));
+
+        // (j) Finding 6: offerInfo() separates sentences and explains ranking by price per dry km²
+        java.lang.reflect.Method offerInfoM = waterScreen.getClass().getDeclaredMethod("offerInfo");
+        offerInfoM.setAccessible(true);
+        String info = (String) offerInfoM.invoke(waterScreen);
+        report("offerInfo() separates sentences at \"waits. Pick\" and describes ranking by price per dry km\u00b2",
+                info.contains("waits. Pick") && !info.contains("waits.Pick")
+                        && info.contains("price per dry km\u00b2") && !info.contains("cheapest offers")
+                        && info.contains("plots without dry ground"),
+                info);
     }
 
     static <T> T quietly(java.util.function.Supplier<T> work, boolean quiet) {

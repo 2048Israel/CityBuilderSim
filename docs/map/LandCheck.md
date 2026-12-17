@@ -1,4 +1,4 @@
-# LandCheck.java - 4,219 lines · 71 methods · 5 constants · harnesses
+# LandCheck.java - 4,373 lines · 71 methods · 5 constants · harnesses
 
 `ham/citybuildersim/LandCheck.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
@@ -64,9 +64,9 @@
 > listing, the going rate or a save, re-priced with the month and dropped once the city owns
 > ... (15 more lines in the source)
 
-**Uses:** [LandManager](LandManager.md) (235), [CityLand](CityLand.md) (191), [LandParcel](LandParcel.md) (149), [Resource](Resource.md) (106), [Game](Game.md) (101), [World](World.md) (95), [LandMarket](LandMarket.md) (57), [LongPlaytest](LongPlaytest.md) (35), [Deposit](Deposit.md) (26), [Sectors](Sectors.md) (17), [PriceLevel](PriceLevel.md) (16), [LandGrid](LandGrid.md) (15), [LandDrawing](LandDrawing.md) (14), [OreView](OreView.md) (13), [MiningCheck](MiningCheck.md) (12), [GameFiles](GameFiles.md) (11), [CityNeeds](CityNeeds.md) (10), [Mining](Mining.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (8), [MoneyAudit](MoneyAudit.md) (8), [ForeignAccounts](ForeignAccounts.md) (7), [Founding](Founding.md) (7), [Research](Research.md) (7), [GridOffers](GridOffers.md) (6), [LandMap](LandMap.md) (6), [Good](Good.md) (5), [BuildingManager](BuildingManager.md) (5), [EarthData](EarthData.md) (5), [DebtQuote](DebtQuote.md) (4), [EarthCheck](EarthCheck.md) (4)... and 16 more
+**Uses:** [LandManager](LandManager.md) (235), [CityLand](CityLand.md) (199), [LandParcel](LandParcel.md) (158), [Resource](Resource.md) (109), [Game](Game.md) (104), [World](World.md) (95), [LandMarket](LandMarket.md) (58), [LongPlaytest](LongPlaytest.md) (35), [Deposit](Deposit.md) (26), [Sectors](Sectors.md) (17), [PriceLevel](PriceLevel.md) (16), [LandGrid](LandGrid.md) (15), [LandDrawing](LandDrawing.md) (14), [OreView](OreView.md) (13), [MiningCheck](MiningCheck.md) (12), [GameFiles](GameFiles.md) (11), [CityNeeds](CityNeeds.md) (10), [Mining](Mining.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (8), [MoneyAudit](MoneyAudit.md) (8), [Formats](Formats.md) (8), [ForeignAccounts](ForeignAccounts.md) (7), [Founding](Founding.md) (7), [Research](Research.md) (7), [GridOffers](GridOffers.md) (6), [LandMap](LandMap.md) (6), [Good](Good.md) (5), [BuildingManager](BuildingManager.md) (5), [EarthData](EarthData.md) (5), [DebtQuote](DebtQuote.md) (4)... and 16 more
 
-**Used by (10):** [CoalMiningCheck](CoalMiningCheck.md), [CopperMiningCheck](CopperMiningCheck.md), [EarthTerrainCheck](EarthTerrainCheck.md), [LandmassCheck](LandmassCheck.md), [LicenceFeesCheck](LicenceFeesCheck.md), [MapCheck](MapCheck.md), [MaterialsCheck](MaterialsCheck.md), [QuarryingCheck](QuarryingCheck.md), [SaveFileCheck](SaveFileCheck.md), [SulphideLeachCheck](SulphideLeachCheck.md)
+**Used by (11):** [CoalMiningCheck](CoalMiningCheck.md), [CopperMiningCheck](CopperMiningCheck.md), [EarthTerrainCheck](EarthTerrainCheck.md), [FundingPageCheck](FundingPageCheck.md), [LandmassCheck](LandmassCheck.md), [LicenceFeesCheck](LicenceFeesCheck.md), [MapCheck](MapCheck.md), [MaterialsCheck](MaterialsCheck.md), [QuarryingCheck](QuarryingCheck.md), [SaveFileCheck](SaveFileCheck.md), [SulphideLeachCheck](SulphideLeachCheck.md)
 
 ## Sections
 
@@ -133,7 +133,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 82 | 4138 | **type** `public class LandCheck` | Verifies the land ledger: what the city owns, what it can allocate, what it charges, and that the three numbers never drift apart. |
+| 82 | 4292 | **type** `public class LandCheck` | Verifies the land ledger: what the city owns, what it can allocate, what it charges, and that the three numbers never drift apart. |
 | 86 | 7 | `static void check(String label, double actual, double expected)` |  |
 | 94 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 99 | 4 | `static void report(String label, boolean ok, String detail)` |  |
@@ -315,7 +315,7 @@
 |---:|---:|---|---|
 | 3881 | 35 | `static void theCentresStamp()` |  |
 
-### 32. WATER IN RECEIPTS AND BEST N STOPS AT DRY GROUND (LND1-A) (lines 3917-4219)
+### 32. WATER IN RECEIPTS AND BEST N STOPS AT DRY GROUND (LND1-A) (lines 3917-4373)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -324,6 +324,6 @@
 | 3970 | 8 | `static Object screenNext(Object screen, int askCount) throws ReflectiveOperationException` |  |
 | 3979 | 9 | `static String screenBestEmptyLine(Object screen)` |  |
 | 3990 | 3 | `static boolean saysZeroArea(String s)` | True when `s` writes a standalone "0 m²" (never matching "900 m²" or "1,800 m²"). |
-| 3994 | 218 | `static void waterReceiptsAndBestDry() throws Exception` |  |
-| 4213 | 5 | `static<T> T quietly(java.util.function.Supplier<T> work, boolean quiet)` |  |
+| 3994 | 372 | `static void waterReceiptsAndBestDry() throws Exception` |  |
+| 4367 | 5 | `static<T> T quietly(java.util.function.Supplier<T> work, boolean quiet)` |  |
 

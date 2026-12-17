@@ -2,7 +2,7 @@
 
 Generated 2026-12-16 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**326 harness files, 42,279 labelled assertions.** AllChecks runs 326 of them.
+**326 harness files, 42,294 labelled assertions.** AllChecks runs 326 of them.
 
 ## Which harnesses read which class
 
@@ -95,7 +95,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [CityBasket](map/CityBasket.md) | **none** |
 | [CityBuilderSim](map/CityBuilderSim.md) | **none** |
 | [CityCalendar](map/CityCalendar.md) | AlertsCheck, ArrivalMixCheck, AuctionCheck, BasketYearCheck, BuildAdviceCheck, CalendarCheck, CausesOfDeathCheck, ChartCheck, DebtExchangeCheck, DemoCapCheck, DenominationCheck, DialysisCheck, DrawnEdgeCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FB13Check, FinancesPanelCheck, FirstHourCheck, ForeignDebtCheck, FrameCheck, FundCheck, GovernmentPlayerCheck, HomePowerCheck, HydroCheck, HydrogenSteelCheck, KeptCheck, LandNationsCheck, LongPlaytest, MedicineCheck, MonetaryCheck, MoneyPagesCheck, MoneyReformCheck, OilViewCheck, PanelPagesCheck, PolicyOpenCheck, PowerPlanCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, RankingsCheck, ReadPathCheck, RecipeCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, SaveCompatibilityCheck, SaveFileCheck, SulphideLeachCheck, WorldMoneysCheck, YearBookCheck |
-| [CityLand](map/CityLand.md) | AutoBuildCheck, BridgeCheck, BridgeMapCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, EarthFoundingCheck, EarthTerrainCheck, ForeignCrewsCheck, ForestryCheck, FundCheck, GatewayCheck, GoldMiningCheck, GridCheck, GroundSkipCheck, HydroCheck, IslandNetCheck, IslandRailCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MapWaitCheck, MaterialsCheck, MiningCheck, NewGameCheck, OilCheck, PanelPagesCheck, PortCheck, PowerPlantsCheck, QuarryingCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WorksFinanceCheck, WorldCheck |
+| [CityLand](map/CityLand.md) | AutoBuildCheck, BridgeCheck, BridgeMapCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, EarthFoundingCheck, EarthTerrainCheck, ForeignCrewsCheck, ForestryCheck, FundCheck, FundingPageCheck, GatewayCheck, GoldMiningCheck, GridCheck, GroundSkipCheck, HydroCheck, IslandNetCheck, IslandRailCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MapWaitCheck, MaterialsCheck, MiningCheck, NewGameCheck, OilCheck, PanelPagesCheck, PortCheck, PowerPlantsCheck, QuarryingCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WorksFinanceCheck, WorldCheck |
 | [CityMap](map/CityMap.md) | BridgeCheck, BridgeMapCheck, CrossingCheck, EarthTerrainCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, RailDrawCheck, ReadPathCheck, ReplayCheck, SaveCompatibilityCheck, SaveFileCheck, SlopeCheck, TruckRouteCheck |
 | [CityMeasures](map/CityMeasures.md) | RankingsCheck |
 | [CityNeeds](map/CityNeeds.md) | AlertsCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, ChildcareCheck, EssentialWorksCheck, FinancesPanelCheck, FirstHourCheck, FoundingSchoolsCheck, HouseholdFlowCheck, HungerCheck, KeptCheck, LandCheck, LongPlaytest, MapHooksCheck, MoneyPagesCheck, NeedsBarCheck, NewUnitCheck, PanelPagesCheck, PlaytestFixCheck, PolicyPagesCheck, PolicyPreviewCheck, ReadPathCheck, RoadCheck, StepsCheck, TownGridCheck, WaterCheck, ZoningViewCheck |
@@ -270,7 +270,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [JobType](map/JobType.md) | AgricultureCheck, ArrivalMixCheck, AshbourneMendsCheck, BankCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, CopperMiningCheck, CopperRefiningCheck, CrimeCheck, DiscoveryCheck, DriverlessTruckCheck, ER1Check, EducationCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FittingCheck, FoodProcessingCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FundCheck, HaulageCheck, HealthCheck, HistoricalRecipeCheck, HomeMarketCheck, HouseholdCheck, HousingCheck, HousingMarketCheck, HungerCheck, InvestCheck, LabourCheck, LandlordPortCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapHooksCheck, MaterialsCheck, MiningCheck, ModernRowsCheck, NewUnitCheck, OilCheck, OutsideCheck, OwnerCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerWiresCheck, PrizeCheck, QuarryingCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, ResearchPreviewCheck, RestaurantsCheck, ScaleCheck, SchoolingLadderCheck, SchoolingPageCheck, SectorFlowCheck, SectorStatementCheck, StaffingDrawCheck, SubstationCheck, TownGridCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, YoungBankCheck |
 | [Kept](map/Kept.md) | BorrowScreenCheck, FundingPageCheck |
 | [KeptAnchorBench](map/KeptAnchorBench.md) | KeptCheck |
-| [KeptBench](map/KeptBench.md) | CurrencyCheck, FinancesPanelCheck, FormatsCheck, HistoryCheck, KeptCheck, KeptTimingCheck, MoneyPagesCheck, MoneyWordsCheck, NewUnitCheck, SectorPictureCheck, ShortSellingCheck, StepsCheck |
+| [KeptBench](map/KeptBench.md) | CurrencyCheck, FinancesPanelCheck, FormatsCheck, FundingPageCheck, HistoryCheck, KeptCheck, KeptTimingCheck, MoneyPagesCheck, MoneyWordsCheck, NewUnitCheck, SectorPictureCheck, ShortSellingCheck, StepsCheck |
 | [KeptBondMarket](map/KeptBondMarket.md) | KeptCheck |
 | [KeptPaperFixture](map/KeptPaperFixture.md) | KeptCheck |
 | [KeptScrollReading](map/KeptScrollReading.md) | AlertsCheck, ConstructionPageCheck, FrameCheck, KeptCheck |
@@ -288,7 +288,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [LandManager](map/LandManager.md) | AutoBuildCheck, BankCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, ChildcareCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, ER1Check, EarthFoundingCheck, EarthTerrainCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, ForeignChoiceCheck, ForestryCheck, FundCheck, GoldMiningCheck, GridCheck, GroundInputCheck, GroundSkipCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeRailCheck, HouseholdMemoryCheck, HousingDoorCheck, HydroCheck, IndustryViewCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MaterialsCheck, NeedsBarCheck, OilCheck, OilViewCheck, OrderSearchCheck, PanelPagesCheck, PolicyPreviewCheck, PortCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, QuarryingCheck, RankingsCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, SectorsViewCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WellCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
 | [LandMap](map/LandMap.md) | EarthTerrainCheck, FB13Check, FundingPageCheck, GatewayCheck, HydroCheck, LandCheck, LandNationsCheck, LandmassCheck, MainLineCheck, MapCheck, MapHooksCheck, MapWaitCheck, PanelPagesCheck, RailDrawCheck, ReadPathCheck, RunWorksCheck, SlopeCheck, ZoningViewCheck |
 | [LandMarket](map/LandMarket.md) | AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, ER1Check, FarmlandReserveCheck, ForestryCheck, FundCheck, GroundSkipCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MapHooksCheck, MapWaitCheck, MiningCheck, OilCheck, PanelPagesCheck, PowerPlanCheck, QuarryingCheck, ReadPathCheck, ReloadCheck, RoadCheck, SaveFileCheck |
-| [LandParcel](map/LandParcel.md) | AutoBuildCheck, BondPremiumCheck, BuildAdviceCheck, BuildCardCheck, ConstructionPageCheck, CreditCrunchCheck, ER1Check, EarthFoundingCheck, ForestryCheck, GatewayCheck, GroundSkipCheck, HousingDoorCheck, IslandNetCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MapHooksCheck, MapWaitCheck, MaterialsCheck, MiningCheck, MoneyWordsCheck, OilCheck, OrderDoorCheck, PanelPagesCheck, PortCheck, PowerPlanCheck, ReadPathCheck, ReloadCheck, ReplayCheck, SaveCompatibilityCheck, SaveFileCheck, ScaleCheck, SectorsViewCheck, TreasuryCheck, WaterCheck, WaterFirstCheck, WellCheck, WorksFinanceCheck |
+| [LandParcel](map/LandParcel.md) | AutoBuildCheck, BondPremiumCheck, BuildAdviceCheck, BuildCardCheck, ConstructionPageCheck, CreditCrunchCheck, ER1Check, EarthFoundingCheck, ForestryCheck, FundingPageCheck, GatewayCheck, GroundSkipCheck, HousingDoorCheck, IslandNetCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MapHooksCheck, MapWaitCheck, MaterialsCheck, MiningCheck, MoneyWordsCheck, OilCheck, OrderDoorCheck, PanelPagesCheck, PortCheck, PowerPlanCheck, ReadPathCheck, ReloadCheck, ReplayCheck, SaveCompatibilityCheck, SaveFileCheck, ScaleCheck, SectorsViewCheck, TreasuryCheck, WaterCheck, WaterFirstCheck, WellCheck, WorksFinanceCheck |
 | [LandReads](map/LandReads.md) | MapWaitCheck |
 | [LandScreen](map/LandScreen.md) | **none** |
 | [LandSellers](map/LandSellers.md) | LandNationsCheck, PartnersCheck |
@@ -18242,39 +18242,39 @@ _(this harness does not label its checks through a helper - it prints its findin
 > half; each page in a window of its own):
 > ...
 
-- **L120 FundingPageCheck: the two funding pages are wired to GapFunding (UX16)**
-- **L370 1. the press opens today's page: today's terms, the old page's quotes, nothing booked**
-  - L371 fp-today
-- **L405 2. the dropdown: each term picked quotes its card at that term, and the pick is kept**
-  - L406 fp-pick
-- **L493 3. each card's button books exactly its card's quote, at a term off the default, and places the order**
-- **L537 4. the overdraft: the card is the model's, its button books what it adds, and held it books nothing**
-  - L538 fp-overdraft
-  - L571 fp-overdraft-short
-- **L605 5. only what the cash covers: exactly what the model says it covers, nothing borrowed**
-- **L721 6. \"more ways to borrow\": the borrow screen's ask is GapFunding's, for the page's gap and the bond's term**
-  - L722 fp-more
-- **L764 7. the months after each press close in the money audit**
-  - L765 the month after closes in the money audit:
-  - L774 fixture:
-- **L846 8. the line under each card sets the stop against the same paper at the same term with nothing asked (WGB1)**
-  - L847 fixture: section 1 filed the credit lines of both pages
-  - L854 the screenshot's bond: 8.51% with nothing asked, the ask 0.03, the term the rest - and the line says so, with no shorter term to name
-  - L856 ...in the good colour: the ask costs under the noticed points
-  - L857 ...and where the card offers 5 years at 7.00% with nothing asked, the line names it and what it saves (REV-WGB1)
-  - L863 a 20-year line reopened with 216 months left: the line names the auction's 18 years, not the card's 20 (REV-WGB1)
-  - L866 an ask past the dear points: the line tells the player to ask for less, and the term's words give way
-  - L869 ...in the bad colour
-  - L871 an ask between the noticed and the dear points is in the warning colour
-  - L872 an ask that moves nothing: unchanged by this ask, and the term's cost
-  - L875 a 6-month bill whose ask costs more than its term: the ask's points, no word of the term
-  - L878 a 3-month bill whose term costs more than its ask, the shortest the card offers: what 3 months add, and no shorter term named
-  - L881 a month's bill on a flat end: unchanged, and nothing said of a term
-  - L882 dollar paper, with no auction to ask nothing of: the rate alone, in the rate's colour
-- **L896 9. a press drawn before a reform and let go after it issues nothing and places nothing; More ways carries no ask**
-  - L946 fp-reform-more
-  - L1167 fp-sweep-more
-  - L1176 no press, key or action so far moved the city's money without passing the gate (
+- **L121 FundingPageCheck: the two funding pages are wired to GapFunding (UX16)**
+- **L371 1. the press opens today's page: today's terms, the old page's quotes, nothing booked**
+  - L372 fp-today
+- **L406 2. the dropdown: each term picked quotes its card at that term, and the pick is kept**
+  - L407 fp-pick
+- **L494 3. each card's button books exactly its card's quote, at a term off the default, and places the order**
+- **L538 4. the overdraft: the card is the model's, its button books what it adds, and held it books nothing**
+  - L539 fp-overdraft
+  - L572 fp-overdraft-short
+- **L606 5. only what the cash covers: exactly what the model says it covers, nothing borrowed**
+- **L762 6. \"more ways to borrow\": the borrow screen's ask is GapFunding's, for the page's gap and the bond's term**
+  - L763 fp-more
+- **L805 7. the months after each press close in the money audit**
+  - L806 the month after closes in the money audit:
+  - L815 fixture:
+- **L887 8. the line under each card sets the stop against the same paper at the same term with nothing asked (WGB1)**
+  - L888 fixture: section 1 filed the credit lines of both pages
+  - L895 the screenshot's bond: 8.51% with nothing asked, the ask 0.03, the term the rest - and the line says so, with no shorter term to name
+  - L897 ...in the good colour: the ask costs under the noticed points
+  - L898 ...and where the card offers 5 years at 7.00% with nothing asked, the line names it and what it saves (REV-WGB1)
+  - L904 a 20-year line reopened with 216 months left: the line names the auction's 18 years, not the card's 20 (REV-WGB1)
+  - L907 an ask past the dear points: the line tells the player to ask for less, and the term's words give way
+  - L910 ...in the bad colour
+  - L912 an ask between the noticed and the dear points is in the warning colour
+  - L913 an ask that moves nothing: unchanged by this ask, and the term's cost
+  - L916 a 6-month bill whose ask costs more than its term: the ask's points, no word of the term
+  - L919 a 3-month bill whose term costs more than its ask, the shortest the card offers: what 3 months add, and no shorter term named
+  - L922 a month's bill on a flat end: unchanged, and nothing said of a term
+  - L923 dollar paper, with no auction to ask nothing of: the rate alone, in the rate's colour
+- **L937 9. a press drawn before a reform and let go after it issues nothing and places nothing; More ways carries no ask**
+  - L987 fp-reform-more
+  - L1208 fp-sweep-more
+  - L1217 no press, key or action so far moved the city's money without passing the gate (
 
 ## GapFundingCheck.java - 66 labelled assertions
 
@@ -28932,7 +28932,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2448 ...and the posts the bare ones after a build
   - L2449 ...with no fill and no build of the posts counted by the scope that closed
 
-## LandCheck.java - 633 labelled assertions
+## LandCheck.java - 648 labelled assertions
 
 > Verifies the land ledger: what the city owns, what it can allocate, what it
 > charges, and that the three numbers never drift apart.
@@ -29640,11 +29640,26 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L4141 ...and its GameLog note records both dry ground and water in all
   - L4156 all-water shelf: nextLandParcels(5) returns empty
   - L4164 all-water shelf: LandScreen.next() has n=0, listed=0, empty ids and says no offer has dry ground
-  - L4171 fixture: vault holds enough for the fresh-water plot
-  - L4175 pure-water plot paid out of the vault names its water, never \"0 m\u00b2\"
-  - L4189 batch of two water-only plots (short vault top-up) sums water in all and names the last plot's water
-  - L4204 ice-only shelf: nextLandParcels(5) returns empty
-  - L4208 ice-only plot receipt names its ice, never \"0 m\u00b2\"
+  - L4180 fixture: vault holds enough for the fresh-water plot
+  - L4184 pure-water plot paid out of the vault names its water, never \"0 m\u00b2\"
+  - L4198 batch of two water-only plots (short vault top-up) sums water in all and names the last plot's water
+  - L4213 fixture: LandMarket.price() prices bare ice at zero
+  - L4217 ice-only shelf: nextLandParcels(5) returns empty
+  - L4226 all-water and ice-only shelves have no BEST VALUE offer and no BEST VALUE side chip
+  - L4230 ice-only shelf empty line names dry ground and does not tell the player to pick water
+  - L4241 zero-priced bare-ice plot reads as bought, logs receipt, and does not claim conversion or vault
+  - L4254 batch starting with zero-priced bare ice buys both plots and does not stop early
+  - L4262 fixture: five dry offers standing for funding test
+  - L4267 fixture: cash covers first 2 of 5 plots
+  - L4281 fixture: 2 covered plots bought
+  - L4292 settleFunding drops bought plots: fundingIds shrinks 5->3 and offers say \"Buy 3 plots\"
+  - L4298 landCovered skips missing IDs and covers the next live plot
+  - L4303 buyLandParcels skips missing IDs and buys the remaining 3 live plots
+  - L4322 fixture: single dry offer exact price differs from rounded total in both moneys
+  - L4328 single dry offer (converting) shows exact unit price and exact listed USD, not rounded totals
+  - L4335 single dry offer (vault) shows exact USD price and exact local price, not rounded totals
+  - L4347 overdrawn all-water shelf: empty ids have zero gap, need no funding, and next().funding is false
+  - L4360 offerInfo() separates sentences at \"waits. Pick\" and describes ranking by price per dry km\u00b2
 
 ## LandClassCheck.java - 159 labelled assertions
 

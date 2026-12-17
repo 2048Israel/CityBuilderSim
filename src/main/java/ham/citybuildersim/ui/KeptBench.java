@@ -2380,11 +2380,11 @@ public final class KeptBench {
         return ui.game.landShelf().size();
     }
 
-    /** The first count of the best offers the city cannot pay for as it stands, or null when it can pay for the whole shelf. */
+    /** The first count of the best offers the city cannot pay for as it stands, or null when none needs funding or none has dry ground. */
     public List<Integer> landFundingIds() {
-        int listed = ui.game.landShelf().size();
-        for (int n = 1; n <= listed; n++) {
-            List<Integer> ids = ui.game.nextLandParcels(n);
+        List<Integer> dryAll = ui.game.nextLandParcels(Integer.MAX_VALUE);
+        for (int n = 1; n <= dryAll.size(); n++) {
+            List<Integer> ids = List.copyOf(dryAll.subList(0, n));
             if (ui.game.landNeedsFunding(ids)) return ids;
         }
         return null;
