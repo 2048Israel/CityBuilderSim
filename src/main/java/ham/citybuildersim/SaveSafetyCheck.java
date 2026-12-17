@@ -575,7 +575,8 @@ public class SaveSafetyCheck {
         GameFiles.Result close = g.saveForClose();
         figure("saveForClose(): " + result(close) + "; slot 0 after the close: " + describe(auto) + ", its history's last month " + lastMonthOf(history));
         figure("autosaveStatus(): " + g.autosaveStatus());
-        check("the close after a month that threw writes nothing: it returns no result", close == null);
+        // (SVS1 REV #8) It used to return no result, as if there were nothing to save; it is refused now, and REV 8 reads what it says.
+        check("the close after a month that threw writes nothing: it is refused", close != null && !close.ok && close.unchanged);
         check("the part-played month never becomes the autosave: slot 0's city is still month " + before, monthOf(auto) == before);
         check("...and its history still ends at month " + before, lastMonthOf(history) == before);
         check("...and the status says autosaves are off", g.autosaveStatus().startsWith(AUTOSAVES_OFF));
@@ -599,7 +600,10 @@ public class SaveSafetyCheck {
         figure("the skip completed " + completed + " months, stopped at month " + g.getMonth() + "; slot 0 " + describe(auto));
         figure("autosaveStatus(): " + g.autosaveStatus());
         check("a skip that stopped inside a month keeps the autosave from before it: slot 0 is still month " + kept, monthOf(auto) == kept);
-        check("...and the close after it writes nothing", skipClose == null);
+        figure("the close after it: " + (skipClose == null ? "null" : skipClose.message()));
+        check("...and the close after it writes nothing, and is refused for good saying the months after the skip's start are not saved",
+                skipClose != null && !skipClose.whole() && !skipClose.tryAgainHelps
+                        && skipClose.message().startsWith(Game.AUTOSAVES_OFF_SINCE_A_SKIP_STOPPED));
         check("...and the status does not say \"" + AUTOSAVED + "\"", !g.autosaveStatus().equals(AUTOSAVED));
     }
 
@@ -913,6 +917,196 @@ public class SaveSafetyCheck {
         check("...and the backup still loads, at month " + month, back.getLoadFailure() == null && back.getMonth() == month);
     }
 
+    /** What autosaveStatus() says after an autosave that saved the city but not its history (SVS1 REV #18). */
+    static final String HISTORY_NOT_AUTOSAVED = "The last autosave saved the city, but not its history";
+
+    /** A new city in the shared game, played to month 2 and autosaved there: REV 8, 10 and 18 begin from it. */
+    static Game autosavedNewCity(String section) {
+        Game g = sharedCity();
+        g.newGame();
+        playTo(g, 2);
+        g.autosave(section);
+        g.awaitSaves();
+        return g;
+    }
+
+    /**
+     * REV 8 (REV-SVS1 #8). A month throws part-way, played as a press of Next month plays it (Game.failNextMonthForTest), and the
+     * player plays on; then Quit, the close and a switch each autosave. The autosaves are off and nothing since the autosave is in
+     * any file, so each must say so rather than leave as if there were nothing to save - and offer no retry, which cannot help.
+     * Section 8b is the control: a broken skip, whose return point was written just before it, still leaves quietly (UP6b).
+     */
+    static void rev8() throws Exception {
+        out.println("--- REV 8. after a month that threw, Quit, the close and a switch say what was played since is not saved ---");
+        Game g = autosavedNewCity("REV 8");
+        Path auto = cityFiles.saveFile(GameFiles.AUTOSAVE_SLOT);
+        int saved = g.getMonth();
+        g.failNextMonthForTest(() -> { throw new IllegalStateException("fault"); });
+        boolean threw = false;
+        try { g.toggleNextMonth(); }
+        catch (IllegalStateException fault) { threw = true; }
+        check("fixture: the month threw after the calendar moved on, and the autosave is month " + saved, threw && monthOf(auto) == saved);
+        GameFiles.Result quit = g.saveForQuit(), close = g.saveForClose(), other = g.saveBeforeAnotherCity();
+        figure("saveForQuit(): " + result(quit));
+        figure("saveForClose(): " + result(close) + "; saveBeforeAnotherCity(): " + result(other));
+        figure("slot 0: " + describe(auto));
+        List<GameFiles.Result> exits = new ArrayList<>(java.util.Arrays.asList(quit, close, other));
+        boolean allRefused = !exits.contains(null) && exits.stream().noneMatch(Game::exitAllowed);
+        check("Quit, the close and a switch after a month that threw are refused, not left as if there were nothing to save", allRefused);
+        check("...each says autosaves are off since the simulation failed and what was played since is not saved", allRefused
+                && exits.stream().allMatch(r -> r.message().startsWith(Game.AUTOSAVES_OFF_SINCE_A_MONTH_FAILED) && r.message().contains("not saved")));
+        check("...and none offers to try again, which cannot help", allRefused && exits.stream().noneMatch(r -> r.tryAgainHelps));
+        check("...and the autosave is still month " + saved, monthOf(auto) == saved);
+    }
+
+    /**
+     * REV 10 (REV-SVS1 #10). A recorded city; at Quit the recording's history target is resolved where it cannot be reached - the
+     * throw a recording folder that went away or was locked out gives there (Game.failNextRecordingTargetForTest) - after the
+     * autosave was handed to the writer. Quit must not throw: the window's failure card is reached only through a result.
+     */
+    static void rev10() throws Exception {
+        out.println("--- REV 10. a Quit whose recording cannot be reached returns a result the window can act on, and never throws ---");
+        Game g = autosavedNewCity("REV 10");
+        g.setRecording(true);
+        playTo(g, 3);
+        g.awaitSaves();
+        Path folder = g.recordingFolder();
+        check("fixture: the city records, and its recording has a month on disk", g.isRecording() && folder != null && Files.isDirectory(folder));
+        g.failNextRecordingTargetForTest(() -> {
+            throw new java.io.UncheckedIOException("Could not resolve the save path: " + folder,
+                    new java.nio.file.AccessDeniedException(folder.toString()));
+        });
+        GameFiles.Result quit = null;
+        Throwable thrown = null;
+        try { quit = g.saveForQuit(); }
+        catch (Throwable t) { thrown = t; }
+        Path auto = cityFiles.saveFile(GameFiles.AUTOSAVE_SLOT);
+        figure("saveForQuit(): " + (thrown != null ? "threw " + thrown : result(quit)) + "; slot 0 " + describe(auto));
+        check("Quit with the recording's folder out of reach does not throw", thrown == null);
+        check("...it returns a result the exit is not allowed on, so the window shows its card", quit != null && !Game.exitAllowed(quit));
+        check("...which says the city was saved and the recording's history was not", quit != null && quit.ok && quit.historyError != null
+                && quit.historyError.contains("recording"));
+        check("...and the autosave is the city at month " + g.getMonth(), monthOf(auto) == g.getMonth());
+        GameFiles.Result retry = g.saveForQuit();
+        figure("the retry, the folder in reach: " + result(retry));
+        check("the retry the card offers lands whole", retry != null && retry.whole());
+        g.setRecording(false);
+        g.awaitSaves();
+    }
+
+    /**
+     * REV 18 (REV-SVS1 #18). Quit's autosave lands its city and is refused its history, as a sync program holding the history file
+     * refuses its swap (GameFiles.swapHeldForChecks). The status is read in Quit's own callback, the moment it is told, before the
+     * window's thread takes any report; the card's headline is read beside the message.
+     */
+    static void rev18() throws Exception {
+        out.println("--- REV 18. a Quit whose history could not be written is said one way, the moment it ends ---");
+        Game g = autosavedNewCity("REV 18");
+        playTo(g, 3);
+        Path held = SavePaths.canonical(cityFiles.historyFile(GameFiles.AUTOSAVE_SLOT));
+        java.util.concurrent.CompletableFuture<GameFiles.Result> told = new java.util.concurrent.CompletableFuture<>();
+        java.util.concurrent.atomic.AtomicReference<String> statusThen = new java.util.concurrent.atomic.AtomicReference<>();
+        GameFiles.swapHeldForChecks = file -> SavePaths.canonical(file).equals(held);
+        GameFiles.Result quit;
+        try {
+            g.saveForQuit(r -> { statusThen.set(g.autosaveStatus()); told.complete(r); });
+            quit = told.get(CHILD_SECONDS, TimeUnit.SECONDS);
+        } finally {
+            GameFiles.swapHeldForChecks = null;
+        }
+        g.awaitSaves();
+        figure("Quit's result: " + result(quit) + "; its headline: \"" + quit.exitHeadline() + "\"");
+        figure("autosaveStatus() in Quit's callback: " + statusThen.get());
+        check("fixture: the city landed and its history was refused", quit.ok && quit.historyError != null);
+        check("the moment Quit is told, the status no longer says \"" + AUTOSAVED + "\"", !AUTOSAVED.equals(statusThen.get()));
+        check("...it says the city was saved but not its history", statusThen.get() != null && statusThen.get().startsWith(HISTORY_NOT_AUTOSAVED));
+        String card = quit.exitHeadline() + " " + quit.message();
+        check("the card's headline and message say one thing: the city saved, its history not - never \"could not be saved\" beside \"Saved\"",
+                card.contains("its history was not") && card.contains("Saved to") && !card.contains("could not be saved"));
+    }
+
+    /**
+     * REV 11 (REV-SVS1 #11, #19). The shared writer is held, as a writer stalled on a slow disk holds it. Quit, the close and a switch
+     * are asked in their callback forms from a thread that stands for the window's: each must return at once, and each be told once
+     * when the writer goes on. Then Keep of another city's autosave (REV 19's: another money) in its callback form, behind a task
+     * the held writer has not started, so its throwaway game waits in its load: the window's money is read until Keep reports.
+     */
+    static void rev11() throws Exception {
+        out.println("--- REV 11. Quit, the close, a switch and Keep return at once, report once, and never change the window's money ---");
+        Game g = autosavedNewCity("REV 11");
+        SaveWriter writer = SaveWriter.shared();
+        writer.awaitIdle();
+        java.util.concurrent.atomic.AtomicInteger[] told = { new java.util.concurrent.atomic.AtomicInteger(),
+                new java.util.concurrent.atomic.AtomicInteger(), new java.util.concurrent.atomic.AtomicInteger() };
+        CountDownLatch allTold = new CountDownLatch(3);
+        java.util.concurrent.atomic.AtomicBoolean offTheCaller = new java.util.concurrent.atomic.AtomicBoolean(true);
+        Thread window = new Thread(() -> {
+            Thread me = Thread.currentThread();
+            java.util.function.IntFunction<java.util.function.Consumer<GameFiles.Result>> tell = i -> r -> {
+                if (Thread.currentThread() == me) offTheCaller.set(false);
+                told[i].incrementAndGet();
+                allTold.countDown();
+            };
+            g.saveForQuit(tell.apply(0));
+            g.saveForClose(tell.apply(1));
+            g.saveBeforeAnotherCity(tell.apply(2));
+        }, "SaveSafetyCheck-window");
+        int toldWhileHeld;
+        boolean returned;
+        writer.hold();
+        try {
+            window.start();
+            window.join(5000);
+            returned = !window.isAlive();
+            toldWhileHeld = told[0].get() + told[1].get() + told[2].get();
+        } finally {
+            writer.release();
+        }
+        boolean reported = allTold.await(CHILD_SECONDS, TimeUnit.SECONDS);
+        window.join(CHILD_SECONDS * 1000);
+        writer.awaitIdle();
+        figure("with the writer held: returned " + returned + ", told " + toldWhileHeld + "; after it went on: told "
+                + told[0].get() + ", " + told[1].get() + ", " + told[2].get() + " times, off the caller's thread " + offTheCaller.get());
+        check("Quit, the close and a switch asked of a held writer each return at once, told nothing yet", returned && toldWhileHeld == 0);
+        check("...and once it goes on each is told exactly once, off the thread that asked", reported
+                && told[0].get() == 1 && told[1].get() == 1 && told[2].get() == 1 && offTheCaller.get());
+
+        GameFiles other = otherCity();
+        if (!Files.exists(cityFiles.saveFile(SLOT))) g.saveGame(SLOT, "rev 11");
+        g.awaitSaves();
+        syncSlot(other, GameFiles.AUTOSAVE_SLOT, cityFiles, GameFiles.AUTOSAVE_SLOT);
+        Currency.use(g.getCurrency());
+        String mine = Currency.writing().code();
+        SaveHeader shown = onlyCopy(cityFiles);
+        check("fixture: the window writes the city in play's money and is shown the other city's autosave, in another money",
+                !mine.equals(OTHER_MONEY.code()) && shown != null && !cityOf(g).equals(shown.getCityId()));
+        if (shown == null) return;
+        java.util.concurrent.atomic.AtomicInteger keepTold = new java.util.concurrent.atomic.AtomicInteger();
+        CountDownLatch kept = new CountDownLatch(1);
+        java.util.Set<String> windowWrote = new java.util.TreeSet<>();
+        boolean keepReturned;
+        writer.hold();
+        try {
+            writer.submit(recordingWrite(TempDirs.create("savesafety-rev11").resolve("ahead.json"), null, null), r -> { });
+            long began = System.nanoTime();
+            g.keepAutosaveIn(SLOT, shown, r -> { keepTold.incrementAndGet(); kept.countDown(); });
+            keepReturned = keepTold.get() == 0 && System.nanoTime() - began < 2_000_000_000L;
+            long until = System.nanoTime() + 100_000_000L;   // the keeper founds its game meanwhile; its load waits for the writer
+            while (System.nanoTime() < until) windowWrote.add(Currency.writing().code());
+        } finally {
+            writer.release();
+        }
+        while (!kept.await(1, TimeUnit.MILLISECONDS) && windowWrote.size() < 5) windowWrote.add(Currency.writing().code());
+        windowWrote.add(Currency.writing().code());
+        writer.awaitIdle();
+        figure("Keep returned at once " + keepReturned + ", told " + keepTold.get() + " time(s); the window wrote " + windowWrote
+                + " while it ran (the city in play's: " + mine + ")");
+        check("Keep of another city's autosave returns at once, before it reports", keepReturned);
+        check("...it is told exactly once", keepTold.get() == 1);
+        check("...and the window writes the city in play's money all the while Keep's throwaway game loads the other city",
+                windowWrote.equals(java.util.Set.of(mine)));
+    }
+
     public static void main(String[] args) throws Exception {
         PrintStream real = System.out;
         out = real;
@@ -936,6 +1130,10 @@ public class SaveSafetyCheck {
         section("REV16", SaveSafetyCheck::rev16);
         section("REV19", SaveSafetyCheck::rev19);
         section("REV6", SaveSafetyCheck::rev6);
+        section("REV8", SaveSafetyCheck::rev8);
+        section("REV10", SaveSafetyCheck::rev10);
+        section("REV18", SaveSafetyCheck::rev18);
+        section("REV11", SaveSafetyCheck::rev11);
 
         out.printf("SaveSafetyCheck: %d failed, %.1f s%n", fails, (System.nanoTime() - began) / 1e9);
         System.exit(fails > 0 ? 1 : 0);

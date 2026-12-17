@@ -1217,6 +1217,12 @@ public final class GameFiles {
 
         /** This attempt was refused before its write action began; it changed no save files. */
         public final boolean unchanged;
+
+        /**
+         * Whether the same save asked again could land (SVS1 REV #8): false when nothing a retry does can change it - autosaves are
+         * off since a month failed - so the window leaves "Try again" out. True for every other result.
+         */
+        public final boolean tryAgainHelps;
         final List<OptionalReads.Issue> optionalIssues;
 
         private Result(boolean ok, Path file, String error, String historyError) {
@@ -1228,16 +1234,22 @@ public final class GameFiles {
         }
 
         private Result(boolean ok, Path file, String error, String historyError, boolean unchanged, List<OptionalReads.Issue> issues) {
+            this(ok, file, error, historyError, unchanged, issues, true);
+        }
+
+        private Result(boolean ok, Path file, String error, String historyError, boolean unchanged, List<OptionalReads.Issue> issues,
+                boolean tryAgainHelps) {
             this.ok = ok;
             this.file = file;
             this.error = error;
             this.historyError = historyError;
             this.unchanged = unchanged;
             this.optionalIssues = List.copyOf(issues);
+            this.tryAgainHelps = tryAgainHelps;
         }
 
         Result withOptionalIssues(List<OptionalReads.Issue> issues) {
-            return new Result(ok, file, error, historyError, unchanged, OptionalReads.merge(optionalIssues, issues));
+            return new Result(ok, file, error, historyError, unchanged, OptionalReads.merge(optionalIssues, issues), tryAgainHelps);
         }
 
         static Result succeeded(Path file) { return new Result(true, file, null, null); }
@@ -1248,6 +1260,9 @@ public final class GameFiles {
         }
 
         static Result refused(Path file, String reason) { return new Result(false, file, reason, null, true); }
+
+        /** A refusal no retry can change (SVS1 REV #8): nothing was written, and asking again writes nothing either. */
+        static Result refusedForGood(Path file, String reason) { return new Result(false, file, reason, null, true, List.of(), false); }
 
         static Result failed(Path file, Throwable cause) {
             String detail = (cause.getMessage() == null)
@@ -1269,9 +1284,9 @@ public final class GameFiles {
             return ok && historyError == null;
         }
 
-        /** One line, fit to show a player. */
+        /** One line, fit to show a player; a refusal no retry can change is its reason alone, which says what to do. */
         public String message() {
-            if (!ok) return "Could not save to " + file + " - " + error;
+            if (!ok) return tryAgainHelps ? "Could not save to " + file + " - " + error : error;
             if (historyError == null) return "Saved to " + file;
             return "Saved to " + file + ", but its history could not be written: " + historyError;
         }
@@ -1281,6 +1296,15 @@ public final class GameFiles {
             if (!ok) return "Save failed.";
             if (historyError == null) return "Saved.";
             return "Saved, but its history could not be written: " + historyError;
+        }
+
+        /**
+         * The headline of the card an exit or a switch shows when its save is not whole (SVS1 REV #18), in the same terms as message():
+         * a city that was saved without its history is never headed "could not be saved" over a message that says it was saved.
+         */
+        public String exitHeadline() {
+            if (ok) return historyError == null ? "The city was saved." : "The city was saved, but its history was not.";
+            return tryAgainHelps ? "The city could not be saved." : "The city was not saved: autosaves are off.";
         }
     }
 
