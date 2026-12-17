@@ -655,7 +655,7 @@ final class PeopleScreen {
         double adults = cohorts.share(AgeBand.ADULT);
         VBox rows = Kept.column(6);
         for (AgeBand b : AgeBand.values()) rows.getChildren().add(Kept.scope(b, () -> bandRow(b, cohorts, adults)));
-        return group(Icons.POPULATION, "Population by age", "By age", null, rows);
+        return group(Icons.POPULATION, "Population by age", null, null, rows);
     }
 
     private HBox bandRow(AgeBand b, PopulationCohorts cohorts, double adults) {

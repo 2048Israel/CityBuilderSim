@@ -201,7 +201,7 @@ public class BooksPanelCheck {
                         && equity.getDividendCityThisMonth(company) == 0,
                 "households and abroad " + equity.getDividendThisMonth(company) + ", desk " + equity.getDividendDeskThisMonth(company)
                         + ", city " + equity.getDividendCityThisMonth(company));
-        check("the dividend a share says $0 after the till was spent down", strip != null && strip.contains("DIVIDEND A SHARE | $0 |"), strip);
+        check("the dividend a share says $0 after the till was spent down", strip != null && strip.contains("DIVIDEND PER SHARE | $0 |"), strip);
 
         quietly(() -> FollowBench.fx(() -> {
             equity.startMonth();
@@ -223,7 +223,7 @@ public class BooksPanelCheck {
                 roundoff > 0 && economy.getDividendsPaid(key) == roundoff && economy.getSectorCash(key) == 0,
                 "receipt " + roundoff + ", paid " + economy.getDividendsPaid(key));
         check("that small dividend a share is visible in Investors", !words.equals("$0")
-                && strip != null && strip.contains("DIVIDEND A SHARE | " + words + " |"), strip);
+                && strip != null && strip.contains("DIVIDEND PER SHARE | " + words + " |"), strip);
 
         quietly(() -> FollowBench.fx(() -> {
             equity.startMonth();
@@ -243,7 +243,7 @@ public class BooksPanelCheck {
                 && equity.getDividendThisMonth(company) > 0, "city " + equity.getDividendCityThisMonth(company));
         check("the dividend a share includes the fund's part of what the company paid", paid > 0
                 && g.getSectorBooks().shares(key).dividend() == paid && strip != null
-                && strip.contains("DIVIDEND A SHARE | " + BooksBench.shareWords(paid / shares, "$") + " |"), strip);
+                && strip.contains("DIVIDEND PER SHARE | " + BooksBench.shareWords(paid / shares, "$") + " |"), strip);
         if (b.words().contains("Order book ▾")) b.press("Order book ▾");
         boolean opened = b.press("Order book ▸");
         List<String> bookWords = b.words();
@@ -253,7 +253,7 @@ public class BooksPanelCheck {
         check("fixture: the company's gross dividend and the household and foreign shares look different in the order book",
                 !gross.equals(homeAndForeign), gross + " gross, " + homeAndForeign + " household and foreign");
         check("the expanded order book shows the entire dividend the company paid this month", opened && dividend >= 0
-                && dividend + 2 < bookWords.size() && bookWords.get(dividend + 1).equals(gross) && bookWords.get(dividend + 2).equals("this month"),
+                && dividend + 2 < bookWords.size() && bookWords.get(dividend + 1).equals(gross) && bookWords.get(dividend + 2).equals("This month"),
                 dividend < 0 ? "opened " + opened + ", no dividend figure" : bookWords.subList(dividend, Math.min(dividend + 3, bookWords.size())).toString());
         out.printf("   The three dividend cases took %.3f s%n", (System.nanoTime() - start) / 1e9);
     }
@@ -1091,7 +1091,7 @@ public class BooksPanelCheck {
         String figures = String.valueOf(b.at("sectors.economy.figures")), year = String.valueOf(b.at("sectors.economy.year"));
         check("the page's figure is GDP: this month's, in the year's line and the figures", figures.contains("THIS MONTH | " + BooksBench.money(a.getGdp()))
                 && year.contains(BooksBench.money(a.getGdp()) + " this month"), figures + " / " + year);
-        check("...and the year it makes is a year of output", year.contains(BooksBench.money(b.year()[0]) + " | a year"), year + " for " + BooksBench.money(b.year()[0]));
+        check("...and the year it makes is a year of output", year.contains(BooksBench.money(b.year()[0]) + " | Annual |"), year + " for " + BooksBench.money(b.year()[0]));
         String[] called = {"consumption", "investment", "government", "net exports"};
         String bar = String.valueOf(b.at("sectors.economy.bar"));
         double less = 0;

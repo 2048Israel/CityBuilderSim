@@ -1632,11 +1632,11 @@ final class TradeScreen {
             }
             c.getChildren().add(Kept.scope("capital", () -> capitalLine(fx)));
         }
-        double balance = fx.balance();
-        c.getChildren().add(Kept.scope("balance", () -> said(balance >= 0
-                        ? String.format("Net inflow %s", d(balance))
-                        : String.format("Net outflow %s", d(-balance)),
-                balance >= 0 ? SURPLUS_INFO : DEFICIT_INFO)));
+        if (showRiver) {
+            double balance = fx.balance();
+            c.getChildren().add(Kept.scope("balance", () -> said("Net flow " + signedD(balance),
+                    balance >= 0 ? SURPLUS_INFO : DEFICIT_INFO)));
+        }
         List<Node> hand = new ArrayList<>();
         if (fx.getBoughtThisMonth() > 0) {
             hand.add(Kept.scope("bought", () -> chipInfo("the treasury bought " + d(fx.getBoughtThisMonth()) + " of foreign money", Palette.MONEY, HAND_INFO)));
@@ -1684,10 +1684,10 @@ final class TradeScreen {
 
     /** The capital that paid for the current account, in a line: what came in, what went out, and the month's balance at the right. */
     private Node capitalLine(ForeignAccounts fx) {
-        Label said = wordsIn("Capital: in " + signedD(fx.getFinancialIn()) + ", out " + signedD(-fx.getFinancialOut()), Palette.words(Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
+        Label said = wordsIn("Capital in " + signedD(fx.getFinancialIn()) + " · Out " + signedD(-fx.getFinancialOut()), Palette.words(Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
         said.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(said, Priority.ALWAYS);
-        Label month = figure("the month " + signedD(fx.balance()), Palette.SIZE_BODY + 1, Palette.TEXT_HEAD);
+        Label month = figure("Net flow " + signedD(fx.balance()), Palette.SIZE_BODY + 1, Palette.TEXT_HEAD);
         HBox row = Kept.row(Palette.GAP, said, month);
         row.setAlignment(Pos.CENTER_LEFT);
         row.setStyle("-fx-padding: 6 0 0 0; -fx-border-color: " + Palette.EDGE + "; -fx-border-width: 1 0 0 0;");

@@ -525,9 +525,9 @@ public class PanelPagesCheck {
                 && PanelBench.times(Healthcare.birthFactor(childCover)).equals(after(words, "BIRTHS")) && Money.cash(hc.feeNow(CareType.CHILDCARE)).equals(after(words, "A PLACE'S FEE")), words.toString());
         b.open(SENIOR);
         words = b.words();
-        check("senior care: the head's companions are the model's: SENIOR DEATHS Healthcare.mortalityFactor(SENIOR), HOMES' DRAW Migration.seniorCarePull()",
+        check("senior care: the head's companions are the model's: SENIOR DEATHS Healthcare.mortalityFactor(SENIOR), MIGRATION · HOUSING EFFECT Migration.seniorCarePull()",
                 PanelBench.times(Healthcare.mortalityFactor(AgeBand.SENIOR, 0, .5, seniorCover)).equals(after(words, "SENIOR DEATHS"))
-                && String.format("%+.1f%%", (Migration.seniorCarePull(seniorCover) - 1) * 100).equals(after(words, "HOMES' DRAW")), words.toString());
+                && String.format("%+.1f%%", (Migration.seniorCarePull(seniorCover) - 1) * 100).equals(after(words, "MIGRATION · HOUSING EFFECT")), words.toString());
         b.open(DEATH);
         words = b.words();
         check("death care: the head's big figure is the ground (" + groundFigure() + "), its companions Healthcare.getCremationUtilisation() and getFuneralFees()",

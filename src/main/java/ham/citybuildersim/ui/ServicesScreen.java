@@ -1249,7 +1249,7 @@ final class ServicesScreen {
         for (BuildingsTemplate t : bm.getTemplatesByCategory(java.util.EnumSet.of(BuildingType.HEALTHCARE))) {
             if (bm.getQuantity(t.getId()) > 0) standing.add(t);
         }
-        if (standing.isEmpty()) return "nothing built yet: the founding doctor, nursery, almshouse and churchyard";
+        if (standing.isEmpty()) return "Founding care only · Doctor, nursery, almshouse and churchyard";
         return ui.buildScreen.scarceWords(standing, ui.game.getPopulationManager().getJobFillRate());
     }
 
@@ -1287,7 +1287,7 @@ final class ServicesScreen {
                 buys = times(Healthcare.mortalityFactor(AgeBand.BABY, cover, .5, 0));
                 buysWords = " infant deaths";
                 range = times(Healthcare.mortalityFactor(AgeBand.BABY, 0, .5, 0)) + " → "
-                        + times(Healthcare.mortalityFactor(AgeBand.BABY, 1, .5, 0)) + " if everyone";
+                        + times(Healthcare.mortalityFactor(AgeBand.BABY, 1, .5, 0)) + " at full coverage";
                 icon = Icons.CHILD;
                 page = "Childcare";
                 break;
@@ -1295,7 +1295,7 @@ final class ServicesScreen {
             case SENIOR: {
                 buys = String.format("%+.1f%%", (Migration.seniorCarePull(cover) - 1) * 100);
                 buysWords = " migration · housing effect";
-                range = String.format("%+.0f%% → %+.0f%% if everyone",
+                range = String.format("%+.0f%% → %+.0f%% at full coverage",
                         (Migration.seniorCarePull(0) - 1) * 100, (Migration.seniorCarePull(1) - 1) * 100);
                 icon = Icons.CANE;
                 page = "Senior care";
@@ -1304,7 +1304,7 @@ final class ServicesScreen {
             default: {
                 buys = pct(ui.game.getSickness().getLastRecovery());
                 buysWords = " recover";
-                range = pct(Sickness.RECOVERY_UNTREATED) + " → " + pct(ui.game.getSickness().servedRecovery()) + " if everyone";
+                range = pct(Sickness.RECOVERY_UNTREATED) + " → " + pct(ui.game.getSickness().servedRecovery()) + " at full coverage";
                 icon = Icons.HEALTH;
                 page = "General care";
             }
@@ -1549,9 +1549,7 @@ final class ServicesScreen {
             ELDER_DEATHS_INFO = "The elders' death rate (85 and over), which senior care moves further than the seniors'.",
             SENIORS_ILL_INFO = "Seniors and elders get sick twice as often as everybody else with no senior care, and no more "
             + "often with enough of it.",
-            PULL_INFO = "Somewhere to grow old is a reason to settle here. It lifts the homes' draw - a quarter "
-            + "of what brings people - and not the jobs'; it is the only care type that pulls "
-            + "people rather than just keeping them alive.";
+            PULL_INFO = "Senior care affects the housing component of migration, worth 25% of the total.";
 
     /** The old page's first block - covers, the people or places it serves, built, staffed, short by - as it was. */
     VBox careStatement(CareType care, List<CityNeeds.Need> all) {
@@ -3802,11 +3800,7 @@ final class ServicesScreen {
                     sLine("Unbilled homes and city buildings", power(uh.getUnbilledElectricityDraw())),
                     sLine("Households", power(uh.getHomesElectricityDraw())),
                     sLine("Staff turnout", pct(uh.getAverageUtilityFill())),
-                    sNote("The businesses pay the market's price: the energy at each half-block's clearing "
-                            + "price plus the wires — shops and offices both wires, heavy industry and mines the long "
-                            + "ones alone, on the kWh the month served them: a month of peak load bills more than its "
-                            + "kW at the prices above, a mild one less. Households are not billed for power or water, so the homes' draw is real "
-                            + "load and no revenue. One workforce runs power and water both."));
+                    sNote("Business tariff · Half-block clearing price plus transmission. Shops and offices also pay distribution."));
         }
         // The water's; the road's statement went with its row (0.7.29: Infrastructure › Roads has it).
         double worksPower = uh.getWaterPowerPerUnit();
