@@ -323,6 +323,8 @@ final class OpeningPolicies {
                     .current(founding(d.key()))
                     .showing(value(d.key()))
                     .stages(v -> { set(d.key(), v); changed.run(); })
+                    // No city yet, so no "it is": its founding value read as a wrong one beside the slider (desk-chat, GLB1-B).
+                    .saysItIs(false)
                     .wide(PANEL_INNER);
             Label name = new Label(d.name());
             name.setStyle(Palette.strong(Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD));

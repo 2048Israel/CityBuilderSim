@@ -640,7 +640,10 @@ public final class FoundingScreen {
             return;
         }
         // The card's other lines - the ground, the geology, the iron, the relief and the sea, the landmass and the seed - are a tooltip on these.
-        StringBuilder rest = new StringBuilder(groundWords(c));
+        // A water warning says what the water line says: the warning alone when it shows, the line in the tooltip (desk-chat, GLB1-B).
+        boolean waterWarned = c.refusal() == null
+                && (c.warnings().contains(EarthSite.NO_WATER_WORDS) || c.warnings().contains(EarthSite.NO_FRESH_WORDS));
+        StringBuilder rest = new StringBuilder(waterWarned ? waterWords(c) + "\n" : "").append(groundWords(c));
         rest.append('\n').append(geologyWords(c)).append('\n').append(ironWords(c));
         // ET1 (D21): the ground by relief, the shallow water and the sea's depth, and the landmass, the words EarthSite writes.
         rest.append('\n').append(EarthSite.reliefWords(c)).append('\n').append(EarthSite.shallowWords(c));
@@ -653,7 +656,8 @@ public final class FoundingScreen {
         more.setMaxWidth(460);
         Label siteLine = line(siteWords(c), Palette.TEXT_HEAD);
         siteLine.setStyle(Palette.strong(Palette.SIZE_HEADING + 1, Palette.TEXT_HEAD));
-        spotBox.getChildren().addAll(siteLine, line(waterWords(c), Palette.TEXT_BODY));
+        spotBox.getChildren().add(siteLine);
+        if (!waterWarned) spotBox.getChildren().add(line(waterWords(c), Palette.TEXT_BODY));
         if (c.refusal() != null) spotBox.getChildren().add(line(c.refusal(), Palette.BAD_SOFT));
         else for (String w : c.warnings()) spotBox.getChildren().add(line(w, Palette.WARN));
         for (Node n : spotBox.getChildren()) Tooltip.install(n, more);
