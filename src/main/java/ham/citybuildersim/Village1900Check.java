@@ -447,11 +447,11 @@ public class Village1900Check {
 
     /* ---------------------------------------------------------------- 4 */
 
-    /** Read the automatic works pass on each unmodified played month, before the rest of the budget moves the cash. */
+    /** Reconcile the automatic works pass and its closing budget in the unmodified played town. */
     static final class RoadFunding {
         double cashBefore, debtBefore, groundBefore;
         long[] sitesBefore;
-        double proceeds, face, proceedsThisMonth, capitalThisMonth, groundThisMonth;
+        double proceeds, face, proceedsThisMonth, capitalThisMonth, groundThisMonth, cityMaterialsThisMonth;
         int closingMonth = -1;
         record RoadOpened(BuildingsTemplate template, long atLeast) {}
         final List<RoadOpened> roads = new java.util.ArrayList<>();
@@ -459,6 +459,7 @@ public class Village1900Check {
         void observe(Game g, boolean after) {
             var buildings = g.getBuildingManager();
             if (!after) {
+                cityMaterialsThisMonth = 0;
                 cashBefore = g.getCash();
                 debtBefore = g.getDebtManager().getAllPrincipal();
                 groundBefore = g.getLandManager().getLandPurchasesThisMonth();
@@ -503,15 +504,21 @@ public class Village1900Check {
                     closingMonth, faceSold, cashRaised, roadCost, roadGround);
         }
 
+        void observeSiteSettlement(Game g, double cashBeforeSettlement) {
+            // The calendar has advanced by settlement. Treasury cash gives the city's share, with refunds negative.
+            if (g.getMonth() == closingMonth) cityMaterialsThisMonth += cashBeforeSettlement - g.getCash();
+        }
+
         void closed(Game g) {
             if (g.getMonth() != closingMonth) return;
             var budget = g.getEconomyManager().getNationalAccounts();
+            double netCapital = capitalThisMonth + cityMaterialsThisMonth;
             check("the closed budget records the road bond proceeds, capital paid and the ground it bought",
-                    cents(proceedsThisMonth, g.getTreasuryRaised()) && budget.getCapitalSpending() + CENT >= capitalThisMonth
+                    cents(proceedsThisMonth, g.getTreasuryRaised()) && cents(budget.getCapitalSpending(), netCapital)
                             && cents(budget.getLandPurchases(), groundThisMonth),
-                    String.format("raised %.6fk for %.6fk, capital %.6fk for at least %.6fk, ground %.6fk for %.6fk",
-                            g.getTreasuryRaised(), proceedsThisMonth, budget.getCapitalSpending(), capitalThisMonth,
-                            budget.getLandPurchases(), groundThisMonth));
+                    String.format("raised %.6fk for %.6fk, capital %.6fk for %.6fk (orders %.6fk, material adjustment %+.6fk), ground %.6fk for %.6fk",
+                            g.getTreasuryRaised(), proceedsThisMonth, budget.getCapitalSpending(), netCapital,
+                            capitalThisMonth, cityMaterialsThisMonth, budget.getLandPurchases(), groundThisMonth));
         }
 
         boolean allOpened(Game g) {
@@ -760,7 +767,22 @@ public class Village1900Check {
         try {
             Founding founding = the1900Way ? LongPlaytest.founding().withUnfitted(true) : LongPlaytest.founding();
             LongPlaytest.resetTheFloat();
-            Game g = new Game(GameFiles.scratch(label), founding);
+            GameFiles files = GameFiles.scratch(label);
+            Game g;
+            if (the1900Way && !home && !apprentices) {
+                RoadFunding roads = new RoadFunding();
+                seen.roads = roads;
+                g = new Game(files, founding) {
+                    @Override
+                    public void settleSiteContracts(List<BuildingsStacks.Due> dues) {
+                        double cashBeforeSettlement = getCash();
+                        super.settleSiteContracts(dues);
+                        roads.observeSiteSettlement(this, cashBeforeSettlement);
+                    }
+                };
+            } else {
+                g = new Game(files, founding);
+            }
             seen.g = g;
             g.run();
             if (schools != null) g.getBuildingManager().setFoundingSchools(schools);
@@ -772,8 +794,7 @@ public class Village1900Check {
             g.setFundDial(LongPlaytest.FUND_DIAL);
             LongPlaytest.seedMarket(g, 0);
             LongPlaytest.startAutomaticWorks(g);
-            if (the1900Way && !home && !apprentices) {
-                seen.roads = new RoadFunding();
+            if (seen.roads != null) {
                 g.autoBuildProbeForTest = after -> seen.roads.observe(g, after);
             }
             LongPlaytest.villageBuild(g, "House", 40);
