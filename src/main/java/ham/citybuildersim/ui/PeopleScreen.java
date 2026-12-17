@@ -378,7 +378,7 @@ final class PeopleScreen {
         List<String[]> companions = List.of(
                 new String[] {"Working age", people(cohorts.workingAge()), total > 0 ? String.format("%.0f%%", cohorts.workingAge() / total * 100) : ""},
                 new String[] {"Households", people(families.totalHouseholds()), String.format("%.2f per household", families.averageHouseholdSize())},
-                new String[] {"Dependants per 100 adults of working age", String.format("%.0f", cohorts.dependencyRatio()), ""},
+                new String[] {"Dependency ratio", String.format("%.0f", cohorts.dependencyRatio()), ""},
                 new String[] {"Live outside a family", people(outside), ""});
         return new Head(formatter.format(ui.game.getPopulationManager().getPopulation()), move, draw, companions);
     }
@@ -3864,12 +3864,12 @@ final class PeopleScreen {
                 : shortKinds == 0 ? String.format("Nonnegative balance · All %d working household types", kinds)
                 : String.format("Deficit · %d of %d working household types", shortKinds, kinds);
         List<String> beyond = new ArrayList<>();
-        if (!hungry.isEmpty()) beyond.add(hungry.size() == 1 ? "Hunger · 1 other type" : hungry.size() + " other types with hunger");
+        if (!hungry.isEmpty()) beyond.add(hungry.size() == 1 ? "1 other type goes hungry" : hungry.size() + " other types go hungry");
         if (!savings.isEmpty()) {
             beyond.add(!hungry.isEmpty() ? (savings.size() == 1 ? "1 lives on savings" : savings.size() + " live on savings")
                     : savings.size() == 1 ? "1 other kind lives on savings" : savings.size() + " other kinds live on savings");
         }
-        if (!beyond.isEmpty()) words += "; " + String.join(", ", beyond);
+        if (!beyond.isEmpty()) words += " · " + String.join(", ", beyond);
         words += " · " + Pieces.hunger(ui.game).figure();
         String whole = String.format("For families and retirees, the books use the rent and other bills each household was charged. "
                 + "Shopping is estimated at the city average of %s per person at the previous sale. "

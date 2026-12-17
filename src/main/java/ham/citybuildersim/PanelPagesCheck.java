@@ -2222,7 +2222,7 @@ public class PanelPagesCheck {
                 {"LIVING HERE", PanelBench.people(pm.getPopulation()), "PopulationManager.getPopulation()", null},
                 {"WORKING AGE", PanelBench.people(cohorts.workingAge()), "PopulationCohorts.workingAge()", String.format("%.0f%%", cohorts.workingAge() / cohorts.total() * 100)},
                 {"HOUSEHOLDS", PanelBench.people(families.totalHouseholds()), "FamilyModel.totalHouseholds()", String.format("%.2f per household", families.averageHouseholdSize())},
-                {"DEPENDANTS PER 100 ADULTS OF WORKING AGE", String.format("%.0f", cohorts.dependencyRatio()), "PopulationCohorts.dependencyRatio()", null},
+                {"DEPENDENCY RATIO", String.format("%.0f", cohorts.dependencyRatio()), "PopulationCohorts.dependencyRatio()", null},
                 {"LIVE OUTSIDE A FAMILY", PanelBench.people(outsideFamily),
                     "the sum of FamilyModel.getOutsideAdults(), getOutsideDependantsTotal() and getOrphansTotal(): the model has no total", null}};
             for (String[] h : head) {
@@ -3310,13 +3310,13 @@ public class PanelPagesCheck {
                 bookDollars(s.comesIn()).equals(after(words, "Comes in")) && bookDollars(s.goesOut()).equals(after(words, "Goes out"))
                         && left.equals(after(words, "Left over")) && bookDollars(HouseholdBooks.worthOf(bal, own)).equals(after(words, "Net worth")),
                 words.toString());
-        check("dock: Food, What they have and Cards show the sale, holdings and credit, leaving the ledger on Every number",
+        check("dock: Food, Assets and Cards show the sale, holdings and credit, leaving the ledger on Every number",
                 words.containsAll(List.of("Food", "Assets", "Cards"))
                         && bookDollars(own.assistance()).equals(after(words, "Food help paid"))
                         && (own.assistance() <= 0 || words.contains("Food help"))
                         && bookDollars(bal.sharesValue(own)).equals(after(words, "Shares"))
                         && bookDollars(HouseholdBooks.paperAndAbroad(bal, own)).equals(after(words, "Bonds and money abroad"))
-                        && bookDollars(own.creditRoom(own.disposable())).equals(after(words, "Could still borrow"))
+                        && bookDollars(own.creditRoom(own.disposable())).equals(after(words, "Available credit"))
                         && !words.contains(PanelBench.wantedToSpend()) && !words.contains(PanelBench.worth()), words.toString());
         check("dock: one band for all fees and no more than two steps",
                 flowOf(key).nodes().stream().allMatch(n -> n.column() <= 2 && !HouseholdFlow.FEE_PARTS.contains(n.key()))
@@ -4100,7 +4100,7 @@ public class PanelPagesCheck {
         // The pool's month is one line at body size, with the EI dial's door; the minimum wage's words are body size in the panel and a label's in Wide.
         check(form + ": the pool's month is one line of " + body + " px or more (\"EI paid\"), its door \"the EI dial\" a label's", b.leastType("EI paid ") >= body && b.leastType("the EI dial") >= label,
                 b.leastType("EI paid ") + " " + b.leastType("the EI dial"));
-        double wage = b.leastType("Minimum wage ");
+        double wage = b.leastType("Monthly pay · Minimum wage ");
         check(form + ": the minimum wage's words are " + (wide ? label : body) + " px or more", wage >= (wide ? label : body), String.valueOf(wage));
 
         // The skill ladder: every rung with the model's open and queue figures, its chance and its pay.

@@ -2863,11 +2863,11 @@ public class MoneyPagesCheck {
         });
         b.open(MoneyBench.RESERVES);
         check("fixture: the vault holds something and money is parked against it", fx.getReserves() > 0 && hot.getStock() > 0);
-        check("the parked money has its line", b.words().contains("parked in the bank, free to leave"));
-        List<javafx.scene.Node> own = b.nodesOf("the treasury's position");
+        check("the parked money has its line", b.words().contains("Withdrawable foreign deposits"));
+        List<javafx.scene.Node> own = b.nodesOf("Treasury position");
         change(() -> hot.setStockForTest(0));
-        check("...and none when there is none", !b.words().contains("parked in the bank, free to leave"));
-        check("...and the lines that stay are the nodes they were", own.size() == 1 && b.nodesOf("the treasury's position").equals(own));
+        check("...and none when there is none", !b.words().contains("Withdrawable foreign deposits"));
+        check("...and the lines that stay are the nodes they were", own.size() == 1 && b.nodesOf("Treasury position").equals(own));
         change(() -> hot.restore(flows));
         String said = owe("CHF");
         double owes = g.getDebtManager().getForeignPrincipalIn("CHF");
@@ -2936,7 +2936,7 @@ public class MoneyPagesCheck {
             for (String[] d : new String[][] {{"What we trade", MoneyBench.GOODS, "What we trade"}, {"Partners", MoneyBench.PARTNERS, "Partners"}, {"The vault", MoneyBench.VAULT, "The vault"}, {"The month", MoneyBench.MONTH, "The month"}}) {
                 b.open("trade/Overview");
                 if (wide) b.wide();
-                boolean pressed = b.press(d[0]);
+                boolean pressed = b.pressTradeDoor(d[0]);
                 boolean statement = d[2].equals("The month");
                 check("the Overview's door \"" + d[2] + "\" (its line \"" + d[0] + "\") lands on " + d[1] + (statement ? ", wide, with the statement open" : "") + form,
                         pressed && d[1].equals(b.tradeAt()) && (!statement || !b.inPanel() && b.words().stream().anyMatch(w -> w.startsWith("details ▾  Balance of payments"))), b.tradeAt());
@@ -3058,7 +3058,7 @@ public class MoneyPagesCheck {
             whole("What we trade by partner" + form);
             List<String> words = b.words();
             check("the chip is Month | This year, with This year on, and the year's foot says what it counts" + form, !b.tradeMonth() && words.contains("Month") && words.contains("This year")
-                    && words.stream().anyMatch(w -> w.startsWith("Bought ") && w.contains(" this year so far")), words.toString());
+                    && words.stream().anyMatch(w -> w.startsWith("Bought ") && w.endsWith(" this year · Goods only")), words.toString());
             check("today's figures stay on the page: the month's goods as bars, the ten years and the record since founding" + form,
                     words.contains("MONTHLY TRADE") && words.contains("THE LAST TEN YEARS") && words.contains("SINCE FOUNDING"), words.toString());
 

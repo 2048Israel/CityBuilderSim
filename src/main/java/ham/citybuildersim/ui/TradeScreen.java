@@ -4229,7 +4229,7 @@ final class TradeScreen {
         c.getChildren().add(cardLine(tradeBuying ? "the treasury holds"
                 : money < 0 ? "the vault holds" : "the vault holds in " + ForeignAccounts.MONEY_PLURAL[money], dFull(ceiling), null));
         if (ceiling <= 0) {
-            c.getChildren().add(Kept.scope("No cash available", () -> line(tradeBuying ? "No reserves to sell" : moneyAt < 0 ? "There is nothing in the vault to sell."
+            c.getChildren().add(Kept.scope("nothing to deal", () -> line(tradeBuying ? "No treasury cash to buy reserves" : moneyAt < 0 ? "No reserves to sell"
                             : "The vault holds no " + ForeignAccounts.MONEY_PLURAL[moneyAt] + " to sell.",
                     tradeBuying
                             ? "Purchases require treasury cash."

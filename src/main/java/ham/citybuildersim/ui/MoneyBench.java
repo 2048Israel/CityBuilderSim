@@ -476,11 +476,25 @@ public final class MoneyBench {
     /** The first of the page's own words that start so, pressed. */
     public boolean press(String starts) throws Exception { return pressIn(() -> frame.ui.frame.sheet, starts); }
 
+    /** Press the Trade overview card itself, even when the wide tab strip has the same label. */
+    public boolean pressTradeDoor(String title) throws Exception {
+        return pressIn(() -> {
+            Node[] heading = {null};
+            every(frame.ui.frame.sheet, n -> {
+                if (n instanceof Label l && title.equals(l.getText()) && n.getParent() instanceof javafx.scene.layout.HBox h
+                        && h.getParent() instanceof VBox card && card.getOnMouseClicked() != null) heading[0] = h;
+            });
+            return heading[0];
+        }, title);
+    }
+
     private boolean pressIn(java.util.function.Supplier<Node> where, String starts) throws Exception {
         boolean[] done = {false};
         act(() -> {
             Node[] at = {null};
-            every(where.get(), n -> { if (at[0] == null && n instanceof Labeled l && l.getText() != null && l.getText().startsWith(starts)) at[0] = l; });
+            Node root = where.get();
+            if (root == null) return;
+            every(root, n -> { if (at[0] == null && n instanceof Labeled l && l.getText() != null && l.getText().startsWith(starts)) at[0] = l; });
             Node n = at[0];
             while (n != null && n.getOnMouseClicked() == null && !(n instanceof Pieces.ActionButton)) n = n.getParent();
             if (n == null) return;
@@ -1075,7 +1089,7 @@ public final class MoneyBench {
 
     /** The exchange's own toggle pressed, to buy or to sell. */
     public void exchangeOn(boolean buy) throws Exception {
-        if (!pageChip(buy ? "Buy \u2014 cash into the vault" : "Sell \u2014 the vault into cash")) throw new IllegalStateException("no toggle");
+        if (!pageChip(buy ? "Buy reserves" : "Sell reserves")) throw new IllegalStateException("no toggle");
     }
 
     /** What the Overview's four figures say in the panel, as the model has them (UX22; five over every page until then). */
