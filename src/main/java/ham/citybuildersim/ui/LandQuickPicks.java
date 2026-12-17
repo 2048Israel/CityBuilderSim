@@ -72,6 +72,27 @@ public final class LandQuickPicks {
 
         /** Number of map blocks in this pick. */
         public int blockCount() { return blocks.size(); }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (!(o instanceof Pick p)) return false;
+            if (level != p.level || Double.compare(km2, p.km2) != 0 || Double.compare(dryKm2, p.dryKm2) != 0
+                    || Double.compare(freshKm2, p.freshKm2) != 0 || Double.compare(seaKm2, p.seaKm2) != 0
+                    || Double.compare(buildableSqFt, p.buildableSqFt) != 0 || Double.compare(usd, p.usd) != 0
+                    || !blocks.equals(p.blocks) || rects.size() != p.rects.size()) return false;
+            for (int i = 0; i < rects.size(); i++) {
+                if (!java.util.Arrays.equals(rects.get(i), p.rects.get(i))) return false;
+            }
+            return true;
+        }
+
+        @Override
+        public int hashCode() {
+            int h = java.util.Objects.hash(blocks, level, km2, dryKm2, freshKm2, seaKm2, buildableSqFt, usd);
+            for (long[] r : rects) h = 31 * h + java.util.Arrays.hashCode(r);
+            return h;
+        }
     }
 
     private record BlockInfo(
