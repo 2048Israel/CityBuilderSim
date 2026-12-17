@@ -114,6 +114,13 @@ own words, and it is the requirement.
   who knows the subject has to wonder whether a word means the thing they
   know, it is the wrong word. Plain terms also translate (Spanish comes first
   after the launch).
+- **Few words** (2026-12-17, Jerus, on GLB1-B's founding pictures: "Remember
+  super few text, like small text below buttons is basically banned"; why:
+  "Cause like be honest, games dont have that"). A button, card, toggle or
+  slider has its label and its figure, and nothing in small type under it. An
+  explanation goes in an (i) tooltip or nowhere. Warnings and figures stay. A
+  batch that builds or changes a screen follows it there; the other screens
+  are WRD1's (`docs/queue/WRD1.md`), not swept by other batches.
 - **Every `println` is the log.** There is no separate logging call.
 - **Line endings: the repository stores LF** (`.gitattributes`), the `.bat`
   files CRLF. Never convert a file wholesale; `git ls-files --eol` shows no
