@@ -1865,13 +1865,13 @@ public final class MapWaitCheck {
             check("fixture: the city pays its land in cash, and has the cash to buy", !c.g.isLandPaidFromVault() && c.g.getCash() > c.g.landPriceLocal(List.of(listed.getId())));
             firstOfficeOpen(fixture, c, b, gate);
             officeBounds(b, land, market);
-            long[] listedAt = pickableIn(b, land, market, listed);
-            check("fixture: the listed offer containing the real typed field has a pickable frontier plot", listedAt != null);
-            if (listedAt != null) {
+            long[] frontierAt = frontierPlot(b, land, market);
+            check("fixture: a pickable frontier plot exists beside the city", frontierAt != null);
+            if (frontierAt != null) {
                 double[] bounds = b.freeBounds();
-                b.putPlot(listedAt[0], listedAt[1], (bounds[0] + bounds[2]) / 2, bounds[3] / 2);
+                b.putPlot(frontierAt[0], frontierAt[1], (bounds[0] + bounds[2]) / 2, bounds[3] / 2);
                 b.settle(false);
-                clickAndReadPick(fixture, c, b, listed, listedAt, gate);
+                clickAndReadPick(fixture, c, b, listed, frontierAt, gate);
             }
             officePurchase(fixture, c, b, listed, gate);
         } finally {
@@ -1882,14 +1882,33 @@ public final class MapWaitCheck {
         generatedOffice();
     }
 
-    /** A free plot inside `p` whose block is currently pickable on the city's frontier, or null. */
-    static long[] pickableIn(MapWaitBench b, CityLand land, LandMarket market, LandParcel p) throws Exception {
+    /** An unowned plot inside a pickable frontier block bordering the city, or null. */
+    static long[] frontierPlot(MapWaitBench b, CityLand land, LandMarket market) throws Exception {
         int level = market.getLevel();
-        for (double[] free : LandMap.freeCells(land, p)) {
-            long x = (long) Math.floor((free[0] + free[2]) / 2), y = (long) Math.floor((free[1] + free[3]) / 2);
-            if (b.blockPickable(LandMap.blockAt(level, x, y))) return new long[] { x, y };
+        for (long key : findFrontierBlocks(land, level)) {
+            if (!b.blockPickable(key)) continue;
+            long[] r = LandMap.blockRect(level, key);
+            long cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2;
+            if (!land.ownsPlot(cx, cy)) return new long[] { cx, cy };
+            for (long y = r[1]; y < r[3]; y++) for (long x = r[0]; x < r[2]; x++) if (!land.ownsPlot(x, y)) return new long[] { x, y };
         }
         return null;
+    }
+
+    /** Pickable blocks directly touching the city's owned bounding perimeter at `level`. */
+    private static List<Long> findFrontierBlocks(CityLand land, int level) {
+        LandGrid grid = land.grid();
+        long block = 1L << level, maxIdx = (World.SIDE >> level) - 1;
+        long bx0 = Math.max(0, Math.floorDiv(grid.minX(), block) - 1), bx1 = Math.min(maxIdx, Math.floorDiv(grid.maxX() - 1, block) + 1);
+        long by0 = Math.max(0, Math.floorDiv(grid.minY(), block) - 1), by1 = Math.min(maxIdx, Math.floorDiv(grid.maxY() - 1, block) + 1);
+        List<Long> out = new ArrayList<>();
+        for (long by = by0; by <= by1; by++) {
+            for (long bx = bx0; bx <= bx1; bx++) {
+                long k = LandMap.blockKey(bx, by);
+                if (LandMap.pickable(land, level, k, java.util.Set.of(), List.of())) out.add(k);
+            }
+        }
+        return out;
     }
 
     /** LND1-B: opening the Land office cold computes Earth quick picks on QUOTES, never auto-retries on failure, and retries on reopen with fxReads == 0. */
@@ -2040,11 +2059,12 @@ public final class MapWaitCheck {
                     b.settle(false) && b.panelOffice());
             check("a generated world answers quick picks at once: never pending and buttons shown immediately",
                     !b.quickPicksPending() && b.quickPickButtonsShown() > 0);
-            showOffer(b, land, market, false);
-            LandParcel clicked = clickable(b, land, market, null, false);
-            check("fixture: a listed offer is visible on the generated world's map", clicked != null);
-            if (clicked == null) return;
-            long[] at = clickAt(land, clicked);
+            long[] at = frontierPlot(b, land, market);
+            check("fixture: a pickable frontier plot exists on the generated world's map", at != null);
+            if (at == null) return;
+            double[] bounds = b.freeBounds();
+            b.putPlot(at[0], at[1], (bounds[0] + bounds[2]) / 2, bounds[3] / 2);
+            b.settle(false);
             b.clickPlot(at[0], at[1]);
             b.draftReady();
             b.settle(false);

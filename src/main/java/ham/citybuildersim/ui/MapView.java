@@ -4466,7 +4466,6 @@ final class MapView {
             }
             return genQuickPicks;
         }
-        quickPickRead.retryFailed();
         return quickPickRead.get(key, () -> {
             CityLand copy = land.copy();
             LandMarket.Quoter quoter = market.quoter();
@@ -5785,6 +5784,7 @@ final class MapView {
             if (!expanded) ground();
             if (landTools) return;
             landTools = true;
+            panelSyncFor = ui.game != null ? cardKey(picks.live(ui.game)) + "|" + picks.dropNote() : null;
             layMode();
             setCinematic(ui.cinematicHidesChrome());
             Kept.give(canvas.cursorProperty(), javafx.scene.Cursor.OPEN_HAND);
@@ -5858,6 +5858,7 @@ final class MapView {
         boxing = false;
         hoveredBlock = -1;
         panelSyncFor = null;
+        quickPickRead.retryFailed();
         if (!backFromFunding) picks.clear();
         if (!backFromFunding) bought = null;
         hideBuyCard();

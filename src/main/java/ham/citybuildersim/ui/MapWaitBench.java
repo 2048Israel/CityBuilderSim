@@ -594,15 +594,9 @@ public final class MapWaitBench {
     }
 
     private static javafx.scene.input.MouseEvent mouse(javafx.event.EventType<javafx.scene.input.MouseEvent> type, double x, double y,
-                                                       double sceneX, double sceneY,
                                                        javafx.scene.input.MouseButton button, int clicks, boolean down) {
-        return new javafx.scene.input.MouseEvent(type, x, y, sceneX, sceneY, button, clicks,
+        return new javafx.scene.input.MouseEvent(type, x, y, x, y, button, clicks,
                 false, false, false, false, down && button == javafx.scene.input.MouseButton.PRIMARY, false, false, false, false, down, null);
-    }
-
-    private static javafx.scene.input.MouseEvent mouse(javafx.event.EventType<javafx.scene.input.MouseEvent> type, double x, double y,
-                                                       javafx.scene.input.MouseButton button, int clicks, boolean down) {
-        return mouse(type, x, y, x, y, button, clicks, down);
     }
 
     /** A plot's middle relative to the map's free left edge, and the free width/height: the panel covers the left, the sidebar the right. */
@@ -667,16 +661,15 @@ public final class MapWaitBench {
     public void clickPlot(long x, long y) throws Exception {
         double[] at = fx(() -> {
             MapFrame f = (MapFrame) call("frame", new Class<?>[] {});
-            double lx = f.screenX(x + 0.5), ly = f.screenY(y + 0.5);
-            javafx.geometry.Point2D scene = canvas().localToScene(lx, ly);
-            return new double[] { lx, ly, scene.getX(), scene.getY() };
+            javafx.geometry.Point2D scene = canvas().localToScene(f.screenX(x + 0.5), f.screenY(y + 0.5));
+            return new double[] { scene.getX(), scene.getY() };
         });
         fx(() -> {
-            javafx.event.Event.fireEvent(canvas(), mouse(javafx.scene.input.MouseEvent.MOUSE_PRESSED, at[0], at[1], at[2], at[3], javafx.scene.input.MouseButton.PRIMARY, 1, true));
+            javafx.event.Event.fireEvent(canvas(), mouse(javafx.scene.input.MouseEvent.MOUSE_PRESSED, at[0], at[1], javafx.scene.input.MouseButton.PRIMARY, 1, true));
             return null;
         });
         fx(() -> {
-            javafx.event.Event.fireEvent(canvas(), mouse(javafx.scene.input.MouseEvent.MOUSE_RELEASED, at[0], at[1], at[2], at[3], javafx.scene.input.MouseButton.PRIMARY, 1, false));
+            javafx.event.Event.fireEvent(canvas(), mouse(javafx.scene.input.MouseEvent.MOUSE_RELEASED, at[0], at[1], javafx.scene.input.MouseButton.PRIMARY, 1, false));
             return null;
         });
     }
