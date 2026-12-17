@@ -127,7 +127,7 @@ final class LandScreen {
        "Fund", outlined, the price beside it in its own column.
        ===================================================================== */
 
-    /** How many offers the best-N control buys; kept across redraws, held inside 1..listed. */
+    /** How many offers the best-N control buys; kept across redraws, held inside 1..listed (offers with dry ground). */
     int nextCount = 5;
 
     /** Whether "details" is open; kept while the game runs, as the page's place is. */
@@ -346,10 +346,37 @@ final class LandScreen {
         if (map != null && !fundingShown) map.back(fromFunding);
     }
 
-    /** What has been settled since the last draw goes: a funding the cash or the vault has caught up with, a short buy said in a month that has turned. */
+    /** The ids among `ids` that are still on offer, deduplicated in order: bought or stale ids drop out before funding quotes or buys them. */
+    private List<Integer> liveFunding(List<Integer> ids) {
+        if (ids == null || ids.isEmpty()) return List.of();
+        LandMarket market = ui.game.getLandManager().getMarket();
+        List<Integer> live = new ArrayList<>(ids.size());
+        for (int id : ids) {
+            if (market.find(id) != null && !live.contains(id)) live.add(id);
+        }
+        return live;
+    }
+
+    /** True when `ids` is non-empty and every plot in it is still standing on offer. */
+    private boolean stillListed(List<Integer> ids) {
+        if (ids == null || ids.isEmpty()) return false;
+        LandMarket market = ui.game.getLandManager().getMarket();
+        for (int id : ids) if (market.find(id) == null) return false;
+        return true;
+    }
+
+    /** What has been settled since the last draw goes: bought plots drop out, a funding the cash or the vault has caught up with closes, and a short buy said in a month that has turned goes. */
     private void settleFunding() {
         if (fellShort != null && fellShort.month() != ui.game.getMonth()) fellShort = null;
-        if (fundingIds != null && !ui.game.landNeedsFunding(fundingIds)) fundingIds = null;
+        if (fundingIds != null) {
+            List<Integer> live = liveFunding(fundingIds);
+            if (live.isEmpty() || !ui.game.landNeedsFunding(live)) {
+                fundingIds = null;
+            } else if (!live.equals(fundingIds)) {
+                fundingIds = List.copyOf(live);
+                pointAt(fundingIds);
+            }
+        }
     }
 
     /**
@@ -836,37 +863,41 @@ final class LandScreen {
     /* ----------------------------- buy the best N ----------------------------- */
 
     /**
-     * What "Buy the best N" buys and says: how many, out of how many listed,
-     * their ids, the total in the toggle's money (neutral, red only when no
-     * way pays without debt - canAffordLandParcels()), the other money small,
-     * the button's words (a Pieces.Press since 0.7.34) and whether it opens
-     * the funding page. The best N are the shelf's first N
+     * What "Buy the best N" buys and says: how many, out of how many offers
+     * with dry ground are listed, their ids, the total in the toggle's money
+     * (neutral, red only when no way pays without debt -
+     * canAffordLandParcels()), the other money small, the button's words (a
+     * Pieces.Press since 0.7.34) and whether it opens the funding page. The
+     * best N are the shelf's first N offers with dry ground
      * (Game.nextLandParcels()): the cheapest dry ground a square foot, from
-     * every side ("Buy the next N" until 0.7.60).
+     * every side ("Buy the next N" until 0.7.60); water-only plots are bought
+     * only when picked directly (LND1-A).
      */
     record Next(int n, int listed, List<Integer> ids, String total, String totalTone, String other,
                 Pieces.Press button, String buttonTip, boolean funding) { }
 
     Next next() {
         Game g = ui.game;
-        int listed = g.landShelf().size();
+        List<Integer> dryAll = g.nextLandParcels(Integer.MAX_VALUE);
+        int listed = dryAll.size();
         nextCount = Math.max(1, Math.min(nextCount, Math.max(1, listed)));
-        List<Integer> ids = g.nextLandParcels(nextCount);
+        List<Integer> ids = listed == 0 ? List.of() : List.copyOf(dryAll.subList(0, nextCount));
+        int count = ids.size();
         boolean vault = g.isLandPaidFromVault();
         double usdTotal = g.landPriceUsd(ids);
         double localTotal = g.landPriceLocal(ids);
         boolean funding = g.landNeedsFunding(ids);
-        String n = nextCount == 1 ? "offer" : String.valueOf(nextCount);
-        return new Next(nextCount, listed, ids,
-                vault ? usd(mr().shownUsd(usdTotal)) : money(localTotal),
+        String n = count == 1 ? "offer" : String.valueOf(count);
+        return new Next(count, listed, ids,
+                vault ? usdPaid(mr().shownUsd(usdTotal), count) : paid(localTotal, count),
                 g.canAffordLandParcels(ids) ? Palette.TEXT_HEAD : Palette.BAD,
-                vault ? money(localTotal) + " at today's rate" : usd(mr().shownUsd(usdTotal)) + " listed",
+                vault ? paid(localTotal, count) + " at today's rate" : usdPaid(mr().shownUsd(usdTotal), count) + " listed",
                 // The total stands just left of the button, so the button says the count, not the price again.
                 !funding ? new Pieces.Press(Pieces.Look.GO, "Buy the best " + n, null)
                         : vault ? new Pieces.Press(Pieces.Look.CREDIT, "Buy the best " + n, "the vault is short: ways to pay")
                         : new Pieces.Press(Pieces.Look.CREDIT, "Buy the best " + n + " on credit", null),
-                !funding ? (nextCount == 1 ? "Buys the best offer, as its own row's Buy would."
-                                : "Buys the best " + nextCount + " offers, each as its own row's Buy would.")
+                !funding ? (count == 1 ? "Buys the best offer, as its own row's Buy would."
+                                : "Buys the best " + count + " offers, each as its own row's Buy would.")
                         : vault ? "The vault is short of them: unfolds the funding - dollars borrowed abroad,"
                                 + " or the vault's dollars with the rest converted from cash."
                         : "The cash is short of them: unfolds the funding - a loan sized to the gap.",
@@ -884,10 +915,11 @@ final class LandScreen {
         return String.format("The office lists up to %d offers on each side of the city, %d in all: each a rectangle "
                         + "of whole blocks against the city's edge in one of a side's %d places. They are numbered 1 to %d "
                         + "across the city, north's first, then east's, south's and west's, each side's from the left as "
-                        + "you face out, so the map and the list name an offer by one number; a place with no room waits.Pick a side by its chip or on the map to see "
+                        + "you face out, so the map and the list name an offer by one number; a place with no room waits. Pick a side by its chip or on the map to see "
                         + "its offers; the map hatches them all, and a row lights its own. "
                         + "BEST VALUE is the cheapest dry ground a km², any ore and water in an offer paid for "
-                        + "inside its price; \"Buy the best N\" buys the N cheapest so, from every side. Blocks are %s "
+                        + "inside its price; \"Buy the best N\" buys up to the N offers with the lowest price per dry km², from every side "
+                        + "(plots without dry ground are bought only when you pick them). Blocks are %s "
                         + "a side now, the largest of which six fit across the city. "
                         + "An offer keeps the ground and the US$ price it was listed at; buying one lists the next in its "
                         + "place, the nearest free ground there.",
@@ -986,10 +1018,10 @@ final class LandScreen {
         return cheapestDry(all);
     }
 
-    /** The office's best offer, the shelf's first (BEST VALUE), or null with nothing listed. */
+    /** The office's best offer, the shelf's first with dry ground (BEST VALUE), or null when none has any. */
     LandParcel officeBest() {
         List<LandParcel> shelf = ui.game.landShelf();
-        return shelf.isEmpty() ? null : shelf.get(0);
+        return !shelf.isEmpty() && shelf.get(0).getDryKm2() > 0 ? shelf.get(0) : null;
     }
 
     /** The side shown before the player picks one: the office's best's, or the north. */
@@ -1606,13 +1638,18 @@ final class LandScreen {
      */
     void buyOrFund(List<Integer> ids) {
         fellShort = null;
-        if (ui.game.landNeedsFunding(ids)) {
-            // A new press (UX16): the funding page opens at today's two terms, even from the funding page itself (the map's card beside it).
-            startFunding();
-            showLandFunding(ids);
+        List<Integer> live = liveFunding(ids);
+        if (live.isEmpty()) {
+            showLandMenu();
             return;
         }
-        buyTheLand(ids);
+        if (ui.game.landNeedsFunding(live)) {
+            // A new press (UX16): the funding page opens at today's two terms, even from the funding page itself (the map's card beside it).
+            startFunding();
+            showLandFunding(live);
+            return;
+        }
+        buyTheLand(live);
         showLandMenu();
     }
 
@@ -2145,11 +2182,19 @@ final class LandScreen {
     /** What the best offers say with none listed on any side. */
     static final String NONE_LISTED = "No ground is listed today";
 
+    /** What the best offers say when every offer listed has no dry ground (LND1-A). */
+    static final String NONE_DRY = "No offer has dry ground today. Pick a plot from a side or on the map.";
+
+    /** The empty-state line of THE BEST OFFERS when no dry-ground offer is standing. */
+    String bestEmptyLine() {
+        return ui.game.landShelf().isEmpty() ? NONE_LISTED : NONE_DRY;
+    }
+
     /** THE BEST OFFERS in the panel: its heading, the stepper beside the total in the toggle's money and the other money, the gap in words when short, and the button across the width. */
     VBox panelBest(Next next) {
         javafx.scene.Node heading = PanelPieces.heading("THE BEST OFFERS", offerInfo(), "cheapest dry ground first, from every side");
-        // Nothing listed on any side: one line, and no stepper of nothing.
-        if (next.ids().isEmpty()) return Kept.column(8, heading, Kept.scope("none", () -> PanelPieces.nothing(NONE_LISTED)));
+        // Nothing listed on any side, or no offer with dry ground: one line, and no stepper of nothing.
+        if (next.ids().isEmpty()) return Kept.column(8, heading, Kept.scope("none", () -> PanelPieces.nothing(bestEmptyLine())));
         Label total = Kept.label(next.total());
         total.setStyle(Palette.figure(Palette.SIZE_SECTION, next.totalTone()));
         total.setMinWidth(Region.USE_PREF_SIZE);
@@ -2723,25 +2768,26 @@ final class LandScreen {
     record Funding(String priceLine, String heldWords, String gapMoney, double held, double gap) { }
 
     Funding funding(List<Integer> ids) {
+        List<Integer> live = liveFunding(ids);
         Game g = ui.game;
-        String what = plots(ids.size());
-        String s = ids.size() == 1 ? "s" : "";
+        String what = plots(live.size());
+        String s = live.size() == 1 ? "s" : "";
         if (!g.isLandPaidFromVault()) {
-            double gap = g.landCashGap(ids);
+            double gap = g.landCashGap(live);
             double cash = g.getCash();
             return new Funding(
-                    String.format("%s cost%s %s at today's rate", what, s, paid(g.landPriceLocal(ids), ids.size())),
+                    String.format("%s cost%s %s at today's rate", what, s, paid(g.landPriceLocal(live), live.size())),
                     "the treasury holds " + Formats.INSTANCE.reported(cash),
                     Formats.INSTANCE.reported(gap),
-                    Math.max(0, Math.min(cash, g.landPriceLocal(ids))), gap);
+                    Math.max(0, Math.min(cash, g.landPriceLocal(live))), gap);
         }
-        double gapUsd = g.landVaultGapUsd(ids);
+        double gapUsd = g.landVaultGapUsd(live);
         double vault = g.getForeignAccounts().getReservesUsd();
         return new Funding(
-                String.format("%s cost%s %s", what, s, usdPaid(mr().shownUsd(g.landPriceUsd(ids)), ids.size())),
+                String.format("%s cost%s %s", what, s, usdPaid(mr().shownUsd(g.landPriceUsd(live)), live.size())),
                 "the vault holds " + usd(mr().shownUsd(vault)),
                 usd(mr().shownUsd(gapUsd)),
-                Math.max(0, Math.min(vault, g.landPriceUsd(ids))), gapUsd);
+                Math.max(0, Math.min(vault, g.landPriceUsd(live))), gapUsd);
     }
 
     /** The dollar offers' (i), the 0.7.13 note word for word. */
@@ -2758,9 +2804,10 @@ final class LandScreen {
 
     /** What the funding page's buttons buy (0.7.34): "Buy · D$1.0B" for a plot, "Buy 5 plots · D$9.8B" for several, in the money the toggle pays in. */
     String buyWords(List<Integer> ids) {
+        List<Integer> live = liveFunding(ids);
         Game g = ui.game;
-        String price = g.isLandPaidFromVault() ? usdPaid(mr().shownUsd(g.landPriceUsd(ids)), ids.size()) : paid(g.landPriceLocal(ids), ids.size());
-        return (ids.size() == 1 ? "Buy" : "Buy " + ids.size() + " plots") + " · " + price;
+        String price = g.isLandPaidFromVault() ? usdPaid(mr().shownUsd(g.landPriceUsd(live)), live.size()) : paid(g.landPriceLocal(live), live.size());
+        return (live.size() == 1 ? "Buy" : "Buy " + live.size() + " plots") + " · " + price;
     }
 
     /**
@@ -2790,9 +2837,10 @@ final class LandScreen {
     private List<Offer> offers(List<Integer> ids, int billMonths, int bondYears, boolean monthly) {
         Game game = ui.game;
         List<Offer> out = new ArrayList<>();
-        String buy = buyWords(ids);
         LandMap.Card card = LandMap.card(game, ids);
         if (!card.funding()) return out;
+        List<Integer> live = card.ids();
+        String buy = buyWords(live);
         if (!game.isLandPaidFromVault()) {
             // The land page has always quoted and booked at the default cap, and its bond and bill at today's terms are LandMap.card()'s own.
             Auction.Cap cap = Auction.Cap.DEFAULT;
@@ -2809,7 +2857,10 @@ final class LandScreen {
                     String.format("Paid over %d years: the coupon every month, then the whole %s at the end.",
                             bond.duration(), money(bond.faceValue())),
                     new Pieces.Press(Pieces.Look.GO, buy, "issues the " + bondName + ", then buys"),
-                    () -> GapFunding.issueThen(game, bondQ.pressedIn(Kept.press()), cap, () -> buyOnTheLoan(ids, bondName)), Money::money, GapFunding.Way.BOND, bondYears));
+                    () -> {
+                        if (!stillListed(live)) { showLandFunding(live); return; }
+                        GapFunding.issueThen(game, bondQ.pressedIn(Kept.press()), cap, () -> buyOnTheLoan(live, bondName));
+                    }, Money::money, GapFunding.Way.BOND, bondYears));
             out.add(new Offer(noteName, null, note,
                     pct2(note.marketRate()) + " a year, taken as a discount"
                             + (monthly ? "  ·  " + money(noteQ.monthly()) + " a month, paid when it falls due" : ""),
@@ -2819,7 +2870,10 @@ final class LandScreen {
                                     : "Falls due in %d months: the whole %s at once, refinanced then by the treasury's rollover.",
                             note.duration(), money(note.faceValue())),
                     new Pieces.Press(Pieces.Look.GO, buy, "issues the " + noteName + ", then buys"),
-                    () -> GapFunding.issueThen(game, noteQ.pressedIn(Kept.press()), cap, () -> buyOnTheLoan(ids, noteName)), Money::money, GapFunding.Way.BILL, billMonths));
+                    () -> {
+                        if (!stillListed(live)) { showLandFunding(live); return; }
+                        GapFunding.issueThen(game, noteQ.pressedIn(Kept.press()), cap, () -> buyOnTheLoan(live, noteName));
+                    }, Money::money, GapFunding.Way.BILL, billMonths));
         } else if (game.foreignWindowOpen()) {
             double gapUsd = card.gap();
             MoneyDraft gapSum = game.draft(gapUsd);   // the dollar gap as drawn: a press held across a reform issues nothing and buys nothing (REV-CUR1 delta 4, 2)
@@ -2832,10 +2886,11 @@ final class LandScreen {
                             + " at the end.", bond.duration(), usd(mr().shownUsd(bond.faceValue()))),
                     new Pieces.Press(Pieces.Look.GO, buy, "issues it abroad, then buys from the vault"),
                     () -> {
+                        if (!stillListed(live)) { showLandFunding(live); return; }
                         if (!game.current(gapSum.pressedIn(Kept.press()))) return;   // and its press (REV-CUR1 delta 5)
                         game.handleForeignForCash(Kept.press(), "Term", gapUsd, Game.BUILD_BOND_YEARS,
                                 ham.citybuildersim.BondMarket.issueLot(game, "Term", "USD"), true);
-                        buyOnTheLoan(ids, "dollar bond");
+                        buyOnTheLoan(live, "dollar bond");
                     }, v -> usd(mr().shownUsd(v)), null, 0));
             out.add(new Offer(Game.BUILD_NOTE_MONTHS + "-month dollar note", ABROAD_INFO, note,
                     pct2(note.marketRate()) + " a year, taken as a discount",
@@ -2844,10 +2899,11 @@ final class LandScreen {
                             note.duration(), usd(mr().shownUsd(note.faceValue()))),
                     new Pieces.Press(Pieces.Look.GO, buy, "issues it abroad, then buys from the vault"),
                     () -> {
+                        if (!stillListed(live)) { showLandFunding(live); return; }
                         if (!game.current(gapSum.pressedIn(Kept.press()))) return;   // and its press (REV-CUR1 delta 5)
                         game.handleForeignForCash(Kept.press(), "Note", gapUsd, Game.BUILD_NOTE_MONTHS,
                                 ham.citybuildersim.BondMarket.issueLot(game, "Note", "USD"), true);
-                        buyOnTheLoan(ids, "dollar note");
+                        buyOnTheLoan(live, "dollar note");
                     }, v -> usd(mr().shownUsd(v)), null, 0));
         }
         return out;
@@ -2860,13 +2916,14 @@ final class LandScreen {
      * the month landing - it keeps them.
      */
     void showLandFunding(List<Integer> ids) {
-        // Nothing to fund - the cash or the vault has caught up since it was opened.
-        if (!ui.game.landNeedsFunding(ids)) {
+        List<Integer> live = liveFunding(ids);
+        // Nothing to fund - the plots are gone, or the cash or the vault has caught up since it was opened.
+        if (live.isEmpty() || !ui.game.landNeedsFunding(live)) {
             fundingIds = null;
             showLandMenu();
             return;
         }
-        stageFunding(ids);
+        stageFunding(live);
         if (map != null && map.landTools()) {
             map.plainGround();
             ui.frame.place();
@@ -2876,11 +2933,12 @@ final class LandScreen {
 
     /** What showLandFunding() states before the office is drawn: these plots' funding unfolded, in their row for one plot (KeptBench draws the office from the same state). */
     void stageFunding(List<Integer> ids) {
-        if (!ids.equals(fundingIds)) startFunding();
-        fundingIds = List.copyOf(ids);
+        List<Integer> live = liveFunding(ids);
+        if (!live.equals(fundingIds)) startFunding();
+        fundingIds = live.isEmpty() ? null : List.copyOf(live);
         fellShort = null;
         zoningTab = false;
-        pointAt(ids);
+        if (fundingIds != null) pointAt(fundingIds);
     }
 
     /**
@@ -2969,13 +3027,14 @@ final class LandScreen {
 
     /** The funding page's overdraft card (UX16), as Build's: the figures of the quote, and its button - the plots bought on the overdraft, or why they cannot be. */
     private VBox overdraftCard(List<Integer> ids, GapFunding.Quote q) {
+        List<Integer> live = liveFunding(ids);
         int drawn = ui.game.moneyEpoch();   // the card's figures: the press hands the model the older of this and its own (REV-CUR1 delta 6, B)
         boolean covers = q.covers();
-        Pieces.Press press = covers ? new Pieces.Press(Pieces.Look.GO, buyWords(ids), "buys on the overdraft")
+        Pieces.Press press = covers ? new Pieces.Press(Pieces.Look.GO, buyWords(live), "buys on the overdraft")
                 : q.room() > 0 ? new Pieces.Press(Pieces.Look.HELD, "Short of room by " + money(q.gap() - q.room()),
                         "the central bank's ceiling leaves " + money(q.room()))
                 : new Pieces.Press(Pieces.Look.HELD, "The central bank advances no more", "its ceiling is reached");
-        Pieces.ActionButton go = officeBuyAction(ACTION_TALL, press, covers ? () -> buyOnTheOverdraft(ids, Kept.pressedIn(drawn)) : null, null);
+        Pieces.ActionButton go = officeBuyAction(ACTION_TALL, press, covers ? () -> buyOnTheOverdraft(live, Kept.pressedIn(drawn)) : null, null);
         List<String[]> lines = List.of(
                 new String[] {"Adds to the overdraft", money(q.gap()), Palette.TEXT_BODY},
                 new String[] {"Room left under the central bank's ceiling", money(q.room()), covers ? Palette.TEXT_BODY : Palette.BAD});
@@ -2991,17 +3050,21 @@ final class LandScreen {
      */
     private javafx.scene.Node fundingMore(List<Integer> ids, boolean narrow) {
         Game game = ui.game;
-        List<Integer> covered = game.landCovered(ids);
+        List<Integer> live = liveFunding(ids);
+        List<Integer> covered = game.landCovered(live);
         Pieces.Press press = covered.isEmpty()
                 ? new Pieces.Press(Pieces.Look.HELD, "Only what the cash covers", "the cash covers none of them")
-                : new Pieces.Press(Pieces.Look.CHOOSE, "Buy " + covered.size() + " of " + ids.size() + " plots · "
+                : new Pieces.Press(Pieces.Look.CHOOSE, "Buy " + covered.size() + " of " + live.size() + " plots · "
                         + paid(game.landPriceLocal(covered), covered.size()) + ", nothing borrowed", "only what the cash covers");
         Pieces.ActionButton cashOnly = officeBuyAction(ACTION_TALL, press,
-                covered.isEmpty() ? null : () -> buyOrFund(covered), null);
+                covered.isEmpty() ? null : () -> {
+                    fundingIds = null;
+                    buyOrFund(covered);
+                }, null);
         HBox.setHgrow(cashOnly, Priority.ALWAYS);
         cashOnly.setMaxWidth(Double.MAX_VALUE);
         HBox door = doorPill("More ways to borrow", Icons.FINANCES, Palette.MONEY,
-                () -> ui.openBorrowFor(GapFunding.moreAsk(game, game.landCashGap(ids), landBondYears, Auction.Cap.DEFAULT), game.moneyEpoch()));   // the gap read now
+                () -> ui.openBorrowFor(GapFunding.moreAsk(game, game.landCashGap(live), landBondYears, Auction.Cap.DEFAULT), game.moneyEpoch()));   // the gap read now
         if (narrow) {
             VBox stack = Kept.column(Palette.GAP_LOOSE, cashOnly, door);
             stack.setMaxWidth(Double.MAX_VALUE);
@@ -3066,6 +3129,7 @@ final class LandScreen {
      * from cash - no debt. The 0.7.13 heading is its title, its note its line.
      */
     VBox topUpCard(List<Integer> ids) {
+        List<Integer> live = liveFunding(ids);
         Game game = ui.game;
         Label title = Kept.label("The vault's dollars, and the rest converted from cash");
         title.setWrapText(true);
@@ -3076,11 +3140,14 @@ final class LandScreen {
         line.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
         VBox figures = Kept.column(3,
                 offerLine("From the vault", usd(mr().shownUsd(game.getForeignAccounts().getReservesUsd())), Palette.TEXT_BODY),
-                offerLine("Converted from cash", usd(mr().shownUsd(game.landVaultGapUsd(ids))), Palette.TEXT_BODY),
-                offerLine("...at today's rate", money(game.landTopUpLocal(ids)), Palette.TEXT_BODY));
+                offerLine("Converted from cash", usd(mr().shownUsd(game.landVaultGapUsd(live))), Palette.TEXT_BODY),
+                offerLine("...at today's rate", money(game.landTopUpLocal(live)), Palette.TEXT_BODY));
         Region push = Kept.region();
         VBox.setVgrow(push, Priority.ALWAYS);
-        Pieces.ActionButton topUp = officeBuyAction(ACTION_TALL, topUpPress(ids), () -> buyOnTheLoan(ids, null), null);
+        Pieces.ActionButton topUp = officeBuyAction(ACTION_TALL, topUpPress(live), () -> {
+            if (!stillListed(live)) { showLandFunding(live); return; }
+            buyOnTheLoan(live, null);
+        }, null);
         VBox card = Kept.column(6, title, figures, line, push, topUp);
         card.setMaxWidth(Double.MAX_VALUE);
         card.setMaxHeight(Double.MAX_VALUE);
@@ -3133,6 +3200,10 @@ final class LandScreen {
      * the overdraft is drawn at the month's turn, as every overdraft is.
      */
     private void buyOnTheOverdraft(List<Integer> ids, int epoch) {
+        if (!stillListed(ids)) {
+            showLandFunding(ids);
+            return;
+        }
         // In the money of its press (REV-CUR1 delta 6, B): one taken before a reform buys nothing, and the page is drawn again.
         int bought = ui.game.onTheOverdraft(epoch, ui.game.landPriceLocal(ids), () -> buyTheLand(ids), -1);
         if (bought < 0) {

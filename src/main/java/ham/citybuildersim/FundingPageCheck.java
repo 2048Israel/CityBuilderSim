@@ -6,6 +6,7 @@ import ham.citybuildersim.ui.FollowBench;
 import ham.citybuildersim.ui.FrameBench;
 import ham.citybuildersim.ui.FundingBench;
 import ham.citybuildersim.ui.FundingBench.Press;
+import ham.citybuildersim.ui.KeptBench;
 import ham.citybuildersim.ui.Palette;
 import ham.citybuildersim.ui.Pieces;
 
@@ -707,7 +708,47 @@ public final class FundingPageCheck {
                 check(on + "nothing borrowed: the paper and the debt are as they were, and the cash is not below nothing",
                         Double.compare(w.g().getDebtManager().getAllPrincipal(), before.principal()) == 0
                         && Double.compare(w.g().getCityDebt(), before.debt()) == 0 && w.g().getCash() >= 0);
+                check(on + "funding folds cleanly after buying only what the cash covers", w.b().landFunding() == null);
                 played(p, CASH);
+            } finally {
+                w.b().shut();
+            }
+        }
+        // REV-LND1-A #1 & #5: stale land funding drops bought plots, never issues a loan for missing plots, and KeptBench stages no funding on an overdrawn water-only shelf.
+        {
+            Win w = open("fp-cash-land-stale");
+            try {
+                LandPage p = new LandPage(w, w.g().nextLandParcels(5));
+                String on = p.name + ": ";
+                double firstTwo = w.g().landPriceLocal(p.ids.subList(0, 2));
+                w.b().change(() -> w.g().setCashForTest(firstTwo + w.g().landPriceLocal(p.ids.subList(2, 3)) / 2));
+                List<Integer> covered = w.g().landCovered(p.ids);
+                List<Integer> rest = p.ids.subList(2, 5);
+                p.opens();
+                Runnable staleBond = w.b().landAction(p.ids, Way.BOND, false);
+                w.b().on(() -> w.g().buyLandParcels(covered));
+                check(on + "when two of five funded plots are bought, funding shrinks to the remaining three (" + w.b().landFunding() + ")",
+                        rest.equals(w.b().landFunding()));
+                FundingBench.Look refreshedBond = w.b().buttons().get(Press.BOND.ordinal());
+                check(on + "refreshed bond button offers the remaining three plots, not five (" + refreshedBond.main() + ")",
+                        refreshedBond.main().startsWith("Buy 3 plots"));
+                GapFundingCheck.Books beforeStale = w.books();
+                w.b().letGo(staleBond);
+                check(on + "a stale loan button whose plots are no longer all listed issues no debt and buys nothing",
+                        w.books().same(beforeStale) && p.placed() == covered.size());
+                w.b().press(Press.BOND);
+                check(on + "the refreshed bond buys all three remaining plots and closes funding (" + p.placed() + " of 5)",
+                        p.placed() == p.ids.size() && w.b().landFunding() == null);
+
+                // Finding 5: KeptBench.landFundingIds() returns null on an overdrawn all-water shelf (never an empty list).
+                Game overdrawnWater = LandCheck.dollarCity("fp-overdrawn-water");
+                overdrawnWater.setCashForTest(-500);
+                overdrawnWater.getLandManager().getMarket().putOffers(List.of(
+                        new LandParcel(901, 0, 0, 0, 0, 0, 0, 0,
+                                new double[] { 0.1008, 0, 0, 0.1008, 0 }, new int[CityLand.KINDS], new double[CityLand.KINDS], 1.5, 1)));
+                List<Integer> keptIds = w.b().on(() -> new KeptBench(overdrawnWater).landFundingIds());
+                check(on + "KeptBench.landFundingIds() returns null on an overdrawn all-water shelf (" + keptIds + ")",
+                        keptIds == null);
             } finally {
                 w.b().shut();
             }

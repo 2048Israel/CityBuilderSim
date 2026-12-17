@@ -4855,7 +4855,7 @@ final class PeopleScreen {
                 new ArrayList<>(List.of(new DockBlock("month", "THIS MONTH", Icons.BASKET, month))),
                 new ArrayList<>(List.of(new DockBlock("position", "WHAT THEY HAVE AND OWE", Icons.SAFE, position))),
                 new ArrayList<>(List.of(new DockBlock("ratio", "WHERE IT GOES", Icons.PIE, ratio))));
-        double[] tall = {tallOf(month, wide), tallOf(position, wide), tallOf(ratio, wide)};
+        double[] tall = {tallOf(columns.get(0).get(0), wide), tallOf(columns.get(1).get(0), wide), tallOf(columns.get(2).get(0), wide)};
         // A block keeps the column it was given while the same books stay open (REV-HHS1-c round 2's 1): the month's own rows come and go,
         // and a block moved at the clock's redraw would come back as new nodes under a new scope. One that first shows later is placed then.
         if (!key.equals(placedFor)) {
@@ -4866,16 +4866,16 @@ final class PeopleScreen {
         for (DockBlock block : more) if (shows(block.rows())) under.add(block);
         for (DockBlock block : under) {
             Integer at = placed.get(block.key());
-            if (at != null) tall[at] += DOCK_GAP * 2 + tallOf(block.rows(), wide);
+            if (at != null) tall[at] += DOCK_GAP * 2 + tallOf(block, wide);
         }
         List<DockBlock> fresh = new ArrayList<>();
         for (DockBlock block : under) if (!placed.containsKey(block.key())) fresh.add(block);
-        fresh.sort((a, b) -> Double.compare(tallOf(b.rows(), wide), tallOf(a.rows(), wide)));
+        fresh.sort((a, b) -> Double.compare(tallOf(b, wide), tallOf(a, wide)));
         for (DockBlock block : fresh) {
             int at = 0;
             for (int i = 1; i < 3; i++) if (tall[i] < tall[at]) at = i;
             placed.put(block.key(), at);
-            tall[at] += DOCK_GAP * 2 + tallOf(block.rows(), wide);
+            tall[at] += DOCK_GAP * 2 + tallOf(block, wide);
         }
         // In a column the blocks stand in `more`'s order, whichever was placed first.
         for (DockBlock block : under) columns.get(placed.get(block.key())).add(block);
@@ -4932,12 +4932,13 @@ final class PeopleScreen {
 
     /**
      * How tall a docked column of these rows stands, in px, before it is drawn (dockColumn()'s parts, measured as dockRow() and dockNote()
-     * measure their words): the head, a line for each row with something in it (two where its figure goes under its name), and the lines
-     * of each note that stands in the column. What dockColumns() places the student loan and the holdings by; never what a figure says.
+     * measure their words): a line for each of the head's lines at the column's width (WIN1: one, until "WHAT THEY HAVE AND OWE" took
+     * two at 1280), a line for each row with something in it (two where its figure goes under its name), and the lines of each note that
+     * stands in the column. What dockColumns() places the student loan and the holdings by; never what a figure says.
      */
-    static double tallOf(List<BookRow> rows, double wide) {
+    static double tallOf(String head, List<BookRow> rows, double wide) {
         double line = lineTall();
-        double tall = line + 2;
+        double tall = line * headLines(head, wide) + 2;
         for (BookRow r : rows) {
             if (r.kind() == BookRow.Kind.HEAD || isNothing(r)) continue;
             if (r.kind() == BookRow.Kind.NOTE) {
@@ -4950,6 +4951,20 @@ final class PeopleScreen {
             tall += line * (stacks(r, wide) ? 2 : 1) + (r.kind() == BookRow.Kind.TOTAL ? 3 : 0);
         }
         return tall;
+    }
+
+    /** How tall a block of the docked columns stands (tallOf() of its head and rows). */
+    private static double tallOf(DockBlock block, double wide) {
+        return tallOf(block.head(), block.rows(), wide);
+    }
+
+    /** How many lines a docked column's head takes, wrapped beside its pictogram as dockColumn() draws it. */
+    private static int headLines(String head, double wide) {
+        javafx.scene.text.Text t = new javafx.scene.text.Text(head);
+        t.setFont(Palette.Fonts.sansFont(Palette.SIZE_LABEL));
+        double one = t.getLayoutBounds().getHeight();
+        t.setWrappingWidth(Math.floor(wide - DOCK_HEAD_ICON - DOCK_HEAD_GAP));
+        return (int) Math.max(1, Math.round(t.getLayoutBounds().getHeight() / one));
     }
 
     /** The height of a line of the docked books' words at their size. */
@@ -4989,6 +5004,9 @@ final class PeopleScreen {
         return probe.getLayoutBounds().getHeight() <= 2 * line;
     }
 
+    /** A docked column's head's pictogram, px square, and its gap to the words beside it. */
+    private static final double DOCK_HEAD_ICON = 11, DOCK_HEAD_GAP = 5;
+
     /**
      * One column: its head with a pictogram, a row for each line with something in it, and a note that fits it (inColumn()) under the lines
      * it speaks of, wrapped at the column. The lines of nothing and the longer notes are dockColumns()', across.
@@ -4999,15 +5017,20 @@ final class PeopleScreen {
         column.setPrefWidth(wide);
         column.setMaxWidth(wide);
         column.getChildren().add(Kept.scope("head", () -> {
-            Label label = Kept.label(head, Pieces.icon(icon, Palette.TEXT_LABEL, 11));
-            label.setGraphicTextGap(5);
-            label.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_LABEL) + " -fx-padding: 0 0 2 0;");
-            // A narrow window's column wraps its head rather than cutting it or running it into the next (REV-HHS1 7).
+            // A narrow window's column wraps its head rather than cutting it or running it into the next (REV-HHS1 7). The pictogram stands
+            // beside the words, as dockHead()'s do: inside a wrapping label the head was measured a line short, so at 1280 x 720 the second
+            // line of "WHAT THEY HAVE AND OWE" ran over the column's first row (WIN1, PanelPagesCheck 12c).
+            Label label = Kept.label(head);
+            label.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
             label.setWrapText(true);
             label.setMinWidth(0);
-            label.setMaxWidth(wide);
+            label.setMaxWidth(wide - DOCK_HEAD_ICON - DOCK_HEAD_GAP);
             label.setMinHeight(Region.USE_PREF_SIZE);
-            return label;
+            HBox headRow = Kept.row(DOCK_HEAD_GAP, Pieces.icon(icon, Palette.TEXT_LABEL, DOCK_HEAD_ICON), label);
+            headRow.setAlignment(Pos.CENTER_LEFT);
+            headRow.setMaxWidth(wide);
+            headRow.setStyle("-fx-padding: 0 0 2 0;");
+            return headRow;
         }));
         int notes = 0;
         for (BookRow r : rows) {

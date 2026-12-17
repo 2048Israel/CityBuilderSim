@@ -60,8 +60,8 @@ import java.util.Set;
  *      the map's key at the clock's play, back at the goal once the window lets it show), its title, words, chips, dots and buttons are drawn whole
  *      inside the window, and neither Space nor a press or the wheel on the page beneath changes anything; the card is placed
  *      again when the window is resized, automatic building's control scrolled in where a short window over a long advice
- *      list leaves it wholly below the page's view; the tour can always go on: in the least window (960 x 540 seen, no smaller, on any screen and scale) and windows of
- *      1024 x 640, 1280 x 720 and an odd 1100 x 620, with automatic building off and on, every card's controls lie wholly in
+ *      list leaves it wholly below the page's view; the tour can always go on: in the least window (1280 x 720 seen, no smaller, on any screen and scale) and windows of
+ *      1280 x 800, 1366 x 768 and an odd 1470 x 830, with automatic building off and on, every card's controls lie wholly in
  *      the window under their own middles, a ring's opening has its middle off the card, and a press by
  *      coordinates there or on the main button moves the tour on (REV-TOUR2 deltas 9 and 10). Automatic building's card carries the real switch, off by default: Turn it on (and Enter, section 8's)
  *      turns it on through AutoBuilder.setOn with its decision, I'll build it myself (and Right, section 8's) leaves it off,
@@ -73,10 +73,10 @@ import java.util.Set;
  *      the city at the founding, Run the city later, on a city in its second year and off AAA, whose letter and year the
  *      cards show) starts the clock at the speed it had, the city otherwise untouched. The menu's Tutorial is a row of its
  *      column, never at the top right (TOUR2): on an empty folder's start screen it is first, big, filled and focused, with
- *      no Continue; with an autosave it is third, under Continue and New city; with only a save that cannot be read there
+ *      no Continue; with an autosave it follows Load a city; with only a save that cannot be read there
  *      is no new player's button and no dead Continue (New city first); pressed with no city open it opens the founding
- *      page, and the menu again leaves that; in a city it is under New city, starts the tour there, and the column fits at
- *      1536 x 864 and at 1280 x 720 with Record and Replay (the start screen's column at both sizes is section 1's).
+ *      page, and the menu again leaves that; in a city it is under Settings, starts the tour there, and the column fits at
+ *      1536 x 864 and at 1280 x 720 with the film control and Quit to desktop (the start screen's column at both sizes is section 1's).
  *   7. The first hour's labels say it plainly (the relabels): on a city founded as a player founds one and on a played one
  *      (a second year, in debt, its wealth past five years of revenue), in the window at both sizes, each relabelled label the
  *      city shows is on show and is its constant (the INFLATION tile's first rate, the OUT OF WORK tile's line, the GDP tile's
@@ -130,10 +130,15 @@ public class FirstHourCheck {
     /** How long a bench's founding page is left to show it opens as it was (ms): long enough for the quick start's worker to have answered, were it to run. */
     static final long BENCH_QUIET_MS = 3_000;
 
-    /** A window too short for automatic building's card to show at the top of Build, as short as the window is let be: its control lies wholly below the page's view until the tour scrolls it in (REV-TOUR2 2; 460 tall until the window had a least). */
-    static final double[] SHORT = {1536, LeastWindow.HIGH};
+    /**
+     * A window too short for automatic building's card to show at the top of Build: on a screen this size, smaller than the least, which
+     * the window then follows (LeastWindow's second rule), its control lies wholly below the page's view until the tour scrolls it in
+     * (REV-TOUR2 2; 460 tall until the window had a least). WIN1: at the least, 720 tall, Build's panel (560 px, its advice capped at
+     * BuildAdvice.MAX_SUGGESTIONS) holds the control in view, so the scroll-in is for a screen smaller than the least.
+     */
+    static final double[] SHORT = {1536, 540};
 
-    /** The least window the game is let be (UserInterface's: 1080p at 200%), where the page is wider than the window and its sides out of it. */
+    /** The least window the game is let be (LeastWindow's: 1080p at 150%, WIN1), where the page is wider than the window and its sides out of it. */
     static final double[] LEAST = {LeastWindow.WIDE, LeastWindow.HIGH};
 
     /** Screens the window's least is checked on, {wide, high, scale} in physical px: 1366 x 768 at 100%, 1920 x 1080 at 100, 150 and 200%, 3840 x 2160 at 200 and 300% (REV-TOUR2 delta 11). */
@@ -151,10 +156,10 @@ public class FirstHourCheck {
     /** A 1366 x 768 screen at 100% under a window still at 200%, as ROUNDED's and the window's scale last: Windows JavaFX rescales a window dragged onto another screen only once more than 60% of it is there (REV-TOUR2 delta 13). */
     static final double[] MIXED = {1366, 768 - TASKBAR, 1, 1366, 768 - TASKBAR, 2};
 
-    /** Windows a player may shrink the game to above the least, the last an odd one: the tour walked in each and in LEAST by presses alone (REV-TOUR2 delta 10). */
-    static final double[][] SMALL = {{1024, 640}, {1280, 720}, {1100, 620}};
+    /** Windows a player may shrink the game to above the least, the last an odd one: the tour walked in each and in LEAST by presses alone (REV-TOUR2 delta 10; WIN1: the Steam Deck's 1280 x 800, an old laptop's 1366 x 768, above the least that grew to 1280 x 720). */
+    static final double[][] SMALL = {{1280, 800}, {1366, 768}, {1470, 830}};
 
-    /** The least window the main menu's column must fit in a city, with Record and Replay and the tutorial's row (TOUR2). */
+    /** The least window the pause box must fit, with the film control and the tutorial's row. */
     static final double[] MENU_LEAST = {1280, 720};
 
     /** How long the city in that window has stood unbuilt (months): its advice list long enough to put automatic building's card under the fold (REV-TOUR2 2). */
@@ -1120,9 +1125,9 @@ public class FirstHourCheck {
         List<FirstHour.Card> cards = FirstHour.cards(g);
         FirstHour.Card auto = cards.get(2);
         quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
-        quietly(() -> { b.resize(SHORT[0], SHORT[1]); return null; });
+        quietly(() -> { b.onScreen(SHORT[0], SHORT[1]); b.resize(SHORT[0], SHORT[1]); return null; });
         b.until(10_000, () -> b.windowSize()[0] == SHORT[0] && b.windowSize()[1] == SHORT[1]);
-        check("fixture: at " + (int) SHORT[0] + " x " + (int) SHORT[1] + ", on card 2 of a city " + FOLD_MONTHS + " months unbuilt, automatic building's control (" + auto.control()
+        check("fixture: at " + (int) SHORT[0] + " x " + (int) SHORT[1] + ", on a screen that size, smaller than the least, on card 2 of a city " + FOLD_MONTHS + " months unbuilt, automatic building's control (" + auto.control()
                 + ") lies wholly below Build's view", b.tourIndex() == 1 && b.belowView(auto.control()), "control and view (top, foot) " + java.util.Arrays.toString(b.inView(auto.control())));
         quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
         FirstHourBench.Stand st = cardStands("below the fold", b, g, 2, cards.size(), auto, cards.get(0).page());
@@ -1479,25 +1484,25 @@ public class FirstHourCheck {
         check("the screen a 1000 px window is on, of a 1920 x 1080 screen and a 1366 x 768 one at its right, is the one holding the most of it: wholly on the second, the second;"
                 + " across both, more on the first, the first, and more on the second, the second; on neither, none (the primary's room)", java.util.Arrays.equals(on, new int[] {1, 0, 1, -1}), java.util.Arrays.toString(on));
 
-        double[][] visuals = {{1366, 768 - TASKBAR, 1}, {960, 540 - TASKBAR, 1}, {1920, 1080 - TASKBAR, 2}};
+        double[][] visuals = {{1920, 1080 - TASKBAR, 1}, {1280, 720 - TASKBAR, 1}, {1920, 1080 - TASKBAR, 2}};
         double[][] r = FirstHourBench.leastFollows(visuals, FRAME);
         int[] in = {0, 1, 0, 1, 2, 2, 1, 0, 2};
         java.util.function.IntFunction<Boolean> least = i -> Math.abs(r[i][0] - Math.min(LEAST[0] + FRAME[0], visuals[in[i]][0])) < 1e-9 && Math.abs(r[i][1] - Math.min(LEAST[1] + FRAME[1], visuals[in[i]][1])) < 1e-9;
         java.util.function.IntFunction<Boolean> agreed = i -> r[i][5] == r[i][0] && r[i][6] == r[i][1];
         String readings = java.util.Arrays.deepToString(r);
         String full = (int) (LEAST[0] + FRAME[0]) + " x " + (int) (LEAST[1] + FRAME[1]);
-        check("a stage LeastWindow keeps, its scale set to 100% and a frame of " + (int) FRAME[0] + " x " + (int) FRAME[1] + " round its scene, shown on 1366 x 768: its least is the scene "
+        check("a stage LeastWindow keeps, its scale set to 100% and a frame of " + (int) FRAME[0] + " x " + (int) FRAME[1] + " round its scene, shown on 1920 x 1080: its least is the scene "
                 + (int) LEAST[0] + " x " + (int) LEAST[1] + " and the frame, " + full, least.apply(0) && r[0][3] == 1, readings);
-        check("...moved onto a 960 x 540 screen, its least follows, " + (int) visuals[1][0] + " x " + (int) visuals[1][1] + " under the taskbar, and the window shrunk to it, its scene with it (fixture)",
+        check("...moved onto a 1280 x 720 screen, its least follows, " + (int) visuals[1][0] + " x " + (int) visuals[1][1] + " under the taskbar, and the window shrunk to it, its scene with it (fixture)",
                 least.apply(1) && agreed.apply(1) && least.apply(3) && agreed.apply(3) && least.apply(6) && agreed.apply(6), readings);
-        check("...moved back onto 1366 x 768, the window grows once, to " + full + ": the frame is not read from a stage grown before its scene (REV-TOUR2 delta 12)", least.apply(2), readings);
+        check("...moved back onto 1920 x 1080, the window grows once, to " + full + ": the frame is not read from a stage grown before its scene (REV-TOUR2 delta 12)", least.apply(2), readings);
         check("...shrunk again and rescaled to 200% onto 3840 x 2160, from the 100% set at the start, it follows: " + full, least.apply(4) && r[4][3] == 2, readings);
         check("...and rescaled to 100% there, the least the same in logical px, it is sent again (JavaFX sends a least only as it changes, in the scale of that moment)",
                 least.apply(5) && r[5][3] == 1 && r[5][2] > r[4][2], readings);
         check("...shrunk again and moved back with its room read mid-change, the frame the stage less its scene: the room is read twice at most and the least stops short of"
                 + " the screen's edge, not raised a frame at a time up to it", r[7][4] <= 2 && r[7][0] < visuals[0][0], readings);
         double pw = visuals[0][0] * visuals[0][2], ph = visuals[0][1] * visuals[0][2];
-        check("...back at 200% on 3840 x 2160 and moved onto 1366 x 768, its scale left at 200% as Windows leaves it until most of the window is there: its least is what"
+        check("...back at 200% on 3840 x 2160 and moved onto 1920 x 1080, its scale left at 200% as Windows leaves it until most of the window is there: its least is what"
                 + " that screen's " + (int) pw + " x " + (int) ph + " px hold at 200%, never past them (REV-TOUR2 delta 13)",
                 least.apply(8) && r[8][3] == 2 && r[9][3] == 2 && Math.ceil(Math.ceil(r[9][0]) * 2) <= pw && Math.ceil(Math.ceil(r[9][1]) * 2) <= ph
                         && r[9][0] > pw / 2 - 2 && r[9][1] > ph / 2 - 2, readings);
@@ -1766,7 +1771,7 @@ public class FirstHourCheck {
         b.close();
     }
 
-    /** The main menu's Tutorial, a row of its column (TOUR2): a new player's first button, a row under New city with saves and in a city; it fits, and opens the tour. */
+    /** The main menu's Tutorial, a row of its column (TOUR2): a new player's first button, a row on the globe and in the pause box; it fits, and opens the tour. */
     static void theMenu() throws Exception {
         // A new player (TOUR2): an empty scratch folder, no city open.
         Game cold = game("menu-cold");
@@ -1779,7 +1784,7 @@ public class FirstHourCheck {
                 c.menuFilled(FirstHour.MENU_FIRST) && FirstHour.MENU_FIRST.equals(c.focusedButton()) && FirstHour.MENU_FIRST_UNDER.equals(c.menuUnder(FirstHour.MENU_FIRST))
                         && c.buttonHeight(FirstHour.MENU_FIRST) > c.buttonHeight("New city") + 1 && c.buttonHeight(FirstHour.MENU_FIRST) >= FirstHourBench.menuFaceBig() - .5,
                 "focus " + c.focusedButton() + ", under " + c.menuUnder(FirstHour.MENU_FIRST) + ", heights " + c.buttonHeight(FirstHour.MENU_FIRST) + " / " + c.buttonHeight("New city"));
-        check("...New city's words are \"" + FirstHour.MENU_OWN_UNDER + "\"; no other Tutorial anywhere, Send feedback alone at the top right",
+        check("...New city's words are \"" + FirstHour.MENU_OWN_UNDER + "\"; no other Tutorial anywhere, Send feedback at the foot",
                 FirstHour.MENU_OWN_UNDER.equals(c.menuUnder("New city")) && c.buttonCount(FirstHour.MENU) == 0 && c.hasButton("Send feedback"), String.valueOf(c.menuUnder("New city")));
         // (REV-TOUR2 delta 2, 3) Its founding still offers the tour (section 4), so its words promise nothing of it: they say what comes.
         String ownWords = String.valueOf(c.menuUnder("New city")).toLowerCase();
@@ -1794,19 +1799,61 @@ public class FirstHourCheck {
         quietly(() -> { cold.newGame(Founding.defaults()); cold.saveGame(GameFiles.AUTOSAVE_SLOT); return null; });
         c.menu();
         column = c.menuColumn();
-        check("an autosave in the folder, no city open: Continue, New city, " + FirstHour.MENU + ", Load a city, Continue the filled one with the focus: " + column,
-                column.size() > 4 && column.subList(0, 4).equals(List.of("Continue", "New city", FirstHour.MENU, "Load a city")) && c.menuFilled("Continue") && "Continue".equals(c.focusedButton()),
+        check("an autosave in the folder, no city open: Continue, New city, Load a city, " + FirstHour.MENU + ", Continue the filled one with the focus: " + column,
+                column.size() > 4 && column.subList(0, 4).equals(List.of("Continue", "New city", "Load a city", FirstHour.MENU)) && c.menuFilled("Continue") && "Continue".equals(c.focusedButton()),
                 column + ", focus " + c.focusedButton());
         check("..." + FirstHour.MENU + "'s words are \"" + FirstHour.MENU_NEW_UNDER + "\", New city has none, and there is no new player's button",
                 FirstHour.MENU_NEW_UNDER.equals(c.menuUnder(FirstHour.MENU)) && c.menuUnder("New city") == null && !c.hasButton(FirstHour.MENU_FIRST), c.menuUnder(FirstHour.MENU));
         picture(c, "start-screen-saves", WINDOWS[0]);
+        check("a generated city stays under Load a city and has no Earth pin", c.until(WAIT_MS, () -> c.pinCount() == 0) && c.hasButton("Load a city"));
+        // Two scratch saves of the same Earth founding. Only the latest gets a picture.
+        Founding earth = Founding.defaults().onEarth(44.65, -63.6);
+        quietly(() -> { cold.newGame(earth); cold.getCityMap(); cold.saveGame(10); c.saveForGlobe(); return null; });
+        c.menu();
+        check("one pin for the Earth city in both slots", c.until(WAIT_MS, () -> c.buttonCount(earth.getCityName()) == 1)
+                && c.pinCount() == 1);
+        GameFiles folder = cold.getGameFiles();
+        int slot = GameFiles.AUTOSAVE_SLOT;
+        var pictureFile = folder.nightFile(slot);
+        check("a separate picture lands beside the autosave", c.until(WAIT_MS, () -> java.nio.file.Files.isRegularFile(pictureFile)));
+        c.press(earth.getCityName());
+        check("the pin opens Play and the older save without loading a city", c.until(WAIT_MS, () -> c.hasButton("Play"))
+                && c.words().contains("Older saves") && c.screen().equals("showMainMenu") && !c.tourUp());
+        check("the pin shows the latest save's night picture", c.until(WAIT_MS, c::nightShown));
+        c.press("‹ Back to the globe");
+        check("Back restores the globe", c.hasButton("Continue") && c.until(WAIT_MS, () -> c.pinCount() == 1));
+        // The pin still has the old header. Delay the old picture past a same-month rewrite and a deletion.
+        byte[] oldPhoto = java.nio.file.Files.readAllBytes(pictureFile);
+        SaveHeader old = folder.readHeader(slot);
+        // REV-GLB1-A. A picture must never occupy the writer's timed lock. Hold that very lock
+        // while reading a token and publishing the preview. A second acquisition cannot succeed.
+        java.nio.file.Files.delete(pictureFile);
+        var writeLock = folder.savesDirectory().resolve("autosave.write.lock");
+        try (var channel = java.nio.channels.FileChannel.open(writeLock, java.nio.file.StandardOpenOption.WRITE);
+             var held = channel.lock()) {
+            check("the pin checks its token independently of the writer's timed lock",
+                    folder.currentPicture(slot, old.getSavePairToken()));
+            folder.publishPicture(slot, old.getSavePairToken(), oldPhoto);
+            check("the picture lands independently of the writer's timed lock",
+                    java.nio.file.Files.isRegularFile(pictureFile)
+                    && java.util.Arrays.equals(oldPhoto, java.nio.file.Files.readAllBytes(pictureFile)));
+        }
+        quietly(() -> { cold.saveForQuit(); return null; });
+        SaveHeader newer = folder.readHeader(slot);
+        folder.publishPicture(slot, old.getSavePairToken(), oldPhoto);
+        check("a same-month overwrite rejects the waiting picture and invalidates the old pin",
+                newer.getMonth() == old.getMonth() && !newer.getSavePairToken().equals(old.getSavePairToken())
+                && !folder.currentPicture(slot, old.getSavePairToken()) && java.nio.file.Files.notExists(pictureFile));
         // A save that cannot be read, and no autosave: a player who has been here, with nothing to continue.
-        java.nio.file.Files.delete(cold.getGameFiles().saveFile(GameFiles.AUTOSAVE_SLOT));
-        java.nio.file.Files.writeString(cold.getGameFiles().saveFile(3), "not a city");
+        java.nio.file.Files.delete(folder.saveFile(slot));
+        folder.publishPicture(slot, newer.getSavePairToken(), oldPhoto);
+        check("a deleted save cannot regain a preview", !folder.currentPicture(slot, newer.getSavePairToken())
+                && java.nio.file.Files.notExists(pictureFile));
+        java.nio.file.Files.writeString(cold.getGameFiles().saveFile(10), "not a city");
         c.menu();
         column = c.menuColumn();
-        check("a save that cannot be read and no autosave: no new player's button, and no dead Continue on top: New city first, filled, with the focus, then " + FirstHour.MENU + ": " + column,
-                column.size() > 2 && column.subList(0, 2).equals(List.of("New city", FirstHour.MENU)) && !column.contains("Continue") && !column.contains(FirstHour.MENU_FIRST)
+        check("a save that cannot be read and no autosave: no new player's button, and no dead Continue on top: New city first, filled, with the focus, then Load a city and " + FirstHour.MENU + ": " + column,
+                column.size() > 2 && column.subList(0, 3).equals(List.of("New city", "Load a city", FirstHour.MENU)) && !column.contains("Continue") && !column.contains(FirstHour.MENU_FIRST)
                         && c.menuFilled("New city") && "New city".equals(c.focusedButton()), column + ", focus " + c.focusedButton());
         // Pressed with no city open it opens the founding page (section 1 founds through it, into the tour); the menu again leaves that,
         // so the next founding opens the opening policies as ever.
@@ -1826,18 +1873,22 @@ public class FirstHourCheck {
             b.menu();
             column = b.menuColumn();
             int row = column.indexOf(FirstHour.MENU);
-            check(at + ": in a city " + FirstHour.MENU + " is a row of the column, under New city, the word alone, and nowhere else: " + column,
-                    row > 0 && column.get(row - 1).equals("New city") && b.menuUnder(FirstHour.MENU) == null && b.buttonCount(FirstHour.MENU) == 1
-                            && b.hasButton("Send feedback"), column.toString());
+            check(at + ": in a city " + FirstHour.MENU + " is a row of the pause box, under Settings, the word alone, and nowhere else: " + column,
+                    row > 0 && column.get(row - 1).equals("Settings") && b.menuUnder(FirstHour.MENU) == null && b.buttonCount(FirstHour.MENU) == 1
+                            && !b.hasButton("Send feedback") && !b.hasButton("Recordings"), column.toString());
             faults = b.faults();
             check(at + ": the menu with it fits: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
             {
-                // The city's column, one row longer, at 1280 x 720 with Record and Replay showing.
+                // GLB1-A: the film control takes the place of the two recording rows.
                 quietly(() -> { b.resize(MENU_LEAST[0], MENU_LEAST[1]); return null; });
                 b.until(10_000, () -> b.windowSize()[0] == MENU_LEAST[0] && b.windowSize()[1] == MENU_LEAST[1]);
                 List<String> least = b.menuColumn();
-                check("fixture: at " + (int) MENU_LEAST[0] + " x " + (int) MENU_LEAST[1] + " the city's column has Record and Replay: " + least,
-                        least.stream().anyMatch(w -> w.startsWith("Record this city")) && least.contains("Replay a recording"), least.toString());
+                check("fixture: the pause box, Resume first, Quit to desktop last, and a film icon off the column",
+                        least.equals(List.of("Resume", "Save", "Load", "Settings", FirstHour.MENU, "Main menu", "Quit to desktop"))
+                                && b.film("Record this city", true), least.toString());
+                check("the film starts recording and the stop square gives its size", g.isRecording() && b.film("Stop recording", false));
+                check("the square stops recording and gives the film back", b.film("Stop recording", true)
+                        && !g.isRecording() && b.film("Record this city", false));
                 faults = b.faults();
                 check("...and with the tutorial's row it fits: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
                 picture(b, "city-menu", MENU_LEAST);
@@ -2684,7 +2735,7 @@ public class FirstHourCheck {
     static void toFounding(FirstHourBench b) throws Exception {
         if (b.tourUp()) quietly(() -> { b.tourPress(b.offerUp() ? FirstHour.SKIP : FirstHour.SKIP_TOUR); return null; });
         b.menu();
-        quietly(() -> { b.press("New city"); return null; });
+        quietly(() -> { b.press("Main menu"); b.press("New city"); return null; });
         b.until(WAIT_MS, () -> LIT.now(b));
     }
 

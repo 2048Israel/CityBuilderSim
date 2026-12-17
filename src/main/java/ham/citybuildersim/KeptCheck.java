@@ -4,6 +4,7 @@ import ham.citybuildersim.ui.AlertsBench;
 import ham.citybuildersim.ui.ConstructionBench;
 import ham.citybuildersim.ui.FollowBench;
 import ham.citybuildersim.ui.KeptBench;
+import ham.citybuildersim.ui.LeastWindow;
 import ham.citybuildersim.ui.Money;
 import ham.citybuildersim.ui.Palette;
 import ham.citybuildersim.ui.PolicyBench;
@@ -6528,7 +6529,7 @@ public class KeptCheck {
         });
         AlertsBench a = new AlertsBench(town);
         try {
-            a.size(1280, 560);
+            a.size(LeastWindow.WIDE, LeastWindow.HIGH);
             // Enough alerts to fill the page: caused, a month to record them, and caused again, since the month puts right what it can.
             causeAlerts(a, town);
             quietly(() -> {
@@ -14578,7 +14579,7 @@ public class KeptCheck {
         });
         PolicyBench p = new PolicyBench(town);
         try {
-            p.frame.size(1280, 560);
+            p.frame.size(LeastWindow.WIDE, LeastWindow.HIGH);
             p.open("Taxes", "Sales");
             dockHeld("Who pays", PolicyBench.WHO_DOCK, p::docked, p::dockScroll, p::dockScrollTo, p::monthKeeps);
             for (String page : List.of("Schools", "Pensions")) {
@@ -14590,7 +14591,7 @@ public class KeptCheck {
         }
         ConstructionBench c = new ConstructionBench(town);
         try {
-            c.size(1280, 560);
+            c.size(LeastWindow.WIDE, LeastWindow.HIGH);
             String own = fx(() -> {
                 // The young town has no building of the city's own to pull down, and stands builders' yards and no other depot, so the last is kept (PT1-M4): as ConstructionPageCheck's
                 // section 6 does, its depots are scrapped (BuildingsStacks.removeQuantity()) and yards stood to ConstructionPageCheck.YARDS. A yard is the Construction sector's, so Pull down
@@ -14603,7 +14604,7 @@ public class KeptCheck {
             });
             check("fixture: the city has a kind to pull down, its builders' yards for a buy-out (" + own + ")", own != null);
             c.fresh();
-            c.size(1280, 560);
+            c.size(LeastWindow.WIDE, LeastWindow.HIGH);
             c.open();
             c.openTab("Pull down");
             String word = own == null ? "road" : own.substring(0, Math.min(3, own.length())).toLowerCase();
@@ -14623,7 +14624,7 @@ public class KeptCheck {
         // A household's books (HHS1): a click on Household money's commonest household docks them beside the panel, a family's, open on the flow.
         ham.citybuildersim.ui.PanelBench h = new ham.citybuildersim.ui.PanelBench(town);
         try {
-            h.frame.size(1280, 560);
+            h.frame.size(LeastWindow.WIDE, LeastWindow.HIGH);
             h.open("people-household");
             String cell = h.commonCell();
             h.openCell(cell);

@@ -18,6 +18,53 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.350 — LND1-A, land receipts that count water, and the best N that stops at dry ground — 2026-12-16, ready, see docs/queue/LND1-A-notes.md
+Land purchase receipts and their log notes now report dry ground and water
+separately, plus any ice on polar plots, instead of measuring dry ground alone:
+a water plot no longer reads "Bought 0 m²", multi-plot totals include both dry
+ground and water, and zero-priced bare-ice plots buy and log cleanly. "Buy the
+best N" (Game.nextLandParcels) now stops at offers with dry ground; the stepper,
+button label, exact single-offer price, ground bar, room line and BEST VALUE
+badge reflect only dry offers, while a shelf without dry ground tells the player
+to pick directly. Land funding drops bought plots and never issues debt for
+missing ones. Monthly decisions, transactions and saves are unchanged
+(LongPlaytest's 2,400-month trace is byte-identical across all eight CSVs).
+Cost at the gate: on box: month 12.22 yardsticks (main 13.20, -7.4%), -1.4% at matched load (main scaled to 12.39, the yardstick 6.24 ms against 7.59), 76.2 ms (main 100.2, -24.0%), at 2651661 people, 25 sectors, 823 home-market rows; 311 harnesses, 30.0 s a harness (main 29.1, +3.1%), 9330 s summed, 2468 s wall; ## cost says the model is untouched, and it is not (src/main/java/ham/citybuildersim/Game.java). model: untouched. Game.landAreaWords() formats receipts only when a plot is bought (LongPlaytest's 2,400-month trace is byte-identical across all eight CSVs). Game.nextLandParcels() is read only by LandScreen and test benches. LandCheck section 32 and FundingPageCheck section 5 add the red-before/green-after checks (LandCheck ~20–34 s on gatebox). No new harness.
+
+### 0.9.349 — WIN1, the game window's minimum size, 1280x720 — 2026-12-16, ready, see docs/queue/WIN1-notes.md
+The game's window now shrinks no smaller than 1280 x 720 (a 1080p screen at
+150%), or the screen's own size where the screen is smaller; it was 960 x 540
+(Jerus, 2026-12-16: "Yes, 1280×720"). The checks test that size instead: every
+bench window below it is held at it, so FirstHourCheck's, LaunchNoteCheck's,
+PolicyPagesCheck's, MoneyPagesCheck's, ConsoleBench's, KeptCheck's and
+PanelPagesCheck's small windows move to 1280 x 720 or above, and the tour's
+scroll-in fixture moves onto a screen smaller than the least. At that size the
+docked household books' "What they have and owe" heading ran over its first
+row, on main too: its pictogram now stands beside the words, and the column
+counts the heading's lines. Display only: the month, the saves and
+LongPlaytest's trace are unchanged.
+
+### 0.9.348 — GLB1-A, Saved cities on the globe — 2026-12-16, ready, see docs/queue/GLB1-A-notes.md
+Turn the globe on the main screen and pick a city to see it at night,
+play the latest save or open an older one. Load a city also lists cities
+on generated worlds. The picture lives beside the save. An older save
+works without one. Esc opens a small menu over the paused city. Press
+the film button to record, the red square to stop. Recordings appear at
+the foot of the main screen. Main menu keeps the city. Quit to desktop
+asks before closing. Founding and the tutorial keep their starting choices.
+Cost at the gate: on box: month 13.20 yardsticks (main 12.21, +8.1%), +2.2% at matched load (main scaled to 12.92, the yardstick 7.59 ms against 6.36), 100.2 ms (main 77.7, +29.0%), at 2651661 people, 25 sectors, 823 home-market rows; 311 harnesses, 29.1 s a harness (main 30.4, -4.4%), 9049 s summed, 2344 s wall. The picture uses the existing stamp on the save job. The calendar and founding rules stay the same. SaveSlotCheck reuses the autosave floor test. FirstHourCheck reuses the cold window and scratch slots. Synchronous menu opens save 50 ms each by waiting only for layout. The pin waits for its own file and button. The lock assertions reuse its autosave and picture. No new harness.
+
+### 0.9.347 — SIGN1, a signed Windows build — 2026-12-16, ready, see docs/queue/SIGN1-notes.md
+JavaFX's DLLs now ship inside the game's runtime: Build EXE.bat links JavaFX
+from OpenJFX's pinned jmods, so nothing unpacks into .openjfx\cache at the
+first start (main's build wrote 55 DLLs there), and the window shows about a
+second sooner on the laptop. The image grows from 586.3 to 605.9 MB, the zip
+from 510.7 to 516.8 MB. The build signs every unsigned exe and dll with Azure
+Artifact Signing through signtool, its settings in a file outside the
+repository; without that file it prints one skipped line and goes on. A check
+after it lists every exe and dll without a signature and stops a build that
+should have signed them: 12 of 127 today, the launcher and JavaFX's own DLLs.
+
 ### 0.9.346 — WRD1-A, plain words in Policy, Finances and Bank — 2026-12-16, ready, see docs/queue/WRD1-A-notes.md
 Policy names the minimum wage and explains the wage ranges and job
 counts. Transfers replaces Promises on the tab and its links.

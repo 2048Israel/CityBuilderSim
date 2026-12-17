@@ -175,6 +175,43 @@ public final class FirstHourBench {
         });
     }
 
+    /** The number of cities, including those on the hidden side, or -1 until the slot read has finished. */
+    public int pinCount() throws Exception {
+        return read(() -> page() instanceof Parent root
+                ? root.getChildrenUnmodifiable().stream().filter(MenuGlobe.class::isInstance)
+                        .mapToInt(n -> ((MenuGlobe) n).pinCount()).findFirst().orElse(-1) : -1);
+    }
+
+    /** Take the same picture as the pause box's Main menu after a scratch save. */
+    public void saveForGlobe() throws Exception {
+        FollowBench.fx(() -> {
+            ui.saveForGlobe();
+            return null;
+        });
+    }
+
+    /** The night layer is a sibling of the globe. Its own day image cannot count. */
+    public boolean nightShown() throws Exception {
+        return read(() -> page() instanceof Parent root && root.getChildrenUnmodifiable().stream()
+                .anyMatch(n -> n instanceof javafx.scene.image.ImageView image && image.getImage() != null && image.isVisible()));
+    }
+
+    /** The film control has no word on its face. Its tooltip and accessible name both say what pressing it does. */
+    public boolean film(String action, boolean press) throws Exception {
+        return read(() -> {
+            Button[] hit = new Button[1];
+            walk(page(), n -> {
+                if (visible(n) && n instanceof Button b && action.equals(b.getAccessibleText())
+                        && b.getTooltip() != null && action.equals(b.getTooltip().getText())) hit[0] = b;
+            });
+            Button button = hit[0];
+            if (button == null || button.getGraphic() == null || button.isDisabled()) return false;
+            if (action.startsWith("Stop") && (button.getText() == null || !button.getText().endsWith(" MB"))) return false;
+            if (press) button.fire();
+            return true;
+        });
+    }
+
     /** The city's name typed into the founding page's field, as a player types it. */
     public void typeName(String words) throws Exception {
         act(() -> ((TextField) field("nameField")).setText(words));
@@ -604,7 +641,10 @@ public final class FirstHourBench {
     public int speed() throws Exception { return read(() -> ui.speedIndex); }
 
     /** The main menu opened as Esc opens it, over the city. */
-    public void menu() throws Exception { act(() -> ui.showMainMenu()); }
+    public void menu() throws Exception {
+        // Both menus install their controls synchronously. Wait for layout, and for pins separately when needed.
+        actNow(() -> ui.showMainMenu());
+    }
 
     /** A saved city loaded as the Load page's rows load it (UserInterface.loadSlot). */
     public void loadSlot(int slot) throws Exception {
@@ -1632,6 +1672,20 @@ public final class FirstHourBench {
             double[] f = frame();
             stage.setWidth(width + f[0]);
             stage.setHeight(height + f[1]);
+        });
+    }
+
+    /**
+     * The window's least as LeastWindow keeps it on a screen of this visual size {wide, high} (logical px), smaller than the least:
+     * LeastWindow.least of that room at the stage's own scale and frame (WIN1: the bench's own screen holds the least, so without this
+     * no window here is shorter than 720). It holds until the window's room changes, which a resize does not.
+     */
+    public void onScreen(double wide, double high) throws Exception {
+        act(() -> {
+            LeastWindow.Room r = LeastWindow.roomOf(stage);
+            double[] l = LeastWindow.least(new LeastWindow.Room(new javafx.geometry.Rectangle2D(0, 0, wide, high), r.scaleX(), r.scaleY(), r.frameW(), r.frameH()));
+            stage.setMinWidth(l[0]);
+            stage.setMinHeight(l[1]);
         });
     }
 

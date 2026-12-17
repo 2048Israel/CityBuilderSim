@@ -452,7 +452,10 @@ public class LaunchNoteCheck {
         quietly(() -> b.openCity(Founding.defaults()));
         check("a city is open", b.cityOpen());
         b.menu();
-        check("the main menu over the city has Send feedback", b.hasButton("Send feedback"));
+        check("the pause box goes to the main menu and keeps Quit to desktop inside the window",
+                b.hasButton("Main menu") && b.hasButton("Quit to desktop") && b.over("Quit to desktop").isEmpty());
+        b.press("Main menu");
+        check("the globe has Send feedback", b.hasButton("Send feedback"));
         check("Send feedback stands inside the window, over no other button and no word, beside the city's longest column",
                 b.over("Send feedback").isEmpty(), b.over("Send feedback").toString());
         // SCW1 (MFT1): the version line under the city's column - Quit, its last button, stood over it at 1536 x 864 until then.
@@ -461,23 +464,24 @@ public class LaunchNoteCheck {
         check("at 1536 x 864 Quit, the city's column's last button, stands inside the window over no button and no word: the version line clears it",
                 quitOver.isEmpty(), quitOver.toString());
         // TOUR2: the city's column is a row longer (the tutorial's), so at 1536 x 864 its gaps close as far as it needs, no further.
-        check("at 1536 x 864 the version sits beside the column, whose gaps close no further than the column needs: under the mockups', at least the least",
-                b.versionBesideMenu() && b.menuGap() <= LaunchNoteBench.menuGapWide() && b.menuGap() >= LaunchNoteBench.menuGapLeast() && b.over("Quit").isEmpty(), "gap " + b.menuGap());
-        for (double[] small : new double[][] {{1366, 768}, {1366, 690}, {1366, 625}}) {
+        check("at 1536 x 864 the version sits below the column, whose gaps close no further than the column needs: under the mockups', at least the least",
+                b.versionBelowMenu() && b.menuGap() <= LaunchNoteBench.menuGapWide() && b.menuGap() >= LaunchNoteBench.menuGapLeast() && b.over("Quit").isEmpty(), "gap " + b.menuGap());
+        // WIN1: 1366 x 690 and 625 went with 960 x 540: a window here is let be no smaller than 1280 x 720 where its screen holds that, as the bench's does.
+        for (double[] small : new double[][] {{1366, 768}, {1366, 720}, {1280, 720}}) {
             b.size(small[0], small[1]);
             quitOver = b.over("Quit");
             check(String.format("...and at %.0f x %.0f Quit and the version fit without overlap", small[0], small[1]),
-                    quitOver.isEmpty(), quitOver + ", gap " + b.menuGap());
+                    quitOver.isEmpty() && b.versionBelowMenu() && b.over("Send feedback").isEmpty(), quitOver + ", gap " + b.menuGap());
         }
         b.size(WINDOWS[1][0], WINDOWS[1][1]);
         check("...while at 1920 x 1080, with room, the column keeps the mockups' gap and Quit is clear",
-                b.menuGap() == LaunchNoteBench.menuGapWide() && b.over("Quit").isEmpty() && !b.versionBesideMenu(),
+                b.menuGap() == LaunchNoteBench.menuGapWide() && b.over("Quit").isEmpty() && b.versionBelowMenu(),
                 b.menuGap() + " " + b.over("Quit"));
         b.size(WINDOWS[0][0], WINDOWS[0][1]);
         check("...and back at 1536 x 864 it is placed as before: Quit clear of the version line", b.over("Quit").isEmpty(), b.over("Quit").toString());
         out.printf("   The menu size cases took %.3f s%n", (System.nanoTime() - sizing) / 1e9);
         List<String> faults = b.faults();
-        check("it fits beside Continue, Save, Record and Replay: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
+        check("it fits in the footer beside Credits and the version: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
         b.press("Send feedback");
         check("it opens the box, in the middle column", b.screen().equals(LaunchNoteBench.feedbackScreen()) && !b.overBackdrop(), b.screen());
         faults = b.faults();

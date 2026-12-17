@@ -2764,12 +2764,12 @@ public class PolicyPagesCheck {
     /** Who pays in the panel docks beside it; the × and Wide. */
     static void whoPaysDocked(String city) throws Exception {
         // Finish each pass on Sales so the dock and breadcrumb checks use that same drawing.
-        for (double[] w : new double[][] {{960, 540}, WINDOWS[1], WINDOWS[0]}) {
+        for (double[] w : new double[][] {{1280, 720}, WINDOWS[1], WINDOWS[0]}) {
             int namesRead = 0;
             b.frame.size(w[0], w[1]);
-            if (w[0] == 960) {
+            if (w[0] == 1280) {
                 b.open("Taxes", null);
-                check(city + " at 960: the closed Taxes panel fits the scene", b.taxesInWindow() && b.faults().isEmpty());
+                check(city + " at 1280 x 720: the closed Taxes panel fits the scene", b.taxesInWindow() && b.faults().isEmpty());
             }
             for (String tax : List.of("Profit", "Wage", "Property", "Sales")) {
                 b.open("Taxes", tax);

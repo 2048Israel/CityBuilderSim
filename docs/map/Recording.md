@@ -21,7 +21,7 @@
 
 **Uses:** [OptionalReads](OptionalReads.md) (30), [SavedTimeline](SavedTimeline.md) (29), [GameFiles](GameFiles.md) (26), [SavedHistory](SavedHistory.md) (22), [HistorySave](HistorySave.md) (13), [SavedGenerations](SavedGenerations.md) (10), [SaveWriter](SaveWriter.md) (6), [SavePaths](SavePaths.md) (5), [DataSave](DataSave.md) (5)
 
-**Used by (18):** [FollowBench](FollowBench.md), [Game](Game.md), [GameFiles](GameFiles.md), [InputLog](InputLog.md), [InputTimeline](InputTimeline.md), [MapHooksCheck](MapHooksCheck.md), [MapWaitBench](MapWaitBench.md), [MapWaitCheck](MapWaitCheck.md), [ReplayCheck](ReplayCheck.md), [ReplayCity](ReplayCity.md), [ReplayMode](ReplayMode.md), [ReplayMoveProbe](ReplayMoveProbe.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveFileCheck](SaveFileCheck.md), [SavedGenerations](SavedGenerations.md), [SavedHistory](SavedHistory.md), [SavedTimeline](SavedTimeline.md), [UiProbe](UiProbe.md)
+**Used by (19):** [FollowBench](FollowBench.md), [Game](Game.md), [GameFiles](GameFiles.md), [InputLog](InputLog.md), [InputTimeline](InputTimeline.md), [MapHooksCheck](MapHooksCheck.md), [MapWaitBench](MapWaitBench.md), [MapWaitCheck](MapWaitCheck.md), [ReplayCheck](ReplayCheck.md), [ReplayCity](ReplayCity.md), [ReplayMode](ReplayMode.md), [ReplayMoveProbe](ReplayMoveProbe.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveFileCheck](SaveFileCheck.md), [SavedGenerations](SavedGenerations.md), [SavedHistory](SavedHistory.md), [SavedTimeline](SavedTimeline.md), [UiProbe](UiProbe.md), [UserInterface](UserInterface.md)
 
 ## Sections
 

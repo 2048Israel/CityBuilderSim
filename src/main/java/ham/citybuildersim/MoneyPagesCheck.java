@@ -1469,7 +1469,7 @@ public class MoneyPagesCheck {
         month();
     }
 
-    /** A chip must still put the same card under the top inset when the city is scaled. */
+    /** A chip must still put the same card under the top inset at the least window and a wide one, the city scaled as it is drawn (below 1280 px wide; WIN1 grew the least to 1280 x 720, so neither is now). */
     static void jumpSizes() throws Exception {
         double[] old = b.frame.window();
         FinancesBench desk = b.desk();
@@ -1478,7 +1478,7 @@ public class MoneyPagesCheck {
             double[] actual = b.frame.window();
             String at = " at " + (int) size[0] + " x " + (int) size[1];
             check("fixture: window" + at, actual[0] == size[0] && actual[1] == size[1], java.util.Arrays.toString(actual));
-            double scale = size[0] == LeastWindow.WIDE ? .75 : 1;
+            double scale = Math.min(1, size[0] / 1280);
             desk.open("finances-the-position-overview");
             for (int i : new int[] {1, 2}) {
                 desk.scrollPage(0);

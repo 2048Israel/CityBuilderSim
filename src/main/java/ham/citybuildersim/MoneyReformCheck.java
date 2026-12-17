@@ -2587,10 +2587,11 @@ public class MoneyReformCheck {
             Game.resumeGame()void : ui/UserInterface
             Game.run()void : LongPlaytest ReformDials ShadowBasket
             Game.saveForClose()void : ui/UserInterface
-            Game.saveForQuit()void : HistoryInstallFailure
+            Game.saveForQuit()void : HistoryInstallFailure ui/UserInterface
             Game.saveGame(int)GameFiles.Result : LongPlaytest ReformFields ReformPayments
             Game.saveGame(int,java.lang.String)GameFiles.Result : CpiCoverageFinding HistoryInstallFailure LongPlaytest ui/KeptBench ui/UiProbe
             Game.saveInBackground(int,java.lang.String,java.util.function.Consumer)void : ui/UserInterface
+            Game.setSavePicture(Game.SavePicture)void : ui/UserInterface
             Game.simulateMonths(int)int : CpiCoverageFinding CpiReferenceFinding LongPlaytest ReformDials ReformFields ShadowBasket ui/BorrowBench ui/UserInterface
             Game.toggleNextMonth()void : LongPlaytest ReformPayments ReformTwin ui/BooksBench ui/ConstructionBench ui/FirstHourBench ui/FrameBench ui/MapWaitBench ui/MoneyBench ui/OpeningBench ui/PagePictures ui/PolicyBench ui/SteadyBench ui/UiProbe ui/UserInterface
             Game.toggleQuit()void : ui/UserInterface
