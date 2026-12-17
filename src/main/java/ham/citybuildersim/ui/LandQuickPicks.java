@@ -235,10 +235,11 @@ public final class LandQuickPicks {
                 boolean met = grown.blocks().size() >= minBlocks && grown.dryKm2() >= targetDryKm2;
                 double rate = grown.usd() / grown.effectiveDry();
                 double score = met ? rate : (1e9 / Math.max(1e-6, grown.dryKm2())) + rate;
+                double tol = Double.isFinite(bestScore) ? 1e-9 * Math.abs(bestScore) : 0;
                 if (bestBlocks == null
                         || (met && !bestMet)
-                        || (met == bestMet && score < bestScore - 1e-9)
-                        || (met == bestMet && Math.abs(score - bestScore) <= 1e-9
+                        || (met == bestMet && score < bestScore - tol)
+                        || (met == bestMet && Math.abs(score - bestScore) <= tol
                                 && grown.blocks().get(0) < bestBlocks.get(0))) {
                     bestBlocks = grown.blocks();
                     bestScore = score;
@@ -485,7 +486,8 @@ public final class LandQuickPicks {
                 double dist = Math.hypot(og.cx() - cx, og.cy() - cy);
                 double compact = Math.max(0.72, 1.0 + 0.10 * dist - 0.06 * Math.max(0, edges - 1));
                 double score = og.unitCost() * compact;
-                if (score < bestScore - 1e-9 || (Math.abs(score - bestScore) <= 1e-9 && og.sortKey() < bestTie)) {
+                double tol = Double.isFinite(bestScore) ? 1e-9 * Math.abs(bestScore) : 0;
+                if (score < bestScore - tol || (Math.abs(score - bestScore) <= tol && og.sortKey() < bestTie)) {
                     bestOffer = og;
                     bestBlock = null;
                     bestScore = score;
@@ -501,7 +503,8 @@ public final class LandQuickPicks {
                 double dist = Math.hypot(info.bx() - cx, info.by() - cy);
                 double compact = Math.max(0.72, 1.0 + 0.10 * dist - 0.08 * Math.max(0, shared - 1));
                 double score = info.unitCost() * compact;
-                if (score < bestScore - 1e-9 || (Math.abs(score - bestScore) <= 1e-9 && info.key() < bestTie)) {
+                double tol = Double.isFinite(bestScore) ? 1e-9 * Math.abs(bestScore) : 0;
+                if (score < bestScore - tol || (Math.abs(score - bestScore) <= tol && info.key() < bestTie)) {
                     bestBlock = info;
                     bestOffer = null;
                     bestScore = score;
