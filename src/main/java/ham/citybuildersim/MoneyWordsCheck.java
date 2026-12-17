@@ -965,10 +965,14 @@ public class MoneyWordsCheck {
 
         Formats fmt = Formats.INSTANCE;
         Currency own = g.getCurrency();
-        double area = plots.getFirst().getSizeSqFt() + last.getSizeSqFt();
-        double usd = plots.getFirst().getPriceUsd() + last.getPriceUsd();
-        String head = "Bought 2 plots, " + LandManager.areaWords(area) + " in all, for " + fmt.usd(usd, own)
-                + ". The last: Bought " + LandManager.areaWords(last.getSizeSqFt()) + " for "
+        LandParcel first = plots.getFirst();
+        double lastWater = last.getKm2(CityLand.FRESH) + last.getKm2(CityLand.SEA);
+        double totalWater = first.getKm2(CityLand.FRESH) + first.getKm2(CityLand.SEA) + lastWater;
+        String area = expectedReceiptArea(first.getSizeSqFt() + last.getSizeSqFt(), totalWater);
+        String lastArea = expectedReceiptArea(last.getSizeSqFt(), lastWater);
+        double usd = first.getPriceUsd() + last.getPriceUsd();
+        String head = "Bought 2 plots, " + area + " in all, for " + fmt.usd(usd, own)
+                + ". The last: Bought " + lastArea + " for "
                 + fmt.usdPrice(last.getPriceUsd(), own) + ", converting ";
         String prefix = head + fmt.amount(last.localPrice(rate), own)
                 + " of cash at " + own.write(fmt.rate(rate)) + " to the dollar.";
@@ -980,6 +984,13 @@ public class MoneyWordsCheck {
                 + " of cash at " + own.write(fmt.rate(rate * scale)) + " to the dollar." + receipt.substring(prefix.length());
         check("fixture: the reform changes the written receipt", !reformed.equals(receipt));
         return reformed;
+    }
+
+    private static String expectedReceiptArea(double drySqFt, double waterKm2) {
+        String dry = drySqFt > 0 ? LandManager.areaWords(drySqFt) + " of dry ground" : "";
+        if (waterKm2 <= 0) return dry;
+        String water = LandManager.areaWords(LandManager.sqFt(waterKm2)) + " of water";
+        return dry.isEmpty() ? water : dry + " and " + water;
     }
 
     static boolean demolitionMatches(Game game, DemolitionLog.Entry before, double proceeds) {

@@ -4308,7 +4308,7 @@ public class LandCheck {
         report("buyLandParcels skips missing IDs and buys the remaining 3 live plots",
                 boughtRest == 3, "bought=" + boughtRest);
 
-        // (h) Finding 3: single dry offer uses paid/usdPaid (exact cents, not rounded totals)
+        // (h) Finding 3: single dry offer keeps the cents in both currencies
         Game oneDryCity = dollarCity("landcheck-lnd1a-onedry");
         oneDryCity.setCashForTest(50_000_000);
         double rateOne = oneDryCity.getForeignAccounts().getRate();
@@ -4320,24 +4320,26 @@ public class LandCheck {
         LandParcel pOneWater = new LandParcel(702, 0, 1, 0, 0, 0, 0, 0,
                 new double[] { 0.1008, 0, 0, 0.1008, 0 }, new int[CityLand.KINDS], new double[CityLand.KINDS], 1.5, 1);
         oneDryCity.getLandManager().getMarket().putOffers(java.util.List.of(pOneDry, pOneWater));
-        String wantOneLocal = Formats.INSTANCE.paid(oneLocal, 1, oneDryCity.getCurrency());
-        String wantOneUsd = Formats.INSTANCE.usdPrice(oneDryCity.getMoneyReform().shownUsd(oneUsd), oneDryCity.getCurrency());
-        String roundedLocal = Formats.INSTANCE.sum(oneLocal, oneDryCity.getCurrency());
-        String roundedUsd = Formats.INSTANCE.usd(oneDryCity.getMoneyReform().shownUsd(oneUsd), oneDryCity.getCurrency());
-        assertTrue("fixture: single dry offer exact price differs from rounded total in both moneys",
+        Currency own = oneDryCity.getCurrency();
+        double shownUsd = oneDryCity.getMoneyReform().shownUsd(oneUsd);
+        String wantOneLocal = Formats.INSTANCE.paid(oneLocal, 1, own);
+        String wantOneUsd = Formats.INSTANCE.usdPrice(shownUsd, own);
+        String roundedLocal = Formats.INSTANCE.paid(Math.round(oneLocal * 1000) / 1000.0, 1, own);
+        String roundedUsd = Formats.INSTANCE.usdPrice(Math.round(shownUsd * 1000) / 1000.0, own);
+        assertTrue("fixture: single dry offer keeps cents that whole-dollar rounding drops in both moneys",
                 !wantOneLocal.equals(roundedLocal) && !wantOneUsd.equals(roundedUsd));
         Object oneDryScreen = landScreen(oneDryCity);
         Object oneNextConv = screenNext(oneDryScreen, 5);
         String oneConvTotal = (String) component(oneNextConv, "total");
         String oneConvOther = (String) component(oneNextConv, "other");
-        report("single dry offer (converting) shows exact unit price and exact listed USD, not rounded totals",
+        report("single dry offer (converting) shows the exact local unit price and listed USD price",
                 wantOneLocal.equals(oneConvTotal) && (wantOneUsd + " listed").equals(oneConvOther),
                 "total=\"" + oneConvTotal + "\" (want \"" + wantOneLocal + "\"), other=\"" + oneConvOther + "\" (want \"" + wantOneUsd + " listed\")");
         oneDryCity.setLandPaidFromVault(true);
         Object oneNextVault = screenNext(oneDryScreen, 5);
         String oneVaultTotal = (String) component(oneNextVault, "total");
         String oneVaultOther = (String) component(oneNextVault, "other");
-        report("single dry offer (vault) shows exact USD price and exact local price, not rounded totals",
+        report("single dry offer (vault) shows the exact USD and local prices",
                 wantOneUsd.equals(oneVaultTotal) && (wantOneLocal + " at today's rate").equals(oneVaultOther),
                 "total=\"" + oneVaultTotal + "\" (want \"" + wantOneUsd + "\"), other=\"" + oneVaultOther + "\" (want \"" + wantOneLocal + " at today's rate\")");
 

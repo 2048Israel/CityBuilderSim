@@ -1,4 +1,4 @@
-# LandCheck.java - 4,378 lines · 71 methods · 5 constants · harnesses
+# LandCheck.java - 4,380 lines · 71 methods · 5 constants · harnesses
 
 `ham/citybuildersim/LandCheck.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
@@ -133,7 +133,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 82 | 4297 | **type** `public class LandCheck` | Verifies the land ledger: what the city owns, what it can allocate, what it charges, and that the three numbers never drift apart. |
+| 82 | 4299 | **type** `public class LandCheck` | Verifies the land ledger: what the city owns, what it can allocate, what it charges, and that the three numbers never drift apart. |
 | 86 | 7 | `static void check(String label, double actual, double expected)` |  |
 | 94 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 99 | 4 | `static void report(String label, boolean ok, String detail)` |  |
@@ -315,7 +315,7 @@
 |---:|---:|---|---|
 | 3886 | 35 | `static void theCentresStamp()` |  |
 
-### 32. WATER IN RECEIPTS AND BEST N STOPS AT DRY GROUND (LND1-A) (lines 3922-4378)
+### 32. WATER IN RECEIPTS AND BEST N STOPS AT DRY GROUND (LND1-A) (lines 3922-4380)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -324,6 +324,6 @@
 | 3975 | 8 | `static Object screenNext(Object screen, int askCount) throws ReflectiveOperationException` |  |
 | 3984 | 9 | `static String screenBestEmptyLine(Object screen)` |  |
 | 3995 | 3 | `static boolean saysZeroArea(String s)` | True when `s` writes a standalone "0 m²" (never matching "900 m²" or "1,800 m²"). |
-| 3999 | 372 | `static void waterReceiptsAndBestDry() throws Exception` |  |
-| 4372 | 5 | `static<T> T quietly(java.util.function.Supplier<T> work, boolean quiet)` |  |
+| 3999 | 374 | `static void waterReceiptsAndBestDry() throws Exception` |  |
+| 4374 | 5 | `static<T> T quietly(java.util.function.Supplier<T> work, boolean quiet)` |  |
 

@@ -96,7 +96,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [CityBasket](map/CityBasket.md) | **none** |
 | [CityBuilderSim](map/CityBuilderSim.md) | **none** |
 | [CityCalendar](map/CityCalendar.md) | AlertsCheck, ArrivalMixCheck, AuctionCheck, BasketYearCheck, BuildAdviceCheck, CalendarCheck, CausesOfDeathCheck, ChartCheck, DebtExchangeCheck, DemoCapCheck, DenominationCheck, DialysisCheck, DrawnEdgeCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FB13Check, FinancesPanelCheck, FirstHourCheck, ForeignDebtCheck, FrameCheck, FundCheck, GovernmentPlayerCheck, HomePowerCheck, HydroCheck, HydrogenSteelCheck, KeptCheck, LandNationsCheck, LongPlaytest, MedicineCheck, MonetaryCheck, MoneyPagesCheck, MoneyReformCheck, OilViewCheck, PanelPagesCheck, PolicyOpenCheck, PowerPlanCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, RankingsCheck, ReadPathCheck, RecipeCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, SaveCompatibilityCheck, SaveFileCheck, SulphideLeachCheck, WorldMoneysCheck, YearBookCheck |
-| [CityLand](map/CityLand.md) | AutoBuildCheck, BridgeCheck, BridgeMapCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, EarthFoundingCheck, EarthTerrainCheck, ForeignCrewsCheck, ForestryCheck, FundCheck, FundingPageCheck, GatewayCheck, GoldMiningCheck, GridCheck, GroundSkipCheck, HydroCheck, IslandNetCheck, IslandRailCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MapWaitCheck, MaterialsCheck, MiningCheck, NewGameCheck, OilCheck, PanelPagesCheck, PortCheck, PowerPlantsCheck, QuarryingCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WorksFinanceCheck, WorldCheck |
+| [CityLand](map/CityLand.md) | AutoBuildCheck, BridgeCheck, BridgeMapCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, EarthFoundingCheck, EarthTerrainCheck, ForeignCrewsCheck, ForestryCheck, FundCheck, FundingPageCheck, GatewayCheck, GoldMiningCheck, GridCheck, GroundSkipCheck, HydroCheck, IslandNetCheck, IslandRailCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MapWaitCheck, MaterialsCheck, MiningCheck, MoneyWordsCheck, NewGameCheck, OilCheck, PanelPagesCheck, PortCheck, PowerPlantsCheck, QuarryingCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WorksFinanceCheck, WorldCheck |
 | [CityMap](map/CityMap.md) | BridgeCheck, BridgeMapCheck, CrossingCheck, EarthTerrainCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, RailDrawCheck, ReadPathCheck, ReplayCheck, SaveCompatibilityCheck, SaveFileCheck, SlopeCheck, TruckRouteCheck |
 | [CityMeasures](map/CityMeasures.md) | RankingsCheck |
 | [CityNeeds](map/CityNeeds.md) | AlertsCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, ChildcareCheck, EssentialWorksCheck, FinancesPanelCheck, FirstHourCheck, FoundingSchoolsCheck, HouseholdFlowCheck, HungerCheck, KeptCheck, LandCheck, LongPlaytest, MapHooksCheck, MoneyPagesCheck, NeedsBarCheck, NewUnitCheck, PanelPagesCheck, PlaytestFixCheck, PolicyPagesCheck, PolicyPreviewCheck, ReadPathCheck, RoadCheck, StepsCheck, TownGridCheck, WaterCheck, ZoningViewCheck |
@@ -29780,11 +29780,11 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L4297 settleFunding drops bought plots: fundingIds shrinks 5->3 and offers say \"Buy 3 plots\"
   - L4303 landCovered skips missing IDs and covers the next live plot
   - L4308 buyLandParcels skips missing IDs and buys the remaining 3 live plots
-  - L4327 fixture: single dry offer exact price differs from rounded total in both moneys
-  - L4333 single dry offer (converting) shows exact unit price and exact listed USD, not rounded totals
-  - L4340 single dry offer (vault) shows exact USD price and exact local price, not rounded totals
-  - L4352 overdrawn all-water shelf: empty ids have zero gap, need no funding, and next().funding is false
-  - L4365 offerInfo() separates sentences at \"waits. Pick\" and describes ranking by price per dry km\u00b2
+  - L4329 fixture: single dry offer keeps cents that whole-dollar rounding drops in both moneys
+  - L4335 single dry offer (converting) shows the exact local unit price and listed USD price
+  - L4342 single dry offer (vault) shows the exact USD and local prices
+  - L4354 overdrawn all-water shelf: empty ids have zero gap, need no funding, and next().funding is false
+  - L4367 offerInfo() separates sentences at \"waits. Pick\" and describes ranking by price per dry km\u00b2
 
 ## LandClassCheck.java - 159 labelled assertions
 
@@ -35023,31 +35023,31 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L945 the retained demolition payment reloads in the new unit
   - L957 fixture: the land office lists two plots
   - L963 fixture: both plots were bought by converting cash
-  - L977 the purchase receipt gives the original US dollar total, local price and exchange rate
-  - L981 fixture: the reform changes the written receipt
-- **L1013 7. a treasury-short fitting on Investors through currency reform and reload**
-  - L1039 fixture: a Bakery stands on the scratch city's ground
-  - L1050 fixture: the known drive has a price and the treasury has some of the cash it needs
-  - L1058 fixture: the city's fitting quote and the private verdict round to different prices
-  - L1073 before reform the Fit pill shows
-  - L1076 pressing Fit refused the order without taking cash or adding a fitting
-  - L1080 before reform the pill and its treasury refusal both show the old unit
-  - L1084 fixture: the
-  - L1090 fixture: the old and new pill and refusal strings differ
-  - L1093 fixture: the
-  - L1095 the
-  - L1097 fixture: the
-  - L1105 after
-  - L1106 after
-  - L1109 after reform the sector page has neither old-unit Fit string
-  - L1122 the
-  - L1133 after
-  - L1134 the refusal is absent on reload
-  - L1140 pressing Fit after
-  - L1141 the reloaded refusal leaves cash and fittings intact
-  - L1147 the reloaded quote retains its full precision
-  - L1151 the funded
-  - L1156 after the funded press the refusal clears and no Fit pill offers a second booking
+  - L981 the purchase receipt gives the original US dollar total, local price and exchange rate
+  - L985 fixture: the reform changes the written receipt
+- **L1024 7. a treasury-short fitting on Investors through currency reform and reload**
+  - L1050 fixture: a Bakery stands on the scratch city's ground
+  - L1061 fixture: the known drive has a price and the treasury has some of the cash it needs
+  - L1069 fixture: the city's fitting quote and the private verdict round to different prices
+  - L1084 before reform the Fit pill shows
+  - L1087 pressing Fit refused the order without taking cash or adding a fitting
+  - L1091 before reform the pill and its treasury refusal both show the old unit
+  - L1095 fixture: the
+  - L1101 fixture: the old and new pill and refusal strings differ
+  - L1104 fixture: the
+  - L1106 the
+  - L1108 fixture: the
+  - L1116 after
+  - L1117 after
+  - L1120 after reform the sector page has neither old-unit Fit string
+  - L1133 the
+  - L1144 after
+  - L1145 the refusal is absent on reload
+  - L1151 pressing Fit after
+  - L1152 the reloaded refusal leaves cash and fittings intact
+  - L1158 the reloaded quote retains its full precision
+  - L1162 the funded
+  - L1167 after the funded press the refusal clears and no Fit pill offers a second booking
 
 ## MonthPostsCheck.java - 0 labelled assertions
 
