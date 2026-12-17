@@ -1118,7 +1118,7 @@ final class GovernmentScreen {
         String transfer = view.transferName();
         Door transferDoor = transfer == null ? null : doorOf(transfer);
         boolean raise = transferDoor != null && view.transferRaiseMonthly() > 0;
-        card.getChildren().add(wealthAdvice("Increase transfers", narrow, transfer == null ? "Raise a transfer" : "Raise " + transfer + " by 5 points",
+        card.getChildren().add(wealthAdvice("transfer", narrow, transfer == null ? "Increase transfers" : "Raise " + transfer + " by 5 points",
                 m(view.transferRaiseMonthly()) + " per month", raise ? "Set the transfer" : null,
                 raise ? transferDoor.go() : null, transfer == null ? "No eligible recipients for an increase."
                         : transfer + " pays " + m(view.transferMonthly()) + " per month. Estimate for a five percentage point increase."));
@@ -2067,9 +2067,9 @@ final class GovernmentScreen {
         return column(noteLine("Monthly and cumulative", insuranceInfo(), STATEMENT - 22),
                 statementLine("New rental mortgages", String.valueOf(credit.getMortgagesWrittenThisMonth())),
                 statementLine("Premiums taken", moneyFull(na.getMortgagePremiums())),
-                statementLine("Homebuyer mortgages", moneyFull(na.getHomePremiums())),
+                statementLine("Of which homeowner premiums", moneyFull(na.getHomePremiums())),
                 statementLine("Claims paid the bank", moneyFull(na.getMortgageClaims())),
-                statementLine("Owner loans", moneyFull(na.getHomeClaims())),
+                statementLine("Of which homeowner claims", moneyFull(na.getHomeClaims())),
                 statementLine("Landlords' premiums since founding", moneyFull(credit.getPremiumsTotal())),
                 statementLine("Landlords' claims since founding", moneyFull(credit.getInsuredWrittenOffTotal())),
                 statementLine(net >= 0 ? "Rental surplus" : "Rental deficit",

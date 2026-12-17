@@ -62,7 +62,7 @@ final class VaultTable {
 
     private Game game() { return ui.game; }
 
-    static final String EIGHT_INFO = "USD, EUR, JPY, GBP, CNY, CAD, AUD and CHF earn their policy rates. Exchange rates change US$ values without cash flow. Gold earns no interest. Only direct purchases or custom allocations add gold. US statutory prices per troy ounce · US$20.67 through 1933, US$35 from 1934 to 1971. Market prices apply thereafter.";
+    static final String EIGHT_INFO = "USD, EUR, JPY, GBP, CNY, CAD, AUD and CHF earn their policy rates. Exchange rates change US$ values without cash flow. Gold earns no interest. Direct purchases, custom allocations and gold standard inflows add gold. US statutory prices per troy ounce · US$20.67 through 1933, US$35 from 1934 to 1971. Market prices apply thereafter.";
 
     static final String YEARS_INFO = "Each index starts at 100. A rise means the currency strengthened against the US dollar. Policy rates are annual.";
 

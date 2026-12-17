@@ -1484,7 +1484,7 @@ final class TradeScreen {
     static final double PARITY_SCALE = ForeignAccounts.PARITY_FAR * 1.5;
 
     /** The gauges' (i)s: what each one measures (the cover sentence, the spec's C1; the others the landing's notes). */
-    static final String COVER_INFO = String.format("Months of imports covered by reserves. Full protection at %.0f months, crisis pricing below %.0f.",
+    static final String COVER_INFO = String.format("Months of imports covered by reserves. Maximum protection at %.0f months, crisis pricing below %.0f.",
             ForeignAccounts.COMFORTABLE_COVER, ForeignAccounts.THIN_COVER);
     /** ...the backing gauge's: the vault against the money that can leave, and where a run becomes likely. */
     static final String BACKING_INFO = String.format("Reserves against withdrawable foreign deposits. Run risk below %.0f%%.",
@@ -1794,10 +1794,10 @@ final class TradeScreen {
                 seg(savers.totalAbroadValue(), Palette.PEOPLE, "the households' paper abroad\n" + dFull(savers.totalAbroadValue())),
                 seg(fx.getReserves(), Palette.MONEY, "the vault\n" + dFull(fx.getReserves())));
         List<Segment> under = List.of(
-                seg(shares, Palette.BUSINESS_LIGHT, "Foreign equity holdings\n" + dFull(shares)),
+                seg(shares, Palette.BUSINESS_LIGHT, "Local shares held abroad\n" + dFull(shares)),
                 seg(bonds, Palette.BUSINESS_DARK, "the businesses' bonds the world holds, at face\n" + dFull(bonds)),
                 seg(parked, sand, "foreign money parked in the bank\n" + dFull(parked)),
-                seg(owed, Palette.MONEY_DARK, "City dollar bonds\n" + dFull(owed)),
+                seg(owed, Palette.MONEY_DARK, "City debt in US$\n" + dFull(owed)),
                 seg(wholesale, Palette.RAMP_REST, "Local wholesale bank debt\n" + dFull(wholesale)));
         double scale = Math.max(abroad, here);
         VBox c = card(cardHead(Icons.TRADE, Palette.MONEY, "FOREIGN ASSETS AND LIABILITIES",
@@ -1819,7 +1819,7 @@ final class TradeScreen {
             keyIf(lines, bonds, Palette.BUSINESS_DARK, "Corporate bonds", d(bonds));
             keyIf(lines, wholesale, Palette.RAMP_REST, "bank wholesale debt", d(wholesale));
             keyIf(lines, parked, sand, "Foreign deposits", d(parked));
-            keyIf(lines, owed, Palette.MONEY_DARK, "City dollar bonds", d(owed) + " · " + usd(mr().shownUsd(fx.getForeignDebtUsd())));
+            keyIf(lines, owed, Palette.MONEY_DARK, "City debt in US$", d(owed) + " · " + usd(mr().shownUsd(fx.getForeignDebtUsd())));
             c.getChildren().add(lines);
             return c;
         }
@@ -1833,7 +1833,7 @@ final class TradeScreen {
                 keyLine(Palette.BUSINESS_DARK, "Corporate bonds", d(bonds)),
                 keyLine(Palette.RAMP_REST, "bank wholesale debt", d(wholesale)),
                 keyLine(sand, "Foreign deposits", d(parked)),
-                keyLine(Palette.MONEY_DARK, "City dollar bonds", d(owed) + " · " + usd(mr().shownUsd(fx.getForeignDebtUsd()))));
+                keyLine(Palette.MONEY_DARK, "City debt in US$", d(owed) + " · " + usd(mr().shownUsd(fx.getForeignDebtUsd()))));
         key.add(left, 0, 0);
         key.add(right, 1, 0);
         c.getChildren().add(key);
@@ -1935,7 +1935,7 @@ final class TradeScreen {
                     money(sectorsAbroad.totalLocalValue()) + " (" + usd(mr().shownUsd(sectorsAbroad.totalUsd())) + ")", Palette.TEXT_HEAD));
             column.getChildren().add(statementLine("Households' foreign securities",
                     money(savers.totalAbroadValue()) + " (" + usd(mr().shownUsd(savers.totalAbroadUsd())) + ")", Palette.TEXT_HEAD));
-            column.getChildren().add(statementLine("Foreign equity holdings",
+            column.getChildren().add(statementLine("Local shares held abroad",
                     "−" + money(sharesAbroad), Palette.TEXT_HEAD));
             column.getChildren().add(statementNote(
                     "Savings move abroad when yields beat local deposits and return when the bank pays more."));
@@ -3378,8 +3378,8 @@ final class TradeScreen {
     String interventionSentence() {
         ForeignAccounts fx = ui.game.getForeignAccounts();
         List<String> did = new ArrayList<>();
-        if (fx.getBoughtThisMonth() > 0) did.add("Treasury US$ purchases " + d(fx.getBoughtThisMonth()));
-        if (fx.getSoldThisMonth() > 0) did.add("Treasury US$ sales " + d(fx.getSoldThisMonth()));
+        if (fx.getBoughtThisMonth() > 0) did.add("Treasury reserve purchases " + d(fx.getBoughtThisMonth()));
+        if (fx.getSoldThisMonth() > 0) did.add("Treasury reserve sales " + d(fx.getSoldThisMonth()));
         if (fx.getDefenceUsd() >= .005) did.add("Central bank sales " + usd(mr().shownUsd(fx.getDefenceUsd())) + " to support " + sym());
         double felt = Math.expm1(fx.getInterventionFelt());
         boolean still = Math.abs(felt) >= .0005;
@@ -3443,7 +3443,7 @@ final class TradeScreen {
                         + String.format("%.0f", ForeignAccounts.INTERVENTION_HALF_LIFE) + " months";
             }
             return fx.isHeld()
-                    ? "Held at gold point " + Money.write(fxRate(mr().shownLocalPerUsd(fx.getRate()))) + " · Floating rate " + Money.write(fxRate(mr().shownLocalPerUsd(fx.getShadowRate()))) + " · Gold is sold first."
+                    ? "Held at gold point " + Money.write(fxRate(mr().shownLocalPerUsd(fx.getRate()))) + " · Floating rate " + Money.write(fxRate(mr().shownLocalPerUsd(fx.getShadowRate()))) + " · Gold sold first at the weak limit, bought at the strong limit."
                     : "Within gold points " + Money.write(fxRate(mr().shownLocalPerUsd(fx.goldStrongEdge()))) + " to "
                       + Money.write(fxRate(mr().shownLocalPerUsd(fx.goldWeakEdge()))) + " · No adjustment";
         }
@@ -3494,7 +3494,7 @@ final class TradeScreen {
     static final String BALANCE_INFO = String.format("Current and financial accounts over 12 months, excluding interventions. Deficits weaken the currency and surpluses strengthen it. Effect %.0f%% of balance/GDP · Limit ±%.0f%% · Half in month one", ForeignAccounts.BALANCE_WEIGHT * 100, ForeignAccounts.BALANCE_CAP * 100);
     static final String COVER_FORCE_INFO = String.format("Discount %.0f%% at zero reserves, falling to zero at %.0f months of import cover.",
             ForeignAccounts.RISK_PREMIUM * 100, ForeignAccounts.THIN_COVER);
-    static final String INTERVENTION_INFO = String.format("US$ purchases weaken the currency. Treasury and central bank sales strengthen it. Monthly effect %.0f%% per 1%% of annual GDP up to %.0f%% of GDP, then less per dollar. Half-life %.0f months. Pegs and bands can offset the effect.",
+    static final String INTERVENTION_INFO = String.format("Reserve purchases weaken the currency. Treasury and central bank sales strengthen it. Monthly effect %.0f%% per 1%% of annual GDP up to %.0f%% of GDP, then less per dollar. Half-life %.0f months. Pegs and bands can offset the effect.",
             ForeignAccounts.INTERVENTION_IMPACT, ForeignAccounts.INTERVENTION_LINEAR * 100,
             ForeignAccounts.INTERVENTION_HALF_LIFE);
     static final String WORLD_FORCE_INFO = String.format("US$ cycle · One for one\nFlight to safety · A few months every eight years on average. A small open economy's currency weakens by %.0f%%. Reserves offset up to %.0f points at %.0f months of cover. A surplus offsets %.0f points. With six months of cover and a surplus the currency can strengthen. Short-term foreign capital and external debt add %.0f points per fifth of annual GDP.\nExport prices · %.0f%% of the annual change, one third in each of the first %d months. Trade limits all three effects.",
@@ -3824,7 +3824,7 @@ final class TradeScreen {
         // UX12: in the panel a line that is nothing is left out.
         boolean narrow = ui.narrowNow();
         if (!narrow || gross > 0) c.getChildren().add(Kept.scope("row:vault", () -> cardLine("in the vault", usd(mr().shownUsd(fx.getReservesUsd())) + " · " + d(gross), null)));
-        if (!narrow || debt > 0) c.getChildren().add(Kept.scope("row:paper", () -> cardLine("Foreign securities debt", d(debt) + (debt > 0 ? " · " + usd(mr().shownUsd(fx.getForeignDebtUsd())) : ""), null)));
+        if (!narrow || debt > 0) c.getChildren().add(Kept.scope("row:paper", () -> cardLine("City debt in US$", d(debt) + (debt > 0 ? " · " + usd(mr().shownUsd(fx.getForeignDebtUsd())) : ""), null)));
         if (!narrow || parked > 0) c.getChildren().add(Kept.scope("row:parked", () -> cardLine("Withdrawable foreign deposits", d(parked), null)));
         if (!narrow || wholesale > 0) c.getChildren().add(Kept.scope("row:wholesale", () -> cardLine("Local wholesale bank debt", d(wholesale), null)));
         if (!narrow || own != 0) c.getChildren().add(Kept.scope("row:own", () -> cardLine("Net reserves", d(own) + (own > 0 ? " · " + usd(mr().shownUsd(fx.toUsd(own))) : ""),
@@ -3838,7 +3838,7 @@ final class TradeScreen {
         }
         // UX22: what the vault is in, in a line of its own (VaultTable has each money where it holds more than the dollar).
         if (gross > 0) c.getChildren().add(Kept.scope("in", () -> muted(vault.applies()
-                ? "Multiple reserve assets"
+                ? "Other reserve assets available"
                 : "Reserves " + d(gross) + " · US dollars only")));
         double elsewhere = ui.game.getHeldAbroadPrivately();
         if (elsewhere > 0) {
@@ -3863,7 +3863,7 @@ final class TradeScreen {
         if (!(scale > 0)) return Kept.column(0);
         String sand = Palette.CATEGORIES[4];
         List<Segment> parts = new ArrayList<>();
-        if (debt > 0) parts.add(seg(debt, Palette.MONEY_DARK, "Foreign securities debt\n" + dFull(debt)));
+        if (debt > 0) parts.add(seg(debt, Palette.MONEY_DARK, "City debt in US$\n" + dFull(debt)));
         if (parked > 0) parts.add(seg(parked, sand, "parked here and free to leave\n" + dFull(parked)));
         if (wholesale > 0) parts.add(seg(wholesale, Palette.RAMP_REST, "bank term wholesale debt\n" + dFull(wholesale)));
         if (own > 0) parts.add(seg(own, Palette.MONEY, "the city's own\n" + dFull(own)));

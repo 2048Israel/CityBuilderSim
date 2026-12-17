@@ -420,7 +420,7 @@ final class PeopleScreen {
                 out.add(new Alarm("idle", idle, Icons.BRIEFCASE, tone, String.format("%.1f%%", jobless * 100),
                         "Unemployment · " + people(pm.getUnemployed()) + " idle", idleWhy(unfilled), "schools"));
             } else {
-                out.add(new Alarm("idle", idle, Icons.BRIEFCASE, tone, people(unfilled), "Vacancies · No available workers",
+                out.add(new Alarm("idle", idle, Icons.BRIEFCASE, tone, people(unfilled), "Vacancies · Tight labour market",
                         idleWhy(unfilled), "schools"));
             }
         }
@@ -2208,7 +2208,7 @@ final class PeopleScreen {
         double scale;
         if (!h.isShort()) {
             parts.add(new Segment(h.needed(), Palette.PEOPLE, false, null, null,
-                    people(h.needed()) + " households seeking housing", null));
+                    people(h.needed()) + " homes needed", null));
             parts.add(new Segment(h.spare(), Palette.PEOPLE_LIGHT, false, null, null,
                     people(h.spare()) + " homes spare", null));
             scale = h.built() + h.onSite();
@@ -2231,7 +2231,7 @@ final class PeopleScreen {
                 LandScreen.ghostSwatch(Palette.BUILDING, "on site"));
         key.setAlignment(Pos.CENTER_LEFT);
 
-        Label figures = words(people(h.needed()) + " households seeking housing · " + people(h.built()) + " homes · "
+        Label figures = words(people(h.needed()) + " homes needed · " + people(h.built()) + " homes · "
                 + people(h.onSite()) + " on site", Palette.SIZE_LABEL, Palette.TEXT_LABEL);
         HBox line = infoLine(h.line(), h.whole(), false, Palette.SIZE_LABEL, Palette.TEXT_BODY, 360);
         // Kept: the two chips come and go, each in a scope of its own.

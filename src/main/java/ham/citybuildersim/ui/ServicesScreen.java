@@ -1294,7 +1294,7 @@ final class ServicesScreen {
             }
             case SENIOR: {
                 buys = String.format("%+.1f%%", (Migration.seniorCarePull(cover) - 1) * 100);
-                buysWords = " housing demand";
+                buysWords = " migration · housing effect";
                 range = String.format("%+.0f%% → %+.0f%% if everyone",
                         (Migration.seniorCarePull(0) - 1) * 100, (Migration.seniorCarePull(1) - 1) * 100);
                 icon = Icons.CANE;
@@ -2132,7 +2132,7 @@ final class ServicesScreen {
             beside.add(new Companion("A place's fee", fee, "a month"));
         } else {
             beside.add(new Companion("Senior deaths", times(Healthcare.mortalityFactor(AgeBand.SENIOR, 0, .5, c)), met.enough() ? Palette.TEXT_HEAD : w.tone(), ""));
-            beside.add(new Companion("Homes' draw", String.format("%+.1f%%", (Migration.seniorCarePull(c) - 1) * 100), ""));
+            beside.add(new Companion("Migration · Housing effect", String.format("%+.1f%%", (Migration.seniorCarePull(c) - 1) * 100), ""));
         }
         page.getChildren().add(Kept.scope("head", () -> healthHead(w.icon(), care.getLabel(), w.ring(), w.tone(), CityNeeds.SERVED, says, beside)));
         page.getChildren().add(Kept.scope("buys", () -> healthGroup(w.icon(), "What " + care.getLabel().toLowerCase() + " buys",
@@ -2172,7 +2172,7 @@ final class ServicesScreen {
                     false, ServicesScreen::times, ELDER_DEATHS_INFO));
             scales.getChildren().add(effectPanel("Senior illness", true, 1 + Sickness.EXTRA_SICKNESS * (1 - c),
                     1 + Sickness.EXTRA_SICKNESS, 1, false, ServicesScreen::times, SENIORS_ILL_INFO));
-            scales.getChildren().add(effectPanel("Housing demand", false, Migration.seniorCarePull(c),
+            scales.getChildren().add(effectPanel("Migration · Housing effect", false, Migration.seniorCarePull(c),
                     Migration.seniorCarePull(0), Migration.seniorCarePull(1), false,
                     v -> String.format("%+.1f%%", (v - 1) * 100), PULL_INFO));
         }
@@ -3946,7 +3946,7 @@ final class ServicesScreen {
     }
 
     /** The causes' (i). */
-    static final String CAUSES_INFO = "Each adult counts under the strongest risk factor. Police deter crime. Housing and employment reduce the underlying risks.";
+    static final String CAUSES_INFO = "Each adult counts under the strongest risk factor. Too few police also counts all adults at liberty. Housing and employment reduce risk.";
 
     /** What is stolen, and the injured (the old "what it did" note). */
     static final String STOLEN_INFO = "What is stolen goes to the offenders' households. The killings are next"
