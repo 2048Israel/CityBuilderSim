@@ -1,4 +1,4 @@
-# BuildScreen.java - 6,813 lines · 306 methods · 27 constants · interface
+# BuildScreen.java - 6,814 lines · 306 methods · 27 constants · interface
 
 `ham/citybuildersim/ui/BuildScreen.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
@@ -48,10 +48,10 @@
 | 3355 | A CITY CATEGORY, OPENED ON ITS NEEDS (0.7.24) |
 | 3886 | A CATEGORY'S PAGE (UX7, 2026-12-01; UX1's P4 A, its mockups 9 and 10) |
 | 4112 | · THE CARD AT THE FOOT (UX7) |
-| 4510 | · HOW IT IS ORDERED (UX7) |
-| 4720 | THE STAT CARD |
-| 5339 | · the last purchases (0.7.20) |
-| 6072 | ONE FUNDING PAGE FOR THE RUN (0.7.40) |
+| 4511 | · HOW IT IS ORDERED (UX7) |
+| 4721 | THE STAT CARD |
+| 5340 | · the last purchases (0.7.20) |
+| 6073 | ONE FUNDING PAGE FOR THE RUN (0.7.40) |
 
 ## Constants
 
@@ -79,11 +79,11 @@
 | 3100 | `BuildScreen.ASKS_INFO` | `"Bills can use the proceeds.Each month the city reviews the order and may off...` |  |
 | 3377 | `BuildScreen.NEED_CARD` | `300` | A card's width: its bars' in the card's details, and the stopped pages' blocks. |
 | 4115 | `BuildScreen.MORE_MOST` | `190` | What the foot's card says between its figures and its buttons before it scrolls. |
-| 4624 | `BuildScreen.COUNT_MOST` | `1_000_000_000L` | The most a count may be: a billion of a kind, past anything a city has ground for, so a page's counts add up. |
-| 5349 | `BuildScreen.RECEIPTS` | `5` | How many purchases the receipt keeps. |
-| 5674 | `BuildScreen.PAYBACK_LINE` | `2 * NEED_CARD` | The pay-back line's width on the no-deposit page (0.7.101): two of Build's need cards, about as wide as the WHY section's hand-wrapped lines above it. |
-| 6467 | `BuildScreen.OVERDRAFT_INFO` | `"The central bank's advance: the order is paid past the cash, and the treasur...` | The overdraft card's (i) on the funding page (UX16). |
-| 6471 | `BuildScreen.FUND_CAP_INFO` | `"The previews above are the auction for the cash this run is short of, at the...` | The cap block's (i) on the funding page (CD2, D30). |
+| 4625 | `BuildScreen.COUNT_MOST` | `1_000_000_000L` | The most a count may be: a billion of a kind, past anything a city has ground for, so a page's counts add up. |
+| 5350 | `BuildScreen.RECEIPTS` | `5` | How many purchases the receipt keeps. |
+| 5675 | `BuildScreen.PAYBACK_LINE` | `2 * NEED_CARD` | The pay-back line's width on the no-deposit page (0.7.101): two of Build's need cards, about as wide as the WHY section's hand-wrapped lines above it. |
+| 6468 | `BuildScreen.OVERDRAFT_INFO` | `"The central bank's advance: the order is paid past the cash, and the treasur...` | The overdraft card's (i) on the funding page (UX16). |
+| 6472 | `BuildScreen.FUND_CAP_INFO` | `"The previews above are the auction for the cash this run is short of, at the...` | The cap block's (i) on the funding page (CD2, D30). |
 
 ## Fields (state)
 
@@ -121,15 +121,15 @@
 | 3912 | `private Runnable chosenReprice, chosenCount` | How the foot's card reprices in place, and whose it is; null with no card. |
 | 3913 | `private String chosenName` |  |
 | 4119 | `private double most` |  |
-| 4635 | `private boolean orderMarket` | Whether the order bar is a market page's, which has no measure to draw. |
-| 5359 | `final java.util.ArrayDeque<Receipt> receipts` | The last RECEIPTS purchases, newest first. |
-| 5362 | `private javafx.stage.Popup receiptPopup` | The receipt's popover while it is open, or null. |
+| 4636 | `private boolean orderMarket` | Whether the order bar is a market page's, which has no measure to draw. |
+| 5360 | `final java.util.ArrayDeque<Receipt> receipts` | The last RECEIPTS purchases, newest first. |
+| 5363 | `private javafx.stage.Popup receiptPopup` | The receipt's popover while it is open, or null. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 44 | 6770 | **type** `public final class BuildScreen` | The build tab: the Overview it opens on and the fourteen categories' pages (A CATEGORY'S PAGE, UX7: a tile a building, BuildPanel's, and the card of the one picked at the foot - its figures, how it is ordered and what... |
+| 44 | 6771 | **type** `public final class BuildScreen` | The build tab: the Overview it opens on and the fourteen categories' pages (A CATEGORY'S PAGE, UX7: a tile a building, BuildPanel's, and the card of the one picked at the foot - its figures, how it is ordered and what... |
 | 53 | 1 | `private MoneyReform mr()` | The moneys' units (CUR1): the model keeps every foreign figure in its money's founding unit and a screen shows and reads them through this. |
 | 55 | 9 | `BuildScreen(UserInterface ui)` |  |
 | 87 | 6 | `void startFunding()` | A funding page started afresh (UX16): the builder's cap, today's two terms and no dropdown unfolded - what a new press opens it at, and a new city. |
@@ -422,7 +422,7 @@
 | 4097 | 4 | `private String limitsWords()` | The yard, the import price and the builders in words: the idle foot's limits, for the card's price. |
 | 4102 | 9 | `private static HBox limit(String what, String figure, String tone)` |  |
 
-### THE CARD AT THE FOOT (UX7) (lines 4112-4509)
+### THE CARD AT THE FOOT (UX7) (lines 4112-4510)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -440,119 +440,119 @@
 | 4418 | 3 | `private static String monthlyCostWords(double amount)` |  |
 | 4423 | 6 | `private HBox chosenUsed(BuildTiles.Cluster k, BuildTiles.Tile tile)` | What the city used of what it makes, against what is made here: a maker's own good, else its group's pair; null where there is none (a city building's is its ring's, over its tiles). |
 | 4431 | 14 | `private HBox losesLine(BuildTiles.Tile tile)` | The warning: what its owner would lose on one a month, by the investors' own estimate - and that what the city builds of a market kind is its owner's, loss and all. |
-| 4447 | 46 | `private List<javafx.scene.Node> details(BuildTiles.Cluster k, BuildTiles.Tile tile)` | What the (i) opens: the rest of what it gives, its two bars, what it needs, the investors' line, the materials' lines, what it does in sentences, and the figures a card leaves out. |
-| 4495 | 14 | `HBox statPair(String label, String value)` | A label and a figure, on one line. |
+| 4447 | 47 | `private List<javafx.scene.Node> details(BuildTiles.Cluster k, BuildTiles.Tile tile)` | What the (i) opens: the rest of what it gives, its two bars, what it needs, the investors' line, the materials' lines, what it does in sentences, and the figures a card leaves out. |
+| 4496 | 14 | `HBox statPair(String label, String value)` | A label and a figure, on one line. |
 
-### HOW IT IS ORDERED (UX7) (lines 4510-4719)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4513 | 1 | **type** `record Order(HBox row, Pieces.ActionButton build, javafx.scene.control.TextField count, Label quoted, Runna...` | The card's order line: how many, Build (or why not, and what would mend it), the quote under it, and how they reprice in place. |
-| 4536 | 44 | `Order orderControls(BuildingsTemplate template, String key, String page, EnumSet<BuildingType> types)` | How the card's building is ordered: at once, where the map itself puts it (UX5's packing, when it opens), one, or as many as are typed beside it. |
-| 4582 | 40 | `private javafx.scene.control.TextField countField(String key)` | How many: empty is one. |
-| 4627 | 6 | `static long countTyped(String typed)` | What is typed in the count: a whole number, with a thousand's comma or "k" and "m" for thousands and millions, COUNT_MOST at most; 0 for nothing and for anything else. |
-| 4638 | 5 | `private Label pendingHintLabel()` | The caption under the grid that says the two keys, made for the page's scope. |
-| 4649 | 32 | `String groupSubtitle(BuildCard.Group group)` | What a market group is for, beside its name: the goods a maker group makes and what from, off the templates' own goods; a few words for the rest. |
-| 4683 | 4 | `static String andList(List<String> words)` | "a, b and c". |
-| 4689 | 23 | `String groupNote(BuildCard.Note n)` | A group's note, in words (BuildCard.NoteKind). |
-| 4714 | 5 | `static String doors(double shortfall)` | Households of a segment without a door, or the doors to spare (RealEstate.doorShortfall(), negative when there are). |
-
-### THE STAT CARD (lines 4720-5338)
+### HOW IT IS ORDERED (UX7) (lines 4511-4720)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4735 | 5 | `Region cardGap()` | A hairline of space, used where a blank line would be too much. |
-| 4742 | 8 | `static String cargoWords(ham.citybuildersim.Ports.Cargo k)` | Some of a kind of cargo's goods, in words (0.7.86; Good.cargo()): four or fewer, never the whole list. |
-| 4769 | 3 | `public List<String> whatItDoes(BuildingsTemplate t)` | Package-private, not private, so BuildMenuCheck can read the sentences back. |
-| 4774 | 333 | `List<String> whatItDoes(BuildingsTemplate t, ham.citybuildersim.NewUnit u)` | ...for one new building already resolved (QN1): its output, draw and inputs are the unit's (a card's, BuildCard.Figures.newUnit()); its kind and words the template's. |
-| 5109 | 3 | `static String unitsOf(Good g)` | A good after its count, as a card's hero writes it (BuildCard.goodWords()), with the tonne in full: " tonnes of steel", " cars". |
-| 5118 | 19 | `List<String> labLines(BuildingsTemplate t)` | What a Research Lab does (BMD1), off the model: the problems its researchers take (Research.month()), how a find's prize is split (Research.Purse; Game.payPrizes()), and the field's prize now. |
-| 5144 | 20 | `List<String> whatSafetyItGives(BuildingsTemplate t)` | The police and the prisons (2026-09-11). |
-| 5173 | 62 | `public List<String> whatCareItGives(BuildingsTemplate t)` | The healthcare version, which needs the care type and not the category. |
-| 5237 | 16 | `public String jobLabel(JobType job)` | JobType, in words a player reads rather than the enum constant. |
-| 5264 | 74 | `HBox receiptCorner(String menuTitle, EnumSet<BuildingType> categories)` | The receipt dot, top-right of the menu, and the popover it opens with the last purchases (0.7.20; the card was in the page and showed one). |
+| 4514 | 1 | **type** `record Order(HBox row, Pieces.ActionButton build, javafx.scene.control.TextField count, Label quoted, Runna...` | The card's order line: how many, Build (or why not, and what would mend it), the quote under it, and how they reprice in place. |
+| 4537 | 44 | `Order orderControls(BuildingsTemplate template, String key, String page, EnumSet<BuildingType> types)` | How the card's building is ordered: at once, where the map itself puts it (UX5's packing, when it opens), one, or as many as are typed beside it. |
+| 4583 | 40 | `private javafx.scene.control.TextField countField(String key)` | How many: empty is one. |
+| 4628 | 6 | `static long countTyped(String typed)` | What is typed in the count: a whole number, with a thousand's comma or "k" and "m" for thousands and millions, COUNT_MOST at most; 0 for nothing and for anything else. |
+| 4639 | 5 | `private Label pendingHintLabel()` | The caption under the grid that says the two keys, made for the page's scope. |
+| 4650 | 32 | `String groupSubtitle(BuildCard.Group group)` | What a market group is for, beside its name: the goods a maker group makes and what from, off the templates' own goods; a few words for the rest. |
+| 4684 | 4 | `static String andList(List<String> words)` | "a, b and c". |
+| 4690 | 23 | `String groupNote(BuildCard.Note n)` | A group's note, in words (BuildCard.NoteKind). |
+| 4715 | 5 | `static String doors(double shortfall)` | Households of a segment without a door, or the doors to spare (RealEstate.doorShortfall(), negative when there are). |
 
-### the last purchases (0.7.20) (lines 5339-6071)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5346 | 1 | **type** `record Receipt(int serial, String name, long quantity, double total, double salesTax, int month, double unit)` | One purchase, as the receipt shows it: what and how many, what it cost all in, the sales tax in that, and when. |
-| 5370 | 3 | `void noteReceipt(Game.BuildQuote quote)` | After an order went through: the receipt the model wrote for it, with the sales tax off the quote it was charged on - quoted just before the order, against the city the order was then placed in, as Game.processBuildOr... |
-| 5374 | 5 | `private void noteReceipt(int serial, String name, long count, double paid, Game.BuildQuote quote)` |  |
-| 5381 | 4 | `void forgetReceipts()` | Another city, founded or loaded (UserInterface.anotherCity()): its purchases are not this one's. |
-| 5386 | 18 | `private void openReceipt(Button dot)` |  |
-| 5406 | 6 | `void closeReceipt()` | Close the receipt, if it is open. |
-| 5414 | 22 | `private VBox receiptCard()` | The card in the popover: the last purchases, newest first, each with its total and the tax in it. |
-| 5438 | 4 | `double[] paidToday(Receipt r)` | What a purchase cost and the tax in it, in today's money: a receipt paid before a reform is scaled by the units between. |
-| 5444 | 4 | `String paidWords(Receipt r)` | ...as the receipt card says it. |
-| 5449 | 6 | `Label receiptLine(String label, String value)` |  |
-| 5464 | 12 | `String schoolHeading(EducationType type)` | A school's heading, and what it is actually for. |
-| 5485 | 19 | `String schoolSubtitle(EducationType type)` | One line, like the care subtitles beside it. |
-| 5506 | 10 | `String careHeading(CareType care)` | The group's name, in the player's words rather than the enum's. |
-| 5524 | 22 | `String careSubtitle(CareType care)` | What building one of these actually gets you. |
-| 5576 | 5 | `void showNoDepositMenu(BuildingsTemplate selected, long quantity, String menuTitle, EnumSet<BuildingType> categories)` | The city has the money, the land, and nothing to dig. |
-| 5583 | 45 | `void drawNoDeposit(BuildingsTemplate selected, long quantity, String menuTitle, EnumSet<BuildingType> categories)` | The no-deposit page itself, put in the window through setPage(): what keepMenu runs as a kept draw, and what KeptBench runs. |
-| 5634 | 14 | `static String[] noDepositPage(Resource site, String building, long quantity, long owned, long committed, double left)` | The no-deposit page's words, for iron or oil (0.7.62; pure, so a probe measures them): the title, the WHY section's five lines, the reserve line and the Buy's sub-line. |
-| 5656 | 16 | `static String[] noDepositAtSea(boolean platform, String building, long quantity, long owned, long committed, double left)` | ...and for the oil at sea (0.7.91; pure, as above): an Offshore Platform with no sea field to take it (Oil.FLOATING_MAX_DEPTH_M deep at most, DW1), or a Platform Well with no free slot - `owned` is Game.sitesFor()'s, ... |
-| 5685 | 9 | `static String ironPaybackWords(BuildAdvice.Payback p)` | Whether the cheapest iron field pays back here, as the no-deposit page says it under its Buy (0.7.101, Jerus's decision B: "the build advice says when an iron field won't pay back for a small town"): the test player's... |
-| 5696 | 7 | `String noDepositWords(LandParcel p, Resource site)` | The no-deposit page's Buy: "Buy the cheapest: East 7 · 1 iron site, 12.8 Mt for US$6.16M" (or oil sites, 0.7.62) - its sites and, since 0.7.64, its tonnes: the whole of every field centred in it; "the cheapest" since ... |
-| 5714 | 5 | `void showNoCoastMenu(BuildingsTemplate selected, long quantity, String menuTitle, EnumSet<BuildingType> categories)` | The city has the money and the land, and no sea to draw (0.7.59). |
-| 5721 | 54 | `void drawNoCoast(BuildingsTemplate selected, long quantity, String menuTitle, EnumSet<BuildingType> categories)` | The no-coast page itself, put in the window through setPage(): what keepMenu runs as a kept draw, and what KeptBench runs. |
-| 5783 | 5 | `void showNoRiverMenu(BuildingsTemplate selected, long quantity, String menuTitle, EnumSet<BuildingType> categories)` | The city has the money and the land, and no river with a drop to dam (HY1). |
-| 5790 | 24 | `void drawNoRiver(BuildingsTemplate selected, long quantity, String menuTitle, EnumSet<BuildingType> categories)` | The no-river page itself, put in the window through setPage(): what keepMenu runs as a kept draw, and what KeptBench runs. |
-| 5822 | 5 | `void showNoWaterMenu(BuildingsTemplate selected, long quantity, String menuTitle, EnumSet<BuildingType> categories)` | The city has the money and the land, and no water to cool a steam plant (PW2). |
-| 5829 | 21 | `void drawNoWater(BuildingsTemplate selected, long quantity, String menuTitle, EnumSet<BuildingType> categories)` | The no-water page itself, put in the window through setPage(): what keepMenu runs as a kept draw, and what KeptBench runs. |
-| 5859 | 5 | `void showNoBridgeMenu(BuildingsTemplate selected, long quantity, String menuTitle, EnumSet<BuildingType> categories)` | The city has the money and the land, and the model finds no way across the water (ET6). |
-| 5866 | 21 | `void drawNoBridge(BuildingsTemplate selected, long quantity, String menuTitle, EnumSet<BuildingType> categories)` | The no-way-across page itself, put in the window through setPage(): what keepMenu runs as a kept draw, and what KeptBench runs. |
-| 5895 | 5 | `void showNoLicenceMenu(BuildingsTemplate selected, long quantity, String menuTitle, EnumSet<BuildingType> categories)` | Nobody licensed to practise in it. |
-| 5902 | 37 | `void drawNoLicence(BuildingsTemplate selected, long quantity, String menuTitle, EnumSet<BuildingType> categories)` | The no-licence page itself, put in the window through setPage(): what keepMenu runs as a kept draw, and what KeptBench runs. |
-| 5941 | 5 | `private Label refusalTitle(String text)` | A refusal page's title, kept. |
-| 5958 | 6 | `void showNoLandMenu(BuildingsTemplate selected, long quantity, String prevTitle, EnumSet<BuildingType> prevCats)` | The city has the money and nowhere to put the building. |
-| 5966 | 83 | `void drawNoLand(BuildingsTemplate selected, long quantity, String prevTitle, EnumSet<BuildingType> prevCats)` | The no-land page itself, put in the window through setPage(): what keepMenu runs as a kept draw, and what KeptBench runs. |
-| 6051 | 6 | `private Button pageButton(String text, Runnable go)` | A button on a refusal page, kept: the one the last draw made, its words set and its action set at every draw. |
-| 6059 | 3 | `String noLandWords(LandParcel p)` | The no-land page's Buy: "Buy the best: 3.4 km² for US$12.1M" (spec-land 2.8). |
-| 6064 | 7 | `static String noLandSub(LandParcel p, double shortSqFt)` | ...and what it is: bare ground that covers the shortfall, the ore left to the deposit's own page (batch J1c) - or, with no bare offer big enough, the best value, and buy again. |
-
-### ONE FUNDING PAGE FOR THE RUN (0.7.40) (lines 6072-6813)
+### THE STAT CARD (lines 4721-5339)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6122 | 1 | **type** `record RunFrom(String title, EnumSet<BuildingType> categories, boolean cards)` | Where a run came from: the page to come back to, and whether its orders are that page's cards - each taken off its card once placed, the rest left on theirs. |
-| 6125 | 5 | `static java.util.LinkedHashMap<BuildingsTemplate, Long> runOf(BuildingsTemplate t, long n)` | One order as a run of one. |
-| 6132 | 8 | `static java.util.LinkedHashMap<BuildingsTemplate, Long> firstOf(java.util.Map<BuildingsTemplate, Long> run, int n)` | The first `n` orders of a run. |
-| 6142 | 8 | `static String runNames(java.util.Map<BuildingsTemplate, Long> run)` | A run's orders in words, the order bar's way: "5 × Walk-in Clinic + 3 × Paved Road". |
-| 6152 | 3 | `boolean placeRun(java.util.Map<BuildingsTemplate, Long> run, RunFrom from)` | Price an unquoted run and redraw the originating menu on success. |
-| 6157 | 3 | `boolean placeRun(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, Runnable then)` | Price an unquoted run with a caller-supplied redraw on success. |
-| 6161 | 3 | `private boolean placeRun(Game.BuildRun offer, RunFrom from)` |  |
-| 6166 | 5 | `boolean placeRun(Game.BuildRun offer, RunFrom from, Runnable then)` | Submit the displayed offer. |
-| 6181 | 33 | `private boolean goAhead(RunFrom from, String paper, Runnable then, java.util.function.Supplier<Placed> placing)` | Show the outcome of placing the offer. |
-| 6216 | 3 | **type** `record Placed(java.util.LinkedHashMap<BuildingsTemplate, Long> built, java.util.LinkedHashMap<BuildingsTemp...` | What placing the offer did, including any replacement terms and whether funding was issued. |
-| 6221 | 3 | `Placed placeInTurn(java.util.Map<BuildingsTemplate, Long> run, RunFrom from)` | Price and place an unquoted run for the build screen probe. |
-| 6226 | 14 | `private Placed placeInTurn(Game.BuildRun offer, RunFrom from, GapFunding.Quote funding, Auction.Cap cap)` | Ask the model to settle the offer, then record each receipt and clear its card quantity. |
-| 6248 | 2 | **type** `record RunWords(java.util.LinkedHashMap<BuildingsTemplate, Long> funded, double invoice, double gap, String...` | What the funding page says about a run, worked out without drawing it (a probe reads it): the orders that can go ahead, their invoice and the gap, the summary's line, what the treasury holds and the bar's part for it,... |
-| 6251 | 3 | `RunWords runWords(java.util.Map<BuildingsTemplate, Long> run)` |  |
-| 6255 | 37 | `private RunWords runWords(Game.BuildRun offer)` |  |
-| 6294 | 2 | **type** `record RunOffer(String name, DebtQuote quote, String rate, String tone, String ending, Pieces.Press action,...` | One loan the funding page offers, worded - what Pieces.offerCard() draws, as the land office's Offer is: its name, quote, rate's words and colour, ending, button; what booking it does to the model (a probe runs it); a... |
-| 6309 | 3 | `List<RunOffer> runOffers(java.util.Map<BuildingsTemplate, Long> run, RunFrom from)` | The two offers, the old page's on the run's gap: the bond first - what the page recommends, since a building outlives either loan and the matching principle pays for a long-lived asset with long-lived debt - then the ... |
-| 6313 | 29 | `private List<RunOffer> runOffers(Game.BuildRun offer, RunFrom from)` |  |
-| 6343 | 10 | `private void fundRun(Game.BuildRun offer, RunFrom from, GapFunding.Quote quoted, Auction.Cap cap)` |  |
-| 6355 | 3 | `GapFunding.Quote runOverdraft(java.util.Map<BuildingsTemplate, Long> run)` | The overdraft the funding page offers as its third card (UX16): what the run adds to it, the room left under the central bank's ceiling, its rate and a month's cost, from the model. |
-| 6365 | 4 | `boolean placeOnOverdraft(java.util.Map<BuildingsTemplate, Long> run, RunFrom from)` | The run placed on the overdraft (UX16): only the placing goes inside the allowance (Game.onTheOverdraft(), as far under as the card's invoice takes the cash and no further), and the page it then draws - the run's page... |
-| 6370 | 9 | `private boolean placeOnOverdraft(Game.BuildRun offer, RunFrom from, GapFunding.Quote quoted)` |  |
-| 6381 | 12 | `String coveredWords(java.util.Map<BuildingsTemplate, Long> run, java.util.Map<BuildingsTemplate, Long> covered)` | What "Only what the cash covers" says (UX16): "Build 3 of 5 · $X, nothing borrowed" for one order, "Build 2 orders · $X, nothing borrowed" for several; null when the cash covers none of the run. |
-| 6398 | 3 | `boolean placeCovered(java.util.Map<BuildingsTemplate, Long> run, java.util.Map<BuildingsTemplate, Long> covered, RunFrom from)` | The run cut to what the cash covers, placed with nothing borrowed (UX16): what the cash does not cover stays where it was ordered from - the other orders on their cards, and what is left of a cut order put back on its... |
-| 6402 | 16 | `private boolean placeCovered(java.util.Map<BuildingsTemplate, Long> run, Game.BuildRun covered, RunFrom from)` |  |
-| 6420 | 3 | `private void fundAgain()` | The funding page drawn again as it stands, for the term dropdowns as for the cap chips (nothing while no page has been drawn). |
-| 6429 | 20 | `private javafx.scene.Node termPicker(RunOffer o)` | The term dropdown on a paper card (UX16): the card's terms (GapFunding.terms()) in the bill's months or the bond's years, the one quoted lit. |
-| 6451 | 14 | `private VBox overdraftCard(Game.BuildRun offer, RunFrom from, RunWords w, GapFunding.Quote q)` | The funding page's overdraft card (UX16): what the run adds to it, the room left under the central bank's ceiling, its rate and a month's cost, and its button - the run on the overdraft, or why it cannot go. |
-| 6487 | 26 | `static List<String> shortWords(List<RunOffer> loans)` | What the funding page says under a preview that does not cover, apart from the nodes (a probe reads it): {the heading, one sentence for each offer that is short, then what can be done}. |
-| 6523 | 43 | `javafx.scene.Node shortAnswers(List<RunOffer> loans)` | The funding card's answers to a short preview (CD2, D30, §4.5): the red words (shortWords()) and the cap chips, which quote both offers again at the cap they name. |
-| 6568 | 20 | `HBox runHead(String sub, RunFrom from)` | The run's pages' head: "Build › Funding", the title a way back to the page the run came from, and "‹ <that page>" at the right - the land office's head() on Build. |
-| 6589 | 4 | `static String purchaseWords(Good good, Markets.Draw draw)` |  |
-| 6594 | 41 | `private void showChangedRun(Game.BuildRun replacement, RunFrom from, Runnable then)` |  |
-| 6642 | 11 | `void showBuildFunding(java.util.Map<BuildingsTemplate, Long> run, RunFrom from)` | The funding page for a run. |
-| 6660 | 94 | `void drawFunding(java.util.Map<BuildingsTemplate, Long> run, RunFrom from)` | The funding page itself, put in the window through setPage(): what keepMenu runs as a kept draw from the pool, and what KeptBench runs kept and built new for KeptCheck. |
-| 6760 | 19 | `String[] fellShortWords(java.util.Map<BuildingsTemplate, Long> built, java.util.Map<BuildingsTemplate, Long> left, RunFrom from...` | What the fell-short card says, worked out without drawing it: its heading, then what was built, what was not and what it is still short of - the model's gap for the orders left, as it stands now. |
-| 6789 | 6 | `void showBuildFellShort(java.util.Map<BuildingsTemplate, Long> built, java.util.Map<BuildingsTemplate, Long> left, RunFrom from...` | The loan went through and an order still did not: one red card in Build's frame, as the land office's "Not bought" (0.7.40; it was THE MONEY IS IN, THE BUILDING IS NOT, a page of its own). |
-| 6800 | 13 | `void drawFellShort(java.util.Map<BuildingsTemplate, Long> built, java.util.Map<BuildingsTemplate, Long> left, RunFrom from, Str...` | The fell-short card itself, put in the window through setPage(): what keepMenu runs as a kept draw from the pool, and what KeptBench runs kept and built new for KeptCheck. |
+| 4736 | 5 | `Region cardGap()` | A hairline of space, used where a blank line would be too much. |
+| 4743 | 8 | `static String cargoWords(ham.citybuildersim.Ports.Cargo k)` | Some of a kind of cargo's goods, in words (0.7.86; Good.cargo()): four or fewer, never the whole list. |
+| 4770 | 3 | `public List<String> whatItDoes(BuildingsTemplate t)` | Package-private, not private, so BuildMenuCheck can read the sentences back. |
+| 4775 | 333 | `List<String> whatItDoes(BuildingsTemplate t, ham.citybuildersim.NewUnit u)` | ...for one new building already resolved (QN1): its output, draw and inputs are the unit's (a card's, BuildCard.Figures.newUnit()); its kind and words the template's. |
+| 5110 | 3 | `static String unitsOf(Good g)` | A good after its count, as a card's hero writes it (BuildCard.goodWords()), with the tonne in full: " tonnes of steel", " cars". |
+| 5119 | 19 | `List<String> labLines(BuildingsTemplate t)` | What a Research Lab does (BMD1), off the model: the problems its researchers take (Research.month()), how a find's prize is split (Research.Purse; Game.payPrizes()), and the field's prize now. |
+| 5145 | 20 | `List<String> whatSafetyItGives(BuildingsTemplate t)` | The police and the prisons (2026-09-11). |
+| 5174 | 62 | `public List<String> whatCareItGives(BuildingsTemplate t)` | The healthcare version, which needs the care type and not the category. |
+| 5238 | 16 | `public String jobLabel(JobType job)` | JobType, in words a player reads rather than the enum constant. |
+| 5265 | 74 | `HBox receiptCorner(String menuTitle, EnumSet<BuildingType> categories)` | The receipt dot, top-right of the menu, and the popover it opens with the last purchases (0.7.20; the card was in the page and showed one). |
+
+### the last purchases (0.7.20) (lines 5340-6072)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5347 | 1 | **type** `record Receipt(int serial, String name, long quantity, double total, double salesTax, int month, double unit)` | One purchase, as the receipt shows it: what and how many, what it cost all in, the sales tax in that, and when. |
+| 5371 | 3 | `void noteReceipt(Game.BuildQuote quote)` | After an order went through: the receipt the model wrote for it, with the sales tax off the quote it was charged on - quoted just before the order, against the city the order was then placed in, as Game.processBuildOr... |
+| 5375 | 5 | `private void noteReceipt(int serial, String name, long count, double paid, Game.BuildQuote quote)` |  |
+| 5382 | 4 | `void forgetReceipts()` | Another city, founded or loaded (UserInterface.anotherCity()): its purchases are not this one's. |
+| 5387 | 18 | `private void openReceipt(Button dot)` |  |
+| 5407 | 6 | `void closeReceipt()` | Close the receipt, if it is open. |
+| 5415 | 22 | `private VBox receiptCard()` | The card in the popover: the last purchases, newest first, each with its total and the tax in it. |
+| 5439 | 4 | `double[] paidToday(Receipt r)` | What a purchase cost and the tax in it, in today's money: a receipt paid before a reform is scaled by the units between. |
+| 5445 | 4 | `String paidWords(Receipt r)` | ...as the receipt card says it. |
+| 5450 | 6 | `Label receiptLine(String label, String value)` |  |
+| 5465 | 12 | `String schoolHeading(EducationType type)` | A school's heading, and what it is actually for. |
+| 5486 | 19 | `String schoolSubtitle(EducationType type)` | One line, like the care subtitles beside it. |
+| 5507 | 10 | `String careHeading(CareType care)` | The group's name, in the player's words rather than the enum's. |
+| 5525 | 22 | `String careSubtitle(CareType care)` | What building one of these actually gets you. |
+| 5577 | 5 | `void showNoDepositMenu(BuildingsTemplate selected, long quantity, String menuTitle, EnumSet<BuildingType> categories)` | The city has the money, the land, and nothing to dig. |
+| 5584 | 45 | `void drawNoDeposit(BuildingsTemplate selected, long quantity, String menuTitle, EnumSet<BuildingType> categories)` | The no-deposit page itself, put in the window through setPage(): what keepMenu runs as a kept draw, and what KeptBench runs. |
+| 5635 | 14 | `static String[] noDepositPage(Resource site, String building, long quantity, long owned, long committed, double left)` | The no-deposit page's words, for iron or oil (0.7.62; pure, so a probe measures them): the title, the WHY section's five lines, the reserve line and the Buy's sub-line. |
+| 5657 | 16 | `static String[] noDepositAtSea(boolean platform, String building, long quantity, long owned, long committed, double left)` | ...and for the oil at sea (0.7.91; pure, as above): an Offshore Platform with no sea field to take it (Oil.FLOATING_MAX_DEPTH_M deep at most, DW1), or a Platform Well with no free slot - `owned` is Game.sitesFor()'s, ... |
+| 5686 | 9 | `static String ironPaybackWords(BuildAdvice.Payback p)` | Whether the cheapest iron field pays back here, as the no-deposit page says it under its Buy (0.7.101, Jerus's decision B: "the build advice says when an iron field won't pay back for a small town"): the test player's... |
+| 5697 | 7 | `String noDepositWords(LandParcel p, Resource site)` | The no-deposit page's Buy: "Buy the cheapest: East 7 · 1 iron site, 12.8 Mt for US$6.16M" (or oil sites, 0.7.62) - its sites and, since 0.7.64, its tonnes: the whole of every field centred in it; "the cheapest" since ... |
+| 5715 | 5 | `void showNoCoastMenu(BuildingsTemplate selected, long quantity, String menuTitle, EnumSet<BuildingType> categories)` | The city has the money and the land, and no sea to draw (0.7.59). |
+| 5722 | 54 | `void drawNoCoast(BuildingsTemplate selected, long quantity, String menuTitle, EnumSet<BuildingType> categories)` | The no-coast page itself, put in the window through setPage(): what keepMenu runs as a kept draw, and what KeptBench runs. |
+| 5784 | 5 | `void showNoRiverMenu(BuildingsTemplate selected, long quantity, String menuTitle, EnumSet<BuildingType> categories)` | The city has the money and the land, and no river with a drop to dam (HY1). |
+| 5791 | 24 | `void drawNoRiver(BuildingsTemplate selected, long quantity, String menuTitle, EnumSet<BuildingType> categories)` | The no-river page itself, put in the window through setPage(): what keepMenu runs as a kept draw, and what KeptBench runs. |
+| 5823 | 5 | `void showNoWaterMenu(BuildingsTemplate selected, long quantity, String menuTitle, EnumSet<BuildingType> categories)` | The city has the money and the land, and no water to cool a steam plant (PW2). |
+| 5830 | 21 | `void drawNoWater(BuildingsTemplate selected, long quantity, String menuTitle, EnumSet<BuildingType> categories)` | The no-water page itself, put in the window through setPage(): what keepMenu runs as a kept draw, and what KeptBench runs. |
+| 5860 | 5 | `void showNoBridgeMenu(BuildingsTemplate selected, long quantity, String menuTitle, EnumSet<BuildingType> categories)` | The city has the money and the land, and the model finds no way across the water (ET6). |
+| 5867 | 21 | `void drawNoBridge(BuildingsTemplate selected, long quantity, String menuTitle, EnumSet<BuildingType> categories)` | The no-way-across page itself, put in the window through setPage(): what keepMenu runs as a kept draw, and what KeptBench runs. |
+| 5896 | 5 | `void showNoLicenceMenu(BuildingsTemplate selected, long quantity, String menuTitle, EnumSet<BuildingType> categories)` | Nobody licensed to practise in it. |
+| 5903 | 37 | `void drawNoLicence(BuildingsTemplate selected, long quantity, String menuTitle, EnumSet<BuildingType> categories)` | The no-licence page itself, put in the window through setPage(): what keepMenu runs as a kept draw, and what KeptBench runs. |
+| 5942 | 5 | `private Label refusalTitle(String text)` | A refusal page's title, kept. |
+| 5959 | 6 | `void showNoLandMenu(BuildingsTemplate selected, long quantity, String prevTitle, EnumSet<BuildingType> prevCats)` | The city has the money and nowhere to put the building. |
+| 5967 | 83 | `void drawNoLand(BuildingsTemplate selected, long quantity, String prevTitle, EnumSet<BuildingType> prevCats)` | The no-land page itself, put in the window through setPage(): what keepMenu runs as a kept draw, and what KeptBench runs. |
+| 6052 | 6 | `private Button pageButton(String text, Runnable go)` | A button on a refusal page, kept: the one the last draw made, its words set and its action set at every draw. |
+| 6060 | 3 | `String noLandWords(LandParcel p)` | The no-land page's Buy: "Buy the best: 3.4 km² for US$12.1M" (spec-land 2.8). |
+| 6065 | 7 | `static String noLandSub(LandParcel p, double shortSqFt)` | ...and what it is: bare ground that covers the shortfall, the ore left to the deposit's own page (batch J1c) - or, with no bare offer big enough, the best value, and buy again. |
+
+### ONE FUNDING PAGE FOR THE RUN (0.7.40) (lines 6073-6814)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6123 | 1 | **type** `record RunFrom(String title, EnumSet<BuildingType> categories, boolean cards)` | Where a run came from: the page to come back to, and whether its orders are that page's cards - each taken off its card once placed, the rest left on theirs. |
+| 6126 | 5 | `static java.util.LinkedHashMap<BuildingsTemplate, Long> runOf(BuildingsTemplate t, long n)` | One order as a run of one. |
+| 6133 | 8 | `static java.util.LinkedHashMap<BuildingsTemplate, Long> firstOf(java.util.Map<BuildingsTemplate, Long> run, int n)` | The first `n` orders of a run. |
+| 6143 | 8 | `static String runNames(java.util.Map<BuildingsTemplate, Long> run)` | A run's orders in words, the order bar's way: "5 × Walk-in Clinic + 3 × Paved Road". |
+| 6153 | 3 | `boolean placeRun(java.util.Map<BuildingsTemplate, Long> run, RunFrom from)` | Price an unquoted run and redraw the originating menu on success. |
+| 6158 | 3 | `boolean placeRun(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, Runnable then)` | Price an unquoted run with a caller-supplied redraw on success. |
+| 6162 | 3 | `private boolean placeRun(Game.BuildRun offer, RunFrom from)` |  |
+| 6167 | 5 | `boolean placeRun(Game.BuildRun offer, RunFrom from, Runnable then)` | Submit the displayed offer. |
+| 6182 | 33 | `private boolean goAhead(RunFrom from, String paper, Runnable then, java.util.function.Supplier<Placed> placing)` | Show the outcome of placing the offer. |
+| 6217 | 3 | **type** `record Placed(java.util.LinkedHashMap<BuildingsTemplate, Long> built, java.util.LinkedHashMap<BuildingsTemp...` | What placing the offer did, including any replacement terms and whether funding was issued. |
+| 6222 | 3 | `Placed placeInTurn(java.util.Map<BuildingsTemplate, Long> run, RunFrom from)` | Price and place an unquoted run for the build screen probe. |
+| 6227 | 14 | `private Placed placeInTurn(Game.BuildRun offer, RunFrom from, GapFunding.Quote funding, Auction.Cap cap)` | Ask the model to settle the offer, then record each receipt and clear its card quantity. |
+| 6249 | 2 | **type** `record RunWords(java.util.LinkedHashMap<BuildingsTemplate, Long> funded, double invoice, double gap, String...` | What the funding page says about a run, worked out without drawing it (a probe reads it): the orders that can go ahead, their invoice and the gap, the summary's line, what the treasury holds and the bar's part for it,... |
+| 6252 | 3 | `RunWords runWords(java.util.Map<BuildingsTemplate, Long> run)` |  |
+| 6256 | 37 | `private RunWords runWords(Game.BuildRun offer)` |  |
+| 6295 | 2 | **type** `record RunOffer(String name, DebtQuote quote, String rate, String tone, String ending, Pieces.Press action,...` | One loan the funding page offers, worded - what Pieces.offerCard() draws, as the land office's Offer is: its name, quote, rate's words and colour, ending, button; what booking it does to the model (a probe runs it); a... |
+| 6310 | 3 | `List<RunOffer> runOffers(java.util.Map<BuildingsTemplate, Long> run, RunFrom from)` | The two offers, the old page's on the run's gap: the bond first - what the page recommends, since a building outlives either loan and the matching principle pays for a long-lived asset with long-lived debt - then the ... |
+| 6314 | 29 | `private List<RunOffer> runOffers(Game.BuildRun offer, RunFrom from)` |  |
+| 6344 | 10 | `private void fundRun(Game.BuildRun offer, RunFrom from, GapFunding.Quote quoted, Auction.Cap cap)` |  |
+| 6356 | 3 | `GapFunding.Quote runOverdraft(java.util.Map<BuildingsTemplate, Long> run)` | The overdraft the funding page offers as its third card (UX16): what the run adds to it, the room left under the central bank's ceiling, its rate and a month's cost, from the model. |
+| 6366 | 4 | `boolean placeOnOverdraft(java.util.Map<BuildingsTemplate, Long> run, RunFrom from)` | The run placed on the overdraft (UX16): only the placing goes inside the allowance (Game.onTheOverdraft(), as far under as the card's invoice takes the cash and no further), and the page it then draws - the run's page... |
+| 6371 | 9 | `private boolean placeOnOverdraft(Game.BuildRun offer, RunFrom from, GapFunding.Quote quoted)` |  |
+| 6382 | 12 | `String coveredWords(java.util.Map<BuildingsTemplate, Long> run, java.util.Map<BuildingsTemplate, Long> covered)` | What "Only what the cash covers" says (UX16): "Build 3 of 5 · $X, nothing borrowed" for one order, "Build 2 orders · $X, nothing borrowed" for several; null when the cash covers none of the run. |
+| 6399 | 3 | `boolean placeCovered(java.util.Map<BuildingsTemplate, Long> run, java.util.Map<BuildingsTemplate, Long> covered, RunFrom from)` | The run cut to what the cash covers, placed with nothing borrowed (UX16): what the cash does not cover stays where it was ordered from - the other orders on their cards, and what is left of a cut order put back on its... |
+| 6403 | 16 | `private boolean placeCovered(java.util.Map<BuildingsTemplate, Long> run, Game.BuildRun covered, RunFrom from)` |  |
+| 6421 | 3 | `private void fundAgain()` | The funding page drawn again as it stands, for the term dropdowns as for the cap chips (nothing while no page has been drawn). |
+| 6430 | 20 | `private javafx.scene.Node termPicker(RunOffer o)` | The term dropdown on a paper card (UX16): the card's terms (GapFunding.terms()) in the bill's months or the bond's years, the one quoted lit. |
+| 6452 | 14 | `private VBox overdraftCard(Game.BuildRun offer, RunFrom from, RunWords w, GapFunding.Quote q)` | The funding page's overdraft card (UX16): what the run adds to it, the room left under the central bank's ceiling, its rate and a month's cost, and its button - the run on the overdraft, or why it cannot go. |
+| 6488 | 26 | `static List<String> shortWords(List<RunOffer> loans)` | What the funding page says under a preview that does not cover, apart from the nodes (a probe reads it): {the heading, one sentence for each offer that is short, then what can be done}. |
+| 6524 | 43 | `javafx.scene.Node shortAnswers(List<RunOffer> loans)` | The funding card's answers to a short preview (CD2, D30, §4.5): the red words (shortWords()) and the cap chips, which quote both offers again at the cap they name. |
+| 6569 | 20 | `HBox runHead(String sub, RunFrom from)` | The run's pages' head: "Build › Funding", the title a way back to the page the run came from, and "‹ <that page>" at the right - the land office's head() on Build. |
+| 6590 | 4 | `static String purchaseWords(Good good, Markets.Draw draw)` |  |
+| 6595 | 41 | `private void showChangedRun(Game.BuildRun replacement, RunFrom from, Runnable then)` |  |
+| 6643 | 11 | `void showBuildFunding(java.util.Map<BuildingsTemplate, Long> run, RunFrom from)` | The funding page for a run. |
+| 6661 | 94 | `void drawFunding(java.util.Map<BuildingsTemplate, Long> run, RunFrom from)` | The funding page itself, put in the window through setPage(): what keepMenu runs as a kept draw from the pool, and what KeptBench runs kept and built new for KeptCheck. |
+| 6761 | 19 | `String[] fellShortWords(java.util.Map<BuildingsTemplate, Long> built, java.util.Map<BuildingsTemplate, Long> left, RunFrom from...` | What the fell-short card says, worked out without drawing it: its heading, then what was built, what was not and what it is still short of - the model's gap for the orders left, as it stands now. |
+| 6790 | 6 | `void showBuildFellShort(java.util.Map<BuildingsTemplate, Long> built, java.util.Map<BuildingsTemplate, Long> left, RunFrom from...` | The loan went through and an order still did not: one red card in Build's frame, as the land office's "Not bought" (0.7.40; it was THE MONEY IS IN, THE BUILDING IS NOT, a page of its own). |
+| 6801 | 13 | `void drawFellShort(java.util.Map<BuildingsTemplate, Long> built, java.util.Map<BuildingsTemplate, Long> left, RunFrom from, Str...` | The fell-short card itself, put in the window through setPage(): what keepMenu runs as a kept draw from the pool, and what KeptBench runs kept and built new for KeptCheck. |
 

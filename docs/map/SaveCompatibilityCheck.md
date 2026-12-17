@@ -1,4 +1,4 @@
-# SaveCompatibilityCheck.java - 6,716 lines · 214 methods · 3 constants · harnesses
+# SaveCompatibilityCheck.java - 6,770 lines · 216 methods · 3 constants · harnesses
 
 `ham/citybuildersim/SaveCompatibilityCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
@@ -6,7 +6,7 @@
 > WHY: a Gson round trip in today's classes cannot prove that yesterday's keys survive conversion.
 > --capture writes a release's unedited scratch bytes for the publisher.
 
-**Uses:** [GameFiles](GameFiles.md) (340), [Game](Game.md) (337), [SaveWriter](SaveWriter.md) (146), [HistorySave](HistorySave.md) (125), [ReplayCheck](ReplayCheck.md) (96), [DataSave](DataSave.md) (77), [SaveConversions](SaveConversions.md) (60), [SavedTimeline](SavedTimeline.md) (58), [Recording](Recording.md) (46), [SavedHistory](SavedHistory.md) (31), [Notice](Notice.md) (26), [GameVersion](GameVersion.md) (25), [Alerts](Alerts.md) (25), [Currency](Currency.md) (24), [OptionalReads](OptionalReads.md) (22), [CityMap](CityMap.md) (20), [Rollover](Rollover.md) (20), [YearBook](YearBook.md) (18), [SavedGenerations](SavedGenerations.md) (17), [HistoryInstallFailure](HistoryInstallFailure.md) (16), [ReplayCity](ReplayCity.md) (16), [TreasuryFund](TreasuryFund.md) (15), [SaveFileCheck](SaveFileCheck.md) (14), [SaveHeader](SaveHeader.md) (11), [TaxPolicy](TaxPolicy.md) (9), [TempDirs](TempDirs.md) (9), [CallTree](CallTree.md) (9), [ReplayGraphs](ReplayGraphs.md) (8), [Equity](Equity.md) (8), [FundView](FundView.md) (7)... and 23 more
+**Uses:** [GameFiles](GameFiles.md) (342), [Game](Game.md) (340), [SaveWriter](SaveWriter.md) (146), [HistorySave](HistorySave.md) (125), [ReplayCheck](ReplayCheck.md) (96), [DataSave](DataSave.md) (77), [SaveConversions](SaveConversions.md) (60), [SavedTimeline](SavedTimeline.md) (58), [Recording](Recording.md) (46), [SavedHistory](SavedHistory.md) (31), [Notice](Notice.md) (26), [GameVersion](GameVersion.md) (25), [Alerts](Alerts.md) (25), [Currency](Currency.md) (24), [OptionalReads](OptionalReads.md) (22), [CityMap](CityMap.md) (20), [Rollover](Rollover.md) (20), [YearBook](YearBook.md) (18), [SavedGenerations](SavedGenerations.md) (17), [HistoryInstallFailure](HistoryInstallFailure.md) (16), [ReplayCity](ReplayCity.md) (16), [TreasuryFund](TreasuryFund.md) (15), [SaveFileCheck](SaveFileCheck.md) (14), [SaveHeader](SaveHeader.md) (11), [TaxPolicy](TaxPolicy.md) (9), [TempDirs](TempDirs.md) (9), [CallTree](CallTree.md) (9), [ReplayGraphs](ReplayGraphs.md) (8), [Equity](Equity.md) (8), [FundView](FundView.md) (7)... and 25 more
 
 ## Constants
 
@@ -32,7 +32,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 38 | 6679 | **type** `public final class SaveCompatibilityCheck` | Native cities carried across save formats, and failures that must leave a running city alone. |
+| 38 | 6733 | **type** `public final class SaveCompatibilityCheck` | Native cities carried across save formats, and failures that must leave a running city alone. |
 | 46 | 1 | `private SaveCompatibilityCheck()` |  |
 | 48 | 4 | `private static void check(String label, boolean passed)` |  |
 | 53 | 7 | `public static void main(String[] args) throws Exception` |  |
@@ -210,50 +210,52 @@
 | 5511 | 7 | `private static String nativeHistoryHash(HistorySave history) throws Exception` | The complete current-schema bytes, retaining every identifier and every figure. |
 | 5519 | 74 | `private static void nativeFixtures() throws Exception` |  |
 | 5595 | 20 | `private static void legacyIdentityChecks(GameFiles files, Game loaded, byte[] save, byte[] history, String label) throws Exception` | The same unmarked founding gets one identity before any source write, then retains it through Save As. |
-| 5617 | 53 | `private static void initializedNativeRestores(GameFiles files, byte[] save, byte[] history, Game fresh) throws Exception` | Native bytes loaded over a live city must replace its state and validate its actual catalogue. |
-| 5672 | 7 | `private static double floorStock(Game city)` | A floor must change a public capital-flow outcome, rather than merely a private field. |
-| 5680 | 56 | `private static void refuseChangedNativeCatalogue(GameFiles files, byte[] save, byte[] history, Game running) throws Exception` |  |
-| 5737 | 7 | `private static Object[] activeManagers(Game city)` |  |
-| 5745 | 4 | `private static boolean sameManagers(Object[] before, Object[] after)` |  |
-| 5750 | 1 | **type** `private record StackRow(int id, long quantity, long construction, double progress, double materials, double...` |  |
-| 5751 | 12 | `private static JsonObject stackState(Game city)` |  |
-| 5765 | 46 | `private static void missingNativeHistory(GameFiles files, byte[] save, byte[] history, Game fresh) throws Exception` | Old graphs and old rolling GDP must not survive a load whose optional history cannot be read. |
-| 5813 | 130 | `private static void nativeResourceRegressions(byte[] save, byte[] history) throws Exception` | Resource refusal is tested before the large real-payload probe can exhaust the harness heap. |
-| 5945 | 79 | `private static void oldTownRegression() throws Exception` | Frozen native bytes replace thousands of repeated simulation months in this old-age regression. |
-| 6025 | 9 | `private static int r19VolatilityAnchor(Game city)` |  |
-| 6036 | 7 | `private static int r19VolatilityChanges(double[] values, boolean positive)` | Counts actual adjacent observations by the estimators' existing admission rules. |
-| 6045 | 36 | `private static void r19VolatilityClose(Game city) throws Exception` | Observe the existing genuine 6025-to-6026 close; this adds no model month. |
-| 6083 | 31 | `private static void r19VolatilityFailure(GameFiles source) throws Exception` | One failed attempted close on a disposable native copy, with no additional completed month. |
-| 6116 | 43 | `private static void r19FoldedMoneyWindows(HistorySave history, String digest) throws Exception` | Independent calendar controls on the real frozen 6003-row history; no fixture observations are invented. |
-| 6161 | 13 | `private static void foldedCoverageChecks(HistorySave nativeHistory)` | Native folded width, expanded months and a real gap distinguish coverage from physical point count. |
-| 6176 | 64 | `private static void largeHeaderPair(GameFiles files) throws Exception` | Compare the real native header against the old streaming DTO path on identical warmed input. |
-| 6241 | 3 | `private static void inflateFixture(Path archive, Path target) throws IOException` |  |
-| 6245 | 7 | `private static String fileHash(Path path) throws Exception` |  |
-| 6253 | 4 | `private static boolean fixtureArchiveMatches(Path path, JsonObject expected) throws Exception` |  |
-| 6258 | 15 | `private static String historyDigest(HistorySave history) throws Exception` |  |
-| 6275 | 39 | `private static void unreadableOptionalMap(GameFiles files, byte[] save, byte[] history, JsonObject expected, Game running) thro...` | The native city stays loadable when only its optional sidecar has a real OS read failure. |
-| 6316 | 50 | `private static void unreadableNativeHistory(GameFiles source, byte[] save, byte[] history, JsonObject expected) throws Exception` | An unreadable optional history may recover graphs, but no writer may destroy its unpreserved source. |
-| 6368 | 78 | `private static void repairedNativeHistory(byte[] save, byte[] history, JsonObject expected) throws Exception` | A backup repaired before the first write must supersede the damaged history's old protection digest. |
-| 6448 | 104 | `private static void optionalMapWork(GameFiles source, byte[] save, byte[] history, JsonObject expected) throws Exception` | An optional compressed map must not allocate its expanded tail while a city is being restored. |
-| 6553 | 7 | `private static boolean r19MapUnavailableNotice(Game city, Path save)` |  |
-| 6561 | 14 | `private static byte[] compressedMapExpansion(int rawBytes) throws IOException` |  |
-| 6577 | 16 | `private static void withUnreadableFile(Path path, Run action) throws Exception` | Windows byte-range locks deny other read handles; POSIX permissions deny an ordinary user's reads. |
-| 6594 | 4 | `private static void requireReadFailure(Path path) throws IOException` |  |
-| 6599 | 24 | `private static void r19LegacyHistoryResourceBoundary(Game running, GameFiles files, byte[] save, byte[] history) throws Exception` |  |
-| 6624 | 4 | `private static boolean fileReadFails(Path path)` |  |
-| 6629 | 6 | `private static boolean audited(Game city)` |  |
-| 6637 | 10 | `private static JsonObject figures(Game city)` | The game's own outstanding-principal getters supply both capture and load checks. |
-| 6649 | 26 | `private static void capture(Path directory) throws Exception` | The publisher passes a new numeric format directory; every file uses CREATE_NEW. |
-| 6676 | 15 | `private static JsonObject captureCity(Path directory, String age, Game city) throws Exception` |  |
-| 6692 | 3 | `private static byte[] unzip(Path path) throws IOException` |  |
-| 6695 | 3 | `private static void gzip(Path path, byte[] bytes) throws IOException` |  |
-| 6698 | 3 | `private static String hash(byte[] bytes) throws Exception` |  |
-| 6701 | 3 | `private static JsonObject object(byte[] bytes)` |  |
-| 6704 | 1 | `private static byte[] bytes(JsonObject json)` |  |
-| 6705 | 1 | **type** `private interface Action<T>` |  |
-| 6705 | 1 | `T run() throws Exception` _(in SaveCompatibilityCheck.Action)_ |  |
-| 6706 | 6 | `private static<T> T quiet(Action<T> action) throws Exception` |  |
-| 6712 | 1 | **type** `private interface Run` |  |
-| 6712 | 1 | `void run() throws Exception` _(in SaveCompatibilityCheck.Run)_ |  |
-| 6713 | 3 | `private static boolean rejects(Run action) throws Exception` |  |
+| 5617 | 54 | `private static void initializedNativeRestores(GameFiles files, byte[] save, byte[] history, Game fresh) throws Exception` | Native bytes loaded over a live city must replace its state and validate its actual catalogue. |
+| 5673 | 47 | `private static void nativeCrewModes(GameFiles files, byte[] save, byte[] history, Game running) throws Exception` | A direct load keeps its catalogue, including templates that have already calculated a historical fleet. |
+| 5721 | 3 | `private static long[] crew(BuildingsStacks stack)` |  |
+| 5726 | 7 | `private static double floorStock(Game city)` | A floor must change a public capital-flow outcome, rather than merely a private field. |
+| 5734 | 56 | `private static void refuseChangedNativeCatalogue(GameFiles files, byte[] save, byte[] history, Game running) throws Exception` |  |
+| 5791 | 7 | `private static Object[] activeManagers(Game city)` |  |
+| 5799 | 4 | `private static boolean sameManagers(Object[] before, Object[] after)` |  |
+| 5804 | 1 | **type** `private record StackRow(int id, long quantity, long construction, double progress, double materials, double...` |  |
+| 5805 | 12 | `private static JsonObject stackState(Game city)` |  |
+| 5819 | 46 | `private static void missingNativeHistory(GameFiles files, byte[] save, byte[] history, Game fresh) throws Exception` | Old graphs and old rolling GDP must not survive a load whose optional history cannot be read. |
+| 5867 | 130 | `private static void nativeResourceRegressions(byte[] save, byte[] history) throws Exception` | Resource refusal is tested before the large real-payload probe can exhaust the harness heap. |
+| 5999 | 79 | `private static void oldTownRegression() throws Exception` | Frozen native bytes replace thousands of repeated simulation months in this old-age regression. |
+| 6079 | 9 | `private static int r19VolatilityAnchor(Game city)` |  |
+| 6090 | 7 | `private static int r19VolatilityChanges(double[] values, boolean positive)` | Counts actual adjacent observations by the estimators' existing admission rules. |
+| 6099 | 36 | `private static void r19VolatilityClose(Game city) throws Exception` | Observe the existing genuine 6025-to-6026 close; this adds no model month. |
+| 6137 | 31 | `private static void r19VolatilityFailure(GameFiles source) throws Exception` | One failed attempted close on a disposable native copy, with no additional completed month. |
+| 6170 | 43 | `private static void r19FoldedMoneyWindows(HistorySave history, String digest) throws Exception` | Independent calendar controls on the real frozen 6003-row history; no fixture observations are invented. |
+| 6215 | 13 | `private static void foldedCoverageChecks(HistorySave nativeHistory)` | Native folded width, expanded months and a real gap distinguish coverage from physical point count. |
+| 6230 | 64 | `private static void largeHeaderPair(GameFiles files) throws Exception` | Compare the real native header against the old streaming DTO path on identical warmed input. |
+| 6295 | 3 | `private static void inflateFixture(Path archive, Path target) throws IOException` |  |
+| 6299 | 7 | `private static String fileHash(Path path) throws Exception` |  |
+| 6307 | 4 | `private static boolean fixtureArchiveMatches(Path path, JsonObject expected) throws Exception` |  |
+| 6312 | 15 | `private static String historyDigest(HistorySave history) throws Exception` |  |
+| 6329 | 39 | `private static void unreadableOptionalMap(GameFiles files, byte[] save, byte[] history, JsonObject expected, Game running) thro...` | The native city stays loadable when only its optional sidecar has a real OS read failure. |
+| 6370 | 50 | `private static void unreadableNativeHistory(GameFiles source, byte[] save, byte[] history, JsonObject expected) throws Exception` | An unreadable optional history may recover graphs, but no writer may destroy its unpreserved source. |
+| 6422 | 78 | `private static void repairedNativeHistory(byte[] save, byte[] history, JsonObject expected) throws Exception` | A backup repaired before the first write must supersede the damaged history's old protection digest. |
+| 6502 | 104 | `private static void optionalMapWork(GameFiles source, byte[] save, byte[] history, JsonObject expected) throws Exception` | An optional compressed map must not allocate its expanded tail while a city is being restored. |
+| 6607 | 7 | `private static boolean r19MapUnavailableNotice(Game city, Path save)` |  |
+| 6615 | 14 | `private static byte[] compressedMapExpansion(int rawBytes) throws IOException` |  |
+| 6631 | 16 | `private static void withUnreadableFile(Path path, Run action) throws Exception` | Windows byte-range locks deny other read handles; POSIX permissions deny an ordinary user's reads. |
+| 6648 | 4 | `private static void requireReadFailure(Path path) throws IOException` |  |
+| 6653 | 24 | `private static void r19LegacyHistoryResourceBoundary(Game running, GameFiles files, byte[] save, byte[] history) throws Exception` |  |
+| 6678 | 4 | `private static boolean fileReadFails(Path path)` |  |
+| 6683 | 6 | `private static boolean audited(Game city)` |  |
+| 6691 | 10 | `private static JsonObject figures(Game city)` | The game's own outstanding-principal getters supply both capture and load checks. |
+| 6703 | 26 | `private static void capture(Path directory) throws Exception` | The publisher passes a new numeric format directory; every file uses CREATE_NEW. |
+| 6730 | 15 | `private static JsonObject captureCity(Path directory, String age, Game city) throws Exception` |  |
+| 6746 | 3 | `private static byte[] unzip(Path path) throws IOException` |  |
+| 6749 | 3 | `private static void gzip(Path path, byte[] bytes) throws IOException` |  |
+| 6752 | 3 | `private static String hash(byte[] bytes) throws Exception` |  |
+| 6755 | 3 | `private static JsonObject object(byte[] bytes)` |  |
+| 6758 | 1 | `private static byte[] bytes(JsonObject json)` |  |
+| 6759 | 1 | **type** `private interface Action<T>` |  |
+| 6759 | 1 | `T run() throws Exception` _(in SaveCompatibilityCheck.Action)_ |  |
+| 6760 | 6 | `private static<T> T quiet(Action<T> action) throws Exception` |  |
+| 6766 | 1 | **type** `private interface Run` |  |
+| 6766 | 1 | `void run() throws Exception` _(in SaveCompatibilityCheck.Run)_ |  |
+| 6767 | 3 | `private static boolean rejects(Run action) throws Exception` |  |
 

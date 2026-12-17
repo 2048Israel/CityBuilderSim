@@ -1,4 +1,4 @@
-# Village1900Check.java - 972 lines · 29 methods · 11 constants · harnesses
+# Village1900Check.java - 993 lines · 30 methods · 11 constants · harnesses
 
 `ham/citybuildersim/Village1900Check.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
@@ -62,7 +62,7 @@
 > model's own constants and methods (RealEstate.TARGET_RENT_BURDEN, Sector.MIN_STAFFABLE_TO_ORDER, Recipes.homeScale(),
 > ArrivalMix.tradeShareAt()) and the twins' figures, with the margins below stated once.
 
-**Uses:** [Game](Game.md) (43), [LongPlaytest](LongPlaytest.md) (39), [JobType](JobType.md) (17), [Recipes](Recipes.md) (15), [PopulationManager](PopulationManager.md) (13), [WageBand](WageBand.md) (12), [BuildingsTemplate](BuildingsTemplate.md) (12), [EducationCheck](EducationCheck.md) (12), [AutoBuilder](AutoBuilder.md) (9), [AgeBand](AgeBand.md) (6), [EducationType](EducationType.md) (6), [Sector](Sector.md) (5), [Good](Good.md) (4), [HousingMarket](HousingMarket.md) (3), [ArrivalMix](ArrivalMix.md) (3), [GameFiles](GameFiles.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [FoundingSchools](FoundingSchools.md) (2), [RealEstate](RealEstate.md) (2), [AdultStage](AdultStage.md) (2), [TimeSkipReport](TimeSkipReport.md) (2), [TreasuryFund](TreasuryFund.md) (2), [Migration](Migration.md) (1), [HousingChoice](HousingChoice.md) (1), [Fitout](Fitout.md) (1), [FleetOrderSweepCheck](FleetOrderSweepCheck.md) (1), [RecipeChange](RecipeChange.md) (1), [BuildAdvice](BuildAdvice.md) (1), [Founding](Founding.md) (1), [PriceLevel](PriceLevel.md) (1)... and 2 more
+**Uses:** [Game](Game.md) (45), [LongPlaytest](LongPlaytest.md) (39), [JobType](JobType.md) (17), [Recipes](Recipes.md) (15), [PopulationManager](PopulationManager.md) (13), [WageBand](WageBand.md) (12), [BuildingsTemplate](BuildingsTemplate.md) (12), [EducationCheck](EducationCheck.md) (12), [AutoBuilder](AutoBuilder.md) (9), [AgeBand](AgeBand.md) (6), [EducationType](EducationType.md) (6), [Sector](Sector.md) (5), [GameFiles](GameFiles.md) (4), [BuildingsStacks](BuildingsStacks.md) (4), [Good](Good.md) (4), [HousingMarket](HousingMarket.md) (3), [ArrivalMix](ArrivalMix.md) (3), [FoundingSchools](FoundingSchools.md) (2), [RealEstate](RealEstate.md) (2), [AdultStage](AdultStage.md) (2), [TimeSkipReport](TimeSkipReport.md) (2), [TreasuryFund](TreasuryFund.md) (2), [Migration](Migration.md) (1), [HousingChoice](HousingChoice.md) (1), [Fitout](Fitout.md) (1), [FleetOrderSweepCheck](FleetOrderSweepCheck.md) (1), [RecipeChange](RecipeChange.md) (1), [BuildAdvice](BuildAdvice.md) (1), [Founding](Founding.md) (1), [PriceLevel](PriceLevel.md) (1)... and 2 more
 
 ## Sections
 
@@ -71,11 +71,11 @@
 | 161 | · 2 |
 | 231 | · 3 |
 | 448 | · 4 |
-| 572 | · 5 |
-| 616 | · 6 |
-| 660 | · 7 |
-| 679 | · 8 |
-| 737 | · the fixture |
+| 579 | · 5 |
+| 623 | · 6 |
+| 667 | · 7 |
+| 686 | · 8 |
+| 744 | · the fixture |
 
 ## Constants
 
@@ -109,7 +109,7 @@
 | 123 | `Game g` |  |
 | 452 | `double cashBefore, debtBefore, groundBefore` |  |
 | 453 | `long[] sitesBefore` |  |
-| 454 | `double proceeds, face, proceedsThisMonth, capitalThisMonth, groundThisMonth` |  |
+| 454 | `double proceeds, face, proceedsThisMonth, capitalThisMonth, groundThisMonth, cityMaterialsThisMonth` |  |
 | 455 | `int closingMonth` |  |
 | 457 | `final List<RoadOpened> roads` |  |
 
@@ -117,7 +117,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 69 | 904 | **type** `public class Village1900Check` | Why the 1900 city stalls (R1g's finding), and what R1g's two switches change: the playtest's village founded the 1900 way, played the playtest's way for five years beside its twin founded today's way. |
+| 69 | 925 | **type** `public class Village1900Check` | Why the 1900 city stalls (R1g's finding), and what R1g's two switches change: the playtest's village founded the 1900 way, played the playtest's way for five years beside its twin founded today's way. |
 | 75 | 1 | `static void check(String label, boolean ok)` |  |
 | 77 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 113 | 13 | **type** `static final class Seen` | What one city shows at the gate month and at the end. |
@@ -141,53 +141,54 @@
 | 357 | 77 | `static Game[] aggregateDemand(Game...played)` | One native public-works order calls for the standing crews, without changing either played sample or its calendar. |
 | 436 | 11 | `static double[] skillState(Game g)` | Stocks and kept school/apprentice flows observed before and after the fixture's order and native jobs phase. |
 
-### 4 (lines 448-571)
+### 4 (lines 448-578)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 451 | 72 | **type** `static final class RoadFunding` | Read the automatic works pass on each unmodified played month, before the rest of the budget moves the cash. |
+| 451 | 79 | **type** `static final class RoadFunding` | Reconcile the automatic works pass and its closing budget in the unmodified played town. |
 | 456 | 1 | **type** `record RoadOpened(BuildingsTemplate template, long atLeast)` _(in Village1900Check.RoadFunding)_ |  |
-| 459 | 46 | `void observe(Game g, boolean after)` _(in Village1900Check.RoadFunding)_ |  |
-| 506 | 10 | `void closed(Game g)` _(in Village1900Check.RoadFunding)_ |  |
-| 517 | 5 | `boolean allOpened(Game g)` _(in Village1900Check.RoadFunding)_ |  |
-| 524 | 3 | `static boolean cents(double a, double b)` |  |
-| 528 | 43 | `static void stall(Seen y1900, Seen today)` |  |
+| 459 | 47 | `void observe(Game g, boolean after)` _(in Village1900Check.RoadFunding)_ |  |
+| 507 | 4 | `void observeSiteSettlement(Game g, double cashBeforeSettlement)` _(in Village1900Check.RoadFunding)_ |  |
+| 512 | 11 | `void closed(Game g)` _(in Village1900Check.RoadFunding)_ |  |
+| 524 | 5 | `boolean allOpened(Game g)` _(in Village1900Check.RoadFunding)_ |  |
+| 531 | 3 | `static boolean cents(double a, double b)` |  |
+| 535 | 43 | `static void stall(Seen y1900, Seen today)` |  |
 
-### 5 (lines 572-615)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 574 | 41 | `static void home(Seen home, Seen stalled, Seen today)` |  |
-
-### 6 (lines 616-659)
+### 5 (lines 579-622)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 618 | 41 | `static void apprentices(Seen taught, Seen stalled)` |  |
+| 581 | 41 | `static void home(Seen home, Seen stalled, Seen today)` |  |
 
-### 7 (lines 660-678)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 662 | 15 | `static void todayUnmoved(Seen on, Seen off)` |  |
-
-### 8 (lines 679-736)
+### 6 (lines 623-666)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 681 | 43 | `static void walk(Seen home)` |  |
-| 726 | 11 | `static void quietly(Runnable step)` | Runs a step with the console quiet, the model's chatter left out of the report. |
+| 625 | 41 | `static void apprentices(Seen taught, Seen stalled)` |  |
 
-### the fixture (lines 737-972)
+### 7 (lines 667-685)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 747 | 3 | `static Seen play(String label, boolean the1900Way, boolean home, boolean apprentices)` | A city founded on the playtest's founding, the 1900 way or today's, founded and played as LongPlaytest.main() founds and plays it: the same switches, the automatic works on before the village is laid, the founding's m... |
-| 752 | 70 | `static Seen play(String label, boolean the1900Way, boolean home, boolean apprentices, FoundingSchools schools)` | ...and with the founding schools given, or its founding's own where none is (EDU2). |
-| 824 | 21 | `static void months(Seen seen, int n)` | Up to n of the player's months (LongPlaytest.runPlayer()), never past MONTHS: the gate weighed at the end of GATE_MONTH, the last arrivals summed. |
-| 847 | 11 | `static void weigh(Seen seen)` | The staffing gate on the exporters' first plant, and the diploma posts it wants. |
-| 860 | 6 | `static double[] postsByBand(Game g)` | The city's posts by wage band, as the playtest's labour trace adds them. |
-| 868 | 25 | `static void lastHorse(Game g)` | R1g: the last horse leaves no feed behind on a reused output row (the played city's reload fault). |
-| 895 | 67 | `static void schoolPlusDegrees()` | REV-R1gc2-1: gross school leavers cover the quota even when degrees make the diploma band's net flow smaller. |
-| 964 | 8 | `static long standing(Game g, String sector)` | How many buildings of a sector stand. |
+| 669 | 15 | `static void todayUnmoved(Seen on, Seen off)` |  |
+
+### 8 (lines 686-743)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 688 | 43 | `static void walk(Seen home)` |  |
+| 733 | 11 | `static void quietly(Runnable step)` | Runs a step with the console quiet, the model's chatter left out of the report. |
+
+### the fixture (lines 744-993)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 754 | 3 | `static Seen play(String label, boolean the1900Way, boolean home, boolean apprentices)` | A city founded on the playtest's founding, the 1900 way or today's, founded and played as LongPlaytest.main() founds and plays it: the same switches, the automatic works on before the village is laid, the founding's m... |
+| 759 | 84 | `static Seen play(String label, boolean the1900Way, boolean home, boolean apprentices, FoundingSchools schools)` | ...and with the founding schools given, or its founding's own where none is (EDU2). |
+| 845 | 21 | `static void months(Seen seen, int n)` | Up to n of the player's months (LongPlaytest.runPlayer()), never past MONTHS: the gate weighed at the end of GATE_MONTH, the last arrivals summed. |
+| 868 | 11 | `static void weigh(Seen seen)` | The staffing gate on the exporters' first plant, and the diploma posts it wants. |
+| 881 | 6 | `static double[] postsByBand(Game g)` | The city's posts by wage band, as the playtest's labour trace adds them. |
+| 889 | 25 | `static void lastHorse(Game g)` | R1g: the last horse leaves no feed behind on a reused output row (the played city's reload fault). |
+| 916 | 67 | `static void schoolPlusDegrees()` | REV-R1gc2-1: gross school leavers cover the quota even when degrees make the diploma band's net flow smaller. |
+| 985 | 8 | `static long standing(Game g, String sector)` | How many buildings of a sector stand. |
 

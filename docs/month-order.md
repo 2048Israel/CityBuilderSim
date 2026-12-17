@@ -8,7 +8,7 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 
 1. **L16209** `restorePendingMap();` → [Game.restorePendingMap](map/Game.md) (L3102)  
    _Restore the optional saved picture before this month's purchases or construction can change its land stamp._
-2. **L16217** `reformTheMoneys();` → [Game.reformTheMoneys](map/Game.md) (L27520)  
+2. **L16217** `reformTheMoneys();` → [Game.reformTheMoneys](map/Game.md) (L27523)  
    _THE MONEYS REFORM THEMSELVES (CUR1), in the gap between two presses where the player's own reform lands, before anything in the coming month is built, struck or priced: at a shared date every money..._
 3. **L16225** `autoSalesThisMonth.clear();`  
    _AUTOMATIC BUILDING FIRST (0.7.73; AutoBuilder), when the player has it on: between the presses, where the player's own Build lands, on the city the last press left and at the prices it was quoted -..._

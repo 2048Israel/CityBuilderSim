@@ -1,4 +1,4 @@
-# BuildingsTemplate.java - 1,818 lines · 206 methods · 2 constants · model
+# BuildingsTemplate.java - 1,836 lines · 207 methods · 2 constants · model
 
 `ham/citybuildersim/BuildingsTemplate.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
@@ -45,12 +45,12 @@
 | 582 | · THE OLD METAL A YARD TAKES (0.7.123, batch I4; docs/studies/spec-materials.md 2.5, 2.9) |
 | 606 | · THE EQUIPMENT IT CAN BE FITTED WITH (R1, 2026-11-05; research-design.md 2.1-2.2) |
 | 630 | · THE WAYS IT RUNS (R1c, 2026-11-05; research-design.md 2.1) |
-| 829 | · WHEN IT FIRST EXISTED (0.7.123, batch I4; R2, 2026-11-05; research-design.md 2.1, 7) |
-| 902 | · THE RAW COAL A PREPARATION PLANT WASHES (0.7.126, batch I6; docs/studies/spec-materials.md 2.5, 2.10) |
-| 1262 | WHAT A MODE IS GOOD AT (2026-09-16) |
-| 1389 | THE POWER ROWS (PW1; spec-electricity 2.3, 2.5) |
-| 1444 | · THE COOLING WATER AND THE BUILD-TIME FLOOR (PW2, 2026-11-23; spec-electricity 2.3) |
-| 1512 | WHAT KIND OF TRAFFIC THIS BUILDING MAKES (2026-09-16) |
+| 830 | · WHEN IT FIRST EXISTED (0.7.123, batch I4; R2, 2026-11-05; research-design.md 2.1, 7) |
+| 903 | · THE RAW COAL A PREPARATION PLANT WASHES (0.7.126, batch I6; docs/studies/spec-materials.md 2.5, 2.10) |
+| 1263 | WHAT A MODE IS GOOD AT (2026-09-16) |
+| 1390 | THE POWER ROWS (PW1; spec-electricity 2.3, 2.5) |
+| 1445 | · THE COOLING WATER AND THE BUILD-TIME FLOOR (PW2, 2026-11-23; spec-electricity 2.3) |
+| 1513 | WHAT KIND OF TRAFFIC THIS BUILDING MAKES (2026-09-16) |
 
 ## Enum constants
 
@@ -66,8 +66,8 @@
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 1553 | `BuildingsTemplate.TONNES_PER_WORKER` | `20` | One worker's monthly travel, as tonnes of freight. |
-| 1556 | `BuildingsTemplate.WORKERS_PER_HOME` | `1.2` | A home's monthly travel, as workers. |
+| 1554 | `BuildingsTemplate.TONNES_PER_WORKER` | `20` | One worker's monthly travel, as tonnes of freight. |
+| 1557 | `BuildingsTemplate.WORKERS_PER_HOME` | `1.2` | A home's monthly travel, as workers. |
 
 ## Fields (state)
 
@@ -120,47 +120,47 @@
 | 648 | `private String recipePieceId` |  |
 | 649 | `private java.util.List<RecipeChange> recipeChanges` |  |
 | 650 | `private Recipe runningFleet` |  |
-| 651 | `private Game crewGame` |  |
-| 652 | `private BuildingsStacks crewStack` |  |
-| 653 | `private boolean crewChanged` |  |
-| 654 | `private long[] changedCrew` |  |
-| 655 | `private double recipeProduction, recipeLand` |  |
-| 656 | `private Site recipeSite` |  |
-| 657 | `private double steamRailShare` |  |
-| 658 | `private double crackerPetrol` |  |
-| 702 | `private volatile String runsFitted, runsUnfitted` |  |
-| 846 | `private int since` |  |
-| 847 | `private String sinceText` |  |
-| 849 | `private int until` | PW9, REV-PW9 P1-b: an obsolete station remains in service, but the catalogue stops taking new orders. |
-| 913 | `private double wash` |  |
-| 927 | `int[] jobsByEducation` | enums |
-| 928 | `private int calendarDiplomaTransfer` |  |
-| 929 | `private BuildingType category` |  |
-| 1174 | `private HousingRecipe housingRecipe` |  |
-| 1271 | `private double freightGrade` |  |
-| 1272 | `private double transitCapacity` |  |
-| 1318 | `private double railCapacity` |  |
-| 1335 | `private double stationTonnes` |  |
-| 1359 | `private boolean siding` |  |
-| 1374 | `private boolean hydro` |  |
-| 1392 | `private double nameplate` | A power station's nameplate, kW: what it can put out in an hour, past its average (production1). |
-| 1395 | `private String fuel` | The good a fuelled station burns, by its Good name ("THERMAL_COAL"); blank for one that burns none (buildings.json "fuel"). |
-| 1398 | `private double heatRate` | A fuelled station's heat rate, Btu of fuel a kWh, as the sources state it (buildings.json "heatRate"). |
-| 1401 | `private double variableUpkeep` | A station's variable upkeep, US$ a MWh at today's level (buildings.json "variableUpkeep"). |
-| 1404 | `private String variable` | What kind of weather-bound output a station makes: "wind" for the Wind Farm, blank for the rest (buildings.json "variable"). |
-| 1457 | `private boolean cooling` | Whether it is cooled by water the city owns (buildings.json "cooling": true). |
-| 1460 | `private int buildMonths` | The fewest months it is built in, whatever the crews; 0 for no floor (buildings.json "buildMonths"). |
-| 1479 | `private BridgeWorks.Kind bridge` |  |
-| 1499 | `private double truckRoom` |  |
-| 1775 | `private double foundingCashCost` | What this building cost when the catalogue was read, before any currency reform - so a reformed city that reloads can divide it again. |
-| 1776 | `private double foundingUpkeep` |  |
-| 1792 | `private double struckAt` | What the founding figures were last divided by to give today's: the unit over the expected price level at the last re-seed, over any reform since. |
+| 652 | `private transient Game crewGame` | Live crew context and cached counts are rebuilt by the recipe pass after loading. |
+| 653 | `private transient BuildingsStacks crewStack` |  |
+| 654 | `private transient boolean crewChanged` |  |
+| 655 | `private transient long[] changedCrew` |  |
+| 656 | `private double recipeProduction, recipeLand` |  |
+| 657 | `private Site recipeSite` |  |
+| 658 | `private double steamRailShare` |  |
+| 659 | `private double crackerPetrol` |  |
+| 703 | `private volatile String runsFitted, runsUnfitted` |  |
+| 847 | `private int since` |  |
+| 848 | `private String sinceText` |  |
+| 850 | `private int until` | PW9, REV-PW9 P1-b: an obsolete station remains in service, but the catalogue stops taking new orders. |
+| 914 | `private double wash` |  |
+| 928 | `int[] jobsByEducation` | enums |
+| 929 | `private int calendarDiplomaTransfer` |  |
+| 930 | `private BuildingType category` |  |
+| 1175 | `private HousingRecipe housingRecipe` |  |
+| 1272 | `private double freightGrade` |  |
+| 1273 | `private double transitCapacity` |  |
+| 1319 | `private double railCapacity` |  |
+| 1336 | `private double stationTonnes` |  |
+| 1360 | `private boolean siding` |  |
+| 1375 | `private boolean hydro` |  |
+| 1393 | `private double nameplate` | A power station's nameplate, kW: what it can put out in an hour, past its average (production1). |
+| 1396 | `private String fuel` | The good a fuelled station burns, by its Good name ("THERMAL_COAL"); blank for one that burns none (buildings.json "fuel"). |
+| 1399 | `private double heatRate` | A fuelled station's heat rate, Btu of fuel a kWh, as the sources state it (buildings.json "heatRate"). |
+| 1402 | `private double variableUpkeep` | A station's variable upkeep, US$ a MWh at today's level (buildings.json "variableUpkeep"). |
+| 1405 | `private String variable` | What kind of weather-bound output a station makes: "wind" for the Wind Farm, blank for the rest (buildings.json "variable"). |
+| 1458 | `private boolean cooling` | Whether it is cooled by water the city owns (buildings.json "cooling": true). |
+| 1461 | `private int buildMonths` | The fewest months it is built in, whatever the crews; 0 for no floor (buildings.json "buildMonths"). |
+| 1480 | `private BridgeWorks.Kind bridge` |  |
+| 1500 | `private double truckRoom` |  |
+| 1793 | `private double foundingCashCost` | What this building cost when the catalogue was read, before any currency reform - so a reformed city that reloads can divide it again. |
+| 1794 | `private double foundingUpkeep` |  |
+| 1810 | `private double struckAt` | What the founding figures were last divided by to give today's: the unit over the expected price level at the last re-seed, over any reform since. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 27 | 1792 | **type** `public class BuildingsTemplate` | One kind of building, and what it costs to put up. |
+| 27 | 1810 | **type** `public class BuildingsTemplate` | One kind of building, and what it costs to put up. |
 
 ### WHERE A WATER WORKS DRAWS FROM (0.7.59, batch J2; spec-land 2.3) (lines 111-129)
 
@@ -293,183 +293,184 @@
 | 622 | 1 | `public java.util.List<Equipment> getEquipment()` | The pieces of equipment it can be fitted with, in the file's order; unmodifiable, empty for most buildings. |
 | 625 | 4 | `public Equipment getEquipment(String id)` | The piece of this id, or null if the building carries none of it. |
 
-### THE WAYS IT RUNS (R1c, 2026-11-05; research-design.md 2.1) (lines 630-828)
+### THE WAYS IT RUNS (R1c, 2026-11-05; research-design.md 2.1) (lines 630-829)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 661 | 1 | `public java.util.List<RecipeChange> getRecipeChanges()` | Independent discovery undos, in code order, anchored to the immutable default. |
-| 664 | 8 | `public BuildingsTemplate setRecipeChanges(java.util.List<RecipeChange> changes)` | Installs independent changes before the template first runs. |
-| 674 | 3 | `public boolean changeNeeds(String piece)` | Whether an independent recipe change needs this piece. |
-| 679 | 1 | `double recipeProduction()` | Utility output before any undo. |
-| 682 | 1 | `double recipeLand()` | Ground before any undo. |
-| 685 | 1 | `Site recipeSite()` | The immutable modern extraction coefficient and site identity. |
-| 688 | 1 | `public double steamRailShare()` | Share of rail engines on steam, for the actual fuel invoice. |
-| 691 | 1 | `public double crackerPetrol()` | Petrol per litre fed to this cracking unit after the chosen process. |
-| 694 | 7 | `void runRecipeExtras(double production, double land, double steamRail, double petrol, double dig)` | Sets the non-goods figures of the independent changes. |
-| 712 | 26 | `public BuildingsTemplate setRecipes(java.util.List<Recipe> list)` | Gives this building its recipes, in the order given; a copy, and null or empty is none (the one implicit default, its top level). |
-| 740 | 3 | `boolean qualificationsByYear()` | The calendar applies where there is no equipment path. |
-| 745 | 3 | `public java.util.List<Recipe> getRecipes()` | Its recipes in the file's order; unmodifiable. |
-| 750 | 6 | `public Recipe getRecipe(String id)` | The recipe of this id, or null if the building knows none of it. |
-| 758 | 4 | `public Recipe defaultRecipe()` | The default recipe: its top level, today's way (the one entry of a list that states no figure). |
-| 764 | 1 | `public boolean hasRecipeChoice()` | Whether it has a choice of ways to run: an independent change or a list with more than the default in it. |
-| 767 | 1 | `public String recipePieceId()` | The id of the piece of equipment its recipes need (at most one per template), or null where none does. |
-| 770 | 1 | `public Equipment recipePiece()` | The piece of equipment its recipes need, the template's "recipe piece": the buildings that have it run the recipes that need it, those that have not the ones that need nothing; null where no recipe needs one. |
-| 777 | 18 | `public void runRecipes(Recipe fitted, long fittedBuildings, Recipe unfitted, long unfittedBuildings)` | Sets this building's live figures to the recipes its two parts run, weighted by their buildings: `fitted` for `fittedBuildings` and `unfitted` for `unfittedBuildings` (a part with no building weighs nothing; with none... |
-| 797 | 16 | `private void setFigures(Recipe r)` | Sets the live figures to one recipe's, to the bit. |
-| 815 | 4 | `void setRunningRecipeIds(String[] ids)` | Retains the saved process decisions when independent equipment changes live figures. |
-| 821 | 4 | `public String[] runningRecipeIds()` | The ids of the recipes the fitted part and the unfitted part last ran (runRecipes()), in that order; the default's where it has run none. |
-| 827 | 1 | `boolean hasRunningRecipes()` | Whether this recipe list has reached production since it was installed. |
+| 662 | 1 | `public java.util.List<RecipeChange> getRecipeChanges()` | Independent discovery undos, in code order, anchored to the immutable default. |
+| 665 | 8 | `public BuildingsTemplate setRecipeChanges(java.util.List<RecipeChange> changes)` | Installs independent changes before the template first runs. |
+| 675 | 3 | `public boolean changeNeeds(String piece)` | Whether an independent recipe change needs this piece. |
+| 680 | 1 | `double recipeProduction()` | Utility output before any undo. |
+| 683 | 1 | `double recipeLand()` | Ground before any undo. |
+| 686 | 1 | `Site recipeSite()` | The immutable modern extraction coefficient and site identity. |
+| 689 | 1 | `public double steamRailShare()` | Share of rail engines on steam, for the actual fuel invoice. |
+| 692 | 1 | `public double crackerPetrol()` | Petrol per litre fed to this cracking unit after the chosen process. |
+| 695 | 7 | `void runRecipeExtras(double production, double land, double steamRail, double petrol, double dig)` | Sets the non-goods figures of the independent changes. |
+| 713 | 26 | `public BuildingsTemplate setRecipes(java.util.List<Recipe> list)` | Gives this building its recipes, in the order given; a copy, and null or empty is none (the one implicit default, its top level). |
+| 741 | 3 | `boolean qualificationsByYear()` | The calendar applies where there is no equipment path. |
+| 746 | 3 | `public java.util.List<Recipe> getRecipes()` | Its recipes in the file's order; unmodifiable. |
+| 751 | 6 | `public Recipe getRecipe(String id)` | The recipe of this id, or null if the building knows none of it. |
+| 759 | 4 | `public Recipe defaultRecipe()` | The default recipe: its top level, today's way (the one entry of a list that states no figure). |
+| 765 | 1 | `public boolean hasRecipeChoice()` | Whether it has a choice of ways to run: an independent change or a list with more than the default in it. |
+| 768 | 1 | `public String recipePieceId()` | The id of the piece of equipment its recipes need (at most one per template), or null where none does. |
+| 771 | 1 | `public Equipment recipePiece()` | The piece of equipment its recipes need, the template's "recipe piece": the buildings that have it run the recipes that need it, those that have not the ones that need nothing; null where no recipe needs one. |
+| 778 | 18 | `public void runRecipes(Recipe fitted, long fittedBuildings, Recipe unfitted, long unfittedBuildings)` | Sets this building's live figures to the recipes its two parts run, weighted by their buildings: `fitted` for `fittedBuildings` and `unfitted` for `unfittedBuildings` (a part with no building weighs nothing; with none... |
+| 798 | 16 | `private void setFigures(Recipe r)` | Sets the live figures to one recipe's, to the bit. |
+| 816 | 4 | `void setRunningRecipeIds(String[] ids)` | Retains the saved process decisions when independent equipment changes live figures. |
+| 822 | 4 | `public String[] runningRecipeIds()` | The ids of the recipes the fitted part and the unfitted part last ran (runRecipes()), in that order; the default's where it has run none. |
+| 828 | 1 | `boolean hasRunningRecipes()` | Whether this recipe list has reached production since it was installed. |
 
-### WHEN IT FIRST EXISTED (0.7.123, batch I4; R2, 2026-11-05; research-design.md 2.1, 7) (lines 829-901)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 852 | 1 | `public BuildingsTemplate setUntil(int year)` | Last calendar year for new orders, inclusive; zero means no end. |
-| 854 | 1 | `public int getUntil()` |  |
-| 857 | 1 | `public boolean offeredAt(int gameMonth)` | Whether new orders remain available at this date, independent of when the technology was discovered. |
-| 860 | 3 | `public BuildingsTemplate setSince(int year)` | Dates this building by a year: the year it first existed, the start year (1900) for one that stood before it; 0 or less is undated. |
-| 868 | 13 | `public BuildingsTemplate setSince(String text)` | Dates this building by a year ("1902") or a research catalogue code ("PE4"): blank, null or a year of 0 or less is undated. |
-| 883 | 1 | `public int getSince()` | The year it first existed (a code's entry's year; 0 for a code that is not in the catalogue), or 0 for a row not yet dated. |
-| 886 | 1 | `public String getSinceText()` | What the row says, as written: "" undated, "1902" a year, "PE4" a catalogue code. |
-| 889 | 3 | `public boolean knownAt(int gameMonth)` | Whether the catalogue offers it at a game month (month 1 = January 1900): from its year/code's month through its last order year, if any. |
-| 897 | 4 | `public boolean knownAt(int gameMonth, Research found)` | Whether it is known at a game month in a city whose research may have found its code first (R3): knownAt(int), or from the month the city found the code (Research.knownFrom()), while it remains offered. |
-
-### THE RAW COAL A PREPARATION PLANT WASHES (0.7.126, batch I6; docs/studies/spec-materials.md 2.5, 2.10) (lines 902-1261)
+### WHEN IT FIRST EXISTED (0.7.123, batch I4; R2, 2026-11-05; research-design.md 2.1, 7) (lines 830-902)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 916 | 4 | `public BuildingsTemplate setWash(double tonnesAMonth)` | Makes this a preparation plant washing `tonnesAMonth` of raw coal a month at nameplate; 0 or less is none. |
-| 922 | 1 | `public double getWash()` | Tonnes of raw coal it washes a month at nameplate; 0 for every building but the Coal Preparation Plant (0.7.126). |
-| 932 | 4 | `public BuildingsTemplate(String name, BuildingType category)` | barebones constructor |
-| 980 | 7 | `public BuildingsTemplate setJobs(JobType type, int number)` | setters (method chaining) |
-| 988 | 7 | `public BuildingsTemplate setCashCost(double cashCost)` |  |
-| 1004 | 13 | `BuildingsTemplate pricedAtFoundingLevel()` | THE FUNNEL FOR THE BUILDINGS' MONEY (EP1, Jerus 2026-10-30: "1900 price level"). |
-| 1018 | 4 | `public BuildingsTemplate setConstructionPoints(int constructionPoints)` |  |
-| 1023 | 4 | `public BuildingsTemplate setCapacity(int capacity)` |  |
-| 1028 | 6 | `public BuildingsTemplate setUpkeep(double upkeep)` |  |
-| 1040 | 8 | `public BuildingsTemplate setFoundingCosts(double cash, double upkeep)` | Sets the cash cost and the upkeep from figures in founding money (R1g's dated home, Recipes.dateHomes()): the founding figures exactly these, today's struck from them at the unit the template was last struck at, as se... |
-| 1049 | 4 | `public BuildingsTemplate setConstructionMaterials(int constructionMaterials)` |  |
-| 1054 | 4 | `public BuildingsTemplate setElectricityConsumption(int electricityConsumption)` |  |
-| 1059 | 4 | `public BuildingsTemplate setWaterConsumption(double waterConsumption)` |  |
-| 1064 | 4 | `public BuildingsTemplate setLandSqFt(double landSqFt)` |  |
-| 1069 | 4 | `public BuildingsTemplate setRoadLoad(double roadLoad)` |  |
-| 1074 | 4 | `public BuildingsTemplate setCoverage(int coverage)` |  |
-| 1079 | 4 | `public BuildingsTemplate setProduction1(double production1)` |  |
-| 1084 | 4 | `public BuildingsTemplate setProduction2(double production2)` |  |
-| 1089 | 4 | `public BuildingsTemplate setProductionModifier1(double productionModifier1)` |  |
-| 1094 | 4 | `public BuildingsTemplate setProductionModifier2(double productionModifier2)` |  |
-| 1099 | 4 | `public BuildingsTemplate setNationalized(boolean nationalized)` |  |
-| 1104 | 4 | `public BuildingsTemplate setId(int id)` |  |
-| 1109 | 4 | `public BuildingsTemplate setCare(CareType care)` |  |
-| 1114 | 4 | `public BuildingsTemplate setSafety(SafetyType safety)` |  |
-| 1119 | 4 | `public BuildingsTemplate setTeaches(EducationType teaches)` |  |
-| 1125 | 4 | `public BuildingsTemplate setResearches(ResearchCatalog.Field field)` | The field this Research Lab researches (R4); null clears it. |
-| 1130 | 4 | `public BuildingsTemplate setSource(Source source)` |  |
-| 1136 | 3 | `public Source getSource()` | What it draws from: FRESH for every building but a desalination plant (see the field's note). |
-| 1141 | 3 | `public boolean isSeaWater()` | A water works that draws the sea: a Desalination Plant (0.7.59). |
-| 1146 | 3 | `public boolean isFreshWater()` | A water works that draws fresh water, held to the city's limit: a Water Treatment Plant. |
-| 1151 | 3 | `public double getCashCost()` | getters |
-| 1161 | 3 | `public double getFoundingCashCost()` | The cash cost as the catalogue states it (ET2): buildings.json's figure, in thousands of founding dollars, before the unit and the expected price level it is struck at (seedConstants()) - which the price level and a c... |
-| 1166 | 3 | `public double getFoundingUpkeep()` | The upkeep as the catalogue states it, in founding money, as getFoundingCashCost() states the cash cost; the upkeep itself where none was struck. |
-| 1170 | 3 | `public int getConstructionPoints()` |  |
-| 1177 | 4 | `public HousingRecipe getHousingRecipe()` | Fixed dwelling/rights metadata, separate from the structure's physical recipe. |
-| 1182 | 7 | `public BuildingsTemplate setHousingRecipe(HousingRecipe recipe)` |  |
-| 1190 | 3 | `public int getDwellings()` |  |
-| 1194 | 4 | `public BuildingsTemplate setDwellings(int dwellings)` |  |
-| 1215 | 5 | `public int homeSize()` | How big a household one of these units takes, in people. |
-| 1229 | 4 | `public boolean adultsOnly()` | True for a flat too small to put a child in. |
-| 1234 | 3 | `public int getCapacity()` |  |
-| 1238 | 3 | `public double getUpkeep()` |  |
-| 1242 | 3 | `public int getConstructionMaterials()` |  |
-| 1246 | 3 | `public int getElectricityConsumption()` |  |
-| 1250 | 3 | `public double getWaterConsumption()` |  |
-| 1254 | 3 | `public double getLandSqFt()` |  |
-| 1258 | 3 | `public double getRoadLoad()` |  |
+| 853 | 1 | `public BuildingsTemplate setUntil(int year)` | Last calendar year for new orders, inclusive; zero means no end. |
+| 855 | 1 | `public int getUntil()` |  |
+| 858 | 1 | `public boolean offeredAt(int gameMonth)` | Whether new orders remain available at this date, independent of when the technology was discovered. |
+| 861 | 3 | `public BuildingsTemplate setSince(int year)` | Dates this building by a year: the year it first existed, the start year (1900) for one that stood before it; 0 or less is undated. |
+| 869 | 13 | `public BuildingsTemplate setSince(String text)` | Dates this building by a year ("1902") or a research catalogue code ("PE4"): blank, null or a year of 0 or less is undated. |
+| 884 | 1 | `public int getSince()` | The year it first existed (a code's entry's year; 0 for a code that is not in the catalogue), or 0 for a row not yet dated. |
+| 887 | 1 | `public String getSinceText()` | What the row says, as written: "" undated, "1902" a year, "PE4" a catalogue code. |
+| 890 | 3 | `public boolean knownAt(int gameMonth)` | Whether the catalogue offers it at a game month (month 1 = January 1900): from its year/code's month through its last order year, if any. |
+| 898 | 4 | `public boolean knownAt(int gameMonth, Research found)` | Whether it is known at a game month in a city whose research may have found its code first (R3): knownAt(int), or from the month the city found the code (Research.knownFrom()), while it remains offered. |
 
-### WHAT A MODE IS GOOD AT (2026-09-16) (lines 1262-1388)
+### THE RAW COAL A PREPARATION PLANT WASHES (0.7.126, batch I6; docs/studies/spec-materials.md 2.5, 2.10) (lines 903-1262)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1284 | 4 | `public BuildingsTemplate setFreightGrade(double grade)` | How much of this road is built for lorries, 0 to 1. |
-| 1289 | 1 | `public double getFreightGrade()` |  |
-| 1298 | 1 | `public boolean isHighway()` | Whether this is a highway (FR7, 2026-10-18): a road that is fully grade-separated, a freight grade of 1. |
-| 1308 | 4 | `public BuildingsTemplate setTransitCapacity(double riders)` | Commuter journeys a month this carries OFF the road, if it is transit. |
-| 1313 | 1 | `public double getTransitCapacity()` |  |
-| 1316 | 1 | `public boolean isTransit()` | True for a building whose whole purpose is carrying people. |
-| 1328 | 4 | `public BuildingsTemplate setRailCapacity(double tonnes)` | Tonnes a month this can haul across the city boundary, if it is rail. |
-| 1333 | 1 | `public double getRailCapacity()` |  |
-| 1349 | 4 | `public BuildingsTemplate setStationTonnes(double tonnes)` | Tonnes a month a station sorts (FR7, 2026-10-18): the Rail Depot's 50,000 and the Rail Terminal's 500,000; none for every other building. |
-| 1354 | 1 | `public double getStationTonnes()` |  |
-| 1357 | 1 | `public boolean isStation()` | True for a building that is a station: it sorts tonnes (getStationTonnes() &gt; 0). |
-| 1367 | 4 | `public BuildingsTemplate setSiding(boolean siding)` | Whether this track is a siding into one works (FR7): the Rail Spur, and no other. |
-| 1372 | 1 | `public boolean isSiding()` |  |
-| 1382 | 4 | `public BuildingsTemplate setHydro(boolean hydro)` | Whether this power station needs a river with a drop on the ground the city owns (HY1): the Hydro Station, and no other. |
-| 1387 | 1 | `public boolean isHydro()` |  |
+| 917 | 4 | `public BuildingsTemplate setWash(double tonnesAMonth)` | Makes this a preparation plant washing `tonnesAMonth` of raw coal a month at nameplate; 0 or less is none. |
+| 923 | 1 | `public double getWash()` | Tonnes of raw coal it washes a month at nameplate; 0 for every building but the Coal Preparation Plant (0.7.126). |
+| 933 | 4 | `public BuildingsTemplate(String name, BuildingType category)` | barebones constructor |
+| 981 | 7 | `public BuildingsTemplate setJobs(JobType type, int number)` | setters (method chaining) |
+| 989 | 7 | `public BuildingsTemplate setCashCost(double cashCost)` |  |
+| 1005 | 13 | `BuildingsTemplate pricedAtFoundingLevel()` | THE FUNNEL FOR THE BUILDINGS' MONEY (EP1, Jerus 2026-10-30: "1900 price level"). |
+| 1019 | 4 | `public BuildingsTemplate setConstructionPoints(int constructionPoints)` |  |
+| 1024 | 4 | `public BuildingsTemplate setCapacity(int capacity)` |  |
+| 1029 | 6 | `public BuildingsTemplate setUpkeep(double upkeep)` |  |
+| 1041 | 8 | `public BuildingsTemplate setFoundingCosts(double cash, double upkeep)` | Sets the cash cost and the upkeep from figures in founding money (R1g's dated home, Recipes.dateHomes()): the founding figures exactly these, today's struck from them at the unit the template was last struck at, as se... |
+| 1050 | 4 | `public BuildingsTemplate setConstructionMaterials(int constructionMaterials)` |  |
+| 1055 | 4 | `public BuildingsTemplate setElectricityConsumption(int electricityConsumption)` |  |
+| 1060 | 4 | `public BuildingsTemplate setWaterConsumption(double waterConsumption)` |  |
+| 1065 | 4 | `public BuildingsTemplate setLandSqFt(double landSqFt)` |  |
+| 1070 | 4 | `public BuildingsTemplate setRoadLoad(double roadLoad)` |  |
+| 1075 | 4 | `public BuildingsTemplate setCoverage(int coverage)` |  |
+| 1080 | 4 | `public BuildingsTemplate setProduction1(double production1)` |  |
+| 1085 | 4 | `public BuildingsTemplate setProduction2(double production2)` |  |
+| 1090 | 4 | `public BuildingsTemplate setProductionModifier1(double productionModifier1)` |  |
+| 1095 | 4 | `public BuildingsTemplate setProductionModifier2(double productionModifier2)` |  |
+| 1100 | 4 | `public BuildingsTemplate setNationalized(boolean nationalized)` |  |
+| 1105 | 4 | `public BuildingsTemplate setId(int id)` |  |
+| 1110 | 4 | `public BuildingsTemplate setCare(CareType care)` |  |
+| 1115 | 4 | `public BuildingsTemplate setSafety(SafetyType safety)` |  |
+| 1120 | 4 | `public BuildingsTemplate setTeaches(EducationType teaches)` |  |
+| 1126 | 4 | `public BuildingsTemplate setResearches(ResearchCatalog.Field field)` | The field this Research Lab researches (R4); null clears it. |
+| 1131 | 4 | `public BuildingsTemplate setSource(Source source)` |  |
+| 1137 | 3 | `public Source getSource()` | What it draws from: FRESH for every building but a desalination plant (see the field's note). |
+| 1142 | 3 | `public boolean isSeaWater()` | A water works that draws the sea: a Desalination Plant (0.7.59). |
+| 1147 | 3 | `public boolean isFreshWater()` | A water works that draws fresh water, held to the city's limit: a Water Treatment Plant. |
+| 1152 | 3 | `public double getCashCost()` | getters |
+| 1162 | 3 | `public double getFoundingCashCost()` | The cash cost as the catalogue states it (ET2): buildings.json's figure, in thousands of founding dollars, before the unit and the expected price level it is struck at (seedConstants()) - which the price level and a c... |
+| 1167 | 3 | `public double getFoundingUpkeep()` | The upkeep as the catalogue states it, in founding money, as getFoundingCashCost() states the cash cost; the upkeep itself where none was struck. |
+| 1171 | 3 | `public int getConstructionPoints()` |  |
+| 1178 | 4 | `public HousingRecipe getHousingRecipe()` | Fixed dwelling/rights metadata, separate from the structure's physical recipe. |
+| 1183 | 7 | `public BuildingsTemplate setHousingRecipe(HousingRecipe recipe)` |  |
+| 1191 | 3 | `public int getDwellings()` |  |
+| 1195 | 4 | `public BuildingsTemplate setDwellings(int dwellings)` |  |
+| 1216 | 5 | `public int homeSize()` | How big a household one of these units takes, in people. |
+| 1230 | 4 | `public boolean adultsOnly()` | True for a flat too small to put a child in. |
+| 1235 | 3 | `public int getCapacity()` |  |
+| 1239 | 3 | `public double getUpkeep()` |  |
+| 1243 | 3 | `public int getConstructionMaterials()` |  |
+| 1247 | 3 | `public int getElectricityConsumption()` |  |
+| 1251 | 3 | `public double getWaterConsumption()` |  |
+| 1255 | 3 | `public double getLandSqFt()` |  |
+| 1259 | 3 | `public double getRoadLoad()` |  |
 
-### THE POWER ROWS (PW1; spec-electricity 2.3, 2.5) (lines 1389-1443)
+### WHAT A MODE IS GOOD AT (2026-09-16) (lines 1263-1389)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1406 | 1 | `public BuildingsTemplate setNameplate(double kw)` |  |
-| 1407 | 1 | `public BuildingsTemplate setFuel(String good)` |  |
-| 1408 | 1 | `public BuildingsTemplate setHeatRate(double btuPerKwh)` |  |
-| 1409 | 1 | `public BuildingsTemplate setVariableUpkeep(double usdPerMwh)` |  |
-| 1410 | 1 | `public BuildingsTemplate setVariable(String kind)` |  |
-| 1413 | 1 | `public double getNameplate()` | The station's nameplate, kW: the row's, or with none its production1. |
-| 1416 | 8 | `public Good getFuel()` | The good the station burns; null when it burns none or names one the game does not have. |
-| 1425 | 1 | `public double getHeatRate()` |  |
-| 1427 | 1 | `public double getVariableUpkeep()` |  |
-| 1430 | 1 | `public boolean isWind()` | Whether this station's output is the wind's, shaped by the weather (PowerDispatch.windAt()). |
-| 1433 | 1 | `public boolean isSolar()` | Whether this station's output is the sun's, shaped by the day and the weather (PowerDispatch.solarAt(); PW2): buildings.json "variable": "solar". |
-| 1440 | 3 | `public double credit()` | The share of its average a station counts as firm alone (PW3): a wind farm's and a solar farm's output in the year's peak hours over its average with no other variable row standing, at the US fleet's place on a tracke... |
+| 1285 | 4 | `public BuildingsTemplate setFreightGrade(double grade)` | How much of this road is built for lorries, 0 to 1. |
+| 1290 | 1 | `public double getFreightGrade()` |  |
+| 1299 | 1 | `public boolean isHighway()` | Whether this is a highway (FR7, 2026-10-18): a road that is fully grade-separated, a freight grade of 1. |
+| 1309 | 4 | `public BuildingsTemplate setTransitCapacity(double riders)` | Commuter journeys a month this carries OFF the road, if it is transit. |
+| 1314 | 1 | `public double getTransitCapacity()` |  |
+| 1317 | 1 | `public boolean isTransit()` | True for a building whose whole purpose is carrying people. |
+| 1329 | 4 | `public BuildingsTemplate setRailCapacity(double tonnes)` | Tonnes a month this can haul across the city boundary, if it is rail. |
+| 1334 | 1 | `public double getRailCapacity()` |  |
+| 1350 | 4 | `public BuildingsTemplate setStationTonnes(double tonnes)` | Tonnes a month a station sorts (FR7, 2026-10-18): the Rail Depot's 50,000 and the Rail Terminal's 500,000; none for every other building. |
+| 1355 | 1 | `public double getStationTonnes()` |  |
+| 1358 | 1 | `public boolean isStation()` | True for a building that is a station: it sorts tonnes (getStationTonnes() &gt; 0). |
+| 1368 | 4 | `public BuildingsTemplate setSiding(boolean siding)` | Whether this track is a siding into one works (FR7): the Rail Spur, and no other. |
+| 1373 | 1 | `public boolean isSiding()` |  |
+| 1383 | 4 | `public BuildingsTemplate setHydro(boolean hydro)` | Whether this power station needs a river with a drop on the ground the city owns (HY1): the Hydro Station, and no other. |
+| 1388 | 1 | `public boolean isHydro()` |  |
 
-### THE COOLING WATER AND THE BUILD-TIME FLOOR (PW2, 2026-11-23; spec-electricity 2.3) (lines 1444-1511)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1462 | 1 | `public BuildingsTemplate setCooling(boolean cooling)` |  |
-| 1464 | 1 | `public BuildingsTemplate setBuildMonths(int months)` |  |
-| 1467 | 1 | `public boolean cooling()` | Whether it needs owned sea, lake or river to cool it (PW2): the steam rows. |
-| 1470 | 1 | `public int buildMonths()` | The fewest months it is built in, whatever the crews; 0 for none (PW2). |
-| 1473 | 5 | `public double fuelPerKwh()` | Units of fuel the station burns a kWh: its heat rate over the fuel's heat content; 0 with no fuel, no heat rate or no heat content. |
-| 1488 | 4 | `public BuildingsTemplate setBridge(BridgeWorks.Kind kind)` | Which long bridge this is (ET6): the Highway Bridge, the Rail Bridge and the Road Bridge, and no other building. |
-| 1494 | 1 | `public BridgeWorks.Kind bridgeKind()` | The kind of long bridge this is, or null for every other building. |
-| 1497 | 1 | `public boolean isBridge()` | Whether this is a long bridge (ET6). |
-| 1505 | 4 | `public BuildingsTemplate setTruckRoom(double trucks)` | Trucks a Truck Depot keeps (FR2): Freight's Haulage division's room; none for every other building. |
-| 1510 | 1 | `public double getTruckRoom()` |  |
-
-### WHAT KIND OF TRAFFIC THIS BUILDING MAKES (2026-09-16) (lines 1512-1818)
+### THE POWER ROWS (PW1; spec-electricity 2.3, 2.5) (lines 1390-1444)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1566 | 45 | `public double loadOf(Traffic stream)` | This building's road load, split by what is actually moving. |
-| 1612 | 3 | `public int getCoverage()` |  |
-| 1616 | 3 | `public double getProduction1()` |  |
-| 1620 | 3 | `public double getProduction2()` |  |
-| 1624 | 3 | `public double getProductionModifier1()` |  |
-| 1628 | 3 | `public double getProductionModifier2()` |  |
-| 1632 | 3 | `public boolean getNationalized()` |  |
-| 1635 | 3 | `public int getJobs(JobType type)` |  |
-| 1640 | 5 | `long standingJobs(JobType type, long quantity)` | Standing labour demand uses the fleet's own crew, including individual reclassifications. |
-| 1647 | 5 | `double averageJobs(JobType type)` | One standing unit's payroll share when the fleet has an unequal crew mix. |
-| 1654 | 4 | `void bindCrew(Game game, BuildingsStacks stack)` | The live stack whose crew the recipe pass supplied. |
-| 1660 | 3 | `void attachCrewStack(BuildingsStacks stack)` | A template may first reach the recipe pass before it has any stack. |
-| 1665 | 6 | `void clearFleetJobs(BuildingsStacks stack)` | A physical edit invalidates the whole crew even when the recipe selection stays the same. |
-| 1672 | 5 | `private long[] changedCrew()` |  |
-| 1679 | 3 | `int undatedJobs(JobType type)` | The selected recipe's jobs before the historical city's qualification adjustment. |
-| 1684 | 6 | `void dateJobs(double share)` | Applies the month's qualification adjustment to the standing process crew. |
-| 1691 | 3 | `public String getName()` |  |
-| 1695 | 3 | `public BuildingType getCategory()` |  |
-| 1699 | 3 | `public int getId()` |  |
-| 1703 | 3 | `public CareType getCare()` |  |
-| 1708 | 4 | `public BuildingsTemplate setRequiresLicence(JobType licence)` | The licence this building's practice needs, or null. |
-| 1714 | 1 | `public JobType getRequiresLicence()` | The licence this building's practice needs, or null if it needs none. |
-| 1717 | 3 | `public int getLicensedPosts()` | How many posts here need that licence - what the gate is measured against. |
-| 1721 | 3 | `public SafetyType getSafety()` |  |
-| 1725 | 3 | `public EducationType getTeaches()` |  |
-| 1730 | 3 | `public ResearchCatalog.Field getResearches()` | The field this building is a Research Lab of (R4), or null for every other building. |
-| 1738 | 5 | `public int getTotalJobs()` | sum of all jobs |
-| 1757 | 6 | `public void redenominate(double scale)` | What a building costs and what it costs to run, in the new unit. |
-| 1795 | 9 | `public void seedConstants(double unit)` | Re-seeds this template's price at a given unit (since 0.7.42, the unit over the expected price level). |
-| 1811 | 6 | `private void rememberFounding()` | ...and a reform moves the founding figure with it, so that a LATER re-seed at the new unit lands in the same place. |
+| 1407 | 1 | `public BuildingsTemplate setNameplate(double kw)` |  |
+| 1408 | 1 | `public BuildingsTemplate setFuel(String good)` |  |
+| 1409 | 1 | `public BuildingsTemplate setHeatRate(double btuPerKwh)` |  |
+| 1410 | 1 | `public BuildingsTemplate setVariableUpkeep(double usdPerMwh)` |  |
+| 1411 | 1 | `public BuildingsTemplate setVariable(String kind)` |  |
+| 1414 | 1 | `public double getNameplate()` | The station's nameplate, kW: the row's, or with none its production1. |
+| 1417 | 8 | `public Good getFuel()` | The good the station burns; null when it burns none or names one the game does not have. |
+| 1426 | 1 | `public double getHeatRate()` |  |
+| 1428 | 1 | `public double getVariableUpkeep()` |  |
+| 1431 | 1 | `public boolean isWind()` | Whether this station's output is the wind's, shaped by the weather (PowerDispatch.windAt()). |
+| 1434 | 1 | `public boolean isSolar()` | Whether this station's output is the sun's, shaped by the day and the weather (PowerDispatch.solarAt(); PW2): buildings.json "variable": "solar". |
+| 1441 | 3 | `public double credit()` | The share of its average a station counts as firm alone (PW3): a wind farm's and a solar farm's output in the year's peak hours over its average with no other variable row standing, at the US fleet's place on a tracke... |
+
+### THE COOLING WATER AND THE BUILD-TIME FLOOR (PW2, 2026-11-23; spec-electricity 2.3) (lines 1445-1512)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1463 | 1 | `public BuildingsTemplate setCooling(boolean cooling)` |  |
+| 1465 | 1 | `public BuildingsTemplate setBuildMonths(int months)` |  |
+| 1468 | 1 | `public boolean cooling()` | Whether it needs owned sea, lake or river to cool it (PW2): the steam rows. |
+| 1471 | 1 | `public int buildMonths()` | The fewest months it is built in, whatever the crews; 0 for none (PW2). |
+| 1474 | 5 | `public double fuelPerKwh()` | Units of fuel the station burns a kWh: its heat rate over the fuel's heat content; 0 with no fuel, no heat rate or no heat content. |
+| 1489 | 4 | `public BuildingsTemplate setBridge(BridgeWorks.Kind kind)` | Which long bridge this is (ET6): the Highway Bridge, the Rail Bridge and the Road Bridge, and no other building. |
+| 1495 | 1 | `public BridgeWorks.Kind bridgeKind()` | The kind of long bridge this is, or null for every other building. |
+| 1498 | 1 | `public boolean isBridge()` | Whether this is a long bridge (ET6). |
+| 1506 | 4 | `public BuildingsTemplate setTruckRoom(double trucks)` | Trucks a Truck Depot keeps (FR2): Freight's Haulage division's room; none for every other building. |
+| 1511 | 1 | `public double getTruckRoom()` |  |
+
+### WHAT KIND OF TRAFFIC THIS BUILDING MAKES (2026-09-16) (lines 1513-1836)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1567 | 45 | `public double loadOf(Traffic stream)` | This building's road load, split by what is actually moving. |
+| 1613 | 3 | `public int getCoverage()` |  |
+| 1617 | 3 | `public double getProduction1()` |  |
+| 1621 | 3 | `public double getProduction2()` |  |
+| 1625 | 3 | `public double getProductionModifier1()` |  |
+| 1629 | 3 | `public double getProductionModifier2()` |  |
+| 1633 | 3 | `public boolean getNationalized()` |  |
+| 1636 | 3 | `public int getJobs(JobType type)` |  |
+| 1641 | 5 | `long standingJobs(JobType type, long quantity)` | Standing labour demand uses the fleet's own crew, including individual reclassifications. |
+| 1648 | 5 | `double averageJobs(JobType type)` | One standing unit's payroll share when the fleet has an unequal crew mix. |
+| 1655 | 4 | `void bindCrew(Game game, BuildingsStacks stack)` | The live stack whose crew the recipe pass supplied. |
+| 1661 | 3 | `void attachCrewStack(BuildingsStacks stack)` | A template may first reach the recipe pass before it has any stack. |
+| 1666 | 6 | `void clearFleetJobs(BuildingsStacks stack)` | A physical edit invalidates the whole crew even when the recipe selection stays the same. |
+| 1674 | 15 | `void restoreCrew(boolean historical)` | Detaches the old city's crew before the stacks are replaced. |
+| 1690 | 5 | `private long[] changedCrew()` |  |
+| 1697 | 3 | `int undatedJobs(JobType type)` | The selected recipe's jobs before the historical city's qualification adjustment. |
+| 1702 | 6 | `void dateJobs(double share)` | Applies the month's qualification adjustment to the standing process crew. |
+| 1709 | 3 | `public String getName()` |  |
+| 1713 | 3 | `public BuildingType getCategory()` |  |
+| 1717 | 3 | `public int getId()` |  |
+| 1721 | 3 | `public CareType getCare()` |  |
+| 1726 | 4 | `public BuildingsTemplate setRequiresLicence(JobType licence)` | The licence this building's practice needs, or null. |
+| 1732 | 1 | `public JobType getRequiresLicence()` | The licence this building's practice needs, or null if it needs none. |
+| 1735 | 3 | `public int getLicensedPosts()` | How many posts here need that licence - what the gate is measured against. |
+| 1739 | 3 | `public SafetyType getSafety()` |  |
+| 1743 | 3 | `public EducationType getTeaches()` |  |
+| 1748 | 3 | `public ResearchCatalog.Field getResearches()` | The field this building is a Research Lab of (R4), or null for every other building. |
+| 1756 | 5 | `public int getTotalJobs()` | sum of all jobs |
+| 1775 | 6 | `public void redenominate(double scale)` | What a building costs and what it costs to run, in the new unit. |
+| 1813 | 9 | `public void seedConstants(double unit)` | Re-seeds this template's price at a given unit (since 0.7.42, the unit over the expected price level). |
+| 1829 | 6 | `private void rememberFounding()` | ...and a reform moves the founding figure with it, so that a LATER re-seed at the new unit lands in the same place. |
 
