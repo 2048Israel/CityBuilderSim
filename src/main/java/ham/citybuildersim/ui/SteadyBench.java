@@ -148,6 +148,21 @@ public final class SteadyBench {
         });
     }
 
+    /** Independent reading of the words in view on the page's scroller before a month (KAN1 scroll-anchoring law). */
+    public ham.citybuildersim.KeptScrollReading takePageReading() throws Exception {
+        return FollowBench.fx(() -> ham.citybuildersim.KeptScrollReading.take(PagePictures.pageScroller(stage.getScene().getRoot())));
+    }
+
+    /** Whether the page's scroller kept the reading anchor within `tolerance` px after a month, or a failure line. */
+    public String pageReadingLost(ham.citybuildersim.KeptScrollReading reading, double tolerance) throws Exception {
+        return FollowBench.fx(() -> reading.lost(PagePictures.pageScroller(stage.getScene().getRoot()), tolerance));
+    }
+
+    /** The surviving anchored word and its screen/content Y before and after the month, or null on pixel fallback. */
+    public String pageReadingWitness(ham.citybuildersim.KeptScrollReading reading) throws Exception {
+        return FollowBench.fx(() -> reading.witness(PagePictures.pageScroller(stage.getScene().getRoot())));
+    }
+
     /** The pages of the walk with something standing over the map (UX5): the card of a building, a set lit, a set lit beside a page. */
     public static final List<String> HOOKS = List.of("map-card", "map-lit", "map-panel");
 
