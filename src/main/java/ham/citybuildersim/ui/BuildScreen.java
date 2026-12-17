@@ -2832,7 +2832,7 @@ public final class BuildScreen {
                 + formatter.format(s.count()) + " × " + s.template().getName();
         String next = s.runnerUpValue() == null ? "" : "\nNext best · " + s.runnerUp().getName()
                 + " · Net cost " + money(s.runnerUpValue().net());
-        String tip = s.value() == null ? "Order total · " + paid(s.price(), s.count())
+        String tip = s.value() == null ? "Order total · " + paid(total, s.count())
                 : planWords(s.value()) + "\nSpare capacity affects order size and does not count as lost output." + next;
         return new CardWords(does, sized, land, tip, deferralWords(g.getAutoBuilder(), s), press, shortfall);
     }
@@ -4484,7 +4484,8 @@ public final class BuildScreen {
                     statPair("Road load", formatter.format(t.getRoadLoad())),
                     statPair("Electricity", electricityWords(f)),
                     statPair("Water", formatter.format(f.newUnit().getWaterConsumption()))));
-            if (tile.posts() != 0 || f.releasesStaff()) rows.add(statPair("Wages at full staffing", monthlyCostWords(f.fullPayroll(ui.game))));
+            if (tile.posts() != 0 || f.releasesStaff()) rows.add(statPair(
+                    f.releasesStaff() ? "Change in wages" : "Wages at full staffing", monthlyCostWords(f.fullPayroll(ui.game))));
             if (tile.investors() != null) rows.add(statPair("Owner’s estimated profit", money(tile.investors().estimate()) + "/mo"));
             return rows;
         }));

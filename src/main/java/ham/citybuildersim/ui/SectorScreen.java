@@ -5124,7 +5124,8 @@ final class SectorScreen {
     private Node fitPill(BuildingsTemplate t) {
         int month = ui.game.getMonth();
         double unit = ui.game.getDenomination().getUnit();
-        MoneyText words = fitRefusedMonth == month && fitRefusedKey != null && fitRefusedKey.startsWith(t.getId() + ":")
+        boolean outdatedOffer = replacementFit != null && replacementFit.epoch() != ui.game.moneyEpoch();
+        MoneyText words = !outdatedOffer && fitRefusedMonth == month && fitRefusedKey != null && fitRefusedKey.startsWith(t.getId() + ":")
                 ? (fitRefusedUnit == unit ? fitRefused : fitRefused.scaled(fitRefusedUnit / unit)) : null;
         String notice = words == null ? null : words.render(ui.game.getCurrency());
         BuildingsStacks stack = ui.game.getBuildingManager().getStack(t);
@@ -5133,8 +5134,7 @@ final class SectorScreen {
         for (Equipment piece : t.getEquipment()) {
             if (!piece.knownAt(month, ui.game.getResearch()) || stack.getUnfitted(piece.getId()) - ui.game.getFittings().onSite(t.getId(), piece.getId()) <= 0) continue;
             String key = t.getId() + ":" + piece.getId();
-            boolean confirming = notice != null && key.equals(fitRefusedKey) && replacementFit != null
-                    && replacementFit.epoch() == ui.game.moneyEpoch();
+            boolean confirming = notice != null && key.equals(fitRefusedKey) && replacementFit != null;
             Game.CityRefit offer = confirming ? replacementFit : ui.game.quoteCityRefit(t, piece.getId());
             double cost = offer.cost();
             return Kept.scope("fit:" + piece.getId(), () -> {

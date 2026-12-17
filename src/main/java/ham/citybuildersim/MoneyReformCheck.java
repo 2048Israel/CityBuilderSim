@@ -2629,7 +2629,7 @@ public class MoneyReformCheck {
             Bank.Preferred.copy()Bank.Preferred : DataSave
             Exchange.State.copy()Exchange.State : DataSave
             Game.<init>()void : ui/UserInterface
-            Game.<init>(GameFiles)void : CpiCoverageFinding CpiReferenceFinding KeptPaperFixture LongPlaytest ReformFields ReformFlowTwin ReformPanelTwin ReformPayments ReformTwin ReplayCity ShadowBasket ui/PagePictures ui/UiProbe ui/UserInterface
+            Game.<init>(GameFiles)void : CpiCoverageFinding CpiReferenceFinding KeptPaperFixture LongPlaytest OrderSettlementCases ReformFields ReformFlowTwin ReformPanelTwin ReformPayments ReformTwin ReplayCity ShadowBasket ui/PagePictures ui/UiProbe ui/UserInterface
             Game.<init>(GameFiles,Founding)void : LongPlaytest ReformDials
             Game.autosave(java.lang.String)void : ui/UiProbe
             Game.autosaveStatus()java.lang.String : ui/UserInterface
@@ -2638,12 +2638,12 @@ public class MoneyReformCheck {
             Game.exitAllowed(GameFiles.Result)boolean : ui/UserInterface
             Game.keepAutosaveIn(int,SaveHeader,java.util.function.Consumer)void : ui/UserInterface
             Game.keepReplayMap()Game.ReplayMap : ReplayCity
-            Game.licenceFeesForSave()java.util.Map : RecipeChanges
+            Game.licenceFeesForSave()java.util.Map : LicenceFees RecipeChanges
             Game.loadGame(int)void : LongPlaytest ui/PagePictures
             Game.loadGameSave(int)void : CpiCoverageFinding KeptPaperFixture LongPlaytest ReformFields ReformPayments ReplayCity ui/UiProbe ui/UserInterface
             Game.markReplayCopy()void : ReplayCity
             Game.newGame()void : CpiCoverageFinding ReformFlowTwin ReformPanelTwin ReformPayments ReformTwin
-            Game.newGame(Founding)void : CpiReferenceFinding ui/UserInterface
+            Game.newGame(Founding)void : CpiReferenceFinding OrderSettlementCases ui/UserInterface
             Game.prepareSaveForChecks(int,java.lang.String)SaveWriter.Job : KeptPaperFixture
             Game.recordingFolder()java.nio.file.Path : ui/InputRecorder ui/LaunchNoteBench ui/MapBench ui/ReplayMode ui/ReplayMoveProbe
             Game.reformCurrency(double)boolean : ReformDials
@@ -2758,7 +2758,7 @@ public class MoneyReformCheck {
             Game.resolveBank()double : LongPlaytest
             Game.restoreTreasuryMonth(double[])void : ReformFields
             Game.setAutoSubsidised(java.lang.String,boolean)void : LongPlaytest
-            Game.setCashForTest(double)void : CpiReferenceFinding KeptPaperFixture LongPlaytest ReformDials ReformFields ReformFlowTwin ReformPayments ReformTwin
+            Game.setCashForTest(double)void : CpiReferenceFinding KeptPaperFixture LongPlaytest OrderSettlementCases ReformDials ReformFields ReformFlowTwin ReformPayments ReformTwin
             Game.settleConstructionControl(ConstructionControl.Events)void : SimulationEngine
             Game.settleCrewsOnSites()void : SimulationEngine
             Game.settleForeignCrews(Game.ForeignOffer,double)void : SimulationEngine
