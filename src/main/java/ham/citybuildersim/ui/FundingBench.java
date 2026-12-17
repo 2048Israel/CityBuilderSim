@@ -484,12 +484,43 @@ public final class FundingBench {
         return fx(() -> map().hasPick() ? List.copyOf(map().pickIds()) : List.of());
     }
 
-    /** Lays the largest quick pick onto the main map (LND1-B): returns the parcel ids picked. */
+    /**
+     * Clicks the actual rendered largest "Pick it for me" button node in the Land office panel and waits
+     * deterministically for draft pricing and ground fields to finish before sampling parcel IDs (REV-LND1-B #23).
+     */
     public List<Integer> pickLargestQuick() throws Exception {
-        act(() -> {
-            List<LandQuickPicks.Pick> qps = map().quickPicks();
-            if (qps != null && !qps.isEmpty()) map().applyQuickPick(qps.get(qps.size() - 1));
+        long until = System.currentTimeMillis() + 6_000;
+        while (fx(() -> map().quickPicksPending()) && System.currentTimeMillis() < until) Thread.sleep(25);
+        boolean clicked = fx(() -> {
+            List<Node> btns = new ArrayList<>();
+            FrameBench.walk(ui.frame.sheet, n -> {
+                if (PagePictures.shown(n) && n instanceof javafx.scene.layout.VBox box && !box.isDisabled()
+                        && box.getOnMouseClicked() != null && !box.getChildren().isEmpty()
+                        && box.getChildren().get(0) instanceof javafx.scene.control.Labeled l
+                        && l.getText() != null && l.getText().startsWith("+")) {
+                    btns.add(box);
+                }
+            });
+            if (btns.isEmpty()) return false;
+            Node largest = btns.get(btns.size() - 1);
+            for (javafx.event.EventType<MouseEvent> type : List.of(MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED, MouseEvent.MOUSE_CLICKED)) {
+                Event.fireEvent(largest, FrameBench.mouse(largest, type, type == MouseEvent.MOUSE_PRESSED));
+            }
+            return true;
         });
+        if (!clicked) return List.of();
+        long waitEnd = System.currentTimeMillis() + 6_000;
+        while (System.currentTimeMillis() < waitEnd) {
+            boolean ready = fx(() -> {
+                MapView mv = map();
+                if (mv.pickPricing()) return false;
+                List<Integer> ids = mv.pickIds();
+                return !ids.isEmpty() && mv.pickFields(ids) != null;
+            });
+            if (ready) break;
+            Thread.sleep(25);
+        }
+        act(() -> {});
         return mapPicks();
     }
 

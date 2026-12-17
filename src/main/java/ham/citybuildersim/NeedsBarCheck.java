@@ -724,7 +724,15 @@ public class NeedsBarCheck {
                 && near(bar[1], ground[1] + NeedsBench.off(), PX) && near(bar[0] + bar[2], ground[0] + ground[2] - NeedsBench.off(), PX),
                 box(bar) + " ground " + box(ground) + " room " + java.util.Arrays.toString(room));
         b.pickEvery();
-        check("...a quick pick laid onto the map leaves the land office tools open and the needs bar unobstructed", f.landTools() && b.bar() != null);
+        f.mapIdle(3_000);
+        double[] bar2 = b.bar(), tag = b.pickTagBox(), sheet = b.sheetBox();
+        boolean tagNoBarOverlap = tag != null && bar2 != null
+                && (tag[0] + tag[2] <= bar2[0] + 0.5 || bar2[0] + bar2[2] <= tag[0] + 0.5
+                || tag[1] + tag[3] <= bar2[1] + 0.5 || bar2[1] + bar2[3] <= tag[1] + 0.5);
+        boolean tagClearOfPanel = tag != null && (sheet == null || tag[0] >= sheet[0] + sheet[2] - 0.5);
+        check("Finding 22: a quick pick laid onto the map draws its price tag clear of both the needs bar and the left panel",
+                f.landTools() && bar2 != null && tagNoBarOverlap && tagClearOfPanel,
+                "tag=" + box(tag) + " bar=" + box(bar2) + " panel=" + box(sheet));
         f.key(javafx.scene.input.KeyCode.ESCAPE);
         if (!f.landTools()) f.open("land-map", null, null);
         b.click(CityNeeds.Circle.POWER);

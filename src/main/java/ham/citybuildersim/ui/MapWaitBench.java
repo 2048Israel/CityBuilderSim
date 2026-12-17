@@ -728,6 +728,123 @@ public final class MapWaitBench {
     /** (LND1-B) Whether the main map currently has an active land pick. */
     public boolean hasPick() throws Exception { return fx(() -> map().hasPick()); }
 
+    /** (LND1-B) Visible label strings inside the Land office panel sheet. */
+    public List<String> panelWords() throws Exception {
+        return fx(() -> {
+            List<String> out = new ArrayList<>();
+            walk(ui.frame.sheet, n -> {
+                if (PagePictures.shown(n) && n instanceof javafx.scene.control.Labeled l && l.getText() != null && !l.getText().isEmpty()) {
+                    out.add(l.getText());
+                }
+            });
+            return out;
+        });
+    }
+
+    /** (LND1-B) Name of the worker thread executor backing quickPickRead (must be separate from QUOTES / land-quote). */
+    public String quickPickWorkerThreadName() throws Exception {
+        return fx(() -> {
+            Object qp = get(map(), "quickPickRead");
+            Object away = get(qp, "away");
+            return away == MapView.QUOTES ? "land-quote" : "separate";
+        });
+    }
+
+    /** (LND1-B) Current panel quickPickRead failure flag (read via reflection so it works before & after mend). */
+    public boolean quickPicksFailed() throws Exception {
+        return fx(() -> ((MapRead<?>) get(map(), "quickPickRead")).failed());
+    }
+
+    /** (LND1-B) Leaves the office while quickPickRead is still pending, without waiting for it to finish. */
+    public void leaveOfficeNow() throws Exception {
+        fx(() -> { ui.frame.showGround(); return null; });
+    }
+
+    /** (LND1-B) Zooms the globe out to its PICTURE tier (and optionally spins to the far side of Earth). */
+    public boolean zoomToGlobePicture(boolean farSide) throws Exception {
+        return fx(() -> {
+            GlobeFrame gl = (GlobeFrame) get(map(), "globe");
+            if (gl == null) return false;
+            if (farSide) gl.set(-gl.cityLat(), gl.cityLon() >= 0 ? gl.cityLon() - 180 : gl.cityLon() + 180, GlobeFrame.PICTURE_FROM_KM * 4);
+            else gl.fit();
+            call("follow", new Class<?>[] {});
+            call("syncCard", new Class<?>[] {});
+            call("requestDraw", new Class<?>[] {});
+            return gl.tier() == GlobeFrame.PICTURE;
+        });
+    }
+
+    /** (LND1-B) Whether the map is currently in an editable tier (not globe PICTURE). */
+    public boolean offersDrawnNow() throws Exception {
+        return fx(() -> {
+            GlobeFrame gl = (GlobeFrame) get(map(), "globe");
+            return gl == null || gl.tier() != GlobeFrame.PICTURE;
+        });
+    }
+
+    /** (LND1-B) Clicks the first rendered quick-pick button in the Land office panel. */
+    public boolean clickFirstQuickPick() throws Exception {
+        return fx(() -> {
+            javafx.scene.Node[] target = { null };
+            walk(ui.frame.sheet, node -> {
+                if (target[0] == null && node instanceof javafx.scene.control.Label l && l.getText() != null && l.getText().startsWith("+")
+                        && l.getParent() != null && l.getParent().getOnMouseClicked() != null && PagePictures.shown(l)) {
+                    target[0] = l.getParent();
+                }
+            });
+            if (target[0] == null) return false;
+            javafx.event.Event.fireEvent(target[0], mouse(javafx.scene.input.MouseEvent.MOUSE_CLICKED,
+                    0, 0, javafx.scene.input.MouseButton.PRIMARY, 1, false));
+            return true;
+        });
+    }
+
+    /** (LND1-B) Whether Your pick currently has an enabled Buy button. */
+    public boolean buyButtonEnabled() throws Exception {
+        return fx(() -> {
+            boolean[] enabled = { false };
+            walk(ui.frame.sheet, n -> {
+                if (n instanceof Pieces.ActionButton b && b.press().main() != null
+                        && b.press().main().startsWith("Buy for ") && !b.isDisabled()) {
+                    enabled[0] = true;
+                }
+            });
+            return enabled[0];
+        });
+    }
+
+    /** (LND1-B) Active pick parcel ids from MapView. */
+    public List<Integer> pickIds() throws Exception {
+        return fx(() -> List.copyOf(map().pickIds()));
+    }
+
+    /** (LND1-B) Clicks a plot directly through MapView.clickOnPlot (for multi-square L-shape edit tests). */
+    public boolean clickPlotDirect(long x, long y) throws Exception {
+        return fx(() -> map().clickOnPlot(x, y));
+    }
+
+    /** (LND1-B) Clicks the first enabled ActionButton inside the Land office panel matching a prefix (e.g. "Buy 2 plots"). */
+    public boolean pressActionStartingWith(String prefix) throws Exception {
+        return fx(() -> {
+            Pieces.ActionButton[] target = { null };
+            walk(ui.frame.sheet, n -> {
+                if (target[0] == null && PagePictures.shown(n) && n instanceof Pieces.ActionButton b && !b.isDisabled()
+                        && b.press() != null && b.press().main() != null && b.press().main().startsWith(prefix)) {
+                    target[0] = b;
+                }
+            });
+            if (target[0] == null) return false;
+            javafx.event.Event.fireEvent(target[0], mouse(javafx.scene.input.MouseEvent.MOUSE_CLICKED,
+                    0, 0, javafx.scene.input.MouseButton.PRIMARY, 1, false));
+            return true;
+        });
+    }
+
+    /** (LND1-B) Runs an action on the FX thread and redraws the Land office panel cleanly. */
+    public void onFx(Runnable r) throws Exception {
+        fx(() -> { r.run(); return null; });
+    }
+
     /** (LND1-B) Checks the Your pick Buy button's state (cold: disabled "Reading ground…", firing buys nothing; warm: enabled "Buy for …"). */
     public boolean panelBuyState(boolean cold) throws Exception {
         return fx(() -> {

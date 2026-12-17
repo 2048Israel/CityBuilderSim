@@ -1023,16 +1023,155 @@ public class MapHooksCheck {
         double[] at = b.screenOf(plot[0], plot[1]);
         check("fixture: the pickable plot is on the canvas", at != null);
         if (at == null) return;
+        long expectedKey = LandMap.blockAt(level, plot[0], plot[1]);
         b.click(at[0], at[1]);
         // The panel may first say its fields are being read (MWT2): it draws itself again when they are in.
         for (long until = System.currentTimeMillis() + IDLE_MS; b.buyPresses().isEmpty() && System.currentTimeMillis() < until; ) Thread.sleep(40);
         List<String> pay = b.buyPresses();
-        check("A CLICK ON A PICKABLE SQUARE ADDS IT TO YOUR PICK on the panel", b.buyShown() && !b.buyFor().isEmpty(),
-                b.buyShown() + " " + b.buyFor());
+        java.util.Set<Long> pickedNow = b.pickedBlocks();
+        check("Finding 22: A CLICK ON A PICKABLE SQUARE ADDS THAT EXACT SQUARE TO YOUR PICK on the panel",
+                b.buyShown() && !b.buyFor().isEmpty() && pickedNow.equals(java.util.Set.of(expectedKey)),
+                "shown=" + b.buyShown() + " for=" + b.buyFor() + " blocks=" + pickedNow + " expected=" + expectedKey);
         check("...with its Buy button (or Buy ... on credit when short)", pay.stream().anyMatch(w -> w.startsWith("Buy for ")), pay.toString());
+
+        // Finding 13: stationary pointer hover card refreshes after Esc clears the pick.
+        List<String> hoverPicked = b.hoverAt(at[0], at[1]);
+        check("fixture: hovering the picked square shows a hover card", !hoverPicked.isEmpty(), hoverPicked.toString());
+        b.frame.key(javafx.scene.input.KeyCode.ESCAPE);
+        b.frame.mapIdle(IDLE_MS);
+        List<String> hoverAfterEsc = b.hoverCardLines();
+        check("Finding 13: Esc refreshes the stationary pointer's hover card (no longer says Click to drop or Your pick)",
+                !b.buyShown() && hoverAfterEsc.stream().noneMatch(l -> l.contains("Click to drop") || l.contains("Your pick:")),
+                hoverAfterEsc.toString());
+
+        // Finding 9: single 4-connected shape — clicking opposite city edge is refused; removing a bridge square is refused.
+        long[] oppositePlot = null;
+        long expBx = LandMap.blockX(expectedKey), expBy = LandMap.blockY(expectedKey);
+        for (long by = by1; by >= by0 && oppositePlot == null; by--) {
+            for (long bx = bx1; bx >= bx0 && oppositePlot == null; bx--) {
+                if (Math.abs(bx - expBx) + Math.abs(by - expBy) < 3) continue;
+                long k = LandMap.blockKey(bx, by);
+                if (!LandMap.pickable(cityLand, level, k, java.util.Set.of(), List.of())) continue;
+                long[] r = LandMap.blockRect(level, k);
+                for (long y = r[1]; y < r[3] && oppositePlot == null; y++) {
+                    for (long x = r[0]; x < r[2] && oppositePlot == null; x++) {
+                        if (!cityLand.ownsPlot(x, y)) oppositePlot = new long[] { x, y };
+                    }
+                }
+            }
+        }
+        b.click(at[0], at[1]);
+        for (long until = System.currentTimeMillis() + IDLE_MS; b.buyFor().isEmpty() && System.currentTimeMillis() < until; ) Thread.sleep(40);
+        if (oppositePlot != null) {
+            boolean tookOpp = b.clickPlotDirect(oppositePlot[0], oppositePlot[1]);
+            check("Finding 9: clicking a square on the opposite edge of the city is refused (one connected shape)",
+                    !tookOpp && b.pickedBlocks().equals(java.util.Set.of(expectedKey)),
+                    "tookOpp=" + tookOpp + " blocks=" + b.pickedBlocks());
+        }
+        // Build 3-in-a-row connected squares touching the city and try dropping the middle bridge square.
+        long[] bridgeChain = null; // {aX, aY, bX, bY, cX, cY} in block coords
+        for (long by = by0; by <= by1 && bridgeChain == null; by++) {
+            for (long bx = bx0; bx <= bx1 - 2 && bridgeChain == null; bx++) {
+                long ka = LandMap.blockKey(bx, by), kb = LandMap.blockKey(bx + 1, by), kc = LandMap.blockKey(bx + 2, by);
+                if (LandMap.pickable(cityLand, level, ka, java.util.Set.of(), List.of())
+                        && LandMap.pickable(cityLand, level, kb, java.util.Set.of(), List.of())
+                        && LandMap.pickable(cityLand, level, kc, java.util.Set.of(), List.of())) {
+                    bridgeChain = new long[] { bx, by, bx + 1, by, bx + 2, by };
+                }
+            }
+        }
+        if (bridgeChain != null) {
+            b.frame.key(javafx.scene.input.KeyCode.ESCAPE);
+            long[] ra = LandMap.blockRect(level, LandMap.blockKey(bridgeChain[0], bridgeChain[1]));
+            long[] rb = LandMap.blockRect(level, LandMap.blockKey(bridgeChain[2], bridgeChain[3]));
+            long[] rc = LandMap.blockRect(level, LandMap.blockKey(bridgeChain[4], bridgeChain[5]));
+            long[] pa = firstUnownedIn(cityLand, ra), pb = firstUnownedIn(cityLand, rb), pc = firstUnownedIn(cityLand, rc);
+            if (pa != null && pb != null && pc != null) {
+                b.clickPlotDirect(pa[0], pa[1]);
+                b.clickPlotDirect(pb[0], pb[1]);
+                b.clickPlotDirect(pc[0], pc[1]);
+                int beforeDrop = b.pickedBlocks().size();
+                b.clickPlotDirect(pb[0], pb[1]);
+                check("Finding 9: removing a middle bridge square that would split the pick is refused",
+                        beforeDrop == 3 && b.pickedBlocks().size() == 3,
+                        "before=" + beforeDrop + " after=" + b.pickedBlocks().size());
+            }
+        }
+        b.frame.key(javafx.scene.input.KeyCode.ESCAPE);
+
+        // Finding 19 & 4: legend removes "On offer"; picked multi-square standing offer hover reports exact squares (never "0 blocks") and warns of split repricing.
+        List<String> planeLegend = MapBench.mapLegendWords(GlobeFrame.PLANE);
+        List<String> groundLegend = MapBench.mapLegendWords(GlobeFrame.GROUND);
+        check("Finding 19: MapView legend no longer says On offer",
+                !planeLegend.contains(LandMap.OFFER_WORDS) && !groundLegend.contains(LandMap.OFFER_WORDS),
+                "plane=" + planeLegend.contains(LandMap.OFFER_WORDS) + " ground=" + groundLegend.contains(LandMap.OFFER_WORDS));
+        LandParcel multiOffer = null;
+        java.util.Set<Long> multiBlocks = null;
+        for (LandParcel o : g.getLandManager().getMarket().getListing()) {
+            java.util.Set<Long> bs = ham.citybuildersim.ui.LandQuickPicks.parcelBlocks(cityLand, o, level);
+            if (bs.size() >= 2) { multiOffer = o; multiBlocks = bs; break; }
+        }
+        if (multiOffer != null) {
+            // Finding 4: pick all blocks of multiOffer except the last, then hover that final completing square -> quotes frozen listed lot price!
+            java.util.List<Long> mList = new java.util.ArrayList<>(multiBlocks);
+            long lastBlk = mList.get(mList.size() - 1);
+            boolean builtPrefix = true;
+            for (int i = 0; i < mList.size() - 1; i++) {
+                long[] p = firstUnownedIn(cityLand, LandMap.blockRect(level, mList.get(i)));
+                if (p == null || !b.clickPlotDirect(p[0], p[1])) { builtPrefix = false; break; }
+            }
+            if (builtPrefix) {
+                long[] lastPlot = firstUnownedIn(cityLand, LandMap.blockRect(level, lastBlk));
+                if (lastPlot != null) {
+                    b.lookAt(lastPlot[0] + 0.5, lastPlot[1] + 0.5, BUY_SCALE);
+                    b.frame.mapIdle(IDLE_MS);
+                    double[] lAt = b.screenOf(lastPlot[0], lastPlot[1]);
+                    if (lAt != null) {
+                        List<String> compHover = b.hoverAt(lAt[0], lAt[1]);
+                        String cj = String.join(" | ", compHover);
+                        check("Finding 4: hovering the final square completing a multi-square standing offer quotes the listed lot price",
+                                cj.contains("Completes listed lot (" + multiBlocks.size() + " squares)"), cj);
+                    }
+                }
+            }
+            b.frame.key(javafx.scene.input.KeyCode.ESCAPE);
+
+            b.pickOffer(multiOffer.getId());
+            long firstBlk = multiBlocks.iterator().next();
+            long[] firstPlot = firstUnownedIn(cityLand, LandMap.blockRect(level, firstBlk));
+            if (firstPlot != null) {
+                b.lookAt(firstPlot[0] + 0.5, firstPlot[1] + 0.5, BUY_SCALE);
+                b.frame.mapIdle(IDLE_MS);
+                double[] mAt = b.screenOf(firstPlot[0], firstPlot[1]);
+                if (mAt != null) {
+                    List<String> pickedOfferHover = b.hoverAt(mAt[0], mAt[1]);
+                    String joined = String.join(" | ", pickedOfferHover);
+                    check("Finding 19: hovering a picked multi-square standing offer reports " + multiBlocks.size() + " squares and never 0 blocks",
+                            joined.contains(multiBlocks.size() + " squares") && !joined.contains("0 blocks"), joined);
+                    check("Finding 4: hovering a picked multi-square standing offer warns that dropping reprices the rest",
+                            joined.toLowerCase(java.util.Locale.ROOT).contains("reprice"), joined);
+                }
+            }
+            b.frame.key(javafx.scene.input.KeyCode.ESCAPE);
+        }
+
+        // Click + click again drop round-trip on the original square.
+        b.lookAt(plot[0] + 0.5, plot[1] + 0.5, BUY_SCALE);
+        b.frame.mapIdle(IDLE_MS);
+        at = b.screenOf(plot[0], plot[1]);
+        b.click(at[0], at[1]);
         b.click(at[0], at[1]);
         check("...and a second click on the same square drops it again", !b.buyShown() && b.buyFor().isEmpty(), b.buyShown() + " " + b.buyFor());
         b.leaveLandTools();
+    }
+
+    private static long[] firstUnownedIn(CityLand land, long[] r) {
+        for (long y = r[1]; y < r[3]; y++) {
+            for (long x = r[0]; x < r[2]; x++) {
+                if (!land.ownsPlot(x, y)) return new long[] { x, y };
+            }
+        }
+        return null;
     }
 
     /* ----- 18 to 21: a row under the pointer, the traffic lens and The chain's call-outs (UXM1) ----- */

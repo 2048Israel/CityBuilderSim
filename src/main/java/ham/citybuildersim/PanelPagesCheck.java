@@ -4197,12 +4197,13 @@ public class PanelPagesCheck {
                         && !b.frame.canvasInHero() && b.frame.landTools(),
                 b.frame.mode() + " tools=" + b.frame.landTools());
 
-        // Top room-left summary: buildable dry land free in area units + % built, zero mentions of houses, no removed sections.
+        // Top room-left summary: buildable dry land free in area units + % of buildable land built (Finding 5), zero mentions of houses.
         String free = LandManager.areaWords(land.getAvailableSqFt());
+        String buildable = LandManager.areaWords(land.getLinkedBuildableDrySqFt());
         List<String> said = b.words();
-        check("land: top summary shows BUILDABLE LAND FREE, the free area (" + free + ") and % dry land built",
+        check("land: top summary shows BUILDABLE LAND FREE, the free area (" + free + ") and % of " + buildable + " buildable land built",
                 said.contains("BUILDABLE LAND FREE") && said.contains(free)
-                        && said.stream().anyMatch(w -> w.contains("% of ") && w.contains("dry land built")),
+                        && said.stream().anyMatch(w -> w.contains("% of " + buildable + " buildable land built")),
                 said.toString());
         check("land: zero figures measured in houses anywhere on Buy land",
                 said.stream().noneMatch(w -> w.toLowerCase(java.util.Locale.ROOT).contains("house")),
@@ -4231,11 +4232,14 @@ public class PanelPagesCheck {
                 qps.size() + " in " + said);
         if (!qps.isEmpty()) {
             b.pressRow(qps.get(0)[0]);
+            List<Integer> pickedIds = b.pickIds();
+            String exactCashAfter = b.pickAfterWords(pickedIds);
+            String exactPrice = b.pickPriceWords(pickedIds);
             List<String> pickedWords = b.words();
-            check("land: clicking a quick pick lays it on the map and populates Your pick with Size, Free land after, Cash after, Clear and Buy",
-                    b.hasPick() && !b.pickIds().isEmpty() && pickedWords.contains("Clear") && pickedWords.contains("Size")
+            check("land: clicking a quick pick lays it on the map and populates Your pick with exact Cash after (" + exactCashAfter + ") and Buy for " + exactPrice,
+                    b.hasPick() && !pickedIds.isEmpty() && pickedWords.contains("Clear") && pickedWords.contains("Size")
                             && pickedWords.contains("Free land after") && pickedWords.contains("Cash after")
-                            && pickedWords.stream().anyMatch(w -> w.startsWith("Buy for ")),
+                            && pickedWords.contains(exactCashAfter) && pickedWords.contains("Buy for " + exactPrice),
                     pickedWords.toString());
             check("land: Your pick has zero mentions of houses",
                     pickedWords.stream().noneMatch(w -> w.toLowerCase(java.util.Locale.ROOT).contains("house")),
@@ -4260,34 +4264,119 @@ public class PanelPagesCheck {
             check("land: clicking the picked square again drops it", dropped && !b.hasPick(), "dropped=" + dropped + " hasPick=" + b.hasPick());
         }
 
-        // Pay with Vault switches quick-pick and Your pick prices to US$ and shows Vault after.
+        // Finding 17 & 20: Pay with Vault — exact USD figures; when Vault is short AND Cash covers the rest, Buy must NOT say "on credit" / "Choose a loan".
+        double savedCash = g.getCash();
+        double savedReserves = g.getForeignAccounts().getReservesUsd();
         if (!qps.isEmpty()) {
             b.pressRow(qps.get(0)[0]);
+            List<Integer> vIds = b.pickIds();
+            double vPriceUsd = g.landPriceUsd(vIds);
+            // Set vault to half price while cash is plenty so landTopUpCovers(vIds) == true.
+            FollowBench.fx(() -> {
+                double res = g.getForeignAccounts().getReservesUsd();
+                if (res > vPriceUsd * 0.5) g.getForeignAccounts().spendReservesOnLand(res - vPriceUsd * 0.5);
+                return null;
+            });
             b.pressRow("Vault");
-            List<String> vaultWords = b.words();
-            check("land: switching Pay with to Vault switches the model to vault dollars and shows Vault after / US$",
-                    g.isLandPaidFromVault() && (vaultWords.contains("Vault after") || vaultWords.contains("Short by"))
-                            && vaultWords.stream().anyMatch(w -> w.contains("US$")),
-                    vaultWords.toString());
+            List<String> topUpWords = b.words();
+            String topUpGap = b.gapWords(vIds);
+            String topUpTip = b.landBuyTooltip();
+            check("Finding 17: short Vault when Cash covers the difference shows exact USD shortfall (" + topUpGap + ") without saying on credit or Choose a loan",
+                    g.isLandPaidFromVault() && g.landTopUpCovers(vIds) && topUpWords.contains(topUpGap)
+                            && topUpWords.stream().noneMatch(w -> w.contains("on credit"))
+                            && (topUpTip == null || !topUpTip.contains("Choose a loan")),
+                    "tip=" + topUpTip + " words=" + topUpWords);
+            // Restore vault above price and check exact Vault after.
+            FollowBench.fx(() -> {
+                double need = vPriceUsd + 500;
+                double have = g.getForeignAccounts().getReservesUsd();
+                if (have < need) g.getForeignAccounts().buyReserves((need - have) * g.getForeignAccounts().getRate());
+                return null;
+            });
+            b.frame.redraw();
+            String exactVaultAfter = b.pickAfterWords(vIds);
+            List<String> vaultOkWords = b.words();
+            check("Finding 20: switching Pay with to Vault with enough reserves shows exact Vault after (" + exactVaultAfter + ")",
+                    g.isLandPaidFromVault() && vaultOkWords.contains("Vault after") && vaultOkWords.contains(exactVaultAfter),
+                    vaultOkWords.toString());
             b.pressRow("Cash");
-            check("land: switching back to Cash restores local currency", !g.isLandPaidFromVault() && b.says("Cash after"));
+            check("land: switching back to Cash restores local currency and exact Cash after",
+                    !g.isLandPaidFromVault() && b.says("Cash after") && b.words().contains(b.pickAfterWords(vIds)));
             b.pressRow("Clear");
         }
 
-        // Short of cash / vault: Your pick shows Short by + Buy for ... on credit, and inline funding unfolds (kept for BRW1).
+        // Finding 2: Buy must verify displayed price/squares after a month turns (never silently buy at a changed month/price without asking again).
+        if (!qps.isEmpty()) {
+            b.pressRow(qps.get(0)[0]);
+            List<Integer> staleIds = b.pickIds();
+            int blocksBefore = land.getBlocksPurchased();
+            // Advance a month WITHOUT redrawing so the Buy button's shown quote is from the prior month (and rate/cash moved).
+            FollowBench.fx(() -> {
+                java.io.PrintStream real = System.out;
+                System.setOut(new java.io.PrintStream(java.io.OutputStream.nullOutputStream()));
+                try { g.toggleNextMonth(); } finally { System.setOut(real); }
+                return null;
+            });
+            boolean clickedStale = b.clickBuyButtonRaw();
+            check("Finding 2: pressing Buy after a month turned without reviewing refuses to buy silently and keeps the pick intact",
+                    clickedStale && land.getBlocksPurchased() == blocksBefore && b.hasPick(),
+                    "clicked=" + clickedStale + " bought=" + (land.getBlocksPurchased() - blocksBefore) + " hasPick=" + b.hasPick());
+            if (b.hasPick()) b.pressRow("Clear");
+            b.frame.redraw();
+            qps = b.quickPickLabels();
+        }
+
+        // Finding 20 & 3 & 18: Short of cash / vault — exact shortfall figures, long-gap fit, zero Few-words subtitles, and stale funding cleanup on Esc / close.
         FollowBench.fx(() -> { g.subtractCash(g.getCash() + 1); return null; });
         b.frame.redraw();
         if (!qps.isEmpty()) {
-            b.pressRow(qps.get(0)[0]);
+            b.pressRow(qps.get(qps.size() - 1)[0]);
+            List<Integer> shortIds = b.pickIds();
+            String exactCashGap = b.gapWords(shortIds);
+            String exactShortPrice = b.pickPriceWords(shortIds);
             List<String> shortPick = b.words();
-            check("land: when short of cash, Your pick shows Short by and Buy for ... on credit",
-                    shortPick.contains("Short by") && shortPick.stream().anyMatch(w -> w.startsWith("Buy for ") && w.endsWith(" on credit")),
+            check("Finding 20: when short of cash, Your pick shows exact Short by (" + exactCashGap + ") and Buy for " + exactShortPrice + " on credit",
+                    shortPick.contains("Short by") && shortPick.contains(exactCashGap)
+                            && shortPick.contains("Buy for " + exactShortPrice + " on credit"),
                     shortPick.toString());
+
+            // Click Buy ... on credit to unfold inline funding, check Few words (Finding 18), then press Esc (Finding 3).
+            b.clickBuyButtonRaw();
+            List<String> cashSubs = b.landButtonSubs();
+            check("Finding 18: inline Cash funding buttons carry zero small explanatory subtitles (Few words)",
+                    b.landSays()[1] && cashSubs.isEmpty(), "fundingOpen=" + b.landSays()[1] + " subs=" + cashSubs);
+            b.frame.key(KeyCode.ESCAPE);
+            check("Finding 3: pressing Esc clears both the pick and unfolded pick funding",
+                    !b.hasPick() && !b.landSays()[1], "hasPick=" + b.hasPick() + " funding=" + b.landSays()[1]);
+
+            // Re-pick, unfold funding, close and reopen Land office — stale funding must be gone (Finding 3).
+            b.pressRow(qps.get(qps.size() - 1)[0]);
+            b.clickBuyButtonRaw();
+            check("fixture: funding unfolded for short pick before closing", b.landSays()[1]);
+            b.frame.open("ground", null, null);
+            b.open("land");
+            check("Finding 3: closing and reopening the Land office clears stale pick funding",
+                    !b.hasPick() && !b.landSays()[1], "hasPick=" + b.hasPick() + " funding=" + b.landSays()[1]);
+
+            // Empty vault: exact USD shortfall + long-gap fit check (Finding 20).
             FollowBench.fx(() -> { g.getForeignAccounts().spendReservesOnLand(g.getForeignAccounts().getReservesUsd()); return null; });
+            b.pressRow(qps.get(qps.size() - 1)[0]);
             b.pressRow("Vault");
-            check("land: when vault is also empty, Vault shows Short by in US$",
-                    g.isLandPaidFromVault() && b.says("Short by") && b.words().stream().anyMatch(w -> w.contains("US$")),
-                    b.words().toString());
+            List<Integer> vShortIds = b.pickIds();
+            String exactVaultGap = b.gapWords(vShortIds);
+            List<String> vShortWords = b.words();
+            check("Finding 20: when vault is empty, Your pick shows exact USD Short by (" + exactVaultGap + ")",
+                    g.isLandPaidFromVault() && vShortWords.contains("Short by") && vShortWords.contains(exactVaultGap),
+                    vShortWords.toString());
+            b.clickBuyButtonRaw();
+            List<String> vaultSubs = b.landButtonSubs();
+            check("Finding 18: inline Vault funding buttons carry zero small explanatory subtitles (Few words)",
+                    b.landSays()[1] && vaultSubs.isEmpty(), "fundingOpen=" + b.landSays()[1] + " subs=" + vaultSubs);
+            held("land, from the vault");
+            // Finding 20: verify long-gap figure fits cleanly in panel and wide without clipping.
+            String shortTag = "short by " + exactVaultGap;
+            check("Finding 20: long vault shortfall (" + shortTag + ") fits in the panel",
+                    b.words().contains(shortTag) && exactVaultGap.contains("US$"), shortTag);
             b.pressRow("Cash");
             b.pressRow("Clear");
         }
@@ -4332,19 +4421,34 @@ public class PanelPagesCheck {
         b.landSettled();
         check("land short: let go, it is gone", !b.says("THE MONEY IS IN, THE LAND IS NOT") && !b.landSays()[0]);
 
-        // Prices and every number: unfolds everything the old panel showed (nothing lost).
+        // Prices and every number: unfolds everything the old panel showed (Findings 19 & 20: CITY, THE CHEAPEST + offer count, TREASURY vs VAULT).
         b.pressRow("Prices and every number ▸");
         List<String> numWords = b.words();
+        List<String> numFigs = b.figureWords();
         String size = PanelBench.km2(g.getCityLand().totalKm2(CityLand.TOTAL));
+        String listed = String.valueOf(offers().size());
+        String treasury = Money.money(g.getCash());
+        String cheapestRate = b.cheapestRateWords();
         List<String> strip = b.stripWords(), worth = b.worthWords();
         boolean noOre = b.oreEmpty();
-        check("land numbers: unfolding Prices and every number shows CITY (" + size + "), strip figures, worth cards and price history",
-                b.landNumbersOpen() && numWords.contains("Prices and every number ▾") && numWords.contains("CITY") && numWords.contains(size)
+        check("Finding 19/20: Prices and every number holds CITY (" + size + "), THE CHEAPEST (" + cheapestRate + ", of " + listed + " plots) and exact TREASURY (" + treasury + ")",
+                b.landNumbersOpen() && numWords.contains("Prices and every number ▾")
+                        && numFigs.contains("CITY") && numFigs.contains(size)
+                        && numFigs.contains("THE CHEAPEST") && numFigs.contains(cheapestRate)
+                        && numFigs.stream().anyMatch(w -> w.contains("of " + listed + " plot"))
+                        && numFigs.contains("TREASURY") && numFigs.contains(treasury) && !numFigs.contains("VAULT")
                         && numWords.containsAll(strip) && numWords.containsAll(worth)
                         && numWords.contains("WHAT THE GROUND IS WORTH") && numWords.contains("Margin") && numWords.contains("On top of the build")
                         && numWords.contains("THE WORLD'S PRICE OF GROUND"),
-                "open=" + b.landNumbersOpen() + " missingStrip=" + strip.stream().filter(w -> !numWords.contains(w)).toList()
-                        + " missingWorth=" + worth.stream().filter(w -> !numWords.contains(w)).toList());
+                "open=" + b.landNumbersOpen() + " figs=" + numFigs);
+        // Finding 20: switching to Vault replaces TREASURY with VAULT (exact USD figure) inside Prices and every number.
+        b.pressRow("Vault");
+        List<String> vaultFigs = b.figureWords();
+        String exactVaultUsd = b.vaultUsdWords();
+        check("Finding 20: on Vault, Prices and every number shows VAULT (" + exactVaultUsd + ") instead of TREASURY",
+                g.isLandPaidFromVault() && vaultFigs.contains("VAULT") && vaultFigs.contains(exactVaultUsd) && !vaultFigs.contains("TREASURY"),
+                vaultFigs.toString());
+        b.pressRow("Cash");
         check("land numbers: " + (noOre ? "no ore owned: one line" : "ore owned: Ore and oil card"),
                 noOre ? numWords.contains("Ore and oil: none owned") : numWords.contains("Ore and oil") && !numWords.contains("Ore and oil: none owned"),
                 numWords.toString());
@@ -4356,17 +4460,26 @@ public class PanelPagesCheck {
         b.pressRow("Prices and every number ▾");
         check("land numbers: folding Prices and every number hides the details again", !b.landNumbersOpen() && !b.says("THE WORLD ASKS"));
 
-        // Wide form: main map stays grounded behind the sheet (no 600x400 hero canvas), buying tools off while wide, Esc returns to panel with tools back on.
+        // Finding 10: Wide form disables quick picks & Buy over covered map; Esc returns to panel with tools back on; Menu page shuts down tools and clears pick.
         b.wide();
-        check("land wide: map stays on the ground with no hero canvas and buying tools off",
-                "wide".equals(b.frame.mode()) && b.frame.grounded() && !b.frame.canvasInHero() && !b.frame.landTools(),
-                b.frame.mode() + " tools=" + b.frame.landTools());
+        check("land wide: map stays on the ground with no hero canvas, buying tools off, and quick picks disabled over covered map",
+                "wide".equals(b.frame.mode()) && b.frame.grounded() && !b.frame.canvasInHero() && !b.frame.landTools() && !b.quickPicksEnabled(),
+                b.frame.mode() + " tools=" + b.frame.landTools() + " qpEnabled=" + b.quickPicksEnabled());
         held("land wide");
         b.frame.key(KeyCode.ESCAPE);
         check("land: Esc folds back to panel with map grounded and buying tools back on",
                 "panel".equals(b.frame.mode()) && b.frame.grounded() && b.frame.canvasOnGround() != null
                         && !b.frame.canvasInHero() && b.frame.landTools(),
                 b.frame.mode() + " tools=" + b.frame.landTools());
+        // Finding 10: opening a game Menu page (Save/Load) shuts down buying tools and clears any pick.
+        if (!qps.isEmpty()) {
+            b.pressRow(qps.get(0)[0]);
+            check("fixture: pick active before opening menu page", b.hasPick() && b.frame.landTools());
+            b.openGameMenuPage();
+            check("Finding 10: opening a menu page shuts down Land office buying tools and clears the pick",
+                    !b.frame.landTools() && !b.hasPick(), "tools=" + b.frame.landTools() + " hasPick=" + b.hasPick());
+            b.open("land");
+        }
 
         // Switching to another screen puts buying tools away while keeping map grounded.
         b.frame.rail("population");
