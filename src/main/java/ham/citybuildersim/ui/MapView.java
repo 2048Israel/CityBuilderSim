@@ -2600,16 +2600,25 @@ final class MapView {
             }
         }
 
-        // Weighted centre of the picked cells so L-shapes keep the tag over their main body.
+        // Compute both the weighted centre and screen bounding box of the picked cells.
         double wx = 0, wy = 0, wa = 0;
+        double minSX = Double.MAX_VALUE, minSY = Double.MAX_VALUE, maxSX = -Double.MAX_VALUE, maxSY = -Double.MAX_VALUE;
+        LandMap.ToScreen ts = toScreen();
         for (double[] cell : groundCells) {
             double area = Math.max(1.0, (cell[2] - cell[0]) * (cell[3] - cell[1]));
             wx += ((cell[0] + cell[2]) * 0.5) * area;
             wy += ((cell[1] + cell[3]) * 0.5) * area;
             wa += area;
+            double[] sb = screenBox(cell);
+            if (sb != null) {
+                minSX = Math.min(minSX, sb[0]);
+                minSY = Math.min(minSY, sb[1]);
+                maxSX = Math.max(maxSX, sb[2]);
+                maxSY = Math.max(maxSY, sb[3]);
+            }
         }
-        if (wa <= 0) return;
-        double[] pt = toScreen().at(wx / wa, wy / wa);
+        if (wa <= 0 || minSX > maxSX) return;
+        double[] pt = ts.at(wx / wa, wy / wa);
         if (pt == null) return;
 
         javafx.scene.text.Font f1 = Palette.Fonts.monoStrongFont(12);
@@ -2622,10 +2631,23 @@ final class MapView {
 
         double minX = besideLeft + 12;
         double maxX = Math.max(minX, cardsWidth() - tagW - 12);
-        double left = Math.rint(Math.max(minX, Math.min(pt[0] - tagW / 2, maxX)));
         double minY = 52;
         double maxY = Math.max(minY, canvas.getHeight() - tagH - 12);
-        double top = Math.rint(Math.max(minY, Math.min(pt[1] - tagH / 2, maxY)));
+
+        // Centre inside large patches; sit cleanly above (or below) compact patches so the pink shape stays fully visible.
+        double shapeW = maxSX - minSX, shapeH = maxSY - minSY;
+        double wantX = (minSX + maxSX) * 0.5 - tagW * 0.5;
+        double wantY;
+        if (shapeW >= tagW + 20 && shapeH >= tagH + 16) {
+            wantX = pt[0] - tagW * 0.5;
+            wantY = pt[1] - tagH * 0.5;
+        } else if (minSY - tagH - 10 >= minY) {
+            wantY = minSY - tagH - 10;
+        } else {
+            wantY = maxSY + 10;
+        }
+        double left = Math.rint(Math.max(minX, Math.min(wantX, maxX)));
+        double top = Math.rint(Math.max(minY, Math.min(wantY, maxY)));
 
         gc.setFill(Color.rgb(11, 17, 24, 0.90));
         gc.fillRoundRect(left, top, tagW, tagH, 8, 8);
@@ -4410,7 +4432,7 @@ final class MapView {
         }
         double cx = (x0 + x1) * 0.5, cy = (y0 + y1) * 0.5;
         double[] pt = toScreen().at(cx, cy);
-        double visLeft = besideLeft + 32, visRight = cardsWidth() - 32;
+        double visLeft = besideLeft + 72, visRight = cardsWidth() - 48;
         double visTop = 64, visBot = canvas.getHeight() - 32;
         if (pt != null && pt[0] >= visLeft && pt[0] <= visRight && pt[1] >= visTop && pt[1] <= visBot) return;
         double targetX = (visLeft + visRight) * 0.5, targetY = canvas.getHeight() * 0.5;

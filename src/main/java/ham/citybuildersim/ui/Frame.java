@@ -243,9 +243,9 @@ final class Frame {
         layersBox.setMinWidth(220);
         layersBox.setPrefWidth(220);
         layersBox.setMaxSize(220, Region.USE_PREF_SIZE);
-        layersBox.setStyle("-fx-background-color: #0f1722f2; -fx-background-radius: 10;"
+        layersBox.setStyle("-fx-background-color: #0f1722; -fx-background-radius: 10;"
                 + " -fx-border-color: " + Palette.EDGE + "; -fx-border-radius: 10; -fx-border-width: 1;"
-                + " -fx-padding: 12 14 12 14; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.45), 14, 0, 0, 4);");
+                + " -fx-padding: 12 14 12 14; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 16, 0, 0, 4);");
         StackPane.setAlignment(layersBox, Pos.BOTTOM_RIGHT);
         StackPane.setMargin(layersBox, new Insets(0, GUTTER + 12, 12, 0));
 

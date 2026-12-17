@@ -821,7 +821,7 @@ public class UserInterface extends Application {
         // below go over all of it, as they went over the page.
         this.frame = new Frame(this, menuScroller);
         this.stagePane.getChildren().addAll(frame.ground, frame.dim, frame.sheet, frame.zoom, frame.alerts.row, frame.needs.box,
-                frame.goal.box, frame.borrowDock, frame.dock.scroller, frame.console.box, frame.ticket.box, frame.layersBox);
+                frame.goal.box, frame.borrowDock, frame.dock.scroller, frame.console.box, frame.ticket.box);
         // The docked cards scroll where the window leaves them less room than they need (PageDock): it is told the stage it stands in.
         frame.dock.standOn(stagePane);
 
@@ -848,8 +848,8 @@ public class UserInterface extends Application {
         // Left of the map's zoom since UX2, which stands in the gutter at the stage's bottom right (Frame).
         StackPane.setMargin(toastStack, new javafx.geometry.Insets(0, TOAST_RIGHT, TOAST_FOOT, 0));
         this.stagePane.getChildren().add(toastStack);
-        // The card under a mark the pointer is on (UX3), over all of it.
-        this.stagePane.getChildren().add(frame.alerts.tip);
+        // The card under a mark the pointer is on (UX3) and the layers popover (LND1-B), over toasts so neither is obscured.
+        this.stagePane.getChildren().addAll(frame.layersBox, frame.alerts.tip);
         // ...and the page gives the corner up while a toast stands in it (TS1; see ToastRoom). It is told where
         // the page will be, which the rebuild restores the player's place from (pageScrollAt), and while one is in
         // flight (settlingScroll) it holds no place of its own.

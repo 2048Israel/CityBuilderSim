@@ -24,8 +24,10 @@ import java.util.Set;
  *
  * Pure Java with no JavaFX dependency so {@code LandCheck} can exercise it directly and Earth
  * worlds can compute it off the FX thread on {@code MapView.QUOTES} using a frozen
- * {@link LandMarket.Quoter}. Water-only blocks are never suggested (water is bought only when the
- * player picks it on the map).
+ * {@link LandMarket.Quoter}. Recognizes dry standing offers in {@link LandMarket} (whose frozen
+ * listed prices may be much cheaper than today's draft price) so {@code LandMap.Picks.wholeOffers()}
+ * gives the player those standing-offer prices automatically. Water-only blocks and offers are
+ * never suggested (water is bought only when the player picks it on the map).
  */
 public final class LandQuickPicks {
 
@@ -39,10 +41,10 @@ public final class LandQuickPicks {
     static final int[] MAX_BLOCKS = { 6, 14, 28 };
 
     /** Maximum distinct frontier seeds tried per tier (spread around the city edge). */
-    private static final int MAX_SEEDS = 4;
+    private static final int MAX_SEEDS = 6;
 
     /** Minimum Manhattan distance (in blocks) between distinct starting seeds. */
-    private static final int SEED_SPACING = 3;
+    private static final int SEED_SPACING = 2;
 
     /** Cap on frontier blocks quoted on huge sprawling perimeters so Earth quotes stay fast. */
     private static final int MAX_FRONTIER_QUOTES = 120;
@@ -88,6 +90,33 @@ public final class LandQuickPicks {
         double effectiveDry() { return buildableKm2 > 1e-9 ? buildableKm2 : 0.1 * dryKm2; }
     }
 
+    /** A standing dry offer represented as its exact whole-block group at its frozen listed price. */
+    private record OfferGroup(
+            List<Long> blocks,
+            Set<Long> blockSet,
+            double cx,
+            double cy,
+            double dryKm2,
+            double effectiveDry,
+            double usd,
+            boolean unlinked,
+            boolean touchesFrontier,
+            double unitCost,
+            long sortKey
+    ) { }
+
+    /** A candidate starting seed on the city frontier: either a single dry block or a whole dry standing offer. */
+    private record Seed(
+            List<Long> blocks,
+            double cx,
+            double cy,
+            double dryKm2,
+            double effectiveDry,
+            double usd,
+            double unitCost,
+            long sortKey
+    ) { }
+
     private LandQuickPicks() { }
 
     /**
@@ -116,12 +145,16 @@ public final class LandQuickPicks {
         if (land == null || quoter == null || level < 0 || land.grid().ownedPlots() <= 0) return List.of();
         List<Long> frontier = frontierBlocks(land, level);
         if (frontier.isEmpty()) return List.of();
+        Set<Long> frontierSet = new HashSet<>(frontier);
 
         World earthWorld = null;
         if (unlinkedLandmasses != null && !unlinkedLandmasses.isEmpty()
                 && land.key() != null && land.key().kind() == World.Kind.EARTH) {
             earthWorld = World.of(land.key());
         }
+
+        List<LandParcel> standing = listing == null ? List.of() : listing;
+        List<OfferGroup> dryOffers = buildDryOffers(land, level, standing, frontierSet, earthWorld, unlinkedLandmasses);
 
         List<Long> sampleFrontier = subsampleFrontier(frontier);
         Map<Long, BlockInfo> cache = new HashMap<>();
@@ -130,22 +163,36 @@ public final class LandQuickPicks {
             BlockInfo info = quoteBlock(land, quoter, level, key, earthWorld, unlinkedLandmasses, cache);
             if (info != null) dryFrontier.add(info);
         }
-        if (dryFrontier.isEmpty()) return List.of();
+        if (dryFrontier.isEmpty() && dryOffers.isEmpty()) return List.of();
 
-        // Prefer linked dry frontier blocks when any exist; only fall back to unlinked islands if none do.
+        // Prefer linked dry ground when any exists; fall back to unlinked islands only if no linked dry land exists.
         boolean anyLinked = false;
-        for (BlockInfo b : dryFrontier) {
-            if (!b.unlinked()) { anyLinked = true; break; }
+        for (BlockInfo b : dryFrontier) if (!b.unlinked()) { anyLinked = true; break; }
+        if (!anyLinked) {
+            for (OfferGroup og : dryOffers) if (!og.unlinked() && og.touchesFrontier()) { anyLinked = true; break; }
         }
         final boolean requireLinked = anyLinked;
-        if (requireLinked) dryFrontier.removeIf(BlockInfo::unlinked);
-        if (dryFrontier.isEmpty()) return List.of();
+        if (requireLinked) {
+            dryFrontier.removeIf(BlockInfo::unlinked);
+            dryOffers.removeIf(OfferGroup::unlinked);
+        }
 
-        dryFrontier.sort(Comparator.comparingDouble(BlockInfo::unitCost).thenComparingLong(BlockInfo::key));
-        List<BlockInfo> seeds = pickSeeds(dryFrontier);
+        List<Seed> allSeeds = new ArrayList<>();
+        for (OfferGroup og : dryOffers) {
+            if (!og.touchesFrontier()) continue;
+            allSeeds.add(new Seed(og.blocks(), og.cx(), og.cy(), og.dryKm2(), og.effectiveDry(),
+                    og.usd(), og.unitCost(), og.sortKey()));
+        }
+        for (BlockInfo b : dryFrontier) {
+            allSeeds.add(new Seed(List.of(b.key()), b.bx(), b.by(), b.dryKm2(), b.effectiveDry(),
+                    b.usd(), b.unitCost(), b.key()));
+        }
+        if (allSeeds.isEmpty()) return List.of();
+
+        allSeeds.sort(Comparator.comparingDouble(Seed::unitCost).thenComparingLong(Seed::sortKey));
+        List<Seed> seeds = pickSeeds(allSeeds);
 
         double ownedDryKm2 = Math.max(0.0, LandManager.km2(linkedOwnedSqFt));
-        List<LandParcel> standing = listing == null ? List.of() : listing;
         List<Pick> out = new ArrayList<>(TARGET_SHARES.length);
         Set<Set<Long>> seenSets = new HashSet<>();
 
@@ -158,30 +205,21 @@ public final class LandQuickPicks {
             double bestScore = Double.POSITIVE_INFINITY;
             boolean bestMet = false;
 
-            for (BlockInfo seed : seeds) {
-                List<Long> patch = growPatch(land, quoter, level, seed, targetDryKm2, minBlocks, maxBlocks,
-                        requireLinked, earthWorld, unlinkedLandmasses, cache);
-                if (patch.isEmpty()) continue;
-                double patchDry = 0, patchEff = 0, patchUsd = 0;
-                for (long k : patch) {
-                    BlockInfo bi = cache.get(k);
-                    if (bi != null) {
-                        patchDry += bi.dryKm2();
-                        patchEff += bi.effectiveDry();
-                        patchUsd += bi.usd();
-                    }
-                }
-                if (patchDry <= 1e-9 || patchEff <= 1e-9) continue;
-                boolean met = patch.size() >= minBlocks && patchDry >= targetDryKm2;
-                double rate = patchUsd / patchEff;
-                // Prefer any patch that meets the target; among non-meeting patches prefer more dry ground.
-                double score = met ? rate : (1e9 / Math.max(1e-6, patchDry)) + rate;
+            for (Seed seed : seeds) {
+                if (seed.blocks().size() > maxBlocks + 2) continue;
+                GrownPatch grown = growPatch(land, quoter, level, seed, targetDryKm2, minBlocks, maxBlocks,
+                        requireLinked, earthWorld, unlinkedLandmasses, dryOffers, cache);
+                if (grown.blocks().isEmpty() || grown.dryKm2() <= 1e-9 || grown.effectiveDry() <= 1e-9) continue;
+
+                boolean met = grown.blocks().size() >= minBlocks && grown.dryKm2() >= targetDryKm2;
+                double rate = grown.usd() / grown.effectiveDry();
+                double score = met ? rate : (1e9 / Math.max(1e-6, grown.dryKm2())) + rate;
                 if (bestBlocks == null
                         || (met && !bestMet)
                         || (met == bestMet && score < bestScore - 1e-9)
                         || (met == bestMet && Math.abs(score - bestScore) <= 1e-9
-                                && patch.get(0) < bestBlocks.get(0))) {
-                    bestBlocks = patch;
+                                && grown.blocks().get(0) < bestBlocks.get(0))) {
+                    bestBlocks = grown.blocks();
                     bestScore = score;
                     bestMet = met;
                 }
@@ -197,6 +235,80 @@ public final class LandQuickPicks {
 
         // Keep strictly increasing by dry area so the three buttons always read left-to-right small -> large.
         out.sort(Comparator.comparingDouble(Pick::dryKm2).thenComparingInt(Pick::blockCount));
+        return Collections.unmodifiableList(out);
+    }
+
+    private record GrownPatch(List<Long> blocks, double dryKm2, double effectiveDry, double usd) { }
+
+    /**
+     * Converts dry standing offers into atomic block groups at their frozen listed prices, matching
+     * {@link LandMap.Picks}'s whole-offer rule so picking these blocks receives the standing price.
+     */
+    private static List<OfferGroup> buildDryOffers(CityLand land, int level, List<LandParcel> standing,
+                                                   Set<Long> frontierSet, World earthWorld,
+                                                   Set<Integer> unlinkedLandmasses) {
+        if (standing.isEmpty()) return List.of();
+        LandGrid grid = land.grid();
+        List<OfferGroup> out = new ArrayList<>();
+        for (LandParcel o : standing) {
+            if (o.getDryKm2() <= 1e-9 || o.getKm2() <= 1e-9) continue;
+            Set<Long> met = parcelBlocks(land, o, level);
+            if (met.isEmpty()) continue;
+            // Verify every block's unowned plots lie wholly inside this offer (exact wholeOffers() rule).
+            boolean whole = true;
+            boolean touchesFrontier = false;
+            double sx = 0, sy = 0;
+            long minKey = Long.MAX_VALUE;
+            for (long k : met) {
+                long[] r = LandMap.blockRect(level, k);
+                long x0 = Math.max(r[0], o.getX0()), y0 = Math.max(r[1], o.getY0());
+                long x1 = Math.min(r[2], o.getX1()), y1 = Math.min(r[3], o.getY1());
+                long inside = x0 < x1 && y0 < y1 ? grid.unowned(x0, y0, x1, y1) : 0;
+                if (grid.unowned(r[0], r[1], r[2], r[3]) != inside) { whole = false; break; }
+                if (frontierSet.contains(k)) touchesFrontier = true;
+                sx += LandMap.blockX(k);
+                sy += LandMap.blockY(k);
+                if (k < minKey) minKey = k;
+            }
+            if (!whole) continue;
+            boolean unlinked = o.getUnlinkedDryKm2() > 0 && o.getUnlinkedDryKm2() >= o.getDryKm2() * 0.99;
+            if (!unlinked && earthWorld != null && unlinkedLandmasses != null && !unlinkedLandmasses.isEmpty()) {
+                long[] r = { o.getX0(), o.getY0(), o.getX1(), o.getY1() };
+                unlinked = isBlockUnlinked(earthWorld, land, r, unlinkedLandmasses);
+            }
+            double dryKm2 = o.getDryKm2();
+            double buildableKm2 = o.getReliefKm2(CityLand.RELIEF_FLAT) + o.getReliefKm2(CityLand.RELIEF_FOOTHILL);
+            double dryShare = dryKm2 / o.getKm2();
+            double waterPenalty = dryShare >= 0.50 ? 1.0 : (dryShare >= 0.25 ? 1.35 : 2.5);
+            double effDry = buildableKm2 > 1e-9 ? buildableKm2 : 0.1 * dryKm2;
+            double unitCost = (o.getPriceUsd() / Math.max(1e-9, effDry)) * waterPenalty;
+            List<Long> ordered = orderFromFrontier(met, frontierSet);
+            out.add(new OfferGroup(ordered, Set.copyOf(met), sx / met.size(), sy / met.size(),
+                    dryKm2, effDry, o.getPriceUsd(), unlinked, touchesFrontier, unitCost, minKey));
+        }
+        return out;
+    }
+
+    /** Orders a block group in 4-connected BFS order starting from frontier blocks when available. */
+    private static List<Long> orderFromFrontier(Set<Long> met, Set<Long> frontierSet) {
+        List<Long> sorted = new ArrayList<>(met);
+        Collections.sort(sorted);
+        List<Long> out = new ArrayList<>(met.size());
+        Set<Long> seen = new HashSet<>();
+        java.util.ArrayDeque<Long> q = new java.util.ArrayDeque<>();
+        for (long k : sorted) {
+            if (frontierSet.contains(k) && seen.add(k)) q.add(k);
+        }
+        if (q.isEmpty() && !sorted.isEmpty() && seen.add(sorted.get(0))) q.add(sorted.get(0));
+        while (!q.isEmpty()) {
+            long k = q.poll();
+            out.add(k);
+            long bx = LandMap.blockX(k), by = LandMap.blockY(k);
+            long[] around = { LandMap.blockKey(bx, by - 1), LandMap.blockKey(bx + 1, by),
+                    LandMap.blockKey(bx, by + 1), LandMap.blockKey(bx - 1, by) };
+            for (long n : around) if (met.contains(n) && seen.add(n)) q.add(n);
+        }
+        for (long k : sorted) if (seen.add(k)) out.add(k);
         return Collections.unmodifiableList(out);
     }
 
@@ -287,12 +399,12 @@ public final class LandQuickPicks {
         return out;
     }
 
-    private static List<BlockInfo> pickSeeds(List<BlockInfo> sortedDryFrontier) {
-        List<BlockInfo> seeds = new ArrayList<>(MAX_SEEDS);
-        for (BlockInfo cand : sortedDryFrontier) {
+    private static List<Seed> pickSeeds(List<Seed> sortedSeeds) {
+        List<Seed> seeds = new ArrayList<>(MAX_SEEDS);
+        for (Seed cand : sortedSeeds) {
             boolean farEnough = true;
-            for (BlockInfo s : seeds) {
-                long dist = Math.abs(cand.bx() - s.bx()) + Math.abs(cand.by() - s.by());
+            for (Seed s : seeds) {
+                double dist = Math.abs(cand.cx() - s.cx()) + Math.abs(cand.cy() - s.cy());
                 if (dist < SEED_SPACING) { farEnough = false; break; }
             }
             if (farEnough) {
@@ -300,38 +412,67 @@ public final class LandQuickPicks {
                 if (seeds.size() >= MAX_SEEDS) break;
             }
         }
-        if (seeds.isEmpty() && !sortedDryFrontier.isEmpty()) seeds.add(sortedDryFrontier.get(0));
+        if (seeds.isEmpty() && !sortedSeeds.isEmpty()) seeds.add(sortedSeeds.get(0));
         return seeds;
     }
 
     /**
      * Grows a compact 4-connected patch of dry blocks starting from {@code seed}.
-     * At each step chooses the adjacent free dry block minimizing {@code unitCost * compactness}.
+     * At each step chooses the adjacent free dry block or adjacent dry standing offer minimizing
+     * {@code unitCost * compactness}.
      */
-    private static List<Long> growPatch(CityLand land, LandMarket.Quoter quoter, int level, BlockInfo seed,
+    private static GrownPatch growPatch(CityLand land, LandMarket.Quoter quoter, int level, Seed seed,
                                         double targetDryKm2, int minBlocks, int maxBlocks,
                                         boolean requireLinked, World earthWorld, Set<Integer> unlinkedLandmasses,
-                                        Map<Long, BlockInfo> cache) {
+                                        List<OfferGroup> dryOffers, Map<Long, BlockInfo> cache) {
         long maxIdx = (World.SIDE >> level) - 1;
         LandGrid grid = land.grid();
 
-        LinkedHashSet<Long> patch = new LinkedHashSet<>();
-        patch.add(seed.key());
+        LinkedHashSet<Long> patch = new LinkedHashSet<>(seed.blocks());
         double drySum = seed.dryKm2();
-        double sumX = seed.bx();
-        double sumY = seed.by();
+        double effSum = seed.effectiveDry();
+        double usdSum = seed.usd();
+        double sumX = 0, sumY = 0;
+        for (long k : seed.blocks()) {
+            sumX += LandMap.blockX(k);
+            sumY += LandMap.blockY(k);
+        }
 
         Set<Long> candidates = new LinkedHashSet<>();
-        addDryNeighbours(land, quoter, level, maxIdx, grid, seed.bx(), seed.by(), patch,
-                requireLinked, earthWorld, unlinkedLandmasses, cache, candidates);
+        for (long k : seed.blocks()) {
+            addDryNeighbours(land, quoter, level, maxIdx, grid, LandMap.blockX(k), LandMap.blockY(k), patch,
+                    requireLinked, earthWorld, unlinkedLandmasses, cache, candidates);
+        }
 
         while (patch.size() < maxBlocks && (patch.size() < minBlocks || drySum < targetDryKm2)) {
-            if (candidates.isEmpty()) break;
             double cx = sumX / patch.size();
             double cy = sumY / patch.size();
 
-            BlockInfo best = null;
+            BlockInfo bestBlock = null;
+            OfferGroup bestOffer = null;
             double bestScore = Double.POSITIVE_INFINITY;
+            long bestTie = Long.MAX_VALUE;
+
+            // Consider adjacent dry standing offers (atomic groups at their frozen listed price).
+            for (OfferGroup og : dryOffers) {
+                if (patch.size() + og.blocks().size() > maxBlocks + 2) continue;
+                int edges = sharedEdgesGroup(og.blocks(), patch);
+                if (edges <= 0) continue;
+                boolean overlaps = false;
+                for (long k : og.blocks()) if (patch.contains(k)) { overlaps = true; break; }
+                if (overlaps) continue;
+                double dist = Math.hypot(og.cx() - cx, og.cy() - cy);
+                double compact = Math.max(0.72, 1.0 + 0.10 * dist - 0.06 * Math.max(0, edges - 1));
+                double score = og.unitCost() * compact;
+                if (score < bestScore - 1e-9 || (Math.abs(score - bestScore) <= 1e-9 && og.sortKey() < bestTie)) {
+                    bestOffer = og;
+                    bestBlock = null;
+                    bestScore = score;
+                    bestTie = og.sortKey();
+                }
+            }
+
+            // Consider single adjacent dry blocks at today's quoted price.
             for (long key : candidates) {
                 BlockInfo info = cache.get(key);
                 if (info == null) continue;
@@ -339,25 +480,50 @@ public final class LandQuickPicks {
                 double dist = Math.hypot(info.bx() - cx, info.by() - cy);
                 double compact = Math.max(0.72, 1.0 + 0.10 * dist - 0.08 * Math.max(0, shared - 1));
                 double score = info.unitCost() * compact;
-                if (best == null || score < bestScore - 1e-9
-                        || (Math.abs(score - bestScore) <= 1e-9 && info.key() < best.key())) {
-                    best = info;
+                if (score < bestScore - 1e-9 || (Math.abs(score - bestScore) <= 1e-9 && info.key() < bestTie)) {
+                    bestBlock = info;
+                    bestOffer = null;
                     bestScore = score;
+                    bestTie = info.key();
                 }
             }
-            if (best == null) break;
 
-            patch.add(best.key());
-            candidates.remove(best.key());
-            drySum += best.dryKm2();
-            sumX += best.bx();
-            sumY += best.by();
-
-            addDryNeighbours(land, quoter, level, maxIdx, grid, best.bx(), best.by(), patch,
-                    requireLinked, earthWorld, unlinkedLandmasses, cache, candidates);
+            if (bestOffer != null) {
+                for (long k : bestOffer.blocks()) {
+                    patch.add(k);
+                    candidates.remove(k);
+                    sumX += LandMap.blockX(k);
+                    sumY += LandMap.blockY(k);
+                }
+                drySum += bestOffer.dryKm2();
+                effSum += bestOffer.effectiveDry();
+                usdSum += bestOffer.usd();
+                for (long k : bestOffer.blocks()) {
+                    addDryNeighbours(land, quoter, level, maxIdx, grid, LandMap.blockX(k), LandMap.blockY(k), patch,
+                            requireLinked, earthWorld, unlinkedLandmasses, cache, candidates);
+                }
+            } else if (bestBlock != null) {
+                patch.add(bestBlock.key());
+                candidates.remove(bestBlock.key());
+                drySum += bestBlock.dryKm2();
+                effSum += bestBlock.effectiveDry();
+                usdSum += bestBlock.usd();
+                sumX += bestBlock.bx();
+                sumY += bestBlock.by();
+                addDryNeighbours(land, quoter, level, maxIdx, grid, bestBlock.bx(), bestBlock.by(), patch,
+                        requireLinked, earthWorld, unlinkedLandmasses, cache, candidates);
+            } else {
+                break;
+            }
         }
 
-        return new ArrayList<>(patch);
+        return new GrownPatch(new ArrayList<>(patch), drySum, effSum, usdSum);
+    }
+
+    private static int sharedEdgesGroup(List<Long> group, Set<Long> patch) {
+        int total = 0;
+        for (long k : group) total += sharedEdges(LandMap.blockX(k), LandMap.blockY(k), patch);
+        return total;
     }
 
     private static void addDryNeighbours(CityLand land, LandMarket.Quoter quoter, int level, long maxIdx,
