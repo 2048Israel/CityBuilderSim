@@ -1,162 +1,126 @@
-# OpeningPolicies.java - 604 lines · 32 methods · 13 constants · interface
+# OpeningPolicies.java - 363 lines · 29 methods · 8 constants · interface
 
 `ham/citybuildersim/ui/OpeningPolicies.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
-> The opening policies: the popup between "Found the city" and the city's first month, where its promises - pensions,
-> EI, food assistance and subsidies - are set, or the city starts as it stands (FO2, 2026-11-30; one page since UX23).
+> Step 2 of founding a city, "Starting policies": the model and the two panels of the page where the player answers three questions - pensions,
+> EI and food assistance, each None, Lean or Generous - sees what comes off every wage, and may fine-tune the five dials under them. The founding
+> page (FoundingScreen) puts policies() and fineTune() beside the globe and founds the city when the player presses Start on this step: the
+> promises staged here (promises()) go to UserInterface.foundCity(), which puts them on the city as it opens.
 > 
-> WHY. A city is founded promising nothing (OP1, TaxPolicy.openAtFounding()), and what it promises could be set only
-> once it was open, down in the Policy tab, so a founding's retired had no income until the player found it (BO1-S).
-> Jerus, 2026-11-24: "just when they click found city a popup appears that of you want to put up some policies before
-> game start, aka pension food assistance amd ei, subsidy. like same as in policy acreen just immediately available the
-> pmayer can just click and set or just skip and done".
+> WHY (GLB1-B). This was the opening policies' popup (FO2, 2026-11-30): a screen of its own, shown after "Found the city", where four rows by whom
+> - seniors, the out of work, the hungry, sectors - held five dials and a chip a sector, and "Start the city" put what was staged on the city that
+> already stood. A city was founded before its player had said what it promises, and the page was a wall of dials to a first city. Jerus (GLB1,
+> point 3) made founding two steps on one panel beside the globe: the place, name and money; then these promises, and the city is founded only
+> when Start is pressed on the second. Back between the steps keeps what was answered here (the choices live on this object until the next city
+> is left, UserInterface.leaveTheLastCity()). The three questions are his (2026-12-14): QUESTIONS holds his table, and a dial moved by hand under
+> Fine-tune leaves no question lit. Sector subsidies are not asked here any more: they stay on the Policy tab.
 > 
-> ONE PAGE, BY WHOM (UX23, mockup 17). It had four tabs, and each card counted its own dial alone: with both pension dials
-> moved, one card said the treasury pays $4,229 and the other $2,568, where together it is $1,091. Now the page has what
-> the city starts paying at its head - out of the treasury a month, raised for the promises, what a payslip loses - and four
-> rows by whom: seniors, the out of work, the hungry, sectors. Every figure on it is read of the policy with EVERYTHING
-> staged put through a copy (PolicyScreen.stagedPolicy(), through PolicyPreview), against the city as it stands: Start
-> puts every staged dial on the city together, so a figure that counted a dial alone would be a figure of no city. A dial
-> is PolicyScreen's own Ladder, on its Lever's ends, step and reading, today's value ticked on it and a change in the
-> accent; a sector is a chip to tick. Every promise stays on Policy, under Promises, to set or take back whenever.
-> 
-> NOTHING REACHES THE CITY UNTIL START. "Start as it stands" (and Esc) is a founding nobody touched: no dial, no subsidy and
-> no line in the decision log. "Start the city" (and Enter) puts the staged set on the city through the dials' own setters
-> (PolicyScreen.applyOpening()). Every change staged is a chip, and a chip takes its change out.
-> 
-> A GAME MENU, NOT A DIALOG (UserInterface.GAME_MENUS). It is drawn over the founding screen's dimmed backdrop and
-> redrawn as any screen is, so a dial's redraw is ui.redraw(); the clock stands still on it, the rail and the keys are
-> away, and a replay's Follow drops what was clicked on it, as it does what was clicked on the founding screen.
-> 
-> THE DEFAULTS BUTTON (TOUR1, 2026-12-11; Jerus: "Yes, send it"). A first city meets this page as a wall of rows before its
-> first month. So on a first city - the window's save folder holds no saved city, in any slot or the autosave, as the main menu's
-> YOUR CITIES and Continue read it - one button stands at the top of the panel, on the title's row and above the rows,
-> FirstHour.DEFAULTS, and it is the button Enter presses while nothing is staged. It is "Start as it stands" by another name: nothing staged, no dial moved, no subsidy, no decision
-> logged. Nothing is hidden - the rows, the dials and both buttons below stay - and a later city's page is as it was.
-> 
-> DRAWN KEPT (Kept), from a pool of its own: a dial moved sets its figures on the nodes on show.
+> NOTHING REACHES A CITY UNTIL IT IS FOUNDED. This page stages in a map of its own, not PolicyScreen's: before Start no city of this founding
+> exists to stage on. The figure it shows is read of a policy built as a city is founded (openingPolicy()) with the staged values put on it
+> through PolicyScreen.onCopy(), the setters' own door, so what the page says comes off every wage is what the founded city's payslip loses.
 
-**Uses:** [Palette](Palette.md) (80), [Kept](Kept.md) (70), [PolicyScreen](PolicyScreen.md) (35), [TaxPolicy](TaxPolicy.md) (14), [PolicyPreview](PolicyPreview.md) (14), [Money](Money.md) (8), [Ladder](Ladder.md) (7), [Sector](Sector.md) (6), [Icons](Icons.md) (4), [UserInterface](UserInterface.md) (3), [GameFiles](GameFiles.md) (2), [Game](Game.md) (2), [SaveHeader](SaveHeader.md) (1), [FirstHour](FirstHour.md) (1), [EconomyManager](EconomyManager.md) (1), [Unemployment](Unemployment.md) (1)
+**Uses:** [Palette](Palette.md) (28), [TaxPolicy](TaxPolicy.md) (18), [PolicyScreen](PolicyScreen.md) (8), [Ladder](Ladder.md) (7), [Money](Money.md) (4), [Levers](Levers.md) (3), [UserInterface](UserInterface.md) (1)
 
-**Used by (3):** [FirstHourBench](FirstHourBench.md), [OpeningBench](OpeningBench.md), [UserInterface](UserInterface.md)
+**Used by (4):** [FirstHourBench](FirstHourBench.md), [FoundingScreen](FoundingScreen.md), [OpeningBench](OpeningBench.md), [UserInterface](UserInterface.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 118 | · up and away |
-| 175 | · the keys |
-| 193 | · the dials, as PolicyScreen's Levers have them |
-| 223 | · what is staged |
-| 247 | · the drawing |
-| 310 | · what the city starts paying |
-| 358 | · the four rows, by whom |
-| 555 | · what is changed, and the way out |
+| 54 | · the dials, as PolicyScreen's Levers have them |
+| 84 | · the three questions |
+| 126 | · what is staged |
+| 204 | · the words |
+| 241 | · the panels |
+
+## Enum constants
+
+| line | constant | says |
+|---:|---|---|
+| 88 | `OpeningPolicies.Choice.NONE` |  |
+| 88 | `OpeningPolicies.Choice.LEAN` |  |
+| 88 | `OpeningPolicies.Choice.GENEROUS` |  |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 70 | `OpeningPolicies.SCREEN` | `"showOpeningPolicies"` | This screen's name for keepMenu(), the key filter and isGameMenu(). |
-| 73 | `OpeningPolicies.PANEL` | `1320` | The panel's width: the three figures of its head across, and a row's who beside its two dials. |
-| 76 | `OpeningPolicies.PANEL_PAD` | `40` | The panel's padding, left and right, the founding panel's. |
-| 79 | `OpeningPolicies.ROWS` | `470` | The rows' height, held whatever is staged so the buttons never move: the four rows whole with their figures moved, and the sectors unfolded scroll inside it. |
-| 82 | `OpeningPolicies.ROWS_LEAST` | `160` | The least the rows' scroller gives way to on a short window. |
-| 85 | `OpeningPolicies.STAGED` | `62` | The staged list's height, two rows of its chips, held with nothing staged so the buttons never move. |
-| 88 | `OpeningPolicies.WHO` | `460` | How wide the who of a row is: its name, what it is, and what it pays. |
-| 91 | `OpeningPolicies.DIAL` | `330` | How wide one dial is: its name over its Ladder. |
-| 94 | `OpeningPolicies.SECTORS_SHOWN` | `12` | How many sectors show before "+ more" opens the rest. |
-| 97 | `OpeningPolicies.ROW` | `"opening.row"` | The property a row of the page carries its name under, for a harness to find it by. |
-| 100 | `OpeningPolicies.DIAL_KEY` | `"opening.dial"` | The property a dial carries its key under, for a harness to find it by. |
-| 103 | `OpeningPolicies.HEAD` | `"opening.head"` | The property the head carries, for a harness to find it by. |
-| 205 | `OpeningPolicies.DIALS` | `List.of(new Dial("contrib", "What workers pay in", "Pension contribution", "o...` | The dials, in the order of their rows. |
+| 43 | `OpeningPolicies.PANEL_INNER` | `360` | The width of the founding panel's content, in pixels: the lead, a question's three buttons, the wage box and a dial's Ladder are this wide. |
+| 46 | `OpeningPolicies.ROW` | `"opening.row"` | The property a question's row of buttons carries its question's name under, for a harness to find it by. |
+| 49 | `OpeningPolicies.DIAL_KEY` | `"opening.dial"` | The property a dial carries its key under, for a harness to find it by. |
+| 66 | `OpeningPolicies.DIALS` | `List.of(new Dial("contrib", "What workers pay in", "Pension contribution", "o...` | The dials, in the order of their rows. |
+| 100 | `OpeningPolicies.PENSIONS` | `"Pensions"` | The name of the question about pensions: Policy's Pensions page. |
+| 103 | `OpeningPolicies.EI` | `"EI"` | The name of the question about EI: Policy's EI page. |
+| 106 | `OpeningPolicies.FOOD` | `"Food assistance"` | The name of the question about food help: Policy's Food assistance page. |
+| 113 | `OpeningPolicies.QUESTIONS` | `List.of(new Question(PENSIONS, List.of("contrib", "pension"), table(new doubl...` | The three questions and what each answer sets, Jerus's table (2026-12-14): "Just go with lean is they pay pension 4% and they get 60% and generous is they pay 1% and get 95%. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 105 | `private final UserInterface ui` |  |
-| 110 | `final Kept.Pool pool` | The nodes this popup made at its last draw, handed back to it at the next. |
-| 113 | `private boolean moreOpen` | Whether the sectors past the first few are shown. |
-| 116 | `private boolean firstCity` | Whether this city is the player's first (TOUR1), asked as the popup comes up: the defaults button is on a first city's page only. |
+| 91 | `final String label` | The words on its button. |
+| 129 | `private final Map<String, Double> staged` | What the player has set, by the dials' keys: only a value that is not the founding value is held, so a city on None all down stages nothing. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 67 | 538 | **type** `final class OpeningPolicies` | The opening policies: the popup between "Found the city" and the city's first month, where its promises - pensions, EI, food assistance and subsidies - are set, or the city starts as it stands (FO2, 2026-11-30; one pa... |
-| 107 | 1 | `OpeningPolicies(UserInterface ui)` |  |
+| 40 | 324 | **type** `final class OpeningPolicies` | Step 2 of founding a city, "Starting policies": the model and the two panels of the page where the player answers three questions - pensions, EI and food assistance, each None, Lean or Generous - sees what comes off e... |
+| 52 | 1 | `OpeningPolicies(UserInterface ui)` | The window it belongs to: kept for UserInterface's field, which builds it so; this step draws through the Runnable the founding page hands it. |
 
-### up and away (lines 118-174)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 121 | 7 | `void show()` | Up, on the city just founded: nothing staged - nothing of the last city's among it. |
-| 130 | 7 | `private boolean noSavedCity()` | Whether the window's save folder holds no saved city: none readable here in slots 1 to 10, none in the autosave - what YOUR CITIES and Continue read (UserInterface.headerOf()). |
-| 139 | 1 | `private boolean enterIsDefaults()` | Whether Enter presses the defaults button: on a first city, while nothing is staged (with something staged, Enter starts the city with it, as ever). |
-| 142 | 4 | `void leaveCity()` | Nothing of the last city's popup: its sectors folded, and no first city's button (NGR1; UserInterface.leaveTheLastCity()). |
-| 148 | 1 | `boolean isUp()` | Whether the popup is what the window shows. |
-| 151 | 5 | `void start()` | "Start the city": the promises staged, put on the city; and the city opens. |
-| 158 | 5 | `void startAsItStands()` | "Start as it stands": nothing put on the city, whatever was staged: it opens as it was founded. |
-| 165 | 1 | `void useDefaults()` | "Use the defaults" (a first city's, TOUR1): what the form's defaults are - nothing staged, the city as founded, so exactly "Start as it stands". |
-| 167 | 7 | `private void leave()` |  |
-
-### the keys (lines 175-192)
+### the dials, as PolicyScreen's Levers have them (lines 54-83)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 182 | 10 | `boolean key(KeyCode code)` | A key pressed while the popup is up: Enter starts, Esc starts as it stands, P opens no menu over it. |
+| 57 | 7 | **type** `record Dial(String key, String name, String chip, String of, ToDoubleFunction<TaxPolicy> now, Ladder.Grid g...` | One of the five dials: its staged key, its name on the page and on its chip, what it is of, the city's value, its top, its step and how it reads. |
+| 60 | 3 | `PolicyScreen.Lever lever(TaxPolicy policy)` _(in OpeningPolicies.Dial)_ | The dial as PolicyScreen's Lever has it, at the city's own value: its ends, its step and its reading are the one source of every word about it. |
+| 79 | 4 | `static Dial dial(String key)` | A dial by its key. |
 
-### the dials, as PolicyScreen's Levers have them (lines 193-222)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 196 | 7 | **type** `record Dial(String key, String name, String chip, String of, ToDoubleFunction<TaxPolicy> now, Ladder.Grid g...` | One of the five dials: its staged key, its name on the page and on its chip, what it is of, the city's value, its top, its step and how it reads. |
-| 199 | 3 | `PolicyScreen.Lever lever(TaxPolicy policy)` _(in OpeningPolicies.Dial)_ | The dial as PolicyScreen's Lever has it, at the city's own value: its ends, its step and its reading are the one source of every word about it. |
-| 218 | 4 | `static Dial dial(String key)` | A dial by its key. |
-
-### what is staged (lines 223-246)
+### the three questions (lines 84-125)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 226 | 1 | **type** `record Change(String key, String words, Runnable out)` | One staged change in the list: what it is, and what takes it back out. |
-| 229 | 17 | `List<Change> changes()` | Every staged change: the dials in their rows' order, then the sectors protected as one. |
+| 87 | 8 | **type** `enum Choice` | How much a question promises: nothing, a lean promise or a generous one. |
+| 93 | 1 | `Choice(String label)` _(in OpeningPolicies.Choice)_ |  |
+| 97 | 1 | **type** `record Question(String name, List<String> keys, Map<Choice, double[]> values)` | One question: its name (the Policy tab's own page name), the dials it sets and, for each choice, the value of each of those dials in the order of its keys. |
+| 118 | 7 | `private static Map<Choice, double[]> table(double[] none, double[] lean, double[] generous)` |  |
 
-### the drawing (lines 247-309)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 249 | 3 | `void draw()` |  |
-| 254 | 23 | `private void panel()` | The panel in the middle of the window, over the founding screen's dimmed backdrop. |
-| 278 | 5 | `private Label title()` |  |
-| 289 | 7 | `private Node titleWithDefaults()` | A first city's title row (TOUR1): the title, and at its right FirstHour.DEFAULTS, the one click past the form and the button Enter presses while nothing is staged. |
-| 298 | 11 | `private Button defaults()` | The defaults button: FirstHour.DEFAULTS, pressed it is "Start as it stands". |
-
-### what the city starts paying (lines 310-357)
+### what is staged (lines 126-203)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 316 | 15 | `private Node head()` | What the city starts paying: out of the treasury a month, raised for the promises, and what a payslip loses, each as it stands and then as everything staged would have it - the one preview (PolicyScreen.stagedPolicy()). |
-| 333 | 24 | `private Node cell(Effect e, String line)` | One head figure: its caption, as it stands in muted words and then the staged figure in the accent (the one figure, when nothing moves it), and a line. |
+| 132 | 1 | `void reset()` | Nothing staged: the next city starts on its own answers (UserInterface.leaveTheLastCity()). |
+| 135 | 1 | `Map<String, Double> promises()` | The promises to put on the city as it is founded: every dial that is not at its founding value, a copy that a later change here does not reach. |
+| 138 | 4 | `double value(String key)` | A dial's value as the founded city would have it: the staged one, or the founding value. |
+| 144 | 3 | `void set(String key, double v)` | A dial set by hand (Fine-tune's): staged, or taken out of the staged when it is the founding value again. |
+| 149 | 12 | `Choice chosen(Question q)` | What a question's dials say now: the choice whose values they all are, or null when they are none of them (fine-tuned). |
+| 163 | 4 | `void choose(Question q, Choice c)` | A question answered: each of its dials set to the choice's value. |
+| 169 | 8 | `List<String> changes()` | What is staged, as words a harness reads: "Pension contribution 0.00% → 4.00%", the dials in their order. |
+| 182 | 5 | `static TaxPolicy openingPolicy()` | The policy a city is founded with, built as Founding.foundingBuildersRate() builds it: a new TaxPolicy, opened as at a founding. |
+| 189 | 1 | `private static double founding(String key)` | A dial's founding value. |
+| 192 | 5 | `TaxPolicy previewPolicy()` | The founding policy with every staged value put on it through PolicyScreen.onCopy(): what the city would be on Start. |
+| 199 | 1 | `double offEveryWage()` | What comes off every wage with everything staged: the wage tax and the premiums (TaxPolicy.payslipShare()). |
+| 202 | 1 | `double wageTax()` | The wage tax rate alone, as the city would have it. |
 
-### the four rows, by whom (lines 358-554)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 361 | 51 | `private ScrollPane rows()` | The four rows - seniors, the out of work, the hungry, sectors - scrolling where they are taller than their room. |
-| 414 | 30 | `private Node row(String key, String svg, String colour, String name, String says, String basis, List<Effect> pays, Node dials)` | One row: its edge (in the accent once a dial of it is staged), its icon, who it is for and what it pays, and at the right its dials. |
-| 446 | 9 | `private boolean changed(String key)` | Whether a row has a change of its own staged: a dial of it, or a sector. |
-| 457 | 19 | `private Node pays(Effect e)` | One figure of what a row pays: its words, the figure as it stands in muted ink and, once staged, the staged figure in the accent. |
-| 478 | 5 | `private Node dials(String...keys)` | The dials of a row side by side. |
-| 488 | 17 | `private Node dial(PolicyScreen policy, Dial d)` | One dial: its name, and PolicyScreen's own Ladder on its Lever's ends, step and reading, today's value ticked on the track and what is staged in the accent. |
-| 507 | 18 | `private Node sectors()` | The sectors as chips to tick, the first few and "+ more" to open the rest. |
-| 527 | 9 | `private Node sectorChip(Sector sector)` | A sector's chip: ticked when it is to be protected from the first month, in the accent when that is not what it is today. |
-| 538 | 16 | `private Node chip(String words, boolean on, boolean changed, boolean ticked, Runnable press)` | A chip, drawn one way ticked or not: its tick is always there, shown or not, and a change from today is in the accent. |
-
-### what is changed, and the way out (lines 555-604)
+### the words (lines 204-240)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 558 | 20 | `private Node staged()` | What is changed, a chip a change that comes out with its ×; its room is held with nothing in it. |
-| 580 | 24 | `private Node bar()` | The keys in words, then "Start as it stands" and "Start the city" at the right - clear of where the founding screen's Found was clicked, so a double click starts nothing. |
+| 207 | 12 | `static String line(Question q, ToDoubleFunction<String> value)` | What a question says of the values given its dials (a choice's, for its button's tooltip), read through the dials' own readings and their `of` words; a question whose dials are all at nothing says so. |
+| 221 | 3 | `private static boolean on(String key, ToDoubleFunction<String> value)` | Whether a dial is above nothing. |
+| 226 | 4 | `private static String says(String key, ToDoubleFunction<String> value)` | What a dial reads and what it is of: "4.00% of every wage". |
+| 232 | 3 | `private static String pays(String key, ToDoubleFunction<String> value)` | What workers pay, of a premium or contribution dial: "Workers pay 4.00% of every wage." or "Workers pay nothing.". |
+| 237 | 3 | `private static String lead()` | The line under the title: where these can be changed later (GLB1-B, Jerus 2026-12-17: "small text below buttons is basically banned" - the city's name question went). |
+
+### the panels (lines 241-363)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 247 | 15 | `Node policies(Runnable changed, Runnable fineTune, boolean fineOpen)` | Step 2's panel: the lead, the three questions each with its three buttons (what a choice sets is its button's tooltip), what comes off every wage, and the link that opens or closes Fine-tune. |
+| 267 | 16 | `private Node question(Question q, Runnable changed)` | One question: its caption and its three joined buttons (the chosen one in the accent; none when the dials were fine-tuned). |
+| 285 | 15 | `private static Button choiceButton(String words, boolean on, int at, int of)` | One of a question's joined buttons, as the founding page's chips are: the chosen one filled in the accent, the ends rounded. |
+| 302 | 13 | `private Node wage()` | What comes off every wage: the figure and the wage tax within it; who pays the rest is the box's tooltip (GLB1-B, Jerus: "small text below buttons is basically banned"). |
+| 320 | 26 | `Node fineTune(Runnable changed)` | Fine-tune: the five dials in their order, each its name and what it is of over PolicyScreen's own Ladder (as PolicyScreen.ownLadder() makes one: the founding value ticked, the staged one shown, a move staged), PANEL_I... |
+| 348 | 5 | `private static Label caption(String text)` | A section's caption over its controls, as the founding page sets them. |
+| 355 | 8 | `private static Label words(String text, int size, String tone)` | Words that wrap inside the panel's width, at a size, in a colour. |
 

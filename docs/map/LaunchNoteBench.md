@@ -78,7 +78,7 @@
 | line | len | member | says |
 |---:|---:|---|---|
 | 225 | 1 | `public void opening(boolean noteOn) throws Exception` | The first screen drawn again as start() draws it, with the switch given (UserInterface.opening). |
-| 232 | 12 | `public boolean openCity(Founding choices) throws Exception` | A city founded with these choices and opened as it stands, its promises skipped (OpeningBench.found's way in), and the tutorial's offer, which a player's window raises on the founded city (TOUR1), skipped as a player ... |
+| 233 | 11 | `public boolean openCity(Founding choices) throws Exception` | A city founded with these choices and opened as it stands, nothing promised (ui.foundCity() opens the city itself since GLB1-B, as OpeningBench.found's way in), and the tutorial's offer, which a player's window raises... |
 | 246 | 1 | `public void menu() throws Exception` | The main menu, as Esc opens it. |
 
 ### readings (lines 248-337)

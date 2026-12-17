@@ -110,3 +110,170 @@ then stages and applies the promises the way the popup's Start did
   popup's key branch, backdrop and game-menu entries are gone.
 - PagePictures' two opening pages show the Policy tab's Pensions page with
   the same staged values until S2b gives them the founding steps.
+
+## Slice S2b: the page, two steps beside the menu globe (Sonnet)
+
+FoundingScreen rewritten: a panel at the window's left over GLB1-A's
+MenuGlobe (its founding mode, S1); its own 560 x 270 Globe and groundPixels
+are gone. Step 1: "New city" "1 of 2", Where (search, Random, a click on
+land), the spot's lines, Name, Starting money (Insane, Lean, Standard,
+Wealthy), More options (a second panel: the money's name, own amounts,
+gold, Earth or Generated and the seed, equipment, the path), "‹ Back" and
+"Next". Step 2: "Starting policies" "2 of 2", the three questions, Off
+every wage, Fine-tune (a second panel), "‹ Back" and "Start the city".
+- ★ The page's redraws keep the globe on the title layer (clearMenu's
+  keepPage overload, package-private now) and rebuild only the panels:
+  MenuGlobe stops a flight and re-reads its saves at every detach, so a
+  whole redraw would have killed the dive. The probe: the globe left the
+  scene 0 times across 12 redraws and both steps, once when the city
+  opened.
+- ★ New city and Tutorial hand the main screen's own globe to the page
+  (foundingScreen.show(globe)), so the camera does not jump; show() with
+  no globe (benches) makes a fresh one. Tutorial sets tourAfterFounding
+  before the page reads it: step 1 only, its button "Start the city".
+- ★ Esc closes an open second panel, then goes from step 2 to step 1, then
+  is the main screen's; Enter is Next, then Start, one press each (the
+  fence: the Enter that went on starts nothing while held). Nothing acts
+  during the dive (a second Start, Enter, Esc or a redraw).
+- A generated world: not pickable, no marks, Where one line, "A generated
+  world, seed N." (seedWords says "the detail below the data", the Earth's
+  wording). Founds with no spot and no dive.
+- The why-not line says only what is not about the spot (the spot's own
+  lines already say none, measuring or refused); problem() still gates
+  Next and Start. A seed typed under More options measures the spot's
+  card again after 300 ms. kindChip's side padding 18 to 14 and
+  PATH_SEED_FIELD 130 to 120, so the path's row fits 360 px.
+- Probe at 1280 x 720 and 1920 x 1080, 36 OK each: no fault and no scroll
+  room on step 1, More options, step 2, Fine-tune, the generated step 1
+  and the tutorial's; Back keeps the spot, name, money and promises;
+  Lean founds [0.04, 0.60, 0.016, 0.75, 0.25] with Wealthy's 64,708.66.
+- "Random" names two buttons while More options is open: the spot's (the
+  mock-up's word) and the path's chip (WN3's). Left as it is: different
+  panels, each its own sense.
+
+## desk-chat and Jerus on the pictures (2026-12-17)
+
+- 14:00 desk-chat: the flow reads well; "it is 0.00%" under Fine-tune's
+  sliders read as a wrong value before there is a city, and the water
+  line said what the water warning says. Both mended (3f77efa75).
+- 14:44 Jerus: "Remember super few text, like small text below buttons
+  is basically banned". Slice S4 (b966a1f42): the money cards are name and
+  figure; the water warning alone when it shows; step 2's lead is "Change
+  these later in Policy › Transfers."; no line under the questions (each
+  choice's words are its button's tooltip) or in Off every wage (the box's
+  tooltip); Fine-tune has no line under its sliders (Ladder.endsLine(false),
+  every other Ladder as it was); More options' paragraphs went into their
+  (i) and the controls' tooltips. Every figure kept. 16:51 desk-chat:
+  "Seen: clean, exactly the rule." Pictures in target/GLB1-B-pictures/text/.
+
+## Slice S3: the checks restated by reality (Sonnet)
+
+- OpeningPoliciesCheck, on step 2 from the main screen as a player goes
+  (New city, Random, Next, Start): 1 step 2 after step 1 (Next, Enter, the
+  fence, nothing founded before Start, Back, Esc); 2 the controls (three
+  questions, None at the start, no sector chip or Apply, Fine-tune's dials
+  on their Levers' ends and steps through the sliders, no ends line); 3 each
+  choice sets its dials against Jerus's table typed in the check, Start
+  puts them on the city from the first month, Off every wage equals the
+  city's payslip share, and the city is save for save to two months on the
+  one whose player set the same on the PROMISES pages; 4 all None is
+  newGame()'s city save for save; 5 nothing of the last city; 6 saved before
+  the first press, it plays on to the bit; 7 fits and holds still at 1280 x
+  720 and 1920 x 1080; 8 before the first month (the Policy tab's half);
+  9 one preview of everything staged.
+- FirstHourCheck: the labels (Random, Next, Start the city); the first
+  city's step 2 opens on None and Start founds the defaults (FirstHour.
+  DEFAULTS, "Use the defaults", removed with its button); the tutorial has
+  no step 2; the fence pairs run step 1 to step 2 and step 2 through the
+  dive to the offer; Esc on step 2 is Back, so it left the pairs.
+- OpeningBench rewritten around the page; FirstHourBench gained
+  foundingStep, pressLink, hasLink, seedTip; LaunchNoteBench.openCity no
+  longer presses "Start as it stands" (foundCity opens the city itself).
+- PagePictures' two opening pages show the Policy tab's Pensions page with
+  the same staged values (S2a): the popup they pictured is gone.
+
+## The proof: all None is main's "Start as it stands", byte for byte
+
+A helper founded the same Founding on main (dc6034b43: ui.foundCity(f),
+then "Start as it stands" on the popup) and on the branch (3f77efa75:
+ui.foundCity(f), what Start calls on all None), saved each through
+SaveFileCheck.handSave at founding (month 1), month 3 and month 13, and
+compared: Founding.defaults(), defaults().withUnfitted(true).withGold(true),
+and defaults().onEarth(45.5, -73.6). Every pair: 0 differences by
+SaveFileCheck.jsonDiff, and the files byte-identical once sameCity's six
+per-run keys (savedAt, slotName, mapStamp, savePairToken, cityId,
+timelineId) are dropped; main against itself differs in those six alone.
+OpeningPoliciesCheck 4 holds the same on the branch against newGame().
+
+LongPlaytest's default trace is byte-identical by construction: no model
+file changed (outside ui/ the batch touches two harnesses and FirstHour's
+removed DEFAULTS words); the gate's LongPlaytest reads it again.
+
+## For the manual
+
+- Founding a city is two steps in a panel beside the globe. New city (or
+  the tutorial) carries the main screen's globe into it.
+- Step 1, "New city": Where (type a place in "Search a place" and pick a
+  hit, press Random, or click land on the globe; drag, the wheel and W, A,
+  S, D move it), the city's Name, and Starting money (Insane, Lean,
+  Standard, Wealthy). More options opens a second panel: the money's name,
+  your own amounts, Start on gold, the world (Earth, or Generated from a
+  seed), the city's equipment (1900 or All fitted) and the world beyond the
+  city (Historical or Random). Next goes on; ‹ Back returns to the main
+  screen.
+- Step 2, "Starting policies": Pensions, EI and Food assistance, each
+  None, Lean or Generous (None to start). Lean: workers pay 4% for a pension
+  of 60% of the founding unskilled wage, 1.6% for EI paying 75% of the wage
+  lost, and the city pays 25% of an eligible household's baskets. Generous:
+  1% for 95%, 0% for 90%, and 75%. Off every wage shows the share of every
+  wage the wage tax and the premiums take. Fine-tune shows the five dials.
+  Everything here can be changed later in Policy › Transfers; sector
+  subsidies are set there only.
+- Start the city dives into the spot and founds it. ‹ Back (or Esc) goes
+  from step 2 to step 1 with everything kept; Esc closes Fine-tune or More
+  options first. Enter is Next, then Start the city.
+- The tutorial founds from step 1 ("Start the city"), with no starting
+  policies, and starts the tour.
+- The popup of starting policies after founding, its "Start as it stands"
+  and the first city's "Use the defaults" are gone.
+
+## The merge of 0.9.352 (SVS1) and its two reds
+
+Merged origin/main c98b6f1b9 (SVS1) at f1b6304f1: two conflicts, both
+SVS1's ask before another city meeting the globe's handover. New city and
+Tutorial are now beforeAnotherCity(() -> foundingScreen.show(globe)), the
+tutorial's flag set inside, before show reads it; FirstHourCheck's
+toFounding keeps SVS1's asserted card and waits on Next. The pick then
+found two reds the merge made, not the page: SVS1's card ("Save it to
+Slot 1 / Replace it / Cancel") now stands before the founding page
+whenever the city open is the autosave's only copy, and the restated
+fixtures pressed New city from such a city. They now let the city go as a
+player does (FirstHourCheck.letTheCityGo after each New city, OpeningBench.
+replaceIfAsked), and toFounding still asserts the card.
+
+Currency.nameProblem's "Name the currency, or untick the box to name it
+after the city." named a box the founding page has not had since WN4 (a
+link, "name it after the city"); it is the page's own why-not line, so it
+reads "Name the currency, or name it after the city." now. Only the
+founding page shows it; no month reads it.
+
+## Checks
+
+- --fast: compile OK, Stale 0 firm (after every slice and the merge).
+- The pick (23 of 327 for 15 files, scope simulation: FirstHour.java) with
+  FoundingSchoolsCheck, FoundingYardCheck, FirstHourCheck, NewGameCheck
+  and OpeningPoliciesCheck by name, on the box (404 s): green but for the
+  merge's two reds above; after the mend, FirstHourCheck, OpeningPolicies
+  Check and NewGameCheck by name: suite OK (box, 229 s).
+- KeptCheck (Ladder.endsLine), laptop: only main's two known reds
+  (Household money; Sectors, The chain).
+- Box seconds: FirstHourCheck 200.8 (183.0 at SVS1: the dives and the
+  second step), OpeningPoliciesCheck 138.6 (about 132-150 on main),
+  NewGameCheck 32.4.
+- The byte-for-byte proof above; S2b's probe and S4's at 1280 x 720 and
+  1920 x 1080 (no fault, no scroll room on every step and panel).
+
+## Left for Jerus
+
+Nothing decided for him here. The money cards' and questions' words are
+in tooltips now; if a word should come back on the page it is his call.

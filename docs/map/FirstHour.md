@@ -1,4 +1,4 @@
-# FirstHour.java - 369 lines · 15 methods · 49 constants · model
+# FirstHour.java - 366 lines · 15 methods · 48 constants · model
 
 `ham/citybuildersim/FirstHour.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
@@ -41,7 +41,7 @@
 
 **Uses:** [Alerts](Alerts.md) (16), [Game](Game.md) (11), [BuildAdvice](BuildAdvice.md) (9), [FirstGoal](FirstGoal.md) (2), [DecisionLog](DecisionLog.md) (2), [CityCalendar](CityCalendar.md) (1)
 
-**Used by (15):** [AlertRow](AlertRow.md), [AlertsCheck](AlertsCheck.md), [BottomConsole](BottomConsole.md), [BuildScreen](BuildScreen.md), [FirstHourBench](FirstHourBench.md), [FirstHourCheck](FirstHourCheck.md), [GoalCard](GoalCard.md), [LaunchNote](LaunchNote.md), [LaunchNoteBench](LaunchNoteBench.md), [LaunchNoteCheck](LaunchNoteCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [OpeningPolicies](OpeningPolicies.md), [Tour](Tour.md), [UserInterface](UserInterface.md)
+**Used by (14):** [AlertRow](AlertRow.md), [AlertsCheck](AlertsCheck.md), [BottomConsole](BottomConsole.md), [BuildScreen](BuildScreen.md), [FirstHourBench](FirstHourBench.md), [FirstHourCheck](FirstHourCheck.md), [GoalCard](GoalCard.md), [LaunchNote](LaunchNote.md), [LaunchNoteBench](LaunchNoteBench.md), [LaunchNoteCheck](LaunchNoteCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [Tour](Tour.md), [UserInterface](UserInterface.md)
 
 ## Sections
 
@@ -49,27 +49,27 @@
 |---:|---|
 | 49 | THE ADVICE BOX'S WORDS (each a next step: short, and true of the game) |
 | 73 | THE OFFER, AND THE BUTTONS |
-| 112 | THE CARDS |
-| 147 | · 1. public services |
-| 156 | · 2. private investment |
-| 165 | · 3. automatic building |
-| 180 | · 4. borrowing |
-| 204 | · 5. policy |
-| 213 | · 6. alerts |
-| 238 | · 7. the rest of the rail |
-| 263 | · 8. go |
-| 305 | THE ADVICE BOX'S NEXT STEP |
+| 109 | THE CARDS |
+| 144 | · 1. public services |
+| 153 | · 2. private investment |
+| 162 | · 3. automatic building |
+| 177 | · 4. borrowing |
+| 201 | · 5. policy |
+| 210 | · 6. alerts |
+| 235 | · 7. the rest of the rail |
+| 260 | · 8. go |
+| 302 | THE ADVICE BOX'S NEXT STEP |
 
 ## Enum constants
 
 | line | constant | says |
 |---:|---|---|
-| 312 | `FirstHour.Step.PLAY` |  |
-| 312 | `FirstHour.Step.WARNING` |  |
-| 312 | `FirstHour.Step.BUILD` |  |
-| 312 | `FirstHour.Step.DEBT` |  |
-| 312 | `FirstHour.Step.POLICIES` |  |
-| 312 | `FirstHour.Step.QUIET` |  |
+| 309 | `FirstHour.Step.PLAY` |  |
+| 309 | `FirstHour.Step.WARNING` |  |
+| 309 | `FirstHour.Step.BUILD` |  |
+| 309 | `FirstHour.Step.DEBT` |  |
+| 309 | `FirstHour.Step.POLICIES` |  |
+| 309 | `FirstHour.Step.QUIET` |  |
 
 ## Constants
 
@@ -91,109 +91,108 @@
 | 101 | `FirstHour.MENU_FIRST_UNDER` | `"New here? Your first city, in " + cardIds().size() + " short steps."` |  |
 | 104 | `FirstHour.MENU_OWN_UNDER` | `"Found your own and choose its opening policies."` | New city's words under it on that screen: what comes, the opening policies; the tour is still offered once it is founded. |
 | 107 | `FirstHour.MENU_NEW_UNDER` | `"a new town, with a guide"` | The Tutorial row's words under it with saves and no city open (a new town, founded for it); in a city it has none. |
-| 110 | `FirstHour.DEFAULTS` | `"Use the defaults(change later in Policy> Transfers)"` | The opening policies' one button on a first city: the city as founded, nothing staged, with where the promises are set later. |
-| 127 | `FirstHour.BUILD_CARD` | `"build", INVESTORS_CARD = "investors", AUTO_CARD = "auto", BORROW_CARD = "bor...` | The cards' ids, in their order. |
-| 143 | `FirstHour.BUILD_CONTROL` | `"tour-build-categories", AUTO_CONTROL = "tour-build-auto", DEBT_CONTROL = "to...` | The control ids the interface sets, beside the rail entries': Build's Overview categories and its automatic building card, the alert row, the rail itself, the goal card under Needs and the clock's play. |
-| 149 | `FirstHour.BUILD_TITLE` | `"Public services"` |  |
-| 150 | `FirstHour.BUILD_WORDS` | `"Choose a service to build.The city selects the site."` |  |
-| 153 | `FirstHour.SERVICES` | `List.of(new Chip("power", BuildAdvice.UTILITIES), new Chip("roads", BuildAdvi...` | What the city builds: BuildAdvice's five city categories in menu order (FirstHourCheck holds them to the categories). |
-| 158 | `FirstHour.INVESTORS_TITLE` | `"Private investment"` |  |
-| 159 | `FirstHour.INVESTORS` | `"Investors build where they expect a profit.You can build these too."` |  |
-| 162 | `FirstHour.MARKET` | `List.of(new Chip("homes", BuildAdvice.HOMES), new Chip("shops", BuildAdvice.S...` | What the investors build, four of Build's THE MARKET BUILDS THESE (categories the city does not build). |
-| 167 | `FirstHour.AUTO_TITLE` | `"Automatic building"` |  |
-| 170 | `FirstHour.AUTO_OFF` | `"Enable automatic building to expand utilities, infrastructure, healthcare, e...` | What automatic building orders (AutoBuilder: power, water, the roads and their lines, care, schools and safety), off and on. |
-| 172 | `FirstHour.AUTO_ON` | `"Automatic building is on.The city expands utilities, infrastructure, healthc...` |  |
-| 175 | `FirstHour.AUTO_SWITCH` | `"Automatic building", AUTO_WHERE = "Change this in Build.", RECOMMENDED = "RE...` | The switch's row on the card: its name, where it is in the game, and the recommendation. |
-| 182 | `FirstHour.BORROW_TITLE` | `"Borrowing"` |  |
-| 183 | `FirstHour.BORROW` | `"Finances> Borrow raises funds with automatic repayments plus interest.Your c...` |  |
-| 186 | `FirstHour.LADDER` | `List.of("AAA", "AA", "A", "BBB", "BB", "B", "CCC")` | Game.ratingOf()'s letters, best first (FirstHourCheck holds every letter it gives to this list). |
-| 189 | `FirstHour.ANCHORS` | `List.of("AAA", "BBB", "CCC")` | The letters the card always draws: the top, the last called investment grade, and the bottom. |
-| 192 | `FirstHour.YOURS` | `"Your rating"` | The word under the city's own letter. |
-| 206 | `FirstHour.RULES_TITLE` | `"Policy"` |  |
-| 207 | `FirstHour.RULES` | `"Keep the defaults or adjust these policies."` |  |
-| 210 | `FirstHour.RULE_CHIPS` | `List.of(new Chip("taxes", "Taxes"), new Chip("wage", "Wages"), new Chip("lend...` | Four of Policy's areas, in plain words: Taxes, Wages' floor, Credit, Transfers. |
-| 215 | `FirstHour.WARNINGS_TITLE` | `"Alerts"` |  |
-| 216 | `FirstHour.WARNINGS` | `"Act on red alerts and monitor yellow ones.Select an alert for details."` |  |
-| 219 | `FirstHour.WARNINGS_SHOWN` | `3` | How many of the city's own warnings the card draws, the row's first (the row's order: red first). |
-| 228 | `FirstHour.EXAMPLES` | `List.of(new Example(Alerts.Kind.FOOD, true, "24% hungry"), new Example(Alerts...` | The examples, drawn after FOR_EXAMPLE so nobody reads them as the city's, each in the tone the game would give it: hunger red from CityNeeds.HUNGER_RED (a fifth, so 24% and not the picture's 6%, which is amber, REV-TO... |
-| 230 | `FirstHour.FOR_EXAMPLE` | `"For example"` |  |
-| 240 | `FirstHour.RAIL_TITLE` | `"Reports"` |  |
-| 241 | `FirstHour.RAIL_WORDS` | `"Open reports from the left menu."` |  |
-| 247 | `FirstHour.OWN_CARDS` | `List.of("build", "policy")` | The rail entries with cards of their own, not on the rail's card again (Jerus: "references policy twice"). |
-| 250 | `FirstHour.RAIL` | `List.of(new RailLine("land", "Land office", "land purchases"), new RailLine("...` | The rail in its order less OWN_CARDS, a line each. |
-| 269 | `FirstHour.GOAL_WHERE` | `"Check your progress in Rankings or below Needs on the map."` | Where the goal card stands (GoalCard: under the needs bar, at the window's right). |
-| 272 | `FirstHour.KEYS` | `List.of(new Chip("space", "Space", "play and pause"), new Chip("speed", "← →"...` | The clock's keys (UserInterface's key filter: Space runs and stops it, Left and Right step the speed ladder). |
-| 356 | `FirstHour.POLICY_KINDS` | `Set.of(DecisionLog.TAX, DecisionLog.PROMISE)` | The decisions that stand for Policy seen: the taxes, and the promises with the wage floor and the standing subsidies (DecisionLog's kinds). |
+| 124 | `FirstHour.BUILD_CARD` | `"build", INVESTORS_CARD = "investors", AUTO_CARD = "auto", BORROW_CARD = "bor...` | The cards' ids, in their order. |
+| 140 | `FirstHour.BUILD_CONTROL` | `"tour-build-categories", AUTO_CONTROL = "tour-build-auto", DEBT_CONTROL = "to...` | The control ids the interface sets, beside the rail entries': Build's Overview categories and its automatic building card, the alert row, the rail itself, the goal card under Needs and the clock's play. |
+| 146 | `FirstHour.BUILD_TITLE` | `"Public services"` |  |
+| 147 | `FirstHour.BUILD_WORDS` | `"Choose a service to build.The city selects the site."` |  |
+| 150 | `FirstHour.SERVICES` | `List.of(new Chip("power", BuildAdvice.UTILITIES), new Chip("roads", BuildAdvi...` | What the city builds: BuildAdvice's five city categories in menu order (FirstHourCheck holds them to the categories). |
+| 155 | `FirstHour.INVESTORS_TITLE` | `"Private investment"` |  |
+| 156 | `FirstHour.INVESTORS` | `"Investors build where they expect a profit.You can build these too."` |  |
+| 159 | `FirstHour.MARKET` | `List.of(new Chip("homes", BuildAdvice.HOMES), new Chip("shops", BuildAdvice.S...` | What the investors build, four of Build's THE MARKET BUILDS THESE (categories the city does not build). |
+| 164 | `FirstHour.AUTO_TITLE` | `"Automatic building"` |  |
+| 167 | `FirstHour.AUTO_OFF` | `"Enable automatic building to expand utilities, infrastructure, healthcare, e...` | What automatic building orders (AutoBuilder: power, water, the roads and their lines, care, schools and safety), off and on. |
+| 169 | `FirstHour.AUTO_ON` | `"Automatic building is on.The city expands utilities, infrastructure, healthc...` |  |
+| 172 | `FirstHour.AUTO_SWITCH` | `"Automatic building", AUTO_WHERE = "Change this in Build.", RECOMMENDED = "RE...` | The switch's row on the card: its name, where it is in the game, and the recommendation. |
+| 179 | `FirstHour.BORROW_TITLE` | `"Borrowing"` |  |
+| 180 | `FirstHour.BORROW` | `"Finances> Borrow raises funds with automatic repayments plus interest.Your c...` |  |
+| 183 | `FirstHour.LADDER` | `List.of("AAA", "AA", "A", "BBB", "BB", "B", "CCC")` | Game.ratingOf()'s letters, best first (FirstHourCheck holds every letter it gives to this list). |
+| 186 | `FirstHour.ANCHORS` | `List.of("AAA", "BBB", "CCC")` | The letters the card always draws: the top, the last called investment grade, and the bottom. |
+| 189 | `FirstHour.YOURS` | `"Your rating"` | The word under the city's own letter. |
+| 203 | `FirstHour.RULES_TITLE` | `"Policy"` |  |
+| 204 | `FirstHour.RULES` | `"Keep the defaults or adjust these policies."` |  |
+| 207 | `FirstHour.RULE_CHIPS` | `List.of(new Chip("taxes", "Taxes"), new Chip("wage", "Wages"), new Chip("lend...` | Four of Policy's areas, in plain words: Taxes, Wages' floor, Credit, Transfers. |
+| 212 | `FirstHour.WARNINGS_TITLE` | `"Alerts"` |  |
+| 213 | `FirstHour.WARNINGS` | `"Act on red alerts and monitor yellow ones.Select an alert for details."` |  |
+| 216 | `FirstHour.WARNINGS_SHOWN` | `3` | How many of the city's own warnings the card draws, the row's first (the row's order: red first). |
+| 225 | `FirstHour.EXAMPLES` | `List.of(new Example(Alerts.Kind.FOOD, true, "24% hungry"), new Example(Alerts...` | The examples, drawn after FOR_EXAMPLE so nobody reads them as the city's, each in the tone the game would give it: hunger red from CityNeeds.HUNGER_RED (a fifth, so 24% and not the picture's 6%, which is amber, REV-TO... |
+| 227 | `FirstHour.FOR_EXAMPLE` | `"For example"` |  |
+| 237 | `FirstHour.RAIL_TITLE` | `"Reports"` |  |
+| 238 | `FirstHour.RAIL_WORDS` | `"Open reports from the left menu."` |  |
+| 244 | `FirstHour.OWN_CARDS` | `List.of("build", "policy")` | The rail entries with cards of their own, not on the rail's card again (Jerus: "references policy twice"). |
+| 247 | `FirstHour.RAIL` | `List.of(new RailLine("land", "Land office", "land purchases"), new RailLine("...` | The rail in its order less OWN_CARDS, a line each. |
+| 266 | `FirstHour.GOAL_WHERE` | `"Check your progress in Rankings or below Needs on the map."` | Where the goal card stands (GoalCard: under the needs bar, at the window's right). |
+| 269 | `FirstHour.KEYS` | `List.of(new Chip("space", "Space", "play and pause"), new Chip("speed", "← →"...` | The clock's keys (UserInterface's key filter: Space runs and stops it, Left and Right step the speed ladder). |
+| 353 | `FirstHour.POLICY_KINDS` | `Set.of(DecisionLog.TAX, DecisionLog.PROMISE)` | The decisions that stand for Policy seen: the taxes, and the promises with the wage floor and the standing subsidies (DecisionLog's kinds). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 45 | 325 | **type** `public final class FirstHour` | The first hour's words, in one place: the tour's cards and the advice box's next steps read the same strings, and the advice box's next step for a city is chosen here (TOUR1, 2026-12-11; the tour in eight cards, TOUR2... |
+| 45 | 322 | **type** `public final class FirstHour` | The first hour's words, in one place: the tour's cards and the advice box's next steps read the same strings, and the advice box's next step for a city is chosen here (TOUR1, 2026-12-11; the tour in eight cards, TOUR2... |
 | 47 | 1 | `private FirstHour()` |  |
 
 ### THE ADVICE BOX'S WORDS (each a next step: short, and true of the game) (lines 49-72)
 
-### THE OFFER, AND THE BUTTONS (lines 73-111)
+### THE OFFER, AND THE BUTTONS (lines 73-108)
 
-### THE CARDS (lines 112-146)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 115 | 3 | **type** `public record Chip(String key, String name, String words)` | One chip on a card: the key its icon is drawn by (the interface's), its name, and a few muted words after it (null: none). |
-| 116 | 1 | `public Chip(String key, String name)` _(in FirstHour.Chip)_ |  |
-| 124 | 1 | **type** `public record Card(String id, String control, String page, String title, String words, List<Chip> chips, St...` | One card: its stable id, the id of the control it points at (UserInterface sets it on the node; null: none, the card stands in the middle), the rail key of the page it opens first (null: the page stays), its title, it... |
-| 131 | 3 | `public static List<String> cardIds()` | The cards' ids, in their order: what cards() lays, and how many steps the start screen promises a new player. |
-| 136 | 1 | `public static String railControl(String key)` | The control id of a rail entry's button. |
-
-### 1. public services (lines 147-155)
-
-### 2. private investment (lines 156-164)
-
-### 3. automatic building (lines 165-179)
+### THE CARDS (lines 109-143)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 178 | 1 | `public static String autoWords(boolean on)` | The card's words for the switch as it stands. |
+| 112 | 3 | **type** `public record Chip(String key, String name, String words)` | One chip on a card: the key its icon is drawn by (the interface's), its name, and a few muted words after it (null: none). |
+| 113 | 1 | `public Chip(String key, String name)` _(in FirstHour.Chip)_ |  |
+| 121 | 1 | **type** `public record Card(String id, String control, String page, String title, String words, List<Chip> chips, St...` | One card: its stable id, the id of the control it points at (UserInterface sets it on the node; null: none, the card stands in the middle), the rail key of the page it opens first (null: the page stays), its title, it... |
+| 128 | 3 | `public static List<String> cardIds()` | The cards' ids, in their order: what cards() lays, and how many steps the start screen promises a new player. |
+| 133 | 1 | `public static String railControl(String key)` | The control id of a rail entry's button. |
 
-### 4. borrowing (lines 180-203)
+### 1. public services (lines 144-152)
 
-| line | len | member | says |
-|---:|---:|---|---|
-| 195 | 8 | `public static List<Chip> ratingChips(String own)` | The card's letters: the anchors, with the city's own (Game.getCreditRating()) in its place among them where it is not one; its chip's words say whose. |
+### 2. private investment (lines 153-161)
 
-### 5. policy (lines 204-212)
-
-### 6. alerts (lines 213-237)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 222 | 1 | **type** `public record Example(Alerts.Kind kind, boolean red, String words)` | A warning drawn as an example where the city's row has none: its kind (its icon), red or amber, and its words. |
-| 233 | 4 | `public static List<Alerts.Alert> warningsShown(Alerts.View row)` | The city's own warnings the card draws: the row's first WARNINGS_SHOWN (none: the examples are drawn). |
-
-### 7. the rest of the rail (lines 238-262)
+### 3. automatic building (lines 162-176)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 244 | 1 | **type** `public record RailLine(String key, String name, String words)` | One rail entry on the card: the rail key (UserInterface's Tab key), its name on the rail, and what is there. |
+| 175 | 1 | `public static String autoWords(boolean on)` | The card's words for the switch as it stands. |
 
-### 8. go (lines 263-304)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 266 | 1 | `public static String goTitle(Game g)` | The last card's title, in the city's own year. |
-| 275 | 4 | `public static String goWords(Game g)` | The last card's words: the city's goal (FG1: FirstGoal.tourLine(), live) and where its card is. |
-| 281 | 1 | `public static String lastButton(Game g)` | The last card's button, which starts the clock: START on a city that has not run a month, RUN on one that has. |
-| 284 | 1 | `static String goalLine(Game g)` | FG1's seam: the city's next goal in a line, for the last card (FirstGoal.tourLine()); null past the top. |
-| 287 | 17 | `public static List<Card> cards(Game g)` | The tour, in its order: what you build, what investors build, automatic building, borrowing, the rules, the warnings, the rail, go. |
-
-### THE ADVICE BOX'S NEXT STEP (lines 305-369)
+### 4. borrowing (lines 177-200)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 312 | 1 | **type** `public enum Step` | What the advice box names where Build has nothing to suggest. |
-| 315 | 1 | **type** `public record Next(Step step, Alerts.Alert alert, Alerts.Page page, String words)` | The step named: what it is, its alert and the page that mends it where it is a warning (else null), and its words. |
-| 318 | 1 | `public static String warningWords(Game g, Alerts.Alert a, Alerts.Page page)` | A warning's words in the box: its title, and the page the game names for it ("Out of work · People: work"). |
-| 337 | 17 | `public static Next next(Game g, Alerts.View row, boolean running, Set<Step> seen)` | The next step for a city, where Build has nothing to suggest - never none, so the box never says "nothing to suggest": <ol> <li>PLAY while the city has not run a month (founded paused at Game.FOUNDING_MONTH);</li> <li... |
-| 359 | 10 | `static boolean done(Game g, Step step, Set<Step> seen)` | Whether a step of the sequence is done for this city: its page opened this session, or the model shows it done. |
+| 192 | 8 | `public static List<Chip> ratingChips(String own)` | The card's letters: the anchors, with the city's own (Game.getCreditRating()) in its place among them where it is not one; its chip's words say whose. |
+
+### 5. policy (lines 201-209)
+
+### 6. alerts (lines 210-234)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 219 | 1 | **type** `public record Example(Alerts.Kind kind, boolean red, String words)` | A warning drawn as an example where the city's row has none: its kind (its icon), red or amber, and its words. |
+| 230 | 4 | `public static List<Alerts.Alert> warningsShown(Alerts.View row)` | The city's own warnings the card draws: the row's first WARNINGS_SHOWN (none: the examples are drawn). |
+
+### 7. the rest of the rail (lines 235-259)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 241 | 1 | **type** `public record RailLine(String key, String name, String words)` | One rail entry on the card: the rail key (UserInterface's Tab key), its name on the rail, and what is there. |
+
+### 8. go (lines 260-301)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 263 | 1 | `public static String goTitle(Game g)` | The last card's title, in the city's own year. |
+| 272 | 4 | `public static String goWords(Game g)` | The last card's words: the city's goal (FG1: FirstGoal.tourLine(), live) and where its card is. |
+| 278 | 1 | `public static String lastButton(Game g)` | The last card's button, which starts the clock: START on a city that has not run a month, RUN on one that has. |
+| 281 | 1 | `static String goalLine(Game g)` | FG1's seam: the city's next goal in a line, for the last card (FirstGoal.tourLine()); null past the top. |
+| 284 | 17 | `public static List<Card> cards(Game g)` | The tour, in its order: what you build, what investors build, automatic building, borrowing, the rules, the warnings, the rail, go. |
+
+### THE ADVICE BOX'S NEXT STEP (lines 302-366)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 309 | 1 | **type** `public enum Step` | What the advice box names where Build has nothing to suggest. |
+| 312 | 1 | **type** `public record Next(Step step, Alerts.Alert alert, Alerts.Page page, String words)` | The step named: what it is, its alert and the page that mends it where it is a warning (else null), and its words. |
+| 315 | 1 | `public static String warningWords(Game g, Alerts.Alert a, Alerts.Page page)` | A warning's words in the box: its title, and the page the game names for it ("Out of work · People: work"). |
+| 334 | 17 | `public static Next next(Game g, Alerts.View row, boolean running, Set<Step> seen)` | The next step for a city, where Build has nothing to suggest - never none, so the box never says "nothing to suggest": <ol> <li>PLAY while the city has not run a month (founded paused at Game.FOUNDING_MONTH);</li> <li... |
+| 356 | 10 | `static boolean done(Game g, Step step, Set<Step> seen)` | Whether a step of the sequence is done for this city: its page opened this session, or the model shows it done. |
 

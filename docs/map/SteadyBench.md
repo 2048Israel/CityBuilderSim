@@ -16,7 +16,7 @@
 
 **Uses:** [FollowBench](FollowBench.md) (13), [PagePictures](PagePictures.md) (12), [Game](Game.md) (2), [UserInterface](UserInterface.md) (2), [Arrival](Arrival.md) (1), [MapFrame](MapFrame.md) (1), [CityMap](CityMap.md) (1)
 
-**Used by (3):** [OpeningBench](OpeningBench.md), [OpeningPoliciesCheck](OpeningPoliciesCheck.md), [UiSteadyCheck](UiSteadyCheck.md)
+**Used by (2):** [OpeningBench](OpeningBench.md), [UiSteadyCheck](UiSteadyCheck.md)
 
 ## Sections
 
