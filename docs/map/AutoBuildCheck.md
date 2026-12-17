@@ -66,7 +66,7 @@
 
 **Uses:** [AutoBuilder](AutoBuilder.md) (382), [Game](Game.md) (111), [BuildAdvice](BuildAdvice.md) (110), [LongPlaytest](LongPlaytest.md) (56), [BuildingsTemplate](BuildingsTemplate.md) (32), [DecisionLog](DecisionLog.md) (24), [CityNeeds](CityNeeds.md) (24), [ChildcareCheck](ChildcareCheck.md) (23), [GameFiles](GameFiles.md) (15), [Ports](Ports.md) (14), [CareType](CareType.md) (14), [LandManager](LandManager.md) (11), [WorksValue](WorksValue.md) (10), [LandParcel](LandParcel.md) (9), [EducationType](EducationType.md) (9), [Observation](Observation.md) (7), [DebtQuote](DebtQuote.md) (7), [Notice](Notice.md) (6), [PriceLevel](PriceLevel.md) (4), [LandMarket](LandMarket.md) (4), [UtilitiesHandler](UtilitiesHandler.md) (3), [ConstructionControl](ConstructionControl.md) (3), [NationalAccounts](NationalAccounts.md) (3), [TreasuryFund](TreasuryFund.md) (2), [BuildingManager](BuildingManager.md) (2), [TaxPolicy](TaxPolicy.md) (2), [CityLand](CityLand.md) (2), [Resource](Resource.md) (2), [TempDirs](TempDirs.md) (1), [Founding](Founding.md) (1)... and 7 more
 
-**Used by (3):** [AskProceedsCheck](AskProceedsCheck.md), [IslandLinkCheck](IslandLinkCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md)
+**Used by (4):** [AskProceedsCheck](AskProceedsCheck.md), [IslandLinkCheck](IslandLinkCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md)
 
 ## Sections
 

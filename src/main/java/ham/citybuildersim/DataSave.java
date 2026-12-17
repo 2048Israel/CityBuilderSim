@@ -924,6 +924,27 @@ public class DataSave implements Cloneable {
      */
     private double[] interestBookedByKind;
 
+    /** Total interest expense the ledger booked. Older saves carry the breakdown by kind. */
+    private Double interestBooked;
+
+    public void setInterestBooked(double booked) { interestBooked = booked; }
+    public Double getInterestBooked()            { return interestBooked; }
+
+    /** Student-loan principal flows at settlement, and baskets bought with food vouchers at the last sale. */
+    private double studentLoansLent, studentLoansRepaid, studentLoansWrittenOff, fedByAssistance;
+
+    public void setStudentLoanFlows(double lent, double repaid, double writtenOff) {
+        studentLoansLent = lent;
+        studentLoansRepaid = repaid;
+        studentLoansWrittenOff = writtenOff;
+    }
+    public double getStudentLoansLent()       { return studentLoansLent; }
+    public double getStudentLoansRepaid()     { return studentLoansRepaid; }
+    public double getStudentLoansWrittenOff() { return studentLoansWrittenOff; }
+
+    public void setFedByAssistance(double baskets) { fedByAssistance = baskets; }
+    public double getFedByAssistance()             { return fedByAssistance; }
+
     /**
      * The curve as the months behind it stood (CD6): one row a month, the newest DebtManager.CURVE_KEPT -
      * [month, the dial, the city's zero rates at DebtManager.CURVE_TENORS, the world's at the same tenors] -
@@ -2740,6 +2761,12 @@ public class DataSave implements Cloneable {
     public void setTransitBill(double v) { this.transitBill = v; }
     public double getTransitBill()       { return transitBill; }
 
+    /** The fares collected at step 6d. An absent field is derived on load. */
+    private double transitFares = -1;
+
+    public void setTransitFares(double fares) { transitFares = fares; }
+    public double getTransitFares()           { return transitFares; }
+
     /**
      * What the next sync hands the households on as the payers paid it (HL2, item 4; Game.handOnPublicPay): the public
      * payrolls, the pensions and the wage tax the last strike read. Absent (null) in a save from before HL2, read NaN, where
@@ -2747,14 +2774,21 @@ public class DataSave implements Cloneable {
      */
     private Double handOnPublicPay, handOnPensions, handOnWageTax;
 
-    public void setHandOn(double publicPay, double pensions, double wageTax) {
+    /** The struck pay-tier amounts for a positive wage levy. */
+    private double[] handOnWageTaxPerTier;
+
+    public void setHandOn(double publicPay, double pensions, double wageTax, double[] wageTaxPerTier) {
         this.handOnPublicPay = Double.isFinite(publicPay) ? publicPay : null;
         this.handOnPensions = Double.isFinite(pensions) ? pensions : null;
         this.handOnWageTax = Double.isFinite(wageTax) ? wageTax : null;
+        this.handOnWageTaxPerTier = wageTaxPerTier == null ? null : wageTaxPerTier.clone();
     }
     public double getHandOnPublicPay() { return handOnPublicPay == null ? Double.NaN : handOnPublicPay; }
     public double getHandOnPensions()  { return handOnPensions == null ? Double.NaN : handOnPensions; }
     public double getHandOnWageTax()   { return handOnWageTax == null ? Double.NaN : handOnWageTax; }
+    public double[] getHandOnWageTaxPerTier() {
+        return handOnWageTaxPerTier == null ? null : handOnWageTaxPerTier.clone();
+    }
 
     /**
      * ...and the commute as 6d struck it (0.7.49): the share of the working
@@ -2777,6 +2811,7 @@ public class DataSave implements Cloneable {
      * reloaded city's riders read the dial the live city's read. Null, a save from before
      * it, is told the policy's dial, as before.
      */
+    @com.google.gson.annotations.SerializedName(value = "appliedFare", alternate = "transitFareDial")
     private Double appliedFare;
 
     public void setAppliedFare(Double v) { this.appliedFare = v; }
@@ -3297,10 +3332,19 @@ public class DataSave implements Cloneable {
      * the field null, which loads as no word for any sector - exactly what
      * the city read after a load before this was kept.
      */
-    private java.util.Map<String, String> lastInvestment;
+    private java.util.Map<String, MoneyText> lastInvestment;
 
-    public void setLastInvestment(java.util.Map<String, String> m){ this.lastInvestment = m; }
-    public java.util.Map<String, String> getLastInvestment(){ return lastInvestment; }
+    public void setLastInvestment(java.util.Map<String, MoneyText> lines) {
+        if (lines == null) {
+            lastInvestment = null;
+            return;
+        }
+        lastInvestment = new java.util.LinkedHashMap<>();
+        lines.forEach((slot, line) -> {
+            if (slot != null && line != null) lastInvestment.put(slot, line.copy());
+        });
+    }
+    public java.util.Map<String, MoneyText> getLastInvestment(){ return lastInvestment; }
     public void setMonthlyMaterialImports(double v){ this.monthlyMaterialImports = v; }
     public double getMonthlyMaterialImports(){ return monthlyMaterialImports; }
     public void setMonthlyMaterialImportBill(double v){ this.monthlyMaterialImportBill = v; }

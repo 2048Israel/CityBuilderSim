@@ -78,9 +78,6 @@ public class LabourMarket {
         if (decisions != null) decisions.record(kind, label);
     }
 
-    /** A price as this city's decisions write it (a wage is one); as the page does where there is no log. */
-    private String price(double thousands) { return decisions == null ? Formats.INSTANCE.amount(thousands) : decisions.price(thousands); }
-
     /* ===================================================================
        THE DIAL
        =================================================================== */
@@ -921,8 +918,9 @@ public class LabourMarket {
         double was = minimumWage;
         tieShare = tieShareSetAt(value);
         minimumWage = floorSetAt(value);
-        if (DecisionLog.moved(was, minimumWage)) {
-            decided(DecisionLog.PROMISE, "Wage floor to " + price(minimumWage) + " a month");
+        double unit = highestSettable() / maxSettable;
+        if (decisions != null && DecisionLog.movedMoney(was, minimumWage, unit)) {
+            decisions.recordWords(DecisionLog.PROMISE, w -> "Wage floor to " + w.price(cashMinimumWage()) + " a month");
         }
     }
 

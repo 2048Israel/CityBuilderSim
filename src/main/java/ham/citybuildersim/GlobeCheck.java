@@ -2883,7 +2883,7 @@ public class GlobeCheck {
 
     /** ...and (WN4) the rate it shows is the one the card was handed: this month's from the world's moneys where there is one (NationsMap.card()'s last argument), else the year's from the file - the same source the card reads, printed as the card prints it. */
     static boolean moneyRowOk(String row, Nations.Year y, double rateShown) {
-        if (Nations.DOLLAR.equals(y.money())) return row.equals("the US dollar · US$1 = $1.16");
+        if (Nations.DOLLAR.equals(y.money())) return row.equals("the US dollar · US$1 = $1.1600");
         if (!row.startsWith(y.money() + " ") || !row.contains(" a US$ · " + y.money() + " 1 = $")) return false;
         String printed = row.substring(y.money().length() + 1, row.indexOf(" a US$"));
         double rate = Double.parseDouble(printed.replace(",", "")), worth = Double.parseDouble(row.substring(row.lastIndexOf("$") + 1).replace(",", ""));

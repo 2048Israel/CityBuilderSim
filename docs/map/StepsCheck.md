@@ -1,4 +1,4 @@
-# StepsCheck.java - 382 lines · 11 methods · 0 constants · harnesses
+# StepsCheck.java - 445 lines · 13 methods · 0 constants · harnesses
 
 `ham/citybuildersim/StepsCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
@@ -19,29 +19,31 @@
 >    kinds is three billion.
 > Restoring the old fixed lots or fixed UI steps must fail this harness.
 
-**Uses:** [BondMarket](BondMarket.md) (16), [BuildTiles](BuildTiles.md) (14), [BuildAdvice](BuildAdvice.md) (11), [KeptBench](KeptBench.md) (10), [Game](Game.md) (8), [PriceIndex](PriceIndex.md) (7), [PriceLevel](PriceLevel.md) (7), [MagnitudeSteps](MagnitudeSteps.md) (6), [CityNeeds](CityNeeds.md) (6), [BuildCard](BuildCard.md) (3), [Rollover](Rollover.md) (3), [Auction](Auction.md) (3), [GameFiles](GameFiles.md) (2), [Founding](Founding.md) (1), [DebtQuote](DebtQuote.md) (1), [KeptCheck](KeptCheck.md) (1)
+**Uses:** [BondMarket](BondMarket.md) (16), [BuildTiles](BuildTiles.md) (14), [Ladder](Ladder.md) (13), [MagnitudeSteps](MagnitudeSteps.md) (11), [BuildAdvice](BuildAdvice.md) (11), [Game](Game.md) (8), [KeptBench](KeptBench.md) (8), [Denomination](Denomination.md) (7), [PriceIndex](PriceIndex.md) (7), [PriceLevel](PriceLevel.md) (7), [CityNeeds](CityNeeds.md) (6), [BuildCard](BuildCard.md) (3), [Rollover](Rollover.md) (3), [Auction](Auction.md) (3), [GameFiles](GameFiles.md) (2), [Founding](Founding.md) (1), [DebtQuote](DebtQuote.md) (1), [KeptCheck](KeptCheck.md) (1)
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 32 | `static int fails` |  |
-| 33 | `static PrintStream out` |  |
+| 35 | `static int fails` |  |
+| 36 | `static PrintStream out` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 31 | 352 | **type** `public final class StepsCheck` | Magnitude controls follow the figure and bond lots follow the month's money. |
-| 35 | 4 | `static void check(String label, boolean ok)` |  |
-| 40 | 4 | `static void close(String label, double actual, double expected)` |  |
-| 45 | 3 | `static void steps(String label, double value, double least, double...expected)` |  |
-| 49 | 5 | `static boolean round(double lot)` |  |
-| 55 | 5 | `static<T> T fx(java.util.concurrent.Callable<T> call) throws Exception` |  |
-| 62 | 9 | `static void uniformPrices(Game game, double level, int month)` | Every component changes equally, so the model's actual basket has this price ratio regardless of its weights. |
-| 72 | 1 | `static long site(Game g, String name)` |  |
-| 75 | 4 | `static boolean goes(Game g, BuildTiles.Tile t)` | Whether a run of five of a kind is placed at once: its ground, its licences and the cash are there. |
-| 81 | 134 | `static void hiddenOrders(Game game) throws Exception` | Section 5: Build's page in the panel, its families folded and its filters pressed as a player presses them. |
-| 216 | 6 | `static<T> T quiet(java.util.concurrent.Callable<T> call) throws Exception` |  |
-| 223 | 159 | `public static void main(String[] args) throws Exception` |  |
+| 34 | 412 | **type** `public final class StepsCheck` | Magnitude controls follow the figure and bond lots follow the month's money. |
+| 38 | 4 | `static void check(String label, boolean ok)` |  |
+| 43 | 4 | `static void close(String label, double actual, double expected)` |  |
+| 48 | 3 | `static void countSteps(String label, double value, double...expected)` |  |
+| 52 | 22 | `static void moneySteps()` |  |
+| 76 | 37 | `static void ladderGrids() throws ClassNotFoundException` | The slider and button-only paths both require a grid with an explicit unit. |
+| 114 | 5 | `static boolean round(double lot)` |  |
+| 120 | 5 | `static<T> T fx(java.util.concurrent.Callable<T> call) throws Exception` |  |
+| 127 | 9 | `static void uniformPrices(Game game, double level, int month)` | Every component changes equally, so the model's actual basket has this price ratio regardless of its weights. |
+| 137 | 1 | `static long site(Game g, String name)` |  |
+| 140 | 4 | `static boolean goes(Game g, BuildTiles.Tile t)` | Whether a run of five of a kind is placed at once: its ground, its licences and the cash are there. |
+| 146 | 134 | `static void hiddenOrders(Game game) throws Exception` | Section 5: Build's page in the panel, its families folded and its filters pressed as a player presses them. |
+| 281 | 6 | `static<T> T quiet(java.util.concurrent.Callable<T> call) throws Exception` |  |
+| 288 | 157 | `public static void main(String[] args) throws Exception` |  |
 

@@ -13,7 +13,7 @@ final class BankRulesPane {
 
     /** One rule's Ladder, set at once, its ends, step and reading the dial's (UX23: Credit draws each rule on a track, and the Ladder is the knob). */
     static Ladder ladder(BankRules rules, BankRules.Dial dial, Runnable redraw, double wide) {
-        return Ladder.of(dial.min, dial.max, dial.step, v -> BankRules.reading(dial, v))
+        return Ladder.dimensionless(dial.min, dial.max, dial.step).readBy(v -> BankRules.reading(dial, v))
                 .current(rules.get(dial))
                 .appliesAtOnce(v -> { rules.set(dial, v); redraw.run(); })
                 .wide(wide);

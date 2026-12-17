@@ -235,6 +235,7 @@ public class BusinessInvestment {
         public final BuildingsTemplate template;
         public final long quantity;
         public final String reason;
+        private final MoneyText reasonText;
         public final boolean build;
 
         /**
@@ -256,6 +257,10 @@ public class BusinessInvestment {
             this(sector, template, quantity, reason, build, false);
         }
 
+        public Decision(String sector, BuildingsTemplate template, long quantity, MoneyText reason, boolean build) {
+            this(sector, template, quantity, reason.render(), reason, build, false, null, null, 0, null);
+        }
+
         public Decision(String sector, BuildingsTemplate template, long quantity,
                         String reason, boolean build, boolean landBlocked) {
             this(sector, template, quantity, reason, build, landBlocked, null);
@@ -274,16 +279,17 @@ public class BusinessInvestment {
 
         private Decision(String sector, BuildingsTemplate template, long quantity,
                          String reason, boolean build, boolean landBlocked, Sector.Staffing heldForStaff, Equipment piece) {
-            this(sector, template, quantity, reason, build, landBlocked, heldForStaff, piece, 0, null);
+            this(sector, template, quantity, reason, null, build, landBlocked, heldForStaff, piece, 0, null);
         }
 
-        private Decision(String sector, BuildingsTemplate template, long quantity, String reason, boolean build,
+        private Decision(String sector, BuildingsTemplate template, long quantity, String reason, MoneyText reasonText, boolean build,
                          boolean landBlocked, Sector.Staffing heldForStaff, Equipment piece, long closes,
                          java.util.function.LongPredicate staffedBy) {
             this.sector = sector;
             this.template = template;
             this.quantity = quantity;
             this.reason = reason;
+            this.reasonText = reasonText;
             this.build = build;
             this.landBlocked = landBlocked;
             this.heldForStaff = heldForStaff;
@@ -313,7 +319,7 @@ public class BusinessInvestment {
 
         /** This order, carrying its planner's staffing test of a count and the count that closes the town's gap, 0 for none (Retail.plan()). */
         public Decision staffedBy(long closes, java.util.function.LongPredicate staffs) {
-            return new Decision(sector, template, quantity, reason, build, landBlocked, heldForStaff, piece, closes, staffs);
+            return new Decision(sector, template, quantity, reason, reasonText, build, landBlocked, heldForStaff, piece, closes, staffs);
         }
 
         /** Whether `n` of this order pass the staffing test it was ordered under, asked of `n` itself where the planner gave its test. */
@@ -326,7 +332,18 @@ public class BusinessInvestment {
             return new Decision(sector, t, 1, reason, true, false, null, piece);
         }
 
+        public static Decision fit(String sector, BuildingsTemplate t, Equipment piece, MoneyText reason) {
+            return new Decision(sector, t, 1, reason.render(), reason, true, false, null, piece, 0, null);
+        }
+
+        /** The advisor can file this reason and later read it in the city's current unit. */
+        public MoneyText reasonText() { return reasonText == null ? MoneyText.text(String.valueOf(reason)) : reasonText; }
+
         public static Decision no(String sector, String reason) {
+            return new Decision(sector, null, 0, reason, false);
+        }
+
+        public static Decision no(String sector, MoneyText reason) {
             return new Decision(sector, null, 0, reason, false);
         }
 
@@ -1051,9 +1068,9 @@ public class BusinessInvestment {
         quantity=sector.limitSpareRetirement(worst,quantity,0);
         if(quantity<=0)return Decision.no(key,sector.noRetirementReason(true));
 
-        return new Decision(key, worst, quantity,
-                String.format("%d months of losses, %s overdrawn and no lender", losses, Currency.writing().write(String.format("%,.0fk", -cash))),
-                true);
+        MoneyText.Writer w = new MoneyText.Writer();
+        return new Decision(key, worst, quantity, w.keep(String.format(
+                "%d months of losses, %s overdrawn and no lender", losses, w.wholeThousands(-cash))), true);
     }
 
     /* =====================================================================
@@ -1463,8 +1480,8 @@ public class BusinessInvestment {
         // last month included (Bank, THE BRANCHES, BY THEIR CUSTOMERS).
         long standing = buildingManager.countByName("Commercial Bank");
         if (!bank.wantsBranch(standing)) {
-            String why = bank.branchHoldReason(standing);
-            return Decision.no(sector, why == null ? "no branch wanted" : why);
+            MoneyText why = bank.branchHoldText(standing);
+            return why == null ? Decision.no(sector, "no branch wanted") : Decision.no(sector, why);
         }
 
         BuildingsTemplate branch = buildingManager.getTemplateByName("Commercial Bank");
@@ -1479,7 +1496,7 @@ public class BusinessInvestment {
         // central bank's window money since 0.7.7 - not at a punitive rate,
         // which is what this said until it was pointed out (the 0.7.7 docs
         // pass).
-        return new Decision(sector, branch, 1, bank.branchOpenReason(standing), true);
+        return new Decision(sector, branch, 1, bank.branchOpenText(standing), true);
     }
 
     /* =====================================================================

@@ -31,7 +31,7 @@ public final class Levers {
     }
 
     public static boolean moved(double value, double from, double step) {
-        return Math.abs(value - from) >= Math.max(step, 1e-9) / 2;
+        return Math.abs(value - from) >= (step > 0 ? step : 1e-9) / 2;
     }
 
     /* =====================================================================

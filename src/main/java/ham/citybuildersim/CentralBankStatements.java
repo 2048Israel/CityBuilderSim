@@ -50,8 +50,12 @@ public final class CentralBankStatements {
      * @param vaultInterest the vault's interest this month in local money (ForeignAccounts.getVaultInterest())
      */
     public static SectorStatements.Table income(CentralBank cb, double vaultInterest) {
+        return income(cb, vaultInterest, 1);
+    }
+
+    public static SectorStatements.Table income(CentralBank cb, double vaultInterest, double moneyUnit) {
         boolean known = cb.knowsLastMonth();
-        SectorStatements.Builder b = new SectorStatements.Builder(known);
+        SectorStatements.Builder b = new SectorStatements.Builder(known, moneyUnit);
         b.head(I_INCOME_HEAD, "Interest and gains earned").group();
         line(b, cb, I_WINDOW, "On its advances to the commercial bank, at the window", CentralBank.Line.WINDOW_INTEREST, 1);
         line(b, cb, I_ADVANCES, "On its advances to the treasury", CentralBank.Line.ADVANCES_INTEREST, 1);
@@ -113,7 +117,11 @@ public final class CentralBankStatements {
      * @param mark     ...and against what it carries it at (DebtManager.centralBankMarkGain())
      */
     public static SectorStatements.Table sheet(CentralBank cb, double atMarket, double mark) {
-        SectorStatements.Builder b = new SectorStatements.Builder(cb.knowsYearAgo());
+        return sheet(cb, atMarket, mark, 1);
+    }
+
+    public static SectorStatements.Table sheet(CentralBank cb, double atMarket, double mark, double moneyUnit) {
+        SectorStatements.Builder b = new SectorStatements.Builder(cb.knowsYearAgo(), moneyUnit);
         b.head(S_ASSETS_HEAD, "ASSETS");
         sheetLine(b, cb, S_WINDOW, "Advances to the commercial bank, at the window", CentralBank.Sheet.WINDOW);
         sheetLine(b, cb, S_WINDOW_INTEREST_DUE, "Interest on window advances, still to collect", CentralBank.Sheet.WINDOW_INTEREST_DUE);
@@ -206,8 +214,12 @@ public final class CentralBankStatements {
      * two, and it is shown.
      */
     public static SectorStatements.Table money(CentralBank cb) {
+        return money(cb, 1);
+    }
+
+    public static SectorStatements.Table money(CentralBank cb, double moneyUnit) {
         boolean known = cb.knowsLastMonth();
-        SectorStatements.Builder b = new SectorStatements.Builder(known);
+        SectorStatements.Builder b = new SectorStatements.Builder(known, moneyUnit);
         b.head(M_MADE_HEAD, "MONEY MADE").group();
         double made = 0, madeThen = 0;
         for (Object[] w : MADE) {

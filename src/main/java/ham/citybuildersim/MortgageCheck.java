@@ -371,10 +371,12 @@ public class MortgageCheck {
         double need = Mortgage.ownFundsFor(one);
         Mortgage.Decision shortOne = Mortgage.decide(5, costOf, need - .01, 1_000, .04);
         assertTrue("a till a cent short of the down payment on one buys none", shortOne.quantity() == 0 && shortOne.shortOfDown());
+        String downPayment = need * 1000 < Formats.CENTS_UNTIL
+                ? Formats.INSTANCE.amount(need) : Formats.INSTANCE.sum(need);
         same("...and says what it needs",
                 shortOne.refusal("House"),
                 String.format("Holding: needs %s of its own for the %.0f%% down payment on a House",
-                        Formats.INSTANCE.cash(need), (1 - Mortgage.MORTGAGE_MAX_LOAN_TO_COST) * 100));
+                        downPayment, (1 - Mortgage.MORTGAGE_MAX_LOAN_TO_COST) * 100));
         Mortgage.Decision overdrawn = Mortgage.decide(5, costOf, -50, 1_000, .04);
         assertTrue("a till in overdraft covers nothing", overdrawn.quantity() == 0 && overdrawn.shortOfDown());
         Mortgage.Decision three = Mortgage.decide(5, costOf, Mortgage.ownFundsFor(3 * one), 1_000, .04);

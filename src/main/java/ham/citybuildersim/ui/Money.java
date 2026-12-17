@@ -34,14 +34,13 @@ public final class Money {
        a thousand-fold apart, on one screen, at the same moment.
 
        So this converts, and it abbreviates: the unit and the figures are the
-       model's one formatter's since UX8 (Formats, THE FIGURES READ ONE WAY:
-       whole dollars under ten thousand, then three figures in k, M, B or T).
+       model's formatter (MoneyText): whole dollars or fractions under ten
+       thousand, then three figures in k, M, B or T.
        Everything that shows city money goes through it, which is what makes
        the two figures agree.
 
        WHAT DOES NOT COME HERE: anything that is not money in the model's unit.
-       An exchange rate is a ratio, a percentage is a percentage, and a price
-       small enough to need decimals wants unitPrice() below. Passing one of
+       An exchange rate is a ratio, and a percentage is a percentage. Passing one of
        those through here would multiply it by a thousand and be wrong in the
        opposite direction, which is exactly the bug this is fixing.
        ===================================================================== */
@@ -164,8 +163,8 @@ public final class Money {
     public static double toDollars(double thousands) { return thousands * 1000; }
 
     /**
-     * Money given in dollars, at a width that cannot overflow its column: the
-     * one shape of a sum (Formats.dollars()). Until 0.7.20 the per-tier table
+     * Money given in dollars, in the compact shape of a sum (Formats.dollars()).
+     * Until 0.7.20 the per-tier table
      * wrote every digit, and a city of eighty thousand had a table of numbers
      * sliding sideways past each other.
      */
@@ -182,11 +181,24 @@ public final class Money {
     /** A money figure under this either way, thousands, is too small for a line or a word of its own on a screen: half a thousand of today's (2025's) dollars, priced at the founding's level (times PriceLevel.FACTOR, as every nominal anchor is: EP2), $12.95 of 1900. */
     public static final double NOTHING = .5 * PriceLevel.FACTOR;
 
-    /** Whether a money figure, thousands, is under NOTHING either way, so a screen says nothing of it (EP2: the literal half-thousand the screens held hid a 1900 city's lines). */
-    public static boolean nothing(double thousands) { return Math.abs(thousands) < NOTHING; }
+    /** The denomination of the city bound to the window, read live after a reform. */
+    private static volatile Denomination denomination;
 
-    /** Whether a money figure, thousands, is NOTHING or more either way, so a screen gives it a line or a word: nothing()'s other side, and false for a figure that is not a number, as the literal test was (EP2). */
-    public static boolean something(double thousands) { return Math.abs(thousands) >= NOTHING; }
+    static void use(Denomination unit) { denomination = unit; }
+
+    /** A founding-money threshold for folding optional detail, in the window's current unit. */
+    static double foldAt(double foundingThousands) {
+        Denomination unit = denomination;
+        return unit == null ? foundingThousands : unit.money(foundingThousands);
+    }
+
+    static double foldAt() { return foldAt(NOTHING); }
+
+    /** Whether a local amount is small enough to fold into its summary. */
+    public static boolean nothing(double thousands) { return Math.abs(thousands) < foldAt(); }
+
+    /** Whether a local amount is large enough to give it a separate detail row. */
+    public static boolean something(double thousands) { return Math.abs(thousands) >= foldAt(); }
 
     /**
      * Somebody else's money, marked as such: "US$" in place of the city's sign.
@@ -211,7 +223,7 @@ public final class Money {
     public static boolean isZero(String shown) { return money(0).equals(shown); }
 
     /** An already formatted number with the city's sign put around it (Currency.write()): the one door a screen's own figure takes to be money. */
-    public static String write(String number) { return Currency.writing().write(number); }
+    public static String write(String number) { return MoneyText.write(number); }
 
     /** The city's sign, for prose that names the city's money: "the $" - the one sign every page writes (UX8; until then "D$" where a foreign one was in sight, so one vault was $5.3T on a page and D$5.3T on the next). */
     public static String ours() { return sign(); }
@@ -225,14 +237,11 @@ public final class Money {
     /**
      * A movement, signed - and a zero movement is written without one.
      *
-     * "−$0" reads as a direction, and there was not one. Same rule as the
-     * treasury bridge, which learned it first.
-     * A figure that rounds to no dollars prints "$0", and only that one (EP2).
+     * Exact zero has no direction. A fractional movement keeps the same
+     * precision as its amount.
      */
     public static String signed(double thousands, boolean negate) {
-        if (Math.round(Math.abs(toDollars(thousands))) == 0) return money(0);
-        boolean minus = negate != (thousands < 0);
-        return (minus ? "−" : "+") + money(Math.abs(thousands));
+        return MoneyText.signed(thousands, negate);
     }
 
     /** Foreign money, abbreviated. */
@@ -255,9 +264,8 @@ public final class Money {
      * its cents under ten thousand, down to anything a lopped currency has just
      * made tiny: Formats.amount()'s shape, "$948,454", "$41.20", "$0.0238".
      *
-     * money() rounds to the dollar, which is right for a treasury and useless
-     * for a loaf: the redenomination preview exists to show a $20 unit
-     * becoming a $0.02 one, and rounding draws both as "$0".
+     * A price also keeps its dollars from ten thousand to a million, where
+     * a total uses compact units.
      */
     public static String unitPrice(double thousands) { return Formats.INSTANCE.amount(thousands); }
 

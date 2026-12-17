@@ -4,6 +4,7 @@ import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 
 /**
  * The date on the status bar, and the log of what the city has finished.
@@ -283,6 +284,10 @@ public class CalendarCheck {
         before = g.getMonth();
         System.setOut(quiet);
         try { g.getSimulationEngineForTest().simulateMonth(g); } finally { System.setOut(out); }
+        double[] market = g.getDebtManager().marketToSave();
+        double[] currentMarket = BorrowCheck.liveMarket(g);
+        assertTrue("...and the standalone simulation publishes the current debt market on return",
+                Arrays.equals(Arrays.copyOf(market, currentMarket.length), currentMarket));
         check("...and SimulationEngine.simulateMonth(), the spine it runs through, by none",
                 g.getMonth() - before, 0);
         same("...so the date on the status bar did not move with it", CityCalendar.format(g.getMonth()),

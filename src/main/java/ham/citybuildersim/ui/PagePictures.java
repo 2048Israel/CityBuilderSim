@@ -378,7 +378,7 @@ public final class PagePictures {
         for (String name : new String[] {"House", "Duplex", "Terrace", "Compact house", "Large house", "Large apartment block", "Mixed mid-rise", "Studio Apartments"}) {
             ham.citybuildersim.BuildingsTemplate t = g.getBuildingManager().getTemplateByName(name);
             if (t == null) continue;
-            double one = Math.max(1, g.buildRunInvoice(BuildScreen.runOf(t, 1)));
+            double one = Math.max(g.getDenomination().money(1), g.buildRunInvoice(BuildScreen.runOf(t, 1)));
             long n = Math.max(2, (long) Math.ceil(2 * Math.max(0, g.getCash()) / one));
             BuildScreen.RunWords w = ui.buildScreen.runWords(BuildScreen.runOf(t, n));
             while (w.funded().isEmpty() && n > 1) {

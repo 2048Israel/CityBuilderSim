@@ -50,6 +50,9 @@ public final class SectorsView {
     /** A row's news: the sector lost money this month, or its investors were refused. */
     public static final String LOSING = "losing", REFUSED = "refused";
 
+    /** Half a founding dollar, in thousands, below which a loss or change is folded into the summary. */
+    private static final double FOUNDING_CHANGE_FLOOR = .0005;
+
     /* ------------------------- the figures the strip says (moved from SectorScreen, UX21) ------------------------- */
 
     /** Money as the list says it, in thousands of the model's unit: the one shape of a sum (Formats.dollars()), SectorScreen.m()'s. */
@@ -72,7 +75,8 @@ public final class SectorsView {
                           List<Sector> losing, String losers, String losingInfo, double workers, long posts,
                           String range, String throttles, String door) { }
 
-    public static Figures figures(SectorBooks books, List<Sector> order) {
+    public static Figures figures(SectorBooks books, List<Sector> order, Denomination denomination) {
+        double changeFloor = denomination.money(FOUNDING_CHANGE_FLOOR);
         double total = 0, before = 0, workers = 0;
         long posts = 0;
         List<Sector> losing = new ArrayList<>();
@@ -82,15 +86,16 @@ public final class SectorsView {
             before += then.netIncome();
             workers += s.getWorkers();
             posts += s.getPostsOffered();
-            if (now.netIncome() < 0 && toDollars(now.netIncome()) <= -.5) losing.add(s);
+            if (now.netIncome() <= -changeFloor) losing.add(s);
         }
         losing.sort((a, b) -> Double.compare(books.get(a).netIncome(), books.get(b).netIncome()));
         double move = total - before;
         boolean compared = books.hasComparatives();
+        boolean unchanged = Math.abs(move) < changeFloor;
         String moved = !compared ? "after tax"
-                : Math.abs(toDollars(move)) < .5 ? "no change on last month"
+                : unchanged ? "no change on last month"
                 : (move > 0 ? "+" : "−") + m(Math.abs(move)) + " on last month";
-        String moveTone = !compared || Math.abs(toDollars(move)) < .5 ? TONE_MUTED : move > 0 ? TONE_GOOD : TONE_BAD;
+        String moveTone = !compared || unchanged ? TONE_MUTED : move > 0 ? TONE_GOOD : TONE_BAD;
         String keptInfo = compared ? String.format("Last month %s. Business tax is charged on each company's own profit and "
                 + "never refunded on a loss, so a city where half the sectors lose money still collects "
                 + "from the other half.", m(before)) : null;
@@ -155,25 +160,26 @@ public final class SectorsView {
      * @param kept       the month's net income, the list's KEPT as it reads it, in thousands
      * @param keptBefore last month's
      * @param compared   whether last month is known (SectorBooks.hasComparatives())
+     * @param changeFloor half a founding dollar in the row unit, in thousands
      * @param share      kept over the sum of all positive kept (negative for a loser); NaN when that sum is not positive
      * @param news       LOSING when kept is under nothing, REFUSED when its investors' word is a credit or a money one, else null
      */
     public record Row(Sector sector, String family, String group, double runsAt, double let, int gate, double gateRatio,
                       double workers, long standing, long onSite, double kept, double keptBefore, boolean compared,
-                      double share, String news) {
+                      double changeFloor, double share, String news) {
         /** What it kept against last month's, in thousands; 0 before a month to compare. */
         public double move() { return compared ? kept - keptBefore : 0; }
 
         /** The move as the row says it: "+$1.8k", "−$630", "no change"; nothing before a month to compare. */
         public String moved() {
             double move = move();
-            return !compared ? "" : Math.abs(toDollars(move)) < .5 ? "no change" : (move > 0 ? "+" : "−") + m(Math.abs(move));
+            return !compared ? "" : Math.abs(move) < changeFloor ? "no change" : (move > 0 ? "+" : "−") + m(Math.abs(move));
         }
 
         /** ...its tone, by Palette field name: no move is no news ("+$0" read green, 0.7.21). */
         public String moveTone() {
             double move = move();
-            return !compared || Math.abs(toDollars(move)) < .5 ? TONE_MUTED : move < 0 ? TONE_BAD : TONE_GOOD;
+            return !compared || Math.abs(move) < changeFloor ? TONE_MUTED : move < 0 ? TONE_BAD : TONE_GOOD;
         }
     }
 
@@ -191,6 +197,7 @@ public final class SectorsView {
         SectorBooks books = game.getSectorBooks();
         boolean compared = books.hasComparatives();
         List<Sector> order = marketOrder(game);
+        double changeFloor = game.getDenomination().money(FOUNDING_CHANGE_FLOOR);
         double positive = 0;
         for (Sector s : order) positive += Math.max(0, books.get(s).netIncome());
         List<Row> rows = new ArrayList<>();
@@ -203,7 +210,7 @@ public final class SectorsView {
             String news = kept < 0 ? LOSING : kind == BuildCard.WordKind.CREDIT || kind == BuildCard.WordKind.MONEY ? REFUSED : null;
             rows.add(new Row(s, BuildCard.categoryOf(game, s), BuildCard.groupOf(game, s), plant.rate(), plant.let(),
                     said ? low : -1, low >= 0 ? plant.ratios()[low] : Double.NaN, plant.workers(), plant.standing(), plant.onSite(),
-                    kept, books.previous(s).netIncome(), compared, positive > 0 ? kept / positive : Double.NaN, news));
+                    kept, books.previous(s).netIncome(), compared, changeFloor, positive > 0 ? kept / positive : Double.NaN, news));
         }
         return rows;
     }

@@ -9,8 +9,31 @@ package ham.citybuildersim;
 public final class MagnitudeSteps {
     private MagnitudeSteps() { }
 
+    /** Leading steps for a count, in whole items. */
+    public static double[] count(double value) {
+        return of(value, 1);
+    }
+
+    /** Leading steps for local money, in model thousands today. The minimum is given in founding thousands. */
+    public static double[] money(double value, double foundingStep, Denomination denomination) {
+        return money(value, foundingStep, denomination, Double.POSITIVE_INFINITY);
+    }
+
+    /** As above, with each step capped at the positive reach in today's thousands. */
+    public static double[] money(double value, double foundingStep, Denomination denomination, double reach) {
+        double[] founding = of(value * denomination.getUnit(), foundingStep);
+        double big = Math.min(denomination.money(founding[0]), reach);
+        double fine = founding.length == 1 ? big : Math.min(denomination.money(founding[1]), reach);
+        return fine < big ? new double[] { big, fine } : new double[] { big };
+    }
+
+    /** Leading debt steps against the live lot in the paper's own currency. */
+    public static double[] debtLot(double value, Game city, Borrowing.Ask ask) {
+        return of(value, Borrowing.lot(city, ask));
+    }
+
     /** Leading unit, then its tenth, without duplicates or a step below least; an empty figure has just least. */
-    public static double[] of(double value, double least) {
+    private static double[] of(double value, double least) {
         if (!(least > 0) || !Double.isFinite(least)) throw new IllegalArgumentException("least step must be positive and finite");
         if (!(value > 0) || !Double.isFinite(value)) return new double[] { least };
         double unit = Math.pow(10, Math.floor(Math.log10(value)));

@@ -54,6 +54,11 @@ import javafx.scene.text.Text;
  *      with every dollar from $10,000 to $1M is the price of one thing (pricesOfOne()) and no total; and the dollar's sign,
  *      "US$", is on the pages where two moneys meet (MEETS) and on no other.
  *
+ *   6. Build's automatic order, the land office receipt and retained demolition proceeds read in the new unit after reform.
+ *   7. A refused fitting on Investors keeps its treasury balance and fitting price in the new unit after reform.
+ *   8. The money dials step in the new unit after each currency reform.
+ *   9. The household books and Trade keep their small local-money details visible through a currency reform.
+ *
  * The city is the playtest's village founded by hand with the money (LongPlaytest.founding() and its first builds) and played
  * MONTHS months, no more: the pages need figures, not a history.
  */
@@ -276,21 +281,124 @@ public class MoneyWordsCheck {
         return (from > 0 ? "..." : "") + s.substring(from, to).replace("\n", "\\n") + (to < s.length() ? "..." : "");
     }
 
-    public static void main(String[] args) throws Exception {
+    public static void main(String[] args) {
         System.out.println("=== MoneyWordsCheck: every word of every page, in a city whose money is written \"2.6M kr\" (FM1) ===");
         long started = System.currentTimeMillis();
-        String down = KeptCheck.startJavaFx();
-        if (down != null) {
-            System.out.println("skipped: the JavaFX toolkit cannot start here (" + down + "); the pages need it to be drawn");
-            System.exit(0);
-        }
+        int exit = 1;
         try {
-            run();
+            sourceRules();
+            String down = KeptCheck.startJavaFx();
+            if (down != null) {
+                System.out.println("skipped: the JavaFX toolkit cannot start here (" + down + "); the pages need it to be drawn");
+                exit = Math.min(fails, 100);
+            } else {
+                run();
+                System.out.printf("%n%d assertions, %d failed, %.1f s%n", checks, fails, (System.currentTimeMillis() - started) / 1000.0);
+                exit = Math.min(fails, 100);
+            }
+        } catch (Exception | Error e) {
+            e.printStackTrace();
         } finally {
             Currency.use(Currency.DANZIK);
         }
-        System.out.printf("%n%d assertions, %d failed, %.1f s%n", checks, fails, (System.currentTimeMillis() - started) / 1000.0);
-        System.exit(Math.min(fails, 100));
+        System.exit(exit);
+    }
+
+    private static void sourceRules() throws java.io.IOException {
+        var findings = MoneyRules.production();
+        for (var rule : MoneyRules.Rule.values()) {
+            var failures = findings.stream().filter(finding -> finding.rule() == rule).toList();
+            check("money source rule " + rule, failures.isEmpty(), failures.isEmpty() ? null : failures.toString());
+        }
+
+        sourceMutation(MoneyRules.Rule.FORMAT, true, "String draw(double cash) { return Money.write(Long.toString((long) cash)); }");
+        sourceMutation(MoneyRules.Rule.FORMAT, true, "String draw(double cost) { return Currency.writing().write(String.format(\"%.0f\", cost)); }");
+        sourceMutation(MoneyRules.Rule.FORMAT, true, "String draw(double invoice) { return String.format(\"%,.0f\", toDollars(invoice)); }");
+        sourceMutation(MoneyRules.Rule.FORMAT, true, "String draw(double cash) { return \"$\" + cash; }");
+        var preRounded = MoneyRules.mutation("String draw(double invoice) { return Money.money(Math.round(invoice)); }", true);
+        check("formatting and rounding rules both reject an invoice rounded before display",
+                preRounded.stream().anyMatch(f -> f.rule() == MoneyRules.Rule.FORMAT)
+                && preRounded.stream().anyMatch(f -> f.rule() == MoneyRules.Rule.STEP_OR_FLOOR), preRounded.toString());
+        sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, true, "Object grid() { return Ladder.of(0, 100, 10); }");
+        sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, true, "Object grid(double cash) { return new javafx.scene.control.Slider(0, 1000, cash); }");
+        sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, true, "Object grid(double cash) { return Ladder.dimensionless(0, cash, 1); }");
+        sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, true, "Object steps(double cash) { return MagnitudeSteps.money(cash, 1000); }");
+        sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, true, "Object steps(double cash) { return MagnitudeSteps.count(cash); }");
+        sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, true, "double buybackPreset(double face) { return Math.round(face * 1000) / 1000.0; }");
+        sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, false, "static final double MINIMUM_ISSUE_FLOOR = 50; double issue() { return MINIMUM_ISSUE_FLOOR; }");
+        sourceMutation(MoneyRules.Rule.TOLERANCE, false, "boolean affordable(double cash, double invoice) { return cash + 1e-9 >= invoice; }");
+        sourceMutation(MoneyRules.Rule.TOLERANCE, false, "static final double EPS = 1e-9; boolean covers(double paid, double face) { return face - paid < EPS; }");
+        sourceMutation(MoneyRules.Rule.TOLERANCE, false, "boolean whole(double taken, double principal) { return taken >= principal - 1e-9 * Math.max(1, principal); }");
+        sourceMutation(MoneyRules.Rule.TOLERANCE, false, """
+                static final double SHORTFALL_DUST = 1e-9;
+                boolean funds(double shortfall, double invoice) { return shortfall > SHORTFALL_DUST * Math.max(1, invoice); }
+                """);
+        sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, false,
+                "double domesticProceeds(double proceeds) { return cents(proceeds); }");
+        sourceMutation(MoneyRules.Rule.TOLERANCE, false,
+                "double budget(Game game) { return Math.max(1, CityNeeds.taxRaised(game)); }");
+        sourceMutation(MoneyRules.Rule.TOLERANCE, true,
+                "boolean nothing(double dollars) { return Math.abs(dollars) < .5; }");
+        sourceMutation(MoneyRules.Rule.TOLERANCE, false, """
+                static class Cutoff { static final double PENNY = .01 / 2; }
+                boolean worthKeeping(Home home) {
+                    double x = home.getCapitalGains();
+                    return x >= Cutoff.PENNY;
+                }
+                """);
+        sourceMutation(MoneyRules.Rule.TOLERANCE, false,
+                "double pay(double rent) { double extra = .25; return rent + extra; }");
+        sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, false, """
+                double settle(Shop shop) {
+                    final double ticks = 100;
+                    double x = shop.sales();
+                    return Math.round(x * ticks) / ticks;
+                }
+                """);
+        sourceMutation(MoneyRules.Rule.TOLERANCE, true,
+                "double low(Home home) { return Math.clamp(home.housingCost(), 0, 5); }");
+        sourceMutation(MoneyRules.Rule.TOLERANCE, false,
+                "boolean paid(double pay) { final double dust; dust = .2; return pay > dust; }");
+        sourceMutation(MoneyRules.Rule.TOLERANCE, false,
+                "boolean due(Bank bank) { return bank.thisMonth(Bank.Line.PAPER_GAINS) > .05; }");
+        sourceMutation(MoneyRules.Rule.TOLERANCE, true,
+                "boolean paid(double amount) { return Math.abs(amount) < .005; }");
+        check("the source rules allow money formatting, foreign figures, ratios, and typed steps",
+                MoneyRules.mutation("""
+                        String local(double cash) { return MoneyText.write(MoneyText.input(cash)); }
+                        String fx(double rate) { return Money.write(fxRate(rate)); }
+                        String foreign(double usd) { return String.format("US$%.2f", usd); }
+                        String ratio(double rate) { return String.format("%.2f%%", rate); }
+                        Object count(long parcels) { return MagnitudeSteps.count(parcels); }
+                        Object steps(double cash, Denomination unit) { return MagnitudeSteps.money(cash, 1000, unit); }
+                        """, true).isEmpty());
+        var allowed = MoneyRules.mutation("""
+                static final double MINIMUM_ISSUE_FLOOR = 50;
+                double floor(Denomination unit) { return unit.money(MINIMUM_ISSUE_FLOOR); }
+                boolean paid(double cash, double face) { return cash >= face * (1 - 1e-9); }
+                boolean funds(double shortfall, double invoice, Denomination unit) {
+                    return shortfall > 1e-9 * Math.max(unit.money(1), invoice);
+                }
+                boolean fraction(double cash, double revenue) { return cash / revenue < .5; }
+                boolean foreign(double worldPrice) { return worldPrice < .5; }
+                boolean shares(double salesShare) { return salesShare < .5; }
+                boolean count(int deposits) { return deposits < 2; }
+                double round(double proceeds, Denomination denomination) {
+                    double step = denomination.money(.5);
+                    return Math.round(proceeds / step) * step;
+                }
+                double rebased(double proceeds, Denomination denomination) {
+                    return denomination.money(cents(proceeds * denomination.getUnit()));
+                }
+                boolean tonnes(Band b, double want) { return Math.abs(b.amount() - want) <= 1e-9 * Math.max(1, want); }
+                """, false);
+        check("the source rules allow scaled floors and relative cash tolerances", allowed.isEmpty(), allowed.toString());
+    }
+
+    private static void sourceMutation(MoneyRules.Rule rule, boolean ui, String member) throws java.io.IOException {
+        var findings = MoneyRules.mutation(member, ui);
+        check("source rule " + rule + " rejects " + member,
+                !findings.isEmpty() && findings.stream().allMatch(finding -> finding.rule() == rule), findings.toString());
     }
 
     static void run() throws Exception {
@@ -338,6 +446,18 @@ public class MoneyWordsCheck {
         fx(() -> { householdMoney(); return null; });
         buildersShortTyped();
         oneWay(dollars, dollarPages, krona, kronaPages);
+        fx(() -> { autoLandMoney(dollars); return null; });
+        fx(() -> {
+            Currency was = Currency.writing();
+            try {
+                fittingMoney();
+            } finally {
+                Currency.use(was);
+            }
+            return null;
+        });
+        ReformDials.run();
+        fx(() -> { reformedDetails(krona); return null; });
     }
 
     /**
@@ -688,6 +808,380 @@ public class MoneyWordsCheck {
         Set<String> out = new LinkedHashSet<>();
         for (Node n : bench.pageTop()) words(n, out, new IdentityHashMap<>());
         return out;
+    }
+
+    /** Reuse the played city with a small funded shopping plan and a measured move in the vault's local value. */
+    static void reformedDetails(Game g) {
+        System.out.println("\n--- 9. Household money and Trade keep small local details through a reform ---");
+        Household students = g.getHouseholdBalance().students();
+        students.households = Math.max(1, students.households());
+        students.want = 3 * HouseholdBooks.HALF_DOLLAR;
+        students.planned = students.drawn = 1.5 * HouseholdBooks.HALF_DOLLAR;
+        students.unfunded = 0;
+        students.abroad = .003;
+
+        ForeignAccounts accounts = g.getForeignAccounts();
+        double localMove = .006;
+        if (accounts.getReservesUsd() <= 0) accounts.buyReserves(1, "USD");
+        double heldUsd = accounts.getReservesUsd();
+        accounts.revalueVault();
+        accounts.pinRate(accounts.getRate() + localMove / heldUsd);
+        accounts.revalueVault();
+        double[] external = new double[12];
+        external[6] = localMove;
+        accounts.takeMonth(new MoneyAudit.Result(g.getMonth(), 0, 0, 0, 0, 0, "", external), 0);
+        check("the fixture booked a vault revaluation and claims written off above five founding dollars",
+                accounts.getLastVaultRevaluation() > .005 && accounts.valuationChange() > .005);
+
+        KeptBench bench = new KeptBench(g);
+        try {
+            KeptBench.Page books = bench.householdMoney(), trade = bench.trade();
+            KeptBench.Page vault = bench.trade("The currency vault", "The vault and the $");
+            for (String stage : List.of("before reform", "after 100:1 reform")) {
+                bench.home(books);
+                bench.householdCell("OUT:" + students.key());
+                bench.householdBooksHalf(KeptBench.statementHalf());
+                bench.drawKept(books);
+                Set<String> household = pageWords(bench);
+                check(stage + ": a plan of 75 founding cents still shows its capped row and savings draw",
+                        household.contains("Drawn from savings")
+                                && (household.contains("Planned, capped")
+                                    || household.contains("What they planned to spend, capped at what they could pay for")));
+
+                bench.home(trade);
+                bench.tradeLine("month:ledger", true);
+                bench.drawKept(trade);
+                Set<String> overview = pageWords(bench);
+                check(stage + ": Trade shows claims written off on the chip and the statement",
+                        overview.contains("Claims written off")
+                                && overview.stream().anyMatch(s -> s.startsWith("claims written off ")));
+                String usd = ham.citybuildersim.ui.Money.usd(g.getHouseholdBalance().totalAbroadUsd());
+                check(stage + ": the household holdings in the trade statement mark their foreign amount as US dollars",
+                        overview.stream().anyMatch(s -> s.endsWith("(" + usd + ")")));
+
+                bench.home(vault);
+                bench.drawKept(vault);
+                check(stage + ": the vault shows what the currency moved this month",
+                        pageWords(bench).contains("the currency moved it this month by"));
+                if (g.getDenomination().getUnit() != 1) break;
+                PrintStream real = System.out;
+                boolean reformed;
+                System.setOut(QUIET);
+                try {
+                    reformed = g.reformCurrencyForTest(100);
+                } finally {
+                    System.setOut(real);
+                }
+                check("the city reformed and its vault's dollars held steady", reformed && accounts.getReservesUsd() == heldUsd);
+                if (!reformed) break;
+            }
+        } finally {
+            bench.release();
+        }
+    }
+
+    /** MKT1: reuse the village after its other page checks, forcing a power shortage with no spare ground. */
+    static void autoLandMoney(Game g) {
+        System.out.println("\n--- 6. the automatic order's land price through a 100:1 currency reform and reload ---");
+        LandManager land = g.getLandManager();
+        land.setOwnedSqFt(Math.ceil(land.getAllocatedSqFt()));
+        AutoBuildCheck.repay(g);
+        g.setCashForTest(Founding.WEALTHY_CASH);
+        UtilitiesHandler power = g.getServicesManager().getUtilitiesHandler();
+        power.setWattsConsumption(10 * power.getBaseProduction());
+        AutoBuilder builder = g.getAutoBuilder();
+        builder.setOn(true, null);
+        Currency.use(g.getCurrency());
+        PrintStream real = System.out;
+        System.setOut(QUIET);
+        try {
+            builder.pass(g);
+        } finally {
+            System.setOut(real);
+        }
+        AutoBuilder.Entry order = builder.latest(3).stream()
+                .filter(e -> e.month() == g.getMonth() && e.landCost() > 0 && e.landSqFt() > 0 && !e.landWhere().isEmpty())
+                .findFirst().orElse(null);
+        check("fixture: automatic building bought ground for an order visible on Build", order != null);
+        if (order == null) return;
+
+        double factor = 100, scale = 1.0 / factor;
+        String reformedReceipt = landReceiptAfterReform(g, scale);
+        double proceeds = order.landCost();
+        g.getDemolitionLog().record("Warehouse", 2, "Retail", g.getMonth(), proceeds);
+        DemolitionLog.Entry demolition = g.getDemolitionLog().recent(g.getMonth()).getFirst();
+        String before = Formats.INSTANCE.amount(order.landCost());
+        String after = Formats.INSTANCE.amount(order.landCost() / factor);
+        check("fixture: the two prices are distinct in the displayed units", !before.equals(after), before + " / " + after);
+        KeptBench bench = new KeptBench(g);
+        KeptBench.Page page = bench.build("Build", BuildAdvice.OVERVIEW, Map.of());
+        bench.home(page);
+        autoLandWords(bench, page, order, "before reform", before, after);
+
+        int slot = 10;
+        Game back = new Game(g.getGameFiles());
+        boolean reformed, saved;
+        System.setOut(QUIET);
+        try {
+            reformed = g.reformCurrencyForTest(factor);
+            saved = g.saveGame(slot, "automatic building after reform").ok;
+            if (saved) back.loadGameSave(slot);
+        } finally {
+            System.setOut(real);
+        }
+        check("the city was reformed 100:1", reformed);
+        check("the current month's receipt keeps both plots and the US dollars and shows the new local price and rate",
+                reformedReceipt != null && reformedReceipt.equals(g.getLastLandReceipt()), g.getLastLandReceipt());
+        check("the retained demolition payment is in the new unit and keeps its other details",
+                demolitionMatches(g, demolition, proceeds * scale));
+        Currency.use(g.getCurrency());
+        autoLandWords(bench, page, order, "after reform", after, before);
+        bench.release();
+
+        boolean loaded = saved && back.getLoadFailure() == null && back.getMonth() == g.getMonth();
+        check("the reformed city saves and reloads from slot 10", loaded, back.getLoadFailure());
+        if (!loaded) return;
+        check("the land receipt is gone when the city is reloaded", back.getLastLandReceipt().isEmpty());
+        check("the retained demolition payment reloads in the new unit", demolitionMatches(back, demolition, proceeds * scale));
+        Currency.use(back.getCurrency());
+        KeptBench loadedBench = new KeptBench(back);
+        KeptBench.Page loadedPage = loadedBench.build("Build", BuildAdvice.OVERVIEW, Map.of());
+        loadedBench.home(loadedPage);
+        autoLandWords(loadedBench, loadedPage, order, "after reload", after, before);
+        loadedBench.release();
+    }
+
+    /** Buy two listed plots this month and work out how their receipt should read after the reform. */
+    static String landReceiptAfterReform(Game g, double scale) {
+        List<LandParcel> plots = g.landShelf().stream().limit(2).toList();
+        check("fixture: the land office lists two plots", plots.size() == 2);
+        if (plots.size() != 2) return null;
+        g.setLandPaidFromVault(false);
+        double rate = g.getForeignAccounts().getRate();
+        LandParcel last = plots.getLast();
+        int bought = g.buyLandParcels(plots.stream().map(LandParcel::getId).toList());
+        check("fixture: both plots were bought by converting cash", bought == 2);
+        if (bought != 2) return null;
+
+        Formats fmt = Formats.INSTANCE;
+        Currency own = g.getCurrency();
+        LandParcel first = plots.getFirst();
+        double lastWater = last.getKm2(CityLand.FRESH) + last.getKm2(CityLand.SEA);
+        double totalWater = first.getKm2(CityLand.FRESH) + first.getKm2(CityLand.SEA) + lastWater;
+        String area = expectedReceiptArea(first.getSizeSqFt() + last.getSizeSqFt(), totalWater);
+        String lastArea = expectedReceiptArea(last.getSizeSqFt(), lastWater);
+        double usd = first.getPriceUsd() + last.getPriceUsd();
+        String head = "Bought 2 plots, " + area + " in all, for " + fmt.usd(usd, own)
+                + ". The last: Bought " + lastArea + " for "
+                + fmt.usdPrice(last.getPriceUsd(), own) + ", converting ";
+        String prefix = head + fmt.amount(last.localPrice(rate), own)
+                + " of cash at " + own.write(fmt.rate(rate)) + " to the dollar.";
+        String receipt = g.getLastLandReceipt();
+        boolean matches = receipt.startsWith(prefix);
+        check("the purchase receipt gives the original US dollar total, local price and exchange rate", matches, receipt);
+        if (!matches) return null;
+        String reformed = head + fmt.amount(last.localPrice(rate) * scale, own)
+                + " of cash at " + own.write(fmt.rate(rate * scale)) + " to the dollar." + receipt.substring(prefix.length());
+        check("fixture: the reform changes the written receipt", !reformed.equals(receipt));
+        return reformed;
+    }
+
+    private static String expectedReceiptArea(double drySqFt, double waterKm2) {
+        String dry = drySqFt > 0 ? LandManager.areaWords(drySqFt) + " of dry ground" : "";
+        if (waterKm2 <= 0) return dry;
+        String water = LandManager.areaWords(LandManager.sqFt(waterKm2)) + " of water";
+        return dry.isEmpty() ? water : dry + " and " + water;
+    }
+
+    static boolean demolitionMatches(Game game, DemolitionLog.Entry before, double proceeds) {
+        return game.getDemolitionLog().recent(game.getMonth()).stream().anyMatch(e -> e.proceeds == proceeds
+                && before.building.equals(e.building) && e.quantity == before.quantity
+                && before.sector.equals(e.sector) && e.month == before.month);
+    }
+
+    /** Read the visible order and the tooltip installed on that same label. */
+    static void autoLandWords(KeptBench bench, KeptBench.Page page, AutoBuilder.Entry order, String when,
+                              String price, String otherPrice) {
+        bench.drawKept(page);
+        Set<Node> card = new LinkedHashSet<>();
+        for (Node n : bench.nodesOnPage()) if (FirstHour.AUTO_CONTROL.equals(n.getId())) under(n, card);
+        String land = " · Land ";
+        Labeled row = card.stream().filter(Labeled.class::isInstance).map(Labeled.class::cast)
+                .filter(l -> l.getText() != null && l.getText().contains(" \u00d7 " + order.building() + ", ")
+                        && l.getText().contains(land)).findFirst().orElse(null);
+        String text = row == null ? "" : row.getText();
+        String landPrice = row == null ? "" : text.substring(text.indexOf(land) + land.length()).split(" \\(", 2)[0];
+        String tip = row != null && KeptBench.tooltipOf(row) instanceof Tooltip t ? t.getText() : "";
+        check(when + ": Build's order row shows " + price + " for land",
+                price.equals(landPrice) && !otherPrice.equals(landPrice), text);
+        String ground = " of ground bought for it first (" + order.landWhere() + ", ";
+        check(when + ": that same order's tooltip shows " + price + " for the ground it bought",
+                tip.contains(ground + price + ")") && !tip.contains(ground + otherPrice + ")"), tip);
+    }
+
+    /** The Fit pill and the refusal under it on the same sector page, through a reform within its month. */
+    static void fittingMoney() {
+        System.out.println("\n--- 7. a treasury-short fitting on Investors through currency reform and reload ---");
+        for (int factor : new int[] {10, 100, 1000}) fittingMoney(factor);
+    }
+
+    static void fittingMoney(int factor) {
+        String reform = factor + ":1 ";
+        Game g;
+        BuildingsTemplate template;
+        Game.BuildResult built;
+        PrintStream real = System.out;
+        System.setOut(QUIET);
+        try {
+            g = new Game(GameFiles.scratch("moneywordscheck-fit"), Founding.defaults().withCurrency(krona()));
+            g.run();
+            template = g.getBuildingManager().getTemplateByName("Bakery");
+            LandManager land = g.getLandManager();
+            land.setOwnedSqFt(land.getOwnedSqFt() + template.getLandSqFt());
+            g.setCashForTest(Founding.WEALTHY_CASH);
+            built = g.buildStack(template, 1, true);
+            // Investors needs a recorded month before it draws the building rows.
+            g.simulateMonths(1);
+        } finally {
+            System.setOut(real);
+        }
+        BuildingsStacks bakery = g.getBuildingManager().getStack(template);
+        boolean standing = built == Game.BuildResult.SUCCESS && bakery != null && bakery.getQuantity() > 0;
+        check("fixture: a Bakery stands on the scratch city's ground", standing, built.toString());
+        if (!standing) return;
+        Equipment drive = template.getEquipment(EquipmentCheck.DRIVE);
+        bakery.setUnfitted(drive.getId(), 1);
+        double quote = g.quoteFitting(drive);
+        double privateEstimate = EquipmentFit.verdict(g, bakery, drive).cost();
+        // Keep a positive balance under one thousand so the refusal writes its price precision.
+        double cash = Math.min(0.75, quote / 2);
+        g.setCashForTest(cash);
+        int month = g.getMonth(), jobs = g.getFittings().view().size();
+        boolean affordableOnlyWithMoreCash = cash > 0 && cash < quote && Double.isFinite(quote) && Double.isFinite(privateEstimate);
+        check("fixture: the known drive has a price and the treasury has some of the cash it needs",
+                affordableOnlyWithMoreCash && drive.knownAt(month, g.getResearch()), cash + " / " + quote);
+        if (!affordableOnlyWithMoreCash) return;
+
+        Formats fmt = Formats.INSTANCE;
+        Currency own = g.getCurrency();
+        String unitPrice = fmt.amount(quote, own);
+        String privatePrice = fmt.amount(privateEstimate, own);
+        check("fixture: the city's fitting quote and the private verdict round to different prices",
+                !unitPrice.equals(privatePrice), unitPrice + " / " + privatePrice);
+        String pillHead = "Fit " + drive.getName() + " - ";
+        String oldPill = pillHead + unitPrice;
+        String oldRefusal = "the treasury holds " + fmt.amount(cash, own) + " and the fitting costs " + unitPrice;
+        double newCash = cash / factor, newQuote = quote / factor;
+        KeptBench bench = new KeptBench(g);
+        try {
+            Currency.use(own);
+            bench.sectorsOpen(template.getSector(), "Investors", false);
+            bench.showSectors();
+            Labeled fit = fittingPill(bench, pillHead);
+            String shownFit = fit == null ? pageWords(bench).stream()
+                    .filter(word -> word.startsWith("Fit ") || word.startsWith("Nothing recorded"))
+                    .toList().toString() : fit.getText();
+            check("before reform the Fit pill shows " + oldPill, fit != null && oldPill.equals(fit.getText()), shownFit);
+            if (fit == null) return;
+            KeptBench.click(fit.getParent());
+            check("pressing Fit refused the order without taking cash or adding a fitting",
+                    g.getCash() == cash && g.getFittings().view().size() == jobs);
+            fit = fittingPill(bench, pillHead);
+            List<String> before = fittingWords(fit);
+            check("before reform the pill and its treasury refusal both show the old unit",
+                    before.contains(oldPill) && before.contains(oldRefusal), before.toString());
+
+            boolean reformed = g.reformCurrencyForTest(factor);
+            check("fixture: the " + reform + "reform keeps the same month and scales the nonzero treasury balance",
+                    reformed && g.getMonth() == month && Math.abs(g.getCash() - newCash) <= 1e-12);
+            Currency newUnit = g.getCurrency();
+            String newPrice = fmt.amount(newQuote, newUnit);
+            String newPill = pillHead + newPrice;
+            String newRefusal = "the treasury holds " + fmt.amount(newCash, newUnit) + " and the fitting costs " + newPrice;
+            check("fixture: the old and new pill and refusal strings differ",
+                    !oldPill.equals(newPill) && !oldRefusal.equals(newRefusal));
+            String roundedPrice = newUnit.write(Formats.figure(newQuote * 1000));
+            check("fixture: the " + reform + "price differs from the whole-dollar figure",
+                    !newPrice.equals(roundedPrice), newPrice + " / " + roundedPrice);
+            check("the " + reform + "price and receipt total use the same precision",
+                    newPrice.equals(fmt.sum(newQuote, newUnit)), newPrice);
+            check("fixture: the " + reform + "treasury balance displays above zero",
+                    !fmt.amount(newCash, newUnit).equals(fmt.amount(0, newUnit)));
+
+            Currency.use(newUnit);
+            bench.sectorsOpen(template.getSector(), "Investors", false);
+            bench.showSectors();
+            fit = fittingPill(bench, pillHead);
+            List<String> after = fittingWords(fit);
+            check("after " + reform + "reform the same sector page shows " + newPill, after.contains(newPill), after.toString());
+            check("after " + reform + "reform the refusal gives the treasury balance and fitting price in the new unit",
+                    after.contains(newRefusal), after.toString());
+            Set<String> shown = pageWords(bench);
+            check("after reform the sector page has neither old-unit Fit string",
+                    !shown.contains(oldPill) && !shown.contains(oldRefusal), after.toString());
+
+            Game back = new Game(g.getGameFiles());
+            GameFiles.Result saved;
+            System.setOut(QUIET);
+            try {
+                saved = g.saveGame(10);
+                if (saved.ok) back.loadGameSave(10);
+            } finally {
+                System.setOut(real);
+            }
+            boolean loaded = saved.ok && back.getLoadFailure() == null && back.getMonth() == month;
+            check("the " + reform + "city reloads from scratch slot 10 in the same month", loaded,
+                    saved.ok ? back.getLoadFailure() : saved.error);
+            if (!loaded) return;
+
+            Currency.use(back.getCurrency());
+            KeptBench loadedBench = new KeptBench(back);
+            try {
+                loadedBench.sectorsOpen(template.getSector(), "Investors", false);
+                loadedBench.showSectors();
+                Labeled loadedFit = fittingPill(loadedBench, pillHead);
+                List<String> words = fittingWords(loadedFit);
+                check("after " + reform + "reload the Fit pill shows " + newPill, words.contains(newPill), words.toString());
+                check("the refusal is absent on reload", !words.contains(newRefusal), words.toString());
+                if (loadedFit == null) return;
+
+                KeptBench.click(loadedFit.getParent());
+                loadedFit = fittingPill(loadedBench, pillHead);
+                words = fittingWords(loadedFit);
+                check("pressing Fit after " + reform + "reload shows " + newRefusal, words.contains(newRefusal), words.toString());
+                check("the reloaded refusal leaves cash and fittings intact",
+                        Math.abs(back.getCash() - newCash) <= 1e-12 && back.getFittings().view().size() == jobs);
+                if (loadedFit == null) return;
+
+                BuildingsTemplate loadedTemplate = back.getBuildingManager().getTemplateByName(template.getName());
+                double fullQuote = back.quoteFitting(loadedTemplate.getEquipment(drive.getId()));
+                check("the reloaded quote retains its full precision", Math.abs(fullQuote - newQuote) <= 1e-12,
+                        fullQuote + " / " + newQuote);
+                back.setCashForTest(fullQuote);
+                KeptBench.click(loadedFit.getParent());
+                check("the funded " + reform + "press debits the full quote and books one fitting in the same month",
+                        Math.abs(back.getCash()) <= 1e-12 && back.getMonth() == month
+                        && back.getFittings().view().size() == jobs + 1
+                        && back.getFittings().onSite(loadedTemplate.getId(), drive.getId()) == 1,
+                        "treasury " + back.getCash() + ", fittings " + back.getFittings().view().size());
+                check("after the funded press the refusal clears and no Fit pill offers a second booking",
+                        !pageWords(loadedBench).contains(newRefusal) && fittingPill(loadedBench, pillHead) == null);
+            } finally {
+                loadedBench.release();
+            }
+        } finally {
+            bench.release();
+        }
+    }
+
+    static List<String> fittingWords(Labeled fit) {
+        return fit == null ? List.of() : KeptBench.wordsUnder(fit.getParent().getParent());
+    }
+
+    static Labeled fittingPill(KeptBench bench, String head) {
+        for (Node n : bench.nodesOnPage())
+            if (n instanceof Labeled l && l.getText() != null && l.getText().startsWith(head)) return l;
+        return null;
     }
 
     /** A node and everything under it. */

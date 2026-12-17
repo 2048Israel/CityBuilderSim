@@ -148,9 +148,12 @@ public class BuildMenuCheck {
                 Currency original = Currency.writing();
                 try {
                     Currency.use(Currency.typed("Test", "TST", "¤", true));
-                    String rates = String.format("founding US dollars per m². At depths up to %.0f m, the rate is %,.0f. "
-                            + "At the Confederation Bridge’s %.0f m depth, it is %,.0f.", BridgeWorks.BASE_DEPTH_M,
-                            BridgeWorks.deckUsdPerM2(0), BridgeWorks.CONFEDERATION_DEPTH_M, BridgeWorks.CONFEDERATION_USD_PER_M2);
+                    Formats formats = Formats.INSTANCE;
+                    Currency local = Currency.writing();
+                    String rates = String.format("founding US dollars per m². At depths up to %.0f m, the rate is %s. "
+                            + "At the Confederation Bridge’s %.0f m depth, it is %s.", BridgeWorks.BASE_DEPTH_M,
+                            formats.usdPrice(BridgeWorks.BASE_USD_PER_M2 / 1000, local), BridgeWorks.CONFEDERATION_DEPTH_M,
+                            formats.usdPrice(BridgeWorks.CONFEDERATION_USD_PER_M2 / 1000, local));
                     check(ui.whatItDoes(t).stream().anyMatch(line -> line.contains(rates) && !line.contains("¤")),
                             t.getName() + " must keep both construction benchmarks in founding US dollars");
                 } finally {

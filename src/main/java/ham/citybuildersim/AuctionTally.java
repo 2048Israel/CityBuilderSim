@@ -72,7 +72,10 @@ public final class AuctionTally {
     public void redenominate(double scale) {
         faceSold *= scale;
         faceAsked *= scale;
-        if (last != null) last = new Last(last.kind(), last.months(), last.stop(), last.tail(), last.cover(), last.sold() * scale, last.asked() * scale);
+        if (last != null) {
+            last = new Last(last.kind(), last.months(), last.stop(), last.tail(), last.cover(),
+                    last.sold() * scale, last.asked() * scale);
+        }
     }
 
     /** Sales booked. */

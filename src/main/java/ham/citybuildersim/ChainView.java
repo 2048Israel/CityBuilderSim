@@ -120,12 +120,18 @@ public final class ChainView {
      * @param breaks the goods bought abroad that a sector here makes, the most paid abroad first
      */
     public record Chain(List<Link> links, Side bought, Side sold, List<Break> breaks,
-                        int month, List<Node> nodes, List<Edge> edges, Figures figures, boolean recorded, List<Recipe> recipes) {
+                        int month, List<Node> nodes, List<Edge> edges, Figures figures, boolean recorded, List<Recipe> recipes, double moneyUnit) {
         public Chain(List<Link> links, Side bought, Side sold, List<Break> breaks) {
-            this(links, bought, sold, breaks, 0, List.of(), List.of(), null, false, List.of());
+            this(links, bought, sold, breaks, 1);
+        }
+        public Chain(List<Link> links, Side bought, Side sold, List<Break> breaks, double moneyUnit) {
+            this(links, bought, sold, breaks, 0, List.of(), List.of(), null, false, List.of(), moneyUnit);
         }
         public Chain(int month, List<Node> nodes, List<Edge> edges, Figures figures, boolean recorded, List<Recipe> recipes) {
-            this(List.of(), new Side(0, 0), new Side(0, 0), List.of(), month, List.copyOf(nodes), List.copyOf(edges), figures, recorded, List.copyOf(recipes));
+            this(month, nodes, edges, figures, recorded, recipes, 1);
+        }
+        public Chain(int month, List<Node> nodes, List<Edge> edges, Figures figures, boolean recorded, List<Recipe> recipes, double moneyUnit) {
+            this(List.of(), new Side(0, 0), new Side(0, 0), List.of(), month, List.copyOf(nodes), List.copyOf(edges), figures, recorded, List.copyOf(recipes), moneyUnit);
         }
         public Chain(int month, List<Node> nodes, List<Edge> edges, Figures figures, boolean recorded) {
             this(month, nodes, edges, figures, recorded, List.of());
@@ -154,7 +160,7 @@ public final class ChainView {
             bought = bought.plus(link.bought());
             sold = sold.plus(link.sold());
         }
-        return new Chain(links, bought, sold, breaks(game, paid));
+        return new Chain(links, bought, sold, breaks(game, paid), game.getDenomination().getUnit());
     }
 
     /** The goods paid for abroad that a sector here makes, with their makers' gates and words, the most abroad first (a tie in the order the goods were first paid for, in the market order). */
@@ -324,7 +330,7 @@ public final class ChainView {
             }
         }
         Figures figures = figures(game, edges);
-        return new Chain(game.getMonth(), nodes, edges, figures, recorded, recipes);
+        return new Chain(game.getMonth(), nodes, edges, figures, recorded, recipes, game.getDenomination().getUnit());
     }
 
     private static String party(String key, boolean seller) {
@@ -395,7 +401,7 @@ public final class ChainView {
                     }
                 double rest = row.money() - paired;
                 // UX25's workProduct uses the same cent when identifying an unnamed buyer; a summation residue is not a buyer.
-                if (Math.abs(rest) > SectorView.CENT) emit(edges, sectorKey(key), UNKNOWN, null, name, 0, rest, Kind.UNRECORDED);
+                if (Math.abs(rest) > game.getDenomination().money(SectorView.CENT)) emit(edges, sectorKey(key), UNKNOWN, null, name, 0, rest, Kind.UNRECORDED);
             } else {
                 String to = row.moneyAbroad() != 0 && row.moneyHome() == 0 ? "work-sold-abroad"
                         : name.equals(Sector.HOUSEHOLD_SERVICES) ? Trade.HOUSEHOLDS
@@ -435,7 +441,7 @@ public final class ChainView {
 
     /** One node per place and one link per edge, including real returns to an earlier stage. */
     public static Sankey sankey(Chain c) {
-        Sankey.Builder b = Sankey.builder(Sankey.Unit.MONEY).returns().showEmpty();
+        Sankey.Builder b = Sankey.money(c.moneyUnit()).returns().showEmpty();
         for (Node n : c.nodes()) {
             String note = n.note();
             if (n.key().equals(SOLD)) note = c.figures().exports().stream().limit(3).map(e -> e.name() + " " + Formats.INSTANCE.pct(e.share())).collect(java.util.stream.Collectors.joining("\n"));

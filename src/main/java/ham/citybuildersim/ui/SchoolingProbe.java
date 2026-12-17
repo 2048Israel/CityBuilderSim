@@ -28,7 +28,7 @@ public final class SchoolingProbe {
         if (!listed || Arrays.asList(PolicyScreen.POLICY_WAGE_PAGES).contains("The ladder")
                 || PolicyScreen.POLICY_WAGE_PAGES.length != PolicyScreen.WAGE_ICONS.length)
             failures.add("Education navigation does not expose After school, or Wages still lists the ladder");
-        double scale = ServicesScreen.rungScale(view);
+        double scale = view.payScale(1);
         double longest = 0;
         for (SchoolingLadder.Row model : view.rows()) longest = Math.max(longest, model.paid());
         if (Math.abs(scale - Math.max(longest, 1e-6)) > 1e-10) failures.add("the ladder's common scale is not its longest pay");

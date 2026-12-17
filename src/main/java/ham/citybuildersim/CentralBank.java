@@ -168,6 +168,9 @@ public final class CentralBank {
     /** Advances to the treasury: its overdraft, funded by money this bank made. */
     private double advancesToTreasury;
 
+    /** One founding unit in current money, for arithmetic tolerances. */
+    private double moneyScale = 1;
+
     /**
      * The city's paper this bank holds, AT FACE - principal, the one
      * convention for every holder, and the figure the holdings dial is a
@@ -1162,7 +1165,7 @@ public final class CentralBank {
     public double headroom() { return Math.max(0, ceiling() - advancesToTreasury); }
 
     /** True once the treasury owes the ceiling or more. */
-    public boolean ceilingBound() { return advancesToTreasury >= ceiling() - 1e-9 && advancesToTreasury > 0; }
+    public boolean ceilingBound() { return advancesToTreasury >= ceiling() - 1e-9 * moneyScale && advancesToTreasury > 0; }
 
     /* ============================ READING ============================ */
 
@@ -1273,7 +1276,7 @@ public final class CentralBank {
         if (financedLately != 0 || boughtAtAuction != 0)
             financedLately = financedLately * (1 - 1.0 / FINANCING_MONTHS) + boughtAtAuction;
         // Decayed to the arithmetic's dust, a cent's millionth: forgotten, so a city that stopped long ago reads none.
-        if (financedLately < MoneyAudit.CENT * 1e-6) financedLately = 0;
+        if (financedLately < MoneyAudit.CENT * 1e-6 * moneyScale) financedLately = 0;
         if (!(financedLately > 0)) return 0;
         return yearGdp > 0 ? financedLately / yearGdp : Double.POSITIVE_INFINITY;
     }
@@ -1634,6 +1637,7 @@ public final class CentralBank {
 
     /** An empty bank: nothing lent, nothing made. */
     public void reset() {
+        moneyScale = 1;
         advancesToBank = advancesToTreasury = paperHeld = 0;
         paperDiscount = 0;
         windowDeferred = 0;
@@ -1657,12 +1661,16 @@ public final class CentralBank {
         forgetFiled();
     }
 
+    /** Restores the currency scale used by arithmetic tolerances. */
+    void seedMoneyTolerance(double unit) { moneyScale = 1 / unit; }
+
     /**
      * Every figure on this balance sheet, in the new unit. Money is scaled;
      * the two dials are not - a share and a number of months. The vault is
      * ForeignAccounts' and reforms with it.
      */
     public void redenominate(double scale) {
+        moneyScale *= scale;
         advancesToBank *= scale;  advancesToTreasury *= scale;  paperHeld *= scale;  paperDiscount *= scale;  paperAccreted *= scale;
         windowDeferred *= scale;
         windowInterestDue *= scale;

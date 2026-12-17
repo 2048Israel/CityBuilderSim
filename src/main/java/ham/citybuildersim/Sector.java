@@ -4907,6 +4907,7 @@ public abstract class Sector implements Shipper {
      */
     public void redenominate(double scale) {
         cash *= scale;
+        spendingResidue *= scale;
         interestExpense *= scale;
         propertyTaxExpense *= scale;
         maintenanceExpense *= scale;
@@ -4919,6 +4920,13 @@ public abstract class Sector implements Shipper {
         pricePerWattIndustry *= scale;
         pricePerWattWorks *= scale;
         pricePerWaterUnit *= scale;
+        fleetDieselCost *= scale;
+        fleetDieselImported *= scale;
+        rPurchaseBudget *= scale;
+        rOrderValue *= scale;
+        rForgone *= scale;
+        rForgoneValue.replaceAll((g, v) -> v * scale);
+        rShelfShortValue *= scale;
         for (int i = 0; i < wages.length; i++) wages[i] *= scale;
         pending.scale(scale);
         statement.scale(scale);

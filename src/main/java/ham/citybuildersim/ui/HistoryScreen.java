@@ -2307,14 +2307,13 @@ final class HistoryScreen implements TimeChart.Source {
         // A gridline the arithmetic left a hair below zero is zero, and has no sign (0.7.20).
         String sign = v < 0 && a > Math.abs(step) * 1e-6 ? "−" : "";
         return switch (unit) {
-            case "money"     -> sign + Money.write(Formats.tick(a, step, top));
+            case "money", "unitprice", "rent", "share" -> MoneyText.localTick(v, step, top);
             // Somebody else's money, and it says so - the same rule fmtUnit
             // follows, for the same reason.
             case "usd"       -> sign + Money.marked(Currency.FOREIGN_SYMBOL, Money.write(Formats.tick(a, step, top)));
             // Prices, which live in the range where the cents can be the news.
             // Ground is the world's price, in its money since 0.7.6.
-            case "land"      -> sign + Money.marked(Currency.FOREIGN_SYMBOL, priceTick(a, step, top));
-            case "unitprice", "rent", "share" -> sign + priceTick(a, step, top);
+            case "land"      -> sign + Currency.FOREIGN_SYMBOL + groundPriceTick(a, step, top);
             case "percent"   -> sign + (top < 1000 ? trim(a) : Formats.tick(a, step, 1)) + "%";
             case "ratio"     -> sign + (top < 1000 ? trim(a) : Formats.tick(a, step, top)) + "x";
             // A currency needs its small moves; three places is the axis's
@@ -2326,10 +2325,10 @@ final class HistoryScreen implements TimeChart.Source {
         };
     }
 
-    /** A price on an axis: money's, and its cents together ("$0.50", not "$0.5") when the gridlines are finer than a dollar. */
-    static String priceTick(double a, double step, double top) {
-        if (step >= 1 || Formats.Unit.of(top) != Formats.Unit.ONE) return Money.write(Formats.tick(a, step, top));
-        return Money.write(String.format(step < .01 ? "%.4f" : "%.2f", a));
+    /** Bare US-dollar ground price on an axis, with cents when the gridlines are finer than a dollar. */
+    static String groundPriceTick(double a, double step, double top) {
+        if (step >= 1 || Formats.Unit.of(top) != Formats.Unit.ONE) return Formats.tick(a, step, top);
+        return String.format(step < .01 ? "%.4f" : "%.2f", a);
     }
 
     /** One decimal at most, and none at all when it would read ".0". */

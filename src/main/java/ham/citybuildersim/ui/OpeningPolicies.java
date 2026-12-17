@@ -193,25 +193,26 @@ final class OpeningPolicies {
     /* ----- the dials, as PolicyScreen's Levers have them ----- */
 
     /** One of the five dials: its staged key, its name on the page and on its chip, what it is of, the city's value, its top, its step and how it reads. */
-    record Dial(String key, String name, String chip, String of, ToDoubleFunction<TaxPolicy> now, double max, double step, DoubleFunction<String> read) {
+    record Dial(String key, String name, String chip, String of, ToDoubleFunction<TaxPolicy> now,
+                Ladder.Grid grid, DoubleFunction<String> read) {
         /** The dial as PolicyScreen's Lever has it, at the city's own value: its ends, its step and its reading are the one source of every word about it. */
         PolicyScreen.Lever lever(TaxPolicy policy) {
-            return new PolicyScreen.Lever(key, name, now.applyAsDouble(policy), 0, max, step, read, v -> { });
+            return new PolicyScreen.Lever(key, name, now.applyAsDouble(policy), grid, read, v -> { });
         }
     }
 
     /** The dials, in the order of their rows. */
     static final List<Dial> DIALS = List.of(
             new Dial("contrib", "What workers pay in", "Pension contribution", "of every wage", TaxPolicy::getContributionRate,
-                    TaxPolicy.MAX_CONTRIBUTION, .0025, Money::pct2),
+                    Ladder.dimensionless(0, TaxPolicy.MAX_CONTRIBUTION, .0025), Money::pct2),
             new Dial("pension", "What seniors receive", "Pension", "of the founding unskilled wage", TaxPolicy::getPensionReplacement,
-                    TaxPolicy.MAX_REPLACEMENT, .01, PolicyScreen::pct0),
+                    Ladder.dimensionless(0, TaxPolicy.MAX_REPLACEMENT, .01), PolicyScreen::pct0),
             new Dial("eiPremium", "What workers pay for EI", "EI premium", "of every wage", TaxPolicy::getEiPremiumRate,
-                    TaxPolicy.MAX_EI_PREMIUM, .0005, Money::pct2),
+                    Ladder.dimensionless(0, TaxPolicy.MAX_EI_PREMIUM, .0005), Money::pct2),
             new Dial("eiBenefit", "What EI replaces", "EI benefit", "of the wage they lost", TaxPolicy::getEiBenefitRate,
-                    TaxPolicy.MAX_EI_BENEFIT, .01, PolicyScreen::pct0),
+                    Ladder.dimensionless(0, TaxPolicy.MAX_EI_BENEFIT, .01), PolicyScreen::pct0),
             new Dial("foodAssistance", "Food assistance", "Food assistance", "of an eligible household's baskets", TaxPolicy::getFoodAssistance,
-                    TaxPolicy.MAX_FOOD_ASSISTANCE, .05, PolicyScreen::pct0));
+                    Ladder.dimensionless(0, TaxPolicy.MAX_FOOD_ASSISTANCE, .05), PolicyScreen::pct0));
 
     /** A dial by its key. */
     static Dial dial(String key) {
@@ -486,7 +487,7 @@ final class OpeningPolicies {
      */
     private Node dial(PolicyScreen policy, Dial d) {
         PolicyScreen.Lever lever = d.lever(policy.policy());
-        Ladder ladder = policy.ownLadder(lever.key(), lever.current(), lever.min(), lever.max(), lever.step(), lever.read())
+        Ladder ladder = policy.ownLadder(lever.key(), lever.current(), lever.grid(), lever.read())
                 .wide(DIAL).marks(new double[] {lever.current()}, new String[] {"today"});
         Label name = Kept.label(lever.name());
         name.setStyle(Palette.strong(Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD));

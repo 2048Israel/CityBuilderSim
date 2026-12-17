@@ -787,14 +787,14 @@ public class BuildCardCheck {
                     // ...a market card's: the city's own Strategic Reserve (0.7.85) has no investors.
                     if (!f.market()) continue;
                     BuildCard.Investors i = BuildCard.investors(g, f.template());
-                    words &= i.word().equals(Formats.INSTANCE.read(g.getLastInvestment(i.slot())))
+                    words &= i.word().equals(g.getLastInvestment(i.slot()))
                             && i.slot().equals(ham.citybuildersim.sectors.Retail.isStation(f.template()) ? Game.STATIONS_SLOT
                                     : f.template().isOwnedBySector() ? f.template().getSector() : "Bank");
                     if (!i.word().isEmpty()) said++;
                 }
             }
         }
-        assertTrue("every market card's word is Game.getLastInvestment(), its money as a page reads it (UX8), under its sector, the branch's under"
+        assertTrue("every market card shows the report from Game.getLastInvestment() under its sector, the branch's under"
                 + " \"Bank\" and a filling station's under the forecourts' own (0.7.83; " + said
                 + " of them with a word, the month after the load)", words && said > 0);
         assertTrue("...and the bank has a word of its own, filed under \"Bank\": "
@@ -1165,7 +1165,7 @@ public class BuildCardCheck {
             }
             List<BuildCard.Investors> weighed = BuildCard.sectorBuildings(g, s);
             weighsEach &= BuildCard.weighings == before + mine;
-            own &= si.word().equals(Formats.INSTANCE.read(g.getLastInvestment(s.key()))) && weighed.size() == mine
+            own &= si.word().equals(g.getLastInvestment(s.key())) && weighed.size() == mine
                     && si.landBlocked() == g.getLandBlockedSectors().contains(s.key());
             for (BuildCard.Investors i : weighed) own &= i.owner() == s;
             same &= saysWhatTheyWeigh(si, weighed);
@@ -1936,12 +1936,14 @@ public class BuildCardCheck {
                 String.format("earns %s on %s, the bar %s; %s", Formats.INSTANCE.amount(w.earns()), Formats.INSTANCE.amount(w.cost()),
                         Formats.INSTANCE.amount(w.hurdle()), w.why()));
         SpreadPlanner.Candidate c = steel.appraise(pellets, plans);
-        // ...asked for the plant itself, as the planner asks it (City.money(t, ...), BA1): the interest on the wait for it is in the bar. On the
-        // chained world prices (CU2) the plant earns, and its words name that bar; where it lost, as on main, they named no bar and the two agreed.
-        assertTrue("its refusal is the planner's money gate in its own words (SpreadPlanner.City.money()), on its whole cost - the plant"
+        // City.moneyText includes interest on the wait for this plant (BA1).
+        // At chained world prices (CU2) the plant earns, so the refusal names the interest hurdle.
+        MoneyText moneyRefusal = steel.planner().city(steel, plans, g).moneyText(pellets, w.earns(), w.cost());
+        assertTrue("its refusal is the planner's money gate in its own words (SpreadPlanner.City.moneyText()), on its whole cost - the plant"
                 + " alone, no van and no truck in it, since the pellets and their feed are bulk and go by Haulage's trucks (FR2) - with"
                 + " its city legs at the quote in what it earns", w.why().equals(Formats.INSTANCE.read(c.refusal(SpreadPlanner.Gate.MONEY)))
-                && w.why().equals(Formats.INSTANCE.read(steel.planner().city(steel, plans, g).money(pellets, w.earns(), w.cost()))) && w.fleet() == 0 && w.vans() == 0
+                && moneyRefusal != null && w.why().equals(Formats.INSTANCE.read(moneyRefusal.render()))
+                && w.fleet() == 0 && w.vans() == 0
                 && Math.abs(w.cost() - plans.getCostOf(pellets, 1)) <= 1e-9 * w.cost()
                 && ProcessingSector.cityLegs(pellets, 1, steel.legPrice()) > 0);
         BuildCard.Investors inv = BuildCard.investors(g, pellets);
