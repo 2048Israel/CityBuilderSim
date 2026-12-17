@@ -4243,7 +4243,7 @@ public class PanelPagesCheck {
             held("land (quick pick laid)");
             b.pressRow("Clear");
             check("land: Clear clears the pick on the map and empties Your pick",
-                    !b.hasPick() && b.pickIds().isEmpty() && !b.says("Clear") && b.says("Click or drag on the map."),
+                    !b.hasPick() && b.pickIds().isEmpty() && !b.says("Clear") && !b.says("Size"),
                     b.words().toString());
         }
 
@@ -4349,8 +4349,8 @@ public class PanelPagesCheck {
                 noOre ? numWords.contains("Ore and oil: none owned") : numWords.contains("Ore and oil") && !numWords.contains("Ore and oil: none owned"),
                 numWords.toString());
         check("land numbers: " + (nobodyWaits ? "nobody waits: one line" : "sectors wait: Waiting on ground card"),
-                nobodyWaits ? numWords.contains("Waiting on ground: every sector has room to build")
-                        : numWords.contains("Waiting on ground") && !numWords.contains("Waiting on ground: every sector has room to build"),
+                nobodyWaits ? numWords.contains("Waiting on ground: none")
+                        : numWords.contains("Waiting on ground") && !numWords.contains("Waiting on ground: none"),
                 numWords.toString());
         held("land (Prices and every number open)");
         b.pressRow("Prices and every number ▾");

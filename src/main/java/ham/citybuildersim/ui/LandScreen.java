@@ -745,7 +745,7 @@ final class LandScreen {
                                 + " of " + LandManager.areaWords(land.getLinkedOwnedSqFt()) + " built on",
                         BuildScreen.verdict(ground.verdictLevel())),
                 new Cell("WAITING ON GROUND", waiting + (waiting == 1 ? " sector" : " sectors"),
-                        waiting == 0 ? "every sector has room" : String.join(", ", waitingNames()),
+                        waiting == 0 ? null : String.join(", ", waitingNames()),
                         waiting > 0 ? waitingTone() : Palette.TEXT_HEAD),
                 new Cell("THE WORLD ASKS", dollars(mr().shownUsd(land.getGroundUsdPerSqFt())) + "/m²",
                         local(land.getAcquisitionCostPerSqFt()) + " today · crowding " + times(land.getCrowdingPremium()),
@@ -1874,7 +1874,6 @@ final class LandScreen {
         }
 
         if (!hasPick) {
-            card.getChildren().add(Kept.scope("empty", () -> PanelPieces.note("Click or drag on the map.", Palette.TEXT_MUTED)));
             card.getChildren().add(Kept.scope("pay row", this::payWithRow));
             return card;
         }
@@ -1884,7 +1883,6 @@ final class LandScreen {
             return card;
         }
         if (ids.isEmpty()) {
-            card.getChildren().add(Kept.scope("empty", () -> PanelPieces.note("Click or drag on the map.", Palette.TEXT_MUTED)));
             card.getChildren().add(Kept.scope("pay row", this::payWithRow));
             return card;
         }
@@ -2110,8 +2108,8 @@ final class LandScreen {
         Game g = ui.game;
         ForeignAccounts fx = g.getForeignAccounts();
         PanelPieces.Figure pays = g.isLandPaidFromVault()
-                ? PanelPieces.Figure.of("VAULT", usd(mr().shownUsd(fx.getReservesUsd())), Palette.TEXT_HEAD, "pays, " + money(fx.getReserves()) + " at today's rate")
-                : PanelPieces.Figure.of("TREASURY", money(g.getCash()), Palette.TEXT_HEAD, "pays, converted at today's rate");
+                ? PanelPieces.Figure.of("VAULT", usd(mr().shownUsd(fx.getReservesUsd())), Palette.TEXT_HEAD, Formats.INSTANCE.reported(fx.getReserves()))
+                : PanelPieces.Figure.of("TREASURY", Formats.INSTANCE.reported(g.getCash()), Palette.TEXT_HEAD, null);
         return List.of(
                 PanelPieces.Figure.of("CITY", cityKm2(), Palette.TEXT_HEAD, cityParts()).to(worldLine(), null),
                 pays);
@@ -2227,8 +2225,8 @@ final class LandScreen {
         for (int s = 0; s < CityLand.SIDES; s++) listed += g.getLandManager().getMarket().offersOn(s).size();
         ForeignAccounts fx = g.getForeignAccounts();
         PanelPieces.Figure pays = g.isLandPaidFromVault()
-                ? PanelPieces.Figure.of("VAULT", usd(mr().shownUsd(fx.getReservesUsd())), Palette.TEXT_HEAD, "pays, " + money(fx.getReserves()) + " at today's rate")
-                : PanelPieces.Figure.of("TREASURY", money(g.getCash()), Palette.TEXT_HEAD, "pays, converted at today's rate");
+                ? PanelPieces.Figure.of("VAULT", usd(mr().shownUsd(fx.getReservesUsd())), Palette.TEXT_HEAD, Formats.INSTANCE.reported(fx.getReserves()))
+                : PanelPieces.Figure.of("TREASURY", Formats.INSTANCE.reported(g.getCash()), Palette.TEXT_HEAD, null);
         // LND1-B: buildable dry land free and % built, no house comparison.
         PanelPieces.Figure freeTile = PanelPieces.Figure.of("GROUND FREE", free.value(), free.tone(), free.note());
         return List.of(
@@ -2728,12 +2726,12 @@ final class LandScreen {
      * as well - or, with no ore or oil owned and no sector waiting, one line each in place of a card of zeros.
      */
     VBox panelWorth() {
-        VBox box = Kept.column(PanelPieces.GAP, PanelPieces.heading("WHAT THE GROUND IS WORTH", null, "to the city, today"));
+        VBox box = Kept.column(PanelPieces.GAP, PanelPieces.heading("WHAT THE GROUND IS WORTH", null, null));
         box.getChildren().add(Kept.scope("margin", this::marginCard));
         box.getChildren().add(Kept.scope("on top", this::onTopCard));
         if (oreEmpty()) box.getChildren().add(Kept.scope("ore none", () -> PanelPieces.nothing("Ore and oil: none owned")));
         else box.getChildren().add(Kept.scope("ore", this::oreCard));
-        if (waitingNames().isEmpty()) box.getChildren().add(Kept.scope("waiting none", () -> PanelPieces.nothing("Waiting on ground: every sector has room to build")));
+        if (waitingNames().isEmpty()) box.getChildren().add(Kept.scope("waiting none", () -> PanelPieces.nothing("Waiting on ground: none")));
         else box.getChildren().add(Kept.scope("waiting", this::waitingCard));
         return box;
     }
