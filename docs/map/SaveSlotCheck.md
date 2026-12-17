@@ -1,4 +1,4 @@
-# SaveSlotCheck.java - 2,426 lines · 65 methods · 4 constants · harnesses
+# SaveSlotCheck.java - 2,438 lines · 65 methods · 4 constants · harnesses
 
 `ham/citybuildersim/SaveSlotCheck.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
@@ -55,7 +55,7 @@
 > autosave's report across a month, and writes newer history beside a failed save;
 > it also holds a numbered background result until the calling thread reports it.
 
-**Uses:** [GameFiles](GameFiles.md) (169), [Game](Game.md) (73), [SaveWriter](SaveWriter.md) (49), [LongPlaytest](LongPlaytest.md) (30), [Notice](Notice.md) (14), [SaveHeader](SaveHeader.md) (9), [ReplayCheck](ReplayCheck.md) (9), [GameVersion](GameVersion.md) (8), [HistorySave](HistorySave.md) (8), [DataSave](DataSave.md) (7), [SaveFileCheck](SaveFileCheck.md) (6), [Bridges](Bridges.md) (6), [TempDirs](TempDirs.md) (5), [SavedTimeline](SavedTimeline.md) (4), [HistoryInstallFailure](HistoryInstallFailure.md) (4), [TreasuryFund](TreasuryFund.md) (4), [AutoBuilder](AutoBuilder.md) (4), [Landmasses](Landmasses.md) (4), [Bank](Bank.md) (3), [Alerts](Alerts.md) (3), [Inbox](Inbox.md) (3), [BuildLog](BuildLog.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2), [ConstructionControl](ConstructionControl.md) (2), [BondMarket](BondMarket.md) (2), [Exchange](Exchange.md) (2), [Timing](Timing.md) (2), [SavePaths](SavePaths.md) (1), [SaveCopy](SaveCopy.md) (1), [BridgeWorks](BridgeWorks.md) (1)... and 4 more
+**Uses:** [GameFiles](GameFiles.md) (170), [Game](Game.md) (73), [SaveWriter](SaveWriter.md) (49), [LongPlaytest](LongPlaytest.md) (30), [Notice](Notice.md) (14), [SaveHeader](SaveHeader.md) (9), [ReplayCheck](ReplayCheck.md) (9), [GameVersion](GameVersion.md) (8), [HistorySave](HistorySave.md) (8), [DataSave](DataSave.md) (7), [SaveFileCheck](SaveFileCheck.md) (6), [Bridges](Bridges.md) (6), [TempDirs](TempDirs.md) (5), [SavedTimeline](SavedTimeline.md) (4), [HistoryInstallFailure](HistoryInstallFailure.md) (4), [TreasuryFund](TreasuryFund.md) (4), [AutoBuilder](AutoBuilder.md) (4), [Landmasses](Landmasses.md) (4), [Bank](Bank.md) (3), [Alerts](Alerts.md) (3), [Inbox](Inbox.md) (3), [BuildLog](BuildLog.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2), [ConstructionControl](ConstructionControl.md) (2), [BondMarket](BondMarket.md) (2), [Exchange](Exchange.md) (2), [Timing](Timing.md) (2), [SavePaths](SavePaths.md) (1), [SaveCopy](SaveCopy.md) (1), [BridgeWorks](BridgeWorks.md) (1)... and 4 more
 
 **Used by (2):** [ReplayCheck](ReplayCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
@@ -96,16 +96,16 @@
 | 1434 | `final List<String> unfilled` |  |
 | 1435 | `private int next` |  |
 | 1436 | `private int depth` |  |
-| 2221 | `final IdentityHashMap<Object, String> mutable` | Every mutable object reached, by identity, with the path it was first reached by. |
-| 2224 | `final List<String> opaque` | Each object of a class the walk cannot see into: its path and its class. |
-| 2227 | `private final IdentityHashMap<Object, Boolean> walked` | The containers already walked (mutable or not): a cycle, or a shared one, is walked once. |
-| 2230 | `private final IdentityHashMap<Object, Boolean> settled` | What isImmutable() has settled for a model object: true while it is being settled, which is how a cycle ends. |
+| 2233 | `final IdentityHashMap<Object, String> mutable` | Every mutable object reached, by identity, with the path it was first reached by. |
+| 2236 | `final List<String> opaque` | Each object of a class the walk cannot see into: its path and its class. |
+| 2239 | `private final IdentityHashMap<Object, Boolean> walked` | The containers already walked (mutable or not): a cycle, or a shared one, is walked once. |
+| 2242 | `private final IdentityHashMap<Object, Boolean> settled` | What isImmutable() has settled for a model object: true while it is being settled, which is how a cycle ends. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 81 | 2346 | **type** `public class SaveSlotCheck` | Verifies the slot system: ten saves plus an autosave, the version stamp, and the labels the menu is drawn from. |
+| 81 | 2358 | **type** `public class SaveSlotCheck` | Verifies the slot system: ten saves plus an autosave, the version stamp, and the labels the menu is drawn from. |
 | 85 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 90 | 10 | `static void assertEquals(String label, Object actual, Object expected)` |  |
 | 101 | 6 | `static BuildingsTemplate template(Game game, String name)` |  |
@@ -147,7 +147,7 @@
 | 1521 | 6 | `static void assertNoneShared(String label, Walk first, Walk second)` |  |
 | 1528 | 10 | `static void assertNoneUnseen(String label, Walk first, Walk second)` |  |
 
-### 7c.2 to 7c.7: the writer, on a city whose history is as long as a kept one (lines 1539-2426)
+### 7c.2 to 7c.7: the writer, on a city whose history is as long as a kept one (lines 1539-2438)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -171,21 +171,21 @@
 | 1926 | 9 | `static boolean queueReopens(GameFiles files, int slot, SaveWriter.Job snapshot, JsonObject state) throws Exception` |  |
 | 1945 | 72 | `static void theWaits(Game city, GameFiles files) throws Exception` | 7c.5: a load, a numbered save, a skip and Quit each wait for an autosave still in the writer. |
 | 2025 | 42 | `static void aWriteThatFails(Game city, GameFiles files) throws Exception` | 7c.6: a write that fails. |
-| 2077 | 65 | `static void theFloor(Game city, GameFiles files, long[] now) throws Exception` | 7c.7: the floor of real time. |
-| 2150 | 45 | `static Game grownCity(GameFiles files, int months)` | The playtest's city, founded and played to `months`, on `files` (a scratch folder): the founding, the first builds, the schools and the advice, as LongPlaytest plays them, with its map made so the save carries one. |
-| 2218 | 171 | **type** `static final class Walk` | What Gson would write of an object, as sets of identities: every object in it that someone could still change (a list, a map, an array that is not empty, a model object with a non-final field), each with the path it w... |
-| 2232 | 5 | `static Walk of(Object root, String name)` _(in SaveSlotCheck.Walk)_ |  |
-| 2239 | 12 | `static List<String> shared(Walk first, Walk second)` _(in SaveSlotCheck.Walk)_ | The paths, in the first walk, of every mutable object in both: "path (and where the second reached it): class". |
-| 2252 | 7 | `private static boolean isLeaf(Object o)` _(in SaveSlotCheck.Walk)_ |  |
-| 2260 | 3 | `private static boolean isModel(Class<?> c)` _(in SaveSlotCheck.Walk)_ |  |
-| 2265 | 7 | `private static boolean isMutableJdk(Class<?> c)` _(in SaveSlotCheck.Walk)_ | The JDK's collections that Gson writes and anyone can still change. |
-| 2274 | 7 | `private static boolean isImmutableJdk(Class<?> c)` _(in SaveSlotCheck.Walk)_ | List.of and its kin, and Collections' empty and singleton collections: nobody can change them. |
-| 2283 | 12 | `private static List<Field> fieldsOf(Class<?> c)` _(in SaveSlotCheck.Walk)_ | Gson's fields of a model object: declared, up the chain, not static, transient or synthetic. |
-| 2296 | 7 | `private static Object get(Field f, Object o)` _(in SaveSlotCheck.Walk)_ |  |
-| 2305 | 23 | `private boolean isImmutable(Object o)` _(in SaveSlotCheck.Walk)_ | True when nobody can change this value: the same test as the walk's, without recording anything. |
-| 2330 | 5 | `private boolean record(Object o, String path)` _(in SaveSlotCheck.Walk)_ | Records `o` under `path`; false when it was reached before (its first path stands, and it is not walked again). |
-| 2336 | 52 | `private void visit(Object o, String path)` _(in SaveSlotCheck.Walk)_ |  |
-| 2391 | 3 | `static void wholeMonth(String which, Game city, GameFiles files)` | The autosave as `city` stands now: wholeMonth(which, city, files, city.getMonth()). |
-| 2400 | 18 | `static void wholeMonth(String which, Game city, GameFiles files, int month)` | Loads the autosave and plays two single months on (single, so neither writes it again): it carries `month`, its history ends at that month, and after the two its history runs one month at a time to the city's. |
-| 2419 | 7 | `static void cleanUp(Path root)` |  |
+| 2077 | 77 | `static void theFloor(Game city, GameFiles files, long[] now) throws Exception` | 7c.7: the floor of real time. |
+| 2162 | 45 | `static Game grownCity(GameFiles files, int months)` | The playtest's city, founded and played to `months`, on `files` (a scratch folder): the founding, the first builds, the schools and the advice, as LongPlaytest plays them, with its map made so the save carries one. |
+| 2230 | 171 | **type** `static final class Walk` | What Gson would write of an object, as sets of identities: every object in it that someone could still change (a list, a map, an array that is not empty, a model object with a non-final field), each with the path it w... |
+| 2244 | 5 | `static Walk of(Object root, String name)` _(in SaveSlotCheck.Walk)_ |  |
+| 2251 | 12 | `static List<String> shared(Walk first, Walk second)` _(in SaveSlotCheck.Walk)_ | The paths, in the first walk, of every mutable object in both: "path (and where the second reached it): class". |
+| 2264 | 7 | `private static boolean isLeaf(Object o)` _(in SaveSlotCheck.Walk)_ |  |
+| 2272 | 3 | `private static boolean isModel(Class<?> c)` _(in SaveSlotCheck.Walk)_ |  |
+| 2277 | 7 | `private static boolean isMutableJdk(Class<?> c)` _(in SaveSlotCheck.Walk)_ | The JDK's collections that Gson writes and anyone can still change. |
+| 2286 | 7 | `private static boolean isImmutableJdk(Class<?> c)` _(in SaveSlotCheck.Walk)_ | List.of and its kin, and Collections' empty and singleton collections: nobody can change them. |
+| 2295 | 12 | `private static List<Field> fieldsOf(Class<?> c)` _(in SaveSlotCheck.Walk)_ | Gson's fields of a model object: declared, up the chain, not static, transient or synthetic. |
+| 2308 | 7 | `private static Object get(Field f, Object o)` _(in SaveSlotCheck.Walk)_ |  |
+| 2317 | 23 | `private boolean isImmutable(Object o)` _(in SaveSlotCheck.Walk)_ | True when nobody can change this value: the same test as the walk's, without recording anything. |
+| 2342 | 5 | `private boolean record(Object o, String path)` _(in SaveSlotCheck.Walk)_ | Records `o` under `path`; false when it was reached before (its first path stands, and it is not walked again). |
+| 2348 | 52 | `private void visit(Object o, String path)` _(in SaveSlotCheck.Walk)_ |  |
+| 2403 | 3 | `static void wholeMonth(String which, Game city, GameFiles files)` | The autosave as `city` stands now: wholeMonth(which, city, files, city.getMonth()). |
+| 2412 | 18 | `static void wholeMonth(String which, Game city, GameFiles files, int month)` | Loads the autosave and plays two single months on (single, so neither writes it again): it carries `month`, its history ends at that month, and after the two its history runs one month at a time to the city's. |
+| 2431 | 7 | `static void cleanUp(Path root)` |  |
 
