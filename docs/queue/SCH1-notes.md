@@ -1104,3 +1104,62 @@ The held village discrepancy has an identified transaction. The two month-49 roa
 CurrencyCheck passed using quantity-specific investment plans. MoneyReformCheck verified that five old gestures, orders or funding terms produced five refusals with no cash or construction changes, and that consent following the reform permitted one build and one refit. All 84 FleetOrderSweepCheck cases again passed. See `target/SCH1-R11/named` and `target/SCH1-R11/restores`.
 
 Main's revised Build screen captions meant six NewUnitCheck readings were looking at obsolete labels. After selecting the current native detail and order-bar elements, all 180 assertions passed under Monocle. The bank card showed 20 net posts including seven releases, and the mixed order showed three releases after cancellation. The bank payroll examples were +$130k/month and a saving of $80k/month. The second furnace displayed $131k/month, and the two-furnace order bar showed 75 ordinary and three diploma posts. The final fast check compiled, regenerated maps and found zero firm Stale findings. A second fixture policy pass again retained the immutable native pair. The genuine main-written all-fitted city also passed its three audited months on the final loader in a2a0b9ace. See `target/SCH1-R11-save/final-read.out`.
+
+### The fresh 80 against 0.9.351
+
+The gate box ran all 80 cities on merged commit 2c723e2ae in 32.2 minutes. The reference is MKT1's published 0.9.351 ensemble at ef5b0d97e, captured immediately before its version stamp. Its simulation and ensemble driver match the published release. SVS1 preserved the default monthly trace. Both sets use the same Earth and world files. The original MKT1 AUTO2 CSVs and their snapshot were recovered from the box. All comparisons below match seeds 0–15. These results supersede the comparison with 0.9.325. [Scored 80](../ensemble/SCH1.md)
+
+**M1 and F1 passed for all five policies.** Every run finished its prescribed horizon, every money audit was read and passed, and no city recorded a LongPlaytest finding. The score passed 22 of 25 criteria. The HIGH policy's unemployment increase relative to its AUTO2 twin was 0.19 percentage points against 1.03 on main. This informational result fell below its 0.50-point criterion. The AUTO2 inflation and deflation spells remained informational misses on both trees.
+
+| Closing month | Main people | SCH1 people | Main unemployment | SCH1 unemployment | SCH1 jobs offered | Jobs filled | People out of work |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 12 | 225.5 | 203 | 0.00% | 21.50% | 104 | 84 | 23 |
+| 24 | 342.5 | 348 | 11.69% | 0.00% | 348.5 | 194 | 0 |
+| 36 | 601.5 | 691.5 | 9.13% | 10.35% | 383.5 | 323.5 | 41 |
+| 48 | 975 | 1,046 | 25.89% | 1.85% | 593.5 | 546.5 | 12.5 |
+| 60 | 1,155 | 1,445 | 10.61% | 0.12% | 866 | 769.5 | 1 |
+| 120 | 2,156.5 | 3,739 | 17.11% | 0.03% | 2,131.5 | 2,019.5 | 0.5 |
+| 240 | 4,543.5 | 9,018.5 | 17.743% | 0.073% | 5,298 | 4,912 | 3 |
+| 325 | 4,007 | 9,627 | 10.905% | 0.020% | 5,741 | 5,543 | 1 |
+| 480 | 6,955 | 25,911.5 | 1.558% | 0.000% | 14,307 | 14,104.5 | 0 |
+
+Each cell is a median. Filled jobs and people seeking work come directly from the hiring pass. MKT1 did not record absolute jobs by grade. During months 240–325, 14 SCH1 towns grew against three on main. One SCH1 town was below 95% of its previous peak at month 325, against 13 on main.
+
+**Job requirements explain the initial change.** Older works offer ordinary jobs for tasks learned on the job. The change in eligible workers reallocates labour across employers, including construction. Different completions change available homes, arrivals and the private orders that earn enough to be financed. The earlier controlled village trace isolated that chain and found that changing the seats alone reproduced each arm's original trajectory. In this fresh comparison, the first observable difference was at month 3 in every pair. Population first diverged in month 4 in every pair. Every SCH1 town subsequently had more people and lower unemployment together before its K–12 coverage first differed from its twin. Fourteen reached that point before either treasury owed bond principal. For example, in seed 0 at month 19 SCH1 had 301 residents, 212 offered jobs, 167 filled and zero people unemployed. Main had 297 residents and 10.36% unemployment. Both had full K–12 coverage and no bond principal. The first-year employment loss and later gain are both visible in the table. The aggregate comparison identifies SCH1's effect on this 16-seed AUTO2 block. It cannot apportion the later growth precisely among its interacting changes.
+
+| January | Median ordinary posts | Diploma posts | Ordinary vacancies | Diploma vacancies |
+| --- | ---: | ---: | ---: | ---: |
+| 1940 | 9,777.5 | 3,601 | 107 | 0 |
+| 1950 | 14,656.5 | 6,211 | 274.5 | 0 |
+| 1960 | 23,885 | 10,928 | 0 | 0 |
+| 1970 | 35,107 | 19,202 | 0 | 0 |
+| 1980 | 56,842.5 | 29,964 | 0 | 0 |
+
+Across all 7,696 seed-months from January 1940 to January 1980 inclusive, three of 1,355 diploma posts were vacant in seed 0 in August 1941. The other 7,695 seed-months had zero diploma vacancies. The later demand for qualifications did not reproduce the early hiring stall. The paid works, shop refit and historical training evidence earlier in these notes establish why the job mix changes.
+
+### What the larger towns borrowed
+
+At month 960 SCH1 median treasury principal was **354,021.92k** against **70,956.68k** on main, 4.99 times as much. MKT1 is in both arms. The principal difference persists with SCH1, while the earlier 14.39-fold comparison used an older fiscal model. Unemployment at month 960 was 0.576% against 0.336% on main. Financial amounts below are thousands of local currency. Annual flows cover the twelve closed months 949–960. All towns were still in the founding currency unit in that interval.
+
+| Month 960, median of 16 towns | Main 0.9.351 | SCH1 |
+| --- | ---: | ---: |
+| Residents | 89,584 | 184,346.5 |
+| Automatic works orders placed to date | 220 | 377.5 |
+| Outstanding treasury principal, k | 70,956.68 | 354,021.92 |
+| Cash, k | 197,123.94 | 838,924.85 |
+| Last twelve months' budget revenue, k | 86,568.98 | 401,535.92 |
+| Last twelve months' nominal GDP, k | 441,964.22 | 1,401,612.83 |
+| Principal / annual revenue, computed per town | 0.827 | 0.892 |
+| Principal / annual GDP, computed per town | 18.73% | 25.18% |
+
+More residents and jobs increased demand for public works and enlarged the tax and fee base. By month 960 the SCH1 median town had placed 377.5 automatic orders against 220. The median cumulative automatic works spend was 1,962,910k, and median cumulative automatic cash borrowing was 198,350k. Other treasury issues also raised cash. These are cumulative proceeds, while principal measures what is still owed after maturities, redemptions and other issues. The median price index was 4.51 on main and 6.62 on SCH1. Both the size of the city and its price level matter when comparing nominal principal.
+
+The largest balances have identifiable funding decisions. In seed 3 at month 807 the works programme raised 565,980k and outstanding face rose 720,311k. Seed 7's month-776 works raised 469,173k, and seed 15's month-834 works raised 647,317k. Across their lives to month 960, automatic works accounted for 79%, 99% and 98% of gross treasury cash proceeds in these three high-debt towns. Land purchases were a separate reason to issue paper. Seed 12 at month 883 raised 608,943k and paid 682,640k for land, with zero works borrowing that month. This matches the existing player's purchase of a whole parcel when its cost exceeds the permitted cash share and the city can service the loan. A new issue can also accompany a fall in principal as older debt matures. Seed 13 raised 59,454k at month 948 while principal fell 147,652k. The older MKT1 CSVs contain the outstanding paper and works-order counts. They do not record cash raised per order.
+
+During months 949–960 none of the 16 SCH1 towns raised new cash on paper or increased its outstanding principal. Towns still placed a median 8.5 works orders against two on main. Median capital expenditure in those twelve months was 88,540k. Median cash interest took 3.36% of budget revenue, and the highest share was 12.66%. No SCH1 town had treasury arrears or central-bank advances at month 960. Three held less cash than their outstanding principal, against five on main. The ratio comparison above uses separate medians in each arm. The median of the sixteen within-seed changes in principal/revenue was −0.105 years of revenue.
+
+**The observed borrowing is plausible for towns of these sizes.** In fiscal 1980, U.S. municipalities of 100,000–199,999 had aggregate gross debt of $7,916m on $6,958m general revenue, or 1.14 times a year's revenue. Six SCH1 towns were in that size range at month 960. Their median was 1.007 times revenue. Historical general revenue includes transfers. The game's budget covers functions also provided by independent U.S. school districts, counties or utilities. [U.S. Census, Statistical Abstract, Table 495](https://www2.census.gov/library/publications/1982/compendia/statab/103ed/1982_83-03.pdf#page=128)
+
+The complete 16-city California subset of that population group ranged from 0.02 to 2.42 times revenue in FY1979–80. Its median was 0.48. San Bernardino owed $120.741m on $49.813m of general revenue and paid $7.733m in interest on general debt. Three SCH1 towns exceeded twice their annual revenue. The highest was seed 15, with about 261,300 residents, at 2.19 times revenue and 12.66% in cash interest. The other two high-debt towns were within the matched population group and held more cash than their outstanding paper. This is a materially heavier burden for some players, within the range observed in individual municipalities. [U.S. Census, City Government Finances in 1979–80, Table 5](https://www2.census.gov/govs/pubs/city_govt_fin/1980.pdf#page=17)
+
+The fiscal comparison and per-seed records are in `target/SCH1-R11/metrics`. The paired growth series is in `target/SCH1-R11/growth`. Review round 3 covers the ten findings against 5298597ee and the affected paths through the merged save and currency systems. The provisional marker is present. The orchestrator owns the whole-suite dry after review.
