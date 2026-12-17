@@ -1,6 +1,6 @@
 # MoneyReform.java - 209 lines · 26 methods · 4 constants · model
 
-`ham/citybuildersim/MoneyReform.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MoneyReform.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The moneys reforming themselves (CUR1): one shared date every 150 years from
 > the founding, when every money, the city's and each nation's, drops the

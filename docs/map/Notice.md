@@ -1,6 +1,6 @@
 # Notice.java - 148 lines · 22 methods · 0 constants · model
 
-`ham/citybuildersim/Notice.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Notice.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > One thing the city needs told about, and whether anybody has looked at it.
 > 

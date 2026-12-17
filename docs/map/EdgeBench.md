@@ -1,6 +1,6 @@
 # EdgeBench.java - 467 lines · 40 methods · 2 constants · interface
 
-`ham/citybuildersim/ui/EdgeBench.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/EdgeBench.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The drawn edges read in the real window, for DrawnEdgeCheck (UXE1): every chart on show, its words as its last frame drew them
 > against its plot, and the toasts against the bottom console.
@@ -10,7 +10,7 @@
 
 **Uses:** [FrameBench](FrameBench.md) (33), [BottomConsole](BottomConsole.md) (19), [TimeChart](TimeChart.md) (14), [PagePictures](PagePictures.md) (6), [ChartBench](ChartBench.md) (5), [ChartModel](ChartModel.md) (4), [UserInterface](UserInterface.md) (4), [YearBook](YearBook.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [GamePrefs](GamePrefs.md) (2), [CityNeeds](CityNeeds.md) (2), [BuildTiles](BuildTiles.md) (2), [BuildAdvice](BuildAdvice.md) (2), [DecisionLog](DecisionLog.md) (1), [Palette](Palette.md) (1), [Notice](Notice.md) (1), [Game](Game.md) (1), [SummaryScreen](SummaryScreen.md) (1), [Frame](Frame.md) (1)
 
-**Used by (3):** [BorrowScreenCheck](BorrowScreenCheck.md), [DrawnEdgeCheck](DrawnEdgeCheck.md), [MapBench](MapBench.md)
+**Used by (4):** [BorrowScreenCheck](BorrowScreenCheck.md), [DrawnEdgeCheck](DrawnEdgeCheck.md), [MapBench](MapBench.md), [PanelPagesCheck](PanelPagesCheck.md)
 
 ## Sections
 

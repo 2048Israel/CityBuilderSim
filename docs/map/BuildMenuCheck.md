@@ -1,6 +1,6 @@
 # BuildMenuCheck.java - 430 lines · 4 methods · 2 constants · harnesses
 
-`ham/citybuildersim/BuildMenuCheck.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BuildMenuCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > Verifies that every building in the game can describe itself. Not part of the
 > game.

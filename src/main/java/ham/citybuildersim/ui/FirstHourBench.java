@@ -1675,6 +1675,20 @@ public final class FirstHourBench {
         });
     }
 
+    /**
+     * The window's least as LeastWindow keeps it on a screen of this visual size {wide, high} (logical px), smaller than the least:
+     * LeastWindow.least of that room at the stage's own scale and frame (WIN1: the bench's own screen holds the least, so without this
+     * no window here is shorter than 720). It holds until the window's room changes, which a resize does not.
+     */
+    public void onScreen(double wide, double high) throws Exception {
+        act(() -> {
+            LeastWindow.Room r = LeastWindow.roomOf(stage);
+            double[] l = LeastWindow.least(new LeastWindow.Room(new javafx.geometry.Rectangle2D(0, 0, wide, high), r.scaleX(), r.scaleY(), r.frameW(), r.frameH()));
+            stage.setMinWidth(l[0]);
+            stage.setMinHeight(l[1]);
+        });
+    }
+
     /** The frame round the scene, as LeastWindow reads it (none on a bench's undecorated stage). */
     private double[] frame() {
         return LeastWindow.frameOf(stage);

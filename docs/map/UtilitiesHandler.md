@@ -1,6 +1,6 @@
 # UtilitiesHandler.java - 1,780 lines · 172 methods · 11 constants · model
 
-`ham/citybuildersim/UtilitiesHandler.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/UtilitiesHandler.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > (no class header - the file explains itself in its section banners)
 

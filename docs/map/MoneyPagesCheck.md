@@ -1,6 +1,6 @@
 # MoneyPagesCheck.java - 3,143 lines · 116 methods · 18 constants · harnesses
 
-`ham/citybuildersim/MoneyPagesCheck.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MoneyPagesCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The Bank, the central bank and Trade hold in the panel: every page fits, every dial says the value the model holds and no other,
 > and what is in danger is coloured by the model's own lines (ui/BankPanel, ui/CentralDials, ui/Danger, ui/TradePanel).
@@ -263,7 +263,7 @@
 | line | len | member | says |
 |---:|---:|---|---|
 | 1445 | 26 | `static void books() throws Exception` | Profit, Balance sheet and Capital & owners are one page, Its books, with a switch Picture \| Statement (UX22; mockups 11, 16 and 18): in the panel and laid wide, each old name lands on its part, each jump chip does, th... |
-| 1473 | 25 | `static void jumpSizes() throws Exception` | A chip must still put the same card under the top inset when the city is scaled. |
+| 1473 | 25 | `static void jumpSizes() throws Exception` | A chip must still put the same card under the top inset at the least window and a wide one, the city scaled as it is drawn (below 1280 px wide; WIN1 grew the least to 1280 x 720, so neither is now). |
 | 1499 | 6 | `static void landing(boolean bank, String part, double scale, String at) throws Exception` |  |
 | 1507 | 19 | `static void booksLand(String form) throws Exception` | Each old name lands on Its books at its part, from the Overview's doors and from a name opened by the screen's own door; each jump chip does too. |
 | 1528 | 64 | `static void picture(Bank bank, boolean wide, String form) throws Exception` | The Picture: the waterfall, the sheet as the model's Sankey, the year ago, both capital ratios, its owners and its record. |

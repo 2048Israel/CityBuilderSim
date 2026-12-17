@@ -218,8 +218,8 @@ public final class ConsoleBench {
     }
 
     private static void layout(FrameBench bench, Checks checks) throws Exception {
-        for (int width : List.of(1920, 1536, 1024)) {
-            bench.size(width, width == 1920 ? 1080 : width == 1536 ? 864 : 768);
+        for (int width : List.of(1920, 1536, 1280)) { // 1280 x 720 the least window (WIN1; 1024 x 768 before)
+            bench.size(width, width == 1920 ? 1080 : width == 1536 ? 864 : 720);
             bench.open("ground", null, null);
             for (boolean panel : List.of(false, true)) {
                 if (panel) bench.read(() -> { bench.ui().buildScreen.openCategory("Overview"); return null; });
@@ -440,8 +440,8 @@ public final class ConsoleBench {
         checkFigures(game, bench, checks);
         fresh(bench, checks, "the two wings at month " + game.getMonth());
         click(bench, () -> console(bench).wings.getChildren().get(1));
-        // As short as the window is let be, here and below (480 until TOUR2 gave the window a least).
-        bench.size(1024, LeastWindow.HIGH);
+        // As small as the window is let be, here and below (480 tall until TOUR2 gave the window a least; 1024 wide until WIN1 grew it to 1280 x 720).
+        bench.size(LeastWindow.WIDE, LeastWindow.HIGH);
         settle(bench);
         double run = bench.read(() -> Frame.run(console(bench).scroll));
         checks.that("the debt card fixture has a real scroll run (" + run + " px)", run > 10);
@@ -606,7 +606,7 @@ public final class ConsoleBench {
     /** A card arrives at its heading; the two sibling logs keep a reader across their real redraw. */
     private static void places(Game game, FrameBench bench, Checks checks) throws Exception {
         checks.out.println("--- console arrival and capped construction logs hold their words ---");
-        bench.size(1024, LeastWindow.HIGH);
+        bench.size(LeastWindow.WIDE, LeastWindow.HIGH);
         bench.read(() -> { console(bench).open("quick"); return null; });
         settle(bench);
         checks.that("Quick build fits before another card opens", bench.read(() -> Frame.run(console(bench).scroll) <= .5));
@@ -724,7 +724,7 @@ public final class ConsoleBench {
         checks.that("opening debt really routes the panel to the ground and changes the console's room", bench.read(() ->
                 "ground".equals(bench.ui().frame.modeName()) && console(bench).shell.getWidth() > panelRoom + .5));
         debtArrival(bench, checks, "the panel-to-ground repacking arrival");
-        bench.size(1024, LeastWindow.HIGH);
+        bench.size(LeastWindow.WIDE, LeastWindow.HIGH);
         settle(bench);
         pendingArrivalInput(bench, checks, false);
         pendingArrivalInput(bench, checks, true);

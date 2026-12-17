@@ -1,6 +1,6 @@
-# FirstHourBench.java - 2,066 lines · 268 methods · 3 constants · interface
+# FirstHourBench.java - 2,080 lines · 269 methods · 3 constants · interface
 
-`ham/citybuildersim/ui/FirstHourBench.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/FirstHourBench.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The real window for FirstHourCheck (TOUR1): made as a player's launch makes it, or as every bench makes it, on a
 > scratch city; the main menu's New city, the founding page's spot, name and card, and the opening policies' buttons
@@ -15,7 +15,7 @@
 > the advice box's readings to this class. A text in a scroller is measured as far as the scroller shows it: a page
 > that scrolls by design (the founding page in a short window) is not faulted for the part it scrolls away.
 
-**Uses:** [Tour](Tour.md) (31), [FollowBench](FollowBench.md) (20), [UserInterface](UserInterface.md) (16), [FirstHour](FirstHour.md) (14), [BottomConsole](BottomConsole.md) (9), [Alerts](Alerts.md) (9), [Game](Game.md) (7), [AlertRow](AlertRow.md) (7), [FoundingScreen](FoundingScreen.md) (6), [MapView](MapView.md) (6), [LeastWindow](LeastWindow.md) (6), [OpeningPolicies](OpeningPolicies.md) (5), [PolicyScreen](PolicyScreen.md) (5), [LandMap](LandMap.md) (5), [PagePictures](PagePictures.md) (4), [Palette](Palette.md) (3), [GamePrefs](GamePrefs.md) (3), [HeadlineTile](HeadlineTile.md) (3), [BuildScreen](BuildScreen.md) (2), [MenuGlobe](MenuGlobe.md) (2), [EarthSite](EarthSite.md) (2), [FrameBench](FrameBench.md) (2), [HeadlineRow](HeadlineRow.md) (2), [BuildAdvice](BuildAdvice.md) (1), [LaunchNoteScreen](LaunchNoteScreen.md) (1), [Frame](Frame.md) (1), [TaxPolicy](TaxPolicy.md) (1), [Founding](Founding.md) (1), [Sector](Sector.md) (1), [LandMarket](LandMarket.md) (1)... and 6 more
+**Uses:** [Tour](Tour.md) (31), [FollowBench](FollowBench.md) (20), [UserInterface](UserInterface.md) (16), [FirstHour](FirstHour.md) (14), [LeastWindow](LeastWindow.md) (10), [BottomConsole](BottomConsole.md) (9), [Alerts](Alerts.md) (9), [Game](Game.md) (7), [AlertRow](AlertRow.md) (7), [FoundingScreen](FoundingScreen.md) (6), [MapView](MapView.md) (6), [OpeningPolicies](OpeningPolicies.md) (5), [PolicyScreen](PolicyScreen.md) (5), [LandMap](LandMap.md) (5), [PagePictures](PagePictures.md) (4), [Palette](Palette.md) (3), [GamePrefs](GamePrefs.md) (3), [HeadlineTile](HeadlineTile.md) (3), [BuildScreen](BuildScreen.md) (2), [MenuGlobe](MenuGlobe.md) (2), [EarthSite](EarthSite.md) (2), [FrameBench](FrameBench.md) (2), [HeadlineRow](HeadlineRow.md) (2), [BuildAdvice](BuildAdvice.md) (1), [LaunchNoteScreen](LaunchNoteScreen.md) (1), [Frame](Frame.md) (1), [TaxPolicy](TaxPolicy.md) (1), [Founding](Founding.md) (1), [Sector](Sector.md) (1), [LandMarket](LandMarket.md) (1)... and 6 more
 
 **Used by (3):** [AlertsCheck](AlertsCheck.md), [BuildAdviceCheck](BuildAdviceCheck.md), [FirstHourCheck](FirstHourCheck.md)
 
@@ -33,9 +33,9 @@
 | 950 | · the input fence's table (REV-TOUR2 delta 3) |
 | 1001 | · what the fence's two rules are shown on (REV-TOUR2 delta 5) |
 | 1253 | · the pointer, as the scene routes it (REV-TOUR2 delta 5) |
-| 1807 | · the first hour's plain labels, found by their ids (TOUR1, section 7) |
-| 1892 | · what is wrong with the page |
-| 1980 | · the machinery |
+| 1821 | · the first hour's plain labels, found by their ids (TOUR1, section 7) |
+| 1906 | · what is wrong with the page |
+| 1994 | · the machinery |
 
 ## Constants
 
@@ -64,7 +64,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 52 | 2015 | **type** `public final class FirstHourBench` | The real window for FirstHourCheck (TOUR1): made as a player's launch makes it, or as every bench makes it, on a scratch city; the main menu's New city, the founding page's spot, name and card, and the opening policie... |
+| 52 | 2029 | **type** `public final class FirstHourBench` | The real window for FirstHourCheck (TOUR1): made as a player's launch makes it, or as every bench makes it, on a scratch city; the main menu's New city, the founding page's spot, name and card, and the opening policie... |
 | 64 | 18 | `public FirstHourBench(Game g, boolean launched, double width, double height) throws Exception` | The window at this size: launched, as JavaFX makes a player's; otherwise as every bench makes its own. |
 | 84 | 3 | `public static String startJavaFx()` | Why JavaFX cannot start here, or null when it is up. |
 | 89 | 14 | `public void close() throws Exception` | The window put away, its timers stopped and its screens let go (OpeningBench.close's reasons). |
@@ -287,7 +287,7 @@
 | 1234 | 7 | `public void keyRepeatsThenUp(KeyCode code, int repeats) throws Exception` | The key still down sending its repeats, as a keyboard does while it is held (each in its own pass), then let go. |
 | 1247 | 5 | `public String clickAt(double x, double y, int count) throws Exception` | A click at this point of the scene, as a pointer makes one: its press, release and click, all three with this click count (2: a double-click's second), as the scene routes them (gesture()). |
 
-### the pointer, as the scene routes it (REV-TOUR2 delta 5) (lines 1253-1806)
+### the pointer, as the scene routes it (REV-TOUR2 delta 5) (lines 1253-1820)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -336,71 +336,72 @@
 | 1664 | 1 | `public int layerCount() throws Exception` | How many layers the window stacks (the window's own, the menu's, a dialog, the tour's). |
 | 1667 | 1 | `public void rail(String key) throws Exception` | A rail page opened as its button opens it. |
 | 1670 | 7 | `public void resize(double width, double height) throws Exception` | The window made another size, and drawn at it: the scene, what the player sees, this size, the stage as much larger as its frame. |
-| 1679 | 3 | `private double[] frame()` | The frame round the scene, as LeastWindow reads it (none on a bench's undecorated stage). |
-| 1684 | 6 | `public double[] leastRoom() throws Exception` | The room LeastWindow reads for this window: the visual bounds of the screen it is on {wide, high}, then its frame {wide, high} (logical px). |
-| 1703 | 70 | `public static double[][] leastFollows(double[][] visuals, double[] frame) throws Exception` | LeastWindow on a stage of its own, over rooms given here with this frame round the scene, the stage moved and rescaled as a window moved between screens is (REV-TOUR2 delta 11, 12). |
-| 1775 | 15 | `private static void leastStep(Stage s, List<double[]> rows, int[] sets, int[] reads, Callable<Void> step) throws Exception` | One of leastFollows' steps: the step, its row, then the scene once a pulse has resized it to the stage (three seconds at most). |
-| 1792 | 4 | `public void tourPicture(File folder, String name) throws Exception` | The window as it stands, as a PNG named for the card, into this folder (the notes' pictures). |
-| 1798 | 8 | `public static String buildings(Game g)` | A buildings summary of the city for the harness's "untouched" comparison: every template's name and how many stand. |
+| 1683 | 8 | `public void onScreen(double wide, double high) throws Exception` | The window's least as LeastWindow keeps it on a screen of this visual size {wide, high} (logical px), smaller than the least: LeastWindow.least of that room at the stage's own scale and frame (WIN1: the bench's own sc... |
+| 1693 | 3 | `private double[] frame()` | The frame round the scene, as LeastWindow reads it (none on a bench's undecorated stage). |
+| 1698 | 6 | `public double[] leastRoom() throws Exception` | The room LeastWindow reads for this window: the visual bounds of the screen it is on {wide, high}, then its frame {wide, high} (logical px). |
+| 1717 | 70 | `public static double[][] leastFollows(double[][] visuals, double[] frame) throws Exception` | LeastWindow on a stage of its own, over rooms given here with this frame round the scene, the stage moved and rescaled as a window moved between screens is (REV-TOUR2 delta 11, 12). |
+| 1789 | 15 | `private static void leastStep(Stage s, List<double[]> rows, int[] sets, int[] reads, Callable<Void> step) throws Exception` | One of leastFollows' steps: the step, its row, then the scene once a pulse has resized it to the stage (three seconds at most). |
+| 1806 | 4 | `public void tourPicture(File folder, String name) throws Exception` | The window as it stands, as a PNG named for the card, into this folder (the notes' pictures). |
+| 1812 | 8 | `public static String buildings(Game g)` | A buildings summary of the city for the harness's "untouched" comparison: every template's name and how many stand. |
 
-### the first hour's plain labels, found by their ids (TOUR1, section 7) (lines 1807-1891)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1810 | 11 | `public List<String> windowWords() throws Exception` | Every word on show in the window's own layer (the tour's is another): the strip, the rail, the page, the console and the alert row, one to a label or run of text. |
-| 1823 | 1 | `public List<String> headerFaults() throws Exception` | What is wrong with the strip across the top of the window (faults()' rules on the header): words past the window, cut short, over other words. |
-| 1826 | 7 | `public double[] stripRoom() throws Exception` | The strip's tiles: the width they need whole, their figures never cut (HeadlineRow's least width), and the width the row has: {needed, room}. |
-| 1835 | 1 | `public List<String> chipNames() throws Exception` | The alert chip's names as the row draws them (AlertRow.names()). |
-| 1838 | 1 | `public static String firstRateFigure(boolean based, int months, boolean narrow)` | The INFLATION tile's figure before the first rate, as the screen builds it (UserInterface.firstRateFigure). |
-| 1839 | 1 | `public static String firstRate()` |  |
-| 1840 | 1 | `public static String firstRateNarrow()` |  |
-| 1843 | 1 | `public String gdpLine() throws Exception` | The line the strip's GDP tile draws beside its figure, "" where the row left it out (HeadlineRow: a line without the room). |
-| 1846 | 12 | `String tileLine(String label) throws Exception` | A strip tile's line: its visible labels are its label, its figure and its line, in that order; "" where it draws none. |
-| 1860 | 1 | `public static String treasuryState(Game g)` | The word the strip's treasury block shows beside the cash for this city's open alerts (HeadlineTile.stateOf): "" where none is about it. |
-| 1863 | 1 | `public static String noneFree()` | The OUT OF WORK tile's line, in its narrow form and its normal one (the wide form where no one is free is CityNeeds.NO_WORKERS_FREE). |
-| 1864 | 1 | `public static String joblessNormal()` |  |
-| 1867 | 1 | `public static String growthAt24()` | The GDP tile's line in the second year, wide and narrow. |
-| 1868 | 1 | `public static String growthAt24Narrow()` |  |
-| 1871 | 1 | `public static String bookWords(Game g)` | The console's debt link for this city, and the words it is made of; the console's rollover tail, and the OWED figure's note as the console's own reading builds it. |
-| 1872 | 1 | `public static String debts()` |  |
-| 1873 | 1 | `public static String noDebts()` |  |
-| 1874 | 1 | `public static String rollsWords(Game g)` |  |
-| 1875 | 1 | `public static String owedNote()` |  |
-| 1876 | 1 | `public static String owedNote(Game g)` |  |
-| 1879 | 1 | `public static String outOfWorkNote(double jobless, double unemployed, long unfilled)` | The People page's note for the OUT OF WORK figure, as the page builds it (PeopleScreen.outOfWorkNote). |
-| 1882 | 1 | `public static List<String> rolloverChips()` | The rollover chips' words on the Finances page (FinancesScreen.ROLLOVER_CHIPS). |
-| 1885 | 1 | `public static String shortName(Alerts.Kind kind)` | What the alert chip calls an amber of this kind (AlertRow.shortName), and the four short names TOUR1 gave. |
-| 1886 | 1 | `public static List<String> policyTabs()` |  |
-| 1887 | 1 | `public static String bankTrust()` |  |
-| 1888 | 1 | `public static String bankCapital()` |  |
-| 1889 | 1 | `public static String firmsBust()` |  |
-| 1890 | 1 | `public static String dollarDebt()` |  |
-
-### what is wrong with the page (lines 1892-1979)
+### the first hour's plain labels, found by their ids (TOUR1, section 7) (lines 1821-1905)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1899 | 3 | `public List<String> faults() throws Exception` | What is wrong with the page in the window it has: words past the window's side or foot, words cut short, words over words (OpeningBench.faults' rules for the whole page on show). |
-| 1904 | 35 | `private List<String> faultsOn(Node root)` | faults()' rules for whatever is under this node, on the screen's thread. |
-| 1945 | 21 | `public List<String> over(String words) throws Exception` | What the button with these words stands over: every other button whose face it overlaps, and every word outside it that it covers, and whether it is inside the window. |
-| 1968 | 4 | `public void picture(File file) throws Exception` | The window as it stands, as a PNG (the notes' pictures). |
-| 1974 | 5 | `public boolean fxFree(long ms) throws Exception` | Whether the screen's thread is free: a task put on it now runs within so many milliseconds. |
+| 1824 | 11 | `public List<String> windowWords() throws Exception` | Every word on show in the window's own layer (the tour's is another): the strip, the rail, the page, the console and the alert row, one to a label or run of text. |
+| 1837 | 1 | `public List<String> headerFaults() throws Exception` | What is wrong with the strip across the top of the window (faults()' rules on the header): words past the window, cut short, over other words. |
+| 1840 | 7 | `public double[] stripRoom() throws Exception` | The strip's tiles: the width they need whole, their figures never cut (HeadlineRow's least width), and the width the row has: {needed, room}. |
+| 1849 | 1 | `public List<String> chipNames() throws Exception` | The alert chip's names as the row draws them (AlertRow.names()). |
+| 1852 | 1 | `public static String firstRateFigure(boolean based, int months, boolean narrow)` | The INFLATION tile's figure before the first rate, as the screen builds it (UserInterface.firstRateFigure). |
+| 1853 | 1 | `public static String firstRate()` |  |
+| 1854 | 1 | `public static String firstRateNarrow()` |  |
+| 1857 | 1 | `public String gdpLine() throws Exception` | The line the strip's GDP tile draws beside its figure, "" where the row left it out (HeadlineRow: a line without the room). |
+| 1860 | 12 | `String tileLine(String label) throws Exception` | A strip tile's line: its visible labels are its label, its figure and its line, in that order; "" where it draws none. |
+| 1874 | 1 | `public static String treasuryState(Game g)` | The word the strip's treasury block shows beside the cash for this city's open alerts (HeadlineTile.stateOf): "" where none is about it. |
+| 1877 | 1 | `public static String noneFree()` | The OUT OF WORK tile's line, in its narrow form and its normal one (the wide form where no one is free is CityNeeds.NO_WORKERS_FREE). |
+| 1878 | 1 | `public static String joblessNormal()` |  |
+| 1881 | 1 | `public static String growthAt24()` | The GDP tile's line in the second year, wide and narrow. |
+| 1882 | 1 | `public static String growthAt24Narrow()` |  |
+| 1885 | 1 | `public static String bookWords(Game g)` | The console's debt link for this city, and the words it is made of; the console's rollover tail, and the OWED figure's note as the console's own reading builds it. |
+| 1886 | 1 | `public static String debts()` |  |
+| 1887 | 1 | `public static String noDebts()` |  |
+| 1888 | 1 | `public static String rollsWords(Game g)` |  |
+| 1889 | 1 | `public static String owedNote()` |  |
+| 1890 | 1 | `public static String owedNote(Game g)` |  |
+| 1893 | 1 | `public static String outOfWorkNote(double jobless, double unemployed, long unfilled)` | The People page's note for the OUT OF WORK figure, as the page builds it (PeopleScreen.outOfWorkNote). |
+| 1896 | 1 | `public static List<String> rolloverChips()` | The rollover chips' words on the Finances page (FinancesScreen.ROLLOVER_CHIPS). |
+| 1899 | 1 | `public static String shortName(Alerts.Kind kind)` | What the alert chip calls an amber of this kind (AlertRow.shortName), and the four short names TOUR1 gave. |
+| 1900 | 1 | `public static List<String> policyTabs()` |  |
+| 1901 | 1 | `public static String bankTrust()` |  |
+| 1902 | 1 | `public static String bankCapital()` |  |
+| 1903 | 1 | `public static String firmsBust()` |  |
+| 1904 | 1 | `public static String dollarDebt()` |  |
 
-### the machinery (lines 1980-2066)
+### what is wrong with the page (lines 1906-1993)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1983 | 3 | `private Node page()` | The page on show: the title layer's content while it is over the window, else the middle column. |
-| 1987 | 7 | `private Button find(String words)` |  |
-| 1996 | 6 | `private static String buttonWords(Button b)` | A button's words: its own, or the first label of its graphic (the main menu's buttons). |
-| 2004 | 13 | `private static Bounds shown(Node n)` | A node's box in the scene as far as the scrollers it stands in show it; null where they show none of it. |
-| 2018 | 4 | `private static boolean isIn(Node n, Node in)` |  |
-| 2023 | 4 | `private static boolean visible(Node n)` |  |
-| 2028 | 4 | `private static boolean inTextBox(Node n)` |  |
-| 2033 | 1 | **type** `private interface Act` |  |
-| 2033 | 1 | `void run() throws Exception` _(in FirstHourBench.Act)_ |  |
-| 2035 | 5 | `private void act(Act a) throws Exception` |  |
-| 2042 | 4 | `private void actNow(Act a) throws Exception` | As act(), with no wait for what comes later: the input fence's table, whose pairs wait on what a change brings (FirstHourCheck.pair). |
-| 2047 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
-| 2053 | 13 | `private void settle() throws Exception` | Pulses and their layout, as the other benches settle. |
+| 1913 | 3 | `public List<String> faults() throws Exception` | What is wrong with the page in the window it has: words past the window's side or foot, words cut short, words over words (OpeningBench.faults' rules for the whole page on show). |
+| 1918 | 35 | `private List<String> faultsOn(Node root)` | faults()' rules for whatever is under this node, on the screen's thread. |
+| 1959 | 21 | `public List<String> over(String words) throws Exception` | What the button with these words stands over: every other button whose face it overlaps, and every word outside it that it covers, and whether it is inside the window. |
+| 1982 | 4 | `public void picture(File file) throws Exception` | The window as it stands, as a PNG (the notes' pictures). |
+| 1988 | 5 | `public boolean fxFree(long ms) throws Exception` | Whether the screen's thread is free: a task put on it now runs within so many milliseconds. |
+
+### the machinery (lines 1994-2080)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1997 | 3 | `private Node page()` | The page on show: the title layer's content while it is over the window, else the middle column. |
+| 2001 | 7 | `private Button find(String words)` |  |
+| 2010 | 6 | `private static String buttonWords(Button b)` | A button's words: its own, or the first label of its graphic (the main menu's buttons). |
+| 2018 | 13 | `private static Bounds shown(Node n)` | A node's box in the scene as far as the scrollers it stands in show it; null where they show none of it. |
+| 2032 | 4 | `private static boolean isIn(Node n, Node in)` |  |
+| 2037 | 4 | `private static boolean visible(Node n)` |  |
+| 2042 | 4 | `private static boolean inTextBox(Node n)` |  |
+| 2047 | 1 | **type** `private interface Act` |  |
+| 2047 | 1 | `void run() throws Exception` _(in FirstHourBench.Act)_ |  |
+| 2049 | 5 | `private void act(Act a) throws Exception` |  |
+| 2056 | 4 | `private void actNow(Act a) throws Exception` | As act(), with no wait for what comes later: the input fence's table, whose pairs wait on what a change brings (FirstHourCheck.pair). |
+| 2061 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
+| 2067 | 13 | `private void settle() throws Exception` | Pulses and their layout, as the other benches settle. |
 
