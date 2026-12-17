@@ -54,7 +54,7 @@ final class SectorPanel {
         s.body = body;
         // The tabs first, as on The economy (UX20's EconomyPage.panel()) and the chain.
         VBox head = Kept.scope("head", () -> PanelPieces.head(Kept.scope("strip", s::topStrip),
-                Kept.scope("figures", () -> listFigures(books, order)), Kept.scope("tools", this::listTools)));
+                Kept.scope("figures", () -> listFigures(books, order))));
         s.ui.setPage(Kept.scope("panel", () -> PanelPieces.page(head, body)));
     }
 
@@ -87,7 +87,7 @@ final class SectorPanel {
     /** KEPT, the list's first figure and the chain's. */
     private static PanelPieces.Figure keptFigure(SectorsView.Figures l) {
         return new PanelPieces.Figure("NET INCOME", SectorScreen.m(l.kept()), l.kept() < 0 ? Palette.BAD : Palette.TEXT_HEAD,
-                "Monthly, after tax", l.compared() ? l.moved() : null, l.keptInfo(), null);
+                null, l.compared() ? l.moved() : null, "Monthly, after tax. " + l.keptInfo() + "\n\n" + SectorScreen.LIST_INFO, null);
     }
 
     /** LOSING, the list's second figure and the chain's. */
@@ -106,13 +106,6 @@ final class SectorPanel {
                 new PanelPieces.Figure("UTILISATION", l.range(), Palette.TEXT_HEAD, l.throttles(), null, SectorScreen.RUNNING_INFO
                         + (category == null ? "" : "\n\nBuild › " + category + ": the thinnest throttle"),
                         category == null ? null : () -> s.ui.buildScreen.openCategory(category))));
-    }
-
-    /** The list's (i). */
-    private HBox listTools() {
-        HBox row = Kept.row(Palette.GAP, Pieces.infoButton(SectorScreen.LIST_INFO, true));
-        row.setAlignment(Pos.CENTER_LEFT);
-        return row;
     }
 
     /* =====================================================================

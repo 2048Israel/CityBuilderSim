@@ -1087,6 +1087,18 @@ public final class MoneyBench {
     /** Whether the exchange is on buying. */
     public boolean buying() throws Exception { return FollowBench.fx(() -> frame.ui.tradeScreen.tradeBuying); }
 
+    /** The text actually installed on the shock card's (i), in the page on screen. */
+    public String tradeThresholds() throws Exception {
+        return FollowBench.fx(() -> {
+            StringBuilder text = new StringBuilder();
+            every(frame.ui.frame.sheet, n -> {
+                javafx.scene.control.Tooltip tip = Kept.tipOf(n);
+                if (tip != null && tip.getText().startsWith("Import cover")) text.append(tip.getText());
+            });
+            return text.toString();
+        });
+    }
+
     /** The exchange's own toggle pressed, to buy or to sell. */
     public void exchangeOn(boolean buy) throws Exception {
         if (!pageChip(buy ? "Buy reserves" : "Sell reserves")) throw new IllegalStateException("no toggle");
@@ -1098,7 +1110,7 @@ public final class MoneyBench {
             ham.citybuildersim.ForeignAccounts fx = g.getForeignAccounts();
             TradeScreen t = frame.ui.tradeScreen;
             return List.of(new String[] {"SOLD ABROAD", t.d(fx.getExports())}, new String[] {"BOUGHT ABROAD", t.d(fx.tradeImports())},
-                    new String[] {"THE MONTH", t.signedD(fx.balance())}, new String[] {TradeScreen.moneyHead(), Money.write(Money.fxRate(fx.getRate()))});
+                    new String[] {"BALANCE", t.signedD(fx.balance())}, new String[] {"EXCHANGE RATE", Money.write(Money.fxRate(fx.getRate()))});
         });
     }
 
@@ -1108,7 +1120,7 @@ public final class MoneyBench {
             ham.citybuildersim.ForeignAccounts fx = g.getForeignAccounts();
             TradeScreen t = frame.ui.tradeScreen;
             return List.of(new String[] {"THE VAULT", Money.usd(fx.getReservesUsd())}, new String[] {"IMPORTS", t.d(fx.monthlyImports())},
-                    new String[] {TradeScreen.moneyHead(), Money.write(Money.fxRate(fx.getRate()))}, new String[] {"CAN LEAVE", t.d(g.getCapitalFlows().getStock())});
+                    new String[] {"EXCHANGE RATE", Money.write(Money.fxRate(fx.getRate()))}, new String[] {"CAN LEAVE", t.d(g.getCapitalFlows().getStock())});
         });
     }
 

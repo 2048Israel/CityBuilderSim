@@ -4901,7 +4901,7 @@ public final class KeptBench {
 
     /** The river's chip on the Month page picked, as the pointer would (it fits the river, and the screen is shown again). */
     public void tradeRiverChip() {
-        javafx.scene.control.Button chip = find(column, javafx.scene.control.Button.class, b -> "river".equals(b.getText()));
+        javafx.scene.control.Button chip = find(column, javafx.scene.control.Button.class, b -> "Flow".equals(b.getText()));
         if (chip != null) chip.fire();
     }
 

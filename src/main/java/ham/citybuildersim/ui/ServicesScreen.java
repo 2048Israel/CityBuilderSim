@@ -1233,19 +1233,16 @@ final class ServicesScreen {
         return sum;
     }
 
-    /** At the right of the care's heading: which of the city's healthcare buildings' staff it fills worst (Build's note, on what stands). */
-    Node careScarceNote() {
-        return hint(careScarceWords());
-    }
+    private static final String FOUNDING_CARE = "Founding care only · Doctor, nursery, almshouse and churchyard";
 
-    /** ...its words. */
+    /** The care heading names the staff in shortest supply in the city's healthcare buildings. */
     String careScarceWords() {
         BuildingManager bm = ui.game.getBuildingManager();
         List<BuildingsTemplate> standing = new ArrayList<>();
         for (BuildingsTemplate t : bm.getTemplatesByCategory(java.util.EnumSet.of(BuildingType.HEALTHCARE))) {
             if (bm.getQuantity(t.getId()) > 0) standing.add(t);
         }
-        if (standing.isEmpty()) return "Founding care only · Doctor, nursery, almshouse and churchyard";
+        if (standing.isEmpty()) return FOUNDING_CARE;
         return ui.buildScreen.scarceWords(standing, ui.game.getPopulationManager().getJobFillRate());
     }
 
@@ -1828,7 +1825,7 @@ final class ServicesScreen {
         }
         // UX20 P1: the bill is the gross (Healthcare.getGrossCost(), as Crime's head says it) and its note the net worded by its sign, as Education's money line.
         beside.add(new Companion("Cost", tightMoney(toDollars(-service.getGrossCost())), Palette.MONEY_OUT, netPhrase(service.getNetCost())));
-        beside.add(new Companion("Back in fees", pct(service.getCostRecovery()), tightMoney(toDollars(service.getFees()))));
+        beside.add(new Companion("Fees recovered", pct(service.getCostRecovery()), tightMoney(toDollars(service.getFees()))));
         return healthHead(Icons.HEALTH, "Off sick", String.format("%.1f%%", sick * 100), tone, "of the workforce", says, beside);
     }
 
@@ -1926,7 +1923,9 @@ final class ServicesScreen {
             cards.add(Kept.scope(care, () -> careCard(careWords(care, all), !careMet(care, all).enough())));
         }
         cards.add(Kept.scope("death", () -> { CareWords w = deathWords(all); return careCard(w, w.warns()); }));
-        return Kept.column(8, PanelPieces.groupHead(Icons.STETHOSCOPE, Palette.PEOPLE, "Care coverage", careScarceWords(), null),
+        String staffing = careScarceWords();
+        return Kept.column(8, PanelPieces.groupHead(Icons.STETHOSCOPE, Palette.PEOPLE, "Care coverage", staffing,
+                        FOUNDING_CARE.equals(staffing) ? infoButton(staffing, false) : null),
                 PanelPieces.cards(narrow(), 2, cards));
     }
 

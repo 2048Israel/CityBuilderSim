@@ -153,8 +153,8 @@ final class TradeScreen {
         return words;
     }
 
-    /** The money's cell's head, on the Overview and the vault page: "THE $", "THE kr" (pageWords()' WHY). */
-    static String moneyHead() { return "THE " + Money.ours(); }
+    /** The rate carries the city's unit. The heading describes the figure. */
+    static final String RATE_HEAD = "EXCHANGE RATE";
 
     /** ...and each one's icon: the tiles, the lorry, the flag, the vault. */
     static final String[] PAGE_ICONS = {Icons.OVERVIEW, Icons.LORRY, Icons.FLAG, Icons.VAULT};
@@ -553,21 +553,21 @@ final class TradeScreen {
                 : new Cell("BOUGHT ABROAD", NOT_COUNTED, NOT_COUNTED_NOTE, Palette.TEXT_SPENT,
                         "What we trade: every good, sold and bought").narrow("–", NOT_COUNTED));
         out.add(counted
-                ? new Cell("THE MONTH", signedD(fx.balance()), (fx.balance() >= 0 ? "surplus" : "deficit")
+                ? new Cell("BALANCE", signedD(fx.balance()), (fx.balance() >= 0 ? "surplus" : "deficit")
                         + " · current " + signedD(fx.currentAccount()) + ", financial " + signedD(fx.financialAccount()),
                         Palette.TEXT_HEAD, "The month: every dollar that crossed the edge").narrow(signedD(fx.balance()), fx.balance() >= 0 ? "surplus" : "deficit")
-                : new Cell("THE MONTH", NOT_COUNTED, NOT_COUNTED_NOTE, Palette.TEXT_SPENT,
+                : new Cell("BALANCE", NOT_COUNTED, NOT_COUNTED_NOTE, Palette.TEXT_SPENT,
                         "The month: every dollar that crossed the edge").narrow("–", NOT_COUNTED));
         out.add(dollarCell());
         return out;
     }
 
-    /** THE $ (UX22; THE CURRENCY until then): the rate, and how far it is from parity in the parity rule's colour (D8). */
+    /** The rate in the parity rule's colour. The gauge below gives the deviation. */
     private Cell dollarCell() {
         ForeignAccounts fx = ui.game.getForeignAccounts();
-        return new Cell(moneyHead(), perUsd(mr().shownLocalPerUsd(fx.getRate())), parityWords(fx),
+        return new Cell(RATE_HEAD, perUsd(mr().shownLocalPerUsd(fx.getRate())), fx.getRegime().words,
                 fx.isPinned() ? Palette.TEXT_HEAD : parityTone(ForeignAccounts.parityLevel(fx.deviationFromParity())),
-                "The " + Money.ours() + ": the rate, its chart and the forces on it").narrow(Money.write(fxRate(mr().shownLocalPerUsd(fx.getRate()))), parityWords(fx));
+                "Exchange rate · " + parityWords(fx)).narrow(Money.write(fxRate(mr().shownLocalPerUsd(fx.getRate()))), "per " + Currency.FOREIGN_SYMBOL);
     }
 
     /**
@@ -1005,40 +1005,49 @@ final class TradeScreen {
     /** THE VERDICT: the headline and its tag over the three gauges in a row, each a door to the card that takes it apart. */
     private VBox verdictCard(boolean vault) {
         Verdict v = verdict(vault);
+        Gauge cover = cover(), backing = backing(), parity = parity();
         String ink = v.tone() == null ? Palette.TEXT_HEAD : v.tone();
         Label title = wordsIn(v.head(), Palette.strong(Palette.SIZE_HEADING, ink));
         HBox.setHgrow(title, Priority.ALWAYS);
         title.setMaxWidth(Double.MAX_VALUE);
         HBox top = Kept.row(Palette.GAP, title, Kept.scope("tag", () -> chip(v.tag(), v.tone() == null ? Palette.TEXT_LABEL : v.tone())),
-                Kept.scope("info", () -> infoButton(GAUGES_INFO, true)));
+                Kept.scope("info", () -> gaugeInfo(cover, backing, parity)));
         top.setAlignment(Pos.CENTER_LEFT);
         double thin = ForeignAccounts.THIN_COVER / COVER_SCALE, comfortable = ForeignAccounts.COMFORTABLE_COVER / COVER_SCALE;
         double w = ForeignAccounts.PARITY_WATCH / PARITY_SCALE, f = ForeignAccounts.PARITY_FAR / PARITY_SCALE;
-        Gauge cover = cover(), backing = backing(), parity = parity();
         GridPane trio = equalColumns(3, Palette.GAP);
         trio.add(Kept.scope("cover", () -> gaugeColumn("IMPORT COVER", cover, new double[] {thin, comfortable, 1},
-                new String[] {Palette.BAD, Palette.WARN, Palette.GOOD},
-                String.format("Thresholds %.0f and %.0f months", ForeignAccounts.THIN_COVER, ForeignAccounts.COMFORTABLE_COVER), COVER_INFO, () -> open(VAULT, COVER))), 0, 0);
+                new String[] {Palette.BAD, Palette.WARN, Palette.GOOD}, COVER_INFO, () -> open(VAULT, COVER))), 0, 0);
         trio.add(Kept.scope("backing", () -> gaugeColumn("FOREIGN DEPOSIT COVER", backing, new double[] {CapitalFlows.PANIC_BACKING / 2, .5, 1},
-                new String[] {Palette.BAD, Palette.WARN, Palette.GOOD},
-                String.format("Run risk below %.0f%%", CapitalFlows.PANIC_BACKING * 100), BACKING_INFO, () -> open(VAULT, LEAVE))), 1, 0);
+                new String[] {Palette.BAD, Palette.WARN, Palette.GOOD}, BACKING_INFO, () -> open(VAULT, LEAVE))), 1, 0);
         trio.add(Kept.scope("parity", () -> gaugeColumn("FROM PARITY", parity, new double[] {w, f, 1},
-                new String[] {Palette.TEXT_SPENT, Palette.WARN, Palette.BAD},
-                String.format("Thresholds %.0f%% and %.0f%%", ForeignAccounts.PARITY_WATCH * 100, ForeignAccounts.PARITY_FAR * 100), PARITY_INFO, () -> open(VAULT, RATE_CARD))), 2, 0);
+                new String[] {Palette.TEXT_SPENT, Palette.WARN, Palette.BAD}, PARITY_INFO, () -> open(VAULT, RATE_CARD))), 2, 0);
         VBox c = Kept.column(10, top, trio);
         c.setMaxWidth(Double.MAX_VALUE);
         c.setStyle(BankScreen.actionStyle(v.tone() == null ? Palette.MONEY : v.tone()));
         return c;
     }
 
-    /** One gauge of the verdict: its name, its reading in its colour, its band with the city's mark on it, and its verdict word with the lines the band stands on. */
-    private VBox gaugeColumn(String name, Gauge g, double[] edges, String[] tones, String lines, String info, Runnable go) {
+    /** The bands' thresholds and the city's position, on hover and on click. */
+    private Node gaugeInfo(Gauge cover, Gauge backing, Gauge parity) {
+        String text = String.format("Import cover%s\nThresholds %.0f and %.0f months\n\n"
+                        + "Foreign deposit cover%s\nRun risk below %.0f%%\n\nFrom parity%s\nThresholds %.0f%% and %.0f%%",
+                cover.status(), ForeignAccounts.THIN_COVER, ForeignAccounts.COMFORTABLE_COVER,
+                backing.status(), CapitalFlows.PANIC_BACKING * 100,
+                parity.status(), ForeignAccounts.PARITY_WATCH * 100, ForeignAccounts.PARITY_FAR * 100);
+        Node info = infoButton(text, true);
+        Kept.tip(info, text, 300);
+        return info;
+    }
+
+    /** Each gauge keeps its reading, active warnings and the city's mark on the band. */
+    private VBox gaugeColumn(String name, Gauge g, double[] edges, String[] tones, String info, Runnable go) {
         String ink = g.muted() ? Palette.TEXT_SPENT : g.chipTone() == null || Palette.TEXT_MUTED.equals(g.chipTone()) ? Palette.TEXT_HEAD : g.chipTone();
-        Label k = wordsIn(name, Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_LABEL));
+        boolean warn = Palette.BAD.equals(ink) || Palette.WARN.equals(ink);
+        Label k = wordsIn(warn ? name + g.status() : name, Palette.words(Palette.SIZE_CAPTION, warn ? ink : Palette.TEXT_LABEL));
         Label v = wordsIn(g.reading(), BuildScreen.figureAt(Palette.SIZE_HEADING + 2, ink));
         Node bar = bandTrack(g.at(), edges, tones, null, 0, 8, g.muted());
-        Label foot = wordsIn((g.chip() == null ? "" : g.chip() + " · ") + lines, Palette.words(Palette.SIZE_CAPTION, g.chipTone() == null ? Palette.TEXT_LABEL : g.chipTone()));
-        VBox col = Kept.column(4, k, v, bar, foot);
+        VBox col = Kept.column(4, k, v, bar);
         col.setMinWidth(0);
         col.setMaxWidth(Double.MAX_VALUE);
         Kept.tip(col, info, 300);
@@ -1062,7 +1071,7 @@ final class TradeScreen {
         grid.add(Kept.scope("partners", () -> doorTile(Icons.FLAG, PARTNERS, nations + (nations == 1 ? " nation" : " nations"), Palette.TEXT_HEAD,
                 null, () -> open(PARTNERS))), 2, 0);
         grid.add(Kept.scope("vault", () -> doorTile(Icons.VAULT, "The vault", usd(mr().shownUsd(fx.getReservesUsd())),
-                buying ? coverTone(ForeignAccounts.coverLevel(fx.importCover())) : Palette.TEXT_HEAD, Money.ours() + " · " + parityWords(fx), () -> open(VAULT))), 3, 0);
+                buying ? coverTone(ForeignAccounts.coverLevel(fx.importCover())) : Palette.TEXT_HEAD, null, () -> open(VAULT))), 3, 0);
         return grid;
     }
 
@@ -1080,9 +1089,6 @@ final class TradeScreen {
         c.setMaxHeight(Double.MAX_VALUE);
         return c;
     }
-
-    /** The section's (i): the banner's reason (the spec's L8). */
-    static final String GAUGES_INFO = "Import cover, withdrawable deposits and distance from parity";
 
     /* ------------------------------ what we trade, as bars ------------------------------ */
 
@@ -1440,7 +1446,9 @@ final class TradeScreen {
      * reads them): its reading, its chip and the chip's colour (null: none),
      * where its mark sits (0 to 1), and whether the reading does not apply.
      */
-    record Gauge(String reading, String chip, String chipTone, double at, boolean muted) { }
+    record Gauge(String reading, String chip, String chipTone, double at, boolean muted) {
+        String status() { return chip == null ? "" : " · " + chip; }
+    }
 
     /** Import cover on 0 to 12 months: red under THIN_COVER "crisis pricing", amber under COMFORTABLE_COVER "thin", green "comfortable" (pure). */
     Gauge cover() {
@@ -1596,9 +1604,9 @@ final class TradeScreen {
     VBox monthHero() {
         ForeignAccounts fx = ui.game.getForeignAccounts();
         boolean narrow = ui.narrowNow();
-        FlowPane toggle = Kept.scope("toggle", () -> chipStrip(new String[] {"steps", "river"}, showRiver ? "river" : "steps",
+        FlowPane toggle = Kept.scope("toggle", () -> chipStrip(new String[] {"Steps", "Flow"}, showRiver ? "Flow" : "Steps",
                 Palette.SIZE_LABEL, pick -> {
-                    showRiver = "river".equals(pick);
+                    showRiver = "Flow".equals(pick);
                     // UX24: the river fits on open.
                     if (showRiver) riverCamera.fit();
                     showForeignMenu();
@@ -1628,7 +1636,7 @@ final class TradeScreen {
             Walk w = monthWalk();
             c.getChildren().add(Kept.scope("steps", () -> monthSteps(fx)));
             if (!w.nothing().isEmpty()) {
-                c.getChildren().add(Kept.scope("nothing", () -> muted("Zero · " + String.join(" · ", w.nothing()))));
+                c.getChildren().add(Kept.scope("nothing", () -> muted("Under " + unitD(Money.foldAt(NOTHING)) + " · " + String.join(" · ", w.nothing()))));
             }
             c.getChildren().add(Kept.scope("capital", () -> capitalLine(fx)));
         }

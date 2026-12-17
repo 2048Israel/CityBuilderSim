@@ -279,7 +279,7 @@
 | 362 | 23 | `Head head()` |  |
 | 391 | 1 | **type** `record Alarm(String kind, int level, String icon, String tone, String figure, String line, String why, Stri...` | One of the town's alarms (UX20): what it is (the kind keeps its nodes), its level (2 red, 1 amber), its icon and tone, the figure, its words, what lies behind it, and the door that mends it ("schools", "build", "death... |
 | 398 | 81 | `List<Alarm> alarms()` | The alarms the model's figures raise, the worst first: red before amber, and within a level in the order of harm - the dead unburied, an outbreak, the idle, the unhoused, the hungry, the doubled-up homes, the orphans,... |
-| 481 | 7 | `String idleWhy(long unfilled)` | What lies behind the idle (the alarm's, the mock's): who queues for the posts that ask no diploma, and the posts that stand empty and what they want. |
+| 481 | 7 | `String idleWhy(long unfilled)` | Applicants and openings at the lowest rung, plus total vacancies when the alarm leads with unemployment. |
 | 490 | 5 | `List<String> wantedBands()` | The bands above no diploma whose open posts outnumber everyone queueing for them: the posts that stand empty for want of the diploma, college or university. |
 | 497 | 5 | `String wantsWords()` | "a diploma or college": the bands wantedBands() names, as the posts want them. |
 | 504 | 5 | `static String andList(String dotted)` | "2 babies · 2 teens" as a sentence's list: "2 babies and 2 teens". |

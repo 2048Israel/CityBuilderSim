@@ -493,8 +493,8 @@ public class PanelPagesCheck {
         String healthNet = Money.toDollars(Math.abs(hc.getNetCost())) >= 1 ? netWord(hc.getNetCost()) + " " + dollars(Math.abs(hc.getNetCost())) + " a month" : "Break-even";
         check("overview: ...and under it the net by its sign (Healthcare.getNetCost(), \"" + healthNet + "\")",
                 words.indexOf("COST") >= 0 && healthNet.equals(words.get(words.indexOf("COST") + 2)), words.indexOf("COST") < 0 ? "no COST" : String.valueOf(words.get(words.indexOf("COST") + 2)));
-        check("overview: the head's BACK IN FEES is the share of the cost fees cover (Healthcare.getCostRecovery(), " + PanelBench.pct(hc.getCostRecovery()) + ") and its note the fees (Healthcare.getFees(), " + dollars(hc.getFees()) + ")",
-                PanelBench.pct(hc.getCostRecovery()).equals(after(words, "BACK IN FEES")) && words.indexOf("BACK IN FEES") >= 0 && dollars(hc.getFees()).equals(words.get(words.indexOf("BACK IN FEES") + 2)), String.valueOf(after(words, "BACK IN FEES")));
+        check("overview: the head's FEES RECOVERED is the share of the cost fees cover (Healthcare.getCostRecovery(), " + PanelBench.pct(hc.getCostRecovery()) + ") and its note the fees (Healthcare.getFees(), " + dollars(hc.getFees()) + ")",
+                PanelBench.pct(hc.getCostRecovery()).equals(after(words, "FEES RECOVERED")) && words.indexOf("FEES RECOVERED") >= 0 && dollars(hc.getFees()).equals(words.get(words.indexOf("FEES RECOVERED") + 2)), String.valueOf(after(words, "FEES RECOVERED")));
         for (CareType care : new CareType[] {CareType.GENERAL, CareType.CHILDCARE, CareType.SENIOR}) {
             boolean shortOf = !CityNeeds.least(needs(), n -> n.kind() == CityNeeds.Kind.CARE && n.care() == care).met().enough();
             String who = care == CareType.CHILDCARE ? "Childcare coverage" : care == CareType.SENIOR ? "Senior care coverage" : "General care coverage";

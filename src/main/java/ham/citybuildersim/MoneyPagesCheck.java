@@ -2713,7 +2713,7 @@ public class MoneyPagesCheck {
     /* ===== 8. Trade's figures and its doors ===== */
 
     /** Where each of the Overview's four figures leads (UX22: five stood over every page until then, THE CURRENCY and IN THE VAULT among them). */
-    static final String[][] FIVE = {{"SOLD ABROAD", MoneyBench.GOODS}, {"BOUGHT ABROAD", MoneyBench.GOODS}, {"THE MONTH", MoneyBench.MONTH}, {"THE $", MoneyBench.VAULT}};
+    static final String[][] FIVE = {{"SOLD ABROAD", MoneyBench.GOODS}, {"BOUGHT ABROAD", MoneyBench.GOODS}, {"BALANCE", MoneyBench.MONTH}, {"EXCHANGE RATE", MoneyBench.VAULT}};
 
     /** What each "Open wide" of the two tabs opens on the wide page: its page, how its line starts, and how the fold's own line starts when it is open ("" where the table is under no fold); # is the count the line starts with. */
     static final String[][] WIDE = {
@@ -2960,14 +2960,17 @@ public class MoneyPagesCheck {
             b.open(MoneyBench.VAULT);
             if (wide) b.wide();
             List<String> words = b.words();
+            String thresholds = b.tradeThresholds();
             check("on the vault page the cover's lines stand at THIN_COVER and COMFORTABLE_COVER" + form,
                     words.contains(String.format("%.0f months", ForeignAccounts.THIN_COVER)) && words.contains(String.format("%.0f months", ForeignAccounts.COMFORTABLE_COVER))
-                            && words.stream().anyMatch(w -> w.endsWith(String.format("Thresholds %.0f and %.0f months", ForeignAccounts.THIN_COVER, ForeignAccounts.COMFORTABLE_COVER))), words.toString());
+                            && thresholds.lines().anyMatch(String.format("Thresholds %.0f and %.0f months", ForeignAccounts.THIN_COVER, ForeignAccounts.COMFORTABLE_COVER)::equals), words + " " + thresholds);
+            check("the deposit cover warning uses PANIC_BACKING" + form,
+                    thresholds.lines().anyMatch(String.format("Run risk below %.0f%%", CapitalFlows.PANIC_BACKING * 100)::equals), thresholds);
             check("...with the exchange's own steps to each: " + b.tradeSigned(fx.toCover(ForeignAccounts.THIN_COVER)) + " and " + b.tradeSigned(fx.toCover(ForeignAccounts.COMFORTABLE_COVER)) + form,
                     words.contains(String.format("to %.0f months  %s", ForeignAccounts.THIN_COVER, b.tradeSigned(fx.toCover(ForeignAccounts.THIN_COVER))))
                             && words.contains(String.format("to %.0f months  %s", ForeignAccounts.COMFORTABLE_COVER, b.tradeSigned(fx.toCover(ForeignAccounts.COMFORTABLE_COVER)))), words.toString());
             check("the rate's lines stand at PARITY_WATCH and PARITY_FAR" + form,
-                    words.stream().anyMatch(w -> w.endsWith(String.format("Thresholds %.0f%% and %.0f%%", ForeignAccounts.PARITY_WATCH * 100, ForeignAccounts.PARITY_FAR * 100))), words.toString());
+                    thresholds.lines().anyMatch(String.format("Thresholds %.0f%% and %.0f%%", ForeignAccounts.PARITY_WATCH * 100, ForeignAccounts.PARITY_FAR * 100)::equals), thresholds);
             check("the vault page's four figures are the model's" + form, figuresAre(b.vaultFigures(), wide));
             check("the ten years and whose it is are on the page" + form, words.contains("THE RATE OVER TIME") && words.contains("RESERVE OWNERSHIP"), words.toString());
             check("\"how it is set: The dials\" opens the central bank's dials on the currency's row" + form,

@@ -452,7 +452,8 @@ public class BooksPanelCheck {
             for (Sector s : f.sectors()) should.add("sectors.bare." + s.key());
             shownFolds.addAll(b.idsIn("sectors.fold." + f.reason(), "sectors.bare."));
             String line = b.at("sectors.fold." + f.reason());
-            check(when + ": the fold \"" + f.reason() + "\" says its reason and its " + f.sectors().size(), line != null && line.startsWith(f.reason() + " | " + f.sectors().size()), line);
+            String shown = SectorsView.NOTHING_STOPS.equals(f.reason()) ? "ready" : f.reason();
+            check(when + ": the fold \"" + shown + "\" says its reason and its " + f.sectors().size(), line != null && line.startsWith(shown + " | " + f.sectors().size()), line);
         }
         for (SectorsView.Row r : bare) keysBare.add("sectors.bare." + r.sector().key());
         List<String> everyBare = new ArrayList<>();

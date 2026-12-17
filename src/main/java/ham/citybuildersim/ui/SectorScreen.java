@@ -1020,7 +1020,7 @@ final class SectorScreen {
     }
 
     private HBox foldLine(SectorsView.Fold f) {
-        Label reason = Kept.label(f.reason());
+        Label reason = Kept.label(SectorsView.NOTHING_STOPS.equals(f.reason()) ? "ready" : f.reason());
         reason.setMinWidth(110);
         reason.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_BODY));
         Label count = Kept.label(String.valueOf(f.sectors().size()));

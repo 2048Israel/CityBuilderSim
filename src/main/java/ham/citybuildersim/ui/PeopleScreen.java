@@ -369,9 +369,9 @@ final class PeopleScreen {
         Bridge b = bridge();
         double gap = b.living() - b.draws();
         String draw = !drawStruck() ? "Migration estimate pending"
-                : gap >= .5 ? "Population potential " + people(b.draws()) + " · Above estimate " + people(gap)
-                : gap <= -.5 ? "Population potential " + people(b.draws()) + " · Below estimate " + people(-gap)
-                : "Population potential " + people(b.draws()) + " · At estimate";
+                : gap >= .5 ? "Population potential " + people(b.draws()) + " · " + people(gap) + " above potential"
+                : gap <= -.5 ? "Population potential " + people(b.draws()) + " · " + people(-gap) + " below potential"
+                : "Population potential " + people(b.draws()) + " · At potential";
         double total = cohorts.total();
         // No model total counts the people outside the families: the adults outside, the children who live with them and the orphans are three getters, summed.
         double outside = families.getOutsideAdults() + families.getOutsideDependantsTotal() + families.getOrphansTotal();
@@ -421,7 +421,7 @@ final class PeopleScreen {
                         "Unemployment · " + people(pm.getUnemployed()) + " idle", idleWhy(unfilled), "schools"));
             } else {
                 out.add(new Alarm("idle", idle, Icons.BRIEFCASE, tone, people(unfilled), "Vacancies · Tight labour market",
-                        idleWhy(unfilled), "schools"));
+                        idleWhy(0), "schools"));
             }
         }
         double[] noDoor = unhousedByBand();
@@ -477,12 +477,12 @@ final class PeopleScreen {
         return out;
     }
 
-    /** What lies behind the idle (the alarm's, the mock's): who queues for the posts that ask no diploma, and the posts that stand empty and what they want. */
+    /** Applicants and openings at the lowest rung, plus total vacancies when the alarm leads with unemployment. */
     String idleWhy(long unfilled) {
         Rung none = null;
         for (Rung r : ladder()) if (r.band() == WageBand.NONE) none = r;
-        String queue = none == null ? "" : people(none.queue()) + " applicants for " + people(none.open()) + " unskilled jobs";
-        String empty = unfilled <= 0 ? "" : people(unfilled) + " vacancies" + (wantedBands().isEmpty() ? "" : " · Requires " + wantsWords());
+        String queue = none == null ? "" : people(none.queue()) + " applicants · " + people(none.open()) + " unskilled jobs";
+        String empty = unfilled <= 0 ? "" : people(unfilled) + " vacancies";
         return queue.isEmpty() ? empty : empty.isEmpty() ? queue : queue + " · " + empty;
     }
 
