@@ -625,12 +625,12 @@ public class UserInterface extends Application {
             // (SVS1) One copy of the game on the saved cities (see THE ONE COPY); a bench hands in its own game and never asks.
             // (SVS1 REV #20) The launcher claimed before its log opened: the window takes that result, and claims only when no launcher did.
             SaveFolderClaim.Outcome claim = SaveFolderClaim.atLaunch();
-            if (claim == null) claim = SaveFolderClaim.claim(GameFiles.defaultDirectory());
+            if (claim == null) claim = SaveFolderClaim.claim(launchFiles != null ? launchFiles.getDirectory() : GameFiles.defaultDirectory());
             if (claim == SaveFolderClaim.Outcome.IN_USE) {
                 showAlreadyRunning(primaryStage);
                 return;
             }
-            game = new Game();
+            game = launchFiles != null ? new Game(launchFiles) : new Game();
         }
         bindMoney();
 
@@ -4964,10 +4964,18 @@ public class UserInterface extends Application {
        WHY. Two copies of the game on one saved folder each autosave from their own city and the later write lost the other's
        month (DS-SAVE finding 2; SaveFolderClaim). The second copy's window is this one: it says so and has one button, and no
        city is built, so nothing of the second copy can write. stop() runs on its way out with no game and no city.
+       FirstHourCheck 12 starts this window with no game, the launcher's claim IN_USE, on launchFiles (SVS1 REV round 2 #8).
        ===================================================================== */
+
+    /** For checks (SVS1 REV round 2 #8): the scratch folder a window started with no game claims and founds on; null is the player's. */
+    GameFiles launchFiles;
+
+    /** What the second copy's window says, the whole of it but its Close button. */
+    static final String ALREADY_RUNNING = "Only one copy of the game can use your saved cities at a time. Switch to the window that is open, or close it and start the game again.";
+
     private void showAlreadyRunning(Stage window) {
         Fonts.load();
-        Label why = new Label("Only one copy of the game can use your saved cities at a time. Switch to the window that is open, or close it and start the game again.");
+        Label why = new Label(ALREADY_RUNNING);
         why.setWrapText(true);
         why.setMaxWidth(380);
         why.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_HEAD));

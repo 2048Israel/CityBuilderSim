@@ -81,6 +81,46 @@ public final class FirstHourBench {
         if (read(() -> frame()[0] + frame()[1]) > 0) resize(width, height);
     }
 
+    /** What a window started with no game showed (SVS1 REV round 2 #8): its title, every text on it, whether it made a Game, its exits. */
+    public record Started(String title, List<String> words, boolean madeGame, int exits) { }
+
+    /** What the second copy's window says (UserInterface.ALREADY_RUNNING). */
+    public static String alreadyRunningWords() {
+        return UserInterface.ALREADY_RUNNING;
+    }
+
+    /**
+     * A window started as a player's launch starts it, with no game (UserInterface()), on a scratch folder (UserInterface.launchFiles),
+     * read and put away: FirstHourCheck 12 starts it with the launcher's claim IN_USE (SVS1 REV round 2 #8). Nothing on it is pressed:
+     * the second copy's Close ends JavaFX.
+     */
+    public static Started startedWithNoGame(ham.citybuildersim.GameFiles files) throws Exception {
+        return FollowBench.fx(() -> {
+            UserInterface ui = new UserInterface();
+            ui.launchFiles = files;
+            java.util.concurrent.atomic.AtomicInteger exits = new java.util.concurrent.atomic.AtomicInteger();
+            ui.exitSeam = code -> exits.incrementAndGet();
+            Stage stage = new Stage();
+            stage.initStyle(StageStyle.UNDECORATED);
+            stage.setOpacity(0);
+            stage.setX(-5000);
+            try {
+                ui.start(stage);
+                List<String> words = new ArrayList<>();
+                if (stage.getScene() != null) textsIn(stage.getScene().getRoot(), words);
+                return new Started(stage.getTitle(), List.copyOf(words), ui.game != null, exits.get());
+            } finally {
+                stage.close();
+            }
+        });
+    }
+
+    /** Every text on a labelled node under {@code node}, in the scene's order. */
+    private static void textsIn(Node node, List<String> into) {
+        if (node instanceof Labeled labeled && labeled.getText() != null && !labeled.getText().isEmpty()) into.add(labeled.getText());
+        if (node instanceof Parent parent) for (Node child : parent.getChildrenUnmodifiable()) textsIn(child, into);
+    }
+
     /** Why JavaFX cannot start here, or null when it is up. */
     public static String startJavaFx() {
         return FollowBench.startJavaFx();

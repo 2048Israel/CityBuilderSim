@@ -26,9 +26,10 @@ import java.util.Map;
  * window offered from another's backups, had only a JVM mutex between them. One owner a folder closes the class where it
  * starts.
  *
- * The lock files sit beside saves/, not in it, so a sync client that carries the saves never carries them. The operating
- * system lets go of the locks when the process ends, however it ends, so a crash leaves nothing to clear and the next start
- * claims the folder again. A folder that cannot be locked at all (a filesystem without locks, a folder the game cannot write)
+ * Two lock files sit beside saves/, and the third in it, beside SAVE1's slot write locks (GameFiles' *.write.lock): empty
+ * files a sync client that carries the saves may carry, and no sync client writes the game's folder mid-session by default
+ * (SVS1-notes, REV round 2). The operating system lets go of the locks when the process ends, however it ends, so a crash
+ * leaves nothing to clear and the next start claims the folder again. A folder that cannot be locked at all (a filesystem without locks, a folder the game cannot write)
  * is not refused: the game runs as it always has, and its saves fail there as they would have, with their own messages.
  *
  * TWO FILES (SVS1 REV #5, 2026-12-17). One lock file the game could not open (restored read-only from a backup, copied from a
@@ -36,6 +37,12 @@ import java.util.Map;
  * claim now locks every file of LOCK_FILES it can open, in the one order: IN_USE at the first another program holds, CLAIMED
  * when it locked one or more, UNAVAILABLE only when it could open none. A copy that cannot open in-use.lock still meets the
  * other copy's lock on in-use-2.lock, and with the same order two claims never each hold the file the other wants.
+ *
+ * THE THIRD, IN SAVES/ (SVS1 REV round 2 #5, 2026-12-17). Whatever made one lock file read-only can make both, and then both
+ * copies ran UNAVAILABLE on writable saves. The last lock file is in-use.lock inside saves/ itself, the folder every save is
+ * written in (its .tmp first): UNAVAILABLE is left only when saves/ cannot take a lock file, and then no save is written
+ * there either; that lock file itself, found read-only, the claim makes writable again (it is the game's own file, in the
+ * folder the game must write). It is the last in the order, so a second copy that meets IN_USE at the first creates nothing, saves/ included.
  */
 public final class SaveFolderClaim {
 
@@ -45,8 +52,11 @@ public final class SaveFolderClaim {
     /** The lock's second file beside the first, locked as well, so a copy that cannot open one still meets the other's lock here (SVS1 REV #5). */
     public static final String FALLBACK_LOCK_FILE = "in-use-2.lock";
 
-    /** Every lock file, in the one order each copy takes them (SVS1 REV #5). */
-    public static final List<String> LOCK_FILES = List.of(LOCK_FILE, FALLBACK_LOCK_FILE);
+    /** The lock's third file, in-use.lock inside saves/, where the saves are written, so a lock is left wherever a save can be (SVS1 REV round 2 #5). */
+    public static final String SAVES_LOCK_FILE = GameFiles.SAVES_FOLDER + "/" + LOCK_FILE;
+
+    /** Every lock file, relative to the game's folder, in the one order each copy takes them: saves/'s last, so IN_USE at the first creates nothing (SVS1 REV #5). */
+    public static final List<String> LOCK_FILES = List.of(LOCK_FILE, FALLBACK_LOCK_FILE, SAVES_LOCK_FILE);
 
     /** What a claim found. */
     public enum Outcome {
@@ -83,6 +93,11 @@ public final class SaveFolderClaim {
         return atLaunch;
     }
 
+    /** For checks (SVS1 REV round 2 #8): what a window started with no game takes as the launcher's claim; null again after. */
+    static void atLaunchForChecks(Outcome outcome) {
+        atLaunch = outcome;
+    }
+
     /**
      * Claims {@code directory} (the game's folder, GameFiles.getDirectory()) for this program, for as long as it runs. A second
      * claim of a folder it already holds is CLAIMED again; a folder another program holds is IN_USE.
@@ -103,7 +118,12 @@ public final class SaveFolderClaim {
         for (String name : LOCK_FILES) {
             FileChannel channel = null;
             try {
-                channel = FileChannel.open(folder.resolve(name), StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+                Path file = folder.resolve(name);
+                Files.createDirectories(file.getParent());   // (SVS1 REV round 2 #5) saves/, for its lock: reached only past the two before it
+                // (SVS1 REV round 2 #5) The game's own lock file in saves/, found read-only (restored so, like the two beside it), is
+                // made writable again where every save is written, so UNAVAILABLE is left only when saves/ cannot take a lock file.
+                if (name.equals(SAVES_LOCK_FILE) && Files.exists(file) && !Files.isWritable(file)) file.toFile().setWritable(true);
+                channel = FileChannel.open(file, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
                 FileLock lock = channel.tryLock();
                 if (lock == null) {
                     closeQuietly(channel);

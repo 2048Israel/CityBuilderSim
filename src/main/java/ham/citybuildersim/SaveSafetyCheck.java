@@ -34,7 +34,9 @@ import java.util.concurrent.locks.ReentrantLock;
  *       (on 0.9.345 the other copy's month 6 was lost to month 5 in the slot and in its backup). SaveFolderClaim gives the folder one
  *       owner; the second program is told IN_USE and writes nothing, and a claim ends with the program that held it. The second
  *       program is the game's own start-up gate (CityBuilderSim.gate, main's first act, in a JVM of its own), and it leaves the
- *       running game's log as it was (SVS1 REV #15, #20). REV5 holds the same with in-use.lock read-only (SVS1 REV #5).
+ *       running game's log as it was (SVS1 REV #15, #20). REV5 holds the same with in-use.lock read-only (SVS1 REV #5),
+ *       REV5b with both lock files beside saves/ read-only, by the third, in saves/, and REV5c with all three read-only,
+ *       the one in saves/ made writable again (SVS1 REV round 2 #5).
  *   2b. ONE WRITER, TWO REQUESTS FOR ONE SLOT: each is written in turn and each caller is told once (REV-SAVE1-r3 P1): the writer
  *       replaced a waiting job for the same file and the replaced job's caller was never told.
  *   6.  QUIT WITH A FAILING SAVE (finding 6): the exit save that could not land is returned to the caller, which does not exit on it,
@@ -56,7 +58,7 @@ import java.util.concurrent.locks.ReentrantLock;
  * throws. Each section brings the city to the month it needs (and reads the month it is at when it asserts), so any of them runs alone;
  * whichever runs first pays for the founding in its time.
  *
- * Child: 2a (twice) and REV5 (once) start a JVM (this class with --child launch <root>) whose APPDATA, XDG_DATA_HOME and user.home
+ * Child: 2a (twice), REV5, REV5b and REV5c (once each) start a JVM (this class with --child launch <root>) whose APPDATA, XDG_DATA_HOME and user.home
  * name a scratch root; it runs the game's start-up gate, CityBuilderSim.gate (main's first act), and says what it decided, and it
  * refuses to run it at all unless the game's folder it finds is the scratch root's. It builds no Game, and never runs main itself.
  */
@@ -185,6 +187,13 @@ public class SaveSafetyCheck {
     static List<String> namesIn(Path folder) throws IOException {
         try (var all = Files.list(folder)) {
             return all.map(p -> p.getFileName().toString()).sorted().toList();
+        }
+    }
+
+    /** Every file under a folder, its subfolders' too, by its path from the folder with '/' between names, sorted (SVS1 REV round 2 #5: saves/'s lock). */
+    static List<String> treeIn(Path folder) throws IOException {
+        try (var all = Files.walk(folder)) {
+            return all.filter(Files::isRegularFile).map(p -> folder.relativize(p).toString().replace('\\', '/')).sorted().toList();
         }
     }
 
@@ -402,8 +411,8 @@ public class SaveSafetyCheck {
      * 2a (DS-SAVE finding 2; SVS1 REV #15, #20). This program claims a fresh game folder (and a second claim of it in this JVM is the
      * same claim), and the folder holds the running game's log. The second copy is the game's own start-up: a JVM that runs
      * CityBuilderSim.gate, main's first act (the claim, then the log), and says what it decided, before anything of JavaFX,
-     * finding the folder the way the game finds it. On the folder in use it says the game is already running, opens no saves folder,
-     * leaves the running game's log as it was and rotates nothing. Once the folder is let go the start-up claims it and opens its log
+     * finding the folder the way the game finds it. On the folder in use it says the game is already running, adds nothing to the
+     * folder (saves/ holds this program's third lock alone, SVS1 REV round 2 #5), leaves the running game's log as it was and rotates nothing. Once the folder is let go the start-up claims it and opens its log
      * there (the gate ends past the log, and the first copy's log check is not empty); the one that ended left nothing behind.
      */
     static void secondCopy() throws Exception {
@@ -420,18 +429,21 @@ public class SaveSafetyCheck {
             check("fixture: this program claims a fresh folder (CLAIMED)", first == SaveFolderClaim.Outcome.CLAIMED);
             check("...and a second claim of the folder it holds, in the same JVM, is CLAIMED too", again == SaveFolderClaim.Outcome.CLAIMED);
 
+            // (SVS1 REV round 2 #5) This program's claim made saves/ for its third lock file: the second copy adds nothing to it.
+            List<String> before = treeIn(folder);
             Child second = runChild("launch", root);
             childFigures("second copy", second);
-            figure("the folder holds " + namesIn(folder));
+            figure("the folder holds " + treeIn(folder));
             List<String> expected = new ArrayList<>(SaveFolderClaim.LOCK_FILES);
             expected.add(GameLog.LOG_FILE);
             Collections.sort(expected);
             check("a second copy started through the game's own start-up gate (CityBuilderSim.gate, main's first act) on the folder in use says it is already running (IN_USE)",
                     second.exit() == 0 && second.said(STARTUP_LINE + SaveFolderClaim.Outcome.IN_USE));
-            check("...and opened nothing for writing: no saves folder", !Files.exists(folder.resolve(GameFiles.SAVES_FOLDER)));
+            check("...and opened nothing for writing: saves/ holds only this program's own lock, and the folder the files it had before",
+                    Files.isDirectory(folder.resolve(GameFiles.SAVES_FOLDER)) && namesIn(folder.resolve(GameFiles.SAVES_FOLDER)).equals(List.of(SaveFolderClaim.LOCK_FILE)) && treeIn(folder).equals(before));
             check("...and left the running game's log as it was: the same lines, and no previous log rotated out of it",
                     Files.readString(log, StandardCharsets.UTF_8).equals(RUNNING_GAME_LOG) && !Files.exists(previousLog));
-            check("...and left no file in the folder but the claim's own locks and that log", namesIn(folder).equals(expected));
+            check("...and left no file in the folder but the claim's own locks and that log", treeIn(folder).equals(expected));
 
             SaveFolderClaim.releaseForChecks(folder);
             Child third = runChild("launch", root);
@@ -491,11 +503,93 @@ public class SaveSafetyCheck {
             childFigures("second copy", second);
             check("a second copy through the game's own start-up on that folder says it is already running (IN_USE)",
                     second.exit() == 0 && second.said(STARTUP_LINE + SaveFolderClaim.Outcome.IN_USE));
-            check("...and opened nothing there: no saves folder and no log",
-                    !Files.exists(folder.resolve(GameFiles.SAVES_FOLDER)) && !Files.exists(folder.resolve(GameLog.LOG_FILE)));
+            check("...and opened nothing there: no log, and saves/ holds only this program's own lock",
+                    Files.isDirectory(folder.resolve(GameFiles.SAVES_FOLDER)) && namesIn(folder.resolve(GameFiles.SAVES_FOLDER)).equals(List.of(SaveFolderClaim.LOCK_FILE)) && !Files.exists(folder.resolve(GameLog.LOG_FILE)));
         } finally {
             SaveFolderClaim.releaseForChecks(folder);
             lockFile.toFile().setWritable(true, false);
+        }
+    }
+
+    /**
+     * REV5b (REV-SVS1 round 2 #5). Whatever made in-use.lock read-only can make in-use-2.lock so too, and then both copies ran
+     * UNAVAILABLE on writable saves. Here both are read-only and saves/ takes a file: this program claims the folder by the third
+     * lock file, the one in saves/ (SaveFolderClaim.SAVES_LOCK_FILE), and a second copy through the game's own start-up is told
+     * IN_USE and adds nothing. Run as root the premise fails (root opens a read-only file), and the fixture's check says so.
+     */
+    static void rev5b() throws Exception {
+        out.println("--- REV5b. both lock files beside saves/ read-only: the one in saves/ still leaves one copy of the game on the folder ---");
+        Path root = TempDirs.create("savesafety-readonly-both");
+        Path folder = gameFolderUnder(root);
+        Path saves = folder.resolve(GameFiles.SAVES_FOLDER);
+        Files.createDirectories(saves);
+        List<Path> readOnly = List.of(folder.resolve(SaveFolderClaim.LOCK_FILE), folder.resolve(SaveFolderClaim.FALLBACK_LOCK_FILE));
+        boolean madeReadOnly = true;
+        for (Path lockFile : readOnly) {
+            Files.createFile(lockFile);
+            madeReadOnly &= lockFile.toFile().setWritable(false, false);
+        }
+        try {
+            check("fixture: in-use.lock and in-use-2.lock are read-only, and this program can open neither for writing",
+                    madeReadOnly && readOnly.stream().noneMatch(SaveSafetyCheck::opensForWriting));
+            Path probe = Files.createTempFile(saves, "probe", ".tmp");   // a save's .tmp is written so
+            Files.delete(probe);
+            check("fixture: ...and saves/ takes a file, as a save's .tmp", namesIn(saves).isEmpty());
+            SaveFolderClaim.Outcome first = SaveFolderClaim.claim(folder);
+            figure("this program's claim: " + first + "; the folder holds " + treeIn(folder));
+            check("this program claims the folder by the lock file in saves/, the two beside it read-only (CLAIMED, not UNAVAILABLE)",
+                    first == SaveFolderClaim.Outcome.CLAIMED && Files.exists(folder.resolve(SaveFolderClaim.SAVES_LOCK_FILE)));
+
+            List<String> before = treeIn(folder);
+            Child second = runChild("launch", root);
+            childFigures("second copy", second);
+            check("a second copy through the game's own start-up on that folder says it is already running (IN_USE, not UNAVAILABLE)",
+                    second.exit() == 0 && second.said(STARTUP_LINE + SaveFolderClaim.Outcome.IN_USE));
+            check("...and opened nothing there: no log, and the folder's files are those it had before",
+                    !Files.exists(folder.resolve(GameLog.LOG_FILE)) && treeIn(folder).equals(before));
+        } finally {
+            SaveFolderClaim.releaseForChecks(folder);
+            for (Path lockFile : readOnly) lockFile.toFile().setWritable(true, false);
+        }
+    }
+
+    /**
+     * REV5c (REV-SVS1 round 2 #5, the third's own premise). The restore that left both lock files beside saves/ read-only can
+     * leave saves/in-use.lock so too, saves/ still taking files: the claim makes the game's own lock file there writable again, so
+     * this program claims the folder and a second copy is told IN_USE. Run as root the premise fails, and the fixture's check says so.
+     */
+    static void rev5c() throws Exception {
+        out.println("--- REV5c. all three lock files read-only: the one in saves/ is made writable again, and one copy of the game holds the folder ---");
+        Path root = TempDirs.create("savesafety-readonly-all");
+        Path folder = gameFolderUnder(root);
+        Files.createDirectories(folder.resolve(GameFiles.SAVES_FOLDER));
+        List<Path> readOnly = List.of(folder.resolve(SaveFolderClaim.LOCK_FILE), folder.resolve(SaveFolderClaim.FALLBACK_LOCK_FILE),
+                folder.resolve(SaveFolderClaim.SAVES_LOCK_FILE));
+        boolean madeReadOnly = true;
+        for (Path lockFile : readOnly) {
+            Files.createFile(lockFile);
+            madeReadOnly &= lockFile.toFile().setWritable(false, false);
+        }
+        try {
+            check("fixture: in-use.lock, in-use-2.lock and saves/in-use.lock are read-only, and this program can open none for writing",
+                    madeReadOnly && readOnly.stream().noneMatch(SaveSafetyCheck::opensForWriting));
+            SaveFolderClaim.Outcome first = SaveFolderClaim.claim(folder);
+            figure("this program's claim: " + first + "; the folder holds " + treeIn(folder));
+            check("this program claims the folder by saves/in-use.lock, made writable again (CLAIMED, not UNAVAILABLE)",
+                    first == SaveFolderClaim.Outcome.CLAIMED);
+            check("...and the two lock files beside saves/ are left read-only, as found",
+                    readOnly.subList(0, 2).stream().noneMatch(SaveSafetyCheck::opensForWriting));
+
+            List<String> before = treeIn(folder);
+            Child second = runChild("launch", root);
+            childFigures("second copy", second);
+            check("a second copy through the game's own start-up on that folder says it is already running (IN_USE, not UNAVAILABLE)",
+                    second.exit() == 0 && second.said(STARTUP_LINE + SaveFolderClaim.Outcome.IN_USE));
+            check("...and opened nothing there: no log, and the folder's files are those it had before",
+                    !Files.exists(folder.resolve(GameLog.LOG_FILE)) && treeIn(folder).equals(before));
+        } finally {
+            SaveFolderClaim.releaseForChecks(folder);
+            for (Path lockFile : readOnly) lockFile.toFile().setWritable(true, false);
         }
     }
 
@@ -1504,6 +1598,8 @@ public class SaveSafetyCheck {
         long began = System.nanoTime();
         section("2a", SaveSafetyCheck::secondCopy);
         section("REV5", SaveSafetyCheck::rev5);
+        section("REV5b", SaveSafetyCheck::rev5b);
+        section("REV5c", SaveSafetyCheck::rev5c);
         section("2b", SaveSafetyCheck::twoWriters);
         section("6", SaveSafetyCheck::quitWithFailingSave);
         section("7", SaveSafetyCheck::oneAutosavePerCity);

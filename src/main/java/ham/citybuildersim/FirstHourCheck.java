@@ -109,6 +109,8 @@ import java.util.Set;
  *      open asks first; Quit and the close request with slot 0's write refused show the card and exit nothing (the window's
  *      exit seam sees none); a failed numbered Save still in the writer at Quit is shown before any exit; and with the writer
  *      held Quit gives the window back at once, "Saving..." up, its Quit without saving exiting through the seam.
+ *   12. The second copy's window (SVS1 REV round 2 #8): started as a player's launch starts it, with no game, the launcher's claim
+ *      IN_USE, it says the game is already running, makes no Game and opens no saves folder.
  *   Where cbs.tour.pictures names a folder, section 5 writes a PNG of every card, section 4 one of the offer, and sections 1 to 3
  *   the first five minutes: the founding page as it opens, the opening policies with the defaults button, the advice box at
  *   the founding month and on the played city.
@@ -203,6 +205,7 @@ public class FirstHourCheck {
             theFence();
             theFenceReads();
             theExitThatCannotSave();
+            theSecondCopysWindow();
         } catch (Throwable t) {
             t.printStackTrace(out);
             out.println("FAIL: " + t);
@@ -2879,6 +2882,35 @@ public class FirstHourCheck {
             b.close();
         }
         out.printf("    section 11 took %.1f s%n", (System.nanoTime() - started) / 1e9);
+    }
+
+    /* ----- 12 ----- */
+
+    /**
+     * 12 (SVS1 REV round 2 #8). The second copy's window. The launcher's claim found the folder IN_USE (the claim's own outcome is
+     * SaveSafetyCheck 2a's and REV5's, through the game's start-up in a JVM of their own; here the window takes it, as it takes
+     * main's, through SaveFolderClaim.atLaunch), and the window started as a player's launch starts it, with no game, on a scratch
+     * folder, says the game is already running, makes no Game and opens no saves folder. Without its return both copies played.
+     */
+    static void theSecondCopysWindow() throws Exception {
+        out.println("--- 12. the second copy's window: the launcher's claim IN_USE, it says the game is already running and builds no city ---");
+        GameFiles files = GameFiles.scratch("first-hour-second-copy");
+        GamePrefs prefs = GamePrefs.load(files);
+        prefs.setFullScreen(false);
+        prefs.save(files);
+        check("fixture: the window's scratch folder has no saves folder", !java.nio.file.Files.exists(files.savesDirectory()));
+        FirstHourBench.Started w;
+        SaveFolderClaim.atLaunchForChecks(SaveFolderClaim.Outcome.IN_USE);
+        try {
+            w = quietly(() -> FirstHourBench.startedWithNoGame(files));
+        } finally {
+            SaveFolderClaim.atLaunchForChecks(null);
+        }
+        check("a window started with no game, the launcher's claim IN_USE, says the game is already running, and Close",
+                w.title().equals(GameVersion.NAME + " is already running") && w.words().equals(List.of(FirstHourBench.alreadyRunningWords(), "Close")),
+                w.title() + " " + w.words());
+        check("...and makes no Game", !w.madeGame());
+        check("...and opens no saves folder, and asks for no exit", !java.nio.file.Files.exists(files.savesDirectory()) && w.exits() == 0);
     }
 
     /** The card up, if any, cancelled. */
