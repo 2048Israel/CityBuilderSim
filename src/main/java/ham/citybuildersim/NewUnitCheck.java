@@ -1460,7 +1460,7 @@ public final class NewUnitCheck {
     }
 
     /** The order bar's words for this many unskilled posts (BuildScreen.refreshOrderBar(), jobPlural()). */
-    static String unskilled(long posts) { return String.format("%,d unskilled workers", posts); }
+    static String unskilled(long posts) { return String.format("%,d workers without diplomas", posts); }
 
     /**
      * The landlords' head shortage with `coming` posts on site, from its parts (RealEstate.latentHeadShortfall()'s arithmetic,
@@ -2143,7 +2143,7 @@ public final class NewUnitCheck {
         String words = KeptCheck.fx(() -> bench.buildHeroDetail(card));
         String fuel = BuildCard.goodWords(Good.FUEL_OIL);
         check("the furnace's card says it is made from the actual new furnace's inputs, fuel oil among them",
-                card.kind() == BuildCard.Kind.MAKER && words != null && words.contains("from ") && words.contains(fuel),
+                card.kind() == BuildCard.Kind.MAKER && words != null && words.contains("Inputs · ") && words.substring(words.indexOf("Inputs · ")).contains(fuel),
                 "\"" + words + "\"");
 
         // The heading of the furnace's group on its market page (BuildScreen.groupSubtitle()): what its cards are made from.
@@ -2156,7 +2156,7 @@ public final class NewUnitCheck {
         String heading = steel == null ? null : KeptCheck.fx(() -> bench.buildGroupSubtitle(steel));
         String oil = Good.FUEL_OIL.label().toLowerCase();
         check("the furnace's group heading says its cards are made from fuel oil, which only the actual new furnaces burn",
-                steel != null && !fleetBurnsOil && heading != null && heading.contains("from ") && heading.contains(oil),
+                steel != null && !fleetBurnsOil && heading != null && heading.contains("Inputs · ") && heading.substring(heading.indexOf("Inputs · ")).contains(oil),
                 "\"" + heading + "\"" + (fleetBurnsOil ? "; a fleet in the group burns it" : ""));
 
         // The camp's sentences (whatItDoes(t, unit), the stat cover's): what it makes a month, at the actual new camp's cut.
@@ -2165,13 +2165,13 @@ public final class NewUnitCheck {
         boolean saysActual = true, saysFleet = false;
         StringBuilder makes = new StringBuilder();
         for (Map.Entry<Good, Double> e : actualCut.entrySet()) {
-            String of = " of " + e.getKey().label().toLowerCase() + " a month";
-            String actualLine = "Makes " + ham.citybuildersim.ui.Money.formatter.format(e.getValue()) + " ";
-            String fleetLine = "Makes " + ham.citybuildersim.ui.Money.formatter.format(fleetCut.getOrDefault(e.getKey(), 0.0)) + " ";
-            saysActual &= does.stream().anyMatch(s -> s.startsWith(actualLine) && s.contains(of));
-            saysFleet |= does.stream().anyMatch(s -> s.startsWith(fleetLine) && s.contains(of));
+            String good = BuildCard.goodWords(e.getKey());
+            String actualLine = "Monthly production · " + ham.citybuildersim.ui.Money.formatter.format(e.getValue()) + good;
+            String fleetLine = "Monthly production · " + ham.citybuildersim.ui.Money.formatter.format(fleetCut.getOrDefault(e.getKey(), 0.0)) + good;
+            saysActual &= does.stream().anyMatch(s -> s.startsWith(actualLine));
+            saysFleet |= does.stream().anyMatch(s -> s.startsWith(fleetLine));
         }
-        for (String s : does) if (s.startsWith("Makes ")) makes.append('"').append(s).append("\" ");
+        for (String s : does) if (s.startsWith("Monthly production · ")) makes.append('"').append(s).append("\" ");
         check("the camp's card says it makes the actual new camp's cut a month, not the fleet's",
                 !actualCut.isEmpty() && saysActual && !saysFleet, makes + "actual " + actualCut + ", fleet " + fleetCut);
     }

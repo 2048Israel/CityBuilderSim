@@ -1,6 +1,6 @@
 # OilView.java - 1,349 lines · 73 methods · 41 constants · model
 
-`ham/citybuildersim/OilView.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/OilView.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The oil industry on one page (0.7.96, batch O12; docs/studies/spec-oil.md
 > 2.13): the city's wells by kind with what they would lift over the next ten
@@ -38,7 +38,7 @@
 > Pure: it reads the city and changes nothing (the planner's appraisals are
 > the build card's reads).
 
-**Uses:** [RefineryView](RefineryView.md) (100), [Oil](Oil.md) (25), [Good](Good.md) (23), [Refining](Refining.md) (16), [RefineryFlow](RefineryFlow.md) (14), [BuildingsTemplate](BuildingsTemplate.md) (10), [SpreadPlanner](SpreadPlanner.md) (9), [LandManager](LandManager.md) (7), [Sectors](Sectors.md) (6), [Game](Game.md) (5), [Formats](Formats.md) (4), [GoodsMarket](GoodsMarket.md) (3), [StrategicReserve](StrategicReserve.md) (3), [CityLand](CityLand.md) (3), [ChartModel](ChartModel.md) (3), [Trade](Trade.md) (2), [World](World.md) (2), [BusinessInvestment](BusinessInvestment.md) (2), [CityCalendar](CityCalendar.md) (2), [YearBook](YearBook.md) (1), [Resource](Resource.md) (1), [BuildingManager](BuildingManager.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [Currency](Currency.md) (1)
+**Uses:** [RefineryView](RefineryView.md) (100), [Oil](Oil.md) (25), [Good](Good.md) (23), [Refining](Refining.md) (16), [RefineryFlow](RefineryFlow.md) (14), [BuildingsTemplate](BuildingsTemplate.md) (10), [SpreadPlanner](SpreadPlanner.md) (9), [LandManager](LandManager.md) (7), [Sectors](Sectors.md) (6), [Game](Game.md) (5), [GoodsMarket](GoodsMarket.md) (3), [StrategicReserve](StrategicReserve.md) (3), [CityLand](CityLand.md) (3), [ChartModel](ChartModel.md) (3), [Trade](Trade.md) (2), [World](World.md) (2), [BusinessInvestment](BusinessInvestment.md) (2), [CityCalendar](CityCalendar.md) (2), [Formats](Formats.md) (2), [YearBook](YearBook.md) (1), [Resource](Resource.md) (1), [BuildingManager](BuildingManager.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [Currency](Currency.md) (1)
 
 **Used by (7):** [EarthFoundingCheck](EarthFoundingCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [LandScreen](LandScreen.md), [OilViewCheck](OilViewCheck.md), [ReadPathCheck](ReadPathCheck.md), [SectorScreen](SectorScreen.md), [WellCheck](WellCheck.md)
 

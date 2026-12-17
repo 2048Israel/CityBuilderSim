@@ -63,6 +63,37 @@ final class HistoryScreen implements TimeChart.Source {
 
     /** The window this screen draws into: its game, its root, its clearMenu(). */
     private final UserInterface ui;
+    private static final String EARLIER_GRAPHS = "Earlier graphs, not proven this city's";
+    private HistorySave earlierGraphs;
+    private boolean showingEarlier;
+    private boolean earlierReadFailed;
+    private int earlierIndex = -1;
+
+    private HistorySave displayedHistory() {
+        return showingEarlier && earlierGraphs != null ? earlierGraphs : ui.game.getHistorySave();
+    }
+
+    private void changeGraphSource() {
+        earlierIndex++;
+        if (earlierIndex >= ui.game.earlierHistoryCount()) earlierIndex = -1;
+        earlierGraphs = earlierIndex < 0 ? null : ui.game.loadEarlierHistory(earlierIndex);
+        earlierReadFailed = earlierIndex >= 0 && earlierGraphs == null;
+        showingEarlier = earlierGraphs != null;
+        setChartFull(false, false);
+        chartWindow.reset();
+        shownBefore.clear();
+        showHistoryMenu();
+    }
+
+    /** One cycle visits every retained source and then returns to this city's accepted graphs. */
+    private Pieces.ActionButton graphSourceButton() {
+        String next = earlierIndex + 1 >= ui.game.earlierHistoryCount() ? "This city's graphs"
+                : EARLIER_GRAPHS + " · " + (earlierIndex + 2) + "/" + ui.game.earlierHistoryCount();
+        Pieces.ActionButton button = actionButton(Icons.REPORTS, Palette.MONEY, ACTION_INLINE,
+                new Press(Look.GO, next, null), this::changeGraphSource);
+        tip(button, earlierIndex < 0 ? EARLIER_GRAPHS : ui.game.earlierHistoryLabel(earlierIndex));
+        return button;
+    }
 
     HistoryScreen(UserInterface ui) { this.ui = ui; }
 
@@ -154,6 +185,9 @@ final class HistoryScreen implements TimeChart.Source {
      */
     private final java.util.Map<String, Double> shownBefore = new java.util.HashMap<>();
 
+    /** The units the figures in shownBefore were shown in (Kept.units()): a reform since, and they are the old money's, counted up from never (REV-CUR1 delta 7, 12). */
+    private int shownBeforeUnits = -1;
+
     /** The game month this page was last drawn at; -1 before its first draw. */
     private int drawnMonth = -1;
 
@@ -168,11 +202,16 @@ final class HistoryScreen implements TimeChart.Source {
 
     /** Another city opened (UserInterface.leaveTheLastCity()): no export of its books, no hard times seen, no figure counted from, and the charts back on their range. */
     void leaveCity() {
+        earlierGraphs = null;
+        showingEarlier = false;
+        earlierReadFailed = false;
+        earlierIndex = -1;
         bookExportSaid = null;
         bookFolder = null;
         bookFiles.clear();
         bookFailed.clear();
         shownBefore.clear();
+        shownBeforeUnits = -1;
         episodeSeen.clear();
         episodesSeenAt = -1;
         pressed = null;
@@ -770,7 +809,7 @@ final class HistoryScreen implements TimeChart.Source {
         // a click on it - rather than arrived at: only then do figures count on.
         boolean here = ui.isShowing("showHistoryMenu");
 
-        HistorySave h = ui.game.getHistorySave();
+        HistorySave h = displayedHistory();
 
         /* =====================================================================
            SEEDED ONCE, AND THEN LEFT ALONE.
@@ -836,10 +875,10 @@ final class HistoryScreen implements TimeChart.Source {
         chartTop = null;
         hardTimesTop = null;
 
-        HistorySave h = ui.game.getHistorySave();
+        HistorySave h = displayedHistory();
         if (h.months() < 2) {
             Kept.scope("empty", () -> {
-                VBox frame = Kept.column(Palette.GAP, pageHead("City History", Palette.MONEY, null, null, LEAD_INFO),
+                VBox frame = Kept.column(Palette.GAP, Kept.scope("head", this::head),
                         alert("Nothing to draw yet", "The city has lived " + h.months() + " month"
                                 + (h.months() == 1 ? "" : "s") + ". A line needs two points."));
                 frame.setMaxWidth(PAGE_WIDE);
@@ -867,9 +906,9 @@ final class HistoryScreen implements TimeChart.Source {
         // the log does not hold); what lists decisions says so (isDecision()).
         List<YearBook.Band> bands = ChartModel.bands(h);
         List<YearBook.Episode> episodes = ChartModel.episodes(h);
-        List<ChartModel.Flag> flags = ChartModel.onAxis(
+        List<ChartModel.Flag> flags = showingEarlier ? List.of() : ChartModel.onAxis(
                 ChartModel.flags(ui.game.getDecisions(), ResearchView.flagEntries(ui.game)), axis.get(0));
-        noteEpisodes(episodes, month);
+        if (!showingEarlier) noteEpisodes(episodes, month);
 
         // Kept: each part is a scope of its own, so a part that comes and goes (the readings, the layers
         // key, the book card) does not slide the rest onto its neighbours' nodes. The two charts are the
@@ -898,20 +937,24 @@ final class HistoryScreen implements TimeChart.Source {
                         () -> layersKey(gdpStack(h, traceFor(LAYERED).unit()).layers(), pageWidth - TOPICS_WIDE - Palette.GAP)));
             }
         }
-        VBox side = Kept.scope("topics", () -> topics(episodes.size(), ui.game.getDecisions().size()));
+        VBox side = Kept.scope("topics", () -> topics(episodes.size(), showingEarlier ? 0 : ui.game.getDecisions().size()));
         HBox chartRow = Kept.row(Palette.GAP, side, chartColumn);
         chartRow.setAlignment(Pos.TOP_LEFT);
         chartTop = chartRow;
         body.getChildren().add(chartRow);
         // Nothing picked, no section: the chart's own empty words say what to do (the spec's R3).
         if (!historyPicked.isEmpty()) body.getChildren().add(Kept.scope("readings", () -> readings(h, fresh)));
-        body.getChildren().add(Kept.scope("hard times", () -> hardTimes(h, episodes, flags)));
-        body.getChildren().add(Kept.scope("prices", this::prices));
+        if (!showingEarlier) {
+            body.getChildren().add(Kept.scope("hard times", () -> hardTimes(h, episodes, flags)));
+            body.getChildren().add(Kept.scope("prices", this::prices));
+        }
 
         VBox frame = Kept.column(Palette.GAP, Kept.scope("head", this::head));
-        HBox written = Kept.scope("book", this::bookCard);
-        if (written != null) frame.getChildren().add(written);
-        frame.getChildren().add(Kept.scope("strip", () -> strip(h, episodes, flags)));
+        if (!showingEarlier) {
+            HBox written = Kept.scope("book", this::bookCard);
+            if (written != null) frame.getChildren().add(written);
+            frame.getChildren().add(Kept.scope("strip", () -> strip(h, episodes, flags)));
+        }
 
         /*
          * KEPT FROM THE BOTTOM, AND THE THING PRESSED HELD STILL.
@@ -1039,7 +1082,7 @@ final class HistoryScreen implements TimeChart.Source {
         double contentH = scroller.getContent().getBoundsInLocal().getHeight();
         double viewH = scroller.getViewportBounds().getHeight();
         if (contentH <= viewH) return;
-        double y = scroller.getContent().sceneToLocal(target.localToScene(0, 0)).getY();
+        double y = Pieces.scrollY(scroller.getContent(), target, 0);
         scroller.setVvalue(Math.max(0, Math.min(1, (y - 6) / (contentH - viewH))));
     }
 
@@ -1099,14 +1142,25 @@ final class HistoryScreen implements TimeChart.Source {
      * every time. The action button is a region and takes no focus at all.
      */
     HBox head() {
-        Pieces.ActionButton write = actionButton(Icons.REPORTS, Palette.MONEY, ACTION_INLINE,
-                new Press(Look.GO, "Write the year book", null), this::writeTheBooks);
-        write.setMinWidth(Region.USE_PREF_SIZE);
-        javafx.scene.Node about = infoButton(YEAR_BOOK_INFO, false);
-        HBox right = Kept.row(6, write, about);
+        HBox right = Kept.row(6);
+        if (ui.game.hasEarlierHistory() || showingEarlier) {
+            right.getChildren().add(Kept.scope("source", this::graphSourceButton));
+            if (showingEarlier) right.getChildren().add(Kept.scope("generation", () -> Kept.label(ui.game.earlierHistoryLabel(earlierIndex))));
+        }
+        if (earlierReadFailed) right.getChildren().add(Kept.scope("unavailable", () -> Kept.label("Earlier graphs could not be read.")));
+        if (!showingEarlier && displayedHistory().months() >= 2) {
+            right.getChildren().add(Kept.scope("write", () -> {
+                Pieces.ActionButton write = actionButton(Icons.REPORTS, Palette.MONEY, ACTION_INLINE,
+                        new Press(Look.GO, "Write the year book", null), this::writeTheBooks);
+                write.setMinWidth(Region.USE_PREF_SIZE);
+                return write;
+            }));
+            right.getChildren().add(Kept.scope("about", () -> infoButton(YEAR_BOOK_INFO, false)));
+        }
         right.setAlignment(Pos.CENTER_RIGHT);
         right.setMinWidth(Region.USE_PREF_SIZE);
-        return pageHead("City History", Palette.MONEY, null, null, LEAD_INFO, right);
+        return pageHead(showingEarlier ? EARLIER_GRAPHS : "City History", Palette.MONEY, null, null,
+                showingEarlier ? "These retained graphs have not been proven to belong to the city in play." : LEAD_INFO, right);
     }
 
     /**
@@ -1427,7 +1481,7 @@ final class HistoryScreen implements TimeChart.Source {
         named.put(name, chip);
         Kept.give(chip.onMouseClickedProperty(), e -> {
             pressed = name;
-            pressedAt = chip.localToScene(0, 0).getY();
+            pressedAt = page == null ? Double.NaN : Pieces.scrollY(page, chip, 0);
             act.run();
         });
         return chip;
@@ -1484,7 +1538,7 @@ final class HistoryScreen implements TimeChart.Source {
             if (view == null || content == null) return;
             double span = content.getLayoutBounds().getHeight() - view.getHeight();
             if (span <= 1) return;
-            double drifted = node.localToScene(0, 0).getY() - wasAt;
+            double drifted = Pieces.scrollY(scroller, node, 0) - wasAt;
             if (Math.abs(drifted) < 0.5) return;
             scroller.setVvalue(Math.max(0, Math.min(1, scroller.getVvalue() + drifted / span)));
         });
@@ -2007,7 +2061,7 @@ final class HistoryScreen implements TimeChart.Source {
         bigChart.setData(h.getMonth(), lines,
                 units.isEmpty() ? null : axisFor(units.get(0)), null,
                 false, log, layered ? gdpStack(h, units.get(0)) : null,
-                bands, episodes, flags, drawsAnIndex(keys) ? ChartModel.basketLinks(h, ui.game.getPriceIndex()) : List.of(),
+                bands, episodes, flags, !showingEarlier && drawsAnIndex(keys) ? ChartModel.basketLinks(h, ui.game.getPriceIndex()) : List.of(),
                 empty);
         // Past five hundred years the oldest entries are years (0.7.55): drawn
         // at their year's end, a flow a month at a time (HistorySave.aligned()).
@@ -2153,10 +2207,13 @@ final class HistoryScreen implements TimeChart.Source {
                 fullClock = newFullClock();
             }
             Label title = newFullTitle();
+            if (showingEarlier) title.setText(EARLIER_GRAPHS);
+            if (showingEarlier) fullClock.setText("");
             bigChart.lead().getChildren().setAll(title, fullClock);
+            if (ui.game.hasEarlierHistory()) bigChart.lead().getChildren().add(graphSourceButton());
             bigChart.setFull(true);
             fullPane.getChildren().setAll(bigChart);
-            ui.showChartFullScreen(fullPane, fullClock, back -> setChartFull(false, back));
+            ui.showChartFullScreen(fullPane, showingEarlier ? null : fullClock, back -> setChartFull(false, back));
             fitFull();
             if (redraw) showHistoryMenu();
         } else {
@@ -2227,7 +2284,7 @@ final class HistoryScreen implements TimeChart.Source {
 
     /** A redraw in full screen: the clock's line, and the chart's size if the window moved. */
     private void refreshFullScreen() {
-        if (fullClock != null) fullClock.setText(ui.clockWords());
+        if (fullClock != null) fullClock.setText(showingEarlier ? "" : ui.clockWords());
         fitFull();
     }
 
@@ -2250,14 +2307,13 @@ final class HistoryScreen implements TimeChart.Source {
         // A gridline the arithmetic left a hair below zero is zero, and has no sign (0.7.20).
         String sign = v < 0 && a > Math.abs(step) * 1e-6 ? "−" : "";
         return switch (unit) {
-            case "money"     -> sign + Money.write(Formats.tick(a, step, top));
+            case "money", "unitprice", "rent", "share" -> MoneyText.localTick(v, step, top);
             // Somebody else's money, and it says so - the same rule fmtUnit
             // follows, for the same reason.
             case "usd"       -> sign + Money.marked(Currency.FOREIGN_SYMBOL, Money.write(Formats.tick(a, step, top)));
             // Prices, which live in the range where the cents can be the news.
             // Ground is the world's price, in its money since 0.7.6.
-            case "land"      -> sign + Money.marked(Currency.FOREIGN_SYMBOL, priceTick(a, step, top));
-            case "unitprice", "rent", "share" -> sign + priceTick(a, step, top);
+            case "land"      -> sign + Currency.FOREIGN_SYMBOL + groundPriceTick(a, step, top);
             case "percent"   -> sign + (top < 1000 ? trim(a) : Formats.tick(a, step, 1)) + "%";
             case "ratio"     -> sign + (top < 1000 ? trim(a) : Formats.tick(a, step, top)) + "x";
             // A currency needs its small moves; three places is the axis's
@@ -2269,10 +2325,10 @@ final class HistoryScreen implements TimeChart.Source {
         };
     }
 
-    /** A price on an axis: money's, and its cents together ("$0.50", not "$0.5") when the gridlines are finer than a dollar. */
-    static String priceTick(double a, double step, double top) {
-        if (step >= 1 || Formats.Unit.of(top) != Formats.Unit.ONE) return Money.write(Formats.tick(a, step, top));
-        return Money.write(String.format(step < .01 ? "%.4f" : "%.2f", a));
+    /** Bare US-dollar ground price on an axis, with cents when the gridlines are finer than a dollar. */
+    static String groundPriceTick(double a, double step, double top) {
+        if (step >= 1 || Formats.Unit.of(top) != Formats.Unit.ONE) return Formats.tick(a, step, top);
+        return String.format(step < .01 ? "%.4f" : "%.2f", a);
     }
 
     /** One decimal at most, and none at all when it would read ".0". */
@@ -2487,6 +2543,10 @@ final class HistoryScreen implements TimeChart.Source {
                 return b;
             });
             card.getChildren().add(bar);
+            if (shownBeforeUnits != Kept.units()) {
+                shownBefore.clear();
+                shownBeforeUnits = Kept.units();
+            }
             if (fresh && shownBefore.containsKey(was)) {
                 double before = shownBefore.get(was);
                 SectorScreen.countUp(latest, before, r.last(), v -> shown(t.unit(), v));
@@ -2687,8 +2747,29 @@ final class HistoryScreen implements TimeChart.Source {
                 return out;
             }
 
+            /*
+             * THE DOLLAR'S UNIT (CUR1). HistorySave keeps the in-game dollar's figures in its founding unit for ever;
+             * a reform drops its zeros, and the whole chart is redrawn in today's: a figure in dollars is divided by
+             * the unit, the city's money to the dollar is multiplied by it (MoneyReform.usdUnit(); 1 until the first
+             * reform, when the series is returned as it is). foreignDebtLocal above multiplies two founding series
+             * into the city's money and is left as it was.
+             */
+            // Not usPrices, the US price level: a ratio of two prices in one money, which no unit divides (REV-CUR1 15).
+            case "reservesUsd": case "foreignDebtUsd": case "landPrice":
+                return scaled(h.aligned(key), 1 / ui.game.getMoneyReform().usdUnit());
+            case "fxRate": case "fxParity":
+                return scaled(h.aligned(key), ui.game.getMoneyReform().usdUnit());
+
             default:                return h.aligned(key);
         }
+    }
+
+    /** A history series of founding units, in today's: every point times `factor` (the series itself is kept as it was; NaN stays NaN). */
+    private static double[] scaled(double[] series, double factor) {
+        if (factor == 1) return series;
+        double[] out = new double[series.length];
+        for (int i = 0; i < out.length; i++) out[i] = series[i] * factor;
+        return out;
     }
 
     double[] minus(double[] a, double[] b) {
@@ -3029,7 +3110,7 @@ final class HistoryScreen implements TimeChart.Source {
             named.put("fold:" + key, toggle);
             Kept.give(toggle.onMouseClickedProperty(), e -> {
                 pressed = "fold:" + key;
-                pressedAt = toggle.localToScene(0, 0).getY();
+                pressedAt = page == null ? Double.NaN : Pieces.scrollY(page, toggle, 0);
                 if (!folds.remove(key)) folds.add(key);
                 showHistoryMenu();
             });

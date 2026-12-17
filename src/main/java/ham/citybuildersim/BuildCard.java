@@ -1529,7 +1529,7 @@ public final class BuildCard {
         Sector owner = ownerOf(game, t);
         HousingMarket.Forecast homes = inHand != null ? inHand : homes(game, owner);
         Site site = site(game, t);
-        String word = Formats.INSTANCE.read(game.getLastInvestment(slot));
+        String word = game.getLastInvestment(slot);
         double estimate = estimate(game, nu, owner, homes);
         return new Investors(t.getName(), slot, owner, site.theirs(), site.yoursToo(), site.onSite(),
                 site.onSite() > 0 ? game.onSitePaceMonths(t) : 0, word == null ? "" : word, gate(game, nu, owner, estimate, homes), estimate,
@@ -2228,7 +2228,8 @@ public final class BuildCard {
     /**
      * One sector's investors, nothing weighed: what it filed, and what is on its sites.
      *
-     * @param word        the word it filed for the month (Game.getLastInvestment()), its money as a page prints it (Formats.read()); "" until a month has run
+     * @param word        the word it filed for the month (Game.getLastInvestment()), with amounts formatted for the
+     *                    current currency, or "" before it has a report
      * @param kind        the word's kind, investors on site and the land-blocked list counted (wordKind())
      * @param theirs      investors have an order with value on the site of one of the market buildings it owns
      *                    (sectorBuildings())
@@ -2276,7 +2277,7 @@ public final class BuildCard {
             onSite += site.onSite();
             months = Math.max(months, game.onSitePaceMonths(t, plan));
         }
-        String word = Formats.INSTANCE.read(game.getLastInvestment(sector.key()));
+        String word = game.getLastInvestment(sector.key());
         if (word == null) word = "";
         boolean blocked = game.getLandBlockedSectors().contains(sector.key());
         return new SectorInvestors(sector, word, wordKind(word, theirs, blocked), theirs, yours, onSite, months, blocked);

@@ -1,6 +1,6 @@
 # BudgetLines.java - 142 lines · 8 methods · 4 constants · model
 
-`ham/citybuildersim/BudgetLines.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BudgetLines.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The budget's lines as Government's Revenue and Spending list them (UX20, docs/queue/UX20.md 4 and 8): every
 > line a figure NationalAccounts keeps, in the order the pages have always drawn them, and which of what came in
@@ -16,7 +16,7 @@
 
 **Uses:** [NationalAccounts](NationalAccounts.md) (7)
 
-**Used by (9):** [BooksPanelCheck](BooksPanelCheck.md), [CityNeeds](CityNeeds.md), [GovernmentFlow](GovernmentFlow.md), [GovernmentScreen](GovernmentScreen.md), [GovernmentView](GovernmentView.md), [GovernmentViewCheck](GovernmentViewCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyScreen](PolicyScreen.md), [SankeyCheck](SankeyCheck.md)
+**Used by (10):** [BooksPanelCheck](BooksPanelCheck.md), [CityNeeds](CityNeeds.md), [GovernmentFlow](GovernmentFlow.md), [GovernmentScreen](GovernmentScreen.md), [GovernmentView](GovernmentView.md), [GovernmentViewCheck](GovernmentViewCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyScreen](PolicyScreen.md), [SankeyCheck](SankeyCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Constants
 

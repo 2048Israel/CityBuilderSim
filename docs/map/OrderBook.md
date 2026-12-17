@@ -1,6 +1,6 @@
-# OrderBook.java - 552 lines · 58 methods · 1 constants · model
+# OrderBook.java - 580 lines · 60 methods · 2 constants · model
 
-`ham/citybuildersim/OrderBook.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/OrderBook.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > A limit-order book for one instrument: buy and sell orders from named
 > participants, each a price and a quantity, matched by price-time priority.
@@ -53,15 +53,15 @@
 
 **Uses:** [SaveCopy](SaveCopy.md) (2), [MoneyAudit](MoneyAudit.md) (1)
 
-**Used by (29):** [BankCheck](BankCheck.md), [BankFailureCheck](BankFailureCheck.md), [BankScreen](BankScreen.md), [BondCheck](BondCheck.md), [BondMarket](BondMarket.md), [BooksPanelCheck](BooksPanelCheck.md), [CapitalGainsCheck](CapitalGainsCheck.md), [Exchange](Exchange.md), [ExchangeCheck](ExchangeCheck.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [FundCheck](FundCheck.md), [FundLedger](FundLedger.md), [FundLedgerCheck](FundLedgerCheck.md), [FundScreen](FundScreen.md), [FundView](FundView.md), [HistoryCheck](HistoryCheck.md), [KeptCheck](KeptCheck.md), [LargeExposureCheck](LargeExposureCheck.md), [LongPlaytest](LongPlaytest.md), [MarketCheck](MarketCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [OrderBookCheck](OrderBookCheck.md), [OwnerCheck](OwnerCheck.md), [PrizeCheck](PrizeCheck.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md), [SectorScreen](SectorScreen.md), [ShortSellingCheck](ShortSellingCheck.md)
+**Used by (30):** [BankCheck](BankCheck.md), [BankFailureCheck](BankFailureCheck.md), [BankScreen](BankScreen.md), [BondCheck](BondCheck.md), [BondMarket](BondMarket.md), [BooksPanelCheck](BooksPanelCheck.md), [CapitalGainsCheck](CapitalGainsCheck.md), [Exchange](Exchange.md), [ExchangeCheck](ExchangeCheck.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [FundCheck](FundCheck.md), [FundLedger](FundLedger.md), [FundLedgerCheck](FundLedgerCheck.md), [FundScreen](FundScreen.md), [FundView](FundView.md), [HistoryCheck](HistoryCheck.md), [KeptCheck](KeptCheck.md), [LargeExposureCheck](LargeExposureCheck.md), [LongPlaytest](LongPlaytest.md), [MarketCheck](MarketCheck.md), [MoneyReformCheck](MoneyReformCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [OrderBookCheck](OrderBookCheck.md), [OwnerCheck](OwnerCheck.md), [PrizeCheck](PrizeCheck.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md), [SectorScreen](SectorScreen.md), [ShortSellingCheck](ShortSellingCheck.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
 | 233 | submitting |
-| 398 | withdrawing |
-| 439 | reading |
+| 406 | withdrawing |
+| 447 | reading |
 
 ## Enum constants
 
@@ -75,6 +75,7 @@
 | line | constant | value | says |
 |---:|---|---|---|
 | 63 | `OrderBook.DUST` | `1e-9` | Anything smaller than this is the arithmetic's dust, not a quantity: an order this small is not rested and a fill this small is not a trade. |
+| 326 | `OrderBook.PRICE_BAND` | `MoneyAudit.RELATIVE_TOLERANCE` | How far apart two prices may be and still be one price: a share of the price, MoneyAudit.RELATIVE_TOLERANCE, the same share in every money unit (CUR1). |
 
 ## Fields (state)
 
@@ -107,7 +108,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 57 | 496 | **type** `public class OrderBook implements Cloneable` | A limit-order book for one instrument: buy and sell orders from named participants, each a price and a quantity, matched by price-time priority. |
+| 57 | 524 | **type** `public class OrderBook implements Cloneable` | A limit-order book for one instrument: buy and sell orders from named participants, each a price and a quantity, matched by price-time priority. |
 | 60 | 1 | **type** `public enum Side` | Which side of the book an order is on. |
 | 79 | 1 | `public void setDust(double dust)` | Sets what this book reads as dust: see above. |
 | 82 | 1 | `public double getDust()` | What this book reads as dust. |
@@ -134,57 +135,59 @@
 | 219 | 10 | `public OrderBook copy()` | A copy that shares nothing with this book, its resting orders copied too (UP1, 2026-10-22): the autosave's, written while the months go on submitting to the live one. |
 | 231 | 1 | `public String instrument()` | What this book trades. |
 
-### submitting (lines 233-397)
+### submitting (lines 233-405)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 243 | 3 | `public List<Fill> submit(String who, Side side, double price, double quantity, int month, Clearing clearing)` | Submits an order: it takes what crosses it on the other side, best first, at each resting order's price, and whatever is left rests at its own limit. |
 | 254 | 65 | `public List<Fill> submit(String who, Side side, double price, double quantity, int month, Clearing clearing, boolean rest)` | ...or, with `rest` false, TAKES what crosses it and rests nothing (immediate-or-cancel): a buyer walking down its list of preferences takes what is on offer at one before trying the next (0.7.12 round 2, Exchange). |
-| 321 | 3 | `private static boolean samePrice(double a, double b)` | BF1: equivalent price calculations can differ by a floating-point step across money units. |
-| 326 | 3 | `private static boolean meets(double bid, double ask)` | A genuine gap does not cross; roundoff at the same price does. |
-| 330 | 9 | `private void recordTrade(double q, double price, int month)` |  |
-| 341 | 19 | `private void rest(Order order)` | Puts an order where its price and arrival say it belongs. |
-| 369 | 12 | `private int walk(List<Order> side, Order order, int from)` | Where an order rests, walking its side from `from`: before the first order worse than it past the band its roundoff shares (BF1), or before a later one at its very price, or at the end. |
-| 383 | 9 | `private static int firstWorse(List<Order> side, double price, boolean buy)` | On a side in known order, the first order strictly worse than `price`, raw (AP8): the side's halving. |
-| 394 | 3 | `private static boolean inOrder(double a, double b, boolean buy)` | Whether price `a` may stand before `b` on a side in known order: a bid no lower, an ask no higher; never for NaN. |
+| 329 | 3 | `private static boolean samePrice(double a, double b)` | BF1: equivalent price calculations can differ by a floating-point step across money units. |
+| 334 | 3 | `private static boolean meets(double bid, double ask)` | A genuine gap does not cross; roundoff at the same price does. |
+| 338 | 9 | `private void recordTrade(double q, double price, int month)` |  |
+| 349 | 19 | `private void rest(Order order)` | Puts an order where its price and arrival say it belongs. |
+| 377 | 12 | `private int walk(List<Order> side, Order order, int from)` | Where an order rests, walking its side from `from`: before the first order worse than it past the band its roundoff shares (BF1), or before a later one at its very price, or at the end. |
+| 391 | 9 | `private static int firstWorse(List<Order> side, double price, boolean buy)` | On a side in known order, the first order strictly worse than `price`, raw (AP8): the side's halving. |
+| 402 | 3 | `private static boolean inOrder(double a, double b, boolean buy)` | Whether price `a` may stand before `b` on a side in known order: a bid no lower, an ask no higher; never for NaN. |
 
-### withdrawing (lines 398-438)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 401 | 11 | `public int withdraw(String who)` | Withdraws every order this participant has resting, on both sides. |
-| 414 | 6 | `public void withdrawAll()` | Withdraws every order on the book: the month's close. |
-| 421 | 4 | `private void noteWithdrawn(Order o)` |  |
-| 427 | 4 | `public void clear()` | Drops every order, uncounted: an instrument that has gone. |
-| 433 | 5 | `public void startMonth()` | Opens the month's record. |
-
-### reading (lines 439-552)
+### withdrawing (lines 406-446)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 442 | 1 | `public List<Order> bids()` | The resting bids, best first. |
-| 444 | 1 | `public List<Order> asks()` | The resting asks, best first. |
-| 447 | 1 | `public double bestBid()` | The highest bid, or NaN with none. |
-| 449 | 1 | `public double bestAsk()` | The lowest ask, or NaN with none. |
-| 452 | 9 | `public double depth(Side side, double price)` | What is resting at or better than this price on one side: the book's depth there. |
-| 463 | 1 | **type** `public record Level(double price, double quantity, int orders)` | One price level of the depth: a price and everything resting there. |
-| 466 | 12 | `public List<Level> levels(Side side)` | The depth of one side, one row per price, best first. |
-| 480 | 5 | `public double resting(String who, Side side)` | What this participant has resting on one side. |
-| 487 | 1 | `public double lastPrice()` | The price of the last trade, or NaN before the first. |
-| 489 | 1 | `public int lastTradeMonth()` | The month of the last trade, or -1 before the first. |
-| 492 | 1 | `public double postedBuy()` | This month: quantity posted to buy and to sell, and what of it filled. |
-| 493 | 1 | `public double postedSell()` |  |
-| 494 | 1 | `public double filledBuy()` |  |
-| 495 | 1 | `public double filledSell()` |  |
-| 497 | 1 | `public double volume()` | This month's volume in units and its value. |
-| 498 | 1 | `public double turnover()` |  |
-| 499 | 1 | `public int trades()` |  |
-| 501 | 1 | `public int sellsPosted()` | Sell orders posted this month, and those withdrawn at the close still unfilled in whole or part - the sellers who waited - with what they still had to sell. |
-| 502 | 1 | `public int sellsWaited()` |  |
-| 503 | 1 | `public double sellQuantityWaited()` |  |
-| 504 | 1 | `public int buysPosted()` |  |
-| 505 | 1 | `public int buysWaited()` |  |
-| 513 | 8 | `public void split(double k)` | A split (k > 1) or a consolidation (k < 1) of the instrument (0.7.12 round 2, the shares): every quantity resting and the month's in units times k, every price and the last one over it. |
-| 523 | 3 | `public void seedLastPrice(double price)` | Opens a book with a price already on it: a save from before the book, whose dealer's last quote is where the market opens (Exchange.restore()). |
-| 533 | 19 | `public void redenominate(double scale, boolean pricePerUnitOfMoney)` | The book in a reformed currency: for an instrument whose unit is money (a bond's face, pricePerUnitOfMoney) every quantity and the month's volumes times the scale and no price; for one whose unit is not (a share) ever... |
+| 409 | 11 | `public int withdraw(String who)` | Withdraws every order this participant has resting, on both sides. |
+| 422 | 6 | `public void withdrawAll()` | Withdraws every order on the book: the month's close. |
+| 429 | 4 | `private void noteWithdrawn(Order o)` |  |
+| 435 | 4 | `public void clear()` | Drops every order, uncounted: an instrument that has gone. |
+| 441 | 5 | `public void startMonth()` | Opens the month's record. |
+
+### reading (lines 447-580)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 450 | 1 | `public List<Order> bids()` | The resting bids, best first. |
+| 452 | 1 | `public List<Order> asks()` | The resting asks, best first. |
+| 455 | 1 | `public double bestBid()` | The highest bid, or NaN with none. |
+| 457 | 1 | `public double bestAsk()` | The lowest ask, or NaN with none. |
+| 460 | 9 | `public double depth(Side side, double price)` | What is resting at or better than this price on one side: the book's depth there. |
+| 471 | 1 | **type** `public record Level(double price, double quantity, int orders)` | One price level of the depth: a price and everything resting there. |
+| 474 | 12 | `public List<Level> levels(Side side)` | The depth of one side, one row per price, best first. |
+| 488 | 5 | `public double resting(String who, Side side)` | What this participant has resting on one side. |
+| 495 | 1 | `public double lastPrice()` | The price of the last trade, or NaN before the first. |
+| 497 | 1 | `public int lastTradeMonth()` | The month of the last trade, or -1 before the first. |
+| 500 | 1 | `void setLastTradeMonthForCheck(int month)` | The month of the last trade set by hand, for a harness: a quote that has grown stale (FundCheck 4b, REV-FWR1 1). |
+| 503 | 1 | `public double postedBuy()` | This month: quantity posted to buy and to sell, and what of it filled. |
+| 504 | 1 | `public double postedSell()` |  |
+| 505 | 1 | `public double filledBuy()` |  |
+| 506 | 1 | `public double filledSell()` |  |
+| 508 | 1 | `public double volume()` | This month's volume in units and its value. |
+| 509 | 1 | `public double turnover()` |  |
+| 510 | 1 | `public int trades()` |  |
+| 512 | 1 | `public int sellsPosted()` | Sell orders posted this month, and those withdrawn at the close still unfilled in whole or part - the sellers who waited - with what they still had to sell. |
+| 513 | 1 | `public int sellsWaited()` |  |
+| 514 | 1 | `public double sellQuantityWaited()` |  |
+| 515 | 1 | `public int buysPosted()` |  |
+| 516 | 1 | `public int buysWaited()` |  |
+| 524 | 8 | `public void split(double k)` | A split (k > 1) or a consolidation (k < 1) of the instrument (0.7.12 round 2, the shares): every quantity resting and the month's in units times k, every price and the last one over it. |
+| 545 | 4 | `public void diluteLast(double f)` | The last trade times `f`, the counts as they are: a share diluted by new shares issued for nothing in (Exchange.diluteFor(), REV-FWR1 3). |
+| 551 | 3 | `public void seedLastPrice(double price)` | Opens a book with a price already on it: a save from before the book, whose dealer's last quote is where the market opens (Exchange.restore()). |
+| 561 | 19 | `public void redenominate(double scale, boolean pricePerUnitOfMoney)` | The book in a reformed currency: for an instrument whose unit is money (a bond's face, pricePerUnitOfMoney) every quantity and the month's volumes times the scale and no price; for one whose unit is not (a share) ever... |
 

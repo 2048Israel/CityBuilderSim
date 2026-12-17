@@ -681,10 +681,10 @@ public final class OpeningPoliciesCheck {
         return a.size() + " nodes against " + b.size();
     }
 
-    /** Two cities' saves, every key of the save but when it was written. */
+    /** Independent foundings' saves, apart from their identities and each write's metadata. */
     static void sameCity(String label, Game one, Game two) throws Exception {
         JsonElement a = SaveFileCheck.handSave(one), b = SaveFileCheck.handSave(two);
-        List<String> off = SaveFileCheck.jsonDiff(a.getAsJsonObject(), b.getAsJsonObject(), Set.of("savedAt", "slotName", "mapStamp"));
+        List<String> off = SaveFileCheck.jsonDiff(a.getAsJsonObject(), b.getAsJsonObject(), Set.of("savedAt", "slotName", "mapStamp", "savePairToken", "cityId", "timelineId"));
         check(label + " are the same save, at month " + one.getMonth(), off.isEmpty() && one.getMonth() == two.getMonth(), off.toString());
     }
 

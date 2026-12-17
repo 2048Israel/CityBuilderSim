@@ -278,14 +278,17 @@ public final class HousingMarketCheck {
         check("quotes and plans change no owned or funded physical stock",stock.equals(JSON.toJson(bm.getHousingInventory().forSave())));
         check("repeated quote fixture saves only in scratch slot10",g.saveGame(10,"RES3 net operating choice").ok);
         String repeatedSave=Files.readString(g.getGameFiles().saveFile(10));
-        // Each native write stamps wall-clock metadata. Preserve every other character, including numeric tokens.
+        // Each native write stamps wall-clock and pair metadata. Preserve every other character, including numeric tokens and cityId.
         var stamp=java.util.regex.Pattern.compile("(?m)^  \"savedAt\": ([1-9][0-9]*),?$");
         var firstStamp=stamp.matcher(saved);var repeatedStamp=stamp.matcher(repeatedSave);
         boolean stamped=firstStamp.find()&&repeatedStamp.find();
         check("both native writes contain root savedAt write metadata",stamped);
         String sameStamp=stamped?repeatedSave.substring(0,repeatedStamp.start(1))+firstStamp.group(1)
                 +repeatedSave.substring(repeatedStamp.end(1)):repeatedSave;
-        check("quotes and plans preserve complete native saved text with only root savedAt normalized",saved.equals(sameStamp));
+        var pair=java.util.regex.Pattern.compile("(?m)^(  \"savePairToken\": \")[^\"]+(\",?)$");
+        check("both native writes contain root pair write metadata",pair.matcher(saved).find()&&pair.matcher(sameStamp).find());
+        check("quotes and plans preserve complete native saved text apart from root write metadata",
+                pair.matcher(saved).replaceFirst("$1<write>$2").equals(pair.matcher(sameStamp).replaceFirst("$1<write>$2")));
 
         em.setPricePerWaterUnit(0);
         check("with no water bill the gross winner is also the net winner",(houseIncome-em.housingCarry(house))/houseCost>(compactIncome-em.housingCarry(compact))/compactCost);

@@ -1,6 +1,6 @@
 # BooksPanelCheck.java - 2,037 lines · 78 methods · 15 constants · harnesses
 
-`ham/citybuildersim/BooksPanelCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BooksPanelCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > Sectors and Government hold in the panel: what a business keeps and what the government takes in are read there, every
 > headline is the sum of the rows under it, and nothing runs out, is cut or is written over.

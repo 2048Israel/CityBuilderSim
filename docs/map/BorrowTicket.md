@@ -1,6 +1,6 @@
-# BorrowTicket.java - 328 lines · 22 methods · 3 constants · interface
+# BorrowTicket.java - 329 lines · 22 methods · 3 constants · interface
 
-`ham/citybuildersim/ui/BorrowTicket.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/BorrowTicket.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The borrow ticket (UX15): one strip over the map - the amount and its presets, the kind as icons, at home or abroad, the term, the
 > quote and the button - that the console's Borrow opens.
@@ -51,7 +51,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 31 | 298 | **type** `public final class BorrowTicket` | The borrow ticket (UX15): one strip over the map - the amount and its presets, the kind as icons, at home or abroad, the term, the quote and the button - that the console's Borrow opens. |
+| 31 | 299 | **type** `public final class BorrowTicket` | The borrow ticket (UX15): one strip over the map - the amount and its presets, the kind as icons, at home or abroad, the term, the quote and the button - that the console's Borrow opens. |
 | 56 | 17 | `BorrowTicket(UserInterface ui, Frame frame)` |  |
 
 ### the way in and out (lines 74-118)
@@ -84,14 +84,14 @@
 | 185 | 28 | `private Node much(BorrowScreen s, BorrowScreen.Look at)` |  |
 | 215 | 4 | `void wholePage()` | The whole page, on the ask as it stands. |
 
-### what kind, where and for how long (lines 220-328)
+### what kind, where and for how long (lines 220-329)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 222 | 39 | `private Node what(BorrowScreen s, BorrowScreen.Look at)` |  |
 | 263 | 7 | `private String meaning(BorrowScreen s, BorrowScreen.Look at)` | What the kind is, in a sentence, and what the call is or why it is not to be had; abroad, whose money it is owed in. |
-| 271 | 11 | `private static Node title(String words, String says)` |  |
-| 283 | 10 | `private static Region rule()` |  |
-| 295 | 17 | `private static Node tile(String svg, String name, boolean on, boolean offered, Runnable go, String tip)` | A choice as its icon over its name. |
-| 313 | 15 | `private Node term(BorrowScreen s, Borrowing.TermChoice t, Borrowing.Ask ask)` |  |
+| 271 | 12 | `private static Node title(String words, String says)` |  |
+| 284 | 10 | `private static Region rule()` |  |
+| 296 | 17 | `private static Node tile(String svg, String name, boolean on, boolean offered, Runnable go, String tip)` | A choice as its icon over its name. |
+| 314 | 15 | `private Node term(BorrowScreen s, Borrowing.TermChoice t, Borrowing.Ask ask)` |  |
 

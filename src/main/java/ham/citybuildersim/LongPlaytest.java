@@ -558,7 +558,7 @@ public class LongPlaytest {
                     g.getCentralBank().getAdvancesToBank(),
                     // ...and (revised) what a branch past the charter cost last month, which the rule reads.
                     bk.laterBranchCost(),
-                    String.valueOf(g.getLastInvestment("Bank")).replace(',', ';'));
+                    String.valueOf(g.getLastInvestmentForTrace("Bank")).replace(',', ';'));
         }
     }
 
@@ -1000,7 +1000,7 @@ public class LongPlaytest {
                 // caused (since round 5 only a bank shut), and every one past
                 // $5M - the cascade's trace (round 4).
                 boolean bankState = why == BusinessDebtManager.ShortReason.BANK_SHUT;
-                if (Boolean.getBoolean("playtest.defaults") && (bankState || forgiven > 5_000 * PriceLevel.FACTOR)) {
+                if (Boolean.getBoolean("playtest.defaults") && (bankState || forgiven > forgivenFloor(g))) {
                     Bank bk = g.getBank();
                     out.printf("CFD m%d %s %s short %,.0f share %.3f of $%,.0f due | interim %,.0f refused %s backstop %b | owes %,.0f quarter %.2f | bank eq %,.0f min %,.0f target %,.0f growth %.4f keepGoing %b failures %d%n",
                             g.getMonth(), s, why, forgiven, cr.getCannotPayShare(s), cr.getMonthObligations(s),
@@ -1331,6 +1331,16 @@ public class LongPlaytest {
     static double totalDepartures = 0;
     static double totalArrivals = 0;
 
+    /**
+     * The city's money's factor if the moneys reformed themselves at the open of `month` (CUR1: Game.reformTheMoneys(), the month's first
+     * act), else 1. A redenomination restates the last close in the new unit, as a real ledger does, so a close kept from the month before is
+     * divided by it before the open is chained to it.
+     */
+    static double reformedBy(Game g, int month) {
+        MoneyReform.Reform r = g.getMoneyReform().getLast();
+        return r != null && r.month() == month && r.cityZeros() > 0 ? Math.pow(10, r.cityZeros()) : 1;
+    }
+
     /** M0 at the last audit, so the next can say what it moved by. NaN until the first. */
     static double lastM0 = Double.NaN;
 
@@ -1444,15 +1454,19 @@ public class LongPlaytest {
      * paid, in a gap no window saw. A month audit() reads twice is chained once; a month that does not follow the last read is
      * not chained.
      */
-    static void chainOpen(int month, MoneyAudit.Households hh) {
+    static void chainOpen(int month, MoneyAudit.Households hh) { chainOpen(month, hh, 1, 1); }
+
+    /** ...with the last close restated in a new unit: `by` is the city's money's factor if it reformed at this month's open (reformedBy()). */
+    static void chainOpen(int month, MoneyAudit.Households hh, double by, double unit) {
         if (hh == MoneyAudit.Households.NONE || hh == chainLast) return;
         MoneyAudit.Households last = chainLast;
         chainLast = hh;
         double acts = chainActs;
         chainActs = 0;
         if (last == MoneyAudit.Households.NONE || hh.month != last.month + 1) return;
-        double gap = hh.before - last.after - acts;
-        if (Math.abs(gap) > MoneyAudit.CENT && Math.abs(gap) / Math.max(1, hh.moved()) > 1e-7) {
+        double gap = hh.before - (last.after + acts) / by;
+        // ...the cent and the floor under the move in founding money (REV-CUR1 11; `unit` the city's, Denomination.getUnit()): the same real size in every unit.
+        if (Math.abs(gap) * unit > MoneyAudit.CENT && Math.abs(gap) / Math.max(1 / unit, hh.moved()) > 1e-7) {
             flag(month, "the households' open is not their last close",
                     String.format("month %d closed at %,.2f, month %d opened at %,.2f: %,.2f between", last.month, last.after,
                             hh.month, hh.before, gap) + "\n" + hh.detail, Math.abs(gap));
@@ -1792,21 +1806,28 @@ public class LongPlaytest {
          * One settle: the month, what stood as it opened, the cap it was struck under, what it left lent and of that what it left
          * owed past its call, the reserves left; and the principal that moved with no advance and no repayment to show for it, since
          * it was last read (the settle before it, or the audit between) and in it.
+         * Each in the city's unit as the settle read it, `unit` (Denomination.getUnit()): its cents are founding money's in that unit, so
+         * one write-off flags the same on either side of a reform (REV-CUR1 delta 12).
          */
         record Settle(int month, double opened, double cap, double closed, double deferred, double reservesLeft,
-                      double driftSince, double driftIn) {
+                      double driftSince, double driftIn, double unit) {
             /** The margin call: what stood past the collateral. */
             double shortfall() { return Math.max(0, opened - cap); }
             /** What the settle took back. */
             double paid() { return Math.max(0, opened - closed); }
             /** The funded tranche it left: what is deferred is owed past it. */
             double window() { return Math.max(0, closed - deferred); }
-            /** A cent, or the rounding of a window past ten billion of today's units (MoneyAudit.tolerance()). */
-            double cent() { return MoneyAudit.tolerance(Math.max(opened, closed)); }
+            /** A cent, or the rounding of a window past ten billion of today's units (MoneyAudit.tolerance()), each in founding money, in the unit read. */
+            double cent() { return toleranceIn(Math.max(opened, closed), unit); }
+            /** A cent of founding money in the unit read. */
+            double aCent() { return centIn(unit); }
         }
 
-        /** One advance outside a settle, read as it was posted: the month, what it lent, the principal it left and the cap it was lent under. */
-        record Advance(int month, double lent, double held, double cap) { }
+        /** One advance outside a settle, read as it was posted: the month, what it lent, the principal it left and the cap it was lent under, in the unit it was read in. */
+        record Advance(int month, double lent, double held, double cap, double unit) {
+            /** A cent of founding money in the unit read. */
+            double aCent() { return centIn(unit); }
+        }
 
         final Game city;
         /** The settles since the last audit, in order. */
@@ -1818,10 +1839,27 @@ public class LongPlaytest {
         private boolean settling;
         private double opened, cap, openedFlow, since, lastHeld, lastFlow;
         private int lastMonth;
+        /** The city's money unit the watch's figures are in (Denomination.getUnit()). */
+        private double unit;
 
         WindowWatch(Game city) {
             this.city = city;
+            this.unit = city.getDenomination().getUnit();
             reread();
+        }
+
+        /**
+         * The watch's figures restated in the city's unit as it stands. When the money is reformed, the central bank restates the
+         * principal and the month's lines in the new unit; a figure the watch kept from before is restated the same way, not read as
+         * principal written off (CUR1: the 80's seeds 3, 5, 11 and 13, at the reform's month, m1801).
+         */
+        private void restate() {
+            double now = city.getDenomination().getUnit();
+            if (now == unit) return;
+            double by = unit / now;
+            lastHeld *= by;  lastFlow *= by;  struck *= by;  struckCap *= by;
+            opened *= by;  cap *= by;  openedFlow *= by;  since *= by;
+            unit = now;
         }
 
         /** The month's principal lent less repaid, the central bank's own two lines: cleared at the top of a month. */
@@ -1829,11 +1867,13 @@ public class LongPlaytest {
 
         /** What the principal has moved by since it was last read with no line to show for it: the same month's lines have gone on counting, a new month's began at nothing. */
         double drift() {
+            restate();
             return city.getCentralBank().getAdvancesToBank() - lastHeld - (flow() - (city.getMonth() == lastMonth ? lastFlow : 0));
         }
 
         /** Reads the principal and its lines as they stand. */
         void reread() {
+            restate();
             lastHeld = city.getCentralBank().getAdvancesToBank();
             lastFlow = flow();
             lastMonth = city.getMonth();
@@ -1846,7 +1886,10 @@ public class LongPlaytest {
             reread();
         }
 
+        // A settle or an advance reads the city in its unit as it stands, so what the watch kept from before is restated first, not
+        // after the new figures are read beside it (CUR1: the 80 after 851e119c1, the reform month m1801, five seeds of two scenarios).
         @Override public void settle(boolean closed) {
+            restate();
             CentralBank cb = city.getCentralBank();
             settling = !closed;
             if (settling) {
@@ -1858,16 +1901,17 @@ public class LongPlaytest {
             }
             double held = cb.getAdvancesToBank();
             settles.add(new Settle(city.getMonth(), opened, cap, held, cb.getWindowDeferred(), cb.getReserves(),
-                    since, held - opened - (flow() - openedFlow)));
+                    since, held - opened - (flow() - openedFlow), unit));
             strike(cap);
             reread();
         }
 
         /** A settle's own advance is judged with its settle, on the cap that read as it opened. */
         @Override public void advanced(double x) {
+            restate();
             if (settling) return;
             double under = cap(city.getBank());
-            advances.add(new Advance(city.getMonth(), x, city.getCentralBank().getAdvancesToBank(), under));
+            advances.add(new Advance(city.getMonth(), x, city.getCentralBank().getAdvancesToBank(), under, unit));
             strike(under);
         }
 
@@ -1877,16 +1921,27 @@ public class LongPlaytest {
         }
 
         /** Whether the last settle or advance was itself past its cap, which its own judgement has said. */
-        boolean struckPast() { return struck > struckCap + MoneyAudit.CENT; }
+        boolean struckPast() {
+            restate();
+            return struck > struckCap + centIn(unit);
+        }
 
         /**
          * The cap the window answers to: the one it was last struck under while it stands as that left it, and the collateral as it
          * stands too once it has grown with no advance to show for it, by a cent whatever its size (REV-WM1).
          */
         double answersTo(double window, double repriced) {
-            boolean grown = window > struck + MoneyAudit.CENT, writtenUp = drift() > MoneyAudit.CENT;
+            restate();
+            boolean grown = window > struck + centIn(unit), writtenUp = drift() > centIn(unit);
             return grown || writtenUp ? Math.min(struckCap, repriced) : struckCap;
         }
+
+        /** A cent of founding money in a figure read in this unit (Denomination.getUnit()): every cent of the window's audit, the same real size on
+         * either side of a reform (REV-CUR1 delta 12: a write-off of ten cents flagged before a reform by a hundred and passed after it). */
+        static double centIn(double unit) { return MoneyAudit.CENT / unit; }
+
+        /** ...and MoneyAudit.tolerance() of a figure read in this unit, taken in founding money. */
+        static double toleranceIn(double size, double unit) { return MoneyAudit.tolerance(size * unit) / unit; }
 
         /** The most the window may lend this bank as it stands: its collateral after haircuts, times its own rule. */
         static double cap(Bank bank) { return bank.windowCollateral() * bank.rules().get(BankRules.Dial.WINDOW_LIMIT); }
@@ -1913,7 +1968,7 @@ public class LongPlaytest {
      */
     static void auditWindowSettle(WindowWatch.Settle s) {
         finite(s.month(), "window collateral at a settle", s.cap());
-        boolean over = s.window() > s.cap() + MoneyAudit.CENT;
+        boolean over = s.window() > s.cap() + s.aCent();
         // Over on what already stood is a call not made in full; over on anything it lent is lending.
         if (over && s.shortfall() > s.cent() && s.closed() <= s.opened() + s.cent()) {
             flag(s.month(), WINDOW_CALL_MISSED, String.format("opened on $%,.9f, collateral $%,.9f, repaid $%,.9f, owed $%,.9f",
@@ -1941,7 +1996,7 @@ public class LongPlaytest {
     /** One advance outside a settle, judged on the cap it was lent under (REV-WM1): the settle that takes it back is no cover for it. */
     static void auditWindowAdvance(WindowWatch.Advance a) {
         finite(a.month(), "window collateral at an advance", a.cap());
-        if (a.held() > a.cap() + MoneyAudit.CENT) {
+        if (a.held() > a.cap() + a.aCent()) {
             flag(a.month(), WINDOW_LENT_PAST, String.format("lent $%,.9f outside a settle, to $%,.9f, collateral $%,.9f",
                     a.lent(), a.held(), a.cap()));
         }
@@ -1964,6 +2019,8 @@ public class LongPlaytest {
         bankFundingMonths++;
         if (g.getExchange().getLastDeskBound(Exchange.BOUND_STABLE) > 0) deskStableBoundMonths++;
         double held = cb.getAdvancesToBank(), deferred = cb.getWindowDeferred();
+        // Every cent of the audit in founding money, in the unit the figures are read in (REV-CUR1 delta 12).
+        double unit = g.getDenomination().getUnit(), cent = WindowWatch.centIn(unit);
         // RES3's reserve cap can leave already-issued principal owed after a target falls.
         // That debt is neither forgiven nor a new loan; the current funded tranche must still fit both limits.
         double window = Math.max(0, held - deferred);
@@ -1971,7 +2028,7 @@ public class LongPlaytest {
         boolean said = false;
         WindowWatch watch = WindowWatch.of(g);
         if (watch != null) {
-            if (Math.abs(watch.drift()) > MoneyAudit.tolerance(held)) {
+            if (Math.abs(watch.drift()) > WindowWatch.toleranceIn(held, unit)) {
                 flag(month, WINDOW_WRITTEN_OFF, String.format("$%,.9f since the last settle; held $%,.9f", watch.drift(), held));
             }
             for (WindowWatch.Advance a : watch.advances) auditWindowAdvance(a);
@@ -1979,7 +2036,7 @@ public class LongPlaytest {
             if (!watch.settles.isEmpty()) {
                 said = watch.struckPast();
                 collateral = watch.answersTo(window, repriced);
-                if (window > repriced + MoneyAudit.CENT) windowRepricedMonths++;
+                if (window > repriced + cent) windowRepricedMonths++;
             }
             watch.forget();
         }
@@ -1988,16 +2045,16 @@ public class LongPlaytest {
         finite(month, "window principal", held);
         finite(month, "deferred window principal", deferred);
         finite(month, "unpaid window interest", cb.getWindowInterestDue());
-        if (deferred < -MoneyAudit.CENT || deferred > held + MoneyAudit.CENT) {
+        if (deferred < -cent || deferred > held + cent) {
             flag(month, "deferred window principal exceeds the debt still owed",
                     String.format("held $%,.9f, deferred $%,.9f", held, deferred));
         }
         // Grown since its last settle, or past one nobody watched: the settle's own breach, or an advance's, is said above, once.
-        if (!said && window > collateral + MoneyAudit.CENT) {
+        if (!said && window > collateral + cent) {
             flag(month, WINDOW_LENT_PAST,
                     String.format("window $%,.9f, collateral $%,.9f", window, collateral));
         }
-        if (window > nonDeskFunding + MoneyAudit.CENT) {
+        if (window > nonDeskFunding + cent) {
             flag(month, "the equity desk was funded at the window",
                     String.format("window $%,.9f, non-desk funding need $%,.9f", window, nonDeskFunding));
         }
@@ -2073,7 +2130,7 @@ public class LongPlaytest {
             for (String line : MoneyAudit.OWN_LINES) worstLine = Math.max(worstLine, Math.abs(hh.figure(line)));
             flag(month, "the households' own lines were not nought", hh.toString() + "\n" + hh.detail, Math.max(Math.abs(hh.own), worstLine));
         }
-        chainOpen(month, hh);
+        chainOpen(month, hh, reformedBy(g, hh.month), g.getDenomination().getUnit());
         // ...and every bond's households' face is its cells' own (HL2, item 7), as the city's paper is its holders'.
         for (CorporateBond bond : g.getBondMarket().getBonds()) {
             double cells = g.getHouseholdBalance().bondFaceHeld(bond.id), apart = bond.households() - cells;
@@ -2099,14 +2156,15 @@ public class LongPlaytest {
          */
         CentralBank cb = g.getCentralBank();
         double made = cb.getIssued() - cb.getRetired();
-        if (Math.abs(money.moneyMade() - made) > .01) {
+        if (Math.abs(money.moneyMade() - made) > auditCent(g)) {
             flag(month, "the audit and the central bank disagree about the money made",
                     String.format("audit $%,.2f, central bank $%,.2f", money.moneyMade(), made));
         }
-        if (!Double.isNaN(lastM0) && Math.abs((cb.m0() - lastM0) - made) > .01
-                && Math.abs((cb.m0() - lastM0) - made) > 1e-9 * Math.abs(cb.m0())) {
+        double m0Was = lastM0 / reformedBy(g, month);   // the last close in this month's unit (CUR1)
+        if (!Double.isNaN(lastM0) && Math.abs((cb.m0() - m0Was) - made) > auditCent(g)
+                && Math.abs((cb.m0() - m0Was) - made) > 1e-9 * Math.abs(cb.m0())) {
             flag(month, "M0 moved by something other than the money made",
-                    String.format("M0 moved $%,.2f, made $%,.2f", cb.m0() - lastM0, made));
+                    String.format("M0 moved $%,.2f, made $%,.2f", cb.m0() - m0Was, made));
         }
         lastM0 = cb.m0();
         double kept = cb.equity() - cb.getVault() + cb.vaultInNewMoney() - (cb.getRemittanceDue() - cb.getLossCarried());
@@ -3603,7 +3661,7 @@ public class LongPlaytest {
         long jobs = g.getPopulationManager().getTotalJobs();
         long capacity = g.getHouseholdCapacity();
         double mortgages = cr.getMortgagePrincipal(key);
-        String why = String.valueOf(g.getLastInvestment(key)).replace(',', ';');
+        String why = String.valueOf(g.getLastInvestmentForTrace(key)).replace(',', ';');
         traceHouse.printf(java.util.Locale.ROOT,
                 "%d,%d,%d,%.1f,%d,%d,%.4f,%.4f,%.5f,%.5f,%.5f,%.5f,%.5f,%.3f,%.3f,%.3f,%d,%.3f,%.3f,"
                         + "%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.3f,%.3f,%.3f,%d,%d,%.3f,%.3f,%.3f,%s%n",
@@ -6605,7 +6663,7 @@ public class LongPlaytest {
         Game.BuildQuote q = g.quotePave(n);
         if (q == null) return false;
         if (q.total > g.getCash()) {
-            double needed = Math.max(q.total - g.getCash(), 5000 * PriceLevel.FACTOR);
+            double needed = Math.max(q.total - g.getCash(), borrowingFloor(g));
             if (canService(g, needed)) {
                 g.handleLongBondForCash(needed, 20, g.fundingLot("Term"));
                 notePaper(g, n + " x paving");
@@ -6784,7 +6842,7 @@ public class LongPlaytest {
         if (result == Game.BuildResult.NEEDS_FUNDING) {
             // A city borrows for capital projects. Long bonds, because the
             // whole point of the instrument is small monthly payments.
-            double needed = Math.max(t.getCashCost() * quantity * 1.6, 5000 * PriceLevel.FACTOR);
+            double needed = Math.max(t.getCashCost() * quantity * 1.6, borrowingFloor(g));
             if (canService(g, needed)) {
                 /*
                  * AND IT TAKES THE CHEAPER MONEY, which is what a treasury
@@ -6815,7 +6873,7 @@ public class LongPlaytest {
                  */
                 if (QUOTED_BORROWING ? borrowsAbroad(g, needed) : abroadByTheRatesBefore(g)) {
                     double rateAbroad = abroadQuote(g, needed).marketRate();   // asked before the sale is booked: after it the debt is in the curve
-                    g.handleForeignLogic("Term", needed / Math.max(.01, fxRate(g)),
+                    g.handleForeignLogic("Term", usdFor(g, needed),
                             20, BondMarket.fundingLot(g, "Term", "USD"), false);
                     bondsAbroad++;
                     dearestAbroad = Math.max(dearestAbroad, rateAbroad);
@@ -6880,6 +6938,26 @@ public class LongPlaytest {
     /** Local per USD, for turning a local-money need into a dollar ask. */
     static double fxRate(Game g) { return g.getForeignAccounts().getRate(); }
 
+    /** A figure in founding money in today's unit (REV-CUR1 4 and 11): the playtest's own floors and the audits' cents, the same real size after the moneys reform themselves. */
+    static double founding(Game g, double inFoundingMoney) { return inFoundingMoney / g.getDenomination().getUnit(); }
+
+    /* Each of the playtest's founding-money sites through a function of its own, which MoneyReformCheck holds on a reformed city (REV-CUR1 delta 2, 12). */
+
+    /** A local sum in US dollars at today's rate, the rate floored at the founding's cent in today's unit: the build's loan abroad, its quote, and the cheap money's ask. */
+    static double usdFor(Game g, double local) { return local / Math.max(founding(g, .01), fxRate(g)); }
+
+    /** ...and US dollars in local money the same way: the cheap money borrowed at home. */
+    static double localFor(Game g, double usd) { return usd * Math.max(founding(g, .01), fxRate(g)); }
+
+    /** The least the playtest borrows for a build or the paving, D$5M at the founding's prices, in today's unit. */
+    static double borrowingFloor(Game g) { return founding(g, 5000 * PriceLevel.FACTOR); }
+
+    /** The forgiven debt past which the defaults' run notes a default, the same founding sum in today's unit. */
+    static double forgivenFloor(Game g) { return founding(g, 5_000 * PriceLevel.FACTOR); }
+
+    /** The central bank's audit cent, the founding's in today's unit: the money made and M0's move. */
+    static double auditCent(Game g) { return founding(g, .01); }
+
     /** CC1-S: the share of the city's own quote for a sale that the dollar quote for it must come under for the build to borrow abroad. */
     static final double ABROAD_SHARE = .8;
 
@@ -6898,7 +6976,7 @@ public class LongPlaytest {
 
     /** The 20-year dollar term bond for a local-money need, as the build would sell it; books nothing. */
     static DebtQuote abroadQuote(Game g, double needed) {
-        return g.quoteForeign("Term", needed / Math.max(.01, fxRate(g)), 20, BondMarket.fundingLot(g, "Term", "USD"));
+        return g.quoteForeign("Term", usdFor(g, needed), 20, BondMarket.fundingLot(g, "Term", "USD"));
     }
 
     /**
@@ -7422,6 +7500,8 @@ public class LongPlaytest {
             countTheGlut(g);
             countTheCurve(g);
             audit(g);
+            // The moneys' own reform on its real date against its twin (REV-CUR1 2), where the run reaches a year past it.
+            if (g.getMonth() == MoneyReform.nextDate(1) - 2 && g.getMoneyReform().isOn() && TARGET_MONTHS > g.getMonth() + TWIN_MONTHS) scheduledReformTwins(g);
             countWorks(g, worksOn, worksOver, worksOrders);
             if (passiveObserver != null) passiveObserver.accept(g, false);
             traceMonth(g);
@@ -7438,6 +7518,173 @@ public class LongPlaytest {
        which is a far wider range of states than any fixture builds
        deliberately.
        =================================================================== */
+
+    /* ===================================================================
+       THE MONEYS' OWN REFORM ON ITS REAL DATE, AGAINST ITS TWIN (REV-CUR1 2)
+
+       The played city is saved at the month before the month before the
+       first shared date, and two copies of the save are played across the
+       date: one as saved, the switch on, which drops at the date the zeros
+       its own prices count (Game.reformTheMoneys(): MoneyReform.isDate()
+       and zerosIn(), no test hook), and one with the switch off, which holds its unit and tells nothing.
+       The reform is told once, in its month. They are
+       one city in two units: the people to the person and every money figure
+       over the factor, to the billionth, from the month before the date to
+       the month before the residue's (TWIN_RESIDUE_AT: the whole year after,
+       as measured), each month; past it, the first month they part is said
+       (the pairs by seed judge past it). One copy is
+       held at a time beside the played city: the first's months are kept as
+       figures. DenominationCheck holds the same law on the button's reform.
+       =================================================================== */
+
+    /** The months the twins play from the save: the month before the date, the date's, and a year after it. */
+    static final int TWIN_MONTHS = 14;
+
+    /**
+     * The month after the date in which the played city's twins first part, counted from the date, as LongPlaytest measured it on its own
+     * city (REV-CUR1 delta 2, 11): every month before it, from the month before the date, is held to the billionth; from it the first
+     * parting is said. Measured on the gate box (2026-12-14), the twins never part in the year after (1.25e-10 apart at its last month),
+     * so the whole year is held. Twins that part sooner left a figure in the old money, or met the residue of a division by a power of
+     * ten (a bond face that rounds to nought in one twin and to 1e-22 in the other, BondMarket's settle): the twins' save
+     * (-Dplaytest.twins) replayed tells which, and only the residue moves this to the month it was measured.
+     */
+    static final int TWIN_RESIDUE_AT = TWIN_MONTHS - 1;
+
+    /** The most the twins may part by while they are held: a billionth of a figure, or no person. */
+    static final double TWIN_HELD_TO = 1e-9;
+
+    /**
+     * A twin month's gap: 1 if the people differ, else the largest relative gap of the price index and of every money figure,
+     * the reformed copy's read at the factor between the two units.
+     */
+    static double twinGap(double[] on, double[] off) {
+        double f = on[0] / off[0], gap = on[1] == off[1] ? 0 : 1;
+        gap = Math.max(gap, Math.abs(on[2] - off[2]) / Math.max(1e-12, Math.abs(off[2])));
+        for (int c = TWIN_MONEY_FROM; c < on.length; c++)
+            gap = Math.max(gap, Math.abs(on[c] * f - off[c]) / Math.max(1e-12, Math.abs(off[c])));
+        return gap;
+    }
+
+    /** The months, from the one after the save, in which the twins part past TWIN_HELD_TO while they are held to it (before TWIN_RESIDUE_AT). */
+    static List<Integer> twinsPartedWhileHeld(double[][] on, double[][] off, int saved, int date) {
+        List<Integer> parted = new ArrayList<>();
+        for (int k = 0; k < TWIN_MONTHS; k++) {
+            int month = saved + 1 + k;
+            if (month < date + TWIN_RESIDUE_AT && twinGap(on[k], off[k]) > TWIN_HELD_TO) parted.add(month);
+        }
+        return parted;
+    }
+
+    /** Each twin month's figures: the unit, the people, the price index, the inbox's reform notices that month, then the money (GDP, its year, rent, the rate, cash, debt, deposits). */
+    static final int TWIN_MONEY_FROM = 4;
+
+    /** The twin row's column of the reform notices the inbox raised that month. */
+    static final int TWIN_NOTICES = 3;
+
+    static void scheduledReformTwins(Game g) {
+        int saved = g.getMonth(), date = MoneyReform.nextDate(saved);
+        GameFiles files = GameFiles.scratch("playtest-twins");
+        try {
+            if (!g.saveGame(TWIN_SLOT, "playtest twins m" + saved).ok) { flag(saved, "the twins' save failed", "slot " + TWIN_SLOT); return; }
+            g.awaitSaves();
+            java.nio.file.Path from = g.getGameFiles().saveFile(TWIN_SLOT).getParent(), to = files.saveFile(TWIN_SLOT).getParent();
+            Files.createDirectories(to);
+            String stem = g.getGameFiles().saveFile(TWIN_SLOT).getFileName().toString().replace(".json", "");
+            try (var held = Files.list(from)) {
+                for (java.nio.file.Path p : held.filter(Files::isRegularFile).filter(p -> p.getFileName().toString().startsWith(stem)).toList())
+                    Files.copy(p, to.resolve(p.getFileName()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+            // -Dplaytest.twins=<folder>: the save kept there too, for a probe to replay the date (CUR1's trace).
+            String keep = System.getProperty("playtest.twins");
+            if (keep != null) {
+                Files.createDirectories(java.nio.file.Path.of(keep));
+                try (var held = Files.list(to)) {
+                    for (java.nio.file.Path p : held.filter(Files::isRegularFile).toList())
+                        Files.copy(p, java.nio.file.Path.of(keep).resolve(p.getFileName()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                }
+            }
+        } catch (java.io.IOException e) {
+            flag(saved, "the twins' save could not be copied", e.toString());
+            return;
+        }
+        double[][] on = twinMonths(files, true), off = twinMonths(files, false);
+        if (on == null || off == null) { flag(saved, "a twin did not load", "slot " + TWIN_SLOT); return; }
+        int zeros = MoneyReform.zerosIn(off[date - saved - 2][2] / off[date - saved - 2][0], MoneyReform.DATE_AT);
+        double factor = on[date - saved - 1][0] / off[date - saved - 1][0];
+        out.printf("  the moneys' own reform on its date, against its twin: saved m%d, the date m%d; the prices %.1f times the founding's, %d zeros; the unit moved %,.0f times%n",
+                saved, date, off[date - saved - 2][2] / off[date - saved - 2][0], zeros, factor);
+        if (!(zeros > 0) || factor != Math.pow(10, zeros) || on[date - saved - 2][0] != off[date - saved - 2][0])
+            flag(date, "the moneys' own reform did not drop on its date the zeros the prices count", "zeros " + zeros + ", the unit moved " + factor);
+        for (int month : twinsPartedWhileHeld(on, off, saved, date)) {
+            int k = month - saved - 1;
+            double gap = twinGap(on[k], off[k]);
+            flag(month, "the twins across the moneys' own reform part before the residue's month", String.format("%.3g apart: %s", gap, twinParts(on[k], off[k], on[k][0] / off[k][0])), gap);
+        }
+        int firstParted = -1;
+        double lastGap = 0;
+        String partedBy = "";
+        for (int k = 0; k < TWIN_MONTHS; k++) {
+            double gap = twinGap(on[k], off[k]);
+            if (gap > TWIN_HELD_TO && firstParted < 0) {
+                firstParted = saved + 1 + k;
+                partedBy = twinParts(on[k], off[k], on[k][0] / off[k][0]);
+            }
+            lastGap = gap;
+        }
+        int told = 0, offTold = 0;
+        boolean offMoved = false;
+        for (int k = 0; k < TWIN_MONTHS; k++) {
+            told += (int) on[k][TWIN_NOTICES];
+            offTold += (int) off[k][TWIN_NOTICES];
+            offMoved |= off[k][0] != off[0][0];
+        }
+        if (told != 1 || on[date - saved - 1][TWIN_NOTICES] != 1)
+            flag(date, "the moneys' own reform was not told once, in its month", told + " notices, " + (int) on[date - saved - 1][TWIN_NOTICES] + " in the date's month");
+        if (offTold != 0 || offMoved)
+            flag(date, "the switch off did not hold the unit and the inbox still", offTold + " notices, the unit " + (offMoved ? "moved" : "held"));
+        out.printf("  ...the same city in both units to the billionth from m%d to m%d; %s; %.3g apart at m%d%n", saved + 1, date + TWIN_RESIDUE_AT - 1,
+                firstParted < 0 ? "and to the end of the year after" : "first parted at m" + firstParted + " (" + partedBy + ")", lastGap, saved + TWIN_MONTHS);
+    }
+
+    /** The twin row's figures a month parts by, each named with its two readings (the reformed copy's in the plain one's unit). */
+    static String twinParts(double[] on, double[] off, double f) {
+        String[] names = { "unit", "people", "price index", "notices", "month's GDP", "year's GDP", "rent", "rate", "cash", "debt", "deposits" };
+        StringBuilder s = new StringBuilder();
+        for (int c = 1; c < on.length; c++) {
+            if (c == TWIN_NOTICES) continue;
+            double a = c < TWIN_MONEY_FROM ? on[c] : on[c] * f;
+            if (Math.abs(a - off[c]) > 1e-9 * Math.max(1e-12, Math.abs(off[c])))
+                s.append(s.length() == 0 ? "" : ", ").append(String.format("%s %.10g on, %.10g off", names[c], a, off[c]));
+        }
+        return s.toString();
+    }
+
+    /** A save's slot for the twins, in their own scratch folder: never a player's. */
+    static final int TWIN_SLOT = 10;
+
+    /** One twin, loaded from the twins' folder with the switch as given and played TWIN_MONTHS months, its figures each month; null if it will not load. */
+    static double[][] twinMonths(GameFiles files, boolean on) {
+        Game copy = new Game(files);
+        PrintStream real = System.out;
+        System.setOut(new PrintStream(java.io.OutputStream.nullOutputStream()));
+        try {
+            copy.loadGameSave(TWIN_SLOT);
+            if (copy.getLoadFailure() != null) return null;
+            copy.getMoneyReform().setOn(on);
+            double[][] rows = new double[TWIN_MONTHS][];
+            for (int k = 0; k < TWIN_MONTHS; k++) {
+                copy.toggleNextMonth();
+                rows[k] = new double[] { copy.getDenomination().getUnit(), copy.getPopulationManager().getPopulation(), copy.getPriceIndex().getIndex(),
+                        copy.getInbox().all().stream().filter(n -> n.getKey().equals("moneys-reformed") && n.getRaised() == copy.getMonth()).count(),
+                        copy.getEconomyManager().getMonthGdp(), copy.getEconomyManager().getYearGdp(), DenominationCheck.rent(copy),
+                        copy.getForeignAccounts().getRate(), copy.getCash(), copy.getDebtManager().getAllPrincipal(), copy.getBank().getDeposits() };
+            }
+            copy.awaitSaves();
+            return rows;
+        } finally {
+            System.setOut(real);
+        }
+    }
 
     static void roundTrip(Game g, GameFiles files, int slot) {
 
@@ -7465,6 +7712,7 @@ public class LongPlaytest {
         // The city map (0.7.60): read back from its sidecar, the same map.
         if (g.hasCityMap()) {
             mapReloads++;
+            back.getCityMap(); // A native load defers decoding its saved sidecar until the first map request.
             if (back.hasCityMap() && back.getCityMap().same(g.getCityMap())) mapReloadsSame++;
             else flag(month, "the city map across a save", "slot " + slot);
             try {
@@ -8191,9 +8439,9 @@ public class LongPlaytest {
                 if (stop % 19 == 0) {
                     DebtManager m = g.getDebtManager();
                     if (m.foreignWindowOpen() && m.foreignRate() < m.getRate()) {
+                        // In US dollars, which the model keeps in their founding units through every reform: the floor is not divided; the rate's is (REV-CUR1 4).
                         double ask = Math.max(5_000 * PriceLevel.FACTOR,
-                                g.getEconomyManager().getMonthGdp() * .5
-                                        / Math.max(.01, fxRate(g)));
+                                usdFor(g, g.getEconomyManager().getMonthGdp() * .5));
                         /*
                          * TWENTY YEARS, home or abroad, since 0.7.1: term
                          * loans are issued at 10, 20, 30, 40 or 50 years
@@ -8203,7 +8451,7 @@ public class LongPlaytest {
                          */
                         if (BORROW_AT_HOME) {
                             // The same money, at home - see THE CITY'S OWN PAPER.
-                            double local = ask * Math.max(.01, fxRate(g));
+                            double local = localFor(g, ask);
                             g.handleLongBondForCash(local, 20, g.fundingLot("Term"));
                             log.add(String.format("  m%-5d borrowed $%,.0fk at home at %.2f%%",
                                     g.getMonth(), local, m.getRate() * 100));

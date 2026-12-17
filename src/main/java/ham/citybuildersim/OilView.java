@@ -402,8 +402,8 @@ public final class OilView {
                 Math.max(0, oil.platformWellsCommitted() - oil.platformWellsStanding()), Collections.unmodifiableList(series),
                 counted ? crudeIn : Double.NaN, counted ? crudeBill : Double.NaN, counted ? refiners : Double.NaN,
                 sold, bought, Collections.unmodifiableList(units),
-                Collections.unmodifiableList(products), reserve, Formats.INSTANCE.read(game.getLastInvestment(Sectors.OIL)), oil.atSeaWord(),
-                Formats.INSTANCE.read(game.getLastInvestment(Sectors.REFINING)), refinery);
+                Collections.unmodifiableList(products), reserve, game.getLastInvestment(Sectors.OIL), oil.atSeaWord(),
+                game.getLastInvestment(Sectors.REFINING), refinery);
     }
 
     /** A platform's name by its place: "Platform A" to "Platform Z", then "Platform 27" on. */

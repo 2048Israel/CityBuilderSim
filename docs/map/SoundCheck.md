@@ -1,6 +1,6 @@
 # SoundCheck.java - 821 lines · 23 methods · 4 constants · harnesses
 
-`ham/citybuildersim/SoundCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SoundCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > SND1's harness: the game's first sound - the effects tools.SoundEffects makes, the list that credits them, the volumes Settings keeps,
 > and ui.Sound, which plays them through a speaker that here only writes down what it is asked (SoundBench's ear).

@@ -910,8 +910,28 @@ public final class FollowBench {
         add(out, "in the copy, the prefs save writes no prefs file to the copy's own folder either",
                 !Files.exists(ui.game.getGameFiles().getDirectory().resolve(GamePrefs.FILE)));
 
+        // GLB1-A: P interrupts the replay's current panel. Leave from the panel goes to
+        // the globe even though this replay was entered from a session with a real city.
+        clicked(ui, railCell(ui, "People"));
+        boolean people = "showPopulationInfoMenu".equals(ui.currentScreen);
+        for (var type : List.of(KeyEvent.KEY_PRESSED, KeyEvent.KEY_RELEASED))
+            javafx.event.Event.fireEvent(ui.windowStack, new KeyEvent(type, "", "p", KeyCode.P, false, false, false, false));
+        layout(ui);
+        Button[] back = new Button[1];
+        walk(ui.titleContent(), n -> {
+            if (n instanceof Button b && b.getGraphic() != null) walk(b.getGraphic(), face -> {
+                if (face instanceof Label l && "Back to the replay".equals(l.getText())) back[0] = b;
+            });
+        });
+        add(out, "fixture: People opened in the copy and P offered Back to the replay", people && back[0] != null);
+        if (back[0] != null) back[0].fire();
+        add(out, "P and Back to the replay restore the open People panel",
+                people && back[0] != null && mode.isOn() && "showPopulationInfoMenu".equals(ui.currentScreen));
+
         // Back out, the next prefs save is the player's own, with the player's values.
         mode.leave();
+        add(out, "Leave from the replay bar returns to the globe with the real city still open",
+                ui.replayCityOpen() && ui.titleContent().getChildren().stream().anyMatch(MenuGlobe.class::isInstance));
         add(out, "leaving the replay gives the window the player's own prefs, the values they had", !mode.isOn() && ui.game == game && gson.toJson(ui.prefs).equals(values));
         ui.prefs.save(game.getGameFiles());
         add(out, "the first prefs save after the replay leaves the player's file as it was before the copy's clicks", Arrays.equals(before, ReplayCheck.bytesOrNull(file)));

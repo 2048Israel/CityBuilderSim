@@ -542,18 +542,18 @@ final class ServicesScreen {
         };
     }
 
-    /** A limit cell with its sparkline at the right of its figure and its change under the note. */
+    /** A limit cell with the sparkline beside the heading, a full row for the figure and the change under the note. */
     VBox kpiCell(Kpi k) {
         VBox cell = limitCell(k.label(), k.value(), k.note(), k.tone(), k.where(), k.go());
         if (k.series() == null) return cell;
         HistorySave history = ui.game.getHistorySave();
-        Node figure = cell.getChildren().get(1);
-        cell.getChildren().remove(1);
+        Node heading = cell.getChildren().remove(0);
         Region gap = Kept.region();
         HBox.setHgrow(gap, Priority.ALWAYS);
-        HBox top = Kept.row(6, figure, gap, sparkline(history.aligned(k.series()), history.getMonth(), Palette.PEOPLE, 64, 16));
+        Region trend = sparkline(history.aligned(k.series()), history.getMonth(), Palette.PEOPLE, 64, 16);
+        HBox top = Kept.row(4, heading, gap, trend);
         top.setAlignment(Pos.CENTER_LEFT);
-        cell.getChildren().add(1, top);
+        cell.getChildren().add(0, top);
         String d = change(k.series(), k.change());
         if (d != null) {
             cell.getChildren().add(Kept.scope("change", () -> {
@@ -809,7 +809,7 @@ final class ServicesScreen {
         HBox line = Kept.row(Palette.GAP, infoLine(text, whole, false, Palette.SIZE_BODY, Palette.TEXT_LABEL,
                 narrow() ? PanelPieces.WIDE - PRICE_DOOR : 700),
                 Pieces.door(door, Palette.MONEY, () -> {
-                    ui.policyScreen.policyArea = "Promises";
+                    ui.policyScreen.policyArea = PolicyScreen.PROMISES;
                     ui.policyScreen.policyPage = policyPage;
                     ui.policyScreen.dropProposal();
                     ui.policyScreen.showPolicyMenu();
@@ -2667,8 +2667,8 @@ final class ServicesScreen {
         HBox.setHgrow(said, Priority.ALWAYS);
         said.setMinWidth(0);
         HBox line = Kept.row(10, Pieces.icon(Icons.SLIDERS, Palette.MONEY_OUT, 14), said, Kept.scope("info", () -> Pieces.infoButton(SUBSIDY_INFO, false)),
-                Pieces.doorPill("Policy › Promises", Icons.POLICY, Palette.ACCENT, () -> {
-                    ui.policyScreen.policyArea = "Promises";
+                Pieces.doorPill("Policy › " + PolicyScreen.PROMISES, Icons.POLICY, Palette.ACCENT, () -> {
+                    ui.policyScreen.policyArea = PolicyScreen.PROMISES;
                     ui.policyScreen.policyPage = "Schools";
                     ui.policyScreen.dropProposal();
                     ui.policyScreen.showPolicyMenu();
@@ -2814,8 +2814,9 @@ final class ServicesScreen {
 
     /** The net as a phrase worded by its sign (UX20: the tile and the books printed -getNetCost() under a cost label, so a surplus stood under "cost"). */
     private static String netPhrase(double net) {
-        double dollars = toDollars(net);
-        return dollars >= 1 ? "net cost " + tightMoney(dollars) + " a month" : dollars <= -1 ? "net surplus " + tightMoney(-dollars) + " a month" : "net nothing a month";
+        double dollar = Money.foldAt(.001);
+        return net >= dollar ? "net cost " + tightMoney(toDollars(net)) + " a month"
+                : net <= -dollar ? "net surplus " + tightMoney(toDollars(-net)) + " a month" : "net nothing a month";
     }
 
     /**
@@ -2906,8 +2907,7 @@ final class ServicesScreen {
     record RungFacts(double left, double cost, double after, String line, SchoolingLadder.Verdict verdict) { }
 
     static RungFacts rungFacts(SchoolingLadder.Row row, SchoolingLadder.View view, PopulationManager pm, String openings) {
-        double left = Math.max(0, row.afterCost());
-        double cost = Math.max(0, row.paid() - left);
+        double left = row.payAfterCourseForBar(), cost = row.courseCostForBar();
         double posts = postsOf(row, pm), holders = SchoolingLadder.holders(row, pm);
         // The verdict is the model's own, struck on the ladder's own standing posts (SchoolingLadder.posts(): licensed jobs are no prospect of a degree).
         SchoolingLadder.Verdict verdict = view.verdict(row.qualification(), SchoolingLadder.posts(row, pm));
@@ -2916,13 +2916,6 @@ final class ServicesScreen {
                 + people(holders) + (Math.round(holders) == 1 ? " holder" : " holders")
                 + (openings == null ? "" : " · " + openings);
         return new RungFacts(left, cost, row.afterCost(), line, verdict);
-    }
-
-    /** The ladder's common scale: the most any step pays a month, so every bar is drawn on one. */
-    static double rungScale(SchoolingLadder.View view) {
-        double most = 1e-6;
-        for (SchoolingLadder.Row row : view.rows()) most = Math.max(most, row.paid());
-        return most;
     }
 
     /** The tone a verdict of the ladder is said in: no posts red, a step under or far above the one below amber, the rest the quiet grey. */
@@ -2964,7 +2957,7 @@ final class ServicesScreen {
         }));
         HBox right = Kept.row(6, Kept.scope("info", () -> Pieces.infoButton(QUALIFICATION_INFO, false)), switcher);
         right.setAlignment(Pos.CENTER_RIGHT);
-        final double scale = rungScale(view);
+        final double scale = view.payScale(ui.game.getDenomination().getUnit());
         VBox c = card();
         c.getChildren().add(PanelPieces.groupHead(Icons.CAP_CROSS, Palette.PEOPLE, "The ladder of qualifications", null, right));
         for (SchoolingLadder.Row row : view.rows()) c.getChildren().add(Kept.scope(row.qualification(), () -> rung(row, view, scale, all)));
@@ -4324,7 +4317,7 @@ final class ServicesScreen {
          * will go looking for the missing money.
          */
         double gap = service.getGrossCost() - namedCost;
-        if (Math.abs(toDollars(gap)) > 1) {
+        if (Math.abs(gap) > Money.foldAt(.001)) {
             column.getChildren().add(Kept.scope("gap", () -> sLine("Not in the table above", tightMoney(toDollars(gap)), Palette.TEXT_MUTED)));
             column.getChildren().add(Kept.scope("gap note", () -> sNote(
                     "Healthcare buildings that provide no care type of their own, and the "

@@ -1,6 +1,6 @@
 # LicenceFees.java - 734 lines · 62 methods · 5 constants · model
 
-`ham/citybuildersim/LicenceFees.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LicenceFees.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The patent rent on discoveries imported by a city founded the 1900 way.
 > 

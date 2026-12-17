@@ -498,15 +498,7 @@ final class InfrastructureScreen {
 
     /** Scroll the page to a node on it (Transit's "the fare" step, which opens the fare card). */
     void scrollTo(Node target) {
-        if (body == null || target == null || body.getContent() == null) return;
-        double contentH = body.getContent().getBoundsInLocal().getHeight();
-        double viewH = body.getViewportBounds().getHeight();
-        if (contentH <= viewH) return;
-        javafx.geometry.Bounds at = target.localToScene(target.getBoundsInLocal());
-        javafx.geometry.Bounds top = body.getContent().localToScene(body.getContent().getBoundsInLocal());
-        if (at == null || top == null) return;
-        double y = at.getMinY() - top.getMinY() - 12;
-        body.setVvalue(Math.max(0, Math.min(1, y / (contentH - viewH))));
+        Pieces.scrollTo(body, target, 12);
     }
 
     /* =====================================================================
@@ -1358,8 +1350,8 @@ final class InfrastructureScreen {
         double level = policy.getExpectedLevel();
         java.util.function.DoubleFunction<String> reads = r -> r <= 0 ? "free" : unitPrice(r * level);
         // ...to the cap in today's unit (B6, 0.7.47), as TaxPolicy.setTransitFare() holds it.
-        Ladder ladder = ui.policyScreen.ownLadder("fare", fare, 0,
-                policy.maxTransitFare(), policy.maxTransitFare() / 20, reads);
+        Ladder ladder = ui.policyScreen.ownLadder("fare", fare,
+                Ladder.money(0, TaxPolicy.MAX_TRANSIT_FARE, TaxPolicy.MAX_TRANSIT_FARE / 20, ui.game.getDenomination()), reads);
         /*
          * ...AND THE ANCHOR ON THE CARD (0.7.49): the dial's founding price
          * and the level it is charged at, which the (i) alone carried; and a
@@ -1373,7 +1365,7 @@ final class InfrastructureScreen {
                         // UX9: the ride in today's money (the reading above) and against a drive's fuel in per cent; the dial's founding price
                         // and the price level it is scaled by - the drift of every price - stay in the (i), not as a multiplier on the card.
                         fare <= 0 ? "free: nobody pays to ride"
-                                : money(policy.monthlyFare()) + " a month for " + String.format("%.0f", TaxPolicy.JOURNEYS_A_MONTH)
+                                : unitPrice(policy.monthlyFare()) + " a month for " + String.format("%.0f", TaxPolicy.JOURNEYS_A_MONTH)
                                   + " journeys" + (roads.getFuelPerJourney() > 0
                                         ? " · a ride costs " + pct(policy.chargedFare() / roads.getFuelPerJourney()) + " of a drive's fuel" : ""),
                         List.of(words(fareWeighs(roads, policy), narrow() ? Palette.SIZE_BODY : Palette.SIZE_LABEL, Palette.TEXT_LABEL)),

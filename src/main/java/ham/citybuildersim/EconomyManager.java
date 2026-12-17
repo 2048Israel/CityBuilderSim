@@ -1728,7 +1728,7 @@ public class EconomyManager {
                 s.addCash(interim);
                 GameLog.note(String.format(
                         "%s could not pay its bills: its creditors took a loss, and the bank lent the %s still unpaid as interim financing, ranked ahead of its other debt.",
-                        s.key(), Currency.writing().write(String.format("%,.0fk", interim))));
+                        s.key(), Formats.INSTANCE.sum(interim)));
             }
             double forgiven = businessDebtManager.takeOverdraftForgiven(s.key());
             overdraftForgivenThisMonthBySector.put(s.key(), forgiven);
@@ -1738,7 +1738,7 @@ public class EconomyManager {
                 overdraftForgivenBySector.merge(s.key(), forgiven, Double::sum);
                 GameLog.note(String.format(
                         "%s went bankrupt: %s of bills it could not pay were written off.",
-                        s.key(), Currency.writing().write(String.format("%,.0fk", forgiven))));
+                        s.key(), Formats.INSTANCE.sum(forgiven)));
             }
         }
         return writtenOff;
@@ -2848,7 +2848,16 @@ public class EconomyManager {
     }
 
     double[] governmentMonthToSave()          { return nationalAccounts.governmentToSave(); }
-    void restoreGovernmentMonth(double[] m)   { nationalAccounts.restoreGovernment(m); }
+
+    void restoreGovernmentMonth(double[] m) {
+        nationalAccounts.restoreGovernment(m);
+        // The rebuild used today's dials. The next settlement takes the amounts the completed payroll owed.
+        totalWageTax = nationalAccounts.getTaxWage();
+        totalContributions = nationalAccounts.getContributions();
+        totalEiPremiums = nationalAccounts.getEiPremiums();
+        totalHealthPremiums = nationalAccounts.getHealthPremiums();
+        subsidiesPaid = nationalAccounts.getSubsidies();
+    }
 
     public double getMonthGdp() { return nationalAccounts.getGdp(); }
     public double getYearGdp()  { return yearGDP; }
@@ -2856,14 +2865,13 @@ public class EconomyManager {
     /** The income rate - the three income taxes together, TaxPolicy.getIncomeTaxRate(): the profit rate once they have parted (0.7.4). */
     public double getTaxRate()  { return taxPolicy.getIncomeTaxRate(); }
 
-    public void setPreviousGdp(HistorySave historySave) {
-        List<Double> gdp = new ArrayList<>(historySave.getGdp());
-        int start = Math.max(0, gdp.size() - 11);
-        List<Double> last11 = gdp.subList(start, gdp.size());
+    public void setPreviousGdp(HistorySave historySave, int currentMonth) {
         yearGDP = nationalAccounts.getAnnualGdp();
         if (yearGDP == 0) {
             yearGDP = GDP;
-            for (Double d : last11) yearGDP += d;
+            // Called after this month's accounts close, before its graph point is recorded.
+            for (double value : historySave.monthlyWindow("gdp", currentMonth - 1, YearBook.MONTHS_A_YEAR - 1))
+                if (!Double.isNaN(value)) yearGDP += value;
         }
     }
 
@@ -3007,6 +3015,12 @@ public class EconomyManager {
         steepPricePerSqFt *= scale;
         // ...and the statements' reads at the last push (0.7.75): money moves, square feet and units do not.
         for (double[][] m : debtMovedAtSheet.values()) for (double[] row : m) for (int i = 0; i < row.length; i++) row[i] *= scale;
+        for (double[][] schedule : debtByKind.values()) {
+            scaleArray(schedule[BusinessDebtManager.OWED], scale);
+            scaleArray(schedule[BusinessDebtManager.WITHIN_YEAR], scale);
+            scaleArray(schedule[BusinessDebtManager.WITHIN_FIVE], scale);
+        }
+        for (double[] amounts : interestByKind.values()) scaleArray(amounts, scale);
         for (double[] v : valuedAt.values()) { v[1] *= scale; v[3] *= scale; }
         for (double[] v : valuedByClass.values()) { v[3] *= scale; v[4] *= scale; v[5] *= scale; }
         totalPropertyTax *= scale;
@@ -3061,6 +3075,7 @@ public class EconomyManager {
         equityRaised.replaceAll((k, v) -> v * scale);
         dividendsPaid.replaceAll((k, v) -> v * scale);
         sharesBoughtBack.replaceAll((k, v) -> v * scale);
+        stolen.replaceAll((k, v) -> v * scale);
         depositInterestPaid.replaceAll((k, v) -> v * scale);
         overdraftForgivenBySector.replaceAll((k, v) -> v * scale);
         overdraftForgivenThisMonthBySector.replaceAll((k, v) -> v * scale);

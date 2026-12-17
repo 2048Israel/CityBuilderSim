@@ -3,8 +3,8 @@ package ham.citybuildersim.sectors;
 import ham.citybuildersim.BuildingType;
 import ham.citybuildersim.BuildingsTemplate;
 import ham.citybuildersim.BusinessInvestment;
-import ham.citybuildersim.Currency;
 import ham.citybuildersim.Game;
+import ham.citybuildersim.MoneyText;
 import ham.citybuildersim.Good;
 import ham.citybuildersim.GoodsMarket;
 import ham.citybuildersim.NewUnit;
@@ -506,10 +506,11 @@ public abstract class ProcessingSector extends Sector {
         List<SpreadPlanner.Candidate> all = overYear(appraise(plans, game), plans, game, held);
         SpreadPlanner.Candidate best = SpreadPlanner.best(all);
         if (best != null) {
-            return new BusinessInvestment.Decision(sector, best.template(), 1, String.format(
+            MoneyText.Writer w = new MoneyText.Writer();
+            return new BusinessInvestment.Decision(sector, best.template(), 1, w.keep(String.format(
                     "%s earns %s a month on %s at the city's prices, %.2f%% a month%s", a(best.template().getName()),
-                    Currency.writing().write(String.format("%,.1fk", best.earns())), Currency.writing().write(String.format("%,.0fk", best.cost())), 100 * best.score(),
-                    yearWords(best.template(), held)), true);
+                    w.tenthThousands(best.earns()), w.wholeThousands(best.cost()), 100 * best.score(),
+                    yearWords(w, best.template(), held))), true);
         }
         SpreadPlanner.Candidate land = SpreadPlanner.bestBlockedByLand(all);
         if (land != null) return BusinessInvestment.Decision.noLand(sector, plans.landReason(land.template()));
@@ -517,14 +518,16 @@ public abstract class ProcessingSector extends Sector {
         if (fed == null) {
             return BusinessInvestment.Decision.no(sector, all.isEmpty() ? "no works to build" : "no feed for any of its works");
         }
-        String money = fed.refusal(SpreadPlanner.Gate.MONEY), staff = fed.refusal(SpreadPlanner.Gate.STAFF);
+        MoneyText money = fed.moneyText();
+        String staff = fed.refusal(SpreadPlanner.Gate.STAFF);
         // ...a staffing refusal rides with its test, so the wage can answer it (LD1, WantedPosts).
         if (money == null && staff != null) {
             return BusinessInvestment.Decision.unstaffed(sector, staffing(fed.template(), 1), staff);
         }
-        return BusinessInvestment.Decision.no(sector, money != null
-                ? a(fed.template().getName()) + " " + money + yearWords(fed.template(), held) + (fed.earns() > 0 ? "" : ": it does not pay")
-                : fed.why());
+        if (money == null) return BusinessInvestment.Decision.no(sector, fed.why());
+        MoneyText.Writer w = new MoneyText.Writer();
+        return BusinessInvestment.Decision.no(sector, w.keep(a(fed.template().getName()) + " " + w.embed(money)
+                + yearWords(w, fed.template(), held) + (fed.earns() > 0 ? "" : ": it does not pay")));
     }
 
     /**
@@ -554,11 +557,11 @@ public abstract class ProcessingSector extends Sector {
     }
 
     /** The plan's words for a candidate its year held lower: its mean over the months noted, against the month's; nothing for one the month decided. */
-    private String yearWords(BuildingsTemplate t, Map<BuildingsTemplate, Double> held) {
+    private String yearWords(MoneyText.Writer w, BuildingsTemplate t, Map<BuildingsTemplate, Double> held) {
         Double month = held.get(t);
         if (month == null) return "";
         return String.format(", its mean over its last %d months (%s this month)", planner.marginMonths(kindOf(t)),
-                Currency.writing().write(String.format("%,.1fk", month)));
+                w.tenthThousands(month));
     }
 
     /** What one more of its works would earn its owner a month: the planner's estimate (THE PLAN) - what Game.consider() tests the order on, and the build card shows. */

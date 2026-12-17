@@ -163,6 +163,7 @@ public class SimulationEngine {
 
         updateEconomy(game);
         updateServices(game);
+        game.publishDebtMarketBetweenPresses();
     }
 
     public void updatePopulation(Game game) {

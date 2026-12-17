@@ -591,4 +591,10 @@ public class LuxuryRetail extends Sector {
         chargedMargin = Double.NaN;
         rMargin = rTargetMargin = MARGIN_FLOOR;
     }
+
+    @Override
+    protected void redenominateExtras(double scale) {
+        rLanded *= scale;
+        sellPrice *= scale;
+    }
 }

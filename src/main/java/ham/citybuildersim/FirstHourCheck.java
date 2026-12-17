@@ -60,8 +60,8 @@ import java.util.Set;
  *      the map's key at the clock's play, back at the goal once the window lets it show), its title, words, chips, dots and buttons are drawn whole
  *      inside the window, and neither Space nor a press or the wheel on the page beneath changes anything; the card is placed
  *      again when the window is resized, automatic building's control scrolled in where a short window over a long advice
- *      list leaves it wholly below the page's view; the tour can always go on: in the least window (960 x 540 seen, no smaller, on any screen and scale) and windows of
- *      1024 x 640, 1280 x 720 and an odd 1100 x 620, with automatic building off and on, every card's controls lie wholly in
+ *      list leaves it wholly below the page's view; the tour can always go on: in the least window (1280 x 720 seen, no smaller, on any screen and scale) and windows of
+ *      1280 x 800, 1366 x 768 and an odd 1470 x 830, with automatic building off and on, every card's controls lie wholly in
  *      the window under their own middles, a ring's opening has its middle off the card, and a press by
  *      coordinates there or on the main button moves the tour on (REV-TOUR2 deltas 9 and 10). Automatic building's card carries the real switch, off by default: Turn it on (and Enter, section 8's)
  *      turns it on through AutoBuilder.setOn with its decision, I'll build it myself (and Right, section 8's) leaves it off,
@@ -73,10 +73,10 @@ import java.util.Set;
  *      the city at the founding, Run the city later, on a city in its second year and off AAA, whose letter and year the
  *      cards show) starts the clock at the speed it had, the city otherwise untouched. The menu's Tutorial is a row of its
  *      column, never at the top right (TOUR2): on an empty folder's start screen it is first, big, filled and focused, with
- *      no Continue; with an autosave it is third, under Continue and New city; with only a save that cannot be read there
+ *      no Continue; with an autosave it follows Load a city; with only a save that cannot be read there
  *      is no new player's button and no dead Continue (New city first); pressed with no city open it opens the founding
- *      page, and the menu again leaves that; in a city it is under New city, starts the tour there, and the column fits at
- *      1536 x 864 and at 1280 x 720 with Record and Replay (the start screen's column at both sizes is section 1's).
+ *      page, and the menu again leaves that; in a city it is under Settings, starts the tour there, and the column fits at
+ *      1536 x 864 and at 1280 x 720 with the film control and Quit to desktop (the start screen's column at both sizes is section 1's).
  *   7. The first hour's labels say it plainly (the relabels): on a city founded as a player founds one and on a played one
  *      (a second year, in debt, its wealth past five years of revenue), in the window at both sizes, each relabelled label the
  *      city shows is on show and is its constant (the INFLATION tile's first rate, the OUT OF WORK tile's line, the GDP tile's
@@ -105,6 +105,12 @@ import java.util.Set;
  *      a second button's press to the first's node, the search typed a key at a time, and a node taken out and put back after
  *      its press never given the gesture back (delta 7); a release and a second press in one turn leave the second held; a
  *      press whose consuming layer goes in it is let go at its release, and the window hidden lets a press go (delta 8).
+ *   11. The exit that could not save (SVS1 REV #1, #11, #15, #17), through the window's own handlers: Load's autosave with a city
+ *      open asks first; Quit and the close request with slot 0's write refused show the card and exit nothing (the window's
+ *      exit seam sees none); a failed numbered Save still in the writer at Quit is shown before any exit; and with the writer
+ *      held Quit gives the window back at once, "Saving..." up, its Quit without saving exiting through the seam.
+ *   12. The second copy's window (SVS1 REV round 2 #8): started as a player's launch starts it, with no game, the launcher's claim
+ *      IN_USE, it says the game is already running, makes no Game and opens no saves folder.
  *   Where cbs.tour.pictures names a folder, section 5 writes a PNG of every card, section 4 one of the offer, and sections 1 to 3
  *   the first five minutes: the founding page as it opens, the opening policies with the defaults button, the advice box at
  *   the founding month and on the played city.
@@ -130,10 +136,15 @@ public class FirstHourCheck {
     /** How long a bench's founding page is left to show it opens as it was (ms): long enough for the quick start's worker to have answered, were it to run. */
     static final long BENCH_QUIET_MS = 3_000;
 
-    /** A window too short for automatic building's card to show at the top of Build, as short as the window is let be: its control lies wholly below the page's view until the tour scrolls it in (REV-TOUR2 2; 460 tall until the window had a least). */
-    static final double[] SHORT = {1536, LeastWindow.HIGH};
+    /**
+     * A window too short for automatic building's card to show at the top of Build: on a screen this size, smaller than the least, which
+     * the window then follows (LeastWindow's second rule), its control lies wholly below the page's view until the tour scrolls it in
+     * (REV-TOUR2 2; 460 tall until the window had a least). WIN1: at the least, 720 tall, Build's panel (560 px, its advice capped at
+     * BuildAdvice.MAX_SUGGESTIONS) holds the control in view, so the scroll-in is for a screen smaller than the least.
+     */
+    static final double[] SHORT = {1536, 540};
 
-    /** The least window the game is let be (UserInterface's: 1080p at 200%), where the page is wider than the window and its sides out of it. */
+    /** The least window the game is let be (LeastWindow's: 1080p at 150%, WIN1), where the page is wider than the window and its sides out of it. */
     static final double[] LEAST = {LeastWindow.WIDE, LeastWindow.HIGH};
 
     /** Screens the window's least is checked on, {wide, high, scale} in physical px: 1366 x 768 at 100%, 1920 x 1080 at 100, 150 and 200%, 3840 x 2160 at 200 and 300% (REV-TOUR2 delta 11). */
@@ -151,10 +162,10 @@ public class FirstHourCheck {
     /** A 1366 x 768 screen at 100% under a window still at 200%, as ROUNDED's and the window's scale last: Windows JavaFX rescales a window dragged onto another screen only once more than 60% of it is there (REV-TOUR2 delta 13). */
     static final double[] MIXED = {1366, 768 - TASKBAR, 1, 1366, 768 - TASKBAR, 2};
 
-    /** Windows a player may shrink the game to above the least, the last an odd one: the tour walked in each and in LEAST by presses alone (REV-TOUR2 delta 10). */
-    static final double[][] SMALL = {{1024, 640}, {1280, 720}, {1100, 620}};
+    /** Windows a player may shrink the game to above the least, the last an odd one: the tour walked in each and in LEAST by presses alone (REV-TOUR2 delta 10; WIN1: the Steam Deck's 1280 x 800, an old laptop's 1366 x 768, above the least that grew to 1280 x 720). */
+    static final double[][] SMALL = {{1280, 800}, {1366, 768}, {1470, 830}};
 
-    /** The least window the main menu's column must fit in a city, with Record and Replay and the tutorial's row (TOUR2). */
+    /** The least window the pause box must fit, with the film control and the tutorial's row. */
     static final double[] MENU_LEAST = {1280, 720};
 
     /** How long the city in that window has stood unbuilt (months): its advice list long enough to put automatic building's card under the fold (REV-TOUR2 2). */
@@ -193,6 +204,8 @@ public class FirstHourCheck {
             labels();
             theFence();
             theFenceReads();
+            theExitThatCannotSave();
+            theSecondCopysWindow();
         } catch (Throwable t) {
             t.printStackTrace(out);
             out.println("FAIL: " + t);
@@ -528,7 +541,7 @@ public class FirstHourCheck {
                     String.valueOf(next(g, NO_ALERT, running)));
             check("...Build seen: Borrow is suggested only if a project needs funding, " + clock,
                     names(next(g, NO_ALERT, running, FirstHour.Step.BUILD), FirstHour.Step.DEBT,
-                            "If a project needs funding, open Borrow to see what it would cost."));
+                            "If a project needs funding, check costs in Borrow."));
             check("...Build and Borrow seen: POLICIES, " + clock, names(next(g, NO_ALERT, running, FirstHour.Step.BUILD, FirstHour.Step.DEBT), FirstHour.Step.POLICIES, FirstHour.POLICIES));
         }
         check("...Build, Borrow and Policy seen, the clock paused: PLAY again", names(next(g, NO_ALERT, false, FirstHour.Step.BUILD, FirstHour.Step.DEBT, FirstHour.Step.POLICIES),
@@ -666,9 +679,9 @@ public class FirstHourCheck {
                 continue;
             }
             Alerts.Page page = first.reading().pages().get(0);
-            boolean ok = n.step() == FirstHour.Step.WARNING && n.alert() == first && n.page() == page && n.words().equals(FirstHour.warningWords(first, page))
-                    && n.words().contains(first.title()) && n.words().contains(page.label());
-            if (!ok) wrong.add(when + ": " + n.step() + " \"" + n.words() + "\" against " + first.kind() + " \"" + FirstHour.warningWords(first, page) + "\"");
+            boolean ok = n.step() == FirstHour.Step.WARNING && n.alert() == first && n.page() == page && n.words().equals(FirstHour.warningWords(g, first, page))
+                    && n.words().contains(first.title()) && n.words().contains(page.label(g));
+            if (!ok) wrong.add(when + ": " + n.step() + " \"" + n.words() + "\" against " + first.kind() + " \"" + FirstHour.warningWords(g, first, page) + "\"");
         }
     }
 
@@ -725,6 +738,9 @@ public class FirstHourCheck {
 
         quietly(() -> { b.clickAdvice(); return null; });
         check(at + ": a click on BUILD opens Build's screen, and Build is seen", b.screen().equals(FirstHourBench.buildScreen()) && b.seen().contains(FirstHour.Step.BUILD), b.screen() + " " + b.seen());
+        String margin = Formats.INSTANCE.percentage(g.getAutoBuilder().getSlack(), "%.0f%%");
+        check(at + ": Build explains its current spare margin against forecast demand",
+                b.words().contains("Automatic building targets capacity " + margin + " above forecast demand for essential services."), margin);
         b.toGround();
         check(at + ": ...back on the map the box has moved on to DEBT", b.expectedNext().step() == FirstHour.Step.DEBT && (FirstHour.TRY_BORROW + " ›").equals(b.adviceWords()), b.adviceWords());
         adviceNow(b, t, "debt");
@@ -781,7 +797,7 @@ public class FirstHourCheck {
             b.toGround();
             quietly(() -> { b.openAlertPage(want.page(), want.alert().kind()); return null; });
             String byCard = b.screen();
-            check(at + ": a click on the warning opens the page the alert's card button opens (" + want.page().label() + "): " + byLink,
+            check(at + ": a click on the warning opens the page the alert's card button opens (" + want.page().label(played) + "): " + byLink,
                     !byLink.equals(FirstHourBench.mapScreen()) && byLink.equals(byCard), byLink + " against " + byCard);
         }
         b.close();
@@ -900,7 +916,7 @@ public class FirstHourCheck {
             check(at + ": ...the same month, money and buildings as the twin", books(g).equals(books(twin)), books(g) + " against " + books(twin));
             sameBooks(at + ": the skipped city and the twin founded without the offer", g, twin);
             sameCity(at + ": the skipped city and the twin founded without the offer are the same save", g, twin);
-            if (size == WINDOWS[0]) againAtEveryFounding(f, b);
+            if (size == WINDOWS[0]) againAtEveryFounding(f, b, g);
             t.close();
             b.close();
         }
@@ -908,9 +924,13 @@ public class FirstHourCheck {
     }
 
     /** A second city founded in the same player's window is offered it again: asked at every founding. */
-    static void againAtEveryFounding(Founding f, FirstHourBench b) throws Exception {
+    static void againAtEveryFounding(Founding f, FirstHourBench b, Game game) throws Exception {
         // The first city has left a save in the folder, so this one is a later city: its popup has no defaults button, and "Start as it stands" opens it.
+        NewGameCheck.FoundingIdentity previous = NewGameCheck.foundingIdentity(game);
         quietly(() -> { b.found(f); return null; });
+        NewGameCheck.FoundingIdentity next = NewGameCheck.foundingIdentity(game);
+        check("asked at every founding: the new city and history share a fresh root identity, with no prior pair, origin or session",
+                next.unwritten() && next.replaces(previous));
         quietly(() -> { b.press("Start as it stands"); return null; });
         check("asked at every founding: a second city founded in the same window is offered the tutorial again", b.offerUp() && b.screen().equals(FirstHourBench.mapScreen()),
                 b.screen() + ", offer " + b.offerUp());
@@ -952,7 +972,7 @@ public class FirstHourCheck {
             FirstHour.WARNINGS_CARD, FirstHour.RAIL_CARD, FirstHour.GO_CARD);
 
     /** The building types each of the build card's chips names: together they must be every type the city builds itself (BuildAdvice's city categories). */
-    static final Map<String, Set<BuildingType>> BONE_TYPES = Map.of("power", EnumSet.of(BuildingType.ELECTRICITY), "water", EnumSet.of(BuildingType.WATER),
+    static final Map<String, Set<BuildingType>> SERVICE_TYPES = Map.of("power", EnumSet.of(BuildingType.ELECTRICITY, BuildingType.WATER),
             "roads", EnumSet.of(BuildingType.INFRASTRUCTURE, BuildingType.PORTS), "schools", EnumSet.of(BuildingType.EDUCATION),
             "care", EnumSet.of(BuildingType.HEALTHCARE), "police", EnumSet.of(BuildingType.SAFETY));
 
@@ -1017,15 +1037,17 @@ public class FirstHourCheck {
         // The build card's chips: every type the city builds and no other.
         Set<BuildingType> named = EnumSet.noneOf(BuildingType.class), cityBuilds = EnumSet.noneOf(BuildingType.class);
         boolean known = true;
-        for (FirstHour.Chip ch : FirstHour.BONES) {
-            Set<BuildingType> t = BONE_TYPES.get(ch.key());
+        for (FirstHour.Chip ch : build.chips()) {
+            Set<BuildingType> t = SERVICE_TYPES.get(ch.key());
             if (t == null) known = false;
             else named.addAll(t);
         }
         for (BuildAdvice.Category c : BuildAdvice.categories()) if (c.cityBuilds()) cityBuilds.addAll(c.types());
         check("the build card's chips name every building the city builds itself and no other (BuildAdvice's city categories: " + cityBuilds + ")",
                 known && named.equals(cityBuilds), named + " against " + cityBuilds);
-        check("...and automatic building's words name the same six", FirstHour.BONES.stream().allMatch(ch -> FirstHour.AUTO_OFF.toLowerCase().contains(ch.name().toLowerCase())
+        List<String> categories = BuildAdvice.categories().stream().filter(BuildAdvice.Category::cityBuilds).map(BuildAdvice.Category::name).toList();
+        check("...the chips use Build's category names in order", build.chips().stream().map(FirstHour.Chip::name).toList().equals(categories), build.chips().toString());
+        check("...and automatic building's words name the same services", build.chips().stream().allMatch(ch -> FirstHour.AUTO_OFF.toLowerCase().contains(ch.name().toLowerCase())
                 && FirstHour.AUTO_ON.toLowerCase().contains(ch.name().toLowerCase())));
 
         // The borrow card's letters: the ladder holds every letter the game gives, and the city's own is the one marked.
@@ -1043,6 +1065,9 @@ public class FirstHourCheck {
         check("...at every rating, the card shows AAA, BBB and CCC with the city's own among them in the ladder's order, and only the city's own is marked \"" + FirstHour.YOURS + "\"", marked);
         check("...and on a founded city the letter marked is the city's own, Game.getCreditRating() (" + model.getCreditRating() + ")",
                 borrow.chips().stream().filter(ch -> ch.words() != null).map(FirstHour.Chip::name).toList().equals(List.of(model.getCreditRating())), borrow.chips().toString());
+
+        check("the four policy chips use the names of the corresponding Policy tabs",
+                rules.chips().stream().map(FirstHour.Chip::name).toList().equals(FirstHourBench.policyTabs()), rules.chips().toString());
 
         // The rest of the rail: the rail's own entries in its order, less the two with cards of their own.
         List<String> railKeys = FirstHour.RAIL.stream().map(FirstHour.RailLine::key).toList();
@@ -1108,9 +1133,9 @@ public class FirstHourCheck {
         List<FirstHour.Card> cards = FirstHour.cards(g);
         FirstHour.Card auto = cards.get(2);
         quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
-        quietly(() -> { b.resize(SHORT[0], SHORT[1]); return null; });
+        quietly(() -> { b.onScreen(SHORT[0], SHORT[1]); b.resize(SHORT[0], SHORT[1]); return null; });
         b.until(10_000, () -> b.windowSize()[0] == SHORT[0] && b.windowSize()[1] == SHORT[1]);
-        check("fixture: at " + (int) SHORT[0] + " x " + (int) SHORT[1] + ", on card 2 of a city " + FOLD_MONTHS + " months unbuilt, automatic building's control (" + auto.control()
+        check("fixture: at " + (int) SHORT[0] + " x " + (int) SHORT[1] + ", on a screen that size, smaller than the least, on card 2 of a city " + FOLD_MONTHS + " months unbuilt, automatic building's control (" + auto.control()
                 + ") lies wholly below Build's view", b.tourIndex() == 1 && b.belowView(auto.control()), "control and view (top, foot) " + java.util.Arrays.toString(b.inView(auto.control())));
         quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
         FirstHourBench.Stand st = cardStands("below the fold", b, g, 2, cards.size(), auto, cards.get(0).page());
@@ -1384,6 +1409,11 @@ public class FirstHourCheck {
                 for (int i = 0; i < n && b.tourUp(); i++) {
                     FirstHourBench.Step st = b.step();
                     String where = at + ", automatic building " + (auto ? "on" : "off") + ", card " + (i + 1) + " " + st.stop();
+                    if (FirstHour.GO_CARD.equals(st.stop())) {
+                        FirstHourBench.Stand goal = b.stand();
+                        if (!FirstHour.GOAL_CONTROL.equals(goal.control()) || !goal.whole())
+                            faults.add(where + ": population goal outside the scene " + java.util.Arrays.toString(goal.controlBox()));
+                    }
                     String main = i + 1 == n ? FirstHour.lastButton(g) : FirstHour.AUTO_CARD.equals(st.stop()) && !g.getAutoBuilder().isOn() ? FirstHour.TURN_ON : FirstHour.NEXT;
                     double[] mainBox = null;
                     walked++;
@@ -1462,25 +1492,25 @@ public class FirstHourCheck {
         check("the screen a 1000 px window is on, of a 1920 x 1080 screen and a 1366 x 768 one at its right, is the one holding the most of it: wholly on the second, the second;"
                 + " across both, more on the first, the first, and more on the second, the second; on neither, none (the primary's room)", java.util.Arrays.equals(on, new int[] {1, 0, 1, -1}), java.util.Arrays.toString(on));
 
-        double[][] visuals = {{1366, 768 - TASKBAR, 1}, {960, 540 - TASKBAR, 1}, {1920, 1080 - TASKBAR, 2}};
+        double[][] visuals = {{1920, 1080 - TASKBAR, 1}, {1280, 720 - TASKBAR, 1}, {1920, 1080 - TASKBAR, 2}};
         double[][] r = FirstHourBench.leastFollows(visuals, FRAME);
         int[] in = {0, 1, 0, 1, 2, 2, 1, 0, 2};
         java.util.function.IntFunction<Boolean> least = i -> Math.abs(r[i][0] - Math.min(LEAST[0] + FRAME[0], visuals[in[i]][0])) < 1e-9 && Math.abs(r[i][1] - Math.min(LEAST[1] + FRAME[1], visuals[in[i]][1])) < 1e-9;
         java.util.function.IntFunction<Boolean> agreed = i -> r[i][5] == r[i][0] && r[i][6] == r[i][1];
         String readings = java.util.Arrays.deepToString(r);
         String full = (int) (LEAST[0] + FRAME[0]) + " x " + (int) (LEAST[1] + FRAME[1]);
-        check("a stage LeastWindow keeps, its scale set to 100% and a frame of " + (int) FRAME[0] + " x " + (int) FRAME[1] + " round its scene, shown on 1366 x 768: its least is the scene "
+        check("a stage LeastWindow keeps, its scale set to 100% and a frame of " + (int) FRAME[0] + " x " + (int) FRAME[1] + " round its scene, shown on 1920 x 1080: its least is the scene "
                 + (int) LEAST[0] + " x " + (int) LEAST[1] + " and the frame, " + full, least.apply(0) && r[0][3] == 1, readings);
-        check("...moved onto a 960 x 540 screen, its least follows, " + (int) visuals[1][0] + " x " + (int) visuals[1][1] + " under the taskbar, and the window shrunk to it, its scene with it (fixture)",
+        check("...moved onto a 1280 x 720 screen, its least follows, " + (int) visuals[1][0] + " x " + (int) visuals[1][1] + " under the taskbar, and the window shrunk to it, its scene with it (fixture)",
                 least.apply(1) && agreed.apply(1) && least.apply(3) && agreed.apply(3) && least.apply(6) && agreed.apply(6), readings);
-        check("...moved back onto 1366 x 768, the window grows once, to " + full + ": the frame is not read from a stage grown before its scene (REV-TOUR2 delta 12)", least.apply(2), readings);
+        check("...moved back onto 1920 x 1080, the window grows once, to " + full + ": the frame is not read from a stage grown before its scene (REV-TOUR2 delta 12)", least.apply(2), readings);
         check("...shrunk again and rescaled to 200% onto 3840 x 2160, from the 100% set at the start, it follows: " + full, least.apply(4) && r[4][3] == 2, readings);
         check("...and rescaled to 100% there, the least the same in logical px, it is sent again (JavaFX sends a least only as it changes, in the scale of that moment)",
                 least.apply(5) && r[5][3] == 1 && r[5][2] > r[4][2], readings);
         check("...shrunk again and moved back with its room read mid-change, the frame the stage less its scene: the room is read twice at most and the least stops short of"
                 + " the screen's edge, not raised a frame at a time up to it", r[7][4] <= 2 && r[7][0] < visuals[0][0], readings);
         double pw = visuals[0][0] * visuals[0][2], ph = visuals[0][1] * visuals[0][2];
-        check("...back at 200% on 3840 x 2160 and moved onto 1366 x 768, its scale left at 200% as Windows leaves it until most of the window is there: its least is what"
+        check("...back at 200% on 3840 x 2160 and moved onto 1920 x 1080, its scale left at 200% as Windows leaves it until most of the window is there: its least is what"
                 + " that screen's " + (int) pw + " x " + (int) ph + " px hold at 200%, never past them (REV-TOUR2 delta 13)",
                 least.apply(8) && r[8][3] == 2 && r[9][3] == 2 && Math.ceil(Math.ceil(r[9][0]) * 2) <= pw && Math.ceil(Math.ceil(r[9][1]) * 2) <= ph
                         && r[9][0] > pw / 2 - 2 && r[9][1] > ph / 2 - 2, readings);
@@ -1749,7 +1779,7 @@ public class FirstHourCheck {
         b.close();
     }
 
-    /** The main menu's Tutorial, a row of its column (TOUR2): a new player's first button, a row under New city with saves and in a city; it fits, and opens the tour. */
+    /** The main menu's Tutorial, a row of its column (TOUR2): a new player's first button, a row on the globe and in the pause box; it fits, and opens the tour. */
     static void theMenu() throws Exception {
         // A new player (TOUR2): an empty scratch folder, no city open.
         Game cold = game("menu-cold");
@@ -1762,7 +1792,7 @@ public class FirstHourCheck {
                 c.menuFilled(FirstHour.MENU_FIRST) && FirstHour.MENU_FIRST.equals(c.focusedButton()) && FirstHour.MENU_FIRST_UNDER.equals(c.menuUnder(FirstHour.MENU_FIRST))
                         && c.buttonHeight(FirstHour.MENU_FIRST) > c.buttonHeight("New city") + 1 && c.buttonHeight(FirstHour.MENU_FIRST) >= FirstHourBench.menuFaceBig() - .5,
                 "focus " + c.focusedButton() + ", under " + c.menuUnder(FirstHour.MENU_FIRST) + ", heights " + c.buttonHeight(FirstHour.MENU_FIRST) + " / " + c.buttonHeight("New city"));
-        check("...New city's words are \"" + FirstHour.MENU_OWN_UNDER + "\"; no other Tutorial anywhere, Send feedback alone at the top right",
+        check("...New city's words are \"" + FirstHour.MENU_OWN_UNDER + "\"; no other Tutorial anywhere, Send feedback at the foot",
                 FirstHour.MENU_OWN_UNDER.equals(c.menuUnder("New city")) && c.buttonCount(FirstHour.MENU) == 0 && c.hasButton("Send feedback"), String.valueOf(c.menuUnder("New city")));
         // (REV-TOUR2 delta 2, 3) Its founding still offers the tour (section 4), so its words promise nothing of it: they say what comes.
         String ownWords = String.valueOf(c.menuUnder("New city")).toLowerCase();
@@ -1777,19 +1807,61 @@ public class FirstHourCheck {
         quietly(() -> { cold.newGame(Founding.defaults()); cold.saveGame(GameFiles.AUTOSAVE_SLOT); return null; });
         c.menu();
         column = c.menuColumn();
-        check("an autosave in the folder, no city open: Continue, New city, " + FirstHour.MENU + ", Load a city, Continue the filled one with the focus: " + column,
-                column.size() > 4 && column.subList(0, 4).equals(List.of("Continue", "New city", FirstHour.MENU, "Load a city")) && c.menuFilled("Continue") && "Continue".equals(c.focusedButton()),
+        check("an autosave in the folder, no city open: Continue, New city, Load a city, " + FirstHour.MENU + ", Continue the filled one with the focus: " + column,
+                column.size() > 4 && column.subList(0, 4).equals(List.of("Continue", "New city", "Load a city", FirstHour.MENU)) && c.menuFilled("Continue") && "Continue".equals(c.focusedButton()),
                 column + ", focus " + c.focusedButton());
         check("..." + FirstHour.MENU + "'s words are \"" + FirstHour.MENU_NEW_UNDER + "\", New city has none, and there is no new player's button",
                 FirstHour.MENU_NEW_UNDER.equals(c.menuUnder(FirstHour.MENU)) && c.menuUnder("New city") == null && !c.hasButton(FirstHour.MENU_FIRST), c.menuUnder(FirstHour.MENU));
         picture(c, "start-screen-saves", WINDOWS[0]);
+        check("a generated city stays under Load a city and has no Earth pin", c.until(WAIT_MS, () -> c.pinCount() == 0) && c.hasButton("Load a city"));
+        // Two scratch saves of the same Earth founding. Only the latest gets a picture.
+        Founding earth = Founding.defaults().onEarth(44.65, -63.6);
+        quietly(() -> { cold.newGame(earth); cold.getCityMap(); cold.saveGame(10); c.saveForGlobe(); return null; });
+        c.menu();
+        check("one pin for the Earth city in both slots", c.until(WAIT_MS, () -> c.buttonCount(earth.getCityName()) == 1)
+                && c.pinCount() == 1);
+        GameFiles folder = cold.getGameFiles();
+        int slot = GameFiles.AUTOSAVE_SLOT;
+        var pictureFile = folder.nightFile(slot);
+        check("a separate picture lands beside the autosave", c.until(WAIT_MS, () -> java.nio.file.Files.isRegularFile(pictureFile)));
+        c.press(earth.getCityName());
+        check("the pin opens Play and the older save without loading a city", c.until(WAIT_MS, () -> c.hasButton("Play"))
+                && c.words().contains("Older saves") && c.screen().equals("showMainMenu") && !c.tourUp());
+        check("the pin shows the latest save's night picture", c.until(WAIT_MS, c::nightShown));
+        c.press("‹ Back to the globe");
+        check("Back restores the globe", c.hasButton("Continue") && c.until(WAIT_MS, () -> c.pinCount() == 1));
+        // The pin still has the old header. Delay the old picture past a same-month rewrite and a deletion.
+        byte[] oldPhoto = java.nio.file.Files.readAllBytes(pictureFile);
+        SaveHeader old = folder.readHeader(slot);
+        // REV-GLB1-A. A picture must never occupy the writer's timed lock. Hold that very lock
+        // while reading a token and publishing the preview. A second acquisition cannot succeed.
+        java.nio.file.Files.delete(pictureFile);
+        var writeLock = folder.savesDirectory().resolve("autosave.write.lock");
+        try (var channel = java.nio.channels.FileChannel.open(writeLock, java.nio.file.StandardOpenOption.WRITE);
+             var held = channel.lock()) {
+            check("the pin checks its token independently of the writer's timed lock",
+                    folder.currentPicture(slot, old.getSavePairToken()));
+            folder.publishPicture(slot, old.getSavePairToken(), oldPhoto);
+            check("the picture lands independently of the writer's timed lock",
+                    java.nio.file.Files.isRegularFile(pictureFile)
+                    && java.util.Arrays.equals(oldPhoto, java.nio.file.Files.readAllBytes(pictureFile)));
+        }
+        quietly(() -> { cold.saveForQuit(); return null; });
+        SaveHeader newer = folder.readHeader(slot);
+        folder.publishPicture(slot, old.getSavePairToken(), oldPhoto);
+        check("a same-month overwrite rejects the waiting picture and invalidates the old pin",
+                newer.getMonth() == old.getMonth() && !newer.getSavePairToken().equals(old.getSavePairToken())
+                && !folder.currentPicture(slot, old.getSavePairToken()) && java.nio.file.Files.notExists(pictureFile));
         // A save that cannot be read, and no autosave: a player who has been here, with nothing to continue.
-        java.nio.file.Files.delete(cold.getGameFiles().saveFile(GameFiles.AUTOSAVE_SLOT));
-        java.nio.file.Files.writeString(cold.getGameFiles().saveFile(3), "not a city");
+        java.nio.file.Files.delete(folder.saveFile(slot));
+        folder.publishPicture(slot, newer.getSavePairToken(), oldPhoto);
+        check("a deleted save cannot regain a preview", !folder.currentPicture(slot, newer.getSavePairToken())
+                && java.nio.file.Files.notExists(pictureFile));
+        java.nio.file.Files.writeString(cold.getGameFiles().saveFile(10), "not a city");
         c.menu();
         column = c.menuColumn();
-        check("a save that cannot be read and no autosave: no new player's button, and no dead Continue on top: New city first, filled, with the focus, then " + FirstHour.MENU + ": " + column,
-                column.size() > 2 && column.subList(0, 2).equals(List.of("New city", FirstHour.MENU)) && !column.contains("Continue") && !column.contains(FirstHour.MENU_FIRST)
+        check("a save that cannot be read and no autosave: no new player's button, and no dead Continue on top: New city first, filled, with the focus, then Load a city and " + FirstHour.MENU + ": " + column,
+                column.size() > 2 && column.subList(0, 3).equals(List.of("New city", "Load a city", FirstHour.MENU)) && !column.contains("Continue") && !column.contains(FirstHour.MENU_FIRST)
                         && c.menuFilled("New city") && "New city".equals(c.focusedButton()), column + ", focus " + c.focusedButton());
         // Pressed with no city open it opens the founding page (section 1 founds through it, into the tour); the menu again leaves that,
         // so the next founding opens the opening policies as ever.
@@ -1809,18 +1881,22 @@ public class FirstHourCheck {
             b.menu();
             column = b.menuColumn();
             int row = column.indexOf(FirstHour.MENU);
-            check(at + ": in a city " + FirstHour.MENU + " is a row of the column, under New city, the word alone, and nowhere else: " + column,
-                    row > 0 && column.get(row - 1).equals("New city") && b.menuUnder(FirstHour.MENU) == null && b.buttonCount(FirstHour.MENU) == 1
-                            && b.hasButton("Send feedback"), column.toString());
+            check(at + ": in a city " + FirstHour.MENU + " is a row of the pause box, under Settings, the word alone, and nowhere else: " + column,
+                    row > 0 && column.get(row - 1).equals("Settings") && b.menuUnder(FirstHour.MENU) == null && b.buttonCount(FirstHour.MENU) == 1
+                            && !b.hasButton("Send feedback") && !b.hasButton("Recordings"), column.toString());
             faults = b.faults();
             check(at + ": the menu with it fits: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
             {
-                // The city's column, one row longer, at 1280 x 720 with Record and Replay showing.
+                // GLB1-A: the film control takes the place of the two recording rows.
                 quietly(() -> { b.resize(MENU_LEAST[0], MENU_LEAST[1]); return null; });
                 b.until(10_000, () -> b.windowSize()[0] == MENU_LEAST[0] && b.windowSize()[1] == MENU_LEAST[1]);
                 List<String> least = b.menuColumn();
-                check("fixture: at " + (int) MENU_LEAST[0] + " x " + (int) MENU_LEAST[1] + " the city's column has Record and Replay: " + least,
-                        least.stream().anyMatch(w -> w.startsWith("Record this city")) && least.contains("Replay a recording"), least.toString());
+                check("fixture: the pause box, Resume first, Quit to desktop last, and a film icon off the column",
+                        least.equals(List.of("Resume", "Save", "Load", "Settings", FirstHour.MENU, "Main menu", "Quit to desktop"))
+                                && b.film("Record this city", true), least.toString());
+                check("the film starts recording and the stop square gives its size", g.isRecording() && b.film("Stop recording", false));
+                check("the square stops recording and gives the film back", b.film("Stop recording", true)
+                        && !g.isRecording() && b.film("Record this city", false));
                 faults = b.faults();
                 check("...and with the tutorial's row it fits: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
                 picture(b, "city-menu", MENU_LEAST);
@@ -1888,9 +1964,15 @@ public class FirstHourCheck {
                 && !FirstHourBench.outOfWorkNote((CityNeeds.JOBLESS_SHORT + CityNeeds.JOBLESS_HIGH) / 2, 10, 0).contains(CityNeeds.NO_WORKERS_FREE),
                 FirstHourBench.outOfWorkNote(CityNeeds.JOBLESS_SHORT / 2, 10, 0));
         Game fresh = founded("labels-builders", 0);
-        check("the console's debt link is DEBTS and the count, or NO_DEBTS while the city owes none (" + FirstHourBench.bookWords(fresh) + ")",
-                fresh.getDebtManager().getDebt().isEmpty() && FirstHourBench.bookWords(fresh).equals(FirstHourBench.noDebts() + " ›"));
-        check("...and the console's OWED note is OWED_NOTE, the full pages keeping \"at face\" (" + FirstHourBench.owedNote(fresh) + ")", FirstHourBench.owedNote(fresh).equals(FirstHourBench.owedNote()));
+        check("the console counts debt issues, excluding any overdraft (" + FirstHourBench.bookWords(fresh) + ")",
+                fresh.getDebtManager().getDebt().isEmpty() && "Issues 0".equals(FirstHourBench.noDebts()) && FirstHourBench.bookWords(fresh).equals(FirstHourBench.noDebts() + " ›"));
+        double before = fresh.getCash();
+        fresh.setCashForTest(-50);
+        check("a 50,000 overdraft counts as debt but adds no issues to the console",
+                fresh.getDebtManager().getDebt().isEmpty() && fresh.cashShortfall() == 50
+                && fresh.getCityDebt() == 50 && "Issues 0 ›".equals(FirstHourBench.bookWords(fresh)));
+        fresh.setCashForTest(before);
+        check("...and the console's OWED note is OWED_NOTE (" + FirstHourBench.owedNote(fresh) + ")", "Total debt".equals(FirstHourBench.owedNote(fresh)) && FirstHourBench.owedNote(fresh).equals(FirstHourBench.owedNote()));
         check("the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail",
                 Rollover.words(Rollover.Mode.SAME_STRUCTURE).equals(Rollover.LIKE_FOR_LIKE)
                 && FirstHourBench.rolloverChips().get(Rollover.Mode.SAME_STRUCTURE.ordinal()).equalsIgnoreCase(Rollover.LIKE_FOR_LIKE)
@@ -1900,6 +1982,8 @@ public class FirstHourCheck {
                 FirstHourBench.shortName(Alerts.Kind.PRICES).equals(FirstHourBench.bankTrust()) && FirstHourBench.shortName(Alerts.Kind.BANK_MINIMUM).equals(FirstHourBench.bankCapital())
                 && FirstHourBench.shortName(Alerts.Kind.BUSTS).equals(FirstHourBench.firmsBust()) && FirstHourBench.shortName(Alerts.Kind.DOLLAR_DEBT).equals(FirstHourBench.dollarDebt()),
                 FirstHourBench.shortName(Alerts.Kind.PRICES) + ", " + FirstHourBench.shortName(Alerts.Kind.BANK_MINIMUM) + ", " + FirstHourBench.shortName(Alerts.Kind.BUSTS) + ", " + FirstHourBench.shortName(Alerts.Kind.DOLLAR_DEBT));
+        check("forecast factor 13.9 means an increase of 1,290%, without a second multiplier",
+                FirstHourBench.growthWords(13.9).equals(String.format("Population growth +%.1f%%", 1290.0)));
         check("the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names",
                 GovernmentView.Band.THIN.label().equals(GovernmentView.THIN_WORDS) && GovernmentView.Band.HOARDING.label().equals(GovernmentView.HOARDING_WORDS)
                 && (Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.THIN.name()).equals("wealth-band:THIN") && (Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.HOARDING.name()).equals("wealth-band:HOARDING"),
@@ -1945,7 +2029,7 @@ public class FirstHourCheck {
         List<String> line = workLine(g);
         check(at + ": ...the OUT OF WORK tile's line is the wide or the narrow of CityNeeds.NO_WORKERS_FREE / NONE_FREE, or JOBLESS_NORMAL (" + line + ")",
                 line.isEmpty() || showsAny(words, line), words.toString());
-        check(at + ": ...the console's debt link is NO_DEBTS while the city owes none: " + FirstHourBench.bookWords(g), console.contains(FirstHourBench.bookWords(g)), console.toString());
+        check(at + ": ...the console's debt link is NO_DEBTS with no issues outstanding: " + FirstHourBench.bookWords(g), console.contains(FirstHourBench.bookWords(g)), console.toString());
         check(at + ": ...and its rollover tail says Rollover.LIKE_FOR_LIKE: " + FirstHourBench.rollsWords(g), console.stream().anyMatch(w -> w.contains(FirstHourBench.rollsWords(g))), console.toString());
         if (console.contains("OWED")) check(at + ": ...the OWED figure's note is OWED_NOTE", console.contains(FirstHourBench.owedNote()), console.toString());
         else out.println("   " + at + ": the console's wing does not draw OWED by default: its note is held through the console's own reading builder (a)");
@@ -1982,7 +2066,7 @@ public class FirstHourCheck {
         check(at + ": a city in its second year says GROWTH_AT_24 under GDP, wide or narrow" + (roomy ? "" : ", or no line where the row has not the room for it (HeadlineRow)") + ": \"" + gdp + "\"",
                 List.of(FirstHourBench.growthAt24(), FirstHourBench.growthAt24Narrow()).contains(gdp) || !roomy && gdp.isEmpty(), words.toString());
         check(at + ": ...its console's debt link counts the paper: " + FirstHourBench.bookWords(g), !g.getDebtManager().getDebt().isEmpty() && console.contains(FirstHourBench.bookWords(g))
-                && FirstHourBench.bookWords(g).startsWith(FirstHourBench.debts()), console.toString());
+                && FirstHourBench.bookWords(g).equals(FirstHourBench.debts() + g.getDebtManager().getDebt().size() + " ›"), console.toString());
         List<String> line = workLine(g);
         check(at + ": ...and the OUT OF WORK tile's line is its constant (" + line + ")", line.isEmpty() || showsAny(words, line), words.toString());
         labelsFit(at, b);
@@ -1993,9 +2077,9 @@ public class FirstHourCheck {
         check(at + ": fixture: its wealth reads past HOARDING_MIN, in the HOARDING band, a notice of it live", GovernmentView.of(g).band() == GovernmentView.Band.HOARDING
                 && g.getInbox().live(Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.HOARDING.name()) != null, String.valueOf(GovernmentView.of(g).band()));
         words = b.windowWords();
-        check(at + ": the alert chip names the band by HOARDING_WORDS", b.chipNames().contains(GovernmentView.HOARDING_WORDS) && words.stream().anyMatch(w -> w.contains(GovernmentView.HOARDING_WORDS)), b.chipNames().toString());
+        check(at + ": the alert chip names high net wealth", b.chipNames().contains("high net wealth") && words.stream().anyMatch(w -> w.contains("high net wealth")), b.chipNames().toString());
         String state = FirstHourBench.treasuryState(g);
-        check(at + ": ...the strip's treasury block names the first alert about it (" + state + "), and says HOARDING_WORDS where that is the band's", state.isEmpty() || words.contains("· " + state), words.toString());
+        check(at + ": ...the strip's treasury block names the first alert about it (" + state + "), including its net wealth band", state.isEmpty() || words.contains("· " + state), words.toString());
         labelsFit(at, b);
         quietly(() -> { b.rail("government"); return null; });
         List<String> page = b.words();
@@ -2007,9 +2091,9 @@ public class FirstHourCheck {
         b.close();
     }
 
-    /** Two cities' saves, as the first one was before: the saved state, every key of the save but when it was written. */
+    /** One city's save before and after the tour, apart from each write's metadata. */
     static void sameSave(String label, com.google.gson.JsonElement before, Game after) throws Exception {
-        List<String> off = SaveFileCheck.jsonDiff(before.getAsJsonObject(), SaveFileCheck.handSave(after).getAsJsonObject(), Set.of("savedAt", "slotName", "mapStamp"));
+        List<String> off = SaveFileCheck.jsonDiff(before.getAsJsonObject(), SaveFileCheck.handSave(after).getAsJsonObject(), Set.of("savedAt", "slotName", "mapStamp", "savePairToken"));
         check(label, off.isEmpty(), off.toString());
     }
 
@@ -2044,10 +2128,21 @@ public class FirstHourCheck {
         check(label + " have the same dials, protected sectors and decision log", same, what(one) + " against " + what(two));
     }
 
-    /** Two cities' saves, every key of the save but when it was written (OpeningPoliciesCheck's rule). */
+    /** Independent foundings' saves, apart from their identities and each write's metadata. */
     static void sameCity(String label, Game one, Game two) throws Exception {
+        NewGameCheck.FoundingIdentity first = NewGameCheck.foundingIdentity(one), second = NewGameCheck.foundingIdentity(two);
+        check(label + ": separate foundings have distinct valid city/history root identities and no inherited origin or ancestors",
+                first.root() && second.root() && first.replaces(second)
+                        && (first.session() != null || first.unwritten()) && (second.session() != null || second.unwritten()));
+        String previousOne = NewGameCheck.writtenToken(one, SaveFileCheck.HAND_SLOT);
+        String previousTwo = NewGameCheck.writtenToken(two, SaveFileCheck.HAND_SLOT);
         com.google.gson.JsonElement a = SaveFileCheck.handSave(one), b = SaveFileCheck.handSave(two);
-        List<String> off = SaveFileCheck.jsonDiff(a.getAsJsonObject(), b.getAsJsonObject(), Set.of("savedAt", "slotName", "mapStamp"));
+        check(label + ": the first actual native save proves its own root identity and fresh matching city/history pair",
+                NewGameCheck.nativeFoundingPair(one, SaveFileCheck.HAND_SLOT, first, previousOne, a.getAsJsonObject()));
+        check(label + ": the second actual native save proves its own root identity and fresh matching city/history pair",
+                NewGameCheck.nativeFoundingPair(two, SaveFileCheck.HAND_SLOT, second, previousTwo, b.getAsJsonObject())
+                        && !a.getAsJsonObject().get("savePairToken").equals(b.getAsJsonObject().get("savePairToken")));
+        List<String> off = SaveFileCheck.jsonDiff(a.getAsJsonObject(), b.getAsJsonObject(), Set.of("savedAt", "slotName", "mapStamp", "savePairToken", "cityId", "timelineId"));
         check(label + ", at month " + one.getMonth(), off.isEmpty() && one.getMonth() == two.getMonth(), off.toString());
     }
 
@@ -2644,11 +2739,19 @@ public class FirstHourCheck {
                 hidden[0] > 0 && hidden[1] == 0 && hidden[2] == 0, hidden[0] + " filters while down, held " + hidden[1] + ", " + hidden[2] + " filters after");
     }
 
-    /** The tour left (skipped, where it is up), the menu opened and New city pressed: the founding page, lit. */
+    /**
+     * The tour left (skipped, where it is up), the menu opened and New city pressed: the founding page, lit. The city founded
+     * here is the autosave's only copy, so since SVS1 (DS-SAVE finding 7) New city asks first whether to keep it, and the
+     * player here lets it go: Replace it.
+     */
     static void toFounding(FirstHourBench b) throws Exception {
         if (b.tourUp()) quietly(() -> { b.tourPress(b.offerUp() ? FirstHour.SKIP : FirstHour.SKIP_TOUR); return null; });
         b.menu();
-        quietly(() -> { b.press("New city"); return null; });
+        quietly(() -> { b.press("Main menu"); b.press("New city"); return null; });
+        b.until(CARD_MS, () -> b.cardHas("Replace it"));   // (SVS1 REV #11) the city's autosave is handed to the writer first, "Saving..." up until it lands
+        boolean asked = b.cardHas("Replace it") && b.cardHas("Save it to " + GameFiles.slotLabel(1)) && b.cardHas("Cancel");
+        check("New city with a founded city open asks first, its autosave the only copy: Save it to Slot 1, Replace it, Cancel", asked);
+        if (asked) quietly(() -> { b.pressOnCard("Replace it"); return null; });
         b.until(WAIT_MS, () -> LIT.now(b));
     }
 
@@ -2660,6 +2763,246 @@ public class FirstHourCheck {
             b.press(b.hasButton(FirstHour.DEFAULTS) ? FirstHour.DEFAULTS : AS_IT_STANDS);
             return null;
         });
+    }
+
+    /* ----- 11 ----- */
+
+    /** How long Quit may keep the window's thread, the writer held, before it is taken to be waiting for the writer (ms). */
+    static final long RETURNS_MS = 3_000;
+
+    /** The longest a card that follows a save's report is waited for (ms): a refused write gives up after GameFiles' one-second lock wait. */
+    static final long CARD_MS = 20_000;
+
+    /**
+     * 11 (SVS1 REV #1, #11, #15, #17; round 2 #4, #9). The window's own handlers on a founded city, its autosave on disk: Load's autosave with the city
+     * open asks first, and its Save then load writes nothing into a slot filled since the card offered it; Quit and the close request,
+     * slot 0's write lock held by another thread (SaveSafetyCheck section 6's fixture), show the card and exit nothing; a numbered Save
+     * that fails while Quit waits for the writer is shown before any exit, one whose history alone failed as saved; and with the writer
+     * held Quit gives the window back at once, "Saving..." up, and its Quit without saving exits through the window's exit seam.
+     */
+    static void theExitThatCannotSave() throws Exception {
+        out.println("--- 11. the exit that could not save: Load, Quit and the close ask, never wait, and exit nothing on a save that failed ---");
+        long started = System.nanoTime();
+        Game g = game("exit");
+        quietly(() -> { g.newGame(Founding.defaults()); g.autosave("first hour"); g.awaitSaves(); return null; });
+        GameFiles files = g.getGameFiles();
+        FirstHourBench b = bench(g, false, WINDOWS[0]);
+        SaveWriter writer = SaveWriter.shared();
+        try {
+            b.openCity();
+            String name = g.getCityName();
+
+            // REV #1: the autosave loaded over the city in play cannot autosave it first, so it asks.
+            quietly(() -> { b.loadSlot(GameFiles.AUTOSAVE_SLOT); return null; });
+            String saveFirst = "Save " + name + " to " + GameFiles.slotLabel(files.firstEmptySlot()) + ", then load";
+            check("Load's autosave with a city open asks first: " + saveFirst + ", Load without saving, Cancel",
+                    b.cardHas(saveFirst) && b.cardHas("Load without saving") && b.cardHas("Cancel"), "card " + b.cardHeadline());
+            cancelCard(b);
+
+            // REV round 2 #4: the slot that card offers filled before its press, as sync fills one: nothing written there, nothing loaded.
+            int offered = files.firstEmptySlot(), autosaved = files.readHeader(GameFiles.AUTOSAVE_SLOT).getMonth();
+            quietly(() -> { b.stepMonth(); return null; });   // the city in play a month past the autosave, so a load would show
+            int inPlay = g.getMonth();
+            check("fixture: the city in play is a month past the autosave", inPlay != autosaved, "month " + inPlay + ", autosave's " + autosaved);
+            quietly(() -> { b.loadSlot(GameFiles.AUTOSAVE_SLOT); return null; });
+            String saveInto = "Save " + name + " to " + GameFiles.slotLabel(offered) + ", then load";
+            java.nio.file.Path[][] copies = {{files.saveFile(0), files.saveFile(offered)}, {files.mapFile(0), files.mapFile(offered)},
+                    {files.historyFile(0), files.historyFile(offered)}};
+            for (java.nio.file.Path[] copy : copies) if (Files.exists(copy[0])) Files.copy(copy[0], copy[1]);
+            Map<String, String> filled = slotBytes(files, offered);
+            check("fixture: the card offers " + GameFiles.slotLabel(offered) + ", which then holds a city (the autosave's files copied in, as sync puts them)",
+                    b.cardHas(saveInto) && !files.slotIsEmpty(offered), "card " + b.cardHeadline() + ", files " + filled.keySet());
+            quietly(() -> { b.pressOnCard(saveInto); return null; });
+            boolean refused = b.until(CARD_MS, () -> b.cardSays("is no longer empty"));
+            check("Save then load into " + GameFiles.slotLabel(offered) + ", filled since its card: the card says it is no longer empty, with Cancel and Load without saving",
+                    refused && b.cardHas("Cancel") && b.cardHas("Load without saving"), "card " + b.cardHeadline());
+            Map<String, String> after = slotBytes(files, offered);
+            check("..." + GameFiles.slotLabel(offered) + "'s files and backups byte for byte as they were", filled.equals(after), filled + " then " + after);
+            check("...and nothing was loaded: the city in play is still at month " + inPlay, g.getMonth() == inPlay, "month " + g.getMonth());
+            cancelCard(b);
+
+            // REV #15: Quit and the close request through the window's handlers, slot 0's write refused.
+            java.util.concurrent.CountDownLatch letGo = holdSlot(files, GameFiles.AUTOSAVE_SLOT);
+            try {
+                int exits = b.exits();
+                quietly(() -> b.quitReturnsWithin(WAIT_MS));
+                boolean carded = b.until(CARD_MS, () -> b.cardHas("Try again"));
+                check("Quit, slot 0's write lock held elsewhere: the card says so, with Cancel, Try again and Quit without saving",
+                        carded && b.cardHas("Cancel") && b.cardHas("Quit without saving"), "card " + b.cardHeadline());
+                check("...and nothing exited (the window's exit seam saw none), the window still up", b.exits() == exits && b.windowShowing(), "exits " + (b.exits() - exits));
+                cancelCard(b);
+                quietly(() -> { b.requestClose(); return null; });
+                carded = b.until(CARD_MS, () -> b.cardHas("Try again"));
+                check("the window's close request, the same lock held: the same card", carded && b.cardHas("Quit without saving"), "card " + b.cardHeadline());
+                check("...and nothing exited, the window still up: the close request was consumed", b.exits() == exits && b.windowShowing(),
+                        "exits " + (b.exits() - exits) + ", showing " + b.windowShowing());
+                cancelCard(b);
+            } finally { letGo.countDown(); }
+
+            // REV #17: a numbered Save still in the writer at Quit, which fails, is shown before the exit.
+            int slot = GameFiles.SLOT_COUNT;
+            letGo = holdSlot(files, slot);
+            writer.hold();
+            try {
+                int exits = b.exits();
+                quietly(() -> { b.saveToSlot(slot); return null; });
+                quietly(() -> b.quitReturnsWithin(WAIT_MS));
+                writer.release();
+                boolean carded = b.until(CARD_MS, () -> b.cardHas("Quit anyway"));
+                check("a numbered Save in the writer at Quit that fails (" + GameFiles.slotLabel(slot) + "'s lock held) is shown first: \""
+                        + GameFiles.slotLabel(slot) + " could not be saved.\", with Cancel and Quit anyway",
+                        carded && (GameFiles.slotLabel(slot) + " could not be saved.").equals(b.cardHeadline()) && b.cardHas("Cancel"), "card " + b.cardHeadline());
+                check("...and nothing exited while it was up", b.exits() == exits, "exits " + (b.exits() - exits));
+                cancelCard(b);
+            } finally {
+                writer.release();
+                letGo.countDown();
+            }
+
+            // REV round 2 #9: a numbered Save in the writer at Quit whose city lands and whose history is refused, as a sync program holding
+            // the history file refuses its swap (GameFiles.swapHeldForChecks, SaveSafetyCheck REV 18's): the card says it was saved.
+            int partly = GameFiles.SLOT_COUNT - 1;
+            java.nio.file.Path historyHeld = SavePaths.canonical(files.historyFile(partly));
+            writer.hold();
+            GameFiles.swapHeldForChecks = file -> SavePaths.canonical(file).equals(historyHeld);
+            try {
+                int exits = b.exits();
+                quietly(() -> { b.saveToSlot(partly); return null; });
+                quietly(() -> b.quitReturnsWithin(WAIT_MS));
+                writer.release();
+                boolean carded = b.until(CARD_MS, () -> b.cardHas("Quit anyway"));
+                check("fixture: " + GameFiles.slotLabel(partly) + "'s city landed and its history did not",
+                        !files.slotIsEmpty(partly) && !Files.exists(files.historyFile(partly)), "history " + Files.exists(files.historyFile(partly)));
+                String saved = GameFiles.slotLabel(partly) + " was saved, but its history was not.";
+                check("a numbered Save in the writer at Quit whose city landed without its history is shown first: \"" + saved + "\", with Cancel and Quit anyway",
+                        carded && saved.equals(b.cardHeadline()) && b.cardHas("Cancel"), "card " + b.cardHeadline());
+                check("...its card never says \"could not be saved\" or \"was not written\"",
+                        carded && !b.cardSays("could not be saved") && !b.cardSays("was not written"), "card " + b.cardHeadline());
+                check("...and nothing exited while it was up", b.exits() == exits, "exits " + (b.exits() - exits));
+                cancelCard(b);
+            } finally {
+                GameFiles.swapHeldForChecks = null;
+                writer.release();
+            }
+
+            // SVS1: that failure held back for an exit which then does not go. Slot 0's lock held too, so the exit's own save is refused
+            // a lock wait (GameFiles.WRITE_LOCK_WAIT_MILLIS) after the numbered Save's failure reports.
+            java.util.concurrent.CountDownLatch letGoSlot = holdSlot(files, slot), letGoAutosave = holdSlot(files, GameFiles.AUTOSAVE_SLOT);
+            writer.hold();
+            try {
+                quietly(() -> { b.saveToSlot(slot); return null; });
+                quietly(() -> b.quitReturnsWithin(WAIT_MS));
+                writer.release();
+                boolean carded = b.until(CARD_MS, () -> b.cardHas("Try again"));
+                String either = GameFiles.slotLabel(slot) + " could not be saved either";
+                check("the exit's own save refused as well (slot 0's lock held too): its card says \"" + either + "\", whichever way it is left",
+                        carded && b.cardSays(either), "card " + b.cardHeadline());
+                cancelCard(b);
+                writer.hold();
+                quietly(() -> { b.saveToSlot(slot); b.menu(); return null; });   // the Save's page left for the menu, as a player goes on to Quit
+                String before = b.screen();
+                quietly(() -> b.quitReturnsWithin(WAIT_MS));
+                writer.release();
+                boolean held = b.until(CARD_MS, b::saveFailureHeld);
+                if (held) cancelCard(b);   // the saving card's Cancel, the exit's save still waiting for slot 0's lock
+                boolean shown = b.until(CARD_MS, () -> "showSaveResult".equals(b.screen()));
+                check("Quit cancelled after the numbered Save failed while it waited: once the exit's save reports, the Save's page shows the failure",
+                        held && shown && !"showSaveResult".equals(before), "held " + held + ", screen " + before + " then " + b.screen());
+            } finally {
+                writer.release();
+                letGoAutosave.countDown();
+                letGoSlot.countDown();
+            }
+
+            // REV #11: with the writer held, Quit never waits for it.
+            writer.hold();
+            try {
+                boolean quick = quietly(() -> b.quitReturnsWithin(RETURNS_MS));
+                if (!quick) writer.release();   // a window that waits keeps its thread until the writer goes on
+                String saving = "Saving " + name + "…", head = b.cardHeadline();
+                check("with the writer held, Quit gives the window back within " + RETURNS_MS + " ms, \"" + saving + "\" up with Quit without saving",
+                        quick && saving.equals(head) && b.cardHas("Quit without saving"), "returned " + quick + ", card " + head);
+                int exits = b.exits();
+                if (b.cardHas("Quit without saving")) quietly(() -> { b.pressOnCard("Quit without saving"); return null; });
+                check("...and its Quit without saving exits at once, through the window's exit seam, the writer still held", b.exits() == exits + 1, "exits " + (b.exits() - exits));
+            } finally { writer.release(); }
+        } finally {
+            g.awaitSaves();
+            b.close();
+        }
+        out.printf("    section 11 took %.1f s%n", (System.nanoTime() - started) / 1e9);
+    }
+
+    /* ----- 12 ----- */
+
+    /**
+     * 12 (SVS1 REV round 2 #8). The second copy's window. The launcher's claim found the folder IN_USE (the claim's own outcome is
+     * SaveSafetyCheck 2a's and REV5's, through the game's start-up in a JVM of their own; here the window takes it, as it takes
+     * main's, through SaveFolderClaim.atLaunch), and the window started as a player's launch starts it, with no game, on a scratch
+     * folder, says the game is already running, makes no Game and opens no saves folder. Without its return both copies played.
+     */
+    static void theSecondCopysWindow() throws Exception {
+        out.println("--- 12. the second copy's window: the launcher's claim IN_USE, it says the game is already running and builds no city ---");
+        GameFiles files = GameFiles.scratch("first-hour-second-copy");
+        GamePrefs prefs = GamePrefs.load(files);
+        prefs.setFullScreen(false);
+        prefs.save(files);
+        check("fixture: the window's scratch folder has no saves folder", !java.nio.file.Files.exists(files.savesDirectory()));
+        FirstHourBench.Started w;
+        SaveFolderClaim.atLaunchForChecks(SaveFolderClaim.Outcome.IN_USE);
+        try {
+            w = quietly(() -> FirstHourBench.startedWithNoGame(files));
+        } finally {
+            SaveFolderClaim.atLaunchForChecks(null);
+        }
+        check("a window started with no game, the launcher's claim IN_USE, says the game is already running, and Close",
+                w.title().equals(GameVersion.NAME + " is already running") && w.words().equals(List.of(FirstHourBench.alreadyRunningWords(), "Close")),
+                w.title() + " " + w.words());
+        check("...and makes no Game", !w.madeGame());
+        check("...and opens no saves folder, and asks for no exit", !java.nio.file.Files.exists(files.savesDirectory()) && w.exits() == 0);
+    }
+
+    /** (SVS1 REV round 2 #4) Every file of numbered slot {@code slot} under the saves folder, its backups and journals with it, but its locks: name to bytes' hash. */
+    static Map<String, String> slotBytes(GameFiles files, int slot) throws Exception {
+        String stem = files.saveFile(slot).getFileName().toString().replaceFirst("\\.json$", "");
+        Map<String, String> hashes = new java.util.TreeMap<>();
+        try (java.util.stream.Stream<java.nio.file.Path> all = Files.walk(files.savesDirectory())) {
+            for (java.nio.file.Path p : all.filter(Files::isRegularFile).toList()) {
+                String n = p.getFileName().toString();
+                if (n.startsWith(stem) && !n.endsWith(".lock"))
+                    hashes.put(files.savesDirectory().relativize(p).toString(),
+                            java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(p))));
+            }
+        }
+        return hashes;
+    }
+
+    /** The card up, if any, cancelled. */
+    static void cancelCard(FirstHourBench b) throws Exception {
+        if (b.cardHas("Cancel")) quietly(() -> { b.pressOnCard("Cancel"); return null; });
+    }
+
+    /** Another thread holding numbered slot {@code slot}'s in-JVM write lock (slot 0 the autosave's) until the latch returned is counted down. */
+    static java.util.concurrent.CountDownLatch holdSlot(GameFiles files, int slot) throws Exception {
+        String stem = files.saveFile(slot).getFileName().toString().replaceFirst("\\.json$", "");
+        java.nio.file.Path lockFile = SavePaths.canonical(files.savesDirectory().resolve(stem + ".write.lock"));
+        java.util.concurrent.locks.ReentrantLock mutex = SaveSafetyCheck.writeLocks().computeIfAbsent(lockFile, ignored -> new java.util.concurrent.locks.ReentrantLock());
+        java.util.concurrent.CountDownLatch holding = new java.util.concurrent.CountDownLatch(1), letGo = new java.util.concurrent.CountDownLatch(1);
+        Thread owner = new Thread(() -> {
+            mutex.lock();
+            try {
+                holding.countDown();
+                letGo.await();
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+            } finally {
+                mutex.unlock();
+            }
+        }, "FirstHourCheck-slot-" + slot + "-owner");
+        owner.setDaemon(true);
+        owner.start();
+        check("fixture: another thread holds " + GameFiles.slotLabel(slot) + "'s write lock", holding.await(10, java.util.concurrent.TimeUnit.SECONDS));
+        return letGo;
     }
 
     /* ----- the fixtures ----- */

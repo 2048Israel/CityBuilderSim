@@ -520,6 +520,12 @@ public final class Oil extends Sector {
         offshoreStamp++;
     }
 
+    @Override
+    protected void redenominateExtras(double scale) {
+        deepWaterBill *= scale;
+        shuttleBill *= scale;
+    }
+
     /**
      * Whether to drill another well: one a month while an owned oil site is
      * unworked and oil is left in the ground - Mining's rule, on oil

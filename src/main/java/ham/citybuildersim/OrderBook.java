@@ -317,9 +317,17 @@ public class OrderBook implements Cloneable {
         return fills;
     }
 
+    /**
+     * How far apart two prices may be and still be one price: a share of the price, MoneyAudit.RELATIVE_TOLERANCE, the same share in
+     * every money unit (CUR1). It was MoneyAudit.tolerance(0, price), 64 steps of a double at a price, and a step is a different share
+     * of a price a hundred times smaller: the moneys' own reform's twins walked an ask down to a bid by halves, 8.8e-15 of the price
+     * apart at the last, which was 70 steps in the old money and did not cross, and 45 in the new and did (LongPlaytest, the box, m1803).
+     */
+    static final double PRICE_BAND = MoneyAudit.RELATIVE_TOLERANCE;
+
     /** BF1: equivalent price calculations can differ by a floating-point step across money units. */
     private static boolean samePrice(double a, double b) {
-        return Math.abs(a - b) <= MoneyAudit.tolerance(0, Math.max(Math.abs(a), Math.abs(b)));
+        return Math.abs(a - b) <= PRICE_BAND * Math.max(Math.abs(a), Math.abs(b));
     }
 
     /** A genuine gap does not cross; roundoff at the same price does. */
@@ -488,6 +496,9 @@ public class OrderBook implements Cloneable {
     /** The month of the last trade, or -1 before the first. */
     public int lastTradeMonth() { return lastTradeMonth; }
 
+    /** The month of the last trade set by hand, for a harness: a quote that has grown stale (FundCheck 4b, REV-FWR1 1). */
+    void setLastTradeMonthForCheck(int month) { lastTradeMonth = month; }
+
     /** This month: quantity posted to buy and to sell, and what of it filled. */
     public double postedBuy()  { return postedBuy; }
     public double postedSell() { return postedSell; }
@@ -517,6 +528,23 @@ public class OrderBook implements Cloneable {
         postedBuy *= k; postedSell *= k; filledBuy *= k; filledSell *= k;
         volume *= k; sellQuantityWaited *= k;
         lastPrice /= k;
+    }
+
+    /**
+     * The last trade times `f`, the counts as they are: a share diluted by
+     * new shares issued for nothing in (Exchange.diluteFor(), REV-FWR1 3).
+     * The orders resting on the book stay as they were placed, the player's
+     * above all (REV-FWR1 delta 3): who posted them chose the price and
+     * reserved for it, and nothing in the real rules adjusts an open order
+     * for an exercise (FINRA 5330 adjusts open orders only on an ex-date, for
+     * a dividend, a split or a distribution, and a cash dividend leaves open
+     * sell limits as they are). What the month traded stays at the
+     * prices it traded at; the quote, bounded by what rests, settles at the
+     * next trades.
+     */
+    public void diluteLast(double f) {
+        if (!(f > 0) || f == 1) return;
+        lastPrice *= f;
     }
 
     /** Opens a book with a price already on it: a save from before the book, whose dealer's last quote is where the market opens (Exchange.restore()). */

@@ -490,11 +490,12 @@ public final class EquipmentFit {
         boolean wins = best.cost() > 0 ? SpreadPlanner.best(weighed) == fitting : true;
         if (!wins) return plan;
         String name = fitted.getName(), what = piece.getName();
-        return BusinessInvestment.Decision.fit(sector.key(), refit, String.format(
+        MoneyText.Writer w = new MoneyText.Writer();
+        return BusinessInvestment.Decision.fit(sector.key(), refit, w.keep(String.format(
                 "the %s on %s %s earns %s a month on %s at the city's prices, %.2f%% a month",
                 what.isEmpty() ? what : Character.toLowerCase(what.charAt(0)) + what.substring(1),
                 "AEIOUaeiou".indexOf(name.isEmpty() ? 'x' : name.charAt(0)) >= 0 ? "an" : "a", name,
-                Currency.writing().write(String.format("%,.1fk", best.gain())), Currency.writing().write(String.format("%,.1fk", best.cost())),
-                best.earningsOnCost() * 100));
+                w.tenthThousands(best.gain()), w.price(best.cost()),
+                best.earningsOnCost() * 100)));
     }
 }

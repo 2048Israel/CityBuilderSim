@@ -1954,8 +1954,9 @@ public class MaterialsCheck {
         String owns = onYear.refusal(SpreadPlanner.Gate.MONEY);
         report("...and the Rod Mill's own refusal gives the year, not the month: asked on the lesser of the two it would lose its year's mean a month, though the month alone earns D$"
                         + String.format("%,.1fk", c.earns()),
-                hr.planner().marginMonths(kind) == n && year < c.earns() && owns != null && owns.contains("would lose " + Currency.writing().write(String.format("%,.1fk", -year)))
-                        && !owns.contains(Currency.writing().write(String.format("%,.1fk", c.earns()))),
+                hr.planner().marginMonths(kind) == n && year < c.earns() && owns != null
+                        && owns.equals("would lose " + expectedEarnings(-year) + " a month on it")
+                        && !owns.contains(expectedEarnings(c.earns())),
                 String.format("over its last %d months: \"%s\"", hr.planner().marginMonths(kind), owns));
         report("...and the city orders none that month, as it had none before", rodMills(g) == 0 && refiningDebt(g) <= refiningDebt(twin),
                 String.format("%d Rod Mills; debt D$%,.0fk against its twin's D$%,.0fk", rodMills(g), refiningDebt(g), refiningDebt(twin)));
@@ -1996,13 +1997,19 @@ public class MaterialsCheck {
                 orderedAt > 1 && orderedAt <= n && rodMills(g) > 0, String.format("ordered in paying month %d of %d; %d Rod Mills, debt D$%,.0fk", orderedAt, n,
                         rodMills(g), refiningDebt(g)));
         report("...and the plan's words for that order give the year: the Rod Mill earns its mean over its last " + n + " months, against the month's",
-                orderWords != null && orderWords.startsWith("a Rod Mill earns " + Currency.writing().write(String.format("%,.1fk", yearThen)))
-                        && orderWords.contains("its mean over its last " + hr.planner().marginMonths(kind) + " months (" + Currency.writing().write(String.format("%,.1fk", monthThen))
+                orderWords != null && orderWords.startsWith("a Rod Mill earns " + expectedEarnings(yearThen) + " a month on ")
+                        && orderWords.contains("its mean over its last " + hr.planner().marginMonths(kind) + " months (" + expectedEarnings(monthThen)
                         + " this month)") && yearThen < monthThen,
                 String.format("\"%s\"", orderWords));
         report("...and the held planner agrees: until the month it plans one, every paying month passes alone and its year's mean sits under the hurdle",
                 plansAt > 1 && plansAt <= n && passesAlone == waited + 1 && underWhileWaiting,
                 String.format("plans one in paying month %d; %d months it declined, each passing alone and with its year under the hurdle", plansAt, waited + 1));
+    }
+
+    /** The expected precision of a monthly earnings total in the planner's words. */
+    private static String expectedEarnings(double thousands) {
+        Formats formats = Formats.INSTANCE;
+        return Math.abs(thousands) * 1000 < Formats.CENTS_UNTIL ? formats.amount(thousands) : formats.sum(thousands);
     }
 
     /* ============================ 20. a three-month cycle whose year does not pay builds nothing at its peaks (CY1) ============================ */

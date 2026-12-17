@@ -1,6 +1,6 @@
-# Haulage.java - 1,698 lines · 111 methods · 25 constants · sectors
+# Haulage.java - 1,699 lines · 111 methods · 25 constants · sectors
 
-`ham/citybuildersim/sectors/Haulage.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/sectors/Haulage.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > Freight's Haulage division: the trucks that carry the city leg of every bulk
 > tonne (FR2, 2026-10-18; docs/studies/spec-freight-and-infrastructure.md 2,
@@ -149,7 +149,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 76 | 1623 | **type** `public final class Haulage` | Freight's Haulage division: the trucks that carry the city leg of every bulk tonne (FR2, 2026-10-18; docs/studies/spec-freight-and-infrastructure.md 2, 3.2, 3.3). |
+| 76 | 1624 | **type** `public final class Haulage` | Freight's Haulage division: the trucks that carry the city leg of every bulk tonne (FR2, 2026-10-18; docs/studies/spec-freight-and-infrastructure.md 2, 3.2, 3.3). |
 | 225 | 4 | `Haulage(Freight freight)` |  |
 
 ### the legs (lines 230-259)
@@ -306,7 +306,7 @@
 | 1525 | 5 | `private void addMove(String sector, Good g, Way way, double...figures)` |  |
 | 1532 | 12 | `public List<Move> movesOf(String sector)` | A sector's moves of the month billed, by good (the Good order) and then way (landed, shipped, home); empty for a sector that moved no freight, and for one this haulage does not know. |
 
-### save, reset, reform (lines 1545-1698)
+### save, reset, reform (lines 1545-1699)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -314,5 +314,5 @@
 | 1592 | 43 | `public void restore(Map<String, Double> extras)` | ...and back. |
 | 1637 | 28 | `private void restoreMoves(Map<String, Double> extras)` | The month's moves back from their keys, read from the right (figure, WAY, GOOD; what is left is the sector, whose name may hold a dot); a key this build cannot place is left out. |
 | 1667 | 18 | `public void reset()` | Back to a city that has never needed a truck. |
-| 1687 | 11 | `public void redenominate(double scale)` | Its money in the new unit (Denomination): the quote, the bill, the diesel and what the month was allowed. |
+| 1687 | 12 | `public void redenominate(double scale)` | Its money in the new unit (Denomination): the quote, the bill, the diesel and what the month was allowed. |
 

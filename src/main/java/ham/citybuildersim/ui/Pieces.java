@@ -61,6 +61,22 @@ import javafx.scene.layout.Priority;
  */
 public final class Pieces {
 
+    /** Scroll ranges and insets are in local units. Convert both ends of a jump
+     * through the same coordinate system even when the city is scaled to fit. */
+    static double scrollY(javafx.scene.Node base, javafx.scene.Node target, double y) {
+        return base.sceneToLocal(target.localToScene(0, y)).getY();
+    }
+
+    static void scrollTo(javafx.scene.control.ScrollPane body, javafx.scene.Node target, double inset) {
+        if (body == null || target == null || body.getContent() == null) return;
+        javafx.scene.Node content = body.getContent();
+        double span = content.getBoundsInLocal().getHeight() - body.getViewportBounds().getHeight();
+        if (span <= 0) return;
+        double top = scrollY(content, target, target.getBoundsInLocal().getMinY());
+        double y = top - content.getBoundsInLocal().getMinY() - inset;
+        body.setVvalue(Math.max(0, Math.min(1, y / span)));
+    }
+
     /** One figure in the constraints bar: what it is, what it reads, what it means. */
     public static VBox limitCell(String label, String value, String note, String tone) {
         return limitCell(label, value, note, tone, null, null);
@@ -846,7 +862,10 @@ public final class Pieces {
                 + Palette.words(size,
                         quiet ? Palette.TEXT_LABEL : Palette.TEXT_BODY)
                 + (picked ? " -fx-border-color: " + Palette.ACCENT + "; -fx-border-width: 0 0 2 0;" : ""));
-        Kept.give(chip.onMouseClickedProperty(), e -> act.run());
+        // A chip carries no money of its own: a chip that goes somewhere goes, whatever the money did since it was made (REV-CUR1 delta 5, 1).
+        // A sum it sets is stamped with its press as well as its draw (Kept.pressedIn()), so one pressed before a reform is dropped with the line.
+        Kept.armed(chip);
+        Kept.give(chip.onMouseClickedProperty(), e -> Kept.letGo(chip, act));
         return chip;
     }
 
@@ -1490,12 +1509,12 @@ public final class Pieces {
         count.setStyle(Palette.figure(Palette.SIZE_BODY, Palette.TEXT_HEAD));
         Button[] buttons = new Button[4];
         Runnable[] refresh = new Runnable[1];
-        double[] initial = ham.citybuildersim.MagnitudeSteps.of(value.getAsLong(), 1);
+        double[] initial = ham.citybuildersim.MagnitudeSteps.count(value.getAsLong());
         for (int i = 0; i < buttons.length; i++) {
             final int at = i;
             double size = initial[i == 0 || i == 3 ? 0 : initial.length - 1];
             buttons[i] = stepper((i < 2 ? "−" : "+") + countStepWords(size), Region.USE_COMPUTED_SIZE, () -> {
-                double[] steps = ham.citybuildersim.MagnitudeSteps.of(value.getAsLong(), 1);
+                double[] steps = ham.citybuildersim.MagnitudeSteps.count(value.getAsLong());
                 double step = steps[at == 0 || at == 3 ? 0 : steps.length - 1];
                 set.accept(ham.citybuildersim.MagnitudeSteps.count(value.getAsLong(), at < 2 ? -step : step));
                 refresh[0].run();
@@ -1507,7 +1526,7 @@ public final class Pieces {
         row.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         refresh[0] = () -> {
             long now = value.getAsLong();
-            double[] steps = ham.citybuildersim.MagnitudeSteps.of(now, 1);
+            double[] steps = ham.citybuildersim.MagnitudeSteps.count(now);
             count.setText(Long.toString(now));
             for (int i = 0; i < buttons.length; i++) {
                 boolean big = i == 0 || i == 3;
@@ -1896,6 +1915,23 @@ public final class Pieces {
     }
 
     /**
+     * The offer card's credit line's colour (WGB1): what the SIZE of the ask costs, the stop over the same paper at
+     * the same term with nothing asked - bad past DebtQuote.ASK_DEAR_POINTS (the line says to ask for less), the
+     * warning colour past ASK_NOTICED_POINTS, good under it, however dear the term itself is (the rate's own line
+     * carries that, in rateColour()'s). `fallback` when there is no such figure (dollar paper).
+     *
+     * WHY. The line took the rate's colour until WGB1, so a 20-year bond whose ask cost 0.03 points was painted as
+     * dear as its yield, under a line that blamed the ask (Jerus's borrowing screenshots, 2026-12-14).
+     */
+    public static String askColour(DebtQuote quote, double askingNothing, String fallback) {
+        if (!Double.isFinite(askingNothing)) return fallback;
+        double asked = quote.askPoints(askingNothing);
+        if (asked >= DebtQuote.ASK_DEAR_POINTS) return Palette.BAD;
+        if (asked >= DebtQuote.ASK_NOTICED_POINTS) return Palette.WARN;
+        return Palette.GOOD;
+    }
+
+    /**
      * A loan on offer, as a card (0.7.26): the land office's funding page sets
      * two or three side by side, and Build's two since 0.7.40 (it stacked the
      * same figures as a statement, INSUFFICIENT FUNDS, until then). Its name,
@@ -1903,13 +1939,15 @@ public final class Pieces {
      * verdict rateColour() gives
      * it; the face, the cash it brings, a month's cost and the cost all in,
      * each written by `written`; what happens at the end, in a line; the
-     * credit impact in the rate's colour; and the button across its foot,
+     * credit impact, the stop against `baseline` (Game.askBaseline(): the same
+     * paper at the same months with nothing asked, and the card's cheaper shorter term), in askColour()'s
+     * colour (WGB1; the rate's until then); and the button across its foot,
      * which books exactly this quote - here a green one saying `action`
      * (Finances' Borrow, the Bank's preferred offer); the land office's has
      * been the action button since 0.7.34, and Build's funding page's since
      * 0.7.40 (the overload below).
      */
-    public static VBox offerCard(String name, String info, DebtQuote quote, String rate, String tone,
+    public static VBox offerCard(String name, String info, DebtQuote quote, DebtQuote.Baseline baseline, String rate, String tone,
                                  String ending, String action, Runnable issue,
                                  java.util.function.DoubleFunction<String> written) {
         // Kept (KP2): the offer cards, their lines and their button come through Kept.
@@ -1919,8 +1957,9 @@ public final class Pieces {
         go.setMaxWidth(Double.MAX_VALUE);
         go.setStyle(Palette.words(Palette.SIZE_LABEL, "white")
                 + " -fx-background-color: " + Palette.CONFIRM + ";");
-        Kept.give(go.onActionProperty(), e -> issue.run());
-        return offerCard(name, info, quote, rate, tone, ending, go, written);
+        Kept.armed(go);
+        Kept.give(go.onActionProperty(), e -> Kept.letGo(go, issue));   // the issue as its press lets go (Kept, THE PRESS)
+        return offerCard(name, info, quote, baseline, rate, tone, ending, go, written);
     }
 
     /**
@@ -1929,28 +1968,28 @@ public final class Pieces {
      * and the paper under it - and since 0.7.40 Build's, whose press borrows
      * and then places the run - "Build 3 orders · $X".
      */
-    public static VBox offerCard(String name, String info, DebtQuote quote, String rate, String tone,
+    public static VBox offerCard(String name, String info, DebtQuote quote, DebtQuote.Baseline baseline, String rate, String tone,
                                  String ending, Press press, String svg, String accent, Runnable issue,
                                  java.util.function.DoubleFunction<String> written) {
-        return offerCard(name, info, quote, rate, tone, ending, actionButton(svg, accent, ACTION_TALL, press, issue), written);
+        return offerCard(name, info, quote, baseline, rate, tone, ending, actionButton(svg, accent, ACTION_TALL, press, issue), written);
     }
 
     /**
      * ...with `under` drawn beneath the card's name (UX16): Build's paper cards carry the term's dropdown there (termDropdown()), the
      * card's own piece so that it is the card's nodes' to keep. Null draws the card as the overload above does.
      */
-    public static VBox offerCard(String name, String info, DebtQuote quote, String rate, String tone,
+    public static VBox offerCard(String name, String info, DebtQuote quote, DebtQuote.Baseline baseline, String rate, String tone,
                                  String ending, Press press, String svg, String accent, Runnable issue,
                                  java.util.function.DoubleFunction<String> written, javafx.scene.Node under) {
-        return offerCard(name, info, quote, rate, tone, ending, actionButton(svg, accent, ACTION_TALL, press, issue), written, under);
+        return offerCard(name, info, quote, baseline, rate, tone, ending, actionButton(svg, accent, ACTION_TALL, press, issue), written, under);
     }
 
-    static VBox offerCard(String name, String info, DebtQuote quote, String rate, String tone,
+    static VBox offerCard(String name, String info, DebtQuote quote, DebtQuote.Baseline baseline, String rate, String tone,
                           String ending, javafx.scene.Node go, java.util.function.DoubleFunction<String> written) {
-        return offerCard(name, info, quote, rate, tone, ending, go, written, null);
+        return offerCard(name, info, quote, baseline, rate, tone, ending, go, written, null);
     }
 
-    static VBox offerCard(String name, String info, DebtQuote quote, String rate, String tone,
+    static VBox offerCard(String name, String info, DebtQuote quote, DebtQuote.Baseline baseline, String rate, String tone,
                           String ending, javafx.scene.Node go, java.util.function.DoubleFunction<String> written,
                           javafx.scene.Node under) {
         return Kept.scope("offerCard", () -> {
@@ -1976,9 +2015,9 @@ public final class Pieces {
             Label end = Kept.label(ending);
             end.setWrapText(true);
             end.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-            Label impact = Kept.label(quote.creditImpact());
+            Label impact = Kept.label(quote.creditImpact(baseline));
             impact.setWrapText(true);
-            impact.setStyle(Palette.words(Palette.SIZE_LABEL, tone) + " -fx-font-weight: bold;");
+            impact.setStyle(Palette.words(Palette.SIZE_LABEL, askColour(quote, baseline == null ? Double.NaN : baseline.nothing(), tone)) + " -fx-font-weight: bold;");
 
             Region push = Kept.region();
             VBox.setVgrow(push, Priority.ALWAYS);
@@ -3287,9 +3326,11 @@ public final class Pieces {
         Kept.give(l.onMouseEnteredProperty(), e -> l.setStyle(over));
         Kept.give(l.onMouseExitedProperty(), e -> l.setStyle(rest));
         // Set, not added: a kept door is handed back with none (Kept), and the click is this draw's.
+        // A door goes whatever the money did; a sum it carries is stamped with its press (Kept, THE PRESS).
+        Kept.armed(l);
         Kept.give(l.onMouseClickedProperty(), e -> {
             e.consume();
-            go.run();
+            Kept.letGo(l, go);
         });
         return l;
     }
@@ -4502,7 +4543,7 @@ public final class Pieces {
     /** A bridge's tiles' width, its step bars' and its figures' (0.7.31). */
     static final double BRIDGE_TILE = 200, BRIDGE_BAR = 56, BRIDGE_FIGURE = 64;
 
-    /** A step under this, in the model's thousands, is nothing: half a thousand, below which signedTight() writes "$0". */
+    /** A bridge folds steps under half a thousand in founding money. */
     static final double BRIDGE_NOTHING = .5;
 
     /**
@@ -4601,7 +4642,7 @@ public final class Pieces {
         List<BridgeStep> shown = new java.util.ArrayList<>();
         List<BridgeStep> kept = new java.util.ArrayList<>();
         for (BridgeStep s : col) {
-            if (Math.abs(s.amount()) >= BRIDGE_NOTHING) shown.add(s);
+            if (Math.abs(s.amount()) >= Money.foldAt(BRIDGE_NOTHING)) shown.add(s);
             else if (s.atNothing()) kept.add(s);
         }
         shown.sort((a, b) -> Double.compare(Math.abs(b.amount()), Math.abs(a.amount())));
@@ -4647,7 +4688,7 @@ public final class Pieces {
                           String in, String out) {
         boolean adds = s.amount() >= 0;
         // Words present one month and absent the next get a scope of their own (an emptied label keeps the height of the "−" it had: KP6).
-        String mark = Math.abs(s.amount()) < BRIDGE_NOTHING ? "" : adds ? "+" : "−";
+        String mark = Math.abs(s.amount()) < Money.foldAt(BRIDGE_NOTHING) ? "" : adds ? "+" : "−";
         Label sign = Kept.scope(mark.isEmpty() ? "no sign" : "sign", () -> {
             Label l = Kept.label(mark);
             l.setMinWidth(10);
@@ -4668,7 +4709,7 @@ public final class Pieces {
         fig.setMinWidth(Region.USE_PREF_SIZE);
         fig.setPrefWidth(BRIDGE_FIGURE);
         fig.setAlignment(Pos.CENTER_RIGHT);
-        fig.setStyle(Palette.figure(Palette.SIZE_LABEL, Math.abs(s.amount()) < BRIDGE_NOTHING ? Palette.TEXT_SPENT : Palette.TEXT_HEAD));
+        fig.setStyle(Palette.figure(Palette.SIZE_LABEL, Math.abs(s.amount()) < Money.foldAt(BRIDGE_NOTHING) ? Palette.TEXT_SPENT : Palette.TEXT_HEAD));
         row.getChildren().add(fig);
         row.setAlignment(Pos.CENTER_LEFT);
         row.setMinHeight(22);
@@ -5371,11 +5412,12 @@ public final class Pieces {
             setPickOnBounds(true);
             hoverProperty().addListener((o, was, is) -> dress());
             pressedProperty().addListener((o, was, is) -> dress());
+            Kept.armed(this);
             // One press a click: the second click of a double-click is not a second press.
             addEventHandler(javafx.scene.input.MouseEvent.MOUSE_CLICKED, e -> {
                 e.consume();
                 if (e.getButton() != javafx.scene.input.MouseButton.PRIMARY || e.getClickCount() > 1) return;
-                if (this.go != null) this.go.run();
+                if (this.go != null) Kept.letGo(this, this.go);   // as its press lets go (Kept, THE PRESS)
             });
             show(press);
         }
@@ -5392,7 +5434,7 @@ public final class Pieces {
                 this.tall = tall;
                 requestLayout();
             }
-            this.go = go;
+            Kept.whenLetGo(this, GO, () -> this.go = go);   // a press on it runs the go it found (Kept, THE PRESS)
             Kept.give(cursorProperty(), javafx.scene.Cursor.HAND);
             show(press);
         }
@@ -5427,7 +5469,10 @@ public final class Pieces {
         public Press press() { return press; }
 
         /** What a press does from now on. */
-        public void onPress(Runnable go) { this.go = go; }
+        public void onPress(Runnable go) { Kept.whenLetGo(this, GO, () -> this.go = go); }
+
+        /** What a held button's go waits under while its press lasts (Kept.whenLetGo()). */
+        private static final String GO = "pieces.actionButton.go";
 
         private void dress() {
             boolean over = isHover(), down = isPressed();
@@ -5520,9 +5565,11 @@ public final class Pieces {
             pill.pressedProperty().addListener((o, was, is) -> dressDoor(pill));
         }
         // Set, not added: a kept pill is handed back with no handler, and given this draw's go.
+        // It goes whatever the money did; a sum it carries is stamped with its press (Kept, THE PRESS).
+        Kept.armed(pill);
         Kept.give(pill.onMouseClickedProperty(), e -> {
             e.consume();
-            if (e.getButton() == javafx.scene.input.MouseButton.PRIMARY && e.getClickCount() == 1) go.run();
+            if (e.getButton() == javafx.scene.input.MouseButton.PRIMARY && e.getClickCount() == 1) Kept.letGo(pill, go);
         });
         return pill;
     }
@@ -7090,7 +7137,7 @@ public final class Pieces {
         String pct = !Double.isFinite(share) || nothing || p < 0.005 ? ""
                 : " (" + Formats.INSTANCE.change(share, 0, p >= 0.05 ? "%+,.1f%%" : "%+.2f%%").replace('-', '−') + ")";
         // The verdict's colour from BRIDGE_NOTHING up (the spec's D7); under it the body's ink, its sign and arrow kept.
-        String tone = nothing || Math.abs(amount) < BRIDGE_NOTHING ? Palette.TEXT_BODY : amount > 0 ? Palette.GOOD_MONEY : Palette.BAD;
+        String tone = nothing || Math.abs(amount) < Money.foldAt(BRIDGE_NOTHING) ? Palette.TEXT_BODY : amount > 0 ? Palette.GOOD_MONEY : Palette.BAD;
         return new Pnl(arrow + sign + figure + pct, tone);
     }
 

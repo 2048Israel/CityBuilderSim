@@ -1,6 +1,6 @@
 # Migration.java - 1,659 lines · 70 methods · 20 constants · model
 
-`ham/citybuildersim/Migration.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Migration.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > Why people move to this city, and the much narrower question of why they leave.
 > 

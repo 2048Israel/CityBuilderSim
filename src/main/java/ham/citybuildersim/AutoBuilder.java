@@ -305,7 +305,7 @@ public final class AutoBuilder {
         /** What the funding page's bond brought for it; 0 out of the cash. */
         public double borrowed;
         public boolean paving;
-        public String why;
+        public MoneyText why;
         /** The ground it bought for the order (0.7.77): its dry square feet, its price in local money at the day's rate, and the offers' names ("West 21, North 1", LandParcel.where()); 0 and null for none. */
         public double landSqFt;
         public double landCost;
@@ -316,7 +316,9 @@ public final class AutoBuilder {
         /** A copy that shares nothing with this entry: toState()'s, for the autosave (UP1). A clone, so a field added later is in it. */
         Entry copy() {
             try {
-                return (Entry) super.clone();
+                Entry copy = (Entry) super.clone();
+                copy.why = why == null ? null : why.copy();
+                return copy;
             } catch (CloneNotSupportedException e) {
                 throw new AssertionError(e);
             }
@@ -324,6 +326,11 @@ public final class AutoBuilder {
 
         Entry(int month, String measure, String building, long count, long wanted, double cost, double borrowed,
               boolean paving, String why) {
+            this(month, measure, building, count, wanted, cost, borrowed, paving, why == null ? null : MoneyText.text(why));
+        }
+
+        private Entry(int month, String measure, String building, long count, long wanted, double cost, double borrowed,
+                      boolean paving, MoneyText why) {
             this.month = month;
             this.measure = measure;
             this.building = building;
@@ -343,7 +350,7 @@ public final class AutoBuilder {
         public double cost() { return cost; }
         public double borrowed() { return borrowed; }
         public boolean paving() { return paving; }
-        public String why() { return why == null ? "" : why; }
+        public String why() { return why == null ? "" : why.render(); }
         public double landSqFt() { return landSqFt; }
         public double landCost() { return landCost; }
         public String landWhere() { return landWhere == null ? "" : landWhere; }
@@ -352,7 +359,7 @@ public final class AutoBuilder {
     private final List<Entry> log = new ArrayList<>();
 
     /** What held a service back at the last pass: one line a measure, for the inbox and the card. */
-    private final List<String> held = new ArrayList<>();
+    private final List<MoneyText> held = new ArrayList<>();
 
     /** The month of the last pass, 0 for none. */
     private int lastPass;
@@ -368,7 +375,7 @@ public final class AutoBuilder {
     private int assembledOffers;
 
     /** The ground the last pass bought, a line a purchase, for the inbox (not saved: the pass that writes it runs before the month's notices are taken, loaded or not). */
-    private final List<String> bought = new ArrayList<>();
+    private final List<MoneyText> bought = new ArrayList<>();
 
     /** Its orders, oldest first. */
     public List<Entry> log() { return Collections.unmodifiableList(log); }
@@ -381,7 +388,9 @@ public final class AutoBuilder {
     }
 
     /** What held it back at the last pass, a line a measure; empty when nothing did. */
-    public List<String> held() { return Collections.unmodifiableList(held); }
+    public List<String> held() { return held.stream().map(MoneyText::render).toList(); }
+
+    List<MoneyText> heldWords() { return Collections.unmodifiableList(held); }
 
     /**
      * A building the last pass held back as not paying back (PT1-M3): its
@@ -447,7 +456,9 @@ public final class AutoBuilder {
         if (crews != null) return "Automatic building keeps construction capacity for " + crews + ".";
 
         Payback p = heldForPayback(s);
-        return p == null ? null : HELD_BACK + paybackWords(p);
+        if (p == null) return null;
+        MoneyText.Writer w = new MoneyText.Writer();
+        return w.keep(HELD_BACK + paybackWords(w, p)).render();
     }
 
     public int getLastPass() { return lastPass; }
@@ -463,7 +474,9 @@ public final class AutoBuilder {
     public int getAssembledOffers() { return assembledOffers; }
 
     /** The ground the last pass bought for its orders, a line a purchase saying what and why; empty when it bought none. */
-    public List<String> bought() { return Collections.unmodifiableList(bought); }
+    public List<String> bought() { return bought.stream().map(MoneyText::render).toList(); }
+
+    List<MoneyText> boughtWords() { return Collections.unmodifiableList(bought); }
 
     /* =====================================================================
        THE MEASURES
@@ -713,6 +726,13 @@ public final class AutoBuilder {
     /** monthPaid() at each of the last PAID_MONTHS passes, oldest first: saved (0.7.104; the budget's revenue under "recent" until then, which nothing reads now). */
     private final List<Double> paidMonths = new ArrayList<>();
 
+    /** The mean of the months paid() weighs the month against; 0 before a pass has recorded one (AutoBuildCheck 12). */
+    double paidYear() {
+        double sum = 0;
+        for (double r : paidMonths) sum += r;
+        return paidMonths.isEmpty() ? 0 : sum / paidMonths.size();
+    }
+
     /** What a pass records first: this month's monthPaid(), the oldest dropped past PAID_MONTHS. */
     void remember(Game game) {
         paidMonths.add(monthPaid(game));
@@ -737,7 +757,12 @@ public final class AutoBuilder {
     static DebtQuote bondFor(Game game, double gap, Auction.Cap cap) {
         DebtQuote q = bondQuote(game, gap, cap);
         if (q == null || q.isEmpty()) return null;
-        return q.cashReceived() + 1e-6 * Math.max(1, gap) < gap ? null : q;
+        return q.cashReceived() + fundingTolerance(game, gap) < gap ? null : q;
+    }
+
+    /** The rounding slack on an order or funding gap, with a floor of one founding unit of model money. */
+    private static double fundingTolerance(Game game, double amount) {
+        return 1e-6 * Math.max(game.getDenomination().money(1), amount);
     }
 
     /** The bond for `gap` as the auction would sell it, short or not: null where there is no gap or the paper cannot be issued. */
@@ -840,7 +865,7 @@ public final class AutoBuilder {
 
     private boolean canPay(Game game, double total, OpenAsk own) {
         // An ask's order its proceeds cover is paid from them (OA1), whatever the month's bills drew: nothing more is borrowed for it.
-        if (own != null && funded(game, own) >= total - 1e-6 * Math.max(1, total)) return payable(game, total);
+        if (own != null && funded(game, own) >= total - fundingTolerance(game, total)) return payable(game, total);
         double gap = total - spendableFor(game, own);
         if (!within(game)) return cashAnyway && !(gap > 0);
         if (!(gap > 0)) return true;
@@ -848,7 +873,7 @@ public final class AutoBuilder {
         double allowed = own == null ? gap : stillToRaise(game, own, total);
         if (!(allowed > 0)) return false;
         DebtQuote q = bondFor(game, allowed, cap);
-        return q != null && q.cashReceived() + 1e-6 * Math.max(1, total) >= gap
+        return q != null && q.cashReceived() + fundingTolerance(game, total) >= gap
                 && ratioAfter(game, q) <= debtLimit;
     }
 
@@ -1402,8 +1427,8 @@ public final class AutoBuilder {
             if (expansion != null || askFor(m) != null) {
                 steps.add(new Step(m, Outcome.HELD, null, 0, 0, protection.cut(), 0, 0));
                 fundingHolds.put(m.label(), protection.work().label());
-                held.add(m.label() + ": cash and borrowing room are kept for " + protection.work().label()
-                        + ", which currently lacks service.");
+                held.add(MoneyText.text(m.label() + ": cash and borrowing room are kept for " + protection.work().label()
+                        + ", which currently lacks service."));
                 return protection;
             }
         }
@@ -2115,7 +2140,11 @@ public final class AutoBuilder {
     }
 
     /** A card the money or the ground could not pay for one of (0.7.101), or none of which would pay back (0.7.104): the suggestion, why, how many it asked for, the inbox's line for it, and the payback weighed for one (null for the money or the ground). */
-    private record Refused(BuildAdvice.Suggestion s, Cut cut, long wanted, String line, Payback payback) { }
+    private record Refused(BuildAdvice.Suggestion s, Cut cut, long wanted, MoneyText line, Payback payback) {
+        Refused(BuildAdvice.Suggestion s, Cut cut, long wanted, String line, Payback payback) {
+            this(s, cut, wanted, MoneyText.text(line), payback);
+        }
+    }
 
     /**
      * One measure's order, cut and placed. THE RANKING, WALKED PAST WHAT THE
@@ -2166,8 +2195,8 @@ public final class AutoBuilder {
                 // ...said in the inbox while the measure is short of its margin: the works on site that are to cover it, or why nothing
                 // does (SW1; WHY NOTHING IS ORDERED). Once: the wires a plant takes with it are the grid's own step's to say (wiresCarry()).
                 if (wiresAt == null && !atTarget(game, m)) {
-                    held.add(outcome == Outcome.AHEAD && !awaited(m, site).isEmpty()
-                            ? onSiteWords(game, m, site) : nothingWords(game, m));
+                    held.add(MoneyText.text(outcome == Outcome.AHEAD && !awaited(m, site).isEmpty()
+                            ? onSiteWords(game, m, site) : nothingWords(game, m)));
                 }
                 return;
             }
@@ -2247,8 +2276,9 @@ public final class AutoBuilder {
                         // ...kept for the advice's card, every one passed over (PT1-M3).
                         paybackHolds.add(new PaybackHold(m.label(), t.getId(), one));
                         if (first == null) {
-                            first = new Refused(s, Cut.PAYBACK, wanted, m.label() + ": " + wanted + " " + name
-                                    + " wanted; " + paybackWords(one), one);
+                            MoneyText.Writer w = new MoneyText.Writer();
+                            first = new Refused(s, Cut.PAYBACK, wanted, w.keep(m.label() + ": " + wanted + " " + name
+                                    + " wanted; " + paybackWords(w, one)), one);
                         }
                         skip.add(t);
                         continue;
@@ -2279,9 +2309,11 @@ public final class AutoBuilder {
                     Ground one = s.paving() ? Ground.NONE : groundFor(game, t, 1);
                     Cut refused = one == null ? Cut.GROUND : money;
                     if (first == null) {
-                        first = new Refused(s, refused, wanted, m.label() + ": " + wanted + " " + name + " wanted; "
-                                + (one == null ? groundWords(game, t) : fromCash && within(game) ? firstWords(game, s, one)
-                                : debtWords(game, s, one)), null);
+                        MoneyText.Writer w = new MoneyText.Writer();
+                        String reason = one == null ? groundWords(game, t) : fromCash && within(game) ? firstWords(w, game, s, one)
+                                : debtWords(w, game, s, one);
+                        first = new Refused(s, refused, wanted, w.keep(m.label() + ": " + wanted + " " + name
+                                + " wanted; " + reason), null);
                     }
                     // A bond that comes up short at the builder's cap for even one (D30): the first such card is the ask.
                     if (askable == null && one != null && refused == Cut.DEBT && !fromCash && within(game) && debtLimit > 0) {
@@ -2403,7 +2435,7 @@ public final class AutoBuilder {
         double overdraft = Math.max(0, -game.getCash());
         double raised = 0;
         // An ask's order is covered by what it raised: a rounding hair is not a gap to borrow for.
-        if (gap > 0 && !(from != null && gap <= 1e-6 * Math.max(1, cost))) {
+        if (gap > 0 && !(from != null && gap <= fundingTolerance(game, cost))) {
             // The bond as the pass will book it: one that would come up short
             // (CD2) is not sold, since the order it was for could not be paid.
             DebtQuote bond = bondFor(game, gap, cap);
@@ -2450,7 +2482,7 @@ public final class AutoBuilder {
             assembledOffers += Math.max(0, got.size() - ground.offers().size());
             if (!assembled) {
                 // ...a residual failure the held ground should have left none of: an offer gone or priced otherwise than on the rehearsal. What was bought stays the city's.
-                if (!got.isEmpty()) bought.add(boughtWords(m, name, n, got, landCost, landShort, ground) + " Its order could not be placed.");
+                if (!got.isEmpty()) bought.add(boughtWords(m, name, n, got, landCost, landShort, ground, false));
                 hold(m, s, Cut.NONE, wanted, m.label() + ": the ground for " + n + " " + name + " could not be bought as it was held ("
                         + got.size() + " of " + buy.size() + " offers).", weighed);
                 return false;
@@ -2463,21 +2495,22 @@ public final class AutoBuilder {
             game.allowProceeds(0);
         }
         if (!placed) {
-            if (!got.isEmpty()) bought.add(boughtWords(m, name, n, got, landCost, landShort, ground) + " Its order could not be placed.");
+            if (!got.isEmpty()) bought.add(boughtWords(m, name, n, got, landCost, landShort, ground, false));
             hold(m, s, Cut.NONE, wanted, m.label() + ": " + n + " " + name + " could not be placed.", weighed);
             return false;
         }
         rememberPending(game, m, true);
         redateWires(game, gridBefore);
         String after = reading(game, m, BuildAdvice.onSite(game, m));
+        MoneyText.Writer w = new MoneyText.Writer();
         String land = got.isEmpty() ? "" : "; " + LandManager.areaWords(landSq) + " of ground bought for it first ("
-                + String.join(", ", places) + ", " + money(landCost) + ")";
-        String why = m.label() + " " + before + ", " + after + " once what is on site opens"
+                + String.join(", ", places) + ", " + w.sum(landCost) + ")";
+        MoneyText why = w.keep(m.label() + " " + before + ", " + after + " once what is on site opens"
                 + (cut == Cut.BUILDERS && crewHolds.containsKey(m.label())
                         ? "; " + n + " ordered to preserve " + preserved(crewHolds.get(m.label()))
                         : cutWords(cut, wanted, n)) + land + (raised > 0 && overdraft > 0 ? "; the bond also cleared the treasury's "
-                + DecisionLog.money(overdraft) + " overdraft, as Build's funding page does" : "")
-                + (under > 0 ? "; paid from its ask's proceeds, which the month's bills had drawn on: the treasury is overdrawn by " + DecisionLog.money(under)
+                + w.amount(overdraft) + " overdraft, as Build's funding page does" : "")
+                + (under > 0 ? "; paid from its ask's proceeds, which the month's bills had drawn on: the treasury is overdrawn by " + w.amount(under)
                         + ", the deficit a fenced fund would have left" : "")
                 + (first == null ? "" : "; the advice ranks " + first.wanted() + " " + refusedName(first.s()) + " first, "
                 + (first.cut() == Cut.GROUND ? "for which no ground could be had"
@@ -2487,7 +2520,7 @@ public final class AutoBuilder {
                 + ", so the next in its ranking")
                 + (from == null ? "" : String.format("; it waited %d month%s for the money, %s of it raised on the %d-year bond at"
                         + " the builder's cap (%s)", from.monthsOpen(game.getMonth()), from.monthsOpen(game.getMonth()) == 1 ? "" : "s",
-                        money(from.raised), Game.BUILD_BOND_YEARS, CapSetting.words(cap)));
+                        w.amount(from.raised), Game.BUILD_BOND_YEARS, CapSetting.words(cap))));
         // An ask's order was paid for by the bond sales it raised (D30): the log shows what they brought.
         Entry e = new Entry(game.getMonth(), m.label(), name, n, wanted, cost, from == null ? raised : raised + from.raised,
                 s.paving(), why);
@@ -2495,7 +2528,7 @@ public final class AutoBuilder {
             e.landSqFt = landSq;
             e.landCost = landCost;
             e.landWhere = String.join(", ", places);
-            bought.add(boughtWords(m, name, n, got, landCost, landShort, ground));
+            bought.add(boughtWords(m, name, n, got, landCost, landShort, ground, true));
         }
         log.add(e);
         while (log.size() > LOG_MOST) log.remove(0);
@@ -2505,9 +2538,11 @@ public final class AutoBuilder {
         double bondMoney = from == null ? raised : raised + from.raised;
         steps.add(new Step(m, Outcome.ORDERED, name, wanted, n, cut, cost, bondMoney, landShort, List.copyOf(got), landCost,
                 weighed));
+        Currency own = game.getCurrency();
+        String bond = bondMoney > 0 ? w.keep(String.format(" (%s of it on a %d-year bond)",
+                w.amount(bondMoney), Game.BUILD_BOND_YEARS)).render(own) : "";
         GameLog.note(String.format("Automatic building: %d %s for %s, %s%s. %s", n, name,
-                m.label().toLowerCase(), Formats.INSTANCE.paid(cost, n), bondMoney > 0 ? String.format(" (%s of it on a %d-year bond)",
-                        money(bondMoney), Game.BUILD_BOND_YEARS) : "", why));
+                m.label().toLowerCase(), Formats.INSTANCE.paid(cost, n, own), bond, why.render(own)));
         return true;
     }
 
@@ -2560,7 +2595,8 @@ public final class AutoBuilder {
         }
         // THE MONEY: the cash over the reserve, then the bond within the limit, as place() asks it.
         if (!pays(game, ground.cash() + l.price(), false)) {
-            holdLink(game, l, building, wanted + "; " + debtWords(game, l::price, "the link", ground));
+            MoneyText.Writer w = new MoneyText.Writer();
+            holdLink(game, l, building, w.keep(wanted + "; " + debtWords(w, game, l::price, "the link", ground)));
             return;
         }
         double gap = l.price() + ground.cash() - spendableFor(game, null);
@@ -2592,19 +2628,20 @@ public final class AutoBuilder {
         landOffers += got.size();
         landSqFt += landSq;
         landSpent += landCost;
+        MoneyText.Writer w = new MoneyText.Writer();
         String boughtLine = got.isEmpty() ? null : "Island links: bought " + String.join(", ", places) + " - "
-                + LandManager.areaWords(landSq) + " of bare ground for " + money(landCost) + " - for " + building + ", to link "
+                + LandManager.areaWords(landSq) + " of bare ground for " + w.amount(landCost) + " - for " + building + ", to link "
                 + l.name() + ".";
         if (got.size() < ground.offers().size()) {
-            if (boughtLine != null) bought.add(boughtLine + " Its order could not be placed.");
+            if (boughtLine != null) bought.add(w.keep(boughtLine + " Its order could not be placed."));
             holdLink(game, l, building, wanted + "; the ground for it could not be bought.");
             return;
         }
         // Then the orders: a bridge toward the island, a terminal on the landmass asked; the card's pick is put back as it was.
         String how = linkReason(game, lms, l);
-        String why = l.name() + " (" + LandManager.areaWords(l.sqFt()) + " of buildable ground) is not linked and the city's free ground is"
+        MoneyText why = w.keep(l.name() + " (" + LandManager.areaWords(l.sqFt()) + " of buildable ground) is not linked and the city's free ground is"
                 + " running short; " + how + (got.isEmpty() ? "" : "; " + LandManager.areaWords(landSq) + " of ground bought for it first ("
-                + String.join(", ", places) + ", " + money(landCost) + ")");
+                + String.join(", ", places) + ", " + w.sum(landCost) + ")"));
         List<String> placed = new ArrayList<>();
         double cost = 0;
         String refusal = null;
@@ -2639,14 +2676,16 @@ public final class AutoBuilder {
             buildings++;
             spent += o.price();
         }
-        if (boughtLine != null) bought.add(placed.isEmpty() ? boughtLine + " Its order could not be placed." : boughtLine);
+        if (boughtLine != null) bought.add(w.keep(boughtLine + (placed.isEmpty() ? " Its order could not be placed." : "")));
         if (refusal != null) {
             holdLink(game, l, building, refusal);
             return;
         }
         String crossing = l.kind() == BuildAdvice.LinkKind.BRIDGE ? " (" + BridgeView.lengthWords(l.survey().lengthM()) + ")" : "";
-        String line = String.format("Automatic building: %s to link %s%s, %s%s. %s", building, l.name(), crossing, Formats.INSTANCE.amount(cost),
-                raised > 0 ? String.format(" (%s of it on a %d-year bond)", money(raised), Game.BUILD_BOND_YEARS) : "", why);
+        String line = w.keep(String.format("Automatic building: %s to link %s%s, %s%s. %s",
+                building, l.name(), crossing, w.price(cost),
+                raised > 0 ? String.format(" (%s of it on a %d-year bond)", w.amount(raised), Game.BUILD_BOND_YEARS) : "",
+                w.embed(why))).render(game.getCurrency());
         linkSteps.add(new LinkStep(game.getMonth(), l.landmass(), l.kind(), Outcome.ORDERED, building, cost, line));
         GameLog.note(line);
     }
@@ -2656,8 +2695,13 @@ public final class AutoBuilder {
 
     /** A hold of an island link: one line in the inbox, and a LinkStep. */
     private void holdLink(Game game, BuildAdvice.Link l, String building, String line) {
+        holdLink(game, l, building, MoneyText.text(line));
+    }
+
+    private void holdLink(Game game, BuildAdvice.Link l, String building, MoneyText line) {
         held.add(line);
-        linkSteps.add(new LinkStep(game.getMonth(), l.landmass(), l.kind(), Outcome.HELD, building, 0, line));
+        linkSteps.add(new LinkStep(game.getMonth(), l.landmass(), l.kind(), Outcome.HELD, building, 0,
+                line.render(game.getCurrency())));
     }
 
     /** One order of a link by name: "Road Bridge", or "Bulk Berth on Island 2" for a terminal on the island and "Bulk Berth on linked ground" for the one the rule places. */
@@ -2687,11 +2731,6 @@ public final class AutoBuilder {
         return s.paving() ? ConstructionControl.PAVE_FROM + ", paved" : s.template().getName();
     }
 
-    /** Thousands of local money as the decision log writes them ("$1.2M"). */
-    private static String money(double thousands) {
-        return DecisionLog.money(thousands);
-    }
-
     /**
      * The inbox's line for ground bought (0.7.77): which offers, how much and
      * at what price, the order it was for and what that order lacked - and
@@ -2699,16 +2738,18 @@ public final class AutoBuilder {
      * shortfall, or (none covering it) the best value of bare ground, offer
      * by offer.
      */
-    private static String boughtWords(BuildAdvice.Measure m, String name, long n, List<LandParcel> got, double landCost,
-                                      double landShort, Ground ground) {
+    private static MoneyText boughtWords(BuildAdvice.Measure m, String name, long n, List<LandParcel> got, double landCost,
+                                         double landShort, Ground ground, boolean placed) {
         List<String> places = new ArrayList<>();
         double sq = 0;
         for (LandParcel o : got) { places.add(o.where()); sq += o.getSizeSqFt(); }
-        return m.label() + ": bought " + String.join(", ", places) + " - " + LandManager.areaWords(sq) + " of bare ground for "
-                + money(landCost) + " - for " + n + " " + name + ", which lacked " + LandManager.areaWords(landShort)
+        MoneyText.Writer w = new MoneyText.Writer();
+        return w.keep(m.label() + ": bought " + String.join(", ", places) + " - " + LandManager.areaWords(sq) + " of bare ground for "
+                + w.amount(landCost) + " - for " + n + " " + name + ", which lacked " + LandManager.areaWords(landShort)
                 + (ground.covers() ? " of ground: the cheapest bare offer that covers it, as Build's land shortcut buys."
                         : " of ground: no bare offer covered it, so the best value of bare ground, offer by offer, as Build's"
-                        + " land shortcut buys.");
+                        + " land shortcut buys.")
+                + (placed ? "" : " Its order could not be placed."));
     }
 
     /* =====================================================================
@@ -2934,6 +2975,10 @@ public final class AutoBuilder {
     }
 
     private void hold(BuildAdvice.Measure m, BuildAdvice.Suggestion s, Cut cut, long wanted, String line, Payback pb) {
+        hold(m, s, cut, wanted, MoneyText.text(line), pb);
+    }
+
+    private void hold(BuildAdvice.Measure m, BuildAdvice.Suggestion s, Cut cut, long wanted, MoneyText line, Payback pb) {
         held.add(line);
         steps.add(new Step(m, Outcome.HELD, s.paving() ? ConstructionControl.PAVE_FROM + ", paved" : s.template().getName(),
                 wanted, 0, cut, 0, 0, 0, List.of(), 0, pb));
@@ -2950,18 +2995,18 @@ public final class AutoBuilder {
     }
 
     /** Why the money pays for none: one more and (0.7.77) the ground it lacks - over the limit, or a bond that would cross it (0.7.81). */
-    private String debtWords(Game game, BuildAdvice.Suggestion s, Ground ground) {
-        return debtWords(game, () -> total(game, s, 1), "one", ground);
+    private String debtWords(MoneyText.Writer w, Game game, BuildAdvice.Suggestion s, Ground ground) {
+        return debtWords(w, game, () -> total(game, s, 1), "one", ground);
     }
 
     /** ...for an order that is not a suggestion's (AL1: an island's link): its price, asked only where the words need it, and what it is called ("one", "the link"). */
-    private String debtWords(Game game, java.util.function.DoubleSupplier price, String what, Ground ground) {
+    private String debtWords(MoneyText.Writer w, Game game, java.util.function.DoubleSupplier price, String what, Ground ground) {
         String one = ground.offers().isEmpty() ? what : what + " and the " + LandManager.areaWords(ground.sqFt())
-                + " of ground it lacks (" + money(ground.cash()) + ")";
+                + " of ground it lacks (" + w.amount(ground.cash()) + ")";
         double now = ratio(game);
         if (!(now <= debtLimit)) {
             String owes = Double.isFinite(now) ? "the city owes " + gdpShare(now) + " of a year's GDP, over your limit of "
-                    + gdpShare(debtLimit) : "the city owes " + money(debt(game)) + " and has no GDP recorded to set it against";
+                    + gdpShare(debtLimit) : "the city owes " + w.amount(debt(game)) + " and has no GDP recorded to set it against";
             if (cashAnyway) return owes + ", so it builds from the cash alone, and the cash over a month's tax is short of "
                     + one + ".";
             if (overSaid) return "over your debt limit, so it builds nothing.";
@@ -2978,14 +3023,14 @@ public final class AutoBuilder {
         if (!Double.isFinite(after)) return "the cash over a month's tax is short of " + one + " and the city has no GDP"
                 + " recorded to borrow against.";
         return String.format("borrowing %s for %s would take the city's debt to %s of a year's GDP, past your"
-                + " limit of %s.", money(gap), one, gdpShare(after), gdpShare(debtLimit));
+                + " limit of %s.", w.amount(gap), one, gdpShare(after), gdpShare(debtLimit));
     }
 
     /** Why the cash pays for no first of a kind (0.7.101): built from the cash alone, and the cash over a month's tax short of one and its ground. */
-    private String firstWords(Game game, BuildAdvice.Suggestion s, Ground ground) {
+    private String firstWords(MoneyText.Writer w, Game game, BuildAdvice.Suggestion s, Ground ground) {
         String one = ground.offers().isEmpty() ? "one" : "one and its ground";
         return "a first one where there is none is built from the cash, never on a bond, and the cash over a month's tax is "
-                + money(Math.max(0, spendable(game))) + ", short of " + one + " (" + money(total(game, s, 1) + ground.cash())
+                + w.amount(Math.max(0, spendable(game))) + ", short of " + one + " (" + w.amount(total(game, s, 1) + ground.cash())
                 + ").";
     }
 
@@ -2998,14 +3043,14 @@ public final class AutoBuilder {
      * line has at the 1,389 window with the widest figures the money words
      * make (runs/fixP2b-notes.md).
      */
-    static String paybackWords(Payback p) {
+    static String paybackWords(MoneyText.Writer w, Payback p) {
         String leaves = String.format("it would not pay back: the %,.0f residents it would cover over its %d years pay the city ",
-                p.covered(), BuildAdvice.LIFE_YEARS) + money(p.paid()) + " a month each and cost it " + money(p.costs())
+                p.covered(), BuildAdvice.LIFE_YEARS) + w.amount(p.paid()) + " a month each and cost it " + w.amount(p.costs())
                 + " each, which leaves ";
-        if (!(p.paid() > p.costs()) && !(p.prevented() > 0)) return leaves + "nothing for the " + money(p.runs()) + " a month it runs at.";
-        leaves += "including " + money(p.prevented()) + " of prevented output loss, ";
-        return leaves + money(p.net()) + " a month, " + String.format("%.0f%%", 100 * p.share()) + " of the "
-                + money(p.runs()) + " it runs at.";
+        if (!(p.paid() > p.costs()) && !(p.prevented() > 0)) return leaves + "nothing for the " + w.amount(p.runs()) + " a month it runs at.";
+        leaves += "including " + w.amount(p.prevented()) + " of prevented output loss, ";
+        return leaves + w.amount(p.net()) + " a month, " + String.format("%.0f%%", 100 * p.share()) + " of the "
+                + w.amount(p.runs()) + " it runs at.";
     }
 
     /* =====================================================================
@@ -3245,13 +3290,15 @@ public final class AutoBuilder {
     private final List<OpenAsk> asks = new ArrayList<>();
 
     /** What the asks did at the last pass, a line each time one opened, was placed or was withdrawn: for the inbox (not saved, as bought is). */
-    private final List<String> asked = new ArrayList<>();
+    private final List<MoneyText> asked = new ArrayList<>();
 
     /** The open asks, for the panel: the order, what is raised, what is to raise, the months open. */
     public List<OpenAsk> asks() { return Collections.unmodifiableList(asks); }
 
     /** What the last pass did with the asks, a line an event; empty when nothing happened. */
-    public List<String> asked() { return Collections.unmodifiableList(asked); }
+    public List<String> asked() { return asked.stream().map(MoneyText::render).toList(); }
+
+    List<MoneyText> askedWords() { return Collections.unmodifiableList(asked); }
 
     /** The ask open for a measure, or null. */
     OpenAsk askFor(BuildAdvice.Measure m) {
@@ -3304,14 +3351,15 @@ public final class AutoBuilder {
     /** Takes an ask off the books and says why; what it raised is the treasury's. */
     private void withdrawAsk(OpenAsk a, String why, DecisionLog decisions) { withdrawAsk(a, why, decisions, decisions != null); }
 
-    /** ...its money written in the city's own by the log that is the city's (DecisionLog.amount()), and the withdrawal a decision of its own where it is one. */
+    /** ...and records a decision where the withdrawal was one. */
     private void withdrawAsk(OpenAsk a, String why, DecisionLog decisions, boolean decided) {
         asks.remove(a);
-        String line = String.format("Automatic building withdrew its ask for %s (%s): %s. %s", a.building(), a.measure(), why,
-                a.raised > 0 ? (decisions == null ? money(a.raised) : decisions.amount(a.raised)) + " it raised stays in the treasury: the paper is sold and cannot be unsold."
-                        : "Nothing had been raised, so nothing was borrowed for it.");
+        MoneyText.Writer w = new MoneyText.Writer();
+        MoneyText line = w.keep(String.format("Automatic building withdrew its ask for %s (%s): %s. %s", a.building(), a.measure(), why,
+                a.raised > 0 ? w.amount(a.raised) + " it raised stays in the treasury: the paper is sold and cannot be unsold."
+                        : "Nothing had been raised, so nothing was borrowed for it."));
         asked.add(line);
-        GameLog.note(line);
+        GameLog.note(line.render(decisions == null ? Currency.writing() : decisions.ours()));
         if (decided) decisions.record(DecisionLog.CONSTRUCTION,
                 "Withdrew automatic building's ask for " + a.building() + " (" + a.measure() + ")");
     }
@@ -3359,22 +3407,22 @@ public final class AutoBuilder {
     }
 
     /** Where an ask stands, for the inbox and the card: its bond, what is raised and what is to raise. */
-    private String askWords(OpenAsk a, DebtQuote q, double held) {
+    private String askWords(Game game, MoneyText.Writer w, OpenAsk a, DebtQuote q, double held) {
         String cap_ = q != null && q.auction() != null
                 ? String.format(" at its cap of %.2f%% (%s)", q.auction().ceiling() * 100, CapSetting.words(cap))
                 : " at its cap (" + CapSetting.words(cap) + ")";
-        if (a.raised >= a.cost - 1e-6 * Math.max(1, a.cost)) {
+        if (a.raised >= a.cost - fundingTolerance(game, a.cost)) {
             // Raised in full, and the treasury cannot pay it today (OA1): nothing more is sold, and its end is set.
             return String.format("%s: the %d-year bond for %d %s raised %s of the %s the order costs, but the treasury holds only"
                             + " %s for it now - the month's bills have drawn the rest, and the central bank advances no more:"
                             + " nothing more is borrowed for it, and the order waits for the treasury to pay it, and the ask is"
                             + " withdrawn once it has been open %d months.",
-                    a.measure(), Game.BUILD_BOND_YEARS, a.count, a.building(), money(a.raised), money(a.cost),
-                    money(Math.max(0, held)), PROCEEDS_WAIT_MONTHS);
+                    a.measure(), Game.BUILD_BOND_YEARS, a.count, a.building(), w.amount(a.raised), w.amount(a.cost),
+                    w.amount(Math.max(0, held)), PROCEEDS_WAIT_MONTHS);
         }
         return String.format("%s: the %d-year bond for %d %s sold short%s; %s raised of the %s the order costs, %s still to"
                         + " raise. The order waits for the money and the ask is offered again every month.",
-                a.measure(), Game.BUILD_BOND_YEARS, a.count, a.building(), cap_, money(a.raised), money(a.cost), money(a.toRaise));
+                a.measure(), Game.BUILD_BOND_YEARS, a.count, a.building(), cap_, w.amount(a.raised), w.amount(a.cost), w.amount(a.toRaise));
     }
 
     /**
@@ -3396,9 +3444,11 @@ public final class AutoBuilder {
         Sold sold = sell(game, ask, a.gap());
         ask.toRaise = stillToRaise(game, ask);
         noteSale(game, sold.quote(), sold.raised(), ask.toRaise);
-        String line = askWords(ask, sold.quote(), held(game, ask));
-        GameLog.note("Automatic building: " + line);
-        asked.add("Automatic building opened an ask. " + line);
+        MoneyText.Writer w = new MoneyText.Writer();
+        String words = askWords(game, w, ask, sold.quote(), held(game, ask));
+        MoneyText line = w.keep(words);
+        GameLog.note("Automatic building: " + line.render(game.getCurrency()));
+        asked.add(w.keep("Automatic building opened an ask. " + words));
         hold(m, a.s(), Cut.DEBT, a.s().count(), line, null);
         return true;
     }
@@ -3449,6 +3499,7 @@ public final class AutoBuilder {
         }
         long askedCount = n;
         Cut cut = Cut.NONE;
+        MoneyText.Writer w = new MoneyText.Writer();
         // THE WIRES WITH THE POWER (REV-PW9-G 1): a plant whose bond has raised its cost is placed no further past its wires than one
         // the step orders, the wires short of it ordered first; until they carry it, its ask stays open and keeps what it raised.
         if (m.kind() == BuildAdvice.Kind.POWER) {
@@ -3458,9 +3509,9 @@ public final class AutoBuilder {
                 n = carried;
                 cut = Cut.WIRES;
                 if (n == 0) {
-                    hold(m, c, Cut.WIRES, askedCount, m.label() + ": the ask for " + askedCount + " " + a.building() + " has "
-                            + money(a.raised) + " raised; the plants standing and on site already serve all the load the wires"
-                            + " will carry by its opening, and the wires to carry more could not be ordered with it.", null);
+                    hold(m, c, Cut.WIRES, askedCount, w.keep(m.label() + ": the ask for " + askedCount + " " + a.building() + " has "
+                            + w.amount(a.raised) + " raised; the plants standing and on site already serve all the load the wires"
+                            + " will carry by its opening, and the wires to carry more could not be ordered with it."), null);
                     return;
                 }
             }
@@ -3481,18 +3532,17 @@ public final class AutoBuilder {
             n = wired;
             cut = Cut.WIRES;
             if (n == 0) {
-                hold(m, c, Cut.WIRES, askedCount, m.label() + ": the ask for " + askedCount + " " + a.building() + " has "
-                        + money(a.raised) + " raised; the plants standing and on site already serve all the load the wires"
-                        + " will carry by its opening, and the wires to carry more could not be ordered with it.", null);
+                hold(m, c, Cut.WIRES, askedCount, w.keep(m.label() + ": the ask for " + askedCount + " " + a.building() + " has "
+                        + w.amount(a.raised) + " raised; the plants standing and on site already serve all the load the wires"
+                        + " will carry by its opening, and the wires to carry more could not be ordered with it."), null);
                 return;
             }
         }
         Ground ground = c.paving() ? Ground.NONE : groundFor(game, t, n);
         if (ground == null) {
             // No bare ground to be had for it today: it waits, as it would wait for the money.
-            String line = m.label() + ": the ask for " + n + " " + a.building() + " has " + money(a.raised) + " raised, and no"
-                    + " ground can be had for it today.";
-            hold(m, c, Cut.GROUND, n, line, null);
+            hold(m, c, Cut.GROUND, n, w.keep(m.label() + ": the ask for " + n + " " + a.building() + " has "
+                    + w.amount(a.raised) + " raised, and no ground can be had for it today."), null);
             return;
         }
         a.count = n;
@@ -3520,22 +3570,22 @@ public final class AutoBuilder {
             if (place(game, m, c, a.building(), askedCount, n, cut, ground, null, null, a)) {
                 promiseWires(game, wiresNeeded);
                 asks.remove(a);
-                asked.add(String.format("Automatic building placed its order for %d %s (%s) after %d month%s: the %s its ask"
+                asked.add(w.keep(String.format("Automatic building placed its order for %d %s (%s) after %d month%s: the %s its ask"
                         + " raised and the spendable cash covered it.", n, a.building(), m.label(),
-                        a.monthsOpen(game.getMonth()), a.monthsOpen(game.getMonth()) == 1 ? "" : "s", money(a.raised)));
+                        a.monthsOpen(game.getMonth()), a.monthsOpen(game.getMonth()) == 1 ? "" : "s", w.amount(a.raised))));
             }
             return;
         }
         // Raised in full, and the treasury cannot pay it today: the month's bills spent the proceeds and the central bank advances
         // no more. It sells nothing more and waits, and its end is set: open PROCEEDS_WAIT_MONTHS, it is withdrawn (OA1, REV-OA1).
-        if (funded(game, a) >= a.cost - 1e-6 * Math.max(1, a.cost) && a.monthsOpen(game.getMonth()) >= PROCEEDS_WAIT_MONTHS) {
+        if (funded(game, a) >= a.cost - fundingTolerance(game, a.cost) && a.monthsOpen(game.getMonth()) >= PROCEEDS_WAIT_MONTHS) {
             withdrawAsk(a, "its bond raised the order's cost, but the month's bills have spent the proceeds and the central bank"
                     + " advances no more, so the treasury cannot pay the order", null);
             return;
         }
         a.toRaise = stillToRaise(game, a);
-        String line = askWords(a, q, held(game, a));
-        GameLog.note("Automatic building: " + line);
+        MoneyText line = w.keep(askWords(game, w, a, q, held(game, a)));
+        GameLog.note("Automatic building: " + line.render(game.getCurrency()));
         hold(m, c, Cut.DEBT, c.count(), line, null);
     }
 
@@ -3556,7 +3606,7 @@ public final class AutoBuilder {
      * money that was not raised.
      */
     private boolean covered(Game game, OpenAsk a) {
-        return funded(game, a) >= a.cost - 1e-6 * Math.max(1, a.cost) && payable(game, a.cost);
+        return funded(game, a) >= a.cost - fundingTolerance(game, a.cost) && payable(game, a.cost);
     }
 
     /**
@@ -3576,7 +3626,7 @@ public final class AutoBuilder {
      * under by what they drew, an overdraft (Game.allowProceeds()).
      */
     private static boolean payable(Game game, double total) {
-        return total <= game.discretionaryRoom() + 1e-6 * Math.max(1, total);
+        return total <= game.discretionaryRoom() + fundingTolerance(game, total);
     }
 
     /**
@@ -3617,7 +3667,7 @@ public final class AutoBuilder {
         /** "Build from cash anyway" (0.7.81): off in a save from before. */
         public boolean cashAnyway;
         public List<Entry> log;
-        public List<String> held;
+        public List<MoneyText> held;
         public int lastPass;
         public int orders;
         public long buildings;
@@ -3658,7 +3708,7 @@ public final class AutoBuilder {
         s.debtToGdp = debtLimit;
         s.cashAnyway = cashAnyway;
         s.log = SaveCopy.list(log, Entry::copy);   // UP1: copies - the entries are the log's own
-        s.held = new ArrayList<>(held);
+        s.held = SaveCopy.list(held, MoneyText::copy);
         s.lastPass = lastPass;
         s.orders = orders;
         s.buildings = buildings;
@@ -3691,8 +3741,24 @@ public final class AutoBuilder {
         return c;
     }
 
-    /** Every figure it keeps in money, in the new unit (Game, THE CURRENCY REFORM): the open asks', and (PT1-M3) the payback holds'. */
+    /** The orders, payback history and running costs in the new unit (Game, THE CURRENCY REFORM). */
     public void redenominate(double scale) {
+        spent *= scale;
+        borrowed *= scale;
+        landSpent *= scale;
+        for (Entry e : log) {
+            e.cost *= scale;
+            e.borrowed *= scale;
+            e.landCost *= scale;
+            if (e.why != null) e.why = e.why.scaled(scale);
+        }
+        held.replaceAll(line -> line.scaled(scale));
+        bought.replaceAll(line -> line.scaled(scale));
+        asked.replaceAll(line -> line.scaled(scale));
+        // The payback compares this month's revenue per resident with the past year's average in the same unit (CUR1).
+        paidMonths.replaceAll(paid -> paid * scale);
+        runningNow.replaceAll((template, cost) -> cost * scale);
+        standingNow.replaceAll((template, cost) -> cost * scale);
         for (OpenAsk a : asks) {
             a.cost *= scale;
             a.raised *= scale;
@@ -3759,8 +3825,8 @@ public final class AutoBuilder {
                 asks.add(copyOf(a));
             }
         }
-        if (s.log != null) for (Entry e : s.log) if (e != null) log.add(e);
-        if (s.held != null) for (String h : s.held) if (h != null) held.add(h);
+        if (s.log != null) for (Entry e : s.log) if (e != null) log.add(e.copy());
+        if (s.held != null) for (MoneyText h : s.held) if (h != null) held.add(h.copy());
         // ...and what the payback held back (PT1-M3); one with no measure or a figure that is not a number is dropped.
         if (s.paybackHolds != null) {
             for (PaybackHold h : s.paybackHolds) {

@@ -397,6 +397,7 @@ public class DebtManager {
         double was = baseRate;
         autopilot = false;
         setPolicyRate(rate);
+        if (Double.compare(was, baseRate) != 0) updateInterest();
         if (wasRule || DecisionLog.moved(was, baseRate)) {
             decided(DecisionLog.CENTRAL_BANK, "Central bank rate to " + DecisionLog.pct2(baseRate));
         }
@@ -1691,14 +1692,10 @@ public class DebtManager {
     public AuctionTally.Last lastAuction()     { return auctionTally.lastAuction(); }
 
     /**
-     * THE MARKET'S LAST STRIKE, for the save (0.7.14): the four inputs it was
-     * last handed - a month's output, a month's tax, the overdraft, the
-     * advances - and the rate it struck on them. The month hands them in
-     * before its last price and the treasury's cash moves after it, so a
-     * reloaded city that re-struck them from the cash the save holds priced
-     * its own paper on a different overdraft than the live city it came
-     * from: a basis point apart on a city in deficit, and every curve rate,
-     * quote and mark read off it with it. Carried whole, it is the live one.
+     * THE MARKET'S LAST PUBLICATION, for the save (0.7.14): the four inputs
+     * it was last handed - a month's output, a month's tax, the overdraft and
+     * advances - and the short rate it struck on them. Save them together so
+     * a load returns to the same curve, quotes and marks.
      *
      * Seven slots once the curve's expectations are struck (CD1): the
      * inflation the rule read and the inflation the city expected, which the
@@ -1831,11 +1828,9 @@ public class DebtManager {
 
        Struck in processAllDebts() from each piece's amortise(), in local
        money at the rate each paper is valued at, and read until the next
-       month's strike. The totals are not saved: the month's government block
-       carries the amortisation (NationalAccounts.getInterestNotCash()) and
-       each piece carries its own last expense, so a loaded city has both;
-       these totals read nothing until the first month ticks. THE INTEREST BY
-       KIND (CD6) IS SAVED, though: the Government tab's grid reads it after
+       month's strike. Save the aggregate interest and the breakdown by kind
+       (CD6). The month's government block carries amortisation and uplift.
+       The Government tab's grid reads the breakdown after
        the month, and it is a flow the state the month ended in cannot give
        back - a bill that matured in the month is gone from the list, and a
        dollar piece's expense, struck at the rate of that month, is not what
@@ -1860,6 +1855,18 @@ public class DebtManager {
 
     public double getInterestBooked()  { return interestBooked; }
     public double getAmortisedBooked() { return amortisedBooked; }
+
+    /** Restore accrued interest; an older save can supply the sum of its booked interest by kind. */
+    void restoreInterestBooked(Double booked) {
+        interestBooked = booked != null ? booked : java.util.Arrays.stream(interestByKind).sum();
+    }
+
+    /** Restore amortisation and uplift from the completed government's books. */
+    void restoreDebtExpenses(NationalAccounts accounts) {
+        amortisedBooked = accounts.getInterestNotCash();
+        upliftBooked = accounts.getInflationUplift();
+        upliftPaidBooked = accounts.getUpliftPaidInCash();
+    }
 
     /**
      * THE INTEREST BOOKED, BY KIND (CD6): the month's interest expense on each kind of paper, in
@@ -2251,8 +2258,12 @@ public class DebtManager {
      * nothing sold it is the rate itself.
      */
     public double rateOwing(double debt, double soldAtHome) {
-        return YieldCurve.shortRate(floorOwing(soldAtHome), spreadFor(debt, GDP * 12),
-                spreadFor(debt, monthlyTaxRevenue * 12), ceilingRate());
+        return rateOwing(debt, soldAtHome, GDP, monthlyTaxRevenue);
+    }
+
+    double rateOwing(double debt, double soldAtHome, double monthlyGdp, double monthlyRevenue) {
+        return YieldCurve.shortRate(floorOwing(soldAtHome), spreadFor(debt, monthlyGdp * 12),
+                spreadFor(debt, monthlyRevenue * 12), ceilingRate());
     }
 
     /** The floor with this much more of the city's paper sold at home: floorRate() with nothing sold (UX15). */
@@ -2993,9 +3004,8 @@ public class DebtManager {
        Two histories the state a month ended in cannot give back: each piece's price against its carrying
        value since its sale (Debt.recordPath()), and the curve as it stood in the months behind. Both are
        RECORDED at the close of the month (Game.recordMonth()) by reads alone - marketValue(),
-       priceOfPar(), curveRate() and curve() are pure, and nothing here calls what strikes the market
-       (Game.fairValueOf(), quoteBuyback(), priceTheDebtMarket(), updateInterest()) - so the month's
-       money, rate and debt are what they were without them. The pieces carry their own path through
+       priceOfPar(), curveRate() and curve() read the market Game published before the record.
+       The pieces carry their own path through
        Gson; the curve book is saved beside the interest by kind (curveBookToSave()). */
 
     /** The maturities, in months, the curve is drawn and kept at: three months to fifty years. */
@@ -3866,11 +3876,20 @@ public class DebtManager {
     /** The city's debt book, in the new unit. Rates and premiums do not move. */
     public void redenominate(double scale) {
         overdraft *= scale;
+        advances *= scale;   // read before the central bank's next push: the port's freight on what the city owes (REV-CUR1 delta 2, 1)
         unbackedCustodyPaper *= scale;
         GDP *= scale;
         monthlyTaxRevenue *= scale;
         monthlyExports *= scale;
         exchangeRate *= scale;
+        interestBooked *= scale;
+        amortisedBooked *= scale;
+        upliftBooked *= scale;
+        upliftPaidBooked *= scale;
+        accretedForBank *= scale;
+        accretedForCentralBank *= scale;
+        auctionTally.redenominate(scale);
+        for (int i = 0; i < interestByKind.length; i++) interestByKind[i] *= scale;
         for (Debt paper : getDebt()) {
             if (paper != null) paper.redenominate(scale);
         }

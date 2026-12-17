@@ -1,6 +1,6 @@
-# BridgeCheck.java - 1,184 lines · 47 methods · 8 constants · harnesses
+# BridgeCheck.java - 1,185 lines · 47 methods · 8 constants · harnesses
 
-`ham/citybuildersim/BridgeCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BridgeCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The long bridges checked (ET6, 2026-10-26; docs/queue/ET6-notes.md): the survey of a crossing on grids of its own making and
 > on the Earth, what a span costs, the order in a played city on two landmasses, the bridge that links, the bridge nobody
@@ -71,7 +71,7 @@
 | 966 | 4. NO DEMOLITION |
 | 989 | 5. THE SAVE |
 | 1059 | 6. A GENERATED WORLD |
-| 1120 | 7. THE FULL FILE |
+| 1121 | 7. THE FULL FILE |
 
 ## Constants
 
@@ -84,7 +84,7 @@
 | 83 | `BridgeCheck.BAY_BUDGET_MS` | `10_000` | The worst case of a synthetic bay a bridge can be as long as, milliseconds: the survey of 1.7 million plots of open shallow water. |
 | 109 | `BridgeCheck.DEEP_M` | `100` | The depth the grid gives a plot nobody set: deep sea. |
 | 207 | `BridgeCheck.ISLAND` | `2, HOME = 1` | The far island's landmass id and home's, in every grid here. |
-| 1125 | `BridgeCheck.SHORE_SQUARE` | `128` | Plots a side of the squares the full-file crossings buy at each shore. |
+| 1126 | `BridgeCheck.SHORE_SQUARE` | `128` | Plots a side of the squares the full-file crossings buy at each shore. |
 
 ## Fields (state)
 
@@ -103,7 +103,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 65 | 1120 | **type** `public class BridgeCheck` | The long bridges checked (ET6, 2026-10-26; docs/queue/ET6-notes.md): the survey of a crossing on grids of its own making and on the Earth, what a span costs, the order in a played city on two landmasses, the bridge th... |
+| 65 | 1121 | **type** `public class BridgeCheck` | The long bridges checked (ET6, 2026-10-26; docs/queue/ET6-notes.md): the survey of a crossing on grids of its own making and on the Earth, what a span costs, the order in a played city on two landmasses, the bridge th... |
 | 85 | 4 | `static void check(String label, boolean ok)` |  |
 | 90 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 96 | 1 | `static boolean same(double a, double b)` | Two figures are one within a hundredth of a metre or a part in a billion. |
@@ -197,16 +197,16 @@
 |---:|---:|---|---|
 | 993 | 65 | `static void theSave(Island f) throws Exception` |  |
 
-### 6. A GENERATED WORLD (lines 1059-1119)
+### 6. A GENERATED WORLD (lines 1059-1120)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1063 | 56 | `static void generatedWorld()` |  |
+| 1063 | 57 | `static void generatedWorld()` |  |
 
-### 7. THE FULL FILE (lines 1120-1184)
+### 7. THE FULL FILE (lines 1121-1185)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1132 | 28 | `static BridgeSurvey.Result crossing(World.Key key, String label, double[] founding, double[] home, double[] farPoint, double re...` | A city founded at `founding`, owning a square of ground about each of the two points - its own shore (`home`) and the far one - and the survey of a Road Bridge toward the far landmass (the real ground, no seam): print... |
-| 1161 | 23 | `static void theEarth()` |  |
+| 1133 | 28 | `static BridgeSurvey.Result crossing(World.Key key, String label, double[] founding, double[] home, double[] farPoint, double re...` | A city founded at `founding`, owning a square of ground about each of the two points - its own shore (`home`) and the far one - and the survey of a Road Bridge toward the far landmass (the real ground, no seam): print... |
+| 1162 | 23 | `static void theEarth()` |  |
 

@@ -1689,6 +1689,7 @@ public final class Haulage {
         steadyQuote *= scale;
         fleetOwed *= scale;
         bill *= scale;
+        outsideBill *= scale;
         diesel *= scale;
         dieselImported *= scale;
         feed *= scale;

@@ -715,6 +715,9 @@ public class HouseholdBalance {
     public void setBoard(java.util.function.Function<HouseholdBalance,BoardStrike> strike, java.util.function.Supplier<BoardStrike> struck) {
         this.board=strike; this.boardStruck=struck;
     }
+    /** The board already settled on the ledgers. Never next month's bill. */
+    BoardStrike settledBoard() { return boardStruck.get(); }
+
     /** The student's large finite treasury allowance is money too, and follows the city's unit. */
     public void setMoneyUnitSource(java.util.function.DoubleSupplier source){for(Household c:cells)if(c instanceof StudentHousehold s)s.setMoneyUnitSource(source);}
     private double rentBill(Household c,double pooled) {
@@ -1284,13 +1287,14 @@ public class HouseholdBalance {
 
     /**
      * Months of cover for one adult stage's cell of a shape at a tier (cell(shape, tier, stage)), the matrix's band
-     * row: that stage's savings over the same statement's shortfall, cellStatement()'s (the stage changes how many
-     * there are and what they have put by, not the month's money). NaN where the stage forms no such shape or nobody lives in it.
+     * row uses that stage's own savings and paid food help. NaN where the stage forms no such shape or nobody lives in it.
      */
     public double monthsOfCover(FamilyModel families, HouseholdAccounts accounts, FamilyStructure shape, PayTier tier, AdultStage stage) {
         Household c = cell(shape, tier, stage);
         if (c == null) return Double.NaN;
-        return cover(java.util.List.of(c), accounts.cellStatement(families, shape, tier).left());
+        HouseholdAccounts.Statement s = shape.isRetired() ? accounts.cellStatement(families, shape, tier)
+                : accounts.statementFor(families, shape, tier, stage);
+        return cover(java.util.List.of(c), s.left());
     }
 
     /** Months of cover of these cells at this left over: their savings a household over the shortfall; NaN with no household, infinite where never short. */
@@ -1697,7 +1701,8 @@ public class HouseholdBalance {
         }
 
         /* ---- what each cell is handed, per household ---- */
-        double[] disposablePer = splitIncome(census, fresh, rowDisposable);
+        double[] payShare = new double[cells.length], ei = new double[cells.length];
+        double[] disposablePer = splitIncome(census, fresh, rowDisposable, payShare, ei);
         double[] feesPer = splitByPeople(fresh, rowFees);
         /*
          * ...AND THE TWO TREATMENT BILLS BESIDE THEM (2026-09-19), per
@@ -1776,6 +1781,10 @@ public class HouseholdBalance {
             // ...its hole past its shopping only (REV-HL2 r3): the shops go unpaid first, then the mortgage, the first of the priority debts.
             if (ownerDue > 0) payOwnerBills(c, ownerLines, ownerDue, spentPer);
             c.accountFee = accountDue;
+            // Capture the instalment charged here. keepOwed can return unpaid principal to the loan
+            // below, reducing studentRepaid without reducing the bill that came off afterFixed.
+            c.allocation = new Household.Allocation(payShare[i], ei[i], rentDue, feesPer[i], accountDue, parkingDue,
+                    powerDue, ownerDue, c.minimumPaid() + c.studentRepaid() + c.studentInterest());
             // HL1 (2026-11-11): the bills a household could not fund (the sellers booked them in full), and what this cell was handed of the rows' totals.
             // ...less what of it stays owed, the card's interest and the student instalment (REV-HL2 r2): no seller's sale went unpaid, and
             // spreadUnfunded() takes both off the cell's unfunded (REV-HL2 r3), owed and not gone without, so the eviction and isCutOff() read the rest.
@@ -2030,7 +2039,8 @@ public class HouseholdBalance {
      * HouseholdAccounts.statementFor() shows the player, so the cell's books
      * and the screen's statement agree.
      */
-    private double[] splitIncome(ToDoubleBiFunction<FamilyStructure, PayTier> census, double[] fresh, double[] rowTotal) {
+    private double[] splitIncome(ToDoubleBiFunction<FamilyStructure, PayTier> census, double[] fresh, double[] rowTotal,
+                                 double[] payShare, double[] ei) {
         double[] atTable = atTableOf(census);
         double[] rowWeight = new double[ROWS], rowTable = new double[ROWS];
         for (int i = 0; i < cells.length; i++) {
@@ -2043,8 +2053,10 @@ public class HouseholdBalance {
             int r = c.row();
             // HF1: a tier row's EI is its tables' out of work's, the rest its earners'; with nobody at a table, all the earners'.
             double table = rowTable[r] > 0 ? tableBenefits[r] : 0;
-            per[i] = (rowWeight[r] > 0 ? (rowTotal[r] - table) * c.earningWeight() * (1 - atTable[i]) / rowWeight[r] : 0)
-                    + (rowTable[r] > 0 ? table * c.grownUps() * atTable[i] / rowTable[r] : 0);
+            payShare[i] = rowWeight[r] > 0 ? c.earningWeight() * (1 - atTable[i]) / rowWeight[r] : 0;
+            ei[i] = rowTable[r] > 0 ? table * c.grownUps() * atTable[i] / rowTable[r] : 0;
+            // Keep the settlement's multiply before the divide, including its rounding.
+            per[i] = (rowWeight[r] > 0 ? (rowTotal[r] - table) * c.earningWeight() * (1 - atTable[i]) / rowWeight[r] : 0) + ei[i];
         }
         return per;
     }
@@ -4464,6 +4476,12 @@ public class HouseholdBalance {
     /** ...and the baskets that bought, at the price charged. */
     public double getFedByAssistance() { return lastFedByAssistance; }
 
+    /** Restore the voucher payment and the baskets it bought at the last sale. */
+    void restoreFoodAssistance(double paid, double baskets) {
+        lastFoodAssistancePaid = paid;
+        lastFedByAssistance = baskets;
+    }
+
     /**
      * What one of these households would buy at this price, in baskets: the
      * curve in the banner. Nothing for an empty cell, a household that needs
@@ -6267,7 +6285,8 @@ public class HouseholdBalance {
         }
 
         double[] fresh = takeCensus(census);
-        double[] disposablePer = splitIncome(census, fresh, rowDisposable);
+        double[] payShare = new double[cells.length], ei = new double[cells.length];
+        double[] disposablePer = splitIncome(census, fresh, rowDisposable, payShare, ei);
         double[] feesPer = splitByPeople(fresh, rowFees);
 
         // Restore the same positive owners and positions the monthly settlement used.
@@ -6283,9 +6302,12 @@ public class HouseholdBalance {
             c.rentShare = Math.max(0, rentShares.applyAsDouble(c));
             c.studentLoanRate = studentLoanRate;
             stampCredit(c);
-            c.restrike(disposablePer[i] + boarded.in(c), rentBill(c,rentPerHousehold) + boarded.out(c),
-                    feesPer[i] + accountFeeFor(c, c.households) + parkingBill(c) + powerBill(c),   // RES4: the same parking, and PW8: the same power, the month's settlement billed
+            double rent = rentBill(c,rentPerHousehold) + boarded.out(c);
+            double account = accountFeeFor(c, c.households), parking = parkingBill(c), power = powerBill(c);
+            c.restrike(disposablePer[i] + boarded.in(c), rent, feesPer[i] + account + parking + power,
                     foodPricePerHead, riskFreeAnnual);
+            c.allocation = new Household.Allocation(payShare[i], ei[i], rent, feesPer[i], account, parking, power, 0,
+                    c.minimumPrincipal() + c.studentRepaid() + c.studentInterest());
             c.voucher = foodAssistanceFor(c, foodPricePerHead);
             plannedSpend += c.plan(localPerUsd, paperRatio, spendFactor, bondRatio) * c.households;
         }
@@ -6842,7 +6864,7 @@ public class HouseholdBalance {
     /** True when this row is buying less food than it wants. */
     public boolean isGoingShort(int row) {
         double want = sumRow(row, Household::totalWant);
-        return want > 0 && sumRow(row, Household::totalPlanned) < want - 1e-9;
+        return want > 0 && sumRow(row, Household::totalPlanned) < want - moneyDust;
     }
 
     /** City totals, for the headline lines on the screen. */
@@ -7474,7 +7496,10 @@ public class HouseholdBalance {
             taxFlows[k] *= scale; pendingTaxFlows[k] *= scale;
         }
         for (int c = 0; c < governmentClaim.length; c++) { governmentClaim[c] *= scale; departingTaxClaim[c] *= scale; }
+        for (int r = 0; r < tableBenefits.length; r++) tableBenefits[r] *= scale;
+        accountFee *= scale;
         minMove *= scale;
+        moneyDust *= scale;
         lastWrittenOff *= scale;
         lastSeized *= scale;
         lastTakenAway *= scale;
@@ -7510,6 +7535,15 @@ public class HouseholdBalance {
         // baskets they bought are not.
         satiationPrice *= scale;
         lastFoodAssistancePaid *= scale;
+        lastMealSpend *= scale;
+        lastLuxurySpend *= scale;
+        lastCarsFinanced *= scale;
+        lastCarLoanFees *= scale;
+        lastUsedSpend *= scale;
+        lastUsedFinanced *= scale;
+        lastUsedLoanFees *= scale;
+        lastUsedPrice *= scale;
+        lastUsedNewPrice *= scale;
         // The homes' totals still waiting for the market are money too (HO1): cost, mortgage and arrears; the homes and the homes behind are counts.
         for (java.util.TreeMap<Household.HomeKey, Household.HomePosition> m : homesToEstate.values()) for (Household.HomePosition p : m.values()) p.money(scale);
         for (Household.HomePosition p : homesOutbound.values()) p.money(scale);
@@ -7584,6 +7618,14 @@ public class HouseholdBalance {
     private final java.util.Map<String, java.util.TreeMap<Household.HomeKey, Household.HomePosition>> homesSpare = new java.util.LinkedHashMap<>();
     /** ...and the homes the month's stage movers carried into a cell, by its key and the kind, a count (HO2: takeStageMoves()). */
     private final java.util.Map<String, java.util.TreeMap<Household.HomeKey, Double>> stageMoved = new java.util.LinkedHashMap<>();
+
+    /** Founding-money slack for spending and amounts recovered from a save. */
+    private static final double MONEY_DUST = 1e-9;
+    private double moneyDust = MONEY_DUST;
+
+    void seedMoneyTolerance(double unit) {
+        moneyDust = MONEY_DUST / unit;
+    }
 
     /** How far, relative to the figure, a total taken apart into households and put back may differ before addHomes() or a restore calls it more than there is. */
     private static final double HOME_DUST = 1e-9;
@@ -8025,7 +8067,9 @@ public class HouseholdBalance {
         }
     }
 
-    private static boolean close(double held, double struck) { return Math.abs(held - struck) <= HOME_DUST * Math.max(Math.abs(struck), HOME_DUST); }
+    private boolean close(double held, double struck) {
+        return Math.abs(held - struck) <= HOME_DUST * Math.max(Math.abs(struck), moneyDust);
+    }
 
     /* ----- the owners' bills (HO1) -----
        Each month's settlement bills every position of the cell as it opens: the mortgages' own level payments (the sum of its loans' on their

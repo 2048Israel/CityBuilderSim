@@ -1,6 +1,7 @@
 package ham.citybuildersim.ui;
 
 import ham.citybuildersim.Alerts;
+import ham.citybuildersim.BuildAdvice;
 import ham.citybuildersim.FirstHour;
 import ham.citybuildersim.Founding;
 import ham.citybuildersim.Game;
@@ -63,6 +64,7 @@ public final class FirstHourBench {
     public FirstHourBench(Game g, boolean launched, double width, double height) throws Exception {
         FollowBench.fx(() -> {
             ui = new UserInterface(g, launched);
+            ui.exitSeam = code -> exits.incrementAndGet();   // (SVS1 REV #11) a bench's window never ends the JVM: its exits are counted
             stage = new Stage();
             stage.initStyle(StageStyle.UNDECORATED);
             stage.setOpacity(0);
@@ -77,6 +79,46 @@ public final class FirstHourBench {
         });
         settle();
         if (read(() -> frame()[0] + frame()[1]) > 0) resize(width, height);
+    }
+
+    /** What a window started with no game showed (SVS1 REV round 2 #8): its title, every text on it, whether it made a Game, its exits. */
+    public record Started(String title, List<String> words, boolean madeGame, int exits) { }
+
+    /** What the second copy's window says (UserInterface.ALREADY_RUNNING). */
+    public static String alreadyRunningWords() {
+        return UserInterface.ALREADY_RUNNING;
+    }
+
+    /**
+     * A window started as a player's launch starts it, with no game (UserInterface()), on a scratch folder (UserInterface.launchFiles),
+     * read and put away: FirstHourCheck 12 starts it with the launcher's claim IN_USE (SVS1 REV round 2 #8). Nothing on it is pressed:
+     * the second copy's Close ends JavaFX.
+     */
+    public static Started startedWithNoGame(ham.citybuildersim.GameFiles files) throws Exception {
+        return FollowBench.fx(() -> {
+            UserInterface ui = new UserInterface();
+            ui.launchFiles = files;
+            java.util.concurrent.atomic.AtomicInteger exits = new java.util.concurrent.atomic.AtomicInteger();
+            ui.exitSeam = code -> exits.incrementAndGet();
+            Stage stage = new Stage();
+            stage.initStyle(StageStyle.UNDECORATED);
+            stage.setOpacity(0);
+            stage.setX(-5000);
+            try {
+                ui.start(stage);
+                List<String> words = new ArrayList<>();
+                if (stage.getScene() != null) textsIn(stage.getScene().getRoot(), words);
+                return new Started(stage.getTitle(), List.copyOf(words), ui.game != null, exits.get());
+            } finally {
+                stage.close();
+            }
+        });
+    }
+
+    /** Every text on a labelled node under {@code node}, in the scene's order. */
+    private static void textsIn(Node node, List<String> into) {
+        if (node instanceof Labeled labeled && labeled.getText() != null && !labeled.getText().isEmpty()) into.add(labeled.getText());
+        if (node instanceof Parent parent) for (Node child : parent.getChildrenUnmodifiable()) textsIn(child, into);
     }
 
     /** Why JavaFX cannot start here, or null when it is up. */
@@ -100,6 +142,14 @@ public final class FirstHourBench {
         });
     }
 
+    /** The same card supplies both the narrow button and the wide one. */
+    public record Order(String action, String shortfall, String words) {}
+
+    public static Order recommendation(Game game, BuildAdvice.Suggestion suggestion) {
+        var card = new UserInterface(game).buildScreen.cardWords(suggestion);
+        return new Order(card.press().look().name(), card.shortfall(), card.does());
+    }
+
     /* ----- the names the harness asserts against ----- */
 
     public static String noteScreen() { return LaunchNoteScreen.SCREEN; }
@@ -110,6 +160,8 @@ public final class FirstHourBench {
     public static String mapScreen() { return Frame.GROUND; }
 
     /** The screens the advice's steps open, by the names clearMenu() is given: Build's, Policy's, the Finances tab's (whose Borrow area is financeArea()) and City History's. */
+    public static String growthWords(double factor) { return BuildScreen.growthWords(factor); }
+
     public static String buildScreen() { return BuildScreen.SCREEN; }
     public static String policyScreen() { return "showPolicyMenu"; }
     public static String financesScreen() { return "showFinanceMenu"; }
@@ -161,6 +213,43 @@ public final class FirstHourBench {
             Button b = find(words);
             if (b == null) throw new IllegalStateException("no button \"" + words + "\" on show");
             b.fire();
+        });
+    }
+
+    /** The number of cities, including those on the hidden side, or -1 until the slot read has finished. */
+    public int pinCount() throws Exception {
+        return read(() -> page() instanceof Parent root
+                ? root.getChildrenUnmodifiable().stream().filter(MenuGlobe.class::isInstance)
+                        .mapToInt(n -> ((MenuGlobe) n).pinCount()).findFirst().orElse(-1) : -1);
+    }
+
+    /** Take the same picture as the pause box's Main menu after a scratch save. */
+    public void saveForGlobe() throws Exception {
+        FollowBench.fx(() -> {
+            ui.saveForGlobe();
+            return null;
+        });
+    }
+
+    /** The night layer is a sibling of the globe. Its own day image cannot count. */
+    public boolean nightShown() throws Exception {
+        return read(() -> page() instanceof Parent root && root.getChildrenUnmodifiable().stream()
+                .anyMatch(n -> n instanceof javafx.scene.image.ImageView image && image.getImage() != null && image.isVisible()));
+    }
+
+    /** The film control has no word on its face. Its tooltip and accessible name both say what pressing it does. */
+    public boolean film(String action, boolean press) throws Exception {
+        return read(() -> {
+            Button[] hit = new Button[1];
+            walk(page(), n -> {
+                if (visible(n) && n instanceof Button b && action.equals(b.getAccessibleText())
+                        && b.getTooltip() != null && action.equals(b.getTooltip().getText())) hit[0] = b;
+            });
+            Button button = hit[0];
+            if (button == null || button.getGraphic() == null || button.isDisabled()) return false;
+            if (action.startsWith("Stop") && (button.getText() == null || !button.getText().endsWith(" MB"))) return false;
+            if (press) button.fire();
+            return true;
         });
     }
 
@@ -593,7 +682,10 @@ public final class FirstHourBench {
     public int speed() throws Exception { return read(() -> ui.speedIndex); }
 
     /** The main menu opened as Esc opens it, over the city. */
-    public void menu() throws Exception { act(() -> ui.showMainMenu()); }
+    public void menu() throws Exception {
+        // Both menus install their controls synchronously. Wait for layout, and for pins separately when needed.
+        actNow(() -> ui.showMainMenu());
+    }
 
     /** A saved city loaded as the Load page's rows load it (UserInterface.loadSlot). */
     public void loadSlot(int slot) throws Exception {
@@ -828,7 +920,8 @@ public final class FirstHourBench {
             } else {
                 for (ham.citybuildersim.Alerts.Alert a : own) {
                     String figure = a.reading().figure();
-                    out.add(figure == null || figure.isBlank() ? AlertRow.shortName(a) : figure + " " + AlertRow.shortName(a));
+                    out.add(figure == null || figure.isBlank() ? AlertRow.shortName(a)
+                            : a.kind() == Alerts.Kind.BANK ? figure + " of bank lending capacity used" : figure + " " + AlertRow.shortName(a));
                 }
             }
             return out;
@@ -1623,6 +1716,20 @@ public final class FirstHourBench {
         });
     }
 
+    /**
+     * The window's least as LeastWindow keeps it on a screen of this visual size {wide, high} (logical px), smaller than the least:
+     * LeastWindow.least of that room at the stage's own scale and frame (WIN1: the bench's own screen holds the least, so without this
+     * no window here is shorter than 720). It holds until the window's room changes, which a resize does not.
+     */
+    public void onScreen(double wide, double high) throws Exception {
+        act(() -> {
+            LeastWindow.Room r = LeastWindow.roomOf(stage);
+            double[] l = LeastWindow.least(new LeastWindow.Room(new javafx.geometry.Rectangle2D(0, 0, wide, high), r.scaleX(), r.scaleY(), r.frameW(), r.frameH()));
+            stage.setMinWidth(l[0]);
+            stage.setMinHeight(l[1]);
+        });
+    }
+
     /** The frame round the scene, as LeastWindow reads it (none on a bench's undecorated stage). */
     private double[] frame() {
         return LeastWindow.frameOf(stage);
@@ -1831,6 +1938,7 @@ public final class FirstHourBench {
 
     /** What the alert chip calls an amber of this kind (AlertRow.shortName), and the four short names TOUR1 gave. */
     public static String shortName(Alerts.Kind kind) { return AlertRow.shortName(kind, ""); }
+    public static List<String> policyTabs() { return List.of(PolicyScreen.TAXES, PolicyScreen.WAGES, PolicyScreen.CREDIT, PolicyScreen.PROMISES); }
     public static String bankTrust() { return AlertRow.BANK_TRUST; }
     public static String bankCapital() { return AlertRow.BANK_CAPITAL; }
     public static String firmsBust() { return AlertRow.FIRMS_BUST; }
@@ -1937,6 +2045,95 @@ public final class FirstHourBench {
             if (hit[0] == null && visible(n) && n instanceof Button b && words.equals(buttonWords(b))) hit[0] = b;
         });
         return hit[0];
+    }
+
+    /** The card over the window (SVS1: Quit's question, the exit that could not save, "Keep <city>?"), its button with these words, or null. */
+    private Button onCard(String words) {
+        Node card = ui.replayDialog();
+        if (card == null) return null;
+        Button[] hit = new Button[1];
+        walk(card, n -> {
+            if (hit[0] == null && visible(n) && n instanceof Button b && words.equals(buttonWords(b))) hit[0] = b;
+        });
+        return hit[0];
+    }
+
+    /** Whether the card up over the window has a button with these words. */
+    public boolean cardHas(String words) throws Exception { return read(() -> onCard(words) != null); }
+
+    /** (SVS1) Whether a line of the card up over the window says these words. */
+    public boolean cardSays(String words) throws Exception {
+        return read(() -> {
+            Node card = ui.replayDialog();
+            if (card == null) return false;
+            boolean[] hit = new boolean[1];
+            walk(card, n -> { if (n instanceof javafx.scene.control.Label l && l.getText() != null && l.getText().contains(words)) hit[0] = true; });
+            return hit[0];
+        });
+    }
+
+    /** (SVS1) Whether the window holds a numbered Save's failure back for the exit waiting in the writer. */
+    public boolean saveFailureHeld() throws Exception { return read(() -> ui.failedSave != null); }
+
+    /** The card's button with these words pressed. */
+    public void pressOnCard(String words) throws Exception {
+        act(() -> {
+            Button b = onCard(words);
+            if (b == null) throw new IllegalStateException("no card button \"" + words + "\" on show");
+            b.fire();
+        });
+    }
+
+    /** (SVS1 REV #11, #15) How many exits the window asked for: its exit seam counts them here, and the JVM goes on. */
+    public int exits() { return exits.get(); }
+
+    private final java.util.concurrent.atomic.AtomicInteger exits = new java.util.concurrent.atomic.AtomicInteger();
+
+    /** The card's headline (its first label), or null with no card up. */
+    public String cardHeadline() throws Exception {
+        return read(() -> {
+            Node card = ui.replayDialog();
+            if (card == null) return null;
+            String[] first = new String[1];
+            walk(card, n -> { if (first[0] == null && n instanceof javafx.scene.control.Label l) first[0] = l.getText(); });
+            return first[0];
+        });
+    }
+
+    /**
+     * (SVS1 REV #11, #15) Quit pressed as a player presses it - Quit's question up, then its Quit - and whether the window's thread
+     * came back within {@code ms}: it never waits for the writer. A window that does wait keeps its thread until the writer goes on.
+     */
+    public boolean quitReturnsWithin(long ms) throws Exception {
+        java.util.concurrent.FutureTask<Void> t = new java.util.concurrent.FutureTask<>(() -> {
+            ui.replayQuit();
+            Button quit = onCard("Quit");
+            if (quit == null) throw new IllegalStateException("Quit's question has no Quit");
+            quit.fire();
+            return null;
+        });
+        Platform.runLater(t);
+        try { t.get(ms, java.util.concurrent.TimeUnit.MILLISECONDS); }
+        catch (java.util.concurrent.TimeoutException waited) { return false; }
+        settle();
+        return true;
+    }
+
+    /** (SVS1 REV #15) The window's close asked for as the title bar's close asks it: a close request through the stage's own handler. */
+    public void requestClose() throws Exception {
+        act(() -> stage.fireEvent(new javafx.stage.WindowEvent(stage, javafx.stage.WindowEvent.WINDOW_CLOSE_REQUEST)));
+    }
+
+    /** Whether the window is still up. */
+    public boolean windowShowing() throws Exception { return read(() -> stage.isShowing()); }
+
+    /** (SVS1 REV #17) A numbered Save handed to the writer as the Save page's button hands it (UserInterface.saveInBackground). */
+    public void saveToSlot(int slot) throws Exception {
+        act(() -> {
+            java.lang.reflect.Method m = UserInterface.class.getDeclaredMethod("saveInBackground", int.class, String.class);
+            m.setAccessible(true);
+            m.invoke(ui, slot, null);
+        });
     }
 
     /** A button's words: its own, or the first label of its graphic (the main menu's buttons). */

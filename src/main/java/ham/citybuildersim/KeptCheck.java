@@ -4,6 +4,7 @@ import ham.citybuildersim.ui.AlertsBench;
 import ham.citybuildersim.ui.ConstructionBench;
 import ham.citybuildersim.ui.FollowBench;
 import ham.citybuildersim.ui.KeptBench;
+import ham.citybuildersim.ui.LeastWindow;
 import ham.citybuildersim.ui.Money;
 import ham.citybuildersim.ui.Palette;
 import ham.citybuildersim.ui.PolicyBench;
@@ -2582,6 +2583,25 @@ public class KeptCheck {
         return new Ux20Toggles(byTitle, unique, toggles.size());
     }
 
+    /** The claims fold's title on Revenue (GovernmentScreen.claimsFold()). */
+    static final String CLAIMS_TITLE = "gains tax and unclaimed property: owed and held, not revenue";
+
+    /**
+     * Whether the accounts owe or hold anything the claims fold reads, from the accounts themselves: the month's gains tax struck, collected,
+     * outstanding, written off or set off, and the custody's paper, its losses and gains, its holdings, the city's own paper, foreign money and
+     * idle cars. The fold is drawn in exactly those months (REV-CUR1 delta 5, 4).
+     */
+    static boolean claimsDue(Game g) {
+        NationalAccounts na = g.getEconomyManager().getNationalAccounts();
+        double[] held = na.getCustodyDisclosures();
+        if (held[4] != 0 || held[5] != 0) return true;
+        for (double v : new double[]{na.getCapitalTaxAssessed(), na.getCapitalGainsTax(), na.getCapitalTaxOutstanding(), na.getCapitalTaxWrittenOff(),
+                na.getCapitalTaxConsolidated(), held[1], held[2], held[3], held[6], held[7]}) {
+            if (Money.something(v)) return true;
+        }
+        return false;
+    }
+
     /**
      * One page held across a month, as ux20ServicesPage holds a page of Services (the page read by KeptBench.shownParts() and shownScroller()): its folds and
      * lines shut and, where `folds` puts them (true for open, false for shut), open; its parts the same nodes, its scroller and place, and its fold toggles
@@ -2605,15 +2625,22 @@ public class KeptCheck {
             });
             Map<String, javafx.scene.Node> first = fx(bench::shownParts);
             int toggles0 = fx(() -> bench.foldToggles().size());
-            int had = 0, same = 0, held = 0, togglesSame = 0, toggleHad = 0, toggleKeys = 0, openKept = 0;
-            List<String> remade = new ArrayList<>(), differ = new ArrayList<>(), moves = new ArrayList<>();
+            // The folds that are not the claims fold keep the floor they always had: half the first page's, every month (REV-CUR1 delta 6, 6).
+            int others0 = toggles0 - (fx(() -> ux20Toggles(bench).byTitle().containsKey(CLAIMS_TITLE)) ? 1 : 0);
+            int had = 0, same = 0, held = 0, togglesSame = 0, toggleHad = 0, othersHad = 0, toggleKeys = 0, openKept = 0, owed = 0, proven = 0;
+            List<String> remade = new ArrayList<>(), differ = new ArrayList<>(), moves = new ArrayList<>(), titlesSeen = new ArrayList<>(), claimsWrong = new ArrayList<>();
+            // Revenue draws the claims fold in exactly the months the accounts owe or hold something (claimsDue()); a toggle gone is excused only
+            // when it is that fold and the accounts prove the month has none (REV-CUR1 delta 5, 4: check-reality restates, it never waives).
+            boolean claimsPage = government && name.endsWith(", Revenue");
             for (int m = 1; m <= UX20_MONTHS; m++) {
+                boolean firstMonth = m == 1;
                 Object[] r = fx(() -> {
                     javafx.scene.control.ScrollPane before = bench.shownScroller();
                     javafx.scene.Node content = before == null ? null : before.getContent();
                     KeptScrollReading v = KeptScrollReading.take(before);
                     Map<String, javafx.scene.Node> was = bench.shownParts();
                     Ux20Toggles toggleWas = ux20Toggles(bench);
+                    boolean dueWas = claimsDue(g), shownWas = toggleWas.byTitle().containsKey(CLAIMS_TITLE);
                     month(g);
                     if (government) ux20GovernmentDraw(bench);
                     else economyDraw(bench, page);
@@ -2628,22 +2655,37 @@ public class KeptCheck {
                         else made.add(e.getKey());
                     }
                     Ux20Toggles toggles = ux20Toggles(bench);
-                    if (!toggles.byTitle().keySet().equals(toggleWas.byTitle().keySet())) ux20ToggleChanges++;
+                    boolean setMoved = !toggles.byTitle().keySet().equals(toggleWas.byTitle().keySet());
+                    if (setMoved) ux20ToggleChanges++;
                     boolean unique = toggleWas.unique() && toggles.unique();
                     boolean same_ = unique;
-                    int shared = 0;
+                    int shared = 0, others = 0;
                     for (var e : toggles.byTitle().entrySet()) {
                         Ux20Toggle previous = toggleWas.byTitle().get(e.getKey());
                         if (previous == null) continue;
                         shared++;
+                        if (!CLAIMS_TITLE.equals(e.getKey())) others++;
                         same_ &= previous.node() == e.getValue().node() && previous.open() == e.getValue().open();
                     }
                     long open = toggles.byTitle().values().stream().filter(Ux20Toggle::open).count();
+                    boolean due = claimsDue(g), shown = toggles.byTitle().containsKey(CLAIMS_TITLE);
+                    boolean provenGone = shownWas && !shown && !due;   // the claims fold left in a month the accounts show none
                     String[] lost = {null};
                     String difference = againstNewHeld(bench, page, false,
                             () -> lost[0] = scrollLost(before, content, v, bench.shownScroller()));
-                    return new Object[]{h, s, made, lost[0] == null, same_, open == (opened ? toggles.count() : 0), difference, lost[0], shared, unique};
+                    if (titlesSeen.size() < UX20_MONTHS + 1) {
+                        if (titlesSeen.isEmpty()) titlesSeen.add(toggleWas.byTitle().keySet().toString());
+                        titlesSeen.add(toggles.byTitle().keySet().toString());
+                    }
+                    return new Object[]{h, s, made, lost[0] == null, same_, open == (opened ? toggles.count() : 0), difference, lost[0], shared, unique,
+                            due, shown, dueWas, shownWas, others, provenGone};
                 });
+                if (firstMonth && (boolean) r[12] == (boolean) r[13]) owed++;
+                else if (firstMonth) claimsWrong.add("month " + (g.getMonth() - 1) + ": owed " + r[12] + ", the fold " + (boolean) r[13]);
+                if ((boolean) r[10] == (boolean) r[11]) owed++;
+                else if (claimsWrong.size() < 4) claimsWrong.add("month " + g.getMonth() + ": owed " + r[10] + ", the fold " + (boolean) r[11]);
+                othersHad += (int) r[14];
+                if ((boolean) r[15]) proven++;
                 had += (int) r[0];
                 same += (int) r[1];
                 @SuppressWarnings("unchecked") List<String> made = (List<String>) r[2];
@@ -2668,9 +2710,17 @@ public class KeptCheck {
             if (folds != null || toggles0 > 0) {
                 check(label + ": ...fold titles uniquely identify the toggles in both months", toggleKeys == UX20_MONTHS);
                 check(label + ": ...each fold toggle on the page both months is the same node with its prior open state (" + togglesSame + " of " + UX20_MONTHS
-                        + ", " + toggleHad + " shared toggles), and all folds stay " + (opened ? "open" : "shut") + " (" + openKept + " of " + UX20_MONTHS + ")",
+                        + ", " + toggleHad + " shared toggles), and all folds stay " + (opened ? "open" : "shut") + " (" + openKept + " of " + UX20_MONTHS + ")"
+                        + (proven > 0 ? ", " + proven + " gone in a month the accounts prove empty" : "")
+                        + (othersHad * 2 < UX20_MONTHS * others0 ? "; " + othersHad + " not the claims fold, against " + others0 + " on the first page; the toggles month by month " + titlesSeen : ""),
+                        // The folds that are not the claims fold: half the first page's carried over every month, the floor they always had. The claims
+                        // fold is held to the accounts instead, on the page in exactly the months they owe or hold something (below).
                         togglesSame == UX20_MONTHS && openKept == UX20_MONTHS
-                                && (toggles0 == 0 || toggleHad > 0 && toggleHad * 2 >= UX20_MONTHS * toggles0));
+                                && (others0 == 0 || othersHad > 0 && othersHad * 2 >= UX20_MONTHS * others0));
+            }
+            if (claimsPage) {
+                check(label + ": ...the claims fold is on the page in exactly the months the accounts owe or hold something (" + owed + " of " + (UX20_MONTHS + 1)
+                        + (claimsWrong.isEmpty() ? "" : "; " + claimsWrong) + ")", owed == UX20_MONTHS + 1);
             }
             check(label + ": ...and the page equals a page built new at each month (" + differ.size() + " differ" + (differ.isEmpty() ? "" : ": " + differ.get(0)) + ")", differ.isEmpty());
         }
@@ -3098,7 +3148,7 @@ public class KeptCheck {
                 bench.drawKept(money);
                 bench.passes();
                 List<javafx.scene.control.Button> chips = bench.householdSwitch();
-                boolean placed = view.equals(KeptBench.lit(chips)) && bench.householdCoverView() == view.equals(KeptBench.coverViewName());
+                boolean placed = view.equals(KeptBench.lit(chips)) && view.equals(bench.householdMatrixView());
                 int stayed = 0, sameChips = 0;
                 String d = null;
                 for (int m = 1; m <= UX20_MONTHS; m++) {
@@ -3106,15 +3156,15 @@ public class KeptCheck {
                     bench.drawKept(money);
                     bench.passes();
                     List<javafx.scene.control.Button> now = bench.householdSwitch();
-                    if (view.equals(KeptBench.lit(now)) && bench.householdCoverView() == view.equals(KeptBench.coverViewName())) stayed++;
-                    if (now.size() == chips.size() && now.get(0) == chips.get(0) && now.get(1) == chips.get(1)) sameChips++;
+                    if (view.equals(KeptBench.lit(now)) && view.equals(bench.householdMatrixView())) stayed++;
+                    if (chips.size() == 3 && now.equals(chips)) sameChips++;
                     String x = againstNewHeld(bench, money, false);
                     if (x != null && d == null) d = "month " + g.getMonth() + ": " + x;
                 }
                 return new Object[]{placed, stayed, sameChips, d};
             });
             check("Household money " + form + ": the switch put on " + view + " lights it, and the screen holds it", (boolean) r[0]);
-            check("...it stays on " + view + " across every month's redraw (" + r[1] + " of " + UX20_MONTHS + "), its two chips the same buttons (" + r[2] + " of "
+            check("...it stays on " + view + " across every month's redraw (" + r[1] + " of " + UX20_MONTHS + "), its three chips the same buttons (" + r[2] + " of "
                     + UX20_MONTHS + ")", (int) r[1] == UX20_MONTHS && (int) r[2] == UX20_MONTHS);
             check("...and the matrix drawn in that view equals a page built new at each month", r[3] == null, String.valueOf(r[3]));
         }
@@ -4772,9 +4822,9 @@ public class KeptCheck {
         check("...it shows NEW: the mark in its tile's corner and the violet edge", bench.buildShowsNew(furnace) && fx(bench::buildNewChips) >= 1
                 && fx(bench::buildNewEdges) >= 1);
         String strip = fx(bench::buildNewStrip);
-        String place = "the " + furnace.getName() + " (" + (origin.source() == ResearchView.Source.HERE ? "found here, " : "from abroad, ")
+        String place = furnace.getName() + " (" + (origin.source() == ResearchView.Source.HERE ? "local discovery · " : "foreign discovery · ")
                 + CityCalendar.format(origin.month()) + ")";
-        check("...the strip under the head says what is new (" + place + ")", strip != null && strip.startsWith("New: ") && strip.contains(place));
+        check("...the strip under the head says what is new (" + place + ")", strip != null && strip.startsWith("New · ") && strip.contains(place));
         int[] strips = fx(() -> {
             int[] n = { bench.buildNewStrips(), 0 };
             bench.narrow(false);
@@ -4795,7 +4845,7 @@ public class KeptCheck {
             return null;
         });
         String shown = String.join("\n", fx(bench::signature));
-        String line = String.format(java.util.Locale.ROOT, "\"Found here, %s · %s found it, %.1f years before the world\"", CityCalendar.format(origin.month()),
+        String line = String.format(java.util.Locale.ROOT, "\"Local discovery · %s · %s · %.1f years before international availability\"", CityCalendar.format(origin.month()),
                 origin.entry().field().school(), origin.yearsAhead());
         check("...and the card says where it came from (" + line + ")", shown.contains(line));
         String d1 = fx(() -> againstNew(bench, page));
@@ -4865,10 +4915,10 @@ public class KeptCheck {
             return null;
         });
         String labs = String.join("\n", fx(bench::signature));
-        String about = "A lab is the investors' building for a prize: " + Research.LAB_POSTS + " researchers of one field";
+        String about = "Each lab has " + Research.LAB_POSTS + " research posts in one field.";
         check("a lab's card (" + labCat + ") says what a lab is for, its numbers from the model's constants (" + Research.LAB_POSTS + " posts, "
-                + Research.LAB_IDLE_MONTHS + " months idle)", labs.contains(about) && labs.contains(Research.LAB_IDLE_MONTHS + " months idle."));
-        check("...and in a city founded the 1900 way says no more than that", !labs.contains("founded the default way"));
+                + Research.LAB_IDLE_MONTHS + " months idle)", labs.contains(about) && labs.contains(Research.LAB_IDLE_MONTHS + " idle months."));
+        check("...and in a city founded the 1900 way says no more than that", !labs.contains("The default start has no eligible projects."));
         String d2 = fx(() -> againstNew(bench, page));
         if (d2 != null) System.out.println("  first difference: " + d2);
         check("the lab's page kept equals a page built new", d2 == null);
@@ -4881,7 +4931,7 @@ public class KeptCheck {
         check("...no NEW chip, edge, strip or dot on " + labCat + "'s page", fx(played::buildNewChips) == 0 && fx(played::buildNewEdges) == 0
                 && fx(played::buildNewStrip) == null && fx(played::buildNewDots).isEmpty());
         check("...and a lab's card there says that nothing is ever on the chase in such a city", playedLabs.contains(about)
-                && playedLabs.contains("founded the default way"));
+                && playedLabs.contains("The default start has no eligible projects."));
     }
 
     /** Sections 47 to 54: the Sectors tab kept. */
@@ -6058,7 +6108,7 @@ public class KeptCheck {
             var content = fx(scroller::getContent);
             var title = fx(() -> on.nodesOnPage().stream()
                     .filter(n -> n instanceof javafx.scene.control.Label label
-                            && label.getText().equals("The bank asks the city for capital"))
+                            && label.getText().equals("Preferred share offer"))
                     .findFirst().orElse(null));
             var card = fx(() -> title == null ? null : title.getParent().getParent());
             check("106 fixture: the waiting card makes the page overflow while its declined copy fits the derived viewport",
@@ -6479,7 +6529,7 @@ public class KeptCheck {
         });
         AlertsBench a = new AlertsBench(town);
         try {
-            a.size(1280, 560);
+            a.size(LeastWindow.WIDE, LeastWindow.HIGH);
             // Enough alerts to fill the page: caused, a month to record them, and caused again, since the month puts right what it can.
             causeAlerts(a, town);
             quietly(() -> {
@@ -7076,19 +7126,30 @@ public class KeptCheck {
         final Map<String, FundShare> shares = new LinkedHashMap<>();
         final Map<String, Double> purchased = new LinkedHashMap<>();
         final List<String> buys = new ArrayList<>();
+        final FundLedger.Activity handBond;
+        double handBondPaid;
+        boolean handBondClosed, handBondFilled;
         long sequence;
         int openRows, month;
         final long openingBuys;
         boolean covered = true;
 
         HeldFundWatch(Game g) {
+            this(g, null);
+        }
+
+        HeldFundWatch(Game g, String handBondKey) {
             for (int c = 0; c < Equity.COMPANIES.length; c++) {
                 double total = g.getEquity().getShares(c), split = g.getExchange().getSplitFactor(c);
                 shares.put(FundLedger.shareKey(Equity.COMPANIES[c]), new FundShare(g.getEquity().getCityMarketShares(c), total, split));
                 shares.put(FundLedger.rescueKey(Equity.COMPANIES[c]), new FundShare(g.getEquity().getCityRescueShares(c), total, split));
             }
             FundLedger ledger = g.getFund().getLedger();
-            for (FundLedger.Lot lot : ledger.getLots()) purchased.put(lot.key(), lot.bought() * g.getDenomination().getUnit());
+            double unit = g.getDenomination().getUnit();
+            for (FundLedger.Lot lot : ledger.getLots()) purchased.put(lot.key(), lot.bought() * unit);
+            handBond = handBondKey == null ? null : ledger.getActivity().stream()
+                    .filter(a -> a.open() && a.hand() && a.buy() && handBondKey.equals(a.key())).findFirst().orElse(null);
+            if (handBond != null) handBondPaid = handBond.money() * unit;
             sequence = (long) ledger.getDropped() + ledger.getActivity().size();
             openRows = (int) ledger.getActivity().stream().filter(FundLedger.Activity::open).count();
             openingBuys = ledger.getActivity().stream().filter(a -> a.open() && a.buy()).count();
@@ -7100,13 +7161,30 @@ public class KeptCheck {
             List<FundLedger.Activity> rows = ledger.getActivity();
             // Lifetime lot purchases survive activity trimming and increase even when a same-month BUY row aggregates.
             double unit = g.getDenomination().getUnit();
+            // Only the original hand order can explain growth in the bond's cumulative purchases.
+            double orderPaid = handBond == null || handBondClosed ? handBondPaid : handBond.money() * unit;
+            double handFill = orderPaid - handBondPaid;
+            double handRounding = Math.ulp(orderPaid) + Math.ulp(handBondPaid);
+            covered &= Double.isFinite(orderPaid) && handFill >= -handRounding;
+            boolean handFillAccounted = handFill <= handRounding;
             for (FundLedger.Lot lot : ledger.getLots()) {
                 double paid = lot.bought() * unit, before = purchased.getOrDefault(lot.key(), 0.0);
                 double rounding = Math.ulp(paid) + Math.ulp(before);
                 covered &= Double.isFinite(paid) && paid + rounding >= before;
-                if (paid > before + rounding) buys.add(g.getMonth() + " " + lot.key() + " cumulative purchases " + before + " -> " + paid);
+                double expected = before;
+                if (handBond != null && lot.key().equals(handBond.key())) {
+                    expected += handFill;
+                    rounding += handRounding + Math.ulp(expected);
+                    handFillAccounted = paid + rounding >= expected;
+                }
+                if (paid > expected + rounding) buys.add(g.getMonth() + " " + lot.key() + " cumulative purchases " + before + " -> " + paid);
                 purchased.put(lot.key(), paid);
             }
+            covered &= handFillAccounted;
+            handBondFilled |= handFill > handRounding && handFillAccounted;
+            handBondPaid = orderPaid;
+            // A closed row can leave the ledger, after which a currency reform no longer rescales it.
+            if (handBond != null && !handBond.open()) handBondClosed = true;
             long now = (long) ledger.getDropped() + rows.size(), appended = now - sequence;
             // With this much room beyond the preceding open rows, every newly appended row is retained at the tail.
             boolean complete = appended >= 0 && appended <= rows.size() && appended + openRows <= FundLedger.ACTIVITY_ROWS;
@@ -7131,13 +7209,23 @@ public class KeptCheck {
             List<String> bad = new ArrayList<>();
             for (String key : changed) {
                 FundShare before = shares.get(key);
-                if (before == null) { bad.add(key); continue; } // Bonds, preferred and warrants keep the old membership law.
+                if (before == null) {
+                    // A nonshare must already be present unless the fixture's outstanding hand bid filled it.
+                    if (!handBondFilled || !key.equals(handBond.key())) bad.add(key);
+                    continue;
+                }
                 boolean explained = false;
                 for (int c = 0; c < Equity.COMPANIES.length; c++) {
                     boolean market = key.equals(FundLedger.shareKey(Equity.COMPANIES[c]));
                     if (!market && !key.equals(FundLedger.rescueKey(Equity.COMPANIES[c]))) continue;
                     double units = market ? g.getEquity().getCityMarketShares(c) : g.getEquity().getCityRescueShares(c);
-                    explained = heldFundShare(before, units, g.getEquity().getShares(c), g.getExchange().getSplitFactor(c) / before.split());
+                    double splitSince = g.getExchange().getSplitFactor(c) / before.split();
+                    explained = heldFundShare(before, units, g.getEquity().getShares(c), splitSince);
+                    if (explained) {
+                        System.out.printf("  %s became visible: %s opening shares, %s now, split factor %s%n",
+                                key, before.units(), units, splitSince);
+                    }
+                    break;
                 }
                 if (!explained) bad.add(key);
             }
@@ -7461,7 +7549,9 @@ public class KeptCheck {
         // while its page was watched): the rule let go for one month, on Portfolio with every row that folds open, so that its buys settle
         // holdings the fund did not hold; then held again, and the months after it counted - Portfolio with the rows it settled, a settled
         // lot's page, and its ticket at its buy and sell review.
-        List<String> letGoFrom = new ArrayList<>(), settled = new ArrayList<>(), handOrdered = new ArrayList<>();
+        List<String> letGoFrom = new ArrayList<>(), settled = new ArrayList<>(), heldAgainFrom = new ArrayList<>();
+        HeldFundWatch[] heldAgain = {null};
+        String[] handOrdered = {null};
         String[] watched = {null};
         int[] watchedLeft = {0};
         List<Choice> settles = new ArrayList<>();
@@ -7488,7 +7578,7 @@ public class KeptCheck {
             }
             if (free == null) return "the fund's reach has no bond it does not hold that the world or the bank holds, running past the watch";
             int id = Integer.parseInt(free.substring(2));
-            handOrdered.add(free);
+            handOrdered[0] = free;
             g.fundBuyBond(id, g.fundCashFree() / 10, 0);
             month(g);
             CorporateBond cb = g.getBondMarket().bond(id);
@@ -7509,8 +7599,17 @@ public class KeptCheck {
             int cancelled = cancelAutomaticFundOrders(g);
             check("fixture: the held-again watch explicitly cancels automatic commitments (" + cancelled + "), leaving no automatic bid",
                     automaticFundBuys(g) == 0);
+            heldAgainFrom.addAll(b.fundHoldings());
+            HeldFundWatch watch = new HeldFundWatch(g, handOrdered[0]);
+            heldAgain[0] = watch;
+            check("fixture: the only previously opened buy that may fill is the fixture's hand bond",
+                    watch.openingBuys == (watch.handBond == null ? 0 : 1));
+            afterMonth = () -> {
+                if (beforeWatch != null) beforeWatch.run();
+                watch.observe(g);
+            };
             settled.clear();
-            settled.addAll(b.fundHoldings());
+            settled.addAll(heldAgainFrom);
             settled.removeAll(letGoFrom);
             b.fundPage("Portfolio");
             b.fundUnfold();
@@ -7542,19 +7641,27 @@ public class KeptCheck {
         }));
         settles.add(choice("...its ticket, buy by amount at fair, at its review", ticket(true, true, 25_000, "fair", 0, true)));
         settles.add(choice("...its ticket, sell by amount at fair, at its review", ticket(false, true, 25_000, "fair", 0, true)));
-        pageReshapedCaused(g, bench, tab, 63, settles);
+        try {
+            pageReshapedCaused(g, bench, tab, 63, settles);
+        } finally {
+            afterMonth = beforeWatch;
+        }
         List<String> lotsLast = fx(bench::fundHoldings);
-        List<String> other = new ArrayList<>(lotsLast);
-        other.removeAll(lotsAfter);
-        other.removeAll(settled);
-        // (The hand's own orders are good for a month on the book, and may fill after the rule is held again: the rule's are what is held.)
-        other.removeAll(handOrdered);
+        HeldFundWatch watch = heldAgain[0];
+        List<String> other = fx(() -> {
+            if (watch == null) return lotsLast;
+            watch.observe(g);
+            return watch.unexplained(g, heldAgainFrom, lotsLast);
+        });
+        check("the held-again watch observes every appended ledger row before it could be trimmed", watch != null && watch.covered);
+        check("the held-again rule records no new BUY activity except its existing hand bond"
+                + (watch == null ? "" : " (" + watch.buys + ")"), watch != null && watch.buys.isEmpty());
         check("fixture: the month the rule was let go settled holdings the fund did not hold, a settled lot's page and review watched after it ("
                 + settled.size() + " settled)", !settled.isEmpty());
         // (Its page and its two reviews: choice i is drawn and then a month lands, so the lot is held through the month after the third.)
         check("fixture: the settled lot watched, " + watched[0] + ", runs " + (watchedLeft[0] == Integer.MAX_VALUE ? "on (a share)" : watchedLeft[0] + " months")
                 + ", past the " + SETTLED_WATCH + " months its page is watched", watchedLeft[0] > SETTLED_WATCH);
-        check("fixture: the rule held again after its month, no lot but the ones it settled (" + lotsAfter.size() + " lots, then " + lotsLast.size()
+        check("fixture: the rule held again after its month, no lot but the ones it settled (" + heldAgainFrom.size() + " lots, then " + lotsLast.size()
                 + (other.isEmpty() ? "" : "; new " + other) + ")", other.isEmpty());
         check("fixture: the fund's cash stood over " + FUND_HELD_DUES + " months' transfer in every month 63 watched, so nothing was sold to pay it (" + fundShortMonths + " months under)",
                 fundShortMonths == 0);
@@ -9603,13 +9710,13 @@ public class KeptCheck {
     static final double PIN_BISECTED_TO = 4;
 
     /** The words of the band the ledger's pin raises (FinancesScreen.alertBands). */
-    static final String PINNED_BAND = "Your rate is pinned at the top of the curve";
+    static final String PINNED_BAND = "The Treasury bill rate has reached its ceiling.";
 
     /** What one kept draw of the empty book saw: the rate before it, at each reading of its bands, and after it; whether the page says the pin; the nodes it made; KBQ1's receipt of them. */
     private record BookDraw(RateRead before, List<RateRead> bandsRead, RateRead after, boolean says, int made, String receipt) {
-        /** Whether the bands were read, and the last reading of them was of the pin the draw leaves. */
-        boolean readWhatLeft() {
-            return !bandsRead.isEmpty() && bandsRead.get(bandsRead.size() - 1).pinned() == after.pinned();
+        /** Whether the bands read the rate that was already posted when the draw began. */
+        boolean readPosted() {
+            return !bandsRead.isEmpty() && bandsRead.stream().allMatch(before::equals) && before.equals(after);
         }
 
         /** Where the bands' last reading stood and where the draw left the rate, as a label's words. */
@@ -9619,9 +9726,33 @@ public class KeptCheck {
         }
     }
 
+    /** Prove the empty book's rate and overdraft are already published, then capture the entire saved price. */
+    private static long[] postedBookMarket(String draw, Game city, double cash, boolean pinned) {
+        DebtManager ledger = city.getDebtManager();
+        double overdraft = Math.max(0, -cash);
+        double rate = ledger.rateOwing(overdraft + ledger.getAdvances(), 0);
+        check(draw + ": before drawing, the treasury is at " + cash + " and the market prices " + overdraft + " of overdraft",
+                city.getCash() == cash && city.cashShortfall() == overdraft && ledger.getOverdraft() == overdraft,
+                "cash " + city.getCash() + ", priced overdraft " + ledger.getOverdraft());
+        check(draw + ": before drawing, the exact rate is " + rate + (pinned ? ", at the ceiling" : ", below the ceiling"),
+                ledger.getRate() == rate && ledger.atCeiling() == pinned, "rate " + ledger.getRate());
+        return bookMarketBits(ledger);
+    }
+
+    private static long[] bookMarketBits(DebtManager ledger) {
+        return java.util.Arrays.stream(ledger.marketToSave()).mapToLong(Double::doubleToRawLongBits).toArray();
+    }
+
+    private static void bookMarketUnchanged(String draw, DebtManager ledger, long[] before) {
+        check(draw + ": the draw leaves every saved market field bit for bit",
+                java.util.Arrays.equals(before, bookMarketBits(ledger)));
+    }
+
     /** One kept draw of the empty book's page, the hook on its bands for the draw's length only. */
-    private static BookDraw drawBook(KeptBench bench, KeptBench.Page page, DebtManager ledger) throws Exception {
+    private static BookDraw drawBook(String draw, KeptBench bench, KeptBench.Page page, Game city, double cash, boolean pinned) throws Exception {
+        DebtManager ledger = city.getDebtManager();
         java.util.Set<javafx.scene.Node> heldBefore = bench.nodesOnPage();
+        long[] market = postedBookMarket(draw, city, cash, pinned);
         RateRead before = RateRead.of(ledger);
         List<RateRead> reads = new ArrayList<>();
         KeptBench.onBandsRead(() -> reads.add(RateRead.of(ledger)));
@@ -9631,6 +9762,7 @@ public class KeptCheck {
         } finally {
             KeptBench.onBandsRead(null);
         }
+        bookMarketUnchanged(draw, ledger, market);
         RateRead after = RateRead.of(ledger);
         int made = bench.counts(page)[0];
         boolean says = wordsOf(bench.nodesOnPage(), Integer.MAX_VALUE).stream().anyMatch(w -> w.contains(PINNED_BAND));
@@ -9644,17 +9776,20 @@ public class KeptCheck {
     }
 
     /** The kept page against the page built new in its place, as pageShows sets them: the first difference of their signatures, and of their pictures (null for none). */
-    private static String[] bookAgainstNew(KeptBench bench, KeptBench.Page page) throws Exception {
+    private static String[] bookAgainstNew(String of, KeptBench bench, KeptBench.Page page, Game city, double cash, boolean pinned) throws Exception {
         bench.passes();
         bench.finishPageAnimations();
         bench.settle();
         List<String> kept = bench.signature();
         int[] keptPx = bench.pixels();
+        String draw = of + ", built new";
+        long[] market = postedBookMarket(draw, city, cash, pinned);
         bench.showFresh(page);
         bench.finishPageAnimations();
         bench.settle();
         List<String> fresh = bench.signature();
         int[] freshPx = bench.pixels();
+        bookMarketUnchanged(draw, city.getDebtManager(), market);
         bench.restoreKeptPage();
         return new String[]{firstDifference(kept, fresh), alike(keptPx, freshPx) ? null : pixelDifference(keptPx, freshPx)};
     }
@@ -9666,11 +9801,9 @@ public class KeptCheck {
     }
 
     /**
-     * FPA1 and KBQ1: the Finances panel asks the alert bands, then the head's figures, and the empty book's page never prices the market
-     * itself, so the bands read the rate the month's last pricing left and the head then reprices it: a band one draw late. The empty book's
-     * treasury overdrawn by twice what the market's own price (DebtManager.rateOwing) pins at, and put back, drawn kept in the panel, wide
-     * and back, each draw's redraw against a page built new; the wide sheet, which asks the figures first, drawn into the pin as the control.
-     * Its own city; its checks count and none throws.
+     * FPA1 and KBQ1: a stale rate once left the empty book's alert band a draw late. Move the treasury between credit and twice the
+     * overdraft that pins the rate (DebtManager.rateOwing). MKT1 publishes each crossing when cash changes. The kept and fresh draws
+     * in the panel and on the wide sheet read the published price and leave every bit of it intact.
      */
     static void emptyBookPinProof() throws Exception {
         System.out.println("\n--- FPA1 and KBQ1: the empty book's rate crosses the pin between two draws, in the panel, wide and back ---");
@@ -9690,15 +9823,6 @@ public class KeptCheck {
         if (!(ledger.annualCapacityGdp() > 0 && ledger.annualCapacityRevenue() > 0)) return;
         KeptBench bench = fx(() -> new KeptBench(city));
         try {
-            KeptBench.Page page = fx(() -> {
-                bench.narrow(true);
-                KeptBench.Page book = bench.finances("the empty book in the panel", "The book", null);
-                bench.home(book);
-                bench.drawKept(book);
-                bench.passes();
-                bench.settle();
-                return book;
-            });
             // The premises: an empty book, a rate below the ceiling, a treasury in credit; the overdraft the market's own price pins at.
             double cash = city.getCash(), advances = ledger.getAdvances(), ceiling = ledger.ceilingRate();
             RateRead start = RateRead.of(ledger);
@@ -9722,62 +9846,71 @@ public class KeptCheck {
             check("FPA1 fixture: the market prices " + below + " of overdraft below the ceiling and " + pin + " at it",
                     ledger.rateOwing(below + advances, 0) < ceiling - 1e-9 && ledger.rateOwing(pin + advances, 0) >= ceiling - 1e-9);
 
-            // The treasury overdrawn by twice that, and not repriced: the ledger still quotes the rate it left.
-            RateRead stale = fx(() -> { city.setCashForTest(-2 * pin); return RateRead.of(ledger); });
-            check("FPA1 fixture: the treasury at -2D, not repriced, leaves the rate where it was, below the ceiling, while the market prices 2D at it (" + stale + ")",
-                    stale.points() == start.points() && !stale.pinned() && ledger.rateOwing(2 * pin + advances, 0) >= ceiling - 1e-9);
+            KeptBench.Page page = fx(() -> {
+                bench.narrow(true);
+                KeptBench.Page book = bench.finances("the empty book in the panel", "The book", null);
+                bench.home(book);
+                String draw = "FPA1: the initial empty book in the panel";
+                long[] market = postedBookMarket(draw, city, cash, false);
+                bench.drawKept(book);
+                bench.passes();
+                bench.settle();
+                bookMarketUnchanged(draw, ledger, market);
+                return book;
+            });
 
             // a. INTO the pin, in the panel.
+            double overdrawnCash = -2 * pin;
+            fx(() -> { city.setCashForTest(overdrawnCash); return null; });
             String into = "FPA1: the panel's empty book drawn into the pin";
-            BookDraw drawnIn = fx(() -> drawBook(bench, page, ledger));
+            BookDraw drawnIn = fx(() -> drawBook(into, bench, page, city, overdrawnCash, true));
             bookDrawDetail("drawn into the pin, in the panel", drawnIn);
-            check(into + ": the bands read the pin the draw leaves (" + drawnIn.reading() + ")", drawnIn.readWhatLeft());
+            check(into + ": the bands read the rate already posted (" + drawnIn.reading() + ")", drawnIn.readPosted());
             check(into + ": it says \"" + PINNED_BAND + "\"", drawnIn.says());
-            bookEqualsNew(into, fx(() -> bookAgainstNew(bench, page)));
-            BookDraw heldIn = fx(() -> drawBook(bench, page, ledger));
+            bookEqualsNew(into, fx(() -> bookAgainstNew(into, bench, page, city, overdrawnCash, true)));
+            BookDraw heldIn = fx(() -> drawBook(into + ", unchanged", bench, page, city, overdrawnCash, true));
             bookDrawDetail("drawn into the pin, in the panel, again unchanged", heldIn);
             check("KBQ1: the panel's empty book drawn into the pin: an unchanged draw creates no node", heldIn.made() == 0);
             if (heldIn.made() > 0) System.out.print(heldIn.receipt());
 
             // b. Wide, and back in the panel, the pin held.
             fx(() -> { bench.narrow(false); return null; });
-            BookDraw wide = fx(() -> drawBook(bench, page, ledger));
+            String thenWide = into + ", then wide";
+            BookDraw wide = fx(() -> drawBook(thenWide, bench, page, city, overdrawnCash, true));
             bookDrawDetail("drawn wide, the pin held", wide);
-            bookEqualsNew(into + ", then wide", fx(() -> bookAgainstNew(bench, page)));
+            bookEqualsNew(thenWide, fx(() -> bookAgainstNew(thenWide, bench, page, city, overdrawnCash, true)));
             fx(() -> { bench.narrow(true); return null; });
-            BookDraw back = fx(() -> drawBook(bench, page, ledger));
+            String thenBack = thenWide + " and back in the panel";
+            BookDraw back = fx(() -> drawBook(thenBack, bench, page, city, overdrawnCash, true));
             bookDrawDetail("drawn back in the panel, the pin held", back);
-            bookEqualsNew(into + ", then wide and back in the panel", fx(() -> bookAgainstNew(bench, page)));
+            bookEqualsNew(thenBack, fx(() -> bookAgainstNew(thenBack, bench, page, city, overdrawnCash, true)));
 
-            // c. OUT of the pin, in the panel: the treasury put back, not repriced.
-            RateRead pinned = fx(() -> { city.setCashForTest(cash); return RateRead.of(ledger); });
-            check("FPA1 fixture: the treasury put back, not repriced, leaves the rate at the pin, while the market prices no overdraft below it (" + pinned + ")",
-                    pinned.pinned() && ledger.rateOwing(advances, 0) < ceiling - 1e-9);
+            // c. OUT of the pin, in the panel.
+            fx(() -> { city.setCashForTest(cash); return null; });
             String out = "FPA1: the panel's empty book drawn out of the pin";
-            BookDraw drawnOut = fx(() -> drawBook(bench, page, ledger));
+            BookDraw drawnOut = fx(() -> drawBook(out, bench, page, city, cash, false));
             bookDrawDetail("drawn out of the pin, in the panel", drawnOut);
-            check(out + ": the bands read the pin the draw leaves (" + drawnOut.reading() + ")", drawnOut.readWhatLeft());
+            check(out + ": the bands read the rate already posted (" + drawnOut.reading() + ")", drawnOut.readPosted());
             check(out + ": it no longer says \"" + PINNED_BAND + "\"", !drawnOut.says());
-            bookEqualsNew(out, fx(() -> bookAgainstNew(bench, page)));
-            BookDraw heldOut = fx(() -> drawBook(bench, page, ledger));
+            bookEqualsNew(out, fx(() -> bookAgainstNew(out, bench, page, city, cash, false)));
+            BookDraw heldOut = fx(() -> drawBook(out + ", unchanged", bench, page, city, cash, false));
             bookDrawDetail("drawn out of the pin, in the panel, again unchanged", heldOut);
             check("KBQ1: the panel's empty book drawn out of the pin: an unchanged draw creates no node", heldOut.made() == 0);
             if (heldOut.made() > 0) System.out.print(heldOut.receipt());
 
             // d. The control: the wide sheet's empty book drawn into the pin, and back in the panel.
-            fx(() -> { bench.narrow(false); return null; });
-            RateRead stale2 = fx(() -> { city.setCashForTest(-2 * pin); return RateRead.of(ledger); });
-            check("FPA1 fixture: the treasury overdrawn again by 2D, not repriced, leaves the rate below the ceiling (" + stale2 + ")", !stale2.pinned());
+            fx(() -> { bench.narrow(false); city.setCashForTest(overdrawnCash); return null; });
             String control = "FPA1 control: the wide sheet's empty book drawn into the pin";
-            BookDraw wideIn = fx(() -> drawBook(bench, page, ledger));
+            BookDraw wideIn = fx(() -> drawBook(control, bench, page, city, overdrawnCash, true));
             bookDrawDetail("the wide sheet drawn into the pin", wideIn);
-            check(control + ": the bands read the pin the draw leaves (" + wideIn.reading() + ")", wideIn.readWhatLeft());
+            check(control + ": the bands read the rate already posted (" + wideIn.reading() + ")", wideIn.readPosted());
             check(control + ": it says \"" + PINNED_BAND + "\"", wideIn.says());
-            bookEqualsNew(control, fx(() -> bookAgainstNew(bench, page)));
+            bookEqualsNew(control, fx(() -> bookAgainstNew(control, bench, page, city, overdrawnCash, true)));
             fx(() -> { bench.narrow(true); return null; });
-            BookDraw wideBack = fx(() -> drawBook(bench, page, ledger));
+            String controlBack = control + ", and back in the panel";
+            BookDraw wideBack = fx(() -> drawBook(controlBack, bench, page, city, overdrawnCash, true));
             bookDrawDetail("the wide sheet's pin, drawn back in the panel", wideBack);
-            bookEqualsNew(control + ", and back in the panel", fx(() -> bookAgainstNew(bench, page)));
+            bookEqualsNew(controlBack, fx(() -> bookAgainstNew(controlBack, bench, page, city, overdrawnCash, true)));
         } finally {
             KeptBench.onBandsRead(null);
             fx(() -> { bench.release(); return null; });
@@ -10467,8 +10600,8 @@ public class KeptCheck {
         List<KeptBench.Page> pages = new ArrayList<>(List.of(hub));
         pages.add(fx(() -> bench.policy("Policy, Taxes' Profit page", "Taxes", "Profit")));
         pages.add(fx(() -> bench.policy("Policy, Money's currency page", "Money", "The currency")));
-        pages.add(fx(() -> bench.policy("Policy, Promises' Schools page", "Promises", "Schools")));
-        pages.add(fx(() -> bench.policy("Policy, Promises' Food page", "Promises", "Food")));
+        pages.add(fx(() -> bench.policy("Policy, Transfers' Schools page", "Transfers", "Schools")));
+        pages.add(fx(() -> bench.policy("Policy, Transfers' Food page", "Transfers", "Food")));
         // UX21 S7a: Zoning moved from Policy into the Land office's second tab; its pages are drawn there, on the same proposal.
         pages.add(fx(() -> bench.landZoning("the land office's Zoning, the ground", null)));
         if (zoned) pages.add(fx(() -> bench.landZoning("the land office's Zoning, a zone's page", agri)));
@@ -10536,12 +10669,12 @@ public class KeptCheck {
         }
         folds.add(policyPage("Wages", "The floor"));
         folds.add(policyPage("Money", "The currency"));
-        folds.add(policyPage("Promises", "Schools"));
+        folds.add(policyPage("Transfers", "Schools"));
         for (EducationType kind : EducationType.values()) {
             if (kind != EducationType.NONE) folds.add(policyFold("a course's own price opened: " + kind.name(), "course:" + kind.name(), true, false));
         }
         folds.add(policyAllClosed("every course closed"));
-        folds.add(policyPage("Promises", "Food"));
+        folds.add(policyPage("Transfers", "Food"));
         folds.add(choice("the food page's rows opened", b -> {
             for (int r = 0; r < 12; r++) b.policyLine("aid:" + r, true);
             return null;
@@ -10577,12 +10710,12 @@ public class KeptCheck {
         staged.add(drop("...dropped"));
         for (String[] pk : new String[][] {{"Pensions", "contrib", "pension"}, {"Out of work", "eiPremium", "eiBenefit"}, {"Food", "foodAssistance", "foodAssistance"},
                 {"Health", "healthFee", "healthPremium"}}) {
-            staged.add(policyPage("Promises", pk[0]));
+            staged.add(policyPage("Transfers", pk[0]));
             staged.add(stage(pk[0] + ": " + pk[1] + " staged", pk[1], pk[1].equals("healthFee") ? 2.0 : .03));
             staged.add(stage(pk[0] + ": " + pk[2] + " staged too", pk[2], pk[2].equals("pension") ? .5 : .03));
             staged.add(drop(pk[0] + ": dropped"));
         }
-        staged.add(policyPage("Promises", "Schools"));
+        staged.add(policyPage("Transfers", "Schools"));
         staged.add(stage("the schools' share staged", "tuition", .6));
         staged.add(stage("...every school's price staged", "tuitionScale", 1.5));
         staged.add(choice("...a course's own price staged", b -> { b.policyLine("course:UNIVERSITY", true); b.policyStage("tuitionScale:UNIVERSITY", 2.0); return null; }));
@@ -10739,7 +10872,13 @@ public class KeptCheck {
         final List<Double> takes = new ArrayList<>();
         double shown, valueNow, thumb, cityAt, cityMid, cityAfter, cityBack, step, min;
         Double stagedAt;
+        /** The money's epoch at the press, and whether a reform of it landed under the hand (CUR1: the release lets go, as every draft does). */
+        int epochAt;
+        boolean reformed;
     }
+
+    /** Whether the next held dial has a reform of the city's money armed for the month that lands under the hand (REV-CUR1 delta 4, 6). */
+    static boolean reformUnderHand;
 
     /** Section 78: Policy dials write unchanged readings once, retain held identity/thumb/reading/effects through months, then stage/apply/drop and equal fresh (KP2b). */
     static void holdDial(Game g, KeptBench bench, String what, String area, String page,
@@ -10837,6 +10976,8 @@ public class KeptCheck {
             show.run();
             bench.passes();
             // (a) pressed, dragged two steps, a month lands.
+            if (reformUnderHand) g.reformTheMoneysNextMonthForTest(1);   // the page drawn again after it, the thumb held, is Space pressed mid-drag
+            r.epochAt = g.moneyEpoch();
             KeptBench.press(bar);
             r.heldPressed = KeptBench.held(bar);
             bar.setValueChanging(true);
@@ -10856,6 +10997,7 @@ public class KeptCheck {
                 at.setProfitTaxRate(r.thumb);
                 r.takes.add((PolicyPreview.taxTake(g, at).profitTotal() - PolicyPreview.taxTake(g, live).profitTotal()) * 1000);
             } while (Math.abs(r.takes.get(r.takes.size() - 1)) < 1 && r.takes.size() < 12);
+            r.reformed = g.moneyEpoch() != r.epochAt;
             r.sameBar = pick.apply(bench.policySliders()) == bar;
             r.kept = KeptBench.readingOf(bar).getText();
             r.shown = KeptBench.shownBy(bar);
@@ -10898,10 +11040,15 @@ public class KeptCheck {
         if (h.firstHeard != null && h.heardText + h.heardStyle > 0) System.out.println("  the first change heard was set by: " + h.firstHeard);
         check("...and the counter hears a text set by hand (" + h.control + ")", h.control == 1);
         check("a slider pressed is held", h.heldPressed);
-        check("a month landing on a held slider leaves the same slider node, still held", h.sameBar && h.heldStill);
-        check("...its value still the thumb's (" + h.valueNow + ")", Math.abs(h.valueNow - h.thumb) < 1e-9);
-        check("...the reading the thumb's words (\"" + h.kept + "\", was \"" + h.dragged + "\")", h.kept.equals(h.dragged));
-        check("...Ladder.shown() the thumb's value", Math.abs(h.shown - h.thumb) < 1e-9);
+        // A month that reforms the money ends every press in flight (REV-CUR1 delta 6, A): the thumb is let go, the same node.
+        check(h.reformed ? "a month landing on a held slider, the money reformed with it, leaves the same slider node, let go"
+                : "a month landing on a held slider leaves the same slider node, still held", h.sameBar && h.heldStill != h.reformed);
+        if (reformUnderHand) check("fixture: the money reformed under the held thumb, the page drawn again while it was held (epoch " + h.epochAt + ")", h.reformed);
+        if (!h.reformed) {   // the thumb's figure under a reform is the old money's, let go at the release (below)
+            check("...its value still the thumb's (" + h.valueNow + ")", Math.abs(h.valueNow - h.thumb) < 1e-9);
+            check("...the reading the thumb's words (\"" + h.kept + "\", was \"" + h.dragged + "\")", h.kept.equals(h.dragged));
+            check("...Ladder.shown() the thumb's value", Math.abs(h.shown - h.thumb) < 1e-9);
+        }
         if (!h.takes.isEmpty()) {
             System.out.println("  what the thumb's rate takes over the city's, in dollars, each month the thumb was held: " + h.takes);
             check("fixture: a month in which the two rates' takes are a dollar apart landed on the held thumb (" + h.takes.size() + ")", Math.abs(h.takes.get(h.takes.size() - 1)) >= 1);
@@ -10917,12 +11064,16 @@ public class KeptCheck {
             check("...and nothing applied before the release (the model at " + h.cityMid + ", was " + h.cityAt + ")", Math.abs(h.cityMid - h.cityAt) < 1e-9);
         }
         check("a slider released is not held", !h.heldAfter);
-        if (atOnce == null) {
+        if (h.reformed) {
+            // The city's played months put a shared date under the hand (CUR1): a reform lets every draft go, a held thumb's too.
+            if (atOnce == null) check("...the money reformed under the hand, so the release lets go: nothing staged (" + h.stagedAt + ")", h.stagedAt == null);
+            else check("...the money reformed under the hand, so the release lets go: nothing applied (" + h.cityAfter + ")", Math.abs(h.cityAfter - h.cityMid) < 1e-9);
+        } else if (atOnce == null) {
             check("...the change is staged at the thumb (" + h.stagedAt + ")", h.stagedAt != null && Math.abs(h.stagedAt - h.thumb) < 1e-6);
         } else {
             check("...the change is applied at once, the model at the thumb (" + h.cityAfter + ")", Math.abs(h.cityAfter - h.thumb) < 1e-6);
         }
-        if (trayed) check(trayShows ? "...the tray shows it" : "...(this dial keeps its own Apply, or applies at once: no tray)", h.tray == trayShows);
+        if (trayed && !h.reformed) check(trayShows ? "...the tray shows it" : "...(this dial keeps its own Apply, or applies at once: no tray)", h.tray == trayShows);
         check("...and the page is the same slider, kept, equal to a page built new", h.same && h.differs == null);
         if (h.differs != null) System.out.println("  " + h.differs);
         check(atOnce == null ? (trayed ? "the staged change dropped: the tray is gone and the page equal to a page built new" : "the staged change dropped: the page equal to a page built new")
@@ -10931,13 +11082,8 @@ public class KeptCheck {
         if (h.dropped != null) System.out.println("  " + h.dropped);
     }
 
-    /** Section 78's dial, held, the first slider of a page: see holdDial. */
-    static void policyDial(Game g, KeptBench bench, String what, String area, String page, String key, boolean trayShows) throws Exception {
-        holdDial(g, bench, what, area, page, all -> all.isEmpty() ? null : all.get(0), key, trayShows, true, null, null);
-    }
-
     /** Section 78: setup then front inserts a keyed card before a held dial; the original node/thumb/reading/ladder stay with their payer/course, not list position. */
-    static void heldWithCardInFront(Game g, KeptBench bench, String what, KeptBench.Page p, Hand setup, Hand front, int least) throws Exception {
+    static void heldWithCardInFront(Game g, KeptBench bench, String what, KeptBench.Page p, Hand setup, Hand front, int least, String payer) throws Exception {
         Object[] r = fx(() -> {
             bench.home(p);
             String refused = setup.on(bench);
@@ -10947,6 +11093,7 @@ public class KeptCheck {
             List<javafx.scene.control.Slider> before = bench.policySliders();
             if (before.size() < least) return new Object[]{"the page has " + before.size() + " dials"};
             javafx.scene.control.Slider bar = before.get(before.size() - 1);
+            if (payer != null && !bench.estimateAndDial(payer, bar).equals(List.of(bar))) return new Object[]{"estimate already open"};
             double step = bar.getBlockIncrement();
             double snapped = bar.getMin() + Math.round((bar.getValue() - bar.getMin()) / step) * step;
             double thumb = snapped + 2 * step <= bar.getMax() + 1e-9 ? snapped + 2 * step : snapped - 2 * step;
@@ -10958,7 +11105,7 @@ public class KeptCheck {
             // A card comes in front of it, and a month lands.
             refused = front.on(bench);
             if (refused != null) return new Object[]{"the card could not be put in front: " + refused};
-            month(g);
+            if (g != null) month(g);
             bench.showPolicy();
             bench.passes();
             List<javafx.scene.control.Slider> after = bench.policySliders();
@@ -10967,6 +11114,10 @@ public class KeptCheck {
             int at = after.indexOf(bar);
             boolean grew = after.size() == before.size() + 1 && at >= 0;
             for (javafx.scene.control.Slider s : after) if (!before.contains(s) && after.indexOf(s) > at) grew = false;
+            if (payer != null) {
+                List<javafx.scene.Node> order = bench.estimateAndDial(payer, bar);
+                grew = order.size() == 2 && order.get(1) == bar;
+            }
             boolean sameBar = at >= 0;
             boolean heldStill = KeptBench.held(bar);
             double valueNow = bar.getValue();
@@ -10992,8 +11143,10 @@ public class KeptCheck {
             check(what + ": " + r[0], false);
             return;
         }
-        System.out.printf("  %s: the last dial dragged from %s to %s, a card put in front (%d dials, then %d), a month landed: it reads %s%n", what, r[10], r[9], r[2], r[3], r[8]);
-        check(what + ": a dial card comes in front of the held dial (the page has one dial more: " + r[2] + ", then " + r[3] + ", the new one in front)", (boolean) r[1]);
+        System.out.printf("  %s: the last dial dragged from %s to %s, a card put in front (%d dials, then %d)%s: it reads %s%n",
+                what, r[10], r[9], r[2], r[3], g != null ? ", a month landed" : "", r[8]);
+        check(what + (payer == null ? ": a new dial comes before the held one (" + r[2] + " then " + r[3] + ")"
+                : ": " + payer + "'s estimate opens before the held dial"), (boolean) r[1]);
         check("...the held slider is the same node, still held, at the thumb (" + r[6] + ")", (boolean) r[4] && (boolean) r[5] && Math.abs((double) r[6] - (double) r[7]) < 1e-9);
         check("...its reading the thumb's (\"" + r[8] + "\", dragged to \"" + r[9] + "\") and Ladder.shown() the thumb's value", r[8].equals(r[9]) && Math.abs((double) r[11] - (double) r[7]) < 1e-9);
         check("...and no dial in front of it carries its thumb", (boolean) r[14]);
@@ -11006,8 +11159,13 @@ public class KeptCheck {
     /** Section 78's last part: a card in front of a held dial, on the Schools page (a course's own price in front of the loan's) and on a tax page (a payer's own move in front of another's). */
     static void policyDialsKeep(Game g, KeptBench bench) throws Exception {
         System.out.println("\n--- 78: a card comes in front of a held dial ---");
-        KeptBench.Page schools = fx(() -> bench.policy("Policy, Promises' Schools page", "Promises", "Schools"));
-        heldWithCardInFront(g, bench, "the Schools page", schools, b -> null, b -> { b.policyLine("course:UNIVERSITY", true); return null; }, 2);
+        KeptBench.Page schools = fx(() -> bench.policy("Policy, Transfers' Schools page", "Transfers", "Schools"));
+        heldWithCardInFront(g, bench, "the Schools page", schools, b -> null, b -> { b.policyLine("course:UNIVERSITY", true); return null; }, 2, null);
+        // Individual dials are already there (TXS2). Opening All three inserts a dial before
+        // the held Property slider. On Who pays the first payer's estimate is the insertion.
+        KeptBench.Page taxes = fx(() -> bench.policy("Policy, Taxes", "Taxes", "Everything"));
+        // This extra insertion takes no month from the shared fixture. The payer below still crosses its month.
+        heldWithCardInFront(null, bench, "Taxes", taxes, b -> null, b -> { b.policyLine(KeptBench.TAXES_TOGETHER, true); return null; }, 4, null);
         // The first tax with two payers that show a row and a dial of their own (in a city where one sector pays the profit tax, the sales tax has more):
         // the top of its ranking put in front of its last (FS5: the first two, near in what they pay, swapped places in a month on AP1's city).
         String found = null;
@@ -11025,9 +11183,8 @@ public class KeptCheck {
             final String tax = found;
             final List<String> two = payers;
             KeptBench.Page page = fx(() -> bench.policy("Policy, Taxes' " + tax + " page", "Taxes", tax));
-            // (UX23: Who pays has no rate dial of its own, Taxes' page has the rates: the one dial the page has before the card is the last payer's own.)
             heldWithCardInFront(g, bench, "the " + tax + " page", page, b -> { b.policyLine("payer:" + two.get(two.size() - 1), true); return null; },
-                    b -> { b.policyLine("payer:" + two.get(0), true); return null; }, 1);
+                    b -> { b.policyLine("payer:" + two.get(0), true); return null; }, 3, two.get(0));
         }
     }
 
@@ -11076,7 +11233,8 @@ public class KeptCheck {
         // tax's own city rate is the dial on top of Who pays on it (profit's is the one that waits for a month in which its rate takes a dollar more or less).
         holdDial(g, bench, "the Taxes page's together dial (the three income rates), its row's card open", "Taxes", "Everything", new String[] {KeptBench.TAXES_TOGETHER},
                 all -> all.isEmpty() ? null : all.get(0), "income", true, true, null, null);
-        policyDial(g, bench, "the city's profit rate, the dial on top of Who pays on Profit", "Taxes", "Profit", "base:profit", true);
+        holdDial(g, bench, "the city's profit rate with its estimate", "Taxes", "Profit", new String[] {"everyone:Profit"},
+                all -> all.isEmpty() ? null : all.get(0), "base:profit", true, true, null, null);
         // UX22: the policy rate's dial, the target's ladder and HOW STRICT are on Bank > Central bank > The dials, the policy rate's the first slider of the
         // page (staged on release, as it was on the policy rate page) and the target's the second.
         dialsDial(g, bench, "the policy rate's dial, on The dials", all -> all.isEmpty() ? null : all.get(0), "policy", true, null, null);
@@ -11424,7 +11582,7 @@ public class KeptCheck {
         KeptBench.Page tradeGoods = fx(() -> bench.trade("the Trade tab's " + trade.get(1) + " page", trade.get(1)));
         KeptBench.Page hub = fx(bench::policy);
         KeptBench.Page profit = fx(() -> bench.policy("Policy, Taxes' Profit page", "Taxes", "Profit"));
-        KeptBench.Page schools = fx(() -> bench.policy("Policy, Promises' Schools page", "Promises", "Schools"));
+        KeptBench.Page schools = fx(() -> bench.policy("Policy, Transfers' Schools page", "Transfers", "Schools"));
         KeptBench.Page ground = fx(() -> bench.landZoning("the land office's Zoning, the ground", null));
         // UX20 (H-K2): the two rings and their key rows (ringKeyRow) went with the flow; the bridge's rows are inside its fold now ("the bridge, line by line"), opened for this look.
         Hand bridgeOpen = b -> {
@@ -11438,7 +11596,7 @@ public class KeptCheck {
         hoverKP6(g, bench, found, "the Trade tab's " + trade.get(1) + " page", tradeGoods, none, "mirrorGround");
         hoverKP6(g, bench, found, "the Policy hub", hub, none, "doorCard", "limitCell");
         hoverKP6(g, bench, found, "Policy's Taxes › Profit page", profit, none, "policyRow");
-        hoverKP6(g, bench, found, "Policy's Promises › Schools page", schools, none, "policyRow");
+        hoverKP6(g, bench, found, "Policy's Transfers › Schools page", schools, none, "policyRow");
         // FS5: the zone the ground's rows list, caused (made through the model, as 75 to 77 make theirs) when none stands.
         if (fx(bench::policyZoned).isEmpty()) {
             boolean made = fx(() -> bench.policyZone(Sectors.AGRICULTURE, .05));
@@ -11450,7 +11608,7 @@ public class KeptCheck {
         hoverKP6(g, bench, found, "the land office's Zoning › The ground page", ground, none, "limitCell");
         for (String where : List.of("the Government Overview|door", "the Government Overview|limitCell", "the Government Overview|bridgeRow",
                 "the Government Revenue page|rankRow", "the Trade Overview|doorCard", "the Trade Overview|mirrorGround", "the Trade Overview|limitCell",
-                "the Policy hub|doorCard", "Policy's Taxes › Profit page|policyRow", "Policy's Promises › Schools page|policyRow",
+                "the Policy hub|doorCard", "Policy's Taxes › Profit page|policyRow", "Policy's Transfers › Schools page|policyRow",
                 "the land office's Zoning › The ground page|limitCell")) {
             check(where.replace("|", ": a ") + " was found on the page of this city, to put the pointer on", found.getOrDefault(where, false));
         }
@@ -11473,7 +11631,7 @@ public class KeptCheck {
         where.add(new Where("Trade", "the Trade tab's " + trade.get(2) + " page", fx(() -> bench.trade("the Partners table of the year", trade.get(2))),
                 b -> { b.tradeSpan(true); return null; }));
         where.add(new Where("Policy", "the Policy hub", fx(bench::policy), b -> null));
-        for (String[] ap : new String[][] {{"Taxes", "Profit"}, {"Money", "The currency"}, {"Promises", "Schools"}}) {
+        for (String[] ap : new String[][] {{"Taxes", "Profit"}, {"Money", "The currency"}, {"Transfers", "Schools"}}) {
             where.add(new Where("Policy", "Policy's " + ap[0] + " › " + ap[1] + " page", fx(() -> bench.policy("Policy's " + ap[0] + " › " + ap[1] + " page", ap[0], ap[1])), b -> null));
         }
         where.add(new Where("The land office", "the land office's Zoning › The ground page", fx(() -> bench.landZoning("the land office's Zoning › The ground page", null)), b -> null));
@@ -11616,6 +11774,13 @@ public class KeptCheck {
     static String fieldWord(ResearchCatalog.Field f) {
         String n = f.name();
         return n.charAt(0) + n.substring(1).toLowerCase(java.util.Locale.ROOT);
+    }
+
+    private static String hubDiscoveries(ResearchView.Overview ov) {
+        List<String> projects = new ArrayList<>();
+        for (var field : ov.fields()) projects.add(fieldWord(field.field()) + " " + field.inReach());
+        return "Discoveries · Local " + ov.foundHere() + " · Abroad " + ov.fromAbroad()
+                + " · Available projects · " + String.join(" · ", projects);
     }
 
     /** "412 researchers", "1 researcher". */
@@ -11868,9 +12033,9 @@ public class KeptCheck {
         KeptBench.Page hub = fx(() -> defaultBench.policy("the Policy hub in a default city", null, null));
         List<String> hubSig = shownWith(defaultBench, hub, null);
         check("the hub has a Research card: its title, the researchers at work (" + researchersWord(ov.working()) + "), what was found and is in reach, and the month's bill",
-                has(hubSig, label("Research")) && has(hubSig, label(Money.people(ov.working()))) && has(hubSig, label("at work"))
-                        && has(hubSig, label(ov.foundHere() + " found here · " + ov.fromAbroad() + " from abroad · " + ResearchView.reachByFieldWords(ov.fields())))
-                        && has(hubSig, label(ov.researchBill() > 0 ? Money.money(ov.researchBill()) + " a month" : "nothing spent")));
+                has(hubSig, label("Research")) && has(hubSig, label(Money.people(ov.working()))) && has(hubSig, label("active researchers"))
+                        && has(hubSig, label(hubDiscoveries(ov)))
+                        && has(hubSig, label(ov.researchBill() > 0 ? "Monthly public operating cost " + Money.money(ov.researchBill()) : "No monthly public operating costs")));
     }
 
     /** Section 99, the second part: the Research page's figures and field cards, and the hub's Research card, in the 1900 town (UX23: the Overview is the one Research page). */
@@ -11910,9 +12075,9 @@ public class KeptCheck {
         List<String> hubSig = shownWith(bench, hub, null);
         ResearchView.Overview now = fx(() -> ResearchView.overview(town));
         check("the hub's Research card: its title, " + Money.people(now.working()) + " at work, what was found and is in reach, and the month's bill",
-                has(hubSig, label("Research")) && has(hubSig, label(Money.people(now.working()))) && has(hubSig, label("at work"))
-                        && has(hubSig, label(now.foundHere() + " found here · " + now.fromAbroad() + " from abroad · " + ResearchView.reachByFieldWords(now.fields())))
-                        && has(hubSig, label(now.researchBill() > 0 ? Money.money(now.researchBill()) + " a month" : "nothing spent")));
+                has(hubSig, label("Research")) && has(hubSig, label(Money.people(now.working()))) && has(hubSig, label("active researchers"))
+                        && has(hubSig, label(hubDiscoveries(now)))
+                        && has(hubSig, label(now.researchBill() > 0 ? "Monthly public operating cost " + Money.money(now.researchBill()) : "No monthly public operating costs")));
         boolean clicked = fx(() -> bench.policyDoorClick("Research"));
         check("...a door: a press on the card opens the Research area on its one page (" + fx(bench::policyWhere) + ")", clicked && "Research/Research".equals(fx(bench::policyWhere)));
         nothingSet(bench, hub, "the Policy hub in the research town (its Research card)");
@@ -11955,7 +12120,7 @@ public class KeptCheck {
             if (KeptBench.researchDrawsLevers(row, fu)) {
                 ok &= has(sig, label("Prize, a find")) && has(sig, label("Grant, a month"))
                         && has(sig, label(fu.roomPosts() > 0 ? KeptBench.researchGrantSub(fu) : "a grant buys nothing until a school hosts the field"))
-                        && (Double.isNaN(fu.labThreshold()) ? has(sig, label(KeptBench.researchPrizeSub(fu, true))) : has(sig, "labs come at " + Money.money(fu.labThreshold())));
+                        && (Double.isNaN(fu.labThreshold()) ? has(sig, label(KeptBench.researchPrizeSub(fu, true))) : has(sig, "labs come at " + Money.unitPrice(fu.labThreshold())));
             }
             if (!ok) off += f + "; ";
             cards &= ok;
@@ -12004,7 +12169,7 @@ public class KeptCheck {
         @SuppressWarnings("unchecked") List<String> chips = (List<String>) one[2];
         double[] oneAt = (double[]) one[5];
         check("a grant staged three posts up on engineering: the tray with its chip (\"" + chips + "\"), and THE BUDGET beside it", (boolean) one[1] && chips.size() == 1
-                && chips.get(0).equals("Engineering grant " + Money.money(engFu.grant()) + " → " + Money.money(more)) && has(sigOne, "THE BUDGET, a month"));
+                && chips.get(0).equals("Engineering grant " + Money.unitPrice(engFu.grant()) + " → " + Money.unitPrice(more)) && has(sigOne, "THE BUDGET, a month"));
         ResearchView.Budget budget = ResearchView.budget(town, s1);
         check("...THE BUDGET is the balance with the posts' bill (" + Money.signedTight(budget.before(), false) + " → " + Money.signedTight(budget.after(), false) + ")",
                 has(sigOne, label(Money.signedTight(budget.before(), false))) && has(sigOne, label(Money.signedTight(budget.after(), false))) && budget.after() < budget.before());
@@ -12026,8 +12191,8 @@ public class KeptCheck {
         });
         ResearchView.Staged s3 = ResearchView.Staged.none().withPrize(eng, lowPrize);
         ResearchView.Card c3 = ResearchView.card(town, eng, s3, ov.fields().get(0), asIs, ResearchView.preview(town, s3));
-        check("a prize under what a lab needs: the model reads it moved, the dial stands at it (" + Money.money(lowPrize) + ") and the mark \"labs come at " + Money.money(engFu.labThreshold()) + "\" stays on the dial",
-                c3.prizeMoved() && lowAt != null && Math.abs(lowAt[0] - lowPrize) <= lowAt[1] + 1e-9 && has(lowSig, "labs come at " + Money.money(engFu.labThreshold())));
+        check("a prize under what a lab needs: the model reads it moved, the dial stands at it (" + Money.money(lowPrize) + ") and the mark \"labs come at " + Money.unitPrice(engFu.labThreshold()) + "\" stays on the dial",
+                c3.prizeMoved() && lowAt != null && Math.abs(lowAt[0] - lowPrize) <= lowAt[1] + 1e-9 && has(lowSig, "labs come at " + Money.unitPrice(engFu.labThreshold())));
 
         // What reshapes the page: each stage, the discard, two dials at once, a month after each.
         pageReshapedCaused(town, bench, page, 100, List.of(
@@ -12069,6 +12234,15 @@ public class KeptCheck {
                 KeptBench.researchGrantKey(eng), true, false, null, null);
         holdDial(town, bench, "Research's medicine prize", "Research", "Research", all -> bench.researchSlider(KeptBench.researchPrizeKey(med)),
                 KeptBench.researchPrizeKey(med), true, false, null, null);
+        // REV-CUR1 delta 4, 6: the grant held again while a reform of the town's money lands, and the page drawn again under the hand, as Space
+        // pressed mid-drag draws it: the release goes to the ladder drawn in the new money, and the thumb taken in the old money lets go.
+        reformUnderHand = true;
+        try {
+            holdDial(town, bench, "Research's engineering grant, the money reformed under the hand", "Research", "Research",
+                    all -> bench.researchSlider(KeptBench.researchGrantKey(eng)), KeptBench.researchGrantKey(eng), true, false, null, null);
+        } finally {
+            reformUnderHand = false;
+        }
 
         // The sentence for each case the reads choose among, on cards made by hand so that every case is caused (the town has only some of them).
         sayCases();
@@ -12161,10 +12335,10 @@ public class KeptCheck {
         check("the floor in force shows no change of the city's own payroll: the payroll at the floor in force is the payroll (" + Money.money(PolicyPreview.cityPayrollAt(town, floorNow)) + "), where the care and schools alone ("
                         + Money.money(old) + ") would have shown the research posts as a change", Math.abs(PolicyPreview.cityPayrollAt(town, floorNow) - payroll) <= 1e-9 && Math.abs(old - payroll) > 1e-9);
         // (UX23: the floor's page has no card listing what the city itself pays, and the hub's Wages tile no line of the payroll: the payroll is a row of the floor
-        // dial's effects, "The city's own payroll", at the payroll with the research posts in it; its (i), which names them, is a popover and in no signature.)
-        check("...the floor dial's row \"The city's own payroll\" is there at the payroll with the research posts in it (" + Money.money(payroll) + ", "
+        // dial's effects, "Public payroll", at the payroll with the research posts in it; its (i), which names them, is a popover and in no signature.)
+        check("...the floor dial's row \"Public payroll\" is there at the payroll with the research posts in it (" + Money.money(payroll) + ", "
                         + Money.money(em.getResearchPayroll()) + " of it the posts', not the care and schools' " + Money.money(old) + ")",
-                has(floorSig, label("The city's own payroll")) && has(floorSig, Money.money(payroll)) && !Money.money(payroll).equals(Money.money(old)));
+                has(floorSig, label("Public payroll")) && has(floorSig, Money.money(payroll)) && !Money.money(payroll).equals(Money.money(old)));
         nothingSet(bench, floor, "Policy, Wages' floor in the town (the research posts in its payroll)");
     }
 
@@ -12861,20 +13035,20 @@ public class KeptCheck {
                 bench.home(p);
                 bench.showPolicy();
                 bench.passes();
-                List<javafx.scene.layout.VBox> doors = bench.policyDoors();
+                List<javafx.scene.Node> doors = bench.policyDoors();
                 int[] heard = {0};
                 javafx.beans.InvalidationListener hear = o -> {
                     if (heard[0]++ == 0) first[0] = whoSet();
                     ((javafx.beans.value.ObservableValue<?>) o).getValue();
                 };
-                for (javafx.scene.layout.VBox d : doors) d.styleProperty().addListener(hear);
+                for (javafx.scene.Node d : doors) d.styleProperty().addListener(hear);
                 bench.showPolicy();
                 bench.passes();
                 boolean same = bench.policyDoors().equals(doors);
                 int quiet = heard[0];
                 if (!doors.isEmpty()) doors.get(0).setStyle(doors.get(0).getStyle() + " ");
                 int control = heard[0] - quiet;
-                for (javafx.scene.layout.VBox d : doors) d.styleProperty().removeListener(hear);
+                for (javafx.scene.Node d : doors) d.styleProperty().removeListener(hear);
                 bench.showPolicy();
                 bench.passes();
                 return new int[]{doors.size(), quiet, control, same ? 1 : 0};
@@ -14407,19 +14581,19 @@ public class KeptCheck {
         });
         PolicyBench p = new PolicyBench(town);
         try {
-            p.frame.size(1280, 560);
+            p.frame.size(LeastWindow.WIDE, LeastWindow.HIGH);
             p.open("Taxes", "Sales");
             dockHeld("Who pays", PolicyBench.WHO_DOCK, p::docked, p::dockScroll, p::dockScrollTo, p::monthKeeps);
             for (String page : List.of("Schools", "Pensions")) {
-                p.open("Promises", page);
-                dockHeld("Promises > " + page, PolicyBench.PROMISE_DOCK + page, p::docked, p::dockScroll, p::dockScrollTo, p::monthKeeps);
+                p.open("Transfers", page);
+                dockHeld("Transfers > " + page, PolicyBench.PROMISE_DOCK + page, p::docked, p::dockScroll, p::dockScrollTo, p::monthKeeps);
             }
         } finally {
             p.frame.shut();
         }
         ConstructionBench c = new ConstructionBench(town);
         try {
-            c.size(1280, 560);
+            c.size(LeastWindow.WIDE, LeastWindow.HIGH);
             String own = fx(() -> {
                 // The young town has no building of the city's own to pull down, and stands builders' yards and no other depot, so the last is kept (PT1-M4): as ConstructionPageCheck's
                 // section 6 does, its depots are scrapped (BuildingsStacks.removeQuantity()) and yards stood to ConstructionPageCheck.YARDS. A yard is the Construction sector's, so Pull down
@@ -14432,7 +14606,7 @@ public class KeptCheck {
             });
             check("fixture: the city has a kind to pull down, its builders' yards for a buy-out (" + own + ")", own != null);
             c.fresh();
-            c.size(1280, 560);
+            c.size(LeastWindow.WIDE, LeastWindow.HIGH);
             c.open();
             c.openTab("Pull down");
             String word = own == null ? "road" : own.substring(0, Math.min(3, own.length())).toLowerCase();
@@ -14452,7 +14626,7 @@ public class KeptCheck {
         // A household's books (HHS1): a click on Household money's commonest household docks them beside the panel, a family's, open on the flow.
         ham.citybuildersim.ui.PanelBench h = new ham.citybuildersim.ui.PanelBench(town);
         try {
-            h.frame.size(1280, 560);
+            h.frame.size(LeastWindow.WIDE, LeastWindow.HIGH);
             h.open("people-household");
             String cell = h.commonCell();
             h.openCell(cell);
@@ -15012,10 +15186,27 @@ public class KeptCheck {
     static void landTabs(Game g, KeptBench bench) throws Exception {
         // 111: Buy ground with the best plot's funding unfolded in its row (the city short of it, as section 33 leaves it).
         int bought = fx(() -> quietly(() -> bench.landBuyUntilShort(80)));
-        List<Integer> ids = fx(bench::landFundingIds);
-        System.out.println("  " + (bought >= 0 ? bought + " offers bought through the model until the city fell short of the best one" : "the city was short of the best one already"));
+        List<Integer> found = fx(bench::landFundingIds);
+        System.out.println("  " + (bought >= 0 ? bought + " offers bought through the model until the city fell short of the best one" : "80 offers bought, or none to buy, and the city not short"));
+        // CUR1: a played city that pays for the whole shelf after 80 buys (the moneys' reforms move this one's path) is put short of the best
+        // plot by its cash, for this section; what was taken goes back after it.
+        double taken = found != null || fx(g::isLandPaidFromVault) ? 0 : fx(() -> {
+            List<Integer> best = g.nextLandParcels(1);
+            double take = best.isEmpty() ? 0 : Math.max(0, g.getCash() - g.landPriceLocal(best) / 2);
+            System.out.printf("  the city could pay for all %d offers (cash %.4g, the best plot %.4g): %.4g taken from its cash for the section%n",
+                    g.landShelf().size(), g.getCash(), g.landPriceLocal(best), take);
+            if (take > 0) g.setCashForTest(g.getCash() - take);
+            return take;
+        });
+        List<Integer> ids = taken > 0 ? fx(bench::landFundingIds) : found;
         check("fixture: the city cannot pay for the best plot, so its funding unfolds in its row (" + (ids == null ? "none" : ids.size() + " plot") + ")", ids != null && ids.size() == 1);
         KeptBench.Page buy = fx(bench::land);
+        double[] retaken = {0};
+        java.util.function.DoubleSupplier shortAgain = () -> {
+            double take = ids == null || g.isLandPaidFromVault() || g.landNeedsFunding(ids) ? 0 : Math.max(0, g.getCash() - g.landPriceLocal(ids) / 2);
+            if (take > 0) g.setCashForTest(g.getCash() - take);
+            return take;
+        };
         for (boolean panel : new boolean[]{false, true}) {
             final String form = panel ? " in the panel" : ", wide";
             fx(() -> {
@@ -15024,11 +15215,25 @@ public class KeptCheck {
             });
             pageKeptCaused(g, bench, buy, 111);
             if (ids == null || ids.size() != 1) continue;
+            // REV-CUR1 delta 4, 7: the pages play months, and a city that has earned the plot back draws no funding: it is put short again.
+            retaken[0] += fx(shortAgain::getAsDouble);
             KeptBench.Page funding = fx(() -> bench.withHome(bench.landFunding(ids), "Buy ground with a row's funding unfolded" + form, () -> { }));
             pageKeptCaused(g, bench, funding, 111);
             if (!panel) {
                 arrive(bench, funding);
                 pageShows(g, bench, funding, 111);
+            }
+            retaken[0] += fx(shortAgain::getAsDouble);
+            for (String way : new String[] {"bond", "bill"}) {
+                boolean open = fx(() -> {
+                    bench.landTermOpen(way);
+                    bench.drawKept(funding);
+                    boolean unfolded = bench.landTermUnfolded(way);
+                    bench.landTermOpen(null);
+                    bench.drawKept(funding);
+                    return unfolded;
+                });
+                check("fixture: the row's " + way + " term chooser opens" + form + ", so the choices below reshape a funding drawn", open);
             }
             List<Choice> terms = new ArrayList<>();
             terms.add(choice("the row's funding as stated" + form, b -> null));
@@ -15037,6 +15242,8 @@ public class KeptCheck {
             terms.add(choice("...and the term chooser shut", b -> { b.landTermOpen(null); return null; }));
             pageReshapedCaused(g, bench, funding, 111, terms);
         }
+        double back = taken + retaken[0];
+        if (back > 0) fx(() -> { g.setCashForTest(g.getCash() + back); return null; });
         // 112: the Zoning tab, on the ground with its sector picker open, a zone's page and back - and between the tabs.
         boolean zoned = fx(() -> bench.policyZone(Sectors.AGRICULTURE, .05) & bench.policyZone(Sectors.RETAIL, .02));
         check("fixture: zones stand, so the ground's page has zones to list (" + zoned + ")", zoned);

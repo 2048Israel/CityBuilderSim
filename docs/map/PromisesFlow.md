@@ -1,6 +1,6 @@
 # PromisesFlow.java - 339 lines · 18 methods · 5 constants · model
 
-`ham/citybuildersim/PromisesFlow.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PromisesFlow.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The six promises' last month as a flow (UX23, docs/queue/UX23.md 5 and 15; study UX19 mockup 19): where the money for each came
 > from (the treasury, care's fees, tuition, the premiums) and whom it reached (seniors, the out of work, the hungry, the sick,
@@ -24,7 +24,7 @@
 > 
 > <p>Pure: it reads the city and changes nothing.
 
-**Uses:** [Sankey](Sankey.md) (19), [PolicyPreview](PolicyPreview.md) (5), [Formats](Formats.md) (4), [EducationType](EducationType.md) (3), [TaxPolicy](TaxPolicy.md) (2), [Game](Game.md) (1), [EconomyManager](EconomyManager.md) (1), [Healthcare](Healthcare.md) (1), [Education](Education.md) (1), [FamilyModel](FamilyModel.md) (1)
+**Uses:** [Sankey](Sankey.md) (18), [PolicyPreview](PolicyPreview.md) (5), [Formats](Formats.md) (4), [EducationType](EducationType.md) (3), [TaxPolicy](TaxPolicy.md) (2), [Game](Game.md) (1), [EconomyManager](EconomyManager.md) (1), [Healthcare](Healthcare.md) (1), [Education](Education.md) (1), [FamilyModel](FamilyModel.md) (1)
 
 **Used by (3):** [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyScreen](PolicyScreen.md), [PromisesFlowCheck](PromisesFlowCheck.md)
 
@@ -67,7 +67,7 @@
 | 103 | 10 | `private PromisesFlow(List<Source> sources, List<Promise> promises, List<Band> bands, List<Zero> zeros, double pastCost, double ...` |  |
 | 133 | 93 | `public static PromisesFlow of(Game g)` | Last month's books of the six promises. |
 | 228 | 35 | `private static List<Zero> zeros(List<Source> from, List<Promise> six, TaxPolicy policy, int protectedSectors, String rates, dou...` | The sources and promises at $0, each named with why and the page that sets it. |
-| 265 | 7 | `private static Sankey build(List<Source> sources, List<Promise> promises, List<Band> bands)` | The Sankey: a node for each source and promise above $0, a band for each band above $0, in the largest-first order. |
+| 265 | 7 | `private static Sankey build(List<Source> sources, List<Promise> promises, List<Band> bands, double moneyUnit)` | The Sankey: a node for each source and promise above $0, a band for each band above $0, in the largest-first order. |
 | 274 | 5 | `private static double from(List<Band> bands, String source)` | What the bands out of this source come to. |
 | 281 | 3 | `private static double nz(double v)` | A figure the books may leave as nothing or as not a number: nothing then, never a negative. |
 

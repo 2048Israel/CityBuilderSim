@@ -78,9 +78,6 @@ public class LabourMarket {
         if (decisions != null) decisions.record(kind, label);
     }
 
-    /** A price as this city's decisions write it (a wage is one); as the page does where there is no log. */
-    private String price(double thousands) { return decisions == null ? Formats.INSTANCE.amount(thousands) : decisions.price(thousands); }
-
     /* ===================================================================
        THE DIAL
        =================================================================== */
@@ -479,14 +476,46 @@ public class LabourMarket {
     public void updateCostOfLiving(double priceIndex) {
         if (priceIndex <= 0) return;
         double cash = cashMinimumWage();
-        livingTarget = 1 + (priceIndex - 1) * COST_OF_LIVING_PASS_THROUGH;
-        costOfLiving += (livingTarget - costOfLiving) * DRIFT_PER_MONTH;
+        livingTarget = livingTargetAt(priceIndex);
+        costOfLiving = costOfLivingNext(priceIndex);
         holdTheCashFloor(cash);
     }
 
     /** A floor tied to nothing (WG1) is a cash figure: after the cost of living moves, the real floor is whatever keeps `cash` its cash. */
     private void holdTheCashFloor(double cash) {
-        if (floorTie == FloorTie.NOTHING) minimumWage = clamp(floorForCash(cash), minSettable, maxSettable);
+        minimumWage = floorIndexedAt(minimumWage, cash, costOfLiving);
+    }
+
+    /* ----- the cost of living as functions (WGB1, REV-WGB1) -----
+     * updateCostOfLiving() through functions of its figures, so the Policy tab's floor preview reads next month's cost of living, the floor's cash
+     * under a tie to prices and every wage's base by the same rules (Game.costOfLivingNext()). REV-WGB1: the preview read today's cost of living, so
+     * a $21 floor the month indexes to $21.02 left out everyone paid $21.01.
+     */
+
+    /** Where the cost of living heads at a price index (updateCostOfLiving()): COST_OF_LIVING_PASS_THROUGH of the index's move. Pure. */
+    public double livingTargetAt(double priceIndex) {
+        return 1 + (priceIndex - 1) * COST_OF_LIVING_PASS_THROUGH;
+    }
+
+    /** The cost of living after the month's step before the basket is based (the one-argument updateCostOfLiving()): today's if the index is not above nothing. Pure. */
+    public double costOfLivingNext(double priceIndex) {
+        if (priceIndex <= 0) return costOfLiving;
+        return costOfLiving + (livingTargetAt(priceIndex) - costOfLiving) * DRIFT_PER_MONTH;
+    }
+
+    /** ...and once it is based (the two-argument updateCostOfLiving()): half from what people expect, half the chase. Pure. */
+    public double costOfLivingNext(double priceIndex, double expectedMonthly) {
+        if (priceIndex <= 0 || !(costOfLiving > 0)) return costOfLiving;
+        return costOfLiving * (Math.pow(1 + expectedMonthly, EXPECTED_SHARE)
+                * Math.pow(livingTargetAt(priceIndex) / costOfLiving, (1 - EXPECTED_SHARE) * DRIFT_PER_MONTH));
+    }
+
+    /**
+     * The real floor once the cost of living has moved to `livingCost` (holdTheCashFloor()): under a tie to nothing, the founding figure that keeps
+     * `cash`, the floor's cash before the move, held to the settable bounds; `floor` under the other ties. Pure.
+     */
+    public double floorIndexedAt(double floor, double cash, double livingCost) {
+        return floorTie == FloorTie.NOTHING ? clamp(floorForCash(cash, livingCost), minSettable, maxSettable) : floor;
     }
 
     /* ----------------- HALF WHAT PEOPLE EXPECT, HALF THE CHASE (0.7.42) -----------------
@@ -527,9 +556,8 @@ public class LabourMarket {
     public void updateCostOfLiving(double priceIndex, double expectedMonthly) {
         if (priceIndex <= 0 || !(costOfLiving > 0)) return;
         double cash = cashMinimumWage();
-        livingTarget = 1 + (priceIndex - 1) * COST_OF_LIVING_PASS_THROUGH;
-        costOfLiving *= Math.pow(1 + expectedMonthly, EXPECTED_SHARE)
-                * Math.pow(livingTarget / costOfLiving, (1 - EXPECTED_SHARE) * DRIFT_PER_MONTH);
+        livingTarget = livingTargetAt(priceIndex);
+        costOfLiving = costOfLivingNext(priceIndex, expectedMonthly);
         holdTheCashFloor(cash);
     }
 
@@ -573,7 +601,12 @@ public class LabourMarket {
          * (WG1, 2026-11-10: the figure multiplied here is the going rate, not
          * the floor; the floor's own indexation is cashMinimumWage(), once.)
          */
-        return goingRate * ratio(job) * costOfLiving;
+        return baseWage(job, costOfLiving);
+    }
+
+    /** ...at a cost of living of `livingCost` (WGB1, REV-WGB1: the floor's preview reads next month's base): the going rate times the job's ratio times it. Pure. */
+    public double baseWage(JobType job, double livingCost) {
+        return goingRate * ratio(job) * livingCost;
     }
 
     /* ===================================================================
@@ -638,11 +671,9 @@ public class LabourMarket {
 
         for (JobType job : JobType.values()) {
             int i = job.ordinal();
-            double combined = Math.min(MAX_MULTIPLE,
-                    multiple[WageBand.of(job).ordinal()] * licenceMultiple[i]);
-            double target = baseWage(job) * combined;
-
-            wage[i] += (target - wage[i]) * ADJUST_RATE;
+            // The target and the step are marketTarget() and wageStep(), the functions the Policy tab's floor preview reads (WGB1): bandMultiple is
+            // this month's multiples from the copy above, so the target is the one this line computed before them.
+            double target = marketTarget(job);
 
             // Nobody is paid under the minimum, whatever the band's own floor
             // works out to. The unskilled band's own floor is .70 of the going
@@ -656,8 +687,33 @@ public class LabourMarket {
              * minimum that inflation quietly removes. See cashMinimumWage().
              */
             // ...where the floor binds: in every city since OP1 (from R0 to OP1, from the date the law existed); a fixture's market may have none.
-            if (floorBinding) wage[i] = Math.max(wage[i], cashMinimumWage());
+            // The walk a twelfth of the way to the target and this max() are wageStep(), one function.
+            wage[i] = wageStep(wage[i], target, cashMinimumWage());
         }
+    }
+
+    /**
+     * A job's own target at this month's band and licence multiples, under no floor (WGB1): its base times the two multiples, held to MAX_MULTIPLE. What
+     * advanceMonth() walks each wage toward, read after it has set the multiples; targetWageAt() is this with the floor's max(). Pure.
+     */
+    public double marketTarget(JobType job) {
+        return marketTarget(job, costOfLiving);
+    }
+
+    /** ...with the bases at a cost of living of `livingCost` (REV-WGB1: next month's, which the month moves before the wages walk). Pure. */
+    public double marketTarget(JobType job, double livingCost) {
+        double combined = Math.min(MAX_MULTIPLE,
+                bandMultiple[WageBand.of(job).ordinal()] * licenceMultiple[job.ordinal()]);
+        return baseWage(job, livingCost) * combined;
+    }
+
+    /**
+     * A wage one month on (WGB1): `wage` walked ADJUST_RATE of the way to `target`, then held at `cashFloor`, a floor in today's money, where the floor
+     * binds. advanceMonth()'s step for every job, and the Policy tab's floor preview reads it at a staged floor (PolicyPreview.floorHoldAt()). Pure.
+     */
+    public double wageStep(double wage, double target, double cashFloor) {
+        double walked = wage + (target - wage) * ADJUST_RATE;
+        return floorBinding ? Math.max(walked, cashFloor) : walked;
     }
 
     /**
@@ -860,12 +916,11 @@ public class LabourMarket {
      */
     public void setMinimumWage(double value) {
         double was = minimumWage;
-        minimumWage = clamp(value, minSettable, maxSettable);
-        if (floorTie == FloorTie.AVERAGE_WAGE && Double.isFinite(lastAverageWage) && lastAverageWage > 0) {
-            tieShare = clamp(cashAt(minimumWage) / lastAverageWage, MIN_TIE_SHARE, MAX_TIE_SHARE);
-        }
-        if (DecisionLog.moved(was, minimumWage)) {
-            decided(DecisionLog.PROMISE, "Wage floor to " + price(minimumWage) + " a month");
+        tieShare = tieShareSetAt(value);
+        minimumWage = floorSetAt(value);
+        double unit = highestSettable() / maxSettable;
+        if (decisions != null && DecisionLog.movedMoney(was, minimumWage, unit)) {
+            decisions.recordWords(DecisionLog.PROMISE, w -> "Wage floor to " + w.price(cashMinimumWage()) + " a month");
         }
     }
 
@@ -877,12 +932,22 @@ public class LabourMarket {
 
     /** What a real floor of `floor`, in founding money, comes to in today's money: cashMinimumWage()'s rule at another setting. Pure. */
     public double cashAt(double floor) {
-        return floor * costOfLiving * (1 + minimumWageAdjustment);
+        return cashAt(floor, costOfLiving);
+    }
+
+    /** ...at a cost of living of `livingCost` (REV-WGB1: next month's). Pure. */
+    public double cashAt(double floor, double livingCost) {
+        return floor * livingCost * (1 + minimumWageAdjustment);
     }
 
     /** ...and back: the founding figure whose cash floor is `cash` today - what the Policy tab's dial, read in today's money, sets. */
     public double floorForCash(double cash) {
-        double per = costOfLiving * (1 + minimumWageAdjustment);
+        return floorForCash(cash, costOfLiving);
+    }
+
+    /** ...at a cost of living of `livingCost` (REV-WGB1: next month's). Pure. */
+    public double floorForCash(double cash, double livingCost) {
+        double per = livingCost * (1 + minimumWageAdjustment);
         return per > 0 ? cash / per : cash;
     }
 
@@ -985,9 +1050,46 @@ public class LabourMarket {
      */
     public void followAverageWage(double averageWage) {
         lastAverageWage = averageWage;
-        if (floorTie == FloorTie.AVERAGE_WAGE && Double.isFinite(averageWage) && averageWage > 0) {
-            minimumWage = clamp(floorForCash(tieShare * averageWage), minSettable, maxSettable);
+        minimumWage = floorStruck(minimumWage, tieShare, averageWage);
+    }
+
+    /* ----- the dial and the tie as functions (WGB1) -----
+     * setMinimumWage() and followAverageWage() through functions of their figures, so the Policy tab's floor preview reads next month's floor by the
+     * same rules in the month's order: the dial set today (floorSetAt(), tieShareSetAt()), then the tie struck as the month turns (floorStruck()),
+     * before advanceMonth() walks the wages (wageStep()). REV-WGB1: the preview read today's floor, and a floor staged at the average wage under the
+     * tie promised the average wage when the share holds at MAX_TIE_SHARE and the month strikes the floor at 70% of it.
+     */
+
+    /** The real floor the dial stores when set to `floor`, in founding money: held to the settable bounds (setMinimumWage()). Pure. */
+    public double floorSetAt(double floor) {
+        return clamp(floor, minSettable, maxSettable);
+    }
+
+    /**
+     * The tie's share once the dial is set to `floor` (setMinimumWage()): under AVERAGE_WAGE, with an average read, the floor in today's money over the
+     * average the tie last read, held to MIN_TIE_SHARE..MAX_TIE_SHARE; the share kept otherwise. Pure.
+     */
+    public double tieShareSetAt(double floor) {
+        if (floorTie == FloorTie.AVERAGE_WAGE && Double.isFinite(lastAverageWage) && lastAverageWage > 0) {
+            return clamp(cashAt(floorSetAt(floor)) / lastAverageWage, MIN_TIE_SHARE, MAX_TIE_SHARE);
         }
+        return tieShare;
+    }
+
+    /**
+     * The real floor the tie strikes as the month turns (followAverageWage()): under AVERAGE_WAGE, with a finite average over nothing, `share` of
+     * `averageWage` in founding money, held to the settable bounds; `floor` otherwise. Pure.
+     */
+    public double floorStruck(double floor, double share, double averageWage) {
+        return floorStruck(floor, share, averageWage, costOfLiving);
+    }
+
+    /** ...at a cost of living of `livingCost` (REV-WGB1: the month strikes the tie after it moves the cost of living). Pure. */
+    public double floorStruck(double floor, double share, double averageWage, double livingCost) {
+        if (floorTie == FloorTie.AVERAGE_WAGE && Double.isFinite(averageWage) && averageWage > 0) {
+            return clamp(floorForCash(share * averageWage, livingCost), minSettable, maxSettable);
+        }
+        return floor;
     }
 
     /* ===================================================================

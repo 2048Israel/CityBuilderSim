@@ -41,11 +41,8 @@ final class FinancesPanel {
         VBox column = Kept.scope("page", () -> {
             VBox c = PanelPieces.column();
             drawn.accept(c);
-            // The bands stand first and are asked last, as the wide sheet's are: a page's quote reprices the market, and "pinned" is read off that price.
-            // FPA1: the head's figures are asked before them too, as the wide sheet asks its own: the empty book's page asks no quote, its head's
-            // does, and bands asked before it read the month's last price, one draw late ("pinned", "overdrawn").
-            figures.add(fin.figures(all));
             c.getChildren().addAll(0, fin.alertBands());
+            figures.add(fin.figures(all));
             c.getChildren().add(Kept.scope("foot", this::foot));
             return c;
         });

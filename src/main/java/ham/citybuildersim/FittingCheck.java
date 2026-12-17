@@ -664,9 +664,13 @@ public class FittingCheck {
         check("the plan builds nothing: the month's decision is to fit the drive to a Bakery, one, and it builds (it spends)",
                 fitting != idle && fitting.piece == drive && fitting.template == t && fitting.build && fitting.quantity == 1 && fitting.sector.equals(key)
                         && !fitting.landBlocked && fitting.heldForStaff == null, String.valueOf(fitting.piece));
+        double gain = rich.gain();
+        String gainWords = Math.abs(gain) * 1000 < Formats.CENTS_UNTIL
+                ? Formats.INSTANCE.amount(gain) : Formats.INSTANCE.sum(gain);
         check("...its reason in the planner's words: the piece, the building, what it earns a month on what it costs at the city's prices, and the rate a month",
                 fitting.reason.startsWith("the electric motor drive on a Bakery earns")
-                        && fitting.reason.contains(String.format("$%,.1fk a month on $%,.1fk at the city's prices", rich.gain(), rich.cost()))
+                        && fitting.reason.contains(String.format("%s a month on %s at the city's prices",
+                                gainWords, Formats.INSTANCE.amount(rich.cost())))
                         && fitting.reason.contains(String.format("%.2f%% a month", rich.earningsOnCost() * 100)), fitting.reason);
 
         // Ranked with the building, both ways, from the getters the choice reads.

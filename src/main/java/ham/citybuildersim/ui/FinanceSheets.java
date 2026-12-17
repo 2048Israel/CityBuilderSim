@@ -37,7 +37,7 @@ final class FinanceSheets {
 
     /** A gain's colour, a loss's, and nothing's. */
     static String gainTone(double v) {
-        return Math.abs(v) < Money.NOTHING ? Palette.TEXT_LABEL : v > 0 ? Palette.GOOD : Palette.BAD;
+        return Money.nothing(v) ? Palette.TEXT_LABEL : v > 0 ? Palette.GOOD : Palette.BAD;
     }
 
     /** A share of what a line is carried at, signed, for the quiet word under a gain; ten times it and over, how many times it is worth. */
@@ -152,7 +152,7 @@ final class FinanceSheets {
     /** THE NEXT SIX MONTHS ON THE BOOKS: a row a month, what each opens and closes at and what moves it between; the months' own sums under them. */
     static Sheet months(List<Debt.BooksMonth> ahead, int month, Formats.Unit unit) {
         boolean repaid = false;
-        for (Debt.BooksMonth b : ahead) repaid |= b.repaid() >= Money.NOTHING;
+        for (Debt.BooksMonth b : ahead) repaid |= b.repaid() > 0;
         List<Column> cols = new ArrayList<>(List.of(Column.of("opening", "Opening", "", 78), Column.of("interest", "Interest", "", 74), Column.of("coupon", "Coupon", "", 74),
                 Column.of("amortised", "Amortised", "", 80)));
         if (repaid) cols.add(Column.of("repaid", "Repaid", "", 74));
@@ -249,7 +249,7 @@ final class FinanceSheets {
     }
 
     private static Cell held(double v, Formats.Unit unit) {
-        return Money.something(v) ? Cell.of(Formats.cell(v, unit), v) : Cell.of("—", v).in(Palette.TEXT_MUTED);
+        return Double.isFinite(v) && v != 0 ? Cell.of(Formats.cell(v, unit), v) : Cell.of("—", v).in(Palette.TEXT_MUTED);
     }
 
     /** The bonds to pick a book from, the largest first and the one on show marked: some of them when asked. */
@@ -301,6 +301,7 @@ final class FinanceSheets {
             unrealized += gained(p);
             income += earned(p);
         }
+        double foldUnder = g.getDenomination().money(FundView.FOLD_UNDER);
         for (String group : new String[] {FundScreen.SHARES, FundScreen.RESCUE, FundScreen.BONDS, FundScreen.LOANS}) {
             List<FundScreen.Holding> held = new ArrayList<>();
             for (FundScreen.Holding h : FundScreen.holdings(g)) if (h.group().equals(group)) held.add(h);
@@ -309,7 +310,7 @@ final class FinanceSheets {
             rows.add(Row.section(group));
             java.util.Map<String, List<FundScreen.Holding>> folds = new java.util.LinkedHashMap<>();
             for (FundScreen.Holding h : held) {
-                boolean small = !FundScreen.BONDS.equals(group) && h.worth() < FundView.FOLD_UNDER;
+                boolean small = !FundScreen.BONDS.equals(group) && h.worth() < foldUnder;
                 String key = FundScreen.BONDS.equals(group) ? "fund:issuer:" + h.issuer() : small ? "fund:small:" + group : null;
                 if (key == null || !all) rows.add(holding(h, lots.get(h.key()), unit, landed, security));
                 else folds.computeIfAbsent(key, k -> new ArrayList<>()).add(h);
@@ -327,7 +328,8 @@ final class FinanceSheets {
                 }
                 int n = f.getValue().size();
                 boolean bonds = FundScreen.BONDS.equals(group);
-                String name = bonds ? f.getValue().get(0).issuer() : n + " more under " + Money.money(FundView.FOLD_UNDER);
+                String name = bonds ? f.getValue().get(0).issuer()
+                        : n + " more under " + Formats.INSTANCE.amount(foldUnder, g.getCurrency());
                 List<Cell> cells = List.of(Cell.words(""), Cell.words(""), Cell.of(Formats.cell(worth, unit), worth), shareOf(share), Cell.words(""),
                         Cell.of(Formats.cell(paid, unit), paid), gain(gained, unit).over(paid > 0 ? ofCarried(gained / paid) : "", null), Cell.of(Formats.cell(earned, unit), earned));
                 rows.add(Row.of(f.getKey(), (shown ? "▾ " : "▸ ") + name, bonds ? n + (n == 1 ? " bond" : " bonds") : null, cells, () -> fold.accept(f.getKey())));

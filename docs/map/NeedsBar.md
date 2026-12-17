@@ -1,6 +1,6 @@
 # NeedsBar.java - 307 lines · 14 methods · 7 constants · interface
 
-`ham/citybuildersim/ui/NeedsBar.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/NeedsBar.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The needs sidebar (UX4, 2026-11-30): the city's eleven needs as small circles and words at the window's right edge,
 > {@link #WIDTH} px wide over the map - People, Services and the ground, each need a ring that is how far it is met, its
@@ -12,7 +12,7 @@
 > rings, the Services rings). Nothing is worked out here: the circles are CityNeeds.rings(), the verdict every other ring
 > reads, and this draws them.
 
-**Uses:** [CityNeeds](CityNeeds.md) (26), [BuildAdvice](BuildAdvice.md) (20), [Kept](Kept.md) (17), [Icons](Icons.md) (11), [Palette](Palette.md) (9), [Pieces](Pieces.md) (3), [UserInterface](UserInterface.md) (2), [SummaryScreen](SummaryScreen.md) (2), [Frame](Frame.md) (2), [MapView](MapView.md) (1), [BuildScreen](BuildScreen.md) (1)
+**Uses:** [CityNeeds](CityNeeds.md) (26), [BuildAdvice](BuildAdvice.md) (20), [Kept](Kept.md) (17), [Icons](Icons.md) (11), [Palette](Palette.md) (9), [Pieces](Pieces.md) (3), [UserInterface](UserInterface.md) (2), [SummaryScreen](SummaryScreen.md) (2), [Frame](Frame.md) (2), [MapView](MapView.md) (1), [BuildScreen](BuildScreen.md) (1), [PolicyScreen](PolicyScreen.md) (1)
 
 **Used by (7):** [AlertRow](AlertRow.md), [BorrowTicket](BorrowTicket.md), [Frame](Frame.md), [GoalCard](GoalCard.md), [NeedsBench](NeedsBench.md), [PageDock](PageDock.md), [PanelBench](PanelBench.md)
 

@@ -1,6 +1,6 @@
 # BuildingDataCheck.java - 1,564 lines · 18 methods · 7 constants · harnesses
 
-`ham/citybuildersim/BuildingDataCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BuildingDataCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The migration's safety net: buildings.json must produce exactly the templates
 > the hardcoded definitions did.

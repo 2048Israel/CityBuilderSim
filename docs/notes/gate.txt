@@ -1,10 +1,10 @@
-# gate of Merge batch/TOUR2: the tutorial in eight cards (Jerus, 2026-12-13, desk chat, shown the picture, "Yes do it": "tutorial refernces policy twice ... when mentioning auto construction say that recommend turning it on ... the tutorial is worded in a way that makes the player not want to read it, fix it, perhaps adding icons reducing repitition so much or being more creative"): 8 cards for the 18 stops, the 13 rail stops as one, automatic building's card carrying the real switch marked RECOMMENDED (off by default still); display only, 0.9.338
-# date: 2026-12-15
+# gate of Merge batch/SVS1: save safety before the launch (Jerus, 2026-12-12 18:2x, desk chat: "And yes move them from parked to list"): DS-SAVE findings 2, 3, 5, 6, 7 and 8 (two writers on one slot, a city of two dates after a crash, a failed retry eating the good backup, quit dropping the latest play, one autosave for every city, a broken month becoming the autosave); right after SAVE1, on the same files, 0.9.352
+# date: 2026-12-17
 # earth-2.bin: named
-# selection: the whole suite - the simulation: FirstGoal.java, FirstHour.java
-# nightly: 2026-12-14 03:38 0.9.334 62ae0bda8 4,000 months: OK in 539 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 1 standing miss(es), 1 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-14-62ae0bda8-OJ3xukc7
-# suite: 310 harnesses run in 2061s: 298 passed, 12 failed
-# cost: on box: month 13.52 yardsticks (main 13.14, +2.9%), +2.2% at matched load (main scaled to 13.23, the yardstick 6.37 ms against 6.24), 86.1 ms (main 82.0, +5.0%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 28.1 s a harness (main 27.9, +0.9%), 8694 s summed, 2061 s wall
+# selection: the whole suite - the simulation: Game.java, GameFiles.java, HistoryInstallFailure.java, +4 more
+# nightly: 2026-12-16 03:09 0.9.344 60c11b625 4,000 months: OK in 926 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 0 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-16-60c11b625-orgkRbBR
+# suite: 314 harnesses run in 2329s: 303 passed, 11 failed
+# cost: on box: month 14.37 yardsticks (main 14.13, +1.7%), +1.8% at matched load (main scaled to 14.12, the yardstick 6.18 ms against 6.20), 88.8 ms (main 87.6, +1.4%), at 3583081 people, 25 sectors, 368 home-market rows; 312 harnesses, 31.6 s a harness (main 31.4, +0.6%), 9851 s summed, 2329 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -30,9 +30,6 @@ DenominationCheck | a decade on, the currency is the same                       
 DenominationCheck | a decade on, the treasury is the same                          FAIL  259.1674482678 != 259.1653964855  (7.92e-06 apart)
 DenominationCheck | a decade on, the bank is the same                              FAIL  164.9674158598 != 165.0051279730  (0.000229 apart)
 DenominationCheck | 7 FAILED
-KeptCheck | exit 1
-KeptCheck | Services in the panel, Health, General care: ...each part on the page both months is the same node after every month (25 of 26; made new [Row: (after the top)]) FAIL
-KeptCheck | 1 FAILED
 SectorStatementCheck | exit 1
 SectorStatementCheck | Retail's resale to the households, booked with no fill in the record, was counted off the market in 0 sector-months (SalesFoot.Side.offTheMarket) FAIL
 SectorStatementCheck | 1 FAILED
@@ -47,7 +44,7 @@ GroundSkipCheck | the landlords are never held for land across the watched skip,
 GroundSkipCheck | 1 FAILED
 HomePowerCheck | exit 1
 HomePowerCheck | FAIL premise (i): played to the month it opens, a House more stands, and its tenants are billed under a tenth of its nameplate - month 362 of 362, Houses 704 to 704, billed 0.0508911747 of 1.00000000 kW
-HomePowerCheck | HomePowerCheck: 1 FAILED of 159
+HomePowerCheck | HomePowerCheck: 1 FAILED of 162
 CopperRefiningCheck | exit 1
 CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
 CopperRefiningCheck | 1 FAILED

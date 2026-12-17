@@ -1,6 +1,6 @@
 # BookDesk.java - 194 lines · 21 methods · 0 constants · model
 
-`ham/citybuildersim/BookDesk.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BookDesk.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The debt book as a desk: every figure the book page and a line's page draw (CD6,
 > spec-city-debt.md section 7, boards 1 and 2), a pure model of what the screen shows,
@@ -19,7 +19,7 @@
 
 **Uses:** [DebtManager](DebtManager.md) (10), [Debt](Debt.md) (3), [InflationLinkedBond](InflationLinkedBond.md) (2), [LongTermBond](LongTermBond.md) (1), [MediumTermBond](MediumTermBond.md) (1), [FloatingRateNote](FloatingRateNote.md) (1), [Buyback](Buyback.md) (1)
 
-**Used by (11):** [BottomConsole](BottomConsole.md), [CityBalance](CityBalance.md), [ConsoleBench](ConsoleBench.md), [DebtExchangeCheck](DebtExchangeCheck.md), [DeskCheck](DeskCheck.md), [FinanceFigures](FinanceFigures.md), [FinanceSheets](FinanceSheets.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [Game](Game.md), [ReadPathCheck](ReadPathCheck.md)
+**Used by (14):** [BorrowCheck](BorrowCheck.md), [BorrowScreenCheck](BorrowScreenCheck.md), [BottomConsole](BottomConsole.md), [CityBalance](CityBalance.md), [ConsoleBench](ConsoleBench.md), [DebtExchangeCheck](DebtExchangeCheck.md), [DeskCheck](DeskCheck.md), [FinanceFigures](FinanceFigures.md), [FinanceSheets](FinanceSheets.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [Game](Game.md), [MoneyReformCheck](MoneyReformCheck.md), [ReadPathCheck](ReadPathCheck.md)
 
 ## Fields (state)
 

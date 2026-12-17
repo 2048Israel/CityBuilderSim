@@ -1,12 +1,12 @@
 # FleetOrderSweepCheck.java - 894 lines · 40 methods · 8 constants · harnesses
 
-`ham/citybuildersim/FleetOrderSweepCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FleetOrderSweepCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > Whole-order card versus completed mixed fleet, through the labour market and employer wage books.
 
 **Uses:** [Game](Game.md) (51), [Good](Good.md) (30), [Sector](Sector.md) (14), [BuildingsTemplate](BuildingsTemplate.md) (13), [Investor](Investor.md) (9), [World](World.md) (9), [JobType](JobType.md) (8), [HistoricalRecipeCheck](HistoricalRecipeCheck.md) (8), [Fitout](Fitout.md) (6), [Equipment](Equipment.md) (6), [StackCrew](StackCrew.md) (6), [BuildingType](BuildingType.md) (6), [Markets](Markets.md) (5), [BusinessInvestment](BusinessInvestment.md) (4), [BuildingManager](BuildingManager.md) (4), [FitoutCheck](FitoutCheck.md) (4), [Auction](Auction.md) (4), [GapFunding](GapFunding.md) (4), [BuildCard](BuildCard.md) (3), [WageBand](WageBand.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [Sectors](Sectors.md) (3), [PopulationManager](PopulationManager.md) (2), [FleetEconomics](FleetEconomics.md) (2), [GoodsMarket](GoodsMarket.md) (2), [Deposit](Deposit.md) (2), [Trade](Trade.md) (2), [FittingCheck](FittingCheck.md) (1), [OrderSettlementCases](OrderSettlementCases.md) (1), [HistoricalLicenceCheck](HistoricalLicenceCheck.md) (1)... and 13 more
 
-**Used by (1):** [OrderSettlementCases](OrderSettlementCases.md)
+**Used by (2):** [OrderSettlementCases](OrderSettlementCases.md), [Village1900Check](Village1900Check.md)
 
 ## Constants
 

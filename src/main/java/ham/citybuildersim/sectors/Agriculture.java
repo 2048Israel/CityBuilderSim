@@ -7,6 +7,7 @@ import ham.citybuildersim.EconomyManager;
 import ham.citybuildersim.Equipment;
 import ham.citybuildersim.Formats;
 import ham.citybuildersim.Game;
+import ham.citybuildersim.MoneyText;
 import ham.citybuildersim.Good;
 import ham.citybuildersim.JobType;
 import ham.citybuildersim.LandManager;
@@ -448,10 +449,10 @@ public final class Agriculture extends Sector {
 
         double ground = wanted.template.getLandSqFt()
                 * Math.max(0, game.getEconomyManager().getLandPricePerSqFt());
-        return BusinessInvestment.Decision.no(key(), String.format(
+        MoneyText.Writer w = new MoneyText.Writer();
+        return BusinessInvestment.Decision.no(key(), w.keep(String.format(
                 "the ground under a %s costs %s and a bad year would leave %s a month on it",
-                wanted.template.getName(), Formats.INSTANCE.cash(ground),
-                Formats.INSTANCE.cash(Math.max(0, atFloor))));
+                wanted.template.getName(), w.cash(ground), w.cash(Math.max(0, atFloor)))));
     }
 
     /**

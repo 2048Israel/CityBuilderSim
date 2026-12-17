@@ -1,6 +1,6 @@
-# LuxuryRetail.java - 594 lines · 24 methods · 6 constants · sectors
+# LuxuryRetail.java - 600 lines · 25 methods · 6 constants · sectors
 
-`ham/citybuildersim/sectors/LuxuryRetail.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/sectors/LuxuryRetail.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The luxury shops. THE FOURTEENTH SECTOR (2026-09-17, Jerus's call).
 > 
@@ -96,7 +96,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 73 | 522 | **type** `public class LuxuryRetail extends Sector` | The luxury shops. |
+| 73 | 528 | **type** `public class LuxuryRetail extends Sector` | The luxury shops. |
 
 ### THE MARGIN, AND WHY IT IS A MULTIPLE RATHER THAN AN AMOUNT (lines 75-118)
 
@@ -143,11 +143,12 @@
 | 536 | 1 | `public boolean hasPlantBlock()` |  |
 | 539 | 30 | `public List<Line> ownLines(Game game)` |  |
 
-### SAVE, RESET (0.7.43) (lines 569-594)
+### SAVE, RESET (0.7.43) (lines 569-600)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 575 | 4 | `protected void saveExtras(java.util.Map<String, Double> extras)` | The charged margin, which next month's strike moves from; not written while it is NaN (a fresh sector), since a save carries no NaN. |
 | 582 | 6 | `protected void restoreExtras(java.util.Map<String, Double> extras)` | A save from before 0.7.43 has none, and the first strike opens at its fixed point. |
 | 590 | 4 | `protected void resetExtras()` |  |
+| 596 | 4 | `protected void redenominateExtras(double scale)` |  |
 

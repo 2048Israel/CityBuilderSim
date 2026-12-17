@@ -101,7 +101,7 @@ final class TradeScreen {
     /** Another city opened (UserInterface.leaveTheLastCity()): nothing is asked at the exchange, no nation is open - a number names another there - no month drawn, the charts back on their range, and the river at fit (UX24). */
     void leaveCity() {
         tradeBuying = true;
-        tradeExchange = 0;
+        tradeExchange = MoneyDraft.NONE;
         tradeMoney = null;
         popGood = null;
         drawnMonth = Integer.MIN_VALUE;
@@ -145,7 +145,7 @@ final class TradeScreen {
      * and the kr" where the money is the Krona), the rest as they are. WHY (UX22's dry run, MoneyWordsCheck 2): VAULT is the page's
      * key as well, and as words it wrote "$" in every city.
      */
-    static String pageWords(String page) { return VAULT.equals(page) ? "The vault and the " + Money.ours() : page; }
+    static String pageWords(String page) { return VAULT.equals(page) ? Alerts.Page.vaultTab() : page; }
 
     /** ...and back: the page a strip's words name (the words themselves where none does). */
     static String pageOfWords(String words) {
@@ -203,7 +203,7 @@ final class TradeScreen {
 
     /** The exchange: buying foreign money rather than selling it, and how much is asked, in local money. */
     boolean tradeBuying = true;
-    double tradeExchange = 0;
+    MoneyDraft tradeExchange = MoneyDraft.NONE;
 
     /** ...and in which money (WN4): a code of the nine (the eight and "XAU"), or null for the reserve mix when buying and the largest holding when selling. Kept as tradeExchange is, so a redraw on the clock leaves it. */
     String tradeMoney = null;
@@ -265,13 +265,24 @@ final class TradeScreen {
     String unitD(double thousands) { return unitPrice(thousands); }
 
     /** An exchange rate with its unit, the header's way: "$0.7072 per US$" (the spec's B4). */
-    String perUsd(double rate) { return Money.write(fxRate(rate)) + " per " + Currency.FOREIGN_SYMBOL; }
+    String perUsd(double rate) { return MoneyText.localRate(rate) + " per " + Currency.FOREIGN_SYMBOL; }
+
+    /** The moneys' units (CUR1): the model keeps every foreign figure in its money's founding unit and a screen shows and reads them through this. */
+    private MoneyReform mr() { return ui.game.getMoneyReform(); }
+
+    /** A history series of founding units, in today's: every point times `factor` (the series itself is kept as it was; NaN stays NaN). */
+    private static double[] scaled(double[] series, double factor) {
+        if (factor == 1) return series;
+        double[] out = new double[series.length];
+        for (int i = 0; i < out.length; i++) out[i] = series[i] * factor;
+        return out;
+    }
 
     /** One of ours in theirs: "$1 = US$1.41", "$1 = US¢0.27" for a currency worth under a cent of theirs. */
     String oneOfOurs() {
-        double usd = ui.game.getForeignAccounts().toUsd(1);
-        if (usd >= .01) return Money.write("1") + " = " + Currency.FOREIGN_SYMBOL + String.format("%,.2f", usd);
-        return Money.write("1") + " = " + Currency.FOREIGN_CENT_SYMBOL + String.format("%.2f", usd * 100);
+        double usd = mr().shownUsd(ui.game.getForeignAccounts().toUsd(1));
+        if (usd >= .01) return tightMoney(1) + " = " + Currency.FOREIGN_SYMBOL + String.format("%,.2f", usd);
+        return tightMoney(1) + " = " + Currency.FOREIGN_CENT_SYMBOL + String.format("%.2f", usd * 100);
     }
 
     /** How far from parity, in words: "26.2% stronger than parity", "at parity", "held fixed" - and "1.2M times parity" for a rate at its guard (farFrom()). */
@@ -426,7 +437,7 @@ final class TradeScreen {
 
     /** The exchange card, buying or selling - an ask the other way cleared: the import cover alert's "Buy reserves". */
     void openExchange(boolean buying) {
-        if (buying != tradeBuying) { tradeExchange = 0; tradeMoney = null; }
+        if (buying != tradeBuying) { tradeExchange = MoneyDraft.NONE; tradeMoney = null; }
         tradeBuying = buying;
         open(VAULT, EXCHANGE_CARD);
     }
@@ -463,15 +474,7 @@ final class TradeScreen {
 
     /** Scroll the page to a node on it (InfrastructureScreen's). */
     void scrollTo(Node target) {
-        if (body == null || target == null || body.getContent() == null) return;
-        double contentH = body.getContent().getBoundsInLocal().getHeight();
-        double viewH = body.getViewportBounds().getHeight();
-        if (contentH <= viewH) return;
-        javafx.geometry.Bounds at = target.localToScene(target.getBoundsInLocal());
-        javafx.geometry.Bounds top = body.getContent().localToScene(body.getContent().getBoundsInLocal());
-        if (at == null || top == null) return;
-        double y = at.getMinY() - top.getMinY() - 12;
-        body.setVvalue(Math.max(0, Math.min(1, y / (contentH - viewH))));
+        Pieces.scrollTo(body, target, 12);
     }
 
     /** The tab's (i): the landing's lead (the spec's L2), and what the Overview shows. */
@@ -570,9 +573,9 @@ final class TradeScreen {
     /** THE $ (UX22; THE CURRENCY until then): the rate, and how far it is from parity in the parity rule's colour (D8). */
     private Cell dollarCell() {
         ForeignAccounts fx = ui.game.getForeignAccounts();
-        return new Cell(moneyHead(), perUsd(fx.getRate()), parityWords(fx),
+        return new Cell(moneyHead(), perUsd(mr().shownLocalPerUsd(fx.getRate())), parityWords(fx),
                 fx.isPinned() ? Palette.TEXT_HEAD : parityTone(ForeignAccounts.parityLevel(fx.deviationFromParity())),
-                "The " + Money.ours() + ": the rate, its chart and the forces on it").narrow(Money.write(fxRate(fx.getRate())), parityWords(fx));
+                "The " + Money.ours() + ": the rate, its chart and the forces on it").narrow(Money.write(fxRate(mr().shownLocalPerUsd(fx.getRate()))), parityWords(fx));
     }
 
     /**
@@ -585,9 +588,9 @@ final class TradeScreen {
         boolean buying = fx.monthlyImports() > 0;
         String held = d(fx.getReserves()) + (vault.applies() ? "" : " · all US dollars");
         List<Cell> out = new ArrayList<>();
-        out.add(new Cell("THE VAULT", usd(fx.getReservesUsd()), held + (buying ? " · " + coverMonths(fx.importCover()) + " of imports" : ""),
+        out.add(new Cell("THE VAULT", usd(mr().shownUsd(fx.getReservesUsd())), held + (buying ? " · " + coverMonths(fx.importCover()) + " of imports" : ""),
                 buying ? coverTone(ForeignAccounts.coverLevel(fx.importCover())) : Palette.TEXT_HEAD,
-                "The vault: whose it is and how long it would last").narrow(usd(fx.getReservesUsd()), buying ? coverMonths(fx.importCover()) + " of imports" : held));
+                "The vault: whose it is and how long it would last").narrow(usd(mr().shownUsd(fx.getReservesUsd())), buying ? coverMonths(fx.importCover()) + " of imports" : held));
         out.add(new Cell("IMPORTS", d(fx.monthlyImports()), "a month on average", Palette.TEXT_HEAD, "What the vault must pay for, a month of imports")
                 .narrow(d(fx.monthlyImports()), "a month"));
         out.add(dollarCell());
@@ -1066,7 +1069,7 @@ final class TradeScreen {
                 "each good, who sold, who bought", () -> open(GOODS))), 1, 0);
         grid.add(Kept.scope("partners", () -> doorTile(Icons.FLAG, PARTNERS, nations + (nations == 1 ? " nation" : " nations"), Palette.TEXT_HEAD,
                 "where the next kilo goes", () -> open(PARTNERS))), 2, 0);
-        grid.add(Kept.scope("vault", () -> doorTile(Icons.VAULT, "The vault", usd(fx.getReservesUsd()),
+        grid.add(Kept.scope("vault", () -> doorTile(Icons.VAULT, "The vault", usd(mr().shownUsd(fx.getReservesUsd())),
                 buying ? coverTone(ForeignAccounts.coverLevel(fx.importCover())) : Palette.TEXT_HEAD, "and the " + Money.ours() + ": " + parityWords(fx), () -> open(VAULT))), 3, 0);
         return grid;
     }
@@ -1317,11 +1320,11 @@ final class TradeScreen {
             double pays = market.exportPrice(), charges = market.importPrice();
             if (Double.isFinite(pays)) {
                 box.getChildren().add(cardLine("the world pays", unitD(pays) + a, null));
-                box.getChildren().add(cardLine("   at today's rate", marked(Currency.FOREIGN_SYMBOL, unitPrice(fx.toUsd(pays))), Palette.TEXT_LABEL));
+                box.getChildren().add(cardLine("   at today's rate", marked(Currency.FOREIGN_SYMBOL, unitPrice(mr().shownUsd(fx.toUsd(pays)))), Palette.TEXT_LABEL));
             }
             if (Double.isFinite(charges)) {
                 box.getChildren().add(cardLine("the world charges to bring one in", unitD(charges) + a, null));
-                box.getChildren().add(cardLine("   at today's rate", marked(Currency.FOREIGN_SYMBOL, unitPrice(fx.toUsd(charges))), Palette.TEXT_LABEL));
+                box.getChildren().add(cardLine("   at today's rate", marked(Currency.FOREIGN_SYMBOL, unitPrice(mr().shownUsd(fx.toUsd(charges)))), Palette.TEXT_LABEL));
             }
             if (!fx.isMonthCounted()) box.getChildren().add(muted(FREIGHT_AFTER_LOAD));
         }
@@ -1366,14 +1369,14 @@ final class TradeScreen {
         return switch (fx.getRegime()) {
             case LEAN -> null;
             case FLOAT -> "Floating freely";
-            case BAND -> "In a band of " + Money.write(fxRate(fx.bandStrongEdge())) + "-" + Money.write(fxRate(fx.bandWeakEdge()));
+            case BAND -> "In a band of " + Money.write(fxRate(mr().shownLocalPerUsd(fx.bandStrongEdge()))) + "-" + Money.write(fxRate(mr().shownLocalPerUsd(fx.bandWeakEdge())));
             // The peg kept in another money than the US$ (WN4b): the D$ per US$ it holds this month, and the peg itself in its own money.
-            case PEG -> "Held at a peg of " + Money.write(fxRate(fx.getPegRate()))
-                    + (fx.getPegAnchor() == 0 ? "" : " per " + Currency.FOREIGN_SYMBOL + " this month, " + Money.write(fxRate(fx.getPegPerAnchor()))
+            case PEG -> "Held at a peg of " + Money.write(fxRate(mr().shownLocalPerUsd(fx.getPegRate())))
+                    + (fx.getPegAnchor() == 0 ? "" : " per " + Currency.FOREIGN_SYMBOL + " this month, " + Money.write(fxRate(mr().shownLocalPer(fx.getPegAnchorCode(), fx.getPegPerAnchor())))
                             + " per " + PolicyScreen.anchorMark(fx.getPegAnchor()));
             // Gold (GD3) is a band at the gold points: the rate held between them, around the centre the mint price makes against gold's price.
-            case GOLD -> "On gold at " + Money.write(fxRate(fx.getMintPrice())) + " an ounce, held at the gold points of " + Money.write(fxRate(fx.goldStrongEdge()))
-                    + "-" + Money.write(fxRate(fx.goldWeakEdge()));
+            case GOLD -> "On gold at " + Money.write(fxRate(fx.getMintPrice())) + " an ounce, held at the gold points of " + Money.write(fxRate(mr().shownLocalPerUsd(fx.goldStrongEdge())))
+                    + "-" + Money.write(fxRate(mr().shownLocalPerUsd(fx.goldWeakEdge())));
         };
     }
 
@@ -1438,13 +1441,13 @@ final class TradeScreen {
      */
     TimeChart rateChart(HistorySave h, ChartModel window, boolean main, double width, double height) {
         List<TimeChart.Line> lines = new ArrayList<>(List.of(
-                new TimeChart.Line("fxRate", "the rate", Palette.MONEY, 0, h.aligned("fxRate"),
+                new TimeChart.Line("fxRate", "the rate", Palette.MONEY, 0, scaled(h.aligned("fxRate"), mr().usdUnit()),
                         v -> HistoryScreen.plotScale("rate", v), v -> perUsd(v), ""),
-                new TimeChart.Line("fxParity", "parity (rent held to a third)", Palette.MONEY_LIGHT, 0, h.aligned("fxParity"),
+                new TimeChart.Line("fxParity", "parity (rent held to a third)", Palette.MONEY_LIGHT, 0, scaled(h.aligned("fxParity"), mr().usdUnit()),
                         v -> HistoryScreen.plotScale("rate", v), v -> perUsd(v), "")));
         // The fair level, dashed, on the big chart only: the Overview's small one keeps the rate and parity (XR1).
         if (main) {
-            lines.add(new TimeChart.Line("fxFair", "the fair level", Palette.MONEY_LIGHT, 0, h.aligned("fxFair"),
+            lines.add(new TimeChart.Line("fxFair", "the fair level", Palette.MONEY_LIGHT, 0, scaled(h.aligned("fxFair"), mr().usdUnit()),
                     v -> HistoryScreen.plotScale("rate", v), v -> perUsd(v), "").asDashed());
         }
         // Kept (KP6), as City History's and the Bank's are: made once in its scope, told its data and its size at every draw. The big
@@ -1589,7 +1592,7 @@ final class TradeScreen {
 
     /** A plain step, or its name in the line of nothing when it is under NOTHING. */
     static void step(List<Step> steps, List<String> nothing, String name, double amount, String colour, String tip) {
-        if (!(Math.abs(amount) >= NOTHING)) { nothing.add(name); return; }
+        if (!(Math.abs(amount) >= Money.foldAt(NOTHING))) { nothing.add(name); return; }
         steps.add(Step.of(name, amount, colour).tip(tip));
     }
 
@@ -1667,7 +1670,7 @@ final class TradeScreen {
         }
         // Kept (KP6): the steps and the river are scopes of their own, so the toggle shifts no node of the page.
         if (showRiver) {
-            Sankey r = TradeRiver.of(fx, ui.game.getTradeByGood());
+            Sankey r = TradeRiver.of(fx, ui.game.getTradeByGood(), ui.game.getDenomination().getUnit());
             if (r.empty()) {
                 c.getChildren().add(Kept.scope("nothing crossed", () -> said("Nothing crossed the city's edge this month.", NOTHING_CROSSED)));
                 return c;
@@ -1693,7 +1696,7 @@ final class TradeScreen {
         if (fx.getSoldThisMonth() > 0) {
             hand.add(Kept.scope("sold", () -> chipInfo("the treasury sold " + d(fx.getSoldThisMonth()) + " of foreign money", Palette.MONEY, HAND_INFO)));
         }
-        if (Math.abs(fx.valuationChange()) > .005) {
+        if (Math.abs(fx.valuationChange()) > Money.foldAt(.005)) {
             hand.add(Kept.scope("written off", () -> chipInfo(valuationChip(fx.valuationChange(), d(Math.abs(fx.valuationChange()))), Palette.TEXT_LABEL, valuationInfo(fx.valuationChange(), d(Math.abs(fx.valuationChange()))))));
         }
         if (!hand.isEmpty()) c.getChildren().add(Kept.scope("hand", () -> chips(hand.toArray(new Node[0]))));
@@ -1717,7 +1720,7 @@ final class TradeScreen {
         String[] names = {"sold abroad", "bought abroad", incomeName(income)};
         String[] colours = {Palette.BUSINESS, Palette.BUSINESS_DARK, income >= 0 ? Palette.MONEY : Palette.MONEY_DARK};
         for (int i = 0; i < steps.length; i++) {
-            if (!(Math.abs(steps[i][2]) >= NOTHING)) continue;
+            if (!(Math.abs(steps[i][2]) >= Money.foldAt(NOTHING))) continue;
             String shown = signedD(steps[i][2]);
             widest = Math.max(widest, shown.length());
             rows.add(Pieces.ScaleRow.of(names[i], shown, List.of(Pieces.Run.of(zero + Math.min(steps[i][0], steps[i][1]), Math.abs(steps[i][1] - steps[i][0]), colours[i])
@@ -1877,28 +1880,28 @@ final class TradeScreen {
                 "Held here by the world " + d(here), under, null, scale, narrow ? 150 : 200, narrow ? 14 : 18)));
         if (narrow) {
             VBox lines = Kept.column(4);
-            keyIf(lines, firms.totalLocalValue(), Palette.BUSINESS, "the businesses' paper", d(firms.totalLocalValue()) + " · " + usd(firms.totalUsd()));
-            keyIf(lines, savers.totalAbroadValue(), Palette.PEOPLE, "the households' paper", d(savers.totalAbroadValue()) + " · " + usd(savers.totalAbroadUsd()));
-            keyIf(lines, fx.getReserves(), Palette.MONEY, "the vault", d(fx.getReserves()) + " · " + usd(fx.getReservesUsd()));
+            keyIf(lines, firms.totalLocalValue(), Palette.BUSINESS, "the businesses' paper", d(firms.totalLocalValue()) + " · " + usd(mr().shownUsd(firms.totalUsd())));
+            keyIf(lines, savers.totalAbroadValue(), Palette.PEOPLE, "the households' paper", d(savers.totalAbroadValue()) + " · " + usd(mr().shownUsd(savers.totalAbroadUsd())));
+            keyIf(lines, fx.getReserves(), Palette.MONEY, "the vault", d(fx.getReserves()) + " · " + usd(mr().shownUsd(fx.getReservesUsd())));
             keyIf(lines, shares, Palette.BUSINESS_LIGHT, "the city's shares", d(shares));
             keyIf(lines, bonds, Palette.BUSINESS_DARK, "the businesses' bonds", d(bonds));
             keyIf(lines, wholesale, Palette.RAMP_REST, "bank wholesale debt", d(wholesale));
             keyIf(lines, parked, sand, "money parked in the bank", d(parked));
-            keyIf(lines, owed, Palette.MONEY_DARK, "the city's dollar paper", d(owed) + " · " + usd(fx.getForeignDebtUsd()));
+            keyIf(lines, owed, Palette.MONEY_DARK, "the city's dollar paper", d(owed) + " · " + usd(mr().shownUsd(fx.getForeignDebtUsd())));
             c.getChildren().add(lines);
             return c;
         }
         GridPane key = equalColumns(2, TILE_GAP);
         VBox left = Kept.column(4,
-                keyLine(Palette.BUSINESS, "the businesses' paper", d(firms.totalLocalValue()) + " · " + usd(firms.totalUsd())),
-                keyLine(Palette.PEOPLE, "the households' paper", d(savers.totalAbroadValue()) + " · " + usd(savers.totalAbroadUsd())),
-                keyLine(Palette.MONEY, "the vault", d(fx.getReserves()) + " · " + usd(fx.getReservesUsd())));
+                keyLine(Palette.BUSINESS, "the businesses' paper", d(firms.totalLocalValue()) + " · " + usd(mr().shownUsd(firms.totalUsd()))),
+                keyLine(Palette.PEOPLE, "the households' paper", d(savers.totalAbroadValue()) + " · " + usd(mr().shownUsd(savers.totalAbroadUsd()))),
+                keyLine(Palette.MONEY, "the vault", d(fx.getReserves()) + " · " + usd(mr().shownUsd(fx.getReservesUsd()))));
         VBox right = Kept.column(4,
                 keyLine(Palette.BUSINESS_LIGHT, "the city's shares", d(shares)),
                 keyLine(Palette.BUSINESS_DARK, "the businesses' bonds", d(bonds)),
                 keyLine(Palette.RAMP_REST, "bank wholesale debt", d(wholesale)),
                 keyLine(sand, "money parked in the bank", d(parked)),
-                keyLine(Palette.MONEY_DARK, "the city's dollar paper", d(owed) + " · " + usd(fx.getForeignDebtUsd())));
+                keyLine(Palette.MONEY_DARK, "the city's dollar paper", d(owed) + " · " + usd(mr().shownUsd(fx.getForeignDebtUsd()))));
         key.add(left, 0, 0);
         key.add(right, 1, 0);
         c.getChildren().add(key);
@@ -1993,7 +1996,7 @@ final class TradeScreen {
 
         column.getChildren().add(statementHead("The two together"));
         column.getChildren().add(statementTotal("THE MONTH'S BALANCE", signedTight(fx.balance(), false), Palette.TEXT_HEAD));
-        if (Math.abs(fx.valuationChange()) > .005) {
+        if (Math.abs(fx.valuationChange()) > Money.foldAt(.005)) {
             column.getChildren().add(statementLine("Claims written off", signedTight(fx.valuationChange(), false),
                     Palette.TEXT_MUTED));
             column.getChildren().add(statementNote(valuationNote(fx.valuationChange())));
@@ -2005,9 +2008,9 @@ final class TradeScreen {
         if (sectorsAbroad.totalUsd() > 0 || savers.totalAbroadUsd() > 0 || sharesAbroad > 0) {
             column.getChildren().add(statementHead("What the city holds abroad, and what the world holds here"));
             column.getChildren().add(statementLine("The businesses' paper abroad",
-                    money(sectorsAbroad.totalLocalValue()) + " (US" + money(sectorsAbroad.totalUsd()) + ")", Palette.TEXT_HEAD));
+                    money(sectorsAbroad.totalLocalValue()) + " (" + usd(mr().shownUsd(sectorsAbroad.totalUsd())) + ")", Palette.TEXT_HEAD));
             column.getChildren().add(statementLine("The households' paper abroad",
-                    money(savers.totalAbroadValue()) + " (US" + money(savers.totalAbroadUsd()) + ")", Palette.TEXT_HEAD));
+                    money(savers.totalAbroadValue()) + " (" + usd(mr().shownUsd(savers.totalAbroadUsd())) + ")", Palette.TEXT_HEAD));
             column.getChildren().add(statementLine("The city's shares in foreign hands",
                     "−" + money(sharesAbroad), Palette.TEXT_HEAD));
             column.getChildren().add(statementNote(
@@ -2178,7 +2181,8 @@ final class TradeScreen {
         right.setAlignment(narrow ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
         VBox c = narrow ? card(cardHead(Icons.GLOBE, Palette.BUSINESS, "GOODS ACROSS THE EDGE, BY PARTNER", BY_PARTNER_INFO, null), right)
                 : card(cardHead(Icons.GLOBE, Palette.BUSINESS, "GOODS ACROSS THE EDGE, BY PARTNER", BY_PARTNER_INFO, right));
-        Sankey flow = sums == null ? null : month ? TradeFlow.byPartnerMonth(snap) : TradeFlow.byPartner(snap);
+        double moneyUnit = ui.game.getDenomination().getUnit();
+        Sankey flow = sums == null ? null : month ? TradeFlow.byPartnerMonth(snap, moneyUnit) : TradeFlow.byPartner(snap, moneyUnit);
         if (flow == null || flow.empty()) {
             String none = sums == null ? "The world market is not built yet, so there are no partners to name."
                     : month ? "Nothing crossed the city's edge to a nation in the month last counted." : "Nothing has crossed the city's edge to a nation yet this year.";
@@ -2255,7 +2259,7 @@ final class TradeScreen {
             changed = true;
             nodes.add(new Sankey.Node(n.key(), name, n.column(), n.tone(), n.icon(), n.door(), n.closing(), n.note() == null ? n.label() : n.label() + ": " + n.note()));
         }
-        return changed ? new Sankey(flow.unit(), nodes, flow.links(), flow.refused(), narrow ? flow.style().withHeads(PANEL_HEADS) : flow.style()) : flow;
+        return changed ? flow.withNodes(nodes).withStyle(narrow ? flow.style().withHeads(PANEL_HEADS) : flow.style()) : flow;
     }
 
     /** THE MONTH ACROSS THE EDGE beside the goods: UX24's river as the Overview draws it, at the width the page leaves it wide. */
@@ -2270,7 +2274,7 @@ final class TradeScreen {
                     + "has ended since the city was founded or loaded from a save before 0.7.46.", NOT_SAVED_INFO)));
             return c;
         }
-        Sankey r = TradeRiver.of(fx, ui.game.getTradeByGood());
+        Sankey r = TradeRiver.of(fx, ui.game.getTradeByGood(), ui.game.getDenomination().getUnit());
         if (r.empty()) {
             c.getChildren().add(Kept.scope("nothing crossed", () -> said("Nothing crossed the city's edge this month.", NOTHING_CROSSED)));
             return c;
@@ -2320,7 +2324,7 @@ final class TradeScreen {
         int n = Math.min(12, h.months());
         c.getChildren().addAll(chart, keyRow(swatch(Palette.BUSINESS, "sold abroad"), swatch(Palette.BUSINESS_DARK, "bought abroad")),
                 line((n == 12 ? "the last 12 months: " : "the last " + n + " months: ")
-                        + d(h.recentTotal("exportsAbroad", 12)) + " sold · " + d(h.recentTotal("importsAbroad", 12)) + " bought", null));
+                        + d(h.recentTotal("exportsAbroad", 12, ui.game.getMonth())) + " sold · " + d(h.recentTotal("importsAbroad", 12, ui.game.getMonth())) + " bought", null));
         return c;
     }
 
@@ -2430,8 +2434,8 @@ final class TradeScreen {
             boolean sold = crossed != null && crossed.sold() > 0, bought = crossed != null && crossed.bought() > 0;
             // Kept (KP6): a row a good, its cells in a scope keyed by the good and by which of its two US$ cells say anything - a cell
             // that had words and has none keeps the Text node's bounds of the words it had, so it is made afresh.
-            String usdPays = Double.isFinite(pays) ? marked(Currency.FOREIGN_SYMBOL, unitPrice(fx.toUsd(pays))) : "";
-            String usdCharges = Double.isFinite(charges) ? marked(Currency.FOREIGN_SYMBOL, unitPrice(fx.toUsd(charges))) : "";
+            String usdPays = Double.isFinite(pays) ? marked(Currency.FOREIGN_SYMBOL, unitPrice(mr().shownUsd(fx.toUsd(pays)))) : "";
+            String usdCharges = Double.isFinite(charges) ? marked(Currency.FOREIGN_SYMBOL, unitPrice(mr().shownUsd(fx.toUsd(charges)))) : "";
             int row = line;
             Kept.scope("price:" + g.name() + (usdPays.isEmpty() ? "/-" : "/p") + (usdCharges.isEmpty() ? "/-" : "/c"), () -> {
                 grid.add(gridCell(g.label() + " · a " + g.unit(),
@@ -2867,7 +2871,7 @@ final class TradeScreen {
             c.getChildren().add(Kept.scope("nothing bought", () -> line("Nothing is bought abroad yet, so there is nothing to cover.", null)));
         } else {
             double months = fx.importCover();
-            c.getChildren().add(Kept.scope("against", () -> muted(usd(fx.getReservesUsd()) + " against " + d(fx.monthlyImports()) + " a month of imports")));
+            c.getChildren().add(Kept.scope("against", () -> muted(usd(mr().shownUsd(fx.getReservesUsd())) + " against " + d(fx.monthlyImports()) + " a month of imports")));
             c.getChildren().add(Kept.scope("track", () -> bandTrack(Math.min(1, months / COVER_SCALE),
                     new double[] {ForeignAccounts.THIN_COVER / COVER_SCALE, ForeignAccounts.COMFORTABLE_COVER / COVER_SCALE, 1},
                     new String[] {Palette.BAD, Palette.WARN, Palette.GOOD},
@@ -2891,19 +2895,21 @@ final class TradeScreen {
 
     /** One of the exchange's steps: "to 3 months +$76.0B", a door that opens the exchange buying that sum. */
     private Node stepDoor(double months, double local) {
+        int drawn = ui.game.moneyEpoch();   // the sum is this draw's money (REV-CUR1 delta 4, 3)
         Label step = Kept.label(String.format("to %.0f months  %s", months, signedD(local)));
         step.setStyle(Palette.words(Palette.SIZE_LABEL + 1, Palette.TEXT) + " -fx-padding: 5 10 5 10; -fx-background-radius: 6; -fx-border-radius: 6;"
                 + " -fx-border-color: " + Palette.EDGE + "; -fx-background-color: " + Palette.CONTROL + "; -fx-cursor: hand;");
         step.setMinWidth(Region.USE_PREF_SIZE);
-        Kept.give(step.onMouseClickedProperty(), e -> askAt(local));
+        Kept.armed(step);
+        Kept.give(step.onMouseClickedProperty(), e -> Kept.letGo(step, () -> askAt(local, drawn)));   // the door opens; its sum as its press took it (Kept, THE PRESS)
         return step;
     }
 
-    /** A step's press: the exchange, buying, at that sum (the exchange holds it to the cash there is). */
-    private void askAt(double local) {
+    /** A step's press: the exchange, buying, at that sum (the exchange holds it to the cash there is). `epoch` is the draw that worked it out. */
+    private void askAt(double local, int epoch) {
         tradeBuying = true;
         tradeMoney = null;
-        tradeExchange = local;
+        tradeExchange = new MoneyDraft(local, Kept.pressedIn(epoch));
         open(VAULT, EXCHANGE_CARD);
     }
 
@@ -3077,7 +3083,7 @@ final class TradeScreen {
         if (parity < h.months()) {
             right.getChildren().add(Kept.scope("parity note", () -> noteLine(parity == 0
                             ? "Parity is recorded from 0.7.35 on: none yet in this city's history - today's is "
-                              + Money.write(fxRate(ui.game.getForeignAccounts().getParity())) + "."
+                              + Money.write(fxRate(mr().shownLocalPerUsd(ui.game.getForeignAccounts().getParity()))) + "."
                             : "Parity is recorded from 0.7.35 on: " + parity + " month" + (parity == 1 ? "" : "s") + " so far.",
                     "Parity is where a basket costs the same here and abroad. History kept the rate from the "
                             + "founding and parity only since 0.7.35, so an older city's parity line starts the "
@@ -3087,7 +3093,7 @@ final class TradeScreen {
         if (fair < h.months()) {
             right.getChildren().add(Kept.scope("fair note", () -> noteLine(fair == 0
                             ? "The fair level is recorded from 0.8.19 on: none yet in this city's history - today's is "
-                              + Money.write(fxRate(fx.getFairLevel())) + "."
+                              + Money.write(fxRate(mr().shownLocalPerUsd(fx.getFairLevel()))) + "."
                             : "The fair level is recorded from 0.8.19 on: " + fair + " month" + (fair == 1 ? "" : "s") + " so far.",
                     "The fair level is where the fundamentals alone put the currency: parity's trend, the real rate, the "
                             + "vault's cover and the balance, with nothing for the market's swing or any dealing. History "
@@ -3128,7 +3134,7 @@ final class TradeScreen {
      */
     VBox rateCard() {
         ForeignAccounts fx = ui.game.getForeignAccounts();
-        Label rate = figure(Money.write(fxRate(fx.getRate())), 28, Palette.TEXT_HEAD);
+        Label rate = figure(Money.write(fxRate(mr().shownLocalPerUsd(fx.getRate()))), 28, Palette.TEXT_HEAD);
         Label per = words("per " + Currency.FOREIGN_SYMBOL, 13, Palette.TEXT_LABEL);
         HBox big = Kept.row(6, rate, per);
         big.setAlignment(Pos.BASELINE_LEFT);
@@ -3143,7 +3149,7 @@ final class TradeScreen {
         double struck = ui.game.getEconomyManager().getStruckRate(), gap = ui.game.struckFromRate();
         if (struck > 0) {
             Kept.scope("struck", () -> {
-                c.getChildren().add(cardLine("The goods are struck at", Money.write(fxRate(struck)), null, STRUCK_INFO));
+                c.getChildren().add(cardLine("The goods are struck at", Money.write(fxRate(mr().shownLocalPerUsd(struck))), null, STRUCK_INFO));
                 c.getChildren().add(muted(Math.abs(gap) < .0005 ? "Level with the rate: the goods have caught up."
                         : farFrom(gap, "the rate") + ", closing " + String.format("1/%.0f", 1 / EconomyManager.PASS_THROUGH) + " of the gap a month"));
             });
@@ -3177,8 +3183,8 @@ final class TradeScreen {
                     chip(parityWords(fx), level == 0 ? Palette.TEXT_MUTED : parityTone(level))));
             else c.getChildren().add(cardLine("Against parity (rent held to a third)", "", null, parityLineInfo(fx)));
             c.getChildren().add(bandTrack(gaugeAt(dev), edges, tones,
-                    List.of(new Tick(.5, Palette.TEXT_LABEL, 1, narrow ? "parity " + Money.write(fxRate(fx.getParity())) : "parity",
-                            "parity " + perUsd(fx.getParity()))), 0, 12, false));
+                    List.of(new Tick(.5, Palette.TEXT_LABEL, 1, narrow ? "parity " + Money.write(fxRate(mr().shownLocalPerUsd(fx.getParity()))) : "parity",
+                            "parity " + perUsd(mr().shownLocalPerUsd(fx.getParity())))), 0, 12, false));
             c.getChildren().add(gaugeEnds());
             if (!narrow) c.getChildren().add(chips(chip(parityWords(fx), level == 0 ? Palette.TEXT_MUTED : parityTone(level))));
         });
@@ -3187,8 +3193,8 @@ final class TradeScreen {
             if (narrow) c.getChildren().add(gaugeLine("Against the fair level", FAIR_INFO, chip(farFrom(off, "the fair level"), Palette.TEXT_MUTED)));
             else c.getChildren().add(cardLine("Against the fair level", "", null, FAIR_INFO));
             c.getChildren().add(bandTrack(gaugeAt(off), edges, new String[] {Palette.TEXT_SPENT, Palette.TEXT_SPENT, Palette.TEXT_SPENT, Palette.TEXT_SPENT, Palette.TEXT_SPENT},
-                    List.of(new Tick(.5, Palette.TEXT_LABEL, 1, narrow ? "the fair level " + Money.write(fxRate(fx.getFairLevel())) : "fair level",
-                            "the fair level " + perUsd(fx.getFairLevel()))),
+                    List.of(new Tick(.5, Palette.TEXT_LABEL, 1, narrow ? "the fair level " + Money.write(fxRate(mr().shownLocalPerUsd(fx.getFairLevel()))) : "fair level",
+                            "the fair level " + perUsd(mr().shownLocalPerUsd(fx.getFairLevel())))),
                     0, 12, false));
             c.getChildren().add(gaugeEnds());
             if (!narrow) c.getChildren().add(chips(chip(farFrom(off, "the fair level"), Palette.TEXT_MUTED)));
@@ -3469,7 +3475,7 @@ final class TradeScreen {
                 : move > 0 ? "rose faster than the world's, so the " + d + " buys less"
                 : "rose slower than the world's, so the " + d + " buys more";
         return "Prices here, with rent held to a third of the basket, " + ran + ". Followed one for one, with no lag: parity "
-                + "stands at " + Money.write(fxRate(fx.getParity())) + ", its trend at " + Money.write(fxRate(fx.getParityTrend())) + ".";
+                + "stands at " + Money.write(fxRate(mr().shownLocalPerUsd(fx.getParity()))) + ", its trend at " + Money.write(fxRate(mr().shownLocalPerUsd(fx.getParityTrend()))) + ".";
     }
 
     /** THE REAL RATE (pure): the dial, the inflation people expect, the gap to the world's real rate, where that holds the currency, and how fast. */
@@ -3497,7 +3503,7 @@ final class TradeScreen {
         String full = String.format("%.0f%%", ForeignAccounts.RISK_PREMIUM * 100);
         if (!(fx.getReservesUsd() > 0)) return "The vault is empty: the market's discount holds at its full " + full + "." + idle;
         if (!(fx.monthlyImports() > 0)) {
-            return "The vault holds " + usd(fx.getReservesUsd()) + " and the city buys nothing abroad to cover: the market "
+            return "The vault holds " + usd(mr().shownUsd(fx.getReservesUsd())) + " and the city buys nothing abroad to cover: the market "
                     + "asks no discount." + idle;
         }
         String months = coverMonths(fx.importCover());
@@ -3513,9 +3519,9 @@ final class TradeScreen {
     String interventionSentence() {
         ForeignAccounts fx = ui.game.getForeignAccounts();
         List<String> did = new ArrayList<>();
-        if (fx.getBoughtThisMonth() >= Money.NOTHING) did.add("the treasury bought dollars with " + d(fx.getBoughtThisMonth()));
-        if (fx.getSoldThisMonth() >= Money.NOTHING) did.add("the treasury sold dollars for " + d(fx.getSoldThisMonth()));
-        if (fx.getDefenceUsd() >= .005) did.add("the central bank sold " + usd(fx.getDefenceUsd()) + " defending the " + sym());
+        if (fx.getBoughtThisMonth() > 0) did.add("the treasury bought dollars with " + d(fx.getBoughtThisMonth()));
+        if (fx.getSoldThisMonth() > 0) did.add("the treasury sold dollars for " + d(fx.getSoldThisMonth()));
+        if (fx.getDefenceUsd() >= .005) did.add("the central bank sold " + usd(mr().shownUsd(fx.getDefenceUsd())) + " defending the " + sym());
         double felt = Math.expm1(fx.getInterventionFelt());
         boolean still = Math.abs(felt) >= .0005;
         String fading = still ? "Still felt: the " + sym() + " " + share1(Math.abs(felt)) + (felt > 0 ? " cheaper" : " dearer")
@@ -3566,8 +3572,8 @@ final class TradeScreen {
             // The gold's own break, by its cover or by doubt (GD3; FB14: lastBreakWasGold(), since a doubt under Gold read as a peg's): the gold standard giving way, not a peg.
             boolean gold = fx.lastBreakWasGold();
             return (gold ? "The gold gave way, because " : "The peg gave way, because ") + fx.getLastBreakCause().words + ": the " + d + " landed at "
-                    + Money.write(fxRate(fx.getRate())) + ", " + share1(Math.abs(jump)) + (jump >= 0 ? " weaker" : " stronger")
-                    + " in the month, where the float's rule had it at " + Money.write(fxRate(fx.getLastBreakShadow()))
+                    + Money.write(fxRate(mr().shownLocalPerUsd(fx.getRate()))) + ", " + share1(Math.abs(jump)) + (jump >= 0 ? " weaker" : " stronger")
+                    + " in the month, where the float's rule had it at " + Money.write(fxRate(mr().shownLocalPerUsd(fx.getLastBreakShadow())))
                     + (gold ? ". This is the gold standard letting go of the rate it had held." : ". This is the peg letting go of the rate it had held.");
         }
         ForeignAccounts.Regime regime = fx.getRegime();
@@ -3575,43 +3581,43 @@ final class TradeScreen {
             // Gold is held as a band is, at the gold points (GD3): inside them nothing is held; at one the vault deals, gold first.
             boolean inside = fx.getRate() < fx.goldWeakEdge() * (1 - 1e-9) && fx.getRate() > fx.goldStrongEdge() * (1 + 1e-9);
             if (fx.isHeld() && inside) {
-                return "What the vault dealt at a gold point still leans on the rate, " + Money.write(fxRate(fx.getRate())) + " against "
-                        + Money.write(fxRate(fx.getShadowRate())) + " where the float's rule put it, fading by half in about "
+                return "What the vault dealt at a gold point still leans on the rate, " + Money.write(fxRate(mr().shownLocalPerUsd(fx.getRate()))) + " against "
+                        + Money.write(fxRate(mr().shownLocalPerUsd(fx.getShadowRate()))) + " where the float's rule put it, fading by half in about "
                         + String.format("%.0f", ForeignAccounts.INTERVENTION_HALF_LIFE) + " months: the part of the month's "
                         + "move that dealing kept off the rate.";
             }
             return fx.isHeld()
-                    ? "The rate reached a gold point and the vault held it there, " + Money.write(fxRate(fx.getRate())) + ", away "
-                      + "from where the float's rule put it, " + Money.write(fxRate(fx.getShadowRate())) + ": the part of the month's "
+                    ? "The rate reached a gold point and the vault held it there, " + Money.write(fxRate(mr().shownLocalPerUsd(fx.getRate()))) + ", away "
+                      + "from where the float's rule put it, " + Money.write(fxRate(mr().shownLocalPerUsd(fx.getShadowRate()))) + ": the part of the month's "
                       + "move the gold kept off the rate. A sale ships gold first."
-                    : "The rate stayed inside the gold points, " + Money.write(fxRate(fx.goldStrongEdge())) + " to "
-                      + Money.write(fxRate(fx.goldWeakEdge())) + ": nothing to hold this month.";
+                    : "The rate stayed inside the gold points, " + Money.write(fxRate(mr().shownLocalPerUsd(fx.goldStrongEdge()))) + " to "
+                      + Money.write(fxRate(mr().shownLocalPerUsd(fx.goldWeakEdge()))) + ": nothing to hold this month.";
         }
         if (regime == ForeignAccounts.Regime.PEG) {
             // Kept in another money than the US$ (WN4b), the rate is said to be that money's peg; for the US$ the sentences are what they were.
             String to = fx.getPegAnchor() == 0 ? "" : " (the peg is to " + ForeignAccounts.MONEY_NAME[fx.getPegAnchor()] + ")";
             return fx.isHeld()
-                    ? "The vault held the " + d + " at the peg, " + Money.write(fxRate(fx.getPegRate())) + to + ", away from where the "
-                      + "float's rule put it, " + Money.write(fxRate(fx.getShadowRate())) + ": the part of the month's move the peg "
+                    ? "The vault held the " + d + " at the peg, " + Money.write(fxRate(mr().shownLocalPerUsd(fx.getPegRate()))) + to + ", away from where the "
+                      + "float's rule put it, " + Money.write(fxRate(mr().shownLocalPerUsd(fx.getShadowRate()))) + ": the part of the month's move the peg "
                       + "kept off the rate."
-                    : "The float's rule and the peg were in step, " + Money.write(fxRate(fx.getPegRate())) + to + ": nothing to hold "
+                    : "The float's rule and the peg were in step, " + Money.write(fxRate(mr().shownLocalPerUsd(fx.getPegRate()))) + to + ": nothing to hold "
                       + "this month.";
         }
         if (regime == ForeignAccounts.Regime.BAND) {
             // Inside the edges and still held (XR5): the rate is not at an edge but leans on what the vault dealt at one, which fades.
             boolean inside = fx.getRate() < fx.bandWeakEdge() * (1 - 1e-9) && fx.getRate() > fx.bandStrongEdge() * (1 + 1e-9);
             if (fx.isHeld() && inside) {
-                return "What the vault dealt at the band's edge still leans on the rate, " + Money.write(fxRate(fx.getRate())) + " against "
-                        + Money.write(fxRate(fx.getShadowRate())) + " where the float's rule put it, fading by half in about "
+                return "What the vault dealt at the band's edge still leans on the rate, " + Money.write(fxRate(mr().shownLocalPerUsd(fx.getRate()))) + " against "
+                        + Money.write(fxRate(mr().shownLocalPerUsd(fx.getShadowRate()))) + " where the float's rule put it, fading by half in about "
                         + String.format("%.0f", ForeignAccounts.INTERVENTION_HALF_LIFE) + " months: the part of the month's "
                         + "move that dealing kept off the rate.";
             }
             return fx.isHeld()
-                    ? "The rate reached the band's edge and the vault held it there, " + Money.write(fxRate(fx.getRate())) + ", away "
-                      + "from where the float's rule put it, " + Money.write(fxRate(fx.getShadowRate())) + ": the part of the month's "
+                    ? "The rate reached the band's edge and the vault held it there, " + Money.write(fxRate(mr().shownLocalPerUsd(fx.getRate()))) + ", away "
+                      + "from where the float's rule put it, " + Money.write(fxRate(mr().shownLocalPerUsd(fx.getShadowRate()))) + ": the part of the month's "
                       + "move the band kept off the rate."
-                    : "The rate stayed inside the band, " + Money.write(fxRate(fx.bandStrongEdge())) + " to "
-                      + Money.write(fxRate(fx.bandWeakEdge())) + ": nothing to hold this month.";
+                    : "The rate stayed inside the band, " + Money.write(fxRate(mr().shownLocalPerUsd(fx.bandStrongEdge()))) + " to "
+                      + Money.write(fxRate(mr().shownLocalPerUsd(fx.bandWeakEdge()))) + ": nothing to hold this month.";
         }
         return "The hold moved the rate last month, under a regime the city has since left; nothing is held now.";
     }
@@ -3629,9 +3635,9 @@ final class TradeScreen {
         ForeignAccounts fx = ui.game.getForeignAccounts();
         double now = fx.getRate(), move = fx.getLastMove(), before = now / Math.exp(move);
         if (!Double.isFinite(before) || Math.abs(move) < 5e-6) {
-            return Currency.FOREIGN_SYMBOL + "1 stayed at " + Money.write(fxRate(now)) + ": nothing to add up.";
+            return Currency.FOREIGN_SYMBOL + "1 stayed at " + Money.write(fxRate(mr().shownLocalPerUsd(now))) + ": nothing to add up.";
         }
-        return Currency.FOREIGN_SYMBOL + "1 went from " + Money.write(fxRate(before)) + " to " + Money.write(fxRate(now))
+        return Currency.FOREIGN_SYMBOL + "1 went from " + Money.write(fxRate(mr().shownLocalPerUsd(before))) + " to " + Money.write(fxRate(mr().shownLocalPerUsd(now)))
                 + (showsHold(fx) ? ". The forces and the hold add up to it." : ". The forces add up to it.");
     }
 
@@ -3709,14 +3715,14 @@ final class TradeScreen {
         List<FairStep> steps = fx.isPinned() ? null : fairSteps();
         double base = steps == null ? 1 : fairBase(steps);
         String hint = Currency.FOREIGN_SYMBOL + "1 in " + sym() + ", built up step by step";
-        String barsStart = "Bars start at " + Money.write(fxRate(base)) + ", on a log scale: a cheaper " + sym() + " is a longer bar.";
+        String barsStart = "Bars start at " + Money.write(fxRate(mr().shownLocalPerUsd(base))) + ", on a log scale: a cheaper " + sym() + " is a longer bar.";
         // UX12: in the panel the title has its line, the quiet words are under it and the note on the bars is behind the (i).
         VBox c = narrow ? card(cardHead(Icons.EXCHANGE, Palette.MONEY, "WHERE THE FUNDAMENTALS HOLD IT",
                         steps == null ? FUNDAMENTALS_INFO : FUNDAMENTALS_INFO + "\n\n" + barsStart, null), quiet(hint))
                 : card(cardHead(Icons.EXCHANGE, Palette.MONEY, "WHERE THE FUNDAMENTALS HOLD IT", FUNDAMENTALS_INFO, quiet(hint)));
         if (steps == null) {
             c.getChildren().add(Kept.scope("pinned", () -> said("The rate is pinned: these steps are not driving it. Left to the fundamentals the "
-                    + sym() + " would stand at " + Money.write(fxRate(fx.getFairLevel())) + " per " + Currency.FOREIGN_SYMBOL + ".",
+                    + sym() + " would stand at " + Money.write(fxRate(mr().shownLocalPerUsd(fx.getFairLevel()))) + " per " + Currency.FOREIGN_SYMBOL + ".",
                     null)));
             return c;
         }
@@ -3743,7 +3749,7 @@ final class TradeScreen {
                         : words(r.name(), Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL);
                 HBox.setHgrow(name, Priority.ALWAYS);
                 name.setMaxWidth(Double.MAX_VALUE);
-                Label after = figure(Money.write(fxRate(r.after())), Palette.SIZE_LABEL + 1, r.total() ? Palette.TEXT_HEAD : Palette.TEXT_LABEL);
+                Label after = figure(Money.write(fxRate(mr().shownLocalPerUsd(r.after()))), Palette.SIZE_LABEL + 1, r.total() ? Palette.TEXT_HEAD : Palette.TEXT_LABEL);
                 HBox head = Kept.row(Palette.GAP, name);
                 if (r.what() != null) head.getChildren().add(Kept.scope("info", () -> infoButton(r.what(), true)));
                 head.getChildren().add(after);
@@ -3852,7 +3858,7 @@ final class TradeScreen {
                         barSpan > 0 ? barSpan : 1, null, 0, 8);
                 GridPane.setValignment(bar, javafx.geometry.VPos.CENTER);
                 g.add(bar, 2, at);
-                Label after = figure(Money.write(fxRate(r.after())), Palette.SIZE_LABEL + 1, r.total() ? Palette.TEXT_HEAD : Palette.TEXT_LABEL);
+                Label after = figure(Money.write(fxRate(mr().shownLocalPerUsd(r.after()))), Palette.SIZE_LABEL + 1, r.total() ? Palette.TEXT_HEAD : Palette.TEXT_LABEL);
                 GridPane.setHalignment(after, javafx.geometry.HPos.RIGHT);
                 g.add(after, 3, at);
             });
@@ -3872,7 +3878,7 @@ final class TradeScreen {
         }
         double half = fair * Math.exp(Math.log(rate / fair) / 2);
         int by = ui.game.getMonth() + (int) ForeignAccounts.MARKET_HALF_LIFE;
-        return "A market swing fades by half in about " + years + " years. From here it is about halfway back (" + Money.write(fxRate(half)) + ", if the fair level stood still) by month " + String.format("%,d", by) + ".";
+        return "A market swing fades by half in about " + years + " years. From here it is about halfway back (" + Money.write(fxRate(mr().shownLocalPerUsd(half))) + ", if the fair level stood still) by month " + String.format("%,d", by) + ".";
     }
 
     /** The steps card's (i): how to read the table. */
@@ -3927,12 +3933,12 @@ final class TradeScreen {
                             + "cost and what exports earn.")));
             return c;
         }
-        c.getChildren().add(cardLine("owed abroad", usdFull(fx.getForeignDebtUsd()), null));
+        c.getChildren().add(cardLine("owed abroad", usdFull(mr().shownUsd(fx.getForeignDebtUsd())), null));
         c.getChildren().add(cardLine("which at this rate is", dFull(fx.getForeignDebt()), null));
         // CD9 (CD8-R, 2026-11-08): the booked line (a gain positive), not ForeignAccounts' second figure; shown dearer-positive as before.
         double moved = -ui.game.getEconomyManager().getNationalAccounts().getDebtExchangeGain();
         double sinceFounding = -ui.game.debtExchangeSinceFounding();
-        if (Math.abs(moved) > .005) {
+        if (Math.abs(moved) > Money.foldAt(.005)) {
             c.getChildren().add(cardLine("the currency moved it this month by", signedFull(moved), null,
                     moved > 0
                             ? "Dearer this month, and nobody was paid a cent for it. That is what a devaluation does to a "
@@ -3940,7 +3946,7 @@ final class TradeScreen {
                             : "Cheaper this month — the same paper, a stronger currency. It works both ways and it is not "
                               + "income either way."));
         }
-        if (Math.abs(sinceFounding) > .005) {
+        if (Math.abs(sinceFounding) > Money.foldAt(.005)) {
             c.getChildren().add(cardLine("since founding, the currency has " + (sinceFounding > 0 ? "added" : "taken off"),
                     dFull(Math.abs(sinceFounding)), null));
         }
@@ -3958,9 +3964,9 @@ final class TradeScreen {
                     muted("The vault holds no dollars."), doorPill("The reserves", Icons.SAFE, Palette.MONEY, () -> open(RESERVES))));
         }
         VBox c = card(cardHead(Icons.SAFE, Palette.MONEY, "THE VAULT", VAULT_MOVED_INFO, null),
-                cardLine("in the vault", usdFull(fx.getReservesUsd()), null),
+                cardLine("in the vault", usdFull(mr().shownUsd(fx.getReservesUsd())), null),
                 cardLine("worth at home, at this rate", dFull(fx.getReserves()), null));
-        if (Math.abs(fx.getLastVaultRevaluation()) > .005) {
+        if (Math.abs(fx.getLastVaultRevaluation()) > Money.foldAt(.005)) {
             c.getChildren().add(cardLine("the currency moved it this month by", signedFull(fx.getLastVaultRevaluation()), null));
         }
         // XR4: the balances earn their central banks' rates; the yield, struck on the dollars the earning balances were worth.
@@ -4018,13 +4024,13 @@ final class TradeScreen {
         c.getChildren().add(Kept.scope("claims", () -> claimBar(gross, debt, parked, wholesale, own)));
         // UX12: in the panel a line that is nothing is left out.
         boolean narrow = ui.narrowNow();
-        if (!narrow || gross > 0) c.getChildren().add(Kept.scope("row:vault", () -> cardLine("in the vault", usd(fx.getReservesUsd()) + " · " + d(gross), null)));
-        if (!narrow || debt > 0) c.getChildren().add(Kept.scope("row:paper", () -> cardLine("owed abroad on paper", d(debt) + (debt > 0 ? " · " + usd(fx.getForeignDebtUsd()) : ""), null)));
+        if (!narrow || gross > 0) c.getChildren().add(Kept.scope("row:vault", () -> cardLine("in the vault", usd(mr().shownUsd(fx.getReservesUsd())) + " · " + d(gross), null)));
+        if (!narrow || debt > 0) c.getChildren().add(Kept.scope("row:paper", () -> cardLine("owed abroad on paper", d(debt) + (debt > 0 ? " · " + usd(mr().shownUsd(fx.getForeignDebtUsd())) : ""), null)));
         if (!narrow || parked > 0) c.getChildren().add(Kept.scope("row:parked", () -> cardLine("parked in the bank, free to leave", d(parked), null)));
         if (!narrow || wholesale > 0) c.getChildren().add(Kept.scope("row:wholesale", () -> cardLine("bank wholesale debt, in local money", d(wholesale), null)));
-        if (!narrow || own != 0) c.getChildren().add(Kept.scope("row:own", () -> cardLine("the city's own", d(own) + (own > 0 ? " · " + usd(fx.toUsd(own)) : ""),
+        if (!narrow || own != 0) c.getChildren().add(Kept.scope("row:own", () -> cardLine("the city's own", d(own) + (own > 0 ? " · " + usd(mr().shownUsd(fx.toUsd(own))) : ""),
                 own < 0 ? Palette.BAD : null)));
-        if (!narrow || Math.abs(fx.netForeignPosition()) >= NOTHING) c.getChildren().add(Kept.scope("row:position", () -> cardLine("the treasury's position", signedD(fx.netForeignPosition()), null,
+        if (!narrow || Math.abs(fx.netForeignPosition()) >= Money.foldAt(NOTHING)) c.getChildren().add(Kept.scope("row:position", () -> cardLine("the treasury's position", signedD(fx.netForeignPosition()), null,
                 "The vault less the dollar paper - the figure a country is judged on. A city with "
                         + "deep reserves and deeper dollar debt is not rich, and the reserve line on its own says it is. "
                         + "The parked money is not in it; the city's own, above, takes it off too.")));
@@ -4144,7 +4150,7 @@ final class TradeScreen {
         ForeignAccounts fx = ui.game.getForeignAccounts();
         List<Moved> out = new ArrayList<>();
         double revalued = fx.getLastVaultRevaluation();
-        if (Math.abs(revalued) > .005) {
+        if (Math.abs(revalued) > Money.foldAt(.005)) {
             out.add(new Moved("the currency moved it " + signedD(revalued) + " this month", Palette.TEXT_LABEL, revalued > 0
                     ? "The currency fell and the same dollars are worth more at home. Nobody was paid anything: it is not "
                       + "cash until they are sold, and a sale is at that day's rate. It is what a reserve is for."
@@ -4153,7 +4159,7 @@ final class TradeScreen {
         }
         // ...AND THE MONEYS MOVING AGAINST EACH OTHER (WN4, THE VAULT IN EIGHT): the US$ the vault gained or lost because the eight moved, and the
         // holding that moved it most. None on a vault that is all US$.
-        double cross = fx.getLastVaultCrossUsd();
+        double cross = mr().shownUsd(fx.getLastVaultCrossUsd());
         if (Math.abs(cross) > .005) {
             ForeignAccounts.CrossDriver driver = fx.getLastVaultCrossDriver();
             String who = driver == null ? "" : String.format(": %s %s %.1f%% against the dollar", ForeignAccounts.MONEY_NAME[driver.index()],
@@ -4165,7 +4171,7 @@ final class TradeScreen {
         }
         // ...AND WHAT THE BALANCES EARNED (XR4, THE VAULT EARNS ITS MONEYS' RATES): each at its central bank's policy rate, kept in the vault in that
         // money, and the money that earned (or lost) most. None in a month nothing was earned: a vault that is empty, or a city with no world file.
-        double interest = fx.getVaultInterestUsd();
+        double interest = mr().shownUsd(fx.getVaultInterestUsd());
         if (Math.abs(interest) > .005) {
             int driver = fx.getVaultInterestDriver();
             PolicyRates policy = ui.game.getPolicyRates();
@@ -4180,38 +4186,39 @@ final class TradeScreen {
                             + "interest stays in the vault, in that money: no %s is made for it, and it reaches the city only when the "
                             + "vault sells. The vault's yield this month is %s a year, the interest over what the earning balances were "
                             + "worth; %s has been earned since founding. A bank whose rate is below nothing takes from its balance "
-                            + "instead.", sym(), ratePct(fx.getVaultYield()), usdFull(fx.getVaultInterestUsdLifetime()))));
+                            + "instead.", sym(), ratePct(fx.getVaultYield()), usdFull(mr().shownUsd(fx.getVaultInterestUsdLifetime())))));
         }
         if (fx.getDefenceUsdLifetime() > 0) {
             out.add(new Moved(fx.getDefenceUsd() > 0
-                    ? "the central bank sold " + usd(fx.getDefenceUsd()) + " defending the currency"
-                    : "the defence has sold " + usd(fx.getDefenceUsdLifetime()) + " since founding",
+                    ? "the central bank sold " + usd(mr().shownUsd(fx.getDefenceUsd())) + " defending the currency"
+                    : "the defence has sold " + usd(mr().shownUsd(fx.getDefenceUsdLifetime())) + " since founding",
                     fx.getDefenceUsd() > 0 ? Palette.WARN : Palette.TEXT_LABEL,
                     String.format("Sold %s this month defending the currency; %s since founding. The central bank sells "
                             + "when the currency is pushed down on a month the city is short of dollars - up to %.0f%% of "
                             + "what the month wanted, the share falling with the cover - and what they fetch is the central "
                             + "bank's capital spent, not paid to the treasury. That is what the founders' dollars were for; "
-                            + "they are not bought back.", usdFull(fx.getDefenceUsd()), usdFull(fx.getDefenceUsdLifetime()),
+                            + "they are not bought back.", usdFull(mr().shownUsd(fx.getDefenceUsd())), usdFull(mr().shownUsd(fx.getDefenceUsdLifetime())),
                             ForeignAccounts.MAX_ABSORPTION * 100)));
         }
         if (fx.getLandUsdLifetime() > 0) {
             out.add(new Moved(fx.getLandUsdFromVaultThisMonth() > 0
-                    ? "land took " + usd(fx.getLandUsdFromVaultThisMonth()) + " out of it this month"
+                    ? "land took " + usd(mr().shownUsd(fx.getLandUsdFromVaultThisMonth())) + " out of it this month"
                     : fx.getLandUsdFromVaultLifetime() > 0
-                    ? "land has taken " + usd(fx.getLandUsdFromVaultLifetime()) + " out of it since founding"
-                    : "land cost " + usd(fx.getLandUsdLifetime()) + " since founding, none of it from the vault",
+                    ? "land has taken " + usd(mr().shownUsd(fx.getLandUsdFromVaultLifetime())) + " out of it since founding"
+                    : "land cost " + usd(mr().shownUsd(fx.getLandUsdLifetime())) + " since founding, none of it from the vault",
                     Palette.TEXT_LABEL,
                     String.format("Land is priced in US dollars. The city paid %s for it this month and %s since founding; "
                             + "%s of that came out of this vault (%s this month), and the rest was cash converted at the "
                             + "day's rate, which buys exactly the dollars and pays them straight over. The land office's "
-                            + "toggle chooses which.", usdFull(fx.getLandUsdThisMonth()), usdFull(fx.getLandUsdLifetime()),
-                            usdFull(fx.getLandUsdFromVaultLifetime()), usdFull(fx.getLandUsdFromVaultThisMonth()))));
+                            + "toggle chooses which.", usdFull(mr().shownUsd(fx.getLandUsdThisMonth())), usdFull(mr().shownUsd(fx.getLandUsdLifetime())),
+                            usdFull(mr().shownUsd(fx.getLandUsdFromVaultLifetime())), usdFull(mr().shownUsd(fx.getLandUsdFromVaultThisMonth())))));
         }
         if (ui.game.getMonth() <= Game.FOUNDERS_NOTE_MONTHS && fx.getReservesUsd() > 0 && ui.game.getFoundingReserveUsd() > 0) {
-            out.add(new Moved("the founders left " + usd(ui.game.getFoundingReserveUsd()) + " in it", Palette.TEXT_LABEL,
+            out.add(new Moved("the founders left " + usd(mr().shownUsd(ui.game.getFoundingReserveUsd())) + " in it", Palette.TEXT_LABEL,
                     String.format("The founders left %s in this vault on the first day, bought at %s to the dollar out "
-                            + "of the city's endowment. %s", usdFull(ui.game.getFoundingReserveUsd()),
-                            Money.write(String.format("%.2f", ForeignAccounts.OPENING_RATE)), fx.monthlyImports() > 0
+                            + "of the city's endowment. %s", usdFull(mr().shownUsd(ui.game.getFoundingReserveUsd())),
+                            MoneyText.localRate(mr().shownLocalPerUsd(ForeignAccounts.OPENING_RATE / ui.game.getDenomination().getUnit())),
+                            fx.monthlyImports() > 0
                                     ? "What the vault holds now would pay for " + coverMonths(fx.importCover())
                                       + " of what the city buys abroad."
                                     : "The city is not buying anything abroad yet.")));
@@ -4249,12 +4256,12 @@ final class TradeScreen {
      */
     PastBound pastBound() {
         ForeignAccounts fx = ui.game.getForeignAccounts();
-        if (!(tradeExchange > 0)) return null;
-        double piece = tradeBuying ? tradeExchange : -tradeExchange;
+        if (!(tradeExchange.amount() > 0)) return null;
+        double piece = tradeBuying ? tradeExchange.amount() : -tradeExchange.amount();
         double total = Math.abs(fx.yearsOfOutputWith(piece));
         if (total <= ForeignAccounts.INTERVENTION_LINEAR) return null;
         String kind = tradeBuying ? "purchase" : "sale";
-        boolean before = Money.something(fx.getDealtSinceReprice());
+        boolean before = fx.getDealtSinceReprice() != 0;
         String size = total >= 1 ? String.format("%.1f years", total) : String.format("%.0f%% of a year", total * 100);
         String title = before ? String.format("This %s takes the month's dealing to %s of the city's output", kind, size)
                 : String.format("This %s is %s of the city's output", kind, size);
@@ -4277,21 +4284,21 @@ final class TradeScreen {
         if (regime == ForeignAccounts.Regime.PEG) {
             whole.append(String.format("Under the peg the rate stays at %s, held. %s would move the float's own rate behind it about %s, and the "
                             + "vault deals to hold the peg against that (a peg gives way if holding it would take the vault under its floor).",
-                    Money.write(fxRate(fx.rateAfterDeal(piece))), own, mult));
+                    Money.write(fxRate(mr().shownLocalPerUsd(fx.rateAfterDeal(piece)))), own, mult));
         } else if (regime == ForeignAccounts.Regime.BAND && fx.regimeHoldsDeal(piece)) {
             whole.append(String.format("Under the band the rate stops at its edge, %s. %s would move the float's own rate about %s, and the vault "
-                            + "deals to hold the rest.", Money.write(fxRate(fx.rateAfterDeal(piece))), own, mult));
+                            + "deals to hold the rest.", Money.write(fxRate(mr().shownLocalPerUsd(fx.rateAfterDeal(piece)))), own, mult));
         } else if (regime == ForeignAccounts.Regime.BAND) {
             whole.append(String.format("Under the band the rate stays inside it. %s would move it about %s (%s per %s) in its month, to %s, %s.",
-                    own, mult, sym(), Currency.FOREIGN_SYMBOL, Money.write(fxRate(fx.rateAfterDeal(piece))), fades));
+                    own, mult, sym(), Currency.FOREIGN_SYMBOL, Money.write(fxRate(mr().shownLocalPerUsd(fx.rateAfterDeal(piece)))), fades));
         } else if (regime == ForeignAccounts.Regime.GOLD && fx.regimeHoldsDeal(piece)) {
             // Gold is a band at the gold points (GD3): a purchase of dollars weakens the rate, and what the vault sells to hold it is gold first; a sale strengthens it, and the vault takes gold in.
             whole.append(String.format("Under gold the rate stops at its gold point, %s. %s would move the float's own rate about %s, and the vault "
-                            + "deals to hold the rest, %s.", Money.write(fxRate(fx.rateAfterDeal(piece))), own, mult,
+                            + "deals to hold the rest, %s.", Money.write(fxRate(mr().shownLocalPerUsd(fx.rateAfterDeal(piece)))), own, mult,
                     piece > 0 ? "selling its gold first: the cover falls with it" : "taking gold in"));
         } else if (regime == ForeignAccounts.Regime.GOLD) {
             whole.append(String.format("Under gold the rate stays inside the gold points. %s would move it about %s (%s per %s) in its month, to %s, %s.",
-                    own, mult, sym(), Currency.FOREIGN_SYMBOL, Money.write(fxRate(fx.rateAfterDeal(piece))), fades));
+                    own, mult, sym(), Currency.FOREIGN_SYMBOL, Money.write(fxRate(mr().shownLocalPerUsd(fx.rateAfterDeal(piece)))), fades));
         } else {
             whole.append(String.format("%s would move the rate about %s (%s per %s) in its month, %s.", own, mult, sym(), Currency.FOREIGN_SYMBOL, fades));
         }
@@ -4302,16 +4309,16 @@ final class TradeScreen {
     Press exchangePress() {
         int money = ForeignAccounts.moneyIndex(tradeMoney);
         String plural = money < 0 ? null : ForeignAccounts.MONEY_PLURAL[money];
-        if (tradeExchange <= 0) {
+        if (tradeExchange.amount() <= 0) {
             return new Press(Look.CHOOSE, plural != null ? (tradeBuying ? "Buy " : "Sell ") + plural
                     : tradeBuying ? "Buy foreign money" : "Sell foreign money", "choose how much above");
         }
-        return new Press(Look.GO, tradeBuying ? "Buy " + d(tradeExchange) + " of " + (plural != null ? plural : "foreign money")
-                : "Sell " + d(tradeExchange) + " of " + (plural != null ? plural : "the vault"), tradeBuying
-                ? "cash out of the treasury, " + usd(ui.game.getForeignAccounts().toUsd(tradeExchange)) + " into the vault"
+        return new Press(Look.GO, tradeBuying ? "Buy " + d(tradeExchange.amount()) + " of " + (plural != null ? plural : "foreign money")
+                : "Sell " + d(tradeExchange.amount()) + " of " + (plural != null ? plural : "the vault"), tradeBuying
+                ? "cash out of the treasury, " + usd(mr().shownUsd(ui.game.getForeignAccounts().toUsd(tradeExchange.amount()))) + " into the vault"
                         + (plural != null ? ", as " + plural : "")
                 // Under gold (GD3) a sale of the vault's largest money ships the gold first, whatever else the vault holds (ForeignAccounts.vaultRemove()).
-                : usd(ui.game.getForeignAccounts().toUsd(tradeExchange)) + " out of the vault"
+                : usd(mr().shownUsd(ui.game.getForeignAccounts().toUsd(tradeExchange.amount()))) + " out of the vault"
                         + (money < 0 && ui.game.getForeignAccounts().getRegime() == ForeignAccounts.Regime.GOLD ? ", gold first" : "") + ", cash into the treasury");
     }
 
@@ -4428,7 +4435,7 @@ final class TradeScreen {
         FlowPane toggle = Kept.scope("toggle", () -> chipStrip(new String[] {"Buy — cash into the vault", "Sell — the vault into cash"},
                 tradeBuying ? "Buy — cash into the vault" : "Sell — the vault into cash", Palette.SIZE_LABEL, pick -> {
                     boolean nowBuying = pick.startsWith("Buy");
-                    if (nowBuying != tradeBuying) { tradeExchange = 0; tradeMoney = null; }
+                    if (nowBuying != tradeBuying) { tradeExchange = MoneyDraft.NONE; tradeMoney = null; }
                     tradeBuying = nowBuying;
                     showForeignMenu();
                 }));
@@ -4463,7 +4470,7 @@ final class TradeScreen {
         if (!mixBox.getChildren().isEmpty()) c.getChildren().add(mixBox);
         double ceiling = tradeBuying ? Math.max(0, ui.game.getCash())
                 : money < 0 ? fx.sellableReserves() : fx.sellableReserves(tradeMoney);
-        tradeExchange = Math.max(0, Math.min(tradeExchange, ceiling));
+        tradeExchange = tradeExchange.with(Math.max(0, Math.min(tradeExchange.amount(), ceiling)));
         final int moneyAt = money;
         c.getChildren().add(cardLine(tradeBuying ? "the treasury holds"
                 : money < 0 ? "the vault holds" : "the vault holds in " + ForeignAccounts.MONEY_PLURAL[money], dFull(ceiling), null));
@@ -4479,72 +4486,79 @@ final class TradeScreen {
 
         // Kept (KP6): the ask is a scope of its own, since the card has it (and the steps that follow it) only while there is something to deal.
         final double reach = ceiling;
+        final int drawn = ui.game.moneyEpoch();   // the steps and the reach are this draw's money (REV-CUR1 delta 4, 3)
         VBox askBox = Kept.scope("ask", () -> {
             Label asking = words(tradeBuying ? "HOW MUCH TO BUY" : "HOW MUCH TO SELL", Palette.SIZE_LABEL, Palette.TEXT_LABEL);
-            Label ask = figure(tradeExchange <= 0 ? "nothing yet" : dFull(tradeExchange), 20,
-                    tradeExchange > 0 ? Palette.TEXT_HEAD : Palette.TEXT_SPENT);
+            Label ask = figure(tradeExchange.amount() <= 0 ? "nothing yet" : dFull(tradeExchange.amount()), 20,
+                    tradeExchange.amount() > 0 ? Palette.TEXT_HEAD : Palette.TEXT_SPENT);
             FlowPane pick = Kept.flow(6, 6);
-            for (double step : ham.citybuildersim.MagnitudeSteps.of(tradeExchange, Math.min(1, reach))) {
+            for (double step : MagnitudeSteps.money(tradeExchange.amount(), 1, ui.game.getDenomination(), reach)) {
                 pick.getChildren().add(stepChip("+" + d(step), () -> {
-                    tradeExchange = Math.min(reach, tradeExchange + step);
+                    MoneyDraft s = tradeExchange.plus(step, Kept.pressedIn(drawn));
+                    tradeExchange = s.with(Math.min(reach, s.amount()));
                     showForeignMenu();
                 }, false));
             }
             for (double[] to : exchangeSteps(reach)) {
                 pick.getChildren().add(stepChip(String.format("to %.0f months (%s)", to[0], d(to[1])), () -> {
-                    tradeExchange = Math.min(reach, to[1]);
+                    tradeExchange = new MoneyDraft(Math.min(reach, to[1]), Kept.pressedIn(drawn));
                     showForeignMenu();
                 }, false));
             }
             pick.getChildren().add(stepChip("all of it", () -> {
-                tradeExchange = reach;
+                tradeExchange = new MoneyDraft(reach, Kept.pressedIn(drawn));
                 showForeignMenu();
             }, false));
             pick.getChildren().add(stepChip("clear", () -> {
-                tradeExchange = 0;
+                tradeExchange = MoneyDraft.NONE;
                 showForeignMenu();
             }, true));
             return Kept.column(4, asking, ask, pick);
         });
 
         ActionButton button = actionButton(Icons.EXCHANGE, Palette.MONEY, ACTION_TALL, exchangePress(), null);
+        int epoch = ui.game.moneyEpoch();   // the ceiling and the amount are this draw's money (REV-CUR1 delta 3, A): the press moves the sum drawn,
+        MoneyDraft asked = tradeExchange;   // as the press took it (delta 5)
         button.onPress(() -> {
-            if (tradeExchange <= 0) {
+            int in = Kept.pressedIn(epoch);
+            if (asked.amount() <= 0) {
                 List<double[]> to = exchangeSteps(ceiling);
-                tradeExchange = Math.min(ceiling, to.isEmpty() ? ceiling * .05 : Math.min(ceiling * .05, to.get(0)[1]));
+                tradeExchange = new MoneyDraft(Math.min(ceiling, to.isEmpty() ? ceiling * .05 : Math.min(ceiling * .05, to.get(0)[1])), in);   // the press's: one taken before a reform puts back nothing
                 showForeignMenu();
                 return;
             }
-            if (tradeBuying) ui.game.buyForeignCurrency(tradeExchange, tradeMoney);
-            else             ui.game.sellForeignCurrency(tradeExchange, tradeMoney);
-            tradeExchange = 0;
+            if (tradeBuying) ui.game.buyForeignCurrency(asked.pressedIn(in), tradeMoney);
+            else             ui.game.sellForeignCurrency(asked.pressedIn(in), tradeMoney);
+            tradeExchange = MoneyDraft.NONE;
             showForeignMenu();
         });
 
-        if (tradeExchange <= 0) {
+        if (tradeExchange.amount() <= 0) {
             c.getChildren().addAll(askBox, button);
             return c;
         }
 
         double sign = tradeBuying ? 1 : -1;
-        double coverNow = fx.importCover(), coverAfter = fx.coverWith(sign * tradeExchange);
+        double coverNow = fx.importCover(), coverAfter = fx.coverWith(sign * tradeExchange.amount());
         boolean imports = fx.monthlyImports() > 0;
         // Kept (KP6): what it would do is a scope of its own, since the card has it only once something is asked.
         VBox after = Kept.scope("would do", () -> {
             VBox box = Kept.column(6, words("WHAT IT WOULD DO", Palette.SIZE_LABEL, Palette.TEXT_LABEL),
-                    cardLine("in the vault", d(fx.getReserves()) + "  →  " + d(fx.getReserves() + sign * tradeExchange), null),
-                    cardLine("in the treasury", d(ui.game.getCash()) + "  →  " + d(ui.game.getCash() - sign * tradeExchange), null),
+                    cardLine("in the vault", d(fx.getReserves()) + "  →  " + d(fx.getReserves() + sign * tradeExchange.amount()), null),
+                    cardLine("in the treasury", d(ui.game.getCash()) + "  →  " + d(ui.game.getCash() - sign * tradeExchange.amount()), null),
                     cardLine("import cover", imports ? coverMonths(coverNow) + "  →  " + coverMonths(coverAfter) : "nothing to cover",
                             imports ? coverTone(ForeignAccounts.coverLevel(coverAfter)) : Palette.TEXT_SPENT),
-                    cardLine("in " + Currency.FOREIGN_CODE, usdFull(fx.toUsd(tradeExchange)) + " at " + perUsd(fx.getRate()), null));
+                    cardLine("in " + Currency.FOREIGN_CODE, usdFull(mr().shownUsd(fx.toUsd(tradeExchange.amount()))) + " at " + perUsd(mr().shownLocalPerUsd(fx.getRate())), null));
             if (moneyAt >= 0 && fx.getMoneyUsd(moneyAt) > 0) {
                 // A named money: its own balance, in its own units, before and after.
-                double ownChange = fx.toUsd(tradeExchange) / fx.getMoneyUsd(moneyAt);
-                box.getChildren().add(2, cardLine("of which " + ForeignAccounts.MONEY_PLURAL[moneyAt], ownMoney(moneyAt, fx.getHolding(moneyAt)) + "  →  "
-                        + ownMoney(moneyAt, Math.max(0, fx.getHolding(moneyAt) + sign * ownChange)), null));
+                double ownChange = fx.toUsd(tradeExchange.amount()) / fx.getMoneyUsd(moneyAt);
+                // the balance in today's units of the money (gold's is ounces: no money's unit)
+                java.util.function.DoubleUnaryOperator shown = x -> moneyAt == ForeignAccounts.GOLD ? x : mr().shownIn(ForeignAccounts.codeOf(moneyAt), x);
+                box.getChildren().add(2, cardLine("of which " + ForeignAccounts.MONEY_PLURAL[moneyAt], ownMoney(moneyAt, shown.applyAsDouble(fx.getHolding(moneyAt))) + "  →  "
+                        + ownMoney(moneyAt, shown.applyAsDouble(Math.max(0, fx.getHolding(moneyAt) + sign * ownChange))), null));
                 // Gold (GD2): the ounces above are the deal at the month's price, which is the line under them.
                 if (moneyAt == ForeignAccounts.GOLD) {
-                    box.getChildren().add(3, cardLine("gold's price this month", goldPrice(fx.getMoneyUsd(ForeignAccounts.GOLD), "ounce"), null));
+                    box.getChildren().add(3, cardLine("gold's price this month", goldPrice(mr().shownUsd(fx.getMoneyUsd(ForeignAccounts.GOLD)), "ounce"), null));
                 }
             }
             // Under gold (GD3) a sale of the largest money ships the gold first, and the cover goes with it.

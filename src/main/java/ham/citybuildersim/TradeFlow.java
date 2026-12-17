@@ -68,13 +68,17 @@ public final class TradeFlow {
     public static String out(Good g)      { return "out:" + g.name(); }
 
     /** This year's trade by partner, off the snapshot's year cells. */
-    public static Sankey byPartner(PartnerTrade.Snapshot s) {
-        return s == null ? Sankey.builder(Sankey.Unit.MONEY).build() : build(s, s.yearCells(), "this year");
+    public static Sankey byPartner(PartnerTrade.Snapshot s) { return byPartner(s, 1); }
+
+    public static Sankey byPartner(PartnerTrade.Snapshot s, double moneyUnit) {
+        return s == null ? Sankey.money(moneyUnit).build() : build(s, s.yearCells(), "this year", moneyUnit);
     }
 
     /** ...and the month's, off its month cells (PartnerTrade.monthCells()). */
-    public static Sankey byPartnerMonth(PartnerTrade.Snapshot s) {
-        return s == null ? Sankey.builder(Sankey.Unit.MONEY).build() : build(s, s.monthCells(), "this month");
+    public static Sankey byPartnerMonth(PartnerTrade.Snapshot s) { return byPartnerMonth(s, 1); }
+
+    public static Sankey byPartnerMonth(PartnerTrade.Snapshot s, double moneyUnit) {
+        return s == null ? Sankey.money(moneyUnit).build() : build(s, s.monthCells(), "this month", moneyUnit);
     }
 
     /** The goods named on one side, the largest first by the cells' value: the first `named` with any trade. */
@@ -98,8 +102,8 @@ public final class TradeFlow {
         return by;
     }
 
-    private static Sankey build(PartnerTrade.Snapshot s, List<PartnerTrade.Cell> cells, String when) {
-        Sankey.Builder b = Sankey.builder(Sankey.Unit.MONEY).style(Sankey.Style.WIDE.withHeads(HEADS));
+    private static Sankey build(PartnerTrade.Snapshot s, List<PartnerTrade.Cell> cells, String when, double moneyUnit) {
+        Sankey.Builder b = Sankey.money(moneyUnit).style(Sankey.Style.WIDE.withHeads(HEADS));
         if (cells == null || cells.isEmpty()) return b.build();
         List<Good> boughtNamed = named(cells, false), soldNamed = named(cells, true);
         Set<Good> inNamed = new LinkedHashSet<>(boughtNamed), outNamed = new LinkedHashSet<>(soldNamed);

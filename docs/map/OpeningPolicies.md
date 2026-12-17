@@ -1,6 +1,6 @@
 # OpeningPolicies.java - 604 lines · 32 methods · 13 constants · interface
 
-`ham/citybuildersim/ui/OpeningPolicies.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/OpeningPolicies.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The opening policies: the popup between "Found the city" and the city's first month, where its promises - pensions,
 > EI, food assistance and subsidies - are set, or the city starts as it stands (FO2, 2026-11-30; one page since UX23).
@@ -36,7 +36,7 @@
 > 
 > DRAWN KEPT (Kept), from a pool of its own: a dial moved sets its figures on the nodes on show.
 
-**Uses:** [Palette](Palette.md) (80), [Kept](Kept.md) (70), [PolicyScreen](PolicyScreen.md) (34), [TaxPolicy](TaxPolicy.md) (14), [PolicyPreview](PolicyPreview.md) (14), [Money](Money.md) (8), [Sector](Sector.md) (6), [Icons](Icons.md) (4), [UserInterface](UserInterface.md) (3), [GameFiles](GameFiles.md) (2), [Game](Game.md) (2), [SaveHeader](SaveHeader.md) (1), [FirstHour](FirstHour.md) (1), [EconomyManager](EconomyManager.md) (1), [Unemployment](Unemployment.md) (1), [Ladder](Ladder.md) (1)
+**Uses:** [Palette](Palette.md) (80), [Kept](Kept.md) (70), [PolicyScreen](PolicyScreen.md) (35), [TaxPolicy](TaxPolicy.md) (14), [PolicyPreview](PolicyPreview.md) (14), [Money](Money.md) (8), [Ladder](Ladder.md) (7), [Sector](Sector.md) (6), [Icons](Icons.md) (4), [UserInterface](UserInterface.md) (3), [GameFiles](GameFiles.md) (2), [Game](Game.md) (2), [SaveHeader](SaveHeader.md) (1), [FirstHour](FirstHour.md) (1), [EconomyManager](EconomyManager.md) (1), [Unemployment](Unemployment.md) (1)
 
 **Used by (3):** [FirstHourBench](FirstHourBench.md), [OpeningBench](OpeningBench.md), [UserInterface](UserInterface.md)
 
@@ -47,8 +47,8 @@
 | 118 | · up and away |
 | 175 | · the keys |
 | 193 | · the dials, as PolicyScreen's Levers have them |
-| 222 | · what is staged |
-| 246 | · the drawing |
+| 223 | · what is staged |
+| 247 | · the drawing |
 | 310 | · what the city starts paying |
 | 358 | · the four rows, by whom |
 | 555 | · what is changed, and the way out |
@@ -69,7 +69,7 @@
 | 97 | `OpeningPolicies.ROW` | `"opening.row"` | The property a row of the page carries its name under, for a harness to find it by. |
 | 100 | `OpeningPolicies.DIAL_KEY` | `"opening.dial"` | The property a dial carries its key under, for a harness to find it by. |
 | 103 | `OpeningPolicies.HEAD` | `"opening.head"` | The property the head carries, for a harness to find it by. |
-| 204 | `OpeningPolicies.DIALS` | `List.of(new Dial("contrib", "What workers pay in", "Pension contribution", "o...` | The dials, in the order of their rows. |
+| 205 | `OpeningPolicies.DIALS` | `List.of(new Dial("contrib", "What workers pay in", "Pension contribution", "o...` | The dials, in the order of their rows. |
 
 ## Fields (state)
 
@@ -107,27 +107,27 @@
 |---:|---:|---|---|
 | 182 | 10 | `boolean key(KeyCode code)` | A key pressed while the popup is up: Enter starts, Esc starts as it stands, P opens no menu over it. |
 
-### the dials, as PolicyScreen's Levers have them (lines 193-221)
+### the dials, as PolicyScreen's Levers have them (lines 193-222)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 196 | 6 | **type** `record Dial(String key, String name, String chip, String of, ToDoubleFunction<TaxPolicy> now, double max, d...` | One of the five dials: its staged key, its name on the page and on its chip, what it is of, the city's value, its top, its step and how it reads. |
-| 198 | 3 | `PolicyScreen.Lever lever(TaxPolicy policy)` _(in OpeningPolicies.Dial)_ | The dial as PolicyScreen's Lever has it, at the city's own value: its ends, its step and its reading are the one source of every word about it. |
-| 217 | 4 | `static Dial dial(String key)` | A dial by its key. |
+| 196 | 7 | **type** `record Dial(String key, String name, String chip, String of, ToDoubleFunction<TaxPolicy> now, Ladder.Grid g...` | One of the five dials: its staged key, its name on the page and on its chip, what it is of, the city's value, its top, its step and how it reads. |
+| 199 | 3 | `PolicyScreen.Lever lever(TaxPolicy policy)` _(in OpeningPolicies.Dial)_ | The dial as PolicyScreen's Lever has it, at the city's own value: its ends, its step and its reading are the one source of every word about it. |
+| 218 | 4 | `static Dial dial(String key)` | A dial by its key. |
 
-### what is staged (lines 222-245)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 225 | 1 | **type** `record Change(String key, String words, Runnable out)` | One staged change in the list: what it is, and what takes it back out. |
-| 228 | 17 | `List<Change> changes()` | Every staged change: the dials in their rows' order, then the sectors protected as one. |
-
-### the drawing (lines 246-309)
+### what is staged (lines 223-246)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 248 | 3 | `void draw()` |  |
-| 253 | 24 | `private void panel()` | The panel in the middle of the window, over the founding screen's dimmed backdrop. |
+| 226 | 1 | **type** `record Change(String key, String words, Runnable out)` | One staged change in the list: what it is, and what takes it back out. |
+| 229 | 17 | `List<Change> changes()` | Every staged change: the dials in their rows' order, then the sectors protected as one. |
+
+### the drawing (lines 247-309)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 249 | 3 | `void draw()` |  |
+| 254 | 23 | `private void panel()` | The panel in the middle of the window, over the founding screen's dimmed backdrop. |
 | 278 | 5 | `private Label title()` |  |
 | 289 | 7 | `private Node titleWithDefaults()` | A first city's title row (TOUR1): the title, and at its right FirstHour.DEFAULTS, the one click past the form and the button Enter presses while nothing is staged. |
 | 298 | 11 | `private Button defaults()` | The defaults button: FirstHour.DEFAULTS, pressed it is "Start as it stands". |

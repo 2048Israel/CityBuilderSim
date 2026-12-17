@@ -1587,20 +1587,31 @@ public class NewGameCheck {
     static void after(Path root, String said, Founding lived, Founding next, java.util.function.Consumer<Game> life,
                       java.util.function.Predicate<Game> caused) throws Exception {
         String name = said.replaceAll("[^a-z0-9]", "");
-        Game used = quietly(() -> {
-            Game g = SaveFileCheck.handFounded(root, "used-" + name, lived);
-            life.accept(g);
-            return g;
-        });
+        Game used = quietly(() -> SaveFileCheck.handFounded(root, "used-" + name, lived));
+        FoundingIdentity first = foundingIdentity(used);
+        quietly(() -> life.accept(used));
         assertTrue("the fixture: " + said, caused.test(used));
+        FoundingIdentity previous = foundingIdentity(used);
         quietly(() -> used.newGame(next));
+        FoundingIdentity nextIdentity = foundingIdentity(used);
+        assertTrue("after " + said + ": refounding replaces both prior identities and clears their pair, origin and write session",
+                nextIdentity.unwritten() && nextIdentity.replaces(first) && nextIdentity.replaces(previous));
         Game fresh = quietly(() -> SaveFileCheck.handFounded(root, "fresh-" + name, next));
         standsAsFresh("after " + said, fresh, used);
     }
 
     /** Every field of the two games but the kept, then two months of each. */
     static void standsAsFresh(String said, Game fresh, Game used) throws Exception {
-        none(said + ": every field of the game is a fresh one's", SaveFileCheck.WholeState.off(fresh, used, kept()));
+        FoundingIdentity freshIdentity = foundingIdentity(fresh), usedIdentity = foundingIdentity(used);
+        assertTrue(said + ": independent foundings have distinct valid root identities shared by their city and history, with no prior write metadata",
+                freshIdentity.unwritten() && usedIdentity.unwritten() && freshIdentity.replaces(usedIdentity));
+        java.util.Set<String> independent = new java.util.TreeSet<>(kept());
+        // Separate founded identities were proved above; every other field remains compared.
+        independent.add("dataSave.cityId");
+        independent.add("historySave.cityId");
+        independent.add("dataSave.timelineId");
+        independent.add("historySave.timelineId");
+        none(said + ": every field of the game is a fresh one's", SaveFileCheck.WholeState.off(fresh, used, independent));
         for (int m = 1; m <= 2; m++) {
             quietly(fresh::toggleNextMonth);
             quietly(used::toggleNextMonth);
@@ -1619,11 +1630,73 @@ public class NewGameCheck {
         used.awaitSaves();
     }
 
-    /** The city's own save, as it is written. */
+    /** Independent foundings' saves, apart from their distinct founded-city identities. */
     static com.google.gson.JsonElement saveOf(Game g) throws Exception {
+        FoundingIdentity identity = foundingIdentity(g);
+        String previousToken = writtenToken(g, USED_SLOT);
         quietly(() -> g.saveGame(USED_SLOT, "used"));
         g.awaitSaves();
-        return com.google.gson.JsonParser.parseString(Files.readString(g.getGameFiles().saveFile(USED_SLOT)));
+        com.google.gson.JsonObject saved = com.google.gson.JsonParser.parseString(Files.readString(g.getGameFiles().saveFile(USED_SLOT))).getAsJsonObject();
+        assertTrue("the independent founding's actual month " + g.getMonth() + " save owns a fresh matching native pair on its proved root timeline",
+                nativeFoundingPair(g, USED_SLOT, identity, previousToken, saved));
+        saved.remove("cityId");
+        return saved;
+    }
+
+    /** Captured without asking writeSession(), whose getter would create the session being checked. */
+    record FoundingIdentity(String cityId, String timelineId, String pairToken, DataSave city,
+                            HistorySave history, SavedTimeline.Session session, boolean root, boolean unwritten) {
+        boolean replaces(FoundingIdentity previous) {
+            return !java.util.Objects.equals(cityId, previous.cityId)
+                    && !java.util.Objects.equals(timelineId, previous.timelineId)
+                    && city != previous.city && history != previous.history
+                    && (session == null || session != previous.session);
+        }
+    }
+
+    static FoundingIdentity foundingIdentity(Game g) {
+        DataSave city = (DataSave) read(g, "dataSave");
+        SavedTimeline.Session session = (SavedTimeline.Session) read(city, "writeSession");
+        HistorySave history = g.getHistorySave();
+        String id = city.getCityId(), timeline = city.getTimelineId(), token = city.getSavePairToken();
+        SavedTimeline.Context initial = session == null ? null : (SavedTimeline.Context) read(session, "initial");
+        boolean root = uuid(id) && id.equals(timeline) && id.equals(history.getCityId())
+                && timeline.equals(history.getTimelineId()) && city.getTimelineAncestors().isEmpty()
+                && history.getTimelineAncestors().isEmpty() && city.getHistoryOrigin() == null
+                && (session == null || session.loaded == null && session.sourceOrigin() == null
+                        && id.equals(initial.cityId()) && timeline.equals(initial.timelineId()) && initial.ancestors().isEmpty());
+        return new FoundingIdentity(id, timeline, token, city, history, session, root,
+                root && token == null && history.getSavePairToken() == null && session == null);
+    }
+
+    static boolean uuid(String value) {
+        if (value == null) return false;
+        try { return java.util.UUID.fromString(value).toString().equals(value); }
+        catch (IllegalArgumentException invalid) { return false; }
+    }
+
+    static String writtenToken(Game g, int slot) throws java.io.IOException {
+        Path city = g.getGameFiles().saveFile(slot);
+        return Files.isRegularFile(city) ? SavedHistory.read(city, false).pairToken : null;
+    }
+
+    /** The existing real write must prove the identity metadata omitted by the figure comparison. */
+    static boolean nativeFoundingPair(Game g, int slot, FoundingIdentity identity, String previousToken,
+                                     com.google.gson.JsonObject saved) throws java.io.IOException {
+        GameFiles files = g.getGameFiles();
+        SavedHistory.Metadata city = SavedHistory.read(files.saveFile(slot), false);
+        SavedHistory.Metadata history = SavedHistory.read(files.historyFile(slot), true);
+        FoundingIdentity live = foundingIdentity(g);
+        return identity.root && live.root && identity.city == live.city && identity.history == live.history
+                && identity.cityId.equals(live.cityId) && identity.timelineId.equals(live.timelineId)
+                && identity.cityId.equals(city.cityId) && identity.timelineId.equals(city.timelineId)
+                && identity.cityId.equals(history.cityId) && identity.timelineId.equals(history.timelineId)
+                && uuid(city.pairToken) && !city.pairToken.equals(previousToken)
+                && city.timelineAncestors.isEmpty() && history.timelineAncestors.isEmpty()
+                && city.originSourceHash == null && city.originSnapshotHash == null
+                && (!saved.has("historyOrigin") || saved.get("historyOrigin").isJsonNull())
+                && live.session != null && live.session.loaded == null && live.session.sourceOrigin() == null
+                && SavedHistory.verifiesWrittenPair(files, slot, g.getMonth(), identity.cityId, city.pairToken);
     }
 
     static void none(String label, java.util.List<String> off) {
@@ -1683,6 +1756,7 @@ public class NewGameCheck {
             return g;
         });
         Game used = quietly(() -> SaveFileCheck.handFounded(root, "poison-used", Founding.defaults()));
+        FoundingIdentity first = foundingIdentity(used), borrowed = foundingIdentity(other);
         int set = 0;
         for (java.lang.reflect.Field f : Game.class.getDeclaredFields()) {
             if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) || f.isSynthetic() || f.isAnnotationPresent(OutlivesTheCity.class)) continue;
@@ -1693,6 +1767,9 @@ public class NewGameCheck {
         }
         assertTrue("the fixture: all " + citys + " are another city's or nobody's", set == citys && used.getMonth() == POISON);
         quietly(() -> used.newGame(Founding.defaults()));
+        FoundingIdentity nextIdentity = foundingIdentity(used);
+        assertTrue("after a game of nobody's fields: refounding replaces both real prior identities and clears their pair, origin and write session",
+                nextIdentity.unwritten() && nextIdentity.replaces(first) && nextIdentity.replaces(borrowed));
         standsAsFresh("after a game of nobody's fields", quietly(() -> SaveFileCheck.handFounded(root, "poison-fresh", Founding.defaults())), used);
     }
 
@@ -1737,7 +1814,7 @@ public class NewGameCheck {
                 "FundScreen.query", "FundScreen.resultsFilter", "FundScreen.resultsQuery", "FundScreen.searchRows", "HistoryScreen.gdpLayers",
                 "HistoryScreen.historyLog", "HistoryScreen.historySeeded", "InfrastructureScreen.freightDivision", "LandScreen.detailsOpen", "HouseholdDebtPanel.adult",
                 "HouseholdDebtPanel.annual", "HouseholdDebtPanel.stage", "HouseholdDebtPanel.tier", "PeopleScreen.householdPerFamily", "PeopleScreen.yearView",
-                "PeopleScreen.coverView", "PeopleScreen.statementView", "PolicyScreen.promisesView", "AlertsScreen.order",
+                "PeopleScreen.matrixView", "PeopleScreen.statementView", "PolicyScreen.promisesView", "AlertsScreen.order",
                 "ServicesScreen.schoolingStage", "RankingsScreen.aroundYou", "RankingsScreen.atAge", "RankingsScreen.browseAll", "RankingsScreen.drawer",
                 "RankingsScreen.filter", "RankingsScreen.measure", "SectorScreen.freightDivision", "SectorScreen.showChange",
                 "SectorScreen.showShare", "SectorScreen.statementView", "TradeScreen.byBusiness", "PartnersPage.good", "PartnersPage.span", "TradeScreen.showRiver");
@@ -1766,6 +1843,12 @@ public class NewGameCheck {
                 "InputFence.heldBack", "InputFence.typedHeld", "InputFence.releases");
         windows("the saved cities' board, made again for the city in play", "RankingsScreen.leftOut", "RankingsScreen.notAtAge", "RankingsScreen.onBoardAtAge",
                 "RankingsScreen.onBoardMonth", "RankingsScreen.overKey", "RankingsScreen.readAgain", "RankingsScreen.reading", "RankingsScreen.savedReadable");
+        // SVS1: the saves the window hands the writer are its own, whichever city handed them over; a switch's save is still out as the next city opens.
+        windows("the window's saves in the writer: their numbers, which only rise, and the pulse that takes their reports while any is out (SVS1)",
+                "UserInterface.savesWaited", "UserInterface.reportKeys", "AnimationTimer.active");
+        windows("the saving card's: whether it waits for an exit, and the slot of a numbered Save that failed meanwhile, held for that exit (SVS1)",
+                "UserInterface.savingForExit", "UserInterface.failedSlot");
+        windows("set as the window closes with its city saved, for stop() as the game goes (SVS1)", "UserInterface.exitSaveTried");
     }
 
     /** The same of the parts only a window shown has - its frame, the alerts' row, the needs, the map, its card and lit set (UX2-UX5, MWT1) - which MapHooksCheck 10 reads in one. */

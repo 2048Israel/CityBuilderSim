@@ -23,8 +23,8 @@ import java.util.function.Function;
  */
 public final class LeastWindow {
 
-    /** The least the scene is let be, in logical px: a 1080p screen at 200% scaling (REV-TOUR2 delta 10, as revised). */
-    public static final double WIDE = 960, HIGH = 540;
+    /** The least the scene is let be, in logical px: a 1080p screen at 150% scaling, the smallest real screen (WIN1, Jerus 2026-12-16: "Yes, 1280×720"; 960 x 540 from REV-TOUR2 delta 10). */
+    public static final double WIDE = 1280, HIGH = 720;
 
     /** What the window's screen and frame give it: the screen's visual bounds (logical px) and its own scale, the window's output scale, and the frame round the scene (logical px). */
     public record Room(Rectangle2D visual, double screenX, double screenY, double scaleX, double scaleY, double frameW, double frameH) {

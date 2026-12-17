@@ -1,6 +1,6 @@
-# MediumTermBond.java - 255 lines · 18 methods · 1 constants · model
+# MediumTermBond.java - 256 lines · 18 methods · 1 constants · model
 
-`ham/citybuildersim/MediumTermBond.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MediumTermBond.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The amortizing bond: the workhorse of municipal finance - at 5 to 30 years in
 > fives, one coupon, each sale its own line (CD2). It was the serial bond; the
@@ -62,7 +62,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 42 | 214 | **type** `public class MediumTermBond extends Debt` | The amortizing bond: the workhorse of municipal finance - at 5 to 30 years in fives, one coupon, each sale its own line (CD2). |
+| 42 | 215 | **type** `public class MediumTermBond extends Debt` | The amortizing bond: the workhorse of municipal finance - at 5 to 30 years in fives, one coupon, each sale its own line (CD2). |
 | 48 | 5 | `public static int nearestYears(int years)` | The one of YEARS nearest this many years; the shorter on a tie. |
 | 57 | 3 | `public double couponRate()` | The one coupon, a year, that the auction set at issue (the stop itself): the screen's name for the bond, "20-year amortizing bond at 4.21%". |
 | 67 | 3 | `public MediumTermBond(double faceValue, int months, int monthStarted, double couponRate)` |  |
@@ -72,13 +72,13 @@
 | 143 | 3 | `public double getIssuePrice()` |  |
 | 148 | 3 | `protected double principalOwed()` |  |
 | 153 | 3 | `public int getMaturityMonth()` |  |
-| 158 | 3 | `public boolean isMatured()` |  |
-| 163 | 3 | `public String getType()` |  |
-| 169 | 3 | `protected double couponOwed()` | On what is still out, not on the original face. |
-| 174 | 3 | `public double getPrincipalPerSlice()` | How much principal is retired on each anniversary. |
-| 178 | 3 | `public int getSlicesRemaining()` |  |
-| 191 | 28 | `protected double[] scheduleOwed()` | Coupon on the declining balance, with a principal slice each anniversary. |
-| 222 | 20 | `protected double[] couponScheduleOwed()` | The coupon on the balance each month, before the slice that month repays: scheduleOwed()'s coupon, with the principal left out. |
-| 245 | 3 | `protected void redenominateSchedule(double scale)` | The amortisation slice, in the new unit. |
-| 251 | 3 | `protected void shrinkSchedule(double k)` | Part of the piece bought back (CD4, Debt.retirePart()): the slice shrinks with the balance, a dollar piece's too - it is not a change of unit. |
+| 158 | 4 | `public boolean isMatured()` |  |
+| 164 | 3 | `public String getType()` |  |
+| 170 | 3 | `protected double couponOwed()` | On what is still out, not on the original face. |
+| 175 | 3 | `public double getPrincipalPerSlice()` | How much principal is retired on each anniversary. |
+| 179 | 3 | `public int getSlicesRemaining()` |  |
+| 192 | 28 | `protected double[] scheduleOwed()` | Coupon on the declining balance, with a principal slice each anniversary. |
+| 223 | 20 | `protected double[] couponScheduleOwed()` | The coupon on the balance each month, before the slice that month repays: scheduleOwed()'s coupon, with the principal left out. |
+| 246 | 3 | `protected void redenominateSchedule(double scale)` | The amortisation slice, in the new unit. |
+| 252 | 3 | `protected void shrinkSchedule(double k)` | Part of the piece bought back (CD4, Debt.retirePart()): the slice shrinks with the balance, a dollar piece's too - it is not a change of unit. |
 

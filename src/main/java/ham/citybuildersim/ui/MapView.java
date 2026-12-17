@@ -3719,7 +3719,7 @@ final class MapView {
         if (globe.planeHolds(sx, sy) && globe.plotAt(sx, sy, xy)) {
             long x = (long) Math.floor(xy[0]), y = (long) Math.floor(xy[1]);
             LandReads.Point point = point(land, x, y);
-            words = point == null ? null : point.words(land, market, null, x, y, CARD_FIELDS);
+            words = point == null ? null : point.words(land, market, null, x, y, CARD_FIELDS, ui.game.getMoneyReform());
         } else {
             double[] ll = globe.latLonAt(sx, sy);
             if (ll == null) {
@@ -4168,7 +4168,7 @@ final class MapView {
         // where it is by the nearest place and its geology, the fields - with at L0 the building or road first.
         List<String> lines = new ArrayList<>();
         if (what != null) lines.add(what);
-        lines.addAll(ground.words(land, market, ui.game.getLandManager().getLandmasses(), x, y, CARD_FIELDS));
+        lines.addAll(ground.words(land, market, ui.game.getLandManager().getLandmasses(), x, y, CARD_FIELDS, ui.game.getMoneyReform()));
         // (UX5) ...and over a building on the plain ground, what a click does.
         if (!landTools && what != null && buildingAt(sx, sy) != null) lines.add(NationsMap.CLICK_FOR_CARD);
         // ...and over an offer, how to buy it (0.7.137, board 4); over ground that is no offer's but may be picked, or is, the
@@ -4426,7 +4426,8 @@ final class MapView {
 
     int buyParcels(List<Integer> ids) {
         Game game = ui.game;
-        return purchaseReads.buy(game.getCityLand().key(), () -> game.buyLandParcels(ids));
+        int in = Kept.gesture();   // the money of the gesture that bought (REV-CUR1 delta 7, Game.Gated)
+        return purchaseReads.buy(game.getCityLand().key(), () -> game.buyLandParcels(in, ids));
     }
 
     boolean officePurchaseReady() {
@@ -4852,9 +4853,9 @@ final class MapView {
             + String.format("%,.0f", DepositMarks.ICON_CELLS_MOST * (double) World.CELL * World.PLOT_M / 1000) + " km) the map is too wide for them.";
 
     /** ...and the Trade routes chip's (WN3). */
-    static String tradeTip() {
+    private String tradeTip() {
         return "This month's trade as routes from the city: violet what we sell, sand what we buy, the width by money, none for a partner under "
-                + Currency.writing().write("0.3M") + " a month at 2025's prices (the same trade in the money of the day)."
+                + Money.unitPrice(tradeFeed().minLane()) + " a month."
                 + " Partners the same way share a lane. On a generated world, the biggest partners as arrows at the map's edge.";
     }
 
@@ -5606,8 +5607,14 @@ final class MapView {
         // WN4: the money's rate this month where the city has the world's moneys, else the file's year.
         // XR4: ...and the policy rate of its central bank where the money is one of the eight and the city has the policy rates (a row, else none).
         WorldMoneys moneys = g.getWorldMoneys();
-        NationsMap.Card c = nm.card(ns, nationShown, Nations.yearOf(g.getMonth()), globe.cityLat(), globe.cityLon(), g.getForeignAccounts().getRate(),
-                tradeFeed().yearToDate(nationShown), moneys == null ? Double.NaN : moneys.rateOfNation(nationShown), g.getPolicyRates());
+        // CUR1: the model keeps these in the moneys' founding units; the card says them in today's (MoneyReform), the file's year rate as the month's is.
+        MoneyReform mr = g.getMoneyReform();
+        int year = Nations.yearOf(g.getMonth());
+        Nations.Year inYear = ns.year(nationShown, year);
+        double monthRate = moneys == null ? Double.NaN : moneys.rateOfNation(nationShown);
+        double unitsPerUsd = mr.shownRate(inYear.money() == null ? "" : inYear.money(), monthRate > 0 && !Double.isInfinite(monthRate) ? monthRate : inYear.rateToUsd());
+        NationsMap.Card c = nm.card(ns, nationShown, year, globe.cityLat(), globe.cityLon(), mr.shownLocalPerUsd(g.getForeignAccounts().getRate()),
+                tradeFeed().yearToDate(nationShown), unitsPerUsd, g.getPolicyRates());
         nationKey = nationCardKey();
         Label name = new Label(c.name());
         name.setStyle(Palette.strong(15, Palette.TEXT));
@@ -5975,6 +5982,8 @@ final class MapView {
         close.setMinWidth(Region.USE_PREF_SIZE);
         nationsChip = layerChip("Nations", NATIONS_TIP, this::flipNations);
         tradeChip = layerChip("Trade routes", tradeTip(), this::flipTrade);
+        javafx.scene.control.Tooltip tradeTooltip = Kept.tipOf(tradeChip);
+        tradeTooltip.setOnShowing(event -> tradeTooltip.setText(tradeTip()));
         bordersChip = layerChip("Borders", BORDERS_TIP, this::flipBorders);
         resourcesChip = layerChip("Resources", RESOURCES_TIP, this::flipResources);
         nationsGroup = new HBox(Palette.GAP_TIGHT, nationsChip, tradeChip, bordersChip, resourcesChip);

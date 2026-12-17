@@ -5,6 +5,7 @@ import ham.citybuildersim.BusinessInvestment;
 import ham.citybuildersim.BuildingsTemplate;
 import ham.citybuildersim.Formats;
 import ham.citybuildersim.Game;
+import ham.citybuildersim.MoneyText;
 import ham.citybuildersim.Good;
 import ham.citybuildersim.GoodsMarket;
 import ham.citybuildersim.NewUnit;
@@ -283,12 +284,15 @@ public final class FoodProcessing extends Sector {
 
         if (best == null) {
             if (unprofitable != null) {
-                return BusinessInvestment.Decision.no(sector, unprofitableEatsMeat
-                        ? String.format("the city eats what a %s makes, but at %s a kilo "
-                                + "for meat there is nothing left in it after the wages",
-                                unprofitable, Formats.INSTANCE.cash(getMeatPrice()))
-                        : String.format("a %s would not clear its own costs at the price "
-                                + "it would get for what it makes", unprofitable));
+                if (unprofitableEatsMeat) {
+                    MoneyText.Writer w = new MoneyText.Writer();
+                    return BusinessInvestment.Decision.no(sector, w.keep(String.format(
+                            "the city eats what a %s makes, but at %s a kilo "
+                                    + "for meat there is nothing left in it after the wages",
+                            unprofitable, w.price(getMeatPrice()))));
+                }
+                return BusinessInvestment.Decision.no(sector, String.format(
+                        "a %s would not clear its own costs at the price it would get for what it makes", unprofitable));
             }
             if (staffingHold != null) {
                 return BusinessInvestment.Decision.unstaffed(sector, staffingHold, staffingHold.why());

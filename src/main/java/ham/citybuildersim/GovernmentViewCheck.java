@@ -99,14 +99,22 @@ public final class GovernmentViewCheck {
         check("NaN and infinity are not a wealth band", GovernmentView.bandFor(Double.NaN) == null
                 && GovernmentView.bandFor(Double.POSITIVE_INFINITY) == null);
         bandMargin();
+        // FWR1 (Jerus, 2026-12-14): a government in debt owes its years; it does not hold a negative number of them.
+        check("a government in debt reads \"owes 12.6 years of its revenue\", not \"holds -12.6\"",
+                GovernmentView.yearsWords(-12.6).equals("owes " + String.format("%.1f", 12.6) + " years of its revenue"));
+        check("...one with wealth \"holds 3.2 years\", and one at nothing holds it",
+                GovernmentView.yearsWords(3.2).equals("holds " + String.format("%.1f", 3.2) + " years of its revenue")
+                        && GovernmentView.yearsWords(-.01).startsWith("holds ") && GovernmentView.yearsWords(0).startsWith("holds "));
         GameFiles files = GameFiles.scratch("governmentviewcheck");
         Game g = new Game(files);
         quiet(g::run);
         check("a new city has no invented annual revenue", Double.isNaN(GovernmentView.of(g).wealthYears()));
         HistorySave h = g.getHistorySave();
         for (int m = 1; m < GovernmentView.REVENUE_MONTHS; m++) h.appendMonth(m, key -> "revenue".equals(key) ? 100 : 0);
+        ResearchCheck.atMonth(g, GovernmentView.REVENUE_MONTHS - 1);
         check("eleven recorded months are not treated as twelve", GovernmentView.of(g).band() == null);
         h.appendMonth(GovernmentView.REVENUE_MONTHS, key -> "revenue".equals(key) ? 100 : 0);
+        ResearchCheck.atMonth(g, GovernmentView.REVENUE_MONTHS);
         near("the first full year is its twelve receipts", GovernmentView.of(g).annualRevenue(), 100 * GovernmentView.REVENUE_MONTHS);
 
         System.out.println("--- 2. the asset bridge and the debt counted once ---");
@@ -142,6 +150,16 @@ public final class GovernmentViewCheck {
                 + g.getForeignAccounts().getReserves() - (g.getDebtManager().getAllPrincipal()
                 + g.getCentralBank().getAdvancesToTreasury() + g.getDebtManager().getIndexationOwed()));
         near("years uses the recorded revenue", v.wealthYears(), v.netWealth() / v.annualRevenue());
+        // REV-FWR1 9: the alert row's wealth card says a debt the same way: "Owes 840.2 years of its revenue", never "-840.2 years".
+        LongTermBond deep = new LongTermBond(10 * (Math.abs(v.netWealth()) + v.annualRevenue()), 120, g.getMonth(), .04);
+        g.getDebtManager().getDebt().add(deep);
+        double owes = GovernmentView.of(g).wealthYears();
+        String line = "";
+        for (Alerts.Reading r : Alerts.measure(g)) if (r.kind() == Alerts.Kind.WEALTH) line = r.line();
+        check("fixture: a government deep in debt", owes < -1);
+        check("the alert row's wealth card says it owes its years: \"" + line + "\"",
+                line.equals("Owes " + String.format("%.1f", -owes) + " years of its revenue"));
+        g.getDebtManager().getDebt().remove(deep);
         double oldNet = v.netWealth();
         quiet(() -> g.fundPayIn(500));
         near("a treasury-to-fund transfer does not make government wealth", GovernmentView.of(g).netWealth(), oldNet);
@@ -153,14 +171,20 @@ public final class GovernmentViewCheck {
 
         System.out.println("--- 3. trailing revenue, zero receipts, and old folded history ---");
         h.appendMonth(13, key -> "revenue".equals(key) ? 400 : 0);
+        ResearchCheck.atMonth(g, 13);
         near("month thirteen replaces the oldest month", GovernmentView.of(g).annualRevenue(), 11 * 100 + 400);
         for (int m = 14; m <= 25; m++) h.appendMonth(m, key -> 0);
+        ResearchCheck.atMonth(g, 25);
         check("twelve zero receipts yield no band, not infinite wealth", GovernmentView.of(g).annualRevenue() == 0
                 && GovernmentView.of(g).band() == null);
         for (int m = 26; m <= HistorySave.MONTHLY_KEPT + 24; m++) {
             final double receipt = m;
             h.appendMonth(m, key -> "revenue".equals(key) ? receipt : 0);
         }
+        // These normal revenue fixtures represent the city on the graph's date, not future observations.
+        ResearchCheck.atMonth(g, h.getMonth().get(h.months() - 1));
+        check("R19 dated government revenue fixture keeps its actual city clock at the recorded endpoint",
+                g.getMonth() == HistorySave.MONTHLY_KEPT + 24 && g.getMonth() == h.getMonth().get(h.months() - 1));
         v = GovernmentView.of(g);
         double lastReceipt = HistorySave.MONTHLY_KEPT + 24;
         double tailReceipts = GovernmentView.REVENUE_MONTHS * (2 * lastReceipt - GovernmentView.REVENUE_MONTHS + 1) / 2;
@@ -168,6 +192,15 @@ public final class GovernmentViewCheck {
                 tailReceipts);
 
         System.out.println("--- 4. advice reads the current policy and quote, never moving either ---");
+        LongTermBond earlierPaper = (LongTermBond) g.getDebtManager().getDebt().get(0);
+        LongTermBond advicePaper = new LongTermBond(earlierPaper.getOustandingPrincipal(), earlierPaper.getRemainingMonths(),
+                g.getMonth(), earlierPaper.getCouponRate());
+        g.getDebtManager().getDebt().set(0, advicePaper);
+        check("fixture: advice reads identical coupon paper issued at the actual clock with a future maturity",
+                advicePaper.getMaturityMonth() > g.getMonth()
+                        && advicePaper.getOustandingPrincipal() == earlierPaper.getOustandingPrincipal()
+                        && advicePaper.getCouponRate() == earlierPaper.getCouponRate()
+                        && advicePaper.getRemainingMonths() == earlierPaper.getRemainingMonths());
         // The stored last strike deliberately differs from a new strike. A
         // reader calling quoteBuyback() would overwrite this rate and inputs.
         double[] savedMarket = g.getDebtManager().marketToSave();
@@ -229,6 +262,9 @@ public final class GovernmentViewCheck {
         policyAdvice();
 
         System.out.println("--- 5. the same reading after a save, before another month ---");
+        // This synthetic revenue history stands for a grown city, not future observations of a founding.
+        // Match its model date before saving so the load's required future-history cut keeps that same year.
+        ResearchCheck.atMonth(g, h.getMonth().get(h.months() - 1));
         GovernmentView before = GovernmentView.of(g);
         quiet(() -> g.saveGame(10, "GV1 scratch"));
         Game loaded = new Game(files);

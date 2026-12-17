@@ -1,6 +1,6 @@
 # Parking.java - 1,038 lines · 77 methods · 3 constants · model
 
-`ham/citybuildersim/Parking.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Parking.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > Aggregate shared parking pools, rights and leases over the housing stock. One pool per housing recipe (template id):
 > its supply S (standing structures x recipe.sharedParking), the included rights I (standing structures x the sum over
@@ -18,7 +18,7 @@
 
 **Uses:** [HousingInventory](HousingInventory.md) (26), [HousingRecipe](HousingRecipe.md) (12), [FamilyModel](FamilyModel.md) (7), [RealEstate](RealEstate.md) (5), [HouseholdBalance](HouseholdBalance.md) (4), [HousingForms](HousingForms.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [Household](Household.md) (3), [Game](Game.md) (2), [HousingChoice](HousingChoice.md) (2), [Retail](Retail.md) (1), [EconomyManager](EconomyManager.md) (1), [OwnerHousehold](OwnerHousehold.md) (1), [OrphanHousehold](OrphanHousehold.md) (1), [PrisonerHousehold](PrisonerHousehold.md) (1)
 
-**Used by (11):** [DataSave](DataSave.md), [Game](Game.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [HousingView](HousingView.md), [HousingViewCheck](HousingViewCheck.md), [ParkingCheck](ParkingCheck.md), [RealEstate](RealEstate.md), [SaveFileCheck](SaveFileCheck.md)
+**Used by (12):** [DataSave](DataSave.md), [Game](Game.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [HousingView](HousingView.md), [HousingViewCheck](HousingViewCheck.md), [ParkingCheck](ParkingCheck.md), [RealEstate](RealEstate.md), [ReformPanelTwin](ReformPanelTwin.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Constants
 

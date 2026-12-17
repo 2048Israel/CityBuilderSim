@@ -131,7 +131,7 @@ public final class MoneyBench {
                     if (s.floorOpen) { s.floorMonths = 0; s.floorShare = ham.citybuildersim.VaultFloor.DEFAULT_SHARE; }
                     s.tradeBuying = !"sell".equals(state);
                     s.tradeMoney = null;
-                    s.tradeExchange = "ask".equals(state) ? Math.max(0, g.getCash()) / 3 : "sell".equals(state) ? g.getForeignAccounts().sellableReserves() / 3 : 0;
+                    s.tradeExchange = g.draft("ask".equals(state) ? Math.max(0, g.getCash()) / 3 : "sell".equals(state) ? g.getForeignAccounts().sellableReserves() / 3 : 0);
                     if ("nation".equals(at[1])) s.openNation("nothing".equals(state) ? stranger() : partner());
                     else s.open(at[1]);
                 }
@@ -509,6 +509,11 @@ public final class MoneyBench {
     public static String pageOf(String name) { return BankScreen.pageOf(name); }
     public static String partOf(String name) { return BankScreen.partOf(name); }
 
+    /** The land office's world price in its parts, from them (LandScreen.partsWords()): MoneyReformCheck's, after the dollar drops zeros (REV-CUR1 delta 2, 6). */
+    public static String landParts(ham.citybuildersim.MoneyReform mr, double openingUsd, double usLevel, double premium, double crowding) {
+        return LandScreen.partsWords(mr, openingUsd, usLevel, premium, crowding);
+    }
+
     /** Its books' three parts as the jump chips land on them, and the page's own name. */
     public static final String BOOKS = BankScreen.BOOKS, PROFIT_PART = BankScreen.PROFIT_PART, SHEET_PART = BankScreen.SHEET_PART, CAPITAL_PART = BankScreen.CAPITAL_PART;
 
@@ -531,6 +536,30 @@ public final class MoneyBench {
             List<String> out = new ArrayList<>();
             for (BankScreen.PageCard p : frame.ui.bankScreen.pageCards()) out.add(p.name());
             return out;
+        });
+    }
+
+    /** Measure the drawn card and viewport independently of the scroll calculation.
+     * All distances here are scene pixels, including the inset and the space after the card. */
+    public record Landing(double scale, double offset, double expected, double height) {}
+
+    public Landing landing(boolean bank, String key) throws Exception {
+        return frame.read(() -> {
+            ScrollPane pane = bank ? frame.ui.bankScreen.body : frame.ui.financesScreen.body;
+            Node page = pane.getContent();
+            Node[] target = {bank ? frame.ui.bankScreen.targets.get(key) : null};
+            if (!bank) FrameBench.walk(page, n -> {
+                if (key.equals(n.getProperties().get(FinancesScreen.CARD)) && PagePictures.shown(n)) target[0] = n;
+            });
+            Node viewport = pane.lookup(".viewport");
+            Bounds view = viewport.localToScene(viewport.getLayoutBounds());
+            Bounds all = page.localToScene(page.getBoundsInLocal());
+            Bounds card = target[0].localToScene(target[0].getBoundsInLocal());
+            double scale = all.getHeight() / page.getBoundsInLocal().getHeight();
+            double fromStart = card.getMinY() - all.getMinY();
+            double fromEnd = all.getMaxY() - card.getMinY();
+            double expected = Math.min(fromStart, Math.max(12 * scale, view.getHeight() - fromEnd));
+            return new Landing(scale, card.getMinY() - view.getMinY(), expected, view.getHeight());
         });
     }
 

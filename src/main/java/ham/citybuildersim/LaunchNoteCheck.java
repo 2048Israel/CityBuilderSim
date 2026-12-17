@@ -155,16 +155,16 @@ public class LaunchNoteCheck {
             String said = String.join(" ", b.words());
             check(at + ": its heading thanks the player for playing " + GameVersion.NAME, said.contains("Thanks for playing " + GameVersion.NAME));
             check(at + ": 1, the demo is the whole game, free until the paid release in late January 2027",
-                    said.contains("This demo is the whole game, free until the paid release in late January 2027."));
-            check(at + ": 2, after that the free demo stops at 1950", said.contains("After that, the free demo stops at 1950"));
-            check(at + ": 3, the saves carry over to the full game if they buy it", said.contains("your saves carry over to the full game if you buy it."));
+                    said.contains("The full game is free until the paid release in late January 2027."));
+            check(at + ": 2, after that the free demo stops at 1950", said.contains("After that, the free demo ends in 1950."));
+            check(at + ": 3, the saves carry over to the full game if they buy it", said.contains("Your saves transfer if you buy the game."));
             check(at + ": 4, until then a new version may not load old saves, and bugs may show",
-                    said.contains("Until then, a new version may not load your old saves, and you may run into bugs."));
+                    said.contains("Until then, you may encounter bugs. Updates may prevent older saves from loading."));
             check(at + ": no word of the note says March", !said.contains("March"));
             check(at + ": 5, the start screen has a short tutorial, and the menu opens it again in any city (TOUR2)",
-                    said.contains("The start screen has a short tutorial") && said.contains(FirstHour.MENU + " in the menu opens it again in any city"));
-            check(at + ": 6, feedback is greatly appreciated, and Send feedback is where it goes",
-                    said.contains("feedback is greatly appreciated") && said.contains("Send feedback in the menu"));
+                    said.contains("The start screen offers a tutorial.") && said.contains("Replay it in any city from Menu > " + FirstHour.MENU + "."));
+            check(at + ": 6, Send feedback delivers comments to the developer",
+                    said.contains("Use Menu > Send feedback to contact me directly."));
             check(at + ": it is drawn over the title's backdrop", b.overBackdrop());
             List<String> faults = b.faults();
             check(at + ": it fits: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
@@ -177,7 +177,7 @@ public class LaunchNoteCheck {
             check(at + ": the main menu fits with it: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
             b.opening(false);
             check(at + ": with the switch off, the same launch opens on the main menu", b.screen().equals("showMainMenu")
-                    && String.join(" ", b.words()).indexOf("The start screen has a short tutorial") < 0, b.screen());
+                    && String.join(" ", b.words()).indexOf("The start screen offers a tutorial.") < 0, b.screen());
             b.opening(true);
             check(at + ": ...and with it on, on the note again", b.screen().equals(LaunchNoteBench.noteScreen()), b.screen());
             b.close();
@@ -452,7 +452,10 @@ public class LaunchNoteCheck {
         quietly(() -> b.openCity(Founding.defaults()));
         check("a city is open", b.cityOpen());
         b.menu();
-        check("the main menu over the city has Send feedback", b.hasButton("Send feedback"));
+        check("the pause box goes to the main menu and keeps Quit to desktop inside the window",
+                b.hasButton("Main menu") && b.hasButton("Quit to desktop") && b.over("Quit to desktop").isEmpty());
+        b.press("Main menu");
+        check("the globe has Send feedback", b.hasButton("Send feedback"));
         check("Send feedback stands inside the window, over no other button and no word, beside the city's longest column",
                 b.over("Send feedback").isEmpty(), b.over("Send feedback").toString());
         // SCW1 (MFT1): the version line under the city's column - Quit, its last button, stood over it at 1536 x 864 until then.
@@ -461,23 +464,24 @@ public class LaunchNoteCheck {
         check("at 1536 x 864 Quit, the city's column's last button, stands inside the window over no button and no word: the version line clears it",
                 quitOver.isEmpty(), quitOver.toString());
         // TOUR2: the city's column is a row longer (the tutorial's), so at 1536 x 864 its gaps close as far as it needs, no further.
-        check("at 1536 x 864 the version sits beside the column, whose gaps close no further than the column needs: under the mockups', at least the least",
-                b.versionBesideMenu() && b.menuGap() <= LaunchNoteBench.menuGapWide() && b.menuGap() >= LaunchNoteBench.menuGapLeast() && b.over("Quit").isEmpty(), "gap " + b.menuGap());
-        for (double[] small : new double[][] {{1366, 768}, {1366, 690}, {1366, 625}}) {
+        check("at 1536 x 864 the version sits below the column, whose gaps close no further than the column needs: under the mockups', at least the least",
+                b.versionBelowMenu() && b.menuGap() <= LaunchNoteBench.menuGapWide() && b.menuGap() >= LaunchNoteBench.menuGapLeast() && b.over("Quit").isEmpty(), "gap " + b.menuGap());
+        // WIN1: 1366 x 690 and 625 went with 960 x 540: a window here is let be no smaller than 1280 x 720 where its screen holds that, as the bench's does.
+        for (double[] small : new double[][] {{1366, 768}, {1366, 720}, {1280, 720}}) {
             b.size(small[0], small[1]);
             quitOver = b.over("Quit");
             check(String.format("...and at %.0f x %.0f Quit and the version fit without overlap", small[0], small[1]),
-                    quitOver.isEmpty(), quitOver + ", gap " + b.menuGap());
+                    quitOver.isEmpty() && b.versionBelowMenu() && b.over("Send feedback").isEmpty(), quitOver + ", gap " + b.menuGap());
         }
         b.size(WINDOWS[1][0], WINDOWS[1][1]);
         check("...while at 1920 x 1080, with room, the column keeps the mockups' gap and Quit is clear",
-                b.menuGap() == LaunchNoteBench.menuGapWide() && b.over("Quit").isEmpty() && !b.versionBesideMenu(),
+                b.menuGap() == LaunchNoteBench.menuGapWide() && b.over("Quit").isEmpty() && b.versionBelowMenu(),
                 b.menuGap() + " " + b.over("Quit"));
         b.size(WINDOWS[0][0], WINDOWS[0][1]);
         check("...and back at 1536 x 864 it is placed as before: Quit clear of the version line", b.over("Quit").isEmpty(), b.over("Quit").toString());
         out.printf("   The menu size cases took %.3f s%n", (System.nanoTime() - sizing) / 1e9);
         List<String> faults = b.faults();
-        check("it fits beside Continue, Save, Record and Replay: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
+        check("it fits in the footer beside Credits and the version: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
         b.press("Send feedback");
         check("it opens the box, in the middle column", b.screen().equals(LaunchNoteBench.feedbackScreen()) && !b.overBackdrop(), b.screen());
         faults = b.faults();

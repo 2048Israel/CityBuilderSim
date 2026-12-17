@@ -1,6 +1,6 @@
-# ExchangeCheck.java - 1,875 lines · 42 methods · 6 constants · harnesses
+# ExchangeCheck.java - 1,934 lines · 43 methods · 6 constants · harnesses
 
-`ham/citybuildersim/ExchangeCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ExchangeCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > Verifies the exchange on the order book (0.7.12 round 2): what the desk
 > posts and what it is not obliged to take, who trades with whom and at what
@@ -64,29 +64,29 @@
 >      exchange's mark, every price read is the quote (EM2) the book as it
 > ... (9 more lines in the source)
 
-**Uses:** [Exchange](Exchange.md) (195), [Equity](Equity.md) (134), [OrderBook](OrderBook.md) (76), [HouseholdBalance](HouseholdBalance.md) (56), [TreasuryFund](TreasuryFund.md) (35), [Bank](Bank.md) (28), [PayTier](PayTier.md) (26), [FamilyStructure](FamilyStructure.md) (17), [Sectors](Sectors.md) (16), [MoneyAudit](MoneyAudit.md) (15), [Household](Household.md) (11), [Game](Game.md) (4), [OutwardInvestment](OutwardInvestment.md) (3), [GameFiles](GameFiles.md) (2), [DebtManager](DebtManager.md) (1), [PriceLevel](PriceLevel.md) (1), [TaxPolicy](TaxPolicy.md) (1), [TempDirs](TempDirs.md) (1)
+**Uses:** [Exchange](Exchange.md) (197), [Equity](Equity.md) (138), [OrderBook](OrderBook.md) (77), [HouseholdBalance](HouseholdBalance.md) (58), [TreasuryFund](TreasuryFund.md) (43), [Bank](Bank.md) (28), [PayTier](PayTier.md) (26), [Sectors](Sectors.md) (18), [FamilyStructure](FamilyStructure.md) (17), [MoneyAudit](MoneyAudit.md) (15), [Household](Household.md) (11), [OutwardInvestment](OutwardInvestment.md) (5), [Game](Game.md) (4), [GameFiles](GameFiles.md) (2), [DebtManager](DebtManager.md) (1), [PriceLevel](PriceLevel.md) (1), [TaxPolicy](TaxPolicy.md) (1), [TempDirs](TempDirs.md) (1)
 
-**Used by (10):** [BankCheck](BankCheck.md), [BankFailureCheck](BankFailureCheck.md), [CapitalGainsCheck](CapitalGainsCheck.md), [DenominationCheck](DenominationCheck.md), [MarketCheck](MarketCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [OwnerCheck](OwnerCheck.md), [PrizeCheck](PrizeCheck.md), [SaveFileCheck](SaveFileCheck.md), [ShortSellingCheck](ShortSellingCheck.md)
+**Used by (11):** [BankCheck](BankCheck.md), [BankFailureCheck](BankFailureCheck.md), [CapitalGainsCheck](CapitalGainsCheck.md), [DenominationCheck](DenominationCheck.md), [GovernmentPlayerCheck](GovernmentPlayerCheck.md), [MarketCheck](MarketCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [OwnerCheck](OwnerCheck.md), [PrizeCheck](PrizeCheck.md), [SaveFileCheck](SaveFileCheck.md), [ShortSellingCheck](ShortSellingCheck.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
 | 345 | 7c. the last trade under fair value (RB3) |
-| 867 | · 1. the price is the quote |
-| 909 | · 2. nobody is obliged |
-| 960 | · 2b. the desk's caps (round 3) |
-| 1036 | · 2c. what is over the caps, offered at fair value |
-| 1130 | · 3. the leavers |
-| 1172 | · 4. the world |
-| 1229 | · 5. the household cells |
-| 1324 | · 6. cell to cell |
-| 1377 | · 6b. the cells rebalance by the bond rule (round 3) |
-| 1409 | · 7. the buyback, and the money that stays |
-| 1557 | · 7b. the fund past its cap (RB1) |
-| 1649 | · 8. the split |
-| 1694 | · 9. the save |
-| 1731 | · 10. a live city |
+| 926 | · 1. the price is the quote |
+| 968 | · 2. nobody is obliged |
+| 1019 | · 2b. the desk's caps (round 3) |
+| 1095 | · 2c. what is over the caps, offered at fair value |
+| 1189 | · 3. the leavers |
+| 1231 | · 4. the world |
+| 1288 | · 5. the household cells |
+| 1383 | · 6. cell to cell |
+| 1436 | · 6b. the cells rebalance by the bond rule (round 3) |
+| 1468 | · 7. the buyback, and the money that stays |
+| 1616 | · 7b. the fund past its cap (RB1) |
+| 1708 | · 8. the split |
+| 1753 | · 9. the save |
+| 1790 | · 10. a live city |
 
 ## Constants
 
@@ -127,7 +127,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 78 | 1798 | **type** `public class ExchangeCheck` | Verifies the exchange on the order book (0.7.12 round 2): what the desk posts and what it is not obliged to take, who trades with whom and at what price, what a company does with its surplus, a split, and that a city ... |
+| 78 | 1857 | **type** `public class ExchangeCheck` | Verifies the exchange on the order book (0.7.12 round 2): what the desk posts and what it is not obliged to take, who trades with whom and at what price, what a company does with its surplus, a split, and that a city ... |
 | 84 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 89 | 9 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 113 | 1 | `static Equity equity()` | A register in the fixtures' dollar. |
@@ -163,7 +163,7 @@
 | 269 | 27 | `static void splitOccurrenceControls(Exchange realSplit)` | A perfectly closed audit without any split must fail the same law the played city uses. |
 | 298 | 46 | `static void wageBand()` | A century of rising and falling founding-share prices, with an independently growing wage. |
 
-### 7c. the last trade under fair value (RB3) (lines 345-1875)
+### 7c. the last trade under fair value (RB3) (lines 345-1934)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -176,6 +176,7 @@
 | 430 | 66 | `static void theLastTradeUnderFair()` | THE BOOK LAST TRADED UNDER FAIR VALUE, AND THE LEAVERS ASK UNDER THE FUND'S FAIR VALUE (RB3; FS13's ★g, FundCheck 9e's town on 60 and 84 months of founding). |
 | 498 | 120 | `static void rescueSaleChecks()` | RS1: cause the rescued bank's sale, its unavailable self-bid and both price faults through settlement. |
 | 627 | 138 | `static void residueRooms()` | DK1: the desk's two other rooms that are a difference of two money sums - its bank's spare capital, which the capital carry divides, and its book and position over their caps, which it sells - read as none when the di... |
-| 767 | 86 | `static void anchoredFloorCannotTrade()` | A zero-value mature company stays untradeable when the real-price anchor raises its presentation floor. |
-| 854 | 1021 | `public static void main(String[] args) throws Exception` |  |
+| 775 | 48 | `static void budgetResidue()` | CUR1: what a household cell's buy leaves of its budget after the fill is a subtraction residue, and one at the budget's roundoff buys nothing more. |
+| 825 | 86 | `static void anchoredFloorCannotTrade()` | A zero-value mature company stays untradeable when the real-price anchor raises its presentation floor. |
+| 912 | 1022 | `public static void main(String[] args) throws Exception` |  |
 

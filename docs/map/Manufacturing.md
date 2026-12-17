@@ -1,6 +1,6 @@
-# Manufacturing.java - 518 lines · 25 methods · 4 constants · sectors
+# Manufacturing.java - 519 lines · 25 methods · 4 constants · sectors
 
-`ham/citybuildersim/sectors/Manufacturing.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/sectors/Manufacturing.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > What the city makes out of its own steel, and ships.
 > 
@@ -64,76 +64,76 @@
 > 
 > ... (10 more lines in the source)
 
-**Uses:** [BusinessInvestment](BusinessInvestment.md) (14), [Good](Good.md) (12), [ProcessingSector](ProcessingSector.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (5), [NewUnit](NewUnit.md) (5), [SpreadPlanner](SpreadPlanner.md) (5), [Game](Game.md) (3), [Formats](Formats.md) (3), [Sector](Sector.md) (2), [OldMetal](OldMetal.md) (1), [BuildingType](BuildingType.md) (1)
+**Uses:** [BusinessInvestment](BusinessInvestment.md) (14), [Good](Good.md) (12), [ProcessingSector](ProcessingSector.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (5), [NewUnit](NewUnit.md) (5), [SpreadPlanner](SpreadPlanner.md) (5), [Game](Game.md) (3), [Sector](Sector.md) (2), [MoneyText](MoneyText.md) (2), [Formats](Formats.md) (2), [OldMetal](OldMetal.md) (1), [BuildingType](BuildingType.md) (1)
 
-**Used by (7):** [BuildingDataCheck](BuildingDataCheck.md), [BuildingManager](BuildingManager.md), [CopperRefiningCheck](CopperRefiningCheck.md), [GdpCheck](GdpCheck.md), [ManufacturingCheck](ManufacturingCheck.md), [MaterialsCheck](MaterialsCheck.md), [Sectors](Sectors.md)
+**Used by (8):** [BuildingDataCheck](BuildingDataCheck.md), [BuildingManager](BuildingManager.md), [CopperRefiningCheck](CopperRefiningCheck.md), [CurrencyCheck](CurrencyCheck.md), [GdpCheck](GdpCheck.md), [ManufacturingCheck](ManufacturingCheck.md), [MaterialsCheck](MaterialsCheck.md), [Sectors](Sectors.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 196 | · reading |
-| 269 | · plan |
-| 461 | · the screen |
+| 197 | · reading |
+| 270 | · plan |
+| 462 | · the screen |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 91 | `Manufacturing.EXPANSION_RECOVERY_MONTHS` | `12` | Months covering its running costs after the lent DISTRESS_LOSS_MONTHS operating-loss runway before Manufacturing orders more plant: a full year's recovery (MR1). |
-| 151 | `Manufacturing.LUBRICANT_LITRES_A_TONNE_OF_MACHINERY` | `10` | Lubricants a tonne of machinery made takes: ten litres (spec-oil 2.5, est.). |
-| 154 | `Manufacturing.LUBRICANT_LITRES_A_TONNE_FABRICATED` | `2` | ...and a tonne of fabricated steel: two litres (spec-oil 2.5, est.). |
-| 171 | `Manufacturing.WIRE_CABLE_WORKS` | `128` | The Wire & Cable Works' permanent id in buildings.json (0.7.133): 2,000 t of wire and cable a month from 2,000 t of rod. |
+| 92 | `Manufacturing.EXPANSION_RECOVERY_MONTHS` | `12` | Months covering its running costs after the lent DISTRESS_LOSS_MONTHS operating-loss runway before Manufacturing orders more plant: a full year's recovery (MR1). |
+| 152 | `Manufacturing.LUBRICANT_LITRES_A_TONNE_OF_MACHINERY` | `10` | Lubricants a tonne of machinery made takes: ten litres (spec-oil 2.5, est.). |
+| 155 | `Manufacturing.LUBRICANT_LITRES_A_TONNE_FABRICATED` | `2` | ...and a tonne of fabricated steel: two litres (spec-oil 2.5, est.). |
+| 172 | `Manufacturing.WIRE_CABLE_WORKS` | `128` | The Wire & Cable Works' permanent id in buildings.json (0.7.133): 2,000 t of wire and cable a month from 2,000 t of rod. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 94 | `private int expansionRecoveryMonths` | The dial means no recovery hold is active; first entry and ordinary short losses are allowed. |
+| 95 | `private int expansionRecoveryMonths` | The dial means no recovery hold is active; first entry and ordinary short losses are allowed. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 88 | 431 | **type** `public final class Manufacturing extends Sector` | What the city makes out of its own steel, and ships. |
-| 97 | 1 | `public int getExpansionRecoveryMonths()` | Paying months in an armed recovery, or the expansion dial when no recovery hold is active (MR1). |
-| 111 | 7 | `protected void afterBank()` | THE MARKET'S OWN RECORD (MR1). |
-| 120 | 5 | `private boolean lentLossRunway()` | bank() closes before recordOperatingResult(): the saved streak here is through the previous close. |
-| 127 | 3 | `protected void saveExtras(Map<String, Double> extras)` |  |
-| 132 | 5 | `protected void restoreExtras(Map<String, Double> extras)` |  |
-| 139 | 1 | `protected void resetExtras()` |  |
-| 173 | 15 | `public Manufacturing()` |  |
-| 191 | 4 | `public void produceFlow(Good g)` | What it makes of a flow good, and since 0.7.123 (batch I4) the offcuts of its fabricated steel to the city's old steel, its own to sell (OldMetal). |
+| 89 | 431 | **type** `public final class Manufacturing extends Sector` | What the city makes out of its own steel, and ships. |
+| 98 | 1 | `public int getExpansionRecoveryMonths()` | Paying months in an armed recovery, or the expansion dial when no recovery hold is active (MR1). |
+| 112 | 7 | `protected void afterBank()` | THE MARKET'S OWN RECORD (MR1). |
+| 121 | 5 | `private boolean lentLossRunway()` | bank() closes before recordOperatingResult(): the saved streak here is through the previous close. |
+| 128 | 3 | `protected void saveExtras(Map<String, Double> extras)` |  |
+| 133 | 5 | `protected void restoreExtras(Map<String, Double> extras)` |  |
+| 140 | 1 | `protected void resetExtras()` |  |
+| 174 | 15 | `public Manufacturing()` |  |
+| 192 | 4 | `public void produceFlow(Good g)` | What it makes of a flow good, and since 0.7.123 (batch I4) the offcuts of its fabricated steel to the city's old steel, its own to sell (OldMetal). |
 
-### reading (lines 196-268)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 199 | 6 | `public double getPosts()` | Every post the sector holds, staffed or not - the sector in one number. |
-| 207 | 3 | `public double getSteelDemand()` | Tonnes of steel the plants want this month, at the rate they are running. |
-| 212 | 3 | `public double getSteelPrice()` | What a tonne of steel is costing the plants here - the number the shops live or die on. |
-| 221 | 3 | `public double getSteelPosition()` | Where the steel price sits between the mills' export floor and the world's delivered ceiling: 0 is a mill with nobody else to sell to, 1 is a city with no mill at all. |
-| 235 | 4 | `public double steelShare()` | The steel bill as a share of what the sector sold: the goods it buys, its lubricants and the wire works' rod beside the steel, and not its consumables (consumablesShare(), MA3). |
-| 249 | 4 | `public double consumablesShare()` | ...its other purchases, the same way: the consumables its works buy abroad, the wire works' insulation and since MA3 every works' share of what its industry buys that the game has no good for (docs/studies/manufacturi... |
-| 255 | 4 | `private double consumablesBilled()` | What the month's statement booked as consumables (Sector.CONSUMABLES on its input line): nothing with none. |
-| 261 | 4 | `public double payrollShare()` | ...and the wage bill, the same way. |
-| 267 | 1 | `public double costShare()` | The three together, its goods, its other purchases and its wages, which is what has to stay under one: the statement's inputs and payroll over its revenue. |
-
-### plan (lines 269-460)
+### reading (lines 197-269)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 309 | 54 | `public BusinessInvestment.Decision plan(BusinessInvestment plans, Game game)` | Overridden for the reason Business Services and Heavy Industry override it: the generic planner forecasts from LOCAL demand, and BusinessInvestment says so in its own header - "the world is not demand". |
-| 393 | 12 | `protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order)` | What one more of its buildings would clear a month (0.7.133, batch I8): the maker's estimate (Sector's), less what it buys abroad that is not a good at the exchange factor (SpreadPlanner.ownCosts()) - the Wire & Cable... |
-| 407 | 28 | `public BusinessInvestment.OperatingCeiling openingEarningsCeiling(NewUnit u, BusinessInvestment plans)` |  |
-| 437 | 3 | `double fleetCapital(BuildingsTemplate t)` | The vans one of `t` must buy, at what a van costs here (ProcessingSector.fleetCapital()); none with no markets. |
-| 442 | 3 | `double fleetCapital(NewUnit t)` | ...for one new building already resolved (QN1): the vans of its own recipe. |
-| 455 | 1 | `public double[] retirementDemandAndCapacity(Game game)` | A price taker with no stock: it shrinks on distress, not on a demand reading. |
-| 459 | 1 | `public boolean bleedsWhileLent()` | With no demand reading it shrinks on its losses alone, so it sells plant while still lent (AQ1: GW1's seed 2 lent it 96 months of them). |
+| 200 | 6 | `public double getPosts()` | Every post the sector holds, staffed or not - the sector in one number. |
+| 208 | 3 | `public double getSteelDemand()` | Tonnes of steel the plants want this month, at the rate they are running. |
+| 213 | 3 | `public double getSteelPrice()` | What a tonne of steel is costing the plants here - the number the shops live or die on. |
+| 222 | 3 | `public double getSteelPosition()` | Where the steel price sits between the mills' export floor and the world's delivered ceiling: 0 is a mill with nobody else to sell to, 1 is a city with no mill at all. |
+| 236 | 4 | `public double steelShare()` | The steel bill as a share of what the sector sold: the goods it buys, its lubricants and the wire works' rod beside the steel, and not its consumables (consumablesShare(), MA3). |
+| 250 | 4 | `public double consumablesShare()` | ...its other purchases, the same way: the consumables its works buy abroad, the wire works' insulation and since MA3 every works' share of what its industry buys that the game has no good for (docs/studies/manufacturi... |
+| 256 | 4 | `private double consumablesBilled()` | What the month's statement booked as consumables (Sector.CONSUMABLES on its input line): nothing with none. |
+| 262 | 4 | `public double payrollShare()` | ...and the wage bill, the same way. |
+| 268 | 1 | `public double costShare()` | The three together, its goods, its other purchases and its wages, which is what has to stay under one: the statement's inputs and payroll over its revenue. |
 
-### the screen (lines 461-518)
+### plan (lines 270-461)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 464 | 54 | `public List<Sector.Line> ownLines(Game game)` |  |
+| 310 | 54 | `public BusinessInvestment.Decision plan(BusinessInvestment plans, Game game)` | Overridden for the reason Business Services and Heavy Industry override it: the generic planner forecasts from LOCAL demand, and BusinessInvestment says so in its own header - "the world is not demand". |
+| 394 | 12 | `protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order)` | What one more of its buildings would clear a month (0.7.133, batch I8): the maker's estimate (Sector's), less what it buys abroad that is not a good at the exchange factor (SpreadPlanner.ownCosts()) - the Wire & Cable... |
+| 408 | 28 | `public BusinessInvestment.OperatingCeiling openingEarningsCeiling(NewUnit u, BusinessInvestment plans)` |  |
+| 438 | 3 | `double fleetCapital(BuildingsTemplate t)` | The vans one of `t` must buy, at what a van costs here (ProcessingSector.fleetCapital()); none with no markets. |
+| 443 | 3 | `double fleetCapital(NewUnit t)` | ...for one new building already resolved (QN1): the vans of its own recipe. |
+| 456 | 1 | `public double[] retirementDemandAndCapacity(Game game)` | A price taker with no stock: it shrinks on distress, not on a demand reading. |
+| 460 | 1 | `public boolean bleedsWhileLent()` | With no demand reading it shrinks on its losses alone, so it sells plant while still lent (AQ1: GW1's seed 2 lent it 96 months of them). |
+
+### the screen (lines 462-519)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 465 | 54 | `public List<Sector.Line> ownLines(Game game)` |  |
 

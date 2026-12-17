@@ -593,7 +593,7 @@ final class SummaryScreen {
             case FINANCES:   return () -> ui.financesScreen.open(null, null, null);
             case BANK:       return ui.bankScreen::showBankMenu;
             case PENSIONS:   return () -> {
-                ui.policyScreen.policyArea = "Promises";
+                ui.policyScreen.policyArea = PolicyScreen.PROMISES;
                 ui.policyScreen.policyPage = "Pensions";
                 ui.policyScreen.dropProposal();
                 ui.policyScreen.showPolicyMenu();
@@ -910,15 +910,16 @@ final class SummaryScreen {
            the condition that makes a shop's stock dearer next month.
            ============================================================= */
         ForeignAccounts fxPanel = ui.game.getForeignAccounts();
+        MoneyReform mr = ui.game.getMoneyReform();
         double fxDrift = fxPanel.deviationFromParity();
         double fxCa = fxPanel.monthlyCurrentAccount();
         body.getChildren().add(panelSection("trade", "TRADE",
-                String.format("%s  \u00b7  %s", fxRate(fxPanel.getRate()),
+                String.format("%s  \u00b7  %s", fxRate(mr.shownLocalPerUsd(fxPanel.getRate())),
                         fxCa < 0 ? "deficit" : "surplus"),
                 fxCa < 0 ? PANEL_WARN : null,
                 () -> {
                     VBox b = panelBody(
-                            statLine("Rate", fxRate(fxPanel.getRate())),
+                            statLine("Rate", fxRate(mr.shownLocalPerUsd(fxPanel.getRate()))),
                             statLine("vs parity",
                                     String.format("%+.1f%%", fxDrift * 100),
                                     // The one parity rule (0.7.38), which the watch list's THE CURRENCY, the header and Trade read too.
@@ -956,13 +957,13 @@ final class SummaryScreen {
                             money(fxPanel.getReserves())));
                     if (fxPanel.getReserves() > 0) {
                         b.getChildren().add(statLine("  in " + Currency.FOREIGN_CODE,
-                                usd(fxPanel.getReservesUsd())));
+                                usd(mr.shownUsd(fxPanel.getReservesUsd()))));
                         /*
                          * The USD figure is the vault itself since 2026-09-21
                          * and the local one is what it fetches today; this is
                          * what the currency did to the second this month.
                          */
-                        if (Math.abs(fxPanel.getLastVaultRevaluation()) > .005) {
+                        if (Math.abs(fxPanel.getLastVaultRevaluation()) > Money.foldAt(.005)) {
                             b.getChildren().add(statLine("  currency did",
                                     (fxPanel.getLastVaultRevaluation() > 0 ? "+" : "−")
                                             + money(Math.abs(fxPanel.getLastVaultRevaluation())),
@@ -977,7 +978,7 @@ final class SummaryScreen {
                                 && ui.game.getFoundingReserveUsd() > 0) {
                             double cover = fxPanel.importCover();
                             b.getChildren().add(panelNote(String.format(
-                                    "the founders left %s here%s", usd(ui.game.getFoundingReserveUsd()),
+                                    "the founders left %s here%s", usd(mr.shownUsd(ui.game.getFoundingReserveUsd())),
                                     fxPanel.monthlyImports() <= 0 ? ""
                                             : " - " + coverMonths(cover) + " of imports")));
                         }
@@ -1020,12 +1021,12 @@ final class SummaryScreen {
                     double move = fxPanel.getLastMove();
                     if (fxPanel.getForeignDebt() > 0) {
                         b.getChildren().add(statLine("Owed in " + Currency.FOREIGN_CODE,
-                                usd(fxPanel.getForeignDebtUsd()), PANEL_BAD));
+                                usd(mr.shownUsd(fxPanel.getForeignDebtUsd())), PANEL_BAD));
                         b.getChildren().add(statLine("  costing",
                                 money(fxPanel.getForeignDebt()), PANEL_BAD));
                         // CD9 (CD8-R, 2026-11-08): the booked line (a gain positive, a loss BAD), not ForeignAccounts' second figure.
                         double exchangeGain = ui.game.getEconomyManager().getNationalAccounts().getDebtExchangeGain();
-                        if (Math.abs(exchangeGain) > .005) {
+                        if (Math.abs(exchangeGain) > Money.foldAt(.005)) {
                             b.getChildren().add(statLine("Currency did",
                                     money(exchangeGain),
                                     exchangeGain < 0 ? PANEL_BAD : PANEL_GOOD));

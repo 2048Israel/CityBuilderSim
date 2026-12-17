@@ -8,6 +8,7 @@ import ham.citybuildersim.Formats;
 import ham.citybuildersim.Game;
 import ham.citybuildersim.Good;
 import ham.citybuildersim.LandManager;
+import ham.citybuildersim.MoneyText;
 import ham.citybuildersim.NewUnit;
 import ham.citybuildersim.Resource;
 import ham.citybuildersim.Sector;
@@ -458,8 +459,7 @@ public abstract class ExtractionSector extends Sector {
 
         if (best == null) {
             if (moneyHold != null) {
-                return BusinessInvestment.Decision.no(sector, ProcessingSector.a(moneyHold.getName()) + " "
-                        + planner.city(this, plans, game).money(moneyHold, moneyEarns, moneyCost));
+                return BusinessInvestment.Decision.no(sector, moneyRefusal(plans, game, moneyHold, moneyEarns, moneyCost));
             }
             if (staffingHold != null) return BusinessInvestment.Decision.unstaffed(sector, staffingHold, staffingHold.why());
             return BusinessInvestment.Decision.no(sector, fieldHold != null ? noField(land, fieldHold) : "nothing worth sinking");
@@ -473,6 +473,13 @@ public abstract class ExtractionSector extends Sector {
                 String.format("%d deposit(s) unworked, %,.0fk %s %sin the ground",
                         unminedDeposits, land.getRemaining(resource, type) / 1000, resource.unit() + "s",
                         type == null ? "" : "of " + typeWord(type) + " "), true);
+    }
+
+    /** Names the building the money gate refused and keeps the amounts for a change of unit. */
+    MoneyText moneyRefusal(BusinessInvestment plans, Game game, BuildingsTemplate t, double earns, double cost) {
+        MoneyText refusal = planner.city(this, plans, game).moneyText(t, earns, cost);
+        MoneyText.Writer w = new MoneyText.Writer();
+        return w.keep(ProcessingSector.a(t.getName()) + " " + w.embed(refusal));
     }
 
     /**

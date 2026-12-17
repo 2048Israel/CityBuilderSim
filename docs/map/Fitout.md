@@ -1,6 +1,6 @@
 # Fitout.java - 198 lines · 23 methods · 0 constants · model
 
-`ham/citybuildersim/Fitout.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Fitout.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > One new building's equipment as its order fixes it (R1e): the pieces of its template it comes WITHOUT, chosen when the order
 > is quoted and frozen on site when it is accepted, and what that makes one building's cash cost and construction points - the
@@ -32,7 +32,7 @@
 
 **Uses:** [BuildingsTemplate](BuildingsTemplate.md) (12), [Equipment](Equipment.md) (5), [Game](Game.md) (4), [FleetPlan](FleetPlan.md) (2), [EquipmentFit](EquipmentFit.md) (2), [NewUnit](NewUnit.md) (1), [LicenceFees](LicenceFees.md) (1), [Good](Good.md) (1)
 
-**Used by (22):** [BuildingManager](BuildingManager.md), [BuildingsStacks](BuildingsStacks.md), [BusinessInvestment](BusinessInvestment.md), [ConstructionControlCheck](ConstructionControlCheck.md), [EquipmentFit](EquipmentFit.md), [FitoutCheck](FitoutCheck.md), [FleetOrderSweepCheck](FleetOrderSweepCheck.md), [FleetPlan](FleetPlan.md), [ForeignCheck](ForeignCheck.md), [ForeignChoiceCheck](ForeignChoiceCheck.md), [ForeignCrewsCheck](ForeignCrewsCheck.md), [Game](Game.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [NewUnit](NewUnit.md), [NewUnitCheck](NewUnitCheck.md), [OpeningOrderCheck](OpeningOrderCheck.md), [OrderDoorCheck](OrderDoorCheck.md), [OrderSettlementCases](OrderSettlementCases.md), [RecipeCheck](RecipeCheck.md), [Retail](Retail.md), [StackCrew](StackCrew.md), [WaterFirstCheck](WaterFirstCheck.md)
+**Used by (23):** [BuildingManager](BuildingManager.md), [BuildingsStacks](BuildingsStacks.md), [BusinessInvestment](BusinessInvestment.md), [ConstructionControlCheck](ConstructionControlCheck.md), [EquipmentFit](EquipmentFit.md), [FitoutCheck](FitoutCheck.md), [FleetOrderSweepCheck](FleetOrderSweepCheck.md), [FleetPlan](FleetPlan.md), [ForeignCheck](ForeignCheck.md), [ForeignChoiceCheck](ForeignChoiceCheck.md), [ForeignCrewsCheck](ForeignCrewsCheck.md), [Game](Game.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [NewUnit](NewUnit.md), [NewUnitCheck](NewUnitCheck.md), [OpeningOrderCheck](OpeningOrderCheck.md), [OrderDoorCheck](OrderDoorCheck.md), [OrderSettlementCases](OrderSettlementCases.md), [RecipeCheck](RecipeCheck.md), [Retail](Retail.md), [StackCrew](StackCrew.md), [Village1900Check](Village1900Check.md), [WaterFirstCheck](WaterFirstCheck.md)
 
 ## Fields (state)
 

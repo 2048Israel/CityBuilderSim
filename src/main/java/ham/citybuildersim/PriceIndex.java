@@ -35,8 +35,20 @@ public class PriceIndex {
     /** Months of index kept, so a year-on-year rate can be struck. */
     public static final int WINDOW = 13;
 
-    /** Below this the basket is not worth pricing - a city with no shops. */
+    /** Below this founding price or expenditure, a component has no usable observation. */
     public static final double MIN_BASE = 1e-9;
+
+    /** The minimum usable index or ratio. */
+    private static final double MIN_RATIO = 1e-9;
+    private double minMoney = MIN_BASE;
+
+    void seedMoneyTolerance(double unit) {
+        minMoney = MIN_BASE / unit;
+    }
+
+    private double componentFloor(int component) {
+        return component == SERVICES ? MIN_RATIO : minMoney;
+    }
 
     /**
      * Months of real shopping before the basket is fixed.
@@ -272,14 +284,14 @@ public class PriceIndex {
         double shelfPrice = prices[GROCERIES], rentPrice = prices[RENT];
         // A month with no rent priced is no month (a city with no homes); one with no shelf price is still priced,
         // on what the city does buy (HG1: a town with no shop based nothing for 79 months).
-        if (rentPrice <= MIN_BASE) return;
+        if (rentPrice <= minMoney) return;
 
         // The month's prices, each held at its last where it has none.
         for (int k = 0; k < COMPONENTS; k++) {
-            if (k != SERVICES && prices[k] > MIN_BASE && Double.isFinite(prices[k])) last[k] = prices[k];
+            if (k != SERVICES && prices[k] > minMoney && Double.isFinite(prices[k])) last[k] = prices[k];
         }
         for (int j = 0; j < FEE_LINES; j++) {
-            if (fees[j] > MIN_BASE && Double.isFinite(fees[j])) feeLast[j] = fees[j];
+            if (fees[j] > minMoney && Double.isFinite(fees[j])) feeLast[j] = fees[j];
         }
         // ...and the month's spending, into the trailing year.
         double[] spent = spendRing[ringMonths % WEIGHT_MONTHS];
@@ -333,8 +345,8 @@ public class PriceIndex {
              */
             double food = Math.max(0, spends[GROCERIES]);
             double rent = Math.max(0, spends[RENT]);
-            if (rent <= MIN_BASE) return;
-            if (!(food > MIN_BASE && shelfPrice > MIN_BASE) && !goodsBought(prices, spends)) return;
+            if (rent <= minMoney) return;
+            if (!(food > minMoney && shelfPrice > minMoney) && !goodsBought(prices, spends)) return;
             if (++shoppingMonths < SETTLING_MONTHS) return;
             based = true;
             relink(month, 1.0);
@@ -349,9 +361,9 @@ public class PriceIndex {
              * weights are the trailing year's, which on such a save is this
              * month alone.
              */
-            double level = foodWeight * (baseFood > MIN_BASE && shelfPrice > MIN_BASE ? shelfPrice / baseFood : 1)
-                    + rentWeight * (baseRent > MIN_BASE ? rentPrice / baseRent : 1);
-            relink(month, level > MIN_BASE && Double.isFinite(level) ? level : index);
+            double level = foodWeight * (baseFood > minMoney && shelfPrice > minMoney ? shelfPrice / baseFood : 1)
+                    + rentWeight * (baseRent > minMoney ? rentPrice / baseRent : 1);
+            relink(month, level > MIN_RATIO && Double.isFinite(level) ? level : index);
         } else if (month - linkedAt >= REBASE_MONTHS || groceriesJoin()) {
             // A new basket every REBASE_MONTHS, linked at the level the old
             // one strikes this month (THE BASKET IS CHAINED) - and as soon as
@@ -397,10 +409,10 @@ public class PriceIndex {
      * lamp oil or home coal - the half of a basing that carries prices from outside the rent-wage loop when the city
      * has no groceries yet. Never SERVICES: the city's own fees are inside the loop.
      */
-    static boolean goodsBought(double[] prices, double[] spends) {
+    private boolean goodsBought(double[] prices, double[] spends) {
         for (int k = 0; k < COMPONENTS; k++) {
             if (k == GROCERIES || k == RENT || k == SERVICES) continue;
-            if (spends[k] > MIN_BASE && prices[k] > MIN_BASE && Double.isFinite(prices[k])) return true;
+            if (spends[k] > minMoney && prices[k] > minMoney && Double.isFinite(prices[k])) return true;
         }
         return false;
     }
@@ -411,8 +423,8 @@ public class PriceIndex {
      * the level the basket strikes (relink()), rather than waiting REBASE_MONTHS for the next basket.
      */
     private boolean groceriesJoin() {
-        if (weight[GROCERIES] > 0 || !(last[GROCERIES] > MIN_BASE) || ringMonths < WEIGHT_MONTHS) return false;
-        for (double[] month : spendRing) if (!(month[GROCERIES] > MIN_BASE)) return false;
+        if (weight[GROCERIES] > 0 || !(last[GROCERIES] > minMoney) || ringMonths < WEIGHT_MONTHS) return false;
+        for (double[] month : spendRing) if (!(month[GROCERIES] > minMoney)) return false;
         return true;
     }
 
@@ -421,7 +433,7 @@ public class PriceIndex {
         double sum = 0, weights = 0;
         for (int k = 0; k < COMPONENTS; k++) {
             double price = k == SERVICES ? feeLevel() : last[k];
-            relative[k] = base[k] > MIN_BASE ? price / base[k] : 1;
+            relative[k] = base[k] > componentFloor(k) ? price / base[k] : 1;
             if (!(weight[k] > 0)) continue;
             sum += weight[k] * relative[k];
             weights += weight[k];
@@ -477,7 +489,7 @@ public class PriceIndex {
     private double feeLevel() {
         double sum = 0, shares = 0;
         for (int j = 0; j < FEE_LINES; j++) {
-            if (!(feeShare[j] > 0) || !(feeBase[j] > MIN_BASE)) continue;
+            if (!(feeShare[j] > 0) || !(feeBase[j] > minMoney)) continue;
             sum += feeShare[j] * feeLast[j] / feeBase[j];
             shares += feeShare[j];
         }
@@ -515,12 +527,12 @@ public class PriceIndex {
          */
         for (int k = 0; k < COMPONENTS; k++) {
             double price = k == SERVICES ? feeLevel() : last[k];
-            componentLink[k] = based && !linkPending && base[k] > MIN_BASE && price > MIN_BASE
+            componentLink[k] = based && !linkPending && base[k] > componentFloor(k) && price > componentFloor(k)
                     ? componentLink[k] * price / base[k] : level;
         }
         if (linkPending) {
-            if (baseFood > MIN_BASE && last[GROCERIES] > MIN_BASE) componentLink[GROCERIES] = last[GROCERIES] / baseFood;
-            if (baseRent > MIN_BASE && last[RENT] > MIN_BASE) componentLink[RENT] = last[RENT] / baseRent;
+            if (baseFood > minMoney && last[GROCERIES] > minMoney) componentLink[GROCERIES] = last[GROCERIES] / baseFood;
+            if (baseRent > minMoney && last[RENT] > minMoney) componentLink[RENT] = last[RENT] / baseRent;
         }
         double[] spend = new double[COMPONENTS];
         double[] feeSpend = new double[FEE_LINES];
@@ -532,7 +544,7 @@ public class PriceIndex {
         // The fee lines first: a line with no price is in the services basket at nothing.
         double fees = 0;
         for (int j = 0; j < FEE_LINES; j++) {
-            if (!(feeLast[j] > MIN_BASE)) feeSpend[j] = 0;
+            if (!(feeLast[j] > minMoney)) feeSpend[j] = 0;
             fees += feeSpend[j];
         }
         for (int j = 0; j < FEE_LINES; j++) {
@@ -542,13 +554,13 @@ public class PriceIndex {
         // ...then the components: one with no price is in the basket at nothing.
         spend[SERVICES] = fees;
         for (int k = 0; k < COMPONENTS; k++) {
-            if (k != SERVICES && !(last[k] > MIN_BASE)) spend[k] = 0;
+            if (k != SERVICES && !(last[k] > minMoney)) spend[k] = 0;
             spend[k] = Math.max(0, spend[k]);
         }
         double total = 0;
         for (double amount : spend) total += amount;
         for (int k = 0; k < COMPONENTS; k++) {
-            weight[k] = total > MIN_BASE ? spend[k] / total : (k == GROCERIES ? 1 : 0);
+            weight[k] = total > minMoney ? spend[k] / total : (k == GROCERIES ? 1 : 0);
             base[k] = k == SERVICES ? 1 : last[k];
         }
         foodWeight = weight[GROCERIES];
@@ -575,7 +587,7 @@ public class PriceIndex {
      * 1.02 that has never left 0.95-1.10 and a city at 1.02 that went to 3.78
      * and came back are the same number and not the same place to live.
      */
-    public double swing() { return trough > MIN_BASE ? peak / trough : 1; }
+    public double swing() { return trough > MIN_RATIO ? peak / trough : 1; }
 
     /** The basket now, against the basket at founding. 1.0 is no change. */
     public double getIndex() { return index; }
@@ -654,7 +666,7 @@ public class PriceIndex {
     public double inflation() {
         if (monthsSeen <= WINDOW) return 0;
         double thenIdx = history[monthsSeen % WINDOW];
-        if (thenIdx <= MIN_BASE) return 0;
+        if (thenIdx <= MIN_RATIO) return 0;
         return index / thenIdx - 1;
     }
 
@@ -665,7 +677,7 @@ public class PriceIndex {
     public double coreInflation() {
         if (coreSeen <= WINDOW) return 0;
         double thenIdx = coreHistory[coreSeen % WINDOW];
-        if (thenIdx <= MIN_BASE) return 0;
+        if (thenIdx <= MIN_RATIO) return 0;
         return coreIndex / thenIdx - 1;
     }
 
@@ -859,7 +871,7 @@ public class PriceIndex {
         // Arrays without them retain the existing reconstruction.
         for (int k = 0; k < COMPONENTS; k++) {
             double price = k == SERVICES ? feeLevel() : last[k];
-            relative[k] = withRelatives ? saved[i++] : base[k] > MIN_BASE ? price / base[k] : 1;
+            relative[k] = withRelatives ? saved[i++] : base[k] > componentFloor(k) ? price / base[k] : 1;
         }
         // The core (ASH2); an older array has none: it runs on from the level of the link, and its
         // year is to come, so the rule reads the headline until it has one (ruleInflation()).
@@ -911,6 +923,7 @@ public class PriceIndex {
      * with them, which leaves every weight it strikes where it was.
      */
     public void redenominate(double scale) {
+        minMoney *= scale;
         baseFood *= scale;
         baseRent *= scale;
         for (int k = 0; k < COMPONENTS; k++) {

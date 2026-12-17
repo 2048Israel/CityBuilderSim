@@ -65,7 +65,9 @@ final class SectorScreen {
     void leaveCity() {
         // (UX20) ...and the tab lands on its list again, not on The economy.
         economy = false;
-        fitRefusedKey = fitRefused = null;
+        fitRefusedKey = null;
+        fitRefused = null;
+        fitRefusedUnit = 0;
         fitRefusedMonth = -1;
         replacementFit = null;
         topPage = TOP_PAGES[1];
@@ -666,7 +668,7 @@ final class SectorScreen {
      */
     private HBox chainRow(ChainView.Link l, SectorsView.Row r, double scale) {
         Sector x = l.sector();
-        boolean loses = toDollars(r.kept()) <= -.5;
+        boolean loses = r.kept() <= -Money.foldAt(.0005);
         Label name = Kept.label(x.label());
         name.setMinWidth(0);
         name.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
@@ -885,7 +887,7 @@ final class SectorScreen {
      */
     private VBox listRow(SectorsView.Row r, SectorsView.Gate said) {
         Sector x = r.sector();
-        boolean loses = toDollars(r.kept()) <= -.5;
+        boolean loses = r.kept() <= -Money.foldAt(.0005);
         Label name = Kept.label(x.label());
         name.setWrapText(true);
         name.setMinWidth(0);
@@ -1068,7 +1070,7 @@ final class SectorScreen {
      * to the Build category that relieves the thinnest (D13).
      */
     HBox listVitals(SectorBooks books, List<Sector> order, boolean animate) {
-        SectorsView.Figures l = SectorsView.figures(books, order);
+        SectorsView.Figures l = SectorsView.figures(books, order, ui.game.getDenomination());
         VBox keptCell = keptCell(l, animate), losingCell = losingCell(l, order.size());
 
         VBox workCell = kpi("WORKERS", people(l.workers()), String.format("of %,d posts", l.posts()), Palette.TEXT_HEAD,
@@ -1232,7 +1234,7 @@ final class SectorScreen {
         if (door != null) first.getChildren().add(door);
         VBox lines = Kept.column(4, first);
         if (si.owner() == ui.game.getSectors().retail()) {
-            String bank = Formats.INSTANCE.read(ui.game.getLastInvestment("Bank"));
+            String bank = ui.game.getLastInvestment("Bank");
             if (bank != null && !bank.isEmpty()) {
                 lines.getChildren().add(Kept.scope("bank", () -> {
                     BuildCard.WordKind bk = BuildCard.wordKind(bank);
@@ -1478,7 +1480,7 @@ final class SectorScreen {
     private VBox moneyCard(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then) {
         SectorBooks books = ui.game.getSectorBooks();
         SectorStatements.Table inc = incomeTable(sector, now, then);
-        Sankey s = SectorStatements.sankey(sector.statementFormat(), now, then, books.debt(sector.key()), SectorFlow.of(ui.game, sector));
+        Sankey s = SectorStatements.sankey(sector.statementFormat(), now, then, books.debt(sector.key()), SectorFlow.of(ui.game, sector), ui.game.getDenomination().getUnit());
         double profit = SectorStatements.of(inc.now(SectorStatements.PROFIT), now.revenue());
         String kept = CityCalendar.format(now.month()) + (Double.isFinite(profit) && now.revenue() > 0
                 ? String.format(" · it %s %.1f¢ of each dollar it took", profit >= 0 ? "kept" : "lost", Math.abs(profit) * 100) : "");
@@ -1492,7 +1494,7 @@ final class SectorScreen {
                     FLOW_TALL, this::openBookDoor, booksCamera.on(sector.key()))));
         }
         double foot = SectorStatements.sankeyFoot(inc);
-        if (Math.abs(foot) >= SectorStatements.NOTICE) {
+        if (Math.abs(foot) >= Money.foldAt(SectorStatements.NOTICE)) {
             c.getChildren().add(Kept.scope("foot", () -> caption("Outside its trading result and not drawn: " + (foot > 0 ? "+" : "−")
                     + m(Math.abs(foot)) + " (the statement's \"Outside the trading result\").", Palette.TEXT_MUTED)));
         }
@@ -1568,7 +1570,7 @@ final class SectorScreen {
 
     /** CASH: WHERE IT WENT: the month's cash as a bridge in the cash flows' three sections, and free cash flow, what its owners took of it, and its cash in days. */
     private VBox cashBridgeCard(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, boolean animate) {
-        SectorStatements.Table cash = SectorStatements.cashFlow(now, then);
+        SectorStatements.Table cash = SectorStatements.cashFlow(now, then, ui.game.getDenomination().getUnit());
         List<Step> steps = cashSteps(cash);
         Node bridge = Kept.scope(steps.isEmpty() ? "nothing" : "steps", () -> {
             if (steps.isEmpty()) return caption("Nothing moved its cash this month.", Palette.TEXT_MUTED);
@@ -1650,15 +1652,7 @@ final class SectorScreen {
 
     /** Scroll the page to a node on it (InfrastructureScreen's). */
     void scrollTo(Node target) {
-        if (body == null || target == null || body.getContent() == null) return;
-        double contentH = body.getContent().getBoundsInLocal().getHeight();
-        double viewH = body.getViewportBounds().getHeight();
-        if (contentH <= viewH) return;
-        javafx.geometry.Bounds at = target.localToScene(target.getBoundsInLocal());
-        javafx.geometry.Bounds top = body.getContent().localToScene(body.getContent().getBoundsInLocal());
-        if (at == null || top == null) return;
-        double y = at.getMinY() - top.getMinY() - 12;
-        body.setVvalue(Math.max(0, Math.min(1, y / (contentH - viewH))));
+        Pieces.scrollTo(body, target, 12);
     }
 
     /** A chip of the Statement view picked: the scroll goes to its statement, with no redraw. */
@@ -1683,7 +1677,7 @@ final class SectorScreen {
         Node profit = booksNode(STATEMENTS[0], Kept.scope("profit", () -> profitCard(sector, now, then)));
         Node position = booksNode(STATEMENTS[1], Kept.scope("position", () -> positionCard(sector, now, then)));
         Node cash = booksNode(STATEMENTS[2], Kept.scope("cash flows", () -> cashFlowsCard(sector, now, then)));
-        SectorStatements.Table eq = SectorStatements.equity(now, then);
+        SectorStatements.Table eq = SectorStatements.equity(now, then, ui.game.getDenomination().getUnit());
         Node equity = booksNode(CHANGES, eq == null
                 ? Kept.scope("equity waits", () -> caption("How its equity moved needs last month's sheet: a month on, it is here.", Palette.TEXT_MUTED))
                 : Kept.scope("equity", () -> equityCard(sector, now, eq)));
@@ -1781,7 +1775,7 @@ final class SectorScreen {
 
     /** The statement of cash flows: folded to its bottom lines, open in place. */
     private VBox cashFlowsCard(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then) {
-        SectorStatements.Table full = SectorStatements.cashFlow(now, then);
+        SectorStatements.Table full = SectorStatements.cashFlow(now, then, ui.game.getDenomination().getUnit());
         java.util.Set<String> open = linesOpen(sector);
         String fold = foldKey(sector, CASH);
         boolean opened = detailsOpen.contains(fold);
@@ -1815,7 +1809,7 @@ final class SectorScreen {
     private VBox notesPart(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then) {
         BusinessDebtManager credit = ui.game.getEconomyManager().getBusinessDebtManager();
         String key = sector.key();
-        SectorStatements.Table inc = incomeTable(sector, now, then), cash = SectorStatements.cashFlow(now, then), sheet = sheetTable(sector, now, then);
+        SectorStatements.Table inc = incomeTable(sector, now, then), cash = SectorStatements.cashFlow(now, then, ui.game.getDenomination().getUnit()), sheet = sheetTable(sector, now, then);
         VBox part = Kept.column(StatementView.narrow() ? PanelPieces.GAP : Palette.GAP_LOOSE);
         part.setFillWidth(true);
         part.setId("sector.books.notes");
@@ -1960,7 +1954,7 @@ final class SectorScreen {
     static String keptNote(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then) {
         double move = now.netIncome() - then.netIncome();
         return then.isEmpty() ? "after tax"
-                : Math.abs(toDollars(move)) < .5 ? "no change on last month"
+                : Math.abs(move) < Money.foldAt(.0005) ? "no change on last month"
                 : String.format("%s%s on last month", move >= 0 ? "+" : "−", m(Math.abs(move)));
     }
 
@@ -1979,7 +1973,7 @@ final class SectorScreen {
 
         VBox kept = kpi("KEPT", m(now.netIncome()), keptNote(now, then),
                 now.netIncome() < 0 ? Palette.BAD : Palette.TEXT_HEAD,
-                then.isEmpty() || Math.abs(toDollars(move)) < .5 ? Palette.TEXT_MUTED : move > 0 ? Palette.GOOD : Palette.BAD, null,
+                then.isEmpty() || Math.abs(move) < Money.foldAt(.0005) ? Palette.TEXT_MUTED : move > 0 ? Palette.GOOD : Palette.BAD, null,
                 "Income: what it kept, and where the rest went", () -> open("Income"));
         if (animate && !then.isEmpty()) countUp(figureOf(kept), then.netIncome(), now.netIncome(), SectorScreen::m);
         else stopCounting(figureOf(kept));
@@ -2377,7 +2371,7 @@ final class SectorScreen {
 
         java.util.List<java.util.Map.Entry<Good, Sector.Split>> lines =
                 new java.util.ArrayList<>(st.sold.entrySet());
-        lines.removeIf(e -> Math.abs(e.getValue().total()) < .0000005);
+        lines.removeIf(e -> Math.abs(e.getValue().total()) < Money.foldAt(.0000005));
         lines.sort((x, y) -> Double.compare(y.getValue().total(), x.getValue().total()));
 
         double abroad = 0;
@@ -2403,7 +2397,7 @@ final class SectorScreen {
          */
         int named = box.getChildren().size();
         for (java.util.Map.Entry<String, Double> part : sector.otherRevenueParts().entrySet()) {
-            if (Math.abs(part.getValue()) < .0000005) continue;
+            if (Math.abs(part.getValue()) < Money.foldAt(.0000005)) continue;
             Kept.scope("part:" + part.getKey(), () -> {
                 box.getChildren().add(bookDetailRow(part.getKey(), part.getValue(), false));
             });
@@ -2411,7 +2405,7 @@ final class SectorScreen {
         }
         // ...and the work it sold abroad (FC2): an export with no good behind it, named as it was sold (Sector.servicesSoldParts()).
         for (java.util.Map.Entry<String, Double> part : sector.servicesSoldParts().entrySet()) {
-            if (Math.abs(part.getValue()) < .0000005) continue;
+            if (Math.abs(part.getValue()) < Money.foldAt(.0000005)) continue;
             Kept.scope("sold:" + part.getKey(), () -> {
                 box.getChildren().add(bookDetailRow(part.getKey(), part.getValue(), false));
                 box.getChildren().add(bookDetailRow("all of it sold abroad", part.getValue(), true));
@@ -2611,7 +2605,7 @@ final class SectorScreen {
 
         java.util.List<java.util.Map.Entry<Good, Sector.Split>> lines =
                 new java.util.ArrayList<>(st.bought.entrySet());
-        lines.removeIf(e -> Math.abs(e.getValue().total()) < .0000005);
+        lines.removeIf(e -> Math.abs(e.getValue().total()) < Money.foldAt(.0000005));
         lines.sort((x, y) -> Double.compare(y.getValue().total(), x.getValue().total()));
 
         /*
@@ -2655,7 +2649,7 @@ final class SectorScreen {
          */
         double services = 0;
         for (java.util.Map.Entry<String, Double> e : sector.otherInputParts().entrySet()) {
-            if (Math.abs(e.getValue()) < .0000005) continue;
+            if (Math.abs(e.getValue()) < Money.foldAt(.0000005)) continue;
             Kept.scope("part:" + e.getKey(), () -> {
                 box.getChildren().add(bookDetailRow(e.getKey(), -e.getValue(), false));
             });
@@ -2699,7 +2693,7 @@ final class SectorScreen {
 
         java.util.List<Integer> order = new java.util.ArrayList<>();
         for (int i = 0; i < pay.length && i < JobType.values().length; i++) {
-            if (Math.abs(pay[i]) >= .0000005) order.add(i);
+            if (Math.abs(pay[i]) >= Money.foldAt(.0000005)) order.add(i);
         }
         order.sort((x, y) -> Double.compare(pay[y], pay[x]));
         for (int i : order) {
@@ -2764,7 +2758,7 @@ final class SectorScreen {
         SalesTaxLedger ledger = ui.game.getEconomyManager().getSalesTaxLedger();
         String key = sector.key();
         double payable = ledger.getPayable(key), credit = ledger.getCredit(key);
-        if (Math.abs(payable) < .0000005 && Math.abs(credit) < .0000005) return box;
+        if (Math.abs(payable) < Money.foldAt(.0000005) && Math.abs(credit) < Money.foldAt(.0000005)) return box;
 
         double rate = ui.game.getEconomyManager().getTaxPolicy().effectiveSalesRate(sector);
         double taxable = ledger.getTaxableSales(key), zeroRated = ledger.getZeroRated(key);
@@ -2777,16 +2771,16 @@ final class SectorScreen {
          * buying only abroad has no supplier credit at all. A panel of "$0"
          * rows reads as a screen that could not find the figures.
          */
-        if (Math.abs(payable - importTax) >= .0000005) {
+        if (Math.abs(payable - importTax) >= Money.foldAt(.0000005)) {
             box.getChildren().add(Kept.scope("charged", () -> bookDetailRow(
                     String.format("Charged on %s sold here, at %.1f%%",
                             tightMoney(toDollars(taxable)), rate * 100),
                     -(payable - importTax), false)));
         }
-        if (Math.abs(importTax) >= .0000005) {
+        if (Math.abs(importTax) >= Money.foldAt(.0000005)) {
             box.getChildren().add(Kept.scope("border", () -> bookDetailRow("Charged at the border on imports", -importTax, false)));
         }
-        if (Math.abs(credit) >= .0000005) {
+        if (Math.abs(credit) >= Money.foldAt(.0000005)) {
             box.getChildren().add(Kept.scope("credit", () -> bookDetailRow("Credit for tax its suppliers remitted", credit, false)));
         }
         if (zeroRated > 0) {
@@ -3324,12 +3318,12 @@ final class SectorScreen {
         List<Step> steps = new ArrayList<>();
         for (String[] s : sections) {
             double v = cash.now(s[2]);
-            if (Math.abs(toDollars(v)) < .5) continue;
+            if (Math.abs(v) < Money.foldAt(.0005)) continue;
             steps.add(Step.of(s[0], v, v >= 0 ? Palette.REVENUE_RAMP[2] : Palette.SPENDING_RAMP[2])
                     .tip(biggest(cash, s[1], s[2])));
         }
         SectorStatements.Row gap = cash.row(SectorStatements.UNEXPLAINED);
-        if (gap != null && Math.abs(gap.now()) >= SectorStatements.NOTICE) {
+        if (gap != null && Math.abs(gap.now()) >= Money.foldAt(SectorStatements.NOTICE)) {
             steps.add(Step.of("Not accounted for", gap.now(), Palette.WARN));
         }
         return steps;
@@ -3342,7 +3336,7 @@ final class SectorScreen {
         for (SectorStatements.Row r : t.rows()) {
             if (r.id().equals(head)) { in = true; continue; }
             if (r.id().equals(total)) break;
-            if (in && r.kind() == SectorStatements.Kind.LINE && Math.abs(toDollars(r.now())) >= .5) lines.add(r);
+            if (in && r.kind() == SectorStatements.Kind.LINE && Math.abs(r.now()) >= Money.foldAt(.0005)) lines.add(r);
         }
         lines.sort((a, b) -> Double.compare(Math.abs(b.now()), Math.abs(a.now())));
         StringBuilder sb = new StringBuilder();
@@ -3641,7 +3635,7 @@ final class SectorScreen {
         }
         // Its firms default a few at a time, so there is a figure wherever it
         // owes much; a total under a dollar is the curve's far tail.
-        if (toDollars(credit.getWrittenOffTotal(key)) >= 1 || credit.getRestructureCount(key) > 0) {
+        if (credit.getWrittenOffTotal(key) >= Money.foldAt(.001) || credit.getRestructureCount(key) > 0) {
             l.add(Sector.Line.head("What its lenders have lost"));
             l.add(Sector.Line.of("Written off this month", tightMoney(toDollars(now.writtenOff())),
                     credit.defaultsAreNews(key) ? Sector.Line.Tone.BAD : none));
@@ -3928,9 +3922,11 @@ final class SectorScreen {
             for (int k = 0; k < n; k++) {
                 double[] v = { s.start()[k], s.borrowed()[k], -s.repaid()[k], -s.writtenOff()[k], s.end()[k] };
                 boolean any = false;
-                for (double x : v) any |= Math.abs(x) >= SectorStatements.NOTICE;
+                for (int i = 0; i < v.length; i++) {
+                    total[i] += v[i];
+                    any |= Math.abs(v[i]) >= Money.foldAt(SectorStatements.NOTICE);
+                }
                 if (!any) continue;
-                for (int i = 0; i < 5; i++) total[i] += v[i];
                 c.getChildren().add(scheduleRow(SectorBooks.Debt.KINDS[k], v, s.rate()[k], s.runsTo()[k], unit, false));
             }
             if (m.tradePayables() != 0 || p.tradePayables() != 0) {
@@ -3941,13 +3937,13 @@ final class SectorScreen {
             double rest = 0;
             for (double x : s.rest()) rest += Math.abs(x);
             // Kept (KP4): the two notes at the foot come and go, each a scope of its own.
-            if (rest >= SectorStatements.NOTICE) {
+            if (rest >= Money.foldAt(SectorStatements.NOTICE)) {
                 c.getChildren().add(Kept.scope("rest", () -> caption("NOT ACCOUNTED FOR: " + m(SectorStatements.Schedule.total(s.rest()))
                         + " moved what it owes and no line names it. SectorStatementCheck holds this at nothing, so this "
                         + "is news.", Palette.BAD)));
             }
             double after = SectorStatements.Schedule.total(s.after());
-            if (after >= SectorStatements.NOTICE) {
+            if (after >= Money.foldAt(SectorStatements.NOTICE)) {
                 c.getChildren().add(Kept.scope("after", () -> caption("It borrowed " + m(after) + " more this month after its sheet was read, for the "
                         + "buildings it ordered: next month's here, as on the sheet.", Palette.TEXT_MUTED)));
             }
@@ -4999,8 +4995,8 @@ final class SectorScreen {
         card.setMinHeight(56);
         if (si.word().isEmpty()) {
             // Kept (KP4): a note that comes and goes is a scope of its own.
-            card.getChildren().add(Kept.scope("no word", () -> caption("Every month each business decides whether to expand; the word is filed when a "
-                    + "month runs, and is not saved.", Palette.TEXT_MUTED)));
+            card.getChildren().add(Kept.scope("no word", () -> caption("The latest investment decision appears here after a month runs and is saved with the city.",
+                    Palette.TEXT_MUTED)));
         }
         return card;
     }
@@ -5111,7 +5107,9 @@ final class SectorScreen {
     }
 
     /** The last fitting refusal or replacement notice, keyed by building, piece and month. */
-    private String fitRefusedKey, fitRefused;
+    private String fitRefusedKey;
+    private MoneyText fitRefused;
+    private double fitRefusedUnit;
     private int fitRefusedMonth = -1;
     private Game.CityRefit replacementFit;
 
@@ -5125,26 +5123,31 @@ final class SectorScreen {
      */
     private Node fitPill(BuildingsTemplate t) {
         int month = ui.game.getMonth();
-        String notice = fitRefusedMonth == month && fitRefusedKey != null && fitRefusedKey.startsWith(t.getId() + ":")
-                ? fitRefused : null;
+        double unit = ui.game.getDenomination().getUnit();
+        MoneyText words = fitRefusedMonth == month && fitRefusedKey != null && fitRefusedKey.startsWith(t.getId() + ":")
+                ? (fitRefusedUnit == unit ? fitRefused : fitRefused.scaled(fitRefusedUnit / unit)) : null;
+        String notice = words == null ? null : words.render(ui.game.getCurrency());
         BuildingsStacks stack = ui.game.getBuildingManager().getStack(t);
         if (stack == null || !stack.hasUnfitted()) return notice == null ? null : caption(notice, Palette.WARN);
         // Known as the city knows it (R5, R2's star 8): history's month, or the month the city found the piece first (Equipment.knownAt(), as ResearchView reads it).
         for (Equipment piece : t.getEquipment()) {
             if (!piece.knownAt(month, ui.game.getResearch()) || stack.getUnfitted(piece.getId()) - ui.game.getFittings().onSite(t.getId(), piece.getId()) <= 0) continue;
             String key = t.getId() + ":" + piece.getId();
-            boolean confirming = notice != null && key.equals(fitRefusedKey) && replacementFit != null;
+            boolean confirming = notice != null && key.equals(fitRefusedKey) && replacementFit != null
+                    && replacementFit.epoch() == ui.game.moneyEpoch();
             Game.CityRefit offer = confirming ? replacementFit : ui.game.quoteCityRefit(t, piece.getId());
             double cost = offer.cost();
             return Kept.scope("fit:" + piece.getId(), () -> {
-                String label = (confirming ? "Confirm " : "Fit ") + piece.getName() + (Double.isFinite(cost) ? " - " + m(cost) : "");
+                String label = (confirming ? "Confirm " : "Fit ") + piece.getName()
+                        + (Double.isFinite(cost) ? " - " + unitPrice(cost) : "");
                 HBox pill = doorPill(label, Icons.BUILD, Palette.BUILDING, () -> {
-                    Game.CityRefitResult result = ui.game.placeCityRefit(offer);
-                    String why = result.refusal();
+                    Game.CityRefitResult result = ui.game.placeCityRefit(Kept.press(), offer);
+                    MoneyText why = result.refusal();
                     replacementFit = why == null ? result.replacement() : null;
-                    if (replacementFit != null) why = "The fitting offer changed. Confirm the new offer.";
+                    if (replacementFit != null) why = MoneyText.text("The fitting offer changed. Confirm the new offer.");
                     fitRefusedKey = why == null ? null : key;
                     fitRefused = why;
+                    fitRefusedUnit = ui.game.getDenomination().getUnit();
                     fitRefusedMonth = ui.game.getMonth();
                     showSectorMenu();
                 });
@@ -5177,9 +5180,8 @@ final class SectorScreen {
        Equipment is an investment, so it lives on the sector's Investors page, after its
        buildings: a card for each piece the sector's stacks can carry and the city knows -
        what it is, where it came from and, for each kind of building, how many carry it and
-       what the model's verdict on the next one is (EquipmentFit.verdict(), the very call
-       the Fit pill on the building's row makes). Every figure is ResearchView.equipment()'s;
-       the screen only says it.
+       the private fitting verdict on the next one (EquipmentFit.verdict()).
+       ResearchView.equipment() supplies the figures and verdict for each card.
 
        Three of the mockup's four verdicts are drawn: fitted, next (it pays), and not worth
        it yet. The fourth, "won't fit (too few years left)", has no model behind it - the
@@ -7756,7 +7758,7 @@ final class SectorScreen {
         // no range this month (the reserve full, or empty) has no ladder, and its card is a scope of its own for that, since a
         // card with a dial and one without are not the same nodes (Levers.dialCard's ladder makes a column and a row of its own).
         double fillMost = Math.max(r.fillMost(), r.fill());
-        Ladder fill = fillMost > 0 ? ui.policyScreen.ownLadder("reserveFill", r.fill(), 0, fillMost, OilView.step(fillMost),
+        Ladder fill = fillMost > 0 ? ui.policyScreen.ownLadder("reserveFill", r.fill(), Ladder.dimensionless(0, fillMost, OilView.step(fillMost)),
                 RefineryView::tonnes) : null;
         double fillWant = ui.policyScreen.staged("reserveFill", r.fill());
         VBox fillCard = Kept.scope(fill != null ? "fill: a dial" : "fill: no dial", () -> Levers.dialCard(new Levers.DialCard(
@@ -7767,8 +7769,8 @@ final class SectorScreen {
                 RESERVE_LADDER, false));
 
         double releaseMost = r.releaseMost();
-        Ladder release = releaseMost > 0 ? ui.policyScreen.ownLadder("reserveRelease", r.release(), 0, releaseMost,
-                OilView.step(releaseMost), t -> RefineryView.tonnes(t) + " a month") : null;
+        Ladder release = releaseMost > 0 ? ui.policyScreen.ownLadder("reserveRelease", r.release(),
+                Ladder.dimensionless(0, releaseMost, OilView.step(releaseMost)), t -> RefineryView.tonnes(t) + " a month") : null;
         double releaseWant = ui.policyScreen.staged("reserveRelease", r.release());
         VBox releaseCard = Kept.scope(release != null ? "release: a dial" : "release: no dial", () -> Levers.dialCard(new Levers.DialCard(
                 Icons.DROP, Palette.ORE, "RELEASE", OIL_RESERVE_INFO, OilView.releaseReading(r), OilView.releaseStatus(r), null,
@@ -8508,7 +8510,7 @@ final class SectorScreen {
         // The level this month's constants are struck at (B2, 0.7.47): Retail's
         // expected level is the one the next month strikes at, a month ahead.
         double struck = ui.game.getExpectations().getStruckLevel();
-        String floorLine = Math.abs(floor - opening) <= 1e-12 * Math.max(1e-12, opening)
+        String floorLine = Math.abs(floor - opening) <= 1e-12 * Math.max(ui.game.getDenomination().money(1e-12), opening)
                 ? String.format("the floor is the opening price struck at %s this month", Formats.factor(struck))
                 : String.format("the floor is its stock's cost × %.1f - over the opening price, %s struck at %s",
                         Retail.RETAIL_MARKUP, unitPrice(opening), Formats.factor(struck));

@@ -1541,8 +1541,8 @@ public class NationalAccounts {
      * series, is ten dollars a month off at most.
      */
     public void seedHistory(List<Double> monthly) {
-        if (monthly == null || monthly.isEmpty()) return;
         history.clear();
+        if (monthly == null || monthly.isEmpty()) return;
         int from = Math.max(0, monthly.size() - HISTORY_MONTHS);
         for (int i = from; i < monthly.size(); i++) {
             Double v = monthly.get(i);
@@ -1706,6 +1706,7 @@ public class NationalAccounts {
         propertyTax *= scale;  interestExpense *= scale;
         capitalSpending *= scale;  landPurchases *= scale;
         invFood *= scale;  invMaterials *= scale;  invLuxuries *= scale;  invHeld *= scale;
+        for (int i = 0; i < writtenOffAddedBack.length; i++) writtenOffAddedBack[i] *= scale;
 
         /*
          * ...AND THE ROLLING HISTORY, which is ten years of GDP and is what
@@ -1726,6 +1727,8 @@ public class NationalAccounts {
         cityRepairs *= scale;  arrearsPaid *= scale;
         reserveCrudeBought *= scale;  reserveCrudeSold *= scale;
         fuelDuty *= scale;  portDues *= scale;
+        // The builder's payback reads the month's revenue, including transit receipts (CUR1).
+        transitFares *= scale;  transitSpending *= scale;
         interestNotCash *= scale;  retiredGain *= scale;  debtExchangeGain *= scale;
         inflationUplift *= scale;  upliftPaid *= scale;
         healthFees *= scale;  healthSpending *= scale;

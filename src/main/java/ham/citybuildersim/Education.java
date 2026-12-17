@@ -172,6 +172,16 @@ public class Education {
        ===================================================================== */
     private final double[] tuition = new double[EducationType.values().length];
 
+    /** The founding-money floor for the wage that tuition is compared against. */
+    private static final double MIN_AFFORDABILITY_WAGE = 1e-6;
+    private double minAffordabilityWage = MIN_AFFORDABILITY_WAGE;
+    private double fallbackWage = PayTier.UNSKILLED.getMonthlyWage();
+
+    void seedMoneyTolerance(double unit) {
+        minAffordabilityWage = MIN_AFFORDABILITY_WAGE / unit;
+        fallbackWage = PayTier.UNSKILLED.getMonthlyWage() / unit;
+    }
+
     { seedConstants(1); }
 
     public void seedConstants(double unit) {
@@ -224,9 +234,14 @@ public class Education {
      * TUITION_SHARE grant is a share of - see TaxPolicy.grantBill().
      */
     public double studentBodyTuition() {
+        return studentBodyTuition(this::getTuitionScaleOf);
+    }
+
+    /** Prices the current student body at the given policy scales without changing the school's rates. */
+    double studentBodyTuition(java.util.function.ToDoubleFunction<EducationType> scaleOf) {
         double total = 0;
         for (EducationType type : EducationType.values()) {
-            if (type.isAdult()) total += studentBody(type) * feeFor(type);
+            if (type.isAdult()) total += studentBody(type) * (feeAtOne(type) * scaleOf.applyAsDouble(type));
         }
         return total;
     }
@@ -873,8 +888,8 @@ public class Education {
         if (outOfPocket <= 0) return 1;
 
         double wage = market == null || from == null
-                ? PayTier.UNSKILLED.getMonthlyWage()
-                : Math.max(bandWage(market, from), 1e-6);
+                ? fallbackWage
+                : Math.max(bandWage(market, from), minAffordabilityWage);
 
         double burden = outOfPocket / wage;
         return clamp(1 - burden / MAX_BURDEN);
@@ -1257,6 +1272,8 @@ public class Education {
 
     /** Tuition and this month's bill, in the new unit. The subsidy is a share. */
     public void redenominate(double scale) {
+        minAffordabilityWage *= scale;
+        fallbackWage *= scale;
         tuitionCollected *= scale;
         citySubsidyPaid  *= scale;
         payroll *= scale;

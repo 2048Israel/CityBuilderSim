@@ -5639,7 +5639,7 @@ public class MapCheck {
         Game back, next, stale, plain, badLog;
         byte[] first, second, goodBytes, badBytes;
         long stampInSave;
-        boolean nextSame, readSame;
+        boolean nextSame, readSame, readDeferred;
         String plainJson;
         // CL3's log across the reload: the plan of every district on both maps, box for box, and the logs record by record.
         int districtsPlanned = 0, plansDiffer = 0, logsDiffer = 0, logsPastBatch = 0;
@@ -5649,6 +5649,8 @@ public class MapCheck {
             stampInSave = new com.google.gson.Gson().fromJson(Files.readString(files.saveFile(3)), DataSave.class).getMapStamp();
             back = new Game(files);
             back.loadGameSave(3);
+            readDeferred = !back.hasCityMap();
+            back.getCityMap();
             readSame = back.hasCityMap() && back.getCityMap().same(g.getCityMap());
             if (back.hasCityMap()) {
                 CityMap was = g.getCityMap(), read = back.getCityMap();
@@ -5700,6 +5702,7 @@ public class MapCheck {
         }
         out.printf("      the city's sidecar: %,d bytes for %d districts%n", first.length, g.getCityMap().districts().size());
         check("the save carries the sidecar's stamp as mapStamp", stampInSave == CityMap.stampIn(first));
+        check("a load leaves its sidecar deferred until the map is requested", readDeferred);
         check("a load reads the map back from its sidecar: the same map", readSame);
         check("...and saved again, the sidecar is the same file byte for byte", Arrays.equals(first, second));
         check("...and the next month plays to the same map in both", nextSame);
@@ -5719,6 +5722,8 @@ public class MapCheck {
         check("a map saved and read back plans every district box for box as the map it was saved from (each plan made from its input, log and all)",
                 districtsPlanned > 0 && plansDiffer == 0);
         check("...and each district's log round-trips: its records and its first batch, which same() compares (the check above)", logsDiffer == 0);
+        check("a load leaves its stale sidecar deferred until the map is requested", !stale.hasCityMap());
+        stale.getCityMap();
         CityMap canonical = CityMap.canonical(stale.getCityLand(), stale.getLandManager()::remainingByHolding,
                 stale.getMapTypes(), stale.getMapCounts(), stale.getMonth());
         check("a stale sidecar is not read: the load draws the map again canonically", stale.hasCityMap()
@@ -5732,6 +5737,8 @@ public class MapCheck {
                 !Arrays.equals(goodBytes, badBytes) && CityMap.stampIn(goodBytes) != CityMap.stampIn(badBytes) && goodRead != null);
         check("...every log of a sidecar read back sums, type by type, to its district's counts", logsAddUp(goodRead) && logsAddUp(back.getCityMap()));
         check("a log that does not sum to its district's counts is not read: readSidecar answers null, stamp and month right", badRead == null);
+        check("a load leaves its invalid log deferred until the map is requested", !badLog.hasCityMap());
+        badLog.getCityMap();
         CityMap canonicalBad = CityMap.canonical(badLog.getCityLand(), badLog.getLandManager()::remainingByHolding,
                 badLog.getMapTypes(), badLog.getMapCounts(), badLog.getMonth());
         check("...and the load draws the map again canonically", badLog.hasCityMap() && badLog.getCityMap().same(canonicalBad));
@@ -5769,6 +5776,8 @@ public class MapCheck {
         } finally {
             System.setOut(real);
         }
+        check("a load leaves its unreadable old sidecar deferred until the map is requested", !fromOlder.hasCityMap());
+        fromOlder.getCityMap();
         CityMap redrawn = CityMap.canonical(fromOlder.getCityLand(), fromOlder.getLandManager()::remainingByHolding,
                 fromOlder.getMapTypes(), fromOlder.getMapCounts(), fromOlder.getMonth());
         check("a save with an unreadable old sidecar redraws its map canonically at the save's month", fromOlder.hasCityMap()
@@ -7010,6 +7019,79 @@ public class MapCheck {
         check("...and holds the purchase's ground as a map drawn afresh measures it", measured);
         check("another city's draft is not kept, nor one for land drawn again since", otherGame && restated);
         check("a draft drawn on another thread and one drawn here are the same map; the second kept is the first", sameAgain);
+        purchaseSaved(root);
+    }
+
+    /** Reading a warm map does not measure a new purchase; the public save still catches it up without losing old dates. */
+    private static void purchaseSaved(Path root) throws Exception {
+        GameFiles files = new GameFiles(root.resolve("purchase-save"), root.resolve("purchase-save-no-legacy"));
+        Game game = new Game(files, LongPlaytest.founding());
+        game.run();
+        game.getCityMap();
+        LongPlaytest.villageBuild(game, "House", 20);
+        LongPlaytest.run(game, 2);
+        CityMap before = game.getCityMap();
+        int savedMonth = game.getMonth();
+        CityLand oldLand = game.getCityLand().copy();
+        java.util.EnumMap<Resource, double[]> oldRemaining = new java.util.EnumMap<>(Resource.class);
+        for (Resource resource : Resource.values()) oldRemaining.put(resource, game.getLandManager().remainingByHolding(resource).clone());
+        byte[] oldSidecar = before.writeSidecar(savedMonth);
+        CityMap prior = CityMap.readSidecar(oldSidecar, oldLand, oldRemaining::get, game.getMapTypes(), savedMonth,
+                CityMap.stampIn(oldSidecar), game.getLandmassPicture(), game.getBridgePicture());
+        int olderRecords = 0;
+        if (prior != null) for (CityMap.District district : prior.districts())
+            for (int k = 0; k < district.logSize(); k++) if (district.logMonth[k] < savedMonth) olderRecords++;
+        check("purchase/save fixture owns an independent pre-purchase map with real older dated records", prior != null && olderRecords > 0);
+        if (prior == null || olderRecords == 0) return;
+        LandParcel offer = game.bestOffer(Game.LandNeed.room());
+        check("purchase/save fixture has a real offered parcel", offer != null);
+        if (offer == null) return;
+        game.setCashForTest(2 * offer.localPrice(game.getForeignAccounts().getRate()));
+        int previousPurchases = game.getCityLand().purchases().size();
+        boolean bought = game.buyLandParcel(offer.getId());
+        check("purchase/save fixture buys its parcel through the public land door", bought
+                && game.getCityLand().purchases().size() == previousPurchases + 1);
+        if (!bought) return;
+        long changes = before.changes();
+        check("a warm map read after a purchase leaves the existing map and its change counter untouched",
+                game.getCityMap() == before && before.changes() == changes);
+        GameFiles.Result result = game.saveGame(10, "purchase-map");
+        check("the public save immediately after a purchase writes the whole city and history", result.whole());
+        if (!result.whole()) return;
+        byte[] savedMap = game.getCityMap().writeSidecar(savedMonth);
+        Long savedStamp = game.liveSaveForChecks().getMapStamp();
+        DataSave published = new com.google.gson.Gson().fromJson(Files.readString(files.saveFile(10)), DataSave.class);
+        byte[] publishedMap = Files.readAllBytes(files.mapFile(10));
+        double savedCash = game.getCash();
+        int savedPurchases = game.getCityLand().purchases().size();
+        Game loaded = new Game(files);
+        loaded.loadGameSave(10);
+        boolean opened = loaded.getMonth() == savedMonth && loaded.getCash() == savedCash
+                && loaded.getCityLand().purchases().size() == savedPurchases && savedPurchases == previousPurchases + 1;
+        check("the immediate purchase save reopens its exact city month, cash and current purchase count",
+                opened);
+        if (!opened) return;
+        CityMap reopened = loaded.getCityMap();
+        check("the reopened purchase map has the saved stamp and every exact source and dated journal",
+                savedStamp != null && savedStamp.longValue() == CityMap.stampIn(savedMap)
+                        && savedStamp.equals(published.getMapStamp())
+                        && Arrays.equals(savedMap, publishedMap)
+                        && Arrays.equals(savedMap, reopened.writeSidecar(savedMonth)));
+        check("saving a new purchase preserves the independent map's older count and run records",
+                olderMapRecordsKept(prior, reopened, savedMonth));
+    }
+
+    private static boolean olderMapRecordsKept(CityMap before, CityMap after, int month) {
+        for (CityMap.District old : before.districts()) {
+            CityMap.District now = after.district(old.dx, old.dy);
+            if (now == null) return false;
+            for (int k = 0; k < old.logSize() && old.logMonth[k] < month; k++)
+                if (k >= now.logSize() || old.logMonth[k] != now.logMonth[k]
+                        || old.logType[k] != now.logType[k] || old.logChange[k] != now.logChange[k]) return false;
+            for (int k = 0; k < old.jN && old.jMonth[k] < month; k++)
+                if (k >= now.jN || old.jMonth[k] != now.jMonth[k] || old.jRec[k] != now.jRec[k]) return false;
+        }
+        return true;
     }
 
     /** MapTiles: a tile's stamp holds while nothing moves, one more building restamps only the tiles it changes, the view's per-tile path follows the screen, and every cache fits the budget. */

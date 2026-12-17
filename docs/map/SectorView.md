@@ -1,6 +1,6 @@
-# SectorView.java - 913 lines · 43 methods · 5 constants · model
+# SectorView.java - 919 lines · 44 methods · 5 constants · model
 
-`ham/citybuildersim/SectorView.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SectorView.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > One sector's month as a picture's figures, for every sector the refinery and the ten industries do not take (UX25):
 > what it bought and from whom, each kind of its works with its run and the gate one more would fail, what it made
@@ -31,9 +31,9 @@
 > 
 > Pure: it reads the city and changes nothing; the rows are read without making any (Sector.inputRow(), outputRow()).
 
-**Uses:** [Good](Good.md) (58), [Sector](Sector.md) (14), [SectorFlow](SectorFlow.md) (12), [Sectors](Sectors.md) (10), [IndustryView](IndustryView.md) (10), [SectorStatements](SectorStatements.md) (10), [Game](Game.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (4), [Trade](Trade.md) (4), [RefineryView](RefineryView.md) (4), [BuildCard](BuildCard.md) (3), [Markets](Markets.md) (3), [Haulage](Haulage.md) (3), [FreightView](FreightView.md) (3), [PortDivision](PortDivision.md) (3), [SectorBooks](SectorBooks.md) (2), [Consumption](Consumption.md) (2), [BuildingManager](BuildingManager.md) (1), [HousingMarket](HousingMarket.md) (1), [GoodsMarket](GoodsMarket.md) (1), [Freight](Freight.md) (1), [BuildingsStacks](BuildingsStacks.md) (1)
+**Uses:** [Good](Good.md) (58), [Sector](Sector.md) (14), [SectorFlow](SectorFlow.md) (12), [Sectors](Sectors.md) (10), [IndustryView](IndustryView.md) (10), [SectorStatements](SectorStatements.md) (10), [Game](Game.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (4), [Trade](Trade.md) (4), [RefineryView](RefineryView.md) (4), [BuildCard](BuildCard.md) (3), [Markets](Markets.md) (3), [Haulage](Haulage.md) (3), [FreightView](FreightView.md) (3), [PortDivision](PortDivision.md) (3), [SectorBooks](SectorBooks.md) (2), [Consumption](Consumption.md) (2), [Sankey](Sankey.md) (1), [BuildingManager](BuildingManager.md) (1), [HousingMarket](HousingMarket.md) (1), [GoodsMarket](GoodsMarket.md) (1), [Freight](Freight.md) (1), [BuildingsStacks](BuildingsStacks.md) (1)
 
-**Used by (8):** [ChainPane](ChainPane.md), [ChainPaneCheck](ChainPaneCheck.md), [ChainView](ChainView.md), [KeptCheck](KeptCheck.md), [MapBench](MapBench.md), [SectorPicture](SectorPicture.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md)
+**Used by (9):** [ChainPane](ChainPane.md), [ChainPaneCheck](ChainPaneCheck.md), [ChainView](ChainView.md), [KeptCheck](KeptCheck.md), [MapBench](MapBench.md), [ReformFlowTwin](ReformFlowTwin.md), [SectorPicture](SectorPicture.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md)
 
 ## Sections
 
@@ -41,18 +41,18 @@
 |---:|---|
 | 52 | WHO IS DRAWN HOW |
 | 90 | THE RECORDS |
-| 440 | THE MONTH |
-| 458 | · · the works |
-| 489 | · · what the recipes use and make, at the run, by good |
-| 501 | · · the feeds |
-| 520 | · · the products |
-| 543 | · · the works' own bands |
-| 570 | · · the tank, the power, the added value's rows, the record |
-| 602 | · a feed |
-| 660 | · a product |
-| 750 | · the shares, the parts' money, the added value |
-| 849 | THE WORDS |
-| 872 | THE CHAIN'S STRUCTURE (UX26; additive to UX25's individual views) |
+| 444 | THE MONTH |
+| 464 | · · the works |
+| 495 | · · what the recipes use and make, at the run, by good |
+| 507 | · · the feeds |
+| 526 | · · the products |
+| 549 | · · the works' own bands |
+| 576 | · · the tank, the power, the added value's rows, the record |
+| 608 | · a feed |
+| 666 | · a product |
+| 756 | · the shares, the parts' money, the added value |
+| 855 | THE WORDS |
+| 878 | THE CHAIN'S STRUCTURE (UX26; additive to UX25's individual views) |
 
 ## Enum constants
 
@@ -72,7 +72,7 @@
 |---:|---|---|---|
 | 57 | `SectorView.GOODS_MAKERS` | `List.of(Sectors.INDUSTRY, Sectors.MATERIALS, Sectors.MANUFACTURING, Sectors.A...` | The seven sectors drawn in goods, in Sectors.KEYS' order; every other sector this view covers is drawn in money, so a sector added later is drawn by money until it is named here. |
 | 61 | `SectorView.UNIT` | `1` | The least that counts as a difference in goods: a unit of the good. |
-| 64 | `SectorView.CENT` | `1e-5` | ...and in money: a cent, in the thousands the books keep. |
+| 64 | `SectorView.CENT` | `Sankey.Unit.MONEY.tolerance` | ...and in money: a cent, in the thousands the books keep. |
 | 67 | `SectorView.REST` | `1e-6` | A share of a figure below which a remainder is a rounding of the sums and not a part (IndustryViewCheck's near()). |
 | 70 | `SectorView.BINDS` | `1e-9` | The gate of the six that binds counts only when its ratio is under one by more than this. |
 
@@ -80,7 +80,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 48 | 866 | **type** `public final class SectorView` | One sector's month as a picture's figures, for every sector the refinery and the ten industries do not take (UX25): what it bought and from whom, each kind of its works with its run and the gate one more would fail, w... |
+| 48 | 872 | **type** `public final class SectorView` | One sector's month as a picture's figures, for every sector the refinery and the ten industries do not take (UX25): what it bought and from whom, each kind of its works with its run and the gate one more would fail, w... |
 | 50 | 1 | `private SectorView()` |  |
 
 ### WHO IS DRAWN HOW (lines 52-89)
@@ -91,7 +91,7 @@
 | 81 | 3 | `public static boolean covers(Sector s)` | Whether this view draws a sector: every sector the refinery (RefineryView) and the ten industries (IndustryView.covers) do not. |
 | 86 | 3 | `public static Form formOf(Sector s)` | How a sector is drawn: in goods for GOODS_MAKERS, in money for the rest. |
 
-### THE RECORDS (lines 90-439)
+### THE RECORDS (lines 90-443)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -110,69 +110,70 @@
 | 209 | 8 | **type** `public record Tank(List<Held> held)` | What the sector holds at the month's end, drawn under its roof. |
 | 211 | 5 | `public double money()` _(in SectorView.Tank)_ | Its money, thousands. |
 | 225 | 1 | **type** `public record Added(String id, String label, double amount)` | One row of the income statement the added value splits into (SectorStatements.income()). |
-| 248 | 191 | **type** `public record View(Sector sector, Form form, String unit, boolean counted, double rate, long standing, long...` | A sector's month. |
-| 253 | 5 | `public boolean drawn()` _(in SectorView.View)_ | Whether there is a picture: a building standing (or the one block of a sector with no template), and in goods the month counted. |
-| 260 | 4 | `public String notice()` _(in SectorView.View)_ | The one line after a load in the money form: who sold and who bought shows once a month has run; else null. |
-| 266 | 3 | `public double drawn(Good g, double units)` _(in SectorView.View)_ | A good in the picture's measure: tonnes in goods, through Good.tonnesPerUnit() (0 where it has none); 0 in money. |
-| 271 | 3 | `public double feedDrawn(Feed f, Part p)` _(in SectorView.View)_ | A feed's part in the picture's measure: tonnes in goods (0 for a service), the part's money in money. |
-| 276 | 3 | `public double takerDrawn(Product pr, Part p)` _(in SectorView.View)_ | A taker's part in the picture's measure. |
-| 281 | 5 | `public double share(Works w)` _(in SectorView.View)_ | A kind's share of the sector's money: each good's money shared among the kinds that make it by their makes at the run, by standing where nothing it makes was sold; the shares sum to 1. |
-| 288 | 6 | `public double worksIn(Works w)` _(in SectorView.View)_ | What goes into a kind: goods, the tonnes of its recipe at the run; money, its share of the inputs. |
-| 296 | 6 | `public double worksOut(Works w)` _(in SectorView.View)_ | What comes out of a kind: goods, the tonnes its recipe makes at the run; money, its share of the revenue. |
-| 304 | 5 | `public List<Band> bandsOf(Works w)` _(in SectorView.View)_ | The closing bands of a kind. |
-| 311 | 5 | `public List<Band> bandsOf(Good g)` _(in SectorView.View)_ | ...and of a good. |
-| 318 | 5 | `public double inputsMoney()` _(in SectorView.View)_ | The money in, goods and services: the Flow's inputsMoney(), thousands. |
-| 325 | 5 | `public double revenueMoney()` _(in SectorView.View)_ | The money out, goods and work: the Flow's revenueMoney(), thousands. |
-| 332 | 3 | `public double addedMoney()` _(in SectorView.View)_ | What the sector added: revenue less inputs, thousands. |
-| 337 | 4 | `public Feed feed(Good g)` _(in SectorView.View)_ | A feed, or null for a good it neither used nor bought. |
-| 343 | 4 | `public Product product(Good g)` _(in SectorView.View)_ | A product, or null for a good it made and sold none of. |
-| 352 | 13 | `public Map<Good, Double> booksGap()` _(in SectorView.View)_ | The books' sales less the trade record's, by good, thousands: where they disagree by more than a cent. |
-| 370 | 68 | `public List<String> foot()` _(in SectorView.View)_ | Every works and every good whose ins and outs differ by more than the tolerance (a cent for money, a unit for units), each in words; empty for every picture drawn. |
+| 248 | 195 | **type** `public record View(Sector sector, Form form, String unit, boolean counted, double rate, long standing, long...` | A sector's month. |
+| 252 | 1 | `public double cent()` _(in SectorView.View)_ |  |
+| 255 | 5 | `public boolean drawn()` _(in SectorView.View)_ | Whether there is a picture: a building standing (or the one block of a sector with no template), and in goods the month counted. |
+| 262 | 4 | `public String notice()` _(in SectorView.View)_ | The one line after a load in the money form: who sold and who bought shows once a month has run; else null. |
+| 268 | 3 | `public double drawn(Good g, double units)` _(in SectorView.View)_ | A good in the picture's measure: tonnes in goods, through Good.tonnesPerUnit() (0 where it has none); 0 in money. |
+| 273 | 3 | `public double feedDrawn(Feed f, Part p)` _(in SectorView.View)_ | A feed's part in the picture's measure: tonnes in goods (0 for a service), the part's money in money. |
+| 278 | 3 | `public double takerDrawn(Product pr, Part p)` _(in SectorView.View)_ | A taker's part in the picture's measure. |
+| 283 | 5 | `public double share(Works w)` _(in SectorView.View)_ | A kind's share of the sector's money: each good's money shared among the kinds that make it by their makes at the run, by standing where nothing it makes was sold; the shares sum to 1. |
+| 290 | 6 | `public double worksIn(Works w)` _(in SectorView.View)_ | What goes into a kind: goods, the tonnes of its recipe at the run; money, its share of the inputs. |
+| 298 | 6 | `public double worksOut(Works w)` _(in SectorView.View)_ | What comes out of a kind: goods, the tonnes its recipe makes at the run; money, its share of the revenue. |
+| 306 | 5 | `public List<Band> bandsOf(Works w)` _(in SectorView.View)_ | The closing bands of a kind. |
+| 313 | 5 | `public List<Band> bandsOf(Good g)` _(in SectorView.View)_ | ...and of a good. |
+| 320 | 5 | `public double inputsMoney()` _(in SectorView.View)_ | The money in, goods and services: the Flow's inputsMoney(), thousands. |
+| 327 | 5 | `public double revenueMoney()` _(in SectorView.View)_ | The money out, goods and work: the Flow's revenueMoney(), thousands. |
+| 334 | 3 | `public double addedMoney()` _(in SectorView.View)_ | What the sector added: revenue less inputs, thousands. |
+| 339 | 4 | `public Feed feed(Good g)` _(in SectorView.View)_ | A feed, or null for a good it neither used nor bought. |
+| 345 | 4 | `public Product product(Good g)` _(in SectorView.View)_ | A product, or null for a good it made and sold none of. |
+| 354 | 14 | `public Map<Good, Double> booksGap()` _(in SectorView.View)_ | The books' sales less the trade record's, by good, thousands: where they disagree by more than a cent. |
+| 373 | 69 | `public List<String> foot()` _(in SectorView.View)_ | Every works and every good whose ins and outs differ by more than the tolerance (a cent for money, a unit for units), each in words; empty for every picture drawn. |
 
-### THE MONTH (lines 440-601)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 445 | 145 | `public static View of(Game game, Sector sector)` | The month of `sector` in `game` (pure); null for a sector this view does not cover. |
-| 592 | 9 | `public static List<View> all(Game game)` | Every covered sector, in Sectors.KEYS' order (pure). |
-
-### a feed (lines 602-659)
+### THE MONTH (lines 444-607)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 605 | 6 | `private static Feed serviceFeed(SectorFlow.In in)` | A service taken in: one part, whose units are its money; Freight's own bill (Haulage, Rail freight, Port handling) comes from Freight. |
-| 618 | 41 | `private static Feed goodFeed(Sector sector, Markets markets, Good g, SectorFlow.In in, boolean counted, boolean goods, double r...` | A good taken in. |
+| 449 | 147 | `public static View of(Game game, Sector sector)` | The month of `sector` in `game` (pure); null for a sector this view does not cover. |
+| 598 | 9 | `public static List<View> all(Game game)` | Every covered sector, in Sectors.KEYS' order (pure). |
 
-### a product (lines 660-749)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 667 | 27 | `private static Product workProduct(Game game, Sector sector, SectorFlow.Out o)` | Work billed, sold abroad or power sold: one row with no good, each its own taker. |
-| 696 | 6 | `private static String billedAs(String revenueName)` | The input line a bill of Freight's is raised under on a shipper's rows (Haulage.BILLED_AS, FreightView.RAIL_BILLED_AS, PortDivision.BILLED_AS), by the name Freight.nameOtherRevenue() gives it; null for any other row. |
-| 709 | 40 | `private static Product goodProduct(Sector sector, Markets markets, Good g, SectorFlow.Out o, boolean counted, boolean goods, do...` | A good made or sold. |
-
-### the shares, the parts' money, the added value (lines 750-848)
+### a feed (lines 608-665)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 753 | 12 | `private static double partMoney(List<Part> parts, Part p, double money, double abroad)` | A part's money: the home parts share what was bought or sold at home by their units (the only one, all of it), the world's part takes what crossed the border, the rest none. |
-| 772 | 23 | `private static double[] shares(List<Works> works, List<Product> products)` | Each kind's share of the sector's money: each good's money shared among the kinds that make it by their makes at the run, so a kind gets what it made of what sold; by standing where nothing it makes was sold; they sum... |
-| 802 | 24 | `private static List<Added> addedRows(Game game, Sector sector)` | The added value's rows, as the income statement has them (SectorStatements.income(), the rows by id): the sales tax, every line strictly between the inputs and the profit, each negated so that a cost is positive, and ... |
-| 828 | 10 | `private static Set<Good> basketGoods(Game game)` | The goods the household basket buys: consumption.json's items, each by Good.byName() as CityBasket.perHead() reads them. |
-| 840 | 3 | `private static double tonnes(Good g, double units)` | A good in tonnes, through Good.tonnesPerUnit() (a band's measure in goods). |
-| 845 | 3 | `private static double n(double v)` | A figure, or nothing where it is not counted. |
+| 611 | 6 | `private static Feed serviceFeed(SectorFlow.In in)` | A service taken in: one part, whose units are its money; Freight's own bill (Haulage, Rail freight, Port handling) comes from Freight. |
+| 624 | 41 | `private static Feed goodFeed(Sector sector, Markets markets, Good g, SectorFlow.In in, boolean counted, boolean goods, double r...` | A good taken in. |
 
-### THE WORDS (lines 849-871)
+### a product (lines 666-755)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 854 | 11 | `public static String unitOf(Good g, double units)` | A good's own unit as a short word for a figure's label: "t", "kg", "L", "m³", "oz", and the others' nouns, plural but for one: "cars", "meals", "wagon set". |
-| 867 | 4 | `public static String unitsWords(Good g, double units)` | A good's quantity in its own unit, whole, with the unit: "148 cars", "2,406 t". |
+| 673 | 27 | `private static Product workProduct(Game game, Sector sector, SectorFlow.Out o, double cent)` | Work billed, sold abroad or power sold: one row with no good, each its own taker. |
+| 702 | 6 | `private static String billedAs(String revenueName)` | The input line a bill of Freight's is raised under on a shipper's rows (Haulage.BILLED_AS, FreightView.RAIL_BILLED_AS, PortDivision.BILLED_AS), by the name Freight.nameOtherRevenue() gives it; null for any other row. |
+| 715 | 40 | `private static Product goodProduct(Sector sector, Markets markets, Good g, SectorFlow.Out o, boolean counted, boolean goods, do...` | A good made or sold. |
 
-### THE CHAIN'S STRUCTURE (UX26; additive to UX25's individual views) (lines 872-913)
+### the shares, the parts' money, the added value (lines 756-854)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 877 | 1 | **type** `public record Structure(List<Works> works, Tank tank)` | The works and ending tank a combined picture reads, also before a month has run. |
-| 884 | 29 | `public static Structure structure(Game game, Sector sector)` | Every sector's structure, through its own View. |
+| 759 | 12 | `private static double partMoney(List<Part> parts, Part p, double money, double abroad)` | A part's money: the home parts share what was bought or sold at home by their units (the only one, all of it), the world's part takes what crossed the border, the rest none. |
+| 778 | 23 | `private static double[] shares(List<Works> works, List<Product> products)` | Each kind's share of the sector's money: each good's money shared among the kinds that make it by their makes at the run, so a kind gets what it made of what sold; by standing where nothing it makes was sold; they sum... |
+| 808 | 24 | `private static List<Added> addedRows(Game game, Sector sector)` | The added value's rows, as the income statement has them (SectorStatements.income(), the rows by id): the sales tax, every line strictly between the inputs and the profit, each negated so that a cost is positive, and ... |
+| 834 | 10 | `private static Set<Good> basketGoods(Game game)` | The goods the household basket buys: consumption.json's items, each by Good.byName() as CityBasket.perHead() reads them. |
+| 846 | 3 | `private static double tonnes(Good g, double units)` | A good in tonnes, through Good.tonnesPerUnit() (a band's measure in goods). |
+| 851 | 3 | `private static double n(double v)` | A figure, or nothing where it is not counted. |
+
+### THE WORDS (lines 855-877)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 860 | 11 | `public static String unitOf(Good g, double units)` | A good's own unit as a short word for a figure's label: "t", "kg", "L", "m³", "oz", and the others' nouns, plural but for one: "cars", "meals", "wagon set". |
+| 873 | 4 | `public static String unitsWords(Good g, double units)` | A good's quantity in its own unit, whole, with the unit: "148 cars", "2,406 t". |
+
+### THE CHAIN'S STRUCTURE (UX26; additive to UX25's individual views) (lines 878-919)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 883 | 1 | **type** `public record Structure(List<Works> works, Tank tank)` | The works and ending tank a combined picture reads, also before a month has run. |
+| 890 | 29 | `public static Structure structure(Game game, Sector sector)` | Every sector's structure, through its own View. |
 

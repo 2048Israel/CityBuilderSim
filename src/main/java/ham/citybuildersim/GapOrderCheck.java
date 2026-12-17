@@ -248,10 +248,10 @@ public class GapOrderCheck {
         List<Double> kept = plans.getSiteWorkOrdered();
         Double owed = plans.getOthersOwedAfterAdvance();
         GameFiles.Result[] wrote = new GameFiles.Result[1];
-        quietly(() -> wrote[0] = g.saveGame(11, "gapordercheck"));
+        quietly(() -> wrote[0] = g.saveGame(10, "gapordercheck"));
         assertTrue("fixture: the town saved itself", wrote[0] != null && wrote[0].ok);
         Game back = new Game(new GameFiles(root.resolve("town"), root.resolve("town-no-legacy")));
-        quietly(() -> { back.run(); back.loadGame(11); });
+        quietly(() -> { back.run(); back.loadGame(10); });
         BusinessInvestment again = back.getBusinessInvestment();
         assertTrue("the months kept came back, each to the point", again.getSiteWorkOrdered().equals(kept));
         assertTrue("...and what the sites owed when the last advance ended",

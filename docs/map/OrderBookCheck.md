@@ -1,6 +1,6 @@
-# OrderBookCheck.java - 633 lines · 33 methods · 1 constants · harnesses
+# OrderBookCheck.java - 639 lines · 33 methods · 1 constants · harnesses
 
-`ham/citybuildersim/OrderBookCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/OrderBookCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The limit-order book (0.7.12), on its own: the rules any instrument trades
 > by, proved on a book that knows nothing about what it trades.
@@ -39,7 +39,7 @@
 > and the shares' since 0.7.12 round 2 ExchangeCheck's.
 > Every fixture causes its condition.
 
-**Uses:** [OrderBook](OrderBook.md) (146), [MoneyAudit](MoneyAudit.md) (7), [PriceLevel](PriceLevel.md) (1)
+**Uses:** [OrderBook](OrderBook.md) (157), [PriceLevel](PriceLevel.md) (1)
 
 **Used by (1):** [BondCheck](BondCheck.md)
 
@@ -48,21 +48,21 @@
 | line | section |
 |---:|---|
 | 113 | 1. PRICE-TIME |
-| 197 | 2. RESTING PRICE |
-| 214 | 3. NOBODY OBLIGED |
-| 236 | 4. PARTIAL FILLS |
-| 257 | 5. NO SELF-TRADE |
-| 272 | 6. CLEARING LIMITS |
-| 293 | 7. THE RECORD |
-| 318 | 8. A CURRENCY REFORM |
-| 336 | 9. SAVE AND LOAD |
-| 361 | 12. THE KNOWN ORDER (AP8) |
+| 205 | 2. RESTING PRICE |
+| 222 | 3. NOBODY OBLIGED |
+| 244 | 4. PARTIAL FILLS |
+| 265 | 5. NO SELF-TRADE |
+| 280 | 6. CLEARING LIMITS |
+| 301 | 7. THE RECORD |
+| 326 | 8. A CURRENCY REFORM |
+| 344 | 9. SAVE AND LOAD |
+| 369 | 12. THE KNOWN ORDER (AP8) |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 363 | `OrderBookCheck.BUY` | `OrderBook.Side.BUY, SELL = OrderBook.Side.SELL` |  |
+| 371 | `OrderBookCheck.BUY` | `OrderBook.Side.BUY, SELL = OrderBook.Side.SELL` |  |
 
 ## Fields (state)
 
@@ -72,17 +72,17 @@
 | 51 | `static PrintStream out` |  |
 | 66 | `final Map<String, Double> cash` |  |
 | 67 | `int settled` |  |
-| 366 | `static long knownRested, knownHalved, knownCompared, knownDiffered` | Every halving checked against its walk, over every twin of section 12. |
-| 376 | `OrderBook held, bare` |  |
-| 377 | `final Ledger heldLedger` |  |
-| 378 | `final OrderBook.Probe probe` |  |
-| 379 | `int fillsDiffered` |  |
+| 374 | `static long knownRested, knownHalved, knownCompared, knownDiffered` | Every halving checked against its walk, over every twin of section 12. |
+| 384 | `OrderBook held, bare` |  |
+| 385 | `final Ledger heldLedger` |  |
+| 386 | `final OrderBook.Probe probe` |  |
+| 387 | `int fillsDiffered` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 48 | 586 | **type** `public class OrderBookCheck` | The limit-order book (0.7.12), on its own: the rules any instrument trades by, proved on a book that knows nothing about what it trades. |
+| 48 | 592 | **type** `public class OrderBookCheck` | The limit-order book (0.7.12), on its own: the rules any instrument trades by, proved on a book that knows nothing about what it trades. |
 | 53 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 58 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 65 | 22 | **type** `static final class Ledger implements OrderBook.Clearing` | A clearing with cash and holdings per participant: each buyer pays out of its cash, each seller delivers out of its holding. |
@@ -92,80 +92,80 @@
 | 89 | 5 | `static Ledger rich(String...who)` | Everybody able to settle anything. |
 | 95 | 17 | `public static void main(String[] args)` |  |
 
-### 1. PRICE-TIME (lines 113-196)
+### 1. PRICE-TIME (lines 113-204)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 115 | 32 | `static void floatingPrices()` |  |
-| 148 | 18 | `static void staggeredBand()` |  |
-| 167 | 29 | `static void priceTime()` |  |
+| 115 | 41 | `static void floatingPrices()` |  |
+| 157 | 17 | `static void staggeredBand()` |  |
+| 175 | 29 | `static void priceTime()` |  |
 
-### 2. RESTING PRICE (lines 197-213)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 199 | 14 | `static void restingPrice()` |  |
-
-### 3. NOBODY OBLIGED (lines 214-235)
+### 2. RESTING PRICE (lines 205-221)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 216 | 19 | `static void nobodyObliged()` |  |
+| 207 | 14 | `static void restingPrice()` |  |
 
-### 4. PARTIAL FILLS (lines 236-256)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 238 | 18 | `static void partialFills()` |  |
-
-### 5. NO SELF-TRADE (lines 257-271)
+### 3. NOBODY OBLIGED (lines 222-243)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 259 | 12 | `static void noSelfTrade()` |  |
+| 224 | 19 | `static void nobodyObliged()` |  |
 
-### 6. CLEARING LIMITS (lines 272-292)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 274 | 18 | `static void clearingLimits()` |  |
-
-### 7. THE RECORD (lines 293-317)
+### 4. PARTIAL FILLS (lines 244-264)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 295 | 22 | `static void theRecord()` |  |
+| 246 | 18 | `static void partialFills()` |  |
 
-### 8. A CURRENCY REFORM (lines 318-335)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 320 | 15 | `static void currencyReform()` |  |
-
-### 9. SAVE AND LOAD (lines 336-360)
+### 5. NO SELF-TRADE (lines 265-279)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 338 | 22 | `static void saveAndLoad()` |  |
+| 267 | 12 | `static void noSelfTrade()` |  |
 
-### 12. THE KNOWN ORDER (AP8) (lines 361-633)
+### 6. CLEARING LIMITS (lines 280-300)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 375 | 34 | **type** `static final class Twin` | Two books fed the same orders (AP8): `held` halves a side in known order, play's path, under a checked probe that also walks the side from its best order and compares where the two stop; `bare` always walks, as every ... |
-| 381 | 13 | `Twin(String name)` _(in OrderBookCheck.Twin)_ |  |
-| 395 | 1 | `void give(String who)` _(in OrderBookCheck.Twin)_ |  |
-| 397 | 1 | `void attach()` _(in OrderBookCheck.Twin)_ |  |
-| 399 | 5 | `void submit(String who, OrderBook.Side side, double price, double quantity)` _(in OrderBookCheck.Twin)_ |  |
-| 405 | 1 | `void cash(String who, double money)` _(in OrderBookCheck.Twin)_ |  |
-| 407 | 1 | `void withdrawAll()` _(in OrderBookCheck.Twin)_ |  |
-| 410 | 7 | `static String fills(List<OrderBook.Fill> fills)` |  |
-| 419 | 15 | `static String bits(OrderBook b)` | A book to the bit: every resting order on both sides in its place, and the month's record. |
-| 436 | 11 | `static void same(String label, Twin t)` | The held book against the bare one after a writer: to the bit, every fill alike, every halving where its walk stops. |
-| 454 | 8 | `static Twin warmed(String name)` | Both sides warmed the way the households post (AP8's count on slot 9: two in three of the orders a new bid walked past stood at its very price): bids in rising runs, in falling runs and many at one price, asks above t... |
-| 464 | 1 | `static double cents(int n)` | A price level as one double however it is reached: n hundredths. |
-| 467 | 8 | `static void more(Twin t, double scale)` | A few orders after a writer, on both sides, between and past their levels. |
-| 477 | 4 | `static int indexOf(List<OrderBook.Order> side, String who)` | Where a participant's first order stands on a side, -1 if it has none. |
-| 483 | 4 | `static void roundoff(Twin t, double k, double j)` | The binade's roundoff: a bid just under the edge, then a higher one just over it, within its band (k, j). |
-| 488 | 145 | `static void knownOrder()` |  |
+| 282 | 18 | `static void clearingLimits()` |  |
+
+### 7. THE RECORD (lines 301-325)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 303 | 22 | `static void theRecord()` |  |
+
+### 8. A CURRENCY REFORM (lines 326-343)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 328 | 15 | `static void currencyReform()` |  |
+
+### 9. SAVE AND LOAD (lines 344-368)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 346 | 22 | `static void saveAndLoad()` |  |
+
+### 12. THE KNOWN ORDER (AP8) (lines 369-639)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 383 | 34 | **type** `static final class Twin` | Two books fed the same orders (AP8): `held` halves a side in known order, play's path, under a checked probe that also walks the side from its best order and compares where the two stop; `bare` always walks, as every ... |
+| 389 | 13 | `Twin(String name)` _(in OrderBookCheck.Twin)_ |  |
+| 403 | 1 | `void give(String who)` _(in OrderBookCheck.Twin)_ |  |
+| 405 | 1 | `void attach()` _(in OrderBookCheck.Twin)_ |  |
+| 407 | 5 | `void submit(String who, OrderBook.Side side, double price, double quantity)` _(in OrderBookCheck.Twin)_ |  |
+| 413 | 1 | `void cash(String who, double money)` _(in OrderBookCheck.Twin)_ |  |
+| 415 | 1 | `void withdrawAll()` _(in OrderBookCheck.Twin)_ |  |
+| 418 | 7 | `static String fills(List<OrderBook.Fill> fills)` |  |
+| 427 | 15 | `static String bits(OrderBook b)` | A book to the bit: every resting order on both sides in its place, and the month's record. |
+| 444 | 11 | `static void same(String label, Twin t)` | The held book against the bare one after a writer: to the bit, every fill alike, every halving where its walk stops. |
+| 462 | 8 | `static Twin warmed(String name)` | Both sides warmed the way the households post (AP8's count on slot 9: two in three of the orders a new bid walked past stood at its very price): bids in rising runs, in falling runs and many at one price, asks above t... |
+| 472 | 1 | `static double cents(int n)` | A price level as one double however it is reached: n hundredths. |
+| 475 | 8 | `static void more(Twin t, double scale)` | A few orders after a writer, on both sides, between and past their levels. |
+| 485 | 4 | `static int indexOf(List<OrderBook.Order> side, String who)` | Where a participant's first order stands on a side, -1 if it has none. |
+| 491 | 4 | `static void roundoff(Twin t, double k, double j)` | A roundoff: a bid, then a higher one within its band (k, j). |
+| 496 | 143 | `static void knownOrder()` |  |
 

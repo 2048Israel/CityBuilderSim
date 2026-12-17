@@ -742,7 +742,7 @@ public final class RealEstate extends Sector {
             if (studioRentWeight > 0) bookSale(m.record(key(), Trade.HOUSEHOLDS, studioRentWeight, studioRentPrice));
             if (familyRentWeight > 0) bookSale(m.record(key(), Trade.HOUSEHOLDS, familyRentWeight, rentPrice));
         } else {
-            double let = income / Math.max(rentPrice, 1e-12);
+            double let = income / Math.max(rentPrice, game.getDenomination().money(1e-12));
             bookSale(m.record(key(), Trade.HOUSEHOLDS, let, rentPrice));
         }
     }
@@ -850,7 +850,7 @@ public final class RealEstate extends Sector {
             // ...the rent the doors it would let bill, and the power bill their tenants pay the utility with it (PW8), off one match.
             var typedTake=typedForecast!=null?typedForecast.take(t,1):null;
             double typedIncome=typedTake!=null?typedTake.rent():0;
-            if(housingMarket.active())doors=typedIncome>0?Math.min(t.getDwellings(),typedIncome/Math.max(1e-30,
+            if(housingMarket.active())doors=typedIncome>0?Math.min(t.getDwellings(),typedIncome/Math.max(game.getDenomination().money(1e-30),
                     housingMarket.meanPerCapacity(t)*t.getCapacity()/t.getDwellings())):0;
             if (doors <= 0) {
                 blocked = "nobody the city has could live in one";

@@ -5,6 +5,7 @@ import ham.citybuildersim.BuildingsTemplate;
 import ham.citybuildersim.BusinessInvestment;
 import ham.citybuildersim.Formats;
 import ham.citybuildersim.Game;
+import ham.citybuildersim.MoneyText;
 import ham.citybuildersim.Good;
 import ham.citybuildersim.NewUnit;
 import ham.citybuildersim.OldMetal;
@@ -350,9 +351,9 @@ public final class Manufacturing extends Sector {
             if (staffingHold != null) {
                 return BusinessInvestment.Decision.unstaffed(sector, staffingHold, staffingHold.why());
             }
-            return BusinessInvestment.Decision.no(sector, String.format(
-                    "steel at %s a tonne and the wage bill leave nothing in it",
-                    Formats.INSTANCE.cash(getSteelPrice())));
+            MoneyText.Writer w = new MoneyText.Writer();
+            return BusinessInvestment.Decision.no(sector, w.keep(String.format(
+                    "steel at %s a tonne and the wage bill leave nothing in it", w.price(getSteelPrice()))));
         }
         if (plans.plotsAvailableFor(best) < 1) {
             return BusinessInvestment.Decision.noLand(sector, plans.landReason(best));
