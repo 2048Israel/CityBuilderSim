@@ -135,6 +135,24 @@ code on both; its CPU differs between the two runs with the laptop's load
 (the same 400 months, 490 and 286 ms a month), which is why the shares and
 the map's own CPU are the measure here, and the box's gate the yardsticks.
 
+### On the box, in yardsticks
+
+The gate here is a pick and records no cost, so (the orchestrator, 18:13)
+the default LongPlaytest ran on the box on both trees back to back,
+through `batch-check.sh LongPlaytest` (check-box.sh; the box held no gate,
+dry run, ensemble or other check when the first started): main c98b6f1b9
+(0.9.352) in a scratch worktree, then RLY1 at e7f906399. Both passed, and
+both reached the gate's city, 3,583,081 people at month 2405.
+
+| months 2000 to 2400 | main | RLY1 | change |
+| --- | ---: | ---: | ---: |
+| month, ms of CPU | 85.5 | 70.4 | -15.1 (-17.7%) |
+| month, ms of wall | 97.5 | 76.0 | -21.5 |
+| yardstick, ms | 5.99 | 5.56 | |
+| MONTH IN YARDSTICKS | 14.27 | 12.66 | -1.61 (-11.3%) |
+
+The logs: `%TEMP%/cbs-RLY1/runs/box-main` and `box-branch`.
+
 ## Checks
 
 - MainLineCheck 18 (new), "a works the line cannot reach": a row of ground
