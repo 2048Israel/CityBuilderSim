@@ -792,6 +792,22 @@ public class NewGameCheck {
         }
         assertTrue("the world's code is never derived", neverUsd);
 
+        assertTrue("a derived and a typed code both skip national codes",
+                Currency.codeProblem("cop") != null && Currency.cityCode("Bogota", "cop").equals("BOG")
+                        && Currency.fromCityName("Eurville").code().equals("EUV")
+                        && Currency.cityCode("Bogota", "br").equals("BR"));
+        assertTrue("the vault's codes are reserved", WorldMoneys.EIGHT.stream().allMatch(code -> Currency.codeProblem(code) != null));
+        try (WorldData data = WorldData.open(WorldData.locate())) {
+            Nations n = new Nations(data, Nations.Path.HISTORICAL, Nations.DEFAULT_SEED);
+            assertTrue("every nation's quote is the last historical year's and its code is reserved",
+                    FoundingMoney.countries().size() == n.count() && FoundingMoney.countries().stream().allMatch(q -> {
+                        Nations.Year y = n.year(n.index(q.iso3()), Nations.HISTORY_LAST_YEAR);
+                        return q.code().equals(y.money()) && q.rate() == y.rateToUsd() && Currency.codeProblem(q.code()) != null;
+                    }));
+            assertTrue("a click on Bogota without a place name reaches Colombia",
+                    FoundingMoney.at(null, 4.5984, -74.0853).iso3().equals("COL"));
+        }
+
         Currency crown = Currency.typed("crown", "arc");
         assertTrue("typed by hand: its name, an s for the plural, and the code upper-cased",
                 crown != null && crown.name().equals("crown") && crown.plural().equals("crowns") && crown.code().equals("ARC"));

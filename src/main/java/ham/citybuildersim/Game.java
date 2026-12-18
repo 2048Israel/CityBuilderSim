@@ -3866,7 +3866,7 @@ public class Game {
     /** The world files opened for the land office, by path: opened once per JVM and never closed (MapView keeps its own open the same way), so the cities of a JVM share them. */
     private static final java.util.Map<Path, WorldData> LAND_FILES = new java.util.HashMap<>();
 
-    private static synchronized WorldData landFile(Path path) throws IOException {
+    static synchronized WorldData landFile(Path path) throws IOException {
         Path key = path.toAbsolutePath().normalize();
         WorldData open = LAND_FILES.get(key);
         if (open == null) {

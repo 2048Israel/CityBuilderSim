@@ -537,9 +537,11 @@ public final class Founding {
     public String problem() {
         String p = cityNameProblem(cityName);
         if (p != null) return p;
-        if (rateProblem(rate) != null) return rateProblem(rate);
+        p = rateProblem(rate);
+        if (p != null) return p;
         if (currency == null) return "The currency's name or code will not do.";
-        if (Currency.FOREIGN_CODE.equals(currency.code())) return Currency.codeProblem(currency.code());
+        p = Currency.codeProblem(currency.code());
+        if (p != null) return p;
         // Insane is the one founding under the custom bounds, on purpose (0.7.14).
         if (getPreset() != Preset.INSANE) {
             p = cashProblem(cash);
