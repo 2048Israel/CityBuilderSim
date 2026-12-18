@@ -15,7 +15,8 @@ since founding. No new monthly pass or harness. The currency cases
 share OpeningPoliciesCheck's section 10 window and NewGameCheck's
 snapshot and scratch files. Five opening comparisons reuse one city
 and one reference instead of building five pairs or playing years.
-The named run took 282 s on the box. No existing assertion was cut.
+The merged run took 299 s on the box for 14 named checks, including
+the automatic reform cases and the save twin at 49. No assertion was cut.
 
 ## pending
 ## queued
