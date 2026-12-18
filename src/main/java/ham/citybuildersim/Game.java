@@ -10068,11 +10068,14 @@ public class Game {
      * (a whole number, as the sites' output is), his price a point and the excess share in it - the price and share his
      * book's points were handed at (REV-FC2), each handover's struck on the base then and the curve's share at the month
      * it made him run; and what a point the builders' crews have spare fetches abroad this
-     * month, nothing while the queue at home is past the knee (BuildingManager.exportPriceOf()).
+     * month, nothing while the queue at home is past the knee (BuildingManager.exportPriceOf()) - in the city's money and,
+     * as a contract is signed at it, in founding dollars (BuildingManager.exportPriceAtFounding(); GDV2) - and the share of
+     * the month's spare points the crews sign abroad (BuildersShort.contractShare(), at the months queued before the advance).
      */
-    public record ForeignOffer(int points, double pricePerPoint, double excessShare, double exportPricePerPoint) {
+    public record ForeignOffer(int points, double pricePerPoint, double excessShare, double exportPricePerPoint,
+                               double exportPriceAtFounding, double contractShare) {
         /** No trade at all: every figure nothing. */
-        public static final ForeignOffer NONE = new ForeignOffer(0, 0, 0, 0);
+        public static final ForeignOffer NONE = new ForeignOffer(0, 0, 0, 0, 0, 0);
     }
 
     /**
@@ -10108,20 +10111,37 @@ public class Game {
         double work = builders.getForeignBook();
         double month = BuildersShort.foreignMonth(work, terms.thresholdMonths(), buildingManager.largestDepotPoints());
         int points = (int) Math.round(Math.min(month, work));
+        double export = buildingManager.exportPriceOf(terms);
         return new ForeignOffer(Math.max(0, points), points > 0 ? builders.getForeignBookPrice() : 0, points > 0 ? builders.getForeignBookShare() : 0,
-                BuildingManager.exportPriceOf(terms));
+                export, export > 0 ? buildingManager.exportPriceAtFounding() : 0, export > 0 ? BuildersShort.contractShare(terms.monthsQueued()) : 0);
+    }
+
+    /**
+     * The points of the city's own month its crews owe abroad (GDV2; BuildersShort, THE CREWS' CONTRACTS ABROAD): the
+     * contracts' points a month (Construction.getContractPointsAbroad()), whole, never more than the month has. Nothing
+     * with no trade on (the offer is NONE): the crews come home and the contracts lapse (Construction.workAbroad()).
+     * Taken off the city's month after the fittings and before the sites advance (SimulationEngine.simulateMonth()):
+     * crews working abroad are not on its sites, past the knee or not.
+     */
+    public int crewsBoundAbroad(int siteOutput, ForeignOffer offer) {
+        if (offer == null || offer == ForeignOffer.NONE || siteOutput <= 0) return 0;
+        double book = getSectors().construction().getContractPointsAbroad();
+        if (!(book > 0)) return 0;
+        return (int) Math.max(0, Math.min(siteOutput, Math.round(book)));
     }
 
     /**
      * The contractor's month settled, after the sites advanced: he built what the sites took past the city's own month
      * (`pastOwnMonth`, the points built less the builders' site output), never more than he offered; his book comes down
      * by it and the builders pay him the points he built at his price, an import of services
-     * (Construction.payForeignCrews()). And the points the city's own month had that no site took - `pastOwnMonth`
-     * under nothing - the builders sell abroad at the offer's price while it has one (Construction.sellPointsAbroad()),
-     * an export of services; a month he built anything has none spare. A month with neither sets the month's figures to
-     * nothing. A month either happened is one line of the log.
+     * (Construction.payForeignCrews()). And the crews' month abroad (GDV2, Construction.workAbroad()): the `abroad`
+     * points the contracts held took off the city's month before the sites advanced (crewsBoundAbroad()), at the
+     * contracts' price, and new contracts signed for the offer's share (ForeignOffer.contractShare()) of the points the
+     * city's own month had that no site took - `pastOwnMonth` under nothing - at the offer's price while it has one; a
+     * month he built anything has none spare. Both are an export of services, paid at the month's rate. A month with
+     * neither sets the month's figures to nothing. A month either happened is one line of the log.
      */
-    public void settleForeignCrews(ForeignOffer offer, double pastOwnMonth) {
+    public void settleForeignCrews(ForeignOffer offer, double pastOwnMonth, int abroad) {
         ham.citybuildersim.sectors.Construction builders = getSectors().construction();
         double past = Double.isNaN(pastOwnMonth) ? 0 : pastOwnMonth;
         double built = Math.max(0, Math.min(past, offer.points()));
@@ -10129,13 +10149,14 @@ public class Game {
         double bill = built * offer.pricePerPoint();
         builders.payForeignCrews(built, bill);
         double spare = offer.exportPricePerPoint() > 0 ? Math.max(0, -past) : 0;
-        builders.sellPointsAbroad(spare, spare * offer.exportPricePerPoint());
+        builders.workAbroad(Math.max(0, abroad), spare * offer.contractShare(), offer.exportPriceAtFounding(),
+                buildingManager.getExchangeRate());
         if (built > 0) {
             System.out.println(String.format("Foreign crews built %,.0f points for the builders at +%.0f%%, billed %s; %,.0f points left on their book.",
                     built, offer.excessShare() * 100, decisions.amount(bill), builders.getForeignBook()));
         }
         if (builders.getExportPointsThisMonth() > 0) {
-            System.out.println(String.format("The builders sold %,.0f spare points abroad for %s.",
+            System.out.println(String.format("The builders' crews worked %,.0f points abroad for %s.",
                     builders.getExportPointsThisMonth(), decisions.amount(builders.getExportReceiptsThisMonth())));
         }
     }

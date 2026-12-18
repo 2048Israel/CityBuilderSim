@@ -292,6 +292,16 @@ public class BuildingManager {
             points += owed;
         }
         if (points > 0) return value / points;
+        return standingPricePerPointOf(costOf);
+    }
+
+    /**
+     * ...over the standing city's mix alone, whatever is on site (GDV2): each template's cost by its count standing, over
+     * their points; zero with nothing standing. pricePerPointOf()'s reading with nothing on site, and what a point the
+     * builders sell abroad is priced on (exportPriceAtFounding()).
+     */
+    private double standingPricePerPointOf(java.util.function.ToDoubleFunction<BuildingsTemplate> costOf) {
+        double value = 0, points = 0;
         for (BuildingsStacks stack : stacks) {
             BuildingsTemplate t = stack.getBuilding();
             if (stack.getQuantity() <= 0 || t.getConstructionPoints() <= 0) continue;
@@ -7468,14 +7478,35 @@ public class BuildingManager {
      * is past the knee - the builders sell only points their own queue does not want (Game.settleForeignCrews()).
      */
     public double exportPricePerPoint() {
-        ForeignTerms t = foreignTerms();
-        return t == null ? 0 : exportPriceOf(t);
+        return exportPriceOf(foreignTerms());
     }
 
-    /** ...on these terms: nothing past the knee. */
-    public static double exportPriceOf(ForeignTerms t) {
+    /**
+     * ...on these terms: nothing with no trade on or past the knee; else exportPriceAtFounding() converted at the rate the
+     * goods are struck at (getExchangeRate()), the city's money.
+     */
+    public double exportPriceOf(ForeignTerms t) {
         if (t == null || t.monthsQueued() > BuildersShort.KNEE_MONTHS) return 0;
-        return t.world() * (1 + BuildersShort.exportShare(t.world(), t.base()));
+        return exchangeRate * exportPriceAtFounding();
+    }
+
+    /**
+     * What a point the builders sell abroad fetches, in founding dollars (GDV2): the world's base price for the standing
+     * city's mix of work (its founding cost a point, BuildingsTemplate.getFoundingCashCost()) and the city's own excess on
+     * it (BuildersShort.exportShare(), its base for the same mix over E times the world's), never the mix on site at home.
+     * Founding dollars, which the price level and a currency reform never move, so a contract signed at it is paid at the
+     * month's rate (sectors.Construction.workAbroad()). Zero with nothing standing.
+     * WHY the standing mix (GDV1, docs/studies/GDV1.md): FC2 priced it on the points owed on site, so the same ~250 points
+     * a month fetched a tenth as much while a road or a water plant was on site as with a row of houses or nothing; the
+     * crews' receipts swung tenfold with no change in their work, 61% of the young city's GDP swing. A contractor's price
+     * abroad is the contract's (BPM6, chapter 10), not whatever it happens to be building at home. The foreign crews' price for
+     * work at home keeps the on-site mix: that is the work it buys (foreignTerms()).
+     */
+    public double exportPriceAtFounding() {
+        double world = standingPricePerPointOf(BuildingsTemplate::getFoundingCashCost);
+        if (!(world > 0)) return 0;
+        double base = standingPricePerPointOf(nonMaterialCosts());
+        return world * (1 + BuildersShort.exportShare(exchangeRate * world, base));
     }
 
     /** Whether an order placed now sends work abroad (FC2): the queue at home is at the threshold or past it; never with no trade on. */

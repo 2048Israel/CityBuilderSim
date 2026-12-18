@@ -191,6 +191,31 @@ public final class BuildersShort {
         return Math.max(0, Math.min(capShare(), r));
     }
 
+    /* ===== THE CREWS' CONTRACTS ABROAD (GDV2, 2026-12-18) =====
+       Jerus, 2026-12-18, desk chat, on GDV1's finding: "i agree 12 month figure, but thiink about calculation more".
+       The builders' spare crews used to be sold abroad a month at a time, every spare point while the queue at home was
+       under the knee and none past it, so one large order at home cut the export to nothing in one month. Now they sign
+       contracts with a term: a month's spare points are signed at contractShare() of them, delivered that month and every
+       month after until the contract ends, and CONTRACT_MONTHS is their mean term, so one contract in CONTRACT_MONTHS ends
+       each month (sectors.Construction.workAbroad()). The crews bound abroad leave the city's month before its sites take
+       theirs (Game.crewsBoundAbroad()), as a contractor's crews abroad are not on its sites at home. Construction abroad
+       is an export of services earned as the work is done (BPM6, chapter 10, construction services); a project of a year or more is a branch
+       abroad rather than trade (BPM6, chapter 4), so the trade is in contracts under a year. */
+
+    /** The mean term of the crews' contracts abroad, in months: each month one contract in this many ends (sectors.Construction.workAbroad()). */
+    public static final double CONTRACT_MONTHS = 6;
+
+    /**
+     * The share of a month's spare points the crews sign abroad: all of them with nothing queued at home, falling in a
+     * straight line to none at the knee (KNEE_MONTHS), none past it; none with no sites at all (infinite months) or a NaN.
+     * WHY a taper: the crews a contract binds stay abroad for its term, so the nearer the queue at home is to the knee, the
+     * less of them a contractor commits.
+     */
+    public static double contractShare(double monthsQueued) {
+        if (Double.isNaN(monthsQueued)) return 0;
+        return Math.max(0, Math.min(1, 1 - monthsQueued / KNEE_MONTHS));
+    }
+
     /**
      * The months queued at the city's own pace past which an order's work goes abroad: where premium() reaches the
      * share {@code r} - KNEE_MONTHS + HALF_MONTHS sqrt(r / (CEILING - r)), premium() turned round. KNEE_MONTHS for a

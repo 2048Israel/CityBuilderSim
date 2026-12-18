@@ -72,6 +72,10 @@ public class SimulationEngine {
         // month's offer prices the crews' load with the new site in it.
         game.investorsHandAbroad();
         Game.ForeignOffer foreign = game.foreignCrewsOffer();
+        // ...and the city's own crews bound abroad on contracts (GDV2; Game.crewsBoundAbroad()) leave its month before the
+        // sites take theirs: what is left is the sites' own month, the advance's and the work the sector is paid for below.
+        int abroad = game.crewsBoundAbroad(siteOutput, foreign);
+        siteOutput -= abroad;
         // His points are in the month the sites take, and not on a rushed site's overtime (FC1b): his crews are not the city's.
         // ...and the work ordered of the builders since the last advance, read either side of this one (OG1; BusinessInvestment,
         // THE WORK THE CITY SENDS THE BUILDERS): what their next depot order is sized to.
@@ -113,7 +117,7 @@ public class SimulationEngine {
         double overtime = buildingManager.getOvertimePoints();
         double ownMonth = overtime == 0 ? siteOutput : siteOutput + overtime;
         // ...and the contractor is paid for what the sites took past the city's own month (FC1).
-        game.settleForeignCrews(foreign, buildingManager.getPointsBuilt() - Math.max(0, ownMonth));
+        game.settleForeignCrews(foreign, buildingManager.getPointsBuilt() - Math.max(0, ownMonth), abroad);
         // ...and the crews on the sites handed them (FC2b), billed as FC1's are; their points are not in getPointsBuilt().
         game.settleCrewsOnSites();
         game.recogniseSiteWork(buildingManager.takeRevenueDue(), buildingManager.getPointsBuilt(),

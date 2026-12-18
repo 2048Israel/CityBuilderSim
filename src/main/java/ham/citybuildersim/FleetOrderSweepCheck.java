@@ -709,7 +709,8 @@ public final class FleetOrderSweepCheck {
             game.drawSiteMaterials(materials);
             double totalHome = domestic + buildings.getOvertimePoints();
             double foreignWork = Math.max(0, Math.min(foreign.points(), buildings.getPointsBuilt() - Math.max(0, totalHome)));
-            game.settleForeignCrews(foreign, buildings.getPointsBuilt() - Math.max(0, totalHome));
+            // ...the controlled month binds none of its crews abroad (GDV2, Game.crewsBoundAbroad()): every point of it is the sites'.
+            game.settleForeignCrews(foreign, buildings.getPointsBuilt() - Math.max(0, totalHome), 0);
             cents("foreign crews duly paid", foreignWork * foreign.pricePerPoint(), builders.getForeignBillThisMonth());
             game.settleCrewsOnSites();
             game.recogniseSiteWork(buildings.takeRevenueDue(), buildings.getPointsBuilt(), totalHome + foreign.points());

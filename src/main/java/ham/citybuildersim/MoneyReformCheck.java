@@ -2763,7 +2763,7 @@ public class MoneyReformCheck {
             Game.setCashForTest(double)void : CpiReferenceFinding KeptPaperFixture LongPlaytest OrderSettlementCases ReformDials ReformFields ReformFlowTwin ReformPayments ReformTwin
             Game.settleConstructionControl(ConstructionControl.Events)void : SimulationEngine
             Game.settleCrewsOnSites()void : SimulationEngine
-            Game.settleForeignCrews(Game.ForeignOffer,double)void : SimulationEngine
+            Game.settleForeignCrews(Game.ForeignOffer,double,int)void : SimulationEngine
             Game.settleSiteContracts(java.util.List)void : SimulationEngine
             Game.strikeBuildersCrews()void : SimulationEngine
             Game.treasuryPays(TreasuryLine,double)double : KeptPaperFixture

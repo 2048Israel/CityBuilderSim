@@ -576,7 +576,7 @@ public class ConstructionPageCheck {
         // The foreign crews' line and the line of what the builders sold abroad are on the page exactly when the model says so (they are the queue's captions).
         Object[] abroadSays = FollowBench.fx(() -> {
             var contractor = g.getSectors().construction();
-            double exportPrice = terms == null ? 0 : BuildingManager.exportPriceOf(terms);
+            double exportPrice = g.getBuildingManager().exportPriceOf(terms);
             return new Object[] {terms != null && terms.monthsQueued() > terms.thresholdMonths() || contractor.getForeignPointsThisMonth() > 0 || contractor.getForeignBook() > 0,
                     exportPrice > 0 || contractor.getExportPointsThisMonth() > 0};
         });
