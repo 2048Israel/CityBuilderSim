@@ -274,7 +274,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [KeptBench](map/KeptBench.md) | CurrencyCheck, FinancesPanelCheck, FormatsCheck, FundingPageCheck, HistoryCheck, KeptCheck, KeptTimingCheck, MoneyPagesCheck, MoneyWordsCheck, NewUnitCheck, SectorPictureCheck, ShortSellingCheck, StepsCheck |
 | [KeptBondMarket](map/KeptBondMarket.md) | KeptCheck |
 | [KeptPaperFixture](map/KeptPaperFixture.md) | KeptCheck |
-| [KeptScrollReading](map/KeptScrollReading.md) | AlertsCheck, ConstructionPageCheck, FrameCheck, KeptCheck |
+| [KeptScrollReading](map/KeptScrollReading.md) | AlertsCheck, ConstructionPageCheck, FrameCheck, KeptCheck, UiSteadyCheck |
 | [KeptSizesBench](map/KeptSizesBench.md) | KeptSizesCheck |
 | [KeptTextBench](map/KeptTextBench.md) | KeptTextCheck |
 | [KidneyPool](map/KidneyPool.md) | CausesOfDeathCheck, DialysisCheck, MedicineCheck, ReadPathCheck, SaveFileCheck |
@@ -49958,20 +49958,20 @@ _(this harness does not label its checks through a helper - it prints its findin
 >   0. THE MEASURE SEES A FAULT. On a scene of its own, a still redraw shows nothing, and each fault caused once - a
 > ...
 
-  - L89 Prism reports no renderer faults
-- **L95 0. the measure sees a fault: a still redraw shows nothing, each fault caused is seen**
-  - L97 a still redraw: no node made, lost or moved, no scroller moved, nothing grew
-  - L98 a label put in another's place: as many nodes made as lost, and some
-  - L99 a box made taller moves the nodes under it
-  - L100 the scroller moved is seen
-  - L101 the page grew is seen
-  - L125 the console leaves the page walk at its original month (
-  - L126 the console leaves the page walk's cash unchanged
-  - L127 the console leaves the page walk's debt unchanged
-  - L129 closed console fixture windows release after their callers return
-- **L205 1. an unchanged redraw moves nothing: every node to half a pixel, every scroller**
-- **L211 4. a month keeps the place: the page's scroller a third down, a month played and redrawn**
-- **L216 6. the opening pages draw the founding page's step 2, found nothing, and give the walk's city back to the next page**
+  - L90 Prism reports no renderer faults
+- **L96 0. the measure sees a fault: a still redraw shows nothing, each fault caused is seen**
+  - L98 a still redraw: no node made, lost or moved, no scroller moved, nothing grew
+  - L99 a label put in another's place: as many nodes made as lost, and some
+  - L100 a box made taller moves the nodes under it
+  - L101 the scroller moved is seen
+  - L102 the page grew is seen
+  - L126 the console leaves the page walk at its original month (
+  - L127 the console leaves the page walk's cash unchanged
+  - L128 the console leaves the page walk's debt unchanged
+  - L130 closed console fixture windows release after their callers return
+- **L208 1. an unchanged redraw moves nothing: every node to half a pixel, every scroller**
+- **L214 4. a month keeps the place: the page's scroller a third down, a month played and redrawn**
+- **L219 6. the opening pages draw the founding page's step 2, found nothing, and give the walk's city back to the next page**
 
 ## UndemandedFeedCheck.java - 33 labelled assertions
 

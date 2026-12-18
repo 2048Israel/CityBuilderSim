@@ -10223,7 +10223,7 @@ public class KeptCheck {
             check("...the warning shows", w != null);
             if (w == null) return;
             check("...it says the rate stays at the peg and does not say the deal moves nothing",
-                    w[2].contains("Peg " + Money.write(Money.fxRate(fx.getPegRate())))
+                    w[2].contains("Peg " + Money.write(Money.fxRate(g.getMoneyReform().shownLocalPerUsd(fx.getPegRate()))))
                             && w[2].contains("Reserve trades defend the peg until reserves hit the floor") && !w[2].contains("moves nothing"), w[2]);
             check("...it says the float's own rate behind the peg moves by the piece on top (" + String.format("%.1f", fx.dealFactor(ask)) + ")",
                     w[2].contains(String.format("Additional trade · Floating rate ≈×%.1f", fx.dealFactor(ask))), w[2]);
@@ -10235,7 +10235,7 @@ public class KeptCheck {
             if (w == null) return;
             check("...the model carries the move past the weak edge, so the band holds it there", fx.regimeHoldsDeal(ask) && Math.abs(fx.rateAfterDeal(ask) / fx.bandWeakEdge() - 1) < 1e-9);
             check("...the warning says the rate stops at its edge and that the float's own rate would move by the piece on top",
-                    w[2].contains("Band limit " + Money.write(Money.fxRate(fx.rateAfterDeal(ask)))) && w[2].contains("Reserves absorb the difference")
+                    w[2].contains("Band limit " + Money.write(Money.fxRate(g.getMoneyReform().shownLocalPerUsd(fx.rateAfterDeal(ask))))) && w[2].contains("Reserves absorb the difference")
                             && w[2].contains(String.format("Additional trade · Floating rate ≈×%.1f", fx.dealFactor(ask)))
                             && !w[2].contains("Additional trade ≈") && !w[2].contains("Within band"), w[2]);
         });
