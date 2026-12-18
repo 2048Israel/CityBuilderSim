@@ -2,7 +2,7 @@
 
 Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**9,594 constants in 880 files.**
+**9,597 constants in 880 files.**
 
 ## model (3803 constants)
 
@@ -5631,7 +5631,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 77 | `WoodProducts.PAPER_MILL` | `137` | The Paper Mill's (0.7.140): 5,500 t of paper a month from 5,775 t of pulp and 850,000 litres of fuel oil. |
 | 80 | `WoodProducts.PELLET_MILL` | `138` | The Wood Pellet Mill's (0.7.140): 6,000 t of pellets a month from 13,200 m3 of residues. |
 
-## interface (2188 constants)
+## interface (2191 constants)
 
 ### AlertRow.java ([map](map/AlertRow.md))
 
@@ -6149,100 +6149,101 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1442 | `FinancesScreen.HUB_DOCK` | `"finances-hub"` | The page's key in the dock, which the check reads. |
 | 1445 | `FinancesScreen.HUB_BALANCE_INFO` | `"Net = cash + fund − issued debt at carrying value.Cash includes overdrafts." + " Exclu...` | The balance sheet's (i): what owns and owes are, and what the blocks open. |
 | 1767 | `FinancesScreen.ServiceBand.TRACK` | `10, UP = 16, DOWN = 16, STICK = 3, MARK = 4` |  |
-| 1850 | `FinancesScreen.LADDER_INFO` | `"Schedule from next month.Later combines years after the first twelve.A break marks a t...` | The ladder's (i): the spec's T12, and why a column is a calendar year. |
-| 1855 | `FinancesScreen.NOTHING_DUE` | `"No scheduled payments on issued debt."` | The ladder with nothing on it (the spec's T11). |
-| 1858 | `FinancesScreen.WALL_WORDS` | `"Payments exceed half of annualised revenue.Consider refinancing before they fall due.H...` | A wall on the ladder (the spec's T13), in the heaviest year's tooltip. |
-| 1861 | `FinancesScreen.LATER_BREAK` | `2` | How many times the tallest year "later" may be before it is drawn broken (0.7.34): past it, on one scale, the twelve would be slivers. |
-| 1864 | `FinancesScreen.LATER_CAP` | `1.2` | ...and how tall a broken "later" stands, in tallest years: a little above the tallest, so it still reads as the most. |
-| 1976 | `FinancesScreen.LADDER_NARROW` | `150` | How high the ladder stands in the panel (UX11). |
-| 2225 | `FinancesScreen.ROLLOVER_CHIPS` | `{ "Manual", Rollover.LIKE_FOR_LIKE.substring(0, 1).toUpperCase(java.util.Locale.ROOT) +...` | The rollover's three settings as chips, in Rollover.Mode's order. |
-| 2229 | `FinancesScreen.ROLLOVER_TIPS` | `{ "The treasury pays at maturity.The central bank advances any shortfall.", "Refinance ...` | Rollover options, on hover. |
-| 2237 | `FinancesScreen.ROLLOVER_INFO` | `"Automatic rollover uses similar debt" + " or domestic " + Rollover.BILL_MONTHS + "-mon...` | The rollover's (i): the three settings, the central bank's own roll (T36) and the new paper's size (T39). |
-| 2246 | `FinancesScreen.ROLLOVER_CAP_TITLE` | `"ROLLOVER YIELD LIMIT"` | The rollover's cap block: its caption, and its (i), which says what the cap is and what a short sale does (D28, D29). |
-| 2247 | `FinancesScreen.ROLLOVER_CAP_INFO` | `"The default limit is fair yield plus one percentage point per issue.A custom limit app...` |  |
-| 2390 | `FinancesScreen.RESCUE_CHIPS` | `{ "Automatic", "Manual" }` | The rescue's two settings as chips, in TreasuryFund.RescueMode's order. |
-| 2393 | `FinancesScreen.RESCUE_LINES` | `{ "The bank reopens in the month it fails.", "New lending stops until earnings restore ...` | Setting tips and the warning shown for manual resolution (the spec's T40). |
-| 2399 | `FinancesScreen.RESCUE_INFO` | `"Automatic resolution reopens the bank immediately.Manual resolution suspends new lendi...` | The rescue's (i): both settings in full (the old block's T40). |
-| 2519 | `FinancesScreen.DOOR` | `"finances.door"` | The key in a hub door's properties for its name, for a bench to find it by. |
-| 2605 | `FinancesScreen.BALANCE_INFO` | `"Net position is treasury cash less issued debt at carrying value and central bank adva...` | THE BALANCE's (i): the spec's T7. |
-| 2609 | `FinancesScreen.PAPER_VALUES_INFO` | `"Carrying value includes unamortised discounts and premiums.Market value reflects curre...` | The line under THE BALANCE's bars: three readings of the same paper. |
-| 2667 | `FinancesScreen.ECONOMY_NAME_NARROW` | `112` | How wide a name of AGAINST THE ECONOMY's rows is in the panel: "A year of revenue" in one line, a longer one in two. |
-| 2772 | `FinancesScreen.SERVICE_WORDS` | `{ "Low", "Moderate", "High" }` | The band words, by CityNeeds.serviceLevel(). |
-| 2775 | `FinancesScreen.DEBT_SERVICE_TITLE` | `"DEBT SERVICE", DEBT_SERVICE_ABOUT = "Share of revenue"` | The debt service card's title and what it is about (mockup 3), the same with a take and with none. |
-| 2778 | `FinancesScreen.SERVICE_INFO` | `"Compare monthly coupons with revenue and the next 12 months of payments with 12 times ...` | The gauge's (i): the spec's T15 and T17, on two marks. |
-| 2830 | `FinancesScreen.LAST_MONTH_INFO` | `"Interest expense includes cash coupons and amortised discounts or premiums.Principal r...` | LAST MONTH's (i): the spec's T14. |
-| 2834 | `FinancesScreen.UPLIFT_INFO` | `"Monthly changes in indexed principal are separate expenses.Falling prices can reverse ...` | The inflation uplift line's (i) on LAST MONTH (CD5, spec-city-debt.md 5.4). |
-| 2878 | `FinancesScreen.FOREIGN_INFO` | `"Foreign borrowing closes when exports cannot cover annual debt service in foreign curr...` | FOREIGN's (i): the spec's T16. |
-| 2907 | `FinancesScreen.HOLDERS_INFO` | `"Domestic debt includes foreign investors’ holdings in local currency.Foreign debt is p...` | WHO HOLDS IT's (i): the spec's T19 and T29. |
-| 2955 | `FinancesScreen.DOLLAR_INFO` | `"The US$ principal is fixed.A weaker local currency increases its local value.A stronge...` | THE DOLLAR DEBT's (i): the spec's T20, both ways. |
-| 2984 | `FinancesScreen.BEHIND_INFO` | `"Import cover measures how long foreign reserves can pay for imports.At " +(int) Foreig...` | WHAT IS BEHIND IT's (i): the spec's T21 and T22, as the model reads cover (ForeignAccounts.COMFORTABLE_COVER). |
-| 3194 | `FinancesScreen.CURVE_INFO` | `"The zero rate includes expected policy rates, the credit spread and a term premium red...` | THE CITY'S CURVE's (i): the spec's T24, and what each line on the chart is (CD6, board 5). |
-| 3308 | `FinancesScreen.CurveChart.LEFT` | `46, RIGHT = 14, TOP = 18, FOOT = 26` |  |
-| 3396 | `FinancesScreen.EXPECT_INFO` | `"Markets expect policy rates to approach the rule as inflation converges toward the exp...` | WHAT THE MARKET EXPECTS THE DIAL TO DO's (i): the path the curve is built on (CD6, board 5, note A). |
-| 3404 | `FinancesScreen.LEAN` | `.0005` | The gap under which two rates are the same to the eye in the page's sentences: a twentieth of a point. |
-| 3452 | `FinancesScreen.PARTS_INFO` | `"The 10-year zero rate combines expected policy rates, the credit spread and the term p...` | THE 10-YEAR RATE's (i): what the bar is made of. |
-| 3495 | `FinancesScreen.REAL_INFO` | `"The real rate is the coupon on a new inflation-linked bond at par.Breakeven inflation ...` | REAL RATES's (i): what the two lines are and what the dots are. |
-| 3641 | `FinancesScreen.NOTE_INFO` | `"Bills pay no coupon.The discount accrues as interest until the full face value is due ...` | A bill's (i): the spec's T28. |
-| 3646 | `FinancesScreen.CARRIED_INFO` | `"Carrying value starts at issue proceeds.Interest accrues at the effective yield.Amorti...` | The "carried · effective" line on a line's page: its (i). |
-| 3650 | `FinancesScreen.LINKED_BOOKS_INFO` | `"The effective yield is real.The schedule assumes a constant price index.Principal at m...` | The same line on an inflation-linked bond's card (CD6): its rate is a real rate. |
-| 3654 | `FinancesScreen.PREMIUM_INFO` | `"A premium raises the cost above face value.A discount lowers it.Gain or loss equals ca...` | A price against face, in words (the spec's T33, D16). |
-| 3658 | `FinancesScreen.CALLABLE_INFO` | `"From the first call date the city can redeem the entire issue at 100 per 100 of face v...` | A callable line's (i) on its card (CD4, spec-city-debt.md 2.6 and 6.4). |
-| 3662 | `FinancesScreen.FLOATING_INFO` | `"The coupon resets monthly to the policy rate plus a fixed margin, with a minimum of ze...` | A floating-rate note's coupon line's (i) on its card (CD5, spec-city-debt.md 2.4). |
-| 3666 | `FinancesScreen.INDEXED_INFO` | `"Monthly coupons use the indexed principal.Indexation is recognised monthly as an expen...` | An inflation-linked bond's coupon line's (i) on its card (CD5, spec-city-debt.md 2.5). |
-| 3670 | `FinancesScreen.WORTH_CALLING_INFO` | `"Present value savings equal the value of an equivalent noncallable bond less the call ...` | "Worth calling"'s (i) (D24). |
-| 3675 | `FinancesScreen.DESK_CURVE_INFO` | `"The line shows current zero rates.Dots show yields by remaining term.Open dots mark de...` | THE CURVE card's (i) (CD6, board 1): what the dots are and what is left off. |
-| 3792 | `FinancesScreen.BOOK_KIND_NAMES` | `{ "bills", "amortizing bonds", "bonds", "floating-rate notes", "inflation-linked bonds" }` | The kinds of paper as the desk names them, in DebtManager.BOOK_KINDS' order. |
-| 3897 | `FinancesScreen.LINE_CARD` | `"finances.line", LINE_SHOWN = "finances.lineShown"` | The keys in a line card's properties for the line it is (a Debt) and the close figure it says, for a bench to find them by. |
-| 3900 | `FinancesScreen.BOOK_DOCK` | `"finances-book"` | The page's key in the dock, which the check reads: the book's one ticket. |
-| 4058 | `FinancesScreen.ACROSS_TABLE` | `"finances.table", TABLE_ACROSS = "finances.across"` | The keys a scroller keeps the table it holds under, and a table the scroller that holds it (acrossWhenNarrow()). |
-| 4172 | `FinancesScreen.LINE_PRICE_INFO` | `"Month-end price per 100 of face value reflects the yield curve.Carrying value includes...` | THE PRICE card's (i): board 2, note A. |
-| 4182 | `FinancesScreen.LINE_BOOKS_INFO` | `"Interest accrues at the effective rate.Interest less the coupon is amortised.Projectio...` | THE NEXT SIX MONTHS' (i): board 2, note C. |
-| 4186 | `FinancesScreen.LINE_SALES_INFO` | `"Reopened issues have multiple sales.Rate sensitivity shows the drop in value if all yi...` | ITS SALES, AND ITS RISK's (i). |
-| 4190 | `FinancesScreen.LINE_PAGE` | `"A line"` | The name a line's page had under The book (CD6): since UX22 it is no page, and a door that names it opens the book with that line's ticket open (drawPage()). |
-| 4277 | `FinancesScreen.TICKET` | `"finances.ticket"` | The keys in a ticket part's properties for what it is ("card", "fair", "asks", "cash", "pays", "buy", "close", "fig:face"...), for a bench to find it by. |
-| 4280 | `FinancesScreen.CASH_PAYS` | `"Cash coverage"` | What the ticket's new chip is called (mockup 4): the face its cash pays, with the share of the whole close it covers (Game.bookCashCovers()) after it. |
-| 4926 | `FinancesScreen.DeskCurve.H` | `232, LEFT = 46, RIGHT = 14, TOP = 12, FOOT = 26` |  |
-| 5028 | `FinancesScreen.DeskBars.H` | `158, LEFT = 84, RIGHT = 76, TOP = 26, ROW = 42, BAR = 26` |  |
-| 5029 | `FinancesScreen.DeskBars.ROWS` | `{ "face value", "carrying value", "market value" }` |  |
-| 5087 | `FinancesScreen.PathChart.H` | `212, LEFT = 40, RIGHT = 16, TOP = 14, FOOT = 26` |  |
-| 5267 | `FinancesScreen.CLOSE_BOOKS_INFO` | `"The auction pays each accepted asking price, starting with the lowest.Gain or loss equ...` | WHAT THIS BUYBACK WOULD BOOK's (i): BB1, CD6-C ★1. |
-| 5271 | `FinancesScreen.CLOSE_INFO` | `"Choose face value and an optional price limit per 100.The reverse auction accepts the ...` | THE TICKET's (i): the spec's 6.2. |
-| 5276 | `FinancesScreen.OFFERS_INFO` | `"Each bar shows face value at the price per 100 on the left.Solid bars show accepted am...` | THE OFFERS' (i). |
-| 5280 | `FinancesScreen.COMPARE_INFO` | `"The journal records carrying value less cost.Face value less cost compares debt reduct...` | THE THREE COMPARISONS' (i): the spec's 6.3. |
-| 5285 | `FinancesScreen.CALL_INFO` | `"A call redeems the entire issue at 100 per 100 of face value, including central bank h...` | THE CALL's (i): the spec's 6.4 and D22 to D24. |
-| 5413 | `FinancesScreen.CLOSE_SHOWN` | `"finances.closeShown"` | The key a Close it now box keeps the text the page was last drawn on under, for its focus listener (closeBox()). |
-| 5790 | `FinancesScreen.BuybackLadder.LEFT` | `74, FACE_ROOM = 76, MARKS = 134, TOP = 26, FOOT = 10, FIRST_W = 720, LEAST_W = 440` | The margins, in pixels: the prices at the left; at the right the room for a slice's face (FACE_ROOM) and for the marks' names (MARKS). |
-| 5804 | `FinancesScreen.BuybackLadder.PIXEL_QUANTUM` | `.25` | The finest a length is drawn at, in pixels: a bar a fraction of a quarter pixel different is the same bar. |
-| 5983 | `FinancesScreen.TERMS_INFO` | `"Each column is today's fair yield for this paper at that term: what the curve " + "say...` | The terms' (i): the spec's T55, on the auction's fair yield (CD2). |
-| 5993 | `FinancesScreen.CAP_INFO` | `"The most the city will pay to sell this: fair plus a point, a yield you name, or " + "...` | THE HIGHEST YIELD's (i): the spec's 4.1 and 4.3 in two sentences. |
-| 6001 | `FinancesScreen.LOTS_INFO` | `"Each kind's lot follows this month's price level, rounded down to 1, 2 or 5 " + "times...` | The ask's (i): the spec's T56. |
-| 6007 | `FinancesScreen.NO_ASK` | `"Ask for something and the quote appears here - at home the auction itself, run on " + ...` | The quote's empty state: the spec's T57. |
-| 6012 | `FinancesScreen.PROCEEDS_INFO` | `"A bill's ask is the cash it should raise.Its face rounds up to lots large " + "enough ...` | What the ask is: the spec's T58 (a bill's ask is the cash; a bond's is the face). |
-| 6017 | `FinancesScreen.BUYERS_INFO` | `"Each bidder bids by the rule it follows elsewhere in the game.The households " + "firs...` | Who bids: the spec's T61 and 4.2 (CD2). |
-| 6027 | `FinancesScreen.DOLLARS_INFO` | `"Spending it leaves a dollar debt with nothing behind it, and the next " + "devaluation...` | Where the dollars go: the spec's T62. |
-| 6084 | `FinancesScreen.CALLABLE_SALE_INFO` | `"A bond of ten years or more can be sold callable: from its first call date " + "(five ...` | The CALLABLE switch's (i) (CD4, spec-city-debt.md 2.6 and D22 to D24). |
-| 6231 | `FinancesScreen.STOP_INFO` | `"The one yield at which the bids first cover the issue - never under fair, never " + "o...` | STOPS AT's (i): the stop and the tail (the spec's 4.3). |
-| 6236 | `FinancesScreen.COVER_INFO` | `"What was bid up to your highest yield, each bidder counted at most the issue, " + "ove...` | BIDS' (i): the cover. |
-| 6411 | `FinancesScreen.AuctionChart.WHO_COLOURS` | `{ Palette.PEOPLE, Palette.BUSINESS, Palette.ORE, Palette.MONEY }` | The bidders' colours in Auction.Fill's order, as the holders' bar has them. |
-| 6413 | `FinancesScreen.AuctionChart.WHO` | `{ "households", "the firms", "the world", "the bank" }` | ...and their names, in the same order. |
-| 6415 | `FinancesScreen.AuctionChart.H` | `240, LEFT = 62, RIGHT = 16, TOP = 16, FOOT = 26, FIRST_W = 720, LEAST_W = 420` | Its height and its margins, in pixels; the width it is first drawn at, and the least it is drawn at. |
-| 6417 | `FinancesScreen.AuctionChart.SAMPLES` | `60` | How many yields the bids are read at across the axis. |
-| 6419 | `FinancesScreen.AuctionChart.PATH_GRID` | `256` | How many positions a pixel is divided into for a shape's path: 256, the horizontal subpixel positions Marlin, JavaFX's shape rasterizer, places an edge at (prism.marlin.subPixel_log2_X, 8). |
-| 6421 | `FinancesScreen.AuctionChart.FACE_AT_TOP` | `1.4` | The share of the face the chart's top stands at: the plot runs from nothing to this many faces. |
-| 6653 | `FinancesScreen.DEFAULT_INFO` | `"Walking away from every dollar the city owes abroad.The gain is immediate and " + "eno...` | The default page's (i). |
-| 6706 | `FinancesScreen.M2_INFO` | `"M2 is the bank's deposits - the households', the businesses' and the world's - plus " ...` | M2's (i): the spec's T69. |
-| 6736 | `FinancesScreen.NO_BONDS` | `"No bonds outstanding.Businesses compare bond costs, including fees over ten years, wit...` | No bond outstanding: the spec's T70. |
-| 6740 | `FinancesScreen.PRICES_INFO` | `"Last price per 100 of face value.An asterisk marks a model price based on the yield cu...` | The prices' (i): the spec's T71. |
-| 6744 | `FinancesScreen.BOOKS_INFO` | `"Orders trade at the earlier order’s price when a bid meets an ask.Unfilled orders expi...` | The order books' (i): the spec's T74. |
-| 6748 | `FinancesScreen.BOND_HOLDERS` | `{ "Households", "Bank", "Companies", "Foreign investors", "The city's fund" }` | The bonds' holders, in a bar's order: the households, the bank, the companies, the world, the city's fund. |
-| 6750 | `FinancesScreen.BOND_HOLDER_COLOURS` | `{ Palette.PEOPLE, Palette.MONEY, Palette.BUSINESS, Palette.ORE, Palette.MONEY_DARK }` | ...and their colours on it. |
-| 6771 | `FinancesScreen.BOND_DOCK` | `"bank-bonds"` | The key the docked book of a bond is shown under (UX22): the Bank's third place, whose page is this one. |
-| 6877 | `FinancesScreen.EVERY_BOND` | `"bonds:each"` | The key under which every bond is a row of its own, by when it falls due. |
-| 6880 | `FinancesScreen.ISSUES_BY` | `{ "By business", "By due date" }` | How the issues are laid, as the switch has them. |
-| 6924 | `FinancesScreen.ISSUERS_NAMED` | `6` | How many of the market's businesses the panel names. |
-| 7013 | `FinancesScreen.DEPTH_INFO` | `"Unfilled bids appear on the left and asks on the right.Bar length shows face value.Hov...` | A bond's book's (i): the spec's T75, T77 and T78. |
-| 7017 | `FinancesScreen.PICKS` | `10, PICKS_NARROW = 6` | How many bonds the picker lists before a word is typed, and how many the panel lists of those a word finds. |
-| 7040 | `FinancesScreen.DEPTH_DOCKED` | `Math.floor((PageDock.WIDTH - 2 * 14 - 70 - 2 * 6) / 2)` | The room for a depth row's bars on each side of its price (px) in the dock: the card's width less its two paddings (14), the price (70) and the two gaps (6). |
+| 1850 | `FinancesScreen.LADDER_INFO` | `"Each column shows principal and coupons due in a calendar year, starting next month." ...` | The ladder's (i): the spec's T12, and why a column is a calendar year. |
+| 1854 | `FinancesScreen.SCHEDULE_INFO` | `"Schedule from next month.Later combines years after the first twelve.A break marks a t...` |  |
+| 1859 | `FinancesScreen.NOTHING_DUE` | `"No scheduled payments on issued debt."` | The ladder with nothing on it (the spec's T11). |
+| 1862 | `FinancesScreen.WALL_WORDS` | `"Payments exceed half of annualised revenue.Consider refinancing before they fall due.H...` | A wall on the ladder (the spec's T13), in the heaviest year's tooltip. |
+| 1865 | `FinancesScreen.LATER_BREAK` | `2` | How many times the tallest year "later" may be before it is drawn broken (0.7.34): past it, on one scale, the twelve would be slivers. |
+| 1868 | `FinancesScreen.LATER_CAP` | `1.2` | ...and how tall a broken "later" stands, in tallest years: a little above the tallest, so it still reads as the most. |
+| 1980 | `FinancesScreen.LADDER_NARROW` | `150` | How high the ladder stands in the panel (UX11). |
+| 2229 | `FinancesScreen.ROLLOVER_CHIPS` | `{ "Manual", Rollover.LIKE_FOR_LIKE.substring(0, 1).toUpperCase(java.util.Locale.ROOT) +...` | The rollover's three settings as chips, in Rollover.Mode's order. |
+| 2233 | `FinancesScreen.ROLLOVER_TIPS` | `{ "The treasury pays at maturity.The central bank advances any shortfall.", "Refinance ...` | Rollover options, on hover. |
+| 2241 | `FinancesScreen.ROLLOVER_INFO` | `"Automatic rollover uses similar debt" + " or domestic " + Rollover.BILL_MONTHS + "-mon...` | The rollover's (i): the three settings, the central bank's own roll (T36) and the new paper's size (T39). |
+| 2250 | `FinancesScreen.ROLLOVER_CAP_TITLE` | `"ROLLOVER YIELD LIMIT"` | The rollover's cap block: its caption, and its (i), which says what the cap is and what a short sale does (D28, D29). |
+| 2251 | `FinancesScreen.ROLLOVER_CAP_INFO` | `"The default limit is fair yield plus one percentage point per issue.A custom limit app...` |  |
+| 2394 | `FinancesScreen.RESCUE_CHIPS` | `{ "Automatic", "Manual" }` | The rescue's two settings as chips, in TreasuryFund.RescueMode's order. |
+| 2397 | `FinancesScreen.RESCUE_LINES` | `{ "The bank reopens in the month it fails.", "New lending stops until earnings restore ...` | Setting tips and the warning shown for manual resolution (the spec's T40). |
+| 2403 | `FinancesScreen.RESCUE_INFO` | `"Automatic resolution reopens the bank immediately.Manual resolution suspends new lendi...` | The rescue's (i): both settings in full (the old block's T40). |
+| 2523 | `FinancesScreen.DOOR` | `"finances.door"` | The key in a hub door's properties for its name, for a bench to find it by. |
+| 2609 | `FinancesScreen.BALANCE_INFO` | `"Net position is treasury cash less issued debt at carrying value and central bank adva...` | THE BALANCE's (i): the spec's T7. |
+| 2613 | `FinancesScreen.PAPER_VALUES_INFO` | `"Carrying value includes unamortised discounts and premiums.Market value reflects curre...` | The line under THE BALANCE's bars: three readings of the same paper. |
+| 2671 | `FinancesScreen.ECONOMY_NAME_NARROW` | `112` | How wide a name of AGAINST THE ECONOMY's rows is in the panel: "A year of revenue" in one line, a longer one in two. |
+| 2776 | `FinancesScreen.SERVICE_WORDS` | `{ "Low", "Moderate", "High" }` | The band words, by CityNeeds.serviceLevel(). |
+| 2779 | `FinancesScreen.DEBT_SERVICE_TITLE` | `"DEBT SERVICE", DEBT_SERVICE_ABOUT = "Share of revenue"` | The debt service card's title and what it is about (mockup 3), the same with a take and with none. |
+| 2782 | `FinancesScreen.SERVICE_INFO` | `"Compare monthly coupons with revenue and the next 12 months of payments with 12 times ...` | The gauge's (i): the spec's T15 and T17, on two marks. |
+| 2834 | `FinancesScreen.LAST_MONTH_INFO` | `"Interest expense includes cash coupons and amortised discounts or premiums.Principal r...` | LAST MONTH's (i): the spec's T14. |
+| 2838 | `FinancesScreen.UPLIFT_INFO` | `"Monthly changes in indexed principal are separate expenses.Falling prices can reverse ...` | The inflation uplift line's (i) on LAST MONTH (CD5, spec-city-debt.md 5.4). |
+| 2882 | `FinancesScreen.FOREIGN_INFO` | `"Foreign borrowing closes when exports cannot cover annual debt service in foreign curr...` | FOREIGN's (i): the spec's T16. |
+| 2911 | `FinancesScreen.HOLDERS_INFO` | `"Domestic debt includes foreign investors’ holdings in local currency.Foreign debt is p...` | WHO HOLDS IT's (i): the spec's T19 and T29. |
+| 2959 | `FinancesScreen.DOLLAR_INFO` | `"The US$ principal is fixed.A weaker local currency increases its local value.A stronge...` | THE DOLLAR DEBT's (i): the spec's T20, both ways. |
+| 2988 | `FinancesScreen.BEHIND_INFO` | `"Import cover measures how long foreign reserves can pay for imports.At " +(int) Foreig...` | WHAT IS BEHIND IT's (i): the spec's T21 and T22, as the model reads cover (ForeignAccounts.COMFORTABLE_COVER). |
+| 3198 | `FinancesScreen.CURVE_INFO` | `"The zero rate includes expected policy rates, the credit spread and a term premium red...` | THE CITY'S CURVE's (i): the spec's T24, and what each line on the chart is (CD6, board 5). |
+| 3312 | `FinancesScreen.CurveChart.LEFT` | `46, RIGHT = 14, TOP = 18, FOOT = 26` |  |
+| 3400 | `FinancesScreen.EXPECT_INFO` | `"Markets expect policy rates to approach the rule as inflation converges toward the exp...` | WHAT THE MARKET EXPECTS THE DIAL TO DO's (i): the path the curve is built on (CD6, board 5, note A). |
+| 3408 | `FinancesScreen.LEAN` | `.0005` | The gap under which two rates are the same to the eye in the page's sentences: a twentieth of a point. |
+| 3456 | `FinancesScreen.PARTS_INFO` | `"The 10-year zero rate combines expected policy rates, the credit spread and the term p...` | THE 10-YEAR RATE's (i): what the bar is made of. |
+| 3499 | `FinancesScreen.REAL_INFO` | `"The real rate is the coupon on a new inflation-linked bond at par.Breakeven inflation ...` | REAL RATES's (i): what the two lines are and what the dots are. |
+| 3645 | `FinancesScreen.NOTE_INFO` | `"Bills pay no coupon.The discount accrues as interest until the full face value is due ...` | A bill's (i): the spec's T28. |
+| 3650 | `FinancesScreen.CARRIED_INFO` | `"Carrying value starts at issue proceeds.Interest accrues at the effective yield.Amorti...` | The "carried · effective" line on a line's page: its (i). |
+| 3654 | `FinancesScreen.LINKED_BOOKS_INFO` | `"The effective yield is real.The schedule assumes a constant price index.Principal at m...` | The same line on an inflation-linked bond's card (CD6): its rate is a real rate. |
+| 3658 | `FinancesScreen.PREMIUM_INFO` | `"A premium raises the cost above face value.A discount lowers it.Gain or loss equals ca...` | A price against face, in words (the spec's T33, D16). |
+| 3662 | `FinancesScreen.CALLABLE_INFO` | `"From the first call date the city can redeem the entire issue at 100 per 100 of face v...` | A callable line's (i) on its card (CD4, spec-city-debt.md 2.6 and 6.4). |
+| 3666 | `FinancesScreen.FLOATING_INFO` | `"The coupon resets monthly to the policy rate plus a fixed margin, with a minimum of ze...` | A floating-rate note's coupon line's (i) on its card (CD5, spec-city-debt.md 2.4). |
+| 3670 | `FinancesScreen.INDEXED_INFO` | `"Monthly coupons use the indexed principal.Indexation is recognised monthly as an expen...` | An inflation-linked bond's coupon line's (i) on its card (CD5, spec-city-debt.md 2.5). |
+| 3674 | `FinancesScreen.WORTH_CALLING_INFO` | `"Present value savings equal the value of an equivalent noncallable bond less the call ...` | "Worth calling"'s (i) (D24). |
+| 3679 | `FinancesScreen.DESK_CURVE_INFO` | `"The line shows current zero rates.Dots show yields by remaining term.Open dots mark de...` | THE CURVE card's (i) (CD6, board 1): what the dots are and what is left off. |
+| 3796 | `FinancesScreen.BOOK_KIND_NAMES` | `{ "bills", "amortizing bonds", "bonds", "floating-rate notes", "inflation-linked bonds" }` | The kinds of paper as the desk names them, in DebtManager.BOOK_KINDS' order. |
+| 3901 | `FinancesScreen.LINE_CARD` | `"finances.line", LINE_SHOWN = "finances.lineShown"` | The keys in a line card's properties for the line it is (a Debt) and the close figure it says, for a bench to find them by. |
+| 3904 | `FinancesScreen.BOOK_DOCK` | `"finances-book"` | The page's key in the dock, which the check reads: the book's one ticket. |
+| 4062 | `FinancesScreen.ACROSS_TABLE` | `"finances.table", TABLE_ACROSS = "finances.across"` | The keys a scroller keeps the table it holds under, and a table the scroller that holds it (acrossWhenNarrow()). |
+| 4176 | `FinancesScreen.LINE_PRICE_INFO` | `"Month-end price per 100 of face value reflects the yield curve.Carrying value includes...` | THE PRICE card's (i): board 2, note A. |
+| 4186 | `FinancesScreen.LINE_BOOKS_INFO` | `"Interest accrues at the effective rate.Interest less the coupon is amortised.Projectio...` | THE NEXT SIX MONTHS' (i): board 2, note C. |
+| 4190 | `FinancesScreen.LINE_SALES_INFO` | `"Reopened issues have multiple sales.Rate sensitivity shows the drop in value if all yi...` | ITS SALES, AND ITS RISK's (i). |
+| 4194 | `FinancesScreen.LINE_PAGE` | `"A line"` | The name a line's page had under The book (CD6): since UX22 it is no page, and a door that names it opens the book with that line's ticket open (drawPage()). |
+| 4281 | `FinancesScreen.TICKET` | `"finances.ticket"` | The keys in a ticket part's properties for what it is ("card", "fair", "asks", "cash", "pays", "buy", "close", "fig:face"...), for a bench to find it by. |
+| 4284 | `FinancesScreen.CASH_PAYS` | `"Cash coverage"` | What the ticket's new chip is called (mockup 4): the face its cash pays, with the share of the whole close it covers (Game.bookCashCovers()) after it. |
+| 4930 | `FinancesScreen.DeskCurve.H` | `232, LEFT = 46, RIGHT = 14, TOP = 12, FOOT = 26` |  |
+| 5032 | `FinancesScreen.DeskBars.H` | `158, LEFT = 84, RIGHT = 76, TOP = 26, ROW = 42, BAR = 26` |  |
+| 5033 | `FinancesScreen.DeskBars.ROWS` | `{ "face value", "carrying value", "market value" }` |  |
+| 5091 | `FinancesScreen.PathChart.H` | `212, LEFT = 40, RIGHT = 16, TOP = 14, FOOT = 26` |  |
+| 5271 | `FinancesScreen.CLOSE_BOOKS_INFO` | `"The auction pays each accepted asking price, starting with the lowest.Gain or loss equ...` | WHAT THIS BUYBACK WOULD BOOK's (i): BB1, CD6-C ★1. |
+| 5275 | `FinancesScreen.CLOSE_INFO` | `"Choose face value and an optional price limit per 100.The reverse auction accepts the ...` | THE TICKET's (i): the spec's 6.2. |
+| 5280 | `FinancesScreen.OFFERS_INFO` | `"Each bar shows face value at the price per 100 on the left.Solid bars show accepted am...` | THE OFFERS' (i). |
+| 5284 | `FinancesScreen.COMPARE_INFO` | `"The journal records carrying value less cost.Face value less cost compares debt reduct...` | THE THREE COMPARISONS' (i): the spec's 6.3. |
+| 5289 | `FinancesScreen.CALL_INFO` | `"A call redeems the entire issue at 100 per 100 of face value, including central bank h...` | THE CALL's (i): the spec's 6.4 and D22 to D24. |
+| 5417 | `FinancesScreen.CLOSE_SHOWN` | `"finances.closeShown"` | The key a Close it now box keeps the text the page was last drawn on under, for its focus listener (closeBox()). |
+| 5794 | `FinancesScreen.BuybackLadder.LEFT` | `74, FACE_ROOM = 76, MARKS = 134, TOP = 26, FOOT = 10, FIRST_W = 720, LEAST_W = 440` | The margins, in pixels: the prices at the left; at the right the room for a slice's face (FACE_ROOM) and for the marks' names (MARKS). |
+| 5808 | `FinancesScreen.BuybackLadder.PIXEL_QUANTUM` | `.25` | The finest a length is drawn at, in pixels: a bar a fraction of a quarter pixel different is the same bar. |
+| 5987 | `FinancesScreen.TERMS_INFO` | `"Each column is today's fair yield for this paper at that term: what the curve " + "say...` | The terms' (i): the spec's T55, on the auction's fair yield (CD2). |
+| 5997 | `FinancesScreen.CAP_INFO` | `"The most the city will pay to sell this: fair plus a point, a yield you name, or " + "...` | THE HIGHEST YIELD's (i): the spec's 4.1 and 4.3 in two sentences. |
+| 6005 | `FinancesScreen.LOTS_INFO` | `"Each kind's lot follows this month's price level, rounded down to 1, 2 or 5 " + "times...` | The ask's (i): the spec's T56. |
+| 6011 | `FinancesScreen.NO_ASK` | `"Ask for something and the quote appears here - at home the auction itself, run on " + ...` | The quote's empty state: the spec's T57. |
+| 6016 | `FinancesScreen.PROCEEDS_INFO` | `"A bill's ask is the cash it should raise.Its face rounds up to lots large " + "enough ...` | What the ask is: the spec's T58 (a bill's ask is the cash; a bond's is the face). |
+| 6021 | `FinancesScreen.BUYERS_INFO` | `"Each bidder bids by the rule it follows elsewhere in the game.The households " + "firs...` | Who bids: the spec's T61 and 4.2 (CD2). |
+| 6031 | `FinancesScreen.DOLLARS_INFO` | `"Spending it leaves a dollar debt with nothing behind it, and the next " + "devaluation...` | Where the dollars go: the spec's T62. |
+| 6088 | `FinancesScreen.CALLABLE_SALE_INFO` | `"A bond of ten years or more can be sold callable: from its first call date " + "(five ...` | The CALLABLE switch's (i) (CD4, spec-city-debt.md 2.6 and D22 to D24). |
+| 6235 | `FinancesScreen.STOP_INFO` | `"The one yield at which the bids first cover the issue - never under fair, never " + "o...` | STOPS AT's (i): the stop and the tail (the spec's 4.3). |
+| 6240 | `FinancesScreen.COVER_INFO` | `"What was bid up to your highest yield, each bidder counted at most the issue, " + "ove...` | BIDS' (i): the cover. |
+| 6415 | `FinancesScreen.AuctionChart.WHO_COLOURS` | `{ Palette.PEOPLE, Palette.BUSINESS, Palette.ORE, Palette.MONEY }` | The bidders' colours in Auction.Fill's order, as the holders' bar has them. |
+| 6417 | `FinancesScreen.AuctionChart.WHO` | `{ "households", "the firms", "the world", "the bank" }` | ...and their names, in the same order. |
+| 6419 | `FinancesScreen.AuctionChart.H` | `240, LEFT = 62, RIGHT = 16, TOP = 16, FOOT = 26, FIRST_W = 720, LEAST_W = 420` | Its height and its margins, in pixels; the width it is first drawn at, and the least it is drawn at. |
+| 6421 | `FinancesScreen.AuctionChart.SAMPLES` | `60` | How many yields the bids are read at across the axis. |
+| 6423 | `FinancesScreen.AuctionChart.PATH_GRID` | `256` | How many positions a pixel is divided into for a shape's path: 256, the horizontal subpixel positions Marlin, JavaFX's shape rasterizer, places an edge at (prism.marlin.subPixel_log2_X, 8). |
+| 6425 | `FinancesScreen.AuctionChart.FACE_AT_TOP` | `1.4` | The share of the face the chart's top stands at: the plot runs from nothing to this many faces. |
+| 6657 | `FinancesScreen.DEFAULT_INFO` | `"Walking away from every dollar the city owes abroad.The gain is immediate and " + "eno...` | The default page's (i). |
+| 6710 | `FinancesScreen.M2_INFO` | `"M2 is the bank's deposits - the households', the businesses' and the world's - plus " ...` | M2's (i): the spec's T69. |
+| 6740 | `FinancesScreen.NO_BONDS` | `"No bonds outstanding.Businesses compare bond costs, including fees over ten years, wit...` | No bond outstanding: the spec's T70. |
+| 6744 | `FinancesScreen.PRICES_INFO` | `"Last price per 100 of face value.An asterisk marks a model price based on the yield cu...` | The prices' (i): the spec's T71. |
+| 6748 | `FinancesScreen.BOOKS_INFO` | `"Orders trade at the earlier order’s price when a bid meets an ask.Unfilled orders expi...` | The order books' (i): the spec's T74. |
+| 6752 | `FinancesScreen.BOND_HOLDERS` | `{ "Households", "Bank", "Companies", "Foreign investors", "The city's fund" }` | The bonds' holders, in a bar's order: the households, the bank, the companies, the world, the city's fund. |
+| 6754 | `FinancesScreen.BOND_HOLDER_COLOURS` | `{ Palette.PEOPLE, Palette.MONEY, Palette.BUSINESS, Palette.ORE, Palette.MONEY_DARK }` | ...and their colours on it. |
+| 6775 | `FinancesScreen.BOND_DOCK` | `"bank-bonds"` | The key the docked book of a bond is shown under (UX22): the Bank's third place, whose page is this one. |
+| 6881 | `FinancesScreen.EVERY_BOND` | `"bonds:each"` | The key under which every bond is a row of its own, by when it falls due. |
+| 6884 | `FinancesScreen.ISSUES_BY` | `{ "By business", "By due date" }` | How the issues are laid, as the switch has them. |
+| 6928 | `FinancesScreen.ISSUERS_NAMED` | `6` | How many of the market's businesses the panel names. |
+| 7017 | `FinancesScreen.DEPTH_INFO` | `"Unfilled bids appear on the left and asks on the right.Bar length shows face value.Hov...` | A bond's book's (i): the spec's T75, T77 and T78. |
+| 7021 | `FinancesScreen.PICKS` | `10, PICKS_NARROW = 6` | How many bonds the picker lists before a word is typed, and how many the panel lists of those a word finds. |
+| 7044 | `FinancesScreen.DEPTH_DOCKED` | `Math.floor((PageDock.WIDTH - 2 * 14 - 70 - 2 * 6) / 2)` | The room for a depth row's bars on each side of its price (px) in the dock: the card's width less its two paddings (14), the price (70) and the two gaps (6). |
 
 ### FirstHourBench.java ([map](map/FirstHourBench.md))
 
@@ -7581,129 +7582,131 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 821 | `PolicyScreen.STEP_PROPERTY` | `.0005` | A twentieth of a point - property, where a quarter is a quarter of the tax. |
 | 824 | `PolicyScreen.EVERY_TAX` | `"income"` | The staged key of "Every tax at once" on the Everything page - the one city rate's key, which is what that rate became in 0.7.4. |
 | 1044 | `PolicyScreen.BUDGET_INFO` | `"Last month's surplus or deficit, and what it would be with this change: every " + "lin...` | THE BUDGET's (i). |
-| 1053 | `PolicyScreen.SUBSIDY` | `"subsidy:"` |  |
-| 1074 | `PolicyScreen.TRAY_INFO` | `"Everything staged on this page, applied together by one press.THE BUDGET is " + "struc...` | P20, the tray's (i). |
-| 1409 | `PolicyScreen.SPLIT_OF` | `"policy.split"` | The key in a node's properties for the box and share its width is bound to (split()). |
-| 1490 | `PolicyScreen.BANK` | `"Bank", BUILD = "Build"` | The doors that are not Policy's: the central bank's dials (Bank › Central bank › The dials), and a category of Build. |
-| 1516 | `PolicyScreen.DIALS_WORDS` | `"The dials · Bank"` | The rule's and trust's one row's button: the central bank's page, said to be another tab in its words. |
-| 1908 | `PolicyScreen.MOVED_RATE` | `new Door(BANK, CentralDials.RATE), MOVED_ZONING = new Door(ZONING, ZoningScreen.PAGES [...` | The hub's two links for the line that says where Money and Zoning went: The dials on Bank (UX22), and the Land office's Zoning (UX21; open() sends Zoning's names there). |
-| 2050 | `PolicyScreen.RECENT_DECISIONS` | `3` | How many of the latest decisions the hub lists. |
-| 2116 | `PolicyScreen.ON_THE_BANK` | `{ BankRules.Dial.CAPITAL_MINIMUM, BankRules.Dial.COUNTERCYCLICAL, BankRules.Dial.LEVERA...` | The bank rules drawn on a track, in the order the page shows them: the bank's own (LE1's large-exposure limit among them: the most one borrower group may owe against the bank's capital), then the w... |
-| 2118 | `PolicyScreen.THE_WINDOW` | `{ BankRules.Dial.WINDOW_SPREAD, BankRules.Dial.WINDOW_LIMIT }` |  |
-| 2120 | `PolicyScreen.ON_BORROWERS` | `{ BankRules.Dial.MORTGAGE_DTI, BankRules.Dial.MORTGAGE_LTC, BankRules.Dial.BUSINESS_LTA }` | ...and the rules that bear on borrowers, which are BankRules' too: the mortgage's debt to income and loan to cost, and business credit. |
-| 2123 | `PolicyScreen.TICK_BANK` | `Palette.GOOD, TICK_TARGET = Palette.TEXT_MUTED` | The colours of a track's ticks: the bank today, and its own target. |
-| 2273 | `PolicyScreen.NOTHING_BINDING_INFO` | `"Review current settings below.Alerts appear here when a policy needs attention."` | P2: what the hub says when nothing is binding. |
-| 2305 | `PolicyScreen.TAX_RAMP` | `{ Palette.MONEY_DARK, Palette.MONEY, Palette.MONEY_LIGHT, Palette.RAMP_REST }` | The money ramp the four taxes are drawn in, profit to property (the spec's 3.1): darker to lighter, then the rest. |
-| 2314 | `PolicyScreen.TAX_NAMES` | `{ "Profit", "Sales", "Wage", "Property" }` | The four taxes by name, profit to property: their cards, the bar's parts and their pages. |
-| 2577 | `PolicyScreen.CAVEAT` | `"Nothing here knows that the new rate changes what anybody does next month - a " + "bus...` | What every preview on the tab owes the player, in one sentence (P21, the one every preview ended with until 0.7.36): behind each card's (i), once. |
-| 2581 | `PolicyScreen.CAVEAT_LINE` | `"Struck on this month's books; behaviour is not projected."` | The caveat's line on a card. |
-| 2593 | `PolicyScreen.WHO_PAYS_PAGE` | `"Who pays", FUEL_PAGE = "Fuel duty", GAINS_PAGE = "Capital gains"` | The Taxes area's sub-pages, each a door from the page: who pays, the fuel duty and the capital gains (the port dues' is PORT_DUES_PAGE). |
-| 2596 | `PolicyScreen.TOGETHER` | `"taxes:together"` | What is kept open on Taxes while the game runs (openLines): the optional single-rate control under All three. |
-| 2599 | `PolicyScreen.TAX_ROW_OF` | `"policy.tax.row", TAX_ROW_OPEN = "policy.tax.row.open", TAX_ROW_WORDS = "policy.tax.wor...` | The bench reads the tax, open mark, words, reading and door to Who pays. |
-| 2603 | `PolicyScreen.TOGETHER_ROW` | `"together"` | The together row's name in those properties and in the bench. |
-| 2606 | `PolicyScreen.MIN_BAR_SHARE` | `.02` | The smallest share of its scale a bar is drawn at: a part under it would be a stub the eye takes for a fault, so it is not drawn and its figure says what it is. |
-| 2609 | `PolicyScreen.PANEL_DIAL` | `400` | How wide a dial is drawn in the panel, its effects stacked under it (the panel is Frame.PANEL_WIDTH wide, less the frame's room and a card's). |
-| 2736 | `PolicyScreen.OTHER_TAXES` | `"taxes:other", OTHER_LABEL = "Fuel duty, port dues, capital gains and farmland"` | Which other taxes and which rate estimates the player left open. |
-| 2739 | `PolicyScreen.TAX_DIAL` | `252, TAX_DOOR = 90` | Width of the rate control and of its link, so all four tracks line up. |
-| 2742 | `PolicyScreen.PAYER_DIAL` | `282` | One row in the narrower dock. |
-| 3095 | `PolicyScreen.EVERY_TAX_INFO` | `"The plus and minus buttons on All three change each rate by one step." + "Use this sli...` | P5: every tax at once, its (i). |
-| 3102 | `PolicyScreen.FUEL_DUTY` | `"fuelDuty"` | The staged key of the fuel duty dial (0.7.103, batch P4; Jerus's A7). |
-| 3105 | `PolicyScreen.FUEL_DUTY_STEPS` | `100` | The number of steps across the fuel duty's range. |
-| 3108 | `PolicyScreen.FUEL_INFO` | `"A duty a litre on the petrol the drivers buy at the pump, paid to the treasury as a li...` | The fuel duty's (i). |
-| 3115 | `PolicyScreen.FUEL_CAVEAT` | `"Struck on last month's litres at the pump: the owners who would take the bus at a" + "...` | The fuel duty's caveat, whole. |
-| 3162 | `PolicyScreen.PORT_DUES_PAGE` | `"Port dues"` | The Taxes area's page of the port dues dial (FR4; the dial and its collection are FR3's, TaxPolicy.getPortDues() and sectors.PortDivision). |
-| 3165 | `PolicyScreen.PORT_DUES` | `"portDues"` | The staged key of the port dues dial (FR4). |
-| 3168 | `PolicyScreen.PORT_DUES_STEP` | `TaxPolicy.MAX_PORT_DUES / 40` | One step of the port dues' ladder: a fortieth of the dial's top, so the default (1) and the top are both on a step. |
-| 3182 | `PolicyScreen.PORT_DUES_CAVEAT` | `"Struck on last month's tonnes across the berths.The handling charge carries a dearer d...` | The port dues' caveat, whole. |
-| 3248 | `PolicyScreen.PROFIT_INFO` | `"Sectors pay tax on profits.A sector that makes a loss pays no profit tax, " + "so reve...` |  |
-| 3251 | `PolicyScreen.SALES_INFO` | `"Sectors charge sales tax on what they sell and deduct the tax they paid on purchases."...` |  |
-| 3254 | `PolicyScreen.WAGE_INFO` | `"Employers deduct wage tax from pay.Jobs are grouped into pay bands by the education th...` |  |
-| 3256 | `PolicyScreen.PROPERTY_INFO` | `"Owners pay annual property tax on the assessed value of land and buildings " + "even w...` |  |
-| 3259 | `PolicyScreen.PROPERTY_STEP_INFO` | `"One step is 0.05 percentage points.The other taxes use 0.25 points." + "Raising a rate...` |  |
-| 3262 | `PolicyScreen.REFUND_INFO` | `"The city refunds the difference when tax credits on purchases exceed tax on sales." + ...` |  |
-| 3265 | `PolicyScreen.ROLL_INFO` | `"City power and water plants are exempt.Higher land prices can raise assessments " + "a...` |  |
-| 3268 | `PolicyScreen.SALES_SCALED` | `"For a sector with a positive current rate, the estimate scales last month’s " + "net p...` |  |
-| 3273 | `PolicyScreen.BASE_INFO` | `"The city rate is the base rate for this tax.Sectors and pay bands keep " + "their indi...` |  |
-| 3291 | `PolicyScreen.OFFSET_INFO` | `"The dial shows the rate paid.The city keeps the difference in percentage points " + "w...` | P9, the offsets' note. |
-| 3358 | `PolicyScreen.BANK_INFO` | `"The commercial bank pays profit tax at Retail’s rate.Set it under Retail." + "The bank...` | The bank's line (B5, D12). |
-| 3482 | `PolicyScreen.WHO_DOCK` | `"policy-who-pays", PROMISE_DOCK = "policy-promise-"` | The dock's page keys (PageDock.show: the Kept scopes of its cards are keyed by it): Who pays', and a promise's by its name. |
-| 3485 | `PolicyScreen.DOCK_DIAL` | `PageDock.WIDTH - 72` | The dock's usable width for a dial: the dock less a card's padding and the room beside it (PANEL_DIAL's is the panel's). |
-| 3488 | `PolicyScreen.DOCK_GROUND` | `"-fx-padding: 12; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 1...` | The ground of a docked page's cards (PanelPieces.dockCard's look): a page's loose heads and lines stand inside it, not at the dock's edge over the map. |
-| 3760 | `PolicyScreen.OPENED_CARD_ROOM` | `new javafx.geometry.Insets(2, 0, 8, 34)` | The room round a card opened in place under its row (a kind of school's price): one object (KP2b), set where it is not that already (Pieces.vMargin), since setMargin asks the box for a layout whate... |
-| 3763 | `PolicyScreen.OPENED_CARD_ROOM_DOCKED` | `new javafx.geometry.Insets(2, 0, 8, 0)` | ...docked beside the panel (slice 18) it has no indent: the dock is no wider than the panel's card, and the dial is laid for the room inside the list's card. |
-| 3795 | `PolicyScreen.FARMLAND_INFO` | `"Relief reduces the share of farmland value subject to property tax." + "As land prices...` |  |
-| 3798 | `PolicyScreen.FARMLAND_CAVEAT` | `"The estimate uses today’s land price.It excludes future changes in farming."` |  |
-| 3894 | `PolicyScreen.FLOOR_INFO` | `"The monthly minimum wage applies to public and private jobs." + "Expenses are for one ...` | P22, the floor's (i). |
-| 3899 | `PolicyScreen.PINNED_WORDS` | `"At least one skill level is oversupplied AND cannot get any cheaper, so " + "those wor...` | P23, three forms (WG1): a band pinned with people spare AND paid the floor itself - the binding minimum wage. |
-| 3904 | `PolicyScreen.PINNED_ABOVE_WORDS` | `"At least one skill level is oversupplied and paid as little as the market " + "goes, s...` | ...a band pinned with people spare at the market's own bottom, above the floor: the floor is under them. |
-| 3908 | `PolicyScreen.FREE_WORDS` | `"No skill level is pinned against the floor, so the labour market is " + "clearing on p...` | ...no band pinned and nobody paid the floor. |
-| 3945 | `PolicyScreen.FLOOR_CAVEAT_SHORT` | `"No migration · Wage adjustment ≈ 1 year"` | The line under the floor's effects (WGB1: it said only the year's, and the year's alone was counted). |
-| 3948 | `PolicyScreen.FLOOR_CAVEAT` | `"Next month, each job pays at least the minimum wage in effect then." + "If you raise i...` | P24; WGB1 the next month's hold. |
-| 3954 | `PolicyScreen.FLOOR_DIAL_SHARE` | `.45` | The dial's column takes this share of the page beside the gauges' column. |
-| 3957 | `PolicyScreen.FLOOR_DIAL_LEAST` | `450` | The dial's column is not let shrink under this: its 380 px dial, or its Apply bar (240 px and 170 and the gap between), and the card's padding. |
-| 3960 | `PolicyScreen.ABOVE_GOING_NOTE` | `"What a floor above the going rate cost, measured: raising it 20% at month 240 held une...` | What the study measured of a floor over the going rate, said under the dial while the floor it shows is over it. |
-| 3965 | `PolicyScreen.GOING_INFO` | `"Base pay is the unskilled wage when labour supply matches demand." + "The minimum wage...` | The gauge against the going rate, behind its (i): what the three zones are, from FloorView's constants. |
-| 3969 | `PolicyScreen.ZONE_NEVER_WORDS` | `"Below " + pct0(FloorView.NEVER_UNDER) + " of base pay, the market minimum is higher."` | The first zone of the gauge against the going rate, named under it. |
-| 3972 | `PolicyScreen.ZONE_GLUT_WORDS` | `"At " + pct0(FloorView.NEVER_UNDER) + "–" + pct0(FloorView.ALWAYS_OVER) + " of base pay...` | ...the second. |
-| 3975 | `PolicyScreen.ZONE_ALWAYS_WORDS` | `"Above " + pct0(FloorView.ALWAYS_OVER) + " of base pay, the minimum wage can affect pay...` | ...the third. |
-| 3978 | `PolicyScreen.AVERAGE_INFO` | `"The Kaitz index compares the minimum wage with average pay." + "The shaded range runs ...` | The gauge against the average wage, behind its (i). |
-| 3982 | `PolicyScreen.JOB_PAYS_INFO` | `"Take-home pay uses the set minimum wage and the lowest wage band’s deductions." + "One...` | The card of what a full-time floor job pays for, behind its (i). |
-| 3986 | `PolicyScreen.COVER_WORDS` | `"Below 100%, take-home pay falls short of living costs."` | ...the sentence under the cover figure. |
-| 3989 | `PolicyScreen.NEAR_INFO` | `"These shares use filled jobs.Both groups compare current pay with the set minimum wage."` | The card of who is near the floor, behind its (i). |
-| 3992 | `PolicyScreen.TIE_INFO` | `"Price indexation adjusts the minimum wage with the cost of living." + "Wage indexation...` | The card that ties the floor, behind its (i). |
-| 3997 | `PolicyScreen.FLOOR_TIE` | `"floor:tie"` | The key a staged choice of the floor's tie is kept under until its Apply. |
-| 4000 | `PolicyScreen.GAUGE_PX` | `400` | The width a gauge is taken to be when its tick names are kept apart: the narrowest it is in a page of a laptop's width. |
-| 4003 | `PolicyScreen.NAME_CHAR_PX` | `5.5` | The width of a tick's name per letter at the caption size. |
-| 4006 | `PolicyScreen.NAME_GAP_PX` | `8` | The room left between two tick names under a gauge. |
-| 4009 | `PolicyScreen.WALK_SHOWN` | `.01` | A wage's walk is marked on the ladder only when its target is this share of the wage away: nearer is the width of the bar's own end. |
-| 4012 | `PolicyScreen.FORMAT` | `Formats.INSTANCE` | The formats that write a number that may not be one as a dash. |
-| 4019 | `PolicyScreen.LINE_ROOM` | `1.12` | How much room the wage line keeps past its furthest mark, as a multiple of it: the marks stay in the line whatever floor is staged, and a floor past it is held at its end. |
-| 4025 | `PolicyScreen.LINE_NAME_GAP` | `6` | How far a line's names sit from each other along the line before one goes a row down, in pixels, and how many rows of names a line holds at most (WGB1: four, from three, so the wage line's four wag... |
-| 4026 | `PolicyScreen.LINE_ROWS` | `4` |  |
-| 4045 | `PolicyScreen.Line.INSET` | `Ladder.Marks.INSET` | Half the slider's thumb, as Ladder's marks take it: the scale starts and ends this far in. |
-| 4046 | `PolicyScreen.Line.ROW` | `13, BAND = 12, KNOB = 18` |  |
-| 4276 | `PolicyScreen.LINE_NEVER` | `"Below " + pct0(FloorView.NEVER_UNDER), LINE_GLUT = "Can bind in a labour surplus", LIN...` | The three zones' names on the wage line, as the going-rate gauge named them. |
-| 4391 | `PolicyScreen.SET` | `" set", FROM_NEXT_MONTH = " from next month"` | A date on a floor figure: the setting, and the floor the month strikes from it. |
-| 4394 | `PolicyScreen.PAID_TITLE` | `FloorView.PAID_LIMIT.toUpperCase(java.util.Locale.ROOT)` | The title over the count (REV-WGB1: it said PAID THE FLOOR, and counts those paid under it): FloorView.PAID_LIMIT, as the sentence under the knob says it. |
-| 4754 | `PolicyScreen.TARGET_STEP` | `.005` | One step of the target's ladder (0.7.4): half a point. |
-| 4757 | `PolicyScreen.HOLDINGS_STEP` | `.10` | One step of the holdings' ladder (0.7.6): ten points of the term paper, the chips' own spacing. |
-| 4760 | `PolicyScreen.CEILING_STEP` | `1` | One step of the ceiling's ladder (0.7.6): a month of revenue, the unit the chips are in. |
-| 4786 | `PolicyScreen.REAL_INFO` | `"The currency follows this one: a dial under the inflation people expect is a " + "real...` | P28's second half: the real differential - against the inflation people expect since 0.7.42 (the UI spec's B9). |
-| 4792 | `PolicyScreen.REAL_DIAL_INFO` | `"The dial less the inflation people expect: what saving at the dial earns " + "in what ...` | The dial's own real rate (0.7.45): REAL_INFO's first half, for the dial alone. |
-| 4859 | `PolicyScreen.HAND_INFO` | `"Jerus's autopilot: the rule can hold the dial.Every month, before anything is " + "pri...` | P32. |
-| 4863 | `PolicyScreen.REPRICE_INFO` | `"This does not reprice a single bond the city has already sold - every " + "coupon on t...` | P34: the dial card's caveat. |
-| 4966 | `PolicyScreen.QE_LINE` | `"Buys term paper only: it reaches prices through what people own and through the " + "c...` | How QE reaches prices, in one plain line on the holdings card (0.7.45; the UI spec's D20). |
-| 5038 | `PolicyScreen.CEILING_INFO` | `String.format("When the treasury runs dry the central bank advances the gap in money it...` | P36. |
-| 5065 | `PolicyScreen.ANCHOR_INFO` | `"What people expect prices to do decides what they do next.Wages are asked " + "for hal...` | THE ANCHOR's (i): Expectations, in a player's words. |
-| 5181 | `PolicyScreen.XR_REGIME` | `"xr:regime", XR_PAYER = "xr:payer", XR_AIM = "xr:aim", XR_PEG = "xr:peg", XR_CENTRE = "...` | The staged keys of the currency page: the regime, who pays at the strong edge and what the dial aims at by ordinal; the peg; the band's centre, slope and width; the spread over the anchor's rate un... |
-| 5186 | `PolicyScreen.PEG_STEP` | `.01` | One step of the peg's chips: a hundredth of the peg, up to devalue and down to revalue. |
-| 5189 | `PolicyScreen.MINT_STEP` | `.01` | One step of the mint price, D$ an ounce: a hundredth of it, up to devalue and down to revalue. |
-| 5192 | `PolicyScreen.CENTRE_STEP` | `.01` | One step of the band's centre: a hundredth of it. |
-| 5195 | `PolicyScreen.SLOPE_STEP` | `.005, WIDTH_STEP =.005` | One step of the band's slope and of its width: half a point. |
-| 5198 | `PolicyScreen.SPREAD_STEP` | `.0025` | One step of the spread over the US's rate: a quarter of a point. |
-| 5201 | `PolicyScreen.CURRENCY_CHART_MONTHS` | `60` | The months the currency page's charts show: five years. |
-| 5204 | `PolicyScreen.COVER_CHART_TOP` | `12` | The most months of import cover the vault's chart draws: a year. |
-| 5207 | `PolicyScreen.DEAL_SHARE` | `.01` | The size of a deal the BUY OR SELL card weighs, a share of a year's output. |
-| 6426 | `PolicyScreen.BY_WHOM` | `"By whom", THE_MONEY = "The money"` | The switch's two views, and their icons. |
-| 6427 | `PolicyScreen.PROMISE_VIEWS` | `{ BY_WHOM, THE_MONEY }` |  |
-| 6428 | `PolicyScreen.PROMISE_VIEW_ICONS` | `{ Icons.POPULATION, Icons.COIN }` |  |
-| 6434 | `PolicyScreen.WHOM_OF` | `"policy.whom"` | The key in a row's properties for the promise it is, in PromisesFlow's words (the bench reads the order drawn). |
-| 6437 | `PolicyScreen.WHOM_OPEN` | `"policy.whom.open"` | ...and on the row whose page is open beside the panel (slice 18), true. |
-| 6685 | `PolicyScreen.PAYSLIP_INFO` | `"The base wage tax excludes wage band adjustments.The other deductions are the pension ...` | The payslip card's (i). |
-| 6729 | `PolicyScreen.MONEY_FLOW_INFO` | `"Each band shows how much a source on the left funds a programme on the right." + "The ...` | The flow's (i). |
-| 6788 | `PolicyScreen.COVER_INFO` | `"The rest is general revenue - the same pot the schools and the hospitals " + "come out...` | P41 and P47. |
-| 6875 | `PolicyScreen.NO_PAYROLL` | `"No payroll"` | payrollBasis() with no wage paid. |
-| 6989 | `PolicyScreen.EI_INFO` | `"EI only pays the first twelve months, so a long bust costs less in EI than " + "a shor...` | P57. |
-| 7237 | `PolicyScreen.EI_NOW_INFO` | `"This estimate uses current claimants and benefits.The summary above and the Transfers ...` | The EI dial's "now", said whole: against the books the cover and the list print. |
-| 7492 | `PolicyScreen.EVERY_SCHOOL` | `"tuitionScale"` | The staged key of "Every school at once" on the Schools page - the one tuition scale's key, which is what that scale became in 0.7.6. |
-| 7495 | `PolicyScreen.TUITION_STEP` | `.05` | One step of every price-of-a-place ladder: a twentieth of the founding table. |
-| 7535 | `PolicyScreen.SHARE_INFO` | `"The city's share of every course fee.Households pay the rest out of a " + "month's wag...` | P48. |
-| 7542 | `PolicyScreen.BURDEN_INFO` | `String.format("At %.0f%% of a month's wage nobody enrols at all: a red bar is a " + "co...` | P49. |
-| 7548 | `PolicyScreen.PRICE_INFO` | `"The founding tuition table times this, before the city's share comes off." + "The tabl...` | P50. |
-| 7556 | `PolicyScreen.SCHOOL_CAVEAT` | `"Against the courses being taken now, each kind's students at its own " + "price - and ...` | P51/P52: the schools' preview caveat. |
-| 7953 | `PolicyScreen.LOAN_INFO` | `"Charged on a graduate's balance while they repay it, and on nothing while " + "they st...` | P55. |
-| 7959 | `PolicyScreen.LOAN_CAVEAT` | `"Against the balances the graduates owe today.The instalment itself does " + "not chang...` | P56. |
-| 8004 | `PolicyScreen.SUBSIDY_INFO` | `"The city covers monthly losses, even in default, so the sector keeps its capacity." + ...` | P69. |
+| 1049 | `PolicyScreen.BUDGET_ESTIMATE` | `"Last month's balance plus the estimated change at current activity." + " Bank profits ...` |  |
+| 1055 | `PolicyScreen.SUBSIDY` | `"subsidy:"` |  |
+| 1076 | `PolicyScreen.TRAY_INFO` | `"Apply all changes together.Estimates hold activity constant.Leaving discards changes."` | P20, the tray's (i). |
+| 1406 | `PolicyScreen.SPLIT_OF` | `"policy.split"` | The key in a node's properties for the box and share its width is bound to (split()). |
+| 1487 | `PolicyScreen.BANK` | `"Bank", BUILD = "Build"` | The doors that are not Policy's: the central bank's dials (Bank › Central bank › The dials), and a category of Build. |
+| 1513 | `PolicyScreen.DIALS_WORDS` | `"The dials · Bank"` | The rule's and trust's one row's button: the central bank's page, said to be another tab in its words. |
+| 1905 | `PolicyScreen.MOVED_RATE` | `new Door(BANK, CentralDials.RATE), MOVED_ZONING = new Door(ZONING, ZoningScreen.PAGES [...` | The hub's two links for the line that says where Money and Zoning went: The dials on Bank (UX22), and the Land office's Zoning (UX21; open() sends Zoning's names there). |
+| 2047 | `PolicyScreen.RECENT_DECISIONS` | `3` | How many of the latest decisions the hub lists. |
+| 2113 | `PolicyScreen.ON_THE_BANK` | `{ BankRules.Dial.CAPITAL_MINIMUM, BankRules.Dial.COUNTERCYCLICAL, BankRules.Dial.LEVERA...` | The bank rules drawn on a track, in the order the page shows them: the bank's own (LE1's large-exposure limit among them: the most one borrower group may owe against the bank's capital), then the w... |
+| 2115 | `PolicyScreen.THE_WINDOW` | `{ BankRules.Dial.WINDOW_SPREAD, BankRules.Dial.WINDOW_LIMIT }` |  |
+| 2117 | `PolicyScreen.ON_BORROWERS` | `{ BankRules.Dial.MORTGAGE_DTI, BankRules.Dial.MORTGAGE_LTC, BankRules.Dial.BUSINESS_LTA }` | ...and the rules that bear on borrowers, which are BankRules' too: the mortgage's debt to income and loan to cost, and business credit. |
+| 2120 | `PolicyScreen.TICK_BANK` | `Palette.GOOD, TICK_TARGET = Palette.TEXT_MUTED` | The colours of a track's ticks: the bank today, and its own target. |
+| 2270 | `PolicyScreen.NOTHING_BINDING_INFO` | `"Review current settings below.Alerts appear here when a policy needs attention."` | P2: what the hub says when nothing is binding. |
+| 2302 | `PolicyScreen.TAX_RAMP` | `{ Palette.MONEY_DARK, Palette.MONEY, Palette.MONEY_LIGHT, Palette.RAMP_REST }` | The money ramp the four taxes are drawn in, profit to property (the spec's 3.1): darker to lighter, then the rest. |
+| 2311 | `PolicyScreen.TAX_NAMES` | `{ "Profit", "Sales", "Wage", "Property" }` | The four taxes by name, profit to property: their cards, the bar's parts and their pages. |
+| 2574 | `PolicyScreen.CAVEAT` | `"Nothing here knows that the new rate changes what anybody does next month - a " + "bus...` | What every preview on the tab owes the player, in one sentence (P21, the one every preview ended with until 0.7.36): behind each card's (i), once. |
+| 2578 | `PolicyScreen.CAVEAT_LINE` | `"Struck on this month's books; behaviour is not projected."` | The caveat's line on a card. |
+| 2590 | `PolicyScreen.WHO_PAYS_PAGE` | `"Who pays", FUEL_PAGE = "Fuel duty", GAINS_PAGE = "Capital gains"` | The Taxes area's sub-pages, each a door from the page: who pays, the fuel duty and the capital gains (the port dues' is PORT_DUES_PAGE). |
+| 2593 | `PolicyScreen.TOGETHER` | `"taxes:together"` | What is kept open on Taxes while the game runs (openLines): the optional single-rate control under All three. |
+| 2596 | `PolicyScreen.TAX_ROW_OF` | `"policy.tax.row", TAX_ROW_OPEN = "policy.tax.row.open", TAX_ROW_WORDS = "policy.tax.wor...` | The bench reads the tax, open mark, words, reading and door to Who pays. |
+| 2600 | `PolicyScreen.TOGETHER_ROW` | `"together"` | The together row's name in those properties and in the bench. |
+| 2603 | `PolicyScreen.MIN_BAR_SHARE` | `.02` | The smallest share of its scale a bar is drawn at: a part under it would be a stub the eye takes for a fault, so it is not drawn and its figure says what it is. |
+| 2606 | `PolicyScreen.PANEL_DIAL` | `400` | How wide a dial is drawn in the panel, its effects stacked under it (the panel is Frame.PANEL_WIDTH wide, less the frame's room and a card's). |
+| 2733 | `PolicyScreen.OTHER_TAXES` | `"taxes:other", OTHER_LABEL = "Fuel duty, port dues, capital gains and farmland"` | Which other taxes and which rate estimates the player left open. |
+| 2736 | `PolicyScreen.TAX_DIAL` | `252, TAX_DOOR = 90` | Width of the rate control and of its link, so all four tracks line up. |
+| 2739 | `PolicyScreen.PAYER_DIAL` | `282` | One row in the narrower dock. |
+| 3092 | `PolicyScreen.EVERY_TAX_INFO` | `"The plus and minus buttons on All three change each rate by one step." + "Use this sli...` | P5: every tax at once, its (i). |
+| 3099 | `PolicyScreen.FUEL_DUTY` | `"fuelDuty"` | The staged key of the fuel duty dial (0.7.103, batch P4; Jerus's A7). |
+| 3102 | `PolicyScreen.FUEL_DUTY_STEPS` | `100` | The number of steps across the fuel duty's range. |
+| 3105 | `PolicyScreen.FUEL_INFO` | `"A duty a litre on the petrol the drivers buy at the pump, paid to the treasury as a li...` | The fuel duty's (i). |
+| 3112 | `PolicyScreen.FUEL_CAVEAT` | `"Uses last month's litres sold.Drivers may switch to transit."` | The fuel duty's caveat, whole. |
+| 3158 | `PolicyScreen.PORT_DUES_PAGE` | `"Port dues"` | The Taxes area's page of the port dues dial (FR4; the dial and its collection are FR3's, TaxPolicy.getPortDues() and sectors.PortDivision). |
+| 3161 | `PolicyScreen.PORT_DUES` | `"portDues"` | The staged key of the port dues dial (FR4). |
+| 3164 | `PolicyScreen.PORT_DUES_STEP` | `TaxPolicy.MAX_PORT_DUES / 40` | One step of the port dues' ladder: a fortieth of the dial's top, so the default (1) and the top are both on a step. |
+| 3178 | `PolicyScreen.PORT_DUES_CAVEAT` | `"Uses last month's tonnage.Higher handling charges can reduce shippers' profit tax."` | The port dues' caveat, whole. |
+| 3242 | `PolicyScreen.PROFIT_INFO` | `"Sectors pay tax on profits.A sector that makes a loss pays no profit tax, " + "so reve...` |  |
+| 3245 | `PolicyScreen.SALES_INFO` | `"Sectors charge sales tax on what they sell and deduct the tax they paid on purchases."...` |  |
+| 3248 | `PolicyScreen.WAGE_INFO` | `"Employers deduct wage tax from pay.Jobs are grouped into pay bands by the education th...` |  |
+| 3250 | `PolicyScreen.PROPERTY_INFO` | `"Owners pay annual property tax on the assessed value of land and buildings " + "even w...` |  |
+| 3253 | `PolicyScreen.PROPERTY_STEP_INFO` | `"One step is 0.05 percentage points.The other taxes use 0.25 points." + "Raising a rate...` |  |
+| 3256 | `PolicyScreen.REFUND_INFO` | `"The city refunds the difference when tax credits on purchases exceed tax on sales." + ...` |  |
+| 3259 | `PolicyScreen.ROLL_INFO` | `"City power and water plants are exempt.Higher land prices can raise assessments " + "a...` |  |
+| 3262 | `PolicyScreen.SALES_SCALED` | `"For a sector with a positive current rate, the estimate scales last month’s " + "net p...` |  |
+| 3267 | `PolicyScreen.BASE_INFO` | `"The city rate is the base rate for this tax.Sectors and pay bands keep " + "their indi...` |  |
+| 3285 | `PolicyScreen.OFFSET_INFO` | `"The dial shows the rate paid.The city keeps the difference in percentage points " + "w...` | P9, the offsets' note. |
+| 3352 | `PolicyScreen.BANK_INFO` | `"The commercial bank pays profit tax at Retail’s rate.Set it under Retail." + "The bank...` | The bank's line (B5, D12). |
+| 3476 | `PolicyScreen.WHO_DOCK` | `"policy-who-pays", PROMISE_DOCK = "policy-promise-"` | The dock's page keys (PageDock.show: the Kept scopes of its cards are keyed by it): Who pays', and a promise's by its name. |
+| 3479 | `PolicyScreen.DOCK_DIAL` | `PageDock.WIDTH - 72` | The dock's usable width for a dial: the dock less a card's padding and the room beside it (PANEL_DIAL's is the panel's). |
+| 3482 | `PolicyScreen.DOCK_GROUND` | `"-fx-padding: 12; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 1...` | The ground of a docked page's cards (PanelPieces.dockCard's look): a page's loose heads and lines stand inside it, not at the dock's edge over the map. |
+| 3754 | `PolicyScreen.OPENED_CARD_ROOM` | `new javafx.geometry.Insets(2, 0, 8, 34)` | The room round a card opened in place under its row (a kind of school's price): one object (KP2b), set where it is not that already (Pieces.vMargin), since setMargin asks the box for a layout whate... |
+| 3757 | `PolicyScreen.OPENED_CARD_ROOM_DOCKED` | `new javafx.geometry.Insets(2, 0, 8, 0)` | ...docked beside the panel (slice 18) it has no indent: the dock is no wider than the panel's card, and the dial is laid for the room inside the list's card. |
+| 3789 | `PolicyScreen.FARMLAND_INFO` | `"Relief reduces the share of farmland value subject to property tax." + "As land prices...` |  |
+| 3792 | `PolicyScreen.FARMLAND_CAVEAT` | `"The estimate uses today’s land price.It excludes future changes in farming."` |  |
+| 3888 | `PolicyScreen.FLOOR_INFO` | `"The monthly minimum wage applies to public and private jobs." + "Expenses are for one ...` | P22, the floor's (i). |
+| 3893 | `PolicyScreen.PINNED_WORDS` | `"At least one skill level is oversupplied AND cannot get any cheaper, so " + "those wor...` | P23, three forms (WG1): a band pinned with people spare AND paid the floor itself - the binding minimum wage. |
+| 3898 | `PolicyScreen.PINNED_ABOVE_WORDS` | `"At least one skill level is oversupplied and paid as little as the market " + "goes, s...` | ...a band pinned with people spare at the market's own bottom, above the floor: the floor is under them. |
+| 3902 | `PolicyScreen.FREE_WORDS` | `"No skill level is pinned against the floor, so the labour market is " + "clearing on p...` | ...no band pinned and nobody paid the floor. |
+| 3939 | `PolicyScreen.FLOOR_CAVEAT_SHORT` | `"No migration · Wage adjustment ≈ 1 year"` | The line under the floor's effects (WGB1: it said only the year's, and the year's alone was counted). |
+| 3942 | `PolicyScreen.FLOOR_CAVEAT` | `"Next month, each job pays at least the minimum wage in effect then." + "If you raise i...` | P24; WGB1 the next month's hold. |
+| 3948 | `PolicyScreen.FLOOR_DIAL_SHARE` | `.45` | The dial's column takes this share of the page beside the gauges' column. |
+| 3951 | `PolicyScreen.FLOOR_DIAL_LEAST` | `450` | The dial's column is not let shrink under this: its 380 px dial, or its Apply bar (240 px and 170 and the gap between), and the card's padding. |
+| 3954 | `PolicyScreen.ABOVE_GOING_NOTE` | `"What a floor above the going rate cost, measured: raising it 20% at month 240 held une...` | What the study measured of a floor over the going rate, said under the dial while the floor it shows is over it. |
+| 3959 | `PolicyScreen.GOING_INFO` | `"Base pay is the unskilled wage when labour supply matches demand." + "The minimum wage...` | The gauge against the going rate, behind its (i): what the three zones are, from FloorView's constants. |
+| 3963 | `PolicyScreen.ZONE_NEVER_WORDS` | `"Below " + pct0(FloorView.NEVER_UNDER) + " of base pay, the market minimum is higher."` | The first zone of the gauge against the going rate, named under it. |
+| 3966 | `PolicyScreen.ZONE_GLUT_WORDS` | `"At " + pct0(FloorView.NEVER_UNDER) + "–" + pct0(FloorView.ALWAYS_OVER) + " of base pay...` | ...the second. |
+| 3969 | `PolicyScreen.ZONE_ALWAYS_WORDS` | `"Above " + pct0(FloorView.ALWAYS_OVER) + " of base pay, the minimum wage can affect pay...` | ...the third. |
+| 3972 | `PolicyScreen.AVERAGE_INFO` | `"The Kaitz index compares the minimum wage with average pay." + "The shaded range runs ...` | The gauge against the average wage, behind its (i). |
+| 3976 | `PolicyScreen.JOB_PAYS_INFO` | `"Take-home pay uses the set minimum wage and the lowest wage band’s deductions." + "One...` | The card of what a full-time floor job pays for, behind its (i). |
+| 3980 | `PolicyScreen.COVER_WORDS` | `"Below 100%, take-home pay falls short of living costs."` | ...the sentence under the cover figure. |
+| 3983 | `PolicyScreen.NEAR_INFO` | `"These shares use filled jobs.Both groups compare current pay with the set minimum wage."` | The card of who is near the floor, behind its (i). |
+| 3986 | `PolicyScreen.TIE_INFO` | `"Price indexation adjusts the minimum wage with the cost of living." + "Wage indexation...` | The card that ties the floor, behind its (i). |
+| 3991 | `PolicyScreen.FLOOR_TIE` | `"floor:tie"` | The key a staged choice of the floor's tie is kept under until its Apply. |
+| 3994 | `PolicyScreen.GAUGE_PX` | `400` | The width a gauge is taken to be when its tick names are kept apart: the narrowest it is in a page of a laptop's width. |
+| 3997 | `PolicyScreen.NAME_CHAR_PX` | `5.5` | The width of a tick's name per letter at the caption size. |
+| 4000 | `PolicyScreen.NAME_GAP_PX` | `8` | The room left between two tick names under a gauge. |
+| 4003 | `PolicyScreen.WALK_SHOWN` | `.01` | A wage's walk is marked on the ladder only when its target is this share of the wage away: nearer is the width of the bar's own end. |
+| 4006 | `PolicyScreen.FORMAT` | `Formats.INSTANCE` | The formats that write a number that may not be one as a dash. |
+| 4013 | `PolicyScreen.LINE_ROOM` | `1.12` | How much room the wage line keeps past its furthest mark, as a multiple of it: the marks stay in the line whatever floor is staged, and a floor past it is held at its end. |
+| 4019 | `PolicyScreen.LINE_NAME_GAP` | `6` | How far a line's names sit from each other along the line before one goes a row down, in pixels, and how many rows of names a line holds at most (WGB1: four, from three, so the wage line's four wag... |
+| 4020 | `PolicyScreen.LINE_ROWS` | `4` |  |
+| 4039 | `PolicyScreen.Line.INSET` | `Ladder.Marks.INSET` | Half the slider's thumb, as Ladder's marks take it: the scale starts and ends this far in. |
+| 4040 | `PolicyScreen.Line.ROW` | `13, BAND = 12, KNOB = 18` |  |
+| 4270 | `PolicyScreen.LINE_NEVER` | `"Below " + pct0(FloorView.NEVER_UNDER), LINE_GLUT = "Can bind in a labour surplus", LIN...` | The three zones' names on the wage line, as the going-rate gauge named them. |
+| 4385 | `PolicyScreen.SET` | `" set", FROM_NEXT_MONTH = " from next month"` | A date on a floor figure: the setting, and the floor the month strikes from it. |
+| 4388 | `PolicyScreen.PAID_TITLE` | `FloorView.PAID_LIMIT.toUpperCase(java.util.Locale.ROOT)` | The title over the count (REV-WGB1: it said PAID THE FLOOR, and counts those paid under it): FloorView.PAID_LIMIT, as the sentence under the knob says it. |
+| 4748 | `PolicyScreen.TARGET_STEP` | `.005` | One step of the target's ladder (0.7.4): half a point. |
+| 4751 | `PolicyScreen.HOLDINGS_STEP` | `.10` | One step of the holdings' ladder (0.7.6): ten points of the term paper, the chips' own spacing. |
+| 4754 | `PolicyScreen.CEILING_STEP` | `1` | One step of the ceiling's ladder (0.7.6): a month of revenue, the unit the chips are in. |
+| 4780 | `PolicyScreen.REAL_INFO` | `"The currency follows this one: a dial under the inflation people expect is a " + "real...` | P28's second half: the real differential - against the inflation people expect since 0.7.42 (the UI spec's B9). |
+| 4786 | `PolicyScreen.REAL_DIAL_INFO` | `"The dial less the inflation people expect: what saving at the dial earns " + "in what ...` | The dial's own real rate (0.7.45): REAL_INFO's first half, for the dial alone. |
+| 4853 | `PolicyScreen.HAND_INFO` | `"Jerus's autopilot: the rule can hold the dial.Every month, before anything is " + "pri...` | P32. |
+| 4857 | `PolicyScreen.REPRICE_INFO` | `"This does not reprice a single bond the city has already sold - every " + "coupon on t...` | P34: the dial card's caveat. |
+| 4960 | `PolicyScreen.QE_LINE` | `"Buys term paper only: it reaches prices through what people own and through the " + "c...` | How QE reaches prices, in one plain line on the holdings card (0.7.45; the UI spec's D20). |
+| 5032 | `PolicyScreen.CEILING_INFO` | `String.format("When the treasury runs dry the central bank advances the gap in money it...` | P36. |
+| 5059 | `PolicyScreen.ANCHOR_INFO` | `"What people expect prices to do decides what they do next.Wages are asked " + "for hal...` | THE ANCHOR's (i): Expectations, in a player's words. |
+| 5175 | `PolicyScreen.XR_REGIME` | `"xr:regime", XR_PAYER = "xr:payer", XR_AIM = "xr:aim", XR_PEG = "xr:peg", XR_CENTRE = "...` | The staged keys of the currency page: the regime, who pays at the strong edge and what the dial aims at by ordinal; the peg; the band's centre, slope and width; the spread over the anchor's rate un... |
+| 5180 | `PolicyScreen.PEG_STEP` | `.01` | One step of the peg's chips: a hundredth of the peg, up to devalue and down to revalue. |
+| 5183 | `PolicyScreen.MINT_STEP` | `.01` | One step of the mint price, D$ an ounce: a hundredth of it, up to devalue and down to revalue. |
+| 5186 | `PolicyScreen.CENTRE_STEP` | `.01` | One step of the band's centre: a hundredth of it. |
+| 5189 | `PolicyScreen.SLOPE_STEP` | `.005, WIDTH_STEP =.005` | One step of the band's slope and of its width: half a point. |
+| 5192 | `PolicyScreen.SPREAD_STEP` | `.0025` | One step of the spread over the US's rate: a quarter of a point. |
+| 5195 | `PolicyScreen.CURRENCY_CHART_MONTHS` | `60` | The months the currency page's charts show: five years. |
+| 5198 | `PolicyScreen.COVER_CHART_TOP` | `12` | The most months of import cover the vault's chart draws: a year. |
+| 5201 | `PolicyScreen.DEAL_SHARE` | `.01` | The size of a deal the BUY OR SELL card weighs, a share of a year's output. |
+| 6420 | `PolicyScreen.BY_WHOM` | `"By whom", THE_MONEY = "The money"` | The switch's two views, and their icons. |
+| 6421 | `PolicyScreen.PROMISE_VIEWS` | `{ BY_WHOM, THE_MONEY }` |  |
+| 6422 | `PolicyScreen.PROMISE_VIEW_ICONS` | `{ Icons.POPULATION, Icons.COIN }` |  |
+| 6428 | `PolicyScreen.WHOM_OF` | `"policy.whom"` | The key in a row's properties for the promise it is, in PromisesFlow's words (the bench reads the order drawn). |
+| 6431 | `PolicyScreen.WHOM_OPEN` | `"policy.whom.open"` | ...and on the row whose page is open beside the panel (slice 18), true. |
+| 6679 | `PolicyScreen.PAYSLIP_INFO` | `"The base wage tax excludes wage band adjustments.The other deductions are the pension ...` | The payslip card's (i). |
+| 6723 | `PolicyScreen.MONEY_FLOW_INFO` | `"Each band shows how much a source on the left funds a programme on the right." + "The ...` | The flow's (i). |
+| 6782 | `PolicyScreen.COVER_INFO` | `"The rest is general revenue - the same pot the schools and the hospitals " + "come out...` | P41 and P47. |
+| 6869 | `PolicyScreen.NO_PAYROLL` | `"No wage is paid here yet, so there is no payroll to count these on."` | payrollBasis() with no wage paid. |
+| 6885 | `PolicyScreen.ESTIMATE_LIMITS` | `"Estimates exclude changes in behaviour."` |  |
+| 6985 | `PolicyScreen.EI_INFO` | `"EI only pays the first twelve months, so a long bust costs less in EI than " + "a shor...` | P57. |
+| 7233 | `PolicyScreen.EI_NOW_INFO` | `"This estimate uses current claimants and benefits.The summary above and the Transfers ...` | The EI dial's "now", said whole: against the books the cover and the list print. |
+| 7486 | `PolicyScreen.EVERY_SCHOOL` | `"tuitionScale"` | The staged key of "Every school at once" on the Schools page - the one tuition scale's key, which is what that scale became in 0.7.6. |
+| 7489 | `PolicyScreen.TUITION_STEP` | `.05` | One step of every price-of-a-place ladder: a twentieth of the founding table. |
+| 7529 | `PolicyScreen.SHARE_INFO` | `"The city's share of every course fee.Households pay the rest out of a " + "month's wag...` | P48. |
+| 7536 | `PolicyScreen.BURDEN_INFO` | `String.format("At %.0f%% of a month's wage nobody enrols at all: a red bar is a " + "co...` | P49. |
+| 7542 | `PolicyScreen.PRICE_INFO` | `"The founding tuition table times this, before the city's share comes off." + "The tabl...` | P50. |
+| 7550 | `PolicyScreen.SCHOOL_CAVEAT` | `"Uses current enrolment and course prices.Lower tuition can raise enrolment and costs."` | P51/P52: the schools' preview caveat. |
+| 7942 | `PolicyScreen.LOAN_INFO` | `"Charged on a graduate's balance while they repay it, and on nothing while " + "they st...` | P55. |
+| 7948 | `PolicyScreen.LOAN_CAVEAT` | `"Uses current balances.Monthly principal stays at 1/114 of the balance.Interest is extra."` | P56. |
+| 7991 | `PolicyScreen.SUBSIDY_INFO` | `"The city covers monthly losses, even in default, so the sector keeps its capacity." + ...` | P69. |
 
 ### RankingsScreen.java ([map](map/RankingsScreen.md))
 

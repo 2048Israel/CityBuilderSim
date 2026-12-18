@@ -23,7 +23,7 @@
 > GONE with the three pages: the found-here list, the recipes in use, the equipment fitted and the four charts of the Found page (the mockup keeps one line
 > of them, inUse()), the by-school list of the Overview and the Funding cards' preview rows; the old names land on the page (PolicyScreen.homeOf).
 
-**Uses:** [Kept](Kept.md) (51), [ResearchView](ResearchView.md) (47), [Palette](Palette.md) (46), [PolicyScreen](PolicyScreen.md) (34), [Icons](Icons.md) (11), [CityCalendar](CityCalendar.md) (6), [Ladder](Ladder.md) (4), [Research](Research.md) (3), [UserInterface](UserInterface.md) (2), [Game](Game.md) (2), [Money](Money.md) (2), [EquipmentFit](EquipmentFit.md) (2), [DecisionLog](DecisionLog.md) (2), [Pieces](Pieces.md) (2), [BuildAdvice](BuildAdvice.md) (1), [Denomination](Denomination.md) (1)
+**Uses:** [Kept](Kept.md) (51), [ResearchView](ResearchView.md) (47), [Palette](Palette.md) (46), [PolicyScreen](PolicyScreen.md) (33), [Icons](Icons.md) (11), [CityCalendar](CityCalendar.md) (6), [Ladder](Ladder.md) (4), [Research](Research.md) (3), [UserInterface](UserInterface.md) (2), [Game](Game.md) (2), [Money](Money.md) (2), [EquipmentFit](EquipmentFit.md) (2), [DecisionLog](DecisionLog.md) (2), [Pieces](Pieces.md) (2), [BuildAdvice](BuildAdvice.md) (1), [Denomination](Denomination.md) (1)
 
 **Used by (6):** [BuildScreen](BuildScreen.md), [KeptBench](KeptBench.md), [PagePictures](PagePictures.md), [PolicyBench](PolicyBench.md), [PolicyScreen](PolicyScreen.md), [SingleEdgesBench](SingleEdgesBench.md)
 
