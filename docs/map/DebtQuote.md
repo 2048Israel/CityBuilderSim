@@ -1,6 +1,6 @@
 # DebtQuote.java - 360 lines · 18 methods · 3 constants · model
 
-`ham/citybuildersim/DebtQuote.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/DebtQuote.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > What a loan would cost, worked out BEFORE the player agrees to it.
 > 

@@ -1,10 +1,10 @@
 # The dials
 
-Generated 2026-12-17 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**9,589 constants in 880 files.**
+**9,594 constants in 880 files.**
 
-## model (3798 constants)
+## model (3803 constants)
 
 ### AgeBand.java ([map](map/AgeBand.md))
 
@@ -1022,13 +1022,18 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 2978 | `CityRuns.YARD_APART` | `CityMap.DISTRICT` | A further yard goes beside a group of works that lies more than this from every yard laid: a district, 256 plots (FR7: "more than one district from every yard laid"). |
 | 2981 | `CityRuns.BRANCH_FROM` | `CityMap.DISTRICT` | A group of works farther than this from the track is reached by a branch off the main line, else the yard sits on the track nearest it: a district, 256 plots. |
 | 3560 | `CityRuns.BOX_GRID` | `64` | The boxes' grid: 64 plots a side. |
-| 3793 | `CityRuns.SIDING_TRIES` | `200` | The most works laySidings() tries in one run: 200. |
-| 3917 | `CityRuns.QUAY` | `Integer.MAX_VALUE` | The corridor of the arms laid to a harbour's quay lines: one the net never lists, so a quay spur is no siding, branch or spine to anything that reads the net (sidings(), the Rail Spurs, the loading... |
-| 3920 | `CityRuns.STATION_WAY` | `QUAY - 1` | Track behind the hub serving the freight station alone, with no route out to the world. |
-| 3923 | `CityRuns.QUAY_REACH` | `CityMap.DISTRICT / 2` | How far from the main line a quay spur's end may lie, in plots, counted along its way: half a district. |
-| 4909 | `CityRuns.BRIDGE_ROAD` | `CityMap.BridgeRun.ROAD, BRIDGE_HIGHWAY = CityMap.BridgeRun.HIGHWAY, BRIDGE_RAIL = CityM...` | A long bridge's kinds (CityMap.BridgeRun's): a street-sized deck that belongs to no net, a highway's and the railway's. |
-| 4912 | `CityRuns.BRIDGE_LEGS` | `1024, BRIDGE_LEG = 1<<20` | The most corners a bridge's path may have and the longest leg of it, in plots: 1,024 legs of 1,048,576 plots, so that its steps fit an int. |
-| 4915 | `CityRuns.BRIDGE_NET` | `new Net(RAILWAY, RAIL_AT, 0)` | A net for a bridge's stretches to be read as, so that stretchInto() marks no highway's ramp on them: the railway's, which never takes one. |
+| 3809 | `CityRuns.SIDING_SEARCHES` | `new java.util.concurrent.atomic.AtomicLong()` | (RLY1) Siding searches run (sidingTo()), every city's: a harness's count... |
+| 3811 | `CityRuns.SIDING_WAYS` | `new java.util.concurrent.atomic.AtomicLong()` | ...the ways they looked at... |
+| 3813 | `CityRuns.SIDING_HELD` | `new java.util.concurrent.atomic.AtomicLong()` | ...of those, the ways passed over unwalked, still blocked at the plot kept for them (sidingBlocks)... |
+| 3815 | `CityRuns.SIDING_PLOTS` | `new java.util.concurrent.atomic.AtomicLong()` | ...the plots they read (plotBlocked())... |
+| 3817 | `CityRuns.SIDING_ASTRAY` | `new java.util.concurrent.atomic.AtomicLong()` | ...and, with verifySidings on, the searches whose answer the bare search (nothing kept) did not give: none. |
+| 3869 | `CityRuns.SIDING_TRIES` | `200` | The most works laySidings() tries in one run: 200. |
+| 4018 | `CityRuns.QUAY` | `Integer.MAX_VALUE` | The corridor of the arms laid to a harbour's quay lines: one the net never lists, so a quay spur is no siding, branch or spine to anything that reads the net (sidings(), the Rail Spurs, the loading... |
+| 4021 | `CityRuns.STATION_WAY` | `QUAY - 1` | Track behind the hub serving the freight station alone, with no route out to the world. |
+| 4024 | `CityRuns.QUAY_REACH` | `CityMap.DISTRICT / 2` | How far from the main line a quay spur's end may lie, in plots, counted along its way: half a district. |
+| 5010 | `CityRuns.BRIDGE_ROAD` | `CityMap.BridgeRun.ROAD, BRIDGE_HIGHWAY = CityMap.BridgeRun.HIGHWAY, BRIDGE_RAIL = CityM...` | A long bridge's kinds (CityMap.BridgeRun's): a street-sized deck that belongs to no net, a highway's and the railway's. |
+| 5013 | `CityRuns.BRIDGE_LEGS` | `1024, BRIDGE_LEG = 1<<20` | The most corners a bridge's path may have and the longest leg of it, in plots: 1,024 legs of 1,048,576 plots, so that its steps fit an int. |
+| 5016 | `CityRuns.BRIDGE_NET` | `new Net(RAILWAY, RAIL_AT, 0)` | A net for a bridge's stretches to be read as, so that stretchInto() marks no highway's ramp on them: the railway's, which never takes one. |
 
 ### CityShore.java ([map](map/CityShore.md))
 
@@ -2146,7 +2151,7 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 7351 | `GameVersion.VERSION` | `"0.9.352"` | Bump on release. |
+| 7351 | `GameVersion.VERSION` | `"0.9.353"` | Bump on release. |
 | 8387 | `GameVersion.SAVE_FORMAT` | `69` | MKT1: the fare applied, the rider split and the fares banked cannot be recovered from format 68 after the fare policy has moved. |
 | 8390 | `GameVersion.LAUNCH_SAVE_FORMAT` | `0` | The distributed final demo's format, pinned at launch forever; zero keeps prelaunch floor bumps. |
 | 8398 | `GameVersion.OLDEST_LOADABLE_FORMAT` | `69` | The oldest save format this build loads. |
@@ -5716,38 +5721,38 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 859 | `BankScreen.LEAD_INFO` | `"Select a figure for its calculation or a report for details."` | The tab's (i): the Overview's lead (the spec's L2), with what the Overview shows. |
 | 862 | `BankScreen.PAGE_INFO` | `{ "Profit, balance sheet and ownership.Select Picture or Statement.", "Borrowers, credi...` | Each page's (i), in BANK_PAGE_NAMES' order: what it holds (the landing's row blurbs until 0.7.33). |
 | 876 | `BankScreen.BONDS_INFO` | `"The businesses' bonds: every issue, who holds it, and its order book.Not the city's pa...` | The bond market's (i) (UX22): what the market is, and whose paper it is. |
-| 1182 | `BankScreen.NOT_OPEN` | `"Bank opens next month", NO_BANK = "No commercial bank", FAILED = "The bank has failed"...` | The action cards' titles: the card's own, and what its one line says on the pages it is not drawn on. |
-| 1673 | `BankScreen.FOUR` | `{ 0, 1, 6, 7 }` | The four of the scorecard's eight the Overview shows as figures (UX22, mockup 7): PROFIT, RETURN ON EQUITY, LENT OUT and DEPOSITS; the other four are WHAT TO WATCH's when they are flagged. |
-| 1754 | `BankScreen.LADDER_INFO` | `"Bars show annual rates and components.Outlines mark reference rates, gaps or quotes." ...` | THE LADDER's (i): the landing's note (the spec's L10), with what the parts are. |
-| 1788 | `BankScreen.LADDER_NAME` | `140, LADDER_RATE = 48` | What a rung's name and its rate have in the panel's ladder (px): the bar is the card's inside less these and the icon, the (i) and the gaps. |
-| 1791 | `BankScreen.LADDER_TAG` | `12` | The longest tag a rung's name has beside it in the panel (chars): a longer one, as Prime's move on last month, would crush the name. |
-| 2185 | `BankScreen.NOTHING` | `.0005` | Foundation for the half-dollar fold in the walk and bank details. |
-| 2296 | `BankScreen.PROVISIONS_INFO` | `"Provisions cover one year's expected losses on performing loans and lifetime losses on...` | The provisions' note (the spec's T, Profit 790), behind the step's tooltip and the statement's line. |
-| 2336 | `BankScreen.RATIOS_INFO` | `"Net interest margin measures annualised net interest income relative to earning assets...` | The ratios' note (Profit 874), behind MARGIN's and COSTS' (i). |
-| 2672 | `BankScreen.OFF_THE_STATEMENT` | `java.util.EnumSet.of(Bank.Line.BOOK, Bank.Line.EQUITY, Bank.Line.REVENUE, Bank.Line.WRI...` | The lines the bank's books keep that the income statement has no row for: its book and its equity are what it has and not what a month brought, and would choose a unit its income is nothing in. |
-| 2859 | `BankScreen.OWNS` | `List.of(new SheetPart(Bank.Sheet.BUSINESS_LOANS, "Business loans", Palette.BUSINESS, fa...` | What it owns, in the bars' order (the spec's section 3): the businesses' loans first, its reserves last; the allowance is the net tick. |
-| 2871 | `BankScreen.OWES` | `List.of(new SheetPart(Bank.Sheet.DEPOSIT_FUNDING, "Net funding outside settled wholesal...` | ...and what it owes, then its owners' (equity last). |
-| 3004 | `BankScreen.PANEL_BAR_WORDS` | `150` | What the words at the left of each bar have in the panel (px), so the bars have the rest of the card. |
-| 3185 | `BankScreen.BESIDE_INFO` | `"Domestic deposits fund loans.Only the amount used appears under liabilities, to avoid ...` | BESIDE THE SHEET's (i) (Balance sheet 1161). |
-| 3503 | `BankScreen.BOOK_INFO` | `"Loans appear at face value and corporate bonds at cost.Interim financing takes priorit...` | Who-owes-it note (Lending 1225), behind THE BOOK's (i). |
-| 3589 | `BankScreen.LENDING_BY` | `{ "Stage", "Owes", "Rate" }` | The orders Lending's rows can be in (UX22): the worst first by stage, the most owed first, the dearest first. |
-| 3601 | `BankScreen.CREDIT_STAGE` | `"credit-stage", CREDIT_TITLE = "THE MAP, BY CREDIT STAGE"` | The key and the title of the map by credit stage (MapBuildings.inTone(), the legend's head). |
-| 3604 | `BankScreen.OVERVIEW_DOCK` | `"bank-overview", LENDING_DOCK = "bank-lending"` | The keys of the cards each page docks beside the panel (PageDock.show()): the Overview's trading desk, Lending's borrower. |
-| 3717 | `BankScreen.BORROWERS_LISTED` | `8` | The most borrowers the panel lists one by one; the rest are folded under them, in the order asked. |
-| 3720 | `BankScreen.CARD_BESIDE` | `384` | The width of the card docked for a borrower, laid beside the rows on the wide page (px). |
-| 3913 | `BankScreen.LEVERAGE_BAR` | `84` | The width of a row's leverage bar (px). |
-| 4049 | `BankScreen.CARD_BOOK_INFO` | `"Cards cover unpaid bills and require minimum payments.Bankruptcy writes off the balanc...` | The (i) of the card's book: what the card is, and what its rate is made of. |
-| 4053 | `BankScreen.MORTGAGE_BOOK_INFO` | `"Includes homes awaiting sale.The city covers insured losses.The bank bears uninsured l...` | The (i) of the mortgage book: whose it is, and who bears a loss. |
-| 4056 | `BankScreen.SOME_HOMES` | `.05` | The least count of homes a line of homes says: under it PeopleScreen.homeCount() would print 0.0, its least step a tenth. |
-| 4148 | `BankScreen.SOLD_LOANS_INFO` | `"The city fund and foreign investors buy portions of new loans.The bank collects a serv...` | The (i) of the card of the loans the bank sold: what selling is, what is passed on, and what it does to how it lends. |
-| 4223 | `BankScreen.SPARK_PAIR` | `196` | The width of the written-off card's sparkline in the panel, where two cards stand side by side (px). |
-| 4622 | `BankScreen.LEND_AGAINST_INFO` | `"All deposits support lending.Foreign deposits can leave without notice."` | What it can lend against (Funding 1681), behind the banked bar's (i). |
-| 5299 | `BankScreen.STAKE_INFO` | `"Resolution transfers all common shares to the city fund.It keeps them.New issues dilut...` | The city's stake's note (Capital 2002). |
-| 5397 | `BankScreen.MOVED_INFO` | `"Changes in equity should reconcile to the closing balance.Report any unexplained diffe...` | The equity's note (Capital 1990): Jerus's rule on a plug. |
-| 5432 | `BankScreen.COLUMNS_FIT` | `5` | The most steps of how its equity moved the panel draws as columns (the card's 494 px): more are a row each. |
-| 5459 | `BankScreen.RESCUES_INFO` | `"Resolution wipes out shareholders, city preferred shares and warrants.The treasury cov...` | The rescues' note (Capital 2027). |
-| 5725 | `BankScreen.RESCUE_INFO` | `"Resolution reopens the bank and transfers all shares to the city fund without compensa...` | The rescue's note (Rescue 2119). |
-| 5908 | `BankScreen.RATES_TALL` | `200` | How tall the rates chart is drawn in the panel (px). |
+| 1181 | `BankScreen.NOT_OPEN` | `"Bank opens next month", NO_BANK = "No commercial bank", FAILED = "The bank has failed"...` | The action cards' titles: the card's own, and what its one line says on the pages it is not drawn on. |
+| 1672 | `BankScreen.FOUR` | `{ 0, 1, 6, 7 }` | The four of the scorecard's eight the Overview shows as figures (UX22, mockup 7): PROFIT, RETURN ON EQUITY, LENT OUT and DEPOSITS; the other four are WHAT TO WATCH's when they are flagged. |
+| 1753 | `BankScreen.LADDER_INFO` | `"Bars show annual rates and components.Outlines mark reference rates, gaps or quotes." ...` | THE LADDER's (i): the landing's note (the spec's L10), with what the parts are. |
+| 1787 | `BankScreen.LADDER_NAME` | `140, LADDER_RATE = 48` | What a rung's name and its rate have in the panel's ladder (px): the bar is the card's inside less these and the icon, the (i) and the gaps. |
+| 1790 | `BankScreen.LADDER_TAG` | `12` | The longest tag a rung's name has beside it in the panel (chars): a longer one, as Prime's move on last month, would crush the name. |
+| 2184 | `BankScreen.NOTHING` | `.0005` | Foundation for the half-dollar fold in the walk and bank details. |
+| 2295 | `BankScreen.PROVISIONS_INFO` | `"Provisions cover one year's expected losses on performing loans and lifetime losses on...` | The provisions' note (the spec's T, Profit 790), behind the step's tooltip and the statement's line. |
+| 2335 | `BankScreen.RATIOS_INFO` | `"Net interest margin measures annualised net interest income relative to earning assets...` | The ratios' note (Profit 874), behind MARGIN's and COSTS' (i). |
+| 2671 | `BankScreen.OFF_THE_STATEMENT` | `java.util.EnumSet.of(Bank.Line.BOOK, Bank.Line.EQUITY, Bank.Line.REVENUE, Bank.Line.WRI...` | The lines the bank's books keep that the income statement has no row for: its book and its equity are what it has and not what a month brought, and would choose a unit its income is nothing in. |
+| 2858 | `BankScreen.OWNS` | `List.of(new SheetPart(Bank.Sheet.BUSINESS_LOANS, "Business loans", Palette.BUSINESS, fa...` | What it owns, in the bars' order (the spec's section 3): the businesses' loans first, its reserves last; the allowance is the net tick. |
+| 2870 | `BankScreen.OWES` | `List.of(new SheetPart(Bank.Sheet.DEPOSIT_FUNDING, "Net funding outside settled wholesal...` | ...and what it owes, then its owners' (equity last). |
+| 3003 | `BankScreen.PANEL_BAR_WORDS` | `150` | What the words at the left of each bar have in the panel (px), so the bars have the rest of the card. |
+| 3184 | `BankScreen.BESIDE_INFO` | `"Domestic deposits fund loans.Only the amount used appears under liabilities, to avoid ...` | BESIDE THE SHEET's (i) (Balance sheet 1161). |
+| 3502 | `BankScreen.BOOK_INFO` | `"Loans appear at face value and corporate bonds at cost.Interim financing takes priorit...` | Who-owes-it note (Lending 1225), behind THE BOOK's (i). |
+| 3588 | `BankScreen.LENDING_BY` | `{ "Stage", "Owes", "Rate" }` | The orders Lending's rows can be in (UX22): the worst first by stage, the most owed first, the dearest first. |
+| 3600 | `BankScreen.CREDIT_STAGE` | `"credit-stage", CREDIT_TITLE = "THE MAP, BY CREDIT STAGE"` | The key and the title of the map by credit stage (MapBuildings.inTone(), the legend's head). |
+| 3603 | `BankScreen.OVERVIEW_DOCK` | `"bank-overview", LENDING_DOCK = "bank-lending"` | The keys of the cards each page docks beside the panel (PageDock.show()): the Overview's trading desk, Lending's borrower. |
+| 3716 | `BankScreen.BORROWERS_LISTED` | `8` | The most borrowers the panel lists one by one; the rest are folded under them, in the order asked. |
+| 3719 | `BankScreen.CARD_BESIDE` | `384` | The width of the card docked for a borrower, laid beside the rows on the wide page (px). |
+| 3912 | `BankScreen.LEVERAGE_BAR` | `84` | The width of a row's leverage bar (px). |
+| 4048 | `BankScreen.CARD_BOOK_INFO` | `"Cards cover unpaid bills and require minimum payments.Bankruptcy writes off the balanc...` | The (i) of the card's book: what the card is, and what its rate is made of. |
+| 4052 | `BankScreen.MORTGAGE_BOOK_INFO` | `"Includes homes awaiting sale.The city covers insured losses.The bank bears uninsured l...` | The (i) of the mortgage book: whose it is, and who bears a loss. |
+| 4055 | `BankScreen.SOME_HOMES` | `.05` | The least count of homes a line of homes says: under it PeopleScreen.homeCount() would print 0.0, its least step a tenth. |
+| 4147 | `BankScreen.SOLD_LOANS_INFO` | `"The city fund and foreign investors buy portions of new loans.The bank collects a serv...` | The (i) of the card of the loans the bank sold: what selling is, what is passed on, and what it does to how it lends. |
+| 4222 | `BankScreen.SPARK_PAIR` | `196` | The width of the written-off card's sparkline in the panel, where two cards stand side by side (px). |
+| 4621 | `BankScreen.LEND_AGAINST_INFO` | `"All deposits support lending.Foreign deposits can leave without notice."` | What it can lend against (Funding 1681), behind the banked bar's (i). |
+| 5298 | `BankScreen.STAKE_INFO` | `"Resolution transfers all common shares to the city fund.It keeps them.New issues dilut...` | The city's stake's note (Capital 2002). |
+| 5396 | `BankScreen.MOVED_INFO` | `"Changes in equity should reconcile to the closing balance.Report any unexplained diffe...` | The equity's note (Capital 1990): Jerus's rule on a plug. |
+| 5431 | `BankScreen.COLUMNS_FIT` | `5` | The most steps of how its equity moved the panel draws as columns (the card's 494 px): more are a row each. |
+| 5458 | `BankScreen.RESCUES_INFO` | `"Resolution wipes out shareholders, city preferred shares and warrants.The treasury cov...` | The rescues' note (Capital 2027). |
+| 5724 | `BankScreen.RESCUE_INFO` | `"Resolution reopens the bank and transfers all shares to the city fund without compensa...` | The rescue's note (Rescue 2119). |
+| 5907 | `BankScreen.RATES_TALL` | `200` | How tall the rates chart is drawn in the panel (px). |
 
 ### BooksBench.java ([map](map/BooksBench.md))
 
@@ -7624,81 +7629,81 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 3482 | `PolicyScreen.WHO_DOCK` | `"policy-who-pays", PROMISE_DOCK = "policy-promise-"` | The dock's page keys (PageDock.show: the Kept scopes of its cards are keyed by it): Who pays', and a promise's by its name. |
 | 3485 | `PolicyScreen.DOCK_DIAL` | `PageDock.WIDTH - 72` | The dock's usable width for a dial: the dock less a card's padding and the room beside it (PANEL_DIAL's is the panel's). |
 | 3488 | `PolicyScreen.DOCK_GROUND` | `"-fx-padding: 12; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 1...` | The ground of a docked page's cards (PanelPieces.dockCard's look): a page's loose heads and lines stand inside it, not at the dock's edge over the map. |
-| 3761 | `PolicyScreen.OPENED_CARD_ROOM` | `new javafx.geometry.Insets(2, 0, 8, 34)` | The room round a card opened in place under its row (a kind of school's price): one object (KP2b), set where it is not that already (Pieces.vMargin), since setMargin asks the box for a layout whate... |
-| 3764 | `PolicyScreen.OPENED_CARD_ROOM_DOCKED` | `new javafx.geometry.Insets(2, 0, 8, 0)` | ...docked beside the panel (slice 18) it has no indent: the dock is no wider than the panel's card, and the dial is laid for the room inside the list's card. |
-| 3796 | `PolicyScreen.FARMLAND_INFO` | `"Relief reduces the share of farmland value subject to property tax." + "As land prices...` |  |
-| 3799 | `PolicyScreen.FARMLAND_CAVEAT` | `"The estimate uses today’s land price.It excludes future changes in farming."` |  |
-| 3895 | `PolicyScreen.FLOOR_INFO` | `"The monthly minimum wage applies to public and private jobs." + "Expenses are for one ...` | P22, the floor's (i). |
-| 3900 | `PolicyScreen.PINNED_WORDS` | `"At least one skill level is oversupplied AND cannot get any cheaper, so " + "those wor...` | P23, three forms (WG1): a band pinned with people spare AND paid the floor itself - the binding minimum wage. |
-| 3905 | `PolicyScreen.PINNED_ABOVE_WORDS` | `"At least one skill level is oversupplied and paid as little as the market " + "goes, s...` | ...a band pinned with people spare at the market's own bottom, above the floor: the floor is under them. |
-| 3909 | `PolicyScreen.FREE_WORDS` | `"No skill level is pinned against the floor, so the labour market is " + "clearing on p...` | ...no band pinned and nobody paid the floor. |
-| 3946 | `PolicyScreen.FLOOR_CAVEAT_SHORT` | `"No migration · Wage adjustment ≈ 1 year"` | The line under the floor's effects (WGB1: it said only the year's, and the year's alone was counted). |
-| 3949 | `PolicyScreen.FLOOR_CAVEAT` | `"Next month, each job pays at least the minimum wage in effect then." + "If you raise i...` | P24; WGB1 the next month's hold. |
-| 3955 | `PolicyScreen.FLOOR_DIAL_SHARE` | `.45` | The dial's column takes this share of the page beside the gauges' column. |
-| 3958 | `PolicyScreen.FLOOR_DIAL_LEAST` | `450` | The dial's column is not let shrink under this: its 380 px dial, or its Apply bar (240 px and 170 and the gap between), and the card's padding. |
-| 3961 | `PolicyScreen.ABOVE_GOING_NOTE` | `"What a floor above the going rate cost, measured: raising it 20% at month 240 held une...` | What the study measured of a floor over the going rate, said under the dial while the floor it shows is over it. |
-| 3966 | `PolicyScreen.GOING_INFO` | `"Base pay is the unskilled wage when labour supply matches demand." + "The minimum wage...` | The gauge against the going rate, behind its (i): what the three zones are, from FloorView's constants. |
-| 3970 | `PolicyScreen.ZONE_NEVER_WORDS` | `"Below " + pct0(FloorView.NEVER_UNDER) + " of base pay, the market minimum is higher."` | The first zone of the gauge against the going rate, named under it. |
-| 3973 | `PolicyScreen.ZONE_GLUT_WORDS` | `"At " + pct0(FloorView.NEVER_UNDER) + "–" + pct0(FloorView.ALWAYS_OVER) + " of base pay...` | ...the second. |
-| 3976 | `PolicyScreen.ZONE_ALWAYS_WORDS` | `"Above " + pct0(FloorView.ALWAYS_OVER) + " of base pay, the minimum wage can affect pay...` | ...the third. |
-| 3979 | `PolicyScreen.AVERAGE_INFO` | `"The Kaitz index compares the minimum wage with average pay." + "The shaded range runs ...` | The gauge against the average wage, behind its (i). |
-| 3983 | `PolicyScreen.JOB_PAYS_INFO` | `"Take-home pay uses the set minimum wage and the lowest wage band’s deductions." + "One...` | The card of what a full-time floor job pays for, behind its (i). |
-| 3987 | `PolicyScreen.COVER_WORDS` | `"Below 100%, take-home pay falls short of living costs."` | ...the sentence under the cover figure. |
-| 3990 | `PolicyScreen.NEAR_INFO` | `"These shares use filled jobs.Both groups compare current pay with the set minimum wage."` | The card of who is near the floor, behind its (i). |
-| 3993 | `PolicyScreen.TIE_INFO` | `"Price indexation adjusts the minimum wage with the cost of living." + "Wage indexation...` | The card that ties the floor, behind its (i). |
-| 3998 | `PolicyScreen.FLOOR_TIE` | `"floor:tie"` | The key a staged choice of the floor's tie is kept under until its Apply. |
-| 4001 | `PolicyScreen.GAUGE_PX` | `400` | The width a gauge is taken to be when its tick names are kept apart: the narrowest it is in a page of a laptop's width. |
-| 4004 | `PolicyScreen.NAME_CHAR_PX` | `5.5` | The width of a tick's name per letter at the caption size. |
-| 4007 | `PolicyScreen.NAME_GAP_PX` | `8` | The room left between two tick names under a gauge. |
-| 4010 | `PolicyScreen.WALK_SHOWN` | `.01` | A wage's walk is marked on the ladder only when its target is this share of the wage away: nearer is the width of the bar's own end. |
-| 4013 | `PolicyScreen.FORMAT` | `Formats.INSTANCE` | The formats that write a number that may not be one as a dash. |
-| 4020 | `PolicyScreen.LINE_ROOM` | `1.12` | How much room the wage line keeps past its furthest mark, as a multiple of it: the marks stay in the line whatever floor is staged, and a floor past it is held at its end. |
-| 4026 | `PolicyScreen.LINE_NAME_GAP` | `6` | How far a line's names sit from each other along the line before one goes a row down, in pixels, and how many rows of names a line holds at most (WGB1: four, from three, so the wage line's four wag... |
-| 4027 | `PolicyScreen.LINE_ROWS` | `4` |  |
-| 4046 | `PolicyScreen.Line.INSET` | `Ladder.Marks.INSET` | Half the slider's thumb, as Ladder's marks take it: the scale starts and ends this far in. |
-| 4047 | `PolicyScreen.Line.ROW` | `13, BAND = 12, KNOB = 18` |  |
-| 4277 | `PolicyScreen.LINE_NEVER` | `"Below " + pct0(FloorView.NEVER_UNDER), LINE_GLUT = "Can bind in a labour surplus", LIN...` | The three zones' names on the wage line, as the going-rate gauge named them. |
-| 4392 | `PolicyScreen.SET` | `" set", FROM_NEXT_MONTH = " from next month"` | A date on a floor figure: the setting, and the floor the month strikes from it. |
-| 4395 | `PolicyScreen.PAID_TITLE` | `FloorView.PAID_LIMIT.toUpperCase(java.util.Locale.ROOT)` | The title over the count (REV-WGB1: it said PAID THE FLOOR, and counts those paid under it): FloorView.PAID_LIMIT, as the sentence under the knob says it. |
-| 4755 | `PolicyScreen.TARGET_STEP` | `.005` | One step of the target's ladder (0.7.4): half a point. |
-| 4758 | `PolicyScreen.HOLDINGS_STEP` | `.10` | One step of the holdings' ladder (0.7.6): ten points of the term paper, the chips' own spacing. |
-| 4761 | `PolicyScreen.CEILING_STEP` | `1` | One step of the ceiling's ladder (0.7.6): a month of revenue, the unit the chips are in. |
-| 4787 | `PolicyScreen.REAL_INFO` | `"The currency follows this one: a dial under the inflation people expect is a " + "real...` | P28's second half: the real differential - against the inflation people expect since 0.7.42 (the UI spec's B9). |
-| 4793 | `PolicyScreen.REAL_DIAL_INFO` | `"The dial less the inflation people expect: what saving at the dial earns " + "in what ...` | The dial's own real rate (0.7.45): REAL_INFO's first half, for the dial alone. |
-| 4860 | `PolicyScreen.HAND_INFO` | `"Jerus's autopilot: the rule can hold the dial.Every month, before anything is " + "pri...` | P32. |
-| 4864 | `PolicyScreen.REPRICE_INFO` | `"This does not reprice a single bond the city has already sold - every " + "coupon on t...` | P34: the dial card's caveat. |
-| 4967 | `PolicyScreen.QE_LINE` | `"Buys term paper only: it reaches prices through what people own and through the " + "c...` | How QE reaches prices, in one plain line on the holdings card (0.7.45; the UI spec's D20). |
-| 5039 | `PolicyScreen.CEILING_INFO` | `String.format("When the treasury runs dry the central bank advances the gap in money it...` | P36. |
-| 5066 | `PolicyScreen.ANCHOR_INFO` | `"What people expect prices to do decides what they do next.Wages are asked " + "for hal...` | THE ANCHOR's (i): Expectations, in a player's words. |
-| 5182 | `PolicyScreen.XR_REGIME` | `"xr:regime", XR_PAYER = "xr:payer", XR_AIM = "xr:aim", XR_PEG = "xr:peg", XR_CENTRE = "...` | The staged keys of the currency page: the regime, who pays at the strong edge and what the dial aims at by ordinal; the peg; the band's centre, slope and width; the spread over the anchor's rate un... |
-| 5187 | `PolicyScreen.PEG_STEP` | `.01` | One step of the peg's chips: a hundredth of the peg, up to devalue and down to revalue. |
-| 5190 | `PolicyScreen.MINT_STEP` | `.01` | One step of the mint price, D$ an ounce: a hundredth of it, up to devalue and down to revalue. |
-| 5193 | `PolicyScreen.CENTRE_STEP` | `.01` | One step of the band's centre: a hundredth of it. |
-| 5196 | `PolicyScreen.SLOPE_STEP` | `.005, WIDTH_STEP =.005` | One step of the band's slope and of its width: half a point. |
-| 5199 | `PolicyScreen.SPREAD_STEP` | `.0025` | One step of the spread over the US's rate: a quarter of a point. |
-| 5202 | `PolicyScreen.CURRENCY_CHART_MONTHS` | `60` | The months the currency page's charts show: five years. |
-| 5205 | `PolicyScreen.COVER_CHART_TOP` | `12` | The most months of import cover the vault's chart draws: a year. |
-| 5208 | `PolicyScreen.DEAL_SHARE` | `.01` | The size of a deal the BUY OR SELL card weighs, a share of a year's output. |
-| 6427 | `PolicyScreen.BY_WHOM` | `"By whom", THE_MONEY = "The money"` | The switch's two views, and their icons. |
-| 6428 | `PolicyScreen.PROMISE_VIEWS` | `{ BY_WHOM, THE_MONEY }` |  |
-| 6429 | `PolicyScreen.PROMISE_VIEW_ICONS` | `{ Icons.POPULATION, Icons.COIN }` |  |
-| 6435 | `PolicyScreen.WHOM_OF` | `"policy.whom"` | The key in a row's properties for the promise it is, in PromisesFlow's words (the bench reads the order drawn). |
-| 6438 | `PolicyScreen.WHOM_OPEN` | `"policy.whom.open"` | ...and on the row whose page is open beside the panel (slice 18), true. |
-| 6686 | `PolicyScreen.PAYSLIP_INFO` | `"The base wage tax excludes wage band adjustments.The other deductions are the pension ...` | The payslip card's (i). |
-| 6730 | `PolicyScreen.MONEY_FLOW_INFO` | `"Each band shows how much a source on the left funds a programme on the right." + "The ...` | The flow's (i). |
-| 6789 | `PolicyScreen.COVER_INFO` | `"The rest is general revenue - the same pot the schools and the hospitals " + "come out...` | P41 and P47. |
-| 6876 | `PolicyScreen.NO_PAYROLL` | `"No payroll"` | payrollBasis() with no wage paid. |
-| 6990 | `PolicyScreen.EI_INFO` | `"EI only pays the first twelve months, so a long bust costs less in EI than " + "a shor...` | P57. |
-| 7238 | `PolicyScreen.EI_NOW_INFO` | `"This estimate uses current claimants and benefits.The summary above and the Transfers ...` | The EI dial's "now", said whole: against the books the cover and the list print. |
-| 7493 | `PolicyScreen.EVERY_SCHOOL` | `"tuitionScale"` | The staged key of "Every school at once" on the Schools page - the one tuition scale's key, which is what that scale became in 0.7.6. |
-| 7496 | `PolicyScreen.TUITION_STEP` | `.05` | One step of every price-of-a-place ladder: a twentieth of the founding table. |
-| 7536 | `PolicyScreen.SHARE_INFO` | `"The city's share of every course fee.Households pay the rest out of a " + "month's wag...` | P48. |
-| 7543 | `PolicyScreen.BURDEN_INFO` | `String.format("At %.0f%% of a month's wage nobody enrols at all: a red bar is a " + "co...` | P49. |
-| 7549 | `PolicyScreen.PRICE_INFO` | `"The founding tuition table times this, before the city's share comes off." + "The tabl...` | P50. |
-| 7557 | `PolicyScreen.SCHOOL_CAVEAT` | `"Against the courses being taken now, each kind's students at its own " + "price - and ...` | P51/P52: the schools' preview caveat. |
-| 7954 | `PolicyScreen.LOAN_INFO` | `"Charged on a graduate's balance while they repay it, and on nothing while " + "they st...` | P55. |
-| 7960 | `PolicyScreen.LOAN_CAVEAT` | `"Against the balances the graduates owe today.The instalment itself does " + "not chang...` | P56. |
-| 8005 | `PolicyScreen.SUBSIDY_INFO` | `"The city covers monthly losses, even in default, so the sector keeps its capacity." + ...` | P69. |
+| 3760 | `PolicyScreen.OPENED_CARD_ROOM` | `new javafx.geometry.Insets(2, 0, 8, 34)` | The room round a card opened in place under its row (a kind of school's price): one object (KP2b), set where it is not that already (Pieces.vMargin), since setMargin asks the box for a layout whate... |
+| 3763 | `PolicyScreen.OPENED_CARD_ROOM_DOCKED` | `new javafx.geometry.Insets(2, 0, 8, 0)` | ...docked beside the panel (slice 18) it has no indent: the dock is no wider than the panel's card, and the dial is laid for the room inside the list's card. |
+| 3795 | `PolicyScreen.FARMLAND_INFO` | `"Relief reduces the share of farmland value subject to property tax." + "As land prices...` |  |
+| 3798 | `PolicyScreen.FARMLAND_CAVEAT` | `"The estimate uses today’s land price.It excludes future changes in farming."` |  |
+| 3894 | `PolicyScreen.FLOOR_INFO` | `"The monthly minimum wage applies to public and private jobs." + "Expenses are for one ...` | P22, the floor's (i). |
+| 3899 | `PolicyScreen.PINNED_WORDS` | `"At least one skill level is oversupplied AND cannot get any cheaper, so " + "those wor...` | P23, three forms (WG1): a band pinned with people spare AND paid the floor itself - the binding minimum wage. |
+| 3904 | `PolicyScreen.PINNED_ABOVE_WORDS` | `"At least one skill level is oversupplied and paid as little as the market " + "goes, s...` | ...a band pinned with people spare at the market's own bottom, above the floor: the floor is under them. |
+| 3908 | `PolicyScreen.FREE_WORDS` | `"No skill level is pinned against the floor, so the labour market is " + "clearing on p...` | ...no band pinned and nobody paid the floor. |
+| 3945 | `PolicyScreen.FLOOR_CAVEAT_SHORT` | `"No migration · Wage adjustment ≈ 1 year"` | The line under the floor's effects (WGB1: it said only the year's, and the year's alone was counted). |
+| 3948 | `PolicyScreen.FLOOR_CAVEAT` | `"Next month, each job pays at least the minimum wage in effect then." + "If you raise i...` | P24; WGB1 the next month's hold. |
+| 3954 | `PolicyScreen.FLOOR_DIAL_SHARE` | `.45` | The dial's column takes this share of the page beside the gauges' column. |
+| 3957 | `PolicyScreen.FLOOR_DIAL_LEAST` | `450` | The dial's column is not let shrink under this: its 380 px dial, or its Apply bar (240 px and 170 and the gap between), and the card's padding. |
+| 3960 | `PolicyScreen.ABOVE_GOING_NOTE` | `"What a floor above the going rate cost, measured: raising it 20% at month 240 held une...` | What the study measured of a floor over the going rate, said under the dial while the floor it shows is over it. |
+| 3965 | `PolicyScreen.GOING_INFO` | `"Base pay is the unskilled wage when labour supply matches demand." + "The minimum wage...` | The gauge against the going rate, behind its (i): what the three zones are, from FloorView's constants. |
+| 3969 | `PolicyScreen.ZONE_NEVER_WORDS` | `"Below " + pct0(FloorView.NEVER_UNDER) + " of base pay, the market minimum is higher."` | The first zone of the gauge against the going rate, named under it. |
+| 3972 | `PolicyScreen.ZONE_GLUT_WORDS` | `"At " + pct0(FloorView.NEVER_UNDER) + "–" + pct0(FloorView.ALWAYS_OVER) + " of base pay...` | ...the second. |
+| 3975 | `PolicyScreen.ZONE_ALWAYS_WORDS` | `"Above " + pct0(FloorView.ALWAYS_OVER) + " of base pay, the minimum wage can affect pay...` | ...the third. |
+| 3978 | `PolicyScreen.AVERAGE_INFO` | `"The Kaitz index compares the minimum wage with average pay." + "The shaded range runs ...` | The gauge against the average wage, behind its (i). |
+| 3982 | `PolicyScreen.JOB_PAYS_INFO` | `"Take-home pay uses the set minimum wage and the lowest wage band’s deductions." + "One...` | The card of what a full-time floor job pays for, behind its (i). |
+| 3986 | `PolicyScreen.COVER_WORDS` | `"Below 100%, take-home pay falls short of living costs."` | ...the sentence under the cover figure. |
+| 3989 | `PolicyScreen.NEAR_INFO` | `"These shares use filled jobs.Both groups compare current pay with the set minimum wage."` | The card of who is near the floor, behind its (i). |
+| 3992 | `PolicyScreen.TIE_INFO` | `"Price indexation adjusts the minimum wage with the cost of living." + "Wage indexation...` | The card that ties the floor, behind its (i). |
+| 3997 | `PolicyScreen.FLOOR_TIE` | `"floor:tie"` | The key a staged choice of the floor's tie is kept under until its Apply. |
+| 4000 | `PolicyScreen.GAUGE_PX` | `400` | The width a gauge is taken to be when its tick names are kept apart: the narrowest it is in a page of a laptop's width. |
+| 4003 | `PolicyScreen.NAME_CHAR_PX` | `5.5` | The width of a tick's name per letter at the caption size. |
+| 4006 | `PolicyScreen.NAME_GAP_PX` | `8` | The room left between two tick names under a gauge. |
+| 4009 | `PolicyScreen.WALK_SHOWN` | `.01` | A wage's walk is marked on the ladder only when its target is this share of the wage away: nearer is the width of the bar's own end. |
+| 4012 | `PolicyScreen.FORMAT` | `Formats.INSTANCE` | The formats that write a number that may not be one as a dash. |
+| 4019 | `PolicyScreen.LINE_ROOM` | `1.12` | How much room the wage line keeps past its furthest mark, as a multiple of it: the marks stay in the line whatever floor is staged, and a floor past it is held at its end. |
+| 4025 | `PolicyScreen.LINE_NAME_GAP` | `6` | How far a line's names sit from each other along the line before one goes a row down, in pixels, and how many rows of names a line holds at most (WGB1: four, from three, so the wage line's four wag... |
+| 4026 | `PolicyScreen.LINE_ROWS` | `4` |  |
+| 4045 | `PolicyScreen.Line.INSET` | `Ladder.Marks.INSET` | Half the slider's thumb, as Ladder's marks take it: the scale starts and ends this far in. |
+| 4046 | `PolicyScreen.Line.ROW` | `13, BAND = 12, KNOB = 18` |  |
+| 4276 | `PolicyScreen.LINE_NEVER` | `"Below " + pct0(FloorView.NEVER_UNDER), LINE_GLUT = "Can bind in a labour surplus", LIN...` | The three zones' names on the wage line, as the going-rate gauge named them. |
+| 4391 | `PolicyScreen.SET` | `" set", FROM_NEXT_MONTH = " from next month"` | A date on a floor figure: the setting, and the floor the month strikes from it. |
+| 4394 | `PolicyScreen.PAID_TITLE` | `FloorView.PAID_LIMIT.toUpperCase(java.util.Locale.ROOT)` | The title over the count (REV-WGB1: it said PAID THE FLOOR, and counts those paid under it): FloorView.PAID_LIMIT, as the sentence under the knob says it. |
+| 4754 | `PolicyScreen.TARGET_STEP` | `.005` | One step of the target's ladder (0.7.4): half a point. |
+| 4757 | `PolicyScreen.HOLDINGS_STEP` | `.10` | One step of the holdings' ladder (0.7.6): ten points of the term paper, the chips' own spacing. |
+| 4760 | `PolicyScreen.CEILING_STEP` | `1` | One step of the ceiling's ladder (0.7.6): a month of revenue, the unit the chips are in. |
+| 4786 | `PolicyScreen.REAL_INFO` | `"The currency follows this one: a dial under the inflation people expect is a " + "real...` | P28's second half: the real differential - against the inflation people expect since 0.7.42 (the UI spec's B9). |
+| 4792 | `PolicyScreen.REAL_DIAL_INFO` | `"The dial less the inflation people expect: what saving at the dial earns " + "in what ...` | The dial's own real rate (0.7.45): REAL_INFO's first half, for the dial alone. |
+| 4859 | `PolicyScreen.HAND_INFO` | `"Jerus's autopilot: the rule can hold the dial.Every month, before anything is " + "pri...` | P32. |
+| 4863 | `PolicyScreen.REPRICE_INFO` | `"This does not reprice a single bond the city has already sold - every " + "coupon on t...` | P34: the dial card's caveat. |
+| 4966 | `PolicyScreen.QE_LINE` | `"Buys term paper only: it reaches prices through what people own and through the " + "c...` | How QE reaches prices, in one plain line on the holdings card (0.7.45; the UI spec's D20). |
+| 5038 | `PolicyScreen.CEILING_INFO` | `String.format("When the treasury runs dry the central bank advances the gap in money it...` | P36. |
+| 5065 | `PolicyScreen.ANCHOR_INFO` | `"What people expect prices to do decides what they do next.Wages are asked " + "for hal...` | THE ANCHOR's (i): Expectations, in a player's words. |
+| 5181 | `PolicyScreen.XR_REGIME` | `"xr:regime", XR_PAYER = "xr:payer", XR_AIM = "xr:aim", XR_PEG = "xr:peg", XR_CENTRE = "...` | The staged keys of the currency page: the regime, who pays at the strong edge and what the dial aims at by ordinal; the peg; the band's centre, slope and width; the spread over the anchor's rate un... |
+| 5186 | `PolicyScreen.PEG_STEP` | `.01` | One step of the peg's chips: a hundredth of the peg, up to devalue and down to revalue. |
+| 5189 | `PolicyScreen.MINT_STEP` | `.01` | One step of the mint price, D$ an ounce: a hundredth of it, up to devalue and down to revalue. |
+| 5192 | `PolicyScreen.CENTRE_STEP` | `.01` | One step of the band's centre: a hundredth of it. |
+| 5195 | `PolicyScreen.SLOPE_STEP` | `.005, WIDTH_STEP =.005` | One step of the band's slope and of its width: half a point. |
+| 5198 | `PolicyScreen.SPREAD_STEP` | `.0025` | One step of the spread over the US's rate: a quarter of a point. |
+| 5201 | `PolicyScreen.CURRENCY_CHART_MONTHS` | `60` | The months the currency page's charts show: five years. |
+| 5204 | `PolicyScreen.COVER_CHART_TOP` | `12` | The most months of import cover the vault's chart draws: a year. |
+| 5207 | `PolicyScreen.DEAL_SHARE` | `.01` | The size of a deal the BUY OR SELL card weighs, a share of a year's output. |
+| 6426 | `PolicyScreen.BY_WHOM` | `"By whom", THE_MONEY = "The money"` | The switch's two views, and their icons. |
+| 6427 | `PolicyScreen.PROMISE_VIEWS` | `{ BY_WHOM, THE_MONEY }` |  |
+| 6428 | `PolicyScreen.PROMISE_VIEW_ICONS` | `{ Icons.POPULATION, Icons.COIN }` |  |
+| 6434 | `PolicyScreen.WHOM_OF` | `"policy.whom"` | The key in a row's properties for the promise it is, in PromisesFlow's words (the bench reads the order drawn). |
+| 6437 | `PolicyScreen.WHOM_OPEN` | `"policy.whom.open"` | ...and on the row whose page is open beside the panel (slice 18), true. |
+| 6685 | `PolicyScreen.PAYSLIP_INFO` | `"The base wage tax excludes wage band adjustments.The other deductions are the pension ...` | The payslip card's (i). |
+| 6729 | `PolicyScreen.MONEY_FLOW_INFO` | `"Each band shows how much a source on the left funds a programme on the right." + "The ...` | The flow's (i). |
+| 6788 | `PolicyScreen.COVER_INFO` | `"The rest is general revenue - the same pot the schools and the hospitals " + "come out...` | P41 and P47. |
+| 6875 | `PolicyScreen.NO_PAYROLL` | `"No payroll"` | payrollBasis() with no wage paid. |
+| 6989 | `PolicyScreen.EI_INFO` | `"EI only pays the first twelve months, so a long bust costs less in EI than " + "a shor...` | P57. |
+| 7237 | `PolicyScreen.EI_NOW_INFO` | `"This estimate uses current claimants and benefits.The summary above and the Transfers ...` | The EI dial's "now", said whole: against the books the cover and the list print. |
+| 7492 | `PolicyScreen.EVERY_SCHOOL` | `"tuitionScale"` | The staged key of "Every school at once" on the Schools page - the one tuition scale's key, which is what that scale became in 0.7.6. |
+| 7495 | `PolicyScreen.TUITION_STEP` | `.05` | One step of every price-of-a-place ladder: a twentieth of the founding table. |
+| 7535 | `PolicyScreen.SHARE_INFO` | `"The city's share of every course fee.Households pay the rest out of a " + "month's wag...` | P48. |
+| 7542 | `PolicyScreen.BURDEN_INFO` | `String.format("At %.0f%% of a month's wage nobody enrols at all: a red bar is a " + "co...` | P49. |
+| 7548 | `PolicyScreen.PRICE_INFO` | `"The founding tuition table times this, before the city's share comes off." + "The tabl...` | P50. |
+| 7556 | `PolicyScreen.SCHOOL_CAVEAT` | `"Against the courses being taken now, each kind's students at its own " + "price - and ...` | P51/P52: the schools' preview caveat. |
+| 7953 | `PolicyScreen.LOAN_INFO` | `"Charged on a graduate's balance while they repay it, and on nothing while " + "they st...` | P55. |
+| 7959 | `PolicyScreen.LOAN_CAVEAT` | `"Against the balances the graduates owe today.The instalment itself does " + "not chang...` | P56. |
+| 8004 | `PolicyScreen.SUBSIDY_INFO` | `"The city covers monthly losses, even in default, so the sector keeps its capacity." + ...` | P69. |
 
 ### RankingsScreen.java ([map](map/RankingsScreen.md))
 
@@ -11020,13 +11025,13 @@ Generated 2026-12-17 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 734 | `MainLineCheck.YARD_SIDE` | `24` | Plots: a yard's box a side in the fixture, his Rail Terminals' (CityRuns.spotsIn() lays one at either end of its cell: at 1, or CELL - side). |
-| 1588 | `MainLineCheck.COAST_AT` | `60, COAST_BAY = 125, COAST_SUM = 214, COAST_TIP = 40` | MF2, 2026-11-08. |
-| 1645 | `MainLineCheck.HIGHWAYS_GOLDEN` | `900` | What the highways' 900 plots on the coast above laid on main at 0.9.49 (MF2, 2026-11-08), before the railway's rules changed: their count and the hash of their stretches. |
-| 1646 | `MainLineCheck.HIGHWAYS_SHAPE` | `- 1584424669` |  |
-| 1945 | `MainLineCheck.STY1_CANAL` | `24` | Section 17 (c)'s canal: salt water on the quarter line's row and the row south of it from this many plots east of the hub, so its track on the quarter line holds a mixed train's box and no longer (... |
-| 1948 | `MainLineCheck.STY1_DRY_IN` | `GatewayCheck.TN1_DRY_IN` | Section 17 (c)'s month of dry bulk in, in tonnes: unit trains of hoppers, as GatewayCheck's TN1 coast is given (TN1_DRY_IN). |
-| 2001 | `MainLineCheck.HALF_RR1` | `60, SEA_RR1 = 30` | The island noEdge() lays its railway on: dry ground HALF_RR1 plots every way from the site, salt water the city owns SEA_RR1 plots beyond it to the box's edge. |
+| 747 | `MainLineCheck.YARD_SIDE` | `24` | Plots: a yard's box a side in the fixture, his Rail Terminals' (CityRuns.spotsIn() lays one at either end of its cell: at 1, or CELL - side). |
+| 1601 | `MainLineCheck.COAST_AT` | `60, COAST_BAY = 125, COAST_SUM = 214, COAST_TIP = 40` | MF2, 2026-11-08. |
+| 1658 | `MainLineCheck.HIGHWAYS_GOLDEN` | `900` | What the highways' 900 plots on the coast above laid on main at 0.9.49 (MF2, 2026-11-08), before the railway's rules changed: their count and the hash of their stretches. |
+| 1659 | `MainLineCheck.HIGHWAYS_SHAPE` | `- 1584424669` |  |
+| 1958 | `MainLineCheck.STY1_CANAL` | `24` | Section 17 (c)'s canal: salt water on the quarter line's row and the row south of it from this many plots east of the hub, so its track on the quarter line holds a mixed train's box and no longer (... |
+| 1961 | `MainLineCheck.STY1_DRY_IN` | `GatewayCheck.TN1_DRY_IN` | Section 17 (c)'s month of dry bulk in, in tonnes: unit trains of hoppers, as GatewayCheck's TN1 coast is given (TN1_DRY_IN). |
+| 2014 | `MainLineCheck.HALF_RR1` | `60, SEA_RR1 = 30` | The island noEdge() lays its railway on: dry ground HALF_RR1 plots every way from the site, salt water the city owns SEA_RR1 plots beyond it to the box's edge. |
 
 ### ManufacturingCheck.java ([map](map/ManufacturingCheck.md))
 

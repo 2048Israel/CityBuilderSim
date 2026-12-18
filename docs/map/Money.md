@@ -1,6 +1,6 @@
 # Money.java - 364 lines · 39 methods · 2 constants · interface
 
-`ham/citybuildersim/ui/Money.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/Money.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > Every figure the interface prints as money, in one place.
 > 

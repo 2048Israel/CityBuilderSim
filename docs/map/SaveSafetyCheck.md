@@ -1,6 +1,6 @@
 # SaveSafetyCheck.java - 1,625 lines · 71 methods · 11 constants · harnesses
 
-`ham/citybuildersim/SaveSafetyCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SaveSafetyCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > A save never loses a city the player had, and never tells him it kept one it did not (DS-SAVE, the save-safety study).
 > 

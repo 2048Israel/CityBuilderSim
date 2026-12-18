@@ -1,6 +1,6 @@
 # SavedGenerations.java - 431 lines · 42 methods · 4 constants · model
 
-`ham/citybuildersim/SavedGenerations.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SavedGenerations.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > Bounded publication transactions whose exact content witnesses identify their timelines.
 > WHY: a destination path locates the transaction and never licenses a loaded session to continue an identity.
