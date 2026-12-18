@@ -1,4 +1,4 @@
-# CityRuns.java - 5,608 lines · 279 methods · 61 constants · model
+# CityRuns.java - 5,709 lines · 284 methods · 66 constants · model
 
 `ham/citybuildersim/CityRuns.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
@@ -89,14 +89,15 @@
 | 2903 | THE RAILWAY'S WAYS: THE MAIN LINE, ITS SIDINGS AND ITS BRANCHES |
 | 3557 | · boxes: a grid of them, the works merged where they touch, the works in groups |
 | 3740 | · the sidings |
-| 3904 | · the quay spur (HB2, 2026-11-09) |
-| 4028 | · a further yard, and its branch |
-| 4221 | THE MAIN LINE (0.8.1, batch FR0; spec-freight 4.2, D14) |
-| 4465 | · the trains' way (0.8.2, batch FR1; spec-freight 4.4) |
-| 4637 | THE MONTH: TO THE MODEL'S COUNTS |
-| 4865 | LONG BRIDGES (ET6, 2026-10-26; docs/studies/spec-earth2-terrain.md 6.5 and 6.6) |
-| 5139 | READING THEM: A BOX OF PLOTS |
-| 5396 | THE SIDECAR |
+| 3795 | · (RLY1) a siding's search reads first the plot that blocked each way last time |
+| 4005 | · the quay spur (HB2, 2026-11-09) |
+| 4129 | · a further yard, and its branch |
+| 4322 | THE MAIN LINE (0.8.1, batch FR0; spec-freight 4.2, D14) |
+| 4566 | · the trains' way (0.8.2, batch FR1; spec-freight 4.4) |
+| 4738 | THE MONTH: TO THE MODEL'S COUNTS |
+| 4966 | LONG BRIDGES (ET6, 2026-10-26; docs/studies/spec-earth2-terrain.md 6.5 and 6.6) |
+| 5240 | READING THEM: A BOX OF PLOTS |
+| 5497 | THE SIDECAR |
 
 ## Constants
 
@@ -156,13 +157,18 @@
 | 2978 | `CityRuns.YARD_APART` | `CityMap.DISTRICT` | A further yard goes beside a group of works that lies more than this from every yard laid: a district, 256 plots (FR7: "more than one district from every yard laid"). |
 | 2981 | `CityRuns.BRANCH_FROM` | `CityMap.DISTRICT` | A group of works farther than this from the track is reached by a branch off the main line, else the yard sits on the track nearest it: a district, 256 plots. |
 | 3560 | `CityRuns.BOX_GRID` | `64` | The boxes' grid: 64 plots a side. |
-| 3793 | `CityRuns.SIDING_TRIES` | `200` | The most works laySidings() tries in one run: 200. |
-| 3917 | `CityRuns.QUAY` | `Integer.MAX_VALUE` | The corridor of the arms laid to a harbour's quay lines: one the net never lists, so a quay spur is no siding, branch or spine to anything that reads the net (sidings(), the Rail Spurs, the loading sheds, the sidecar'... |
-| 3920 | `CityRuns.STATION_WAY` | `QUAY - 1` | Track behind the hub serving the freight station alone, with no route out to the world. |
-| 3923 | `CityRuns.QUAY_REACH` | `CityMap.DISTRICT / 2` | How far from the main line a quay spur's end may lie, in plots, counted along its way: half a district. |
-| 4909 | `CityRuns.BRIDGE_ROAD` | `CityMap.BridgeRun.ROAD, BRIDGE_HIGHWAY = CityMap.BridgeRun.HIGHWAY, BRIDGE_RA...` | A long bridge's kinds (CityMap.BridgeRun's): a street-sized deck that belongs to no net, a highway's and the railway's. |
-| 4912 | `CityRuns.BRIDGE_LEGS` | `1024, BRIDGE_LEG = 1<<20` | The most corners a bridge's path may have and the longest leg of it, in plots: 1,024 legs of 1,048,576 plots, so that its steps fit an int. |
-| 4915 | `CityRuns.BRIDGE_NET` | `new Net(RAILWAY, RAIL_AT, 0)` | A net for a bridge's stretches to be read as, so that stretchInto() marks no highway's ramp on them: the railway's, which never takes one. |
+| 3809 | `CityRuns.SIDING_SEARCHES` | `new java.util.concurrent.atomic.AtomicLong()` | (RLY1) Siding searches run (sidingTo()), every city's: a harness's count... |
+| 3811 | `CityRuns.SIDING_WAYS` | `new java.util.concurrent.atomic.AtomicLong()` | ...the ways they looked at... |
+| 3813 | `CityRuns.SIDING_HELD` | `new java.util.concurrent.atomic.AtomicLong()` | ...of those, the ways passed over unwalked, still blocked at the plot kept for them (sidingBlocks)... |
+| 3815 | `CityRuns.SIDING_PLOTS` | `new java.util.concurrent.atomic.AtomicLong()` | ...the plots they read (plotBlocked())... |
+| 3817 | `CityRuns.SIDING_ASTRAY` | `new java.util.concurrent.atomic.AtomicLong()` | ...and, with verifySidings on, the searches whose answer the bare search (nothing kept) did not give: none. |
+| 3869 | `CityRuns.SIDING_TRIES` | `200` | The most works laySidings() tries in one run: 200. |
+| 4018 | `CityRuns.QUAY` | `Integer.MAX_VALUE` | The corridor of the arms laid to a harbour's quay lines: one the net never lists, so a quay spur is no siding, branch or spine to anything that reads the net (sidings(), the Rail Spurs, the loading sheds, the sidecar'... |
+| 4021 | `CityRuns.STATION_WAY` | `QUAY - 1` | Track behind the hub serving the freight station alone, with no route out to the world. |
+| 4024 | `CityRuns.QUAY_REACH` | `CityMap.DISTRICT / 2` | How far from the main line a quay spur's end may lie, in plots, counted along its way: half a district. |
+| 5010 | `CityRuns.BRIDGE_ROAD` | `CityMap.BridgeRun.ROAD, BRIDGE_HIGHWAY = CityMap.BridgeRun.HIGHWAY, BRIDGE_RA...` | A long bridge's kinds (CityMap.BridgeRun's): a street-sized deck that belongs to no net, a highway's and the railway's. |
+| 5013 | `CityRuns.BRIDGE_LEGS` | `1024, BRIDGE_LEG = 1<<20` | The most corners a bridge's path may have and the longest leg of it, in plots: 1,024 legs of 1,048,576 plots, so that its steps fit an int. |
+| 5016 | `CityRuns.BRIDGE_NET` | `new Net(RAILWAY, RAIL_AT, 0)` | A net for a bridge's stretches to be read as, so that stretchInto() marks no highway's ramp on them: the railway's, which never takes one. |
 
 ## Fields (state)
 
@@ -265,28 +271,30 @@
 | 3669 | `final boolean[] served` |  |
 | 3670 | `private final Map<Long, List<Integer>> cells` |  |
 | 3671 | `private int next` |  |
-| 3926 | `private List<long[]> quayEnds` | The plots the railway lays a quay spur to, {line, x, y} as QuayRail.ends() gives them: handed over by the map every month and not saved. |
-| 4247 | `private long[] station` | freightStation()'s last answer, the version, the gateway and the main arm it was found at. |
-| 4248 | `private long stationAt` |  |
-| 4249 | `private int stationAtGateway` |  |
-| 4250 | `private int stationAtArm` |  |
-| 4759 | `int[] mp` | The map piece each net's hub lies on (-1 - j for a hub on none), whether the net is its map piece's owner, and its target in plots. |
-| 4760 | `boolean[] owner` |  |
-| 4761 | `long[] tgt` |  |
-| 4919 | `final int kind` |  |
-| 4920 | `final long[] corners` |  |
-| 4921 | `final Arm path` |  |
-| 4922 | `final long hash, x0, y0, x1, y1` |  |
-| 4939 | `private List<Bridge> bridges` | The bridges that stand, in the order handed (ET6); empty in every city with none, and then nothing in this section runs. |
-| 4942 | `private long bridgeStamp` | A stamp of the list they were handed as (stampOf()): 0 for none. |
-| 4945 | `private int bridgesRefused` | How many of the runs handed were no path (a leg off the eight headings, fewer than two corners, an unknown kind) and so are not laid. |
-| 4948 | `private boolean roadBridges` | Whether a road bridge stands: a tile's street pass asks it of every plot, so the answer is kept. |
+| 3806 | `private Map<Long, int[]> sidingBlocks` | (RLY1) Where each way of a siding's search was found blocked, for each works the last laySidings() tried (by its box, boxKey()): the step along the way, in sidingTo()'s order of the ways, 0 for one not looked at. |
+| 3819 | `static volatile boolean verifySidings` | A harness's switch, -Dcbs.verifySidings: each siding search is run again with nothing kept and its answer compared (SIDING_ASTRAY); false in play. |
+| 4027 | `private List<long[]> quayEnds` | The plots the railway lays a quay spur to, {line, x, y} as QuayRail.ends() gives them: handed over by the map every month and not saved. |
+| 4348 | `private long[] station` | freightStation()'s last answer, the version, the gateway and the main arm it was found at. |
+| 4349 | `private long stationAt` |  |
+| 4350 | `private int stationAtGateway` |  |
+| 4351 | `private int stationAtArm` |  |
+| 4860 | `int[] mp` | The map piece each net's hub lies on (-1 - j for a hub on none), whether the net is its map piece's owner, and its target in plots. |
+| 4861 | `boolean[] owner` |  |
+| 4862 | `long[] tgt` |  |
+| 5020 | `final int kind` |  |
+| 5021 | `final long[] corners` |  |
+| 5022 | `final Arm path` |  |
+| 5023 | `final long hash, x0, y0, x1, y1` |  |
+| 5040 | `private List<Bridge> bridges` | The bridges that stand, in the order handed (ET6); empty in every city with none, and then nothing in this section runs. |
+| 5043 | `private long bridgeStamp` | A stamp of the list they were handed as (stampOf()): 0 for none. |
+| 5046 | `private int bridgesRefused` | How many of the runs handed were no path (a leg off the eight headings, fewer than two corners, an unknown kind) and so are not laid. |
+| 5049 | `private boolean roadBridges` | Whether a road bridge stands: a tile's street pass asks it of every plot, so the answer is kept. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 152 | 5457 | **type** `public final class CityRuns` | The city's highways and railway as runs on corridors: each laid month by month from its hub's lines out, straight by preference, never moved, with the railway's yards on its track nearest the mines - what the city map... |
+| 152 | 5558 | **type** `public final class CityRuns` | The city's highways and railway as runs on corridors: each laid month by month from its hub's lines out, straight by preference, never moved, with the railway's yards on its track nearest the mines - what the city map... |
 
 ### THE DIALS (lines 154-236)
 
@@ -576,132 +584,142 @@
 | 3722 | 10 | `void serve(double x, double y)` _(in CityRuns.Groups)_ | Marks every group within YARD_APART of (x, y) served. |
 | 3734 | 4 | `double[] largest()` _(in CityRuns.Groups)_ | The largest group no yard serves, its middle {x, y}; null for none. |
 
-### the sidings (lines 3740-3903)
+### the sidings (lines 3740-3794)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3755 | 36 | `private void laySidings(long wanted, Ctx ctx, Ground g, long[] budget)` | Lays a siding for each of `wanted` Rail Spurs (FR7, D14): the largest bulk works (by its box's plots) within SIDING_REACH of the main line that has none and that the line does not already touch, a track from the neare... |
-| 3796 | 15 | `private List<long[]> linePlots()` | The plots of the main line a siding or a branch may leave from, {x, y, axis (0 east-west, 1 north-south)}: the spine's arms past their start plots - (RI1) and those of every other piece of the railway - on a stretch r... |
-| 3812 | 4 | `private boolean inAYard(long x, long y)` |  |
-| 3818 | 4 | `private static double distanceTo(long[] w, long x, long y)` | The distance from plot (x, y) to a works box {x0, y0, x1, y1}: 0 inside it, else along the axes or the corner. |
-| 3829 | 29 | `private Way sidingTo(long[] w, List<long[]> line, Ground g, Ctx ctx)` | The shortest siding from the line to works w, or null: every plot of the line, its nearest plot beside the box, and the two ways of one turn, in order of length (then straight before turned, then the line's order), th... |
-| 3860 | 8 | `private static int[][] legsOf(long px, long py, long ex, long ey, boolean northSouthFirst)` | The legs from (px, py) to (ex, ey): east-west then north-south, or (`northSouthFirst`) the other way; a leg of no length left out. |
-| 3874 | 12 | `private boolean wayClear(long px, long py, int[][] legs, Ground g, BoxGrid blocked)` | Whether a way's plots, after its start, are all free: owned dry ground, in no works' or mine's box, no yard, off every highway's plot and its verge (the plots beside it), and on no track of the net. |
-| 3888 | 8 | `public List<long[]> sidings()` | The sidings laid, each {arm index, start x, start y, end x, end y, plots}, in the order laid: the arms of the SIDING corridor with steps. |
-| 3898 | 5 | `public int sidingsLaid()` | How many sidings the runs have laid, into mined sites: the Rail Spurs they took (batch FR7 slice 5; the map deals the rest of the spurs to the plans' works, CityMap.sidingsOf()). |
+| 3755 | 39 | `private void laySidings(long wanted, Ctx ctx, Ground g, long[] budget)` | Lays a siding for each of `wanted` Rail Spurs (FR7, D14): the largest bulk works (by its box's plots) within SIDING_REACH of the main line that has none and that the line does not already touch, a track from the neare... |
 
-### the quay spur (HB2, 2026-11-09) (lines 3904-4027)
+### (RLY1) a siding's search reads first the plot that blocked each way last time (lines 3795-4004)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3929 | 5 | `public void setQuayEnds(List<long[]> ends)` | Sets the plots a quay spur may end at ({line, x, y} as QuayRail.ends(), kept as a copy; none by default): one spur a line, laid at the next layTo(). |
-| 3936 | 3 | `static boolean endsAtADoor(int c)` | Whether corridor c is a siding's or a quay spur's: a track that ends at a door, and is no line for a yard, no ground for a box and no distance to the net. |
-| 3945 | 31 | `private void layQuaySpurs(Ctx ctx, Ground g)` | Lays the quay spurs, one for each line among the ends, in the order of the ends: the shortest clear way (layWay(), checked by wayClear() as a siding's is) from a plot of the main line to one of the line's ends, as the... |
-| 3978 | 8 | `public List<long[]> quaySpurs()` | The quay spurs laid, each {arm index, start x, start y, end x, end y, plots}, in the order laid: the arms of the QUAY corridor with steps. |
-| 3988 | 5 | `public long quayPlots()` | The plots the quay spurs lay in all: the railway's plots that are no part of the model's track. |
-| 4002 | 15 | `public java.util.Set<Long> mainLineCells(int side)` | The cells of a grid of `side` plots a side, each as (cx << 32) ^ (cy & 0xffffffff), whose own plots (not their first row or column, which the districts share) hold a plot of the main line - the spine arms of the corri... |
-| 4019 | 8 | `public List<long[]> branches()` | The branches laid, each {arm index, start x, start y, end x, end y, plots}, in the order laid: the arms of the BRANCH corridor with steps. |
+| 3822 | 3 | `private static long boxKey(long[] w)` | (RLY1) A works box's key in sidingBlocks, its corners mixed: two boxes on one key share hints, which costs a walk and changes no answer. |
+| 3832 | 22 | `private Way firstClear(List<long[]> cands, List<long[]> line, Ground g, BoxGrid blocked, int[] was, int[] now, long[] tally)` | (RLY1) The first of the ways `cands` (sidingTo()'s, in its order) whose plots are all free, or null. |
+| 3856 | 11 | `private boolean stepBlocked(long px, long py, int[][] legs, int k, Ground g, BoxGrid blocked)` | (RLY1) Whether the k-th plot of a way (1 its first after the start) is blocked (plotBlocked()); false where the way is shorter. |
+| 3872 | 15 | `private List<long[]> linePlots()` | The plots of the main line a siding or a branch may leave from, {x, y, axis (0 east-west, 1 north-south)}: the spine's arms past their start plots - (RI1) and those of every other piece of the railway - on a stretch r... |
+| 3888 | 4 | `private boolean inAYard(long x, long y)` |  |
+| 3894 | 4 | `private static double distanceTo(long[] w, long x, long y)` | The distance from plot (x, y) to a works box {x0, y0, x1, y1}: 0 inside it, else along the axes or the corner. |
+| 3907 | 39 | `private Way sidingTo(long[] w, List<long[]> line, Ground g, Ctx ctx, Map<Long, int[]> kept)` | The shortest siding from the line to works w, or null: every plot of the line, its nearest plot beside the box, and the two ways of one turn, in order of length (then straight before turned, then the line's order), th... |
+| 3948 | 8 | `private static int[][] legsOf(long px, long py, long ex, long ey, boolean northSouthFirst)` | The legs from (px, py) to (ex, ey): east-west then north-south, or (`northSouthFirst`) the other way; a leg of no length left out. |
+| 3958 | 3 | `private boolean wayClear(long px, long py, int[][] legs, Ground g, BoxGrid blocked)` | Whether a way's plots, after its start, are all free (plotBlocked()). |
+| 3963 | 13 | `private int blockedAt(long px, long py, int[][] legs, Ground g, BoxGrid blocked)` | (RLY1) The step at which a way is first blocked, walked from its start (1 its first plot after the start), or 0 where every plot is free. |
+| 3982 | 5 | `private boolean plotBlocked(long x, long y, Ground g, BoxGrid blocked)` | Whether a way may not run on plot (x, y): it runs only on owned dry ground, in no works' or mine's box, no yard, off every highway's plot and its verge (the plots beside it), and on no track of the net. |
+| 3989 | 8 | `public List<long[]> sidings()` | The sidings laid, each {arm index, start x, start y, end x, end y, plots}, in the order laid: the arms of the SIDING corridor with steps. |
+| 3999 | 5 | `public int sidingsLaid()` | How many sidings the runs have laid, into mined sites: the Rail Spurs they took (batch FR7 slice 5; the map deals the rest of the spurs to the plans' works, CityMap.sidingsOf()). |
 
-### a further yard, and its branch (lines 4028-4220)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4031 | 13 | `private double distanceToNet(double x, double y)` | The distance from the point (x, y) to the railway laid (its hub and its spine's and branches' stretches), the segment each stretch is. |
-| 4055 | 26 | `private boolean placeFurther(int[] size, Ground g, Ctx ctx, long[] budget)` | A further yard (FR7): beside the largest group of works a district from every yard laid (Groups.largest()), not beside the mine nearest the hub. |
-| 4083 | 16 | `private boolean yardFree(long[] b, Ground g, Ctx ctx)` | yardFits() with the mines' boxes in the run's grid, for the many boxes a further yard weighs. |
-| 4106 | 8 | `private void reachYard(long[] yard, Ground g, Ctx ctx, long[] budget)` | The branch for a yard laid already that the track does not reach (the branches are laid afresh with the rest): the shortest straight arm off the main line to its box, paid for out of `budget`; none if the yard has tra... |
-| 4122 | 8 | `private Branch bestBranch(int w, int h, double gx, double gy, Ground g, Ctx ctx, long budget)` | The best branch to a new yard of w x h beside the point (gx, gy): from each plot of the main line whose cross line is a railway line (RAIL_AT), along that line toward the point, to a yard box in the cells beside the p... |
-| 4132 | 27 | `private Branch bestBranchAt(int w, int h, int tier, double gx, double gy, Ground g, Ctx ctx, long budget)` | ...at one tier (tierAlong()): the yard boxes of that length only; null where none is free, within `budget` and reached by a branch. |
-| 4161 | 21 | `private Branch branchTo(long[] box, Ground g, Ctx ctx)` | The shortest branch to a yard's box from the main line, or null: from a plot of the line on a railway line through the box, along it, as branchSteps() clears. |
-| 4190 | 24 | `private int branchSteps(long px, long py, int heading, long[] box, Ground g, BoxGrid blocked)` | The steps of a branch from (px, py) along `heading` to the far edge of a yard's box, or -1: the box wholly beyond the plot, its line through it, and every plot owned dry ground, in no mine's or works' box nor another ... |
-| 4216 | 4 | `private boolean trackIn(long[] box)` | Whether any plot of the box holds track of the net. |
-
-### THE MAIN LINE (0.8.1, batch FR0; spec-freight 4.2, D14) (lines 4221-4464)
+### the quay spur (HB2, 2026-11-09) (lines 4005-4128)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4233 | 12 | `public long[] freightStation()` | The freight station: the yard nearest the rail net's main arm's end (mainArm(): the arm the railway's world line leaves from, else the gate arm; its x, y), by the yard box's middle, the first in yards' order on a tie. |
-| 4253 | 23 | `private long[] findStation()` | The freight station found afresh (freightStation()'s rule). |
-| 4278 | 13 | `private long[] anchorInYard(long[] y)` | The rail net's plot inside a freight station's box nearest its middle; null when the box has none. |
-| 4297 | 29 | `static int[] locate(Net n, long x, long y)` | The arm and step of the lowest-index arm of n covering plot (x, y); null if none. |
-| 4340 | 16 | `static List<int[]> chain(Net n, int a, int k)` | The arms from step k of arm a back toward the hub, as {arm, step}: a's first, then each next the arm and step its predecessor starts on (locate() of its start plot), ending on an arm of corridor 0 or 1. |
-| 4369 | 45 | `public List<int[]> mainLine()` | The main line as ranges of steps, each {arm, from, to} inclusive (step 0 an arm's start plot). |
-| 4420 | 44 | `private static long mainInto(Arm a, int from, int to, long x0, long y0, int w, int h, byte[] marks, boolean doubleMain)` | Marks one main-line range's plots inside the box with M_MAIN, and with M_DOUBLE where doubleMain; returns a hash of the range when any of it lies in the box, else 0. |
+| 4030 | 5 | `public void setQuayEnds(List<long[]> ends)` | Sets the plots a quay spur may end at ({line, x, y} as QuayRail.ends(), kept as a copy; none by default): one spur a line, laid at the next layTo(). |
+| 4037 | 3 | `static boolean endsAtADoor(int c)` | Whether corridor c is a siding's or a quay spur's: a track that ends at a door, and is no line for a yard, no ground for a box and no distance to the net. |
+| 4046 | 31 | `private void layQuaySpurs(Ctx ctx, Ground g)` | Lays the quay spurs, one for each line among the ends, in the order of the ends: the shortest clear way (layWay(), checked by wayClear() as a siding's is) from a plot of the main line to one of the line's ends, as the... |
+| 4079 | 8 | `public List<long[]> quaySpurs()` | The quay spurs laid, each {arm index, start x, start y, end x, end y, plots}, in the order laid: the arms of the QUAY corridor with steps. |
+| 4089 | 5 | `public long quayPlots()` | The plots the quay spurs lay in all: the railway's plots that are no part of the model's track. |
+| 4103 | 15 | `public java.util.Set<Long> mainLineCells(int side)` | The cells of a grid of `side` plots a side, each as (cx << 32) ^ (cy & 0xffffffff), whose own plots (not their first row or column, which the districts share) hold a plot of the main line - the spine arms of the corri... |
+| 4120 | 8 | `public List<long[]> branches()` | The branches laid, each {arm index, start x, start y, end x, end y, plots}, in the order laid: the arms of the BRANCH corridor with steps. |
 
-### the trains' way (0.8.2, batch FR1; spec-freight 4.4) (lines 4465-4636)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4482 | 5 | `public double[][] wayTo(long[] yard)` | The railway's way from its main arm's end (mainArm(): the arm the railway's world line leaves from, else the gate arm) to a yard, as points in plots, each a plot's middle, at the ends and every turn: in along the main... |
-| 4494 | 3 | `public double[][] wayToPlot(long px, long py)` | ...to a plot of the net (FR7 slice 3): the way wayTo() finds to a yard's anchor, to any plot - the end of a siding, where a bulk unit train runs straight in from the world line without a yard. |
-| 4505 | 38 | `public double[][] wayOn(Net n, int fromArm, long px, long py)` | ...on any net, from the end of arm fromArm (FR5, slice B: the trucks' highway way is this walk on the highways net, from the arm its world line leaves from): wayToPlot() is wayOn(rail, mainArm(), px, py) exactly. |
-| 4551 | 3 | `public double[][] highwayWayTo(int fromArm, long px, long py)` | The highways' way from the end of arm fromArm (the arm their world line leaves the city's ground from) to a plot of the highways net, as wayToPlot() finds the railway's (FR5, slice B: the trucks' routes): wayOn(highwa... |
-| 4563 | 16 | `public List<double[][]> highwayPolylines()` | The highways' arms as polylines (FX5 slice D), each {xs, ys} in plots: the points of the arm at its ends and at every turn (armPoints()) at the middles of their plots (x + 0.5, y + 0.5), the corners the map rounds wit... |
-| 4586 | 9 | `public List<long[]> highwayRamps()` | The highways' ramps at their arms' ends (fill() marks one at each arm that has steps): {x, y, the arm's index} in plots, in the arms' order; none while the highways reach no street (highwaysReach()). |
-| 4604 | 5 | `public List<long[]> waitingEnds()` | (RR1) The ramps among highwayRamps() at the ends of arms that wait at the city's own water (stoppedBy SEA: the sea, or water wider than the net bridges), {x, y, the arm's index}: such an arm grows on only if the groun... |
-| 4611 | 10 | `static void armPoints(Arm a, int from, int to, List<long[]> out)` | Adds to out arm a's plots at steps from and to (from <= to) and at every turn between, in the order of its steps. |
-| 4623 | 13 | `static long[] plotAt(Arm a, int k)` | The plot at step k of arm a: its start at 0, its end at a.steps and past. |
-
-### THE MONTH: TO THE MODEL'S COUNTS (lines 4637-4864)
+### a further yard, and its branch (lines 4129-4321)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4650 | 5 | `public boolean layTo(long highwayPlots, long trackPlots, int yardCount, int yardW, int yardH, Ground g, long fx, long fy, long ...` | Lays the runs to the model's plots of highway and of track, and its yards (w x h each), over the ground: the highways grown, or taken back from their newest end, from the founding site (fx, fy); the railway laid from ... |
-| 4662 | 4 | `public boolean layTo(long highwayPlots, long trackPlots, List<int[]> yardSizes, long spurs, Ground g, long fx, long fy, long rx...` | ...with a yard of its own size each (`yardSizes`, {w, h} in the order the map lays them: Rail Terminals, then Rail Depots), `spurs` Rail Spurs, each a siding into a bulk works, and the bulk works' boxes `works`, each ... |
-| 4677 | 13 | `public boolean layTo(long highwayPlots, long trackPlots, List<int[]> yardSizes, long spurs, Ground g, long fx, long fy, long rx...` | ...with the city's ground in pieces (CL5; ONE_PIECE for none): the highways are dealt between the pieces that hold buildings, each with a net of its own from its own hub (layHighways()). |
-| 4713 | 42 | `private void layHighways(long plots, Ground g, long fx, long fy, Pieces pieces)` | The highways to the model's `plots`, dealt between the city's pieces of ground (CL5). |
-| 4757 | 6 | **type** `private static final class Deal` | A net's `plots` dealt between its pieces (deal()): each piece's map piece, whether it owns it, and its target. |
-| 4770 | 49 | `private static Deal deal(Net n, long plots, Pieces pieces)` | (CL5; RI1 lifted it out of layHighways() for layRail() to deal the railway as the highways are) Net n's `plots` dealt between its pieces: each map piece's OWNER is the oldest net whose hub lies on it, and a net that i... |
-| 4825 | 17 | `private static void openPieces(Net n, Ground g, Pieces pieces)` | Opens a net for each map piece but the home piece (piece 0) that has weight and a hub on dry ground of its own, and none yet: no net's hub lies on it already (openPiece()). |
-| 4844 | 20 | `long signature()` | A hash of everything laid. |
+| 4132 | 13 | `private double distanceToNet(double x, double y)` | The distance from the point (x, y) to the railway laid (its hub and its spine's and branches' stretches), the segment each stretch is. |
+| 4156 | 26 | `private boolean placeFurther(int[] size, Ground g, Ctx ctx, long[] budget)` | A further yard (FR7): beside the largest group of works a district from every yard laid (Groups.largest()), not beside the mine nearest the hub. |
+| 4184 | 16 | `private boolean yardFree(long[] b, Ground g, Ctx ctx)` | yardFits() with the mines' boxes in the run's grid, for the many boxes a further yard weighs. |
+| 4207 | 8 | `private void reachYard(long[] yard, Ground g, Ctx ctx, long[] budget)` | The branch for a yard laid already that the track does not reach (the branches are laid afresh with the rest): the shortest straight arm off the main line to its box, paid for out of `budget`; none if the yard has tra... |
+| 4223 | 8 | `private Branch bestBranch(int w, int h, double gx, double gy, Ground g, Ctx ctx, long budget)` | The best branch to a new yard of w x h beside the point (gx, gy): from each plot of the main line whose cross line is a railway line (RAIL_AT), along that line toward the point, to a yard box in the cells beside the p... |
+| 4233 | 27 | `private Branch bestBranchAt(int w, int h, int tier, double gx, double gy, Ground g, Ctx ctx, long budget)` | ...at one tier (tierAlong()): the yard boxes of that length only; null where none is free, within `budget` and reached by a branch. |
+| 4262 | 21 | `private Branch branchTo(long[] box, Ground g, Ctx ctx)` | The shortest branch to a yard's box from the main line, or null: from a plot of the line on a railway line through the box, along it, as branchSteps() clears. |
+| 4291 | 24 | `private int branchSteps(long px, long py, int heading, long[] box, Ground g, BoxGrid blocked)` | The steps of a branch from (px, py) along `heading` to the far edge of a yard's box, or -1: the box wholly beyond the plot, its line through it, and every plot owned dry ground, in no mine's or works' box nor another ... |
+| 4317 | 4 | `private boolean trackIn(long[] box)` | Whether any plot of the box holds track of the net. |
 
-### LONG BRIDGES (ET6, 2026-10-26; docs/studies/spec-earth2-terrain.md 6.5 and 6.6) (lines 4865-5138)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4918 | 19 | **type** `static final class Bridge` | One long bridge that stands (ET6): its kind, its corners as the map was handed them, its legs as the stretches of an Arm, a hash of it and the box of plots it lies in. |
-| 4924 | 12 | `Bridge(int kind, long[] corners, Arm path)` _(in CityRuns.Bridge)_ |  |
-| 4951 | 5 | `static long hashOf(int kind, long[] corners)` | A hash of a bridge: its kind and its corners, each plot in order. |
-| 4961 | 6 | `static long stampOf(List<CityMap.BridgeRun> list)` | A stamp of a list of bridges the map is handed: the sum of their hashes, so that the same bridges in another order are the same stamp, mixed with how many; 0 for none (null or empty), and never 0 for any. |
-| 4969 | 4 | `static int headingOf(long sx, long sy)` | The heading (0 to 7) of a step of (sx, sy), each -1, 0 or 1 and not both 0: its index in DX and DY. |
-| 4979 | 27 | `static Bridge bridgeOf(CityMap.BridgeRun r)` | The bridge a run is, or null when it is no path: a kind that is not one, fewer than two corners, a leg that stands still or is off the eight headings (a leg runs from one corner to the next along a row, a column or a ... |
-| 5014 | 23 | `public boolean setBridges(List<CityMap.BridgeRun> list)` | Hands the runs the long bridges that stand (ET6): the bridges laid before are replaced by these, each laid whole. |
-| 5039 | 5 | `private void sawBridge(Bridge b)` | Tells the witness that every district a highway's or a railway's bridge lies in is about to change (a road bridge's ground is not dated). |
-| 5046 | 1 | `public int bridgeCount()` | How many long bridges stand. |
-| 5049 | 1 | `public boolean roadBridges()` | Whether a road bridge stands. |
-| 5052 | 5 | `public int bridgeCount(int kind)` | ...of a kind (BRIDGE_ROAD, BRIDGE_HIGHWAY or BRIDGE_RAIL). |
-| 5059 | 1 | `public long bridgeStamp()` | The stamp of the bridges that stand, 0 for none: what CityMap folds into its sidecar's land stamp. |
-| 5062 | 1 | `public int bridgesRefused()` | How many runs the map handed were no path, and are not laid. |
-| 5065 | 8 | `public boolean onBridge(int kind, long x, long y)` | Whether a bridge of the kind stands on plot (x, y): one of its stretches' plots, a 45-degree step's corner or its first landing. |
-| 5075 | 4 | `public boolean bridgeNear(int kind, long x0, long y0, long w, long h)` | Whether a bridge of the kind lies in the box of plots w x h from (x0, y0) (by its own box: it may still miss the plots). |
-| 5085 | 27 | `private long bridgesInto(long x0, long y0, int w, int h, byte[] fixed, byte[] marks, boolean roadGround)` | The bridges' plots in the box, into fixed (fill()): a highway's F_HIGHWAY and a railway's F_RAIL, mixed with what the nets laid there as put() mixes any two; a road bridge's only when `roadGround` and only on a plot n... |
-| 5114 | 15 | `private long bridgesHash(long x0, long y0, int w, int h)` | A hash of the bridges' stretches in the box, of every kind and without laying them: frameHash()'s part; 0 where no bridge has a plot in the box. |
-| 5131 | 7 | `private static boolean reaches(Arm a, int s, long x0, long y0, int w, int h)` | Whether stretch s of a bridge's path may put a plot in the box: range() clips a straight stretch along its heading alone, so the row or column it runs in is tested here. |
-
-### READING THEM: A BOX OF PLOTS (lines 5139-5395)
+### THE MAIN LINE (0.8.1, batch FR0; spec-freight 4.2, D14) (lines 4322-4565)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5153 | 3 | `public long fill(long x0, long y0, int w, int h, byte[] fixed, byte[] marks, boolean yardsOver)` | What the runs lay on the w x h plots from world plot (x0, y0), row by row: into fixed, F_HIGHWAY, F_RAIL, F_RAIL_OVER (the railway over a highway) and, `yardsOver`, F_YARD over every plot of a yard (a plan's ground: n... |
-| 5163 | 3 | `public long fill(long x0, long y0, int w, int h, byte[] fixed, byte[] marks, boolean yardsOver, boolean reserves)` | ...with or without the interchanges' reserves (F_RESERVE; THE RUNS DATED, batch FX7): the reserves are derived from the runs, the ground and the works about them and found when asked, so the map's dated record of what... |
-| 5172 | 80 | `public long fill(long x0, long y0, int w, int h, byte[] fixed, byte[] marks, boolean yardsOver, boolean reserves, boolean reach)` | ...and with the highways filled in as if highwaysReach() were `reach` (batch FX7): what the runs lay today, as they were drawn the month before the highways first reached a street, or the month they ceased to. |
-| 5260 | 37 | `public long frameHash(long x0, long y0, int w, int h)` | A hash of what the runs lay on the w x h plots from (x0, y0) - each stretch's steps there, the hub, the arms' ends (their ramps), the yards - without drawing them: what a district's plan is kept against (CityMap.ownSt... |
-| 5299 | 14 | `static long[] range(Arm a, int s, long x0, long y0, int w, int h)` | The steps of stretch s of arm a whose plots (or corners) may fall in the box: {first, last}; first > last for none. |
-| 5314 | 6 | `private static void put(byte[] fixed, int w, long x, long y, byte code)` |  |
-| 5322 | 34 | `private static long stretchInto(Net n, Arm a, int s, long x0, long y0, int w, int h, byte[] fixed, byte[] marks, byte code)` | One stretch's plots inside the box, into fixed and marks; a hash of its part there. |
-| 5358 | 3 | `static int diagCode(int h)` | A 45-degree heading's two bits: south-east 0, south-west 1, north-west 2, north-east 3. |
-| 5363 | 7 | `public byte at(long x, long y)` | What the runs carry at world plot (x, y): F_YARD, F_RAIL_OVER, F_HIGHWAY, F_RAIL, or 0 - no highway while the net reaches no street (highwaysReach(), FX2). |
-| 5377 | 7 | `public List<long[]> highwayDistricts()` | The districts the highways' stretches are filed under (batch FX7, THE RUNS DATED), each {world column, world row} (plot / CityMap.DISTRICT, rounded down): every district a highway plot lies in, and - after a net was t... |
-| 5386 | 9 | `public boolean highwaysNear(long wx, long wy)` | Whether a highway stretch is filed under world district (wx, wy) or one of the eight beside it (batch UP5, THE RESERVES DATED): where an interchange's reserve can lie. |
+| 4334 | 12 | `public long[] freightStation()` | The freight station: the yard nearest the rail net's main arm's end (mainArm(): the arm the railway's world line leaves from, else the gate arm; its x, y), by the yard box's middle, the first in yards' order on a tie. |
+| 4354 | 23 | `private long[] findStation()` | The freight station found afresh (freightStation()'s rule). |
+| 4379 | 13 | `private long[] anchorInYard(long[] y)` | The rail net's plot inside a freight station's box nearest its middle; null when the box has none. |
+| 4398 | 29 | `static int[] locate(Net n, long x, long y)` | The arm and step of the lowest-index arm of n covering plot (x, y); null if none. |
+| 4441 | 16 | `static List<int[]> chain(Net n, int a, int k)` | The arms from step k of arm a back toward the hub, as {arm, step}: a's first, then each next the arm and step its predecessor starts on (locate() of its start plot), ending on an arm of corridor 0 or 1. |
+| 4470 | 45 | `public List<int[]> mainLine()` | The main line as ranges of steps, each {arm, from, to} inclusive (step 0 an arm's start plot). |
+| 4521 | 44 | `private static long mainInto(Arm a, int from, int to, long x0, long y0, int w, int h, byte[] marks, boolean doubleMain)` | Marks one main-line range's plots inside the box with M_MAIN, and with M_DOUBLE where doubleMain; returns a hash of the range when any of it lies in the box, else 0. |
 
-### THE SIDECAR (lines 5396-5608)
+### the trains' way (0.8.2, batch FR1; spec-freight 4.4) (lines 4566-4737)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5401 | 3 | `public int runs()` | The sidecar's count of runs: the arms of both nets, and one for the yards (0: none laid). |
-| 5406 | 3 | `void write(DataOutputStream out) throws IOException` | Writes the runs after their count (CityMap's FORMAT 5): each net's hub, corridors, arms stretch by stretch and interchanges; the yards (and since FORMAT 10 the footprints they were laid for); what was short. |
-| 5419 | 54 | `void write(DataOutputStream out, int format) throws IOException` | ...in the sidecar format given: from FORMAT 10 (FX5 Y1) each yard's box is followed, after all the boxes, by the footprint it was laid for, two ints (w, h) each - the size it was asked for, which a box laid long or sh... |
-| 5475 | 3 | `static CityRuns read(DataInputStream in) throws IOException` | The runs write() wrote, read back; null when they do not add up. |
-| 5480 | 100 | `static CityRuns read(DataInputStream in, int format) throws IOException` | ...from a sidecar of the format given: before FORMAT 10 a yard's footprint is its box's own width and height, as it was laid then; before FORMAT 12 the net is one piece (CL5); before FORMAT 13 each arm reads as stoppe... |
-| 5582 | 26 | `public boolean same(CityRuns o)` | Whether two cities' runs are the same: the gateway, each net's hub, plots, corridors and arms stretch for stretch, and the yards. |
+| 4583 | 5 | `public double[][] wayTo(long[] yard)` | The railway's way from its main arm's end (mainArm(): the arm the railway's world line leaves from, else the gate arm) to a yard, as points in plots, each a plot's middle, at the ends and every turn: in along the main... |
+| 4595 | 3 | `public double[][] wayToPlot(long px, long py)` | ...to a plot of the net (FR7 slice 3): the way wayTo() finds to a yard's anchor, to any plot - the end of a siding, where a bulk unit train runs straight in from the world line without a yard. |
+| 4606 | 38 | `public double[][] wayOn(Net n, int fromArm, long px, long py)` | ...on any net, from the end of arm fromArm (FR5, slice B: the trucks' highway way is this walk on the highways net, from the arm its world line leaves from): wayToPlot() is wayOn(rail, mainArm(), px, py) exactly. |
+| 4652 | 3 | `public double[][] highwayWayTo(int fromArm, long px, long py)` | The highways' way from the end of arm fromArm (the arm their world line leaves the city's ground from) to a plot of the highways net, as wayToPlot() finds the railway's (FR5, slice B: the trucks' routes): wayOn(highwa... |
+| 4664 | 16 | `public List<double[][]> highwayPolylines()` | The highways' arms as polylines (FX5 slice D), each {xs, ys} in plots: the points of the arm at its ends and at every turn (armPoints()) at the middles of their plots (x + 0.5, y + 0.5), the corners the map rounds wit... |
+| 4687 | 9 | `public List<long[]> highwayRamps()` | The highways' ramps at their arms' ends (fill() marks one at each arm that has steps): {x, y, the arm's index} in plots, in the arms' order; none while the highways reach no street (highwaysReach()). |
+| 4705 | 5 | `public List<long[]> waitingEnds()` | (RR1) The ramps among highwayRamps() at the ends of arms that wait at the city's own water (stoppedBy SEA: the sea, or water wider than the net bridges), {x, y, the arm's index}: such an arm grows on only if the groun... |
+| 4712 | 10 | `static void armPoints(Arm a, int from, int to, List<long[]> out)` | Adds to out arm a's plots at steps from and to (from <= to) and at every turn between, in the order of its steps. |
+| 4724 | 13 | `static long[] plotAt(Arm a, int k)` | The plot at step k of arm a: its start at 0, its end at a.steps and past. |
+
+### THE MONTH: TO THE MODEL'S COUNTS (lines 4738-4965)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4751 | 5 | `public boolean layTo(long highwayPlots, long trackPlots, int yardCount, int yardW, int yardH, Ground g, long fx, long fy, long ...` | Lays the runs to the model's plots of highway and of track, and its yards (w x h each), over the ground: the highways grown, or taken back from their newest end, from the founding site (fx, fy); the railway laid from ... |
+| 4763 | 4 | `public boolean layTo(long highwayPlots, long trackPlots, List<int[]> yardSizes, long spurs, Ground g, long fx, long fy, long rx...` | ...with a yard of its own size each (`yardSizes`, {w, h} in the order the map lays them: Rail Terminals, then Rail Depots), `spurs` Rail Spurs, each a siding into a bulk works, and the bulk works' boxes `works`, each ... |
+| 4778 | 13 | `public boolean layTo(long highwayPlots, long trackPlots, List<int[]> yardSizes, long spurs, Ground g, long fx, long fy, long rx...` | ...with the city's ground in pieces (CL5; ONE_PIECE for none): the highways are dealt between the pieces that hold buildings, each with a net of its own from its own hub (layHighways()). |
+| 4814 | 42 | `private void layHighways(long plots, Ground g, long fx, long fy, Pieces pieces)` | The highways to the model's `plots`, dealt between the city's pieces of ground (CL5). |
+| 4858 | 6 | **type** `private static final class Deal` | A net's `plots` dealt between its pieces (deal()): each piece's map piece, whether it owns it, and its target. |
+| 4871 | 49 | `private static Deal deal(Net n, long plots, Pieces pieces)` | (CL5; RI1 lifted it out of layHighways() for layRail() to deal the railway as the highways are) Net n's `plots` dealt between its pieces: each map piece's OWNER is the oldest net whose hub lies on it, and a net that i... |
+| 4926 | 17 | `private static void openPieces(Net n, Ground g, Pieces pieces)` | Opens a net for each map piece but the home piece (piece 0) that has weight and a hub on dry ground of its own, and none yet: no net's hub lies on it already (openPiece()). |
+| 4945 | 20 | `long signature()` | A hash of everything laid. |
+
+### LONG BRIDGES (ET6, 2026-10-26; docs/studies/spec-earth2-terrain.md 6.5 and 6.6) (lines 4966-5239)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5019 | 19 | **type** `static final class Bridge` | One long bridge that stands (ET6): its kind, its corners as the map was handed them, its legs as the stretches of an Arm, a hash of it and the box of plots it lies in. |
+| 5025 | 12 | `Bridge(int kind, long[] corners, Arm path)` _(in CityRuns.Bridge)_ |  |
+| 5052 | 5 | `static long hashOf(int kind, long[] corners)` | A hash of a bridge: its kind and its corners, each plot in order. |
+| 5062 | 6 | `static long stampOf(List<CityMap.BridgeRun> list)` | A stamp of a list of bridges the map is handed: the sum of their hashes, so that the same bridges in another order are the same stamp, mixed with how many; 0 for none (null or empty), and never 0 for any. |
+| 5070 | 4 | `static int headingOf(long sx, long sy)` | The heading (0 to 7) of a step of (sx, sy), each -1, 0 or 1 and not both 0: its index in DX and DY. |
+| 5080 | 27 | `static Bridge bridgeOf(CityMap.BridgeRun r)` | The bridge a run is, or null when it is no path: a kind that is not one, fewer than two corners, a leg that stands still or is off the eight headings (a leg runs from one corner to the next along a row, a column or a ... |
+| 5115 | 23 | `public boolean setBridges(List<CityMap.BridgeRun> list)` | Hands the runs the long bridges that stand (ET6): the bridges laid before are replaced by these, each laid whole. |
+| 5140 | 5 | `private void sawBridge(Bridge b)` | Tells the witness that every district a highway's or a railway's bridge lies in is about to change (a road bridge's ground is not dated). |
+| 5147 | 1 | `public int bridgeCount()` | How many long bridges stand. |
+| 5150 | 1 | `public boolean roadBridges()` | Whether a road bridge stands. |
+| 5153 | 5 | `public int bridgeCount(int kind)` | ...of a kind (BRIDGE_ROAD, BRIDGE_HIGHWAY or BRIDGE_RAIL). |
+| 5160 | 1 | `public long bridgeStamp()` | The stamp of the bridges that stand, 0 for none: what CityMap folds into its sidecar's land stamp. |
+| 5163 | 1 | `public int bridgesRefused()` | How many runs the map handed were no path, and are not laid. |
+| 5166 | 8 | `public boolean onBridge(int kind, long x, long y)` | Whether a bridge of the kind stands on plot (x, y): one of its stretches' plots, a 45-degree step's corner or its first landing. |
+| 5176 | 4 | `public boolean bridgeNear(int kind, long x0, long y0, long w, long h)` | Whether a bridge of the kind lies in the box of plots w x h from (x0, y0) (by its own box: it may still miss the plots). |
+| 5186 | 27 | `private long bridgesInto(long x0, long y0, int w, int h, byte[] fixed, byte[] marks, boolean roadGround)` | The bridges' plots in the box, into fixed (fill()): a highway's F_HIGHWAY and a railway's F_RAIL, mixed with what the nets laid there as put() mixes any two; a road bridge's only when `roadGround` and only on a plot n... |
+| 5215 | 15 | `private long bridgesHash(long x0, long y0, int w, int h)` | A hash of the bridges' stretches in the box, of every kind and without laying them: frameHash()'s part; 0 where no bridge has a plot in the box. |
+| 5232 | 7 | `private static boolean reaches(Arm a, int s, long x0, long y0, int w, int h)` | Whether stretch s of a bridge's path may put a plot in the box: range() clips a straight stretch along its heading alone, so the row or column it runs in is tested here. |
+
+### READING THEM: A BOX OF PLOTS (lines 5240-5496)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5254 | 3 | `public long fill(long x0, long y0, int w, int h, byte[] fixed, byte[] marks, boolean yardsOver)` | What the runs lay on the w x h plots from world plot (x0, y0), row by row: into fixed, F_HIGHWAY, F_RAIL, F_RAIL_OVER (the railway over a highway) and, `yardsOver`, F_YARD over every plot of a yard (a plan's ground: n... |
+| 5264 | 3 | `public long fill(long x0, long y0, int w, int h, byte[] fixed, byte[] marks, boolean yardsOver, boolean reserves)` | ...with or without the interchanges' reserves (F_RESERVE; THE RUNS DATED, batch FX7): the reserves are derived from the runs, the ground and the works about them and found when asked, so the map's dated record of what... |
+| 5273 | 80 | `public long fill(long x0, long y0, int w, int h, byte[] fixed, byte[] marks, boolean yardsOver, boolean reserves, boolean reach)` | ...and with the highways filled in as if highwaysReach() were `reach` (batch FX7): what the runs lay today, as they were drawn the month before the highways first reached a street, or the month they ceased to. |
+| 5361 | 37 | `public long frameHash(long x0, long y0, int w, int h)` | A hash of what the runs lay on the w x h plots from (x0, y0) - each stretch's steps there, the hub, the arms' ends (their ramps), the yards - without drawing them: what a district's plan is kept against (CityMap.ownSt... |
+| 5400 | 14 | `static long[] range(Arm a, int s, long x0, long y0, int w, int h)` | The steps of stretch s of arm a whose plots (or corners) may fall in the box: {first, last}; first > last for none. |
+| 5415 | 6 | `private static void put(byte[] fixed, int w, long x, long y, byte code)` |  |
+| 5423 | 34 | `private static long stretchInto(Net n, Arm a, int s, long x0, long y0, int w, int h, byte[] fixed, byte[] marks, byte code)` | One stretch's plots inside the box, into fixed and marks; a hash of its part there. |
+| 5459 | 3 | `static int diagCode(int h)` | A 45-degree heading's two bits: south-east 0, south-west 1, north-west 2, north-east 3. |
+| 5464 | 7 | `public byte at(long x, long y)` | What the runs carry at world plot (x, y): F_YARD, F_RAIL_OVER, F_HIGHWAY, F_RAIL, or 0 - no highway while the net reaches no street (highwaysReach(), FX2). |
+| 5478 | 7 | `public List<long[]> highwayDistricts()` | The districts the highways' stretches are filed under (batch FX7, THE RUNS DATED), each {world column, world row} (plot / CityMap.DISTRICT, rounded down): every district a highway plot lies in, and - after a net was t... |
+| 5487 | 9 | `public boolean highwaysNear(long wx, long wy)` | Whether a highway stretch is filed under world district (wx, wy) or one of the eight beside it (batch UP5, THE RESERVES DATED): where an interchange's reserve can lie. |
+
+### THE SIDECAR (lines 5497-5709)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5502 | 3 | `public int runs()` | The sidecar's count of runs: the arms of both nets, and one for the yards (0: none laid). |
+| 5507 | 3 | `void write(DataOutputStream out) throws IOException` | Writes the runs after their count (CityMap's FORMAT 5): each net's hub, corridors, arms stretch by stretch and interchanges; the yards (and since FORMAT 10 the footprints they were laid for); what was short. |
+| 5520 | 54 | `void write(DataOutputStream out, int format) throws IOException` | ...in the sidecar format given: from FORMAT 10 (FX5 Y1) each yard's box is followed, after all the boxes, by the footprint it was laid for, two ints (w, h) each - the size it was asked for, which a box laid long or sh... |
+| 5576 | 3 | `static CityRuns read(DataInputStream in) throws IOException` | The runs write() wrote, read back; null when they do not add up. |
+| 5581 | 100 | `static CityRuns read(DataInputStream in, int format) throws IOException` | ...from a sidecar of the format given: before FORMAT 10 a yard's footprint is its box's own width and height, as it was laid then; before FORMAT 12 the net is one piece (CL5); before FORMAT 13 each arm reads as stoppe... |
+| 5683 | 26 | `public boolean same(CityRuns o)` | Whether two cities' runs are the same: the gateway, each net's hub, plots, corridors and arms stretch for stretch, and the yards. |
 

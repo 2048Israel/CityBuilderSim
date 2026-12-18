@@ -2,7 +2,7 @@
 
 Generated 2026-12-17 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**327 harness files, 42,838 labelled assertions.** AllChecks runs 327 of them.
+**327 harness files, 42,850 labelled assertions.** AllChecks runs 327 of them.
 
 ## Which harnesses read which class
 
@@ -31201,7 +31201,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L316 every month books its opening filled-post wage bill, including zero-bill startup
   - L320 the first decade's luxury shops retain a profit after wages and tax
 
-## MainLineCheck.java - 189 labelled assertions
+## MainLineCheck.java - 197 labelled assertions
 
 > The main line is the railway's run from its gateway to the freight station,
 > the yard nearest the gate arm's end, and it is drawn double where the city
@@ -31217,213 +31217,222 @@ _(this harness does not label its checks through a helper - it prints its findin
 >      arm's end, not between the hub and the yard.
 > ...
 
-- **L220 1. no yard**
-  - L228 the fixture lays a railway with an east gate arm
-  - L229 ...and no yard, so freightStation() is null
-  - L250 every plot of the gate arm (the hub and the row east of it) is M_MAIN
-  - L251 ...and no other plot of the track is M_MAIN
-- **L253 2. a yard on the gate arm**
-  - L263 the gate arm is long enough for a yard part way out
-  - L282 M_MAIN runs from the yard's anchor out to the gate arm's end
-  - L283 ...and not between the hub and the yard
-- **L285 3. a yard on the opposite arm**
-  - L294 the fixture lays the opposite (west) arm
-  - L296 ...far enough to put a yard before its end
-  - L322 the whole gate arm and the hub are M_MAIN
-  - L323 ...the opposite arm from the hub to the yard is M_MAIN
-  - L324 ...the opposite arm beyond the yard is not
-  - L325 ...and no other arm is M_MAIN
-- **L327 4. a yard on a later corridor**
-  - L341 a third corridor opens and one of its arms has steps
-  - L346 ...its interchange lies on an earlier arm
-  - L356 ...the earlier arm's plot at the interchange is M_MAIN
-  - L365 ...the later arm from its start to the yard is M_MAIN
-  - L366 ...the later arm beyond the yard is not
-- **L369 5. two yards**
-  - L382 of two yards on the gate arm, the one nearer its end is the freight station
-- **L385 6. no gateway**
-  - L396 with NO_GATEWAY nothing is marked M_MAIN
-  - L397 ...and freightStation() is null
-- **L399 7. double track**
-  - L416 setDoubleMain(true) marks M_DOUBLE on exactly the M_MAIN plots
-  - L423 ...false marks no M_DOUBLE
-  - L424 ...and signature() differs between the two
-- **L426 8. the hashes**
-  - L445 a nearer yard moving the station changes fill()'s hash with marks
-  - L446 ...with marks == null it does not
-  - L447 ...and frameHash() does not
-- **L449 9. on a real map**
-  - L453 yardCity's runs have a Freight Line, so the main line is double
-  - L457 ...with no gateway its freight station is null
-  - L458 ...and no tile's marks carry M_MAIN \| M_DOUBLE
-  - L460 ...its freight station is not null
-  - L461 ...and some tile's marks carry M_MAIN \| M_DOUBLE
-- **L464 10. a gate arm that bends**
-  - L469 the fixture starts a railway whose gate arm heads east
-  - L480 ...and bends it by hand into three stretches
-  - L494 every step of the bent gate arm, past its first stretch too, is M_MAIN
-  - L495 ...and each 45-degree step's corner with it
-  - L496 ...and no other plot: as many marked as the arm's steps, its start and its corners
-- **L601 the main arm (FX2)**
-  - L608 the fixture lays a railway with an east gate arm and the arm opposite it, both with track
-  - L614 the gate arm waits at the sea the city owns: its end is fewer than LOOK plots short of it
-  - L615 ...and the arm opposite it runs to the box's west edge, within LOOK plots of it
-  - L620 with no main arm set, mainArm() is the gate arm
-  - L621 ...mainLine() is the gate arm whole, from its start to its end
-  - L622 ...and fill() marks M_MAIN on every step of the gate arm and on no plot of any other arm
-  - L630 fixture: both arms are long enough for a yard part way along them
-  - L635 with no main arm set, the freight station is the yard nearest the gate arm's end: the gate arm's
-  - L637 setMainArm(west): mainArm() is the west arm
-  - L638 ...the freight station is the yard nearest the west arm's end: the west arm's, with a yard on the gate arm too
-  - L642 ...fill() marks M_MAIN from that yard's anchor out to the west arm's end
-  - L643 ...on no plot of the gate arm past the hub
-  - L644 ...and on no plot of any other arm, or off the arms
-  - L646 ...wayTo(the station) starts at the west arm's end plot's middle
-  - L651 ...runs along the west arm to the yard and goes no nearer the hub than it
-  - L660 fixture: a shorter railway has track on its gate and west arms and an arm with no steps
-  - L663 an arm with steps set as the main arm is the main arm
-  - L665 setMainArm(-1): the main arm is the gate arm
-  - L667 setMainArm(an arm with no steps): the main arm is the gate arm
-  - L669 ...and so is an index past the net's arms
-  - L671 ...and the main line is the gate arm whole
-  - L686 a corridor opens on the west arm, and its arm has track
-  - L697 ...the yard on it is the freight station, with the west arm the main arm
-  - L699 ...fill() marks M_MAIN on the west arm whole and on the corridor's arm to the yard
-  - L700 ...and on no plot of the gate arm, nor anywhere else but the hub
-  - L702 wayTo() reaches the corridor's yard
-  - L709 ...it starts at the west arm's end plot's middle
-  - L710 ...it turns at the corridor's start and never comes in to the hub's column
-  - L711 ...it has no plot twice: no doubling back
-  - L712 ...and every quarter plot of it is a plot the railway covers
-- **L747 two yards stacked on a corridor (FX3)**
-  - L775 the fixture lays a north-south corridor whose interchange is on the spine and whose track runs clear through both boxes
-  - L796 wayTo() reaches yard
-  - L802 each yard has a route to every one of its TileRaster.YARD_TRACKS sidings
-  - L831 each yard's every route ends on a north-south siding: its last leg has the same x at both ends
-  - L832 ...and enters the fan at an apex on the corridor's column: its last point on x = ix + 0.5 is no more than YARD_LADDER
-  - L855 no train runs across a siding: no leg of any route crosses another route's siding strictly inside both
-- **L920 the railway's ways: a main line, sidings, branches and the plots left over (FR7 slice 3)**
-  - L949 the railway is the gate arm, branches and sidings: no opposite arm, no perpendicular pair, no corridor
-  - L950 the main line waits at the city's ground, fewer than LOOK plots short of the box's east edge
-  - L956 the plots drawn are the main line's, the sidings' and the branches'
-  - L957 the surplus is the model's track less those drawn, and there is one (the fixture lays more track than the ways use)
-  - L960 the legend's words carry it: \"
-  - L975 the trains' way reaches every yard and every siding
-  - L987 every drawn track plot lies on a yard's way, a siding's way, or in a yard's box
-  - L999 no arm ends in country: each branch ends in a yard's box, each siding beside a works' box
-  - L1006 each yard keeps its own size: the first asked 24 x 24, the second 8 x 7, each laid YARD_LONG along its line and its footprint's
-  - L1013 the first yard stands on the main line
-  - L1021 the further yard stands beside the largest group of works: within YARD_APART of its middle
-  - L1022 ...and not beside the mine by the hub: farther from it than BRANCH_FROM
-  - L1023 ...it is more than a district from the line, so a branch reaches it: one
-  - L1029 ...a straight arm off the main line (its first plot on the gate arm, one stretch)
-  - L1030 ...as long as it needs: it ends on the yard's far edge, no farther
-  - L1034 two spurs, two sidings
-  - L1036 the first goes to the largest bulk works within a district of the line (w3), the second to the next (w1)
-  - L1038 ...each straight from the line: its plots are the distance to the works' edge
-  - L1050 ...leaving the main line, and ending in a loading shed (M_SHED), the only sheds there are
-  - L1055 ...none to the works a district away (the largest of all), to a well, nor to a smaller one: only two spurs
-  - L1060 laid again to the same counts, nothing moves
-  - L1066 the net reads back from its sidecar as it was (the branches and sidings are arms)
-  - L1068 ...and laying it again to the same counts moves nothing
-  - L1070 the sidecar round trip:
-  - L1080 two yards bundled stay where the works are bundled: no group a district from the first, so the second stands beside it, with no branch
-  - L1091 a short track (72 plots, a spur's) beside a station: the line runs to the city's edge anyway (FX5), so the 72 plots
-  - L1098 ...and with no station the 72 plots are the whole line, short of the city's edge, and no siding is laid
-  - L1107 with no gateway the main line is the hub alone: one plot, no arm, no siding, no branch, the rest the surplus
-  - L1109 ...and the yard still stands, in the hub's cell
-  - L1119 a gate arm that waits at the sea the city owns: the arm opposite it runs to the city's edge as the main line, the perpendicular pair has no track
-  - L1121 ...and the rest of the track is the surplus
-  - L1134 a railway grown as before (
-  - L1147 fixture: a highway runs across the works' column, so the straight way south is across it
-  - L1148 ...yet the works has its siding
-  - L1151 ...which turns once (two stretches) and has no plot on a highway or beside one
-  - L1165 a siding's route is a works' route: yard -1, not the station, no yard siding
-  - L1182 a bulk unit train (hoppers) runs to a siding too, and to the yards; no tank, mixed or container train goes to a siding
-  - L1187 with only a siding's route, only hopper trains run on it: the others have no route
-  - L1234 the yard city's spur is laid as a siding into the works beside its line: one, ending beside the works' box
-  - L1275 ...and every other route belongs to a yard, as before
-- **L1296 a station alone lays its main line (FX5)**
-  - L1300 fixture: the Rail Depot's yard is smaller than the district's interior, so a spot on the line takes it
-  - L1309 a city with one Rail Depot and no track lays the main line: the gate arm has steps
-  - L1310 ...and it waits at the city's ground, fewer than LOOK plots short of the box's east edge
-  - L1312 ...the model has no track, so none is a siding's or a branch's, and there is no surplus
-  - L1315 ...the depot's yard is laid, asked for its own footprint, YARD_LONG along its line (FX5)
-  - L1317 ...and its box covers the main line: the yard's whole length along the east gate arm,
-  - L1324 control: the same ground with no station and no track lays no line
-  - L1333 a station with
-  - L1335 ...and lays no siding (the track is short of the line) and shows no surplus
-  - L1341 with the station gone and no track, its yard stands idle and the main line is held, not taken back (MF1)
-  - L1345 ...and with its idle time up, no station and no track, the line is taken back
-- **L1410 a yard is as long as a unit train along its line (FX5)**
-  - L1416 fixture: a unit train's length rounded up and two ladders (YARD_LONG) is longer than a cell's interior, so its yard must run on into the next cell
-  - L1423 fixture: both yards are laid on open ground
-  - L1432 ...it is YARD_LONG plots along its line,
-  - L1433 ...and min(w, h) of its footprint across,
-  - L1434 ...it covers a ring plot, the street between two cells
-  - L1435 ...and keeps the footprint it was asked for,
-  - L1451 a plan is given every plot of both long boxes as yard ground
-  - L1452 ...and lays no street on any of them: the ring street stops at the yard on both sides
-  - L1453 ...which the fixture causes: without the yards' ground the same plan lays a street across them
-  - L1460 water on every ring plot but the line's: both yards are still laid
-  - L1468 ...inside one cell, over no ring plot
-  - L1469 ...and it was asked for
-  - L1481 water on the rings and 28 plots into every cell: both yards are still laid
-  - L1498 laid again the next month, the long yards are the same boxes
-  - L1499 ...kept, not taken up and laid anew: the same box objects
-  - L1502 a yard laid short by the ground is kept short the next month too, the same box
-  - L1506 a yard asked for at another footprint is laid again, long where the ground allows, and keeps the new ask
-  - L1515 the long yards read back from the sidecar: the same runs
-  - L1518 ...each with the footprint it was asked for, not its box's size
-  - L1521 ...and laid again to the same asks it moves nothing: the yards are not laid anew
-  - L1528 a sidecar of FORMAT 9 reads each yard's footprint as its box's own width and height, and does not fail
-  - L1530 the sidecar round trip:
-  - L1548 the yard city's yards, laid by the map, are each asked for their type's footprint
-  - L1549 ...each stands on its line, YARD_LONG, the cell's interior or its footprint's length along it
-  - L1570 a long yard across a district's edge is one district's work, once
-  - L1571 ...clipped to the plots that district's frame holds as its own, 1 to DISTRICT - 1
-  - L1572 ...the district that holds more of its plots
-  - L1574 a yard wholly inside one district is that district's work as it was, its own box
-- **L1669 the railway's corner and its dead end (MF2)**
-  - L1680 fixture: the railway and the highways each have a hub, on rows of their own
-  - L1692 fixture: the gate arm heads east, the arm opposite it west, and both have track, with one yard
-  - L1696 fixture: the gate arm waits at the sea and the west arm runs on to the city's edge, where the world line leaves
-  - L1704 no corner of the railway turns more than 45 degrees (a stretch to the next, over every arm): the sharpest is
-  - L1712 ...nor any corner of the trains' way to a yard (wayTo()): the sharpest is
-  - L1732 the yard's way from the main arm's end walks plots the railway covers, no plot twice
-  - L1741 a highway's arm may still turn 90 degrees at the sea (its rules are as they were): the sharpest of its corners is
-  - L1742 ...and lays the plots it laid before:
-- **L1751 the station's yard laid short is laid again longer (TN1)**
-  - L1758 fixture: on open ground the station's Rail Depot is laid YARD_LONG along its line,
-  - L1779 fixture: with water 28 plots into every cell the station's yard is laid, short of YARD_LONG
-  - L1784 weighed in January (month
-  - L1788 the water gone, in a month that is no multiple of YARD_REWEIGH_MONTHS it is not weighed: the same box
-  - L1795 ...the next January it is laid again YARD_LONG along its line, on the main line, though nothing the railway is stamped by moved (red before TN1: a yard was k...
-  - L1797 ...and keeps the footprint it was asked for,
-  - L1800 ...and, YARD_LONG, it stays: laid again years later it is the same box object
-  - L1822 fixture: the main line runs east off the quarter line, a straight stretch longer than YARD_LONG
-  - L1823 fixture: the station's yard is laid at its footprint, shorter than the shortest train's tier (
-  - L1839 weighed in January, the station's yard is laid again YARD_LONG along the stretch off the quarter line, the track its whole length (red before TN1)
-  - L1841 ...on owned dry ground, off every highway: it fits
-  - L1842 ...and the trains' way reaches it (wayTo())
-  - L1859 fixture (STY1): with the canal
-  - L1866 ...its routes hold the mixed train and no unit train, and none of the month's unit trains of hoppers runs: every one unfit
-  - L1881 weighed in January, the station's yard is laid again YARD_LONG along the stretch off the quarter line, the track its whole length (red before STY1: kept at t...
-  - L1883 ...on owned dry ground, off every highway: it fits
-  - L1888 ...a route of it holds a unit train,
-  - L1907 Bergen's new ground can hold the unit-train box through the hub and beyond the old approach
-  - L1911 the existing station holds its box until the January review
-  - L1916 Bergen's January station has continuous quarter-line track through its unit-train box
-  - L1918 a hopper train has an approach from outside the station and fits its fan
-  - L1925 the sidecar carries the station's track and hopper route
-  - L1928 ...the loaded line and station are identical
-  - L1931 laying the loaded railway keeps the whole station and its hopper route
-- **L2047 (RR1) a main line that reaches no edge runs on past no train's way**
-  - L2062 fixture: on the island the gate arm waits at the sea, and so do
-  - L2066 no arm past the gate arm runs on past the trains' way: each has no steps or ends on the station's yard (red before RR1: they ran on to the sea)
-  - L2068 ...and the trains still reach the station along the line
-  - L2072 laid again a month later on ground whose version moved (the line grown again where it waited): the same
-  - L2082 control: open west to the city's edge, the arm opposite the gate arm runs on to it as FX2 has it, within LOOK plots of the box's west edge
+- **L232 1. no yard**
+  - L240 the fixture lays a railway with an east gate arm
+  - L241 ...and no yard, so freightStation() is null
+  - L262 every plot of the gate arm (the hub and the row east of it) is M_MAIN
+  - L263 ...and no other plot of the track is M_MAIN
+- **L265 2. a yard on the gate arm**
+  - L275 the gate arm is long enough for a yard part way out
+  - L294 M_MAIN runs from the yard's anchor out to the gate arm's end
+  - L295 ...and not between the hub and the yard
+- **L297 3. a yard on the opposite arm**
+  - L306 the fixture lays the opposite (west) arm
+  - L308 ...far enough to put a yard before its end
+  - L334 the whole gate arm and the hub are M_MAIN
+  - L335 ...the opposite arm from the hub to the yard is M_MAIN
+  - L336 ...the opposite arm beyond the yard is not
+  - L337 ...and no other arm is M_MAIN
+- **L339 4. a yard on a later corridor**
+  - L353 a third corridor opens and one of its arms has steps
+  - L358 ...its interchange lies on an earlier arm
+  - L368 ...the earlier arm's plot at the interchange is M_MAIN
+  - L377 ...the later arm from its start to the yard is M_MAIN
+  - L378 ...the later arm beyond the yard is not
+- **L381 5. two yards**
+  - L394 of two yards on the gate arm, the one nearer its end is the freight station
+- **L397 6. no gateway**
+  - L408 with NO_GATEWAY nothing is marked M_MAIN
+  - L409 ...and freightStation() is null
+- **L411 7. double track**
+  - L428 setDoubleMain(true) marks M_DOUBLE on exactly the M_MAIN plots
+  - L435 ...false marks no M_DOUBLE
+  - L436 ...and signature() differs between the two
+- **L438 8. the hashes**
+  - L457 a nearer yard moving the station changes fill()'s hash with marks
+  - L458 ...with marks == null it does not
+  - L459 ...and frameHash() does not
+- **L461 9. on a real map**
+  - L465 yardCity's runs have a Freight Line, so the main line is double
+  - L469 ...with no gateway its freight station is null
+  - L470 ...and no tile's marks carry M_MAIN \| M_DOUBLE
+  - L472 ...its freight station is not null
+  - L473 ...and some tile's marks carry M_MAIN \| M_DOUBLE
+- **L476 10. a gate arm that bends**
+  - L481 the fixture starts a railway whose gate arm heads east
+  - L492 ...and bends it by hand into three stretches
+  - L506 every step of the bent gate arm, past its first stretch too, is M_MAIN
+  - L507 ...and each 45-degree step's corner with it
+  - L508 ...and no other plot: as many marked as the arm's steps, its start and its corners
+- **L614 the main arm (FX2)**
+  - L621 the fixture lays a railway with an east gate arm and the arm opposite it, both with track
+  - L627 the gate arm waits at the sea the city owns: its end is fewer than LOOK plots short of it
+  - L628 ...and the arm opposite it runs to the box's west edge, within LOOK plots of it
+  - L633 with no main arm set, mainArm() is the gate arm
+  - L634 ...mainLine() is the gate arm whole, from its start to its end
+  - L635 ...and fill() marks M_MAIN on every step of the gate arm and on no plot of any other arm
+  - L643 fixture: both arms are long enough for a yard part way along them
+  - L648 with no main arm set, the freight station is the yard nearest the gate arm's end: the gate arm's
+  - L650 setMainArm(west): mainArm() is the west arm
+  - L651 ...the freight station is the yard nearest the west arm's end: the west arm's, with a yard on the gate arm too
+  - L655 ...fill() marks M_MAIN from that yard's anchor out to the west arm's end
+  - L656 ...on no plot of the gate arm past the hub
+  - L657 ...and on no plot of any other arm, or off the arms
+  - L659 ...wayTo(the station) starts at the west arm's end plot's middle
+  - L664 ...runs along the west arm to the yard and goes no nearer the hub than it
+  - L673 fixture: a shorter railway has track on its gate and west arms and an arm with no steps
+  - L676 an arm with steps set as the main arm is the main arm
+  - L678 setMainArm(-1): the main arm is the gate arm
+  - L680 setMainArm(an arm with no steps): the main arm is the gate arm
+  - L682 ...and so is an index past the net's arms
+  - L684 ...and the main line is the gate arm whole
+  - L699 a corridor opens on the west arm, and its arm has track
+  - L710 ...the yard on it is the freight station, with the west arm the main arm
+  - L712 ...fill() marks M_MAIN on the west arm whole and on the corridor's arm to the yard
+  - L713 ...and on no plot of the gate arm, nor anywhere else but the hub
+  - L715 wayTo() reaches the corridor's yard
+  - L722 ...it starts at the west arm's end plot's middle
+  - L723 ...it turns at the corridor's start and never comes in to the hub's column
+  - L724 ...it has no plot twice: no doubling back
+  - L725 ...and every quarter plot of it is a plot the railway covers
+- **L760 two yards stacked on a corridor (FX3)**
+  - L788 the fixture lays a north-south corridor whose interchange is on the spine and whose track runs clear through both boxes
+  - L809 wayTo() reaches yard
+  - L815 each yard has a route to every one of its TileRaster.YARD_TRACKS sidings
+  - L844 each yard's every route ends on a north-south siding: its last leg has the same x at both ends
+  - L845 ...and enters the fan at an apex on the corridor's column: its last point on x = ix + 0.5 is no more than YARD_LADDER
+  - L868 no train runs across a siding: no leg of any route crosses another route's siding strictly inside both
+- **L933 the railway's ways: a main line, sidings, branches and the plots left over (FR7 slice 3)**
+  - L962 the railway is the gate arm, branches and sidings: no opposite arm, no perpendicular pair, no corridor
+  - L963 the main line waits at the city's ground, fewer than LOOK plots short of the box's east edge
+  - L969 the plots drawn are the main line's, the sidings' and the branches'
+  - L970 the surplus is the model's track less those drawn, and there is one (the fixture lays more track than the ways use)
+  - L973 the legend's words carry it: \"
+  - L988 the trains' way reaches every yard and every siding
+  - L1000 every drawn track plot lies on a yard's way, a siding's way, or in a yard's box
+  - L1012 no arm ends in country: each branch ends in a yard's box, each siding beside a works' box
+  - L1019 each yard keeps its own size: the first asked 24 x 24, the second 8 x 7, each laid YARD_LONG along its line and its footprint's
+  - L1026 the first yard stands on the main line
+  - L1034 the further yard stands beside the largest group of works: within YARD_APART of its middle
+  - L1035 ...and not beside the mine by the hub: farther from it than BRANCH_FROM
+  - L1036 ...it is more than a district from the line, so a branch reaches it: one
+  - L1042 ...a straight arm off the main line (its first plot on the gate arm, one stretch)
+  - L1043 ...as long as it needs: it ends on the yard's far edge, no farther
+  - L1047 two spurs, two sidings
+  - L1049 the first goes to the largest bulk works within a district of the line (w3), the second to the next (w1)
+  - L1051 ...each straight from the line: its plots are the distance to the works' edge
+  - L1063 ...leaving the main line, and ending in a loading shed (M_SHED), the only sheds there are
+  - L1068 ...none to the works a district away (the largest of all), to a well, nor to a smaller one: only two spurs
+  - L1073 laid again to the same counts, nothing moves
+  - L1079 the net reads back from its sidecar as it was (the branches and sidings are arms)
+  - L1081 ...and laying it again to the same counts moves nothing
+  - L1083 the sidecar round trip:
+  - L1093 two yards bundled stay where the works are bundled: no group a district from the first, so the second stands beside it, with no branch
+  - L1104 a short track (72 plots, a spur's) beside a station: the line runs to the city's edge anyway (FX5), so the 72 plots
+  - L1111 ...and with no station the 72 plots are the whole line, short of the city's edge, and no siding is laid
+  - L1120 with no gateway the main line is the hub alone: one plot, no arm, no siding, no branch, the rest the surplus
+  - L1122 ...and the yard still stands, in the hub's cell
+  - L1132 a gate arm that waits at the sea the city owns: the arm opposite it runs to the city's edge as the main line, the perpendicular pair has no track
+  - L1134 ...and the rest of the track is the surplus
+  - L1147 a railway grown as before (
+  - L1160 fixture: a highway runs across the works' column, so the straight way south is across it
+  - L1161 ...yet the works has its siding
+  - L1164 ...which turns once (two stretches) and has no plot on a highway or beside one
+  - L1178 a siding's route is a works' route: yard -1, not the station, no yard siding
+  - L1195 a bulk unit train (hoppers) runs to a siding too, and to the yards; no tank, mixed or container train goes to a siding
+  - L1200 with only a siding's route, only hopper trains run on it: the others have no route
+  - L1247 the yard city's spur is laid as a siding into the works beside its line: one, ending beside the works' box
+  - L1288 ...and every other route belongs to a yard, as before
+- **L1309 a station alone lays its main line (FX5)**
+  - L1313 fixture: the Rail Depot's yard is smaller than the district's interior, so a spot on the line takes it
+  - L1322 a city with one Rail Depot and no track lays the main line: the gate arm has steps
+  - L1323 ...and it waits at the city's ground, fewer than LOOK plots short of the box's east edge
+  - L1325 ...the model has no track, so none is a siding's or a branch's, and there is no surplus
+  - L1328 ...the depot's yard is laid, asked for its own footprint, YARD_LONG along its line (FX5)
+  - L1330 ...and its box covers the main line: the yard's whole length along the east gate arm,
+  - L1337 control: the same ground with no station and no track lays no line
+  - L1346 a station with
+  - L1348 ...and lays no siding (the track is short of the line) and shows no surplus
+  - L1354 with the station gone and no track, its yard stands idle and the main line is held, not taken back (MF1)
+  - L1358 ...and with its idle time up, no station and no track, the line is taken back
+- **L1423 a yard is as long as a unit train along its line (FX5)**
+  - L1429 fixture: a unit train's length rounded up and two ladders (YARD_LONG) is longer than a cell's interior, so its yard must run on into the next cell
+  - L1436 fixture: both yards are laid on open ground
+  - L1445 ...it is YARD_LONG plots along its line,
+  - L1446 ...and min(w, h) of its footprint across,
+  - L1447 ...it covers a ring plot, the street between two cells
+  - L1448 ...and keeps the footprint it was asked for,
+  - L1464 a plan is given every plot of both long boxes as yard ground
+  - L1465 ...and lays no street on any of them: the ring street stops at the yard on both sides
+  - L1466 ...which the fixture causes: without the yards' ground the same plan lays a street across them
+  - L1473 water on every ring plot but the line's: both yards are still laid
+  - L1481 ...inside one cell, over no ring plot
+  - L1482 ...and it was asked for
+  - L1494 water on the rings and 28 plots into every cell: both yards are still laid
+  - L1511 laid again the next month, the long yards are the same boxes
+  - L1512 ...kept, not taken up and laid anew: the same box objects
+  - L1515 a yard laid short by the ground is kept short the next month too, the same box
+  - L1519 a yard asked for at another footprint is laid again, long where the ground allows, and keeps the new ask
+  - L1528 the long yards read back from the sidecar: the same runs
+  - L1531 ...each with the footprint it was asked for, not its box's size
+  - L1534 ...and laid again to the same asks it moves nothing: the yards are not laid anew
+  - L1541 a sidecar of FORMAT 9 reads each yard's footprint as its box's own width and height, and does not fail
+  - L1543 the sidecar round trip:
+  - L1561 the yard city's yards, laid by the map, are each asked for their type's footprint
+  - L1562 ...each stands on its line, YARD_LONG, the cell's interior or its footprint's length along it
+  - L1583 a long yard across a district's edge is one district's work, once
+  - L1584 ...clipped to the plots that district's frame holds as its own, 1 to DISTRICT - 1
+  - L1585 ...the district that holds more of its plots
+  - L1587 a yard wholly inside one district is that district's work as it was, its own box
+- **L1682 the railway's corner and its dead end (MF2)**
+  - L1693 fixture: the railway and the highways each have a hub, on rows of their own
+  - L1705 fixture: the gate arm heads east, the arm opposite it west, and both have track, with one yard
+  - L1709 fixture: the gate arm waits at the sea and the west arm runs on to the city's edge, where the world line leaves
+  - L1717 no corner of the railway turns more than 45 degrees (a stretch to the next, over every arm): the sharpest is
+  - L1725 ...nor any corner of the trains' way to a yard (wayTo()): the sharpest is
+  - L1745 the yard's way from the main arm's end walks plots the railway covers, no plot twice
+  - L1754 a highway's arm may still turn 90 degrees at the sea (its rules are as they were): the sharpest of its corners is
+  - L1755 ...and lays the plots it laid before:
+- **L1764 the station's yard laid short is laid again longer (TN1)**
+  - L1771 fixture: on open ground the station's Rail Depot is laid YARD_LONG along its line,
+  - L1792 fixture: with water 28 plots into every cell the station's yard is laid, short of YARD_LONG
+  - L1797 weighed in January (month
+  - L1801 the water gone, in a month that is no multiple of YARD_REWEIGH_MONTHS it is not weighed: the same box
+  - L1808 ...the next January it is laid again YARD_LONG along its line, on the main line, though nothing the railway is stamped by moved (red before TN1: a yard was k...
+  - L1810 ...and keeps the footprint it was asked for,
+  - L1813 ...and, YARD_LONG, it stays: laid again years later it is the same box object
+  - L1835 fixture: the main line runs east off the quarter line, a straight stretch longer than YARD_LONG
+  - L1836 fixture: the station's yard is laid at its footprint, shorter than the shortest train's tier (
+  - L1852 weighed in January, the station's yard is laid again YARD_LONG along the stretch off the quarter line, the track its whole length (red before TN1)
+  - L1854 ...on owned dry ground, off every highway: it fits
+  - L1855 ...and the trains' way reaches it (wayTo())
+  - L1872 fixture (STY1): with the canal
+  - L1879 ...its routes hold the mixed train and no unit train, and none of the month's unit trains of hoppers runs: every one unfit
+  - L1894 weighed in January, the station's yard is laid again YARD_LONG along the stretch off the quarter line, the track its whole length (red before STY1: kept at t...
+  - L1896 ...on owned dry ground, off every highway: it fits
+  - L1901 ...a route of it holds a unit train,
+  - L1920 Bergen's new ground can hold the unit-train box through the hub and beyond the old approach
+  - L1924 the existing station holds its box until the January review
+  - L1929 Bergen's January station has continuous quarter-line track through its unit-train box
+  - L1931 a hopper train has an approach from outside the station and fits its fan
+  - L1938 the sidecar carries the station's track and hopper route
+  - L1941 ...the loaded line and station are identical
+  - L1944 laying the loaded railway keeps the whole station and its hopper route
+- **L2060 (RR1) a main line that reaches no edge runs on past no train's way**
+  - L2075 fixture: on the island the gate arm waits at the sea, and so do
+  - L2079 no arm past the gate arm runs on past the trains' way: each has no steps or ends on the station's yard (red before RR1: they ran on to the sea)
+  - L2081 ...and the trains still reach the station along the line
+  - L2085 laid again a month later on ground whose version moved (the line grown again where it waited): the same
+  - L2095 control: open west to the city's edge, the arm opposite the gate arm runs on to it as FX2 has it, within LOOK plots of the box's west edge
+- **L2130 a works the line cannot reach: searched again, each way is read first where it was blocked, and a way opened is found as before (RLY1)**
+  - L2150 fixture: the main line runs east-west below the wall and past the works, which stands above it within SIDING_REACH of the line
+  - L2153 fixture: the works is searched and every way to it is blocked by the wall: no siding, and the ways walked read more plots than one a way
+  - L2161 searched again, the same ways, every one passed over at the plot that blocked it last time: one plot read a way, where the first search walked
+  - L2176 fixture: the second plot stands on the straight way through the gap, between the wall and the works
+  - L2178 the wall open at one plot with a second beyond it: no siding; the ways through the gap, their kept plot open, were walked on and each rejected
+  - L2193 the wall open at one plot: the siding is laid through it, straight from the line to the works' edge, the shortest way
+  - L2195 ...the ways ahead of it in the search's order were passed over at the wall, and its own kept plot (the second, open now) was read and the way walked: a kept ...
+  - L2198 ...and each of the four searches, run again with nothing kept (verifySidings), gave the same answer: none astray
 
 ## ManufacturingCheck.java - 91 labelled assertions
 
@@ -51680,7 +51689,7 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L1000 7. a nation for every land cell inside every border tile**
 - **L1055 8. the moneys and paths are whole**
 
-## WorldMarketCheck.java - 212 labelled assertions
+## WorldMarketCheck.java - 216 labelled assertions
 
 > The world market (batch WN3; the project's spec-nations.md 4): the nations'
 > January solve held to the equations it solves, the calibration held to the
@@ -51753,164 +51762,168 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1109 same invoked ordinary policy rejects removed Canadian concentration
   - L1112 same invoked ordinary policy rejects a locally small Canadian sale
   - L1114 native movement remains required for the named exception
-  - L1133 native copper pair is Random 11 Halifax 2006 without a berth
-  - L1145 copper switch pair preserves full mass, exact current caps and native bid KKT @
-  - L1147 copper switch pair passes independent raw physical balance @
-  - L1149 copper switch pair retains the original delivered-average accuracy bar @
-  - L1151 copper switch pair has no upward floor jump @
-  - L1152 copper reference independently selects the same native quantities @
-  - L1162 cap fixture is Random 11 Halifax without a berth
-  - L1175 actual thermal request exactly caps Canada and has a lower finite feasible buyer @
-  - L1177 production NEXT and monthly floor exclude the actually capped best bidder @
-  - L1180 actual NEXT eligibility uses the exact public monthly comparison @
-  - L1188 independent reference exposes its eligible marginal separately @
-  - L1196 native oracle fixture delivers to multiple destinations @
-  - L1197 Resolved.realised retains independently weighted delivered netback @
-  - L1198 original January delivered gross-price denominator is retained @
-  - L1255 physical-carve derivative coverage includes both goods and all three exposure/floor cases
-  - L1256 physical-carve log-price derivatives match independent residual differences, including the active floor
-  - L1257 omitting the physical removal derivative fails the independent interior/depletion differences
-  - L1311 a city selling
-  - L1313 a city selling
-  - L1339 native bill arithmetic certificate accepts an exact tie and one rounding ULP
-  - L1341 native bill arithmetic certificate rejects a gap beyond nextUp of its bound
-  - L1344 native bill arithmetic certificate rejects a genuinely inferior bid and nonfinite bills
-  - L1363 native routing fixture delivers the original full .001Q request
-  - L1364 actual native pig-iron routing never serves an inferior bid when a better eligible buyer has room (worst gap
-  - L1405 Random 9 annual 2200 thermal reference satisfies independent source maker/country/current-demand laws
-  - L1408 reference native prices are defensive snapshots
-  - L1410 Random 9 annual 2200 thermal reference rejects only a specifically unavailable physical state
-  - L1421 full-request mass measurement retains the small positive country quantities
-  - L1430 precise fill retains complete mass/caps at the no-interior and adjacent linear events @
-  - L1441 captured France affine orders match an independent 100-digit absolute-price solve
-  - L1443 captured France precise fill keeps the complete request and exact physical caps
-  - L1449 captured France actual and potential orders replay the native spending floor
-  - L1452 discarding the affine low word fails the original native spending replay law
-  - L1459 true-flat fill conserves the event and both adjacent representable requests
-  - L1460 true-flat ties split proportionally and exact caps bind at their event
-  - L1461 flat exact-cap level selects the next unserved sink, retaining the left limit below the cap
-  - L1464 actual public Curve uses the native canonical monthly cap conversion
-  - L1465 public Curve nextDown/exact/nextUp cap requests conserve and select the next unserved buyer
-  - L1468 linear capacity gap selects the right-hand next buyer at the exact cap
-  - L1471 linear cap is exact at the event and remains capped on its right
-  - L1472 static exhaustion retains the final event and has no level past real capacity
-  - L1578 zero sale preserves original January maker anchors and the live/Curve body
-  - L1579 every native-prefix quote satisfies the independent raw-file physical <=1e-7 guard (max
-  - L1580 fresh native marginal quotes agree under the three-share accuracy bar
-  - L1581 every independent reference retains the raw-file physical laws
-  - L1582 independent reference full mass and exact available capacities hold without cap tolerances
-  - L1583 independent reference NEXT uses its own quantities, exact caps and all-maker minima
-  - L1584 original .001Q weighted-average realised references retain the all-goods accuracy bar
-  - L1585 all-maker minima and all exactly-uncapped buyers determine native NEXT, including unserved users
-  - L1586 the one-percent reach is continuous and its tail keeps the original binding world increment
-  - L1587 the original full tail requests and the physical cap domain are retained
-  - L1588 public January level less market adjustment reconstructs the actual unclipped band
-  - L1589 original imports add only m/W to the export floor
-  - L1591 original accuracy and ordinary bars reject all three actual production-core mutations
-  - L1592 exact reference capacity certificates reject the former cold fixed-quantity oracle (
-  - L1628 every exportable good has a finite January price limit and conserves a 1e-24-world sale
-  - L1631 comparison snapshot restores the same original January inputs
-  - L1647 coupled response quotes and allocations are independent of cache query order
-  - L1648 published coupled response snapshots survive a later site and year
-  - L1679 fixture 2000 LIMESTONE has finite floors at the traced pair and adjacent .0001Q boundary
-  - L1680 fixture 2000 LIMESTONE floor stays below its ceiling at every transition request
-  - L1681 fixture 2000 LIMESTONE floor never rises through .0001Q or on the traced .0001Q to .001Q pair
-  - L1682 fixture 2000 LIMESTONE original .0001Q to .001Q pair retains the non-increasing floor law
-  - L1684 fixture 2000 LIMESTONE nextDown/exact/nextUp .0001Q quotes are continuous within the original arithmetic room
-  - L1737 an actual chart miss reaches the latch before its native forecast
-  - L1738 the month's cached volume completes while that chart miss remains gated
-  - L1739 an unrelated volume's actual miss completes while the chart miss remains gated
-  - L1740 a competing same-volume miss completes before the first miss is released
-  - L1744 all owned memo workers terminate without a forecast failure
-  - L1746 the cache hit retains the exact quote and physical destinations
-  - L1747 racing same-volume native forecasts return identical quotes and allocations
-  - L1749 memo comparison restores the same solved inputs
-  - L1753 memo query order preserves
-  - L1756 actual response memo retains exactly its bounded capacity
-  - L1757 eviction preserves the exact native quote and physical allocation
-  - L1816 Random on seeds 1 and 2: some good's band in 2010 differs
-  - L1839 two markets on one seed, each solving 2000-2030 afresh, have bit-identical bands every year (the solve repeats itself)
-  - L1840 a third, answered from the solved years the first two left, has them too
-  - L1847 Historical on seeds 1 and 2, each solving 2025 afresh: the same bands to the bit
-  - L1862 a market that has solved nothing saves nothing
-  - L1868 a wrong length of prices or scales, or a price that is no number, is refused and nothing changes
-  - L1869 the right prices and scales are taken
-  - L1885 the restored market's bands and prices are the saved market's to the bit: every good, every volume, every nation
-  - L1886 and its allocations, who took the exports and who sold the imports
-  - L1891 the next January from the restored market is the saved market's, to the bit (it was restored to the state it would have started from)
-  - L1911 the same seed gives the same nation, and it is never landlocked, over
-  - L1926 each coastal nation is drawn as often as its share of the coastal nations' base-year output says (within
-  - L1931 setStandIn puts the city in the nation the seed draws (
-  - L2052 the sale fill equals a bisection on the capped total of the same sinks, and the sinks take what the city sells, or what they can
-  - L2053 the purchase fill equals a bisection on the capped total of the same makers, and is +infinity past what the world makes
-  - L2054 no sink takes more than its best buyer uses, no maker sells more than it makes, in the fills and in the allocations
-  - L2055 the exports' allocation adds up to the exports, and is nothing where the city sells nothing
-  - L2056 the imports' allocation adds up to the imports, and is nothing where the city buys nothing
-  - L2057 what the cheapest landed seller asks a nation's buyers is never more than its own mills ask
-  - L2083 a city in mid-Atlantic (0, -30) is hosted by the nation whose node is nearest,
-  - L2084 a berth never makes a nation's buyer price dearer than the same city's without one
-  - L2085 setBerth gives the legs setSite with the berth gives, to the bit
-  - L2086 a market that is not told where the city stands stands at the reference site
-  - L2144 the no-trade floor and ceiling match the exhaustive maker-to-buyer scan, bit for bit
-  - L2145 every nation's buyer price matches the exhaustive scan at the nations' prices, bit for bit
-  - L2146 the cheapest maker at the city can miss a buyer another maker rules out (
-  - L2147 a later buyer can raise a floor already set by an earlier buyer (
-  - L2148 the exhaustive buyer prices cover a good whose city price moved under the hold
-  - L2211 the Base on the
-  - L2235 the founding solve (
-  - L2237 a January (every good, from last year's answer) takes under SOLVE_WARM_MS, the median of
-  - L2254 a month's bands for every good take under BAND_MONTH_US, the median of
-  - L2451 buildings.json is read
-  - L2460 the works
-  - L2588 halving inputs with conversion and freight fixed lowers each uncharged recipe's maker price by no more than half, every January and both sites
-  - L2589 uncharged recipes' input response is exercised:
-  - L2590 every uncharged recipe responds to its halved inputs: at least one maker's price strictly falls, every January and both sites
-  - L2591 rod and wire zero-volume city band ends never rise after their inputs fall, every January and both sites
-  - L2592 positive rod conversion raises its product/input ratio when inputs halve, every January and both sites
-  - L2594 rod's world floor pays its catalogue feed plus literal conversion and its actual source's netback route; residual within ROD_ON_CATHODE of conversion
-  - L2596 rod level and original-defect mutations are caused in every case
-  - L2597 the rod level guard rejects the original unlinked 2.41 and 2.68 price defects with the same inputs, conversion and route
-  - L2598 legacy rod stands on cathode within ROD_ON_CATHODE
-  - L2634 independent budgets read every priced works at every original year/site (
-  - L2637 every priced works' original literal-centered median feed/sales stays within unchanged WORKS_MEDIAN
-  - L2638 every priced works' median world sales meets its independent catalogue quantity/conversion and actual-route budget within WORKS_MEDIAN
-- **L2655 the recipe table is buildings.json's: each row's shares are its works' uses over its sales at the literals' mid-band prices**
-  - L2658 buildings.json is read
-  - L2716 every row's shares are its works' uses over its sales (all it makes) at the literals' mid-band prices, within RECIPE_TOL (
-  - L2756 ...and the solve ended in
-  - L2757 ...and its answer clears (sales over supply off by
-  - L2782 no good's solve reached SOLVE_MAX_PASSES (
-  - L2811 the Historical swing has a local maximum above CHARGE_MID on CHARGE_PEAK_YEAR (
-  - L2832 the swing stays within CHARGE_MID +- CHARGE_HALF x the two weights' sum (
-  - L2834 the swing is the same twice, and on a second Nations of the path and seed (a pure function)
-  - L2835 no year has a yearly record (copperChargeRecorded is false on every year of every path read)
-  - L2838 two Random seeds (1 and 5) swing differently
-  - L2864 a solved January's concentrate carries the part-1 charge: the swing times the manufactures index's level over the reference year's, times the copper's, Histo...
-  - L2865 ...and anode REFINING_PART of it, to 1e-12
-  - L2866 ...and no other good a charge
-  - L2917 the full file models and prices all
-  - L2986 every held good's band at the city's site with nothing traded is its chain's (its inputs' there by their shares, plus its own part on the level), within ANCH...
-  - L2988 ...and the band the city meets (band(g, 0, 0)) is the one the hold reads, to
-  - L2989 ...and a city whose berth stands in
-  - L2990 the hold is the city's view: the nations' January (every good's prices and scale) and their mill and buyer prices are as before MA2 (holdChain(false)), bit f...
-  - L2991 ...and every good not held has its band there of before MA2, bit for bit
-  - L2992 ...and the held goods' band is not that one (
-  - L2993 the cause is there to read: before MA2, fabricated steel at the stand-in with a berth stood off its chain by more than HOLD_CAUSE (
-  - L3034 preparation with the target year's path absent leaves that year unread
-  - L3038 an unsolved market leaves preparation empty even with the path year ready
-  - L3044 one ordinary month prepares one portion, hidden from the warm market's year, prices, scales, passes and bands
-  - L3049 a second advance in March, a same-year solve and a refused restore leave that portion and the live market alone
-  - L3057 while preparation is private, moving the site and opening a berth change the bands of the warm year
-  - L3060 a second market can still prepare the same target from the same warm prices before January
-  - L3073 January's cached answer skips new preparation and takes precedence over a portion already prepared
-  - L3078 January uses the actual partial prices and finishes the chain to the bit at the changed site and berth
-  - L3085 December's completed national prices and city curves stay private even after a refused restore
-  - L3093 January publishes the fully prepared prices and curves, and the prices, passes, bands and allocations match a fresh solve
-  - L3103 restoring different warm prices and scales in the same year discards the portion prepared from the old ones
-  - L3109 the next solve uses the restored start and agrees to the bit with a fresh solve from it
-  - L3120 a month outside the live year prepares nothing, and a solve skipping a year discards the actual portion for the intervening year
-  - L3176 each city input change, between fill tranches or after a completed view, keeps the national work and rebuilds the city
-  - L3184 a skipped November leaves the city view unfinished, with its prepared national prices still used in January
+  - L1158 native copper pair is Random 11 Halifax 2006 without a berth
+  - L1170 copper switch pair preserves full mass, exact current caps and native bid KKT @
+  - L1172 copper switch pair passes independent raw physical balance @
+  - L1174 copper switch pair retains the original delivered-average accuracy bar @
+  - L1176 copper switch pair has no upward floor jump @
+  - L1177 copper reference independently selects the same native quantities @
+  - L1187 cap fixture is Random 11 Halifax without a berth
+  - L1200 actual thermal request exactly caps Canada and has a lower finite feasible buyer @
+  - L1202 production NEXT and monthly floor exclude the actually capped best bidder @
+  - L1206 actual NEXT eligibility uses the exact public monthly comparison @
+  - L1210 independent reference exposes its eligible booked-domain maximum separately @
+  - L1212 fresh reference keeps the capped Canadian bid above every eligible buyer @
+  - L1214 the invoked reference NEXT law rejects reopening the actually capped Canadian buyer @
+  - L1218 independent reference retains the actual booked deliveries @
+  - L1219 independent reference passes the invoked exact current-capacity law @
+  - L1223 the invoked current-capacity law rejects booked Canadian tonnes at doubled reference hats @
+  - L1232 native oracle fixture delivers to multiple destinations @
+  - L1233 Resolved.realised retains independently weighted delivered netback @
+  - L1234 original January delivered gross-price denominator is retained @
+  - L1291 physical-carve derivative coverage includes both goods and all three exposure/floor cases
+  - L1292 physical-carve log-price derivatives match independent residual differences, including the active floor
+  - L1293 omitting the physical removal derivative fails the independent interior/depletion differences
+  - L1347 a city selling
+  - L1349 a city selling
+  - L1375 native bill arithmetic certificate accepts an exact tie and one rounding ULP
+  - L1377 native bill arithmetic certificate rejects a gap beyond nextUp of its bound
+  - L1380 native bill arithmetic certificate rejects a genuinely inferior bid and nonfinite bills
+  - L1399 native routing fixture delivers the original full .001Q request
+  - L1400 actual native pig-iron routing never serves an inferior bid when a better eligible buyer has room (worst gap
+  - L1441 Random 9 annual 2200 thermal reference satisfies independent source maker/country/current-demand laws
+  - L1444 reference native prices are defensive snapshots
+  - L1446 Random 9 annual 2200 thermal reference rejects only a specifically unavailable physical state
+  - L1457 full-request mass measurement retains the small positive country quantities
+  - L1466 precise fill retains complete mass/caps at the no-interior and adjacent linear events @
+  - L1477 captured France affine orders match an independent 100-digit absolute-price solve
+  - L1479 captured France precise fill keeps the complete request and exact physical caps
+  - L1485 captured France actual and potential orders replay the native spending floor
+  - L1488 discarding the affine low word fails the original native spending replay law
+  - L1495 true-flat fill conserves the event and both adjacent representable requests
+  - L1496 true-flat ties split proportionally and exact caps bind at their event
+  - L1497 flat exact-cap level selects the next unserved sink, retaining the left limit below the cap
+  - L1500 actual public Curve uses the native canonical monthly cap conversion
+  - L1501 public Curve nextDown/exact/nextUp cap requests conserve and select the next unserved buyer
+  - L1504 linear capacity gap selects the right-hand next buyer at the exact cap
+  - L1507 linear cap is exact at the event and remains capped on its right
+  - L1508 static exhaustion retains the final event and has no level past real capacity
+  - L1607 zero sale preserves original January maker anchors and the live/Curve body
+  - L1608 every native-prefix quote satisfies the independent raw-file physical <=1e-7 guard (max
+  - L1609 fresh native marginal quotes agree under the three-share accuracy bar
+  - L1610 every independent reference retains the raw-file physical laws
+  - L1611 independent reference full mass and exact available capacities hold without cap tolerances
+  - L1612 independent reference NEXT uses the booked quantities, exact booked caps and fresh all-maker minima
+  - L1613 original .001Q weighted-average realised references retain the all-goods accuracy bar
+  - L1614 all-maker minima and all exactly-uncapped buyers determine native NEXT, including unserved users
+  - L1615 the one-percent reach is continuous and its tail keeps the original binding world increment
+  - L1616 the original full tail requests and the physical cap domain are retained
+  - L1617 public January level less market adjustment reconstructs the actual unclipped band
+  - L1618 original imports add only m/W to the export floor
+  - L1620 original accuracy and ordinary bars reject all three actual production-core mutations against the independent reference
+  - L1657 every exportable good has a finite January price limit and conserves a 1e-24-world sale
+  - L1660 comparison snapshot restores the same original January inputs
+  - L1676 coupled response quotes and allocations are independent of cache query order
+  - L1677 published coupled response snapshots survive a later site and year
+  - L1708 fixture 2000 LIMESTONE has finite floors at the traced pair and adjacent .0001Q boundary
+  - L1709 fixture 2000 LIMESTONE floor stays below its ceiling at every transition request
+  - L1710 fixture 2000 LIMESTONE floor never rises through .0001Q or on the traced .0001Q to .001Q pair
+  - L1711 fixture 2000 LIMESTONE original .0001Q to .001Q pair retains the non-increasing floor law
+  - L1713 fixture 2000 LIMESTONE nextDown/exact/nextUp .0001Q quotes are continuous within the original arithmetic room
+  - L1766 an actual chart miss reaches the latch before its native forecast
+  - L1767 the month's cached volume completes while that chart miss remains gated
+  - L1768 an unrelated volume's actual miss completes while the chart miss remains gated
+  - L1769 a competing same-volume miss completes before the first miss is released
+  - L1773 all owned memo workers terminate without a forecast failure
+  - L1775 the cache hit retains the exact quote and physical destinations
+  - L1776 racing same-volume native forecasts return identical quotes and allocations
+  - L1778 memo comparison restores the same solved inputs
+  - L1782 memo query order preserves
+  - L1785 actual response memo retains exactly its bounded capacity
+  - L1786 eviction preserves the exact native quote and physical allocation
+  - L1845 Random on seeds 1 and 2: some good's band in 2010 differs
+  - L1868 two markets on one seed, each solving 2000-2030 afresh, have bit-identical bands every year (the solve repeats itself)
+  - L1869 a third, answered from the solved years the first two left, has them too
+  - L1876 Historical on seeds 1 and 2, each solving 2025 afresh: the same bands to the bit
+  - L1891 a market that has solved nothing saves nothing
+  - L1897 a wrong length of prices or scales, or a price that is no number, is refused and nothing changes
+  - L1898 the right prices and scales are taken
+  - L1914 the restored market's bands and prices are the saved market's to the bit: every good, every volume, every nation
+  - L1915 and its allocations, who took the exports and who sold the imports
+  - L1920 the next January from the restored market is the saved market's, to the bit (it was restored to the state it would have started from)
+  - L1940 the same seed gives the same nation, and it is never landlocked, over
+  - L1955 each coastal nation is drawn as often as its share of the coastal nations' base-year output says (within
+  - L1960 setStandIn puts the city in the nation the seed draws (
+  - L2081 the sale fill equals a bisection on the capped total of the same sinks, and the sinks take what the city sells, or what they can
+  - L2082 the purchase fill equals a bisection on the capped total of the same makers, and is +infinity past what the world makes
+  - L2083 no sink takes more than its best buyer uses, no maker sells more than it makes, in the fills and in the allocations
+  - L2084 the exports' allocation adds up to the exports, and is nothing where the city sells nothing
+  - L2085 the imports' allocation adds up to the imports, and is nothing where the city buys nothing
+  - L2086 what the cheapest landed seller asks a nation's buyers is never more than its own mills ask
+  - L2112 a city in mid-Atlantic (0, -30) is hosted by the nation whose node is nearest,
+  - L2113 a berth never makes a nation's buyer price dearer than the same city's without one
+  - L2114 setBerth gives the legs setSite with the berth gives, to the bit
+  - L2115 a market that is not told where the city stands stands at the reference site
+  - L2173 the no-trade floor and ceiling match the exhaustive maker-to-buyer scan, bit for bit
+  - L2174 every nation's buyer price matches the exhaustive scan at the nations' prices, bit for bit
+  - L2175 the cheapest maker at the city can miss a buyer another maker rules out (
+  - L2176 a later buyer can raise a floor already set by an earlier buyer (
+  - L2177 the exhaustive buyer prices cover a good whose city price moved under the hold
+  - L2240 the Base on the
+  - L2264 the founding solve (
+  - L2266 a January (every good, from last year's answer) takes under SOLVE_WARM_MS, the median of
+  - L2283 a month's bands for every good take under BAND_MONTH_US, the median of
+  - L2480 buildings.json is read
+  - L2489 the works
+  - L2617 halving inputs with conversion and freight fixed lowers each uncharged recipe's maker price by no more than half, every January and both sites
+  - L2618 uncharged recipes' input response is exercised:
+  - L2619 every uncharged recipe responds to its halved inputs: at least one maker's price strictly falls, every January and both sites
+  - L2620 rod and wire zero-volume city band ends never rise after their inputs fall, every January and both sites
+  - L2621 positive rod conversion raises its product/input ratio when inputs halve, every January and both sites
+  - L2623 rod's world floor pays its catalogue feed plus literal conversion and its actual source's netback route; residual within ROD_ON_CATHODE of conversion
+  - L2625 rod level and original-defect mutations are caused in every case
+  - L2626 the rod level guard rejects the original unlinked 2.41 and 2.68 price defects with the same inputs, conversion and route
+  - L2627 legacy rod stands on cathode within ROD_ON_CATHODE
+  - L2663 independent budgets read every priced works at every original year/site (
+  - L2666 every priced works' original literal-centered median feed/sales stays within unchanged WORKS_MEDIAN
+  - L2667 every priced works' median world sales meets its independent catalogue quantity/conversion and actual-route budget within WORKS_MEDIAN
+- **L2684 the recipe table is buildings.json's: each row's shares are its works' uses over its sales at the literals' mid-band prices**
+  - L2687 buildings.json is read
+  - L2745 every row's shares are its works' uses over its sales (all it makes) at the literals' mid-band prices, within RECIPE_TOL (
+  - L2785 ...and the solve ended in
+  - L2786 ...and its answer clears (sales over supply off by
+  - L2811 no good's solve reached SOLVE_MAX_PASSES (
+  - L2840 the Historical swing has a local maximum above CHARGE_MID on CHARGE_PEAK_YEAR (
+  - L2861 the swing stays within CHARGE_MID +- CHARGE_HALF x the two weights' sum (
+  - L2863 the swing is the same twice, and on a second Nations of the path and seed (a pure function)
+  - L2864 no year has a yearly record (copperChargeRecorded is false on every year of every path read)
+  - L2867 two Random seeds (1 and 5) swing differently
+  - L2893 a solved January's concentrate carries the part-1 charge: the swing times the manufactures index's level over the reference year's, times the copper's, Histo...
+  - L2894 ...and anode REFINING_PART of it, to 1e-12
+  - L2895 ...and no other good a charge
+  - L2946 the full file models and prices all
+  - L3015 every held good's band at the city's site with nothing traded is its chain's (its inputs' there by their shares, plus its own part on the level), within ANCH...
+  - L3017 ...and the band the city meets (band(g, 0, 0)) is the one the hold reads, to
+  - L3018 ...and a city whose berth stands in
+  - L3019 the hold is the city's view: the nations' January (every good's prices and scale) and their mill and buyer prices are as before MA2 (holdChain(false)), bit f...
+  - L3020 ...and every good not held has its band there of before MA2, bit for bit
+  - L3021 ...and the held goods' band is not that one (
+  - L3022 the cause is there to read: before MA2, fabricated steel at the stand-in with a berth stood off its chain by more than HOLD_CAUSE (
+  - L3063 preparation with the target year's path absent leaves that year unread
+  - L3067 an unsolved market leaves preparation empty even with the path year ready
+  - L3073 one ordinary month prepares one portion, hidden from the warm market's year, prices, scales, passes and bands
+  - L3078 a second advance in March, a same-year solve and a refused restore leave that portion and the live market alone
+  - L3086 while preparation is private, moving the site and opening a berth change the bands of the warm year
+  - L3089 a second market can still prepare the same target from the same warm prices before January
+  - L3102 January's cached answer skips new preparation and takes precedence over a portion already prepared
+  - L3107 January uses the actual partial prices and finishes the chain to the bit at the changed site and berth
+  - L3114 December's completed national prices and city curves stay private even after a refused restore
+  - L3122 January publishes the fully prepared prices and curves, and the prices, passes, bands and allocations match a fresh solve
+  - L3132 restoring different warm prices and scales in the same year discards the portion prepared from the old ones
+  - L3138 the next solve uses the restored start and agrees to the bit with a fresh solve from it
+  - L3149 a month outside the live year prepares nothing, and a solve skipping a year discards the actual portion for the intervening year
+  - L3205 each city input change, between fill tranches or after a completed view, keeps the national work and rebuilds the city
+  - L3213 a skipped November leaves the city view unfinished, with its prepared national prices still used in January
 
 ## WorldMeasuresCheck.java - 91 labelled assertions
 

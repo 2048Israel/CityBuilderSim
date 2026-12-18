@@ -47,6 +47,20 @@ showed batches shipped in a bundle as open). At each publication run
 bundler's and the bundled, and take the bundled ids' QUEUE rows out in a records
 push (`ship.sh` deletes only the bundler's).
 
+**A stopped batch says why and until when** (Jerus, 2026-12-17 20:45, on his
+phone's MemWatch: "if something has been stopped it should show red and a
+reason as well as when it will roughly continue"; MemWatch SPEC 24). When you
+stop, hold or park a batch, put its reason and its resume in its state file,
+in a few words: `cbs-bus state <ID> held "held=waits for WD1's bake"
+"resumes=after WD1 ships"`. The resume can be a batch, a time
+(`resumes=2026-12-19T09:00-04:00`) or `resumes=your answer`. MemWatch shows
+both in red on his phone, over what it works out by itself (network, plan
+limits, sign-in, memory, his questions). Clear both when the batch moves
+again: `cbs-bus state <ID> building held= resumes=`. A batch finished in parts
+is set `shipped` with its parts' versions. WHY: without them, a batch stopped,
+failed or idle over six hours shows "no reason given, resumes unknown". On
+12-17 that was TXS1 (finished in two parts), EP1b and the parked WRS2.
+
 **The nightly**, `sh tools/nightly.sh` on main's tip (4,000 months, the nightly
 tier, hard timing; GT1, GR1), starts by itself: the laptop's task "CBS nightly"
 at 02:30 (its line in GB2's notes) runs it on `nightly due`, once a night and
