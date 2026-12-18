@@ -8571,7 +8571,7 @@ public class Game {
         }
 
         double scarcity(long lo, long hi) {
-            return fixedShell >= 0 ? buildingManager.orderPriceFloor(foreign, fixedFit, lo, hi) : 1;
+            return fixedShell >= 0 ? buildingManager.lowerOrderScarcityMultiplier(foreign, fixedFit, lo, hi) : 1;
         }
 
         double within(long lo, long hi, double scarcity) {

@@ -7518,7 +7518,7 @@ public class BuildingManager {
      * The first foreign share is a ratio of two sums of fixed site weights plus
      * this order's points times constant prices, so its extrema are at the ends.
      */
-    double orderPriceFloor(ForeignTerms terms, Fitout fit, long low, long high) {
+    double lowerOrderScarcityMultiplier(ForeignTerms terms, Fitout fit, long low, long high) {
         if (terms == null || fit.points() <= 0) return 1;
         BuildingsTemplate template = fit.template();
         OrderAbroad first = abroadOfOrder(terms, fit.points(), low, template);

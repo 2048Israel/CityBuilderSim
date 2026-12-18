@@ -51,7 +51,7 @@ final class OrderSettlementCases {
         market.setWorldPrices(price / market.getExchangeRate(), price / market.getExchangeRate());
         market.setLocalPrice(price);
         // Traded receipts in this fixture have no rail charge or boundary spread.
-        if (good.exportable() && Math.abs(market.exportPrice() - price) > CENT) {
+        if (good.exportable() && Math.abs(market.exportPrice() - price) > city.getDenomination().money(CENT)) {
             throw new AssertionError("control mark " + good + " expected " + price + ", was " + market.exportPrice());
         }
     }
@@ -149,7 +149,7 @@ final class OrderSettlementCases {
         double earnedMargin = after.margin() - before.margin();
         dollars("two funded stations quote just their sale-backed incremental pump margin", earnedMargin, pairMargin);
         double clearedProfit = earnedMargin - (retail.getPayroll() - payrollBeforePair);
-        double hurdle = clearedProfit + 10;
+        double hurdle = clearedProfit + city.getDenomination().money(10);
         double annualRate = plans.getExpectedInflation() + 12 * hurdle / (capital * BusinessInvestment.PROFIT_OVER_INTEREST);
         check("the debt gate rejects the pair when real earnings fall below its hurdle",
                 clearedProfit < plans.interestHurdle(capital, annualRate)
