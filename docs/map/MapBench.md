@@ -1,4 +1,4 @@
-# MapBench.java - 1,301 lines · 168 methods · 17 constants · interface
+# MapBench.java - 1,294 lines · 168 methods · 17 constants · interface
 
 `ham/citybuildersim/ui/MapBench.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -7,7 +7,7 @@
 > 
 > <p>WHY BESIDE FrameBench. FrameBench presses the frame; this presses the map in it, on the same window ({@link #frame}).
 
-**Uses:** [CityMap](CityMap.md) (39), [Game](Game.md) (20), [PagePictures](PagePictures.md) (16), [MapBuildings](MapBuildings.md) (15), [UserInterface](UserInterface.md) (11), [Sector](Sector.md) (11), [SankeyPane](SankeyPane.md) (10), [SectorScreen](SectorScreen.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (9), [MapCards](MapCards.md) (8), [MapFrame](MapFrame.md) (7), [MapLenses](MapLenses.md) (7), [Frame](Frame.md) (5), [MapLit](MapLit.md) (5), [BuildCard](BuildCard.md) (4), [ConstructionScreen](ConstructionScreen.md) (4), [FrameBench](FrameBench.md) (3), [Palette](Palette.md) (3), [MapView](MapView.md) (3), [Pieces](Pieces.md) (3), [SectorsView](SectorsView.md) (3), [Money](Money.md) (2), [CityNeeds](CityNeeds.md) (2), [FollowBench](FollowBench.md) (2), [TilePainter](TilePainter.md) (2), [World](World.md) (2), [ChainView](ChainView.md) (2), [BuildScreen](BuildScreen.md) (1), [SectorBooks](SectorBooks.md) (1), [SummaryScreen](SummaryScreen.md) (1)... and 10 more
+**Uses:** [CityMap](CityMap.md) (39), [Game](Game.md) (20), [MapBuildings](MapBuildings.md) (15), [PagePictures](PagePictures.md) (15), [UserInterface](UserInterface.md) (11), [Sector](Sector.md) (11), [SankeyPane](SankeyPane.md) (10), [SectorScreen](SectorScreen.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (9), [MapCards](MapCards.md) (8), [MapFrame](MapFrame.md) (7), [MapLenses](MapLenses.md) (7), [Frame](Frame.md) (5), [MapLit](MapLit.md) (5), [BuildCard](BuildCard.md) (4), [ConstructionScreen](ConstructionScreen.md) (4), [FrameBench](FrameBench.md) (3), [Palette](Palette.md) (3), [MapView](MapView.md) (3), [Pieces](Pieces.md) (3), [SectorsView](SectorsView.md) (3), [Money](Money.md) (2), [CityNeeds](CityNeeds.md) (2), [FollowBench](FollowBench.md) (2), [TilePainter](TilePainter.md) (2), [World](World.md) (2), [ChainView](ChainView.md) (2), [BuildScreen](BuildScreen.md) (1), [SectorBooks](SectorBooks.md) (1), [SummaryScreen](SummaryScreen.md) (1)... and 10 more
 
 **Used by (2):** [MapHooksCheck](MapHooksCheck.md), [PagePictures](PagePictures.md)
 
@@ -45,7 +45,7 @@
 | 1009 | `MapBench.TONED` | `MapLenses.STREET_ALPHA / 2` | How far toward the lens's tone a pixel must have moved to count as laid in it: half the streets' alpha, 0.31 - a street drawn under the swap's globe picture at 90% moves 0.06 of the way, one over it 0.62. |
 | 1012 | `MapBench.TONE_ROOM` | `32` | How far a pixel's channel must lie from the tone for the share it moved to be read: 32 of 255. |
 | 1052 | `MapBench.STILL_TRIES` | `20` | How many pictures stillPicture() takes at most, waiting for two running to be the same: 20. |
-| 1236 | `MapBench.PLAN_TRIES` | `600, PLAN_LOOK_MS = 50` | How many times a picture looks whether the map's plans are drawn, PLAN_LOOK_MS apart, before it goes without. |
+| 1229 | `MapBench.PLAN_TRIES` | `600, PLAN_LOOK_MS = 50` | How many times a picture looks whether the map's plans are drawn, PLAN_LOOK_MS apart, before it goes without. |
 
 ## Fields (state)
 
@@ -64,7 +64,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 42 | 1260 | **type** `public final class MapBench` | The map's hooks in the real window, for MapHooksCheck, UiSteadyCheck and the pictures (UX5): the view put on a building, the canvas clicked where it is drawn, and the card, the lit set and their words read as they stand. |
+| 42 | 1253 | **type** `public final class MapBench` | The map's hooks in the real window, for MapHooksCheck, UiSteadyCheck and the pictures (UX5): the view put on a building, the canvas clicked where it is drawn, and the card, the lit set and their words read as they stand. |
 | 69 | 5 | `public MapBench(Game g) throws Exception` |  |
 
 ### the dials and the words a check asserts against (lines 75-136)
@@ -267,7 +267,7 @@
 | 1111 | 4 | `public static List<List<String>> calloutsOf(Game g)` | What the call-outs say of a city, from ChainView alone: in, then out. |
 | 1117 | 8 | `public double[] freeMap() throws Exception` | The map's free part, on the canvas: {past the panel, the legend's top, the canvas's right, the console's top}. |
 
-### the pictures (PagePictures) (lines 1126-1301)
+### the pictures (PagePictures) (lines 1126-1294)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -277,10 +277,10 @@
 | 1161 | 8 | `static void picturePanel(UserInterface ui, Game g)` | A business's books in the panel beside the map, its works lit (mockup 2): the books given a narrow form for the picture. |
 | 1171 | 7 | `static void pictureTraffic(UserInterface ui, Game g)` | (UXM1) Roads in the panel with "Traffic on the map" pressed: every street beside it tinted by the streets' flow, the key at the map's foot. |
 | 1184 | 40 | `static void pictureListHover(UserInterface ui, Game g)` | (UXM1) The list in the panel with the pointer on a row: its sector's plants lit on the map beside it, red where it is losing (mockup 1). |
-| 1226 | 8 | `private static void leaveOpening(UserInterface ui)` | The opening policies' popup, the walk's page before these, let go as Skip leaves it, no proposal dropped. |
-| 1239 | 9 | `private static void whenPlanned(Game g, int tries, Runnable then)` | Run on the FX thread once the map's every plan is drawn: the window's worker may have one in hand. |
-| 1250 | 10 | `private static void onWorks(UserInterface ui, Game g, Sector s)` | The view at the middle scale on the first of a business's works the map draws. |
-| 1262 | 6 | `private static void clear(UserInterface ui)` | The window before one of these pictures: the replay's picture alone let go, no page narrow but the game's own, nothing open on the map. |
-| 1270 | 15 | `private static Sector books(Game g)` | The business whose books are drawn: -Dpictures.sector=, else the one with the most buildings on the map, the landlords' homes aside. |
-| 1287 | 14 | `private static CityMap.Standing middle(Game g, BuildingsTemplate t)` | A kind's building nearest the middle of what the city's map draws of it, or null. |
+| 1226 | 1 | `private static void leaveOpening(UserInterface ui)` | The opening policies' popup, the walk's page before these, let go as Skip left it: nothing since GLB1-B, a founding opens the city and no popup stands. |
+| 1232 | 9 | `private static void whenPlanned(Game g, int tries, Runnable then)` | Run on the FX thread once the map's every plan is drawn: the window's worker may have one in hand. |
+| 1243 | 10 | `private static void onWorks(UserInterface ui, Game g, Sector s)` | The view at the middle scale on the first of a business's works the map draws. |
+| 1255 | 6 | `private static void clear(UserInterface ui)` | The window before one of these pictures: the replay's picture alone let go, no page narrow but the game's own, nothing open on the map. |
+| 1263 | 15 | `private static Sector books(Game g)` | The business whose books are drawn: -Dpictures.sector=, else the one with the most buildings on the map, the landlords' homes aside. |
+| 1280 | 14 | `private static CityMap.Standing middle(Game g, BuildingsTemplate t)` | A kind's building nearest the middle of what the city's map draws of it, or null. |
 

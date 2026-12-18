@@ -15,7 +15,7 @@
 
 **Uses:** [Kept](Kept.md) (20), [Palette](Palette.md) (17), [Ladder](Ladder.md) (2)
 
-**Used by (4):** [CentralDials](CentralDials.md), [FundScreen](FundScreen.md), [InfrastructureScreen](InfrastructureScreen.md), [SectorScreen](SectorScreen.md)
+**Used by (5):** [CentralDials](CentralDials.md), [FundScreen](FundScreen.md), [InfrastructureScreen](InfrastructureScreen.md), [OpeningPolicies](OpeningPolicies.md), [SectorScreen](SectorScreen.md)
 
 ## Sections
 

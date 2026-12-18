@@ -93,6 +93,7 @@ public final class Ladder {
     private DoubleConsumer stage, apply;
     private boolean offAtCurrent;
     private String itIs;
+    private boolean endsLine = true;
     private boolean greyed;
     private boolean compact;
     private double wide = STATEMENT;
@@ -168,6 +169,9 @@ public final class Ladder {
 
     /** What "it is" says on the ends line once the dial has moved; the current value by default. */
     public Ladder itIs(String words) { itIs = words; return this; }
+
+    /** Whether build() draws the ends line under the slider at all; off for the founding page's Fine-tune, which has only the dial's name, the slider and its reading (GLB1-B, Jerus: "small text below buttons is basically banned"). */
+    public Ladder endsLine(boolean yes) { endsLine = yes; return this; }
 
     /** Drawn but not moveable, and dimmed: a dial with nothing under it, such as a kind of school the city has not built. */
     public Ladder greyed(boolean yes) { greyed = yes; return this; }
@@ -324,14 +328,15 @@ public final class Ladder {
             tick.relocate(BUTTON + GAP + Marks.INSET - 1 + (slider - 2 * Marks.INSET) * (reference - min) / (max - min), 0);
             row.getChildren().add(tick);
         }
+        boolean showEnds = endsLine && !compact;
         if (compact) {
             Kept.tip(reading, reads.apply(min) + " – " + reads.apply(max) + "  ·  Step " + stepReads.apply(step)
                     + (off ? "  ·  Current " + (itIs != null ? itIs : reads.apply(current)) : "")
                     + (apply != null ? "  ·  Immediate" : ""), 150);
         }
-        if (inline && (compact || details == null)) return Kept.column(0, row);
+        if (inline && (!showEnds || details == null)) return Kept.column(0, row);
 
-        Label ends = compact ? null : Kept.label(reads.apply(min) + " to " + reads.apply(max)
+        Label ends = !showEnds ? null : Kept.label(reads.apply(min) + " to " + reads.apply(max)
                 + "   ·   one step is " + stepReads.apply(step)
                 + (off ? "   ·   it is " + (itIs != null ? itIs : reads.apply(current)) : "")
                 + (apply != null ? "   ·   set at once" : ""));
