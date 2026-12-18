@@ -53,3 +53,45 @@ snapshot agreed at each rate. At 60 cash and wage were 155300.783058 and
 at both. Both endpoints and par passed too. All five first months conserved
 money. A later reform at 60 survived save and reload. Six bad rates were
 refused. The other entry through the constructor and run converted once.
+
+## The country and the page
+
+★ Reserve the codes in the world file (including past moneys) and the vault
+eight. Try later letters, then the old X pad, then free suffixes. A reserved
+entry in the code box takes the city code, while the model still refuses
+a reserved code entered directly. Fresh Eurville gets EUV. A legacy
+Danzik dollar still reads DZD. Currency never changes a saved name or code.
+★ The table uses the land office's cached world reader, now in WorldData.
+Only the last historical Nations.Year supplies rates. The name on a place
+takes precedence near a border, with the land owner for clicks and names
+that do not match. A missing country gives the local dollar. A generated
+world starts at par. Java supplies names and domestic signs. Use a short
+drawable sign, falling back to the code. One row per country preserves
+the different quotes a shared money can have. Search by country, currency
+or code.
+★ Keep the exact source rate behind four significant figures. The first
+edit to any currency part holds the selection across moves. Opening
+the fields alone keeps following the place. A table choice or Dollar 1:1
+also holds. Set your own amounts keeps both inputs in US$ millions so a
+rate change leaves the chosen resources alone. The untouched Standard
+amounts behind the shorter readings stay exact.
+
+OpeningBench repeated both GLB1-B failures. Danzik now enables Start in
+the picture route. Changing the seed cancels a pending choice and clears
+the progress line, including after the held answer lands. OpeningPoliciesCheck
+uses the same window for these and the currency cases. A separate walk
+of all 28 table pages at 1280×720 caught Bosnia's long name, then passed
+with seven rows per page. The six pictures are under target/CUR2-pictures,
+sent twice to desk-chat. After his first look, label Treasury and Vault
+separately, qualify the local sign, shorten the rates and custom amounts,
+match the labels, remove repeated codes and make the whole table row a button.
+No shared Pieces or Frame method changed.
+
+## Default trace
+
+LongPlaytest --here at 1c0ecd9af (source unchanged) and 185509f2e,
+same laptop, Java and data. All eight CSVs byte-identical by SHA-256,
+target/curbase-* and target/curfinal-*. Months 2 through 2405, 4,992,216
+people at the end. Month CSV SHA-256
+1274ca73bdebe09618c46122b5ed088e6f1ac913e3aebb7edeb25ba31e905358.
+No ensemble due.
