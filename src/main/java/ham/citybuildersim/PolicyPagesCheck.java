@@ -280,7 +280,10 @@ public class PolicyPagesCheck {
             trays();
         }
         if (runs(11)) {
-            found(0);
+            if (b != null) b.frame.shut();
+            g = new Game(GameFiles.scratch("policy-food-unmeasured"));
+            quietly(() -> FollowBench.fx(() -> { g.newGame(Founding.defaults()); return null; }));
+            b = new PolicyBench(g);
             check("fixture: food shortages have yet to be measured at founding", !g.getHouseholdBalance().isHungerMeasured());
             b.open("Transfers", "Transfers");
             b.pressChip("By whom");
