@@ -1,4 +1,4 @@
-# InfrastructureManager.java - 1,358 lines · 108 methods · 18 constants · model
+# InfrastructureManager.java - 1,364 lines · 109 methods · 18 constants · model
 
 `ham/citybuildersim/InfrastructureManager.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -54,10 +54,10 @@
 | 320 | · the remembered jam |
 | 498 | · the fare |
 | 550 | WHO RIDES, BY WHAT THEY PAY (0.7.49) |
-| 898 | STREETS AND HIGHWAYS, TWO NEEDS (FR7, 2026-10-18) |
-| 1043 | · REPAIRS BY TRAFFIC (FR7 2.2) |
-| 1082 | · results |
-| 1221 | FROM TRIPS TO THE ROAD (0.7.29) |
+| 904 | STREETS AND HIGHWAYS, TWO NEEDS (FR7, 2026-10-18) |
+| 1049 | · REPAIRS BY TRAFFIC (FR7 2.2) |
+| 1088 | · results |
+| 1227 | FROM TRIPS TO THE ROAD (0.7.29) |
 
 ## Constants
 
@@ -76,11 +76,11 @@
 | 289 | `InfrastructureManager.CAR_OWNER_RIDES_AT_GRIDLOCK` | `.75` | How many of the people who own a car get on the tram anyway once the road is completely gridlocked. |
 | 292 | `InfrastructureManager.JAM_MEMORY` | `.25` | How fast the remembered commute catches up with this month's. |
 | 607 | `InfrastructureManager.MODE_SPREAD` | `1.0 / 3` | How a cell splits between two costs: all on the bus at half the drive's cost, all in the car at twice it, the straight line between. |
-| 952 | `InfrastructureManager.THROUGH_MAX_SHARE` | `.55` | The most of a city's load that is through trips - long trips across it and the freight to its gates - in the largest cities, a share of the load past the gates'. |
-| 963 | `InfrastructureManager.THROUGH_HALF_AREA_KM2` | `83.4` | The built-up area, in km2, at which the through share is half of THROUGH_MAX_SHARE. |
-| 1056 | `InfrastructureManager.STREET_VEHICLES_A_DAY_AT_CAPACITY` | `450` | Vehicles a day that cross a gravel or paved street plot when the streets are at their whole capacity (a utilisation of 1): this batch's scale, struck so that the quiet line, 200 a day, is a utilisation of 0.444 - and ... |
-| 1059 | `InfrastructureManager.GRAVEL_QUIET_VEHICLES_A_DAY` | `200` | The load, in vehicles a day, under which a gravel road is repaired at its flat share (Minnesota, FR7 R5): 200. |
-| 1062 | `InfrastructureManager.GRAVEL_QUIET_UTILISATION` | `GRAVEL_QUIET_VEHICLES_A_DAY / STREET_VEHICLES_A_DAY_AT_CAPACITY` | The street utilisation at the quiet line: the load GRAVEL_QUIET_VEHICLES_A_DAY is of a street's whole capacity. |
+| 958 | `InfrastructureManager.THROUGH_MAX_SHARE` | `.55` | The most of a city's load that is through trips - long trips across it and the freight to its gates - in the largest cities, a share of the load past the gates'. |
+| 969 | `InfrastructureManager.THROUGH_HALF_AREA_KM2` | `83.4` | The built-up area, in km2, at which the through share is half of THROUGH_MAX_SHARE. |
+| 1062 | `InfrastructureManager.STREET_VEHICLES_A_DAY_AT_CAPACITY` | `450` | Vehicles a day that cross a gravel or paved street plot when the streets are at their whole capacity (a utilisation of 1): this batch's scale, struck so that the quiet line, 200 a day, is a utilisation of 0.444 - and ... |
+| 1065 | `InfrastructureManager.GRAVEL_QUIET_VEHICLES_A_DAY` | `200` | The load, in vehicles a day, under which a gravel road is repaired at its flat share (Minnesota, FR7 R5): 200. |
+| 1068 | `InfrastructureManager.GRAVEL_QUIET_UTILISATION` | `GRAVEL_QUIET_VEHICLES_A_DAY / STREET_VEHICLES_A_DAY_AT_CAPACITY` | The street utilisation at the quiet line: the load GRAVEL_QUIET_VEHICLES_A_DAY is of a street's whole capacity. |
 
 ## Fields (state)
 
@@ -99,20 +99,20 @@
 | 537 | `private double fareDial` | The dial as the month was told it (0.7.49): what the owners weigh, at fareLevel. |
 | 610 | `private double captiveShare` | The share of the working cells' workers with no car of their own; 1 until told (no cars). |
 | 613 | `private double fuelPerJourney` | What a journey to work by car burns, in today's money; 0 until told. |
-| 745 | `private double fareLevel` | The level a ride is charged at - the level the month's money constants are struck at (TaxPolicy.getExpectedLevel(), Expectations.getStruckLevel()): told by Game with every re-strike; 1 until it is. |
-| 754 | `private double fareUnit` | The currency's unit (Denomination.getUnit()), which turns the dial into founding money for the ridership curve (B6, 0.7.47): told by Game with every re-strike and at a reform's end; 1 until it is. |
-| 863 | `private final boolean differ` | See streamsDiffer(): with nobody on a tram there is nothing to blend, and blending anyway moves the answer by an ulp. |
-| 864 | `private final double whole` |  |
-| 865 | `private final double[] through` |  |
-| 966 | `private double highwayRaw` | The raw capacity of the highways standing (the sum of getCapacity() over the roads with a freight grade of 1: BuildingsTemplate.isHighway()); 0 until told. |
-| 968 | `private double builtUpSqFt` | The land under every standing building, in square feet; 0 until told. |
-| 970 | `private double gateLoad` | The road load of the freight gates standing - the yards, the Truck Depots and the sea terminals; 0 until told. |
+| 751 | `private double fareLevel` | The level a ride is charged at - the level the month's money constants are struck at (TaxPolicy.getExpectedLevel(), Expectations.getStruckLevel()): told by Game with every re-strike; 1 until it is. |
+| 760 | `private double fareUnit` | The currency's unit (Denomination.getUnit()), which turns the dial into founding money for the ridership curve (B6, 0.7.47): told by Game with every re-strike and at a reform's end; 1 until it is. |
+| 869 | `private final boolean differ` | See streamsDiffer(): with nobody on a tram there is nothing to blend, and blending anyway moves the answer by an ulp. |
+| 870 | `private final double whole` |  |
+| 871 | `private final double[] through` |  |
+| 972 | `private double highwayRaw` | The raw capacity of the highways standing (the sum of getCapacity() over the roads with a freight grade of 1: BuildingsTemplate.isHighway()); 0 until told. |
+| 974 | `private double builtUpSqFt` | The land under every standing building, in square feet; 0 until told. |
+| 976 | `private double gateLoad` | The road load of the freight gates standing - the yards, the Truck Depots and the sea terminals; 0 until told. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 41 | 1318 | **type** `public class InfrastructureManager` | The road network: what the city's buildings demand of it, what it can carry, and what happens when the first number passes the second. |
+| 41 | 1324 | **type** `public class InfrastructureManager` | The road network: what the city's buildings demand of it, what it can carry, and what happens when the first number passes the second. |
 
 ### inputs (lines 65-79)
 
@@ -171,7 +171,7 @@
 | 545 | 1 | `public double getFareShare()` |  |
 | 548 | 1 | `public double getFareDial()` | The most recent fare dial applied to the commute, in today's unit. |
 
-### WHO RIDES, BY WHAT THEY PAY (0.7.49) (lines 550-897)
+### WHO RIDES, BY WHAT THEY PAY (0.7.49) (lines 550-903)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -180,99 +180,100 @@
 | 622 | 1 | `public double getFuelPerJourney()` |  |
 | 625 | 1 | `public void redenominateFuel(double scale)` | A currency reform: the fuel struck is money, divided where it sits. |
 | 634 | 1 | `public void redenominateFare(double scale)` | ...and the dial as the month was told it (CUR1), which is money in today's unit: the policy's own was divided (TaxPolicy.redenominate()) and the unit raised (setFareUnit()), but this copy waited for the month's re-tel... |
-| 643 | 6 | `public static double transitChosen(double driveCost, double rideCost)` | The share of a cell that chooses transit, driving at one cost and riding at the other: 1/2 at equal costs, 1 at a ride of half the drive or less, 0 at twice it or more, the straight line in (drive - ride) / (drive + r... |
-| 651 | 1 | `public double ownersChoosingAt(double dial)` | The owners in reach who choose the bus on cost, at a dial: a ride (the dial at fareLevel) against a journey's fuel. |
-| 654 | 4 | `public double ownersRidingAt(double dial)` | ...and who ride, at a dial: those, and of the rest the jam's share, walked down by the old fare curve (ridershipAt()). |
-| 660 | 1 | `public double getCaptiveCommuters()` | The commuters with no car of their own: the captive share of the commuters. |
-| 663 | 1 | `public double getCaptiveDemand()` | ...those of them a line reaches: TRANSIT_MAX_SHARE of them. |
-| 666 | 1 | `public double getCaptiveRiders()` | ...and those who ride, whatever the fare: all in reach, to the seats. |
-| 669 | 1 | `public double getWalking()` | The car-less who walk: out of reach of a line, or with no seat on it. |
-| 672 | 1 | `public double getOwnerCommuters()` | The commuters with a car of their own. |
-| 675 | 4 | `public double choiceRidersAt(double dial)` | The owners who ride at a dial: those in reach who ride (ownersRidingAt()), to the seats the car-less left. |
-| 681 | 1 | `public double getChoiceRiders()` | ...at the month's dial. |
-| 684 | 1 | `public double getDrivers()` | The owners who drive: those who are not on a bus. |
-| 694 | 3 | `public double getTransitRiders()` | Commuters actually carried off the road this month (0.7.49): the car-less in reach, to the seats (getCaptiveRiders()), and the owners in reach who chose the bus or were put on it by the jam, to the seats left (getChoi... |
-| 708 | 1 | `public double getTransitRoadCeiling()` | The second ceiling: what the road under the transit lets it carry, TRANSIT_NEEDS_ROAD times the street capacity. |
-| 711 | 1 | `public double getTransitShareCeiling()` | The third: TRANSIT_MAX_SHARE of the commuters, of each group - the most a city's lines reach. |
-| 714 | 1 | `public double getTransitCeiling()` | The lowest of the three ceilings - the stock, the road under it, the share - which is what a free system would carry. |
-| 717 | 4 | `public double getRiderShare()` | The share of the commuters who ride transit this month (UX21, the Transit page's head): getTransitRiders() over the commuters' load; 0 with none. |
-| 723 | 4 | `public int getTransitBinding()` | Which of the three ceilings binds, as getTransitCeiling() takes the lowest (UX21, the Transit page lights it): 0 the stock (getTransitCapacity()), 1 the road under it (getTransitRoadCeiling()), 2 the share (getTransit... |
-| 729 | 1 | `public double getRidersAtFare()` | ...what the fare's curve (ridershipAt()) leaves of it: the funnel's step until 0.7.49, before the cars walked it down (willingToRide()); the Transit page draws the riders by reason since, and nothing in the month read... |
-| 732 | 1 | `public double ridersAt(double fare)` | The riders at a fare the city has not set, with today's ceilings, cars and fuel: the car-less, who ride at any fare, and the owners at it. |
-| 742 | 1 | `public double faresAt(double fare)` | ...and a month of fares from them (0.7.38): those riders at a month of journeys each, each journey charged the dial at the level the fare is struck at (TaxPolicy.chargedFare(), since 0.7.45 - the UI spec's B7: it pric... |
-| 748 | 1 | `public void setFareLevel(double level)` | Told by Game.restrikeMoneyConstants(); anything not positive is ignored. |
-| 751 | 1 | `public double getFareLevel()` | The level a ride is charged at. |
-| 757 | 1 | `public void setFareUnit(double unit)` | Told by Game.restrikeMoneyConstants() and Game.reformCurrency(); anything not positive is ignored. |
-| 760 | 1 | `public double getFareUnit()` | The unit the dial is read in founding money at. |
-| 770 | 1 | `public double backOnTheRoadAt(double fare)` | The trips a fare would put back onto the road (0.7.38), negative for trips it would take off: the riders it loses against today's, each asking carRoadFactor() of the road, as getEffectiveLoad() counts a commuter who d... |
-| 773 | 10 | `public double roadCostOf(Traffic stream)` | What one unit of a stream costs the road, after the highways are counted. |
-| 791 | 8 | `public double getEffectiveLoad()` | What the road is actually being asked to carry, after transit has taken its riders and the highways have eased the lorries. |
-| 810 | 18 | `public double throughputOf(Traffic stream)` | What each stream actually gets through. |
-| 854 | 1 | `public double throughputFor(double[] mix)` | The ratio a business with THIS mix of traffic actually feels. |
-| 857 | 1 | `public Flow flow()` | The road as it stands, its streams' throughput read once for as many mixes as are asked of it (AP12): read while the road does not change. |
-| 860 | 25 | **type** `public final class Flow` | throughputFor() of one road, for many mixes. |
-| 867 | 3 | `private Flow()` _(in InfrastructureManager.Flow)_ |  |
-| 872 | 12 | `public double throughputFor(double[] mix)` _(in InfrastructureManager.Flow)_ | The ratio a business with this mix of traffic feels (InfrastructureManager.throughputFor()). |
-| 887 | 10 | `public double cityThroughput()` | What the city as a whole is getting through, blended over its own traffic. |
+| 637 | 4 | `void restoreFoundingFare(double dial)` | No month has charged this fare yet. |
+| 649 | 6 | `public static double transitChosen(double driveCost, double rideCost)` | The share of a cell that chooses transit, driving at one cost and riding at the other: 1/2 at equal costs, 1 at a ride of half the drive or less, 0 at twice it or more, the straight line in (drive - ride) / (drive + r... |
+| 657 | 1 | `public double ownersChoosingAt(double dial)` | The owners in reach who choose the bus on cost, at a dial: a ride (the dial at fareLevel) against a journey's fuel. |
+| 660 | 4 | `public double ownersRidingAt(double dial)` | ...and who ride, at a dial: those, and of the rest the jam's share, walked down by the old fare curve (ridershipAt()). |
+| 666 | 1 | `public double getCaptiveCommuters()` | The commuters with no car of their own: the captive share of the commuters. |
+| 669 | 1 | `public double getCaptiveDemand()` | ...those of them a line reaches: TRANSIT_MAX_SHARE of them. |
+| 672 | 1 | `public double getCaptiveRiders()` | ...and those who ride, whatever the fare: all in reach, to the seats. |
+| 675 | 1 | `public double getWalking()` | The car-less who walk: out of reach of a line, or with no seat on it. |
+| 678 | 1 | `public double getOwnerCommuters()` | The commuters with a car of their own. |
+| 681 | 4 | `public double choiceRidersAt(double dial)` | The owners who ride at a dial: those in reach who ride (ownersRidingAt()), to the seats the car-less left. |
+| 687 | 1 | `public double getChoiceRiders()` | ...at the month's dial. |
+| 690 | 1 | `public double getDrivers()` | The owners who drive: those who are not on a bus. |
+| 700 | 3 | `public double getTransitRiders()` | Commuters actually carried off the road this month (0.7.49): the car-less in reach, to the seats (getCaptiveRiders()), and the owners in reach who chose the bus or were put on it by the jam, to the seats left (getChoi... |
+| 714 | 1 | `public double getTransitRoadCeiling()` | The second ceiling: what the road under the transit lets it carry, TRANSIT_NEEDS_ROAD times the street capacity. |
+| 717 | 1 | `public double getTransitShareCeiling()` | The third: TRANSIT_MAX_SHARE of the commuters, of each group - the most a city's lines reach. |
+| 720 | 1 | `public double getTransitCeiling()` | The lowest of the three ceilings - the stock, the road under it, the share - which is what a free system would carry. |
+| 723 | 4 | `public double getRiderShare()` | The share of the commuters who ride transit this month (UX21, the Transit page's head): getTransitRiders() over the commuters' load; 0 with none. |
+| 729 | 4 | `public int getTransitBinding()` | Which of the three ceilings binds, as getTransitCeiling() takes the lowest (UX21, the Transit page lights it): 0 the stock (getTransitCapacity()), 1 the road under it (getTransitRoadCeiling()), 2 the share (getTransit... |
+| 735 | 1 | `public double getRidersAtFare()` | ...what the fare's curve (ridershipAt()) leaves of it: the funnel's step until 0.7.49, before the cars walked it down (willingToRide()); the Transit page draws the riders by reason since, and nothing in the month read... |
+| 738 | 1 | `public double ridersAt(double fare)` | The riders at a fare the city has not set, with today's ceilings, cars and fuel: the car-less, who ride at any fare, and the owners at it. |
+| 748 | 1 | `public double faresAt(double fare)` | ...and a month of fares from them (0.7.38): those riders at a month of journeys each, each journey charged the dial at the level the fare is struck at (TaxPolicy.chargedFare(), since 0.7.45 - the UI spec's B7: it pric... |
+| 754 | 1 | `public void setFareLevel(double level)` | Told by Game.restrikeMoneyConstants(); anything not positive is ignored. |
+| 757 | 1 | `public double getFareLevel()` | The level a ride is charged at. |
+| 763 | 1 | `public void setFareUnit(double unit)` | Told by Game.restrikeMoneyConstants() and Game.reformCurrency(); anything not positive is ignored. |
+| 766 | 1 | `public double getFareUnit()` | The unit the dial is read in founding money at. |
+| 776 | 1 | `public double backOnTheRoadAt(double fare)` | The trips a fare would put back onto the road (0.7.38), negative for trips it would take off: the riders it loses against today's, each asking carRoadFactor() of the road, as getEffectiveLoad() counts a commuter who d... |
+| 779 | 10 | `public double roadCostOf(Traffic stream)` | What one unit of a stream costs the road, after the highways are counted. |
+| 797 | 8 | `public double getEffectiveLoad()` | What the road is actually being asked to carry, after transit has taken its riders and the highways have eased the lorries. |
+| 816 | 18 | `public double throughputOf(Traffic stream)` | What each stream actually gets through. |
+| 860 | 1 | `public double throughputFor(double[] mix)` | The ratio a business with THIS mix of traffic actually feels. |
+| 863 | 1 | `public Flow flow()` | The road as it stands, its streams' throughput read once for as many mixes as are asked of it (AP12): read while the road does not change. |
+| 866 | 25 | **type** `public final class Flow` | throughputFor() of one road, for many mixes. |
+| 873 | 3 | `private Flow()` _(in InfrastructureManager.Flow)_ |  |
+| 878 | 12 | `public double throughputFor(double[] mix)` _(in InfrastructureManager.Flow)_ | The ratio a business with this mix of traffic feels (InfrastructureManager.throughputFor()). |
+| 893 | 10 | `public double cityThroughput()` | What the city as a whole is getting through, blended over its own traffic. |
 
-### STREETS AND HIGHWAYS, TWO NEEDS (FR7, 2026-10-18) (lines 898-1042)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 984 | 5 | `public void setThrough(double highwayCapacity, double builtUpSqFt, double gateLoad)` | What the streets-and-highways split reads off the stock, handed over beside setModes() by ServicesManager.updateInfrastructure(): all three are pure functions of what is standing, so none of them is saved. |
-| 991 | 1 | `private boolean hasHighway()` | Whether a highway stands: the one test that takes a city off the old single-pool line. |
-| 994 | 1 | `public double getHighwayCapacity()` | The raw capacity of the highways standing: what carries the through trips, and nothing else. |
-| 997 | 1 | `public double getStreetCapacity()` | The streets' capacity: all of it with no highway standing, else the pool less the highways - a highway gives no access. |
-| 1000 | 1 | `public double getBuiltUpKm2()` | The land under the buildings standing, in km2. |
-| 1003 | 1 | `public double getGateLoad()` | The road load of the freight gates, which goes through whole. |
-| 1006 | 4 | `public double getThroughShare()` | The part of the load past the gates that is through trips, 0 to THROUGH_MAX_SHARE, by the built-up area. |
-| 1012 | 4 | `private double throughAt(double e)` | The through trips at an effective load e: the share of what is past the gates plus the gates, held to the load itself. |
-| 1018 | 1 | `public double getThroughLoad()` | The through trips the city makes, in trips a month - the load that wants a highway. |
-| 1021 | 1 | `private double carriedAt(double e)` | What the highways carry of it: up to FREE_FLOW of their capacity, where they run at free flow by construction. |
-| 1024 | 1 | `public double getThroughOnHighways()` | ...the trips on the highways. |
-| 1027 | 4 | `public double getThroughOverflow()` | The through trips with no highway to take them, driven on the streets instead. |
-| 1033 | 3 | `public double getThroughServed()` | The share of the through trips the highways carry, as the other gauges read served: capacity at free flow over the through load, unclamped (+∞ with no through trips). |
-| 1038 | 4 | `public double getStreetLoad()` | The load on the streets: the effective load less what the highways carry; the effective load itself with no highway standing. |
-
-### REPAIRS BY TRAFFIC (FR7 2.2) (lines 1043-1081)
+### STREETS AND HIGHWAYS, TWO NEEDS (FR7, 2026-10-18) (lines 904-1048)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1065 | 3 | `public static double vehiclesADay(double streetUtilisation)` | Vehicles a day a street carries at a utilisation. |
-| 1075 | 6 | `public static double gravelWearAt(double streetUtilisation)` | How many times the flat repairs a Gravel Road is charged at a street utilisation: 1, exactly, up to GRAVEL_QUIET_VEHICLES_A_DAY, and past it (vehiclesADay / GRAVEL_QUIET_VEHICLES_A_DAY) squared. |
+| 990 | 5 | `public void setThrough(double highwayCapacity, double builtUpSqFt, double gateLoad)` | What the streets-and-highways split reads off the stock, handed over beside setModes() by ServicesManager.updateInfrastructure(): all three are pure functions of what is standing, so none of them is saved. |
+| 997 | 1 | `private boolean hasHighway()` | Whether a highway stands: the one test that takes a city off the old single-pool line. |
+| 1000 | 1 | `public double getHighwayCapacity()` | The raw capacity of the highways standing: what carries the through trips, and nothing else. |
+| 1003 | 1 | `public double getStreetCapacity()` | The streets' capacity: all of it with no highway standing, else the pool less the highways - a highway gives no access. |
+| 1006 | 1 | `public double getBuiltUpKm2()` | The land under the buildings standing, in km2. |
+| 1009 | 1 | `public double getGateLoad()` | The road load of the freight gates, which goes through whole. |
+| 1012 | 4 | `public double getThroughShare()` | The part of the load past the gates that is through trips, 0 to THROUGH_MAX_SHARE, by the built-up area. |
+| 1018 | 4 | `private double throughAt(double e)` | The through trips at an effective load e: the share of what is past the gates plus the gates, held to the load itself. |
+| 1024 | 1 | `public double getThroughLoad()` | The through trips the city makes, in trips a month - the load that wants a highway. |
+| 1027 | 1 | `private double carriedAt(double e)` | What the highways carry of it: up to FREE_FLOW of their capacity, where they run at free flow by construction. |
+| 1030 | 1 | `public double getThroughOnHighways()` | ...the trips on the highways. |
+| 1033 | 4 | `public double getThroughOverflow()` | The through trips with no highway to take them, driven on the streets instead. |
+| 1039 | 3 | `public double getThroughServed()` | The share of the through trips the highways carry, as the other gauges read served: capacity at free flow over the through load, unclamped (+∞ with no through trips). |
+| 1044 | 4 | `public double getStreetLoad()` | The load on the streets: the effective load less what the highways carry; the effective load itself with no highway standing. |
 
-### results (lines 1082-1220)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1084 | 1 | `public double getCapacity()` |  |
-| 1085 | 1 | `public double getLoad()` |  |
-| 1088 | 3 | `public double getBuiltCapacity()` | Built capacity only - what the player actually paid for. |
-| 1098 | 3 | `public double getFreeFlowLoad()` | The load past which traffic starts to slow: FREE_FLOW of the capacity (0.7.29, the Roads page's line). |
-| 1107 | 5 | `public double getUtilisation()` | Load over capacity. |
-| 1120 | 4 | `public double getServed()` | SERVED (0.7.41): capacity over the load the curve reads - the road's figure on every screen since Jerus's one rule for the gauges ("Served %, higher = better"), where it read how full, getUtilisation(). |
-| 1126 | 3 | `public static double throughputAtServed(double served)` | The flow at a served share of the traffic (0.7.41): throughputAt() at its load, one over it - the curve as the Roads page draws it, against served. |
-| 1137 | 4 | `public double getSpareCapacity()` | What the network could still take before it is full: capacity less the load the curve reads (0.7.29: it read the raw trips, which in a city with cars sit well under what the road carries - a road 161% full read 1,525 ... |
-| 1156 | 14 | `public double getThroughputRatio()` | What fraction of its business the city can actually conduct. |
-| 1178 | 7 | `public static double throughputAt(double utilisation)` | The curve itself, at any use of the road (0.7.29): 1 up to FREE_FLOW, then FREE_FLOW over the use, floored at MIN_THROUGHPUT. |
-| 1186 | 3 | `public boolean isCongested()` |  |
-| 1191 | 3 | `public boolean isStrained()` | True while there is still room, but not much. |
-| 1208 | 4 | `public double getHeadroom()` | How much more the network could carry before traffic starts to slow. |
-| 1214 | 6 | `public String getStatus()` | One line for the city panel. |
-
-### FROM TRIPS TO THE ROAD (0.7.29) (lines 1221-1358)
+### REPAIRS BY TRAFFIC (FR7 2.2) (lines 1049-1087)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1243 | 32 | **type** `public record RoadBreakdown(double[] raw, double transitOff, double carsAdd, double[] freightOff, double[] ...` | The effective load, taken apart: by stream, in Traffic order, the trips made (raw) and the trips on the road (onRoad); the commuters transit carried off it; what the cars add; what the highways and the railway take of... |
-| 1247 | 1 | `public double withoutCars()` _(in InfrastructureManager.RoadBreakdown)_ | The road with nobody driving: the load less what the cars add (the Roads page's "without cars"). |
-| 1250 | 4 | `public double costPerTrip(Traffic stream)` _(in InfrastructureManager.RoadBreakdown)_ | What one trip of a stream asks of the road once it is on it: on the road over trips made; 1 with none made. |
-| 1256 | 1 | `public double ridersAsDrivers()` _(in InfrastructureManager.RoadBreakdown)_ | What the commuters on transit would ask of the road if they drove instead, at today's car factor. |
-| 1259 | 1 | `public double driving()` _(in InfrastructureManager.RoadBreakdown)_ | The commuters still driving: those not on transit. |
-| 1262 | 5 | `public double freightOffTotal()` _(in InfrastructureManager.RoadBreakdown)_ | What the highways and the railway take off the freight, both streams together. |
-| 1269 | 5 | `public double rawTotal()` _(in InfrastructureManager.RoadBreakdown)_ | The trips made, all three streams together. |
-| 1277 | 21 | `public RoadBreakdown roadBreakdown()` | The walk from the trips the city makes to the load on its road, by the arithmetic getEffectiveLoad() sums. |
-| 1308 | 4 | `public InfrastructureManager with(double capacityAdded, double highwayAdded, double transitAdded, double loadAdded, double[] st...` | This network with buildings added to it (0.7.24): a copy, every input as it stands, and the added roads' capacity, their grade-separated share, the added transit and the load the added buildings put on the road. |
-| 1322 | 27 | `public InfrastructureManager with(double capacityAdded, double highwayAdded, double transitAdded, double loadAdded, double[] st...` | ...and the streets-and-highways split's inputs too (FR7): the raw capacity of the highways added, the ground the added buildings stand on (less when a paving frees some, so it may be negative) and the road load of the... |
-| 1350 | 8 | `public void reset()` |  |
+| 1071 | 3 | `public static double vehiclesADay(double streetUtilisation)` | Vehicles a day a street carries at a utilisation. |
+| 1081 | 6 | `public static double gravelWearAt(double streetUtilisation)` | How many times the flat repairs a Gravel Road is charged at a street utilisation: 1, exactly, up to GRAVEL_QUIET_VEHICLES_A_DAY, and past it (vehiclesADay / GRAVEL_QUIET_VEHICLES_A_DAY) squared. |
+
+### results (lines 1088-1226)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1090 | 1 | `public double getCapacity()` |  |
+| 1091 | 1 | `public double getLoad()` |  |
+| 1094 | 3 | `public double getBuiltCapacity()` | Built capacity only - what the player actually paid for. |
+| 1104 | 3 | `public double getFreeFlowLoad()` | The load past which traffic starts to slow: FREE_FLOW of the capacity (0.7.29, the Roads page's line). |
+| 1113 | 5 | `public double getUtilisation()` | Load over capacity. |
+| 1126 | 4 | `public double getServed()` | SERVED (0.7.41): capacity over the load the curve reads - the road's figure on every screen since Jerus's one rule for the gauges ("Served %, higher = better"), where it read how full, getUtilisation(). |
+| 1132 | 3 | `public static double throughputAtServed(double served)` | The flow at a served share of the traffic (0.7.41): throughputAt() at its load, one over it - the curve as the Roads page draws it, against served. |
+| 1143 | 4 | `public double getSpareCapacity()` | What the network could still take before it is full: capacity less the load the curve reads (0.7.29: it read the raw trips, which in a city with cars sit well under what the road carries - a road 161% full read 1,525 ... |
+| 1162 | 14 | `public double getThroughputRatio()` | What fraction of its business the city can actually conduct. |
+| 1184 | 7 | `public static double throughputAt(double utilisation)` | The curve itself, at any use of the road (0.7.29): 1 up to FREE_FLOW, then FREE_FLOW over the use, floored at MIN_THROUGHPUT. |
+| 1192 | 3 | `public boolean isCongested()` |  |
+| 1197 | 3 | `public boolean isStrained()` | True while there is still room, but not much. |
+| 1214 | 4 | `public double getHeadroom()` | How much more the network could carry before traffic starts to slow. |
+| 1220 | 6 | `public String getStatus()` | One line for the city panel. |
+
+### FROM TRIPS TO THE ROAD (0.7.29) (lines 1227-1364)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1249 | 32 | **type** `public record RoadBreakdown(double[] raw, double transitOff, double carsAdd, double[] freightOff, double[] ...` | The effective load, taken apart: by stream, in Traffic order, the trips made (raw) and the trips on the road (onRoad); the commuters transit carried off it; what the cars add; what the highways and the railway take of... |
+| 1253 | 1 | `public double withoutCars()` _(in InfrastructureManager.RoadBreakdown)_ | The road with nobody driving: the load less what the cars add (the Roads page's "without cars"). |
+| 1256 | 4 | `public double costPerTrip(Traffic stream)` _(in InfrastructureManager.RoadBreakdown)_ | What one trip of a stream asks of the road once it is on it: on the road over trips made; 1 with none made. |
+| 1262 | 1 | `public double ridersAsDrivers()` _(in InfrastructureManager.RoadBreakdown)_ | What the commuters on transit would ask of the road if they drove instead, at today's car factor. |
+| 1265 | 1 | `public double driving()` _(in InfrastructureManager.RoadBreakdown)_ | The commuters still driving: those not on transit. |
+| 1268 | 5 | `public double freightOffTotal()` _(in InfrastructureManager.RoadBreakdown)_ | What the highways and the railway take off the freight, both streams together. |
+| 1275 | 5 | `public double rawTotal()` _(in InfrastructureManager.RoadBreakdown)_ | The trips made, all three streams together. |
+| 1283 | 21 | `public RoadBreakdown roadBreakdown()` | The walk from the trips the city makes to the load on its road, by the arithmetic getEffectiveLoad() sums. |
+| 1314 | 4 | `public InfrastructureManager with(double capacityAdded, double highwayAdded, double transitAdded, double loadAdded, double[] st...` | This network with buildings added to it (0.7.24): a copy, every input as it stands, and the added roads' capacity, their grade-separated share, the added transit and the load the added buildings put on the road. |
+| 1328 | 27 | `public InfrastructureManager with(double capacityAdded, double highwayAdded, double transitAdded, double loadAdded, double[] st...` | ...and the streets-and-highways split's inputs too (FR7): the raw capacity of the highways added, the ground the added buildings stand on (less when a paving frees some, so it may be negative) and the road load of the... |
+| 1356 | 8 | `public void reset()` |  |
 

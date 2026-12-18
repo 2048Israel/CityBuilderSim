@@ -1,4 +1,4 @@
-# WorldData.java - 1,207 lines · 109 methods · 24 constants · model
+# WorldData.java - 1,220 lines · 110 methods · 25 constants · model
 
 `ham/citybuildersim/WorldData.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -52,7 +52,7 @@
 
 **Uses:** [Freight](Freight.md) (10), [EarthData](EarthData.md) (8), [Money](Money.md) (5), [PriceLevel](PriceLevel.md) (2), [CityCalendar](CityCalendar.md) (1)
 
-**Used by (36):** [CopperRefiningCheck](CopperRefiningCheck.md), [DenominationCheck](DenominationCheck.md), [DeterminismCheck](DeterminismCheck.md), [FoundingScreen](FoundingScreen.md), [Game](Game.md), [GlobeCheck](GlobeCheck.md), [GoldPriceCheck](GoldPriceCheck.md), [InterestAbroadCheck](InterestAbroadCheck.md), [LandFactors](LandFactors.md), [LandNationsCheck](LandNationsCheck.md), [LandSellers](LandSellers.md), [LandTable](LandTable.md), [MapCheck](MapCheck.md), [MapView](MapView.md), [MoneyReformCheck](MoneyReformCheck.md), [Nations](Nations.md), [NationsCheck](NationsCheck.md), [NationsMap](NationsMap.md), [PartnerCallsCheck](PartnerCallsCheck.md), [PartnersCheck](PartnersCheck.md), [PartnersPage](PartnersPage.md), [PartnersView](PartnersView.md), [PegAnchorCheck](PegAnchorCheck.md), [PriceLevelCheck](PriceLevelCheck.md), [RES5Check](RES5Check.md), [RankingsCheck](RankingsCheck.md), [ReadPathCheck](ReadPathCheck.md), [RealDollarCheck](RealDollarCheck.md), [SaveFileCheck](SaveFileCheck.md), [VaultMoneysCheck](VaultMoneysCheck.md), [WorldDataCheck](WorldDataCheck.md), [WorldMarket](WorldMarket.md), [WorldMarketCheck](WorldMarketCheck.md), [WorldMeasuresCheck](WorldMeasuresCheck.md), [WorldMoneys](WorldMoneys.md), [WorldMoneysCheck](WorldMoneysCheck.md)
+**Used by (38):** [CopperRefiningCheck](CopperRefiningCheck.md), [DenominationCheck](DenominationCheck.md), [DeterminismCheck](DeterminismCheck.md), [FoundingMoney](FoundingMoney.md), [FoundingScreen](FoundingScreen.md), [Game](Game.md), [GlobeCheck](GlobeCheck.md), [GoldPriceCheck](GoldPriceCheck.md), [InterestAbroadCheck](InterestAbroadCheck.md), [LandFactors](LandFactors.md), [LandNationsCheck](LandNationsCheck.md), [LandSellers](LandSellers.md), [LandTable](LandTable.md), [MapCheck](MapCheck.md), [MapView](MapView.md), [MoneyReformCheck](MoneyReformCheck.md), [Nations](Nations.md), [NationsCheck](NationsCheck.md), [NationsMap](NationsMap.md), [NewGameCheck](NewGameCheck.md), [PartnerCallsCheck](PartnerCallsCheck.md), [PartnersCheck](PartnersCheck.md), [PartnersPage](PartnersPage.md), [PartnersView](PartnersView.md), [PegAnchorCheck](PegAnchorCheck.md), [PriceLevelCheck](PriceLevelCheck.md), [RES5Check](RES5Check.md), [RankingsCheck](RankingsCheck.md), [ReadPathCheck](ReadPathCheck.md), [RealDollarCheck](RealDollarCheck.md), [SaveFileCheck](SaveFileCheck.md), [VaultMoneysCheck](VaultMoneysCheck.md), [WorldDataCheck](WorldDataCheck.md), [WorldMarket](WorldMarket.md), [WorldMarketCheck](WorldMarketCheck.md), [WorldMeasuresCheck](WorldMeasuresCheck.md), [WorldMoneys](WorldMoneys.md), [WorldMoneysCheck](WorldMoneysCheck.md)
 
 ## Sections
 
@@ -60,17 +60,17 @@
 |---:|---|
 | 142 | THE RECORDS - what a layer's rows come to |
 | 282 | THE FILE - where the bytes come from, the header and the layer table |
-| 564 | FIGURES AS THE FILE WRITES THEM |
-| 599 | THE STAND-IN CENTURY (EP1, 2026-10-31) |
-| 693 | META |
-| 743 | NATIONS |
-| 815 | MONEYS |
-| 879 | PATHS |
-| 945 | GOODS AND TRADE |
-| 1034 | FREIGHT |
-| 1056 | THE OWNER LAYER - a nation for every cell |
-| 1125 | THE LINES - Natural Earth's admin-0 land boundaries |
-| 1150 | PRICES - each good's real price path (WN1, spec 7.1) |
+| 577 | FIGURES AS THE FILE WRITES THEM |
+| 612 | THE STAND-IN CENTURY (EP1, 2026-10-31) |
+| 706 | META |
+| 756 | NATIONS |
+| 828 | MONEYS |
+| 892 | PATHS |
+| 958 | GOODS AND TRADE |
+| 1047 | FREIGHT |
+| 1069 | THE OWNER LAYER - a nation for every cell |
+| 1138 | THE LINES - Natural Earth's admin-0 land boundaries |
+| 1163 | PRICES - each good's real price path (WN1, spec 7.1) |
 
 ## Constants
 
@@ -99,7 +99,8 @@
 | 134 | `WorldData.KIND_NATION` | `"nation", KIND_AREA = "area"` | A nations row's kind for a nation, and for an area. |
 | 137 | `WorldData.LAND_PER_SEA` | `"LAND_PER_SEA"` | The meta dial that weighs a land km against a sea km in the freight cost (FORMAT.txt, freight). |
 | 140 | `WorldData.HEAD_BYTES` | `16 + 64 *(2 + 255 + 33)` | The first eight bytes' length, the format version, the layer count, and the room a layer's header row takes at most: the head read to find the layers. |
-| 411 | `WorldData.NOT_NAMED_SAID` | `new java.util.concurrent.atomic.AtomicBoolean()` | Whether locate() has said, in this JVM, that the file is not named: it says it once (DeterminismCheck reads it in its control's child). |
+| 393 | `WorldData.SHARED_FILES` | `new HashMap<>()` | The world files opened for the land office and the founding quotes, by path: opened once per JVM and never closed (MapView keeps its own open the same way), so the cities of a JVM share them. |
+| 424 | `WorldData.NOT_NAMED_SAID` | `new java.util.concurrent.atomic.AtomicBoolean()` | Whether locate() has said, in this JVM, that the file is not named: it says it once (DeterminismCheck reads it in its control's child). |
 
 ## Fields (state)
 
@@ -153,14 +154,14 @@
 | 341 | `private List<String> priceSeries` |  |
 | 342 | `private double[][] priceValues` |  |
 | 343 | `private byte[][] priceMarks` |  |
-| 669 | `final String[] header` |  |
-| 670 | `final List<String[]> rows` |  |
+| 682 | `final String[] header` |  |
+| 683 | `final List<String[]> rows` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 71 | 1137 | **type** `public final class WorldData implements AutoCloseable` | The reader of world-1.bin, the nations' world as data: the 196 nations and the areas no nation holds, their borders (an owner a 15" cell, and the lines), the base year's trade by pair and good with the solve that made... |
+| 71 | 1150 | **type** `public final class WorldData implements AutoCloseable` | The reader of world-1.bin, the nations' world as data: the 196 nations and the areas no nation holds, their borders (an owner a 15" cell, and the lines), the base year's trade by pair and good with the solve that made... |
 
 ### THE RECORDS - what a layer's rows come to (lines 142-281)
 
@@ -189,7 +190,7 @@
 | 245 | 1 | `public double cost(int i, int j)` _(in WorldData.Freight)_ | The reference cost of the cheapest route. |
 | 251 | 29 | `public static Freight closure(int n, List<Edge> edges, double landPerSea)` _(in WorldData.Freight)_ | The table recomputed from edges as FORMAT.txt says: an edge costs sea km + landPerSea x land km, both ways; Floyd-Warshall with k, then i, then j ascending, a route replaced only when strictly cheaper, its sea and lan... |
 
-### THE FILE - where the bytes come from, the header and the layer table (lines 282-563)
+### THE FILE - where the bytes come from, the header and the layer table (lines 282-576)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -203,148 +204,149 @@
 | 351 | 22 | `public static WorldData open(Path file, int cacheTiles) throws IOException` | Opens a world file with an LRU of the given number of owner tiles. |
 | 375 | 3 | `public static WorldData of(byte[] bytes) throws IOException` | Reads a file of the layout held in memory (WorldDataCheck's fixture). |
 | 380 | 11 | `public static WorldData of(byte[] bytes, int cacheTiles) throws IOException` | Reads a file of the layout held in memory, with an LRU of the given number of owner tiles. |
-| 396 | 13 | `public static Path locate()` | Where the harness and, one day, the game find the file: the PROPERTY if it is set, else DATA_FILE if it is there; null if neither, and then, once per JVM, one line on System.err says so (DT1); the packaged game always... |
-| 413 | 71 | `private WorldData(Source source, int cacheTiles) throws IOException` |  |
-| 486 | 6 | `private static String utf(ByteBuffer b)` | A short-length-prefixed UTF-8 string (the header's, and a binary layer's). |
-| 494 | 1 | `public int version()` | The layout's version (FORMAT). |
-| 497 | 1 | `public List<Layer> layers()` | The layers, in the file's order. |
-| 500 | 5 | `public Layer layer(String name)` | A layer by name (LAYERS). |
-| 507 | 1 | `public boolean has(String name)` | Whether the file has a layer of that name. |
-| 510 | 1 | `public long size()` | The file's length, bytes. |
-| 513 | 4 | `public String fileName()` | The file's own name, from its meta's name row ("world-1", "world-1-fixture"; "world-1" where the row is missing), the prefix of identity(). |
-| 519 | 20 | `public synchronized String identity()` | The file's name (fileName()), a colon and the file's SHA-256 in hex. |
-| 541 | 3 | `public void close() throws IOException` |  |
-| 546 | 7 | `private byte[] whole(String name) throws IOException, DataFormatException` | A whole layer's bytes, inflated. |
-| 555 | 3 | `private ByteBuffer binary(String name) throws IOException, DataFormatException` | A whole binary layer, positioned at its start; call done() when it has been read to the end. |
-| 560 | 3 | `private static void done(String name, ByteBuffer b) throws IOException` | A layer must be read to its last byte: a layout read wrongly leaves bytes over or runs out. |
+| 395 | 9 | `static synchronized WorldData shared(Path path) throws IOException` |  |
+| 409 | 13 | `public static Path locate()` | Where the harness and, one day, the game find the file: the PROPERTY if it is set, else DATA_FILE if it is there; null if neither, and then, once per JVM, one line on System.err says so (DT1); the packaged game always... |
+| 426 | 71 | `private WorldData(Source source, int cacheTiles) throws IOException` |  |
+| 499 | 6 | `private static String utf(ByteBuffer b)` | A short-length-prefixed UTF-8 string (the header's, and a binary layer's). |
+| 507 | 1 | `public int version()` | The layout's version (FORMAT). |
+| 510 | 1 | `public List<Layer> layers()` | The layers, in the file's order. |
+| 513 | 5 | `public Layer layer(String name)` | A layer by name (LAYERS). |
+| 520 | 1 | `public boolean has(String name)` | Whether the file has a layer of that name. |
+| 523 | 1 | `public long size()` | The file's length, bytes. |
+| 526 | 4 | `public String fileName()` | The file's own name, from its meta's name row ("world-1", "world-1-fixture"; "world-1" where the row is missing), the prefix of identity(). |
+| 532 | 20 | `public synchronized String identity()` | The file's name (fileName()), a colon and the file's SHA-256 in hex. |
+| 554 | 3 | `public void close() throws IOException` |  |
+| 559 | 7 | `private byte[] whole(String name) throws IOException, DataFormatException` | A whole layer's bytes, inflated. |
+| 568 | 3 | `private ByteBuffer binary(String name) throws IOException, DataFormatException` | A whole binary layer, positioned at its start; call done() when it has been read to the end. |
+| 573 | 3 | `private static void done(String name, ByteBuffer b) throws IOException` | A layer must be read to its last byte: a layout read wrongly leaves bytes over or runs out. |
 
-### FIGURES AS THE FILE WRITES THEM (lines 564-598)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 569 | 8 | `public static double number(String s)` | A figure as the file writes it, or as Python's repr writes a float: "-" (missing), "" and "nan" are NaN, "inf" and "-inf" the infinities. |
-| 579 | 3 | `private static int integer(String s)` | A whole number as the file writes it; "-" (missing) is -1. |
-| 584 | 3 | `private static String text(String s)` | A text as the file writes it: "-" (missing) is null. |
-| 589 | 3 | `public static int monthNumber(int year, int month)` | The number of month yyyy-mm counted from January of FIRST_YEAR (the calendar's first year, month 0); month is 1 to 12. |
-| 594 | 4 | `public static String monthLabel(int month)` | A month's label, "yyyy-mm", the month counted from January of FIRST_YEAR. |
-
-### THE STAND-IN CENTURY (EP1, 2026-10-31) (lines 599-692)
+### FIGURES AS THE FILE WRITES THEM (lines 577-611)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 648 | 18 | `private static void pad(double[] in, byte[] inMarks, int rows, int count, int lead, int fileFirstYear, boolean nominal, double[...` | Rows of figures with the stand-in century put in front: out holds rows of (lead + count), each row the lead and then the file's count, in that order. |
-| 668 | 24 | **type** `private static final class Table` | A text layer's lines, the first (the column names) apart: header, rows. |
-| 672 | 8 | `Table(byte[] bytes, String layer) throws IOException` _(in WorldData.Table)_ |  |
-| 681 | 3 | `private static String[] split(String line)` _(in WorldData.Table)_ |  |
-| 685 | 1 | `boolean has(String name)` _(in WorldData.Table)_ |  |
-| 687 | 4 | `int col(String name, String layer) throws IOException` _(in WorldData.Table)_ |  |
+| 582 | 8 | `public static double number(String s)` | A figure as the file writes it, or as Python's repr writes a float: "-" (missing), "" and "nan" are NaN, "inf" and "-inf" the infinities. |
+| 592 | 3 | `private static int integer(String s)` | A whole number as the file writes it; "-" (missing) is -1. |
+| 597 | 3 | `private static String text(String s)` | A text as the file writes it: "-" (missing) is null. |
+| 602 | 3 | `public static int monthNumber(int year, int month)` | The number of month yyyy-mm counted from January of FIRST_YEAR (the calendar's first year, month 0); month is 1 to 12. |
+| 607 | 4 | `public static String monthLabel(int month)` | A month's label, "yyyy-mm", the month counted from January of FIRST_YEAR. |
 
-### META (lines 693-742)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 697 | 12 | `private void readMeta() throws IOException, DataFormatException` |  |
-| 711 | 1 | `public List<String[]> metaRows()` | The meta layer's rows, each the key and its fields. |
-| 714 | 4 | `public String meta(String key)` | The first field of the first meta row with that key (name, made, of, base_year, nations, areas, moneys, goods); null if there is none. |
-| 720 | 5 | `public List<Dial> dials()` | Every dial the pipeline used. |
-| 727 | 6 | `public double dial(String name)` | A dial's value; throws if the file has no such dial. |
-| 735 | 7 | `public List<Citation> sources()` | Every source the pipeline read. |
-
-### NATIONS (lines 743-814)
+### THE STAND-IN CENTURY (EP1, 2026-10-31) (lines 612-705)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 747 | 38 | `private void readNations() throws IOException, DataFormatException` |  |
-| 787 | 1 | `public List<Nation> nations()` | The nations then the areas, in number order (the list's index is the number less one). |
-| 790 | 1 | `public int nationCount()` | The N: how many of the rows are nations (the full file's is 196); the areas follow them. |
-| 793 | 1 | `public int areaCount()` | How many rows are areas. |
-| 796 | 4 | `public Nation nation(int number)` | The nation or area with that number, 1..N+A. |
-| 802 | 4 | `public int numberOf(String iso3)` | The number of the nation or area with that iso3 code; 0 if there is none. |
-| 808 | 6 | `public String moneyAt(int nation, int month)` | The code of the money a nation uses in a month (month 0 is January of FIRST_YEAR): the latest entry of its history from that month or before, the first entry covering the stand-in century from month 0; null for an are... |
+| 661 | 18 | `private static void pad(double[] in, byte[] inMarks, int rows, int count, int lead, int fileFirstYear, boolean nominal, double[...` | Rows of figures with the stand-in century put in front: out holds rows of (lead + count), each row the lead and then the file's count, in that order. |
+| 681 | 24 | **type** `private static final class Table` | A text layer's lines, the first (the column names) apart: header, rows. |
+| 685 | 8 | `Table(byte[] bytes, String layer) throws IOException` _(in WorldData.Table)_ |  |
+| 694 | 3 | `private static String[] split(String line)` _(in WorldData.Table)_ |  |
+| 698 | 1 | `boolean has(String name)` _(in WorldData.Table)_ |  |
+| 700 | 4 | `int col(String name, String layer) throws IOException` _(in WorldData.Table)_ |  |
 
-### MONEYS (lines 815-878)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 819 | 26 | `private void readMoneys() throws IOException, DataFormatException` |  |
-| 847 | 1 | `public List<Money> moneys()` | The moneys, in number order (the list's index is the number less one). |
-| 850 | 4 | `public int moneyNumber(String code)` | The number of the money with that ISO 4217 code; 0 if there is none. |
-| 856 | 1 | `public int firstMonth()` | The first month the rates run from (0, January of FIRST_YEAR). |
-| 859 | 1 | `public int months()` | How many months the rates run, the stand-in century's and the file's (1,512 for the full file: 1900-01 to 2025-12). |
-| 862 | 1 | `public int standInMonths()` | How many of the rates' first months the stand-in century made, not the file (1,200 for the full file; 0 for a file that reaches FIRST_YEAR itself). |
-| 865 | 1 | `public double rate(int money, int month)` | A money's average rate in a month, its units a US dollar; NaN in a month no nation used it. |
-| 868 | 1 | `public double rate(String code, int month)` | The same by the money's code. |
-| 871 | 1 | `public int rateMark(int money, int month)` | A money's rate's mark in a month. |
-| 873 | 5 | `private int rateIndex(int money, int month)` |  |
-
-### PATHS (lines 879-944)
+### META (lines 706-755)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 883 | 25 | `private void readPaths() throws IOException, DataFormatException` |  |
-| 910 | 1 | `public List<String> pathSeries()` | The paths' series, in the file's order (people, gdp_2015usd, gdp_usd, gdp_ppp, cpi, rate). |
-| 913 | 1 | `public String pathUnit(String series)` | A series' unit, as the file names it. |
-| 916 | 1 | `public int pathFirstYear()` | The first year of the paths: FIRST_YEAR (1900), or the file's own if it begins earlier. |
-| 919 | 1 | `public int pathYears()` | How many years the paths run (201: 1900 to 2100, the stand-in century's 100 and the file's 101). |
-| 922 | 1 | `public int standInYears()` | How many of the paths' first years the stand-in century made, not the file (100 for the full file, which begins in FILE_FIRST_YEAR; 0 for a file that reaches FIRST_YEAR itself). |
-| 925 | 1 | `public int pathNations()` | The nations the paths hold (the N; the areas have none). |
-| 928 | 1 | `public double pathValue(String series, int nation, int year)` | A series' value for a nation (1..N) in a year; NaN where there is none. |
-| 931 | 1 | `public int pathMark(String series, int nation, int year)` | The mark of that value. |
-| 933 | 5 | `private int seriesIndex(String series)` |  |
-| 939 | 5 | `private int pathIndex(int nation, int year)` |  |
+| 710 | 12 | `private void readMeta() throws IOException, DataFormatException` |  |
+| 724 | 1 | `public List<String[]> metaRows()` | The meta layer's rows, each the key and its fields. |
+| 727 | 4 | `public String meta(String key)` | The first field of the first meta row with that key (name, made, of, base_year, nations, areas, moneys, goods); null if there is none. |
+| 733 | 5 | `public List<Dial> dials()` | Every dial the pipeline used. |
+| 740 | 6 | `public double dial(String name)` | A dial's value; throws if the file has no such dial. |
+| 748 | 7 | `public List<Citation> sources()` | Every source the pipeline read. |
 
-### GOODS AND TRADE (lines 945-1033)
+### NATIONS (lines 756-827)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 949 | 31 | `private void readGoods() throws IOException, DataFormatException` |  |
-| 981 | 31 | `private void readTrade() throws IOException, DataFormatException` |  |
-| 1014 | 1 | `public List<TradedGood> goods()` | The traded goods, in number order (the list's index is the number less one). |
-| 1017 | 1 | `public int goodCount()` | How many goods are traded (G). |
-| 1020 | 1 | `public TradedGood good(int number)` | The good with that number, 1..G. |
-| 1023 | 4 | `public int goodNumber(String key)` | The number of the good with that key (the Good constant's name); 0 if there is none. |
-| 1029 | 1 | `public int tradeBaseYear()` | The year the trade is of. |
-| 1032 | 1 | `public Flows trade(int good)` | One good's trade: its pairs, and each nation's make and use. |
+| 760 | 38 | `private void readNations() throws IOException, DataFormatException` |  |
+| 800 | 1 | `public List<Nation> nations()` | The nations then the areas, in number order (the list's index is the number less one). |
+| 803 | 1 | `public int nationCount()` | The N: how many of the rows are nations (the full file's is 196); the areas follow them. |
+| 806 | 1 | `public int areaCount()` | How many rows are areas. |
+| 809 | 4 | `public Nation nation(int number)` | The nation or area with that number, 1..N+A. |
+| 815 | 4 | `public int numberOf(String iso3)` | The number of the nation or area with that iso3 code; 0 if there is none. |
+| 821 | 6 | `public String moneyAt(int nation, int month)` | The code of the money a nation uses in a month (month 0 is January of FIRST_YEAR): the latest entry of its history from that month or before, the first entry covering the stand-in century from month 0; null for an are... |
 
-### FREIGHT (lines 1034-1055)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1038 | 11 | `private void readFreight() throws IOException, DataFormatException` |  |
-| 1051 | 1 | `public Freight freight()` | The freight table and its edges. |
-| 1054 | 1 | `public Freight closure()` | The table recomputed from the edges (Freight.closure()), with this file's LAND_PER_SEA dial: FORMAT.txt says it is the stored table. |
-
-### THE OWNER LAYER - a nation for every cell (lines 1056-1124)
+### MONEYS (lines 828-891)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1061 | 1 | `public static int tile(int lat0, int lon0)` | The number of the 1-degree tile whose south-west corner is (lat0, lon0) (EarthData's). |
-| 1064 | 1 | `public int ownerEntry(int tile)` | A tile's index entry: its blob's length when above 0; otherwise the tile is uniform, owned by minus this (0: no one). |
-| 1067 | 4 | `public int ownerUniform(int tile)` | The owner of a uniform tile; -1 where the tile has two owners or more (a blob). |
-| 1073 | 6 | `public byte[] ownerTile(int tile)` | A blob tile's 57,600 bytes, row r from the north, column c from the west at r * 240 + c, a byte an owner number (mask with 0xFF); null for a uniform tile. |
-| 1081 | 1 | `public synchronized int inflations()` | How many blobs this reader has inflated (an LRU hit inflates none). |
-| 1084 | 23 | `private synchronized byte[] blob(Layer l, int tile, int len)` | A blob, from the LRU or the file. |
-| 1109 | 6 | `public int ownerCell(int tile, int r, int c)` | The owner of the cell at row r from the north, column c from the west of a tile: 0 for no one. |
-| 1117 | 7 | `public int ownerAt(double lat, double lon)` | The owner at a point, the cell holding its north and west edges (WHERE A POINT FALLS): a nation or an area's number, 0 for no one. |
+| 832 | 26 | `private void readMoneys() throws IOException, DataFormatException` |  |
+| 860 | 1 | `public List<Money> moneys()` | The moneys, in number order (the list's index is the number less one). |
+| 863 | 4 | `public int moneyNumber(String code)` | The number of the money with that ISO 4217 code; 0 if there is none. |
+| 869 | 1 | `public int firstMonth()` | The first month the rates run from (0, January of FIRST_YEAR). |
+| 872 | 1 | `public int months()` | How many months the rates run, the stand-in century's and the file's (1,512 for the full file: 1900-01 to 2025-12). |
+| 875 | 1 | `public int standInMonths()` | How many of the rates' first months the stand-in century made, not the file (1,200 for the full file; 0 for a file that reaches FIRST_YEAR itself). |
+| 878 | 1 | `public double rate(int money, int month)` | A money's average rate in a month, its units a US dollar; NaN in a month no nation used it. |
+| 881 | 1 | `public double rate(String code, int month)` | The same by the money's code. |
+| 884 | 1 | `public int rateMark(int money, int month)` | A money's rate's mark in a month. |
+| 886 | 5 | `private int rateIndex(int money, int month)` |  |
 
-### THE LINES - Natural Earth's admin-0 land boundaries (lines 1125-1149)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1129 | 17 | `private void readLines() throws IOException, DataFormatException` |  |
-| 1148 | 1 | `public List<Border> lines()` | The border lines, in the file's order. |
-
-### PRICES - each good's real price path (WN1, spec 7.1) (lines 1150-1207)
+### PATHS (lines 892-957)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1155 | 1 | `public boolean hasPrices()` | Whether the file has the prices layer: a file baked before WN1's has none, and is read all the same (WorldDataCheck's first section says it is not FORMAT.txt's ten layers). |
-| 1157 | 23 | `private void readPrices() throws IOException, DataFormatException` |  |
-| 1182 | 1 | `public int priceFirstYear()` | The first year of the price paths: FIRST_YEAR (1900), or the file's own if it begins earlier. |
-| 1185 | 1 | `public int priceYears()` | How many years the price paths run (126: 1900 to 2025, the stand-in century's 100 and the file's 26). |
-| 1188 | 1 | `public int priceStandInYears()` | How many of the price paths' first years the stand-in century made, not the file (100 for the full file; 0 for a file that reaches FIRST_YEAR itself). |
-| 1191 | 4 | `public String priceSeries(int good)` | The Pink Sheet series a good's price follows (its column title; a proxy's too), the good numbered 1..G. |
-| 1197 | 1 | `public double price(int good, int year)` | A good's price in a year, the series' nominal annual price over the US CPI as a ratio to 2025's (so 2025 is 1); NaN where there is none. |
-| 1200 | 1 | `public int priceMark(int good, int year)` | The mark of that price: 3 the good's own series, 1 a proxy's. |
-| 1202 | 5 | `private int priceIndex(int year)` |  |
+| 896 | 25 | `private void readPaths() throws IOException, DataFormatException` |  |
+| 923 | 1 | `public List<String> pathSeries()` | The paths' series, in the file's order (people, gdp_2015usd, gdp_usd, gdp_ppp, cpi, rate). |
+| 926 | 1 | `public String pathUnit(String series)` | A series' unit, as the file names it. |
+| 929 | 1 | `public int pathFirstYear()` | The first year of the paths: FIRST_YEAR (1900), or the file's own if it begins earlier. |
+| 932 | 1 | `public int pathYears()` | How many years the paths run (201: 1900 to 2100, the stand-in century's 100 and the file's 101). |
+| 935 | 1 | `public int standInYears()` | How many of the paths' first years the stand-in century made, not the file (100 for the full file, which begins in FILE_FIRST_YEAR; 0 for a file that reaches FIRST_YEAR itself). |
+| 938 | 1 | `public int pathNations()` | The nations the paths hold (the N; the areas have none). |
+| 941 | 1 | `public double pathValue(String series, int nation, int year)` | A series' value for a nation (1..N) in a year; NaN where there is none. |
+| 944 | 1 | `public int pathMark(String series, int nation, int year)` | The mark of that value. |
+| 946 | 5 | `private int seriesIndex(String series)` |  |
+| 952 | 5 | `private int pathIndex(int nation, int year)` |  |
+
+### GOODS AND TRADE (lines 958-1046)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 962 | 31 | `private void readGoods() throws IOException, DataFormatException` |  |
+| 994 | 31 | `private void readTrade() throws IOException, DataFormatException` |  |
+| 1027 | 1 | `public List<TradedGood> goods()` | The traded goods, in number order (the list's index is the number less one). |
+| 1030 | 1 | `public int goodCount()` | How many goods are traded (G). |
+| 1033 | 1 | `public TradedGood good(int number)` | The good with that number, 1..G. |
+| 1036 | 4 | `public int goodNumber(String key)` | The number of the good with that key (the Good constant's name); 0 if there is none. |
+| 1042 | 1 | `public int tradeBaseYear()` | The year the trade is of. |
+| 1045 | 1 | `public Flows trade(int good)` | One good's trade: its pairs, and each nation's make and use. |
+
+### FREIGHT (lines 1047-1068)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1051 | 11 | `private void readFreight() throws IOException, DataFormatException` |  |
+| 1064 | 1 | `public Freight freight()` | The freight table and its edges. |
+| 1067 | 1 | `public Freight closure()` | The table recomputed from the edges (Freight.closure()), with this file's LAND_PER_SEA dial: FORMAT.txt says it is the stored table. |
+
+### THE OWNER LAYER - a nation for every cell (lines 1069-1137)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1074 | 1 | `public static int tile(int lat0, int lon0)` | The number of the 1-degree tile whose south-west corner is (lat0, lon0) (EarthData's). |
+| 1077 | 1 | `public int ownerEntry(int tile)` | A tile's index entry: its blob's length when above 0; otherwise the tile is uniform, owned by minus this (0: no one). |
+| 1080 | 4 | `public int ownerUniform(int tile)` | The owner of a uniform tile; -1 where the tile has two owners or more (a blob). |
+| 1086 | 6 | `public byte[] ownerTile(int tile)` | A blob tile's 57,600 bytes, row r from the north, column c from the west at r * 240 + c, a byte an owner number (mask with 0xFF); null for a uniform tile. |
+| 1094 | 1 | `public synchronized int inflations()` | How many blobs this reader has inflated (an LRU hit inflates none). |
+| 1097 | 23 | `private synchronized byte[] blob(Layer l, int tile, int len)` | A blob, from the LRU or the file. |
+| 1122 | 6 | `public int ownerCell(int tile, int r, int c)` | The owner of the cell at row r from the north, column c from the west of a tile: 0 for no one. |
+| 1130 | 7 | `public int ownerAt(double lat, double lon)` | The owner at a point, the cell holding its north and west edges (WHERE A POINT FALLS): a nation or an area's number, 0 for no one. |
+
+### THE LINES - Natural Earth's admin-0 land boundaries (lines 1138-1162)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1142 | 17 | `private void readLines() throws IOException, DataFormatException` |  |
+| 1161 | 1 | `public List<Border> lines()` | The border lines, in the file's order. |
+
+### PRICES - each good's real price path (WN1, spec 7.1) (lines 1163-1220)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1168 | 1 | `public boolean hasPrices()` | Whether the file has the prices layer: a file baked before WN1's has none, and is read all the same (WorldDataCheck's first section says it is not FORMAT.txt's ten layers). |
+| 1170 | 23 | `private void readPrices() throws IOException, DataFormatException` |  |
+| 1195 | 1 | `public int priceFirstYear()` | The first year of the price paths: FIRST_YEAR (1900), or the file's own if it begins earlier. |
+| 1198 | 1 | `public int priceYears()` | How many years the price paths run (126: 1900 to 2025, the stand-in century's 100 and the file's 26). |
+| 1201 | 1 | `public int priceStandInYears()` | How many of the price paths' first years the stand-in century made, not the file (100 for the full file; 0 for a file that reaches FIRST_YEAR itself). |
+| 1204 | 4 | `public String priceSeries(int good)` | The Pink Sheet series a good's price follows (its column title; a proxy's too), the good numbered 1..G. |
+| 1210 | 1 | `public double price(int good, int year)` | A good's price in a year, the series' nominal annual price over the US CPI as a ratio to 2025's (so 2025 is 1); NaN where there is none. |
+| 1213 | 1 | `public int priceMark(int good, int year)` | The mark of that price: 3 the good's own series, 1 a proxy's. |
+| 1215 | 5 | `private int priceIndex(int year)` |  |
 

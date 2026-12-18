@@ -809,6 +809,7 @@ public class Game {
         if (starting && founding.isUnfitted()) unfitTheFounding();
         if (starting) {
             foundOnGold();
+            foundInLocalMoney();
             publishDebtMarket();
         }
     }
@@ -899,6 +900,7 @@ public class Game {
         if (choices.isUnfitted()) unfitTheFounding();
         // ...and, when the founding screen's "start on gold" box is ticked (FB14), on Gold with the founders' gold in the vault.
         foundOnGold();
+        foundInLocalMoney();
 
         /*
          * A NEW GAME FOUNDS ON THE AUTOPILOT, AND ROLLS WHAT FALLS DUE (0.7.13).
@@ -3890,19 +3892,6 @@ public class Game {
     /** What the city has bought from each nation, km2 and thousands of US dollars, by the nation's number; index 0 is a purchase with no seller named. Null until the first purchase of a city with a world file (nation count + 1 long when there). Saved. */
     private double[] landBoughtKm2, landBoughtUsd;
 
-    /** The world files opened for the land office, by path: opened once per JVM and never closed (MapView keeps its own open the same way), so the cities of a JVM share them. */
-    private static final java.util.Map<Path, WorldData> LAND_FILES = new java.util.HashMap<>();
-
-    private static synchronized WorldData landFile(Path path) throws IOException {
-        Path key = path.toAbsolutePath().normalize();
-        WorldData open = LAND_FILES.get(key);
-        if (open == null) {
-            open = WorldData.open(key);
-            LAND_FILES.put(key, open);
-        }
-        return open;
-    }
-
     /**
      * The nations that sell this city's ground, built once and kept: null when the city plays on the literals, when the world file is not here, when its
      * world is not the Earth, and (with one line) when they would not build. The land factors are this city's own, on the nations of its path.
@@ -3916,7 +3905,7 @@ public class Game {
         try {
             World earth = World.of(founding.getWorldKey());
             if (!earth.isEarth()) return null;
-            WorldData data = landFile(file);
+            WorldData data = WorldData.shared(file);
             LandFactors factors = LandFactors.load(data);
             landSellers = LandSellers.on(earth, data, factors);
             Nations beyond = landSellers == null ? null : getNations();
@@ -3958,7 +3947,7 @@ public class Game {
             Path file = WorldData.locate();
             if (file != null) {
                 try {
-                    landNations = landFile(file).nationCount();
+                    landNations = WorldData.shared(file).nationCount();
                 } catch (IOException | RuntimeException e) {
                     landNations = 0;   // no file, no tally: nothing here is worth a line
                 }
@@ -24476,9 +24465,12 @@ public class Game {
        // ...the wage table the founding struck, off the ladder the load has laid: the market's own are taken at the first press (layTheLadder()).
        // That table is in founding money: a city reformed before its first press has it in its own unit, as the reform divided the live city's.
        populationManager.setWagesPerType();
-       if (denomination.getUnit() != 1) populationManager.redenominate(1.0 / denomination.getUnit());
-       // ...and the network's copy of the fare dial, the founding's until the first press tells it, divided as the reform divided the live city's (CUR1).
-       if (denomination.getUnit() != 1) getInfrastructureManager().redenominateFare(1.0 / denomination.getUnit());
+       // Use the original multiplier before play. Reconstructing 49 from its reciprocal gives 49.00000000000001.
+       if (denomination.getUnit() != 1) populationManager.redenominate(
+               denomination.getReforms() == 0 ? founding.getRate() : 1.0 / denomination.getUnit());
+       // The saved network dial is already in local money. Before the first month its fallback is the opening fare.
+       getInfrastructureManager().restoreFoundingFare(Double.isNaN(carriedFare)
+               ? denomination.money(TaxPolicy.DEFAULT_TRANSIT_FARE) : carriedFare);
        families.adoptCarriedUnplaced();
        families.adoptCarriedDoubling();
        // ...the save's month of fuel, which at a founding is none.
@@ -25163,7 +25155,8 @@ public class Game {
             // Every lever is open (OP1): a save from R0 to OP1 carried each lever's opening month, which is no longer read, so a lever it
             // saved shut loads open at the rate it saved (zero). The policy state and the offsets come back as saved, then the month is told.
             boolean taxArrayRead =
-                    economyManager.getTaxPolicy().restorePolicyState(loaded.getTaxPolicyState());
+                    economyManager.getTaxPolicy().restorePolicyState(loaded.getTaxPolicyState(), unit,
+                            WageLadder.of(loaded.getFounding(world.getMeanInflation())));
             economyManager.getTaxPolicy().restoreSectorOffsets(loaded.getSectorOffsets());
             policyHearsTheMonth();
 
@@ -25465,13 +25458,6 @@ public class Game {
              */
             // Unit one also resets constants retained from a reformed active city.
             seedMoneyConstants(unit);
-            // Arithmetic tolerances track only the currency unit, including when this city is reused.
-            bank.seedMoneyTolerance(unit);
-            centralBank.seedMoneyTolerance(unit);
-            exchange.seedMoneyTolerance(unit);
-            bondMarket.seedMoneyTolerance(unit);
-            buildingManager.seedMoneyTolerance(unit);
-            education.seedMoneyTolerance(unit);
             // ...and the ones that price something, at the level the saved
             // month struck them at as well as the unit (0.7.42) - every month
             // does the same at its top - and what the anchor hands on.
@@ -26921,6 +26907,13 @@ public class Game {
         outward.seedConstants(unit);
         householdBalance.seedConstants(unit);
         bondMarket.seedConstants(unit);
+        // Arithmetic tolerances track only the currency unit, including when this city is reused.
+        bank.seedMoneyTolerance(unit);
+        centralBank.seedMoneyTolerance(unit);
+        exchange.seedMoneyTolerance(unit);
+        bondMarket.seedMoneyTolerance(unit);
+        buildingManager.seedMoneyTolerance(unit);
+        education.seedMoneyTolerance(unit);
     }
 
     public Denomination getDenomination() { return denomination; }
@@ -27264,6 +27257,32 @@ public class Game {
         denomination.lop(factor);
         if (!moneysReforming) moneyEpoch++;   // every figure drawn before this is in the old money; the automatic reform raised it already (REV-CUR1 delta 3, A)
 
+        scaleCityMoney(scale);
+        decisions.record(DecisionLog.CURRENCY, String.format(java.util.Locale.ROOT,
+                "Currency reformed: one new %s for %s old", getCurrency().name(), Formats.INSTANCE.count(factor)));
+        // Post the current debt quote from live revenue in the new unit, as a reload does.
+        publishDebtMarket();
+        return true;
+    }
+
+    /** CUR2. Settle the same yard, bank, land and vault first. Then express the whole city in the chosen unit, once. */
+    private void foundInLocalMoney() {
+        double rate = founding.getRate();
+        if (rate == ForeignAccounts.OPENING_RATE) return;
+        denomination.foundAt(rate);
+        scaleCityMoney(rate);
+        // Unsaved constants must use the same division by the unit as a reload, down to the last bit.
+        double unit = denomination.getUnit();
+        seedMoneyConstants(unit);
+        // Load sets these four separately when each book comes back.
+        priceIndex.seedMoneyTolerance(unit);
+        householdBalance.seedMoneyTolerance(unit);
+        fund.getLedger().seedMoneyTolerance(unit);
+        estateCustody.getLedger().seedMoneyTolerance(unit);
+    }
+
+    /** One conversion for founding and reform. Foreign amounts, goods and the price index keep their units. */
+    private void scaleCityMoney(double scale) {
         cash *= scale;
         // Not the shed's points (constructionShedPoints): capacity sold, a real quantity, as the capacity beside it in the inbox (REV-CUR1 delta 2, 7).
         lastWriteOff *= scale;
@@ -27514,11 +27533,6 @@ public class Game {
         homePower.redenominate(scale);
 
         decisions.redenominate(scale);
-        decisions.record(DecisionLog.CURRENCY, String.format(java.util.Locale.ROOT,
-                "Currency reformed: one new %s for %s old", getCurrency().name(), Formats.INSTANCE.count(factor)));
-        // Post the current debt quote from live revenue in the new unit, as a reload does.
-        publishDebtMarket();
-        return true;
     }
 
 
@@ -27576,9 +27590,8 @@ public class Game {
             double rate = moneys.rate(code), start = moneys.rateAtStart(code);
             if (rate > 0 && start > 0 && Double.isFinite(rate / start)) levels.put(code, rate / start * us);
         }
-        // The city's prices in today's unit: its index is the basket against the founding's in founding money, which no
-        // reform divides (PriceIndex.redenominate), so today's unit is taken out here, the player's own reforms with it.
-        int cityZeros = forced >= 0 ? forced : date ? MoneyReform.zerosIn(priceIndex.getIndex() / denomination.getUnit(), MoneyReform.DATE_AT) : 0;
+        // The index is relative to the opening basket. Take out every later reform, including the player's own.
+        int cityZeros = forced >= 0 ? forced : date ? MoneyReform.zerosIn(priceIndex.getIndex() / denomination.reformFactor(), MoneyReform.DATE_AT) : 0;
         // The unit's ceiling (Denomination.MAX_UNIT) takes what it can.
         while (cityZeros > 0 && !denomination.canLop(Math.pow(10, cityZeros))) cityZeros--;
         MoneyReform.Reform done = moneyReform.step(coming, date, cityZeros, levels);
