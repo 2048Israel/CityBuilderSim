@@ -23934,8 +23934,9 @@ public class Game {
        // That table is in founding money: a city reformed before its first press has it in its own unit, as the reform divided the live city's.
        populationManager.setWagesPerType();
        if (denomination.getUnit() != 1) populationManager.redenominate(1.0 / denomination.getUnit());
-       // ...and the network's copy of the fare dial, the founding's until the first press tells it, divided as the reform divided the live city's (CUR1).
-       if (denomination.getUnit() != 1) getInfrastructureManager().redenominateFare(1.0 / denomination.getUnit());
+       // The saved network dial is already in local money. Before the first month its fallback is the opening fare.
+       getInfrastructureManager().restoreFoundingFare(Double.isNaN(carriedFare)
+               ? denomination.money(TaxPolicy.DEFAULT_TRANSIT_FARE) : carriedFare);
        families.adoptCarriedUnplaced();
        families.adoptCarriedDoubling();
        // ...the save's month of fuel, which at a founding is none.
@@ -24620,7 +24621,8 @@ public class Game {
             // Every lever is open (OP1): a save from R0 to OP1 carried each lever's opening month, which is no longer read, so a lever it
             // saved shut loads open at the rate it saved (zero). The policy state and the offsets come back as saved, then the month is told.
             boolean taxArrayRead =
-                    economyManager.getTaxPolicy().restorePolicyState(loaded.getTaxPolicyState());
+                    economyManager.getTaxPolicy().restorePolicyState(loaded.getTaxPolicyState(), unit,
+                            WageLadder.of(loaded.getFounding(world.getMeanInflation())));
             economyManager.getTaxPolicy().restoreSectorOffsets(loaded.getSectorOffsets());
             policyHearsTheMonth();
 
@@ -27041,8 +27043,7 @@ public class Game {
             double rate = moneys.rate(code), start = moneys.rateAtStart(code);
             if (rate > 0 && start > 0 && Double.isFinite(rate / start)) levels.put(code, rate / start * us);
         }
-        // The city's prices in today's unit: its index is the basket against the founding's in founding money, which no
-        // reform divides (PriceIndex.redenominate), so today's unit is taken out here, the player's own reforms with it.
+        // The index is relative to the opening basket. Take out every later reform, including the player's own.
         int cityZeros = forced >= 0 ? forced : date ? MoneyReform.zerosIn(priceIndex.getIndex() / denomination.reformFactor(), MoneyReform.DATE_AT) : 0;
         // The unit's ceiling (Denomination.MAX_UNIT) takes what it can.
         while (cityZeros > 0 && !denomination.canLop(Math.pow(10, cityZeros))) cityZeros--;

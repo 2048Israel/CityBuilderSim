@@ -1451,14 +1451,34 @@ public class NewGameCheck {
                     + " wage " + twin.getUnskilledWage() + " reserve US$ " + twin.getForeignAccounts().getReservesUsd());
             assertTrue(at + " all " + before.size() + " opening figures in their units " + off.stream().limit(10).toList(),
                     before.keySet().equals(after.keySet()) && off.isEmpty());
+            if (rate == 60) {
+                double fare = twin.getInfrastructureManager().getFareDial();
+                assertTrue("the opening fare is local and saves", fare == TaxPolicy.DEFAULT_TRANSIT_FARE * rate
+                        && quietly(() -> twin.saveGame(USED_SLOT, "before the first month")).ok);
+                quietly(() -> twin.loadGame(USED_SLOT));
+                assertTrue("a direct reload of the opening fare does not convert it twice",
+                        twin.getLoadFailure() == null && twin.getInfrastructureManager().getFareDial() == fare);
+            }
             quietly(() -> twin.simulateMonths(1));
             assertTrue(at + " the first month settles and conserves money", twin.getMonth() == Game.FOUNDING_MONTH + 1 && audited(twin));
             if (rate == 60) {
+                TaxPolicy policy = twin.getEconomyManager().getTaxPolicy();
+                policy.setTransitFare(policy.maxTransitFare() * .75);
+                policy.setFuelDuty(policy.maxFuelDuty() * .75);
+                policy.setGrantBasis(TaxPolicy.GrantBasis.FIXED);
+                policy.setGrantAmount(policy.maxGrantAmount(TaxPolicy.GrantBasis.FIXED) * .75);
                 double factor = Denomination.FACTORS[0];
                 assertTrue("a later reform is counted from this founding", quietly(() -> twin.reformCurrencyForTest(factor))
                         && d.getReforms() == 1 && d.reformFactor() == factor);
+                assertTrue("all three saved dials exceed the original dollar caps",
+                        policy.getTransitFare() > TaxPolicy.MAX_TRANSIT_FARE && policy.getFuelDuty() > TaxPolicy.MAX_FUEL_DUTY
+                                && policy.getGrantAmount() > TaxPolicy.MAX_FIXED_GRANT_WAGES * WageLadder.of(f).anchor());
                 assertTrue("the reformed city saves", quietly(() -> twin.saveGame(USED_SLOT, "opening quote")).ok);
                 Game back = quietly(() -> { Game g = new Game(files); g.loadGameSave(USED_SLOT); return g; });
+                TaxPolicy restored = back.getEconomyManager().getTaxPolicy();
+                assertTrue("reload caps the fare, fixed grant and fuel duty in the saved unit",
+                        restored.getTransitFare() == policy.getTransitFare() && restored.getFuelDuty() == policy.getFuelDuty()
+                                && restored.getGrantAmount() == policy.getGrantAmount());
                 assertTrue("reload keeps both the opening rate and the later reform", back.getLoadFailure() == null
                         && back.getFounding().getRate() == rate && back.getDenomination().reformFactor() == factor
                         && back.getDenomination().getUnit() == d.getUnit() && back.getCash() == twin.getCash());

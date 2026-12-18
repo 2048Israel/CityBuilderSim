@@ -1189,6 +1189,7 @@ public final class FoundingScreen {
             ownCurrency = !ownCurrency;
             if (!ownCurrency) {
                 typedName = null;
+                signAfter = false;
                 pinnedCity = pinnedCity == null ? null : cityName;
             }
             rebuild();
@@ -1210,7 +1211,9 @@ public final class FoundingScreen {
                 if (fillingCurrency || !change.isContentChange()) return change;
                 String t = change.getControlNewText();
                 String cityCode = Currency.cityCode(cityName, t);
-                if (!t.equalsIgnoreCase(cityCode)) {
+                if (!t.trim().equalsIgnoreCase(cityCode)) {
+                    // A reserved code can resolve to the text already there, without firing the listener.
+                    editMoney();
                     change.setRange(0, change.getControlText().length());
                     change.setText(cityCode);
                     change.selectRange(0, cityCode.length());
