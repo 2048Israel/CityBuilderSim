@@ -237,7 +237,16 @@ own words, and it is the requirement.
   <its own worktree> --file <brief>`, started by the batch and reporting to it
   by bus (DX-RES3 for RES3, 2026-11-23). A Codex builder uses its own native
   subagents, and a separate session only for work with its own branch
-  (MemWatch SPEC 21, Jerus 2026-12-11).
+  (MemWatch SPEC 21, Jerus 2026-12-11). A Gemini (Neon) builder gets the
+  same brief as Codex and Opus and delegates the same way through agy's native
+  subagents (`invoke_subagent`, one at a time, in the foreground, a 15-line
+  report). What must survive goes in its notes file when it is decided
+  (Jerus, 2026-12-18, desk chat: "yes, same brief as codex and opus just
+  gemini style"). WHY: LND1-B ran one subagent in the whole batch, with about
+  500 reads, 330 commands and 150 edits in its own context. agy compacted only
+  near 510k tokens, so every step carried 200k to 510k, about 212 million
+  cached tokens over 1,050 calls. It matched Opus's quality but took most of
+  the Pro week and 25 hours.
   Before starting one, read MemWatch's committed %; nesting stops three
   levels below a session. The builder keeps the decisions, the diff review,
   the records and the commit, and reads the helper's report, not what the
