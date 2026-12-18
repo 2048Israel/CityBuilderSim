@@ -415,7 +415,7 @@ public final class Currency {
     /** Why a typed name will not do, in the player's words, or null when it will. */
     public static String nameProblem(String name) {
         String n = name == null ? "" : name.trim();
-        if (n.isEmpty()) return "Name the currency, or untick the box to name it after the city.";
+        if (n.isEmpty()) return "Name the currency, or name it after the city.";
         if (n.length() > MAX_NAME_LENGTH) return "A currency's name can be at most " + MAX_NAME_LENGTH + " characters.";
         if (n.codePoints().noneMatch(Character::isLetter)) return "A currency's name needs at least one letter.";
         return null;

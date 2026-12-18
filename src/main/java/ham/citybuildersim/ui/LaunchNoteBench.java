@@ -225,13 +225,13 @@ public final class LaunchNoteBench {
     public void opening(boolean noteOn) throws Exception { act(() -> ui.opening(noteOn)); }
 
     /**
-     * A city founded with these choices and opened as it stands, its promises skipped (OpeningBench.found's way in), and the tutorial's
-     * offer, which a player's window raises on the founded city (TOUR1), skipped as a player skips it, with one press of Skip. Whether the
+     * A city founded with these choices and opened as it stands, nothing promised (ui.foundCity() opens the city itself since GLB1-B, as
+     * OpeningBench.found's way in), and the tutorial's offer, which a player's window raises on the founded city (TOUR1), skipped as a
+     * player skips it, with one press of Skip. Whether the
      * offer was up on the city, and one press of Skip put it away and left no stop up: a bench's window raises none, so false there.
      */
     public boolean openCity(Founding choices) throws Exception {
         act(() -> ui.foundCity(choices));
-        press("Start as it stands");
         boolean offered = read(() -> ui.tour.offering());
         if (offered) act(() -> {
             Button[] hit = {null};

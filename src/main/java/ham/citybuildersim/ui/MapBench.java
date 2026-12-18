@@ -707,16 +707,76 @@ public final class MapBench {
         });
     }
 
-    /** The buy card over the map: whether it is shown, the offers it is for, and what its buttons say (its Buy, or, short of cash, the ways to pay). */
-    public boolean buyShown() throws Exception { return fx(() -> map().buyCard() != null && map().buyCard().isVisible()); }
-    public List<Integer> buyFor() throws Exception { return fx(() -> List.copyOf(map().buyCardOffers())); }
+    /** Active land pick in the panel's Your pick card (LND1-B): whether one is active, its parcel ids, its block keys, and its Buy button text. */
+    public boolean buyShown() throws Exception { return fx(() -> map().hasPick()); }
+    public List<Integer> buyFor() throws Exception { return fx(() -> List.copyOf(map().pickIds())); }
+    public java.util.Set<Long> pickedBlocks() throws Exception { return fx(() -> java.util.Set.copyOf(map().pickedBlocks())); }
     public List<String> buyPresses() throws Exception {
         return fx(() -> {
             List<String> out = new ArrayList<>();
-            if (map().buyCard() != null) walk(map().buyCard(), n -> { if (n instanceof Pieces.ActionButton b && b.press() != null && b.press().main() != null) out.add(b.press().main()); });
+            walk(ui.frame.sheet, n -> { if (PagePictures.shown(n) && n instanceof Pieces.ActionButton b && b.press() != null && b.press().main() != null) out.add(b.press().main()); });
             return out;
         });
     }
+
+    /** (LND1-B) Moves the pointer to a canvas point (without pressing), ticks the map, and returns the visible hover card lines. */
+    public List<String> hoverAt(double sx, double sy) throws Exception {
+        act(() -> {
+            Canvas c = canvas();
+            javafx.geometry.Point2D at = c.localToScene(sx, sy);
+            Event.fireEvent(c, new MouseEvent(MouseEvent.MOUSE_MOVED, at.getX(), at.getY(), at.getX(), at.getY(),
+                    MouseButton.NONE, 0, false, false, false, false, false, false, false, false, false, false, null));
+        });
+        return hoverCardLines();
+    }
+
+    /** (LND1-B) Returns the currently displayed map hover card lines (empty when hidden). */
+    public List<String> hoverCardLines() throws Exception {
+        return fx(() -> {
+            java.lang.reflect.Field f = MapView.class.getDeclaredField("card");
+            f.setAccessible(true);
+            javafx.scene.layout.VBox c = (javafx.scene.layout.VBox) f.get(map());
+            if (c == null || !c.isVisible()) return List.of();
+            List<String> out = new ArrayList<>();
+            for (Node n : c.getChildren()) if (n instanceof javafx.scene.control.Labeled l && l.getText() != null) out.add(l.getText());
+            return out;
+        });
+    }
+
+    /** (LND1-B) Legend entry words for a tier (PLANE or GROUND) as drawn by MapView. */
+    public static List<String> mapLegendWords(int tier) {
+        List<String> out = new ArrayList<>();
+        for (String[] e : MapView.legendEntries(tier, false)) out.add(e[1]);
+        return out;
+    }
+
+    /** (LND1-B) Picks a single standing offer on the map directly (for hover/splitting checks). */
+    public void pickOffer(int id) throws Exception {
+        fx(() -> {
+            java.lang.reflect.Field f = MapView.class.getDeclaredField("picks");
+            f.setAccessible(true);
+            ham.citybuildersim.LandMap.Picks p = (ham.citybuildersim.LandMap.Picks) f.get(map());
+            p.only(g, id);
+            java.lang.reflect.Method m = MapView.class.getDeclaredMethod("onPickChanged");
+            m.setAccessible(true);
+            m.invoke(map());
+            return null;
+        });
+        settle();
+    }
+
+    /** (LND1-B) Clicks a plot directly through MapView.clickOnPlot (bypassing viewport clip). */
+    public boolean clickPlotDirect(long x, long y) throws Exception {
+        boolean[] ok = { false };
+        act(() -> ok[0] = map().clickOnPlot(x, y));
+        return ok[0];
+    }
+
+    /** (LND1-B) Opens the Settings game menu page from the map. */
+    public void openGameMenuPage() throws Exception { act(() -> ui.showSettingsMenu()); }
+
+    /** (LND1-B) Whether MapView currently has landTools active. */
+    public boolean landToolsNow() throws Exception { return fx(() -> map().landTools()); }
 
     /* ----- a set lit on a map with no window (REV-UX5 2) ----- */
 
@@ -1222,15 +1282,8 @@ public final class MapBench {
         }
     }
 
-    /** The opening policies' popup, the walk's page before these, let go as Skip leaves it, no proposal dropped. */
-    private static void leaveOpening(UserInterface ui) {
-        if (!ui.openingPolicies.isUp()) return;
-        try {
-            PagePictures.call(ui, "openCity");
-        } catch (Exception x) {
-            throw new IllegalStateException(x);
-        }
-    }
+    /** The opening policies' popup, the walk's page before these, let go as Skip left it: nothing since GLB1-B, a founding opens the city and no popup stands. */
+    private static void leaveOpening(UserInterface ui) { }
 
     /** How many times a picture looks whether the map's plans are drawn, PLAN_LOOK_MS apart, before it goes without. */
     private static final int PLAN_TRIES = 600, PLAN_LOOK_MS = 50;

@@ -777,6 +777,7 @@ public class LandMarket {
         if (landmasses == null || land == null) return;
         World world = World.of(land.key());
         for (LandParcel p : offers) if (p != null) landmasses.offerSplit(world, land, p);
+        if (holdingDrafts) return;
         for (int i = drafts.size() - 1; i >= 0; i--) {
             LandParcel d = drafts.get(i);
             DraftGround measured = draftGround.get(draftRect(d.rect()));
@@ -1337,7 +1338,20 @@ public class LandMarket {
     /** Draft geometry belongs to this office's owner thread; workers fill only their own copied office (WN5c). */
     private final Map<DraftRect, DraftGround> draftGround = new HashMap<>();
     private boolean asynchronousDrafts;
+    private boolean holdingDrafts;
     private DraftRequest latestDraft;
+
+    /** Holds standing drafts steady across one multi-parcel purchase so remaining drafts are not repriced or dropped mid-batch (REV-LND1-B #1). */
+    void holdDrafts(boolean hold) { holdingDrafts = hold; }
+
+    /** Ends a multi-parcel purchase hold and updates any remaining unbought drafts against the city as it stands. */
+    void finishHeldDrafts() {
+        holdingDrafts = false;
+        if (!drafts.isEmpty() && land != null) {
+            restateOffers();
+            remeasureDrafts();
+        }
+    }
 
     /** The id the next draft takes: -1, then -2, and so on - a counter of its own, never nextId, so no offer's number moves for a draft. */
     private int nextDraftId = -1;
@@ -1427,7 +1441,7 @@ public class LandMarket {
 
     /** Every draft priced again NOW, its geometry retained while its unowned plots are unchanged; bought ground is dropped. */
     private void remeasureDrafts() {
-        if (drafts.isEmpty() || land == null) return;
+        if (holdingDrafts || drafts.isEmpty() || land == null) return;
         for (int i = drafts.size() - 1; i >= 0; i--) {
             LandParcel d = drafts.get(i);
             long plots = land.grid().unowned(d.getX0(), d.getY0(), d.getX1(), d.getY1());

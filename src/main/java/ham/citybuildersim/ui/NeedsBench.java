@@ -120,8 +120,29 @@ public final class NeedsBench {
         });
     }
 
-    /** The land office's "Select every offer", pressed: how many offers its card then holds. */
-    public void pickEvery() throws Exception { f.act(() -> map().selectAll()); }
+    /** Lays the first quick pick onto the map, as pressing a "Pick it for me" button does (LND1-B). */
+    public void pickEvery() throws Exception {
+        f.act(() -> {
+            java.util.List<LandQuickPicks.Pick> qps = map().quickPicks();
+            if (qps != null && !qps.isEmpty()) map().applyQuickPick(qps.get(0));
+        });
+    }
+
+    /** Scene bounding box {x, y, w, h} of the drawn floating map pick price tag, or null when not drawn (REV-LND1-B #22). */
+    public double[] pickTagBox() throws Exception {
+        return f.read(() -> {
+            double[] raw = map().pickTagBox();
+            if (raw == null) return null;
+            javafx.scene.Node c = f.canvas();
+            javafx.geometry.Point2D tl = c.localToScene(raw[0], raw[1]);
+            return new double[] { tl.getX(), tl.getY(), raw[2], raw[3] };
+        });
+    }
+
+    /** Scene bounding box {x, y, w, h} of the open left panel sheet, or null when hidden (REV-LND1-B #22). */
+    public double[] sheetBox() throws Exception {
+        return f.read(() -> f.ui.frame.sheet.isVisible() ? FrameBench.box(f.ui.frame.sheet) : null);
+    }
 
     /** A circle clicked as the mouse does. */
     public void click(CityNeeds.Circle c) throws Exception { f.act(() -> FrameBench.click(f.ui.frame.needs.rows.get(c))); }
