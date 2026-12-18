@@ -329,20 +329,6 @@ public final class Construction extends Sector {
     /** What the world paid for them: the builders' export of services in that month (FC2). Saved when there was some. */
     private double exportReceiptsThisMonth;
 
-    /**
-     * The points a month the crews are bound abroad on contracts (GDV2; BuildersShort, THE CREWS' CONTRACTS ABROAD): what
-     * the month last settled delivered and signed, less the contracts that ended with it - what leaves the city's next
-     * month before its sites take theirs (Game.crewsBoundAbroad()). Saved when there are some.
-     */
-    private double contractPointsAbroad;
-
-    /**
-     * ...and their price a point, in founding dollars: their mean by the point, each signed at
-     * BuildingManager.exportPriceAtFounding() - the world's money, so a currency reform leaves it, and each month's
-     * delivery is paid at that month's rate (workAbroad()). Saved with the points.
-     */
-    private double contractPriceAbroad;
-
     /** Points the contractor built in the month last settled (FC1). Saved when there were some. */
     private double foreignPointsThisMonth;
 
@@ -447,34 +433,6 @@ public final class Construction extends Sector {
         exportReceiptsThisMonth = any ? receipts : 0;
         if (any) bookExportedService(WORK_SOLD_ABROAD, receipts);
     }
-
-    /**
-     * The crews' month abroad settled (GDV2), after the sites advanced: {@code delivered} points on the contracts held,
-     * at their price, and {@code signed} new ones, delivered this month too, at {@code signedPrice} (both in founding
-     * dollars), the month's receipts converted at {@code rate} (BuildingManager.getExchangeRate()) and booked as the
-     * builders' export of services (sellPointsAbroad()). The share {@code runOff} of the contracts ends with the month
-     * (BuildersShort.contractRunOff(), one in CONTRACT_MONTHS with nothing queued at home): what the book keeps is what the
-     * month worked less that share, at the month's mean price, so a book cut to what the month could deliver comes down
-     * with it. Called every month; a month with neither empties the book, and so does a run-off of all of it.
-     */
-    public void workAbroad(double delivered, double signed, double signedPrice, double rate, double runOff) {
-        double d = Double.isFinite(delivered) ? Math.max(0, delivered) : 0;
-        double s = Double.isFinite(signed) && Double.isFinite(signedPrice) && signedPrice > 0 ? Math.max(0, signed) : 0;
-        double held = Double.isFinite(contractPriceAbroad) ? Math.max(0, contractPriceAbroad) : 0;
-        double points = d + s, value = d * held + (s > 0 ? s * signedPrice : 0);
-        double paid = value * (Double.isFinite(rate) ? Math.max(0, rate) : 0);
-        sellPointsAbroad(points, paid);
-        boolean kept = exportPointsThisMonth > 0;
-        double ends = Double.isNaN(runOff) ? 1 : Math.max(0, Math.min(1, runOff));
-        contractPointsAbroad = kept && ends < 1 ? points * (1 - ends) : 0;
-        contractPriceAbroad = contractPointsAbroad > 0 ? value / points : 0;
-    }
-
-    /** The points a month the crews are bound abroad on contracts, as the month last settled left them (GDV2). */
-    public double getContractPointsAbroad() { return contractPointsAbroad; }
-
-    /** ...their mean price a point, in founding dollars (GDV2). */
-    public double getContractPriceAbroad() { return contractPriceAbroad; }
 
     /** The points the builders sold abroad in the month last settled (FC2). */
     public double getExportPointsThisMonth() { return exportPointsThisMonth; }
@@ -1349,11 +1307,6 @@ public final class Construction extends Sector {
         if (handedSinceOffer != 0) extras.put("handedSinceOffer", handedSinceOffer);
         if (exportPointsThisMonth != 0) extras.put("exportPointsThisMonth", exportPointsThisMonth);
         if (exportReceiptsThisMonth != 0) extras.put("exportReceiptsThisMonth", exportReceiptsThisMonth);
-        // ...and GDV2's: the crews' contracts abroad, which the next month delivers - a city with none saves what it always saved.
-        if (contractPointsAbroad != 0) {
-            extras.put("contractPointsAbroad", contractPointsAbroad);
-            extras.put("contractPriceAbroad", contractPriceAbroad);
-        }
         if (overtimeWages != null) {
             for (int i = 0; i < overtimeWages.length; i++) {
                 if (overtimeWages[i] != 0) extras.put("overtimeWages." + i, overtimeWages[i]);
@@ -1394,8 +1347,6 @@ public final class Construction extends Sector {
         handedSinceOffer = extras.getOrDefault("handedSinceOffer", 0.0);
         exportPointsThisMonth = extras.getOrDefault("exportPointsThisMonth", 0.0);
         exportReceiptsThisMonth = extras.getOrDefault("exportReceiptsThisMonth", 0.0);
-        contractPointsAbroad = extras.getOrDefault("contractPointsAbroad", 0.0);
-        contractPriceAbroad = contractPointsAbroad != 0 ? extras.getOrDefault("contractPriceAbroad", 0.0) : 0;
         overtimeWages = null;
         for (java.util.Map.Entry<String, Double> e : extras.entrySet()) {
             if (!e.getKey().startsWith("overtimeWages.")) continue;
@@ -1424,7 +1375,6 @@ public final class Construction extends Sector {
         foreignBook = foreignBookShare = foreignBookPrice = foreignPointsThisMonth = foreignBillThisMonth = 0;
         sitesAbroadPointsThisMonth = sitesAbroadBillThisMonth = 0;
         handedAbroadThisMonth = handedSinceOffer = exportPointsThisMonth = exportReceiptsThisMonth = 0;
-        contractPointsAbroad = contractPriceAbroad = 0;
         rDrawnLocal = rDrawnImported = 0;
         drawnKnown = true;
     }
@@ -1445,7 +1395,6 @@ public final class Construction extends Sector {
         // The book's price a point is money (REV-FC2, the second review): a reform that left it would bill his points
         // at the old unit's price, a thousandfold abroad from a divide by 1,000. Its share is a ratio and stays.
         foreignBookPrice *= scale;
-        // The crews' contracts abroad are priced in founding dollars (GDV2), the world's money: a reform leaves them, and the rate converts them.
         if (overtimeWages != null) for (int i = 0; i < overtimeWages.length; i++) overtimeWages[i] *= scale;
     }
 }

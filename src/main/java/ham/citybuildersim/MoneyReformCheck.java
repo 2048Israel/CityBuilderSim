@@ -2359,7 +2359,7 @@ public class MoneyReformCheck {
             Game.getForeignPrincipalRepaidThisMonth()double Game.getFounding()Founding Game.getFoundingCash()double
             Game.getFoundingReserveUsd()double Game.getFreeGoldUsd()double Game.getFreshRights()double Game.getFund()TreasuryFund
             Game.getFundWithdrawal()double Game.getFundWithdrawalRule()TreasuryFund.WithdrawalRule Game.getGameFiles()GameFiles
-            Game.getGoldBase()double Game.getGoldCover()double Game.getGoldCoverAt(double)double
+            Game.getGdpPerPerson()double Game.getGoldBase()double Game.getGoldCover()double Game.getGoldCoverAt(double)double
             Game.getGoldEvent()ForeignAccounts.GoldEvent Game.getGoldMove()double Game.getGovernmentInvestor()Investor
             Game.getHandOnPensions()double Game.getHandOnPublicPay()double Game.getHandOnWageTax()double Game.getHealth()Health
             Game.getHealthcare()Healthcare Game.getHeldAbroad()double Game.getHeldAbroadPrivately()double Game.getHeldHereByTheWorld()double
@@ -2763,7 +2763,7 @@ public class MoneyReformCheck {
             Game.setCashForTest(double)void : CpiReferenceFinding KeptPaperFixture LongPlaytest OrderSettlementCases ReformDials ReformFields ReformFlowTwin ReformPayments ReformTwin
             Game.settleConstructionControl(ConstructionControl.Events)void : SimulationEngine
             Game.settleCrewsOnSites()void : SimulationEngine
-            Game.settleForeignCrews(Game.ForeignOffer,double,int)void : SimulationEngine
+            Game.settleForeignCrews(Game.ForeignOffer,double)void : SimulationEngine
             Game.settleSiteContracts(java.util.List)void : SimulationEngine
             Game.strikeBuildersCrews()void : SimulationEngine
             Game.treasuryPays(TreasuryLine,double)double : KeptPaperFixture

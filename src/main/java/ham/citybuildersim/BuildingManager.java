@@ -7494,8 +7494,8 @@ public class BuildingManager {
      * What a point the builders sell abroad fetches, in founding dollars (GDV2): the world's base price for the standing
      * city's mix of work (its founding cost a point, BuildingsTemplate.getFoundingCashCost()) and the city's own excess on
      * it (BuildersShort.exportShare(), its base for the same mix over E times the world's), never the mix on site at home.
-     * Founding dollars, which the price level and a currency reform never move, so a contract signed at it is paid at the
-     * month's rate (sectors.Construction.workAbroad()). Zero with nothing standing.
+     * Founding dollars, which the price level and a currency reform never move; exportPriceOf() converts them at the
+     * month's rate. Zero with nothing standing.
      * WHY the standing mix (GDV1, docs/studies/GDV1.md): FC2 priced it on the points owed on site, so the same ~250 points
      * a month fetched a tenth as much while a road or a water plant was on site as with a row of houses or nothing; the
      * crews' receipts swung tenfold with no change in their work, 61% of the young city's GDP swing. A contractor's price

@@ -1246,6 +1246,7 @@ adds its line here, not in `CLAUDE.md`.
         HouseholdFlowCheck.java    HS1's money follows people: each flow's stocks to the cent, the estates, the leavers, a real run
         HouseholdStageCheck.java   HS2's two adult stages: residence of 204 and 420 months, ageing carries the money, no teen shape
                                    among the young, the pool's group (tier, stage), the 108 working cells
+        GdpOverYearCheck.java      GDV2's GDP read over twelve months in today's money: the month over the year, the debt market, the bond buyers and the foreign accounts on it through a burst, a currency reform mid-year and a city founded at a rate, per person over the year's people
         LaunchNote.java            the launch note (LN1, 2026-12-10): its switch, its words, and Send feedback's address, timeout and limits;
                                    Feedback.java the post itself, on a thread of its own (HttpURLConnection: the exe's runtime has no java.net.http),
                                    cut at the dial, its own ending told; off this machine only in a player's game (CityBuilderSim.main marks it)

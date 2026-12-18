@@ -80,8 +80,10 @@ import static ham.citybuildersim.ConstructionTrapCheck.template;
  *      material (his points' value added nil, not minus their material), his bill and the points owed are the twin's, and what the sites earned past the twin's their contracts hold less, the plant's alone: earned sooner out
  *      of what its payer paid, never more.
  *  10. THE AUDIT: every month played here balanced to the cent and left nothing moving after it.
+ *  11. THE PRICE ABROAD (GDV2): what is on the sites at home changed and nothing else, a point sold abroad fetches the
+ *      same money to the bit - the standing city's mix in founding dollars at the month's rate, not the sites' mix.
  *
- * Every fixture causes its condition.
+ * Every fixture causes its condition. (Section 11 is printed after 4, whose city it reads; 10 is last.)
  */
 public class ForeignCrewsCheck {
 
@@ -172,6 +174,7 @@ public class ForeignCrewsCheck {
         twoRates(held[0]);
         weakestRate(held[0]);
         domesticInflation(held[0]);
+        thePriceAbroad(held[0]);
         held[0] = null;
         theExport(root);
         Game reformed = theBacklog(root);
@@ -426,6 +429,32 @@ public class ForeignCrewsCheck {
         exact("a month played past the knee sold no points", ck.getExportPointsThisMonth(), 0);
         exact("...and took nothing for them", ck.getExportReceiptsThisMonth(), 0);
     }
+
+    /* ============================ 11. THE PRICE ABROAD (GDV2) ============================ */
+
+    /**
+     * GDV2, step 1 (docs/queue/GDV2.md): a point sold abroad was priced on the mix of buildings on the sites at home, so one
+     * dear order at home moved the price of work abroad tenfold (GDV1). Now it is the standing city's mix in founding dollars
+     * at the month's rate (BuildingManager.exportPriceAtFounding()). The fixture changes what is on the sites - the calm city's
+     * Houses cancelled - and nothing else.
+     */
+    static void thePriceAbroad(Game g) {
+        out.println("\n--- 11. the price abroad: the same points fetch the same money abroad whatever is on the sites at home (GDV2) ---");
+        BuildingManager bm = g.getBuildingManager();
+        double abroad = bm.exportPricePerPoint(), founding = bm.exportPriceAtFounding(), sites = bm.basePricePerPointAtFounding();
+        ok("fixture: the queue at home is within the knee and a point sold abroad fetches something",
+                bm.monthsQueued() <= BuildersShort.KNEE_MONTHS && abroad > 0);
+        near("a point abroad is its price in founding dollars at the month's rate", abroad, bm.getExchangeRate() * founding, 1e-12);
+        if (!g.cancelSite(ConstructionControl.keyOf(template(g, HOUSE)), true))
+            throw new IllegalStateException("the calm city's Houses cannot be cancelled");
+        double sitesAfter = bm.basePricePerPointAtFounding();
+        out.printf("  the sites' own mix: %,.6f a point in founding dollars with the Houses on site, %,.6f without; a point abroad %,.6f, then %,.6f%n",
+                sites, sitesAfter, abroad, bm.exportPricePerPoint());
+        ok("fixture: what is on the sites prices a point differently with the Houses gone", Math.abs(sitesAfter / sites - 1) > 1e-6);
+        exact("...and a point abroad fetches the same money, to the bit", bm.exportPricePerPoint(), abroad);
+        exact("...the same founding dollars too", bm.exportPriceAtFounding(), founding);
+    }
+
 
     /* ============================ 6. A 240-MONTH BACKLOG ============================ */
 
