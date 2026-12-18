@@ -338,6 +338,15 @@ interrupted map generation. Judging the saved suite again with
 `./batch-check.sh --here --fast` then completed the maps and Stale
 with exit 0 and no changed files. No limit was raised.
 
+### Stranger's review
+
+Verdict relayed by the orchestrator on 2026-12-18 at 05:51:
+
+> REV-LST1 round 2 at d943ea1fb says SHIP. All three P2s are resolved, and each mutation failed only its intended assertion.
+
+The orchestrator scheduled a whole-suite dry run after SCH1 and
+requested the ready branch with GLB1-B and LND1-B merged first.
+
 ## For the manual
 
 No change to the market's rules, financing, prices, save format or
