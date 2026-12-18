@@ -406,7 +406,7 @@ final class ResearchScreen {
     /** THE BUDGET of the tray: the balance as the books have it, and with the staged grants' posts (ResearchView.budget()). */
     Effect budgetEffect() {
         ResearchView.Budget b = ResearchView.budget(ui.game, stagedSet());
-        return Effect.of("THE BUDGET, a month", b.before(), b.after(), v -> signedTight(v, false)).delta(d -> signedTight(d, false))
+        return Effect.of("Budget, a month", b.before(), b.after(), v -> signedTight(v, false)).delta(d -> signedTight(d, false))
                 .info(PolicyScreen.BUDGET_INFO + " Here it is the research bill alone: a prize is paid on a find.");
     }
 

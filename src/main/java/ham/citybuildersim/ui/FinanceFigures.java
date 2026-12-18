@@ -107,14 +107,14 @@ final class FinanceFigures {
         int band = revenue > 0 ? CityNeeds.serviceLevel(coupon / revenue) : 0;
         int left = soonest == null ? 0 : soonest.getMaturityMonth() - g.getMonth();
         return List.of(
-                money("treasury", "TREASURY", g.getCash(), g.hasTreasuryMonth() ? "Change " + Money.signed(g.getTreasuryChange(), false) : "No prior data").in(treasuryTone),
+                money("treasury", "TREASURY", g.getCash(), g.hasTreasuryMonth() ? "Change " + Money.signed(g.getTreasuryChange(), false) : null).in(treasuryTone),
                 money("owed", "ISSUED DEBT", principal, principal <= 0 ? "Face value" : annual > 0 ? "Face value · " + FinancesScreen.pc(principal / annual) + " of GDP" : "Face value · no GDP").in(owedTone)
                         .to("The book lists debt issues and market prices.", "The book", null),
                 yourRate(g),
-                money("coupon", "COUPON", coupon, revenue > 0 ? String.format("%.1f%% of revenue", coupon / revenue * 100) : "No revenue")
+                money("coupon", "COUPON", coupon, revenue > 0 ? String.format("%.1f%% of revenue", coupon / revenue * 100) : null)
                         .in(band >= 2 ? Palette.BAD : band == 1 ? Palette.WARN : Palette.TEXT_HEAD)
                         .to("Debt service compares payments with revenue.", "The position", "Debt service"),
-                soonest == null ? Fig.of("due", "NEXT DUE", 0, "None", "No maturities").in(Palette.TEXT_SPENT)
+                soonest == null ? Fig.of("due", "NEXT DUE", 0, "None", null).in(Palette.TEXT_SPENT)
                         : money("due", "NEXT DUE", soonest.getOustandingPrincipal(), CityCalendar.until(g.getMonth(), soonest.getMaturityMonth())).in(FinancesScreen.urgency(left)));
     }
 

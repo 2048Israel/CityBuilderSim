@@ -12167,7 +12167,7 @@ public class KeptCheck {
         @SuppressWarnings("unchecked") List<String> chips = (List<String>) one[2];
         double[] oneAt = (double[]) one[5];
         check("a grant staged three posts up on engineering: the tray with its chip (\"" + chips + "\"), and THE BUDGET beside it", (boolean) one[1] && chips.size() == 1
-                && chips.get(0).equals("Engineering grant " + Money.unitPrice(engFu.grant()) + " → " + Money.unitPrice(more)) && has(sigOne, "THE BUDGET, a month"));
+                && chips.get(0).equals("Engineering grant " + Money.unitPrice(engFu.grant()) + " → " + Money.unitPrice(more)) && has(sigOne, "Budget, a month"));
         ResearchView.Budget budget = ResearchView.budget(town, s1);
         check("...THE BUDGET is the balance with the posts' bill (" + Money.signedTight(budget.before(), false) + " → " + Money.signedTight(budget.after(), false) + ")",
                 has(sigOne, label(Money.signedTight(budget.before(), false))) && has(sigOne, label(Money.signedTight(budget.after(), false))) && budget.after() < budget.before());
@@ -12181,7 +12181,7 @@ public class KeptCheck {
         ResearchView.Staged s2 = ResearchView.Staged.none().withGrant(eng, past);
         ResearchView.Card c2 = ResearchView.card(town, eng, s2, ov.fields().get(0), asIs, ResearchView.preview(town, s2));
         check("a grant past the room buys the room and no more (" + c2.grantPostsAfter() + " of " + c2.roomPosts() + "): the model reads the room full and part of the grant not spent, and the tray holds it with its budget",
-                c2.roomFull() && c2.unspends() && has(pastSig, "THE BUDGET, a month"));
+                c2.roomFull() && c2.unspends() && has(pastSig, "Budget, a month"));
         List<String> lowSig = shownWith(bench, page, stageLow);
         double[] lowAt = fx(() -> {
             javafx.scene.control.Slider s = bench.researchSlider(KeptBench.researchPrizeKey(eng));

@@ -1036,7 +1036,7 @@ final class PolicyScreen {
     /** THE BUDGET as an effect row, before and after a policy and a share of the caller's. */
     Effect budgetEffect(TaxPolicy after, double share) {
         PolicyPreview.Budget b = PolicyPreview.budget(ui.game, after, share);
-        return Effect.of("THE BUDGET, a month", b.before(), b.after(), v -> signedTight(v, false))
+        return Effect.of("Budget, a month", b.before(), b.after(), v -> signedTight(v, false))
                 .delta(d -> signedTight(d, false)).info(BUDGET_INFO);
     }
 
@@ -1112,7 +1112,7 @@ final class PolicyScreen {
             budget = research.budgetEffect();
         } else {
             PolicyPreview.Budget b = stagedBudget();
-            budget = Effect.of("THE BUDGET, a month", b.before(), b.after(), v -> signedTight(v, false)).delta(d -> signedTight(d, false)).info(BUDGET_INFO);
+            budget = Effect.of("Budget, a month", b.before(), b.after(), v -> signedTight(v, false)).delta(d -> signedTight(d, false)).info(BUDGET_INFO);
         }
         return stagedTray(chips, budget, apply, discard, researchGrants ? ResearchScreen.TRAY_INFO : TRAY_INFO);
     }

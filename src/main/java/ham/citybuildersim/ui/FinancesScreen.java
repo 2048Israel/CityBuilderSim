@@ -853,7 +853,7 @@ final class FinancesScreen {
         String dueValue, dueNote, dueTone;
         if (soonest == null) {
             dueValue = "None";
-            dueNote = "No maturities";
+            dueNote = "";
             dueTone = Palette.TEXT_SPENT;
         } else {
             int month = g.getMonth();
@@ -867,7 +867,7 @@ final class FinancesScreen {
         return List.of(
                 new Kpi("TREASURY", d(cash),
                         g.hasTreasuryMonth() ? "Change " + signedD(g.getTreasuryChange()) + " last month"
-                                             : "No prior data",
+                                             : "",
                         treasuryTone(all),
                         "Government shows changes in treasury cash.", null),
                 new Kpi("ISSUED DEBT", d(principal), owedNote,
@@ -1442,8 +1442,8 @@ final class FinancesScreen {
     static final String HUB_DOCK = "finances-hub";
 
     /** The balance sheet's (i): what owns and owes are, and what the blocks open. */
-    static final String HUB_BALANCE_INFO = "Cash includes overdrafts. The balance excludes physical assets and central bank advances. Green "
-            + "indicates a surplus and red a shortfall. Select a holder, issue or asset for details.";
+    static final String HUB_BALANCE_INFO = "Net = cash + fund − issued debt at carrying value. Cash includes overdrafts."
+            + " Excludes physical assets and central bank advances.";
 
     /** One block of the balance sheet, worked out without drawing it: what it is, its icon, its words and the figure they say, its ground, its height and what a click opens. */
     private record Block(String key, String icon, String name, String shown, String ground, double height, Runnable go, String tip) { }
@@ -1466,7 +1466,9 @@ final class FinancesScreen {
             owesByHolder = OWES_BY[1].equals(pick);
             showFinanceMenu();
         }));
-        HBox head = caption("CASH, FUND AND ISSUED DEBT", HUB_BALANCE_INFO, by);
+        DebtManager ledger = g.getDebtManager();
+        String info = HUB_BALANCE_INFO + "\nFace value " + d(ledger.getAllPrincipal()) + " · Market value " + d(ledger.getTotalMarketValue());
+        HBox head = caption("CASH, FUND AND ISSUED DEBT", info, by);
         head.getChildren().add(0, icon(Icons.SCALES, Palette.MONEY, 14));
         GridPane columns = equalColumns(2, 14);
         VBox owns = Kept.scope("owns", () -> ownsColumn(cb, scale));
@@ -1475,10 +1477,7 @@ final class FinancesScreen {
         GridPane.setFillHeight(owes, true);
         columns.add(owns, 0, 0);
         columns.add(owes, 1, 0);
-        DebtManager ledger = g.getDebtManager();
-        Label note = PanelPieces.note("Debt at carrying value · Face value " + d(ledger.getAllPrincipal())
-        + " · Market value " + d(ledger.getTotalMarketValue()), Palette.TEXT_MUTED);
-        return card(head, columns, note);
+        return card(head, columns);
     }
 
     /** The owns column: its head, the treasury, the fund (a dashed door to pay in while it is empty), and the red hole where it owes past both. */
@@ -1656,7 +1655,7 @@ final class FinancesScreen {
         figure.setStyle(Palette.figure(Palette.SIZE_LEAD, hole ? Palette.BAD_SOFT : Palette.GOOD));
         String ofGdp = null;
         for (FinanceFigures.Fig f : FinanceFigures.position(ui.game)) if ("ofGdp".equals(f.id()) && !Double.isNaN(f.raw())) ofGdp = f.value();
-        Label words = PanelPieces.note("Cash + fund less issued debt" + (ofGdp == null ? "" : " · Face value " + ofGdp + " of GDP"),
+        Label words = PanelPieces.note("Net" + (ofGdp == null ? "" : " · Face value " + ofGdp + " of GDP"),
                 hole ? Palette.BAD_TEXT : Palette.TEXT_LABEL);
         VBox block = Kept.column(3, figure, words);
         block.setAlignment(Pos.CENTER_LEFT);
@@ -1733,7 +1732,7 @@ final class FinancesScreen {
         VBox card;
         if (!(revenue > 0) || year == null || Double.isNaN(year.raw())) {
             card = cardOn(cardStyle(Palette.EDGE), caption("DEBT SERVICE", SERVICE_INFO),
-                    line("No revenue to compare with payments."));
+                    line("No revenue yet"));
         } else {
             String tone = year.tone();
             Label title = Kept.label("Coupon · " + month.value() + " of monthly revenue");
@@ -2570,15 +2569,15 @@ final class FinancesScreen {
     }
 
     /** The jump chips under the head (mockup 3): one to each card, each with its icon, and at the right the debt and the rate over the years in City History. */
-    HBox jumpChips() {
-        Region push = Kept.region();
-        HBox.setHgrow(push, Priority.ALWAYS);
-        HBox row = Kept.row(6,
-                Kept.scope("to", () -> chipStrip(JUMP_CHIPS, JUMP_ICONS, null, Palette.SIZE_LABEL, this::jumpTo)),
-                push,
-                Kept.scope("years", () -> chipStrip(new String[] {OVER_THE_YEARS}, new String[] {Icons.REPORTS}, null, Palette.SIZE_LABEL, name -> overTheYears())));
-        row.setAlignment(Pos.CENTER_LEFT);
-        return row;
+    Region jumpChips() {
+        String[] names = java.util.Arrays.copyOf(JUMP_CHIPS, JUMP_CHIPS.length + 1);
+        String[] icons = java.util.Arrays.copyOf(JUMP_ICONS, names.length);
+        names[JUMP_CHIPS.length] = OVER_THE_YEARS;
+        icons[JUMP_CHIPS.length] = Icons.REPORTS;
+        return chipStrip(names, icons, null, Palette.SIZE_LABEL, name -> {
+            if (OVER_THE_YEARS.equals(name)) overTheYears();
+            else jumpTo(name);
+        });
     }
 
     /** A jump chip pressed: the page scrolled to the card it names. */
@@ -2870,8 +2869,7 @@ final class FinancesScreen {
                             : "No refinancing"))));
         } else if (repaid > 0) {
             card.getChildren().add(Kept.scope("repaid", () -> line(d(repaid) + " principal repaid without rollover.")));
-        } else {
-            card.getChildren().add(Kept.scope("none fell", () -> line("No principal due.")));
+
         }
         return card;
     }
@@ -3455,7 +3453,7 @@ final class FinancesScreen {
             + "outline shows the reduction from central bank holdings. Figures may differ due to rounding.";
 
     /**
-     * THE 10-YEAR RATE, TAKEN APART: a bar of its parts and a line each, with the thirty-year point's sentence under it and the ten-year zero
+     * THE 10-YEAR RATE, TAKEN APART: a bar of its parts and a line each, with the thirty-year rate under it and the ten-year zero
      * rate, the total, at the card's head (UX22, mockup 3). The same card docked beside the panel (`docked`) and in the wide page's own column.
      */
     VBox partsCard(boolean docked) {
@@ -3480,9 +3478,10 @@ final class FinancesScreen {
                 partLine(Palette.MONEY, true, taken > 0 ? "Central bank reduction"
                         : "Central bank reduction · No bonds held",
                         taken > 0 ? pts(-taken) : "none"),
-                muted(String.format("30-year rate %s · Average expected policy rate %s · Credit spread %s · Term premium %s · %s",
-                        pct2(ledger.curveRate(360)), pct2(expected30), pts(credit), pts(DebtManager.termPremium(360)),
-                        comp30 > 0 ? String.format("Central bank reduction %.2f pts", comp30 * 100) : "No reduction")));
+                cardLine("30-year rate", pct2(ledger.curveRate(360)), null,
+                        String.format("Average expected policy rate %s · Credit spread %s · Term premium %s · %s",
+                                pct2(expected30), pts(credit), pts(DebtManager.termPremium(360)),
+                                comp30 > 0 ? String.format("Central bank reduction %.2f pts", comp30 * 100) : "No reduction")));
     }
 
     /** One part of the rate: its swatch (outlined when it is what is taken off), its words and its figure. */
