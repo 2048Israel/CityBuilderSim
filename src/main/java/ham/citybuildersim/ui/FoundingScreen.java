@@ -1154,6 +1154,8 @@ public final class FoundingScreen {
                 seedWait.playFromStart();
             }
             refresh();
+            // The globe's ground is drawn on the world this seed names (REV-GLB1-B round 1, 5), on a generated world as on the Earth.
+            if (globe != null) globe.rekey();
         });
         seedField.setTooltip(new Tooltip("The seed of the city's ground: its coast, lakes, river and ore."
                 + " The same number is the same world."));

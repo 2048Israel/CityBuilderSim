@@ -19,17 +19,24 @@ import javafx.animation.AnimationTimer;
 import javafx.animation.PauseTransition;
 import javafx.animation.Transition;
 import javafx.application.Platform;
+import javafx.event.Event;
+import javafx.event.EventHandler;
 import javafx.geometry.BoundingBox;
 import javafx.geometry.Bounds;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextInputControl;
+import javafx.scene.control.Tooltip;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.PixelFormat;
 import javafx.scene.image.WritableImage;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
@@ -75,6 +82,15 @@ final class MenuGlobe extends Pane {
     /** The close ground's light, as paint() gives the disc's centre (a = b = 0, z = 1): the wide pass's, so the handoff does not flash. */
     private static final double CENTRE_LIGHT = .16 + .92 * Math.pow(.77, .8);
 
+    /** What a notch of the wheel scrolls, deltaY, as the platform gives it: a + or - button or key zooms by two of them, as main's founding globe's did. */
+    private static final double NOTCH = 40;
+
+    /** The wheel zooms by e to the deltaY over this, so a notch is a zoom of 1.2. */
+    private static final double WHEEL_DIVISOR = 220;
+
+    /** The zoom buttons' gap from the pane's top and right edges, as main's founding globe had it. */
+    private static final double ZOOMS_MARGIN = 8;
+
     private static final int[] COLOURS = GlobePicture.colours(false);
     private static final double RADIUS = EarthProj.RADIUS_M / 1000;
     /** Around the cost of the small founding globe on four workers (GLB1-A notes). */
@@ -109,6 +125,8 @@ final class MenuGlobe extends Pane {
     private double pressX, pressY;
     /** The view the picture shown was drawn for when it is the close tier's: its centre's latitude and longitude, its full-size km a pixel, and the pixel its centre is at (x, y); null when it is the globe's (drawn). */
     private double[] closeView;
+    /** The world the page named for the last picture asked for, and for the picture on show (null where none was: the globe at the title, a far view the texture draws). */
+    private World.Key askedKey, shownKey;
     private double spotLat = Double.NaN, spotLon = Double.NaN, siteLat = Double.NaN, siteLon = Double.NaN, ringKm = Double.NaN;
     private final Circle spotDot = new Circle(3.5, Color.web(Palette.WARN));
     private final Circle siteRing = new Circle();
@@ -118,6 +136,13 @@ final class MenuGlobe extends Pane {
     private long keyNanos;
     /** The frames that turn the view while a key is held: made at the first key (an AnimationTimer needs the toolkit, which a harness's window has not started). */
     private AnimationTimer keys;
+    /** The + and - buttons, in the pane only while the page's globe is this one (found()), and the keys that zoom, heard on the scene while it is. */
+    private final VBox zooms = new VBox(4);
+    private final EventHandler<KeyEvent> zoomKeys = e -> {
+        if (site == null || e.isShortcutDown() || e.isAltDown() || getScene() == null || getScene().getFocusOwner() instanceof TextInputControl) return;
+        if (zoomKey(e.getCode())) e.consume();
+    };
+    private Scene keyScene;
 
     MenuGlobe(List<SavedPlaces.Slot> slots, BiConsumer<MenuGlobe, City> choose) {
         this.choose = choose;
@@ -140,6 +165,13 @@ final class MenuGlobe extends Pane {
         }
         for (var n : List.of(siteRing, siteAcross, siteDown)) n.setStrokeWidth(1.5);
         marks.getChildren().addAll(siteRing, siteAcross, siteDown, spotDot);
+        Button closer = zoomButton("+", "Closer"), wider = zoomButton("-", "Wider");
+        closer.setOnAction(e -> step(1));
+        wider.setOnAction(e -> step(-1));
+        zooms.getChildren().addAll(closer, wider);
+        zooms.setManaged(false);
+        // A press or a click on a zoom button is the button's: it picks no place under it and turns no view.
+        for (var type : List.of(MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED, MouseEvent.MOUSE_CLICKED, MouseEvent.MOUSE_DRAGGED)) zooms.addEventHandler(type, Event::consume);
         rest.setOnFinished(e -> { moving = false; request(); });
         setCursor(Cursor.OPEN_HAND);
         setOnMousePressed(e -> {
@@ -173,16 +205,13 @@ final class MenuGlobe extends Pane {
             if (ll != null) site.picked(ll[0], ll[1]);
         });
         setOnScroll(e -> {
-            if (flight != null || camera == null || e.getDeltaY() == 0) return;
-            double km = Math.clamp(camera.kmPx() * Math.exp(-e.getDeltaY() / 220), site == null ? fit / 4 : LEAST_KM_PX, camera.mostKmPx());
-            zoom(e.getX() - left, e.getY(), km / camera.kmPx());
-            move();
-            e.consume();
+            if (wheel(e.getX(), e.getY(), e.getDeltaY(), false)) e.consume();
         });
         setOnKeyPressed(e -> { if (site != null && held(e.getCode(), true)) e.consume(); });
         setOnKeyReleased(e -> { if (site != null && held(e.getCode(), false)) e.consume(); });
         focusedProperty().addListener((o, was, now) -> { if (!now) letGo(); });
         sceneProperty().addListener((o, was, now) -> {
+            listenKeys();
             if (now == null) {
                 rest.stop();
                 if (flight != null) flight.stop();
@@ -220,6 +249,11 @@ final class MenuGlobe extends Pane {
     @Override protected void layoutChildren() {
         double w = getWidth(), h = getHeight();
         if (w < 1 || h < 1) return;
+        // The zoom buttons stand in the top right corner, clear of the page's panels at the left.
+        if (zooms.getParent() == this) {
+            zooms.autosize();
+            zooms.relocate(w - zooms.getWidth() - ZOOMS_MARGIN, ZOOMS_MARGIN);
+        }
         double width = Math.round(.84 * w);
         left = Math.round(.71 * w - width / 2);
         double scale = camera == null ? 1 : camera.kmPx() / fit;
@@ -271,6 +305,7 @@ final class MenuGlobe extends Pane {
         // whole plots a pixel and its middle plot is pixel (w / 2, h / 2): the scale and centre it truly has, at full
         // size, are what the marks are laid by.
         World.Key key = site == null || far && rule == 0 ? null : site.key(camera.centreLat(), camera.centreLon());
+        askedKey = key;
         double[] seen = close ? new double[] { camera.centreLat(), camera.centreLon(), plots(small.kmPx()) * World.PLOT_M / 1000.0 * w / width,
             (w / 2) * (double) width / w, (h / 2) * (double) height / h } : null;
         EarthData reader = data;
@@ -279,7 +314,7 @@ final class MenuGlobe extends Pane {
             try {
                 GlobePicture picture = reader == null ? null : GlobePicture.best(reader);
                 int[] pixels = paint(picture, small, w, h, key, close && reader != null);
-                Platform.runLater(() -> show(view, seen, pixels, w, h));
+                Platform.runLater(() -> show(view, seen, key, pixels, w, h));
             } catch (RuntimeException e) {
                 System.out.println("Could not draw the menu globe: " + e);
                 Platform.runLater(this::finished);
@@ -292,7 +327,7 @@ final class MenuGlobe extends Pane {
         if (pending) { pending = false; request(); }
     }
 
-    private void show(GlobeFrame view, double[] seen, int[] pixels, int w, int h) {
+    private void show(GlobeFrame view, double[] seen, World.Key key, int[] pixels, int w, int h) {
         try {
             if (getScene() == null || view.width() != camera.width() || view.height() != camera.height()) return;
             WritableImage image = earth.getImage() instanceof WritableImage old && old.getWidth() == w && old.getHeight() == h
@@ -301,6 +336,7 @@ final class MenuGlobe extends Pane {
             earth.setImage(image);
             drawn = view;
             closeView = seen;
+            shownKey = key;
             if (site != null) placeMarks();
             else if (seen == null) {
                 List<Bounds> labels = new ArrayList<>();
@@ -394,12 +430,16 @@ final class MenuGlobe extends Pane {
         if (now != null) {
             touched = true;
             for (Pin pin : pins) pin.hide();
+            if (zooms.getParent() != this) getChildren().add(zooms);
+            requestLayout();
         } else if (was) {
+            getChildren().remove(zooms);
             endFlight();
             moving = false;
             closeView = null;
             if (camera != null && camera.kmPx() < fit / 4) camera.set(camera.centreLat(), camera.centreLon(), fit / 4);
         }
+        listenKeys();
         placeMarks();
         request();
     }
@@ -408,6 +448,13 @@ final class MenuGlobe extends Pane {
     void pickable(boolean on) {
         pickable = on;
         placeMarks();
+        rekey();
+    }
+
+    /** The page's world may have changed (a seed typed, rolled): the ground is drawn again if the view is now on another world than the last picture was asked for (REV-GLB1-B round 1, 5). */
+    void rekey() {
+        if (site == null || camera == null || askedKey == null) return;
+        if (!askedKey.equals(site.key(camera.centreLat(), camera.centreLon()))) request();
     }
 
     /** The marks of the page's spot and its site (NaN for none): the site's ring has the radius ringKm and is the accent where `foundable`, else the warning. */
@@ -419,6 +466,7 @@ final class MenuGlobe extends Pane {
         this.ringKm = ringKm;
         this.foundable = foundable;
         placeMarks();
+        rekey();
     }
 
     /** The view flown to a place over 520 ms, as fly() does, and (`closer`) to PICK_KM_PX if it is wider than that. */
@@ -460,12 +508,24 @@ final class MenuGlobe extends Pane {
     /** The page's spot stands and the globe is to look at (step 2, the dive): a click picks nothing while it is locked. */
     void lock(boolean on) { locked = on; }
 
-    /** The place under a point of this pane, through the view the picture shown was drawn for, degrees; null off the planet. */
+    /**
+     * The place under a point of this pane, through the picture on show, degrees; null off the planet, and outside the picture, where no ground is
+     * on show (REV-GLB1-B round 1, 10). Between a resize and the picture drawn for the new size, the picture on show is the old size's stretched
+     * over the new one, so the point is taken through that stretch: a click lands on the ground it is seen on.
+     */
     double[] latLonAt(double x, double y) {
-        if (camera == null) return null;
-        if (closeView != null) return planeLatLonAt(closeView[0], closeView[1], closeView[2], closeView[3], closeView[4], x - left, y);
-        return drawn == null ? null : drawn.latLonAt(x - left, y);
+        if (camera == null || drawn == null) return null;
+        double ix = x - left;
+        if (ix < 0 || y < 0 || ix >= camera.width() || y >= camera.height()) return null;
+        double px = ix / stretchX(), py = y / stretchY();
+        if (closeView != null) return planeLatLonAt(closeView[0], closeView[1], closeView[2], closeView[3], closeView[4], px, py);
+        return drawn.latLonAt(px, py);
     }
+
+    /** How far the picture on show is stretched across and down to fill the camera's size now: 1 once the picture is the size's own. */
+    private double stretchX() { return drawn == null ? 1 : camera.width() / drawn.width(); }
+
+    private double stretchY() { return drawn == null ? 1 : camera.height() / drawn.height(); }
 
     /** Where a place is drawn, in this pane's coordinates; null where it is not seen. */
     double[] at(double lat, double lon) {
@@ -476,14 +536,20 @@ final class MenuGlobe extends Pane {
     /** The camera's scale, km a pixel; NaN before there is one. */
     double kmPx() { return camera == null ? Double.NaN : camera.kmPx(); }
 
+    /** The widest scale the camera has, km a pixel (the whole planet in its picture); NaN before there is one. */
+    double widest() { return camera == null ? Double.NaN : camera.mostKmPx(); }
+
+    /** The world the picture on show was drawn on, as the page named it; null where it named none. */
+    World.Key shownKey() { return shownKey; }
+
     /** Whether a flight (a centring or the dive) is under way. */
     boolean flying() { return flight != null; }
 
     /** Where a place lies in the picture shown, in its own pixels: through the view it was drawn for; null where it is not seen. */
     private double[] drawnAt(double lat, double lon) {
-        if (camera == null) return null;
-        if (closeView != null) return planeAt(closeView[0], closeView[1], closeView[2], closeView[3], closeView[4], lat, lon);
-        return drawn == null ? null : drawn.at(lat, lon);
+        if (camera == null || drawn == null) return null;
+        double[] p = closeView != null ? planeAt(closeView[0], closeView[1], closeView[2], closeView[3], closeView[4], lat, lon) : drawn.at(lat, lon);
+        return p == null ? null : new double[] { p[0] * stretchX(), p[1] * stretchY() };
     }
 
     /** The marks laid through the view last drawn, so they sit on the picture shown in both tiers; none for NaN, off the picture, or while nothing is pickable. */
@@ -494,7 +560,7 @@ final class MenuGlobe extends Pane {
             spotDot.setCenterX(s[0]);
             spotDot.setCenterY(s[1]);
         }
-        double km = closeView != null ? closeView[2] : drawn == null ? Double.NaN : drawn.kmPx(), r = ringKm / km;
+        double km = closeView != null ? closeView[2] : drawn == null ? Double.NaN : drawn.kmPx(), r = ringKm / km * stretchX();
         Color stroke = foundable ? FOUNDABLE : NOT_FOUNDABLE;
         siteRing.setVisible(c != null && r >= 4);
         siteAcross.setVisible(c != null);
@@ -548,14 +614,21 @@ final class MenuGlobe extends Pane {
     /** The plots a pixel of a scale, rounded: what ground() draws at. */
     private static long plots(double kmPx) { return Math.max(1, Math.round(kmPx * 1000 / World.PLOT_M)); }
 
-    /** A zoom by a factor (under one closer) at a point of the picture: the point under it stays under it - through the globe while wide, round the view's centre close. */
-    private void zoom(double x, double y, double by) {
+    /**
+     * A zoom by a factor (under one closer) at a point of the picture: the point under it stays under it - through the globe while wide, round the view's
+     * centre close - or, `centred`, on the view's centre, which stays the centre (a button's or a key's: x and y are not asked).
+     */
+    private void zoom(double x, double y, double by, boolean centred) {
         if (site == null) {
             camera.zoomAt(x, y, by);
             return;
         }
         double was = camera.kmPx(), to = snapped(Math.max(LEAST_KM_PX, Math.min(camera.mostKmPx(), was * by)));
         double lat = camera.centreLat(), lon = camera.centreLon(), cx = Math.floor(camera.width() / 2), cy = Math.floor(camera.height() / 2);
+        if (centred) {
+            camera.set(lat, lon, to);
+            return;
+        }
         if (was >= handoff() && to >= handoff()) {
             camera.zoomAt(x, y, to / was);
             if (camera.kmPx() < handoff()) camera.set(camera.centreLat(), camera.centreLon(), handoff());
@@ -572,6 +645,54 @@ final class MenuGlobe extends Pane {
             }
         }
         camera.set(lat, lon, to);
+    }
+
+    /**
+     * The wheel's zoom by a scroll of deltaY (positive closer) at a point of this pane, or `centred` on the view's centre: bounded by the closest and the
+     * widest view the page lets it be. False when it did nothing (a flight, no camera, no scroll).
+     */
+    private boolean wheel(double x, double y, double deltaY, boolean centred) {
+        if (flight != null || camera == null || deltaY == 0) return false;
+        double km = Math.clamp(camera.kmPx() * Math.exp(-deltaY / WHEEL_DIVISOR), site == null ? fit / 4 : LEAST_KM_PX, camera.mostKmPx());
+        zoom(x - left, y, km / camera.kmPx(), centred);
+        move();
+        return true;
+    }
+
+    /** A + (positive) or - button or key: two wheel notches a step, on the view's centre, bounded as the wheel is. */
+    private void step(int steps) {
+        wheel(0, 0, steps * 2 * NOTCH, true);
+    }
+
+    /** A key of the zoom - + (also =, and the numpad's) closer, - (and the numpad's) wider; whether the key was one. */
+    private boolean zoomKey(KeyCode code) {
+        int steps = switch (code) {
+            case PLUS, EQUALS, ADD -> 1;
+            case MINUS, SUBTRACT -> -1;
+            default -> 0;
+        };
+        if (steps == 0) return false;
+        step(steps);
+        return true;
+    }
+
+    /** The keys of the zoom heard on the scene while this is the founding page's globe, and on none else: the page has them as well as the globe. */
+    private void listenKeys() {
+        Scene now = site == null ? null : getScene();
+        if (now == keyScene) return;
+        if (keyScene != null) keyScene.removeEventHandler(KeyEvent.KEY_PRESSED, zoomKeys);
+        keyScene = now;
+        if (now != null) now.addEventHandler(KeyEvent.KEY_PRESSED, zoomKeys);
+    }
+
+    /** A zoom button as main's founding globe had it. */
+    private static Button zoomButton(String words, String tip) {
+        Button b = new Button(words);
+        b.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + Palette.TEXT_HEAD + ";"
+                + " -fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 6; -fx-border-color: " + Palette.EDGE + ";"
+                + " -fx-border-radius: 6; -fx-padding: 0; -fx-min-width: 28; -fx-min-height: 28; -fx-cursor: hand;");
+        b.setTooltip(new Tooltip(tip));
+        return b;
     }
 
     /** The view turned by the pointer from (x0, y0) to (x1, y1): the point grabbed stays under it - the globe's drag while wide, the plane round the view's centre slid close. */

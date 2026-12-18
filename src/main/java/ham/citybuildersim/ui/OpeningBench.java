@@ -584,6 +584,133 @@ public final class OpeningBench {
         return true;
     }
 
+    /* ----- the globe's ground, its edge, its size and its zoom (REV-GLB1-B round 1, RC: findings 5, 10 and 12) ----- */
+
+    /** What a notch of a mouse wheel scrolls, deltaY: what the platform gives (the globe's wheel zooms by the exponent of a share of it). */
+    public static final double WHEEL_NOTCH = 40;
+
+    private MenuGlobe globe() throws ReflectiveOperationException { return (MenuGlobe) field("globe"); }
+
+    private static Object inGlobe(MenuGlobe globe, String name) throws ReflectiveOperationException {
+        Field f = MenuGlobe.class.getDeclaredField(name);
+        f.setAccessible(true);
+        return f.get(globe);
+    }
+
+    /** A click as a player makes it (pressed, released, clicked) on the globe at a point of its pane. */
+    private static void clickAt(MenuGlobe globe, double x, double y) {
+        for (javafx.event.EventType<MouseEvent> type : List.of(MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED, MouseEvent.MOUSE_CLICKED)) {
+            Event.fireEvent(globe, new MouseEvent(type, x, y, 0, 0, MouseButton.PRIMARY, 1, false, false, false, false,
+                    type == MouseEvent.MOUSE_PRESSED, false, false, true, false, true, null));
+        }
+    }
+
+    /** The world the globe's picture on show was drawn on, as the page named it; null where it named none. */
+    public ham.citybuildersim.World.Key globeKey() throws Exception { return read(() -> globe().shownKey()); }
+
+    /** The globe's scale and its widest, km a pixel; and its closest, which every globe has. */
+    public double globeKm() throws Exception { return read(() -> globe().kmPx()); }
+    public double globeWidest() throws Exception { return read(() -> globe().widest()); }
+    public static double globeClosest() { return MenuGlobe.LEAST_KM_PX; }
+
+    /** How close a pick opens the globe, km a pixel. */
+    public static double pickedKm() { return MenuGlobe.PICK_KM_PX; }
+
+    /** Whether the globe is still, its picture on show is the camera's (drawn for its size and its view), and the spot is in it. */
+    private boolean globeReady() throws ReflectiveOperationException {
+        MenuGlobe globe = globe();
+        ham.citybuildersim.GlobeFrame drawn = (ham.citybuildersim.GlobeFrame) inGlobe(globe, "drawn"), camera = (ham.citybuildersim.GlobeFrame) inGlobe(globe, "camera");
+        return !globe.flying() && drawn != null && camera != null && drawn.width() == camera.width() && drawn.height() == camera.height()
+                && drawn.centreLat() == camera.centreLat() && drawn.centreLon() == camera.centreLon() && drawn.kmPx() == camera.kmPx()
+                && globe.at((Double) field("spotLat"), (Double) field("spotLon")) != null;
+    }
+
+    /** Waits for the globe to be still with its picture on show the camera's and the spot in it: whether it was. */
+    public boolean globeStill() throws Exception { return until(20_000, () -> read(this::globeReady)); }
+    /**
+     * A click on the globe at a point of its picture - (ix, iy) pixels from the picture's top-left corner, so ix below 0 is left of it - once the
+     * globe is still. Whether the click was made.
+     */
+    public boolean clickGlobeImage(double ix, double iy) throws Exception {
+        if (!globeStill()) return false;
+        act(() -> clickAt(globe(), (Double) inGlobe(globe(), "left") + ix, iy));
+        return true;
+    }
+
+    /**
+     * The globe made `scale` times larger, as a window made larger does it (its pane resized and laid out, so the picture drawn for the old size is
+     * stretched over the new one and the new picture is yet to come), and, in that same turn, a click at the point that is the fraction (fx, fy) of
+     * the picture across and down. The place the picture drawn for the old size has at that fraction, before the change: where the click is to land;
+     * null when the globe was not still.
+     */
+    public double[] resizeGlobeAndClick(double scale, double fx, double fy) throws Exception {
+        if (!globeStill()) return null;
+        double[][] ground = {null};
+        act(() -> {
+            MenuGlobe globe = globe();
+            ham.citybuildersim.GlobeFrame was = (ham.citybuildersim.GlobeFrame) inGlobe(globe, "camera");
+            ground[0] = globe.latLonAt((Double) inGlobe(globe, "left") + fx * was.width(), fy * was.height());
+            globe.resize(globe.getWidth() * scale, globe.getHeight() * scale);
+            globe.requestLayout();
+            globe.layout();
+            ham.citybuildersim.GlobeFrame now = (ham.citybuildersim.GlobeFrame) inGlobe(globe, "camera");
+            clickAt(globe, (Double) inGlobe(globe, "left") + fx * now.width(), fy * now.height());
+        });
+        return ground[0];
+    }
+
+    /** The globe's zoom button with these words ("+" or "-"); null with none. */
+    private Button zoomButton(String glyph) throws ReflectiveOperationException {
+        Button[] at = {null};
+        walk(ui.titleContent(), n -> { if (at[0] == null && n instanceof Button b && glyph.equals(b.getText()) && inGlobeTree(n)) at[0] = b; });
+        return at[0];
+    }
+
+    private boolean inGlobeTree(Node n) {
+        for (Node p = n; p != null; p = p.getParent()) if (p instanceof MenuGlobe) return true;
+        return false;
+    }
+
+    /** Whether the globe on the title layer has a zoom button with these words that is on show, and its tooltip's words (null with none). */
+    public boolean hasZoomButton(String glyph) throws Exception { return read(() -> zoomButton(glyph) != null && visible(zoomButton(glyph))); }
+    public String zoomTip(String glyph) throws Exception {
+        return read(() -> zoomButton(glyph) == null || zoomButton(glyph).getTooltip() == null ? null : zoomButton(glyph).getTooltip().getText());
+    }
+
+    /** A zoom button's box in the scene, {x, y, width, height}. */
+    public double[] zoomBox(String glyph) throws Exception { return read(() -> box(zoomButton(glyph))); }
+
+    /** A zoom button pressed so many times, in one turn; whether there was one. */
+    public boolean pressZoom(String glyph, int times) throws Exception {
+        if (!read(() -> zoomButton(glyph) != null)) return false;
+        act(() -> { for (int i = 0; i < times; i++) zoomButton(glyph).fire(); });
+        return true;
+    }
+
+    /** The wheel turned on the globe's centre by this deltaY (a notch is WHEEL_NOTCH; positive is closer), as a player's hand does it. */
+    public void wheel(double deltaY) throws Exception {
+        act(() -> {
+            MenuGlobe globe = globe();
+            ham.citybuildersim.GlobeFrame camera = (ham.citybuildersim.GlobeFrame) inGlobe(globe, "camera");
+            double x = (Double) inGlobe(globe, "left") + camera.width() / 2, y = camera.height() / 2;
+            Event.fireEvent(globe, new javafx.scene.input.ScrollEvent(javafx.scene.input.ScrollEvent.SCROLL, x, y, 0, 0, false, false, false, false, false, false,
+                    0, deltaY, 0, deltaY, javafx.scene.input.ScrollEvent.HorizontalTextScrollUnits.NONE, 0, javafx.scene.input.ScrollEvent.VerticalTextScrollUnits.NONE, 0, 0, null));
+        });
+    }
+
+    /** The focus put on the globe, or on one of the page's fields by its name in the page (nameField, searchField). */
+    public void focusGlobe() throws Exception { act(() -> globe().requestFocus()); }
+    public void focusField(String name) throws Exception { act(() -> ((Node) field(name)).requestFocus()); }
+    public boolean globeFocused() throws Exception { return read(() -> stage.getScene().getFocusOwner() == globe()); }
+
+    /** How many zoom buttons ("+" and "-") the title layer shows: the founding page's globe has two, the main screen's none. */
+    public int zoomButtonsShown() throws Exception {
+        return read(() -> {
+            int[] n = {0};
+            walk(ui.titleContent(), x -> { if (x instanceof Button b && ("+".equals(b.getText()) || "-".equals(b.getText())) && inGlobeTree(b) && visible(b)) n[0]++; });
+            return n[0];
+        });
+    }
     /** What the search field holds, and a search typed into it. */
     public String searchShown() throws Exception { return read(() -> ((javafx.scene.control.TextField) field("searchField")).getText()); }
     public void typeSearch(String words) throws Exception { act(() -> ((javafx.scene.control.TextField) field("searchField")).setText(words)); }

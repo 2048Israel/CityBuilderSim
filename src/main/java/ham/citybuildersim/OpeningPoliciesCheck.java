@@ -80,6 +80,12 @@ import java.util.concurrent.Callable;
  *  11. THE KEYS AND THE THUMB (REV-GLB1-B round 1, findings 4, 11 and 20): P does nothing on step 2 or in the dive, and the clock running
  *      under either plays no month of the open city; Enter, Back and Esc with a Fine-tune thumb held found and keep the rate its reading
  *      shows; the page keeps no fence of its own, so an Enter after the window's fence is let down is the page's.
+ *
+ *  12. THE FOUNDING GLOBE (REV-GLB1-B round 1, findings 5, 10 and 12): its close ground is repainted for the seed the page names, typed or
+ *      rolled; a click picks only the ground the picture on show has, so none left of the picture, and after the window is made larger and
+ *      before the picture is drawn again the click is projected through the picture on show, stretched as it is; the globe has + and - buttons
+ *      ("Closer", "Wider"), each two wheel notches and bounded as the wheel is, and the - and + keys, with the globe or the page focused and no
+ *      field being typed in; the main screen's globe has none.
  */
 public final class OpeningPoliciesCheck {
 
@@ -176,6 +182,7 @@ public final class OpeningPoliciesCheck {
         onePreview();
         theCityShown();
         keysAndTheThumb();
+        theGlobe();
     }
 
     /* ----- 1 ----- */
@@ -923,6 +930,174 @@ public final class OpeningPoliciesCheck {
                     b.until(5000, () -> b.diving() || b.screen().equals(OpeningBench.mapScreen())), b.screen() + " step " + b.step() + " diving " + b.diving());
             b.keyUp(KeyCode.ENTER);
             b.until(30_000, () -> b.screen().equals(OpeningBench.mapScreen()));
+            return null;
+        });
+        b.close();
+    }
+
+    /* ----- 12 ----- */
+
+    /** Whether two places (latitude, longitude in degrees) are the same to a metre. */
+    static boolean sameGround(double[] a, double[] b) {
+        return a != null && b != null && Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(Math.IEEEremainder(a[1] - b[1], 360)) < 1e-6;
+    }
+
+    /** Whether two scales (km a pixel) are one, to a millionth. */
+    static boolean sameScale(double a, double b) { return Math.abs(a - b) <= 1e-6 * Math.max(Math.abs(a), Math.abs(b)); }
+
+    /** Whether the globe's picture on show was drawn on the Earth world of a seed round a spot: the world the page names for a view centred on its spot. */
+    static boolean drawnOn(OpeningBench b, long seed, double[] spot) throws Exception {
+        World.Key k = b.globeKey();
+        return k != null && k.earth() && k.seed() == seed && Math.abs(k.lat() - spot[0]) < 1e-6 && Math.abs(Math.IEEEremainder(k.lon() - spot[1], 360)) < 1e-6;
+    }
+
+    /** More options open, where the world's seed is. */
+    static void moreOpen(OpeningBench b) throws Exception {
+        if (!b.hasButton(FEWER)) b.press(MORE);
+        fixture("More options is open", b.hasButton(FEWER), b.buttons().toString());
+    }
+
+    /** The founding page just opened, no spot picked: the globe as the page leaves it, wide. */
+    static void toTheGlobe(OpeningBench b) throws Exception {
+        b.toMenu();
+        b.press("New city");
+        b.replaceIfAsked(WAIT_MS);
+        fixture("New city opens the founding page on the Earth", b.screen().equals(OpeningBench.foundingScreen()) && b.until(WAIT_MS, b::earthKnown) && b.onEarth(), b.screen());
+    }
+
+    static void theGlobe() throws Exception {
+        out.println("--- 12. the founding globe: its ground follows the seed, a click picks only what is seen, + and - zoom ---");
+        Game g = game("globe");
+        OpeningBench b = bench(g, 1280, 720);
+
+        // 5: the close ground is the new seed's.
+        caseOf("a seed typed on the Earth", () -> {
+            toStepOne(b);
+            double[] spot = b.spot();
+            fixture("the globe's picture is drawn on the spot's own world, with the seed the page holds, " + b.worldSeed(),
+                    b.globeStill() && b.until(WAIT_MS, () -> drawnOn(b, Long.parseLong(b.worldSeed()), spot)), String.valueOf(b.globeKey()));
+            moreOpen(b);
+            b.typeSeed("123456789");
+            check("a seed typed on the Earth repaints the ground close to the spot: the picture on show is drawn on the world of seed 123456789",
+                    b.until(15_000, () -> drawnOn(b, 123456789L, spot)), String.valueOf(b.globeKey()));
+            b.press("Random");
+            fixture("Random's spot is measured and Next is lit", b.until(WAIT_MS, () -> b.enabled(NEXT)), b.buttons().toString());
+            check("Random's new seed and spot are drawn too: the picture on show is the world of the seed " + b.worldSeed() + " round the new spot",
+                    b.until(WAIT_MS, () -> drawnOn(b, Long.parseLong(b.worldSeed()), b.spot())), String.valueOf(b.globeKey()));
+            return null;
+        });
+        caseOf("a seed typed on a generated world", () -> {
+            toStepOne(b);
+            double[] spot = b.spot();
+            fixture("the globe's picture is drawn on the spot's own world, with the seed the page holds, " + b.worldSeed(),
+                    b.globeStill() && b.until(WAIT_MS, () -> drawnOn(b, Long.parseLong(b.worldSeed()), spot)), String.valueOf(b.globeKey()));
+            moreOpen(b);
+            b.press("Generated");
+            fixture("the page is on a generated world, and the globe still has its spot", !b.onEarth() && b.spotChosen(), "earth " + b.onEarth());
+            b.typeSeed("987654321");
+            check("a seed typed on a generated world repaints the ground close to the spot: the picture on show is drawn on the world of seed 987654321",
+                    b.until(15_000, () -> drawnOn(b, 987654321L, spot)), String.valueOf(b.globeKey()));
+            return null;
+        });
+
+        // 10: a click picks what the picture on show has there, and nothing else.
+        caseOf("a click left of the picture", () -> {
+            toStepOne(b);
+            double[] spot = b.spot();
+            fixture("the globe is close, " + OpeningBench.pickedKm() + " km a pixel, and still", b.globeStill() && b.globeKm() <= OpeningBench.pickedKm() + 1e-9, "km a pixel " + b.globeKm());
+            fixture("a click is made left of the picture", b.clickGlobeImage(-40, 300), "the globe never stood still with the spot in its picture");
+            check("a click left of the globe's picture picks nothing: the ground there is not on show, and the spot is the one it was", Arrays.equals(spot, b.spot()),
+                    Arrays.toString(spot) + " -> " + Arrays.toString(b.spot()));
+            fixture("a click is made inside the picture", b.clickGlobe(80, 0), "the globe never stood still with the spot in its picture");
+            check("...and a click inside it picks, as it did", !Arrays.equals(spot, b.spot()), Arrays.toString(b.spot()));
+            return null;
+        });
+        caseOf("a click after the window grew", () -> {
+            toStepOne(b);
+            double[] want = b.resizeGlobeAndClick(1.25, .3, .3);
+            fixture("the globe was still and a click was made in the turn it was made larger", want != null, "the globe never stood still with the spot in its picture");
+            check("a click made after the window grew, before the picture is drawn again, lands on the ground the picture on show has there, " + Arrays.toString(want),
+                    sameGround(b.spot(), want), "the spot is " + Arrays.toString(b.spot()));
+            return null;
+        });
+
+        // 12: + and - on the founding globe, and the keys.
+        caseOf("the zoom buttons", () -> {
+            b.toMenu();
+            check("the main screen's globe has no zoom button: its picture is as it was", b.zoomButtonsShown() == 0, "buttons " + b.zoomButtonsShown());
+            toStepOne(b);
+            check("the founding globe has a + and a - button", b.hasZoomButton("+") && b.hasZoomButton("-"), "buttons " + b.zoomButtonsShown());
+            check("...with the tooltips main's had: \"Closer\" and \"Wider\"", "Closer".equals(b.zoomTip("+")) && "Wider".equals(b.zoomTip("-")), b.zoomTip("+") + " " + b.zoomTip("-"));
+            if (b.hasZoomButton("+") && b.hasZoomButton("-")) {
+                double[] window = b.windowSize();
+                boolean inside = true, clear = true;
+                for (String glyph : List.of("+", "-")) {
+                    double[] z = b.zoomBox(glyph);
+                    inside &= z[0] >= 0 && z[1] >= 0 && z[0] + z[2] <= window[0] && z[1] + z[3] <= window[1];
+                    for (double[] p : b.panelBoxes()) clear &= z[0] >= p[0] + p[2] || z[0] + z[2] <= p[0] || z[1] >= p[1] + p[3] || z[1] + z[3] <= p[1];
+                }
+                check("...in the window and clear of the page's panels", inside && clear, "inside " + inside + " clear " + clear);
+            }
+            b.toMenu();
+            check("the main screen's globe has none again once the page is left", b.zoomButtonsShown() == 0, "buttons " + b.zoomButtonsShown());
+            return null;
+        });
+        caseOf("zoom by the buttons", () -> {
+            toTheGlobe(b);
+            double a0 = b.globeKm();
+            fixture("the globe is wide enough that a button's step does not snap to whole plots, " + a0 + " km a pixel", a0 >= 3, "km a pixel " + a0);
+            boolean in = b.pressZoom("+", 1);
+            double a1 = b.globeKm();
+            check("the + button zooms in: the scale is smaller", in && a1 < a0, "from " + a0 + " to " + a1);
+            boolean out1 = b.pressZoom("-", 1);
+            double a2 = b.globeKm();
+            check("the - button zooms out: back to the scale it had", out1 && sameScale(a2, a0), "from " + a1 + " to " + a2 + " against " + a0);
+            b.wheel(2 * OpeningBench.WHEEL_NOTCH);
+            double a3 = b.globeKm();
+            check("the + button zooms by two wheel notches: two notches of the wheel in give the scale it gave, " + a1, in && sameScale(a3, a1), "the wheel gave " + a3);
+            b.wheel(-2 * OpeningBench.WHEEL_NOTCH);
+            double a4 = b.globeKm();
+            check("the - button zooms by two wheel notches: two notches of the wheel out give the scale it gave, " + a0, out1 && sameScale(a4, a0), "the wheel gave " + a4);
+
+            b.pressZoom("-", 40);
+            double widest = b.globeWidest(), out = b.globeKm();
+            b.wheel(-60 * OpeningBench.WHEEL_NOTCH);
+            check("the - button stops where the wheel does, at the widest view: " + widest + " km a pixel", sameScale(out, widest) && sameScale(b.globeKm(), out), "buttons " + out + ", then the wheel " + b.globeKm());
+            b.pressZoom("+", 60);
+            double closest = OpeningBench.globeClosest(), in2 = b.globeKm();
+            b.wheel(120 * OpeningBench.WHEEL_NOTCH);
+            check("the + button stops where the wheel does, at the closest view: " + closest + " km a pixel", sameScale(in2, closest) && sameScale(b.globeKm(), in2), "buttons " + in2 + ", then the wheel " + b.globeKm());
+            return null;
+        });
+        caseOf("the - and + keys", () -> {
+            toTheGlobe(b);
+            double a0 = b.globeKm();
+            b.pressZoom("+", 1);
+            double a1 = b.globeKm();
+            b.pressZoom("-", 1);
+            fixture("the buttons zoom in and out again, " + a0 + " and " + a1 + " km a pixel", a1 < a0 && sameScale(b.globeKm(), a0), "km a pixel " + b.globeKm());
+            b.focusGlobe();
+            fixture("the globe has the focus", b.globeFocused(), "focus");
+            b.key(KeyCode.PLUS);
+            check("the + key, the globe focused, zooms in as the + button does", sameScale(b.globeKm(), a1), b.globeKm() + " against " + a1);
+            b.key(KeyCode.MINUS);
+            check("the - key, the globe focused, zooms out as the - button does", sameScale(b.globeKm(), a0), b.globeKm() + " against " + a0);
+            b.key(KeyCode.EQUALS);
+            check("the = key, which is + without shift, zooms in", sameScale(b.globeKm(), a1), b.globeKm() + " against " + a1);
+            b.key(KeyCode.SUBTRACT);
+            check("the numpad's - zooms out", sameScale(b.globeKm(), a0), b.globeKm() + " against " + a0);
+            b.key(KeyCode.ADD);
+            check("the numpad's + zooms in", sameScale(b.globeKm(), a1), b.globeKm() + " against " + a1);
+            b.key(KeyCode.MINUS);
+            b.focus("Random");
+            b.key(KeyCode.PLUS);
+            check("the + key with the page's button focused zooms in as well", sameScale(b.globeKm(), a1), b.globeKm() + " against " + a1);
+            b.key(KeyCode.MINUS);
+            check("...and the - key zooms out", sameScale(b.globeKm(), a0), b.globeKm() + " against " + a0);
+            b.focusField("nameField");
+            b.key(KeyCode.MINUS);
+            b.key(KeyCode.EQUALS);
+            check("the - and = keys zoom nothing while a name is being typed", sameScale(b.globeKm(), a0), b.globeKm() + " against " + a0);
             return null;
         });
         b.close();

@@ -364,3 +364,23 @@ Red on 418727da3, green after:
   fenceScene and the release filter gone; InputFence alone). The exact
   step in FirstHourCheck and FirstHourBench.mark()'s wait for a pending
   dive were green on HEAD too: tightened, not red.
+
+### Slice RC (Sonnet): 5's ground, 10, 12
+
+OpeningPoliciesCheck section 12, 14 FAIL on 9c81bc4a6 (kept in
+target/checks/red-RC-12.txt), all OK after; the three founding checks by
+name on the box, suite OK, 228 s (OpeningPoliciesCheck 203.5 s now,
+138.6 before the round: sections 10-12).
+- 5 "a seed typed on the Earth repaints the ground close to the spot..."
+  and "a seed typed on a generated world repaints..." (MenuGlobe repaints
+  when the key the page names changes; the seed field tells it).
+- 10 "a click left of the globe's picture picks nothing..." and "a click
+  made after the window grew, before the picture is drawn again, lands on
+  the ground the picture on show has there..." ★ projected through the
+  picture on show, stretched to the size, not dropped.
+- 12 "the founding globe has a + and a - button", "Closer" and "Wider",
+  two wheel notches each, stopping where the wheel does; the - and + keys
+  (= and the numpad's) unless a field is typed in. Founding mode only: the
+  main screen's globe has none.
+On a generated world the globe stays the Earth's (the page's Site.key
+names the Earth): a generated world has no place on it, so nothing here.
