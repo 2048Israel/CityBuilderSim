@@ -1211,11 +1211,9 @@ final class PolicyScreen {
 
     /**
      * The foot of a card whose dial keeps its own Apply: the bar once its key is staged, nothing before. The
-     * bar is a scope of its own, keyed by the dial's key, since it comes and goes (Kept, KP2). None on the opening
-     * policies (FO2), whose Start applies every card's at once.
+     * bar is a scope of its own, keyed by the dial's key, since it comes and goes (Kept, KP2).
      */
     List<Node> applyFoot(String key, String label, Runnable apply) {
-        if (ui.openingPolicies.isUp()) return List.of();
         return isStaged(key) ? Kept.scope("applyBar:" + key, () -> List.<Node>of(applyBar(label, apply))) : List.of();
     }
 

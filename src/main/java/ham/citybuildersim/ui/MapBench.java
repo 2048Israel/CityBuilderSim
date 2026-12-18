@@ -1222,15 +1222,8 @@ public final class MapBench {
         }
     }
 
-    /** The opening policies' popup, the walk's page before these, let go as Skip leaves it, no proposal dropped. */
-    private static void leaveOpening(UserInterface ui) {
-        if (!ui.openingPolicies.isUp()) return;
-        try {
-            PagePictures.call(ui, "openCity");
-        } catch (Exception x) {
-            throw new IllegalStateException(x);
-        }
-    }
+    /** The opening policies' popup, the walk's page before these, let go as Skip left it: nothing since GLB1-B, a founding opens the city and no popup stands. */
+    private static void leaveOpening(UserInterface ui) { }
 
     /** How many times a picture looks whether the map's plans are drawn, PLAN_LOOK_MS apart, before it goes without. */
     private static final int PLAN_TRIES = 600, PLAN_LOOK_MS = 50;
