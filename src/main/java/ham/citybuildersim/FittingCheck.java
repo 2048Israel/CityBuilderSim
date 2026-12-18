@@ -462,7 +462,7 @@ public class FittingCheck {
         BuildingsStacks bakery = stack(g, "Bakery");
         BuildingsTemplate t = bakery.getBuilding();
         Equipment drive = t.getEquipment(DRIVE);
-        EquipmentFit.Verdict v = EquipmentFit.verdictForNew(g, t, drive);
+        EquipmentFit.Verdict v = EquipmentFit.verdictForNew(g, t, drive, 1);
         check("a new building's verdict for the drive is priced in 1900 (PAYS or NOT_YET) and is never FITTED", drive.knownAt(g.getMonth())
                 && (v.kind() == EquipmentFit.Kind.PAYS || v.kind() == EquipmentFit.Kind.NOT_YET), v.toString());
         double even = EquipmentCheck.breakEvenCoal(g, t, v);
@@ -471,7 +471,7 @@ public class FittingCheck {
         // At a coal price that makes the drive pay for a new building: the finished ones come fitted.
         boolean movedUp = EquipmentCheck.priceCoalAt(g, even * 3);
         check("fixture: the city's coal price moved to three times the break-even, where the drive pays for a new building",
-                movedUp && EquipmentFit.verdictForNew(g, t, drive).kind() == EquipmentFit.Kind.PAYS, EquipmentFit.verdictForNew(g, t, drive).toString());
+                movedUp && EquipmentFit.verdictForNew(g, t, drive, 1).kind() == EquipmentFit.Kind.PAYS, EquipmentFit.verdictForNew(g, t, drive, 1).toString());
         long before = bakery.getUnfitted(DRIVE);
         double cash = g.getCash();
         Game.BuildResult[] ordered = new Game.BuildResult[1];
@@ -495,11 +495,11 @@ public class FittingCheck {
         }
 
         // Below it: the finished ones come unfitted in a city founded the 1900 way, fitted in a default city.
-        EquipmentFit.Verdict v2 = EquipmentFit.verdictForNew(g, t, drive);
+        EquipmentFit.Verdict v2 = EquipmentFit.verdictForNew(g, t, drive, 1);
         double even2 = EquipmentCheck.breakEvenCoal(g, t, v2);
         boolean movedDown = EquipmentCheck.priceCoalAt(g, even2 * 0.3);
         check("fixture: the coal price moved to three tenths of the break-even, where the drive does not pay for a new building",
-                movedDown && EquipmentFit.verdictForNew(g, t, drive).kind() == EquipmentFit.Kind.NOT_YET, EquipmentFit.verdictForNew(g, t, drive).toString());
+                movedDown && EquipmentFit.verdictForNew(g, t, drive, 1).kind() == EquipmentFit.Kind.NOT_YET, EquipmentFit.verdictForNew(g, t, drive, 1).toString());
         before = bakery.getUnfitted(DRIVE);
         final long heldBefore = before;
         quietly(() -> ordered[0] = g.buildStack(t, 2, false));
@@ -524,7 +524,7 @@ public class FittingCheck {
         quietly(() -> ordered[0] = g.buildStack(grain.getBuilding(), 1, false));
         check("fixture: a Grain Farm is on site", ordered[0] == Game.BuildResult.SUCCESS && grain.getUnderConstruction() == 1, String.valueOf(ordered[0]));
         long farmsOpened = pressUntilOpen(g, grain, 36);
-        check("the verdict for a new farm's tractor is NOT_KNOWN before PE14's June 1917, whatever the prices", EquipmentFit.verdictForNew(g, grain.getBuilding(), tractor).kind() == EquipmentFit.Kind.NOT_KNOWN);
+        check("the verdict for a new farm's tractor is NOT_KNOWN before PE14's June 1917, whatever the prices", EquipmentFit.verdictForNew(g, grain.getBuilding(), tractor, 1).kind() == EquipmentFit.Kind.NOT_KNOWN);
         if (unfittedCity) {
             check("a farm that finished came without its tractor: the count of the tractor unfitted is up by what finished", farmsOpened == 1
                     && grain.getUnfitted(TRACTOR) == tractorBefore + farmsOpened, "opened " + farmsOpened + ", count " + tractorBefore + " -> " + grain.getUnfitted(TRACTOR));
@@ -585,7 +585,7 @@ public class FittingCheck {
         for (int i = 0; i < 60; i++) {
             double mid = (lo + hi) / 2;
             if (!EquipmentCheck.priceAt(g, Good.BREAD, bread0 * mid)) return false;
-            if (plans.estimatedMonthlyProfit(key, t) / plans.getCostOf(t, 1) < target) lo = mid; else hi = mid;
+            if (plans.order(key, t, 1).profit() / plans.getCostOf(t, 1) < target) lo = mid; else hi = mid;
         }
         return EquipmentCheck.priceAt(g, Good.BREAD, bread0 * hi) && hi < 8;
     }
@@ -677,9 +677,9 @@ public class FittingCheck {
         // WG2, 2026-11-10: BREAD'S PRICE IS MOVED HERE TOO, TO WHERE A BAKERY EARNS HALF WHAT THE DRIVE DOES.
         boolean breadFirst = breadForBakeryScore(g, plans, key, t, rich.earningsOnCost() / 2);
         boolean fittingOutranksBuilding = Observation.reached("fixture: bread's price moves until a Bakery earns on its cost half of what the drive earns at three times the break-even",
-                breadFirst && Math.abs(plans.estimatedMonthlyProfit(key, t) / plans.getCostOf(t, 1) - rich.earningsOnCost() / 2) <= 1e-6 * rich.earningsOnCost(),
+                breadFirst && Math.abs(plans.order(key, t, 1).profit() / plans.getCostOf(t, 1) - rich.earningsOnCost() / 2) <= 1e-6 * rich.earningsOnCost(),
                 "fitting outranks a new Bakery");
-        double buildScore = plans.estimatedMonthlyProfit(key, t) / plans.getCostOf(t, 1);
+        double buildScore = plans.order(key, t, 1).profit() / plans.getCostOf(t, 1);
         boolean positiveBuildScore = Observation.reached("fixture: at three times the break-even the fitting earns more on its cost than a Bakery would (the investors' estimate over its cost of one)",
                 buildScore > 0 && rich.earningsOnCost() > buildScore,
                 "fitting outranks a new Bakery");
@@ -690,7 +690,7 @@ public class FittingCheck {
         // ...WITH BREAD AT THE PRICE THAT PUTS A BAKERY BETWEEN THE TWO (GW1, 2026-11-10).
         double wanted = (middling.earningsOnCost() + rich.earningsOnCost()) / 2;
         boolean breadMoved = breadForBakeryScore(g, plans, key, t, wanted);
-        double buildScore2 = plans.estimatedMonthlyProfit(key, t) / plans.getCostOf(t, 1);
+        double buildScore2 = plans.order(key, t, 1).profit() / plans.getCostOf(t, 1);
         boolean buildingOutranksFitting = Observation.reached("fixture: bread's price moves until a Bakery earns on its cost the mean of what the drive earns at one and a half times and at three times the break-even",
                 breadMoved && Math.abs(buildScore2 - wanted) <= 1e-6 * wanted && middling.earningsOnCost() < buildScore2 && buildScore2 < rich.earningsOnCost(),
                 "new Bakery outranks the fitting");
@@ -739,6 +739,56 @@ public class FittingCheck {
         step(g, 1);
         check("the next round orders no second while that job is on site: still one of Industry's, and not another Fitted line", g.getFittings().view().size() == 2
                 && !g.getLastInvestment(key).startsWith("Fitted"), g.getLastInvestment(key) + " / " + g.getFittings().view());
+
+        g.getFittings().clear();
+        bakery.setUnfitted(DRIVE, 1);
+        deliveredPriceDecidesFitting(g, bakery, industry, idle);
+    }
+
+    /** One local maker can supply only half the drive, so its import bill sets the buying decision. */
+    private static void deliveredPriceDecidesFitting(Game g, BuildingsStacks bakery, Sector owner,
+                                                     BusinessInvestment.Decision idle) {
+        BuildingsTemplate t = bakery.getBuilding();
+        Equipment drive = t.getEquipment(DRIVE);
+        double units = drive.getBuys().get(Good.MACHINERY);
+        Sector maker = g.getSectors().manufacturing();
+        maker.setStock(Good.MACHINERY, units / 2);
+        GoodsMarket machinery = g.getMarkets().get(Good.MACHINERY);
+        machinery.startMonth();
+        double normalPrice = Good.MACHINERY.worldImportPrice();
+        machinery.setWorldPrices(5 * normalPrice, Good.MACHINERY.worldExportPrice());
+        machinery.setLocalPrice(normalPrice);
+        Markets.Draw goods = g.getMarkets().quote(Good.MACHINERY, units, g.getSectors());
+        check("fixture: the drive's machinery comes half from a taxed local maker and half from imports",
+                goods.local() == units / 2 && goods.imported() == units / 2
+                        && g.getEconomyManager().getTaxPolicy().effectiveSalesRate(maker) > 0 && buildersNet(g) < 1);
+
+        double pointPrice = g.getBuildingManager().nonMaterialPricePerPoint();
+        double marginal = EquipmentFit.cost(drive, good -> EquipmentCheck.cityPrice(g, good), pointPrice) / buildersNet(g);
+        double payable = g.quoteFitting(drive);
+        near("the invoice credits only the local goods' tax and grosses up the delivery and work at the builders' rate",
+                payable, EquipmentCheck.deliveredFittingCost(g, drive), 1e-12);
+        BusinessInvestment plans = g.getBusinessInvestment();
+        BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
+        double amount = g.orderGate().testedOn(payable, owner.getCash());
+        double rate = credit.projectRate(owner.key(), amount);
+        double hurdle = plans.interestHurdle(amount, rate);
+        EquipmentFit.Verdict exact = EquipmentFit.judge(drive, t, g.getMonth(), 1, 0, payable, plans.realTestRate(rate), hurdle);
+        double cheapAmount = g.orderGate().testedOn(marginal, owner.getCash());
+        double cheapRate = credit.projectRate(owner.key(), cheapAmount);
+        EquipmentFit.Verdict cheap = EquipmentFit.judge(drive, t, g.getMonth(), 1, 0, marginal, plans.realTestRate(cheapRate),
+                plans.interestHurdle(cheapAmount, cheapRate));
+        double low = EquipmentCheck.breakEvenCoal(g, t, cheap);
+        double high = EquipmentCheck.breakEvenCoal(g, t, exact);
+        check("fixture: coal lies between what the marginal estimate and the delivered invoice could repay",
+                payable > marginal && high > low && low > 0 && EquipmentCheck.priceCoalAt(g, (low + high) / 2), low + " to " + high);
+        EquipmentFit.Verdict priced = EquipmentFit.verdict(g, bakery, drive);
+        check("the standing verdict prices the delivered taxed fitting and finances that same invoice",
+                priced.cost() == payable && priced.hurdle() == hurdle && priced.realRate() == exact.realRate(), priced + " / " + exact);
+        check("the private fitting decision holds at a gain that could only repay the marginal estimate",
+                EquipmentFit.choose(g, owner, idle) == idle);
+        check("the same fitting is chosen once its gain can repay the delivered invoice",
+                EquipmentCheck.priceCoalAt(g, high * 1.01) && EquipmentFit.choose(g, owner, idle).piece == drive);
     }
 
     /* ============================ 6. the money and the goods ============================ */
@@ -1310,7 +1360,7 @@ public class FittingCheck {
         check("fixture: the tractor's petrol price can be doubled", fuel > 0 && EquipmentCheck.priceAt(g, Good.PETROL, fuel * 2));
         double dearFuel = RecipeChanges.gainForSet(g, farm, tractor, fitted);
         check("dearer petrol reduces that same gain, so the fuel cost is charged too", dearFuel < high, high + " -> " + dearFuel);
-        check("the real fitting verdict now has a finite gain and includes the form", Double.isFinite(EquipmentFit.verdictForNew(g, farm, tractor).gain()));
+        check("the real fitting verdict now has a finite gain and includes the form", Double.isFinite(EquipmentFit.verdictForNew(g, farm, tractor, 1).gain()));
     }
 
     /** A sales tax in force (open from the founding since OP1) is a caused premise, and its capital credit must actually reach the owner (R1d). */

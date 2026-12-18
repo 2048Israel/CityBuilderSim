@@ -1,19 +1,16 @@
-# gate of Merge batch/LND1-B: the land office on the main map, 0.9.355
+# gate of Merge batch/LST1: the housing market's sale listings pile up (Jerus, 2026-12-17 21:35, desk chat, closing WRS2: "Close and add row before launch"; his own, no place taken): each month's intake stays its own row and rows never merge, so long cities carry 30,000 to 316,000 rows and the month slows (172 ms at 1,646 rows to 373 at 137,233); a short study first for a design that does not change who can buy or sell (WRS2's merged ask did), then the fix to RLY1's bar: cost no faster than the city, sales and prices unchanged or explained, yardsticks recorded, 0.9.357
 # date: 2026-12-18
 # earth-2.bin: named
-# selection: the whole suite - the simulation: Game.java, LandManager.java, LandMarket.java
+# selection: the whole suite - the simulation: HomeLoan.java, HomeMarket.java
 # nightly: 2026-12-18 03:18 0.9.354 1c0ecd9af 4,000 months: OK in 1092 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 0 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-18-1c0ecd9af-1njo9310
-# suite: 315 harnesses run in 2395s: 304 passed, 11 failed
-# cost: on box: month 13.18 yardsticks (main 12.90, +2.2%), -0.2% at matched load (main scaled to 13.21, the yardstick 6.30 ms against 5.85), 83.0 ms (main 75.5, +9.9%), at 3583081 people, 25 sectors, 368 home-market rows; 312 harnesses, 31.6 s a harness (main 31.7, -0.4%), 9847 s summed, 2395 s wall
+# suite: 315 harnesses run in 2184s: 307 passed, 8 failed
+# cost: on box: month 13.87 yardsticks (main 13.86, +0.1%), +1.7% at matched load (main scaled to 13.64, the yardstick 5.88 ms against 6.19), 81.6 ms (main 85.8, -4.9%), at 3849646 people, 25 sectors, 449 home-market rows; 315 harnesses, 31.8 s a harness (main 32.1, -1.0%), 10004 s summed, 2184 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
 HousingDoorCheck | exit 1
 HousingDoorCheck | FAIL fixture: the window holds an order the door would have refused for the bank's capital, put to the owners (MC1)
 HousingDoorCheck | HousingDoorCheck: 1 FAILED
-CreditCrunchCheck | exit 1
-CreditCrunchCheck | FAIL fixture: the hand order has actual replacement demand from removed homes
-CreditCrunchCheck | CreditCrunchCheck: 1 FAILED
 OrderDoorCheck | exit 1
 OrderDoorCheck | FAIL fixture: there the landlord stands at HN1-A's edge, with ground for three blocks, and the shopkeeper is ready
 OrderDoorCheck | OrderDoorCheck: 1 FAILED
@@ -22,29 +19,32 @@ RoadCheck | the move follows the card's paving or new-build action and records t
 RoadCheck | the test player orders exactly the count on its whole-plan card                                  FAIL
 RoadCheck | 2 FAILED
 DenominationCheck | exit 1
-DenominationCheck | a decade on, output is the same                                FAIL  3.5431608940 != 3.5433864430  (6.37e-05 apart)
-DenominationCheck | a decade on, and so is its year's                              FAIL  43.2347195865 != 43.2409975654  (0.000145 apart)
-DenominationCheck | a decade on, rent is the same                                  FAIL  0.0000611337 != 0.0000611361  (3.93e-05 apart)
-DenominationCheck | a decade on, the price level is the same                       FAIL  0.7364933901 != 0.7366255136  (0.000179 apart)
-DenominationCheck | a decade on, the currency is the same                          FAIL  0.0056134942 != 0.0056146170  (0.000200 apart)
-DenominationCheck | a decade on, the treasury is the same                          FAIL  259.1674482678 != 259.1653964855  (7.92e-06 apart)
-DenominationCheck | a decade on, the bank is the same                              FAIL  164.9674158598 != 165.0051279730  (0.000229 apart)
-DenominationCheck | 7 FAILED
+DenominationCheck | the desk's room in Retail is shares, so it is untouched        FAIL  15,454.75935905 != 0.00000000
+DenominationCheck | the desk's room in Real Estate is shares, so it is untouched   FAIL  7,603.90608397 != 0.00000000
+DenominationCheck | the desk's room in Industry is shares, so it is untouched      FAIL  100,246.41429239 != 0.00000000
+DenominationCheck | the desk's room in Manufacturing is shares, so it is untouched FAIL  65.60037411 != 0.00000000
+DenominationCheck | the desk's room in Freight is shares, so it is untouched       FAIL  21.41638731 != 0.00000000
+DenominationCheck | the desk's room in Luxury Retail is shares, so it is untouched FAIL  4,048.53004174 != 0.00000000
+DenominationCheck | the desk's room in Restaurants is shares, so it is untouched   FAIL  54,759.04627969 != 0.00000000
+DenominationCheck | a decade on, as many people live there, to the person          FAIL
+DenominationCheck | a decade on, output is the same                                FAIL  3.9699585451 != 4.1028960377  (0.0324 apart)
+DenominationCheck | a decade on, and so is its year's                              FAIL  48.8064883377 != 50.4020864674  (0.0317 apart)
+DenominationCheck | a decade on, rent is the same                                  FAIL  0.0000713856 != 0.0000716748  (0.00403 apart)
+DenominationCheck | a decade on, the price level is the same                       FAIL  0.8010583641 != 0.8162905778  (0.0187 apart)
+DenominationCheck | a decade on, the currency is the same                          FAIL  0.0058060230 != 0.0059385913  (0.0223 apart)
+DenominationCheck | a decade on, the treasury is the same                          FAIL  295.0630065073 != 294.3016055505  (0.00259 apart)
+DenominationCheck | a decade on, the shops' till is the same                       FAIL  0.0000000000 != 1.3175987962  (1.00 apart)
+DenominationCheck | a decade on, the bank is the same                              FAIL  185.0008013333 != 186.8407734263  (0.00985 apart)
+DenominationCheck | 16 FAILED
 SectorStatementCheck | exit 1
 SectorStatementCheck | Retail's resale to the households, booked with no fill in the record, was counted off the market in 0 sector-months (SalesFoot.Side.offTheMarket) FAIL
 SectorStatementCheck | 1 FAILED
-OilCheck | exit 1
-OilCheck | a town with no station, its drivers' petrol all past the stations at the queue's price, is given one FAIL  11,330 L past them: "the city could staff 33% of a Filling Station now and 78% with a year's arrivals; it wants 80%"
-OilCheck | 1 FAILED
 Village1900Check | exit 1
-Village1900Check | ...and today's twin's, with its students counted, ask more of theirs, and less than the 1900 village's                 FAIL  0.430 with 34 students, against 0.445 and 0.854
+Village1900Check | ...and today's twin's, with its students counted, ask more of theirs, and less than the 1900 village's                 FAIL  0.413 with 34 students, against 0.421 and 0.752
 Village1900Check | 1 FAILED
 GroundSkipCheck | exit 1
-GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 58 month(s) FAIL
+GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 57 month(s) FAIL
 GroundSkipCheck | 1 FAILED
-HomePowerCheck | exit 1
-HomePowerCheck | FAIL premise (i): played to the month it opens, a House more stands, and its tenants are billed under a tenth of its nameplate - month 362 of 362, Houses 704 to 704, billed 0.0508911747 of 1.00000000 kW
-HomePowerCheck | HomePowerCheck: 1 FAILED of 162
-CopperRefiningCheck | exit 1
-CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
-CopperRefiningCheck | 1 FAILED
+KeptCheck | exit 1
+KeptCheck | Services in the panel, Health, General care: ...each part on the page both months is the same node after every month (25 of 26; made new [Row: (after the top)]) FAIL
+KeptCheck | 1 FAILED

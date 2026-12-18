@@ -2,10 +2,10 @@ package ham.citybuildersim;
 
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
 /**
@@ -32,17 +32,31 @@ public final class NewUnit {
     private final BuildingsTemplate template;
     /** The new building's recipe; null when the unit is the template's own figures as they stand. */
     private final Recipe recipe;
+    private final String[] recipeIds;
     /** The pieces it would be fitted with; null when the unit is the template as it stands. */
     private final Set<String> fitted;
     private final Map<Good, Double> made, used;
     /** RecipeChanges' extras (apply()'s runRecipeExtras()), only for a template whose changes carry them. */
     private final boolean extras;
     private final double production, steamRail, petrol, dig;
+    private final OpeningQuote quote;
+    /** Positive for a fit chosen by the planner at that count. A supplied physical fit can be quoted at any count. */
+    private final long fitCount;
 
-    private NewUnit(BuildingsTemplate template, Recipe recipe, Set<String> fitted, boolean extras,
+    interface OpeningQuote {
+        long[] crew();
+        double payrollPerUnit();
+
+        /** The fleet change and number of buildings sharing its bill. */
+        default FleetEconomics economics() { return null; }
+        default long count() { return 1; }
+    }
+
+    private NewUnit(BuildingsTemplate template, Recipe recipe, Set<String> fitted, String[] recipeIds, boolean extras,
                     double production, double steamRail, double petrol, double dig) {
         this.template = template;
         this.recipe = recipe;
+        this.recipeIds = recipeIds;
         this.fitted = fitted == null ? null : Set.copyOf(fitted);
         if (recipe == null) {
             made = null;
@@ -59,22 +73,55 @@ public final class NewUnit {
         this.steamRail = steamRail;
         this.petrol = petrol;
         this.dig = dig;
+        quote = null;
+        fitCount = 0;
+    }
+
+    /** Give a per-building sector formula the crew of the whole order. */
+    NewUnit(NewUnit unit, OpeningQuote quote) {
+        this(unit, quote, unit.fitCount);
+    }
+
+    private NewUnit(NewUnit unit, OpeningQuote quote, long fitCount) {
+        template = unit.template;
+        recipe = unit.recipe;
+        recipeIds = unit.recipeIds;
+        fitted = unit.fitted;
+        made = unit.made;
+        used = unit.used;
+        extras = unit.extras;
+        production = unit.production;
+        steamRail = unit.steamRail;
+        petrol = unit.petrol;
+        dig = unit.dig;
+        this.quote = quote;
+        this.fitCount = fitCount;
+    }
+
+    OpeningQuote quote() { return quote; }
+
+    /** The fleet this unit represents when a reader needs a per-building figure. */
+    long openingCount() { return quote == null ? Math.max(1, fitCount) : quote.count(); }
+
+    NewUnit atOpeningCount(Game game, long count) {
+        if (fitCount > 0 && fitCount != count) return of(game, template, count);
+        return quote != null && quote.count() != count ? new NewUnit(this, null) : this;
     }
 
     /** The template's own figures, read live: an installed building's, and every new one's where nothing is chosen. */
     public static NewUnit standing(BuildingsTemplate t) {
-        return t == null ? null : new NewUnit(t, null, null, false, 0, 0, 0, 0);
+        return t == null ? null : new NewUnit(t, null, null, null, false, 0, 0, 0, 0);
     }
 
     /** A proposal on a recipe list with no changes of its own: the chosen recipe's figures, the template's extras. */
-    static NewUnit proposed(BuildingsTemplate t, Recipe recipe, Set<String> fitted) {
-        return new NewUnit(t, recipe, fitted, false, 0, 0, 0, 0);
+    static NewUnit proposed(BuildingsTemplate t, Recipe recipe, Set<String> fitted, String[] ids) {
+        return new NewUnit(t, recipe, fitted, ids, false, 0, 0, 0, 0);
     }
 
     /** A proposal composed from RecipeChanges, with the extras its changes move. */
-    static NewUnit proposed(BuildingsTemplate t, Recipe recipe, Set<String> fitted,
+    static NewUnit proposed(BuildingsTemplate t, Recipe recipe, Set<String> fitted, String[] ids,
                             double production, double steamRail, double petrol, double dig) {
-        return new NewUnit(t, recipe, fitted, true, production, steamRail, petrol, dig);
+        return new NewUnit(t, recipe, fitted, ids, true, production, steamRail, petrol, dig);
     }
 
     /** Set while a proposal is being resolved: the pricing inside fittedForNew() reads the templates as they stand. */
@@ -85,22 +132,38 @@ public final class NewUnit {
      * city founded the default way, for a building with one way to run, for no game, and inside another pricing (a
      * licence's or a proposal's own: they price the states they are given); otherwise the pieces fittedForNew() keeps on
      * the process newChoices() gives, by RecipeChanges.apply()'s own sum for a stack of one (RecipeChanges.newUnit()). While one
-     * piece of advice or investment plan reads the city (hold()), a template's fitted unit is the one this gave it first.
+     * piece of advice or investment plan reads the city (hold()), each order size keeps its first fitted unit.
      */
-    public static NewUnit of(Game game, BuildingsTemplate t) {
+    public static NewUnit of(Game game, BuildingsTemplate t, long quantity) {
         if (t == null) return null;
-        if (game == null || !game.foundedUnfitted() || !t.hasRecipeChoice() || RESOLVING.get() || LicenceFees.pricing())
+        if (quantity <= 0) throw new IllegalArgumentException("opening quantity must be positive");
+        if (game == null || !game.foundedUnfitted() || !choosesPhysicalState(t) || RESOLVING.get() || LicenceFees.pricing())
             return standing(t);
-        HeldFit held = heldFit(game, t);
-        if (held == null) return fitted(game, t);
-        if (held.unit == null) held.unit = fitted(game, t);
-        return held.unit;
+        HeldFit held = heldFit(game, t, quantity);
+        if (held == null) return fitted(game, t, quantity);
+        if (held.unit == null) held.unit = fitted(game, t, quantity);
+        // A fit that has no known equipment alternatives can share its figures across this reading.
+        return held.unit.fitCount == quantity ? held.unit : new NewUnit(held.unit, null, quantity);
     }
 
     /** The fit itself: the pieces fittedForNew() keeps, on newChoices()' process, summed by RecipeChanges.newUnit(). */
-    private static NewUnit fitted(Game game, BuildingsTemplate t) {
-        Set<String> pieces = EquipmentFit.fittedForNew(game, t);
+    private static NewUnit fitted(Game game, BuildingsTemplate t, long quantity) {
+        Set<String> pieces = EquipmentFit.fittedForNew(game, t, quantity);
+        NewUnit unit = standingWhile(() -> RecipeChanges.newUnit(game, t, pieces));
+        return new NewUnit(unit, null, quantity);
+    }
+
+    /** Evaluate the recipe of an order whose equipment has already been selected. */
+    static NewUnit withFit(Game game, Fitout fit) {
+        BuildingsTemplate t = fit.template();
+        if (!fit.isChosen() || !choosesPhysicalState(t)) return standing(t);
+        Set<String> pieces = new java.util.HashSet<>();
+        for (Equipment piece : t.getEquipment()) if (fit.comesWith(piece.getId())) pieces.add(piece.getId());
         return standingWhile(() -> RecipeChanges.newUnit(game, t, pieces));
+    }
+
+    private static boolean choosesPhysicalState(BuildingsTemplate t) {
+        return t.hasRecipeChoice() || !t.getEquipment().isEmpty();
     }
 
     /* ----- held while advice or an investment decision reads the city (R1g, AP9) ----- */
@@ -110,10 +173,10 @@ public final class NewUnit {
         NewUnit unit;
     }
 
-    /** One reading's equipment choices and fitted units, by template identity, for the one game it reads. */
+    /** One reading's equipment choices and fitted units, by template identity and order size. */
     static final class Held implements AutoCloseable {
         private final Game game;
-        private final Map<BuildingsTemplate, HeldFit> fits = new IdentityHashMap<>(4);
+        private final Map<BuildingsTemplate, Map<Long, HeldFit>> fits = new IdentityHashMap<>(4);
 
         private Held(Game game) { this.game = game; }
 
@@ -148,17 +211,18 @@ public final class NewUnit {
         }
     }
 
-    private static HeldFit heldFit(Game game, BuildingsTemplate t) {
+    private static HeldFit heldFit(Game game, BuildingsTemplate t, long quantity) {
         Held held = HELD.get();
         if (held == null || held.game != game) return null;
-        return held.fits.computeIfAbsent(t, ignored -> new HeldFit());
+        long key = EquipmentFit.choosesForOrder(game, t) ? quantity : 1;
+        return held.fits.computeIfAbsent(t, ignored -> new HashMap<>()).computeIfAbsent(key, ignored -> new HeldFit());
     }
 
     /** Shares the chosen pieces between quotes and proposals at the top level of a reading. */
-    static Set<String> fittedPieces(Game game, BuildingsTemplate t, BiFunction<Game, BuildingsTemplate, Set<String>> price) {
-        HeldFit held = resolving() || LicenceFees.pricing() ? null : heldFit(game, t);
-        if (held == null) return price.apply(game, t);
-        if (held.pieces == null) held.pieces = price.apply(game, t);
+    static Set<String> fittedPieces(Game game, BuildingsTemplate t, long quantity, Supplier<Set<String>> price) {
+        HeldFit held = resolving() || LicenceFees.pricing() ? null : heldFit(game, t, quantity);
+        if (held == null) return price.get();
+        if (held.pieces == null) held.pieces = price.get();
         return held.pieces;
     }
 
@@ -185,27 +249,14 @@ public final class NewUnit {
     /** Whether it carries a chosen recipe of its own (a city founded the 1900 way), rather than the template as it stands. */
     public boolean proposed() { return recipe != null; }
 
-    /** Its recipe; null for the template as it stands. */
-    public Recipe recipe() { return recipe; }
+    /** Its selected recipe's name; null for the template as it stands. */
+    String recipeId() { return recipe == null ? null : recipe.getId(); }
+
+    /** The selected processes for either state of the recipe piece, before applying this unit's fittings. */
+    String[] recipeIds() { return recipeIds; }
 
     /** The pieces it would be fitted with; null for the template as it stands (every piece, in a city founded the default way). */
     public Set<String> fitted() { return fitted; }
-
-    public int getJobs(JobType type) { return recipe == null ? template.getJobs(type) : recipe.getJobs(type); }
-
-    /** The sum of its posts, as BuildingsTemplate.getTotalJobs() sums them. */
-    public int getTotalJobs() {
-        if (recipe == null) return template.getTotalJobs();
-        int sum = 0;
-        for (JobType type : JobType.values()) sum += recipe.getJobs(type);
-        return sum;
-    }
-
-    /** Its posts that need the template's licence (BuildingsTemplate.getLicensedPosts()). */
-    public int getLicensedPosts() {
-        JobType licence = template.getRequiresLicence();
-        return licence == null ? 0 : getJobs(licence);
-    }
 
     public int getElectricityConsumption() { return recipe == null ? template.getElectricityConsumption() : recipe.getElectricity(); }
 

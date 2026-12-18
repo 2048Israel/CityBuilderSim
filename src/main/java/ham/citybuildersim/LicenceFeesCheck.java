@@ -199,9 +199,9 @@ public final class LicenceFeesCheck {
         for (int n = 0; n < 24 && !reached; n++) {
             quietly(() -> g.simulateMonths(1));
             reached = firm.output(Good.STEEL).soldLocal > 0 && firm.lastEarns(furnace) > 0
-                    && firm.estimatedMonthlyProfit(furnace, g.getBusinessInvestment()) < 0;
+                    && g.getBusinessInvestment().order(firm, furnace, 1).profit() < 0;
         }
-        double standing = firm.lastEarns(furnace), addition = firm.estimatedMonthlyProfit(furnace, g.getBusinessInvestment());
+        double standing = firm.lastEarns(furnace), addition = g.getBusinessInvestment().order(firm, furnace, 1).profit();
         double bill = firm.pending().otherInputs.getOrDefault(LicenceFees.IP_CHARGES, 0.0);
         check("fixture: the installed patented furnace really supplies local steel at a positive standing gain, while one more loses",
                 reached && LicenceFees.payable("PE1", g.getMonth(), g.getResearch()));
@@ -217,7 +217,7 @@ public final class LicenceFeesCheck {
         double netStanding = firm.lastEarns(furnace);
         check("the standing planner nets a positive standing royalty while the prospective extra unit still loses",
                 reached && freeStanding > netStanding && near(freeStanding - netStanding, captured.getOrDefault(11, 0.0))
-                && firm.estimatedMonthlyProfit(furnace, g.getBusinessInvestment()) < 0);
+                && g.getBusinessInvestment().order(firm, furnace, 1).profit() < 0);
         quietly(() -> g.simulateMonths(1));
         MoneyAudit.Result audit = g.getLastMoneyAudit();
         double paid = firm.statement().otherInputs.getOrDefault(LicenceFees.IP_CHARGES, 0.0);
@@ -233,9 +233,9 @@ public final class LicenceFeesCheck {
         Game g = town("licence-planner", true);
         BuildingsTemplate t = g.getBuildingManager().getTemplate(11);
         BusinessInvestment p = g.getBusinessInvestment();
-        double licensed = p.estimatedMonthlyProfit(t.getSector(), t);
+        double licensed = p.order(t.getSector(), t, 1).profit();
         t.setSince(1900);
-        double gross = p.estimatedMonthlyProfit(t.getSector(), t);
+        double gross = p.order(t.getSector(), t, 1).profit();
         check("fixture: the furnace has positive gross monthly earnings", gross > 0);
         check("the planner's patented earnings are gross less SHARE of that gain",
                 gross > 0 && near(licensed, gross * (1 - LicenceFees.SHARE)));
@@ -270,7 +270,7 @@ public final class LicenceFeesCheck {
         t.setRecipes(List.of(fitted, old));
         var cityPrices = Recipes.pricesOf(g);
         double added = Recipes.value(fitted, cityPrices) - Recipes.value(old, cityPrices);
-        var verdict = EquipmentFit.verdictForNew(g, t, piece);
+        var verdict = EquipmentFit.verdictForNew(g, t, piece, 1);
         check("fixture: the caster's enabling recipe adds positive output", added > 0);
         check("fitting counts its gain less exactly one licence fee",
                 added > 0 && near(verdict.gain(), added * (1 - LicenceFees.SHARE)));
@@ -397,7 +397,7 @@ public final class LicenceFeesCheck {
                 flow.run(RefineryFlow.Kind.CRACKER) > 0 && Refining.spareFeed(flow, RefineryFlow.Kind.CRACKER) < 1e-6
                 && LicenceFees.payable(cracker.getSinceText(), g.getMonth(), g.getResearch()));
         check("fixture: another cracker would lose money because the standing units already take its feed",
-                ref.estimatedMonthlyProfit(cracker, g.getBusinessInvestment()) < 0);
+                g.getBusinessInvestment().order(ref, cracker, 1).profit() < 0);
         quietly(() -> g.simulateMonths(2));
         double fee = ref.statement().otherInputs.getOrDefault(LicenceFees.IP_CHARGES, 0.0);
         MoneyAudit.Result audit = g.getLastMoneyAudit();
@@ -424,7 +424,7 @@ public final class LicenceFeesCheck {
                 LicenceFees.payable("E1", plain.getMonth(), plain.getResearch())
                 && LicenceFees.recipeFee(steel, oxygen, plain.getMonth(), prices, plain.getResearch()) > 0);
         check("E1 supersedes the hearth in the real catalogue: either fitted status runs oxygen, so the piece's gain is zero",
-                EquipmentFit.verdictForNew(plain, steel, hearth).gain() == 0 && Recipes.gainOf(plain, steel) == 0
+                EquipmentFit.verdictForNew(plain, steel, hearth, 1).gain() == 0 && Recipes.gainOf(plain, steel) == 0
                 && Recipes.canRun(steel, oxygen, true, plain.getMonth(), plain.getResearch())
                 && Recipes.canRun(steel, oxygen, false, plain.getMonth(), plain.getResearch()));
 
@@ -442,12 +442,12 @@ public final class LicenceFeesCheck {
         gross = Recipes.value(required, prices) - Recipes.value(bessemer, prices);
         check("synthetic fixture: the required patented process has positive gross gain and a positive imported fee",
                 gross > 0 && LicenceFees.recipeFee(steel, required, plain.getMonth(), prices, plain.getResearch()) > 0);
-        double during = EquipmentFit.verdictForNew(plain, steel, hearth).gain();
+        double during = EquipmentFit.verdictForNew(plain, steel, hearth, 1).gain();
         check("a default city's fitting estimate during the patent term keeps the whole gross gain", near(during, gross));
         check("its game-layer recipe gain also carries no royalty", near(Recipes.gainOf(plain, steel), gross));
         ResearchCheck.atMonth(plain, ResearchCatalog.knownFrom("E1") + LicenceFees.TERM_MONTHS);
         check("its fitting estimate is identical before and after expiry at identical prices",
-                near(during, EquipmentFit.verdictForNew(plain, steel, hearth).gain()));
+                near(during, EquipmentFit.verdictForNew(plain, steel, hearth, 1).gain()));
     }
 
     /** A full normal save/load between capture and a standing read; only scratch slot 10. */
@@ -515,7 +515,7 @@ public final class LicenceFeesCheck {
         for (int n = 0; n < 30; n++) {
             LicenceFees.paid(g);
             g.getHistorySave().recentTotal("ipCharges", 1);
-            g.getBusinessInvestment().estimatedMonthlyProfit(Sectors.HEAVY_INDUSTRY, g.getBuildingManager().getTemplate(11));
+            g.getBusinessInvestment().order(Sectors.HEAVY_INDUSTRY, g.getBuildingManager().getTemplate(11), 1).profit();
             g.getSectors().heavyIndustry().lastEarns(g.getBuildingManager().getTemplate(11));
         }
         return loadKept && paid > 0 && pending > 0 && before.equals(NewGameCheck.snapshot(g)) && LicenceFees.paid(g) == paid

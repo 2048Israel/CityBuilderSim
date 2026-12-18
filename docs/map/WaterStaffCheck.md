@@ -1,4 +1,4 @@
-# WaterStaffCheck.java - 563 lines · 29 methods · 13 constants · harnesses
+# WaterStaffCheck.java - 565 lines · 29 methods · 13 constants · harnesses
 
 `ham/citybuildersim/WaterStaffCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -30,7 +30,7 @@
 > 8. A highway and a street on site together (REV-SW1): the through traffic's line names and counts the highway alone, whose months
 >    it gives, the street opening before it; a street alone on site is not a works it waits for.
 
-**Uses:** [BuildAdvice](BuildAdvice.md) (40), [Game](Game.md) (32), [AutoBuilder](AutoBuilder.md) (31), [EssentialWorksCheck](EssentialWorksCheck.md) (14), [WageBand](WageBand.md) (7), [JobType](JobType.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (4), [NewUnit](NewUnit.md) (4), [AskProceedsCheck](AskProceedsCheck.md) (3), [Founding](Founding.md) (3), [BuildingManager](BuildingManager.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [Notice](Notice.md) (3), [WorksFinanceCheck](WorksFinanceCheck.md) (2), [ConstructionControl](ConstructionControl.md) (2), [Alerts](Alerts.md) (1), [PopulationManager](PopulationManager.md) (1), [ServicesManager](ServicesManager.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [GameFiles](GameFiles.md) (1), [PowerWiresCheck](PowerWiresCheck.md) (1), [InfrastructureManager](InfrastructureManager.md) (1), [LandManager](LandManager.md) (1), [TempDirs](TempDirs.md) (1)
+**Uses:** [BuildAdvice](BuildAdvice.md) (40), [Game](Game.md) (32), [AutoBuilder](AutoBuilder.md) (31), [EssentialWorksCheck](EssentialWorksCheck.md) (14), [WageBand](WageBand.md) (7), [BuildingsTemplate](BuildingsTemplate.md) (4), [JobType](JobType.md) (4), [NewUnit](NewUnit.md) (4), [AskProceedsCheck](AskProceedsCheck.md) (3), [Founding](Founding.md) (3), [BuildingManager](BuildingManager.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [Notice](Notice.md) (3), [WorksFinanceCheck](WorksFinanceCheck.md) (2), [StackCrew](StackCrew.md) (2), [ConstructionControl](ConstructionControl.md) (2), [Alerts](Alerts.md) (1), [PopulationManager](PopulationManager.md) (1), [ServicesManager](ServicesManager.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [GameFiles](GameFiles.md) (1), [PowerWiresCheck](PowerWiresCheck.md) (1), [InfrastructureManager](InfrastructureManager.md) (1), [LandManager](LandManager.md) (1), [TempDirs](TempDirs.md) (1)
 
 **Used by (2):** [EssentialWorksCheck](EssentialWorksCheck.md), [WaterFirstCheck](WaterFirstCheck.md)
 
@@ -50,7 +50,7 @@
 | 70 | `WaterStaffCheck.WAITED` | `12` | The fewest months the town has to wait on its works for the finding to be caused. |
 | 73 | `WaterStaffCheck.WIRES_MONTHS` | `16` | The most months the wires' town is played for: past the months its plants' orders step the wires already on site. |
 | 76 | `WaterStaffCheck.SHARE_FILLED` | `.5` | The share of the posts below a college graduate's that the short town's people can fill. |
-| 450 | `WaterStaffCheck.MIXED_SITE_PASSES` | `6` | The most funded passes section 8's town plays before its broke one, to have ordered all it would (MED2: three on its path). |
+| 452 | `WaterStaffCheck.MIXED_SITE_PASSES` | `6` | The most funded passes section 8's town plays before its broke one, to have ordered all it would (MED2: three on its path). |
 
 ## Fields (state)
 
@@ -62,7 +62,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 39 | 525 | **type** `public final class WaterStaffCheck` | A town short of water is sold its works for the staff it can get, and the builder's line says why nothing more is ordered: the works on site and when they open, the posts nobody is there to fill, the fresh water spent... |
+| 39 | 527 | **type** `public final class WaterStaffCheck` | A town short of water is sold its works for the staff it can get, and the builder's line says why nothing more is ordered: the works on site and when they open, the posts nobody is there to fill, the fresh water spent... |
 | 43 | 4 | `static void check(String words, boolean condition)` |  |
 | 48 | 3 | `static boolean near(double a, double b)` |  |
 | 79 | 19 | `static Game town(Path root, String name)` | WorksFinanceCheck's town on its founding wells alone: no treatment plant, MILLS Pulp Mills, its streets ahead of their load, DEPOTS depots; its builder on, its treasury full and no debt to be had. |
@@ -81,15 +81,15 @@
 | 190 | 8 | `static void stands(Game g)` |  |
 | 200 | 15 | `static void labour(Game g, double share)` | The city's people made short: no college or university graduate, and for the posts below them `share` of the people those posts want. |
 | 217 | 7 | `static void strike(Game g)` | The utilities as the month strikes them: the posts standing, the fill the city's have now, what is made at it, and the water it settles. |
-| 226 | 10 | `static double postsFill(Game g)` | The share of a new plant's posts the city's people fill. |
-| 237 | 47 | `static void theFinding(Path root)` |  |
-| 285 | 28 | `static void theFigure(Path root)` |  |
-| 314 | 34 | `static void shortOfLabour(Path root)` |  |
-| 349 | 27 | `static void withoutLabour(Path root)` |  |
-| 377 | 21 | `static void cannotPay(Path root)` |  |
-| 399 | 30 | `static void notLabour(Path root)` |  |
-| 430 | 18 | `static void gridOnce()` |  |
-| 453 | 48 | `static void mixedSite(Path root)` | EssentialWorksCheck.highways()'s town: through traffic far past its highways, a Paved Road on site, the cash to buy the highway. |
-| 502 | 15 | `public static void main(String[] args) throws Exception` |  |
-| 519 | 43 | `static void reviewPendingWarrant(Path root)` | REV-SW3: a first works on site keeps the promised shortage through a shrinking observation. |
+| 226 | 11 | `static double postsFill(Game g)` | The share of a new plant's posts the city's people fill. |
+| 238 | 47 | `static void theFinding(Path root)` |  |
+| 286 | 28 | `static void theFigure(Path root)` |  |
+| 315 | 35 | `static void shortOfLabour(Path root)` |  |
+| 351 | 27 | `static void withoutLabour(Path root)` |  |
+| 379 | 21 | `static void cannotPay(Path root)` |  |
+| 401 | 30 | `static void notLabour(Path root)` |  |
+| 432 | 18 | `static void gridOnce()` |  |
+| 455 | 48 | `static void mixedSite(Path root)` | EssentialWorksCheck.highways()'s town: through traffic far past its highways, a Paved Road on site, the cash to buy the highway. |
+| 504 | 15 | `public static void main(String[] args) throws Exception` |  |
+| 521 | 43 | `static void reviewPendingWarrant(Path root)` | REV-SW3: a first works on site keeps the promised shortage through a shrinking observation. |
 

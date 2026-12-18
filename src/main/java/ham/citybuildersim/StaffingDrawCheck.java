@@ -174,9 +174,9 @@ public class StaffingDrawCheck {
      * their templates' posts).
      */
     static double posts(Game g, BuildingsTemplate t) {
-        NewUnit u = NewUnit.of(g, t);
+        NewUnit u = NewUnit.of(g, t, 1);
         double p = 0;
-        for (JobType job : JobType.values()) p += u.getJobs(job);
+        for (long posts : StackCrew.opening(g, u, 1)) p += posts;
         return p;
     }
 
@@ -252,7 +252,7 @@ public class StaffingDrawCheck {
     static long seatFor(PopulationManager people, Sector owner, BuildingsTemplate t, Predicate<Sector.Staffing> wanted) {
         for (long workers = 1; workers <= MOST_WORKERS; workers++) {
             seat(people, workers);
-            if (wanted.test(owner.staffing(t))) return workers;
+            if (wanted.test(owner.staffing(t, 1))) return workers;
         }
         return -1;
     }
@@ -347,7 +347,7 @@ public class StaffingDrawCheck {
             this.posts = posts;
         }
 
-        Sector.Staffing staffing() { return sector.staffing(template); }
+        Sector.Staffing staffing() { return sector.staffing(template, 1); }
     }
 
     /** Every building of the city that has posts, with its sector: the orders the gate is asked about. */
@@ -434,7 +434,7 @@ public class StaffingDrawCheck {
 
         long workers = seatFor(people, owner, sawmill, ask -> ask.shareNow >= SPARE_SHARE);
         assertTrue("fixture: a workforce was found whose spare workers fill " + pct(SPARE_SHARE) + " of the sawmill", workers > 0);
-        Sector.Staffing st = owner.staffing(sawmill);
+        Sector.Staffing st = owner.staffing(sawmill, 1);
         double[] drawn = st.drawn();
         System.out.printf("   %d workers of %,d people; the sawmill's %.0f posts: %s staffable now, %s with %s; %.1f workers drawn (%s)%n",
                 workers, people.getPopulation(), posts(sawmill), pct(st.shareNow), pct(st.share), Sector.Staffing.arrivalsWords(),
@@ -479,7 +479,7 @@ public class StaffingDrawCheck {
         // The spare as in the village (SPARE_SHARE of the sawmill), in this city's own posts: only the draw differs between the two.
         long workers = seatFor(people, owner, sawmill, ask -> ask.shareNow >= SPARE_SHARE);
 
-        Sector.Staffing st = owner.staffing(sawmill);
+        Sector.Staffing st = owner.staffing(sawmill, 1);
         System.out.printf("   crowding caused by the city's own state: households with no door, two months played%n"
                         + "   %d workers of %,d people; crowding %.2f; the sawmill: %s staffable now, %s with %s; %.1f workers drawn%n",
                 workers, people.getPopulation(), mig.getLastCrowding(), pct(st.shareNow), pct(st.share), Sector.Staffing.arrivalsWords(),
@@ -513,7 +513,7 @@ public class StaffingDrawCheck {
         seat(people, workers);
 
         roomMonth(mig);
-        Sector.Staffing level = owner.staffing(sawmill);
+        Sector.Staffing level = owner.staffing(sawmill, 1);
         drawIsClear("no pull", g, sawmill);
         double drawnLevel = sum(level.drawn()), pullsLevel = pulls(mig), crowding = mig.getLastCrowding(), perJob = mig.getLastResidentsPerJob();
         System.out.printf("   a month with room, no pull: pulls %.3f, %.1f workers drawn, %s with the draw%n", pullsLevel, drawnLevel, pct(level.share));
@@ -524,7 +524,7 @@ public class StaffingDrawCheck {
         // Dear rent: the affordability pull falls.
         mig.setRentBurden(RealEstate.TARGET_RENT_BURDEN * DEAR_RENT);
         roomMonth(mig);
-        Sector.Staffing dear = owner.staffing(sawmill);
+        Sector.Staffing dear = owner.staffing(sawmill, 1);
         drawIsClear("dear rent", g, sawmill);
         double drawnDear = sum(dear.drawn()), dearPull = mig.getLastAffordabilityPull();
         System.out.printf("   rent at %.0fx the target: affordability pull %.3f, %.1f workers drawn, %s%n",
@@ -540,7 +540,7 @@ public class StaffingDrawCheck {
         mig.setRentBurden(0);
         mig.setCrimeVsCanada(DEAR_CRIME);
         roomMonth(mig);
-        Sector.Staffing unsafe = owner.staffing(sawmill);
+        Sector.Staffing unsafe = owner.staffing(sawmill, 1);
         drawIsClear("crime", g, sawmill);
         double drawnUnsafe = sum(unsafe.drawn());
         System.out.printf("   crime at %.0fx Canada's: crime pull %.3f, %.1f workers drawn, %s%n",
@@ -555,7 +555,7 @@ public class StaffingDrawCheck {
         mig.setCrimeVsCanada(0);
         mig.setRentBurden(RealEstate.TARGET_RENT_BURDEN * RUINOUS_RENT);
         roomMonth(mig);
-        Sector.Staffing ruinous = owner.staffing(sawmill);
+        Sector.Staffing ruinous = owner.staffing(sawmill, 1);
         drawIsClear("ruinous rent", g, sawmill);
         System.out.printf("   rent at %.0fx the target: affordability pull %.3f, %.1f workers drawn, %s staffable now, %s with the draw%n",
                 RUINOUS_RENT, mig.getLastAffordabilityPull(), sum(ruinous.drawn()), pct(ruinous.shareNow), pct(ruinous.share));
@@ -579,7 +579,7 @@ public class StaffingDrawCheck {
         // addition and only a target over them leaves the gap positive for the draw to close.
         roomMonth(g.getMigration());
 
-        Sector.Staffing st = owner.staffing(ssc);
+        Sector.Staffing st = owner.staffing(ssc, 1);
         double[] drawn = st.drawn();
         double diplomaShare = posts(ssc, WageBand.DIPLOMA) / posts(ssc);
         System.out.printf("   %d workers, none with a college or university degree; the centre's %.0f posts: %s staffable now, %s with %s; "
@@ -622,7 +622,7 @@ public class StaffingDrawCheck {
             JobType job = type.isProfessional() ? type.licenses() : null;
             if (job != null) bestLicence = Math.max(bestLicence, Migration.reach(heldMarket.licencePremium(job)));
         }
-        Sector.Staffing open = heldOwner.staffing(sawmill);
+        Sector.Staffing open = heldOwner.staffing(sawmill, 1);
         System.out.printf("   a sawmill, university arrivals open and the professions' licences bid for (reach %.2f): %.2f university workers drawn, nobody can fill: %s%n",
                 bestLicence, open.drawn()[UNIVERSITY], open.unfillable);
         assertTrue("fixture: the sawmill has university posts and nobody here holds a degree",
@@ -632,7 +632,7 @@ public class StaffingDrawCheck {
         assertTrue("fixture: with university arrivals open the draw brings university workers, through the licences, and no band is one nobody can fill",
                 open.drawn()[UNIVERSITY] > 0 && open.unfillable == null);
         heldMig.holdArrivals(WageBand.UNIVERSITY);
-        Sector.Staffing shut = heldOwner.staffing(sawmill);
+        Sector.Staffing shut = heldOwner.staffing(sawmill, 1);
         System.out.printf("   ...and held closed: %.2f university workers drawn, nobody can fill: %s - \"%s\"%n",
                 shut.drawn()[UNIVERSITY], shut.unfillable, shut.why(sawmill.getName()));
         assertTrue("held closed, the band draws nobody", shut.drawn()[UNIVERSITY] == 0);
@@ -652,7 +652,7 @@ public class StaffingDrawCheck {
         roomMonth(dearMig);
         assertTrue("fixture: the works has college posts", posts(works, WageBand.COLLEGE) > 0);
         drawIsClear("a college wage at the going rate", dear, works);
-        Sector.Staffing atGoing = dearOwner.staffing(works);
+        Sector.Staffing atGoing = dearOwner.staffing(works, 1);
         double[] licenceBefore = new double[jobCount];
         for (JobType job : JobType.values()) licenceBefore[job.ordinal()] = dearMarket.licencePremium(job);
         double collegeBefore = Migration.reach(dearMarket.bandPremium(WageBand.COLLEGE));
@@ -661,7 +661,7 @@ public class StaffingDrawCheck {
         Arrays.fill(collegeSupply, 250);
         collegePosts[COLLEGE] = 1000;
         for (int m = 0; m < 200; m++) dearMarket.advanceMonth(collegePosts, collegeSupply);
-        Sector.Staffing atPremium = dearOwner.staffing(works);
+        Sector.Staffing atPremium = dearOwner.staffing(works, 1);
         boolean licencesStood = true;
         for (JobType job : JobType.values()) licencesStood &= dearMarket.licencePremium(job) == licenceBefore[job.ordinal()];
         System.out.printf("   a sawmill, the college wage at the going rate (reach %.2f) and bid up (reach %.2f): %.2f workers drawn, then %.2f (%s)%n",
@@ -688,7 +688,7 @@ public class StaffingDrawCheck {
         roomMonth(g.getMigration());   // a month with room, as in the village: the draw is over nothing
         long workers = seatFor(people, owner, sawmill, ask -> ask.shareNow >= SPARE_SHARE / 4 && !ask.passes()
                 && Math.round(ask.shareNow * 100) < Math.round(ask.share * 100));
-        Sector.Staffing st = owner.staffing(sawmill);
+        Sector.Staffing st = owner.staffing(sawmill, 1);
         String why = st.why(sawmill.getName());
         System.out.println("   a workforce of " + workers + ": \"" + why + "\"");
         assertTrue("fixture: a refused order whose two counts round apart",
@@ -833,7 +833,7 @@ public class StaffingDrawCheck {
         int asks = 0, opened = 0, spareAlone = 0, refused = 0, spareRefused = 0;
         for (Sector s : g.getSectors().all()) {
             for (BuildingsTemplate t : g.getBuildingManager().getTemplatesBySector(s.key())) {
-                Sector.Staffing st = s.staffing(t);
+                Sector.Staffing st = s.staffing(t, 1);
                 if (st.template() == null) continue;      // the always-staffable answer: no posts, nobody to ask
                 asks++;
                 if (st.shareNow < Sector.MIN_STAFFABLE_TO_ORDER && st.passes()) opened++;
@@ -860,7 +860,7 @@ public class StaffingDrawCheck {
         assertTrue("fixture: a month with room was struck: crowding reads 1", mig.getLastCrowding() == 1);
         assertTrue("fixture: a workforce was found whose spare workers fill " + pct(SPARE_SHARE) + " of the sawmill", workers > 0);
         drawIsClear("a month with room", g, sawmill);
-        Sector.Staffing withRoom = owner.staffing(sawmill);
+        Sector.Staffing withRoom = owner.staffing(sawmill, 1);
         assertTrue("fixture: the spare workers alone fall short of " + pct(Sector.MIN_STAFFABLE_TO_ORDER) + ", and there are some",
                 withRoom.shareNow > 0 && withRoom.shareNow < Sector.MIN_STAFFABLE_TO_ORDER);
         assertTrue("the draw opens the order the spare refuses, in a month with room", withRoom.passes() && withRoom.share >= Sector.MIN_STAFFABLE_TO_ORDER);
@@ -872,7 +872,7 @@ public class StaffingDrawCheck {
 
         // The same village, its month struck again on no door at all: the spare is the same, the draw nothing.
         noRoomMonth(mig);
-        Sector.Staffing noRoom = owner.staffing(sawmill);
+        Sector.Staffing noRoom = owner.staffing(sawmill, 1);
         int[] none = drawCounts(g);
         System.out.printf("   one more month struck on crowding %.2f: %,d asks the spare refuses, %d of them opened by the draw; the sawmill %s staffable now, %s with %s%n",
                 mig.getLastCrowding(), none[4], none[1], pct(noRoom.shareNow), pct(noRoom.share), Sector.Staffing.arrivalsWords());
@@ -1009,7 +1009,7 @@ public class StaffingDrawCheck {
         BuildingsTemplate ssc = template(fresh, "Shared Services Centre");
         Sector sscOwner = BuildCard.ownerOf(fresh, ssc);
         seat(fresh.getPopulationManager(), NO_CENSUS_SPARE);
-        double sscDrawn = sum(sscOwner.staffing(ssc).drawn());
+        double sscDrawn = sum(sscOwner.staffing(ssc, 1).drawn());
         assertTrue("fixture: no month was struck, so last month's room is no number", Double.isNaN(freshMig.getLastRoom()));
         assertTrue("fixture: the order's addition takes the gap from negative to positive", gapNow(fresh) < 0 && gapNow(fresh) + addition(fresh, posts(ssc)) > 0);
         near("with no census the draw is uncut: the positive part's, closed, in workers",
@@ -1041,11 +1041,11 @@ public class StaffingDrawCheck {
         seat(people, workers);
         roomMonth(mig);
         drawIsClear("no senior care", g, sawmill);
-        double[] without = owner.staffing(sawmill).drawn();
+        double[] without = owner.staffing(sawmill, 1).drawn();
         double targetWithout = mig.getLastTarget(), gapWithout = gapNow(g);
         roomMonth(mig, 1);
         drawIsClear("full senior care", g, sawmill);
-        double[] with = owner.staffing(sawmill).drawn();
+        double[] with = owner.staffing(sawmill, 1).drawn();
         System.out.printf("   senior care pull %.2f against 1: target %,.1f against %,.1f (the gap %,.1f against %,.1f); the sawmill draws %.3f workers against %.3f%n",
                 mig.getLastSeniorPull(), mig.getLastTarget(), targetWithout, gapNow(g), gapWithout, sum(with), sum(without));
         assertTrue("fixture: the second month has all the senior care pull and the first none", mig.getLastSeniorPull() == Migration.seniorCarePull(1));
@@ -1064,15 +1064,15 @@ public class StaffingDrawCheck {
         double middle = (Migration.HEALTHY_OUT_OF_WORK + Migration.ARRIVALS_STOP_OUT_OF_WORK) / 2;
         seat(people, workers);
         double rateHealthy = people.getUnemploymentRate();
-        Sector.Staffing healthy = owner.staffing(sawmill);
+        Sector.Staffing healthy = owner.staffing(sawmill, 1);
         double drawnHealthy = sum(healthy.drawn()), unbrakedHealthy = unbraked(g, sawmill);
         seatOutOfWork(people, workers, middle);
         double rateMiddle = people.getUnemploymentRate();
-        Sector.Staffing half = owner.staffing(sawmill);
+        Sector.Staffing half = owner.staffing(sawmill, 1);
         double drawnMiddle = sum(half.drawn()), unbrakedMiddle = unbraked(g, sawmill);
         seatOutOfWork(people, workers, Migration.ARRIVALS_STOP_OUT_OF_WORK + .04);
         double ratePast = people.getUnemploymentRate();
-        Sector.Staffing stopped = owner.staffing(sawmill);
+        Sector.Staffing stopped = owner.staffing(sawmill, 1);
         double unbrakedPast = unbraked(g, sawmill);
         System.out.printf("   out of work %.4f: brake %.3f, %.2f workers drawn of %.2f unbraked, %s with the draw%n",
                 rateHealthy, Migration.arrivalBrake(rateHealthy), drawnHealthy, unbrakedHealthy, pct(healthy.share));
@@ -1109,7 +1109,7 @@ public class StaffingDrawCheck {
         roomMonth(youngMig);
         seatOutOfWork(youngPeople, workers, Migration.ARRIVALS_STOP_OUT_OF_WORK + .04);
         double rateYoung = youngPeople.getUnemploymentRate();
-        Sector.Staffing youngStaffing = youngOwner.staffing(youngSawmill);
+        Sector.Staffing youngStaffing = youngOwner.staffing(youngSawmill, 1);
         double drawnYoung = sum(youngStaffing.drawn()), unbrakedYoung = unbraked(young, youngSawmill);
         System.out.printf("   out of work %.4f with no months recorded: brake now %.3f, %.2f workers drawn of %.2f unbraked, %s with the draw%n",
                 rateYoung, youngMig.arrivalBrakeNow(rateYoung), drawnYoung, unbrakedYoung, pct(youngStaffing.share));

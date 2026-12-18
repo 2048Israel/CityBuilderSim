@@ -112,7 +112,7 @@ public class InvestCheck {
                 .mapToLong(s -> s.structures() * s.dwelling().count()).sum();
         re.setSegments(0, familyHomes, 0, familyHomes + partialDoors,
                 0, (familyHomes + partialDoors) * house.homeSize());
-        double gross = re.estimatedMonthlyProfit(NewUnit.standing(house), plans);
+        double gross = plans.order(re, NewUnit.standing(house), 1).profit();
         assertTrue("fixture: sparse fill is positive and below a whole House", partialDoors > 0 && partialDoors < house.getDwellings());
         assertTrue("fixture: House has a positive actual project quote and carry", plans.getCostOf(house, 1) > 0 && carry > 0);
         assertTrue("fixture: full House rent clears its actual build hurdle", house.getCapacity() * re.priceForSegment(house) >= hurdle);
@@ -296,7 +296,7 @@ public class InvestCheck {
         shopHands.restoreWorkforce(5_000);
         shopHands.restoreSkilledHeads(new double[] { 0, 2_000, 0, 0 });
         assertTrue("fixture: the city could staff a convenience store",
-                shops.staffing(template(housed, "Convenience Store")).passes());
+                shops.staffing(template(housed, "Convenience Store"), 1).passes());
 
         /*
          * BASKETS AGAINST WHAT THE SHOPS CAN HAND OVER (0.7.43; spec-inflation
@@ -346,23 +346,23 @@ public class InvestCheck {
         BuildingsTemplate store = template(housed, "Convenience Store");
         double rateNow = shops.getOperatingRate() > 0 ? shops.getOperatingRate() : 1;
         double margin = store.getCoverage() * rateNow * (shops.getStoreSellPrice() - shops.getFoodPrice());
-        double staff = plansHoused.wageBillFor(store);
+        double staff = plansHoused.order(store, 1).payroll();
         System.out.printf("   a convenience store: margin $%,.2fk a month, its staff $%,.2fk, the test reads $%,.2fk%n",
-                margin, staff, plansHoused.estimatedMonthlyProfit(Sectors.RETAIL, store));
+                margin, staff, plansHoused.order(Sectors.RETAIL, store, 1).profit());
         assertTrue("fixture: a shop's staff cost something, and its margin more", staff > 0 && margin > staff);
         check("A SHOP'S TEST FIGURE IS ITS MARGIN LESS ITS STAFF AT TODAY'S WAGES (wageBillFor())",
-                plansHoused.estimatedMonthlyProfit(Sectors.RETAIL, store), margin - staff, 1e-9);
+                plansHoused.order(Sectors.RETAIL, store, 1).profit(), margin - staff, 1e-9);
         // A loan whose interest, with the margin over it, the margin alone would carry and the margin less the staff not.
         double between = (margin + (margin - staff)) / 2;
         double lent = between / BusinessInvestment.PROFIT_OVER_INTEREST * 12 / .09;
         assertTrue("fixture: the margin alone would carry a loan of $" + Math.round(lent) + "k at 9%",
                 plansHoused.servicesItsOwnDebt(margin, lent, .09));
         assertTrue("...so the grocers' test refuses it: the staff are paid before the interest",
-                !plansHoused.servicesItsOwnDebt(plansHoused.estimatedMonthlyProfit(Sectors.RETAIL, store), lent, .09));
+                !plansHoused.servicesItsOwnDebt(plansHoused.order(Sectors.RETAIL, store, 1).profit(), lent, .09));
         BuildingsTemplate station = template(housed, "Filling Station");
         check("...and a filling station's is its margin on the litres less its staff too",
-                shops.estimatedMonthlyProfit(station, plansHoused), shops.stationEarns(station, plansHoused)
-                        - plansHoused.wageBillFor(station), 1e-9);
+                plansHoused.order(shops, station, 1).profit(), shops.stationEarns(station, plansHoused)
+                        - plansHoused.order(station, 1).payroll(), 1e-9);
 
         // ...and with thirty more stores, nobody is short of a shop.
         hb.addStack(template(housed, "Convenience Store"), 30, true);
@@ -396,7 +396,7 @@ public class InvestCheck {
         millHands.restoreWorkforce(200);
         millHands.restoreSkilledHeads(new double[] { 0, 100, 0, 0 });
         assertTrue("fixture: the city could staff an industrial bakery",
-                mills.staffing(template(milling, "Industrial Bakery")).passes());
+                mills.staffing(template(milling, "Industrial Bakery"), 1).passes());
 
         // The market has wanted far more than the one plant makes, all year -
         // the planner reads the year's average, not one month's burst.
@@ -483,6 +483,12 @@ public class InvestCheck {
 
         /* ==================== 6b. ON ITS WHOLE COST (0.7.113) ==================== */
         wholeCost(root);
+        groceryOrderDebt();
+        groceryOrderAgainstRefit();
+        groceryOrderSearch();
+        groceryOrderRetry();
+        signedOrderRate(root);
+        overtimeOrderWait(root);
 
         /* ==================== 7. costing matches the build path ==================== */
         System.out.println("\n--- quoted cost matches what the build charges ---");
@@ -586,7 +592,7 @@ public class InvestCheck {
         hands.restoreWorkforce(200);
         hands.restoreSkilledHeads(new double[] { 0, 100, 0, 0 });
         assertTrue("fixture: the city could staff a depot",
-                crews.staffableShare(depot) >= Sector.MIN_STAFFABLE_TO_ORDER);
+                crews.staffing(depot, 1).share >= Sector.MIN_STAFFABLE_TO_ORDER);
 
         d = crews.plan(plansBuild, building);
         BusinessInvestment.Decision longQueue = d;
@@ -1267,7 +1273,7 @@ public class InvestCheck {
         noWayHands.restoreSkilledHeads(new double[] { 0, 150, 50, 0 });
         Sector asker = noWayIn.getSectors().manufacturing();
         BuildingsTemplate coal = template(noWayIn, "Coal Power Plant");
-        Sector.Staffing open = asker.staffing(coal);
+        Sector.Staffing open = asker.staffing(coal, 1);
         System.out.printf("   a coal plant, university arrivals open: %.0f%% staffable, nobody can fill: %s%n",
                 open.share * 100, open.unfillable);
         assertTrue("fixture: the city has no university workers and nobody above them",
@@ -1276,7 +1282,7 @@ public class InvestCheck {
         assertTrue("with migrants who come for the band, its empty posts are friction - it passes",
                 open.passes() && open.unfillable == null);
         noWayIn.getMigration().holdArrivals(WageBand.UNIVERSITY);
-        Sector.Staffing shut = asker.staffing(coal);
+        Sector.Staffing shut = asker.staffing(coal, 1);
         System.out.printf("   ...and held closed: %.0f%% staffable, nobody can fill: %s - \"%s\"%n",
                 shut.share * 100, shut.unfillable, shut.why(coal.getName()));
         assertTrue("with no spare, nobody above and no migrants, nobody can fill the band",
@@ -1300,7 +1306,7 @@ public class InvestCheck {
             for (Sector s : played.getSectors().all()) {
                 for (BuildingsTemplate t : played.getBuildingManager().getTemplatesBySector(s.key())) {
                     askedAbout++;
-                    if (s.staffing(t).unfillable != null) noWay++;
+                    if (s.staffing(t, 1).unfillable != null) noWay++;
                 }
             }
         }
@@ -1512,13 +1518,13 @@ public class InvestCheck {
 
         // (f) A depot's estimate counts the posts it would fill at today's wages.
         BusinessInvestment plans19 = priced19.getBusinessInvestment();
-        double share19 = Math.max(0, Math.min(1, builders19.staffing(depot19).share));
-        double wages19 = plans19.wageBillFor(depot19);
+        double share19 = Math.max(0, Math.min(1, builders19.staffing(depot19, 1).share));
+        double wages19 = plans19.order(depot19, 1).payroll();
         assertTrue("fixture: a depot's posts cost something", wages19 > 0 && share19 > 0);
         check("a depot's estimate is its points at the work's price, less its posts at today's wages and its standing costs",
-                builders19.estimatedMonthlyProfit(depot19, plans19),
+                plans19.order(builders19, depot19, 1).profit(),
                 depot19.makes(Good.BUILDING_WORK) * share19 * pb.nonMaterialPricePerPoint()
-                        - wages19 * share19 - (plans19.runningCostOf(depot19) - wages19)
+                        - wages19 * share19 - (plans19.order(depot19, 1).runningCosts() - wages19)
                         - plans19.standingCostOf(builders19, depot19), 1e-9);
 
         // (g) A reform is a change of units: the index stays, the work scales.
@@ -1750,6 +1756,427 @@ public class InvestCheck {
         System.exit(fails == 0 ? 0 : 1);
     }
 
+    static Game groceryOrderCity() throws Exception {
+        Game g = new Game(GameFiles.scratch("invest-grocery-crew"));
+        HistoricalRecipeCheck.silent(() -> g.newGame(Founding.defaults().withUnfitted(true)));
+        g.getLandManager().setOwnedSqFt(50_000_000);
+        g.setCashForTest(Founding.WEALTHY_CASH);
+        MaterialsCheck.handWorkers(g);
+        BuildingManager buildings = g.getBuildingManager();
+        BuildingsTemplate grocery = template(g, "Small Grocery Store");
+        if (buildings.getStack(grocery) == null) buildings.addStack(grocery, 1, true);
+        BuildingsStacks stack = buildings.getStack(grocery);
+        stack.removeQuantity(stack.getQuantity());
+        HistoricalRecipeCheck.allExcept(g, "B5");
+        HistoricalRecipeCheck.at(g, ResearchCatalog.knownFrom("B5") - 1);
+        HistoricalRecipeCheck.run(g);
+        return g;
+    }
+
+    static void groceryOrderDebt() throws Exception {
+        out.println("\n--- the debt test prices the crew of the grocery order (SCH1) ---");
+        Game g = groceryOrderCity();
+        BuildingManager buildings = g.getBuildingManager();
+        BuildingsTemplate grocery = template(g, "Small Grocery Store");
+        BuildingsStacks stack = buildings.getStack(grocery);
+        EconomyManager economy = g.getEconomyManager();
+        BusinessInvestment plans = g.getBusinessInvestment();
+        BusinessDebtManager credit = economy.getBusinessDebtManager();
+        var retail = g.getSectors().retail();
+        credit.setPrimeRate(.05);
+        double[] wages = economy.getWageRates();
+        int ordinary = JobType.NO_DIPLOMA.ordinal(), diploma = JobType.DIPLOMA.ordinal();
+        wages[ordinary] = .50;
+        wages[diploma] = 12;
+        economy.updateWages(wages, new long[wages.length]);
+        double eachWage = plans.order(grocery, 1).payroll();
+        double oneMoreOrdinary = wages[diploma] - wages[ordinary];
+        double payrollBetween = 2 * eachWage - oneMoreOrdinary / 2;
+        buildings.setConstructionMaterials(10 * grocery.getConstructionMaterials());
+        plans.setOrderWaitOutput(null);
+        double cost = OrderSearchCheck.doorCost(g, grocery, 2);
+        economy.setSectorCash(retail.key(), 10 * cost);
+        double normal = credit.projectRate(retail.key(), 0);
+        double prime = credit.getPrimeRate() + credit.getRecordSurcharge(retail.key());
+        double primeBar = plans.interestHurdle(cost, prime);
+        double normalBar = plans.interestHurdle(cost, normal);
+        double coverage = retail.unitsOf(grocery);
+        NewUnit unit = plans.newUnit(grocery, 1);
+        long[] crew = StackCrew.opening(g, unit, 1);
+        assertTrue("fixture: only scanners are absent, and a lone store asks for 26 ordinary and one diploma post",
+                stack.getQuantity() == 0 && stack.getUnderConstruction() == 0 && unit.proposed() && unit.fitted().isEmpty()
+                        && crew[ordinary] == 26 && crew[diploma] == 1);
+        assertTrue("fixture: the till pays the entire order, and its rate gives a higher bar than prime",
+                cost > 0 && primeBar > 0 && normalBar > primeBar + oneMoreOrdinary / 2);
+        out.printf("  two stores cost %.3f, estimated separate crews %.3f, prime bar %.3f, till bar %.3f%n",
+                cost, 2 * eachWage, primeBar, normalBar);
+
+        BusinessInvestment.Decision decision = new BusinessInvestment.Decision(retail.key(), grocery, 2, "grocery crew", true);
+        Game.Afford[] quote = new Game.Afford[1];
+        g.watchOrders(new BusinessInvestment.OrderWatch() {
+            @Override public void invested(BusinessInvestment.Decision d, double cash, double each, Game.Afford found) {
+                quote[0] = found;
+            }
+        });
+        retail.setStoreSellPrice(retail.getFoodPrice() + (primeBar + payrollBetween) / (2 * coverage));
+        double primeMargin = 2 * coverage * (retail.getStoreSellPrice() - retail.getFoodPrice());
+        assertTrue("fixture: the quoted prime price leaves the isolated stores short at both counts",
+                !plans.servicesItsOwnDebt(primeMargin / 2 - eachWage, OrderSearchCheck.doorCost(g, grocery, 1), prime)
+                        && !plans.servicesItsOwnDebt(primeMargin - 2 * eachWage, cost, prime));
+        OrderDoorCheck.consider(g, decision);
+        assertTrue("the native refusal says the two stores would have carried their crew at prime",
+                quote[0] != null && quote[0].quantity() == 0 && quote[0].atPrime());
+
+        retail.setStoreSellPrice(retail.getFoodPrice() + (normalBar + payrollBetween) / (2 * coverage));
+        double normalMargin = 2 * coverage * (retail.getStoreSellPrice() - retail.getFoodPrice());
+        OrderDoorCheck.consider(g, decision);
+        long bought = stack.getUnderConstruction();
+        assertTrue("the native debt search and build recheck both pass the two stores at the till's rate",
+                quote[0] != null && quote[0].quantity() == 2 && bought == 2);
+
+        // Complete an actual order even if the debt gate refused it, to measure the crew independently of its quote.
+        if (bought < 2) g.buildStack(grocery, 2 - bought, false);
+        for (int month = 0; month < 24 && stack.getUnderConstruction() > 0; month++)
+            HistoricalRecipeCheck.silent(() -> g.fitWhatFinished(buildings.advanceConstruction(1_000_000)));
+        HistoricalRecipeCheck.run(g);
+        long hands = stack.getTotalJobs(JobType.NO_DIPLOMA), graduates = stack.getTotalJobs(JobType.DIPLOMA);
+        double payroll = 0;
+        for (JobType job : JobType.values()) payroll += wages[job.ordinal()] * stack.getTotalJobs(job);
+        assertTrue("two actual openings without scanners hire 53 ordinary and one diploma post",
+                stack.getQuantity() == 2 && stack.getUnfitted("barcode-scanner") == 2 && hands == 53 && graduates == 1);
+        check("the actual opening payroll replaces one diploma wage with one ordinary wage",
+                payroll, 2 * eachWage - oneMoreOrdinary, 1e-9);
+        assertTrue("the actual payroll clears both bars where two isolated crews fail",
+                plans.servicesItsOwnDebt(primeMargin - payroll, cost, prime)
+                        && plans.servicesItsOwnDebt(normalMargin - payroll, cost, normal)
+                        && !plans.servicesItsOwnDebt(normalMargin - 2 * eachWage, cost, normal));
+    }
+
+    static void groceryOrderAgainstRefit() throws Exception {
+        out.println("\n--- a grocery expansion competes with a refit on its whole quote (SCH1) ---");
+        Game g = groceryOrderCity();
+        HistoricalRecipeCheck.allExcept(g, "");
+        HistoricalRecipeCheck.at(g, ResearchCatalog.knownFrom("B5"));
+        BuildingManager buildings = g.getBuildingManager();
+        BuildingsTemplate grocery = template(g, "Small Grocery Store");
+        BuildingsTemplate convenience = template(g, "Convenience Store");
+        BuildingsStacks store = buildings.getStack(grocery);
+        BuildingsStacks refit = buildings.getStack(convenience);
+        if (refit == null) {
+            buildings.addStack(convenience, 1, true);
+            refit = buildings.getStack(convenience);
+        }
+        Equipment scanner = convenience.getEquipment("barcode-scanner");
+        refit.setUnfitted(scanner.getId(), 1);
+        HistoricalRecipeCheck.run(g);
+        var retail = g.getSectors().retail();
+        EconomyManager economy = g.getEconomyManager();
+        BusinessInvestment plans = g.getBusinessInvestment();
+        var credit = economy.getBusinessDebtManager();
+        credit.setPrimeRate(.05);
+        double[] wages = economy.getWageRates();
+        java.util.Arrays.fill(wages, 0);
+        int ordinary = JobType.NO_DIPLOMA.ordinal(), diploma = JobType.DIPLOMA.ordinal();
+        EquipmentFit.Verdict best = null;
+        for (double ordinaryWage = .04; ordinaryWage > .0001; ordinaryWage /= 2) {
+            wages[ordinary] = ordinaryWage;
+            wages[diploma] = ordinaryWage / 4;
+            economy.updateWages(wages, new long[wages.length]);
+            if (plans.newUnit(grocery, 1).fitted().contains(scanner.getId())
+                    || plans.newUnit(grocery, 2).fitted().contains(scanner.getId())) continue;
+            for (double price = .01; price < 1_000; price *= 1.1) {
+                HistoricalRecipeCheck.priceForBothReaders(g, Good.MACHINERY, price);
+                var verdict = EquipmentFit.verdict(g, refit, scanner);
+                if (verdict.kind() == EquipmentFit.Kind.PAYS && verdict.equals(EquipmentFit.rank(g, retail).get(0))) {
+                    best = verdict;
+                    break;
+                }
+            }
+            if (best != null) break;
+        }
+        boolean competes = best != null && best.kind() == EquipmentFit.Kind.PAYS
+                && !plans.newUnit(grocery, 1).fitted().contains(scanner.getId())
+                && !plans.newUnit(grocery, 2).fitted().contains(scanner.getId()) && best.equals(EquipmentFit.rank(g, retail).get(0));
+        assertTrue("fixture: a convenience-store refit pays while both grocery openings leave off their scanners", competes);
+        if (!competes) return;
+
+        buildings.setConstructionMaterials(grocery.getConstructionMaterials());
+        double costOne = OrderSearchCheck.doorCost(g, grocery, 1), costBoth = OrderSearchCheck.doorCost(g, grocery, 2);
+        double refitScore = best.earningsOnCost();
+        double onePayroll = plans.order(grocery, 1).payroll();
+        double openingDifference = wages[ordinary] - wages[diploma];
+        double threshold = refitScore * costBoth / 2 + onePayroll;
+        double marginPerStore = threshold + openingDifference / 4;
+        double coverage = retail.unitsOf(grocery);
+        retail.setStoreSellPrice(retail.getFoodPrice() + marginPerStore / coverage);
+        BusinessInvestment.Decision expansion = new BusinessInvestment.Decision(retail.key(), grocery, 2, "two groceries", true);
+        double whole = plans.order(retail.key(), grocery, 2).profit();
+        assertTrue("fixture: material shortfall makes the second store dearer and the refit lies between the exact and isolated returns",
+                costBoth > 2 * costOne && (marginPerStore - onePayroll) / costOne > refitScore
+                        && 2 * (marginPerStore - onePayroll) / costBoth > refitScore && whole / costBoth < refitScore);
+        var choice = EquipmentFit.choose(g, retail, expansion);
+        assertTrue("the real investment comparison chooses the refit when two groceries earn less on their whole cost",
+                choice.template == convenience && choice.piece == scanner);
+        retail.setStoreSellPrice(retail.getFoodPrice() + (threshold + openingDifference) / coverage);
+        assertTrue("the same two-store decision wins once its full return passes the refit's return",
+                EquipmentFit.choose(g, retail, expansion) == expansion);
+
+        HistoricalRecipeCheck.silent(() -> g.buildStack(grocery, 2, false));
+        for (int month = 0; month < 24 && store.getUnderConstruction() > 0; month++)
+            HistoricalRecipeCheck.silent(() -> g.fitWhatFinished(buildings.advanceConstruction(1_000_000)));
+        HistoricalRecipeCheck.run(g);
+        long hands = store.getTotalJobs(JobType.NO_DIPLOMA), diplomas = store.getTotalJobs(JobType.DIPLOMA);
+        assertTrue("the opened stores hire 53 ordinary and one diploma worker and reproduce the expansion's tested earnings",
+                store.getQuantity() == 2 && store.getUnfitted(scanner.getId()) == 2 && hands == 53 && diplomas == 1
+                        && Math.abs(whole - (2 * marginPerStore - hands * wages[ordinary] - diplomas * wages[diploma])) < 1e-9);
+    }
+
+    static void groceryOrderSearch() throws Exception {
+        out.println("\n--- rounded grocery payroll can pass, fail, and pass again (SCH1) ---");
+        Game g = groceryOrderCity();
+        BuildingManager buildings = g.getBuildingManager();
+        BuildingsTemplate grocery = template(g, "Small Grocery Store");
+        BuildingsStacks stack = buildings.getStack(grocery);
+        EconomyManager economy = g.getEconomyManager();
+        BusinessInvestment plans = g.getBusinessInvestment();
+        BusinessDebtManager credit = economy.getBusinessDebtManager();
+        var retail = g.getSectors().retail();
+        int asked = 23;
+        int ordinary = JobType.NO_DIPLOMA.ordinal(), diploma = JobType.DIPLOMA.ordinal();
+        double[] wages = economy.getWageRates();
+        java.util.Arrays.fill(wages, .50);
+        wages[diploma] = 12;
+        economy.updateWages(wages, new long[wages.length]);
+        credit.setPrimeRate(.05);
+        buildings.setConstructionMaterials(2 * asked * grocery.getConstructionMaterials());
+        plans.setOrderWaitOutput(null);
+        double unitCost = OrderSearchCheck.doorCost(g, grocery, 1);
+        double cash = (asked + .5) * unitCost;
+        economy.setSectorCash(retail.key(), cash);
+        double rate = credit.projectRate(retail.key(), 0);
+        double interest = plans.interestHurdle(unitCost, rate);
+        NewUnit unit = plans.newUnit(grocery, 1);
+        long[] oneCrew = RecipeChanges.crewAt(g, grocery, java.util.Map.of("barcode-scanner", 1L), 1, unit.recipeIds());
+        double baseWages = java.util.Arrays.stream(oneCrew).sum() * wages[ordinary];
+        double premium = wages[diploma] - wages[ordinary];
+        double coverage = retail.unitsOf(grocery);
+        retail.setStoreSellPrice(retail.getFoodPrice() + (interest + baseWages + .52 * premium) / coverage);
+        double margin = coverage * (retail.getStoreSellPrice() - retail.getFoodPrice());
+
+        java.util.List<Integer> passing = new java.util.ArrayList<>();
+        boolean flat = unitCost > 0;
+        for (int n = 1; n <= asked; n++) {
+            long[] crew = RecipeChanges.crewAt(g, grocery, java.util.Map.of("barcode-scanner", (long) n), n, unit.recipeIds());
+            double payroll = 0;
+            for (JobType job : JobType.values()) payroll += crew[job.ordinal()] * wages[job.ordinal()];
+            double cost = OrderSearchCheck.doorCost(g, grocery, n);
+            flat &= Math.abs(cost / n - unitCost) < 1e-8 && cost <= cash;
+            if (plans.servicesItsOwnDebt(n * margin - payroll, cost, rate)) passing.add(n);
+        }
+        assertTrue("fixture: all 23 stores are cash-funded at the same unit cost, with only scanners absent",
+                flat && interest > 0 && unit.proposed() && unit.fitted().isEmpty() && grocery.getEquipment().size() == 1);
+        assertTrue("the exhaustive payroll and interest calculation passes exactly 2, 4 and 6 stores",
+                passing.equals(java.util.List.of(2, 4, 6)));
+        BusinessInvestment.Decision decision = new BusinessInvestment.Decision(retail.key(), grocery, asked, "grocery crew", true);
+        Game.Afford[] quote = new Game.Afford[1];
+        g.watchOrders(new BusinessInvestment.OrderWatch() {
+            @Override public void invested(BusinessInvestment.Decision d, double till, double each, Game.Afford found) {
+                quote[0] = found;
+            }
+        });
+        double prime = credit.getPrimeRate() + credit.getRecordSurcharge(retail.key());
+        double primeMargin = plans.interestHurdle(unitCost, prime) + baseWages + .52 * premium;
+        long largeOrder = 4_097;
+        credit.restoreCreditRecord(java.util.Map.of(), java.util.Map.of(retail.key(), 1));
+        retail.setStoreSellPrice(retail.getFoodPrice() + primeMargin / coverage);
+        OrderDoorCheck.consider(g, new BusinessInvestment.Decision(retail.key(), grocery, largeOrder, "grocery crew at prime", true));
+        out.printf("  borrowing ban, %d requested, %d cash-funded, quote %s%n", largeOrder, asked, quote[0]);
+        assertTrue("the refusal finds the intervening counts that carry at prime on a large banned order",
+                quote[0] != null && quote[0].quantity() == 0 && quote[0].atPrime()
+                        && quote[0].firstRate() == rate && stack.getUnderConstruction() == 0);
+        credit.restoreCreditRecord(java.util.Map.of(), java.util.Map.of());
+        retail.setStoreSellPrice(retail.getFoodPrice() + margin / coverage);
+        double principal = credit.getPrincipal(retail.key());
+        OrderDoorCheck.consider(g, decision);
+        out.printf("  exhaustive passing counts %s, quote %s, ordered %d%n", passing, quote[0], stack.getUnderConstruction());
+        int largest = passing.isEmpty() ? 0 : passing.get(passing.size() - 1);
+        assertTrue("the native debt search and purchase take the largest passing count",
+                quote[0] != null && quote[0].quantity() == largest && stack.getUnderConstruction() == largest);
+        assertTrue("the accepted grocery order uses cash and never visits the bond desk",
+                quote[0] != null && quote[0].deskCalls() == 0 && credit.getPrincipal(retail.key()) == principal);
+    }
+
+    static void groceryOrderRetry() throws Exception {
+        Game g = groceryOrderCity();
+        BuildingsTemplate grocery = template(g, "Small Grocery Store");
+        EconomyManager economy = g.getEconomyManager();
+        BusinessDebtManager credit = economy.getBusinessDebtManager();
+        var retail = g.getSectors().retail();
+        String sector = retail.key();
+        credit.setCapitalRule(0, false);
+        g.getBuildingManager().setConstructionMaterials(12 * grocery.getConstructionMaterials());
+        double two = g.doorPriceOf(grocery, 2), three = g.doorPriceOf(grocery, 3);
+        economy.setSectorCash(sector, (two + three) / 2 - OrderDoorCheck.shopBrings(g, grocery));
+        double principal = credit.getPrincipal(sector);
+        retail.setStoreSellPrice(retail.getFoodPrice() + g.doorPriceOf(grocery, 6) / retail.unitsOf(grocery));
+        Game.Afford[] quote = new Game.Afford[1];
+        double[] till = new double[1];
+        g.watchOrders(new BusinessInvestment.OrderWatch() {
+            @Override public void invested(BusinessInvestment.Decision d, double cash, double each, Game.Afford found) {
+                quote[0] = found;
+                till[0] = cash;
+            }
+        });
+        OrderDoorCheck.consider(g, new BusinessInvestment.Decision(sector, grocery, 6, "grocery door retry", true));
+        out.printf("  capital limit, till %.3f, two cost %.3f, three cost %.3f, %s%n", till[0], two, three, g.getLastInvestment(sector));
+        assertTrue("fixture: six carry their interest, the till covers two but falls short of three, and loan room is zero",
+                quote[0] != null && quote[0].quantity() == 6 && till[0] >= two && till[0] < three
+                        && credit.capitalRoom(sector) == 0);
+        assertTrue("the lender's refusal retries down to two stores and buys both from the till",
+                g.getBuildingManager().getStack(grocery).getUnderConstruction() == 2
+                        && Math.abs(till[0] - economy.getSectorCash(sector) - two) < 1e-9
+                        && credit.getPrincipal(sector) == principal && !credit.wasProjectRefusedForCapital(sector));
+    }
+
+    /** The actual quote can fall below prime when lending relieves a concentrated book. */
+    static void signedOrderRate(Path root) throws Exception {
+        out.println("\n--- a project's signed concentration charge (SCH1) ---");
+        Game g = orderBoundCity(root, "signed-order-rate");
+        BuildingsTemplate store = template(g, "Small Grocery Store");
+        String sector = store.getSector();
+        Bank bank = g.getBank();
+        BusinessInvestment plans = g.getBusinessInvestment();
+        BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
+        int asked = Game.COUNTDOWN_SLICES + 4, last = asked - 1;
+        g.getBuildingManager().addStack(store, 0, true);
+        double cost = plans.getCostOf(store, asked);
+        double exposure = 1_000 * cost;
+        bank.setConcentration(java.util.Map.of(
+                sector, new Bank.Exposure(exposure / 100, .004, BusinessDebtManager.LOAN_LOSS_GIVEN_DEFAULT),
+                Sectors.RESTAURANTS, new Bank.Exposure(exposure, .004, BusinessDebtManager.LOAN_LOSS_GIVEN_DEFAULT),
+                Sectors.CONSTRUCTION, new Bank.Exposure(exposure, .004, BusinessDebtManager.LOAN_LOSS_GIVEN_DEFAULT)));
+        double policy = g.getDebtManager().getPolicyRate();
+        double discount = bank.concentrationCharge(policy, Bank.PRIME_TERM_MONTHS, sector);
+        credit.setConcentrationCharges(java.util.Map.of(sector, discount));
+        credit.recordStatement(sector, 0, exposure);
+        credit.setAssets(sector, exposure);
+        credit.setProjectBudget(cost * 2);
+        double bondFloor = g.getBondMarket().projectCouponFloor(sector);
+        double prime = Math.min(bank.prime(policy), -discount + bondFloor / 2);
+        credit.setPrimeRate(prime);
+        double cash = cost * .5;
+        g.getEconomyManager().setSectorCash(sector, cash - OrderDoorCheck.raise(g, sector, cost));
+        plans.setOrderWaitOutput(() -> asked * (double) store.getConstructionPoints());
+
+        double borrowed = plans.getCostOf(store, last) - cash;
+        double rate = credit.projectRate(sector, borrowed);
+        double lastBar = orderInterest(g, store, last, rate);
+        double requestedBar = orderInterest(g, store, asked, credit.projectRate(sector, cost - cash));
+        double primeBar = orderInterest(g, store, last, prime);
+        double profit = (lastBar + Math.min(requestedBar, primeBar)) / 2;
+        out.printf("  concentration %+.9f, prime %.9f, bond floor %.9f, last loan %.9f, profit %.9f, last/asked/prime hurdles %.9f / %.9f / %.9f%n",
+                discount, prime, bondFloor, rate, profit, lastBar, requestedBar, primeBar);
+        assertTrue("fixture: concentration prices a fundable zero-risk-spread order below its prime and above zero",
+                discount < 0 && rate > 0 && rate < prime && credit.projectLoanRoom(sector, borrowed) >= borrowed
+                        && BusinessDebtManager.expectedLossSpread(credit.leverageAfterProject(sector, borrowed)) == 0);
+        assertTrue("fixture: the smaller order carries at its quote, and fails at prime while the requested order fails",
+                lastBar < profit && profit < primeBar && profit < requestedBar);
+        compareOrderBound(g, store, asked, last, profit, "signed-rate search");
+    }
+
+    /** Adding private orders to a rushed city site reads its actual overtime wait. */
+    static void overtimeOrderWait(Path root) throws Exception {
+        out.println("\n--- a private order joins a rushed city site (SCH1) ---");
+        Game g = orderBoundCity(root, "overtime-order-wait");
+        BuildingManager buildings = g.getBuildingManager();
+        BuildingsTemplate store = template(g, "Small Grocery Store");
+        BuildingsTemplate depot = template(g, "Construction Depot");
+        BusinessInvestment plans = g.getBusinessInvestment();
+        BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
+        int asked = Game.COUNTDOWN_SLICES + 4, last = asked - 1;
+        double output = (asked + 2.0) * store.getConstructionPoints();
+        plans.setOrderWaitOutput(() -> output);
+        buildings.setSitesAtEveryPost(() -> .001);
+        buildings.setBuildersCouldStaff((t, n) -> true);
+        buildings.addStack(depot, 1, false);
+        BuildingsStacks first = buildings.getStack(depot);
+        first.setConstructionProgress(first.pointsOnSite() - 1);
+        g.setCashForTest(Founding.WEALTHY_CASH);
+        HistoricalRecipeCheck.silent(() -> g.buildStack(store, 1, false));
+        String key = ConstructionControl.keyOf(store);
+        boolean rushed = g.rushSite(key, true);
+        BuildingsStacks site = buildings.getStack(store);
+        site.setConstructionProgress(site.pointsOnSite() - 1);
+        String sector = store.getSector();
+        credit.recordStatement(sector, 0, 10 * plans.getCostOf(store, asked));
+        credit.setPrimeRate(.20);
+        credit.restoreCreditRecord(java.util.Map.of(), java.util.Map.of(sector, 1));
+        double rate = credit.projectRate(sector, 0);
+        g.getEconomyManager().setSectorCash(sector, 2 * plans.getCostOf(store, asked));
+
+        double wait = plans.leadTime(store, last, output);
+        double ordinary = last * (double) store.getConstructionPoints() / output;
+        double lastBar = orderInterest(g, store, last, rate);
+        double requestedBar = orderInterest(g, store, asked, rate);
+        double formerBar = plans.interestHurdle(plans.getCostOf(store, last) * plans.waitCarry(rate, ordinary), rate) / last;
+        double profit = (lastBar + Math.min(formerBar, requestedBar)) / 2;
+        out.printf("  builders first %s, city site %s, rushed %s, %d stores wait %.9f months vs %.9f at all normal crews, profit %.9f, last/asked/old-floor hurdles %.9f / %.9f / %.9f%n",
+                buildings.buildersOwnOnSite(), site.isCitysOwn(), rushed, last, wait, ordinary, profit, lastBar, requestedBar, formerBar);
+        assertTrue("fixture: the builders go first and the rushed city site quotes less than all normal crews would need",
+                rushed && site.isCitysOwn() && buildings.buildersOwnOnSite().contains(ConstructionControl.keyOf(depot))
+                        && wait < ordinary);
+        assertTrue("fixture: the smaller rushed order carries below the former wait floor, and the requested order fails",
+                lastBar < profit && profit < formerBar && profit < requestedBar);
+        compareOrderBound(g, store, asked, last, profit, "overtime search");
+    }
+
+    private static Game orderBoundCity(Path root, String name) {
+        Game g = city(root, name);
+        MaterialsCheck.handWorkers(g);
+        BuildingManager buildings = g.getBuildingManager();
+        buildings.setOutputAtEveryPost(() -> 0);
+        buildings.setPriorityWork(() -> 0);
+        buildings.setConstructionMaterials(1_000_000);
+        return g;
+    }
+
+    private static double orderInterest(Game game, BuildingsTemplate template, int n, double rate) {
+        BusinessInvestment plans = game.getBusinessInvestment();
+        return plans.interestHurdle(OrderSearchCheck.doorCost(game, template, n) * plans.carryOf(template, n, rate), rate) / n;
+    }
+
+    private static void compareOrderBound(Game g, BuildingsTemplate store, int asked, int last,
+                                          double profit, String label) throws Exception {
+        BusinessInvestment plans = g.getBusinessInvestment();
+        var retail = g.getSectors().retail();
+        double payroll = plans.order(store, 1).payroll();
+        double coverage = retail.unitsOf(store);
+        retail.setStoreSellPrice(retail.getFoodPrice() + (profit + payroll) / coverage);
+        double net = (retail.getStoreSellPrice() - retail.getFoodPrice()) * coverage - payroll;
+        BusinessInvestment.Decision d = new BusinessInvestment.Decision(store.getSector(), store, asked, label, true);
+        Game.Afford[] actual = new Game.Afford[1], countdown = new Game.Afford[1];
+        double[] cash = new double[1];
+        g.watchOrders(new BusinessInvestment.OrderWatch() {
+            @Override public void invested(BusinessInvestment.Decision decision, double till, double each, Game.Afford found) {
+                cash[0] = till;
+                actual[0] = found;
+                countdown[0] = OrderSearchCheck.investedByCountNative(g, decision, till, n -> n * net);
+            }
+        });
+        BuildingsStacks site = g.getBuildingManager().getStack(store);
+        long before = site.getUnderConstruction();
+        OrderDoorCheck.consider(g, d);
+        long ordered = site.getUnderConstruction() - before;
+        out.printf("  %s, till %.9f, countdown %s, exact %s, bought %d%n", label, cash[0], countdown[0], actual[0], ordered);
+        assertTrue("fixture: fitted stores have fixed income and the independent countdown takes " + last,
+                !g.foundedUnfitted() && Math.abs(plans.order(d.sector, store, last).profit() - last * net) < 1e-8
+                        && countdown[0] != null && countdown[0].quantity() == last && !countdown[0].atPrime());
+        assertTrue(label + " takes the exhaustive count, original rate and prime verdict",
+                actual[0] != null && countdown[0] != null && actual[0].quantity() == countdown[0].quantity()
+                        && actual[0].firstRate() == countdown[0].firstRate() && actual[0].atPrime() == countdown[0].atPrime()
+                        && ordered == last);
+    }
+
     /*
      * ON ITS WHOLE COST (0.7.113, batch I2b; Jerus's decisions A and A13,
      * "test every order on its whole cost, whoever pays"). Game.consider()
@@ -1945,7 +2372,7 @@ public class InvestCheck {
         cell.foodMoney = 100 * shops.getFloorPrice();
         shops.setPopulation(3000);
         assertTrue("fixture: the builders have a month for the sites, and the city could staff a store", g.getBuildingOutputAtEveryPost() > 0
-                && shops.staffing(store).passes());
+                && shops.staffing(store, 1).passes());
 
         BusinessInvestment.Decision empty = shops.plan(plans, g);
         System.out.println("   " + empty.reason + " -> " + empty.quantity + " x " + (empty.template == null ? "none" : empty.template.getName()));
@@ -2207,11 +2634,11 @@ public class InvestCheck {
         long diploma = (long) Math.ceil(people.staffablePostsByBand()[WageBand.DIPLOMA.ordinal()]);
         people.restoreSkilledHeads(new double[] { 0, diploma + 4, 0, 0 });
         people.restoreWorkforce(none + diploma + 3 + 4 + 100);
-        double[] spare = shops.staffing(store).spare();
+        double[] spare = shops.staffing(store, 1).spare();
         for (int pass = 0; pass < 3; pass++) {
             long adjust = Math.round(3 - spare[WageBand.NONE.ordinal()]);
             people.restoreWorkforce(people.getWorkforce() + adjust);
-            spare = shops.staffing(store).spare();
+            spare = shops.staffing(store, 1).spare();
         }
         System.out.printf("   spare unskilled %.1f (a store's posts: %.0f), with a diploma %.1f (%.0f)%n", spare[WageBand.NONE.ordinal()],
                 (double) store.getJobs(JobType.NO_DIPLOMA), spare[WageBand.DIPLOMA.ordinal()], (double) store.getJobs(JobType.DIPLOMA));
@@ -2221,13 +2648,13 @@ public class InvestCheck {
                         && spare[WageBand.DIPLOMA.ordinal()] >= store.getJobs(JobType.DIPLOMA)
                         && spare[WageBand.DIPLOMA.ordinal()] < 2 * store.getJobs(JobType.DIPLOMA));
         assertTrue("fixture: nothing of the shops' is on site", bm.getUnderConstructionBySector(shops.key()) == 0);
-        assertTrue("with nothing of its own on site, a store passes the staffing test", shops.staffing(store).passes());
+        assertTrue("with nothing of its own on site, a store passes the staffing test", shops.staffing(store, 1).passes());
         // Another sector's building on site is not the shops' to staff.
         bm.addStack(template(g, "Diner"), 1, false);
-        assertTrue("...a Diner on site (another sector's) does not touch the shops' test", shops.staffing(store).passes());
+        assertTrue("...a Diner on site (another sector's) does not touch the shops' test", shops.staffing(store, 1).passes());
         // One store on site: its posts are spoken for, and the second fails.
         bm.addStack(store, 1, false);
-        Sector.Staffing second = shops.staffing(store);
+        Sector.Staffing second = shops.staffing(store, 1);
         double[] afterOne = second.spare();
         assertTrue("with a store of its own on site, the workers it will need are not spare: the second store fails the test", !second.passes());
         // The diploma band's spare falls by the store's diploma posts; the unskilled band's by its own posts and by the diploma
@@ -2242,7 +2669,7 @@ public class InvestCheck {
         // Cancelled, it is spare again.
         clearSite(bm, store);
         assertTrue("fixture: the store's site is cleared", bm.getUnderConstructionBySector(shops.key()) == 0);
-        assertTrue("with the order gone the posts are not spoken for and the store passes again", shops.staffing(store).passes());
+        assertTrue("with the order gone the posts are not spoken for and the store passes again", shops.staffing(store, 1).passes());
     }
 
     /* ----- (h) how often it happens in a real run ----- */
@@ -2360,10 +2787,10 @@ public class InvestCheck {
         // The first plant's gate, as planMaker() reads it: the first of the sector's buildings that makes the good, its own recipe's nameplate, over the share of it a city must be taking.
         BuildingsTemplate plant = null;
         for (BuildingsTemplate t : bm.getTemplatesBySector(mat.key())) {
-            if (plans.newUnit(t).makes(Good.MATERIALS) > 0) { plant = t; break; }
+            if (plans.newUnit(t, 1).makes(Good.MATERIALS) > 0) { plant = t; break; }
         }
         assertTrue("fixture: the materials sector has a plant to build", plant != null);
-        double gate = plans.newUnit(plant).makes(Good.MATERIALS) * ham.citybuildersim.sectors.Materials.FIRST_PLANT_UTILISATION;
+        double gate = plans.newUnit(plant, 1).makes(Good.MATERIALS) * ham.citybuildersim.sectors.Materials.FIRST_PLANT_UTILISATION;
 
         // The town: homes and depots stood by fiat and months played, so the builders have hands; the yard emptied, so the sites' material comes from the world; then houses on site, the book.
         System.setOut(quiet);

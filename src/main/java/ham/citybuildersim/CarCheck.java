@@ -1276,15 +1276,15 @@ public class CarCheck {
         ham.citybuildersim.sectors.Automotive plants = works.getSectors().automotive();
         BusinessInvestment plans = works.getBusinessInvestment();
         BuildingsTemplate t = catalogue.getTemplateByName("Vehicle Works");
-        NewUnit u = plans.newUnit(t);
+        NewUnit u = plans.newUnit(t, 1);
         double rate = plants.plannedRate(u);
         double others = ham.citybuildersim.sectors.SpreadPlanner.ownCosts(u, rate, works.getMarkets().getExchangeRate(), plants.powerPriceFor(t),
                 plants.worksTariff());
         double legs = ham.citybuildersim.sectors.ProcessingSector.cityLegs(u, rate, plants.legPrice());
-        double got = plants.estimatedMonthlyProfit(u, plans);
+        double got = plans.order(plants, u, 1).profit();
         report("a Vehicle Works' estimate is the maker's less its consumables at the exchange factor and its city legs, to the bit - what"
                         + " Automotive's plan and Game.consider() read",
-                others > 0 && got == plans.estimatedMakerProfit(plants, u) - legs - others,
+                others > 0 && got == plans.order(plants, u, 1).makerProfit() - legs - others,
                 String.format("D$%,.1fk a month; its consumables D$%,.1fk, its legs D$%,.1fk", got, others, legs));
     }
 

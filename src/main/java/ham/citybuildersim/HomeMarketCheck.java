@@ -6573,7 +6573,7 @@ public class HomeMarketCheck {
         double cap = classCapital(l, lk), rate = lm.rate(l, false);
         List<HomeMarket.Listing> lots = new ArrayList<>();
         for (int j = 0; j < n; j++) lots.add(vacantListing(lk, 20, cap * (1 + .05 * (n - 1 - j))));   // the cheapest is the last of the list
-        lm.mostRequests = lm.mostSets = lm.mostOffers = lm.mostSuitable = 0;
+        lm.mostRequests = lm.mostSets = lm.mostOffers = lm.mostSuitable = lm.mostPricesTested = 0;
         List<HomeMarket.Purchase> got = lm.search(knowing(l, lm, List.of(lk)), lots, List.of(lone("cell-lots", rich, null, 1000)));
         Map<Integer, Double> byLot = new java.util.TreeMap<>();
         for (HomeMarket.Purchase p : got) byLot.merge(p.listing(), p.quantity(), Double::sum);
@@ -6584,15 +6584,24 @@ public class HomeMarketCheck {
         }
         check("fixture: " + n + " lots of one class at " + n + " prices are " + lm.mostSuitable + " suitable offers", lm.mostSuitable == n);
         check("a class is weighed at its MAX_LOTS cheapest lots (" + lm.mostOffers + " of " + n + ")", lm.mostOffers == HomeMarket.MAX_LOTS);
+        check("once MAX_LOTS pass the buyer tests no dearer price (" + lm.mostPricesTested + " of " + n + ")", lm.mostPricesTested == HomeMarket.MAX_LOTS);
         check("...those are the cheapest ones, wherever they stand in the list: each sold out, the dearer ones not touched", cheapest && dear);
         // the households that can afford the cheapest lot only: they buy it, though it stands last in the list
         Offer cheapOffer = offerFor(l, lm, lk, cap, 0);
         double need = HomeLoan.tier(buyer(1, 1, 0, 0, 1), cheapOffer, rate, HomeLoan.DOWN_TIERS[0]).savings();
         Buyer thin = fixed(1e12, 1e12, 0, 0, need * (1 + 1e-6));
+        lm.mostPricesTested = 0;
         List<HomeMarket.Purchase> thinGot = lm.search(knowing(l, lm, List.of(lk)), lots, List.of(lone("cell-thin", thin, null, 100)));
+        check("the next down payment is beyond the buyer's savings, so no later price needs testing (" + lm.mostPricesTested + " of " + n + ")", lm.mostPricesTested == 2);
         boolean lastOnly = !thinGot.isEmpty();
         for (HomeMarket.Purchase p : thinGot) lastOnly &= p.listing() == n - 1;
         check("...and households whose savings reach only the cheapest lot buy it, the last of " + n + " in the list (" + bought(thinGot) + " homes)", lastOnly && bought(thinGot) > 0);
+        // A point mass exactly at the cheapest down payment fails the strict tail test. It is still inside
+        // the rounding band, so the next price must get its own test before the search can stop.
+        Buyer edge = fixed(1e12, 1e12, 0, 0, need);
+        lm.mostPricesTested = 0;
+        List<HomeMarket.Purchase> atCut = lm.search(knowing(l, lm, List.of(lk)), lots, List.of(lone("cell-edge", edge, null, 100)));
+        check("a refusal at the savings cutoff still tests the next price", atCut.isEmpty() && lm.mostPricesTested == 2);
     }
 
     /* ================ 31: the books explain the homes' cash ================ */

@@ -39,7 +39,7 @@
 
 **Uses:** [WageBand](WageBand.md) (2), [LabourMarket](LabourMarket.md) (2)
 
-**Used by (4):** [Game](Game.md), [PeopleScreen](PeopleScreen.md), [StaffingTieCheck](StaffingTieCheck.md), [WantedPostsCheck](WantedPostsCheck.md)
+**Used by (5):** [Game](Game.md), [NewUnitCheck](NewUnitCheck.md), [PeopleScreen](PeopleScreen.md), [StaffingTieCheck](StaffingTieCheck.md), [WantedPostsCheck](WantedPostsCheck.md)
 
 ## Constants
 

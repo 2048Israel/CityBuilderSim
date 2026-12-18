@@ -50,8 +50,8 @@ import static ham.citybuildersim.ui.Pieces.*;
  * reason under it, until a school hosts the field (ResearchView.Funding.roomPosts(), the test the old Funding page made). Then what the city knows: the
  * timeline, a lane for each field that has a find, and one line of what is in use. A field with nothing in reach is one row.
  *
- * Every figure is ResearchView's, Research's or ResearchCatalog's: nothing here adds up a thing the model has not already. In a city founded the default way
- * (every discovery known from the start, R3 call 2) there is nothing to find, and the page says so in one quiet card.
+ * Every figure is ResearchView's, Research's or ResearchCatalog's. An older city founded with its earlier discoveries already known
+ * has nothing to find, and the page says so in one quiet card.
  *
  * DRAWN KEPT (KP6's way): PolicyScreen's pool serves the page, each part is a scope, each field and each problem a scope keyed by what it shows, so a
  * discovery that arrives hands nobody's node to a neighbour. The dials are Policy's Ladders (ladderOf()): staged through its set and tray, Apply the
@@ -223,14 +223,16 @@ final class ResearchScreen {
         if (run > 0) scroller.setVvalue(Math.max(0, Math.min(1, (top - 8) / run)));
     }
 
-    /** What a city founded the default way says: nothing is in reach and nothing is found, and a grant's posts, if one is set, have nothing to work on. */
+    /** What older cities founded with earlier discoveries already known say about later discoveries. */
+    static final String LEGACY_DISCOVERIES = "Later discoveries are unavailable in this city.";
+
+    /** What an older city says about research and its funding. */
     VBox defaultCard(ResearchView.Overview ov) {
         // One line each (the long account of how many were known goes to the card's (i)): prose under a figure is one line at most.
         VBox card = PolicyScreen.card(
-                PolicyScreen.cardHead(Icons.FLASK, Palette.DISCOVERY, "NOTHING TO RESEARCH", "This city was " + ResearchView.foundedKnowingWords(ui.game)
-                        + ", so no problem is in reach and nothing is found here. A grant still buys research posts, but their researchers have nothing "
-                        + "to work on: this page fills in a city founded the 1900 way.", null),
-                PolicyScreen.words("Every discovery is known from the start: nothing is in reach, nothing is found here.", Palette.SIZE_BODY + 1, Palette.TEXT_LABEL),
+                PolicyScreen.cardHead(Icons.FLASK, Palette.DISCOVERY, "NOTHING TO RESEARCH", ResearchView.foundedKnowingWords(ui.game)
+                        + " A grant still buys research posts, whose researchers have nothing to work on.", null),
+                PolicyScreen.words(LEGACY_DISCOVERIES, Palette.SIZE_BODY + 1, Palette.TEXT_LABEL),
                 PolicyScreen.muted("A grant still buys posts, with nothing for them to work on."));
         // ...the posts claimed only where a grant bought some (R3b's review): a University with no grant gives its faculty's own research, which costs nothing.
         if (ov.researchers() > 0) {
@@ -467,8 +469,7 @@ final class ResearchScreen {
         String field = fieldName(c.field()).toLowerCase(Locale.ROOT);
         ResearchView.FieldReach r = c.reach();
         if (!c.researching()) {
-            return "Every discovery is known from the start in a city founded this way, so there is nothing to find: a grant still buys posts, whose "
-                    + "researchers have nothing to work on.";
+            return LEGACY_DISCOVERIES + " A grant still pays researchers who have nothing to work on.";
         }
         if (c.roomPosts() == 0) {
             return "No school here hosts " + field + " research yet, so a grant buys no post. A University, or the field's own school, gives it room.";

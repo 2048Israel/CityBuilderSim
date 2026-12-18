@@ -150,7 +150,7 @@ public class StaffingTieCheck {
                 List<Sector.Staffing> alike = plan.heldForStaff.alike();
                 for (int i = 0; i < alike.size(); i++) {
                     for (int j = i + 1; j < alike.size(); j++) {
-                        Sector.Staffing a = sector.staffing(alike.get(i).template()), b = sector.staffing(alike.get(j).template());
+                        Sector.Staffing a = sector.staffing(alike.get(i).template(), 1), b = sector.staffing(alike.get(j).template(), 1);
                         if (a.share == b.share && !a.passes() && !b.passes() && shareTaken.test(a.share) && total(a) != total(b)) {
                             return new Tie(month, sector, a, b);
                         }
@@ -189,7 +189,7 @@ public class StaffingTieCheck {
     static Sector.Staffing otherRefusal(Game g, Tie tie, DoublePredicate taken) {
         for (BuildingsTemplate t : g.getBuildingManager().getTemplatesBySector(tie.sector().key())) {
             if (t == tie.first().template() || t == tie.second().template()) continue;
-            Sector.Staffing s = tie.sector().staffing(t);
+            Sector.Staffing s = tie.sector().staffing(t, 1);
             if (!s.passes() && s.unfillable == null && taken.test(s.share)) return s;
         }
         return null;

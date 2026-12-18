@@ -1,4 +1,4 @@
-# InvestCheck.java - 2,452 lines · 24 methods · 2 constants · harnesses
+# InvestCheck.java - 2,879 lines · 34 methods · 2 constants · harnesses
 
 `ham/citybuildersim/InvestCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -23,7 +23,9 @@
 > business may build ahead is caused in its own section. WHY: the played city moved under both - its wages at month twelve, and the
 > orders it judged in 360 months.
 
-**Uses:** [BusinessInvestment](BusinessInvestment.md) (100), [BuildingsTemplate](BuildingsTemplate.md) (51), [Game](Game.md) (43), [BuildingManager](BuildingManager.md) (39), [Sector](Sector.md) (22), [BuildingsStacks](BuildingsStacks.md) (22), [Good](Good.md) (20), [JobType](JobType.md) (20), [WageBand](WageBand.md) (18), [Construction](Construction.md) (16), [EconomyManager](EconomyManager.md) (15), [Sectors](Sectors.md) (8), [AutoBuilder](AutoBuilder.md) (7), [BuildAdvice](BuildAdvice.md) (7), [GameFiles](GameFiles.md) (6), [PopulationManager](PopulationManager.md) (6), [BuildingType](BuildingType.md) (5), [PayTier](PayTier.md) (5), [GoodsMarket](GoodsMarket.md) (5), [MoneyAudit](MoneyAudit.md) (4), [BusinessDebtManager](BusinessDebtManager.md) (4), [FamilyModel](FamilyModel.md) (3), [Retail](Retail.md) (3), [Founding](Founding.md) (3), [RealEstate](RealEstate.md) (2), [Household](Household.md) (2), [FamilyStructure](FamilyStructure.md) (2), [Trade](Trade.md) (2), [Materials](Materials.md) (2), [NewUnit](NewUnit.md) (1)... and 13 more
+**Uses:** [BusinessInvestment](BusinessInvestment.md) (125), [Game](Game.md) (71), [BuildingsTemplate](BuildingsTemplate.md) (62), [BuildingManager](BuildingManager.md) (45), [JobType](JobType.md) (34), [BuildingsStacks](BuildingsStacks.md) (30), [Sector](Sector.md) (22), [Good](Good.md) (21), [EconomyManager](EconomyManager.md) (19), [WageBand](WageBand.md) (18), [Construction](Construction.md) (16), [HistoricalRecipeCheck](HistoricalRecipeCheck.md) (14), [BusinessDebtManager](BusinessDebtManager.md) (13), [Sectors](Sectors.md) (10), [OrderSearchCheck](OrderSearchCheck.md) (9), [OrderDoorCheck](OrderDoorCheck.md) (8), [EquipmentFit](EquipmentFit.md) (8), [GameFiles](GameFiles.md) (7), [AutoBuilder](AutoBuilder.md) (7), [BuildAdvice](BuildAdvice.md) (7), [PopulationManager](PopulationManager.md) (6), [Founding](Founding.md) (6), [BuildingType](BuildingType.md) (5), [PayTier](PayTier.md) (5), [GoodsMarket](GoodsMarket.md) (5), [Bank](Bank.md) (5), [MoneyAudit](MoneyAudit.md) (4), [FamilyModel](FamilyModel.md) (3), [NewUnit](NewUnit.md) (3), [Retail](Retail.md) (3)... and 23 more
+
+**Used by (4):** [ForeignChoiceCheck](ForeignChoiceCheck.md), [OrderDoorCheck](OrderDoorCheck.md), [OrderSearchCheck](OrderSearchCheck.md), [ScaleCheck](ScaleCheck.md)
 
 ## Sections
 
@@ -36,33 +38,33 @@
 | 373 | · 5. industry |
 | 458 | · 6. THE BRAKE |
 | 484 | · 6b. ON ITS WHOLE COST (0.7.113) |
-| 487 | · 7. costing matches the build path |
-| 502 | · 8. order sizing |
-| 558 | · 9. construction expands itself |
-| 640 | · 10. construction earns as it builds |
-| 701 | · 11. an idle builder keeps a core crew, not full crews |
-| 761 | · 12. land is the one thing that can say no |
-| 975 | · 13. land is part of what a building costs |
-| 994 | · 14. distress |
-| 1053 | · 15. every building gets the crew it can use |
-| 1145 | · 16. the landlords' order is the gap, whatever is on site (BA1) |
-| 1199 | · 17. the builders keep what their repairs and queue need |
-| 1248 | · 18. a band nobody can fill (0.7.18) |
-| 1311 | · 19. the builders' price (0.7.19) |
-| 1879 | EVERY BUSINESS MAY BUILD AHEAD (BA1, 2026-11-02) |
-| 1915 | · (a) a sector with its own order on site orders again, and counts it as supply |
-| 1987 | · (b) the order's size and (c) the horizon |
-| 2060 | · (d) the interest on the wait |
-| 2136 | · (e) the wait counts |
-| 2189 | · (f) the sector's own posts on site are spoken for |
-| 2248 | · (h) how often it happens in a real run |
+| 493 | · 7. costing matches the build path |
+| 508 | · 8. order sizing |
+| 564 | · 9. construction expands itself |
+| 646 | · 10. construction earns as it builds |
+| 707 | · 11. an idle builder keeps a core crew, not full crews |
+| 767 | · 12. land is the one thing that can say no |
+| 981 | · 13. land is part of what a building costs |
+| 1000 | · 14. distress |
+| 1059 | · 15. every building gets the crew it can use |
+| 1151 | · 16. the landlords' order is the gap, whatever is on site (BA1) |
+| 1205 | · 17. the builders keep what their repairs and queue need |
+| 1254 | · 18. a band nobody can fill (0.7.18) |
+| 1317 | · 19. the builders' price (0.7.19) |
+| 2306 | EVERY BUSINESS MAY BUILD AHEAD (BA1, 2026-11-02) |
+| 2342 | · (a) a sector with its own order on site orders again, and counts it as supply |
+| 2414 | · (b) the order's size and (c) the horizon |
+| 2487 | · (d) the interest on the wait |
+| 2563 | · (e) the wait counts |
+| 2616 | · (f) the sector's own posts on site are spoken for |
+| 2675 | · (h) how often it happens in a real run |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 2251 | `InvestCheck.AHEAD_MONTHS` | `360` | Months the playtest's city is played with every order watched. |
-| 2331 | `InvestCheck.BOOK_HOUSES_STOOD` | `100, BOOK_DEPOTS_STOOD = 2, BOOK_MONTHS_PLAYED = 3, BOOK_HOUSES_ON_SITE = 5` | The young town's shape: the homes and the builders' depots stood by fiat, the months played before the order, and the houses then on site (the book). |
+| 2678 | `InvestCheck.AHEAD_MONTHS` | `360` | Months the playtest's city is played with every order watched. |
+| 2758 | `InvestCheck.BOOK_HOUSES_STOOD` | `100, BOOK_DEPOTS_STOOD = 2, BOOK_MONTHS_PLAYED = 3, BOOK_HOUSES_ON_SITE = 5` | The young town's shape: the homes and the builders' depots stood by fiat, the months played before the order, and the houses then on site (the book). |
 
 ## Fields (state)
 
@@ -70,18 +72,18 @@
 |---:|---|---|
 | 34 | `static int fails` |  |
 | 35 | `static PrintStream out, quiet` |  |
-| 2254 | `final Game g` |  |
-| 2255 | `int judged, cleared, clearedAhead, overAsked` |  |
-| 2256 | `long largestCleared` |  |
-| 2257 | `String largestSector` |  |
-| 2258 | `final java.util.Set<Integer> monthsJudged` |  |
-| 2259 | `final java.util.Map<String, Integer> aheadBySector` |  |
+| 2681 | `final Game g` |  |
+| 2682 | `int judged, cleared, clearedAhead, overAsked` |  |
+| 2683 | `long largestCleared` |  |
+| 2684 | `String largestSector` |  |
+| 2685 | `final java.util.Set<Integer> monthsJudged` |  |
+| 2686 | `final java.util.Map<String, Integer> aheadBySector` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 32 | 2420 | **type** `public class InvestCheck` | Verifies the private investment engine: forecasting, the demand tests, and the brake. |
+| 32 | 2847 | **type** `public class InvestCheck` | Verifies the private investment engine: forecasting, the demand tests, and the brake. |
 | 37 | 6 | `static void check(String label, double actual, double expected)` |  |
 | 45 | 6 | `static void check(String label, double actual, double expected, double tolerance)` | The same, within a stated tolerance - for sums of shares, whose rounding scales with the output. |
 | 52 | 4 | `static void assertTrue(String label, boolean ok)` |  |
@@ -89,57 +91,67 @@
 | 62 | 14 | `static Game city(Path root, String name)` | A fresh city, currency and world pinned, land by fiat. |
 | 78 | 4 | `static void month(Game g)` | One month, quietly. |
 | 84 | 49 | `static void legacyPartialFill(Path root)` | Full occupancy decides eligibility; sparse current rent only ranks the legacy alternatives. |
-| 134 | 1618 | `public static void main(String[] args) throws Exception` |  |
-| 1772 | 106 | `static void wholeCost(Path root)` | ON ITS WHOLE COST (0.7.113, batch I2b; Jerus's decisions A and A13, "test every order on its whole cost, whoever pays"). |
+| 134 | 1624 | `public static void main(String[] args) throws Exception` |  |
+| 1759 | 16 | `static Game groceryOrderCity() throws Exception` |  |
+| 1776 | 78 | `static void groceryOrderDebt() throws Exception` |  |
+| 1855 | 78 | `static void groceryOrderAgainstRefit() throws Exception` |  |
+| 1934 | 74 | `static void groceryOrderSearch() throws Exception` |  |
+| 2009 | 31 | `static void groceryOrderRetry() throws Exception` |  |
+| 2042 | 44 | `static void signedOrderRate(Path root) throws Exception` | The actual quote can fall below prime when lending relieves a concentrated book. |
+| 2088 | 44 | `static void overtimeOrderWait(Path root) throws Exception` | Adding private orders to a rushed city site reads its actual overtime wait. |
+| 2133 | 9 | `private static Game orderBoundCity(Path root, String name)` |  |
+| 2143 | 4 | `private static double orderInterest(Game game, BuildingsTemplate template, int n, double rate)` |  |
+| 2148 | 31 | `private static void compareOrderBound(Game g, BuildingsTemplate store, int asked, int last, double profit, String label) throws...` |  |
+| 2199 | 106 | `static void wholeCost(Path root)` | ON ITS WHOLE COST (0.7.113, batch I2b; Jerus's decisions A and A13, "test every order on its whole cost, whoever pays"). |
 
-### EVERY BUSINESS MAY BUILD AHEAD (BA1, 2026-11-02) (lines 1879-1914)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1898 | 8 | `static void buildAhead(Path root)` |  |
-| 1908 | 6 | `static void clearSite(BuildingManager bm, BuildingsTemplate t)` | A fixture's site taken off the queue: its buildings under construction and their progress both nothing (the order is gone, as if cancelled). |
-
-### (a) a sector with its own order on site orders again, and counts it as supply (lines 1915-1986)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1917 | 69 | `static void shopsOnSite(Path root)` |  |
-
-### (b) the order's size and (c) the horizon (lines 1987-2059)
+### EVERY BUSINESS MAY BUILD AHEAD (BA1, 2026-11-02) (lines 2306-2341)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1989 | 70 | `static void sizeAndHorizon(Path root)` |  |
+| 2325 | 8 | `static void buildAhead(Path root)` |  |
+| 2335 | 6 | `static void clearSite(BuildingManager bm, BuildingsTemplate t)` | A fixture's site taken off the queue: its buildings under construction and their progress both nothing (the order is gone, as if cancelled). |
 
-### (d) the interest on the wait (lines 2060-2135)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2062 | 73 | `static void waitCarries()` |  |
-
-### (e) the wait counts (lines 2136-2188)
+### (a) a sector with its own order on site orders again, and counts it as supply (lines 2342-2413)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2138 | 50 | `static void theWaitCounts(Path root)` |  |
+| 2344 | 69 | `static void shopsOnSite(Path root)` |  |
 
-### (f) the sector's own posts on site are spoken for (lines 2189-2247)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2191 | 56 | `static void postsOnSite(Path root)` |  |
-
-### (h) how often it happens in a real run (lines 2248-2452)
+### (b) the order's size and (c) the horizon (lines 2414-2486)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2253 | 39 | **type** `static final class AheadWatch implements BusinessInvestment.OrderWatch` |  |
-| 2261 | 1 | `AheadWatch(Game g)` _(in InvestCheck.AheadWatch)_ |  |
-| 2263 | 17 | `void saw(String sector, long quantity, long built, boolean mortgage)` _(in InvestCheck.AheadWatch)_ |  |
-| 2282 | 3 | `public void invested(BusinessInvestment.Decision d, double cash, double perUnitProfit, Game.Afford found)` _(in InvestCheck.AheadWatch)_ |  |
-| 2287 | 4 | `public void mortgaged(long asked, java.util.function.LongToDoubleFunction costOf, double cash, double noiPerUnit, double annual...` _(in InvestCheck.AheadWatch)_ |  |
-| 2293 | 21 | `static void howOftenInARun(Path root)` |  |
-| 2334 | 7 | `static double boughtAbroad(Game g, GoodsMarket m)` | What the town bought abroad of a good in the month just played: the Partners page's snapshot where there is one, the market's own import fills and draws where there is not. |
-| 2343 | 5 | `static double sitesDrew(BuildingManager bm)` | What the sites' work drew on in the month just played, over every stack: the builders' purchase for the month (BuildingManager.takeMaterialsDue() takes the same sum). |
-| 2349 | 102 | `static void investorsCount(Path root)` |  |
+| 2416 | 70 | `static void sizeAndHorizon(Path root)` |  |
+
+### (d) the interest on the wait (lines 2487-2562)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2489 | 73 | `static void waitCarries()` |  |
+
+### (e) the wait counts (lines 2563-2615)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2565 | 50 | `static void theWaitCounts(Path root)` |  |
+
+### (f) the sector's own posts on site are spoken for (lines 2616-2674)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2618 | 56 | `static void postsOnSite(Path root)` |  |
+
+### (h) how often it happens in a real run (lines 2675-2879)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2680 | 39 | **type** `static final class AheadWatch implements BusinessInvestment.OrderWatch` |  |
+| 2688 | 1 | `AheadWatch(Game g)` _(in InvestCheck.AheadWatch)_ |  |
+| 2690 | 17 | `void saw(String sector, long quantity, long built, boolean mortgage)` _(in InvestCheck.AheadWatch)_ |  |
+| 2709 | 3 | `public void invested(BusinessInvestment.Decision d, double cash, double perUnitProfit, Game.Afford found)` _(in InvestCheck.AheadWatch)_ |  |
+| 2714 | 4 | `public void mortgaged(long asked, java.util.function.LongToDoubleFunction costOf, double cash, double noiPerUnit, double annual...` _(in InvestCheck.AheadWatch)_ |  |
+| 2720 | 21 | `static void howOftenInARun(Path root)` |  |
+| 2761 | 7 | `static double boughtAbroad(Game g, GoodsMarket m)` | What the town bought abroad of a good in the month just played: the Partners page's snapshot where there is one, the market's own import fills and draws where there is not. |
+| 2770 | 5 | `static double sitesDrew(BuildingManager bm)` | What the sites' work drew on in the month just played, over every stack: the builders' purchase for the month (BuildingManager.takeMaterialsDue() takes the same sum). |
+| 2776 | 102 | `static void investorsCount(Path root)` |  |
 

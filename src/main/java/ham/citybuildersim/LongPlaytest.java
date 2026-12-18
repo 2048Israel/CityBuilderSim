@@ -6761,7 +6761,7 @@ public class LongPlaytest {
     /** Whether one of these would clear its own running costs, on the private sector's screen. */
     static boolean wouldPay(Game g, String name, String sector) {
         BuildingsTemplate t = template(g, name);
-        return t != null && g.getBusinessInvestment().estimatedMonthlyProfit(sector, t) > 0;
+        return t != null && g.getBusinessInvestment().order(sector, t, 1).profit() > 0;
     }
 
     static long qty(Game g, String name) {
@@ -8685,9 +8685,9 @@ public class LongPlaytest {
                     peakSeats, peakSeatsMonth, monthsWithSeats, g.getMonth(), lastSeatMonth,
                     serviceExportsRun);
             out.printf("  could it staff one? contact %.0f%%  shared %.0f%%  engineering %.0f%% (it wants %.0f%%)%n",
-                    bs.staffableShare(g.getBuildingManager().getTemplateByName("Contact Centre")) * 100,
-                    bs.staffableShare(g.getBuildingManager().getTemplateByName("Shared Services Centre")) * 100,
-                    bs.staffableShare(g.getBuildingManager().getTemplateByName("Engineering Services Office")) * 100,
+                    bs.staffing(g.getBuildingManager().getTemplateByName("Contact Centre"), 1).share * 100,
+                    bs.staffing(g.getBuildingManager().getTemplateByName("Shared Services Centre"), 1).share * 100,
+                    bs.staffing(g.getBuildingManager().getTemplateByName("Engineering Services Office"), 1).share * 100,
                     ham.citybuildersim.sectors.BusinessServices.MIN_STAFFABLE_TO_ORDER * 100);
             double[] sup = g.getPopulationManager().supplyByBand();
             double[] pst = g.getPopulationManager().staffablePostsByBand();
@@ -10474,6 +10474,7 @@ public class LongPlaytest {
          * from the settlement to the next strike, the city's was paid out of its cash at the settlement, and the bank, the treasury's
          * student loans and the utility booked the paid part. The card's interest and the student instalment a cell could not fund stay
          * owed (REV-HL2 r2): the bank booked the interest in full and lent the unpaid part on the cards, the treasury the instalments paid.
+         * The bank's lending line also includes new and used cars financed after that settlement.
          * Each gap within a cent, or a part in a billion of the whole.
          */
         static void routedMonth(Game g, HouseholdsRun run) {
@@ -10506,7 +10507,9 @@ public class LongPlaytest {
             gaps.put("the budget wrote off what the city gave back", g.getEconomyManager().getNationalAccounts().getFeesUnpaid() - city);
             gaps.put("the bank booked the account fees paid", bank.getAccountFees() - Math.max(0, hb.totalAccountFees() - accountFee));
             gaps.put("the bank booked the cards' interest in full", bank.getInterestFromHouseholds() - bank.getHomeInterest() - hb.totalInterest());
-            gaps.put("...and lent the cards what the cells could not fund of it", bank.getLentToHouseholds() - hb.totalBorrowed());
+            Motoring motoring = g.getMotoring();
+            double carCredit = motoring.getHouseholdCarCredit() + motoring.getUsedCarCredit();
+            gaps.put("...and advanced the cards' draws and the credit used to buy cars", bank.getLentToHouseholds() - (hb.totalBorrowed() + carCredit));
             gaps.put("the treasury booked the instalments paid", g.getStudentLoansRepaid() - hb.totalStudentRepaid());
             gaps.put("...and wrote off no instalment it was owed", g.getStudentLoansWrittenOff() - hb.getStudentDebtTakenAway());
             // ...and the rent the last settlement gave back, struck exempt at this month's strike (from the run's second month, its first read).

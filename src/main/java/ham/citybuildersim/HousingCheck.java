@@ -735,7 +735,7 @@ public class HousingCheck {
         crews.updateJobFillRate(everyPost);
         crews.updateWages(staffed.getEconomyManager().getWageRates(), crews.postsPerTier());
 
-        Sector.Staffing couldStaffStudio = landlords.staffing(studio), couldStaffLowRise = landlords.staffing(lowRise);
+        Sector.Staffing couldStaffStudio = landlords.staffing(studio, 1), couldStaffLowRise = landlords.staffing(lowRise, 1);
         System.out.printf("   %,d people, %,d posts, %,d beds; the city could staff %.0f%% of a Studio's posts (the bar is %.0f%%)%n",
                 staffed.getPopulationManager().getPopulation(), staffed.getPopulationManager().getTotalJobs(),
                 staffed.getHouseholdCapacity(), couldStaffStudio.share * 100, Sector.MIN_STAFFABLE_TO_ORDER * 100);
@@ -801,7 +801,7 @@ public class HousingCheck {
         assertTrue("the landlords still order a home the city could not staff",
                 ordered.build && ordered.quantity > 0 && ordered.template != null
                         && staffed.getSectors().ownerOf(ordered.template) == landlords
-                        && !landlords.staffing(ordered.template).passes());
+                        && !landlords.staffing(ordered.template, 1).passes());
         BuildCard.Gate firstGate = BuildCard.investors(staffed, studio).own();
         assertTrue("the investors' gate for a Studio is not STAFFING",
                 firstGate == null || firstGate.kind() != BuildCard.GateKind.STAFFING);

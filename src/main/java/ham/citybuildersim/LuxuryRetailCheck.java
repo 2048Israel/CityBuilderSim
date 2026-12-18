@@ -239,8 +239,8 @@ public class LuxuryRetailCheck {
                 past >= boutique.getCoverage(),
                 String.format("%,.1f pieces wanted past %,d of counters standing and %,d on site, against %,d",
                         shops.getWanted(), shops.coverage(), shops.coverageOnSite(), boutique.getCoverage()));
-        double profit = shops.estimatedMonthlyProfit(boutique, game.getBusinessInvestment());
-        double running = game.getBusinessInvestment().runningCostOf(boutique);
+        double profit = game.getBusinessInvestment().order(shops, boutique, 1).profit();
+        double running = game.getBusinessInvestment().order(boutique, 1).runningCosts();
         report("the investor's estimate of one more Boutique's month is a profit, after its payroll, power and water",
                 profit > 0, String.format("$%,.4fk a month, after $%,.4fk of running costs", profit, running));
 

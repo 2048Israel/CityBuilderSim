@@ -3,6 +3,8 @@ package ham.citybuildersim;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 /**
  * Verifies who goes to school by year (EDU3, 2026-12-02; SchoolAttendance): a basic stage teaches the year's share of its age in a city
@@ -20,14 +22,15 @@ import java.util.List;
  *      month, those who would go are the whole age to the bit, and its coverage and pupils are the law before EDU3 to the bit
  *      (cover(places, age), min(places, age), min(places, teens x the ladder's minimum)); a 1900 city reads one too from each series' last
  *      knot.
- *   3. 1900'S TOWN HAS ITS HIGH SCHOOL, AND ONE IN TEN OF ITS TEENS TAKES THE DIPLOMA: the founding's high places are FOUNDING_HIGH_1900's
- *      share of a town's teens; the village's high school teaches the year's share of its teens, one in ten in its first year, and gives
+ *   3. 1900'S TOWN HAS ITS HIGH SCHOOL, AND ONE IN TEN OF ITS TEENS TAKES THE DIPLOMA: the founding's high places are the same as the
+ *      elementary and middle stages'; the village's high school teaches the year's share of its teens, one in ten in its first year, and gives
  *      them the diploma; a High School built to seat every teen teaches that share and no more, its other seats empty.
  *   4. THOSE TAUGHT AND THOSE NOT CONSERVE BY AGE, TO THE PERSON: every month and every basic stage, in both villages, the taught, the
  *      unseated and those the year does not send are the age's heads, none of them under nothing, and the two common stages split the
  *      children at Education.ELEMENTARY_SHARE.
  *   5. THE BUILD ADVICE SIZES A BASIC SCHOOL FOR WHO WOULD GO: BuildAdvice.schoolNeed() at NOW is Education.basicNeed(), the age times the
- *      year's attendance in the 1900 village and the whole age in today's.
+ *      year's attendance in the 1900 village and the whole age in today's. When the 1900 village outgrows its high school seats, the ladder
+ *      and the advice name the stage and recommend the first High School.
  *   6. A LOAD KEEPS IT: a 1900 village saved and loaded reads the year's attendance (the binding is Game's, not the save's) and plays its
  *      next month to the bit as the unsaved one does.
  */
@@ -54,9 +57,6 @@ public class SchoolAttendanceCheck {
 
     /** How far a gross ratio worked from the table's rounded thousands may miss its printed tenth: a tenth of a point (1929-30's 4,741 of 9,341 is 50.76, printed 50.7). */
     static final double ROUNDING = .1;
-
-    /** How far the 1900 town's first-month coverage of a basic stage may sit from today's twin's: a part in a billion, the founding seating each stage at the year's share of today's seats. */
-    static final double OPENS_AS_TODAY = 1e-9;
 
     /** How far a conserved count may miss, in heads: a millionth of a person. */
     static final double TO_THE_PERSON = 1e-6;
@@ -87,10 +87,11 @@ public class SchoolAttendanceCheck {
         theSeries();
         Played y1900 = play("1900", true, false), today = play("today", false, false), seated = play("1900-seated", true, true);
         todayUnchanged(today);
-        theHighSchool(y1900, seated, today);
+        theHighSchool(y1900, seated);
         conserved(y1900, today, seated);
         theAdvice(y1900, today);
         theLoad(y1900);
+        firstSchool(y1900.g);
         out.println(fails == 0 ? "\nAll SchoolAttendanceCheck checks passed." : "\n" + fails + " SchoolAttendanceCheck check(s) FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }
@@ -101,14 +102,9 @@ public class SchoolAttendanceCheck {
         out.println("\n--- 1. the series are the tables': the year's ratio over today's, by month ---");
         check("today's high-school ratio is the figure the founding's high places are (fall 2021's 95.8%)",
                 SchoolAttendance.HIGH_TODAY == Education.FOUNDING_HIGH && Education.FOUNDING_HIGH == .958);
-        check("1900's knots are the founding dials' year, and the founding seats each basic stage at the year's share of today's seats (FOUNDING_ELEMENTARY_1900, FOUNDING_MIDDLE_1900, FOUNDING_HIGH_1900)",
+        check("the first knots are 1900's: the common school's 71.9% and the high school's 10.2%, as the tables print them",
                 SchoolAttendance.COMMON.get(0).year() == 1900 && SchoolAttendance.HIGH.get(0).year() == 1900
-                        && Math.abs(SchoolAttendance.at(EducationType.ELEMENTARY, 1) * Education.FOUNDING_ELEMENTARY - Education.FOUNDING_ELEMENTARY_1900) <= 1e-12
-                        && Math.abs(SchoolAttendance.at(EducationType.MIDDLE, 1) * Education.FOUNDING_MIDDLE - Education.FOUNDING_MIDDLE_1900) <= 1e-12
-                        && Math.abs(SchoolAttendance.at(EducationType.HIGH, 1) * Education.FOUNDING_HIGH - Education.FOUNDING_HIGH_1900) <= 1e-12,
-                String.format("%.6f, %.6f, %.6f", Education.FOUNDING_ELEMENTARY_1900, Education.FOUNDING_MIDDLE_1900, Education.FOUNDING_HIGH_1900));
-        check("...the common school's the public schools' 71.9%, the high school's 10.2%, as the tables print them",
-                Math.abs(SchoolAttendance.COMMON.get(0).percent() - 71.9) <= 1e-12 && Math.abs(SchoolAttendance.HIGH.get(0).percent() / 100 - Education.FOUNDING_HIGH_1900) <= 1e-12);
+                        && SchoolAttendance.COMMON.get(0).percent() == 71.9 && SchoolAttendance.HIGH.get(0).percent() == 10.2);
         boolean divides = true;
         int gross = 0;
         StringBuilder worst = new StringBuilder();
@@ -266,25 +262,21 @@ public class SchoolAttendanceCheck {
 
     /* ------------------------------------------------ 3 ------------------------------------------------ */
 
-    static void theHighSchool(Played y1900, Played seated, Played today) {
+    static void theHighSchool(Played y1900, Played seated) {
         out.println("\n--- 3. 1900's town has its high school, and one in ten of its teens takes the diploma ---");
         BuildingManager bm = y1900.g.getBuildingManager();
         double townTeens = Healthcare.FOUNDING_CITY * PopulationCohorts.equilibriumShare(AgeBand.TEEN);
-        out.printf("   the founding's high places %.2f (%.1f%% of a town's %.1f teens); the first year's share of the teens taught %.4f to %.4f over %d months;"
+        out.printf("   the founding's high places %.0f; the first year's share of the teens taught %.4f to %.4f over %d months;"
                         + " %.3f diplomas in %d months; the seated village's %.0f seats held at most %.1f%% of them%n",
-                bm.foundingPlaces(EducationType.HIGH), 100 * Education.FOUNDING_HIGH_1900, townTeens, y1900.lowestShare, y1900.highestShare,
+                bm.foundingPlaces(EducationType.HIGH), y1900.lowestShare, y1900.highestShare,
                 y1900.firstYearMonths, y1900.diplomas, MONTHS, seated.highPlaces, 100 * seated.worstPupilsOverSeats);
         check("fixture: the village is founded the 1900 way with the founding's schools, and none it built",
                 y1900.g.foundedUnfitted() && bm.getFoundingSchools() == FoundingSchools.Y1900 && schoolsStanding(y1900.g) == 0);
-        check("the founding's high places are FOUNDING_HIGH_1900's share of a town's teens, and some",
-                Math.abs(bm.foundingPlaces(EducationType.HIGH) - townTeens * Education.FOUNDING_HIGH_1900) <= 1e-9 && bm.foundingPlaces(EducationType.HIGH) >= 1);
-        // REV-EDU3: EDU2's 71.9% itself seated .949 of the children the year sends, and the summary calls a city short under .95.
-        out.printf("   the first month's coverage of those who would go (elementary, middle, high, the least): 1900 %s, today's twin %s%n",
-                java.util.Arrays.toString(y1900.firstCoverage), java.util.Arrays.toString(today.firstCoverage));
-        boolean opensAsToday = true;
-        for (int i = 0; i < 4; i++) opensAsToday &= Math.abs(y1900.firstCoverage[i] - today.firstCoverage[i]) <= OPENS_AS_TODAY;
-        check("its schools open as today's twin's do: each basic stage's first-month coverage of those who would go is today's twin's (every child at the common school, 95.8% at the high school)",
-                opensAsToday, java.util.Arrays.toString(y1900.firstCoverage) + " against " + java.util.Arrays.toString(today.firstCoverage));
+        boolean equalPlaces = true;
+        for (EducationType t : BASIC) equalPlaces &= bm.foundingPlaces(t) == Education.FOUNDING_BASIC_SEATS_1900;
+        check("all three basic stages start with the founding seat count", equalPlaces);
+        check("the founding's seats cover everyone who would go in the first month at all three basic stages",
+                java.util.Arrays.stream(y1900.firstCoverage).allMatch(coverage -> coverage == 1), java.util.Arrays.toString(y1900.firstCoverage));
         check("every month the village reads the year's attendance, and those who would go are the age times it", y1900.attendanceRead);
         check("its high school teaches the year's share of its teens at the ladder's coverage, every month it teaches",
                 y1900.taughtMonths > 0 && y1900.worstShareMiss <= 1e-12, String.format("%d months, worst miss %.2e", y1900.taughtMonths, y1900.worstShareMiss));
@@ -333,6 +325,37 @@ public class SchoolAttendanceCheck {
             }
             check(city + "NOW's need of each basic stage is the age times the year's attendance" + (p.the1900Way ? "" : ", the whole age"), same, figures.toString());
         }
+    }
+
+    /** Change only the teen cohort after the played and saved checks, to exercise both sides of the first high school need. */
+    static void firstSchool(Game g) {
+        out.println("\n--- 7. the first school is named when its founding seats run short ---");
+        EducationType high = EducationType.HIGH;
+        BuildAdvice.Measure measure = BuildAdvice.Measure.school(high);
+        Education ed = g.getEducation();
+        PopulationCohorts cohorts = g.getCohorts();
+        double[] heads = cohorts.toSaveArray();
+        double seats = Education.FOUNDING_BASIC_SEATS_1900;
+        double share = ed.attendance(high);
+        heads[AgeBand.TEEN.ordinal()] = (seats - 1) / share;
+        cohorts.restore(PopulationCohorts.saveBands(), heads);
+        double[] below = BuildAdvice.supplyDemand(g, measure, Map.of());
+        check("one pupil short of filling the founding seats, build advice has no high school shortage",
+                schoolsStanding(g) == 0 && below[0] == seats && FoundingSchoolsCheck.near(below[1], seats - 1) && !BuildAdvice.lacksNow(g, measure));
+
+        double coverage = (CityNeeds.SCHOOLS_YELLOW + CityNeeds.SCHOOLS_RED) / 2;
+        heads[AgeBand.TEEN.ordinal()] = seats / coverage / share;
+        cohorts.restore(PopulationCohorts.saveBands(), heads);
+        BuildingManager bm = g.getBuildingManager();
+        ed.advanceMonth(bm.getStaffedEducationPlaces(g.getPopulationManager().getJobFillRate()), cohorts,
+                g.getPopulationManager(), g.getLabourMarket(), 0, 0);
+        CityNeeds.Need need = BuildAdvice.needFor(CityNeeds.measure(g, CityNeeds.PLAIN), measure);
+        check("above the founding seats, the education ladder and needs row name the high school",
+                FoundingSchoolsCheck.near(ed.basicCoverage(), coverage) && ed.basicBottleneck() == high && need != null
+                        && need.reading().contains(high.getLabel().toLowerCase(Locale.ROOT)));
+        BuildAdvice.Suggestion advice = BuildAdvice.suggestFor(g, need, measure, g.getCash(), g.getLandManager().getAvailableSqFt(), 0);
+        check("the advice names a High School as the first building for the stage",
+                BuildAdvice.lacksNow(g, measure) && advice != null && advice.template().getTeaches() == high);
     }
 
     /* ------------------------------------------------ 6 ------------------------------------------------ */

@@ -257,7 +257,7 @@ final class ReformDials {
             double price = (low + high) / 2;
             logs.setLocalPrice(price);
             logs.setWorldPrices(price, price);
-            if (investors.estimatedMonthlyProfit(Sectors.FORESTRY, camp) < target) low = price;
+            if (investors.order(game.getSectors().forestry(), camp, 1).profit() < target) low = price;
             else high = price;
         }
         double estimate = BuildCard.investors(game, camp).estimate();

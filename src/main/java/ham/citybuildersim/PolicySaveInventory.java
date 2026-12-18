@@ -56,6 +56,10 @@ final class PolicySaveInventory {
     }
 
     private void recordDials() {
+        record("taxPayroll");
+        replay("taxPayroll.total", CURRENCY_REFORM);
+        replay("taxPayroll.staffed", CURRENCY_REFORM);
+
         record("research");
         replay("research.grants", RESEARCH_GRANT, RESEARCH_GRANT_KEYS);
         replay("research.prizes", RESEARCH_PRIZE, RESEARCH_PRIZE_KEYS);

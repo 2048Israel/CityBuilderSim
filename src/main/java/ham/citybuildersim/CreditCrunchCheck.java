@@ -882,9 +882,13 @@ public final class CreditCrunchCheck {
 
     /** How many of ORDER the lender's own test passes now, read and not asked: Game.lenderReads(), as consider() reads it, at this cash. */
     static long lenderPasses(Game g, BuildingsTemplate block, double cash) throws Exception {
-        java.lang.reflect.Method reads = Game.class.getDeclaredMethod("lenderReads", BuildingsTemplate.class, long.class, double.class, double.class);
+        java.lang.reflect.Method reads = Game.class.getDeclaredMethod("lenderReads", BuildingsTemplate.class, long.class,
+                double.class, java.util.function.LongToDoubleFunction.class);
         reads.setAccessible(true);
-        Object reading = reads.invoke(g, block, ORDER, cash, g.getBusinessInvestment().estimatedMonthlyProfit(RE, block));
+        var landlord = g.getSectors().realEstate();
+        HousingMarket.Forecast forecast = landlord.forecast();
+        java.util.function.LongToDoubleFunction rentOf = n -> landlord.rentForOrder(block, n, g.getBusinessInvestment(), forecast) / n;
+        Object reading = reads.invoke(g, block, ORDER, cash, rentOf);
         java.lang.reflect.Method decision = reading.getClass().getDeclaredMethod("decision");
         decision.setAccessible(true);
         return ((Mortgage.Decision) decision.invoke(reading)).quantity();

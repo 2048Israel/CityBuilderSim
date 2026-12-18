@@ -111,7 +111,7 @@ public final class GoldMiningCheck {
         LandManager land = g.getLandManager();
         GoldMining mine = g.getSectors().goldMining();
         BuildingsTemplate mill = g.getBuildingManager().getTemplate(GoldMining.MINE_AND_MILL);
-        double richProfit = mine.estimatedMonthlyProfit(mill, g.getBusinessInvestment());
+        double richProfit = g.getBusinessInvestment().order(mine, mill, 1).profit();
         double throughput = 1000, first = land.goldOutput(throughput);
         double before = land.getExtracted(Resource.GOLD);
         land.extract(Resource.GOLD, land.getRemaining(Resource.GOLD) * .5);
@@ -121,7 +121,7 @@ public final class GoldMiningCheck {
         land.goldOutput(throughput);
         close("a production forecast leaves saved depletion alone", land.getExtracted(Resource.GOLD), pure);
         land.extract(Resource.GOLD, land.getRemaining(Resource.GOLD) * .98);
-        double poorProfit = mine.estimatedMonthlyProfit(mill, g.getBusinessInvestment());
+        double poorProfit = g.getBusinessInvestment().order(mine, mill, 1).profit();
         assertTrue("the rich 1900 mine pays while the same mill on worked-down grade loses",
                 richProfit > 0 && poorProfit < 0);
         land.extract(Resource.GOLD, land.getRemaining(Resource.GOLD));

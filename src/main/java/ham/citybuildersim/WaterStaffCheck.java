@@ -225,11 +225,12 @@ public final class WaterStaffCheck {
     /** The share of a new plant's posts the city's people fill. */
     static double postsFill(Game g) {
         double[] fill = g.getPopulationManager().getJobFillRate();
-        NewUnit u = NewUnit.of(g, plant(g));
+        NewUnit u = NewUnit.of(g, plant(g), 1);
+        long[] crew = StackCrew.opening(g, u, 1);
         double posts = 0, filled = 0;
-        for (JobType j : JobType.values()) {
-            posts += u.getJobs(j);
-            filled += u.getJobs(j) * fill[j.ordinal()];
+        for (int i = 0; i < crew.length; i++) {
+            posts += crew[i];
+            filled += crew[i] * fill[i];
         }
         return filled / posts;
     }
@@ -317,10 +318,11 @@ public final class WaterStaffCheck {
         stands(g);
         labour(g, SHARE_FILLED);
         double[] fill = g.getPopulationManager().getJobFillRate();
-        NewUnit u = NewUnit.of(g, plant(g));
+        NewUnit u = NewUnit.of(g, plant(g), 1);
+        long[] crew = StackCrew.opening(g, u, 1);
         int none = 0, some = 0;
-        for (JobType j : JobType.values()) if (u.getJobs(j) > 0) {
-            out.printf("   %s: %d post(s) a plant, the city's filled %.0f%%%n", j, u.getJobs(j), fill[j.ordinal()] * 100);
+        for (JobType j : JobType.values()) if (crew[j.ordinal()] > 0) {
+            out.printf("   %s: %d post(s) a plant, the city's filled %.0f%%%n", j, crew[j.ordinal()], fill[j.ordinal()] * 100);
             if (fill[j.ordinal()] == 0) none++;
             else if (fill[j.ordinal()] < 1) some++;
         }

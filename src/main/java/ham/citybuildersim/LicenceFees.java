@@ -91,8 +91,9 @@ public final class LicenceFees {
         boolean nested = pricing.get();
         pricing.set(true);
         try {
+            long count = unit == null ? 1 : unit.openingCount();
             double gain = standing ? installedBuildingGain(game, t, owner, rate)
-                    : owner.estimatedMonthlyProfit(unit != null ? unit : NewUnit.standing(t), game.getBusinessInvestment());   // a new building's gain on its own figures (QN1)
+                    : game.getBusinessInvestment().order(owner, unit != null ? unit : NewUnit.standing(t), count).profit() / count;
             return onGain(t.getSinceText(), accrualMonth, game.getResearch(), gain);
         } finally {
             pricing.set(nested);
@@ -138,7 +139,7 @@ public final class LicenceFees {
         double value = 0;
         for (var e : recipe.makes().entrySet()) value += values.in(e.getKey(), e.getValue() * creditedOutputRate(t, owner, e.getKey(), rate));
         for (var e : recipe.uses().entrySet()) value -= values.out(e.getKey(), e.getValue() * rate);
-        for (JobType type : JobType.values()) value -= recipe.getJobs(type) * p.wages()[type.ordinal()];
+        value = Recipes.lessPayroll(value, recipe, p);
         return value - Recipes.powerCost(recipe, p)
                 - recipe.getWater() * p.pricePerWaterUnit() - recipe.getConsumables() * p.exchange() * rate;
     }
@@ -190,19 +191,40 @@ public final class LicenceFees {
         }
         bill += RecipeChanges.recipeFee(game, t, owner, recipe, standing, rate, charged, standing ? null : fitted);
         for (Equipment piece : t.getEquipment()) {
-            if (!fitted.contains(piece.getId()) || !charged.add(piece.getSince()) || !piece.knownAt(game.getMonth(), game.getResearch())
+            if (!piece.getId().equals(t.recipePieceId()) || !fitted.contains(piece.getId())
+                    || !charged.add(piece.getSince()) || !piece.knownAt(game.getMonth(), game.getResearch())
                     || !payable(piece.getSince(), game.getMonth(), game.getResearch())) continue;
-            double gain = !standing && t.changeNeeds(piece.getId()) ? RecipeChanges.gainForSet(game, t, piece, fitted)
-                    : EquipmentFit.grossGainOf(game, t, piece);
-            bill += onGain(piece.getSince(), accrualMonth, game.getResearch(), gain) * rate;
+            bill += onGain(piece.getSince(), accrualMonth, game.getResearch(), EquipmentFit.grossGainOf(game, t, piece)) * rate;
         }
+        if (!standing && rate > 0 && (!t.getEquipment().isEmpty() || FleetEconomics.hasSectorForms(t)))
+            bill += equipmentRentForOpening(game, t, unit, fitted, rate, charged);
         return bill;
+    }
+
+    private static double equipmentRentForOpening(Game game, BuildingsTemplate t, NewUnit unit, Set<String> fitted,
+                                                   double rate, Set<String> charged) {
+        boolean anyDue = false;
+        for (Equipment piece : t.getEquipment()) {
+            if (!piece.getId().equals(t.recipePieceId()) && !piece.getSince().equals(t.getSinceText())
+                    && payable(piece.getSince(), game.getMonth(), game.getResearch())) {
+                anyDue = true;
+                break;
+            }
+        }
+        if (!anyDue && !FleetEconomics.hasSectorForms(t)) return 0;
+        NewUnit.OpeningQuote quote = unit == null ? null : unit.quote();
+        if (quote != null) {
+            FleetEconomics change = quote.economics();
+            if (change != null) return change.equipmentRoyalty(rate, charged) / quote.count();
+        }
+        String[] recipes = unit == null ? null : unit.recipeIds();
+        return new StackCrew.Opening(game, t, fitted, recipes).economics(1).equipmentRoyalty(rate, charged);
     }
 
     /** A new building's licence cost, included in every planner's running cost. */
     public static double forNew(Game game, BuildingsTemplate t) {
         if (!game.foundedUnfitted() || pricing.get() || t == null || !t.isOwnedBySector()) return 0;
-        return forNew(game, NewUnit.of(game, t));
+        return forNew(game, NewUnit.of(game, t, 1));
     }
 
     /**
@@ -214,9 +236,11 @@ public final class LicenceFees {
         if (!game.foundedUnfitted() || pricing.get() || t == null || !t.isOwnedBySector()) return 0;
         Sector owner = game.getSectors().byKey(t.getSector());
         if (owner == null) return 0;
-        Set<String> fitted = unit.fitted() != null ? unit.fitted() : EquipmentFit.fittedForNew(game, t);
-        Recipe recipe = RecipeChanges.recipeForNew(game, t, fitted);
-        return one(game, t, unit.proposed() ? unit : null, owner, recipe, fitted, false, 0);
+        unit = game.getBusinessInvestment().quotedOpeningUnit(game, unit);
+        Set<String> fitted = unit.fitted() != null ? unit.fitted() : EquipmentFit.fittedForNew(game, t, unit.openingCount());
+        Recipe recipe = unit.proposed() ? RecipeChanges.recipeForNew(t, fitted, unit.recipeIds())
+                : RecipeChanges.recipeForNew(game, t, fitted);
+        return one(game, t, unit, owner, recipe, fitted, false, 0);
     }
 
     /** The installed building's saved share of the last production's captured royalty. */
@@ -239,6 +263,7 @@ public final class LicenceFees {
         private final Map<Sector, List<BuildingsStacks>> owned = new HashMap<>();
         private final Map<Ground, Double> beforeGround = new HashMap<>();
         private final List<Bill> bills = new ArrayList<>();
+        private final Map<ProcessingSector, Map<Integer, Double>> processingRates = new HashMap<>();
 
         Production(Game game) {
             this.game = game;
@@ -290,10 +315,15 @@ public final class LicenceFees {
 
         /** Called directly after this sector's output loop; capture all money inputs before any other producer or next-month choice. */
         void made(Sector owner, boolean stock) {
+            Map<Integer, Double> rates = owner instanceof ProcessingSector works
+                    ? processingRates.computeIfAbsent(works, key -> new HashMap<>()) : null;
+            boolean operating = owner.getOperatingRate() > 0;
             for (BuildingsStacks stack : owned.getOrDefault(owner, List.of())) {
                 BuildingsTemplate t = stack.getBuilding();
-                if (stockPhase(t) != stock || !(owner.getOperatingRate() > 0)) continue;
-                double rate = !stock && owner instanceof ExtractionSector mine ? flowExtractionRate(mine, t) : productionRate(t, owner);
+                if (stockPhase(t) != stock) continue;
+                double rate = !operating ? 0
+                        : !stock && owner instanceof ExtractionSector mine ? flowExtractionRate(mine, t) : productionRate(t, owner);
+                if (rates != null && !t.getEquipment().isEmpty()) rates.put(t.getId(), rate);
                 if (!(rate > 0)) continue;
                 double bill = stackBill(game, stack, owner, rate);
                 if (bill > 0) bills.add(new Bill(owner, t.getId(), stack.getQuantity(), bill));
@@ -308,8 +338,52 @@ public final class LicenceFees {
                 memo.put(bill.id(), bill.amount() / bill.quantity());
             }
             game.restoreLicenceFees(memo);
-            game.getSectors().freight().captureRailServiceForInvoice();
+            processingRates.forEach(ProcessingSector::recordFittingRuns);
+            var freight = game.getSectors().freight();
+            freight.captureRailServiceForInvoice();
+            freight.captureTruckServiceForInvoice(truckServices(game, owned.getOrDefault(freight, List.of())));
         }
+    }
+
+    /** The fitted trucks' technical gain in the goods month, before later demolition, research or wear. */
+    public record TruckService(long depots, double fullBill) {
+        public TruckService scale(double factor) { return new TruckService(depots, fullBill * factor); }
+    }
+
+    private static Map<Integer, TruckService> truckServices(Game game, List<BuildingsStacks> stacks) {
+        if (!payable("FE1", game.getMonth(), game.getResearch())) return Map.of();
+        double trucks = game.getSectors().freight().haulage().trucks();
+        if (!(trucks > 0)) return Map.of();
+        Map<Integer, TruckService> captured = new HashMap<>();
+        for (BuildingsStacks stack : stacks) {
+            BuildingsTemplate t = stack.getBuilding();
+            if (!(t.getTruckRoom() > 0)) continue;
+            for (Equipment piece : t.getEquipment()) {
+                if (piece.getEnds() != Equipment.Form.CAB_DRIVERS || !independentlyPayable(game, t, piece, false)) continue;
+                var state = FleetEconomics.installed(stack, t.runningRecipeIds());
+                double gross = RecipeChanges.fleetGain(game, t, piece, state, Recipes.pricesOf(game, t), null, trucks);
+                double bill = onGain(piece.getSince(), game.getMonth(), game.getResearch(), gross);
+                if (bill > 0) captured.merge(t.getId(), new TruckService(stack.getQuantity(), bill),
+                        (first, next) -> new TruckService(first.depots(), first.fullBill() + next.fullBill()));
+            }
+        }
+        return captured;
+    }
+
+    /** Book the goods month's truck technology on the city legs actually carried. */
+    public static void truckService(Game game, Sector owner, Map<Integer, TruckService> captured, double use) {
+        if (game == null || !game.foundedUnfitted()) return;
+        Map<Integer, Double> memo = game.licenceFeesForSave();
+        for (BuildingsTemplate t : game.getBuildingManager().getTemplates())
+            if (t.getTruckRoom() > 0) memo.remove(t.getId());
+        for (var e : captured.entrySet()) {
+            TruckService service = e.getValue();
+            double bill = service.fullBill() * use;
+            if (!(bill > 0) || service.depots() <= 0) continue;
+            owner.bookLicenceFee(bill);
+            memo.put(e.getKey(), bill / service.depots());
+        }
+        game.restoreLicenceFees(memo);
     }
 
     private static double stackBill(Game game, BuildingsStacks stack, Sector owner, double rate) {
@@ -336,14 +410,60 @@ public final class LicenceFees {
             double bill = one(game, t, null, owner, recipe, fitted, true, rate) * count;
             if (bill > 0) total += bill;
         }
-        // Other pieces have independent fitted counts.
+        return total + fleetEquipmentBill(game, t, FleetEconomics.installed(stack, ids), rate, null, false, null,
+                FleetEconomics.currentTrucks(game, t));
+    }
+
+    /** The same independent fitted cohorts for accrual, opening quotes and refits. */
+    static double fleetEquipmentBill(Game game, BuildingsTemplate t, FleetEconomics.State state, double rate,
+                                     Set<String> charged, boolean fitting, Map<BuildingsTemplate, FleetEconomics.State> surroundings,
+                                     double trucks) {
+        return fleetEquipmentBill(game, t, state, rate, charged, fitting, surroundings, trucks, false);
+    }
+
+    /** An incumbent's independent equipment whose benefit can change when a neighbor changes the sector forms. */
+    static boolean revaluesEquipment(Game game, BuildingsTemplate t, FleetEconomics.State state) {
         for (Equipment piece : t.getEquipment()) {
-            if (piece.getId().equals(t.recipePieceId()) || piece.getSince().equals(t.getSinceText())
-                    || !piece.knownAt(game.getMonth(), game.getResearch())
-                    || !payable(piece.getSince(), game.getMonth(), game.getResearch())) continue;
-            long count = stack.getQuantity() - stack.getUnfitted(piece.getId());
-            double gain = t.changeNeeds(piece.getId()) ? RecipeChanges.gainForStanding(game, t, piece)
-                    : EquipmentFit.grossGainOf(game, t, piece) * count;
+            if (formDependent(t, piece) && independentlyPayable(game, t, piece, false)
+                    && state.quantity() > state.missing(piece.getId())) return true;
+        }
+        return false;
+    }
+
+    static double sharedFormEquipmentBill(Game game, BuildingsTemplate t, FleetEconomics.State state, double rate,
+                                          Map<BuildingsTemplate, FleetEconomics.State> surroundings, double trucks) {
+        return fleetEquipmentBill(game, t, state, rate, null, false, surroundings, trucks, true);
+    }
+
+    private static boolean formDependent(BuildingsTemplate t, Equipment piece) {
+        return t.changeNeeds(piece.getId()) || FleetEconomics.changesSectorForm(piece);
+    }
+
+    private static boolean independentlyPayable(Game game, BuildingsTemplate t, Equipment piece, boolean fitting) {
+        // A shared building code is collected once, at the building's bill; the fitting verdict prices the change.
+        return !piece.getId().equals(t.recipePieceId()) && (fitting || !piece.getSince().equals(t.getSinceText()))
+                && piece.knownAt(game.getMonth(), game.getResearch())
+                && payable(piece.getSince(), game.getMonth(), game.getResearch());
+    }
+
+    private static double fleetEquipmentBill(Game game, BuildingsTemplate t, FleetEconomics.State state, double rate,
+                                            Set<String> charged, boolean fitting, Map<BuildingsTemplate, FleetEconomics.State> surroundings,
+                                            double trucks, boolean sharedFormsOnly) {
+        double total = 0;
+        Recipes.Prices prices = null;
+        for (Equipment piece : t.getEquipment()) {
+            boolean sharedForms = formDependent(t, piece);
+            if ((sharedFormsOnly && !sharedForms) || !independentlyPayable(game, t, piece, fitting)) continue;
+            long count = state.quantity() - state.missing(piece.getId());
+            if (count <= 0) continue;
+            if (charged != null) charged.add(piece.getSince());
+            double gain;
+            if (sharedForms) {
+                if (prices == null) prices = Recipes.pricesOf(game, t);
+                gain = RecipeChanges.fleetGain(game, t, piece, state, prices, surroundings, trucks);
+            } else {
+                gain = EquipmentFit.grossGainOf(game, t, piece) * count;
+            }
             double bill = onGain(piece.getSince(), game.getMonth(), game.getResearch(), gain)
                     * Math.max(0, Math.min(1, rate));
             if (bill > 0) total += bill;
@@ -435,8 +555,8 @@ public final class LicenceFees {
         double move = plate * f.n();
         if (f.standing()) {
             BuildingsStacks stack = game.getBuildingManager().getStack(t);
-            Map<String, Long> own = stack == null ? Map.of() : stack.getUnfittedView();
-            move = (plate - RecipeChanges.productionAt(game, t, own, per, f.ids())) * f.n();
+            if (stack != null && stack.getQuantity() > 0)
+                move -= RecipeChanges.productionAt(game, t, stack.getUnfittedView(), stack.getQuantity(), f.ids()) * stack.getQuantity();
         }
         if (pieceId == null) return served(game, t, move, plate * f.n()) - f.n() * running;
         Map<String, Long> less = new TreeMap<>(f.counts());
@@ -544,11 +664,11 @@ public final class LicenceFees {
      * not founded the 1900 way, inside another licence pricing, and for any work that is not a city utility.
      */
     public static double forNewWork(Game game, BuildingsTemplate t, double running) {
-        if (pricing.get() || !utilityWork(game, t)) return 0;
-        Fitting one = Fitting.added(RecipeChanges.counts(t, EquipmentFit.fittedForNew(game, t)), 1,
-                RecipeChanges.newChoices(game, t, Recipes.pricesOf(game, t)));
-        double bill = billOf(game, t, one, running, game.getMonth(), true);
-        return Double.isFinite(bill) ? bill : 0;
+        return forNewWorkOverLife(game, t, running, 1);
+    }
+
+    static double forNewWorkOverLife(Game game, BuildingsTemplate t, double running, long units) {
+        return forNewWork(game, t, running, units, 0, true);
     }
 
     /**
@@ -557,10 +677,14 @@ public final class LicenceFees {
      * patent that has ended by then costs nothing. 0 where forNewWork(game, t, running) is.
      */
     public static double forNewWork(Game game, BuildingsTemplate t, double running, long units, int monthsAhead) {
-        if (pricing.get() || !utilityWork(game, t)) return 0;
-        Fitting order = Fitting.added(RecipeChanges.counts(t, EquipmentFit.fittedForNew(game, t)), units,
+        return forNewWork(game, t, running, units, monthsAhead, false);
+    }
+
+    private static double forNewWork(Game game, BuildingsTemplate t, double running, long units, int monthsAhead, boolean overLife) {
+        if (units <= 0 || pricing.get() || !utilityWork(game, t)) return 0;
+        Fitting order = Fitting.added(RecipeChanges.counts(t, EquipmentFit.fittedForNew(game, t, units)), units,
                 RecipeChanges.newChoices(game, t, Recipes.pricesOf(game, t)));
-        double bill = billOf(game, t, order, running, game.getMonth() + monthsAhead, false);
+        double bill = billOf(game, t, order, running, game.getMonth() + monthsAhead, overLife);
         return Double.isFinite(bill) ? bill : 0;
     }
 
@@ -588,14 +712,15 @@ public final class LicenceFees {
         Set<String> charged = new java.util.LinkedHashSet<>();
         double bill;
         if (t.isOwnedBySector()) {
-            NewUnit unit = NewUnit.of(game, t);
+            NewUnit unit = game.getBusinessInvestment().openedUnit(game, NewUnit.of(game, t, 1), 1);
             Sector owner = game.getSectors().byKey(t.getSector());
             if (owner == null) return Rent.NONE;
-            Set<String> fitted = unit.fitted() != null ? unit.fitted() : EquipmentFit.fittedForNew(game, t);
-            Recipe recipe = RecipeChanges.recipeForNew(game, t, fitted);
+            Set<String> fitted = unit.fitted() != null ? unit.fitted() : EquipmentFit.fittedForNew(game, t, 1);
+            Recipe recipe = unit.proposed() ? RecipeChanges.recipeForNew(t, fitted, unit.recipeIds())
+                    : RecipeChanges.recipeForNew(game, t, fitted);
             bill = one(game, t, unit.proposed() ? unit : null, owner, recipe, fitted, false, 0, charged);
         } else if (utilityWork(game, t)) {
-            Fitting one = Fitting.added(RecipeChanges.counts(t, EquipmentFit.fittedForNew(game, t)), 1, RecipeChanges.newChoices(game, t, Recipes.pricesOf(game, t)));
+            Fitting one = Fitting.added(RecipeChanges.counts(t, EquipmentFit.fittedForNew(game, t, 1)), 1, RecipeChanges.newChoices(game, t, Recipes.pricesOf(game, t)));
             bill = billOf(game, t, one, BuildAdvice.rawRunningCostAt(game, t, 0), game.getMonth(), false, charged);
         } else return Rent.NONE;
         List<Patent> due = new ArrayList<>();

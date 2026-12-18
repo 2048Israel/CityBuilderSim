@@ -1,4 +1,4 @@
-# BottomConsole.java - 1,614 lines · 98 methods · 41 constants · interface
+# BottomConsole.java - 1,620 lines · 98 methods · 41 constants · interface
 
 `ham/citybuildersim/ui/BottomConsole.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -8,7 +8,7 @@
 > UX27 drew it to UX14's mock-01 (Jerus, 2026-12-03: "needs a polish, and clean buttons"): as shipped its doors were
 > flat words cut off by the window's foot, its figures 8 px and packed into half a wing, its knob a bare glyph.
 
-**Uses:** [Kept](Kept.md) (125), [Palette](Palette.md) (93), [Icons](Icons.md) (24), [BuildAdvice](BuildAdvice.md) (16), [BuildingsTemplate](BuildingsTemplate.md) (16), [Money](Money.md) (14), [TimeChart](TimeChart.md) (12), [Frame](Frame.md) (9), [BuildTiles](BuildTiles.md) (7), [Pieces](Pieces.md) (7), [UserInterface](UserInterface.md) (5), [Game](Game.md) (5), [FirstHour](FirstHour.md) (5), [BuildPanel](BuildPanel.md) (5), [Debt](Debt.md) (4), [MapBuildings](MapBuildings.md) (4), [CityNeeds](CityNeeds.md) (3), [MapView](MapView.md) (3), [FinancesScreen](FinancesScreen.md) (3), [CityCalendar](CityCalendar.md) (3), [BookDesk](BookDesk.md) (3), [CapChips](CapChips.md) (2), [BuildScreen](BuildScreen.md) (2), [BuildingLook](BuildingLook.md) (2), [FinanceFigures](FinanceFigures.md) (2), [SummaryScreen](SummaryScreen.md) (1), [BuildCard](BuildCard.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [BuildingType](BuildingType.md) (1), [FinanceSheets](FinanceSheets.md) (1)... and 1 more
+**Uses:** [Kept](Kept.md) (125), [Palette](Palette.md) (93), [Icons](Icons.md) (24), [BuildAdvice](BuildAdvice.md) (16), [BuildingsTemplate](BuildingsTemplate.md) (16), [Money](Money.md) (15), [TimeChart](TimeChart.md) (12), [Frame](Frame.md) (9), [BuildTiles](BuildTiles.md) (7), [Game](Game.md) (7), [Pieces](Pieces.md) (7), [UserInterface](UserInterface.md) (5), [FirstHour](FirstHour.md) (5), [BuildPanel](BuildPanel.md) (5), [Debt](Debt.md) (4), [MapBuildings](MapBuildings.md) (4), [CityNeeds](CityNeeds.md) (3), [MapView](MapView.md) (3), [FinancesScreen](FinancesScreen.md) (3), [CityCalendar](CityCalendar.md) (3), [BookDesk](BookDesk.md) (3), [CapChips](CapChips.md) (2), [BuildScreen](BuildScreen.md) (2), [BuildingLook](BuildingLook.md) (2), [FinanceFigures](FinanceFigures.md) (2), [SummaryScreen](SummaryScreen.md) (1), [BuildCard](BuildCard.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [BuildingType](BuildingType.md) (1), [FinanceSheets](FinanceSheets.md) (1)... and 1 more
 
 **Used by (8):** [ConsoleBench](ConsoleBench.md), [EdgeBench](EdgeBench.md), [FinancesBench](FinancesBench.md), [FirstHourBench](FirstHourBench.md), [Frame](Frame.md), [PageDock](PageDock.md), [PagePictures](PagePictures.md), [PanelBench](PanelBench.md)
 
@@ -17,9 +17,9 @@
 | line | section |
 |---:|---|
 | 542 | · the wings |
-| 1213 | · the cards over the map |
-| 1358 | · the console's one button: one height, one radius, one icon size, lit under the pointer and deeper pressed |
-| 1497 | · UX27: nothing on or past an edge |
+| 1219 | · the cards over the map |
+| 1364 | · the console's one button: one height, one radius, one icon size, lit under the pointer and deeper pressed |
+| 1503 | · UX27: nothing on or past an edge |
 
 ## Enum constants
 
@@ -69,10 +69,10 @@
 | 820 | `BottomConsole.NEXT_WIDTH` | `3 * TILE_WIDTH` | The advice's next step (FirstHour.next) is broken into lines this wide under its caption, about three tiles, less where the row's room is short (nextFloor() is the least). |
 | 823 | `BottomConsole.NEXT_LINES` | `4` | The most lines the next step takes under the caption: what the wing holds at 9.5 px (WING_TALL less the caption's line and its gap), so the words stand whole in the console. |
 | 826 | `BottomConsole.NEXT_ARROW` | `"\u00A0›"` | What ends the next step's words, the link's arrow, held to the word before it so a line never begins with it. |
-| 1086 | `BottomConsole.JOINS` | `Set.of("&", "and", "of", "for", "with", "-", "+", "/")` | The words a shortened name does not end on. |
-| 1103 | `BottomConsole.GENERIC` | `Set.of("Centre", "Center", "Station", "Plant", "Service", "Services", "Office...` | The words a building's name can lose and still be read as the same kind: what it is, not what sort of building it is. |
-| 1466 | `BottomConsole.CHOOSE` | `"Panel settings"` | The chooser's words, which its tip and its accessible text say. |
-| 1469 | `BottomConsole.CLOSE` | `"Close panel"` | A card's close, which its tip and its accessible text say. |
+| 1092 | `BottomConsole.JOINS` | `Set.of("&", "and", "of", "for", "with", "-", "+", "/")` | The words a shortened name does not end on. |
+| 1109 | `BottomConsole.GENERIC` | `Set.of("Centre", "Center", "Station", "Plant", "Service", "Services", "Office...` | The words a building's name can lose and still be read as the same kind: what it is, not what sort of building it is. |
+| 1472 | `BottomConsole.CHOOSE` | `"Panel settings"` | The chooser's words, which its tip and its accessible text say. |
+| 1475 | `BottomConsole.CLOSE` | `"Close panel"` | A card's close, which its tip and its accessible text say. |
 
 ## Fields (state)
 
@@ -111,14 +111,14 @@
 | 152 | `private List<BuildingsTemplate> adviceAs` | DrawnEdgeCheck's fixture (UXE1, quickAs()): these kinds as the advice's picks and as REORDER, in place of the city's (null: its own). |
 | 153 | `private List<BuildingsTemplate> lastAs` |  |
 | 155 | `private int shownAdvice, shownLast` | What quick build's wing showed at its last draw: the advice's tiles and REORDER's (quickShown(), for DrawnEdgeCheck). |
-| 1577 | `private double[] baselines` |  |
-| 1606 | `private final Arc track` |  |
+| 1583 | `private double[] baselines` |  |
+| 1612 | `private final Arc track` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 42 | 1573 | **type** `final class BottomConsole` | The map's crowned bottom console (UX14): two independent wings and one fold handle. |
+| 42 | 1579 | **type** `final class BottomConsole` | The map's crowned bottom console (UX14): two independent wings and one fold handle. |
 | 105 | 1 | **type** `enum Look` | A button's look: plain, or the money's filled one that the wing's first door (Borrow) wears. |
 | 113 | 5 | `static String css(String colour, double opacity)` | A colour at an opacity, as CSS reads it. |
 | 157 | 65 | `BottomConsole(UserInterface ui, Frame frame)` |  |
@@ -146,7 +146,7 @@
 | 511 | 21 | `private void awaitCardLayout()` | Repacking can draw twice before layout: old card geometry never supplies the new card's intent. |
 | 534 | 7 | `private void cancelArrival()` | Retire a listener outside the Scene's current walk; stale callbacks are inert immediately. |
 
-### the wings (lines 542-1212)
+### the wings (lines 542-1218)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -183,63 +183,63 @@
 | 947 | 3 | `private VBox group(Node lead, double from, String name, String sub, String tone, List<Node> members)` | A group of tiles under its caption: "ADVICE · Total ≈ $3.4T", the caption from in from the group's start (over its first square's edge, or HEAD_EASE under the left wing's shoulder), and on the right wing the chooser b... |
 | 955 | 24 | `private VBox group(Node lead, double from, String name, String sub, String tone, List<Node> members, double width, FirstHour.Ne...` | ...where a group with no tiles breaks its words at `width` instead, and as a link where it names the city's next step (`step`, or null): hand under the pointer, lit and underlined as a door is, a click doing the step'... |
 | 980 | 9 | `private static Region divider()` |  |
-| 995 | 42 | `private VBox tile(BuildTiles.Tile t, Pick p, Runnable order)` | One pick as a tile (UX7's, at the console's one size): the kind's icon in a square of its colour, the count in the corner - the advice's in the building colour, what is on site in a plain one - and its name, whole on ... |
-| 1039 | 23 | `private VBox moreTile(Runnable go)` | More ›: the same tile, plain, opening Build's Overview in the panel. |
-| 1070 | 14 | `static String twoLines(String name, double room)` | A tile's name on two lines at most, broken between words, measured at the pointer's semibold so it keeps its lines under the pointer. |
-| 1089 | 12 | `private static String[] lines(List<String> words, double room, javafx.scene.text.Font f)` | The words in at most two lines within room, or null when they need more or a word is wider than room. |
-| 1107 | 3 | `static boolean nameWhole(String name, double room)` | Whether twoLines keeps the whole name, or shortens it by whole words: never cut with an ellipsis. |
-| 1112 | 11 | `static void dressTile(VBox tile, StackPane square, Label name)` | A tile's look at rest, under the pointer (ringed, its name lit) and pressed (its tint deeper). |
-| 1124 | 42 | `private HBox figures(boolean left, boolean gauges, double room)` |  |
-| 1168 | 5 | `private static long devicePixels(double width, double scale)` | JavaFX 21 ScaledMath.ceil's numerator, in whole device pixels. |
-| 1178 | 6 | `private double cellWidth(Reading r, boolean rating, boolean gauges)` | A figure cell's snapped minimum before its outer padding: the widest of its caption (9 px semibold), its figure (15 px mono semibold, or the rating's 12 px chip with separately snapped insets) and its note (9.5 px), a... |
-| 1186 | 9 | `private static Label ratingChip(String rating)` | The rating as the strip's chip says it, in its colour. |
-| 1196 | 1 | **type** `record Reading(String label, double raw, String value, String note, double low, double high)` |  |
-| 1199 | 13 | `static Reading reading(Game g, ConsoleFigure key, Debt due)` | Only public model readings: the ratio is Game's getter, with the same annual output as the strip. |
+| 995 | 48 | `private VBox tile(BuildTiles.Tile t, Pick p, Game.BuildRun offer)` | One pick as a tile (UX7's, at the console's one size): the kind's icon in a square of its colour, the count in the corner - the advice's in the building colour, what is on site in a plain one - and its name, whole on ... |
+| 1045 | 23 | `private VBox moreTile(Runnable go)` | More ›: the same tile, plain, opening Build's Overview in the panel. |
+| 1076 | 14 | `static String twoLines(String name, double room)` | A tile's name on two lines at most, broken between words, measured at the pointer's semibold so it keeps its lines under the pointer. |
+| 1095 | 12 | `private static String[] lines(List<String> words, double room, javafx.scene.text.Font f)` | The words in at most two lines within room, or null when they need more or a word is wider than room. |
+| 1113 | 3 | `static boolean nameWhole(String name, double room)` | Whether twoLines keeps the whole name, or shortens it by whole words: never cut with an ellipsis. |
+| 1118 | 11 | `static void dressTile(VBox tile, StackPane square, Label name)` | A tile's look at rest, under the pointer (ringed, its name lit) and pressed (its tint deeper). |
+| 1130 | 42 | `private HBox figures(boolean left, boolean gauges, double room)` |  |
+| 1174 | 5 | `private static long devicePixels(double width, double scale)` | JavaFX 21 ScaledMath.ceil's numerator, in whole device pixels. |
+| 1184 | 6 | `private double cellWidth(Reading r, boolean rating, boolean gauges)` | A figure cell's snapped minimum before its outer padding: the widest of its caption (9 px semibold), its figure (15 px mono semibold, or the rating's 12 px chip with separately snapped insets) and its note (9.5 px), a... |
+| 1192 | 9 | `private static Label ratingChip(String rating)` | The rating as the strip's chip says it, in its colour. |
+| 1202 | 1 | **type** `record Reading(String label, double raw, String value, String note, double low, double high)` |  |
+| 1205 | 13 | `static Reading reading(Game g, ConsoleFigure key, Debt due)` | Only public model readings: the ratio is Game's getter, with the same annual output as the strip. |
 
-### the cards over the map (lines 1213-1357)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1215 | 22 | `private void drawCard()` |  |
-| 1238 | 23 | `private void debt(VBox content)` |  |
-| 1266 | 5 | `private HBox borrowButton(String tip)` | The console's Borrow button, in a wing or on the debt card (the one on show carries the id): the control the tour's debt stop points at (FirstHour.DEBT_CONTROL, TOUR1). |
-| 1273 | 12 | `private static VBox cell(String label, String value, String note, boolean first, Object noteKey)` | One figure of a piece: its caption, the figure and its line, behind a hairline after the first. |
-| 1286 | 21 | `private void settings(VBox content, boolean left)` |  |
-| 1309 | 4 | `boolean trafficOn()` | Whether the map's traffic lens is on (MapLenses). |
-| 1315 | 6 | `void traffic(boolean on)` | The map's traffic lens put on or out: the console's Traffic and None, and Roads' "Traffic on the map"; the page redrawn where it moved, so Roads' switch says so. |
-| 1322 | 35 | `private FlowPane lensButtons(boolean all)` |  |
-
-### the console's one button: one height, one radius, one icon size, lit under the pointer and deeper pressed (lines 1358-1496)
+### the cards over the map (lines 1219-1363)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1361 | 6 | `static Label caption(String text, String tone)` | A caption in the strip's style: small capitals in semibold. |
-| 1372 | 34 | `static HBox button(String svg, String text, String tail, Look look, String tip, Runnable run)` | The console's button (UX27): BUTTON_TALL high and radius 6, its icon BUTTON_ICON and its words 11 px, with an optional quieter tail ("Rollover" + ": like for like ›"). |
-| 1408 | 16 | `static void dressButton(HBox b, Label main, Label tail)` | A button's look at rest, under the pointer and pressed: plain ground lit to the hover's then sunk, or the money's fill lightened then darkened. |
-| 1426 | 20 | `StackPane iconButton(String svg, String tip, Runnable run)` | The same button with its icon alone, square (the wing's chooser, a card's close). |
-| 1448 | 7 | `static void dressIcon(StackPane b, boolean framed)` | An icon button's look: framed (a chooser, a close) or bare until the pointer comes (the folded console's wing icons). |
-| 1457 | 7 | `private StackPane chooser(boolean left)` | The wing's chooser: its figures and which wing it is. |
-| 1472 | 3 | `static Label link(String text, String tip, Runnable run)` | A door in words, the accent's ("debts: 1 ›"), underlined under the pointer. |
-| 1477 | 12 | `static Label link(String text, double size, String tip, Runnable run)` | ...at a size: the advice's next step is a door at the words' own 9.5 px. |
-| 1491 | 5 | `private static HBox choice(String svg, String text, boolean chosen, String tip, Runnable run)` | A choice among several (a wing, a figure): the button, ringed in the accent with a tick while it is the one chosen. |
+| 1221 | 22 | `private void drawCard()` |  |
+| 1244 | 23 | `private void debt(VBox content)` |  |
+| 1272 | 5 | `private HBox borrowButton(String tip)` | The console's Borrow button, in a wing or on the debt card (the one on show carries the id): the control the tour's debt stop points at (FirstHour.DEBT_CONTROL, TOUR1). |
+| 1279 | 12 | `private static VBox cell(String label, String value, String note, boolean first, Object noteKey)` | One figure of a piece: its caption, the figure and its line, behind a hairline after the first. |
+| 1292 | 21 | `private void settings(VBox content, boolean left)` |  |
+| 1315 | 4 | `boolean trafficOn()` | Whether the map's traffic lens is on (MapLenses). |
+| 1321 | 6 | `void traffic(boolean on)` | The map's traffic lens put on or out: the console's Traffic and None, and Roads' "Traffic on the map"; the page redrawn where it moved, so Roads' switch says so. |
+| 1328 | 35 | `private FlowPane lensButtons(boolean all)` |  |
 
-### UX27: nothing on or past an edge (lines 1497-1614)
+### the console's one button: one height, one radius, one icon size, lit under the pointer and deeper pressed (lines 1364-1502)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1507 | 20 | `List<String> pastInset()` | Every word and door on show that stands nearer than PAD to the shell's outline or its foot, or to the open card's edge, each as its words and its box in the scene: empty when the console is clean (Jerus, 2026-12-03: "... |
-| 1529 | 5 | `private static List<Node> marks(Node root)` | The words and doors on show under root, the knob's own glyph aside: what pastInset() holds clear. |
-| 1535 | 10 | `private static void walk(Node n, List<Node> out)` |  |
-| 1546 | 9 | `private boolean clearOfShell(Bounds b, double d)` |  |
-| 1556 | 4 | `private boolean inShell(double x, double y)` |  |
-| 1561 | 4 | `private static boolean within(Node n, Node ancestor)` |  |
-| 1566 | 5 | `private static String described(Node n, Bounds b)` |  |
-| 1576 | 27 | **type** `static final class Lines extends Region` | Lines set on their baselines, each at its own height, the block held to its height (UX27): a figure's caption, figure and note, and a gauge between them. |
-| 1579 | 6 | `void set(double tall, double[] at, List<Node> lines)` _(in BottomConsole.Lines)_ |  |
-| 1586 | 5 | `protected double computePrefWidth(double height)` _(in BottomConsole.Lines)_ |  |
-| 1592 | 1 | `protected double computeMinWidth(double height)` _(in BottomConsole.Lines)_ |  |
-| 1594 | 8 | `protected void layoutChildren()` _(in BottomConsole.Lines)_ |  |
-| 1605 | 9 | **type** `static final class Gauge extends Region` | A semicircle picture: its two arcs are made once, its readings set by the kept draw. |
-| 1607 | 5 | `Gauge()` _(in BottomConsole.Gauge)_ |  |
-| 1612 | 1 | `void set(double raw, double low, double high)` _(in BottomConsole.Gauge)_ |  |
+| 1367 | 6 | `static Label caption(String text, String tone)` | A caption in the strip's style: small capitals in semibold. |
+| 1378 | 34 | `static HBox button(String svg, String text, String tail, Look look, String tip, Runnable run)` | The console's button (UX27): BUTTON_TALL high and radius 6, its icon BUTTON_ICON and its words 11 px, with an optional quieter tail ("Rollover" + ": like for like ›"). |
+| 1414 | 16 | `static void dressButton(HBox b, Label main, Label tail)` | A button's look at rest, under the pointer and pressed: plain ground lit to the hover's then sunk, or the money's fill lightened then darkened. |
+| 1432 | 20 | `StackPane iconButton(String svg, String tip, Runnable run)` | The same button with its icon alone, square (the wing's chooser, a card's close). |
+| 1454 | 7 | `static void dressIcon(StackPane b, boolean framed)` | An icon button's look: framed (a chooser, a close) or bare until the pointer comes (the folded console's wing icons). |
+| 1463 | 7 | `private StackPane chooser(boolean left)` | The wing's chooser: its figures and which wing it is. |
+| 1478 | 3 | `static Label link(String text, String tip, Runnable run)` | A door in words, the accent's ("debts: 1 ›"), underlined under the pointer. |
+| 1483 | 12 | `static Label link(String text, double size, String tip, Runnable run)` | ...at a size: the advice's next step is a door at the words' own 9.5 px. |
+| 1497 | 5 | `private static HBox choice(String svg, String text, boolean chosen, String tip, Runnable run)` | A choice among several (a wing, a figure): the button, ringed in the accent with a tick while it is the one chosen. |
+
+### UX27: nothing on or past an edge (lines 1503-1620)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1513 | 20 | `List<String> pastInset()` | Every word and door on show that stands nearer than PAD to the shell's outline or its foot, or to the open card's edge, each as its words and its box in the scene: empty when the console is clean (Jerus, 2026-12-03: "... |
+| 1535 | 5 | `private static List<Node> marks(Node root)` | The words and doors on show under root, the knob's own glyph aside: what pastInset() holds clear. |
+| 1541 | 10 | `private static void walk(Node n, List<Node> out)` |  |
+| 1552 | 9 | `private boolean clearOfShell(Bounds b, double d)` |  |
+| 1562 | 4 | `private boolean inShell(double x, double y)` |  |
+| 1567 | 4 | `private static boolean within(Node n, Node ancestor)` |  |
+| 1572 | 5 | `private static String described(Node n, Bounds b)` |  |
+| 1582 | 27 | **type** `static final class Lines extends Region` | Lines set on their baselines, each at its own height, the block held to its height (UX27): a figure's caption, figure and note, and a gauge between them. |
+| 1585 | 6 | `void set(double tall, double[] at, List<Node> lines)` _(in BottomConsole.Lines)_ |  |
+| 1592 | 5 | `protected double computePrefWidth(double height)` _(in BottomConsole.Lines)_ |  |
+| 1598 | 1 | `protected double computeMinWidth(double height)` _(in BottomConsole.Lines)_ |  |
+| 1600 | 8 | `protected void layoutChildren()` _(in BottomConsole.Lines)_ |  |
+| 1611 | 9 | **type** `static final class Gauge extends Region` | A semicircle picture: its two arcs are made once, its readings set by the kept draw. |
+| 1613 | 5 | `Gauge()` _(in BottomConsole.Gauge)_ |  |
+| 1618 | 1 | `void set(double raw, double low, double high)` _(in BottomConsole.Gauge)_ |  |
 
