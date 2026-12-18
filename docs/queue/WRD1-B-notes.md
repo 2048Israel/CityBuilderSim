@@ -127,38 +127,35 @@ No new queue rows or decisions waiting on Jerus.
 
 ## What the pictures show
 
-Same city, seed, date, folds and 1280 × 720 window as Step 0. All 43
-pairs are under `target/WRD1-B-pictures`. Compare `before` with `after`,
-`before-wide` with `after-wide` and the two `-extra` folders. The last
-two panel readings come from a fresh panel run, as before. The late
-pictures still use c98b6f1b9's CityRuns and GameVersion in the scratch
-classpath. No picture, probe or test profile ships.
+Same city, seed, date, folds and 1280 × 720 window as Step 0.
+I repeated both sides of all 43 visits on main 072bfafe5 (CUR2).
+Every before count matched Step 0. Under `target/WRD1-B-pictures`,
+compare `rev358-before` with `rev358-after`, the corresponding
+`-wide` folders and the two `-extra` folders for the fresh panel
+readings. No picture, probe or test profile ships.
 
 The ship file has the matching after table. Reading each panel to the
-bottom, the counts across the 43 visits fell from 15,908 to 8,613
-(46%). Wide went from 17,892 to 9,809 (45%). These sums count repeated
+bottom, the counts across the 43 visits fell from 15,908 to 8,573
+(46%). Wide went from 17,892 to 9,654 (46%). These sums count repeated
 rows on each visit. The first Policy hub keeps WRD1-A's 100 visible
-words. Taxes went from 138 to 88, Food from 183 to 77, The position
-from 176 to 99, the portfolio from 227 to 108, Bank from 93 to 68
-and the central bank's dials from 189 to 109. The panel shows more
+words. Taxes went from 138 to 88, Food from 183 to 76, The position
+from 176 to 99, the portfolio from 227 to 108, Bank from 93 to 69
+and the central bank's dials from 189 to 110. The panel shows more
 figures at once where the old prose occupied the first scroll.
 
-★ desk-chat saw the first pairs and the final pages. His last look
-closed the pictures. A programme's outcome stays beside its controls
-in the open list. Removing the second copy at the top of the dock
-keeps “No purchases yet” distinct from a measured 0%. The pension
-amount says Current. EconomyManager.getPensionsPaid uses today's rate
+★ desk-chat saw the first pairs and the pre-review pages. Each
+programme's outcome stays beside its controls in the open list.
+The food card distinguishes “Not measured” from a measured 0%.
+The pension amount says Current. EconomyManager.getPensionsPaid uses today's rate
 and seniors, while the other five amounts in PromisesFlow use last
 month's books. Both panels show the same breakdown for food. People's
 shared basket reading keeps its original words and leading zero.
 
 ★ The position has one strip of four buttons. The 30-year rate stays
 in its own row with all components behind its information button.
-The balance card explains Net and gives the face and market values on
-its information button. The opening alert explains who can lend.
-On the bank's capital overview the bar keeps its marks and the
-information button gives all three thresholds. The complete key
-remains on the detailed gauges.
+The balance card shows carrying, market and face values and explains
+Net on its information button. The opening alert explains who can lend.
+Both the overview and detailed gauges show all three capital thresholds.
 
 ## Checks and mends
 
@@ -217,7 +214,7 @@ whose name ends in Dials. MoneyWordsCheck is its only caller. The
 gate therefore runs the whole suite despite the narrower pick. The
 picker and gate are unchanged.
 
-## Final checks on 0bbeb54d5
+## First review candidate on 0bbeb54d5
 
 - After the railway merge I regenerated the maps for both changes.
   The generation date follows the gate box's UTC date. No manual
@@ -248,6 +245,169 @@ picker and gate are unchanged.
 - The final LongPlaytest log matches the same trace and checksum
   above. The pick is 64 of 327. No dry run or kept dry-run directory.
 
+## First review on 7945e8634
+
+The reviewer sent fifteen findings. I checked the model paths before
+changing the words. The three page checks exercise the figures and
+warnings. For wording without a reachable state in the quick start,
+`target/r1proof.py` checks the two revisions directly. Its nine checks
+for 6, 7, 10b, 11, 12 and the four groups in 13 all fail on 7945e8634
+and pass on 55d3722a4. These are source comparisons, not playtests.
+
+1. FinancesPanelCheck at month 99 showed $3.0M and $12.2M as issued
+   debt without distinguishing the bases. It now reads the carrying
+   total, face and market values on both widths and both breakdowns.
+   MoneyPagesCheck at month 51 missed the 8.0%, 10.5% and 13.0% key.
+   The overview prints minimum, target and upper threshold together.
+2. ★ A bond order projected $32.1M face for $24.6M and negative $12.3M
+   cash with only $12.3M free. Both amount and quantity failed at entry
+   and review. Game.fundBuyShares and fundBuyBond reserve the smaller
+   of the order and free cash immediately. The ticket now quotes the
+   funded fill, position, cash and cost, and shows the limit and top-up.
+   It keeps the original draft for editing and the same posting path.
+3. Twelve checks missed the exception. The manual ticket explicitly
+   permits crossing the 10% loan limit, reserves cash now for next
+   month and warns that automatic purchases stop at the limit.
+4. Both Income tiles said 0.25% monthly with $127k due. The current
+   rule is separate from last month's transfer. Income pays dividends,
+   coupons and net loan interest, excluding lending fees. No excess
+   cash is due under Income or at zero. For a positive rate it pays
+   the higher of 1/24 and that rate. The check uses TreasuryFund.dueOn
+   on 1,200 idle at zero, default and maximum, also under Income.
+5. The played towns at months 47 and 48 had readings. An unplayed
+   scratch founding reproduced “No purchases yet” and two “none” rows.
+   HouseholdBalance counts residents measured. That can be zero even
+   after earlier sales. Both views now distinguish missing data from
+   a measured zero. The new fixture checks the list and dock.
+6. BusinessInvestment.planBank proposes a branch. Game.consider can
+   still refuse financing or construction. Both doors show a proposal,
+   the cost and fee case and pending funding and construction.
+7. Game.preferredOfferWarrantValue caps coverage at the room in shares
+   times the strike. The offer names total strike price and strike per
+   share. Neither amount is the value of the warrants.
+8. The ownership row now says that listed rescue shares allow manual
+   sales only. The statement check missed that restriction before.
+9. In a first loss of $12.0k the old page called the closing $12.0k a
+   prior loss. CentralBank.closeMonth adds it to the closing balance.
+   The new check reads new loss and loss carried forward. At $153k of
+   purchases with $105k paid at rollover the old page labelled $100k
+   face as all purchases. The test also gives the prior month $40k
+   face to distinguish $100k this month from $140k lifetime.
+10. Both peg and gold incorrectly said Taylor plus 0.25 points per
+    1% gap. The Mix option and explanation use the peg anchor or
+    the US rate under gold, following DebtManager.tiedRate and goldRate.
+    The band retains mixRate's inflation base. The yields explanation
+    refers to the peg's anchor.
+11. The domestic holder key includes businesses, households and foreign
+    investors. The tooltip no longer assigns the balance to the bank.
+12. Both buyback forms give the price per 100 of face value, the 98.5
+    example and the no-limit warning. No dollar assumption.
+13. ★ Removed historical examples. Current card minimums, stress floor
+    and insurance costs remain. The Retail tax estimate and empty bond
+    market use information buttons. Bank pricing and payouts and fund
+    investment rules have labelled figures. The old wide bank details
+    lacked separate rows for the 36 months, loss and return assumptions,
+    12 months, 45% and 1/12. MoneyPagesCheck now finds those rows.
+14. Both bank statements use Household loans and Less loan loss
+    allowance. The old wide drill-down missed the household caption.
+    At 4.00% the US link lacked “rate”. Both widths joined Treasury
+    advances to $90.4k. The check reads the complete rate and amount.
+15. ★ MoneyPagesCheck now pins statement captions by row ID independently
+    of BankLabels. Swapping Business loans and Household loans only in
+    BankLabels made six assertions fail at months 47 and 52. The row
+    with 85.4 now, 38.2 prior and 47.2 change read Business loans.
+    The mutation was reverted. The original figures are still checked.
+
+The month 13 probe used a scratch krona city and the same model on
+both sides of the review. With 56,000 customers and the fee and staffing
+tests met, the old Funding verdict promised an opening that month.
+The corrected proposal kept the monthly 500k kr fees and 6,165.57 kr
+cost. At 95% of minimum equity the 6.04 kr preferred offer showed
+0.905 kr total strike at 2.61 kr per share. Both buyback forms rejected
+“x” with a dollar prompt before and a price per 100 after. Checks 6,
+7, 10b, 11, 12a and 12b were red then green. See
+`target/probe-{before,after}.log` and the `round-before` and
+`round-after` pictures. The probe changes bank cash to elicit the
+offer, so its equity mismatch warning is expected.
+
+The red runs are in `target/revred.txt`, `target/redfood2.txt` and
+`target/revredmore.txt`. FinancesPanelCheck, PolicyPagesCheck and
+MoneyPagesCheck passed after the changes. FinancesPanelCheck also
+passed with the final current-rule labels and idle-cash tests.
+
+## GLB1-B merge and second review candidate
+
+★ Merged main 1c0ecd9af at the orchestrator's request before round two.
+GLB1-B owns founding, its five Fine-tune dials and their drag and release
+behaviour. Ladder keeps GLB1-B's endsLine(false) independent of compact().
+Only the latter adds the in-game range and step tooltip. Policy keeps
+GLB1-B's removal of the founding override for Apply. The obsolete
+sentences for the former opening screen had no readers and were removed.
+
+OpeningPoliciesCheck reached Start, then failed on the old Policy title
+WHAT WORKERS PAY IN. It now locates each in-game card separately, checks
+the tooltip against the same five founding slider ranges and steps and
+checks the payroll, pension, EI ceiling and claimant labels in the new
+city and after play. The founding checks, pension bars and amounts
+stand. OpeningPoliciesCheck passed. No changes to the founding screens.
+
+`./batch-check.sh --fast` passed on the merged code. Stale found zero
+firm findings and 266 soft. LongPlaytest's default trace remains
+byte-identical against the same machine's main. On the laptop the
+run ended with 4,992,216 people at month 2,405. The 155,236 LF bytes
+match all three laptop reference logs under `%TEMP%/cbs-RLY1/runs`,
+SHA-256 `f04365f86878ec92c7987aace7b451729f5862be0116ec6883ff3ef8c50a9d53`.
+The box and laptop cities already differ at the diesel station at
+months 1,541 and 1,542. Compare each with its own baseline.
+
+## Further merges and final verification
+
+- LND1-B (8ff394ae7) merged without a source conflict. The land
+  navigation and its tests stand. Stale found that LandQuickPicks
+  and BankLabels together made 135 UI files. I corrected the count.
+  The laptop pick after this merge passed PolicyPagesCheck (1,543).
+  The box released the check for a dry run. KeptCheck on Windows
+  reported the registered UIW1 pixel differences in Household money
+  and Sectors' chain picture. SankeyCheck also missed exact pixel
+  equality on its refund pictogram. The node identities, four
+  graphics and signatures passed. KAN1 and TXS2 reproduced that
+  Windows-only result on main. The strict comparison stands and
+  passed on the final box pick.
+- Through 072bfafe5 I kept SCH1's distinction between earlier and
+  later discoveries in older cities. The warning on idle grant costs
+  and both no-field assertions remain. CUR2's reform card distinguishes
+  the maximum unit, a smaller unit with no room for any factor, and
+  a price level below the unlock threshold. Both limit messages stay
+  visible and checked. The source now counts 136 UI files.
+- The first merged pick caught a Monocle buffer overflow and a
+  retained last Policy window. The new food fixture had used default
+  fullscreen preferences. It now uses the same windowed preferences
+  as the played town, with newGame on scratch before any retail sale.
+  The release assertion and all food checks stand. The named rerun of
+  PolicyPagesCheck, MoneyWordsCheck and CurrencyCheck passed.
+- Final source 5970daada passed `./batch-check.sh --fast`. Stale found
+  zero firm and 295 soft findings. On the box `./batch-check.sh --pick`
+  exited 3 in 1,269 seconds of suite time. All 65 picks plus six
+  substring matches ran, 70 passed, and all 28 display harnesses
+  started. PolicyPagesCheck passed 1,544 assertions, MoneyWordsCheck
+  407, CurrencyCheck 294 and SankeyCheck 162. MapCheck's soft timing
+  was 22.7 ms against 19 ms. The sole known red was KeptCheck on
+  Services › Health › General care, 25 of 26 nodes retained. CKP1
+  already records that row in docs/notes/known-reds.txt. Outbreak
+  news and running scopes share the benchmark's Row-after-top key.
+  No new waiver. Logs are in `target/checks` and
+  `target/reviewpickfinal.txt`.
+- The final box LongPlaytest trace is byte-identical to the verified
+  kept CUR2, LST1 and SCH1 gate traces. At month 2,405 there were
+  3,849,646 people, 25 sectors and 449 home-market rows. Excluding
+  the JVM header, clock stamps and timings, the 753 LF lines hash
+  to `611cf5b6d70830d4e258bb4eca709c332be56d9749bbf1c26655789f3e4e7a08`.
+  No 80 or ensemble. The picker still calls for the whole suite at
+  the gate because of ReformDials. The pick itself is 65 of 330,
+  so there is no dry run or kept dry-run directory. The final merge
+  of c0f7cd42b brought only the GDV1 queue documents. Source, tests,
+  tools and picked names are unchanged.
+
 ## For the manual
 
 On money pages, hover over a slider's number for the range and step.
@@ -256,3 +416,7 @@ In Policy › Transfers the programme details open next to the list.
 In Bank › The central bank › The dials, currency reform shows the
 threshold and a preview before issue. In the fund, use Find a holding
 to filter the portfolio and the company search to find a security.
+Buy orders reserve at most free cash. A manual insured loan order can
+cross the fund's limit. Automatic orders stop at the limit. The Income
+rule sends dividends, coupons and net loan interest the following month.
+The fund can sell listed rescue shares manually.
