@@ -1,4 +1,4 @@
-# FinancesPanelCheck.java - 1,740 lines · 68 methods · 16 constants · harnesses
+# FinancesPanelCheck.java - 1,744 lines · 68 methods · 16 constants · harnesses
 
 `ham/citybuildersim/FinancesPanelCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -64,222 +64,222 @@
 >      stands in the page's own column.
 > ... (15 more lines in the source)
 
-**Uses:** [FinancesBench](FinancesBench.md) (96), [Money](Money.md) (80), [FundView](FundView.md) (48), [LoanPackage](LoanPackage.md) (39), [FollowBench](FollowBench.md) (19), [TreasuryFund](TreasuryFund.md) (18), [BookDesk](BookDesk.md) (13), [Debt](Debt.md) (10), [LongTermBond](LongTermBond.md) (9), [CityCalendar](CityCalendar.md) (8), [BondMarket](BondMarket.md) (5), [Rollover](Rollover.md) (5), [FrameBench](FrameBench.md) (4), [Game](Game.md) (4), [GameFiles](GameFiles.md) (4), [GamePrefs](GamePrefs.md) (4), [LongPlaytest](LongPlaytest.md) (4), [Sectors](Sectors.md) (4), [CorporateBond](CorporateBond.md) (3), [DebtManager](DebtManager.md) (3), [CityBalance](CityBalance.md) (3), [Buyback](Buyback.md) (3), [FundLedger](FundLedger.md) (3), [OrderBook](OrderBook.md) (2), [NationalAccounts](NationalAccounts.md) (2), [InflationLinkedBond](InflationLinkedBond.md) (2), [CityNeeds](CityNeeds.md) (2), [Exchange](Exchange.md) (1), [HistorySave](HistorySave.md) (1), [Ladder](Ladder.md) (1)... and 1 more
+**Uses:** [FinancesBench](FinancesBench.md) (96), [Money](Money.md) (80), [FundView](FundView.md) (48), [LoanPackage](LoanPackage.md) (39), [FollowBench](FollowBench.md) (19), [TreasuryFund](TreasuryFund.md) (18), [BookDesk](BookDesk.md) (13), [Debt](Debt.md) (10), [LongTermBond](LongTermBond.md) (9), [CityCalendar](CityCalendar.md) (8), [BondMarket](BondMarket.md) (5), [Rollover](Rollover.md) (5), [FrameBench](FrameBench.md) (4), [Game](Game.md) (4), [GameFiles](GameFiles.md) (4), [GamePrefs](GamePrefs.md) (4), [LongPlaytest](LongPlaytest.md) (4), [Sectors](Sectors.md) (4), [CorporateBond](CorporateBond.md) (3), [DebtManager](DebtManager.md) (3), [CityBalance](CityBalance.md) (3), [Buyback](Buyback.md) (3), [FundLedger](FundLedger.md) (3), [OrderBook](OrderBook.md) (2), [NationalAccounts](NationalAccounts.md) (2), [InflationLinkedBond](InflationLinkedBond.md) (2), [CityNeeds](CityNeeds.md) (2), [LeastWindow](LeastWindow.md) (2), [Exchange](Exchange.md) (1), [HistorySave](HistorySave.md) (1)... and 2 more
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 164 | THE CITY |
-| 256 | 1: EVERY PAGE, IN BOTH FORMS |
-| 306 | 2: EACH HEADLINE IS ITS GETTER |
-| 402 | 3: EACH TABLE ADDS UP |
-| 460 | 4: A HEADLINE EQUALS ITS ROW |
-| 504 | 5: WHAT THE FUND MADE IS WHAT ITS CHART SHOWS |
-| 540 | 6: DEBT SERVICE, ONE MEASURE |
-| 595 | 7: TWO RATES, TWO NAMES |
-| 661 | 8: SETTINGS AND DOORS |
-| 694 | 9: FOUND |
-| 709 | 10: A LINE AND A COLUMN NOT WRITTEN FOR |
-| 723 | 11: A DOOR'S PAGE HAS WHAT THE DOOR NAMED |
-| 826 | 12: BY THE KEYBOARD |
-| 863 | 13: THE HUB IS THE CITY'S BALANCE SHEET (UX22) |
-| 1039 | 14: THE POSITION IS ONE PAGE (UX22) |
-| 1107 | 15: THE BOOK IS ONE PAGE, AND A LINE'S TICKET IS DOCKED (UX22) |
-| 1250 | 16: THE CITY'S FUND IS ONE PAGE, ITS RULES DOCKED (UX22) |
-| 1446 | 17: THE BANK'S LOANS, A CARD OF THE FUND'S PAGE (LP4) |
+| 165 | THE CITY |
+| 257 | 1: EVERY PAGE, IN BOTH FORMS |
+| 307 | 2: EACH HEADLINE IS ITS GETTER |
+| 403 | 3: EACH TABLE ADDS UP |
+| 461 | 4: A HEADLINE EQUALS ITS ROW |
+| 505 | 5: WHAT THE FUND MADE IS WHAT ITS CHART SHOWS |
+| 541 | 6: DEBT SERVICE, ONE MEASURE |
+| 596 | 7: TWO RATES, TWO NAMES |
+| 662 | 8: SETTINGS AND DOORS |
+| 695 | 9: FOUND |
+| 710 | 10: A LINE AND A COLUMN NOT WRITTEN FOR |
+| 724 | 11: A DOOR'S PAGE HAS WHAT THE DOOR NAMED |
+| 827 | 12: BY THE KEYBOARD |
+| 864 | 13: THE HUB IS THE CITY'S BALANCE SHEET (UX22) |
+| 1040 | 14: THE POSITION IS ONE PAGE (UX22) |
+| 1111 | 15: THE BOOK IS ONE PAGE, AND A LINE'S TICKET IS DOCKED (UX22) |
+| 1254 | 16: THE CITY'S FUND IS ONE PAGE, ITS RULES DOCKED (UX22) |
+| 1450 | 17: THE BANK'S LOANS, A CARD OF THE FUND'S PAGE (LP4) |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 106 | `FinancesPanelCheck.SAME` | `1e-9` | Two sums of money are the same to this share of the larger: the sums' own rounding. |
-| 113 | `FinancesPanelCheck.WINDOWS` | `{ { 1920, 1080 }, { 1536, 864 } }` | The study's window and the laptop's (1920 x 1080 at Windows' 125%), in the toolkit's pixels. |
-| 116 | `FinancesPanelCheck.PLAYED` | `72` | The month the town is played to before its fixtures. |
-| 119 | `FinancesPanelCheck.AFTER` | `15` | How many months it plays with them, so the fund has months of its own. |
-| 600 | `FinancesPanelCheck.AFTER_EMPTIED` | `14, SHOWN = 12` | How long after the fund is emptied its chart is read, and over how many months: the window starts after the emptying. |
-| 666 | `FinancesPanelCheck.FIRST` | `900` | How far down a 1080 window the first screenful of a page runs (px from the sheet's top). |
-| 728 | `FinancesPanelCheck.YEARLY` | `{ 42, 54, 66, 78, 90, 102, 114 }` | The terms in months of the lines section 11 adds, a year apart: more than the six nearest, inside the ladder's twelve years. |
-| 824 | `FinancesPanelCheck.AROUND` | `30` | The lines section 11 puts before the year it has the wide table scroll to, and after it: each more than the window holds. |
-| 1044 | `FinancesPanelCheck.ON_POSITION` | `FinancesBench.POSITION + " › " + FinancesBench.POSITION_PAGE` | Where the bench says the position's one page is, and the key of its first card, the debt service. |
-| 1045 | `FinancesPanelCheck.DEBT_SERVICE_CARD` | `FinancesBench.POSITION_CARDS.get(0)` |  |
-| 1048 | `FinancesPanelCheck.MARKET_PATH` | `"EXPECTED POLICY RATE"` | The title the page used to say on its Your rate tab for the market's path: it is the central bank's page now. |
-| 1255 | `FinancesPanelCheck.ONE_FUND` | `"finances-the-city-s-fund-portfolio"` | The fund's one page, as the walk names it. |
-| 1258 | `FinancesPanelCheck.TILE_PX` | `1.0` | How far a block's area may stand from its worth's share of the pane (px along its two sides: a pixel each way). |
-| 1451 | `FinancesPanelCheck.LOANS_TITLE` | `"THE BANK'S LOANS", MONTH_TITLE = "CASH FLOW LAST MONTH", HOLDS_TITLE = "ASSE...` | The card's title, and the titles of the cards it stands after: the month's in the panel, what the fund holds laid wide. |
-| 1454 | `FinancesPanelCheck.OFFERED_INSURED` | `800, FUND_INSURED = 300, ABROAD_INSURED = 500, PRICE_INSURED = 102.32, OFFERE...` | The month's sale the fixture gives the bank's book, in thousands: insured offered 800, of which the fund bought 300 at 102.32 and investors abroad 500; uninsured offered 400, all of it abroad; cards none. |
-| 1457 | `FinancesPanelCheck.HELD_SHARES` | `{.010,.005,.002 }` | What the fixture's fund holds of each kind (insured, uninsured, cards), a share of its worth. |
+| 107 | `FinancesPanelCheck.SAME` | `1e-9` | Two sums of money are the same to this share of the larger: the sums' own rounding. |
+| 114 | `FinancesPanelCheck.WINDOWS` | `{ { 1920, 1080 }, { 1536, 864 } }` | The study's window and the laptop's (1920 x 1080 at Windows' 125%), in the toolkit's pixels. |
+| 117 | `FinancesPanelCheck.PLAYED` | `72` | The month the town is played to before its fixtures. |
+| 120 | `FinancesPanelCheck.AFTER` | `15` | How many months it plays with them, so the fund has months of its own. |
+| 601 | `FinancesPanelCheck.AFTER_EMPTIED` | `14, SHOWN = 12` | How long after the fund is emptied its chart is read, and over how many months: the window starts after the emptying. |
+| 667 | `FinancesPanelCheck.FIRST` | `900` | How far down a 1080 window the first screenful of a page runs (px from the sheet's top). |
+| 729 | `FinancesPanelCheck.YEARLY` | `{ 42, 54, 66, 78, 90, 102, 114 }` | The terms in months of the lines section 11 adds, a year apart: more than the six nearest, inside the ladder's twelve years. |
+| 825 | `FinancesPanelCheck.AROUND` | `30` | The lines section 11 puts before the year it has the wide table scroll to, and after it: each more than the window holds. |
+| 1045 | `FinancesPanelCheck.ON_POSITION` | `FinancesBench.POSITION + " › " + FinancesBench.POSITION_PAGE` | Where the bench says the position's one page is, and the key of its first card, the debt service. |
+| 1046 | `FinancesPanelCheck.DEBT_SERVICE_CARD` | `FinancesBench.POSITION_CARDS.get(0)` |  |
+| 1049 | `FinancesPanelCheck.MARKET_PATH` | `"EXPECTED POLICY RATE"` | The title the page used to say on its Your rate tab for the market's path: it is the central bank's page now. |
+| 1259 | `FinancesPanelCheck.ONE_FUND` | `"finances-the-city-s-fund-portfolio"` | The fund's one page, as the walk names it. |
+| 1262 | `FinancesPanelCheck.TILE_PX` | `1.0` | How far a block's area may stand from its worth's share of the pane (px along its two sides: a pixel each way). |
+| 1455 | `FinancesPanelCheck.LOANS_TITLE` | `"THE BANK'S LOANS", MONTH_TITLE = "CASH FLOW LAST MONTH", HOLDS_TITLE = "ASSE...` | The card's title, and the titles of the cards it stands after: the month's in the panel, what the fund holds laid wide. |
+| 1458 | `FinancesPanelCheck.OFFERED_INSURED` | `800, FUND_INSURED = 300, ABROAD_INSURED = 500, PRICE_INSURED = 102.32, OFFERE...` | The month's sale the fixture gives the bank's book, in thousands: insured offered 800, of which the fund bought 300 at 102.32 and investors abroad 500; uninsured offered 400, all of it abroad; cards none. |
+| 1461 | `FinancesPanelCheck.HELD_SHARES` | `{.010,.005,.002 }` | What the fixture's fund holds of each kind (insured, uninsured, cards), a share of its worth. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 95 | `static int fails` |  |
-| 96 | `static PrintStream out` |  |
-| 137 | `static Game g` |  |
-| 138 | `static FinancesBench b` |  |
+| 96 | `static int fails` |  |
+| 97 | `static PrintStream out` |  |
+| 138 | `static Game g` |  |
+| 139 | `static FinancesBench b` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 93 | 1648 | **type** `public class FinancesPanelCheck` | Finances holds in the panel and on the wide sheet: every page opens in both and fits, every figure at a page's head is the model's and the row's it stands over, every table adds up to its totals row, and what the fund... |
-| 98 | 1 | `static void check(String label, boolean ok)` |  |
-| 100 | 4 | `static void check(String label, boolean ok, String detail)` |  |
-| 108 | 1 | `static boolean same(double a, double b)` |  |
-| 110 | 1 | `static void close(String label, double a, double b)` |  |
-| 121 | 15 | `public static void main(String[] args) throws Exception` |  |
-| 140 | 23 | `static void run() throws Exception` |  |
+| 94 | 1651 | **type** `public class FinancesPanelCheck` | Finances holds in the panel and on the wide sheet: every page opens in both and fits, every figure at a page's head is the model's and the row's it stands over, every table adds up to its totals row, and what the fund... |
+| 99 | 1 | `static void check(String label, boolean ok)` |  |
+| 101 | 4 | `static void check(String label, boolean ok, String detail)` |  |
+| 109 | 1 | `static boolean same(double a, double b)` |  |
+| 111 | 1 | `static void close(String label, double a, double b)` |  |
+| 122 | 15 | `public static void main(String[] args) throws Exception` |  |
+| 141 | 23 | `static void run() throws Exception` |  |
 
-### THE CITY (lines 164-255)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 169 | 20 | `static void fresh() throws Exception` | A town of today played PLAYED months, its paper, its businesses' bonds and its fund put there, and AFTER months played with them. |
-| 190 | 9 | `static void quietly(java.util.concurrent.Callable<Void> what) throws Exception` |  |
-| 201 | 11 | `static void paper()` | The city's paper: a line falling due inside the year, two far off, and one owed abroad. |
-| 214 | 16 | `static void bonds()` | Two businesses' bonds: one with one, one with three, held by the world. |
-| 232 | 12 | `static void fund()` | The fund: money in, a part of two bonds bought by hand off the world, shares asked for at the market. |
-| 245 | 10 | `static void fixture()` |  |
-
-### 1: EVERY PAGE, IN BOTH FORMS (lines 256-305)
+### THE CITY (lines 165-256)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 260 | 33 | `static void walk() throws Exception` |  |
-| 294 | 4 | `static void told(String what) throws Exception` |  |
-| 299 | 6 | `static void fits(String what) throws Exception` |  |
+| 170 | 20 | `static void fresh() throws Exception` | A town of today played PLAYED months, its paper, its businesses' bonds and its fund put there, and AFTER months played with them. |
+| 191 | 9 | `static void quietly(java.util.concurrent.Callable<Void> what) throws Exception` |  |
+| 202 | 11 | `static void paper()` | The city's paper: a line falling due inside the year, two far off, and one owed abroad. |
+| 215 | 16 | `static void bonds()` | Two businesses' bonds: one with one, one with three, held by the world. |
+| 233 | 12 | `static void fund()` | The fund: money in, a part of two bonds bought by hand off the world, shares asked for at the market. |
+| 246 | 10 | `static void fixture()` |  |
 
-### 2: EACH HEADLINE IS ITS GETTER (lines 306-401)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 311 | 5 | `static void is(String page, String id, double model, String words) throws Exception` | A headline is its getter's figure, and the words it is drawn in are that figure's. |
-| 317 | 1 | `static void money(String page, String id, double model) throws Exception` |  |
-| 320 | 1 | `static void card(String card, String what, boolean said)` | A figure of a card of the position's one page (UX22) is written as the model's: the page says it. |
-| 323 | 4 | `static void row(String card, String label, String model) throws Exception` | ...a figure on a row of a card: the row's own words, and the figure at its right. |
-| 329 | 4 | `static void under(String card, String name, String model) throws Exception` | ...a figure under its name on a card. |
-| 334 | 1 | `static void rate(String page, String id, double model) throws Exception` |  |
-| 336 | 49 | `static void getters() throws Exception` |  |
-| 387 | 8 | `static void on(String start, boolean wide) throws Exception` | A page of the walk by the start of its name, opened in the form asked. |
-| 396 | 5 | `static List<String> fundPages()` |  |
-
-### 3: EACH TABLE ADDS UP (lines 402-459)
+### 1: EVERY PAGE, IN BOTH FORMS (lines 257-306)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 407 | 5 | `static Table table() throws Exception` | The widest table on the page on show. |
-| 414 | 4 | `static Table tableWith(String column) throws Exception` | The table on show that has this column: the fund's one page has the holdings' and the record's, and the widest is neither's alone. |
-| 419 | 4 | `static Line row(Table t, String id)` |  |
-| 425 | 6 | `static void adds(String what, Table t, String column, double model)` | A column's rows sum to its totals row, and the totals row is the model's. |
-| 432 | 27 | `static void tables() throws Exception` |  |
+| 261 | 33 | `static void walk() throws Exception` |  |
+| 295 | 4 | `static void told(String what) throws Exception` |  |
+| 300 | 6 | `static void fits(String what) throws Exception` |  |
 
-### 4: A HEADLINE EQUALS ITS ROW (lines 460-503)
+### 2: EACH HEADLINE IS ITS GETTER (lines 307-402)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 464 | 39 | `static void rows() throws Exception` |  |
+| 312 | 5 | `static void is(String page, String id, double model, String words) throws Exception` | A headline is its getter's figure, and the words it is drawn in are that figure's. |
+| 318 | 1 | `static void money(String page, String id, double model) throws Exception` |  |
+| 321 | 1 | `static void card(String card, String what, boolean said)` | A figure of a card of the position's one page (UX22) is written as the model's: the page says it. |
+| 324 | 4 | `static void row(String card, String label, String model) throws Exception` | ...a figure on a row of a card: the row's own words, and the figure at its right. |
+| 330 | 4 | `static void under(String card, String name, String model) throws Exception` | ...a figure under its name on a card. |
+| 335 | 1 | `static void rate(String page, String id, double model) throws Exception` |  |
+| 337 | 49 | `static void getters() throws Exception` |  |
+| 388 | 8 | `static void on(String start, boolean wide) throws Exception` | A page of the walk by the start of its name, opened in the form asked. |
+| 397 | 5 | `static List<String> fundPages()` |  |
 
-### 5: WHAT THE FUND MADE IS WHAT ITS CHART SHOWS (lines 504-539)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 508 | 31 | `static void made() throws Exception` |  |
-
-### 6: DEBT SERVICE, ONE MEASURE (lines 540-594)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 544 | 50 | `static void service() throws Exception` |  |
-
-### 7: TWO RATES, TWO NAMES (lines 595-660)
+### 3: EACH TABLE ADDS UP (lines 403-460)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 603 | 35 | `static void emptied() throws Exception` | Section 5's last part, on the town of section 6 that never had a fund: one put in and taken out again, before the chart's window. |
-| 639 | 21 | `static void rates() throws Exception` |  |
+| 408 | 5 | `static Table table() throws Exception` | The widest table on the page on show. |
+| 415 | 4 | `static Table tableWith(String column) throws Exception` | The table on show that has this column: the fund's one page has the holdings' and the record's, and the widest is neither's alone. |
+| 420 | 4 | `static Line row(Table t, String id)` |  |
+| 426 | 6 | `static void adds(String what, Table t, String column, double model)` | A column's rows sum to its totals row, and the totals row is the model's. |
+| 433 | 27 | `static void tables() throws Exception` |  |
 
-### 8: SETTINGS AND DOORS (lines 661-693)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 668 | 25 | `static void settings() throws Exception` |  |
-
-### 9: FOUND (lines 694-708)
+### 4: A HEADLINE EQUALS ITS ROW (lines 461-504)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 698 | 10 | `static void found() throws Exception` |  |
+| 465 | 39 | `static void rows() throws Exception` |  |
 
-### 10: A LINE AND A COLUMN NOT WRITTEN FOR (lines 709-722)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 713 | 9 | `static void strange() throws Exception` |  |
-
-### 11: A DOOR'S PAGE HAS WHAT THE DOOR NAMED (lines 723-825)
+### 5: WHAT THE FUND MADE IS WHAT ITS CHART SHOWS (lines 505-540)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 730 | 92 | `static void doors() throws Exception` |  |
+| 509 | 31 | `static void made() throws Exception` |  |
 
-### 12: BY THE KEYBOARD (lines 826-862)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 830 | 32 | `static void keyboard() throws Exception` |  |
-
-### 13: THE HUB IS THE CITY'S BALANCE SHEET (UX22) (lines 863-1038)
+### 6: DEBT SERVICE, ONE MEASURE (lines 541-595)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 867 | 4 | `static FinancesBench.Block block(List<FinancesBench.Block> blocks, String key)` |  |
-| 873 | 4 | `static void says(String form, List<FinancesBench.Block> blocks, String key, String figure)` | A block of the window says this figure, written as the screen writes it. |
-| 878 | 20 | `static void sheet() throws Exception` |  |
-| 900 | 74 | `static void balance(String state) throws Exception` | Every block of the balance sheet, the band and what each opens, for the city as it stands, in the panel and laid wide. |
-| 976 | 62 | `static void doorsAndOrders() throws Exception` | The four doors open the pages they name; each standing order's chip opens its card beside the panel, or under the chips laid wide, and closes it. |
+| 545 | 50 | `static void service() throws Exception` |  |
 
-### 14: THE POSITION IS ONE PAGE (UX22) (lines 1039-1106)
+### 7: TWO RATES, TWO NAMES (lines 596-661)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1051 | 4 | `static boolean inView(String card) throws Exception` | Whether a card's top stands in the page's own window: under its top and over its foot. |
-| 1056 | 50 | `static void onePage() throws Exception` |  |
+| 604 | 35 | `static void emptied() throws Exception` | Section 5's last part, on the town of section 6 that never had a fund: one put in and taken out again, before the chart's window. |
+| 640 | 21 | `static void rates() throws Exception` |  |
 
-### 15: THE BOOK IS ONE PAGE, AND A LINE'S TICKET IS DOCKED (UX22) (lines 1107-1249)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1112 | 12 | `static Debt takable()` | The line the auction takes the most of, which the ticket's figures and its action are tried on: null when no line has anything on offer. |
-| 1125 | 1 | `static void cash(double amount) throws Exception` |  |
-| 1127 | 122 | `static void book() throws Exception` |  |
-
-### 16: THE CITY'S FUND IS ONE PAGE, ITS RULES DOCKED (UX22) (lines 1250-1445)
+### 8: SETTINGS AND DOORS (lines 662-694)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1260 | 1 | `static TreasuryFund.WithdrawalRule rule() throws Exception` |  |
-| 1262 | 1 | `static void setRule(TreasuryFund.WithdrawalRule rule) throws Exception` |  |
-| 1264 | 181 | `static void oneFund() throws Exception` |  |
+| 669 | 25 | `static void settings() throws Exception` |  |
 
-### 17: THE BANK'S LOANS, A CARD OF THE FUND'S PAGE (LP4) (lines 1446-1740)
+### 9: FOUND (lines 695-709)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1460 | 8 | `static String wordOf(String method, Object...args) throws Exception` | One of FundScreen's own word methods, read through reflection (the class is the window's package's): the words the card writes for these figures. |
-| 1470 | 5 | `static List<String> loansCard() throws Exception` | The words of the loans' card on show, from its title to the page's foot; none while it is not drawn. |
-| 1477 | 12 | `static List<String> loansRow(List<String> card, LoanPackage.Kind kind) throws Exception` | One kind's row of the card: from its name to the next kind's, the order of any kind or the ticket's first option. |
-| 1491 | 4 | `static String loansFigure(List<String> card)` | The ticket's figure: the word after the switch's last option. |
-| 1497 | 1 | `static boolean ordered(List<String> row)` | Whether a row says an order of its kind waits. |
-| 1500 | 5 | `static double orders(TreasuryFund fund)` | What the fund has ordered of loans, of any kind and of each. |
-| 1506 | 4 | `static void walkNodes(javafx.scene.Node n, java.util.function.Consumer<javafx.scene.Node> each)` |  |
-| 1511 | 4 | `static boolean visible(javafx.scene.Node n)` |  |
-| 1517 | 26 | `static boolean pressLoans(String words, boolean starts) throws Exception` | A label of the loans' card pressed as a click presses it, the first whose words are these (or start so); false while none is drawn. |
-| 1545 | 5 | `static void loansCash(double step) throws Exception` | The fund's free cash made at least six of the ticket's steps, from the treasury. |
-| 1552 | 10 | `static void sale(LoanPackage.Book book)` | The bank's book with its month's sale as the fixture says it (OFFERED_INSURED...): a state the loans' card has to say, whatever the city's bank sold. |
-| 1564 | 8 | `static void held(LoanPackage.Book book, LoanPackage.Kind kind, double balance)` | A package of a kind the fund holds, at this balance. |
-| 1574 | 38 | `static void loansSaid(String state, String form) throws Exception` | The card on show says the desk's figures: the rule's room, a row a kind with its holding, its sale and its order, the order of any kind, and the free cash. |
-| 1613 | 66 | `static void loans() throws Exception` |  |
-| 1681 | 32 | `static void loansOrders(String form, double step) throws Exception` | The ticket: a kind chip, a step chip and the Order button place the fund's order of that kind and hold its cash; Cancel withdraws it. |
-| 1715 | 25 | `static void loansAndMonth(String form, double step) throws Exception` | Orders placed through the model show on their kind's row and on a line of any kind's; a month played takes them all away. |
+| 699 | 10 | `static void found() throws Exception` |  |
+
+### 10: A LINE AND A COLUMN NOT WRITTEN FOR (lines 710-723)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 714 | 9 | `static void strange() throws Exception` |  |
+
+### 11: A DOOR'S PAGE HAS WHAT THE DOOR NAMED (lines 724-826)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 731 | 92 | `static void doors() throws Exception` |  |
+
+### 12: BY THE KEYBOARD (lines 827-863)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 831 | 32 | `static void keyboard() throws Exception` |  |
+
+### 13: THE HUB IS THE CITY'S BALANCE SHEET (UX22) (lines 864-1039)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 868 | 4 | `static FinancesBench.Block block(List<FinancesBench.Block> blocks, String key)` |  |
+| 874 | 4 | `static void says(String form, List<FinancesBench.Block> blocks, String key, String figure)` | A block of the window says this figure, written as the screen writes it. |
+| 879 | 20 | `static void sheet() throws Exception` |  |
+| 901 | 74 | `static void balance(String state) throws Exception` | Every block of the balance sheet, the band and what each opens, for the city as it stands, in the panel and laid wide. |
+| 977 | 62 | `static void doorsAndOrders() throws Exception` | The four doors open the pages they name; each standing order's chip opens its card beside the panel, or under the chips laid wide, and closes it. |
+
+### 14: THE POSITION IS ONE PAGE (UX22) (lines 1040-1110)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1052 | 4 | `static boolean inView(String card) throws Exception` | Whether a card's top stands in the page's own window: under its top and over its foot. |
+| 1057 | 53 | `static void onePage() throws Exception` |  |
+
+### 15: THE BOOK IS ONE PAGE, AND A LINE'S TICKET IS DOCKED (UX22) (lines 1111-1253)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1116 | 12 | `static Debt takable()` | The line the auction takes the most of, which the ticket's figures and its action are tried on: null when no line has anything on offer. |
+| 1129 | 1 | `static void cash(double amount) throws Exception` |  |
+| 1131 | 122 | `static void book() throws Exception` |  |
+
+### 16: THE CITY'S FUND IS ONE PAGE, ITS RULES DOCKED (UX22) (lines 1254-1449)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1264 | 1 | `static TreasuryFund.WithdrawalRule rule() throws Exception` |  |
+| 1266 | 1 | `static void setRule(TreasuryFund.WithdrawalRule rule) throws Exception` |  |
+| 1268 | 181 | `static void oneFund() throws Exception` |  |
+
+### 17: THE BANK'S LOANS, A CARD OF THE FUND'S PAGE (LP4) (lines 1450-1744)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1464 | 8 | `static String wordOf(String method, Object...args) throws Exception` | One of FundScreen's own word methods, read through reflection (the class is the window's package's): the words the card writes for these figures. |
+| 1474 | 5 | `static List<String> loansCard() throws Exception` | The words of the loans' card on show, from its title to the page's foot; none while it is not drawn. |
+| 1481 | 12 | `static List<String> loansRow(List<String> card, LoanPackage.Kind kind) throws Exception` | One kind's row of the card: from its name to the next kind's, the order of any kind or the ticket's first option. |
+| 1495 | 4 | `static String loansFigure(List<String> card)` | The ticket's figure: the word after the switch's last option. |
+| 1501 | 1 | `static boolean ordered(List<String> row)` | Whether a row says an order of its kind waits. |
+| 1504 | 5 | `static double orders(TreasuryFund fund)` | What the fund has ordered of loans, of any kind and of each. |
+| 1510 | 4 | `static void walkNodes(javafx.scene.Node n, java.util.function.Consumer<javafx.scene.Node> each)` |  |
+| 1515 | 4 | `static boolean visible(javafx.scene.Node n)` |  |
+| 1521 | 26 | `static boolean pressLoans(String words, boolean starts) throws Exception` | A label of the loans' card pressed as a click presses it, the first whose words are these (or start so); false while none is drawn. |
+| 1549 | 5 | `static void loansCash(double step) throws Exception` | The fund's free cash made at least six of the ticket's steps, from the treasury. |
+| 1556 | 10 | `static void sale(LoanPackage.Book book)` | The bank's book with its month's sale as the fixture says it (OFFERED_INSURED...): a state the loans' card has to say, whatever the city's bank sold. |
+| 1568 | 8 | `static void held(LoanPackage.Book book, LoanPackage.Kind kind, double balance)` | A package of a kind the fund holds, at this balance. |
+| 1578 | 38 | `static void loansSaid(String state, String form) throws Exception` | The card on show says the desk's figures: the rule's room, a row a kind with its holding, its sale and its order, the order of any kind, and the free cash. |
+| 1617 | 66 | `static void loans() throws Exception` |  |
+| 1685 | 32 | `static void loansOrders(String form, double step) throws Exception` | The ticket: a kind chip, a step chip and the Order button place the fund's order of that kind and hold its cash; Cancel withdraws it. |
+| 1719 | 25 | `static void loansAndMonth(String form, double step) throws Exception` | Orders placed through the model show on their kind's row and on a line of any kind's; a month played takes them all away. |
 
