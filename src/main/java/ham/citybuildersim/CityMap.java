@@ -987,7 +987,7 @@ public final class CityMap {
         }
         if (districtAt(key(0, 0)) == null) {
             District d = newDistrict(0, 0);
-            measure(d, ownership(0, 0));
+            measureRoom(d, ownership(0, 0));
         }
         sortDistricts();
         purchasesSeen = land.purchases().size();
@@ -1125,6 +1125,72 @@ public final class CityMap {
         d.inner = inner;
     }
 
+    /**
+     * (PLN2) A district's room alone, its free plots (owned) and those inside the tiles' edge rings (inner), exactly as
+     * measure() counts them, its tiles' detail left to be measured on demand (tileFree(), as after a sidecar is read): a
+     * tile the city owns wholly and the island rule masks none of is read from the tile's kept figures (TileGround), the
+     * rest plot by plot as measure() reads them. WHY: the month after a purchase drew every tile the purchase reached
+     * again, for detail nothing but a check reads - 61 s of PLN1's 62 s month at 159,488 km2, against a steady 0.1 s.
+     */
+    private void measureRoom(District d, int own) {
+        if (own == NONE) {
+            measure(d, own);
+            return;
+        }
+        d.tileFree = null;
+        d.tileInner = null;
+        d.tileSiteKey = null;
+        d.tileSiteFree = null;
+        d.tileSiteInner = null;
+        World world = World.of(worldKey);
+        byte[] ground = null, relief = null;
+        boolean[] owns = null;
+        int total = 0, inner = 0;
+        for (int k = 0; k < TILES; k++) {
+            long tx = (baseDX + d.dx) * TILES_A_SIDE + k % TILES_A_SIDE, ty = (baseDY + d.dy) * TILES_A_SIDE + k / TILES_A_SIDE;
+            int cov = cover(land.grid().cover(5, tx, ty));
+            if (cov == NONE) continue;
+            if (cov == ALL && (landmasses == null || mask.of(tx, ty) == null)) {
+                total += TileGround.buildable(world, tx, ty);
+                inner += TileGround.innerBuildable(world, tx, ty);
+                continue;
+            }
+            if (owns == null) {
+                ground = new byte[TilePainter.PLOTS];
+                relief = new byte[TilePainter.PLOTS];
+                owns = new boolean[TilePainter.PLOTS];
+            }
+            buildableOwnership(tx, ty, owns);
+            boolean any = false;
+            for (boolean b : owns) if (b) { any = true; break; }
+            if (!any) continue;
+            world.tileTerrain(tx, ty, ground);
+            world.tileRelief(tx, ty, relief);
+            for (int i = 0; i < TilePainter.PLOTS; i++) {
+                if (!owns[i] || !World.buildable(ground[i], relief[i])) continue;
+                total++;
+                int x = i % World.TILE, y = i / World.TILE;
+                if (x >= 1 && y >= 1 && x < World.TILE - 1 && y < World.TILE - 1) inner++;
+            }
+        }
+        d.owned = total;
+        d.inner = inner;
+    }
+
+    /** (PLN2) The first district whose room measureRoom() set differs from measure()'s plot-by-plot count, as "dx,dy owned/inner against owned/inner"; null for none: a harness's. */
+    String roomAstray() {
+        for (District d : districts) {
+            if (d.tileFree != null && d.tileSiteKey == null) continue;   // a site's district, given no room of its own until its ground is measured
+            int own = ownership(d.dx, d.dy);
+            if (own == NONE) continue;   // measure() itself leaves such a district's inner as it was: nothing to compare
+            District fresh = new District(d.dx, d.dy, types.length, d.order);
+            measure(fresh, own);
+            if (fresh.owned != d.owned || fresh.inner != d.inner)
+                return d.dx + "," + d.dy + " " + d.owned + "/" + d.inner + " against " + fresh.owned + "/" + fresh.inner;
+        }
+        return null;
+    }
+
     /** Every site's square, {x0, y0, x1, y1} in plots inclusive, of every resource in fields, owned or not, that reaches into a box of plots: the plots the painter keeps as fields. */
     private List<long[]> siteSquares(long bx0, long by0, long bx1, long by1) {
         List<long[]> out = new ArrayList<>();
@@ -1148,7 +1214,7 @@ public final class CityMap {
     /** A district not on the map yet, measured, and kept only when it holds free ground (or, since ET5, owned ground the island rule masks): a district of water joins the map only when a site in it needs one (tallySites()). */
     private District measureNew(int dx, int dy, int own) {
         District d = newDistrict(dx, dy);
-        measure(d, own);
+        measureRoom(d, own);
         if (d.owned > 0) return d;
         // ET5: a district holding owned ground the island rule masks stays, with no room, so the shore reaches it (a terminal for the island stands there: CL5's case J, an island holding only its port, whose count is in a linked district).
         if (landmasses != null && holdsMasked(dx, dy)) return d;
@@ -1210,7 +1276,7 @@ public final class CityMap {
                 if (own != NONE) measureNew(dx, dy, own);
                 continue;
             }
-            measure(d, own);
+            measureRoom(d, own);
             moved(d);
         }
         sortDistricts();
@@ -9118,7 +9184,7 @@ public final class CityMap {
             int own = ownership(d.dx, d.dy);
             // Match the old pass even before syncLand() sees a purchase or a site-only district first measures its ground.
             if (fullMeasure || extendsInto(d, pending) || own != NONE && (d.tileFree != null && d.tileSiteKey == null
-                    || checkLinks && linkEligibilityChanged(d, own, world, before, ids, owns))) measure(d, own);
+                    || checkLinks && linkEligibilityChanged(d, own, world, before, ids, owns))) measureRoom(d, own);
             moved(d);
         }
         landVersion++;

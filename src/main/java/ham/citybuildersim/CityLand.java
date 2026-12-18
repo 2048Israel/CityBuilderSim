@@ -1019,7 +1019,7 @@ public final class CityLand {
     /** What is kept of the worlds' cells and tiles let go, as at the game's start: a check's. */
     static void forgetForTest() {
         CELLS.forgetForTest();
-        TILE_COUNTS.forgetForTest();
+        TileGround.forgetForTest();
     }
 
     /** A cell's fields of a resource (World.fieldsInCell()), kept: drawing them places every field again, and the offers of one city ask for the same few cells. */
@@ -1083,15 +1083,12 @@ public final class CityLand {
        things keep that affordable without giving up a plot: a tile the city
        owns wholly is passed over (LandGrid.cover() at level 5); a tile it
        owns none of and the rectangle holds whole is counted once a world
-       and kept (TILE_COUNTS_KEPT); and a rectangle of PARALLEL_TILES tiles or
+       and kept by region (TileGround, PLN2); and a rectangle of PARALLEL_TILES tiles or
        more is counted over the machine's cores, a sum of whole numbers,
        which is the same in any order - so a listing is the same on every
        machine and every run. The rest - a tile the city owns part of, or the
        rectangle's edge through a tile - is read plot by plot.
        ===================================================================== */
-
-    /** Tiles' counts kept, by world and tile: 65,536 (a few megabytes) - the whole tiles an offer's count reads, which the next city on the same world's ground, or the same city drawn again, reads again. */
-    static final int TILE_COUNTS_KEPT = 65_536;
 
     /** A rectangle of this many tiles or more is counted over the machine's cores: 2,048 (about an eighth of a second's reading on one core). */
     static final int PARALLEL_TILES = 2_048;
@@ -1112,12 +1109,6 @@ public final class CityLand {
         if (Thread.currentThread().isInterrupted()) throw new java.util.concurrent.CancellationException();
     }
 
-    private record TileKey(World.Key world, long tx, long ty) {
-        /** Every tile of a block on a hash of its own (a record's, 31 times one and the other, gives eight of a block's the same). */
-        @Override public int hashCode() { return world.hashCode() ^ (int) World.mix(tx << 32 ^ ty); }
-    }
-
-    private static final EarthMemory<TileKey, long[]> TILE_COUNTS = new EarthMemory<>(1024, TILE_COUNTS_KEPT);
 
     /**
      * How wide a count of plots is (ET1): World.CLASSES plots by class, then RELIEF_AREAS more - the dry plots by
@@ -1139,17 +1130,7 @@ public final class CityLand {
 
     /** A whole tile's plots by World's classes, and its dry ground by relief and shallow sea after them (WIDE), kept. */
     static long[] tileCounts(World world, long tx, long ty) {
-        TileKey key = new TileKey(world.key(), tx, ty);
-        long[] got = TILE_COUNTS.get(key);
-        if (got != null) return got;
-        byte[] t = new byte[World.TILE * World.TILE];
-        byte[] r = new byte[World.TILE * World.TILE];
-        world.tileTerrain(tx, ty, t);
-        world.tileRelief(tx, ty, r);
-        long[] c = new long[WIDE];
-        for (int at = 0; at < t.length; at++) tally(t, r, at, c, c, World.CLASSES);
-        TILE_COUNTS.put(key, c);
-        return c;
+        return TileGround.counts(world, tx, ty);
     }
 
     /** The five areas, in square kilometres, of the plots of [x0, x1) x [y0, y1) no holding owns, each counted by its class. */
@@ -1235,8 +1216,7 @@ public final class CityLand {
             long px0 = tx * n, py0 = ty * n;
             boolean whole = px0 >= x0 && py0 >= y0 && px0 + n <= x1 && py0 + n <= y1;
             if (whole && cov == LandGrid.NONE) {
-                long[] c = tileCounts(world, tx, ty);
-                for (int k = 0; k < WIDE; k++) cls[k] += c[k];
+                TileGround.addCounts(world, tx, ty, cls);
                 continue;
             }
             if (t == null) {

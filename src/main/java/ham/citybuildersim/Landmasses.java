@@ -162,10 +162,6 @@ public final class Landmasses {
     private final java.util.HashMap<Long, int[]> nearKept = new java.util.HashMap<>();
     private World.Key nearKey;
 
-    /** The shore of home's tiles that cannot change any more (the tile and its four neighbours wholly owned), by tile key, kept for the land and the world they were counted on: the next recount adds it without reading the tile. */
-    private final java.util.HashMap<Long, Long> shoreSettled = new java.util.HashMap<>();
-    private CityLand shoreFor;
-    private World.Key shoreKey;
 
     /** What Landmasses reads of the buildings: Game wires it; a bare one has none and no port is placed. */
     private Stock stock;
@@ -234,9 +230,6 @@ public final class Landmasses {
         linkedSet.add(0);
         nearKept.clear();
         nearKey = null;
-        shoreSettled.clear();
-        shoreFor = null;
-        shoreKey = null;
         forgetKept();
         unlinkedIds.clear();
         unlinkedDry = 0;
@@ -408,135 +401,164 @@ public final class Landmasses {
         return got;
     }
 
-    /** The 32-plot tiles the land owns some of, sorted, each once: as keys (tx << 32 | ty & 0xffffffff), from the grid's leaves. */
-    private static long[] ownedTiles(LandGrid grid) {
-        TreeSet<Long> tiles = new TreeSet<>();
-        grid.leaves((level, x, y, holding) -> {
-            long size = 1L << level;
-            long tx0 = Math.floorDiv(x, World.TILE), tx1 = Math.floorDiv(x + size - 1, World.TILE);
-            long ty0 = Math.floorDiv(y, World.TILE), ty1 = Math.floorDiv(y + size - 1, World.TILE);
-            for (long ty = ty0; ty <= ty1; ty++) for (long tx = tx0; tx <= tx1; tx++) tiles.add((tx << 32) ^ (ty & 0xffffffffL));
-        });
-        long[] out = new long[tiles.size()];
-        int i = 0;
-        for (long t : tiles) out[i++] = t;
-        return out;
-    }
-
-    private static long tileX(long key) { return key >> 32; }
-
-    private static long tileY(long key) { return (int) key; }
-
     /**
      * Reads the owned ground that can lie off home: each owned tile whose window of cells holds another landmass is read
      * plot by plot (its landmass, class, relief, holding), counting the dry plots of every landmass but home's. Then, if
      * the city owns ground off home, the shore of every landmass - home's too - over all its tiles (D10: once there are
      * two landmasses, home's coast test is the shore count).
+     *
+     * (PLN2) A recount reads only what the land changed: the books are kept as the sum of each owned tile's share (a sum of
+     * whole numbers, the same in any order), and a fill since the last recount reads again only the tiles it claimed plots
+     * in and the four beside each (a tile's shore reads the plots one across its edges). WHY: the recount walked every
+     * owned tile at every purchase, keeping a sorted set and three arrays as long as the city's tiles - PLN1's purchase of
+     * 1.51 million km2 spent 49,131 of its 55,213 samples here, and the arrays alone would take 8.78 GiB at the full grid.
      */
     private void readOwned(World world, CityLand land, LandGrid grid) {
-        long[] tiles = ownedTiles(grid);
-        // (SPD1-L) What was counted before and still holds: each tile's flags, and its share where the grid has not moved near it.
-        byte[] flags = keepFor(world, land, grid, tiles);
-        int n = World.TILE * World.TILE;
-        byte[] cover = new byte[n], rel = new byte[n];
-        int[] ids = new int[n], held = new int[n];
-        boolean[] read = new boolean[tiles.length];
-        for (int k = 0; k < tiles.length; k++) {
-            long tx = tileX(tiles[k]), ty = tileY(tiles[k]);
-            if ((flags[k] & T_NEAR) == 0) flags[k] |= (byte) (T_NEAR | (homeOnly(near(world, tx, ty)) ? 0 : T_READ));
-            if ((flags[k] & T_READ) == 0) continue;
-            read[k] = true;
-            Share share = keptShares.get(tiles[k]);
-            if (share == null) {
-                share = new Share();
-                load(world, grid, tx, ty, cover, rel, ids, held);
-                tally(grid, world, tx, ty, cover, rel, ids, held, true, share);
-                keptShares.put(tiles[k], share);
+        boolean same = world.key().equals(keptKey) && home == keptHome && land == keptLand && grid == keptGrid
+                && keptSeen != null && keptFills >= 0 && keptFills <= grid.fills();
+        Scratch s = new Scratch();
+        if (!same) {
+            forgetKept();
+            keptKey = world.key();
+            keptHome = home;
+            keptLand = land;
+            keptGrid = grid;
+            keptSeen = new LandGrid();
+            for (int f = 0; f < grid.fills(); f++) {
+                long[] r = grid.fillRect(f);
+                keptSeen.fill(r[0], r[1], r[2], r[3], 0);
             }
-            share.addTo(books, homeBooks);
-        }
-        if (books.isEmpty()) {
-            // Nothing owned off home: one landmass, whose coast test stays the old one; the shore of the tiles read is not kept.
-            homeBooks.shore = 0;
-            return;
-        }
-        // The shore of the tiles not read yet: only a tile with salt water in it, or beside a tile that has some, can hold any - found from the
-        // tiles' counts by class, which the land keeps (CityLand.tileCounts()), so an inland tile is not drawn again for it.
-        // Those tiles' plots are all home's (their window of cells holds no other landmass), so no landmass is read for them, and the relief only
-        // where the tile has steep ground; and a tile whose four neighbours are as wholly owned as it is has a shore that can never change
-        // (ownership only grows), kept for the next recount.
-        if (shoreFor != land || !world.key().equals(shoreKey)) {
-            shoreSettled.clear();
-            shoreFor = land;
-            shoreKey = world.key();
-        }
-        boolean[] salty = new boolean[tiles.length];
-        for (int k = 0; k < tiles.length; k++) {
-            if ((flags[k] & T_COUNTS) == 0) {
-                long[] counts = CityLand.tileCounts(world, tileX(tiles[k]), tileY(tiles[k]));
-                flags[k] |= (byte) (T_COUNTS | (counts[World.SALT] + counts[World.SHALLOW] > 0 ? T_SALTY : 0)
-                        | (counts[World.CLASSES + CityLand.RELIEF_STEEP] + counts[World.CLASSES + CityLand.RELIEF_VERY_STEEP] > 0 ? T_STEEP : 0));
+            keptFills = grid.fills();
+            ownedTiles(grid, (tx, ty) -> redo(world, grid, tx, ty, s));
+        } else {
+            for (int f = keptFills; f < grid.fills(); f++) {
+                long[] r = grid.fillRect(f);
+                long tx0 = Math.floorDiv(r[0], World.TILE), tx1 = Math.floorDiv(r[2] - 1, World.TILE);
+                long ty0 = Math.floorDiv(r[1], World.TILE), ty1 = Math.floorDiv(r[3] - 1, World.TILE);
+                for (long ty = ty0 - 1; ty <= ty1 + 1; ty++) {
+                    for (long tx = tx0 - 1; tx <= tx1 + 1; tx++) {
+                        if (grid.cover(5, tx, ty) == LandGrid.NONE) continue;
+                        if (gained(tx, ty, tx0, ty0, tx1, ty1) || gained(tx - 1, ty, tx0, ty0, tx1, ty1) || gained(tx + 1, ty, tx0, ty0, tx1, ty1)
+                                || gained(tx, ty - 1, tx0, ty0, tx1, ty1) || gained(tx, ty + 1, tx0, ty0, tx1, ty1)) redo(world, grid, tx, ty, s);
+                    }
+                }
+                keptSeen.fill(r[0], r[1], r[2], r[3], 0);
             }
-            salty[k] = (flags[k] & T_SALTY) != 0;
+            keptFills = grid.fills();
         }
-        java.util.Arrays.fill(ids, 0);
-        for (int k = 0; k < tiles.length; k++) {
-            if (read[k]) continue;
-            long tx = tileX(tiles[k]), ty = tileY(tiles[k]);
-            if (!(salty[k] || saltyBeside(tiles, salty, tx, ty))) continue;
-            // (SPD1-L) ...a tile's shore kept from a recount before, where the grid has not moved near it since.
-            if (keptShore[k] >= 0) {
-                homeBooks.shore += keptShore[k];
-                continue;
-            }
-            long shoreBefore = homeBooks.shore;
-            boolean settled = grid.cover(5, tx, ty) == LandGrid.ALL && grid.cover(5, tx - 1, ty) == LandGrid.ALL && grid.cover(5, tx + 1, ty) == LandGrid.ALL
-                    && grid.cover(5, tx, ty - 1) == LandGrid.ALL && grid.cover(5, tx, ty + 1) == LandGrid.ALL;
-            Long kept = settled ? shoreSettled.get(tiles[k]) : null;
-            if (kept != null) {
-                homeBooks.shore += kept;
-                keptShore[k] = kept;
-                continue;
-            }
-            long before = homeBooks.shore;
-            world.tileTerrain(tx, ty, cover);
-            if ((flags[k] & T_STEEP) != 0) world.tileRelief(tx, ty, rel);
-            else java.util.Arrays.fill(rel, (byte) 0);
-            grid.tileHoldings(tx, ty, held);
-            plotsRead += World.TILE * World.TILE;
-            Share share = new Share();
-            tally(grid, world, tx, ty, cover, rel, ids, held, false, share);
-            share.addTo(books, homeBooks);
-            if (settled) {
-                if (shoreSettled.size() >= NEAR_KEPT) shoreSettled.clear();
-                shoreSettled.put(tiles[k], homeBooks.shore - before);
-            }
-            keptShore[k] = homeBooks.shore - shoreBefore;
+        if (!shoreCounted && !keptBooks.isEmpty()) {
+            // The first ground off home: from now on every landmass's shore is counted, home's too, so the tiles read only for
+            // their landmasses so far are joined once by every owned tile that can hold a shore (its share, read plot by plot).
+            shoreCounted = true;
+            ownedTiles(grid, (tx, ty) -> { if (!keptShares.containsKey(key(tx, ty))) redo(world, grid, tx, ty, s); });
         }
+        for (Books b : keptBooks.values()) {
+            Books t = new Books(b.id);
+            System.arraycopy(b.relief, 0, t.relief, 0, World.RELIEFS);
+            t.forest = b.forest;
+            t.shore = b.shore;
+            t.firstHolding = b.firstHolding;
+            books.put(b.id, t);
+        }
+        // Nothing owned off home: one landmass, whose coast test stays the old one, and no shore is counted.
+        homeBooks.shore = books.isEmpty() ? 0 : keptHomeShore;
     }
 
-    /* ----- (SPD1-L) each owned tile's share of the books, kept between recounts ----- */
+    /** Whether tile (tx, ty) lies in the fill's tiles [tx0, tx1] x [ty0, ty1] and was not owned whole before the fill: plots of it may have changed owner. */
+    private boolean gained(long tx, long ty, long tx0, long ty0, long tx1, long ty1) {
+        return tx >= tx0 && tx <= tx1 && ty >= ty0 && ty <= ty1 && keptSeen.cover(5, tx, ty) != LandGrid.ALL;
+    }
 
-    /** A kept tile's flag: whether its window of cells has been read (near())... */
-    private static final byte T_NEAR = 1;
-    /** ...and holds a landmass but home's, so the first pass reads it plot by plot... */
-    private static final byte T_READ = 2;
-    /** ...whether its counts by class have been read (CityLand.tileCounts())... */
-    private static final byte T_COUNTS = 4;
-    /** ...and it holds salt or shallow water... */
-    private static final byte T_SALTY = 8;
-    /** ...and steep or very steep ground. The five are the frozen data's answers for the world and home they were read on. */
-    private static final byte T_STEEP = 16;
+    /** Calls back every 32-plot tile the grid owns some of, once each, down the tree from its root: no set of tiles is made. */
+    private static void ownedTiles(LandGrid grid, TileVisit visit) {
+        if (grid.ownedPlots() > 0) ownedTiles(grid, LandGrid.TOP, 0, 0, visit);
+    }
 
-    /** The owned tiles at the last readOwned(), sorted as ownedTiles() gives them: the tiles keptFlags and keptShore are aligned with. */
-    private long[] keptTiles = new long[0];
-    /** Each kept tile's T_ flags. */
-    private byte[] keptFlags = new byte[0];
-    /** Each kept tile's shore as the second pass counts it, -1 where it has not been counted since the grid last moved near it. */
-    private long[] keptShore = new long[0];
-    /** The first pass's share of each tile it reads, by tile key, dropped when the grid moves near it. */
+    private static void ownedTiles(LandGrid grid, int level, long bx, long by, TileVisit visit) {
+        int c = grid.cover(level, bx, by);
+        if (c == LandGrid.NONE) return;
+        if (level == 5) {
+            visit.at(bx, by);
+            return;
+        }
+        for (int q = 0; q < 4; q++) ownedTiles(grid, level - 1, 2 * bx + (q & 1), 2 * by + (q >> 1), visit);
+    }
+
+    private interface TileVisit { void at(long tx, long ty); }
+
+    private static long key(long tx, long ty) { return (tx << 32) ^ (ty & 0xffffffffL); }
+
+    /** Counts an owned tile's share again: the kept one taken off the books, the new one, if any, put on them and kept. */
+    private void redo(World world, LandGrid grid, long tx, long ty, Scratch s) {
+        long k = key(tx, ty);
+        Share old = keptShares.remove(k);
+        if (old != null) old.addTo(keptBooks, -1);
+        Share now = shareOf(world, grid, tx, ty, s);
+        if (now != null) {
+            keptShares.put(k, now);
+            now.addTo(keptBooks, 1);
+        }
+        if (old != null) keptBooks.values().removeIf(b -> b.dry() == 0 && b.forest == 0 && b.shore == 0);
+    }
+
+    /**
+     * One owned tile's share of the books, null for none: read plot by plot where its window of cells holds a landmass but
+     * home's; else, once the shore is counted, its shore, read only where the tile holds a plot a shore can be (dry, flat or
+     * foothill: TileGround) and salt water is in it or in an owned tile beside it.
+     */
+    private Share shareOf(World world, LandGrid grid, long tx, long ty, Scratch s) {
+        Share share = new Share();
+        if (!homeOnly(near(world, tx, ty))) {
+            load(world, grid, tx, ty, s.cover, s.rel, s.ids, s.held);
+            tally(grid, world, tx, ty, s.cover, s.rel, s.ids, s.held, true, share);
+            return share.empty() ? null : share;
+        }
+        if (!shoreCounted) return null;
+        long[] c = TileGround.counts(world, tx, ty);
+        if (c[World.CLASSES + World.FLAT] + c[World.CLASSES + World.FOOTHILL] == 0) return null;
+        if (c[World.SALT] + c[World.SHALLOW] == 0 && !saltyBeside(world, grid, tx, ty)) return null;
+        // Its plots are all home's (its window of cells holds no other landmass), so no landmass is read for it, and the
+        // relief only where the tile has steep ground (the shore asks only whether a plot is flat or foothill).
+        world.tileTerrain(tx, ty, s.cover);
+        if (c[World.CLASSES + World.STEEP] + c[World.CLASSES + World.VERY_STEEP] > 0) world.tileRelief(tx, ty, s.rel);
+        else java.util.Arrays.fill(s.rel, (byte) 0);
+        grid.tileHoldings(tx, ty, s.held);
+        java.util.Arrays.fill(s.ids, 0);
+        plotsRead += World.TILE * World.TILE;
+        tally(grid, world, tx, ty, s.cover, s.rel, s.ids, s.held, false, share);
+        return share.empty() ? null : share;
+    }
+
+    /** Whether one of the four tiles round (tx, ty) is owned in part and has salt water in it. */
+    private static boolean saltyBeside(World world, LandGrid grid, long tx, long ty) {
+        long[][] around = { { tx - 1, ty }, { tx + 1, ty }, { tx, ty - 1 }, { tx, ty + 1 } };
+        for (long[] t : around) {
+            if (grid.cover(5, t[0], t[1]) == LandGrid.NONE) continue;
+            long[] c = TileGround.counts(world, t[0], t[1]);
+            if (c[World.SALT] + c[World.SHALLOW] > 0) return true;
+        }
+        return false;
+    }
+
+    /** A tile's worth of plots to read into, one set a recount. */
+    private static final class Scratch {
+        final byte[] cover = new byte[World.TILE * World.TILE], rel = new byte[World.TILE * World.TILE];
+        final int[] ids = new int[World.TILE * World.TILE], held = new int[World.TILE * World.TILE];
+    }
+
+    /* ----- (SPD1-L, PLN2) each owned tile's share of the books, kept between recounts ----- */
+
+    /** The share of each owned tile that holds any (a tile that can lie off home, or a shore once one is counted), by tile key (key()): an inland tile of home's keeps nothing. */
     private final java.util.HashMap<Long, Share> keptShares = new java.util.HashMap<>();
-    /** What the kept shares and shores were counted on: the land, its grid and that grid's fills then (LandGrid.fills()), the world and home. */
+    /** The kept shares summed: the landmasses off home by id... */
+    private final TreeMap<Integer, Books> keptBooks = new TreeMap<>();
+    /** ...and home's shore. */
+    private long keptHomeShore;
+    /** Whether the kept shares hold every owned tile's shore (from the first ground off home on), or only the tiles that can lie off home. */
+    private boolean shoreCounted;
+    /** The ground the kept shares were counted on, every fill to keptFills as one holding: a tile's ownership before a fill, one cover() away. */
+    private LandGrid keptSeen;
+    /** What the kept shares were counted on: the land, its grid and that grid's fills then (LandGrid.fills()), the world and home. */
     private CityLand keptLand;
     private LandGrid keptGrid;
     private int keptFills = -1;
@@ -547,100 +569,41 @@ public final class Landmasses {
      * One tile's share of the books (SPD1-L): what tally() counts in it, the landmasses off home by id and home's shore. A sum of
      * counts, so the books are the same whichever order the tiles' shares are added in.
      */
-    private static final class Share {
+    private final class Share {
         final TreeMap<Integer, Books> books = new TreeMap<>();
         long homeShore;
 
-        void addTo(TreeMap<Integer, Books> to, Books home) {
+        boolean empty() { return books.isEmpty() && homeShore == 0; }
+
+        /** Adds this share to the kept sums, or takes it off them (sign -1): a landmass's first holding only ever falls (ownership only grows), so it is kept as the lowest seen. */
+        void addTo(TreeMap<Integer, Books> to, int sign) {
             for (Books b : books.values()) {
                 Books t = to.computeIfAbsent(b.id, Books::new);
-                for (int r = 0; r < World.RELIEFS; r++) t.relief[r] += b.relief[r];
-                t.forest += b.forest;
-                t.shore += b.shore;
-                if (b.firstHolding < t.firstHolding) t.firstHolding = b.firstHolding;
+                for (int r = 0; r < World.RELIEFS; r++) t.relief[r] += sign * b.relief[r];
+                t.forest += sign * b.forest;
+                t.shore += sign * b.shore;
+                if (sign > 0 && b.firstHolding < t.firstHolding) t.firstHolding = b.firstHolding;
             }
-            home.shore += homeShore;
+            keptHomeShore += sign * homeShore;
         }
     }
 
-    /**
-     * The tiles' kept answers aligned with `tiles`, the owned tiles now (SPD1-L): their flags, kept while the world and home are
-     * the same, and their shares and shores, kept while the land and its grid are the same object, less every tile a fill
-     * since the last count could have changed. WHY: on Jerus's slot 6 (19.2 million people, 133 million plots in about
-     * 130,000 tiles) every purchase recounted every tile, and the tiles' counts by class, kept 65,536 at most
-     * (CityLand.TILE_COUNTS_KEPT), were drawn again each time: 42 s a plot bought. A tile's share reads its own plots and the
-     * plots one across its edges (saltAcrossEdge(), edgeSalt()), so a fill drops the tiles its rectangle meets grown by one
-     * plot; ownership only grows on one grid, and the grid's one writer logs every fill (LandGrid.filledWithin()).
-     */
-    private byte[] keepFor(World world, CityLand land, LandGrid grid, long[] tiles) {
-        boolean sameWorld = world.key().equals(keptKey) && home == keptHome;
-        boolean same = sameWorld && land == keptLand && grid == keptGrid && keptFills >= 0 && keptFills <= grid.fills();
-        byte[] flags = new byte[tiles.length];
-        long[] shore = new long[tiles.length];
-        java.util.Arrays.fill(shore, -1);
-        for (int k = 0, j = 0; k < tiles.length; k++) {
-            while (j < keptTiles.length && keptTiles[j] < tiles[k]) j++;
-            if (j < keptTiles.length && keptTiles[j] == tiles[k]) {
-                if (sameWorld) flags[k] = keptFlags[j];
-                if (same) shore[k] = keptShore[j];
-            }
-        }
-        if (!same) keptShares.clear();
-        for (int f = same ? keptFills : grid.fills(); f < grid.fills(); f++) {
-            long[] r = grid.fillRect(f);
-            long tx0 = Math.floorDiv(r[0] - 1, World.TILE), tx1 = Math.floorDiv(r[2], World.TILE);
-            long ty0 = Math.floorDiv(r[1] - 1, World.TILE), ty1 = Math.floorDiv(r[3], World.TILE);
-            if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > tiles.length) {
-                java.util.Arrays.fill(shore, -1);
-                keptShares.clear();
-                break;
-            }
-            for (long ty = ty0; ty <= ty1; ty++) {
-                for (long tx = tx0; tx <= tx1; tx++) {
-                    long key = (tx << 32) ^ (ty & 0xffffffffL);
-                    int at = java.util.Arrays.binarySearch(tiles, key);
-                    if (at >= 0) shore[at] = -1;
-                    keptShares.remove(key);
-                }
-            }
-        }
-        keptTiles = tiles;
-        keptFlags = flags;
-        keptShore = shore;
-        keptLand = land;
-        keptGrid = grid;
-        keptFills = grid.fills();
-        keptKey = world.key();
-        keptHome = home;
-        return flags;
-    }
-
-    /** (SPD1-L) Forgets every kept share and flag: the next recount reads every tile, as one always did. A harness's, to compare. */
+    /** (SPD1-L) Forgets every kept share: the next recount reads every tile, as one always did. A harness's, to compare. */
     void forgetKept() {
-        keptTiles = new long[0];
-        keptFlags = new byte[0];
-        keptShore = new long[0];
         keptShares.clear();
+        keptBooks.clear();
+        keptHomeShore = 0;
+        shoreCounted = false;
+        keptSeen = null;
         keptLand = null;
         keptGrid = null;
         keptFills = -1;
         keptKey = null;
         splits.clear();
-        shoreSettled.clear();
     }
 
-    /** (SPD1-L) The tiles whose first-pass share is kept: a harness's. */
+    /** (SPD1-L) The tiles whose share is kept: a harness's. */
     int sharesKept() { return keptShares.size(); }
-
-    /** Whether one of the four tiles round (tx, ty) is among the owned tiles and has salt water in it. */
-    private static boolean saltyBeside(long[] tiles, boolean[] salty, long tx, long ty) {
-        long[][] around = { { tx - 1, ty }, { tx + 1, ty }, { tx, ty - 1 }, { tx, ty + 1 } };
-        for (long[] t : around) {
-            int at = java.util.Arrays.binarySearch(tiles, (t[0] << 32) ^ (t[1] & 0xffffffffL));
-            if (at >= 0 && salty[at]) return true;
-        }
-        return false;
-    }
 
     /** Reads one tile's plots: cover, relief, landmass and holding. */
     private void load(World world, LandGrid grid, long tx, long ty, byte[] cover, byte[] rel, int[] ids, int[] held) {
