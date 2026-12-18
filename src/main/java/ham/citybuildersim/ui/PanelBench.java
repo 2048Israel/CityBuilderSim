@@ -1,6 +1,12 @@
 package ham.citybuildersim.ui;
 
+import ham.citybuildersim.Currency;
 import ham.citybuildersim.Game;
+import ham.citybuildersim.HouseholdAccounts;
+import ham.citybuildersim.HouseholdBooks;
+import ham.citybuildersim.LabourMarket;
+import ham.citybuildersim.Migration;
+import ham.citybuildersim.WageBand;
 import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -531,6 +537,66 @@ public final class PanelBench {
     /* =====================================================================
        PEOPLE (batch UX9, slice C1a)
        ===================================================================== */
+
+    /** Read the same labels as both forms for cases the played town need not reach. */
+    public static void peopleReadings(java.util.function.BiConsumer<String, Boolean> check) {
+        var shortfall = new PeopleScreen.Homes(0, 8, -8, 0, 0, 0, false, true, Palette.WARN);
+        var overcrowded = new PeopleScreen.Homes(8, 8, 0, 0, 0, 0, false, false, Palette.WARN);
+        var housed = new PeopleScreen.Homes(8, 8, 0, 0, 0, 0, true, false, Palette.GOOD);
+        check.accept("WRD1-C 1 No sharing does not imply that eight households have homes",
+                shortfall.line().equals("Households without a home")
+                        && shortfall.whole().equals("Households without a home · Shortfall 8 homes")
+                        && overcrowded.line().equals("Households in overcrowded homes")
+                        && overcrowded.cellNote().equals("Overcrowded") && housed.line().equals("All housed"));
+        check.accept("WRD1-C 22 Housing and population limits are named even without arrivals",
+                shortfall.word().equals("Housing shortage")
+                        && PeopleScreen.noArrivals(15, 21, 0).equals("No arrivals · Housing at capacity")
+                        && PeopleScreen.noArrivals(15, 21, .5).equals("No arrivals · Limited housing capacity")
+                        && PeopleScreen.noArrivals(21, 21, 1).equals("No arrivals · At or above population potential"));
+
+        for (double factor : new double[] {0, .65, 1}) {
+            HBox row = PeopleScreen.housingRow(factor);
+            check.accept("WRD1-C 2 Housing scales potential arrivals by " + factor,
+                    firstWords(row.getChildren().get(0)).equals(String.format("%.0f%%", factor * 100))
+                            && firstWords(row.getChildren().get(1)).equals("Housing multiplier for arrivals"));
+        }
+
+        var unskilled = new PeopleScreen.Rung(WageBand.NONE, 7, 7, 1, 1, 0);
+        check.accept("WRD1-C 13 Seven eligible workers can fill all seven posts",
+                PeopleScreen.idleWhy(unskilled, 0).equals("7 eligible workers · 7 unskilled posts")
+                        && PeopleScreen.idleWhy(unskilled, 2).equals("7 eligible workers · 7 unskilled posts · 2 vacancies")
+                        && PeopleScreen.rungFigures(unskilled).equals("7 posts · 7 eligible workers"));
+        double premium = 1 + (LabourMarket.MAX_MULTIPLE - 1) / 4;
+        var premiumPay = new PeopleScreen.Rung(WageBand.NONE, 7, 7, 1, premium, 0);
+        var college = new PeopleScreen.Rung(WageBand.COLLEGE, 3, 3, 1, 1, 0);
+        var university = new PeopleScreen.Rung(WageBand.UNIVERSITY, 2, 2, 1, 1, 0);
+        double[] mix = new double[WageBand.values().length];
+        check.accept("WRD1-C 14 Unskilled wages can exceed the market even with no arrivals",
+                PeopleScreen.pulledWords(List.of(premiumPay, college, university)).equals(
+                        String.format("Share of available recruits at above-market wages · No diploma %.0f%%", Migration.reach(premium) * 100))
+                        && PeopleScreen.arrivalNote(mix).equals("No arrivals outside the diploma tier"));
+        mix[WageBand.NONE.ordinal()] = 1;
+        check.accept("WRD1-C 14 Workers without diplomas can arrive at the market rate",
+                PeopleScreen.pulledWords(List.of(unskilled, college, university)).equals("No wage premium for unskilled, college or university workers")
+                        && PeopleScreen.arrivalNote(mix).equals("Higher wages can attract workers without diplomas and graduates."));
+
+        Currency.using(Currency.typed("Krona", "KRO", "kr", true), () -> {
+            double cutoff = Money.foldAt(HouseholdBooks.HALF_DOLLAR);
+            check.accept("WRD1-C 8 A nonzero estate transfer below the cutoff is named under the local amount",
+                    PeopleScreen.nothing(Money.toDollars(cutoff / 2)) && !PeopleScreen.nothing(Money.toDollars(cutoff))
+                            && PeopleScreen.nothingWords(List.of("estate cash passed to heirs"))
+                            .equals("Under " + Money.unitPrice(cutoff) + " · estate cash passed to heirs"));
+            check.accept("WRD1-C 9 Household money names the city's unit",
+                    PeopleScreen.householdUnits().equals("Amounts in kr · Income less taxes, rent, fees and shopping"));
+            return null;
+        });
+
+        check.accept("WRD1-C 21 Household estimates and food vouchers refer to different sales",
+                PeopleScreen.shoppingEstimate(true, HouseholdAccounts.Basis.HOUSEHOLD)
+                        .equals("Citywide average spending per person at the previous sale · Latest food voucher")
+                        && PeopleScreen.shoppingEstimate(true, HouseholdAccounts.Basis.BASKET).equals("Full basket · Latest food voucher")
+                        && PeopleScreen.shoppingEstimate(false, HouseholdAccounts.Basis.HOUSEHOLD).equals(PeopleScreen.MISSING_DETAIL));
+    }
 
     /** One of People's seven figures as the screen works it out: label, figure, note, tone and tooltip. */
     public record Vital(String label, String value, String note, String tone, String tip) { }
@@ -1563,9 +1629,6 @@ public final class PanelBench {
     public List<String> nothingSteps() throws Exception {
         return frame.read(() -> new ArrayList<>(frame.ui.peopleScreen.chartMonth().nothing()));
     }
-
-    /** The line that names what is $0 this month, its first words. */
-    public static String nothingWords() { return "Zero ·"; }
 
     /** The words of the lower half's two lines that stand for a chart and a table. */
     public static String monthWide() { return PeopleScreen.MONTH_WIDE; }
