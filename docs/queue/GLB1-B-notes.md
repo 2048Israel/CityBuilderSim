@@ -458,3 +458,8 @@ mail of 2026-12-17 23:11 (cur\20261217-231155-135-orchestrator-2195).
   onTrack writes them in place (shown(): a light restyled, the figure's
   text set, no node made); the release still rebuilds as before.
 - 17. Evidence only: the two mutations run apart, above under Slice RD.
+- Green after the mend (59b154fef): FoundingSchoolsCheck,
+  FoundingYardCheck, FirstHourCheck, NewGameCheck, OpeningPoliciesCheck
+  and UiSteadyCheck by name, suite OK - 6 harnesses (on the laptop, the
+  box held SCH1's dry: its seconds are load, not cost); the three new
+  labels OK; Stale 0 firm.
