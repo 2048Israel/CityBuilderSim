@@ -1302,6 +1302,17 @@ public class FinancesPanelCheck {
         cash(Math.max(g.getCash(), 100_000));
         FollowBench.fx(() -> { g.fundPayIn(g.getCash() * .1); return null; });
         limitedBuy();
+        TreasuryFund dial = new TreasuryFund();
+        for (double rate : new double[]{0, TreasuryFund.WITHDRAWAL_STEP, TreasuryFund.MAX_WITHDRAWAL_STEPS * TreasuryFund.WITHDRAWAL_STEP}) {
+            dial.setWithdrawal(rate);
+            double paid = dial.dueOn(1200, 1200);
+            String expected = paid == 0 ? "None" : paid == 1200 * TreasuryFund.IDLE_TRANSFER_SHARE
+                    ? "1/" + Math.round(1 / TreasuryFund.IDLE_TRANSFER_SHARE) + " monthly" : Money.pct2(paid / 1200) + " monthly";
+            check("excess cash at " + Money.pct2(rate) + " matches the payment " + paid + " on 1200", expected.equals(FinancesBench.excessTransfer(dial)), FinancesBench.excessTransfer(dial));
+            dial.setWithdrawalRule(TreasuryFund.WithdrawalRule.WHAT_IT_EARNS);
+            check("Income ignores the dormant rate of " + Money.pct2(rate), dial.dueOn(1200, 1200) == 0 && "None".equals(FinancesBench.excessTransfer(dial)));
+            dial.setWithdrawalRule(TreasuryFund.WithdrawalRule.SHARE_OF_WORTH);
+        }
         // (Section 5 emptied the fund and played on, so what it holds now is what its rule has bought since.)
         check("fixture: it holds shares, several of them, and cash", FundView.positions(g).stream().filter(FundView.Position::isShare).count() >= 2
                 && fund.getCash() > 0, fund.getCash() + " in its cash, " + g.getCash() + " in the treasury, " + FundView.positions(g).size() + " holdings");
@@ -1414,7 +1425,7 @@ public class FinancesPanelCheck {
                     same(g.fundTransferDue(), owed) && Money.money(g.fundTransferDue()).equals(b.fundOwes("due")) && Money.money(owed).equals(b.fundOwes("earned")),
                     b.fundOwes("due") + " / " + b.fundOwes("earned") + " against " + Money.money(owed));
             if (FundView.portfolio(g).transferShort() == 0)
-                check("Income reports the active rule in the transfer tile" + form, "Previous month's income".equals(b.transferNote()), b.transferNote());
+                check("Income reports the active rule in the transfer tile" + form, "Current rule · Income".equals(b.transferNote()), b.transferNote());
             check("...and the steps dial is drawn only under A share of its worth" + form, !b.rulesSay("MONTHLY WITHDRAWAL") && !b.rulesSay("ESTIMATE"));
             if (!wide) check("...the rules still docked" + form, FinancesBench.FUND_DOCK.equals(b.docked()) && b.dockedCards() == 1);
 

@@ -402,7 +402,7 @@ final class FundScreen {
         String incomeNote = incomeNote(p.transferLastMonth(), p.incomeLastMonth());
         String transferNote = p.transferShort() > 0 ? d(g, p.transferShort()) + (g.getFund().getToRaise() > 0
                         ? " in sales for next month" : " unpaid · insufficient cash")
-                : g.getFund().paysWhatItEarns() ? "Previous month's income" : withdrawalShare(g.getFund().getWithdrawal());
+                : currentWithdrawal(f);
         return new Hero(d(g, p.value()), ret, tone, since, sinceInfo, d(g, p.cash()), cashNote, d(g, p.incomeLastMonth()),
                 incomeNote, d(g, p.transferLastMonth()), transferNote,
                 // Amber only for what is not paid (0.7.102, Jerus's B): over the default the short is what the step
@@ -1294,24 +1294,23 @@ final class FundScreen {
     }
 
     /** The verdict's words: what the fund paid the treasury against what it earned (pure: the probe reads them). It has no danger line, so nothing here is a verdict's colour. */
-    static String verdictTitle(double transfer, double income, boolean earns) {
+    static String verdictTitle(double transfer, double income) {
         if (!(transfer > 0)) return "No treasury transfer last month";
         if (!(income > 0)) return "Treasury transfer without income";
         double ratio = transfer / income;
-        if (earns || Math.abs(ratio - 1) < .005) return earns ? "Treasury transfer from prior income" : "Treasury transfer matches income";
+        if (Math.abs(ratio - 1) < .005) return "Treasury transfer matches income";
         if (ratio < 1) return "Treasury transfer below income";
         if (Math.abs(ratio - 2) < .05) return "Treasury transfer at twice income";
         return String.format("Treasury transfer %.1f× income", ratio);
     }
 
-    /** ...and the line under it: what went out and by which rule, and what came in against it. */
+    /** Keep the last payment separate from the rule selected for the next one. */
     static String verdictLine(Game g, FundView.Portfolio p) {
-        TreasuryFund f = g.getFund();
-        String rule = f.paysWhatItEarns() ? "Previous month's income" : withdrawalShare(f.getWithdrawal());
-        return "Last month · transfer " + d(g, p.transferLastMonth()) + " · " + rule
+        return "Last month · transfer " + d(g, p.transferLastMonth())
                 + " · income " + d(g, p.incomeLastMonth()) + " (" + INCOME_KINDS + ")"
                 + (p.transferLastMonth() > 0 && p.incomeLastMonth() > 0 ? " · coverage "
-                + pct1(p.incomeLastMonth() / p.transferLastMonth()).replace(".0%", "%") : "");
+                + pct1(p.incomeLastMonth() / p.transferLastMonth()).replace(".0%", "%") : "")
+                + " · " + currentWithdrawal(g.getFund());
     }
 
     /**
@@ -1331,7 +1330,7 @@ final class FundScreen {
     VBox verdictCard(Game g) {
         FundView.Portfolio p = FundView.portfolio(g);
         boolean empty = p.value() == 0 && p.putIn() == 0;
-        Label title = strongWords(empty ? "No deposits yet" : verdictTitle(p.transferLastMonth(), p.incomeLastMonth(), g.getFund().paysWhatItEarns()),
+        Label title = strongWords(empty ? "No deposits yet" : verdictTitle(p.transferLastMonth(), p.incomeLastMonth()),
                 Palette.SIZE_HEADING + 2, Palette.TEXT_HEAD);
         VBox words = Kept.column(2, title);
         if (!empty) words.getChildren().add(Kept.scope("flows", () -> words(verdictLine(g, p), Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL)));
@@ -2935,8 +2934,10 @@ final class FundScreen {
     }
 
     /** The withdrawal in a few words, as the page's head reads it: "0.25% of its worth a month". */
-    static String withdrawalShare(double rate) {
-        return rate > 0 ? pct2(rate) + " of value monthly" : "withdrawals off";
+    static String currentWithdrawal(TreasuryFund fund) {
+        if (fund.paysWhatItEarns()) return "Current rule · Income";
+        double rate = fund.getWithdrawal();
+        return rate > 0 ? "Current rule · " + pct2(rate) + " of value monthly" : "Withdrawals off now";
     }
 
     /**

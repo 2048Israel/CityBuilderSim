@@ -1,4 +1,4 @@
-# FundScreen.java - 3,343 lines · 157 methods · 40 constants · interface
+# FundScreen.java - 3,344 lines · 157 methods · 40 constants · interface
 
 `ham/citybuildersim/ui/FundScreen.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -51,23 +51,23 @@
 | 1117 | PORTFOLIO - what is it worth, has it made money, and on what? |
 | 1151 | · · the hero: its worth, its return, what made it; the chart |
 | 1189 | THE CITY'S FUND, ONE PAGE (UX22, mockup 6) - what is it doing, what is it |
-| 1353 | · what it holds: a treemap with its search box |
-| 1541 | · its cash last month: a waterfall |
-| 1857 | SEARCH - what can the fund buy, and what is it doing? |
-| 2048 | A SECURITY - what is it, what has it done, and what do we have in it? |
-| 2059 | · · the left: its head, its chart, its facts, its book, its record |
-| 2103 | · · the right: your position, and the ticket |
-| 2370 | · the ticket |
-| 2400 | · · buy or sell; by amount or by quantity |
-| 2419 | · · the figure and its steps |
-| 2461 | · · the price |
-| 2464 | · · the quote |
-| 2472 | · · the action |
-| 2486 | · · this security's orders: waiting, and on the book |
-| 2641 | ACTIVITY - what has the fund done, and what was done to it? |
-| 2726 | ITS RULES, DOCKED (UX22) - how does it run, and how do I move money? |
-| 2899 | · THE WITHDRAWAL (0.7.48, C2) |
-| 3173 | THE BANK'S LOANS (LP4) - what does the bank sell, what does the fund take of it, and what will it order? |
+| 1352 | · what it holds: a treemap with its search box |
+| 1540 | · its cash last month: a waterfall |
+| 1856 | SEARCH - what can the fund buy, and what is it doing? |
+| 2047 | A SECURITY - what is it, what has it done, and what do we have in it? |
+| 2058 | · · the left: its head, its chart, its facts, its book, its record |
+| 2102 | · · the right: your position, and the ticket |
+| 2369 | · the ticket |
+| 2399 | · · buy or sell; by amount or by quantity |
+| 2418 | · · the figure and its steps |
+| 2460 | · · the price |
+| 2463 | · · the quote |
+| 2471 | · · the action |
+| 2485 | · · this security's orders: waiting, and on the book |
+| 2640 | ACTIVITY - what has the fund done, and what was done to it? |
+| 2725 | ITS RULES, DOCKED (UX22) - how does it run, and how do I move money? |
+| 2898 | · THE WITHDRAWAL (0.7.48, C2) |
+| 3174 | THE BANK'S LOANS (LP4) - what does the bank sell, what does the fund take of it, and what will it order? |
 
 ## Constants
 
@@ -89,30 +89,30 @@
 | 1132 | `FundScreen.HERO_INFO` | `"Fund value includes cash.Return uses Modified Dietz over the selected period...` | THE CITY'S FUND's (i). |
 | 1198 | `FundScreen.PART_HOLDINGS` | `"holdings", PART_MONTH = "month", PART_RULES = "rules"` | The parts of the page an old page's name scrolls to: the holdings and their box (Search, Holdings), the month's waterfall (Activity) and the rules (Rules & cash). |
 | 1246 | `FundScreen.VERDICT` | `"fund.verdict"` | The key in a verdict card's properties that says it is the fund's verdict, for the bench to find it. |
-| 1356 | `FundScreen.FILL_BANK` | `"#5a4a1c", FILL_BIG = "#1e4f86", FILL_SHARE = "#2b4f74", FILL_BOND = "#22405f...` | The treemap's fills, from mockup 6: the bank's block amber, a share the fund holds a tenth of or more the deep blue, the rest of the shares lighter, a bond darker, and its cash grey. |
-| 1359 | `FundScreen.BIG_BLOCK` | `.10` | A holding is a big block, in the deep blue, from this share of the fund. |
-| 1362 | `FundScreen.TREEMAP_NARROW` | `170, TREEMAP_WIDE = 260` | The treemap's height in the panel and laid wide. |
-| 1365 | `FundScreen.BLOCK` | `"fund.block", BLOCK_WORTH = "fund.block.worth"` | The key in a block's properties that names its holding ("S:Automotive", "B:142", or CASH), and the worth it is sized by, for the bench to read. |
-| 1368 | `FundScreen.CASH` | `"cash"` | The block that is the fund's cash: no security page, so no door. |
-| 1544 | `FundScreen.FLOW_IN` | `Palette.MONEY, FLOW_OUT = "#b0563b"` | A waterfall step in, and out: money's blue, and the mockup's rust, which says out and not bad. |
-| 1547 | `FundScreen.MONTH_INFO` | `"Monthly investment cash flows and treasury transfers.Open Wide for the full ...` | ITS CASH LAST MONTH's (i). |
-| 1568 | `FundScreen.MONTH` | `"fund.month"` | The key in the waterfall card's properties, for the bench. |
-| 1659 | `FundScreen.HOLDINGS_INFO` | `"Average cost equals adjusted cost base divided by units.Sales reduce cost pr...` | HOLDINGS' (i). |
-| 1749 | `FundScreen.POP_MILLIS` | `220` | How long a payment's pop takes each way. |
-| 1752 | `FundScreen.KINDS_INFO` | `"Lifetime gain by asset class equals current value plus proceeds and income m...` | SINCE IT BEGAN, BY KIND's (i). |
-| 1862 | `FundScreen.FILTERS` | `{ "All", "Shares", "Bonds", "Held" }` | Search's chips. |
-| 1865 | `FundScreen.SEARCH_INFO` | `"Search listed shares, outstanding corporate bonds and holdings by issuer, bo...` | Search's (i): the spec's D1. |
-| 1869 | `FundScreen.FOUND` | `"fund.found"` | The key in a result row's properties that names its security, for the bench to read. |
-| 2384 | `FundScreen.TICKET_INFO` | `"Orders reset monthly.Yours posts last next month and expires at month-end." ...` | THE ORDER TICKET's (i). |
-| 2646 | `FundScreen.GROUPS` | `{ "All", FundView.TRADES, FundView.INCOME, FundView.MONEY, FundView.EVENTS }` | Activity's chips: every row, or one group of them (FundView.groupOf()). |
-| 2739 | `FundScreen.DOCK` | `"finances-fund"` | The key the fund's rules are docked under (PageDock), and the fund's other docked cards' if any come. |
-| 2742 | `FundScreen.RULE_NAMES` | `{ "% of value", "Income" }` | The withdrawal's two rules as its switch names them, in TreasuryFund.WithdrawalRule's order. |
-| 2745 | `FundScreen.OWES` | `"fund.owes"` | The key in a line's properties that says it is what the rule owes, for the bench to find it: "due" for next month's transfer, "earned" for the income behind it. |
-| 2902 | `FundScreen.WITHDRAWAL_LADDER` | `520` | The withdrawal's ladder: the card runs the page's width, the dial at the left and what it would do beside it. |
-| 2915 | `FundScreen.WITHDRAWAL_CAVEAT_INFO` | `"Next month's opening value may change with prices, dividends, coupons and le...` | Limitations of the withdrawal estimate. |
-| 3034 | `FundScreen.RESCUE_BOOK_INFO` | `"Bank rescue assets include shares from resolutions, preferred shares and war...` | The rescue book's (i). |
-| 3185 | `FundScreen.LOANS_TITLE` | `"THE BANK'S LOANS"` | THE BANK'S LOANS' caption (LP4): KeptBench knows the card by it. |
-| 3188 | `FundScreen.LOANS_INFO` | `"The bank sells new loans monthly.Prices per 100 reflect local rates and expe...` | THE BANK'S LOANS' (i). |
+| 1355 | `FundScreen.FILL_BANK` | `"#5a4a1c", FILL_BIG = "#1e4f86", FILL_SHARE = "#2b4f74", FILL_BOND = "#22405f...` | The treemap's fills, from mockup 6: the bank's block amber, a share the fund holds a tenth of or more the deep blue, the rest of the shares lighter, a bond darker, and its cash grey. |
+| 1358 | `FundScreen.BIG_BLOCK` | `.10` | A holding is a big block, in the deep blue, from this share of the fund. |
+| 1361 | `FundScreen.TREEMAP_NARROW` | `170, TREEMAP_WIDE = 260` | The treemap's height in the panel and laid wide. |
+| 1364 | `FundScreen.BLOCK` | `"fund.block", BLOCK_WORTH = "fund.block.worth"` | The key in a block's properties that names its holding ("S:Automotive", "B:142", or CASH), and the worth it is sized by, for the bench to read. |
+| 1367 | `FundScreen.CASH` | `"cash"` | The block that is the fund's cash: no security page, so no door. |
+| 1543 | `FundScreen.FLOW_IN` | `Palette.MONEY, FLOW_OUT = "#b0563b"` | A waterfall step in, and out: money's blue, and the mockup's rust, which says out and not bad. |
+| 1546 | `FundScreen.MONTH_INFO` | `"Monthly investment cash flows and treasury transfers.Open Wide for the full ...` | ITS CASH LAST MONTH's (i). |
+| 1567 | `FundScreen.MONTH` | `"fund.month"` | The key in the waterfall card's properties, for the bench. |
+| 1658 | `FundScreen.HOLDINGS_INFO` | `"Average cost equals adjusted cost base divided by units.Sales reduce cost pr...` | HOLDINGS' (i). |
+| 1748 | `FundScreen.POP_MILLIS` | `220` | How long a payment's pop takes each way. |
+| 1751 | `FundScreen.KINDS_INFO` | `"Lifetime gain by asset class equals current value plus proceeds and income m...` | SINCE IT BEGAN, BY KIND's (i). |
+| 1861 | `FundScreen.FILTERS` | `{ "All", "Shares", "Bonds", "Held" }` | Search's chips. |
+| 1864 | `FundScreen.SEARCH_INFO` | `"Search listed shares, outstanding corporate bonds and holdings by issuer, bo...` | Search's (i): the spec's D1. |
+| 1868 | `FundScreen.FOUND` | `"fund.found"` | The key in a result row's properties that names its security, for the bench to read. |
+| 2383 | `FundScreen.TICKET_INFO` | `"Orders reset monthly.Yours posts last next month and expires at month-end." ...` | THE ORDER TICKET's (i). |
+| 2645 | `FundScreen.GROUPS` | `{ "All", FundView.TRADES, FundView.INCOME, FundView.MONEY, FundView.EVENTS }` | Activity's chips: every row, or one group of them (FundView.groupOf()). |
+| 2738 | `FundScreen.DOCK` | `"finances-fund"` | The key the fund's rules are docked under (PageDock), and the fund's other docked cards' if any come. |
+| 2741 | `FundScreen.RULE_NAMES` | `{ "% of value", "Income" }` | The withdrawal's two rules as its switch names them, in TreasuryFund.WithdrawalRule's order. |
+| 2744 | `FundScreen.OWES` | `"fund.owes"` | The key in a line's properties that says it is what the rule owes, for the bench to find it: "due" for next month's transfer, "earned" for the income behind it. |
+| 2901 | `FundScreen.WITHDRAWAL_LADDER` | `520` | The withdrawal's ladder: the card runs the page's width, the dial at the left and what it would do beside it. |
+| 2914 | `FundScreen.WITHDRAWAL_CAVEAT_INFO` | `"Next month's opening value may change with prices, dividends, coupons and le...` | Limitations of the withdrawal estimate. |
+| 3035 | `FundScreen.RESCUE_BOOK_INFO` | `"Bank rescue assets include shares from resolutions, preferred shares and war...` | The rescue book's (i). |
+| 3186 | `FundScreen.LOANS_TITLE` | `"THE BANK'S LOANS"` | THE BANK'S LOANS' caption (LP4): KeptBench knows the card by it. |
+| 3189 | `FundScreen.LOANS_INFO` | `"The bank sells new loans monthly.Prices per 100 reflect local rates and expe...` | THE BANK'S LOANS' (i). |
 
 ## Fields (state)
 
@@ -149,15 +149,15 @@
 | 1201 | `private String part` | The part an old page's name asked for, to scroll to once the page is drawn (asked(), landOnPart()); null for none. |
 | 1204 | `private final Map<String, Node> parts` | The nodes the parts are, as the last draw made them. |
 | 1207 | `boolean searched` | Whether the results of Search's box are listed: a chip was pressed, or the old Search page was named. |
-| 1467 | `private double[] worth` |  |
-| 3181 | `LoanPackage.Kind loansKind` | The kind of loans the order is for, and its amount: kept across the clock's redraws as the order ticket's fields are. |
-| 3182 | `MoneyDraft loansAmount` |  |
+| 1466 | `private double[] worth` |  |
+| 3182 | `LoanPackage.Kind loansKind` | The kind of loans the order is for, and its amount: kept across the clock's redraws as the order ticket's fields are. |
+| 3183 | `MoneyDraft loansAmount` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 73 | 3271 | **type** `final class FundScreen` | The city's fund on the Finances tab, as a brokerage (0.7.39), one page since UX22: a verdict, its worth over the years, what it holds as a treemap with a Search box, its cash last month as a waterfall and its rules do... |
+| 73 | 3272 | **type** `final class FundScreen` | The city's fund on the Finances tab, as a brokerage (0.7.39), one page since UX22: a verdict, its worth over the years, what it holds as a treemap with a Search box, its cash last month as a waterfall and its rules do... |
 | 79 | 4 | `FundScreen(UserInterface ui, FinancesScreen fin)` |  |
 
 ### THE PAGES (lines 84-125)
@@ -269,7 +269,7 @@
 | 1122 | 8 | `static String holdsInfo(TreasuryFund fund)` | WHAT IT HOLDS' (i). |
 | 1136 | 52 | `Node worthCard(Game g)` | WHAT IT IS WORTH: the fund's worth and its return over the chart's window, what made it, and the worth over the years with the bank's rescue marked (the old Portfolio's hero, drawn in the one page's column). |
 
-### THE CITY'S FUND, ONE PAGE (UX22, mockup 6) - what is it doing, what is it (lines 1189-1352)
+### THE CITY'S FUND, ONE PAGE (UX22, mockup 6) - what is it doing, what is it (lines 1189-1351)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -277,153 +277,153 @@
 | 1226 | 12 | `private void landOnPart()` | The page scrolled to the part a door named, once: a month's redraw never moves it again. |
 | 1240 | 4 | `private<T extends Node> T partOf(String key, T node)` | Names a part of the page for landOnPart(). |
 | 1253 | 42 | `void fundPage(VBox page)` | The one page: the verdict, the fund's worth over the years, what it holds as a treemap with its search box, and its cash last month as a waterfall; its rules docked beside the panel, or in the wide page's own column b... |
-| 1297 | 9 | `static String verdictTitle(double transfer, double income, boolean earns)` | The verdict's words: what the fund paid the treasury against what it earned (pure: the probe reads them). |
-| 1308 | 8 | `static String verdictLine(Game g, FundView.Portfolio p)` | ...and the line under it: what went out and by which rule, and what came in against it. |
-| 1322 | 7 | `private static Label strongWords(String text, int size, String tone)` | Words that wrap, in the strong face at a size, their style set once. |
-| 1331 | 14 | `VBox verdictCard(Game g)` | The verdict at the top: the fund's icon in money's blue and what it is doing, in ink. |
-| 1347 | 5 | `static List<ChartModel.Mark> rescueMarks(Game g)` | What the rescue of the bank drew on the fund, as marks over the worth's chart: each resolution's month and what the city paid (TreasuryFund.getResolutions()). |
+| 1297 | 9 | `static String verdictTitle(double transfer, double income)` | The verdict's words: what the fund paid the treasury against what it earned (pure: the probe reads them). |
+| 1308 | 7 | `static String verdictLine(Game g, FundView.Portfolio p)` | Keep the last payment separate from the rule selected for the next one. |
+| 1321 | 7 | `private static Label strongWords(String text, int size, String tone)` | Words that wrap, in the strong face at a size, their style set once. |
+| 1330 | 14 | `VBox verdictCard(Game g)` | The verdict at the top: the fund's icon in money's blue and what it is doing, in ink. |
+| 1346 | 5 | `static List<ChartModel.Mark> rescueMarks(Game g)` | What the rescue of the bank drew on the fund, as marks over the worth's chart: each resolution's month and what the city paid (TreasuryFund.getResolutions()). |
 
-### what it holds: a treemap with its search box (lines 1353-1540)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1371 | 1 | **type** `record Cell(String key, String name, String icon, double worth, String fill, String note)` | One block of the treemap: what it is, what it is worth, and how it is drawn. |
-| 1374 | 18 | `static List<Cell> cells(Game g)` | The blocks the fund's holdings and its cash make, the largest first: every holding worth anything, sized by its worth (pure: the probe reads them). |
-| 1397 | 28 | `VBox holdingsSection(Game g)` | WHAT IT HOLDS as a map of its worth: a block a holding, its area its worth's share of the fund, a click on one opening its page; over it the search box and its four chips, and under them the results once words are typ... |
-| 1427 | 33 | `private VBox blockNode(Game g, Cell c, double whole)` | One block: its name with its icon, its worth and its share of the fund, whichever of them the block is big enough to hold (Treemap.fit()). |
-| 1466 | 74 | **type** `static final class Treemap extends javafx.scene.layout.Pane` | The map of the holdings (UX22): its blocks are the children, each sized by the worth it was given - squarified (Bruls, Huizing and van Wijk), so the blocks stay near square - and laid out to the pane's own width and h... |
-| 1470 | 8 | `void set(List<Region> blocks, double[] worth, double height)` _(in FundScreen.Treemap)_ | The blocks, largest first, and their worths; the height the map is held to. |
-| 1479 | 15 | `protected void layoutChildren()` _(in FundScreen.Treemap)_ |  |
-| 1496 | 10 | `private static void fit(Region block, double w, double h)` _(in FundScreen.Treemap)_ | The words a block has room for: each of its labels shown while it fits the block's width and the height left, none after one that does not. |
-| 1511 | 28 | `static double[][] squarify(double[] area, double x, double y, double w, double h)` _(in FundScreen.Treemap)_ | The squarified layout of `area` (descending, their sum the rectangle's): rows laid along the shorter side, each row grown while it makes its worst block no less square. |
-
-### its cash last month: a waterfall (lines 1541-1856)
+### what it holds: a treemap with its search box (lines 1352-1539)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1550 | 12 | `static List<Pieces.Step> monthSteps(Game g)` | The month's steps, in the order they are drawn: what came in, then what went out. |
-| 1563 | 3 | `private static void step(List<Pieces.Step> out, String name, double amount, String icon)` |  |
-| 1571 | 11 | `VBox monthCard(Game g)` | ITS CASH LAST MONTH: the waterfall of what came in and went out. |
-| 1587 | 9 | `private VBox walkLines(Game g, FundView.RangeWalk w)` | What the window's return is, in figures (UX11): worth at its start, what was put in and taken out since, what it made, worth at its end. |
-| 1598 | 9 | `private HBox pressed(HBox row, Runnable go)` | A row of the panel that opens something: its look under the pointer, and its press. |
-| 1609 | 22 | `TimeChart worthChart(Game g)` | The fund's worth and the net put in on City History's big chart, the FUND and BANK decisions as flags. |
-| 1633 | 24 | `VBox holdsCard(Game g)` | WHAT IT HOLDS: the four parts as one bar, and the shares against the rule's aim (the Holdings page's until 0.7.39, moved whole). |
-| 1663 | 20 | `VBox holdingsCard(Game g)` |  |
-| 1684 | 5 | `static Label groupHead(String text)` |  |
-| 1691 | 27 | `static VBox figureCell(String value, String tone, String note, double width)` | A figure in a column, right-aligned, wrapping rather than cut, with a muted line under it (null: none). |
-| 1720 | 7 | `String iconOf(String key)` | The icon a holding is drawn with: its sector's, the bank's, a bond's paper, the safe for the preferred. |
-| 1729 | 6 | `static String colourOf(String key)` | ...and its colour. |
-| 1737 | 10 | `static void pop(Label l)` | A label grown a little and back, once, as a month lands on it. |
-| 1755 | 51 | `VBox kindsCard(Game g)` |  |
-| 1807 | 33 | `VBox closedCard(Game g)` |  |
-| 1841 | 15 | `HBox closedRow(Closed c)` |  |
+| 1370 | 1 | **type** `record Cell(String key, String name, String icon, double worth, String fill, String note)` | One block of the treemap: what it is, what it is worth, and how it is drawn. |
+| 1373 | 18 | `static List<Cell> cells(Game g)` | The blocks the fund's holdings and its cash make, the largest first: every holding worth anything, sized by its worth (pure: the probe reads them). |
+| 1396 | 28 | `VBox holdingsSection(Game g)` | WHAT IT HOLDS as a map of its worth: a block a holding, its area its worth's share of the fund, a click on one opening its page; over it the search box and its four chips, and under them the results once words are typ... |
+| 1426 | 33 | `private VBox blockNode(Game g, Cell c, double whole)` | One block: its name with its icon, its worth and its share of the fund, whichever of them the block is big enough to hold (Treemap.fit()). |
+| 1465 | 74 | **type** `static final class Treemap extends javafx.scene.layout.Pane` | The map of the holdings (UX22): its blocks are the children, each sized by the worth it was given - squarified (Bruls, Huizing and van Wijk), so the blocks stay near square - and laid out to the pane's own width and h... |
+| 1469 | 8 | `void set(List<Region> blocks, double[] worth, double height)` _(in FundScreen.Treemap)_ | The blocks, largest first, and their worths; the height the map is held to. |
+| 1478 | 15 | `protected void layoutChildren()` _(in FundScreen.Treemap)_ |  |
+| 1495 | 10 | `private static void fit(Region block, double w, double h)` _(in FundScreen.Treemap)_ | The words a block has room for: each of its labels shown while it fits the block's width and the height left, none after one that does not. |
+| 1510 | 28 | `static double[][] squarify(double[] area, double x, double y, double w, double h)` _(in FundScreen.Treemap)_ | The squarified layout of `area` (descending, their sum the rectangle's): rows laid along the shorter side, each row grown while it makes its worst block no less square. |
 
-### SEARCH - what can the fund buy, and what is it doing? (lines 1857-2047)
+### its cash last month: a waterfall (lines 1540-1855)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1872 | 1 | `boolean searching()` | Whether the results are listed: words are typed, or a chip was pressed (the old Search tab listed the market on an empty box; the page's treemap is the market of what it holds, so the list waits to be asked for). |
-| 1878 | 41 | `VBox searchBlock(Game g)` | Search as the holdings' box (UX22): the box and its four chips over the results, the old Search tab's - FundView.search() on what is typed, the results refilled in place as the box is typed in, a result opening its se... |
-| 1921 | 46 | `void fillResults(Game g, VBox results)` | The results, refilled in place as the box is typed in (a redraw would lose the next key). |
-| 1968 | 48 | `HBox foundRow(Game g, Found f)` |  |
-| 2018 | 16 | `private HBox narrowFound(Found f, VBox named)` | A result in the panel: what it is, its price and its move, and what the fund holds of it under its name. |
-| 2035 | 6 | `static Region spacer(double w)` |  |
-| 2043 | 4 | `static List<Integer> months(Game g, int n)` | The last `n` months of the history's axis, for a sparkline of n points. |
+| 1549 | 12 | `static List<Pieces.Step> monthSteps(Game g)` | The month's steps, in the order they are drawn: what came in, then what went out. |
+| 1562 | 3 | `private static void step(List<Pieces.Step> out, String name, double amount, String icon)` |  |
+| 1570 | 11 | `VBox monthCard(Game g)` | ITS CASH LAST MONTH: the waterfall of what came in and went out. |
+| 1586 | 9 | `private VBox walkLines(Game g, FundView.RangeWalk w)` | What the window's return is, in figures (UX11): worth at its start, what was put in and taken out since, what it made, worth at its end. |
+| 1597 | 9 | `private HBox pressed(HBox row, Runnable go)` | A row of the panel that opens something: its look under the pointer, and its press. |
+| 1608 | 22 | `TimeChart worthChart(Game g)` | The fund's worth and the net put in on City History's big chart, the FUND and BANK decisions as flags. |
+| 1632 | 24 | `VBox holdsCard(Game g)` | WHAT IT HOLDS: the four parts as one bar, and the shares against the rule's aim (the Holdings page's until 0.7.39, moved whole). |
+| 1662 | 20 | `VBox holdingsCard(Game g)` |  |
+| 1683 | 5 | `static Label groupHead(String text)` |  |
+| 1690 | 27 | `static VBox figureCell(String value, String tone, String note, double width)` | A figure in a column, right-aligned, wrapping rather than cut, with a muted line under it (null: none). |
+| 1719 | 7 | `String iconOf(String key)` | The icon a holding is drawn with: its sector's, the bank's, a bond's paper, the safe for the preferred. |
+| 1728 | 6 | `static String colourOf(String key)` | ...and its colour. |
+| 1736 | 10 | `static void pop(Label l)` | A label grown a little and back, once, as a month lands on it. |
+| 1754 | 51 | `VBox kindsCard(Game g)` |  |
+| 1806 | 33 | `VBox closedCard(Game g)` |  |
+| 1840 | 15 | `HBox closedRow(Closed c)` |  |
 
-### A SECURITY - what is it, what has it done, and what do we have in it? (lines 2048-2369)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2052 | 80 | `void securityPage(VBox page)` |  |
-| 2134 | 11 | `static String windowMove(double[] series, List<Integer> axis, ChartModel window)` | The move over a chart's window, in ink: "▲ 4.3% over 10Y". |
-| 2147 | 24 | `TimeChart priceChart(Game g, int c)` | A company's price a share today, its fair value, and the fund's average cost, on City History's chart. |
-| 2173 | 21 | `VBox cashFlowCard(Game g, CorporateBond b)` | A bond's chart is what it still pays (the spec's D9): a column a calendar year, its coupons and its face, the fund's part solid. |
-| 2196 | 35 | `GridPane factsGrid(Game g, String key, List<String[]> facts)` | KEY STATS: eight tiles, four across; the market book against the cap as a bullet bar. |
-| 2233 | 37 | `Node bookCard(Game g, String key)` | THE BOOK: today's depth, asks over bids, a row a price level, each with what rests there. |
-| 2271 | 28 | `Node depthRow(Game g, OrderBook.Level l, boolean bid, double most, boolean bond)` |  |
-| 2301 | 13 | `VBox recordCard(Game g, String key)` | This security's own record: its newest SECURITY_ROWS lines. |
-| 2316 | 18 | `VBox positionCard(Game g, String key)` | YOUR POSITION. |
-| 2342 | 16 | `static HBox narrowLine(String label, String value, String tone)` | A line in the security page's right column, 412 at the 1,389 window: its words at the left and its figure at the right, both wrapping rather than cut - FinancesScreen.cardLine()'s figure is never cut, and a long quote... |
-| 2360 | 9 | `VBox stakeCard(Game g)` | The city's stake in its bank as a ring, with a door to the Bank tab's owners (the rescue book's card's, here too). |
-
-### the ticket (lines 2370-2640)
+### SEARCH - what can the fund buy, and what is it doing? (lines 1856-2046)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2373 | 9 | `void resetTicket(String key)` | A new security's ticket: buy, by amount, nothing chosen, at fair value. |
-| 2392 | 99 | `VBox ticketCard(Game g, String key)` |  |
-| 2493 | 20 | `Node priceChips(Game g, String key, boolean bond)` | The price chips: fair value (the rule's ask; a bond's value, the rule's), the best bid, the best ask, the last trade, and a step of 1% of fair either way. |
-| 2515 | 13 | `static Map<String, String> priceChoices(Game g, String key)` | The price chips' words and the kind each picks: fair value (the rule's ask; a bond's value, the rule's price both ways) first, then the best bid, the best ask and the last trade where the book has them. |
-| 2530 | 7 | `static String[] ticketFigure(Game g, Ticket t, boolean bond, boolean byAmount, double amount)` | The ticket's figure in words, and the other unit it comes to: "D$1.0M" and "≈ 9.87 shares". |
-| 2539 | 1 | `void press(Game g, String key, Ticket t)` | The action button's press: review, then place. |
-| 2542 | 20 | `void press(Game g, String key, Ticket t, int epoch, MoneyDraft sum)` | ...the ticket drawn in the money's `epoch` from the draft `sum`: placed only in it. |
-| 2564 | 16 | `static void place(Game g, String key, boolean buy, Ticket t, MoneyDraft sum)` | Places the ticket's order through Game's own calls - what the reviewed press does (the probe's path too): a buy of the quote's money, a sale of its units, at the ticket's price (0 is fair value). |
-| 2582 | 27 | `VBox waitingFor(Game g, String key)` | The player's orders for one security - or all, with `key` null: waiting for the step, each with Cancel, and on the book, filled so far. |
-| 2610 | 5 | `static Label captionLine(String text)` |  |
-| 2616 | 9 | `HBox orderRow(String words, String act, Runnable go)` |  |
-| 2627 | 13 | `static String orderWords(Game g, TreasuryFund.HandOrder o, boolean posted)` | An order of the player's, in words: "Buy D$4.0M of Construction at fair value", or posted, "...: 0 of 39.47 filled". |
+| 1871 | 1 | `boolean searching()` | Whether the results are listed: words are typed, or a chip was pressed (the old Search tab listed the market on an empty box; the page's treemap is the market of what it holds, so the list waits to be asked for). |
+| 1877 | 41 | `VBox searchBlock(Game g)` | Search as the holdings' box (UX22): the box and its four chips over the results, the old Search tab's - FundView.search() on what is typed, the results refilled in place as the box is typed in, a result opening its se... |
+| 1920 | 46 | `void fillResults(Game g, VBox results)` | The results, refilled in place as the box is typed in (a redraw would lose the next key). |
+| 1967 | 48 | `HBox foundRow(Game g, Found f)` |  |
+| 2017 | 16 | `private HBox narrowFound(Found f, VBox named)` | A result in the panel: what it is, its price and its move, and what the fund holds of it under its name. |
+| 2034 | 6 | `static Region spacer(double w)` |  |
+| 2042 | 4 | `static List<Integer> months(Game g, int n)` | The last `n` months of the history's axis, for a sparkline of n points. |
 
-### ACTIVITY - what has the fund done, and what was done to it? (lines 2641-2725)
+### A SECURITY - what is it, what has it done, and what do we have in it? (lines 2047-2368)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2649 | 44 | `void recordCards(VBox page)` | The record of the fund (the old Activity page, UX22): YOUR ORDERS, the chips and the months and years as tables. |
-| 2695 | 30 | `HBox actRow(Game g, Act a, boolean dated, String extra)` | One line of the record: what, by whom, units, money, realized, and "›" to its security; a grouped line opens. |
+| 2051 | 80 | `void securityPage(VBox page)` |  |
+| 2133 | 11 | `static String windowMove(double[] series, List<Integer> axis, ChartModel window)` | The move over a chart's window, in ink: "▲ 4.3% over 10Y". |
+| 2146 | 24 | `TimeChart priceChart(Game g, int c)` | A company's price a share today, its fair value, and the fund's average cost, on City History's chart. |
+| 2172 | 21 | `VBox cashFlowCard(Game g, CorporateBond b)` | A bond's chart is what it still pays (the spec's D9): a column a calendar year, its coupons and its face, the fund's part solid. |
+| 2195 | 35 | `GridPane factsGrid(Game g, String key, List<String[]> facts)` | KEY STATS: eight tiles, four across; the market book against the cap as a bullet bar. |
+| 2232 | 37 | `Node bookCard(Game g, String key)` | THE BOOK: today's depth, asks over bids, a row a price level, each with what rests there. |
+| 2270 | 28 | `Node depthRow(Game g, OrderBook.Level l, boolean bid, double most, boolean bond)` |  |
+| 2300 | 13 | `VBox recordCard(Game g, String key)` | This security's own record: its newest SECURITY_ROWS lines. |
+| 2315 | 18 | `VBox positionCard(Game g, String key)` | YOUR POSITION. |
+| 2341 | 16 | `static HBox narrowLine(String label, String value, String tone)` | A line in the security page's right column, 412 at the 1,389 window: its words at the left and its figure at the right, both wrapping rather than cut - FinancesScreen.cardLine()'s figure is never cut, and a long quote... |
+| 2359 | 9 | `VBox stakeCard(Game g)` | The city's stake in its bank as a ring, with a door to the Bank tab's owners (the rescue book's card's, here too). |
 
-### ITS RULES, DOCKED (UX22) - how does it run, and how do I move money? (lines 2726-2898)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2748 | 3 | `static TreasuryFund.WithdrawalRule ruleNamed(String name)` | The rule a switch's name picks. |
-| 2753 | 3 | `static String nameOf(TreasuryFund.WithdrawalRule rule)` | The rule's name for its switch. |
-| 2763 | 57 | `VBox rulesCard(Game g, boolean docked)` | The fund's rules in the dock's card shape: the withdrawal - its switch of the two rules, what the rule owes the treasury next month, and under A share of its worth the steps dial as it was (withdrawalCard()) - then th... |
-| 2826 | 19 | `void rulesDetails(VBox page, boolean narrow)` | What stands under the page after the rules (UX22): the cards of Rules & cash the docked card has no room for. |
-| 2847 | 5 | `static String dialInfo()` | The yearly share's (i). |
-| 2857 | 3 | `VBox dialCard(Game g)` | THE YEARLY SHARE, in full: what it reads against (UX22: its share and its steps are in the docked rules, rulesCard(); the card is what is left of the old THE YEARLY SHARE under them). |
-| 2862 | 12 | `FlowPane dialSteps(Game g)` | The yearly share's four steps, as chips (UX22: the card's, and the docked rules' too). |
-| 2876 | 22 | `VBox dialFacts(Game g)` | What the yearly share reads against, under its steps: the foreign debt's move left out, what the rollover keeps, the floor, the last pay-in and what it has been paid. |
-
-### THE WITHDRAWAL (0.7.48, C2) (lines 2899-3172)
+### the ticket (lines 2369-2639)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2905 | 8 | `static String withdrawalInfo()` | The withdrawal's (i). |
-| 2924 | 12 | `static String withdrawalWords(double rate)` | The withdrawal's status line (pure: the probe reads it): nothing at 0, Norway's rule at the default, and otherwise the year it makes - twelve times the rate, the rule's own arithmetic - and how soon, earning nothing, ... |
-| 2938 | 3 | `static String withdrawalShare(double rate)` | The withdrawal in a few words, as the page's head reads it: "0.25% of its worth a month". |
-| 2950 | 14 | `static java.util.function.DoubleFunction<List<Pieces.Effect>> withdrawalEffects(Game g)` | What the withdrawal would do at any value of its thumb (pure: the probe reads them), each PolicyPreview.fundWithdrawalAt() against the dial in force: next month's to the treasury, what its cash pays of it, the rest - ... |
-| 2966 | 13 | `VBox withdrawalCard(Game g, double ladderWidth, boolean stacked)` | THE WITHDRAWAL (0.7.48, C2): the dial on a Levers card, as the fare's on Infrastructure - its reading, its status, the ladder, what it would do, and its Apply once staged. |
-| 2981 | 7 | `static String transferInfo(TreasuryFund fund)` | The transfer's (i): the withdrawal dial in force, read. |
-| 2990 | 42 | `VBox transferCard(Game g)` | TO THE TREASURY: last month's, paid and not, this year's, next month's, and what came in. |
-| 3038 | 15 | `VBox rescueBookCard(Game g)` | THE RESCUE BOOK: the city's stake in its bank as a ring, the book's lines, and the preferred's terms (0.7.39). |
-| 3055 | 15 | `static List<String> rescueTerms(Game g)` | The preferred's terms and its warrants', a line each (0.7.39). |
-| 3072 | 3 | `private static double[] moneySteps(Game g, double value)` | Money steps shared by the fund's transfers, securities and loan orders. |
-| 3077 | 4 | `private static String moveInfo(Game g)` | What the fund can transfer, and the smallest step in the city's current money. |
-| 3083 | 9 | `VBox moveCard(Game g)` | PAY IN, DRAW OUT: the amount and its steps (FinancesScreen.fundAsk), and the two moves. |
-| 3094 | 33 | `List<Node> moveRows(Game g)` | What PAY IN, DRAW OUT asks and does: the amount, its steps and the two buttons (UX22: the card's, and the docked rules' too). |
-| 3129 | 5 | `static Press payInPress(Game g, double ask)` | PAY IN's press: choose, nothing in the treasury, or what it would move. |
-| 3136 | 5 | `static Press drawOutPress(Game g, double ask)` | DRAW OUT's press: only the fund's free cash - not what the player's buys hold - can be drawn. |
-| 3143 | 5 | `static String excessTransfer(TreasuryFund fund)` | The active rule on idle cash, as in TreasuryFund.dueOn and idlePartAt. |
-| 3150 | 22 | `VBox ruleCard(Game g)` | THE RULE: the shares against the aim, the cap in words, and the treasury's rescue setting. |
+| 2372 | 9 | `void resetTicket(String key)` | A new security's ticket: buy, by amount, nothing chosen, at fair value. |
+| 2391 | 99 | `VBox ticketCard(Game g, String key)` |  |
+| 2492 | 20 | `Node priceChips(Game g, String key, boolean bond)` | The price chips: fair value (the rule's ask; a bond's value, the rule's), the best bid, the best ask, the last trade, and a step of 1% of fair either way. |
+| 2514 | 13 | `static Map<String, String> priceChoices(Game g, String key)` | The price chips' words and the kind each picks: fair value (the rule's ask; a bond's value, the rule's price both ways) first, then the best bid, the best ask and the last trade where the book has them. |
+| 2529 | 7 | `static String[] ticketFigure(Game g, Ticket t, boolean bond, boolean byAmount, double amount)` | The ticket's figure in words, and the other unit it comes to: "D$1.0M" and "≈ 9.87 shares". |
+| 2538 | 1 | `void press(Game g, String key, Ticket t)` | The action button's press: review, then place. |
+| 2541 | 20 | `void press(Game g, String key, Ticket t, int epoch, MoneyDraft sum)` | ...the ticket drawn in the money's `epoch` from the draft `sum`: placed only in it. |
+| 2563 | 16 | `static void place(Game g, String key, boolean buy, Ticket t, MoneyDraft sum)` | Places the ticket's order through Game's own calls - what the reviewed press does (the probe's path too): a buy of the quote's money, a sale of its units, at the ticket's price (0 is fair value). |
+| 2581 | 27 | `VBox waitingFor(Game g, String key)` | The player's orders for one security - or all, with `key` null: waiting for the step, each with Cancel, and on the book, filled so far. |
+| 2609 | 5 | `static Label captionLine(String text)` |  |
+| 2615 | 9 | `HBox orderRow(String words, String act, Runnable go)` |  |
+| 2626 | 13 | `static String orderWords(Game g, TreasuryFund.HandOrder o, boolean posted)` | An order of the player's, in words: "Buy D$4.0M of Construction at fair value", or posted, "...: 0 of 39.47 filled". |
 
-### THE BANK'S LOANS (LP4) - what does the bank sell, what does the fund take of it, and what will it order? (lines 3173-3343)
+### ACTIVITY - what has the fund done, and what was done to it? (lines 2640-2724)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3196 | 7 | `static String loansName(LoanPackage.Kind kind)` | A kind's name on its row. |
-| 3205 | 1 | `static String loansWords(LoanPackage.Kind kind)` | ...in a sentence, as the order button names it. |
-| 3208 | 7 | `static String loansShort(LoanPackage.Kind kind)` | ...short, as the ticket's switch names it. |
-| 3217 | 1 | `static String loansRoomTitle()` | The rule's room, named. |
-| 3220 | 3 | `static String loansRoomNote(Game g, FundView.PackageDesk desk)` | ...and what it is: the rule's share of the fund's worth, less what the fund holds (each row shows its own kind's holding). |
-| 3225 | 5 | `static String loansNoRoom(FundView.PackageDesk desk)` | What the card says with no room: the rule buys no insured loans now, because the fund is worth nothing or holds its share already. |
-| 3232 | 4 | `static String loansPastTheRule(FundView.PackageDesk desk)` | LP4 (REV-LP4): the order is the owner's, held to the fund's cash alone, so it can take the fund past the share the rule keeps to. |
-| 3238 | 1 | `static String loansHeld(Game g, FundView.PackageKind k)` | What the fund holds of a kind, at par. |
-| 3241 | 5 | `static String loansSale(Game g, FundView.PackageKind k)` | The month's sale of a kind: what the bank offered, what the fund took at what price per 100, and what went abroad. |
-| 3248 | 1 | `static String loansOrder(Game g, double order)` | The player's order of a kind, waiting for next month's sale. |
-| 3251 | 1 | `static String loansAnyOrder(Game g, double order)` | An order of any kind (only a harness or an older save places one): there is no Cancel for it here. |
-| 3254 | 1 | `static String loansFree(Game g, double free)` | What the fund has free to hold for a new order. |
-| 3257 | 5 | `static Press loansPress(Game g, FundView.PackageDesk desk, LoanPackage.Kind kind, double amount)` | The order button: held with no free cash, to choose with no amount, else to place (an amount past the free cash is placed as the free cash, as Game does). |
-| 3267 | 10 | `VBox loansCard(Game g)` | THE BANK'S LOANS: the rule's room for insured loans, a row a kind (what the fund holds, the month's sale, and the player's order with its Cancel), an order of any kind where one waits, and the ticket that orders a kin... |
-| 3279 | 10 | `VBox loansRoom(Game g, FundView.PackageDesk desk)` | The rule's room for insured loans, or that it has none. |
-| 3291 | 12 | `VBox loansRow(Game g, FundView.PackageKind k)` | One kind: its name with what the fund holds of it, the month's sale, and the player's order with its Cancel while one waits. |
-| 3305 | 38 | `VBox loansTicket(Game g, FundView.PackageDesk desk)` | The ticket: the kind, the amount with its steps, the free cash, that an order is held to it and not to the rule's room, and the button that orders it for next month's sale. |
+| 2648 | 44 | `void recordCards(VBox page)` | The record of the fund (the old Activity page, UX22): YOUR ORDERS, the chips and the months and years as tables. |
+| 2694 | 30 | `HBox actRow(Game g, Act a, boolean dated, String extra)` | One line of the record: what, by whom, units, money, realized, and "›" to its security; a grouped line opens. |
+
+### ITS RULES, DOCKED (UX22) - how does it run, and how do I move money? (lines 2725-2897)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2747 | 3 | `static TreasuryFund.WithdrawalRule ruleNamed(String name)` | The rule a switch's name picks. |
+| 2752 | 3 | `static String nameOf(TreasuryFund.WithdrawalRule rule)` | The rule's name for its switch. |
+| 2762 | 57 | `VBox rulesCard(Game g, boolean docked)` | The fund's rules in the dock's card shape: the withdrawal - its switch of the two rules, what the rule owes the treasury next month, and under A share of its worth the steps dial as it was (withdrawalCard()) - then th... |
+| 2825 | 19 | `void rulesDetails(VBox page, boolean narrow)` | What stands under the page after the rules (UX22): the cards of Rules & cash the docked card has no room for. |
+| 2846 | 5 | `static String dialInfo()` | The yearly share's (i). |
+| 2856 | 3 | `VBox dialCard(Game g)` | THE YEARLY SHARE, in full: what it reads against (UX22: its share and its steps are in the docked rules, rulesCard(); the card is what is left of the old THE YEARLY SHARE under them). |
+| 2861 | 12 | `FlowPane dialSteps(Game g)` | The yearly share's four steps, as chips (UX22: the card's, and the docked rules' too). |
+| 2875 | 22 | `VBox dialFacts(Game g)` | What the yearly share reads against, under its steps: the foreign debt's move left out, what the rollover keeps, the floor, the last pay-in and what it has been paid. |
+
+### THE WITHDRAWAL (0.7.48, C2) (lines 2898-3173)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2904 | 8 | `static String withdrawalInfo()` | The withdrawal's (i). |
+| 2923 | 12 | `static String withdrawalWords(double rate)` | The withdrawal's status line (pure: the probe reads it): nothing at 0, Norway's rule at the default, and otherwise the year it makes - twelve times the rate, the rule's own arithmetic - and how soon, earning nothing, ... |
+| 2937 | 5 | `static String currentWithdrawal(TreasuryFund fund)` | The withdrawal in a few words, as the page's head reads it: "0.25% of its worth a month". |
+| 2951 | 14 | `static java.util.function.DoubleFunction<List<Pieces.Effect>> withdrawalEffects(Game g)` | What the withdrawal would do at any value of its thumb (pure: the probe reads them), each PolicyPreview.fundWithdrawalAt() against the dial in force: next month's to the treasury, what its cash pays of it, the rest - ... |
+| 2967 | 13 | `VBox withdrawalCard(Game g, double ladderWidth, boolean stacked)` | THE WITHDRAWAL (0.7.48, C2): the dial on a Levers card, as the fare's on Infrastructure - its reading, its status, the ladder, what it would do, and its Apply once staged. |
+| 2982 | 7 | `static String transferInfo(TreasuryFund fund)` | The transfer's (i): the withdrawal dial in force, read. |
+| 2991 | 42 | `VBox transferCard(Game g)` | TO THE TREASURY: last month's, paid and not, this year's, next month's, and what came in. |
+| 3039 | 15 | `VBox rescueBookCard(Game g)` | THE RESCUE BOOK: the city's stake in its bank as a ring, the book's lines, and the preferred's terms (0.7.39). |
+| 3056 | 15 | `static List<String> rescueTerms(Game g)` | The preferred's terms and its warrants', a line each (0.7.39). |
+| 3073 | 3 | `private static double[] moneySteps(Game g, double value)` | Money steps shared by the fund's transfers, securities and loan orders. |
+| 3078 | 4 | `private static String moveInfo(Game g)` | What the fund can transfer, and the smallest step in the city's current money. |
+| 3084 | 9 | `VBox moveCard(Game g)` | PAY IN, DRAW OUT: the amount and its steps (FinancesScreen.fundAsk), and the two moves. |
+| 3095 | 33 | `List<Node> moveRows(Game g)` | What PAY IN, DRAW OUT asks and does: the amount, its steps and the two buttons (UX22: the card's, and the docked rules' too). |
+| 3130 | 5 | `static Press payInPress(Game g, double ask)` | PAY IN's press: choose, nothing in the treasury, or what it would move. |
+| 3137 | 5 | `static Press drawOutPress(Game g, double ask)` | DRAW OUT's press: only the fund's free cash - not what the player's buys hold - can be drawn. |
+| 3144 | 5 | `static String excessTransfer(TreasuryFund fund)` | The active rule on idle cash, as in TreasuryFund.dueOn and idlePartAt. |
+| 3151 | 22 | `VBox ruleCard(Game g)` | THE RULE: the shares against the aim, the cap in words, and the treasury's rescue setting. |
+
+### THE BANK'S LOANS (LP4) - what does the bank sell, what does the fund take of it, and what will it order? (lines 3174-3344)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3197 | 7 | `static String loansName(LoanPackage.Kind kind)` | A kind's name on its row. |
+| 3206 | 1 | `static String loansWords(LoanPackage.Kind kind)` | ...in a sentence, as the order button names it. |
+| 3209 | 7 | `static String loansShort(LoanPackage.Kind kind)` | ...short, as the ticket's switch names it. |
+| 3218 | 1 | `static String loansRoomTitle()` | The rule's room, named. |
+| 3221 | 3 | `static String loansRoomNote(Game g, FundView.PackageDesk desk)` | ...and what it is: the rule's share of the fund's worth, less what the fund holds (each row shows its own kind's holding). |
+| 3226 | 5 | `static String loansNoRoom(FundView.PackageDesk desk)` | What the card says with no room: the rule buys no insured loans now, because the fund is worth nothing or holds its share already. |
+| 3233 | 4 | `static String loansPastTheRule(FundView.PackageDesk desk)` | LP4 (REV-LP4): the order is the owner's, held to the fund's cash alone, so it can take the fund past the share the rule keeps to. |
+| 3239 | 1 | `static String loansHeld(Game g, FundView.PackageKind k)` | What the fund holds of a kind, at par. |
+| 3242 | 5 | `static String loansSale(Game g, FundView.PackageKind k)` | The month's sale of a kind: what the bank offered, what the fund took at what price per 100, and what went abroad. |
+| 3249 | 1 | `static String loansOrder(Game g, double order)` | The player's order of a kind, waiting for next month's sale. |
+| 3252 | 1 | `static String loansAnyOrder(Game g, double order)` | An order of any kind (only a harness or an older save places one): there is no Cancel for it here. |
+| 3255 | 1 | `static String loansFree(Game g, double free)` | What the fund has free to hold for a new order. |
+| 3258 | 5 | `static Press loansPress(Game g, FundView.PackageDesk desk, LoanPackage.Kind kind, double amount)` | The order button: held with no free cash, to choose with no amount, else to place (an amount past the free cash is placed as the free cash, as Game does). |
+| 3268 | 10 | `VBox loansCard(Game g)` | THE BANK'S LOANS: the rule's room for insured loans, a row a kind (what the fund holds, the month's sale, and the player's order with its Cancel), an order of any kind where one waits, and the ticket that orders a kin... |
+| 3280 | 10 | `VBox loansRoom(Game g, FundView.PackageDesk desk)` | The rule's room for insured loans, or that it has none. |
+| 3292 | 12 | `VBox loansRow(Game g, FundView.PackageKind k)` | One kind: its name with what the fund holds of it, the month's sale, and the player's order with its Cancel while one waits. |
+| 3306 | 38 | `VBox loansTicket(Game g, FundView.PackageDesk desk)` | The ticket: the kind, the amount with its steps, the free cash, that an order is held to it and not to the rule's room, and the button that orders it for next month's sale. |
 

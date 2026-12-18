@@ -1,6 +1,7 @@
 package ham.citybuildersim.ui;
 
 import ham.citybuildersim.Game;
+import ham.citybuildersim.TreasuryFund;
 import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.control.Labeled;
@@ -1156,6 +1157,8 @@ public final class FinancesBench {
     public String transferNote() throws Exception {
         return frame.read(() -> FundScreen.hero(g, null).transferNote());
     }
+
+    public static String excessTransfer(TreasuryFund fund) { return FundScreen.excessTransfer(fund); }
 
     /** The fund's area, its pages as the walk lists them, and the key its rules are docked under (FundScreen's). */
     public static final String FUND = FundScreen.AREA, FUND_DOCK = FundScreen.DOCK;
