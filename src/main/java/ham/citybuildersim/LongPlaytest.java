@@ -10474,6 +10474,7 @@ public class LongPlaytest {
          * from the settlement to the next strike, the city's was paid out of its cash at the settlement, and the bank, the treasury's
          * student loans and the utility booked the paid part. The card's interest and the student instalment a cell could not fund stay
          * owed (REV-HL2 r2): the bank booked the interest in full and lent the unpaid part on the cards, the treasury the instalments paid.
+         * The bank's lending line also includes new and used cars financed after that settlement.
          * Each gap within a cent, or a part in a billion of the whole.
          */
         static void routedMonth(Game g, HouseholdsRun run) {
@@ -10506,7 +10507,9 @@ public class LongPlaytest {
             gaps.put("the budget wrote off what the city gave back", g.getEconomyManager().getNationalAccounts().getFeesUnpaid() - city);
             gaps.put("the bank booked the account fees paid", bank.getAccountFees() - Math.max(0, hb.totalAccountFees() - accountFee));
             gaps.put("the bank booked the cards' interest in full", bank.getInterestFromHouseholds() - bank.getHomeInterest() - hb.totalInterest());
-            gaps.put("...and lent the cards what the cells could not fund of it", bank.getLentToHouseholds() - hb.totalBorrowed());
+            Motoring motoring = g.getMotoring();
+            double carCredit = motoring.getHouseholdCarCredit() + motoring.getUsedCarCredit();
+            gaps.put("...and advanced the cards' draws and the credit used to buy cars", bank.getLentToHouseholds() - (hb.totalBorrowed() + carCredit));
             gaps.put("the treasury booked the instalments paid", g.getStudentLoansRepaid() - hb.totalStudentRepaid());
             gaps.put("...and wrote off no instalment it was owed", g.getStudentLoansWrittenOff() - hb.getStudentDebtTakenAway());
             // ...and the rent the last settlement gave back, struck exempt at this month's strike (from the run's second month, its first read).
