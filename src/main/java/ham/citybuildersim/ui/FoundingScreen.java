@@ -89,7 +89,12 @@ public final class FoundingScreen {
     private String cityName = "";
     private final FoundingName name = new FoundingName();
     private boolean ownCurrency;
-    private String typedName = "", typedCode = "";
+    private boolean tableOpen, fillingCurrency;
+    private String spotCountry, pinnedCity, rateText;
+    private CurrencyTable.Entry model;
+    private TextField rateField, moneyField, codeField, signField;
+    private Label rateCode;
+    private String typedName, typedCode;
     /** The typed money's sign and its place (FM1): "$" before the figure until the player types another or moves it. */
     private String typedSign = Currency.SYMBOL;
     private boolean signAfter;
@@ -249,6 +254,7 @@ public final class FoundingScreen {
         CARDS.submit(() -> {
             EarthSite.Data d = EarthSite.gameData();
             if (d.here()) d.reader().places();
+            CurrencyTable.prepare();
             later(() -> {
                 if (!wanted(mine, on)) return;
                 earthData = d;
@@ -272,6 +278,8 @@ public final class FoundingScreen {
      */
     void showPicture(MenuGlobe on, long seed, OpeningPolicies.Choice answer, boolean fine) {
         fresh(on);
+        name.edited(Founding.DEFAULT_CITY_NAME);
+        cityName = name.text();
         worldSeed = String.valueOf(seed);
         pathSeed = String.valueOf(Nations.DEFAULT_SEED);
         earthData = new EarthSite.Data(null, "No Earth in a picture.");
@@ -298,14 +306,14 @@ public final class FoundingScreen {
         name.reset();
         cityName = name.text();
         ownCurrency = false;
-        typedName = "";
-        typedCode = "";
+        spotCountry = pinnedCity = rateText = typedName = typedCode = null;
+        model = null;
+        tableOpen = false;
         typedSign = Currency.SYMBOL;
         signAfter = false;
         preset = Founding.Preset.STANDARD;
         // Custom opens on the Standard figures, in millions, for the player to move.
-        customCash = trim(Founding.Preset.STANDARD.cash() / 1000);
-        customUsd = trim(Founding.Preset.STANDARD.reserveUsd() / 1000);
+        customCash = customUsd = null;
         // A new world every time the page opens (spec-land, J1a): the dice's first roll.
         worldSeed = String.valueOf(Founding.rollWorldSeed());
         // ...and the path of the world beyond it (WN1): the default (Random since WN3), and a path seed rolled as the ground's is.
@@ -402,13 +410,15 @@ public final class FoundingScreen {
         // This page's controls are new; the ones the last page left for refresh() to write are gone.
         cardFigures.clear();
         cardTips.clear();
-        currencyLine = whyNot = whereSeed = null;
+        currencyLine = rateCode = whyNot = whereSeed = null;
+        rateField = moneyField = codeField = signField = null;
         boundsTip = goldTip = null;
         beforeChip = afterChip = null;
         primary = backButton = null;
         spotBox = null;
         host.getChildren().setAll(step == 1 ? stepOne() : stepTwo());
-        if (step == 1 && moreOpen) addMoreOptions();
+        if (step == 1 && tableOpen) showTable();
+        else if (step == 1 && moreOpen) addMoreOptions();
         else if (step == 2 && fineOpen) host.getChildren().add(panelOf(PANEL_W, ui.openingPolicies.fineTune(this::rebuild)));
         written();
     }
@@ -492,7 +502,7 @@ public final class FoundingScreen {
     private VBox stepOne() {
         Hyperlink more = new Hyperlink(moreOpen ? "Fewer options" : "More options");
         more.setStyle(Palette.words(Palette.SIZE_SECTION - 1, Palette.ACCENT) + " -fx-padding: 0;");
-        more.setOnAction(e -> { moreOpen = !moreOpen; rebuild(); });
+        more.setOnAction(e -> { moreOpen = !moreOpen; tableOpen = false; rebuild(); });
 
         whyNot = Kept.newLabel();
         whyNot.setWrapText(true);
@@ -501,7 +511,10 @@ public final class FoundingScreen {
         whyNot.setStyle(Palette.words(Palette.SIZE_LABEL + 1, Palette.WARN));
 
         HBox foot = tutorial ? foot(ui::showMainMenu, "Start the city", this::start) : foot(ui::showMainMenu, "Next", this::next);
-        return panelOf(PANEL_W, head("New city", tutorial ? null : "1 of 2"), whereBlock(), nameBlock(), startingMoney(), more, whyNot, foot);
+        VBox panel = panelOf(PANEL_W, head("New city", tutorial ? null : "1 of 2"), whereBlock(), nameBlock(),
+                currencyRow(), startingMoney(), more, whyNot, foot);
+        panel.setSpacing(8);
+        return panel;
     }
 
     /** Where: the search and Random over the spot's lines on the Earth; on a generated world one line naming the world by its seed. */
@@ -583,6 +596,7 @@ public final class FoundingScreen {
             return;
         }
         step = 2;
+        tableOpen = false;
         fineOpen = false;
         rebuild();
     }
@@ -618,7 +632,7 @@ public final class FoundingScreen {
      * window's input fence (InputFence, TOUR2) alone holds them, while it is up: the page keeps no fence of its own (REV-GLB1-B round 1, 20).
      */
     boolean foundIfReady() {
-        if (diving) return true;
+        if (diving || step == 1 && tableOpen) return true;
         // The search's own Enter where it has the focus in its window (the owner, as a window not in front has it too).
         if (step == 1 && earth && searchField != null && searchField.getScene() != null && searchField.getScene().getFocusOwner() == searchField
                 && !searchText.isBlank()) {
@@ -650,6 +664,11 @@ public final class FoundingScreen {
      */
     boolean back() {
         if (diving) return true;
+        if (step == 1 && tableOpen) {
+            tableOpen = false;
+            rebuild();
+            return true;
+        }
         if (step == 1 ? moreOpen : fineOpen) {
             if (step == 1) moreOpen = false;
             else fineOpen = false;
@@ -826,6 +845,7 @@ public final class FoundingScreen {
     private void pickPlace(EarthData.Place p) {
         if (step != 1 || diving) return;
         picked++;
+        spotCountry = p.country();
         spotPlace = p.name().trim();
         namedFor(spotPlace);
         pick(p.lat(), p.lon(), true);
@@ -861,7 +881,8 @@ public final class FoundingScreen {
     /** No spot: nothing picked, measured or asked of the ground. */
     private void emptySpot() {
         spotLat = spotLon = Double.NaN;
-        spotPlace = null;
+        spotPlace = spotCountry = null;
+        followPlace();
         card = null;
         cardKey = null;
         measuringKey = null;
@@ -891,6 +912,7 @@ public final class FoundingScreen {
                     fillSpot();
                     return;
                 }
+                spotCountry = p.country();
                 spotPlace = p.name().trim();
                 namedFor(spotPlace);
                 pick(p.lat(), p.lon(), true);
@@ -917,7 +939,7 @@ public final class FoundingScreen {
      * player's own click is not kept waiting behind them on the one worker; and what comes back is dropped off the Earth or
      * once the player typed or rolled a seed of their own (REV-TOUR1, 2026-12-12).
      */
-    private void quickStart() {
+    void quickStart() {
         if (earthData == null || !earthData.here()) return;
         EarthData d = earthData.reader();
         String seedBefore = worldSeed;
@@ -953,10 +975,12 @@ public final class FoundingScreen {
                 if (!wanted(mine, on) || step != 1 || diving || asked != cardAsked || !earth || !java.util.Objects.equals(seedBefore, worldSeed)) return;
                 if (p == null) { randomSpot(); return; }
                 seedIs(String.valueOf(seed));
+                spotCountry = p.country();
                 spotPlace = p.name().trim();
                 namedFor(spotPlace);
                 spotLat = p.lat();
                 spotLon = EarthProj.normaliseLon(p.lon());
+                followPlace();
                 cardKey = c.key();
                 card = c;
                 globe.centre(spotLat, spotLon, true);
@@ -975,6 +999,8 @@ public final class FoundingScreen {
         clearSearch();
         spotLat = lat;
         spotLon = EarthProj.normaliseLon(lon);
+        if (spotPlace == null) spotCountry = null;
+        followPlace();
         globe.centre(spotLat, spotLon, closer);
         measure();
     }
@@ -1026,6 +1052,115 @@ public final class FoundingScreen {
        MORE OPTIONS: THE REST OF WHAT THE PAGE HELD, IN A SECOND PANEL
        ===================================================================== */
 
+    private static Hyperlink link(String words, Runnable go) {
+        Hyperlink link = new Hyperlink(words);
+        link.setStyle(Palette.words(Palette.SIZE_SECTION - 1, Palette.ACCENT) + " -fx-padding: 0;");
+        link.setOnAction(e -> go.run());
+        return link;
+    }
+
+    private VBox currencyRow() {
+        currencyLine = new Label();
+        currencyLine.setStyle(Palette.strong(Palette.SIZE_SECTION, Palette.TEXT_HEAD));
+        currencyLine.setWrapText(true);
+        currencyLine.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(currencyLine, Priority.ALWAYS);
+        Hyperlink reset = link("Dollar 1:1", () -> chooseCurrency(null));
+        reset.setTooltip(wrapped("Use the city's dollar at one per US dollar."));
+        HBox title = new HBox(10, currencyLine, reset);
+        title.setAlignment(Pos.CENTER_LEFT);
+
+        rateField = new TextField();
+        rateField.setId("currencyRate");
+        rateField.setPrefWidth(132);
+        rateField.setPrefHeight(30);
+        rateField.setStyle(fieldStyle(Palette.SIZE_SECTION));
+        rateField.textProperty().addListener((o, was, now) -> {
+            if (fillingCurrency) return;
+            pin();
+            rateText = now;
+            refresh();
+        });
+        rateCode = line("", Palette.TEXT_HEAD);
+        HBox quote = new HBox(8, line("US$1 =", Palette.TEXT_BODY), rateField, rateCode);
+        quote.setAlignment(Pos.CENTER_LEFT);
+        return new VBox(5, title, quote);
+    }
+
+    private void showTable() {
+        CurrencyTable table = new CurrencyTable(this::chooseCurrency);
+        host.getChildren().add(panelOf(610, head("Currency table", null), table.body(),
+                link("‹ More options", () -> { tableOpen = false; rebuild(); })));
+    }
+
+    private void chooseCurrency(CurrencyTable.Entry entry) {
+        model = entry;
+        pinnedCity = cityName;
+        typedName = rateText = null;
+        tableOpen = ownCurrency = signAfter = false;
+        rebuild();
+    }
+
+    private void followPlace() {
+        if (pinnedCity == null) model = earth ? CurrencyTable.at(spotCountry, spotLat, spotLon) : null;
+    }
+
+    /** The first edit keeps all four fields together, including a quote the player never retyped. */
+    private void pin() {
+        if (pinnedCity == null) pinnedCity = cityName;
+    }
+
+    private void editMoney() {
+        pin();
+        if (typedName != null) return;
+        Currency c = currency();
+        typedName = c.name().trim();
+        typedCode = c.code();
+        typedSign = c.symbol();
+        signAfter = c.signAfter();
+    }
+
+    private double rate() {
+        if (rateText == null) return model == null ? ForeignAccounts.OPENING_RATE : model.quote().rate();
+        String text = rateText.trim();
+        if (text.matches("[0-9]{1,3}(?:,[0-9]{3})+(?:\\.[0-9]*)?")) text = text.replace(",", "");
+        if (!text.matches("(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)")) return Double.NaN;
+        return Double.parseDouble(text);
+    }
+
+    private double validRate() {
+        double r = rate();
+        return Founding.rateProblem(r) == null ? r : ForeignAccounts.OPENING_RATE;
+    }
+
+    private void writeCurrency() {
+        Currency c = currency();
+        boolean unnamed = typedName == null && cityName.isBlank();
+        currencyLine.setText(c == null || unnamed ? "Currency" : c.name().trim() + "  ·  " + c.qualifiedSymbol());
+        rateCode.setText(c == null || unnamed ? "" : c.code());
+        fillingCurrency = true;
+        try {
+            String quote = rateText == null ? CurrencyTable.decimal(rate()) : rateText;
+            if (!quote.equals(rateField.getText())) rateField.setText(quote);
+            String tip = model == null || rateText != null ? "Local units per US dollar."
+                    : model.quote().country() + "  ·  " + model.quote().code() + "  ·  " + Nations.HISTORY_LAST_YEAR;
+            if (rateField.getTooltip() == null) rateField.setTooltip(wrapped(tip));
+            else rateField.getTooltip().setText(tip);
+            if (moneyField != null) {
+                if (typedName == null) typedSign = c.symbol();
+                showText(moneyField, typedName == null ? c.name().trim() : typedName);
+                showText(codeField, typedName == null ? c.code() : typedCode);
+                showText(signField, typedSign);
+            }
+        } finally {
+            fillingCurrency = false;
+        }
+    }
+
+    private static void showText(TextField field, String text) {
+        if (!field.getText().equals(text)) field.setText(text);
+    }
+
     /**
      * The second panel beside step 1: the money's name, the custom amounts, gold, the world, its equipment and its path, in one column of
      * the panel's width - or, when that is taller than a 720 px window holds (FIT_HEIGHT; an own money and custom amounts open make it so),
@@ -1050,39 +1185,48 @@ public final class FoundingScreen {
     /** The money's name - the city's by default, or typed with its code and sign (FM1) - opened in place by its link. */
     private VBox moneyBlock() {
         double wide = OpeningPolicies.PANEL_INNER;
-        currencyLine = new Label("");
-        currencyLine.setStyle(Palette.words(Palette.SIZE_SECTION - 1, Palette.TEXT_MUTED));
-        // The paragraph that stood under the typed money's fields is this tooltip (GLB1-B, Jerus 2026-12-17: "small text below buttons is basically banned").
-        Tooltip.install(currencyLine, wrapped(ownCurrency
-                ? String.format("A name, a code of exactly %d letters A to Z - %s is the world's money, not the city's - "
-                        + "and a sign of up to %d characters, typed or picked, written before the figure or after it. "
-                        + "Its plural adds an s, unless it ends in one. Wherever a US dollar is beside it, a sign "
-                        + "that other moneys use too carries the money's initial; one that is nobody else's stands alone.",
-                        Currency.CODE_LENGTH, Currency.FOREIGN_CODE, Currency.MAX_SIGN_LENGTH)
-                : "Named after the city: its first three letters are the code, and its initial and $"
-                        + " mark it wherever a US dollar is beside it."));
-        Hyperlink own = new Hyperlink(ownCurrency ? "name it after the city" : "name it yourself");
-        own.setStyle(Palette.words(Palette.SIZE_SECTION - 1, Palette.ACCENT) + " -fx-padding: 0 0 0 2;");
-        own.setOnAction(e -> { ownCurrency = !ownCurrency; rebuild(); });
-        FlowPane moneyRow = new FlowPane(0, 2, currencyLine, own);
-        moneyRow.setPrefWrapLength(wide);
-        VBox block = new VBox(6, moneyRow);
+        Hyperlink own = link(ownCurrency ? "Name it after the city" : "Name it yourself", () -> {
+            ownCurrency = !ownCurrency;
+            if (!ownCurrency) {
+                typedName = null;
+                pinnedCity = pinnedCity == null ? null : cityName;
+            }
+            rebuild();
+        });
+        Hyperlink table = link("Currency table", () -> { tableOpen = true; rebuild(); });
+        table.setDisable(FoundingMoney.countries().isEmpty());
+        VBox block = new VBox(6, new FlowPane(18, 2, table, own));
         if (ownCurrency) {
             // Today's currency fields, opened in place by the link.
-            TextField money = new TextField(typedName);
+            TextField money = moneyField = new TextField();
+            money.setId("currencyName");
             money.setPromptText("What it is called - crown, mark, thaler");
             money.setPrefWidth(wide - 90 - Palette.GAP);
-            money.textProperty().addListener((o, was, now) -> { typedName = now; refresh(); });
-            TextField code = new TextField(typedCode);
+            money.textProperty().addListener((o, was, now) -> { if (!fillingCurrency) { editMoney(); typedName = now; refresh(); } });
+            TextField code = codeField = new TextField();
+            code.setId("currencyCode");
+            code.setTooltip(wrapped("Three letters. A code in use takes the next free letters of the city name."));
+            code.setTextFormatter(new TextFormatter<String>(change -> {
+                if (fillingCurrency || !change.isContentChange()) return change;
+                String t = change.getControlNewText();
+                String cityCode = Currency.cityCode(cityName, t);
+                if (!t.equalsIgnoreCase(cityCode)) {
+                    change.setRange(0, change.getControlText().length());
+                    change.setText(cityCode);
+                    change.selectRange(0, cityCode.length());
+                }
+                return change;
+            }));
             code.setPromptText("ABC");
             code.setPrefWidth(90);
-            code.textProperty().addListener((o, was, now) -> { typedCode = now; refresh(); });
+            code.textProperty().addListener((o, was, now) -> { if (!fillingCurrency) { editMoney(); typedCode = now; refresh(); } });
             HBox pair = new HBox(Palette.GAP, money, code);
             pair.setAlignment(Pos.CENTER_LEFT);
             block.getChildren().add(pair);
 
             // The sign (FM1): typed, or picked from the signs the interface's font draws; and where it goes.
-            TextField sign = new TextField(typedSign);
+            TextField sign = signField = new TextField();
+            sign.setId("currencySign");
             sign.setPromptText("$");
             sign.setPrefWidth(70);
             sign.setTextFormatter(new TextFormatter<String>(change -> {
@@ -1091,11 +1235,11 @@ public final class FoundingScreen {
             }));
             sign.setTooltip(new Tooltip(String.format("The sign the money is written with, up to %d characters:"
                     + " the interface's font must draw it.", Currency.MAX_SIGN_LENGTH)));
-            sign.textProperty().addListener((o, was, now) -> { typedSign = now; refresh(); });
+            sign.textProperty().addListener((o, was, now) -> { if (!fillingCurrency) { editMoney(); typedSign = now; refresh(); } });
             beforeChip = kindChip("", !signAfter, true, true);
-            beforeChip.setOnAction(x -> { if (signAfter) { signAfter = false; rebuild(); } });
+            beforeChip.setOnAction(x -> { if (signAfter) { editMoney(); signAfter = false; rebuild(); } });
             afterChip = kindChip("", signAfter, false, true);
-            afterChip.setOnAction(x -> { if (!signAfter) { signAfter = true; rebuild(); } });
+            afterChip.setOnAction(x -> { if (!signAfter) { editMoney(); signAfter = true; rebuild(); } });
             HBox place = new HBox(0, beforeChip, afterChip);
             HBox signRow = new HBox(Palette.GAP, sign, place);
             signRow.setAlignment(Pos.CENTER_LEFT);
@@ -1124,17 +1268,17 @@ public final class FoundingScreen {
         VBox block = new VBox(6, custom);
         if (preset == Founding.Preset.CUSTOM) {
             // Today's Custom fields, opened in place by the link.
-            TextField cash = new TextField(customCash);
-            cash.setPromptText("treasury, millions");
+            TextField cash = new TextField(customCash == null ? millionsText(Founding.Preset.STANDARD.cash()) : customCash);
+            cash.setPromptText("treasury, US$ millions");
             cash.setPrefWidth(AMOUNT_FIELD);
             cash.textProperty().addListener((o, was, now) -> { customCash = now; refresh(); });
-            TextField usd = new TextField(customUsd);
+            TextField usd = new TextField(customUsd == null ? millionsText(Founding.Preset.STANDARD.reserveUsd()) : customUsd);
             usd.setPromptText("vault, US$ millions");
             usd.setPrefWidth(AMOUNT_FIELD);
             usd.textProperty().addListener((o, was, now) -> { customUsd = now; refresh(); });
-            Label inCash = new Label("treasury, in millions");
+            Label inCash = new Label("Treasury, US$ millions");
             inCash.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-            Label inUsd = new Label("vault, in US$ millions");
+            Label inUsd = new Label("Vault, US$ millions");
             inUsd.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
             HBox cashRow = new HBox(Palette.GAP, cash, inCash);
             cashRow.setAlignment(Pos.CENTER_LEFT);
@@ -1168,6 +1312,11 @@ public final class FoundingScreen {
         seedField.textProperty().addListener((o, was, now) -> {
             if (seedWrite) return;
             worldSeed = now;
+            // No spot yet: cancel the pending choice as well as its progress line.
+            if (earth && Double.isNaN(spotLat) && seeking == cardAsked) {
+                cardAsked++;
+                fillSpot();
+            }
             // A seed typed on the Earth makes the spot's card another: dropped at once, measured again when the typing stops.
             if (earth && !Double.isNaN(spotLat)) {
                 cardAsked++;
@@ -1197,13 +1346,13 @@ public final class FoundingScreen {
     private HBox kindChips() {
         boolean here = earthData != null && earthData.here();
         Button e = kindChip(earthData == null ? "Earth …" : "Earth", earth, true, here);
-        e.setOnAction(x -> { if (here && !earth) { earth = true; rebuild(); } });
+        e.setOnAction(x -> { if (here && !earth) { earth = true; followPlace(); rebuild(); } });
         if (!here) e.setTooltip(new Tooltip(earthData == null ? "Looking for the Earth's data." : earthData.words()));
         else e.setTooltip(new Tooltip("The real Earth: pick a spot on the globe, search for a place, or let the seed pick one."
                 + " The coasts, lakes, rivers and rocks are the real ones; the seed draws the detail below the data and the fields."));
         Button g = kindChip("Generated", earthData != null && !earth, false, true);
         // Leaving the Earth drops what its worker still owes: the quick start's spot and seed would land on the generated page (REV-TOUR1).
-        g.setOnAction(x -> { if (earth) { earth = false; cardAsked++; rebuild(); } });
+        g.setOnAction(x -> { if (earth) { earth = false; cardAsked++; followPlace(); rebuild(); } });
         g.setTooltip(new Tooltip("A world made from the seed: its own coast, lakes, river and ore."));
         HBox row = new HBox(0, e, g);
         row.setAlignment(Pos.CENTER_LEFT);
@@ -1284,6 +1433,7 @@ public final class FoundingScreen {
         figures.setStyle("-fx-font-family: " + Palette.mono() + "; -fx-font-size: 13px;"
                 + " -fx-text-fill: " + Palette.TEXT_HEAD + ";");
         figures.setWrapText(true);
+        figures.setMinHeight(Region.USE_PREF_SIZE);
 
         VBox card = new VBox(4, top, figures);
         card.setPrefWidth(0);
@@ -1418,7 +1568,11 @@ public final class FoundingScreen {
     /** A card's figures, the treasury and the vault, written in the money being chosen. */
     private String cardWords(Founding.Preset p) {
         Currency c = chosenMoney();
-        return Currency.using(c, () -> compact(money(p.cash())) + " · " + compact(usd(p.reserveUsd())));
+        return Currency.using(c, () -> "Treasury " + compact(localCash(c, p.cash())) + "\nVault " + compact(usd(p.reserveUsd())));
+    }
+
+    private String localCash(Currency c, double cash) {
+        return c.markedIn(c.qualifiedSymbol(), money(cash * validRate()));
     }
 
     /** A card's tip: the same figures in full, and the words that stood under them on the card (Insane's are in its own tip, insaneWords()). */
@@ -1430,7 +1584,7 @@ public final class FoundingScreen {
             case WEALTHY -> " Plenty to spare.";
             default -> "";
         };
-        return Currency.using(c, () -> "In the treasury " + money(p.cash()) + ", in the vault " + usd(p.reserveUsd()) + "." + hard);
+        return Currency.using(c, () -> "In the treasury " + localCash(c, p.cash()) + ", in the vault " + usd(p.reserveUsd()) + "." + hard);
     }
 
     /**
@@ -1461,7 +1615,7 @@ public final class FoundingScreen {
         return Currency.using(chosenMoney(), () -> String.format(
                 "Between %s and %s in the treasury, and between %s and %s in the vault - "
                 + "room to try a city poorer or richer than any preset, not advice.",
-                money(Founding.MIN_CASH), money(Founding.MAX_CASH),
+                usd(Founding.MIN_CASH), usd(Founding.MAX_CASH),
                 usd(Founding.MIN_RESERVE_USD), usd(Founding.MAX_RESERVE_USD)));
     }
 
@@ -1503,16 +1657,8 @@ public final class FoundingScreen {
        WHAT A KEYSTROKE CHANGES
        ===================================================================== */
     private void refresh() {
-        if (currencyLine != null) {
-            Currency money = currency();
-            String city = cityName == null ? "" : cityName.trim();
-            boolean unnamed = money == null || (!ownCurrency && Founding.cityNameProblem(city) != null);
-            currencyLine.setText(unnamed
-                    ? (ownCurrency ? "Its money: not named yet · " : "Its money: named after the city, once it has a name · ")
-                    : "Its money: the " + money.name() + ", " + money.symbol() + " · ");
-        }
+        if (currencyLine != null) writeCurrency();
 
-        // ...and every figure written in that money, in the labels the page already holds, so the field being typed in keeps its focus.
         for (java.util.Map.Entry<Founding.Preset, Label> e : cardFigures.entrySet()) e.getValue().setText(cardWords(e.getKey()));
         for (java.util.Map.Entry<Founding.Preset, Tooltip> e : cardTips.entrySet()) e.getValue().setText(tipWords(e.getKey()));
         if (boundsTip != null) boundsTip.setText(boundsWords());
@@ -1539,8 +1685,9 @@ public final class FoundingScreen {
 
     /** The money as chosen, or null when a typed name, code or sign does not pass. */
     private Currency currency() {
-        if (ownCurrency) return Currency.typed(typedName, typedCode, typedSign, signAfter);
-        return Currency.fromCityName(cityName);
+        if (typedName != null) return Currency.typed(typedName, typedCode, typedSign, signAfter);
+        String city = pinnedCity == null || pinnedCity.isBlank() ? cityName : pinnedCity;
+        return model == null ? Currency.fromCityName(city) : model.forCity(city);
     }
 
     /** The figure the place chips show the sign beside. */
@@ -1554,12 +1701,14 @@ public final class FoundingScreen {
     }
     /** The treasury in thousands, or NaN when a custom figure will not parse. */
     private double cash() {
-        return preset == Founding.Preset.CUSTOM ? millions(customCash) : preset.cash();
+        if (preset != Founding.Preset.CUSTOM) return preset.cash();
+        return customCash == null ? Founding.Preset.STANDARD.cash() : millions(customCash);
     }
 
     /** The vault in thousands of US dollars, or NaN. */
     private double reserveUsd() {
-        return preset == Founding.Preset.CUSTOM ? millions(customUsd) : preset.reserveUsd();
+        if (preset != Founding.Preset.CUSTOM) return preset.reserveUsd();
+        return customUsd == null ? Founding.Preset.STANDARD.reserveUsd() : millions(customUsd);
     }
 
     /** The world's seed as typed, or null when it is not a whole number. */
@@ -1584,7 +1733,8 @@ public final class FoundingScreen {
 
     /** What stops the founding that is not the spot: the money's words, the amounts, the seeds, the name - the line above the foot. */
     private String otherProblem() {
-        if (ownCurrency) {
+        if (Founding.rateProblem(rate()) != null) return Founding.rateProblem(rate());
+        if (typedName != null) {
             String p = Currency.nameProblem(typedName);
             if (p != null) return p;
             p = Currency.codeProblem(typedCode);
@@ -1594,8 +1744,10 @@ public final class FoundingScreen {
             if (!SignFont.draws(typedSign.trim())) return "The interface's font cannot draw " + typedSign.trim() + ".";
         }
         if (preset == Founding.Preset.CUSTOM) {
-            if (!Double.isFinite(cash())) return Currency.using(chosenMoney(), () -> "Type the treasury in millions: 100 is " + money(100_000) + ".");
-            if (!Double.isFinite(reserveUsd())) return Currency.using(chosenMoney(), () -> "Type the vault in millions of US dollars: 25 is " + usd(25_000) + ".");
+            if (!Double.isFinite(cash())) return "Enter the treasury in millions of US dollars.";
+            if (!Double.isFinite(reserveUsd())) return "Enter the vault in millions of US dollars.";
+            if (Founding.cashProblem(cash()) != null)
+                return "Treasury range " + usd(Founding.MIN_CASH) + " to " + usd(Founding.MAX_CASH) + ".";
         }
         if (seed() == null) return "Type the world as a whole number, like " + Founding.DEFAULT_WORLD_SEED + ", or roll the dice.";
         if (pathSeed() == null) return "Type the path's seed as a whole number, like " + Nations.DEFAULT_SEED + ", or roll the dice.";
@@ -1621,11 +1773,11 @@ public final class FoundingScreen {
                 .withPath(path, pathSeed != null ? pathSeed : Nations.DEFAULT_SEED)
                 .withUnfitted(historicalEquipment)
                 .withGold(startOnGold);
-        return ownCurrency ? f.withCurrency(currency()) : f;
+        return f.withCurrency(currency()).withRate(rate());
     }
 
     /** The founding as chosen: on Earth (0.7.121) round the spot picked. */
-    private Founding choices() {
+    Founding choices() {
         Founding f = generatedChoices();
         return earth && !Double.isNaN(spotLat) ? f.onEarth(spotLat, spotLon) : f;
     }
@@ -1642,7 +1794,7 @@ public final class FoundingScreen {
         }
     }
 
-    private static String trim(double v) {
-        return v == Math.rint(v) ? String.format("%.0f", v) : String.valueOf(v);
+    private static String millionsText(double thousands) {
+        return java.math.BigDecimal.valueOf(thousands / 1000).round(new java.math.MathContext(3)).stripTrailingZeros().toPlainString();
     }
 }

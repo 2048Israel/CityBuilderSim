@@ -653,9 +653,9 @@ public final class OpeningPoliciesCheck {
             // The own amounts open on the Standard figures, and the money named by hand: the fields' own words count (REV-GLB1-B round 1, 14).
             b.press("Set your own amounts");
             fits(at + ", step 1 with More options and the own amounts open, the Standard figures in their fields", b, window, FEWER);
-            b.press("name it yourself");
+            b.press("Name it yourself");
             fits(at + ", step 1 with the own amounts open and the money named by hand", b, window, FEWER);
-            b.press("name it after the city");
+            b.press("Name it after the city");
             b.press(FEWER);
             b.press(NEXT);
             fits(at + ", step 2", b, window, START);
@@ -888,10 +888,86 @@ public final class OpeningPoliciesCheck {
         b.press("Generated");
         b.typeSeed("123456789");
         check("on a generated world the Where line follows the seed typed", b.words().contains(String.format("A generated world, seed %,d.", 123456789L)), b.words().toString());
+        openingMoney(b, g);
         b.close();
     }
 
     /* ----- 11 ----- */
+
+    /** CUR2 on section 10's window. Hold a real quick-start answer through the seed edit. */
+    static void openingMoney(OpeningBench b, Game g) throws Exception {
+        out.println("--- the founding quote follows the place until edited ---");
+        check("Generated starts at par", b.choices().getRate() == ForeignAccounts.OPENING_RATE);
+        b.press("Earth");
+        b.holdAnswers(true);
+        b.quickStart();
+        fixture("the quick start owes the page a spot", b.says("Choosing a place…")
+                && b.until(WAIT_MS, () -> b.held() > 0), b.words().toString());
+        b.typeSeed("1234");
+        b.holdAnswers(false);
+        b.releaseHeld();
+        check("a new seed clears the old choice and its progress line", !b.spotChosen() && !b.says("Choosing a place…"));
+        b.press(FEWER);
+        search(b, "Bogota");
+        Founding peso = b.choices();
+        double cop = FoundingMoney.at("Colombia", peso.getEarthLat(), peso.getEarthLon()).rate();
+        check("Bogota shows its own peso at Colombia's rate", peso.getRate() == cop
+                && peso.getCurrency().name().equals("Bogota peso") && peso.getCurrency().code().equals("BOG")
+                && peso.getCurrency().qualifiedSymbol().equals("B$") && b.says("BOG")
+                && b.moneyText("currencyRate").equals(String.format(java.util.Locale.US, "%,.0f", cop)));
+        b.press(MORE);
+        b.press("Name it yourself");
+        search(b, "Ottawa");
+        Founding cad = b.choices();
+        check("even with the fields open, Ottawa follows Canada until edited", cad.getRate() != cop
+                && cad.getRate() == FoundingMoney.at("Canada", cad.getEarthLat(), cad.getEarthLon()).rate()
+                && b.moneyText("currencyName").equals("Ottawa dollar") && b.moneyText("currencyCode").equals("OTT"));
+        search(b, "Bogota");
+        b.typeMoney("currencyRate", "0");
+        check("zero blocks Next", !b.enabled(NEXT));
+        b.typeMoney("currencyRate", "60");
+        search(b, "Ottawa");
+        check("an edited rate keeps the whole peso after a move", b.choices().getRate() == 60
+                && b.choices().getCurrency().equals(peso.getCurrency()) && b.moneyText("currencyRate").equals("60"));
+        b.typeMoney("currencyCode", "COP");
+        check("a reserved code falls back to the city's code in both the field and the choice",
+                b.moneyText("currencyCode").equals("OTT") && b.choices().getCurrency().code().equals("OTT"));
+        b.typeMoney("currencyName", "crown");
+        b.typeMoney("currencySign", "kr");
+        search(b, "Bogota");
+        check("manual name and sign survive a move", b.choices().getCurrency().equals(Currency.typed("crown", "OTT", "kr", false)));
+        b.press("Currency table");
+        fits("the currency table", b, b.windowSize(), "‹ More options");
+        b.typeMoney("currencySearch", "JPY");
+        b.press(b.buttons().stream().filter(s -> s.startsWith("Japan ")).findFirst().orElseThrow());
+        Founding yen = b.choices();
+        search(b, "Ottawa");
+        check("the table picks Japan's quote and keeps it on a move",
+                yen.getCurrency().name().equals("Bogota yen") && yen.getCurrency().symbol().equals("¥")
+                && yen.getRate() == FoundingMoney.at("Japan", 35.7, 139.7).rate()
+                && b.choices().getRate() == yen.getRate() && b.choices().getCurrency().equals(yen.getCurrency()));
+        b.press("Dollar 1:1");
+        search(b, "Bogota");
+        check("one click restores the local dollar and keeps par on a move",
+                b.choices().getRate() == ForeignAccounts.OPENING_RATE && b.choices().getCurrency().name().endsWith(" dollar"));
+        b.press(FEWER);
+        b.typeMoney("currencyRate", ".5");
+        b.focusField("rateField");
+        b.key(KeyCode.ENTER);
+        fixture("Enter takes the visible sub-dollar quote", b.step() == 2, b.words().toString());
+        start(b);
+        check("the city opens at that quote", g.getForeignAccounts().getRate() == .5
+                && g.getCash() == Founding.Preset.STANDARD.cash() * .5);
+        b.toMenu();
+        b.picture();
+        check("the picture city has a name and Start is enabled", !b.choices().getCityName().isBlank() && b.enabled(START));
+    }
+
+    static void search(OpeningBench b, String place) throws Exception {
+        b.typeSearch(place);
+        b.press(b.buttons().stream().filter(s -> s.startsWith(place + " ")).findFirst().orElseThrow());
+        fixture(place + " measured", b.until(WAIT_MS, () -> b.enabled(NEXT)), b.words().toString());
+    }
 
     /** One case of the section: a fixture or a press that cannot be made stops that case only, as a FAIL line, and the next case goes on. */
     static void caseOf(String name, Callable<Void> c) throws Exception {
