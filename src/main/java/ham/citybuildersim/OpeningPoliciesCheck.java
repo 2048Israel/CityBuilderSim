@@ -964,9 +964,72 @@ public final class OpeningPoliciesCheck {
         start(b);
         check("the city opens at that quote", g.getForeignAccounts().getRate() == .5
                 && g.getCash() == Founding.Preset.STANDARD.cash() * .5);
-        b.toMenu();
+        earlyMoney(b);
         b.picture();
         check("the picture city has a name and Start is enabled", !b.choices().getCityName().isBlank() && b.enabled(START));
+    }
+
+    /** A rate or table choice before the first place must stick to its first name. */
+    static void earlyMoney(OpeningBench b) throws Exception {
+        for (boolean table : new boolean[] { false, true }) {
+            b.toMenu();
+            b.press("New city");
+            b.replaceIfAsked(WAIT_MS);
+            fixture("an unnamed Earth city", b.until(WAIT_MS, b::earthKnown) && b.nameShown().isBlank(), b.nameShown());
+            b.press(MORE);
+            if (table) {
+                b.press("Currency table");
+                b.typeMoney("currencySearch", "JPY");
+                String japan = b.buttons().stream().filter(s -> s.startsWith("Japan ")).findFirst().orElseThrow();
+                b.focus(japan);
+                b.key(KeyCode.ENTER);
+                check("Enter picks the focused currency row", !b.hasButton(japan) && b.step() == 1);
+                if (b.hasButton(japan)) b.press(japan);
+            } else b.typeMoney("currencyRate", "60");
+            search(b, "Bogota");
+            Founding first = b.choices();
+            search(b, "Ottawa");
+            check("before naming, " + (table ? "picking yen" : "editing the rate") + " keeps the first currency",
+                    first.getCurrency().code().equals("BOG") && b.choices().getCurrency().equals(first.getCurrency())
+                            && (table ? first.getCurrency().plural().equals("Bogota yen") : first.getRate() == 60)
+                            && b.choices().getRate() == first.getRate() && b.nameShown().equals("Ottawa"));
+            if (table) {
+                b.press("Name it yourself");
+                b.typeMoney("currencyCode", "QZX");
+                check("a new code keeps the plural yen", b.choices().getCurrency().plural().equals(first.getCurrency().plural()));
+                b.typeMoney("currencySign", "Y");
+                check("a new sign keeps the plural yen", b.choices().getCurrency().plural().equals(first.getCurrency().plural()));
+            } else {
+                b.press("Set your own amounts");
+                b.typeTreasury("2");
+                check("two million US dollars show 120 million locally", b.words().stream().anyMatch(s -> s.equals("Treasury B$120M")),
+                        b.words().stream().filter(s -> s.contains("Treasury")).toList().toString());
+                b.typeMoney("currencyRate", "0");
+                List<String> amounts = b.words().stream().filter(s -> s.startsWith("Treasury ")).toList();
+                // Insane says "nothing". Each funded preset and the custom quote has a treasury.
+                check("no treasury is priced at par on a bad quote", !b.enabled(NEXT)
+                        && amounts.size() == Founding.Preset.values().length - 1
+                        && amounts.stream().allMatch(s -> s.startsWith("Treasury —")), amounts.toString());
+                b.typeMoney("currencyRate", "60");
+                fits("custom local treasury", b, b.windowSize(), FEWER);
+            }
+            b.press("Currency table");
+            if (table) {
+                b.typeMoney("currencySearch", "CAD");
+                b.focusMoney("currencySearch");
+                b.key(KeyCode.ENTER);
+                check("Enter takes the table search's first match", b.choices().getRate() == FoundingMoney.at("Canada", 45, -75).rate()
+                        && b.step() == 1 && b.hasButton("Currency table"));
+                b.press("Currency table");
+            }
+            b.typeSearch("Tokyo");
+            b.focusField("searchField");
+            b.key(KeyCode.ENTER);
+            check("Enter still picks a place with the currency table open",
+                    b.nameShown().equals("Tokyo") && b.searchShown().isBlank() && b.step() == 1);
+            b.toMenu();
+            check("leaving the open table releases the founding controls", b.releasedFoundingPage());
+        }
     }
 
     static void search(OpeningBench b, String place) throws Exception {

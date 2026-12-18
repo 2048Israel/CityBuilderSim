@@ -7,6 +7,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBase;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
@@ -150,7 +151,7 @@ public final class FoundingScreen {
 
     /* ------------------------------------------------ what a keystroke refreshes */
 
-    private Label currencyLine, whyNot;
+    private Label currencyLine, customTreasury, whyNot;
     /** The Where line of a generated world, which names its seed: written again as the seed is typed or rolled. */
     private Label whereSeed;
     /** The custom amounts' bounds and the gold box's words, tooltips written in the money being chosen (GLB1-B: no small line under a control). */
@@ -209,6 +210,10 @@ public final class FoundingScreen {
         cardAsked++;
         diving = false;
         if (seedWait != null) seedWait.stop();
+        seedWait = null;
+        forgetControls();
+        host = null;
+        globe = null;
     }
 
     /* ------------------------------------------------ the page's measures */
@@ -402,17 +407,22 @@ public final class FoundingScreen {
         if (step == 1 && earth && !Double.isNaN(spotLat)) measure();
     }
 
-    /** The step's panel and, beside it, the second one if it is open. */
-    private void panels() {
-        // This page's controls are new; the ones the last page left for refresh() to write are gone.
+    /** This screen lives on the window. Drop the last page and its listeners on exit and before replacing it. */
+    private void forgetControls() {
         cardFigures.clear();
         cardTips.clear();
-        currencyLine = rateCode = whyNot = whereSeed = null;
+        currencyLine = customTreasury = rateCode = whyNot = whereSeed = null;
+        nameField = searchField = seedField = pathSeedField = null;
         rateField = moneyField = codeField = signField = null;
         boundsTip = goldTip = null;
         beforeChip = afterChip = null;
         primary = backButton = null;
         spotBox = null;
+    }
+
+    /** The step's panel and, beside it, the second one if it is open. */
+    private void panels() {
+        forgetControls();
         host.getChildren().setAll(step == 1 ? stepOne() : stepTwo());
         if (step == 1 && tableOpen) showTable();
         else if (step == 1 && moreOpen) addMoreOptions();
@@ -582,7 +592,13 @@ public final class FoundingScreen {
             grid.add(card, at % 2, at / 2);
             at++;
         }
-        return new VBox(6, caption("Starting money"), grid);
+        if (preset != Founding.Preset.CUSTOM) return new VBox(6, caption("Starting money"), grid);
+        HBox header = new HBox(Palette.GAP, caption("Starting money"));
+        header.setAlignment(Pos.CENTER_LEFT);
+        customTreasury = new Label();
+        customTreasury.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_HEAD));
+        header.getChildren().add(customTreasury);
+        return new VBox(6, header, grid);
     }
 
     /** Next: step 2, if the page can go on. */
@@ -629,13 +645,21 @@ public final class FoundingScreen {
      * window's input fence (InputFence, TOUR2) alone holds them, while it is up: the page keeps no fence of its own (REV-GLB1-B round 1, 20).
      */
     boolean foundIfReady() {
-        if (diving || step == 1 && tableOpen) return true;
+        if (diving) return true;
         // The search's own Enter where it has the focus in its window (the owner, as a window not in front has it too).
         if (step == 1 && earth && searchField != null && searchField.getScene() != null && searchField.getScene().getFocusOwner() == searchField
                 && !searchText.isBlank()) {
             List<EarthData.Place> hits = hits();
             if (!hits.isEmpty()) pickPlace(hits.get(0));
             return true;
+        }
+        if (step == 1 && tableOpen) {
+            // Let the table search take Enter itself. A focused row, link or paging button acts once.
+            if (host.getScene().getFocusOwner() instanceof ButtonBase button) {
+                button.fire();
+                return true;
+            }
+            return false;
         }
         if (step == 1 && !tutorial) {
             if (problem() != null) return false;
@@ -997,6 +1021,8 @@ public final class FoundingScreen {
         spotLat = lat;
         spotLon = EarthProj.normaliseLon(lon);
         if (spotPlace == null) spotCountry = null;
+        // An edit before naming borrows the first name only, even when later places rename the city.
+        if (pinnedCity != null && pinnedCity.isBlank() && !cityName.isBlank()) pinnedCity = cityName;
         followPlace();
         globe.centre(spotLat, spotLon, closer);
         measure();
@@ -1123,11 +1149,6 @@ public final class FoundingScreen {
         if (text.matches("[0-9]{1,3}(?:,[0-9]{3})+(?:\\.[0-9]*)?")) text = text.replace(",", "");
         if (!text.matches("(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)")) return Double.NaN;
         return Double.parseDouble(text);
-    }
-
-    private double validRate() {
-        double r = rate();
-        return Founding.rateProblem(r) == null ? r : ForeignAccounts.OPENING_RATE;
     }
 
     private void writeCurrency() {
@@ -1558,7 +1579,9 @@ public final class FoundingScreen {
     }
 
     private String localCash(Currency c, double cash) {
-        return c.markedIn(c.qualifiedSymbol(), money(cash * validRate()));
+        double r = rate();
+        if (!Double.isFinite(cash) || Founding.rateProblem(r) != null) return "—";
+        return c.markedIn(c.qualifiedSymbol(), money(cash * r));
     }
 
     /** A card's tip: the same figures in full, and the words that stood under them on the card (Insane's are in its own tip, insaneWords()). */
@@ -1644,6 +1667,10 @@ public final class FoundingScreen {
        ===================================================================== */
     private void refresh() {
         if (currencyLine != null) writeCurrency();
+        if (customTreasury != null) {
+            Currency c = chosenMoney();
+            customTreasury.setText(Currency.using(c, () -> "Treasury " + compact(localCash(c, cash()))));
+        }
 
         for (java.util.Map.Entry<Founding.Preset, Label> e : cardFigures.entrySet()) e.getValue().setText(cardWords(e.getKey()));
         for (java.util.Map.Entry<Founding.Preset, Tooltip> e : cardTips.entrySet()) e.getValue().setText(tipWords(e.getKey()));
@@ -1671,9 +1698,13 @@ public final class FoundingScreen {
 
     /** The money as chosen, or null when a typed name, code or sign does not pass. */
     private Currency currency() {
-        if (typedName != null) return Currency.typed(typedName, typedCode, typedSign, signAfter);
         String city = pinnedCity == null || pinnedCity.isBlank() ? cityName : pinnedCity;
-        return model == null ? Currency.fromCityName(city) : model.forCity(city);
+        if (typedName == null) return model == null ? Currency.fromCityName(city) : model.forCity(city);
+        Currency typed = Currency.typed(typedName, typedCode, typedSign, signAfter);
+        if (typed == null || model == null) return typed;
+        Currency original = model.forCity(city);
+        if (!typed.name().equals(original.name())) return typed;
+        return new Currency(typed.name(), original.plural(), typed.code(), typed.symbol(), typed.qualifiedSymbol(), signAfter);
     }
 
     /** The figure the place chips show the sign beside. */

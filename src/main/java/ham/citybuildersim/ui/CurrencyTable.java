@@ -96,6 +96,9 @@ final class CurrencyTable {
         search.setPromptText("Country, currency or code");
         search.setId("currencySearch");
         search.textProperty().addListener((o, was, now) -> { page = 0; fill(); });
+        search.setOnAction(e -> {
+            if (!rows.getChildren().isEmpty()) ((Button) rows.getChildren().get(0)).fire();
+        });
         previous.setOnAction(e -> { page--; fill(); });
         next.setOnAction(e -> { page++; fill(); });
         fill();
