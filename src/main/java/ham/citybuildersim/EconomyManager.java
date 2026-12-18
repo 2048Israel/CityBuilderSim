@@ -110,6 +110,19 @@ public class EconomyManager {
         if (staffedPerType != null) this.staffedWagePerType = staffedPerType.clone();
     }
     public double[] getStaffedWagePerType()   { return staffedWagePerType.clone(); }
+
+    /** The payroll bases are kept separately because overtime is summed differently in the total. */
+    record TaxPayroll(double total, double[] staffed) { }
+
+    TaxPayroll taxPayrollForSave() {
+        return new TaxPayroll(totalWage, getStaffedWagePerType());
+    }
+
+    void restoreTaxPayroll(TaxPayroll saved) {
+        if (saved == null || saved.staffed() == null || saved.staffed().length != JobType.values().length) return;
+        setTotalWage(saved.total());
+        setWageDetail(saved.staffed());
+    }
     public long getPopulation()               { return population; }
 
     public void updateJobFillRate(double[] fill) {
@@ -724,7 +737,7 @@ public class EconomyManager {
         double repairBase = ownersRepairCost(t, sectors.realEstate().key(),
                 buildingManager.nonMaterialCost(t) + materials);
         double payroll=0;
-        for(JobType job:JobType.values())if(job.ordinal()<wageRates.length)payroll+=t.getJobs(job)*wageRates[job.ordinal()];
+        for(JobType job:JobType.values())if(job.ordinal()<wageRates.length)payroll+=t.averageJobs(job)*wageRates[job.ordinal()];
         return new CarryParts(repairBase * ham.citybuildersim.sectors.RealEstate.MAINTENANCE_PER_YEAR / 12,
                 full * monthlyPropertyRate, payroll,
                 // ...the power at the homes' tariff a kW of the year's mean (PW8): what the home pays the utility, the heat its lender counts,

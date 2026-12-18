@@ -4,6 +4,9 @@ import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.function.LongToDoubleFunction;
 
@@ -19,9 +22,9 @@ import java.util.function.LongToDoubleFunction;
  * 14.8 s at worst (the project's spec-scale.md, section 4). Each is a search
  * now. The size and the mortgage halve, because their tests are proved to
  * hold on a run from one (BusinessInvestment, THE WAIT GROWS WITH THE ORDER;
- * Mortgage, THE LANDLORD'S ORDER IS A RUN FROM ONE). The trim's test is not,
- * so it asks the countdown's own first Game.COUNTDOWN_SLICES slices, then
- * doubles down and halves (Game, THE LARGEST SLICE, WITHOUT COUNTING TO IT).
+ * Mortgage, THE LANDLORD'S ORDER IS A RUN FROM ONE). The trim can pass in
+ * separate windows. It searches from the largest, bounding a range only
+ * where even its highest earnings cannot pay its lowest interest (Game, THE LARGEST SLICE).
  * Since BA1 the size is not a search at all: orderSize() is the gap and the
  * plots, with no wait to read (section 6), and the other two tests are asked
  * on the cost grown over the order's wait (THE INTEREST ON THE WAIT), a
@@ -47,12 +50,9 @@ import java.util.function.LongToDoubleFunction;
  *      counted slices are found by the search - and in a twin of it asked the
  *      rule to 0.7.112 (0.7.113: on its whole cost an order is all but never
  *      trimmed), trims deeper than the counted slices;
- *   3. the trim's search on its own (Game.largestSlice()): the countdown's
- *      answer at every boundary of a test that holds on a run from one, at
- *      every order to 300 and at the int limit, within deskCallsMost() asks;
- *      and on a test that does not, the countdown's answer whenever the
- *      countdown would have stopped inside the counted slices, and otherwise
- *      a slice that passes with the next one failing;
+ *   3. the trim's search on its own: the logarithmic search gives the countdown's
+ *      answer on every tested prefix, through the int limit, while the exact
+ *      search also matches it when passing counts have gaps;
  *   4. Mortgage.decide() against its count on a grid of tills, incomes,
  *      rates and costs, the yard running out part-way included, and (BA1)
  *      under three carries: none, and two that rise with the order;
@@ -179,6 +179,7 @@ public class OrderSearchCheck {
         quiet = new PrintStream(new OutputStream() { @Override public void write(int b) { } });
         Path root = TempDirs.create("ordersearchcheck");
         try {
+            retailBounds();
             run(root);
             search();
             grid();
@@ -188,6 +189,155 @@ public class OrderSearchCheck {
         }
         out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
+    }
+
+    /** The native search and a countdown over every prefix of a rounded Retail earnings window. */
+    static void retailBounds() throws Exception {
+        out.println("\n--- a grocery's payroll changes with its order (SCH1) ---");
+        Game game = InvestCheck.groceryOrderCity();
+        BusinessInvestment plans = game.getBusinessInvestment();
+        var retail = game.getSectors().retail();
+        BuildingManager buildings = game.getBuildingManager();
+        BuildingsTemplate shop = buildings.getTemplateByName("Small Grocery Store");
+        EconomyManager economy = game.getEconomyManager();
+        BusinessDebtManager credit = economy.getBusinessDebtManager();
+        int largest = 48;
+        double[] wages = economy.getWageRates();
+        Arrays.fill(wages, .50);
+        wages[JobType.DIPLOMA.ordinal()] = 12;
+        economy.updateWages(wages, new long[wages.length]);
+        credit.setPrimeRate(.05);
+        plans.setOrderWaitOutput(null);
+        buildings.setConstructionMaterials(largest * shop.getConstructionMaterials());
+        double cost = doorCost(game, shop, 1);
+        double cash = doorCost(game, shop, largest) + cost;
+        double coverage = retail.unitsOf(shop);
+        double interest = plans.interestHurdle(cost, credit.projectRate(retail.key(), 0));
+        double ordinary = wages[JobType.NO_DIPLOMA.ordinal()];
+        double hands = Arrays.stream(StackCrew.opening(game, plans.newUnit(shop, 1), 1)).sum() * ordinary;
+        retail.setStoreSellPrice(retail.getFoodPrice() + (interest + hands + .52 * (12 - ordinary)) / coverage);
+
+        List<Long> passing = new ArrayList<>();
+        boolean agrees = true;
+        for (long cap = 1; cap <= largest; cap++) {
+            var order = new BusinessInvestment.Decision(retail.key(), shop, cap, "grocery payroll window", true);
+            Game.Afford expected = investedByCountNative(game, order, cash, plans.orderEarnings(game, order)::profitAt);
+            Game.SliceWork actual = game.sliceFor(order, cash);
+            if (expected.quantity() == cap) passing.add(cap);
+            agrees &= actual.result().equals(expected);
+        }
+        assertTrue("the whole native Retail verdict matches the countdown at every cap", agrees);
+        out.printf("  passing retail sizes %s%n", passing);
+        assertTrue("fixture: the countdown passes exactly 2, 4 and 6", passing.equals(List.of(2L, 4L, 6L)));
+
+        // A negligible shelf margin, a real opening payroll and interest independent of construction wait.
+        retail.setStoreSellPrice(Math.max(retail.getFoodPrice(), .01 / coverage));
+        long requested = Integer.MAX_VALUE;
+        var order = new BusinessInvestment.Decision(retail.key(), shop, requested, "grocery payroll loss", true);
+        double earnings = plans.orderEarnings(game, order).profitAt(requested);
+        long start = System.nanoTime();
+        Game.SliceWork loss = game.sliceFor(order, 0);
+        double ms = (System.nanoTime() - start) / 1e6;
+        out.printf("  %,d stores, %,d exact tests in %.3f ms, %s%n", requested, loss.candidates(), ms, loss.result());
+        assertTrue("rejects an int-limit wage-sensitive order within 512 exact candidate tests",
+                earnings < 0 && loss.result().quantity() == 0 && !loss.result().atPrime()
+                        && loss.result().deskCalls() == 0 && loss.candidates() <= 512);
+        noSiteOutput(game, shop);
+        nativeEarningsBounds(game);
+        historyIndependentSearch(game, shop);
+    }
+
+    private static void noSiteOutput(Game game, BuildingsTemplate shop) {
+        BusinessInvestment plans = game.getBusinessInvestment();
+        var retail = game.getSectors().retail();
+        var credit = game.getEconomyManager().getBusinessDebtManager();
+        long cap = 8L * Game.COUNTDOWN_SLICES;
+        var order = new BusinessInvestment.Decision(retail.key(), shop, cap, "no builders left for sites", true);
+        double cash = 2 * doorCost(game, shop, cap);
+        retail.setStoreSellPrice(retail.getFoodPrice() + 100 / retail.unitsOf(shop));
+        plans.setExpectedInflation(0);
+        credit.setPrimeRate(0);
+        double spread = credit.projectRate(retail.key(), 0);
+        for (int sign : new int[]{1, 0, -1}) {
+            credit.setPrimeRate(sign > 0 ? .05 : sign * .05 - spread);
+            double rate = plans.realTestRate(credit.projectRate(retail.key(), 0));
+            plans.setOrderWaitOutput(null);
+            assertTrue("fixture: the order carries with the wait disabled at rate " + rate,
+                    Math.signum(rate) == sign && game.sliceFor(order, cash).result().quantity() == cap);
+            plans.setOrderWaitOutput(() -> 0);
+            Game.Afford counted = investedByCountNative(game, order, cash, plans.orderEarnings(game, order)::profitAt);
+            Game.SliceWork sized = game.sliceFor(order, cash);
+            out.printf("  site output 0 at rate %g, %,d exact tests, %,d proved exclusions, %s%n",
+                    rate, sized.candidates(), sized.excludedQuantities(), sized.result());
+            assertTrue("an order with all builders on repairs matches exact sizing at rate " + rate,
+                    counted.equals(sized.result()) && counted.quantity() == (rate > 0 ? 0 : cap)
+                            && sized.candidates() == 1 && sized.excludedQuantities() == (rate > 0 ? cap - 1 : 0));
+        }
+        credit.setPrimeRate(.05);
+        plans.setOrderWaitOutput(null);
+    }
+
+    private static void nativeEarningsBounds(Game game) {
+        BusinessInvestment plans = game.getBusinessInvestment();
+        BuildingManager buildings = game.getBuildingManager();
+        EconomyManager economy = game.getEconomyManager();
+        double[] wages = economy.getWageRates();
+        Arrays.fill(wages, 1_000_000);
+        economy.updateWages(wages, new long[wages.length]);
+        double cash = 1e20;
+        for (String name : List.of("Machine Works", "Mixed Farm", "Meat Works", "Construction Depot", "Commercial Bank")) {
+            BuildingsTemplate t = buildings.getTemplateByName(name);
+            if (t == null) {
+                assertTrue("fixture: there is a " + name, false);
+                continue;
+            }
+            buildings.setConstructionMaterials(t.getConstructionMaterials() * 8);
+            String sector = "Commercial Bank".equals(name) ? Sectors.RETAIL : t.getSector();
+            var order = new BusinessInvestment.Decision(sector, t, 48, "native operating bounds", true);
+            var earns = plans.orderEarnings(game, order);
+            earns.profitAt(1);
+            boolean outward = true, agrees = true;
+            for (long hi = 1; hi <= order.quantity; hi++) {
+                var slice = order.withQuantity(hi);
+                agrees &= game.sliceFor(slice, cash).result().equals(investedByCountNative(game, slice, cash, earns::profitAt));
+                for (long lo = 1; lo <= hi; lo++) {
+                    double ceiling = earns.upperPerUnit(lo, hi);
+                    outward &= Double.isFinite(ceiling) && earns.profitAt(lo) <= Math.nextUp(ceiling * lo)
+                            && earns.profitAt(hi) <= Math.nextUp(ceiling * hi);
+                }
+            }
+            assertTrue(name + " earnings bounds cover their native quotes and preserve the full verdict", outward && agrees);
+        }
+
+        BuildingsTemplate plant = buildings.getTemplateByName("Machine Works");
+        if (plant == null) return;
+        var order = new BusinessInvestment.Decision(plant.getSector(), plant, 32_768, "native maker payroll loss", true);
+        Game.SliceWork work = game.sliceFor(order, cash);
+        out.printf("  %,d %s, %,d exact tests, %,d proved exclusions in %.3f ms, %s%n",
+                order.quantity, plant.getName(), work.candidates(), work.excludedQuantities(),
+                work.nanos() / 1e6, work.result());
+        assertTrue("a large unprofitable maker's entire range is accounted for with few exact probes",
+                work.result().quantity() == 0 && !work.result().atPrime() && work.candidates() <= 512
+                        && work.candidates() + work.excludedQuantities() == order.quantity);
+    }
+
+    private static void historyIndependentSearch(Game game, BuildingsTemplate shop) {
+        int width = 256;
+        double cash = ScaleCheck.prepareWorstSlice(game, shop, width);
+        Game.SliceWork half = ScaleCheck.quoteWorstSlice(game, shop, width / 2, cash);
+        Game.SliceWork before = ScaleCheck.quoteWorstSlice(game, shop, width, cash);
+        List<DecisionLog.Entry> original = new ArrayList<>(game.getDecisions().entries());
+        try {
+            game.getDecisions().restore(ScaleCheck.moreOrderHistory(game, 10_000));
+            Game.SliceWork after = ScaleCheck.quoteWorstSlice(game, shop, width, cash);
+            assertTrue("native fallback counts grow with the candidate range and do not grow with order history",
+                    half.candidates() == width / 2 && before.candidates() == width && after.candidates() == width
+                            && before.excludedQuantities() == after.excludedQuantities()
+                            && before.result().quantity() == 0 && before.result().equals(after.result())
+                            && game.getDecisions().size() == original.size() + 10_000);
+        } finally {
+            game.getDecisions().restore(original);
+        }
     }
 
     static void run(Path root) throws Exception {
@@ -388,7 +538,7 @@ public class OrderSearchCheck {
     /* ============== 3. the trim's search on its own ============== */
 
     static void search() {
-        out.println("\n--- 3. Game.largestSlice() on its own: the countdown's answer, within deskCallsMost() asks ---");
+        out.println("\n--- 3. largest order sizes on ranges and on gaps ---");
         int[] asks = { 0 };
         int boundaries = 0, wrong = 0, over = 0, most = 0;
         String first = null;
@@ -396,7 +546,7 @@ public class OrderSearchCheck {
             for (int b = 0; b <= q; b++) {
                 final int line = b;
                 asks[0] = 0;
-                long found = Game.largestSlice(q, n -> { asks[0]++; return n <= line; });
+                long found = Game.largestMonotoneSlice(1, q, n -> { asks[0]++; return n <= line; });
                 boundaries++;
                 most = Math.max(most, asks[0]);
                 if (asks[0] > Game.deskCallsMost(q)) over++;
@@ -410,7 +560,7 @@ public class OrderSearchCheck {
                 if (b < 0) continue;
                 final long line = b;
                 asks[0] = 0;
-                long found = Game.largestSlice(q, n -> { asks[0]++; return n <= line; });
+                long found = Game.largestMonotoneSlice(1, q, n -> { asks[0]++; return n <= line; });
                 boundaries++;
                 most = Math.max(most, asks[0]);
                 if (asks[0] > Game.deskCallsMost(q)) over++;
@@ -434,7 +584,7 @@ public class OrderSearchCheck {
             for (int j = rng.nextInt(4); j > 0; j--) pass.set(1 + rng.nextInt(q));
             int byCount = 0;
             for (int n = q; n >= 1; n--) if (pass.get(n)) { byCount = n; break; }
-            long found = Game.largestSlice(q, n -> pass.get((int) n));
+            long found = Game.largestSlice(1, q, n -> pass.get((int) n));
             tried++;
             if (q - byCount < Game.COUNTDOWN_SLICES) {
                 insideCounted++;
@@ -450,6 +600,7 @@ public class OrderSearchCheck {
                 insideCounted > 0 && insideCounted < tried);
         same("where the countdown stops inside Game.COUNTDOWN_SLICES, the search stops where it does", insideWrong, 0);
         same("...and below them it finds a slice that passes with the next one up failing", boundaryWrong, 0);
+        same("...and below them it still finds the countdown's largest passing count", differed, 0);
     }
 
     /* ============== 4. Mortgage.decide() on a grid ============== */
@@ -574,6 +725,7 @@ public class OrderSearchCheck {
         BusinessInvestment plans = g.getBusinessInvestment();
         String sector = store.getSector();
         double one = plans.getCostOf(store, 1);
+        emptyOrders(g, store, one);
         int cases = 0, windows = 0, differ = 0, overDesk = 0; long widest = 0;
         String first = null;
         for (int till : WINDOW_TILLS) {
@@ -594,7 +746,11 @@ public class OrderSearchCheck {
                         if (first == null) first = String.format("till %d, room %d, a building earning %.4f: %s against the count's %s",
                                 till, room, profit, found, byCount);
                     }
-                    if (found.deskCalls() > Game.deskCallsMost(WINDOW_ORDER)) overDesk++;
+                    if (found.deskCalls() > Game.deskCallsMost(WINDOW_ORDER)) {
+                        if (overDesk == 0) out.printf("      first desk excess: till %d, room %d, profit %.8g, %s%n",
+                                till, room, profit, found);
+                        overDesk++;
+                    }
                 }
             }
         }
@@ -615,16 +771,16 @@ public class OrderSearchCheck {
                 for (int width = 1; width <= 40 && till + width <= q - Game.COUNTDOWN_SLICES; width++) {
                     final int lo = till + 1, hi = till + width;
                     asks[0] = 0;
-                    long found = Game.largestSlice(q, n -> { asks[0]++; return n >= lo && n <= hi; }, () -> lo);
+                    long found = Game.largestMonotoneSlice(lo, q, n -> { asks[0]++; return n <= hi; });
                     tests++;
                     if (found != hi) windowWrong++;
                     if (asks[0] > Game.deskCallsMost(q)) over++;
-                    if (Game.largestSlice(q, n -> n >= lo && n <= hi) != hi) doublingMisses++;
+                    if (Game.largestMonotoneSlice(1, q, n -> n >= lo && n <= hi) != hi) doublingMisses++;
                 }
             }
         }
-        out.printf("      %,d windows on tests of their own, each from one past the till: the doubling and halving alone miss %,d of them%n", tests, doublingMisses);
-        assertTrue("fixture: the doubling and halving alone miss some of the windows, so the first slice that borrows finds them", doublingMisses > 0);
+        out.printf("      %,d windows on tests of their own, each from one past the till: bisection from one misses %,d of them%n", tests, doublingMisses);
+        assertTrue("fixture: bisection from one misses some windows, so its range must begin at the window", doublingMisses > 0);
         same("the search finds the window's last slice, the countdown's, in every one", windowWrong, 0);
         same("...within deskCallsMost() asks", over, 0);
 
@@ -635,7 +791,8 @@ public class OrderSearchCheck {
                 final int line = b;
                 for (int borrows : new int[] { 0, 1, b / 2 + 1, b, b + 1, q + 1 }) {
                     asks[0] = 0;
-                    long found = Game.largestSlice(q, n -> { asks[0]++; return n <= line; }, () -> borrows);
+                    int start = borrows > 0 && borrows <= line ? borrows : 1;
+                    long found = Game.largestMonotoneSlice(start, q, n -> { asks[0]++; return n <= line; });
                     runs++;
                     if (found != b || asks[0] > Game.deskCallsMost(q)) wrong++;
                 }
@@ -643,6 +800,22 @@ public class OrderSearchCheck {
         }
         out.printf("      %,d runs from one, each with six first slices that borrow named%n", runs);
         same("on a test that holds on a run from one the first slice that borrows changes nothing, and asks within deskCallsMost()", wrong, 0);
+    }
+
+    static void emptyOrders(Game g, BuildingsTemplate store, double income) {
+        int[] evaluated = {0};
+        g.setOrderGate(new ham.citybuildersim.sectors.SpreadPlanner.MoneyGate() {
+            @Override public double testedOn(double cost, double cash) { evaluated[0]++; return 0; }
+            @Override public String words() { return "empty order must not reach the money gate"; }
+        });
+        for (long quantity : new long[] {0, -1, Long.MIN_VALUE}) {
+            var empty = new BusinessInvestment.Decision(store.getSector(), store, quantity, "empty order", true);
+            Game.Afford found = g.sliceFor(empty, 0, income);
+            Game.Afford byCount = investedByCount(g, empty, 0, income);
+            assertTrue("a quantity of " + quantity + " never quotes a candidate and agrees with the empty countdown",
+                    found.equals(byCount) && evaluated[0] == 0);
+        }
+        g.setOrderGate(null);
     }
 
     /* ============== 6. the order's size is the gap and the plots (BA1) ============== */
@@ -741,6 +914,15 @@ public class OrderSearchCheck {
 
         @Override
         public void invested(BusinessInvestment.Decision d, double cash, double perUnitProfit, Game.Afford found) {
+            compare(d, found, investedByCount(g, d, cash, perUnitProfit));
+        }
+
+        @Override
+        public void invested(BusinessInvestment.Decision d, double cash, LongToDoubleFunction earns, Game.Afford found) {
+            compare(d, found, investedByCountNative(g, d, cash, earns));
+        }
+
+        private void compare(BusinessInvestment.Decision d, Game.Afford found, Game.Afford byCount) {
             invested++;
             largestInvested = Math.max(largestInvested, d.quantity);
             BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
@@ -748,7 +930,6 @@ public class OrderSearchCheck {
                     credit.getPrimeRate() + credit.getRecordSurcharge(d.sector));
             if (carry > 1) carried++;
             if (carry > mostCarry && carry < Double.POSITIVE_INFINITY) mostCarry = carry;
-            Game.Afford byCount = investedByCount(g, d, cash, perUnitProfit);
             if (byCount.quantity() > 0 && byCount.quantity() < d.quantity) {
                 trimmed++;
                 deepest = Math.max(deepest, d.quantity - byCount.quantity());
@@ -757,7 +938,11 @@ public class OrderSearchCheck {
             if (d.quantity - byCount.quantity() >= Game.COUNTDOWN_SLICES) searched++;
             mostDeskCalls = Math.max(mostDeskCalls, found.deskCalls());
             mostCountDeskCalls = Math.max(mostCountDeskCalls, byCount.deskCalls());
-            if (found.deskCalls() > Game.deskCallsMost(d.quantity)) overBound++;
+            if (found.deskCalls() > Game.deskCallsMost(d.quantity)) {
+                out.printf("      desk excess: %s %,d, %s; countdown asked %d%n",
+                        d.template.getName(), d.quantity, found, byCount.deskCalls());
+                overBound++;
+            }
             boolean sameAnswer = found.quantity() == byCount.quantity() && found.atPrime() == byCount.atPrime()
                     && Double.compare(found.firstRate(), byCount.firstRate()) == 0;
             if (!sameAnswer) {
@@ -894,20 +1079,35 @@ public class OrderSearchCheck {
      * countdown asks the game's question; only the way down is 0.7.53's.
      */
     static Game.Afford investedByCount(Game g, BusinessInvestment.Decision decision, double cash, double perUnitProfit) {
+        return investedByCount(g, decision, cash, n -> perUnitProfit * n,
+                n -> g.getBusinessInvestment().getCostOf(decision.template, n));
+    }
+
+    static Game.Afford investedByCountNative(Game g, BusinessInvestment.Decision decision, double cash, LongToDoubleFunction earns) {
+        return investedByCount(g, decision, cash, earns, n -> doorCost(g, decision.template, n));
+    }
+
+    static double doorCost(Game game, BuildingsTemplate t, long n) {
+        return game.quoteBuild(t, n).total + game.orderLandCost(t, n);
+    }
+
+    private static Game.Afford investedByCount(Game g, BusinessInvestment.Decision decision, double cash,
+                                               LongToDoubleFunction earns, LongToDoubleFunction prices) {
         BusinessInvestment plans = g.getBusinessInvestment();
         BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
         boolean banned = credit.isBorrowingBlocked(decision.sector);
         long affordable = 0; int deskCalls = 0;
-        boolean atPrime = false;
+        boolean atPrime = false, unstaffed = false, unstaffedAtPrime = false;
         double firstRate = Double.NaN;
         for (long n = decision.quantity; n >= 1; n--) {
-            double cost = plans.getCostOf(decision.template, n);
+            double cost = prices.applyAsDouble(n);
             double borrowed = Math.max(cost - cash, 0);
             if (banned && borrowed > 0) {
                 // ...the refusal's rate under a ban is the till's, no new debt (SCW1, FC2-N: the game's Slices.passes()).
                 if (n == decision.quantity) firstRate = credit.projectRate(decision.sector, 0);
                 continue;
             }
+            if (decision.farmFloor && !plans.order(decision.sector, decision.template, n).passesFarmFloor()) continue;
             double rate = credit.projectRate(decision.sector, borrowed);
             if (n == decision.quantity) firstRate = rate;
             BusinessDebtManager.Plan plan = null;
@@ -920,16 +1120,20 @@ public class OrderSearchCheck {
             double on = g.orderGate().testedOn(cost, cash);
             // ...grown over the order's wait since BA1 (BusinessInvestment.carryOf(), at the rate it is tested at; a till that pays is not grown).
             double carry = plans.carryOf(decision.template, n, tested);
-            if (plans.servicesItsOwnDebt(perUnitProfit * n, on > 0 ? on * carry : on, tested)) {
+            double profit = earns.applyAsDouble(n);
+            boolean carries = plans.servicesItsOwnDebt(profit, on > 0 ? on * carry : on, tested);
+            if (carries && decision.staffs(n)) {
                 affordable = n;
                 break;
             }
+            if (carries) unstaffed = true;
             double prime = credit.getPrimeRate() + credit.getRecordSurcharge(decision.sector);
             double carryAtPrime = plans.carryOf(decision.template, n, prime);
-            if (plans.servicesItsOwnDebt(perUnitProfit * n, on > 0 ? on * carryAtPrime : on, prime)) {
-                atPrime = true;
+            if (plans.servicesItsOwnDebt(profit, on > 0 ? on * carryAtPrime : on, prime)) {
+                if (carries) unstaffedAtPrime = true;
+                else atPrime = true;
             }
         }
-        return new Game.Afford(affordable, atPrime, firstRate, deskCalls);
+        return new Game.Afford(affordable, atPrime || (affordable == 0 && unstaffedAtPrime), firstRate, deskCalls, unstaffed);
     }
 }

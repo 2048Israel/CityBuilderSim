@@ -10,7 +10,7 @@
 > addStack() are all indifferent. So making businesses build their own premises
 > is a matter of naming the payer, not of duplicating the build path.
 
-**Used by (17):** [BankFailureCheck](BankFailureCheck.md), [BooksPanelCheck](BooksPanelCheck.md), [BuildCardCheck](BuildCardCheck.md), [BuildingStackCheck](BuildingStackCheck.md), [CreditCheck](CreditCheck.md), [CreditCrunchCheck](CreditCrunchCheck.md), [CurrencyCheck](CurrencyCheck.md), [ER1Check](ER1Check.md), [FittingCheck](FittingCheck.md), [Forestry](Forestry.md), [Game](Game.md), [HousingMarketCheck](HousingMarketCheck.md), [MonetaryCheck](MonetaryCheck.md), [MoneyReformCheck](MoneyReformCheck.md), [OrderDoorCheck](OrderDoorCheck.md), [ReformPayments](ReformPayments.md), [ResearchCheck](ResearchCheck.md)
+**Used by (21):** [BankFailureCheck](BankFailureCheck.md), [BooksPanelCheck](BooksPanelCheck.md), [BuildCardCheck](BuildCardCheck.md), [BuildingStackCheck](BuildingStackCheck.md), [BusinessInvestment](BusinessInvestment.md), [CreditCheck](CreditCheck.md), [CreditCrunchCheck](CreditCrunchCheck.md), [CurrencyCheck](CurrencyCheck.md), [ER1Check](ER1Check.md), [FittingCheck](FittingCheck.md), [FleetOrderSweepCheck](FleetOrderSweepCheck.md), [Forestry](Forestry.md), [Game](Game.md), [HousingMarketCheck](HousingMarketCheck.md), [MonetaryCheck](MonetaryCheck.md), [MoneyReformCheck](MoneyReformCheck.md), [OilCheck](OilCheck.md), [OpeningOrderCheck](OpeningOrderCheck.md), [OrderDoorCheck](OrderDoorCheck.md), [ReformPayments](ReformPayments.md), [ResearchCheck](ResearchCheck.md)
 
 ## Methods, in file order
 

@@ -551,10 +551,10 @@ public class CoalMiningCheck {
                 coal.unwashed() == 250_000 && adds.get(Good.COKING_COAL) == 137_500 && adds.get(Good.THERMAL_COAL) == -200_000,
                 adds.toString());
         double rate = BusinessInvestment.operatingRateOf(coal.getOperatingRate());
-        double expect = plans.estimatedMakerProfit(coal, plant, Map.of(Good.COKING_COAL, 137_500.0))
+        double expect = plans.order(coal, plant, 1).makerProfit(Map.of(Good.COKING_COAL, 137_500.0))
                 - coal.lostValue(Good.THERMAL_COAL, 200_000, plans) * rate
                 - SpreadPlanner.ownCosts(plant, rate, coal.exchangeFactor(), g.getEconomyManager().getPricePerWatt()) - coal.freightRunning(plant, rate);
-        double earns = coal.estimatedMonthlyProfit(plant, plans);
+        double earns = plans.order(coal, plant, 1).profit();
         report("...its estimate the flow's increment: the coking coal at the makers' rule, less the thermal at what it was selling for,"
                         + " less its costs, to the bit",
                 earns == expect && earns > 0, String.format("D$%,.1fk a month on D$%,.0fk", earns, plans.getCostOf(plant, 1)));
@@ -586,8 +586,8 @@ public class CoalMiningCheck {
         BuildingsTemplate expected = null;
         double best = 0;
         for (BuildingsTemplate t : b.getTemplatesBySector(Sectors.COAL_MINING)) {
-            if (!(t.makes(Good.THERMAL_COAL) > 0) || !coal.fits(t) || !coal.staffing(t).passes()) continue;
-            double e = coal.estimatedMonthlyProfit(t, plans), cost = plans.getCostOf(t, 1) + coal.fleetCapital(t);
+            if (!(t.makes(Good.THERMAL_COAL) > 0) || !coal.fits(t) || !coal.staffing(t, 1).passes()) continue;
+            double e = plans.order(coal, t, 1).profit(), cost = plans.getCostOf(t, 1) + coal.fleetCapital(t);
             if (!coal.planner().passesMoney(coal, plans, g, e, cost)) continue;
             if (e / cost > best) { best = e / cost; expected = t; }
         }

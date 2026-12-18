@@ -14,7 +14,7 @@
 
 **Uses:** [Game](Game.md) (9), [Auction](Auction.md) (6), [Borrowing](Borrowing.md) (5), [DebtQuote](DebtQuote.md) (3), [MoneyDraft](MoneyDraft.md) (2), [CentralBank](CentralBank.md) (2)
 
-**Used by (8):** [BuildScreen](BuildScreen.md), [FundingBench](FundingBench.md), [FundingPageCheck](FundingPageCheck.md), [GapFundingCheck](GapFundingCheck.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [MoneyReformCheck](MoneyReformCheck.md), [PagePictures](PagePictures.md)
+**Used by (13):** [BuildScreen](BuildScreen.md), [FleetOrderSweepCheck](FleetOrderSweepCheck.md), [FundingBench](FundingBench.md), [FundingPageCheck](FundingPageCheck.md), [Game](Game.md), [GapFundingCheck](GapFundingCheck.md), [KeptBench](KeptBench.md), [LandCheck](LandCheck.md), [LandScreen](LandScreen.md), [MapWaitCheck](MapWaitCheck.md), [MoneyReformCheck](MoneyReformCheck.md), [OpeningOrderCheck](OpeningOrderCheck.md), [PagePictures](PagePictures.md)
 
 ## Enum constants
 

@@ -54,7 +54,7 @@ public final class WaterSettled {
         double shortUnits = Math.max(0, u.getWaterConsumption() - u.getWaterProduction());
         Map<Integer, Double> each = new LinkedHashMap<>();
         if (shortUnits > 0) for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) {
-            if (BuildingManager.treatsWater(t)) each.put(t.getId(), BuildAdvice.treats(g, NewUnit.of(g, t)));
+            if (BuildingManager.treatsWater(t)) each.put(t.getId(), BuildAdvice.treats(g, NewUnit.of(g, t, 1)));
         }
         return new WaterSettled(shortUnits, u.getWaterServed(), u.getFreshHeadroom(), each);
     }

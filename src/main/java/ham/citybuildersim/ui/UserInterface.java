@@ -867,8 +867,8 @@ public class UserInterface extends Application {
         // Left of the map's zoom since UX2, which stands in the gutter at the stage's bottom right (Frame).
         StackPane.setMargin(toastStack, new javafx.geometry.Insets(0, TOAST_RIGHT, TOAST_FOOT, 0));
         this.stagePane.getChildren().add(toastStack);
-        // The card under a mark the pointer is on (UX3), over all of it.
-        this.stagePane.getChildren().add(frame.alerts.tip);
+        // The card under a mark the pointer is on (UX3) and the layers popover (LND1-B), over toasts so neither is obscured.
+        this.stagePane.getChildren().addAll(frame.layersBox, frame.alerts.tip);
         // ...and the page gives the corner up while a toast stands in it (TS1; see ToastRoom). It is told where
         // the page will be, which the rebuild restores the player's place from (pageScrollAt), and while one is in
         // flight (settlingScroll) it holds no place of its own.
@@ -1103,12 +1103,9 @@ public class UserInterface extends Application {
             }
 
             /*
-             * 1 TO 9 AND 0 PRESS THE FIRST TEN RAIL BUTTONS (UX2), in the city and not while typing - except 0 while
-             * the land office's map head is up, where it is still the map's Fit (MapView).
+             * 1 TO 9 AND 0 PRESS THE FIRST TEN RAIL BUTTONS (UX2), in the city and not while typing.
              */
             if (!typing && frame != null && cityOpen && !isGameMenu(currentScreen) && !e.isShortcutDown() && !e.isAltDown()
-                    && !((e.getCode() == javafx.scene.input.KeyCode.DIGIT0 || e.getCode() == javafx.scene.input.KeyCode.NUMPAD0)
-                        && panKeys != null && panKeys.landTools())
                     && frame.railKey(e.getCode())) {
                 e.consume();
                 return;
@@ -8381,10 +8378,10 @@ public class UserInterface extends Application {
     /** Whether the land office's map is over the window (TR2: Follow opens, closes and moves it as the log says). */
     boolean replayMapOpen() { return landMap() != null; }
 
-    /** The expanded map closed, the office drawn again, as Esc does it; nothing when it is not over the window. */
+    /** The land office closed back to plain ground, as Esc does it; nothing when buying tools are not open. */
     void replayCloseMap() {
         MapView m = landMap();
-        if (m != null) m.collapse(true);
+        if (m != null) frame.showGround();
     }
 
     /** A logged view put on the expanded map, as the camera puts a view (MapView.replayShowView()); nothing when the map is not over the window or is on the other kind of ground. */

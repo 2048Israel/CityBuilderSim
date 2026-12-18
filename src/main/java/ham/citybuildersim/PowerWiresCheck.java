@@ -1319,6 +1319,33 @@ public final class PowerWiresCheck {
         } catch (ReflectiveOperationException ex) { throw new AssertionError(ex); }
     }
 
+    static void frontierRange() {
+        OUT.println("--- 8 (c) a deep terminal-date exclusion against complete, separately placed queues ---");
+        Game g = wiresTown("frontier-range", 0, 1.12);
+        BuildingsTemplate plant = named(g, STEAM);
+        BuildingManager bm = g.getBuildingManager();
+        quietly(() -> bm.addStack(named(g, "Construction Depot"), 50, true));
+        g.getLandManager().setOwnedSqFt(500_000_000);
+        long cap = 128;
+        BuildAdvice.Ahead at = new BuildAdvice.Ahead(48, 1, 0);
+        BuildAdvice.Suggestion card = new BuildAdvice.Suggestion(null, POWER, plant, cap, 0, 0, 0, 0,
+                0, false, false, 0, 0, 0, at, 0, 0, 0, 0, null, 0, null, 0, false, null, null);
+        Frontier oracle = new Frontier(g, card, true, false);
+        long best = 0, mismatches = 0;
+        for (long count = 1; count <= cap; count++) {
+            if (oracle.allows(count)) best = count;
+            if ((count <= 20 || count == 64 || count == 96 || count == cap) && finalWires(g, card, count) != best)
+                mismatches++;
+        }
+        AutoBuilder.WireWork work = g.getAutoBuilder().wireWork(g, card, cap);
+        long before = cap - best + (best > 0 ? 1 : 0);
+        OUT.printf("   terminal date %.0f, builders %.0f, terminal shares %.5f wires, %.5f power; old exact candidates %d, %s%n",
+                at.months(), oracle.output, oracle.wires(0, at.months()), plantsShare(g, at), before, work);
+        check("every small cap and the deeper caps return the exhaustive placed-queue answer", mismatches == 0 && work.allowed() == best);
+        check("the same terminal date excludes a native suffix before the exact checks of the remaining candidates",
+                before > 100 && work.excluded() > 100 && work.exactCandidates() < 12 && work.rangeChecks() < 12);
+    }
+
     static void frontierCut() {
         OUT.println("--- 8 (b) the count a later cut leaves is read from its own commissioning: fewer open sooner, and no sooner than its wires allow ---");
         Game cashTown = null;
@@ -2308,6 +2335,45 @@ public final class PowerWiresCheck {
         check("reading the prepared quote changes no real cash, principal, physical progress or pending count",
                 g.getCash() == cash && g.getDebtManager().getAllPrincipal() == principal
                 && stack.getConstructionProgress() == progress && stack.getUnderConstruction() == 1);
+        baselineAcrossDates(g, card);
+    }
+
+    /** Cross the old 128-date cache with a real pending unit, then quote it again after its site gains work. */
+    static void baselineAcrossDates(Game g, BuildAdvice.Suggestion card) {
+        BuildingsTemplate plant = card.template();
+        Frontier before = new Frontier(g, card, true, false);
+        double lead = before.prefix(0, plant, 1);
+        if (!Double.isFinite(lead)) {
+            check("dated baseline fixture has a finite existing opening", false);
+            return;
+        }
+        int opening = (int) Math.ceil(lead), first = Math.max(0, opening - 1), last = first + 159;
+        try {
+            Class<?> type = java.util.Arrays.stream(AutoBuilder.class.getDeclaredClasses())
+                    .filter(c -> c.getSimpleName().equals("Wires")).findFirst().orElseThrow();
+            var constructor = type.getDeclaredConstructor(AutoBuilder.class, Game.class, BuildAdvice.Suggestion.class);
+            constructor.setAccessible(true);
+            var baseline = type.getDeclaredMethod("baseline", double.class);
+            baseline.setAccessible(true);
+            Object firstRead = constructor.newInstance(g.getAutoBuilder(), g, card);
+            int mismatches = 0;
+            for (int month = first; month <= last; month++)
+                if (!baseline.invoke(firstRead, (double) month).equals(before.plantsAt(month))) mismatches++;
+            boolean reread = baseline.invoke(firstRead, (double) opening).equals(before.plantsAt(opening));
+            check("the held baseline agrees with the separate queue across 160 dates and on revisiting the opening", mismatches == 0 && reread);
+
+            g.getBuildingManager().addPreparation(plant, 2.0 * plant.getConstructionPoints());
+            Frontier after = new Frontier(g, card, true, false);
+            double delayed = after.prefix(0, plant, 1);
+            check("dated baseline fixture moves the native opening past its former month (" + opening + " to " + delayed + ")",
+                    Double.isFinite(delayed) && delayed > opening && delayed <= last
+                    && !before.plantsAt(opening).equals(after.plantsAt(opening)));
+            Object secondRead = constructor.newInstance(g.getAutoBuilder(), g, card);
+            mismatches = 0;
+            for (int month = last; month >= first; month--)
+                if (!baseline.invoke(secondRead, (double) month).equals(after.plantsAt(month))) mismatches++;
+            check("the next wire reading uses the changed site and agrees with its separate queue on every date", mismatches == 0);
+        } catch (ReflectiveOperationException ex) { throw new AssertionError(ex); }
     }
 
     public static void main(String[] args) {
@@ -2322,6 +2388,7 @@ public final class PowerWiresCheck {
         reoffered();
         frontier();
         frontierCut();
+        frontierRange();
         acceleratedOldPlant();
         promise();
         rushed();

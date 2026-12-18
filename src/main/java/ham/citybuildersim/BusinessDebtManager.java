@@ -652,7 +652,9 @@ public class BusinessDebtManager {
         /** ...as an annual rate on what it raises. */
         public double blendedRate() { return bondFace + loan > 0 ? monthlyInterest() * 12 / (bondFace + loan) : loanRate; }
         /** True when it raises the whole amount. */
-        public boolean covers() { return bondFace + loan >= amount * (1 - 1e-12); }
+        public boolean covers() { return covers(bondFace + loan, amount); }
+
+        static boolean covers(double funded, double amount) { return funded >= amount * (1 - 1e-12); }
     }
 
     private BondBook bondBook;
@@ -1108,6 +1110,15 @@ public class BusinessDebtManager {
      */
     public double projectRate(String sector, double amount) {
         return priceSector(sector, Math.max(0, amount), Math.max(0, amount));
+    }
+
+    /** A project adds the same amount to debt and assets, so its leverage
+     * tends monotonically to one. The cheaper endpoint floors every larger loan. */
+    double projectRateFloor(String sector, double minimum) {
+        double riskAtOne = expectedLossSpread(1);
+        double atOne = new QuoteParts(primeRate, riskAtOne, recordSurcharge(sector),
+                getConcentrationCharge(sector)).rate();
+        return Math.min(projectRate(sector, Math.max(0, minimum)), atOne);
     }
 
     /**
@@ -1996,6 +2007,12 @@ public class BusinessDebtManager {
         if (pastDefaultPoint(sector, getCash(sector))) return 0;   // round 2
         double line = (Math.max(0, getAssets(sector)) + amount) * INSOLVENCY_TRIGGER - getPrincipal(sector);
         return largeGrant(sector, Math.max(0, Math.min(amount, Math.min(line, Math.min(capitalRoom(sector), projectRoom())))));
+    }
+
+    /** Funding cannot exceed these fixed limits, even with enough collateral. */
+    double projectFundingCeiling(String sector) {
+        if (!lendingOpen || isBorrowingBlocked(sector) || keepGoingOnly) return 0;
+        return Math.min(largeRoom(sector), Math.min(capitalRoom(sector), projectRoom()));
     }
 
     /** ...and the bond's own ceiling: the same default point after the deal, and the ban. */

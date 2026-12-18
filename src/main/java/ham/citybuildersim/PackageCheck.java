@@ -1087,6 +1087,8 @@ public final class PackageCheck {
     static final double BEHIND_INTEREST_MONTHS = 1;
     /** LP1: the months the arrears fixture plays on: the one the leavers come in, and one more. */
     static final int SALE_MONTHS = 2;
+    /** Fraction of the uninsured leavers' homes that Real Estate buys each month of the matched sale fixture. */
+    static final double SALE_SHARE = 0.2;
     /** LP1: the share of its class's quote that what is owed on a home of a leaver of the arrears fixture may be at most, so that what the sale fetches pays all of it. */
     static final double ROOM = 0.9;
 
@@ -1164,7 +1166,8 @@ public final class PackageCheck {
      * 8. P1-1, the arrears are recovered once (LP1): the bank advanced what a borrower behind did not pay to the holders on the schedule, so when his home goes to the
      * market's pool what the sale recovers of the arrears reimburses the bank first, and the holders share the contract's part alone. Two cities built alike: in one the
      * positions on the oldest uninsured sold contract of the cell with most of it fall behind (late principal, interest owed) and leave, in the other (the control) they leave
-     * as they are. Played on together for SALE_MONTHS, the households buying part of what they leave in the month. Each holder is paid what it would have been without the
+     * as they are. Real Estate buys the same fraction of the leavers' homes in both cities for SALE_MONTHS. Holding demand fixed lets the second sale test the
+     * settlement of the arrears that carried forward after the first. Each holder is paid what it would have been without the
      * arrears (principal and interest), and the loans it was sold are paid once; the bank is paid the arrears the sales recovered (interest and principal); the audit closes.
      */
     static void arrearsRecovery() {
@@ -1179,6 +1182,8 @@ public final class PackageCheck {
                 behind[0], oldest.contract, behind[1], behind[2], behind[3], behind[4]);
         check("fixture: households carried loans on the contract and left behind on principal and interest, and the control's left as they were, with the same contracts' balance",
                 behind[0] > 0 && behind[2] > 100 * TIGHT && behind[4] > 100 * TIGHT && kept[0] == behind[0] && kept[2] == 0 && Math.abs(kept[1] - behind[1]) <= eps);
+        matchedSales(a);
+        matchedSales(b);
         double received = 0, receivedInterest = 0, bankPrincipal = 0, bankInterest = 0, accrual = 0, standing = behind[3], intakeGap = 0, poolGap = 0, writtenGap = 0;
         double worstInterest = 0, worstPrincipal = 0, worstClaim = 0, worstLosses = 0, worstOnce = 0, gotMore = 0;
         int holders = 0, months = 0;
@@ -1187,6 +1192,11 @@ public final class PackageCheck {
         for (int i = 0; i < SALE_MONTHS; i++) {
             Month ma = new Month(a, i % 2 == 0), mb = new Month(b, i % 2 == 0);
             months++;
+            HomeMarket marketA = HomeMarketCheck.marketOf(a), marketB = HomeMarketCheck.marketOf(b);
+            close("the fixture's matched outbound homes sold in month " + ma.number, marketA.flow("homes outbound"), marketB.flow("homes outbound"), TIGHT);
+            close("the fixture's matched outbound sale proceeds in month " + ma.number, marketA.flow("value outbound"), marketB.flow("value outbound"), TIGHT);
+            check("the fixture's partial sale in month " + ma.number + " recovered principal and interest from the arrears",
+                    marketA.flow("homes outbound") > 0 && ma.claimPrincipal - mb.claimPrincipal > 100 * TIGHT && ma.claimInterest - mb.claimInterest > 100 * TIGHT);
             accrual += standing;                                                    // the arrears that stand at the month's accrual each bear a month of interest (the cohort accrues before it sells)
             closed &= Math.abs(ma.residual) <= MoneyAudit.tolerance(ma.auditSize) && Math.abs(mb.residual) <= MoneyAudit.tolerance(mb.auditSize);
             writtenGap = Math.max(writtenGap, Math.abs(ma.written[0] - mb.written[0]) + Math.abs(ma.lossInsured - mb.lossInsured));
@@ -1227,6 +1237,28 @@ public final class PackageCheck {
         close("...it took them in as home mortgage principal repaid", bankPrincipal, recovered, TIGHT);
         close("...and as interest", bankInterest, recoveredInterest, TIGHT);
         check("the money audit closes to the cent in each of the " + months + " months, in both cities", closed);
+    }
+
+    /** Fixed cash demand for the leavers' homes. Continuing borrowers can service their contracts from savings. */
+    static void matchedSales(Game g) {
+        for (Household c : g.getHouseholdBalance().cells()) {
+            double balance = 0;
+            for (Household.HomePosition p : c.homes.values()) balance += p.owed();
+            c.savings = Math.max(c.savings, 2 * balance);
+        }
+        HomeMarket market = HomeMarketCheck.marketOf(g);
+        market.holdQuotes(true);
+        market.setHouseholdBuying(false);
+        market.setPurchasesForHarness((context, listings) -> {
+            for (HomeMarket.Listing listing : listings) {
+                if (listing.kind != HomeMarket.Kind.OUTBOUND) continue;
+                for (HomeMarket.Cohort c : listing.cohorts) {
+                    if (c.insured || !(c.balance > 0)) continue;
+                    HomeMarket.Listing sale = new HomeMarket.Listing(c, c.key(), false, c.homes, listing.price);
+                    market.close(context, sale, SALE_SHARE * sale.left, null, 0);
+                }
+            }
+        });
     }
 
     /** LP1: the contracts' part of the rate weight (rate x balance) that the home market's uninsured leavers' rows hold: a month of interest on them is a twelfth of it. */
@@ -1784,7 +1816,7 @@ public final class PackageCheck {
 
     /**
      * 8. P2-7, twelve completed months (LP1): the laxity a kind's loans are made at (lambda) is the share of the last twelve months' new loans that were sold.
-     * Played on for MONTHS months, the bank short of capital in two of every three, each month's uninsured loans and sales are read off the book's
+     * Played on for MONTHS months, the bank retaining all uninsured loans every third month, each month's uninsured loans and sales are read off the book's
      * tallies, and lambda, read between one month and the next (before the next month's sale), is the sum of the last twelve completed months' sales
      * over their loans.
      */
@@ -1796,10 +1828,14 @@ public final class PackageCheck {
         int read = 0, apart = 0;
         double worst = 0, worstApart = 0, got = 0, want = 0;
         boolean closed = true;
-        int sellingMonths = 0;
+        int sellingMonths = 0, retainingMonths = 0;
+        Bank bank = g.getBank();
+        CreditRules rules = bank.credit();
+        double retention = rules.retention();
         for (int i = 0; i < MONTHS; i++) {
-            if (i % 3 != 2) {                                                    // short of capital (as sellingCity() leaves the bank): it sells below par to lend on; in the third month it is not, and sells none
-                Bank bank = g.getBank();
+            boolean retainAll = i % 3 == 2;
+            rules.set(CreditRules.Dial.RETENTION, retainAll ? CreditRules.Dial.RETENTION.max : retention);
+            if (!retainAll) {
                 double middle = (bank.capitalMinimum() + bank.capitalTarget()) / 2;
                 bank.setCash(bank.getCash() - bank.equity() * (1 - middle / bank.capitalRatio()));
             }
@@ -1807,7 +1843,8 @@ public final class PackageCheck {
             closed &= Math.abs(m.residual) <= MoneyAudit.tolerance(m.auditSize);
             LoanPackage.Book b = g.getBank().packages();
             played.add(new double[] {b.lentMonth(u), b.soldTo(u, LoanPackage.Buyer.FUND) + b.soldTo(u, LoanPackage.Buyer.ABROAD)});
-            if (played.get(i)[1] > 0) sellingMonths++;
+            if (!retainAll && played.get(i)[1] > 0) sellingMonths++;
+            if (retainAll && played.get(i)[0] > 0 && played.get(i)[1] == 0) retainingMonths++;
             int n = played.size(), year = LoanPackage.Book.YEAR;
             if (n < year) continue;
             double lent = 0, sold = 0, lentEleven = 0, soldEleven = 0;
@@ -1824,6 +1861,7 @@ public final class PackageCheck {
             System.out.printf("   month %d: uninsured lambda %.12f, the last twelve completed months' %.12f (the last eleven's %.12f)%n", g.getMonth(), got, want, eleven);
         }
         check("fixture: lambda was read after " + read + " months with twelve played, the uninsured loans sold in " + sellingMonths + " of the " + MONTHS + " (" + got + " of the last twelve months' loans)", read >= 3 && sellingMonths > 0 && sellingMonths < MONTHS && want > 0);
+        check("fixture: the bank originated uninsured loans and sold none in all " + (MONTHS / 3) + " full-retention months (" + retainingMonths + " observed)", retainingMonths == MONTHS / 3);
         check("fixture: the share of the last twelve months and of the last eleven are apart in " + apart + " of the reads (by up to " + worstApart + "), so a read of eleven is told from one of twelve", apart > 0);
         close("lambda, read between the months, is the last twelve completed months' sales over their loans (worst miss in " + read + " reads)", worst, 0, 1e-12);
         LoanPackage.Book b = g.getBank().packages();

@@ -1836,7 +1836,193 @@ public final class PanelBench {
         return took[0];
     }
 
-    /** A click on a plot of the city's own ground, on the map beside the panel: true when the map took it as an offer's (it must not). */
+    /** (LND1-B) The Land office's "Pick it for me" choices: { "+area", "price" } each, in the active pay toggle's money. */
+    public List<String[]> quickPickLabels() throws Exception {
+        return frame.read(() -> {
+            List<LandQuickPicks.Pick> picks = frame.ui.landScreen.mapView().quickPicks();
+            List<String[]> out = new ArrayList<>();
+            if (picks == null) return out;
+            for (LandQuickPicks.Pick p : picks) {
+                out.add(new String[] { "+" + ham.citybuildersim.LandManager.areaWords(p.drySqFt()), frame.ui.landScreen.inToggle(p.usd()) });
+            }
+            return out;
+        });
+    }
+
+    /** (LND1-B) Whether the main map currently has an active land pick. */
+    public boolean hasPick() throws Exception { return frame.read(() -> frame.ui.landScreen.mapView().hasPick()); }
+
+    /** (LND1-B) The parcel ids of the active land pick (empty while none or pricing). */
+    public List<Integer> pickIds() throws Exception { return frame.read(() -> frame.ui.landScreen.mapView().pickIds()); }
+
+    /** (LND1-B) The coordinates of one free pickable plot bordering the city (first dry listed offer's free cell), or null. */
+    public long[] pickablePlot() throws Exception {
+        return frame.read(() -> {
+            ham.citybuildersim.LandMarket market = g.getLandManager().getMarket();
+            for (ham.citybuildersim.LandParcel p : market.getListing()) {
+                if (p.isMostlySea()) continue;
+                List<double[]> cells = ham.citybuildersim.LandMap.freeCells(g.getCityLand(), p);
+                if (!cells.isEmpty()) {
+                    double[] c = cells.get(0);
+                    return new long[] { (long) Math.floor((c[0] + c[2]) / 2), (long) Math.floor((c[1] + c[3]) / 2) };
+                }
+            }
+            return null;
+        });
+    }
+
+    /** (LND1-B) Clicks a plot on the main map beside the panel (MapView.clickOnPlot()). */
+    public boolean clickMapPlot(long x, long y) throws Exception {
+        boolean[] took = {false};
+        frame.act(() -> took[0] = frame.ui.landScreen.mapView().clickOnPlot(x, y));
+        return took[0];
+    }
+
+    /** (LND1-B) Whether "Prices and every number" is currently unfolded. */
+    public boolean landNumbersOpen() throws Exception { return frame.read(() -> frame.ui.landScreen.detailsOpen); }
+
+    /** (LND1-B) Exact formatted shortfall for a list of picked parcel ids in the active pay mode. */
+    public String gapWords(List<Integer> ids) throws Exception {
+        return frame.read(() -> {
+            if (g.isLandPaidFromVault()) {
+                return Money.usd(g.getMoneyReform().shownUsd(g.landVaultGapUsd(ids)));
+            }
+            return ham.citybuildersim.Formats.INSTANCE.reported(g.landCashGap(ids));
+        });
+    }
+
+    /** (LND1-B) Exact formatted price for a list of picked parcel ids in the active pay mode. */
+    public String pickPriceWords(List<Integer> ids) throws Exception {
+        return frame.read(() -> frame.ui.landScreen.inToggle(g.landPriceUsd(ids)));
+    }
+
+    /** (LND1-B) Exact formatted remaining balance after buying `ids` in the active pay mode. */
+    public String pickAfterWords(List<Integer> ids) throws Exception {
+        return frame.read(() -> {
+            ham.citybuildersim.LandMap.Card c = ham.citybuildersim.LandMap.card(g, ids);
+            return c.vault() ? Money.usd(g.getMoneyReform().shownUsd(c.after())) : ham.citybuildersim.Formats.INSTANCE.reported(c.after());
+        });
+    }
+
+    /** (LND1-B) Exact formatted Vault USD balance as drawn in the VAULT figure tile. */
+    public String vaultUsdWords() throws Exception {
+        return frame.read(() -> Money.usd(g.getMoneyReform().shownUsd(g.getForeignAccounts().getReservesUsd())));
+    }
+
+    /** (LND1-B) Exact cheapest dry-land rate as drawn in THE CHEAPEST tile, or "none". */
+    public String cheapestRateWords() throws Exception {
+        return frame.read(() -> {
+            ham.citybuildersim.LandParcel c = frame.ui.landScreen.cheapestDry();
+            return c == null ? "none" : frame.ui.landScreen.perDryKm2(c);
+        });
+    }
+
+    /** (LND1-B) Exact value text in the Your pick HBox row whose left label equals {@code label} (e.g. "Short by", "Cash after", "Vault after"). */
+    public String landRowValue(String label) throws Exception {
+        return frame.read(() -> {
+            String[] found = { null };
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (found[0] != null || !PagePictures.shown(n)) return;
+                if (n instanceof javafx.scene.layout.HBox row && row.getChildren().size() == 3
+                        && row.getChildren().get(0) instanceof javafx.scene.control.Labeled l
+                        && label.equals(l.getText())
+                        && row.getChildren().get(2) instanceof javafx.scene.control.Labeled v) {
+                    found[0] = v.getText();
+                }
+            });
+            return found[0];
+        });
+    }
+
+    /** (LND1-B) Rendered quick-pick card texts ("+area") currently shown in the Land office panel. */
+    public List<String> quickPickCardTexts() throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (PagePictures.shown(n) && n instanceof javafx.scene.layout.VBox box && box.getOnMouseClicked() != null
+                        && !box.getChildren().isEmpty() && box.getChildren().get(0) instanceof javafx.scene.control.Labeled l
+                        && l.getText() != null && l.getText().startsWith("+")) {
+                    out.add(l.getText());
+                }
+            });
+            return out;
+        });
+    }
+
+    /** (LND1-B) All non-empty subtitle lines on shown ActionButtons in the Land office panel (Few words: must be empty). */
+    public List<String> landButtonSubs() throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (PagePictures.shown(n) && n instanceof Pieces.ActionButton ab && ab.press() != null) {
+                    String sub = ab.press().sub();
+                    if (sub != null && !sub.isEmpty()) out.add(ab.press().main() + " :: " + sub);
+                }
+            });
+            return out;
+        });
+    }
+
+    /** (LND1-B) Tooltip text on the active Your pick Buy button, or null. */
+    public String landBuyTooltip() throws Exception {
+        return frame.read(() -> {
+            String[] out = { null };
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (out[0] == null && PagePictures.shown(n) && n instanceof Pieces.ActionButton ab && ab.press() != null
+                        && ab.press().main() != null && ab.press().main().startsWith("Buy for ")) {
+                    javafx.scene.control.Tooltip tip = Kept.tipOf(ab);
+                    if (tip != null) out[0] = tip.getText();
+                }
+            });
+            return out[0];
+        });
+    }
+
+    /** (LND1-B) Presses the active Your pick Buy button (firing its exact onMouseClicked handler without forcing a prior redraw). */
+    public boolean clickBuyButtonRaw() throws Exception {
+        boolean[] clicked = { false };
+        frame.act(() -> {
+            Pieces.ActionButton[] target = { null };
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (target[0] == null && PagePictures.shown(n) && n instanceof Pieces.ActionButton ab && !ab.isDisabled()
+                        && ab.press() != null && ab.press().main() != null && ab.press().main().startsWith("Buy for ")) {
+                    target[0] = ab;
+                }
+            });
+            if (target[0] != null) {
+                for (javafx.event.EventType<javafx.scene.input.MouseEvent> t : List.of(
+                        javafx.scene.input.MouseEvent.MOUSE_PRESSED,
+                        javafx.scene.input.MouseEvent.MOUSE_RELEASED,
+                        javafx.scene.input.MouseEvent.MOUSE_CLICKED)) {
+                    javafx.event.Event.fireEvent(target[0], FrameBench.mouse(target[0], t, t == javafx.scene.input.MouseEvent.MOUSE_PRESSED));
+                }
+                clicked[0] = true;
+            }
+        });
+        return clicked[0];
+    }
+
+    /** (LND1-B) Opens the Settings game menu page (UserInterface.isGameMenu == true) from the current screen. */
+    public void openGameMenuPage() throws Exception {
+        frame.act(() -> frame.ui.showSettingsMenu());
+    }
+
+    /** (LND1-B) Whether any quick-pick button in the panel is currently clickable (enabled). */
+    public boolean quickPicksEnabled() throws Exception {
+        return frame.read(() -> {
+            boolean[] enabled = { false };
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (PagePictures.shown(n) && n instanceof javafx.scene.layout.VBox box && !box.isDisabled()
+                        && box.getOnMouseClicked() != null && !box.getChildren().isEmpty()
+                        && box.getChildren().get(0) instanceof Labeled l && l.getText() != null && l.getText().startsWith("+")) {
+                    enabled[0] = true;
+                }
+            });
+            return enabled[0];
+        });
+    }
+
+    /** A click on a plot of the city's own ground, on the map beside the panel: true when the map took it as a pick (it must not). */
     public boolean clickCity() throws Exception {
         boolean[] took = {false};
         frame.act(() -> {

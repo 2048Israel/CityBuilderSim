@@ -1051,12 +1051,12 @@ public class MoneyWordsCheck {
         Equipment drive = template.getEquipment(EquipmentCheck.DRIVE);
         bakery.setUnfitted(drive.getId(), 1);
         double quote = g.quoteFitting(drive);
-        double privateEstimate = EquipmentFit.verdict(g, bakery, drive).cost();
+        double privateInvoice = EquipmentFit.verdict(g, bakery, drive).cost();
         // Keep a positive balance under one thousand so the refusal writes its price precision.
         double cash = Math.min(0.75, quote / 2);
         g.setCashForTest(cash);
         int month = g.getMonth(), jobs = g.getFittings().view().size();
-        boolean affordableOnlyWithMoreCash = cash > 0 && cash < quote && Double.isFinite(quote) && Double.isFinite(privateEstimate);
+        boolean affordableOnlyWithMoreCash = cash > 0 && cash < quote && Double.isFinite(quote) && Double.isFinite(privateInvoice);
         check("fixture: the known drive has a price and the treasury has some of the cash it needs",
                 affordableOnlyWithMoreCash && drive.knownAt(month, g.getResearch()), cash + " / " + quote);
         if (!affordableOnlyWithMoreCash) return;
@@ -1064,9 +1064,15 @@ public class MoneyWordsCheck {
         Formats fmt = Formats.INSTANCE;
         Currency own = g.getCurrency();
         String unitPrice = fmt.amount(quote, own);
-        String privatePrice = fmt.amount(privateEstimate, own);
-        check("fixture: the city's fitting quote and the private verdict round to different prices",
-                !unitPrice.equals(privatePrice), unitPrice + " / " + privatePrice);
+        double netWorkAndSupplies = drive.getWork() * g.getBuildingManager().nonMaterialPricePerPoint();
+        for (var input : drive.getBuys().entrySet()) {
+            Markets.Draw order = g.getMarkets().quote(input.getKey(), input.getValue(), g.getSectors());
+            netWorkAndSupplies += order.cost() - order.localCost() * g.fittingSupplierRate(input.getKey());
+        }
+        double ledgerInvoice = netWorkAndSupplies / (1 - g.buildersSalesRate());
+        check("the city and private fitting quotes carry the same full invoice for work, supplies and tax",
+                Double.compare(quote, privateInvoice) == 0 && Math.abs(quote - ledgerInvoice) <= 1e-12,
+                quote + " / " + privateInvoice + " / " + ledgerInvoice);
         String pillHead = "Fit " + drive.getName() + " - ";
         String oldPill = pillHead + unitPrice;
         String oldRefusal = "the treasury holds " + fmt.amount(cash, own) + " and the fitting costs " + unitPrice;
@@ -1157,12 +1163,16 @@ public class MoneyWordsCheck {
                 check("the reloaded quote retains its full precision", Math.abs(fullQuote - newQuote) <= 1e-12,
                         fullQuote + " / " + newQuote);
                 back.setCashForTest(fullQuote);
+                var builders = back.getSectors().construction();
+                double fittingReceipts = builders.getFittingThisMonth();
                 KeptBench.click(loadedFit.getParent());
                 check("the funded " + reform + "press debits the full quote and books one fitting in the same month",
                         Math.abs(back.getCash()) <= 1e-12 && back.getMonth() == month
                         && back.getFittings().view().size() == jobs + 1
                         && back.getFittings().onSite(loadedTemplate.getId(), drive.getId()) == 1,
                         "treasury " + back.getCash() + ", fittings " + back.getFittings().view().size());
+                check("the funded " + reform + "press credits the builders with the full order invoice",
+                        Math.abs((builders.getFittingThisMonth() - fittingReceipts) - fullQuote) <= 1e-12);
                 check("after the funded press the refusal clears and no Fit pill offers a second booking",
                         !pageWords(loadedBench).contains(newRefusal) && fittingPill(loadedBench, pillHead) == null);
             } finally {

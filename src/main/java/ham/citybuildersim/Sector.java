@@ -286,42 +286,6 @@ public abstract class Sector implements Shipper {
     /** The months of arrivals the staffing gate counts beside the spare workers: the longest window in which none of the study's 16 seeds shrank (GW0; 24 months shrank two by a third). */
     public static final int GATE_DRAW_MONTHS = 12;
 
-    /**
-     * The share of a building's posts this city could actually fill today, and since GW1 with a year's draw (Staffing.share).
-     *
-     * WHY THIS EXISTS (2026-09-12, measured over eight 333-year runs). The
-     * planner's estimatedMonthlyProfit() costs a building at NAMEPLATE and
-     * ignores the fill rate - a standing open item, true in five of six
-     * sectors. It does not matter much to a mill, whose posts are mostly
-     * unskilled. It is fatal to a sector whose rungs differ ONLY in who they
-     * employ.
-     *
-     * What happened without it: the Shared Services Centre wins on profit over
-     * cost every time - same building, more revenue a seat - so every city
-     * built one, and then staffed it at 75% because it wants a hundred and
-     * eighty college graduates and the city has no college. Payroll landed at
-     * 88-94% of revenue, the sector could never afford a second building, and
-     * the CONTACT CENTRE - the unskilled rung, the one aimed at the fourteen
-     * hundred people past their EI - was never built once in eight seeds,
-     * despite being the only one the city could fill.
-     *
-     * THE MEASURE HAD TO BE SPARE PEOPLE, NOT THE CURRENT FILL RATE. The first
-     * version weighted by getJobFillRate() and changed nothing at all - byte
-     * identical over 4,002 months - because a city with four college posts and
-     * four graduates in them is filling college posts at 100%. The rate says
-     * how the posts the city ALREADY has are doing; it cannot say whether a
-     * hundred and eighty new ones could be filled. Stock against flow, which is
-     * the shape this project keeps meeting.
-     *
-     * So: supply against staffable posts, per WAGE BAND, which is what the
-     * labour market itself prices against - and per band rather than per job
-     * type because the cascade is real, a graduate who cannot find graduate
-     * work is available for diploma work, and a building should get the benefit
-     * of that exactly as the wage does.
-     */
-    public double staffableShare(BuildingsTemplate t) {
-        return staffing(t).share;
-    }
 
     /* =======================================================================
        EVERY PLANNER THAT BUILDS POSTS ASKS, AND THE FIFTH IT LEAVES IS FRICTION
@@ -390,6 +354,9 @@ public abstract class Sector implements Shipper {
 
         /** Always staffable: a building with no posts, or nobody to ask. */
         static final Staffing ANY = new Staffing(1, 1, new double[0], new double[0], new double[0], new boolean[0],
+                new double[0], null, null, 0);
+
+        static final Staffing OVERFLOW = new Staffing(0, 0, new double[0], new double[0], new double[0], new boolean[0],
                 new double[0], null, null, 0);
 
         /**
@@ -667,54 +634,199 @@ public abstract class Sector implements Shipper {
         return filled / total;
     }
 
-    /** The staffing test every planner that builds posts asks before ordering one (0.7.18); see above. */
-    public Staffing staffing(BuildingsTemplate t) {
-        return staffing(newUnit(t), 1, true, false);
-    }
 
     /**
      * The largest order of up to {@code wanted} of these that still passes,
-     * counted as one building of that many times the posts; 0 when not even
-     * one does (0.7.18). An order of ten grocery stores is ten stores' posts,
-     * and the planners that order more than one at a time - the shops, the
-     * kitchens, the luxury counters and the makers - are held to all of them.
-     * The share falls as the order grows and the unfillable band does not
-     * depend on it, so the answer is found by halving.
+     * or zero when none does. The test reads the crew added at that count.
      */
     public int staffableCount(BuildingsTemplate t, int wanted) {
         // never more than wanted, so it fits the int it came in as
         return (int) staffableCount(t, (long) wanted);
     }
 
-    /**
-     * ...for an order or a stack that may pass 2^31 (SQ1).
-     *
-     * THE CLOSING COUNT IS ASKED ON ITS OWN (REV-ASH3, 2026-11-28). A shop's share of its job (jobShareAtTheFill())
-     * lifts only the order that closes the town's gap, unitsAtTheFill()'s count: below it the order's nameplate is
-     * under the gap and its job is its posts, and above it the order is read whole. So the pass runs in two stretches,
-     * the counts below the closing one and the counts from it, each falling as the order grows, and the closing count
-     * can pass where one shop fails: with 500 baskets short, one 480-basket store staffed at 79% is short of the 80%,
-     * and two at 75% do the whole job. Halving from one never reached the pair. Each stretch is halved alone, the
-     * closing one first. With no closing count past one (every sector but the shops) the search is the one above.
-     */
+    /** The exact largest passing count, even when rounding or the migration draw opens a later passing window. */
     public long staffableCount(BuildingsTemplate t, long wanted) {
         if (wanted <= 0) return 0;
         NewUnit u = newUnit(t);
-        long closes = unitsAtTheFill(t);
-        if (closes > 1 && closes <= wanted && staffing(u, closes, true, false).passes()) {
-            return largestPassing(u, closes, wanted);
-        }
-        if (!staffing(u, 1, true, false).passes()) return 0;
-        return largestPassing(u, 1, closes > 1 ? Math.min(wanted, closes - 1) : wanted);
+        if (u == null || game == null) return wanted;
+        BusinessInvestment.OrderWatch watch = game.getBusinessInvestment().orderWatch();
+        long start = watch == null ? 0 : System.nanoTime();
+        StaffingSearch search = new StaffingSearch(u);
+        long most = Math.min(wanted, search.crew.room());
+        if (most < wanted) search.exclude(most + 1, wanted);
+        long found = search.largest(most);
+        if (watch != null) watch.staffingSearched(this, t, new StaffingWork(wanted, found, search.candidates,
+                search.excludedRanges, search.excludedQuantities, System.nanoTime() - start));
+        return found;
     }
 
-    /** The largest count from `lo`, which passes, up to `hi` that still passes, by halving (staffableCount()). */
-    private long largestPassing(NewUnit u, long lo, long hi) {
-        while (lo < hi) {
-            long mid = (lo + hi + 1) >>> 1;
-            if (staffing(u, mid, true, false).passes()) lo = mid; else hi = mid - 1;
+    public record StaffingWork(long requested, long found, long candidates, long excludedRanges,
+                               long excludedQuantities, long nanos) {}
+
+    StaffingSearch staffingSearch(BuildingsTemplate template) {
+        NewUnit unit = newUnit(template);
+        return unit == null || game == null ? null : new StaffingSearch(unit);
+    }
+
+    final class StaffingSearch {
+        private long findBelow(long most) {
+            // Only the close can receive the extra lift for doing its whole job. A failure there
+            // says nothing about the orders above or below it (REV-ASH3, SCH1).
+            if (closes > 0 && closes <= most) {
+                long above = below(closes + 1, most);
+                if (above > 0) return above;
+                if (passes(closes)) return closes;
+                most = closes - 1;
+            }
+            return below(1, most);
         }
-        return lo;
+        private final NewUnit unit;
+        private final StackCrew.Opening crew;
+        private final boolean quantityFit;
+        private java.util.List<StackCrew.Opening> fitAlternatives;
+        private final PopulationManager people;
+        private final double[] posts;
+        private final double[] supply;
+        private final double[] spare;
+        private final boolean[] nobody;
+        private final boolean[] nobodyAfterReleases;
+        private final double workers;
+        private final double existing;
+        private final long closes;
+        private final Migration migration;
+        private final boolean arrivals;
+        private long candidates, excludedRanges, excludedQuantities;
+
+        StaffingSearch(NewUnit unit) {
+            this.unit = unit;
+            crew = new StackCrew.Opening(game, unit);
+            quantityFit = unit.proposed() && EquipmentFit.choosesForOrder(game, unit.template());
+            people = game.getPopulationManager();
+            posts = staffingPosts(people, unit.template(), true, false);
+            supply = posts == null ? null : people.supplyByBand(posts);
+            spare = supply == null ? null : supply.clone();
+            closes = unitsAtTheFill(unit.template());
+            migration = game.getMigration();
+            WageBand[] bands = WageBand.values();
+            double[] own = people.workforceByBand();
+            nobody = new boolean[bands.length];
+            nobodyAfterReleases = new boolean[bands.length];
+            boolean admitsAnyone = false;
+            double above = 0, offers = 0;
+            if (spare != null) {
+                for (int b = bands.length - 1; b >= 0; b--) {
+                    boolean admits = migration != null ? migration.admits(bands[b]) : bands[b].arrivalCeiling() > 0;
+                    admitsAnyone |= admits;
+                    spare[b] = Math.max(0, spare[b] - posts[b]);
+                    nobody[b] = Staffing.nobodyCanFill(spare[b], above, admits);
+                    nobodyAfterReleases[b] = Staffing.nobodyCanFill(own[b], above, admits);
+                    above += Math.max(0, own[b]);
+                    offers += Math.max(0, posts[b]);
+                }
+            }
+            workers = above;
+            existing = offers;
+            arrivals = migration != null && admitsAnyone;
+        }
+
+        boolean passes(long count) {
+            try {
+                long[] offered = quantityFit ? StackCrew.opening(game, NewUnit.of(game, unit.template(), count), count) : crew.at(count);
+                return passes(count, offered);
+            } catch (ArithmeticException overflow) {
+                candidates++;
+                return false;
+            }
+        }
+
+        boolean passes(long count, long[] offered) {
+            candidates++;
+            return staffing(unit.template(), count, people, posts, offered, closes, supply).passes();
+        }
+
+        long largest(long hi) {
+            if (hi <= 0) return 0;
+            if (passes(hi)) return hi;
+            return findBelow(hi - 1);
+        }
+
+        private long below(long lo, long hi) {
+            if (lo > hi) return 0;
+            if (hi - lo < 8) {
+                for (long count = hi; count >= lo; count--) if (passes(count)) return count;
+                return 0;
+            }
+            if (!mayPass(lo, hi)) return exclude(lo, hi);
+            long mid = lo + (hi - lo) / 2;
+            long high = below(mid + 1, hi);
+            return high > 0 ? high : below(lo, mid);
+        }
+
+        private long exclude(long lo, long hi) {
+            excludedRanges++;
+            excludedQuantities += hi - lo + 1;
+            return 0;
+        }
+
+        boolean mayPass(long lo, long hi) {
+            hi = Math.min(hi, crew.room());
+            if (lo > hi) return false;
+            if (spare == null) return true;
+            if (lo <= closes && closes <= hi) return true;
+            RecipeChanges.CrewRange[] bands = new RecipeChanges.CrewRange[WageBand.values().length];
+            java.util.Arrays.fill(bands, RecipeChanges.CrewRange.point(0));
+            RecipeChanges.CrewRange[] jobs = crewRange(lo, hi);
+            for (JobType job : JobType.values()) {
+                int b = WageBand.of(job).ordinal();
+                bands[b] = bands[b].plus(jobs[job.ordinal()]);
+            }
+            double lower = 0, upper = 0;
+            boolean releases = false;
+            for (RecipeChanges.CrewRange band : bands) {
+                releases |= band.low() < -0.5;
+                lower = Math.nextDown(lower + Math.max(0, band.low()));
+                upper = Math.nextUp(upper + Math.max(0, band.high()));
+            }
+            // A release can change spares, but it cannot create a worker in this band or above.
+            boolean[] cannotFill = releases ? nobodyAfterReleases : nobody;
+            for (int b = 0; b < bands.length; b++) if (cannotFill[b] && bands[b].low() > 0) return false;
+            if (releases) return true;
+            if (hi < closes) {
+                double orderShare = 0;
+                for (int b = 0; b < bands.length; b++) {
+                    double added = Math.max(0, bands[b].high());
+                    if (added > 0) orderShare = Math.max(orderShare, added / (posts[b] + added));
+                }
+                double atFill = orderShare * people.fillCeiling(existing + upper, workers);
+                if (!(atFill < (MIN_STAFFABLE_TO_ORDER - DRAWN_SHARE_GRID) * lower)) return true;
+            }
+            double drawn = arrivals ? migration.workersDrawn(upper, people, GATE_DRAW_MONTHS) : 0;
+            double required = 0, available = 0;
+            for (int b = bands.length - 1; b >= 0; b--) {
+                required = Math.nextDown(required + Math.max(0, bands[b].low()));
+                // Existing posts have already used the cascade. Only this band's new posts can
+                // take its remaining spare workers. Unused arrivals may still step down.
+                double wanted = Math.max(0, bands[b].high());
+                available = Math.nextUp(available + Math.min(spare[b], wanted));
+                // These posts can take spare workers of their own bands and no more than the whole draw.
+                // A shortfall beyond the permitted share of even the largest crew excludes the whole range.
+                if (required - available - drawn > (1 - MIN_STAFFABLE_TO_ORDER + DRAWN_SHARE_GRID) * upper) return false;
+            }
+            return true;
+        }
+
+        private RecipeChanges.CrewRange[] crewRange(long lo, long hi) {
+            if (!quantityFit) return crew.range(lo, hi);
+            if (fitAlternatives == null) fitAlternatives = StackCrew.openingAlternatives(game, unit);
+            return StackCrew.openingRange(fitAlternatives, lo, hi);
+        }
+    }
+
+    /** A finance or lender cut must pass the planner's staffing gate at the trimmed count. */
+    protected BusinessInvestment.Decision staffedOrder(BusinessInvestment.Decision order) {
+        BuildingsTemplate t = order.template;
+        long closes = unitsAtTheFill(t);
+        return order.staffedBy(this, closes > 1 && closes <= order.quantity ? closes : 0);
     }
 
     /**
@@ -738,12 +850,25 @@ public abstract class Sector implements Shipper {
 
     /** The same test for {@code count} of these at once. */
     public Staffing staffing(BuildingsTemplate t, long count) {
-        return staffing(newUnit(t), count, true, false);
+        return game == null || t == null || count <= 0 ? Staffing.ANY : game.getBusinessInvestment().order(this, t, count).staffing();
     }
 
     /** ...for one new building already resolved (QN1): its own posts, the template it is of in the answer. */
     public Staffing staffing(NewUnit u, long count) {
-        return staffing(u, count, true, false);
+        return game == null || u == null || count <= 0 ? Staffing.ANY : game.getBusinessInvestment().order(this, u, count).staffing();
+    }
+
+    /** The ordinary staffing gate on an already selected order's signed offer. */
+    Staffing staffing(BusinessInvestment.OpeningOrder order) {
+        if (game == null) return Staffing.ANY;
+        BuildingsTemplate t = order.template();
+        PopulationManager people = game.getPopulationManager();
+        double[] posts = staffingPosts(people, t, true, false);
+        try {
+            return staffing(t, order.count(), people, posts, order.crew(), unitsAtTheFill(t), null);
+        } catch (ArithmeticException overflow) {
+            return Staffing.OVERFLOW;
+        }
     }
 
     /**
@@ -770,35 +895,50 @@ public abstract class Sector implements Shipper {
      * withheld posts, caused.
      */
     public Staffing staffingWithCrewsSpare(BuildingsTemplate t, long count) {
-        return staffing(newUnit(t), count, false, false);
+        return staffing(NewUnit.of(game, t, Math.max(1, count)), count, false, false);
     }
 
     /** One new building of `t` as it would open now (QN1, NewUnit.of()): what this sector's estimates and gates read of it. */
-    protected NewUnit newUnit(BuildingsTemplate t) { return NewUnit.of(game, t); }
+    protected NewUnit newUnit(BuildingsTemplate t) { return NewUnit.of(game, t, 1); }
 
     private Staffing staffing(NewUnit u, long count, boolean crewsSpokenFor, boolean ownSitesInCount) {
         BuildingsTemplate t = u == null ? null : u.template();
-        if (t == null || game == null) return Staffing.ANY;
+        if (t == null || game == null || count <= 0) return Staffing.ANY;
         PopulationManager people = game.getPopulationManager();
+        double[] posts = staffingPosts(people, t, crewsSpokenFor, ownSitesInCount);
+        try {
+            long[] crew = ownSitesInCount ? StackCrew.withOwnSites(game, u, count) : StackCrew.opening(game, u, count);
+            return staffing(t, count, people, posts, crew, unitsAtTheFill(t), null);
+        } catch (ArithmeticException overflow) {
+            return Staffing.OVERFLOW;
+        }
+    }
+
+    private double[] staffingPosts(PopulationManager people, BuildingsTemplate t, boolean crewsSpokenFor,
+                                   boolean ownSitesInCount) {
         double[] posts  = people.staffablePostsByBand();
-        if (posts == null) return Staffing.ANY;
+        if (posts == null) return null;
         // ...every post, the laid-off posts included (0.7.17), but an idle
         // builder's (IC1, above): the people laid off for want of work go back
         // to those posts when the work comes, so they are not spare for a new
         // building. See BuildingManager.getPostsWithheld().
         BuildingManager bm = game.getBuildingManager();
-        if (crewsSpokenFor && bm != null && bm.getPostsWithheld() > 0) {
-            posts = posts.clone();
-            ham.citybuildersim.sectors.Construction builders = game.getSectors() != null ? game.getSectors().construction() : null;
-            String idleBuilders = builders != null && builders.isIdleAtCoreCrew() ? builders.key() : null;
-            for (JobType job : JobType.values()) {
-                long withheld = bm.getPostsWithheld(job);
-                if (idleBuilders != null) withheld -= bm.getPostsWithheld(idleBuilders, job);
-                posts[WageBand.of(job).ordinal()] += withheld;
+        if (crewsSpokenFor && bm != null) {
+            JobType[] jobs = JobType.values();
+            long[] withheldByJob = new long[jobs.length];
+            if (bm.getPostsWithheld(jobs, withheldByJob) > 0) {
+                posts = posts.clone();
+                ham.citybuildersim.sectors.Construction builders = game.getSectors() != null ? game.getSectors().construction() : null;
+                String idleBuilders = builders != null && builders.isIdleAtCoreCrew() ? builders.key() : null;
+                for (JobType job : jobs) {
+                    long withheld = withheldByJob[job.ordinal()];
+                    if (idleBuilders != null) withheld -= bm.getPostsWithheld(idleBuilders, job);
+                    posts[WageBand.of(job).ordinal()] += withheld;
+                }
             }
         }
         /*
-         * THE POSTS OF ITS OWN SITES ARE SPOKEN FOR (BA1). With one order on
+         * THE POSTS OF ITS OWN SITES AND FITTINGS ARE SPOKEN FOR (BA1, SCH1). With one order on
          * site at a time a sector asked for workers for a building when
          * nothing of its own was waiting for the same workers; with no cap on
          * orders (BusinessInvestment, EVERY BUSINESS MAY BUILD AHEAD) it may
@@ -806,32 +946,42 @@ public abstract class Sector implements Shipper {
          * be staffed from the spare workers the first is already counting on.
          * So the posts of this sector's own buildings under construction are
          * added to the posts the city offers, band by band, before the
-         * supply is read: they are posts that will exist when the builders
+         * supply is read: fittings and construction both change the posts when the builders
          * reach them, and the workers they need are not spare. Nothing on
          * site, nothing added.
          */
-        if (bm != null && bm.getUnderConstructionBySector(key()) > 0) {
+        if (bm != null && (bm.getUnderConstructionBySector(key()) > 0 || !game.getFittings().isEmpty())) {
             double[] withSites = posts.clone();
             // ...less t's own on site where they are among the count asked (staffingWithOwnSites()).
-            BuildingsStacks own = ownSitesInCount ? bm.getStack(t) : null;
-            long ownOnSite = own == null ? 0 : Math.max(0, own.getUnderConstruction());
+            double[] sitePosts = bm.siteJobArray(key(), ownSitesInCount ? t : null);
             for (JobType job : JobType.values()) {
-                withSites[WageBand.of(job).ordinal()] += bm.postsOnSite(key(), job) - (double) u.getJobs(job) * ownOnSite;
+                withSites[WageBand.of(job).ordinal()] += sitePosts[job.ordinal()];
             }
+            for (int i = 0; i < withSites.length; i++) withSites[i] = Math.max(0, withSites[i]);
             posts = withSites;
         }
-        double[] supply = people.supplyByBand(posts);
-        if (supply == null) return Staffing.ANY;
+        return posts;
+    }
 
+    private Staffing staffing(BuildingsTemplate t, long count, PopulationManager people, double[] posts, long[] crew,
+                              long closes, double[] baseSupply) {
+        if (posts == null) return Staffing.ANY;
         double[] wanted = new double[WageBand.values().length];
+        for (JobType job : JobType.values()) wanted[WageBand.of(job).ordinal()] += crew[job.ordinal()];
         double total = 0;
-        for (JobType job : JobType.values()) {
-            double n = u.getJobs(job) * (double) Math.max(1, count);
-            if (n <= 0) continue;
-            wanted[WageBand.of(job).ordinal()] += n;
-            total += n;
+        boolean released = false;
+        for (int b = 0; b < wanted.length; b++) {
+            if (wanted[b] < 0) {
+                if (!released) posts = posts.clone();
+                released = true;
+                posts[b] = Math.max(0, posts[b] + wanted[b]);
+                wanted[b] = 0;
+            }
+            total += wanted[b];
         }
         if (total <= 0) return Staffing.ANY;
+        double[] supply = released || baseSupply == null ? people.supplyByBand(posts) : baseSupply;
+        if (supply == null) return Staffing.ANY;
 
         int bands = WageBand.values().length;
         double[] own = people.workforceByBand();
@@ -871,7 +1021,7 @@ public abstract class Sector implements Shipper {
         if (fromDrawn > 0) share = Math.round(share / DRAWN_SHARE_GRID) * DRAWN_SHARE_GRID;
         // ...or, for an order of a building the town goes without no larger than its gap (HG1, unitsAtTheFill()), the share
         // the city's fill would staff it at, or the share of its job that staffing would do (ASH3, jobShareAtTheFill()).
-        if (Math.max(1, count) <= unitsAtTheFill(t)) {
+        if (count <= closes) {
             double atTheFill = shareAtTheFill(people, posts, wanted, total);
             share = Math.max(share, Math.max(atTheFill, jobShareAtTheFill(t, Math.max(1, count), atTheFill)));
         }
@@ -1023,14 +1173,14 @@ public abstract class Sector implements Shipper {
     /** Its draw, off its own buildings at the activity the month settled (PL1). Set by EconomyManager each month; the draw its line is costed at is the same one until setElectricityAtRun(). */
     public void setElectricityConsumption(double kw)  {
         electricityBeforeSteam = kw;
-        electricity = steamShare > 0 ? kw * (1 - steamShare) : kw;
+        electricity = EquipmentForms.gridDraw(kw, steamShare);
         setElectricityAtRun(kw);
     }
 
     /** What its buildings would draw at the run a unit is costed at, no order cutting it (PL1, THE POWER IT DRAWS FOLLOWS WHAT IT DOES): set by EconomyManager beside the draw. */
     public void setElectricityAtRun(double kw) {
         electricityAtRunBeforeSteam = kw;
-        electricityAtRun = steamShare > 0 ? kw * (1 - steamShare) : kw;
+        electricityAtRun = EquipmentForms.gridDraw(kw, steamShare);
     }
     public void setWaterConsumption(double units)     { water = units; }
 
@@ -1102,10 +1252,12 @@ public abstract class Sector implements Shipper {
      * (firstPlantFreight()).
      */
     public double firstPlantRate(NewUnit u) {
-        long[] posts = new long[jobs.length];
-        JobType[] types = JobType.values();
-        for (int i = 0; i < posts.length && i < types.length; i++) posts[i] = u.getJobs(types[i]);
-        return rateOf(weighStaffed ? 1 : fillOf(posts, posts.length), roadsFor(u.template()), firstPlantFreight(u));
+        double crewFill = 1;
+        if (!weighStaffed) {
+            long[] posts = u.quote() == null ? StackCrew.opening(game, u, 1) : u.quote().crew();
+            crewFill = fillOf(posts, Math.min(posts.length, fill.length));
+        }
+        return rateOf(crewFill, roadsFor(u.template()), firstPlantFreight(u));
     }
 
     /** Set only inside staffed(): a first plant's staffing read whole. */
@@ -1244,8 +1396,8 @@ public abstract class Sector implements Shipper {
         steamShare = Double.isFinite(s) ? Math.min(1, Math.max(0, s)) : 0;
         if (steamShare > 0) uses(Good.THERMAL_COAL);
         if (was > 0 || steamShare > 0) {
-            electricity = steamShare > 0 ? electricityBeforeSteam * (1 - steamShare) : electricityBeforeSteam;
-            electricityAtRun = steamShare > 0 ? electricityAtRunBeforeSteam * (1 - steamShare) : electricityAtRunBeforeSteam;
+            electricity = EquipmentForms.gridDraw(electricityBeforeSteam, steamShare);
+            electricityAtRun = EquipmentForms.gridDraw(electricityAtRunBeforeSteam, steamShare);
         }
     }
 
@@ -1263,10 +1415,9 @@ public abstract class Sector implements Shipper {
     /** The steam coal of its buildings, each at the share its inputs are ordered for when `order` says (THE ORDER), else at nameplate. */
     private double steamCoal(java.util.function.ToDoubleFunction<BuildingsTemplate> order) {
         if (buildings == null) return 0;
-        final double perUnit = steamShare * HydroSites.KWH_PER_UNIT * STEAM_COAL_KG_A_KWH / 1000;
         return buildings.totalBySector(key, t -> {
             if (!BuildingsTemplate.isBilledForUtilities(t)) return 0;
-            double coal = t.powerBought() * perUnit;
+            double coal = EquipmentForms.steamCoal(t.powerBought(), steamShare);
             return order == null ? coal : coal * order.applyAsDouble(t);
         });
     }
@@ -1504,9 +1655,9 @@ public abstract class Sector implements Shipper {
     /** The share of a building's posts that are filled: each tier's fill on the posts its sector offers of it, over every post it has; 1 for one with none. */
     protected double staffingOf(BuildingsTemplate t) {
         double filled = 0;
-        long posts = 0;
+        double posts = 0;
         for (JobType type : JobType.values()) {
-            int n = t.getJobs(type);
+            double n = t.averageJobs(type);
             if (n <= 0) continue;
             posts += n;
             filled += n * buildings.offeredShareOf(key, type) * fill[type.ordinal()];
@@ -4395,17 +4546,9 @@ public abstract class Sector implements Shipper {
      */
     public String visibleDemandWords(double months) { return null; }
 
-    /** What one of its templates would clear a month, for the interest test. See BusinessInvestment. */
-    public final double estimatedMonthlyProfit(BuildingsTemplate t, BusinessInvestment plans) {
-        return estimatedMonthlyProfit(plans != null ? plans.newUnit(t) : newUnit(t), plans);
-    }
-
-    /**
-     * ...for one new building already resolved (QN1; NewUnit): every sector's estimate reads its figures off the unit
-     * and its identity off the template the unit is of. LicenceFees prices a new building's rent on the same unit.
-     */
-    public double estimatedMonthlyProfit(NewUnit t, BusinessInvestment plans) {
-        double maker = plans.estimatedMakerProfit(this, t);
+    /** Return the total operating profit of this physical order. */
+    protected double openingProfit(NewUnit t, BusinessInvestment plans, BusinessInvestment.OpeningOrder order) {
+        double maker = order.makerProfit();
         /*
          * ...WEIGHED WITH ITS FREIGHT (FR2, 2026-10-19): its BULK legs at the
          * steady quote, every maker that weighs on this estimate - a farm, a
@@ -4417,9 +4560,36 @@ public abstract class Sector implements Shipper {
          * ground on a third Mixed Farm and stopped at 1,571 people (13,608 on
          * main).
          */
-        if (t == null) return maker;
         double rate = plannedRate(t);
-        return maker - ham.citybuildersim.sectors.ProcessingSector.cityLegs(t, rate, legPrice());
+        return maker - order.count() * ham.citybuildersim.sectors.ProcessingSector.cityLegs(t, rate, legPrice());
+    }
+
+    /** Tighten the sector's opening margin bound for the candidate range, if possible. */
+    public BusinessInvestment.OperatingCeiling refineOpeningEarningsCeiling(NewUnit unit, BusinessInvestment plans,
+            long lo, long hi, BusinessInvestment.OperatingCeiling ceiling) {
+        return ceiling;
+    }
+
+    /** A sector may supply proved bounds for its earnings expression at varying opening quantities. */
+    public BusinessInvestment.OperatingCeiling openingEarningsCeiling(NewUnit unit, BusinessInvestment plans) {
+        return null;
+    }
+
+    /** The basic maker's estimate with its own resolved recipe and ordinary city freight legs. */
+    protected final BusinessInvestment.OperatingCeiling makerEarningsCeiling(NewUnit u, BusinessInvestment plans) {
+        double margin = makerMarginAtMost(u, plans);
+        // The city's freight legs are proportional to the rate. A new sector's rate lies in [0,1].
+        double freight = runsNothing() ? Math.min(0, ham.citybuildersim.sectors.ProcessingSector.cityLegs(u, 1, legPrice()))
+                : ham.citybuildersim.sectors.ProcessingSector.cityLegs(u, plannedRate(u), legPrice());
+        return new BusinessInvestment.OperatingCeiling(margin, plans.standingCostOf(this, u.template()), freight, 0);
+    }
+
+    protected final double makerMarginAtMost(NewUnit unit, BusinessInvestment plans) {
+        return plans.makerMarginAtMost(this, unit);
+    }
+
+    protected final double makerMarginPerBuilding(NewUnit unit, BusinessInvestment plans, long count) {
+        return plans.makerMarginPerBuilding(this, unit, count);
     }
 
     /**
@@ -4718,6 +4888,8 @@ public abstract class Sector implements Shipper {
         s.waterRatio = ratioToSave(waterRatio);
         s.roadRatio = ratioToSave(roadRatio);
         s.healthRatio = ratioToSave(healthRatio);
+        s.utilityDraw = new SectorState.UtilityDraw(electricity, electricityAtRun, electricityBeforeSteam, electricityAtRunBeforeSteam,
+                powerSurplus, highVoltageShare, water);
         for (Map.Entry<Good, Double> e : stock.entrySet())  s.stock.put(e.getKey().name(), e.getValue());
         for (Map.Entry<Good, Double> e : pantry.entrySet()) s.pantry.put(e.getKey().name(), e.getValue());
         for (Map.Entry<Good, Double> e : pantryUsedLastMonth.entrySet()) s.pantryUsed.put(e.getKey().name(), e.getValue());
@@ -4856,6 +5028,16 @@ public abstract class Sector implements Shipper {
         if (s.waterRatio != null)  waterRatio = s.waterRatio;
         if (s.roadRatio != null)   roadRatio = s.roadRatio;
         if (s.healthRatio != null) healthRatio = s.healthRatio;
+        SectorState.UtilityDraw draw = s.utilityDraw;
+        if (draw != null) {
+            electricity = draw.power();
+            electricityAtRun = draw.plannedPower();
+            electricityBeforeSteam = draw.powerBeforeSteam();
+            electricityAtRunBeforeSteam = draw.plannedPowerBeforeSteam();
+            powerSurplus = draw.powerSurplus();
+            highVoltageShare = draw.highVoltageShare();
+            water = draw.water();
+        }
     }
 
     /** A ratio for the save: itself, or null when it is not a number - Gson writes no NaN, and the load then derives it. */

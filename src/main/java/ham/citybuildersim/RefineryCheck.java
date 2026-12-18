@@ -1121,7 +1121,7 @@ public class RefineryCheck {
         BuildingsTemplate crude = b.getTemplateByName("Crude Unit");
         SpreadPlanner.Candidate pkg = r.appraise(crude, plans);
         assertTrue("a crude unit's estimate is its share of its package's earnings, by cost", pkg.cost() > 0
-                && r.estimatedMonthlyProfit(crude, plans) == pkg.earns() * plans.getCostOf(crude, 1) / pkg.cost());
+                && plans.order(r, crude, 1).profit() == pkg.earns() * plans.getCostOf(crude, 1) / pkg.cost());
     }
 
     /* ============================ 15. THE WORLD'S DEMAND FOR LUBRICANTS (0.7.103) ============================ */

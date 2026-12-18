@@ -458,7 +458,7 @@ public class BuildingCatalog {
     private Recipe readRecipe(JsonObject p, String id, BuildingsTemplate template, String name) {
 
         boolean stated = false;
-        for (String key : new String[] { "uses", "makes", "jobs", "electricity", "gen", "water", "consumables" }) stated |= p.has(key);
+        for (String key : new String[] { "uses", "makes", "jobs", "diplomaTransfer", "electricity", "gen", "water", "consumables" }) stated |= p.has(key);
         // The entry that states no figure is the default, the top level: from the start unless it says otherwise. Every other says when it is known.
         String since = sinceText(p);
         if (since.isEmpty() && !stated) since = Recipe.DEFAULT_SINCE;
@@ -508,8 +508,10 @@ public class BuildingCatalog {
         // In today's thousands of the world's money, as the top level's: priced at the founding's level with it (BuildingsTemplate.pricedAtFoundingLevel()).
         double consumables = p.has("consumables") ? number(p, "consumables") : template.getConsumables();
         try {
-            return new Recipe(id, string(p, "name"), since, needs, !stated, makes, uses, posts, electricity, gen, water, consumables);
-        } catch (IllegalArgumentException e) {
+            double transfer = p.has("diplomaTransfer") ? p.get("diplomaTransfer").getAsDouble() : 0;
+            if (transfer != (int) transfer) throw new IllegalArgumentException("diploma transfer must be a whole number");
+            return new Recipe(id, string(p, "name"), since, needs, !stated, makes, uses, posts, electricity, gen, water, consumables, (int) transfer);
+        } catch (IllegalArgumentException | IllegalStateException | UnsupportedOperationException e) {
             System.out.println(FILE_NAME + ": \"" + name + "\" recipe \"" + id + "\" is no good (" + e.getMessage() + "); skipped.");
             return null;
         }

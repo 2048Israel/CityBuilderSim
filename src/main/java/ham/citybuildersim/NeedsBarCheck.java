@@ -719,16 +719,24 @@ public class NeedsBarCheck {
         f.open("land-map", null, null);
         boolean tools = f.landTools();
         double[] bar = b.bar(), ground = f.groundBox(), room = b.headRoom();
-        check("over the land office's map it stands under the head, on the pane", tools && room[0] > 0 && room[1] > 0 && bar != null
-                && near(bar[1], ground[1] + room[0] + NeedsBench.off(), PX) && near(bar[0] + bar[2], ground[0] + ground[2] - room[1] - NeedsBench.off(), PX),
+        check("with the land office open on the main map, there is no separate map head (room 0) and the needs bar stands at the ground's top right",
+                tools && room[0] == 0 && room[1] == 0 && bar != null
+                && near(bar[1], ground[1] + NeedsBench.off(), PX) && near(bar[0] + bar[2], ground[0] + ground[2] - NeedsBench.off(), PX),
                 box(bar) + " ground " + box(ground) + " room " + java.util.Arrays.toString(room));
         b.pickEvery();
-        double[] card = b.over(1);
-        check("...the buying card is clear of it", card != null && clear(card, bar), box(card) + " bar " + box(bar));
+        f.mapIdle(3_000);
+        double[] bar2 = b.bar(), tag = b.pickTagBox(), sheet = b.sheetBox();
+        boolean tagNoBarOverlap = tag != null && bar2 != null
+                && (tag[0] + tag[2] <= bar2[0] + 0.5 || bar2[0] + bar2[2] <= tag[0] + 0.5
+                || tag[1] + tag[3] <= bar2[1] + 0.5 || bar2[1] + bar2[3] <= tag[1] + 0.5);
+        boolean tagClearOfPanel = tag != null && (sheet == null || tag[0] >= sheet[0] + sheet[2] - 0.5);
+        check("Finding 22: a quick pick laid onto the map draws its price tag clear of both the needs bar and the left panel",
+                f.landTools() && bar2 != null && tagNoBarOverlap && tagClearOfPanel,
+                "tag=" + box(tag) + " bar=" + box(bar2) + " panel=" + box(sheet));
         f.key(javafx.scene.input.KeyCode.ESCAPE);
         if (!f.landTools()) f.open("land-map", null, null);
         b.click(CityNeeds.Circle.POWER);
-        check("from the land office's map a circle opens its page, and the map's head goes", tools && !f.landTools()
+        check("from the land office a circle opens its page, and the buying tools go away", tools && !f.landTools()
                 && b.page().equals(b.door(CityNeeds.Circle.POWER)), b.page());
         f.open("ground", null, null);
     }

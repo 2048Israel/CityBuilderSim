@@ -126,14 +126,14 @@ public class ForeignCheck {
                     Game.BuildQuote q = city.quoteBuild(t, n);
                     BuildingManager.OrderAbroad with = city.abroadOfOrder(t, n);
                     tradeOn &= with != null;
-                    double each = Fitout.of(city, t).points();
+                    double each = Fitout.of(city, t, 1).points();
                     if (!instant) {
                         quotedPoints += q.abroadPoints;
                         quotedMoney += q.abroadPoints * q.abroadPricePerPoint;
                     }
                     lines.append(String.format("   %s x%d%s: %d past the threshold, %,.0f points at +%.4f, %,.4f a point (its own base %,.4f)%n",
                             o[0], n, instant ? " (instant)" : "", with == null ? 0 : with.buildings(), q.abroadPoints, q.abroadShare,
-                            q.abroadPricePerPoint, bm.nonMaterialCost(Fitout.of(city, t)) / Math.max(1e-9, each)));
+                            q.abroadPricePerPoint, bm.nonMaterialCost(Fitout.of(city, t, 1)) / Math.max(1e-9, each)));
                     // ...each order placed: the town's cash topped up to its quote where the orders before it spent it.
                     if (city.getCash() < 2 * q.total) city.setCashForTest(city.getCash() + 2 * q.total);
                     Game.BuildResult placed = city.buildStack(t, n, instant);

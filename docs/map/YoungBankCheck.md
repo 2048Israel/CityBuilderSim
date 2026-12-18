@@ -64,7 +64,7 @@
 >  - (a) a loss of LOSS_UNDER_CUSHION of that cushion;
 > ... (44 more lines in the source)
 
-**Uses:** [Bank](Bank.md) (12), [Game](Game.md) (11), [BankCheck](BankCheck.md) (11), [BuildingsTemplate](BuildingsTemplate.md) (6), [Sector](Sector.md) (3), [JobType](JobType.md) (2), [Equity](Equity.md) (1), [Sectors](Sectors.md) (1), [BuildingManager](BuildingManager.md) (1), [GameFiles](GameFiles.md) (1), [Founding](Founding.md) (1), [BusinessDebtManager](BusinessDebtManager.md) (1), [TreasuryFund](TreasuryFund.md) (1), [NewUnit](NewUnit.md) (1), [BusinessInvestment](BusinessInvestment.md) (1)
+**Uses:** [Bank](Bank.md) (12), [Game](Game.md) (11), [BankCheck](BankCheck.md) (11), [BuildingsTemplate](BuildingsTemplate.md) (6), [Sector](Sector.md) (3), [Equity](Equity.md) (1), [Sectors](Sectors.md) (1), [BuildingManager](BuildingManager.md) (1), [GameFiles](GameFiles.md) (1), [Founding](Founding.md) (1), [BusinessDebtManager](BusinessDebtManager.md) (1), [TreasuryFund](TreasuryFund.md) (1), [NewUnit](NewUnit.md) (1), [BusinessInvestment](BusinessInvestment.md) (1), [StackCrew](StackCrew.md) (1)
 
 ## Constants
 

@@ -347,7 +347,7 @@ public class MaterialsCheck {
         heavy.setCash(cost);
         SpreadPlanner p = new SpreadPlanner();
         double hurdle = p.hurdle(heavy, plans, g, cost);
-        double running = plans.runningCostOf(foundry), standing = plans.standingCostOf(heavy, foundry);
+        double running = plans.order(foundry, 1).runningCosts(), standing = plans.standingCostOf(heavy, foundry);
         double factor = markets.getExchangeRate(), tariff = g.getEconomyManager().getPricePerWatt();
         // THE FIXTURE CAUSES IT: steel's export price set so that case A - scrap imported, steel exported - earns half the hurdle.
         double scrapIn = foundry.uses(Good.SCRAP) * markets.get(Good.SCRAP).importPrice();
@@ -643,8 +643,8 @@ public class MaterialsCheck {
         List<SpreadPlanner.Candidate> all = w.appraise(plans, g);
         assertTrue("in a town Iron & Steel's candidates are its nine works (the two furnaces since 0.7.120, and since 0.7.123 the"
                         + " integrated route's seven), each the planner's estimate, and the investors' test reads it",
-                all.size() == 9 && w.estimatedMonthlyProfit(foundry, plans) == w.appraise(foundry, plans).earns()
-                        && plans.estimatedMonthlyProfit(Sectors.HEAVY_INDUSTRY, foundry) == w.appraise(foundry, plans).earns()
+                all.size() == 9 && plans.order(w, foundry, 1).profit() == w.appraise(foundry, plans).earns()
+                        && plans.order(Sectors.HEAVY_INDUSTRY, foundry, 1).profit() == w.appraise(foundry, plans).earns()
                         && w.planner().moneyGate() == SpreadPlanner.ON_ITS_WHOLE_COST);
         BusinessInvestment.Decision d = w.plan(plans, g);
         SpreadPlanner.Candidate best = SpreadPlanner.best(all);
@@ -1423,8 +1423,8 @@ public class MaterialsCheck {
         assertTrue("on a field of twenty the works of twenty fits, one and not two",
                 g.hasDepositFor(pit, 1) && !g.hasDepositFor(pit, 2) && mining.fits(pit));
         BusinessInvestment plans = g.getBusinessInvestment();
-        double pitScore = mining.estimatedMonthlyProfit(pit, plans) / (plans.getCostOf(pit, 1) + mining.fleetCapital(pit));
-        double mineScore = mining.estimatedMonthlyProfit(mine, plans) / (plans.getCostOf(mine, 1) + mining.fleetCapital(mine));
+        double pitScore = plans.order(mining, pit, 1).profit() / (plans.getCostOf(pit, 1) + mining.fleetCapital(pit));
+        double mineScore = plans.order(mining, mine, 1).profit() / (plans.getCostOf(mine, 1) + mining.fleetCapital(mine));
         BusinessInvestment.Decision both = mining.plan(plans, g);
         report("...and the plan orders the one of the two that earns more on its whole cost, its freight in it",
                 both.build && both.template == (pitScore > mineScore ? pit : mine),
@@ -1521,8 +1521,8 @@ public class MaterialsCheck {
         double best = 0;
         StringBuilder seen = new StringBuilder();
         for (BuildingsTemplate t : b.getTemplatesBySector(Sectors.MINING)) {
-            double earns = mining.estimatedMonthlyProfit(t, plans), cost = plans.getCostOf(t, 1) + mining.fleetCapital(t);
-            boolean fits = mining.fits(t), staffs = mining.staffing(t).passes(),
+            double earns = plans.order(mining, t, 1).profit(), cost = plans.getCostOf(t, 1) + mining.fleetCapital(t);
+            boolean fits = mining.fits(t), staffs = mining.staffing(t, 1).passes(),
                     pays = mining.planner().passesMoney(mining, plans, g, earns, cost);
             seen.append(String.format("%n      %-30s fits %-5s staffs %-5s pays %-5s %,.1fk on %,.0fk, %.3f%%", t.getName(), fits, staffs,
                     pays, earns, cost, 100 * earns / cost));

@@ -828,8 +828,8 @@ final class BottomConsole {
     /** A pick's tile, kept by its name: a click orders one, the map choosing its site. */
     private Node quickTile(Pick p, BuildTiles.Tile tile) {
         BuildingsTemplate t = p.template();
-        return Kept.scope(t.getName(), () -> tile(tile, p, () -> ui.buildScreen.placeRun(Map.of(t, 1L),
-                new BuildScreen.RunFrom(BuildAdvice.OVERVIEW, EnumSet.noneOf(BuildingType.class), false), ui::redraw)));
+        Game.BuildRun offer = ui.game.quoteBuildRun(Map.of(t, 1L));
+        return Kept.scope(t.getName(), () -> tile(tile, p, offer));
     }
 
     /**
@@ -992,7 +992,7 @@ final class BottomConsole {
      * the corner - the advice's in the building colour, what is on site in a plain one - and its name, whole on two lines.
      * Under the pointer the square is ringed and its name lit; pressed, its tint deepens. A click orders one (placeRun).
      */
-    private VBox tile(BuildTiles.Tile t, Pick p, Runnable order) {
+    private VBox tile(BuildTiles.Tile t, Pick p, Game.BuildRun offer) {
         BuildingLook.Look look = BuildingLook.of(t.template());
         StackPane square = Kept.stack(icon(look.icon(), look.colour(), 20));
         square.setMinSize(TILE, TILE);
@@ -1030,8 +1030,14 @@ final class BottomConsole {
             tile.hoverProperty().addListener((o, was, is) -> dressTile(tile, square, name));
             tile.pressedProperty().addListener((o, was, is) -> dressTile(tile, square, name));
         }
-        Kept.tip(tile, p.why() + "\n" + ui.buildScreen.panel.tipWords(t) + "\nClick to order one. The city selects the site.", 300);
-        Kept.give(tile.onMouseClickedProperty(), e -> { e.consume(); if (e.getClickCount() == 1) order.run(); });
+        String bill = Money.paid(offer.total(), 1);
+        Kept.tip(tile, p.why() + "\n" + ui.buildScreen.panel.tipWords(t)
+                + "\nBuild one · " + bill + "\nThe city selects the site.", 300);
+        Kept.give(tile.onMouseClickedProperty(), e -> {
+            e.consume();
+            if (e.getClickCount() == 1) ui.buildScreen.placeRun(offer,
+                    new BuildScreen.RunFrom(BuildAdvice.OVERVIEW, EnumSet.noneOf(BuildingType.class), false), ui::redraw);
+        });
         return tile;
     }
 
@@ -1344,8 +1350,8 @@ final class BottomConsole {
             }
         })));
         if (all) {
-            list.getChildren().add(Kept.scope("Land", () -> button(Icons.ZONING, "Land and zoning", null, Look.PLAIN, "The land office's map and zones",
-                    () -> ui.landScreen.mapView().expand())));
+            list.getChildren().add(Kept.scope("Land", () -> button(Icons.ZONING, "Land and zoning", null, Look.PLAIN, "The land office and zones",
+                    () -> { escape(); ui.landScreen.mapView().expand(); })));
             list.getChildren().add(Kept.scope("Districts", () -> button(Icons.MAP, "Districts", null, Look.PLAIN, "The city's districts on its ground",
                     () -> frame.cards.light(() -> MapBuildings.of(ui.game, "console-districts", "Districts", t -> true), "Map lenses", () -> open("lenses")))));
             readBuilds();

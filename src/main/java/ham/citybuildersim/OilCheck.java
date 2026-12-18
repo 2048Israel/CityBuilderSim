@@ -1061,8 +1061,8 @@ public class OilCheck {
                 - boughtBefore, sale.wholesale(), 1e-12);
         assertTrue("...and none of it the households' own import", sale.imported() == sale.wholesale() && pump.getFuelImported() == sale.imported());
 
-        // ...and a town with no station, two years on, its drivers' litres all past them - with three hundred houses
-        // more than its jobs, so it has the hands to staff one.
+        // ...and a town with no station, two years on, its drivers' litres all past them.
+        // The extra houses leave room for workers. The staffing premise below supplies them separately.
         Game bare = town("oilcheck-nopump", 600, 8_000_000);
         Retail none = bare.getSectors().retail();
         quietly(() -> {
@@ -1071,17 +1071,33 @@ public class OilCheck {
             bare.simulateMonths(24);
         });
         BusinessInvestment barePlans = bare.getBusinessInvestment();
+        BuildingsTemplate one = template(bare, "Filling Station");
+        PopulationManager people = bare.getPopulationManager();
+        long workforce = people.getWorkforceForSave();
+        Sector.Staffing crew = none.staffing(one, 1);
+        double[] wantedPosts = crew.wanted(), spareWorkers = crew.spare();
+        int ordinary = WageBand.NONE.ordinal(), diploma = WageBand.DIPLOMA.ordinal();
+        // Add only the workers the two bands need to cover the existing jobs and the proposed station.
+        // The closed month's demand and the normal staffing gate are still the planner's inputs.
+        long extraOrdinary = Math.max(0, (long) Math.ceil(wantedPosts[ordinary] - spareWorkers[ordinary]));
+        long extraDiploma = Math.max(0, (long) Math.ceil(wantedPosts[diploma] - spareWorkers[diploma]));
+        people.restoreWorkforce(workforce + extraOrdinary + extraDiploma);
+        people.getSkilledHeads()[diploma] += extraDiploma;
+        Sector.Staffing staffed = none.staffing(one, 1);
+        report("fixture: the same month's workforce can cover the station's staffing gate",
+                staffed.passes() && staffed.shareNow >= Sector.MIN_STAFFABLE_TO_ORDER,
+                String.format("%d extra ordinary and %d extra diploma workers, %.6f current staffable share",
+                        extraOrdinary, extraDiploma, staffed.shareNow));
         BusinessInvestment.Decision wanted = none.planStations(barePlans, bare);
         report("a town with no station, its drivers' petrol all past the stations at the queue's price, is given one",
                 none.stationsStanding() == 0 && none.getQueueLitres() > 0 && none.getPumpLitres() == 0 && wanted.build
-                        && wanted.template == template(bare, "Filling Station") && wanted.quantity >= 1,
+                        && wanted.template == one && wanted.quantity >= 1,
                 String.format("%,.0f L past them: \"%s\"", none.getQueueLitres(), wanted.reason));
-        BuildingsTemplate one = template(bare, "Filling Station");
         double landed = bare.getMarkets().get(Good.PETROL).landedPrice();
         double expected = Math.min(one.pumpLitres(), none.litresForecast(one, barePlans)) * landed * Retail.PUMP_MARGIN;
         // ...less its staff at today's wages since 0.7.106 (Jerus's A18: the grocers' investment test counts their wages).
         close("...earning, for the interest test, its margin on the litres it would sell (the forecast's, under its 350,000)"
-                + " less its staff", none.estimatedMonthlyProfit(one, barePlans), expected - barePlans.wageBillFor(one), 1e-12);
+                + " less its staff", barePlans.order(none, one, 1).profit(), expected - barePlans.order(one, 1).payroll(), 1e-12);
         assertTrue("...and the shops' rules never sell a station: it serves the drivers, not the baskets they count",
                 !none.mayRetire(one) && none.mayRetire(template(bare, "Convenience Store")));
 
@@ -1854,7 +1870,7 @@ public class OilCheck {
         GoodsMarket crude = g.getMarkets().get(Good.CRUDE);
         Refining.Outlook o = refiners.outlook(plans);
         // ...at the rate the planner weighs a refinery at (SpreadPlanner.City.rate(unit): with nothing running, its own first plant's, OE1).
-        double rate = refiners.plannedRate(plans.newUnit(refinery), refiners.plantRate()), dear = .01, tonnes = refinery.uses(Good.CRUDE);
+        double rate = refiners.plannedRate(plans.newUnit(refinery, 1), refiners.plantRate()), dear = .01, tonnes = refinery.uses(Good.CRUDE);
         report("...its package charges every tonne of its crude at the net import price, not the band's middle: a dearer import"
                         + " costs it the tonnes at the rate", o.crudeImport() == crude.netImportPrice()
                         && crude.netImportPrice() > crude.getLocalPrice()
@@ -1886,17 +1902,51 @@ public class OilCheck {
         report("with FEED_GATE of a refinery's crude lifted that nobody takes, the gate opens: it passes its feed", opened, atGate);
         double spare = refiners.spareCrude(), local = .01;
         Refining.Outlook own = refiners.outlook(plans);
-        rate = refiners.plannedRate(plans.newUnit(refinery), refiners.plantRate());
+        rate = refiners.plannedRate(plans.newUnit(refinery, 1), refiners.plantRate());
         report("...and with a whole refinery's worth spare its crude is the wells', at the local price: the import price moves its"
                         + " package nothing, the local price every tonne at the rate", spare >= tonnes
                         && packageEarns(refiners, plans, g, own, 0, dear) == packageEarns(refiners, plans, g, own, 0, 0)
                         && Math.abs(packageEarns(refiners, plans, g, own, local, 0) - packageEarns(refiners, plans, g, own, 0, 0)
                         + tonnes * local * rate) <= 1e-9 * tonnes * local,
                 String.format("%d wells, %,.0f t spare", sites[0], spare));
+        refiners.setCash(1_000_000);
+        Investor buyer = g.getSectorInvestor(refiners.key());
+        Game.BuildQuote invoice = g.quoteBuild(refinery, 1);
+        double land = g.orderLandCost(refinery, 1);
+        double cost = invoice.total + land;
         SpreadPlanner.Candidate pkg = refiners.appraise(refinery, plans);
-        report("...its estimate (what Game.consider() tests) is its share of its package's earnings, by cost", pkg.cost() > 0
-                        && refiners.estimatedMonthlyProfit(refinery, plans) == pkg.earns() * plans.getCostOf(refinery, 1) / pkg.cost(),
-                String.format("%,.1fk a month on %,.0fk with %d unit(s)", pkg.earns(), pkg.cost(), pkg.with().size()));
+        double packageCapital = cost;
+        for (BuildingsTemplate member : pkg.with()) {
+            packageCapital += g.quoteBuild(member, 1).total + g.orderLandCost(member, 1);
+        }
+        Game.BuildQuote pairInvoice = g.quoteBuild(refinery, 2);
+        BusinessInvestment.OpeningOrder pair = plans.order(refiners, pairInvoice);
+        double pairRoot = (pairInvoice.total + g.orderLandCost(refinery, 2)) / 2;
+        SpreadPlanner.Candidate pairPackage = refiners.appraise(pair.unit(), plans);
+        double pairCapital = pairRoot;
+        for (BuildingsTemplate member : pairPackage.with()) {
+            pairCapital += g.quoteBuild(member, 1).total + g.orderLandCost(member, 1);
+        }
+        report("...a two-refinery appraisal keeps each refinery's share of its selected whole-order invoice",
+                Math.abs(pairRoot - cost) > .00001 && !pairPackage.with().isEmpty()
+                        && Math.abs(pairPackage.cost() - pairCapital) < .00001,
+                String.format("one at %,.6fk, each of two at %,.6fk, package %,.6fk of %,.6fk",
+                        cost, pairRoot, pairPackage.cost(), pairCapital));
+        int month = g.getMonth();
+        double estimate = plans.order(refiners, invoice).profit();
+        double cash = buyer.getCash(), treasury = g.getCash();
+        boolean[] ordered = {false};
+        quietly(() -> ordered[0] = g.buildFor(buyer, refinery, 1));
+        double debit = cash - buyer.getCash();
+        report("...the refinery's own capital is what the firm pays, including the land credited to the city",
+                ordered[0] && month == g.getMonth() && Math.abs(debit - cost) < .00001
+                        && Math.abs((g.getCash() - treasury) - land) < .00001,
+                String.format("paid %,.6fk of a %,.6fk invoice including %,.6fk of ground", debit, cost, land));
+        report("...each member's opening invoice makes up its share of the package's capital and earnings",
+                !pkg.with().isEmpty() && Math.abs(pkg.cost() - packageCapital) < .00001
+                        && Math.abs(estimate - pkg.earns() * debit / packageCapital) < .00001,
+                String.format("%,.6fk a month on %,.6fk of %,.6fk invoiced, refinery share %,.6fk",
+                        pkg.earns(), pkg.cost(), packageCapital, estimate));
     }
 
     /** The Oil Refinery's package earnings at an outlook with its crude's two prices raised by `local` and `imported` (Refining.packageEstimate()). */

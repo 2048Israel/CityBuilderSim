@@ -99,7 +99,7 @@ public class ServicesManager {
     private double lessSteam(BuildingsTemplate t, double draw) {
         if (steamShareSource == null || !(draw > 0) || !BuildingsTemplate.isBilledForUtilities(t)) return draw;
         double steam = steamShareSource.applyAsDouble(t.getSector());
-        return steam > 0 ? draw * (1 - steam) : draw;
+        return EquipmentForms.gridDraw(draw, steam);
     }
 
     /**

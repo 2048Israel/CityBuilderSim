@@ -1,4 +1,4 @@
-# FundingPageCheck.java - 1,220 lines · 87 methods · 8 constants · harnesses
+# FundingPageCheck.java - 1,218 lines · 87 methods · 8 constants · harnesses
 
 `ham/citybuildersim/FundingPageCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -40,7 +40,7 @@
 >      bond and its note's chip - held across a reform, the mouse alone, Space under the hand, an arrow and Space, books nothing, places
 >      nothing and tells; the map's own controls (Select every offer, Fit, Back, All the ways to pay) and More ways work after a reform.
 
-**Uses:** [FundingBench](FundingBench.md) (65), [GapFunding](GapFunding.md) (54), [DebtQuote](DebtQuote.md) (36), [GapFundingCheck](GapFundingCheck.md) (33), [Borrowing](Borrowing.md) (15), [BorrowBench](BorrowBench.md) (14), [BuildingsTemplate](BuildingsTemplate.md) (12), [Auction](Auction.md) (12), [Game](Game.md) (11), [BorrowCheck](BorrowCheck.md) (6), [Palette](Palette.md) (6), [CentralBank](CentralBank.md) (5), [Pieces](Pieces.md) (4), [DebtMoneysCheck](DebtMoneysCheck.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [LandMap](LandMap.md) (2), [CityLand](CityLand.md) (2), [FrameBench](FrameBench.md) (1), [FollowBench](FollowBench.md) (1), [BuildingManager](BuildingManager.md) (1), [TreasuryCheck](TreasuryCheck.md) (1), [LandCheck](LandCheck.md) (1), [LandParcel](LandParcel.md) (1), [KeptBench](KeptBench.md) (1), [Inbox](Inbox.md) (1), [Kept](Kept.md) (1)
+**Uses:** [FundingBench](FundingBench.md) (60), [GapFunding](GapFunding.md) (54), [DebtQuote](DebtQuote.md) (36), [GapFundingCheck](GapFundingCheck.md) (33), [Borrowing](Borrowing.md) (15), [BorrowBench](BorrowBench.md) (13), [BuildingsTemplate](BuildingsTemplate.md) (12), [Auction](Auction.md) (12), [Game](Game.md) (11), [BorrowCheck](BorrowCheck.md) (6), [Palette](Palette.md) (6), [CentralBank](CentralBank.md) (5), [Pieces](Pieces.md) (4), [DebtMoneysCheck](DebtMoneysCheck.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [LandMap](LandMap.md) (2), [CityLand](CityLand.md) (2), [FrameBench](FrameBench.md) (1), [FollowBench](FollowBench.md) (1), [BuildingManager](BuildingManager.md) (1), [TreasuryCheck](TreasuryCheck.md) (1), [LandCheck](LandCheck.md) (1), [LandParcel](LandParcel.md) (1), [KeptBench](KeptBench.md) (1), [Inbox](Inbox.md) (1), [Kept](Kept.md) (1)
 
 **Used by (1):** [SoundCheck](SoundCheck.md)
 
@@ -95,7 +95,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 62 | 1159 | **type** `public final class FundingPageCheck` | The two funding pages are wired to the model behind them: Build's page and the land office's, in the game's own window (ui/BuildScreen, ui/LandScreen; ui/FundingBench). |
+| 62 | 1157 | **type** `public final class FundingPageCheck` | The two funding pages are wired to the model behind them: Build's page and the land office's, in the game's own window (ui/BuildScreen, ui/LandScreen; ui/FundingBench). |
 | 82 | 5 | `static void check(String label, boolean ok)` |  |
 | 88 | 6 | `static void cent(String label, double actual, double expected)` |  |
 | 95 | 6 | `static void bit(String label, double actual, double expected)` |  |
@@ -239,7 +239,7 @@
 | 934 | 1 | `static boolean refusedIn(Game g)` |  |
 | 936 | 72 | `static Void reformed() throws Exception` |  |
 
-### 10. the press sweep on the funding pages, and the map's own controls (REV-CUR1 delta 5) (lines 1009-1220)
+### 10. the press sweep on the funding pages, and the map's own controls (REV-CUR1 delta 5) (lines 1009-1218)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -248,5 +248,5 @@
 | 1033 | 7 | `static String buttonOf(Page p, Way way) throws Exception` | The order short again (shortAgain()), and the words of `way`'s button: a paper card's, or the overdraft's with its room set to hold the order. |
 | 1045 | 27 | `static void heldRefused(String on, Page p, BorrowBench.Hold way, java.util.function.Predicate<javafx.scene.Node> which, java.ut...` | One press of the sweep held across a reform and let go: it books nothing, places nothing, and the inbox says the money was reformed; then the control, found again by `afresh` on the page as it stands, takes a fresh pr... |
 | 1077 | 18 | `static void bestOffer() throws Exception` | Build's "Buy land" (REV-CUR1 delta 7, 1): a label that hears either button; held with the other alone across a reform, its release bought the plot the page drew again. |
-| 1096 | 124 | `static Void sweep() throws Exception` |  |
+| 1096 | 122 | `static Void sweep() throws Exception` |  |
 

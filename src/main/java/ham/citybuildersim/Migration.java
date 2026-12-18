@@ -1475,19 +1475,8 @@ public class Migration {
         if (people == null || window <= 0 || wanted == null) return out;
         double posts = 0;
         for (double w : wanted) posts += Math.max(0, w);
-        long pop = people.getPopulation();
-        if (posts <= 0 || pop <= 0) return out;
-
-        double jobPull = jobsPull(lastAffordabilityPull, lastCrimePull);
-        double delta = JOB_WEIGHT * posts * lastResidentsPerJob * jobPull;
-        double gapNow = lastTarget - pop;
-        double orderGap = Math.max(0, gapNow + delta) - Math.max(0, gapNow);
-        double monthly = Math.max(0, Math.min(1, ARRIVAL_RATE * lastCrowding));
-        double close = 1 - Math.pow(1 - monthly, window);
-        double drawnPeople = orderGap * close;
-        if (!Double.isNaN(lastRoom)) drawnPeople = Math.min(drawnPeople, Math.max(0, lastRoom - lastArrivals));
-        drawnPeople *= arrivalBrakeNow(people.getUnemploymentRate());   // the brake after the room, as the month's arrivals take it (none in a young city)
-        double workers = drawnPeople * people.getWorkforceForSave() / (double) pop;
+        double workers = workersDrawn(posts, people, window);
+        if (!(workers > 0)) return out;
 
         double[] postsNow = people.staffablePostsByBand();
         double[] here = people.supplyByBand();
@@ -1516,6 +1505,22 @@ public class Migration {
         }
         for (int b = 0; b < n; b++) out[b] = total > 0 ? workers * weight[b] / total : 0;
         return out;
+    }
+
+    /** Before sharing arrivals across the bands, the draw increases with posts up to the room. */
+    double workersDrawn(double posts, PopulationManager people, int window) {
+        long pop = people.getPopulation();
+        if (posts <= 0 || pop <= 0) return 0;
+        double jobPull = jobsPull(lastAffordabilityPull, lastCrimePull);
+        double delta = JOB_WEIGHT * posts * lastResidentsPerJob * jobPull;
+        double gapNow = lastTarget - pop;
+        double orderGap = Math.max(0, gapNow + delta) - Math.max(0, gapNow);
+        double monthly = Math.max(0, Math.min(1, ARRIVAL_RATE * lastCrowding));
+        double close = 1 - Math.pow(1 - monthly, window);
+        double drawnPeople = orderGap * close;
+        if (!Double.isNaN(lastRoom)) drawnPeople = Math.min(drawnPeople, Math.max(0, lastRoom - lastArrivals));
+        drawnPeople *= arrivalBrakeNow(people.getUnemploymentRate());
+        return drawnPeople * people.getWorkforceForSave() / (double) pop;
     }
 
     /* ------------------------------- saving ------------------------------- */

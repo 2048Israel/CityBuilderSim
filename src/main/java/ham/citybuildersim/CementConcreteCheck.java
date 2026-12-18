@@ -282,7 +282,7 @@ public class CementConcreteCheck {
                         + " its limestone at the export price for as much as was carried, to the bit",
                 carried > 0 && lime.getExported() == 0 && earns == byHand && earns > asBefore,
                 String.format("%,.0f t carried: D$%,.1fk a month, D$%,.1fk had it been priced at import", carried, earns, asBefore));
-        double kilnLime = kiln.uses(Good.LIMESTONE) * c.plannedRate(plans.newUnit(kiln));
+        double kilnLime = kiln.uses(Good.LIMESTONE) * c.plannedRate(plans.newUnit(kiln, 1));
         report("...the kiln's limestone worth D$10 a tonne at parity's export price for as much as was carried, D$40 past it",
                 Math.abs(carriedV.in(Good.LIMESTONE, kilnLime) - (Math.min(kilnLime, carried) * lime.netExportPrice()
                         + Math.max(0, kilnLime - carried) * lime.netImportPrice())) < 1e-6,

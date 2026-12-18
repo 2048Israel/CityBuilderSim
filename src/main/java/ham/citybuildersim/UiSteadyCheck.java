@@ -38,8 +38,7 @@ import java.util.List;
  *      window's root is never wider or taller than the window: "expands without stopping".
  *
  *   4. A MONTH KEEPS THE PLACE. The page's scroller set a third of the way down, a month played and the page
- *      redrawn as the clock does, the first surviving unique word stays at its pixel. With no such word the old
- *      offset must hold, clamped to the new scroll range (KAN1).
+ *      redrawn as the clock does, the surviving word stays where it was (KAN1). With none, the old offset is clamped to the new travel.
  *
  *   5. WHAT STANDS OVER THE MAP STAYS (UX5). With a building's card open, and with a set of buildings lit, on the ground
  *      and beside a page in the panel, an unchanged redraw moves neither the card, the lit legend nor the map; a month
@@ -175,17 +174,17 @@ public class UiSteadyCheck {
 
                 double before = bench.placePage(PLACE);
                 if (before >= 0) {
-                    // KAN1 (0.9.329): a kept page holds the words in view (CSS scroll anchoring) rather than a fixed pixel offset when content grows/shrinks above the viewport.
-                    KeptScrollReading reading = bench.takePageReading();
+                    KeptScrollReading reading = bench.pageReading();
                     bench.month();
-                    String lost = bench.pageReadingLost(reading, SteadyBench.STILL);
-                    String witness = bench.pageReadingWitness(reading);
+                    var held = bench.pageWordsHeld(reading);
                     double[] after = bench.pageHold();
-                    boolean ok = after[0] >= 0 && lost == null;
+                    boolean ok = after[0] >= 0 && held.lost() == null;
+                    String detail = held.lost() == null
+                            ? String.format("%.1f px before, %.1f after, of %.1f", before, after[0], after[1])
+                            : held.lost();
                     s4.append(line("4. " + page + ": a month keeps the words in view on the page's scroller", ok,
                             after[0] < 0 ? String.format("%.1f px before, no page scroller after", before)
-                                    : (lost != null ? lost : String.format("%.1f px before, %.1f after, of %.1f", before, after[0], after[1]))
-                                            + (witness != null ? " (" + witness + ")" : "")));
+                                    : detail + (held.witness() != null ? " (" + held.witness() + ")" : "")));
                     if (!ok) placePages[0]++;
                 }
                 if (hooks) {
@@ -293,6 +292,6 @@ public class UiSteadyCheck {
     /** One assertion's line, counted, for a section printed after the walk. */
     static String line(String label, boolean ok, String detail) {
         if (!ok) fails++;
-        return String.format("%-96s %s%s%n", label, ok ? "OK" : "FAIL", ok && !label.startsWith("4. ") ? "" : "  " + detail);
+        return String.format("%-96s %s%s%n", label, ok ? "OK" : "FAIL", ok ? "" : "  " + detail);
     }
 }

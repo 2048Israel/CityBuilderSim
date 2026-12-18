@@ -500,7 +500,7 @@ public class ManufacturingCheck {
             village.getLandManager().setOwnedSqFt(village.getLandManager().getOwnedSqFt() + 200_000_000L);
         });
         Manufacturing small = village.getSectors().manufacturing();
-        double staffable = small.staffableShare(bm.getTemplateByName(WORKS));
+        double staffable = small.staffing(bm.getTemplateByName(WORKS), 1).share;
         out.printf("   a village could staff %.0f%% of a two-hundred-and-seventy-six-post works%n",
                 staffable * 100);
         assertTrue("a village cannot staff the biggest plant in the game",
@@ -578,15 +578,15 @@ public class ManufacturingCheck {
 
         // THE STEEL PRICE. Move the world's steel, not the city: nothing about
         // the plants, the staff or the clients changes.
-        double baseShop = man.estimatedMonthlyProfit(shop, plans);
-        double baseMach = man.estimatedMonthlyProfit(mach, plans);
+        double baseShop = plans.order(man, shop, 1).profit();
+        double baseMach = plans.order(man, mach, 1).profit();
         GoodsMarket steel = city.getMarkets().get(Good.STEEL);
         double wasSteel = steel.getLocalPrice();
         // Half again, which is roughly what losing the city's mills does to a
         // fabricator - not a contrived multiple.
         steel.setLocalPrice(wasSteel * 1.5);
-        double dearShop = man.estimatedMonthlyProfit(shop, plans);
-        double dearMach = man.estimatedMonthlyProfit(mach, plans);
+        double dearShop = plans.order(man, shop, 1).profit();
+        double dearMach = plans.order(man, mach, 1).profit();
         out.printf("   steel at $%.0f: a shop clears $%,.0fk and a machine works $%,.0fk%n",
                 wasSteel * 1000, baseShop, baseMach);
         out.printf("   steel at $%.0f: a shop clears $%,.0fk and a machine works $%,.0fk%n",
@@ -610,8 +610,8 @@ public class ManufacturingCheck {
 
         // THE WAGE BILL, from the other side. Move the floor every wage is
         // built on; the machine works is the one that closes.
-        double cheapMach = man.estimatedMonthlyProfit(mach, plans);
-        double cheapShop = man.estimatedMonthlyProfit(shop, plans);
+        double cheapMach = plans.order(man, mach, 1).profit();
+        double cheapShop = plans.order(man, shop, 1).profit();
         // WG1 (2026-11-10): the floor lifts only the wages under it, and only where it is law. From R0 to OP1 this 1900 town had no minimum wage
         // until 1918, where until WG1 the dial was the ladder's anchor and moved every wage fourfold, law or none; the minimum wage is open from
         // the founding since OP1, so the floor is law when it is raised. Four times the floor in force is 3.4 times the going rate, past the
@@ -628,8 +628,8 @@ public class ManufacturingCheck {
         out.printf("   the floor x4 is law: %,.0f of %,.0f workers paid it%n", heldByFloor, employed);
         assertTrue("fixture: the floor four times over is law, and most of the city's workers are paid it",
                 city.getLabourMarket().isFloorBinding() && employed > 0 && heldByFloor > .5 * employed);
-        double dearWageMach = man.estimatedMonthlyProfit(mach, plans);
-        double dearWageShop = man.estimatedMonthlyProfit(shop, plans);
+        double dearWageMach = plans.order(man, mach, 1).profit();
+        double dearWageShop = plans.order(man, shop, 1).profit();
         out.printf("   wages x4: a machine works goes $%,.0fk -> $%,.0fk, a shop $%,.0fk -> $%,.0fk%n",
                 cheapMach, dearWageMach, cheapShop, dearWageShop);
         assertTrue("quadrupling the wage floor makes another machine works worth less",
@@ -781,7 +781,7 @@ public class ManufacturingCheck {
         report("a sector without a losing record can open its first works", first.build, first.reason);
         BuildingsTemplate prospect = first.build ? first.template : buildings.getTemplateByName(WORKS);
         assertTrue("the prospective new works has workers, positive earnings and a positive cost",
-                maker.staffing(prospect).passes() && maker.estimatedMonthlyProfit(plans.newUnit(prospect), plans) > 0
+                maker.staffing(prospect, 1).passes() && plans.order(maker, plans.newUnit(prospect, 1), 1).profit() > 0
                         && plans.getCostOf(prospect, 1) > 0);
         BuildingsTemplate shop = buildings.getTemplateByName(SHOP);
         quietly(() -> {
@@ -841,7 +841,7 @@ public class ManufacturingCheck {
         }
         assertTrue("every paying month below the recovery dial still holds expansion", heldThroughout);
         assertTrue("the held order still has workers and a positive estimated profit",
-                maker.staffing(prospect).passes() && maker.estimatedMonthlyProfit(plans.newUnit(prospect), plans) > 0);
+                maker.staffing(prospect, 1).passes() && plans.order(maker, plans.newUnit(prospect, 1), 1).profit() > 0);
         check("scrap receipts reset recovery before the paying months were counted",
                 maker.getExpansionRecoveryMonths(), recovery - 1, 0);
         quietly(() -> city.saveGame(10));

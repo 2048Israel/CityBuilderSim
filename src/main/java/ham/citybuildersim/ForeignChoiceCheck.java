@@ -207,6 +207,7 @@ public class ForeignChoiceCheck {
         theLoads(root);
         theEarlyPremium(root);
         theUnequalPayers(root);
+        theGroceryLots();
         out.println("\n--- the audit ---");
         audited("in every month here");
 
@@ -331,6 +332,84 @@ public class ForeignChoiceCheck {
     record Verdict(BuildingManager.AbroadTerms terms, double gross, double cost, double perMonth, double rate, double saving, double interest,
                    double rB, double recovered, double buildingsCost) { }
 
+    static void theGroceryLots() throws Exception {
+        out.println("\n--- grocery handover prices the recorded equipment and the payer's fractional share ---");
+        Game game = InvestCheck.groceryOrderCity();
+        EconomyManager economy = game.getEconomyManager();
+        BuildingManager buildings = game.getBuildingManager();
+        var retail = game.getSectors().retail();
+        BuildingsTemplate grocery = template(game, "Small Grocery Store");
+        String scanner = "barcode-scanner";
+        HistoricalRecipeCheck.allExcept(game, null);
+        HistoricalRecipeCheck.at(game, ResearchCatalog.knownFrom("B5"));
+        HistoricalRecipeCheck.run(game);
+        String payer = Sectors.RETAIL;
+        economy.setSectorCash(payer, Founding.WEALTHY_CASH);
+        boolean city = ForeignCrewsCheck.cityOrders(game, grocery, 1);
+        boolean ordered = game.buildFor(game.getSectorInvestor(payer), grocery, 2);
+        BuildingsStacks stack = buildings.getStack(grocery);
+        if (!city || !ordered || stack.getUnderConstruction() != 3) {
+            check("fixture: city and grocer ordered three shops between them", false);
+            return;
+        }
+        stack.restoreLots(List.of(new BuildingsStacks.Lot(1, Fitout.without(grocery, List.of(scanner))),
+                new BuildingsStacks.Lot(2, Fitout.without(grocery, List.of()))));
+
+        double[] wages = economy.getWageRates();
+        wages[JobType.NO_DIPLOMA.ordinal()] = 0.5;
+        wages[JobType.DIPLOMA.ordinal()] = 12;
+        double[] fill = new double[wages.length];
+        java.util.Arrays.fill(fill, 1);
+        economy.updateJobFillRate(fill);
+        economy.updateWages(wages, new long[wages.length]);
+        stack.addQuantity(3);
+        stack.setUnfitted(scanner, 1);
+        game.getRecipes().apply(game);
+        double payroll = 0;
+        for (JobType job : JobType.values()) payroll += stack.getTotalJobs(job) * wages[job.ordinal()];
+        stack.removeQuantity(3);
+        game.getRecipes().apply(game);
+
+        economy.setSectorCash(payer, Founding.WEALTHY_CASH);
+        economy.setExchangeRate(strongRate(game));
+        Verdict quote = verdict(game, grocery, payer);
+        for (double months = 1; months <= BuildersShort.KNEE_MONTHS && (!soonerAbroad(quote) || quote.cost() <= 0); months++) {
+            roads(game, roadsFor(game, months));
+            quote = verdict(game, grocery, payer);
+        }
+        if (!soonerAbroad(quote) || quote.cost() <= 0 || !(quote.terms().buildings() > 0 && quote.terms().buildings() < 3)) {
+            check("fixture: the grocer's fraction of the site can open sooner for a positive surcharge", false,
+                    quote + ", trade " + buildings.foreignTradeOn() + ", site identity " + (buildings.getStack(grocery) == stack)
+                    + ", under construction " + stack.getUnderConstruction() + ", share " + stack.homePointsShare(payer)
+                    + ", points " + stack.owedPoints() + ", output " + game.getBuildingOutputAtEveryPost());
+            return;
+        }
+
+        double share = quote.terms().buildings() / 3;
+        double oneMonthWorth = BuildersShort.broughtForward(1, quote.rate(), quote.terms().monthsAbroad(), quote.terms().monthsHome());
+        double requiredGross = (quote.cost() / oneMonthWorth + share * payroll) / quote.terms().buildings();
+        double food = retail.getFoodPrice();
+        retail.setStoreSellPrice(food + 1);
+        double basketRate = retail.grossMargin(grocery, null);
+        double legacyPayroll = game.getBusinessInvestment().order(grocery, 1).payroll();
+        double gap = legacyPayroll - payroll / 3;
+        check("fixture: the lot crew payroll differs from a fresh unit, and the shelf price can move the verdict",
+                Double.isFinite(requiredGross) && basketRate > 0 && Math.abs(gap) > 1e-6,
+                "site payroll per shop " + payroll / 3 + ", fresh " + legacyPayroll);
+        if (!Double.isFinite(requiredGross) || !(basketRate > 0) || Math.abs(gap) <= 1e-6) return;
+
+        double below = requiredGross - Math.abs(gap) / 2, above = requiredGross + Math.abs(gap) / 2;
+        retail.setStoreSellPrice(food + below / basketRate);
+        quietly(game::investorsHandAbroad);
+        check("the grocer keeps the site at home below the real opening payoff", buildings.getControl().abroadOf(ConstructionControl.keyOf(grocery)) == null);
+        retail.setStoreSellPrice(food + above / basketRate);
+        quietly(game::investorsHandAbroad);
+        ConstructionControl.Abroad moved = buildings.getControl().abroadOf(ConstructionControl.keyOf(grocery));
+        check("the grocer hands its share over above the real opening payoff", moved != null && moved.payer.equals(payer));
+        if (moved != null) near("the handover records the discounted earnings of the actual lot crew at the payer's share",
+                moved.earningsForward, oneMonthWorth * (above * quote.terms().buildings() - share * payroll) - quote.interest(), 1e-6);
+    }
+
     static BuildingsStacks.Contract contractOf(BuildingsStacks s, String payer) {
         for (BuildingsStacks.Contract c : s.getContracts()) if (c.payer.equals(payer)) return c;
         return null;
@@ -339,14 +418,16 @@ public class ForeignChoiceCheck {
     static Verdict verdict(Game g, BuildingsTemplate t, String payer) {
         BuildingManager bm = g.getBuildingManager();
         BuildingManager.AbroadTerms terms = bm.abroadTermsOf(t, payer, g.orderWaitOutput());
-        BuildingsStacks.Contract c = contractOf(bm.getStack(t), payer);
+        BuildingsStacks stack = bm.getStack(t);
+        BuildingsStacks.Contract c = contractOf(stack, payer);
         if (terms == null || c == null) return null;
         double rB = Math.max(0, Math.min(TaxPolicy.MAX_INCOME_TAX, g.getEconomyManager().getTaxPolicy().effectiveSalesRate(g.getSectors().construction())));
         double gross = terms.extra() / (1 - rB);
         double cost = gross * (1 - c.getRecovered() * rB);
         double annual = g.getEconomyManager().getBusinessDebtManager().projectRate(payer, 0);
         double rate = g.getBusinessInvestment().realTestRate(annual) / 12;
-        double perMonth = g.getBusinessInvestment().estimatedMonthlyProfit(payer, t) * terms.buildings();
+        // A house at the margin of a large site can earn less than the first one. Judge the payer's share of the actual site.
+        double perMonth = g.getBusinessInvestment().siteEarnings(g, stack, payer, terms.buildings());
         double saving = BuildersShort.broughtForward(perMonth, rate, terms.monthsAbroad(), terms.monthsHome());
         double buildingsCost = g.getBusinessInvestment().getCostOf(t, 1) * terms.buildings();
         double interest = BuildersShort.interestSaved(buildingsCost, rate,
@@ -981,7 +1062,7 @@ public class ForeignChoiceCheck {
                 terms != null && terms.monthsHome() == INF && Double.isFinite(terms.monthsAbroad()), String.valueOf(terms == null ? null : terms.monthsHome() + " / " + terms.monthsAbroad()));
         if (terms == null) return;
         double cost = costOnSite(live, house, v);
-        double perMonth = live.getBusinessInvestment().estimatedMonthlyProfit(RE, house) * terms.buildings();
+        double perMonth = live.getBusinessInvestment().siteEarnings(live, bm.getStack(house), RE, terms.buildings());
         double rate = v.rate();
         double interest = BuildersShort.interestSaved(cost, rate, terms.monthsAbroad(), terms.monthsHome());
         double earnings = BuildersShort.broughtForward(perMonth, 0, terms.monthsAbroad(), terms.monthsHome());

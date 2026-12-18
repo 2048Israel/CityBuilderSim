@@ -1,7 +1,10 @@
 package ham.citybuildersim;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Capacity planning for the private sector.
@@ -258,7 +261,7 @@ public class BusinessInvestment {
         }
 
         public Decision(String sector, BuildingsTemplate template, long quantity, MoneyText reason, boolean build) {
-            this(sector, template, quantity, reason.render(), reason, build, false, null, null, 0, null);
+            this(sector, template, quantity, reason.render(), reason, build, false, null, null, 0, null, null, false, null);
         }
 
         public Decision(String sector, BuildingsTemplate template, long quantity,
@@ -271,20 +274,16 @@ public class BusinessInvestment {
          * every decision that builds or holds. Game.consider() sends a decision with a piece to Game.fit().
          */
         public final Equipment piece;
+        final FleetPlan refitPlan;
 
         private Decision(String sector, BuildingsTemplate template, long quantity,
                          String reason, boolean build, boolean landBlocked, Sector.Staffing heldForStaff) {
-            this(sector, template, quantity, reason, build, landBlocked, heldForStaff, null);
-        }
-
-        private Decision(String sector, BuildingsTemplate template, long quantity,
-                         String reason, boolean build, boolean landBlocked, Sector.Staffing heldForStaff, Equipment piece) {
-            this(sector, template, quantity, reason, null, build, landBlocked, heldForStaff, piece, 0, null);
+            this(sector, template, quantity, reason, null, build, landBlocked, heldForStaff, null, 0, null, null, false, null);
         }
 
         private Decision(String sector, BuildingsTemplate template, long quantity, String reason, MoneyText reasonText, boolean build,
                          boolean landBlocked, Sector.Staffing heldForStaff, Equipment piece, long closes,
-                         java.util.function.LongPredicate staffedBy) {
+                         Sector staffingSector, StaffingWindow staffingWindow, boolean farmFloor, FleetPlan refitPlan) {
             this.sector = sector;
             this.template = template;
             this.quantity = quantity;
@@ -294,19 +293,20 @@ public class BusinessInvestment {
             this.landBlocked = landBlocked;
             this.heldForStaff = heldForStaff;
             this.piece = piece;
+            this.refitPlan = refitPlan;
             this.closes = closes;
-            this.staffedBy = staffedBy;
+            this.staffingSector = staffingSector;
+            this.staffingWindow = staffingWindow;
+            this.farmFloor = farmFloor;
         }
 
         /*
          * EVERY COUNT BUILT PASSES THE GATES IT WAS ORDERED UNDER, ASKED OF THAT COUNT (REV-ASH3, its third look, 2026-11-28).
-         * An order the money cuts (Game.consider(): the slice that carries its interest, the door's halving; the landlords'
+         * An order the money cuts (Game.consider(): the slice that carries its interest and a retry at the door; the landlords'
          * halving in considerOnMortgage()) is cut to a count that passes each gate itself, never one inferred from a
-         * neighbour: neither the shops' staffing (the share of the job lifts the count that closes the town's gap, so their
-         * pass runs in two stretches, Sector.staffableCount()) nor the interest test (a bond's cheaper rate opens a window of
-         * slices past the till's that fail, Game.largestSlice()) is a run from one. So an order carries its planner's own
-         * staffing test, asked of each count (Retail.plan(): the gate itself); an order with none is one whose planner's
-         * pass is a run from one (the share falls as the order grows, the band test does not depend on it). The second look
+         * neighbour. The shops' closing count can pass on its own, and changes in the crew and migration draw can let
+         * a larger order pass after a smaller one fails (Sector.staffableCount()). A bond's cheaper rate can likewise
+         * open an interest window past the till's. An order carries its planner's staffing test of each count. The second look
          * cut a shop's order under its closing count to the most of the first stretch, and that count could fail the
          * interest test the order passed: a Retail order whose slices 5 to 10 pass on a bond, 1 to 4 failing, cut to 4.
          */
@@ -314,26 +314,77 @@ public class BusinessInvestment {
         /** The count that closes the town's gap of a shop's order at or past it (Retail.plan(); the advisor's words); 0 for every other order. */
         public final long closes;
 
-        /** The planner's staffing test, asked of a count of this order (Retail.plan()); null where its pass is a run from one. */
-        private final java.util.function.LongPredicate staffedBy;
+        /** The planner's staffing test, asked of each count that might be built. */
+        private final Sector staffingSector;
+        private final StaffingWindow staffingWindow;
+        final boolean farmFloor;
 
-        /** This order, carrying its planner's staffing test of a count and the count that closes the town's gap, 0 for none (Retail.plan()). */
-        public Decision staffedBy(long closes, java.util.function.LongPredicate staffs) {
-            return new Decision(sector, template, quantity, reason, reasonText, build, landBlocked, heldForStaff, piece, closes, staffs);
+        /** The fields underwrite every count at the export floor, including a cash-funded trim. */
+        public Decision atFarmFloor() {
+            return new Decision(sector, template, quantity, reason, reasonText, build, landBlocked, heldForStaff, piece,
+                    closes, staffingSector, staffingWindow, true, refitPlan);
+        }
+
+        /** This order, carrying its planner's staffing test and the count that closes the town's gap (zero for none). */
+        Decision staffedBy(Sector employer, long closes) {
+            return new Decision(sector, template, quantity, reason, reasonText, build, landBlocked, heldForStaff, piece,
+                    closes, employer, staffingWindow, farmFloor, refitPlan);
+        }
+
+        /** AshbourneMendsCheck's two deliberate staffing windows. */
+        Decision withStaffingWindow(long staffedThrough, long closes) {
+            return new Decision(sector, template, quantity, reason, reasonText, build, landBlocked, heldForStaff, piece,
+                    closes, staffingSector, new StaffingWindow(staffedThrough, closes), farmFloor, refitPlan);
+        }
+
+        private record StaffingWindow(long through, long from) {
+            boolean includes(long lo, long hi) { return lo <= through || hi >= from; }
+        }
+
+        /** A planner's smaller limit on this order, with the gate it was ordered under. */
+        public Decision withQuantity(long count) {
+            return new Decision(sector, template, count, reason, reasonText, build, landBlocked, heldForStaff, piece,
+                    closes <= count ? closes : 0, staffingSector, staffingWindow, farmFloor, refitPlan);
         }
 
         /** Whether `n` of this order pass the staffing test it was ordered under, asked of `n` itself where the planner gave its test. */
         public boolean staffs(long n) {
-            return staffedBy == null || staffedBy.test(n);
+            return (staffingWindow == null || staffingWindow.includes(n, n))
+                    && (staffingSector == null || staffingSector.staffing(template, n).passes());
+        }
+
+        Sector.StaffingSearch staffingSearch() {
+            return staffingSector == null ? null : staffingSector.staffingSearch(template);
+        }
+
+        boolean hasStaffingGate() { return staffingSector != null || staffingWindow != null; }
+
+        boolean staffs(long n, Sector.StaffingSearch search) {
+            return (staffingWindow == null || staffingWindow.includes(n, n)) && (search == null || search.passes(n));
+        }
+
+        boolean staffs(OpeningOrder order, Sector.StaffingSearch search) {
+            long n = order.count();
+            return (staffingWindow == null || staffingWindow.includes(n, n))
+                    && (search == null || search.passes(n, order.crew()));
+        }
+
+        boolean mayStaff(long lo, long hi, Sector.StaffingSearch search) {
+            return (staffingWindow == null || staffingWindow.includes(lo, hi)) && (search == null || search.mayPass(lo, hi));
         }
 
         /** The month's decision is to fit one building of `t` with `piece` (R1b; quantity 1, and `build` is true: it spends); the reason in the planner's words. */
         public static Decision fit(String sector, BuildingsTemplate t, Equipment piece, String reason) {
-            return new Decision(sector, t, 1, reason, true, false, null, piece);
+            return new Decision(sector, t, 1, reason, null, true, false, null, piece, 0, null, null, false, null);
+        }
+
+        static Decision fit(String sector, FleetPlan plan, MoneyText reason) {
+            return new Decision(sector, plan.template(), 1, reason.render(), reason, true, false, null, plan.refitPiece(),
+                    0, null, null, false, plan);
         }
 
         public static Decision fit(String sector, BuildingsTemplate t, Equipment piece, MoneyText reason) {
-            return new Decision(sector, t, 1, reason.render(), reason, true, false, null, piece, 0, null);
+            return new Decision(sector, t, 1, reason.render(), reason, true, false, null, piece, 0, null, null, false, null);
         }
 
         /** The advisor can file this reason and later read it in the city's current unit. */
@@ -416,7 +467,11 @@ public class BusinessInvestment {
     public double leadTime(BuildingsTemplate template, long quantity, double siteOutput) {
         if (siteOutput <= 0) return Double.MAX_VALUE;
         // ...on the work its buildings would owe with the equipment they would come with (R1e), as the quote's wait reads it.
-        Fitout fit = template == null ? null : fitoutOf(template);
+        return leadTime(template, quantity, siteOutput, template == null ? null : fitoutOf(template, Math.max(1, quantity)));
+    }
+
+    public double leadTime(BuildingsTemplate template, long quantity, double siteOutput, Fitout fit) {
+        if (siteOutput <= 0) return Double.MAX_VALUE;
         if (fit == null || fit.isWhole()) return buildingManager.waitFor(template, quantity, siteOutput);
         return buildingManager.waitFor(template, quantity, -(quantity * fit.pointsLeftOff()), siteOutput);
     }
@@ -485,11 +540,10 @@ public class BusinessInvestment {
     /**
      * An order of {@code wanted} of {@code t} for {@code sector}, the gap its plan measured (OG1, THE ORDER IS THE GAP):
      * no more than the plots the city has for it nor than it could staff together (Sector.staffableCount()), and at
-     * least one, which the plan has passed both of.
+     * zero when none can be built.
      */
     public long gapOrder(Sector sector, BuildingsTemplate t, long wanted) {
-        long n = Math.max(1, Math.min(wanted, plotsAvailableFor(t)));
-        return Math.max(1, sector.staffableCount(t, n));
+        return sector.staffableCount(t, Math.min(wanted, plotsAvailableFor(t)));
     }
 
     /*
@@ -600,12 +654,24 @@ public class BusinessInvestment {
      * Game.consider() and Mortgage.decide() through Game.watchOrders() (and
      * orderSize() here, until BA1 took the wait out of it) - with what each
      * was asked, so a harness can ask the countdown they replaced the same
-     * question at the same moment (OrderSearchCheck, ScaleCheck). Nothing in
-     * the game sets one.
+     * question at the same moment (OrderSearchCheck, ScaleCheck). Also told
+     * which proposals the planner reads (AP9). Nothing in the game sets one.
      */
     public interface OrderWatch {
+        /** BusinessInvestment.newUnit(): the proposal the planner actually received. */
+        default void proposalRead(NewUnit unit) { }
         /** Game.consider(): the order, the till it was judged on, one building's profit, and what was found. */
         default void invested(Decision decision, double cash, double perUnitProfit, Game.Afford found) { }
+        /** ...with the earnings the buyer reads for each candidate count. */
+        default void invested(Decision decision, double cash, java.util.function.LongToDoubleFunction earns, Game.Afford found) {
+            invested(decision, cash, earns.applyAsDouble(1), found);
+        }
+        /** Work done by each independent financing search, with the actual order's kind. */
+        default void sliceSearched(Decision decision, Game.SlicePhase phase, Game.SliceWork work) { }
+        /** Actual build attempts, and the cheaper paid-invoice tests between them. */
+        default void fundingRetried(Decision decision, Game.FundingRetry work) { }
+        /** The planner's own staffing search, before offering the order to the lender. */
+        default void staffingSearched(Sector sector, BuildingsTemplate template, Sector.StaffingWork work) { }
         /** Game.considerOnMortgage(): what Mortgage.decide() was asked, and its answer. */
         default void mortgaged(long asked, java.util.function.LongToDoubleFunction costOf, double cash,
                                double noiPerUnit, double annualRate, Mortgage.Decision found) { }
@@ -619,8 +685,10 @@ public class BusinessInvestment {
 
     private OrderWatch orderWatch;
 
-    /** Harnesses only: see OrderWatch; Game.watchOrders() sets it (and nothing here reads it since BA1 took the wait out of orderSize(): Game tells its own). */
+    /** Harnesses only: see OrderWatch; Game.watchOrders() sets it. */
     public void watchOrders(OrderWatch watch) { this.orderWatch = watch; }
+
+    OrderWatch orderWatch() { return orderWatch; }
 
     /* =====================================================================
        EVERY BUSINESS MAY BUILD AHEAD (BA1, 2026-11-02)
@@ -1145,9 +1213,9 @@ public class BusinessInvestment {
         double demand = terms.value();
 
         BuildingsTemplate best = null;
-        NewUnit bestUnit = null;
         double bestScore = 0;
         double demandAtOpening = 0;
+        int bestQuantity = 0;
         Sector.Staffing staffingHold = null;
 
         /*
@@ -1164,7 +1232,7 @@ public class BusinessInvestment {
          */
         for (BuildingsTemplate t : buildingManager.getTemplatesBySector(key)) {
             // One new building as it would open (QN1, NewUnit): the output it is sized by is its own recipe's, not the fleet's mix.
-            NewUnit unit = newUnit(t);
+            NewUnit unit = newUnit(t, 1);
             if (unit.makes(good) <= 0) continue;
 
             /*
@@ -1208,22 +1276,29 @@ public class BusinessInvestment {
 
             if (projected <= currentOutput * (1 + TARGET_HEADROOM)) continue;
 
-            // ...and one the city could staff (0.7.18; see Sector.staffing()).
-            Sector.Staffing staffing = sector.staffing(t);
-            if (!staffing.passes()) {
-                staffingHold = Sector.Staffing.held(staffingHold, staffing);
-                continue;
+            int wanted = orderSize(projected - currentOutput, unit.makes(good), t);
+            // A first plant is one plant. Give the new trade a month of its own before sizing a batch.
+            if (currentOutput <= 0 && wanted > 1) wanted = 1;
+            int staffed = sector.staffableCount(t, wanted);
+            if (staffed == 0) {
+                Sector.Staffing one = sector.staffing(t, 1);
+                if (wanted > 0 || !one.passes()) {
+                    staffingHold = Sector.Staffing.held(staffingHold, one);
+                    continue;
+                }
             }
 
-            double monthlyIncome = sector.estimatedMonthlyProfit(unit, this);
-            double cost = getCostOf(t, 1);
+            // A land hold still identifies a profitable possible building.
+            OpeningOrder candidate = order(sector, t, Math.max(1, staffed));
+            double monthlyIncome = candidate.profit();
+            double cost = candidate.cashCost();
             if (cost <= 0 || monthlyIncome <= 0) continue;
 
             double score = monthlyIncome / cost;
             if (score > bestScore) {
                 bestScore = score;
                 best = t;
-                bestUnit = unit;
+                bestQuantity = staffed;
                 demandAtOpening = projected;
             }
         }
@@ -1233,27 +1308,16 @@ public class BusinessInvestment {
                     : Decision.no(key, "output ahead of demand");
         }
 
-        int quantity = orderSize(demandAtOpening - currentOutput, bestUnit.makes(good), best);
-        if (quantity <= 0) return Decision.noLand(key, landReason(best));
-        // No more of them than the city could staff together (0.7.18).
-        quantity = sector.staffableCount(best, quantity);
-        /*
-         * A FIRST PLANT IS ONE PLANT. A sector with nothing running has no
-         * month of its own to size an order by; the first long run's
-         * seventh sector opened with three at once against a burst, and
-         * sold all three back inside a year. It builds one, runs it, and
-         * comes back for more with a record.
-         */
-        if (currentOutput <= 0) quantity = 1;
+        if (bestQuantity <= 0) return Decision.noLand(key, landReason(best));
 
         double pipeline = sector.getPipeline(good);
-        return new Decision(key, best, quantity,
+        return sector.staffedOrder(new Decision(key, best, bestQuantity,
                 pipeline > 0
                         ? String.format("%,.0f %s/mo forecast against %,.0f made and %,.0f coming",
                                 demandAtOpening, Formats.plural(good.unit()), currentOutput - pipeline, pipeline)
                         : String.format("%,.0f %s/mo forecast against %,.0f made",
                                 demandAtOpening, Formats.plural(good.unit()), currentOutput),
-                true);
+                true));
     }
 
     /**
@@ -1338,55 +1402,44 @@ public class BusinessInvestment {
         return (raw == Double.MAX_VALUE || raw < 0 || !Double.isFinite(raw)) ? 0 : raw;
     }
 
-    /**
-     * What one of a maker's templates would clear a month: every good it
-     * makes, at the price it would actually get for it, less the inputs it
-     * uses at theirs, at the rate the sector's plants actually run, less
-     * what the building costs to run. Net of the plant's own payroll, power
-     * and water - the interest test is struck on the margin, and a gross
-     * figure said a mine earned $672k a month when it earned $276k.
-     *
-     * WHAT IT WOULD ACTUALLY GET, since 2026-09-11: the city's own take of
-     * the good, over what the sector already makes, at the local price -
-     * and the rest of the nameplate abroad, at the export price, if the
-     * world buys it. The first draft priced the whole nameplate at the
-     * local price, and a materials plant in a city drawing sixty units a
-     * month was forecast to sell a hundred and sixty of them at home; it
-     * sold sixty, exported the rest at a floor under its payroll, and was
-     * written down twenty-three times in one run. A mine is unchanged by
-     * this: it sells every tonne abroad and the local price of ore with no
-     * mills to buy it IS the export price.
-     */
-    public double estimatedMakerProfit(Sector sector, BuildingsTemplate t) {
-        return estimatedMakerProfit(sector, newUnit(t));
+
+
+
+
+    /** The resolved unit's traded output less traded inputs at full planned production. */
+    double makerMarginAtMost(Sector sector, NewUnit t) {
+        return marginAtMost(sector, t, makerMargin(sector, t, t.goodsMade(), 1, null));
     }
 
-    /** ...for one new building already resolved (QN1): what it makes, uses and costs to run. */
-    public double estimatedMakerProfit(Sector sector, NewUnit t) {
-        return estimatedMakerProfit(sector, t, t.goodsMade());
+    /** A fixed recipe's full-output margin per building at this opening count. */
+    double makerMarginPerBuilding(Sector sector, NewUnit unit, long count) {
+        return makerMargin(sector, unit, unit.goodsMade(), count, null) / count;
     }
 
-    /**
-     * ...with what the building makes given apart from its template (0.7.76):
-     * a crude unit's slate (sectors.Refining.madeBy()), whose template says
-     * only the crude it takes. The same arithmetic, good by good in the map's
-     * order - for every other building the template's own map, to the bit.
-     */
-    public double estimatedMakerProfit(Sector sector, BuildingsTemplate t, java.util.Map<Good, Double> made) {
-        return estimatedMakerProfit(sector, newUnit(t), made);
-    }
-
-    /** ...for one new building already resolved (QN1). */
-    public double estimatedMakerProfit(Sector sector, NewUnit t, java.util.Map<Good, Double> made) {
+    private double makerMargin(Sector sector, NewUnit t, Map<Good, Double> made, long count, OpeningOrder order) {
         Markets markets = economyManager.getMarkets();
         double gross = 0;
-        for (java.util.Map.Entry<Good, Double> e : made.entrySet()) {
-            Good g = e.getKey();
+        Map<Good, Double> outputs = made == null ? t.goodsMade() : made;
+        boolean marketable = order != null && made == null;
+        // A farm can release captive crops even when the new template grows none.
+        boolean farm = marketable && Sectors.AGRICULTURE.equals(sector.key());
+        Iterable<Good> goods = farm ? sector.goodsMade() : outputs.keySet();
+        FleetEconomics farmChange = farm && order.unit().quote() != null ? order.unit().quote().economics() : null;
+        for (Good g : goods) {
             if (!g.traded()) continue;
             GoodsMarket m = markets.get(g);
-            double units = e.getValue();
-            double room = Math.max(0, forecast(sector, m) - sector.getCapacity(g) - sector.getPipeline(g));
+            double units = marketable ? order.marketable(g) : outputs.get(g) * count;
+            if (units == 0) continue;
+            double room = makerRoom(sector, g);
+            if (order != null && g == order.promisedGood) room = Math.max(0, room - order.promisedOutput);
             double atHome = Math.min(units, room);
+            if (g == Good.CROPS && farmChange != null) {
+                double demand = Math.max(0, forecast(sector, m));
+                double committed = farmChange.marketableCropsBefore();
+                if (g == order.promisedGood) committed += order.promisedOutput;
+                // Compare the same home demand before and after the sector's captive feed changes.
+                atHome = Math.min(demand, committed + units) - Math.min(demand, committed);
+            }
             double abroad = g.exportable() ? units - atHome : 0;
             gross += atHome * m.getLocalPrice();
             /*
@@ -1400,16 +1453,25 @@ public class BusinessInvestment {
              * NaN > bestScore is false, so it read as "never worth building"
              * rather than as the arithmetic mistake it was.
              */
-            if (abroad > 0) gross += abroad * Math.max(0, m.netExportPrice());
+            if (abroad != 0) gross += abroad * Math.max(0, m.netExportPrice());
         }
         double inputs = 0;
         for (java.util.Map.Entry<Good, Double> e : t.goodsUsed().entrySet()) {
             Good g = e.getKey();
             if (!g.traded()) continue;
-            inputs += e.getValue() * markets.get(g).getLocalPrice();
+            inputs += count * e.getValue() * markets.get(g).getLocalPrice();
         }
-        return (gross - inputs) * sector.plannedRate(t)
-                - runningCostOf(t) - standingCostOf(sector, t.template());
+        return gross - inputs;
+    }
+
+    double makerRoom(Sector sector, Good good) {
+        return Math.max(0, forecast(sector, economyManager.getMarkets().get(good))
+                - sector.getCapacity(good) - sector.getPipeline(good));
+    }
+
+    /** The operating rate lies in [0,1] for the first unit and is fixed for a sector already running. */
+    public double marginAtMost(Sector sector, NewUnit unit, double fullMargin) {
+        return sector.runsNothing() ? Math.max(0, fullMargin) : fullMargin * sector.plannedRate(unit);
     }
 
     /**
@@ -1489,7 +1551,7 @@ public class BusinessInvestment {
 
         // ...and one the city could staff (0.7.18's test, asked of the branch
         // since 0.7.19; see Sector.staffing()).
-        Sector.Staffing staffing = economyManager.getSectors().retail().staffing(branch);
+        Sector.Staffing staffing = economyManager.getSectors().retail().staffing(branch, 1);
         if (!staffing.passes()) return Decision.unstaffed(sector, staffing, staffing.why(branch.getName()));
 
         // With no bank the city's credit is lent from outside it, priced as the
@@ -1603,11 +1665,10 @@ public class BusinessInvestment {
        THE WAIT IS THE ORDER'S WHOLE WAIT, leadTime(): the months until its
        LAST building opens (BuildingManager.waitFor()), not the mean of its
        buildings' openings. That is conservative for an order of many, which
-       open one by one, and DECIDED so: it rises with the order (THE WAIT
-       GROWS WITH THE ORDER), which keeps the largest order that carries its
-       interest a run from one, so Game.consider() and Mortgage.decide() may
-       still search it by halving. The landlord's order is then asked the
-       lender's test on its shortfall grown by the same carry (Mortgage.decide()).
+       open one by one, and DECIDED so (THE WAIT GROWS WITH THE ORDER).
+       Game.consider() also reads the payroll at each quantity. The landlord's
+       order is asked the lender's test on its shortfall grown by the same
+       carry (Mortgage.decide()).
        ===================================================================== */
 
     /** The site output an order's wait is read at (Game.orderWaitOutput()); null in a bare fixture, where no wait is known and every carry is 1. */
@@ -1670,8 +1731,8 @@ public class BusinessInvestment {
        consider()'s slices, the spread planners' money gate, Oil's, the build
        card's and the landlords' lender. At or under the knee a point carries
        no premium, the multiple is exactly 1 and nothing changes; the young
-       city's orders are FC1's. It rises with the order, as the carry does, so
-       the searches by halving still hold.
+       city's orders are FC1's. The order's own multiple is read for each
+       quantity in Game.consider().
 
        Measured on AUTO2's 16 seeds: the queue's p90 went from 58 to 44
        months, busts from 25 in 13 seeds to 14 in 11, and people at m240,
@@ -1688,7 +1749,7 @@ public class BusinessInvestment {
     public double dearOf(BuildingsTemplate t, long n) {
         if (t == null || n < 1) return 1;
         // ...its buildings' points as their equipment takes them (R1e), as getCostOf() prices them.
-        return buildingManager.orderPriceMultiplier(0, fitoutOf(t).points(), n, t);
+        return buildingManager.orderPriceMultiplier(0, fitoutOf(t, n).points(), n, t);
     }
 
     /** The household mix, so a residential building can be priced on who would actually live in it. */
@@ -1701,7 +1762,7 @@ public class BusinessInvestment {
     public void setBank(Bank bank) {
         this.bank = bank;
         // ...and the bank's opening gate prices a new branch's own crew (QN1): C_new - C, nothing in a city founded the default way.
-        if (bank != null) bank.setNewBranchExtra(() -> newBranchExtra(newUnit(buildingManager.getTemplateByName("Commercial Bank"))));
+        if (bank != null) bank.setNewBranchExtra(() -> newBranchExtra(newUnit(buildingManager.getTemplateByName("Commercial Bank"), 1)));
     }
 
     /*
@@ -1709,63 +1770,577 @@ public class BusinessInvestment {
      * template as a NewUnit - the recipe, posts, draw, output and input the building would open with - resolved by Game
      * (NewUnit.of()); a bare planner reads the template as it stands. The template itself is what is ordered and kept.
      */
-    private java.util.function.Function<BuildingsTemplate, NewUnit> newUnits = NewUnit::standing;
+    private Game newUnitGame;
 
-    /** Game hands in how one new building of a template is resolved (NewUnit.of()); null puts back the template as it stands. */
-    public void setNewUnits(java.util.function.Function<BuildingsTemplate, NewUnit> resolve) {
-        newUnits = resolve == null ? NewUnit::standing : resolve;
+    /** The city whose fittings and committed stacks the planner reads. */
+    void setNewUnitGame(Game game) {
+        newUnitGame = game;
     }
 
-    /** One new building of `t` as it would open now (NewUnit.of()); null for none. */
-    public NewUnit newUnit(BuildingsTemplate t) { return t == null ? null : newUnits.apply(t); }
+    /** A read of one exact order, with the equipment selected for that count. */
+    public OpeningOrder order(Sector owner, BuildingsTemplate template, long count) {
+        return order(owner, newUnit(template, count), count);
+    }
+
+    public OpeningOrder order(String payer, BuildingsTemplate template, long count) {
+        return order(economyManager.getSectors().byKey(payer), template, count);
+    }
+
+    public OpeningOrder order(BuildingsTemplate template, long count) {
+        return order(template.getSector(), template, count);
+    }
+
+    public OpeningOrder order(NewUnit unit, long count) {
+        return order(economyManager.getSectors().byKey(unit.template().getSector()), unit, count);
+    }
+
+    /** Read an exact order whose physical alternative has already been supplied. */
+    public OpeningOrder order(Sector owner, NewUnit unit, long count) {
+        return new OpeningOrder(owner, unit, count, null);
+    }
+
+    OpeningOrder orderAfter(Sector owner, BuildingsTemplate template, long count, Good promisedGood, double promisedOutput) {
+        return new OpeningOrder(owner, newUnit(template, count), count, null, promisedGood, promisedOutput);
+    }
+
+    final OpeningOrder order(Sector owner, long count, Fitout fit) {
+        return new OpeningOrder(owner, NewUnit.withFit(newUnitGame, fit), count, fit);
+    }
+
+    public OpeningOrder order(Sector owner, Game.BuildQuote invoice) {
+        FleetPlan plan = invoice.plan();
+        return new OpeningOrder(owner, NewUnit.withFit(newUnitGame, plan.fit()), plan.count(), plan.fit(), null, 0, invoice);
+    }
+
+    /**
+     * Short-lived opening appraisal. Physical, cash and operating reads are lazy and share one
+     * fixed fit. Keep it within the planner, display reading or financing attempt that asked for it.
+     */
+    public final class OpeningOrder {
+        private final Sector owner;
+        private final NewUnit unit;
+        private final long count;
+        private final Fitout fit;
+        private final FleetPlan physicalPlan;
+        private final Good promisedGood;
+        private final double promisedOutput;
+        private Game.BuildQuote paidInvoice;
+        private Double land;
+        private Double earned;
+        private Double running;
+        private Double farmFloorProfit;
+        private Sector.Staffing staffing;
+
+        private OpeningOrder(Sector owner, NewUnit physical, long count, Fitout fit) {
+            this(owner, physical, count, fit, null, 0);
+        }
+
+        private OpeningOrder(Sector owner, NewUnit physical, long count, Fitout fit, Good promisedGood, double promisedOutput) {
+            this(owner, physical, count, fit, promisedGood, promisedOutput, null);
+        }
+
+        private OpeningOrder(Sector owner, NewUnit physical, long count, Fitout fit, Good promisedGood, double promisedOutput,
+                             Game.BuildQuote invoice) {
+            if (physical == null || count <= 0) throw new IllegalArgumentException("an opening needs a unit and a positive count");
+            this.owner = owner;
+            this.count = count;
+            this.promisedGood = promisedGood;
+            this.promisedOutput = promisedOutput;
+            physical = openingUnitAt(newUnitGame, physical, count);
+            this.fit = fit != null ? fit : physical.fitted() == null ? Fitout.whole(physical.template())
+                    : Fitout.fromFitted(physical.template(), physical.fitted());
+            this.paidInvoice = invoice;
+            this.physicalPlan = invoice != null ? invoice.plan() : newUnitGame == null ? null
+                    : newUnitGame.planOpening(this.fit, count, Landmasses.CHOSEN);
+            this.unit = physical.quote() instanceof SiteCrew || newUnitGame == null ? physical
+                    : new NewUnit(physical, new OpeningCrew(newUnitGame, physical, count, physicalPlan, this));
+        }
+
+        public NewUnit unit() { return unit; }
+        public BuildingsTemplate template() { return unit.template(); }
+        public Fitout fit() { return fit; }
+        public long count() { return count; }
+        public FleetPlan plan() { return physicalPlan; }
+        FleetEconomics economics() { return unit.quote() == null ? null : unit.quote().economics(); }
+
+        boolean matchesPayer(Game game, Investor payer) {
+            return newUnitGame == game && owner != null && owner == game.getSectors().byKey(payer.getName());
+        }
+
+        public long[] crew() {
+            return unit.quote() == null ? StackCrew.linear(template(), count) : unit.quote().crew().clone();
+        }
+
+        public Sector.Staffing staffing() {
+            if (staffing == null) staffing = owner == null ? Sector.Staffing.ANY : owner.staffing(this);
+            return staffing;
+        }
+
+        public double payroll() {
+            return count * wageBillFor(unit);
+        }
+
+        public double runningCosts() {
+            if (running == null) running = count * runningCostOf(unit);
+            return running;
+        }
+
+        FleetEconomics.PowerChange power() { return projectedPower(unit); }
+
+        public double goodsUsed(Good good) { return count * unit.uses(good); }
+
+        public double marketable(Good good) {
+            FleetEconomics change = unit.quote() == null ? null : unit.quote().economics();
+            return change == null || owner == null || !Sectors.AGRICULTURE.equals(owner.key())
+                    ? count * unit.makes(good) : change.marketable(good);
+        }
+
+        /** The invoice charged at the build door. Zero plant/ground estimate when no city was wired. */
+        Game.BuildQuote invoice() {
+            if (paidInvoice == null && physicalPlan != null) paidInvoice = newUnitGame.quoteBuildWithPlan(physicalPlan);
+            return paidInvoice;
+        }
+
+        public double landCost() {
+            if (land == null) land = newUnitGame == null ? groundCostOf(template(), count) : plan().landCost();
+            return land;
+        }
+
+        public double cashCost() {
+            return newUnitGame == null ? getCostOf(template(), count) : invoice().total + landCost();
+        }
+
+        double testedCapital(ham.citybuildersim.sectors.SpreadPlanner.MoneyGate gate, double till) {
+            return gate.testedOn(cashCost(), till);
+        }
+
+        public double profit() {
+            if (earned == null) earned = profitAsGiven(this);
+            return earned;
+        }
+
+        /** Traded goods valued once against the maker's common market, then the full operating bill. */
+        public double makerProfit(Map<Good, Double> outputPerBuilding) {
+            double margin = makerMargin(owner, unit, outputPerBuilding, count, this);
+            return margin * owner.plannedRate(unit) - runningCosts() - count * standingCostOf(owner, template());
+        }
+
+        public double makerProfit() { return makerProfit(null); }
+
+        /** Underwrite the whole crop order at the export price it can receive after it fills the local market. */
+        public double monthlyAtFarmFloor() {
+            if (farmFloorProfit != null) return farmFloorProfit;
+            Markets markets = economyManager.getMarkets();
+            double revenue = 0;
+            for (Good good : owner.goodsMade()) {
+                double price = markets.get(good).netExportPrice();
+                if (Double.isFinite(price)) revenue += marketable(good) * Math.max(0, price);
+            }
+            for (Good good : unit.goodsUsed().keySet()) {
+                if (good.traded()) revenue -= goodsUsed(good) * markets.get(good).getLocalPrice();
+            }
+            farmFloorProfit = revenue - runningCosts() - count * standingCostOf(owner, template());
+            return farmFloorProfit;
+        }
+
+        public boolean passesFarmFloor() {
+            double rate = economyManager.getBusinessDebtManager().getRate(owner.key());
+            return servicesItsOwnDebt(monthlyAtFarmFloor(), cashCost(), rate);
+        }
+
+        /** The regulated freight account's marginal variable contribution at current held trucks and demand. */
+        public double haulageContribution() {
+            FleetEconomics change = unit.quote() == null ? null : unit.quote().economics();
+            return change == null ? 0 : change.haulageContribution();
+        }
+    }
+
+
+    public NewUnit newUnit(BuildingsTemplate t, long count) {
+        NewUnit unit = NewUnit.of(newUnitGame, t, count);
+        if (orderWatch != null) orderWatch.proposalRead(unit);
+        return unit;
+    }
 
     /**
      * What a new branch's own crew costs over a later branch's cached cost (QN1; Bank.newBranchCost()): the proposed
-     * branch's wage bill less the bill of the posts the standing branches have, 0 where the proposal is the template as it
-     * stands. Only the branch being opened carries it; the standing branches keep the cost they paid.
+     * branch's added payroll less one share of the standing branches' payroll. Only the branch being opened carries it;
+     * the standing branches keep the cost they paid.
      */
     double newBranchExtra(NewUnit branch) {
         if (branch == null || !branch.proposed()) return 0;
-        return wageBillFor(branch) - wageBillFor(NewUnit.standing(branch.template()));
+        return wageBillFor(quotedOpeningUnit(newUnitGame, branch)) - standingWageBill(branch.template());
     }
 
-    /** What one of these would cost to staff, at what the city pays today. */
-    public double wageBillFor(BuildingsTemplate t) {
-        return wageBillFor(newUnit(t));
+
+    /** The marginal payroll per building of the opening quote, or of one fresh order. */
+    private double wageBillFor(NewUnit t) {
+        if (t.quote() != null) return t.quote().payrollPerUnit();
+        // A recipe or fitting is being appraised as supplied before a physical opening is selected.
+        if (!hasOpeningChange(t) || NewUnit.resolving() || LicenceFees.pricing()) {
+            return standingWageBill(t.template());
+        }
+        return wageBill(StackCrew.opening(newUnitGame, t, 1));
     }
 
-    /** ...for one new building already resolved (QN1). */
-    public double wageBillFor(NewUnit t) {
+    private boolean hasOpeningChange(NewUnit unit) {
+        return unit != null && newUnitGame != null && (unit.proposed() || FleetEconomics.hasSectorForms(unit.template()));
+    }
+
+    /** One share of the payroll of the supplied operating fleet. */
+    double standingWageBill(BuildingsTemplate t) {
         double bill = 0;
         double[] wages = economyManager.getWageRates();
         if (wages == null) return 0;
         for (JobType job : JobType.values()) {
-            if (job.ordinal() < wages.length) bill += wages[job.ordinal()] * t.getJobs(job);
+            if (job.ordinal() < wages.length) bill += wages[job.ordinal()] * t.averageJobs(job);
         }
         return bill;
     }
 
-    /**
-     * Rough monthly profit a finished building would add - the screening
-     * number the interest test is struck on. The bank's branch is priced
-     * here, on the fees its customers would pay against what a branch costs
-     * (0.7.19; the book it would carry net of its staff until then); every
-     * other building is priced by its sector.
-     */
-    public double estimatedMonthlyProfit(String sector, BuildingsTemplate t) {
+    private double wageBill(long[] crew) {
+        return FleetEconomics.payroll(crew, economyManager.getWageRates(), null);
+    }
 
-        if (bank != null && t != null && "Commercial Bank".equals(t.getName())) {
-            // ...at what a branch past the charter carries, its operating cost
-            // with it (revised 0.7.19: the charter is exempt from that).
-            NewUnit branch = newUnit(t);
-            double cost = bank.laterBranchCost();
-            if (cost <= 0) cost = wageBillFor(branch) + t.getUpkeep();
-            else if (branch.proposed()) cost += newBranchExtra(branch);   // ...the new branch's own crew (QN1): C_new, once
-            return bank.feesPerBranchWithAnother(buildingManager.countByName("Commercial Bank")) - cost;
+
+
+
+
+    /** The settlement and crew for the requested count. */
+    NewUnit openedUnit(Game game, NewUnit unit, long count) {
+        if (game == null || unit == null) return unit;
+        if (unit.quote() != null && unit.quote().count() == count) return unit;
+        unit = openingUnitAt(game, unit, count);
+        Fitout fit = unit.fitted() == null ? Fitout.whole(unit.template()) : Fitout.fromFitted(unit.template(), unit.fitted());
+        return new NewUnit(unit, new OpeningCrew(game, unit, count, game.planOpening(fit, count, Landmasses.CHOSEN)));
+    }
+
+    /** A per-building read uses the order's quoted or selected count. */
+    NewUnit quotedOpeningUnit(Game game, NewUnit unit) {
+        return unit == null || unit.quote() != null ? unit : openedUnit(game, unit, unit.openingCount());
+    }
+
+    private static NewUnit openingUnitAt(Game game, NewUnit unit, long count) {
+        if (unit.quote() instanceof SiteCrew site && site.count() != count)
+            return NewUnit.of(game, unit.template(), count);
+        return unit.atOpeningCount(game, count);
+    }
+
+    /** Earnings of each slice, at the resolved unit's operating figures and the crew the slice adds. */
+    OrderEarnings orderEarnings(Game game, Decision decision) {
+        Sector owner = economyManager.getSectors().byKey(decision.sector);
+        return new OrderEarnings(game, owner, newUnit(decision.template, 1));
+    }
+
+    /** A payer owns a points share of the joint site. Equipment belongs to the FIFO lots, which carry no payer. */
+    double siteEarnings(Game game, BuildingsStacks stack, String payer, double shareBuildings) {
+        BuildingsTemplate t = stack.getBuilding();
+        long count = stack.getUnderConstruction();
+        if (count <= 0 || !(shareBuildings > 0)) return 0;
+        double share = shareBuildings / count;
+        if (!FleetEconomics.hasSectorForms(t) && (!game.foundedUnfitted() || !t.hasRecipeChoice()))
+            return siteProfit(order(payer, t, count)) * share;
+
+        Sector owner = economyManager.getSectors().byKey(payer);
+        long loose = stack.getLooseOnSite();
+        Set<String> legacy = StackCrew.looseFit(game, stack);
+        NewUnit looseUnit = loose == 0 ? null : legacy != null ? NewUnit.withFit(game, Fitout.fromFitted(t, legacy)) : newUnit(t, loose);
+        String[] ids = t.hasRunningRecipes() ? t.runningRecipeIds() : RecipeChanges.newChoices(game, t, Recipes.pricesOf(game, t));
+        FleetEconomics economics = StackCrew.siteEconomics(game, stack, looseUnit, ids);
+        long[] posts = economics.crew();
+        SiteCrew crew = new SiteCrew(posts, wageBill(posts) / count, economics, count);
+        Map<Set<String>, Long> quantities = new LinkedHashMap<>();
+        if (loose > 0 && looseUnit != null && looseUnit.fitted() != null)
+            quantities.put(Fitout.fromFitted(t, looseUnit.fitted()).without(), loose);
+        else if (loose > 0) quantities.put(Set.of(), loose);
+        for (BuildingsStacks.Lot lot : stack.getLots())
+            quantities.merge(lot.fitOf(t).without(), lot.buildings, Long::sum);
+        if (quantities.size() == 1) {
+            NewUnit unit = RecipeChanges.siteUnit(game, t, quantities.keySet().iterator().next(), ids);
+            return siteProfit(order(owner, new NewUnit(unit, crew), count)) * share;
         }
 
-        Sector s = economyManager.getSectors().byKey(sector);
-        return s == null || t == null ? 0 : s.estimatedMonthlyProfit(newUnit(t), this);
+        Map<String, Long> missing = new LinkedHashMap<>();
+        double royalties = 0;
+        for (Map.Entry<Set<String>, Long> kind : quantities.entrySet()) {
+            for (String piece : kind.getKey()) missing.merge(piece, kind.getValue(), Long::sum);
+            NewUnit unit = new NewUnit(RecipeChanges.siteUnit(game, t, kind.getKey(), ids), crew);
+            double fee = nativeLicence ? LicenceFees.forNew(game, unit) : licenceCost == null ? 0 : licenceCost.applyAsDouble(unit);
+            royalties += kind.getValue() * fee;
+        }
+        NewUnit unit = new NewUnit(RecipeChanges.siteUnit(game, t, missing, count, ids), crew);
+        OpeningOrder order = order(owner, unit, count);
+        order.running = count * runningCostOf(unit, royalties / count);
+        return siteProfit(order) * share;
+    }
+
+    private double siteProfit(OpeningOrder order) {
+        if (order.owner instanceof ham.citybuildersim.sectors.Retail retail
+                && ham.citybuildersim.sectors.Retail.isStation(order.template())) {
+            return retail.stationEarns(order.template(), this, order.count(), order.fit(), order.count()) - order.payroll();
+        }
+        return order.profit();
+    }
+
+    private record SiteCrew(long[] crew, double payrollPerUnit, FleetEconomics economics, long count) implements NewUnit.OpeningQuote {}
+
+    private double profitAsGiven(OpeningOrder order) {
+        Sector owner = order.owner;
+        NewUnit unit = order.unit;
+        BuildingsTemplate t = unit.template();
+        if (bank != null && "Commercial Bank".equals(t.getName())) {
+            // ...at what a branch past the charter carries, its operating cost
+            // with it (revised 0.7.19: the charter is exempt from that).
+            double cost = bank.laterBranchCost();
+            double total = order.count * (cost <= 0 ? t.getUpkeep() : cost);
+            if (cost <= 0) total += order.payroll();
+            else if (unit.proposed()) total += order.payroll() - order.count * standingWageBill(t);
+            long standing = buildingManager.countByName("Commercial Bank");
+            return bank.feesForNewBranches(standing, order.count) - total;
+        }
+        return owner == null ? 0 : owner.openingProfit(unit, this, order);
+    }
+
+    /** The sector's estimate calls for payroll only where its own formula pays it. */
+    final class OrderEarnings {
+        private final Game game;
+        private final Sector owner;
+        private final NewUnit priced;
+        private final OpeningCrew crew;
+        private final boolean quantityFit;
+        private List<OrderEarnings> fitAlternatives;
+        private boolean fixed;
+        private final double profitPerUnit;
+        private boolean readBounds;
+        private boolean payrollOnly;
+        private boolean branch;
+        private double standingBranchPayroll;
+        private double equipmentRoyalty;
+        private double cropFeedValue;
+        private OperatingCeiling ceiling;
+        private double[] wages;
+
+        OrderEarnings(Game game, Sector owner, NewUnit unit) {
+            this(game, owner, unit, unit != null && unit.proposed() && EquipmentFit.choosesForOrder(game, unit.template()));
+        }
+
+        private OrderEarnings(Game game, Sector owner, NewUnit unit, boolean quantityFit) {
+            this.game = game;
+            this.owner = owner;
+            this.quantityFit = quantityFit;
+            crew = unit == null || game == null ? null : new OpeningCrew(game, unit, 1);
+            priced = unit;
+            profitPerUnit = Double.NaN;
+        }
+
+        OrderEarnings(double fixedProfit) {
+            game = null;
+            owner = null;
+            priced = null;
+            crew = null;
+            quantityFit = false;
+            fixed = true;
+            profitPerUnit = fixedProfit;
+        }
+
+        double fixedProfitPerUnit() { return fixed ? profitPerUnit : Double.NaN; }
+
+        boolean hasFixedProfit() { return fixed; }
+
+        private void readBounds() {
+            readBounds = true;
+            if (crew == null) return;
+            if (quantityFit) {
+                fitAlternatives = StackCrew.openingUnits(game, priced).stream()
+                        .map(unit -> new OrderEarnings(game, owner, unit, false)).toList();
+                return;
+            }
+            BuildingsTemplate t = priced.template();
+            if (bank != null && "Commercial Bank".equals(t.getName())) {
+                // The branch's own fee quote is fixed. Its adjustment to the cached cost is signed.
+                double fees = bank.feesPerBranchWithAnother(buildingManager.countByName("Commercial Bank"));
+                double cost = bank.laterBranchCost();
+                double base = cost <= 0 ? t.getUpkeep() : cost;
+                standingBranchPayroll = cost <= 0 ? 0 : standingWageBill(t);
+                ceiling = new OperatingCeiling(fees, base, 0, 0);
+                branch = true;
+                payrollOnly = true;
+            } else if (owner instanceof ham.citybuildersim.sectors.Retail retail) {
+                double margin = ham.citybuildersim.sectors.Retail.isStation(t) ? retail.stationMarginAtCapacity(t)
+                        : retail.grossMargin(t, BusinessInvestment.this);
+                ceiling = new OperatingCeiling(margin, 0, 0, 0);
+                payrollOnly = true;
+            } else if (owner != null) {
+                ceiling = owner.openingEarningsCeiling(priced, BusinessInvestment.this);
+                if (ceiling != null && ceiling.payrollShare == null && licenceCost != null) ceiling = null;
+                if (ceiling != null && Sectors.AGRICULTURE.equals(owner.key())) {
+                    FleetEconomics prior = crew.projection().economics(0);
+                    if (prior != null) {
+                        GoodsMarket crops = economyManager.getMarkets().get(Good.CROPS);
+                        double value = Math.max(crops.getLocalPrice(), Math.max(0, crops.netExportPrice()));
+                        double rate = owner.runsNothing() ? 1 : owner.plannedRate(priced);
+                        cropFeedValue = prior.horseFeedBefore() * value * rate;
+                    }
+                }
+                if (ceiling != null && ceiling.payrollShare == null && nativeLicence && t.isOwnedBySector()) {
+                    Sector royaltyOwner = economyManager.getSectors().byKey(t.getSector());
+                    if (royaltyOwner != null) equipmentRoyalty =
+                            crew.projection().equipmentRoyaltyBefore(royaltyOwner.getOperatingRate());
+                }
+            }
+            if (ceiling != null) wages = economyManager.getWageRates();
+        }
+
+        boolean hasRange() {
+            if (!readBounds) readBounds();
+            return quantityFit ? fitAlternatives.stream().allMatch(OrderEarnings::hasRange) : ceiling != null;
+        }
+
+        double upperPerUnit(long lo, long hi) {
+            if (fixed) return profitPerUnit;
+            if (!hasRange()) return Double.NaN;
+            if (quantityFit) {
+                // An exact count uses one of these fittings. Each margin bounds its own recipe, signed jobs and royalties.
+                double highest = Double.NEGATIVE_INFINITY;
+                for (OrderEarnings alternative : fitAlternatives)
+                    highest = Math.max(highest, alternative.upperPerUnit(lo, hi));
+                return highest;
+            }
+            if (hi > crew.projection().room()) return Double.NaN;
+            RecipeChanges.CrewRange quantity = new RecipeChanges.CrewRange(lo, hi);
+            RecipeChanges.CrewRange payroll = RecipeChanges.CrewRange.point(0);
+            if (wages != null) {
+                RecipeChanges.CrewRange[] posts = crew.projection().range(lo, hi);
+                // Released posts reduce the payroll of the whole fleet, just as at an exact count.
+                for (int j = 0; j < Math.min(posts.length, wages.length); j++)
+                    payroll = payroll.plus(posts[j].times(wages[j]));
+                payroll = payroll.over(quantity);
+            }
+            if (payrollOnly) {
+                if (branch) {
+                    // The cached branch cost adds (its new payroll less its share of the standing payroll).
+                    return RecipeChanges.CrewRange.point(ceiling.revenue).minus(
+                            RecipeChanges.CrewRange.point(ceiling.standing).plus(
+                                    payroll.minus(RecipeChanges.CrewRange.point(standingBranchPayroll)))).high();
+                }
+                return RecipeChanges.CrewRange.point(ceiling.revenue).minus(payroll).high();
+            }
+            if (ceiling.payrollShare != null) return ceiling.lessRunningCosts(payroll.times(ceiling.payrollShare));
+            // An added farm can free at most all the crop feed the pre-opening fleet consumes.
+            // Credit it in the most favorable per-unit bound at the smallest count in this range.
+            RecipeChanges.CrewRange feedCredit = RecipeChanges.CrewRange.point(cropFeedValue).over(quantity);
+            // Every other royalty is nonnegative. The equipment bill can fall, by no more than its old bill.
+            RecipeChanges.CrewRange running = payroll
+                    .minus(RecipeChanges.CrewRange.point(equipmentRoyalty).over(quantity))
+                    .plus(RecipeChanges.CrewRange.point(priced.getElectricityConsumption()
+                            * economyManager.getPowerPriceFor(priced.template())))
+                    .plus(RecipeChanges.CrewRange.point(priced.getWaterConsumption()
+                            * economyManager.getPricePerWaterUnit()));
+            OperatingCeiling relevant = owner.refineOpeningEarningsCeiling(priced, BusinessInvestment.this,
+                    lo, hi, ceiling);
+            return relevant.lessRunningCosts(running.minus(feedCredit));
+        }
+
+        double profitAt(long n) {
+            return profitAt(n, null);
+        }
+
+        double profitAt(long n, Fitout fit) {
+            if (n <= 0) return 0;
+            return fixed ? profitPerUnit * n : candidate(n, fit).profit();
+        }
+
+        /** The chosen operating recipe, with the crew and fleet change of the entire candidate. */
+        NewUnit candidateAt(long quantity) {
+            return candidate(quantity, null).unit();
+        }
+
+        OpeningOrder candidate(long quantity, Fitout fit) {
+            if (fit != null) return order(owner, quantity, fit);
+            NewUnit unit = quantityFit ? NewUnit.of(game, priced.template(), quantity) : priced;
+            return order(owner, unit, quantity);
+        }
+    }
+
+    /** An upper operating margin followed by lower costs, subtracted in the same order as the estimate. */
+    public record OperatingCeiling(double revenue, double standing, double otherCost, double freight,
+                                  Double payrollShare) {
+        public OperatingCeiling(double revenue, double standing, double otherCost, double freight) {
+            this(revenue, standing, otherCost, freight, null);
+        }
+
+        /** Use the payroll share directly where every other running cost can only decrease earnings. */
+        public static OperatingCeiling payrollOnly(double revenue, double standing, double payrollShare) {
+            return new OperatingCeiling(revenue, standing, 0, 0, payrollShare);
+        }
+
+        private double lessRunningCosts(RecipeChanges.CrewRange running) {
+            return RecipeChanges.CrewRange.point(revenue).minus(running)
+                    .minus(RecipeChanges.CrewRange.point(standing))
+                    .minus(RecipeChanges.CrewRange.point(otherCost))
+                    .minus(RecipeChanges.CrewRange.point(freight)).high();
+        }
+    }
+
+    private final class OpeningCrew implements NewUnit.OpeningQuote {
+        private final Game game;
+        private final NewUnit unit;
+        private final long count;
+        private long[] posts;
+        private double perUnit;
+        private StackCrew.Opening projection;
+        private FleetEconomics economics;
+        private final FleetPlan plan;
+        private final OpeningOrder order;
+
+        OpeningCrew(Game game, NewUnit unit, long count) {
+            this(game, unit, count, null);
+        }
+
+        OpeningCrew(Game game, NewUnit unit, long count, FleetPlan plan) {
+            this(game, unit, count, plan, null);
+        }
+
+        OpeningCrew(Game game, NewUnit unit, long count, FleetPlan plan, OpeningOrder order) {
+            this.game = game;
+            this.unit = unit;
+            this.count = count;
+            this.plan = plan;
+            this.order = order;
+        }
+
+        double capitalPerUnit() {
+            double capital = order == null ? game.quoteBuildWithPlan(plan).total + plan.landCost() : order.cashCost();
+            return capital / count;
+        }
+
+        @Override public long[] crew() {
+            if (posts == null) {
+                FleetEconomics change = economics();
+                posts = change == null ? projection().at(count) : change.crew();
+                perUnit = wageBill(posts) / count;
+            }
+            return posts;
+        }
+
+        private StackCrew.Opening projection() {
+            if (projection == null) projection = plan == null ? new StackCrew.Opening(game, unit) : plan.opening(unit);
+            return projection;
+        }
+
+        @Override public double payrollPerUnit() {
+            crew();
+            return perUnit;
+        }
+
+        @Override public FleetEconomics economics() {
+            if (economics == null) economics = plan == null ? projection().economics(count) : plan.economics(unit);
+            return economics;
+        }
+
+        @Override public long count() {
+            return count;
+        }
     }
 
     /**
@@ -1777,12 +2352,20 @@ public class BusinessInvestment {
         return (Double.isFinite(rate) && rate > 0) ? Math.min(1, rate) : 1;
     }
 
-    private java.util.function.ToDoubleFunction<NewUnit> licenceCost = u -> 0;
+    private java.util.function.ToDoubleFunction<NewUnit> licenceCost;
     private java.util.function.ToDoubleFunction<BuildingsTemplate> standingLicenceCost = t -> 0;
+    private boolean nativeLicence;
 
-    /** Game supplies patent rent; a bare planner reads zero. */
+    /** The city's typed opening royalty. */
+    void useLicenceCosts() {
+        nativeLicence = true;
+        licenceCost = null;
+    }
+
+    /** A harness can supply its own rent, with no bound inferred from the native royalty. */
     public void setLicenceCost(java.util.function.ToDoubleFunction<NewUnit> cost) {
-        licenceCost = cost == null ? u -> 0 : cost;
+        nativeLicence = false;
+        licenceCost = cost;
     }
 
     /** The corresponding royalty for an installed building's standing valuation. */
@@ -1790,36 +2373,60 @@ public class BusinessInvestment {
         standingLicenceCost = cost == null ? t -> 0 : cost;
     }
 
-    /**
-     * Wages, power, water and patent rent for a building that does not exist yet, read
-     * off the template and the current schedule rather than off a sector's
-     * income statement, because the first mine in a city has no sector to read.
-     */
-    public double runningCostOf(BuildingsTemplate t) {
-        return runningCostOf(newUnit(t));
-    }
 
     /** ...for one new building already resolved (QN1): its own posts, draw and water, and the rent LicenceFees.forNew() strikes on it. */
-    public double runningCostOf(NewUnit t) {
-        return runningCostOf(t, licenceCost.applyAsDouble(t));
+    private double runningCostOf(NewUnit t) {
+        double fee = nativeLicence ? LicenceFees.forNew(newUnitGame, t)
+                : licenceCost == null ? 0 : licenceCost.applyAsDouble(t);
+        return runningCostOf(t, fee);
     }
+
+    /** A sector's per-building operating bill at the selected count. */
+    public double openingRunningCostPerUnit(NewUnit unit) {
+        return runningCostOf(quotedOpeningUnit(newUnitGame, unit));
+    }
+
+    /** One building's share of capital at the selected count. */
+    public double openingCapitalPerUnit(NewUnit unit) {
+        if (unit.quote() instanceof OpeningCrew opening && opening.plan != null) return opening.capitalPerUnit();
+        long count = unit.openingCount();
+        return order(unit, count).cashCost() / count;
+    }
+
 
     /** The same operating costs with the installed entry's standing royalty (R2c). */
     public double standingRunningCostOf(BuildingsTemplate t) {
-        return runningCostOf(NewUnit.standing(t), standingLicenceCost.applyAsDouble(t));
+        return runningCostOf(NewUnit.standing(t), standingWageBill(t), standingLicenceCost.applyAsDouble(t));
     }
 
     private double runningCostOf(NewUnit t, double fee) {
-        double[] rates = economyManager.getWageRates();
-        double payroll = 0;
-        for (JobType type : JobType.values()) {
-            int slot = type.ordinal();
-            if (slot < rates.length) payroll += t.getJobs(type) * rates[slot];
-        }
+        return runningCostOf(t, wageBillFor(t), fee);
+    }
+
+    private double runningCostOf(NewUnit t, double payroll, double fee) {
         if (fee != 0) payroll += fee;
-        return payroll
-                + t.getElectricityConsumption() * economyManager.getPowerPriceFor(t.template())
-                + t.getWaterConsumption() * economyManager.getPricePerWaterUnit();
+        double power = t.getElectricityConsumption() * economyManager.getPowerPriceFor(t.template());
+        FleetEconomics.PowerChange change = projectedPower(t);
+        if (change != null) {
+            power = change.cost(coalPrice()) / t.openingCount();
+        } else if (!t.proposed() && t.quote() == null && newUnitGame != null) {
+            Sector owner = economyManager.getSectors().ownerOf(t.template());
+            if (owner != null && owner.getSteamShare() > 0) {
+                double raw = t.powerBought(), steam = owner.getSteamShare();
+                power = EquipmentForms.gridDraw(raw, steam) * economyManager.getPowerPriceFor(t.template())
+                        + EquipmentForms.steamCoal(raw, steam) * coalPrice();
+            }
+        }
+        return payroll + power + t.getWaterConsumption() * economyManager.getPricePerWaterUnit();
+    }
+
+    private double coalPrice() { return Recipes.pricesOf(newUnitGame).good().applyAsDouble(Good.THERMAL_COAL); }
+
+    private static FleetEconomics.PowerChange projectedPower(NewUnit unit) {
+        if (unit.quote() instanceof OpeningCrew opening && opening.plan != null) return opening.plan.power(unit);
+        if (unit.quote() instanceof SiteCrew site && site.economics() != null)
+            return site.economics().openingPower(FleetPlan.ProjectedCity.EMPTY);
+        return null;
     }
 
     /**
@@ -1836,38 +2443,101 @@ public class BusinessInvestment {
      * ones before it leave (BA1); the material and the ground do not.
      */
     private double totalCostOf(BuildingsTemplate t, long quantity, double deepFactor) {
-        double stock = buildingManager.getConstructionMaterials();
-        double required = t.getConstructionMaterials() * (double) quantity;
-        double shortfall = Math.max(required - stock, 0);
-        double works = Game.isRun(t) ? runWorksCost.applyAsDouble(t, quantity) : 0;
-        if (deepFactor > 1) works += deepWaterPrice.moneyBeforeTax(t, quantity, deepFactor);
         // The work's price carries the builders' scarcity multiple (FC1; BuildersShort), as the quote does, so a planner
         // sees what it will pay and backs off while the builders are short; the material and the ground do not. Each building
         // of the order is priced on the queue the ones before it leave (BA1; BuildersShort.meanPremium()), as the quote prices them.
         // ...on the equipment the order's buildings would come with (R1e; Game hands in Fitout.of()), as the quote prices it:
         // the template's own cash and points for the whole template, to the bit.
-        Fitout fit = fitoutOf(t);
+        Fitout fit = fitoutOf(t, quantity);
         // ...its work past the threshold at the share the order itself makes the foreign crews ask (REV-FC2), as the quote has it.
         double scarcity = buildingManager.orderPriceMultiplier(0, fit.points(), quantity, t);
+        return totalCostOf(fit, quantity, deepFactor, scarcity);
+    }
+
+    private double totalCostOf(Fitout fit, long quantity, double deepFactor, double scarcity) {
+        BuildingsTemplate t = fit.template();
+        double cashEach = buildingManager.nonMaterialCost(fit);
+        // A chosen carry-in is paid at the order, at its own delivered price and tax.
+        double delivery = newUnitGame == null ? 0 : FleetPlan.openingDelivery(newUnitGame, fit, quantity, FleetPlan.ProjectedCity.EMPTY).total();
+        double stock = buildingManager.getConstructionMaterials();
+        double required = t.getConstructionMaterials() * (double) quantity;
+        double shortfall = Math.max(required - stock, 0);
+        double works = Game.isRun(t) ? runWorksCost.applyAsDouble(t, quantity) : 0;
+        if (deepFactor > 1) works += deepWaterPrice.moneyBeforeTax(t, quantity, deepFactor);
         // (Summed in the order it always was, so a multiple of one is the old price to the last bit.)
-        return economyManager.withBuildersTax(buildingManager.nonMaterialCost(fit) * quantity * scarcity
+        return economyManager.withBuildersTax(cashEach * quantity * scarcity
                         + shortfall * buildingManager.getConstructionMaterialPrice() + works * scarcity)
-                + groundCostOf(t, quantity);
+                + groundCostOf(t, quantity) + delivery;
+    }
+
+    record OrderTerms(double scarcity, Fitout fit) { }
+
+    /** One quantity search observes the same builders and works until it returns. */
+    final class OrderCosts {
+        private final BuildingsTemplate template;
+        private final double minimumPoints;
+        private final BuildingManager.ForeignTerms foreign;
+        private final double deepFactor;
+        private final double output;
+        private final boolean canWorkOvertime;
+
+        OrderCosts(BuildingsTemplate template) {
+            this.template = template;
+            minimumPoints = EquipmentFit.choosesForOrder(newUnitGame, template)
+                    ? Fitout.fromFitted(template, Set.of()).points() : fitoutOf(template, 1).points();
+            foreign = buildingManager.foreignTerms();
+            deepFactor = deepWaterFactorOf(template);
+            output = orderWaitOutput == null ? 0 : orderWaitOutput.getAsDouble();
+            BuildingsStacks site = buildingManager.getStack(template);
+            canWorkOvertime = site != null && site.isCitysOwn()
+                    && buildingManager.getControl().isRushed(ConstructionControl.keyOf(template));
+        }
+
+        double estimatedCost(long quantity) { return estimatedCost(quantity, terms(quantity)); }
+
+        double estimatedCost(long quantity, OrderTerms terms) {
+            return totalCostOf(terms.fit(), quantity, deepFactor, terms.scarcity());
+        }
+
+        OrderTerms terms(long quantity) {
+            Fitout fit = fitoutOf(template, quantity);
+            BuildingManager.OrderAbroad abroad = buildingManager.abroadOfOrder(foreign, fit.points(), quantity, template);
+            double scarcity = buildingManager.orderPriceMultiplier(abroad, quantity);
+            return new OrderTerms(scarcity, fit);
+        }
+
+        java.util.function.DoubleUnaryOperator carryByRate(long quantity, OrderTerms quote) {
+            if (orderWaitOutput == null) return rate -> 1;
+            double months = output <= 0 ? Double.MAX_VALUE : leadTime(template, quantity, output, quote.fit());
+            return rate -> waitCarry(rate, months) * quote.scarcity();
+        }
+
+        /** Every ordinary crew together gives a minimum wait, unless a joined city site can run on overtime. */
+        double waitCarryFloor(long quantity, long hi, double annualRate, boolean sharedSite) {
+            if (orderWaitOutput == null) return 1;
+            // The exact quote reads an endless wait when repairs leave no site output, even at a rush site.
+            if (output <= 0) return waitCarry(annualRate, Double.MAX_VALUE);
+            if (canWorkOvertime || !(minimumPoints > 0)) return 1;
+            double wait = quantity * minimumPoints / output * (1 - 1e-12);
+            if (sharedSite && !EquipmentFit.choosesForOrder(newUnitGame, template))
+                wait = Math.max(wait, buildingManager.orderWaitFloor(template, quantity, hi, minimumPoints, output));
+            return waitCarry(annualRate, wait);
+        }
     }
 
     /**
      * The equipment a new building of a template would come with if ordered now (R1e; Fitout.of(), wired by Game): what the
      * quote prices and the site keeps, so what a business reckons is what it is charged. The whole template until handed in.
      */
-    private java.util.function.Function<BuildingsTemplate, Fitout> fitout = Fitout::whole;
+    private java.util.function.BiFunction<BuildingsTemplate, Long, Fitout> fitout = (t, quantity) -> Fitout.whole(t);
 
     /** Hands in the fitout of a new building (Game: Fitout.of()); null clears it. */
-    public void setFitout(java.util.function.Function<BuildingsTemplate, Fitout> fit) {
-        this.fitout = fit == null ? Fitout::whole : fit;
+    public void setFitout(java.util.function.BiFunction<BuildingsTemplate, Long, Fitout> fit) {
+        this.fitout = fit == null ? (t, quantity) -> Fitout.whole(t) : fit;
     }
 
-    private Fitout fitoutOf(BuildingsTemplate t) {
-        Fitout fit = fitout.apply(t);
+    private Fitout fitoutOf(BuildingsTemplate t, long quantity) {
+        Fitout fit = fitout.apply(t, Math.max(1, quantity));
         return fit == null || fit.template() != t ? Fitout.whole(t) : fit;
     }
 
@@ -1899,6 +2569,31 @@ public class BusinessInvestment {
 
     public double getCostOf(BuildingsTemplate t, long quantity) {
         return totalCostOf(t, quantity, deepWaterFactorOf(t));
+    }
+
+    /** With plain ground and no special works or variable builder premium, all three cost terms only grow. */
+    boolean hasMonotoneOrderCost(BuildingsTemplate t) {
+        return !EquipmentFit.choosesForOrder(newUnitGame, t) && !Game.isRun(t) && !t.isPlatform() && !t.isPlatformWell() && !buildingManager.foreignTradeOn()
+                && !zoneLand.containsKey(t.getSector()) && t.getLandSqFt() >= 0 && landPricePerSqFt >= 0
+                && buildingManager.nonMaterialCost(fitoutOf(t, 1)) >= 0 && economyManager.withBuildersTax(1) >= 0
+                && t.getConstructionMaterials() >= 0 && buildingManager.getConstructionMaterialPrice() >= 0;
+    }
+
+    /** A lower bound on the cost per unit at this or any larger plain order. */
+    double orderCostPerUnitFloor(BuildingsTemplate t, long n) {
+        if (Game.isRun(t) || t.isPlatform() || t.isPlatformWell()) return Double.NaN;
+        double work = EquipmentFit.choosesForOrder(newUnitGame, t)
+                ? buildingManager.nonMaterialFloor(Fitout.fromFitted(t, Set.of())) : buildingManager.nonMaterialCost(fitoutOf(t, 1));
+        double materialPrice = buildingManager.getConstructionMaterialPrice();
+        double stock = buildingManager.getConstructionMaterials();
+        double[] zone = zoneLand.get(t.getSector());
+        double land = t.getLandSqFt() * landPricePerSqFt;
+        if (zone != null) land *= Math.min(1, zone[1]);
+        if (!(work >= 0 && materialPrice >= 0 && stock >= 0 && land >= 0 && economyManager.withBuildersTax(1) >= 0))
+            return Double.NaN;
+        // Builder scarcity only adds to the work. Yard stock is spread over at least n units.
+        double material = Math.max(0, t.getConstructionMaterials() - stock / n) * materialPrice;
+        return economyManager.withBuildersTax(work + material) + land;
     }
 
     /**

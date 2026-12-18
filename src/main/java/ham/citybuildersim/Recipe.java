@@ -43,6 +43,11 @@ public final class Recipe {
     private final Map<Good, Double> makes;
     private final Map<Good, Double> uses;
     private final int[] jobs;
+    private final int diplomaTransfer;
+    private final long[] fleetJobs;
+    private final long fleetSize;
+    /** A homogeneous opening crew retains its diploma requirement before whole-post rounding. */
+    private final double diplomaPosts;
     private final int electricity;
     private final double gen;
     private final double water;
@@ -65,10 +70,33 @@ public final class Recipe {
      */
     public Recipe(String id, String name, String since, String needsEquipment, boolean isDefault, Map<Good, Double> makes, Map<Good, Double> uses,
                   int[] jobs, int electricity, double gen, double water, double consumables) {
+        this(id, name, since, needsEquipment, isDefault, makes, uses, jobs, electricity, gen, water, consumables, 0);
+    }
+
+    Recipe(String id, String name, String since, String needsEquipment, boolean isDefault, Map<Good, Double> makes, Map<Good, Double> uses,
+           int[] jobs, int electricity, double gen, double water, double consumables, int diplomaTransfer) {
+        this(id, name, since, needsEquipment, isDefault, makes, uses, jobs, electricity, gen, water, consumables,
+                diplomaTransfer, null, 0, Double.NaN);
+    }
+
+    Recipe(String id, String name, String since, String needsEquipment, boolean isDefault, Map<Good, Double> makes, Map<Good, Double> uses,
+           int[] jobs, int electricity, double gen, double water, double consumables, long[] fleetJobs, long fleetSize,
+           double diplomaPosts) {
+        this(id, name, since, needsEquipment, isDefault, makes, uses, jobs, electricity, gen, water, consumables,
+                0, fleetJobs, fleetSize, diplomaPosts);
+    }
+
+    private Recipe(String id, String name, String since, String needsEquipment, boolean isDefault, Map<Good, Double> makes, Map<Good, Double> uses,
+                   int[] jobs, int electricity, double gen, double water, double consumables, int diplomaTransfer,
+                   long[] fleetJobs, long fleetSize, double diplomaPosts) {
         if (id == null || id.isBlank()) throw new IllegalArgumentException("a recipe has no id");
         if (since == null || since.isBlank()) throw new IllegalArgumentException("\"" + id + "\" has no since");
         if (jobs == null || jobs.length != JobType.values().length) throw new IllegalArgumentException("\"" + id + "\" has no posts for every job type");
         for (int posts : jobs) if (posts < 0) throw new IllegalArgumentException("\"" + id + "\" has " + posts + " posts");
+        if (diplomaTransfer < 0 || diplomaTransfer > jobs[JobType.DIPLOMA.ordinal()] || isDefault && diplomaTransfer != 0)
+            throw new IllegalArgumentException("\"" + id + "\" has an invalid diploma transfer");
+        if (fleetJobs != null) for (long posts : fleetJobs)
+            if (posts < 0) throw new IllegalArgumentException("\"" + id + "\" has " + posts + " fleet posts");
         if (electricity < 0) throw new IllegalArgumentException("\"" + id + "\" draws " + electricity + " kW");
         if (!Double.isFinite(gen) || gen < 0) throw new IllegalArgumentException("\"" + id + "\" makes " + gen + " kW of its own power");
         if (!Double.isFinite(water) || water < 0) throw new IllegalArgumentException("\"" + id + "\" draws " + water + " water");
@@ -83,6 +111,10 @@ public final class Recipe {
         this.makes = copyOf(id, "makes", makes);
         this.uses = copyOf(id, "uses", uses);
         this.jobs = jobs.clone();
+        this.diplomaTransfer = diplomaTransfer;
+        this.fleetJobs = fleetJobs;
+        this.fleetSize = fleetSize;
+        this.diplomaPosts = diplomaPosts;
         this.electricity = electricity;
         this.gen = gen;
         this.water = water;
@@ -114,20 +146,21 @@ public final class Recipe {
     /** A template's top level as a recipe of this id, name, since and needsEquipment, flagged as the default. */
     public static Recipe topLevelOf(BuildingsTemplate t, String id, String name, String since, String needsEquipment) {
         int[] posts = new int[JobType.values().length];
-        for (JobType type : JobType.values()) posts[type.ordinal()] = t.getJobs(type);
+        for (JobType type : JobType.values()) posts[type.ordinal()] = t.undatedJobs(type);
         return new Recipe(id, name, since, needsEquipment, true, t.goodsMade(), t.goodsUsed(), posts, t.getElectricityConsumption(), t.getGen(),
                 t.getWaterConsumption(), t.getConsumables());
     }
 
     /** The same recipe with its consumables times a factor: BuildingsTemplate.pricedAtFoundingLevel() prices a recipe's as it prices the top level's. */
     Recipe withConsumablesTimes(double factor) {
-        return new Recipe(id, name, since, needsEquipment, isDefault, makes, uses, jobs, electricity, gen, water, consumables * factor);
+        return new Recipe(id, name, since, needsEquipment, isDefault, makes, uses, jobs,
+                electricity, gen, water, consumables * factor, diplomaTransfer, fleetJobs, fleetSize, diplomaPosts);
     }
 
     /** The same immutable figures with a human name for a composed historical way. */
     Recipe withName(String label) {
         return new Recipe(id, label, since, needsEquipment, isDefault, makes, uses, jobs,
-                electricity, gen, water, consumables);
+                electricity, gen, water, consumables, diplomaTransfer, fleetJobs, fleetSize, diplomaPosts);
     }
 
     /** The recipe's permanent key on its template. */
@@ -177,7 +210,25 @@ public final class Recipe {
     public Map<Good, Double> uses() { return uses; }
 
     /** Posts of a job type. */
-    public int getJobs(JobType type) { return jobs[type.ordinal()]; }
+    public int getJobs(JobType type) { return JobQualifications.posts(type, physicalJobs(type), diplomaTransfer); }
+
+    /** The process crew used for physical rounding, before changing qualifications. */
+    int physicalJobs(JobType type) { return jobs[type.ordinal()]; }
+
+    double unroundedDiplomaPosts() {
+        return Double.isNaN(diplomaPosts) ? getJobs(JobType.DIPLOMA) : diplomaPosts;
+    }
+
+    /** A mixed fleet retains its whole crew alongside the rounded one-building figures. */
+    boolean hasFleetJobs() { return fleetJobs != null; }
+
+    long fleetJobs(JobType type, long quantity) {
+        return hasFleetJobs() && fleetSize == quantity ? fleetJobs[type.ordinal()] : quantity * getJobs(type);
+    }
+
+    double averageJobs(JobType type) {
+        return hasFleetJobs() ? fleetJobs[type.ordinal()] / (double) fleetSize : getJobs(type);
+    }
 
     /** kW it draws, its whole draw (the template's electricity), of which what it makes itself (getGen()) it does not buy. */
     public int getElectricity() { return electricity; }

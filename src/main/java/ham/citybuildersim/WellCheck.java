@@ -410,7 +410,7 @@ public class WellCheck {
         int month = at[0];
         report("fixture: four wells on four dry sites, two of them 262 months old: none worn out yet - and hands to staff another",
                 wells.landWellsStanding() == 4 && wells.wornOut() == 0 && land.getSites(Resource.OIL, true) == 4
-                        && wells.staffing(well).passes(),
+                        && wells.staffing(well, 1).passes(),
                 wells.vintages().toString());
         double world = land.getWorldTotal(Resource.OIL);
         long retiredBefore = g.getWellsWornOut();
@@ -950,14 +950,14 @@ public class WellCheck {
         BuildingsTemplate jacket = template(g, "Offshore Platform"), seaWell = template(g, "Platform Well");
         long jacketsBefore = wells.jacketsStanding();
         Oil.JacketCase c = wells.jacketCase(plans);
-        double share = c == null ? Double.NaN : wells.estimatedMonthlyProfit(jacket, plans) * c.cost() / plans.getCostOf(jacket, 1);
+        double share = c == null ? Double.NaN : plans.order(wells, jacket, 1).profit() * c.cost() / plans.getCostOf(jacket, 1);
         report("the investors' test on a jacket is its package's: its share by cost of the jacket and min(12, sites) wells' earnings",
                 c != null && c.wells() == Math.min(12, seaField().sites()) && Math.abs(share - c.earns()) <= 1e-9 * Math.max(1, Math.abs(c.earns()))
                         && c.cost() == plans.getCostOf(jacket, 1) + plans.getCostOf(seaWell, c.wells()),
                 c == null ? "none" : String.format("%d wells: earns %,.2f a month on %,.0f", c.wells(), c.earns(), c.cost()));
         BusinessInvestment.Decision onLand = wells.planOnLand(plans, g);
         BusinessInvestment.Decision d = quietlyGet(() -> wells.plan(plans, g));
-        boolean staffs = wells.staffing(jacket).passes();
+        boolean staffs = wells.staffing(jacket, 1).passes();
         // ...on the package's whole cost since 0.7.113 (Game.carriesItsWholeCost(); while it earned anything until then), grown over the jacket's wait since BA1 (the template and count the planner passes, Oil, one jacket).
         boolean carries = c != null && g.carriesItsWholeCost(Sectors.OIL, jacket, 1, c.earns(), c.cost());
         report("with no dry site and the sea field free, the land says no and the planner weighs a jacket on it: ordered while"
@@ -976,12 +976,12 @@ public class WellCheck {
             g.simulateMonths(1);
         });
         BusinessInvestment.Decision next = quietlyGet(() -> wells.plan(plans, g));
-        double each = wells.estimatedMonthlyProfit(seaWell, plans);
+        double each = plans.order(wells, seaWell, 1).profit();
         boolean eachCarries = g.carriesItsWholeCost(Sectors.OIL, seaWell, 1, each, plans.getCostOf(seaWell, 1));
         report("...with a jacket standing and its slots free, a platform well into one, while one carries the interest on its"
                         + " whole cost",
                 wells.slotsStanding() > 0 && (next.build ? next.template == seaWell && eachCarries
-                        : !eachCarries || !wells.staffing(seaWell).passes()),
+                        : !eachCarries || !wells.staffing(seaWell, 1).passes()),
                 (next.build ? next.template.getName() + ": " : "held: ") + next.reason);
         // Once the oil is worked out, the empty jacket is decommissioned at the top of the month - and then the pipe.
         quietly(() -> {
@@ -1338,7 +1338,7 @@ public class WellCheck {
         // share on the base and the world's price with the order on site, BuildingManager.abroadOfOrder()).
         double wellsPremium = (wf - 1) * bm.nonMaterialCost(seaWell) * (c == null ? 0 : c.wells())
                 * bm.orderPriceMultiplier(0, seaWell.getConstructionPoints(), c == null ? 1 : c.wells(), seaWell);
-        double running = plans.runningCostOf(jacket);
+        double running = plans.order(jacket, 1).runningCosts();
         report("the planner judges the package at the depth it would stand in: the jacket's premium and its n wells' on that field in its cost,"
                         + " with the builders' tax, the wells' at the multiple of an order of that many (BA1)",
                 c != null && shallowCase != null && c.field().depth() == deepM && c.wells() == shallowCase.wells()
@@ -1348,10 +1348,10 @@ public class WellCheck {
                 c != null && close(shallowCase.earns() - c.earns(), running * (uf - 1)),
                 c == null ? "none" : String.format("%,.2f a month against %,.2f", c.earns(), shallowCase.earns()));
         report("...and the jacket's own share of the package, by cost, is what the investors are asked",
-                c != null && close(wells.estimatedMonthlyProfit(jacket, plans), c.earns() * plans.getCostOf(jacket, 1) / c.cost()), "");
+                c != null && close(plans.order(wells, jacket, 1).profit(), c.earns() * plans.getCostOf(jacket, 1) / c.cost()), "");
         BusinessInvestment.Decision decision = quietlyGet(() -> wells.plan(plans, g));
         boolean carries = c != null && g.carriesItsWholeCost(Sectors.OIL, jacket, 1, c.earns(), c.cost());
-        boolean staffs = wells.staffing(jacket).passes();
+        boolean staffs = wells.staffing(jacket, 1).passes();
         report("...ordered only while the package carries the interest on its whole cost, in the words of a floating platform at its depth",
                 decision.build ? decision.template == jacket && carries && staffs && decision.reason.contains("floating platform")
                         && decision.reason.contains(String.format("%.0f m", deepM))
@@ -1400,7 +1400,7 @@ public class WellCheck {
                 "slots " + wells.slotsStanding() + ", committed " + wells.platformWellsCommitted());
 
         // The upkeep: each floating platform's (upkeepFactor() - 1) x the jacket's running cost, a service bought from the world.
-        double expected = (uf - 1) * plans.runningCostOf(jacket);
+        double expected = (uf - 1) * plans.order(jacket, 1).runningCosts();
         report("a floating platform's upkeep a month is (upkeepFactor() - 1) x the jacket's running cost, wages, power and water off its template",
                 wells.deepWaterUpkeepNow() > 0 && close(wells.deepWaterUpkeepNow(), expected), String.format("%,.2f a month, %.2f times", expected, uf));
         quietly(() -> g.simulateMonths(1));

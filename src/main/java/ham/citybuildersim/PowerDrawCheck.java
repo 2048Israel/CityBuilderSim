@@ -1358,11 +1358,12 @@ public class PowerDrawCheck {
         nextMonth(g, back, when + ", a month on");
     }
 
-    /** Every powerActivity, powerPlanned and powerRun taken out of a save. */
+    /** Remove the PL1 activity and any later held utility draw to make a pre-PL1 save. */
     static void strip(com.google.gson.JsonElement e, int[] taken) {
         if (e.isJsonObject()) {
             com.google.gson.JsonObject o = e.getAsJsonObject();
             for (String field : new String[] { "powerActivity", "powerPlanned", "powerRun" }) if (o.remove(field) != null) taken[0]++;
+            o.remove("utilityDraw");
             for (String k : o.keySet()) strip(o.get(k), taken);
         } else if (e.isJsonArray()) {
             for (com.google.gson.JsonElement x : e.getAsJsonArray()) strip(x, taken);

@@ -442,6 +442,12 @@ public class LandManager {
     /** The dry ground that is room for something (ET5): the owned less the unlinked landmasses' - getOwnedSqFt() while nothing is unlinked. What the free ground, the share used and the zones read. */
     public double getLinkedOwnedSqFt() { return linkedOwned(); }
 
+    /** The linked dry ground a building may stand on (flat and foothill, excluding steep slopes; REV-LND1-B #5): exact denominator of getUsedShare(). */
+    public double getLinkedBuildableDrySqFt() {
+        double slope = linkedSlopeSqFt();
+        return slope > 0 ? Math.max(0, linkedOwned() - slope) : linkedOwned();
+    }
+
     /** The built ground that is on linked landmasses (ET5): getAllocatedSqFt() while nothing is unlinked. */
     public double getLinkedAllocatedSqFt() { return linkedAllocated(); }
 
@@ -2176,6 +2182,22 @@ public class LandManager {
             return (sqFt - inZone) * pricePerSqFt + inZone * groundPriceFor(sector);
         }
         return pricedByClass(plotByRelief(sqFt, use), sqFt, inZone, sector);
+    }
+
+    /** The cheapest class at a real site, with at most the free ground in its zone. */
+    GroundPriceFloor groundPriceFloor(String sector) {
+        Zoning.Zone zone = zoning.zone(sector);
+        double unit = flatOnly() ? pricePerSqFt
+                : Math.min(pricePerSqFt, Math.min(getFoothillPricePerSqFt(), getSteepPricePerSqFt()));
+        return new GroundPriceFloor(unit, zone == null ? 0 : Math.max(0, heldBy(sector)),
+                zone == null ? 1 : Math.min(1, zone.priceShare()));
+    }
+
+    record GroundPriceFloor(double unit, double held, double share) {
+        double cost(double area) {
+            double inZone = Math.min(held, area);
+            return (area - inZone) * unit + (inZone * unit) * share;
+        }
     }
 
     /**
