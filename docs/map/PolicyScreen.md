@@ -1,6 +1,6 @@
 # PolicyScreen.java - 8,179 lines · 488 methods · 156 constants · interface
 
-`ham/citybuildersim/ui/PolicyScreen.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/PolicyScreen.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > The Policy tab: every number the city sets for itself - the taxes, the
 > wage floor, the price of money and the promises - each a dial with what

@@ -1,6 +1,6 @@
 # SavedHistory.java - 982 lines · 81 methods · 1 constants · model
 
-`ham/citybuildersim/SavedHistory.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SavedHistory.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > Ownership and time bounds of a saved history, independently of a successful pair write.
 > WHY: matching month numbers cannot identify a city, and a fresh writer must rediscover

@@ -1,6 +1,6 @@
 # PackagingCheck.java - 703 lines · 19 methods · 5 constants · harnesses
 
-`ham/citybuildersim/PackagingCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PackagingCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > The built image carries Temurin's runtime with its notices, Microsoft's terms for the C runtime
 > files, the libraries' texts and the complete corresponding source archives, unchanged, and a
