@@ -65,8 +65,8 @@ import java.util.Set;
  *
  * The fixtures are built through the model: rows taken in (HomeMarket.takeIn()) month by month, a month between (HomeMarket.month(), listing them
  * and marking them down), with the class's quote held (as RES5Check.putUp() holds it) at the grid point the older rows have been marked down to, so
- * a fresh row enters at the older rows' ask: one lot, of rows of different cells and months listed. Nothing is set but that quote and, in
- * section 2's twin, the order of the book as a save holds it. Real Estate is the buyer of most sales (its cash set high), a household of some.
+ * a fresh row enters at the older rows' ask: one lot, of rows of different cells and months listed. The part sale in section 1 sets late principal
+ * and section 2's twin sets the order of the book as a save holds it. Real Estate is the buyer of most sales (its cash set high), a household of some.
  * WRS1: every fixture holds the classes' quotes through its months (HomeMarket.holdQuotes(), again on section 6's reloaded twin: the switch is not
  * saved): the quote a fixture sets is the market its rows are built against, and unheld a quote set over the lender's value (ASK_OVER times it)
  * leans back about 8% within the month, so the market at the markdown would be far under the rows, and the cut would take them there.
@@ -336,6 +336,33 @@ public class HomeRowsCheck {
         check("...and the youngest row is untouched, to the bit", same(at(b, s2.before(), rows[4]), at(b, s2.after(), rows[4])));
         System.out.printf("   rows before %d, after the first sale %d, after the second %d; homes %.4f, %.4f, %.4f%n", rows.length, s1.after().size(), s2.after().size(),
                 total(s1.before()), total(s1.after()), total(s2.after()));
+        if (fourth == null) return;
+        // Read the live row: a snapshot drops transient fields. A bare Object cannot point back to the posting.
+        Cohort live = at(b, lot(b, Kind.ESTATE).cohorts, rows[3]);
+        check("the part-sold row keeps only a token, never the posting's storage",
+                live != null && live.settled != null && live.settled.getClass() == Object.class);
+        partSale(b, rows[3], rows[4], fourth.homes / 2);
+    }
+
+    /** One indebted row of each insurance kind. Sell half the older one without removing a row or rekeying the book. */
+    static void partSale(Book b, Row older, Row younger, double homes) {
+        HomeMarket.Snapshot sn = b.hm.snapshot();
+        for (Cohort c : sn.cohorts) c.lateLoan = c.balance / 4;
+        b.hm.restore(sn);
+        double loan = b.hm.cohortLoans(false), contract = b.hm.contractLoans(false);
+        double insured = b.hm.cohortLoans(true), insuredContract = b.hm.contractLoans(true);
+        check("both rows owe principal on the contract and to the bank for arrears",
+                loan > contract && contract > 0 && insured > insuredContract && insuredContract > 0);
+        Sale part = sell(b, Kind.ESTATE, homes, null);
+        if (part == null) return;
+        Cohort left = at(b, part.after(), older);
+        check("only half the older row sold and both rows remain", part.closed().homes() == homes && part.after().size() == 2
+                && left != null && left.homes == homes && bits(left.balance, loan / 2)
+                && same(at(b, part.before(), younger), at(b, part.after(), younger)));
+        check("the part sale halves the uninsured balance and contract principal immediately",
+                bits(b.hm.cohortLoans(false), loan / 2) && bits(b.hm.contractLoans(false), contract / 2));
+        check("the insured balance and contract principal stay put",
+                bits(b.hm.cohortLoans(true), insured) && bits(b.hm.contractLoans(true), insuredContract));
     }
 
     /* ================ 2 ================ */
@@ -540,6 +567,44 @@ public class HomeRowsCheck {
         check("the estate's rest sold to a household closes its homes", Math.abs(h.closed().homes() - estate) <= TOL * estate);
         close("...the sellers booked what the household paid", h.booked(), h.closed().value(), 1e-9);
         check("...and the estate has no row left", h.after().stream().noneMatch(c -> c.kind == Kind.ESTATE));
+        shadowTie(b, b.n0 - 3);
+    }
+
+    /** Real Estate now holds homes. With none of its own listed, its shadow ties the last real offer a household can consider. */
+    static void shadowTie(Book b, int first) {
+        HomeMarket hm = b.hm;
+        // The default and leaver share the cheapest price. Add distinct estate prices up to the quote.
+        for (int j = 1; j < HomeMarket.MAX_LOTS; j++) {
+            double ask = hm.askAt(first + j);
+            quote(b, ask);
+            takeIn(b, Row.plain(Kind.ESTATE, 0, j, 1), ask);
+        }
+        for (int round = 0; round < 2; round++) {
+            double ask = hm.askAt(first + HomeMarket.MAX_LOTS - 1 - round);
+            if (round > 0) {
+                hm.markAsksDown();
+                quote(b, ask);
+            }
+            var m = HomeMarketCheck.knowing(b.g, hm, List.of(b.key));
+            List<Listing> lots = hm.list(m).stream().filter(l -> l.cohort != null).toList();
+            var five = HomeMarketCheck.fixed(1e12, 1e12, 0, 0, .08 * ask);    // bankRoom funds the insured tier
+            var buyer = HomeMarketCheck.lone(b.cells.get(7).key(), five, null, HOUSEHOLDS);
+            hm.mostSuitable = hm.mostPricesTested = 0;
+            List<HomeMarket.Purchase> purchases = hm.search(m, lots, List.of(buyer));
+            check("the shadow ties at the last slot, round " + round, bits(ask, Math.max(hm.quote(b.key), hm.reserve(b.g, b.key)))
+                    && lots.stream().filter(l -> l.price < ask).mapToDouble(l -> l.price).distinct().count() == HomeMarket.MAX_LOTS - 1
+                    && hm.mostSuitable == HomeMarket.MAX_LOTS + 1 && hm.mostPricesTested == HomeMarket.MAX_LOTS);
+            HomeMarket.Purchase p = purchases.stream().filter(x -> x.quantity() > 0 && bits(lots.get(x.listing()).price, ask)).findFirst().orElse(null);
+            check("the real lot beats the shadow at the last slot, round " + round, p != null);
+            if (p == null) return;
+            Listing lot = lots.get(p.listing());
+            check("the tied estate still has its unsold homes", lot.kind == Kind.ESTATE && lot.left == (round == 0 ? 1 : .5));
+            close("the buyer requests the tied lot", p.quantity(), lot.left, TOL);
+            double q = Math.min(.5, p.quantity());
+            HomeMarketCheck.bankRoom(b.g, 10 * ask * q);
+            Closed sale = hm.close(b.g, lot, q, p.cell(), p.tier());
+            check("the household closes at the tied price, round " + round, p.tier() == 0 && sale.homes() == q && bits(sale.value(), q * ask));
+        }
     }
 
     /* ================ 6 ================ */

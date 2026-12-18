@@ -188,8 +188,8 @@ public final class HomeMarket {
         private transient Cohort next;
         /** Unlinked from the ask index, waiting for the next ordered pass to reclaim its place. */
         private transient boolean removed;
-        /** The posting it was last settled in. */
-        private transient Posting settled;
+        /** Identity only. A part sale must not keep the posting, its maps or the sold rows' array alive. */
+        transient Object settled;
         /** Its lot this month. Only rows offered and still unsold take a markdown. */
         private transient Listing offered;
         Key key() { return key == null ? key = new Key(recipe, dwelling) : key; }
@@ -247,6 +247,8 @@ public final class HomeMarket {
         private final ArrayList<Cohort> rows = new ArrayList<>();
         private Cohort[] heads = new Cohort[16];
         private boolean removed;
+        /** A legacy or newly taken row may still need its first ask. Removal can leave a harmless extra scan until rekey. */
+        private boolean unstruck;
         private LoanTotals loans;
 
         /** Real Estate may close many lots one at a time. Compact once, before the next read in book order. */
@@ -286,6 +288,7 @@ public final class HomeMarket {
 
         /** Link once, unless the seller already has a row at precisely this ask. */
         Cohort index(Cohort c) {
+            if (!(c.ask > 0)) unstruck = true;
             CohortKey key = c.cohortKey();
             int b = bucket(key);
             for (Cohort there = heads[b]; there != null; there = there.next) if (key.matches(there)) return there;
@@ -295,6 +298,7 @@ public final class HomeMarket {
         }
 
         void clearIndex() {
+            unstruck = false;
             loans = null;                                         // rows may meet, or have been restored or rescaled
             int length = 16;
             while (length < rows.size() && length < (1 << 30)) length *= 2;
@@ -1700,6 +1704,7 @@ public final class HomeMarket {
 
     /** What cohorts' sales pay out and book, summed over a closing's sales (or a month's), and posted once: post(). */
     private static final class Posting {
+        final Object token = new Object();
         /** Whether what is being settled is a home destroyed (destroyed()): its loan's shortfall is no default insurer's to pay. */
         boolean physical;
         double tax, interest, principal, costs, service, lossInsured, lossUninsured, lossOther, gain, outbound, fromSavings, owedStill;
@@ -1793,7 +1798,7 @@ public final class HomeMarket {
         c.scale(1 - f);
         cohorts.loans = null;                                        // partial settlements change the balance too
         if (!(c.homes > 0)) p.sold.add(c);
-        if (c.settled != p) { c.settled = p; p.cohorts++; }
+        if (c.settled != p.token) { c.settled = p.token; p.cohorts++; }
         p.calls++;
     }
 
@@ -2695,7 +2700,7 @@ public final class HomeMarket {
             e.ask = entering(gridFloor(row(i).quote), a -> exits.containsKey(new ExitKey(e.recipe, e.dwelling, e.intent, a)));
             add(EXIT_VALUE_IN, e.homes * e.ask); struckNow = true;
         }
-        for (Cohort c : cohorts.values()) {
+        if (cohorts.unstruck) for (Cohort c : cohorts.values()) {
             if (c.ask > 0) continue;
             Info i = infos.get(c.key());
             if (i == null || !(c.homes > 0)) continue;
