@@ -24,8 +24,8 @@ public final class PolicyDates {
     /* =====================================================================
        THE LEVERS AND THEIR DATES (R0, 2026-11-04; docs/studies/research-1900.md 7.1)
 
-       The table is the study's, row for row, less the rows the game has no lever for: the 1915 workers' compensation levy (PL1), care
-       subsidies (PL11: care has one price lever, the clinic fee scale, and no subsidy of its own) and deposit insurance (L1, 1967: a bank's
+       The table is the study's, row for row, less the rows the game has no lever for: the 1915 workers' compensation levy (PL1), general care
+       subsidies (PL11: the city can waive its own fees for households without income) and deposit insurance (L1, 1967: a bank's
        resolution is modelled, a deposit-insurance dial is not). The game's three income taxes are the study's profit tax (PL2, 1916),
        income tax (PL3, 1917: the game's wage tax, banded, is the personal income tax) and sales tax (PL5, 1920). The levers the table does
        not date were a city's own before 1900, each with the reason in its terms, so a later source moves one line. Declared in the order
@@ -86,7 +86,8 @@ public final class PolicyDates {
         /** Open from founding: harbour dues. */
         PORT_DUES("port dues", "harbour dues were a port's own price"),
         /** Open from founding: municipal "bonuses" to attract factories. */
-        SECTOR_SUBSIDIES("sector subsidies", "municipal bonuses to attract factories (extent unverified)");
+        SECTOR_SUBSIDIES("sector subsidies", "municipal bonuses to attract factories (extent unverified)"),
+        CARE_FEE_WAIVER("care fee waiver", "a city that sets its own fees can waive them");
 
         private final String label;
         private final int year;

@@ -743,7 +743,13 @@ public class Healthcare {
      * city's own business. Funeral fees are not in it: they are not scaled.
      */
     public double breakEvenScale() {
-        return treatmentFeesAtOne > 0 ? getGrossCost() / treatmentFeesAtOne : 0;
+        return breakEvenScale(waiverApplied());
+    }
+
+    /** Fee scale needed to recover the service cost from patients under the selected policy. */
+    public double breakEvenScale(boolean waive) {
+        double base = treatmentFeesAtOne - (waive ? waiverCostAt(1) : 0);
+        return base > 0 ? getGrossCost() / base : 0;
     }
 
     public double getPayroll()       { return payroll; }

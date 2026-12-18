@@ -564,14 +564,18 @@ public final class PolicyPreview {
 
     /** Cost of covering eligible patients at the proposed fee, on this month's places. */
     public static double careWaiverCost(Game g, TaxPolicy policy) {
-        return policy.isCareFeeWaiver() ? g.getHealthcare().waiverCostAt(policy.getHealthFeeScale()) : 0;
+        return careWaiverCost(g, policy.getHealthFeeScale(), policy.isCareFeeWaiver());
+    }
+
+    public static double careWaiverCost(Game g, double feeScale, boolean waive) {
+        return waive ? g.getHealthcare().waiverCostAt(feeScale) : 0;
     }
 
     /** Patient fees at full service, with the city paying the waived portion (B13). */
     public static double patientFeesAt(Game g, double feeScale) {
         Healthcare care = g.getHealthcare();
         return care.treatmentFeesAtOne() * Math.max(0, feeScale)
-                - (g.getEconomyManager().getTaxPolicy().isCareFeeWaiver() ? care.waiverCostAt(feeScale) : 0);
+                - careWaiverCost(g, feeScale, g.getEconomyManager().getTaxPolicy().isCareFeeWaiver());
     }
 
     /** The treasury's share at full service on both sides of a fee or premium change. */

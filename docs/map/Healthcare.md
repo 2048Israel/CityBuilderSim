@@ -1,4 +1,4 @@
-# Healthcare.java - 1,036 lines · 61 methods · 19 constants · model
+# Healthcare.java - 1,042 lines · 62 methods · 19 constants · model
 
 `ham/citybuildersim/Healthcare.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -52,8 +52,8 @@
 | 433 | · the month |
 | 451 | · carried forward |
 | 614 | · reading it |
-| 786 | DEATH CARE AS A UTILITY |
-| 881 | · saving |
+| 792 | DEATH CARE AS A UTILITY |
+| 887 | · saving |
 
 ## Constants
 
@@ -72,12 +72,12 @@
 | 344 | `Healthcare.SENIOR_SWING` | `1.35` | Seniors, and it stays gentle. |
 | 360 | `Healthcare.ELDER_SWING` | `1.80` | And what it is worth to the over-85s, which is more. |
 | 371 | `Healthcare.CHILDCARE_BIRTH_BONUS` | `1.0` | How much more a city with childcare gives birth. |
-| 857 | `Healthcare.STRAINED` | `.90` | Past this share of the ovens' throughput, say so. |
-| 860 | `Healthcare.PLOT_WARNING_MONTHS` | `60` | Warn once the ground will not last this long at the current rate. |
-| 951 | `Healthcare.STATE_BEFORE_FULL_BILL` | `12` | How many figures the state carried before the full-service bill was appended (2026-09-19). |
-| 954 | `Healthcare.STATE_BEFORE_COVERAGE` | `13` | ...and before the three coverages were, the same day. |
-| 957 | `Healthcare.STATE_BEFORE_SERVED` | `16` | ...and before the three kinds' served counts were (A3, 2026-10). |
-| 960 | `Healthcare.STATE_BEFORE_WAIVER` | `STATE_BEFORE_SERVED + 3` | Before CFW1 the last entry was the number served in senior care. |
+| 863 | `Healthcare.STRAINED` | `.90` | Past this share of the ovens' throughput, say so. |
+| 866 | `Healthcare.PLOT_WARNING_MONTHS` | `60` | Warn once the ground will not last this long at the current rate. |
+| 957 | `Healthcare.STATE_BEFORE_FULL_BILL` | `12` | How many figures the state carried before the full-service bill was appended (2026-09-19). |
+| 960 | `Healthcare.STATE_BEFORE_COVERAGE` | `13` | ...and before the three coverages were, the same day. |
+| 963 | `Healthcare.STATE_BEFORE_SERVED` | `16` | ...and before the three kinds' served counts were (A3, 2026-10). |
+| 966 | `Healthcare.STATE_BEFORE_WAIVER` | `STATE_BEFORE_SERVED + 3` | Before CFW1 the last entry was the number served in senior care. |
 
 ## Fields (state)
 
@@ -113,7 +113,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 39 | 998 | **type** `public class Healthcare` | The city's healthcare service: what it costs, what it collects, and what it does with the dead. |
+| 39 | 1004 | **type** `public class Healthcare` | The city's healthcare service: what it costs, what it collects, and what it does with the dead. |
 
 ### WHAT THE CITY WAS FOUNDED WITH (lines 41-108)
 
@@ -159,7 +159,7 @@
 | 573 | 4 | `private static double feeOn(double[] served, CareType care, double fee)` |  |
 | 588 | 25 | `private void settleDeaths(double burialShare, double plotsBuilt, double cremationCapacity)` | Who gets buried, who gets burned, and who gets neither. |
 
-### reading it (lines 614-785)
+### reading it (lines 614-791)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -180,43 +180,44 @@
 | 730 | 1 | `public double treatmentFeesAtOne()` | The same bill at 1x, whatever the dial says: what a staged scale previews against. |
 | 733 | 1 | `public double getFullFees()` | ...and with the funerals, which is the whole bill the households see at full service. |
 | 745 | 3 | `public double breakEvenScale()` | The fee scale at which this city's fees would meet its gross cost, with everybody the beds could take paying: gross cost over what the three fees raise at 1x on the people offered care. |
-| 749 | 1 | `public double getPayroll()` |  |
-| 750 | 1 | `public double getUpkeep()` |  |
-| 753 | 1 | `public double getGrossCost()` | Everything the service costs the city before a penny comes back. |
-| 755 | 1 | `public double getFees()` |  |
-| 756 | 1 | `public double getTreatmentFees()` |  |
-| 757 | 1 | `public double getFuneralFees()` |  |
-| 766 | 1 | `public double getNetCost()` | The line that belongs on the city's expenditure list. |
-| 769 | 4 | `public double getCostRecovery()` | Share of the gross cost the fees cover. |
-| 774 | 1 | `public double getDeaths()` |  |
-| 775 | 1 | `public double getBurials()` |  |
-| 776 | 1 | `public double getCremations()` |  |
-| 777 | 1 | `public double getPlotsUsed()` |  |
-| 780 | 1 | `public double getUnburied()` | The dead the city has nowhere to put. |
-| 782 | 3 | `public static double plotsRemaining(double plotsBuilt, double plotsUsed)` |  |
+| 750 | 4 | `public double breakEvenScale(boolean waive)` | Fee scale needed to recover the service cost from patients under the selected policy. |
+| 755 | 1 | `public double getPayroll()` |  |
+| 756 | 1 | `public double getUpkeep()` |  |
+| 759 | 1 | `public double getGrossCost()` | Everything the service costs the city before a penny comes back. |
+| 761 | 1 | `public double getFees()` |  |
+| 762 | 1 | `public double getTreatmentFees()` |  |
+| 763 | 1 | `public double getFuneralFees()` |  |
+| 772 | 1 | `public double getNetCost()` | The line that belongs on the city's expenditure list. |
+| 775 | 4 | `public double getCostRecovery()` | Share of the gross cost the fees cover. |
+| 780 | 1 | `public double getDeaths()` |  |
+| 781 | 1 | `public double getBurials()` |  |
+| 782 | 1 | `public double getCremations()` |  |
+| 783 | 1 | `public double getPlotsUsed()` |  |
+| 786 | 1 | `public double getUnburied()` | The dead the city has nowhere to put. |
+| 788 | 3 | `public static double plotsRemaining(double plotsBuilt, double plotsUsed)` |  |
 
-### DEATH CARE AS A UTILITY (lines 786-880)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 805 | 5 | `public double getDeathCareRatio()` | How much of this month's demand the city actually dealt with. |
-| 812 | 3 | `public double getCremationUtilisation()` | Share of the crematoria's monthly throughput that was used. |
-| 817 | 3 | `public double getPlotUtilisation()` | Share of every plot ever built that is now occupied. |
-| 821 | 1 | `public double getPlotsBuilt()` |  |
-| 822 | 1 | `public double getCremationCapacity()` |  |
-| 841 | 1 | `public boolean isOverwhelmed()` | True when the city dealt with fewer people than died. |
-| 850 | 5 | `public boolean isStrained()` | True while there is still room and not much of it. |
-| 863 | 6 | `public String getStatus()` | One line for the panel, in the grid's own vocabulary. |
-| 876 | 4 | `public double monthsOfPlotsLeft(double plotsBuilt)` | Months of burials the city's remaining plots will take at this rate. |
-
-### saving (lines 881-1036)
+### DEATH CARE AS A UTILITY (lines 792-886)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 890 | 10 | `public double[] getAccessState()` | The month's access to care, offered then affordable for each kind of living care. |
-| 902 | 9 | `public boolean restoreAccessState(double[] state)` | Restore the carried access figures whole; absent or malformed data leaves them alone. |
-| 922 | 27 | `public double[] getState()` | The state, in order. |
-| 970 | 43 | `public boolean restore(double[] state)` | Refused whole on a length mismatch, per the standing rule - the shapes from before the full-service bill and before the coverages (both 2026-09-19) and before the served counts (0.7.46) are the exceptions, and each re... |
-| 1015 | 10 | `public void redenominate(double scale)` | The healthcare fees and this month's bill, in the new unit. |
-| 1028 | 7 | `public void seedConstants(double unit)` | Re-seeds the money CONSTANTS at a given unit - since 0.7.42 the unit over the expected price level they are struck at, every month (Game.restrikeMoneyConstants()). |
+| 811 | 5 | `public double getDeathCareRatio()` | How much of this month's demand the city actually dealt with. |
+| 818 | 3 | `public double getCremationUtilisation()` | Share of the crematoria's monthly throughput that was used. |
+| 823 | 3 | `public double getPlotUtilisation()` | Share of every plot ever built that is now occupied. |
+| 827 | 1 | `public double getPlotsBuilt()` |  |
+| 828 | 1 | `public double getCremationCapacity()` |  |
+| 847 | 1 | `public boolean isOverwhelmed()` | True when the city dealt with fewer people than died. |
+| 856 | 5 | `public boolean isStrained()` | True while there is still room and not much of it. |
+| 869 | 6 | `public String getStatus()` | One line for the panel, in the grid's own vocabulary. |
+| 882 | 4 | `public double monthsOfPlotsLeft(double plotsBuilt)` | Months of burials the city's remaining plots will take at this rate. |
+
+### saving (lines 887-1042)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 896 | 10 | `public double[] getAccessState()` | The month's access to care, offered then affordable for each kind of living care. |
+| 908 | 9 | `public boolean restoreAccessState(double[] state)` | Restore the carried access figures whole; absent or malformed data leaves them alone. |
+| 928 | 27 | `public double[] getState()` | The state, in order. |
+| 976 | 43 | `public boolean restore(double[] state)` | Refused whole on a length mismatch, per the standing rule - the shapes from before the full-service bill and before the coverages (both 2026-09-19) and before the served counts (0.7.46) are the exceptions, and each re... |
+| 1021 | 10 | `public void redenominate(double scale)` | The healthcare fees and this month's bill, in the new unit. |
+| 1034 | 7 | `public void seedConstants(double unit)` | Re-seeds the money CONSTANTS at a given unit - since 0.7.42 the unit over the expected price level they are struck at, every month (Game.restrikeMoneyConstants()). |
 

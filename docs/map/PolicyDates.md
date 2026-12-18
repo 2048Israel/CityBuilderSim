@@ -1,4 +1,4 @@
-# PolicyDates.java - 188 lines · 17 methods · 5 constants · model
+# PolicyDates.java - 189 lines · 17 methods · 5 constants · model
 
 `ham/citybuildersim/PolicyDates.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -27,7 +27,7 @@
 | line | section |
 |---:|---|
 | 24 | THE LEVERS AND THEIR DATES (R0, 2026-11-04; docs/studies/research-1900.md 7.1) |
-| 152 | · the dates as game months |
+| 153 | · the dates as game months |
 
 ## Enum constants
 
@@ -54,61 +54,62 @@
 | 85 | `PolicyDates.Lever.FUEL_DUTY` | Open from founding: no source dates a fuel duty. |
 | 87 | `PolicyDates.Lever.PORT_DUES` | Open from founding: harbour dues. |
 | 89 | `PolicyDates.Lever.SECTOR_SUBSIDIES` | Open from founding: municipal "bonuses" to attract factories. |
+| 90 | `PolicyDates.Lever.CARE_FEE_WAIVER` |  |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 145 | `PolicyDates.SOURCES` | `"[P4] 3.1: [BURNS], [CYB25], [H1], [H113], [LOP], [SC-UI], [ILO63], [BOC-W], ...` | The sources the table's rows rest on, as the study lists them under it: P4 section 3.1 and the keys in its brackets. |
-| 149 | `PolicyDates.OPEN_SOURCES` | `"research-1900.md 7.1 and [P4] 3.2: in 1900 a Canadian city set only its prop...` | The source for the levers no table row dates: the study's rule for 1900, that a city set its property tax, schools, services and bylaws. |
-| 165 | `PolicyDates.GOLD_SUSPENDED` | `monthOf(1914, 8)` | Canada's suspension of gold, August 1914, when the Finance Act let the government lend to the banks (research-1900.md 7.2). |
-| 168 | `PolicyDates.GOLD_RETURN` | `monthOf(1926, 7)` | Canada's return to gold, July 1926 (research-1900.md 7.2). |
-| 171 | `PolicyDates.GOLD_END` | `monthOf(1931, 9)` | Canada's final departure, September 1931, following Britain; the study's 1929-31 interval ends here. |
+| 146 | `PolicyDates.SOURCES` | `"[P4] 3.1: [BURNS], [CYB25], [H1], [H113], [LOP], [SC-UI], [ILO63], [BOC-W], ...` | The sources the table's rows rest on, as the study lists them under it: P4 section 3.1 and the keys in its brackets. |
+| 150 | `PolicyDates.OPEN_SOURCES` | `"research-1900.md 7.1 and [P4] 3.2: in 1900 a Canadian city set only its prop...` | The source for the levers no table row dates: the study's rule for 1900, that a city set its property tax, schools, services and bylaws. |
+| 166 | `PolicyDates.GOLD_SUSPENDED` | `monthOf(1914, 8)` | Canada's suspension of gold, August 1914, when the Finance Act let the government lend to the banks (research-1900.md 7.2). |
+| 169 | `PolicyDates.GOLD_RETURN` | `monthOf(1926, 7)` | Canada's return to gold, July 1926 (research-1900.md 7.2). |
+| 172 | `PolicyDates.GOLD_END` | `monthOf(1931, 9)` | Canada's final departure, September 1931, following Britain; the study's 1929-31 interval ends here. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 91 | `private final String label` |  |
-| 92 | `private final int year` |  |
-| 93 | `private final int monthOfYear` |  |
-| 94 | `private final boolean monthKnown` |  |
-| 95 | `private final boolean open` |  |
-| 96 | `private final String entry` |  |
-| 97 | `private final String act` |  |
-| 98 | `private final String terms` |  |
+| 92 | `private final String label` |  |
+| 93 | `private final int year` |  |
+| 94 | `private final int monthOfYear` |  |
+| 95 | `private final boolean monthKnown` |  |
+| 96 | `private final boolean open` |  |
+| 97 | `private final String entry` |  |
+| 98 | `private final String act` |  |
+| 99 | `private final String terms` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 20 | 169 | **type** `public final class PolicyDates` | When Canada first had each of the Policy tab's levers, as history: the game month Canada first had each one in a city founded in January 1900, the study's entry for it, and what Canada first did and on what terms (R0,... |
+| 20 | 170 | **type** `public final class PolicyDates` | When Canada first had each of the Policy tab's levers, as history: the game month Canada first had each one in a city founded in January 1900, the study's entry for it, and what Canada first did and on what terms (R0,... |
 | 22 | 1 | `private PolicyDates()` |  |
 
-### THE LEVERS AND THEIR DATES (R0, 2026-11-04; docs/studies/research-1900.md 7.1) (lines 24-151)
+### THE LEVERS AND THEIR DATES (R0, 2026-11-04; docs/studies/research-1900.md 7.1) (lines 24-152)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 40 | 103 | **type** `public enum Lever` | The Policy levers, the ones history dates in the order Canada had them, then the ones a city set before 1900. |
-| 101 | 3 | `Lever(String label, int year, int monthOfYear, String entry, String act, String terms)` _(in PolicyDates.Lever)_ | A lever the study dates to a month. |
-| 106 | 3 | `Lever(String label, int year, String entry, String act, String terms)` _(in PolicyDates.Lever)_ | A lever the study dates by the year alone: Canada's in January. |
-| 111 | 3 | `Lever(String label, String reason)` _(in PolicyDates.Lever)_ | A lever a city had before 1900, with the reason. |
-| 115 | 10 | `private Lever(String label, int year, int monthOfYear, boolean monthKnown, boolean open, String entry, String act, String terms)` _(in PolicyDates.Lever)_ |  |
-| 127 | 1 | `public String label()` _(in PolicyDates.Lever)_ | The lever as a player reads it: "income tax". |
-| 129 | 1 | `public int year()` _(in PolicyDates.Lever)_ | The calendar year Canada first had it in. |
-| 131 | 1 | `public int monthOfYear()` _(in PolicyDates.Lever)_ | 1-12; 1 where the study dates it by the year alone. |
-| 133 | 1 | `public boolean monthKnown()` _(in PolicyDates.Lever)_ | Whether the study dates it to a month (else January of its year). |
-| 135 | 1 | `public String entry()` _(in PolicyDates.Lever)_ | The study's entry key ("PL3", "L5"), or "" for an undated lever and for the policy rate. |
-| 137 | 1 | `public String act()` _(in PolicyDates.Lever)_ | The law or body that first had it ("the Income War Tax Act"), or "". |
-| 139 | 1 | `public String terms()` _(in PolicyDates.Lever)_ | Its first terms in a phrase with no full stop; for an undated lever, the reason a city had it in 1900. |
-| 141 | 1 | `public String sources()` _(in PolicyDates.Lever)_ | The sources the terms rest on: SOURCES for a dated lever, OPEN_SOURCES for an undated one. |
+| 40 | 104 | **type** `public enum Lever` | The Policy levers, the ones history dates in the order Canada had them, then the ones a city set before 1900. |
+| 102 | 3 | `Lever(String label, int year, int monthOfYear, String entry, String act, String terms)` _(in PolicyDates.Lever)_ | A lever the study dates to a month. |
+| 107 | 3 | `Lever(String label, int year, String entry, String act, String terms)` _(in PolicyDates.Lever)_ | A lever the study dates by the year alone: Canada's in January. |
+| 112 | 3 | `Lever(String label, String reason)` _(in PolicyDates.Lever)_ | A lever a city had before 1900, with the reason. |
+| 116 | 10 | `private Lever(String label, int year, int monthOfYear, boolean monthKnown, boolean open, String entry, String act, String terms)` _(in PolicyDates.Lever)_ |  |
+| 128 | 1 | `public String label()` _(in PolicyDates.Lever)_ | The lever as a player reads it: "income tax". |
+| 130 | 1 | `public int year()` _(in PolicyDates.Lever)_ | The calendar year Canada first had it in. |
+| 132 | 1 | `public int monthOfYear()` _(in PolicyDates.Lever)_ | 1-12; 1 where the study dates it by the year alone. |
+| 134 | 1 | `public boolean monthKnown()` _(in PolicyDates.Lever)_ | Whether the study dates it to a month (else January of its year). |
+| 136 | 1 | `public String entry()` _(in PolicyDates.Lever)_ | The study's entry key ("PL3", "L5"), or "" for an undated lever and for the policy rate. |
+| 138 | 1 | `public String act()` _(in PolicyDates.Lever)_ | The law or body that first had it ("the Income War Tax Act"), or "". |
+| 140 | 1 | `public String terms()` _(in PolicyDates.Lever)_ | Its first terms in a phrase with no full stop; for an undated lever, the reason a city had it in 1900. |
+| 142 | 1 | `public String sources()` _(in PolicyDates.Lever)_ | The sources the terms rest on: SOURCES for a dated lever, OPEN_SOURCES for an undated one. |
 
-### the dates as game months (lines 152-188)
+### the dates as game months (lines 153-189)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 155 | 3 | `static int monthOf(int year, int monthOfYear)` | The game month of a real calendar month: the epoch's January is month 1, and a date before the epoch is month 1. |
-| 160 | 3 | `public static int canadaMonth(Lever lever)` | The game month Canada first had a lever in; 1 for a lever a city had before 1900. |
-| 174 | 4 | `public static int goldPeriod(int month)` | The dated gold episode (1 from the epoch to GOLD_SUSPENDED, 2 from GOLD_RETURN to GOLD_END), or 0 between and after. |
-| 185 | 3 | `public static boolean opensAtFoundingRate(Lever lever)` | Whether a lever opens at the city's founding rate (TaxPolicy.DEFAULT_INCOME_TAX) and not at zero: the three income taxes, which fund the city, where a promise (a pension and its contribution, EI, the health premium, s... |
+| 156 | 3 | `static int monthOf(int year, int monthOfYear)` | The game month of a real calendar month: the epoch's January is month 1, and a date before the epoch is month 1. |
+| 161 | 3 | `public static int canadaMonth(Lever lever)` | The game month Canada first had a lever in; 1 for a lever a city had before 1900. |
+| 175 | 4 | `public static int goldPeriod(int month)` | The dated gold episode (1 from the epoch to GOLD_SUSPENDED, 2 from GOLD_RETURN to GOLD_END), or 0 between and after. |
+| 186 | 3 | `public static boolean opensAtFoundingRate(Lever lever)` | Whether a lever opens at the city's founding rate (TaxPolicy.DEFAULT_INCOME_TAX) and not at zero: the three income taxes, which fund the city, where a promise (a pension and its contribution, EI, the health premium, s... |
 

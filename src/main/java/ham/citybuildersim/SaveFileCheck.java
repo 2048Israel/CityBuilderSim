@@ -3798,9 +3798,10 @@ public class SaveFileCheck {
             assertTrue("the health premium changes the live market's tax base on staffed wages",
                     Double.compare(liveTax, priorTax) != 0 && Double.compare(debt.getMonthlyTaxRevenue(), liveTax) == 0);
         });
-        sweep.taxDialCrossesASave(PolicyDial.HEALTH_FEE, live, TaxPolicy::getHealthFeeScale,
+        Game feeBack = sweep.taxDialCrossesASave(PolicyDial.HEALTH_FEE, live, TaxPolicy::getHealthFeeScale,
                 p -> p.setHealthFeeScale(TaxPolicy.DEFAULT_HEALTH_FEE_SCALE * 2));
-        sweep.taxDialCrossesASave(PolicyDial.CARE_FEE_WAIVER, live, TaxPolicy::isCareFeeWaiver,
+        // Use the reloaded fee city. Advancing live again changes every subsequent dial's starting month.
+        if (feeBack != null) sweep.taxDialCrossesASave(PolicyDial.CARE_FEE_WAIVER, feeBack, TaxPolicy::isCareFeeWaiver,
                 p -> p.setCareFeeWaiver(true));
         sweep.taxDialCrossesASave(PolicyDial.FOOD_ASSISTANCE, live, TaxPolicy::getFoodAssistance,
                 p -> p.setFoodAssistance(TaxPolicy.MAX_FOOD_ASSISTANCE));
