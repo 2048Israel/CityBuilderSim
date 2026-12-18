@@ -942,7 +942,7 @@ public class MortgageCheck {
         econ.updateBusinessCredit(g.getBank().prime(dial), g.getBank().insuredMortgageRate(dial));
         BusinessInvestment plans = g.getBusinessInvestment();
         double cost = plans.getCostOf(house, 1);
-        double rent = plans.estimatedMonthlyProfit(RE, house);
+        double rent = plans.order(RE, house, 1).profit();
         double oldRate = lender.projectRate(RE, cost);
         boolean oldSays = plans.servicesItsOwnDebt(rent, cost, oldRate);
         double till = Mortgage.ownFundsFor(cost);

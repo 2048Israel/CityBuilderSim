@@ -1,4 +1,4 @@
-# PowerViewCheck.java - 384 lines · 15 methods · 1 constants · harnesses
+# PowerViewCheck.java - 385 lines · 15 methods · 1 constants · harnesses
 
 `ham/citybuildersim/PowerViewCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -26,7 +26,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 14 | 371 | **type** `public final class PowerViewCheck` | Power observations against native dispatch, including shortage, curtailment, fuel order, phase timing and saves. |
+| 14 | 372 | **type** `public final class PowerViewCheck` | Power observations against native dispatch, including shortage, curtailment, fuel order, phase timing and saves. |
 | 17 | 4 | `static void check(String label, boolean ok)` |  |
 | 21 | 1 | `static boolean near(double a, double b)` |  |
 | 22 | 3 | `static BuildingsTemplate row(String name)` |  |
@@ -38,8 +38,8 @@
 | 82 | 28 | `static void dispatchCases()` |  |
 | 111 | 19 | `static void meritMoves()` |  |
 | 131 | 25 | `static boolean saveChecks()` |  |
-| 157 | 68 | `static boolean pendingSaveChecks()` |  |
-| 226 | 67 | `static void timingPurityAndFold()` |  |
-| 295 | 80 | `static void rowLeaveRejoinHistory()` | Fixed native months cause departure and rejoin; synthetic tail aging only puts that actual history through its yearly fold. |
-| 376 | 8 | `public static void main(String[] args)` |  |
+| 157 | 69 | `static boolean pendingSaveChecks()` |  |
+| 227 | 67 | `static void timingPurityAndFold()` |  |
+| 296 | 80 | `static void rowLeaveRejoinHistory()` | Fixed native months cause departure and rejoin; synthetic tail aging only puts that actual history through its yearly fold. |
+| 377 | 8 | `public static void main(String[] args)` |  |
 

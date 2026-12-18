@@ -13,6 +13,7 @@ import ham.citybuildersim.Sector;
 import ham.citybuildersim.Traffic;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -472,7 +473,7 @@ public abstract class ProcessingSector extends Sector {
 
     /** One building of its weighed now. */
     public SpreadPlanner.Candidate appraise(BuildingsTemplate t, BusinessInvestment plans) {
-        return appraise(plans != null ? plans.newUnit(t) : newUnit(t), plans);
+        return appraise(plans != null ? plans.order(this, plans.newUnit(t, 1), 1).unit() : newUnit(t), plans);
     }
 
     /** ...for one new building already resolved (QN1). */
@@ -521,7 +522,7 @@ public abstract class ProcessingSector extends Sector {
         String staff = fed.refusal(SpreadPlanner.Gate.STAFF);
         // ...a staffing refusal rides with its test, so the wage can answer it (LD1, WantedPosts).
         if (money == null && staff != null) {
-            return BusinessInvestment.Decision.unstaffed(sector, staffing(fed.template()), staff);
+            return BusinessInvestment.Decision.unstaffed(sector, staffing(fed.template(), 1), staff);
         }
         if (money == null) return BusinessInvestment.Decision.no(sector, fed.why());
         MoneyText.Writer w = new MoneyText.Writer();
@@ -565,10 +566,10 @@ public abstract class ProcessingSector extends Sector {
 
     /** What one more of its works would earn its owner a month: the planner's estimate (THE PLAN) - what Game.consider() tests the order on, and the build card shows. */
     @Override
-    public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans) {
+    protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order) {
         BuildingsTemplate t = u == null ? null : u.template();
-        if (!weighs(u) || markets == null || buildings == null) return t == null ? 0 : super.estimatedMonthlyProfit(u, plans);
-        return appraise(u, plans).earns();
+        if (!weighs(u) || markets == null || buildings == null) return t == null ? 0 : super.openingProfit(u, plans, order);
+        return order.count() * appraise(u, plans).earns();
     }
 
     /* ----- idle, then shed ----- */
@@ -668,6 +669,18 @@ public abstract class ProcessingSector extends Sector {
     /** The prefix of each good's last run in its saved extras ("run.<GOOD>.made", ".full", ".capacity"). */
     static final String RUN_KEY = "run.";
 
+    /** Last completed physical shares of nameplate for standing refits. A missing observation falls back to design. */
+    private static final String FITTING_RUN_KEY = "fittingRun.";
+    private Map<Integer, Double> fittingRuns = Map.of();
+
+    public void recordFittingRuns(Map<Integer, Double> rates) {
+        fittingRuns = Map.copyOf(rates);
+    }
+
+    public double fittingRun(BuildingsTemplate t) {
+        return fittingRuns.getOrDefault(t.getId(), 1.0);
+    }
+
     /** Notes the month's Output rows (THE RUN ITS WORKS MADE): of each good, what was made (produced, export-bound and captive), that and what was idled, and the capacity, where both are above nothing. */
     private void noteRun() {
         lastRun.clear();
@@ -700,6 +713,7 @@ public abstract class ProcessingSector extends Sector {
     protected void saveExtras(Map<String, Double> extras) {
         planner.saveIdle(extras, planner.idleKinds());
         planner.saveMargins(extras);
+        fittingRuns.forEach((id, rate) -> extras.put(FITTING_RUN_KEY + id, rate));
         for (Map.Entry<Good, double[]> e : lastRun.entrySet()) {
             String k = RUN_KEY + e.getKey().name() + ".";
             extras.put(k + "made", e.getValue()[0]);
@@ -713,6 +727,14 @@ public abstract class ProcessingSector extends Sector {
     protected void restoreExtras(Map<String, Double> extras) {
         planner.restoreIdle(extras);
         planner.restoreMargins(extras);
+        Map<Integer, Double> rates = new HashMap<>();
+        if (buildings != null) {
+            for (BuildingsTemplate t : buildings.getTemplatesBySector(key())) {
+                Double rate = extras.get(FITTING_RUN_KEY + t.getId());
+                if (rate != null && rate >= 0 && rate <= 1 && !t.getEquipment().isEmpty()) rates.put(t.getId(), rate);
+            }
+        }
+        recordFittingRuns(rates);
         lastRun.clear();
         for (Good g : Good.values()) {
             String k = RUN_KEY + g.name() + ".";
@@ -725,6 +747,7 @@ public abstract class ProcessingSector extends Sector {
     @Override
     protected void resetExtras() {
         planner.reset();
+        fittingRuns = Map.of();
         lastRun.clear();
     }
 

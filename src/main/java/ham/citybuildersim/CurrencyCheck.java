@@ -1592,8 +1592,10 @@ public class CurrencyCheck {
             steel.setLocalPrice(dearSteel);
             rod.setLocalPrice(100 * Math.max(oldRod, Good.COPPER_ROD.worldImportPrice()));
             List<BuildingsTemplate> templates = city.getBuildingManager().getTemplatesBySector(works.key());
-            boolean eachLoses = !templates.isEmpty() && templates.stream().allMatch(t -> works.staffing(t).passes()
-                    && works.estimatedMonthlyProfit(plans.newUnit(t), plans) < 0);
+            boolean eachLoses = !templates.isEmpty() && templates.stream().allMatch(t -> {
+                BusinessInvestment.OpeningOrder order = plans.order(works, t, 1);
+                return order.staffing().passes() && order.profit() < 0;
+            });
             String head = "Holding: steel at ";
             String tail = " a tonne and the wage bill leave nothing in it";
             Currency own = city.getCurrency();
@@ -1611,7 +1613,7 @@ public class CurrencyCheck {
         FoodProcessing food = city.getSectors().foodProcessing();
         BusinessInvestment plans = city.getBusinessInvestment();
         BuildingsTemplate works = ForeignCheck.template(city, "Meat Works");
-        NewUnit unit = plans.newUnit(works);
+        NewUnit unit = plans.newUnit(works, 1);
         GoodsMarket meat = city.getMarkets().get(Good.MEAT);
         double oldMeat = meat.getLocalPrice();
         double dearMeat = 4 * Math.max(oldMeat, Good.MEAT.worldImportPrice());
@@ -1631,8 +1633,12 @@ public class CurrencyCheck {
             Currency own = city.getCurrency();
             InvestmentHold hold = new InvestmentHold(food.key(),
                     factor -> head + Formats.INSTANCE.amount(dearMeat / factor, own) + tail);
+            long filled = BusinessInvestment.largestThatPasses(plans.plotsAvailableFor(works),
+                    n -> food.fillFor(unit, n - 1) >= FoodProcessing.FILLED);
+            long quantity = plans.gapOrder(food, works, filled);
+            BusinessInvestment.OpeningOrder order = plans.order(food, works, Math.max(1, quantity));
             fileHold(city, consider, food.plan(plans, city), hold, food.fillFor(unit) >= FoodProcessing.FILLED
-                    && food.staffing(works).passes() && food.estimatedMonthlyProfit(unit, plans) < 0);
+                    && order.staffing().passes() && order.profit() < 0);
             return hold;
         } finally {
             meat.setLocalPrice(oldMeat);
@@ -1663,7 +1669,7 @@ public class CurrencyCheck {
             plans.setLandAvailable(land.getAvailableSqFt(), groundPrice);
             plans.setZoneLand(land.zoneLand());
             double harvest = city.getBuildingManager().getTemplatesBySector(fields.key()).stream()
-                    .mapToDouble(t -> plans.newUnit(t).makes(crop)).max().orElse(0);
+                    .mapToDouble(t -> plans.newUnit(t, 1).makes(crop)).max().orElse(0);
             double demand = fields.getCapacity(crop) + fields.getPipeline(crop) + 2 * harvest;
             Arrays.fill(history, demand);
             crops.restoreTakenHistory(history);
@@ -1674,20 +1680,20 @@ public class CurrencyCheck {
             if (!wanted.build) return;
 
             BuildingsTemplate farm = wanted.template;
-            NewUnit unit = plans.newUnit(farm);
-            double atFloor = fields.goodsMade().stream()
-                    .mapToDouble(g -> unit.makes(g) * Math.max(0, city.getMarkets().get(g).netExportPrice())).sum()
-                    - plans.runningCostOf(unit) - plans.standingCostOf(fields, farm);
-            long quantity = city.getHouseholdsWantingAHome() > 0
-                    ? Math.min(wanted.quantity, (long) (land.heldBy(fields.key()) / farm.getLandSqFt())) : wanted.quantity;
-            double rate = economy.getBusinessDebtManager().getRate(fields.key());
+            long quantity = wanted.quantity;
+            if (city.getHouseholdsWantingAHome() > 0 && farm.getLandSqFt() > 0) {
+                long inZone = (long) (land.heldBy(fields.key()) / farm.getLandSqFt());
+                if (inZone < quantity) quantity = fields.staffableCount(farm, inZone);
+            }
+            BusinessInvestment.OpeningOrder order = plans.order(fields, farm, Math.max(1, quantity));
+            double atFloor = order.monthlyAtFarmFloor();
             double ground = groundPrice * farm.getLandSqFt();
             String words = "Holding: the ground under a " + farm.getName() + " costs %s and a bad year would leave %s a month on it";
             Currency own = city.getCurrency();
             InvestmentHold hold = new InvestmentHold(fields.key(), factor -> String.format(words,
                     recordedAmount(ground / factor, own), recordedAmount(Math.max(0, atFloor) / factor, own)));
             fileHold(city, consider, fields.plan(plans, city), hold,
-                    quantity > 0 && atFloor > 0 && !plans.servicesItsOwnDebt(atFloor, plans.getCostOf(farm, quantity), rate));
+                    quantity > 0 && atFloor > 0 && !order.passesFarmFloor());
             holds.add(hold);
         } finally {
             crops.setLocalPrice(oldQuote);
@@ -1711,12 +1717,11 @@ public class CurrencyCheck {
 
         // Find a quote at which the actual building earns half its hurdle.
         double target = sector.planner().hurdle(sector, plans, city, building, 1, loss.cost()) / 2;
-        NewUnit unit = plans.newUnit(building);
         double low = 0, high = 1;
         for (int i = 0; i < 30; i++) {
             double quote = (low + high) / 2;
             setQuote(city, product, quote);
-            if (sector.estimatedMonthlyProfit(unit, plans) < target) low = quote;
+            if (plans.order(sector, building, 1).profit() < target) low = quote;
             else high = quote;
         }
         holds.add(fileExtractionHold(city, sector, sector.appraise(building, plans), sector.key(), consider, false));

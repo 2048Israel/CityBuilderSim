@@ -211,6 +211,8 @@
   "entry is the research catalogue code; equipment is the optional piece whose own unfitted count applies the undo.",
   "without holds per-good makes/uses and per-job changes, plus electricity, gen, water and consumables differences; omitted differences are zero.",
   "production1 changes utility output; dig is field tonnes per output; steamRail is the steam-engine share; crackerPetrol is the petrol-per-feed difference.",
+  "SCH1 uses diplomaTransfer in explicit recipes and in without changes. It moves posts to no-diploma work after rounding the original physical crew. The integer transfers are staffing estimates.",
+  "Tractor and combine staffing changes cover maintenance; the cab operators themselves keep the band the autonomy kit counts.",
   "Each source names every figure and every estimate. Recipe alternatives and these independent changes compose before whole jobs and draw are rounded.",
   "id and since override the change key and known date for a known-1900 step. The tilde is reserved for saved composite recipe ids.",
   "Only a city founded unfitted applies the undos. The modern top level stays the default city's figures.",
@@ -380,8 +382,9 @@
     },
     {
      "entry": "B5",
-     "source": "research-design 4 B5 [M-B4], Basker AEJ Applied 2012: store payroll -5.35% (study figure). R2e fixed-band-mix estimate: old posts modern/0.9465, rounded once with all undos. Tiny 3/5-post templates can round to the same staffing; no minimum saving invented. Capital/life: R1c call 10 estimate (25% cashCost / MACHINERY 13.4, 10% constructionPoints, 300 months).",
+     "source": "research-design 4 B5 [M-B4], Basker AEJ Applied 2012: store payroll -5.35% (study figure). R2e payroll estimate: old posts modern/0.9465, rounded once with all undos. Tiny 3/5-post templates can round to the same total staffing; no minimum saving invented. Capital/life: R1c call 10 estimate (25% cashCost / MACHINERY 13.4, 10% constructionPoints, 300 months). SCH1 keeps the total crew difference and reserves diploma posts for stock records as scanners link checkout to inventory control.",
      "without": {
+      "diplomaTransfer": 2,
       "jobs": {
        "NO_DIPLOMA": 0.11304807184363463,
        "DIPLOMA": 0.16957210776545195
@@ -452,8 +455,9 @@
     },
     {
      "entry": "B5",
-     "source": "research-design 4 B5 [M-B4], Basker AEJ Applied 2012: store payroll -5.35% (study figure). R2e fixed-band-mix estimate: old posts modern/0.9465, rounded once with all undos. Tiny 3/5-post templates can round to the same staffing; no minimum saving invented. Capital/life: R1c call 10 estimate (25% cashCost / MACHINERY 13.4, 10% constructionPoints, 300 months).",
+     "source": "research-design 4 B5 [M-B4], Basker AEJ Applied 2012: store payroll -5.35% (study figure). R2e payroll estimate: old posts modern/0.9465, rounded once with all undos. Tiny 3/5-post templates can round to the same total staffing; no minimum saving invented. Capital/life: R1c call 10 estimate (25% cashCost / MACHINERY 13.4, 10% constructionPoints, 300 months). SCH1 keeps the total crew difference and reserves diploma posts for stock records as scanners link checkout to inventory control.",
      "without": {
+      "diplomaTransfer": 10,
       "jobs": {
        "NO_DIPLOMA": 0.8478605388272598,
        "DIPLOMA": 0.5652403592181732,
@@ -512,6 +516,17 @@
      "work": 6,
      "lifeMonths": 300
     }
+   ],
+   "recipeChanges": [
+    {
+     "entry": "1900",
+     "id": "electric-drive",
+     "source": "SCH1 staffing estimate: steam-driven work retains about 15% of the fitted diploma posts. Electric motor drive restores the catalogue's control and maintenance crew.",
+     "without": {
+      "diplomaTransfer": 17
+     },
+     "equipment": "electric-drive"
+    }
    ]
   },
   {
@@ -551,6 +566,17 @@
      "work": 4,
      "lifeMonths": 300
     }
+   ],
+   "recipeChanges": [
+    {
+     "entry": "1900",
+     "id": "electric-drive",
+     "source": "SCH1 staffing estimate: steam-driven work retains about 15% of the fitted diploma posts. Electric motor drive restores the catalogue's control and maintenance crew.",
+     "without": {
+      "diplomaTransfer": 20
+     },
+     "equipment": "electric-drive"
+    }
    ]
   },
   {
@@ -585,6 +611,17 @@
      },
      "work": 28,
      "lifeMonths": 300
+    }
+   ],
+   "recipeChanges": [
+    {
+     "entry": "1900",
+     "id": "electric-drive",
+     "source": "SCH1 staffing estimate: steam-driven work retains about 15% of the fitted diploma posts. Electric motor drive restores the catalogue's control and maintenance crew.",
+     "without": {
+      "diplomaTransfer": 68
+     },
+     "equipment": "electric-drive"
     }
    ]
   },
@@ -678,8 +715,9 @@
    "recipeChanges": [
     {
      "entry": "PE6",
-     "source": "research-1900 8.1 PE6 [P1.1,P1.3,P1.4,P1.6]: 3.6%->24.3%; PE16 [P1.5,P1.7] study estimate -40% fuel. R2d fixed-heat-input mapping: output stages 3.6/24.3, 0.6, 1 of modern. PE6 undo is first->middle; PE16 is middle->modern. No new coal invoice invented for the municipal utility. Capital/life: R1c call 10 estimate.",
+     "source": "research-1900 8.1 PE6 [P1.1,P1.3,P1.4,P1.6]: 3.6%->24.3%; PE16 [P1.5,P1.7] study estimate -40% fuel. R2d fixed-heat-input mapping: output stages 3.6/24.3, 0.6, 1 of modern. PE6 undo is first->middle; PE16 is middle->modern. No new coal invoice invented for the municipal utility. Capital/life: R1c call 10 estimate. SCH1 reserves diploma posts for operating the turbine controls.",
      "without": {
+      "diplomaTransfer": 17,
       "production1": -126557.83703703704
      },
      "equipment": "steam-turbine"
@@ -754,11 +792,12 @@
    "recipeChanges": [
     {
      "entry": "E9",
-     "source": "research-design 3.1 E9 [T4], OTA 1979: ingot casting less yield, 10-15% more direct labour and about 1 MBtu/short ton fuel. Use study estimates -10% steel, +12.5% production posts and 1.2 GJ/t; fuel oil at R2d heating-value estimate 36 MJ/L. Other bands fixed; same melt input. Capital/life: R1c call 10 estimate (25% cashCost / MACHINERY 13.4, 10% constructionPoints, 300 months).",
+     "source": "research-design 3.1 E9 [T4], OTA 1979: ingot casting less yield, 10-15% more direct labour and about 1 MBtu/short ton fuel. Use study estimates -10% steel, +12.5% production posts and 1.2 GJ/t; fuel oil at R2d heating-value estimate 36 MJ/L. Other bands fixed; same melt input. Capital/life: R1c call 10 estimate (25% cashCost / MACHINERY 13.4, 10% constructionPoints, 300 months). SCH1 keeps the total casting crew difference, assigning the excess to ingot handling and diploma posts to caster controls.",
      "without": {
       "makes": {
        "STEEL": -120.0
       },
+      "diplomaTransfer": 12,
       "jobs": {
        "NO_DIPLOMA": 2.75,
        "DIPLOMA": 1.5
@@ -822,11 +861,12 @@
    "recipeChanges": [
     {
      "entry": "E9",
-     "source": "research-design 3.1 E9 [T4], OTA 1979: ingot casting less yield, 10-15% more direct labour and about 1 MBtu/short ton fuel. Use study estimates -10% steel, +12.5% production posts and 1.2 GJ/t; fuel oil at R2d heating-value estimate 36 MJ/L. Other bands fixed; same melt input. Capital/life: R1c call 10 estimate (25% cashCost / MACHINERY 13.4, 10% constructionPoints, 300 months).",
+     "source": "research-design 3.1 E9 [T4], OTA 1979: ingot casting less yield, 10-15% more direct labour and about 1 MBtu/short ton fuel. Use study estimates -10% steel, +12.5% production posts and 1.2 GJ/t; fuel oil at R2d heating-value estimate 36 MJ/L. Other bands fixed; same melt input. Capital/life: R1c call 10 estimate (25% cashCost / MACHINERY 13.4, 10% constructionPoints, 300 months). SCH1 keeps the total casting crew difference, assigning the excess to ingot handling and diploma posts to caster controls.",
      "without": {
       "makes": {
        "STEEL": -600.0
       },
+      "diplomaTransfer": 44,
       "jobs": {
        "NO_DIPLOMA": 8.75,
        "DIPLOMA": 5.625
@@ -882,8 +922,9 @@
    "recipeChanges": [
     {
      "entry": "PE5",
-     "source": "research-1900 8.1 PE5 [P1.44,P1.40-P1.42]: rapid sand rate x60. R2d fixed-footprint mapping estimate: 60000/60=1000 water units on slow sand, same land; medical benefit belongs R2f. Capital/life: R1c call 10 estimate.",
+     "source": "research-1900 8.1 PE5 [P1.44,P1.40-P1.42]: rapid sand rate x60. R2d fixed-footprint mapping estimate: 60000/60=1000 water units on slow sand, same land; medical benefit belongs R2f. Capital/life: R1c call 10 estimate. SCH1 reserves diploma posts for operating mechanical backwash and filtration controls.",
      "without": {
+      "diplomaTransfer": 12,
       "production1": -59000
      },
      "equipment": "rapid-sand"
@@ -990,6 +1031,7 @@
      "uses": {
       "DIESEL": 45000
      },
+     "diplomaTransfer": 10,
      "jobs": {
       "NO_DIPLOMA": 83,
       "DIPLOMA": 12,
@@ -1617,8 +1659,9 @@
    "recipeChanges": [
     {
      "entry": "B1",
-     "source": "research-design 4 B1 [M-B1c,M-B1d], BLS Bulletin 1276: affected-unit employment -25%; SRI ERMA accounts/hour is not whole-office productivity. R2e clerk proxy estimate: DIPLOMA/COLLEGE_BUSINESS old /0.75. Survey median 29 new computer staff has no per-template office scale; no invented subtraction of 29 from small branches. Capital/life: R1c call 10 estimate (25% cashCost / MACHINERY 13.4, 10% constructionPoints, 300 months).",
+     "source": "research-design 4 B1 [M-B1c,M-B1d], BLS Bulletin 1276: affected-unit employment -25%; SRI ERMA accounts/hour is not whole-office productivity. R2e clerk proxy estimate: affected clerks and COLLEGE_BUSINESS old /0.75. Survey median 29 new computer staff has no per-template office scale; no invented subtraction of 29 from small branches. Capital/life: R1c call 10 estimate (25% cashCost / MACHINERY 13.4, 10% constructionPoints, 300 months). SCH1 keeps the same clerk count difference, separating manual clerks from posts running electronic accounts.",
      "without": {
+      "diplomaTransfer": 8,
       "jobs": {
        "DIPLOMA": 2.999999999999999,
        "COLLEGE_BUSINESS": 4.333333333333332
@@ -1628,8 +1671,9 @@
     },
     {
      "entry": "B3",
-     "source": "research-design 4 B3 [M-B3a], Bessen IMF F&D March 2015: branch tellers 20->13. R2e teller proxy estimate: DIPLOMA posts old *20/13, branch count growth is not a productivity factor. B1 clerk change composes additively. Capital/life: R1c call 10 estimate (25% cashCost / MACHINERY 13.4, 10% constructionPoints, 300 months).",
+     "source": "research-design 4 B3 [M-B3a], Bessen IMF F&D March 2015: branch tellers 20->13. R2e teller proxy estimate: teller posts old *20/13, branch count growth is not a productivity factor. B1 clerk change composes additively. Capital/life: R1c call 10 estimate (25% cashCost / MACHINERY 13.4, 10% constructionPoints, 300 months). SCH1 keeps the teller count difference and assigns diploma posts to electronic transactions.",
      "without": {
+      "diplomaTransfer": 8,
       "jobs": {
        "DIPLOMA": 4.846153846153847
       }
@@ -1676,8 +1720,9 @@
    "recipeChanges": [
     {
      "entry": "B1",
-     "source": "research-design 4 B1 [M-B1c,M-B1d], BLS Bulletin 1276: affected-unit employment -25%; SRI ERMA accounts/hour is not whole-office productivity. R2e clerk proxy estimate: DIPLOMA/COLLEGE_BUSINESS old /0.75. Survey median 29 new computer staff has no per-template office scale; no invented subtraction of 29 from small branches. Capital/life: R1c call 10 estimate (25% cashCost / MACHINERY 13.4, 10% constructionPoints, 300 months).",
+     "source": "research-design 4 B1 [M-B1c,M-B1d], BLS Bulletin 1276: affected-unit employment -25%; SRI ERMA accounts/hour is not whole-office productivity. R2e clerk proxy estimate: affected clerks and COLLEGE_BUSINESS old /0.75. Survey median 29 new computer staff has no per-template office scale; no invented subtraction of 29 from small branches. Capital/life: R1c call 10 estimate (25% cashCost / MACHINERY 13.4, 10% constructionPoints, 300 months). SCH1 keeps the same clerk count difference, separating manual clerks from posts running electronic accounts.",
      "without": {
+      "diplomaTransfer": 43,
       "jobs": {
        "DIPLOMA": 11.999999999999996,
        "COLLEGE_BUSINESS": 2.999999999999999
@@ -1734,8 +1779,9 @@
    "recipeChanges": [
     {
      "entry": "B1",
-     "source": "research-design 4 B1 [M-B1c,M-B1d], BLS Bulletin 1276: affected-unit employment -25%; SRI ERMA accounts/hour is not whole-office productivity. R2e clerk proxy estimate: DIPLOMA/COLLEGE_BUSINESS old /0.75. Survey median 29 new computer staff has no per-template office scale; no invented subtraction of 29 from small branches. Capital/life: R1c call 10 estimate (25% cashCost / MACHINERY 13.4, 10% constructionPoints, 300 months).",
+     "source": "research-design 4 B1 [M-B1c,M-B1d], BLS Bulletin 1276: affected-unit employment -25%; SRI ERMA accounts/hour is not whole-office productivity. R2e clerk proxy estimate: affected clerks and COLLEGE_BUSINESS old /0.75. Survey median 29 new computer staff has no per-template office scale; no invented subtraction of 29 from small branches. Capital/life: R1c call 10 estimate (25% cashCost / MACHINERY 13.4, 10% constructionPoints, 300 months). SCH1 keeps the same clerk count difference, separating manual clerks from posts running electronic accounts.",
      "without": {
+      "diplomaTransfer": 107,
       "jobs": {
        "DIPLOMA": 29.999999999999993,
        "COLLEGE_BUSINESS": 59.999999999999986
@@ -1830,8 +1876,9 @@
    "recipeChanges": [
     {
      "entry": "PE2",
-     "source": "research-1900 8.1 PE2 [P2.24]: 30->90 ft/min; PE22 [P2.25]: x4. Carbon=12, HSS=4, carbide=1 units of cutting time. R2d mapping estimate: DIPLOMA posts are the cutting crew; the independent PE2 undo is 12-4=8 modern crews. Capital/life: R1c call 10 estimate.",
+     "source": "research-1900 8.1 PE2 [P2.24]: 30->90 ft/min; PE22 [P2.25]: x4. Carbon=12, HSS=4, carbide=1 units of cutting time. R2d mapping estimate: today's DIPLOMA posts size the cutting crew; the independent PE2 undo is 12-4=8 modern crews. Capital/life: R1c call 10 estimate. SCH1 retains the crew difference for slower cutting and assigns diploma posts to the faster tools.",
      "without": {
+      "diplomaTransfer": 530,
       "jobs": {
        "DIPLOMA": 496
       }
@@ -1840,8 +1887,9 @@
     },
     {
      "entry": "PE22",
-     "source": "research-1900 8.1 PE22 [P2.25]: carbide cutting speed x4 over HSS. R2d cutting-crew mapping estimate: DIPLOMA posts; undo +3 modern crews. Capital/life: R1c call 10 estimate.",
+     "source": "research-1900 8.1 PE22 [P2.25]: carbide cutting speed x4 over HSS. R2d cutting-crew mapping estimate: today's DIPLOMA posts size the cutting crew; undo +3 modern crews. Capital/life: R1c call 10 estimate. SCH1 assigns the extra slower cutting crews to NO_DIPLOMA and reserves diploma posts for carbide operation.",
      "without": {
+      "diplomaTransfer": 205,
       "jobs": {
        "DIPLOMA": 186
       }
@@ -1912,8 +1960,9 @@
    "recipeChanges": [
     {
      "entry": "PE2",
-     "source": "research-1900 8.1 PE2 [P2.24]: 30->90 ft/min; PE22 [P2.25]: x4. Carbon=12, HSS=4, carbide=1 units of cutting time. R2d mapping estimate: DIPLOMA posts are the cutting crew; the independent PE2 undo is 12-4=8 modern crews. Capital/life: R1c call 10 estimate.",
+     "source": "research-1900 8.1 PE2 [P2.24]: 30->90 ft/min; PE22 [P2.25]: x4. Carbon=12, HSS=4, carbide=1 units of cutting time. R2d mapping estimate: today's DIPLOMA posts size the cutting crew; the independent PE2 undo is 12-4=8 modern crews. Capital/life: R1c call 10 estimate. SCH1 retains the crew difference for slower cutting and assigns diploma posts to the faster tools.",
      "without": {
+      "diplomaTransfer": 610,
       "jobs": {
        "DIPLOMA": 571.1474603369819
       }
@@ -1922,8 +1971,9 @@
     },
     {
      "entry": "PE22",
-     "source": "research-1900 8.1 PE22 [P2.25]: carbide cutting speed x4 over HSS. R2d cutting-crew mapping estimate: DIPLOMA posts; undo +3 modern crews. Capital/life: R1c call 10 estimate.",
+     "source": "research-1900 8.1 PE22 [P2.25]: carbide cutting speed x4 over HSS. R2d cutting-crew mapping estimate: today's DIPLOMA posts size the cutting crew; undo +3 modern crews. Capital/life: R1c call 10 estimate. SCH1 assigns the extra slower cutting crews to NO_DIPLOMA and reserves diploma posts for carbide operation.",
      "without": {
+      "diplomaTransfer": 235,
       "jobs": {
        "DIPLOMA": 214.1802976263682
       }
@@ -2003,8 +2053,9 @@
    "recipeChanges": [
     {
      "entry": "PE2",
-     "source": "research-1900 8.1 PE2 [P2.24]: 30->90 ft/min; PE22 [P2.25]: x4. Carbon=12, HSS=4, carbide=1 units of cutting time. R2d mapping estimate: DIPLOMA posts are the cutting crew; the independent PE2 undo is 12-4=8 modern crews. Capital/life: R1c call 10 estimate.",
+     "source": "research-1900 8.1 PE2 [P2.24]: 30->90 ft/min; PE22 [P2.25]: x4. Carbon=12, HSS=4, carbide=1 units of cutting time. R2d mapping estimate: today's DIPLOMA posts size the cutting crew; the independent PE2 undo is 12-4=8 modern crews. Capital/life: R1c call 10 estimate. SCH1 retains the crew difference for slower cutting and assigns diploma posts to the faster tools.",
      "without": {
+      "diplomaTransfer": 1043,
       "jobs": {
        "DIPLOMA": 976
       }
@@ -2013,8 +2064,9 @@
     },
     {
      "entry": "PE22",
-     "source": "research-1900 8.1 PE22 [P2.25]: carbide cutting speed x4 over HSS. R2d cutting-crew mapping estimate: DIPLOMA posts; undo +3 modern crews. Capital/life: R1c call 10 estimate.",
+     "source": "research-1900 8.1 PE22 [P2.25]: carbide cutting speed x4 over HSS. R2d cutting-crew mapping estimate: today's DIPLOMA posts size the cutting crew; undo +3 modern crews. Capital/life: R1c call 10 estimate. SCH1 assigns the extra slower cutting crews to NO_DIPLOMA and reserves diploma posts for carbide operation.",
      "without": {
+      "diplomaTransfer": 403,
       "jobs": {
        "DIPLOMA": 366
       }
@@ -2094,6 +2146,7 @@
      "id": "horses",
      "name": "Horses",
      "since": "1900",
+     "diplomaTransfer": 1,
      "uses": {}
     }
    ],
@@ -2222,8 +2275,9 @@
    "recipeChanges": [
     {
      "entry": "PE17",
-     "source": "research-1900 PE17 [P2.48,P2.53]: 40-50->15-20 hours/100 bushels. Midpoints 45/17.5; R2d mapping estimate: unskilled harvesting posts only, additive to the separate 1900 binder undo and tractor/horse form. Capital/life: R1c call 10 estimate.",
+     "source": "research-1900 PE17 [P2.48,P2.53]: 40-50->15-20 hours/100 bushels. Midpoints 45/17.5; R2d mapping estimate: unskilled harvesting posts only, additive to the separate 1900 binder undo and tractor/horse form. Capital/life: R1c call 10 estimate. SCH1 reserves a diploma post for combine maintenance.",
      "without": {
+      "diplomaTransfer": 1,
       "jobs": {
        "NO_DIPLOMA": 4.714285714285715
       }
@@ -2353,14 +2407,16 @@
      "id": "horses",
      "name": "Horses",
      "since": "1900",
+     "diplomaTransfer": 1,
      "uses": {}
     }
    ],
    "recipeChanges": [
     {
      "entry": "PE18",
-     "source": "research-1900 PE18 [P2.51,P2.52]: 10->30 cows/hour/milker. R2d mapping estimate: unskilled farm crew as milking posts at fixed output, +2 modern crews; no butter mechanism invented. Capital/life: R1c call 10 estimate.",
+     "source": "research-1900 PE18 [P2.51,P2.52]: 10->30 cows/hour/milker. R2d mapping estimate: unskilled farm crew as milking posts at fixed output, +2 modern crews; no butter mechanism invented. Capital/life: R1c call 10 estimate. SCH1 reserves diploma posts for the milking machine operators.",
      "without": {
+      "diplomaTransfer": 2,
       "jobs": {
        "NO_DIPLOMA": 18
       }
@@ -2737,8 +2793,9 @@
    "recipeChanges": [
     {
      "entry": "PE22",
-     "source": "research-1900 8.1 PE22 [P2.25]: carbide cutting speed x4 over HSS. R2d cutting-crew mapping estimate: DIPLOMA posts; undo +3 modern crews. Capital/life: R1c call 10 estimate.",
+     "source": "research-1900 8.1 PE22 [P2.25]: carbide cutting speed x4 over HSS. R2d cutting-crew mapping estimate: today's DIPLOMA posts size the cutting crew; undo +3 modern crews. Capital/life: R1c call 10 estimate. SCH1 assigns the extra slower cutting crews to NO_DIPLOMA and reserves diploma posts for carbide operation.",
      "without": {
+      "diplomaTransfer": 212,
       "jobs": {
        "DIPLOMA": 165
       }
@@ -2984,6 +3041,17 @@
      },
      "work": 148,
      "lifeMonths": 300
+    }
+   ],
+   "recipeChanges": [
+    {
+     "entry": "1900",
+     "id": "electric-drive",
+     "source": "SCH1 staffing estimate: preserve the steam shop's 280 production posts, with 15 requiring a diploma. Electric motor drive brings the catalogue's control and maintenance crew.",
+     "without": {
+      "diplomaTransfer": 85
+     },
+     "equipment": "electric-drive"
     }
    ]
   },
@@ -3606,8 +3674,9 @@
    "recipeChanges": [
     {
      "entry": "B5",
-     "source": "research-design 4 B5 [M-B4], Basker AEJ Applied 2012: store payroll -5.35% (study figure). R2e fixed-band-mix estimate: old posts modern/0.9465, rounded once with all undos. Tiny 3/5-post templates can round to the same staffing; no minimum saving invented. Capital/life: R1c call 10 estimate (25% cashCost / MACHINERY 13.4, 10% constructionPoints, 300 months).",
+     "source": "research-design 4 B5 [M-B4], Basker AEJ Applied 2012: store payroll -5.35% (study figure). R2e payroll estimate: old posts modern/0.9465, rounded once with all undos. Tiny 3/5-post templates can round to the same total staffing; no minimum saving invented. Capital/life: R1c call 10 estimate (25% cashCost / MACHINERY 13.4, 10% constructionPoints, 300 months). SCH1 keeps the total crew difference and reserves diploma posts for stock records as scanners link checkout to inventory control.",
      "without": {
+      "diplomaTransfer": 1,
       "jobs": {
        "NO_DIPLOMA": 0.11304807184363463,
        "DIPLOMA": 0.05652403592181732
@@ -3712,6 +3781,7 @@
      "id": "hand",
      "name": "Rope and tub",
      "since": "1900",
+     "diplomaTransfer": 96,
      "jobs": {
       "NO_DIPLOMA": 668,
       "DIPLOMA": 113,
@@ -3938,6 +4008,7 @@
      },
      "gen": 0,
      "electricity": 220,
+     "diplomaTransfer": 60,
      "jobs": {
       "NO_DIPLOMA": 308,
       "DIPLOMA": 70,
@@ -4111,8 +4182,9 @@
    "recipeChanges": [
     {
      "entry": "PE19",
-     "source": "research-1900 PE19 [P2.22,P2.23]: hand rolling 0.5->8 t/man-shift (study estimate). R2d mapping estimate: DIPLOMA crew as rolling posts, +15 modern crews; Bessemer/open-hearth process and converter stay independent. Capital/life: R1c call 10 estimate.",
+     "source": "research-1900 PE19 [P2.22,P2.23]: hand rolling 0.5->8 t/man-shift (study estimate). R2d mapping estimate: today's DIPLOMA posts size the rolling crew, +15 modern crews; Bessemer/open-hearth process and converter stay independent. Capital/life: R1c call 10 estimate. SCH1 assigns the extra hand rolling crew to NO_DIPLOMA and reserves diploma posts for mill operation.",
      "without": {
+      "diplomaTransfer": 9797,
       "jobs": {
        "DIPLOMA": 9450
       }
@@ -4121,11 +4193,12 @@
     },
     {
      "entry": "E9",
-     "source": "research-design 3.1 E9 [T4], OTA 1979: ingot casting less yield, 10-15% more direct labour and about 1 MBtu/short ton fuel. Use study estimates -10% steel, +12.5% production posts and 1.2 GJ/t; fuel oil at R2d heating-value estimate 36 MJ/L. Other bands fixed; same melt input. Capital/life: R1c call 10 estimate (25% cashCost / MACHINERY 13.4, 10% constructionPoints, 300 months).",
+     "source": "research-design 3.1 E9 [T4], OTA 1979: ingot casting less yield, 10-15% more direct labour and about 1 MBtu/short ton fuel. Use study estimates -10% steel, +12.5% production posts and 1.2 GJ/t; fuel oil at R2d heating-value estimate 36 MJ/L. Other bands fixed; same melt input. Capital/life: R1c call 10 estimate (25% cashCost / MACHINERY 13.4, 10% constructionPoints, 300 months). SCH1 keeps the total casting crew difference, assigning the excess to ingot handling and diploma posts to caster controls.",
      "without": {
       "makes": {
        "STEEL": -29000.0
       },
+      "diplomaTransfer": 268,
       "jobs": {
        "NO_DIPLOMA": 121.5,
        "DIPLOMA": 78.75
@@ -4189,11 +4262,12 @@
    "recipeChanges": [
     {
      "entry": "E9",
-     "source": "research-design 3.1 E9 [T4], OTA 1979: ingot casting less yield, 10-15% more direct labour and about 1 MBtu/short ton fuel. Use study estimates -10% steel, +12.5% production posts and 1.2 GJ/t; fuel oil at R2d heating-value estimate 36 MJ/L. Other bands fixed; same melt input. Capital/life: R1c call 10 estimate (25% cashCost / MACHINERY 13.4, 10% constructionPoints, 300 months).",
+     "source": "research-design 3.1 E9 [T4], OTA 1979: ingot casting less yield, 10-15% more direct labour and about 1 MBtu/short ton fuel. Use study estimates -10% steel, +12.5% production posts and 1.2 GJ/t; fuel oil at R2d heating-value estimate 36 MJ/L. Other bands fixed; same melt input. Capital/life: R1c call 10 estimate (25% cashCost / MACHINERY 13.4, 10% constructionPoints, 300 months). SCH1 keeps the total casting crew difference, assigning the excess to ingot handling and diploma posts to caster controls.",
      "without": {
       "makes": {
        "STEEL": -12500.0
       },
+      "diplomaTransfer": 137,
       "jobs": {
        "NO_DIPLOMA": 27.0,
        "DIPLOMA": 17.5
@@ -4274,6 +4348,7 @@
      "uses": {
       "DIESEL": 1125000
      },
+     "diplomaTransfer": 94,
      "jobs": {
       "NO_DIPLOMA": 1200,
       "DIPLOMA": 110,
@@ -4485,6 +4560,7 @@
      "name": "Pick and powder",
      "since": "1900",
      "electricity": 28100,
+     "diplomaTransfer": 28,
      "jobs": {
       "NO_DIPLOMA": 360,
       "DIPLOMA": 110,
@@ -4496,8 +4572,9 @@
    "recipeChanges": [
     {
      "entry": "PE15",
-     "source": "research-1900 PE15 [P2.8,P2.12,P2.13]: one colliery 5.5->8.5 short tons/man-day. R2d mapping estimate: unskilled loading crew at fixed output; R1c cutter remains an independent process. Capital/life: R1c call 10 estimate.",
+     "source": "research-1900 PE15 [P2.8,P2.12,P2.13]: one colliery 5.5->8.5 short tons/man-day. R2d mapping estimate: unskilled loading crew at fixed output; R1c cutter remains an independent process. Capital/life: R1c call 10 estimate. SCH1 reserves diploma posts for loader operators.",
      "without": {
+      "diplomaTransfer": 44,
       "jobs": {
        "NO_DIPLOMA": 130.9090909090909
       }
@@ -4506,8 +4583,9 @@
     },
     {
      "entry": "E15",
-     "source": "research-design 4 E15 [T17,T20], US Bureau of Mines IC 9316: 30->149 t/face-worker/day, 60->80% recovery. R2e proxy estimate: unskilled posts are face crew at fixed output; old field tonnes per output 1/0.6 vs modern 1/0.8. Cutter/loader remain independent. Capital/life: R1c call 10 estimate (25% cashCost / MACHINERY 13.4, 10% constructionPoints, 300 months).",
+     "source": "research-design 4 E15 [T17,T20], US Bureau of Mines IC 9316: 30->149 t/face-worker/day, 60->80% recovery. R2e proxy estimate: unskilled posts are face crew at fixed output; old field tonnes per output 1/0.6 vs modern 1/0.8. Cutter/loader remain independent. Capital/life: R1c call 10 estimate (25% cashCost / MACHINERY 13.4, 10% constructionPoints, 300 months). SCH1 reserves diploma posts for operating the powered supports.",
      "without": {
+      "diplomaTransfer": 22,
       "jobs": {
        "NO_DIPLOMA": 952.0
       },
@@ -4592,6 +4670,7 @@
      "name": "Hand-drilled",
      "since": "1900",
      "electricity": 80,
+     "diplomaTransfer": 3,
      "jobs": {
       "NO_DIPLOMA": 52,
       "DIPLOMA": 4,
@@ -4653,6 +4732,7 @@
      "name": "Hand-drilled",
      "since": "1900",
      "electricity": 500,
+     "diplomaTransfer": 29,
      "jobs": {
       "NO_DIPLOMA": 275,
       "DIPLOMA": 34,
@@ -4769,6 +4849,7 @@
       "THERMAL_COAL": 4690
      },
      "electricity": 2800,
+     "diplomaTransfer": 18,
      "jobs": {
       "NO_DIPLOMA": 53,
       "DIPLOMA": 21,
@@ -4981,6 +5062,7 @@
      "name": "Hand-drilled",
      "since": "1900",
      "electricity": 5000,
+     "diplomaTransfer": 20,
      "jobs": {
       "NO_DIPLOMA": 330,
       "DIPLOMA": 24,
@@ -5230,6 +5312,17 @@
      "work": 334,
      "lifeMonths": 300
     }
+   ],
+   "recipeChanges": [
+    {
+     "entry": "1900",
+     "id": "electric-drive",
+     "source": "SCH1 staffing estimate: steam-driven work retains about 15% of the fitted diploma posts. Electric motor drive restores the catalogue's control and maintenance crew.",
+     "without": {
+      "diplomaTransfer": 156
+     },
+     "equipment": "electric-drive"
+    }
    ]
   },
   {
@@ -5382,6 +5475,17 @@
      "work": 40,
      "lifeMonths": 300
     }
+   ],
+   "recipeChanges": [
+    {
+     "entry": "1900",
+     "id": "electric-drive",
+     "source": "SCH1 staffing estimate: steam-driven work retains about 15% of the fitted diploma posts. Electric motor drive restores the catalogue's control and maintenance crew.",
+     "without": {
+      "diplomaTransfer": 10
+     },
+     "equipment": "electric-drive"
+    }
    ]
   },
   {
@@ -5423,6 +5527,17 @@
      },
      "work": 381,
      "lifeMonths": 300
+    }
+   ],
+   "recipeChanges": [
+    {
+     "entry": "1900",
+     "id": "electric-drive",
+     "source": "SCH1 staffing estimate: steam-driven work retains about 15% of the fitted diploma posts. Electric motor drive restores the catalogue's control and maintenance crew.",
+     "without": {
+      "diplomaTransfer": 38
+     },
+     "equipment": "electric-drive"
     }
    ]
   },
@@ -5561,6 +5676,17 @@
      "work": 654,
      "lifeMonths": 300
     }
+   ],
+   "recipeChanges": [
+    {
+     "entry": "1900",
+     "id": "electric-drive",
+     "source": "SCH1 staffing estimate: steam-driven work retains about 15% of the fitted diploma posts. Electric motor drive restores the catalogue's control and maintenance crew.",
+     "without": {
+      "diplomaTransfer": 38
+     },
+     "equipment": "electric-drive"
+    }
    ]
   },
   {
@@ -5672,6 +5798,17 @@
      },
      "work": 21,
      "lifeMonths": 300
+    }
+   ],
+   "recipeChanges": [
+    {
+     "entry": "1900",
+     "id": "electric-drive",
+     "source": "SCH1 staffing estimate: steam-driven work retains about 15% of the fitted diploma posts. Electric motor drive restores the catalogue's control and maintenance crew.",
+     "without": {
+      "diplomaTransfer": 11
+     },
+     "equipment": "electric-drive"
     }
    ]
   },

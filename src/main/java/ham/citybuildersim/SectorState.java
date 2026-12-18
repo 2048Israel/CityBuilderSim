@@ -45,6 +45,17 @@ public final class SectorState {
     public Double energyRatio, waterRatio, roadRatio, healthRatio;
 
     /**
+     * The held utility draws the next statement will bill. Buildings can change between settlement and a save, so
+     * the load's rebuild of their current draw can differ. Keep the actual grid draw and its basis before steam, which
+     * a later change to the steam share still needs. Older saves have no held draw and keep the rebuild's.
+     */
+    public record UtilityDraw(double power, double plannedPower, double powerBeforeSteam,
+                              double plannedPowerBeforeSteam, double powerSurplus,
+                              double highVoltageShare, double water) { }
+
+    public UtilityDraw utilityDraw;
+
+    /**
      * Whether this sector's van fleet is a fact about the sector.
      *
      * Absent - and so false - in every save written before 2026-09-17, which

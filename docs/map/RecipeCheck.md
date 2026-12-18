@@ -1,4 +1,4 @@
-# RecipeCheck.java - 1,197 lines · 43 methods · 3 constants · harnesses
+# RecipeCheck.java - 1,361 lines · 48 methods · 3 constants · harnesses
 
 `ham/citybuildersim/RecipeCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -18,7 +18,7 @@
 >   3. A CITY FOUNDED THE 1900 WAY RUNS THE BEST RECIPE AT ITS PRICES: the value of a month is the model's own sum, equal to the planners' running
 >      cost with the power a works makes and its consumables; two recipes differing in one input flip with the price of it either side of the
 >      break-even; a tie keeps the default and then the file's order; and in the city, the template's figures after the choice are the chosen
->      recipe's, from the driver called outright and from the month
+>      recipe's with the year's qualifications, from the driver called outright and from the month
 >   4. KNOWN AND RUNNABLE: a recipe whose since is after the city's month, or a code not in the catalogue, is never chosen; on a template with a recipe piece the unfitted
 >      part never runs a recipe that needs it, the fitted part never runs one that needs nothing (even when that earns more), and a part with
 >      none it can run runs the default
@@ -44,137 +44,142 @@
 > use has no shipped row), the counts are set on the stacks, and each figure is asserted against the recipes' own and the model's functions. The towns
 > of 1 to 8 are 1900 villages that meet the shipped rows too, so each of their fixtures asks about its own template (choiceOf()), and 9 reads the rows.
 
-**Uses:** [Recipes](Recipes.md) (119), [Good](Good.md) (106), [Recipe](Recipe.md) (82), [BuildingsTemplate](BuildingsTemplate.md) (57), [Game](Game.md) (34), [EquipmentFit](EquipmentFit.md) (33), [JobType](JobType.md) (25), [EquipmentCheck](EquipmentCheck.md) (20), [Equipment](Equipment.md) (12), [BuildingsStacks](BuildingsStacks.md) (10), [FittingCheck](FittingCheck.md) (7), [Sector](Sector.md) (7), [GameFiles](GameFiles.md) (7), [PolicyDates](PolicyDates.md) (5), [Founding](Founding.md) (4), [CityCalendar](CityCalendar.md) (4), [PriceLevel](PriceLevel.md) (3), [BuildingType](BuildingType.md) (3), [Forms1900Check](Forms1900Check.md) (2), [RecipeChanges](RecipeChanges.md) (2), [BuildingCatalog](BuildingCatalog.md) (2), [ResearchCatalog](ResearchCatalog.md) (2), [RecipeChange](RecipeChange.md) (1), [ProcessingSector](ProcessingSector.md) (1), [ExtractionSector](ExtractionSector.md) (1)
+**Uses:** [Recipes](Recipes.md) (130), [Good](Good.md) (115), [Recipe](Recipe.md) (86), [BuildingsTemplate](BuildingsTemplate.md) (61), [JobType](JobType.md) (46), [EquipmentFit](EquipmentFit.md) (42), [Game](Game.md) (36), [EquipmentCheck](EquipmentCheck.md) (23), [JobQualifications](JobQualifications.md) (17), [Equipment](Equipment.md) (12), [BuildingsStacks](BuildingsStacks.md) (11), [FittingCheck](FittingCheck.md) (7), [Sector](Sector.md) (7), [GameFiles](GameFiles.md) (7), [PolicyDates](PolicyDates.md) (5), [Founding](Founding.md) (4), [CityCalendar](CityCalendar.md) (4), [PriceLevel](PriceLevel.md) (3), [BuildingType](BuildingType.md) (3), [Forms1900Check](Forms1900Check.md) (2), [RecipeChange](RecipeChange.md) (2), [RecipeChanges](RecipeChanges.md) (2), [BuildingCatalog](BuildingCatalog.md) (2), [ResearchCatalog](ResearchCatalog.md) (2), [Fitout](Fitout.md) (2), [ProcessingSector](ProcessingSector.md) (1), [ExtractionSector](ExtractionSector.md) (1), [ResearchView](ResearchView.md) (1), [HistoricalRecipeCheck](HistoricalRecipeCheck.md) (1)
 
-**Used by (9):** [FitoutCheck](FitoutCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [NewUnitCheck](NewUnitCheck.md), [PostwarRecipeCheck](PostwarRecipeCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [SubstationCheck](SubstationCheck.md)
+**Used by (10):** [FitoutCheck](FitoutCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [NewUnitCheck](NewUnitCheck.md), [PostwarRecipeCheck](PostwarRecipeCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [StandingThroughputCheck](StandingThroughputCheck.md), [SubstationCheck](SubstationCheck.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 143 | · helpers |
-| 290 | 1. the catalog reads recipes |
-| 439 | 2. a city founded the default way chooses nothing |
-| 480 | 3. a city founded the 1900 way runs the best recipe at its prices |
-| 590 | 4. known and runnable |
-| 681 | 5. the mix |
-| 776 | 6. the fit's gain for a recipe piece |
-| 847 | 7. save and load |
-| 928 | 8. a Game that played a 1900 town, then founded the default way |
-| 960 | 9. the shipped rows |
+| 153 | · helpers |
+| 315 | 1. the catalog reads recipes |
+| 464 | 2. a city founded the default way chooses nothing |
+| 505 | 3. a city founded the 1900 way runs the best recipe at its prices |
+| 667 | 4. known and runnable |
+| 762 | 5. the mix |
+| 874 | 6. the fit's gain for a recipe piece |
+| 1001 | 7. save and load |
+| 1085 | 8. a Game that played a 1900 town, then founded the default way |
+| 1117 | 9. the shipped rows |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 70 | `RecipeCheck.DRIVE` | `EquipmentCheck.DRIVE` |  |
-| 292 | `RecipeCheck.WORKS` | `""" {"buildings": [ {"id": 1, "name": "Test Works", "category": "INDUSTRIAL",...` |  |
-| 306 | `RecipeCheck.BAD` | `""" {"buildings": [ {"id": 1, "name": "Bad Works", "category": "INDUSTRIAL", ...` |  |
+| 72 | `RecipeCheck.DRIVE` | `EquipmentCheck.DRIVE` |  |
+| 317 | `RecipeCheck.WORKS` | `""" {"buildings": [ {"id": 1, "name": "Test Works", "category": "INDUSTRIAL",...` |  |
+| 331 | `RecipeCheck.BAD` | `""" {"buildings": [ {"id": 1, "name": "Bad Works", "category": "INDUSTRIAL", ...` |  |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 66 | `static int fails` |  |
-| 67 | `static PrintStream out` |  |
-| 68 | `static PrintStream quiet` |  |
+| 68 | `static int fails` |  |
+| 69 | `static PrintStream out` |  |
+| 70 | `static PrintStream quiet` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 64 | 1134 | **type** `public class RecipeCheck` | Recipes (R1c): the ways a building runs, as data on its template, chosen at the city's prices in a city founded the 1900 way, set on the template's figures weighted by the buildings of each part of a stack, and saved. |
-| 72 | 4 | `static void check(String label, boolean ok, String detail)` |  |
-| 77 | 1 | `static void check(String label, boolean ok)` |  |
-| 80 | 4 | `static void near(String label, double actual, double expected, double rel)` | A figure against the harness's own, to a relative tolerance (and an absolute floor for a figure that is nothing). |
-| 85 | 5 | `static void quietly(Runnable r)` |  |
-| 92 | 1 | `static void step(Game g, int months)` | One press of the clock, as the player's button makes it, quietly. |
-| 94 | 1 | `static BuildingsStacks stack(Game g, String template)` |  |
-| 96 | 1 | `static BuildingsTemplate template(Game g, String name)` |  |
-| 103 | 1 | `static List<String> choiceOf(Game g, BuildingsTemplate t)` | What the city chose for one template: [the fitted part's recipe id, the unfitted part's], or null when it chose nothing for it (both parts run the default). |
-| 106 | 9 | `static List<String> savedChoice(String json, BuildingsTemplate t)` | What a save file holds for one template's recipe choice, or null when it holds none. |
-| 116 | 1 | `static double cityPrice(Game g, Good good)` |  |
-| 118 | 24 | `public static void main(String[] args) throws Exception` |  |
+| 66 | 1296 | **type** `public class RecipeCheck` | Recipes (R1c): the ways a building runs, as data on its template, chosen at the city's prices in a city founded the 1900 way, set on the template's figures weighted by the buildings of each part of a stack, and saved. |
+| 74 | 4 | `static void check(String label, boolean ok, String detail)` |  |
+| 79 | 1 | `static void check(String label, boolean ok)` |  |
+| 82 | 4 | `static void near(String label, double actual, double expected, double rel)` | A figure against the harness's own, to a relative tolerance (and an absolute floor for a figure that is nothing). |
+| 87 | 5 | `static void quietly(Runnable r)` |  |
+| 94 | 1 | `static void step(Game g, int months)` | One press of the clock, as the player's button makes it, quietly. |
+| 96 | 1 | `static BuildingsStacks stack(Game g, String template)` |  |
+| 98 | 9 | `static BuildingsTemplate template(Game g, String name)` |  |
+| 113 | 1 | `static List<String> choiceOf(Game g, BuildingsTemplate t)` | What the city chose for one template: [the fitted part's recipe id, the unfitted part's], or null when it chose nothing for it (both parts run the default). |
+| 116 | 9 | `static List<String> savedChoice(String json, BuildingsTemplate t)` | What a save file holds for one template's recipe choice, or null when it holds none. |
+| 126 | 1 | `static double cityPrice(Game g, Good good)` |  |
+| 128 | 24 | `public static void main(String[] args) throws Exception` |  |
 
-### helpers (lines 143-289)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 146 | 12 | `static String differs(BuildingsTemplate t, Recipe r)` | Why a template's live figures are not a recipe's (every figure, to the bit), or null when they are. |
-| 159 | 1 | `static boolean runs(BuildingsTemplate t, Recipe r)` |  |
-| 162 | 12 | `static String notMixWithChanges(Game g, BuildingsTemplate t, Recipe fitted, long nf, Recipe unfitted, long nu)` | R2d: the original process-mix law, with every independent equipment undo composed on it. |
-| 176 | 3 | `static Recipe composedChoice(Game g, BuildingsTemplate t, Recipe base, Recipes.Prices prices)` | The process id with its independently chosen recipe undos, as saved by the driver. |
-| 182 | 3 | `static String differs(BuildingsTemplate a, BuildingsTemplate b)` | Two templates' live figures alike, to the bit: the first difference, or null. |
-| 190 | 10 | `static Recipe like(Recipe base, String id, String since, String needs, double makesTimes, double usesTimes, int noDiploma, int ...` | A recipe like `base`, not the default, with the changes asked for: makes and uses times a factor, the posts of NO_DIPLOMA, the draw and what it makes itself (a negative figure leaves it as the base's). |
-| 202 | 11 | `static Recipe plus(Recipe base, Good made, double madeUnits, Good used, double usedUnits)` | `base` with one good more made and one more used: goods a bakery's sector does not declare in its constructor (same id, since and piece as the base's). |
-| 215 | 5 | `static Map<String, String> declared(Game g)` | What every sector declares, by key: the goods it makes and the goods it uses, in the order declared. |
-| 222 | 5 | `static Recipes.Prices frozen(Recipes.Prices p)` | The prices of a moment held still: a Prices whose goods are what they were when this was called (the city's read live, a market moved later would move them). |
-| 229 | 5 | `static double outputValue(Recipe r, Recipes.Prices p)` | What the recipe's output is worth at these prices: its makes alone (the harness sizes a fixture with it). |
-| 236 | 4 | `static double zeroOf(DoubleUnaryOperator affine)` | The x at which an affine function of it is nothing, from its values at 0 and at 1. |
-| 242 | 4 | `static double lead(Recipe a, Recipe b, Recipes.Prices p, Good good, double price)` | What a recipe is worth over another at these prices with one good's price put at `price`: the model's own value() twice. |
-| 248 | 6 | `static Game town(String label, boolean unfitted)` | A town on the goods' literals with its sectors held, founded the 1900 way (every piece unfitted) or the default way. |
-| 255 | 5 | `static GameFiles.Result save10(Game g, String name)` |  |
-| 261 | 8 | `static Game load10(Game from)` |  |
-| 270 | 1 | `static int year(Game g)` |  |
-| 273 | 1 | `static int jan(int year)` | The game month of a calendar year's January: the month Recipes and EquipmentFit ask by since R2 (a year since is known from it). |
-| 276 | 13 | `static List<BuildingsTemplate> parse(String json, String[] said)` | A catalogue reading, with what it reported. |
-
-### 1. the catalog reads recipes (lines 290-438)
+### helpers (lines 153-314)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 338 | 91 | `static void sectionOne()` |  |
-| 430 | 8 | `static boolean throwsOnSet(BuildingsTemplate t, List<Recipe> list)` |  |
+| 156 | 3 | `static String differs(BuildingsTemplate t, Recipe r)` | Why a template's live figures are not a recipe's (every figure, to the bit), or null when they are. |
+| 161 | 4 | `static String differs(BuildingsTemplate t, Recipe r, double diplomaShare)` | The same comparison for a template with calendar qualifications. |
+| 166 | 13 | `private static String differs(BuildingsTemplate t, Recipe r, ToIntFunction<JobType> jobs)` |  |
+| 180 | 1 | `static boolean runs(BuildingsTemplate t, Recipe r)` |  |
+| 183 | 16 | `static String notMixWithChanges(Game g, BuildingsTemplate t, Recipe fitted, long nf, Recipe unfitted, long nu)` | R2d: the original process-mix law, with every independent equipment undo composed on it. |
+| 201 | 3 | `static Recipe composedChoice(Game g, BuildingsTemplate t, Recipe base, Recipes.Prices prices)` | The process id with its independently chosen recipe undos, as saved by the driver. |
+| 207 | 3 | `static String differs(BuildingsTemplate a, BuildingsTemplate b)` | Two templates' live figures alike, to the bit: the first difference, or null. |
+| 215 | 10 | `static Recipe like(Recipe base, String id, String since, String needs, double makesTimes, double usesTimes, int noDiploma, int ...` | A recipe like `base`, not the default, with the changes asked for: makes and uses times a factor, the posts of NO_DIPLOMA, the draw and what it makes itself (a negative figure leaves it as the base's). |
+| 227 | 11 | `static Recipe plus(Recipe base, Good made, double madeUnits, Good used, double usedUnits)` | `base` with one good more made and one more used: goods a bakery's sector does not declare in its constructor (same id, since and piece as the base's). |
+| 240 | 5 | `static Map<String, String> declared(Game g)` | What every sector declares, by key: the goods it makes and the goods it uses, in the order declared. |
+| 247 | 5 | `static Recipes.Prices frozen(Recipes.Prices p)` | The prices of a moment held still: a Prices whose goods are what they were when this was called (the city's read live, a market moved later would move them). |
+| 254 | 5 | `static double outputValue(Recipe r, Recipes.Prices p)` | What the recipe's output is worth at these prices: its makes alone (the harness sizes a fixture with it). |
+| 261 | 4 | `static double zeroOf(DoubleUnaryOperator affine)` | The x at which an affine function of it is nothing, from its values at 0 and at 1. |
+| 267 | 4 | `static double lead(Recipe a, Recipe b, Recipes.Prices p, Good good, double price)` | What a recipe is worth over another at these prices with one good's price put at `price`: the model's own value() twice. |
+| 273 | 6 | `static Game town(String label, boolean unfitted)` | A town on the goods' literals with its sectors held, founded the 1900 way (every piece unfitted) or the default way. |
+| 280 | 5 | `static GameFiles.Result save10(Game g, String name)` |  |
+| 286 | 8 | `static Game load10(Game from)` |  |
+| 295 | 1 | `static int year(Game g)` |  |
+| 298 | 1 | `static int jan(int year)` | The game month of a calendar year's January: the month Recipes and EquipmentFit ask by since R2 (a year since is known from it). |
+| 301 | 13 | `static List<BuildingsTemplate> parse(String json, String[] said)` | A catalogue reading, with what it reported. |
 
-### 2. a city founded the default way chooses nothing (lines 439-479)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 441 | 38 | `static void sectionTwo() throws Exception` |  |
-
-### 3. a city founded the 1900 way runs the best recipe at its prices (lines 480-589)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 482 | 107 | `static void sectionThree()` |  |
-
-### 4. known and runnable (lines 590-680)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 592 | 88 | `static void sectionFour()` |  |
-
-### 5. the mix (lines 681-775)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 684 | 18 | `static String notMix(BuildingsTemplate t, Recipe a, int na, Recipe b, int nb)` | Whether a template's live figures are the mean of two recipes weighted na and nb, the posts and the draw rounded; the first thing that is not, or null. |
-| 703 | 72 | `static void sectionFive()` |  |
-
-### 6. the fit's gain for a recipe piece (lines 776-846)
+### 1. the catalog reads recipes (lines 315-463)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 778 | 68 | `static void sectionSix()` |  |
+| 363 | 91 | `static void sectionOne()` |  |
+| 455 | 8 | `static boolean throwsOnSet(BuildingsTemplate t, List<Recipe> list)` |  |
 
-### 7. save and load (lines 847-927)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 849 | 78 | `static void sectionSeven() throws Exception` |  |
-
-### 8. a Game that played a 1900 town, then founded the default way (lines 928-959)
+### 2. a city founded the default way chooses nothing (lines 464-504)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 930 | 29 | `static void sectionEight()` |  |
+| 466 | 38 | `static void sectionTwo() throws Exception` |  |
 
-### 9. the shipped rows (lines 960-1197)
+### 3. a city founded the 1900 way runs the best recipe at its prices (lines 505-666)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 963 | 10 | `static void stand(Game g, BuildingsTemplate t, int n, int[] direct)` | Stands at least n of the template in the town: bought without construction where the ground has room for it, else put on the books; each order that took the second way adds one to direct[0]. |
-| 975 | 4 | `static double score(Recipe r, Recipes.Prices p)` | A recipe's value for a ranking: not a number is the worst there is, as Recipes.best() reads it. |
-| 984 | 10 | `static String notBest(BuildingsTemplate t, Recipe run, boolean fitted, int month, Recipes.Prices p)` | Why a part does not run the best recipe it can, by the model's own value(), or null when it does: it cannot run it (the default is run where the part can run none), or another it can run is worth more at these prices. |
-| 995 | 202 | `static void sectionNine() throws Exception` |  |
+| 507 | 118 | `static void sectionThree()` |  |
+| 627 | 39 | `static void datedPayrollChoice(Game g, BuildingsTemplate bakery, Recipe base)` | Dated payroll moves the break-even when the two recipes need different crews. |
+
+### 4. known and runnable (lines 667-761)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 669 | 92 | `static void sectionFour()` |  |
+
+### 5. the mix (lines 762-873)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 765 | 27 | `static String notMix(BuildingsTemplate t, Recipe a, int na, Recipe b, int nb, double diplomaShare)` | Whether a template's live figures are the mean of two recipes weighted na and nb, the posts and the draw rounded; the first thing that is not, or null. |
+| 793 | 80 | `static void sectionFive()` |  |
+
+### 6. the fit's gain for a recipe piece (lines 874-1000)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 876 | 112 | `static void sectionSix()` |  |
+| 989 | 5 | `private static long[] driveCrew(Game g, BuildingsStacks fleet, long unfitted)` |  |
+| 995 | 5 | `private static double payrollSaved(long[] before, long[] after, double[] wages)` |  |
+
+### 7. save and load (lines 1001-1084)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1003 | 81 | `static void sectionSeven() throws Exception` |  |
+
+### 8. a Game that played a 1900 town, then founded the default way (lines 1085-1116)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1087 | 29 | `static void sectionEight()` |  |
+
+### 9. the shipped rows (lines 1117-1361)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1120 | 10 | `static void stand(Game g, BuildingsTemplate t, int n, int[] direct)` | Stands at least n of the template in the town: bought without construction where the ground has room for it, else put on the books; each order that took the second way adds one to direct[0]. |
+| 1132 | 4 | `static double score(Recipe r, Recipes.Prices p)` | A recipe's value for a ranking: not a number is the worst there is, as Recipes.best() reads it. |
+| 1141 | 10 | `static String notBest(BuildingsTemplate t, Recipe run, boolean fitted, int month, Recipes.Prices p)` | Why a part does not run the best recipe it can, by the model's own value(), or null when it does: it cannot run it (the default is run where the part can run none), or another it can run is worth more at these prices. |
+| 1152 | 209 | `static void sectionNine() throws Exception` |  |
 

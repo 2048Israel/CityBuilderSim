@@ -483,8 +483,11 @@ public class BuildingsStacks {
     public void setUnfitted(String id, long n) {
         if (id == null) return;
         long c = Math.max(0, Math.min(n, quantity));
+        if (c == getUnfitted(id)) return;
         if (c == 0) unfitted.remove(id);
         else unfitted.put(id, c);
+        template.clearFleetJobs(this);
+        BuildingManager.postsMoved();
     }
 
     /** Every piece some of this stack's buildings lack, with how many, in the pieces' id order; unmodifiable, and empty for a stack that is fully fitted. For the save. */
@@ -502,13 +505,29 @@ public class BuildingsStacks {
     /** The city's fitting queue hears every removal, retirement and a harness's immediate removal included, after the counts are lowered (R1d). */
     void setOnScrap(java.util.function.Consumer<BuildingsStacks> listener) { onScrap = listener; }
 
-    /** After the quantity fell from `before`: the buildings scrapped were the unfitted ones first (the older plants), and no count stays above what stands. */
+    /** The fitting counts that would remain after scrapping buildings, without moving the stack or the fitting queue. */
+    java.util.Map<String, Long> unfittedAfterScrapping(long removed, long remaining) {
+        if (unfitted.isEmpty()) return java.util.Map.of();
+        java.util.Map<String, Long> counts = new java.util.TreeMap<>();
+        unfitted.forEach((id, missing) -> {
+            long n = remainingUnfitted(missing, removed, remaining);
+            if (n > 0) counts.put(id, n);
+        });
+        return counts;
+    }
+
+    /** Scrapping takes the unfitted buildings first (the older plants), bounded by the stock that remains. */
+    private static long remainingUnfitted(long missing, long removed, long remaining) {
+        return Math.min(Math.max(0, missing - Math.max(0, removed)), remaining);
+    }
+
+    /** Updates the fitting counts and queue after the quantity fell from `before`. */
     private void lowerUnfitted(long before) {
         long removed = before - quantity;
         java.util.Iterator<java.util.Map.Entry<String, Long>> it = unfitted.entrySet().iterator();
         while (it.hasNext()) {
             java.util.Map.Entry<String, Long> e = it.next();
-            long n = Math.min(Math.max(0, e.getValue() - Math.max(0, removed)), quantity);
+            long n = remainingUnfitted(e.getValue(), removed, quantity);
             if (n <= 0) it.remove();
             else e.setValue(n);
         }
@@ -597,6 +616,23 @@ public class BuildingsStacks {
     /** The buildings on site with no lot, the front of the site: every building on site where there is no lot. */
     public long getLooseOnSite() {
         return Math.max(0, underConstruction - lotted());
+    }
+
+    /** Counts the equipment absent from the first buildings due to open, in the queue's actual finish order. */
+    void countSiteAbsences(long opening, java.util.Set<String> looseFitted, java.util.Map<String, Long> counts) {
+        countSiteAbsences(opening, 0, looseFitted, counts);
+    }
+
+    void countSiteAbsences(long opening, long skipLoose, java.util.Set<String> looseFitted, java.util.Map<String, Long> counts) {
+        long loose = Math.min(opening, getLooseOnSite() - skipLoose);
+        StackCrew.countAbsences(template, looseFitted, loose, counts);
+        long remaining = opening - loose;
+        for (Lot lot : lots) {
+            if (remaining <= 0) break;
+            long n = Math.min(remaining, lot.buildings);
+            for (String piece : lot.fitOf(template).without()) counts.merge(piece, n, Long::sum);
+            remaining -= n;
+        }
     }
 
     /** The lots on site, front first: copies, for the save and a shell. Empty with none. */
@@ -710,6 +746,7 @@ public class BuildingsStacks {
         if (n < 0 && !mayRemove.test(-n)) throw new IllegalStateException("Housing titles prevent removal");
         long before = quantity;
         quantity += n;
+        if (quantity != before) template.clearFleetJobs(this);
         BuildingManager.postsMoved();
         if (quantity < before) lowerUnfitted(before);
         physicalChanged.accept(this);
@@ -802,7 +839,10 @@ public class BuildingsStacks {
 
         long startedConstruction = underConstruction + finished;
         quantity += finished;
-        if (finished != 0) BuildingManager.postsMoved();
+        if (finished != 0) {
+            template.clearFleetJobs(this);
+            BuildingManager.postsMoved();
+        }
         if (finished > 0) physicalChanged.accept(this);
         constructionProgress = underConstruction > 0 ? remainingOutput : 0;
         lastFinished = finished;
@@ -895,7 +935,7 @@ public class BuildingsStacks {
 
     //getters
     public long getTotalJobs(JobType type) {
-        return (long) template.getJobs(type) * quantity;
+        return template.standingJobs(type, quantity);
     }
 
     public long getQuantity() {
@@ -908,6 +948,7 @@ public class BuildingsStacks {
         if (!mayRemove.test(Math.min(quantity, amount))) throw new IllegalStateException("Housing titles prevent removal");
         long before = quantity;
         quantity = Math.max(quantity - amount, 0);
+        if (quantity != before) template.clearFleetJobs(this);
         BuildingManager.postsMoved();
         if (quantity < before) lowerUnfitted(before);
         physicalChanged.accept(this);
@@ -928,6 +969,7 @@ public class BuildingsStacks {
     public void increaseQuantity(long amount) {
         long before = quantity;
         this.quantity += amount;
+        if (quantity != before) template.clearFleetJobs(this);
         BuildingManager.postsMoved();
         if (quantity < before) lowerUnfitted(before);
     }

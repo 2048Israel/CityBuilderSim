@@ -34,7 +34,8 @@ import java.util.concurrent.Callable;
  *
  *   1. STEP 2 COMES AFTER STEP 1, by Next's button and by Enter, and nothing is founded until Start: the game's city is what it was before New
  *      city; the Enter that went on starts nothing while it is held; Back keeps the spot, the name, the money and what step 2 answered; Esc on
- *      step 2 is Back; Esc with Fine-tune open closes Fine-tune only; Esc and Back on step 1 are the main screen.
+ *      step 2 is Back; Esc with Fine-tune open closes Fine-tune only; Esc and Back on step 1 are the main screen. More options offers no
+ *      equipment choice (SCH1), and Enter on step 2 starts a 1900 city.
  *
  *   2. ITS CONTROLS: the three questions by name with None, Lean and Generous each and None chosen at the start; no sector chip, no Apply and
  *      none of the popup's buttons; Fine-tune's five dials each on its Lever's ends and step as the slider itself has them and its reading (OpeningPolicies.DIALS), the words the
@@ -45,12 +46,12 @@ import java.util.concurrent.Callable;
  *      75%."): None 0 everywhere. A city started with Lean on all three, and with Generous on all three, has those five values from its first
  *      month and on the Policy tab, "Off every wage" as step 2 showed it is its payslip share, and it is, save for save to two months on, the
  *      city whose player set the same five on the PROMISES pages. A Fine-tune dial moved off a question's values unlights its question; moved
- *      back, it lights again. The city is founded through the page on the fixed generated founding (Founding.defaults(), Danzik on seed 4127), as main's checks founded
+ *      back, it lights again. The city is founded through the page on the fixed generated 1900 founding (Danzik on seed 4127), as main's checks founded
  *      it, so the first month pays its seniors the pension promised and the first payroll takes the contribution and the premium (none for Generous), and a Fine-tune rate no
  *      question has reaches the city as it stands (REV-GLB1-B round 1, 17, 19). The EI choices' tooltips say what the game applies: the insured maximum and the months (15).
  *
  *   4. ALL NONE: THE FOUNDING AS IT WAS. Start at once, Start after choices were moved and put back to None, and Enter on None: each city is,
- *      save for save to two months on, the one newGame() founds with the Founding the harness built (Founding.defaults(), and 1900 on gold), made on the page by the
+ *      save for save to two months on, the one newGame() founds with the 1900 Founding the harness built (with and without gold), made on the page by the
  *      same choices, so an option the page drops is a city that differs (REV-GLB1-B round 1, 18); no promise and nothing decided.
  *
  *   5. NOTHING OF THE LAST CITY: founded from a city with promises in force and a dial staged and never applied, step 2 opens on None, and
@@ -237,6 +238,8 @@ public final class OpeningPoliciesCheck {
 
         b.press(MORE);
         check("More options opens its panel, and its link reads \"" + FEWER + "\"", b.hasButton(FEWER) && !b.hasButton(MORE) && b.panelBoxes().size() == 2, b.buttons().toString());
+        check("More options offers no equipment selector", !b.words().contains("Your city's equipment")
+                && !b.hasButton("1900") && !b.hasButton("All fitted"), b.words().toString());
         b.key(KeyCode.ESCAPE);
         check("Esc with More options open closes it only: step 1 stands", b.step() == 1 && b.hasButton(MORE) && b.screen().equals(OpeningBench.foundingScreen()), b.buttons().toString());
         b.press(BACK);
@@ -256,6 +259,7 @@ public final class OpeningPoliciesCheck {
         check("...the city is founded now, named for the page's name " + named + ", on the spot picked, at its founding month",
                 g.getCityName().equals(named) && g.getMonth() == Game.FOUNDING_MONTH && Math.abs(g.getFounding().getEarthLat() - where[0]) < 1e-3,
                 g.getCityName() + " " + g.getMonth() + " " + g.getFounding().getEarthLat() + " against " + where[0]);
+        check("Enter on step 2 starts a 1900 city", g.foundedUnfitted());
         b.close();
     }
 
@@ -391,7 +395,7 @@ public final class OpeningPoliciesCheck {
      */
     static void started(String choice) throws Exception {
         String which = choice + " on all three";
-        Founding f = Founding.defaults();
+        Founding f = Founding.defaults().withUnfitted(true);
         Game g = game("started-" + choice.toLowerCase(Locale.ROOT));
         OpeningBench b = bench(g, 1920, 1080);
         toStepTwo(b, f);
@@ -451,11 +455,12 @@ public final class OpeningPoliciesCheck {
 
     static void none() throws Exception {
         out.println("--- 4. all None: the founding as it was ---");
+        Founding historical = Founding.defaults().withUnfitted(true);
         for (String how : new String[] {"Start pressed at once on None", "Start after choices were moved and put back to None", "Enter on None"}) {
             // The fixed foundings, made by the harness and made on the page by the same choices (REV-GLB1-B round 1, 18): the city founded is held to newGame() of
-            // the one the harness built, so an option the page drops is a city that differs; the second is main's "1900 on gold".
-            for (Founding f : how.startsWith("Start after") ? List.of(Founding.defaults(), Founding.defaults().withUnfitted(true).withGold(true)) : List.of(Founding.defaults())) {
-                String which = how + (f.isUnfitted() ? ", 1900 on gold" : "");
+            // the one the harness built, so an option the page drops is a city that differs. Both foundings are 1900, with gold also tested after returning to None.
+            for (Founding f : how.startsWith("Start after") ? List.of(historical, historical.withGold(true)) : List.of(historical)) {
+                String which = how + (f.isOnGold() ? ", on gold" : "");
                 Game g = game("none");
                 OpeningBench b = bench(g, 1920, 1080);
                 toStepTwo(b, f);
@@ -477,7 +482,7 @@ public final class OpeningPoliciesCheck {
                     default -> start(b);
                 }
                 Founding made = g.getFounding();
-                check(which + ": the page founded what the harness asked: " + f.getCityName() + ", seeds " + f.getWorldSeed() + " and " + f.getPathSeed() + ", " + (f.isUnfitted() ? "1900" : "all fitted") + (f.isOnGold() ? ", on gold" : ""),
+                check(which + ": the page founded what the harness asked: " + f.getCityName() + ", seeds " + f.getWorldSeed() + " and " + f.getPathSeed() + ", 1900",
                         made.getCityName().equals(f.getCityName()) && made.getWorldSeed() == f.getWorldSeed() && made.getPathSeed() == f.getPathSeed() && made.isUnfitted() == f.isUnfitted()
                                 && made.isOnGold() == f.isOnGold() && made.getCash() == f.getCash() && made.getReserveUsd() == f.getReserveUsd(), made.getCityName() + " " + made.getWorldSeed() + " " + made.isUnfitted() + " " + made.isOnGold());
                 Game plain = game("plain");
@@ -631,7 +636,18 @@ public final class OpeningPoliciesCheck {
                 }
             }
         }
+        savedQuote();
         fails += SaveFileCheck.fails - before;
+    }
+
+    /** CUR2. Unlike 60, this quote changes by one bit when reconstructed from its reciprocal. */
+    static void savedQuote() throws Exception {
+        double rate = 49;
+        Game live = game("quote");
+        quietly(() -> { live.newGame(Founding.defaults().withRate(rate)); return null; });
+        check("the exact opening quote differs from the inverse of the unit",
+                live.getForeignAccounts().getRate() == rate && 1 / live.getDenomination().getUnit() != rate);
+        SaveFileCheck.handPlaysOn("opening-quote", live, game("quote-copy"));
     }
 
     /* ----- 7 ----- */
@@ -651,9 +667,9 @@ public final class OpeningPoliciesCheck {
             // The own amounts open on the Standard figures, and the money named by hand: the fields' own words count (REV-GLB1-B round 1, 14).
             b.press("Set your own amounts");
             fits(at + ", step 1 with More options and the own amounts open, the Standard figures in their fields", b, window, FEWER);
-            b.press("name it yourself");
+            b.press("Name it yourself");
             fits(at + ", step 1 with the own amounts open and the money named by hand", b, window, FEWER);
-            b.press("name it after the city");
+            b.press("Name it after the city");
             b.press(FEWER);
             b.press(NEXT);
             fits(at + ", step 2", b, window, START);
@@ -831,6 +847,7 @@ public final class OpeningPoliciesCheck {
         boolean landed = b.until(30_000, () -> b.screen().equals(OpeningBench.mapScreen()));
         check("a spot picked in the dive neither moves it nor cancels it: the city is founded on the spot shown at Start",
                 landed && Math.abs(g.getFounding().getEarthLat() - shown[0]) < 1e-3, b.screen() + " " + signature(g) + " against " + Arrays.toString(shown));
+        check("Start the city on step 2 starts a 1900 city", g.foundedUnfitted());
 
         // 6 and 9: the dive locks the page, and a landing behind the quit question founds nothing.
         toStepTwo(b);
@@ -886,10 +903,181 @@ public final class OpeningPoliciesCheck {
         b.press("Generated");
         b.typeSeed("123456789");
         check("on a generated world the Where line follows the seed typed", b.words().contains(String.format("A generated world, seed %,d.", 123456789L)), b.words().toString());
+        openingMoney(b, g);
         b.close();
     }
 
     /* ----- 11 ----- */
+
+    /** CUR2 on section 10's window. Hold a real quick-start answer through the seed edit. */
+    static void openingMoney(OpeningBench b, Game g) throws Exception {
+        out.println("--- the founding quote follows the place until edited ---");
+        check("Generated starts at par", b.choices().getRate() == ForeignAccounts.OPENING_RATE);
+        b.press("Earth");
+        b.holdAnswers(true);
+        b.quickStart();
+        fixture("the quick start owes the page a spot", b.says("Choosing a place…")
+                && b.until(WAIT_MS, () -> b.held() > 0), b.words().toString());
+        b.typeSeed("1234");
+        b.holdAnswers(false);
+        b.releaseHeld();
+        check("a new seed clears the old choice and its progress line", !b.spotChosen() && !b.says("Choosing a place…"));
+        b.press(FEWER);
+        search(b, "Bogota");
+        Founding peso = b.choices();
+        double cop = FoundingMoney.at("Colombia", peso.getEarthLat(), peso.getEarthLon()).rate();
+        check("Bogota shows its own peso at Colombia's rate", peso.getRate() == cop
+                && peso.getCurrency().name().equals("Bogota peso") && peso.getCurrency().code().equals("BOG")
+                && peso.getCurrency().qualifiedSymbol().equals("B$") && b.says("BOG")
+                && b.moneyText("currencyRate").equals(String.format(java.util.Locale.US, "%,.0f", cop)));
+        b.press(MORE);
+        b.press("Name it yourself");
+        search(b, "Ottawa");
+        Founding cad = b.choices();
+        check("even with the fields open, Ottawa follows Canada until edited", cad.getRate() != cop
+                && cad.getRate() == FoundingMoney.at("Canada", cad.getEarthLat(), cad.getEarthLon()).rate()
+                && b.moneyText("currencyName").equals("Ottawa dollar") && b.moneyText("currencyCode").equals("OTT"));
+        search(b, "Bogota");
+        b.typeMoney("currencyRate", "0");
+        check("zero blocks Next", !b.enabled(NEXT));
+        b.typeMoney("currencyRate", "60");
+        search(b, "Ottawa");
+        check("an edited rate keeps the whole peso after a move", b.choices().getRate() == 60
+                && b.choices().getCurrency().equals(peso.getCurrency()) && b.moneyText("currencyRate").equals("60"));
+        b.typeMoney("currencyCode", "COP");
+        check("a reserved code falls back to the city's code in both the field and the choice",
+                b.moneyText("currencyCode").equals("OTT") && b.choices().getCurrency().code().equals("OTT"));
+        b.typeMoney("currencyName", "crown");
+        b.typeMoney("currencySign", "kr");
+        search(b, "Bogota");
+        check("manual name and sign survive a move", b.choices().getCurrency().equals(Currency.typed("crown", "OTT", "kr", false)));
+        b.press("Currency table");
+        fits("the currency table", b, b.windowSize(), "‹ More options");
+        b.typeMoney("currencySearch", "JPY");
+        b.press(b.buttons().stream().filter(s -> s.startsWith("Japan ")).findFirst().orElseThrow());
+        Founding yen = b.choices();
+        search(b, "Ottawa");
+        check("the table picks Japan's quote and keeps it on a move",
+                yen.getCurrency().name().equals("Bogota yen") && yen.getCurrency().symbol().equals("¥")
+                && yen.getRate() == FoundingMoney.at("Japan", 35.7, 139.7).rate()
+                && b.choices().getRate() == yen.getRate() && b.choices().getCurrency().equals(yen.getCurrency()));
+        b.press("Dollar 1:1");
+        search(b, "Bogota");
+        check("one click restores the local dollar and keeps par on a move",
+                b.choices().getRate() == ForeignAccounts.OPENING_RATE && b.choices().getCurrency().name().endsWith(" dollar"));
+        b.press(FEWER);
+        b.typeMoney("currencyRate", ".5");
+        b.focusField("rateField");
+        b.key(KeyCode.ENTER);
+        fixture("Enter takes the visible sub-dollar quote", b.step() == 2, b.words().toString());
+        start(b);
+        check("the city opens at that quote", g.getForeignAccounts().getRate() == .5
+                && g.getCash() == Founding.Preset.STANDARD.cash() * .5);
+        earlyMoney(b);
+        b.picture();
+        check("the picture city has a name and Start is enabled", !b.choices().getCityName().isBlank() && b.enabled(START));
+    }
+
+    /** A rate or table choice before the first place must stick to its first name. */
+    static void earlyMoney(OpeningBench b) throws Exception {
+        for (boolean table : new boolean[] { false, true }) {
+            unnamedCity(b);
+            b.holdAnswers(true);
+            try {
+                b.quickStart();
+                fixture("quick start's answer is waiting for the unnamed city",
+                        b.until(WAIT_MS, () -> b.held() == 1) && !b.spotChosen() && b.nameShown().isBlank(), b.words().toString());
+                editEarlyMoney(b, table);
+                b.releaseHeld();
+                // A successful quick start brings the measured card itself. A fallback would need a second answer.
+                fixture("quick start supplied the first name and card", b.spotChosen() && !b.nameShown().isBlank()
+                        && b.enabled(NEXT) && b.held() == 0, b.words().toString());
+            } finally {
+                b.holdAnswers(false);
+            }
+            Founding quick = b.choices();
+            String next = quick.getCurrency().code().equals("BOG") ? "Ottawa" : "Bogota";
+            search(b, next);
+            Founding moved = b.choices();
+            check("quick start keeps the " + (table ? "yen choice" : "edited rate") + " and first currency on a move",
+                    quick.getCurrency().code().equals(Currency.deriveCode(quick.getCityName()))
+                            && (table ? quick.getCurrency().name().endsWith(" yen") : quick.getRate() == 60)
+                            && moved.getCityName().equals(next) && moved.getCurrency().equals(quick.getCurrency())
+                            && moved.getRate() == quick.getRate(), quick.getCurrency() + " -> " + moved.getCurrency());
+
+            unnamedCity(b);
+            editEarlyMoney(b, table);
+            search(b, "Bogota");
+            Founding first = b.choices();
+            search(b, "Ottawa");
+            check("before naming, " + (table ? "picking yen" : "editing the rate") + " keeps the first currency",
+                    first.getCurrency().code().equals("BOG") && b.choices().getCurrency().equals(first.getCurrency())
+                            && (table ? first.getCurrency().plural().equals("Bogota yen") : first.getRate() == 60)
+                            && b.choices().getRate() == first.getRate() && b.nameShown().equals("Ottawa"));
+            if (table) {
+                b.press("Name it yourself");
+                b.typeMoney("currencyCode", "QZX");
+                check("a new code keeps the plural yen", b.choices().getCurrency().plural().equals(first.getCurrency().plural()));
+                b.typeMoney("currencySign", "Y");
+                check("a new sign keeps the plural yen", b.choices().getCurrency().plural().equals(first.getCurrency().plural()));
+            } else {
+                b.press("Set your own amounts");
+                b.typeTreasury("2");
+                check("two million US dollars show 120 million locally", b.words().stream().anyMatch(s -> s.equals("Treasury B$120M")),
+                        b.words().stream().filter(s -> s.contains("Treasury")).toList().toString());
+                b.typeMoney("currencyRate", "0");
+                List<String> amounts = b.words().stream().filter(s -> s.startsWith("Treasury ")).toList();
+                // Insane says "nothing". Each funded preset and the custom quote has a treasury.
+                check("no treasury is priced at par on a bad quote", !b.enabled(NEXT)
+                        && amounts.size() == Founding.Preset.values().length - 1
+                        && amounts.stream().allMatch(s -> s.startsWith("Treasury —")), amounts.toString());
+                b.typeMoney("currencyRate", "60");
+                fits("custom local treasury", b, b.windowSize(), FEWER);
+            }
+            b.press("Currency table");
+            if (table) {
+                b.typeMoney("currencySearch", "CAD");
+                b.focusMoney("currencySearch");
+                b.key(KeyCode.ENTER);
+                check("Enter takes the table search's first match", b.choices().getRate() == FoundingMoney.at("Canada", 45, -75).rate()
+                        && b.step() == 1 && b.hasButton("Currency table"));
+                b.press("Currency table");
+            }
+            b.typeSearch("Tokyo");
+            b.focusField("searchField");
+            b.key(KeyCode.ENTER);
+            check("Enter still picks a place with the currency table open",
+                    b.nameShown().equals("Tokyo") && b.searchShown().isBlank() && b.step() == 1);
+            b.toMenu();
+            check("leaving the open table releases the founding controls", b.releasedFoundingPage());
+        }
+    }
+
+    static void unnamedCity(OpeningBench b) throws Exception {
+        b.toMenu();
+        b.press("New city");
+        b.replaceIfAsked(WAIT_MS);
+        fixture("an unnamed Earth city", b.until(WAIT_MS, b::earthKnown) && b.nameShown().isBlank(), b.nameShown());
+        b.press(MORE);
+    }
+
+    static void editEarlyMoney(OpeningBench b, boolean table) throws Exception {
+        if (table) {
+            b.press("Currency table");
+            b.typeMoney("currencySearch", "JPY");
+            String japan = b.buttons().stream().filter(s -> s.startsWith("Japan ")).findFirst().orElseThrow();
+            b.focus(japan);
+            b.key(KeyCode.ENTER);
+            check("Enter picks the focused currency row", !b.hasButton(japan) && b.step() == 1);
+            if (b.hasButton(japan)) b.press(japan);
+        } else b.typeMoney("currencyRate", "60");
+    }
+
+    static void search(OpeningBench b, String place) throws Exception {
+        b.typeSearch(place);
+        b.press(b.buttons().stream().filter(s -> s.startsWith(place + " ")).findFirst().orElseThrow());
+        fixture(place + " measured", b.until(WAIT_MS, () -> b.enabled(NEXT)), b.words().toString());
+    }
 
     /** One case of the section: a fixture or a press that cannot be made stops that case only, as a FAIL line, and the next case goes on. */
     static void caseOf(String name, Callable<Void> c) throws Exception {
@@ -1212,8 +1400,8 @@ public final class OpeningPoliciesCheck {
     }
 
     /**
-     * Step 2 as a player reaches it with a founding's own choices made on step 1, on a generated world: Generated, the city's name, the world's seed and the path's, the
-     * equipment and the gold box, then Next. The founding the page makes of them is the one given (REV-GLB1-B round 1, 18): the page is held to it by what it founds.
+     * Step 2 as a player reaches it on a generated world: Generated, the city's name, the world's seed and the path's, the gold box, then Next.
+     * The 1900 founding the page makes of them is the one given (REV-GLB1-B round 1, 18): the page is held to it by what it founds.
      */
     static void toStepTwo(OpeningBench b, Founding f) throws Exception {
         b.toMenu();
@@ -1227,7 +1415,6 @@ public final class OpeningPoliciesCheck {
         b.typeName(f.getCityName());
         b.typeSeed(String.valueOf(f.getWorldSeed()));
         b.typePathSeed(String.valueOf(f.getPathSeed()));
-        b.press(f.isUnfitted() ? "1900" : "All fitted");
         if (f.isOnGold()) b.press("Start on gold");
         b.press(FEWER);
         fixture("Next is lit on the generated world with its choices made", b.enabled(NEXT), b.buttons().toString());

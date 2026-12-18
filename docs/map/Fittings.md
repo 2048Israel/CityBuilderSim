@@ -1,4 +1,4 @@
-# Fittings.java - 150 lines · 14 methods · 0 constants · model
+# Fittings.java - 157 lines · 15 methods · 0 constants · model
 
 `ham/citybuildersim/Fittings.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -31,7 +31,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 21 | 130 | **type** `public final class Fittings` | The fittings on site: pieces of equipment ordered for a standing building and not yet worked, first ordered first worked. |
+| 21 | 137 | **type** `public final class Fittings` | The fittings on site: pieces of equipment ordered for a standing building and not yet worked, first ordered first worked. |
 | 27 | 24 | **type** `public static final class Job` | One fitting on site, and the shape a save writes it in (DataSave.fittings; public fields for Gson, as BuildingManager.ContractRecord is). |
 | 37 | 1 | `public Job()` _(in Fittings.Job)_ |  |
 | 39 | 6 | `Job(int templateId, String pieceId, String payer, double pointsLeft)` _(in Fittings.Job)_ |  |
@@ -41,10 +41,11 @@
 | 61 | 5 | `public int onSite(int templateId, String pieceId)` | How many fittings of this piece are on site for this template (the buildings being fitted, not yet fitted). |
 | 68 | 4 | `public boolean hasOnSite(String payer)` | Whether this payer has a fitting on site: a sector fits one at a time. |
 | 74 | 1 | `public boolean isEmpty()` | Whether nothing is on site. |
-| 77 | 5 | `public double pointsOwed()` | The points of work still owed on every fitting on site. |
-| 94 | 14 | `public void scrapped(int templateId, java.util.function.ToLongFunction<String> unfittedLeft)` | After buildings of a template were scrapped (R1d; BuildingsStacks.lowerUnfitted(), the unfitted ones first): of each piece, the jobs past the count of its buildings still unfitted, `unfittedLeft`, are cancelled, the n... |
-| 115 | 15 | `public List<Job> work(double points)` | Works `points` off the jobs in the order placed: the first job's remainder first, then the next, and so on until the points are gone. |
-| 132 | 1 | `public void clear()` | Forgets every job: for a harness. |
-| 135 | 5 | `public List<Job> view()` | The jobs on site, in the order placed, as copies: for the save and for the harnesses. |
-| 142 | 8 | `public void restore(List<Job> saved)` | Puts back the jobs a save carries (null or empty: none), replacing any on site; a job with no piece, no payer or points that are not a number is skipped. |
+| 76 | 6 | `java.util.Set<Integer> templatesOnSite()` |  |
+| 84 | 5 | `public double pointsOwed()` | The points of work still owed on every fitting on site. |
+| 101 | 14 | `public void scrapped(int templateId, java.util.function.ToLongFunction<String> unfittedLeft)` | After buildings of a template were scrapped (R1d; BuildingsStacks.lowerUnfitted(), the unfitted ones first): of each piece, the jobs past the count of its buildings still unfitted, `unfittedLeft`, are cancelled, the n... |
+| 122 | 15 | `public List<Job> work(double points)` | Works `points` off the jobs in the order placed: the first job's remainder first, then the next, and so on until the points are gone. |
+| 139 | 1 | `public void clear()` | Forgets every job: for a harness. |
+| 142 | 5 | `public List<Job> view()` | The jobs on site, in the order placed, as copies: for the save and for the harnesses. |
+| 149 | 8 | `public void restore(List<Job> saved)` | Puts back the jobs a save carries (null or empty: none), replacing any on site; a job with no piece, no payer or points that are not a number is skipped. |
 

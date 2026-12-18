@@ -153,7 +153,10 @@ public class BuildingManager {
     /** The builders' labour index: their wage bill a point today over at founding. One with no wages to read. */
     public double buildersWageIndex() {
         if (buildersWages == null) return 1;
-        double then = buildersWages.perPointAtFounding();
+        return buildersWageIndex(buildersWages.perPointAtFounding());
+    }
+
+    private double buildersWageIndex(double then) {
         double now = buildersWages.perPointToday();
         // Before the labour market has priced anybody (a city not yet stepped)
         // there is no wage today to read, and the price is the founding one.
@@ -179,16 +182,33 @@ public class BuildingManager {
         return nonMaterialCost(fit.cashCost(), fit.points());
     }
 
+    /** A lower shell bill at either side of the builders' founding wages, valid for every equipment choice. */
+    double nonMaterialFloor(Fitout bare) {
+        return Math.min(nonMaterialCost(bare), nonMaterialCost(bare.cashCost(), bare.template().getConstructionPoints()));
+    }
+
     private double nonMaterialCost(double cash, double points) {
         if (buildersWages == null) return cash;
         double then = buildersWages.perPointAtFounding();
         if (!(then > 0)) return cash;
+        return nonMaterialCost(cash, points, then, buildersWageIndex(then));
+    }
+
+    private double nonMaterialCost(double cash, double points, double then, double wageIndex) {
         // The cash cost is struck at the expected price level (0.7.42), so its
         // founding labour is the cash over that level, taken out at the level
         // and put back at today's wages - see THE CASH IS STRUCK AT THE
         // EXPECTED LEVEL.
         double labourThen = Math.min(cash / expectedLevel, points * then);
-        return cash - labourThen * expectedLevel + labourThen * buildersWageIndex();
+        return cash - labourThen * expectedLevel + labourThen * wageIndex;
+    }
+
+    /** Each template in one price calculation uses the same depot crew and wages. */
+    private java.util.function.ToDoubleFunction<BuildingsTemplate> nonMaterialCosts() {
+        double then = buildersWages == null ? 0 : buildersWages.perPointAtFounding();
+        if (!(then > 0)) return BuildingsTemplate::getCashCost;
+        double index = buildersWageIndex(then);
+        return t -> nonMaterialCost(t.getCashCost(), t.getConstructionPoints(), then, index);
     }
 
     /** ...its labour part alone, at today's wages. */
@@ -242,8 +262,8 @@ public class BuildingManager {
     public double basePricePerPoint() {
         // Found once in a reading of the advice (AP12, WorksValue's THE DEAREST READS): every order it quotes asks for it.
         WorksValue.Reading held = WorksValue.readingOf(this);
-        return held == null ? pricePerPointOf(this::nonMaterialCost)
-                : held.figure(WorksValue.Figure.BASE_PRICE_PER_POINT, () -> pricePerPointOf(this::nonMaterialCost));
+        return held == null ? pricePerPointOf(nonMaterialCosts())
+                : held.figure(WorksValue.Figure.BASE_PRICE_PER_POINT, () -> pricePerPointOf(nonMaterialCosts()));
     }
 
     /**
@@ -5348,6 +5368,7 @@ public class BuildingManager {
 
         // Stack does not exist
         BuildingsStacks newStack = new BuildingsStacks(template, 0);
+        template.attachCrewStack(newStack);
         newStack.setOnScrap(s -> onScrap.accept(s));
         stacks.add(newStack);
         newStack.bindHousing(n -> housing.mayRemove(newStack, n), housing::physicalChanged);
@@ -5991,13 +6012,18 @@ public class BuildingManager {
                 BuildingsStacks stack = stacks.get(k);
                 String siteKey = ConstructionControl.keyOf(stack.getBuilding());
                 ConstructionControl.Abroad rec = control.abroadOf(siteKey);
+                double abroadOffer = rec == null ? 0 : Math.min(rec.owed, rec.pace);
+                java.util.Set<String> looseFit = null;
+                if (newUnitGame != null && stack.getLooseOnSite() > 0
+                        && stack.getConstructionProgress() + share[k] + abroadOffer >= stack.pointsOfFirst(1))
+                    looseFit = StackCrew.looseFit(newUnitGame, stack);
                 if (rec == null) {
                     stack.advanceConstruction(share[k]);
                     pointsBuilt += stack.getLastApplied();
                 } else {
                     // The part handed to the foreign crews (FC2b) is built at the pace struck at the handover, apart from
                     // the share the city's crews' rule gave the rest: pointsBuilt stays the city's crews' and FC2's pooled work.
-                    stack.advanceConstruction(share[k], Math.min(rec.owed, rec.pace), rec.owed, rec.materials);
+                    stack.advanceConstruction(share[k], abroadOffer, rec.owed, rec.materials);
                     double abroad = stack.getLastAbroadApplied();
                     rec.owed = Math.max(0, rec.owed - abroad);
                     rec.materials = Math.max(0, rec.materials - stack.getLastAbroadMaterials());
@@ -6014,7 +6040,7 @@ public class BuildingManager {
                 if (stack.getLastFinished() > 0) {
                     // ...with what each order's buildings come without, as their lots froze it (R1e), and those no order fitted out.
                     finished.add(new Completion(stack.getBuilding().getName(), stack.getLastFinished(),
-                            stack.getLastFinishedLoose(), stack.getLastFinishedWithout(), stack.getBuilding().getHousingRecipe()));
+                            stack.getLastFinishedLoose(), stack.getLastFinishedWithout(), stack.getBuilding().getHousingRecipe(), looseFit));
                 }
                 // ...and the gravel roads whose paving opened with them (0.7.70).
                 retirePaved(stack);
@@ -7212,7 +7238,17 @@ public class BuildingManager {
      */
     public OrderAbroad abroadOfOrder(double pointsAhead, double abroadAhead, double pointsEach, long n, BuildingsTemplate of,
                                      java.util.Map<BuildingsTemplate, Double> siteAhead) {
-        ForeignTerms now = foreignTerms();
+        return abroadOfOrder(foreignTerms(), pointsAhead, abroadAhead, pointsEach, n, of, siteAhead);
+    }
+
+    /** One read-only quantity search shares the current terms across all its quotes. */
+    OrderAbroad abroadOfOrder(ForeignTerms now, double pointsEach, long n, BuildingsTemplate of) {
+        return abroadOfOrder(now, 0, 0, pointsEach, n, of, java.util.Map.of());
+    }
+
+    /** A fit decision holds the current terms while each alternative projects its own order and the run's earlier sites. */
+    OrderAbroad abroadOfOrder(ForeignTerms now, double pointsAhead, double abroadAhead, double pointsEach, long n,
+                              BuildingsTemplate of, java.util.Map<BuildingsTemplate, Double> siteAhead) {
         if (now == null) return null;
         double ahead = Double.isNaN(pointsAhead) ? 0 : Math.max(0, pointsAhead);
         double away = Double.isNaN(abroadAhead) ? 0 : Math.max(0, Math.min(ahead, abroadAhead));
@@ -7223,7 +7259,7 @@ public class BuildingManager {
         java.util.Map<BuildingsTemplate, Double> site = new java.util.LinkedHashMap<>();
         if (placed && siteAhead != null) siteAhead.forEach((t, p) -> { if (t != null && p != null && p > 0) site.merge(t, p, Double::sum); });
         if (placed) site.merge(of, own, Double::sum);
-        double base = placed ? pricePerPointWith(this::nonMaterialCost, site) : now.base();
+        double base = placed ? pricePerPointWith(nonMaterialCosts(), site) : now.base();
         double world = placed ? exchangeRate * pricePerPointWith(BuildingsTemplate::getFoundingCashCost, site) : now.world();
         double first = BuildersShort.excessShare(world, base);
         double threshold = BuildersShort.thresholdMonths(first);
@@ -7491,6 +7527,56 @@ public class BuildingManager {
     public double orderPriceMultiplier(OrderAbroad a, long n) {
         if (a == null) return 1;
         return BuildersShort.multiplier(a.fromMonths(), a.stepMonths(), n, a.thresholdMonths(), a.share());
+    }
+
+    /**
+     * Lower scarcity multiple for a fixed fit throughout a count interval.
+     * The first foreign share is a ratio of two sums of fixed site weights plus
+     * this order's points times constant prices, so its extrema are at the ends.
+     */
+    double lowerOrderScarcityMultiplier(ForeignTerms terms, Fitout fit, long low, long high) {
+        if (terms == null || fit.points() <= 0) return 1;
+        BuildingsTemplate template = fit.template();
+        OrderAbroad first = abroadOfOrder(terms, fit.points(), low, template);
+        OrderAbroad last = low == high ? first : abroadOfOrder(terms, fit.points(), high, template);
+        if (low == high) return orderPriceMultiplier(first, low);
+        double from = first.fromMonths(), step = first.stepMonths();
+        double early = Math.min(first.thresholdMonths(), last.thresholdMonths());
+        double late = Math.max(first.thresholdMonths(), last.thresholdMonths());
+        double leastHome = BuildersShort.homeUnits(from, step, low, early);
+        double mostHome = BuildersShort.homeUnits(from, step, high, late);
+        // The guaranteed foreign share grows with both its first price and the
+        // book it serves. Count only work abroad even under the latest threshold.
+        double away = Math.max(0, low - mostHome);
+        double month = BuildersShort.foreignMonth(foreignBookPoints() + away * fit.points(), late, largestDepotPoints());
+        double share = BuildersShort.excessAt(BuildersShort.premium(early), month + control.abroadMonth(), terms.output());
+        // Both guaranteed costs are totals for the whole interval. The unknown
+        // work costs at least zero and is left out. Domestic work is priced
+        // by the same sum/integral; check both sides of their crossover.
+        long full = (long) Math.floor(leastHome);
+        double home = full * BuildersShort.meanPremium(from, step, full)
+                + (leastHome - full) * BuildersShort.premium(from + full * step);
+        long integrated = BuildersShort.EXACT_SUM_MOST + 1;
+        if (full < integrated && mostHome >= integrated)
+            home = Math.min(home, integrated * BuildersShort.meanPremium(from, step, integrated));
+        double floor = 1 + (home + away * share) / high;
+        return Double.isFinite(floor) ? Math.max(1, floor * (1 - 1e-12)) : 1;
+    }
+
+    /** Even the largest eligible crew share in the range must finish the
+     * points already on the site and the smallest order in the range. */
+    double orderWaitFloor(BuildingsTemplate t, long lo, long hi, double points, double output) {
+        if (addsToTheBuilders(t) || firstOn(null, 0)) return 0;
+        BuildingsStacks stack = getStack(t);
+        double ahead = stack == null || stack.getUnderConstruction() <= 0 ? 0
+                : Math.max(0, stack.pointsOnSite() - stack.getConstructionProgress());
+        double owed = ahead + hi * points;
+        if (!(owed > 0)) return 0;
+        // Under weighted water filling, increasing a site's weight leaves
+        // every other site's allocation unchanged or lower, including sites
+        // capped by a build time. Its own share cannot fall.
+        double extra = hi * (points - t.getConstructionPoints());
+        return ruleWait(t, hi, extra, output) * ((ahead + lo * points) / owed) * (1 - 1e-12);
     }
 
     /** Points still owed on the builders' own sites served first (buildersOwnOnSite()): buildings on site over their points, less progress, as basePricePerPoint() counts each stack. */
@@ -7926,6 +8012,18 @@ public class BuildingManager {
                     : target / rates.get(key) : Double.NaN;
         }
         return wait == Double.MAX_VALUE ? Double.NaN : priorityWait(floored(wait, floor), siteOutput);
+    }
+
+    /** The competing weight for a new ordinary site. NaN when the city can put a group ahead of it. */
+    double ordinaryNewSiteOtherWeight(BuildingsTemplate t) {
+        if (isOnSite(t) || control.isPrioritySet() || priorityPoints() > 0 || unburiedNow() > 0 || waterRuleOn()
+                || addsToTheBuilders(t)) return Double.NaN;
+        if (buildersFirstOn)
+            for (BuildingsStacks stack : stacks)
+                if (stack.getUnderConstruction() > 0 && addsToTheBuilders(stack.getBuilding())) return Double.NaN;
+        double weight = 0;
+        for (double[] site : quotedSites(null, 0, 0).values()) weight += site[0];
+        return weight;
     }
 
     /**
@@ -8502,6 +8600,8 @@ public class BuildingManager {
         public final long loose;
         /** ...and of the rest, how many came without each piece, by id, as their orders froze them: unmodifiable (R1e). */
         public final java.util.Map<String, Long> without;
+        /** Legacy fit at the start of its opening pass, before newer lots from this stack finish. */
+        final java.util.Set<String> looseFit;
 
         /** `quantity` opened, every one loose: a finish decided at the finish, as before R1e. */
         Completion(String building, long quantity) {
@@ -8513,10 +8613,16 @@ public class BuildingManager {
         }
 
         Completion(String building, long quantity, long loose, java.util.Map<String, Long> without, HousingRecipe housingRecipe) {
+            this(building, quantity, loose, without, housingRecipe, null);
+        }
+
+        Completion(String building, long quantity, long loose, java.util.Map<String, Long> without, HousingRecipe housingRecipe,
+                   java.util.Set<String> looseFit) {
             this.housingRecipe = housingRecipe;
             this.building = building;
             this.quantity = quantity;
             this.loose = Math.max(0, Math.min(quantity, loose));
+            this.looseFit = looseFit;
             this.without = without == null || without.isEmpty() ? java.util.Map.of()
                     : java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(without));
         }
@@ -8700,7 +8806,10 @@ public class BuildingManager {
     public long getJobsUnderConstruction() {
         long jobs = 0;
         for (BuildingsStacks stack : getStacksUnderConstruction()) {
-            jobs += (long) stack.getUnderConstruction() * newUnit(stack.getBuilding()).getTotalJobs();
+            BuildingsTemplate t = stack.getBuilding();
+            if (newUnitGame != null && newUnitGame.foundedUnfitted() && t.hasRecipeChoice()) {
+                for (long posts : StackCrew.onSite(newUnitGame, stack)) jobs += posts;
+            } else jobs += stack.getUnderConstruction() * t.getTotalJobs();
         }
         return jobs;
     }
@@ -8875,8 +8984,11 @@ public class BuildingManager {
      * A post is counted once, whoever pays it.
      */
     public long getPostsWithheld(JobType type) {
+        return getPostsWithheld(type, heldPosts());
+    }
+
+    private long getPostsWithheld(JobType type, HeldPosts held) {
         // ...and the grid units' posts the wires' load does not call for (ASH1, THE GRID UNITS' POSTS), whether or not a sector hook is set.
-        HeldPosts held = heldPosts();
         if (held != null) {
             long withheld = gridWithheld(held.grid[type.ordinal()]);
             if (offeredShare != null) {
@@ -8900,6 +9012,18 @@ public class BuildingManager {
             withheld += e.getValue() - postsOffered(e.getValue(), offeredShareOf(e.getKey(), type));
         }
         return withheld;
+    }
+
+    /** Read the job counts and their total together, with the same rounding as a single job's count. */
+    long getPostsWithheld(JobType[] jobs, long[] byJob) {
+        HeldPosts held = heldPosts();
+        long total = 0;
+        for (JobType job : jobs) {
+            long withheld = getPostsWithheld(job, held);
+            byJob[job.ordinal()] = withheld;
+            total += withheld;
+        }
+        return total;
     }
 
     /**
@@ -8967,7 +9091,7 @@ public class BuildingManager {
     }
 
     /** Every post of a job type the grid units have, offered or not: the held stack sum in a pass, the walk of the stacks otherwise. */
-    private long gridPosts(JobType type) {
+    long gridPosts(JobType type) {
         HeldPosts held = heldPosts();
         if (held != null) return WorksValue.compared(held.grid[type.ordinal()], () -> gridPosts(type));
         long posts = 0;
@@ -8980,6 +9104,19 @@ public class BuildingManager {
     /** The posts of a job type the grid units offer this month, at the share of the wires' carry used: what their payroll is struck on (Substations.costs()). */
     public long getGridPostsOffered(JobType type) {
         return postsOffered(gridPosts(type), gridShareNow());
+    }
+
+    /** Signed change in grid posts offered at today's share, after both templates' ordered closures. */
+    long[] gridPostsOfferedChange(Game game, BuildingsTemplate unit, long count) {
+        BuildingsTemplate other = getTemplate(unit.getId() == Substations.ID ? Substations.DISTRIBUTION_ID : Substations.ID);
+        long[] before = StackCrew.standing(game, unit, 0);
+        long[] after = StackCrew.standing(game, unit, count);
+        long[] otherPosts = other == null ? new long[before.length] : StackCrew.standing(game, other, 0);
+        double share = gridShareNow();
+        for (int i = 0; i < after.length; i++) {
+            after[i] = postsOffered(after[i] + otherPosts[i], share) - postsOffered(before[i] + otherPosts[i], share);
+        }
+        return after;
     }
 
     /** getPostsWithheld() over every job type. */
@@ -9217,15 +9354,15 @@ public class BuildingManager {
      * with buildings on site. The stack, its template and what it is keyed by are untouched; what is standing keeps
      * the installed figures (totalBySector()).
      */
-    private java.util.function.Function<BuildingsTemplate, NewUnit> newUnits = NewUnit::standing;
+    private Game newUnitGame;
 
-    /** Game hands in how a new building of a template is resolved (NewUnit.of()); null puts back the template as it stands. */
-    public void setNewUnits(java.util.function.Function<BuildingsTemplate, NewUnit> resolve) {
-        newUnits = resolve == null ? NewUnit::standing : resolve;
+    /** The game resolves a new building and the eventual crew of its construction sites. */
+    void setNewUnitGame(Game game) {
+        newUnitGame = game;
     }
 
     /** One new building of `t` as it would open now (NewUnit.of()); null for none. */
-    public NewUnit newUnit(BuildingsTemplate t) { return t == null ? null : newUnits.apply(t); }
+    public NewUnit newUnit(BuildingsTemplate t) { return NewUnit.of(newUnitGame, t, 1); }
 
     /** Buildings on site only, each read as the new building it will open as (QN1): a sector's posts, output and input to come. */
     public double underConstructionOfNew(String sector, java.util.function.ToDoubleFunction<NewUnit> getter) {
@@ -9248,12 +9385,63 @@ public class BuildingManager {
     }
 
     /**
-     * The posts of one tier that a sector's buildings under construction will offer when they open: buildings on site
-     * times the jobs of that tier each will open with (BA1; QN1, newUnit()). Sector.staffing() counts them as spoken for, since with more than
+     * The posts of one tier that a sector's buildings under construction will offer when they open.
+     * Sector.staffing() counts them as spoken for, since with more than
      * one order on site two of them must not be staffed from the same spare workers.
      */
     public double postsOnSite(String sector, JobType job) {
-        return underConstructionOfNew(sector, u -> u.getJobs(job));
+        return siteJobArray(sector, null)[job.ordinal()];
+    }
+
+    /** Committed crew change since the last hiring pass, with any site in the request omitted. */
+    double[] siteJobArray(String sector, BuildingsTemplate excluded) {
+        double[] posts = new double[JobType.values().length];
+        var paidFits = newUnitGame == null ? java.util.Set.<Integer>of() : newUnitGame.getFittings().templatesOnSite();
+        if (newUnitGame != null && FleetEconomics.hasSectorForms(sector)) {
+            boolean hasCommitment = false;
+            for (BuildingsStacks stack : stacks) {
+                BuildingsTemplate t = stack.getBuilding();
+                if (!FleetEconomics.covers(t, sector)) continue;
+                if (paidFits.contains(t.getId()) || stack.getUnderConstruction() > 0 && t != excluded
+                        && !getControl().isCancelling(ConstructionControl.keyOf(t))) {
+                    hasCommitment = true;
+                    break;
+                }
+            }
+            if (!hasCommitment) return posts;
+            var before = new java.util.LinkedHashMap<BuildingsTemplate, FleetEconomics.State>();
+            var after = new java.util.LinkedHashMap<BuildingsTemplate, FleetEconomics.State>();
+            for (BuildingsStacks stack : stacks) {
+                BuildingsTemplate t = stack.getBuilding();
+                if (!FleetEconomics.covers(t, sector)) continue;
+                String[] ids = t.runningRecipeIds();
+                before.put(t, FleetEconomics.installed(stack, ids));
+                after.put(t, StackCrew.committed(newUnitGame, stack, t != excluded, ids));
+            }
+            long[] change = FleetEconomics.sectorChange(newUnitGame, sector, before, after);
+            for (int i = 0; i < posts.length; i++) posts[i] = change[i];
+            return posts;
+        }
+        for (BuildingsStacks stack : stacks) {
+            BuildingsTemplate t = stack.getBuilding();
+            if (!t.getSector().equals(sector)) continue;
+            long count = t == excluded ? 0 : stack.getUnderConstruction();
+            if (count == 0 && !paidFits.contains(t.getId())) continue;
+            if (newUnitGame == null) {
+                for (JobType job : JobType.values()) posts[job.ordinal()] += count * (double) t.getJobs(job);
+            } else {
+                String[] ids = t.runningRecipeIds();
+                long[] committed = FleetEconomics.crewAt(newUnitGame, t, StackCrew.committed(newUnitGame, stack, t != excluded, ids));
+                for (JobType job : JobType.values()) posts[job.ordinal()] += committed[job.ordinal()] - stack.getTotalJobs(job);
+            }
+        }
+        return posts;
+    }
+
+    double committedLicencePosts(JobType licence) {
+        double posts = 0;
+        for (String sector : Sectors.KEYS) posts += postsOnSite(sector, licence);
+        return posts;
     }
 
     /**
@@ -9268,7 +9456,7 @@ public class BuildingManager {
         for (BuildingsStacks stack : stacks) {
             BuildingsTemplate t = stack.getBuilding();
             if (!t.getOperator().equals(sector)) continue;
-            for (JobType j : JobType.values()) out[j.ordinal()] += (long) stack.getQuantity() * t.getJobs(j);
+            for (JobType j : JobType.values()) out[j.ordinal()] += stack.getTotalJobs(j);
         }
         return out;
     }
@@ -9279,7 +9467,7 @@ public class BuildingManager {
         for (BuildingsStacks stack : stacks) {
             BuildingsTemplate t = stack.getBuilding();
             if (!t.getSector().equals(sector)) continue;
-            for (JobType j : JobType.values()) out[j.ordinal()] += (long) stack.getQuantity() * t.getJobs(j);
+            for (JobType j : JobType.values()) out[j.ordinal()] += stack.getTotalJobs(j);
         }
         return out;
     }
@@ -9290,7 +9478,7 @@ public class BuildingManager {
         for (BuildingsStacks stack : stacks) {
             BuildingsTemplate t = stack.getBuilding();
             if (!t.getOperator().equals(sector) || t.getSector().equals(sector)) continue;
-            for (JobType j : JobType.values()) out[j.ordinal()] += (long) stack.getQuantity() * t.getJobs(j);
+            for (JobType j : JobType.values()) out[j.ordinal()] += stack.getTotalJobs(j);
         }
         return out;
     }
@@ -9301,7 +9489,7 @@ public class BuildingManager {
         for (BuildingsStacks stack : stacks) {
             BuildingsTemplate t = stack.getBuilding();
             if (!t.isPort() || t.berthCargo() != kind) continue;
-            for (JobType j : JobType.values()) out[j.ordinal()] += (long) stack.getQuantity() * t.getJobs(j);
+            for (JobType j : JobType.values()) out[j.ordinal()] += stack.getTotalJobs(j);
         }
         return out;
     }
@@ -9558,7 +9746,7 @@ public class BuildingManager {
 
             double posts = 0, staffed = 0;
             for (JobType job : JobType.values()) {
-                int n = t.getJobs(job);
+                double n = t.averageJobs(job);
                 if (n == 0) continue;
                 posts += n;
                 staffed += n * (job.ordinal() < jobFillRate.length
@@ -9598,7 +9786,7 @@ public class BuildingManager {
 
             double posts = 0, staffed = 0;
             for (JobType job : JobType.values()) {
-                int n = t.getJobs(job);
+                double n = t.averageJobs(job);
                 if (n == 0) continue;
                 posts += n;
                 staffed += n * (jobFillRate != null && job.ordinal() < jobFillRate.length
@@ -9633,7 +9821,7 @@ public class BuildingManager {
 
             double posts = 0, staffed = 0;
             for (JobType job : JobType.values()) {
-                int n = t.getJobs(job);
+                double n = t.averageJobs(job);
                 if (n == 0) continue;
                 posts += n;
                 staffed += n * (jobFillRate != null && job.ordinal() < jobFillRate.length
@@ -9789,7 +9977,7 @@ public class BuildingManager {
                                   double[] wagePerType, double[] jobFillRate) {
         double bill = 0;
         for (JobType job : JobType.values()) {
-            int n = t.getJobs(job);
+            double n = t.averageJobs(job);
             if (n == 0) continue;
             int i = job.ordinal();
             double fill = (jobFillRate != null && i < jobFillRate.length) ? jobFillRate[i] : 1;

@@ -48,6 +48,7 @@ final class ReformDials {
             Currency was = Currency.writing();
             try {
                 for (double factor : Denomination.FACTORS) checkReform(factor);
+                checkNoFactorFits();
             } finally {
                 Currency.use(was);
             }
@@ -257,7 +258,7 @@ final class ReformDials {
             double price = (low + high) / 2;
             logs.setLocalPrice(price);
             logs.setWorldPrices(price, price);
-            if (investors.estimatedMonthlyProfit(Sectors.FORESTRY, camp) < target) low = price;
+            if (investors.order(game.getSectors().forestry(), camp, 1).profit() < target) low = price;
             else high = price;
         }
         double estimate = BuildCard.investors(game, camp).estimate();
@@ -275,12 +276,7 @@ final class ReformDials {
         exchange.setMoneyRates(quotes);
     }
 
-    private static void checkUnitLimit(Game game, KeptBench bench, double factor, Grid fuel) {
-        for (int i = 0; i < 2; i++) {
-            boolean reformed = game.reformCurrencyForTest(factor);
-            check("the unit limit fixture completes reform " + (i + 2), reformed);
-            if (!reformed) return;
-        }
+    private static PriceIndex raisePrices(Game game) {
         // The village has no settled CPI basket yet. Price a basket through its settling period.
         PriceIndex cpi = game.getPriceIndex();
         double price = game.getDenomination().money(1);
@@ -290,6 +286,16 @@ final class ReformDials {
         }
         double raisedPrice = price * Denomination.UNLOCK_AT * 1.2;
         cpi.takeMonth(raisedPrice, raisedPrice, spending, spending, PriceIndex.SETTLING_MONTHS);
+        return cpi;
+    }
+
+    private static void checkUnitLimit(Game game, KeptBench bench, double factor, Grid fuel) {
+        for (int i = 0; i < 2; i++) {
+            boolean reformed = game.reformCurrencyForTest(factor);
+            check("the unit limit fixture completes reform " + (i + 2), reformed);
+            if (!reformed) return;
+        }
+        PriceIndex cpi = raisePrices(game);
         check("high CPI unlocks reform below the unit limit",
                 cpi.isBased() && cpi.getIndex() >= Denomination.UNLOCK_AT && game.canReformCurrency(),
                 String.valueOf(cpi.getIndex()));
@@ -363,6 +369,27 @@ final class ReformDials {
                 MoneyWordsCheck.pageWords(bench).stream().anyMatch(w -> w.startsWith("Face value · "))
                         && BooksBench.figureOf(face, Formats.Unit.ONE).equals("<1")
                         && BooksBench.figureOf(-face, Formats.Unit.THOUSAND).equals("(<0.1)"));
+    }
+
+    /** At half a unit to the dollar the last power of ten can leave a gap below the limit. */
+    private static void checkNoFactorFits() {
+        Game game = new Game(GameFiles.scratch("moneywordscheck-edge"), Founding.defaults().withRate(.5));
+        game.run();
+        for (double factor : new double[] { 1000, 1000, 1000, 100 })
+            check("the half-unit city reforms by " + factor, game.reformCurrencyForTest(factor));
+        PriceIndex cpi = raisePrices(game);
+        Denomination unit = game.getDenomination();
+        check("prices are high but no offered reform fits below the limit", cpi.isBased()
+                && cpi.getIndex() >= Denomination.UNLOCK_AT && unit.getUnit() < Denomination.MAX_UNIT
+                && java.util.Arrays.stream(Denomination.FACTORS).noneMatch(unit::canLop) && !game.canReformCurrency());
+        KeptBench bench = new KeptBench(game);
+        try {
+            fresh(bench, bench.central("Currency reform", KeptBench.CENTRAL_DIALS));
+            check("the card explains why no factor fits below the limit", MoneyWordsCheck.pageWords(bench)
+                    .contains("Even the smallest reform would exceed the currency limit."));
+        } finally {
+            bench.release();
+        }
     }
 
     private static void checkHistory(DecisionLog history, int before, String kind, String expected) {

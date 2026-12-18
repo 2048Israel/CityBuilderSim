@@ -69,6 +69,7 @@ final class SectorScreen {
         fitRefused = null;
         fitRefusedUnit = 0;
         fitRefusedMonth = -1;
+        replacementFit = null;
         topPage = TOP_PAGES[1];
         listOrder = SectorsView.Order.FAMILY;
         chainView = CHAIN_VIEWS[0];
@@ -4812,7 +4813,7 @@ final class SectorScreen {
         if (share != null) page.getChildren().add(share);
 
         /* ------------------------- its equipment (R5) ------------------------- */
-        // Only where the model has a piece to show (a city founded the 1900 way, with a stack that has one known): a played city's page is as it was.
+        // The section appears when the model has a known piece to show for a stack.
         List<ResearchView.PieceRow> equipment = ResearchView.equipment(ui.game, key);
         if (!equipment.isEmpty()) {
             page.getChildren().add(Kept.scope("equipment head", () -> sectionHead("ITS EQUIPMENT", EQUIPMENT_INFO, null)));
@@ -5105,49 +5106,72 @@ final class SectorScreen {
         return box;
     }
 
-    /** The last refusal (R1b) is shown under its building and piece for the rest of that month. */
+    /** The last fitting refusal or replacement notice, keyed by building, piece and month. */
     private String fitRefusedKey;
     private MoneyText fitRefused;
     private double fitRefusedUnit;
     private int fitRefusedMonth = -1;
+    private Game.CityRefit replacementFit;
 
     /**
-     * The player's Fit (R1b) shows the city's fitting quote for the first known piece with a building left to fit.
-     * The count excludes buildings already being fitted. Returns null when no piece qualifies, including every row in a city
-     * founded the default way. The page redraws after the click and shows any refusal under the button for the rest of the month.
+     * Show the fitting offer for the first known piece with a building left to fit. The model
+     * checks that offer before charging the city. A changed offer appears with its terms for
+     * confirmation. A refusal stays on the building's row for the rest of the month.
      *
      * Kept (KP4): a scope keyed by the piece, its words this draw's, its click set at every draw on this draw's template (doorPill() sets, never adds),
      * and the refusal a field read by the draw, so a kept pill is the pill a page built new would draw.
      */
     private Node fitPill(BuildingsTemplate t) {
-        BuildingsStacks stack = ui.game.getBuildingManager().getStack(t);
-        if (stack == null || !stack.hasUnfitted()) return null;
-        // Known as the city knows it (R5, R2's star 8): history's month, or the month the city found the piece first (Equipment.knownAt(), as ResearchView reads it).
         int month = ui.game.getMonth();
+        double unit = ui.game.getDenomination().getUnit();
+        boolean outdatedOffer = replacementFit != null && replacementFit.epoch() != ui.game.moneyEpoch();
+        MoneyText words = !outdatedOffer && fitRefusedMonth == month && fitRefusedKey != null && fitRefusedKey.startsWith(t.getId() + ":")
+                ? (fitRefusedUnit == unit ? fitRefused : fitRefused.scaled(fitRefusedUnit / unit)) : null;
+        String notice = words == null ? null : words.render(ui.game.getCurrency());
+        BuildingsStacks stack = ui.game.getBuildingManager().getStack(t);
+        if (stack == null || !stack.hasUnfitted()) return notice == null ? null : caption(notice, Palette.WARN);
+        // Known as the city knows it (R5, R2's star 8): history's month, or the month the city found the piece first (Equipment.knownAt(), as ResearchView reads it).
         for (Equipment piece : t.getEquipment()) {
             if (!piece.knownAt(month, ui.game.getResearch()) || stack.getUnfitted(piece.getId()) - ui.game.getFittings().onSite(t.getId(), piece.getId()) <= 0) continue;
-            double cost = ui.game.quoteFitting(piece);
             String key = t.getId() + ":" + piece.getId();
-            MoneyText refused = key.equals(fitRefusedKey) && fitRefusedMonth == month ? fitRefused : null;
+            boolean confirming = notice != null && key.equals(fitRefusedKey) && replacementFit != null;
+            Game.CityRefit offer = confirming ? replacementFit : ui.game.quoteCityRefit(t, piece.getId());
+            double cost = offer.cost();
             return Kept.scope("fit:" + piece.getId(), () -> {
-                HBox pill = doorPill("Fit " + piece.getName() + (Double.isFinite(cost) ? " - " + unitPrice(cost) : ""), Icons.BUILD, Palette.BUILDING, () -> {
-                    MoneyText why = ui.game.fitForCityWords(Kept.gesture(), t, piece.getId());
+                String label = (confirming ? "Confirm " : "Fit ") + piece.getName()
+                        + (Double.isFinite(cost) ? " - " + unitPrice(cost) : "");
+                HBox pill = doorPill(label, Icons.BUILD, Palette.BUILDING, () -> {
+                    Game.CityRefitResult result = ui.game.placeCityRefit(Kept.press(), offer);
+                    MoneyText why = result.refusal();
+                    replacementFit = why == null ? result.replacement() : null;
+                    if (replacementFit != null) why = MoneyText.text("The fitting offer changed. Confirm the new offer.");
                     fitRefusedKey = why == null ? null : key;
                     fitRefused = why;
                     fitRefusedUnit = ui.game.getDenomination().getUnit();
                     fitRefusedMonth = ui.game.getMonth();
                     showSectorMenu();
                 });
+                String terms = fittingTerms(offer);
+                if (!terms.isEmpty()) Kept.tip(pill, terms, 400);
                 VBox box = Kept.column(2, pill);
-                if (refused != null) {
-                    double unit = ui.game.getDenomination().getUnit();
-                    MoneyText words = fitRefusedUnit == unit ? refused : refused.scaled(fitRefusedUnit / unit);
-                    box.getChildren().add(Kept.scope("refused", () -> caption(words.render(ui.game.getCurrency()), Palette.WARN)));
-                }
+                if (notice != null) box.getChildren().add(Kept.scope("refused",
+                        () -> caption(confirming ? notice + "\n" + terms : notice, Palette.WARN)));
                 return box;
             });
         }
-        return null;
+        return notice == null ? null : caption(notice, Palette.WARN);
+    }
+
+    private String fittingTerms(Game.CityRefit offer) {
+        if (offer.plan() == null) return "";
+        List<String> terms = new ArrayList<>();
+        offer.purchases().forEach((good, draw) -> terms.add(BuildScreen.purchaseWords(good, draw)));
+        terms.add("Monthly gain " + m(offer.gain()));
+        for (JobType job : JobType.values()) {
+            long posts = offer.jobs().get(job.ordinal());
+            if (posts != 0) terms.add(ui.buildScreen.jobChangeWords(job, posts));
+        }
+        return String.join(" · ", terms);
     }
 
     /* =====================================================================
@@ -5164,8 +5188,7 @@ final class SectorScreen {
        verdict weighs the piece's life, not the building's remaining one - so it is left out,
        as the mockup's ranks and "it would pay at wages 30% higher" are.
 
-       A city founded the default way has no row (ResearchView.equipment() is empty there),
-       so the section is not drawn and a played city's page is as it was.
+       Older cities founded with equipment already fitted have no rows in ResearchView.equipment().
        ===================================================================== */
 
     /** ITS EQUIPMENT's (i): research-design 2.2's rule, in two sentences. */

@@ -128,12 +128,13 @@ public class FoundingSchoolsCheck {
 
     /** What the dials say a level's places come to for one endowment, worked out here. */
     static double expected(boolean the1900Way, EducationType type) {
+        if (the1900Way && type.isBasic()) return Education.FOUNDING_BASIC_SEATS_1900;
         double town = Healthcare.FOUNDING_CITY;
         double children = town * PopulationCohorts.equilibriumShare(AgeBand.CHILD), teens = town * PopulationCohorts.equilibriumShare(AgeBand.TEEN);
         return switch (type) {
-            case ELEMENTARY -> children * Education.ELEMENTARY_SHARE * (the1900Way ? Education.FOUNDING_ELEMENTARY_1900 : Education.FOUNDING_ELEMENTARY);
-            case MIDDLE -> children * (1 - Education.ELEMENTARY_SHARE) * (the1900Way ? Education.FOUNDING_MIDDLE_1900 : Education.FOUNDING_MIDDLE);
-            case HIGH -> teens * (the1900Way ? Education.FOUNDING_HIGH_1900 : Education.FOUNDING_HIGH);
+            case ELEMENTARY -> children * Education.ELEMENTARY_SHARE * Education.FOUNDING_ELEMENTARY;
+            case MIDDLE -> children * (1 - Education.ELEMENTARY_SHARE) * Education.FOUNDING_MIDDLE;
+            case HIGH -> teens * Education.FOUNDING_HIGH;
             case COLLEGE -> town * (the1900Way ? Education.FOUNDING_COLLEGE_1900 : Education.FOUNDING_COLLEGE);
             case UNIVERSITY -> town * (the1900Way ? Education.FOUNDING_UNIVERSITY_1900 : Education.FOUNDING_UNIVERSITY);
             default -> 0;
@@ -185,9 +186,7 @@ public class FoundingSchoolsCheck {
                 check(city + "the places at every level are its year's dials', whole whatever the staffing, and none at a professional school",
                         places(g, the1900Way, 1) && Arrays.stream(EducationType.values()).filter(EducationType::isProfessional).allMatch(t -> bm.foundingPlaces(t) == 0),
                         Arrays.toString(bm.getBuiltEducationPlaces()));
-                // EDU3: 1900's town has its high school, one in ten of its teens having gone (FOUNDING_HIGH_1900), since a stage teaches the year's
-                // share of its age (SchoolAttendance); until EDU3 the year had none here, the seats teaching every teen of the age.
-                check(city + (the1900Way ? "the common school's two stages and the high school have some, and there is no college and no university" : "every level from elementary to university has some"),
+                check(city + (the1900Way ? "the common school's two stages and the high school have seats, and there is no college and no university" : "every level from elementary to university has some"),
                         bm.foundingPlaces(EducationType.ELEMENTARY) >= 1 && bm.foundingPlaces(EducationType.MIDDLE) >= 1 && bm.foundingPlaces(EducationType.HIGH) >= 1
                         && (the1900Way ? bm.foundingPlaces(EducationType.COLLEGE) == 0 && bm.foundingPlaces(EducationType.UNIVERSITY) == 0
                                        : bm.foundingPlaces(EducationType.COLLEGE) >= 1 && bm.foundingPlaces(EducationType.UNIVERSITY) >= 1));

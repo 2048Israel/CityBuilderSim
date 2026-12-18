@@ -502,6 +502,53 @@ public final class HousingChoiceCheck {
             }
         }
     }
+    private static final class CountedLeaseBook extends AbstractList<HousingChoice.Lease> {
+        private final List<HousingChoice.Lease> rows;
+        private int visits;
+
+        CountedLeaseBook(List<HousingChoice.Lease> rows) {
+            this.rows = rows;
+        }
+
+        @Override public HousingChoice.Lease get(int index) {
+            HousingChoice.Lease lease = rows.get(index);
+            visits++;
+            return lease;
+        }
+
+        @Override public int size() {
+            return rows.size();
+        }
+    }
+
+    static void summaryLeaseVisits() {
+        System.out.println("--- summarizing more census cells does not revisit the lease book ---");
+        var left = o("summary-left", 2, 2, 40, 1, 0, false, 10);
+        var right = o("summary-right", 2, 2, 40, 1, 0, false, 10);
+        var offers = List.of(left, right);
+        var rows = List.of(
+                new HousingChoice.Lease("first", left.key(), .125, 1.25),
+                new HousingChoice.Lease("second", left.key(), .375, 3.75, .75, new HousingChoice.Funding(0, .75, 0)),
+                new HousingChoice.Lease("first", right.key(), .25, 2.5),
+                new HousingChoice.Lease("first", left.key(), .125, 1.25, .25, new HousingChoice.Funding(0, .25, 0)));
+        var demand = new ArrayList<>(List.of(d("first", .875, 1, 0, 0, 10), d("second", 1.125, 1, 0, 0, 0)));
+        var smallBook = new CountedLeaseBook(rows);
+        var small = HousingChoice.summarize(demand, offers, smallBook, 0, .375, 1, Map.of());
+        for (int i = 0; i < 48; i++) {
+            demand.add(d("waiting-" + i, .125, 1, 0, 0, 10));
+        }
+        var largeBook = new CountedLeaseBook(rows);
+        var large = HousingChoice.summarize(demand, offers, largeBook, 0, .375, 1, Map.of());
+        check("mixed paid and half-share leases keep their quantities, funding and order",
+                small.leases().equals(rows) && large.leases().equals(rows));
+        check("fractional cell totals and unmatched cells produce the exact unmet demand",
+                small.unplaced() == .625 && small.unaffordable() == .375 && small.noSuitable() == .25
+                        && large.unplaced() == 6.625 && large.unaffordable() == .375 && large.noSuitable() == 6.25);
+        check("two and fifty census rows both read the lease book with no extra visits ("
+                        + smallBook.visits + " and " + largeBook.visits + " visits)",
+                smallBook.visits > 0 && largeBook.visits > 0 && largeBook.visits <= smallBook.visits);
+    }
+
     static void normalResiduals(){
         System.out.println("--- a normal residual is nobody in the clearing graph (HCT1) ---");
         var a=d("real-a",1,2,0,0,10);var b=d("real-b",1,2,0,1,10);
@@ -699,6 +746,7 @@ public final class HousingChoiceCheck {
     public static void main(String[] args){
         normalResiduals();
         residualOutcomes();
+        summaryLeaseVisits();
         emergencyRounding();
         emergencySharingCommit();
         emergencySharingControls();

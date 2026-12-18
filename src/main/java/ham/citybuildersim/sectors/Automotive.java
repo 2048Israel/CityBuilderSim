@@ -200,7 +200,8 @@ public final class Automotive extends Sector {
             // never be fed. The machinery it can buy from the world; the steel
             // it cannot. See MAX_SHARE_OF_LOCAL_SUPPLY.
             // One new plant as it would open (QN1, NewUnit): the steel it would draw is its own recipe's, not the fleet's mix.
-            NewUnit unit = plans.newUnit(t);
+            BusinessInvestment.OpeningOrder order = plans.order(this, t, 1);
+            NewUnit unit = order.unit();
             if (unit.uses(Good.FABRICATED_STEEL) > biggestDraw) {
                 sawSupplyWall = true;
                 continue;
@@ -208,16 +209,16 @@ public final class Automotive extends Sector {
 
             // Every post fillable at MIN_STAFFABLE_TO_ORDER, and none in a band
             // nobody could fill (0.7.18; see Sector.staffing()).
-            Staffing staffing = staffing(t);
+            Staffing staffing = order.staffing();
             double staffable = staffing.share;
             if (!staffing.passes()) {
                 staffingHold = Staffing.held(staffingHold, staffing);
                 continue;
             }
 
-            double cost = plans.getCostOf(t, 1);
+            double cost = order.cashCost();
             if (cost <= 0) continue;
-            double score = estimatedMonthlyProfit(unit, plans) * staffable / cost;
+            double score = order.profit() * staffable / cost;
             if (score > bestScore) {
                 bestScore = score;
                 best = t;
@@ -280,11 +281,12 @@ public final class Automotive extends Sector {
      * keeping more than half (the study's 5: 55-67% before upkeep and tax).
      */
     @Override
-    public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans) {
-        double sector = super.estimatedMonthlyProfit(u, plans);
+    protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order) {
+        long n = order.count();
+        double sector = super.openingProfit(u, plans, order);
         BuildingsTemplate t = u == null ? null : u.template();
         if (t == null || markets == null) return sector;
-        return sector - SpreadPlanner.ownCosts(u, plannedRate(u), markets.getExchangeRate(), powerPriceFor(t), worksTariff());
+        return sector - n * SpreadPlanner.ownCosts(u, plannedRate(u), markets.getExchangeRate(), powerPriceFor(t), worksTariff());
     }
 
     /* ------------------------------------------------------------ the screen */

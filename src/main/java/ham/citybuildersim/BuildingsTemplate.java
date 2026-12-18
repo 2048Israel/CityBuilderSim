@@ -633,8 +633,8 @@ public class BuildingsTemplate {
        it needs and what it draws, each with the year it is known from and,
        perhaps, a piece of equipment it needs. The top-level figures of the
        template are the DEFAULT recipe, the one entry of a list that states no
-       figure; a template with no list has that one recipe alone, and is never
-       touched. In a city founded the 1900 way (Game.foundedUnfitted()) Recipes
+       figure; a template with no list has that one recipe alone. In a city
+       founded the 1900 way (Game.foundedUnfitted()) Recipes
        chooses, for the part of a stack that has the recipe piece fitted and the
        part that has not, the best recipe each can run at the city's prices, and
        sets this template's LIVE figures (makes, uses, jobs, electricity, gen,
@@ -647,6 +647,12 @@ public class BuildingsTemplate {
     private java.util.List<Recipe> recipes;
     private String recipePieceId;
     private java.util.List<RecipeChange> recipeChanges = java.util.List.of();
+    private Recipe runningFleet;
+    // Live crew context and cached counts are rebuilt by the recipe pass after loading.
+    private transient Game crewGame;
+    private transient BuildingsStacks crewStack;
+    private transient boolean crewChanged;
+    private transient long[] changedCrew;
     private double recipeProduction, recipeLand;
     private Site recipeSite;
     private double steamRailShare;
@@ -731,7 +737,12 @@ public class BuildingsTemplate {
         return this;
     }
 
-    /** Its recipes in the file's order; unmodifiable. A building with no list has one, its top level (id "default", since 1900, needing nothing), made from its figures as they stand now. */
+    /** The calendar applies where there is no equipment path. Haulage counts the Truck Depot's own crews. */
+    boolean qualificationsByYear() {
+        return equipment.isEmpty() && truckRoom == 0;
+    }
+
+    /** Its recipes in the file's order; unmodifiable. A building with no list has one, its top level with undated qualifications. */
     public java.util.List<Recipe> getRecipes() {
         return recipes != null ? recipes : java.util.List.of(Recipe.topLevelOf(this));
     }
@@ -750,7 +761,7 @@ public class BuildingsTemplate {
         return Recipe.topLevelOf(this);
     }
 
-    /** Whether it has a choice of ways to run: a list with more than the default in it. A building with none is never touched by Recipes. */
+    /** Whether it has a choice of ways to run: an independent change or a list with more than the default in it. */
     public boolean hasRecipeChoice() { return !recipeChanges.isEmpty() || recipes != null && recipes.size() > 1; }
 
     /** The id of the piece of equipment its recipes need (at most one per template), or null where none does. */
@@ -762,13 +773,12 @@ public class BuildingsTemplate {
     /**
      * Sets this building's live figures to the recipes its two parts run, weighted by their buildings: `fitted` for `fittedBuildings` and
      * `unfitted` for `unfittedBuildings` (a part with no building weighs nothing; with none at all the fitted part's recipe, what a new building
-     * fitted would run). A null recipe is the default. Makes, uses, water, gen and consumables are the weighted mean; electricity and each job's
-     * posts, which are whole numbers, the weighted mean rounded to the nearest. EXACTLY a recipe's figures when one part is empty or both run the
-     * same recipe (no arithmetic: the default's are the top level to the bit). The maps are replaced, not changed (see the fields).
+     * fitted would run). A null recipe is the default. Mixed fleets retain their whole crew as well as the per-building figures.
      */
     public void runRecipes(Recipe fitted, long fittedBuildings, Recipe unfitted, long unfittedBuildings) {
         Recipe a = fitted != null ? fitted : defaultRecipe();
         Recipe b = unfitted != null ? unfitted : defaultRecipe();
+        calendarDiplomaTransfer = 0;
         runsFitted = a.getId();
         runsUnfitted = b.getId();
         long na = Math.max(0, fittedBuildings), nb = Math.max(0, unfittedBuildings);
@@ -781,24 +791,7 @@ public class BuildingsTemplate {
             setFigures(b);
             return;
         }
-        double all = na + nb;
-        java.util.Map<Good, Double> made = new java.util.EnumMap<>(Good.class), used = new java.util.EnumMap<>(Good.class);
-        for (Good g : Good.values()) {
-            double m = (na * a.makes().getOrDefault(g, 0.0) + nb * b.makes().getOrDefault(g, 0.0)) / all;
-            if (m > 0) made.put(g, m);
-            double u = (na * a.uses().getOrDefault(g, 0.0) + nb * b.uses().getOrDefault(g, 0.0)) / all;
-            if (u > 0) used.put(g, u);
-        }
-        this.makes = made;
-        this.uses = used;
-        for (JobType type : JobType.values()) {
-            jobsByEducation[type.ordinal()] = (int) Math.round((na * a.getJobs(type) + nb * b.getJobs(type)) / all);
-        }
-        BuildingManager.postsMoved();   // the posts held for a pass are read afresh (AP5)
-        this.electricityConsumption = (int) Math.round((na * a.getElectricity() + nb * b.getElectricity()) / all);
-        this.gen = (na * a.getGen() + nb * b.getGen()) / all;
-        this.waterConsumption = (na * a.getWater() + nb * b.getWater()) / all;
-        this.consumables = (na * a.getConsumables() + nb * b.getConsumables()) / all;
+        setFigures(RecipeChanges.compose(this, a, na, b, nb, java.util.Map.of(), a.getId()));
     }
 
     /** Sets the live figures to one recipe's, to the bit. */
@@ -809,6 +802,9 @@ public class BuildingsTemplate {
         this.makes = made;
         this.uses = used;
         for (JobType type : JobType.values()) jobsByEducation[type.ordinal()] = r.getJobs(type);
+        runningFleet = r.hasFleetJobs() ? r : null;
+        crewChanged = false;
+        changedCrew = null;
         BuildingManager.postsMoved();   // the posts held for a pass are read afresh (AP5)
         this.electricityConsumption = r.getElectricity();
         this.gen = r.getGen();
@@ -930,6 +926,7 @@ public class BuildingsTemplate {
 
     //enums
     int[] jobsByEducation = new int[JobType.values().length];
+    private int calendarDiplomaTransfer;
     private BuildingType category;
     
     //barebones constructor
@@ -983,6 +980,8 @@ public class BuildingsTemplate {
 
     public BuildingsTemplate setJobs(JobType type, int number) {
         jobsByEducation[type.ordinal()] = number;
+        runningFleet = null;
+        if (type == JobType.DIPLOMA || type == JobType.NO_DIPLOMA) calendarDiplomaTransfer = 0;
         BuildingManager.postsMoved();   // the posts held for a pass are read afresh (AP5)
         return this;
     }
@@ -1635,7 +1634,76 @@ public class BuildingsTemplate {
         return nationalized;
     }
     public int getJobs(JobType type) {
+        return JobQualifications.posts(type, undatedJobs(type), calendarDiplomaTransfer);
+    }
+
+    /** Standing labour demand uses the fleet's own crew, including individual reclassifications. */
+    long standingJobs(JobType type, long quantity) {
+        if (crewChanged && crewStack.getQuantity() == quantity) return changedCrew()[type.ordinal()];
+        if (runningFleet == null) return quantity * getJobs(type);
+        return runningFleet.fleetJobs(type, quantity) + quantity * JobQualifications.posts(type, 0, calendarDiplomaTransfer);
+    }
+
+    /** One standing unit's payroll share when the fleet has an unequal crew mix. */
+    double averageJobs(JobType type) {
+        if (crewChanged && crewStack.getQuantity() > 0) return changedCrew()[type.ordinal()] / (double) crewStack.getQuantity();
+        if (runningFleet == null) return getJobs(type);
+        return runningFleet.averageJobs(type) + JobQualifications.posts(type, 0, calendarDiplomaTransfer);
+    }
+
+    /** The live stack whose crew the recipe pass supplied. */
+    void bindCrew(Game game, BuildingsStacks stack) {
+        crewGame = game;
+        crewStack = stack;
+    }
+
+    /** A template may first reach the recipe pass before it has any stack. */
+    void attachCrewStack(BuildingsStacks stack) {
+        if (crewGame != null && crewStack == null) crewStack = stack;
+    }
+
+    /** A physical edit invalidates the whole crew even when the recipe selection stays the same. */
+    void clearFleetJobs(BuildingsStacks stack) {
+        if (stack == crewStack) {
+            crewChanged = true;
+            changedCrew = null;
+        } else if (crewStack == null) runningFleet = null;
+    }
+
+    /** Detaches the old city's crew before the stacks are replaced. Fitted cities use the catalogue process. */
+    void restoreCrew(boolean historical) {
+        crewGame = null;
+        crewStack = null;
+        crewChanged = false;
+        changedCrew = null;
+        if (historical) return;
+        if (hasRunningRecipes()) {
+            setFigures(defaultRecipe());
+            runsFitted = null;
+            runsUnfitted = null;
+            if (!recipeChanges.isEmpty())
+                runRecipeExtras(recipeProduction, recipeLand, 0, 0.55, recipeSite == null ? 0 : recipeSite.dig());
+        }
+        dateJobs(1);
+    }
+
+    private long[] changedCrew() {
+        if (changedCrew == null) changedCrew = RecipeChanges.crewAt(crewGame, this, crewStack.getUnfittedView(),
+                crewStack.getQuantity(), runningRecipeIds());
+        return changedCrew;
+    }
+
+    /** The selected recipe's jobs before the historical city's qualification adjustment. */
+    int undatedJobs(JobType type) {
         return jobsByEducation[type.ordinal()];
+    }
+
+    /** Applies the month's qualification adjustment to the standing process crew. */
+    void dateJobs(double share) {
+        int transfer = JobQualifications.transferred(undatedJobs(JobType.DIPLOMA), share);
+        if (transfer == calendarDiplomaTransfer) return;
+        calendarDiplomaTransfer = transfer;
+        BuildingManager.postsMoved();
     }
     
     public String getName() {

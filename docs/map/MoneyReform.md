@@ -47,7 +47,7 @@
 
 **Uses:** [WorldMoneys](WorldMoneys.md) (2), [Nations](Nations.md) (1)
 
-**Used by (22):** [BorrowScreen](BorrowScreen.md), [BuildScreen](BuildScreen.md), [FinancesScreen](FinancesScreen.md), [Game](Game.md), [GovernmentScreen](GovernmentScreen.md), [Inbox](Inbox.md), [LandClassView](LandClassView.md), [LandMap](LandMap.md), [LandReads](LandReads.md), [LandScreen](LandScreen.md), [LongPlaytest](LongPlaytest.md), [MapView](MapView.md), [MoneyBench](MoneyBench.md), [MoneyReformCheck](MoneyReformCheck.md), [PartnersView](PartnersView.md), [PolicyScreen](PolicyScreen.md), [SummaryScreen](SummaryScreen.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md), [VaultView](VaultView.md), [YearBook](YearBook.md)
+**Used by (23):** [BorrowScreen](BorrowScreen.md), [BuildScreen](BuildScreen.md), [FinancesScreen](FinancesScreen.md), [Game](Game.md), [GovernmentScreen](GovernmentScreen.md), [Inbox](Inbox.md), [LandClassView](LandClassView.md), [LandMap](LandMap.md), [LandReads](LandReads.md), [LandScreen](LandScreen.md), [LongPlaytest](LongPlaytest.md), [MapView](MapView.md), [MoneyBench](MoneyBench.md), [MoneyReformCheck](MoneyReformCheck.md), [NewGameCheck](NewGameCheck.md), [PartnersView](PartnersView.md), [PolicyScreen](PolicyScreen.md), [SummaryScreen](SummaryScreen.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md), [VaultView](VaultView.md), [YearBook](YearBook.md)
 
 ## Sections
 

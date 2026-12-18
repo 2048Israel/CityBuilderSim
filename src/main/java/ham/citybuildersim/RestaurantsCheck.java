@@ -495,7 +495,7 @@ public class RestaurantsCheck {
          */
         hungry.getPopulationManager().restoreWorkforce(200);
         hungry.getPopulationManager().restoreSkilledHeads(new double[] { 0, 100, 0, 0 });
-        Sector.Staffing dinerStaff = none.staffing(hungry.getBuildingManager().getTemplateByName("Diner"));
+        Sector.Staffing dinerStaff = none.staffing(hungry.getBuildingManager().getTemplateByName("Diner"), 1);
         report("fixture: the town could staff a diner", dinerStaff.passes(), dinerStaff.why("Diner"));
         BusinessInvestment.Decision wanted = none.plan(hungry.getBusinessInvestment(), hungry);
         report("...but a queue at a door that is not there is a reason to build one",
@@ -508,7 +508,7 @@ public class RestaurantsCheck {
          * maker's sales - which are zero. Answer nothing here and a sector
          * with half a million diners at the door never borrows a penny.
          */
-        double worth = none.estimatedMonthlyProfit(diner, hungry.getBusinessInvestment());
+        double worth = hungry.getBusinessInvestment().order(none, diner, 1).profit();
         report("...and the sector values its own kitchen, because nothing else can",
                 worth > 0, String.format("$%,.0fk a month for a Diner", worth));
 

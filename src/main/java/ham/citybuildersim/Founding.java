@@ -301,6 +301,12 @@ public final class Founding {
      * the regime, ForeignAccounts' own slots), so a loaded city's founding reads false and nothing after the founding asks.
      */
     private final boolean onGold;
+    /** Local units per US dollar, applied once after the founding purchases. Cash and the presets stay in base dollars. */
+    private final double rate;
+
+    /** The range of custom quotes, leaving room either side of the historical rates and for later reforms. */
+    public static final double MIN_RATE = .0001;
+    public static final double MAX_RATE = 1_000_000;
 
     /**
      * A founding exactly as given. The load path's door, and the one the
@@ -314,22 +320,13 @@ public final class Founding {
      */
     public Founding(String cityName, Currency currency, double cash, double reserveUsd, double meanInflation,
                     long worldSeed) {
-        this.cityName = cityName;
-        this.currency = currency;
-        this.cash = cash;
-        this.reserveUsd = reserveUsd;
-        this.meanInflation = meanInflation;
-        this.worldSeed = worldSeed;
-        this.worldKey = World.Key.generated(worldSeed);
-        this.path = Nations.DEFAULT_PATH;
-        this.pathSeed = Nations.DEFAULT_SEED;
-        this.unfitted = false;
-        this.onGold = false;
+        this(cityName, currency, cash, reserveUsd, meanInflation, World.Key.generated(worldSeed),
+                Nations.DEFAULT_PATH, Nations.DEFAULT_SEED, false, false, ForeignAccounts.OPENING_RATE);
     }
 
     /** A founding as given on the world a key names (0.7.115): its seed the key's. */
     private Founding(String cityName, Currency currency, double cash, double reserveUsd, double meanInflation,
-                     World.Key worldKey, Nations.Path path, long pathSeed, boolean unfitted, boolean onGold) {
+                     World.Key worldKey, Nations.Path path, long pathSeed, boolean unfitted, boolean onGold, double rate) {
         this.cityName = cityName;
         this.currency = currency;
         this.cash = cash;
@@ -341,6 +338,7 @@ public final class Founding {
         this.pathSeed = pathSeed;
         this.unfitted = unfitted;
         this.onGold = onGold;
+        this.rate = rate;
     }
 
     /** ...on the default world, DEFAULT_WORLD_SEED. */
@@ -367,17 +365,17 @@ public final class Founding {
 
     /** The same founding with money the player named by hand - Currency.typed(), which is null when the typed pair does not pass, and problem() then says so. */
     public Founding withCurrency(Currency typed) {
-        return new Founding(cityName, typed, cash, reserveUsd, meanInflation, worldKey, path, pathSeed, unfitted, onGold);
+        return new Founding(cityName, typed, cash, reserveUsd, meanInflation, worldKey, path, pathSeed, unfitted, onGold, rate);
     }
 
     /** The same founding on another world: the founding screen's World field and its dice (0.7.56). */
     public Founding withWorldSeed(long seed) {
-        return new Founding(cityName, currency, cash, reserveUsd, meanInflation, World.Key.generated(seed), path, pathSeed, unfitted, onGold);
+        return new Founding(cityName, currency, cash, reserveUsd, meanInflation, World.Key.generated(seed), path, pathSeed, unfitted, onGold, rate);
     }
 
     /** The same founding on the world a key names (0.7.115): an Earth world (onEarth()) or a harness's; a generated key is withWorldSeed(). */
     public Founding withWorldKey(World.Key key) {
-        return new Founding(cityName, currency, cash, reserveUsd, meanInflation, key, path, pathSeed, unfitted, onGold);
+        return new Founding(cityName, currency, cash, reserveUsd, meanInflation, key, path, pathSeed, unfitted, onGold, rate);
     }
 
     /** The same founding on the real Earth round a spot (0.7.121, batch E4): its seed this founding's, its data the game's, EarthData.EARTH_2 - the founding screen's Earth. */
@@ -387,23 +385,34 @@ public final class Founding {
 
     /** The same founding with the world's mean inflation it is handed (Game.getFounding()), on the same world. */
     public Founding withMeanInflation(double meanInflation) {
-        return new Founding(cityName, currency, cash, reserveUsd, meanInflation, worldKey, path, pathSeed, unfitted, onGold);
+        return new Founding(cityName, currency, cash, reserveUsd, meanInflation, worldKey, path, pathSeed, unfitted, onGold, rate);
     }
 
     /** The same founding on another path of the world beyond the city, drawn from this seed (WN1; spec-nations 7): the founding screen's Historical or Random and its dice. */
     public Founding withPath(Nations.Path path, long seed) {
         return new Founding(cityName, currency, cash, reserveUsd, meanInflation, worldKey,
-                Objects.requireNonNull(path, "path"), seed, unfitted, onGold);
+                Objects.requireNonNull(path, "path"), seed, unfitted, onGold, rate);
     }
 
     /** The same founding founded the 1900 way, its buildings' equipment unfitted, or not (R1b; isUnfitted()): every other choice kept. */
     public Founding withUnfitted(boolean on) {
-        return new Founding(cityName, currency, cash, reserveUsd, meanInflation, worldKey, path, pathSeed, on, onGold);
+        return new Founding(cityName, currency, cash, reserveUsd, meanInflation, worldKey, path, pathSeed, on, onGold, rate);
     }
 
     /** The same founding with the founding screen's "start on gold" box ticked, or not (FB14; isOnGold()): every other choice kept. */
     public Founding withGold(boolean on) {
-        return new Founding(cityName, currency, cash, reserveUsd, meanInflation, worldKey, path, pathSeed, unfitted, on);
+        return new Founding(cityName, currency, cash, reserveUsd, meanInflation, worldKey, path, pathSeed, unfitted, on, rate);
+    }
+
+    public Founding withRate(double rate) {
+        return new Founding(cityName, currency, cash, reserveUsd, meanInflation, worldKey, path, pathSeed, unfitted, onGold, rate);
+    }
+
+    public double getRate() { return rate; }
+
+    public static String rateProblem(double rate) {
+        return rate >= MIN_RATE && rate <= MAX_RATE ? null
+                : String.format(java.util.Locale.ROOT, "Enter a rate from %.4f to %,.0f.", MIN_RATE, MAX_RATE);
     }
 
     /** What a save from before 0.7.10 was founded with. See the class header. */
@@ -528,8 +537,11 @@ public final class Founding {
     public String problem() {
         String p = cityNameProblem(cityName);
         if (p != null) return p;
+        p = rateProblem(rate);
+        if (p != null) return p;
         if (currency == null) return "The currency's name or code will not do.";
-        if (Currency.FOREIGN_CODE.equals(currency.code())) return Currency.codeProblem(currency.code());
+        p = Currency.codeProblem(currency.code());
+        if (p != null) return p;
         // Insane is the one founding under the custom bounds, on purpose (0.7.14).
         if (getPreset() != Preset.INSANE) {
             p = cashProblem(cash);

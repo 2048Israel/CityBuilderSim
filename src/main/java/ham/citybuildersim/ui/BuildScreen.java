@@ -1791,6 +1791,8 @@ public final class BuildScreen {
      */
     static String electricityWords(BuildCard.Figures f) {
         double nameplate = f.newUnit().getElectricityConsumption(), draw = f.drawWhenOpen();
+        if (f.steamCoal() > 0)
+            return power(draw) + String.format(" from grid, %.2f t steam coal/mo", f.steamCoal());
         if (!(draw < nameplate - 1e-9)) return power(nameplate);
         return (draw > 0 && draw < 1 ? Math.round(draw * 1000) + " W" : power(draw)) + " of " + power(nameplate);
     }
@@ -1800,10 +1802,10 @@ public final class BuildScreen {
         BuildingsTemplate t = f.template();
         StringBuilder line = new StringBuilder();
         for (JobType job : JobType.values()) {
-            int n = f.newUnit().getJobs(job);
+            long n = f.posts(job);
             if (n == 0) continue;
             if (line.length() > 0) line.append(" · ");
-            line.append(formatter.format(n)).append(" ").append(n == 1 ? jobLabel(job) : jobPlural(job));
+            line.append(jobChangeWords(job, n));
         }
         if (line.length() == 0) line.append("No staff required");
         else if (f.market() && f.staffable() < .995) {
@@ -1824,7 +1826,10 @@ public final class BuildScreen {
         line.append(" · ").append(LandManager.areaWords(land));
         if (noRoom) line.append(" · Insufficient land");
         else if (free > 0 && land / free >= .01) line.append(String.format(" · %.1f%% of available land", land / free * 100));
-        line.append(" · ").append(f.running() > 0 ? "Upkeep and wages " + money(f.running()) + "/mo" : "No upkeep or wages");
+        line.append(" · ");
+        if (f.running() > 0) line.append("Upkeep and wages ").append(monthlyCostWords(f.running()));
+        else if (f.running() < 0) line.append(monthlyCostWords(f.running()));
+        else line.append("No upkeep or wages");
         return line.toString();
     }
 
@@ -1938,25 +1943,6 @@ public final class BuildScreen {
 
     // The stepper's buttons are Pieces.stepper() since 0.7.26, which the land office draws too.
 
-    /**
-     * Placing the order, and everything the city can say back.
-     *
-     * Lifted out of the old quantity screen unchanged: buildStack is the method
-     * that decides, and the four refusals it can return each have a screen
-     * that explains the refusal and offers the way out of it. The card was a new
-     * way to reach this; it was not a new way to buy.
-     *
-     * True when it was built and the page is drawn again; false when the city
-     * said no and the refusal's screen is up instead, or the funding page.
-     * Since 0.7.40 a run of one (placeRun(), ONE FUNDING PAGE FOR THE RUN),
-     * and a suggestion's Build is its one caller: a card's own Build, the
-     * order bar and Enter hand placeRun() their orders themselves.
-     */
-    boolean placeOrder(BuildingsTemplate template, long quantity,
-                            String menuTitle, EnumSet<BuildingType> categories) {
-        return placeRun(runOf(template, quantity), new RunFrom(menuTitle, categories, false));
-    }
-
     /* ---------------------------- the keyboard ---------------------------- */
 
     /*
@@ -1990,19 +1976,10 @@ public final class BuildScreen {
     /** The caption under the grid that says the two keys; shown only while something on the page is pending. */
     private Label pendingHint;
 
-    /**
-     * Every pending order on the page, placed as its own Build button would
-     * place it, in the page's order.
-     *
-     * One run since 0.7.40 (placeRun()): funded whole when it is more than
-     * the cash, then placed one card at a time, so each order meets the city
-     * as the one before it left it - what the first spent is not there for
-     * the second. The first refusal stops the run - its screen explains it
-     * and offers the way out - and every order not placed stays on its card
-     * for when the player comes back (each card was emptied before it was
-     * placed until 0.7.40, so the refused one lost its count). True when
-     * there was anything to build, which is when the key is spent.
-     */
+    /** The order bar's displayed offer, also submitted by Enter for the same pending rows. */
+    private Game.BuildRun pendingOffer;
+
+    /** Submit the pending rows in page order. Each unplaced row keeps its quantity. Return true to consume Enter. */
     boolean buildPending() {
         java.util.LinkedHashMap<BuildingsTemplate, Long> run = new java.util.LinkedHashMap<>();
         for (PageCard card : pageCards) {
@@ -2010,7 +1987,9 @@ public final class BuildScreen {
             if (n > 0) run.putIfAbsent(card.template(), n);
         }
         if (run.isEmpty()) return false;
-        placeRun(run, new RunFrom(pageTitle, pageCategories, true));
+        RunFrom from = new RunFrom(pageTitle, pageCategories, true);
+        if (pendingOffer != null && pendingOffer.requested().equals(run)) placeRun(pendingOffer, from);
+        else placeRun(run, from);
         return true;
     }
 
@@ -2226,7 +2205,8 @@ public final class BuildScreen {
         after.setMinWidth(Region.USE_PREF_SIZE);
         Region moves = mixed ? Kept.column(1, before, after) : Kept.row(4, before, after);
         VBox words = Kept.column(1, name, moves);
-        CardWords cw = cardWords(s);
+        Game.BuildRun offer = quoteSuggestion(s);
+        CardWords cw = cardWords(s, offer);
         // AUTOMATIC BUILDING'S VERDICT (PT1-M3), the model's line, as on the whole card.
         if (cw.heldBack() != null) {
             words.getChildren().add(Kept.scope("held back", () -> {
@@ -2239,7 +2219,8 @@ public final class BuildScreen {
         }
         words.setMinWidth(0);
         HBox.setHgrow(words, Priority.ALWAYS);
-        Pieces.ActionButton order = actionButton(Icons.BUILD, Palette.BUILDING, ACTION_INLINE, cw.press(), () -> placeSuggestion(s));
+        Pieces.ActionButton order = actionButton(Icons.BUILD, Palette.BUILDING, ACTION_INLINE,
+                cw.press(), () -> placeSuggestion(s, offer));
         order.setMinWidth(Region.USE_PREF_SIZE);
         HBox row = Kept.row(9, iconSquare(look.icon(), look.colour(), 30, 17), words, order);
         row.setAlignment(Pos.CENTER_LEFT);
@@ -2266,9 +2247,13 @@ public final class BuildScreen {
         handleAllBuildingMenus(c.name(), c.types());
     }
 
-    /** A suggestion's Build: placed, or paved. */
-    private void placeSuggestion(BuildAdvice.Suggestion s) {
-        if (!s.paving()) placeOrder(s.template(), s.count(), BuildAdvice.OVERVIEW, EnumSet.noneOf(BuildingType.class));
+    private Game.BuildRun quoteSuggestion(BuildAdvice.Suggestion s) {
+        return s.paving() ? null : ui.game.quoteBuildRun(runOf(s.template(), s.count()));
+    }
+
+    /** An opening takes the offer shown on its advice; resurfacing uses the Gravel Road card's command. */
+    private void placeSuggestion(BuildAdvice.Suggestion s, Game.BuildRun offer) {
+        if (offer != null) placeRun(offer, new RunFrom(BuildAdvice.OVERVIEW, EnumSet.noneOf(BuildingType.class), false));
         else if (ui.game.paveRoads(Kept.gesture(), s.count())) showOverview();
     }
 
@@ -2525,19 +2510,13 @@ public final class BuildScreen {
 
     /* ----------------------------- what would help most ----------------------------- */
 
-    /**
-     * "all three ≈ $X of your $Y", and the button that orders them ("Build
-     * all three", 0.7.34; a step chip, "Order all three", before). X is what
-     * placing the run charges (0.7.51, Game.buildRunInvoice() of the run
-     * orderAll() places, BuildAdvice.run()): each card's quote added up was
-     * $85.5M where the run charged $98.4M (the founded playtest city at
-     * month 24, 0.7.49).
-     */
+    /** The combined price for the suggested orders and the button that submits that same offer. */
     javafx.scene.Node adviceTotal(List<BuildAdvice.Suggestion> cards) {
         // ...of the build orders (0.7.70): a paving is not one, and has its card's own button.
         List<BuildAdvice.Suggestion> advice = BuildAdvice.builds(cards);
         if (advice.isEmpty()) return null;
-        double sum = ui.game.buildRunInvoice(BuildAdvice.run(advice));
+        Game.BuildRun offer = ui.game.quoteBuildRun(BuildAdvice.run(advice));
+        double sum = offer.total();
         Label what = Kept.label(advice.size() == cards.size() ? "Total ≈ " : "Excluding paving ≈ ");
         what.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
         Label total = Kept.label(money(sum));
@@ -2552,7 +2531,7 @@ public final class BuildScreen {
             // The cards' button, inline (0.7.34): it orders every suggestion, as each card's would.
             row.getChildren().add(Kept.scope("all", () -> {
                 Pieces.ActionButton order = actionButton(Icons.BUILD, Palette.BUILDING, ACTION_INLINE,
-                        allPress(advice), () -> orderAll(advice));
+                        allPress(advice, offer), () -> placeRun(offer, new RunFrom(BuildAdvice.OVERVIEW, EnumSet.noneOf(BuildingType.class), false)));
                 order.setMinWidth(Region.USE_PREF_SIZE);
                 Pieces.hMargin(order, new javafx.geometry.Insets(0, 0, 0, 10));
                 return order;
@@ -2570,11 +2549,13 @@ public final class BuildScreen {
      * more than the cash (Game.buildFundingGap()), with by how much.
      */
     Pieces.Press allPress(List<BuildAdvice.Suggestion> cards) {
-        Game g = ui.game;
-        List<BuildAdvice.Suggestion> advice = BuildAdvice.builds(cards);
-        java.util.LinkedHashMap<BuildingsTemplate, Long> run = BuildAdvice.run(advice);
-        String all = advice.size() == 3 ? "Build all three" : "Build both";
-        int ahead = g.buildRunAhead(run);
+        return allPress(cards, ui.game.quoteBuildRun(BuildAdvice.run(BuildAdvice.builds(cards))));
+    }
+
+    private Pieces.Press allPress(List<BuildAdvice.Suggestion> cards, Game.BuildRun offer) {
+        var run = offer.requested();
+        String all = run.size() == 3 ? "Build all three" : "Build both";
+        int ahead = offer.ready();
         if (ahead < run.size()) {
             BuildingsTemplate at = null;
             int i = 0;
@@ -2583,7 +2564,7 @@ public final class BuildScreen {
             // ...its place among the cards on the page, a paving's included (0.7.70).
             while (card < cards.size() - 1 && (cards.get(card).paving() || cards.get(card).template() != at)) card++;
             BuildingsTemplate stopAt = at;
-            String why = switch (g.buildRunStop(run)) {
+            String why = switch (offer.stop()) {
                 case NO_DEPOSIT -> "No available " + BuildCard.depositWord(Game.siteOf(stopAt)) + " deposit";
                 case NO_COAST   -> noCoastWhy(stopAt, "No coastal land");
                 case NO_RIVER   -> "Not enough suitable river sites";
@@ -2594,13 +2575,13 @@ public final class BuildScreen {
             };
             return new Pieces.Press(Pieces.Look.HELD, all, "Blocked project · " + (card + 1) + " · " + why);
         }
-        double gap = g.buildFundingGap(run);
+        double gap = offer.readyInvoice() - ui.game.getCash();
         if (gap > 0) return new Pieces.Press(Pieces.Look.CREDIT, all + " on credit",
                 "Shortfall · " + unitPrice(gap) + ". Review Treasury bill and bond options.");
         return new Pieces.Press(Pieces.Look.GO, all, null);
     }
 
-    /** The suggestions as one run (0.7.40, placeRun(); BuildAdvice.run() since 0.7.51): funded whole when it is more than the cash, each placed in turn by its own button's path; the first refusal stops the run, as Enter's does. */
+    /** Price and place the suggested orders as one run when no offer has been displayed. */
     void orderAll(List<BuildAdvice.Suggestion> advice) {
         placeRun(BuildAdvice.run(BuildAdvice.builds(advice)), new RunFrom(BuildAdvice.OVERVIEW, EnumSet.noneOf(BuildingType.class), false));
     }
@@ -2732,7 +2713,8 @@ public final class BuildScreen {
         name.setStyle(Palette.strong(Palette.SIZE_HEADING + 1, Palette.TEXT_HEAD));
         HBox what = Kept.row(0, count, name);
         what.setAlignment(Pos.BASELINE_LEFT);
-        CardWords cw = cardWords(s);
+        Game.BuildRun offer = quoteSuggestion(s);
+        CardWords cw = cardWords(s, offer);
         Label line = Kept.label(cw.does());
         line.setWrapText(true);
         line.setStyle(wordsAt(10.5, Palette.TEXT_LABEL));
@@ -2766,7 +2748,8 @@ public final class BuildScreen {
         HBox middle = Kept.row(10, iconSquare(Icons.ofCategory(s.measure().category()), CITY_DOT, 34, 18), words);
         middle.setAlignment(Pos.TOP_LEFT);
 
-        Label price = Kept.label(paid(s.price(), s.count()));
+        double total = offer == null ? s.price() : offer.total();
+        Label price = Kept.label(paid(total, s.count()));
         price.setStyle(Palette.figure(Palette.SIZE_SECTION, cw.shortfall() != null ? Palette.WARN : Palette.TEXT_HEAD));
         Label allIn = Kept.label(" total");
         allIn.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
@@ -2777,7 +2760,8 @@ public final class BuildScreen {
         // A door to the category (0.7.34: a pill), and the order itself as the card's button under it.
         HBox show = doorPill("Show", Icons.BUILD, Palette.BUILDING, () -> showSuggestion(s));
         Kept.tip(show, "Open " + s.measure().category() + ". Quantity · " + formatter.format(s.count()), 1000);
-        Pieces.ActionButton order = actionButton(Icons.BUILD, Palette.BUILDING, ACTION_TALL, cw.press(), () -> placeSuggestion(s));
+        Pieces.ActionButton order = actionButton(Icons.BUILD, Palette.BUILDING, ACTION_TALL,
+                cw.press(), () -> placeSuggestion(s, offer));
         Kept.tip(order, cw.press().sub() != null ? cw.press().sub()
                 : cw.shortfall() != null ? cw.shortfall()
                 : s.paving() ? "Pave " + formatter.format(s.count()) + " × " + ConstructionControl.PAVE_FROM + "."
@@ -2807,6 +2791,10 @@ public final class BuildScreen {
                      Pieces.Press press, String shortfall) { }
 
     CardWords cardWords(BuildAdvice.Suggestion s) {
+        return cardWords(s, quoteSuggestion(s));
+    }
+
+    private CardWords cardWords(BuildAdvice.Suggestion s, Game.BuildRun offer) {
         String does = doesWhat(s);
         if (!s.closes()) does += s.paving() ? "\nPaving alone cannot meet the target."
                 : "\n" + s.template().getName() + " alone cannot meet the target.";
@@ -2820,7 +2808,7 @@ public final class BuildScreen {
                     : pavePress(p, s.count());
             total = g.quotePave(s.count()).total;
         } else {
-            BuildCard.Verdict v = BuildCard.verdict(g, s.template(), s.count());
+            BuildCard.Verdict v = BuildCard.verdict(g, s.template(), offer);
             press = orderPress(v, s.count(), s.template());
             total = v.quote().total;
         }
@@ -2844,7 +2832,7 @@ public final class BuildScreen {
                 + formatter.format(s.count()) + " × " + s.template().getName();
         String next = s.runnerUpValue() == null ? "" : "\nNext best · " + s.runnerUp().getName()
                 + " · Net cost " + money(s.runnerUpValue().net());
-        String tip = s.value() == null ? "Order total · " + paid(s.price(), s.count())
+        String tip = s.value() == null ? "Order total · " + paid(total, s.count())
                 : planWords(s.value()) + "\nSpare capacity affects order size and does not count as lost output." + next;
         return new CardWords(does, sized, land, tip, deferralWords(g.getAutoBuilder(), s), press, shortfall);
     }
@@ -3735,6 +3723,7 @@ public final class BuildScreen {
         // bar the nodes its own last draw made).
         orderBar.getChildren().clear();
         if (order.isEmpty()) {
+            pendingOffer = null;
             showIf(orderBar, false);
             // Kept (KP3): an unmanaged box is laid out by nobody, so it rests where a new one does, not where the bar last stood
             // (KeptCheck 38: 18,663 and 1420 wide on the kept page, the origin and nothing on a page built new).
@@ -3755,19 +3744,21 @@ public final class BuildScreen {
             if (names.length() > 0) names.append(" + ");
             names.append(formatter.format(e.getValue())).append(" × ").append(e.getKey().getName());
         }
-        double total = BuildAdvice.quoteTotal(game, order);
+        Game.BuildRun offer = game.quoteBuildRun(order);
+        pendingOffer = offer;
+        double total = offer.total();
         Label what = Kept.label(names.toString());
         what.setStyle(Palette.strong(Palette.SIZE_HEADING + (ui.narrowNow() ? 0 : 1), Palette.TEXT_HEAD));
         what.setWrapText(true);
         Label price = Kept.label(paid(total, units) + " total · Treasury " + money(game.getCash()));
         price.setStyle(Palette.figure(Palette.SIZE_LABEL, total > game.getCash() ? Palette.WARN : Palette.TEXT_LABEL));
-        double[] needs = BuildAdvice.needs(game, order);
+        double[] needs = offer.needs();
         StringBuilder staff = new StringBuilder();
         for (JobType job : JobType.values()) {
-            double n = needs[job.ordinal()];
-            if (n <= 0) continue;
+            long n = Math.round(needs[job.ordinal()]);
+            if (n == 0) continue;
             if (staff.length() > 0) staff.append(" · ");
-            staff.append(formatter.format(Math.round(n))).append(" ").append(n == 1 ? jobLabel(job) : jobPlural(job));
+            staff.append(jobChangeWords(job, n));
         }
         if (staff.length() > 0) staff.append(" · ");
         double land = needs[needs.length - 1];
@@ -3790,7 +3781,7 @@ public final class BuildScreen {
         // The cards' button (0.7.34), saying the whole order: on credit when it is more than the cash,
         // where the funding page opens for the whole run (0.7.40; for the first order short of it before).
         Pieces.ActionButton go = actionButton(Icons.BUILD, Palette.BUILDING, ACTION_TALL,
-                orderBarPress(units, total, game.getCash()), this::buildPending);
+                orderBarPress(units, total, game.getCash()), () -> placeRun(offer, new RunFrom(pageTitle, pageCategories, true)));
         go.setMinWidth(Region.USE_PREF_SIZE);
         Kept.tip(go, "Select or press Enter to submit all pending orders in this category.", 1000);
 
@@ -4368,9 +4359,14 @@ public final class BuildScreen {
             return box;
         }), 2, 0);
         long posts = tile.posts();
+        boolean releases = f.releasesStaff();
+        boolean changesStaff = posts != 0 || releases;
         grid.add(Kept.scope("staff", () -> {
-            VBox box = figure("staff", posts == 0 ? "none" : formatter.format(posts), tile.staffed() ? Palette.TEXT_HEAD : Palette.WARN,
-                    posts == 0 ? "" : tile.staffed() ? staffWords(f, narrow ? 2 : 4) : (f.kind() == BuildCard.Kind.CITY ? "Below capacity" : "Staff shortage"), tile.staffed() ? Palette.TEXT_MUTED : Palette.WARN, null);
+            String breakdown = !changesStaff ? ""
+                    : tile.staffed() || releases ? staffWords(f, narrow ? 2 : 4)
+                    : f.kind() == BuildCard.Kind.CITY ? "Below capacity" : "Staff shortage";
+            VBox box = figure(releases ? "net staff" : "staff", changesStaff ? formatter.format(posts) : "none",
+                    tile.staffed() ? Palette.TEXT_HEAD : Palette.WARN, breakdown, tile.staffed() ? Palette.TEXT_MUTED : Palette.WARN, null);
             Kept.tip(box, needsWords(f), 300);
             return box;
         }), 3, 0);
@@ -4398,17 +4394,29 @@ public final class BuildScreen {
         return box;
     }
 
-    /** The posts by kind, the most first, the rest counted: "40 unskilled, 5 skilled +2". */
+    /** The changes by kind, releases first, with the remaining kinds counted. */
     private String staffWords(BuildCard.Figures f, int most) {
         List<JobType> jobs = new ArrayList<>();
-        for (JobType j : JobType.values()) if (f.newUnit().getJobs(j) > 0) jobs.add(j);
-        jobs.sort(java.util.Comparator.comparingInt(j -> -f.newUnit().getJobs(j)));
+        for (JobType j : JobType.values()) if (f.posts(j) != 0) jobs.add(j);
+        jobs.sort(java.util.Comparator.<JobType>comparingInt(job -> f.posts(job) < 0 ? 0 : 1)
+                .thenComparingLong(job -> -Math.abs(f.posts(job))));
         StringBuilder s = new StringBuilder();
         for (int i = 0; i < Math.min(most, jobs.size()); i++) {
-            int n = f.newUnit().getJobs(jobs.get(i));
-            s.append(i == 0 ? "" : ", ").append(formatter.format(n)).append(' ').append(n == 1 ? jobLabel(jobs.get(i)) : jobPlural(jobs.get(i)));
+            JobType job = jobs.get(i);
+            s.append(i == 0 ? "" : ", ").append(jobChangeWords(job, f.posts(job)));
         }
         return jobs.size() > most ? s + " +" + (jobs.size() - most) + (jobs.size() == most + 1 ? " role" : " roles") : s.toString();
+    }
+
+    String jobChangeWords(JobType job, long posts) {
+        if (posts >= 0) return formatter.format(posts) + " " + (posts == 1 ? jobLabel(job) : jobPlural(job));
+        String workers = jobPlural(job);
+        if (posts == -1 && workers.endsWith("s")) workers = workers.substring(0, workers.length() - 1);
+        return formatter.format(-posts) + " fewer " + workers;
+    }
+
+    private static String monthlyCostWords(double amount) {
+        return (amount < 0 ? "saves " : "") + money(Math.abs(amount)) + "/mo";
     }
 
     /** What the city used of what it makes, against what is made here: a maker's own good, else its group's pair; null where there is none (a city building's is its ring's, over its tiles). */
@@ -4469,13 +4477,6 @@ public final class BuildScreen {
             }
             return lines;
         }));
-        double[] wages = ui.game.getPopulationManager().getWagesPerType();
-        double bill = 0;
-        for (JobType job : JobType.values()) {
-            int n = f.newUnit().getJobs(job);
-            if (n > 0 && wages != null && job.ordinal() < wages.length) bill += n * wages[job.ordinal()];
-        }
-        final double wageBill = bill;
         out.addAll(Kept.scope("figures", () -> {
             List<javafx.scene.Node> rows = new ArrayList<>(List.of(cardGap(),
                     statPair("Materials", formatter.format(t.getConstructionMaterials())),
@@ -4483,7 +4484,8 @@ public final class BuildScreen {
                     statPair("Road load", formatter.format(t.getRoadLoad())),
                     statPair("Electricity", electricityWords(f)),
                     statPair("Water", formatter.format(f.newUnit().getWaterConsumption()))));
-            if (tile.posts() > 0) rows.add(statPair("Wages at full staffing", money(wageBill) + "/mo"));
+            if (tile.posts() != 0 || f.releasesStaff()) rows.add(statPair(
+                    f.releasesStaff() ? "Change in wages" : "Wages at full staffing", monthlyCostWords(f.fullPayroll(ui.game))));
             if (tile.investors() != null) rows.add(statPair("Owner’s estimated profit", money(tile.investors().estimate()) + "/mo"));
             return rows;
         }));
@@ -4546,7 +4548,9 @@ public final class BuildScreen {
         row.setAlignment(Pos.CENTER_LEFT);
         Runnable reprice = () -> {
             long typed = orderQty.getOrDefault(key, 0L), n = Math.max(1, typed);
-            BuildCard.Verdict v = BuildCard.verdict(ui.game, template, n);
+            Game.BuildRun offer = ui.game.quoteBuildRun(runOf(template, n));
+            BuildCard.Verdict v = BuildCard.verdict(ui.game, template, offer);
+            build.onPress(() -> placeRun(offer, new RunFrom(page, types, true)));
             // The row's one button: the order it places, or, held, why not (orderPress()).
             build.show(orderPress(v, n, template));
             List<javafx.scene.Node> kids = new ArrayList<>(List.of(count, build));
@@ -4570,11 +4574,6 @@ public final class BuildScreen {
             // Kept (KP3): a card drawn inside a kept draw leaves the order bar to the page, which refills it once, last.
             if (!Kept.drawing()) ordered();
         };
-        build.onPress(() -> {
-            long n = Math.max(1, orderQty.getOrDefault(key, 0L));
-            // A run of one, its count taken off the card once placed (0.7.40): refused or not yet funded, it stays on it.
-            placeRun(runOf(template, n), new RunFrom(page, types, true));
-        });
         // The shortcut, said on the button it stands in for.
         Kept.tip(build, "The city selects the site. Press Enter to submit all pending orders in this category. Press Backspace to clear them.", 300);
         return new Order(row, build, count, quoted, reprice);
@@ -5370,10 +5369,12 @@ public final class BuildScreen {
      * Game.processBuildOrder() quotes it, so it is the same quote.
      */
     void noteReceipt(Game.BuildQuote quote) {
-        int serial = ui.game.getReceiptSerial();
+        noteReceipt(ui.game.getReceiptSerial(), ui.game.getBuildingName(), ui.game.getBuildQuantity(), ui.game.getTotalBuildingCost(), quote);
+    }
+
+    private void noteReceipt(int serial, String name, long count, double paid, Game.BuildQuote quote) {
         if (!receipts.isEmpty() && receipts.peekFirst().serial() == serial) return;
-        receipts.addFirst(new Receipt(serial, ui.game.getBuildingName(), ui.game.getBuildQuantity(),
-                ui.game.getTotalBuildingCost(), quote.salesTax, ui.game.getMonth(), ui.game.getDenomination().getUnit()));
+        receipts.addFirst(new Receipt(serial, name, count, paid, quote.salesTax, ui.game.getMonth(), ui.game.getDenomination().getUnit()));
         while (receipts.size() > RECEIPTS) receipts.removeLast();
     }
 
@@ -6084,24 +6085,22 @@ public final class BuildScreen {
        that order alone; the loan built it and went back to the page, and
        the rest of the run never happened.
 
-       A RUN IS FUNDED WHOLE NOW. A press hands placeRun() its orders in the
-       page's order, and before anything is placed the model says how far
-       the run can go - the orders, from the first, that pass the checks
-       money cannot fix (Game.buildRunAhead()) - and what those are short of
-       (Game.buildFundingGap(run): their invoice, each order priced on the
-       yard the ones before it leave, less the cash). Short of nothing, the
-       run goes ahead as it always did. Short of something, this page comes
-       first, in the land office's shape (LandScreen.showLandFunding()):
+       A RUN IS FUNDED WHOLE NOW. A press hands placeRun() the displayed
+       offer. The offer gives the orders that pass the checks money cannot
+       fix and their total invoice, with each row priced after the earlier
+       rows. If cash falls short, the funding page comes first, in the land
+       office's shape (LandScreen.showLandFunding()):
        "Build › Funding", the run's price against the cash as a bar with
        what it is short by, and the two offers as cards side by side - the
        Game.BUILD_BOND_YEARS bond first, then the Game.BUILD_NOTE_MONTHS
        note, the old page's offers and calls, each on the gap and each
-       button saying the run. A press books exactly its card's quote and
-       places every order in turn (goAhead()). An order the city refuses on
+       button saying the run. The model validates the displayed terms before
+       issuing the loan or charging the accepted orders. A change calls for
+       confirmation of the replacement offer. An order the city refuses on
        the way shows its own page; a run that will stop at an order short of
        ore, licences or ground is funded only up to the order before it, and
        this page says so - the city is never sold a loan for a building it
-       has nowhere to put (buildStack()'s rule). If an order still comes up
+       has nowhere to put. If an order still comes up
        short of money after the loan - which the exact invoice should make
        impossible - a card in the same frame says what was built and what
        was not, and never offers a second loan (showBuildFellShort()). An
@@ -6150,66 +6149,44 @@ public final class BuildScreen {
         return names.toString();
     }
 
-    /**
-     * A run placed (0.7.40): funded first when the orders that can go ahead
-     * cost more than the cash (showBuildFunding()), otherwise placed in turn
-     * as they always were. True when every order was placed and the page is
-     * drawn again.
-     */
+    /** Price an unquoted run and redraw the originating menu on success. */
     boolean placeRun(java.util.Map<BuildingsTemplate, Long> run, RunFrom from) {
         return placeRun(run, from, () -> handleAllBuildingMenus(from.title(), from.categories()));
     }
 
-    /** ...drawing what is given once it is placed, in the place of the page it was ordered from (the console's quick-build tiles' order from the bare ground, UX14): a refusal and a gap in the money have their own pages either way. */
+    /** Price an unquoted run with a caller-supplied redraw on success. */
     boolean placeRun(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, Runnable then) {
-        if (run.isEmpty()) return false;
-        Game g = ui.game;
-        int ahead = g.buildRunAhead(run);
-        if (ahead > 0 && g.buildFundingGap(firstOf(run, ahead)) > 0) {
-            // A new press starts the page at the builder's cap and today's two terms; the chips and the dropdowns on the page move them from there.
-            startFunding();
-            showBuildFunding(run, from);
+        return placeRun(ui.game.quoteBuildRun(run), from, then);
+    }
+
+    private boolean placeRun(Game.BuildRun offer, RunFrom from) {
+        return placeRun(offer, from, () -> handleAllBuildingMenus(from.title(), from.categories()));
+    }
+
+    /** Submit the displayed offer. Run the supplied redraw after every row succeeds. */
+    boolean placeRun(Game.BuildRun offer, RunFrom from, Runnable then) {
+        if (offer.requested().isEmpty()) return false;
+        startFunding();
+        return goAhead(from, null, then, () -> placeInTurn(offer, from, null, null));
+    }
+
+    /**
+     * Show the outcome of placing the offer. A replacement requires renewed
+     * consent. The first refusal has its own page. A cash shortfall opens the
+     * funding page, or the fell-short card if a loan has already been issued.
+     * The overdraft can wrap the placement callback alone so the outcome is
+     * drawn after the normal cash rules are restored.
+     *
+     * @param paper the name of the issued loan, or null when no loan was issued
+     */
+    private boolean goAhead(RunFrom from, String paper, Runnable then, java.util.function.Supplier<Placed> placing) {
+        Placed p = placing.get();
+        if (p == null) {
+            handleAllBuildingMenus(from.title(), from.categories());
             return false;
         }
-        return goAhead(run, from, null, then);
-    }
-
-    /**
-     * Every order of the run in turn, through buildStack() - the path each
-     * card's Build always took - each placed one taken off its card. The
-     * first the city refuses stops the run and shows its own page; one short
-     * of money shows the funding page for what is left, or, with `paper`
-     * already issued for it, the fell-short card.
-     *
-     * THE RESULT IS LOOKED AT, AND A LOAN IS NEVER OFFERED TWICE - 0.7.10's
-     * rule, from the page this one replaced: a bare call threw the answer
-     * away, so a city could take on debt, build nothing and come back to a
-     * page that said nothing - Jerus: "the tbill is inacted but the roads
-     * are not built and you are just left with the cash unspent" - and going
-     * back to the funding page after a loan would loop the player through
-     * the same button for ever, borrowing every time.
-     *
-     * @param paper the loan just issued for the run, in words ("20-year bond"), or null for none
-     */
-    private boolean goAhead(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, String paper) {
-        ui.sound.play(Sound.Effect.BOND);     // (SND1) the bond or bill was issued for the run, just before this
-        return goAhead(run, from, paper, () -> handleAllBuildingMenus(from.title(), from.categories()));
-    }
-
-    private boolean goAhead(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, String paper, Runnable then) {
-        return goAhead(run, from, paper, then, () -> placeInTurn(run, from));
-    }
-
-    /**
-     * ...with the placing a parameter (UX16): the run's orders are placed by `placing` and nothing else of goAhead() is inside it, so a way to
-     * pay that lets the cash go under for the placing alone (the overdraft, Game.onTheOverdraft()) wraps only that; the page it draws after,
-     * the refusals' and the fell-short card, are drawn outside it.
-     */
-    private boolean goAhead(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, String paper, Runnable then,
-                            java.util.function.Supplier<Placed> placing) {
-        Placed p = placing.get();
-        if (p == null) {   // refused: pressed in a money a reform has gone from (REV-CUR1 delta 6, B); the inbox says so
-            showBuildFunding(new java.util.LinkedHashMap<>(run), from);
+        if (p.replacement() != null) {
+            showChangedRun(p.replacement(), from, then);
             return false;
         }
         if (!p.built().isEmpty()) ui.sound.play(Sound.Effect.PLACED);    // (SND1) an order placed, or a run's first ones before a refusal
@@ -6227,6 +6204,7 @@ public final class BuildScreen {
             case NO_WATER   -> showNoWaterMenu(t, n, from.title(), from.categories());
             case NO_BRIDGE  -> showNoBridgeMenu(t, n, from.title(), from.categories());
             case NO_LICENCE -> showNoLicenceMenu(t, n, from.title(), from.categories());
+            case NOT_KNOWN, FAILED -> handleAllBuildingMenus(from.title(), from.categories());
             default -> {
                 if (paper == null) showBuildFunding(p.left(), from);
                 else showBuildFellShort(p.built(), p.left(), from, paper);
@@ -6235,27 +6213,30 @@ public final class BuildScreen {
         return false;
     }
 
-    /** What placing a run in turn did: the orders placed, the orders left - the one that stopped it first - and buildStack()'s answer there, SUCCESS when nothing stopped it. */
+    /** What placing the offer did, including any replacement terms and whether funding was issued. */
     record Placed(java.util.LinkedHashMap<BuildingsTemplate, Long> built,
-                  java.util.LinkedHashMap<BuildingsTemplate, Long> left, Game.BuildResult stop) { }
+                  java.util.LinkedHashMap<BuildingsTemplate, Long> left, Game.BuildResult stop,
+                  Game.BuildRun replacement, boolean issued) { }
 
-    /** goAhead()'s placing, without the page it then draws (a probe runs it): each order through buildStack() until one is not placed, each placed one's receipt noted and, from the cards, its card emptied. */
+    /** Price and place an unquoted run for the build screen probe. */
     Placed placeInTurn(java.util.Map<BuildingsTemplate, Long> run, RunFrom from) {
-        java.util.LinkedHashMap<BuildingsTemplate, Long> built = new java.util.LinkedHashMap<>();
-        java.util.LinkedHashMap<BuildingsTemplate, Long> left = new java.util.LinkedHashMap<>(run);
-        for (java.util.Map.Entry<BuildingsTemplate, Long> e : run.entrySet()) {
-            BuildingsTemplate t = e.getKey();
-            long n = e.getValue();
-            // The quote it will be charged on, for the receipt's sales tax (see noteReceipt).
-            Game.BuildQuote quote = ui.game.quoteBuild(t, n);
-            Game.BuildResult result = ui.game.buildStack(Kept.gesture(), t, n, false);   // its gesture's money (Game.Gated)
-            if (result != Game.BuildResult.SUCCESS) return new Placed(built, left, result);
-            noteReceipt(quote);
+        return placeInTurn(ui.game.quoteBuildRun(run), from, null, null);
+    }
+
+    /** Ask the model to settle the offer, then record each receipt and clear its card quantity. */
+    private Placed placeInTurn(Game.BuildRun offer, RunFrom from, GapFunding.Quote funding, Auction.Cap cap) {
+        Game.BuildRunResult result = ui.game.placeBuildRun(Kept.press(), offer, funding, cap);
+        if (result == null) return null;
+        var built = firstOf(offer.requested(), result.placed());
+        var left = new java.util.LinkedHashMap<>(offer.requested());
+        int serial = ui.game.getReceiptSerial() - result.placed();
+        for (BuildingsTemplate t : built.keySet()) {
+            Game.BuildQuote quote = offer.rows().get(t);
+            noteReceipt(++serial, ui.game.getBuildingManager().getName(t), built.get(t), quote.total, quote);
             if (from.cards()) orderQty.remove(t.getName());
-            built.put(t, n);
             left.remove(t);
         }
-        return new Placed(built, left, Game.BuildResult.SUCCESS);
+        return new Placed(built, left, result.stop(), result.replacement(), result.issued());
     }
 
     /**
@@ -6269,11 +6250,16 @@ public final class BuildScreen {
                     String priceLine, String heldWords, double held, String shortBy, String button, String stops) { }
 
     RunWords runWords(java.util.Map<BuildingsTemplate, Long> run) {
+        return runWords(ui.game.quoteBuildRun(run));
+    }
+
+    private RunWords runWords(Game.BuildRun offer) {
         Game g = ui.game;
-        int ahead = g.buildRunAhead(run);
+        var run = offer.requested();
+        int ahead = offer.ready();
         java.util.LinkedHashMap<BuildingsTemplate, Long> funded = firstOf(run, ahead);
-        double invoice = g.buildRunInvoice(funded);
-        double gap = g.buildFundingGap(funded);
+        double invoice = offer.readyInvoice();
+        double gap = funded.isEmpty() ? 0 : Math.max(0, invoice - g.getCash());
         double cash = g.getCash();
         // "Build 5 · $X" for one order, "Build 3 orders · $X" for several: the run, at its invoice.
         boolean singleOrder = funded.size() == 1;
@@ -6287,7 +6273,7 @@ public final class BuildScreen {
             for (java.util.Map.Entry<BuildingsTemplate, Long> e : run.entrySet()) {
                 if (i++ == ahead) { at = e; break; }
             }
-            String why = switch (g.buildRunStop(run)) {
+            String why = switch (offer.stop()) {
                 case NO_DEPOSIT -> "no " + BuildCard.depositWord(Game.siteOf(at.getKey())) + " deposit is free for it";
                 case NO_COAST   -> noCoastWhy(at.getKey(), "the city owns no sea for it");
                 case NO_RIVER   -> "the city owns no river with a drop for it";
@@ -6307,7 +6293,7 @@ public final class BuildScreen {
 
     /** One loan the funding page offers, worded - what Pieces.offerCard() draws, as the land office's Offer is: its name, quote, rate's words and colour, ending, button; what booking it does to the model (a probe runs it); and what the button does - books it, then places the run. */
     record RunOffer(String name, DebtQuote quote, String rate, String tone, String ending, Pieces.Press action,
-                    Runnable book, Runnable issue, GapFunding.Way way, int term) { }
+                    Runnable issue, GapFunding.Way way, int term) { }
 
     /**
      * The two offers, the old page's on the run's gap: the bond first -
@@ -6322,8 +6308,12 @@ public final class BuildScreen {
      * places the whole run.
      */
     List<RunOffer> runOffers(java.util.Map<BuildingsTemplate, Long> run, RunFrom from) {
+        return runOffers(ui.game.quoteBuildRun(run), from);
+    }
+
+    private List<RunOffer> runOffers(Game.BuildRun offer, RunFrom from) {
         Game g = ui.game;
-        RunWords w = runWords(run);
+        RunWords w = runWords(offer);
         double gap = w.gap();
         // Each offer is the auction's preview at the cap the page is set to (CD2, D30): automatic building's, until the chips on this page move it.
         Auction.Cap cap = fundingCap();
@@ -6331,9 +6321,6 @@ public final class BuildScreen {
         GapFunding.Quote noteQ = GapFunding.paper(g, GapFunding.Way.BILL, gap, fundBillMonths, cap);
         DebtQuote bond = bondQ.paper(), note = noteQ.paper();
         String bondName = GapFunding.name(GapFunding.Way.BOND, fundBondYears), noteName = GapFunding.name(GapFunding.Way.BILL, fundBillMonths);
-        // Each quotes its paper again, identically, at the same cap, and books it, as its press took it (Kept, THE PRESS: a press before a reform raises nothing).
-        Runnable bookBond = () -> GapFunding.issue(g, bondQ.pressedIn(Kept.press()), cap);
-        Runnable bookNote = () -> GapFunding.issue(g, noteQ.pressedIn(Kept.press()), cap);
         List<RunOffer> out = new ArrayList<>();
         out.add(new RunOffer(bondName, bond,
                 pct2(bond.marketRate()) + " yield  ·  " + pct2(bond.couponRate()) + " coupon  ·  " + money(bondQ.monthly()) + " a month",
@@ -6341,7 +6328,7 @@ public final class BuildScreen {
                 String.format("Paid over %d years: the coupon every month, then the whole %s at the end.",
                         bond.duration(), money(bond.faceValue())),
                 new Pieces.Press(Pieces.Look.GO, w.button(), "issues the " + bondName + ", then builds"),
-                bookBond, () -> GapFunding.issueThen(g, bondQ.pressedIn(Kept.press()), cap, () -> goAhead(run, from, bondName)), GapFunding.Way.BOND, fundBondYears));
+                () -> fundRun(offer, from, bondQ, cap), GapFunding.Way.BOND, fundBondYears));
         out.add(new RunOffer(noteName, note,
                 pct2(note.marketRate()) + " a year, taken as a discount  ·  " + money(noteQ.monthly()) + " a month, paid when it falls due",
                 rateColour(note, g.getDebtManager()),
@@ -6350,8 +6337,19 @@ public final class BuildScreen {
                                 : "Falls due in %d months: the whole %s at once, refinanced then by the treasury's rollover.",
                         note.duration(), money(note.faceValue())),
                 new Pieces.Press(Pieces.Look.GO, w.button(), "issues the " + noteName + ", then builds"),
-                bookNote, () -> GapFunding.issueThen(g, noteQ.pressedIn(Kept.press()), cap, () -> goAhead(run, from, noteName)), GapFunding.Way.BILL, fundBillMonths));
+                () -> fundRun(offer, from, noteQ, cap), GapFunding.Way.BILL, fundBillMonths));
         return out;
+    }
+
+    private void fundRun(Game.BuildRun offer, RunFrom from, GapFunding.Quote quoted, Auction.Cap cap) {
+        Placed result = placeInTurn(offer, from, quoted, cap);
+        if (result == null) {
+            showBuildFunding(new java.util.LinkedHashMap<>(offer.requested()), from);
+            return;
+        }
+        if (result.issued()) ui.sound.play(Sound.Effect.BOND);
+        String paper = result.issued() ? GapFunding.name(quoted.way(), quoted.term()) : null;
+        goAhead(from, paper, () -> handleAllBuildingMenus(from.title(), from.categories()), () -> result);
     }
 
     /** The overdraft the funding page offers as its third card (UX16): what the run adds to it, the room left under the central bank's ceiling, its rate and a month's cost, from the model. */
@@ -6365,10 +6363,19 @@ public final class BuildScreen {
      * draws - the run's pages, the refusals and the fell-short card - outside it. Nothing is issued, so the overdraft is drawn at the
      * month's turn, as every overdraft is.
      */
-    boolean placeOnOverdraft(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, int epoch) {
-        // In the money of its press (REV-CUR1 delta 6, B): one taken before a reform places nothing (null), and the page is drawn again.
-        return goAhead(run, from, GapFunding.name(GapFunding.Way.OVERDRAFT, 0), () -> handleAllBuildingMenus(from.title(), from.categories()),
-                () -> ui.game.onTheOverdraft(epoch, runWords(run).invoice(), () -> placeInTurn(run, from), null));
+    boolean placeOnOverdraft(java.util.Map<BuildingsTemplate, Long> run, RunFrom from) {
+        Game.BuildRun offer = ui.game.quoteBuildRun(run);
+        return placeOnOverdraft(offer, from, GapFunding.overdraft(ui.game, offer.readyInvoice()));
+    }
+
+    private boolean placeOnOverdraft(Game.BuildRun offer, RunFrom from, GapFunding.Quote quoted) {
+        Placed placed = placeInTurn(offer, from, quoted, null);
+        if (placed == null) {
+            showBuildFunding(new java.util.LinkedHashMap<>(offer.requested()), from);
+            return false;
+        }
+        return goAhead(from, null, () -> handleAllBuildingMenus(from.title(), from.categories()),
+                () -> placed);
     }
 
     /** What "Only what the cash covers" says (UX16): "Build 3 of 5 · $X, nothing borrowed" for one order, "Build 2 orders · $X, nothing borrowed" for several; null when the cash covers none of the run. */
@@ -6390,15 +6397,24 @@ public final class BuildScreen {
      * from - the other orders on their cards, and what is left of a cut order put back on its card.
      */
     boolean placeCovered(java.util.Map<BuildingsTemplate, Long> run, java.util.Map<BuildingsTemplate, Long> covered, RunFrom from) {
-        return goAhead(covered, from, null, () -> {
+        return placeCovered(run, ui.game.quoteBuildRun(covered), from);
+    }
+
+    private boolean placeCovered(java.util.Map<BuildingsTemplate, Long> run, Game.BuildRun covered, RunFrom from) {
+        Placed placed = placeInTurn(covered, from, null, null);
+        if (placed == null) {
+            showBuildFunding(new java.util.LinkedHashMap<>(run), from);
+            return false;
+        }
+        return goAhead(from, null, () -> {
             if (from.cards()) {
-                for (java.util.Map.Entry<BuildingsTemplate, Long> e : covered.entrySet()) {
+                for (java.util.Map.Entry<BuildingsTemplate, Long> e : covered.requested().entrySet()) {
                     long left = run.getOrDefault(e.getKey(), e.getValue()) - e.getValue();
                     if (left > 0) orderQty.put(e.getKey().getName(), left);
                 }
             }
             handleAllBuildingMenus(from.title(), from.categories());
-        });
+        }, () -> placed);
     }
 
     /** The funding page drawn again as it stands, for the term dropdowns as for the cap chips (nothing while no page has been drawn). */
@@ -6433,15 +6449,14 @@ public final class BuildScreen {
     }
 
     /** The funding page's overdraft card (UX16): what the run adds to it, the room left under the central bank's ceiling, its rate and a month's cost, and its button - the run on the overdraft, or why it cannot go. */
-    private VBox overdraftCard(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, RunWords w, GapFunding.Quote q) {
-        int drawn = ui.game.moneyEpoch();   // the card's figures: the press hands the model the older of this and its own (REV-CUR1 delta 6, B)
+    private VBox overdraftCard(Game.BuildRun offer, RunFrom from, RunWords w, GapFunding.Quote q) {
         boolean covers = q.covers();
         Pieces.Press press = covers ? new Pieces.Press(Pieces.Look.GO, w.button(), "builds on the overdraft")
                 : q.room() > 0 ? new Pieces.Press(Pieces.Look.HELD, "Short of room by " + money(q.gap() - q.room()),
                         "the central bank's ceiling leaves " + money(q.room()))
                 : new Pieces.Press(Pieces.Look.HELD, "The central bank advances no more", "its ceiling is reached");
         Pieces.ActionButton go = actionButton(Icons.BUILD, Palette.BUILDING, ACTION_TALL, press,
-                covers ? () -> placeOnOverdraft(run, from, Kept.pressedIn(drawn)) : null);
+                covers ? () -> placeOnOverdraft(offer, from, q) : null);
         List<String[]> lines = List.of(
                 new String[] {"Adds to the overdraft", money(q.gap()), Palette.TEXT_BODY},
                 new String[] {"Room left under the central bank's ceiling", money(q.room()), covers ? Palette.TEXT_BODY : Palette.BAD});
@@ -6572,6 +6587,53 @@ public final class BuildScreen {
         return head;
     }
 
+    static String purchaseWords(Good good, Markets.Draw draw) {
+        return good.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ') + " "
+                + formatter.format(draw.local()) + " local, " + formatter.format(draw.imported()) + " imported";
+    }
+
+    private void showChangedRun(Game.BuildRun replacement, RunFrom from, Runnable then) {
+        ui.keepMenu("showChangedBuildRun", () -> showChangedRun(replacement, from, then), pool, () -> {
+            VBox page = widePage();
+            page.getChildren().add(runHead("The order changed", from));
+            Label summary = Kept.label(runNames(replacement.requested()) + " · " + money(replacement.total()) + " all in");
+            summary.setWrapText(true);
+            page.getChildren().add(summary);
+            for (var row : replacement.rows().entrySet()) {
+                BuildingsTemplate template = row.getKey();
+                Game.BuildQuote quote = row.getValue();
+                String pieces = template.getEquipment().stream().filter(piece -> !quote.fitout().comesWith(piece.getId()))
+                        .map(Equipment::getName).collect(java.util.stream.Collectors.joining(", "));
+                List<String> deliveries = new ArrayList<>();
+                quote.plan().purchases().forEach((good, draw) -> deliveries.add(purchaseWords(good, draw)));
+                if (quote.bitumenNeeded > 0) deliveries.add(purchaseWords(Good.BITUMEN,
+                        new Markets.Draw(quote.bitumenNeeded, quote.bitumenFromRefiners, quote.bitumenImported, quote.bitumenLocalCost, quote.bitumenImportCost)));
+                if (quote.unitsBeyondYard() > 0) deliveries.add("Allowance · " + purchaseWords(Good.MATERIALS,
+                        new Markets.Draw(quote.unitsBeyondYard(), quote.materialsFromPlant, quote.materialsImported, quote.plantCost, quote.importCost)));
+                Label details = Kept.label(template.getName() + " · " + money(quote.total)
+                        + (pieces.isEmpty() ? "" : " · Without " + pieces)
+                        + (quote.prepCost > 0 ? " · Site preparation " + money(quote.prepCost) : "")
+                        + (deliveries.isEmpty() ? "" : "\n" + String.join(" · ", deliveries)));
+                details.setWrapText(true);
+                page.getChildren().add(details);
+            }
+            double[] needs = replacement.needs();
+            String jobs = java.util.Arrays.stream(JobType.values())
+                    .filter(job -> needs[job.ordinal()] != 0)
+                    .map(job -> jobChangeWords(job, Math.round(needs[job.ordinal()])))
+                    .collect(java.util.stream.Collectors.joining(" · "));
+            if (!jobs.isEmpty()) {
+                Label posts = Kept.label(jobs);
+                posts.setWrapText(true);
+                page.getChildren().add(posts);
+            }
+            Pieces.Press confirm = new Pieces.Press(Pieces.Look.GO, "Continue with this order", null);
+            page.getChildren().add(actionButton(Icons.BUILD, Palette.BUILDING, ACTION_TALL, confirm,
+                    () -> placeRun(replacement, from, then)));
+            ui.setPage(page);
+        });
+    }
+
     /**
      * The funding page for a run. A redraw - a month landing - re-quotes
      * it; one that finds nothing to fund any more, or nothing that can go
@@ -6598,7 +6660,8 @@ public final class BuildScreen {
      */
     void drawFunding(java.util.Map<BuildingsTemplate, Long> run, RunFrom from) {
         Kept.scope("showBuildFunding", () -> {
-            RunWords w = runWords(run);
+            Game.BuildRun offer = ui.game.quoteBuildRun(run);
+            RunWords w = runWords(offer);
             VBox page = widePage();
             page.getChildren().add(Kept.scope("head", () -> runHead("Funding", from)));
 
@@ -6643,7 +6706,7 @@ public final class BuildScreen {
             page.getChildren().addAll(summary, Kept.scope("ways head", () -> sectionHead("WAYS TO PAY IT",
                     hint("each is exactly what its card says, then builds"))));
 
-            List<RunOffer> loans = runOffers(run, from);
+            List<RunOffer> loans = runOffers(offer, from);
             GapFunding.Quote overdraft = GapFunding.overdraft(ui.game, w.invoice());
             // The two papers keyed by their way, not their name, so a term picked keeps the card's nodes (and its dropdown's) as they were.
             javafx.scene.layout.GridPane offers = Kept.scope("offers", () -> {
@@ -6653,7 +6716,7 @@ public final class BuildScreen {
                     grid.add(Kept.scope(o.way(), () -> coverCash(offerCard(o.name(), null, o.quote(), ui.game.askBaseline(o.quote(), o.way() == null ? null : GapFunding.termsInMonths(o.way())), o.rate(), o.tone(), o.ending(),
                             o.action(), Icons.BUILD, Palette.BUILDING, o.issue(), Money::money, termPicker(o)), o.quote())), i, 0);
                 }
-                grid.add(Kept.scope(GapFunding.Way.OVERDRAFT, () -> overdraftCard(run, from, w, overdraft)), loans.size(), 0);
+                grid.add(Kept.scope(GapFunding.Way.OVERDRAFT, () -> overdraftCard(offer, from, w, overdraft)), loans.size(), 0);
                 return grid;
             });
             page.getChildren().add(offers);
@@ -6662,12 +6725,13 @@ public final class BuildScreen {
             page.getChildren().add(Kept.scope("more", () -> {
                 int drawn = ui.game.moneyEpoch();   // the gap is this draw's money (REV-CUR1 delta 4, 3)
                 java.util.LinkedHashMap<BuildingsTemplate, Long> covered = ui.game.buildRunCovered(w.funded());
+                Game.BuildRun cashPlan = ui.game.quoteBuildRun(covered);
                 String words = coveredWords(w.funded(), covered);
                 Pieces.Press press = words == null
                         ? new Pieces.Press(Pieces.Look.HELD, "Only what the cash covers", "the cash covers none of it")
                         : new Pieces.Press(Pieces.Look.CHOOSE, words, "only what the cash covers");
                 Pieces.ActionButton cashOnly = actionButton(Icons.BUILD, Palette.BUILDING, ACTION_TALL, press,
-                        words == null ? null : () -> placeCovered(w.funded(), covered, from));
+                        words == null ? null : () -> placeCovered(w.funded(), cashPlan, from));
                 HBox.setHgrow(cashOnly, Priority.ALWAYS);
                 cashOnly.setMaxWidth(Double.MAX_VALUE);
                 HBox more = Kept.row(Palette.GAP_LOOSE, cashOnly, doorPill("More ways to borrow", Icons.FINANCES, Palette.MONEY,

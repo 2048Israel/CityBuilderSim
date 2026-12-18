@@ -822,7 +822,7 @@ public class DataSave implements Cloneable {
         }
         f = f.withPath(path, pathSeed != null ? pathSeed : Nations.DEFAULT_SEED);
         // The 1900 way (R1b): a save without the key was founded the default way.
-        f = f.withUnfitted(Boolean.TRUE.equals(foundedUnfitted));
+        f = f.withUnfitted(Boolean.TRUE.equals(foundedUnfitted)).withRate(Denomination.foundingRate(denomination));
         return f;
     }
 
@@ -3132,6 +3132,8 @@ public class DataSave implements Cloneable {
 
     /** The held full-staffing population wage bill by job type, in local money. */
     private double[] populationWageTotals;
+    /** Staffed wage totals on which the live payroll dials levy tax and premiums. */
+    private EconomyManager.TaxPayroll taxPayroll;
 
     /**
      * The posts per wage band the staffing gate refused this month that the labour market prices as if they were
@@ -3187,6 +3189,9 @@ public class DataSave implements Cloneable {
     public double[] getLabour()                 { return labour; }
     public void setPopulationWageTotals(double[] a) { populationWageTotals = a == null ? null : a.clone(); }
     public double[] getPopulationWageTotals() { return populationWageTotals == null ? null : populationWageTotals.clone(); }
+
+    void setTaxPayroll(EconomyManager.TaxPayroll payroll) { taxPayroll = payroll; }
+    EconomyManager.TaxPayroll getTaxPayroll() { return taxPayroll; }
     public void setWantedPosts(double[] a)      { this.wantedPosts = a; }
     public double[] getWantedPosts()            { return wantedPosts; }
     // UP1: a copy, not the live head counts.

@@ -6417,6 +6417,11 @@ public class Bank {
     public double feesPerBranchWithAnother() { return feesPerBranchWithAnother(branches); }
     public double feesPerBranchWithAnother(double standing) { return accountFees / (Math.max(0, standing) + 1); }
 
+    /** The share of the actual account-fee pool a lot of new branches would have to cover its operation. */
+    double feesForNewBranches(long standing, long added) {
+        return added * (accountFees / (Math.max(0, standing) + (double) added));
+    }
+
     /** The customers one branch serves this month: the customers over the branches standing. */
     public double customersPerBranch() { return branches > 0 ? customers / branches : 0; }
 

@@ -262,9 +262,9 @@ public class BusinessServicesCheck {
         BusinessInvestment plans = city.getBusinessInvestment();
         BuildingsTemplate contact = bm.getTemplateByName(CONTACT);
         city.getEconomyManager().setExchangeRate(3);
-        double profitWeak = bs.estimatedMonthlyProfit(contact, plans);
+        double profitWeak = plans.order(bs, contact, 1).profit();
         city.getEconomyManager().setExchangeRate(.25);
-        double profitStrong = bs.estimatedMonthlyProfit(contact, plans);
+        double profitStrong = plans.order(bs, contact, 1).profit();
         out.printf("   the same centre: $%,.0fk a month on a weak currency, $%,.0fk on a strong one%n",
                 profitWeak, profitStrong);
         assertTrue("the expansion test sees the difference", profitWeak > profitStrong);
@@ -277,7 +277,7 @@ public class BusinessServicesCheck {
         // until 1918, where until WG1 the dial was the ladder's anchor and moved every wage threefold, law or none (on WG1's first run, unopened,
         // the centre's $9k a month was $9k after it); the minimum wage is open from the founding since OP1, so the floor is law when it is
         // raised. Three times the floor in force is 2.55 times the going rate, past the rungs most posts are paid (spec-wages 3.8).
-        double profitCheap = bs.estimatedMonthlyProfit(contact, plans);
+        double profitCheap = plans.order(bs, contact, 1).profit();
         double floor = city.getLabourMarket().getMinimumWage();
         quietly(() -> {
             city.getLabourMarket().setFloorBinding(true);
@@ -290,7 +290,7 @@ public class BusinessServicesCheck {
         out.printf("   the floor x3 is law: %,.0f of %,.0f workers paid it%n", heldByFloor, employed);
         assertTrue("fixture: the floor three times over is law, and most of the city's workers are paid it",
                 city.getLabourMarket().isFloorBinding() && employed > 0 && heldByFloor > .5 * employed);
-        double profitDear = bs.estimatedMonthlyProfit(contact, plans);
+        double profitDear = plans.order(bs, contact, 1).profit();
         out.printf("   and on wages: $%,.0fk a month at the founding floor, $%,.0fk at three times it%n",
                 profitCheap, profitDear);
         assertTrue("tripling the minimum wage makes another centre worth less",

@@ -195,7 +195,7 @@ public class HungerCheck {
             game = found(label, THE_1900_WAY);
             retail = game.getSectors().retail();
             convenience = game.getBuildingManager().getTemplateByName(CONVENIENCE);
-            while (months < HUNT_BOUND && !retail.staffing(convenience).passes()) {
+            while (months < HUNT_BOUND && !retail.staffing(convenience, 1).passes()) {
                 play(game, audit, watch);
                 months++;
             }
@@ -239,8 +239,8 @@ public class HungerCheck {
         check("fixture: the Convenience Store is a shop (coverage) and the Filling Station is not", conv.getCoverage() > 0 && station.getCoverage() <= 0);
         check("fixture: Retail owns no building, standing or on site", retailBuildings(g) == 0, retailBuildings(g) + " of them");
 
-        Sector.Staffing plain = ordinary.staffing(conv);
-        Sector.Staffing lifted = retail.staffing(conv);
+        Sector.Staffing plain = ordinary.staffing(conv, 1);
+        Sector.Staffing lifted = retail.staffing(conv, 1);
         double[] spare = lifted.spare();
         out.printf("   month %d (%d played); the diploma band's spare %.2f, its workers %.2f for %.2f posts%n", g.getMonth(), trap.months,
                 spare[DIPLOMA], people.workforceByBand()[DIPLOMA], people.staffablePostsByBand()[DIPLOMA]);
@@ -272,7 +272,7 @@ public class HungerCheck {
 
         // both sides: nothing but a shop the town goes without is lifted
         check("BOTH SIDES: Retail does not stage a Filling Station (coverage 0) at the fill", asked.unitsAtTheFill(station) == 0);
-        Sector.Staffing stationPlain = ordinary.staffing(station), stationRetail = retail.staffing(station);
+        Sector.Staffing stationPlain = ordinary.staffing(station, 1), stationRetail = retail.staffing(station, 1);
         near("...so its share is the ordinary reading's", stationRetail.share, stationPlain.share, 1e-12);
         check("...and so is its unfillable band", stationRetail.unfillable == stationPlain.unfillable);
 
@@ -289,7 +289,7 @@ public class HungerCheck {
                 added > 0 && added < COVER_BOUND && !retail.townGoesShort() && retail.getStoreCoverage() >= needed,
                 added + " stores");
         check("BOTH SIDES: Retail then does not stage a Convenience Store at the fill", asked.unitsAtTheFill(conv) == 0);
-        Sector.Staffing covered = retail.staffing(conv), coveredPlain = ordinary.staffing(conv);
+        Sector.Staffing covered = retail.staffing(conv, 1), coveredPlain = ordinary.staffing(conv, 1);
         near("...and its share of the Convenience Store is the ordinary reading again", covered.share, coveredPlain.share, 1e-12);
         check("...and the planner orders no more shops while they cover the town", !retail.plan(g.getBusinessInvestment(), g).build);
 
@@ -306,7 +306,7 @@ public class HungerCheck {
         check("BOTH SIDES: a shop short of staff is not one the town goes without: read at the nameplate, the town is not short",
                 !retail.townGoesShort());
         check("...so Retail does not stage another Convenience Store at the fill", asked.unitsAtTheFill(conv) == 0);
-        near("...and its share of one is the ordinary reading", retail.staffing(conv).share, ordinary.staffing(conv).share, 1e-12);
+        near("...and its share of one is the ordinary reading", retail.staffing(conv, 1).share, ordinary.staffing(conv, 1).share, 1e-12);
     }
 
     /* ============================ 2. the trap played ============================ */
@@ -321,10 +321,10 @@ public class HungerCheck {
                 retailBuildings(g) == 0 && retail.getStoreInventory() == 0 && retail.getLastMonthSales() == 0);
         // the trap's own premise again, so that a city only the clock freed is no trapped city: the diploma band is over-posted and
         // the ordinary gate (another sector's staffing() of the same template) still refuses the shop, in the month the played run starts
-        Sector.Staffing plain = g.getSectors().restaurants().staffing(trap.convenience);
-        double diplomaSpare = retail.staffing(trap.convenience).spare()[DIPLOMA];
+        Sector.Staffing plain = g.getSectors().restaurants().staffing(trap.convenience, 1);
+        double diplomaSpare = retail.staffing(trap.convenience, 1).spare()[DIPLOMA];
         check("premise: the diploma band is over-posted and the ordinary gate refuses the Convenience Store, the shops' gate alone passing it",
-                diplomaSpare < 0 && !plain.passes() && retail.staffing(trap.convenience).passes() && trap.months < HUNT_BOUND,
+                diplomaSpare < 0 && !plain.passes() && retail.staffing(trap.convenience, 1).passes() && trap.months < HUNT_BOUND,
                 String.format("diploma spare %.2f, ordinary share %.3f, the %d-th month", diplomaSpare, plain.share, trap.months));
         // Since ASH3 (HG2) the gate passes the shop in the arrivals' first month, before the households have shopped, so the
         // shelves leave the town short in the months the shop is built, not before the run starts: the premise is read there.

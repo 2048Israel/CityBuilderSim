@@ -308,6 +308,7 @@ final class CentralDials {
         if (!g.canReformCurrency()) {
             String reason = unit.getUnit() >= Denomination.MAX_UNIT
                     ? "Maximum unit reached · Further reform unavailable"
+                    : !unit.roomForReform() ? "Even the smallest reform would exceed the currency limit."
                     : String.format("Locked until %.0f× founding prices", Denomination.UNLOCK_AT);
             c.getChildren().add(Kept.scope("notYet", () -> muted(reason)));
             return c;

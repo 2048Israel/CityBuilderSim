@@ -301,8 +301,8 @@ public class SulphideLeachCheck {
         double top = 0, leachScore = Double.NaN, millScore = Double.NaN;
         StringBuilder each = new StringBuilder();
         for (BuildingsTemplate t : b.getTemplatesBySector(Sectors.COPPER_MINING)) {
-            if (!cm.fits(t) || !cm.staffing(t).passes()) continue;
-            double e = cm.estimatedMonthlyProfit(t, plans), cost = plans.getCostOf(t, 1) + cm.fleetCapital(t);
+            if (!cm.fits(t) || !cm.staffing(t, 1).passes()) continue;
+            double e = plans.order(cm, t, 1).profit(), cost = plans.getCostOf(t, 1) + cm.fleetCapital(t);
             each.append(String.format("%s %.3f%%; ", t.getName(), 100 * e / cost));
             if (t == leach) leachScore = e / cost;
             if (t == mill) millScore = e / cost;
@@ -342,7 +342,7 @@ public class SulphideLeachCheck {
         BuildingsTemplate leach = b.getTemplate(CopperMining.SULPHIDE_LEACH);
         assertTrue("fixture: a town founded on a sulphide field, no oxide ground in it; the sulphide plant a candidate of the 1900 city at FE2's month, fitting and staffed",
                 g.getLandManager().getSites(CU, SULPHIDE) > 0 && g.getLandManager().getSites(CU, OXIDE) == 0
-                        && b.getTemplatesBySector(Sectors.COPPER_MINING).contains(leach) && cm.fits(leach) && cm.staffing(leach).passes());
+                        && b.getTemplatesBySector(Sectors.COPPER_MINING).contains(leach) && cm.fits(leach) && cm.staffing(leach, 1).passes());
         Ranking asPlayed = rank(g);
         BusinessInvestment.Decision d = cm.plan(plans, g);
         out.printf("    earnings on the whole cost, a month: Sulphide Leach & SX-EW Plant %.3f%%, Copper Mine & Mill %.3f%%%n", 100 * asPlayed.leach, 100 * asPlayed.mill);
@@ -356,10 +356,10 @@ public class SulphideLeachCheck {
                 freed.best != null && order.build && order.template == freed.best,
                 freed.best == null ? "none passes" : "orders " + freed.best.getName() + " - " + order.reason);
         double rate = BusinessInvestment.operatingRateOf(cm.getOperatingRate());
-        double expect = plans.estimatedMakerProfit(cm, leach)
+        double expect = plans.order(cm, leach, 1).makerProfit()
                 - SpreadPlanner.ownCosts(leach, rate, cm.exchangeFactor(), g.getEconomyManager().getPricePerWatt()) - cm.freightRunning(leach, rate);
         assertTrue("...153's estimate the maker's, less its consumables and its freight (ExtractionSector), to the bit",
-                cm.estimatedMonthlyProfit(leach, plans) == expect);
+                plans.order(cm, leach, 1).profit() == expect);
     }
 
     /* ============================ 5. a played count ============================ */

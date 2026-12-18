@@ -221,7 +221,7 @@ public class WantedPostsCheck {
 
     static Game held(Game g) {
         g.getWantedPosts().beginMonth();
-        g.noteStaffingHold(g.getSectors().manufacturing().staffing(template(g, MACHINE_WORKS)));
+        g.noteStaffingHold(g.getSectors().manufacturing().staffing(template(g, MACHINE_WORKS), 1));
         g.settleWantedPosts();
         return g;
     }
@@ -281,7 +281,7 @@ public class WantedPostsCheck {
         double prime = credit.getPrimeRate() + credit.getRecordSurcharge(owner.key());
         // ...a first plant weighed staffed, as the hold weighs it (OE1; Sector.staffed()),
         // ...on the cost grown over its wait, as Game.noteStaffingHold() asks it (BA1; 1 with no wait read, noWait()).
-        return owner.staffed(() -> bi.estimatedMonthlyProfit(owner.key(), t)) - bi.interestHurdle(bi.getCostOf(t, 1) * bi.carryOf(t, 1, prime), prime);
+        return owner.staffed(() -> bi.order(owner.key(), t, 1).profit()) - bi.interestHurdle(bi.getCostOf(t, 1) * bi.carryOf(t, 1, prime), prime);
     }
 
     /** The prime rate at which the interest hurdle on a building's cost is {@code hurdle}, found with the model's own hurdle. */
@@ -308,7 +308,7 @@ public class WantedPostsCheck {
         Game g1 = shortCollege(root, "hold");
         Sector man = g1.getSectors().manufacturing();
         BuildingsTemplate mw = template(g1, MACHINE_WORKS);
-        Sector.Staffing held = man.staffing(mw);
+        Sector.Staffing held = man.staffing(mw, 1);
         out.printf("   a Machine Works with no spare college or university hand: %.1f%% staffable, wanted %s, spare %s%n",
                 held.share * 100, java.util.Arrays.toString(held.wanted()), java.util.Arrays.toString(held.spare()));
         assertTrue("fixture: the gate refuses it, under MIN_STAFFABLE_TO_ORDER, with no band nobody can fill",
@@ -348,11 +348,11 @@ public class WantedPostsCheck {
         // ...the threshold itself from both sides: one spare graduate more than the fixture has, and the share reaches the dial.
         hands(g1, WORKFORCE, new double[] { 0, DIPLOMA_HEADS, COLLEGE_HEADS, UNIVERSITY_HEADS }, collegePosts(mw) - 1, (long) UNIVERSITY_HEADS);
         assertTrue("with one more spare graduate than that the same building passes: the fixture stands just under the gate's dial",
-                man.staffing(mw).passes());
+                man.staffing(mw, 1).passes());
         // ...and from the other side: enough spare graduates, and the same building passes.
         hands(g1, WORKFORCE, new double[] { 0, DIPLOMA_HEADS, COLLEGE_HEADS + postsIn(mw, WageBand.COLLEGE),
                 UNIVERSITY_HEADS + postsIn(mw, WageBand.UNIVERSITY) }, collegePosts(mw), (long) UNIVERSITY_HEADS);
-        Sector.Staffing enough = man.staffing(mw);
+        Sector.Staffing enough = man.staffing(mw, 1);
         assertTrue("with the building's college and university posts spare it passes the gate", enough.passes());
         BusinessInvestment.Decision open = man.plan(g1.getBusinessInvestment(), g1);
         assertTrue("...and a planner that is not held carries no hold", open.heldForStaff == null);
@@ -368,7 +368,7 @@ public class WantedPostsCheck {
         BuildingsTemplate mostStaffableWorks = null;
         boolean everyWorksRefused = true;
         for (BuildingsTemplate t : g1.getBuildingManager().getTemplatesBySector(man.key())) {
-            Sector.Staffing s = man.staffing(t);
+            Sector.Staffing s = man.staffing(t, 1);
             everyWorksRefused &= !s.passes();
             if (mostStaffable == null || s.share > mostStaffable.share) { mostStaffable = s; mostStaffableWorks = t; }
         }
@@ -427,7 +427,7 @@ public class WantedPostsCheck {
         PopulationManager pm3 = g3.getPopulationManager();
         LabourMarket lm3 = g3.getLabourMarket();
         assertTrue("fixture: the city has no room (crowding 0), so migration brings nobody for the gate's year and the draw is nothing",
-                g3.getMigration().getLastCrowding() == 0 && java.util.Arrays.stream(man3.staffing(mw3).drawn()).sum() == 0);
+                g3.getMigration().getLastCrowding() == 0 && java.util.Arrays.stream(man3.staffing(mw3, 1).drawn()).sum() == 0);
         assertTrue("fixture: the Machine Works carries its interest at prime, so it asks", marginOf(g3, man3, mw3) > 0);
         assertTrue("the hold was counted as an ask, not a crews' hold or an unpaid one",
                 wanted3.getHolds() == 1 && wanted3.getAsked() == 1 && wanted3.getCrewsHolds() == 0 && wanted3.getUnpaidHolds() == 0);
@@ -442,7 +442,7 @@ public class WantedPostsCheck {
         // ...struck against the supply the posts that exist give (LD2: the refused posts are only a numerator)
         LabourMarket with = monthOn(g3, seen, existing), without = monthOn(g3, existing);
         double wasPremium = lm3.bandPremium(WageBand.COLLEGE);
-        double gateShare = man3.staffing(mw3).share;
+        double gateShare = man3.staffing(mw3, 1).share;
         g3.repriceLabour();
         close("the college band's multiple is the market's own on the posts that exist plus the refused ones, against the supply the posts that exist give",
                 lm3.getBandMultiple(WageBand.COLLEGE), with.getBandMultiple(WageBand.COLLEGE), 1e-12);
@@ -467,7 +467,7 @@ public class WantedPostsCheck {
         boolean postsUnmoved = true;
         for (int b = 0; b < after.length; b++) postsUnmoved &= after[b] == existing[b];
         assertTrue("the posts that exist are not moved by pricing the refused ones", postsUnmoved);
-        close("the gate's own test still reads only the posts that exist: the same share as before", man3.staffing(mw3).share, gateShare, 0);
+        close("the gate's own test still reads only the posts that exist: the same share as before", man3.staffing(mw3, 1).share, gateShare, 0);
 
         // The same claim in a city WITH room, where the gate's draw is not nothing: the band premium the refused posts raise is not in the
         // draw (Migration.drawFor() reads no band premium), so the share the gate counts, the draw with it, is as before the reprice.
@@ -475,13 +475,13 @@ public class WantedPostsCheck {
         Sector man3r = g3r.getSectors().manufacturing();
         BuildingsTemplate mw3r = template(g3r, MACHINE_WORKS);
         LabourMarket lm3r = g3r.getLabourMarket();
-        Sector.Staffing before3r = man3r.staffing(mw3r);
+        Sector.Staffing before3r = man3r.staffing(mw3r, 1);
         double wasPremium3r = lm3r.bandPremium(WageBand.COLLEGE);
         double drawnBefore3r = java.util.Arrays.stream(before3r.drawn()).sum();
         assertTrue("fixture: the city has room (crowding over 0), and the gate's draw for the Machine Works is workers, not nothing",
                 g3r.getMigration().getLastCrowding() > 0 && drawnBefore3r > 0 && !before3r.passes());
         g3r.repriceLabour();
-        Sector.Staffing after3r = man3r.staffing(mw3r);
+        Sector.Staffing after3r = man3r.staffing(mw3r, 1);
         out.printf("   a city with room (crowding %.2f): the Machine Works' share %.4f before the reprice and %.4f after; its draw %.2f workers before and %.2f after;"
                         + " the college premium %.4f then %.4f%n", g3r.getMigration().getLastCrowding(), before3r.share, after3r.share,
                 drawnBefore3r, java.util.Arrays.stream(after3r.drawn()).sum(), wasPremium3r, lm3r.bandPremium(WageBand.COLLEGE));
@@ -581,7 +581,7 @@ public class WantedPostsCheck {
         BuildingsTemplate mw5 = template(g5, MACHINE_WORKS);
         BusinessDebtManager credit5 = g5.getEconomyManager().getBusinessDebtManager();
         BusinessInvestment bi5 = g5.getBusinessInvestment();
-        double earns5 = man5.staffed(() -> bi5.estimatedMonthlyProfit(man5.key(), mw5));   // as the hold weighs it (OE1)
+        double earns5 = man5.staffed(() -> bi5.order(man5.key(), mw5, 1).profit());   // as the hold weighs it (OE1)
         double[] rates5 = g5.getEconomyManager().getWageRates();
         double shortBill = postsIn(mw5, WageBand.COLLEGE) * rates5[JobType.COLLEGE_ENGINEERING.ordinal()]
                 + postsIn(mw5, WageBand.UNIVERSITY) * rates5[JobType.UNIV_SCIENCE.ordinal()];
@@ -591,7 +591,7 @@ public class WantedPostsCheck {
                 earns5, shortBill, credit5.getPrimeRate() * 100, marginOf(g5, man5, mw5));
         close("fixture: at that prime the margin is a twentieth of the bill it lacks", marginOf(g5, man5, mw5), .05 * shortBill, 1e-6);
         g5.getWantedPosts().beginMonth();
-        g5.noteStaffingHold(man5.staffing(mw5));
+        g5.noteStaffingHold(man5.staffing(mw5, 1));
         WantedPosts wp5 = g5.getWantedPosts();
         assertTrue("a hold that pays a little asks, with a pay factor just over one",
                 wp5.getAsked() == 1 && wp5.asks().get(0).payFactor() > 1 && wp5.asks().get(0).payFactor() < 1.1);
@@ -610,7 +610,7 @@ public class WantedPostsCheck {
         credit5.setPrimeRate(primeFor(g5, mw5, 2 * earns5));
         assertTrue("fixture: at a dearer prime the Machine Works no longer carries its interest", marginOf(g5, man5, mw5) < 0);
         g5.getWantedPosts().beginMonth();
-        g5.noteStaffingHold(man5.staffing(mw5));
+        g5.noteStaffingHold(man5.staffing(mw5, 1));
         assertTrue("a hold that would not carry its interest is counted unpaid and asks nothing",
                 wp5.getUnpaidHolds() == 1 && wp5.getAsked() == 0 && wp5.getCrewsHolds() == 0 && wp5.asks().isEmpty());
         g5.settleWantedPosts();
@@ -636,8 +636,8 @@ public class WantedPostsCheck {
         // Every crew offered (no hook): nothing is withheld, and the Machine Works passes.
         bm6.setOfferedShare(null);
         assertTrue("fixture: with every post offered nothing is withheld and the Machine Works passes",
-                bm6.getPostsWithheld() == 0 && man6.staffing(mw6).passes());
-        double shareBefore = man6.staffing(mw6).share;
+                bm6.getPostsWithheld() == 0 && man6.staffing(mw6, 1).passes());
+        double shareBefore = man6.staffing(mw6, 1).share;
         // ...then a WORKING builder lays crews off (IC1: an idle builder's would be spare for the gate): struck at half
         // their posts, above the core crew and under all, under the game's own hook, so the posts of the buildings they
         // own are withheld at the share the model struck (BuildingManager.getPostsWithheld()), and depots are put up
@@ -648,11 +648,11 @@ public class WantedPostsCheck {
                 builders6.getPostsOfferedShare() > Construction.IDLE_PAYROLL_FLOOR && builders6.getPostsOfferedShare() < 1
                 && !builders6.isIdleAtCoreCrew() && depot.getSector().equals(builders6.key()));
         int depots = 0;
-        while (man6.staffing(mw6).passes() && depots < 400) {
+        while (man6.staffing(mw6, 1).passes() && depots < 400) {
             bm6.addStack(depot, 1, true);
             depots++;
         }
-        Sector.Staffing spokenFor = man6.staffing(mw6), free6 = man6.staffingWithCrewsSpare(mw6, 1);
+        Sector.Staffing spokenFor = man6.staffing(mw6, 1), free6 = man6.staffingWithCrewsSpare(mw6, 1);
         long withheld6 = bm6.getPostsWithheld();
         out.printf("   %d depots, the working builders offering %.0f%% of their posts (%,d posts withheld): the gate refuses the Machine Works at %.1f%%; with the crews spare, %.1f%%%n",
                 depots, builders6.getPostsOfferedShare() * 100, withheld6, spokenFor.share * 100, free6.share * 100);
@@ -661,7 +661,7 @@ public class WantedPostsCheck {
         close("...and the crews-spare test is the one with none of the withheld posts in it: the share the city had before",
                 free6.share, shareBefore, 0);
         bm6.setOfferedShare(null);
-        assertTrue("(and with the crews called back, the plain test says the same)", man6.staffing(mw6).passes());
+        assertTrue("(and with the crews called back, the plain test says the same)", man6.staffing(mw6, 1).passes());
         builderHook(g6);
         Sector.Staffing three = man6.staffingWithCrewsSpare(mw6, 3);
         assertTrue("it is asked of for any number of the building", three.count() == 3 && three.wanted()[0] == 3 * postsIn(mw6, WageBand.NONE));
@@ -675,7 +675,7 @@ public class WantedPostsCheck {
         // And the same city with no crews laid off but a real shortage of the building's hands: it asks.
         bm6.setOfferedShare(sector -> 1);
         hands(g6, 1_500, new double[] { 0, 600, 0, 0 }, 0, 0);
-        Sector.Staffing shortage = man6.staffing(mw6);
+        Sector.Staffing shortage = man6.staffing(mw6, 1);
         assertTrue("fixture: with the crews back and no graduate it is the hands that are short",
                 !shortage.passes() && !man6.staffingWithCrewsSpare(mw6, 1).passes());
         g6.getWantedPosts().beginMonth();
@@ -705,11 +705,11 @@ public class WantedPostsCheck {
         assertTrue("...down from where the refused posts took it", lm7.bandPremium(WageBand.COLLEGE) < raised);
         // A hold the month after, but a smaller one: the latent is that month's asks, not a sum with last month's.
         g7.getWantedPosts().beginMonth();
-        g7.noteStaffingHold(g7.getSectors().manufacturing().staffing(template(g7, MACHINE_WORKS)));
+        g7.noteStaffingHold(g7.getSectors().manufacturing().staffing(template(g7, MACHINE_WORKS), 1));
         g7.settleWantedPosts();
         double[] again = g7.getWantedPosts().latent();
         g7.getWantedPosts().beginMonth();
-        g7.noteStaffingHold(g7.getSectors().manufacturing().staffing(template(g7, MACHINE_WORKS)));
+        g7.noteStaffingHold(g7.getSectors().manufacturing().staffing(template(g7, MACHINE_WORKS), 1));
         g7.settleWantedPosts();
         boolean notSummed = true;
         for (int b = 0; b < again.length; b++) notSummed &= g7.getWantedPosts().latent()[b] == again[b];
@@ -860,13 +860,13 @@ public class WantedPostsCheck {
         strikeWorking(builders11, workingShare);
         builderHook(g11);
         int depots11 = 0;
-        while ((bm11.getPostsWithheld() <= unemployed11 || man11.staffing(mw11).passes()) && depots11 < 400) {
+        while ((bm11.getPostsWithheld() <= unemployed11 || man11.staffing(mw11, 1).passes()) && depots11 < 400) {
             bm11.addStack(depot11, 1, true);
             depots11++;
         }
         long withheldWorking = bm11.getPostsWithheld();
-        double shareWorking = man11.staffing(mw11).share;
-        boolean refusedWorking = !man11.staffing(mw11).passes();
+        double shareWorking = man11.staffing(mw11, 1).share;
+        boolean refusedWorking = !man11.staffing(mw11, 1).passes();
         int countWorking = man11.staffableCount(mw11, 1);
 
         // ...and now the same city's builders have no work at all: they stand idle at the core crew.
@@ -874,7 +874,7 @@ public class WantedPostsCheck {
         long withheldIdle = bm11.getPostsWithheld();
         long builders11Withheld = 0;
         for (JobType job : JobType.values()) builders11Withheld += bm11.getPostsWithheld(builders11.key(), job);
-        Sector.Staffing idleGate = man11.staffing(mw11), idleFree = man11.staffingWithCrewsSpare(mw11, 1);
+        Sector.Staffing idleGate = man11.staffing(mw11, 1), idleFree = man11.staffingWithCrewsSpare(mw11, 1);
         out.printf("   %d depots, %,d unemployed: working at %.0f%% they withhold %,d posts (the gate reads %.1f%%), idle at %.0f%% %,d (the gate reads %.1f%%; with the crews spare, %.1f%%)%n",
                 depots11, unemployed11, workingShare * 100, withheldWorking, shareWorking * 100,
                 builders11.getPostsOfferedShare() * 100, withheldIdle, idleGate.share * 100, idleFree.share * 100);
@@ -898,7 +898,7 @@ public class WantedPostsCheck {
         assertTrue("...and a working builder lays off fewer posts than an idle one (" + withheldWorking + " against " + withheldIdle + ")",
                 bm11.getPostsWithheld() == withheldWorking && withheldWorking > 0 && withheldWorking < withheldIdle);
         assertTrue("the same crews laid off by a working builder are spoken for: the gate refuses the Machine Works",
-                refusedWorking && !man11.staffing(mw11).passes() && man11.staffing(mw11).share == shareWorking);
+                refusedWorking && !man11.staffing(mw11, 1).passes() && man11.staffing(mw11, 1).share == shareWorking);
         assertTrue("...though the crews-spare test passes it, as it does an idle builder's", man11.staffingWithCrewsSpare(mw11, 1).passes());
         assertTrue("...and Manufacturing's staffable count is 0 while the builders work, 1 while they stand idle",
                 countWorking == 0 && man11.staffableCount(mw11, 1) == 0);

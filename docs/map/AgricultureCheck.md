@@ -1,4 +1,4 @@
-# AgricultureCheck.java - 463 lines · 7 methods · 3 constants · harnesses
+# AgricultureCheck.java - 528 lines · 8 methods · 3 constants · harnesses
 
 `ham/citybuildersim/AgricultureCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -23,7 +23,7 @@
 > rather than waiting three centuries for it; the relief test sets the dial
 > rather than hoping a run finds it.
 
-**Uses:** [Good](Good.md) (42), [BuildingsTemplate](BuildingsTemplate.md) (15), [Sectors](Sectors.md) (11), [Game](Game.md) (6), [BusinessInvestment](BusinessInvestment.md) (6), [PriceLevel](PriceLevel.md) (5), [Formats](Formats.md) (5), [Agriculture](Agriculture.md) (4), [JobType](JobType.md) (4), [BuildingManager](BuildingManager.md) (3), [TaxPolicy](TaxPolicy.md) (3), [GameFiles](GameFiles.md) (2), [GoodsMarket](GoodsMarket.md) (2), [TempDirs](TempDirs.md) (1), [HeavyIndustry](HeavyIndustry.md) (1), [EconomyManager](EconomyManager.md) (1), [Sector](Sector.md) (1), [Equity](Equity.md) (1), [PayTier](PayTier.md) (1)
+**Uses:** [Good](Good.md) (44), [BuildingsTemplate](BuildingsTemplate.md) (18), [Sectors](Sectors.md) (11), [BusinessInvestment](BusinessInvestment.md) (9), [Game](Game.md) (7), [Agriculture](Agriculture.md) (5), [PriceLevel](PriceLevel.md) (5), [Formats](Formats.md) (5), [JobType](JobType.md) (4), [BuildingManager](BuildingManager.md) (3), [GoodsMarket](GoodsMarket.md) (3), [TaxPolicy](TaxPolicy.md) (3), [GameFiles](GameFiles.md) (2), [EconomyManager](EconomyManager.md) (2), [TempDirs](TempDirs.md) (1), [HeavyIndustry](HeavyIndustry.md) (1), [Sector](Sector.md) (1), [Equity](Equity.md) (1), [Zoning](Zoning.md) (1), [LandManager](LandManager.md) (1), [MaterialsCheck](MaterialsCheck.md) (1), [NewUnit](NewUnit.md) (1), [BusinessDebtManager](BusinessDebtManager.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [OrderDoorCheck](OrderDoorCheck.md) (1), [PayTier](PayTier.md) (1)
 
 ## Sections
 
@@ -55,12 +55,13 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 32 | 432 | **type** `public class AgricultureCheck` | The ground under the loaf. |
+| 32 | 497 | **type** `public class AgricultureCheck` | The ground under the loaf. |
 | 38 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 43 | 9 | `static void check(String label, double actual, double expected, double tol)` |  |
 | 53 | 5 | `static void quietly(Runnable r)` |  |
 | 64 | 8 | `static double atTheFloor(BuildingsTemplate t)` | A template's whole harvest, valued at the world's export floor, in dollars. |
-| 73 | 378 | `public static void main(String[] args) throws Exception` |  |
-| 452 | 5 | `static double jobsOf(BuildingsTemplate t)` |  |
-| 458 | 5 | `static double payrollOf(BuildingsTemplate t)` |  |
+| 73 | 380 | `public static void main(String[] args) throws Exception` |  |
+| 454 | 62 | `private static void twoFarmsInZone(Game city, BuildingsTemplate grain) throws Exception` |  |
+| 517 | 5 | `static double jobsOf(BuildingsTemplate t)` |  |
+| 523 | 5 | `static double payrollOf(BuildingsTemplate t)` |  |
 

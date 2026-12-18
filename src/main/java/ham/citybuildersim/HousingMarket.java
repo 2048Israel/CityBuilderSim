@@ -759,8 +759,17 @@ public final class HousingMarket {
     /** Guests and hosts retain separate household counts while sharing one actual door and rent bill. */
     private void emergencyDoubling(Game game,double source){
         List<HousingChoice.Lease> all=new ArrayList<>(result.leases());double extra=0;
+        // Each group keeps the book's encounter order for the compensated stream sums.
+        Map<String,List<HousingChoice.Lease>> byCell=new HashMap<>();
+        Map<HousingInventory.Key,List<HousingChoice.Lease>> byHome=new HashMap<>();
+        for(var l:all){
+            byCell.computeIfAbsent(l.cell(),key->new ArrayList<>()).add(l);
+            byHome.computeIfAbsent(l.home(),key->new ArrayList<>()).add(l);
+        }
         List<HousingChoice.Demand> without=new ArrayList<>();
-        for(var d:demand){double used=all.stream().filter(l->l.cell().equals(d.key())).mapToDouble(HousingChoice.Lease::households).sum();
+        for(var d:demand){
+            var current=byCell.get(d.key());
+            double used=current==null?0.0:current.stream().mapToDouble(HousingChoice.Lease::households).sum();
             // A later doubling may see a cell made by a prior subtraction; its source is still the month's census.
             double n=Math.max(0,d.count()-used);if(n>FamilyModel.packingRounding(source))without.add(with(d,n,d.budget()));}
         // Match free host places and paid vacant shares together. Otherwise a guest
@@ -777,7 +786,8 @@ public final class HousingMarket {
             var key=emergencyKey(o,p.getKey().size());
             rooms.add(hostRoom(key,o,p.getKey().size(),p.getValue()));nodes.put(key,new EmergencyRoom(o,p.getKey()));}
         for(var o:offers){
-            double occupied=all.stream().filter(l->l.home().equals(o.key())).mapToDouble(HousingChoice.Lease::count).sum();
+            var current=byHome.get(o.key());
+            double occupied=current==null?0.0:current.stream().mapToDouble(HousingChoice.Lease::count).sum();
             // A rounding vacancy is no paid offer: even a dust node would regroup all the free guests by budget.
             double n=2*Math.max(0,o.count()-occupied);if(!(n>FamilyModel.packingRounding(2*o.count())))continue;
             var key=emergencyKey(o,0);

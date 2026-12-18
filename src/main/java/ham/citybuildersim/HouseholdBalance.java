@@ -1299,6 +1299,11 @@ public class HouseholdBalance {
 
     /** Months of cover of these cells at this left over: their savings a household over the shortfall; NaN with no household, infinite where never short. */
     private static double cover(java.util.List<Household> cells, double left) {
+        if (cells.size() == 1) {
+            Household cell = cells.getFirst();
+            // A single ledger already has savings per household. Use the same arithmetic as its detail view.
+            return cell.households() > 0 ? HouseholdBooks.coverOf(cell.savings(), left) : Double.NaN;
+        }
         double homes = 0, putBy = 0;
         for (Household c : cells) {
             homes += c.households();

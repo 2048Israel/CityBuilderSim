@@ -1,4 +1,4 @@
-# MoneyWordsCheck.java - 1,201 lines · 38 methods · 6 constants · harnesses
+# MoneyWordsCheck.java - 1,211 lines · 38 methods · 6 constants · harnesses
 
 `ham/citybuildersim/MoneyWordsCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -33,7 +33,7 @@
 > The city is the playtest's village founded by hand with the money (LongPlaytest.founding() and its first builds) and played
 > MONTHS months, no more: the pages need figures, not a history.
 
-**Uses:** [KeptBench](KeptBench.md) (47), [MoneyRules](MoneyRules.md) (34), [Currency](Currency.md) (31), [Game](Game.md) (24), [PayTier](PayTier.md) (19), [LongPlaytest](LongPlaytest.md) (14), [FamilyStructure](FamilyStructure.md) (11), [Household](Household.md) (10), [DebtStatistics](DebtStatistics.md) (9), [Formats](Formats.md) (7), [AdultStage](AdultStage.md) (6), [Money](Money.md) (5), [LandParcel](LandParcel.md) (5), [ExchangeCheck](ExchangeCheck.md) (5), [LandManager](LandManager.md) (5), [Founding](Founding.md) (4), [GameFiles](GameFiles.md) (4), [Exchange](Exchange.md) (4), [OrderBook](OrderBook.md) (4), [CityLand](CityLand.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [AutoBuilder](AutoBuilder.md) (3), [ForeignAccounts](ForeignAccounts.md) (2), [BuildCard](BuildCard.md) (2), [Good](Good.md) (2), [HouseholdBalance](HouseholdBalance.md) (2), [FamilyModel](FamilyModel.md) (2), [Equity](Equity.md) (2), [FundLedgerCheck](FundLedgerCheck.md) (2), [HouseholdBooks](HouseholdBooks.md) (2)... and 21 more
+**Uses:** [KeptBench](KeptBench.md) (47), [MoneyRules](MoneyRules.md) (34), [Currency](Currency.md) (31), [Game](Game.md) (24), [PayTier](PayTier.md) (19), [LongPlaytest](LongPlaytest.md) (14), [FamilyStructure](FamilyStructure.md) (11), [Household](Household.md) (10), [DebtStatistics](DebtStatistics.md) (9), [Formats](Formats.md) (7), [AdultStage](AdultStage.md) (6), [Money](Money.md) (5), [LandParcel](LandParcel.md) (5), [ExchangeCheck](ExchangeCheck.md) (5), [LandManager](LandManager.md) (5), [Founding](Founding.md) (4), [GameFiles](GameFiles.md) (4), [Exchange](Exchange.md) (4), [OrderBook](OrderBook.md) (4), [CityLand](CityLand.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [AutoBuilder](AutoBuilder.md) (3), [ForeignAccounts](ForeignAccounts.md) (2), [BuildCard](BuildCard.md) (2), [Good](Good.md) (2), [HouseholdBalance](HouseholdBalance.md) (2), [FamilyModel](FamilyModel.md) (2), [Equity](Equity.md) (2), [FundLedgerCheck](FundLedgerCheck.md) (2), [HouseholdBooks](HouseholdBooks.md) (2)... and 22 more
 
 **Used by (1):** [ReformDials](ReformDials.md)
 
@@ -66,14 +66,14 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 65 | 1137 | **type** `public class MoneyWordsCheck` | The words of every page, read off the nodes, in a city whose money is written after the figure (FM1). |
+| 65 | 1147 | **type** `public class MoneyWordsCheck` | The words of every page, read off the nodes, in a city whose money is written after the figure (FM1). |
 | 69 | 1 | `static void check(String label, boolean ok)` |  |
 | 71 | 5 | `static void check(String label, boolean ok, String detail)` |  |
 | 91 | 5 | `static<T> T fx(Callable<T> c) throws Exception` |  |
 | 98 | 1 | `static Currency krona()` | The Krona: the money of section 2's city, written "2.6M kr". |
 | 101 | 24 | `static Game city(String label, Currency money)` | The playtest's village founded with `money` (the founding's own when null), its first builds and months played, the game's narration off. |
 
-### reading the words (lines 126-1201)
+### reading the words (lines 126-1211)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -106,9 +106,9 @@
 | 996 | 5 | `static boolean demolitionMatches(Game game, DemolitionLog.Entry before, double proceeds)` |  |
 | 1003 | 18 | `static void autoLandWords(KeptBench bench, KeptBench.Page page, AutoBuilder.Entry order, String when, String price, String othe...` | Read the visible order and the tooltip installed on that same label. |
 | 1023 | 4 | `static void fittingMoney()` | The Fit pill and the refusal under it on the same sector page, through a reform within its month. |
-| 1028 | 148 | `static void fittingMoney(int factor)` |  |
-| 1177 | 3 | `static List<String> fittingWords(Labeled fit)` |  |
-| 1181 | 5 | `static Labeled fittingPill(KeptBench bench, String head)` |  |
-| 1188 | 4 | `static void under(Node n, Set<Node> out)` | A node and everything under it. |
-| 1193 | 8 | `static boolean lineShows(KeptBench bench, String label, String amount)` |  |
+| 1028 | 158 | `static void fittingMoney(int factor)` |  |
+| 1187 | 3 | `static List<String> fittingWords(Labeled fit)` |  |
+| 1191 | 5 | `static Labeled fittingPill(KeptBench bench, String head)` |  |
+| 1198 | 4 | `static void under(Node n, Set<Node> out)` | A node and everything under it. |
+| 1203 | 8 | `static boolean lineShows(KeptBench bench, String label, String amount)` |  |
 

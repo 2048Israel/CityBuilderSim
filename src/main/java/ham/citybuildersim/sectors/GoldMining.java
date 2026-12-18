@@ -92,11 +92,12 @@ public final class GoldMining extends ExtractionSector {
 
     /** The plan's revenue follows the next field's grade, with ore costs held. ...for one new building already resolved (QN1). */
     @Override
-    public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans) {
+    protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order) {
+        long n = order.count();
         BuildingsTemplate t = u == null ? null : u.template();
-        double profit = super.estimatedMonthlyProfit(u, plans);
+        double profit = super.openingProfit(u, plans, order);
         if (t == null || game == null || markets == null) return profit;
-        double reference = u.makes(Good.GOLD) * plannedRate(u);
+        double reference = n * u.makes(Good.GOLD) * plannedRate(u);
         double abroad = markets.get(Good.GOLD).netExportPrice();
         double price = game.getForeignAccounts().getRegime() == ForeignAccounts.Regime.GOLD
                 ? game.getForeignAccounts().getMintPrice() / 1000 : abroad;
