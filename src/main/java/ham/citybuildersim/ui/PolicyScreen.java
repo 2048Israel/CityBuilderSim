@@ -1037,7 +1037,7 @@ final class PolicyScreen {
     Effect budgetEffect(TaxPolicy after, double share) {
         PolicyPreview.Budget b = PolicyPreview.budget(ui.game, after, share);
         return Effect.of("Budget, a month", b.before(), b.after(), v -> signedTight(v, false))
-                .delta(d -> signedTight(d, false)).info(BUDGET_INFO);
+                .delta(d -> signedTight(d, false)).info(BUDGET_ESTIMATE);
     }
 
     /** THE BUDGET's (i). */
@@ -1046,6 +1046,8 @@ final class PolicyScreen {
             + "books, and the difference added to the balance. The same way twice, so the difference is the answer even "
             + "where a line is not last month's to the dollar - the bank's tax is next month's, charged in arrears, and "
             + "the sales tax is scaled.";
+    private static final String BUDGET_ESTIMATE = "Last month's balance plus the estimated change at current activity."
+            + " Bank profits are taxed in arrears. Sales tax uses scaled receipts.";
 
     /** The staged key of a sector's standing subsidy (FO2): the opening policies stage it, where the Subsidies page sets it at once. */
     static String subsidyKey(Sector sector) { return SUBSIDY + sector.key(); }
@@ -1071,12 +1073,7 @@ final class PolicyScreen {
     /* -------------------------------- the tray -------------------------------- */
 
     /** P20, the tray's (i). */
-    static final String TRAY_INFO = "Everything staged on this page, applied together by one press. THE BUDGET is "
-            + "struck the same way twice against this month's books - the profit each sector made, the value each added, "
-            + "the payroll each paid and what each is assessed at - so the DIFFERENCE is the answer even where neither "
-            + "figure matches last month's actual revenue to the dollar. Nothing here knows that a new rate changes what "
-            + "anybody does next month - a business taxed harder earns less, and that arrives in its own books rather "
-            + "than in this preview. A staged change goes when the page does.";
+    static final String TRAY_INFO = "Apply all changes together. Estimates hold activity constant. Leaving discards changes.";
 
     /**
      * The staged tray (the spec's 3.0): on the pages whose dials batch - the
@@ -1112,7 +1109,7 @@ final class PolicyScreen {
             budget = research.budgetEffect();
         } else {
             PolicyPreview.Budget b = stagedBudget();
-            budget = Effect.of("Budget, a month", b.before(), b.after(), v -> signedTight(v, false)).delta(d -> signedTight(d, false)).info(BUDGET_INFO);
+            budget = Effect.of("Budget, a month", b.before(), b.after(), v -> signedTight(v, false)).delta(d -> signedTight(d, false)).info(BUDGET_ESTIMATE);
         }
         return stagedTray(chips, budget, apply, discard, researchGrants ? ResearchScreen.TRAY_INFO : TRAY_INFO);
     }
@@ -3112,8 +3109,7 @@ final class PolicyScreen {
             + " pump: the vans and the railway buy their diesel near wholesale and pay none.";
 
     /** The fuel duty's caveat, whole. */
-    static final String FUEL_CAVEAT = "Struck on last month's litres at the pump: the owners who would take the bus at a"
-            + " dearer litre do so a month on, and that arrives in the month's own books.";
+    static final String FUEL_CAVEAT = "Uses last month's litres sold. Drivers may switch to transit.";
 
     /** THE FUEL DUTY (0.7.103): its month, and its dial, staged into the tray with the taxes. */
     void fuelPage(VBox page) {
@@ -3134,7 +3130,7 @@ final class PolicyScreen {
         String status = current <= 0 ? "No duty"
                 : "Founding prices  " + unitPrice(current) + "/L · Expected prices " + Formats.factor(level);
         return dialIn(new DialCard(Icons.ofTax("fuel"), Palette.MONEY, "THE FUEL DUTY", FUEL_INFO, null, status, null, ladder,
-                staged(FUEL_DUTY, current), effects, null, FUEL_CAVEAT + " " + CAVEAT, null));
+                staged(FUEL_DUTY, current), effects, null, FUEL_CAVEAT, null));
     }
 
     /** The fuel duty's founding cap divided into the same steps for both the dial and its preview. */
@@ -3179,9 +3175,7 @@ final class PolicyScreen {
     }
 
     /** The port dues' caveat, whole. */
-    static final String PORT_DUES_CAVEAT = "Struck on last month's tonnes across the berths. The handling charge carries a dearer due"
-            + " to the shippers, and their profit tax falls by their share of it: that arrives in the month's own books rather"
-            + " than here.";
+    static final String PORT_DUES_CAVEAT = "Uses last month's tonnage. Higher handling charges can reduce shippers' profit tax.";
 
     /** THE PORT DUES (FR4): last month's, and the dial, staged into the tray with the taxes. */
     void portDuesPage(VBox page) {
@@ -3207,7 +3201,7 @@ final class PolicyScreen {
                   : times(current) + " per tonne · " + (current < TaxPolicy.DEFAULT_PORT_DUES
                         ? "Partial cost recovery" : "Above cost");
         return dialIn(new DialCard(Icons.ofTax("port"), Palette.MONEY, "THE PORT DUES", portDuesInfo(), null, status, null, ladder,
-                staged(PORT_DUES, current), effects, null, PORT_DUES_CAVEAT + " " + CAVEAT, null));
+                staged(PORT_DUES, current), effects, null, PORT_DUES_CAVEAT, null));
     }
 
     /** The port dues' effects at any value of its thumb (pure: the probe reads them): the dues a month, the handling a tonne of each kind with a berth, THE BUDGET. */
@@ -6868,21 +6862,27 @@ final class PolicyScreen {
      * them against a payroll of $0 and said nothing of it.
      */
     String payrollBasis(EconomyManager em, String payroll) {
-        return em.getWageBill() > 0 ? "Payroll · " + payroll : NO_PAYROLL;
+        return em.getWageBill() > 0 ? "Against " + payroll + " payroll." : NO_PAYROLL;
     }
 
     /** payrollBasis() with no wage paid. */
-    static final String NO_PAYROLL = "No payroll";
+    static final String NO_PAYROLL = "No wage is paid here yet, so there is no payroll to count these on.";
 
     /** What the seniors' figures stand against (EIF1): those who live here, and with none that there are none. */
     static String seniorsBasis(EconomyManager em) {
-        return em.getSeniors() > 0 ? "Current seniors" : "No seniors · No pensions";
+        return em.getSeniors() > 0 ? "Against today's number of seniors." : "No senior lives here yet, so there is no pension to pay.";
     }
 
     /** What EI's figures stand against (EIF1): the claimants as they stand, and with none that there are none. */
     static String claimantsBasis(Unemployment u) {
-        return u.onEi() > 0 ? "Current claimants" : "No EI recipients";
+        return u.onEi() > 0 ? "Against today's claimants." : "Nobody is on EI, so there is nothing to pay.";
     }
+
+    private static String payrollLabel(EconomyManager em, String label) {
+        return em.getWageBill() > 0 ? label : "No payroll";
+    }
+
+    private static final String ESTIMATE_LIMITS = "Estimates exclude changes in behaviour.";
 
     /** The insured maximum (EIF1): the month's own, and before the first month has struck one what today's unskilled wage makes it. */
     double insuredMaximum(Unemployment u) {
@@ -6896,10 +6896,9 @@ final class PolicyScreen {
         double want = staged("contrib", contribution);
         DoubleFunction<List<Effect>> effects = contributionEffects(policy);
         return dialCard(new DialCard(Icons.STAFF, Palette.MONEY, "PENSION CONTRIBUTION",
-                "Off every wage in the city, before the worker sees it - the pension contribution, charged on the same "
-                + "payroll as the wage tax and the two premiums.", pct2(contribution) + " of every wage",
+                "Contributions use the same payroll as wage tax and premiums.", pct2(contribution) + " of every wage",
                 null, null, ladder, want, effects,
-                payrollBasis(em, "last month's"), (em.getWageBill() > 0 ? "Against last month's payroll, which is the base it is charged on. " : NO_PAYROLL + " ") + CAVEAT,
+                payrollLabel(em, "Last month's payroll"), ESTIMATE_LIMITS,
                 applyFoot("contrib", "Set contributions to " + pct2(want), () -> policy.setContributionRate(want))), dialPx(380), true);
     }
 
@@ -6933,15 +6932,12 @@ final class PolicyScreen {
         // The wage base is struck at the expected price level since 0.7.42 (the UI spec's B10, D13): it keeps up
         // with what people expect prices to do; wages pull ahead of it. Its founding figure behind the (i).
         return dialCard(new DialCard(Icons.CANE, Palette.MONEY, "PENSION BENEFIT",
-                "Of the founding unskilled wage, paid flat to every senior in the city: " + pct0(replacement) + " of "
-                + unitPrice(policy.pensionPerSeniorAt(1)) + " a month in today's money - founding "
-                + unitPrice(policy.foundingPensionWage()) + String.format(" × %.3f", policy.getExpectedLevel())
-                + " (what money constants are struck at). It keeps up with what people expect prices to do, not with"
-                + " the labour market, so wages pull ahead of it as the city grows richer - a design question the"
-                + " model has filed and not yet answered.",
+                "Monthly pension per senior · " + pct0(replacement) + " of " + unitPrice(policy.pensionPerSeniorAt(1))
+                        + ". The founding wage (" + unitPrice(policy.foundingPensionWage()) + String.format(" × %.3f", policy.getExpectedLevel())
+                        + ") tracks expected prices. Current wages can grow faster.",
                 pct0(replacement) + " of the founding unskilled wage",
                 null, null, ladder, want, effects,
-                seniorsBasis(em), seniorsBasis(em) + " " + CAVEAT,
+                em.getSeniors() > 0 ? "Current seniors" : "No seniors · No pensions", ESTIMATE_LIMITS,
                 applyFoot("pension", "Set the pension to " + pct0(want), () -> policy.setPensionReplacement(want))), dialPx(380), true);
     }
 
@@ -7116,7 +7112,7 @@ final class PolicyScreen {
                         + (status == null ? " No eligible households." : ""),
                 pct0(share) + " of eligible purchases", status, null, ladder, want, effects,
                 null,
-                "Estimates use the last sale. Vouchers can change who gets food. " + CAVEAT,
+                "Estimates use the last sale. Vouchers can change who gets food.",
                 applyFoot("foodAssistance", "Set food assistance to " + pct0(want), () -> policy.setFoodAssistance(want))), dialPx(380), true);
     }
 
@@ -7194,9 +7190,9 @@ final class PolicyScreen {
         double want = staged("eiPremium", premium);
         DoubleFunction<List<Effect>> effects = eiPremiumEffects(policy);
         return dialCard(new DialCard(Icons.COIN, Palette.MONEY, "EI PREMIUM",
-                "Off every wage in the city, beside the pension contribution.", pct2(premium) + " of every wage",
+                "The premium applies to all wages.", pct2(premium) + " of every wage",
                 null, null, ladder, want, effects,
-                payrollBasis(em, "last month's"), payrollBasis(em, "last month's") + " " + CAVEAT,
+                payrollLabel(em, "Last month's payroll"), ESTIMATE_LIMITS,
                 applyFoot("eiPremium", "Set the EI premium to " + pct2(want), () -> policy.setEiPremiumRate(want))), dialPx(380), true);
     }
 
@@ -7220,17 +7216,17 @@ final class PolicyScreen {
                 + (u.getInsuredCap() > 0 ? "" : " · Current unskilled wage");
         String now = eiNow(u, benefit);
         return dialCard(new DialCard(Icons.STAFF, Palette.MONEY, "EI BENEFIT",
-                status + " The bill is struck on the claimants as they stand - every cohort's insured wage, capped, at the "
-                + "rate - which is what the treasury pays at the top of next month.",
+                "Next month's benefit uses each claimant's insured wage up to the ceiling.",
                 pct0(benefit) + " of lost wages · 12 months", status, null, ladder, want, effects,
-                now, now + " " + EI_NOW_INFO + " " + CAVEAT,
+                now, EI_NOW_INFO + " " + ESTIMATE_LIMITS,
                 applyFoot("eiBenefit", "Set EI to " + pct0(want), () -> policy.setEiBenefitRate(want))), dialPx(380), true);
     }
 
     /** What the EI dial's figure is, and the cover's is not (UX23, Checks to settle 6): the claimants as they stand times today's cheque, where the cover and the Promises list print last month's books. */
     String eiNow(Unemployment u, double benefit) {
-        if (u.onEi() < .5) return claimantsBasis(u);
-        return "now: " + people(u.onEi()) + " claimants at " + moneyFull(u.benefitPerClaimantAt(benefit)) + " - " + amount(u.benefitsAt(benefit)) + " a month";
+        if (u.onEi() < .5) return "No EI recipients";
+        return "Current · " + people(u.onEi()) + " claimants × " + moneyFull(u.benefitPerClaimantAt(benefit))
+                + " average · " + amount(u.benefitsAt(benefit)) + " a month";
     }
 
     /** The EI dial's "now", said whole: against the books the cover and the list print. */
@@ -7382,16 +7378,14 @@ final class PolicyScreen {
         DoubleFunction<List<Effect>> effects = feeEffects(policy);
         String status = breakEven > 0 ? String.format("Break-even ×%.2f%s", breakEven,
                 breakEven > TaxPolicy.MAX_HEALTH_FEE_SCALE ? " · Above maximum" : "") : null;
-        String caveat = (breakEven > 0 && want >= breakEven ? "Past this city's break-even: a business. "
+        String caveat = (breakEven > 0 && want >= breakEven ? "Fees cover operating costs. "
                 : want <= 0 ? "Free at the point of use. " : "")
-                + "Against this month's patients, and that is the half this preview cannot "
-                + "do: a dearer fee turns some of them away, and they leave the bill and the "
-                + "clinic together.";
+                + "Uses this month's patient count. Higher fees can prevent treatment.";
         return dialCard(new DialCard(Icons.HEALTH, Palette.MONEY, "PATIENT FEES",
                 "The multiplier covers general, child and senior care. Funeral fees stay fixed."
                 + struckWords("fee"),
                 times(scale) + " the founding fee", status, null, ladder, want, effects,
-                "Excludes changes in access", caveat + " " + CAVEAT,
+                "Excludes changes in access", caveat,
                 applyFoot("healthFee", "Set the fee to " + times(want), () -> policy.setHealthFeeScale(want))), dialPx(380), true);
     }
 
@@ -7427,9 +7421,9 @@ final class PolicyScreen {
                 + "nothing balances it: a shortfall is the treasury's and so is a surplus.";
         return dialCard(new DialCard(Icons.COIN, Palette.MONEY, "HEALTH PREMIUM", status,
                 pct2(premium) + " of every wage", null, null, ladder, want, effects,
-                payrollBasis(em, "this month's"), (gross > 0 && wages > 0
-                        ? String.format("Against this month's payroll. The whole cost is %.2f%% of it.", gross / wages * 100)
-                        : payrollBasis(em, "this month's")) + " " + CAVEAT,
+                payrollLabel(em, "This month's payroll"), gross > 0 && wages > 0
+                        ? String.format("Full cost · %.2f%% of payroll. ", gross / wages * 100) + ESTIMATE_LIMITS
+                        : ESTIMATE_LIMITS,
                 applyFoot("healthPremium", "Set the health premium to " + pct2(want), () -> policy.setHealthPremiumRate(want))),
                 dialPx(380), true);
     }
@@ -7553,10 +7547,7 @@ final class PolicyScreen {
             + "own (open its row above), and this one puts them back to one price.";
 
     /** P51/P52: the schools' preview caveat. */
-    static final String SCHOOL_CAVEAT = "Against the courses being taken now, each kind's students at its own "
-            + "price - and that is the half this preview cannot do, because the point "
-            + "of these dials is to change who enrols. A cheaper place fills a course, "
-            + "and the bill arrives with the students.";
+    static final String SCHOOL_CAVEAT = "Uses current enrolment and course prices. Lower tuition can raise enrolment and costs.";
 
     /** The scale a preview prices one kind of school at: its own lever if staged, else every school at once if that is, else what it is (0.7.6). */
     double stagedScaleOf(TaxPolicy policy, EducationType kind) {
@@ -7764,7 +7755,7 @@ final class PolicyScreen {
                 + "seat, the students in it this month, what its staff and buildings cost the "
                 + "treasury, and the tuition its students paid.",
                 null, c.standing() ? null : "No school · City rate applies",
-                List.of(figures), ladder, stagedScaleOf(policy, c.kind()), effects, null, SCHOOL_CAVEAT + " " + CAVEAT, null),
+                List.of(figures), ladder, stagedScaleOf(policy, c.kind()), effects, null, SCHOOL_CAVEAT, null),
                 440, false);
         Pieces.vMargin(card, docking ? OPENED_CARD_ROOM_DOCKED : OPENED_CARD_ROOM);
         return card;
@@ -7794,7 +7785,7 @@ final class PolicyScreen {
         DoubleFunction<List<Effect>> effects = shareEffects(policy);
         return dialCard(new DialCard(Icons.EDUCATION, Palette.MONEY, "TUITION SUBSIDY", SHARE_INFO,
                 pct0(schools.getTuitionSubsidy()) + " of tuition", null, null, ladder,
-                stagedShare(), effects, null, SCHOOL_CAVEAT + " " + CAVEAT, null), dialPx(360), true);
+                stagedShare(), effects, null, SCHOOL_CAVEAT, null), dialPx(360), true);
     }
 
     /** The city's share's effects at any value of its thumb (pure: the probe reads them). */
@@ -7839,7 +7830,7 @@ final class PolicyScreen {
         DoubleFunction<List<Effect>> effects = everySchoolEffects(policy);
         return dialCard(new DialCard(Icons.EDUCATION, Palette.MONEY, "CITY TUITION RATE", PRICE_INFO + struckWords("price"),
                 split ? "a price per school" : scaleWords(policy.getTuitionScale()), null, null, ladder,
-                staged(EVERY_SCHOOL, lever.current()), effects, null, SCHOOL_CAVEAT + " " + CAVEAT, null), dialPx(360), true);
+                staged(EVERY_SCHOOL, lever.current()), effects, null, SCHOOL_CAVEAT, null), dialPx(360), true);
     }
 
     /** Every school's price's effects at any value of its thumb (pure: the probe reads them). */
@@ -7922,14 +7913,12 @@ final class PolicyScreen {
         Ladder ladder = ladderOf(amountLever).compact();
         double each = ui.game.grantPerStudentUnder(basis, amount);
         DoubleFunction<List<Effect>> effects = grantEffects(policy);
-        String caveat = "Against today's students, wage, surplus and courses. A smaller grant "
-                + "is a bigger student loan, repaid out of wages for nine and a half years"
-                + (wantBasis == TaxPolicy.GrantBasis.SURPLUS_SHARE
-                        ? "; and a share of the surplus is nothing in a deficit month, whoever is studying." : ".");
+        String caveat = "Uses current students, wages, surplus and courses. Smaller grants increase loans repaid over 9½ years."
+                + (wantBasis == TaxPolicy.GrantBasis.SURPLUS_SHARE ? " A deficit means no surplus grant." : "");
         return dialCard(new DialCard(Icons.EDUCATION, Palette.MONEY, "STUDENT GRANT", grantInfo(policy),
                 null, grantWords(basis, amount, ui.game.getExpectations().getExpectedLevel()), List.of(pick), ladder,
                 staged("grantAmount", amountNow), effects,
-                null, caveat + " " + CAVEAT, null), dialPx(380), true);
+                null, caveat, null), dialPx(380), true);
     }
 
     /** The grant's amount's effects at any value of its thumb (pure: the probe reads them). */
@@ -7956,9 +7945,7 @@ final class PolicyScreen {
             + "paid back. A prisoner's loan is frozen with the rest of their debts.";
 
     /** P56. */
-    static final String LOAN_CAVEAT = "Against the balances the graduates owe today. The instalment itself does "
-            + "not change - a 114th of the balance a month - so a rate is money on top "
-            + "of it, out of the same wages the shops are waiting for.";
+    static final String LOAN_CAVEAT = "Uses current balances. Monthly principal stays at 1/114 of the balance. Interest is extra.";
 
     /** What the loan costs them afterwards (K-6, registered): what is owed and repaid, and a month's interest and THE BUDGET before and after (HouseholdBalance.studentInterestAt()). */
     VBox loanCard(Lever lever, TaxPolicy policy) {
@@ -7973,7 +7960,7 @@ final class PolicyScreen {
         DoubleFunction<List<Effect>> effects = loanEffects(policy);
         return dialCard(new DialCard(Icons.BANKNOTE, Palette.MONEY, "GRADUATE LOAN INTEREST", LOAN_INFO,
                 pct2(rate) + " a year", null, lines, ladder,
-                staged("loanRate", rate), effects, null, LOAN_CAVEAT + " " + CAVEAT, null), dialPx(380), true);
+                staged("loanRate", rate), effects, null, LOAN_CAVEAT, null), dialPx(380), true);
     }
 
     /** The loan rate's effects at any value of its thumb (pure: the probe reads them). */

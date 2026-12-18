@@ -2557,7 +2557,7 @@ public class PolicyPagesCheck {
                     Money.money(u.benefitsAt(rate)), Money.money(em.getEiBenefits()));
             check("fixture: the young town has claimants (" + Money.people(u.onEi()) + "), so the dial has a \"now\" to say",
                     u.onEi() >= .5, Money.money(u.benefitsAt(rate)) + " " + Money.money(em.getEiBenefits()));
-            String now = words.stream().filter(w -> w.startsWith("now: ")).findFirst().orElse("");
+            String now = words.stream().filter(w -> w.startsWith("Current · ")).findFirst().orElse("");
             check("the EI dial says what its figure is: \"now\", the claimants as they stand at today's cheque (" + now + ")", now.contains(Money.people(u.onEi()) + " claimants")
                     && now.contains(Money.moneyFull(u.benefitPerClaimantAt(rate))) && now.contains(Money.money(u.benefitsAt(rate))), now);
             String books = words.stream().filter(w -> w.startsWith("last month's books")).findFirst().orElse("");

@@ -1847,7 +1847,11 @@ final class FinancesScreen {
     /* ------------------------------ when it falls due ------------------------------ */
 
     /** The ladder's (i): the spec's T12, and why a column is a calendar year. */
-    static final String LADDER_INFO = "Schedule from next month. Later combines years after the first twelve. A break marks a total above "
+    static final String LADDER_INFO = "Each column shows principal and coupons due in a calendar year, starting next month. "
+            + "Later combines all years after the first twelve. A break in that column means the total exceeds twice the largest of the first twelve columns. "
+            + "The figure still shows the full amount. The coloured edge marks foreign debt. Select a column to see maturities.";
+
+    private static final String SCHEDULE_INFO = "Schedule from next month. Later combines years after the first twelve. A break marks a total above "
             + "twice the largest annual payment shown. The label gives the full amount. The coloured edge marks "
             + "foreign debt. Select a year for maturities.";
 
@@ -1868,7 +1872,7 @@ final class FinancesScreen {
         DebtManager ledger = g.getDebtManager();
         DebtManager.Ladder ladder = ledger.ladder(g.getMonth());
         boolean narrow = narrow();
-        VBox left = Kept.column(8, caption("PAYMENT SCHEDULE", LADDER_INFO, hint("Principal and coupons by year")));
+        VBox left = Kept.column(8, caption("PAYMENT SCHEDULE", SCHEDULE_INFO, hint("Principal and coupons by year")));
         // Kept (KP5): the words and the chart with its key are alternatives, a scope each.
         if (ledger.getDebt().isEmpty()) {
             left.getChildren().add(Kept.scope("nothing", () -> words(NOTHING_DUE, Palette.SIZE_BODY + 1, Palette.TEXT_MUTED)));

@@ -407,7 +407,7 @@ final class ResearchScreen {
     Effect budgetEffect() {
         ResearchView.Budget b = ResearchView.budget(ui.game, stagedSet());
         return Effect.of("Budget, a month", b.before(), b.after(), v -> signedTight(v, false)).delta(d -> signedTight(d, false))
-                .info(PolicyScreen.BUDGET_INFO + " Here it is the research bill alone: a prize is paid on a find.");
+                .info("Only grants affect this estimate. Prizes are paid on discovery.");
     }
 
     /** A grant set at a dial, and logged as the other promises are. */
