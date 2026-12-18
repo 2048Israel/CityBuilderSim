@@ -1,4 +1,4 @@
-# UiSteadyCheck.java - 295 lines · 8 methods · 2 constants · harnesses
+# UiSteadyCheck.java - 297 lines · 8 methods · 2 constants · harnesses
 
 `ham/citybuildersim/UiSteadyCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -40,7 +40,7 @@
 > 
 > Every page is named on its line, so a red is one page's and a known red is scoped to it.
 
-**Uses:** [SteadyBench](SteadyBench.md) (27), [RendererBench](RendererBench.md) (3), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [Game](Game.md) (2), [PagePictures](PagePictures.md) (2), [FollowBench](FollowBench.md) (1), [LongPlaytest](LongPlaytest.md) (1), [ConsoleBench](ConsoleBench.md) (1), [Founding](Founding.md) (1)
+**Uses:** [SteadyBench](SteadyBench.md) (25), [RendererBench](RendererBench.md) (3), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [Game](Game.md) (2), [PagePictures](PagePictures.md) (2), [FollowBench](FollowBench.md) (1), [LongPlaytest](LongPlaytest.md) (1), [ConsoleBench](ConsoleBench.md) (1), [KeptScrollReading](KeptScrollReading.md) (1), [Founding](Founding.md) (1)
 
 ## Constants
 
@@ -60,13 +60,13 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 52 | 244 | **type** `public class UiSteadyCheck` | The window holds still: a redraw with nothing changed changes nothing on screen, and a month keeps the player's place. |
+| 52 | 246 | **type** `public class UiSteadyCheck` | The window holds still: a redraw with nothing changed changes nothing on screen, and a month keeps the player's place. |
 | 57 | 4 | `static void check(String label, boolean ok)` |  |
 | 62 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 73 | 20 | `public static void main(String[] args) throws Exception` |  |
-| 94 | 174 | `static void run() throws Exception` |  |
-| 270 | 4 | `static String foundedAs(Game g)` | How the city was founded, as words: its name, its worlds' seeds, its equipment and its money (Game.getFounding() is a new record each time). |
-| 276 | 7 | `static String hooks(String page, double[] up, double[] redrawn)` | Section 5's lines for a page's redraw: what stood over the map before it, and after. |
-| 285 | 4 | `static boolean still(double[] a, double[] b)` | Whether two readings of hooks() are the same to a layout's rounding. |
-| 291 | 4 | `static String line(String label, boolean ok, String detail)` | One assertion's line, counted, for a section printed after the walk. |
+| 94 | 176 | `static void run() throws Exception` |  |
+| 272 | 4 | `static String foundedAs(Game g)` | How the city was founded, as words: its name, its worlds' seeds, its equipment and its money (Game.getFounding() is a new record each time). |
+| 278 | 7 | `static String hooks(String page, double[] up, double[] redrawn)` | Section 5's lines for a page's redraw: what stood over the map before it, and after. |
+| 287 | 4 | `static boolean still(double[] a, double[] b)` | Whether two readings of hooks() are the same to a layout's rounding. |
+| 293 | 4 | `static String line(String label, boolean ok, String detail)` | One assertion's line, counted, for a section printed after the walk. |
 

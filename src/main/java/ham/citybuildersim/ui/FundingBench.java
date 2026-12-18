@@ -479,19 +479,64 @@ public final class FundingBench {
     /** Whether the land office's tools are on the map. */
     public boolean onMap() throws Exception { return fx(() -> map().landTools()); }
 
-    /** The offers on the map's buy card, none where it is put away. */
+    /** The parcels in the active map pick, empty when nothing is picked (LND1-B). */
     public List<Integer> mapPicks() throws Exception {
-        return fx(() -> map().buyCard() != null && map().buyCard().isVisible() ? List.copyOf(map().buyCardOffers()) : List.of());
+        return fx(() -> map().hasPick() ? List.copyOf(map().pickIds()) : List.of());
     }
 
-    /** What the buy card's buttons say, once its fields are read (MWT2: it may first say they are being read). */
+    /**
+     * Clicks the actual rendered largest "Pick it for me" button node in the Land office panel and waits
+     * deterministically for draft pricing and ground fields to finish before sampling parcel IDs (REV-LND1-B #23).
+     */
+    public List<Integer> pickLargestQuick() throws Exception {
+        long until = System.currentTimeMillis() + 6_000;
+        while (fx(() -> map().quickPicksPending()) && System.currentTimeMillis() < until) Thread.sleep(25);
+        boolean clicked = fx(() -> {
+            List<Node> btns = new ArrayList<>();
+            FrameBench.walk(ui.frame.sheet, n -> {
+                if (PagePictures.shown(n) && n instanceof javafx.scene.layout.VBox box && !box.isDisabled()
+                        && box.getOnMouseClicked() != null && !box.getChildren().isEmpty()
+                        && box.getChildren().get(0) instanceof javafx.scene.control.Labeled l
+                        && l.getText() != null && l.getText().startsWith("+")) {
+                    btns.add(box);
+                }
+            });
+            if (btns.isEmpty()) return false;
+            Node largest = btns.get(btns.size() - 1);
+            for (javafx.event.EventType<MouseEvent> type : List.of(MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED, MouseEvent.MOUSE_CLICKED)) {
+                Event.fireEvent(largest, FrameBench.mouse(largest, type, type == MouseEvent.MOUSE_PRESSED));
+            }
+            return true;
+        });
+        if (!clicked) return List.of();
+        boolean ready = false;
+        long waitEnd = System.currentTimeMillis() + 6_000;
+        while (System.currentTimeMillis() < waitEnd) {
+            ready = fx(() -> {
+                MapView mv = map();
+                if (mv.pickPricing()) return false;
+                List<Integer> ids = mv.pickIds();
+                return !ids.isEmpty() && mv.pickFields(ids) != null;
+            });
+            if (ready) break;
+            Thread.sleep(25);
+        }
+        if (!ready) throw new IllegalStateException("Quick-pick draft pricing or fields did not settle within 6s");
+        act(() -> {});
+        return mapPicks();
+    }
+
+    /** Closes the Land office panel back onto plain ground (LND1-B). */
+    public void leaveLandOffice() throws Exception { act(() -> ui.frame.showGround()); }
+
+    /** What the panel's Buy / funding buttons say once fields are ready (MWT2). */
     public List<String> mapPresses(long waitMs) throws Exception {
         List<String> out = new ArrayList<>();
         for (long until = System.currentTimeMillis() + waitMs; ; Thread.sleep(40)) {
             out.clear();
             fx(() -> {
-                if (map().buyCard() != null) FrameBench.walk(map().buyCard(), n -> {
-                    if (n instanceof Pieces.ActionButton b && b.press() != null && b.press().main() != null) out.add(b.press().main());
+                FrameBench.walk(ui.frame.sheet, n -> {
+                    if (PagePictures.shown(n) && n instanceof Pieces.ActionButton b && b.press() != null && b.press().main() != null) out.add(b.press().main());
                 });
                 return null;
             });

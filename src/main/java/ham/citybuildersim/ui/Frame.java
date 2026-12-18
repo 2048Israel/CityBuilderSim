@@ -130,6 +130,13 @@ final class Frame {
     /** A page with a narrow form shown wide (its Wide pressed); a page with none is always wide. */
     private boolean wide;
 
+    /** Screen name from the previous place() call: entering Land from another screen opens in panel mode beside the map (REV-LND1-B r2 #3). */
+    private String lastScreen;
+
+    private static boolean isLandScreen(String s) {
+        return "showLandMenu".equals(s) || "showLandFunding".equals(s);
+    }
+
     /** How the sheet is laid now: one of the four below, set only when it changes. */
     private int mode = -1;
     private static final int ON_GROUND = 0, WIDE = 1, PANEL = 2, MENU = 3;
@@ -150,6 +157,14 @@ final class Frame {
     private int restoreTicket;
 
     private final Label legendDoor;
+    private final Label layersDoor;
+    /** (LND1-B) Bottom-right map layers popover: Resources, Borders, Nations, Trade routes, plus a link to Map lenses. */
+    final VBox layersBox = new VBox(8);
+    private boolean layersOpen;
+    private HBox layerBordersRow, layerNationsRow, layerTradeRow;
+    private Region layerResourcesTrack, layerBordersTrack, layerNationsTrack, layerTradeTrack;
+    private Region layerResourcesKnob, layerBordersKnob, layerNationsKnob, layerTradeKnob;
+    private Tooltip layerTradeTip;
 
     /** "On the map", clear of the path's last words. */
     private static final Insets LIGHTS_MARGIN = new Insets(0, 0, 0, 10);
@@ -215,17 +230,166 @@ final class Frame {
             if (m != null) keyShown(!m.legendShown());
         });
         zoom.getChildren().addAll(in, out, legendDoor);
-        Label lenses = zoomButton(Icons.LAYERS, "Map lenses: power, water, needs, land, freight and districts");
-        lenses.setOnMouseClicked(e -> console.open("lenses"));
-        zoom.getChildren().add(lenses);
+        layersDoor = zoomButton(Icons.LAYERS, "Map layers: resources, borders, nations, trade routes and lenses");
+        layersDoor.setOnMouseClicked(e -> layersShown(!layersOpen));
+        zoom.getChildren().add(layersDoor);
         quickDoor = zoomButton(Icons.BUILD, "Quick build");
-        quickDoor.setOnMouseClicked(e -> console.open("quick"));
+        quickDoor.setOnMouseClicked(e -> { layersShown(false); console.open("quick"); });
         zoom.getChildren().add(quickDoor);
         zoom.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         zoom.setPickOnBounds(false);
         StackPane.setAlignment(zoom, Pos.BOTTOM_RIGHT);
         StackPane.setMargin(zoom, new Insets(0, (GUTTER - ZOOM_BUTTON) / 2, 12, 0));
         zoom.setVisible(false);
+
+        buildLayersBox();
+    }
+
+    /** (LND1-B) Builds the bottom-right "Show on the map" layers popover once. */
+    private void buildLayersBox() {
+        layersBox.setMinWidth(220);
+        layersBox.setPrefWidth(220);
+        layersBox.setMaxSize(220, Region.USE_PREF_SIZE);
+        layersBox.setStyle("-fx-background-color: #0f1722; -fx-background-radius: 10;"
+                + " -fx-border-color: " + Palette.EDGE + "; -fx-border-radius: 10; -fx-border-width: 1;"
+                + " -fx-padding: 12 14 12 14; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 16, 0, 0, 4);");
+        StackPane.setAlignment(layersBox, Pos.BOTTOM_RIGHT);
+        StackPane.setMargin(layersBox, new Insets(0, GUTTER + 12, 12, 0));
+
+        Label head = new Label("SHOW ON THE MAP");
+        head.setStyle(Palette.Fonts.sansSemiBold() + " -fx-font-size: 10.5px; -fx-text-fill: " + Palette.TEXT_MUTED + ";");
+
+        Region[] resSw = layerSwitch();
+        layerResourcesTrack = resSw[0];
+        layerResourcesKnob = resSw[1];
+        HBox resRow = layerRow("Resources", MapView.RESOURCES_TIP, resSw[2], () -> { MapView m = groundMap(); if (m != null) m.flipResources(); });
+
+        Region[] borSw = layerSwitch();
+        layerBordersTrack = borSw[0];
+        layerBordersKnob = borSw[1];
+        layerBordersRow = layerRow("Borders", MapView.BORDERS_TIP, borSw[2], () -> { MapView m = groundMap(); if (m != null) m.flipBorders(); });
+
+        Region[] natSw = layerSwitch();
+        layerNationsTrack = natSw[0];
+        layerNationsKnob = natSw[1];
+        layerNationsRow = layerRow("Nations", MapView.NATIONS_TIP, natSw[2], () -> { MapView m = groundMap(); if (m != null) m.flipNations(); });
+
+        Region[] trdSw = layerSwitch();
+        layerTradeTrack = trdSw[0];
+        layerTradeKnob = trdSw[1];
+        layerTradeRow = layerRow("Trade routes", "", trdSw[2], () -> { MapView m = groundMap(); if (m != null) m.flipTrade(); });
+        layerTradeTip = Kept.tipOf(layerTradeRow);
+        if (layerTradeTip != null) {
+            layerTradeTip.setOnShowing(e -> {
+                MapView m = groundMap();
+                if (m != null && ui.game != null) layerTradeTip.setText(m.tradeTip());
+            });
+        }
+
+        Region rule = new Region();
+        rule.setMinHeight(1);
+        rule.setPrefHeight(1);
+        rule.setMaxHeight(1);
+        rule.setStyle("-fx-background-color: " + Palette.EDGE + ";");
+
+        Label more = new Label("Power, water and more");
+        more.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_LABEL));
+        Region moreGap = new Region();
+        HBox.setHgrow(moreGap, Priority.ALWAYS);
+        Label chev = new Label("›");
+        chev.setStyle(Palette.strong(14, Palette.TEXT_MUTED));
+        HBox moreRow = new HBox(6, more, moreGap, chev);
+        moreRow.setAlignment(Pos.CENTER_LEFT);
+        String moreRest = "-fx-padding: 5 6 5 6; -fx-background-radius: 6; -fx-cursor: hand;";
+        moreRow.setStyle(moreRest);
+        moreRow.setOnMouseEntered(e -> moreRow.setStyle(moreRest + " -fx-background-color: " + Palette.CONTROL + ";"));
+        moreRow.setOnMouseExited(e -> moreRow.setStyle(moreRest));
+        moreRow.setOnMouseClicked(e -> {
+            layersShown(false);
+            console.open("lenses");
+            e.consume();
+        });
+        Tooltip moreTip = new Tooltip("Map lenses: power, water, needs, freight and districts");
+        moreTip.setShowDelay(javafx.util.Duration.millis(400));
+        Tooltip.install(moreRow, moreTip);
+
+        layersBox.getChildren().addAll(head, resRow, layerBordersRow, layerNationsRow, layerTradeRow, rule, moreRow);
+        Pieces.showIf(layersBox, false);
+    }
+
+    /** Creates one pill toggle switch: {track, knob, wrapper StackPane}. */
+    private static Region[] layerSwitch() {
+        Region track = new Region();
+        track.setMinSize(32, 18);
+        track.setPrefSize(32, 18);
+        track.setMaxSize(32, 18);
+        Region knob = new Region();
+        knob.setMinSize(12, 12);
+        knob.setPrefSize(12, 12);
+        knob.setMaxSize(12, 12);
+        knob.setStyle("-fx-background-color: #ffffff; -fx-background-radius: 6;");
+        StackPane wrap = new StackPane(track, knob);
+        wrap.setMinSize(32, 18);
+        wrap.setPrefSize(32, 18);
+        wrap.setMaxSize(32, 18);
+        StackPane.setAlignment(knob, Pos.CENTER_LEFT);
+        return new Region[] { track, knob, wrap };
+    }
+
+    private static void styleSwitch(Region track, Region knob, boolean on) {
+        track.setStyle("-fx-background-color: " + (on ? Palette.BUILDING : Palette.CONTROL)
+                + "; -fx-background-radius: 9; -fx-border-color: " + (on ? Palette.BUILDING : Palette.EDGE)
+                + "; -fx-border-radius: 9; -fx-border-width: 1;");
+        knob.setTranslateX(on ? 17 : 3);
+    }
+
+    private static HBox layerRow(String name, String tip, Region toggle, Runnable flip) {
+        Label lbl = new Label(name);
+        lbl.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT));
+        Region gap = new Region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        HBox row = new HBox(8, lbl, gap, toggle);
+        row.setAlignment(Pos.CENTER_LEFT);
+        String rest = "-fx-padding: 4 6 4 6; -fx-background-radius: 6; -fx-cursor: hand;";
+        row.setStyle(rest);
+        row.setOnMouseEntered(e -> row.setStyle(rest + " -fx-background-color: " + Palette.CONTROL + ";"));
+        row.setOnMouseExited(e -> row.setStyle(rest));
+        row.setOnMouseClicked(e -> { flip.run(); e.consume(); });
+        Kept.tip(row, tip, 400);
+        return row;
+    }
+
+    /** (LND1-B) Opens or closes the bottom-right layers popover. */
+    void layersShown(boolean out) {
+        if (layersOpen == out) return;
+        layersOpen = out;
+        if (out) {
+            MapView m = groundMap();
+            if (m != null && m.legendShown()) keyShown(false);
+        }
+        syncLayers();
+    }
+
+    boolean layersOpen() { return layersOpen; }
+
+    /** Refreshes the layers popover's visible switches, toggle positions and door highlight. */
+    void syncLayers() {
+        MapView m = groundMap();
+        boolean canShow = m != null && m.grounded() && !cinematic && mode != MENU;
+        if (!canShow) layersOpen = false;
+        Pieces.showIf(layersBox, layersOpen && canShow);
+        lightLayersDoor(layersOpen && canShow);
+        if (ui.prefs == null || m == null) return;
+        boolean earth = m.hasEarthLayers();
+        boolean trade = m.hasTradeRoutes();
+        Pieces.showIf(layerBordersRow, earth);
+        Pieces.showIf(layerNationsRow, earth);
+        Pieces.showIf(layerTradeRow, trade);
+        styleSwitch(layerResourcesTrack, layerResourcesKnob, ui.prefs.isResourcesOnMap());
+        styleSwitch(layerBordersTrack, layerBordersKnob, ui.prefs.isBordersOnMap());
+        styleSwitch(layerNationsTrack, layerNationsKnob, ui.prefs.isNationsOnMap());
+        styleSwitch(layerTradeTrack, layerTradeKnob, ui.prefs.isTradeRoutesOnMap());
+        if (layerTradeTip != null && m != null && ui.game != null) layerTradeTip.setText(m.tradeTip());
     }
 
     /* ----- the layers ----- */
@@ -234,6 +398,7 @@ final class Frame {
     void keyShown(boolean out) {
         MapView m = groundMap();
         if (m == null) return;
+        if (out && layersOpen) layersShown(false);
         m.legendShown(out);
         lightLegendDoor(out);
     }
@@ -268,20 +433,25 @@ final class Frame {
         MapView map = menu ? null : groundMap();
         String tab = ui.replayTabOf(screen);
 
-        // The land office's map with its own head (what Expand opened over the window until UX2) holds only on its office's pages.
-        if (map != null && map.landTools() && !"land".equals(tab)) map.plainGround();
-        boolean tools = map != null && map.landTools();
-        // The office's page drawn wide has the map in its hero; every other screen, and the office in the panel (UX9), leaves it on the ground.
-        if (map != null && !tools) {
-            if ("showLandMenu".equals(screen) && !(narrow.contains(screen) && !wide)) {
-                if (map.grounded()) map.collapse(false);
-            } else if (!map.grounded()) {
-                map.ground();
-            }
-        }
-        boolean onGround = GROUND.equals(screen) || tools;
+        // (LND1-B) The map stays grounded on every page; opening the Land office's Buy land panel turns buying tools on directly beside it.
+        // REV-LND1-B r2 #3: entering Land from another screen (e.g. Wide Build via rail) opens Land in panel mode so buying tools are immediately ready,
+        // while an explicit Wide press while already inside Land stays wide across Land tab switches and redraws.
+        if (isLandScreen(screen) && !isLandScreen(lastScreen)) wide = false;
+        if (map != null && !map.grounded()) map.ground();
+        boolean onGround = GROUND.equals(screen);
         int now = menu ? MENU : onGround ? ON_GROUND : narrowPage() && !wide ? PANEL : WIDE;
         if (!narrowPage()) wide = false;
+        lastScreen = screen;
+        boolean wantTools = map != null && now == PANEL && "showLandMenu".equals(screen) && !ui.landScreen.zoningTab;
+        if (map != null) {
+            map.setLandTools(wantTools);
+            map.besideLeft(now == PANEL ? PANEL_WIDTH : 0);
+        } else if (menu && seen != null) {
+            // REV-LND1-B #10: menu pages (Settings, Save, Load, Main Menu) shut down buying tools and clear any active pick.
+            seen.setLandTools(false);
+            seen.besideLeft(0);
+        }
+        boolean tools = map != null && map.landTools();
         if (now != mode) {
             lay(now);
             if (ui.toastRoom != null) ui.toastRoom.moved();
@@ -293,6 +463,7 @@ final class Frame {
         if (seen != null) seen.cover(seen.grounded() && (now == WIDE || now == MENU));
         Pieces.showIf(zoom, grounded && !cinematic && now != MENU);
         if (grounded) lightLegendDoor(map.legendShown());
+        syncLayers();
         Pieces.showIf(quickDoor, ui.prefs.getConsoleLeft() != ham.citybuildersim.GamePrefs.ConsoleWing.QUICK_BUILD
                 && ui.prefs.getConsoleRight() != ham.citybuildersim.GamePrefs.ConsoleWing.QUICK_BUILD);
         // W, A, S and D and the map's card keys while the map is in front of the page or beside the panel; under the wide sheet the keys are the page's.
@@ -377,10 +548,10 @@ final class Frame {
         return (mode == WIDE || mode == PANEL) && tabKey.equals(ui.replayTabOf(ui.currentScreen));
     }
 
-    /** A rail button pressed leaves the land office's map head first: the office or another page comes in its place. */
+    /** A rail button pressed puts the land office's buying tools away if open. */
     void leaveMapTools() {
         MapView map = ui.game == null ? null : ui.landScreen.mapView();
-        if (map != null && map.landTools()) map.collapse(false);
+        if (map != null && map.landTools()) map.plainGround();
     }
 
     /** The number keys: 1 to 9 and 0 press the first ten rail buttons. True when the key was one. */
@@ -398,24 +569,23 @@ final class Frame {
         return true;
     }
 
-    /** Whether Esc is the frame's now: it puts a mark's card away (UX23), folds the wide sheet, steps the panel up, closes the borrow ticket (UX15), or takes the land office's map head away. */
+    /** Whether Esc is the frame's now: closes the layers popover, a mark's card, console card, borrow ticket, folds wide, or steps/closes the panel. */
     boolean escapeTakes() {
         String screen = ui.currentScreen;
         if (UserInterface.isGameMenu(screen)) return false;
-        if (mode == WIDE || mode == PANEL || ticket.showing() || console.showingCard() || alerts.cardOpen()) return true;
+        if (layersOpen || mode == WIDE || mode == PANEL || ticket.showing() || console.showingCard() || alerts.cardOpen()) return true;
         MapView map = ui.game == null ? null : ui.landScreen.mapView();
         return map != null && map.landTools();
     }
 
     /**
-     * Esc: the wide sheet folds - to the panel where the page has a narrow form, onto the map where it has none; the panel
-     * steps up a level, and at its top closes onto the map; on the map the borrow ticket closes (UX15), and the land
-     * office's head goes back to the office, as Esc did on the map over the window. False when Esc is not the frame's (the
-     * menu's, then).
+     * Esc: closes the layers menu first, then alert card, console card, borrow ticket, wide sheet, or panel.
      */
     boolean escape() {
         if (!escapeTakes()) return false;
-        if (alerts.cardOpen()) {
+        if (layersOpen) {
+            layersShown(false);
+        } else if (alerts.cardOpen()) {
             alerts.unpoint();   // a mark's card (UX23) goes first, the page and map keep their place
         } else if (console.escape()) {
             // The page and map keep their place while the console's card closes.
@@ -428,7 +598,7 @@ final class Frame {
         } else if (mode == PANEL) {
             up();
         } else {
-            ui.landScreen.mapView().collapse(true);
+            showGround();
         }
         return true;
     }
@@ -473,6 +643,9 @@ final class Frame {
         shownKey = null;
         restoreTicket++;
         wide = false;
+        lastScreen = null;
+        layersOpen = false;
+        Pieces.showIf(layersBox, false);
         alerts.unpoint();
         borrowPool.forget();
         borrowDock.getChildren().clear();
@@ -821,9 +994,18 @@ final class Frame {
 
     /** The legend's door lit while the legend is out. */
     private void lightLegendDoor(boolean out) {
+        lightZoomDoor(legendDoor, out);
+    }
+
+    /** The layers door lit while the layers popover is out. */
+    private void lightLayersDoor(boolean out) {
+        lightZoomDoor(layersDoor, out);
+    }
+
+    private static void lightZoomDoor(Label door, boolean out) {
         String rest = "-fx-background-radius: 6; -fx-border-radius: 6; -fx-border-width: 1; -fx-cursor: hand;";
         String want = rest + " -fx-background-color: " + (out ? Palette.RAISED : Palette.PANEL) + ";"
                 + " -fx-border-color: " + (out ? Palette.TEXT_LABEL : Palette.EDGE) + ";";
-        if (!want.equals(legendDoor.getStyle())) legendDoor.setStyle(want);
+        if (!want.equals(door.getStyle())) door.setStyle(want);
     }
 }
