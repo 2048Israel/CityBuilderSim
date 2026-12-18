@@ -513,12 +513,21 @@ public class HomeRowsCheck {
             Row.owing(Kind.OUTBOUND, 1, 0, .7, true, 2), Row.owing(Kind.OUTBOUND, 3, 0, .6, false, 4)};
         build(b, rows, 3);
         if (!fixture("an estate's, a default's and a leaver's lots", b, rows, 3)) return;
+        double opening = b.hm.cohortLoans(true) + b.hm.cohortLoans(false);
         for (Kind kind : new Kind[] {Kind.ESTATE, Kind.DEFAULT, Kind.OUTBOUND}) {
             double homes = 0;
             for (Cohort c : b.hm.cohorts()) if (c.kind == kind) homes += c.homes;
             Sale s = sell(b, kind, .6 * homes, null);
             if (s == null) return;
             check(kind + ": the sale closes its homes", s.closed().homes() == .6 * homes);
+            double insured = 0, uninsured = 0;
+            for (Cohort c : s.after()) {
+                if (c.insured) insured += c.balance;
+                else uninsured += c.balance;
+            }
+            check(kind + " leaves the bank the exact loans of the remaining rows, in book order",
+                    insured + uninsured < opening && bits(insured, b.hm.cohortLoans(true)) && bits(uninsured, b.hm.cohortLoans(false)));
+            opening = insured + uninsured;
             close(kind + ": the sellers booked what Real Estate paid", s.booked(), s.closed().value(), 1e-9);
             close("...Real Estate's cash fell by it", s.reFall(), s.closed().value(), 1e-9);
             System.out.printf("   %s: %.4f homes sold for %.6f, booked %.6f; rows %d to %d%n", kind, s.closed().homes(), s.closed().value(), s.booked(), s.before().size(),

@@ -6596,6 +6596,12 @@ public class HomeMarketCheck {
         boolean lastOnly = !thinGot.isEmpty();
         for (HomeMarket.Purchase p : thinGot) lastOnly &= p.listing() == n - 1;
         check("...and households whose savings reach only the cheapest lot buy it, the last of " + n + " in the list (" + bought(thinGot) + " homes)", lastOnly && bought(thinGot) > 0);
+        // A point mass exactly at the cheapest down payment fails the strict tail test. It is still inside
+        // the rounding band, so the next price must get its own test before the search can stop.
+        Buyer edge = fixed(1e12, 1e12, 0, 0, need);
+        lm.mostPricesTested = 0;
+        List<HomeMarket.Purchase> atCut = lm.search(knowing(l, lm, List.of(lk)), lots, List.of(lone("cell-edge", edge, null, 100)));
+        check("a refusal at the savings cutoff still tests the next price", atCut.isEmpty() && lm.mostPricesTested == 2);
     }
 
     /* ================ 31: the books explain the homes' cash ================ */
