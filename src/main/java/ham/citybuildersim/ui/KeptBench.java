@@ -6837,7 +6837,7 @@ public final class KeptBench {
        ===================================================================== */
 
     /** People's six groups, each by the title its head carries (PanelPieces.groupHead upper-cases it): the month's is the year's too while the year view is on. */
-    public static final List<String> PEOPLE_GROUPS = List.of("WHO LIVES HERE", "THIS MONTH", "WHY THEY COME", "HOMES AND HOUSEHOLDS", "WORK",
+    public static final List<String> PEOPLE_GROUPS = List.of("POPULATION BY AGE", "THIS MONTH", "MIGRATION", "HOMES AND HOUSEHOLDS", "WORK",
             "OUTSIDE THE FAMILIES");
 
     /**

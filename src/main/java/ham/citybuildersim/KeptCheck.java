@@ -10199,32 +10199,34 @@ public class KeptCheck {
         boundRun(g, bench, tab, annual, "Lean: a piece of 9% dealt, an ask of 9% on top", lean, true, each, new double[] {each}, w -> {
             check("...two pieces under the bound cross it together: the warning shows though the ask alone is under it", w != null);
             if (w == null) return;
-            check("...its title is the month's dealing, 18% of a year", w[0].equals("This purchase takes the month's dealing to 18% of a year of the city's output"), w[0]);
-            check("...and it says what is dealt already", w[2].contains("The treasury has already bought") && w[2].contains("so this piece lands on top of it"), w[2]);
-            String onTop = String.format("about ×%.1f", fx.dealFactor(ask)), alone = String.format("about ×%.1f", Math.exp(fx.dealEffect(ask)));
+            check("...its title is the month's dealing, 18% of a year", w[0].equals("Monthly total after purchase · 18% of annual GDP"), w[0]);
+            check("...and it says what is dealt already", w[2].contains("Already bought ") && w[2].contains("this month (9.0% of annual GDP)"), w[2]);
+            String onTop = String.format("≈×%.1f", fx.dealFactor(ask)), alone = String.format("≈×%.1f", Math.exp(fx.dealEffect(ask)));
             check("fixture: the piece on top of what is dealt and the piece alone read differently (" + onTop + ", " + alone + ")", !onTop.equals(alone));
-            check("...the warning's figure is the piece on top (" + onTop + "), not the piece alone", w[2].contains(onTop) && !w[2].contains(alone), w[2]);
+            check("...the warning's figure is the piece on top (" + onTop + "), not the piece alone", w[2].contains("Additional trade " + onTop) && !w[2].contains(alone), w[2]);
         });
         boundRun(g, bench, tab, annual, "Lean: nothing dealt, an ask of 11%", lean, true, .11, new double[0], w -> {
             check("...an ask past the bound alone warns", w != null);
             if (w == null) return;
-            check("...its title is the ask, 11% of a year", w[0].equals("This purchase is 11% of a year of the city's output"), w[0]);
-            check("...and nothing is said of what is dealt already", !w[2].contains("already"), w[2]);
-            check("...its figure is the piece alone", w[2].contains(String.format("This one alone would move the rate about ×%.1f", fx.dealFactor(.11 * annual))), w[2]);
+            check("...its title is the ask, 11% of a year", w[0].equals("This purchase · 11% of annual GDP"), w[0]);
+            check("...and nothing is said of what is dealt already", !w[2].toLowerCase(java.util.Locale.ROOT).contains("already"), w[2]);
+            check("...its figure is the piece alone", w[2].contains(String.format("This trade ≈×%.1f", fx.dealFactor(.11 * annual))), w[2]);
         });
         boundRun(g, bench, tab, annual, "Lean: 20% bought, a sale of 5% on top", lean, false, .05, new double[] {.20}, w -> {
             check("...a sale that leaves the month's dealing past the bound warns, the sale alone being far under it", w != null);
             if (w == null) return;
-            check("...its title is the month's dealing, 15% of a year", w[0].equals("This sale takes the month's dealing to 15% of a year of the city's output"), w[0]);
-            check("...and the sale's move is a dearer D$ (÷)", w[2].contains("about ÷"), w[2]);
+            check("...its title is the month's dealing, 15% of a year", w[0].equals("Monthly total after sale · 15% of annual GDP"), w[0]);
+            check("...and the sale's move is a dearer D$ (÷)", w[2].contains(String.format("Additional trade ≈÷%.1f", fx.dealFactor(-.05 * annual))), w[2]);
         });
         boundRun(g, bench, tab, annual, "Peg: a piece of 9% dealt, an ask of 9% on top", peg, true, each, new double[] {each}, w -> {
             check("fixture: the regime is the peg", fx.getRegime() == peg);
             check("...the warning shows", w != null);
             if (w == null) return;
-            check("...it says the rate stays at the peg and does not say the deal moves nothing", w[2].contains("Under the peg the rate stays at") && !w[2].contains("moves nothing"), w[2]);
+            check("...it says the rate stays at the peg and does not say the deal moves nothing",
+                    w[2].contains("Peg " + Money.write(Money.fxRate(fx.getPegRate())))
+                            && w[2].contains("Reserve trades defend the peg until reserves hit the floor") && !w[2].contains("moves nothing"), w[2]);
             check("...it says the float's own rate behind the peg moves by the piece on top (" + String.format("%.1f", fx.dealFactor(ask)) + ")",
-                    w[2].contains(String.format("the float's own rate behind it about ×%.1f", fx.dealFactor(ask))), w[2]);
+                    w[2].contains(String.format("Additional trade · Floating rate ≈×%.1f", fx.dealFactor(ask))), w[2]);
             check("...and the model holds the deal at the peg", fx.regimeHoldsDeal(ask) && fx.rateAfterDeal(ask) == fx.getPegRate());
         });
         boundRun(g, bench, tab, annual, "Band: a piece of 9% dealt, an ask of 9% on top", band, true, each, new double[] {each}, w -> {
@@ -10233,8 +10235,9 @@ public class KeptCheck {
             if (w == null) return;
             check("...the model carries the move past the weak edge, so the band holds it there", fx.regimeHoldsDeal(ask) && Math.abs(fx.rateAfterDeal(ask) / fx.bandWeakEdge() - 1) < 1e-9);
             check("...the warning says the rate stops at its edge and that the float's own rate would move by the piece on top",
-                    w[2].contains("Under the band the rate stops at its edge") && w[2].contains(String.format("the float's own rate about ×%.1f", fx.dealFactor(ask)))
-                            && !w[2].contains("would move the rate about"), w[2]);
+                    w[2].contains("Band limit " + Money.write(Money.fxRate(fx.rateAfterDeal(ask)))) && w[2].contains("Reserves absorb the difference")
+                            && w[2].contains(String.format("Additional trade · Floating rate ≈×%.1f", fx.dealFactor(ask)))
+                            && !w[2].contains("Additional trade ≈") && !w[2].contains("Within band"), w[2]);
         });
         boundRun(g, bench, tab, annual, "Band: 11% dealt, an ask of 1% on top", band, true, .01, new double[] {.11}, w -> {
             double small = .01 * annual;
@@ -10243,7 +10246,7 @@ public class KeptCheck {
             check("...the model keeps the move inside the edges, so the band holds nothing of it", !fx.regimeHoldsDeal(small) && fx.rateAfterDeal(small) < fx.bandWeakEdge()
                     && fx.rateAfterDeal(small) > fx.bandStrongEdge());
             check("...the warning says the rate stays inside the band and moves by the piece on top",
-                    w[2].contains("Under the band the rate stays inside it") && w[2].contains(String.format("about ×%.1f", fx.dealFactor(small))), w[2]);
+                    w[2].contains(String.format("Within band · Additional trade ≈×%.1f", fx.dealFactor(small))), w[2]);
         });
         check("the city is as it was: the regime (" + fx.getRegime() + "), the dealing and the vault as they stood",
                 fx.getRegime() == was && fx.getDealtSinceReprice() == dealtWas && fx.getReservesUsd() == vaultWas);

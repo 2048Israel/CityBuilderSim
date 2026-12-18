@@ -4039,9 +4039,9 @@ final class TradeScreen {
         if (total <= ForeignAccounts.INTERVENTION_LINEAR) return null;
         String kind = tradeBuying ? "purchase" : "sale";
         boolean before = fx.getDealtSinceReprice() != 0;
-        String size = total >= 1 ? String.format("%.1f years", total) : String.format("%.0f%% of a year", total * 100);
-        String title = before ? String.format("Monthly total after %s · %s of GDP", kind, size)
-                : String.format("This %s · %s of GDP", kind, size);
+        String size = total >= 1 ? String.format("%.1f× annual GDP", total) : String.format("%.0f%% of annual GDP", total * 100);
+        String title = before ? String.format("Monthly total after %s · %s", kind, size)
+                : String.format("This %s · %s", kind, size);
         String line = String.format(before ? "Monthly total above %.0f%% of annual GDP · Less impact on the %s per dollar"
                         : "Above %.0f%% of annual GDP · Less impact on the %s per dollar",
                 ForeignAccounts.INTERVENTION_LINEAR * 100, sym());
