@@ -1,4 +1,4 @@
-# Denomination.java - 216 lines · 14 methods · 3 constants · model
+# Denomination.java - 219 lines · 15 methods · 3 constants · model
 
 `ham/citybuildersim/Denomination.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -72,7 +72,7 @@
 
 | line | section |
 |---:|---|
-| 198 | · carrying |
+| 201 | · carrying |
 
 ## Constants
 
@@ -94,24 +94,25 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 75 | 142 | **type** `public class Denomination` | The currency's unit, and the power to lop zeros off it. |
+| 75 | 145 | **type** `public class Denomination` | The currency's unit, and the power to lop zeros off it. |
 | 88 | 4 | `void foundAt(double rate)` | CUR2. |
 | 94 | 1 | `double reformFactor()` | How many of the city's original units one buys now. |
 | 128 | 1 | `public double getUnit()` |  |
 | 129 | 1 | `public int getReforms()` |  |
 | 138 | 3 | `public double money(double foundingDollars)` | A founding-dollar constant, expressed in today's money. |
-| 143 | 3 | `public boolean unlocked(double priceIndex)` | Whether the reform button should be offered, given the city's price level. |
-| 148 | 3 | `public boolean canLop(double factor)` | Whether a particular factor may be applied. |
-| 157 | 5 | `public void lop(double factor)` | Records the reform. |
-| 174 | 4 | `public String name(Currency money)` | What the money is called, which changes when it is reformed. |
-| 180 | 4 | `public String describeUnit(Currency money)` | What one of today's dollars is worth in founding money, for the screen. |
-| 185 | 12 | `private static String ordinal(int n)` |  |
+| 143 | 1 | `public boolean roomForReform()` | Even the smallest offered reform must fit inside the unit limit. |
+| 146 | 3 | `public boolean unlocked(double priceIndex)` | Whether the reform button should be offered, given the city's price level. |
+| 151 | 3 | `public boolean canLop(double factor)` | Whether a particular factor may be applied. |
+| 160 | 5 | `public void lop(double factor)` | Records the reform. |
+| 177 | 4 | `public String name(Currency money)` | What the money is called, which changes when it is reformed. |
+| 183 | 4 | `public String describeUnit(Currency money)` | What one of today's dollars is worth in founding money, for the screen. |
+| 188 | 12 | `private static String ordinal(int n)` |  |
 
-### carrying (lines 198-216)
+### carrying (lines 201-219)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 200 | 5 | `public double[] toSaveArray()` |  |
-| 206 | 3 | `static double foundingRate(double[] saved)` |  |
-| 210 | 6 | `public void restore(double[] saved)` |  |
+| 203 | 5 | `public double[] toSaveArray()` |  |
+| 209 | 3 | `static double foundingRate(double[] saved)` |  |
+| 213 | 6 | `public void restore(double[] saved)` |  |
 

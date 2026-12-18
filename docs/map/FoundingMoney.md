@@ -6,7 +6,7 @@
 > The city's own path starts in 1900, so even a Random city's opening quote
 > comes from the last historical year. Only the initial scale is borrowed.
 
-**Uses:** [WorldData](WorldData.md) (6), [Nations](Nations.md) (6), [WorldMoneys](WorldMoneys.md) (1), [Money](Money.md) (1), [Founding](Founding.md) (1)
+**Uses:** [WorldData](WorldData.md) (6), [Nations](Nations.md) (6), [ForeignAccounts](ForeignAccounts.md) (1), [Money](Money.md) (1), [Founding](Founding.md) (1)
 
 **Used by (5):** [Currency](Currency.md), [CurrencyTable](CurrencyTable.md), [FoundingScreen](FoundingScreen.md), [NewGameCheck](NewGameCheck.md), [OpeningPoliciesCheck](OpeningPoliciesCheck.md)
 

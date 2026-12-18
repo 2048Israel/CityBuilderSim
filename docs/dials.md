@@ -2164,7 +2164,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 7351 | `GameVersion.VERSION` | `"0.9.356"` | Bump on release. |
+| 7351 | `GameVersion.VERSION` | `"0.9.357"` | Bump on release. |
 | 8387 | `GameVersion.SAVE_FORMAT` | `69` | MKT1: the fare applied, the rider split and the fares banked cannot be recovered from format 68 after the fare policy has moved. |
 | 8390 | `GameVersion.LAUNCH_SAVE_FORMAT` | `0` | The distributed final demo's format, pinned at launch forever; zero keeps prelaunch floor bumps. |
 | 8398 | `GameVersion.OLDEST_LOADABLE_FORMAT` | `69` | The oldest save format this build loads. |
@@ -2489,8 +2489,8 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 209 | `HomeLoan.Terms.PREMIUM` | `premiums(AMORTIZATION_MONTHS)` |  |
 | 288 | `HomeLoan.TAIL` | `.001` | The share of a cell's households under which an offer is not worth weighing: those above the 99.9th percentile of savings or of income (game policy, a rounding of who can ever afford it). |
 | 291 | `HomeLoan.Z_TAIL` | `3.090232306167813` | The standard normal's 99.9th percentile: a lognormal's is exp(Z_TAIL sigma - sigma^2 / 2) times its mean. |
-| 514 | `HomeLoan.Partition.A_LONG` | `Long.SIZE / 3` |  |
-| 546 | `HomeLoan.Reached.STEPS` | `DOWN_TIERS.length` |  |
+| 527 | `HomeLoan.Partition.A_LONG` | `Long.SIZE / 3` |  |
+| 559 | `HomeLoan.Reached.STEPS` | `DOWN_TIERS.length` |  |
 
 ### HomeMarket.java ([map](map/HomeMarket.md))
 
@@ -2526,10 +2526,10 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 117 | `HomeMarket.CLOSING_TAX_PAID` | `"closing tax", PREMIUMS = "premiums", LOANS_ADVANCED = "loans advanced", DOWN_PAYMENTS ...` | The month's flows by name: money lines unless the name starts with "homes" (a count). |
 | 132 | `HomeMarket.STAGE_HOMES` | `"homes that moved stage", TRADED_UP = "homes put up to trade up", TRADED_DOWN = "homes ...` | HO2's flows (trades()): the homes the month's stage movers brought into the cells that buy; the homes their traders sought, of which those they bought that month and those whose owners found no doo... |
 | 135 | `HomeMarket.SELLERS` | `{ "Real Estate", "estate", "outbound", "default", "spare", "trade" }` |  |
-| 471 | `HomeMarket.Closed.NONE` | `new Closed(0, 0, 0, 0, 0, 0, 0, 0)` |  |
-| 1403 | `HomeMarket.ASKS_HELD` | `1<<16` | The most grid points askAt() holds (SSP1): past them it works the point out each time, as it did. |
-| 1633 | `HomeMarket.OLDEST_FIRST` | `(a, b) -> Integer.compare(b.age, a.age)` | WRS1: a lot's rows in the order its sale takes them (sellLot()), the longest listed first; rows listed as long keep the lot's order, and share. |
-| 2359 | `HomeMarket.TRADE_LEAST` | `1e-6` | The fewest homes a trade of the month closes (REV-HO2): a trade whose asks come to less closes none of them and its traders keep their homes. |
+| 600 | `HomeMarket.Closed.NONE` | `new Closed(0, 0, 0, 0, 0, 0, 0, 0)` |  |
+| 1533 | `HomeMarket.ASKS_HELD` | `1<<16` | The most grid points askAt() holds (SSP1): past them it works the point out each time, as it did. |
+| 1765 | `HomeMarket.OLDEST_FIRST` | `(a, b) -> Integer.compare(b.age, a.age)` | WRS1: a lot's rows in the order its sale takes them (sellLot()), the longest listed first; rows listed as long keep the lot's order, and share. |
+| 2508 | `HomeMarket.TRADE_LEAST` | `1e-6` | The fewest homes a trade of the month closes (REV-HO2): a trade whose asks come to less closes none of them and its traders keep their homes. |
 
 ### Household.java ([map](map/Household.md))
 
@@ -6332,22 +6332,22 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 79 | `FoundingScreen.SCREEN` | `"showFoundingScreen"` | This screen's name for clearMenu(), the key filter and isGameMenu(). |
-| 188 | `FoundingScreen.CARDS` | `MapView.Worker.named("founding-card", Thread.NORM_PRIORITY, false)` | The worker the card is measured on, one at a time. |
-| 217 | `FoundingScreen.PANEL_PAD` | `20` | A panel's width: its content (OpeningPolicies.PANEL_INNER, 360) and the padding either side. |
-| 218 | `FoundingScreen.PANEL_W` | `OpeningPolicies.PANEL_INNER + 2 * PANEL_PAD` |  |
-| 221 | `FoundingScreen.MARGIN_LEFT` | `40, MARGIN_TOP = 24` | The panels' distance from the window's left and top edges. |
-| 224 | `FoundingScreen.PANELS_GAP` | `12, COLUMN_GAP = 20` | Between the first panel and the second, and between the second's two columns. |
-| 227 | `FoundingScreen.FIT_HEIGHT` | `720 - 2 * MARGIN_TOP` | The tallest the second panel may be in one column: the least window, 720 px high, less the margin above and below; past it More options is two columns. |
-| 230 | `FoundingScreen.HITS_SHOWN` | `4` | The most hits the search shows in place of the spot's lines. |
-| 233 | `FoundingScreen.SEED_FIELD` | `200` | The World's field: room for a seed of nineteen digits and a sign in the figures' face at 14 px (0.7.56). |
-| 236 | `FoundingScreen.AMOUNT_FIELD` | `160` | The own amounts' fields (millions): room for the Standard figures as they open, written whole (eighteen digits at 14 px, 126 px) and the field's padding (REV-GLB1-B round 1, 14). |
-| 239 | `FoundingScreen.PATH_SEED_FIELD` | `120` | The path's seed field (WN1): room for a rolled seed's nine digits in the figures' face at 14 px, so the row of chips, field and dice fits a panel's 360 px. |
-| 758 | `FoundingScreen.LINE_TIP` | `"founding.lineTip"` | The key under which a line holds the words of its tooltip, for sameLines() to read. |
-| 831 | `FoundingScreen.NO_SPOT_WORDS` | `"Click land on the globe, search, or press Random."` | The card's line before a spot is picked; how the page is used. |
-| 834 | `FoundingScreen.NO_PLACE_WORDS` | `"No place found.", SEEKING_WORDS = "Choosing a place…"` | The search's line when nothing is named like its text, and the spot's while Random has its place out. |
-| 921 | `FoundingScreen.QUICK_TRIES` | `8` | How many places the quick start draws at most for a good first spot (goodStart): past them it takes the last a city may be founded on. |
-| 1680 | `FoundingScreen.SIGN_EXAMPLE` | `"2.6M"` | The figure the place chips show the sign beside. |
+| 80 | `FoundingScreen.SCREEN` | `"showFoundingScreen"` | This screen's name for clearMenu(), the key filter and isGameMenu(). |
+| 189 | `FoundingScreen.CARDS` | `MapView.Worker.named("founding-card", Thread.NORM_PRIORITY, false)` | The worker the card is measured on, one at a time. |
+| 222 | `FoundingScreen.PANEL_PAD` | `20` | A panel's width: its content (OpeningPolicies.PANEL_INNER, 360) and the padding either side. |
+| 223 | `FoundingScreen.PANEL_W` | `OpeningPolicies.PANEL_INNER + 2 * PANEL_PAD` |  |
+| 226 | `FoundingScreen.MARGIN_LEFT` | `40, MARGIN_TOP = 24` | The panels' distance from the window's left and top edges. |
+| 229 | `FoundingScreen.PANELS_GAP` | `12, COLUMN_GAP = 20` | Between the first panel and the second, and between the second's two columns. |
+| 232 | `FoundingScreen.FIT_HEIGHT` | `720 - 2 * MARGIN_TOP` | The tallest the second panel may be in one column: the least window, 720 px high, less the margin above and below; past it More options is two columns. |
+| 235 | `FoundingScreen.HITS_SHOWN` | `4` | The most hits the search shows in place of the spot's lines. |
+| 238 | `FoundingScreen.SEED_FIELD` | `200` | The World's field: room for a seed of nineteen digits and a sign in the figures' face at 14 px (0.7.56). |
+| 241 | `FoundingScreen.AMOUNT_FIELD` | `160` | The own amounts' fields (millions): room for the Standard figures as they open, written whole (eighteen digits at 14 px, 126 px) and the field's padding (REV-GLB1-B round 1, 14). |
+| 244 | `FoundingScreen.PATH_SEED_FIELD` | `120` | The path's seed field (WN1): room for a rolled seed's nine digits in the figures' face at 14 px, so the row of chips, field and dice fits a panel's 360 px. |
+| 782 | `FoundingScreen.LINE_TIP` | `"founding.lineTip"` | The key under which a line holds the words of its tooltip, for sameLines() to read. |
+| 855 | `FoundingScreen.NO_SPOT_WORDS` | `"Click land on the globe, search, or press Random."` | The card's line before a spot is picked; how the page is used. |
+| 858 | `FoundingScreen.NO_PLACE_WORDS` | `"No place found.", SEEKING_WORDS = "Choosing a place…"` | The search's line when nothing is named like its text, and the spot's while Random has its place out. |
+| 945 | `FoundingScreen.QUICK_TRIES` | `8` | How many places the quick start draws at most for a good first spot (goodStart): past them it takes the last a city may be founded on. |
+| 1711 | `FoundingScreen.SIGN_EXAMPLE` | `"2.6M"` | The figure the place chips show the sign beside. |
 
 ### Frame.java ([map](map/Frame.md))
 
@@ -10362,7 +10362,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 3518 | `HomeMarketCheck.LANDLORD_YIELD` | `ham.citybuildersim.sectors.RealEstate.LANDLORD_YIELD` |  |
 | 4528 | `HomeMarketCheck.GSON` | `new com.google.gson.Gson()` | ---- 20 ---- |
 | 5830 | `HomeMarketCheck.VACANT_BLOCKS` | `1` | The blocks of Low-Rise Apartments sections 28 and 29 stand at the village's founding beyond its three, so a class has whole homes vacant to sell (MED2, 2026-12-04: on its path the village let every... |
-| 7284 | `HomeMarketCheck.SINGLES` | `40, COUPLES_ = 10` |  |
+| 7293 | `HomeMarketCheck.SINGLES` | `40, COUPLES_ = 10` |  |
 
 ### HomePowerCheck.java ([map](map/HomePowerCheck.md))
 
@@ -10399,14 +10399,14 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 84 | `HomeRowsCheck.RE_CASH` | `1e8` | Real Estate's cash for a sale: more than any lot here costs. |
 | 86 | `HomeRowsCheck.TOL` | `1e-12` | What a figure may differ from its twin's before a check calls it moved: a rounding of the arithmetic. |
 | 88 | `HomeRowsCheck.HOUSEHOLDS` | `1000, RICH_SAVINGS = 1e6` | The households of each cell, and what each saves when a household buys (a seller's cell is given none: its receipts are then read whole). |
-| 344 | `HomeRowsCheck.TIED` | `{ Row.owing(Kind.ESTATE, 0, 0, 3.0, true, 1), Row.owing(Kind.ESTATE, 2, 1, 2.0, false, ...` | The book of section 2: an estate's row listed three months, two rows listed one month (the tie, of other homes), and a row not listed. |
-| 539 | `HomeRowsCheck.SALE_MONTHS` | `10, SALES_OF_THE_BOOK = 12, BOOK_AGES = 8, ROWS_AN_AGE = 8` | Section 6: the months of sales, the sales a book of homes would take to sell out (each a share of it), the ages of its rows and the rows of an age. |
-| 541 | `HomeRowsCheck.DUST` | `1e-9` | The slack a sum of homes may differ from the rows' before a month is said to have sold one more: the model's own dust. |
-| 618 | `HomeRowsCheck.AT_MID` | `.85, AT_LO =.5, FALLS_TO =.7` | The market a staged book is put up at, as fractions of the first quote held (the grid's point n0): a second estate's row between, the rows that will stand under the market at half, and the market t... |
-| 620 | `HomeRowsCheck.MUST` | `{ Kind.ESTATE, Kind.DEFAULT, Kind.SPARE, Kind.TRADE, Kind.OUTBOUND }` | The sellers who must, as the book takes them in: an estate's, a default's, a spare home's, a trade's (the cells 0 to 3) and an outbound's (no cell). |
-| 622 | `HomeRowsCheck.OVER_HOMES` | `1.5, UNDER_HOMES = 1, MID_HOMES = 1.2` | A staged book's rows in homes: each kind's row that stands over the market, each kind's under it, and the second estate's between. |
-| 624 | `HomeRowsCheck.MID` | `Row.plain(Kind.ESTATE, 0, 4, MID_HOMES)` | The second estate's row, a cell of its own (its seller's row between the first estate's and the market). |
-| 842 | `HomeRowsCheck.UNDER_WATER` | `.9, DEEP = 1.2` | Section 10: the loans of the rows under water, in times the first quote held: over the market the month falls to and under the rows' schedule; and deeper, over their schedule too. |
+| 371 | `HomeRowsCheck.TIED` | `{ Row.owing(Kind.ESTATE, 0, 0, 3.0, true, 1), Row.owing(Kind.ESTATE, 2, 1, 2.0, false, ...` | The book of section 2: an estate's row listed three months, two rows listed one month (the tie, of other homes), and a row not listed. |
+| 613 | `HomeRowsCheck.SALE_MONTHS` | `10, SALES_OF_THE_BOOK = 12, BOOK_AGES = 8, ROWS_AN_AGE = 8` | Section 6: the months of sales, the sales a book of homes would take to sell out (each a share of it), the ages of its rows and the rows of an age. |
+| 615 | `HomeRowsCheck.DUST` | `1e-9` | The slack a sum of homes may differ from the rows' before a month is said to have sold one more: the model's own dust. |
+| 692 | `HomeRowsCheck.AT_MID` | `.85, AT_LO =.5, FALLS_TO =.7` | The market a staged book is put up at, as fractions of the first quote held (the grid's point n0): a second estate's row between, the rows that will stand under the market at half, and the market t... |
+| 694 | `HomeRowsCheck.MUST` | `{ Kind.ESTATE, Kind.DEFAULT, Kind.SPARE, Kind.TRADE, Kind.OUTBOUND }` | The sellers who must, as the book takes them in: an estate's, a default's, a spare home's, a trade's (the cells 0 to 3) and an outbound's (no cell). |
+| 696 | `HomeRowsCheck.OVER_HOMES` | `1.5, UNDER_HOMES = 1, MID_HOMES = 1.2` | A staged book's rows in homes: each kind's row that stands over the market, each kind's under it, and the second estate's between. |
+| 698 | `HomeRowsCheck.MID` | `Row.plain(Kind.ESTATE, 0, 4, MID_HOMES)` | The second estate's row, a cell of its own (its seller's row between the first estate's and the market). |
+| 916 | `HomeRowsCheck.UNDER_WATER` | `.9, DEEP = 1.2` | Section 10: the loans of the rows under water, in times the first quote held: over the market the month falls to and under the rows' schedule; and deeper, over their schedule too. |
 
 ### HouseholdCheck.java ([map](map/HouseholdCheck.md))
 
@@ -11574,15 +11574,15 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | line | constant | value | says |
 |---:|---|---|---|
 | 284 | `NewGameCheck.USED_HOUSES` | `120` | The Houses the used city is founded with (0.7.113; 200 until then): fewer than its people need, so its landlords build and borrow. |
-| 1371 | `NewGameCheck.REAL_OUT` | `System.out` |  |
-| 1372 | `NewGameCheck.QUIET` | `new java.io.PrintStream(java.io.OutputStream.nullOutputStream())` |  |
-| 1398 | `NewGameCheck.AFTER_REFORM_MONTHS` | `24` |  |
-| 1400 | `NewGameCheck.AFTER_REFORM_BAND` | `0.05` | How far apart, as a ratio, the two cities' parity and rate may sit: the runaway put them a hundredfold apart. |
-| 1613 | `NewGameCheck.USED_SLOT` | `10` |  |
-| 1615 | `NewGameCheck.FIVE_YEARS` | `60, A_YEAR_ON = 13` | How long section 17's longest life is, months; and the short ones, which is past a year's close. |
-| 1888 | `NewGameCheck.POISON` | `77` |  |
-| 1916 | `NewGameCheck.WINDOWS` | `new LinkedHashMap<>()` | The window's own, each by who holds it and its name; the first word says which kind. |
-| 1967 | `NewGameCheck.SHOWN` | `new LinkedHashMap<>()` | The same of the parts only a window shown has - its frame, the alerts' row, the needs, the map, its card and lit set (UX2-UX5, MWT1) - which MapHooksCheck 10 reads in one. |
+| 1374 | `NewGameCheck.REAL_OUT` | `System.out` |  |
+| 1375 | `NewGameCheck.QUIET` | `new java.io.PrintStream(java.io.OutputStream.nullOutputStream())` |  |
+| 1401 | `NewGameCheck.AFTER_REFORM_MONTHS` | `24` |  |
+| 1403 | `NewGameCheck.AFTER_REFORM_BAND` | `0.05` | How far apart, as a ratio, the two cities' parity and rate may sit: the runaway put them a hundredfold apart. |
+| 1686 | `NewGameCheck.USED_SLOT` | `10` |  |
+| 1688 | `NewGameCheck.FIVE_YEARS` | `60, A_YEAR_ON = 13` | How long section 17's longest life is, months; and the short ones, which is past a year's close. |
+| 1962 | `NewGameCheck.POISON` | `77` |  |
+| 1990 | `NewGameCheck.WINDOWS` | `new LinkedHashMap<>()` | The window's own, each by who holds it and its name; the first word says which kind. |
+| 2041 | `NewGameCheck.SHOWN` | `new LinkedHashMap<>()` | The same of the parts only a window shown has - its frame, the alerts' row, the needs, the map, its card and lit set (UX2-UX5, MWT1) - which MapHooksCheck 10 reads in one. |
 
 ### NewUnitCheck.java ([map](map/NewUnitCheck.md))
 
@@ -12531,18 +12531,18 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | line | constant | value | says |
 |---:|---|---|---|
 | 42 | `SaveFileCheck.OTHER_PATH` | `Nations.DEFAULT_PATH = = Nations.Path.RANDOM ? Nations.Path.HISTORICAL : Nations.Path.R...` | The path a fixture founds on to be off the default, whichever Nations.DEFAULT_PATH is (WN3: the default became Random, Jerus 2026-10-29). |
-| 5076 | `SaveFileCheck.HAND_SLOT` | `10` |  |
-| 5346 | `SaveFileCheck.branchSources` | `new java.util.WeakHashMap<>()` |  |
-| 5515 | `SaveFileCheck.WholeState.NAMED` | `new java.util.LinkedHashMap<>()` | What may differ at a founding's load, each with its reason; a name ending in a star covers all that starts with it. |
-| 5553 | `SaveFileCheck.WholeState.RESEEDED` | `java.util.Set.of("bank.paidInPerBranch", "buildingManager.templates[].cashCost", "build...` | The founding constants a load divides by the unit (seedConstants()) where the reform multiplied the live city's by its scale: a rounding step apart in a reformed city, at any month. |
-| 6403 | `SaveFileCheck.REAL_OUT` | `System.out` | The console, as the harness found it: where quietly() puts the narration back. |
-| 6898 | `SaveFileCheck.HOME_POWER_GAP` | `MoneyAudit.CENT` | The most one figure of the loaded city's power may differ from the live city's: a cent (MoneyAudit's), the unit the money is kept to. |
-| 6942 | `SaveFileCheck.FRW1_DUST_MONTHS` | `12` | The most months FRW1's village plays on past its four billings for one whose rent halves carry subtraction dust (MED2: m23 carried none on its path). |
-| 7212 | `SaveFileCheck.BY_KIND` | `{ 3, 5, 7 }` | LP4: the orders of each kind the city that saves has standing (thousands), insured, uninsured and cards: each more than a month of its kind sells here. |
-| 7411 | `SaveFileCheck.CITY_WEIGHT_SEED` | `22` | The seed of the city the weight is caused in (WholesaleFundingCheck's), on the Random path. |
-| 7416 | `SaveFileCheck.CITY_WEIGHT_BORROW` | `400` | Each auction's requested face in thousands. |
-| 7418 | `SaveFileCheck.CITY_WEIGHT_YEARS` | `{ 30, 5, 2 }, CITY_WEIGHT_MONTHS = { 12, 20, 28 }` | ...their terms in years, and the month each is sold in: pieces of three maturities in the bank's book. |
-| 7420 | `SaveFileCheck.CITY_WEIGHT_LAST_MONTH` | `60` | ...and the last month the city plays looking for a month the desk bought onto that book. |
+| 5084 | `SaveFileCheck.HAND_SLOT` | `10` |  |
+| 5354 | `SaveFileCheck.branchSources` | `new java.util.WeakHashMap<>()` |  |
+| 5523 | `SaveFileCheck.WholeState.NAMED` | `new java.util.LinkedHashMap<>()` | What may differ at a founding's load, each with its reason; a name ending in a star covers all that starts with it. |
+| 5561 | `SaveFileCheck.WholeState.RESEEDED` | `java.util.Set.of("bank.paidInPerBranch", "buildingManager.templates[].cashCost", "build...` | The founding constants a load divides by the unit (seedConstants()) where the reform multiplied the live city's by its scale: a rounding step apart in a reformed city, at any month. |
+| 6411 | `SaveFileCheck.REAL_OUT` | `System.out` | The console, as the harness found it: where quietly() puts the narration back. |
+| 6906 | `SaveFileCheck.HOME_POWER_GAP` | `MoneyAudit.CENT` | The most one figure of the loaded city's power may differ from the live city's: a cent (MoneyAudit's), the unit the money is kept to. |
+| 6950 | `SaveFileCheck.FRW1_DUST_MONTHS` | `12` | The most months FRW1's village plays on past its four billings for one whose rent halves carry subtraction dust (MED2: m23 carried none on its path). |
+| 7220 | `SaveFileCheck.BY_KIND` | `{ 3, 5, 7 }` | LP4: the orders of each kind the city that saves has standing (thousands), insured, uninsured and cards: each more than a month of its kind sells here. |
+| 7419 | `SaveFileCheck.CITY_WEIGHT_SEED` | `22` | The seed of the city the weight is caused in (WholesaleFundingCheck's), on the Random path. |
+| 7424 | `SaveFileCheck.CITY_WEIGHT_BORROW` | `400` | Each auction's requested face in thousands. |
+| 7426 | `SaveFileCheck.CITY_WEIGHT_YEARS` | `{ 30, 5, 2 }, CITY_WEIGHT_MONTHS = { 12, 20, 28 }` | ...their terms in years, and the month each is sold in: pieces of three maturities in the bank's book. |
+| 7428 | `SaveFileCheck.CITY_WEIGHT_LAST_MONTH` | `60` | ...and the last month the city plays looking for a month the desk bought onto that book. |
 
 ### SaveSafetyCheck.java ([map](map/SaveSafetyCheck.md))
 

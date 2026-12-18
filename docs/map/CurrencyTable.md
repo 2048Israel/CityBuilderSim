@@ -1,4 +1,4 @@
-# CurrencyTable.java - 151 lines · 9 methods · 2 constants · interface
+# CurrencyTable.java - 154 lines · 9 methods · 2 constants · interface
 
 `ham/citybuildersim/ui/CurrencyTable.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -30,7 +30,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 23 | 129 | **type** `final class CurrencyTable` | The country quotes behind More options. |
+| 23 | 132 | **type** `final class CurrencyTable` | The country quotes behind More options. |
 | 25 | 3 | **type** `private static final class Choices` |  |
 | 29 | 1 | `static void prepare()` |  |
 | 31 | 17 | **type** `record Entry(FoundingMoney.Quote quote, String name, String sign)` |  |
@@ -39,7 +39,7 @@
 | 50 | 4 | `static String decimal(double rate)` | An untouched quote keeps all the source precision behind the four significant figures. |
 | 55 | 4 | `static Entry at(String country, double lat, double lon)` |  |
 | 60 | 26 | `private static Map<FoundingMoney.Quote, Entry> entries()` |  |
-| 94 | 9 | `CurrencyTable(Consumer<Entry> pick)` |  |
-| 104 | 10 | `VBox body()` |  |
-| 115 | 36 | `private void fill()` |  |
+| 94 | 12 | `CurrencyTable(Consumer<Entry> pick)` |  |
+| 107 | 10 | `VBox body()` |  |
+| 118 | 36 | `private void fill()` |  |
 
