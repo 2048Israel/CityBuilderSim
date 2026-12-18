@@ -56,9 +56,10 @@ refused. The other entry through the constructor and run converted once.
 
 ## The country and the page
 
-★ Reserve the codes in the world file (including past moneys) and the vault
-eight. Try later letters, then the old X pad, then free suffixes. A reserved
-entry in the code box takes the city code, while the model still refuses
+★ Reserve the codes in the world file (including past moneys) and in
+the vault, including gold. Try later letters, then the old X pad, then
+free suffixes. A reserved entry in the code box takes the city code,
+while the model still refuses
 a reserved code entered directly. Fresh Eurville gets EUV. A legacy
 Danzik dollar still reads DZD. Currency never changes a saved name or code.
 ★ The table uses the land office's cached world reader, now in WorldData.
@@ -154,3 +155,105 @@ sign or rate, choose a row under More options → Currency table, or click
 Dollar 1:1. That last choice is also the start on a generated world.
 Name it yourself lets you set the sign before or after amounts. A code
 already in use gives the city a free code from its name.
+
+## SCH1 and LST1 merges
+
+Merged SCH1 2812cd1db on the orchestrator's instruction. Only generated
+docs conflicted. Regenerated them. On beca134361, --fast, NewGameCheck,
+CurrencyCheck, FoundingSchoolsCheck, OpeningPoliciesCheck and SaveFileCheck
+passed. Format 69 still reads a variable-length array. SCH1's taxPayroll
+is separate. SCH1 reads a third denomination value without complaint but
+would discard the quote on a downgrade and resave. Reported that to
+the orchestrator. CUR2 reads both old pairs and new triples. Merged LST1
+102a9f230 between review rounds, again with generated conflicts only.
+
+## REV-CUR2 round 1
+
+The receipt files below are in target on the laptop. Policy inventory,
+code and unit-limit failures were in review-save-red.log and
+review-model-red.log. The five screen findings produced eleven failures
+in ui-red.txt and none in ui-green3.txt at 1280×720.
+
+1. The policy inventory flagged [denomination[2]] on the off-par save.
+   ★ Classify exactly one extra value as a founding choice, fixed for
+   life. Run the same inventory on both actual array shapes. A fourth
+   value would still fail.
+2. XAU passed the code check. ★ Use ForeignAccounts.CODES, including
+   gold, for all nine vault codes. Proved both Xauville and typed xau.
+3. A rate or table pick before the city had a name left the code free
+   to go from BOG to OTT. ★ Bind to the first named place in that case.
+   Both ways now hold the first money while the city becomes Ottawa.
+4. ★ Gold and Insane need separate openings. Insane has no vault, and
+   Standard has no land bond. Compare their published interest rates
+   with par and with the live debt quote. On gold the mint price scales,
+   ounces, dollar value and 25% treasury cover hold. Insane owes the
+   same US$98.652472 thousand. The branch's capital per branch scales
+   at opening. Its actual paid-in capital arrives on the first press
+   and is checked there. Omitting only scaleCityMoney(rate) in Game
+   broke the mint, cover and principal comparisons at both rates.
+   At 60, cover was 0.004167 and local debt 98.652472 instead of
+   0.25 and 5919.148310. See mutation4-final-red.txt.
+5. ★ Visit the actual automatic date at month 1801. With CPI 1 at 60
+   the city drops no zero. With CPI 10 at 0.5 it drops one and gives
+   the notice. Dividing by unit again at that one site broke both
+   assertions (mutation5-final-red.txt). A fresh city starts at epoch
+   zero even when the previous city reformed. No reform or refusal
+   notice or decision at founding. First later reform raises the epoch.
+6. Three 1000-for-1 reforms and one 100-for-1 at 0.5 left unit 2e11,
+   below the ceiling but no offered factor fitted. ★ Require room for
+   the smallest choice. Keep the existing exact-maximum explanation
+   and give a separate reason below it. MoneyWordsCheck caught the
+   difference. ReformDials now checks both cards above the CPI threshold.
+   Its separate scratch city uses the existing constructor path. No
+   new unguarded newGame caller or MoneyReformCheck exception.
+7. A sign or code edit gave “yens”. Keep the table's original plural
+   while the name is unchanged. Both edits keep “Bogota yen”.
+8. ★ Show the local custom treasury beside Starting money in the size
+   used for the card figures. At 60 the US$2 million field shows B$120M.
+   A bad quote gives a dash on all four treasury amounts. The window
+   and every panel fit and stay still. Refreshed the pictures including
+   6-Custom.png for desk-chat. All 28 table pages still fit.
+9. Enter picked nothing on a visible place search or a table row.
+   Give the place search priority, then the focused button or the
+   currency search. Tested all three without advancing a step.
+10. Leaving with the table open retained the field listeners through
+    the host. Drop the old controls on redraw and the host, globe and
+    timer on exit. Checked the retained window after both table exits.
+
+### Further failures seen while proving the mends
+
+NewGameCheck's used-city reload once raced the three-month skip's
+autosave.write.lock while copying into the destination. Await that
+city's saves as well as the source's before the copy. The same files
+and comparisons remain.
+
+An Earth draw in OpeningPoliciesCheck differed on opening wages, then
+on parity and saved figures a month and two months on (op-r2-red.log).
+★ Preserve the exact multiplier on the saved founding wage table.
+Seed unsaved constants and arithmetic tolerances by division through
+the unit on both paths. With a rate of 49 the double reciprocal is
+49.00000000000001. The unskilled wage came back as 4.388282459938561
+against 4.38828245993856, and 28 internal figures differed. After
+seeding prices alone there were still ten tolerance differences.
+quote-red.txt, quote-all.txt and quote-green.txt show the stages.
+The new deterministic 49 twin compares every field, every wage,
+both saves and both following months exactly. Both original randomly
+placed cities are still tested.
+
+### Checks on the merged tip
+
+--fast green, zero firm findings. On 102a9f230 plus CUR2, 14 named
+checks on the box, 299 seconds elapsed, 1069.0 seconds summed, exit 3.
+The same thirteen listed above plus CurrencyCheck. Thirteen passed,
+including all 407 MoneyWordsCheck assertions. DenominationCheck alone
+matched main 0.9.357's sixteen HCT2 lines exactly. Seven concern
+shares available at the valuation floor and nine the ten-year drift.
+One and twelve months pass. No new known-red row. Repeated --fast,
+OpeningPoliciesCheck, UiSteadyCheck and FirstHourCheck after matching
+the custom figure's font size. All green.
+
+The eight-file default trace comparison above predates SCH1's change
+to the played city. CUR2's additional conversion and constant seeding
+are skipped at par. The new lower reform ceiling test is for units
+between the last two powers of ten. Par reforms only reach powers of
+ten. No change to the par simulation in the mends, no 80 requested.
