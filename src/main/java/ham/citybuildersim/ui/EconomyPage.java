@@ -69,10 +69,8 @@ final class EconomyPage {
             + "the shops' food, the builders' building materials and everyone else's. Since HL1 the rest leaves out what "
             + "Business Services buys abroad for the bank: the bank's output is in no term of GDP.";
 
-    /** P37, on the month on month. */
-    static final String MOM_INFO = "Month-on-month annualised is one month multiplied up - compounded, so a city "
-            + "growing 2% a month is growing 27% a year - and it swings hard on a city this size. The year-on-year "
-            + "figure is the one to steer by.";
+    /** GDV2, on the nominal growth over a year. */
+    static final String YEAR_INFO = "Output over the last twelve months against the twelve before, before prices.";
 
     /** P36's point, on the month a year ago: nominal, where the header's tile is real. */
     static final String YOY_INFO = "This month's output against the same month a year ago, in today's money - "
@@ -145,11 +143,10 @@ final class EconomyPage {
         return (grew > 0 ? "▲ " : "▼ ") + Formats.INSTANCE.change(grew, 0, "%.1f%%").replaceFirst("^-", "") + " real, 12 mo";
     }
 
-    /** WHAT THE CITY MAKES: the year at the left, with this month, the real growth, the trend and the month on month beside it. */
+    /** WHAT THE CITY MAKES: the year at the left, with the output a person, the real growth, the trend and the year on the year before beside it. */
     Region hero(NationalAccounts na, boolean narrow) {
         double annual = Pieces.annualGdp(na);
         boolean estimated = Pieces.gdpEstimated(na);
-        long heads = s.ui.game.getPopulationManager().getPopulation();
         int recorded = na.getMonthsRecorded();
         // The header's own read (UP2): only the last month of the growth.
         double[] growth = YearBook.realGrowthTail(s.ui.game.getHistorySave(), 1);
@@ -159,11 +156,9 @@ final class EconomyPage {
         String after;
         if (!known) after = "Real growth comes " + (recorded < 12 ? "with the second year" : "from month 24") + ".";
         else if (Math.abs(grew) < .0005) after = "Flat in twelve months after prices.";
-        else after = (grew > 0 ? "Up " : "Down ") + Formats.INSTANCE.change(grew, 0, "%.1f%%").replaceFirst("^-", "") + " in twelve months after prices"
-                + (recorded >= 13 ? "; the month itself is " + GovernmentScreen.minus(Formats.INSTANCE.change(na.getYearOnYearGrowth(), 0, "%+.1f%%"))
-                        + " on a year ago, before them." : ".");
-        String said = GovernmentScreen.m(na.getGdp()) + " this month" + (heads > 0 && annual > 0 ? ", " + Money.moneyFull(annual / heads) + " a head" : "")
-                + ". " + after;
+        else after = (grew > 0 ? "Up " : "Down ") + Formats.INSTANCE.change(grew, 0, "%.1f%%").replaceFirst("^-", "") + " in twelve months after prices.";
+        // GDV2: the said line is the real growth alone; the nominal year is its own cell, the head's figure the per person cell.
+        String said = after;
 
         HBox year = Kept.row(6, GovernmentScreen.figure(GovernmentScreen.m(annual), 30, Palette.TEXT_HEAD),
                 GovernmentScreen.words(estimated ? "a year, annualised from " + recorded + " months" : "a year", Palette.SIZE_BODY + 1, Palette.TEXT_LABEL));
@@ -177,12 +172,13 @@ final class EconomyPage {
         String growthTone = !known || Math.abs(grew) < .0005 ? Palette.TEXT_HEAD : grew > 0 ? Palette.GOOD : Palette.BAD;
         String growthValue = !known ? "—" : Math.abs(grew) < .0005 ? "flat"
                 : (grew > 0 ? "▲ " : "▼ ") + Formats.INSTANCE.change(grew, 0, "%.1f%%").replaceFirst("^-", "");
+        double yearOn = na.getAnnualGrowth();
         List<VBox> cells = List.of(
-                Kept.scope("this month", () -> cell("THIS MONTH", GovernmentScreen.m(na.getGdp()), Palette.TEXT_HEAD, null, null)),
+                Kept.scope("per person", () -> cell("PER PERSON", Money.moneyFull(s.ui.game.getGdpPerPerson()), Palette.TEXT_HEAD, null, null)),
                 Kept.scope("real", () -> cell("REAL, A YEAR", growthValue, growthTone, known ? "after prices" : realGrowthWords(recorded, grew), null)),
                 Kept.scope("trend", () -> cell("A MONTH, TREND", GovernmentScreen.m(na.getTrendGdp()), Palette.TEXT_HEAD, "twelve-month average", null)),
-                Kept.scope("mom", () -> cell("MONTH ON MONTH", GovernmentScreen.minus(Formats.INSTANCE.change(na.getMonthlyGrowthAnnualised(), 0, "%+.0f%%")),
-                        Palette.TEXT_HEAD, "annualised", MOM_INFO)));
+                Kept.scope("year on year", () -> cell("NOMINAL, A YEAR", Double.isNaN(yearOn) ? "—"
+                        : GovernmentScreen.minus(Formats.INSTANCE.change(yearOn, 0, "%+.0f%%")), Palette.TEXT_HEAD, null, YEAR_INFO)));
         GridPane grid = Pieces.equalColumns(narrow ? 2 : 4, 12);
         grid.setVgap(8);
         for (int i = 0; i < cells.size(); i++) grid.add(cells.get(i), i % (narrow ? 2 : 4), i / (narrow ? 2 : 4));
