@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — GLB1-B, founding and the starting policies on the globe — 2026-12-17, ready, see docs/queue/GLB1-B-notes.md
 Founding a city is two steps in a panel beside the main screen's globe, which carries into it: step 1 is where (search a place, Random, or click land on the globe, zoomed by the wheel or its + and -), the name and the starting money, the rest under More options.
