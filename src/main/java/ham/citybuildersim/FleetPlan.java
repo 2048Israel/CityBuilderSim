@@ -175,7 +175,8 @@ public final class FleetPlan {
                 var live = fleets.get(template);
                 if (live == null) {
                     var unit = NewUnit.withFit(game, order.fit());
-                    live = new FleetEconomics.State(0, Map.of(), unit.recipeIds());
+                    String[] recipes = unit.recipeIds();
+                    live = new FleetEconomics.State(0, Map.of(), recipes == null ? template.runningRecipeIds() : recipes);
                 }
                 fleets.put(template, add(live, order));
             });
