@@ -452,11 +452,12 @@ public final class Construction extends Sector {
      * The crews' month abroad settled (GDV2), after the sites advanced: {@code delivered} points on the contracts held,
      * at their price, and {@code signed} new ones, delivered this month too, at {@code signedPrice} (both in founding
      * dollars), the month's receipts converted at {@code rate} (BuildingManager.getExchangeRate()) and booked as the
-     * builders' export of services (sellPointsAbroad()). One contract in BuildersShort.CONTRACT_MONTHS ends with the
-     * month: what the book keeps is what the month worked less that share, at the month's mean price, so a book cut to
-     * what the month could deliver comes down with it. Called every month; a month with neither empties the book.
+     * builders' export of services (sellPointsAbroad()). The share {@code runOff} of the contracts ends with the month
+     * (BuildersShort.contractRunOff(), one in CONTRACT_MONTHS with nothing queued at home): what the book keeps is what the
+     * month worked less that share, at the month's mean price, so a book cut to what the month could deliver comes down
+     * with it. Called every month; a month with neither empties the book, and so does a run-off of all of it.
      */
-    public void workAbroad(double delivered, double signed, double signedPrice, double rate) {
+    public void workAbroad(double delivered, double signed, double signedPrice, double rate, double runOff) {
         double d = Double.isFinite(delivered) ? Math.max(0, delivered) : 0;
         double s = Double.isFinite(signed) && Double.isFinite(signedPrice) && signedPrice > 0 ? Math.max(0, signed) : 0;
         double held = Double.isFinite(contractPriceAbroad) ? Math.max(0, contractPriceAbroad) : 0;
@@ -464,8 +465,9 @@ public final class Construction extends Sector {
         double paid = value * (Double.isFinite(rate) ? Math.max(0, rate) : 0);
         sellPointsAbroad(points, paid);
         boolean kept = exportPointsThisMonth > 0;
-        contractPointsAbroad = kept ? points * (1 - 1 / ham.citybuildersim.BuildersShort.CONTRACT_MONTHS) : 0;
-        contractPriceAbroad = kept ? value / points : 0;
+        double ends = Double.isNaN(runOff) ? 1 : Math.max(0, Math.min(1, runOff));
+        contractPointsAbroad = kept && ends < 1 ? points * (1 - ends) : 0;
+        contractPriceAbroad = contractPointsAbroad > 0 ? value / points : 0;
     }
 
     /** The points a month the crews are bound abroad on contracts, as the month last settled left them (GDV2). */

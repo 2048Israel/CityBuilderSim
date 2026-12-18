@@ -195,25 +195,29 @@ public final class BuildersShort {
        Jerus, 2026-12-18, desk chat, on GDV1's finding: "i agree 12 month figure, but thiink about calculation more".
        The builders' spare crews used to be sold abroad a month at a time, every spare point while the queue at home was
        under the knee and none past it, so one large order at home cut the export to nothing in one month. Now they sign
-       contracts with a term: a month's spare points are signed at contractShare() of them, delivered that month and every
-       month after until the contract ends, and CONTRACT_MONTHS is their mean term, so one contract in CONTRACT_MONTHS ends
-       each month (sectors.Construction.workAbroad()). The crews bound abroad leave the city's month before its sites take
+       contracts with a term: every spare point of a month is signed, delivered that month and every month after until
+       its contract ends, and contractRunOff() of the book ends each month - one in CONTRACT_MONTHS, the mean term, with
+       nothing queued at home, all of it by the knee (sectors.Construction.workAbroad()). The crews bound abroad leave the city's month before its sites take
        theirs (Game.crewsBoundAbroad()), as a contractor's crews abroad are not on its sites at home. Construction abroad
        is an export of services earned as the work is done (BPM6, chapter 10, construction services); a project of a year or more is a branch
        abroad rather than trade (BPM6, chapter 4), so the trade is in contracts under a year. */
 
-    /** The mean term of the crews' contracts abroad, in months: each month one contract in this many ends (sectors.Construction.workAbroad()). */
+    /** The mean term of the crews' contracts abroad with nothing queued at home, in months: one contract in this many ends a month (contractRunOff()). */
     public static final double CONTRACT_MONTHS = 6;
 
     /**
-     * The share of a month's spare points the crews sign abroad: all of them with nothing queued at home, falling in a
-     * straight line to none at the knee (KNEE_MONTHS), none past it; none with no sites at all (infinite months) or a NaN.
-     * WHY a taper: the crews a contract binds stay abroad for its term, so the nearer the queue at home is to the knee, the
-     * less of them a contractor commits.
+     * The share of the crews' contracts abroad that ends this month: one in CONTRACT_MONTHS with nothing queued at home,
+     * rising in a straight line to all of them at the knee (KNEE_MONTHS); all of them past it, with no sites at all
+     * (infinite months) or a NaN. ★ The taper is in the term, not in what is signed: every spare point is signed
+     * (Game.settleForeignCrews()), and the nearer the queue at home is to the knee the sooner the crews come home, as a
+     * contractor whose order book at home fills takes shorter work abroad. WHY (GDV2, measured, docs/queue/GDV2-notes.md):
+     * signing a share of the spare points falling to none at the knee left the rest idle, and the idle points moved the
+     * month's output with the queue - years 4-10 swung more than selling every spare point a month at a time.
      */
-    public static double contractShare(double monthsQueued) {
-        if (Double.isNaN(monthsQueued)) return 0;
-        return Math.max(0, Math.min(1, 1 - monthsQueued / KNEE_MONTHS));
+    public static double contractRunOff(double monthsQueued) {
+        if (!(monthsQueued < KNEE_MONTHS)) return 1;
+        double least = 1 / CONTRACT_MONTHS;
+        return least + (1 - least) * Math.max(0, monthsQueued) / KNEE_MONTHS;
     }
 
     /**
