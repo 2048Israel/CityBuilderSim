@@ -4074,7 +4074,7 @@ final class PeopleScreen {
     static final String CAPPED_PLAN = "Planned, capped";
 
     /** What the books say under the shops' figure (HHS1): that it is a head's share of everyone's spending there. One that fits its column (REV-HHS1 delta 3's 2). */
-    static final String PLAN_AND_SHOPS = "Shopping · Citywide average per person at the previous sale · Food help and baskets · Latest sale";
+    static final String PLAN_AND_SHOPS = "Shopping · City average per person, previous sale · Food help and baskets · Latest sale";
 
     /** Household.debt()'s one name, on the tile and in the column (REV-HHS1-c 3); Wide's long label is "Owed on their cards". */
     static final String OWED_ON_CARDS = "Owed on cards";
