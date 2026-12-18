@@ -35,6 +35,10 @@ import static ham.citybuildersim.ui.Pieces.*;
  * scroll memory.
  */
 final class ServicesScreen {
+    // BuildingsTemplate.isHighVoltage exempts only these two categories from distribution charges.
+    static final String BUSINESS_TARIFF = "Business tariff · Half-block clearing price plus transmission. All businesses except heavy industry and mining also pay distribution.";
+    static final String POWER_RATES = "Billed %s · Other businesses %s/kW · Heavy industry and mining %s/kW · Unbilled homes and city %s";
+
 
     /** The window this screen draws into: its game, its root, its clearMenu(). */
     private final UserInterface ui;
@@ -2077,6 +2081,12 @@ final class ServicesScreen {
 
     /* ------------------------- childcare and senior care ------------------------- */
 
+    /** Both kinds of care weigh each age group by its need for places. */
+    static String livingPlaces(double built, double staffed, double needed, boolean enough, double shortBy) {
+        return "Places · " + people(built) + " built · " + people(staffed) + " staffed · " + people(needed) + " needed"
+                + (enough ? "" : " · Short by " + people(shortBy));
+    }
+
     private void livingCarePanel(VBox page, CareType care, List<CityNeeds.Need> all) {
         Healthcare service = ui.game.getHealthcare();
         double c = service.getCoverage(care);
@@ -2084,9 +2094,7 @@ final class ServicesScreen {
         CityNeeds.Served met = careMet(care, all);
         boolean child = care == CareType.CHILDCARE;
         double shortBy = shortBy(care, all);
-        String who = child ? "children" : "seniors";
-        String says = people(w.built()) + " places, " + (w.staffed() >= w.built() - .5 ? "all staffed" : people(w.staffed()) + " staffed") + ", for "
-                + people(w.serve()) + " " + who + (met.enough() ? "" : ": short by " + people(shortBy));
+        String says = livingPlaces(w.built(), w.staffed(), w.serve(), met.enough(), shortBy);
         String fee = cash(service.feeNow(care));
         List<Companion> beside = new ArrayList<>();
         if (child) {
@@ -2310,7 +2318,15 @@ final class ServicesScreen {
     }
 
     /** Whether a stage of the ladder is short: the narrowest stage's coverage (Education.basicCoverage()) is under all of it. */
-    boolean basicShort() { return ui.game.getEducation().basicCoverage() < 1; }
+    boolean basicShort() {
+        return coverageKnown() && ui.game.getEducation().basicCoverage() < 1;
+    }
+
+    /** Coverage survives a load. The month's diploma count does not. */
+    private boolean coverageKnown() {
+        return Double.isFinite(ui.game.getEducation().getNewDiplomas())
+                || ui.game.getHistorySave().monthsRecorded("schoolCoverage") > 0;
+    }
 
     /** "held up by elementary", said only while a stage is short; null while every stage is served. */
     String heldUpBy() {
@@ -2440,10 +2456,16 @@ final class ServicesScreen {
         Education schools = ui.game.getEducation();
         if (noBasicStands()) return noLadderWords();
         EducationType held = heldStage();
+        return schoolStatus(coverageKnown(), schools.getNewDiplomas(), held, held == null ? 0 : staffedSeats(held),
+                held == null ? 0 : schools.getEnrolled(held), held == null ? 0 : toTeach(held));
+    }
+
+    static String schoolStatus(boolean known, double diplomas, EducationType held, double seats, double enrolled, double needed) {
+        if (!known) return "Enrolment pending";
         if (held == null) return "All stages covered";
-        return "Limiting stage · " + firstUp(held.getLabel()) + (staffedSeats(held) <= 0 ? " · No seats for " + people(toTeach(held)) + "."
-                : " · " + people(schools.getEnrolled(held)) + " of " + people(toTeach(held)) + ".")
-                + (schools.basicCoverage() <= 0 ? " · No diplomas" : "");
+        return "Limiting stage · " + firstUp(held.getLabel()) + (seats <= 0 ? " · No seats for " + people(needed)
+                : " · " + people(enrolled) + " of " + people(needed))
+                + (diplomas == 0 ? " · No diplomas" : "");
     }
 
     /** The overview's head (mockup 6): the basic ladder served, and why, with the diplomas, the adults in class, the licences and the tuition in. */
@@ -2459,7 +2481,8 @@ final class ServicesScreen {
         beside.add(new Companion("Adults in class", people(sum(schools.getStudying())), "Outside workforce"));
         beside.add(new Companion("New licences", struck ? flowText(sum(schools.getLicences())) : "—", struck ? "this month" : "No data"));
         beside.add(new Companion("Tuition in", plus(toDollars(schools.getFees())), Palette.MONEY, "a month"));
-        return healthHead(Icons.SCHOOLHOUSE, "School coverage", CityNeeds.servedPct(basic), tone, CityNeeds.SERVED, ladderSentence(), beside);
+        return healthHead(Icons.SCHOOLHOUSE, "School coverage", coverageKnown() || noBasicStands() ? CityNeeds.servedPct(basic) : "—",
+                coverageKnown() || noBasicStands() ? tone : Palette.TEXT_MUTED, CityNeeds.SERVED, ladderSentence(), beside);
     }
 
     /* ------------------------------ the alarms ------------------------------ */
@@ -2805,7 +2828,8 @@ final class ServicesScreen {
     private void educationOverviewPanel(VBox page, List<CityNeeds.Need> all, List<Event> events) {
         eventLines(page, "Education", events);
         page.getChildren().add(Kept.scope("head", () -> educationHead(all)));
-        page.getChildren().add(Kept.scope("alarms", () -> alarmColumn(educationAlarms(all, true), "No school or college shortages")));
+        page.getChildren().add(Kept.scope("alarms", () -> alarmColumn(educationAlarms(all, true),
+                coverageKnown() ? "No school or college shortages" : "Coverage pending")));
         page.getChildren().add(Kept.scope("ladder", () -> ladderGroup(all, false)));
         page.getChildren().add(Kept.scope("after", () -> wouldComeGroup(all)));
         page.getChildren().add(Kept.scope("bill", this::educationBillGroup));
@@ -3693,7 +3717,7 @@ final class ServicesScreen {
                     sLine("Unbilled homes and city buildings", power(uh.getUnbilledElectricityDraw())),
                     sLine("Households", power(uh.getHomesElectricityDraw())),
                     sLine("Staff turnout", pct(uh.getAverageUtilityFill())),
-                    sNote("Business tariff · Half-block clearing price plus transmission. Shops and offices also pay distribution."));
+                    sNote(BUSINESS_TARIFF));
         }
         // The water's; the road's statement went with its row (0.7.29: Infrastructure › Roads has it).
         double worksPower = uh.getWaterPowerPerUnit();
@@ -5152,7 +5176,7 @@ final class ServicesScreen {
                 // An internal sale leaves the treasury unchanged.
                 waterPower != 0 ? Kept.scope("transfer note", () -> sNote("Internal payment · Treasury impact "
                         + tightMoney(0))) : null,
-                sNote(String.format("Billed %s · Shops and offices %s/kW · Industry %s/kW · Unbilled homes and city %s",
+                sNote(String.format(POWER_RATES,
                         power(uh.getBilledElectricityDraw()), cash(uh.getPricePerWatt()), cash(uh.getIndustryPricePerWatt()),
                         power(uh.getUnbilledElectricityDraw()))),
                 sHead("Water"),

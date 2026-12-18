@@ -32,6 +32,24 @@ import java.util.List;
  */
 public final class PanelBench {
 
+    public static void serviceReadings(java.util.function.BiConsumer<String, Boolean> check) {
+        check.accept("WRD1-C 3 care demand counts weighted places in both services",
+                ServicesScreen.livingPlaces(0, 0, 1, false, 1).equals("Places · 0 built · 0 staffed · 1 needed · Short by 1")
+                && ServicesScreen.livingPlaces(5, 4, 3, true, 0).equals("Places · 5 built · 4 staffed · 3 needed"));
+        check.accept("WRD1-C 10 only heavy industry and mining avoid distribution charges",
+                ServicesScreen.BUSINESS_TARIFF.contains("All businesses except heavy industry and mining also pay distribution.")
+                && String.format(ServicesScreen.POWER_RATES, "40 kW", "12", "10", "5 kW")
+                        .equals("Billed 40 kW · Other businesses 12/kW · Heavy industry and mining 10/kW · Unbilled homes and city 5 kW"));
+        var stage = ham.citybuildersim.EducationType.ELEMENTARY;
+        check.accept("WRD1-C 15 a fresh school has no enrolment data yet",
+                ServicesScreen.schoolStatus(false, Double.NaN, null, 0, 0, 0).equals("Enrolment pending"));
+        check.accept("WRD1-C 15 keep a shortage after loading, even before the next diploma count",
+                ServicesScreen.schoolStatus(true, Double.NaN, stage, 2, 2, 4).equals("Limiting stage · Elementary · 2 of 4")
+                && ServicesScreen.schoolStatus(true, 0, stage, 0, 0, 4).equals("Limiting stage · Elementary · No seats for 4 · No diplomas")
+                && ServicesScreen.schoolStatus(true, 2, null, 0, 0, 0).equals("All stages covered"));
+    }
+
+
     /** How far past the sheet's side a node may lie (px): the layout's rounding. */
     public static final double SIDE_PX = 1.0;
 
@@ -595,7 +613,7 @@ public final class PanelBench {
                 PeopleScreen.shoppingEstimate(true, HouseholdAccounts.Basis.HOUSEHOLD)
                         .equals("Citywide average spending per person at the previous sale · Latest food voucher")
                         && PeopleScreen.shoppingEstimate(true, HouseholdAccounts.Basis.BASKET).equals("Full basket · Latest food voucher")
-                        && PeopleScreen.shoppingEstimate(false, HouseholdAccounts.Basis.HOUSEHOLD).equals(PeopleScreen.MISSING_DETAIL));
+                        && PeopleScreen.shoppingEstimate(false, HouseholdAccounts.Basis.HOUSEHOLD).equals("This save has only the totals for this month."));
     }
 
     /** One of People's seven figures as the screen works it out: label, figure, note, tone and tooltip. */

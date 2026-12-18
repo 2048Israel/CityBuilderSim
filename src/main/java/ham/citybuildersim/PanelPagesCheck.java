@@ -734,6 +734,31 @@ public class PanelPagesCheck {
         return i < 0 ? List.of() : words.subList(i, Math.min(words.size(), i + 7));
     }
 
+    /** One complete notice on each eligible rung, no second or partial notice anywhere else on the page. */
+    static void unbuiltNotices(String form, List<EducationType> nobody) throws Exception {
+        List<String> words = b.words();
+        String notice = "Unbuilt · No expected enrolment";
+        java.util.function.Predicate<String> unbuilt = w -> w.contains("Unbuilt") || w.contains("No expected enrolment");
+        List<String> all = words.stream().filter(unbuilt).toList();
+        var rows = g.getEducation().schoolingLadder(g.getLabourMarket(), AdultStage.YOUNG).rows();
+        List<EducationType> right = new ArrayList<>();
+        int cursor = 0;
+        for (int i = 0; i < rows.size(); i++) {
+            SchoolingLadder.Row row = rows.get(i);
+            if (!row.qualification().isAdult()) continue;
+            int start = words.subList(cursor, words.size()).indexOf(row.label());
+            if (start < 0) break;
+            cursor += start + 1;
+            List<String> rest = words.subList(cursor, words.size());
+            int limit = i + 1 < rows.size() ? rest.indexOf(rows.get(i + 1).label()) : rest.size();
+            if (limit < 0) break;
+            if (rest.subList(0, limit).stream().filter(unbuilt).toList().equals(List.of(notice))) right.add(row.qualification());
+        }
+        check("WRD1-C 17 " + form + " exactly one unbuilt notice for each course with no expected enrolment (" + nobody.size() + ")",
+                all.equals(java.util.Collections.nCopies(nobody.size(), notice)) && right.containsAll(nobody),
+                "expected " + nobody + ", once on " + right + ", all notices " + all);
+    }
+
     /** A school of the adult courses the city has none of (no seat, nobody in class), and whether somebody would come to one built today. */
     static List<EducationType> unbuiltCourses(boolean wouldCome) {
         List<EducationType> out = new ArrayList<>();
@@ -841,6 +866,7 @@ public class PanelPagesCheck {
     }
 
     static void education() throws Exception {
+        PanelBench.serviceReadings(PanelPagesCheck::check);
         out.println("--- 6. Services > Education ---");
         b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
         BuildingManager bm = g.getBuildingManager();
@@ -1019,12 +1045,12 @@ public class PanelPagesCheck {
         check("after school: the college's graduates are \"" + openingsWords + "\" (CityNeeds.hires()), never posts", b.says(" · " + openingsWords) && !b.says(Money.people(openings) + " posts for"), b.words().toString());
         List<String> universityRung = b.wordsBetween("University", "Medical school");
         check("after school: the university, which nobody would come to, says so and has no Build in its rung", universityRung.contains("Unbuilt · No expected enrolment") && !universityRung.contains(build), universityRung.toString());
-        check("after school: each school that stands nowhere and nobody would come to says it is not built, once (" + nobody.size() + ", the ones above the ladder the model has none of)",
-                saying("Unbuilt · No expected enrolment") == nobody.size() && nobody.containsAll(java.util.Arrays.asList(pros)) && !b.says("The city has not built one"), String.valueOf(saying("Unbuilt · No expected enrolment")));
+        check("after school: the unbuilt courses without enrolment include all professions", nobody.containsAll(java.util.Arrays.asList(pros)));
+        unbuiltNotices("panel", nobody);
         check("after school: the seat's price stands once to a step with a course", stepLines().stream().filter(w -> w.contains(" · fees ")).count() == (int) ed.schoolingLadder(g.getLabourMarket(), AdultStage.YOUNG).rows().stream().filter(r -> r.months() > 0).count(), stepLines().toString());
         b.wide();
-        check("after school wide: the same rungs, the college's Build and the university's none (and the page's own head Build besides)", java.util.Collections.frequency(b.buildButtons(), build) == wanted.size() + 1 && b.says("Unbuilt · No expected enrolment")
-                && saying("Unbuilt · No expected enrolment") == nobody.size() && !b.says("The city has not built one"), b.buildButtons().toString());
+        check("after school wide: the same rungs, the college's Build and the university's none (and the page's own head Build besides)", java.util.Collections.frequency(b.buildButtons(), build) == wanted.size() + 1 && b.says("Unbuilt · No expected enrolment"), b.buildButtons().toString());
+        unbuiltNotices("wide", nobody);
         b.frame.key(KeyCode.ESCAPE);
 
         // The books: today's sheet, wide, by the overview's last line; the statement's lines are on it with no click, the chart above them.
@@ -1085,7 +1111,7 @@ public class PanelPagesCheck {
         b.open(E_AFTER);
         List<String> collegeRung = b.wordsBetween("College", "University");
         check("after school: a college that stands says built, with no Build and no \"would come\"", collegeRung.contains("built") && !collegeRung.contains(build) && collegeRung.stream().noneMatch(w -> w.endsWith("would come")), collegeRung.toString());
-        check("after school: the schools nobody built and nobody would come to are the model's (" + unbuiltCourses(false).size() + ") and each says not built once", saying("Unbuilt · No expected enrolment") == unbuiltCourses(false).size(), String.valueOf(saying("Unbuilt · No expected enrolment")));
+        unbuiltNotices("after building the college", unbuiltCourses(false));
 
         // One stage gone: the ladder is held up by it, and the head, the alarm and the stages' heading say which.
         retire(EducationType.HIGH);
