@@ -421,3 +421,14 @@ names the Earth): a generated world has no place on it, so nothing here.
   signature), then green alone (235.8 s). KeptCheck 891.1, PanelPages
   370.7, MoneyPages 366.7, OpeningPolicies 230.0, FinancesPanel 204.4,
   FirstHour 202.8, Frame 107.3, NewGame 26.2: green.
+
+### Round 1's checks
+
+The pick (42 of 327 for 59 files; FoundingScreen, MenuGlobe,
+OpeningPolicies, PagePictures read by no harness, so named) with
+FoundingSchoolsCheck, FoundingYardCheck, FirstHourCheck, NewGameCheck,
+OpeningPoliciesCheck, UiSteadyCheck, PanelPagesCheck and MoneyPagesCheck
+by name, on the box (1706 s): exit 3, the only red main's
+DenominationCheck (gate.txt). --fast: compile OK, Stale 0 firm, tree 0.
+known-reds.sh 0. Seconds: UiSteadyCheck 255.5, OpeningPoliciesCheck
+236.0, FirstHourCheck 204.7, NewGameCheck 35.6.
