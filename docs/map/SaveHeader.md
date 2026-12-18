@@ -1,6 +1,6 @@
 # SaveHeader.java - 183 lines · 29 methods · 0 constants · model
 
-`ham/citybuildersim/SaveHeader.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SaveHeader.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > Just enough of a save to label it on the slot list.
 > 
@@ -21,7 +21,7 @@
 
 **Uses:** [SaveConversions](SaveConversions.md) (3), [World](World.md) (1), [Founding](Founding.md) (1)
 
-**Used by (17):** [FirstHourCheck](FirstHourCheck.md), [Game](Game.md), [GameFiles](GameFiles.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [OpeningPolicies](OpeningPolicies.md), [ReloadCheck](ReloadCheck.md), [ReplayCheck](ReplayCheck.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveConversions](SaveConversions.md), [SaveDump](SaveDump.md), [SaveFileCheck](SaveFileCheck.md), [SaveSafetyCheck](SaveSafetyCheck.md), [SaveSlotCheck](SaveSlotCheck.md), [SavedCities](SavedCities.md), [SavedPlaces](SavedPlaces.md), [ScaleCheck](ScaleCheck.md), [UserInterface](UserInterface.md)
+**Used by (16):** [FirstHourCheck](FirstHourCheck.md), [Game](Game.md), [GameFiles](GameFiles.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [ReloadCheck](ReloadCheck.md), [ReplayCheck](ReplayCheck.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveConversions](SaveConversions.md), [SaveDump](SaveDump.md), [SaveFileCheck](SaveFileCheck.md), [SaveSafetyCheck](SaveSafetyCheck.md), [SaveSlotCheck](SaveSlotCheck.md), [SavedCities](SavedCities.md), [SavedPlaces](SavedPlaces.md), [ScaleCheck](ScaleCheck.md), [UserInterface](UserInterface.md)
 
 ## Fields (state)
 

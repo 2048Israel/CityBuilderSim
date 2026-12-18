@@ -1,6 +1,6 @@
 # Exchange.java - 2,892 lines · 222 methods · 38 constants · model
 
-`ham/citybuildersim/Exchange.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Exchange.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > The stock exchange: one order book per company, where every share that
 > changes hands meets its buyer, and the price is the quote: the middle of an uncrossed book (EM2, RS1).

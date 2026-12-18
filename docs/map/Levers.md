@@ -1,6 +1,6 @@
 # Levers.java - 182 lines · 5 methods · 1 constants · interface
 
-`ham/citybuildersim/ui/Levers.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/Levers.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > The pieces a policy lever is drawn with: the dial card (dialCard(), 0.7.36)
 > - the dial on a card with what it does beside it, which every dial on the
@@ -15,7 +15,7 @@
 
 **Uses:** [Kept](Kept.md) (19), [Palette](Palette.md) (17), [Ladder](Ladder.md) (2)
 
-**Used by (4):** [CentralDials](CentralDials.md), [FundScreen](FundScreen.md), [InfrastructureScreen](InfrastructureScreen.md), [SectorScreen](SectorScreen.md)
+**Used by (5):** [CentralDials](CentralDials.md), [FundScreen](FundScreen.md), [InfrastructureScreen](InfrastructureScreen.md), [OpeningPolicies](OpeningPolicies.md), [SectorScreen](SectorScreen.md)
 
 ## Sections
 

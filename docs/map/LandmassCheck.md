@@ -1,6 +1,6 @@
 # LandmassCheck.java - 3,960 lines · 122 methods · 17 constants · harnesses
 
-`ham/citybuildersim/LandmassCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LandmassCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > The city's ground counted by landmass, and the island rule, checked (ET5; the ET5 design): a landmass is read from the
 > Earth's data at every plot, the city's books are kept by landmass, ground on a landmass the city has not linked is owned,
@@ -66,7 +66,7 @@
 
 **Uses:** [Landmasses](Landmasses.md) (218), [World](World.md) (217), [LandmassView](LandmassView.md) (149), [Game](Game.md) (110), [CityMap](CityMap.md) (91), [LandParcel](LandParcel.md) (57), [BuildingsTemplate](BuildingsTemplate.md) (50), [LandManager](LandManager.md) (44), [Resource](Resource.md) (44), [LongPlaytest](LongPlaytest.md) (42), [CityLand](CityLand.md) (31), [LandMap](LandMap.md) (30), [LandMarket](LandMarket.md) (22), [EarthData](EarthData.md) (18), [Founding](Founding.md) (17), [AutoBuilder](AutoBuilder.md) (14), [GridOffers](GridOffers.md) (14), [Ports](Ports.md) (13), [EarthTerrain](EarthTerrain.md) (12), [Deposit](Deposit.md) (12), [TilePainter](TilePainter.md) (11), [CityShore](CityShore.md) (11), [LandGrid](LandGrid.md) (10), [SaveFileCheck](SaveFileCheck.md) (10), [BuildCard](BuildCard.md) (10), [GameFiles](GameFiles.md) (8), [ConstructionControl](ConstructionControl.md) (8), [ZoningView](ZoningView.md) (8), [EarthSite](EarthSite.md) (6), [EarthCheck](EarthCheck.md) (5)... and 18 more
 
-**Used by (9):** [BridgeCheck](BridgeCheck.md), [DrawnEdgeCheck](DrawnEdgeCheck.md), [FB13Check](FB13Check.md), [IslandLinkCheck](IslandLinkCheck.md), [IslandRailCheck](IslandRailCheck.md), [KeptCheck](KeptCheck.md), [MapWaitCheck](MapWaitCheck.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md)
+**Used by (10):** [BridgeCheck](BridgeCheck.md), [DrawnEdgeCheck](DrawnEdgeCheck.md), [FB13Check](FB13Check.md), [IslandLinkCheck](IslandLinkCheck.md), [IslandRailCheck](IslandRailCheck.md), [KeptCheck](KeptCheck.md), [LandCheck](LandCheck.md), [MapWaitCheck](MapWaitCheck.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Sections
 

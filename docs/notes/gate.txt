@@ -1,10 +1,10 @@
-# gate of Merge batch/RLY1: the railway sidings' slowdown (Jerus, 2026-12-17 14:44, desk chat, on 0.9.351's note: "Yes fix railway slowdown"; his own, no place taken): the time in CityRuns.laySidings grows faster than the sidings asked for (MKT1's gate: Game.reconcileMap from 5.76% to 20.39% of the month); measure, make the map's cost grow no faster than the city, exact if it can be, 0.9.353
+# gate of Merge batch/LND1-B: the land office on the main map, 0.9.355
 # date: 2026-12-18
 # earth-2.bin: named
-# selection: the whole suite - the simulation: CityRuns.java
-# nightly: 2026-12-16 03:09 0.9.344 60c11b625 4,000 months: OK in 926 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 0 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-16-60c11b625-orgkRbBR
-# suite: 316 harnesses run in 2138s: 305 passed, 11 failed
-# cost: on box: month 13.01 yardsticks (main 14.37, -9.5%), -8.1% at matched load (main scaled to 14.15, the yardstick 5.89 ms against 6.18), 76.6 ms (main 88.8, -13.7%), at 3583081 people, 25 sectors, 368 home-market rows; 312 harnesses, 31.4 s a harness (main 31.6, -0.6%), 9789 s summed, 2138 s wall
+# selection: the whole suite - the simulation: Game.java, LandManager.java, LandMarket.java
+# nightly: 2026-12-18 03:18 0.9.354 1c0ecd9af 4,000 months: OK in 1092 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 0 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-18-1c0ecd9af-1njo9310
+# suite: 315 harnesses run in 2395s: 304 passed, 11 failed
+# cost: on box: month 13.18 yardsticks (main 12.90, +2.2%), -0.2% at matched load (main scaled to 13.21, the yardstick 6.30 ms against 5.85), 83.0 ms (main 75.5, +9.9%), at 3583081 people, 25 sectors, 368 home-market rows; 312 harnesses, 31.6 s a harness (main 31.7, -0.4%), 9847 s summed, 2395 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED

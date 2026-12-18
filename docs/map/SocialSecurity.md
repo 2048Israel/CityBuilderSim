@@ -1,6 +1,6 @@
 # SocialSecurity.java - 150 lines · 9 methods · 4 constants · model
 
-`ham/citybuildersim/SocialSecurity.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SocialSecurity.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > Contributions off every wage, and a pension for everyone too old to work.
 > 
@@ -47,7 +47,7 @@
 
 **Uses:** [PayTier](PayTier.md) (1)
 
-**Used by (9):** [EconomyManager](EconomyManager.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdAccounts](HouseholdAccounts.md), [HouseholdCheck](HouseholdCheck.md), [PagePictures](PagePictures.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PromisesFlowCheck](PromisesFlowCheck.md), [SaveFileCheck](SaveFileCheck.md), [TaxPolicy](TaxPolicy.md)
+**Used by (8):** [EconomyManager](EconomyManager.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdAccounts](HouseholdAccounts.md), [HouseholdCheck](HouseholdCheck.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PromisesFlowCheck](PromisesFlowCheck.md), [SaveFileCheck](SaveFileCheck.md), [TaxPolicy](TaxPolicy.md)
 
 ## Sections
 

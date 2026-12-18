@@ -15,6 +15,7 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBase;
 import javafx.scene.control.Labeled;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
@@ -37,13 +38,13 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * The real window for FirstHourCheck (TOUR1): made as a player's launch makes it, or as every bench makes it, on a
- * scratch city; the main menu's New city, the founding page's spot, name and card, and the opening policies' buttons
- * read, pressed and pictured; what is on show checked against the window. Section 3's readings of the advice box
+ * scratch city; the main menu's New city, the founding page's spot, name and card, and its second step's (the starting policies)
+ * buttons read, pressed and pictured; what is on show checked against the window. Section 3's readings of the advice box
  * (the console's quick-build wing) are here too: the next step's words and whether they are a link, the clock, the
  * seen steps, a click on the words, and what is wrong with the console.
  *
  * WHY. The first hour's pages are a player's first minutes, so they are held in the window a player has: the founding
- * page opened as New city opens it, and the popup as founding a city opens it. LaunchNoteBench's ways (a window at a
+ * page opened as New city opens it, and its second step as Next opens it. LaunchNoteBench's ways (a window at a
  * size, launched or as a bench; words, presses, faults, what a button stands over) are borrowed here with the founding
  * page's own state read through its fields, as OpeningBench reads it; later slices of the batch add the tour's and
  * the advice box's readings to this class. A text in a scroller is measured as far as the scroller shows it: a page
@@ -154,7 +155,8 @@ public final class FirstHourBench {
 
     public static String noteScreen() { return LaunchNoteScreen.SCREEN; }
     public static String foundingScreen() { return FoundingScreen.SCREEN; }
-    public static String popup() { return OpeningPolicies.SCREEN; }
+    /** The founding page's step on show: 1, where and the money; 2, the starting policies (the tutorial's route has the first only). */
+    public int foundingStep() throws Exception { return read(() -> (Integer) field("step")); }
     /** The tour's layer by the name describe() gives it. */
     public static String tourLayerId() { return Tour.LAYER_ID; }
     public static String mapScreen() { return Frame.GROUND; }
@@ -176,7 +178,7 @@ public final class FirstHourBench {
     /** The five dials the opening policies read, by their keys (OpeningPolicies.DIALS). */
     public static List<String> dialKeys() { return OpeningPolicies.DIALS.stream().map(OpeningPolicies.Dial::key).toList(); }
 
-    /** A dial's value in a policy, as the popup reads it (OpeningPolicies.Dial.now). */
+    /** A dial's value in a policy, as step 2 reads it (OpeningPolicies.Dial.now). */
     public static double dialNow(String key, TaxPolicy policy) { return OpeningPolicies.dial(key).now().applyAsDouble(policy); }
 
     /* ----- the window's moves ----- */
@@ -206,6 +208,31 @@ public final class FirstHourBench {
         Node owner = sc.getFocusOwner();
         Event.fireEvent(owner != null && owner.getScene() == sc ? owner : sc, new KeyEvent(type, "", "", code, false, false, false, false));
     }
+
+    /** The link with these words (More options, Fine-tune) pressed: a Hyperlink is no Button, so press() does not find it. */
+    public void pressLink(String words) throws Exception {
+        act(() -> {
+            ButtonBase l = link(words);
+            if (l == null) throw new IllegalStateException("no link \"" + words + "\" on show");
+            l.fire();
+        });
+    }
+
+    /** A Fine-tune dial's + or - (the Ladder's own button) pressed so many times, the dial found by its key (REV-GLB1-B round 1, 19). */
+    public void dialStep(String key, String glyph, int times) throws Exception {
+        for (int i = 0; i < times; i++) act(() -> {
+            Node[] dial = new Node[1];
+            walk(page(), n -> { if (dial[0] == null && key.equals(n.getProperties().get(OpeningPolicies.DIAL_KEY))) dial[0] = n; });
+            if (dial[0] == null) throw new IllegalStateException("no dial " + key + " on show");
+            Button[] hit = new Button[1];
+            walk(dial[0], n -> { if (hit[0] == null && n instanceof Button k && glyph.equals(k.getText())) hit[0] = k; });
+            if (hit[0] == null || hit[0].isDisabled()) throw new IllegalStateException(key + "'s " + glyph + " is " + (hit[0] == null ? "absent" : "off"));
+            hit[0].fire();
+        });
+    }
+
+    /** Whether a link with these words is on show. */
+    public boolean hasLink(String words) throws Exception { return read(() -> link(words) != null); }
 
     /** The button with these words pressed. */
     public void press(String words) throws Exception {
@@ -258,12 +285,9 @@ public final class FirstHourBench {
         act(() -> ((TextField) field("nameField")).setText(words));
     }
 
-    /** A value staged on the popup, as a dial moved leaves it, and the popup drawn again. */
-    public void stage(String key, double value) throws Exception {
-        act(() -> {
-            ui.policyScreen.stage(key, value);
-            ui.redraw();
-        });
+    /** The world's seed field's tooltip: what the line that stood under the seed said (GLB1-B, Jerus 2026-12-17: "small text below buttons is basically banned"). */
+    public String seedTip() throws Exception {
+        return read(() -> ((TextField) field("seedField")).getTooltip().getText());
     }
 
     /* ----- readings: the window ----- */
@@ -377,7 +401,7 @@ public final class FirstHourBench {
     /** The spot's latitude and longitude, degrees (NaN until one is chosen). */
     public double[] spot() throws Exception { return read(() -> new double[] {(Double) field("spotLat"), (Double) field("spotLon")}); }
 
-    /** The place the spot was picked by (Random spot's or the search's), or null for a click or no spot. */
+    /** The place the spot was picked by (Random's or the search's), or null for a click or no spot. */
     public String spotPlace() throws Exception { return read(() -> (String) field("spotPlace")); }
 
     /** Whether the spot's card has been measured. */
@@ -393,7 +417,7 @@ public final class FirstHourBench {
     /**
      * REV-TOUR1's race, replayed: the quick start begun and Generated pressed in one FX turn, so its draws are still on the
      * worker; then the worker drained and its answer let land. Whether the page still stands on the generated world with the
-     * seed it had when Generated was pressed - the seed Found the city founds and the seed field shows - is the result.
+     * seed it had when Generated was pressed - the seed Next and Start found with and the seed field shows - is the result.
      */
     public boolean generatedDuringQuickStart() throws Exception {
         String[] seedAtPress = {null};
@@ -401,6 +425,10 @@ public final class FirstHourBench {
             java.lang.reflect.Method quick = FoundingScreen.class.getDeclaredMethod("quickStart");
             quick.setAccessible(true);
             quick.invoke(ui.foundingScreen);
+            // The world's chips are in the More options panel since GLB1-B.
+            ButtonBase more = link("More options");
+            if (more == null) throw new IllegalStateException("no More options link on the founding page");
+            more.fire();
             Button generated = find("Generated");
             if (generated == null) throw new IllegalStateException("no Generated chip on the founding page");
             generated.fire();
@@ -443,10 +471,10 @@ public final class FirstHourBench {
         return f.get(ui.foundingScreen);
     }
 
-    /* ----- readings: the popup ----- */
+    /* ----- readings: the starting policies ----- */
 
-    /** Every change staged on the popup, in its words. */
-    public List<String> staged() throws Exception { return read(() -> ui.openingPolicies.changes().stream().map(OpeningPolicies.Change::words).toList()); }
+    /** Every change staged on the founding page's second step, in its words. */
+    public List<String> staged() throws Exception { return read(() -> ui.openingPolicies.changes()); }
 
     /* ----- the advice box: the console's quick-build wing (TOUR1) ----- */
 
@@ -1083,11 +1111,11 @@ public final class FirstHourBench {
         });
     }
 
-    /** Random spot pressed and, while it measures its spot (Found not ready yet), Enter pressed and kept down, in one FX turn so the measure cannot land between: whether it was measuring. */
+    /** Random pressed and, while it measures its spot (Found not ready yet), Enter pressed and kept down, in one FX turn so the measure cannot land between: whether it was measuring. */
     public boolean enterWhileMeasuring() throws Exception {
         boolean[] measuring = {false};
         actNow(() -> {
-            find("Random spot").fire();
+            find("Random").fire();
             measuring[0] = !ui.foundingScreen.readyToFound();
             keyEvent(KeyEvent.KEY_PRESSED, KeyCode.ENTER);
         });
@@ -1255,6 +1283,7 @@ public final class FirstHourBench {
      * built, and a dialog over it. Not the month: a clock a change starts may land one.
      */
     public String mark() throws Exception {
+        waitOutDive();
         return read(() -> String.join(" | ",
                 ui.currentScreen,
                 !ui.tour.up() ? "no tour" : ui.tour.offering() ? "the offer" : "card " + (ui.tour.index() + 1),
@@ -1262,10 +1291,23 @@ public final class FirstHourBench {
                 "automatic " + ui.game.getAutoBuilder().isOn(),
                 ui.game.getDecisions().size() + " decisions",
                 "preset " + field("preset"),
+                "founding step " + field("step"),
                 ui.buildScreen.orderQty.values().stream().mapToLong(Long::longValue).sum() + " ordered",
                 ui.game.getCityName() == null ? "no city" : ui.game.getCityName(),
                 "built " + buildings(ui.game),
                 ui.replayDialog() == null ? "no dialog" : "a dialog"));
+    }
+
+    /** How long a dive of the founding page is waited out before the window is read (ms): the flight and its landing. */
+    static final int DIVE_MS = 120_000;
+
+    /**
+     * A dive the founding page has under way waited out, up to DIVE_MS: a city it founds as it lands is part of what a press did, so the mark is
+     * read once it has landed, never while the globe is still on its way (REV-GLB1-B round 1, 20).
+     */
+    private void waitOutDive() throws Exception {
+        long end = System.currentTimeMillis() + DIVE_MS;
+        while (System.currentTimeMillis() < end && read(() -> Boolean.TRUE.equals(field("diving")))) Thread.sleep(POLL_MS);
     }
 
     /** A key pressed and kept down: its press alone. */
@@ -1556,7 +1598,8 @@ public final class FirstHourBench {
         return read(() -> {
             Button[] hit = {null};
             if (ui.tour.card() != null) walk(ui.tour.card(), n -> { if (hit[0] == null && n instanceof Button b && words.equals(nameOf(b))) hit[0] = b; });
-            Button b = hit[0] != null ? hit[0] : find(words);
+            ButtonBase b = hit[0] != null ? hit[0] : find(words);
+            if (b == null) b = link(words);
             if (b == null) return null;
             Bounds s = b.localToScene(b.getLayoutBounds());
             return new double[] {s.getCenterX(), s.getCenterY()};
@@ -2037,6 +2080,12 @@ public final class FirstHourBench {
     /** The page on show: the title layer's content while it is over the window, else the middle column. */
     private Node page() {
         return ui.titleContent() != null && ui.titleContent().getScene() != null ? ui.titleContent() : ui.rootMenu;
+    }
+
+    private ButtonBase link(String words) {
+        ButtonBase[] hit = new ButtonBase[1];
+        walk(page(), n -> { if (hit[0] == null && visible(n) && n instanceof javafx.scene.control.Hyperlink h && words.equals(h.getText())) hit[0] = h; });
+        return hit[0];
     }
 
     private Button find(String words) {
