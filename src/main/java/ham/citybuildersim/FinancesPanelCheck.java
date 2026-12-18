@@ -6,6 +6,7 @@ import ham.citybuildersim.ui.FinancesBench.Line;
 import ham.citybuildersim.ui.FinancesBench.Table;
 import ham.citybuildersim.ui.FollowBench;
 import ham.citybuildersim.ui.FrameBench;
+import ham.citybuildersim.ui.LeastWindow;
 import ham.citybuildersim.ui.Money;
 
 import java.io.OutputStream;
@@ -1071,6 +1072,8 @@ public class FinancesPanelCheck {
             double[] size = b.pageHeights();
             check("fixture: the page is taller than its window at this size" + form, size[1] > size[0] + 100, size[0] + " px of window, " + size[1] + " px of page");
 
+            // The shorter panel now fits the top of Rate at 864. Exercise the jump at the minimum height.
+            if (!wide) b.frame.size(LeastWindow.WIDE, LeastWindow.HIGH);
             // The wide page continues past Rate into charts. Start below it there, above it in the panel.
             for (int i = 0; i < chips.size(); i++) {
                 String chip = chips.get(i), card = cards.get(i);
@@ -1080,6 +1083,7 @@ public class FinancesPanelCheck {
                 check("the " + chip + " chip is drawn and presses" + form, b.pressButton(chip));
                 check("...and the " + card + " card's top is in the window" + form, inView(card), b.cardTop(card) + " under the window's top of " + b.pageHeights()[0]);
             }
+            if (!wide) b.frame.size(WINDOWS[1][0], WINDOWS[1][1]);
 
             // Each old page's name, opened from outside, is the one page scrolled to the card it named.
             // The card each old name names is pinned here, the page's own tab that became it, not read off the screen's mapping (a

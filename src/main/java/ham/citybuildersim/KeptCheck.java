@@ -12010,7 +12010,7 @@ public class KeptCheck {
         check("...the posts it buys, as the model counts them (" + at.grantPosts() + " of " + dfu.roomPosts() + "; " + dfu.grantPosts() + " now), the dial at the grant staged, the page equal to a page built new",
                 at.grantPosts() > dfu.grantPosts() && dialAt != null && Math.abs(dialAt[0] - staged) <= dialAt[1] + 1e-9 && r[4] == null);
         if (r[4] != null) System.out.println("  " + r[4]);
-        check("...and its prize line says there is nothing to find", has(sig, label("nothing to find: a prize is never paid")));
+        check("...and its prize line says there is nothing to find", has(sig, label("No research available. No prize payout.")));
         nothingSet(dBench, dResearch, "Policy, Research in a default city with a school, a grant staged", b -> { b.policyStage(KeptBench.researchGrantKey(eng), staged); return null; });
 
         // R3b's gate review: the same town with its grant taken away. Its University's faculty still research, and the card must not say a grant bought posts.

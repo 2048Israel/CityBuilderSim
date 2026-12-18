@@ -7162,9 +7162,9 @@ final class PolicyScreen {
      * "got .00 of a basket", the orphans' alarm "fed .00 of a basket".
      */
     static String basketShare(double share) {
-        if (share >= .995) return "Full allocation";
-        if (!(share > 0)) return "No food";
-        if (share < .005) return "Almost no food";
+        if (share >= .995) return "got every basket";
+        if (!(share > 0)) return "got no basket";
+        if (share < .005) return "got almost no basket";
         return "got " + String.format("%.2f", share) + " of a basket";
     }
 
@@ -7181,7 +7181,7 @@ final class PolicyScreen {
         List<RankRow> ranked = new ArrayList<>();
         for (AidRow r : rows) {
             ranked.add(new RankRow("aid:" + r.row(), Icons.FOOD, r.name(), r.got(), Palette.PEOPLE,
-                    List.of(r.gotWords(), r.figures()), r.name() + ": " + r.gotWords() + (r.gotWords().startsWith("got") ? " needed" : ""), null, null, null, null));
+                    List.of(r.gotWords(), r.figures()), r.name() + ": " + r.gotWords(), null, null, null, null));
         }
         c.getChildren().add(Kept.scope("ranked", () -> ui.narrowNow() ? aidList(rows) : rankBars(ranked, 1, new double[] {150, 300}, 0, openLines, this::showPolicyMenu)));
         return c;
