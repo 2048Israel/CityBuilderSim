@@ -4191,6 +4191,30 @@ public class PanelPagesCheck {
         b.open("land");
         check("fixture: the town has offers on the market to read", !offers().isEmpty(), String.valueOf(offers().size()));
 
+        // REV-LND1-B r2 #3 (#10): entering Land via the rail from Wide Build opens Land in panel mode (not Wide),
+        // while an explicit Wide press inside Land stays wide across Land tab switches.
+        b.frame.rail("build");
+        b.wide();
+        check("fixture: Build opened in Wide mode before switching to Land", "wide".equals(b.frame.mode()), b.frame.mode());
+        b.frame.rail("land");
+        check("Finding 10: switching from Wide Build to Land via the rail opens Land in panel mode with tools and quick picks ready",
+                "showLandMenu".equals(b.frame.screen()) && "panel".equals(b.frame.mode())
+                        && b.frame.landTools() && !b.quickPickCardTexts().isEmpty(),
+                "mode=" + b.frame.mode() + " tools=" + b.frame.landTools() + " qps=" + b.quickPickCardTexts());
+        b.wide();
+        check("Finding 10: explicit Wide inside Land lays it wide with tools off",
+                "showLandMenu".equals(b.frame.screen()) && "wide".equals(b.frame.mode()) && !b.frame.landTools(),
+                "mode=" + b.frame.mode() + " tools=" + b.frame.landTools());
+        b.chip("Zoning");
+        b.chip("Buy land");
+        check("Finding 10: explicit Wide choice inside Land persists across Land tab switches",
+                "showLandMenu".equals(b.frame.screen()) && "wide".equals(b.frame.mode()) && !b.frame.landTools(),
+                "mode=" + b.frame.mode() + " tools=" + b.frame.landTools());
+        b.pressRow("Show map");
+        check("Finding 10: Show map returns Land from explicit Wide back to panel mode with tools active",
+                "showLandMenu".equals(b.frame.screen()) && "panel".equals(b.frame.mode()) && b.frame.landTools(),
+                "mode=" + b.frame.mode() + " tools=" + b.frame.landTools());
+
         // LND1-B: opening the Land office turns buying tools on immediately over the main map beside the panel (no hero canvas, no "Pick on the map" door).
         check("land: opening the office puts buying tools on over the main map beside the panel, with no hero canvas",
                 "panel".equals(b.frame.mode()) && b.frame.grounded() && b.frame.canvasOnGround() != null
@@ -4282,10 +4306,10 @@ public class PanelPagesCheck {
             String topUpGap = b.gapWords(vIds);
             String topUpTip = b.landBuyTooltip();
             check("Finding 17: short Vault when Cash covers the difference shows exact USD shortfall (" + topUpGap + ") without saying on credit or Choose a loan",
-                    g.isLandPaidFromVault() && g.landTopUpCovers(vIds) && topUpWords.contains(topUpGap)
+                    g.isLandPaidFromVault() && g.landTopUpCovers(vIds) && topUpGap.equals(b.landRowValue("Short by"))
                             && topUpWords.stream().noneMatch(w -> w.contains("on credit"))
                             && (topUpTip == null || !topUpTip.contains("Choose a loan")),
-                    "tip=" + topUpTip + " words=" + topUpWords);
+                    "row=" + b.landRowValue("Short by") + " tip=" + topUpTip + " words=" + topUpWords);
             // Restore vault above price and check exact Vault after.
             FollowBench.fx(() -> {
                 double need = vPriceUsd + 500;
@@ -4336,9 +4360,9 @@ public class PanelPagesCheck {
             String exactShortPrice = b.pickPriceWords(shortIds);
             List<String> shortPick = b.words();
             check("Finding 20: when short of cash, Your pick shows exact Short by (" + exactCashGap + ") and Buy for " + exactShortPrice + " on credit",
-                    shortPick.contains("Short by") && shortPick.contains(exactCashGap)
+                    exactCashGap.equals(b.landRowValue("Short by"))
                             && shortPick.contains("Buy for " + exactShortPrice + " on credit"),
-                    shortPick.toString());
+                    "row=" + b.landRowValue("Short by") + " words=" + shortPick);
 
             // Click Buy ... on credit to unfold inline funding, check Few words (Finding 18), then press Esc (Finding 3).
             b.clickBuyButtonRaw();
@@ -4358,25 +4382,49 @@ public class PanelPagesCheck {
             check("Finding 3: closing and reopening the Land office clears stale pick funding",
                     !b.hasPick() && !b.landSays()[1], "hasPick=" + b.hasPick() + " funding=" + b.landSays()[1]);
 
-            // Empty vault: exact USD shortfall + long-gap fit check (Finding 20).
+            // Empty vault + forced long-gap check (Finding 20, REV-LND1-B r2 #4):
+            // 1. Verify the ACTUAL Short by row in Your pick (never whole-page words.contains(), which can match the quick-pick card).
+            // 2. Force a long exact-cent shortfall (>= GAP_CHARACTERS) distinct from the quick-pick price and verify fit with held().
             FollowBench.fx(() -> { g.getForeignAccounts().spendReservesOnLand(g.getForeignAccounts().getReservesUsd()); return null; });
             b.pressRow(qps.get(qps.size() - 1)[0]);
             b.pressRow("Vault");
             List<Integer> vShortIds = b.pickIds();
             String exactVaultGap = b.gapWords(vShortIds);
-            List<String> vShortWords = b.words();
-            check("Finding 20: when vault is empty, Your pick shows exact USD Short by (" + exactVaultGap + ")",
-                    g.isLandPaidFromVault() && vShortWords.contains("Short by") && vShortWords.contains(exactVaultGap),
-                    vShortWords.toString());
+            String shortByRowEmpty = b.landRowValue("Short by");
+            check("Finding 20: when vault is empty, Your pick Short by row equals exact USD gap (" + exactVaultGap + ")",
+                    g.isLandPaidFromVault() && exactVaultGap.equals(shortByRowEmpty),
+                    "expected=" + exactVaultGap + " actualRow=" + shortByRowEmpty);
+
+            // Now set partial reserves leaving a real long exact-cent gap (US$9,876.54 -> "short US$9,876.54", 17 chars >= GAP_CHARACTERS)
+            // that cannot match any quick-pick card price.
+            double vTotalUsd = g.landPriceUsd(vShortIds);
+            double targetLongGapUsd = vTotalUsd > 10.5 ? 9.87654 : Math.max(0.98765, vTotalUsd * 0.65);
+            double partialResUsd = Math.max(0.0, vTotalUsd - targetLongGapUsd);
+            FollowBench.fx(() -> {
+                double have = g.getForeignAccounts().getReservesUsd();
+                if (have > 0) g.getForeignAccounts().spendReservesOnLand(have);
+                if (partialResUsd > 0) g.getForeignAccounts().buyReserves(partialResUsd * g.getForeignAccounts().getRate());
+                return null;
+            });
+            b.frame.redraw();
+            String exactLongGap = b.gapWords(vShortIds);
+            String shortByRowLong = b.landRowValue("Short by");
+            String longShortTag = "short " + exactLongGap;
+            check("Finding 20 fixture: forced partial-vault shortfall is long (" + longShortTag + ", " + longShortTag.length()
+                            + " >= " + GAP_CHARACTERS + ") and distinct from quick-pick card (" + qps.get(qps.size() - 1)[1] + ")",
+                    longShortTag.length() >= GAP_CHARACTERS && exactLongGap.contains("US$")
+                            && !exactLongGap.equals(qps.get(qps.size() - 1)[1]),
+                    "gap=" + exactLongGap + " card=" + qps.get(qps.size() - 1)[1]);
+            check("Finding 20: partial-vault Short by row equals exact long USD gap (" + exactLongGap + ")",
+                    exactLongGap.equals(shortByRowLong), "expected=" + exactLongGap + " actualRow=" + shortByRowLong);
             b.clickBuyButtonRaw();
             List<String> vaultSubs = b.landButtonSubs();
             check("Finding 18: inline Vault funding buttons carry zero small explanatory subtitles (Few words)",
                     b.landSays()[1] && vaultSubs.isEmpty(), "fundingOpen=" + b.landSays()[1] + " subs=" + vaultSubs);
-            held("land, from the vault");
-            // Finding 20: verify long-gap figure fits cleanly in panel and wide without clipping.
-            String shortTag = "short by " + exactVaultGap;
-            check("Finding 20: long vault shortfall (" + shortTag + ") fits in the panel",
-                    b.words().contains(shortTag) && exactVaultGap.contains("US$"), shortTag);
+            String shortByBanner = "short by " + exactLongGap;
+            check("Finding 20: unfolded funding shows exact long vault shortfall (" + shortByBanner + ")",
+                    b.words().contains(shortByBanner), b.words().toString());
+            held("land, long vault shortfall");
             b.pressRow("Cash");
             b.pressRow("Clear");
         }

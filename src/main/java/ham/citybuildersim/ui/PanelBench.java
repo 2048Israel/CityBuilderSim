@@ -1920,6 +1920,38 @@ public final class PanelBench {
         });
     }
 
+    /** (LND1-B) Exact value text in the Your pick HBox row whose left label equals {@code label} (e.g. "Short by", "Cash after", "Vault after"). */
+    public String landRowValue(String label) throws Exception {
+        return frame.read(() -> {
+            String[] found = { null };
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (found[0] != null || !PagePictures.shown(n)) return;
+                if (n instanceof javafx.scene.layout.HBox row && row.getChildren().size() == 3
+                        && row.getChildren().get(0) instanceof javafx.scene.control.Labeled l
+                        && label.equals(l.getText())
+                        && row.getChildren().get(2) instanceof javafx.scene.control.Labeled v) {
+                    found[0] = v.getText();
+                }
+            });
+            return found[0];
+        });
+    }
+
+    /** (LND1-B) Rendered quick-pick card texts ("+area") currently shown in the Land office panel. */
+    public List<String> quickPickCardTexts() throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (PagePictures.shown(n) && n instanceof javafx.scene.layout.VBox box && box.getOnMouseClicked() != null
+                        && !box.getChildren().isEmpty() && box.getChildren().get(0) instanceof javafx.scene.control.Labeled l
+                        && l.getText() != null && l.getText().startsWith("+")) {
+                    out.add(l.getText());
+                }
+            });
+            return out;
+        });
+    }
+
     /** (LND1-B) All non-empty subtitle lines on shown ActionButtons in the Land office panel (Few words: must be empty). */
     public List<String> landButtonSubs() throws Exception {
         return frame.read(() -> {

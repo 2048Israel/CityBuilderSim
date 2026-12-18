@@ -130,6 +130,13 @@ final class Frame {
     /** A page with a narrow form shown wide (its Wide pressed); a page with none is always wide. */
     private boolean wide;
 
+    /** Screen name from the previous place() call: entering Land from another screen opens in panel mode beside the map (REV-LND1-B r2 #3). */
+    private String lastScreen;
+
+    private static boolean isLandScreen(String s) {
+        return "showLandMenu".equals(s) || "showLandFunding".equals(s);
+    }
+
     /** How the sheet is laid now: one of the four below, set only when it changes. */
     private int mode = -1;
     private static final int ON_GROUND = 0, WIDE = 1, PANEL = 2, MENU = 3;
@@ -427,10 +434,14 @@ final class Frame {
         String tab = ui.replayTabOf(screen);
 
         // (LND1-B) The map stays grounded on every page; opening the Land office's Buy land panel turns buying tools on directly beside it.
+        // REV-LND1-B r2 #3: entering Land from another screen (e.g. Wide Build via rail) opens Land in panel mode so buying tools are immediately ready,
+        // while an explicit Wide press while already inside Land stays wide across Land tab switches and redraws.
+        if (isLandScreen(screen) && !isLandScreen(lastScreen)) wide = false;
         if (map != null && !map.grounded()) map.ground();
         boolean onGround = GROUND.equals(screen);
         int now = menu ? MENU : onGround ? ON_GROUND : narrowPage() && !wide ? PANEL : WIDE;
         if (!narrowPage()) wide = false;
+        lastScreen = screen;
         boolean wantTools = map != null && now == PANEL && "showLandMenu".equals(screen) && !ui.landScreen.zoningTab;
         if (map != null) {
             map.setLandTools(wantTools);
@@ -632,6 +643,7 @@ final class Frame {
         shownKey = null;
         restoreTicket++;
         wide = false;
+        lastScreen = null;
         layersOpen = false;
         Pieces.showIf(layersBox, false);
         alerts.unpoint();

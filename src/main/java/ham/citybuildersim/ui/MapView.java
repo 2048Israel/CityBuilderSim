@@ -515,17 +515,22 @@ final class MapView {
     private final MapRead<LandMap.Islands> islandRead = new MapRead<>(WORKER, Platform::runLater, this::requestDraw);
     /** The land office's rows: their answer draws the office again while it is the page on show. */
     private final MapRead<List<java.util.Map<Resource, long[]>>> rowRead = new MapRead<>(WORKER, Platform::runLater, this::rowsReady);
-    /** (LND1-B) The land office's "Pick it for me" patches on Earth, computed off the FX thread on QUICK_PICKS (REV-LND1-B #14). */
-    private final MapRead<List<LandQuickPicks.Pick>> quickPickRead = new MapRead<>(QUICK_PICKS, Platform::runLater, this::quickPicksReady);
+    /** (LND1-B) The land office's "Pick it for me" candidate pool on Earth, measured off FX on QUICK_PICKS and repriced live on FX (REV-LND1-B #14, r2 #1). */
+    private final MapRead<LandQuickPicks.Plan> quickPickRead = new MapRead<>(QUICK_PICKS, Platform::runLater, this::quickPicksReady);
     private QuickPickKey genQuickKey;
-    private List<LandQuickPicks.Pick> genQuickPicks = List.of();
+    private LandQuickPicks.Plan genQuickPlan;
+    private LandQuickPicks.Plan resolvedQuickPlan;
+    private List<LandQuickPicks.Pick> resolvedQuickPicks = List.of();
+    private int resolvedQuickMonth = -1;
+    private long resolvedQuickGroundBits;
+    private long resolvedQuickUsBits;
     /**
-     * Key for quick-pick caching (REV-LND1-B #14): excludes month so running at speed does not discard slow
-     * Earth searches every month tick while land, offers and linked landmasses are unchanged. Uses a 5% price
-     * bucket on Earth and exact groundUsdPerSqFt bits on generated worlds.
+     * Key for quick-pick geometry caching (REV-LND1-B #14, r2 #1): excludes month and draft ground price
+     * so quiet month turns never discard slow Earth searches, while {@link LandQuickPicks#select} reprices
+     * every cached candidate and re-ranks against frozen standing offers live on FX with zero Earth I/O.
      */
     private record QuickPickKey(Game game, World.Key world, long stamp, int level, Set<Integer> linked,
-                                int nextOfferId, int priceBucket, long genPriceBits) { }
+                                int nextOfferId, long offersHash, Object sellers) { }
     /** (LND1-B) The pickable or picked block currently under the pointer (-1 for none), and its cached free shape. */
     private long hoveredBlock = -1;
     private long hoveredShapeKey = Long.MIN_VALUE;
@@ -804,7 +809,12 @@ final class MapView {
         picks.clear();
         quickPickRead.forget();
         genQuickKey = null;
-        genQuickPicks = List.of();
+        genQuickPlan = null;
+        resolvedQuickPlan = null;
+        resolvedQuickPicks = List.of();
+        resolvedQuickMonth = -1;
+        resolvedQuickGroundBits = 0;
+        resolvedQuickUsBits = 0;
         hoveredBlock = -1;
         hoveredShapeKey = Long.MIN_VALUE;
         hoveredShapesFor = Long.MIN_VALUE;
@@ -4672,7 +4682,7 @@ final class MapView {
         syncLandPanel();
     }
 
-    /** Up to three compact dry-land quick picks (computed off FX thread on Earth via QUICK_PICKS using immutable OfferSnap snapshots). Null while pending or failed on Earth. */
+    /** Up to three compact dry-land quick picks (geometry measured off FX on Earth via QUICK_PICKS, then repriced & re-ranked live on FX with zero Earth I/O; REV-LND1-B r2 #1). Null while pending or failed on Earth. */
     List<LandQuickPicks.Pick> quickPicks() {
         Game g = ui.game;
         if (g == null || g.getCityLand() == null) return List.of();
@@ -4682,27 +4692,56 @@ final class MapView {
         Landmasses lms = lm.getLandmasses();
         int home = lms == null ? 0 : lms.home();
         Set<Integer> linked = LandQuickPicks.linkedIdsOf(lm);
-        double groundUsd = market.getGroundUsdPerSqFt();
-        int priceBucket = (int) Math.round(Math.log(Math.max(1e-9, groundUsd)) / Math.log(1.05));
-        long genPriceBits = land.key().earth() ? 0L : Double.doubleToLongBits(groundUsd);
+        long oHash = standingOffersHash(market.getListing());
         QuickPickKey key = new QuickPickKey(g, land.key(), land.stamp(), market.getLevel(), linked,
-                market.getNextOfferId(), priceBucket, genPriceBits);
+                market.getNextOfferId(), oHash, market.getSellers());
+        LandQuickPicks.Plan plan;
         if (!land.key().earth()) {
-            if (!key.equals(genQuickKey)) {
+            if (!key.equals(genQuickKey) || genQuickPlan == null) {
                 genQuickKey = key;
-                genQuickPicks = LandQuickPicks.compute(lm);
+                genQuickPlan = LandQuickPicks.search(lm);
             }
-            return genQuickPicks;
+            plan = genQuickPlan;
+        } else {
+            plan = quickPickRead.get(key, () -> {
+                CityLand copy = land.copy();
+                LandMarket.Quoter quoter = market.quoter();
+                int level = market.getLevel();
+                double linkedBuildable = lm.getLinkedBuildableDrySqFt();
+                // REV-LND1-B #12: immutable OfferSnap snapshot on FX so worker never touches live LandParcel fields.
+                List<LandQuickPicks.OfferSnap> offers = LandQuickPicks.OfferSnap.snapshot(market.getListing());
+                return () -> LandQuickPicks.search(copy, quoter, level, linkedBuildable, home, linked, offers);
+            });
         }
-        return quickPickRead.get(key, () -> {
-            CityLand copy = land.copy();
-            LandMarket.Quoter quoter = market.quoter();
-            int level = market.getLevel();
-            double linkedBuildable = lm.getLinkedBuildableDrySqFt();
-            // REV-LND1-B #12: immutable OfferSnap snapshot on FX so worker never touches live LandParcel fields.
-            List<LandQuickPicks.OfferSnap> offers = LandQuickPicks.OfferSnap.snapshot(market.getListing());
-            return () -> LandQuickPicks.compute(copy, quoter, level, linkedBuildable, home, linked, offers);
-        });
+        if (plan == null) return null;
+        int curMonth = g.getMonth();
+        long groundBits = Double.doubleToLongBits(market.getGroundUsdPerSqFt());
+        long usBits = Double.doubleToLongBits(market.getUsPriceLevel());
+        if (plan != resolvedQuickPlan || curMonth != resolvedQuickMonth
+                || groundBits != resolvedQuickGroundBits || usBits != resolvedQuickUsBits) {
+            resolvedQuickPicks = LandQuickPicks.select(plan, market);
+            resolvedQuickPlan = plan;
+            resolvedQuickMonth = curMonth;
+            resolvedQuickGroundBits = groundBits;
+            resolvedQuickUsBits = usBits;
+        }
+        return resolvedQuickPicks;
+    }
+
+    private static long standingOffersHash(List<LandParcel> listing) {
+        long h = 1125899906842597L;
+        if (listing != null) {
+            for (LandParcel p : listing) {
+                if (p == null) continue;
+                h = h * 31 + p.getId();
+                h = h * 31 + p.getX0();
+                h = h * 31 + p.getY0();
+                h = h * 31 + p.getX1();
+                h = h * 31 + p.getY1();
+                h = h * 31 + Double.doubleToLongBits(p.getPriceUsd());
+            }
+        }
+        return h;
     }
 
     boolean quickPicksPending() { return quickPickRead.pending(); }

@@ -857,6 +857,48 @@ public final class MapWaitBench {
         fx(() -> { r.run(); return null; });
     }
 
+    /** (LND1-B) Current quick picks returned by MapView.quickPicks() on FX. */
+    public List<LandQuickPicks.Pick> quickPicksList() throws Exception {
+        return fx(() -> {
+            List<LandQuickPicks.Pick> p = map().quickPicks();
+            return p == null ? null : List.copyOf(p);
+        });
+    }
+
+    /** (LND1-B) Rendered price labels of visible quick-pick buttons in the Land office panel. */
+    public List<String> quickPickCardPrices() throws Exception {
+        return fx(() -> {
+            List<String> out = new ArrayList<>();
+            walk(ui.frame.sheet, node -> {
+                if (PagePictures.shown(node) && node instanceof javafx.scene.layout.VBox box
+                        && box.getOnMouseClicked() != null && box.getChildren().size() >= 2
+                        && box.getChildren().get(0) instanceof javafx.scene.control.Label l0
+                        && l0.getText() != null && l0.getText().startsWith("+")
+                        && box.getChildren().get(1) instanceof javafx.scene.control.Label l1) {
+                    out.add(l1.getText());
+                }
+            });
+            return out;
+        });
+    }
+
+    /** (LND1-B) Value text of the visible Your pick row whose left label equals {@code label}. */
+    public String landRowValue(String label) throws Exception {
+        return fx(() -> {
+            String[] found = { null };
+            walk(ui.frame.sheet, n -> {
+                if (found[0] != null || !PagePictures.shown(n)) return;
+                if (n instanceof javafx.scene.layout.HBox row && row.getChildren().size() == 3
+                        && row.getChildren().get(0) instanceof javafx.scene.control.Labeled l
+                        && label.equals(l.getText())
+                        && row.getChildren().get(2) instanceof javafx.scene.control.Labeled v) {
+                    found[0] = v.getText();
+                }
+            });
+            return found[0];
+        });
+    }
+
     /** (LND1-B) Checks the Your pick Buy button's state (cold: disabled "Reading ground…", firing buys nothing; warm: enabled "Buy for …"). */
     public boolean panelBuyState(boolean cold) throws Exception {
         return fx(() -> {

@@ -509,9 +509,10 @@ public final class FundingBench {
             return true;
         });
         if (!clicked) return List.of();
+        boolean ready = false;
         long waitEnd = System.currentTimeMillis() + 6_000;
         while (System.currentTimeMillis() < waitEnd) {
-            boolean ready = fx(() -> {
+            ready = fx(() -> {
                 MapView mv = map();
                 if (mv.pickPricing()) return false;
                 List<Integer> ids = mv.pickIds();
@@ -520,6 +521,7 @@ public final class FundingBench {
             if (ready) break;
             Thread.sleep(25);
         }
+        if (!ready) throw new IllegalStateException("Quick-pick draft pricing or fields did not settle within 6s");
         act(() -> {});
         return mapPicks();
     }

@@ -4505,11 +4505,12 @@ public class LandCheck {
                     vCard == null ? "no vault L-shape fixture"
                             : String.format("ids=%s bought=%d quotedUsd=%.6f debitedUsd=%.6f cashDiff=%.6f", vIds, boughtV, vCard.usd(), resDebited, lVault.getCash() - vCashBefore));
 
-            // d4: Funded L-shaped multi-draft buy (short cash -> bond for exact gap -> buy all drafts -> zero over-borrowing).
+            // d4: Funded L-shaped multi-draft buy (short cash -> bond for exact gap -> buy all drafts -> exact borrowing and net spend vs displayed terms, REV-LND1-B r2 #5).
             Game lFund = LongPlaytest.probeCity(GameFiles.scratch("landcheck-lnd1b-lshape-fund"), null);
             quietly(() -> { LongPlaytest.probePlay(lFund, 142); return null; }, true);
             java.util.List<Integer> fIds = pickLShapeDrafts(lFund);
             LandMap.Card fCard = fIds.size() >= 2 ? LandMap.card(lFund, fIds) : null;
+            boolean fundFixture = fCard != null;
             boolean fundOk = false;
             String fundMsg = "no funded L-shape fixture";
             if (fCard != null) {
@@ -4517,7 +4518,9 @@ public class LandCheck {
                 lFund.setCashForTest(startCash);
                 double gap = lFund.landCashGap(fIds);
                 GapFunding.Quote q = GapFunding.paper(lFund, GapFunding.Way.BOND, gap, GapFunding.defaultTerm(GapFunding.Way.BOND), Auction.Cap.DEFAULT);
+                fundFixture = q != null && q.covers() && q.paper() != null;
                 double cashBeforeLoan = lFund.getCash();
+                double debtBeforeLoan = totalDebtPrincipal(lFund);
                 int[] fBought = { 0 };
                 double[] afterLoanCash = { 0 };
                 quietly(() -> {
@@ -4527,13 +4530,28 @@ public class LandCheck {
                     });
                     return null;
                 }, true);
+                double actualProceeds = afterLoanCash[0] - cashBeforeLoan;
+                double expectedProceeds = q.paper().cashReceived();
+                double expectedFace = q.paper().faceValue();
+                double debtAdded = totalDebtPrincipal(lFund) - debtBeforeLoan;
                 double spent = afterLoanCash[0] - lFund.getCash();
-                fundOk = fBought[0] == fIds.size() && Math.abs(spent - fCard.local()) <= 1e-5
-                        && lFund.getCash() >= -1e-5 && lFund.getCash() <= Math.max(1e-3, afterLoanCash[0] - cashBeforeLoan - gap + 1e-3);
-                fundMsg = String.format("bought=%d/%d quoted=%.6f spent=%.6f diff=%.6f leftCash=%.6f",
-                        fBought[0], fIds.size(), fCard.local(), spent, spent - fCard.local(), lFund.getCash());
+                double netSpend = cashBeforeLoan - lFund.getCash();
+                double expectedNetSpend = fCard.local() - expectedProceeds;
+                double expectedLeftCash = cashBeforeLoan + expectedProceeds - fCard.local();
+                fundOk = fundFixture
+                        && fBought[0] == fIds.size()
+                        && Math.abs(q.paper().requested() - gap) <= 1e-5
+                        && Math.abs(debtAdded - expectedFace) <= 1e-5
+                        && Math.abs(actualProceeds - expectedProceeds) <= 1e-5
+                        && Math.abs(spent - fCard.local()) <= 1e-5
+                        && Math.abs(netSpend - expectedNetSpend) <= 1e-5
+                        && Math.abs(lFund.getCash() - expectedLeftCash) <= 1e-5
+                        && lFund.getCash() >= -1e-5;
+                fundMsg = String.format("bought=%d/%d quoted=%.6f spent=%.6f debtAdded=%.6f expFace=%.6f proceeds=%.6f expProceeds=%.6f netSpend=%.6f expNet=%.6f leftCash=%.6f expLeft=%.6f",
+                        fBought[0], fIds.size(), fCard.local(), spent, debtAdded, expectedFace, actualProceeds, expectedProceeds, netSpend, expectedNetSpend, lFund.getCash(), expectedLeftCash);
             }
-            report("Finding 1/21: funded L-shaped multi-draft buy spends exact quoted local price with no over-borrowing",
+            report("Finding 1/21 fixture: funded L-shaped multi-draft quote covers exact gap", fundFixture, fundMsg);
+            report("Finding 1/21: funded L-shaped multi-draft buy matches displayed bond face, net proceeds, land debit and ending cash to the cent",
                     fundOk, fundMsg);
         }
 
@@ -4728,9 +4746,10 @@ public class LandCheck {
             LandMarket dm = dup.getLandManager().getMarket();
             int dLevel = dm.getLevel();
             long dBlock = 1L << dLevel;
-            // Construct a 2x2 (4-block) dry frontier offer priced at $0.001k so BOTH tier 0 (min 1) and tier 1 (min 3) want it #1.
+            // Construct TWO disjoint 2x2 (4-block) dry frontier offers BOTH priced at $0.001k so tier 0 and tier 1 both face
+            // two identical-area 4-block lots; Finding 8 (REV-LND1-B r2 #2) must still return three strictly distinct sizes!
             java.util.List<Long> dFront = findFrontierForTest(dLand, dLevel);
-            long[] quadRect = null;
+            long[] quadRect1 = null, quadRect2 = null;
             for (long fk : dFront) {
                 long bx = LandMap.blockX(fk), by = LandMap.blockY(fk);
                 long[] cand = { bx * dBlock, by * dBlock, (bx + 2) * dBlock, (by + 2) * dBlock };
@@ -4738,28 +4757,53 @@ public class LandCheck {
                 for (long yy = by; yy < by + 2; yy++) for (long xx = bx; xx < bx + 2; xx++) {
                     if (dLand.grid().cover(dLevel, xx, yy) == LandGrid.ALL) allFree = false;
                 }
-                if (allFree) {
-                    LandParcel q = dm.quoter().quote(cand[0], cand[1], cand[2], cand[3]);
-                    if (q != null && q.getDryKm2() >= q.getKm2() * 0.9) { quadRect = cand; break; }
+                if (!allFree) continue;
+                if (quadRect1 != null) {
+                    boolean overlap = cand[0] < quadRect1[2] && cand[2] > quadRect1[0]
+                            && cand[1] < quadRect1[3] && cand[3] > quadRect1[1];
+                    if (overlap) continue;
+                }
+                LandParcel q = dm.quoter().quote(cand[0], cand[1], cand[2], cand[3]);
+                if (q != null && q.getDryKm2() >= q.getKm2() * 0.9) {
+                    if (quadRect1 == null) quadRect1 = cand;
+                    else { quadRect2 = cand; break; }
                 }
             }
-            boolean threeSizes = false;
-            String f8Msg = "no 2x2 dry frontier block found";
-            if (quadRect != null) {
-                LandParcel qb = dm.quoter().quote(quadRect[0], quadRect[1], quadRect[2], quadRect[3]);
-                LandParcel ultra4 = new LandParcel(99903, 0, 0, dLevel,
-                        quadRect[0], quadRect[1], quadRect[2], quadRect[3],
-                        new double[] { qb.getKm2(), qb.getDryKm2(), qb.getKm2(CityLand.FRESH), qb.getKm2(CityLand.SEA), qb.getKm2(CityLand.FOREST) },
-                        qb.reliefRow(), new int[CityLand.KINDS], new double[CityLand.KINDS], 0.001, 1);
+            boolean threeDistinctSizes = false;
+            String f8Msg = "fewer than 2 disjoint 2x2 dry frontier blocks found";
+            if (quadRect1 != null && quadRect2 != null) {
+                LandParcel qb1 = dm.quoter().quote(quadRect1[0], quadRect1[1], quadRect1[2], quadRect1[3]);
+                LandParcel qb2 = dm.quoter().quote(quadRect2[0], quadRect2[1], quadRect2[2], quadRect2[3]);
+                LandParcel ultra4A = new LandParcel(99903, 0, 0, dLevel,
+                        quadRect1[0], quadRect1[1], quadRect1[2], quadRect1[3],
+                        new double[] { qb1.getKm2(), qb1.getDryKm2(), qb1.getKm2(CityLand.FRESH), qb1.getKm2(CityLand.SEA), qb1.getKm2(CityLand.FOREST) },
+                        qb1.reliefRow(), new int[CityLand.KINDS], new double[CityLand.KINDS], 0.001, 1);
+                LandParcel ultra4B = new LandParcel(99904, 1, 0, dLevel,
+                        quadRect2[0], quadRect2[1], quadRect2[2], quadRect2[3],
+                        new double[] { qb2.getKm2(), qb2.getDryKm2(), qb2.getKm2(CityLand.FRESH), qb2.getKm2(CityLand.SEA), qb2.getKm2(CityLand.FOREST) },
+                        qb2.reliefRow(), new int[CityLand.KINDS], new double[CityLand.KINDS], 0.001, 1);
                 java.util.List<LandParcel> mod = new java.util.ArrayList<>(dm.getListing());
-                mod.set(0, ultra4);
+                mod.set(0, ultra4A);
+                mod.set(1, ultra4B);
                 dm.putOffers(mod);
                 java.util.List<ham.citybuildersim.ui.LandQuickPicks.Pick> dp = ham.citybuildersim.ui.LandQuickPicks.compute(dup.getLandManager());
-                threeSizes = dp.size() == 3;
-                f8Msg = "count=" + dp.size() + " sizes=" + dp.stream().map(ham.citybuildersim.ui.LandQuickPicks.Pick::blockCount).toList();
+                boolean strictBlocks = dp.size() == 3
+                        && dp.get(0).blockCount() < dp.get(1).blockCount()
+                        && dp.get(1).blockCount() < dp.get(2).blockCount();
+                boolean strictArea = dp.size() == 3
+                        && dp.get(0).dryKm2() < dp.get(1).dryKm2() - 1e-6
+                        && dp.get(1).dryKm2() < dp.get(2).dryKm2() - 1e-6;
+                boolean distinctLabels = dp.size() == 3
+                        && !LandManager.areaWords(dp.get(0).drySqFt()).equals(LandManager.areaWords(dp.get(1).drySqFt()))
+                        && !LandManager.areaWords(dp.get(1).drySqFt()).equals(LandManager.areaWords(dp.get(2).drySqFt()))
+                        && !LandManager.areaWords(dp.get(0).drySqFt()).equals(LandManager.areaWords(dp.get(2).drySqFt()));
+                threeDistinctSizes = strictBlocks && strictArea && distinctLabels;
+                f8Msg = "count=" + dp.size()
+                        + " sizes=" + dp.stream().map(ham.citybuildersim.ui.LandQuickPicks.Pick::blockCount).toList()
+                        + " labels=" + dp.stream().map(p -> LandManager.areaWords(p.drySqFt())).toList();
             }
-            report("Finding 8: duplicate winner across size tiers tries runner-up / extension so all 3 distinct sizes are returned",
-                    threeSizes, f8Msg);
+            report("Finding 8: two cheap identical-area 4-block lots still produce 3 strictly distinct sizes (blocks, dry km2 and labels)",
+                    threeDistinctSizes, f8Msg);
         }
 
         // (i) Finding 16: terrain words accurately name ice, dry+ice, and mixed fresh+sea.
@@ -4856,6 +4900,12 @@ public class LandCheck {
             }
         }
         return out;
+    }
+
+    private static double totalDebtPrincipal(Game g) {
+        double sum = 0;
+        for (Debt d : g.getDebtManager().getDebt()) sum += d.getOustandingPrincipal();
+        return sum;
     }
 
     static <T> T quietly(java.util.function.Supplier<T> work, boolean quiet) {

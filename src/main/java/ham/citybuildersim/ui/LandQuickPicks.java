@@ -39,9 +39,9 @@ import java.util.Set;
  *       squares are never suggested. If no linked dry land borders the city, returns empty (never
  *       falls back to unlinked islands).
  *   <li>Scans the entire frontier with tile-cached terrain/landmass reads (no stride cap that could
- *       skip the only dry site), ranks candidate patches by their actual {@link #pricePatch} cost
- *       after frozen-offer substitution, and tries runner-up candidates (or extensions from smaller
- *       tiers) before dropping any size tier.
+ *       skip the only dry site), ranks candidate patches by their actual {@link #select} cost
+ *       after frozen-offer substitution and live FX repricing, and requires strictly distinct sizes
+ *       across the three slots where available.
  * </ul>
  */
 public final class LandQuickPicks {
@@ -146,6 +146,42 @@ public final class LandQuickPicks {
             return h;
         }
     }
+
+    /**
+     * Worker-measured quick-pick candidate pool (REV-LND1-B r2 #1): holds immutable terrain/area geometry,
+     * frozen standing-offer totals, and {@link LandMarket.MeasuredQuote} draft geometry so the FX thread
+     * can reprice every candidate and re-rank against frozen standing offers on any month or price move
+     * with zero Earth file I/O.
+     */
+    public static final class Plan {
+        static final Plan EMPTY = new Plan(new double[TARGET_SHARES.length], List.of(List.of(), List.of(), List.of()));
+
+        private final double[] targetDryKm2;
+        private final List<List<Candidate>> tierCandidates;
+
+        private Plan(double[] targetDryKm2, List<List<Candidate>> tierCandidates) {
+            this.targetDryKm2 = targetDryKm2;
+            this.tierCandidates = tierCandidates;
+        }
+    }
+
+    /** One measured candidate patch (frozen standing-offer portion + MeasuredQuote draft rectangles for live FX repricing). */
+    private record Candidate(
+            Set<Long> blockSet,
+            List<Long> blocks,
+            int level,
+            double km2,
+            double dryKm2,
+            double freshKm2,
+            double seaKm2,
+            double buildableSqFt,
+            double usableKm2,
+            double frozenOfferUsd,
+            double workerDraftUsd,
+            List<LandMarket.MeasuredQuote> draftQuotes,
+            List<long[]> rects,
+            long firstBlock
+    ) { }
 
     /** Exact plot-level terrain and landmass eligibility for one block. */
     private record BlockStats(long totalUnowned, long dryPlots, long linkedDryPlots, long unlinkedDryPlots, long linkedBuildablePlots) {
@@ -311,20 +347,27 @@ public final class LandQuickPicks {
 
     /**
      * Convenience entry point on a live {@link LandManager} (used on generated worlds and by headless checks).
-     * Never call on the FX thread for an Earth world; use
-     * {@link #compute(CityLand, LandMarket.Quoter, int, double, int, Set, List)} on a worker thread instead.
+     * Never call on the FX thread for an Earth world; use {@link #search} on a worker thread plus
+     * {@link #select(Plan, LandMarket)} on the FX thread instead.
      */
     public static List<Pick> compute(LandManager manager) {
         if (manager == null || manager.getCityLand() == null || manager.getMarket() == null) return List.of();
+        Plan plan = search(manager);
+        return select(plan, manager.getMarket());
+    }
+
+    /** Builds a reusable {@link Plan} from a live {@link LandManager} (generated worlds / headless checks). */
+    public static Plan search(LandManager manager) {
+        if (manager == null || manager.getCityLand() == null || manager.getMarket() == null) return Plan.EMPTY;
         CityLand land = manager.getCityLand();
         LandMarket market = manager.getMarket();
         LandMarket.Quoter quoter = market.quoter();
-        if (quoter == null) return List.of();
+        if (quoter == null) return Plan.EMPTY;
         Landmasses lms = manager.getLandmasses();
         int home = lms == null ? 0 : lms.home();
         Set<Integer> linked = linkedIdsOf(manager);
         List<OfferSnap> offers = OfferSnap.snapshot(market.getListing());
-        return compute(land, quoter, market.getLevel(), manager.getLinkedBuildableDrySqFt(), home, linked, offers);
+        return search(land, quoter, market.getLevel(), manager.getLinkedBuildableDrySqFt(), home, linked, offers);
     }
 
     /**
@@ -335,14 +378,26 @@ public final class LandQuickPicks {
     public static List<Pick> compute(CityLand land, LandMarket.Quoter quoter, int level,
                                      double linkedBuildableSqFt, int homeLandmass,
                                      Set<Integer> linkedLandmasses, List<OfferSnap> listing) {
-        if (land == null || quoter == null || level < 0 || land.grid().ownedPlots() <= 0) return List.of();
+        return select(search(land, quoter, level, linkedBuildableSqFt, homeLandmass, linkedLandmasses, listing), null);
+    }
+
+    /**
+     * Worker-thread candidate search (REV-LND1-B r2 #1, #2): scans the full frontier, builds candidate
+     * patches and distinct-size extensions for all three tiers, and measures every unique draft rectangle
+     * into {@link LandMarket.MeasuredQuote} so {@link #select(Plan, LandMarket)} can reprice and re-rank
+     * live on the FX thread with zero Earth I/O.
+     */
+    public static Plan search(CityLand land, LandMarket.Quoter quoter, int level,
+                              double linkedBuildableSqFt, int homeLandmass,
+                              Set<Integer> linkedLandmasses, List<OfferSnap> listing) {
+        if (land == null || quoter == null || level < 0 || land.grid().ownedPlots() <= 0) return Plan.EMPTY;
         List<Long> frontier = frontierBlocks(land, level);
-        if (frontier.isEmpty()) return List.of();
+        if (frontier.isEmpty()) return Plan.EMPTY;
         Set<Long> frontierSet = new HashSet<>(frontier);
 
         World world = land.key() == null ? null : World.of(land.key());
         TileScan scan = new TileScan(world, homeLandmass, linkedLandmasses);
-        if (scan.hasLandmasses && (linkedLandmasses == null || linkedLandmasses.isEmpty())) return List.of();
+        if (scan.hasLandmasses && (linkedLandmasses == null || linkedLandmasses.isEmpty())) return Plan.EMPTY;
 
         List<OfferSnap> standing = listing == null ? List.of() : listing;
         List<OfferGroup> dryOffers = buildDryOffers(land, level, standing, frontierSet, scan);
@@ -354,20 +409,21 @@ public final class LandQuickPicks {
             BlockInfo info = quoteEligibleBlock(land, quoter, level, key, scan, blockCache);
             if (info != null) dryFrontier.add(info);
         }
-        if (dryFrontier.isEmpty() && dryOffers.isEmpty()) return List.of();
+        if (dryFrontier.isEmpty() && dryOffers.isEmpty()) return Plan.EMPTY;
 
         // Build broad seed set: every eligible frontier standing offer + cheapest block in every
         // connected frontier dry component + top spaced & unspaced cheap dry frontier blocks.
         List<Seed> seeds = buildSeeds(dryOffers, dryFrontier);
-        if (seeds.isEmpty()) return List.of();
+        if (seeds.isEmpty()) return Plan.EMPTY;
 
         double ownedBuildableKm2 = Math.max(0.0, LandManager.km2(linkedBuildableSqFt));
-        List<Pick> out = new ArrayList<>(TARGET_SHARES.length);
-        Set<Set<Long>> seenSets = new HashSet<>();
-        Map<Set<Long>, Pick> pricedCache = new HashMap<>();
+        double[] targets = new double[TARGET_SHARES.length];
+        List<List<Candidate>> byTier = new ArrayList<>(TARGET_SHARES.length);
+        Map<Set<Long>, Candidate> measuredCache = new HashMap<>();
 
         for (int tier = 0; tier < TARGET_SHARES.length; tier++) {
             double targetDryKm2 = ownedBuildableKm2 * TARGET_SHARES[tier];
+            targets[tier] = targetDryKm2;
             int minBlocks = MIN_BLOCKS[tier];
             int maxBlocks = MAX_BLOCKS[tier];
 
@@ -388,38 +444,69 @@ public final class LandQuickPicks {
                     uniqueCandidates.putIfAbsent(asSet, cand);
                 }
             }
-            // 3. Also grow outward from any already-chosen smaller tier's patch so a duplicate #1 winner
-            //    always has a strictly larger connected runner-up when more dry land exists.
-            for (Pick prev : out) {
-                if (prev.blockCount() >= maxBlocks) continue;
-                Seed base = new Seed(prev.blocks(), centroidX(prev.blocks()), centroidY(prev.blocks()),
-                        prev.dryKm2(), prev.usableKm2(), prev.usd(),
-                        prev.usd() / Math.max(1e-12, prev.usableKm2()), prev.blocks().get(0));
-                int wantMin = Math.max(minBlocks, prev.blockCount() + 1);
-                double wantDry = Math.max(targetDryKm2, prev.dryKm2() * 1.15);
-                List<List<Long>> extended = growPatch(land, quoter, level, base, wantDry, wantMin, maxBlocks,
-                        dryOffers, scan, blockCache);
-                for (List<Long> cand : extended) {
-                    if (cand.isEmpty()) continue;
-                    Set<Long> asSet = new HashSet<>(cand);
-                    uniqueCandidates.putIfAbsent(asSet, cand);
+            // 3. Also grow strictly larger (+1 block) extensions from every eligible frontier standing offer
+            //    so if two identical-area standing offers tie at the top, a strictly larger connected runner-up
+            //    is always pre-measured in the Plan (REV-LND1-B r2 #2).
+            if (tier > 0) {
+                for (OfferGroup og : dryOffers) {
+                    if (!og.touchesFrontier() || og.blocks().size() >= maxBlocks) continue;
+                    Seed base = new Seed(og.blocks(), og.cx(), og.cy(), og.dryKm2(), og.buildableKm2(),
+                            og.usd(), og.unitCost(), og.sortKey());
+                    int wantMin = Math.max(minBlocks, og.blocks().size() + 1);
+                    double wantDry = Math.max(targetDryKm2, og.dryKm2() * 1.15);
+                    List<List<Long>> extended = growPatch(land, quoter, level, base, wantDry, wantMin, maxBlocks,
+                            dryOffers, scan, blockCache);
+                    for (List<Long> cand : extended) {
+                        if (cand.isEmpty()) continue;
+                        Set<Long> asSet = new HashSet<>(cand);
+                        uniqueCandidates.putIfAbsent(asSet, cand);
+                    }
                 }
             }
 
-            // Price EVERY candidate by ACTUAL paid price (including frozen-offer substitution!) before ranking.
-            List<ScoredPick> scored = new ArrayList<>(uniqueCandidates.size());
+            List<Candidate> tierList = new ArrayList<>(uniqueCandidates.size());
             for (Map.Entry<Set<Long>, List<Long>> entry : uniqueCandidates.entrySet()) {
                 Set<Long> keySet = entry.getKey();
-                Pick priced = pricedCache.computeIfAbsent(keySet,
-                        k -> pricePatch(land, new LinkedHashSet<>(entry.getValue()), level, quoter, standing));
+                Candidate cand = measuredCache.computeIfAbsent(keySet,
+                        k -> measureCandidate(land, new LinkedHashSet<>(entry.getValue()), level, quoter, standing));
+                if (cand != null && cand.dryKm2() > 1e-9 && cand.usableKm2() > 1e-9) {
+                    tierList.add(cand);
+                }
+            }
+            byTier.add(Collections.unmodifiableList(tierList));
+        }
+        return new Plan(targets, Collections.unmodifiableList(byTier));
+    }
+
+    /**
+     * FX-thread selection and live repricing (REV-LND1-B r2 #1, #2): reprices every candidate's draft
+     * rectangles at {@code market}'s exact current month, ground price, US price level, and seller factors
+     * via {@link LandMarket#priceQuote(LandMarket.MeasuredQuote)} (zero Earth file I/O), re-ranks against
+     * frozen standing offers, and picks up to three strictly distinct sizes where available.
+     */
+    public static List<Pick> select(Plan plan, LandMarket market) {
+        if (plan == null || plan.tierCandidates.isEmpty()) return List.of();
+        Map<Candidate, Pick> repriced = new HashMap<>();
+        List<Pick> out = new ArrayList<>(TARGET_SHARES.length);
+        Set<Set<Long>> seenSets = new HashSet<>();
+
+        for (int tier = 0; tier < plan.tierCandidates.size(); tier++) {
+            List<Candidate> cands = plan.tierCandidates.get(tier);
+            if (cands.isEmpty()) continue;
+            double targetDryKm2 = plan.targetDryKm2[tier];
+            int minBlocks = MIN_BLOCKS[tier];
+
+            List<ScoredPick> scored = new ArrayList<>(cands.size());
+            for (Candidate c : cands) {
+                Pick priced = repriced.computeIfAbsent(c, k -> repriceCandidate(k, market));
                 if (priced == null || priced.dryKm2() <= 1e-9 || priced.usableKm2() <= 1e-9) continue;
                 boolean met = priced.blockCount() >= minBlocks && priced.dryKm2() >= targetDryKm2;
                 double actualRate = priced.usd() / priced.usableKm2();
                 double score = met ? actualRate : (1e9 / Math.max(1e-6, priced.dryKm2())) + actualRate;
-                scored.add(new ScoredPick(keySet, priced, met, score, priced.blocks().get(0)));
+                scored.add(new ScoredPick(c.blockSet(), priced, met, score, c.firstBlock()));
             }
 
-            // Rank by met (true first), then actual paid price per usable dry km2, then deterministic tie-break.
+            // Rank by met (true first), then LIVE actual paid price per usable dry km2, then deterministic tie-break.
             scored.sort((a, b) -> {
                 if (a.met() != b.met()) return a.met() ? -1 : 1;
                 double tol = Double.isFinite(a.score()) && Double.isFinite(b.score())
@@ -430,9 +517,10 @@ public final class LandQuickPicks {
                 return Long.compare(a.firstBlock(), b.firstBlock());
             });
 
-            // Try runner-up candidates before dropping a size tier (REV-LND1-B #8).
+            // Require strictly distinct sizes (block count, dry area, and rendered area label) where available (REV-LND1-B r2 #2).
             for (ScoredPick cand : scored) {
-                if (seenSets.add(cand.blockSet())) {
+                if (!seenSets.contains(cand.blockSet()) && distinctSize(cand.pick(), out)) {
+                    seenSets.add(cand.blockSet());
                     out.add(cand.pick());
                     break;
                 }
@@ -444,19 +532,36 @@ public final class LandQuickPicks {
         return Collections.unmodifiableList(out);
     }
 
+    /** True when {@code cand} has a strictly distinct size (block count, dry area, and displayed label) from every pick already chosen. */
+    private static boolean distinctSize(Pick cand, List<Pick> chosen) {
+        String candLabel = LandManager.areaWords(cand.drySqFt());
+        for (Pick p : chosen) {
+            if (p.blockCount() == cand.blockCount()) return false;
+            double scale = Math.max(p.dryKm2(), cand.dryKm2());
+            if (Math.abs(p.dryKm2() - cand.dryKm2()) <= 1e-6 * scale) return false;
+            if (candLabel.equals(LandManager.areaWords(p.drySqFt()))) return false;
+        }
+        return true;
+    }
+
+    private static Pick repriceCandidate(Candidate c, LandMarket market) {
+        double draftUsd = 0;
+        if (!c.draftQuotes().isEmpty()) {
+            if (market == null) {
+                draftUsd = c.workerDraftUsd();
+            } else {
+                for (LandMarket.MeasuredQuote mq : c.draftQuotes()) {
+                    LandParcel priced = market.priceQuote(mq);
+                    if (priced == null) return null;
+                    draftUsd += priced.getPriceUsd();
+                }
+            }
+        }
+        return new Pick(c.blocks(), c.level(), c.km2(), c.dryKm2(), c.freshKm2(), c.seaKm2(),
+                c.buildableSqFt(), c.frozenOfferUsd() + draftUsd, c.rects());
+    }
+
     private record ScoredPick(Set<Long> blockSet, Pick pick, boolean met, double score, long firstBlock) { }
-
-    private static double centroidX(List<Long> blocks) {
-        double s = 0;
-        for (long k : blocks) s += LandMap.blockX(k);
-        return blocks.isEmpty() ? 0 : s / blocks.size();
-    }
-
-    private static double centroidY(List<Long> blocks) {
-        double s = 0;
-        for (long k : blocks) s += LandMap.blockY(k);
-        return blocks.isEmpty() ? 0 : s / blocks.size();
-    }
 
     /**
      * Converts eligible dry standing offers into atomic block groups at their frozen listed prices,
@@ -871,15 +976,16 @@ public final class LandQuickPicks {
     }
 
     /**
-     * Quotes {@code blockSet} mirroring {@link LandMap.Picks}'s exact pricing: any standing offer
-     * wholly covered by {@code blockSet} takes its frozen listed price, and the remaining blocks
-     * are merged with {@link LandMap#rectangles} and quoted via {@code quoter}.
+     * Measures {@code blockSet} on the worker, mirroring {@link LandMap.Picks}'s exact whole-offer rule:
+     * any standing offer wholly covered by {@code blockSet} keeps its frozen listed price, and each
+     * remaining draft rectangle is measured via {@link LandMarket.Quoter#measure(long[])} so FX can reprice
+     * it live without reading Earth files (REV-LND1-B r2 #1).
      */
-    private static Pick pricePatch(CityLand land, LinkedHashSet<Long> blockSet, int level,
-                                   LandMarket.Quoter quoter, List<OfferSnap> listing) {
+    private static Candidate measureCandidate(CityLand land, LinkedHashSet<Long> blockSet, int level,
+                                              LandMarket.Quoter quoter, List<OfferSnap> listing) {
         LandGrid grid = land.grid();
         LinkedHashSet<Long> remaining = new LinkedHashSet<>(blockSet);
-        double km2 = 0, dryKm2 = 0, freshKm2 = 0, seaKm2 = 0, buildableKm2 = 0, usd = 0;
+        double km2 = 0, dryKm2 = 0, freshKm2 = 0, seaKm2 = 0, buildableKm2 = 0, frozenUsd = 0, draftUsd = 0;
 
         for (OfferSnap o : listing) {
             if (remaining.isEmpty()) break;
@@ -900,26 +1006,33 @@ public final class LandQuickPicks {
             freshKm2 += o.freshKm2();
             seaKm2 += o.seaKm2();
             buildableKm2 += o.linkedBuildableKm2();
-            usd += o.usd();
+            frozenUsd += o.usd();
         }
 
+        List<LandMarket.MeasuredQuote> draftQuotes = new ArrayList<>();
         if (!remaining.isEmpty()) {
             List<long[]> draftRects = LandMap.rectangles(remaining, level);
             for (long[] r : draftRects) {
+                LandMarket.MeasuredQuote mq = quoter.measure(r);
                 LandParcel p = quoter.quote(r[0], r[1], r[2], r[3]);
-                if (p == null) return null;
+                if (mq == null || p == null) return null;
+                draftQuotes.add(mq);
                 km2 += p.getKm2();
                 dryKm2 += p.getDryKm2();
                 freshKm2 += p.getKm2(CityLand.FRESH);
                 seaKm2 += p.getKm2(CityLand.SEA);
                 buildableKm2 += LandMarket.buildableKm2(p);
-                usd += p.getPriceUsd();
+                draftUsd += p.getPriceUsd();
             }
         }
 
         if (km2 <= 1e-9 || dryKm2 <= 1e-9) return null;
+        List<Long> blockList = List.copyOf(blockSet);
         List<long[]> rects = LandMap.rectangles(blockSet, level);
-        return new Pick(List.copyOf(blockSet), level, km2, dryKm2, freshKm2, seaKm2,
-                LandManager.sqFt(buildableKm2), usd, rects);
+        double buildableSqFt = LandManager.sqFt(buildableKm2);
+        double usableKm2 = buildableSqFt > 1e-3 ? LandManager.km2(buildableSqFt) : dryKm2;
+        return new Candidate(Set.copyOf(blockSet), blockList, level, km2, dryKm2, freshKm2, seaKm2,
+                buildableSqFt, usableKm2, frozenUsd, draftUsd, Collections.unmodifiableList(draftQuotes),
+                rects, blockList.get(0));
     }
 }

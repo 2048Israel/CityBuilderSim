@@ -2044,6 +2044,142 @@ public final class MapWaitCheck {
                 b.settle(false);
             }
         }
+
+        // REV-LND1-B r2 #1 (#8/#14): moving Earth draft prices within the old 5% band must reprice cached cards AND re-rank against frozen offers with zero FX Earth I/O.
+        {
+            LandManager lm = c.g.getLandManager();
+            LandMarket mkt = lm.getMarket();
+            CityLand eLand = c.g.getCityLand();
+            List<LandParcel> origListing = List.copyOf(mkt.getListing());
+            double origUs = mkt.getUsPriceLevel();
+            int origMonth = c.g.getMonth();
+            try {
+                int lvl = mkt.getLevel();
+                double curG = mkt.getGroundUsdPerSqFt();
+                int bucket0 = (int) Math.round(Math.log(Math.max(1e-9, curG)) / Math.log(1.05));
+                double wantG0 = Math.pow(1.05, bucket0 - 0.38);
+                double us0 = origUs * (wantG0 / Math.max(1e-12, curG));
+                double us1 = us0 * 1.038; // +3.8%: strictly inside the SAME 5% bucket!
+
+                // Raise all existing standing offers 10x so a clean draft wins slot 0 at us0.
+                List<LandParcel> pricey = new ArrayList<>();
+                for (LandParcel p : origListing) {
+                    pricey.add(new LandParcel(p.getId(), p.getSide(), p.getPlace(), p.getLevel(),
+                            p.getX0(), p.getY0(), p.getX1(), p.getY1(),
+                            new double[] { p.getKm2(), p.getDryKm2(), p.getKm2(CityLand.FRESH), p.getKm2(CityLand.SEA), p.getKm2(CityLand.FOREST) },
+                            p.reliefRow(), new int[CityLand.KINDS], new double[CityLand.KINDS],
+                            Math.max(1.0, p.getPriceUsd()) * 10.0, p.getListedMonth()));
+                }
+                b.onFx(() -> {
+                    mkt.putOffers(pricey);
+                    mkt.update(lm.getOwnedSqFt(), lm.getAllocatedSqFt(), c.g.getPopulationManager().getPopulation(), us0, origMonth);
+                });
+                b.coldQuickPicks();
+                b.redrawOffice();
+                b.settleQuickPicks();
+                List<ham.citybuildersim.ui.LandQuickPicks.Pick> base = b.quickPicksList();
+                ham.citybuildersim.ui.LandQuickPicks.Pick d0 = base != null && !base.isEmpty() ? base.get(0) : null;
+
+                // Measure d0 at us1 and locate a distinct dry frontier single-block offer altKey priced strictly between us0 and us1 rates.
+                long altKey = Long.MIN_VALUE;
+                LandParcel altQ = null;
+                double d0Usd0 = 0, d0Usd1 = 0, d0Build = 0;
+                int bucket1 = -1;
+                if (d0 != null && d0.blockCount() == 1) {
+                    long[] r0 = LandMap.blockRect(lvl, d0.blocks().get(0));
+                    LandParcel q0 = mkt.quoter().quote(r0[0], r0[1], r0[2], r0[3]);
+                    d0Usd0 = q0.getPriceUsd();
+                    d0Build = LandMarket.buildableKm2(q0);
+                    for (long fk : findFrontierBlocks(eLand, lvl)) {
+                        if (fk == d0.blocks().get(0)) continue;
+                        long[] fr = LandMap.blockRect(lvl, fk);
+                        LandParcel fq = mkt.quoter().quote(fr[0], fr[1], fr[2], fr[3]);
+                        if (fq != null && fq.getDryKm2() >= fq.getKm2() * 0.85 && LandMarket.buildableKm2(fq) > 1e-6) {
+                            altKey = fk;
+                            altQ = fq;
+                            break;
+                        }
+                    }
+                    b.onFx(() -> mkt.update(lm.getOwnedSqFt(), lm.getAllocatedSqFt(), c.g.getPopulationManager().getPopulation(), us1, origMonth + 1));
+                    double g1 = mkt.getGroundUsdPerSqFt();
+                    bucket1 = (int) Math.round(Math.log(Math.max(1e-9, g1)) / Math.log(1.05));
+                    d0Usd1 = mkt.quoter().quote(r0[0], r0[1], r0[2], r0[3]).getPriceUsd();
+                    b.onFx(() -> mkt.update(lm.getOwnedSqFt(), lm.getAllocatedSqFt(), c.g.getPopulationManager().getPopulation(), us0, origMonth));
+                }
+
+                boolean bandFixture = d0 != null && altQ != null && bucket1 == bucket0 && d0Usd1 > d0Usd0 + 1e-4 && d0Build > 1e-6;
+                check("Finding 8/14 fixture: Earth +3.8% price move stays in same 5% band (b0=" + bucket0 + " b1=" + bucket1
+                        + " d0Usd=" + d0Usd0 + "->" + d0Usd1 + ")", bandFixture);
+
+                if (bandFixture) {
+                    double rate0 = d0Usd0 / d0Build;
+                    double rate1 = d0Usd1 / d0Build;
+                    double altBuild = LandMarket.buildableKm2(altQ);
+                    double frozenPrice = altBuild * (rate0 + 0.5 * (rate1 - rate0));
+                    long[] ar = LandMap.blockRect(lvl, altKey);
+                    LandParcel frozenAlt = new LandParcel(99951, 0, 0, lvl, ar[0], ar[1], ar[2], ar[3],
+                            new double[] { altQ.getKm2(), altQ.getDryKm2(), altQ.getKm2(CityLand.FRESH), altQ.getKm2(CityLand.SEA), altQ.getKm2(CityLand.FOREST) },
+                            altQ.reliefRow(), new int[CityLand.KINDS], new double[CityLand.KINDS], frozenPrice, origMonth);
+                    List<LandParcel> withFrozen = new ArrayList<>(pricey);
+                    withFrozen.set(0, frozenAlt);
+                    b.onFx(() -> mkt.putOffers(withFrozen));
+                    b.coldQuickPicks();
+                    b.redrawOffice();
+                    b.settleQuickPicks();
+                    List<ham.citybuildersim.ui.LandQuickPicks.Pick> pBefore = b.quickPicksList();
+                    double bigUsdBefore = pBefore.get(pBefore.size() - 1).usd();
+                    check("Finding 8/14 fixture: at us0, cheaper draft beats frozen standing offer for slot 0 (blocks="
+                            + pBefore.get(0).blocks() + " alt=" + altKey + ")",
+                            !pBefore.get(0).blocks().equals(List.of(altKey)));
+
+                    // Now raise groundUsd by +3.8% INSIDE the same 5% bucket and verify ZERO FX reads, live card repricing, and re-ranking!
+                    Gate gBand = coldInputs(fixture, b);
+                    gBand.hold((pos, t) -> t.getName().equals(FX));
+                    held[0] = gBand;
+                    b.onFx(() -> mkt.update(lm.getOwnedSqFt(), lm.getAllocatedSqFt(), c.g.getPopulationManager().getPopulation(), us1, origMonth + 1));
+                    b.redrawOffice();
+                    b.settle(false);
+                    List<ham.citybuildersim.ui.LandQuickPicks.Pick> pAfter = b.quickPicksList();
+                    List<String> pricesAfter = b.quickPickCardPrices();
+                    long fxBandReads = fxReads(gBand);
+                    gBand.letGo();
+
+                    ham.citybuildersim.ui.LandQuickPicks.Pick firstAfter = pAfter.get(0);
+                    ham.citybuildersim.ui.LandQuickPicks.Pick bigAfter = pAfter.get(pAfter.size() - 1);
+                    // Recompute exact live price of bigAfter via quoter + frozenAlt if wholly covered.
+                    double liveBigUsd = 0;
+                    java.util.LinkedHashSet<Long> rem = new java.util.LinkedHashSet<>(bigAfter.blocks());
+                    if (rem.remove(altKey)) liveBigUsd += frozenPrice;
+                    for (long[] dr : LandMap.rectangles(rem, lvl)) {
+                        liveBigUsd += mkt.quoter().quote(dr[0], dr[1], dr[2], dr[3]).getPriceUsd();
+                    }
+                    double rateNow = c.g.getForeignAccounts().getRate();
+                    String expectedFirstLabel = Formats.INSTANCE.reported(frozenPrice * rateNow);
+                    String expectedBigLabel = Formats.INSTANCE.reported(liveBigUsd * rateNow);
+
+                    check("Finding 8/14: repricing cached Earth quick picks on a within-band month turn reads nothing on FX (fxReads=" + fxBandReads + ")",
+                            fxBandReads == 0);
+                    check("Finding 8/14: within-band draft price rise re-ranks frozen standing offer into slot 0 with exact price ("
+                            + firstAfter.blocks() + " usd=" + firstAfter.usd() + " exp=" + frozenPrice + " card=" + pricesAfter.get(0) + " expCard=" + expectedFirstLabel + ")",
+                            firstAfter.blocks().equals(List.of(altKey))
+                                    && Math.abs(firstAfter.usd() - frozenPrice) <= 1e-5
+                                    && pricesAfter.get(0).equals(expectedFirstLabel));
+                    check("Finding 8/14: within-band draft quick-pick card displays exact repriced total, not stale cached price (before="
+                            + bigUsdBefore + " after=" + bigAfter.usd() + " live=" + liveBigUsd + " card=" + pricesAfter.get(pricesAfter.size() - 1) + " expCard=" + expectedBigLabel + ")",
+                            Math.abs(bigAfter.usd() - liveBigUsd) <= 1e-5
+                                    && Math.abs(bigAfter.usd() - bigUsdBefore) > 1e-4
+                                    && pricesAfter.get(pricesAfter.size() - 1).equals(expectedBigLabel));
+                }
+            } finally {
+                b.onFx(() -> {
+                    mkt.putOffers(origListing);
+                    mkt.update(lm.getOwnedSqFt(), lm.getAllocatedSqFt(), c.g.getPopulationManager().getPopulation(), origUs, origMonth);
+                });
+                b.coldQuickPicks();
+                b.redrawOffice();
+                b.settleQuickPicks();
+            }
+        }
     }
 
     /** LND1-B: picking an offer with a typed deposit (and real map clicking beside the panel) waits off-FX for offerRead, shows READING_TYPES & disabled Buy, then updates with exact counts. */
@@ -2177,60 +2313,29 @@ public final class MapWaitCheck {
                     b.hasPick() && !b.readPending("offerRead") && b.panelBuyState(false)
                             && (tip == null || !tip.contains(MapWaitBench.readingTypes())));
 
-            // Finding 21: edited multi-draft Cash buy, Vault buy, and Funded buy through the real panel buttons debit exact quoted totals to the cent.
-            int lvl = market.getLevel();
-            long maxIdx = (World.SIDE >> lvl) - 1;
-            // Search frontier blocks for an L-shaped 3-block edit forming 2+ drafts via real map clicks.
-            boolean madeMulti = false;
-            for (long baseKey : findFrontierBlocks(land, lvl)) {
-                if (madeMulti) break;
-                long bx0 = LandMap.blockX(baseKey), by0 = LandMap.blockY(baseKey);
-                long[] p0 = unownedPlotIn(land, LandMap.blockRect(lvl, baseKey));
-                if (p0 == null) continue;
-                for (long[][] pair : new long[][][] {
-                        { { 1, 0 }, { 0, 1 } }, { { -1, 0 }, { 0, 1 } }, { { 1, 0 }, { 0, -1 } }, { { -1, 0 }, { 0, -1 } } }) {
-                    long bx1 = bx0 + pair[0][0], by1 = by0 + pair[0][1];
-                    long bx2 = bx0 + pair[1][0], by2 = by0 + pair[1][1];
-                    if (bx1 < 0 || by1 < 0 || bx1 > maxIdx || by1 > maxIdx || bx2 < 0 || by2 < 0 || bx2 > maxIdx || by2 > maxIdx) continue;
-                    if (land.grid().cover(lvl, bx1, by1) == LandGrid.ALL || land.grid().cover(lvl, bx2, by2) == LandGrid.ALL) continue;
-                    long[] p1 = unownedPlotIn(land, LandMap.blockRect(lvl, LandMap.blockKey(bx1, by1)));
-                    long[] p2 = unownedPlotIn(land, LandMap.blockRect(lvl, LandMap.blockKey(bx2, by2)));
-                    if (p1 == null || p2 == null) continue;
-                    b.closeOffer();
-                    b.settle(false);
-                    b.clickPlotDirect(p0[0], p0[1]);
-                    b.clickPlotDirect(p1[0], p1[1]);
-                    b.clickPlotDirect(p2[0], p2[1]);
-                    b.draftReady();
-                    b.redrawOffice();
-                    b.settle(false);
-                    if (b.pickIds().stream().filter(id -> id < 0).count() >= 2) { madeMulti = true; break; }
-                }
-            }
-            check("Finding 21 fixture: edited L-shaped multi-draft pick formed via panel map clicks", madeMulti);
-            if (madeMulti) {
+            // Finding 21 (REV-LND1-B r2 #5): edited multi-draft L-shape Cash buy, Vault buy, AND Funded buy through the real panel buttons.
+            // Zero conditional skips — every fixture is required, and Funded verifies displayed terms, exact debt added, and exact net spend to the cent.
+            boolean madeCash = formEditedLShape(b, land, market);
+            check("Finding 21 fixture: edited L-shaped multi-draft pick formed via panel map clicks (Cash)", madeCash);
+            {
                 List<Integer> multiIds = b.pickIds();
                 double multiLocal = g.g.landPriceLocal(multiIds);
                 b.onFx(() -> g.g.setCashForTest(multiLocal * 3 + 50_000));
                 b.redrawOffice();
                 b.settle(false);
                 double cashBefore = g.g.getCash();
-                boolean boughtMulti = b.pressPanelBuyButton();
+                boolean boughtMulti = madeCash && b.pressPanelBuyButton();
                 b.settle(false);
                 double cashDebited = cashBefore - g.g.getCash();
                 check("Finding 21: edited multi-draft Cash buy via panel Buy debits exact quoted local price to the cent (quoted="
                         + multiLocal + " debited=" + cashDebited + ")",
-                        boughtMulti && !b.hasPick() && Math.abs(cashDebited - multiLocal) <= 1e-5);
-            } else {
-                b.closeOffer();
-                b.settle(false);
+                        madeCash && boughtMulti && !b.hasPick() && Math.abs(cashDebited - multiLocal) <= 1e-5);
             }
 
-            // Vault buy through panel Buy button.
-            if (b.quickPickButtonsShown() > 0) {
-                b.clickFirstQuickPick();
-                b.draftReady();
-                b.settle(false);
+            // Vault buy through panel Buy button on an edited multi-draft L-shape (required unconditionally, never skipped).
+            boolean madeVault = formEditedLShape(b, land, market);
+            check("Finding 21 fixture: edited L-shaped multi-draft pick formed via panel map clicks (Vault)", madeVault);
+            {
                 List<Integer> vIds = b.pickIds();
                 double vUsd = g.g.landPriceUsd(vIds);
                 b.onFx(() -> {
@@ -2243,38 +2348,109 @@ public final class MapWaitCheck {
                 b.settle(false);
                 double resBefore = g.g.getForeignAccounts().getReservesUsd();
                 double cashBeforeV = g.g.getCash();
-                boolean boughtV = b.pressPanelBuyButton();
+                boolean boughtV = madeVault && b.pressPanelBuyButton();
                 b.settle(false);
                 double resDebited = resBefore - g.g.getForeignAccounts().getReservesUsd();
-                check("Finding 21: Vault buy via panel Buy debits exact quoted USD to the cent and moves no cash (quotedUsd="
+                check("Finding 21: edited multi-draft Vault buy via panel Buy debits exact quoted USD to the cent and moves no cash (quotedUsd="
                         + vUsd + " debitedUsd=" + resDebited + ")",
-                        boughtV && !b.hasPick() && Math.abs(resDebited - vUsd) <= 1e-5 && Math.abs(g.g.getCash() - cashBeforeV) <= 1e-6);
+                        madeVault && boughtV && !b.hasPick() && Math.abs(resDebited - vUsd) <= 1e-5
+                                && Math.abs(g.g.getCash() - cashBeforeV) <= 1e-6);
+            }
 
-                // Funded buy through panel Buy on credit -> unfolded Bond button.
-                b.onFx(() -> g.g.setLandPaidFromVault(false));
-                b.redrawOffice();
-                b.settle(false);
-                b.clickFirstQuickPick();
-                b.draftReady();
-                b.settle(false);
+            // Funded buy through panel Buy on credit -> unfolded Bond button on an edited multi-draft L-shape (required unconditionally).
+            b.onFx(() -> g.g.setLandPaidFromVault(false));
+            b.redrawOffice();
+            b.settle(false);
+            boolean madeFund = formEditedLShape(b, land, market);
+            check("Finding 21 fixture: edited L-shaped multi-draft pick formed via panel map clicks (Funded)", madeFund);
+            {
                 List<Integer> fIds = b.pickIds();
                 double fLocal = g.g.landPriceLocal(fIds);
                 b.onFx(() -> g.g.setCashForTest(fLocal * 0.4));
                 b.redrawOffice();
                 b.settle(false);
+                double gap = g.g.landCashGap(fIds);
+                GapFunding.Quote expectedBond = GapFunding.paper(g.g, GapFunding.Way.BOND, gap,
+                        GapFunding.defaultTerm(GapFunding.Way.BOND), Auction.Cap.DEFAULT);
+                boolean quoteCovers = madeFund && expectedBond != null && expectedBond.covers() && expectedBond.paper() != null;
+                check("Finding 21 fixture: unfolded bond quote covers edited L-shape gap (" + gap + ")", quoteCovers);
+
+                String expectedShortRow = Formats.INSTANCE.reported(gap);
+                String actualShortRow = b.landRowValue("Short by");
                 int blocksBeforeF = g.lm.getBlocksPurchased();
-                boolean openedFund = b.pressPanelBuyButton();
+                double cashBeforeF = g.g.getCash();
+                double debtBeforeF = totalDebtPrincipal(g.g);
+                boolean openedFund = quoteCovers && b.pressPanelBuyButton();
                 b.settle(false);
-                boolean issuedBond = b.pressActionStartingWith(fIds.size() == 1 ? "Buy · " : "Buy " + fIds.size() + " plots · ");
+                List<String> fundWords = b.panelWords();
+                String expectedGapBanner = "short by " + ham.citybuildersim.ui.Money.money(gap);
+                String expectedFaceWord = ham.citybuildersim.ui.Money.money(expectedBond.paper().faceValue());
+                boolean termsShown = expectedShortRow.equals(actualShortRow)
+                        && fundWords.contains(expectedGapBanner)
+                        && fundWords.stream().anyMatch(w -> w.contains(expectedFaceWord));
+                check("Finding 21: unfolded funding card displays exact Short by (" + expectedShortRow + "), gap banner ("
+                        + expectedGapBanner + ") and bond face (" + expectedFaceWord + ")",
+                        openedFund && termsShown);
+
+                boolean issuedBond = openedFund && b.pressActionStartingWith(fIds.size() == 1 ? "Buy · " : "Buy " + fIds.size() + " plots · ");
                 b.settle(false);
-                check("Finding 21: funded buy via panel Buy on credit + unfolded loan buys all picked plots cleanly (blocks "
-                        + blocksBeforeF + " -> " + g.lm.getBlocksPurchased() + ")",
-                        openedFund && issuedBond && !b.hasPick() && g.lm.getBlocksPurchased() == blocksBeforeF + fIds.size());
+                double debtAdded = totalDebtPrincipal(g.g) - debtBeforeF;
+                double expectedFace = expectedBond.paper().faceValue();
+                double expectedProceeds = expectedBond.paper().cashReceived();
+                double netSpend = cashBeforeF - g.g.getCash();
+                double expectedNetSpend = fLocal - expectedProceeds;
+                double expectedEndCash = cashBeforeF + expectedProceeds - fLocal;
+                check("Finding 21: funded edited L-shape buy via panel Buy on credit matches displayed bond face, net spend, and ending cash to the cent ("
+                        + "blocks=" + blocksBeforeF + "->" + g.lm.getBlocksPurchased()
+                        + " debtAdded=" + debtAdded + " expFace=" + expectedFace
+                        + " netSpend=" + netSpend + " expNet=" + expectedNetSpend
+                        + " endCash=" + g.g.getCash() + " expEnd=" + expectedEndCash + ")",
+                        quoteCovers && openedFund && issuedBond && !b.hasPick()
+                                && g.lm.getBlocksPurchased() == blocksBeforeF + fIds.size()
+                                && Math.abs(debtAdded - expectedFace) <= 1e-5
+                                && Math.abs(netSpend - expectedNetSpend) <= 1e-5
+                                && Math.abs(g.g.getCash() - expectedEndCash) <= 1e-5);
             }
         } finally {
             b.close();
             b.settle(false);
         }
+    }
+
+    private static boolean formEditedLShape(MapWaitBench b, CityLand land, LandMarket market) throws Exception {
+        int lvl = market.getLevel();
+        long maxIdx = (World.SIDE >> lvl) - 1;
+        for (long baseKey : findFrontierBlocks(land, lvl)) {
+            long bx0 = LandMap.blockX(baseKey), by0 = LandMap.blockY(baseKey);
+            long[] p0 = unownedPlotIn(land, LandMap.blockRect(lvl, baseKey));
+            if (p0 == null) continue;
+            for (long[][] pair : new long[][][] {
+                    { { 1, 0 }, { 0, 1 } }, { { -1, 0 }, { 0, 1 } }, { { 1, 0 }, { 0, -1 } }, { { -1, 0 }, { 0, -1 } } }) {
+                long bx1 = bx0 + pair[0][0], by1 = by0 + pair[0][1];
+                long bx2 = bx0 + pair[1][0], by2 = by0 + pair[1][1];
+                if (bx1 < 0 || by1 < 0 || bx1 > maxIdx || by1 > maxIdx || bx2 < 0 || by2 < 0 || bx2 > maxIdx || by2 > maxIdx) continue;
+                if (land.grid().cover(lvl, bx1, by1) == LandGrid.ALL || land.grid().cover(lvl, bx2, by2) == LandGrid.ALL) continue;
+                long[] p1 = unownedPlotIn(land, LandMap.blockRect(lvl, LandMap.blockKey(bx1, by1)));
+                long[] p2 = unownedPlotIn(land, LandMap.blockRect(lvl, LandMap.blockKey(bx2, by2)));
+                if (p1 == null || p2 == null) continue;
+                b.closeOffer();
+                b.settle(false);
+                b.clickPlotDirect(p0[0], p0[1]);
+                b.clickPlotDirect(p1[0], p1[1]);
+                b.clickPlotDirect(p2[0], p2[1]);
+                b.draftReady();
+                b.redrawOffice();
+                b.settle(false);
+                if (b.pickIds().stream().filter(id -> id < 0).count() >= 2) return true;
+            }
+        }
+        return false;
+    }
+
+    private static double totalDebtPrincipal(Game g) {
+        double sum = 0;
+        for (Debt d : g.getDebtManager().getDebt()) sum += d.getOustandingPrincipal();
+        return sum;
     }
 
     private static long[] unownedPlotIn(CityLand land, long[] r) {
