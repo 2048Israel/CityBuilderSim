@@ -1467,8 +1467,7 @@ final class FinancesScreen {
             showFinanceMenu();
         }));
         DebtManager ledger = g.getDebtManager();
-        String info = HUB_BALANCE_INFO + "\nFace value " + d(ledger.getAllPrincipal()) + " · Market value " + d(ledger.getTotalMarketValue());
-        HBox head = caption("CASH, FUND AND ISSUED DEBT", info, by);
+        HBox head = caption("CASH, FUND AND ISSUED DEBT", HUB_BALANCE_INFO, by);
         head.getChildren().add(0, icon(Icons.SCALES, Palette.MONEY, 14));
         GridPane columns = equalColumns(2, 14);
         VBox owns = Kept.scope("owns", () -> ownsColumn(cb, scale));
@@ -1477,7 +1476,8 @@ final class FinancesScreen {
         GridPane.setFillHeight(owes, true);
         columns.add(owns, 0, 0);
         columns.add(owes, 1, 0);
-        return card(head, columns);
+        return card(head, columns, line("Face value " + d(ledger.getAllPrincipal())
+                + " · Market value " + d(ledger.getTotalMarketValue())));
     }
 
     /** The owns column: its head, the treasury, the fund (a dashed door to pay in while it is empty), and the red hole where it owes past both. */
@@ -1525,7 +1525,7 @@ final class FinancesScreen {
             if (cb.byLine().isEmpty()) stack.getChildren().add(Kept.scope("none", () -> emptyBlock("none", Icons.PAPER, "No issues outstanding", null, null)));
         }
         if (cb.net() > 0) stack.getChildren().add(Kept.scope("net", () -> gapBlock(cb)));
-        return Kept.column(6, columnHead("ISSUED DEBT", "owes", d(cb.owes()), () -> open("The book", null, null)), stack);
+        return Kept.column(6, columnHead("CARRYING VALUE", "owes", d(cb.owes()), () -> open("The book", null, null)), stack);
     }
 
     /** A stack of blocks: one on another with a 2 px gap, as tall as the column it stands in, which its flexible block fills. */
@@ -2908,9 +2908,8 @@ final class FinancesScreen {
        ===================================================================== */
 
     /** WHO HOLDS IT's (i): the spec's T19 and T29. */
-    static final String HOLDERS_INFO = "Domestic debt includes foreign investors’ holdings in local currency. Foreign debt is payable abroad in "
-            + "foreign currencies. The central bank buys domestic bonds up to its target share. The bank holds the "
-            + "remainder.";
+    static final String HOLDERS_INFO = "Domestic debt includes foreign investors’ holdings in local currency. "
+            + "Foreign debt is payable abroad in foreign currencies.";
 
     /** The position's second card (UX22): the one bar of who holds the paper and, with dollar paper, the dollar debt and what is behind it. */
     VBox holdersCards() {
@@ -3402,7 +3401,7 @@ final class FinancesScreen {
             + "every " + DebtManager.RULE_HALF_LIFE + " months. Manual policy takes about "
             + YieldCurve.DRIFT_MONTHS + " months. "
             + "Credibility determines how much weight the inflation target receives. Under a peg, markets expect the "
-                    + "policy rate to stay at the US rate plus the spread.";
+                    + "policy rate to stay at the anchor currency’s rate plus the spread.";
 
     /** The gap under which two rates are the same to the eye in the page's sentences: a twentieth of a point. */
     static final double LEAN = .0005;
@@ -4430,6 +4429,11 @@ final class FinancesScreen {
         showFinanceMenu();
     }
 
+    private Label invalidBuybackPrice() {
+        return words("“" + closeMaxText.trim() + "” is invalid. Enter a price per 100 of face value, e.g. 98.5. No limit applies.",
+                Palette.SIZE_LABEL, Palette.BAD);
+    }
+
     /**
      * A line's ticket (UX22, mockup 4): the line's page and Close it now as one card, in the dock's shape (PanelPieces.dockCard). The
      * face and the most to pay are the two boxes Close it now had (closeFace, closeMaxText; the console's buyback form shares them),
@@ -4541,8 +4545,7 @@ final class FinancesScreen {
             maxRow.getChildren().addAll(maxBox, stepChip("no limit", () -> setCloseBox(2, "", redraw), true));
             box.getChildren().add(maxRow);
             if (maxUnread) {
-                box.getChildren().add(Kept.scope("max unread", () -> words("“" + closeMaxText.trim() + "” is invalid. Enter dollars per 100 of face value, e.g. "
-                        + "98.5. No limit applies.", Palette.SIZE_LABEL, Palette.BAD)));
+            box.getChildren().add(Kept.scope("max unread", this::invalidBuybackPrice));
             }
             return box;
         }));
@@ -5600,8 +5603,7 @@ final class FinancesScreen {
         maxRow.setAlignment(Pos.CENTER_LEFT);
         ticket.getChildren().addAll(maxRow, maxChips);
         if (maxUnread) {
-            ticket.getChildren().add(Kept.scope("max unread", () -> words("“" + closeMaxText.trim() + "” is invalid. Enter dollars per 100 of face value, e.g. "
-                    + "98.5. No limit applies.", Palette.SIZE_LABEL, Palette.BAD)));
+            ticket.getChildren().add(Kept.scope("max unread", this::invalidBuybackPrice));
         }
 
         VBox result = Kept.column(6);
@@ -6737,8 +6739,7 @@ final class FinancesScreen {
     }
 
     /** No bond outstanding: the spec's T70. */
-    static final String NO_BONDS = "No bonds outstanding. Businesses compare bond costs, including fees over ten years, with loan rates. "
-            + "Fixed fees favour loans for small amounts.";
+    static final String NO_BONDS_INFO = "Businesses compare loan rates with bond costs over ten years. Fixed fees favour small loans.";
 
     /** The prices' (i): the spec's T71. */
     static final String PRICES_INFO = "Last price per 100 of face value. An asterisk marks a model price based on the yield curve and expected "
@@ -6785,7 +6786,7 @@ final class FinancesScreen {
         // Kept (KP5): each part of the page is a scope of its own. The four figures of the market are the page's head's (UX11).
         if (market.getBonds().isEmpty()) {
             if (ui.frame != null) ui.frame.dock.hide();
-            page.getChildren().add(Kept.scope("none", () -> card(caption("EVERY ISSUE", null), line(NO_BONDS))));
+            page.getChildren().add(Kept.scope("none", () -> card(caption("EVERY ISSUE", NO_BONDS_INFO), line("No bonds outstanding"))));
             if (!narrow()) {
                 Node month = Kept.scope("month", () -> bondMonthCard(market)), books = Kept.scope("books", () -> orderBooksCard(market));
                 page.getChildren().add(Kept.scope("pair", () -> pair(month, books)));

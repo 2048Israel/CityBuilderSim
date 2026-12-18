@@ -402,7 +402,7 @@ final class FundScreen {
         String incomeNote = incomeNote(p.transferLastMonth(), p.incomeLastMonth());
         String transferNote = p.transferShort() > 0 ? d(g, p.transferShort()) + (g.getFund().getToRaise() > 0
                         ? " in sales for next month" : " unpaid · insufficient cash")
-                : withdrawalShare(g.getFund().getWithdrawal());
+                : g.getFund().paysWhatItEarns() ? "Previous month's income" : withdrawalShare(g.getFund().getWithdrawal());
         return new Hero(d(g, p.value()), ret, tone, since, sinceInfo, d(g, p.cash()), cashNote, d(g, p.incomeLastMonth()),
                 incomeNote, d(g, p.transferLastMonth()), transferNote,
                 // Amber only for what is not paid (0.7.102, Jerus's B): over the default the short is what the step
@@ -823,12 +823,17 @@ final class FundScreen {
         boolean bond = key != null && key.startsWith("B:");
         String name = securityName(g, key);
         double limit = limitFor(g, key, buy, kind, steps);
-        FundView.Quote q = FundView.quote(g, new FundView.Order(key, buy, byAmount, Math.max(0, figure), limit));
+        FundView.Quote requested = FundView.quote(g, new FundView.Order(key, buy, byAmount, Math.max(0, figure), limit));
         List<PositionLine> lines = new ArrayList<>();
-        if (q == null) return new Ticket(null, lines, new Press(Look.HELD, "Unavailable for trading", null), null, 0);
+        if (requested == null) return new Ticket(null, lines, new Press(Look.HELD, "Unavailable for trading", null), null, 0);
         FundLedger ledger = g.getFund().getLedger();
         double dust = ledger.quantityDust(bond);
         double moneyDust = ledger.moneyDust();
+        double free = g.fundCashFree();
+        boolean short_ = buy && requested.money() > free + moneyDust;
+        // Game reserves at most free cash. Price the fill on that budget, but keep the draft
+        // for editing, switching units and placing the order through the existing money checks.
+        FundView.Quote q = short_ ? FundView.quote(g, new FundView.Order(key, true, true, free, limit)) : requested;
         String u = bond ? "face value" : "shares";
         String unitsWord = bond ? d(g, q.units()) + " face value" : shares(q.units()) + " shares";
         lines.add(new PositionLine("Order price", price(g, bond, q.price()), null, limit > 0 ? null : bond
@@ -836,7 +841,7 @@ final class FundScreen {
                         + pct1(TreasuryFund.RULE_PREMIUM).replace(".0", "") + " above fair value"));
         if (q.units() > 0) {
             lines.add(new PositionLine(buy ? "Buy" : "Sell", unitsWord + " · " + d(g, q.money()), null,
-                    q.capped() ? "Limited to " + pct1(TreasuryFund.OWNERSHIP_LIMIT).replace(".0", "")
+                    requested.capped() ? "Limited to " + pct1(TreasuryFund.OWNERSHIP_LIMIT).replace(".0", "")
                             + " ownership. Monthly offer from next month · " + nth(TreasuryFund.LIMIT_SALE_SHARE)
                             + " of excess at fair value before buybacks." : null));
             lines.add(new PositionLine(buy ? "Asks ≤ order price" : "Bids ≥ order price",
@@ -859,14 +864,13 @@ final class FundScreen {
                             : (q.overFair() > 0 ? "A buyer must accept the higher price." : "Sale below fair value.")));
         }
         lines.add(new PositionLine("Fee", "none", null, null));
-        double free = g.fundCashFree();
-        boolean short_ = buy && q.money() > free + moneyDust;
+
         if (buy) {
             lines.add(new PositionLine("Free cash", d(g, q.cash()) + " → " + d(g, q.cashAfter()),
                     q.cashAfter() < -moneyDust ? Palette.WARN : null, "Cash reserved now until fill or expiry after next month."));
             if (short_ && free > 0) {
-                lines.add(new PositionLine("Insufficient cash", "Limit " + d(g, free), Palette.WARN,
-                        "Pay in to cover the balance."));
+                lines.add(new PositionLine("Order limited to free cash", d(g, free), Palette.WARN,
+                        "Pay in " + d(g, requested.money() - free) + " for the full order."));
             }
         }
         if (q.units() > 0) {
@@ -895,7 +899,7 @@ final class FundScreen {
             }
         }
         // ...and a buy the cap leaves no room for: the step would post none of it (Exchange.fundRoom()).
-        boolean noRoom = buy && !bond && q.capped() && !(q.units() > FundLedger.DUST);
+        boolean noRoom = buy && !bond && requested.capped() && !(requested.units() > FundLedger.DUST);
         String cap = pct1(TreasuryFund.OWNERSHIP_LIMIT).replace(".0", "");
         if (noRoom) {
             lines.add(new PositionLine("Market stake / cap", pct1(q.capBefore()) + " held"
@@ -923,7 +927,7 @@ final class FundScreen {
             press = new Press(Look.GO, "Place order · " + (buy ? "buy " : "sell ") + (buy && (byAmount || short_) ? money
                     : unitsWord) + " · next month only", null);
         }
-        return new Ticket(q, lines, press, held, limit);
+        return new Ticket(requested, lines, press, held, limit);
     }
 
     /* ------------------------------ the record ------------------------------ */
@@ -1115,13 +1119,13 @@ final class FundScreen {
        ===================================================================== */
 
     /** WHAT IT HOLDS' (i). */
-    static String holdsInfo() {
+    static String holdsInfo(TreasuryFund fund) {
         return String.format("Block size reflects value. Shares use market quotes, bonds use model prices, preferred shares use par and warrants use Black-Scholes. "
                 + "Target equities %s of market holdings plus cash. Rebalance above %s or %.0f percentage points below target. "
                 + "New issues and city debt are ineligible. Cash earns no interest. Capacity depends on the %s ownership cap and outstanding bonds. "
-                + "Monthly transfer of excess cash · %s.",
+                + "Excess cash transfer · %s.",
                 pct1(TreasuryFund.EQUITY_WEIGHT), pct1(TreasuryFund.REBALANCE_OVER), TreasuryFund.REBALANCE_UNDER * 100,
-                pct1(TreasuryFund.OWNERSHIP_LIMIT).replace(".0", ""), nth(TreasuryFund.IDLE_TRANSFER_SHARE));
+                pct1(TreasuryFund.OWNERSHIP_LIMIT).replace(".0", ""), excessTransfer(fund));
     }
 
     /** THE CITY'S FUND's (i). */
@@ -1397,7 +1401,7 @@ final class FundScreen {
         for (Cell c : cells) total += c.worth();
         double whole = total;
         Label aim = words("Shares " + pct1(g.fundEquityShare()) + " · target " + pct1(TreasuryFund.EQUITY_WEIGHT), Palette.SIZE_LABEL, Palette.TEXT_MUTED);
-        Node head = sectionHead("ASSET ALLOCATION", holdsInfo(), aim);
+        Node head = sectionHead("ASSET ALLOCATION", holdsInfo(g.getFund()), aim);
         Node map;
         if (cells.isEmpty()) {
             map = Kept.scope("nothing", () -> line("No holdings or cash."));
@@ -1628,7 +1632,7 @@ final class FundScreen {
     /** WHAT IT HOLDS: the four parts as one bar, and the shares against the rule's aim (the Holdings page's until 0.7.39, moved whole). */
     VBox holdsCard(Game g) {
         TreasuryFund fund = g.getFund();
-        VBox holds = card(caption("ASSET ALLOCATION", holdsInfo(), hint(d(g, g.fundValue()))));
+        VBox holds = card(caption("ASSET ALLOCATION", holdsInfo(fund), hint(d(g, g.fundValue()))));
         holds.getChildren().add(segmentBar(List.of(
                 seg(fund.getCash(), Palette.MONEY_LIGHT, "cash " + d(g, fund.getCash())),
                 seg(g.fundMarketSharesValue(), Palette.BUSINESS, "market purchases · shares " + d(g, g.fundMarketSharesValue())),
@@ -2899,13 +2903,12 @@ final class FundScreen {
 
     /** The withdrawal's (i). */
     static String withdrawalInfo() {
-        return String.format("The income rule pays dividends, coupons and loan interest to the treasury the following month. Principal stays invested. "
-                + "The percentage rule applies to all holdings and cash. Monthly step %s · default %.0f%% annually (Norway\'s rule). "
-                + "Zero stops withdrawals. At or below default, cash limits payments. Above default, purchases pause and the fund offers "
-                + "market holdings pro rata to cover shortfalls, shares at bid and bonds at model price. Rescue assets stay exempt. "
-                + "Sales pay the following month. Unfunded amounts remain unpaid. Monthly maximum %s.",
-                pct2(TreasuryFund.WITHDRAWAL_STEP), TreasuryFund.TRANSFER_RATE * 100,
-                pct2(TreasuryFund.MAX_WITHDRAWAL_STEPS * TreasuryFund.WITHDRAWAL_STEP));
+        return String.format("Income pays dividends, coupons and net loan interest next month. Principal stays invested. "
+                + "Percentage of value · %s monthly steps up to %s. Zero stops payments. Excess cash pays the higher of %s or the monthly rate when active. "
+                + "Up to %.0f%% annually, available cash limits payments. Above it, purchases pause. The fund offers non-rescue holdings pro rata "
+                + "to cover shortfalls next month, shares at bid and bonds at model price. Unfunded amounts remain unpaid.",
+                pct2(TreasuryFund.WITHDRAWAL_STEP), pct2(TreasuryFund.MAX_WITHDRAWAL_STEPS * TreasuryFund.WITHDRAWAL_STEP),
+                nth(TreasuryFund.IDLE_TRANSFER_SHARE), TreasuryFund.TRANSFER_RATE * 100);
     }
 
     /** Limitations of the withdrawal estimate. */
@@ -2976,11 +2979,11 @@ final class FundScreen {
 
     /** The transfer's (i): the withdrawal dial in force, read. */
     static String transferInfo(TreasuryFund fund) {
-        return String.format("Percentage rule · %s monthly · %.0f%% annually. Up to the default of %.0f%% annually, "
-                + "cash limits treasury transfers. Above it, sales cover shortfalls the following month. "
-                + "Excess cash transfers at the higher of the monthly rate or %s. Zero stops all percentage withdrawals.", pct2(fund.getWithdrawal()),
-                fund.getWithdrawal() * TreasuryFund.YEAR_MONTHS * 100, TreasuryFund.TRANSFER_RATE * 100,
-                nth(TreasuryFund.IDLE_TRANSFER_SHARE));
+        if (fund.paysWhatItEarns()) return "Dividends, coupons and net loan interest go to the treasury next month. No transfer from excess cash.";
+        if (fund.getWithdrawal() <= 0) return "Withdrawals off, including excess cash.";
+        return String.format("Monthly rate %s · %.0f%% annually. Excess cash · %s. Up to %.0f%% annually, cash limits transfers. "
+                + "Above it, the fund offers assets to cover shortfalls next month.", pct2(fund.getWithdrawal()),
+                fund.getWithdrawal() * TreasuryFund.YEAR_MONTHS * 100, excessTransfer(fund), TreasuryFund.TRANSFER_RATE * 100);
     }
 
     /** TO THE TREASURY: last month's, paid and not, this year's, next month's, and what came in. */
@@ -3136,20 +3139,18 @@ final class FundScreen {
                 : new Press(Look.GO, "Draw out " + d(g, Math.min(ask, g.fundCashFree())), null);
     }
 
-    /** THE RULE's sentence on the cap. */
-    static String capRule() {
-        return String.format("Company cap %s including buy orders. Rescue shares exempt. "
-                + "Monthly offer before buybacks · %s of excess at fair value from next month. "
-                + "Share bids at fair value plus %s · bonds at model price. Capacity · %s per company plus outstanding bonds. "
-                + "Excess cash transfer · %s monthly.",
-                pct1(TreasuryFund.OWNERSHIP_LIMIT).replace(".0", ""), nth(TreasuryFund.LIMIT_SALE_SHARE),
-                pct1(TreasuryFund.RULE_PREMIUM).replace(".0", ""), pct1(TreasuryFund.OWNERSHIP_LIMIT).replace(".0", ""),
-                nth(TreasuryFund.IDLE_TRANSFER_SHARE));
+    /** The active rule on idle cash, as in TreasuryFund.dueOn and idlePartAt. */
+    static String excessTransfer(TreasuryFund fund) {
+        if (fund.paysWhatItEarns() || fund.getWithdrawal() <= 0) return "None";
+        return (fund.getWithdrawal() > TreasuryFund.IDLE_TRANSFER_SHARE
+                ? pct2(fund.getWithdrawal()) : "1/" + Math.round(1 / TreasuryFund.IDLE_TRANSFER_SHARE)) + " monthly";
     }
 
     /** THE RULE: the shares against the aim, the cap in words, and the treasury's rescue setting. */
     VBox ruleCard(Game g) {
-        VBox card = card(caption("INVESTMENT RULE", holdsInfo()));
+        VBox card = card(caption("INVESTMENT RULE", "The company limit includes open buys. Rescue shares are exempt. "
+                + "Starting next month, the fund offers excess shares at fair value before buybacks. "
+                + "Capacity includes outstanding bonds. Bonds trade under the rule at model prices."));
         card.getChildren().add(cardLine("Equities / (market holdings + cash)", pct1(g.fundEquityShare())
                 + " · target " + pct1(TreasuryFund.EQUITY_WEIGHT), null));
         card.getChildren().add(segmentBar(List.of(seg(g.fundEquityShare(), Palette.BUSINESS, "shares "
@@ -3158,7 +3159,13 @@ final class FundScreen {
                         new Tick(TreasuryFund.REBALANCE_OVER, Palette.TEXT_MUTED, 2, null, null),
                         new Tick(TreasuryFund.EQUITY_WEIGHT - TreasuryFund.REBALANCE_UNDER, Palette.TEXT_MUTED, 2, null, null)),
                 0, 10));
-        card.getChildren().add(line(capRule()));
+        card.getChildren().addAll(
+                cardLine("Company limit incl. buy orders", pct1(TreasuryFund.OWNERSHIP_LIMIT).replace(".0", ""), null),
+                cardLine("Rescue shares", "Exempt", null),
+                cardLine("Monthly offer at fair value", pct1(TreasuryFund.LIMIT_SALE_SHARE).replace(".0", "") + " of excess", null),
+                cardLine("Share bids", "Fair value + " + pct1(TreasuryFund.RULE_PREMIUM).replace(".0", ""), null),
+                cardLine("Bond bids", "Model price", null),
+                cardLine("Excess cash transfer", excessTransfer(g.getFund()), null));
         card.getChildren().add(fin.settingsPointer());
         return card;
     }
@@ -3223,8 +3230,8 @@ final class FundScreen {
 
     /** LP4 (REV-LP4): the order is the owner's, held to the fund's cash alone, so it can take the fund past the share the rule keeps to. */
     static String loansPastTheRule(FundView.PackageDesk desk) {
-        return "Order limit · Free cash reserved now for next month. Exceeding the " + FinancesScreen.pc(desk.ruleShare())
-                + " loan limit suspends automatic purchases.";
+        return "Free cash reserved now for next month. Manual orders can exceed the " + FinancesScreen.pc(desk.ruleShare())
+                + " loan limit. Automatic insured loan purchases stop at the limit.";
     }
 
     /** What the fund holds of a kind, at par. */
