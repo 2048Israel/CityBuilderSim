@@ -308,6 +308,36 @@ would require preserving each rounded addition, below-market sale,
 age and collision order. I left these passes in place. A city with
 billions of people remains untested.
 
+### Round two evidence
+
+The orchestrator moved the default replay and pick to the laptop
+while dry runs held the box. I ran them serially with `--here`.
+The first comparison, laptop against box, differed. As in RLY1 the
+two machines play different cities. The first visible difference
+was 0.001 of bank capacity in month 1,395. The cause of the
+platform difference is unproven.
+
+★ Compare on the same machine. I made a detached worktree of
+`0bbeb54d5` and repeated the default LongPlaytest there on the laptop.
+Both it and `a6732174b` used LF as Java's line separator and passed.
+**All eight CSVs were byte-identical** by direct `cmp` and SHA-256,
+without postprocessing. The monthly file's SHA-256 was
+`a7262bf639ab1e88652221da48adeb361243c19d9e23399b3d7006d3a544330f`.
+Both ended at 2,405 with 4,992,216 people and 756 rows. Across months
+2,000–2,399 main took 471.2 CPU ms and 22.63 yardsticks per month,
+LST1 426.0 and 22.08. The logs and traces are in
+`target/lst/review/` and its `main-windows/` subdirectory. The box measurements above
+remain separate. No trace move and no ensemble.
+
+The 12-name pick ran all 13 matches in 7,155 seconds. HomeRowsCheck
+passed 141 assertions and HomeMarketCheck 1,726. The sole failure
+was the same HomePowerCheck line as before, BTL1. The suite judge
+reported known red only before the outer 7,200-second timeout
+interrupted map generation. Judging the saved suite again with
+`./batch-check.sh --judge target/lst/review/pick.suite` confirmed exit 3.
+`./batch-check.sh --here --fast` then completed the maps and Stale
+with exit 0 and no changed files. No limit was raised.
+
 ## For the manual
 
 No change to the market's rules, financing, prices, save format or
