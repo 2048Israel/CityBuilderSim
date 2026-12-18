@@ -108,6 +108,7 @@ public class BooksPanelCheck {
         }
         try {
             BooksBench.governmentReadings(BooksPanelCheck::check);
+            BooksBench.sectorReadings(BooksPanelCheck::check);
             ladderRedrawn();
             town();
             theList();
@@ -1340,6 +1341,24 @@ public class BooksPanelCheck {
                 if (d[1].equals(tabs.get(0))) {
                     heads += headOf(s);
                     month += monthOf(s);
+                    if (s == g.getSectors().construction()) {
+                        List<String> words = b.words();
+                        SectorFlow.Flow flow = SectorFlow.of(g, s);
+                        check("WRD1-C 20 Construction names both capacity measures beside their figures",
+                                words.contains("Plant capacity used") && words.contains(Formats.INSTANCE.count(flow.points())
+                                + " building points/month · Available work points used " + pct(flow.busy())));
+                        int link = words.indexOf("Sector flows · " + g.getCurrency().symbol());
+                        check("WRD1-C 23 the sector flow link has a unit and no explanatory line",
+                                link >= 0 && link + 1 < words.size() && words.get(link + 1).equals("Open wide"));
+                    }
+                    if (s instanceof ham.citybuildersim.sectors.Retail shops) {
+                        List<String> words = b.words();
+                        boolean ordered = shops.getWantedDemand() > 0;
+                        check("WRD1-C 26 Retail distinguishes orders from grocery need",
+                                words.contains("No orders at this price") == (shops.isSaleCounted() && !ordered)
+                                && words.contains("All orders filled") == (shops.isSaleCounted() && ordered && shops.getProductsSold() >= shops.getWantedDemand())
+                                && !words.contains("Demand met"));
+                    }
                 }
             }
             if (binder == null && othersLeast(s) > .02 && !buildingsOf(s).isEmpty()) binder = s;
@@ -1451,7 +1470,7 @@ public class BooksPanelCheck {
         Exchange market = g.getExchange();
         Equity register = g.getEquity();
         BuildingManager bm = g.getBuildingManager();
-        String record = "", head = "", rows = "", figs = "", ladder = "", held = "", twice = "", gone = "", fits = "";
+        String record = "", head = "", rows = "", figs = "", ladder = "", held = "", twice = "", gone = "", fits = "", bans = "";
         int pages = 0, listed = 0, five = 0, fewer = 0, none = 0, builds = 0;
         Sector folded = null;
         // ...a book with a bid, an ask and a trade at once, which this town's has not: the first empty book is given a trade and an order a side, taken off again after.
@@ -1510,6 +1529,10 @@ public class BooksPanelCheck {
                 pages++;
                 String form = " " + s.key() + (wide ? " wide" : " panel");
                 List<String> words = b.words();
+                int ban = words.indexOf("BORROWING BAN");
+                int months = g.getEconomyManager().getBusinessDebtManager().getBlockedMonths(s.key());
+                String term = months == 0 ? "None" : months + (months == 1 ? " month left" : " months left");
+                if (ban < 0 || ban + 1 >= words.size() || !words.get(ban + 1).equals(term) || words.contains("CREDIT AVAILABLE")) bans += form;
                 // The word first, with its door, then the buildings, then the four figures, then the share.
                 String said = b.at("sectors.investors");
                 String first = said == null ? null : said.split(" \\| ")[0];
@@ -1602,6 +1625,7 @@ public class BooksPanelCheck {
                 laddered == null || five > 0, five + " with all five");
         check("the record is the raw getters' arithmetic: earnings, dividend, payout, book, price to earnings, price to book, yield, market value (" + listed + ")", record.isEmpty(), record);
         check("the investors' word is the page's head with its Construction door, then the buildings, the four figures, the share (" + pages + ")", head.isEmpty(), head);
+        check("WRD1-C 4 Investors shows only the borrowing ban and its duration in both forms", bans.isEmpty(), bans);
         check("a row for each building the investors weigh (" + builds + "), its name, how many stand, what it adds and its gate in the build card's words, in both forms", rows.isEmpty(), rows);
         check("the four figures are the record's, in the words the screen says them in; a share not counted draws none (" + listed + " of " + (listed + none) + ")", figs.isEmpty(), figs);
         check("the ladder has its five marks, each the register's and the exchange's own figure, and the return, yield and buy-back line (" + five + " with all five, " + fewer + " with fewer)", ladder.isEmpty(), ladder);
@@ -1744,6 +1768,11 @@ public class BooksPanelCheck {
         SectorStatements.Table sheet = SectorStatements.sheet(now, then, books.debt(s.key()), books.debtBefore(s.key()));
         SectorStatements.Table cash = SectorStatements.cashFlow(now, then), equity = SectorStatements.equity(now, then);
         String bad = "";
+        double cover = SectorStatements.interestCover(income);
+        if (Double.isFinite(cover)) {
+            String name = cover < 1 ? "Interest cover · Shortfall" : "Interest cover";
+            if (java.util.Collections.frequency(b.words(), name) != 2) bad += " WRD1-C 19 " + s.key() + " expected " + name + " on both ratios";
+        }
         for (SectorStatements.Table t : equity == null ? List.of(income, sheet, cash) : List.of(income, sheet, cash, equity)) {
             Formats.Unit unit = SectorStatements.unit(t);
             for (SectorStatements.Row r : t.rows()) {
@@ -1800,7 +1829,7 @@ public class BooksPanelCheck {
     static void thePicture(String city) throws Exception {
         if (!runs(7)) return;
         out.println("--- 7. the Picture: the Sankey's revenue, costs and profit are the statement's rows, every band's door opens its statement, the two cards' figures the model's, " + city + " ---");
-        String nodes = "", doors = "", cards = "", fits = "", switches = "";
+        String nodes = "", doors = "", cards = "", fits = "", switches = "", margins = "";
         int pages = 0, bands = 0, footed = 0, switched = 0;
         for (boolean wide : new boolean[] {false, true}) {
             for (Sector s : g.getSectors().all()) {
@@ -1840,6 +1869,11 @@ public class BooksPanelCheck {
                         if (foots && n != null && r != null && r.now() < 0 && !near(model.value(n.key()), -r.now(), r.now())) nodes += " " + s.key() + " " + id + " " + model.value(n.key()) + " for " + r.now();
                     }
                     double profit = inc.now(SectorStatements.PROFIT);
+                    double margin = SectorStatements.of(profit, now.revenue());
+                    if (Double.isFinite(margin) && now.revenue() > 0) {
+                        String value = String.format("%s %.1f%% of revenue", margin >= 0 ? "Profit" : "Loss", Math.abs(margin) * 100);
+                        if (!String.valueOf(b.at("sector.books.money")).contains(value)) margins += " " + s.key() + " lacks " + value;
+                    }
                     String key = profit >= 0 ? SectorStatements.BOOKS_PROFIT : SectorStatements.BOOKS_LOSS;
                     if (foots && model.node(key) != null && !near(model.value(key), Math.abs(profit), profit)) nodes += " " + s.key() + " profit " + model.value(key) + " for " + profit;
                     // ...every band's door opens the Statement view at its statement.
@@ -1883,6 +1917,7 @@ public class BooksPanelCheck {
         }
         check("fixture: businesses with a plant and a month on their books, bands with a door, and businesses whose flow foots to the revenue line (" + pages + " pages, " + bands + " doors, " + footed + " footing)", pages > 0 && bands > 0 && footed > 0);
         check(city + ": the Picture's Sankey is the model's, its revenue, costs and profit nodes the statement's rows", nodes.isEmpty(), nodes);
+        check("WRD1-C 9 the income card shows profit or loss as a percentage of revenue in " + city, margins.isEmpty(), margins);
         check(city + ": every band's door opens the Statement view and lands on its statement", doors.isEmpty(), doors);
         check(city + ": the sheet card and the cash card say the model's figures", cards.isEmpty(), cards);
         check(city + ": the Picture has no words over others, none cut and none past a card, in the panel and wide", fits.isEmpty(), fits);

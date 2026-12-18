@@ -1,6 +1,9 @@
 package ham.citybuildersim.ui;
 
 import ham.citybuildersim.Game;
+import ham.citybuildersim.SectorView;
+import ham.citybuildersim.sectors.Construction;
+import ham.citybuildersim.sectors.Retail;
 import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -63,6 +66,71 @@ public final class BooksBench {
                 && GovernmentScreen.transferLabel("pensions").equals("Raise pensions by 5 points"));
     }
 
+    /** Cases the stocked town need not reach, including a closed lender and a grocery sale with every shopper priced out. */
+    public static void sectorReadings(java.util.function.BiConsumer<String, Boolean> check) {
+        var builders = new Construction();
+        String key = builders.key();
+        var credit = new ham.citybuildersim.BusinessDebtManager();
+        credit.setAssets(key, 500);
+        double open = credit.projectLoanRoom(key, 100);
+        credit.setLendingOpen(false);
+        check.accept("WRD1-C 4 no borrowing ban even though the bank refuses the loan",
+                open > 0 && !credit.isBorrowingBlocked(key) && !credit.isLendingOpen() && credit.projectLoanRoom(key, 100) == 0
+                && SectorScreen.borrowingBan(credit, key).equals("None"));
+        credit.setLendingOpen(true);
+        credit.restoreCreditRecord(null, java.util.Map.of(key, 3));
+        check.accept("WRD1-C 4 a borrowing ban states the remaining months",
+                credit.isBorrowingBlocked(key) && credit.projectLoanRoom(key, 100) == 0
+                && SectorScreen.borrowingBan(credit, key).equals("3 months left"));
+
+        var kr = new ham.citybuildersim.Currency("krona", "kronor", "SEK", "kr", "SEK", true);
+        ham.citybuildersim.Currency.using(kr, () -> {
+            check.accept("WRD1-C 9 profit and loss as a percentage of revenue, omitted without revenue",
+                    SectorScreen.marginCaption(5, 40).equals(" · Profit 12.5% of revenue")
+                    && SectorScreen.marginCaption(-1, 40).equals(" · Loss 2.5% of revenue")
+                    && SectorScreen.marginCaption(-1, 0).isEmpty());
+            var money = SectorView.formOf(builders);
+            check.accept("WRD1-C 9 Construction uses the local currency and goods retain their physical scale",
+                    money == SectorView.Form.MONEY && SectorScreen.flowUnit(money).equals("kr")
+                    && SectorScreen.flowInfo(money).contains("scale in kr.")
+                    && SectorScreen.flowInfo(SectorView.Form.GOODS).contains("scale in tonnes."));
+            return null;
+        });
+
+        check.accept("WRD1-C 19 finance costs exceed operating profit below 1×, distinct from thin cover",
+                SectorScreen.coverHeading(.9).equals("Interest cover · Shortfall")
+                && SectorScreen.coverHeading(1).equals("Interest cover")
+                && SectorScreen.coverHeading(1.2).equals("Interest cover")
+                && SectorScreen.coverHeading(Double.NaN).equals("Interest cover")
+                && SectorScreen.COVER_INFO.contains("Below 1×, operating profit cannot cover finance costs."));
+        builders.recogniseWork(0, 0, 100);
+        check.accept("WRD1-C 20 idle sites use none of the available work points",
+                SectorScreen.constructionOutput(120, builders.getUtilisation()).equals("120 building points/month · Available work points used 0%"));
+        builders.recogniseWork(0, 25, 100);
+        check.accept("WRD1-C 20 points used are relative to site capacity after repairs",
+                SectorScreen.constructionOutput(120, builders.getUtilisation()).equals("120 building points/month · Available work points used 25%"));
+        check.accept("WRD1-C 23 Construction gives one short warning instead of the old description",
+                SectorScreen.activity(builders).equals("Fewer builders can delay public and private projects."));
+
+        var shops = new Retail();
+        var sale = new ham.citybuildersim.SectorState();
+        check.accept("WRD1-C 26 an uncounted sale has no result yet",
+                SectorScreen.groceryOrders(shops).equals("Sales available one month after loading."));
+        sale.extras.put("basketsNeeded", 15.0);
+        shops.restore(sale);
+        check.accept("WRD1-C 26 all 15 priced out and none sold",
+                shops.getUnaffordableDemand() == 15 && shops.getProductsSold() == 0
+                && SectorScreen.groceryOrders(shops).equals("No orders at this price"));
+        sale.extras.put("demandAtPrice", 12.5);
+        sale.extras.put("wantedDemand", 12.0);
+        sale.extras.put("productsSold", 12.0);
+        shops.restore(sale);
+        check.accept("WRD1-C 26 all whole orders filled even with three baskets priced out",
+                shops.getUnaffordableDemand() == 3 && SectorScreen.groceryOrders(shops).equals("All orders filled"));
+        sale.extras.put("productsSold", 11.0);
+        shops.restore(sale);
+        check.accept("WRD1-C 26 a short delivery still needs its supply constraint", SectorScreen.groceryOrders(shops) == null);
+    }
 
     /** Words may lie over others by this much before it is a fault (px): a line's own leading, which holds no ink. */
     static final double OVER_WIDE = 2, OVER_TALL = 4;
