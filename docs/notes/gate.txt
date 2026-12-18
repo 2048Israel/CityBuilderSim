@@ -1,10 +1,10 @@
-# gate of Merge batch/SCH1: the 1900 start's schooling and jobs, one batch, one 80 (Jerus, 2026-12-12, desk chat): the founding school seats equal at every level, 200 each ("Increase the starting elementary, middle, high school base numbers aka what the city can support before you build the firsr school"; "Why so few fuking high school seats shouldnt they be equal?"; "Just seats"); jobs ask for a diploma as the equipment arrives, not from 1900 ("have it such that as equipment gets introduced those that require no diploma now requires diploma"; closes ERA1); and the "All fitted" start goes ("Also remove the fitted start"); first in line once FRZ2 is through the box, 0.9.356
+# gate of Merge batch/LST1: the housing market's sale listings pile up (Jerus, 2026-12-17 21:35, desk chat, closing WRS2: "Close and add row before launch"; his own, no place taken): each month's intake stays its own row and rows never merge, so long cities carry 30,000 to 316,000 rows and the month slows (172 ms at 1,646 rows to 373 at 137,233); a short study first for a design that does not change who can buy or sell (WRS2's merged ask did), then the fix to RLY1's bar: cost no faster than the city, sales and prices unchanged or explained, yardsticks recorded, 0.9.357
 # date: 2026-12-18
 # earth-2.bin: named
-# selection: the whole suite - the simulation: AdviceValueOracle.java, AutoBuilder.java, Bank.java, +72 more
+# selection: the whole suite - the simulation: HomeLoan.java, HomeMarket.java
 # nightly: 2026-12-18 03:18 0.9.354 1c0ecd9af 4,000 months: OK in 1092 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 0 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-18-1c0ecd9af-1njo9310
-# suite: 329 harnesses run in 2754s: 320 passed, 9 failed
-# cost: on box: month 13.86 yardsticks (main 13.18, +5.2%), +5.7% at matched load (main scaled to 13.11, the yardstick 6.19 ms against 6.30), 85.8 ms (main 83.0, +3.4%), at 3849646 people, 25 sectors, 449 home-market rows; 315 harnesses, 32.1 s a harness (main 31.6, +1.6%), 10102 s summed, 2754 s wall; over the margin, explained under ## cost (rise 1.06 yardsticks, content 1.54 yardsticks)
+# suite: 315 harnesses run in 2184s: 307 passed, 8 failed
+# cost: on box: month 13.87 yardsticks (main 13.86, +0.1%), +1.7% at matched load (main scaled to 13.64, the yardstick 5.88 ms against 6.19), 81.6 ms (main 85.8, -4.9%), at 3849646 people, 25 sectors, 449 home-market rows; 315 harnesses, 31.8 s a harness (main 32.1, -1.0%), 10004 s summed, 2184 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -36,9 +36,6 @@ DenominationCheck | a decade on, the treasury is the same                       
 DenominationCheck | a decade on, the shops' till is the same                       FAIL  0.0000000000 != 1.3175987962  (1.00 apart)
 DenominationCheck | a decade on, the bank is the same                              FAIL  185.0008013333 != 186.8407734263  (0.00985 apart)
 DenominationCheck | 16 FAILED
-KeptCheck | exit 1
-KeptCheck | Services in the panel, Health, General care: ...each part on the page both months is the same node after every month (25 of 26; made new [Row: (after the top)]) FAIL
-KeptCheck | 1 FAILED
 SectorStatementCheck | exit 1
 SectorStatementCheck | Retail's resale to the households, booked with no fill in the record, was counted off the market in 0 sector-months (SalesFoot.Side.offTheMarket) FAIL
 SectorStatementCheck | 1 FAILED
@@ -48,3 +45,6 @@ Village1900Check | 1 FAILED
 GroundSkipCheck | exit 1
 GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 57 month(s) FAIL
 GroundSkipCheck | 1 FAILED
+KeptCheck | exit 1
+KeptCheck | Services in the panel, Health, General care: ...each part on the page both months is the same node after every month (25 of 26; made new [Row: (after the top)]) FAIL
+KeptCheck | 1 FAILED

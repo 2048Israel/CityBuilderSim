@@ -2154,7 +2154,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 7351 | `GameVersion.VERSION` | `"0.9.356"` | Bump on release. |
+| 7351 | `GameVersion.VERSION` | `"0.9.357"` | Bump on release. |
 | 8387 | `GameVersion.SAVE_FORMAT` | `69` | MKT1: the fare applied, the rider split and the fares banked cannot be recovered from format 68 after the fare policy has moved. |
 | 8390 | `GameVersion.LAUNCH_SAVE_FORMAT` | `0` | The distributed final demo's format, pinned at launch forever; zero keeps prelaunch floor bumps. |
 | 8398 | `GameVersion.OLDEST_LOADABLE_FORMAT` | `69` | The oldest save format this build loads. |
@@ -2479,8 +2479,8 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 209 | `HomeLoan.Terms.PREMIUM` | `premiums(AMORTIZATION_MONTHS)` |  |
 | 288 | `HomeLoan.TAIL` | `.001` | The share of a cell's households under which an offer is not worth weighing: those above the 99.9th percentile of savings or of income (game policy, a rounding of who can ever afford it). |
 | 291 | `HomeLoan.Z_TAIL` | `3.090232306167813` | The standard normal's 99.9th percentile: a lognormal's is exp(Z_TAIL sigma - sigma^2 / 2) times its mean. |
-| 514 | `HomeLoan.Partition.A_LONG` | `Long.SIZE / 3` |  |
-| 546 | `HomeLoan.Reached.STEPS` | `DOWN_TIERS.length` |  |
+| 527 | `HomeLoan.Partition.A_LONG` | `Long.SIZE / 3` |  |
+| 559 | `HomeLoan.Reached.STEPS` | `DOWN_TIERS.length` |  |
 
 ### HomeMarket.java ([map](map/HomeMarket.md))
 
@@ -2516,10 +2516,10 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 117 | `HomeMarket.CLOSING_TAX_PAID` | `"closing tax", PREMIUMS = "premiums", LOANS_ADVANCED = "loans advanced", DOWN_PAYMENTS ...` | The month's flows by name: money lines unless the name starts with "homes" (a count). |
 | 132 | `HomeMarket.STAGE_HOMES` | `"homes that moved stage", TRADED_UP = "homes put up to trade up", TRADED_DOWN = "homes ...` | HO2's flows (trades()): the homes the month's stage movers brought into the cells that buy; the homes their traders sought, of which those they bought that month and those whose owners found no doo... |
 | 135 | `HomeMarket.SELLERS` | `{ "Real Estate", "estate", "outbound", "default", "spare", "trade" }` |  |
-| 471 | `HomeMarket.Closed.NONE` | `new Closed(0, 0, 0, 0, 0, 0, 0, 0)` |  |
-| 1403 | `HomeMarket.ASKS_HELD` | `1<<16` | The most grid points askAt() holds (SSP1): past them it works the point out each time, as it did. |
-| 1633 | `HomeMarket.OLDEST_FIRST` | `(a, b) -> Integer.compare(b.age, a.age)` | WRS1: a lot's rows in the order its sale takes them (sellLot()), the longest listed first; rows listed as long keep the lot's order, and share. |
-| 2359 | `HomeMarket.TRADE_LEAST` | `1e-6` | The fewest homes a trade of the month closes (REV-HO2): a trade whose asks come to less closes none of them and its traders keep their homes. |
+| 600 | `HomeMarket.Closed.NONE` | `new Closed(0, 0, 0, 0, 0, 0, 0, 0)` |  |
+| 1533 | `HomeMarket.ASKS_HELD` | `1<<16` | The most grid points askAt() holds (SSP1): past them it works the point out each time, as it did. |
+| 1765 | `HomeMarket.OLDEST_FIRST` | `(a, b) -> Integer.compare(b.age, a.age)` | WRS1: a lot's rows in the order its sale takes them (sellLot()), the longest listed first; rows listed as long keep the lot's order, and share. |
+| 2508 | `HomeMarket.TRADE_LEAST` | `1e-6` | The fewest homes a trade of the month closes (REV-HO2): a trade whose asks come to less closes none of them and its traders keep their homes. |
 
 ### Household.java ([map](map/Household.md))
 
@@ -10344,7 +10344,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 3518 | `HomeMarketCheck.LANDLORD_YIELD` | `ham.citybuildersim.sectors.RealEstate.LANDLORD_YIELD` |  |
 | 4528 | `HomeMarketCheck.GSON` | `new com.google.gson.Gson()` | ---- 20 ---- |
 | 5830 | `HomeMarketCheck.VACANT_BLOCKS` | `1` | The blocks of Low-Rise Apartments sections 28 and 29 stand at the village's founding beyond its three, so a class has whole homes vacant to sell (MED2, 2026-12-04: on its path the village let every... |
-| 7284 | `HomeMarketCheck.SINGLES` | `40, COUPLES_ = 10` |  |
+| 7293 | `HomeMarketCheck.SINGLES` | `40, COUPLES_ = 10` |  |
 
 ### HomePowerCheck.java ([map](map/HomePowerCheck.md))
 
@@ -10381,14 +10381,14 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 84 | `HomeRowsCheck.RE_CASH` | `1e8` | Real Estate's cash for a sale: more than any lot here costs. |
 | 86 | `HomeRowsCheck.TOL` | `1e-12` | What a figure may differ from its twin's before a check calls it moved: a rounding of the arithmetic. |
 | 88 | `HomeRowsCheck.HOUSEHOLDS` | `1000, RICH_SAVINGS = 1e6` | The households of each cell, and what each saves when a household buys (a seller's cell is given none: its receipts are then read whole). |
-| 344 | `HomeRowsCheck.TIED` | `{ Row.owing(Kind.ESTATE, 0, 0, 3.0, true, 1), Row.owing(Kind.ESTATE, 2, 1, 2.0, false, ...` | The book of section 2: an estate's row listed three months, two rows listed one month (the tie, of other homes), and a row not listed. |
-| 539 | `HomeRowsCheck.SALE_MONTHS` | `10, SALES_OF_THE_BOOK = 12, BOOK_AGES = 8, ROWS_AN_AGE = 8` | Section 6: the months of sales, the sales a book of homes would take to sell out (each a share of it), the ages of its rows and the rows of an age. |
-| 541 | `HomeRowsCheck.DUST` | `1e-9` | The slack a sum of homes may differ from the rows' before a month is said to have sold one more: the model's own dust. |
-| 618 | `HomeRowsCheck.AT_MID` | `.85, AT_LO =.5, FALLS_TO =.7` | The market a staged book is put up at, as fractions of the first quote held (the grid's point n0): a second estate's row between, the rows that will stand under the market at half, and the market t... |
-| 620 | `HomeRowsCheck.MUST` | `{ Kind.ESTATE, Kind.DEFAULT, Kind.SPARE, Kind.TRADE, Kind.OUTBOUND }` | The sellers who must, as the book takes them in: an estate's, a default's, a spare home's, a trade's (the cells 0 to 3) and an outbound's (no cell). |
-| 622 | `HomeRowsCheck.OVER_HOMES` | `1.5, UNDER_HOMES = 1, MID_HOMES = 1.2` | A staged book's rows in homes: each kind's row that stands over the market, each kind's under it, and the second estate's between. |
-| 624 | `HomeRowsCheck.MID` | `Row.plain(Kind.ESTATE, 0, 4, MID_HOMES)` | The second estate's row, a cell of its own (its seller's row between the first estate's and the market). |
-| 842 | `HomeRowsCheck.UNDER_WATER` | `.9, DEEP = 1.2` | Section 10: the loans of the rows under water, in times the first quote held: over the market the month falls to and under the rows' schedule; and deeper, over their schedule too. |
+| 371 | `HomeRowsCheck.TIED` | `{ Row.owing(Kind.ESTATE, 0, 0, 3.0, true, 1), Row.owing(Kind.ESTATE, 2, 1, 2.0, false, ...` | The book of section 2: an estate's row listed three months, two rows listed one month (the tie, of other homes), and a row not listed. |
+| 613 | `HomeRowsCheck.SALE_MONTHS` | `10, SALES_OF_THE_BOOK = 12, BOOK_AGES = 8, ROWS_AN_AGE = 8` | Section 6: the months of sales, the sales a book of homes would take to sell out (each a share of it), the ages of its rows and the rows of an age. |
+| 615 | `HomeRowsCheck.DUST` | `1e-9` | The slack a sum of homes may differ from the rows' before a month is said to have sold one more: the model's own dust. |
+| 692 | `HomeRowsCheck.AT_MID` | `.85, AT_LO =.5, FALLS_TO =.7` | The market a staged book is put up at, as fractions of the first quote held (the grid's point n0): a second estate's row between, the rows that will stand under the market at half, and the market t... |
+| 694 | `HomeRowsCheck.MUST` | `{ Kind.ESTATE, Kind.DEFAULT, Kind.SPARE, Kind.TRADE, Kind.OUTBOUND }` | The sellers who must, as the book takes them in: an estate's, a default's, a spare home's, a trade's (the cells 0 to 3) and an outbound's (no cell). |
+| 696 | `HomeRowsCheck.OVER_HOMES` | `1.5, UNDER_HOMES = 1, MID_HOMES = 1.2` | A staged book's rows in homes: each kind's row that stands over the market, each kind's under it, and the second estate's between. |
+| 698 | `HomeRowsCheck.MID` | `Row.plain(Kind.ESTATE, 0, 4, MID_HOMES)` | The second estate's row, a cell of its own (its seller's row between the first estate's and the market). |
+| 916 | `HomeRowsCheck.UNDER_WATER` | `.9, DEEP = 1.2` | Section 10: the loans of the rows under water, in times the first quote held: over the market the month falls to and under the rows' schedule; and deeper, over their schedule too. |
 
 ### HouseholdCheck.java ([map](map/HouseholdCheck.md))
 

@@ -322,9 +322,22 @@ public final class HomeLoan {
             return false;
         }
 
+        /**
+         * Can the rest of this door's prices be skipped after a refusal? At each tier neither the down payment nor
+         * the payments in the three income tests fall with price. Stop only outside the upper edge of under() at
+         * every tier. Inside the rounding band even the next price gets its own closed-form test.
+         */
+        boolean beyond(Needs n) {
+            for (int j = 0; j < n.income.length; j++)
+                if (n.savings[j] <= upper(savings) && n.income[j] <= upper(income)) return false;
+            return true;
+        }
+
+        private static double upper(double cut) { return cut * (1 + 1e-9); }
+
         private static boolean under(double x, double cut, Needs n, int which, int j) {
             if (!(x < Double.POSITIVE_INFINITY)) return false;
-            return x < cut * (1 - 1e-9) || x <= cut * (1 + 1e-9) && n.share(which, j) >= TAIL;
+            return x < cut * (1 - 1e-9) || x <= upper(cut) && n.share(which, j) >= TAIL;
         }
     }
 

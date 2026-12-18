@@ -18,6 +18,19 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.357 — LST1, sale listings in a long city — 2026-12-18, ready, see docs/queue/LST1-notes.md
+The housing market now looks up each class's asking prices in order.
+Once a buyer has found the cheapest offers it can finance up to the
+existing limit, it can skip the rest. Each seller keeps the same
+prices, debts and place in line. In a city with 16,000 people and
+114,000 unsold rows, the month fell from 192 to 108 ms of CPU time.
+Sales and prices matched throughout the replay. All eight files of
+the default playtest trace were byte-identical. The same checks now
+count prices tested, check which offer wins a tie and verify loan
+balances after partial sales. A partial sale also releases the
+records used to settle it.
+Cost at the gate: on box: month 13.87 yardsticks (main 13.86, +0.1%), +1.7% at matched load (main scaled to 13.64, the yardstick 5.88 ms against 6.19), 81.6 ms (main 85.8, -4.9%), at 3849646 people, 25 sectors, 449 home-market rows; 315 harnesses, 31.8 s a harness (main 32.1, -1.0%), 10004 s summed, 2184 s wall.
+
 ### 0.9.356 — SCH1, schooling and jobs in a 1900 city — 2026-12-12, ready, see docs/queue/SCH1-notes.md
 A new city starts in 1900 with 200 elementary, 200 middle and 200 high school seats. Attendance still follows the year. A works now hires hands trained on the job for its older machinery and asks for more diploma holders as it fits new tools. In buildings without equipment, diploma requirements rise with historical high school completion. The founding screen opens every new city with the equipment of 1900. Existing cities founded with all equipment fitted can still load. Building orders include the crew, equipment deliveries and supplier costs for the quantity chosen. A mechanised farm can sell the crops its horses used to eat.
 Cost at the gate: on box: month 13.86 yardsticks (main 13.18, +5.2%), +5.7% at matched load (main scaled to 13.11, the yardstick 6.19 ms against 6.30), 85.8 ms (main 83.0, +3.4%), at 3849646 people, 25 sectors, 449 home-market rows; 315 harnesses, 32.1 s a harness (main 31.6, +1.6%), 10102 s summed, 2754 s wall; over the margin, explained under ## cost (rise 1.06 yardsticks, content 1.54 yardsticks). rise: 1.06 yardsticks — direct model-thread CPU on the gate box over LongPlaytest months 2000–2399. At matched load RLY1 takes 12.565 yardsticks per month and repaired SCH1 takes 13.625. The same SCH1 city before the repairs took 15.132. content: 1.54 yardsticks — the buyer search reaches 269,579 eligible offers a month against RLY1's 147,354. Applying RLY1's cost per reached offer to the additional volume gives 1.536 yardsticks. The whole home market takes 1.675 more on the direct clock, and the rest of the month takes 0.615 less. The paired runs and four native-city controls are in the December 18 cost section of SCH1-notes.md.
