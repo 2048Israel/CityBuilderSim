@@ -5305,6 +5305,11 @@ public final class KeptBench {
         return out;
     }
 
+    /** A single building's equipment row, isolated from other users of the same piece. */
+    public List<String> equipmentCard(ham.citybuildersim.ResearchView.PieceRow row) {
+        return signatureOf(ui.sectorScreen.equipmentCards(List.of(row)));
+    }
+
     /** Any node's signature as signature() writes a page's, a line a node, the node first (KMW1's pages, KeptSizesBench). */
     public static List<String> signatureOf(Node root) {
         List<String> out = new ArrayList<>();

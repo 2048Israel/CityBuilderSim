@@ -4761,10 +4761,20 @@ public class KeptCheck {
             check("...where it came from, the month and the years ahead as the discovery says them", farmsShown.contains(String.format(java.util.Locale.ROOT,
                     "\"Local discovery %s · %.1f years ahead of global adoption\"", CityCalendar.format(d.month()), d.yearsAhead())));
             check("...what it does, in the entry's words", d.entry().effect().isBlank() || farmsShown.contains(d.entry().effect()));
-            boolean cannot = !Double.isFinite(tractor.verdict().earnsBack()) || !Double.isFinite(tractor.verdict().cost());
-            check("...and, as the model prices it (" + tractor.verdict().kind() + (cannot ? ", no gain to be had" : "")
-                            + "), what it earns back or that its gain cannot be had",
-                    cannot ? farmsShown.contains("\"Savings unavailable\"") : farmsShown.contains("Savings "));
+            // The grain farm also has a tractor. Check this farm's own card as well as the whole page.
+            EquipmentFit.Verdict priced = tractor.verdict();
+            String savings = "Savings " + Money.money(priced.earnsBack()) + " · Cost " + Money.money(priced.cost()) + " · Life ";
+            List<String> card = fx(() -> bench.equipmentCard(tractor));
+            check("WRD1-C 16 Mixed Farm tractor shows the model's savings and cost together (" + savings + "...)",
+                    Double.isFinite(priced.earnsBack()) && Double.isFinite(priced.cost())
+                    && farmsShown.contains(savings) && has(card, "Label \"" + savings) && !has(card, label("Savings unavailable")));
+            EquipmentFit.Verdict missing = EquipmentFit.judge(tractorPiece, farm, town.getMonth(), tractor.unfitted(),
+                    Double.NaN, priced.cost(), priced.realRate(), priced.hurdle(), town.getResearch());
+            var unpriced = new ResearchView.PieceRow(farm, tractorPiece, tractor.buildings(), tractor.unfitted(), tractor.onSite(), missing, d);
+            List<String> unavailable = fx(() -> bench.equipmentCard(unpriced));
+            check("WRD1-C 16 unknown savings are unavailable even with a known cost",
+                    !Double.isFinite(missing.earnsBack()) && Double.isFinite(missing.cost())
+                    && has(unavailable, label("Savings unavailable")) && !has(unavailable, " · Cost "));
         }
         fx(() -> lose.on(bench));
         pageReshapedCaused(town, bench, farms, 96, List.of(
