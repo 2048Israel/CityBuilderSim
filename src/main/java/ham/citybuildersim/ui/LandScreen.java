@@ -699,8 +699,9 @@ final class LandScreen {
         double liveUsd = g.landPriceUsd(q.ids());
         double liveLocal = g.landPriceLocal(q.ids());
         if (!sameMoney(liveUsd, q.usd()) || !sameMoney(liveLocal, q.local())) return false;
-        return g.landNeedsFunding(q.ids()) == q.needsFunding()
-                && g.landTopUpCovers(q.ids()) == q.topUpCovers();
+        boolean liveNeedsFunding = g.landNeedsFunding(q.ids());
+        boolean liveTopUp = liveNeedsFunding && g.landTopUpCovers(q.ids());
+        return liveNeedsFunding == q.needsFunding() && liveTopUp == q.topUpCovers();
     }
 
     private static boolean sameMoney(double a, double b) {

@@ -810,6 +810,8 @@ final class MapView {
         hoveredShapesFor = Long.MIN_VALUE;
         hoveredCells = List.of();
         hoveredEdge = new double[4][0];
+        shapeDropNote = null;
+        lastPickTagBox = null;
         panelSyncFor = null;
         bought = null;
         hideBuyCard();
@@ -6090,14 +6092,12 @@ final class MapView {
     void setLandTools(boolean on) {
         if (on) {
             if (!expanded) ground();
-            boolean retried = quickPickRead.failed() || offerRead.failed();
+            // Already open: never auto-retry a failed read on ordinary panel redraws (REV-LND1-B #15).
+            if (landTools) return;
             // REV-LND1-B #15: retry any read that failed while closed (or previously failed) upon opening the office.
+            boolean retried = quickPickRead.failed() || offerRead.failed();
             quickPickRead.retryFailed();
             offerRead.retryFailed();
-            if (landTools) {
-                if (retried) syncLandPanel();
-                return;
-            }
             landTools = true;
             panelSyncFor = ui.game != null ? cardKey(picks.live(ui.game)) + "|" + pickDropNote() : null;
             layMode();

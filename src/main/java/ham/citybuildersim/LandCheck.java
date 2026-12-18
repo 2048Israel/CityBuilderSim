@@ -4560,17 +4560,25 @@ public class LandCheck {
                 World.Key medellinKey = World.Key.earth(Founding.DEFAULT_WORLD_SEED, 6.25, -75.57, EarthData.EARTH_2);
                 LandManager med = new LandManager(null, null, () -> medellinKey, () -> 0);
                 med.updateMarket(0);
-                for (int k = 0; k < 4; k++) {
-                    java.util.List<LandParcel> sl = med.getListing();
-                    if (sl.isEmpty()) break;
-                    LandParcel steepPick = sl.stream()
-                            .max(java.util.Comparator.comparingDouble(p -> p.getReliefKm2(CityLand.RELIEF_STEEP) + p.getReliefKm2(CityLand.RELIEF_VERY_STEEP)))
-                            .orElse(sl.get(0));
-                    med.buyParcel(steepPick.getId(), 1e12, 0);
+                World medW = World.of(medellinKey);
+                CityLand medLand = med.getCityLand();
+                long sx = medLand.siteX(), sy = medLand.siteY();
+                long steepX = -1, steepY = -1;
+                for (int r = 8; r <= 240 && steepX < 0; r += 8) {
+                    for (int dy = -r; dy <= r && steepX < 0; dy += 8) {
+                        for (int dx = -r; dx <= r && steepX < 0; dx += 8) {
+                            if (Math.max(Math.abs(dx), Math.abs(dy)) != r) continue;
+                            long px = sx + dx, py = sy + dy;
+                            if (!medLand.ownsPlot(px, py) && World.dry(medW.terrainAt(px, py)) && medW.reliefAt(px, py) >= World.STEEP) {
+                                steepX = px; steepY = py;
+                            }
+                        }
+                    }
                 }
+                if (steepX >= 0) med.buyRectForTest(steepX - 8, steepY - 8, steepX + 8, steepY + 8, 1);
                 double medOwned = med.getLinkedOwnedSqFt();
                 double medBuild = med.getLinkedBuildableDrySqFt();
-                double medSlope = med.reliefSqFt(CityLand.RELIEF_STEEP) + med.reliefSqFt(CityLand.RELIEF_VERY_STEEP);
+                double medSlope = med.getSlopeSqFt();
                 report("Finding 5 (Medellin): getLinkedBuildableDrySqFt() excludes steep slopes (" + LandManager.areaWords(medBuild) + " < " + LandManager.areaWords(medOwned) + ")",
                         medSlope > 0 && Math.abs((medOwned - medSlope) - medBuild) <= 1e-3,
                         String.format("owned=%.1f slope=%.1f buildable=%.1f", medOwned, medSlope, medBuild));

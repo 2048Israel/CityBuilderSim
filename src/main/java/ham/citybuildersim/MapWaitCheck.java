@@ -1926,15 +1926,6 @@ public final class MapWaitCheck {
         if (!returned) { gate.letGo(); return; }
         boolean pending = returned && gate.stuck(1) && b.quickPicksPending();
         check("the first office draw returns while QUICK_PICKS computes dry quick picks", pending && b.quickPickButtonsShown() == 0);
-        // Finding 14: while land-quick-picks is held, hover on land-quote still finishes without waiting on quick picks!
-        long[] hov = frontierPlot(b, c.g.getCityLand(), c.g.getLandManager().getMarket());
-        if (hov != null) {
-            b.hoverPlot(hov[0], hov[1]);
-            long deadline = System.currentTimeMillis() + 3_000;
-            while (!b.hoverVisible() && System.currentTimeMillis() < deadline) Thread.sleep(25);
-            check("Finding 14: hover quote on land-quote completes while land-quick-picks is held", b.hoverVisible() && b.quickPicksPending());
-            b.exitPointer();
-        }
         MapWaitBench.RowsRead first = b.quickPicksRead();
         gate.letGo();
         check("the office opens without waiting for quick picks to finish", open.ends() && open.threw == null);
@@ -1956,6 +1947,30 @@ public final class MapWaitCheck {
         check("the retried answer populates the quick-pick buttons without another input",
                 settled && !b.quickPicksPending() && b.quickPickButtonsShown() > 0);
         check("the first office draw, its reopening and the answered redraw read nothing of the Earth's file on FX", fxReads(gate) == 0);
+
+        // Finding 14b: while ONLY land-quick-picks is held, hovering a frontier square still completes on land-quote without waiting!
+        {
+            long[] hov = frontierPlot(b, c.g.getCityLand(), c.g.getLandManager().getMarket());
+            if (hov != null) {
+                double[] bounds = b.freeBounds();
+                b.putPlot(hov[0], hov[1], (bounds[0] + bounds[2]) / 2, bounds[3] / 2);
+                b.settle(false);
+                Gate gIso = coldInputs(fixture, b);
+                gIso.hold((pos, t) -> t.getName().equals("land-quick-picks") || t.getName().equals(FX));
+                held[0] = gIso;
+                b.coldQuickPicks();
+                b.redrawOffice();
+                boolean stuckQp = gIso.stuck(1) && b.quickPicksPending();
+                b.hoverPlot(hov[0], hov[1]);
+                long deadline = System.currentTimeMillis() + 3_000;
+                while (!b.hoverVisible() && System.currentTimeMillis() < deadline) Thread.sleep(25);
+                check("Finding 14: hover quote on land-quote completes while land-quick-picks is held",
+                        stuckQp && b.hoverVisible() && b.quickPicksPending());
+                b.exitPointer();
+                gIso.letGo();
+                b.settleQuickPicks();
+            }
+        }
 
         // Finding 15b: if quickPickRead fails AFTER closing the office, reopening must still retry with a fresh ticket!
         {
@@ -2148,24 +2163,26 @@ public final class MapWaitCheck {
 
             // Finding 21: edited multi-draft Cash buy, Vault buy, and Funded buy through the real panel buttons debit exact quoted totals to the cent.
             int lvl = market.getLevel();
-            long step = 1L << lvl, maxIdx = (World.SIDE >> lvl) - 1;
-            long baseKey = LandMap.blockAt(lvl, at[0], at[1]);
-            long bx0 = LandMap.blockX(baseKey), by0 = LandMap.blockY(baseKey);
-            // Add two orthogonal neighbours of the clicked block to form an L-shaped multi-draft pick.
+            long maxIdx = (World.SIDE >> lvl) - 1;
+            // Search frontier blocks for an L-shaped 3-block edit forming 2+ drafts via real map clicks.
             boolean madeMulti = false;
-            for (long[][] pair : new long[][][] {
-                    { { 1, 0 }, { 0, 1 } }, { { -1, 0 }, { 0, 1 } }, { { 1, 0 }, { 0, -1 } }, { { -1, 0 }, { 0, -1 } } }) {
-                long bx1 = bx0 + pair[0][0], by1 = by0 + pair[0][1];
-                long bx2 = bx0 + pair[1][0], by2 = by0 + pair[1][1];
-                if (bx1 < 0 || by1 < 0 || bx1 > maxIdx || by1 > maxIdx || bx2 < 0 || by2 < 0 || bx2 > maxIdx || by2 > maxIdx) continue;
-                if (land.grid().cover(lvl, bx1, by1) == LandGrid.ALL || land.grid().cover(lvl, bx2, by2) == LandGrid.ALL) continue;
-                b.closeOffer();
-                b.settle(false);
-                b.clickPlotDirect(at[0], at[1]);
-                long[] r1 = LandMap.blockRect(lvl, LandMap.blockKey(bx1, by1));
-                long[] r2 = LandMap.blockRect(lvl, LandMap.blockKey(bx2, by2));
-                long[] p1 = unownedPlotIn(land, r1), p2 = unownedPlotIn(land, r2);
-                if (p1 != null && p2 != null) {
+            for (long baseKey : findFrontierBlocks(land, lvl)) {
+                if (madeMulti) break;
+                long bx0 = LandMap.blockX(baseKey), by0 = LandMap.blockY(baseKey);
+                long[] p0 = unownedPlotIn(land, LandMap.blockRect(lvl, baseKey));
+                if (p0 == null) continue;
+                for (long[][] pair : new long[][][] {
+                        { { 1, 0 }, { 0, 1 } }, { { -1, 0 }, { 0, 1 } }, { { 1, 0 }, { 0, -1 } }, { { -1, 0 }, { 0, -1 } } }) {
+                    long bx1 = bx0 + pair[0][0], by1 = by0 + pair[0][1];
+                    long bx2 = bx0 + pair[1][0], by2 = by0 + pair[1][1];
+                    if (bx1 < 0 || by1 < 0 || bx1 > maxIdx || by1 > maxIdx || bx2 < 0 || by2 < 0 || bx2 > maxIdx || by2 > maxIdx) continue;
+                    if (land.grid().cover(lvl, bx1, by1) == LandGrid.ALL || land.grid().cover(lvl, bx2, by2) == LandGrid.ALL) continue;
+                    long[] p1 = unownedPlotIn(land, LandMap.blockRect(lvl, LandMap.blockKey(bx1, by1)));
+                    long[] p2 = unownedPlotIn(land, LandMap.blockRect(lvl, LandMap.blockKey(bx2, by2)));
+                    if (p1 == null || p2 == null) continue;
+                    b.closeOffer();
+                    b.settle(false);
+                    b.clickPlotDirect(p0[0], p0[1]);
                     b.clickPlotDirect(p1[0], p1[1]);
                     b.clickPlotDirect(p2[0], p2[1]);
                     b.draftReady();
@@ -2188,6 +2205,9 @@ public final class MapWaitCheck {
                 check("Finding 21: edited multi-draft Cash buy via panel Buy debits exact quoted local price to the cent (quoted="
                         + multiLocal + " debited=" + cashDebited + ")",
                         boughtMulti && !b.hasPick() && Math.abs(cashDebited - multiLocal) <= 1e-5);
+            } else {
+                b.closeOffer();
+                b.settle(false);
             }
 
             // Vault buy through panel Buy button.
