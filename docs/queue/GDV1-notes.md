@@ -48,3 +48,36 @@ The report is `docs/studies/GDV1.md`.
 - **What a player sees monthly:** History's "GDP (month)" trace, the Economy page's "this month",
   Summary's "Monthly GDP", the time-skip report's "Monthly GDP" change. The strip, History's
   "GDP (yr)" and the Economy page's trend are twelve-month figures.
+- **The crews' price, measured** (third probe, AUTO2 seeds 0-7, `target/gdv1/main3/`, columns
+  `cx_points`, `cx_receipts`, `c_handed`): seed 0 sells a steady ~250-274 points a month, priced
+  1.19-1.37 a point with nothing on site and 0.10-0.14 with a small site open; the statement books the
+  sale a month after the points. Verified in the source: `BuildingManager.pricePerPointOf` (283) takes
+  the founding cost per point of the points owed on site, else the standing city's mix;
+  `worldPricePerPoint` (311) is the exchange rate times it; `exportPriceOf` (7476) is 0 past
+  `BuildersShort.KNEE_MONTHS` (47, = `BusinessInvestment.BACKLOG_MONTHS_BEFORE_EXPANDING`, 9).
+- **Counterfactuals** (`target/gdv1/cf.py`, `cf-main.txt`; sd of monthly log change, median of 8 seeds,
+  years 1-3 / 4-10 / 11-50): as booked 142.1 / 41.2 / 18.6%; the crews' points at their trailing
+  12-month median price 141.7 / 25.6 / 15.1%; no crew exports at all 142.2 / 31.8 / 15.0%;
+  construction's net term at its 12-month mean 11.6 / 6.5 / 5.3%; the economy without the builders
+  24.7 / 7.3 / 7.7%. Quarterly sums barely help (51.7 / 37.1 / 16.0%): the bursts last ~10 months.
+- **Founding years** (`target/gdv1/trend.py`): population grows 9.8% a month on average and never
+  falls; about its own 7-month trend it swings 1.8%. Demand grows 9.0% a month, falls in 3% of months,
+  4.9% about its trend. GDP falls in 32% of months. Population 24 at month 2, ~200 at 12, ~500-680 at 36.
+- **fx** (`target/gdv1/fx.py`, `fx2.py`): main 3.78% in years 11-50; 2.85% without the money reforms'
+  resets (|change| > 20%, 1.8 a run, CUR1); GDP does not jump at those months.
+- **Real figures** (helpers, `target/gdv1/real/real.md`): monthly GDP sd of log change, SA: Canada
+  0.34% (36-10-0434-01, 1997-2019), UK 0.52% (ONS ECY2); quarterly SA: US 0.63% (NIPA 1.1.5),
+  Canada 1.09% (36-10-0104-01; NSA 4.35%), Estonia 2.66%, Malta 2.12% (Eurostat namq_10_gdp,
+  1995-2019). Retail sales SA m/m 0.63-1.05% (FRED RSAFS, StatCan 20-10-0008-01). Tumbler Ridge BC:
+  3 people in 1981, 3,833 in 1984 (secondary, Halseth 2002).
+
+## Calls
+
+- ★ The two policies are AUTO2 and ZERO_HOT: the ensemble's other three run AUTO2's path until month
+  600 or 1800, so within years 1-50 only ZERO_HOT (0% from month 42) differs. ZERO_HOT's run ends at
+  402; its years 11-50 are months 121-402.
+- ★ The swing's measure is the desk's (sample sd of monthly log changes, months with GDP <= 0
+  dropped); the split uses contributions (part's change over last month's GDP), which sum to GDP's
+  growth exactly, and their covariance shares.
+- ★ Probes on the gate box, scratch clone `/home/jerus/cbs/scratch-GDV1` at `c0f7cd42b`, while
+  `check-box.sh --status` showed it free; 8 JVMs at a time, my own PIDs (336248, 483283, 765315).
