@@ -844,7 +844,6 @@ public final class MoneyBench {
 
     /** The verdict's chip and the gauge's figure, as the page says them. */
     public static String stanceWord(ham.citybuildersim.Bank bank) { return BankScreen.stanceWord(bank); }
-    public static String bankLabel(ham.citybuildersim.SectorStatements.Row row) { return BankLabels.label(row); }
 
     public static String capital(ham.citybuildersim.Bank bank) { return BankScreen.capitalFigure(bank); }
 

@@ -909,6 +909,9 @@ public class FinancesPanelCheck {
             List<FinancesBench.Block> blocks = b.blocks();
             says(form, blocks, "owns-total", b.money(cb.owns()));
             says(form, blocks, "owes-total", b.money(cb.owes()));
+            check("the balance names carrying value and shows face and market values" + form,
+                    b.says("CARRYING VALUE") && b.says("Face value " + b.money(ledger.getAllPrincipal()))
+                    && b.says("Market value " + b.money(ledger.getTotalMarketValue())), b.words().toString());
             says(form, blocks, "treasury", b.money(cb.treasury()));
             says(form, blocks, "fund", cb.fundWorth() > 0 ? b.money(cb.fundWorth()) : "empty");
             int at = 0;
@@ -1265,6 +1268,26 @@ public class FinancesPanelCheck {
 
     static void setRule(TreasuryFund.WithdrawalRule rule) throws Exception { FollowBench.fx(() -> { g.setFundWithdrawalRule(rule); return null; }); }
 
+    /** A buy larger than free cash, at both steps of review and with either input unit. */
+    static void limitedBuy() throws Exception {
+        String key = FundLedger.bondKey(g.getBondMarket().getBonds().get(0).id());
+        double free = g.fundCashFree();
+        FundView.Quote fill = FundView.quote(g, new FundView.Order(key, true, true, free, 0));
+        check("fixture: the fund can buy a positive face value with free cash", free > 0 && fill != null && fill.units() > 0);
+        if (fill == null) return;
+        for (boolean byAmount : new boolean[]{true, false}) for (boolean review : new boolean[]{false, true}) {
+            double ask = 2 * (byAmount ? free : fill.units());
+            java.util.Map<String, String> values = b.fundBuy(key, ask, byAmount, review);
+            check("cash-limited buy shows only the order that can be placed and the position it would leave, by amount "
+                    + byAmount + ", review " + review, Money.money(free).equals(values.get("Order limited to free cash"))
+                    && (Money.money(fill.units()) + " face value · " + Money.money(fill.money())).equals(values.get("Buy"))
+                    && (Money.money(fill.unitsAfter()) + " face value").equals(values.get("Position after fill"))
+                    && (Money.money(free) + " → " + Money.money(fill.cashAfter())).equals(values.get("Free cash"))
+                    && values.get("Action").startsWith(review ? "Place order · buy " : "Review · buy ")
+                    && values.get("Action").contains(Money.money(free)), values.toString());
+        }
+    }
+
     static void oneFund() throws Exception {
         b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
         TreasuryFund fund = g.getFund();
@@ -1278,6 +1301,7 @@ public class FinancesPanelCheck {
         // (Section 15 left the treasury at what its tickets needed: it is given cash to pay in from.)
         cash(Math.max(g.getCash(), 100_000));
         FollowBench.fx(() -> { g.fundPayIn(g.getCash() * .1); return null; });
+        limitedBuy();
         // (Section 5 emptied the fund and played on, so what it holds now is what its rule has bought since.)
         check("fixture: it holds shares, several of them, and cash", FundView.positions(g).stream().filter(FundView.Position::isShare).count() >= 2
                 && fund.getCash() > 0, fund.getCash() + " in its cash, " + g.getCash() + " in the treasury, " + FundView.positions(g).size() + " holdings");
@@ -1389,6 +1413,8 @@ public class FinancesPanelCheck {
             check("...what it owes is the model's figure, " + Money.money(g.fundTransferDue()) + ", the month's dividends and coupons" + form,
                     same(g.fundTransferDue(), owed) && Money.money(g.fundTransferDue()).equals(b.fundOwes("due")) && Money.money(owed).equals(b.fundOwes("earned")),
                     b.fundOwes("due") + " / " + b.fundOwes("earned") + " against " + Money.money(owed));
+            if (FundView.portfolio(g).transferShort() == 0)
+                check("Income reports the active rule in the transfer tile" + form, "Previous month's income".equals(b.transferNote()), b.transferNote());
             check("...and the steps dial is drawn only under A share of its worth" + form, !b.rulesSay("MONTHLY WITHDRAWAL") && !b.rulesSay("ESTIMATE"));
             if (!wide) check("...the rules still docked" + form, FinancesBench.FUND_DOCK.equals(b.docked()) && b.dockedCards() == 1);
 
@@ -1610,8 +1636,9 @@ public class FinancesPanelCheck {
         check("the ticket says the free cash for an order, " + Money.money(desk.cashFree()) + state + form, card.contains(wordOf("loansFree", g, desk.cashFree())));
         String past = wordOf("loansPastTheRule", desk);
         check("the ticket says an order is held to the free cash, not to the rule's room, so it can take the fund past its share of its worth (REV-LP4)" + state + form,
-                card.contains(past) && past.contains("Order limit · Free cash reserved now for next month.")
-                        && past.contains("Exceeding the " + Math.round(100 * LoanPackage.FUND_SHARE) + "% loan limit suspends automatic purchases."), past);
+                card.contains(past) && past.contains("Free cash reserved now for next month.")
+                        && past.contains("Manual orders can exceed the " + Math.round(100 * LoanPackage.FUND_SHARE) + "% loan limit.")
+                        && past.contains("Automatic insured loan purchases stop at the limit."), past);
     }
 
     static void loans() throws Exception {

@@ -106,6 +106,124 @@ import javafx.scene.control.Labeled;
  */
 public class MoneyPagesCheck {
 
+    // REV-WRD1-B: an independent contract for the captions next to the figures. Key by account,
+    // since the same words can occur twice and the row order can change with the city.
+    private static final java.util.Map<String, String> EXPECTED = java.util.Map.ofEntries(
+            java.util.Map.entry(CentralBankStatements.I_INCOME_HEAD, "Interest and gains"),
+            java.util.Map.entry(CentralBankStatements.I_WINDOW, "Window interest"),
+            java.util.Map.entry(CentralBankStatements.I_ADVANCES, "Interest on treasury advances"),
+            java.util.Map.entry(CentralBankStatements.I_COUPONS, "City bond coupons"),
+            java.util.Map.entry(CentralBankStatements.I_ACCRETED, "Discount accretion less premium amortisation"),
+            java.util.Map.entry(CentralBankStatements.I_GAINS, "Realised bond gains"),
+            java.util.Map.entry(CentralBankStatements.I_INCOME, "Total income"),
+            java.util.Map.entry(CentralBankStatements.I_EXPENSE_HEAD, "Interest expense"),
+            java.util.Map.entry(CentralBankStatements.I_RESERVES, "Interest on bank reserves"),
+            java.util.Map.entry(CentralBankStatements.I_EXPENSE, "Total interest expense"),
+            java.util.Map.entry(CentralBankStatements.I_PROFIT, "NET PROFIT"),
+            java.util.Map.entry(CentralBankStatements.I_USE_HEAD, "Profit allocation"),
+            java.util.Map.entry(CentralBankStatements.I_RECOVERED, "Prior losses covered"),
+            java.util.Map.entry(CentralBankStatements.I_TO_REMIT, "Due to treasury next month"),
+            java.util.Map.entry(CentralBankStatements.I_CARRIED, "New loss carried forward"),
+            java.util.Map.entry(CentralBankStatements.I_KEPT, "RETAINED PROFIT"),
+            java.util.Map.entry(CentralBankStatements.I_MEMO_HEAD, "Outside net profit"),
+            java.util.Map.entry(CentralBankStatements.I_REMITTED, "Prior profit remitted to treasury"),
+            java.util.Map.entry(CentralBankStatements.I_LOSS_CARRIED, "Loss carried forward"),
+            java.util.Map.entry(CentralBankStatements.I_VAULT_INTEREST, "Interest retained in foreign reserves"),
+            java.util.Map.entry(CentralBankStatements.S_WINDOW, "Bank advances"),
+            java.util.Map.entry(CentralBankStatements.S_WINDOW_INTEREST_DUE, "Window interest receivable"),
+            java.util.Map.entry(CentralBankStatements.S_TREASURY, "Treasury advances"),
+            java.util.Map.entry(CentralBankStatements.S_PAPER, "City bonds at face value"),
+            java.util.Map.entry(CentralBankStatements.S_PREMIUM, "Unamortised premiums less discounts"),
+            java.util.Map.entry(CentralBankStatements.S_REDEMPTION, "Bond buybacks receivable"),
+            java.util.Map.entry(CentralBankStatements.S_VAULT, "Foreign reserves at current rates"),
+            java.util.Map.entry(CentralBankStatements.S_RESERVES, "Commercial bank reserves"),
+            java.util.Map.entry(CentralBankStatements.S_EQUITY_LINE, "Net assets"),
+            java.util.Map.entry(CentralBankStatements.S_MEMO_HEAD, "Additional information"),
+            java.util.Map.entry(CentralBankStatements.S_DUE, "Due to treasury next month"),
+            java.util.Map.entry(CentralBankStatements.S_LOSS, "Loss carried forward"),
+            java.util.Map.entry(CentralBankStatements.S_AT_MARKET, "City bonds at market value"),
+            java.util.Map.entry(CentralBankStatements.S_MARK, "Unrealised bond gain or loss"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.ADVANCED_TO_BANK), "Bank advances"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.ADVANCED_TO_TREASURY), "Treasury advances"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.RESERVES_INTEREST), "Interest on bank reserves"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.REMITTED), "Prior profit remitted to treasury"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.BOUGHT_FROM_BANK), "Bonds bought from commercial bank"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.BOUGHT_FROM_HOUSEHOLDS), "Bonds bought from households"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.BOUGHT_FROM_WORLD), "Bonds bought abroad"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.BOUGHT_AT_ISSUE), "Bond purchases at rollover"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.BOUGHT_AT_AUCTION), "Bond purchases at auction"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.DOLLARS_BOUGHT), "Dollar purchases"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.GOLD_MINTED), "Domestic gold purchases"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.REPAID_BY_BANK), "Bank advance repayments"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.WINDOW_INTEREST), "Window interest collected"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.REPAID_BY_TREASURY), "Treasury advance repayments"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.ADVANCES_INTEREST), "Interest on treasury advances"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.SOLD_PAPER), "Bonds sold to commercial bank"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.PAPER_COUPONS), "City bond coupons"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.PAPER_REDEEMED), "Bond principal repaid"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.BOUGHT_BACK), "Treasury bond buybacks"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.GOLD_REDEEMED), "Gold redemptions"),
+            java.util.Map.entry(CentralBankStatements.M_MADE_HEAD, "MONEY CREATED"),
+            java.util.Map.entry(CentralBankStatements.M_MADE, "Money created"),
+            java.util.Map.entry(CentralBankStatements.M_DESTROYED_HEAD, "MONEY RETIRED"),
+            java.util.Map.entry(CentralBankStatements.M_DESTROYED, "Money retired"),
+            java.util.Map.entry(CentralBankStatements.M_MOVED, "CHANGE IN M0"),
+            java.util.Map.entry(CentralBankStatements.M_OPENED, "Opening M0"),
+            java.util.Map.entry(CentralBankStatements.M_CLOSED, "CLOSING M0"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.FROM_BUSINESSES), "Business loans"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.FROM_BONDS), "Corporate bonds"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.FROM_HOUSEHOLDS), "Household loans"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.FROM_CITY), "City securities"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.DISCOUNT), "Earned discount on city securities"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.FROM_CARRY), "Carry trade"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.FROM_RESERVES), "Central bank reserves"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.ACCOUNT_FEES), "Household accounts"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.LOAN_FEES_PAID), "Business loan fees"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.LOAN_FEES_OWED), "Household loan fees added to principal"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.UNDERWRITING), "Corporate bond underwriting"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.SERVICING), "Loan servicing"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.WINDOW), "Overnight borrowing"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.WHOLESALE_ABROAD), "Foreign term borrowing"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.PASSED_INTEREST), "Interest passed to loan buyers"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.TRADING), "Trading income"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.PAPER_GAINS), "City securities gains"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.BOND_GAINS), "Corporate bond gains"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.PACKAGE_GAINS), "Gains on loan sales"),
+            java.util.Map.entry(SectorStatements.B_PROVISIONS, "Loan loss provisions"),
+            java.util.Map.entry(SectorStatements.B_PAYROLL, "Payroll"),
+            java.util.Map.entry(SectorStatements.B_UPKEEP, "Branch upkeep"),
+            java.util.Map.entry(SectorStatements.B_TAX, "Tax on prior month's profit"),
+            java.util.Map.entry(SectorStatements.B_PROFIT, "NET PROFIT"),
+            java.util.Map.entry(SectorStatements.B_DIVIDENDS, "Dividends"),
+            java.util.Map.entry(SectorStatements.B_BUYBACKS, "Buybacks"),
+            java.util.Map.entry(SectorStatements.B_KEPT, "RETAINED PROFIT"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.RESERVES), "Central bank reserves"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.CITY_PAPER), "City securities"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.BONDS), "Corporate bonds"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.BUSINESS_LOANS), "Business loans"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.MORTGAGES), "Insured rental mortgages"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.FAMILIES), "Household loans"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.CARRY), "Carry trade loans"),
+            java.util.Map.entry(SectorStatements.BS_GROSS, "Gross loans and advances"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.ALLOWANCE), "Less loan loss allowance"),
+            java.util.Map.entry(SectorStatements.BS_NET, "Net loans and advances"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.DESK), "Trading shares at carrying value"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.WINDOW), "Overnight borrowing"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.WINDOW_INTEREST_DUE), "Window interest payable"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.WHOLESALE_ABROAD), "Foreign term borrowing"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.FOREIGN_DEPOSITS), "Foreign deposits"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.DESK_SHORT), "Shares sold short"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.UNEARNED_DISCOUNT), "Unearned discount on city securities"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.PREFERRED), "City preferred shares"),
+            java.util.Map.entry(SectorStatements.BS_EQUITY_WHOLE, "Equity (older save, no breakdown)"),
+            java.util.Map.entry(SectorStatements.BS_MEMO_HEAD, "Off-balance-sheet deposits"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.HOUSEHOLD_DEPOSITS), "Household deposits"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.SECTOR_DEPOSITS), "Business deposits"));
+
+    static String expectedCaption(SectorStatements.Row row) {
+        return EXPECTED.getOrDefault(row.id(), row.label());
+    }
+
     static int fails = 0;
     static PrintStream out = System.out;
 
@@ -1001,7 +1119,7 @@ public class MoneyPagesCheck {
             Node drawnRow = part.stream().filter(n -> row.id().equals(n.getProperties().get("statement.row"))).findFirst().orElse(null);
             if (drawnRow == null) { figures = false; continue; }
             List<String> rowWords = words(drawnRow);
-            int at = rowWords.indexOf(MoneyBench.bankLabel(row));
+            int at = rowWords.indexOf(expectedCaption(row));
             if (row.kind() != SectorStatements.Kind.HEAD) figures &= at >= 0 && at + 2 < rowWords.size()
                     && rowWords.get(at + 1).equals(MoneyBench.figure(t, row.now()))
                     && rowWords.get(at + 2).equals(MoneyBench.figure(t, t.thenKnown() ? row.then() : Double.NaN));
@@ -1620,7 +1738,7 @@ public class MoneyPagesCheck {
             for (String id : kept) {
                 SectorStatements.Row r = t.row(id);
                 List<String> words = b.rowWords(id);
-                int at = words.indexOf(MoneyBench.bankLabel(r));
+                int at = words.indexOf(expectedCaption(r));
                 if (r.kind() == SectorStatements.Kind.HEAD) continue;
                 String now = MoneyBench.figure(t, r.now());
                 if (!(at >= 0 && at + 1 < words.size() && words.get(at + 1).equals(now))) { wrong++; first = id + " " + words + " now " + now; }
@@ -1709,6 +1827,9 @@ public class MoneyPagesCheck {
             check("the verdict is the model's own sentence" + form, words.contains(bank.status()), bank.status());
             check("...with the stance's chip" + form, words.contains(MoneyBench.stanceWord(bank)), MoneyBench.stanceWord(bank));
             check("...on the capital gauge, whose figure is the ratio that binds" + form, words.contains(MoneyBench.capital(bank)), MoneyBench.capital(bank));
+            String key = "Minimum " + MoneyBench.share1(bank.bindingMinimum()) + " · Target " + MoneyBench.share1(bank.bindingTarget())
+                    + " · Upper threshold " + MoneyBench.share1(bank.bindingTop());
+            check("the overview shows all three binding thresholds" + form, words.contains(key), key);
             check("the four figures: PROFIT is the month's" + form, MoneyBench.money(bank.getNetIncome()).equals(b.figure("PROFIT")), b.figure("PROFIT"));
             check("...RETURN ON EQUITY is the year's" + form, MoneyBench.rate(bank.returnOnEquityOverYear()).equals(b.figure("RETURN ON EQUITY")), b.figure("RETURN ON EQUITY"));
             check("...LENT OUT is the book" + form, MoneyBench.money(bank.getBook()).equals(b.figure("LENT OUT")), b.figure("LENT OUT"));
@@ -2231,7 +2352,7 @@ public class MoneyPagesCheck {
             for (String id : kept) {
                 SectorStatements.Row r = t.row(id);
                 List<String> row = b.rowWords(id);
-                int at = row.indexOf(MoneyBench.bankLabel(r));
+                int at = row.indexOf(expectedCaption(r));
                 if (r.kind() == SectorStatements.Kind.HEAD) continue;
                 String now = MoneyBench.figure(t, r.now());
                 if (!(at >= 0 && at + 1 < row.size() && row.get(at + 1).equals(now))) { wrong++; first = id + " " + row + " now " + now; }
@@ -2342,7 +2463,7 @@ public class MoneyPagesCheck {
         b.open("bank/Its books/statement");
         b.wide();
         b.openFold("sheet:statement");
-        boolean opened = !b.inPanel(), pressed = opened && b.pressLine("Lent to the families");
+        boolean opened = !b.inPanel(), pressed = opened && b.pressLine("Household loans");
         check("the wide sheet's line of the families opens on " + what, pressed && b.words().contains(note), opened + " " + pressed + " " + families());
     }
 

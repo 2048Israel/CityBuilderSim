@@ -279,6 +279,17 @@ public class PolicyPagesCheck {
             young();
             trays();
         }
+        if (runs(11)) {
+            found(0);
+            check("fixture: food shortages have yet to be measured at founding", !g.getHouseholdBalance().isHungerMeasured());
+            b.open("Transfers", "Transfers");
+            b.pressChip("By whom");
+            b.open("Transfers", "Food");
+            List<String> list = b.rowWords(PromisesFlow.HUNGRY), dock = b.dockedWords();
+            check("a missing reading says nothing about purchases", list.contains("Not measured") && !list.contains("No purchases yet"), list.toString());
+            check("neither food shortage shows a measured zero at founding",
+                    dock.contains("Unaffordable  —") && dock.contains("Supply shortage  —"), dock.toString());
+        }
         if (b != null) {
             b.frame.shut();
             // This static fixture is finished: keeping it here pins its closed UI.
@@ -2432,10 +2443,10 @@ public class PolicyPagesCheck {
                     && said.contains(Money.money(p.amount())) && said.contains(basis), said.toString());
             if (PromisesFlow.HUNGRY.equals(w.key())) {
                 HouseholdBalance h = g.getHouseholdBalance();
-                String share = !h.isHungerMeasured() ? "No purchases yet" : h.getHungerRate() > 0 ? Pieces.smallShare(h.getHungerRate()) : "0%";
+                String share = !h.isHungerMeasured() ? "Not measured" : h.getHungerRate() > 0 ? Pieces.smallShare(h.getHungerRate()) : "0%";
                 check(at + ": food coverage separates unmeasured residents from a measured zero",
                         said.contains(share) && w.line().contains(CityNeeds.unmeasured(h))
-                                && (!h.isHungerMeasured() || said.contains("of residents measured lacked food")), said.toString());
+                                && (h.isHungerMeasured() ? said.contains("of residents measured lacked food") : !said.contains("No purchases yet")), said.toString());
             }
             boolean dials = !w.dials().isEmpty();
             for (String[] d : w.dials()) dials &= said.contains(d[0]) && said.contains(d[1]);
@@ -2842,6 +2853,13 @@ public class PolicyPagesCheck {
         if (row == null) return;
         check(city + ", " + head + ": ...the list by whom stands under it in the panel with this row marked open and no other (" + row.key() + ")",
                 list.contains("PROGRAMMES") && b.whomDrawn().size() == 6 && b.whomOpen().equals(List.of(row.key())), b.whomOpen() + " of " + b.whomDrawn());
+        if (PromisesFlow.HUNGRY.equals(row.key())) {
+            HouseholdBalance hb = g.getHouseholdBalance();
+            String price = hb.isHungerMeasured() ? Pieces.smallShare(hb.getHungerPricedOut()) : "—";
+            String stock = hb.isHungerMeasured() ? Pieces.smallShare(hb.getHungerShortOfStock()) : "—";
+            check(city + ": food cost and supply each distinguish missing data from zero",
+                    dock.contains("Unaffordable  " + price) && dock.contains("Supply shortage  " + stock), dock.toString());
+        }
         boolean line = !row.line().isEmpty();
         List<String> outcome = b.rowWords(row.key());
         check(city + ", " + head + ": the open row keeps its outcome, figure and warning beside the dock",
