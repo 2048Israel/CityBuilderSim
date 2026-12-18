@@ -23,7 +23,7 @@ public final class FoundingMoney {
         Path path = WorldData.locate();
         if (path == null) return null;
         try {
-            return Game.landFile(path);
+            return WorldData.shared(path);
         } catch (IOException | IllegalArgumentException e) {
             System.out.println("Founding without country currencies: " + e.getMessage());
             return null;

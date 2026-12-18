@@ -3863,19 +3863,6 @@ public class Game {
     /** What the city has bought from each nation, km2 and thousands of US dollars, by the nation's number; index 0 is a purchase with no seller named. Null until the first purchase of a city with a world file (nation count + 1 long when there). Saved. */
     private double[] landBoughtKm2, landBoughtUsd;
 
-    /** The world files opened for the land office, by path: opened once per JVM and never closed (MapView keeps its own open the same way), so the cities of a JVM share them. */
-    private static final java.util.Map<Path, WorldData> LAND_FILES = new java.util.HashMap<>();
-
-    static synchronized WorldData landFile(Path path) throws IOException {
-        Path key = path.toAbsolutePath().normalize();
-        WorldData open = LAND_FILES.get(key);
-        if (open == null) {
-            open = WorldData.open(key);
-            LAND_FILES.put(key, open);
-        }
-        return open;
-    }
-
     /**
      * The nations that sell this city's ground, built once and kept: null when the city plays on the literals, when the world file is not here, when its
      * world is not the Earth, and (with one line) when they would not build. The land factors are this city's own, on the nations of its path.
@@ -3889,7 +3876,7 @@ public class Game {
         try {
             World earth = World.of(founding.getWorldKey());
             if (!earth.isEarth()) return null;
-            WorldData data = landFile(file);
+            WorldData data = WorldData.shared(file);
             LandFactors factors = LandFactors.load(data);
             landSellers = LandSellers.on(earth, data, factors);
             Nations beyond = landSellers == null ? null : getNations();
@@ -3931,7 +3918,7 @@ public class Game {
             Path file = WorldData.locate();
             if (file != null) {
                 try {
-                    landNations = landFile(file).nationCount();
+                    landNations = WorldData.shared(file).nationCount();
                 } catch (IOException | RuntimeException e) {
                     landNations = 0;   // no file, no tally: nothing here is worth a line
                 }

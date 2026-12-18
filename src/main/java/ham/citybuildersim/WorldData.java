@@ -387,6 +387,19 @@ public final class WorldData implements AutoCloseable {
         return new WorldData(s, cacheTiles);
     }
 
+    /** The world files opened for the land office and the founding quotes, by path: opened once per JVM and never closed (MapView keeps its own open the same way), so the cities of a JVM share them. */
+    private static final Map<Path, WorldData> SHARED_FILES = new HashMap<>();
+
+    static synchronized WorldData shared(Path path) throws IOException {
+        Path key = path.toAbsolutePath().normalize();
+        WorldData open = SHARED_FILES.get(key);
+        if (open == null) {
+            open = WorldData.open(key);
+            SHARED_FILES.put(key, open);
+        }
+        return open;
+    }
+
     /**
      * Where the harness and, one day, the game find the file: the PROPERTY if it is set, else DATA_FILE if it is there; null if neither,
      * and then, once per JVM, one line on System.err says so (DT1); the packaged game always has the file (Build EXE.bat refuses to build without it), so a player never sees it.
