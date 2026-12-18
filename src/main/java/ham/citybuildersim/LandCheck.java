@@ -873,6 +873,7 @@ public class LandCheck {
         theOreCard();
         theCentresStamp();
         waterReceiptsAndBestDry();
+        quickPicksAndNoHouses();
 
         System.out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -4369,6 +4370,542 @@ public class LandCheck {
                         && info.contains("price per dry km\u00b2") && !info.contains("cheapest offers")
                         && info.contains("plots without dry ground"),
                 info);
+    }
+
+    /* ==================== 33. QUICK PICKS ON THE MAIN MAP AND NO HOUSES (LND1-B) ==================== */
+
+    static void quickPicksAndNoHouses() throws Exception {
+        System.out.println("\n--- 33. Pick it for me (compact dry-only patches) and no house comparisons (LND1-B) ---");
+
+        // (a) Coastal city: up to 3 compact connected dry-only patches, monotonically increasing dry area, exact price match with LandMap.Picks.
+        Game g = coastalShelfCity("landcheck-lnd1b-coast");
+        LandManager lm = g.getLandManager();
+        CityLand land = g.getCityLand();
+        LandMarket market = lm.getMarket();
+        int level = market.getLevel();
+        java.util.List<ham.citybuildersim.ui.LandQuickPicks.Pick> picks = ham.citybuildersim.ui.LandQuickPicks.compute(lm);
+        java.util.List<ham.citybuildersim.ui.LandQuickPicks.Pick> again = ham.citybuildersim.ui.LandQuickPicks.compute(lm);
+        report("coastal city yields 2-3 quick picks deterministically",
+                picks.size() >= 2 && picks.size() <= 3 && picks.equals(again),
+                "count=" + picks.size() + " deterministic=" + picks.equals(again));
+
+        boolean monotonic = true, allDryBlocks = true, allConnected = true, exactPrices = true;
+        double prevDry = 0;
+        LandMarket.Quoter quoter = market.quoter();
+        for (ham.citybuildersim.ui.LandQuickPicks.Pick qp : picks) {
+            if (qp.dryKm2() <= prevDry) monotonic = false;
+            prevDry = qp.dryKm2();
+            // Every single block in a quick pick must contain dry ground (water-only blocks never suggested).
+            for (long key : qp.blocks()) {
+                long[] r = LandMap.blockRect(level, key);
+                LandParcel bq = quoter.quote(r[0], r[1], r[2], r[3]);
+                if (bq == null || bq.getDryKm2() <= 1e-9) allDryBlocks = false;
+            }
+            // Blocks must connect to the city through LandMap.Picks and match LandMap.card() price to the cent.
+            LandMap.Picks simPicks = new LandMap.Picks();
+            java.util.List<long[]> remaining = new java.util.ArrayList<>(qp.rects());
+            while (!remaining.isEmpty()) {
+                boolean prog = false;
+                for (java.util.Iterator<long[]> it = remaining.iterator(); it.hasNext(); ) {
+                    long[] r = it.next();
+                    if (simPicks.addBox(g, r[0], r[1], r[2], r[3]) > 0) { it.remove(); prog = true; }
+                }
+                if (!prog) break;
+            }
+            java.util.List<Integer> ids = simPicks.live(g);
+            if (!remaining.isEmpty() || ids.isEmpty()) {
+                allConnected = false;
+            } else {
+                LandMap.Card card = LandMap.card(g, ids);
+                // Finding 21: exact to the cent (1e-5 thousands = $0.01), never $1 slack.
+                if (Math.abs(card.usd() - qp.usd()) > 1e-5 || Math.abs(card.dryKm2() - qp.dryKm2()) > 1e-6) {
+                    exactPrices = false;
+                }
+            }
+            simPicks.clear();
+        }
+        report("quick picks strictly increase in dry area and contain zero water-only blocks",
+                monotonic && allDryBlocks, "monotonic=" + monotonic + " allDryBlocks=" + allDryBlocks);
+        report("every quick pick connects to the city and matches LandMap.Picks price (to the cent) and dry area",
+                allConnected && exactPrices, "connected=" + allConnected + " exactPrices=" + exactPrices);
+
+        // (b) Standing-offer price preference (Finding 21: exact cheapest rate, no 15% slack).
+        Game play = LongPlaytest.probeCity(GameFiles.scratch("landcheck-lnd1b-play"), null);
+        quietly(() -> { LongPlaytest.probePlay(play, 142); return null; }, true);
+        java.util.List<ham.citybuildersim.ui.LandQuickPicks.Pick> playPicks = ham.citybuildersim.ui.LandQuickPicks.compute(play.getLandManager());
+        LandParcel cheapestOffer = play.landShelf().stream().filter(p -> p.getDryKm2() > 0).findFirst().orElse(null);
+        double cheapRateUsdPerKm2 = cheapestOffer == null ? Double.POSITIVE_INFINITY : cheapestOffer.getPriceUsd() / cheapestOffer.getDryKm2();
+        double firstPickRate = playPicks.isEmpty() ? Double.POSITIVE_INFINITY : playPicks.get(0).usd() / playPicks.get(0).dryKm2();
+        report("on a crowded month-144 city with cheap frozen offers, Pick it for me matches the exact cheapest dry offer rate (no 15% slack)",
+                playPicks.size() == 3 && firstPickRate <= cheapRateUsdPerKm2 * (1.0 + 1e-6),
+                String.format("count=%d pick0=%.4f US$/km2 vs cheapestOffer=%.4f US$/km2", playPicks.size(), firstPickRate, cheapRateUsdPerKm2));
+
+        // (c) LandScreen tab label and no-house figures.
+        Object screen = landScreen(g);
+        java.lang.reflect.Field tabsF = screen.getClass().getDeclaredField("TABS");
+        tabsF.setAccessible(true);
+        String[] tabs = (String[]) tabsF.get(null);
+        java.lang.reflect.Method panelFigs = screen.getClass().getDeclaredMethod("panelFigures");
+        panelFigs.setAccessible(true);
+        java.util.List<?> figs = (java.util.List<?>) panelFigs.invoke(screen);
+        boolean anyHouse = figs.stream().anyMatch(f -> f.toString().toLowerCase(java.util.Locale.ROOT).contains("house"));
+        report("LandScreen tab is \"Buy land\" and panelFigures() contains no house comparison",
+                tabs.length == 2 && "Buy land".equals(tabs[0]) && "Zoning".equals(tabs[1]) && !anyHouse,
+                java.util.Arrays.toString(tabs) + " anyHouse=" + anyHouse);
+
+        // (d) Findings 1 & 21: multi-draft L-shape and offer+draft purchases debit the exact quoted price to the cent (Cash, Vault, Funded).
+        {
+            // d1: L-shaped 2-draft Cash debit on a crowded city (crowding falls after draft 1, so mid-batch draft repricing must NOT alter draft 2).
+            Game lCash = LongPlaytest.probeCity(GameFiles.scratch("landcheck-lnd1b-lshape-cash"), null);
+            quietly(() -> { LongPlaytest.probePlay(lCash, 142); return null; }, true);
+            lCash.setCashForTest(500_000_000);
+            java.util.List<Integer> lIds = pickLShapeDrafts(lCash);
+            LandMap.Card lCard = lIds.size() >= 2 ? LandMap.card(lCash, lIds) : null;
+            double cashBefore = lCash.getCash();
+            int boughtL = lCard == null ? 0 : quietly(() -> lCash.buyLandParcels(lIds), true);
+            double cashDebited = cashBefore - lCash.getCash();
+            report("Finding 1/21: L-shaped multi-draft Cash buy charges exact quoted local price to the cent",
+                    lCard != null && boughtL == lIds.size() && Math.abs(cashDebited - lCard.local()) <= 1e-5,
+                    lCard == null ? "no L-shape fixture"
+                            : String.format("ids=%s bought=%d quoted=%.6f debited=%.6f diff=%.6f", lIds, boughtL, lCard.local(), cashDebited, cashDebited - lCard.local()));
+
+            // d2: Standing offer + adjacent draft Cash debit.
+            Game odCash = LongPlaytest.probeCity(GameFiles.scratch("landcheck-lnd1b-offerdraft-cash"), null);
+            quietly(() -> { LongPlaytest.probePlay(odCash, 142); return null; }, true);
+            odCash.setCashForTest(500_000_000);
+            java.util.List<Integer> odIds = pickOfferPlusDraft(odCash);
+            LandMap.Card odCard = odIds.size() >= 2 ? LandMap.card(odCash, odIds) : null;
+            double odBefore = odCash.getCash();
+            int boughtOd = odCard == null ? 0 : quietly(() -> odCash.buyLandParcels(odIds), true);
+            double odDebited = odBefore - odCash.getCash();
+            report("Finding 1/21: standing offer + draft Cash buy charges exact quoted local price to the cent",
+                    odCard != null && boughtOd == odIds.size() && Math.abs(odDebited - odCard.local()) <= 1e-5,
+                    odCard == null ? "no offer+draft fixture"
+                            : String.format("ids=%s bought=%d quoted=%.6f debited=%.6f diff=%.6f", odIds, boughtOd, odCard.local(), odDebited, odDebited - odCard.local()));
+
+            // d3: L-shaped multi-draft Vault debit.
+            Game lVault = LongPlaytest.probeCity(GameFiles.scratch("landcheck-lnd1b-lshape-vault"), null);
+            quietly(() -> { LongPlaytest.probePlay(lVault, 142); return null; }, true);
+            lVault.setCashForTest(500_000_000);
+            lVault.setLandPaidFromVault(true);
+            java.util.List<Integer> vIds = pickLShapeDrafts(lVault);
+            LandMap.Card vCard = vIds.size() >= 2 ? LandMap.card(lVault, vIds) : null;
+            if (vCard != null) {
+                double needUsd = vCard.usd() + 10_000;
+                double haveUsd = lVault.getForeignAccounts().getReservesUsd();
+                if (haveUsd < needUsd) lVault.getForeignAccounts().buyReserves((needUsd - haveUsd) * lVault.getForeignAccounts().getRate());
+            }
+            double resBefore = lVault.getForeignAccounts().getReservesUsd();
+            double vCashBefore = lVault.getCash();
+            int boughtV = vCard == null ? 0 : quietly(() -> lVault.buyLandParcels(vIds), true);
+            double resDebited = resBefore - lVault.getForeignAccounts().getReservesUsd();
+            report("Finding 1/21: L-shaped multi-draft Vault buy charges exact quoted USD to the cent and moves no cash",
+                    vCard != null && boughtV == vIds.size() && Math.abs(resDebited - vCard.usd()) <= 1e-5
+                            && Math.abs(lVault.getCash() - vCashBefore) <= 1e-6,
+                    vCard == null ? "no vault L-shape fixture"
+                            : String.format("ids=%s bought=%d quotedUsd=%.6f debitedUsd=%.6f cashDiff=%.6f", vIds, boughtV, vCard.usd(), resDebited, lVault.getCash() - vCashBefore));
+
+            // d4: Funded L-shaped multi-draft buy (short cash -> bond for exact gap -> buy all drafts -> exact borrowing and net spend vs displayed terms, REV-LND1-B r2 #5).
+            Game lFund = LongPlaytest.probeCity(GameFiles.scratch("landcheck-lnd1b-lshape-fund"), null);
+            quietly(() -> { LongPlaytest.probePlay(lFund, 142); return null; }, true);
+            java.util.List<Integer> fIds = pickLShapeDrafts(lFund);
+            LandMap.Card fCard = fIds.size() >= 2 ? LandMap.card(lFund, fIds) : null;
+            boolean fundFixture = fCard != null;
+            boolean fundOk = false;
+            String fundMsg = "no funded L-shape fixture";
+            if (fCard != null) {
+                double startCash = fCard.local() * 0.4;
+                lFund.setCashForTest(startCash);
+                double gap = lFund.landCashGap(fIds);
+                GapFunding.Quote q = GapFunding.paper(lFund, GapFunding.Way.BOND, gap, GapFunding.defaultTerm(GapFunding.Way.BOND), Auction.Cap.DEFAULT);
+                fundFixture = q != null && q.covers() && q.paper() != null;
+                double cashBeforeLoan = lFund.getCash();
+                double debtBeforeLoan = totalDebtPrincipal(lFund);
+                int[] fBought = { 0 };
+                double[] afterLoanCash = { 0 };
+                quietly(() -> {
+                    GapFunding.issueThen(lFund, q, Auction.Cap.DEFAULT, () -> {
+                        afterLoanCash[0] = lFund.getCash();
+                        fBought[0] = lFund.buyLandParcels(fIds);
+                    });
+                    return null;
+                }, true);
+                double actualProceeds = afterLoanCash[0] - cashBeforeLoan;
+                double expectedProceeds = q.paper().cashReceived();
+                double expectedFace = q.paper().faceValue();
+                double debtAdded = totalDebtPrincipal(lFund) - debtBeforeLoan;
+                double spent = afterLoanCash[0] - lFund.getCash();
+                double netSpend = cashBeforeLoan - lFund.getCash();
+                double expectedNetSpend = fCard.local() - expectedProceeds;
+                double expectedLeftCash = cashBeforeLoan + expectedProceeds - fCard.local();
+                fundOk = fundFixture
+                        && fBought[0] == fIds.size()
+                        && Math.abs(q.paper().requested() - gap) <= 1e-5
+                        && Math.abs(debtAdded - expectedFace) <= 1e-5
+                        && Math.abs(actualProceeds - expectedProceeds) <= 1e-5
+                        && Math.abs(spent - fCard.local()) <= 1e-5
+                        && Math.abs(netSpend - expectedNetSpend) <= 1e-5
+                        && Math.abs(lFund.getCash() - expectedLeftCash) <= 1e-5
+                        && lFund.getCash() >= -1e-5;
+                fundMsg = String.format("bought=%d/%d quoted=%.6f spent=%.6f debtAdded=%.6f expFace=%.6f proceeds=%.6f expProceeds=%.6f netSpend=%.6f expNet=%.6f leftCash=%.6f expLeft=%.6f",
+                        fBought[0], fIds.size(), fCard.local(), spent, debtAdded, expectedFace, actualProceeds, expectedProceeds, netSpend, expectedNetSpend, lFund.getCash(), expectedLeftCash);
+            }
+            report("Finding 1/21 fixture: funded L-shaped multi-draft quote covers exact gap", fundFixture, fundMsg);
+            report("Finding 1/21: funded L-shaped multi-draft buy matches displayed bond face, net proceeds, land debit and ending cash to the cent",
+                    fundOk, fundMsg);
+        }
+
+        // (e) Finding 5: usable buildable dry land excludes steep slopes (LandManager.getLinkedBuildableDrySqFt & LandMarket.buildableSqFt).
+        {
+            LandParcel steepParcel = new LandParcel(9901, 0, 0, 0, 0, 0, 16, 16,
+                    new double[] { 1.0, 1.0, 0, 0, 0 },
+                    new double[] { 0.2, 0.1, 0.5, 0.2, 0.0 },
+                    new int[CityLand.KINDS], new double[CityLand.KINDS], 10.0, 1);
+            double buildableSqFt = LandMarket.buildableSqFt(steepParcel);
+            double allDryRoomSqFt = LandmassView.roomSqFt(steepParcel);
+            report("Finding 5 fixture: steep parcel has less buildable room than total dry room",
+                    buildableSqFt < allDryRoomSqFt * 0.5 && Math.abs(buildableSqFt - LandManager.sqFt(0.3)) <= 1e-3,
+                    String.format("buildable=%.1f vs allDry=%.1f", buildableSqFt, allDryRoomSqFt));
+            boolean hasGetter = false;
+            try {
+                LandManager.class.getMethod("getLinkedBuildableDrySqFt");
+                hasGetter = true;
+            } catch (NoSuchMethodException ignored) { }
+            report("Finding 5: LandManager exposes getLinkedBuildableDrySqFt() matching getUsedShare()'s denominator",
+                    hasGetter, "hasGetter=" + hasGetter);
+            java.nio.file.Path earthFile = EarthData.locate();
+            if (earthFile != null && java.nio.file.Files.isRegularFile(earthFile)) {
+                World.Key medellinKey = World.Key.earth(Founding.DEFAULT_WORLD_SEED, 6.25, -75.57, EarthData.EARTH_2);
+                LandManager med = new LandManager(null, null, () -> medellinKey, () -> 0);
+                med.updateMarket(0);
+                World medW = World.of(medellinKey);
+                CityLand medLand = med.getCityLand();
+                long sx = medLand.siteX(), sy = medLand.siteY();
+                long steepX = -1, steepY = -1;
+                for (int r = 8; r <= 240 && steepX < 0; r += 8) {
+                    for (int dy = -r; dy <= r && steepX < 0; dy += 8) {
+                        for (int dx = -r; dx <= r && steepX < 0; dx += 8) {
+                            if (Math.max(Math.abs(dx), Math.abs(dy)) != r) continue;
+                            long px = sx + dx, py = sy + dy;
+                            if (!medLand.ownsPlot(px, py) && World.dry(medW.terrainAt(px, py)) && medW.reliefAt(px, py) >= World.STEEP) {
+                                steepX = px; steepY = py;
+                            }
+                        }
+                    }
+                }
+                if (steepX >= 0) med.buyRectForTest(steepX - 8, steepY - 8, steepX + 8, steepY + 8, 1);
+                double medOwned = med.getLinkedOwnedSqFt();
+                double medBuild = med.getLinkedBuildableDrySqFt();
+                double medSlope = med.getSlopeSqFt();
+                report("Finding 5 (Medellin): getLinkedBuildableDrySqFt() excludes steep slopes (" + LandManager.areaWords(medBuild) + " < " + LandManager.areaWords(medOwned) + ")",
+                        medSlope > 0 && Math.abs((medOwned - medSlope) - medBuild) <= 1e-3,
+                        String.format("owned=%.1f slope=%.1f buildable=%.1f", medOwned, medSlope, medBuild));
+            }
+        }
+
+        // (f) Finding 6: quick picks never include wholly underwater squares inside offers or almost-entirely-wet individual blocks.
+        {
+            Game wet = coastalShelfCity("landcheck-lnd1b-wetoffer");
+            CityLand wLand = wet.getCityLand();
+            LandMarket wMarket = wet.getLandManager().getMarket();
+            int wLevel = wMarket.getLevel();
+            long wBlock = 1L << wLevel;
+            LandMarket.Quoter wQuoter = wMarket.quoter();
+            // Find an adjacent pair of frontier/near-frontier blocks: one dry + one wholly underwater.
+            java.util.List<Long> frontier = findFrontierForTest(wLand, wLevel);
+            long[] mixedRect = null;
+            for (long fk : frontier) {
+                long[] r1 = LandMap.blockRect(wLevel, fk);
+                LandParcel p1 = wQuoter.quote(r1[0], r1[1], r1[2], r1[3]);
+                if (p1 == null || p1.getDryKm2() <= 0) continue;
+                long bx = LandMap.blockX(fk), by = LandMap.blockY(fk);
+                for (long[] d : new long[][] { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) {
+                    long nx = bx + d[0], ny = by + d[1];
+                    if (nx < 0 || ny < 0 || nx >= (World.SIDE >> wLevel) || ny >= (World.SIDE >> wLevel)) continue;
+                    if (wLand.grid().cover(wLevel, nx, ny) == LandGrid.ALL) continue;
+                    long[] r2 = LandMap.blockRect(wLevel, LandMap.blockKey(nx, ny));
+                    LandParcel p2 = wQuoter.quote(r2[0], r2[1], r2[2], r2[3]);
+                    if (p2 != null && p2.getDryKm2() <= 1e-9 && p2.getKm2() > 0) {
+                        mixedRect = new long[] { Math.min(r1[0], r2[0]), Math.min(r1[1], r2[1]),
+                                Math.max(r1[2], r2[2]), Math.max(r1[3], r2[3]) };
+                        break;
+                    }
+                }
+                if (mixedRect != null) break;
+            }
+            boolean noUnderwaterInOffer = false;
+            String f6Msg = "no dry+water adjacent block pair found";
+            if (mixedRect != null) {
+                LandParcel mBase = wQuoter.quote(mixedRect[0], mixedRect[1], mixedRect[2], mixedRect[3]);
+                LandParcel cheapWetOffer = new LandParcel(99901, 0, 0, wLevel,
+                        mixedRect[0], mixedRect[1], mixedRect[2], mixedRect[3],
+                        new double[] { mBase.getKm2(), mBase.getDryKm2(), mBase.getKm2(CityLand.FRESH), mBase.getKm2(CityLand.SEA), mBase.getKm2(CityLand.FOREST) },
+                        mBase.reliefRow(), new int[CityLand.KINDS], new double[CityLand.KINDS], 0.001, 1);
+                java.util.List<LandParcel> injected = new java.util.ArrayList<>(wMarket.getListing());
+                injected.set(0, cheapWetOffer);
+                wMarket.putOffers(injected);
+                java.util.List<ham.citybuildersim.ui.LandQuickPicks.Pick> wPicks = ham.citybuildersim.ui.LandQuickPicks.compute(wet.getLandManager());
+                boolean anyUnderwater = false, anyPredominantlyWet = false;
+                for (ham.citybuildersim.ui.LandQuickPicks.Pick qp : wPicks) {
+                    for (long k : qp.blocks()) {
+                        long[] br = LandMap.blockRect(wLevel, k);
+                        LandParcel bp = wQuoter.quote(br[0], br[1], br[2], br[3]);
+                        if (bp == null || bp.getDryKm2() <= 1e-9) anyUnderwater = true;
+                        else if (bp.getDryKm2() < bp.getKm2() * 0.50 - 1e-9) anyPredominantlyWet = true;
+                    }
+                }
+                noUnderwaterInOffer = !wPicks.isEmpty() && !anyUnderwater && !anyPredominantlyWet;
+                f6Msg = "picks=" + wPicks.size() + " anyUnderwater=" + anyUnderwater + " anyPredominantlyWet=" + anyPredominantlyWet;
+            }
+            report("Finding 6: quick picks reject offers containing wholly underwater squares and predominantly wet (<50% dry) blocks",
+                    noUnderwaterInOffer, f6Msg);
+        }
+
+        // (g) Finding 7 & 12: on Earth (Rotterdam fixture), quick picks reject unlinked islands (both owned & unowned), never fall back to islands, and take immutable OfferSnap.
+        {
+            byte[] fixture = EarthCheck.resource(EarthCheck.FIXTURE);
+            if (fixture != null) {
+                EarthData ed = EarthData.of(fixture);
+                String eid = EarthTerrain.use(ed);
+                World.Key rotterdamKey = World.Key.earth(LandmassCheck.SEED, LandmassCheck.RLAT, LandmassCheck.RLON, eid);
+                LandmassCheck.City islandCity = new LandmassCheck.City("landcheck-lnd1b-island", rotterdamKey, 0);
+                World earthW = World.of(rotterdamKey);
+                Landmasses lms = islandCity.lm.getLandmasses();
+                int homeLm = lms.home();
+                java.util.Set<Integer> linked = new java.util.HashSet<>();
+                for (int idLm : lms.linkedIds()) linked.add(idLm);
+                CityLand eLand = islandCity.g.getCityLand();
+                int eLevel = islandCity.lm.getMarket().getLevel();
+                long eBlock = 1L << eLevel;
+                // Rotterdam's Overflakkee island (landmass 648, LandmassCheck.java:613).
+                long[] islandPlot = LandmassCheck.plotOf(earthW, 51.848, 3.998);
+                long islandX = islandPlot[0], islandY = islandPlot[1];
+                long foundX = -1, foundY = -1;
+                for (long dy = -48; dy <= 48 && foundX < 0; dy += 2) {
+                    for (long dx = -48; dx <= 48 && foundX < 0; dx += 2) {
+                        long px = islandX + dx, py = islandY + dy;
+                        if (World.dry(earthW.terrainAt(px, py))) {
+                            int lmId = Landmasses.fieldLandmass(earthW, px, py);
+                            if (lmId > 0 && !linked.contains(lmId)) { foundX = px; foundY = py; }
+                        }
+                    }
+                }
+                boolean noUnlinkedPicked = false;
+                String f7Msg = "no unlinked island found near Rotterdam Overflakkee";
+                if (foundX >= 0) {
+                    long bx = Math.floorDiv(foundX, eBlock), by = Math.floorDiv(foundY, eBlock);
+                    // Buy one block on the unlinked island so unlinked island blocks sit on the frontier, and inject an ultra-cheap offer on that island.
+                    islandCity.lm.buyRectForTest(bx * eBlock, by * eBlock, (bx + 1) * eBlock, (by + 1) * eBlock, 1);
+                    LandMarket eMarket = islandCity.lm.getMarket();
+                    LandMarket.Quoter eQuoter = eMarket.quoter();
+                    long[] islRect = LandMap.blockRect(eLevel, LandMap.blockKey(bx + 1, by));
+                    LandParcel islBase = eQuoter.quote(islRect[0], islRect[1], islRect[2], islRect[3]);
+                    if (islBase != null && islBase.getDryKm2() > 0) {
+                        LandParcel ultraIsl = new LandParcel(99902, 0, 0, eLevel,
+                                islRect[0], islRect[1], islRect[2], islRect[3],
+                                new double[] { islBase.getKm2(), islBase.getDryKm2(), islBase.getKm2(CityLand.FRESH), islBase.getKm2(CityLand.SEA), islBase.getKm2(CityLand.FOREST) },
+                                islBase.reliefRow(), new int[CityLand.KINDS], new double[CityLand.KINDS], 0.001, 1);
+                        java.util.List<LandParcel> mod = new java.util.ArrayList<>(eMarket.getListing());
+                        mod.set(0, ultraIsl);
+                        eMarket.putOffers(mod);
+                    }
+                    java.util.List<ham.citybuildersim.ui.LandQuickPicks.Pick> ePicks = ham.citybuildersim.ui.LandQuickPicks.compute(islandCity.lm);
+                    boolean anyUnlinkedBlock = false;
+                    for (ham.citybuildersim.ui.LandQuickPicks.Pick qp : ePicks) {
+                        for (long k : qp.blocks()) {
+                            long[] br = LandMap.blockRect(eLevel, k);
+                            for (long y = br[1]; y < br[3] && !anyUnlinkedBlock; y++) {
+                                for (long x = br[0]; x < br[2] && !anyUnlinkedBlock; x++) {
+                                    if (eLand.ownsPlot(x, y) || !World.dry(earthW.terrainAt(x, y))) continue;
+                                    int lmId = Landmasses.fieldLandmass(earthW, x, y);
+                                    int eff = lmId == 0 ? homeLm : lmId;
+                                    if (!linked.contains(eff)) anyUnlinkedBlock = true;
+                                }
+                            }
+                        }
+                    }
+                    boolean noLiveParcelParam = !java.util.Arrays.stream(ham.citybuildersim.ui.LandQuickPicks.class.getMethods())
+                            .anyMatch(m -> m.getName().equals("compute") && m.toGenericString().contains("LandParcel"));
+                    // Also prove NO fallback to unlinked islands when linked set is empty (no linked dry land borders the city).
+                    java.util.List<ham.citybuildersim.ui.LandQuickPicks.Pick> noLinkedPicks = ham.citybuildersim.ui.LandQuickPicks.compute(
+                            eLand, eMarket.quoter(), eLevel, islandCity.lm.getLinkedBuildableDrySqFt(), homeLm,
+                            java.util.Set.of(), ham.citybuildersim.ui.LandQuickPicks.OfferSnap.snapshot(eMarket.getListing()));
+                    noUnlinkedPicked = !ePicks.isEmpty() && !anyUnlinkedBlock && noLiveParcelParam && noLinkedPicks.isEmpty();
+                    f7Msg = "picks=" + ePicks.size() + " anyUnlinkedBlock=" + anyUnlinkedBlock
+                            + " noLiveParcelParam=" + noLiveParcelParam + " emptyWhenNoLinked=" + noLinkedPicks.isEmpty();
+                }
+                report("Finding 7/12: Earth quick picks reject unlinked islands via linkedIds() and take immutable OfferSnap (no live LandParcel)",
+                        noUnlinkedPicked, f7Msg);
+            }
+        }
+
+        // (h) Finding 8: duplicate winner across size tiers tries runner-up / extension so all 3 distinct sizes are returned.
+        {
+            Game dup = dollarCity("landcheck-lnd1b-runnerup");
+            CityLand dLand = dup.getCityLand();
+            LandMarket dm = dup.getLandManager().getMarket();
+            int dLevel = dm.getLevel();
+            long dBlock = 1L << dLevel;
+            // Construct TWO disjoint 2x2 (4-block) dry frontier offers BOTH priced at $0.001k so tier 0 and tier 1 both face
+            // two identical-area 4-block lots; Finding 8 (REV-LND1-B r2 #2) must still return three strictly distinct sizes!
+            java.util.List<Long> dFront = findFrontierForTest(dLand, dLevel);
+            long[] quadRect1 = null, quadRect2 = null;
+            for (long fk : dFront) {
+                long bx = LandMap.blockX(fk), by = LandMap.blockY(fk);
+                long[] cand = { bx * dBlock, by * dBlock, (bx + 2) * dBlock, (by + 2) * dBlock };
+                boolean allFree = true;
+                for (long yy = by; yy < by + 2; yy++) for (long xx = bx; xx < bx + 2; xx++) {
+                    if (dLand.grid().cover(dLevel, xx, yy) == LandGrid.ALL) allFree = false;
+                }
+                if (!allFree) continue;
+                if (quadRect1 != null) {
+                    boolean overlap = cand[0] < quadRect1[2] && cand[2] > quadRect1[0]
+                            && cand[1] < quadRect1[3] && cand[3] > quadRect1[1];
+                    if (overlap) continue;
+                }
+                LandParcel q = dm.quoter().quote(cand[0], cand[1], cand[2], cand[3]);
+                if (q != null && q.getDryKm2() >= q.getKm2() * 0.9) {
+                    if (quadRect1 == null) quadRect1 = cand;
+                    else { quadRect2 = cand; break; }
+                }
+            }
+            boolean threeDistinctSizes = false;
+            String f8Msg = "fewer than 2 disjoint 2x2 dry frontier blocks found";
+            if (quadRect1 != null && quadRect2 != null) {
+                LandParcel qb1 = dm.quoter().quote(quadRect1[0], quadRect1[1], quadRect1[2], quadRect1[3]);
+                LandParcel qb2 = dm.quoter().quote(quadRect2[0], quadRect2[1], quadRect2[2], quadRect2[3]);
+                LandParcel ultra4A = new LandParcel(99903, 0, 0, dLevel,
+                        quadRect1[0], quadRect1[1], quadRect1[2], quadRect1[3],
+                        new double[] { qb1.getKm2(), qb1.getDryKm2(), qb1.getKm2(CityLand.FRESH), qb1.getKm2(CityLand.SEA), qb1.getKm2(CityLand.FOREST) },
+                        qb1.reliefRow(), new int[CityLand.KINDS], new double[CityLand.KINDS], 0.001, 1);
+                LandParcel ultra4B = new LandParcel(99904, 1, 0, dLevel,
+                        quadRect2[0], quadRect2[1], quadRect2[2], quadRect2[3],
+                        new double[] { qb2.getKm2(), qb2.getDryKm2(), qb2.getKm2(CityLand.FRESH), qb2.getKm2(CityLand.SEA), qb2.getKm2(CityLand.FOREST) },
+                        qb2.reliefRow(), new int[CityLand.KINDS], new double[CityLand.KINDS], 0.001, 1);
+                java.util.List<LandParcel> mod = new java.util.ArrayList<>(dm.getListing());
+                mod.set(0, ultra4A);
+                mod.set(1, ultra4B);
+                dm.putOffers(mod);
+                java.util.List<ham.citybuildersim.ui.LandQuickPicks.Pick> dp = ham.citybuildersim.ui.LandQuickPicks.compute(dup.getLandManager());
+                boolean strictBlocks = dp.size() == 3
+                        && dp.get(0).blockCount() < dp.get(1).blockCount()
+                        && dp.get(1).blockCount() < dp.get(2).blockCount();
+                boolean strictArea = dp.size() == 3
+                        && dp.get(0).dryKm2() < dp.get(1).dryKm2() - 1e-6
+                        && dp.get(1).dryKm2() < dp.get(2).dryKm2() - 1e-6;
+                boolean distinctLabels = dp.size() == 3
+                        && !LandManager.areaWords(dp.get(0).drySqFt()).equals(LandManager.areaWords(dp.get(1).drySqFt()))
+                        && !LandManager.areaWords(dp.get(1).drySqFt()).equals(LandManager.areaWords(dp.get(2).drySqFt()))
+                        && !LandManager.areaWords(dp.get(0).drySqFt()).equals(LandManager.areaWords(dp.get(2).drySqFt()));
+                threeDistinctSizes = strictBlocks && strictArea && distinctLabels;
+                f8Msg = "count=" + dp.size()
+                        + " sizes=" + dp.stream().map(ham.citybuildersim.ui.LandQuickPicks.Pick::blockCount).toList()
+                        + " labels=" + dp.stream().map(p -> LandManager.areaWords(p.drySqFt())).toList();
+            }
+            report("Finding 8: two cheap identical-area 4-block lots still produce 3 strictly distinct sizes (blocks, dry km2 and labels)",
+                    threeDistinctSizes, f8Msg);
+        }
+
+        // (i) Finding 16: terrain words accurately name ice, dry+ice, and mixed fresh+sea.
+        {
+            java.lang.reflect.Method sizeWords = Class.forName("ham.citybuildersim.ui.LandScreen")
+                    .getDeclaredMethod("pickSizeWords", LandMap.Card.class);
+            sizeWords.setAccessible(true);
+            LandMap.Card iceOnly = new LandMap.Card(java.util.List.of(1), 1.0, 0.0, 0.0, 0.0, 0.0,
+                    new int[CityLand.KINDS], new double[CityLand.KINDS], 1.0, 1.0, false, 10.0, 9.0, false, 0.0, null, null);
+            LandMap.Card dryIce = new LandMap.Card(java.util.List.of(1), 1.0, 0.6, 0.0, 0.0, LandManager.sqFt(0.6),
+                    new int[CityLand.KINDS], new double[CityLand.KINDS], 1.0, 1.0, false, 10.0, 9.0, false, 0.0, null, null);
+            LandMap.Card freshSea = new LandMap.Card(java.util.List.of(1), 1.0, 0.0, 0.4, 0.6, 0.0,
+                    new int[CityLand.KINDS], new double[CityLand.KINDS], 1.0, 1.0, false, 10.0, 9.0, false, 0.0, null, null);
+            String sIce = (String) sizeWords.invoke(null, iceOnly);
+            String sDryIce = (String) sizeWords.invoke(null, dryIce);
+            String sFreshSea = (String) sizeWords.invoke(null, freshSea);
+            report("Finding 16: ice-only pick reads as ice (not water/sea)",
+                    sIce.contains("ice") && !sIce.contains("water") && !sIce.contains("sea"), sIce);
+            report("Finding 16: dry+ice pick names both dry and ice (not all dry)",
+                    sDryIce.contains("dry") && sDryIce.contains("ice") && !sDryIce.contains("all dry"), sDryIce);
+            report("Finding 16: mixed fresh+sea pick names both fresh water and sea (not all sea)",
+                    sFreshSea.contains("fresh water") && sFreshSea.contains("sea") && !sFreshSea.contains("all sea"), sFreshSea);
+        }
+    }
+
+    /** Picks 3 connected blocks forming an L-shape (2 separate draft rectangles) on the city's frontier. */
+    private static java.util.List<Integer> pickLShapeDrafts(Game g) {
+        CityLand land = g.getCityLand();
+        LandMarket market = g.getLandManager().getMarket();
+        int level = market.getLevel();
+        java.util.List<Long> frontier = findFrontierForTest(land, level);
+        long maxIdx = (World.SIDE >> level) - 1;
+        for (long a : frontier) {
+            long ax = LandMap.blockX(a), ay = LandMap.blockY(a);
+            for (long[][] pair : new long[][][] {
+                    { { 1, 0 }, { 0, 1 } }, { { -1, 0 }, { 0, 1 } }, { { 1, 0 }, { 0, -1 } }, { { -1, 0 }, { 0, -1 } } }) {
+                long bx = ax + pair[0][0], by = ay + pair[0][1];
+                long cx = ax + pair[1][0], cy = ay + pair[1][1];
+                if (bx < 0 || by < 0 || bx > maxIdx || by > maxIdx || cx < 0 || cy < 0 || cx > maxIdx || cy > maxIdx) continue;
+                if (land.grid().cover(level, bx, by) == LandGrid.ALL || land.grid().cover(level, cx, cy) == LandGrid.ALL) continue;
+                LandMap.Picks p = new LandMap.Picks();
+                p.toggleBlock(g, a);
+                p.toggleBlock(g, LandMap.blockKey(bx, by));
+                p.toggleBlock(g, LandMap.blockKey(cx, cy));
+                java.util.List<Integer> ids = p.live(g);
+                long negCount = ids.stream().filter(id -> id < 0).count();
+                if (negCount >= 2) return ids;
+                p.clear();
+            }
+        }
+        return java.util.List.of();
+    }
+
+    /** Picks a standing offer plus one adjacent draft block (1 positive id + 1 negative draft id). */
+    private static java.util.List<Integer> pickOfferPlusDraft(Game g) {
+        CityLand land = g.getCityLand();
+        LandMarket market = g.getLandManager().getMarket();
+        int level = market.getLevel();
+        long maxIdx = (World.SIDE >> level) - 1;
+        for (LandParcel o : g.landShelf()) {
+            if (o.getDryKm2() <= 0) continue;
+            java.util.Set<Long> ob = ham.citybuildersim.ui.LandQuickPicks.parcelBlocks(land, o, level);
+            for (long k : ob) {
+                long bx = LandMap.blockX(k), by = LandMap.blockY(k);
+                for (long[] d : new long[][] { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) {
+                    long nx = bx + d[0], ny = by + d[1];
+                    if (nx < 0 || ny < 0 || nx > maxIdx || ny > maxIdx) continue;
+                    long nk = LandMap.blockKey(nx, ny);
+                    if (ob.contains(nk) || land.grid().cover(level, nx, ny) == LandGrid.ALL) continue;
+                    LandMap.Picks p = new LandMap.Picks();
+                    p.only(g, o.getId());
+                    if (p.pickable(g, nk)) {
+                        p.toggleBlock(g, nk);
+                        java.util.List<Integer> ids = p.live(g);
+                        if (ids.stream().anyMatch(id -> id > 0) && ids.stream().anyMatch(id -> id < 0)) return ids;
+                    }
+                    p.clear();
+                }
+            }
+        }
+        return java.util.List.of();
+    }
+
+    private static java.util.List<Long> findFrontierForTest(CityLand land, int level) {
+        LandGrid grid = land.grid();
+        long b = 1L << level, maxIdx = (World.SIDE >> level) - 1;
+        long bx0 = Math.max(0, Math.floorDiv(grid.minX(), b) - 1), bx1 = Math.min(maxIdx, Math.floorDiv(grid.maxX() - 1, b) + 1);
+        long by0 = Math.max(0, Math.floorDiv(grid.minY(), b) - 1), by1 = Math.min(maxIdx, Math.floorDiv(grid.maxY() - 1, b) + 1);
+        java.util.List<Long> out = new java.util.ArrayList<>();
+        for (long by = by0; by <= by1; by++) {
+            for (long bx = bx0; bx <= bx1; bx++) {
+                long k = LandMap.blockKey(bx, by);
+                if (LandMap.pickable(land, level, k, java.util.Set.of(), java.util.List.of())) out.add(k);
+            }
+        }
+        return out;
+    }
+
+    private static double totalDebtPrincipal(Game g) {
+        double sum = 0;
+        for (Debt d : g.getDebtManager().getDebt()) sum += d.getOustandingPrincipal();
+        return sum;
     }
 
     static <T> T quietly(java.util.function.Supplier<T> work, boolean quiet) {

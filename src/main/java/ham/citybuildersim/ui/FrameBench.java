@@ -171,6 +171,12 @@ public final class FrameBench {
     /** Whether the map's key is out. */
     public boolean legendShown() throws Exception { return read(() -> map().legendShown()); }
 
+    /** Whether the bottom-right layers popover is out (LND1-B). */
+    public boolean layersShown() throws Exception { return read(() -> ui.frame.layersOpen() && PagePictures.shown(ui.frame.layersBox)); }
+
+    /** Opens or closes the bottom-right layers popover (LND1-B). */
+    public void layers(boolean out) throws Exception { act(() -> ui.frame.layersShown(out)); }
+
     /** Frames the map has drawn (MapView.framesDrawn()). */
     public long mapFrames() throws Exception { return read(() -> map().framesDrawn()); }
 

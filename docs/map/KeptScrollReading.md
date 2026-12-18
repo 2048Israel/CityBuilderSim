@@ -5,7 +5,7 @@
 > The words a player was reading, measured independently of Kept's scroll hold (KAN1).
 > WHY: a pixel-only oracle blesses rows sliding when content above the window changes.
 
-**Used by (7):** [AlertsCheck](AlertsCheck.md), [ConsoleBench](ConsoleBench.md), [ConstructionPageCheck](ConstructionPageCheck.md), [FrameBench](FrameBench.md), [FrameCheck](FrameCheck.md), [KeptAnchorBench](KeptAnchorBench.md), [KeptCheck](KeptCheck.md)
+**Used by (9):** [AlertsCheck](AlertsCheck.md), [ConsoleBench](ConsoleBench.md), [ConstructionPageCheck](ConstructionPageCheck.md), [FrameBench](FrameBench.md), [FrameCheck](FrameCheck.md), [KeptAnchorBench](KeptAnchorBench.md), [KeptCheck](KeptCheck.md), [SteadyBench](SteadyBench.md), [UiSteadyCheck](UiSteadyCheck.md)
 
 ## Fields (state)
 

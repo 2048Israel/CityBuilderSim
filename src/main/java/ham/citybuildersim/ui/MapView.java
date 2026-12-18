@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -388,6 +389,8 @@ final class MapView {
 
     /** The thread a hover's block is quoted on (WN5b): its own, not WORKER's, because one quote can take seconds at a big level near a foreign coast and would hold the map's own jobs (plans, nodes, the minimap) behind it. Low priority; it dies with the window. */
     static final ExecutorService QUOTES = Worker.named("land-quote", Thread.MIN_PRIORITY, false);
+    /** Dedicated worker for Earth "Pick it for me" searches so a full frontier scan never stalls hover quotes on QUOTES (REV-LND1-B #14). */
+    static final ExecutorService QUICK_PICKS = Worker.named("land-quick-picks", Thread.MIN_PRIORITY, false);
 
     private final UserInterface ui;
     private final Picker picker;
@@ -412,7 +415,6 @@ final class MapView {
 
     private VBox bigPane;
     private StackPane bigBox;
-    private Region bigHead;
     private VBox legendBox;
     private String plainStyle;
     private VBox card;
@@ -509,10 +511,40 @@ final class MapView {
     private final LandReads.Purchase purchaseReads = new LandReads.Purchase();
     private final MapRead<LandReads.Point> pointerRead = new MapRead<>(WORKER, Platform::runLater, this::pointerReady);
     private final MapRead<List<String>> globeRead = new MapRead<>(WORKER, Platform::runLater, this::pointerReady);
-    private final MapRead<LandReads.Offers> offerRead = new MapRead<>(WORKER, Platform::runLater, this::requestDraw);
+    private final MapRead<LandReads.Offers> offerRead = new MapRead<>(WORKER, Platform::runLater, this::offersReady);
     private final MapRead<LandMap.Islands> islandRead = new MapRead<>(WORKER, Platform::runLater, this::requestDraw);
     /** The land office's rows: their answer draws the office again while it is the page on show. */
     private final MapRead<List<java.util.Map<Resource, long[]>>> rowRead = new MapRead<>(WORKER, Platform::runLater, this::rowsReady);
+    /** (LND1-B) The land office's "Pick it for me" candidate pool on Earth, measured off FX on QUICK_PICKS and repriced live on FX (REV-LND1-B #14, r2 #1). */
+    private final MapRead<LandQuickPicks.Plan> quickPickRead = new MapRead<>(QUICK_PICKS, Platform::runLater, this::quickPicksReady);
+    private QuickPickKey genQuickKey;
+    private LandQuickPicks.Plan genQuickPlan;
+    private LandQuickPicks.Plan resolvedQuickPlan;
+    private List<LandQuickPicks.Pick> resolvedQuickPicks = List.of();
+    private int resolvedQuickMonth = -1;
+    private long resolvedQuickGroundBits;
+    private long resolvedQuickUsBits;
+    /**
+     * Key for quick-pick geometry caching (REV-LND1-B #14, r2 #1): excludes month and draft ground price
+     * so quiet month turns never discard slow Earth searches, while {@link LandQuickPicks#select} reprices
+     * every cached candidate and re-ranks against frozen standing offers live on FX with zero Earth I/O.
+     */
+    private record QuickPickKey(Game game, World.Key world, long stamp, int level, Set<Integer> linked,
+                                int nextOfferId, long offersHash, Object sellers) { }
+    /** (LND1-B) The pickable or picked block currently under the pointer (-1 for none), and its cached free shape. */
+    private long hoveredBlock = -1;
+    private long hoveredShapeKey = Long.MIN_VALUE;
+    private long hoveredShapesFor = Long.MIN_VALUE;
+    private List<double[]> hoveredCells = List.of();
+    private double[][] hoveredEdge = new double[4][0];
+    /** (REV-LND1-B #9) Reason a single-connected-shape edit was refused or trimmed, shown in Your pick until next edit. */
+    private String shapeDropNote;
+    /** (REV-LND1-B #22) Canvas bounding box {x, y, w, h} of the last drawn pick price tag, or null when none drawn. */
+    private double[] lastPickTagBox;
+    /** (LND1-B) The panel's right edge on the canvas (Frame.place()): floating pick tag and hover cards stay clear of it. */
+    private double besideLeft;
+    /** (LND1-B) Last pick key synced to the Land office panel, so syncCard() refreshes the panel on month/cash/pick changes. */
+    private String panelSyncFor;
     private PurchaseShelf officeShelf, warmedShelf;
 
     private void rowsReady() {
@@ -574,32 +606,26 @@ final class MapView {
 
     /** Pick measurements have their own queue: a slow hover cannot hold the clicked block behind it (WN5c). */
     private static final ExecutorService DRAFTS = Worker.named("land-drafts", Thread.MIN_PRIORITY, false);
-    /** The picks belong to this view; only the FX dispatcher installs measured ground and changes the card (WN5c). */
+    /** The picks belong to this view; only the FX dispatcher installs measured ground and updates the panel (WN5c, LND1-B). */
     private final LandMap.Picks picks = new LandMap.Picks(DRAFTS, Platform::runLater, () -> {
-        showBuyCard();
+        onPickChanged();
         requestDraw();
     });
-    /** The card in the pane (the land office's: LandScreen.mapCardNode(), mapReceiptNode()) and what it was drawn for - null for a receipt. */
+    /** Unused popup container kept empty/hidden (LND1-B moved Your pick into the Land office panel). */
     private VBox buyBox;
     private String cardFor;
-    /** The sites of the fields the card's offers hold, each its square of plots and its resource's colour, {x0, y0, x1, y1, argb}: ringed wherever they lie (board 7). */
+    /** The sites of the fields the active pick holds, each its square of plots and its resource's colour, {x0, y0, x1, y1, argb}: ringed wherever they lie (board 7). */
     private List<double[]> rings = List.of();
-    /** The box of plots the card stands beside: the offer clicked, what a box took, the shelf's first for Ctrl+A, the ground just bought. */
+    /** The box of plots of the active pick or purchase. */
     private double[] cardAt;
-    /** A purchase from the card and its receipt: what is being bought - ids, places, the ground - shown by the ground once it is the city's. */
+    /** A purchase from the map and its outline while its receipt stands. */
     private Bought bought;
     private boolean receiptShown;
-    /** The card sent to the funding page (B5): the map comes back over the window at the view it left when the page is done. */
+    /** Kept while the panel is on its funding view so the pick stays until funding finishes or cancels. */
     private boolean backFromFunding;
-    /** A drag that boxes (B7; since MS1 a plain drag from an offer's free ground, or Shift and a drag from anywhere - LandMap.pressBoxes()): a box drawn from the press to (boxX, boxY), in the screen's pixels. A month leaves it be. */
+    /** A drag that boxes (B7; since MS1 a plain drag from a pickable or picked block, or Shift and a drag from anywhere): a box drawn from the press to (boxX, boxY), in the screen's pixels. A month leaves it be. */
     private boolean boxing;
     private double boxX, boxY;
-    /** The head's money and its pay toggle (land's own, in the money the toggle pays in: the window's header, kept in view over this pane since MS1, says neither), what they were drawn for, and the note of what the picks lost (Picks.dropNote()). */
-    private Label headMoney;
-    private HBox headPay;
-    private String headFor;
-    private Label headNote;
-    private javafx.scene.control.Tooltip headNoteTip;
 
     private boolean running, dirty;
 
@@ -766,10 +792,7 @@ final class MapView {
             + "\nDrag from elsewhere, or with the right or middle button from anywhere, or W, A, S and D to pan"
             + " · scroll, + or - to zoom · 0 fits. The picks stand through a month.";
 
-    /** The head's chip that picks every offer listed (B7). */
-    static final String SELECT_EVERY = "Select every offer";
-
-    /** The small map, its Expand button and its readout: what the land office lays in its hero row. */
+    /** The small map, its Expand button and its readout: kept for collapse() and legacy callers. */
     Region smallNode() { return smallBox; }
 
     /** The map's frame on screen now: the expanded one while expanded. */
@@ -778,14 +801,28 @@ final class MapView {
     /** A new city or a load: everything drawn is another city's. */
     void forget() {
         endMove();      // CM2: a detached canvas cannot tick again to release its prepared replay contexts
-        // FM1: the trade chip's tip names the city's money, and the city has changed.
-        if (tradeChip != null && Kept.tipOf(tradeChip) != null) Kept.tipOf(tradeChip).setText(tradeTip());
         backFromFunding = false;
         if (expanded) collapse(false);
         // (UX2) Off the ground too, and the view not set up: the next Frame.place() grounds it afresh for the new city.
         if (bigPane != null) ui.frame.liftGround(bigPane);
         bigOpen = false;
         picks.clear();
+        quickPickRead.forget();
+        genQuickKey = null;
+        genQuickPlan = null;
+        resolvedQuickPlan = null;
+        resolvedQuickPicks = List.of();
+        resolvedQuickMonth = -1;
+        resolvedQuickGroundBits = 0;
+        resolvedQuickUsBits = 0;
+        hoveredBlock = -1;
+        hoveredShapeKey = Long.MIN_VALUE;
+        hoveredShapesFor = Long.MIN_VALUE;
+        hoveredCells = List.of();
+        hoveredEdge = new double[4][0];
+        shapeDropNote = null;
+        lastPickTagBox = null;
+        panelSyncFor = null;
         bought = null;
         hideBuyCard();
         hideNationCard();
@@ -882,10 +919,9 @@ final class MapView {
         more |= keys();
         boolean camera = replayCamera();     // (TR1) the replay's glide, fly and smooth hand
         pictureUp();        // after everything that moves the view
-        // The head's money and the card caught up with the city (0.7.137): a month, a purchase, the toggle.
+        // Keep the active land pick and any open nation card caught up with the city (month, purchase, cash, toggle).
         if (expanded) {
-            if (landTools) syncHead();
-            syncCard();
+            if (landTools) syncCard();
             syncNationCard();
         }
         if (tiles != null) more |= paint(deadline);
@@ -2295,51 +2331,9 @@ final class MapView {
         shapes(land, market);
         zoneTints(gc, f, g);
         islandHatch(gc, f, g, land);
-        blockLines(gc, f, market.getLevel());
-        List<LandParcel> listing = market.getListing();
-        double ax = Math.floorMod((long) Math.floor(f.screenX(0)), 8), ay = Math.floorMod((long) Math.floor(f.screenY(0)), 8);
-        ImagePattern pattern = new ImagePattern(hatch.getImage(), ax, ay, 8, 8, false);
-        List<Integer> chosen = landTools ? picks.live(g) : List.of();      // (UX2) the card's picks: with the land office's tools only
-        boolean officePick = landTools || officeShown();
-        int[] row = litOffer();
-        // Where a block is under BLOCK_LINES_FROM px the far views draw an offer's outline and its flat tint and no hatch (BL1),
-        // which would only smear over blocks that small.
-        boolean flatOnly = f.scale() * (1L << market.getLevel()) < MapFrame.BLOCK_LINES_FROM;
-        for (int i = 0; i < listing.size(); i++) {
-            LandParcel p = listing.get(i);
-            double[] box = f.onScreen(p.getX0(), p.getY0(), p.getX1(), p.getY1());
-            if (box == null) continue;
-            boolean mine = p.getSide() == side;
-            boolean lit = (p.getSide() == overSide && p.getPlace() == overPlace) || (p.getSide() == row[0] && p.getPlace() == row[1]);
-            // The office's pick, and on the expanded map the card's (0.7.137): edged solid.
-            boolean picked = (officePick && p.getSide() == side && p.getPlace() == place) || chosen.contains(p.getId());
-            // Its free ground: the box, less the city's own ground in it, filled even-odd.
-            gc.setFillRule(FillRule.EVEN_ODD);
-            gc.beginPath();
-            gc.rect(box[0], box[1], box[2] - box[0], box[3] - box[1]);
-            for (double[] o : ownedIn.getOrDefault(p.getId(), List.of())) {
-                double[] hole = f.onScreen(o[0], o[1], o[2], o[3]);
-                if (hole != null) gc.rect(hole[0], hole[1], hole[2] - hole[0], hole[3] - hole[1]);
-            }
-            gc.setFill(Color.rgb(12, 18, 26, 0.24));
-            gc.fill();
-            if (!flatOnly) {
-                gc.setFill(pattern);
-                gc.fill();
-            }
-            if (lit || picked) {
-                gc.setFill(Color.web(Palette.BUILDING, lit ? 0.34 : 0.22));
-                gc.fill();
-            }
-            gc.setFillRule(FillRule.NON_ZERO);
-            // Its edge is its free ground's own: the runs of its outline on whole pixels inside it, as the city's edge is drawn
-            // (BL1) - a pixel wide and dashed, two and solid when picked - so it runs along the city where the city's finer steps
-            // bite into the offer's rectangle and nowhere over the city's ground.
-            double[][] runs = freeEdge.get(p.getId());
-            if (runs != null) edgeRuns(gc, f, runs, picked ? 2 : 1, !picked, Color.web(OFFER_EDGE, mine || lit ? 0.95 : 0.4));
-        }
-        gc.setFillRule(FillRule.NON_ZERO);
         if (landTools) {
+            blockLines(gc, f, market.getLevel());
+            hoveredBlockOutline(gc, f, land, market.getLevel());
             pickedGround(gc, f);
             boxPreview(gc, f);
         }
@@ -2369,12 +2363,13 @@ final class MapView {
             gc.setLineDashes((double[]) null);
         }
         int level = f.level();
-        // (LM1) The deposits, with the Resources chip on: the dots about the city at the middle views, an icon a deposit in view at FAR.
+        // (LM1) The deposits, with the Resources layer on: the dots about the city at the middle views, an icon a deposit in view at FAR.
         if (ui.prefs.isResourcesOnMap()) {
             if (level == MapFrame.L1 || level == MapFrame.L2) deposits(gc, f, land, market);
             else if (level == MapFrame.FAR) depositIcons(gc, f, land, market);
         }
-        placeLabels(gc, f, land, listing);
+        if (landTools) drawPickTag(gc);
+        else lastPickTagBox = null;
         scaleBar(gc, f);
     }
 
@@ -2548,20 +2543,150 @@ final class MapView {
     private List<double[]> previewCells = List.of();
     private double[][] previewEdge = new double[4][0];
 
-    /** The picked blocks' shapes, kept (groundCells, groundEdge) for what is picked and the land it lies on. */
+    /** The picked ground's shapes (both free blocks and any standing offer wholeOffers() absorbed), kept as one solid shape. */
     private void groundShapes(CityLand land) {
-        java.util.Set<Long> blocks = picks.blocks();
-        if (blocks == groundFor && groundShapesFor == shapesFor) return;
-        groundFor = blocks;
+        Set<Long> all = pickedBlocks();
+        if (all.equals(groundFor) && groundShapesFor == shapesFor) return;
+        groundFor = Set.copyOf(all);
         groundShapesFor = shapesFor;
-        if (blocks.isEmpty()) {
+        if (all.isEmpty()) {
             groundCells = List.of();
             groundEdge = new double[4][0];
             return;
         }
-        groundCells = LandMap.freeCells(land, blocks, picks.blocksLevel());
-        groundEdge = LandMap.freeOutline(land, blocks, picks.blocksLevel());
+        int level = picks.blocksLevel() >= 0 ? picks.blocksLevel() : ui.game.getLandManager().getMarket().getLevel();
+        groundCells = LandMap.freeCells(land, all, level);
+        groundEdge = LandMap.freeOutline(land, all, level);
     }
+
+    /** (LND1-B) Hover outline on the plane: crisp white outline and faint tint around the pickable or picked block under the pointer. */
+    private void hoveredBlockOutline(GraphicsContext gc, MapFrame f, CityLand land, int level) {
+        if (hoveredBlock < 0 || boxing || !canPick()) return;
+        hoverBlockShape(land, level);
+        if (hoveredCells.isEmpty()) return;
+        gc.beginPath();
+        for (double[] c : hoveredCells) {
+            double[] b = f.onScreen(c[0], c[1], c[2], c[3]);
+            if (b != null) gc.rect(b[0], b[1], b[2] - b[0], b[3] - b[1]);
+        }
+        gc.setFill(Color.rgb(255, 255, 255, 0.12));
+        gc.fill();
+        edgeRuns(gc, f, hoveredEdge, 2, false, Color.rgb(255, 255, 255, 0.88));
+    }
+
+    /** (LND1-B) Hover outline on the globe, matching the plane's white square highlight. */
+    private void hoveredBlockOnGlobe(GraphicsContext gc, CityLand land, int level) {
+        if (hoveredBlock < 0 || boxing || !canPick()) return;
+        hoverBlockShape(land, level);
+        if (hoveredCells.isEmpty()) return;
+        if (cellsPath(gc, hoveredCells)) {
+            gc.setFill(Color.rgb(255, 255, 255, 0.12));
+            gc.fill();
+            runsOnGlobe(gc, hoveredEdge, 2, false, Color.rgb(255, 255, 255, 0.88));
+        }
+    }
+
+    private void hoverBlockShape(CityLand land, int level) {
+        if (hoveredShapeKey == hoveredBlock && hoveredShapesFor == shapesFor) return;
+        hoveredShapeKey = hoveredBlock;
+        hoveredShapesFor = shapesFor;
+        Set<Long> one = Set.of(hoveredBlock);
+        hoveredCells = LandMap.freeCells(land, one, level);
+        hoveredEdge = LandMap.freeOutline(land, one, level);
+    }
+
+    /** (LND1-B) Dark rounded price-and-area tag centered on the picked solid shape, clamped clear of the panel and right sidebar. */
+    private void drawPickTag(GraphicsContext gc) {
+        lastPickTagBox = null;
+        if (cinematic || !landTools || groundCells.isEmpty()) return;
+        Game g = ui.game;
+        if (g == null) return;
+        boolean pricing = picks.pricing();
+        List<Integer> ids = picks.live(g);
+        if (!pricing && ids.isEmpty()) return;
+
+        String line1, line2;
+        if (pricing) {
+            int n = Math.max(1, groundFor.size());
+            line1 = "Pricing…";
+            line2 = n == 1 ? "1 square" : n + " squares";
+        } else {
+            LandMap.Card c = LandMap.card(g, ids);
+            if (c == null) return;
+            line1 = ui.landScreen.inToggle(c.usd());
+            line2 = LandScreen.pickTagWords(c);
+        }
+
+        // Compute both the weighted centre and screen bounding box of the picked cells.
+        double wx = 0, wy = 0, wa = 0;
+        double minSX = Double.MAX_VALUE, minSY = Double.MAX_VALUE, maxSX = -Double.MAX_VALUE, maxSY = -Double.MAX_VALUE;
+        LandMap.ToScreen ts = toScreen();
+        for (double[] cell : groundCells) {
+            double area = Math.max(1.0, (cell[2] - cell[0]) * (cell[3] - cell[1]));
+            wx += ((cell[0] + cell[2]) * 0.5) * area;
+            wy += ((cell[1] + cell[3]) * 0.5) * area;
+            wa += area;
+            double[] sb = screenBox(cell);
+            if (sb != null) {
+                minSX = Math.min(minSX, sb[0]);
+                minSY = Math.min(minSY, sb[1]);
+                maxSX = Math.max(maxSX, sb[2]);
+                maxSY = Math.max(maxSY, sb[3]);
+            }
+        }
+        if (wa <= 0 || minSX > maxSX) return;
+        double[] pt = ts.at(wx / wa, wy / wa);
+        if (pt == null) return;
+
+        javafx.scene.text.Font f1 = Palette.Fonts.monoStrongFont(12);
+        javafx.scene.text.Font f2 = Palette.Fonts.sansFont(10.5);
+        double w1 = widthOf(line1, f1, chipWidths);
+        double w2 = widthOf(line2, f2, chipWidths);
+        double padX = 11, padY = 6, gapY = 2;
+        double tagW = Math.ceil(Math.max(w1, w2) + padX * 2);
+        double tagH = 38;
+
+        double minX = besideLeft + 12;
+        double maxX = Math.max(minX, cardsWidth() - tagW - 12);
+        double minY = 52;
+        double maxY = Math.max(minY, canvas.getHeight() - tagH - 12);
+
+        // Centre inside large patches; sit cleanly above (or below) compact patches so the pink shape stays fully visible.
+        double shapeW = maxSX - minSX, shapeH = maxSY - minSY;
+        double wantX = (minSX + maxSX) * 0.5 - tagW * 0.5;
+        double wantY;
+        if (shapeW >= tagW + 20 && shapeH >= tagH + 16) {
+            wantX = pt[0] - tagW * 0.5;
+            wantY = pt[1] - tagH * 0.5;
+        } else if (minSY - tagH - 10 >= minY) {
+            wantY = minSY - tagH - 10;
+        } else {
+            wantY = maxSY + 10;
+        }
+        double left = Math.rint(Math.max(minX, Math.min(wantX, maxX)));
+        double top = Math.rint(Math.max(minY, Math.min(wantY, maxY)));
+        lastPickTagBox = new double[] { left, top, tagW, tagH };
+
+        gc.setFill(Color.rgb(11, 17, 24, 0.90));
+        gc.fillRoundRect(left, top, tagW, tagH, 8, 8);
+        gc.setStroke(Color.web(OFFER_EDGE, 0.95));
+        gc.setLineWidth(1.5);
+        gc.strokeRoundRect(left + 0.5, top + 0.5, tagW - 1, tagH - 1, 8, 8);
+
+        gc.setTextAlign(TextAlignment.CENTER);
+        gc.setTextBaseline(VPos.TOP);
+        gc.setFont(f1);
+        gc.setFill(Color.web(Palette.TEXT));
+        gc.fillText(line1, left + tagW / 2, top + padY);
+        gc.setFont(f2);
+        gc.setFill(Color.web(Palette.TEXT_LABEL));
+        gc.fillText(line2, left + tagW / 2, top + padY + 14 + gapY);
+        gc.setTextAlign(TextAlignment.LEFT);
+        gc.setTextBaseline(VPos.BASELINE);
+    }
+
+    /** Canvas coordinates {x, y, w, h} of the drawn pick price tag, or null when none is drawn (REV-LND1-B #22). */
+    double[] pickTagBox() { return lastPickTagBox == null ? null : lastPickTagBox.clone(); }
 
     /**
      * The blocks the box being drawn would take, as cells and an edge (previewCells, previewEdge): worked out when the plots
@@ -2571,10 +2696,11 @@ final class MapView {
         if (!boxing || moved < CLICK_SLOP || !canPick()) return false;
         long[] pb = boxPlots(pressX, pressY, boxX, boxY);
         if (pb == null) return false;
+        double[] startPlot = plotXY(pressX, pressY);
         String key = pb[0] + "," + pb[1] + "," + pb[2] + "," + pb[3] + "|" + System.identityHashCode(picks.blocks()) + "|" + shapesFor;
         if (key.equals(previewFor)) return !previewCells.isEmpty();
         previewFor = key;
-        List<Long> took = picks.boxBlocks(ui.game, pb[0], pb[1], pb[2], pb[3]);
+        List<Long> took = connectedBoxBlocks(ui.game, pb, startPlot);
         if (took.isEmpty()) {
             previewCells = List.of();
             previewEdge = new double[4][0];
@@ -3403,7 +3529,7 @@ final class MapView {
         LandMarket market = g.getLandManager().getMarket();
         shapes(land, market);
         if (tier == GlobeFrame.GROUND) {
-            globeBlockLines(gc, market.getLevel());
+            if (landTools) globeBlockLines(gc, market.getLevel());
             globeOffers(gc, land, market);
         } else globeEdge(gc, land);
         ring(gc, land);
@@ -3435,89 +3561,27 @@ final class MapView {
     }
 
     /**
-     * The offers and the centre's box through the camera, where the plane draws (spec-globe 3.7): as the plane draws them at its
-     * far level - each offer its free ground (its cells, LandMap.freeCells(), the city's own ground in its rectangle left out
-     * as the plane leaves it out, BL1: the globe used to fill the whole rectangle over the city's edge) hatched, tinted, edged
-     * along that ground's own outline (LandMap.freeOutline()) in pink, the office's side bright, the one lit or picked solid
-     * and two px - numbered on the freest square of it (LandMap.labelBlock()) where that holds a number, then the picked
-     * blocks and the box's preview, and the ground just bought.
+     * Picked ground, hover square, drag preview and centre box through the globe camera (LND1-B: standing offers stay in
+     * the model and are not drawn on the map).
      */
     private void globeOffers(GraphicsContext gc, CityLand land, LandMarket market) {
-        ImagePattern pattern = new ImagePattern(hatch.getImage(), 0, 0, 8, 8, false);
-        gc.setFont(Palette.Fonts.monoFont(Palette.SIZE_BODY));
         gc.setFillRule(FillRule.NON_ZERO);
-        List<Integer> chosen = landTools ? picks.live(ui.game) : List.of();
-        boolean officePick = landTools || officeShown();
-        int[] row = litOffer();
-        if (globeLabelsFor != shapesFor) {
-            globeLabelsFor = shapesFor;
-            globeLabelAt.clear();
-        }
-        long blockPlots = 1L << market.getLevel();
-        for (LandParcel p : market.getListing()) {
-            double[][] q = onGlobe(new double[] { p.getX0(), p.getX1(), p.getX1(), p.getX0() }, new double[] { p.getY0(), p.getY0(), p.getY1(), p.getY1() });
-            if (q == null) continue;
-            double bx0 = Math.min(Math.min(q[0][0], q[0][1]), Math.min(q[0][2], q[0][3])), bx1 = Math.max(Math.max(q[0][0], q[0][1]), Math.max(q[0][2], q[0][3]));
-            double by0 = Math.min(Math.min(q[1][0], q[1][1]), Math.min(q[1][2], q[1][3])), by1 = Math.max(Math.max(q[1][0], q[1][1]), Math.max(q[1][2], q[1][3]));
-            if (bx1 < 0 || by1 < 0 || bx0 > globe.width() || by0 > globe.height()) continue;
-            boolean mine = p.getSide() == side;
-            boolean lit = (p.getSide() == overSide && p.getPlace() == overPlace) || (p.getSide() == row[0] && p.getPlace() == row[1]);
-            boolean picked = (officePick && p.getSide() == side && p.getPlace() == place) || chosen.contains(p.getId());
-            double plotPx = plotPx(p.getX0(), p.getY0(), blockPlots);
-            // Its free ground, every cell of it through the camera as one shape; where a block is under BLOCK_LINES_FROM px, no hatch.
-            if (cellsPath(gc, freeCells.getOrDefault(p.getId(), List.of()))) {
-                gc.setFill(Color.rgb(12, 18, 26, 0.24));
+        if (landTools) {
+            hoveredBlockOnGlobe(gc, land, market.getLevel());
+            groundShapes(land);
+            if (cellsPath(gc, groundCells)) {
+                gc.setFill(Color.web(Palette.BUILDING, PICKED_ALPHA));
                 gc.fill();
-                if (plotPx * blockPlots >= MapFrame.BLOCK_LINES_FROM) {
-                    gc.setFill(pattern);
-                    gc.fill();
-                }
-                if (lit || picked) {
-                    gc.setFill(Color.web(Palette.BUILDING, lit ? 0.34 : 0.22));
-                    gc.fill();
-                }
+                runsOnGlobe(gc, groundEdge, 2, false, Color.web(OFFER_EDGE, 0.95));
             }
-            double[][] runs = freeEdge.get(p.getId());
-            if (runs != null) runsOnGlobe(gc, runs, picked ? 2 : 1, !picked, Color.web(OFFER_EDGE, mine || lit ? 0.95 : 0.4));
-            // Its number on the freest square of its free ground, else the middle of its whole box (the plane's rule).
-            double[] box = { bx0, by0, bx1, by1 };
-            double[] sq = labelSquare(land, p, plotPx);
-            if (sq != null) {
-                double[][] s = onGlobe(new double[] { sq[0], sq[2], sq[2], sq[0] }, new double[] { sq[1], sq[1], sq[3], sq[3] });
-                if (s != null) {
-                    double[] sb = { Math.min(Math.min(s[0][0], s[0][1]), Math.min(s[0][2], s[0][3])), Math.min(Math.min(s[1][0], s[1][1]), Math.min(s[1][2], s[1][3])),
-                            Math.max(Math.max(s[0][0], s[0][1]), Math.max(s[0][2], s[0][3])), Math.max(Math.max(s[1][0], s[1][1]), Math.max(s[1][2], s[1][3])) };
-                    if (MapFrame.labelFits(sb)) box = sb;
-                }
+            if (previewShapes(land) && cellsPath(gc, previewCells)) {
+                gc.setFill(Color.web(Palette.BUILDING, PICKED_ALPHA));
+                gc.fill();
+                runsOnGlobe(gc, previewEdge, 1, false, Color.web(OFFER_EDGE, 0.8));
             }
-            if (MapFrame.labelFits(box)) {
-                String words = LandMap.placeLabel(p);
-                double x = Math.rint((box[0] + box[2]) / 2), y = Math.rint((box[1] + box[3]) / 2);
-                gc.setTextAlign(TextAlignment.CENTER);
-                gc.setTextBaseline(VPos.CENTER);
-                gc.setLineWidth(3);
-                gc.setStroke(Color.rgb(11, 17, 24, 0.85));
-                gc.strokeText(words, x, y);
-                gc.setFill(Color.rgb(255, 255, 255, p.getSide() == side ? 0.95 : 0.6));
-                gc.fillText(words, x, y);
-                newTag(gc, p, x, y, box[3] - box[1]);
-                gc.setTextAlign(TextAlignment.LEFT);
-                gc.setTextBaseline(VPos.BASELINE);
-            }
+            if (receiptShown && bought != null && bought.edge() != null) runsOnGlobe(gc, bought.edge(), 2, false, Color.web(OFFER_EDGE, 0.95));
+            drawPickTag(gc);
         }
-        // The picked blocks, one shape; the blocks a box being drawn would take under it; the ground just bought, outlined with its receipt.
-        groundShapes(land);
-        if (cellsPath(gc, groundCells)) {
-            gc.setFill(Color.web(Palette.BUILDING, PICKED_ALPHA));
-            gc.fill();
-            runsOnGlobe(gc, groundEdge, 2, false, Color.web(OFFER_EDGE, 0.95));
-        }
-        if (previewShapes(land) && cellsPath(gc, previewCells)) {
-            gc.setFill(Color.web(Palette.BUILDING, PICKED_ALPHA));
-            gc.fill();
-            runsOnGlobe(gc, previewEdge, 1, false, Color.web(OFFER_EDGE, 0.8));
-        }
-        if (receiptShown && bought != null && bought.edge() != null) runsOnGlobe(gc, bought.edge(), 2, false, Color.web(OFFER_EDGE, 0.95));
         double[] c = LandMap.centre(land);
         double[][] q = onGlobe(new double[] { c[0], c[2], c[2], c[0] }, new double[] { c[1], c[1], c[3], c[3] });
         if (q != null) {
@@ -3674,39 +3738,36 @@ final class MapView {
         scaleBar(gc, globe.height(), bar[1], GlobeFrame.scaleWords(bar[0]));
     }
 
-    /** The hover on the globe (spec-globe 3.7): the offer the plane lights there, and the card - LandMap.globeHoverWords(), the ground drawn there where the plane does not draw it (drawnAt(): past the hand-over, MS3, the chart node's under the pointer; the plane holds no plot there, so the card says the globe's words, "Not the city's", and no offer is lit). */
+    /** The hover on the globe (spec-globe 3.7): never names undrawn standing offers (LND1-B); lights pickable squares when land tools are on. */
     private void globeHover(double sx, double sy) {
         Game g = ui.game;
         CityLand land = g.getCityLand();
         LandMarket market = g.getLandManager().getMarket();
-        int os = -1, op = -1;
         boolean boxes = false;
+        long hoverKey = -1;
         List<String> ground = null;
         double[] xy = new double[2];
         if (globe.planeHolds(sx, sy) && globe.plotAt(sx, sy, xy)) {
             long x = (long) Math.floor(xy[0]), y = (long) Math.floor(xy[1]);
-            LandMap.Pick p = LandMap.pick(land, market, x, y, (byte) 0);
-            if (p.owner() == LandMap.OFFER) {
-                os = p.side();
-                op = p.place();
-            }
-            // Ground the player may pick, or has picked (BL1): where a press would box, and what the card says of it.
             if (canPick()) {
-                boxes = picks.pressBoxes(g, x, y, false);
-                if (os < 0) ground = groundLines(x, y);
+                long k = LandMap.blockAt(market.getLevel(), x, y);
+                if (k >= 0 && !land.ownsPlot(x, y) && (isBlockPicked(g, k) || isPickableForShape(g, k))) {
+                    hoverKey = k;
+                    boxes = true;
+                    ground = groundLines(x, y);
+                }
             }
         }
-        // The nations (WN2): over a dot, its figures alone and no offer lit; over a nation's or an area's land, whose it is, first.
+        // The nations (WN2): over a dot, its figures alone; over a nation's or an area's land, whose it is, first.
         List<String> dotWords = nationHoverWords(sx, sy);
         String owner = dotWords == null ? ownerWords(sx, sy) : null;
         if (dotWords != null) {
-            os = op = -1;
+            hoverKey = -1;
             boxes = false;
             ground = null;
         }
-        if (os != overSide || op != overPlace) {
-            overSide = os;
-            overPlace = op;
+        if (hoverKey != hoveredBlock) {
+            hoveredBlock = hoverKey;
             dirty = true;
         }
         cursorFor(boxes);
@@ -3719,7 +3780,7 @@ final class MapView {
         if (globe.planeHolds(sx, sy) && globe.plotAt(sx, sy, xy)) {
             long x = (long) Math.floor(xy[0]), y = (long) Math.floor(xy[1]);
             LandReads.Point point = point(land, x, y);
-            words = point == null ? null : point.words(land, market, null, x, y, CARD_FIELDS, ui.game.getMoneyReform());
+            words = point == null ? null : point.words(land, null, null, x, y, CARD_FIELDS, ui.game.getMoneyReform());
         } else {
             double[] ll = globe.latLonAt(sx, sy);
             if (ll == null) {
@@ -3737,25 +3798,22 @@ final class MapView {
             return;
         }
         List<String> lines = new ArrayList<>(words);
-        // An offer drawn here - the GROUND tier's - is bought with a click (0.7.137).
-        if (os >= 0 && canPick()) lines.add(CLICK_TO_BUY);
         if (ground != null) groundInto(lines, ground);
         if (owner != null) lines.add(0, owner);
         showCard(lines, sx, sy, globe.width(), globe.height());
     }
 
-    /** The hover card's last line over a block that is picked already (BL1), in blue as the offers' is: how to drop it. */
-    static final String CLICK_TO_DROP = "Shift-click to drop it · Enter buys";
+    /** The hover card's last line over a block that is picked already (LND1-B), in blue: click drops it, Enter buys. */
+    static final String CLICK_TO_DROP = "Click to drop · Enter buys";
+    static final String CLICK_TO_DROP_PRICING = "Click to drop";
+    static final String CLICK_TO_ADD = "Click to add · drag to pick more";
 
     /**
-     * What the hover card says over free ground that is no offer's (BL1), on the expanded map where the offers are drawn to be
-     * picked: over a block that may be picked, "Your ground: one block", its area by kind and its price in the toggle's money
-     * - the price the office would list it at today, LandMarket.quote(), worked out on QUOTES from a copy of the office
-     * (LandMarket.quoter()) and not on the screen's thread (WN5b: near a foreign coast one quote takes more than a frame; the card
-     * says LandMap.QUOTING in place of the area and price until it is in, and the frame after it comes asks the hover again) - and
-     * CLICK_TO_PICK last; over a picked block, the whole pick's - its offers' and its blocks' - area and price and CLICK_TO_DROP.
-     * Null elsewhere: over the city's own ground, the world's edge, and a block that is joined to nothing (the card says "Not the
-     * city's" as it did).
+     * What the hover card says over a pickable or picked square while the Land office is open (LND1-B, REV-LND1-B #4, #9, #19):
+     * over a picked square, the exact square count, terrain summary, price, split-repricing warning (if inside a multi-square
+     * standing offer), or bridge-drop refusal; over a pickable square, follows the ONE frozen-offer rule (quotes the frozen
+     * listed price for a single-square standing offer or the completing square of a multi-square standing offer, otherwise
+     * quotes today's draft rate via QUOTES).
      */
     private List<String> groundLines(long x, long y) {
         Game g = ui.game;
@@ -3765,14 +3823,103 @@ final class MapView {
         long key = LandMap.blockAt(level, x, y);
         if (key < 0 || land.ownsPlot(x, y)) return null;
         List<String> out = new ArrayList<>();
-        if (picks.blocks().contains(key)) {
-            out.addAll(picks.groundWords(g, ui.landScreen::inToggle));
-            out.add(picks.pricing() ? "Shift-click to drop it" : CLICK_TO_DROP);
+        if (isBlockPicked(g, key)) {
+            Set<Long> cur = pickedBlocks();
+            int n = Math.max(1, cur.size());
+            String sq = n == 1 ? "1 square" : n + " squares";
+            if (picks.pricing()) {
+                out.add("Your pick · " + sq);
+                out.add("Pricing…");
+                out.add(CLICK_TO_DROP_PRICING);
+                return out;
+            }
+            List<Integer> ids = picks.live(g);
+            if (!ids.isEmpty()) {
+                LandMap.Card c = LandMap.card(g, ids);
+                out.add("Your pick · " + sq + " · " + ui.landScreen.inToggle(c.usd()));
+                out.add(LandScreen.pickSizeWords(c));
+            } else {
+                out.add("Your pick · " + sq);
+            }
+            if (!canDropBlock(g, key)) {
+                Set<Long> rem = new LinkedHashSet<>(cur);
+                rem.remove(key);
+                out.add(LandQuickPicks.isSingleConnected(rem)
+                        ? "Cannot drop: detaches your pick from the city"
+                        : "Cannot drop: connects two parts of your pick");
+                return out;
+            }
+            LandParcel heldO = heldOfferContaining(g, key);
+            if (heldO != null && LandQuickPicks.parcelBlocks(land, heldO, level).size() > 1) {
+                out.add("Listed lot — dropping a square reprices the rest");
+            }
+            out.add(CLICK_TO_DROP);
             return out;
         }
-        if (!picks.pickable(g, key)) return null;
+        if (!isPickableForShape(g, key)) return null;
+        // ONE price rule (REV-LND1-B #4): if picking this square completes a standing offer, quote its exact frozen price.
+        LandParcel comp = completingOffer(g, key);
+        if (comp != null) {
+            int lotBlocks = LandQuickPicks.parcelBlocks(land, comp, level).size();
+            if (lotBlocks <= 1) {
+                out.add("Pickable square · " + ui.landScreen.inToggle(comp.getPriceUsd()) + " (listed lot)");
+                out.add(LandScreen.parcelSizeWords(comp));
+            } else {
+                out.add("Completes listed lot (" + lotBlocks + " squares) · " + ui.landScreen.inToggle(comp.getPriceUsd()));
+                out.add("Lot: " + LandScreen.parcelSizeWords(comp));
+            }
+            out.add(CLICK_TO_ADD);
+            return out;
+        }
         quoteUsed = true;
-        return hoverQuotes.words(key, ui.landScreen::priceInToggle);
+        List<String> raw = hoverQuotes.words(key, ui.landScreen::priceInToggle);
+        if (raw == null || raw.isEmpty()) return null;
+        for (int i = 0; i < raw.size() - 1; i++) {
+            String s = raw.get(i);
+            if (LandMap.ONE_BLOCK.equals(s)) out.add("Pickable square");
+            else out.add(s);
+        }
+        out.add(CLICK_TO_ADD);
+        return out;
+    }
+
+    /** Returns a standing offer that adding {@code addKey} would complete under wholeOffers(), or null (O(24), zero Earth I/O). */
+    private LandParcel completingOffer(Game g, long addKey) {
+        CityLand land = g.getCityLand();
+        LandMarket market = g.getLandManager().getMarket();
+        int level = market.getLevel();
+        LandGrid grid = land.grid();
+        Set<Long> after = new LinkedHashSet<>(pickedBlocks());
+        after.add(addKey);
+        Set<Integer> alreadyHeld = new HashSet<>(picks.live(g));
+        for (LandParcel o : market.getListing()) {
+            if (alreadyHeld.contains(o.getId())) continue;
+            Set<Long> met = LandQuickPicks.parcelBlocks(land, o, level);
+            if (met.isEmpty() || !met.contains(addKey) || !after.containsAll(met)) continue;
+            boolean whole = true;
+            for (long k : met) {
+                long[] r = LandMap.blockRect(level, k);
+                long x0 = Math.max(r[0], o.getX0()), y0 = Math.max(r[1], o.getY0());
+                long x1 = Math.min(r[2], o.getX1()), y1 = Math.min(r[3], o.getY1());
+                long inside = x0 < x1 && y0 < y1 ? grid.unowned(x0, y0, x1, y1) : 0;
+                if (grid.unowned(r[0], r[1], r[2], r[3]) != inside) { whole = false; break; }
+            }
+            if (whole) return o;
+        }
+        return null;
+    }
+
+    /** Returns the currently held standing offer (id > 0) containing block {@code key}, or null. */
+    private LandParcel heldOfferContaining(Game g, long key) {
+        CityLand land = g.getCityLand();
+        LandMarket market = g.getLandManager().getMarket();
+        int level = picks.blocksLevel() >= 0 ? picks.blocksLevel() : market.getLevel();
+        for (int id : picks.live(g)) {
+            if (id <= 0) continue;
+            LandParcel o = market.find(id);
+            if (o != null && LandQuickPicks.parcelBlocks(land, o, level).contains(key)) return o;
+        }
+        return null;
     }
 
     /* ----- the hover's quote lifecycle (WN5d) ----- */
@@ -3882,8 +4029,9 @@ final class MapView {
             hoverQuotes.leave();
             showIf(readout, false);
             if (card != null) Kept.give(card.visibleProperty(), false);
-            if (overSide >= 0) {
+            if (overSide >= 0 || hoveredBlock >= 0) {
                 overSide = overPlace = -1;
+                hoveredBlock = -1;
                 requestDraw();
             }
         });
@@ -4018,105 +4166,180 @@ final class MapView {
     }
 
     /**
-     * Whether a left press at a screen point draws a box rather than pans (MS1, widened by BL1): where the offers are drawn
-     * to be picked (canPick()), Picks.pressBoxes() of the plot under it - an offer's free ground, a picked block or one that
-     * may be picked, or Shift - and Shift alone where the plane is not drawn under the press; never on the small map or where
-     * no offers are drawn.
+     * Whether a left press at a screen point draws a box rather than pans (LND1-B): when buying tools are on,
+     * over a pickable or picked block (never invisible standing offers), or Shift anywhere.
      */
     private boolean pressBoxes(double sx, double sy, boolean shift) {
         if (!expanded || !canPick()) return false;
         long[] at = plotAt(sx, sy);
         if (at == null) return shift;
-        return picks.pressBoxes(ui.game, at[0], at[1], shift);
+        if (shift) return true;
+        Game g = ui.game;
+        CityLand land = g.getCityLand();
+        if (land.ownsPlot(at[0], at[1])) return false;
+        long key = LandMap.blockAt(g.getLandManager().getMarket().getLevel(), at[0], at[1]);
+        return key >= 0 && (isBlockPicked(g, key) || isPickableForShape(g, key));
     }
 
     /**
-     * A click: an offer's free ground picks it, anywhere else picks the side
-     * it lies on - on the globe only where the city's plane is drawn
-     * (0.7.135). On the expanded map, where the offers are drawn to be
-     * picked (canPick(), since 0.7.137): a click on an offer opens its card
-     * beside it (B1), shift adds it to the card's picks or drops it (B3) and
-     * leaves the office's pick alone; a click on the city or bare ground
-     * closes the card, and shift there does nothing.
+     * A click on the main map (LND1-B): nation dots open their card on every page; plain ground reports buildings;
+     * with Land office buying tools on, clicking a pickable square adds it and clicking a picked square drops it.
      */
     private void click(double sx, double sy, boolean shift) {
-        // (UX2) The plain ground picks nothing: its click is not the land office's, whose picks, cards and side the click would move.
-        // (UX5) It reports the building clicked, or none.
+        // A nation's dot, or its land where the city's plane is not drawn (WN2): its card on every page.
+        if (!shift && nationClick(sx, sy)) return;
         if (expanded && !landTools) {
-            // (UX9) With the office drawn in the panel beside it, a click on an offer picks it there: its row lights and its side shows.
-            if (officeShown() && offersDrawn() && pickOffer(plotAt(sx, sy))) return;
             if (onBuilding != null) onBuilding.accept(buildingAt(sx, sy));
             return;
         }
-        // A nation's dot, or its land where the city's plane is not drawn (WN2): its card, and nothing else.
-        if (!shift && nationClick(sx, sy)) return;
-        Game g = ui.game;
         long[] at = plotAt(sx, sy);
-        if (at == null) {
-            if (expanded && !shift) closeCard();
-            return;
-        }
-        LandMap.Pick p = LandMap.pick(g.getCityLand(), g.getLandManager().getMarket(), at[0], at[1], (byte) 0);
-        boolean offer = p.owner() == LandMap.OFFER;
-        if (expanded) {
-            if (offer && canPick()) {
-                bought = null;
-                if (shift) {
-                    if (picks.toggle(g, p.offer().getId())) cardAt = box(p.offer());
-                    showBuyCard();
-                    requestDraw();
-                    return;
-                }
-                picks.only(g, p.offer().getId());
-                cardAt = box(p.offer());
-                showBuyCard();
-            } else if (canPick() && blockClick(at[0], at[1], shift)) {
+        if (at == null) return;
+        if (expanded && canPick()) {
+            if (blockClick(at[0], at[1])) {
                 requestDraw();
                 return;
-            } else if (shift) {
-                return;
-            } else {
-                closeCard();
             }
         }
-        side = p.side();
-        place = offer ? p.place() : -1;
-        picker.picked(side, place);
-        requestDraw();
     }
 
     /**
-     * A click on ground that is no offer's (BL1), on the expanded map where the offers are drawn to be picked: a free block
-     * that may be picked is picked alone, and with Shift toggled; a block already picked keeps the picks and opens the card
-     * beside it, and with Shift is dropped (with the blocks that joined through it). A block that may not be picked - the
-     * city's own ground, a block two away from anything joined to it, the sea past the world's edge - is not handled: it
-     * closes the card as a click off the offers has, and Shift on it does nothing. True when the click was a block's.
+     * A click on a free square while the Land office is open (LND1-B, REV-LND1-B #9): adds a pickable square
+     * adjacent to the current shape (or on the city frontier when empty), or drops an already-picked square
+     * only if the remaining squares stay a single connected shape touching the city.
      */
-    private boolean blockClick(long x, long y, boolean shift) {
+    private boolean blockClick(long x, long y) {
         Game g = ui.game;
+        CityLand land = g.getCityLand();
         LandMarket market = g.getLandManager().getMarket();
         int level = market.getLevel();
         long key = LandMap.blockAt(level, x, y);
-        if (key < 0 || g.getCityLand().ownsPlot(x, y)) return false;
-        boolean held = picks.blocks().contains(key);
-        if (shift) {
-            if (!held && !picks.pickable(g, key)) return false;
+        if (key < 0 || land.ownsPlot(x, y)) return false;
+        if (isBlockPicked(g, key)) {
             bought = null;
-            picks.toggleBlock(g, key);
-            cardAt = bounds(listed(picks.live(g)));
-            showBuyCard();
+            if (!canDropBlock(g, key)) {
+                shapeDropNote = "Drop an outer square first — removing that square would split your pick.";
+                syncLandPanel();
+                refreshHover();
+                requestDraw();
+                return true;
+            }
+            shapeDropNote = null;
+            ui.landScreen.clearPickFunding();
+            if (picks.blocks().contains(key)) {
+                picks.toggleBlock(g, key);
+            } else {
+                // Square lies inside a standing offer absorbed by wholeOffers(): expand and drop just this square.
+                Set<Long> remaining = new LinkedHashSet<>(pickedBlocks());
+                remaining.remove(key);
+                setPickedBlocks(g, remaining);
+                return true;
+            }
+            onPickChanged();
             return true;
         }
-        if (!held && !picks.pickable(g, key)) return false;
+        if (!isPickableForShape(g, key)) return false;
+        shapeDropNote = null;
         bought = null;
-        if (!held) picks.onlyBlock(g, key);
-        long[] r = LandMap.blockRect(level, key);
-        cardAt = new double[] { r[0], r[1], r[2], r[3] };
-        showBuyCard();
+        ui.landScreen.clearPickFunding();
+        picks.toggleBlock(g, key);
+        onPickChanged();
         return true;
     }
 
-    /** What the pointer is over: the offer it lights, and the words - one line on the small map, a card on the expanded one. */
+    /** True when adding {@code key} keeps the pick as a single 4-connected shape joined to the city (REV-LND1-B #9). */
+    private boolean isPickableForShape(Game g, long key) {
+        if (g == null || g.getCityLand() == null || key < 0) return false;
+        if (!picks.pickable(g, key)) return false;
+        Set<Long> cur = pickedBlocks();
+        if (cur.isEmpty()) return true;
+        long bx = LandMap.blockX(key), by = LandMap.blockY(key);
+        return cur.contains(LandMap.blockKey(bx, by - 1))
+                || cur.contains(LandMap.blockKey(bx, by + 1))
+                || cur.contains(LandMap.blockKey(bx - 1, by))
+                || cur.contains(LandMap.blockKey(bx + 1, by));
+    }
+
+    /** True when removing {@code key} leaves either an empty pick or one 4-connected component touching the city frontier. */
+    private boolean canDropBlock(Game g, long key) {
+        Set<Long> cur = pickedBlocks();
+        if (!cur.contains(key)) return false;
+        if (cur.size() <= 1) return true;
+        Set<Long> rem = new LinkedHashSet<>(cur);
+        rem.remove(key);
+        if (!LandQuickPicks.isSingleConnected(rem)) return false;
+        CityLand land = g.getCityLand();
+        int level = picks.blocksLevel() >= 0 ? picks.blocksLevel() : g.getLandManager().getMarket().getLevel();
+        for (long k : rem) {
+            if (GridOffers.onFrontier(land.grid(), level, LandMap.blockX(k), LandMap.blockY(k))) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Collects the blocks inside {@code pb} that form ONE 4-connected shape with the current pick (or from the
+     * frontier block nearest drag start when empty), preventing disconnected patches on drag (REV-LND1-B #9).
+     */
+    private List<Long> connectedBoxBlocks(Game g, long[] pb, double[] startPlot) {
+        if (g == null || g.getCityLand() == null || pb == null) return List.of();
+        CityLand land = g.getCityLand();
+        LandGrid grid = land.grid();
+        int level = g.getLandManager().getMarket().getLevel();
+        long b = 1L << level, maxIdx = (World.SIDE >> level) - 1;
+        long bx0 = Math.max(0, Math.floorDiv(pb[0], b)), bx1 = Math.min(maxIdx, Math.floorDiv(pb[2] - 1, b));
+        long by0 = Math.max(0, Math.floorDiv(pb[1], b)), by1 = Math.min(maxIdx, Math.floorDiv(pb[3] - 1, b));
+        Set<Long> cur = pickedBlocks();
+        Set<Long> inBox = new LinkedHashSet<>();
+        for (long by = by0; by <= by1 && inBox.size() < LandMap.BOX_BLOCKS_MOST; by++) {
+            for (long bx = bx0; bx <= bx1 && inBox.size() < LandMap.BOX_BLOCKS_MOST; bx++) {
+                if (grid.cover(level, bx, by) == LandGrid.ALL) continue;
+                long k = LandMap.blockKey(bx, by);
+                if (!cur.contains(k)) inBox.add(k);
+            }
+        }
+        if (inBox.isEmpty()) return List.of();
+
+        Set<Long> seen = new HashSet<>();
+        java.util.ArrayDeque<Long> q = new java.util.ArrayDeque<>();
+        if (!cur.isEmpty()) {
+            for (long k : inBox) {
+                long bx = LandMap.blockX(k), by = LandMap.blockY(k);
+                if (cur.contains(LandMap.blockKey(bx, by - 1)) || cur.contains(LandMap.blockKey(bx, by + 1))
+                        || cur.contains(LandMap.blockKey(bx - 1, by)) || cur.contains(LandMap.blockKey(bx + 1, by))) {
+                    if (seen.add(k)) q.add(k);
+                }
+            }
+        } else {
+            long bestSeed = -1;
+            double bestDist = Double.POSITIVE_INFINITY;
+            double sx = startPlot != null ? startPlot[0] / b : (bx0 + bx1) * 0.5;
+            double sy = startPlot != null ? startPlot[1] / b : (by0 + by1) * 0.5;
+            for (long k : inBox) {
+                long bx = LandMap.blockX(k), by = LandMap.blockY(k);
+                if (!GridOffers.onFrontier(grid, level, bx, by)) continue;
+                double d = Math.hypot((bx + 0.5) - sx, (by + 0.5) - sy);
+                if (bestSeed < 0 || d < bestDist - 1e-9 || (Math.abs(d - bestDist) <= 1e-9 && k < bestSeed)) {
+                    bestSeed = k;
+                    bestDist = d;
+                }
+            }
+            if (bestSeed >= 0 && seen.add(bestSeed)) q.add(bestSeed);
+        }
+
+        List<Long> out = new ArrayList<>();
+        while (!q.isEmpty() && cur.size() + out.size() < LandMap.BOX_BLOCKS_MOST) {
+            long k = q.poll();
+            out.add(k);
+            long bx = LandMap.blockX(k), by = LandMap.blockY(k);
+            for (long n : new long[] {
+                    LandMap.blockKey(bx, by - 1), LandMap.blockKey(bx + 1, by),
+                    LandMap.blockKey(bx, by + 1), LandMap.blockKey(bx - 1, by) }) {
+                if (inBox.contains(n) && seen.add(n)) q.add(n);
+            }
+        }
+        return out;
+    }
+
+    /** What the pointer is over: the hovered pickable square and the hover card. */
     private void hover(double sx, double sy) {
         quoteUsed = false;
         try { hoverHere(sx, sy); }
@@ -4133,21 +4356,26 @@ final class MapView {
         CityLand land = g.getCityLand();
         LandMarket market = g.getLandManager().getMarket();
         long x = (long) Math.floor(f.plotX(sx)), y = (long) Math.floor(f.plotY(sy));
-        LandMap.Pick p = LandMap.pick(land, market, x, y, (byte) 0);
-        int os = p.owner() == LandMap.OFFER ? p.side() : -1, op = p.owner() == LandMap.OFFER ? p.place() : -1;
-        if (os != overSide || op != overPlace) {
-            overSide = os;
-            overPlace = op;
+        long hoverKey = -1;
+        boolean canBox = false;
+        if (canPick()) {
+            long k = LandMap.blockAt(market.getLevel(), x, y);
+            if (k >= 0 && !land.ownsPlot(x, y) && (isBlockPicked(g, k) || isPickableForShape(g, k))) {
+                hoverKey = k;
+                canBox = true;
+            }
+        }
+        if (hoverKey != hoveredBlock) {
+            hoveredBlock = hoverKey;
             dirty = true;
         }
-        // The crosshair where a press would box (LandMap.pressBoxes(): an offer's free ground, a block picked or one that may be).
-        cursorFor(canPick() && picks.pressBoxes(g, x, y, false));
+        cursorFor(canBox);
         LandReads.Point ground = point(land, x, y);
         if (ground == null) {
             waitingPointer();
             return;
         }
-        p = LandMap.pick(land, market, x, y, ground.ground());
+        LandMap.Pick p = LandMap.pick(land, null, x, y, ground.ground());
         String what = null;
         long tx = Math.floorDiv(x, World.TILE), ty = Math.floorDiv(y, World.TILE);
         if (tiles != null && f.level() == MapFrame.L0 && tiles.ready(tx, ty) && !tiles.groundAway(tx, ty)) {
@@ -4164,17 +4392,11 @@ final class MapView {
             showIf(readout, true);
             return;
         }
-        // The model's card (since 0.7.135 LandMap.hoverWords() itself, as the globe's is): the ground, whose, on Earth (0.7.119)
-        // where it is by the nearest place and its geology, the fields - with at L0 the building or road first.
         List<String> lines = new ArrayList<>();
         if (what != null) lines.add(what);
-        lines.addAll(ground.words(land, market, ui.game.getLandManager().getLandmasses(), x, y, CARD_FIELDS, ui.game.getMoneyReform()));
-        // (UX5) ...and over a building on the plain ground, what a click does.
+        lines.addAll(ground.words(land, null, ui.game.getLandManager().getLandmasses(), x, y, CARD_FIELDS, ui.game.getMoneyReform()));
         if (!landTools && what != null && buildingAt(sx, sy) != null) lines.add(NationsMap.CLICK_FOR_CARD);
-        // ...and over an offer, how to buy it (0.7.137, board 4); over ground that is no offer's but may be picked, or is, the
-        // ground's own words (BL1).
-        if (os >= 0 && canPick()) lines.add(CLICK_TO_BUY);
-        else if (canPick()) {
+        if (canPick()) {
             List<String> pickedGround = groundLines(x, y);
             if (pickedGround != null) groundInto(lines, pickedGround);
         }
@@ -4182,10 +4404,8 @@ final class MapView {
     }
 
     /**
-     * The cursor says what a left press would do (MS1, BL1): the crosshair where it would draw a box - over an offer's free
-     * ground or ground that is picked or may be (`boxHere`, LandMap.pressBoxes() without Shift), or anywhere with Shift held
-     * where the offers are drawn to be picked - the open hand where it would pan, the default on the small map. A press held
-     * keeps its own (the closed hand panning, the crosshair boxing).
+     * The cursor says what a left press would do (MS1, BL1): the crosshair over a pickable or picked square
+     * (or anywhere with Shift held while buying tools are on), open hand where it would pan.
      */
     private void cursorFor(boolean boxHere) {
         if (pressed) return;
@@ -4193,15 +4413,16 @@ final class MapView {
                 : canPick() && (boxHere || hoverShift) ? javafx.scene.Cursor.CROSSHAIR : javafx.scene.Cursor.OPEN_HAND);
     }
 
-    /** The hover card's last line over an offer on the expanded map (spec-earth 3.1, board 4), in blue. */
+    /** The hover card's last line over an offer on the expanded map (kept for hint styling). */
     static final String CLICK_TO_BUY = "Click to buy it here";
 
     /** Whether a hover card's line is the blue last line telling the player what a click does. */
     private static boolean isHint(String line) {
-        return CLICK_TO_BUY.equals(line) || LandMap.CLICK_TO_PICK.equals(line) || CLICK_TO_DROP.equals(line) || NationsMap.CLICK_FOR_CARD.equals(line);
+        return CLICK_TO_BUY.equals(line) || LandMap.CLICK_TO_PICK.equals(line) || CLICK_TO_DROP.equals(line)
+                || CLICK_TO_DROP_PRICING.equals(line) || CLICK_TO_ADD.equals(line) || NationsMap.CLICK_FOR_CARD.equals(line);
     }
 
-    /** The expanded map's hover card: its lines, the first bold, by the pointer and inside the view - the hint last (CLICK_TO_BUY, CLICK_TO_PICK, CLICK_TO_DROP, and a nation's NationsMap.CLICK_FOR_CARD) in the accent's light blue. */
+    /** The expanded map's hover card: clamped clear of both the left panel and the right needs sidebar. */
     private void showCard(List<String> lines, double sx, double sy, double vw, double vh) {
         vw = Math.min(vw, cardsWidth());
         if (lines.isEmpty()) {
@@ -4219,9 +4440,10 @@ final class MapView {
         card.applyCss();
         card.autosize();
         double cw = card.prefWidth(-1), ch = card.prefHeight(-1);
+        double minLeft = besideLeft + 10;
         double left = sx + 14, top = sy + 14;
-        // ...left of the pointer past the edge, and clear of the needs sidebar from the strip at its right too (UX4).
-        if (left + cw > vw - 10) left = Math.max(10, Math.min(sx - cw - 14, vw - cw - 10));
+        if (left + cw > vw - 10) left = Math.max(minLeft, Math.min(sx - cw - 14, vw - cw - 10));
+        if (left < minLeft) left = minLeft;
         if (top + ch > vh - 10) top = Math.max(10, vh - ch - 10);
         card.setTranslateX(left);
         card.setTranslateY(top);
@@ -4285,7 +4507,7 @@ final class MapView {
     private boolean canPick() { return expanded && landTools && offersDrawn(); }
 
     /** Whether the offers are drawn where the map is now: not on the globe's picture, whose plots are under a pixel. */
-    private boolean offersDrawn() { return globe == null || globe.tier() != GlobeFrame.PICTURE; }
+    boolean offersDrawn() { return globe == null || globe.tier() != GlobeFrame.PICTURE; }
 
     /** The buy card over the map, shown or not, and the offers it is for (UX18: MapHooksCheck 14 reads them, buying from the map staying where placing on it went). */
     javafx.scene.Node buyCard() { return buyBox; }
@@ -4329,49 +4551,304 @@ final class MapView {
         return out;
     }
 
-    /**
-     * A drag let go (B7, MS1; BL1: a box takes ground, not offers): the blocks the box covers that join the city added to the
-     * picks (Picks.addBox(), the box's corners through plotXY(): the snap to the block grid the preview showed) - an offer
-     * whose whole free ground they cover is the offer, bought at its listed price - the card beside what is picked.
-     */
+    /** A drag let go (B7, MS1, BL1, LND1-B, REV-LND1-B #9): adds one connected component of blocks covered by the box. */
     private void boxed(double x0, double y0, double x1, double y1) {
         Game g = ui.game;
         long[] pb = boxPlots(x0, y0, x1, y1);
-        if (pb != null && picks.addBox(g, pb[0], pb[1], pb[2], pb[3]) > 0) {
+        List<Long> added = connectedBoxBlocks(g, pb, plotXY(x0, y0));
+        if (!added.isEmpty()) {
+            shapeDropNote = null;
             bought = null;
-            cardAt = bounds(listed(picks.live(g)));
-            showBuyCard();
+            ui.landScreen.clearPickFunding();
+            Set<Long> union = new LinkedHashSet<>(pickedBlocks());
+            union.addAll(added);
+            setPickedBlocks(g, union);
+            return;
         }
         requestDraw();
     }
 
-    /** "Select every offer" in the head, or Ctrl+A (B7): every offer listed onto the card, the office's best first, the card beside the best (star M6). */
-    void selectAll() {
-        if (!landTools) return;
+    /* ----- (LND1-B) Quick picks, unified block set, and Land office panel sync ----- */
+
+    /** All currently picked block keys at the market's block level, including any standing offer absorbed by wholeOffers(). */
+    Set<Long> pickedBlocks() {
         Game g = ui.game;
-        List<LandParcel> shelf = g.landShelf();
-        if (shelf.isEmpty()) return;
-        List<Integer> ids = new ArrayList<>();
-        for (LandParcel p : shelf) ids.add(p.getId());
+        if (g == null || g.getCityLand() == null) return Set.of();
+        LinkedHashSet<Long> out = new LinkedHashSet<>(picks.blocks());
+        List<Integer> ids = picks.live(g);
+        if (!ids.isEmpty()) {
+            CityLand land = g.getCityLand();
+            LandMarket market = g.getLandManager().getMarket();
+            int level = picks.blocksLevel() >= 0 ? picks.blocksLevel() : market.getLevel();
+            for (int id : ids) {
+                if (id <= 0) continue;
+                LandParcel o = market.find(id);
+                if (o != null) out.addAll(LandQuickPicks.parcelBlocks(land, o, level));
+            }
+        }
+        return out;
+    }
+
+    private boolean isBlockPicked(Game g, long key) {
+        if (picks.blocks().contains(key)) return true;
+        List<Integer> ids = picks.live(g);
+        if (ids.isEmpty()) return false;
+        CityLand land = g.getCityLand();
+        LandMarket market = g.getLandManager().getMarket();
+        int level = picks.blocksLevel() >= 0 ? picks.blocksLevel() : market.getLevel();
+        for (int id : ids) {
+            if (id <= 0) continue;
+            LandParcel o = market.find(id);
+            if (o != null && LandQuickPicks.parcelBlocks(land, o, level).contains(key)) return true;
+        }
+        return false;
+    }
+
+    /** Replaces the current pick with the connected blocks in {@code wanted}, using merged rectangles so Earth queues one draft. */
+    private void setPickedBlocks(Game g, java.util.Collection<Long> wanted) {
+        picks.clear();
         bought = null;
-        picks.add(g, ids);
-        cardAt = box(shelf.get(0));
-        showBuyCard();
+        if (wanted != null && !wanted.isEmpty() && g != null && g.getCityLand() != null) {
+            int level = g.getLandManager().getMarket().getLevel();
+            List<long[]> remaining = new ArrayList<>(LandMap.rectangles(new LinkedHashSet<>(wanted), level));
+            while (!remaining.isEmpty()) {
+                boolean progressed = false;
+                for (java.util.Iterator<long[]> it = remaining.iterator(); it.hasNext(); ) {
+                    long[] r = it.next();
+                    if (picks.addBox(g, r[0], r[1], r[2], r[3]) > 0) {
+                        it.remove();
+                        progressed = true;
+                    }
+                }
+                if (!progressed) break;
+            }
+        }
+        onPickChanged();
         requestDraw();
     }
 
-    /** The card drawn again for the picks as they stand, or put away with none listed. */
+    /** Lays a "Pick it for me" patch onto the main map and frames/zooms onto it if hidden, offscreen, or on globe PICTURE tier (REV-LND1-B #10, #11). */
+    void applyQuickPick(LandQuickPicks.Pick pick) {
+        Game g = ui.game;
+        if (!landTools() || g == null || pick == null || pick.blocks().isEmpty()) return;
+        shapeDropNote = null;
+        ui.landScreen.clearPickFunding();
+        setPickedBlocks(g, pick.blocks());
+        framePickOnMap();
+    }
+
+    /** Frames the active pick inside the visible map area beside the panel, zooming in from globe PICTURE tier or far side when needed (REV-LND1-B #11). */
+    void framePickOnMap() {
+        Game g = ui.game;
+        if (g == null || g.getCityLand() == null || !expanded || big == null) return;
+        CityLand land = g.getCityLand();
+        int level = picks.blocksLevel() >= 0 ? picks.blocksLevel() : g.getLandManager().getMarket().getLevel();
+        Set<Long> cur = pickedBlocks();
+        double x0 = Double.MAX_VALUE, y0 = Double.MAX_VALUE, x1 = -Double.MAX_VALUE, y1 = -Double.MAX_VALUE;
+        for (long k : cur) {
+            long[] r = LandMap.blockRect(level, k);
+            x0 = Math.min(x0, r[0]); y0 = Math.min(y0, r[1]);
+            x1 = Math.max(x1, r[2]); y1 = Math.max(y1, r[3]);
+        }
+        if (x0 > x1) return;
+        double cx = (x0 + x1) * 0.5, cy = (y0 + y1) * 0.5;
+        double bw = Math.max(1.0, x1 - x0), bh = Math.max(1.0, y1 - y0);
+
+        double visLeft = besideLeft + 48;
+        double visRight = Math.max(visLeft + 120, cardsWidth() - 48);
+        double visTop = 64;
+        double visBot = Math.max(visTop + 120, canvas.getHeight() - 48);
+        double visW = visRight - visLeft, visH = visBot - visTop;
+        double targetX = (visLeft + visRight) * 0.5, targetY = (visTop + visBot) * 0.5;
+
+        boolean editable = offersDrawn();
+        double[] pt = editable ? toScreen().at(cx, cy) : null;
+        double[] sb = editable ? screenBox(new double[] { x0, y0, x1, y1 }) : null;
+        boolean wellFramed = editable && pt != null && sb != null
+                && sb[0] >= visLeft && sb[2] <= visRight && sb[1] >= visTop && sb[3] <= visBot
+                && (sb[2] - sb[0] >= 24 || sb[3] - sb[1] >= 24);
+        if (wellFramed) return;
+
+        // Minimum scale guarantees editable PLANE tier (never PICTURE) and legible shape; fit scale keeps shape within ~45% of open map.
+        double minEditScale = Math.max(36.0 / Math.max(bw, bh), 1.5 / GlobeFrame.HANDOFF_PLOTS);
+        double fitScale = Math.min(visW * 0.45 / bw, visH * 0.45 / bh);
+        double curScale = big.scale();
+        double targetScale = editable && curScale >= minEditScale * 0.7 && curScale <= fitScale * 1.6
+                ? curScale
+                : Math.max(minEditScale, Math.min(fitScale, 4.0));
+        double shiftX = (targetX - canvas.getWidth() * 0.5) / targetScale;
+        double shiftY = (targetY - canvas.getHeight() * 0.5) / targetScale;
+        lookAt(cx - shiftX, cy - shiftY, targetScale);
+        syncLandPanel();
+    }
+
+    /** Up to three compact dry-land quick picks (geometry measured off FX on Earth via QUICK_PICKS, then repriced & re-ranked live on FX with zero Earth I/O; REV-LND1-B r2 #1). Null while pending or failed on Earth. */
+    List<LandQuickPicks.Pick> quickPicks() {
+        Game g = ui.game;
+        if (g == null || g.getCityLand() == null) return List.of();
+        LandManager lm = g.getLandManager();
+        LandMarket market = lm.getMarket();
+        CityLand land = g.getCityLand();
+        Landmasses lms = lm.getLandmasses();
+        int home = lms == null ? 0 : lms.home();
+        Set<Integer> linked = LandQuickPicks.linkedIdsOf(lm);
+        long oHash = standingOffersHash(market.getListing());
+        QuickPickKey key = new QuickPickKey(g, land.key(), land.stamp(), market.getLevel(), linked,
+                market.getNextOfferId(), oHash, market.getSellers());
+        LandQuickPicks.Plan plan;
+        if (!land.key().earth()) {
+            if (!key.equals(genQuickKey) || genQuickPlan == null) {
+                genQuickKey = key;
+                genQuickPlan = LandQuickPicks.search(lm);
+            }
+            plan = genQuickPlan;
+        } else {
+            plan = quickPickRead.get(key, () -> {
+                CityLand copy = land.copy();
+                LandMarket.Quoter quoter = market.quoter();
+                int level = market.getLevel();
+                double linkedBuildable = lm.getLinkedBuildableDrySqFt();
+                // REV-LND1-B #12: immutable OfferSnap snapshot on FX so worker never touches live LandParcel fields.
+                List<LandQuickPicks.OfferSnap> offers = LandQuickPicks.OfferSnap.snapshot(market.getListing());
+                return () -> LandQuickPicks.search(copy, quoter, level, linkedBuildable, home, linked, offers);
+            });
+        }
+        if (plan == null) return null;
+        int curMonth = g.getMonth();
+        long groundBits = Double.doubleToLongBits(market.getGroundUsdPerSqFt());
+        long usBits = Double.doubleToLongBits(market.getUsPriceLevel());
+        if (plan != resolvedQuickPlan || curMonth != resolvedQuickMonth
+                || groundBits != resolvedQuickGroundBits || usBits != resolvedQuickUsBits) {
+            resolvedQuickPicks = LandQuickPicks.select(plan, market);
+            resolvedQuickPlan = plan;
+            resolvedQuickMonth = curMonth;
+            resolvedQuickGroundBits = groundBits;
+            resolvedQuickUsBits = usBits;
+        }
+        return resolvedQuickPicks;
+    }
+
+    private static long standingOffersHash(List<LandParcel> listing) {
+        long h = 1125899906842597L;
+        if (listing != null) {
+            for (LandParcel p : listing) {
+                if (p == null) continue;
+                h = h * 31 + p.getId();
+                h = h * 31 + p.getX0();
+                h = h * 31 + p.getY0();
+                h = h * 31 + p.getX1();
+                h = h * 31 + p.getY1();
+                h = h * 31 + Double.doubleToLongBits(p.getPriceUsd());
+            }
+        }
+        return h;
+    }
+
+    boolean quickPicksPending() { return quickPickRead.pending(); }
+    boolean quickPicksFailed() { return quickPickRead.failed(); }
+    boolean pickFieldsFailed() { return offerRead.failed(); }
+
+    void retryQuickPicks() {
+        quickPickRead.retryFailed();
+        syncLandPanel();
+        requestDraw();
+    }
+
+    void retryOfferRead() {
+        offerRead.retryFailed();
+        showBuyCard();
+        syncLandPanel();
+        requestDraw();
+    }
+
+    private void quickPicksReady() {
+        // REV-LND1-B #15: sync panel even on failure so "Finding dry land…" switches to failure + Retry without auto-retrying.
+        syncLandPanel();
+        requestDraw();
+    }
+
+    private void offersReady() {
+        // REV-LND1-B #15: sync panel even on failure so "Reading ground…" switches to failure + Retry without auto-retrying.
+        if (!offerRead.failed()) showBuyCard();
+        syncLandPanel();
+        requestDraw();
+    }
+
+    List<Integer> pickIds() { return ui.game == null ? List.of() : picks.live(ui.game); }
+    boolean pickPricing() { return picks.pricing(); }
+    boolean hasPick() { return ui.game != null && (picks.pricing() || !picks.blocks().isEmpty() || !picks.live(ui.game).isEmpty()); }
+    String pickDropNote() { return shapeDropNote != null ? shapeDropNote : picks.dropNote(); }
+    LandReads.Offers pickFields(List<Integer> ids) { return ids == null || ids.isEmpty() ? null : offerFields(ids); }
+
+    /** Refreshes the stationary pointer's hover card after pick state changes (REV-LND1-B #13). */
+    private void refreshHover() {
+        if (pointerAt != null && expanded) {
+            hoverAt = pointerAt;
+            wake();
+        }
+    }
+
+    void clearPick() {
+        picks.clear();
+        bought = null;
+        shapeDropNote = null;
+        lastPickTagBox = null;
+        if (ui.landScreen != null) ui.landScreen.clearPickFunding();
+        hideBuyCard();
+        refreshHover();
+        syncLandPanel();
+        requestDraw();
+    }
+
+    void afterPurchase() {
+        picks.clear();
+        bought = null;
+        shapeDropNote = null;
+        lastPickTagBox = null;
+        rings = List.of();
+        receiptShown = false;
+        hoveredBlock = -1;
+        hideBuyCard();
+        refreshHover();
+        requestDraw();
+    }
+
+    /** After a partial purchase, keeps the unbought squares selected rather than wiping the pick (REV-LND1-B #2). */
+    void afterPartialPurchase() {
+        bought = null;
+        shapeDropNote = null;
+        receiptShown = false;
+        hoveredBlock = -1;
+        showBuyCard();
+        refreshHover();
+        requestDraw();
+    }
+
+    /** Updates deposit rings, warms Earth purchase ground, refreshes stationary hover, and syncs the panel (LND1-B, REV-LND1-B #3, #13). */
+    private void onPickChanged() {
+        if (ui.landScreen != null) ui.landScreen.clearPickFundingIfMismatch();
+        showBuyCard();
+        syncLandPanel();
+        refreshHover();
+    }
+
+    private void syncLandPanel() {
+        if (ui.game != null && officeShown() && !ui.landScreen.zoningTab) ui.landScreen.syncPick();
+    }
+
+    /** Updates deposit rings and warms Earth purchase data for the active pick (no floating buyBox popup since LND1-B). */
     private void showBuyCard() {
-        if (buyBox == null) return;
+        if (ui.game == null) return;
         List<Integer> ids = picks.live(ui.game);
         if (picks.pricing()) {
             receiptShown = false;
             cardFor = cardKey(ids);
             hideNationCard();
             rings = List.of();
-            buyBox.getChildren().setAll(ui.landScreen.mapPricingNode(LandMap.groundTitle(picks.blocks().size()), this));
-            Kept.give(buyBox.visibleProperty(), true);
-            layoutBuyCard();
+            if (buyBox != null) {
+                buyBox.getChildren().clear();
+                Kept.give(buyBox.visibleProperty(), false);
+            }
             return;
         }
         if (ids.isEmpty()) {
@@ -4379,29 +4856,14 @@ final class MapView {
             return;
         }
         LandReads.Offers fields = offerFields(ids);
-        if (fields == null) {
-            receiptShown = false;
-            cardFor = cardKey(ids);
-            hideNationCard();
-            rings = List.of();
-            buyBox.getChildren().setAll(ui.landScreen.mapReadingNode(this));
-            Kept.give(buyBox.visibleProperty(), true);
-            layoutBuyCard();
-            return;
-        }
-        LandScreen.MapCard m = ui.landScreen.mapCard(ids, fields.types());
-        if (m == null) {
-            hideBuyCard();
-            return;
-        }
         receiptShown = false;
         cardFor = cardKey(ids);
-        // One card at a time (WN2): a nation's goes when the buying card comes.
         hideNationCard();
-        rings = fields.rings();
-        buyBox.getChildren().setAll(ui.landScreen.mapCardNode(m, this));
-        Kept.give(buyBox.visibleProperty(), true);
-        layoutBuyCard();
+        rings = fields == null ? List.of() : fields.rings();
+        if (buyBox != null) {
+            buyBox.getChildren().clear();
+            Kept.give(buyBox.visibleProperty(), false);
+        }
     }
 
     /** Drawing and Enter must use the same complete answer for the current selection (MWT2). */
@@ -4486,55 +4948,69 @@ final class MapView {
         Kept.give(buyBox.visibleProperty(), false);
     }
 
-    /** What the card was drawn from: the picks, the toggle, the cash and the vault, the month and the listing. */
+    /** What the card was drawn from: the picks, the toggle, the cash and the vault, the month, the listing, tier and async read state. */
     private String cardKey(List<Integer> ids) {
         Game g = ui.game;
-        return ids + "|" + picks.pricing() + "|" + g.isLandPaidFromVault() + "|" + g.getCash() + "|" + g.getForeignAccounts().getReservesUsd() + "|"
-                + g.getMonth() + "|" + g.getLandManager().getMarket().getNextOfferId() + "|" + offerRead.pending();
+        return ids + "|" + picks.pricing() + "|" + offersDrawn() + "|" + g.isLandPaidFromVault() + "|" + g.getCash() + "|" + g.getForeignAccounts().getReservesUsd() + "|"
+                + g.getMonth() + "|" + g.getLandManager().getMarket().getNextOfferId() + "|" + offerRead.pending() + "|" + offerRead.failed();
     }
 
-    /** A frame's look at the card (tick()): drawn again when what it says moved - the month dropping the picks, an offer bought elsewhere falling out of them, the cash - and the receipt put away with its month. */
+    /** Keeps the active pick, single-connected shape invariant, deposit rings, hover card, and Land office panel in sync. */
     private void syncCard() {
-        if (buyBox == null || !buyBox.isVisible()) return;
         Game g = ui.game;
-        if (receiptShown) {
-            if (g.getLastLandReceipt().isEmpty()) {
-                bought = null;
-                hideBuyCard();
-                dirty = true;
+        if (g == null) return;
+        if (landTools && !picks.pricing()) {
+            Set<Long> cur = pickedBlocks();
+            if (cur.size() > 1 && !LandQuickPicks.isSingleConnected(cur)) {
+                Set<Long> kept = largestConnectedComponent(g, cur);
+                shapeDropNote = "Some squares were dropped to keep one connected shape.";
+                setPickedBlocks(g, kept);
+                return;
             }
-            return;
         }
-        if (!cardKey(picks.live(g)).equals(cardFor)) {
+        List<Integer> ids = picks.live(g);
+        String key = cardKey(ids) + "|" + pickDropNote();
+        if (!key.equals(panelSyncFor)) {
+            panelSyncFor = key;
             showBuyCard();
+            syncLandPanel();
+            refreshHover();
             dirty = true;
         }
     }
 
-    /** The card sized to what it says, then placed. */
-    private void layoutBuyCard() {
-        buyBox.applyCss();
-        buyBox.autosize();
-        placeBuyCard();
+    private Set<Long> largestConnectedComponent(Game g, Set<Long> blocks) {
+        CityLand land = g.getCityLand();
+        int level = picks.blocksLevel() >= 0 ? picks.blocksLevel() : g.getLandManager().getMarket().getLevel();
+        Set<Long> visited = new HashSet<>();
+        Set<Long> best = Set.of();
+        for (long start : blocks) {
+            if (!visited.add(start)) continue;
+            Set<Long> comp = new LinkedHashSet<>();
+            java.util.ArrayDeque<Long> q = new java.util.ArrayDeque<>();
+            q.add(start);
+            boolean touchesCity = false;
+            while (!q.isEmpty()) {
+                long k = q.poll();
+                comp.add(k);
+                long bx = LandMap.blockX(k), by = LandMap.blockY(k);
+                if (GridOffers.onFrontier(land.grid(), level, bx, by)) touchesCity = true;
+                for (long n : new long[] {
+                        LandMap.blockKey(bx, by - 1), LandMap.blockKey(bx + 1, by),
+                        LandMap.blockKey(bx, by + 1), LandMap.blockKey(bx - 1, by) }) {
+                    if (blocks.contains(n) && visited.add(n)) q.add(n);
+                }
+            }
+            if (touchesCity && comp.size() > best.size()) best = comp;
+        }
+        return best;
     }
 
-    /** The card beside its box of plots as the view moves (each draw): at its right, else at its left, its top level with the box's, inside the view. */
-    private void placeBuyCard() {
-        if (buyBox == null || !buyBox.isVisible()) return;
-        double vw = cardsWidth(), vh = canvas.getHeight();
-        double cw = buyBox.getWidth(), ch = buyBox.getHeight();
-        double[] s = cardAt == null ? null : screenBox(cardAt);
-        double left = vw - cw - CARD_MARGIN, top = CARD_MARGIN;
-        if (s != null) {
-            left = s[2] + CARD_GAP;
-            if (left + cw > vw - CARD_MARGIN) left = s[0] - CARD_GAP - cw;
-            top = s[1];
-        }
-        left = Math.max(CARD_MARGIN, Math.min(left, vw - cw - CARD_MARGIN));
-        top = Math.max(CARD_MARGIN, Math.min(top, vh - ch - CARD_MARGIN));
-        buyBox.setTranslateX(Math.rint(left));
-        buyBox.setTranslateY(Math.rint(top));
-    }
+    /** The card sized to what it says, then placed (kept empty since LND1-B). */
+    private void layoutBuyCard() { }
+
+    /** Kept as no-op since LND1-B moved Your pick into the Land office panel. */
+    private void placeBuyCard() { }
 
     /** A box of plots on the screen, {x0, y0, x1, y1} round its corners as drawn now, or null when none is seen. */
     private double[] screenBox(double[] b) {
@@ -4553,9 +5029,9 @@ final class MapView {
         return any ? new double[] { x0, y0, x1, y1 } : null;
     }
 
-    /** The card's fields' sites, ringed wherever they lie (board 7): each a ring in its resource's colour on a dark halo, as the city's ring is drawn (ring()), round its square - RING_PX at least. */
+    /** The active pick's deposit sites, ringed wherever they lie (board 7): each a ring in its resource's colour on a dark halo. */
     private void drawRings(GraphicsContext gc) {
-        if (rings.isEmpty() || buyBox == null || !buyBox.isVisible()) return;
+        if (rings.isEmpty() || !landTools || !hasPick()) return;
         for (double[] q : rings) {
             double[] s = screenBox(q);
             if (s == null) continue;
@@ -4607,11 +5083,9 @@ final class MapView {
         requestDraw();
     }
 
-    /** The toggle moved, on the card or the head: both drawn again in the other money. */
+    /** The toggle moved on the panel: redraw the pick tag in the other currency. */
     void paidOtherwise() {
-        headFor = null;
-        syncHead();
-        if (!receiptShown) showBuyCard();
+        requestDraw();
     }
 
     /** What a purchase from the card is of, asked for now. */
@@ -4685,9 +5159,12 @@ final class MapView {
         return true;
     }
 
-    /** A click on a plot as the plain ground takes it beside the panel's office (PanelPagesCheck: the screen point of a plot is the map's own): true when it picked an offer. */
+    /** A click on a plot while buying tools are on beside the panel (LND1-B): toggles the block if pickable or picked. */
     boolean clickOnPlot(long x, long y) {
-        return expanded && !landTools && officeShown() && offersDrawn() && pickOffer(new long[] { x, y });
+        if (!expanded || !canPick()) return false;
+        boolean ok = blockClick(x, y);
+        if (ok) requestDraw();
+        return ok;
     }
 
     /** Whether the land office's own page is on show - under the map's tools, which the office is drawn again beneath when something is bought; the funding page and what it falls short with are the sheet's. */
@@ -4709,23 +5186,15 @@ final class MapView {
         collapse(true);
     }
 
-    /**
-     * The office drawn (LandScreen.showLandMenu()), `fromFunding` when the
-     * funding page or what it fell short with is what it comes back from: a
-     * purchase the card sent there brings the map back over the window at
-     * the view it left, with the receipt when it was bought (B5). Reached
-     * any other way, the map stays put away and the purchase is forgotten.
-     */
+    /** (LND1-B) Leaving the panel's funding view keeps land tools on beside the panel and clears picks when bought. */
     void back(boolean fromFunding) {
-        if (!backFromFunding || landTools) return;
+        if (!backFromFunding) return;
         backFromFunding = false;
         if (!fromFunding) {
             bought = null;
             picks.clear();
-            return;
         }
-        expand(true);
-        showBought();
+        requestDraw();
     }
 
     /** The receipt by the ground just bought (board 6): the card's purchase, those of it no longer listed - "2 of 3 offers" when it fell short - in the office's words (LandScreen.mapReceiptNode()); with none bought, the card as it stands. */
@@ -4758,66 +5227,34 @@ final class MapView {
     }
 
     /**
-     * Esc, Enter and Ctrl+A while the map is over the window, from
-     * UserInterface's key filter (0.7.137): Esc closes the card - a second
-     * Esc, not taken here, the map - Enter presses the card's main button
-     * (B2: Buy, or short the bond, or the funding page), Ctrl+A picks every
-     * offer (B7). True when it took the key.
+     * Esc and Enter on the main map, from UserInterface's key filter (LND1-B):
+     * Esc closes a nation card on any page, clears an active land pick when buying tools are on, or closes a building card
+     * on plain ground; Enter buys the active land pick when priced (and waits while pricing, keeping TOUR2's Enter fence).
      */
     boolean cardKey(javafx.scene.input.KeyEvent e) {
-        // (UX5) The plain ground's: the building's card, or a set lit by hand, closes before the frame's own Esc.
-        if (!landTools) return e.getCode() == KeyCode.ESCAPE && onEscape != null && onEscape.getAsBoolean();
         KeyCode k = e.getCode();
-        // A nation's card first (WN2): there is only ever one card, so this and the buying card's rule never both apply.
+        // Let Frame close the layers popover before clearing a land pick or nation card.
+        if (k == KeyCode.ESCAPE && ui.frame.layersOpen()) return false;
+        // A nation's card closes on Esc on every page (WN2 + LND1-B).
         if (k == KeyCode.ESCAPE && nationBox != null && nationBox.isVisible()) {
             hideNationCard();
             requestDraw();
             return true;
         }
-        if (k == KeyCode.ESCAPE && buyBox != null && buyBox.isVisible()) {
-            closeCard();
+        if (!landTools) return k == KeyCode.ESCAPE && onEscape != null && onEscape.getAsBoolean();
+        if (k == KeyCode.ESCAPE && hasPick()) {
+            clearPick();
             return true;
         }
-        if (k == KeyCode.ENTER && !receiptShown) {
-            List<Integer> ids = picks.live(ui.game);
-            if (picks.pricing()) return true;
-            if (ids.isEmpty()) return false;
-            LandReads.Offers fields = offerFields(ids);
-            if (fields == null) return true;
-            LandScreen.MapCard m = ui.landScreen.mapCard(ids, fields.types());
-            if (m == null) return false;
-            ui.landScreen.mapCardPress(m, this);
-            return true;
-        }
-        if (k == KeyCode.A && e.isShortcutDown()) {
-            selectAll();
+        if (k == KeyCode.ENTER && hasPick()) {
+            // REV-LND1-B #2 & #11: verify displayed quote & editable tier without silently refreshing IDs first.
+            if (!offersDrawn() || picks.pricing()) return true;
+            LandScreen.PickQuote shown = ui.landScreen.shownQuote();
+            if (shown == null) return true;
+            ui.landScreen.pressPanelBuy(shown);
             return true;
         }
         return false;
-    }
-
-    /**
-     * The head's money, pay toggle and note, drawn again when the toggle, the cash, the vault, the month or the note moved. The
-     * note is what the picks lost to the last month or purchase (LandMap.Picks.dropNote(), MS1): shown in the warning colour
-     * while there is one, its tooltip the same line, until the player next changes the picks by hand. The picks are looked at
-     * first (live() is cheap while every pick is listed), so a drop is on the head the frame it is found and not the next.
-     */
-    private void syncHead() {
-        if (headMoney == null) return;
-        syncChips();
-        Game g = ui.game;
-        picks.live(g);
-        String said = picks.dropNote();
-        String key = g.isLandPaidFromVault() + "|" + g.getCash() + "|" + g.getForeignAccounts().getReservesUsd() + "|" + g.getMonth()
-                + "|" + said;
-        if (key.equals(headFor)) return;
-        headFor = key;
-        headNote.setText(said == null ? "" : said);
-        headNoteTip.setText(said == null ? "" : said);
-        showIf(headNote, said != null);
-        headMoney.setText(ui.landScreen.mapHeadMoney());
-        // The office's chips on one line, the chip strip's 6 px apart: a FlowPane would ask for its whole wrap length in the head.
-        headPay.getChildren().setAll(new ArrayList<>(ui.landScreen.mapPayChips(this).getChildren()));
     }
 
     /* =====================================================================
@@ -4852,8 +5289,8 @@ final class MapView {
             + " closer in, a dot a field about the city's ground and offers. Past " + DepositMarks.ICON_CELLS_MOST + " world cells across ("
             + String.format("%,.0f", DepositMarks.ICON_CELLS_MOST * (double) World.CELL * World.PLOT_M / 1000) + " km) the map is too wide for them.";
 
-    /** ...and the Trade routes chip's (WN3). */
-    private String tradeTip() {
+    /** ...and the Trade routes chip's (WN3, MKT1). */
+    String tradeTip() {
         return "This month's trade as routes from the city: violet what we sell, sand what we buy, the width by money, none for a partner under "
                 + Money.unitPrice(tradeFeed().minLane()) + " a month."
                 + " Partners the same way share a lane. On a generated world, the biggest partners as arrows at the map's edge.";
@@ -4962,11 +5399,6 @@ final class MapView {
     private NationsMap lanesOf;
     private TradeLanes.Arrows arrows;
 
-    /** The head's chips and their group, and what they were last styled for. */
-    private Label nationsChip, bordersChip, tradeChip, resourcesChip;
-    private HBox nationsGroup;
-    private String chipsFor;
-
     /** A nation's card in the pane, the nation it is of (0 for none), what it was drawn for, and the point on the screen it stands beside. */
     private VBox nationBox;
     private int nationShown;
@@ -5022,6 +5454,7 @@ final class MapView {
             nationsWaiting = true;
             build.whenComplete((m, e) -> Platform.runLater(() -> {
                 nationsWaiting = false;
+                ui.frame.syncLayers();
                 requestDraw();
             }));
         }
@@ -5141,81 +5574,39 @@ final class MapView {
         return arrows;
     }
 
-    /* ----- the chips ----- */
+    /* ----- the map layers (LND1-B: driven from Frame's bottom-right layers menu on every page) ----- */
 
-    /** A toggle chip of the head: a dot before its word, lit or not (styleChip()); a click runs `flip`. */
-    private Label layerChip(String words, String tip, Runnable flip) {
-        Label chip = new Label(words);
-        Region dot = new Region();
-        dot.setMinSize(7, 7);
-        Pieces.prefSize(dot, 7, 7);
-        dot.setMaxSize(7, 7);
-        chip.setGraphic(dot);
-        chip.setGraphicTextGap(5);
-        chip.setMinWidth(Region.USE_PREF_SIZE);
-        Kept.give(chip.onMouseClickedProperty(), e -> {
-            flip.run();
-            e.consume();
-        });
-        HistoryScreen.tip(chip, tip);
-        return chip;
-    }
+    /** Whether Borders and Nations apply on this world (real Earth with nations map built). */
+    boolean hasEarthLayers() { return nationsMap() != null; }
 
-    /** The board's .chip and .chip.lit: lit, the pinned ground, the accent's edge and dot and the full text; not, the panel, the edge, the label's text and the grey dot. */
-    private static void styleChip(Label chip, boolean lit) {
-        chip.setStyle("-fx-padding: 4 10 4 10; -fx-cursor: hand;" + Palette.block(lit ? Palette.PINNED : Palette.PANEL, lit ? Palette.ACCENT : Palette.EDGE)
-                + Palette.words(Palette.SIZE_LABEL, lit ? Palette.TEXT : Palette.TEXT_LABEL));
-        chip.getGraphic().setStyle("-fx-background-color: " + (lit ? Palette.ACCENT : Palette.TEXT_SPENT) + "; -fx-background-radius: 4;");
-    }
+    /** Whether Trade routes apply on this world (real Earth or generated world with a stand-in place). */
+    boolean hasTradeRoutes() { return nationsMap() != null || standsIn(); }
 
-    /**
-     * The chips of the head, lit as the settings stand (each frame of the head). Resources (LM1) shows on every world, a generated one too, so the
-     * group always shows; Nations and Borders only on an Earth world whose nations' map is built; Trade routes there, and on a generated world
-     * only while the feed names a stand-in place (WN3): its partners are the arrows.
-     */
-    private void syncChips() {
-        if (nationsGroup == null) return;
-        boolean built = nationsMap() != null, arrowsOnly = !built && standsIn();
-        showIf(nationsGroup, true);
-        showIf(nationsChip, built);
-        showIf(tradeChip, built || arrowsOnly);
-        showIf(bordersChip, built);
-        showIf(resourcesChip, true);
-        boolean n = ui.prefs.isNationsOnMap(), t = ui.prefs.isTradeRoutesOnMap(), b = ui.prefs.isBordersOnMap(), r = ui.prefs.isResourcesOnMap();
-        String key = n + "|" + t + "|" + b + "|" + r + "|" + built;
-        if (key.equals(chipsFor)) return;
-        chipsFor = key;
-        styleChip(nationsChip, n);
-        styleChip(tradeChip, t);
-        styleChip(bordersChip, b);
-        styleChip(resourcesChip, r);
-    }
-
-    private void flipResources() {
+    void flipResources() {
         ui.prefs.setResourcesOnMap(!ui.prefs.isResourcesOnMap());
         layersFlipped();
     }
 
-    private void flipNations() {
+    void flipNations() {
         ui.prefs.setNationsOnMap(!ui.prefs.isNationsOnMap());
         layersFlipped();
     }
 
-    private void flipBorders() {
+    void flipBorders() {
         ui.prefs.setBordersOnMap(!ui.prefs.isBordersOnMap());
         layersFlipped();
     }
 
-    private void flipTrade() {
+    void flipTrade() {
         ui.prefs.setTradeRoutesOnMap(!ui.prefs.isTradeRoutesOnMap());
         layersFlipped();
     }
 
-    /** A chip flipped: saved at once (the settings are the player's, beside the saves), the card put away if its nations are off, the chips restyled and the view drawn again - which lays the legend out again (legendFor() keys on the nations' entries). */
+    /** A layer switch flipped: saved at once, nation card closed if Nations turned off, layers menu synced, map redrawn. */
     private void layersFlipped() {
         ui.prefs.save(ui.game.getGameFiles());
         if (!ui.prefs.isNationsOnMap()) hideNationCard();
-        syncChips();
+        ui.frame.syncLayers();
         requestDraw();
     }
 
@@ -5726,60 +6117,69 @@ final class MapView {
        between the three at every draw.
        ===================================================================== */
 
-    void expand() { expand(false); }
+    /** (LND1-B) Opens the Land office on the Buy land tab so buying tools turn on directly over the main map beside the panel. */
+    void expand() {
+        if (ui.game == null) return;
+        ui.landScreen.zoningTab = false;
+        ui.frame.widen(false);
+        ui.landScreen.showLandMenu();
+    }
 
-    /**
-     * ...or (0.7.137, B5) back at the view it left - the funding page done - when `keepView` and it has been on the ground before.
-     * Onto the frame's ground with the land office's tools (UX2): its head, the card and the picks, the keys and the focus; the
-     * view is kept when the map was on the ground already, else opened afresh on the city as it always was.
-     */
-    private void expand(boolean keepView) {
-        if (landTools) return;
-        // On the ground afresh, no picks stand and no purchase waits: the ones a funding page that was left by another way kept
-        // for its purchase (collapse()) are let go (BL1).
-        if (!keepView) {
-            backFromFunding = false;
-            picks.clear();
+    /** Clears failed async read tickets upon arriving at the Land office so a fresh open always retries (REV-LND1-B #15). */
+    void retryFailedOnOpen() {
+        quickPickRead.retryFailed();
+        offerRead.retryFailed();
+    }
+
+    /** (LND1-B) Turns buying tools on or off over the grounded main map (called by Frame.place() when the Land office Buy land panel opens or closes). */
+    void setLandTools(boolean on) {
+        if (on) {
+            if (!expanded) ground();
+            // Already open: never auto-retry a failed read on ordinary panel redraws (REV-LND1-B #15).
+            if (landTools) return;
+            // REV-LND1-B #15: retry any read that failed while closed (or previously failed) upon opening the office.
+            boolean retried = quickPickRead.failed() || offerRead.failed();
+            quickPickRead.retryFailed();
+            offerRead.retryFailed();
+            landTools = true;
+            panelSyncFor = ui.game != null ? cardKey(picks.live(ui.game)) + "|" + pickDropNote() : null;
+            layMode();
+            setCinematic(ui.cinematicHidesChrome());
+            Kept.give(canvas.cursorProperty(), javafx.scene.Cursor.OPEN_HAND);
+            fitPane();
+            if (retried) syncLandPanel();
+            requestDraw();
+        } else {
+            plainGround();
         }
-        if (bigPane == null) buildPane();
-        boolean was = expanded;
-        if (!was) {
-            putOnGround();
-            if (!keepView) bigOpen = false;       // today's Expand: opened afresh on the city, unless back from the funding page
-        }
-        landTools = true;
-        layMode();
-        headFor = null;
-        syncHead();
-        setCinematic(ui.cinematicHidesChrome());     // (TR1) a replay's cinematic mode that is on holds for a map expanded in it (TR2: not the form Follow keeps)
-        Kept.give(canvas.cursorProperty(), javafx.scene.Cursor.OPEN_HAND);
-        fitPane();
-        if (!bigOpen) openBig();
-        else requestDraw();
-        canvas.requestFocus();
-        // The frame hides the page under the map and points the keys at it.
-        ui.frame.place();
     }
 
     /** The canvas is in the big pane on the frame's ground, the land office's hero left without it. */
     boolean grounded() { return expanded; }
 
-    /** The map is grounded with the land office's tools on (what Expand opened until UX2): the head, the card, the buy box, the picks, the canvas's focus. */
+    /** The map is grounded with the land office's buying tools active beside the panel (LND1-B). */
     boolean landTools() { return expanded && landTools; }
 
-    /** How much of the ground's top the land office's map head takes while it is out: the alert row stands under it (UX3), and the needs sidebar (UX4). */
-    double headRoom() { return landTools() ? PANE_TOP + PANE_HEAD : 0; }
+    /** No separate map head since LND1-B: the map fills the ground edge-to-edge. */
+    double headRoom() { return 0; }
 
-    /** ...and of its left, the pane's inset: the row stands on the pane; and of its right, where the sidebar does. */
-    double sideRoom() { return landTools() ? PANE_SIDE : 0; }
+    /** No separate map side padding since LND1-B. */
+    double sideRoom() { return 0; }
 
-    /** How much of the picture's right the needs sidebar covers (UX4): the hover's, an offer's and a nation's card stand clear of it. */
+    /** How much of the picture's right the needs sidebar covers (UX4): hover cards and the pick tag stay clear of it. */
     private double besideRight;
 
     /** ...as the sidebar stands now (NeedsBar.place()). */
     void besideRight(double px) {
         if (besideRight == px) return;
         besideRight = px;
+        requestDraw();
+    }
+
+    /** How much of the picture's left an open side panel covers (Frame.place()): hover cards and the pick tag stay clear of it. */
+    void besideLeft(double px) {
+        if (besideLeft == px) return;
+        besideLeft = px;
         requestDraw();
     }
 
@@ -5808,24 +6208,33 @@ final class MapView {
     }
 
     /**
-     * The land office's tools off, the map staying on the ground (UX2): the picks dropped unless the funding page has them
-     * (collapse() has the same rule), the cards and the head put away, the padding gone. Frame.place() points the keys.
+     * The land office's buying tools off, the map staying on the ground (UX2, LND1-B, REV-LND1-B #3, #10):
+     * always clears picks, pick funding and hover state even if tools were already off (e.g. wide mode or menu transition).
      */
     void plainGround() {
-        if (!expanded || !landTools) return;
+        boolean wasTools = landTools;
+        boolean hadPick = hasPick() || bought != null || cardFor != null || hoveredBlock >= 0 || shapeDropNote != null;
         landTools = false;
         boxing = false;
-        if (!backFromFunding) picks.clear();
-        if (!backFromFunding) bought = null;
+        hoveredBlock = -1;
+        shapeDropNote = null;
+        lastPickTagBox = null;
+        panelSyncFor = null;
+        if (!backFromFunding) {
+            picks.clear();
+            bought = null;
+            if (ui.landScreen != null) ui.landScreen.clearPickFunding();
+        }
+        if (!expanded || (!wasTools && !hadPick)) return;
         hideBuyCard();
-        hideNationCard();
         Kept.give(card.visibleProperty(), false);
+        refreshHover();
         layMode();
         fitPane();
         requestDraw();
     }
 
-    /** What stands over the canvas of the expanded map besides the map's own cards (MapCards): the key, the buying card, a nation's and the hover's. */
+    /** What stands over the canvas of the expanded map besides the map's own cards (MapCards): the key, a nation's and the hover's. */
     List<javafx.scene.Node> overCanvas() { return List.of(legendBox, buyBox, nationBox, card); }
 
     /** The canvas into the big pane and the big pane onto the ground: what both expand() and ground() begin with. */
@@ -5847,17 +6256,12 @@ final class MapView {
     }
 
     /**
-     * The big pane laid for the mode it is in: with the land office's tools its head, its padding and the picture's rounded
-     * corners; plain, the picture alone to the ground's edge, which clips it. Cinematic mode drops the tools' chrome in either, and
-     * the legend is out only when Frame's button said so.
+     * The big pane fills the ground edge-to-edge in every mode (LND1-B: no separate map head or padding).
      */
     private void layMode() {
         if (bigPane == null) return;
-        boolean chrome = landTools && !cinematic;
-        showIf(bigHead, chrome);
-        bigPane.setStyle(chrome ? paddedStyle : plainStyle);
-        if (!chrome) bigBox.setClip(null);
-        else if (bigBox.getClip() == null) clip(bigBox);
+        bigPane.setStyle(plainStyle);
+        bigBox.setClip(null);
         Kept.give(card.opacityProperty(), cinematic ? 0 : 1);
         layLegend();
     }
@@ -5945,58 +6349,6 @@ final class MapView {
     }
 
     private void buildPane() {
-        Label title = new Label("Land office › Map", icon(Icons.MAP, Palette.BUILDING, 16));
-        title.setGraphicTextGap(8);
-        title.setMinWidth(Region.USE_PREF_SIZE);
-        title.setStyle(Palette.Fonts.sansSemiBold() + " -fx-font-size: 15px; -fx-text-fill: " + Palette.TEXT + ";");
-        // The window's header stays in view above this pane (MS1) with the clock and the city's money, so the head keeps only
-        // land's own: the cash in the money the toggle pays in and the pay toggle (0.7.137, spec-earth 6.1), the hint, the
-        // chips - and the note of what a month or a purchase took off the picks, in the warning colour.
-        headMoney = new Label();
-        headMoney.setStyle(Palette.figure(Palette.SIZE_LABEL, Palette.TEXT_HEAD));
-        headMoney.setMinWidth(Region.USE_PREF_SIZE);
-        headPay = new HBox(6);
-        headPay.setAlignment(Pos.CENTER_LEFT);
-        headPay.setMinWidth(Region.USE_PREF_SIZE);
-        // Shrinks before anything else in the head does (it ends in an ellipsis; its tooltip says the whole line).
-        headNote = Kept.newLabel();
-        headNote.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.WARN));
-        headNote.setMinWidth(0);
-        headNoteTip = new javafx.scene.control.Tooltip();
-        headNoteTip.setShowDelay(javafx.util.Duration.millis(200));
-        headNoteTip.setWrapText(true);
-        headNoteTip.setMaxWidth(480);
-        javafx.scene.control.Tooltip.install(headNote, headNoteTip);
-        showIf(headNote, false);
-        Label hint = new Label(HINT);
-        hint.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-        hint.setMinWidth(Region.USE_PREF_SIZE);
-        HistoryScreen.tip(hint, KEYS_TIP);
-        Region gap = new Region();
-        HBox.setHgrow(gap, Priority.ALWAYS);
-        Label every = stepChip(SELECT_EVERY, this::selectAll, true);
-        every.setMinWidth(Region.USE_PREF_SIZE);
-        HistoryScreen.tip(every, "Picks every offer listed, the office's best first, onto the card · Ctrl+A");
-        Label fit = stepChip("Fit", this::fitBig, true);
-        Label close = stepChip("Back to the land office · Esc", () -> collapse(true), true);
-        close.setMinWidth(Region.USE_PREF_SIZE);
-        nationsChip = layerChip("Nations", NATIONS_TIP, this::flipNations);
-        tradeChip = layerChip("Trade routes", tradeTip(), this::flipTrade);
-        javafx.scene.control.Tooltip tradeTooltip = Kept.tipOf(tradeChip);
-        tradeTooltip.setOnShowing(event -> tradeTooltip.setText(tradeTip()));
-        bordersChip = layerChip("Borders", BORDERS_TIP, this::flipBorders);
-        resourcesChip = layerChip("Resources", RESOURCES_TIP, this::flipResources);
-        nationsGroup = new HBox(Palette.GAP_TIGHT, nationsChip, tradeChip, bordersChip, resourcesChip);
-        nationsGroup.setAlignment(Pos.CENTER_LEFT);
-        nationsGroup.setMinWidth(Region.USE_PREF_SIZE);
-        // The board's .grp: a hairline either side, 4 px between the chips (top, right, bottom, left).
-        nationsGroup.setStyle("-fx-padding: 0 " + Palette.GAP + " 0 " + Palette.GAP + "; -fx-border-color: transparent " + Palette.EDGE
-                + " transparent " + Palette.EDGE + "; -fx-border-width: 0 1 0 1;");
-        showIf(nationsGroup, false);
-        chipsFor = null;
-        HBox head = new HBox(Palette.GAP_LOOSE, title, headMoney, headPay, headNote, nationsGroup, gap, hint, every, fit, close);
-        head.setAlignment(Pos.CENTER_LEFT);
-        head.setMinHeight(PANE_HEAD - Palette.GAP);
         card = new VBox(2);
         card.setStyle("-fx-background-color: #0b1118e6; -fx-background-radius: 6; -fx-border-color: " + Palette.EDGE
                 + "; -fx-border-radius: 6; -fx-padding: 6 9 7 9;");
@@ -6009,11 +6361,11 @@ final class MapView {
         StackPane.setAlignment(legend, Pos.BOTTOM_RIGHT);
         // (UX2) Left of the zoom column, which stands in the frame's gutter at the ground's right edge.
         StackPane.setMargin(legend, new Insets(Palette.GAP, Frame.GUTTER + Palette.GAP, Palette.GAP, Palette.GAP));
-        // The buying card (0.7.137): laid out by hand beside its offer, under the hover card, never managed either.
+        // Unused hidden container (Your pick moved into the Land office panel in LND1-B).
         buyBox = new VBox();
         Kept.give(buyBox.managedProperty(), false);
         Kept.give(buyBox.visibleProperty(), false);
-        // A nation's card (WN2): the same, laid out by hand beside the point clicked, under the hover card.
+        // A nation's card (WN2): laid out by hand beside the point clicked, under the hover card.
         nationBox = new VBox(NATION_CARD_GAP);
         Kept.give(nationBox.managedProperty(), false);
         Kept.give(nationBox.visibleProperty(), false);
@@ -6024,13 +6376,9 @@ final class MapView {
         StackPane.setAlignment(buyBox, Pos.TOP_LEFT);
         StackPane.setAlignment(nationBox, Pos.TOP_LEFT);
         bigBox.setStyle("-fx-background-color: " + Palette.STAGE + ";");
-        clip(bigBox);
-        bigHead = head;
-        bigPane = new VBox(Palette.GAP, head, bigBox);
         plainStyle = "-fx-background-color: " + Palette.STAGE + ";";
-        paddedStyle = plainStyle + " -fx-padding: " + PANE_TOP + " " + PANE_SIDE + " " + PANE_BOTTOM + " " + PANE_SIDE + ";";
-        bigPane.setStyle(paddedStyle);
-        // (UX2) The pane's size is the ground's, which fitPane() reads and watchGround() listens to: no size listener on the pane.
+        bigPane = new VBox(bigBox);
+        bigPane.setStyle(plainStyle);
         layLegend();
     }
 
@@ -6091,10 +6439,13 @@ final class MapView {
     /** The legend's entries in a tier (since 0.7.135 the model's, LandMap.legend(): on the globe the kinds of ground, the city's ring and edge, in the GROUND tier its offers; on the plane the plane's), as CSS colours and words. */
     static List<String[]> legendEntries(int tier) { return legendEntries(tier, false); }
 
-    /** ...on an Earth world with earth-2's layers (`relief`, LandMap.reliefDrawn(); ET1 slice D) also the three greys, forest on a slope and, on the plane, the shallow sea. */
+    /** ...on an Earth world with earth-2's layers (`relief`, LandMap.reliefDrawn(); ET1 slice D) also the three greys, forest on a slope and, on the plane, the shallow sea; omits hatched "On offer" since LND1-B no longer draws standing offers on the map (REV-LND1-B #19). */
     static List<String[]> legendEntries(int tier, boolean relief) {
         List<String[]> out = new ArrayList<>();
-        for (LandMap.Entry e : LandMap.legend(tier, relief)) out.add(new String[] { css(e.colour()), e.words() });
+        for (LandMap.Entry e : LandMap.legend(tier, relief)) {
+            if (LandMap.OFFER_WORDS.equals(e.words())) continue;
+            out.add(new String[] { css(e.colour()), e.words() });
+        }
         return out;
     }
 
@@ -6279,18 +6630,13 @@ final class MapView {
     /** Whether the replay's cinematic mode is on for this view: the scale bar is not drawn, the head and the legend are hidden, the cursor is none. */
     private boolean cinematic;
 
-    /** The pane's style as buildPane() set it, kept to put back what cinematic mode took out (its padding). */
-    private String paddedStyle;
-
     /** Holds the canvas's cursor at none while cinematic mode is on, whatever cursorFor() or a press asks for. */
     private final javafx.beans.value.ChangeListener<javafx.scene.Cursor> cursorOff = (o, was, now) -> {
         if (now != javafx.scene.Cursor.NONE) Kept.give(canvas.cursorProperty(), javafx.scene.Cursor.NONE);
     };
 
-    /** A pane measure as it is now: the padding's and the head's room, none in cinematic mode and none on the plain ground (UX2). */
-    private double padded(double px) {
-        return cinematic || !landTools ? 0 : px;
-    }
+    /** No separate map head or padding since LND1-B. */
+    private double padded(double px) { return 0; }
 
     /**
      * Cinematic mode on or off for the expanded map: the head, the legend, the hover card and the padding gone and the cursor

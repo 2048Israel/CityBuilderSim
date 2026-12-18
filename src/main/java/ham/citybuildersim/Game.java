@@ -4255,10 +4255,13 @@ public class Game {
         int bought = 0;
         double dryKm2 = 0, waterKm2 = 0, totalKm2 = 0, usd = 0;
         boolean deferSiteSummaries = ids.size() > 1;
+        boolean holdDrafts = ids.size() > 1 && ids.stream().anyMatch(id -> id < 0);
+        LandMarket market = landManager.getMarket();
         int blocksBefore = landManager.getBlocksPurchased();
+        if (holdDrafts) market.holdDrafts(true);
         try {
             for (int id : ids) {
-                LandParcel parcel = landManager.getMarket().find(id);
+                LandParcel parcel = market.find(id);
                 if (parcel == null) continue;
                 if (!buyLandParcel(id, deferSiteSummaries)) break;
                 bought++;
@@ -4268,6 +4271,7 @@ public class Game {
                 usd += parcel.getPriceUsd();
             }
         } finally {
+            if (holdDrafts) market.finishHeldDrafts();
             // Each receipt and replacement offer uses the current landmass books. The two site summaries are only read after buying.
             if (deferSiteSummaries && landManager.getBlocksPurchased() != blocksBefore) landManager.refreshSiteSummaries();
         }
