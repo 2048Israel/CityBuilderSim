@@ -439,7 +439,7 @@ public final class MapWaitBench {
         });
     }
 
-    public void closeOffer() throws Exception { fx(() -> { call("hideBuyCard", new Class<?>[] {}); return null; }); }
+    public void closeOffer() throws Exception { fx(() -> { map().clearPick(); return null; }); }
     public record PurchaseState(double cash, int purchased, boolean receipt, Object bought, List<?> card, List<Integer> ids) { }
     public PurchaseState purchaseState() throws Exception {
         return fx(() -> new PurchaseState(g.getCash(), g.getLandManager().getBlocksPurchased(), (Boolean) get(map(), "receiptShown"), get(map(), "bought"),
@@ -459,11 +459,12 @@ public final class MapWaitBench {
             LandScreen.MapCard card = ui.landScreen.mapCard(List.of(id), java.util.Map.of()); return card != null && card.funding() && card.loans().isEmpty(); });
     }
     public boolean fundingFor(List<Integer> ids) throws Exception {
-        // The funding unfolds in the Land office (UX21 S7b): the office's screen, with the plots' funding open on it.
-        return fx(() -> "showLandMenu".equals(ui.currentScreen) && ids.equals(ui.landScreen.fundingIds) && (Boolean) get(map(), "backFromFunding")
-                && get(map(), "bought") != null && ids.equals(get(get(map(), "bought"), "ids")));
+        // The funding unfolds in the Land office (UX21 S7b, LND1-B): the office's screen, with the plots' funding open on it.
+        return fx(() -> "showLandMenu".equals(ui.currentScreen) && ids.equals(ui.landScreen.fundingIds));
     }
-    public boolean offerVisible() throws Exception { return fx(() -> ((javafx.scene.Node) get(map(), "buyBox")).isVisible()); }
+    public boolean offerVisible() throws Exception {
+        return fx(() -> map().hasPick() && !map().pickPricing() && !map().pickIds().isEmpty());
+    }
     @SuppressWarnings("unchecked") public List<double[]> rings() throws Exception { return fx(() -> List.copyOf((List<double[]>) get(map(), "rings"))); }
     public boolean readPending(String name) throws Exception { return fx(() -> ((MapRead<?>) get(map(), name)).pending()); }
 
@@ -673,14 +674,293 @@ public final class MapWaitBench {
         });
     }
 
-    /** The land office as the Land button opens it, beside the plain ground map, drawn twice (the first draw lays the sheet that the second draws in): whether it is the panel's. */
+    /** (LND1-B) Redraws the Land office panel without leaving map tools or clearing the active pick. */
+    public void redrawOffice() throws Exception {
+        fx(() -> { ui.landScreen.showLandMenu(); return null; });
+    }
+
+    /** The land office as the Land button opens it, beside the main map with buying tools active, drawn twice (the first draw lays the sheet that the second draws in). */
     public boolean panelOffice() throws Exception {
         return fx(() -> {
             ui.frame.leaveMapTools();
             ui.landScreen.showLandMenu();
             ui.landScreen.showLandMenu();
-            return ui.narrowNow() && map().grounded() && !map().landTools() && "showLandMenu".equals(ui.currentScreen);
+            return ui.narrowNow() && map().grounded() && map().landTools() && "showLandMenu".equals(ui.currentScreen);
         });
+    }
+
+    /** (LND1-B) Forgets the office's quick-picks read so the next draw computes them cold on QUOTES. */
+    public void coldQuickPicks() throws Exception { fx(() -> { ((MapRead<?>) get(map(), "quickPickRead")).forget(); return null; }); }
+
+    /** (LND1-B) Whether the office's quick-picks read on QUOTES is still out. */
+    public boolean quickPicksPending() throws Exception { return readPending("quickPickRead"); }
+
+    /** (LND1-B) The key and ticket of quickPickRead, to test failure non-retry and reopen retry. */
+    public RowsRead quickPicksRead() throws Exception {
+        return fx(() -> {
+            Object qp = get(map(), "quickPickRead");
+            return new RowsRead(get(qp, "key"), get(qp, "ticket"));
+        });
+    }
+
+    /** (LND1-B) Waits until quickPickRead and WORKER are both idle. */
+    public boolean settleQuickPicks() throws Exception {
+        long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(ANSWERS_S);
+        while (quickPicksPending()) {
+            if (System.nanoTime() > until) return false;
+            Thread.sleep(30);
+        }
+        return settle(false);
+    }
+
+    /** (LND1-B) How many "Pick it for me" quick-pick cards are currently visible in the Land office panel. */
+    public int quickPickButtonsShown() throws Exception {
+        return fx(() -> {
+            int[] n = {0};
+            walk(ui.frame.sheet, node -> {
+                if (node instanceof javafx.scene.control.Label l && l.getText() != null && l.getText().startsWith("+")
+                        && l.getParent() != null && l.getParent().getOnMouseClicked() != null && PagePictures.shown(l)) n[0]++;
+            });
+            return n[0];
+        });
+    }
+
+    /** (LND1-B) Whether the main map currently has an active land pick. */
+    public boolean hasPick() throws Exception { return fx(() -> map().hasPick()); }
+
+    /** (LND1-B) Visible label strings inside the Land office panel sheet. */
+    public List<String> panelWords() throws Exception {
+        return fx(() -> {
+            List<String> out = new ArrayList<>();
+            walk(ui.frame.sheet, n -> {
+                if (PagePictures.shown(n) && n instanceof javafx.scene.control.Labeled l && l.getText() != null && !l.getText().isEmpty()) {
+                    out.add(l.getText());
+                }
+            });
+            return out;
+        });
+    }
+
+    /** (LND1-B) Name of the worker thread executor backing quickPickRead (must be separate from QUOTES / land-quote). */
+    public String quickPickWorkerThreadName() throws Exception {
+        return fx(() -> {
+            Object qp = get(map(), "quickPickRead");
+            Object away = get(qp, "away");
+            return away == MapView.QUOTES ? "land-quote" : "separate";
+        });
+    }
+
+    /** (LND1-B) Current panel quickPickRead failure flag (read via reflection so it works before & after mend). */
+    public boolean quickPicksFailed() throws Exception {
+        return fx(() -> ((MapRead<?>) get(map(), "quickPickRead")).failed());
+    }
+
+    /** (LND1-B) Leaves the office while quickPickRead is still pending, without waiting for it to finish. */
+    public void leaveOfficeNow() throws Exception {
+        fx(() -> { ui.frame.showGround(); return null; });
+    }
+
+    /** (LND1-B) Zooms the globe out to its PICTURE tier (and optionally spins to the far side of Earth). */
+    public boolean zoomToGlobePicture(boolean farSide) throws Exception {
+        return fx(() -> {
+            GlobeFrame gl = (GlobeFrame) get(map(), "globe");
+            if (gl == null) return false;
+            if (farSide) gl.set(-gl.cityLat(), gl.cityLon() >= 0 ? gl.cityLon() - 180 : gl.cityLon() + 180, GlobeFrame.PICTURE_FROM_KM * 4);
+            else gl.fit();
+            call("follow", new Class<?>[] {});
+            call("syncCard", new Class<?>[] {});
+            call("requestDraw", new Class<?>[] {});
+            return gl.tier() == GlobeFrame.PICTURE;
+        });
+    }
+
+    /** (LND1-B) Whether the map is currently in an editable tier (not globe PICTURE). */
+    public boolean offersDrawnNow() throws Exception {
+        return fx(() -> {
+            GlobeFrame gl = (GlobeFrame) get(map(), "globe");
+            return gl == null || gl.tier() != GlobeFrame.PICTURE;
+        });
+    }
+
+    /** (LND1-B) Clicks the first rendered quick-pick button in the Land office panel. */
+    public boolean clickFirstQuickPick() throws Exception {
+        return fx(() -> {
+            javafx.scene.Node[] target = { null };
+            walk(ui.frame.sheet, node -> {
+                if (target[0] == null && node instanceof javafx.scene.control.Label l && l.getText() != null && l.getText().startsWith("+")
+                        && l.getParent() != null && l.getParent().getOnMouseClicked() != null && PagePictures.shown(l)) {
+                    target[0] = l.getParent();
+                }
+            });
+            if (target[0] == null) return false;
+            javafx.event.Event.fireEvent(target[0], mouse(javafx.scene.input.MouseEvent.MOUSE_CLICKED,
+                    0, 0, javafx.scene.input.MouseButton.PRIMARY, 1, false));
+            return true;
+        });
+    }
+
+    /** (LND1-B) Whether Your pick currently has an enabled Buy button. */
+    public boolean buyButtonEnabled() throws Exception {
+        return fx(() -> {
+            boolean[] enabled = { false };
+            walk(ui.frame.sheet, n -> {
+                if (n instanceof Pieces.ActionButton b && b.press().main() != null
+                        && b.press().main().startsWith("Buy for ") && !b.isDisabled()) {
+                    enabled[0] = true;
+                }
+            });
+            return enabled[0];
+        });
+    }
+
+    /** (LND1-B) Active pick parcel ids from MapView. */
+    public List<Integer> pickIds() throws Exception {
+        return fx(() -> List.copyOf(map().pickIds()));
+    }
+
+    /** (LND1-B) Clicks a plot directly through MapView.clickOnPlot (for multi-square L-shape edit tests). */
+    public boolean clickPlotDirect(long x, long y) throws Exception {
+        return fx(() -> map().clickOnPlot(x, y));
+    }
+
+    /** (LND1-B) Clicks the first enabled ActionButton inside the Land office panel matching a prefix (e.g. "Buy 2 plots"). */
+    public boolean pressActionStartingWith(String prefix) throws Exception {
+        return fx(() -> {
+            Pieces.ActionButton[] target = { null };
+            walk(ui.frame.sheet, n -> {
+                if (target[0] == null && PagePictures.shown(n) && n instanceof Pieces.ActionButton b && !b.isDisabled()
+                        && b.press() != null && b.press().main() != null && b.press().main().startsWith(prefix)) {
+                    target[0] = b;
+                }
+            });
+            if (target[0] == null) return false;
+            javafx.event.Event.fireEvent(target[0], mouse(javafx.scene.input.MouseEvent.MOUSE_CLICKED,
+                    0, 0, javafx.scene.input.MouseButton.PRIMARY, 1, false));
+            return true;
+        });
+    }
+
+    /** (LND1-B) Occupies the dedicated quick-picks worker until the returned Runnable is called (proves hover on QUOTES is not blocked; REV-LND1-B #14). */
+    public Runnable holdQuickPicksWorker() throws Exception {
+        java.util.concurrent.CountDownLatch entered = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+        MapView.QUICK_PICKS.execute(() -> {
+            entered.countDown();
+            try { release.await(15, TimeUnit.SECONDS); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); }
+        });
+        if (!entered.await(5, TimeUnit.SECONDS)) throw new AssertionError("QUICK_PICKS worker did not start");
+        return release::countDown;
+    }
+
+    /** (LND1-B) Runs an action on the FX thread and redraws the Land office panel cleanly. */
+    public void onFx(Runnable r) throws Exception {
+        fx(() -> { r.run(); return null; });
+    }
+
+    /** (LND1-B) Current quick picks returned by MapView.quickPicks() on FX. */
+    public List<LandQuickPicks.Pick> quickPicksList() throws Exception {
+        return fx(() -> {
+            List<LandQuickPicks.Pick> p = map().quickPicks();
+            return p == null ? null : List.copyOf(p);
+        });
+    }
+
+    /** (LND1-B) Rendered price labels of visible quick-pick buttons in the Land office panel. */
+    public List<String> quickPickCardPrices() throws Exception {
+        return fx(() -> {
+            List<String> out = new ArrayList<>();
+            walk(ui.frame.sheet, node -> {
+                if (PagePictures.shown(node) && node instanceof javafx.scene.layout.VBox box
+                        && box.getOnMouseClicked() != null && box.getChildren().size() >= 2
+                        && box.getChildren().get(0) instanceof javafx.scene.control.Label l0
+                        && l0.getText() != null && l0.getText().startsWith("+")
+                        && box.getChildren().get(1) instanceof javafx.scene.control.Label l1) {
+                    out.add(l1.getText());
+                }
+            });
+            return out;
+        });
+    }
+
+    /** (LND1-B) Value text of the visible Your pick row whose left label equals {@code label}. */
+    public String landRowValue(String label) throws Exception {
+        return fx(() -> {
+            String[] found = { null };
+            walk(ui.frame.sheet, n -> {
+                if (found[0] != null || !PagePictures.shown(n)) return;
+                if (n instanceof javafx.scene.layout.HBox row && row.getChildren().size() == 3
+                        && row.getChildren().get(0) instanceof javafx.scene.control.Labeled l
+                        && label.equals(l.getText())
+                        && row.getChildren().get(2) instanceof javafx.scene.control.Labeled v) {
+                    found[0] = v.getText();
+                }
+            });
+            return found[0];
+        });
+    }
+
+    /** (LND1-B) Checks the Your pick Buy button's state (cold: disabled "Reading ground…", firing buys nothing; warm: enabled "Buy for …"). */
+    public boolean panelBuyState(boolean cold) throws Exception {
+        return fx(() -> {
+            List<Pieces.ActionButton> btns = new ArrayList<>();
+            walk(ui.frame.sheet, n -> {
+                if (n instanceof Pieces.ActionButton b && (b.press().main().startsWith("Buy for ") || b.press().main().equals("Reading ground…"))) btns.add(b);
+            });
+            if (btns.size() != 1) return false;
+            Pieces.ActionButton b = btns.get(0);
+            if (b.isDisabled() != cold) return false;
+            if (cold) {
+                if (!b.press().main().equals("Reading ground…")) return false;
+                javafx.event.Event.fireEvent(b, mouse(javafx.scene.input.MouseEvent.MOUSE_CLICKED,
+                        0, 0, javafx.scene.input.MouseButton.PRIMARY, 1, false));
+            } else if (!b.press().main().startsWith("Buy for ")) {
+                return false;
+            }
+            return true;
+        });
+    }
+
+    /** (LND1-B) Fires the enabled Your pick Buy button in the Land office panel. */
+    public boolean pressPanelBuyButton() throws Exception {
+        return fx(() -> {
+            List<Pieces.ActionButton> btns = new ArrayList<>();
+            walk(ui.frame.sheet, n -> {
+                if (n instanceof Pieces.ActionButton b && b.press().main().startsWith("Buy for ") && !b.isDisabled()) btns.add(b);
+            });
+            if (btns.size() != 1) return false;
+            javafx.event.Event.fireEvent(btns.get(0), mouse(javafx.scene.input.MouseEvent.MOUSE_CLICKED,
+                    0, 0, javafx.scene.input.MouseButton.PRIMARY, 1, false));
+            return true;
+        });
+    }
+
+    /** (LND1-B) The tooltip text on the "Deposits" row in Your pick, or null when no deposits row is shown. */
+    public String pickDepositTooltip() throws Exception {
+        return fx(() -> {
+            String[] out = {null};
+            walk(ui.frame.sheet, n -> {
+                if (out[0] != null || !(n instanceof javafx.scene.control.Label l) || !"Deposits".equals(l.getText())) return;
+                for (javafx.scene.Node c = l; c != null && out[0] == null; c = c.getParent()) {
+                    javafx.scene.control.Tooltip t = Kept.tipOf(c);
+                    if (t != null && t.getText() != null) out[0] = t.getText();
+                }
+            });
+            return out[0];
+        });
+    }
+
+    /** (LND1-B) Whether Your pick's Deposits tooltip contains this deposit line. */
+    public static boolean pickSays(String tooltip, String depositTip) {
+        if (tooltip == null) return false;
+        for (String line : tooltip.split("\n")) if (line.equals(depositTip)) return true;
+        return false;
+    }
+
+    /** (LND1-B) Whether Your pick's Deposits tooltip has the resource's line end in exactly these type words. */
+    public static boolean pickSaysTypes(String tooltip, ham.citybuildersim.Resource r, String words) {
+        if (tooltip == null) return false;
+        for (String line : tooltip.split("\n")) if (line.startsWith(r.label() + ": ") && line.endsWith(" - " + words)) return true;
+        return false;
     }
 
     public boolean leaveOffice() throws Exception {

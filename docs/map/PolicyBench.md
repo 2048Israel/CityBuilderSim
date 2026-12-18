@@ -11,7 +11,7 @@
 > not change), and the window is its FrameBench's, so a Policy page is measured as the Bank's and Trade's are. Every method here
 > is one more door or one more reading of the same window; a later slice that draws another page adds its own.
 
-**Uses:** [FrameBench](FrameBench.md) (61), [PolicyScreen](PolicyScreen.md) (61), [FollowBench](FollowBench.md) (59), [PagePictures](PagePictures.md) (32), [Pieces](Pieces.md) (32), [ResearchScreen](ResearchScreen.md) (9), [Frame](Frame.md) (8), [Game](Game.md) (7), [FloorView](FloorView.md) (6), [Kept](Kept.md) (5), [SankeyPane](SankeyPane.md) (4), [PageDock](PageDock.md) (3), [MoneyBench](MoneyBench.md) (2), [ZoningScreen](ZoningScreen.md) (2), [Ladder](Ladder.md) (2), [Palette](Palette.md) (2), [ChartModel](ChartModel.md) (2), [LandScreen](LandScreen.md) (1), [Sankey](Sankey.md) (1), [KeptBench](KeptBench.md) (1)
+**Uses:** [FrameBench](FrameBench.md) (61), [PolicyScreen](PolicyScreen.md) (61), [FollowBench](FollowBench.md) (59), [PagePictures](PagePictures.md) (32), [Pieces](Pieces.md) (32), [ResearchScreen](ResearchScreen.md) (9), [Frame](Frame.md) (8), [Game](Game.md) (7), [FloorView](FloorView.md) (6), [Kept](Kept.md) (5), [SankeyPane](SankeyPane.md) (4), [PageDock](PageDock.md) (3), [MoneyBench](MoneyBench.md) (2), [LandScreen](LandScreen.md) (2), [ZoningScreen](ZoningScreen.md) (2), [Ladder](Ladder.md) (2), [Palette](Palette.md) (2), [ChartModel](ChartModel.md) (2), [Sankey](Sankey.md) (1), [KeptBench](KeptBench.md) (1)
 
 **Used by (3):** [KeptCheck](KeptCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyPreviewCheck](PolicyPreviewCheck.md)
 

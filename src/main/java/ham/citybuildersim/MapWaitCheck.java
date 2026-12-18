@@ -1843,122 +1843,399 @@ public final class MapWaitCheck {
     }
 
     static void officeRows(byte[] fixture) throws Exception {
-        out.println("--- 11. the land office's rows: a real click in each form of the office and a real purchase read nothing of the Earth's file on FX ---");
+        out.println("--- 11. the land office on the main map: cold open, real click, deposit read and real purchase read nothing of the Earth's file on FX ---");
         String cannot = MapWaitBench.startJavaFx();
-        check("fixture: JavaFX starts for the office's rows", cannot == null);
+        check("fixture: JavaFX starts for the office's checks", cannot == null);
         if (cannot != null) return;
         String id = EarthTerrain.use(EarthData.of(fixture, 1 << 20, null));
         LandmassCheck.City c = new LandmassCheck.City("mwt2-office-rows", World.Key.earth(LandmassCheck.SEED + 11, LandmassCheck.RLAT, LandmassCheck.RLON, id), 40);
         for (int m = 0; m < 2; m++) LandmassCheck.quietly(() -> c.g.toggleNextMonth());
         Deposit field = freeField(c.g.getCityLand());
-        check("fixture: the office-rows city has a real free field", field != null);
+        check("fixture: the office city has a real free field", field != null);
         if (field == null) return;
         MapWaitBench b = new MapWaitBench(c.g);
         Gate[] gate = new Gate[1];
         try {
-            check("fixture: the office-rows window settles", b.settle(false));
+            check("fixture: the office window settles", b.settle(false));
             LandParcel listed = listedField(c, field);
             check("fixture: the normal market lists a positive-id offer containing the real field", listed != null && c.lm.getMarket().getListing().contains(listed));
             if (listed == null) return;
             CityLand land = c.g.getCityLand();
             LandMarket market = c.lm.getMarket();
             check("fixture: the city pays its land in cash, and has the cash to buy", !c.g.isLandPaidFromVault() && c.g.getCash() > c.g.landPriceLocal(List.of(listed.getId())));
-            firstOfficeBuy(fixture, c, b, gate);
+            firstOfficeOpen(fixture, c, b, gate);
             officeBounds(b, land, market);
-            showOffer(b, land, market, true);
-            LandParcel panelClick = clickable(b, land, market, listed, true);
-            check("fixture: an offer whose side holds a typed deposit is on the panel's map", panelClick != null);
-            if (panelClick != null) clickRows(fixture, c, b, panelClick, true, gate);
-            check("fixture: the office's map takes its land tools, as Expand does, and can pick", b.landOffice());
-            b.settle(false);
-            LandParcel wideClick = clickable(b, land, market, panelClick != null ? panelClick : listed, true);
-            check("fixture: an offer whose side holds a typed deposit is on the expanded map", wideClick != null);
-            if (wideClick != null) clickRows(fixture, c, b, wideClick, false, gate);
-            officePurchase(fixture, c, b, gate);
+            long[] frontierAt = frontierPlot(b, land, market);
+            check("fixture: a pickable frontier plot exists beside the city", frontierAt != null);
+            if (frontierAt != null) {
+                double[] bounds = b.freeBounds();
+                b.putPlot(frontierAt[0], frontierAt[1], (bounds[0] + bounds[2]) / 2, bounds[3] / 2);
+                b.settle(false);
+                clickAndReadPick(fixture, c, b, listed, frontierAt, gate);
+            }
+            officePurchase(fixture, c, b, listed, gate);
         } finally {
             if (gate[0] != null) gate[0].letGo();
             b.close();
             b.settle(false);
         }
-        generatedOfficeRows();
+        generatedOffice();
     }
 
-    /** Open the real office before any rows or card have warmed the shelf. */
-    static void firstOfficeBuy(byte[] fixture, LandmassCheck.City c, MapWaitBench b, Gate[] held) throws Exception {
-        LandParcel best = c.g.landShelf().get(0);
-        check("fixture: the best offer and the initial Best N both pay out of cash",
-                !c.g.landNeedsFunding(List.of(best.getId())) && !c.g.landNeedsFunding(c.g.nextLandParcels(1)));
+    /** An unowned plot inside a pickable frontier block bordering the city, or null. */
+    static long[] frontierPlot(MapWaitBench b, CityLand land, LandMarket market) throws Exception {
+        int level = market.getLevel();
+        for (long key : findFrontierBlocks(land, level)) {
+            if (!b.blockPickable(key)) continue;
+            long[] r = LandMap.blockRect(level, key);
+            long cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2;
+            if (!land.ownsPlot(cx, cy)) return new long[] { cx, cy };
+            for (long y = r[1]; y < r[3]; y++) for (long x = r[0]; x < r[2]; x++) if (!land.ownsPlot(x, y)) return new long[] { x, y };
+        }
+        return null;
+    }
+
+    /** Pickable blocks directly touching the city's owned bounding perimeter at `level`. */
+    private static List<Long> findFrontierBlocks(CityLand land, int level) {
+        LandGrid grid = land.grid();
+        long block = 1L << level, maxIdx = (World.SIDE >> level) - 1;
+        long bx0 = Math.max(0, Math.floorDiv(grid.minX(), block) - 1), bx1 = Math.min(maxIdx, Math.floorDiv(grid.maxX() - 1, block) + 1);
+        long by0 = Math.max(0, Math.floorDiv(grid.minY(), block) - 1), by1 = Math.min(maxIdx, Math.floorDiv(grid.maxY() - 1, block) + 1);
+        List<Long> out = new ArrayList<>();
+        for (long by = by0; by <= by1; by++) {
+            for (long bx = bx0; bx <= bx1; bx++) {
+                long k = LandMap.blockKey(bx, by);
+                if (LandMap.pickable(land, level, k, java.util.Set.of(), List.of())) out.add(k);
+            }
+        }
+        return out;
+    }
+
+    /** LND1-B: opening the Land office cold computes Earth quick picks on dedicated QUICK_PICKS worker, never auto-retries on failure, retries on reopen (even when failed after close), and handles globe PICTURE tier (REV-LND1-B #11, #14, #15). */
+    static void firstOfficeOpen(byte[] fixture, LandmassCheck.City c, MapWaitBench b, Gate[] held) throws Exception {
         Gate gate = coldInputs(fixture, b);
+        gate.hold((pos, t) -> t.getName().equals("city-map") || t.getName().equals("land-quick-picks") || t.getName().equals(FX));
         held[0] = gate;
+        b.coldQuickPicks();
         AtomicBoolean failed = new AtomicBoolean();
-        gate.fail = () -> Thread.currentThread().getName().equals("city-map") && failed.compareAndSet(false, true)
+        gate.fail = () -> Thread.currentThread().getName().equals("land-quick-picks") && failed.compareAndSet(false, true)
                 ? new Broken() : null;
         Run<Boolean> open = Run.start("first office draw", b::panelOffice);
         boolean returned = inputReturns(open, gate);
-        check("fixture: the office is drawn in the panel beside the plain ground map", returned && Boolean.TRUE.equals(open.got));
+        check("fixture: the office opens in the panel beside the main map with buying tools active", returned && Boolean.TRUE.equals(open.got));
         if (!returned) { gate.letGo(); return; }
-        boolean pending = returned && gate.stuck(1) && b.rowsPending();
-        check("the first office draw returns while the worker is still warming its shelf", pending);
-        if (pending) {
-            MapWaitBench.PurchaseState before = b.purchaseState();
-            Run<Boolean> press = Run.start("cold office Buy and Best N", () -> b.officeBuys(best, true));
-            boolean pressed = inputReturns(press, gate);
-            check("on the first office draw the Buy pills and Best N are disabled, and firing them buys nothing",
-                    pressed && Boolean.TRUE.equals(press.got) && before.equals(b.purchaseState()));
-            if (!pressed) { gate.letGo(); return; }
-        }
-        MapWaitBench.RowsRead first = b.rowsRead();
+        boolean pending = returned && gate.stuck(1) && b.quickPicksPending();
+        check("the first office draw returns while QUICK_PICKS computes dry quick picks", pending && b.quickPickButtonsShown() == 0);
+        MapWaitBench.RowsRead first = b.quickPicksRead();
         gate.letGo();
-        check("the office opens without waiting for the warm to finish", open.ends() && open.threw == null);
-        check("the failed first office read leaves the Buy pills and Best N disabled without an automatic retry",
-                b.settle(false) && failed.get() && !b.rowsPending() && first.equals(b.rowsRead()) && b.officeBuys(best, true));
+        check("the office opens without waiting for quick picks to finish", open.ends() && open.threw == null);
+        check("the failed first quick-pick read leaves quick picks empty without an automatic retry",
+                b.settleQuickPicks() && failed.get() && !b.quickPicksPending() && first.equals(b.quickPicksRead()) && b.quickPickButtonsShown() == 0);
+        // Finding 15: failed quick-pick read must NOT stay stuck on "Finding dry land…" indefinitely (must show Retry / failure state).
+        List<String> failedPanel = b.panelWords();
+        check("Finding 15: failed quick-pick read replaces Finding dry land… with a failure notice and Retry (" + failedPanel + ")",
+                !failedPanel.contains("Finding dry land…") && failedPanel.contains("Retry"));
+        // Finding 14: quick picks run on their own worker separate from hover's land-quote worker.
+        check("Finding 14: quickPickRead runs on a dedicated worker separate from hover's QUOTES (land-quote) (" + b.quickPickWorkerThreadName() + ")",
+                !"land-quote".equals(b.quickPickWorkerThreadName()));
         check("fixture: the office is closed back to the ground map", b.leaveOffice());
         check("fixture: the office reopens in the panel", b.panelOffice());
-        boolean settled = b.settle(false);
-        MapWaitBench.RowsRead retried = b.rowsRead();
-        check("reopening the office retries the failed read with the same key",
+        boolean settled = b.settleQuickPicks();
+        MapWaitBench.RowsRead retried = b.quickPicksRead();
+        check("reopening the office retries the failed quick-pick read with the same key",
                 first.key() != null && first.key().equals(retried.key()) && first.ticket() != retried.ticket());
-        check("the retried answer enables the Buy pills and Best N without another input",
-                settled && !b.rowsPending() && b.officeBuys(best, false));
-        check("the first office draw, its reopening and the answered redraw read nothing of the Earth's file on the screen's thread", fxReads(gate) == 0);
+        check("the retried answer populates the quick-pick buttons without another input",
+                settled && !b.quickPicksPending() && b.quickPickButtonsShown() > 0);
+        check("the first office draw, its reopening and the answered redraw read nothing of the Earth's file on FX", fxReads(gate) == 0);
+
+        // Finding 14b: while QUICK_PICKS is busy with a pending quick-pick search, hovering a frontier square still completes on QUOTES (land-quote) without waiting!
+        {
+            long[] hov = frontierPlot(b, c.g.getCityLand(), c.g.getLandManager().getMarket());
+            if (hov != null) {
+                double[] bounds = b.freeBounds();
+                b.putPlot(hov[0], hov[1], (bounds[0] + bounds[2]) / 2, bounds[3] / 2);
+                b.settle(false);
+                Gate gIso = coldInputs(fixture, b);
+                gIso.hold((pos, t) -> t.getName().equals(FX));
+                held[0] = gIso;
+                Runnable releaseQp = b.holdQuickPicksWorker();
+                try {
+                    b.coldQuickPicks();
+                    b.redrawOffice();
+                    boolean qpWaiting = b.quickPicksPending();
+                    b.hoverPlot(hov[0], hov[1]);
+                    b.settle(false);
+                    long deadline = System.currentTimeMillis() + 4_000;
+                    boolean hoverDone = false;
+                    while (System.currentTimeMillis() < deadline) {
+                        if (b.hoverVisible()) {
+                            List<String> hl = b.hoverLines();
+                            if (hl.stream().anyMatch(l -> l.contains("Click to add")) && hl.stream().noneMatch(l -> l.contains("Pricing") || l.contains("Quoting"))) {
+                                hoverDone = true;
+                                break;
+                            }
+                        }
+                        Thread.sleep(30);
+                    }
+                    check("Finding 14: hover quote on land-quote completes while land-quick-picks is busy (waiting=" + qpWaiting
+                            + " hoverDone=" + hoverDone + " pending=" + b.quickPicksPending() + " lines=" + b.hoverLines() + ")",
+                            qpWaiting && hoverDone && b.quickPicksPending() && fxReads(gIso) == 0);
+                    b.exitPointer();
+                } finally {
+                    releaseQp.run();
+                }
+                b.settleQuickPicks();
+            }
+        }
+
+        // Finding 15b: if quickPickRead fails AFTER closing the office, reopening must still retry with a fresh ticket!
+        {
+            Gate g2 = coldInputs(fixture, b);
+            g2.hold((pos, t) -> t.getName().equals("city-map") || t.getName().equals("land-quick-picks") || t.getName().equals(FX));
+            held[0] = g2;
+            b.coldQuickPicks();
+            AtomicBoolean failAfterClose = new AtomicBoolean();
+            g2.fail = () -> Thread.currentThread().getName().equals("land-quick-picks")
+                    && failAfterClose.compareAndSet(false, true) ? new Broken() : null;
+            Run<Boolean> open2 = Run.start("open before close-fail", b::panelOffice);
+            boolean ret2 = inputReturns(open2, g2);
+            MapWaitBench.RowsRead beforeClose = b.quickPicksRead();
+            // Close office WHILE quickPickRead is still stuck in worker, THEN let it fail after closing!
+            b.leaveOfficeNow();
+            g2.letGo();
+            open2.ends();
+            b.settleQuickPicks();
+            boolean failedWhileClosed = b.quickPicksFailed();
+            // Now reopen the office: must retry on open (fresh ticket) and populate buttons!
+            b.panelOffice();
+            boolean settled2 = b.settleQuickPicks();
+            MapWaitBench.RowsRead afterReopen = b.quickPicksRead();
+            check("Finding 15: a quick-pick read that fails after closing is retried on reopen (failedWhileClosed="
+                    + failedWhileClosed + " sameTicket=" + (beforeClose.ticket() == afterReopen.ticket()) + " buttons=" + b.quickPickButtonsShown() + ")",
+                    ret2 && failedWhileClosed && beforeClose.ticket() != afterReopen.ticket()
+                            && settled2 && !b.quickPicksPending() && b.quickPickButtonsShown() > 0);
+            check("the close-fail + reopen read nothing on FX", fxReads(g2) == 0);
+        }
+
+        // Finding 11: on globe PICTURE tier / far side of Earth, quick pick zooms & pans to editable tier, and Buy/Enter are disabled on PICTURE tier!
+        if (b.quickPickButtonsShown() > 0) {
+            boolean pic = b.zoomToGlobePicture(true);
+            check("fixture: globe spun to far side at PICTURE tier", pic && !b.offersDrawnNow());
+            if (pic) {
+                boolean qpClicked = b.clickFirstQuickPick();
+                b.draftReady();
+                b.settle(false);
+                check("Finding 11: clicking a quick pick from far-side PICTURE tier zooms & pans into an editable tier where the pick is visible",
+                        qpClicked && b.hasPick() && b.offersDrawnNow());
+                // Now zoom back out to PICTURE tier while the pick is still active: Buy must disable and Enter must not buy!
+                b.zoomToGlobePicture(false);
+                b.redrawOffice();
+                b.settle(false);
+                int purchasedBefore = c.g.getLandManager().getBlocksPurchased();
+                boolean buyEnabledOnPic = b.buyButtonEnabled();
+                b.enterOffer();
+                b.settle(false);
+                check("Finding 11: on globe PICTURE tier where the pick is invisible, Buy is disabled and Enter does not buy",
+                        !b.offersDrawnNow() && !buyEnabledOnPic && c.g.getLandManager().getBlocksPurchased() == purchasedBefore);
+                // Put view back on the pick and clear for subsequent tests.
+                b.clickFirstQuickPick();
+                b.draftReady();
+                b.closeOffer();
+                b.settle(false);
+            }
+        }
+
+        // REV-LND1-B r2 #1 (#8/#14): moving Earth draft prices within the old 5% band must reprice cached cards AND re-rank against frozen offers with zero FX Earth I/O.
+        {
+            LandManager lm = c.g.getLandManager();
+            LandMarket mkt = lm.getMarket();
+            CityLand eLand = c.g.getCityLand();
+            List<LandParcel> origListing = List.copyOf(mkt.getListing());
+            double origUs = mkt.getUsPriceLevel();
+            int origMonth = c.g.getMonth();
+            try {
+                int lvl = mkt.getLevel();
+                double curG = mkt.getGroundUsdPerSqFt();
+                int bucket0 = (int) Math.round(Math.log(Math.max(1e-9, curG)) / Math.log(1.05));
+                double wantG0 = Math.pow(1.05, bucket0 - 0.38);
+                double us0 = origUs * (wantG0 / Math.max(1e-12, curG));
+                double us1 = us0 * 1.038; // +3.8%: strictly inside the SAME 5% bucket!
+
+                // Raise all existing standing offers 10x so a clean draft wins slot 0 at us0.
+                List<LandParcel> pricey = new ArrayList<>();
+                for (LandParcel p : origListing) {
+                    pricey.add(new LandParcel(p.getId(), p.getSide(), p.getPlace(), p.getLevel(),
+                            p.getX0(), p.getY0(), p.getX1(), p.getY1(),
+                            new double[] { p.getKm2(), p.getDryKm2(), p.getKm2(CityLand.FRESH), p.getKm2(CityLand.SEA), p.getKm2(CityLand.FOREST) },
+                            p.reliefRow(), new int[CityLand.KINDS], new double[CityLand.KINDS],
+                            Math.max(1.0, p.getPriceUsd()) * 10.0, p.getListedMonth()));
+                }
+                b.onFx(() -> {
+                    mkt.putOffers(pricey);
+                    mkt.update(lm.getOwnedSqFt(), lm.getAllocatedSqFt(), c.g.getPopulationManager().getPopulation(), us0, origMonth);
+                });
+                b.coldQuickPicks();
+                b.redrawOffice();
+                b.settleQuickPicks();
+                List<ham.citybuildersim.ui.LandQuickPicks.Pick> base = b.quickPicksList();
+                ham.citybuildersim.ui.LandQuickPicks.Pick d0 = base != null && !base.isEmpty() ? base.get(0) : null;
+
+                // Measure d0 at us1 and locate a distinct dry frontier single-block offer altKey priced strictly between us0 and us1 rates.
+                long altKey = Long.MIN_VALUE;
+                LandParcel altQ = null;
+                double d0Usd0 = 0, d0Usd1 = 0, d0Build = 0;
+                int bucket1 = -1;
+                if (d0 != null && d0.blockCount() == 1) {
+                    long[] r0 = LandMap.blockRect(lvl, d0.blocks().get(0));
+                    LandParcel q0 = mkt.quoter().quote(r0[0], r0[1], r0[2], r0[3]);
+                    d0Usd0 = q0.getPriceUsd();
+                    d0Build = LandMarket.buildableKm2(q0);
+                    for (long fk : findFrontierBlocks(eLand, lvl)) {
+                        if (fk == d0.blocks().get(0)) continue;
+                        long[] fr = LandMap.blockRect(lvl, fk);
+                        LandParcel fq = mkt.quoter().quote(fr[0], fr[1], fr[2], fr[3]);
+                        if (fq != null && fq.getDryKm2() >= fq.getKm2() * 0.85 && LandMarket.buildableKm2(fq) > 1e-6) {
+                            altKey = fk;
+                            altQ = fq;
+                            break;
+                        }
+                    }
+                    b.onFx(() -> mkt.update(lm.getOwnedSqFt(), lm.getAllocatedSqFt(), c.g.getPopulationManager().getPopulation(), us1, origMonth + 1));
+                    double g1 = mkt.getGroundUsdPerSqFt();
+                    bucket1 = (int) Math.round(Math.log(Math.max(1e-9, g1)) / Math.log(1.05));
+                    d0Usd1 = mkt.quoter().quote(r0[0], r0[1], r0[2], r0[3]).getPriceUsd();
+                    b.onFx(() -> mkt.update(lm.getOwnedSqFt(), lm.getAllocatedSqFt(), c.g.getPopulationManager().getPopulation(), us0, origMonth));
+                }
+
+                boolean bandFixture = d0 != null && altQ != null && bucket1 == bucket0 && d0Usd1 > d0Usd0 + 1e-4 && d0Build > 1e-6;
+                check("Finding 8/14 fixture: Earth +3.8% price move stays in same 5% band (b0=" + bucket0 + " b1=" + bucket1
+                        + " d0Usd=" + d0Usd0 + "->" + d0Usd1 + ")", bandFixture);
+
+                if (bandFixture) {
+                    double rate0 = d0Usd0 / d0Build;
+                    double rate1 = d0Usd1 / d0Build;
+                    double altBuild = LandMarket.buildableKm2(altQ);
+                    double frozenPrice = altBuild * (rate0 + 0.5 * (rate1 - rate0));
+                    long[] ar = LandMap.blockRect(lvl, altKey);
+                    LandParcel frozenAlt = new LandParcel(99951, 0, 0, lvl, ar[0], ar[1], ar[2], ar[3],
+                            new double[] { altQ.getKm2(), altQ.getDryKm2(), altQ.getKm2(CityLand.FRESH), altQ.getKm2(CityLand.SEA), altQ.getKm2(CityLand.FOREST) },
+                            altQ.reliefRow(), new int[CityLand.KINDS], new double[CityLand.KINDS], frozenPrice, origMonth);
+                    List<LandParcel> withFrozen = new ArrayList<>(pricey);
+                    withFrozen.set(0, frozenAlt);
+                    b.onFx(() -> mkt.putOffers(withFrozen));
+                    b.coldQuickPicks();
+                    b.redrawOffice();
+                    b.settleQuickPicks();
+                    List<ham.citybuildersim.ui.LandQuickPicks.Pick> pBefore = b.quickPicksList();
+                    double bigUsdBefore = pBefore.get(pBefore.size() - 1).usd();
+                    check("Finding 8/14 fixture: at us0, cheaper draft beats frozen standing offer for slot 0 (blocks="
+                            + pBefore.get(0).blocks() + " alt=" + altKey + ")",
+                            !pBefore.get(0).blocks().equals(List.of(altKey)));
+
+                    // Now raise groundUsd by +3.8% INSIDE the same 5% bucket and verify ZERO FX reads, live card repricing, and re-ranking!
+                    Gate gBand = coldInputs(fixture, b);
+                    gBand.hold((pos, t) -> t.getName().equals(FX));
+                    held[0] = gBand;
+                    b.onFx(() -> mkt.update(lm.getOwnedSqFt(), lm.getAllocatedSqFt(), c.g.getPopulationManager().getPopulation(), us1, origMonth + 1));
+                    b.redrawOffice();
+                    b.settle(false);
+                    List<ham.citybuildersim.ui.LandQuickPicks.Pick> pAfter = b.quickPicksList();
+                    List<String> pricesAfter = b.quickPickCardPrices();
+                    long fxBandReads = fxReads(gBand);
+                    gBand.letGo();
+
+                    ham.citybuildersim.ui.LandQuickPicks.Pick firstAfter = pAfter.get(0);
+                    ham.citybuildersim.ui.LandQuickPicks.Pick bigAfter = pAfter.get(pAfter.size() - 1);
+                    // Recompute exact live price of bigAfter via quoter + frozenAlt if wholly covered.
+                    double liveBigUsd = 0;
+                    java.util.LinkedHashSet<Long> rem = new java.util.LinkedHashSet<>(bigAfter.blocks());
+                    if (rem.remove(altKey)) liveBigUsd += frozenPrice;
+                    for (long[] dr : LandMap.rectangles(rem, lvl)) {
+                        liveBigUsd += mkt.quoter().quote(dr[0], dr[1], dr[2], dr[3]).getPriceUsd();
+                    }
+                    double rateNow = c.g.getForeignAccounts().getRate();
+                    String expectedFirstLabel = Formats.INSTANCE.reported(frozenPrice * rateNow);
+                    String expectedBigLabel = Formats.INSTANCE.reported(liveBigUsd * rateNow);
+
+                    check("Finding 8/14: repricing cached Earth quick picks on a within-band month turn reads nothing on FX (fxReads=" + fxBandReads + ")",
+                            fxBandReads == 0);
+                    check("Finding 8/14: within-band draft price rise re-ranks frozen standing offer into slot 0 with exact price ("
+                            + firstAfter.blocks() + " usd=" + firstAfter.usd() + " exp=" + frozenPrice + " card=" + pricesAfter.get(0) + " expCard=" + expectedFirstLabel + ")",
+                            firstAfter.blocks().equals(List.of(altKey))
+                                    && Math.abs(firstAfter.usd() - frozenPrice) <= 1e-5
+                                    && pricesAfter.get(0).equals(expectedFirstLabel));
+                    check("Finding 8/14: within-band draft quick-pick card displays exact repriced total, not stale cached price (before="
+                            + bigUsdBefore + " after=" + bigAfter.usd() + " live=" + liveBigUsd + " card=" + pricesAfter.get(pricesAfter.size() - 1) + " expCard=" + expectedBigLabel + ")",
+                            Math.abs(bigAfter.usd() - liveBigUsd) <= 1e-5
+                                    && Math.abs(bigAfter.usd() - bigUsdBefore) > 1e-4
+                                    && pricesAfter.get(pricesAfter.size() - 1).equals(expectedBigLabel));
+                }
+            } finally {
+                b.onFx(() -> {
+                    mkt.putOffers(origListing);
+                    mkt.update(lm.getOwnedSqFt(), lm.getAllocatedSqFt(), c.g.getPopulationManager().getPopulation(), origUs, origMonth);
+                });
+                b.coldQuickPicks();
+                b.redrawOffice();
+                b.settleQuickPicks();
+            }
+        }
     }
 
-    /** A real click on an offer in one form of the office, with the worker's read of the rows held, and the office after the read is let go. */
-    static void clickRows(byte[] fixture, LandmassCheck.City c, MapWaitBench b, LandParcel clicked, boolean panel, Gate[] held) throws Exception {
-        String form = panel ? "panel" : "wide";
+    /** LND1-B: picking an offer with a typed deposit (and real map clicking beside the panel) waits off-FX for offerRead, shows READING_TYPES & disabled Buy, then updates with exact counts. */
+    static void clickAndReadPick(byte[] fixture, LandmassCheck.City c, MapWaitBench b, LandParcel target, long[] at, Gate[] held) throws Exception {
         CityLand land = c.g.getCityLand();
-        LandMarket market = c.lm.getMarket();
-        List<LandParcel> side = sideOffers(market, clicked.getSide());
-        List<Typed> reading = typedOf(side, null), complete = typedOf(side, land);
-        boolean words = !complete.isEmpty() && complete.stream().allMatch(t -> t.words() != null && !t.words().isEmpty() && !t.complete().equals(t.reading()));
-        check("fixture: the " + form + " office: the clicked side's rows hold typed deposits whose types differ from the unread tooltip (" + complete.size() + ")", words);
-        long[] at = clickAt(land, clicked);
-        check("fixture: the " + form + " office: the offer's free ground is on the map, clear of the panel", at != null && room(b.screenOf(at[0], at[1])));
-        check("fixture: the " + form + " office is drawn in the form under test, as the land office's page", b.narrow() == panel && "showLandMenu".equals(b.screen()));
-        if (!words || at == null) return;
+        List<Typed> reading = typedOf(List.of(target), null), complete = typedOf(List.of(target), land);
+        boolean hasTyped = !complete.isEmpty() && complete.stream().allMatch(t -> t.words() != null && !t.words().isEmpty() && !t.complete().equals(t.reading()));
+        check("fixture: the target offer holds typed deposits whose types differ from the unread tooltip (" + complete.size() + ")", hasTyped);
+        check("fixture: the target offer's free ground is on the map clear of the panel", at != null && room(b.screenOf(at[0], at[1])));
+        if (!hasTyped || at == null) return;
+
+        // 1. Real primary click on the main map beside the panel: returns immediately with zero FX reads and picks the square.
         Gate gate = coldInputs(fixture, b);
+        gate.hold((pos, t) -> t.getName().equals("city-map") || t.getName().equals("land-quote") || t.getName().equals(FX));
         held[0] = gate;
-        b.coldRows();
-        Run<Object> click = Run.start("real click, " + form + " office", () -> { b.clickPlot(at[0], at[1]); return null; });
+        Run<Object> click = Run.start("real click beside panel", () -> { b.clickPlot(at[0], at[1]); return null; });
         boolean returned = inputReturns(click, gate);
-        check("the " + form + " office: a real click on a listed offer returns while the rows' read is held in the worker", returned && gate.stuck(1) && b.rowsPending());
-        check("the " + form + " office: the click read nothing of the Earth's file on the screen's thread", fxReads(gate) == 0);
-        check("the " + form + " office: the click picked the offer's side and place, and the office stays in the same form",
-                returned && b.officeSide() == clicked.getSide() && b.officePlace() == clicked.getPlace() && b.narrow() == panel);
-        check("the " + form + " office: the warm shelf's Buy pills and Best N stay enabled while the rows read",
-                returned && b.officeBuys(c.g.landShelf().get(0), false));
-        List<String> unread = returned ? b.tooltips() : List.of();      // a screen's thread held in a read answers nothing
-        check("the " + form + " office: each typed deposit of the clicked side's rows says " + MapWaitBench.readingTypes() + " while the worker reads", returned && rowsSay(unread, reading, false));
-        check("the " + form + " office: no row says a count of types it has not read", returned && !anyRowSays(unread, complete));
+        check("a real click on the main map beside the Land office returns immediately while Earth reads are held", returned);
+        check("the real map click reads nothing of the Earth's file on FX", returned && fxReads(gate) == 0);
+        check("the real map click picks on the map while keeping the Land office in the panel", returned && b.hasPick() && b.narrow() && "showLandMenu".equals(b.screen()));
         gate.letGo();
-        check("the " + form + " office: the click finishes after the read is let go", click.ends() && click.threw == null);
+        check("the real map click finishes after release", click.ends() && click.threw == null);
+        b.draftReady();
         b.settle(false);
-        List<String> read = b.tooltips();
-        check("the " + form + " office: the office draws itself again with no further event, each typed deposit's tooltip the reference's", rowsSay(read, complete, true) && !b.rowsPending());
-        check("the " + form + " office: each row's type words are exactly the old count's, as LandScreen.typeWords() formats them", rowsSayWords(read, complete));
-        check("the " + form + " office: no row says " + MapWaitBench.readingTypes() + " once the answer is in", read.stream().noneMatch(w -> w.contains(MapWaitBench.readingTypes())));
-        check("the " + form + " office: the whole click and its answer read nothing on the screen's thread", fxReads(gate) == 0);
-        out.printf("MWT2 office rows: %s click id=%d side=%d typedDeposits=%d%n", form, clicked.getId(), clicked.getSide(), complete.size());
+        b.closeOffer();
+        b.settle(false);
+
+        // 2. Picking the typed listed offer while offerRead is held: Your pick shows disabled Reading ground… and READING_TYPES tooltip, then fills exact counts on release.
+        gate = coldInputs(fixture, b);
+        held[0] = gate;
+        Run<Object> pick = Run.start("typed offer pick", () -> { b.showOffer(target.getId()); b.redrawOffice(); return null; });
+        returned = inputReturns(pick, gate);
+        check("picking a typed offer returns while offerRead is held in the worker", returned && gate.stuck(1) && b.readPending("offerRead"));
+        check("picking the typed offer reads nothing of the Earth's file on FX", returned && fxReads(gate) == 0);
+        MapWaitBench.PurchaseState before = returned ? b.purchaseState() : null;
+        Run<Boolean> coldBuy = Run.start("cold panel Buy", () -> b.panelBuyState(true));
+        boolean coldOk = returned && inputReturns(coldBuy, gate);
+        check("while offerRead is held, Your pick's Buy button says Reading ground… and is disabled, and clicking it buys nothing",
+                coldOk && Boolean.TRUE.equals(coldBuy.got) && before.equals(b.purchaseState()));
+        String unreadTip = returned ? b.pickDepositTooltip() : null;
+        check("while offerRead is held, Your pick's Deposits tooltip says " + MapWaitBench.readingTypes() + " and no unread type count",
+                returned && reading.stream().allMatch(t -> MapWaitBench.pickSays(unreadTip, t.reading()))
+                        && complete.stream().noneMatch(t -> MapWaitBench.pickSays(unreadTip, t.complete())));
+        gate.letGo();
+        check("the typed offer pick finishes after release", pick.ends() && pick.threw == null);
+        b.settle(false);
+        String readTip = b.pickDepositTooltip();
+        check("once offerRead lands, Your pick redraws with no further event, Buy enabled and exact deposit types",
+                !b.readPending("offerRead") && b.panelBuyState(false)
+                        && complete.stream().allMatch(t -> MapWaitBench.pickSays(readTip, t.complete()) && MapWaitBench.pickSaysTypes(readTip, t.kind(), t.words())));
+        check("once offerRead lands, Your pick's Deposits tooltip no longer says " + MapWaitBench.readingTypes(),
+                readTip != null && !readTip.contains(MapWaitBench.readingTypes()));
+        check("the whole typed pick and answered redraw read nothing on FX", fxReads(gate) == 0);
+        b.closeOffer();
+        b.settle(false);
+        out.printf("MWT2 office pick: id=%d typedDeposits=%d%n", target.getId(), complete.size());
     }
 
     /** The screen's thread's reads from the `mark`th of the gate's on: what is read after the purchase is done. */
@@ -1972,59 +2249,45 @@ public final class MapWaitCheck {
         return n;
     }
 
-    /** A real purchase through a row's Buy pill with the worker's read held: it is made, and the office after it waits for the answer without reading the file. */
-    static void officePurchase(byte[] fixture, LandmassCheck.City c, MapWaitBench b, Gate[] held) throws Exception {
-        CityLand land = c.g.getCityLand();
-        LandMarket market = c.lm.getMarket();
+    /** LND1-B: a real purchase through Your pick's Buy button completes on FX with zero Earth reads, and post-purchase quick picks warm off-FX on QUOTES. */
+    static void officePurchase(byte[] fixture, LandmassCheck.City c, MapWaitBench b, LandParcel buying, Gate[] held) throws Exception {
         check("fixture: the office is drawn in the panel again for the purchase", b.panelOffice());
-        b.settle(false);
-        int side = b.officeSide();
-        LandParcel target = null;
-        for (LandParcel p : sideOffers(market, side)) {
-            boolean other = sideOffers(market, side).stream().anyMatch(q -> q != p && Arrays.stream(Resource.values()).anyMatch(r -> MapWaitBench.typed(q, r)));
-            if (p.getId() > 0 && !p.isMostlySea() && other && !c.g.landNeedsFunding(List.of(p.getId()))) { target = p; break; }
-        }
-        check("fixture: an affordable offer beside a typed deposit's offer is on the office's side", target != null);
-        if (target == null) return;
-        LandParcel buying = target;
+        b.settleQuickPicks();
         double price = c.g.landPriceLocal(List.of(buying.getId()));
-        List<Typed> before = typedOf(sideOffers(market, side), land);
+        check("fixture: the offer is affordable in cash", price > 0 && !c.g.landNeedsFunding(List.of(buying.getId())));
+        b.showOffer(buying.getId());
+        b.redrawOffice();
+        b.settle(false);
+        check("fixture: Your pick is warmed and Buy is enabled", !b.readPending("offerRead") && b.panelBuyState(false));
         MapWaitBench.PurchaseState was = b.purchaseState();
-        check("fixture: the row shows a Buy, not Fund it, for the offer: one pill, whose tooltip names it", price > 0 && !c.g.landNeedsFunding(List.of(buying.getId())) && b.buyPillCount(buying) == 1);
-        Gate gate = coldInputs(fixture, b);
+        Gate gate = coldRetained(fixture);
+        gate.hold((pos, t) -> t.getName().equals("city-map") || t.getName().equals("land-quick-picks") || t.getName().equals(FX));
         held[0] = gate;
-        b.coldRows();
-        Run<Boolean> buy = Run.start("real Buy on a row", () -> b.pressBuy(buying));
+        b.coldQuickPicks();
+        Run<Boolean> buy = Run.start("real Buy in Your pick", b::pressPanelBuyButton);
         boolean returned = inputReturns(buy, gate);
-        check("the row's real Buy returns while the office's rows are held in the worker", returned && Boolean.TRUE.equals(buy.got) && gate.stuck(1) && b.rowsPending());
+        check("Your pick's real Buy returns while post-purchase quick picks are held on QUICK_PICKS",
+                returned && Boolean.TRUE.equals(buy.got) && gate.stuck(1) && b.quickPicksPending());
         MapWaitBench.PurchaseState now = returned ? b.purchaseState() : was;
-        check("the purchase completed: the cash fell by its price and the blocks purchased rose", returned && was.cash() - now.cash() > 0
-                && Math.abs(was.cash() - now.cash() - price) <= 1e-6 * price && now.purchased() > was.purchased());
-        check("the real Buy and its immediate office redraw read nothing of the Earth's file on the screen's thread", returned && fxReads(gate) == 0);
-        List<LandParcel> after = sideOffers(market, side);
-        List<Typed> reading = typedOf(after, null);
-        List<String> unread = returned ? b.tooltips() : List.of();
-        check("fixture: the purchase's own office still has typed deposits on its side (" + reading.size() + ")", !reading.isEmpty());
-        check("the office after the purchase: each typed deposit of the side's rows says " + MapWaitBench.readingTypes() + " while the worker reads", returned && rowsSay(unread, reading, false));
-        check("the office after the purchase: no row keeps a complete count from before it", returned && !anyRowSays(unread, before));
+        check("the purchase completed: cash fell by its exact price, blocks purchased rose, and the pick cleared",
+                returned && was.cash() - now.cash() > 0
+                        && Math.abs(was.cash() - now.cash() - price) <= 1e-6 * price
+                        && now.purchased() > was.purchased() && !b.hasPick());
+        check("the real Buy and its immediate panel redraw read nothing of the Earth's file on FX", returned && fxReads(gate) == 0);
         int lastHeld = gate.reads().size();
         gate.letGo();
-        check("the purchase's input finishes after the read is let go", buy.ends() && buy.threw == null);
-        b.settle(false);
-        List<Typed> complete = typedOf(after, land);
-        List<String> read = b.tooltips();
-        check("the office after the purchase draws itself again with the worker's complete answer and no further event", !complete.isEmpty() && rowsSay(read, complete, true) && !b.rowsPending());
-        check("the office after the purchase: each row's type words are exactly the old count's, as LandScreen.typeWords() formats them", rowsSayWords(read, complete));
-        check("the office after the purchase: no row says " + MapWaitBench.readingTypes() + " once the answer is in", read.stream().noneMatch(w -> w.contains(MapWaitBench.readingTypes())));
-        check("the office's answered draw after the purchase read nothing on the screen's thread either", fxReadsSince(gate, lastHeld) == 0);
+        check("the purchase input finishes after release", buy.ends() && buy.threw == null);
+        check("after release, post-purchase quick picks settle and repopulate with no further event",
+                b.settleQuickPicks() && !b.quickPicksPending() && b.quickPickButtonsShown() > 0);
+        check("the post-purchase answered redraw read nothing on FX either", fxReadsSince(gate, lastHeld) == 0);
         long total = fxReads(gate);
-        check("the whole purchase input and its answered redraw read nothing on the screen's thread", total == 0);
-        out.printf("MWT3 office rows: purchase id=%d price=%.2f cash %.2f -> %.2f blocks %d -> %d; screen reads: %d%n",
+        check("the whole purchase and its post-purchase redraw read nothing on FX", total == 0);
+        out.printf("MWT3 office purchase: id=%d price=%.2f cash %.2f -> %.2f blocks %d -> %d; screen reads: %d%n",
                 buying.getId(), price, was.cash(), now.cash(), was.purchased(), now.purchased(), total);
     }
 
-    /** A generated world reads no file, and holds no typed field among its offers (twenty seeds tried): a real click answers its rows at once, and none of them waits. */
-    static void generatedOfficeRows() throws Exception {
+    /** A generated world reads no file: opening the office answers quick picks at once, and clicking on the map answers immediately with Buy enabled. */
+    static void generatedOffice() throws Exception {
         LandmassCheck.City g = new LandmassCheck.City("mwt2-office-rows-generated", World.Key.generated(LandmassCheck.SEED + 11), 40);
         for (int m = 0; m < 2; m++) LandmassCheck.quietly(() -> g.g.toggleNextMonth());
         CityLand land = g.g.getCityLand();
@@ -2032,24 +2295,171 @@ public final class MapWaitCheck {
         check("fixture: the generated world's city is no Earth's, and lists offers", !land.key().earth() && !market.getListing().isEmpty());
         MapWaitBench b = new MapWaitBench(g.g);
         try {
-            check("fixture: the generated world's window settles, its office drawn in the panel", b.settle(false) && b.panelOffice());
+            check("fixture: the generated world's window settles, its office drawn in the panel with buying tools on",
+                    b.settle(false) && b.panelOffice());
+            check("a generated world answers quick picks at once: never pending and buttons shown immediately",
+                    !b.quickPicksPending() && b.quickPickButtonsShown() > 0);
+            long[] at = frontierPlot(b, land, market);
+            check("fixture: a pickable frontier plot exists on the generated world's map", at != null);
+            if (at == null) return;
+            double[] bounds = b.freeBounds();
+            b.putPlot(at[0], at[1], (bounds[0] + bounds[2]) / 2, bounds[3] / 2);
             b.settle(false);
-            showOffer(b, land, market, false);
-            LandParcel clicked = clickable(b, land, market, null, false);
-            check("fixture: a listed offer is on the generated world's map", clicked != null);
-            if (clicked == null) return;
-            List<LandParcel> side = sideOffers(market, clicked.getSide());
-            long[] at = clickAt(land, clicked);
             b.clickPlot(at[0], at[1]);
-            List<String> shown = b.tooltips();
-            check("a generated world's real click answers the office's rows at once: its read is never pending and no tooltip says " + MapWaitBench.readingTypes(),
-                    !b.rowsPending() && shown.stream().noneMatch(w -> w.contains(MapWaitBench.readingTypes())) && b.officeSide() == clicked.getSide());
-            check("a generated world's real click draws every row of the clicked side, each tooltip with its listing",
-                    !side.isEmpty() && side.stream().allMatch(p -> shown.stream().anyMatch(w -> w.contains(p.where() + ": ") && w.contains("Listed in month"))));
+            b.draftReady();
+            b.settle(false);
+            String tip = b.pickDepositTooltip();
+            check("a generated world's real click picks immediately with Buy enabled and no reading-ground placeholder",
+                    b.hasPick() && !b.readPending("offerRead") && b.panelBuyState(false)
+                            && (tip == null || !tip.contains(MapWaitBench.readingTypes())));
+
+            // Finding 21 (REV-LND1-B r2 #5): edited multi-draft L-shape Cash buy, Vault buy, AND Funded buy through the real panel buttons.
+            // Zero conditional skips — every fixture is required, and Funded verifies displayed terms, exact debt added, and exact net spend to the cent.
+            boolean madeCash = formEditedLShape(b, land, market);
+            check("Finding 21 fixture: edited L-shaped multi-draft pick formed via panel map clicks (Cash)", madeCash);
+            {
+                List<Integer> multiIds = b.pickIds();
+                double multiLocal = g.g.landPriceLocal(multiIds);
+                b.onFx(() -> g.g.setCashForTest(multiLocal * 3 + 50_000));
+                b.redrawOffice();
+                b.settle(false);
+                double cashBefore = g.g.getCash();
+                boolean boughtMulti = madeCash && b.pressPanelBuyButton();
+                b.settle(false);
+                double cashDebited = cashBefore - g.g.getCash();
+                check("Finding 21: edited multi-draft Cash buy via panel Buy debits exact quoted local price to the cent (quoted="
+                        + multiLocal + " debited=" + cashDebited + ")",
+                        madeCash && boughtMulti && !b.hasPick() && Math.abs(cashDebited - multiLocal) <= 1e-5);
+            }
+
+            // Vault buy through panel Buy button on an edited multi-draft L-shape (required unconditionally, never skipped).
+            boolean madeVault = formEditedLShape(b, land, market);
+            check("Finding 21 fixture: edited L-shaped multi-draft pick formed via panel map clicks (Vault)", madeVault);
+            {
+                List<Integer> vIds = b.pickIds();
+                double vUsd = g.g.landPriceUsd(vIds);
+                b.onFx(() -> {
+                    g.g.setLandPaidFromVault(true);
+                    double need = vUsd + 5_000;
+                    double have = g.g.getForeignAccounts().getReservesUsd();
+                    if (have < need) g.g.getForeignAccounts().buyReserves((need - have) * g.g.getForeignAccounts().getRate());
+                });
+                b.redrawOffice();
+                b.settle(false);
+                double resBefore = g.g.getForeignAccounts().getReservesUsd();
+                double cashBeforeV = g.g.getCash();
+                boolean boughtV = madeVault && b.pressPanelBuyButton();
+                b.settle(false);
+                double resDebited = resBefore - g.g.getForeignAccounts().getReservesUsd();
+                check("Finding 21: edited multi-draft Vault buy via panel Buy debits exact quoted USD to the cent and moves no cash (quotedUsd="
+                        + vUsd + " debitedUsd=" + resDebited + ")",
+                        madeVault && boughtV && !b.hasPick() && Math.abs(resDebited - vUsd) <= 1e-5
+                                && Math.abs(g.g.getCash() - cashBeforeV) <= 1e-6);
+            }
+
+            // Funded buy through panel Buy on credit -> unfolded Bond button on an edited multi-draft L-shape (required unconditionally).
+            b.onFx(() -> g.g.setLandPaidFromVault(false));
+            b.redrawOffice();
+            b.settle(false);
+            boolean madeFund = formEditedLShape(b, land, market);
+            check("Finding 21 fixture: edited L-shaped multi-draft pick formed via panel map clicks (Funded)", madeFund);
+            {
+                List<Integer> fIds = b.pickIds();
+                double fLocal = g.g.landPriceLocal(fIds);
+                b.onFx(() -> g.g.setCashForTest(fLocal * 0.4));
+                b.redrawOffice();
+                b.settle(false);
+                double gap = g.g.landCashGap(fIds);
+                GapFunding.Quote expectedBond = GapFunding.paper(g.g, GapFunding.Way.BOND, gap,
+                        GapFunding.defaultTerm(GapFunding.Way.BOND), Auction.Cap.DEFAULT);
+                boolean quoteCovers = madeFund && expectedBond != null && expectedBond.covers() && expectedBond.paper() != null;
+                check("Finding 21 fixture: unfolded bond quote covers edited L-shape gap (" + gap + ")", quoteCovers);
+
+                String expectedShortRow = Formats.INSTANCE.reported(gap);
+                String actualShortRow = b.landRowValue("Short by");
+                int blocksBeforeF = g.lm.getBlocksPurchased();
+                double cashBeforeF = g.g.getCash();
+                double debtBeforeF = totalDebtPrincipal(g.g);
+                boolean openedFund = quoteCovers && b.pressPanelBuyButton();
+                b.settle(false);
+                List<String> fundWords = b.panelWords();
+                String expectedGapBanner = "short by " + ham.citybuildersim.ui.Money.money(gap);
+                String expectedFaceWord = ham.citybuildersim.ui.Money.money(expectedBond.paper().faceValue());
+                boolean termsShown = expectedShortRow.equals(actualShortRow)
+                        && fundWords.contains(expectedGapBanner)
+                        && fundWords.stream().anyMatch(w -> w.contains(expectedFaceWord));
+                check("Finding 21: unfolded funding card displays exact Short by (" + expectedShortRow + "), gap banner ("
+                        + expectedGapBanner + ") and bond face (" + expectedFaceWord + ")",
+                        openedFund && termsShown);
+
+                boolean issuedBond = openedFund && b.pressActionStartingWith(fIds.size() == 1 ? "Buy · " : "Buy " + fIds.size() + " plots · ");
+                b.settle(false);
+                double debtAdded = totalDebtPrincipal(g.g) - debtBeforeF;
+                double expectedFace = expectedBond.paper().faceValue();
+                double expectedProceeds = expectedBond.paper().cashReceived();
+                double netSpend = cashBeforeF - g.g.getCash();
+                double expectedNetSpend = fLocal - expectedProceeds;
+                double expectedEndCash = cashBeforeF + expectedProceeds - fLocal;
+                check("Finding 21: funded edited L-shape buy via panel Buy on credit matches displayed bond face, net spend, and ending cash to the cent ("
+                        + "blocks=" + blocksBeforeF + "->" + g.lm.getBlocksPurchased()
+                        + " debtAdded=" + debtAdded + " expFace=" + expectedFace
+                        + " netSpend=" + netSpend + " expNet=" + expectedNetSpend
+                        + " endCash=" + g.g.getCash() + " expEnd=" + expectedEndCash + ")",
+                        quoteCovers && openedFund && issuedBond && !b.hasPick()
+                                && g.lm.getBlocksPurchased() == blocksBeforeF + fIds.size()
+                                && Math.abs(debtAdded - expectedFace) <= 1e-5
+                                && Math.abs(netSpend - expectedNetSpend) <= 1e-5
+                                && Math.abs(g.g.getCash() - expectedEndCash) <= 1e-5);
+            }
         } finally {
             b.close();
             b.settle(false);
         }
+    }
+
+    private static boolean formEditedLShape(MapWaitBench b, CityLand land, LandMarket market) throws Exception {
+        int lvl = market.getLevel();
+        long maxIdx = (World.SIDE >> lvl) - 1;
+        for (long baseKey : findFrontierBlocks(land, lvl)) {
+            long bx0 = LandMap.blockX(baseKey), by0 = LandMap.blockY(baseKey);
+            long[] p0 = unownedPlotIn(land, LandMap.blockRect(lvl, baseKey));
+            if (p0 == null) continue;
+            for (long[][] pair : new long[][][] {
+                    { { 1, 0 }, { 0, 1 } }, { { -1, 0 }, { 0, 1 } }, { { 1, 0 }, { 0, -1 } }, { { -1, 0 }, { 0, -1 } } }) {
+                long bx1 = bx0 + pair[0][0], by1 = by0 + pair[0][1];
+                long bx2 = bx0 + pair[1][0], by2 = by0 + pair[1][1];
+                if (bx1 < 0 || by1 < 0 || bx1 > maxIdx || by1 > maxIdx || bx2 < 0 || by2 < 0 || bx2 > maxIdx || by2 > maxIdx) continue;
+                if (land.grid().cover(lvl, bx1, by1) == LandGrid.ALL || land.grid().cover(lvl, bx2, by2) == LandGrid.ALL) continue;
+                long[] p1 = unownedPlotIn(land, LandMap.blockRect(lvl, LandMap.blockKey(bx1, by1)));
+                long[] p2 = unownedPlotIn(land, LandMap.blockRect(lvl, LandMap.blockKey(bx2, by2)));
+                if (p1 == null || p2 == null) continue;
+                b.closeOffer();
+                b.settle(false);
+                b.clickPlotDirect(p0[0], p0[1]);
+                b.clickPlotDirect(p1[0], p1[1]);
+                b.clickPlotDirect(p2[0], p2[1]);
+                b.draftReady();
+                b.redrawOffice();
+                b.settle(false);
+                if (b.pickIds().stream().filter(id -> id < 0).count() >= 2) return true;
+            }
+        }
+        return false;
+    }
+
+    private static double totalDebtPrincipal(Game g) {
+        double sum = 0;
+        for (Debt d : g.getDebtManager().getDebt()) sum += d.getOustandingPrincipal();
+        return sum;
+    }
+
+    private static long[] unownedPlotIn(CityLand land, long[] r) {
+        for (long y = r[1]; y < r[3]; y++) {
+            for (long x = r[0]; x < r[2]; x++) {
+                if (!land.ownsPlot(x, y)) return new long[] { x, y };
+            }
+        }
+        return null;
     }
 
     static Deposit freeField(CityLand land) {

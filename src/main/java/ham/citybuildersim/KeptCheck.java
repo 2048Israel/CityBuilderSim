@@ -3382,6 +3382,7 @@ public class KeptCheck {
         try {
             fx(() -> {
                 KeptBench.Page page = bench.land();
+                bench.landDetails(true);
                 bench.drawKept(page);
                 bench.settle();
                 check("before the island purchase the model has one row and the page has no landmasses box", city.books().single() && city.books().rows().size() == 1 && landmassGrid(bench) == null);
@@ -3688,39 +3689,46 @@ public class KeptCheck {
         }
         if (doorCard == null) hoverLine(found, "Services", "doorCard", KeptBench.ABSENT);
         KeptBench.Page land = fx(bench::land);
+        // LND1-B (REV-LND1-B #10): quick-pick cards ("landOffer") render only in panel mode beside the visible map, never in wide view.
         fx(() -> {
+            bench.narrow(true);
             bench.home(land);
+            bench.landDetails(true);
             bench.drawKept(land);
             bench.passes();
             return null;
         });
-        // UX21 S7b: the Ore card is drawn where ore or oil is owned (else one line), and an offer's row is a card of its own ("landOffer"). The premise caused:
-        // a city owning no ore is given iron sites for the pointer's two draws, and put back as it was.
-        LandManager lm = g.getLandManager();
-        int ironSites = lm.getSites(Resource.IRON);
-        double ironLeft = lm.getRemaining(Resource.IRON);
-        boolean noOre = fx(bench::landOreEmpty);
-        if (noOre) {
-            fx(() -> {
-                lm.restoreIron(ironSites + 3, ironLeft + 45e6);
-                bench.drawKept(land);
-                bench.passes();
-                return null;
-            });
-            System.out.println("  the city owned no ore: three iron sites given it for the land office's hover (put back after)");
-        }
-        for (String kind : List.of("landOffer", "oreCard")) {
-            String d = fx(() -> bench.hoverKept(kind, () -> bench.drawKept(land)));
-            hoverLine(found, "the land office", kind, d);
-        }
-        if (noOre) {
-            fx(() -> {
-                lm.restoreIron(ironSites, ironLeft);
-                bench.drawKept(land);
-                bench.passes();
-                return null;
-            });
-            check("the iron sites the hover was given are put back (" + ironSites + " owned again)", lm.getSites(Resource.IRON) == ironSites && bench.landOreEmpty() == noOre);
+        try {
+            // UX21 S7b: the Ore card is drawn where ore or oil is owned (else one line), and an offer's row is a card of its own ("landOffer"). The premise caused:
+            // a city owning no ore is given iron sites for the pointer's two draws, and put back as it was.
+            LandManager lm = g.getLandManager();
+            int ironSites = lm.getSites(Resource.IRON);
+            double ironLeft = lm.getRemaining(Resource.IRON);
+            boolean noOre = fx(bench::landOreEmpty);
+            if (noOre) {
+                fx(() -> {
+                    lm.restoreIron(ironSites + 3, ironLeft + 45e6);
+                    bench.drawKept(land);
+                    bench.passes();
+                    return null;
+                });
+                System.out.println("  the city owned no ore: three iron sites given it for the land office's hover (put back after)");
+            }
+            for (String kind : List.of("landOffer", "oreCard")) {
+                String d = fx(() -> bench.hoverKept(kind, () -> bench.drawKept(land)));
+                hoverLine(found, "the land office", kind, d);
+            }
+            if (noOre) {
+                fx(() -> {
+                    lm.restoreIron(ironSites, ironLeft);
+                    bench.drawKept(land);
+                    bench.passes();
+                    return null;
+                });
+                check("the iron sites the hover was given are put back (" + ironSites + " owned again)", lm.getSites(Resource.IRON) == ironSites && bench.landOreEmpty() == noOre);
+            }
+        } finally {
+            fx(() -> { bench.narrow(false); return null; });
         }
         for (String kind : List.of("rowGoes", "door", "limitCell", "landOffer", "oreCard", "doorCard")) {
             check("a " + kind + " was found on a page of this city, to put the pointer on", found.getOrDefault(kind, false));

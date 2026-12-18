@@ -400,9 +400,9 @@ public class PolicyPagesCheck {
         String officeBefore = b.landAt();
         String zoning = land(() -> b.press("Zoning ›"));
         check("...and its link to zoning opens the Land office's Zoning on its ground (UX21), no Policy page: the office on show, its tab Zoning",
-                "Buy ground".equals(officeBefore) && "(showLandMenu)".equals(zoning) && ZONING_AT.equals(b.landAt()), officeBefore + " -> " + zoning + " " + b.landAt());
+                "Buy land".equals(officeBefore) && "(showLandMenu)".equals(zoning) && ZONING_AT.equals(b.landAt()), officeBefore + " -> " + zoning + " " + b.landAt());
         check("...and the Land office's Zoning draws (its page has words)", b.words().size() > 5, b.words().size() + " words");
-        check("...and the office's strip puts it back on Buy ground", b.pressChip("Buy ground") && "Buy ground".equals(b.landAt()), b.landAt());
+        check("...and the office's strip puts it back on Buy land", b.pressChip("Buy land") && "Buy land".equals(b.landAt()), b.landAt());
 
         int doors = 0, old = 0, zoned = 0;
         for (String[] row : TODAYS) {
@@ -436,9 +436,9 @@ public class PolicyPagesCheck {
                 if (ground) {
                     // The office stood on Buy ground before the door (the last Zoning door's strip press put it back), so the door is what moved it.
                     check(area + " > " + page + ": opens the Land office's Zoning on its ground (" + ZONING_AT + "), no Policy page, and draws",
-                            "Buy ground".equals(officeThen) && landed.equals(expected) && ZONING_AT.equals(b.landAt()) && !PolicyBench.oldDoorPage(area, page) && words.size() > 5,
+                            "Buy land".equals(officeThen) && landed.equals(expected) && ZONING_AT.equals(b.landAt()) && !PolicyBench.oldDoorPage(area, page) && words.size() > 5,
                             officeThen + " -> " + landed + " " + b.landAt() + ", " + words.size() + " words");
-                    check(area + " > " + page + ": ...and the office's strip puts it back on Buy ground", b.pressChip("Buy ground") && "Buy ground".equals(b.landAt()), b.landAt());
+                    check(area + " > " + page + ": ...and the office's strip puts it back on Buy land", b.pressChip("Buy land") && "Buy land".equals(b.landAt()), b.landAt());
                 } else if (dials) {
                     check(area + " > " + page + ": opens The dials at the " + ("Currency reform".equals(page) ? "reform's" : "policy rate's") + " row, in the Bank tab, and draws",
                             landed.equals(expected) && MoneyBench.DIALS.equals(b.bankAt()) && b.dialInView(dialsRow) && dialsRow.equals("Currency reform".equals(page) ? MoneyBench.REFORM : MoneyBench.RATE)
@@ -1361,9 +1361,9 @@ public class PolicyPagesCheck {
             b.openHub();
             String before = b.landAt();
             String landed = land(() -> b.open("Zoning", door[0]));
-            check("open(Zoning, " + door[0] + ") lands on the Land office's " + door[1] + ", from Buy ground: the office on show, no Policy page, and it draws",
-                    "Buy ground".equals(before) && "(showLandMenu)".equals(landed) && door[1].equals(b.landAt()) && b.words().size() > 5, before + " -> " + landed + " " + b.landAt());
-            check("...and the office's strip puts it back on Buy ground", b.pressChip("Buy ground") && "Buy ground".equals(b.landAt()), b.landAt());
+            check("open(Zoning, " + door[0] + ") lands on the Land office's " + door[1] + ", from Buy land: the office on show, no Policy page, and it draws",
+                    "Buy land".equals(before) && "(showLandMenu)".equals(landed) && door[1].equals(b.landAt()) && b.words().size() > 5, before + " -> " + landed + " " + b.landAt());
+            check("...and the office's strip puts it back on Buy land", b.pressChip("Buy land") && "Buy land".equals(b.landAt()), b.landAt());
         }
     }
 

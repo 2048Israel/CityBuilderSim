@@ -1,4 +1,4 @@
-# FrameCheck.java - 1,122 lines · 25 methods · 19 constants · harnesses
+# FrameCheck.java - 1,130 lines · 25 methods · 19 constants · harnesses
 
 `ham/citybuildersim/FrameCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      A thumb pressed while the layout is still to land is not moved under the hand: the press lets the hold go, before
 > ... (17 more lines in the source)
 
-**Uses:** [FrameBench](FrameBench.md) (74), [GamePrefs](GamePrefs.md) (52), [Alerts](Alerts.md) (23), [Game](Game.md) (7), [KeptScrollReading](KeptScrollReading.md) (6), [GameFiles](GameFiles.md) (5), [AlertsCheck](AlertsCheck.md) (3), [FinancesBench](FinancesBench.md) (2), [FollowBench](FollowBench.md) (1), [LongPlaytest](LongPlaytest.md) (1), [CityCalendar](CityCalendar.md) (1), [GlobePicture](GlobePicture.md) (1)
+**Uses:** [FrameBench](FrameBench.md) (76), [GamePrefs](GamePrefs.md) (52), [Alerts](Alerts.md) (23), [Game](Game.md) (7), [KeptScrollReading](KeptScrollReading.md) (6), [GameFiles](GameFiles.md) (5), [AlertsCheck](AlertsCheck.md) (3), [FinancesBench](FinancesBench.md) (2), [FollowBench](FollowBench.md) (1), [LongPlaytest](LongPlaytest.md) (1), [CityCalendar](CityCalendar.md) (1), [GlobePicture](GlobePicture.md) (1)
 
 **Used by (1):** [MapHooksCheck](MapHooksCheck.md)
 
@@ -87,10 +87,10 @@
 | 143 | `FrameCheck.TOAST_STEP` | `2.125` | How far apart those places are (px): an eighth over a whole pixel, so they fall all over the grid. |
 | 146 | `FrameCheck.TOAST_PX` | `0.1` | How far a toast may leave the place from where it was (px): the hold puts the pixel back, and the skin's own step is off by up to 0.8. |
 | 149 | `FrameCheck.PAN_WAIT_MS` | `300` | How long the map is watched for a pan after W comes up (ms): a dozen of its frames. |
-| 918 | `FrameCheck.ROW_MONTHS` | `6` | The months section 14 watches the row through. |
-| 921 | `FrameCheck.ROW_WAIT` | `18` | The months section 14 may wait for one that changes no alert, past the first ROW_MONTHS. |
-| 924 | `FrameCheck.MORE` | `List.of(Alerts.Kind.TREASURY, Alerts.Kind.POWER, Alerts.Kind.WATER, Alerts.Ki...` | Kinds that hold for as long as the fixture's city is drawn, beside LAND: enough to fold the row. |
-| 1090 | `FrameCheck.HELD_MS` | `1_000, HELD_MOST_MS = 300, HELD_LIMIT_MS = 5_000` | Section 15's job: how long it waits (ms), the wait's old length under it, and the limit its never-ending one is held to (over twice the chained jobs' 1,800 ms). |
+| 926 | `FrameCheck.ROW_MONTHS` | `6` | The months section 14 watches the row through. |
+| 929 | `FrameCheck.ROW_WAIT` | `18` | The months section 14 may wait for one that changes no alert, past the first ROW_MONTHS. |
+| 932 | `FrameCheck.MORE` | `List.of(Alerts.Kind.TREASURY, Alerts.Kind.POWER, Alerts.Kind.WATER, Alerts.Ki...` | Kinds that hold for as long as the fixture's city is drawn, beside LAND: enough to fold the row. |
+| 1098 | `FrameCheck.HELD_MS` | `1_000, HELD_MOST_MS = 300, HELD_LIMIT_MS = 5_000` | Section 15's job: how long it waits (ms), the wait's old length under it, and the limit its never-ending one is held to (over twice the chained jobs' 1,800 ms). |
 
 ## Fields (state)
 
@@ -103,7 +103,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 91 | 1032 | **type** `public class FrameCheck` | The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc, the number keys and the zoom do what UX2 says (ui/Frame). |
+| 91 | 1040 | **type** `public class FrameCheck` | The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc, the number keys and the zoom do what UX2 says (ui/Frame). |
 | 96 | 4 | `static void check(String label, boolean ok)` |  |
 | 101 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 151 | 16 | `public static void main(String[] args) throws Exception` |  |
@@ -118,16 +118,16 @@
 | 236 | 83 | `static void consolePreferences(Game city) throws Exception` | The console is a way to read the city, never something the city saves (UX14). |
 | 324 | 31 | `static void economyPath(FrameBench b) throws Exception` | UX20 (H-K2): Sectors' The economy on the path line. |
 | 357 | 28 | `static void fittingBoundary(FrameBench b) throws Exception` | Appended native boundary law; no model month, content growth, or direct value placement. |
-| 386 | 530 | `static void run() throws Exception` |  |
-| 927 | 3 | `static List<String> kinds(List<String> marks)` |  |
-| 931 | 145 | `static void alertRow(Game g, FrameBench b, double[] win, double railRight, double stripFoot) throws Exception` |  |
-| 1082 | 6 | `static void waited(String what, FrameBench.Wait w)` | Section 15's two lines for one of Arrival's waits: the page's word as it ended, put there only by the work's last reply, and that reply's tick before the wait's end. |
-| 1093 | 1 | **type** `interface Step` | A bench step whose own report is kept out of the check's. |
-| 1093 | 1 | `void run() throws Exception` _(in FrameCheck.Step)_ |  |
-| 1095 | 9 | `static void quietly(Step step) throws Exception` |  |
-| 1105 | 1 | `static String px(double[] at)` |  |
-| 1108 | 8 | `static String words(FrameBench.Press how)` | How the thumb is taken hold of, in the labels' words. |
-| 1117 | 1 | `static String at(double[] at)` |  |
-| 1119 | 1 | `static String run(double[] at)` |  |
-| 1121 | 1 | `static String view(double[] at)` |  |
+| 386 | 538 | `static void run() throws Exception` |  |
+| 935 | 3 | `static List<String> kinds(List<String> marks)` |  |
+| 939 | 145 | `static void alertRow(Game g, FrameBench b, double[] win, double railRight, double stripFoot) throws Exception` |  |
+| 1090 | 6 | `static void waited(String what, FrameBench.Wait w)` | Section 15's two lines for one of Arrival's waits: the page's word as it ended, put there only by the work's last reply, and that reply's tick before the wait's end. |
+| 1101 | 1 | **type** `interface Step` | A bench step whose own report is kept out of the check's. |
+| 1101 | 1 | `void run() throws Exception` _(in FrameCheck.Step)_ |  |
+| 1103 | 9 | `static void quietly(Step step) throws Exception` |  |
+| 1113 | 1 | `static String px(double[] at)` |  |
+| 1116 | 8 | `static String words(FrameBench.Press how)` | How the thumb is taken hold of, in the labels' words. |
+| 1125 | 1 | `static String at(double[] at)` |  |
+| 1127 | 1 | `static String run(double[] at)` |  |
+| 1129 | 1 | `static String view(double[] at)` |  |
 

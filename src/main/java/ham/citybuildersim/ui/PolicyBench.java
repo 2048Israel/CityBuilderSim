@@ -89,7 +89,7 @@ public final class PolicyBench {
     public String landAt() throws Exception {
         return FollowBench.fx(() -> {
             LandScreen s = frame.ui.landScreen;
-            return !s.zoningTab ? "Buy ground" : "Zoning/" + (s.zoningPage == null ? ZoningScreen.THE_GROUND : s.zoningPage);
+            return !s.zoningTab ? LandScreen.TABS[0] : "Zoning/" + (s.zoningPage == null ? ZoningScreen.THE_GROUND : s.zoningPage);
         });
     }
 

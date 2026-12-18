@@ -1230,8 +1230,12 @@ public final class ConsoleBench {
         checks.that("the shortcut fixture has a wide page and a hidden console", "wide".equals(bench.mode())
                 && !bench.read(() -> PagePictures.shown(console(bench).box)));
         click(bench, () -> nodes(bench.ui().frame.zoom).stream().filter(n -> n.getOnMouseClicked() != null
-                && Kept.tipOf(n) != null && Kept.tipOf(n).getText().startsWith("Map lenses")).findFirst().orElse(null));
-        checks.that("the lens door on a wide page brings the map and list forward", "ground".equals(bench.mode())
+                && Kept.tipOf(n) != null && Kept.tipOf(n).getText().startsWith("Map layers")).findFirst().orElse(null));
+        checks.that("the layers door on a wide page opens the Show on the map popover",
+                bench.read(() -> bench.ui().frame.layersOpen() && words(bench.ui().frame.layersBox).containsAll(List.of("SHOW ON THE MAP", "Resources", "Power, water and more"))));
+        press(bench, () -> bench.ui().frame.layersBox, "Power, water and more");
+        checks.that("Power, water and more brings the map and Map lenses forward", "ground".equals(bench.mode())
+                && !bench.read(() -> bench.ui().frame.layersOpen())
                 && bench.read(() -> console(bench).showingCard() && words(console(bench).card).contains("Map lenses")));
         pressNamed(bench, () -> console(bench).card, BottomConsole.CLOSE);
         bench.open("ground", null, null);
@@ -1265,8 +1269,9 @@ public final class ConsoleBench {
         pressNamed(bench, () -> console(bench).card, BottomConsole.CLOSE);
         checks.that("closing the rollover returns to the same map", "ground".equals(bench.mode()) && !bench.read(() -> console(bench).showingCard()));
         click(bench, () -> nodes(bench.ui().frame.zoom).stream().filter(n -> n.getOnMouseClicked() != null
-                && Kept.tipOf(n) != null && Kept.tipOf(n).getText().startsWith("Map lenses")).findFirst().orElse(null));
-        checks.that("the zoom's lens button opens the short lens list", bench.read(() -> words(console(bench).card).containsAll(List.of("Power and wires", "Water", "Freight", "Land and zoning", "Districts"))));
+                && Kept.tipOf(n) != null && Kept.tipOf(n).getText().startsWith("Map layers")).findFirst().orElse(null));
+        press(bench, () -> bench.ui().frame.layersBox, "Power, water and more");
+        checks.that("the layers button leads to the short lens list one click further", bench.read(() -> words(console(bench).card).containsAll(List.of("Power and wires", "Water", "Freight", "Land and zoning", "Districts"))));
         picture(bench, "-lens-list");
         pressNamed(bench, () -> console(bench).card, BottomConsole.CLOSE);
     }

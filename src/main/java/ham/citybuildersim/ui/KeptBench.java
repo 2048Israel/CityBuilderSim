@@ -3490,8 +3490,8 @@ public final class KeptBench {
                 case "limitCell" -> n instanceof VBox && n.getOnMouseClicked() != null && style.contains("-fx-padding: 0 14 0 14");
                 case "landRow" -> n instanceof Pane && style.contains("-fx-padding: 0 6 0 6; -fx-background-radius: 4");
                 case "oreCard" -> n instanceof Pane && Kept.tipOf(n) != null && Kept.tipOf(n).getText().startsWith("Mines are built under Build");
-                // UX21 S8a: the Buy ground tab's offer row (UX21 S7b drew it as a card of its own, "landRow"'s style gone).
-                case "landOffer" -> n instanceof HBox && n.getOnMouseClicked() != null
+                // LND1-B: the Buy land tab's quick-pick card ("Pick it for me": VBox with hover style and click handler).
+                case "landOffer" -> n instanceof VBox && n.getOnMouseClicked() != null
                         && style.contains("-fx-padding: 8 10 8 10; -fx-background-radius: 8") && style.contains("-fx-cursor: hand");
                 case "doorCard" -> n instanceof VBox && n.getOnMouseClicked() != null && style.contains("-fx-background-radius: 8")
                         && style.contains("-fx-cursor: hand");

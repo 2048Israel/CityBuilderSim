@@ -1,4 +1,4 @@
-# ConsoleBench.java - 1,580 lines · 67 methods · 0 constants · interface
+# ConsoleBench.java - 1,585 lines · 67 methods · 0 constants · interface
 
 `ham/citybuildersim/ui/ConsoleBench.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -26,7 +26,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 37 | 1544 | **type** `public final class ConsoleBench` | The bottom console in the real window, read and pressed for UiSteadyCheck (UX14). |
+| 37 | 1549 | **type** `public final class ConsoleBench` | The bottom console in the real window, read and pressed for UiSteadyCheck (UX14). |
 | 38 | 1 | `private ConsoleBench()` |  |
 | 41 | 48 | `public static int run(Game walk, PrintStream out) throws Exception` | The console's sections; the focused run uses the same fixture and assertions as the whole walk. |
 | 90 | 9 | **type** `private static final class Checks` |  |
@@ -51,7 +51,7 @@
 | 215 | 5 | `private static boolean same(double[] before, double[] after)` |  |
 | 221 | 44 | `private static void layout(FrameBench bench, Checks checks) throws Exception` |  |
 
-### UX27: the doors drawn to UX14's mock-01 (lines 266-1580)
+### UX27: the doors drawn to UX14's mock-01 (lines 266-1585)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -91,17 +91,17 @@
 | 1193 | 4 | `private static ScrollPane constructionLog(FrameBench bench, String prefix)` |  |
 | 1198 | 5 | `private static boolean inside(ScrollPane pane, Node word)` |  |
 | 1204 | 10 | `private static List<String> snapshot(Node root)` |  |
-| 1215 | 58 | `private static void actions(Game game, FrameBench bench, Checks checks) throws Exception` |  |
-| 1275 | 64 | `private static void quickBuild(Checks checks) throws Exception` | The two real controls order one on identical played towns; no funded quote or building law is copied here. |
-| 1340 | 1 | **type** `private record BuildOrder(double cash, long yours, long[] queue)` |  |
-| 1342 | 3 | `private static BuildOrder buildOrder(Game city, BuildingsTemplate t)` |  |
-| 1347 | 24 | `private static Game moneyFixture(String label) throws Exception` | Reuse BorrowCheck's bidders and town rather than copying how a bank is given room. |
-| 1372 | 1 | **type** `private record Books(double cash, double debt, double face, double receipt, double buyFace, double buyPaid,...` |  |
-| 1374 | 7 | `private static void money(Checks checks) throws Exception` |  |
-| 1382 | 1 | `private static boolean cent(double a, double b)` |  |
-| 1384 | 113 | `private static Books book(boolean console, Checks checks) throws Exception` |  |
-| 1499 | 15 | `private static void nonzeroRatio(Game city, FrameBench bench, Checks checks, String at) throws Exception` | The real issue causes nonzero debt; the wing must follow its public ratio through the partial buyback too. |
-| 1515 | 12 | `private static void picture(FrameBench bench, String suffix) throws Exception` |  |
-| 1529 | 24 | `private static void discountBill(Checks checks) throws Exception` | A separate display fixture: a bill really sold at discount, with no coupon and a positive booked yield. |
-| 1555 | 25 | `private static void beforePicture(FrameBench bench) throws Exception` | The same city's visual before: only UX14's added layers are temporarily put away, no earlier build claimed. |
+| 1215 | 63 | `private static void actions(Game game, FrameBench bench, Checks checks) throws Exception` |  |
+| 1280 | 64 | `private static void quickBuild(Checks checks) throws Exception` | The two real controls order one on identical played towns; no funded quote or building law is copied here. |
+| 1345 | 1 | **type** `private record BuildOrder(double cash, long yours, long[] queue)` |  |
+| 1347 | 3 | `private static BuildOrder buildOrder(Game city, BuildingsTemplate t)` |  |
+| 1352 | 24 | `private static Game moneyFixture(String label) throws Exception` | Reuse BorrowCheck's bidders and town rather than copying how a bank is given room. |
+| 1377 | 1 | **type** `private record Books(double cash, double debt, double face, double receipt, double buyFace, double buyPaid,...` |  |
+| 1379 | 7 | `private static void money(Checks checks) throws Exception` |  |
+| 1387 | 1 | `private static boolean cent(double a, double b)` |  |
+| 1389 | 113 | `private static Books book(boolean console, Checks checks) throws Exception` |  |
+| 1504 | 15 | `private static void nonzeroRatio(Game city, FrameBench bench, Checks checks, String at) throws Exception` | The real issue causes nonzero debt; the wing must follow its public ratio through the partial buyback too. |
+| 1520 | 12 | `private static void picture(FrameBench bench, String suffix) throws Exception` |  |
+| 1534 | 24 | `private static void discountBill(Checks checks) throws Exception` | A separate display fixture: a bill really sold at discount, with no coupon and a positive booked yield. |
+| 1560 | 25 | `private static void beforePicture(FrameBench bench) throws Exception` | The same city's visual before: only UX14's added layers are temporarily put away, no earlier build claimed. |
 
