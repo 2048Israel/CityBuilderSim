@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 
 ### GDV1 — why the city's monthly GDP swings so much, a study — 2026-12-18, ready, see docs/queue/GDV1-notes.md
