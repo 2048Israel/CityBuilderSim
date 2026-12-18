@@ -156,7 +156,7 @@ public final class FoundingScreen {
     /** The preset cards' figures and tips, written in the money being chosen: refresh() rewrites them on a keystroke, which redraws nothing. */
     private final java.util.Map<Founding.Preset, Label> cardFigures = new java.util.EnumMap<>(Founding.Preset.class);
     private final java.util.Map<Founding.Preset, Tooltip> cardTips = new java.util.EnumMap<>(Founding.Preset.class);
-    private TextField nameField, searchField, seedField;
+    private TextField nameField, searchField, seedField, pathSeedField;
     private VBox spotBox;
     /** The seed's field is being written by the page, not typed in. */
     private boolean seedWrite;
@@ -229,6 +229,9 @@ public final class FoundingScreen {
     /** The World's field: room for a seed of nineteen digits and a sign in the figures' face at 14 px (0.7.56). */
     static final double SEED_FIELD = 200;
 
+    /** The own amounts' fields (millions): room for the Standard figures as they open, written whole (eighteen digits at 14 px, 126 px) and the field's padding (REV-GLB1-B round 1, 14). */
+    static final double AMOUNT_FIELD = 160;
+
     /** The path's seed field (WN1): room for a rolled seed's nine digits in the figures' face at 14 px, so the row of chips, field and dice fits a panel's 360 px. */
     static final double PATH_SEED_FIELD = 120;
 
@@ -241,6 +244,46 @@ public final class FoundingScreen {
 
     /** From the main menu, on its globe: a fresh page on the defaults, whatever was typed last time. */
     void show(MenuGlobe on) {
+        long mine = fresh(on);
+        // The Earth, when its data is here (0.7.121): looked for off the screen's thread, the page redrawn when it is known.
+        CARDS.submit(() -> {
+            EarthSite.Data d = EarthSite.gameData();
+            if (d.here()) d.reader().places();
+            later(() -> {
+                if (!wanted(mine, on)) return;
+                earthData = d;
+                earth = d.here();
+                rebuild();
+                // THE QUICK START (TOUR1): on the real Earth, in a player's launch, the page opens with Random already pressed, on a good first spot.
+                if (earth && ui.launched() && Double.isNaN(spotLat)) quickStart();
+            });
+        });
+        enter();
+        // The name is where a player's hands go first; Enter goes on from it.
+        if (nameField != null) {
+            nameField.requestFocus();
+            nameField.selectAll();
+        }
+    }
+
+    /**
+     * From PagePictures (REV-GLB1-B round 1, 13): step 2 as a picture draws it, on the generated world of this seed and path, no Earth looked
+     * for, with every question answered so, and Fine-tune open or shut. Nothing is founded, and nothing is owed to a worker.
+     */
+    void showPicture(MenuGlobe on, long seed, OpeningPolicies.Choice answer, boolean fine) {
+        fresh(on);
+        worldSeed = String.valueOf(seed);
+        pathSeed = String.valueOf(Nations.DEFAULT_SEED);
+        earthData = new EarthSite.Data(null, "No Earth in a picture.");
+        earth = false;
+        for (OpeningPolicies.Question q : OpeningPolicies.QUESTIONS) ui.openingPolicies.choose(q, answer);
+        step = 2;
+        fineOpen = fine;
+        enter();
+    }
+
+    /** A new visit on this globe: the page on its defaults, whatever was typed last time, and its answer to the Earth still to come. Its token. */
+    private long fresh(MenuGlobe on) {
         globe = on;
         // A new visit: nothing a worker still owes the last one lands on this one (REV-GLB1-B round 1, 7).
         long mine = ++visit;
@@ -270,7 +313,7 @@ public final class FoundingScreen {
         historicalEquipment = true;
         pathSeed = String.valueOf(Founding.rollWorldSeed());
         startOnGold = false;
-        // The Earth, when its data is here (0.7.121): looked for off the screen's thread, the page redrawn when it is known.
+        // No spot, and the Earth not known yet: show() looks for it.
         spotLat = spotLon = Double.NaN;
         spotPlace = null;
         card = null;
@@ -279,24 +322,7 @@ public final class FoundingScreen {
         searchText = "";
         earthData = null;
         earth = false;
-        CARDS.submit(() -> {
-            EarthSite.Data d = EarthSite.gameData();
-            if (d.here()) d.reader().places();
-            later(() -> {
-                if (!wanted(mine, on)) return;
-                earthData = d;
-                earth = d.here();
-                rebuild();
-                // THE QUICK START (TOUR1): on the real Earth, in a player's launch, the page opens with Random already pressed, on a good first spot.
-                if (earth && ui.launched() && Double.isNaN(spotLat)) quickStart();
-            });
-        });
-        enter();
-        // The name is where a player's hands go first; Enter goes on from it.
-        if (nameField != null) {
-            nameField.requestFocus();
-            nameField.selectAll();
-        }
+        return mine;
     }
 
     /** What the globe asks of the page: a click on land picks the spot, and the view centred on the spot is the spot's own world. */
@@ -1100,11 +1126,11 @@ public final class FoundingScreen {
             // Today's Custom fields, opened in place by the link.
             TextField cash = new TextField(customCash);
             cash.setPromptText("treasury, millions");
-            cash.setPrefWidth(110);
+            cash.setPrefWidth(AMOUNT_FIELD);
             cash.textProperty().addListener((o, was, now) -> { customCash = now; refresh(); });
             TextField usd = new TextField(customUsd);
             usd.setPromptText("vault, US$ millions");
-            usd.setPrefWidth(110);
+            usd.setPrefWidth(AMOUNT_FIELD);
             usd.textProperty().addListener((o, was, now) -> { customUsd = now; refresh(); });
             Label inCash = new Label("treasury, in millions");
             inCash.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
@@ -1216,7 +1242,7 @@ public final class FoundingScreen {
         HBox chips = new HBox(0, historical, random);
         chips.setAlignment(Pos.CENTER_LEFT);
 
-        TextField pathSeedField = new TextField(pathSeed);
+        pathSeedField = new TextField(pathSeed);
         pathSeedField.setPrefWidth(PATH_SEED_FIELD);
         pathSeedField.setStyle("-fx-font-family: " + Palette.mono() + "; -fx-font-size: 14px;");
         pathSeedField.textProperty().addListener((o, was, now) -> { pathSeed = now; refresh(); });

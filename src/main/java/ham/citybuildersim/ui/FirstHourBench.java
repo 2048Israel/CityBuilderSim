@@ -218,6 +218,19 @@ public final class FirstHourBench {
         });
     }
 
+    /** A Fine-tune dial's + or - (the Ladder's own button) pressed so many times, the dial found by its key (REV-GLB1-B round 1, 19). */
+    public void dialStep(String key, String glyph, int times) throws Exception {
+        for (int i = 0; i < times; i++) act(() -> {
+            Node[] dial = new Node[1];
+            walk(page(), n -> { if (dial[0] == null && key.equals(n.getProperties().get(OpeningPolicies.DIAL_KEY))) dial[0] = n; });
+            if (dial[0] == null) throw new IllegalStateException("no dial " + key + " on show");
+            Button[] hit = new Button[1];
+            walk(dial[0], n -> { if (hit[0] == null && n instanceof Button k && glyph.equals(k.getText())) hit[0] = k; });
+            if (hit[0] == null || hit[0].isDisabled()) throw new IllegalStateException(key + "'s " + glyph + " is " + (hit[0] == null ? "absent" : "off"));
+            hit[0].fire();
+        });
+    }
+
     /** Whether a link with these words is on show. */
     public boolean hasLink(String words) throws Exception { return read(() -> link(words) != null); }
 

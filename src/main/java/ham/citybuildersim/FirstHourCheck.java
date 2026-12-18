@@ -441,6 +441,18 @@ public class FirstHourCheck {
         b.until(WAIT_MS, () -> b.screen().equals(FirstHourBench.mapScreen()));
         check("Enter on a first city's step 2, nothing answered, starts the city as it was founded", b.screen().equals(FirstHourBench.mapScreen()) && promisesNothing(g), what(g));
         b.close();
+
+        // A Fine-tune rate no preset has (REV-GLB1-B round 1, 19): food assistance at 5%, where Lean is 25% and Generous 75%, set on step 2 and started by Enter alone.
+        Game h = game("enter-staged");
+        FirstHourBench c = bench(h, false, WINDOWS[1]);
+        toStepTwo(c);
+        quietly(() -> { c.pressLink("Fine-tune"); c.dialStep("foodAssistance", "+", 1); return null; });
+        check("fixture: step 2 has food assistance staged at 5% and nothing else: " + c.staged(), c.foundingStep() == 2 && c.staged().size() == 1 && c.staged().get(0).startsWith("Food assistance") && c.staged().get(0).endsWith("5%"), c.staged().toString());
+        quietly(() -> { c.key(KeyCode.ENTER); return null; });
+        c.until(WAIT_MS, () -> c.screen().equals(FirstHourBench.mapScreen()));
+        double food = FirstHourBench.dialNow("foodAssistance", h.getEconomyManager().getTaxPolicy());
+        check("Enter on step 2 starts the city with the dial staged, a rate no preset has: food assistance is " + food + ", exactly 5%", c.screen().equals(FirstHourBench.mapScreen()) && food == .05, c.screen() + " " + food);
+        c.close();
     }
 
     /** A city that is not the first: step 2 is the same page (nothing on it asks whether a city was saved before). */

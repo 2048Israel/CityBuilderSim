@@ -1,6 +1,7 @@
 package ham.citybuildersim.ui;
 
 import ham.citybuildersim.TaxPolicy;
+import ham.citybuildersim.Unemployment;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -15,6 +16,7 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.DoubleFunction;
 import java.util.function.ToDoubleFunction;
@@ -211,10 +213,20 @@ final class OpeningPolicies {
             case PENSIONS -> none ? "No public pension."
                     : pays("contrib", value) + " Seniors receive " + says("pension", value) + ".";
             case EI -> none ? "No EI."
-                    : pays("eiPremium", value) + " The unemployed receive " + says("eiBenefit", value) + ".";
+                    : pays("eiPremium", value) + " The unemployed receive " + says("eiBenefit", value) + ", " + eiLimits() + ".";
             case FOOD -> none ? "No food assistance." : "The city pays " + says("foodAssistance", value) + ".";
             default -> throw new IllegalArgumentException("no question " + q.name());
         };
+    }
+
+    /**
+     * What the game applies to a claim besides the share (Unemployment): up to the insured maximum, for up to EI_MONTHS months. The maximum is a multiple
+     * of the founded city's unskilled wage, which a city founded the 1900 way strikes on 1901's (TaxPolicy), so the page says the rule, from
+     * Unemployment's own constants, and no figure (REV-GLB1-B round 1, 15). It is in tooltips: no new line on the page.
+     */
+    static String eiLimits() {
+        return String.format(Locale.ROOT, "up to the insured maximum of %.2f times the unskilled wage a month, for up to %d months",
+                Unemployment.MAX_INSURABLE_MULTIPLE, Unemployment.EI_MONTHS);
     }
 
     /** Whether a dial is above nothing. */
@@ -275,7 +287,7 @@ final class OpeningPolicies {
             Button b = choiceButton(c.label, c == chosen, i, all.length);
             b.setOnAction(e -> { choose(q, c); changed.run(); });
             double[] preset = q.values().get(c);
-            b.setTooltip(new Tooltip(line(q, key -> preset[q.keys().indexOf(key)])));
+            b.setTooltip(tip(line(q, key -> preset[q.keys().indexOf(key)])));
             buttons.getChildren().add(b);
         }
         return new VBox(5, caption(q.name()), buttons);
@@ -340,11 +352,21 @@ final class OpeningPolicies {
             of.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
             HBox named = new HBox(6, name, of);
             named.setAlignment(Pos.BASELINE_LEFT);
+            // What EI replaces is of the wage they lost, up to a maximum and for a time: the tooltip says so (no line under the dial, GLB1-B).
+            if (d.key().equals("eiBenefit")) Tooltip.install(named, tip("The share of the wage they lost, " + eiLimits() + "."));
             VBox dial = new VBox(0, named, ladder.build());
             dial.getProperties().put(DIAL_KEY, d.key());
             box.getChildren().add(dial);
         }
         return box;
+    }
+
+    /** A tooltip that wraps: the EI sentence is longer than a line. */
+    private static Tooltip tip(String words) {
+        Tooltip t = new Tooltip(words);
+        t.setWrapText(true);
+        t.setMaxWidth(PANEL_INNER + 100);
+        return t;
     }
 
     /** A section's caption over its controls, as the founding page sets them. */

@@ -45,10 +45,13 @@ import java.util.concurrent.Callable;
  *      75%."): None 0 everywhere. A city started with Lean on all three, and with Generous on all three, has those five values from its first
  *      month and on the Policy tab, "Off every wage" as step 2 showed it is its payslip share, and it is, save for save to two months on, the
  *      city whose player set the same five on the PROMISES pages. A Fine-tune dial moved off a question's values unlights its question; moved
- *      back, it lights again.
+ *      back, it lights again. The city is founded through the page on the fixed generated founding (Founding.defaults(), Danzik on seed 4127), as main's checks founded
+ *      it, so the first month pays its seniors the pension promised and the first payroll takes the contribution and the premium (none for Generous), and a Fine-tune rate no
+ *      question has reaches the city as it stands (REV-GLB1-B round 1, 17, 19). The EI choices' tooltips say what the game applies: the insured maximum and the months (15).
  *
  *   4. ALL NONE: THE FOUNDING AS IT WAS. Start at once, Start after choices were moved and put back to None, and Enter on None: each city is,
- *      save for save to two months on, the one newGame() founds with the same Founding, no promise and nothing decided.
+ *      save for save to two months on, the one newGame() founds with the Founding the harness built (Founding.defaults(), and 1900 on gold), made on the page by the
+ *      same choices, so an option the page drops is a city that differs (REV-GLB1-B round 1, 18); no promise and nothing decided.
  *
  *   5. NOTHING OF THE LAST CITY: founded from a city with promises in force and a dial staged and never applied, step 2 opens on None, and
  *      Start on it untouched promises nothing.
@@ -56,7 +59,7 @@ import java.util.concurrent.Callable;
  *   6. A CITY STARTED WITH PROMISES SAVES BEFORE THE FIRST PRESS and plays on from the save to the bit (SaveFileCheck's two cities side by
  *      side, HBS1), as it does from the promises set any other way.
  *
- *   7. IT FITS AND HOLDS STILL at 1,280 x 720 and 1,920 x 1,080: step 1, step 1 with More options, step 2 and step 2 with Fine-tune, each with
+ *   7. IT FITS AND HOLDS STILL at 1,280 x 720 and 1,920 x 1,080: step 1, step 1 with More options (and the own amounts, and the money named by hand: a field's words count), step 2 and step 2 with Fine-tune, each with
  *      no word cut, past its panel or over other words, no scroll room, every panel and button inside the window; an unchanged redraw puts
  *      every node and word where it was and takes nothing off the title layer, the globe stays.
  *
@@ -283,6 +286,14 @@ public final class OpeningPoliciesCheck {
                     b.options(q.name()) + " chosen " + b.chosen(q.name()));
         }
         check("nothing is staged and \"Off every wage\" is the founding policy's " + OpeningBench.foundingShare(), b.promises().isEmpty() && OpeningBench.foundingShare().equals(b.offEveryWage()), b.offEveryWage());
+        // What the game applies to a claim (REV-GLB1-B round 1, 15): the EI choices' tooltips say the insured maximum and the months, from Unemployment's own figures.
+        String limits = "up to the insured maximum of " + String.format(Locale.ROOT, "%.2f", Unemployment.MAX_INSURABLE_MULTIPLE) + " times the unskilled wage a month, for up to " + Unemployment.EI_MONTHS + " months";
+        for (String choice : new String[] {LEAN, GENEROUS}) {
+            String tip = b.choiceTip("EI", choice);
+            check("EI " + choice + ": its tooltip says the share of the lost wage " + limits, tip != null && tip.contains(limits) && tip.contains("of the wage they lost, " + limits), String.valueOf(tip));
+        }
+        check("EI " + NONE + ": its tooltip is \"No EI.\", with no maximum to name", "No EI.".equals(b.choiceTip("EI", NONE)), String.valueOf(b.choiceTip("EI", NONE)));
+        check("Pensions and Food assistance say nothing of EI's limits", !String.valueOf(b.choiceTip("Pensions", LEAN)).contains("insured") && !String.valueOf(b.choiceTip("Food assistance", LEAN)).contains("insured"));
         // GLB1-B (Jerus 2026-12-17: "small text below buttons is basically banned"): the lead is the one line, and what a line under a row or under the figure said is its tooltip.
         List<String> said = b.words();
         check("step 2 draws one lead, \"Change these later in Policy\", and no line under a question's buttons or under \"Off every wage\": " + said,
@@ -300,6 +311,7 @@ public final class OpeningPoliciesCheck {
         b.press(FINE);
         List<String> keys = DIALS.stream().map(Dial::key).toList();
         check("Fine-tune holds the five dials, in the order of the PROMISES pages': " + OpeningBench.dialKeys(), OpeningBench.dialKeys().equals(keys));
+        check("Fine-tune's \"" + OpeningBench.dialName("eiBenefit") + "\" says, in its tooltip, the share of the wage they lost " + limits, String.valueOf(b.dialTip("eiBenefit")).contains("of the wage they lost, " + limits), String.valueOf(b.dialTip("eiBenefit")));
         String[] ends = new String[DIALS.size()];
         for (int i = 0; i < DIALS.size(); i++) {
             Dial d = DIALS.get(i);
@@ -373,12 +385,17 @@ public final class OpeningPoliciesCheck {
         for (String choice : new String[] {LEAN, GENEROUS}) started(choice);
     }
 
-    /** A city started with one choice on every question: its dials, its payslip, the Policy tab, and the city a player gives the same promises on the PROMISES pages. */
+    /**
+     * A city started with one choice on every question: its dials, its payslip, the Policy tab, and the city a player gives the same promises on the PROMISES pages.
+     * Founded on the fixed generated founding through the page (REV-GLB1-B round 1, 17, 18), and held to the figures the dials promise: the dials equal to the bit, the
+     * first month's pension paid to seniors, the first payroll's contribution and premium.
+     */
     static void started(String choice) throws Exception {
         String which = choice + " on all three";
+        Founding f = Founding.defaults();
         Game g = game("started-" + choice.toLowerCase(Locale.ROOT));
         OpeningBench b = bench(g, 1920, 1080);
-        toStepTwo(b);
+        toStepTwo(b, f);
         for (Question q : QUESTIONS) b.choose(q.name(), choice);
         boolean lit = true;
         for (Question q : QUESTIONS) lit &= choice.equals(b.chosen(q.name()));
@@ -391,10 +408,10 @@ public final class OpeningPoliciesCheck {
                 shown.equals(OpeningBench.pct2(policy(g).payslipShare(null))));
         check(which + ": nothing is left staged on the policy screen", b.stagedKeys() == 0);
 
-        // The same, on the PROMISES pages by the cards' own buttons, over a founding with none.
+        // The same, on the PROMISES pages by the cards' own buttons, over the same founding made by the harness, not by the page.
         Game other = game("page-" + choice.toLowerCase(Locale.ROOT));
         OpeningBench p = bench(other, 1920, 1080);
-        quietly(() -> { p.found(g.getFounding()); return null; });
+        quietly(() -> { p.found(f); return null; });
         for (Dial d : DIALS) {
             double want = want(d.key(), choice);
             if (Math.abs(want - d.now().applyAsDouble(policy(other))) < 1e-12) continue;
@@ -402,13 +419,17 @@ public final class OpeningPoliciesCheck {
             p.stage(d.key(), want);
             p.action(d.set());
         }
-        for (Dial d : DIALS) close(which + ": the PROMISES pages' own buttons set " + d.key() + " to what Start set", d.now().applyAsDouble(policy(other)), d.now().applyAsDouble(policy(g)));
+        for (Dial d : DIALS) check(which + ": the PROMISES pages' own buttons set " + d.key() + " to what Start set, to the bit",
+                d.now().applyAsDouble(policy(other)) == d.now().applyAsDouble(policy(g)), d.now().applyAsDouble(policy(other)) + " against " + d.now().applyAsDouble(policy(g)));
         sameCity(which + ": the city started with them, and the one given them on the PROMISES pages", g, other);
 
         quietly(() -> { b.month(); return null; });
         quietly(() -> { p.month(); return null; });
         for (Dial d : DIALS) close(which + ": " + d.key() + " stands after the first month", d.now().applyAsDouble(policy(g)), want(d.key(), choice));
         check(which + ": \"Off every wage\" is still the city's payslip share after the first month", shown.equals(OpeningBench.pct2(policy(g).payslipShare(null))));
+        double paid = g.getEconomyManager().getPensionsPaid();
+        check(String.format("%s: the first month paid its seniors the pension promised: $%.2f among %d people, $%.2f each", which, paid * 1000, g.getPopulationManager().getPopulation(),
+                policy(g).pensionPerSenior() * 1000), paid > 0 && policy(g).pensionPerSenior() > 0 && g.getEconomyManager().getSeniors() > 0, "paid " + paid);
         sameCity("...and so after the first month", g, other);
         for (Dial d : DIALS) {
             b.promises(d.page());
@@ -419,9 +440,9 @@ public final class OpeningPoliciesCheck {
         }
         quietly(() -> { b.month(); return null; });
         quietly(() -> { p.month(); return null; });
-        check(String.format("%s: the second month, its first payroll, took the pension contribution and the EI premium: $%.2f and $%.2f", which,
-                g.getEconomyManager().getContributions() * 1000, g.getEconomyManager().getEiPremiums() * 1000),
-                choice.equals(GENEROUS) ? g.getEconomyManager().getContributions() > 0 : g.getEconomyManager().getContributions() > 0 && g.getEconomyManager().getEiPremiums() > 0);
+        EconomyManager em = g.getEconomyManager();
+        check(String.format("%s: the second month, its first payroll, took the pension contribution and the EI premium: $%.2f and $%.2f", which, em.getContributions() * 1000, em.getEiPremiums() * 1000),
+                em.getContributions() > 0 && (choice.equals(GENEROUS) ? em.getEiPremiums() == 0 : em.getEiPremiums() > 0), em.getContributions() + " " + em.getEiPremiums());
         sameCity("...and after the second", g, other);
         b.close();
         p.close();
@@ -432,38 +453,46 @@ public final class OpeningPoliciesCheck {
     static void none() throws Exception {
         out.println("--- 4. all None: the founding as it was ---");
         for (String how : new String[] {"Start pressed at once on None", "Start after choices were moved and put back to None", "Enter on None"}) {
-            Game g = game("none");
-            OpeningBench b = bench(g, 1920, 1080);
-            toStepTwo(b);
-            switch (how) {
-                case "Start after choices were moved and put back to None" -> {
-                    for (Question q : QUESTIONS) b.choose(q.name(), LEAN);
-                    b.press(FINE);
-                    b.dialStep("foodAssistance", "+", 1);
-                    b.dialStep("foodAssistance", "−", 1);
-                    check(how + ": Lean on all three is staged first", b.promises().size() == all(LEAN).values().stream().filter(v -> v > 0).count(), b.promises().toString());
-                    for (Question q : QUESTIONS) b.choose(q.name(), NONE);
-                    check(how + ": ...and back on None, nothing is staged and the figure is the founding's", b.promises().isEmpty() && OpeningBench.foundingShare().equals(b.offEveryWage()), b.promises().toString());
-                    start(b);
+            // The fixed foundings, made by the harness and made on the page by the same choices (REV-GLB1-B round 1, 18): the city founded is held to newGame() of
+            // the one the harness built, so an option the page drops is a city that differs; the second is main's "1900 on gold".
+            for (Founding f : how.startsWith("Start after") ? List.of(Founding.defaults(), Founding.defaults().withUnfitted(true).withGold(true)) : List.of(Founding.defaults())) {
+                String which = how + (f.isUnfitted() ? ", 1900 on gold" : "");
+                Game g = game("none");
+                OpeningBench b = bench(g, 1920, 1080);
+                toStepTwo(b, f);
+                switch (how) {
+                    case "Start after choices were moved and put back to None" -> {
+                        for (Question q : QUESTIONS) b.choose(q.name(), LEAN);
+                        b.press(FINE);
+                        b.dialStep("foodAssistance", "+", 1);
+                        b.dialStep("foodAssistance", "−", 1);
+                        check(which + ": Lean on all three is staged first", b.promises().size() == all(LEAN).values().stream().filter(v -> v > 0).count(), b.promises().toString());
+                        for (Question q : QUESTIONS) b.choose(q.name(), NONE);
+                        check(which + ": ...and back on None, nothing is staged and the figure is the founding's", b.promises().isEmpty() && OpeningBench.foundingShare().equals(b.offEveryWage()), b.promises().toString());
+                        start(b);
+                    }
+                    case "Enter on None" -> {
+                        quietly(() -> { b.key(KeyCode.ENTER); return null; });
+                        check(which + ": the dive lands on the city's map", quietly(b::waitForCity));
+                    }
+                    default -> start(b);
                 }
-                case "Enter on None" -> {
-                    quietly(() -> { b.key(KeyCode.ENTER); return null; });
-                    check(how + ": the dive lands on the city's map", quietly(b::waitForCity));
+                Founding made = g.getFounding();
+                check(which + ": the page founded what the harness asked: " + f.getCityName() + ", seeds " + f.getWorldSeed() + " and " + f.getPathSeed() + ", " + (f.isUnfitted() ? "1900" : "all fitted") + (f.isOnGold() ? ", on gold" : ""),
+                        made.getCityName().equals(f.getCityName()) && made.getWorldSeed() == f.getWorldSeed() && made.getPathSeed() == f.getPathSeed() && made.isUnfitted() == f.isUnfitted()
+                                && made.isOnGold() == f.isOnGold() && made.getCash() == f.getCash() && made.getReserveUsd() == f.getReserveUsd(), made.getCityName() + " " + made.getWorldSeed() + " " + made.isUnfitted() + " " + made.isOnGold());
+                Game plain = game("plain");
+                quietly(() -> { plain.newGame(f); return null; });
+                check(which + ": the city opens on its map, no promise, nothing staged, nothing decided", b.screen().equals(OpeningBench.mapScreen()) && nothingPromised(g) && b.stagedKeys() == 0
+                        && g.getDecisions().size() == 0);
+                sameCity(which + ": the city and newGame()'s with the founding the harness built", g, plain);
+                for (int m = 1; m <= 2; m++) {
+                    quietly(() -> { b.month(); return null; });
+                    quietly(() -> { plain.toggleNextMonth(); return null; });
+                    sameCity(which + ": ...and " + m + " on", g, plain);
                 }
-                default -> start(b);
+                b.close();
             }
-            Founding f = g.getFounding();
-            Game plain = game("plain");
-            quietly(() -> { plain.newGame(f); return null; });
-            check(how + ": the city opens on its map, no promise, nothing staged, nothing decided", b.screen().equals(OpeningBench.mapScreen()) && nothingPromised(g) && b.stagedKeys() == 0
-                    && g.getDecisions().size() == 0);
-            sameCity(how + ": the city and newGame()'s with the same founding", g, plain);
-            for (int m = 1; m <= 2; m++) {
-                quietly(() -> { b.month(); return null; });
-                quietly(() -> { plain.toggleNextMonth(); return null; });
-                sameCity(how + ": ...and " + m + " on", g, plain);
-            }
-            b.close();
         }
     }
 
@@ -620,6 +649,12 @@ public final class OpeningPoliciesCheck {
             fits(at + ", step 1", b, window, NEXT);
             b.press(MORE);
             fits(at + ", step 1 with More options open", b, window, FEWER);
+            // The own amounts open on the Standard figures, and the money named by hand: the fields' own words count (REV-GLB1-B round 1, 14).
+            b.press("Set your own amounts");
+            fits(at + ", step 1 with More options and the own amounts open, the Standard figures in their fields", b, window, FEWER);
+            b.press("name it yourself");
+            fits(at + ", step 1 with the own amounts open and the money named by hand", b, window, FEWER);
+            b.press("name it after the city");
             b.press(FEWER);
             b.press(NEXT);
             fits(at + ", step 2", b, window, START);
@@ -694,6 +729,25 @@ public final class OpeningPoliciesCheck {
         hand.setPensionReplacement(together.get("pension"));
         hand.setFoodAssistance(together.get("foodAssistance"));
         check("...and it is the payslip a policy with those four set by hand has: " + OpeningBench.pct2(hand.payslipShare(null)), OpeningBench.pct2(hand.payslipShare(null)).equals(b.offEveryWage()));
+
+        // Four rates no question has, Fine-tune's alone, started with no choice pressed over them (REV-GLB1-B round 1, 19): they are what the city has.
+        Game h = game("custom");
+        OpeningBench c = bench(h, 1920, 1080);
+        toStepTwo(c);
+        c.press(FINE);
+        for (Map.Entry<String, Double> e : together.entrySet()) c.dialStep(e.getKey(), "+", (int) Math.round(e.getValue() / OpeningBench.dialStep(e.getKey())));
+        Map<String, Double> custom = c.promises();
+        boolean noneLit = true;
+        for (Question q : QUESTIONS) noneLit &= !LEAN.equals(c.chosen(q.name())) && !GENEROUS.equals(c.chosen(q.name())) && !NONE.equals(c.chosen(q.name()));
+        check("fixture: the four rates are in no question's table, so no question is lit (" + custom + ")", custom.size() == together.size() && noneLit);
+        String customShare = c.offEveryWage();
+        start(c);
+        for (Dial d : DIALS) {
+            if (!custom.containsKey(d.key())) continue;
+            check("started over Fine-tune's own " + d.key() + " " + d.reads(custom.get(d.key())) + ", no choice pressed: the city has exactly that", d.now().applyAsDouble(policy(h)) == custom.get(d.key()), d.now().applyAsDouble(policy(h)) + " against " + custom.get(d.key()));
+        }
+        check("...and pays " + customShare + " off every wage, as step 2 showed", customShare.equals(OpeningBench.pct2(policy(h).payslipShare(null))), OpeningBench.pct2(policy(h).payslipShare(null)));
+        c.close();
 
         // The questions say it as the dials do: Lean on pensions, then on EI too.
         for (Question q : QUESTIONS) b.choose(q.name(), NONE);
@@ -1135,6 +1189,30 @@ public final class OpeningPoliciesCheck {
     /** Step 2 as a player reaches it: step 1, then Next. */
     static void toStepTwo(OpeningBench b) throws Exception {
         toStepOne(b);
+        b.press(NEXT);
+        fixture("Next opens step 2", b.step() == 2 && b.words().contains("Starting policies"), b.words().toString());
+    }
+
+    /**
+     * Step 2 as a player reaches it with a founding's own choices made on step 1, on a generated world: Generated, the city's name, the world's seed and the path's, the
+     * equipment and the gold box, then Next. The founding the page makes of them is the one given (REV-GLB1-B round 1, 18): the page is held to it by what it founds.
+     */
+    static void toStepTwo(OpeningBench b, Founding f) throws Exception {
+        b.toMenu();
+        b.press("New city");
+        b.replaceIfAsked(WAIT_MS);
+        fixture("New city opens the founding page", b.screen().equals(OpeningBench.foundingScreen()), b.screen());
+        fixture("the Earth's lookup has answered", b.until(WAIT_MS, b::earthKnown), "earth known " + b.earthKnown());
+        b.press(MORE);   // the world's two chips are in More options
+        b.press("Generated");
+        fixture("the page stands on a generated world", !b.onEarth(), "on the Earth");
+        b.typeName(f.getCityName());
+        b.typeSeed(String.valueOf(f.getWorldSeed()));
+        b.typePathSeed(String.valueOf(f.getPathSeed()));
+        b.press(f.isUnfitted() ? "1900" : "All fitted");
+        if (f.isOnGold()) b.press("Start on gold");
+        b.press(FEWER);
+        fixture("Next is lit on the generated world with its choices made", b.enabled(NEXT), b.buttons().toString());
         b.press(NEXT);
         fixture("Next opens step 2", b.step() == 2 && b.words().contains("Starting policies"), b.words().toString());
     }

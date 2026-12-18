@@ -8,8 +8,6 @@ import ham.citybuildersim.GapFunding;
 import ham.citybuildersim.LongPlaytest;
 import ham.citybuildersim.MiniMapFrame;
 import ham.citybuildersim.Sector;
-import ham.citybuildersim.SocialSecurity;
-import ham.citybuildersim.Unemployment;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -301,29 +299,35 @@ public final class PagePictures {
         out.add(new Page("console-gauges", () -> console(ui, null, GamePrefs.ConsoleWing.GAUGES, GamePrefs.ConsoleWing.LENSES)));
         out.add(new Page("console-swapped", () -> console(ui, null, GamePrefs.ConsoleWing.DEBT, GamePrefs.ConsoleWing.QUICK_BUILD)));
         // The opening policies (FO2), a founding's popup, until GLB1-B put them in the founding page's step 2: these two pages keep their numbers, so that no
-        // other page's number moves, and show the Policy tab's Pensions page, where the promises are set once the city stands.
-        out.add(new Page("opening-the-page", () -> { ui.replayCinematic(false); ui.pressRail("policy"); ui.policyScreen.open(PolicyScreen.PROMISES, "Pensions"); }));
-        out.add(new Page("opening-staged", () -> {
-            ui.replayCinematic(false);
-            ui.pressRail("policy");
-            ui.policyScreen.open(PolicyScreen.PROMISES, "Pensions");
-            ui.policyScreen.stage("contrib", SocialSecurity.DEFAULT_CONTRIBUTION_RATE);
-            ui.policyScreen.stage("pension", SocialSecurity.DEFAULT_PENSION_REPLACEMENT);
-            ui.policyScreen.stage("eiPremium", Unemployment.DEFAULT_PREMIUM_RATE);
-            ui.policyScreen.stage("eiBenefit", Unemployment.DEFAULT_BENEFIT_RATE);
-            ui.policyScreen.stage("foodAssistance", .5);
-            ui.policyScreen.stage(PolicyScreen.subsidyKey(g.getSectors().all().get(0)), 1);
-            ui.redraw();
-        }));
+        // other page's number moves, and draw that step 2 now (REV-GLB1-B round 1, 13): all None, then Lean on all three with Fine-tune open, on a fixed
+        // generated world. They found nothing: the next page lets the founding page go and finds the walk's city as it was (leaveFounding()).
+        out.add(new Page("opening-the-page", () -> opening(ui, OpeningPolicies.Choice.NONE, false)));
+        out.add(new Page("opening-staged", () -> opening(ui, OpeningPolicies.Choice.LEAN, true)));
         // (UXM1) The map's half of UX21: the traffic lens from Roads, and the list's row under the pointer lighting its plants; after the
         // opening policies, so that no other page's number moves.
         out.add(new Page("map-traffic", () -> MapBench.pictureTraffic(ui, g)));
         out.add(new Page("map-list-hover", () -> MapBench.pictureListHover(ui, g)));
         for (int i = 0; i < out.size(); i++) {
             Page p = out.get(i);
-            out.set(i, new Page(String.format("%03d-%s", i, p.name()), p.open()));
+            out.set(i, new Page(String.format("%03d-%s", i, p.name()), () -> { leaveFounding(ui); p.open().run(); }));
         }
         return out;
+    }
+
+    /** The seed of the generated world the opening pages draw step 2 on: fixed, so the two pictures are the same on every run and on every machine, with or without the Earth's data. */
+    public static final long OPENING_SEED = Founding.DEFAULT_WORLD_SEED;
+
+    /** The founding page's step 2, every question answered so, Fine-tune open or shut, over the window as the walk has it: no Earth looked for, nothing founded. */
+    private static void opening(UserInterface ui, OpeningPolicies.Choice answer, boolean fine) {
+        ui.replayCinematic(false);
+        ui.foundingScreen.showPicture(new MenuGlobe(List.of(), (view, city) -> { }), OPENING_SEED, answer, fine);
+    }
+
+    /** The page before this one was the founding page: let go, its answers forgotten, and the ground shown, so the walk's city is the next page's as it found it. */
+    private static void leaveFounding(UserInterface ui) {
+        if (!FoundingScreen.SCREEN.equals(ui.currentScreen)) return;
+        ui.openingPolicies.reset();
+        ui.frame.showGround();
     }
 
     /** The ground with the bottom console unfolded and, unless null, one of its cards open (UX27): as the player's clicks leave it. */

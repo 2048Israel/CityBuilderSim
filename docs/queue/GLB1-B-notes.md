@@ -290,26 +290,26 @@ Decisions (★ mine, where the mail left a choice):
 
 | # | mend | slice | red / green |
 |---|---|---|---|
-| 1 | the globe picks only on step 1, not on step 2 or in the dive; Back gives it back | RA | |
-| 2 | ★ a pending Earth lookup is neither world: Next and Start off until it lands, its answer kept only for its own visit and query | RA | |
-| 3 | ★ text in the search: its hits, or "No place found.", in place of the spot lines and Next off; any pick (a hit, Random, the globe) empties the search | RA | |
-| 4 | ★ OpeningPolicies.settle() stages every Fine-tune ladder's shown value; Next, Back, Start and Enter settle first | RB | |
-| 5 | the Where line's seed follows the field and Random; MenuGlobe repaints its close terrain when the site's seed changes | RA, RC | |
-| 6 | ★ the dive locks the whole panel and the globe; MenuGlobe takes no centre() in a dive; a dive that ends without landing unlocks the page | RA | |
-| 7 | ★ a visit token, raised by show() and by leaving: every late answer (a lookup, Random, a seed, quick start, a measure, the landing) is dropped unless its token, the screen and the globe still match | RA | |
-| 8 | ★ Random empties the spot until its answer, so no redraw or seed measure asks for the old site | RA | |
-| 9 | ★ no founding while an exit's save or the quit question is up: Start off, and a landing that finds one founds nothing and unlocks | RA | |
-| 10 | a click outside the drawn globe picks nothing; the projection is the current size's, or the click is dropped until the repaint | RC | |
-| 11 | P does nothing on step 2 or in the dive; the P guard and the running-clock test come back | RB | |
-| 12 | + and - buttons on the founding globe as before, and the keys | RC | |
-| 13 | PagePictures' two opening pages draw step 2 (all None; Lean with Fine-tune) on a fixed generated world | RD | |
-| 14 | own amounts fit their fields at both sizes; the fit check counts a field's text | RD | |
-| 15 | ★ the EI choices' tooltips name the insured maximum and the twelve months from Unemployment's own figures; the cap check comes back | RD | |
-| 16 | ★ the page's redraw refreshes in place (no rebuild): the check holds node identity and focus, and a fresh draw equal to the kept one | RB | |
-| 17 | positive first-month pensions and pension per senior, exact dial equality, Generous' zero premium, back | RD | |
-| 18 | fixed generated defaults and 1900 on gold back; the save comparison red on a dropped option | RD | |
-| 19 | the 5% food edit by Enter back; a Fine-tune rate no preset has reaches the founded city | RD | |
-| 20 | ★ FoundingScreen's own repeat fence goes: InputFence alone, while it is up; the bench waits out a dive; FirstHourCheck asserts the exact step | RB | |
+| 1 | the globe picks only on step 1, not on step 2 or in the dive; Back gives it back | RA | red → green (10) |
+| 2 | ★ a pending Earth lookup is neither world: Next and Start off until it lands, its answer kept only for its own visit and query | RA | red → green (10) |
+| 3 | ★ text in the search: its hits, or "No place found.", in place of the spot lines and Next off; any pick (a hit, Random, the globe) empties the search | RA | red → green (10) |
+| 4 | ★ OpeningPolicies.settle() stages every Fine-tune ladder's shown value; Next, Back, Start and Enter settle first | RB | red → green (11) |
+| 5 | the Where line's seed follows the field and Random; MenuGlobe repaints its close terrain when the site's seed changes | RA, RC | red → green (10, 12) |
+| 6 | ★ the dive locks the whole panel and the globe; MenuGlobe takes no centre() in a dive; a dive that ends without landing unlocks the page | RA | red → green (10) |
+| 7 | ★ a visit token, raised by show() and by leaving: every late answer (a lookup, Random, a seed, quick start, a measure, the landing) is dropped unless its token, the screen and the globe still match | RA | red → green (10) |
+| 8 | ★ Random empties the spot until its answer, so no redraw or seed measure asks for the old site | RA | red → green (10) |
+| 9 | ★ no founding while an exit's save or the quit question is up: Start off, and a landing that finds one founds nothing and unlocks | RA | red → green (10) |
+| 10 | a click outside the drawn globe picks nothing; the projection is the current size's, or the click is dropped until the repaint | RC | red → green (12) |
+| 11 | P does nothing on step 2 or in the dive; the P guard and the running-clock test come back | RB | red → green (11); clock restored |
+| 12 | + and - buttons on the founding globe as before, and the keys | RC | red → green (12) |
+| 13 | PagePictures' two opening pages draw step 2 (all None; Lean with Fine-tune) on a fixed generated world | RD | red → green (UiSteadyCheck 6) |
+| 14 | own amounts fit their fields at both sizes; the fit check counts a field's text | RD | red → green (7) |
+| 15 | ★ the EI choices' tooltips name the insured maximum and the twelve months from Unemployment's own figures; the cap check comes back | RD | red → green (2, tooltips) |
+| 16 | ★ the page's redraw refreshes in place (no rebuild): the check holds node identity and focus, and a fresh draw equal to the kept one | RB | red → green (7, 11) |
+| 17 | positive first-month pensions and pension per senior, exact dial equality, Generous' zero premium, back | RD | restored; red by mutation |
+| 18 | fixed generated defaults and 1900 on gold back; the save comparison red on a dropped option | RD | restored; red by mutation |
+| 19 | the 5% food edit by Enter back; a Fine-tune rate no preset has reaches the founded city | RD | restored; red by mutation |
+| 20 | ★ FoundingScreen's own repeat fence goes: InputFence alone, while it is up; the bench waits out a dive; FirstHourCheck asserts the exact step | RB | red → green (11); exact step restored |
 
 ### Slice RA (Sonnet): 1, 2, 3, 5's Where line, 6, 7, 8, 9
 
@@ -384,3 +384,40 @@ name on the box, suite OK, 228 s (OpeningPoliciesCheck 203.5 s now,
   main screen's globe has none.
 On a generated world the globe stays the Earth's (the page's Site.key
 names the Earth): a generated world has no place on it, so nothing here.
+
+### Slice RD (Sonnet): 13, 14, 15, 17, 18, 19
+
+- 13 red on cb349cc12 (UiSteadyCheck's new section 6, the page walk):
+  "212-opening-the-page: it is the founding page's step 2 ("Starting
+  policies", "2 of 2")", "213-opening-staged: Lean is lit on all three
+  questions", "...Fine-tune is open, with its five dials" (they read
+  showPolicyMenu). Both pages keep their place; step 2 on
+  PagePictures.OPENING_SEED, no Earth lookup; the walk's city untouched
+  and the next page lets the page go.
+- 14 red: "nothing is cut short" on the own-amounts states at both sizes
+  ("2.5883463842978416" 126 px in 94). The fit check counts a field's
+  text (its prompt when empty); AMOUNT_FIELD 160; own amounts and own
+  money are new states of section 7.
+- 15 red: the EI Lean and Generous tooltips lacked the maximum and the
+  months. OpeningPolicies.eiLimits(): "up to the insured maximum of 1.66
+  times the unskilled wage a month, for up to 12 months", from
+  Unemployment's constants; ★ the rule, not a figure: a 1900 city strikes
+  its unskilled wage on 1901's. The cap check of the popup's EI card now
+  stands on these tooltips; the Policy tab's (section 8) was kept.
+- 17 restored in started(): == on the dials, first-month pensions paid
+  > 0 and per senior, the contribution, Generous' getEiPremiums() == 0.
+  Red by one-site mutations (a copied EconomyManager: pensions paid 0;
+  premiums + 1e-6).
+- 18 none() and started() found through the page on Founding.defaults()
+  and 1900 on gold (toStepTwo(b, Founding), typePathSeed); the comparison
+  city is newGame of the harness's own Founding. Red by mutation: a
+  FoundingScreen copy dropping withGold.
+- 19 FirstHourCheck's enterOnStepTwo: food 5% by Fine-tune, Enter, the
+  city's food assistance exactly 0.05 (FirstHourBench.dialStep);
+  OpeningPoliciesCheck 9 starts on four non-preset rates, no reset. Red
+  by mutation: start() dropping .05.
+- The nine harnesses by name on the box: UiSteadyCheck red on its own new
+  lines first (Game.getFounding() is a new record each call: compared by
+  signature), then green alone (235.8 s). KeptCheck 891.1, PanelPages
+  370.7, MoneyPages 366.7, OpeningPolicies 230.0, FinancesPanel 204.4,
+  FirstHour 202.8, Frame 107.3, NewGame 26.2: green.

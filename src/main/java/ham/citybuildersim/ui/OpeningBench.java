@@ -303,6 +303,23 @@ public final class OpeningBench {
         });
     }
 
+    /** A question's button's tooltip, by the question's name and the words on the button: what the choice promises (null with none). */
+    public String choiceTip(String question, String option) throws Exception {
+        return read(() -> {
+            Button b = (Button) under(row(question), n -> n instanceof Button k && option.equals(k.getText()));
+            return b == null || b.getTooltip() == null ? null : b.getTooltip().getText();
+        });
+    }
+
+    /** The tooltip over a Fine-tune dial's name and what it is of, by the dial's key (null with none). */
+    public String dialTip(String key) throws Exception {
+        return read(() -> {
+            Node named = ((javafx.scene.layout.Pane) dialNode(key)).getChildren().get(0);
+            Object tip = named.getProperties().get("javafx.scene.control.Tooltip");
+            return tip instanceof javafx.scene.control.Tooltip t ? t.getText() : null;
+        });
+    }
+
     private Node row(String question) {
         Node at = under(page(), n -> question.equals(n.getProperties().get(OpeningPolicies.ROW)));
         if (at == null) throw new IllegalStateException("no question " + question);
@@ -384,6 +401,18 @@ public final class OpeningBench {
                         Bounds side = panel.localToScene(panel.getLayoutBounds());
                         if (b.getMaxX() > side.getMaxX() + 1 || b.getMinX() < side.getMinX() - 1 || b.getMaxY() > side.getMaxY() + 1 || b.getMinY() < side.getMinY() - 1) {
                             out.add("past its panel: \"" + t.getText() + "\"");
+                        }
+                    }
+                }
+                // A field's own words count too (REV-GLB1-B round 1, 14): what it holds, or its prompt while it holds nothing, against the width inside its padding.
+                if (n instanceof javafx.scene.control.TextField f) {
+                    String said = f.getText() == null || f.getText().isEmpty() ? f.getPromptText() : f.getText();
+                    if (said != null && !said.isEmpty()) {
+                        javafx.scene.text.Text probe = new javafx.scene.text.Text(said);
+                        probe.setFont(f.getFont());
+                        double room = f.getWidth() - f.getInsets().getLeft() - f.getInsets().getRight();
+                        if (probe.getLayoutBounds().getWidth() > room + 1) {
+                            out.add(String.format("wider than its field: \"%s\" is %.0f px in %.0f", said, probe.getLayoutBounds().getWidth(), room));
                         }
                     }
                 }
@@ -718,6 +747,9 @@ public final class OpeningBench {
     /** The world's seed field (More options open) typed into, and the seed the page holds. */
     public void typeSeed(String seed) throws Exception { act(() -> ((javafx.scene.control.TextField) field("seedField")).setText(seed)); }
     public String worldSeed() throws Exception { return read(() -> (String) field("worldSeed")); }
+
+    /** The path's seed typed into its field (More options open), as a player types one. */
+    public void typePathSeed(String seed) throws Exception { act(() -> ((javafx.scene.control.TextField) field("pathSeedField")).setText(seed)); }
 
     /** Every control on the page a player can use now: its words, or its kind for a field and an (i). */
     public List<String> usable() throws Exception {
