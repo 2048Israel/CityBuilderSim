@@ -77,3 +77,45 @@ new harness, dial, gate or queue row goes in the repository.
   rates. For memory, a structural lower bound is more defensible than
   fitting heap across the JVM restart. The report separates a dry-area
   equivalent from the entire square and lists the work each assumes.
+
+## Reproduction and checks
+
+- The source lookups were `tools.Where` on `Game.buyLandParcels`,
+  `Game.buyLandParcel`, `LandMarket.draft`, `LandManager.buyParcel`,
+  the play and redraw calls, `Landmasses.readOwned`, `keepFor`,
+  `LandSellers.withFields` and `EarthProj.areaOnPlanetM2`. Main had no
+  PLN1 harness or reported exception to reproduce. The red measurement
+  is the probe's deadline at month 146 on the unchanged model.
+- RLY1 and LST1 used scratch instrumentation. This driver pairs
+  `System.nanoTime` with model-thread CPU at 17 intervals in
+  `simulateMonths(1)`. `Meter` uses the line numbers on the measured
+  commit only. The intervals summed to each monthly total within rounding.
+  The driver checked completion, skipped-month errors and recent history
+  on both the played city and the reload. No test of financial conservation
+  is implied by the lower purchase path.
+- Local launch with the normal classpath plus `target/pln/classes`,
+  `-javaagent:target/pln/meter.jar`,
+  `--add-exports java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED`,
+  `-Dcbs.display=monocle -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw`
+  and the two data paths. First run `ham.citybuildersim.PLN` with
+  `-Duntil=country`. Continue with `ham.citybuildersim.PLN country 0.7776`
+  and `-Duntil=grid`. The first local build needed a qualified
+  `jdk.jfr.Recording` and the agent manifest needed a forward slash in
+  its archive path. Both were fixed under target before measurements.
+  JavaFX warned about the unnamed module and rendered all four pages.
+- Read-only helpers checked the land path, timers, headless page calls,
+  first run, stop stack, profiles and main comparison. I separated the
+  autosave outlier and restart, checked the rounded country bounds and
+  used sample counts to distinguish the recount from the last stack.
+- Merged `15c8d0293` (queue files only). On `4b74d22c5`,
+  `./batch-check.sh --fast` and `./batch-check.sh --pick` exited 0,
+  compile OK, maps unchanged, Stale 0 firm and 295 soft, clean tree
+  (`final.fast`, `final.pick`). Pick NONE of 330, no review.
+  Markdown only, default trace unchanged, no ensemble, dry run or kept
+  log. Ship untagged. No outstanding decision.
+
+## For the manual
+
+No change to player controls or rules. The study's cash allowance exists
+only in the scratch driver. The measured areas are not purchase limits
+or performance guarantees for players.
