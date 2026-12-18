@@ -4,7 +4,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 891 files, 976,294 lines, 46,447 methods, 9,662 constants. `GameVersion.VERSION` is "0.9.359", `SAVE_FORMAT` 69.
+**The tree:** 891 files, 976,322 lines, 46,447 methods, 9,662 constants. `GameVersion.VERSION` is "0.9.359", `SAVE_FORMAT` 69.
 
 ## model (370 files)
 
@@ -359,7 +359,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [TruckSchedule.java](TruckSchedule.md) | 592 | 38 | The month's trucks, as a pure function of time: which loads Haulage's trucks carry, when each reaches its gate, and where each one is at any moment... | 5 |
 | [TruckShapes.java](TruckShapes.md) | 95 | 4 | How the map draws a truck: its body as points in plots about where it is and the way it heads, and its colour by what it carries - what ui/MapView ... | 1 |
 | [UnemployedHousehold.java](UnemployedHousehold.md) | 88 | 14 | Adults who are out of work, as one ledger per situation. | 17 |
-| [Unemployment.java](Unemployment.md) | 631 | 42 | The people out of work: how many, who they were, what Employment Insurance pays them, and who has lost their home. | 19 |
+| [Unemployment.java](Unemployment.md) | 631 | 42 | The people out of work: how many, who they were, what Employment Insurance pays them, and who has lost their home. | 20 |
 | [UtilitiesHandler.java](UtilitiesHandler.md) | 1,781 | 172 | sections: WATER SUPPLY, THE FRESH WATER LIMIT (0.7.59, batch J2; spec-land 2.3 and star 7)... | 72 |
 | [VaultFloor.java](VaultFloor.md) | 110 | 13 | A floor under the vault (UX22, docs/queue/UX22.md, "Two model changes"; mockup 15): a standing order for the treasury to keep N months of imports i... | 6 |
 | [VaultView.java](VaultView.md) | 72 | 2 | The vault in eight, and gold (WN6, GD2; docs/studies/spec-nations.md 8, the Trade screen's The reserves with the eight moneys in a table): what the... | 4 |
@@ -698,7 +698,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [GroundInputCheck.java](GroundInputCheck.md) | 371 | 17 | A works the ground limits buys the inputs of what its ground gives it, not of its plant (NG1). | 1 |
 | [GroundSkipCheck.java](GroundSkipCheck.md) | 352 | 13 | The test player's ground across its long skips (LP-G1): a growing town whose ground holds the look's BuildAdvice.HORIZON months but not the skip af... | 0 |
 | [HaulageCheck.java](HaulageCheck.md) | 1,867 | 49 | Freight's trucks, held to FR2's brief: the city leg of every bulk tonne is billed once, by Haulage, at a quote the trucks' own books set, and the v... | 9 |
-| [HealthCheck.java](HealthCheck.md) | 2,048 | 11 | Sickness: what it moves, and - much more importantly - what it does not. | 0 |
+| [HealthCheck.java](HealthCheck.md) | 2,076 | 11 | Sickness: what it moves, and - much more importantly - what it does not. | 0 |
 | [HeldQuotesCheck.java](HeldQuotesCheck.md) | 1,009 | 30 | The quotes one reading of the advice holds are the bare ones, to the bit, and are let go at its end (AP10, 2026-12-01; docs/queue/AP10-notes.md). | 2 |
 | [HistoricalLicenceCheck.java](HistoricalLicenceCheck.md) | 873 | 28 | R2d's independent discoveries meet R2c's captured patent service. | 14 |
 | [HistoricalRecipeCheck.java](HistoricalRecipeCheck.md) | 989 | 36 | Each sourced 1900 undo runs before its entry, knowledge alone does not fit equipment, independent pieces compose, and the default city stays modern. | 17 |

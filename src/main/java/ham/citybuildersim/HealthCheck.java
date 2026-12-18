@@ -1803,6 +1803,34 @@ public class HealthCheck {
         check("the gross cost is the same either way: a ward is paid for whether or not its patients are",
                 insured.getHealthcare().getGrossCost(), feeFunded.getHealthcare().getGrossCost(), 1e-9);
 
+        for (boolean waive : new boolean[] { false, true }) {
+            Game probe = new Game(files);
+            System.setOut(quiet);
+            try {
+                probe.loadGameSave(3);
+                var u = probe.getUnemployment();
+                double[] pool = u.toSaveArray();
+                int n = Unemployment.EI_MONTHS;
+                double expired = u.onEi() / 3;
+                for (int j = 0; j < 2 * n; j++) pool[j] /= 3;
+                pool[2 * n] += expired;
+                pool[2 * n + 1] += expired;
+                u.restore(pool);
+                for (Household c : probe.getHouseholdBalance().cells()) {
+                    c.savings = c.abroad = 0;
+                    java.util.Arrays.fill(c.shares, 0);
+                }
+                probe.getHouseholdBalance().setCardLenderOpenForHarness(false);
+                probe.simulateMonths(1);
+            } finally { System.setOut(out); }
+            System.out.printf("CFW1 m%d %.10f residual %.10f%n", probe.getMonth(), probe.getUnemployment().onEi(), probe.getLastMoneyAudit().residual);
+            for (Household c : probe.getHouseholdBalance().cells()) if (c instanceof UnemployedHousehold) {
+                System.out.printf("CFW1 m%d %s x%.8f paid %.9f spendable %.10f basket %.10f skipped %.10f priced out %.9f fees %.9f full %.9f%n",
+                        probe.getMonth(), c.label(), c.households(), c.carePaid(), c.spendable(), c.subsistence, c.careSkipped(),
+                        probe.getHealthcare().getPricedOutTotal(), probe.getHealthcare().getTreatmentFees(), probe.getHealthcare().fullTreatmentFees());
+                if (withNoIncome(c) && c.households() > 0) check("CFW1 ordinary care with no income", c.carePaid(), waive ? 1 : 0, 0);
+            }
+        }
         /* ============ 16. both dials survive a save, and a reform ============ */
         System.out.println("\n--- the dials survive a save and a reform ---");
         pt.setHealthFeeScale(2.25);

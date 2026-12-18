@@ -2,7 +2,7 @@
 
 Generated 2026-12-18 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**330 harness files, 43,259 labelled assertions.** AllChecks runs 330 of them.
+**330 harness files, 43,260 labelled assertions.** AllChecks runs 330 of them.
 
 ## Which harnesses read which class
 
@@ -543,7 +543,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [TruckShapes](map/TruckShapes.md) | **none** |
 | [UiProbe](map/UiProbe.md) | **none** |
 | [UnemployedHousehold](map/UnemployedHousehold.md) | DeathRecordCheck, HealthCheck, HomeMarketCheck, HouseholdCheck, HouseholdFlowCheck, HousingChoiceCheck, HousingMarketCheck, LongPlaytest, OutsideCheck, SaveFileCheck |
-| [Unemployment](map/Unemployment.md) | DeathRecordCheck, GovernmentViewCheck, HomeMarketCheck, LongPlaytest, OpeningPoliciesCheck, OutsideCheck, PolicyPagesCheck, PolicyPreviewCheck, SaveFileCheck, ScaleCheck |
+| [Unemployment](map/Unemployment.md) | DeathRecordCheck, GovernmentViewCheck, HealthCheck, HomeMarketCheck, LongPlaytest, OpeningPoliciesCheck, OutsideCheck, PolicyPagesCheck, PolicyPreviewCheck, SaveFileCheck, ScaleCheck |
 | [UserInterface](map/UserInterface.md) | BondPremiumCheck, BuildMenuCheck, ClockCheck, LandCheck, MapCheck, MapHooksCheck, NewGameCheck, ZoningViewCheck |
 | [UtilitiesHandler](map/UtilitiesHandler.md) | AlertsCheck, AshbourneCheck, AskProceedsCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, ElectrolyserCheck, EssentialWorksCheck, FleetOrderSweepCheck, ForestryCheck, Forms1900Check, HaulageCheck, HeldQuotesCheck, HistoricalLicenceCheck, HomePowerCheck, HydroCheck, HydrogenSteelCheck, LongPlaytest, MaterialsCheck, ModernRowsCheck, MoneyWordsCheck, NewUnitCheck, OrderDoorCheck, PanelPagesCheck, PlantFreightCheck, PowerDispatchCheck, PowerDrawCheck, PowerFloorCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PublicLicenceCheck, QuarryingCheck, ReadPathCheck, ResearchCheck, SaveFileCheck, SectorFlowCheck, SubstationCheck, TownGridCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WoodProductsCheck, WorksFinanceCheck |
 | [VaultFloor](map/VaultFloor.md) | MoneyPagesCheck, SaveFileCheck, VaultMoneysCheck |
@@ -20363,7 +20363,7 @@ _(no printed sections or labelled assertions found)_
   - L1859 ...the power plants' fuel first and whole, then the smallest standing demands first and whole: the plants and every sector but the largest keep a literal 1 a...
   - L1862 ...and the largest is cut by the whole shortfall: its share is what it was carried less the shortfall, over what it asks
 
-## HealthCheck.java - 243 labelled assertions
+## HealthCheck.java - 244 labelled assertions
 
 > Sickness: what it moves, and - much more importantly - what it does not.
 > 
@@ -20631,25 +20631,26 @@ _(no printed sections or labelled assertions found)_
   - L1800 the insured city's wage earners paid a premium
   - L1802 ...and the fee-funded city's paid none
   - L1803 the gross cost is the same either way: a ward is paid for whether or not its patients are
-- **L1806 16. both dials survive a save, and a reform**
-  - L1816 the fee scale came back
-  - L1817 ...and the premium
-  - L1818 ...and the service charges at the reloaded scale
-  - L1819 ...and the full-service bill the next strike reads came back
-  - L1827 a save from before the dials is still read
-  - L1828 ...at the founding fee
-  - L1829 ...with no premium
-  - L1832 ...and so is the service's state from before the full-service bill
-  - L1834 ...which reads the bill it charged as the bill at full service
-  - L1836 ...and a coverage of 1 until a month strikes it
-  - L1841 ...and the state from before the coverages were kept
-  - L1842 ...which reads the full bill at 1x it carried
-  - L1843 the reloaded service kept the coverage the month read
-  - L1845 ...which is the figure the sick rate read, not the beds
-  - L1852 a currency reform leaves the fee scale alone
-  - L1853 ...and the premium
-  - L1857 ...and the service's scale
-  - L1858 ...while its fees move with the money
+  - L1831 CFW1 ordinary care with no income
+- **L1834 16. both dials survive a save, and a reform**
+  - L1844 the fee scale came back
+  - L1845 ...and the premium
+  - L1846 ...and the service charges at the reloaded scale
+  - L1847 ...and the full-service bill the next strike reads came back
+  - L1855 a save from before the dials is still read
+  - L1856 ...at the founding fee
+  - L1857 ...with no premium
+  - L1860 ...and so is the service's state from before the full-service bill
+  - L1862 ...which reads the bill it charged as the bill at full service
+  - L1864 ...and a coverage of 1 until a month strikes it
+  - L1869 ...and the state from before the coverages were kept
+  - L1870 ...which reads the full bill at 1x it carried
+  - L1871 the reloaded service kept the coverage the month read
+  - L1873 ...which is the figure the sick rate read, not the beds
+  - L1880 a currency reform leaves the fee scale alone
+  - L1881 ...and the premium
+  - L1885 ...and the service's scale
+  - L1886 ...while its fees move with the money
 
 ## HeldQuotesCheck.java - 79 labelled assertions
 
