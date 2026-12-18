@@ -1,4 +1,4 @@
-# HomeRowsCheck.java - 946 lines · 43 methods · 13 constants · harnesses
+# HomeRowsCheck.java - 1,011 lines · 45 methods · 13 constants · harnesses
 
 `ham/citybuildersim/HomeRowsCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -48,13 +48,13 @@
 > 
 > The fixtures are built through the model: rows taken in (HomeMarket.takeIn()) month by month, a month between (HomeMarket.month(), listing them
 > and marking them down), with the class's quote held (as RES5Check.putUp() holds it) at the grid point the older rows have been marked down to, so
-> a fresh row enters at the older rows' ask: one lot, of rows of different cells and months listed. Nothing is set but that quote and, in
-> section 2's twin, the order of the book as a save holds it. Real Estate is the buyer of most sales (its cash set high), a household of some.
+> a fresh row enters at the older rows' ask: one lot, of rows of different cells and months listed. The part sale in section 1 sets late principal
+> and section 2's twin sets the order of the book as a save holds it. Real Estate is the buyer of most sales (its cash set high), a household of some.
 > WRS1: every fixture holds the classes' quotes through its months (HomeMarket.holdQuotes(), again on section 6's reloaded twin: the switch is not
 > saved): the quote a fixture sets is the market its rows are built against, and unheld a quote set over the lender's value (ASK_OVER times it)
 > leans back about 8% within the month, so the market at the markdown would be far under the rows, and the cut would take them there.
 
-**Uses:** [HomeMarket](HomeMarket.md) (48), [HomeMarketCheck](HomeMarketCheck.md) (15), [Game](Game.md) (5), [RES5Check](RES5Check.md) (3), [EconomyManager](EconomyManager.md) (3), [Household](Household.md) (2), [HousingInventory](HousingInventory.md) (1)
+**Uses:** [HomeMarket](HomeMarket.md) (57), [HomeMarketCheck](HomeMarketCheck.md) (19), [Game](Game.md) (5), [RES5Check](RES5Check.md) (3), [EconomyManager](EconomyManager.md) (3), [Household](Household.md) (2), [HousingInventory](HousingInventory.md) (1)
 
 ## Sections
 
@@ -62,13 +62,13 @@
 |---:|---|
 | 131 | fixtures |
 | 298 | 1 |
-| 341 | 2 |
-| 388 | 3 |
-| 441 | 4 |
-| 499 | 5 |
-| 545 | 6 |
-| 621 | 7 to 9: the market cut (WRS1, HomeMarket.markAsksDown()) |
-| 848 | 10: a seller who lives on (REV-WRS1 P1, HomeMarket.owesPoint()) |
+| 368 | 2 |
+| 415 | 3 |
+| 468 | 4 |
+| 526 | 5 |
+| 610 | 6 |
+| 686 | 7 to 9: the market cut (WRS1, HomeMarket.markAsksDown()) |
+| 913 | 10: a seller who lives on (REV-WRS1 P1, HomeMarket.owesPoint()) |
 
 ## Constants
 
@@ -79,14 +79,14 @@
 | 84 | `HomeRowsCheck.RE_CASH` | `1e8` | Real Estate's cash for a sale: more than any lot here costs. |
 | 86 | `HomeRowsCheck.TOL` | `1e-12` | What a figure may differ from its twin's before a check calls it moved: a rounding of the arithmetic. |
 | 88 | `HomeRowsCheck.HOUSEHOLDS` | `1000, RICH_SAVINGS = 1e6` | The households of each cell, and what each saves when a household buys (a seller's cell is given none: its receipts are then read whole). |
-| 344 | `HomeRowsCheck.TIED` | `{ Row.owing(Kind.ESTATE, 0, 0, 3.0, true, 1), Row.owing(Kind.ESTATE, 2, 1, 2....` | The book of section 2: an estate's row listed three months, two rows listed one month (the tie, of other homes), and a row not listed. |
-| 548 | `HomeRowsCheck.SALE_MONTHS` | `10, SALES_OF_THE_BOOK = 12, BOOK_AGES = 8, ROWS_AN_AGE = 8` | Section 6: the months of sales, the sales a book of homes would take to sell out (each a share of it), the ages of its rows and the rows of an age. |
-| 550 | `HomeRowsCheck.DUST` | `1e-9` | The slack a sum of homes may differ from the rows' before a month is said to have sold one more: the model's own dust. |
-| 627 | `HomeRowsCheck.AT_MID` | `.85, AT_LO =.5, FALLS_TO =.7` | The market a staged book is put up at, as fractions of the first quote held (the grid's point n0): a second estate's row between, the rows that will stand under the market at half, and the market the month then falls ... |
-| 629 | `HomeRowsCheck.MUST` | `{ Kind.ESTATE, Kind.DEFAULT, Kind.SPARE, Kind.TRADE, Kind.OUTBOUND }` | The sellers who must, as the book takes them in: an estate's, a default's, a spare home's, a trade's (the cells 0 to 3) and an outbound's (no cell). |
-| 631 | `HomeRowsCheck.OVER_HOMES` | `1.5, UNDER_HOMES = 1, MID_HOMES = 1.2` | A staged book's rows in homes: each kind's row that stands over the market, each kind's under it, and the second estate's between. |
-| 633 | `HomeRowsCheck.MID` | `Row.plain(Kind.ESTATE, 0, 4, MID_HOMES)` | The second estate's row, a cell of its own (its seller's row between the first estate's and the market). |
-| 851 | `HomeRowsCheck.UNDER_WATER` | `.9, DEEP = 1.2` | Section 10: the loans of the rows under water, in times the first quote held: over the market the month falls to and under the rows' schedule; and deeper, over their schedule too. |
+| 371 | `HomeRowsCheck.TIED` | `{ Row.owing(Kind.ESTATE, 0, 0, 3.0, true, 1), Row.owing(Kind.ESTATE, 2, 1, 2....` | The book of section 2: an estate's row listed three months, two rows listed one month (the tie, of other homes), and a row not listed. |
+| 613 | `HomeRowsCheck.SALE_MONTHS` | `10, SALES_OF_THE_BOOK = 12, BOOK_AGES = 8, ROWS_AN_AGE = 8` | Section 6: the months of sales, the sales a book of homes would take to sell out (each a share of it), the ages of its rows and the rows of an age. |
+| 615 | `HomeRowsCheck.DUST` | `1e-9` | The slack a sum of homes may differ from the rows' before a month is said to have sold one more: the model's own dust. |
+| 692 | `HomeRowsCheck.AT_MID` | `.85, AT_LO =.5, FALLS_TO =.7` | The market a staged book is put up at, as fractions of the first quote held (the grid's point n0): a second estate's row between, the rows that will stand under the market at half, and the market the month then falls ... |
+| 694 | `HomeRowsCheck.MUST` | `{ Kind.ESTATE, Kind.DEFAULT, Kind.SPARE, Kind.TRADE, Kind.OUTBOUND }` | The sellers who must, as the book takes them in: an estate's, a default's, a spare home's, a trade's (the cells 0 to 3) and an outbound's (no cell). |
+| 696 | `HomeRowsCheck.OVER_HOMES` | `1.5, UNDER_HOMES = 1, MID_HOMES = 1.2` | A staged book's rows in homes: each kind's row that stands over the market, each kind's under it, and the second estate's between. |
+| 698 | `HomeRowsCheck.MID` | `Row.plain(Kind.ESTATE, 0, 4, MID_HOMES)` | The second estate's row, a cell of its own (its seller's row between the first estate's and the market). |
+| 916 | `HomeRowsCheck.UNDER_WATER` | `.9, DEEP = 1.2` | Section 10: the loans of the rows under water, in times the first quote held: over the market the month falls to and under the rows' schedule; and deeper, over their schedule too. |
 
 ## Fields (state)
 
@@ -105,7 +105,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 74 | 873 | **type** `public class HomeRowsCheck` | A lot's sale takes its rows whole, oldest first (WRS1, HomeMarket.sellLot()): the rows of one seller kind and class at one ask are sold in the order they have been listed longest; the rows the sale reaches past are so... |
+| 74 | 938 | **type** `public class HomeRowsCheck` | A lot's sale takes its rows whole, oldest first (WRS1, HomeMarket.sellLot()): the rows of one seller kind and class at one ask are sold in the order they have been listed longest; the rows the sale reaches past are so... |
 | 90 | 5 | `static void check(String label, boolean ok)` |  |
 | 96 | 3 | `static void close(String label, double got, double want, double rel)` |  |
 | 100 | 4 | `static void section(String title)` |  |
@@ -138,63 +138,65 @@
 | 293 | 1 | `static double total(List<Cohort> rows)` |  |
 | 296 | 1 | `static double lost(Sale s)` | The homes the rows lost in a sale, summed. |
 
-### 1 (lines 298-340)
+### 1 (lines 298-367)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 306 | 34 | `static void wholeRows()` | Five rows of one lot (an estate's, five cells, listed four, three, two, one and no months, each with its own loan and claims), then two sales to Real Estate, each reaching past some rows and ending in the next. |
+| 306 | 40 | `static void wholeRows()` | Five rows of one lot (an estate's, five cells, listed four, three, two, one and no months, each with its own loan and claims), then two sales to Real Estate, each reaching past some rows and ending in the next. |
+| 348 | 19 | `static void partSale(Book b, Row older, Row younger, double homes)` | One indebted row of each insurance kind. |
 
-### 2 (lines 341-387)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 351 | 36 | `static void ties()` | Rows listed as many months, the sale ending in them: built through the model, in two cities alike. |
-
-### 3 (lines 388-440)
+### 2 (lines 368-414)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 396 | 44 | `static void prices()` | Five defaulted rows of five cells (their households keep no savings, so what a cell is paid is what its savings come to), no loan on them, listed four, three, one, one and no months; an estate's row at another ask bes... |
+| 378 | 36 | `static void ties()` | Rows listed as many months, the sale ending in them: built through the model, in two cities alike. |
 
-### 4 (lines 441-498)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 444 | 4 | `static double[] trade(Book b)` | What a class traded in the month so far: the homes and the value its closings made. |
-| 454 | 44 | `static void twins()` | Two cities built the same way, the same purchases: one holds an estate's lot of four rows (four cells, four months listed, claims on each), the other the same homes and claims as ONE row asking the same, where the old... |
-
-### 5 (lines 499-544)
+### 3 (lines 415-467)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 507 | 37 | `static void money()` | Three lots, an estate's of four rows, a defaulted of three and a leaver's of two, listed a few months each: loans and claims on some rows, none on others, a loan on one over what its homes ask (an insured one, the tre... |
+| 423 | 44 | `static void prices()` | Five defaulted rows of five cells (their households keep no savings, so what a cell is paid is what its savings come to), no loan on them, listed four, three, one, one and no months; an estate's row at another ask bes... |
 
-### 6 (lines 545-620)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 558 | 62 | `static void oldBook()` | An old save's book (a long city's on main held rows for every spell of its homes unsold): sixty-four rows of an estate's lot, eight a month for eight months, so eight months listed, eight rows of each, at one ask. |
-
-### 7 to 9: the market cut (WRS1, HomeMarket.markAsksDown()) (lines 621-847)
+### 4 (lines 468-525)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 636 | 1 | `static Row over(int i)` | Each kind's row that will stand over the market. |
-| 639 | 1 | `static Row under(int i)` | ...and its row that will stand under it (an insured loan's: a row of its own beside the over row, of the same seller). |
-| 641 | 4 | `static HomeMarket.Exit exitOf(Book b)` |  |
-| 647 | 1 | `static boolean sameSeller(Cohort a, Cohort c)` | Whether two rows are one seller's, of one insurance: the rows no sale or markdown moves homes between. |
-| 653 | 9 | `static boolean noRise(List<Cohort> before, List<Cohort> after)` | No home's ask rose through a month: in each seller's rows the homes asking at least a price are no more after than before, at every price an after row asks (the rows are the same homes: nothing came in and nothing sold). |
-| 669 | 22 | `static Book staged(String label)` | The book the market-cut sections cut: every kind of seller who must has a row under the market (put up at half the first quote held) and a row over it (put up at that quote, the month's markdown has stepped both a poi... |
-| 697 | 54 | `static void marketCut()` | A staged book, the held quote then 30% down, one month: no intake, no sale, and every standing the section reads is the model's (the market's point is the class's quote read down to the grid after the month, hm.gridFl... |
-| 758 | 27 | `static void fallingMarket()` | One seller of the sellers who must, an estate, taking in a tenth of a home every month for 24 months while the held quote falls 4% a month, faster than the markdown (1%): each month's homes enter at the quote's point ... |
-| 791 | 56 | `static void downOnly()` | A staged book cut by a quote 30% down, held; then the quote raised 20% a month for six months, held, the market going far over every row (a lift of the rows to the market would show). |
+| 471 | 4 | `static double[] trade(Book b)` | What a class traded in the month so far: the homes and the value its closings made. |
+| 481 | 44 | `static void twins()` | Two cities built the same way, the same purchases: one holds an estate's lot of four rows (four cells, four months listed, claims on each), the other the same homes and claims as ONE row asking the same, where the old... |
 
-### 10: a seller who lives on (REV-WRS1 P1, HomeMarket.owesPoint()) (lines 848-946)
+### 5 (lines 526-609)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 854 | 1 | `static Row wet(Kind kind, int cell, boolean insured, double loan)` | A row of section 10, put up at the first quote held: its loan in times that quote, and a month of each claim. |
-| 857 | 7 | `static Listing lotWith(Book b, Row r)` | The lot that holds a row, and the row alone in it: null otherwise. |
-| 866 | 1 | `static double owed(Cohort c)` | What a row's homes owe in all, as a sale counts it (HomeMarket.soldShort()): the loan and every claim. |
-| 877 | 69 | `static void livesOn()` | A book of five rows put up at a held quote and listed a month, each with a loan: a spare home's and a trader's under water (their loans 0.9 times that quote, over the market the month then falls to and under their sch... |
+| 534 | 38 | `static void money()` | Three lots, an estate's of four rows, a defaulted of three and a leaver's of two, listed a few months each: loans and claims on some rows, none on others, a loan on one over what its homes ask (an insured one, the tre... |
+| 574 | 35 | `static void shadowTie(Book b, int first)` | Real Estate now holds homes. |
+
+### 6 (lines 610-685)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 623 | 62 | `static void oldBook()` | An old save's book (a long city's on main held rows for every spell of its homes unsold): sixty-four rows of an estate's lot, eight a month for eight months, so eight months listed, eight rows of each, at one ask. |
+
+### 7 to 9: the market cut (WRS1, HomeMarket.markAsksDown()) (lines 686-912)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 701 | 1 | `static Row over(int i)` | Each kind's row that will stand over the market. |
+| 704 | 1 | `static Row under(int i)` | ...and its row that will stand under it (an insured loan's: a row of its own beside the over row, of the same seller). |
+| 706 | 4 | `static HomeMarket.Exit exitOf(Book b)` |  |
+| 712 | 1 | `static boolean sameSeller(Cohort a, Cohort c)` | Whether two rows are one seller's, of one insurance: the rows no sale or markdown moves homes between. |
+| 718 | 9 | `static boolean noRise(List<Cohort> before, List<Cohort> after)` | No home's ask rose through a month: in each seller's rows the homes asking at least a price are no more after than before, at every price an after row asks (the rows are the same homes: nothing came in and nothing sold). |
+| 734 | 22 | `static Book staged(String label)` | The book the market-cut sections cut: every kind of seller who must has a row under the market (put up at half the first quote held) and a row over it (put up at that quote, the month's markdown has stepped both a poi... |
+| 762 | 54 | `static void marketCut()` | A staged book, the held quote then 30% down, one month: no intake, no sale, and every standing the section reads is the model's (the market's point is the class's quote read down to the grid after the month, hm.gridFl... |
+| 823 | 27 | `static void fallingMarket()` | One seller of the sellers who must, an estate, taking in a tenth of a home every month for 24 months while the held quote falls 4% a month, faster than the markdown (1%): each month's homes enter at the quote's point ... |
+| 856 | 56 | `static void downOnly()` | A staged book cut by a quote 30% down, held; then the quote raised 20% a month for six months, held, the market going far over every row (a lift of the rows to the market would show). |
+
+### 10: a seller who lives on (REV-WRS1 P1, HomeMarket.owesPoint()) (lines 913-1011)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 919 | 1 | `static Row wet(Kind kind, int cell, boolean insured, double loan)` | A row of section 10, put up at the first quote held: its loan in times that quote, and a month of each claim. |
+| 922 | 7 | `static Listing lotWith(Book b, Row r)` | The lot that holds a row, and the row alone in it: null otherwise. |
+| 931 | 1 | `static double owed(Cohort c)` | What a row's homes owe in all, as a sale counts it (HomeMarket.soldShort()): the loan and every claim. |
+| 942 | 69 | `static void livesOn()` | A book of five rows put up at a held quote and listed a month, each with a loan: a spare home's and a trader's under water (their loans 0.9 times that quote, over the market the month then falls to and under their sch... |
 

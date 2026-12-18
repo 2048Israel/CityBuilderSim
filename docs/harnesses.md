@@ -2,7 +2,7 @@
 
 Generated 2026-12-18 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**327 harness files, 42,725 labelled assertions.** AllChecks runs 327 of them.
+**327 harness files, 42,735 labelled assertions.** AllChecks runs 327 of them.
 
 ## Which harnesses read which class
 
@@ -23214,7 +23214,7 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L870 9. a real run: LongPlaytest's city, played with its advisor, counted month by month**
   - L967 a home share is never above zero without a station or a spur to take it, and the quay share never above zero without a yard (at the haul that struck it or at...
 
-## HomeRowsCheck.java - 102 labelled assertions
+## HomeRowsCheck.java - 112 labelled assertions
 
 > A lot's sale takes its rows whole, oldest first (WRS1, HomeMarket.sellLot()): the rows of one seller kind and class at one ask are sold in the
 > order they have been listed longest; the rows the sale reaches past are sold whole and leave the book; the rows it ends in, listed as many
@@ -23256,82 +23256,92 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L333 ...the two rows it reaches past are gone, the book is two rows
   - L335 ...the row it ends in sold a quarter of its homes
   - L336 ...and the youngest row is untouched, to the bit
-  - L359 the book
-  - L359 the same book, its rows reversed
-  - L364 fixture: the reversed book lists the lot's rows the other way about
-  - L369 the sale closes its homes
-  - L370 the oldest row is gone and the youngest is untouched, to the bit
-  - L374 tied row
-  - L378 the two tied rows each sold the same share of their homes
-  - L379 ...which is the share the sale left to them
-  - L383 row
-  - L385 ...and Real Estate paid the same
-  - L402 a defaulted lot of five rows
-  - L407 fixture: an estate's row beside them asks another price
-  - L413 the sale closes its homes
-  - L427 fixture: every row sold fetches more than its claims, so its cell is paid a net
-  - L428 each row sold is paid its homes times the ask: its receipt and its claims paid, over its homes sold, are the lot's ask
-  - L429 ...and a row the sale did not reach is paid nothing
-  - L430 ...the rows together fetched the lot's price for the homes sold
-  - L434 the lot's ask is each of its rows' ask, to the bit
-  - L435 no row's ask in the whole book, the estate's beside them too, moved through the sale, to the bit
-  - L436 ...and the two oldest rows, sold whole, are the rows gone from it
-  - L438 ...the estate's row is untouched whole, to the bit
-  - L460 the lot of four rows
-  - L470 fixture: the twin's lot is one row of the rows' homes, asking the same to the bit
-  - L478 Real Estate's purchase: the homes closed alike
-  - L479 ...the value closed alike
-  - L480 ...Real Estate's cash fell alike
-  - L481 the household's purchase: the homes closed alike
-  - L482 ...the value closed alike
-  - L483 ...the loan alike
-  - L484 ...the premium alike
-  - L485 ...the closing tax alike
-  - L486 ...the down payment alike
-  - L487 the month's homes closed to the estates, alike
-  - L488 ...and the value closed
-  - L490 the class's trade: its homes alike
-  - L491 ...its value alike
-  - L492 what the rows sold adds to the homes bought, Real Estate's purchase
-  - L493 ...and the household's
-  - L494 ...the twin's one row, the same
-  - L515 an estate's, a default's and a leaver's lots
-  - L532 ...Real Estate's cash fell by it
-  - L540 the estate's rest sold to a household closes its homes
-  - L541 ...the sellers booked what the household paid
-  - L542 ...and the estate has no row left
-  - L565 an old book of
-  - L569 the loaded city holds the book as saved, every row
-  - L613 the rows never rose in number, through any sale or month
-  - L614 each month's emptied rows were listed at least as long as every row that stayed: the oldest went first
-  - L615 once the sales had taken as many homes as the oldest ages held, every row of those ages was gone, every month (
-  - L617 the book is smaller for it:
-  - L618 the homes the rows lost are the homes sold
-  - L687 fixture: a row of each of the five kinds over the market and one under it, a second estate's between, and Real Estate's exit (
-  - L722 fixture: the quote is held through the month, 30% down, and the rows stand where the book put them: each kind's over the market and
-  - L726 fixture: the month took in no homes and sold none, no row came or went
-  - L736 the second estate's row, over the market too, asks its point:
-  - L738 the cut lands on the market's point, never another row's ask: not the second estate's row before the month (
-  - L741 no row's ask rose: in every seller's rows the homes asking any price are no more than before
-  - L746 the asked value's fall is the month's markdown flow, the cut booked as markdown
-  - L748 no money moved: Real Estate's cash, the households' savings and the bank's home mortgages are what they were
-  - L778 fixture: the quote falls faster than the markdown (
-  - L780 the seller's rows at the end are at most JOIN_STEPS + 1 (
-  - L782 ...every row at or under the market's point
-  - L783 ...and its homes all there: the homes it took in are the homes in its rows
-  - L808 fixture: the rows over the market were cut to its point, as section 7 shows (
-  - L809 a cut row's months listed run on: each is one more than before the cut (
-  - L840 fixture: the market rose far over every row's ask:
-  - L841 no row's ask rose in any month of the six: in every seller's rows the homes asking any price are no more than the month before's
-  - L842 ...each row's ask is the month before's, one point down, to the bit: the schedule from the cut point
-  - L843 ...the cut rows ask the point
-  - L844 ...every row's months listed ran on a month a month
-  - L845 ...an exit's too, its own schedule, never lifted
-  - L909 fixture: the quote held 30% down, every row over the market before the month and each home owing more than the market's point; the
-  - L930 fixture:
-  - L941 ...and not sold short: its owners paid nothing in from their savings and owe nothing on a home that is gone
-  - L942 ...the owners kept what the sale paid over what was owed
-  - L943 ...and the households' savings did not fall
+  - L342 the part-sold row keeps only a token, never the posting's storage
+  - L354 both rows owe principal on the contract and to the bank for arrears
+  - L359 only half the older row sold and both rows remain
+  - L362 the part sale halves the uninsured balance and contract principal immediately
+  - L364 the insured balance and contract principal stay put
+  - L386 the book
+  - L386 the same book, its rows reversed
+  - L391 fixture: the reversed book lists the lot's rows the other way about
+  - L396 the sale closes its homes
+  - L397 the oldest row is gone and the youngest is untouched, to the bit
+  - L401 tied row
+  - L405 the two tied rows each sold the same share of their homes
+  - L406 ...which is the share the sale left to them
+  - L410 row
+  - L412 ...and Real Estate paid the same
+  - L429 a defaulted lot of five rows
+  - L434 fixture: an estate's row beside them asks another price
+  - L440 the sale closes its homes
+  - L454 fixture: every row sold fetches more than its claims, so its cell is paid a net
+  - L455 each row sold is paid its homes times the ask: its receipt and its claims paid, over its homes sold, are the lot's ask
+  - L456 ...and a row the sale did not reach is paid nothing
+  - L457 ...the rows together fetched the lot's price for the homes sold
+  - L461 the lot's ask is each of its rows' ask, to the bit
+  - L462 no row's ask in the whole book, the estate's beside them too, moved through the sale, to the bit
+  - L463 ...and the two oldest rows, sold whole, are the rows gone from it
+  - L465 ...the estate's row is untouched whole, to the bit
+  - L487 the lot of four rows
+  - L497 fixture: the twin's lot is one row of the rows' homes, asking the same to the bit
+  - L505 Real Estate's purchase: the homes closed alike
+  - L506 ...the value closed alike
+  - L507 ...Real Estate's cash fell alike
+  - L508 the household's purchase: the homes closed alike
+  - L509 ...the value closed alike
+  - L510 ...the loan alike
+  - L511 ...the premium alike
+  - L512 ...the closing tax alike
+  - L513 ...the down payment alike
+  - L514 the month's homes closed to the estates, alike
+  - L515 ...and the value closed
+  - L517 the class's trade: its homes alike
+  - L518 ...its value alike
+  - L519 what the rows sold adds to the homes bought, Real Estate's purchase
+  - L520 ...and the household's
+  - L521 ...the twin's one row, the same
+  - L542 an estate's, a default's and a leaver's lots
+  - L559 ...Real Estate's cash fell by it
+  - L567 the estate's rest sold to a household closes its homes
+  - L568 ...the sellers booked what the household paid
+  - L569 ...and the estate has no row left
+  - L594 the shadow ties at the last slot, round
+  - L598 the real lot beats the shadow at the last slot, round
+  - L601 the tied estate still has its unsold homes
+  - L602 the buyer requests the tied lot
+  - L606 the household closes at the tied price, round
+  - L630 an old book of
+  - L634 the loaded city holds the book as saved, every row
+  - L678 the rows never rose in number, through any sale or month
+  - L679 each month's emptied rows were listed at least as long as every row that stayed: the oldest went first
+  - L680 once the sales had taken as many homes as the oldest ages held, every row of those ages was gone, every month (
+  - L682 the book is smaller for it:
+  - L683 the homes the rows lost are the homes sold
+  - L752 fixture: a row of each of the five kinds over the market and one under it, a second estate's between, and Real Estate's exit (
+  - L787 fixture: the quote is held through the month, 30% down, and the rows stand where the book put them: each kind's over the market and
+  - L791 fixture: the month took in no homes and sold none, no row came or went
+  - L801 the second estate's row, over the market too, asks its point:
+  - L803 the cut lands on the market's point, never another row's ask: not the second estate's row before the month (
+  - L806 no row's ask rose: in every seller's rows the homes asking any price are no more than before
+  - L811 the asked value's fall is the month's markdown flow, the cut booked as markdown
+  - L813 no money moved: Real Estate's cash, the households' savings and the bank's home mortgages are what they were
+  - L843 fixture: the quote falls faster than the markdown (
+  - L845 the seller's rows at the end are at most JOIN_STEPS + 1 (
+  - L847 ...every row at or under the market's point
+  - L848 ...and its homes all there: the homes it took in are the homes in its rows
+  - L873 fixture: the rows over the market were cut to its point, as section 7 shows (
+  - L874 a cut row's months listed run on: each is one more than before the cut (
+  - L905 fixture: the market rose far over every row's ask:
+  - L906 no row's ask rose in any month of the six: in every seller's rows the homes asking any price are no more than the month before's
+  - L907 ...each row's ask is the month before's, one point down, to the bit: the schedule from the cut point
+  - L908 ...the cut rows ask the point
+  - L909 ...every row's months listed ran on a month a month
+  - L910 ...an exit's too, its own schedule, never lifted
+  - L974 fixture: the quote held 30% down, every row over the market before the month and each home owing more than the market's point; the
+  - L995 fixture:
+  - L1006 ...and not sold short: its owners paid nothing in from their savings and owe nothing on a home that is gone
+  - L1007 ...the owners kept what the sale paid over what was owed
+  - L1008 ...and the households' savings did not fall
 
 ## HouseholdCheck.java - 371 labelled assertions
 
