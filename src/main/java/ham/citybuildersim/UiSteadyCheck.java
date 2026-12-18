@@ -3,6 +3,7 @@ package ham.citybuildersim;
 import ham.citybuildersim.ui.FollowBench;
 import ham.citybuildersim.ui.SteadyBench;
 import ham.citybuildersim.ui.ConsoleBench;
+import ham.citybuildersim.ui.PagePictures;
 
 import java.io.OutputStream;
 import java.io.PrintStream;
@@ -42,6 +43,9 @@ import java.util.List;
  *   5. WHAT STANDS OVER THE MAP STAYS (UX5). With a building's card open, and with a set of buildings lit, on the ground
  *      and beside a page in the panel, an unchanged redraw moves neither the card, the lit legend nor the map; a month
  *      keeps the map's place and zoom, the card on its building and the legend where it was.
+ *
+ *   6. THE OPENING PAGES (REV-GLB1-B round 1, 13) draw the founding page's step 2 - all None, then Lean on all three with Fine-tune open - on a fixed generated
+ *      world (PagePictures.OPENING_SEED), found nothing, and leave the walk's city to the next page as the page before found it.
  *
  * Every page is named on its line, so a red is one page's and a known red is scoped to it.
  */
@@ -204,9 +208,64 @@ public class UiSteadyCheck {
         out.print(s4);
         out.println("--- 5. what stands over the map stays: a card open and a set lit, over a redraw and over a month ---");
         out.print(s5);
+        // 6. The opening pages: the founding page's step 2, drawn over the walk's city, which no founding touches (REV-GLB1-B round 1, 13).
+        out.println("--- 6. the opening pages draw the founding page's step 2, found nothing, and give the walk's city back to the next page ---");
+        for (int i = 0; i < pages.size(); i++) {
+            String page = pages.get(i);
+            boolean none = page.endsWith("-opening-the-page"), lean = page.endsWith("-opening-staged");
+            if (!none && !lean) continue;
+            String answer = none ? "None" : "Lean";
+            // The city as it stands as the page opens (the walk's own months have moved it since the walk began): the page founds nothing and changes nothing of it.
+            int monthThen = g.getMonth();
+            double cashThen = g.getCash(), debtThen = g.getCityDebt();
+            String foundingThen = foundedAs(g);   // a signature: Game.getFounding() makes a new record on every call
+            System.setOut(new PrintStream(OutputStream.nullOutputStream()));
+            String screen, earth, seed;
+            List<String> words, lit;
+            try {
+                bench.open(page);
+                screen = bench.screen();
+                words = bench.words();
+                lit = bench.answers();
+                earth = bench.founding("earth");
+                seed = bench.founding("worldSeed");
+            } finally {
+                System.setOut(keep);
+            }
+            report(page + ": it is the founding page's step 2, \"Starting policies\", \"2 of 2\"", screen.equals(SteadyBench.foundingScreen()) && words.contains("Starting policies") && words.contains("2 of 2"),
+                    screen + " " + words);
+            report(page + ": " + answer + " is lit on all three questions", lit.equals(List.of(answer, answer, answer)), lit.toString());
+            boolean open = words.contains("Hide the dials");
+            report(page + ": Fine-tune is " + (lean ? "open, with its five dials" : "shut, its link on show"),
+                    lean ? open && words.containsAll(SteadyBench.dialNames()) : !open && words.contains("Fine-tune") && !words.contains(SteadyBench.dialNames().get(0)), words.toString());
+            report(page + ": it stands on the generated world of seed " + PagePictures.OPENING_SEED + ", no Earth looked for, the same every run", earth.equals("false") && seed.equals(String.valueOf(PagePictures.OPENING_SEED)),
+                    "earth " + earth + " seed " + seed);
+            report(page + ": it founded nothing: the walk's city is at month " + monthThen + " with its cash, debt and founding",
+                    g.getMonth() == monthThen && Double.compare(g.getCash(), cashThen) == 0 && Double.compare(g.getCityDebt(), debtThen) == 0 && foundedAs(g).equals(foundingThen),
+                    g.getMonth() + " " + g.getCash());
+            if (i + 1 < pages.size() && !pages.get(i + 1).contains("-opening-")) {   // the page after the first is the second, itself a founding page
+                String next = pages.get(i + 1);
+                String then;
+                System.setOut(new PrintStream(OutputStream.nullOutputStream()));
+                try {
+                    bench.open(next);
+                    then = bench.screen();
+                } finally {
+                    System.setOut(keep);
+                }
+                report(page + ": the next page, " + next + ", finds the walk's city: the founding page is let go", !then.equals(SteadyBench.foundingScreen())
+                        && g.getMonth() == monthThen && foundedAs(g).equals(foundingThen), then);
+            }
+        }
         out.printf("pages that move %d, rebuild %d, grow %d, lose their place %d, of %d%n",
                 movedPages[0], madePages[0], grewPages[0], placePages[0], pages.size());
         bench.close();
+    }
+
+    /** How the city was founded, as words: its name, its worlds' seeds, its equipment and its money (Game.getFounding() is a new record each time). */
+    static String foundedAs(Game g) {
+        Founding f = g.getFounding();
+        return f.getCityName() + " " + f.getWorldSeed() + " " + f.getPathSeed() + " " + f.isUnfitted() + " " + f.getCash();
     }
 
     /** Section 5's lines for a page's redraw: what stood over the map before it, and after. */
