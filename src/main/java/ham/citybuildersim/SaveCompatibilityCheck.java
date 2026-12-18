@@ -5640,6 +5640,7 @@ public final class SaveCompatibilityCheck {
                         running.getLoadFailure() == null && running.getBuildingManager() == buildings
                                 && stackState(running).equals(expectedStacks));
             }
+            nativeCrewModes(files, save, history, running);
 
             quiet(() -> { running.loadGameSave(10); return null; });
             double cash = running.getCash(), factor = 100;
@@ -5666,6 +5667,59 @@ public final class SaveCompatibilityCheck {
             Files.write(files.historyFile(10), history);
             Currency.use(previous);
         }
+    }
+
+    /** A direct load keeps its catalogue, including templates that have already calculated a historical fleet. */
+    private static void nativeCrewModes(GameFiles files, byte[] save, byte[] history, Game running) throws Exception {
+        BuildingManager buildings = running.getBuildingManager();
+        BuildingsTemplate template = buildings.getTemplateByName("Mixed Farm");
+        BuildingsStacks old = buildings.getStack(template);
+        String tractor = "tractor";
+        long absent = old.getUnfitted(tractor);
+        old.setUnfitted(tractor, 0);
+        old.setUnfitted(tractor, absent);
+        long[] historical = crew(old);
+        byte[] map = Files.readAllBytes(files.mapFile(10));
+
+        int fittedSlot = GameFiles.AUTOSAVE_SLOT;
+        Game fitted = new Game(files);
+        quiet(() -> { fitted.newGame(Founding.defaults().withUnfitted(false)); return null; });
+        BuildingManager fittedBuildings = fitted.getBuildingManager();
+        BuildingsTemplate fittedTemplate = fittedBuildings.getTemplate(template.getId());
+        fittedBuildings.addStack(fittedTemplate, old.getQuantity() - fittedBuildings.getQuantity(template.getId()), true);
+        long[] modern = crew(fittedBuildings.getStack(fittedTemplate));
+        fitted.getCityMap();
+        check("direct crew fixture writes a fitted city with the same farm count and different grades",
+                absent > 0 && !Arrays.equals(historical, modern)
+                        && quiet(() -> fitted.prepareSaveForChecks(fittedSlot, "SAVE1 fitted farm crew").write().whole()));
+        byte[] fittedSave = Files.readAllBytes(files.saveFile(fittedSlot));
+        byte[] fittedHistory = Files.readAllBytes(files.historyFile(fittedSlot));
+        byte[] fittedMap = Files.readAllBytes(files.mapFile(fittedSlot));
+
+        quiet(() -> { running.loadGame(fittedSlot); return null; });
+        BuildingsStacks restored = buildings.getStack(template);
+        check("initialized direct fitted load replaces the historical farm crew on the same template",
+                running.getLoadFailure() == null && running.getBuildingManager() == buildings && !running.foundedUnfitted()
+                        && restored != old && restored.getUnfitted(tractor) == 0 && Arrays.equals(crew(restored), modern));
+
+        quiet(() -> { running.loadGame(10); return null; });
+        BuildingsStacks back = buildings.getStack(template);
+        boolean historicalRestored = running.getLoadFailure() == null && running.foundedUnfitted()
+                && back != old && back != restored && back.getUnfitted(tractor) == absent && Arrays.equals(crew(back), historical);
+        back.setUnfitted(tractor, 0);
+        check("initialized direct historical reload binds crew to the replacement farm and reads its fittings",
+                historicalRestored && !Arrays.equals(crew(back), historical));
+        back.setUnfitted(tractor, absent);
+
+        check("both direct crew loads preserve the city, history and map files byte for byte",
+                sameSourceBytes(files, save, history, map)
+                        && Arrays.equals(fittedSave, Files.readAllBytes(files.saveFile(fittedSlot)))
+                        && Arrays.equals(fittedHistory, Files.readAllBytes(files.historyFile(fittedSlot)))
+                        && Arrays.equals(fittedMap, Files.readAllBytes(files.mapFile(fittedSlot))));
+    }
+
+    private static long[] crew(BuildingsStacks stack) {
+        return Arrays.stream(JobType.values()).mapToLong(stack::getTotalJobs).toArray();
     }
 
     /** A floor must change a public capital-flow outcome, rather than merely a private field. */

@@ -2,9 +2,9 @@
 
 Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**9,624 constants in 882 files.**
+**9,659 constants in 890 files.**
 
-## model (3808 constants)
+## model (3818 constants)
 
 ### AgeBand.java ([map](map/AgeBand.md))
 
@@ -84,12 +84,12 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 724 | `AutoBuilder.PAID_MONTHS` | `12` | Months of monthPaid() the payback's figure averages: a year, as a lender reads a city's accounts - a year of its own recurring revenue, the sale of its property left out, as a city's debt limit is ... |
 | 1525 | `AutoBuilder.GRID` | `BuildAdvice.Measure.of(BuildAdvice.Kind.GRID)` | The grid's measure: the wires the plants' power runs on (PW9-G). |
 | 1528 | `AutoBuilder.WIRES_DUE` | `"the wires Power's plants were ordered with"` | The service a crew hold names for the wires' promise (wiresDue; crewHolds, the inbox's and the card's words). |
-| 1817 | `AutoBuilder.CARRY_EPS` | `1e-3` | A carry's tolerance, kW: the wires' carry is whole units of hundreds of kW, so a thousandth of one is never a unit. |
-| 1820 | `AutoBuilder.CARRY_HORIZON` | `1200` | The months the wires' promises are read to at most (monthsToCarry()): a carry the site does not reach in a century it never reaches. |
-| 2610 | `AutoBuilder.LINKS_LABEL` | `"Island links"` | The measure label an island link is entered under in the log. |
-| 2715 | `AutoBuilder.Ground.NONE` | `new Ground(List.of(), 0, true)` | No ground to buy: the order fits what is free. |
-| 2740 | `AutoBuilder.ASSEMBLE_MOST` | `4 * LandMarket.OFFERS` | The most offers one order assembles its ground from (PW3, Jerus 2026-11-23: "you just buy more land"): four listings' worth (LandMarket.OFFERS), past the 18 a 325 MW coal plant's 200 acres took on ... |
-| 3515 | `AutoBuilder.PROCEEDS_WAIT_MONTHS` | `6` | The most months an ask whose bond has raised its order's cost waits, open, for a treasury that cannot pay it - the month's bills spent the proceeds and the central bank advances no more - before it... |
+| 1900 | `AutoBuilder.CARRY_EPS` | `1e-3` | A carry's tolerance, kW: the wires' carry is whole units of hundreds of kW, so a thousandth of one is never a unit. |
+| 1903 | `AutoBuilder.CARRY_HORIZON` | `1200` | The months the wires' promises are read to at most (monthsToCarry()): a carry the site does not reach in a century it never reaches. |
+| 2694 | `AutoBuilder.LINKS_LABEL` | `"Island links"` | The measure label an island link is entered under in the log. |
+| 2799 | `AutoBuilder.Ground.NONE` | `new Ground(List.of(), 0, true)` | No ground to buy: the order fits what is free. |
+| 2824 | `AutoBuilder.ASSEMBLE_MOST` | `4 * LandMarket.OFFERS` | The most offers one order assembles its ground from (PW3, Jerus 2026-11-23: "you just buy more land"): four listings' worth (LandMarket.OFFERS), past the 18 a 325 MW coal plant's 200 acres took on ... |
+| 3599 | `AutoBuilder.PROCEEDS_WAIT_MONTHS` | `6` | The most months an ask whose bond has raised its order's cost waits, open, for a treasury that cannot pay it - the month's bills spent the proceeds and the central bank advances no more - before it... |
 
 ### Bank.java ([map](map/Bank.md))
 
@@ -178,8 +178,8 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 5812 | `Bank.RATIONED_GROWTH` | `.01` | A borrower's debt may grow this much a month halfway between the minimum and the target: 1%, the top of the 0-1% a month Jerus's brief gave a bank short of capital; nothing at the minimum, no limit... |
 | 6061 | `Bank.CAPITAL_RECORD` | `3 + 4 * YEAR_MONTHS` | The capital record's length before the capital plan's three (BKH1). |
 | 6303 | `Bank.CUSTOMERS_PER_BRANCH` | `16_000` | The customers one branch serves: 16,000, TD's clients per branch - "approximately 16 million clients in Canadian Personal and Business banking" through "more than 1,000 branches" (TD, corporate inf... |
-| 7332 | `Bank.SHEET_ASSETS` | `{ Sheet.RESERVES, Sheet.BUSINESS_LOANS, Sheet.INTERIM, Sheet.MORTGAGES, Sheet.FAMILIES,...` | The asset lines, in the page's order: they sum to totalAssets(). |
-| 7336 | `Bank.SHEET_LIABILITIES` | `{ Sheet.DEPOSIT_FUNDING, Sheet.WINDOW, Sheet.FOREIGN_DEPOSITS, Sheet.DESK_SHORT, Sheet....` | ...and the liability lines: they sum to totalLiabilities(). |
+| 7337 | `Bank.SHEET_ASSETS` | `{ Sheet.RESERVES, Sheet.BUSINESS_LOANS, Sheet.INTERIM, Sheet.MORTGAGES, Sheet.FAMILIES,...` | The asset lines, in the page's order: they sum to totalAssets(). |
+| 7341 | `Bank.SHEET_LIABILITIES` | `{ Sheet.DEPOSIT_FUNDING, Sheet.WINDOW, Sheet.FOREIGN_DEPOSITS, Sheet.DESK_SHORT, Sheet....` | ...and the liability lines: they sum to totalLiabilities(). |
 
 ### BankRules.java ([map](map/BankRules.md))
 
@@ -314,43 +314,43 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 |---:|---|---|---|
 | 88 | `BuildAdvice.OVERVIEW` | `"Overview"` | The page Build opens on: the city's job, what would help most, and what the market builds. |
 | 116 | `BuildAdvice.UTILITIES` | `"Utilities", ROADS = "Infrastructure", HEALTHCARE = "Healthcare", EDUCATION = "Educatio...` | The fourteen categories' names, as the strip, the Overview and NEEDS YOU's doors say them. |
-| 1333 | `BuildAdvice.MAX_SUGGESTIONS` | `3` | At most this many suggestions, one per need. |
-| 1336 | `BuildAdvice.MOST` | `1<<22` | The most of one building a search will count to. |
-| 1339 | `BuildAdvice.SLACK` | `BusinessInvestment.TARGET_HEADROOM` | The businesses' headroom, retained for explicit callers. |
-| 1342 | `BuildAdvice.HORIZON` | `BusinessInvestment.PLANNING_HORIZON` | The least months past an order's opening it is sized for: the businesses' (BusinessInvestment.PLANNING_HORIZON); an order that opens later than that is sized further past it, as the businesses size... |
-| 1358 | `BuildAdvice.NOW` | `new Ahead(0, 1, 0)` | Today's demand, no slack: what NEEDS YOU reads. |
-| 1429 | `BuildAdvice.FIRST_WORK_SHARE` | `.30` | Jerus's HW1 first-work threshold: 150 students for a 500-seat college, and the same share for other oversized works. |
-| 1562 | `BuildAdvice.PROBES` | `new ThreadLocal<>()` | Each thread's open probe, if a harness opened one on it. |
-| 2052 | `BuildAdvice.RESERVE_ORDERS` | `new java.util.concurrent.atomic.AtomicLong()` | Power's reserve orders suggested (the reserve test fired): PowerPlanCheck's count, never a decision. |
-| 2055 | `BuildAdvice.SPREAD_ORDERS` | `new java.util.concurrent.atomic.AtomicLong()` | Power's spread orders suggested (the spread fired): PowerPlanCheck's count, never a decision. |
-| 2058 | `BuildAdvice.YEAR_HOURS` | `12 * PowerDispatch.MONTH_HOURS` | The game's hours a year: twelve months of PowerDispatch.MONTH_HOURS. |
-| 2544 | `BuildAdvice.LIFE_MONTHS` | `Game.BUILD_BOND_YEARS * 12` | Months a road is weighed over (0.7.70): the funding page's bond term, Game.BUILD_BOND_YEARS - a long-lived asset "paid for over the years the city uses it". |
-| 2899 | `BuildAdvice.LIFE_YEARS` | `LIFE_MONTHS / 12` | The years of a building's life the served figure reads: LIFE_MONTHS in whole years. |
-| 3468 | `BuildAdvice.NO_CROSSING_MONTHS` | `12` | The months a survey that found no crossing to an island stands before the rule surveys it again: such a survey searches out to 45 km, up to 1.7 s (ET6), and an island held for money or with no link... |
-| 3474 | `BuildAdvice.NO_CROSSING` | `new java.util.WeakHashMap<>()` | The surveys that found no crossing, by island, kept for each city's landmasses (a loaded or new city has its own; never saved, so a loaded city surveys once). |
-| 3645 | `BuildAdvice.SCREEN_NO_CROSSING` | `new java.util.WeakHashMap<>()` | The surveys that found no crossing as the screens remember them, apart from NO_CROSSING: what a screen has read never moves the rule's own memory, and the rule's own fresh memory is read before it. |
+| 1368 | `BuildAdvice.MAX_SUGGESTIONS` | `3` | At most this many suggestions, one per need. |
+| 1371 | `BuildAdvice.MOST` | `1<<22` | The most of one building a search will count to. |
+| 1374 | `BuildAdvice.SLACK` | `BusinessInvestment.TARGET_HEADROOM` | The businesses' headroom, retained for explicit callers. |
+| 1377 | `BuildAdvice.HORIZON` | `BusinessInvestment.PLANNING_HORIZON` | The least months past an order's opening it is sized for: the businesses' (BusinessInvestment.PLANNING_HORIZON); an order that opens later than that is sized further past it, as the businesses size... |
+| 1393 | `BuildAdvice.NOW` | `new Ahead(0, 1, 0)` | Today's demand, no slack: what NEEDS YOU reads. |
+| 1464 | `BuildAdvice.FIRST_WORK_SHARE` | `.30` | Jerus's HW1 first-work threshold: 150 students for a 500-seat college, and the same share for other oversized works. |
+| 1597 | `BuildAdvice.PROBES` | `new ThreadLocal<>()` | Each thread's open probe, if a harness opened one on it. |
+| 2087 | `BuildAdvice.RESERVE_ORDERS` | `new java.util.concurrent.atomic.AtomicLong()` | Power's reserve orders suggested (the reserve test fired): PowerPlanCheck's count, never a decision. |
+| 2090 | `BuildAdvice.SPREAD_ORDERS` | `new java.util.concurrent.atomic.AtomicLong()` | Power's spread orders suggested (the spread fired): PowerPlanCheck's count, never a decision. |
+| 2093 | `BuildAdvice.YEAR_HOURS` | `12 * PowerDispatch.MONTH_HOURS` | The game's hours a year: twelve months of PowerDispatch.MONTH_HOURS. |
+| 2579 | `BuildAdvice.LIFE_MONTHS` | `Game.BUILD_BOND_YEARS * 12` | Months a road is weighed over (0.7.70): the funding page's bond term, Game.BUILD_BOND_YEARS - a long-lived asset "paid for over the years the city uses it". |
+| 2969 | `BuildAdvice.LIFE_YEARS` | `LIFE_MONTHS / 12` | The years of a building's life the served figure reads: LIFE_MONTHS in whole years. |
+| 3527 | `BuildAdvice.NO_CROSSING_MONTHS` | `12` | The months a survey that found no crossing to an island stands before the rule surveys it again: such a survey searches out to 45 km, up to 1.7 s (ET6), and an island held for money or with no link... |
+| 3533 | `BuildAdvice.NO_CROSSING` | `new java.util.WeakHashMap<>()` | The surveys that found no crossing, by island, kept for each city's landmasses (a loaded or new city has its own; never saved, so a loaded city surveys once). |
+| 3704 | `BuildAdvice.SCREEN_NO_CROSSING` | `new java.util.WeakHashMap<>()` | The surveys that found no crossing as the screens remember them, apart from NO_CROSSING: what a screen has read never moves the rule's own memory, and the rule's own fresh memory is read before it. |
 
 ### BuildCard.java ([map](map/BuildCard.md))
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 155 | `BuildCard.KILOWATTS` | `" kW"` | The words after a power plant's figure (0.7.28): kilowatts, the model's unit and a rate - "units a month" until then, which was neither. |
-| 258 | `BuildCard.GROUP_ORDER` | `{ "Homes", "Groceries", "Filling stations", "The bank's branches", "Food mills", "Food ...` | The market groups, in the order a page lays them out. |
-| 498 | `BuildCard.ROAD_PER` | `"trip over " + BuildAdvice.LIFE_MONTHS / 12 + " years, with its land"` | What a road card's first bar is per (0.7.70): a trip it takes off the road, over its life, its ground in it - BuildAdvice.lifetime() over BuildAdvice.unit(); the bar's (i) says the rest. |
-| 988 | `BuildCard.Supply.LEAST` | `.5` | Less than this many units short is none of it, as a home's door is (HomesNote). |
-| 991 | `BuildCard.Supply.PART` | `.0005` | ...and less than this part of what was used, a twentieth of a percent: too little to build for. |
-| 1052 | `BuildCard.STAFFED` | `.995` | The share of its posts filled that counts as all of them, where a card says a building can be staffed. |
-| 1246 | `BuildCard.DRY_OIL` | `"dry oil"` | A DEPOSIT gate's word for a land Oil Well (0.7.103): its count is of dry sites (Game.sitesFor()). |
-| 1249 | `BuildCard.NO_FEED` | `"no feed: no crude unit stands to run its stream"` | What a conversion unit's card says in place of a loss with no crude unit standing to feed it (0.7.103). |
-| 1767 | `BuildCard.NOTHING_TO_WASH` | `"no raw coal goes unwashed"` | What a washing plant's feed gate says while its sector's coking mines make no raw coal its plants do not wash (CoalMining.unwashed()). |
-| 2075 | `BuildCard.LAND_WORDS` | `{ "no land", "short of homes" }` | The phrases each kind is read by, in lower case; a word starting "Could not build" is LAND as well, and one starting "Declined" is MONEY unless CREDIT took it. |
-| 2077 | `BuildCard.STAFF_WORDS` | `{ "could staff" }` | ...STAFF's. |
-| 2079 | `BuildCard.LICENCE_WORDS` | `{ "licence", "licences" }` | ...LICENCE's: whole words, so the plural as well. |
-| 2081 | `BuildCard.ORE_WORDS` | `{ "deposit", "ore", "forest", "field", "fields", "worked out" }` | ...ORE's: the ground has none - and since 0.7.138 Forestry's, the forest it may cut (none, or too little for E); since 0.7.142 a field of its type and a resource worked out, named as itself ("no co... |
-| 2083 | `BuildCard.SUPPLY_WORDS` | `{ "fabricates", "will not sell" }` | ...SUPPLY's. |
-| 2085 | `BuildCard.CREDIT_WORDS` | `{ "borrowing ban", "bank", "default point", "down payment", "lender", "mortgage" }` | ...CREDIT's. |
-| 2087 | `BuildCard.MONEY_WORDS` | `{ "below cost", "no margin", "worth sinking", "worth building", "cost more than", "noth...` | ...MONEY's. |
-| 2091 | `BuildCard.ENOUGH_WORDS` | `{ "ahead of", "already", "covers all", "months of work queued", "months of work on site...` | ...ENOUGH's. |
+| 176 | `BuildCard.KILOWATTS` | `" kW"` | The words after a power plant's figure (0.7.28): kilowatts, the model's unit and a rate - "units a month" until then, which was neither. |
+| 279 | `BuildCard.GROUP_ORDER` | `{ "Homes", "Groceries", "Filling stations", "The bank's branches", "Food mills", "Food ...` | The market groups, in the order a page lays them out. |
+| 543 | `BuildCard.ROAD_PER` | `"trip over " + BuildAdvice.LIFE_MONTHS / 12 + " years, with its land"` | What a road card's first bar is per (0.7.70): a trip it takes off the road, over its life, its ground in it - BuildAdvice.lifetime() over BuildAdvice.unit(); the bar's (i) says the rest. |
+| 1061 | `BuildCard.Supply.LEAST` | `.5` | Less than this many units short is none of it, as a home's door is (HomesNote). |
+| 1064 | `BuildCard.Supply.PART` | `.0005` | ...and less than this part of what was used, a twentieth of a percent: too little to build for. |
+| 1125 | `BuildCard.STAFFED` | `.995` | The share of its posts filled that counts as all of them, where a card says a building can be staffed. |
+| 1319 | `BuildCard.DRY_OIL` | `"dry oil"` | A DEPOSIT gate's word for a land Oil Well (0.7.103): its count is of dry sites (Game.sitesFor()). |
+| 1322 | `BuildCard.NO_FEED` | `"no feed: no crude unit stands to run its stream"` | What a conversion unit's card says in place of a loss with no crude unit standing to feed it (0.7.103). |
+| 1847 | `BuildCard.NOTHING_TO_WASH` | `"no raw coal goes unwashed"` | What a washing plant's feed gate says while its sector's coking mines make no raw coal its plants do not wash (CoalMining.unwashed()). |
+| 2155 | `BuildCard.LAND_WORDS` | `{ "no land", "short of homes" }` | The phrases each kind is read by, in lower case; a word starting "Could not build" is LAND as well, and one starting "Declined" is MONEY unless CREDIT took it. |
+| 2157 | `BuildCard.STAFF_WORDS` | `{ "could staff" }` | ...STAFF's. |
+| 2159 | `BuildCard.LICENCE_WORDS` | `{ "licence", "licences" }` | ...LICENCE's: whole words, so the plural as well. |
+| 2161 | `BuildCard.ORE_WORDS` | `{ "deposit", "ore", "forest", "field", "fields", "worked out" }` | ...ORE's: the ground has none - and since 0.7.138 Forestry's, the forest it may cut (none, or too little for E); since 0.7.142 a field of its type and a resource worked out, named as itself ("no co... |
+| 2163 | `BuildCard.SUPPLY_WORDS` | `{ "fabricates", "will not sell" }` | ...SUPPLY's. |
+| 2165 | `BuildCard.CREDIT_WORDS` | `{ "borrowing ban", "bank", "default point", "down payment", "lender", "mortgage" }` | ...CREDIT's. |
+| 2167 | `BuildCard.MONEY_WORDS` | `{ "below cost", "no margin", "worth sinking", "worth building", "cost more than", "noth...` | ...MONEY's. |
+| 2171 | `BuildCard.ENOUGH_WORDS` | `{ "ahead of", "already", "covers all", "months of work queued", "months of work on site...` | ...ENOUGH's. |
 
 ### BuildLog.java ([map](map/BuildLog.md))
 
@@ -383,14 +383,14 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | line | constant | value | says |
 |---:|---|---|---|
 | 80 | `BuildingManager.MATERIALS_WORLD_PRICE` | `Good.MATERIALS.worldImportPrice()` | What a unit of construction material costs, in the city's money. |
-| 5525 | `BuildingManager.CREW_SCALE_EXPONENT` | `0.70` | The power of a building's construction points its crew grows by: 1 - Bromilow's B. |
-| 6132 | `BuildingManager.PREMIUM_DUST` | `1e-9` | The founding-money rounding cutoff for the premium left to distribute to sites. |
-| 6556 | `BuildingManager.DEATH_CARE_FIRST` | `"Death care first while the dead wait"` | The page's words for the rule, which Plan.line() opens with: what it does and when. |
-| 6741 | `BuildingManager.WATER_FIRST` | `"Water works first while water is short"` | The page's words for the rule, which Plan.line() gives its sentence under. |
-| 6964 | `BuildingManager.BUILDERS_FIRST` | `"The builders' own depots first"` | The page's words for the rule, which Plan.line() opens with when a depot is on site. |
-| 8787 | `BuildingManager.POSTS_EDITS` | `new java.util.concurrent.atomic.AtomicLong()` | Raised after every change to the stacks' posts or the list of stacks, in any city (AP5): transient, never saved. |
-| 9096 | `BuildingManager.BASE_MATERIALS` | `36` | The public works yard: it produces this many units of materials a month on its own. |
-| 10469 | `BuildingManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
+| 5546 | `BuildingManager.CREW_SCALE_EXPONENT` | `0.70` | The power of a building's construction points its crew grows by: 1 - Bromilow's B. |
+| 6158 | `BuildingManager.PREMIUM_DUST` | `1e-9` | The founding-money rounding cutoff for the premium left to distribute to sites. |
+| 6582 | `BuildingManager.DEATH_CARE_FIRST` | `"Death care first while the dead wait"` | The page's words for the rule, which Plan.line() opens with: what it does and when. |
+| 6767 | `BuildingManager.WATER_FIRST` | `"Water works first while water is short"` | The page's words for the rule, which Plan.line() gives its sentence under. |
+| 6990 | `BuildingManager.BUILDERS_FIRST` | `"The builders' own depots first"` | The page's words for the rule, which Plan.line() opens with when a depot is on site. |
+| 8896 | `BuildingManager.POSTS_EDITS` | `new java.util.concurrent.atomic.AtomicLong()` | Raised after every change to the stacks' posts or the list of stacks, in any city (AP5): transient, never saved. |
+| 9233 | `BuildingManager.BASE_MATERIALS` | `36` | The public works yard: it produces this many units of materials a month on its own. |
+| 10657 | `BuildingManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
 
 ### BuildingVisual.java ([map](map/BuildingVisual.md))
 
@@ -462,8 +462,8 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 1555 | `BuildingsTemplate.TONNES_PER_WORKER` | `20` | One worker's monthly travel, as tonnes of freight. |
-| 1558 | `BuildingsTemplate.WORKERS_PER_HOME` | `1.2` | A home's monthly travel, as workers. |
+| 1554 | `BuildingsTemplate.TONNES_PER_WORKER` | `20` | One worker's monthly travel, as tonnes of freight. |
+| 1557 | `BuildingsTemplate.WORKERS_PER_HOME` | `1.2` | A home's monthly travel, as workers. |
 
 ### BusinessDebtManager.java ([map](map/BusinessDebtManager.md))
 
@@ -483,41 +483,41 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 547 | `BusinessDebtManager.DEFAULT_SURCHARGE_MAX_COUNT` | `3` | The most write-downs DEFAULT_SURCHARGE is charged for: a record adds three points at the most. |
 | 550 | `BusinessDebtManager.LOAN_TERM_MONTHS` | `36` | How long a business loan runs, interest only, before its principal is due: three years, and it keeps the rate it was written at for all of them. |
 | 560 | `BusinessDebtManager.BUFFER_MONTHS` | `3` | Borrow enough to cover the hole plus this many months of the current loss. |
-| 1197 | `BusinessDebtManager.KeyAt.AT` |  |  |
-| 1263 | `BusinessDebtManager.DEBT_KINDS` | `{ "Bank loans", "Bonds", "Mortgages", "Interim financing" }` | The four kinds of debt, in the order the statements print them. |
-| 1281 | `BusinessDebtManager.DUE_HORIZONS` | `{ 12, 60 }` | The two horizons R2 reads, in settles: a year and five. |
-| 1284 | `BusinessDebtManager.OWED` | `0, WITHIN_YEAR = 1, WITHIN_FIVE = 2, RATE = 3, RUNS_TO = 4` | debtByKind()'s rows: what is owed, what falls due within a year and within five, the rate it pays a year weighted by what is owed, and the month the last of it falls due (0 with none) - the last tw... |
-| 1356 | `BusinessDebtManager.BORROWED` | `0, REPAID = 1, WRITTEN_OFF = 2` | debtMovedByKind()'s rows: borrowed (the principal written, a bond's face), repaid, written off. |
-| 2250 | `BusinessDebtManager.MORTGAGE_BANK_SHUT` | `"the bank is shut"` | canFundMortgage()'s refusal when the bank behind the lender has failed (lendingOpen). |
-| 2252 | `BusinessDebtManager.MORTGAGE_BANNED` | `"borrowing ban"` | ...when the sector is serving a borrowing ban. |
-| 2254 | `BusinessDebtManager.MORTGAGE_DOWN_PAYMENT` | `Mortgage.Decision.DOWN_PAYMENT` | ...when the loan would be more than Mortgage.MORTGAGE_MAX_LOAN_TO_COST of the cost - the down payment, Mortgage.Decision.DOWN_PAYMENT. |
-| 2256 | `BusinessDebtManager.MORTGAGE_PAST_DEFAULT_POINT` | `"past the default point"` | ...when the deal would leave the borrower owing past INSOLVENCY_TRIGGER times what it owns. |
-| 2258 | `BusinessDebtManager.MORTGAGE_CAPITAL` | `"the bank's capital"` | ...when the bank's capital rule has no room for it: only while the leverage requirement binds (round 2; setCapitalRule()). |
-| 2260 | `BusinessDebtManager.MORTGAGE_LARGE_EXPOSURE` | `"the bank's large-exposure limit"` | ...when a building's loan is more than the industry's firms have room for under the bank's large-exposure limit (REV-LE1; canFundProject()). |
-| 2262 | `BusinessDebtManager.MORTGAGE_NOTHING` | `"nothing to borrow"` | ...when there is nothing to borrow. |
-| 2862 | `BusinessDebtManager.STATEMENT_MONTHS` | `3` | How many month-end readings the bank averages a borrower over: a quarter, as a real lender reads its statements. |
-| 3457 | `BusinessDebtManager.INTERIM_PAST_LINE` | `"past the default point after the write-down"` | Why the interim lender would not lend: the sector still past the default point after the write-down. |
-| 3459 | `BusinessDebtManager.INTERIM_BANK_SHUT` | `"the bank is shut"` | ...or the bank that would lend it has failed or is frozen in resolution. |
-| 3461 | `BusinessDebtManager.INTERIM_LARGE_EXPOSURE` | `"past the bank's large-exposure limit"` | The interim loan would take a firm or group past the bank's large-exposure limit (LE1): nobody here lends it, and the backstop has the sector. |
-| 3897 | `BusinessDebtManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
+| 1208 | `BusinessDebtManager.KeyAt.AT` |  |  |
+| 1274 | `BusinessDebtManager.DEBT_KINDS` | `{ "Bank loans", "Bonds", "Mortgages", "Interim financing" }` | The four kinds of debt, in the order the statements print them. |
+| 1292 | `BusinessDebtManager.DUE_HORIZONS` | `{ 12, 60 }` | The two horizons R2 reads, in settles: a year and five. |
+| 1295 | `BusinessDebtManager.OWED` | `0, WITHIN_YEAR = 1, WITHIN_FIVE = 2, RATE = 3, RUNS_TO = 4` | debtByKind()'s rows: what is owed, what falls due within a year and within five, the rate it pays a year weighted by what is owed, and the month the last of it falls due (0 with none) - the last tw... |
+| 1367 | `BusinessDebtManager.BORROWED` | `0, REPAID = 1, WRITTEN_OFF = 2` | debtMovedByKind()'s rows: borrowed (the principal written, a bond's face), repaid, written off. |
+| 2267 | `BusinessDebtManager.MORTGAGE_BANK_SHUT` | `"the bank is shut"` | canFundMortgage()'s refusal when the bank behind the lender has failed (lendingOpen). |
+| 2269 | `BusinessDebtManager.MORTGAGE_BANNED` | `"borrowing ban"` | ...when the sector is serving a borrowing ban. |
+| 2271 | `BusinessDebtManager.MORTGAGE_DOWN_PAYMENT` | `Mortgage.Decision.DOWN_PAYMENT` | ...when the loan would be more than Mortgage.MORTGAGE_MAX_LOAN_TO_COST of the cost - the down payment, Mortgage.Decision.DOWN_PAYMENT. |
+| 2273 | `BusinessDebtManager.MORTGAGE_PAST_DEFAULT_POINT` | `"past the default point"` | ...when the deal would leave the borrower owing past INSOLVENCY_TRIGGER times what it owns. |
+| 2275 | `BusinessDebtManager.MORTGAGE_CAPITAL` | `"the bank's capital"` | ...when the bank's capital rule has no room for it: only while the leverage requirement binds (round 2; setCapitalRule()). |
+| 2277 | `BusinessDebtManager.MORTGAGE_LARGE_EXPOSURE` | `"the bank's large-exposure limit"` | ...when a building's loan is more than the industry's firms have room for under the bank's large-exposure limit (REV-LE1; canFundProject()). |
+| 2279 | `BusinessDebtManager.MORTGAGE_NOTHING` | `"nothing to borrow"` | ...when there is nothing to borrow. |
+| 2879 | `BusinessDebtManager.STATEMENT_MONTHS` | `3` | How many month-end readings the bank averages a borrower over: a quarter, as a real lender reads its statements. |
+| 3474 | `BusinessDebtManager.INTERIM_PAST_LINE` | `"past the default point after the write-down"` | Why the interim lender would not lend: the sector still past the default point after the write-down. |
+| 3476 | `BusinessDebtManager.INTERIM_BANK_SHUT` | `"the bank is shut"` | ...or the bank that would lend it has failed or is frozen in resolution. |
+| 3478 | `BusinessDebtManager.INTERIM_LARGE_EXPOSURE` | `"past the bank's large-exposure limit"` | The interim loan would take a firm or group past the bank's large-exposure limit (LE1): nobody here lends it, and the backstop has the sector. |
+| 3914 | `BusinessDebtManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
 
 ### BusinessInvestment.java ([map](map/BusinessInvestment.md))
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 52 | `BusinessInvestment.PLANNING_HORIZON` | `6` | The least months of demand growth to build ahead of, on top of the lead time: what a building that opens inside it plans for (horizonFor() grows it with a lead time past it, since BA1). |
-| 55 | `BusinessInvestment.TREND_WINDOW` | `12` | How many months of population history to measure the trend over. |
-| 58 | `BusinessInvestment.HORIZON_MOST` | `TREND_WINDOW` | The furthest past an order's opening that a sector plans its demand growth: a trend read over TREND_WINDOW months is not projected further than that past the opening (BA1). |
-| 83 | `BusinessInvestment.TARGET_HEADROOM` | `.05` | Below this much spare capacity (as a fraction of demand), start building. |
-| 86 | `BusinessInvestment.PROFIT_OVER_INTEREST` | `1.25` | A project must clear its interest by this much to be worth doing. |
-| 144 | `BusinessInvestment.BACKLOG_MONTHS_BEFORE_EXPANDING` | `9` | Months of construction backlog above which the builders build themselves more capacity. |
-| 517 | `BusinessInvestment.MIN_MONTHS_OF_SITE_WORK` | `TREND_WINDOW / 2` | The months of site work kept before the builders size an order to their median (OG1): half the window. |
-| 761 | `BusinessInvestment.RETIREMENT_LOSS_MONTHS` | `6` | Consecutive loss-making months before a sector starts selling capacity. |
-| 764 | `BusinessInvestment.RETIREMENT_SLACK` | `.25` | Capacity has to exceed demand by this much before any of it is spare. |
-| 767 | `BusinessInvestment.MAX_RETIREMENT_FRACTION` | `.25` | Most of its excess a sector will scrap in one month. |
-| 778 | `BusinessInvestment.DISTRESS_LOSS_MONTHS` | `24` | Months of operating and net losses before a sector that is overdrawn and refused credit starts liquidating plant it is actually using. |
-| 787 | `BusinessInvestment.BLEED_MONTHS` | `DISTRESS_LOSS_MONTHS` | The months a price taker takes to sell its biggest holding once its plant has run at an operating loss DISTRESS_LOSS_MONTHS running (its own saved streak, getOperatingLossMonths(), the old metal it... |
-| 1567 | `BusinessInvestment.REAL_HURDLE_FLOOR` | `.25` | The least of the rate a project is tested against, however much inflation its owners expect: a quarter of it. |
+| 55 | `BusinessInvestment.PLANNING_HORIZON` | `6` | The least months of demand growth to build ahead of, on top of the lead time: what a building that opens inside it plans for (horizonFor() grows it with a lead time past it, since BA1). |
+| 58 | `BusinessInvestment.TREND_WINDOW` | `12` | How many months of population history to measure the trend over. |
+| 61 | `BusinessInvestment.HORIZON_MOST` | `TREND_WINDOW` | The furthest past an order's opening that a sector plans its demand growth: a trend read over TREND_WINDOW months is not projected further than that past the opening (BA1). |
+| 86 | `BusinessInvestment.TARGET_HEADROOM` | `.05` | Below this much spare capacity (as a fraction of demand), start building. |
+| 89 | `BusinessInvestment.PROFIT_OVER_INTEREST` | `1.25` | A project must clear its interest by this much to be worth doing. |
+| 147 | `BusinessInvestment.BACKLOG_MONTHS_BEFORE_EXPANDING` | `9` | Months of construction backlog above which the builders build themselves more capacity. |
+| 571 | `BusinessInvestment.MIN_MONTHS_OF_SITE_WORK` | `TREND_WINDOW / 2` | The months of site work kept before the builders size an order to their median (OG1): half the window. |
+| 829 | `BusinessInvestment.RETIREMENT_LOSS_MONTHS` | `6` | Consecutive loss-making months before a sector starts selling capacity. |
+| 832 | `BusinessInvestment.RETIREMENT_SLACK` | `.25` | Capacity has to exceed demand by this much before any of it is spare. |
+| 835 | `BusinessInvestment.MAX_RETIREMENT_FRACTION` | `.25` | Most of its excess a sector will scrap in one month. |
+| 846 | `BusinessInvestment.DISTRESS_LOSS_MONTHS` | `24` | Months of operating and net losses before a sector that is overdrawn and refused credit starts liquidating plant it is actually using. |
+| 855 | `BusinessInvestment.BLEED_MONTHS` | `DISTRESS_LOSS_MONTHS` | The months a price taker takes to sell its biggest holding once its plant has run at an operating loss DISTRESS_LOSS_MONTHS running (its own saved streak, getOperatingLossMonths(), the old metal it... |
+| 1629 | `BusinessInvestment.REAL_HURDLE_FLOOR` | `.25` | The least of the rate a project is tested against, however much inflation its owners expect: a quarter of it. |
 
 ### Buyback.java ([map](map/Buyback.md))
 
@@ -1621,16 +1621,16 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 381 | `EconomyManager.PASS_THROUGH` | `1 / 36.0` | How much of the gap, in logs, between the D$ the city's goods were last struck at and today's D$ they close in a month: a thirty-sixth, so half of a move in two years and 29% of it in the first - t... |
-| 1119 | `EconomyManager.CITY_MAINTAINED` | `{ BuildingType.ELECTRICITY, BuildingType.WATER, BuildingType.INFRASTRUCTURE, BuildingTy...` | EVERY BUILDING IN THE CITY, BILLED FOR STANDING THERE. |
-| 1133 | `EconomyManager.MAINTENANCE_RATE` | `ham.citybuildersim.sectors.RealEstate.MAINTENANCE_PER_YEAR / 12` |  |
-| 1369 | `EconomyManager.PBRH_MIN_UNITS` | `4` | A building with this many dwellings or more is purpose-built rental housing (CRA: "at least 4 residential units each with a private kitchen, a private bathroom, and a private living area"). |
-| 1371 | `EconomyManager.NRRP_SHARE` | `.36` | The new residential rental property rebate's share of the tax on a unit: 36% (Excise Tax Act section 256.2(3)(a); CRA RC4231). |
-| 1373 | `EconomyManager.NRRP_CAP` | `6.3 * PriceLevel.FACTOR` | ...and its most a unit, in founding thousands: $6,300. |
-| 1375 | `EconomyManager.NRRP_FULL_BELOW` | `350 * PriceLevel.FACTOR` | ...in full for a unit worth up to this, in founding thousands: $350,000. |
-| 1377 | `EconomyManager.NRRP_NONE_FROM` | `450 * PriceLevel.FACTOR` | ...and none for a unit worth this or more: $450,000. |
-| 1850 | `EconomyManager.BUDGET_NOISE` | `1e-12` | The share of its terms (what the settle leaves it, what it could raise) under which a purchase budget is arithmetic noise and reads nothing (est.: a double carries sixteen digits, and a budget is t... |
-| 2997 | `EconomyManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
+| 394 | `EconomyManager.PASS_THROUGH` | `1 / 36.0` | How much of the gap, in logs, between the D$ the city's goods were last struck at and today's D$ they close in a month: a thirty-sixth, so half of a move in two years and 29% of it in the first - t... |
+| 1132 | `EconomyManager.CITY_MAINTAINED` | `{ BuildingType.ELECTRICITY, BuildingType.WATER, BuildingType.INFRASTRUCTURE, BuildingTy...` | EVERY BUILDING IN THE CITY, BILLED FOR STANDING THERE. |
+| 1146 | `EconomyManager.MAINTENANCE_RATE` | `ham.citybuildersim.sectors.RealEstate.MAINTENANCE_PER_YEAR / 12` |  |
+| 1382 | `EconomyManager.PBRH_MIN_UNITS` | `4` | A building with this many dwellings or more is purpose-built rental housing (CRA: "at least 4 residential units each with a private kitchen, a private bathroom, and a private living area"). |
+| 1384 | `EconomyManager.NRRP_SHARE` | `.36` | The new residential rental property rebate's share of the tax on a unit: 36% (Excise Tax Act section 256.2(3)(a); CRA RC4231). |
+| 1386 | `EconomyManager.NRRP_CAP` | `6.3 * PriceLevel.FACTOR` | ...and its most a unit, in founding thousands: $6,300. |
+| 1388 | `EconomyManager.NRRP_FULL_BELOW` | `350 * PriceLevel.FACTOR` | ...in full for a unit worth up to this, in founding thousands: $350,000. |
+| 1390 | `EconomyManager.NRRP_NONE_FROM` | `450 * PriceLevel.FACTOR` | ...and none for a unit worth this or more: $450,000. |
+| 1863 | `EconomyManager.BUDGET_NOISE` | `1e-12` | The share of its terms (what the settle leaves it, what it could raise) under which a purchase budget is arithmetic noise and reads nothing (est.: a double carries sixteen digits, and a budget is t... |
+| 3010 | `EconomyManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
 
 ### Education.java ([map](map/Education.md))
 
@@ -1639,25 +1639,23 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 126 | `Education.DEFAULT_SUBSIDY` | `.60` | What share of tuition the city pays. |
 | 176 | `Education.MIN_AFFORDABILITY_WAGE` | `1e-6` | The founding-money floor for the wage that tuition is compared against. |
 | 308 | `Education.MAX_BURDEN` | `.60` | The share of a month's wage above which nobody enrols. |
-| 341 | `Education.FOUNDING_ELEMENTARY` | `1` | Of today's elementary children, the share at school: all of them. |
-| 344 | `Education.FOUNDING_MIDDLE` | `1` | Of today's middle-school children, the share at school: all of them. |
-| 347 | `Education.FOUNDING_HIGH` | `.958` | Of today's teens, the share at high school: 95.8%, 16.7 million of the 17.4 million aged 14-17 (NCES Digest 2022, table 201.20, fall 2021). |
-| 350 | `Education.FOUNDING_COLLEGE` | `.0050` | Of today's people, the share studying full time at a two-year college: .50%, 1,643,235 of 331.9 million (NCES Digest 2022, table 303.60, fall 2021; 4,682,596 are enrolled). |
-| 353 | `Education.FOUNDING_UNIVERSITY` | `.0237` | Of today's people, the share studying full time for a first degree at a four-year institution: 2.37%, 7,856,529 of 331.9 million (NCES Digest 2022, table 303.60, fall 2021; of 13,977,255 enrolled, ... |
-| 362 | `Education.FOUNDING_ELEMENTARY_1900` | `.719 / SchoolAttendance.COMMON_TODAY * FOUNDING_ELEMENTARY` | Of 1900's elementary children, the share at school, seated as today's town seats all of them (FOUNDING_ELEMENTARY): 71.9% of those aged 5-17 were enrolled in the public schools in 1899-1900 (NCES D... |
-| 365 | `Education.FOUNDING_MIDDLE_1900` | `.719 / SchoolAttendance.COMMON_TODAY * FOUNDING_MIDDLE` | Of 1900's children of the middle grades, the share at school: the same, the common school's upper grades teaching them (a junior high of its own came in 1909). |
-| 368 | `Education.FOUNDING_HIGH_1900` | `.102` | Of 1900's teens, the share at high school: 10.2%, 630 thousand of the 6,152 thousand aged 14-17 in 1899-1900 (NCES Digest 2022, table 201.20), taught since a stage teaches the year's share of its a... |
-| 371 | `Education.FOUNDING_COLLEGE_1900` | `0` | Of 1900's people, the share with a college place in their town: none; the country's 977 colleges were one for 78,000 people (NCES Digest 2007, table 178). |
-| 374 | `Education.FOUNDING_UNIVERSITY_1900` | `0` | Of 1900's people, the share with a university place in their town: none, as for a college. |
-| 377 | `Education.FOUNDING_SCIENCE` | `2` | The scientists (UNIV_SCIENCE: engineering and medicine, a half each) of today's founding faculty: two, so that each field has one (a University's 44 for 2,000 places would give the founding's 28 le... |
-| 380 | `Education.FOUNDING_POLICY` | `2` | The policy staff (UNIV_POLICY: business and law, a half each) of today's founding faculty: two, so that each field has one. |
-| 383 | `Education.FOUNDING_SCIENCE_1900` | `2` | The scientists of a 1900 town's faculty: two, an experimental farm's (the Dominion's at Indian Head stood by a town of 768 in 1901 under one superintendent; the second est.). |
-| 386 | `Education.FOUNDING_POLICY_1900` | `0` | The policy staff of a 1900 town's faculty: none; no small town then had a school of business or of law. |
-| 427 | `Education.RETURN_ELASTICITY` | `1.3` | How hard the pay gap pulls people into a classroom. |
-| 430 | `Education.MAX_PARTICIPATION` | `.90` | However good the return, this share of the eligible is the most that go. |
-| 448 | `Education.ENROLMENT_RATE` | `1 / 60.0` | What fraction of the willing eligible pool starts a course in any month. |
-| 457 | `Education.ELEMENTARY_SHARE` | `4 / 7.0` | Ages 6-10 out of the CHILD band's 6-13. |
-| 1228 | `Education.MONTH_FIELDS` | `4` | Scalars appended to the state array on 2026-09-09. |
+| 337 | `Education.FOUNDING_ELEMENTARY` | `1` | Of today's elementary children, the share at school: all of them. |
+| 340 | `Education.FOUNDING_MIDDLE` | `1` | Of today's middle-school children, the share at school: all of them. |
+| 343 | `Education.FOUNDING_HIGH` | `.958` | Of today's teens, the share at high school: 95.8%, 16.7 million of the 17.4 million aged 14-17 (NCES Digest 2022, table 201.20, fall 2021). |
+| 346 | `Education.FOUNDING_COLLEGE` | `.0050` | Of today's people, the share studying full time at a two-year college: .50%, 1,643,235 of 331.9 million (NCES Digest 2022, table 303.60, fall 2021; 4,682,596 are enrolled). |
+| 349 | `Education.FOUNDING_UNIVERSITY` | `.0237` | Of today's people, the share studying full time for a first degree at a four-year institution: 2.37%, 7,856,529 of 331.9 million (NCES Digest 2022, table 303.60, fall 2021; of 13,977,255 enrolled, ... |
+| 352 | `Education.FOUNDING_BASIC_SEATS_1900` | `200` | Jerus: "Why so few fuking high school seats shouldnt they be equal?" (2026-12-12) sets equal founding seats for elementary, middle and high school in 1900. |
+| 355 | `Education.FOUNDING_COLLEGE_1900` | `0` | Of 1900's people, the share with a college place in their town: none; the country's 977 colleges were one for 78,000 people (NCES Digest 2007, table 178). |
+| 358 | `Education.FOUNDING_UNIVERSITY_1900` | `0` | Of 1900's people, the share with a university place in their town: none, as for a college. |
+| 361 | `Education.FOUNDING_SCIENCE` | `2` | The scientists (UNIV_SCIENCE: engineering and medicine, a half each) of today's founding faculty: two, so that each field has one (a University's 44 for 2,000 places would give the founding's 28 le... |
+| 364 | `Education.FOUNDING_POLICY` | `2` | The policy staff (UNIV_POLICY: business and law, a half each) of today's founding faculty: two, so that each field has one. |
+| 367 | `Education.FOUNDING_SCIENCE_1900` | `2` | The scientists of a 1900 town's faculty: two, an experimental farm's (the Dominion's at Indian Head stood by a town of 768 in 1901 under one superintendent; the second est.). |
+| 370 | `Education.FOUNDING_POLICY_1900` | `0` | The policy staff of a 1900 town's faculty: none; no small town then had a school of business or of law. |
+| 412 | `Education.RETURN_ELASTICITY` | `1.3` | How hard the pay gap pulls people into a classroom. |
+| 415 | `Education.MAX_PARTICIPATION` | `.90` | However good the return, this share of the eligible is the most that go. |
+| 433 | `Education.ENROLMENT_RATE` | `1 / 60.0` | What fraction of the willing eligible pool starts a course in any month. |
+| 442 | `Education.ELEMENTARY_SHARE` | `4 / 7.0` | Ages 6-10 out of the CHILD band's 6-13. |
+| 1213 | `Education.MONTH_FIELDS` | `4` | Scalars appended to the state array on 2026-09-09. |
 
 ### Equipment.java ([map](map/Equipment.md))
 
@@ -1670,7 +1668,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 337 | `EquipmentFit.BEST_FIRST` | `Comparator.comparingDouble(Verdict : : earningsOnCost).reversed().thenComparingInt(Verd...` | How R1b orders what pays: earnings on cost, the best first; the same earnings by template id and then piece id, so that no list order biases it. |
+| 421 | `EquipmentFit.BEST_FIRST` | `Comparator.comparingDouble(Verdict : : earningsOnCost).reversed().thenComparingInt(Verd...` | How R1b orders what pays: earnings on cost, the best first; the same earnings by template id and then piece id, so that no list order biases it. |
 
 ### Equity.java ([map](map/Equity.md))
 
@@ -1866,6 +1864,13 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 266 | `FirstHour.GOAL_WHERE` | `"Check your progress in Rankings or below Needs on the map."` | Where the goal card stands (GoalCard: under the needs bar, at the window's right). |
 | 269 | `FirstHour.KEYS` | `List.of(new Chip("space", "Space", "play and pause"), new Chip("speed", "← →", "slower,...` | The clock's keys (UserInterface's key filter: Space runs and stops it, Left and Right step the speed ladder). |
 | 353 | `FirstHour.POLICY_KINDS` | `Set.of(DecisionLog.TAX, DecisionLog.PROMISE)` | The decisions that stand for Policy seen: the taxes, and the promises with the wage floor and the standing subsidies (DecisionLog's kinds). |
+
+### FleetPlan.java ([map](map/FleetPlan.md))
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 137 | `FleetPlan.ProjectedCity.EMPTY` | `new ProjectedCity(Map.of(), Map.of(), 0)` |  |
+| 194 | `FleetPlan.Delivery.NONE` | `new Delivery(Map.of(), 0, 0, 0)` |  |
 
 ### FloatingRateNote.java ([map](map/FloatingRateNote.md))
 
@@ -2065,46 +2070,45 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1328 | `Game.STILL_EMPTY` | `(files, slot) -> noLongerEmpty(files, slot, "saved")` | Save then load's condition (REV-SVS1 round 2 #4): the slot its card offered as empty still empty, read under the slot's write lock. |
 | 1405 | `Game.AUTOSAVES_OFF_SINCE_A_MONTH_FAILED` | `"Autosaves are off since the simulation failed"` | The start of what an exit or a switch says while a month that failed outside a skip has turned the autosaves off (SVS1 REV #8). |
 | 1408 | `Game.AUTOSAVES_OFF_SINCE_A_SKIP_STOPPED` | `"Autosaves are off since a skip stopped part-way"` | The start of what an exit or a switch says after a skip stopped inside a month, its return point kept (SVS1 REV #8, UP6b). |
-| 2155 | `Game.FOUNDING_CASH` | `100_000 * PriceLevel.FACTOR` | What the founders leave in the treasury, in thousands: D$100M since 0.7.10 (D$2.5B before) - the founding village and one of the first big works; the city borrows for the rest. |
-| 2158 | `Game.FOUNDING_RESERVE_USD` | `25_000 * PriceLevel.FACTOR` | What the founders leave in the vault, in thousands of US dollars: US$25M since 0.7.10 (US$1B before), bought on day one at the opening rate - years of a young city's imports, three months of a town... |
-| 2161 | `Game.FOUNDERS_NOTE_MONTHS` | `120` | For this many months the screens say where the vault's first dollars came from; after that they are the city's own. |
-| 2503 | `Game.RISK_OFF_NAMED` | `{ "JPY", "CHF", "AUD" }` | The three the log names in a risk-off: the yen and the franc rise, the Australian dollar falls. |
-| 3047 | `Game.MAX_PENDING_MAP_BYTES` | `16 * 1024 * 1024` | Maximum compressed sidecar retained by a load: 16 MiB bounds optional map input independently of its expanded size. |
-| 4459 | `Game.FOUNDING_MONTH` | `1` | The month a city is founded in, which its first press runs. |
-| 4697 | `Game.STATIONS_SLOT` | `"Filling stations"` | Where the forecourts' word is filed among the month's investment lines (0.7.83): apart from the shops', as the bank's is. |
-| 4700 | `Game.LABS_SLOT` | `"Research labs"` | Where the Research Labs' word is filed among the month's investment lines (R4): apart from Business Services' own, as the forecourts' is. |
-| 8626 | `Game.COUNTDOWN_SLICES` | `16` | The countdown's own slices consider() asks before it searches: an order trimmed by fewer is decided slice by slice, as before 0.7.54. |
-| 8629 | `Game.PRIME_SCAN_SLICES` | `4096` | The largest order whose refusal asks every slice whether it would carry its interest at prime, as the countdown did; a larger one asks the four that decide it. |
-| 9868 | `Game.ForeignOffer.NONE` | `new ForeignOffer(0, 0, 0, 0)` | No trade at all: every figure nothing. |
-| 10870 | `Game.NO_GROUND_AHEAD` | `new GroundAhead(0, 0, 0, 0)` |  |
-| 11130 | `Game.BITUMEN_BINDER_SHARE` | `.05` | The share of an asphalt surface's weight that is bitumen: five per cent [R18]. |
-| 11668 | `Game.HOMES_FAMILIES_OWN` | `"families own homes in them"` | Why homes that stand are not the landlords' to sell to the city (HO1). |
-| 11761 | `Game.LAST_DEPOT_WORDS` | `"the last one builds"` | The words for the builders' last depot that demolishable() keeps (PT1-M4): what Construction's Pull down and the lit card say beside "17 of 18 can go". |
-| 12473 | `Game.LICENCE_COVER_TO_OPEN` | `.5` |  |
-| 13080 | `Game.BRIDGE_FOR_GOOD` | `"A bridge stands for good: taking one down is not built yet"` | Why a bridge cannot be demolished (ET6-C): one that stands is for good until the demolition of a bridge is built. |
-| 14043 | `Game.CENTS_PER_UNIT` | `100 / PriceLevel.FACTOR` | How many of the model's proceeds granules go to a unit of money: a hundred at today's prices, and a hundred over the founding's price level (PriceLevel.FACTOR) at the founding's, so a proceeds figu... |
-| 14710 | `Game.DEFAULT_OVERDRAFT_YEARS` | `1.0` | How deep the city may go before its foreign creditors are not paid. |
-| 14880 | `Game.NO_DOLLAR_FLOAT_OR_LINKED` | `"Floating-rate notes and inflation-linked bonds are issued at home only."` | What the treasury is told when it asks for a dollar floater or linker. |
-| 14924 | `Game.FOREIGN_QUOTE_ITERATIONS` | `50` | The most times the dollar quote's fixed point is walked; it settles to 1e-13 in a handful. |
-| 15085 | `Game.BUILD_NOTE_GRANULE` | `1000 * PriceLevel.FACTOR` | A founding-price bill granule retained for explicit quote fixtures; live funding and rollover use fundingLot() (SZ1). |
-| 17129 | `Game.BUILD_NOTE_MONTHS` | `6` | The term of the note the build screen offers when the treasury cannot pay for an order - the player's choice, and the only note sized to a gap since 0.7.0. |
-| 17141 | `Game.BUILD_BOND_YEARS` | `20` | The term of the bond the build screen offers beside the note (0.7.10): a long-lived asset financed with long-lived debt, the matching principle, so a plant is paid for over the years the city uses it. |
-| 17144 | `Game.BUILD_BOND_GRANULE` | `100 * PriceLevel.FACTOR` | A founding-price bond granule retained for explicit quote fixtures; live funding and rollover use fundingLot() (SZ1). |
-| 17172 | `Game.FIXED_ISSUE_COST` | `12 * PriceLevel.FACTOR` | Bond counsel, rating and printing. |
-| 17183 | `Game.UNDERWRITING_SPREAD` | `.0075` | Underwriter's spread, as a fraction of face: 0.75%, inside the 0.5-1% gross spread investment-grade issues pay (Melnik & Nissim, 2003). |
-| 17223 | `Game.MINIMUM_ISSUE_FLOOR` | `50 * PriceLevel.FACTOR` | The floor under minimumIssueSize(), in thousands: $50k, so a brand new city can still borrow. |
-| 19279 | `Game.SHORTFALL_DUST` | `1e-9` | Monetary rounding, as a share of the amount or of one founding thousand, whichever is larger. |
-| 19770 | `Game.AUTOSAVE_MONTHS` | `12` | How many months between autosaves. |
-| 20579 | `Game.RECORD_BACKLOG` | `6` | The most recorded months the writer may be behind by (a month's file and its history count as one, not yet all on disk): the clock then records nothing that month, and a skip waits. |
-| 20582 | `Game.RECORDING_NAME` | `"Recording"` | The name a recorded month's save carries in its header (the slot name a save has): the same whether the month was filled for the recording or shared with the autosave's. |
-| 20585 | `Game.RECORD_WAIT_MS` | `30_000` | The longest a skip waits for the writer to get inside RECORD_BACKLOG, in milliseconds, before it records nothing that month: a writer that cannot write must not hold the skip for ever. |
-| 20973 | `Game.AUTOSAVE_HOLDS_ANOTHER` | `"The autosave holds another city, put there outside this game, so this city was not sav...` | What an autosave's write says when slot 0 holds another city, put there outside this game (REV-SVS1 #3). |
-| 20976 | `Game.AUTOSAVE_UNREADABLE_NOW` | `"The autosave could not be read just now, so it was not written over.The next autosave ...` | What an autosave's write says when slot 0 holds a file this game cannot read at that moment (REV-SVS1 #3). |
-| 21887 | `Game.HoldingsPlan.NONE` | `new HoldingsPlan(0, 0, 0, 0, 0, java.util.List.of(), new double [ 0 ], new double [ 0 ]...` | A step that moves nothing. |
-| 21922 | `Game.HoldingsPlan.PRICE_WORDS` | `"the price is set at the press"` | Why every move of the press is quoted as an estimate (saleWords(), buyWords()). |
-| 21925 | `Game.HoldingsPlan.ESTIMATE_WORDS` | `"the month's repayments to the central bank come first, and " + PRICE_WORDS` | ...and a sale's, which the reserves may cut (saleWords()). |
-| 23189 | `Game.CENTRAL_BANK_LENT_BACK` | `"Advanced by the central bank to pay it(printed)"` | The treasury journal's line for what the central bank lent the treasury back of a payment to it past its reserves (centralBankLentBack()). |
-| 26551 | `Game.REFORMED_SINCE` | `"Not done: the money was reformed"` | What a page shows beside a call the gate refused; the inbox's line says why. |
+| 2184 | `Game.FOUNDING_CASH` | `100_000 * PriceLevel.FACTOR` | What the founders leave in the treasury, in thousands: D$100M since 0.7.10 (D$2.5B before) - the founding village and one of the first big works; the city borrows for the rest. |
+| 2187 | `Game.FOUNDING_RESERVE_USD` | `25_000 * PriceLevel.FACTOR` | What the founders leave in the vault, in thousands of US dollars: US$25M since 0.7.10 (US$1B before), bought on day one at the opening rate - years of a young city's imports, three months of a town... |
+| 2190 | `Game.FOUNDERS_NOTE_MONTHS` | `120` | For this many months the screens say where the vault's first dollars came from; after that they are the city's own. |
+| 2532 | `Game.RISK_OFF_NAMED` | `{ "JPY", "CHF", "AUD" }` | The three the log names in a risk-off: the yen and the franc rise, the Australian dollar falls. |
+| 3076 | `Game.MAX_PENDING_MAP_BYTES` | `16 * 1024 * 1024` | Maximum compressed sidecar retained by a load: 16 MiB bounds optional map input independently of its expanded size. |
+| 4488 | `Game.FOUNDING_MONTH` | `1` | The month a city is founded in, which its first press runs. |
+| 4727 | `Game.STATIONS_SLOT` | `"Filling stations"` | Where the forecourts' word is filed among the month's investment lines (0.7.83): apart from the shops', as the bank's is. |
+| 4730 | `Game.LABS_SLOT` | `"Research labs"` | Where the Research Labs' word is filed among the month's investment lines (R4): apart from Business Services' own, as the forecourts' is. |
+| 8702 | `Game.COUNTDOWN_SLICES` | `16` | The counted range used to measure a deep trim in OrderSearchCheck. |
+| 10075 | `Game.ForeignOffer.NONE` | `new ForeignOffer(0, 0, 0, 0)` | No trade at all: every figure nothing. |
+| 11123 | `Game.NO_GROUND_AHEAD` | `new GroundAhead(0, 0, 0, 0)` |  |
+| 11455 | `Game.BITUMEN_BINDER_SHARE` | `.05` | The share of an asphalt surface's weight that is bitumen: five per cent [R18]. |
+| 12006 | `Game.HOMES_FAMILIES_OWN` | `"families own homes in them"` | Why homes that stand are not the landlords' to sell to the city (HO1). |
+| 12099 | `Game.LAST_DEPOT_WORDS` | `"the last one builds"` | The words for the builders' last depot that demolishable() keeps (PT1-M4): what Construction's Pull down and the lit card say beside "17 of 18 can go". |
+| 12812 | `Game.LICENCE_COVER_TO_OPEN` | `.5` |  |
+| 13434 | `Game.BRIDGE_FOR_GOOD` | `"A bridge stands for good: taking one down is not built yet"` | Why a bridge cannot be demolished (ET6-C): one that stands is for good until the demolition of a bridge is built. |
+| 14574 | `Game.CENTS_PER_UNIT` | `100 / PriceLevel.FACTOR` | How many of the model's proceeds granules go to a unit of money: a hundred at today's prices, and a hundred over the founding's price level (PriceLevel.FACTOR) at the founding's, so a proceeds figu... |
+| 15241 | `Game.DEFAULT_OVERDRAFT_YEARS` | `1.0` | How deep the city may go before its foreign creditors are not paid. |
+| 15411 | `Game.NO_DOLLAR_FLOAT_OR_LINKED` | `"Floating-rate notes and inflation-linked bonds are issued at home only."` | What the treasury is told when it asks for a dollar floater or linker. |
+| 15455 | `Game.FOREIGN_QUOTE_ITERATIONS` | `50` | The most times the dollar quote's fixed point is walked; it settles to 1e-13 in a handful. |
+| 15616 | `Game.BUILD_NOTE_GRANULE` | `1000 * PriceLevel.FACTOR` | A founding-price bill granule retained for explicit quote fixtures; live funding and rollover use fundingLot() (SZ1). |
+| 17660 | `Game.BUILD_NOTE_MONTHS` | `6` | The term of the note the build screen offers when the treasury cannot pay for an order - the player's choice, and the only note sized to a gap since 0.7.0. |
+| 17672 | `Game.BUILD_BOND_YEARS` | `20` | The term of the bond the build screen offers beside the note (0.7.10): a long-lived asset financed with long-lived debt, the matching principle, so a plant is paid for over the years the city uses it. |
+| 17675 | `Game.BUILD_BOND_GRANULE` | `100 * PriceLevel.FACTOR` | A founding-price bond granule retained for explicit quote fixtures; live funding and rollover use fundingLot() (SZ1). |
+| 17703 | `Game.FIXED_ISSUE_COST` | `12 * PriceLevel.FACTOR` | Bond counsel, rating and printing. |
+| 17714 | `Game.UNDERWRITING_SPREAD` | `.0075` | Underwriter's spread, as a fraction of face: 0.75%, inside the 0.5-1% gross spread investment-grade issues pay (Melnik & Nissim, 2003). |
+| 17754 | `Game.MINIMUM_ISSUE_FLOOR` | `50 * PriceLevel.FACTOR` | The floor under minimumIssueSize(), in thousands: $50k, so a brand new city can still borrow. |
+| 19810 | `Game.SHORTFALL_DUST` | `1e-9` | Monetary rounding, as a share of the amount or of one founding thousand, whichever is larger. |
+| 20301 | `Game.AUTOSAVE_MONTHS` | `12` | How many months between autosaves. |
+| 21111 | `Game.RECORD_BACKLOG` | `6` | The most recorded months the writer may be behind by (a month's file and its history count as one, not yet all on disk): the clock then records nothing that month, and a skip waits. |
+| 21114 | `Game.RECORDING_NAME` | `"Recording"` | The name a recorded month's save carries in its header (the slot name a save has): the same whether the month was filled for the recording or shared with the autosave's. |
+| 21117 | `Game.RECORD_WAIT_MS` | `30_000` | The longest a skip waits for the writer to get inside RECORD_BACKLOG, in milliseconds, before it records nothing that month: a writer that cannot write must not hold the skip for ever. |
+| 21505 | `Game.AUTOSAVE_HOLDS_ANOTHER` | `"The autosave holds another city, put there outside this game, so this city was not sav...` | What an autosave's write says when slot 0 holds another city, put there outside this game (REV-SVS1 #3). |
+| 21508 | `Game.AUTOSAVE_UNREADABLE_NOW` | `"The autosave could not be read just now, so it was not written over.The next autosave ...` | What an autosave's write says when slot 0 holds a file this game cannot read at that moment (REV-SVS1 #3). |
+| 22419 | `Game.HoldingsPlan.NONE` | `new HoldingsPlan(0, 0, 0, 0, 0, java.util.List.of(), new double [ 0 ], new double [ 0 ]...` | A step that moves nothing. |
+| 22454 | `Game.HoldingsPlan.PRICE_WORDS` | `"the price is set at the press"` | Why every move of the press is quoted as an estimate (saleWords(), buyWords()). |
+| 22457 | `Game.HoldingsPlan.ESTIMATE_WORDS` | `"the month's repayments to the central bank come first, and " + PRICE_WORDS` | ...and a sale's, which the reserves may cut (saleWords()). |
+| 23721 | `Game.CENTRAL_BANK_LENT_BACK` | `"Advanced by the central bank to pay it(printed)"` | The treasury journal's line for what the central bank lent the treasury back of a payment to it past its reserves (centralBankLentBack()). |
+| 27088 | `Game.REFORMED_SINCE` | `"Not done: the money was reformed"` | What a page shows beside a call the gate refused; the inbox's line says why. |
 
 ### GameFiles.java ([map](map/GameFiles.md))
 
@@ -2160,7 +2164,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 7351 | `GameVersion.VERSION` | `"0.9.355"` | Bump on release. |
+| 7351 | `GameVersion.VERSION` | `"0.9.356"` | Bump on release. |
 | 8387 | `GameVersion.SAVE_FORMAT` | `69` | MKT1: the fare applied, the rider split and the fares banked cannot be recovered from format 68 after the fare policy has moved. |
 | 8390 | `GameVersion.LAUNCH_SAVE_FORMAT` | `0` | The distributed final demo's format, pinned at launch forever; zero keeps prelaunch floor bumps. |
 | 8398 | `GameVersion.OLDEST_LOADABLE_FORMAT` | `69` | The oldest save format this build loads. |
@@ -2492,40 +2496,40 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 41 | `HomeMarket.COMMON_REPAIR` | `.3` | The share of a recipe's repairs that is the building's, paid through the common fee: the roof, the lifts and the halls (game policy, 70/30 with the units' own). |
-| 43 | `HomeMarket.PASS` | `.4` | How much of the lender's rate move the landlords' cap rate passes into a home's value (estimated). |
-| 45 | `HomeMarket.MIN_CAP` | `.02` | The least cap rate the lender's value is struck at: no home is worth more than 50 years of its net rent (estimated). |
-| 47 | `HomeMarket.EPS` | `.5` | How far the quote leans toward demand when the funded matches sought and the homes offered are fully apart (estimated). |
-| 49 | `HomeMarket.QUOTE_LAG` | `12` | The months the quote takes to close its gap to what it leans toward: it is sticky (estimated, resale clearing is slow). |
-| 51 | `HomeMarket.SELL_PACE` | `.004` | The share of its stock of a class Real Estate lists in a month, at the full gap (estimated). |
-| 53 | `HomeMarket.SELL_GAP` | `.1` | The quote's gap over the lender's value at which Real Estate lists at the full pace (estimated). |
-| 55 | `HomeMarket.NATURAL_VACANCY` | `.07` | The share of a class's homes to let that stands empty in an ordinary year: the U.S. |
-| 57 | `HomeMarket.VACANCY_LAG` | `12` | The months the class's empty share is averaged over (its running mean): a home's lease, and a new building's letting up. |
-| 59 | `HomeMarket.MARKDOWN` | `.01` | The share an exit's ask falls each month it stays listed and unsold, a cohort's or Real Estate's: RES1's starting value (spec-real-estate 7.3, ★6; 0.5% and 2% are its sensitivity, docs/queue/RES5-n... |
-| 61 | `HomeMarket.ASK_TICK` | `PriceLevel.atFounding(.01)` | The least an exit asks: today's cent priced at the founding's level (times PriceLevel.FACTOR, EP1), so an unsold home is held at it and never given away, and a city at any price level asks on the s... |
-| 63 | `HomeMarket.JOIN_STEPS` | `2` | The most markdown steps under their own struck ask that homes taken in go to join a row their seller already asks of the class (RES5, entering()): a home asks under its own schedule by less than th... |
-| 65 | `HomeMarket.GRID_EPS` | `1e-12` | The rounding a price is read on the ask grid with (gridFloor()): an ask marked down a step lands on the grid point under it, not the one below that. |
-| 67 | `HomeMarket.SPARE_MONTHS` | `3` | The months of its operating outgoings Real Estate keeps before it spends its cash on a cohort's homes (estimated). |
-| 69 | `HomeMarket.DEFAULT_RATE` | `1.0 / 9` | The share of the homes in arrears that default in a month: a ninth, three months to the lender's sale (estimated). |
-| 71 | `HomeMarket.CURE` | `.08` | The share of each amount an owner owes on a home (the loan's arrears, fees, tax and upkeep) that the next month's bill adds to be paid down: 8% a month (estimated). |
-| 73 | `HomeMarket.ARREARS_MONTHS` | `3` | The months the homes behind take to reach the share of the homes whose bill went unpaid: arrears are three consecutive months unpaid (the lender's definition, estimated). |
-| 75 | `HomeMarket.MAX_CONSIDERED` | `12` | The most offers a group of buyers weighs in a month: a household looks at about a dozen homes (estimated). |
-| 77 | `HomeMarket.MAX_LOTS` | `4` | The most lots of one class at different prices (a class's estates and leavers, waiting longer and cheaper) that list holds (estimated). |
-| 79 | `HomeMarket.MAX_SHADOWS` | `3` | The most classes Real Estate does not list that a list holds besides the homes for sale, so demand for them is read (estimated). |
-| 81 | `HomeMarket.WANT_YOUNG` | `.36` | The share of a young working cell's households (18 to 34) that want to own their home, the brief's figure (estimated). |
-| 83 | `HomeMarket.WANT_ESTABLISHED` | `.68` | The share of an established working cell's households (35 to 69) that want to own their home (estimated). |
-| 85 | `HomeMarket.WANT_RETIRED` | `.80` | The share of a retired cell's households that want to own their home (estimated). |
-| 87 | `HomeMarket.BUY_PACE` | `1.0 / 3` | The share of the gap between the homes a cell wants to own and the ones it owns that its households try to buy in a year: a third (estimated). |
-| 90 | `HomeMarket.DUST` | `1e-9` | The slack, relative to the figure, that a sum of products may differ from the stock before a closing calls it more than there is. |
-| 92 | `HomeMarket.ROUNDING` | `1e-12` | A sale of all of a row's homes but this share of them is a sale of them all: what is left is the arithmetic's. |
-| 108 | `HomeMarket.EXIT_HOMES_IN` | `"homes put up by Real Estate's exits", EXIT_VALUE_IN = "exits' asks put up", EXIT_HOMES...` | The exits' flows (RES5): Real Estate's homes put up for sale and their asks at intake; its exits' homes sold, what they fetched and their months on the market (a sum of homes x months: its mean is ... |
-| 116 | `HomeMarket.CLOSING_TAX_PAID` | `"closing tax", PREMIUMS = "premiums", LOANS_ADVANCED = "loans advanced", DOWN_PAYMENTS ...` | The month's flows by name: money lines unless the name starts with "homes" (a count). |
-| 131 | `HomeMarket.STAGE_HOMES` | `"homes that moved stage", TRADED_UP = "homes put up to trade up", TRADED_DOWN = "homes ...` | HO2's flows (trades()): the homes the month's stage movers brought into the cells that buy; the homes their traders sought, of which those they bought that month and those whose owners found no doo... |
-| 134 | `HomeMarket.SELLERS` | `{ "Real Estate", "estate", "outbound", "default", "spare", "trade" }` |  |
-| 470 | `HomeMarket.Closed.NONE` | `new Closed(0, 0, 0, 0, 0, 0, 0, 0)` |  |
-| 1397 | `HomeMarket.ASKS_HELD` | `1<<16` | The most grid points askAt() holds (SSP1): past them it works the point out each time, as it did. |
-| 1627 | `HomeMarket.OLDEST_FIRST` | `(a, b) -> Integer.compare(b.age, a.age)` | WRS1: a lot's rows in the order its sale takes them (sellLot()), the longest listed first; rows listed as long keep the lot's order, and share. |
-| 2353 | `HomeMarket.TRADE_LEAST` | `1e-6` | The fewest homes a trade of the month closes (REV-HO2): a trade whose asks come to less closes none of them and its traders keep their homes. |
+| 42 | `HomeMarket.COMMON_REPAIR` | `.3` | The share of a recipe's repairs that is the building's, paid through the common fee: the roof, the lifts and the halls (game policy, 70/30 with the units' own). |
+| 44 | `HomeMarket.PASS` | `.4` | How much of the lender's rate move the landlords' cap rate passes into a home's value (estimated). |
+| 46 | `HomeMarket.MIN_CAP` | `.02` | The least cap rate the lender's value is struck at: no home is worth more than 50 years of its net rent (estimated). |
+| 48 | `HomeMarket.EPS` | `.5` | How far the quote leans toward demand when the funded matches sought and the homes offered are fully apart (estimated). |
+| 50 | `HomeMarket.QUOTE_LAG` | `12` | The months the quote takes to close its gap to what it leans toward: it is sticky (estimated, resale clearing is slow). |
+| 52 | `HomeMarket.SELL_PACE` | `.004` | The share of its stock of a class Real Estate lists in a month, at the full gap (estimated). |
+| 54 | `HomeMarket.SELL_GAP` | `.1` | The quote's gap over the lender's value at which Real Estate lists at the full pace (estimated). |
+| 56 | `HomeMarket.NATURAL_VACANCY` | `.07` | The share of a class's homes to let that stands empty in an ordinary year: the U.S. |
+| 58 | `HomeMarket.VACANCY_LAG` | `12` | The months the class's empty share is averaged over (its running mean): a home's lease, and a new building's letting up. |
+| 60 | `HomeMarket.MARKDOWN` | `.01` | The share an exit's ask falls each month it stays listed and unsold, a cohort's or Real Estate's: RES1's starting value (spec-real-estate 7.3, ★6; 0.5% and 2% are its sensitivity, docs/queue/RES5-n... |
+| 62 | `HomeMarket.ASK_TICK` | `PriceLevel.atFounding(.01)` | The least an exit asks: today's cent priced at the founding's level (times PriceLevel.FACTOR, EP1), so an unsold home is held at it and never given away, and a city at any price level asks on the s... |
+| 64 | `HomeMarket.JOIN_STEPS` | `2` | The most markdown steps under their own struck ask that homes taken in go to join a row their seller already asks of the class (RES5, entering()): a home asks under its own schedule by less than th... |
+| 66 | `HomeMarket.GRID_EPS` | `1e-12` | The rounding a price is read on the ask grid with (gridFloor()): an ask marked down a step lands on the grid point under it, not the one below that. |
+| 68 | `HomeMarket.SPARE_MONTHS` | `3` | The months of its operating outgoings Real Estate keeps before it spends its cash on a cohort's homes (estimated). |
+| 70 | `HomeMarket.DEFAULT_RATE` | `1.0 / 9` | The share of the homes in arrears that default in a month: a ninth, three months to the lender's sale (estimated). |
+| 72 | `HomeMarket.CURE` | `.08` | The share of each amount an owner owes on a home (the loan's arrears, fees, tax and upkeep) that the next month's bill adds to be paid down: 8% a month (estimated). |
+| 74 | `HomeMarket.ARREARS_MONTHS` | `3` | The months the homes behind take to reach the share of the homes whose bill went unpaid: arrears are three consecutive months unpaid (the lender's definition, estimated). |
+| 76 | `HomeMarket.MAX_CONSIDERED` | `12` | The most offers a group of buyers weighs in a month: a household looks at about a dozen homes (estimated). |
+| 78 | `HomeMarket.MAX_LOTS` | `4` | The most lots of one class at different prices (a class's estates and leavers, waiting longer and cheaper) that list holds (estimated). |
+| 80 | `HomeMarket.MAX_SHADOWS` | `3` | The most classes Real Estate does not list that a list holds besides the homes for sale, so demand for them is read (estimated). |
+| 82 | `HomeMarket.WANT_YOUNG` | `.36` | The share of a young working cell's households (18 to 34) that want to own their home, the brief's figure (estimated). |
+| 84 | `HomeMarket.WANT_ESTABLISHED` | `.68` | The share of an established working cell's households (35 to 69) that want to own their home (estimated). |
+| 86 | `HomeMarket.WANT_RETIRED` | `.80` | The share of a retired cell's households that want to own their home (estimated). |
+| 88 | `HomeMarket.BUY_PACE` | `1.0 / 3` | The share of the gap between the homes a cell wants to own and the ones it owns that its households try to buy in a year: a third (estimated). |
+| 91 | `HomeMarket.DUST` | `1e-9` | The slack, relative to the figure, that a sum of products may differ from the stock before a closing calls it more than there is. |
+| 93 | `HomeMarket.ROUNDING` | `1e-12` | A sale of all of a row's homes but this share of them is a sale of them all: what is left is the arithmetic's. |
+| 109 | `HomeMarket.EXIT_HOMES_IN` | `"homes put up by Real Estate's exits", EXIT_VALUE_IN = "exits' asks put up", EXIT_HOMES...` | The exits' flows (RES5): Real Estate's homes put up for sale and their asks at intake; its exits' homes sold, what they fetched and their months on the market (a sum of homes x months: its mean is ... |
+| 117 | `HomeMarket.CLOSING_TAX_PAID` | `"closing tax", PREMIUMS = "premiums", LOANS_ADVANCED = "loans advanced", DOWN_PAYMENTS ...` | The month's flows by name: money lines unless the name starts with "homes" (a count). |
+| 132 | `HomeMarket.STAGE_HOMES` | `"homes that moved stage", TRADED_UP = "homes put up to trade up", TRADED_DOWN = "homes ...` | HO2's flows (trades()): the homes the month's stage movers brought into the cells that buy; the homes their traders sought, of which those they bought that month and those whose owners found no doo... |
+| 135 | `HomeMarket.SELLERS` | `{ "Real Estate", "estate", "outbound", "default", "spare", "trade" }` |  |
+| 471 | `HomeMarket.Closed.NONE` | `new Closed(0, 0, 0, 0, 0, 0, 0, 0)` |  |
+| 1403 | `HomeMarket.ASKS_HELD` | `1<<16` | The most grid points askAt() holds (SSP1): past them it works the point out each time, as it did. |
+| 1633 | `HomeMarket.OLDEST_FIRST` | `(a, b) -> Integer.compare(b.age, a.age)` | WRS1: a lot's rows in the order its sale takes them (sellLot()), the longest listed first; rows listed as long keep the lot's order, and share. |
+| 2359 | `HomeMarket.TRADE_LEAST` | `1e-6` | The fewest homes a trade of the month closes (REV-HO2): a trade whose asks come to less closes none of them and its traders keep their homes. |
 
 ### Household.java ([map](map/Household.md))
 
@@ -2591,44 +2595,44 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 709 | `HouseholdBalance.BoardStrike.NONE` | `new BoardStrike(java.util.Map.of(), java.util.Map.of(), 0)` |  |
 | 822 | `HouseholdBalance.EVERY_HOME` | `new Household.HomeKey(0, null, false), EVERY_HOME_LOST = EVERY_HOME.destroyed()` | The kinds a census quote's homes are: those that stand, and those lost. |
 | 864 | `HouseholdBalance.HousingRoute.NONE` | `new HousingRoute(java.util.Map.of(), java.util.Map.of())` |  |
-| 2660 | `HouseholdBalance.EMPTY_CELL` | `.5` | Minimum cohort for the existing optional eligibility paths; actual positive financial recipients still settle. |
-| 2842 | `HouseholdBalance.FLOW_RETIRE` | `0, FLOW_AGE_ON = 1, FLOW_DIE_ADULT = 2, FLOW_DIE_SENIOR = 3, FLOW_DIE_ELDER = 4, FLOW_L...` | Slots of the month's flows, as setFlows() strikes them and flowsToSave() writes them: the shares of a band, and the evicted who left, a share of the out of work off benefits: every slot a share, so... |
-| 2850 | `HouseholdBalance.RETIRING` | `0, AGEING_ON = 1, PARTNER_DIES = 2, DYING_ALONE = 3, LEAVING = 4, MOVING_UP = 5, FLOW_K...` | The kinds of flow, for the month's record (getFlowHouseholds(), getFlowSavings()); MOVING_UP is the young turning 35 (HS2). |
-| 2980 | `HouseholdBalance.OUT_OF_THE_CITY` | `- 1, AN_ESTATE = - 2` | A Move's destination when it leaves the city, or is an estate. |
-| 3815 | `HouseholdBalance.CAR_LIFE_MONTHS` | `180` | How long a car lasts. |
-| 3827 | `HouseholdBalance.CAR_ADOPTION` | `.02` | What share of the households who have never owned a car buy one in a month, before they are asked whether they can afford it. |
-| 3855 | `HouseholdBalance.TRANSIT_DETERRENT` | `.5` | How much of the wanting a fully-served transit system takes away. |
-| 3914 | `HouseholdBalance.CAR_DEPOSIT` | `.20` | The least of a car's price a household must find in cash before a lender will put up the rest. |
-| 3940 | `HouseholdBalance.CAR_CREDIT_SHARE` | `.5` | How much of what a household could still borrow a lender will actually advance against a car. |
-| 3999 | `HouseholdBalance.USED_CAR_FLOOR` | `.15` | What a scrapper pays, as a share of a new car. |
-| 4008 | `HouseholdBalance.USED_CAR_CEILING` | `.70` | ...and what one fetches when buyers are queueing, on the same terms. |
-| 4358 | `HouseholdBalance.CAR_SALE_HORIZON_MONTHS` | `CREDIT_LIMIT_MONTHS` | How far ahead a household looks before it decides the car has to go. |
-| 4440 | `HouseholdBalance.FOOD_ASSISTANCE_MEANS_SHARE` | `.5` | A household is eligible for food assistance when a basket a head would take more than this share of what it has after its fixed bills and its investment income over the year: half. |
-| 4454 | `HouseholdBalance.MEANS_INCOME_MONTHS` | `12` | Months the means test's investment income is smoothed over, as an exponential average - a twelfth of the gap a month, the year Expectations smooths inflation over (0.7.45; the UI spec's B16). |
-| 5161 | `HouseholdBalance.MIN_MOVE` | `PriceLevel.atFounding(1e-12)` |  |
-| 5373 | `HouseholdBalance.HOUSEHOLD_PAPER_APPETITE` | `20` | The share of an issue the households take, per unit of spread between its yield and the deposit rate: 20 - a fifth of an issue for each point. |
-| 5376 | `HouseholdBalance.MAX_HOUSEHOLD_PAPER_SHARE` | `.5` | ...and, for a BUSINESS issue, never more than this share of one: half, because a bond market with no bank in it is no longer the bank's market (BondMarket). |
-| 6553 | `HouseholdBalance.SHARE_CUSHION_MONTHS` | `3` | Months of take-home, or of the month's outgoings where they are more (cushion()), a household keeps in the bank before it buys a share; months of take-home its spending budgets leave there (spendin... |
-| 6605 | `HouseholdBalance.SHARE_OF_EXCESS` | `.30` | The share of what is past the cushion it puts into one offering. |
-| 6962 | `HouseholdBalance.CELL_SLOTS_BEFORE_SHARES` | `8` | Figures carried per cell before the shares were appended (2026-09-10, evening). |
-| 6965 | `HouseholdBalance.CELL_SLOTS_BEFORE_ABROAD` | `CELL_SLOTS_BEFORE_SHARES + Equity.COMPANIES.length` | ...and before the dollars abroad were (2026-09-11). |
-| 6968 | `HouseholdBalance.CELL_SLOTS_BEFORE_STUDENT_DEBT` | `CELL_SLOTS_BEFORE_ABROAD + 1` | ...and before the student loans were (2026-09-11, afternoon). |
-| 6971 | `HouseholdBalance.CELL_SLOTS_BEFORE_CARS` | `CELL_SLOTS_BEFORE_STUDENT_DEBT + 1` | ...and before the cars were (2026-09-16). |
-| 6974 | `HouseholdBalance.CELL_SLOTS_BEFORE_INVESTMENT_INCOME` | `CELL_SLOTS_BEFORE_CARS + 1` | ...and before the month's investment income was (2026-09-17). |
-| 6984 | `HouseholdBalance.CELL_SLOTS_BEFORE_MEALS` | `CELL_SLOTS_BEFORE_INVESTMENT_INCOME + 1` | ...and the dinners, appended 2026-09-18. |
-| 6994 | `HouseholdBalance.CELL_SLOTS_BEFORE_CARE` | `CELL_SLOTS_BEFORE_MEALS + 1` | ...and the share of the cell's people who paid for care, appended 2026-09-19. |
-| 7003 | `HouseholdBalance.CELL_SLOTS_BEFORE_PAPER` | `CELL_SLOTS_BEFORE_CARE + 1` | ...and the city's paper, appended 2026-09-22 (0.7.1). |
-| 7015 | `HouseholdBalance.CELL_SLOTS_BEFORE_BONDS` | `CELL_SLOTS_BEFORE_PAPER + 1` | ...and the cell's bonds at face, all together, appended 0.7.12: since round 2 the sum of what it holds bond by bond (saved under its own key, householdBondsByCell), and in a round-1 save its claim ... |
-| 7029 | `HouseholdBalance.CELL_SLOTS_BEFORE_GROCERIES` | `CELL_SLOTS_BEFORE_BONDS + 1` | ...and the last sale's groceries, appended 0.7.43: the baskets each household got, the baskets it asked for at the price, the baskets it needed, and the food assistance paid on them - written at th... |
-| 7037 | `HouseholdBalance.CELL_SLOTS_BEFORE_MEANS_INCOME` | `CELL_SLOTS_BEFORE_GROCERIES + 4` | ...and the investment income the food assistance means test reads, smoothed over MEANS_INCOME_MONTHS, appended 0.7.45. |
-| 7047 | `HouseholdBalance.CELL_SLOTS_BEFORE_AFTER_FIXED` | `CELL_SLOTS_BEFORE_MEANS_INCOME + 1` | ...and before each cell's income after its fixed bills was carried (A4). |
-| 7050 | `HouseholdBalance.CELL_SLOTS_BEFORE_BASIS` | `CELL_SLOTS_BEFORE_AFTER_FIXED + 1` | Figures carried per cell, in the order toCellSaveArray() writes them: the eight, a share count per company, the dollars abroad, the student loan, the cars, the month's investment income, the month'... |
-| 7052 | `HouseholdBalance.CELL_SLOTS_BEFORE_SECURED_TAX` | `CELL_SLOTS_BEFORE_BASIS + Equity.COMPANIES.length + 2` | Basis by company, loss carry and the current month's taxable gains appended by HT1. |
-| 7054 | `HouseholdBalance.CELL_SLOTS_BEFORE_CARDS` | `CELL_SLOTS_BEFORE_SECURED_TAX + 2 * Equity.COMPANIES.length` | The tagged units and limited claims, appended after the basis checkpoint. |
-| 7056 | `HouseholdBalance.CELL_SLOTS_BEFORE_EVERYDAY` | `CELL_SLOTS_BEFORE_CARDS + 16` | Four card stocks, ten settled figures and two pending departure positions (HC1). |
-| 7058 | `HouseholdBalance.CELL_SLOTS` | `CELL_SLOTS_BEFORE_EVERYDAY + 1` | The plan's everyday spending, the cushion's measure of spending (ASH4); an older save reads it as nothing until the month plans. |
-| 7623 | `HouseholdBalance.MONEY_DUST` | `1e-9` | Founding-money slack for spending and amounts recovered from a save. |
-| 7631 | `HouseholdBalance.HOME_DUST` | `1e-9` | How far, relative to the figure, a total taken apart into households and put back may differ before addHomes() or a restore calls it more than there is. |
+| 2665 | `HouseholdBalance.EMPTY_CELL` | `.5` | Minimum cohort for the existing optional eligibility paths; actual positive financial recipients still settle. |
+| 2847 | `HouseholdBalance.FLOW_RETIRE` | `0, FLOW_AGE_ON = 1, FLOW_DIE_ADULT = 2, FLOW_DIE_SENIOR = 3, FLOW_DIE_ELDER = 4, FLOW_L...` | Slots of the month's flows, as setFlows() strikes them and flowsToSave() writes them: the shares of a band, and the evicted who left, a share of the out of work off benefits: every slot a share, so... |
+| 2855 | `HouseholdBalance.RETIRING` | `0, AGEING_ON = 1, PARTNER_DIES = 2, DYING_ALONE = 3, LEAVING = 4, MOVING_UP = 5, FLOW_K...` | The kinds of flow, for the month's record (getFlowHouseholds(), getFlowSavings()); MOVING_UP is the young turning 35 (HS2). |
+| 2985 | `HouseholdBalance.OUT_OF_THE_CITY` | `- 1, AN_ESTATE = - 2` | A Move's destination when it leaves the city, or is an estate. |
+| 3820 | `HouseholdBalance.CAR_LIFE_MONTHS` | `180` | How long a car lasts. |
+| 3832 | `HouseholdBalance.CAR_ADOPTION` | `.02` | What share of the households who have never owned a car buy one in a month, before they are asked whether they can afford it. |
+| 3860 | `HouseholdBalance.TRANSIT_DETERRENT` | `.5` | How much of the wanting a fully-served transit system takes away. |
+| 3919 | `HouseholdBalance.CAR_DEPOSIT` | `.20` | The least of a car's price a household must find in cash before a lender will put up the rest. |
+| 3945 | `HouseholdBalance.CAR_CREDIT_SHARE` | `.5` | How much of what a household could still borrow a lender will actually advance against a car. |
+| 4004 | `HouseholdBalance.USED_CAR_FLOOR` | `.15` | What a scrapper pays, as a share of a new car. |
+| 4013 | `HouseholdBalance.USED_CAR_CEILING` | `.70` | ...and what one fetches when buyers are queueing, on the same terms. |
+| 4363 | `HouseholdBalance.CAR_SALE_HORIZON_MONTHS` | `CREDIT_LIMIT_MONTHS` | How far ahead a household looks before it decides the car has to go. |
+| 4445 | `HouseholdBalance.FOOD_ASSISTANCE_MEANS_SHARE` | `.5` | A household is eligible for food assistance when a basket a head would take more than this share of what it has after its fixed bills and its investment income over the year: half. |
+| 4459 | `HouseholdBalance.MEANS_INCOME_MONTHS` | `12` | Months the means test's investment income is smoothed over, as an exponential average - a twelfth of the gap a month, the year Expectations smooths inflation over (0.7.45; the UI spec's B16). |
+| 5166 | `HouseholdBalance.MIN_MOVE` | `PriceLevel.atFounding(1e-12)` |  |
+| 5378 | `HouseholdBalance.HOUSEHOLD_PAPER_APPETITE` | `20` | The share of an issue the households take, per unit of spread between its yield and the deposit rate: 20 - a fifth of an issue for each point. |
+| 5381 | `HouseholdBalance.MAX_HOUSEHOLD_PAPER_SHARE` | `.5` | ...and, for a BUSINESS issue, never more than this share of one: half, because a bond market with no bank in it is no longer the bank's market (BondMarket). |
+| 6558 | `HouseholdBalance.SHARE_CUSHION_MONTHS` | `3` | Months of take-home, or of the month's outgoings where they are more (cushion()), a household keeps in the bank before it buys a share; months of take-home its spending budgets leave there (spendin... |
+| 6610 | `HouseholdBalance.SHARE_OF_EXCESS` | `.30` | The share of what is past the cushion it puts into one offering. |
+| 6967 | `HouseholdBalance.CELL_SLOTS_BEFORE_SHARES` | `8` | Figures carried per cell before the shares were appended (2026-09-10, evening). |
+| 6970 | `HouseholdBalance.CELL_SLOTS_BEFORE_ABROAD` | `CELL_SLOTS_BEFORE_SHARES + Equity.COMPANIES.length` | ...and before the dollars abroad were (2026-09-11). |
+| 6973 | `HouseholdBalance.CELL_SLOTS_BEFORE_STUDENT_DEBT` | `CELL_SLOTS_BEFORE_ABROAD + 1` | ...and before the student loans were (2026-09-11, afternoon). |
+| 6976 | `HouseholdBalance.CELL_SLOTS_BEFORE_CARS` | `CELL_SLOTS_BEFORE_STUDENT_DEBT + 1` | ...and before the cars were (2026-09-16). |
+| 6979 | `HouseholdBalance.CELL_SLOTS_BEFORE_INVESTMENT_INCOME` | `CELL_SLOTS_BEFORE_CARS + 1` | ...and before the month's investment income was (2026-09-17). |
+| 6989 | `HouseholdBalance.CELL_SLOTS_BEFORE_MEALS` | `CELL_SLOTS_BEFORE_INVESTMENT_INCOME + 1` | ...and the dinners, appended 2026-09-18. |
+| 6999 | `HouseholdBalance.CELL_SLOTS_BEFORE_CARE` | `CELL_SLOTS_BEFORE_MEALS + 1` | ...and the share of the cell's people who paid for care, appended 2026-09-19. |
+| 7008 | `HouseholdBalance.CELL_SLOTS_BEFORE_PAPER` | `CELL_SLOTS_BEFORE_CARE + 1` | ...and the city's paper, appended 2026-09-22 (0.7.1). |
+| 7020 | `HouseholdBalance.CELL_SLOTS_BEFORE_BONDS` | `CELL_SLOTS_BEFORE_PAPER + 1` | ...and the cell's bonds at face, all together, appended 0.7.12: since round 2 the sum of what it holds bond by bond (saved under its own key, householdBondsByCell), and in a round-1 save its claim ... |
+| 7034 | `HouseholdBalance.CELL_SLOTS_BEFORE_GROCERIES` | `CELL_SLOTS_BEFORE_BONDS + 1` | ...and the last sale's groceries, appended 0.7.43: the baskets each household got, the baskets it asked for at the price, the baskets it needed, and the food assistance paid on them - written at th... |
+| 7042 | `HouseholdBalance.CELL_SLOTS_BEFORE_MEANS_INCOME` | `CELL_SLOTS_BEFORE_GROCERIES + 4` | ...and the investment income the food assistance means test reads, smoothed over MEANS_INCOME_MONTHS, appended 0.7.45. |
+| 7052 | `HouseholdBalance.CELL_SLOTS_BEFORE_AFTER_FIXED` | `CELL_SLOTS_BEFORE_MEANS_INCOME + 1` | ...and before each cell's income after its fixed bills was carried (A4). |
+| 7055 | `HouseholdBalance.CELL_SLOTS_BEFORE_BASIS` | `CELL_SLOTS_BEFORE_AFTER_FIXED + 1` | Figures carried per cell, in the order toCellSaveArray() writes them: the eight, a share count per company, the dollars abroad, the student loan, the cars, the month's investment income, the month'... |
+| 7057 | `HouseholdBalance.CELL_SLOTS_BEFORE_SECURED_TAX` | `CELL_SLOTS_BEFORE_BASIS + Equity.COMPANIES.length + 2` | Basis by company, loss carry and the current month's taxable gains appended by HT1. |
+| 7059 | `HouseholdBalance.CELL_SLOTS_BEFORE_CARDS` | `CELL_SLOTS_BEFORE_SECURED_TAX + 2 * Equity.COMPANIES.length` | The tagged units and limited claims, appended after the basis checkpoint. |
+| 7061 | `HouseholdBalance.CELL_SLOTS_BEFORE_EVERYDAY` | `CELL_SLOTS_BEFORE_CARDS + 16` | Four card stocks, ten settled figures and two pending departure positions (HC1). |
+| 7063 | `HouseholdBalance.CELL_SLOTS` | `CELL_SLOTS_BEFORE_EVERYDAY + 1` | The plan's everyday spending, the cushion's measure of spending (ASH4); an older save reads it as nothing until the month plans. |
+| 7628 | `HouseholdBalance.MONEY_DUST` | `1e-9` | Founding-money slack for spending and amounts recovered from a save. |
+| 7636 | `HouseholdBalance.HOME_DUST` | `1e-9` | How far, relative to the figure, a total taken apart into households and put back may differ before addHomes() or a restore calls it more than there is. |
 
 ### HouseholdBooks.java ([map](map/HouseholdBooks.md))
 
@@ -2876,6 +2880,14 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 |---:|---|---|---|
 | 29 | `InterimLoan.TYPE` | `"INTERIM-LOAN"` | The type a save carries it under; Game's load reads it back as this class. |
 
+### JobQualifications.java ([map](map/JobQualifications.md))
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 12 | `JobQualifications.FIRST_YEAR` | `1910` | The first year of the adult high school attainment series. |
+| 15 | `JobQualifications.MODERN_YEAR` | `2019` | The last observation sets the catalogue's diploma share. |
+| 18 | `JobQualifications.ATTAINMENT` | `{ 13.5, 16.4, 19.1, 24.5, 34.3, 41.1, 55.2, 68.6, 77.6, 84.1, 87.1, 90.1 }` | US adults 25+ with at least a high school education, in percent (NCES Digest 2019, table 104.10). |
+
 ### KeptBondMarket.java ([map](map/KeptBondMarket.md))
 
 | line | constant | value | says |
@@ -3002,8 +3014,8 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 246 | `LandManager.DEFAULT_PRICE_PER_SQ_FT` | `.001 * PriceLevel.FACTOR` | Opening sale price, $1/sq ft - a 43% margin on what the city pays. |
 | 333 | `LandManager.FOREST_REGROWTH` | `1.0 / 240` | Forest's stored depletion falls by this share a month: 1/240, a twenty-year time constant, so 95% of what is cut grows back within a sixty-year rotation ((1 - 1/240)^720 = 0.05; spec-land 2.1). |
 | 1124 | `LandManager.TWO_POOLS_FORMAT` | `35` | The first save format that carries the two pools: its depletion's oil the ground pool's, and the offshore pool's E beside it. |
-| 2734 | `LandManager.CLEARING_ROUNDING` | `1e-9` | A share of the city's dry ground that is a rounding and not ground: what the month's clearing ignores past the built ground's own (settleClearing()). |
-| 3285 | `LandManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
+| 2750 | `LandManager.CLEARING_ROUNDING` | `1e-9` | A share of the city's dry ground that is a rounding and not ground: what the month's clearing ignores past the built ground's own (settleClearing()). |
+| 3301 | `LandManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
 
 ### LandMap.java ([map](map/LandMap.md))
 
@@ -3213,7 +3225,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 33 | `LicenceFees.TERM_MONTHS` | `20 * 12` | Patent life from history's month, in months; adoption never restarts it. |
 | 35 | `LicenceFees.IP_CHARGES` | `"IP charges"` | The imported service's name on the firm's saved statement and the audit. |
 | 76 | `LicenceFees.pricing` | `ThreadLocal.withInitial(() -> false)` | A new building's gain is its sector's estimate, including special outputs (refinery streams, retail service). |
-| 579 | `LicenceFees.Rent.NONE` | `new Rent(0, List.of())` |  |
+| 703 | `LicenceFees.Rent.NONE` | `new Rent(0, List.of())` |  |
 
 ### LoanPackage.java ([map](map/LoanPackage.md))
 
@@ -3330,9 +3342,9 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 460 | `Migration.ARRIVALS_STOP_OUT_OF_WORK` | `.12` | The out-of-work share past which nobody moves here for work: twice the healthy rate, where the People screen's verdict turns red. |
 | 463 | `Migration.BRAKE_FROM_MONTH` | `240` | The city's age in months (this Migration's months recorded) before which arrivals are not braked and the jobless are not sent away, because a young city's out-of-work share swings with every works ... |
 | 500 | `Migration.TIERS` | `PayTier.values().length` |  |
-| 1551 | `Migration.HISTORY_SLOTS` | `TIERS * DECLINE_MONTHS + TIERS + 1` | The wage history, its streaks and the months recorded: the array before 0.7.27. |
-| 1554 | `Migration.LAST_SCALARS` | `17` | The month's scalars that follow it, in toSaveArray()'s order; the last of them is lastRoom (GW1), and a save from before it has one fewer. |
-| 1562 | `Migration.BRAKE_SLOTS` | `1` | The slots after the licences: lastBrake (WG2-R), which a save from before it does not have. |
+| 1556 | `Migration.HISTORY_SLOTS` | `TIERS * DECLINE_MONTHS + TIERS + 1` | The wage history, its streaks and the months recorded: the array before 0.7.27. |
+| 1559 | `Migration.LAST_SCALARS` | `17` | The month's scalars that follow it, in toSaveArray()'s order; the last of them is lastRoom (GW1), and a save from before it has one fewer. |
+| 1567 | `Migration.BRAKE_SLOTS` | `1` | The slots after the licences: lastBrake (WG2-R), which a save from before it does not have. |
 
 ### MiniMapFrame.java ([map](map/MiniMapFrame.md))
 
@@ -3544,8 +3556,8 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 81 | `NewUnit.RESOLVING` | `ThreadLocal.withInitial(() -> false)` | Set while a proposal is being resolved: the pricing inside fittedForNew() reads the templates as they stand. |
-| 132 | `NewUnit.HELD` | `new ThreadLocal<>()` | The new units of() has fitted in the reading under way on this thread (heldWhile()); null outside one. |
+| 128 | `NewUnit.RESOLVING` | `ThreadLocal.withInitial(() -> false)` | Set while a proposal is being resolved: the pricing inside fittedForNew() reads the templates as they stand. |
+| 195 | `NewUnit.HELD` | `new ThreadLocal<>()` | The new units of() has fitted in the reading under way on this thread (heldWhile()); null outside one. |
 
 ### Observation.java ([map](map/Observation.md))
 
@@ -3642,6 +3654,15 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 63 | `OrderBook.DUST` | `1e-9` | Anything smaller than this is the arithmetic's dust, not a quantity: an order this small is not rested and a fill this small is not a trade. |
 | 326 | `OrderBook.PRICE_BAND` | `MoneyAudit.RELATIVE_TOLERANCE` | How far apart two prices may be and still be one price: a share of the price, MoneyAudit.RELATIVE_TOLERANCE, the same share in every money unit (CUR1). |
 
+### OrderSettlementCases.java ([map](map/OrderSettlementCases.md))
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 10 | `OrderSettlementCases.CENT` | `.00001` | The books keep thousands of dollars. |
+| 11 | `OrderSettlementCases.HANDS` | `JobType.NO_DIPLOMA.ordinal()` | The books keep thousands of dollars. |
+| 12 | `OrderSettlementCases.ORDINARY_WAGE` | `.347` |  |
+| 13 | `OrderSettlementCases.MILKER` | `"milking-machine"` |  |
+
 ### OutwardInvestment.java ([map](map/OutwardInvestment.md))
 
 | line | constant | value | says |
@@ -3732,7 +3753,9 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 1378 | `PopulationManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
+| 741 | `PopulationManager.FILL_LOW` | `1e-3, FILL_HIGH = 1e6` | Fills bands hi down to lo as one market: sets what each holds, its supply and the market it is in, puts the market's wage in wage[k] (as a multiple of the unskilled base; minus infinity for a marke... |
+| 742 | `PopulationManager.FILL_STEPS` | `200` |  |
+| 1404 | `PopulationManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
 
 ### Ports.java ([map](map/Ports.md))
 
@@ -3932,13 +3955,13 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 20 | `RecipeChanges.RAIL_COAL_TONNES_PER_DIESEL_LITRE` | `36.0 / 24000 * 28 / 7.5` | Coal tonnes replacing a modern litre of rail diesel: 36 MJ/L, 24 GJ/t, and the study's 28% / 7.5% efficiencies (research-1900 PE21, estimate). |
+| 22 | `RecipeChanges.RAIL_COAL_TONNES_PER_DIESEL_LITRE` | `36.0 / 24000 * 28 / 7.5` | Coal tonnes replacing a modern litre of rail diesel: 36 MJ/L, 24 GJ/t, and the study's 28% / 7.5% efficiencies (research-1900 PE21, estimate). |
 
 ### Recipes.java ([map](map/Recipes.md))
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 308 | `Recipes.PAY_MONTHS` | `12` | How many months of the households' pay the walk's mean takes: a year, so a month's jump in the pay moves the home by a twelfth of it. |
+| 337 | `Recipes.PAY_MONTHS` | `12` | How many months of the households' pay the walk's mean takes: a year, so a month's jump in the pay moves the home by a twelfth of it. |
 
 ### Recording.java ([map](map/Recording.md))
 
@@ -4115,14 +4138,14 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 43 | `ResearchView.FIRST_MONTH` | `1` | The month every city is founded in. |
 | 50 | `ResearchView.NEW_MONTHS` | `12` | How many months a building is NEW on its card after it became known in the city: it is new while its age (the city's month less the month it became known) is under this. |
 | 53 | `ResearchView.FLAG_KIND` | `"discovery"` | The kind of the flags a discovery puts on City History's decision lane (flagEntries()); a discovery is not a decision, so it is no DecisionLog kind. |
-| 610 | `ResearchView.FOUNDING_FACULTY` | `"the founding faculty"` | What the founding faculty are called among the schools (EDU2; FoundingSchools): no building of theirs stands to be named or counted. |
-| 854 | `ResearchView.CACHE_SIZE` | `32` | The preview's answers kept, the least recently read dropped first: a card's dials are read again at every redraw of the screen, and the answer does not change until a dial or the month does. |
-| 855 | `ResearchView.CACHE` | `new java.util.LinkedHashMap<>(16, 0.75f, true) { @ Override protected boolean removeEld...` |  |
-| 949 | `ResearchView.GRANT_REACH` | `1.2` | How far past the room the grant dial reaches, as a share of the room, and the least number of posts it reaches past it (a grant past the room buys nothing, and the player may try one). |
-| 950 | `ResearchView.GRANT_REACH_POSTS` | `3` |  |
-| 987 | `ResearchView.PRIZE_DIAL_YEARS` | `1000` | The researcher-years of work a prize dial reaches for, at the least: a problem of that size, paid at a post's cost a month, is its top. |
-| 990 | `ResearchView.PRIZE_REACH` | `2` | How many times the least prize that brings a lab the prize dial reaches, at the least. |
-| 993 | `ResearchView.PRIZE_STEPS` | `100` | The steps a prize dial is divided into. |
+| 607 | `ResearchView.FOUNDING_FACULTY` | `"the founding faculty"` | What the founding faculty are called among the schools (EDU2; FoundingSchools): no building of theirs stands to be named or counted. |
+| 851 | `ResearchView.CACHE_SIZE` | `32` | The preview's answers kept, the least recently read dropped first: a card's dials are read again at every redraw of the screen, and the answer does not change until a dial or the month does. |
+| 852 | `ResearchView.CACHE` | `new java.util.LinkedHashMap<>(16, 0.75f, true) { @ Override protected boolean removeEld...` |  |
+| 946 | `ResearchView.GRANT_REACH` | `1.2` | How far past the room the grant dial reaches, as a share of the room, and the least number of posts it reaches past it (a grant past the room buys nothing, and the player may try one). |
+| 947 | `ResearchView.GRANT_REACH_POSTS` | `3` |  |
+| 984 | `ResearchView.PRIZE_DIAL_YEARS` | `1000` | The researcher-years of work a prize dial reaches for, at the least: a problem of that size, paid at a post's cost a month, is its top. |
+| 987 | `ResearchView.PRIZE_REACH` | `2` | How many times the least prize that brings a lab the prize dial reaches, at the least. |
+| 990 | `ResearchView.PRIZE_STEPS` | `100` | The steps a prize dial is divided into. |
 
 ### Resource.java ([map](map/Resource.md))
 
@@ -4236,10 +4259,10 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 52 | `SchoolAttendance.HIGH_TODAY` | `Education.FOUNDING_HIGH` | Today's high-school ratio, which the model's every teen stands for: fall 2021's 95.8%, the figure Education.FOUNDING_HIGH is (the same table and year). |
-| 55 | `SchoolAttendance.HIGH` | `List.of(new Knot(1900, 10.2, "1899-1900: 630 thousand in grades 9-12 of 6,152 thousand ...` | The high school's knots, in year order; the last is the first year the ratio stood at today's, and from its January on the share is one. |
-| 70 | `SchoolAttendance.COMMON_TODAY` | `.949` | Today's common-school ratio, which the model's every child stands for: 2019-20's 94.9%, the table's latest. |
-| 73 | `SchoolAttendance.COMMON` | `List.of(new Knot(1900, 71.9, "1899-1900: the 71.9% Education.FOUNDING_ELEMENTARY_1900 i...` | The common school's knots, elementary and middle alike, in year order; the last is today's, from whose January the share is one. |
+| 51 | `SchoolAttendance.HIGH_TODAY` | `Education.FOUNDING_HIGH` | Today's high-school ratio, which the model's every teen stands for: fall 2021's 95.8%, the figure Education.FOUNDING_HIGH is (the same table and year). |
+| 54 | `SchoolAttendance.HIGH` | `List.of(new Knot(1900, 10.2, "1899-1900: 630 thousand in grades 9-12 of 6,152 thousand ...` | The high school's knots, in year order; the last is the first year the ratio stood at today's, and from its January on the share is one. |
+| 69 | `SchoolAttendance.COMMON_TODAY` | `.949` | Today's common-school ratio, which the model's every child stands for: 2019-20's 94.9%, the table's latest. |
+| 72 | `SchoolAttendance.COMMON` | `List.of(new Knot(1900, 71.9, "1899-1900: public school enrolment among 5- to 17-year-ol...` | The common school's knots, elementary and middle alike, in year order; the last is today's, from whose January the share is one. |
 
 ### SchoolingLadder.java ([map](map/SchoolingLadder.md))
 
@@ -4284,28 +4307,29 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 |---:|---|---|---|
 | 284 | `Sector.MIN_STAFFABLE_TO_ORDER` | `.80` |  |
 | 287 | `Sector.GATE_DRAW_MONTHS` | `12` | The months of arrivals the staffing gate counts beside the spare workers: the longest window in which none of the study's 16 seeds shrank (GW0; 24 months shrank two by a third). |
-| 392 | `Sector.Staffing.ANY` | `new Staffing(1, 1, new double [ 0 ], new double [ 0 ], new double [ 0 ], new boolean [ ...` | Always staffable: a building with no posts, or nobody to ask. |
-| 728 | `Sector.SHARE_ROUNDING` | `1e-12` | The share of a building's posts the city could staff at or under which staffing() reads none: the subtraction's rounding, not a worker (BA1, 2026-11-04). |
-| 737 | `Sector.DRAWN_SHARE_GRID` | `1e-9` | The grid a share the drawn workers filled is snapped to (GW1, 2026-11-10): where every band's chance is whole (Migration.opportunity() at 1) the draw grows with the posts, so two templates whose po... |
-| 1233 | `Sector.STEAM_COAL_KG_A_KWH` | `1.8` | Coal a 1900 factory's steam engine burned for a kWh at the shaft: 1.8 kg (research-1900 section 4, [P2.26], [P2.27], est.). |
-| 1534 | `Sector.CONSUMABLES` | `"Consumables"` | The consumables' name on a sector's input line. |
-| 1621 | `Sector.TONNES_PER_VAN` | `120` | What one vehicle in a sector's fleet moves in a month. |
-| 1627 | `Sector.VAN_LIFE_MONTHS` | `120` | How long a working vehicle lasts. |
-| 1656 | `Sector.FLEET_DELIVERY_MONTHS` | `8` | The fastest a sector can put vehicles on the road: this much of the fleet it needs, a month. |
-| 1670 | `Sector.MIN_VAN_RATE` | `.6` | What a sector with no lorries of its own still gets done. |
-| 1684 | `Sector.LOADS_A_VAN_MONTH` | `TONNES_PER_VAN / Good.VANS.tonnesPerUnit()` | The loads a van-month carries: TONNES_PER_VAN at a van's own weight, three tonnes (Good.VANS.tonnesPerUnit()) - forty. |
-| 1687 | `Sector.KM_A_LOAD` | `50` | How far a load goes, there and back: fifty kilometres (docs/studies/spec-oil.md 2.5, est.; to confirm). |
-| 1690 | `Sector.DIESEL_LITRES_PER_100_KM` | `12` | What a laden van or truck burns: twelve litres of diesel a hundred kilometres (docs/studies/spec-oil.md 2.5, est.; to confirm). |
-| 1693 | `Sector.DIESEL_LITRES_A_VAN_MONTH` | `LOADS_A_VAN_MONTH * KM_A_LOAD * DIESEL_LITRES_PER_100_KM / 100` | ...so a van-month burns LOADS_A_VAN_MONTH x KM_A_LOAD x DIESEL_LITRES_PER_100_KM / 100 litres: 240. |
-| 2033 | `Sector.BORROWING_COST_MOST_MONTHS` | `Mortgage.MORTGAGE_AMORTIZATION_MONTHS` | The longest life a cost of borrowing is expensed over, in months: a mortgage's amortization, forty years (0.7.102, A16) - the clock's length. |
-| 2881 | `Sector.UPKEEP_SOLD` | `"Upkeep work"` | The name of the upkeep sold, in a statement's otherParts (HL1). |
-| 2884 | `Sector.UNPAID_SALES` | `"Sales nobody paid for"` | The name of the sales no household paid for, in a statement's otherParts, a negative part (HL2, call 1; bookUnpaidSales()). |
-| 2887 | `Sector.HOUSEHOLD_SERVICES` | `"Household emergency services"` | Named household service receipts, with no physical seat-service good sold (HC1). |
-| 2898 | `Sector.PARKING_LET` | `"Parking let"` | The name of the bays Real Estate lets households, in a statement's otherParts (RES4). |
-| 3382 | `Sector.STOCK_MONTHS` | `2` | How many months of local demand a maker holds in stock before it idles. |
-| 3385 | `Sector.DUMP_THRESHOLD` | `.8` | Above this share of warehouse room a maker clears stock even at a loss. |
-| 3838 | `Sector.FLOW_EXPORT_HEADROOM` | `.02` | The margin over its inputs' cost a works aims next month's export price at on the world's slope (FL1): a month's drift in the band then leaves this month's price over the cost, so the line does not... |
-| 4197 | `Sector.UNSOLD_DUST` | `1e-9` | What of a flow good's output may go unsold as rounding, a share of what was made: under it the remainder is idled, not exported (EM2). |
+| 356 | `Sector.Staffing.ANY` | `new Staffing(1, 1, new double [ 0 ], new double [ 0 ], new double [ 0 ], new boolean [ ...` | Always staffable: a building with no posts, or nobody to ask. |
+| 359 | `Sector.Staffing.OVERFLOW` | `new Staffing(0, 0, new double [ 0 ], new double [ 0 ], new double [ 0 ], new boolean [ ...` |  |
+| 840 | `Sector.SHARE_ROUNDING` | `1e-12` | The share of a building's posts the city could staff at or under which staffing() reads none: the subtraction's rounding, not a worker (BA1, 2026-11-04). |
+| 849 | `Sector.DRAWN_SHARE_GRID` | `1e-9` | The grid a share the drawn workers filled is snapped to (GW1, 2026-11-10): where every band's chance is whole (Migration.opportunity() at 1) the draw grows with the posts, so two templates whose po... |
+| 1385 | `Sector.STEAM_COAL_KG_A_KWH` | `1.8` | Coal a 1900 factory's steam engine burned for a kWh at the shaft: 1.8 kg (research-1900 section 4, [P2.26], [P2.27], est.). |
+| 1685 | `Sector.CONSUMABLES` | `"Consumables"` | The consumables' name on a sector's input line. |
+| 1772 | `Sector.TONNES_PER_VAN` | `120` | What one vehicle in a sector's fleet moves in a month. |
+| 1778 | `Sector.VAN_LIFE_MONTHS` | `120` | How long a working vehicle lasts. |
+| 1807 | `Sector.FLEET_DELIVERY_MONTHS` | `8` | The fastest a sector can put vehicles on the road: this much of the fleet it needs, a month. |
+| 1821 | `Sector.MIN_VAN_RATE` | `.6` | What a sector with no lorries of its own still gets done. |
+| 1835 | `Sector.LOADS_A_VAN_MONTH` | `TONNES_PER_VAN / Good.VANS.tonnesPerUnit()` | The loads a van-month carries: TONNES_PER_VAN at a van's own weight, three tonnes (Good.VANS.tonnesPerUnit()) - forty. |
+| 1838 | `Sector.KM_A_LOAD` | `50` | How far a load goes, there and back: fifty kilometres (docs/studies/spec-oil.md 2.5, est.; to confirm). |
+| 1841 | `Sector.DIESEL_LITRES_PER_100_KM` | `12` | What a laden van or truck burns: twelve litres of diesel a hundred kilometres (docs/studies/spec-oil.md 2.5, est.; to confirm). |
+| 1844 | `Sector.DIESEL_LITRES_A_VAN_MONTH` | `LOADS_A_VAN_MONTH * KM_A_LOAD * DIESEL_LITRES_PER_100_KM / 100` | ...so a van-month burns LOADS_A_VAN_MONTH x KM_A_LOAD x DIESEL_LITRES_PER_100_KM / 100 litres: 240. |
+| 2184 | `Sector.BORROWING_COST_MOST_MONTHS` | `Mortgage.MORTGAGE_AMORTIZATION_MONTHS` | The longest life a cost of borrowing is expensed over, in months: a mortgage's amortization, forty years (0.7.102, A16) - the clock's length. |
+| 3032 | `Sector.UPKEEP_SOLD` | `"Upkeep work"` | The name of the upkeep sold, in a statement's otherParts (HL1). |
+| 3035 | `Sector.UNPAID_SALES` | `"Sales nobody paid for"` | The name of the sales no household paid for, in a statement's otherParts, a negative part (HL2, call 1; bookUnpaidSales()). |
+| 3038 | `Sector.HOUSEHOLD_SERVICES` | `"Household emergency services"` | Named household service receipts, with no physical seat-service good sold (HC1). |
+| 3049 | `Sector.PARKING_LET` | `"Parking let"` | The name of the bays Real Estate lets households, in a statement's otherParts (RES4). |
+| 3533 | `Sector.STOCK_MONTHS` | `2` | How many months of local demand a maker holds in stock before it idles. |
+| 3536 | `Sector.DUMP_THRESHOLD` | `.8` | Above this share of warehouse room a maker clears stock even at a loss. |
+| 3989 | `Sector.FLOW_EXPORT_HEADROOM` | `.02` | The margin over its inputs' cost a works aims next month's export price at on the world's slope (FL1): a month's drift in the band then leaves this month's price over the cost, so the line does not... |
+| 4348 | `Sector.UNSOLD_DUST` | `1e-9` | What of a flow good's output may go unsold as rounding, a share of what was made: under it the remainder is idled, not exported (EM2). |
 
 ### SectorBooks.java ([map](map/SectorBooks.md))
 
@@ -4479,6 +4503,12 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 70 | `SocialSecurity.CONTRIBUTION_RATE` | `DEFAULT_CONTRIBUTION_RATE` | Kept as the default so a screen or a harness written against the constant still names the right number. |
 | 86 | `SocialSecurity.DEFAULT_PENSION_REPLACEMENT` | `.45` | What the pension replaces, as a share of an unskilled wage. |
 | 89 | `SocialSecurity.PENSION_REPLACEMENT` | `DEFAULT_PENSION_REPLACEMENT` |  |
+
+### StackCrew.java ([map](map/StackCrew.md))
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 17 | `StackCrew.JOBS` | `JobType.values()` |  |
 
 ### StreetCurves.java ([map](map/StreetCurves.md))
 
@@ -4969,12 +4999,12 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 397 | `WorksValue.HELD` | `new ThreadLocal<>()` |  |
-| 398 | `WorksValue.BARE` | `new ThreadLocal<>()` |  |
-| 404 | `WorksValue.SCHEDULES` | `new java.util.concurrent.atomic.AtomicLong()` | Every schedule of the works on site built, held or bare: NewUnitCheck 13's count, never a time. |
-| 453 | `WorksValue.LABOUR_COMPARED` | `new java.util.concurrent.atomic.AtomicLong(), LABOUR_DIFFERED = new java.util.concurren...` | Held labour figures read and compared while labourChecked was set, and those that differed from the bare figure. |
-| 606 | `WorksValue.READING` | `new ThreadLocal<>()` |  |
-| 611 | `WorksValue.QUOTES_READ` | `new java.util.concurrent.atomic.AtomicLong(), QUOTES_COMPARED = new java.util.concurren...` | Auctions, bidders, orders and figures read in readings (not those handed back held); those compared while sameForTest was set, and those that differed. |
+| 426 | `WorksValue.HELD` | `new ThreadLocal<>()` |  |
+| 427 | `WorksValue.BARE` | `new ThreadLocal<>()` |  |
+| 433 | `WorksValue.SCHEDULES` | `new java.util.concurrent.atomic.AtomicLong()` | Every schedule of the works on site built, held or bare: NewUnitCheck 13's count, never a time. |
+| 482 | `WorksValue.LABOUR_COMPARED` | `new java.util.concurrent.atomic.AtomicLong(), LABOUR_DIFFERED = new java.util.concurren...` | Held labour figures read and compared while labourChecked was set, and those that differed from the bare figure. |
+| 635 | `WorksValue.READING` | `new ThreadLocal<>()` |  |
+| 640 | `WorksValue.QUOTES_READ` | `new java.util.concurrent.atomic.AtomicLong(), QUOTES_COMPARED = new java.util.concurren...` | Auctions, bidders, orders and figures read in readings (not those handed back held); those compared while sameForTest was set, and those that differed. |
 
 ### World.java ([map](map/World.md))
 
@@ -5269,19 +5299,19 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 |---:|---|---|---|
 | 43 | `ZoningView.SHORT_SHARE` | `1e-6` | A zone holds less than it wants by more than this share of its want: SHORT (Z10's "holds 12.4 of 40 km²"), not a rounding. |
 
-## sectors (225 constants)
+## sectors (227 constants)
 
 ### Agriculture.java ([map](map/Agriculture.md))
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 140 | `Agriculture.BAKED_KG_PER_TONNE` | `525` | Kilograms of bread and bakery goods a tonne of crops becomes. |
-| 143 | `Agriculture.BAKED_KG_A_HEAD` | `5.0` | What one person eats of the city's own baking a month: 3.5kg of bread, 1.5kg of the rest. |
-| 167 | `Agriculture.HORSE_FEED_SHARE` | `0.22` | The share of a horse farm's crop its horses eat: 22% of US cropland fed farm horses and mules (research-1900 section 4, [P2.47]); Canada's 1.58 million horses (1901) at about 3 acres each agree (es... |
-| 170 | `Agriculture.HORSE_POSTS_FACTOR` | `1 /(1 - 0.273)` | A horse farm's posts against a tractor farm's: the tractor took 27.3% of US farm jobs, 1910-60 (PE14, [P2.47], est.). |
-| 263 | `Agriculture.OPERATORS_A_MACHINE` | `1` | The posts a machine's operator holds, 1 NO_DIPLOMA post (an estimate: the Grain Farm's three such posts are its tractor, its combine and a hand, the Mixed Farm's two its tractor and a hand). |
-| 271 | `Agriculture.WATCH_A_MACHINE` | `0.1` | The remote watch an autonomous machine asks for, as a share of one DIPLOMA post: 0.1, an estimate and no builder's target. |
-| 497 | `Agriculture.FIRST_FARM_UTILISATION` | `.5` | Half a farm's nameplate, a month, before the first one is sunk. |
+| 145 | `Agriculture.BAKED_KG_PER_TONNE` | `525` | Kilograms of bread and bakery goods a tonne of crops becomes. |
+| 148 | `Agriculture.BAKED_KG_A_HEAD` | `5.0` | What one person eats of the city's own baking a month: 3.5kg of bread, 1.5kg of the rest. |
+| 172 | `Agriculture.HORSE_FEED_SHARE` | `0.22` | The share of a horse farm's crop its horses eat: 22% of US cropland fed farm horses and mules (research-1900 section 4, [P2.47]); Canada's 1.58 million horses (1901) at about 3 acres each agree (es... |
+| 175 | `Agriculture.HORSE_POSTS_FACTOR` | `1 /(1 - 0.273)` | A horse farm's posts against a tractor farm's: the tractor took 27.3% of US farm jobs, 1910-60 (PE14, [P2.47], est.). |
+| 271 | `Agriculture.OPERATORS_A_MACHINE` | `1` | The posts a machine's operator holds, 1 NO_DIPLOMA post (an estimate: the Grain Farm's three such posts are its tractor, its combine and a hand, the Mixed Farm's two its tractor and a hand). |
+| 279 | `Agriculture.WATCH_A_MACHINE` | `0.1` | The remote watch an autonomous machine asks for, as a share of one DIPLOMA post: 0.1, an estimate and no builder's target. |
+| 468 | `Agriculture.FIRST_FARM_UTILISATION` | `.5` | Half a farm's nameplate, a month, before the first one is sunk. |
 
 ### Automotive.java ([map](map/Automotive.md))
 
@@ -5295,9 +5325,9 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 336 | `BusinessServices.UPKEEP_IMPORTED` | `0.75` | The share of the upkeep it sells the city's services and the bank that it buys abroad when its seats can serve all the rest, the kept share being one less this and no more than what its seats can s... |
-| 339 | `BusinessServices.UPKEEP_SUPPLIES` | `"Upkeep supplies"` | The upkeep's name on its input line. |
-| 345 | `BusinessServices.BANK_UPKEEP_SUPPLIES` | `"Bank upkeep supplies"` | The bank's part of the upkeep on an input line of its own, because the national accounts keep it out of their imports: the bank's output is in no term of GDP (HL1, 2026-11-11, the review's finding). |
+| 337 | `BusinessServices.UPKEEP_IMPORTED` | `0.75` | The share of the upkeep it sells the city's services and the bank that it buys abroad when its seats can serve all the rest, the kept share being one less this and no more than what its seats can s... |
+| 340 | `BusinessServices.UPKEEP_SUPPLIES` | `"Upkeep supplies"` | The upkeep's name on its input line. |
+| 346 | `BusinessServices.BANK_UPKEEP_SUPPLIES` | `"Bank upkeep supplies"` | The bank's part of the upkeep on an input line of its own, because the national accounts keep it out of their imports: the bank's output is in no term of GDP (HL1, 2026-11-11, the review's finding). |
 
 ### CementConcrete.java ([map](map/CementConcrete.md))
 
@@ -5356,6 +5386,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | line | constant | value | says |
 |---:|---|---|---|
 | 101 | `FoodProcessing.FILLED` | `.85` | How full a new plant has to be before anybody finances one. |
+| 418 | `FoodProcessing.OPENING_MARGIN_ROUNDING` | `32.0 * Good.values().length` |  |
 
 ### Forestry.java ([map](map/Forestry.md))
 
@@ -5375,19 +5406,19 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 159 | `Freight.RAIL_FLOOR` | `.30` | The cheapest the railway will ever quote, as a share of the lorry rate. |
-| 162 | `Freight.OPENING_QUOTE` | `.60` | What a city with no railway assumes the first line could charge. |
-| 183 | `Freight.MIN_LINE_UTILISATION` | `.60` | How much of a line's nameplate has to be freight nobody is carrying before it is worth laying. |
-| 202 | `Freight.TONNES_PER_SET` | `2500` | Tonnes a month one wagon set can haul. |
-| 205 | `Freight.SET_LIFE_MONTHS` | `240` | How long a wagon set lasts before it is scrap. |
-| 236 | `Freight.TARGET_RETURN` | `.012` | What it tries to earn a month ON THE TRACK IT HAS SUNK, before scarcity. |
-| 239 | `Freight.MAX_SCARCITY_MULTIPLE` | `1.6` | How far a network that cannot keep up can push the quote above cost-plus. |
-| 242 | `Freight.REPRICE_SPEED` | `.25` | How fast the quote walks to where it should be. |
-| 278 | `Freight.WORLD_FUEL_PER_TONNE` | `.03 * PriceLevel.FACTOR` | What a tonne of haulage burns, IN THE WORLD'S MONEY. |
-| 290 | `Freight.FUEL_LITRES_PER_TONNE` | `18` | Litres of fuel a tonne hauled burns: eighteen. |
-| 295 | `Freight.PORT_YARD_SHARE` | `.45` | The most of the BULK tonnes that crossed a berth the port yard takes to rail (FR6, D7): Montreal's rail share, on the port's own railway on the quay (spec R70). |
-| 301 | `Freight.CITY_LITRES_A_TONNE` | `Haulage.DIESEL_LITRES_A_TONNE / 3` | Litres of diesel the railway burns on a city tonne (FR6): a third of a truck's city leg (Haulage.DIESEL_LITRES_A_TONNE), as rail costs about a third of a truck a tonne-kilometre (spec R50, R51); FU... |
-| 1096 | `Freight.BULK_WORKS_MIN_TONNES` | `TONNES_PER_SET * MIN_LINE_UTILISATION` | The bulk a building has to make and use between them, tonnes a month at nameplate, to be a bulk works (FR7): MIN_LINE_UTILISATION of a wagon set's month, as a line is not laid below that share of i... |
+| 160 | `Freight.RAIL_FLOOR` | `.30` | The cheapest the railway will ever quote, as a share of the lorry rate. |
+| 163 | `Freight.OPENING_QUOTE` | `.60` | What a city with no railway assumes the first line could charge. |
+| 184 | `Freight.MIN_LINE_UTILISATION` | `.60` | How much of a line's nameplate has to be freight nobody is carrying before it is worth laying. |
+| 203 | `Freight.TONNES_PER_SET` | `2500` | Tonnes a month one wagon set can haul. |
+| 206 | `Freight.SET_LIFE_MONTHS` | `240` | How long a wagon set lasts before it is scrap. |
+| 237 | `Freight.TARGET_RETURN` | `.012` | What it tries to earn a month ON THE TRACK IT HAS SUNK, before scarcity. |
+| 240 | `Freight.MAX_SCARCITY_MULTIPLE` | `1.6` | How far a network that cannot keep up can push the quote above cost-plus. |
+| 243 | `Freight.REPRICE_SPEED` | `.25` | How fast the quote walks to where it should be. |
+| 279 | `Freight.WORLD_FUEL_PER_TONNE` | `.03 * PriceLevel.FACTOR` | What a tonne of haulage burns, IN THE WORLD'S MONEY. |
+| 291 | `Freight.FUEL_LITRES_PER_TONNE` | `18` | Litres of fuel a tonne hauled burns: eighteen. |
+| 296 | `Freight.PORT_YARD_SHARE` | `.45` | The most of the BULK tonnes that crossed a berth the port yard takes to rail (FR6, D7): Montreal's rail share, on the port's own railway on the quay (spec R70). |
+| 302 | `Freight.CITY_LITRES_A_TONNE` | `Haulage.DIESEL_LITRES_A_TONNE / 3` | Litres of diesel the railway burns on a city tonne (FR6): a third of a truck's city leg (Haulage.DIESEL_LITRES_A_TONNE), as rail costs about a third of a truck a tonne-kilometre (spec R50, R51); FU... |
+| 1114 | `Freight.BULK_WORKS_MIN_TONNES` | `TONNES_PER_SET * MIN_LINE_UTILISATION` | The bulk a building has to make and use between them, tonnes a month at nameplate, to be a bulk works (FR7): MIN_LINE_UTILISATION of a wagon set's month, as a line is not laid below that share of i... |
 
 ### GoldMining.java ([map](map/GoldMining.md))
 
@@ -5411,20 +5442,20 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 113 | `Haulage.DRIVERS_A_TRUCK` | `1` | Drivers a truck the depots keep needs: one, on one shift (spec 3.2; US fleets run 0.93 a truck, the spec's R2). |
 | 116 | `Haulage.BILLED_AS` | `"Haulage"` | What a bill is called on the shipper's input line. |
 | 119 | `Haulage.OUTSIDE_AS` | `ham.citybuildersim.UtilitiesHandler.OUTSIDE_HAULAGE` | What the power plants' legs past the trucks in force are billed as (PFR1, REV-PFR1 P2): carriers hired from outside the city, paid abroad at the month's quote, never Freight's. |
-| 1015 | `Haulage.SHIFT_HOURS` | `10` | Hours a driven truck works in a day: the one ten-hour shift TONNES_A_TRUCK_MONTH is struck on. |
-| 1018 | `Haulage.DRIVERLESS_HOURS` | `20` | Hours a day a truck with no driver works: day and night but for loading, fuelling and upkeep; the 11-hour driving limit (49 CFR 395.3) binds the cab, not the truck (est., unpublished; R6b's call). |
-| 1021 | `Haulage.OVERSIGHT_A_TRUCK` | `0.1` | Remote-assistance and terminal posts a driverless truck needs, per truck (est., unpublished; R6b's call). |
-| 1092 | `Haulage.HORSES_A_TEAM` | `2` | Horses in a team: a dray's pair (research-1900 section 2.3, est.). |
-| 1095 | `Haulage.HORSE_FEED_TONNES_A_MONTH` | `0.29` | What a city horse ate a month, in tonnes: 1.3 t of oats and 2.2 t of hay a year (research-1900 section 2.3, [P1.19], est.). |
-| 1098 | `Haulage.TONNES_A_TEAM_MONTH` | `10` | Tonnes a team and wagon carries a month over the city leg: about a tonne a load at 20 km a day loaded over 25 working days, the haul behind the 1895 wagon rate of about $0.17 a tonne-km (research-1... |
-| 1101 | `Haulage.CARTERS_A_TEAM` | `1` | Carters a team employs: one (a carter needed no diploma; Montreal had 1,429 carters heading households in 1901, research-1900 section 2.3). |
-| 1104 | `Haulage.TEAM_CAPITAL_1900` | `0.3` | Assumed capital of a pair and wagon in thousands of 1900 dollars; hired abroad rather than a new traded good (R1d, estimate). |
-| 1107 | `Haulage.TEAM_LIFE_MONTHS` | `120` | Estimated blended working life of a hired pair and wagon, in months (R1d). |
-| 1110 | `Haulage.TEAM_HIRE` | `"Horse teams hired"` | The named imported service already carried by the sector's saved statement (R1d). |
-| 1433 | `Haulage.MOVE_FIELDS` | `{ "tonnes", "rail", "sea", "lorry", "truck", "siding", "yard" }` | The seven figures of a move, in the order a save keeps them. |
-| 1436 | `Haulage.MOVE_PREFIX` | `"haul.move."` | The save keys' prefix (Freight's extras); the figure names avoid the scaler's intensive words (ScaleCheck), so a scaled copy's tonnes are scaled. |
-| 1439 | `Haulage.SHARE_PREFIX` | `"haul.share."` | The save keys' prefix for a sector's dealt share (FR8, deal()), the sector's key after it; "share" in the name keeps the scaler's hands off a share (ScaleCheck). |
-| 1442 | `Haulage.STANDING_PREFIX` | `"haul.standing."` | ...and for the tonnes it was dealt, its next standing demand: tonnes, so scaled with the city, and so no intensive word in the name (ScaleCheck). |
+| 1018 | `Haulage.SHIFT_HOURS` | `10` | Hours a driven truck works in a day: the one ten-hour shift TONNES_A_TRUCK_MONTH is struck on. |
+| 1021 | `Haulage.DRIVERLESS_HOURS` | `20` | Hours a day a truck with no driver works: day and night but for loading, fuelling and upkeep; the 11-hour driving limit (49 CFR 395.3) binds the cab, not the truck (est., unpublished; R6b's call). |
+| 1024 | `Haulage.OVERSIGHT_A_TRUCK` | `0.1` | Remote-assistance and terminal posts a driverless truck needs, per truck (est., unpublished; R6b's call). |
+| 1102 | `Haulage.HORSES_A_TEAM` | `2` | Horses in a team: a dray's pair (research-1900 section 2.3, est.). |
+| 1105 | `Haulage.HORSE_FEED_TONNES_A_MONTH` | `0.29` | What a city horse ate a month, in tonnes: 1.3 t of oats and 2.2 t of hay a year (research-1900 section 2.3, [P1.19], est.). |
+| 1108 | `Haulage.TONNES_A_TEAM_MONTH` | `10` | Tonnes a team and wagon carries a month over the city leg: about a tonne a load at 20 km a day loaded over 25 working days, the haul behind the 1895 wagon rate of about $0.17 a tonne-km (research-1... |
+| 1111 | `Haulage.CARTERS_A_TEAM` | `1` | Carters a team employs: one (a carter needed no diploma; Montreal had 1,429 carters heading households in 1901, research-1900 section 2.3). |
+| 1114 | `Haulage.TEAM_CAPITAL_1900` | `0.3` | Assumed capital of a pair and wagon in thousands of 1900 dollars; hired abroad rather than a new traded good (R1d, estimate). |
+| 1117 | `Haulage.TEAM_LIFE_MONTHS` | `120` | Estimated blended working life of a hired pair and wagon, in months (R1d). |
+| 1120 | `Haulage.TEAM_HIRE` | `"Horse teams hired"` | The named imported service already carried by the sector's saved statement (R1d). |
+| 1468 | `Haulage.MOVE_FIELDS` | `{ "tonnes", "rail", "sea", "lorry", "truck", "siding", "yard" }` | The seven figures of a move, in the order a save keeps them. |
+| 1471 | `Haulage.MOVE_PREFIX` | `"haul.move."` | The save keys' prefix (Freight's extras); the figure names avoid the scaler's intensive words (ScaleCheck), so a scaled copy's tonnes are scaled. |
+| 1474 | `Haulage.SHARE_PREFIX` | `"haul.share."` | The save keys' prefix for a sector's dealt share (FR8, deal()), the sector's key after it; "share" in the name keeps the scaler's hands off a share (ScaleCheck). |
+| 1477 | `Haulage.STANDING_PREFIX` | `"haul.standing."` | ...and for the tonnes it was dealt, its next standing demand: tonnes, so scaled with the city, and so no intensive word in the name (ScaleCheck). |
 
 ### HeavyIndustry.java ([map](map/HeavyIndustry.md))
 
@@ -5470,7 +5501,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 33 | `Materials.FIRST_PLANT_UTILISATION` | `.5` | Half a plant's nameplate, a month, before the first one is sunk. |
+| 35 | `Materials.FIRST_PLANT_UTILISATION` | `.5` | Half a plant's nameplate, a month, before the first one is sunk. |
 
 ### Mining.java ([map](map/Mining.md))
 
@@ -5495,16 +5526,16 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 166 | `Oil.WORN_OUT_SHARE` | `WORN_OUT_BARRELS_A_DAY / NAMEPLATE_BARRELS_A_DAY` | ...the share of its nameplate a well is retired under: WORN_OUT_BARRELS_A_DAY over NAMEPLATE_BARRELS_A_DAY, a tenth. |
 | 169 | `Oil.VINTAGE_KEY` | `"vintages."` | The extras' key a vintage is saved under: vintages.<month opened>.<kind>, its count the value. |
 | 205 | `Oil.LAND_LIFE` | `firstWornOut(WellKind.LAND, false), PLATFORM_LIFE = firstWornOut(WellKind.PLATFORM, fal...` | Each kind's life in months, worked out once from its profile (firstWornOut()): a land well's, a shallow platform's, a deep one's. |
-| 762 | `Oil.PLATFORM_MAX_DEPTH_M` | `150` | The deepest sea a fixed steel jacket stands in, in metres: 150, the fixed platform's limit (the research's 3.2; spec-oil 2.7) - since DW1 where the jacket ends and the floating platform begins (isF... |
-| 765 | `Oil.PIPE_LIFE_MONTHS` | `480` | A pipe's working life, in months: 480, 40 years (the research's 4.5, est.) - what the pipeline rule counts the field's months to at most. |
-| 768 | `Oil.PIPE_PAYBACK` | `1.25` | The pipeline rule's margin: the freight a pipe saves over the field's life must repay its cost 1.25 times (the research's 4.5; spec-oil 2.11). |
-| 771 | `Oil.SHUTTLE_TANKERS` | `"Shuttle tankers"` | The shuttle tankers' name on the Oil sector's input line. |
-| 774 | `Oil.PLATFORM_KEY` | `"platforms."` | The extras' key a platform is saved under: platforms.<place>.<cell>.<index>.<month opened>, the wells in its slots the value. |
-| 777 | `Oil.PIPELINE_KEY` | `"pipelines."` | ...and a pipeline: pipelines.<place>.<cell>.<index>.<month ordered>, its kilometres the value. |
-| 1114 | `Oil.FLOATING_MAX_DEPTH_M` | `2914` | The deepest sea a platform stands in, in metres: 2,914, the Turritella FPSO at Shell's Stones field, 9,560 ft, the world's water-depth record for a production facility (BOEM, OCS Report BOEM 2021-0... |
-| 1117 | `Oil.WELL_DRILLING_DEPTH_FT` | `10_000` | The drilling depth below the sea floor every well is priced at, in feet: 10,000 (the game has no drilling depth; at it NEMS's development-well equation gives about the Platform Well's price at PLAT... |
-| 1120 | `Oil.METRES_PER_FOOT` | `0.3048` | The metre in feet's terms: NEMS takes water depth in feet [W13]. |
-| 1123 | `Oil.DEEP_WATER_UPKEEP` | `"Deep-water upkeep"` | The Oil sector's input line for the supply boats, helicopters and moorings' upkeep of the floating platforms, bought from the world. |
+| 763 | `Oil.PLATFORM_MAX_DEPTH_M` | `150` | The deepest sea a fixed steel jacket stands in, in metres: 150, the fixed platform's limit (the research's 3.2; spec-oil 2.7) - since DW1 where the jacket ends and the floating platform begins (isF... |
+| 766 | `Oil.PIPE_LIFE_MONTHS` | `480` | A pipe's working life, in months: 480, 40 years (the research's 4.5, est.) - what the pipeline rule counts the field's months to at most. |
+| 769 | `Oil.PIPE_PAYBACK` | `1.25` | The pipeline rule's margin: the freight a pipe saves over the field's life must repay its cost 1.25 times (the research's 4.5; spec-oil 2.11). |
+| 772 | `Oil.SHUTTLE_TANKERS` | `"Shuttle tankers"` | The shuttle tankers' name on the Oil sector's input line. |
+| 775 | `Oil.PLATFORM_KEY` | `"platforms."` | The extras' key a platform is saved under: platforms.<place>.<cell>.<index>.<month opened>, the wells in its slots the value. |
+| 778 | `Oil.PIPELINE_KEY` | `"pipelines."` | ...and a pipeline: pipelines.<place>.<cell>.<index>.<month ordered>, its kilometres the value. |
+| 1115 | `Oil.FLOATING_MAX_DEPTH_M` | `2914` | The deepest sea a platform stands in, in metres: 2,914, the Turritella FPSO at Shell's Stones field, 9,560 ft, the world's water-depth record for a production facility (BOEM, OCS Report BOEM 2021-0... |
+| 1118 | `Oil.WELL_DRILLING_DEPTH_FT` | `10_000` | The drilling depth below the sea floor every well is priced at, in feet: 10,000 (the game has no drilling depth; at it NEMS's development-well equation gives about the Platform Well's price at PLAT... |
+| 1121 | `Oil.METRES_PER_FOOT` | `0.3048` | The metre in feet's terms: NEMS takes water depth in feet [W13]. |
+| 1124 | `Oil.DEEP_WATER_UPKEEP` | `"Deep-water upkeep"` | The Oil sector's input line for the supply boats, helicopters and moorings' upkeep of the floating platforms, bought from the world. |
 
 ### PortDivision.java ([map](map/PortDivision.md))
 
@@ -5521,7 +5552,8 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 669 | `ProcessingSector.RUN_KEY` | `"run."` | The prefix of each good's last run in its saved extras ("run.<GOOD>.made", ".full", ".capacity"). |
+| 670 | `ProcessingSector.RUN_KEY` | `"run."` | The prefix of each good's last run in its saved extras ("run.<GOOD>.made", ".full", ".capacity"). |
+| 673 | `ProcessingSector.FITTING_RUN_KEY` | `"fittingRun."` | Last completed physical shares of nameplate for standing refits. |
 
 ### Quarrying.java ([map](map/Quarrying.md))
 
@@ -5597,23 +5629,23 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 63 | `Retail.STORE_COVER_MONTHS` | `2.5` | Months of recent sales a store tries to keep on the shelf. |
-| 66 | `Retail.RETAIL_MARKUP` | `1.50` | What the shops add to what their stock cost them. |
-| 69 | `Retail.OPENING_SELL_PRICE` | `.3 * PriceLevel.FACTOR` | The price the game opened at, and the floor it will not go below - struck at the expected price level since 0.7.42 (seedConstants()). |
-| 84 | `Retail.SATIATION_MULTIPLE` | `1.5` | How far over the opening floor a full basket is still wanted: 1.5x. |
-| 92 | `Retail.GROCERY_ELASTICITY` | `.4` | How far a household's baskets fall with their price above satiation, an elasticity: .4, the middle of the measured food-at-home range (USDA ERS -0.3 to -0.6; Andreyeva et al. |
-| 95 | `Retail.CLEARING_CAP` | `1.5` | The most the shelf's target goes over its floor however short the shops are: half again. |
-| 98 | `Retail.CLEAR_SPEED` | `1.0 / 6` | The share of the way to its target, in logs, the shelf moves in a month: a sixth - about six months to clear, slower than the old quarter. |
-| 101 | `Retail.FLOOR_CATCH_UP` | `.5` | How much of the gap to its floor a shelf under the floor closes in a month: half. |
-| 104 | `Retail.CLEARING_BAND` | `50` | The clearing price is looked for between the shelf price over this and the shelf price times it. |
-| 107 | `Retail.CLEARING_STEPS` | `50` | Halvings (in logs) of that band the search takes: fifty, far finer than a cent's grain. |
-| 123 | `Retail.SUPPLIER_CREDIT_MONTHS` | `1` | How much the shops' suppliers will wait for, in months of the stock for the sale the shops expect, at what it costs to bring in: one - a month's terms, repaid at the next strike out of the sale the... |
-| 181 | `Retail.SHELF` | `{ Good.GRAINS, Good.BREAD, Good.DAIRY_EGGS, Good.VEGETABLES, Good.FRUIT, Good.MEAT, Goo...` |  |
-| 1033 | `Retail.PUMP_MARGIN` | `.12` | What a station adds to the wholesale price it paid a litre, before the sales tax: twelve per cent (runs/research-pump.md 7: Canada's 10.4 c/L in 2025, about 10% of the wholesale ex tax [6]; the US ... |
-| 1041 | `Retail.QUEUE_MARGIN` | `.18` | ...and on the litres past what the stations can sell: eighteen per cent, the top of the research's range - a rural or post-spike forecourt's (runs/research-pump.md 2, 7). |
-| 1134 | `Retail.FuelSale.NONE` | `new FuelSale(0, 0, 0, 0, 0, 0)` | No sale: no litres asked, or no market or city to sell through. |
-| 1184 | `Retail.HomeFuelSale.NONE` | `new HomeFuelSale(0, 0, 0, 0, 0)` | No sale: nothing asked, or no market or city to sell through. |
-| 1485 | `Retail.SUPPLIER_CREDIT_KEY` | `"supplierCredit."` | The prefix the suppliers' credit is saved under among the extras. |
+| 64 | `Retail.STORE_COVER_MONTHS` | `2.5` | Months of recent sales a store tries to keep on the shelf. |
+| 67 | `Retail.RETAIL_MARKUP` | `1.50` | What the shops add to what their stock cost them. |
+| 70 | `Retail.OPENING_SELL_PRICE` | `.3 * PriceLevel.FACTOR` | The price the game opened at, and the floor it will not go below - struck at the expected price level since 0.7.42 (seedConstants()). |
+| 85 | `Retail.SATIATION_MULTIPLE` | `1.5` | How far over the opening floor a full basket is still wanted: 1.5x. |
+| 93 | `Retail.GROCERY_ELASTICITY` | `.4` | How far a household's baskets fall with their price above satiation, an elasticity: .4, the middle of the measured food-at-home range (USDA ERS -0.3 to -0.6; Andreyeva et al. |
+| 96 | `Retail.CLEARING_CAP` | `1.5` | The most the shelf's target goes over its floor however short the shops are: half again. |
+| 99 | `Retail.CLEAR_SPEED` | `1.0 / 6` | The share of the way to its target, in logs, the shelf moves in a month: a sixth - about six months to clear, slower than the old quarter. |
+| 102 | `Retail.FLOOR_CATCH_UP` | `.5` | How much of the gap to its floor a shelf under the floor closes in a month: half. |
+| 105 | `Retail.CLEARING_BAND` | `50` | The clearing price is looked for between the shelf price over this and the shelf price times it. |
+| 108 | `Retail.CLEARING_STEPS` | `50` | Halvings (in logs) of that band the search takes: fifty, far finer than a cent's grain. |
+| 124 | `Retail.SUPPLIER_CREDIT_MONTHS` | `1` | How much the shops' suppliers will wait for, in months of the stock for the sale the shops expect, at what it costs to bring in: one - a month's terms, repaid at the next strike out of the sale the... |
+| 182 | `Retail.SHELF` | `{ Good.GRAINS, Good.BREAD, Good.DAIRY_EGGS, Good.VEGETABLES, Good.FRUIT, Good.MEAT, Goo...` |  |
+| 1024 | `Retail.PUMP_MARGIN` | `.12` | What a station adds to the wholesale price it paid a litre, before the sales tax: twelve per cent (runs/research-pump.md 7: Canada's 10.4 c/L in 2025, about 10% of the wholesale ex tax [6]; the US ... |
+| 1032 | `Retail.QUEUE_MARGIN` | `.18` | ...and on the litres past what the stations can sell: eighteen per cent, the top of the research's range - a rural or post-spike forecourt's (runs/research-pump.md 2, 7). |
+| 1125 | `Retail.FuelSale.NONE` | `new FuelSale(0, 0, 0, 0, 0, 0)` | No sale: no litres asked, or no market or city to sell through. |
+| 1175 | `Retail.HomeFuelSale.NONE` | `new HomeFuelSale(0, 0, 0, 0, 0)` | No sale: nothing asked, or no market or city to sell through. |
+| 1502 | `Retail.SUPPLIER_CREDIT_KEY` | `"supplierCredit."` | The prefix the suppliers' credit is saved under among the extras. |
 
 ### SpreadPlanner.java ([map](map/SpreadPlanner.md))
 
@@ -5622,13 +5654,13 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 96 | `SpreadPlanner.FEED_GATE` | `Freight.MIN_LINE_UTILISATION` | The least share of one building's feed the spare stream must cover for it to be weighed at all: the railway's MIN_LINE_UTILISATION, nothing built to stand idle (spec-oil 2.4). |
 | 99 | `SpreadPlanner.IDLE_MONTHS` | `BusinessInvestment.RETIREMENT_LOSS_MONTHS` | Months a kind must stand idle running before its sector may sell it back (spec-oil 2.4): six, RETIREMENT_LOSS_MONTHS - as long as the spare-capacity rule waits on losses. |
 | 102 | `SpreadPlanner.IDLE_KEY` | `"idleMonths."` | The prefix of each kind's idle months in a client's saved extras. |
-| 518 | `SpreadPlanner.ON_ITS_BORROWING` | `new MoneyGate() { @ Override public double testedOn(double cost, double cash) { return ...` | THE RULE TO 0.7.111, KEPT AS A NAMED HISTORY: on what the order would borrow, its cost less the sector's cash - Game.consider()'s own test until 0.7.113, which asked nothing of an order the till pa... |
-| 533 | `SpreadPlanner.ON_ITS_WHOLE_COST` | `new MoneyGate() { @ Override public double testedOn(double cost, double cash) { return ...` | THE RULE IN FORCE SINCE 0.7.112 (batch I2; Jerus's decision A, 2026-10-08: "test every order on its whole cost, whoever pays"): on the whole cost - its ground at its zone's price with it (BusinessI... |
-| 540 | `SpreadPlanner.DEFAULT_MONEY_GATE` | `ON_ITS_WHOLE_COST` | The money gate every SpreadPlanner tests its sector's orders by unless a check or a probe sets another: ON_ITS_WHOLE_COST since 0.7.112 (decision A). |
-| 759 | `SpreadPlanner.TRAILING_MONTHS` | `12` | Months of a kind's appraisals the planner reads its margin over (CY1): a year, which counts a one-month spike a twelfth and a three-month cycle of the tallies at its mean, and lags a city that grow... |
-| 762 | `SpreadPlanner.MARGIN_KEY` | `"margin."` | The prefix of each kind's appraisals of one more, newest first, in a client's saved extras ("margin.<KIND>.<age in months>"). |
-| 765 | `SpreadPlanner.LAST_KEY` | `"lastMargin."` | ...and of what its last one standing earned ("lastMargin.<KIND>.<age in months>"). |
-| 768 | `SpreadPlanner.HOLDING_KEY` | `"lastHolding."` | ...and the holding its last one's figures were noted at ("lastHolding.<KIND>"): a smaller one starts the year again. |
+| 520 | `SpreadPlanner.ON_ITS_BORROWING` | `new MoneyGate() { @ Override public double testedOn(double cost, double cash) { return ...` | THE RULE TO 0.7.111, KEPT AS A NAMED HISTORY: on what the order would borrow, its cost less the sector's cash - Game.consider()'s own test until 0.7.113, which asked nothing of an order the till pa... |
+| 535 | `SpreadPlanner.ON_ITS_WHOLE_COST` | `new MoneyGate() { @ Override public double testedOn(double cost, double cash) { return ...` | THE RULE IN FORCE SINCE 0.7.112 (batch I2; Jerus's decision A, 2026-10-08: "test every order on its whole cost, whoever pays"): on the whole cost - its ground at its zone's price with it (BusinessI... |
+| 542 | `SpreadPlanner.DEFAULT_MONEY_GATE` | `ON_ITS_WHOLE_COST` | The money gate every SpreadPlanner tests its sector's orders by unless a check or a probe sets another: ON_ITS_WHOLE_COST since 0.7.112 (decision A). |
+| 762 | `SpreadPlanner.TRAILING_MONTHS` | `12` | Months of a kind's appraisals the planner reads its margin over (CY1): a year, which counts a one-month spike a twelfth and a three-month cycle of the tallies at its mean, and lags a city that grow... |
+| 765 | `SpreadPlanner.MARGIN_KEY` | `"margin."` | The prefix of each kind's appraisals of one more, newest first, in a client's saved extras ("margin.<KIND>.<age in months>"). |
+| 768 | `SpreadPlanner.LAST_KEY` | `"lastMargin."` | ...and of what its last one standing earned ("lastMargin.<KIND>.<age in months>"). |
+| 771 | `SpreadPlanner.HOLDING_KEY` | `"lastHolding."` | ...and the holding its last one's figures were noted at ("lastHolding.<KIND>"): a smaller one starts the year again. |
 
 ### WoodProducts.java ([map](map/WoodProducts.md))
 
@@ -5641,7 +5673,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 77 | `WoodProducts.PAPER_MILL` | `137` | The Paper Mill's (0.7.140): 5,500 t of paper a month from 5,775 t of pulp and 850,000 litres of fuel oil. |
 | 80 | `WoodProducts.PELLET_MILL` | `138` | The Wood Pellet Mill's (0.7.140): 6,000 t of pellets a month from 13,200 m3 of residues. |
 
-## interface (2209 constants)
+## interface (2210 constants)
 
 ### AlertRow.java ([map](map/AlertRow.md))
 
@@ -5840,10 +5872,10 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 820 | `BottomConsole.NEXT_WIDTH` | `3 * TILE_WIDTH` | The advice's next step (FirstHour.next) is broken into lines this wide under its caption, about three tiles, less where the row's room is short (nextFloor() is the least). |
 | 823 | `BottomConsole.NEXT_LINES` | `4` | The most lines the next step takes under the caption: what the wing holds at 9.5 px (WING_TALL less the caption's line and its gap), so the words stand whole in the console. |
 | 826 | `BottomConsole.NEXT_ARROW` | `"\u00A0›"` | What ends the next step's words, the link's arrow, held to the word before it so a line never begins with it. |
-| 1086 | `BottomConsole.JOINS` | `Set.of("&", "and", "of", "for", "with", "-", "+", "/")` | The words a shortened name does not end on. |
-| 1103 | `BottomConsole.GENERIC` | `Set.of("Centre", "Center", "Station", "Plant", "Service", "Services", "Office", "Facili...` | The words a building's name can lose and still be read as the same kind: what it is, not what sort of building it is. |
-| 1466 | `BottomConsole.CHOOSE` | `"Panel settings"` | The chooser's words, which its tip and its accessible text say. |
-| 1469 | `BottomConsole.CLOSE` | `"Close panel"` | A card's close, which its tip and its accessible text say. |
+| 1092 | `BottomConsole.JOINS` | `Set.of("&", "and", "of", "for", "with", "-", "+", "/")` | The words a shortened name does not end on. |
+| 1109 | `BottomConsole.GENERIC` | `Set.of("Centre", "Center", "Station", "Plant", "Service", "Services", "Office", "Facili...` | The words a building's name can lose and still be read as the same kind: what it is, not what sort of building it is. |
+| 1472 | `BottomConsole.CHOOSE` | `"Panel settings"` | The chooser's words, which its tip and its accessible text say. |
+| 1475 | `BottomConsole.CLOSE` | `"Close panel"` | A card's close, which its tip and its accessible text say. |
 
 ### Branding.java ([map](map/Branding.md))
 
@@ -5901,30 +5933,30 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 871 | `BuildScreen.PAVE_TAG` | `"Paving costs less per trip."` | ...its tag, when paving beats a new Paved Road over its life a trip. |
 | 874 | `BuildScreen.PAVE_INFO` | `"Paving reuses the gravel and adds the cost of removing the old surface." + "Building a...` | ...and the (i) on its two figures: what it costs and why it may win. |
 | 940 | `BuildScreen.ROAD_OFF` | `"trip of traffic relief"` | ...and what its land bar is per: a trip it takes off the road (BuildAdvice.unit()). |
-| 2085 | `BuildScreen.JOB_RING` | `58` | A ring's size on the Overview's tiles (its stroke is 6 px). |
-| 2690 | `BuildScreen.PLOT_SUPPLY` | `"Burial plot supply · ", PROJECTED_BACKLOG = "Projected backlog · "` | A plot warning can prompt a death care project. |
-| 2920 | `BuildScreen.AUTO_CHIP` | `"Automatic building on ›"` | Build's heading chip on every page but the Overview while it is on: the way back to its cards. |
-| 2923 | `BuildScreen.AUTO_INFO` | `"Each month the city checks public services and can order projects and buy land." + "It...` | The section's (i). |
-| 2954 | `BuildScreen.AUTO_DIAL` | `(1389 - Palette.RAIL - 36 - 20) / 3.0 - 24` | A dial's width in its card at the 1,389 window: a third of the page less the card's padding. |
-| 3100 | `BuildScreen.AUTO_CAP_TITLE` | `"MAXIMUM BOND YIELD"` | The cap block's caption and (i) on automatic building's debt card (CD2, D28 and D30). |
-| 3101 | `BuildScreen.AUTO_CAP_INFO` | `"Automatic building issues " + Game.BUILD_BOND_YEARS + "-year bonds.The default limit i...` |  |
-| 3108 | `BuildScreen.AUTO_CAP_LINE` | `"If your limit is below fair yield, the city uses fair yield." + "Each monthly retry us...` | The line under the chips: what a short sale does here (D30). |
-| 3111 | `BuildScreen.WITHDRAW_INFO` | `"Withdraw the funding request.This leaves treasury cash and outstanding bonds unchanged."` |  |
-| 3112 | `BuildScreen.ASKS_INFO` | `"Bills can use the proceeds.Each month the city reviews the order and may offer bonds "...` |  |
-| 3389 | `BuildScreen.NEED_CARD` | `300` | A card's width: its bars' in the card's details, and the stopped pages' blocks. |
-| 4124 | `BuildScreen.MORE_MOST` | `190` | What the foot's card says between its figures and its buttons before it scrolls. |
-| 4626 | `BuildScreen.COUNT_MOST` | `1_000_000_000L` | The most a count may be: a billion of a kind, past anything a city has ground for, so a page's counts add up. |
-| 5351 | `BuildScreen.RECEIPTS` | `5` | How many purchases the receipt keeps. |
-| 5674 | `BuildScreen.PAYBACK_LINE` | `2 * NEED_CARD` | The pay-back line's width on the no-deposit page (0.7.101): two of Build's need cards, about as wide as the WHY section's hand-wrapped lines above it. |
-| 6453 | `BuildScreen.OVERDRAFT_INFO` | `"The central bank's advance: the order is paid past the cash, and the treasury's overdr...` | The overdraft card's (i) on the funding page (UX16). |
-| 6457 | `BuildScreen.FUND_CAP_INFO` | `"The previews above are the auction for the cash this run is short of, at the " + "high...` | The cap block's (i) on the funding page (CD2, D30). |
+| 2064 | `BuildScreen.JOB_RING` | `58` | A ring's size on the Overview's tiles (its stroke is 6 px). |
+| 2671 | `BuildScreen.PLOT_SUPPLY` | `"Burial plot supply · ", PROJECTED_BACKLOG = "Projected backlog · "` | A plot warning can prompt a death care project. |
+| 2908 | `BuildScreen.AUTO_CHIP` | `"Automatic building on ›"` | Build's heading chip on every page but the Overview while it is on: the way back to its cards. |
+| 2911 | `BuildScreen.AUTO_INFO` | `"Each month the city checks public services and can order projects and buy land." + "It...` | The section's (i). |
+| 2942 | `BuildScreen.AUTO_DIAL` | `(1389 - Palette.RAIL - 36 - 20) / 3.0 - 24` | A dial's width in its card at the 1,389 window: a third of the page less the card's padding. |
+| 3088 | `BuildScreen.AUTO_CAP_TITLE` | `"MAXIMUM BOND YIELD"` | The cap block's caption and (i) on automatic building's debt card (CD2, D28 and D30). |
+| 3089 | `BuildScreen.AUTO_CAP_INFO` | `"Automatic building issues " + Game.BUILD_BOND_YEARS + "-year bonds.The default limit i...` |  |
+| 3096 | `BuildScreen.AUTO_CAP_LINE` | `"If your limit is below fair yield, the city uses fair yield." + "Each monthly retry us...` | The line under the chips: what a short sale does here (D30). |
+| 3099 | `BuildScreen.WITHDRAW_INFO` | `"Withdraw the funding request.This leaves treasury cash and outstanding bonds unchanged."` |  |
+| 3100 | `BuildScreen.ASKS_INFO` | `"Bills can use the proceeds.Each month the city reviews the order and may offer bonds "...` |  |
+| 3377 | `BuildScreen.NEED_CARD` | `300` | A card's width: its bars' in the card's details, and the stopped pages' blocks. |
+| 4115 | `BuildScreen.MORE_MOST` | `190` | What the foot's card says between its figures and its buttons before it scrolls. |
+| 4625 | `BuildScreen.COUNT_MOST` | `1_000_000_000L` | The most a count may be: a billion of a kind, past anything a city has ground for, so a page's counts add up. |
+| 5350 | `BuildScreen.RECEIPTS` | `5` | How many purchases the receipt keeps. |
+| 5675 | `BuildScreen.PAYBACK_LINE` | `2 * NEED_CARD` | The pay-back line's width on the no-deposit page (0.7.101): two of Build's need cards, about as wide as the WHY section's hand-wrapped lines above it. |
+| 6468 | `BuildScreen.OVERDRAFT_INFO` | `"The central bank's advance: the order is paid past the cash, and the treasury's overdr...` | The overdraft card's (i) on the funding page (UX16). |
+| 6472 | `BuildScreen.FUND_CAP_INFO` | `"The previews above are the auction for the cash this run is short of, at the " + "high...` | The cap block's (i) on the funding page (CD2, D30). |
 
 ### BuildTiles.java ([map](map/BuildTiles.md))
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 90 | `BuildTiles.Sort.PANEL` | `List.of(ORDER, PRICE, SHORTFALL, STANDING)` | Those the panel's menu offers; the rest are the catalogue's columns. |
-| 279 | `BuildTiles.OWN` | `"City orders"` | "City orders", the toggle's name. |
+| 89 | `BuildTiles.Sort.PANEL` | `List.of(ORDER, PRICE, SHORTFALL, STANDING)` | Those the panel's menu offers; the rest are the catalogue's columns. |
+| 276 | `BuildTiles.OWN` | `"City orders"` | "City orders", the toggle's name. |
 
 ### BuildingLook.java ([map](map/BuildingLook.md))
 
@@ -6301,21 +6333,21 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | line | constant | value | says |
 |---:|---|---|---|
 | 79 | `FoundingScreen.SCREEN` | `"showFoundingScreen"` | This screen's name for clearMenu(), the key filter and isGameMenu(). |
-| 190 | `FoundingScreen.CARDS` | `MapView.Worker.named("founding-card", Thread.NORM_PRIORITY, false)` | The worker the card is measured on, one at a time. |
-| 219 | `FoundingScreen.PANEL_PAD` | `20` | A panel's width: its content (OpeningPolicies.PANEL_INNER, 360) and the padding either side. |
-| 220 | `FoundingScreen.PANEL_W` | `OpeningPolicies.PANEL_INNER + 2 * PANEL_PAD` |  |
-| 223 | `FoundingScreen.MARGIN_LEFT` | `40, MARGIN_TOP = 24` | The panels' distance from the window's left and top edges. |
-| 226 | `FoundingScreen.PANELS_GAP` | `12, COLUMN_GAP = 20` | Between the first panel and the second, and between the second's two columns. |
-| 229 | `FoundingScreen.FIT_HEIGHT` | `720 - 2 * MARGIN_TOP` | The tallest the second panel may be in one column: the least window, 720 px high, less the margin above and below; past it More options is two columns. |
-| 232 | `FoundingScreen.HITS_SHOWN` | `4` | The most hits the search shows in place of the spot's lines. |
-| 235 | `FoundingScreen.SEED_FIELD` | `200` | The World's field: room for a seed of nineteen digits and a sign in the figures' face at 14 px (0.7.56). |
-| 238 | `FoundingScreen.AMOUNT_FIELD` | `160` | The own amounts' fields (millions): room for the Standard figures as they open, written whole (eighteen digits at 14 px, 126 px) and the field's padding (REV-GLB1-B round 1, 14). |
-| 241 | `FoundingScreen.PATH_SEED_FIELD` | `120` | The path's seed field (WN1): room for a rolled seed's nine digits in the figures' face at 14 px, so the row of chips, field and dice fits a panel's 360 px. |
-| 761 | `FoundingScreen.LINE_TIP` | `"founding.lineTip"` | The key under which a line holds the words of its tooltip, for sameLines() to read. |
-| 834 | `FoundingScreen.NO_SPOT_WORDS` | `"Click land on the globe, search, or press Random."` | The card's line before a spot is picked; how the page is used. |
-| 837 | `FoundingScreen.NO_PLACE_WORDS` | `"No place found.", SEEKING_WORDS = "Choosing a place…"` | The search's line when nothing is named like its text, and the spot's while Random has its place out. |
-| 924 | `FoundingScreen.QUICK_TRIES` | `8` | How many places the quick start draws at most for a good first spot (goodStart): past them it takes the last a city may be founded on. |
-| 1697 | `FoundingScreen.SIGN_EXAMPLE` | `"2.6M"` | The figure the place chips show the sign beside. |
+| 188 | `FoundingScreen.CARDS` | `MapView.Worker.named("founding-card", Thread.NORM_PRIORITY, false)` | The worker the card is measured on, one at a time. |
+| 217 | `FoundingScreen.PANEL_PAD` | `20` | A panel's width: its content (OpeningPolicies.PANEL_INNER, 360) and the padding either side. |
+| 218 | `FoundingScreen.PANEL_W` | `OpeningPolicies.PANEL_INNER + 2 * PANEL_PAD` |  |
+| 221 | `FoundingScreen.MARGIN_LEFT` | `40, MARGIN_TOP = 24` | The panels' distance from the window's left and top edges. |
+| 224 | `FoundingScreen.PANELS_GAP` | `12, COLUMN_GAP = 20` | Between the first panel and the second, and between the second's two columns. |
+| 227 | `FoundingScreen.FIT_HEIGHT` | `720 - 2 * MARGIN_TOP` | The tallest the second panel may be in one column: the least window, 720 px high, less the margin above and below; past it More options is two columns. |
+| 230 | `FoundingScreen.HITS_SHOWN` | `4` | The most hits the search shows in place of the spot's lines. |
+| 233 | `FoundingScreen.SEED_FIELD` | `200` | The World's field: room for a seed of nineteen digits and a sign in the figures' face at 14 px (0.7.56). |
+| 236 | `FoundingScreen.AMOUNT_FIELD` | `160` | The own amounts' fields (millions): room for the Standard figures as they open, written whole (eighteen digits at 14 px, 126 px) and the field's padding (REV-GLB1-B round 1, 14). |
+| 239 | `FoundingScreen.PATH_SEED_FIELD` | `120` | The path's seed field (WN1): room for a rolled seed's nine digits in the figures' face at 14 px, so the row of chips, field and dice fits a panel's 360 px. |
+| 758 | `FoundingScreen.LINE_TIP` | `"founding.lineTip"` | The key under which a line holds the words of its tooltip, for sameLines() to read. |
+| 831 | `FoundingScreen.NO_SPOT_WORDS` | `"Click land on the globe, search, or press Random."` | The card's line before a spot is picked; how the page is used. |
+| 834 | `FoundingScreen.NO_PLACE_WORDS` | `"No place found.", SEEKING_WORDS = "Choosing a place…"` | The search's line when nothing is named like its text, and the spot's while Random has its place out. |
+| 921 | `FoundingScreen.QUICK_TRIES` | `8` | How many places the quick start draws at most for a good first spot (goodStart): past them it takes the last a city may be founded on. |
+| 1680 | `FoundingScreen.SIGN_EXAMPLE` | `"2.6M"` | The figure the place chips show the sign beside. |
 
 ### Frame.java ([map](map/Frame.md))
 
@@ -6862,16 +6894,16 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1169 | `KeptBench.PEOPLE_FOLDS` | `List.of("today-who", "today-month", "today-why", "today-homes", "today-work", "today-ou...` | People's folds, in the page's order. |
 | 1639 | `KeptBench.SETS_NAMED` | `Integer.getInteger("keptbench.named", 12)` | The most sources redrawSets names. |
 | 2066 | `KeptBench.RENDER_RELEASE_SECONDS` | `60` | REV-FS5: a missing render callback must fail the check rather than wait forever. |
-| 3006 | `KeptBench.STOPPED` | `List.of("deposit", "coast", "river", "bridge", "licence", "land", "water")` | The stopped pages' kinds, by the way the model refuses an order. |
-| 3336 | `KeptBench.FUNDING_CAP_TITLE` | `"THE HIGHEST YIELD YOU WILL TAKE"` | The title over the funding page's cap chips, as BuildScreen.shortAnswers() writes it. |
-| 3471 | `KeptBench.ABSENT` | `"absent"` | What hoverKept() says when the page has no node of the kind asked for. |
-| 3691 | `KeptBench.CENTRAL_DIALS` | `CentralBankScreen.DIALS` | The central bank's The dials page (UX22): the policy rate, the target, how strictly, the holdings, the advances, the currency and its reform - central(name, CENTRAL_DIALS) draws it. |
-| 5283 | `KeptBench.PRECISE` | `Boolean.getBoolean("keptbench.precise")` | Whether a signature writes a node's place and size to four decimals instead of one (-Dkeptbench.precise=true). |
-| 5707 | `KeptBench.TAXES_TOGETHER` | `PolicyScreen.TOGETHER` | The line Taxes keeps open while the together row's card is open under it (PolicyScreen.TOGETHER, TXS1; it replaced the Unlink door's line): policy(...)'s `open`. |
-| 6840 | `KeptBench.PEOPLE_GROUPS` | `List.of("WHO LIVES HERE", "THIS MONTH", "WHY THEY COME", "HOMES AND HOUSEHOLDS", "WORK"...` | People's six groups, each by the title its head carries (PanelPieces.groupHead upper-cases it): the month's is the year's too while the year view is on. |
-| 7690 | `KeptBench.WALK_UNIT` | `100, WALK_FIGURE_ROOM = 100` | The money the walks of walkAxisProbe() are made of, and the width a page gives a figure beside the name and the bar. |
-| 7693 | `KeptBench.LOOK_PROPERTIES` | `{ "translateX", "translateY", "translateZ", "layoutX", "layoutY", "scaleX", "scaleY", "...` | The names of what bitDifference() compares: a node's look, a region's size beyond it, a node's bounds in its parent. |
-| 7848 | `KeptBench.RECURRING_LINES` | `{ "Raised by issuing paper", "Principal repaid", "Interest that was no cash", "Gain(los...` | KS1-Gov: the rows a scope parks are the ones last asked for. |
+| 3039 | `KeptBench.STOPPED` | `List.of("deposit", "coast", "river", "bridge", "licence", "land", "water")` | The stopped pages' kinds, by the way the model refuses an order. |
+| 3369 | `KeptBench.FUNDING_CAP_TITLE` | `"THE HIGHEST YIELD YOU WILL TAKE"` | The title over the funding page's cap chips, as BuildScreen.shortAnswers() writes it. |
+| 3504 | `KeptBench.ABSENT` | `"absent"` | What hoverKept() says when the page has no node of the kind asked for. |
+| 3724 | `KeptBench.CENTRAL_DIALS` | `CentralBankScreen.DIALS` | The central bank's The dials page (UX22): the policy rate, the target, how strictly, the holdings, the advances, the currency and its reform - central(name, CENTRAL_DIALS) draws it. |
+| 5316 | `KeptBench.PRECISE` | `Boolean.getBoolean("keptbench.precise")` | Whether a signature writes a node's place and size to four decimals instead of one (-Dkeptbench.precise=true). |
+| 5740 | `KeptBench.TAXES_TOGETHER` | `PolicyScreen.TOGETHER` | The line Taxes keeps open while the together row's card is open under it (PolicyScreen.TOGETHER, TXS1; it replaced the Unlink door's line): policy(...)'s `open`. |
+| 6873 | `KeptBench.PEOPLE_GROUPS` | `List.of("WHO LIVES HERE", "THIS MONTH", "WHY THEY COME", "HOMES AND HOUSEHOLDS", "WORK"...` | People's six groups, each by the title its head carries (PanelPieces.groupHead upper-cases it): the month's is the year's too while the year view is on. |
+| 7723 | `KeptBench.WALK_UNIT` | `100, WALK_FIGURE_ROOM = 100` | The money the walks of walkAxisProbe() are made of, and the width a page gives a figure beside the name and the bar. |
+| 7726 | `KeptBench.LOOK_PROPERTIES` | `{ "translateX", "translateY", "translateZ", "layoutX", "layoutY", "scaleX", "scaleY", "...` | The names of what bitDifference() compares: a node's look, a region's size beyond it, a node's bounds in its parent. |
+| 7881 | `KeptBench.RECURRING_LINES` | `{ "Raised by issuing paper", "Principal repaid", "Interest that was no cash", "Gain(los...` | KS1-Gov: the rows a scope parks are the ones last asked for. |
 
 ### KeptSizesBench.java ([map](map/KeptSizesBench.md))
 
@@ -7848,18 +7880,19 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 95 | `ResearchScreen.FIELDS_INFO` | `"Each field's problems in reach - the discoveries its researchers could make now, each ...` | The page's one section's (i): the problems, then the two levers. |
 | 102 | `ResearchScreen.FIELD_OF` | `"research.field", PROBLEM_OF = "research.problem", LEVER_OF = "research.lever", ALARM_O...` | What the page's nodes carry in their properties, for the bench that reads the page as the player sees it (PolicyBench.researchPage()): a field's card its field, a problem's row its code, a lever's ... |
 | 106 | `ResearchScreen.SCHOOL_DOOR` | `new PolicyScreen.Door(PolicyScreen.BUILD, BuildAdvice.EDUCATION)` | The way in the alarm's school pill takes: Build's education, the door the hub's research row has beside it (PolicyScreen.needs()). |
-| 259 | `ResearchScreen.LEVER_W` | `330, LEVER_NAME_W = 92` | How wide a lever's dial is drawn beside its name in the panel, and how wide the name's cell is. |
-| 314 | `ResearchScreen.CODE_NOTE` | `java.util.regex.Pattern.compile("\\s*\\([^()]*\\b[A-Z]{1,2}\\d+\\b[^()]*\\)")` | A note of the catalogue's that names a study's code in a parenthesis ("(as the first study's M4)", "(a new good, Q16)"): a code is not for the player. |
-| 399 | `ResearchScreen.GRANT_INFO` | `"A month's money for research posts at the schools that host the field: one post a step...` |  |
-| 403 | `ResearchScreen.PRIZE_INFO` | `"What the city pays for a discovery made here, once, and only on a find: nothing is spe...` |  |
-| 407 | `ResearchScreen.TRAY_INFO` | `"Everything staged on this page, applied together by one press: each field's grant and ...` |  |
-| 508 | `ResearchScreen.TIMELINE_INFO` | `"Every discovery the city has come to know since its founding, a row a field.A hollow d...` |  |
-| 565 | `ResearchScreen.DOT` | `12, DOT_GAP = 3` | A dot's width, and the gap two dots of a row keep from each other before one stacks above the other. |
-| 568 | `ResearchScreen.LEVEL` | `26` | How far a stacked dot stands above the one under it: the dot, the figure that sits over it and a margin. |
-| 571 | `ResearchScreen.LABEL_W` | `150, PAD_R = 16, TICK_ROOM = 60` | The room a row's name takes at the left, the room kept at the right, and the least apart two year ticks stand. |
-| 574 | `ResearchScreen.ROW_TOP` | `18, ROW_FOOT = 8, ROW_MIN = 46` | A row's room over its top dot (the figure "+1.5y"), under its bottom one, and its least height (its two lines of words). |
-| 577 | `ResearchScreen.AXIS_H` | `20` | The room under the last row for the years' names. |
-| 642 | `ResearchScreen.PLACE` | `"research.place"` | The key a timeline child carries its Place under. |
+| 227 | `ResearchScreen.LEGACY_DISCOVERIES` | `"Later discoveries are unavailable in this city."` | What older cities founded with earlier discoveries already known say about later discoveries. |
+| 261 | `ResearchScreen.LEVER_W` | `330, LEVER_NAME_W = 92` | How wide a lever's dial is drawn beside its name in the panel, and how wide the name's cell is. |
+| 316 | `ResearchScreen.CODE_NOTE` | `java.util.regex.Pattern.compile("\\s*\\([^()]*\\b[A-Z]{1,2}\\d+\\b[^()]*\\)")` | A note of the catalogue's that names a study's code in a parenthesis ("(as the first study's M4)", "(a new good, Q16)"): a code is not for the player. |
+| 401 | `ResearchScreen.GRANT_INFO` | `"A month's money for research posts at the schools that host the field: one post a step...` |  |
+| 405 | `ResearchScreen.PRIZE_INFO` | `"What the city pays for a discovery made here, once, and only on a find: nothing is spe...` |  |
+| 409 | `ResearchScreen.TRAY_INFO` | `"Everything staged on this page, applied together by one press: each field's grant and ...` |  |
+| 509 | `ResearchScreen.TIMELINE_INFO` | `"Every discovery the city has come to know since its founding, a row a field.A hollow d...` |  |
+| 566 | `ResearchScreen.DOT` | `12, DOT_GAP = 3` | A dot's width, and the gap two dots of a row keep from each other before one stacks above the other. |
+| 569 | `ResearchScreen.LEVEL` | `26` | How far a stacked dot stands above the one under it: the dot, the figure that sits over it and a margin. |
+| 572 | `ResearchScreen.LABEL_W` | `150, PAD_R = 16, TICK_ROOM = 60` | The room a row's name takes at the left, the room kept at the right, and the least apart two year ticks stand. |
+| 575 | `ResearchScreen.ROW_TOP` | `18, ROW_FOOT = 8, ROW_MIN = 46` | A row's room over its top dot (the figure "+1.5y"), under its bottom one, and its least height (its two lines of words). |
+| 578 | `ResearchScreen.AXIS_H` | `20` | The room under the last row for the years' names. |
+| 643 | `ResearchScreen.PLACE` | `"research.place"` | The key a timeline child carries its Place under. |
 
 ### SankeyPane.java ([map](map/SankeyPane.md))
 
@@ -7884,112 +7917,112 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 129 | `SectorScreen.SECTOR_HOME` | `"The month"` | The page a business opens on, and falls back to for a page it does not know: its month (UX21). |
-| 133 | `SectorScreen.SECTOR_PAGES` | `{ "The month", "The books", "Investors" }` | The three pages, in the strip's order: The month, The books (its Picture and its Statement) and Investors. |
-| 142 | `SectorScreen.BOOKS` | `SECTOR_PAGES [ 1 ], INVESTORS = SECTOR_PAGES [ 2 ]` | The books' page and the investors', by the names the strip and the doors use. |
-| 145 | `SectorScreen.PAGE_ICONS` | `{ Icons.INDUSTRY, Icons.FINANCES, Icons.SECTOR }` | Each page's icon on its chip: the plant, the ledger, the investors. |
-| 148 | `SectorScreen.OLD_MONTH` | `"Operations"` | Today's page name for The month, which stays a door and is never drawn (UX21). |
-| 151 | `SectorScreen.STATEMENTS` | `{ "Income", "Balance sheet", "Cash & debt" }` | The books' three statements, in the order The books draws them; the old page names "Income", "Balance sheet" and "Cash & debt" are doors to their part. |
-| 186 | `SectorScreen.FRAME_CHROME` | `250` | How much of the stage a business's fixed frame takes above its page's scroller - the head with who it is, the four figures, the pages, and their gaps (the investors' line is Investors' alone since ... |
-| 189 | `SectorScreen.LIST_CHROME` | `232` | ...and the list's: its head, its three tabs and its four figures (0.7.30; UX21). |
-| 192 | `SectorScreen.CHAIN_CHROME` | `232` | ...and the chain's: its head, its three tabs and its four figures (UX21). |
-| 195 | `SectorScreen.STAGE_REST` | `36` | What the menu spends around the frame and the page: its padding over and under them and the gap between, and the four pixels of slack its height is held to (UserInterface's rootMenu) - so the page ... |
-| 198 | `SectorScreen.COUNT_MILLIS` | `400` | How long a figure takes to count from last month's to this month's (0.7.30). |
-| 201 | `SectorScreen.SWEEP_MILLIS` | `700` | ...and the plant's ring to sweep up from nothing (0.7.30). |
-| 349 | `SectorScreen.BOUND_TO_FRAME` | `"sector.frame", BOUND_TO_SCROLLER = "sector.scroller"` | The key in a kept scroller's properties for the frame its height is bound to, and in a kept page's for the scroller its width is bound to (frameOver()). |
-| 359 | `SectorScreen.LIST_INFO` | `"What the city's businesses kept this month, after tax - a row each for the businesses ...` | What the list's (i) holds. |
-| 367 | `SectorScreen.NOTHING_YET_LIST` | `"The sector books are written when a month closes.This city has not " + "closed one sin...` | The empty books' sentence (the old list's alert). |
-| 371 | `SectorScreen.NOTHING_YET_SECTOR` | `"This city has not closed a month since it was loaded, so there is no " + "statement to...` | ...and a business's (the old page's alert). |
-| 375 | `SectorScreen.TOP_PAGES` | `{ "The economy", "The list", "The chain" }` | Sectors' three tabs, the chips at the head of every form: The economy (UX20's page, Government's Output moved here), the list, the chain. |
-| 378 | `SectorScreen.TOP_ICONS` | `{ Icons.REPORTS, Icons.SECTOR, Icons.LINKED }` | Each tab's icon on its chip: the report's line, the sectors' mark, a link. |
-| 381 | `SectorScreen.ORDER_WORDS` | `{ "By family", "By what it kept", "By what it runs at" }` | The words on the list's three sorts' chips, in SectorsView.Order's order, and what the list says under them of the one on. |
-| 382 | `SectorScreen.ORDER_SAYS` | `{ "Build's families, the sectors in its market order", "the biggest first; the bar unde...` |  |
-| 387 | `SectorScreen.ROW_BAR_WIDE` | `120, ROW_BAR_HIGH = 4` | The width and height of the bar under a row's name (px). |
-| 390 | `SectorScreen.GATE_ICONS` | `{ Icons.STAFF, Icons.UTILITIES, Icons.DROP, Icons.ROADS, Icons.HEALTH, Icons.LORRY }` | The icon of each gate in SectorFlow.THROTTLES' order, on the line that says it. |
-| 462 | `SectorScreen.BOUGHT_INFO` | `"Everything the city's businesses bought this month, goods and services alike, and how ...` | BOUGHT ABROAD's (i). |
-| 466 | `SectorScreen.SOLD_INFO` | `"Everything the city's businesses sold this month, goods and work alike, and how much o...` | SOLD ABROAD's (i). |
-| 470 | `SectorScreen.CHAIN_INFO` | `"Every sector in its place in the chain, from the ground to the shops: to the left what...` | What the chain's head says of itself, behind its (i). |
-| 477 | `SectorScreen.CHAIN_VIEWS` | `{ "Picture", "By stage" }` | The combined Picture opens first (UX26); UX21's By stage stays beside it. |
-| 484 | `SectorScreen.CHAIN_BAR_WIDE` | `84, CHAIN_BAR_HIGH = 6, CHAIN_MID_WIDE = 168` | The width and height of the bar of a chain row (px), the width of the middle where the sector stands, and the two tones of a bar. |
-| 485 | `SectorScreen.CITY_TONE` | `Palette.PEOPLE, ABROAD_TONE = Palette.TEXT_LABEL` |  |
-| 488 | `SectorScreen.STAGE_ICONS` | `{ Icons.FARMS, Icons.INDUSTRY, Icons.GEAR, Icons.SHOPS }` | The Icons mark of each stage of the chain, in ChainView.Stage's order. |
-| 1102 | `SectorScreen.RUNNING_INFO` | `"How much of what its plants could make each business made this month: its " + "posts f...` | RUNNING AT's (i). |
-| 1409 | `SectorScreen.STATEMENT_CHIPS` | `{ "Profit or loss", "Financial position", "Cash flows", "Changes in equity", "Notes" }` | The Statement view's chips, in the page's order, and the part of the page each lands the scroll on: the old page names for the first three (what a door lands at), then the equity statement and the ... |
-| 1412 | `SectorScreen.CHANGES` | `"Changes in equity", NOTES = "Notes"` | The two parts of the Statement view that are no old page's: the equity statement and the notes. |
-| 1415 | `SectorScreen.CHIP_TARGETS` | `{ STATEMENTS [ 0 ], STATEMENTS [ 1 ], STATEMENTS [ 2 ], CHANGES, NOTES }` | What each chip lands on, by STATEMENT_CHIPS' order. |
-| 1418 | `SectorScreen.MONEY_INFO` | `"The month's money, left to right: what it sold, by good, abroad and in the town; its r...` | The money card's (i). |
-| 1423 | `SectorScreen.OWNS_INFO` | `"One scale for both bars: what it owns above, its lenders' claim and its owners' below....` | The sheet card's (i). |
-| 1427 | `SectorScreen.BRIDGE_INFO` | `"The cash it started the month with and ended it with, at the ends; between them the st...` | The cash card's (i). |
-| 1961 | `SectorScreen.MARGIN_NOTE` | `"of what it takes"` | MARGIN's note. |
-| 2464 | `SectorScreen.SHIPPER_COLUMN` | `80` | The width of one figure column of the shippers table. |
-| 2467 | `SectorScreen.SHIPPER_HEADS` | `{ ham.citybuildersim.sectors.Haulage.BILLED_AS, FreightView.RAIL_BILLED_AS, ham.citybui...` | The shippers table's column heads: the lines the bills are raised under, then the sum. |
-| 2817 | `SectorScreen.OPERATING_INFO` | `"What the business made from trading, after its sales tax and the ground it " + "stands...` | The operating line's (i): what it is, and the model's own operating income, which is before the ground and the sales tax (D4, D5). |
-| 2821 | `SectorScreen.REFUND_INFO` | `"The sales tax line is a REFUND this month: the credit on what this sector " + "bought ...` | The sales tax refund's (i). |
-| 2836 | `SectorScreen.RATIO` | `"cbs.ratio"` | A ratio row's mark, for ratioColumn(): its name and its (i) when there is none of it this month, else "". |
-| 3541 | `SectorScreen.WATCHED` | `"Past this the bank watches the sector's loans.", OWES_ALL = "Leverage 1: it owes what ...` | What the gauge's two marks are. |
-| 3691 | `SectorScreen.INCOME` | `"income", SHEET = "sheet", EQUITY = "equity", CASH = "cash"` | Each statement's key in a business's open set: an open note on one is "income:note:5" in linesOpen(). |
-| 3694 | `SectorScreen.OUTSIDE_INFO` | `"Money that reached its books outside its trading: the city's subsidy and the " + "arre...` | Note 6, and the equity statement's outside line: what the outside lines are (F1). |
-| 3703 | `SectorScreen.DERIVED_INFO` | `"Derived when the city was loaded: its save was made before share capital was " + "kept...` | Share capital's line and note, when a save from before 0.7.75 was loaded (R3). |
-| 3709 | `SectorScreen.CAPITAL_INFO` | `"What its owners put in: the book its founders' shares were issued against, and " + "ev...` | Share capital's line and note (R3). |
-| 3714 | `SectorScreen.STOCK_WORDS` | `"Stock is held at what it would fetch today, so a price collapse shrinks this " + "busi...` | Note 7: the stock. |
-| 3718 | `SectorScreen.LAND_WORDS` | `"Its land at today's prices, by the ground it stands on: a share of the city's flat " +...` | Note 11 (ET3, spec-earth2-terrain 5.3): its land by the ground it stands on. |
-| 3736 | `SectorScreen.ABROAD_WORDS` | `"What it has sent abroad for the world's rate, in the city's money at the rate it " + "...` | Note 9: what it holds abroad. |
-| 3741 | `SectorScreen.DUE_WORDS` | `"What its loans, bonds and mortgages ask at the twelve settles ahead: a loan whole in "...` | What falls due within a year (R2), behind its line's and its card's (i). |
-| 3746 | `SectorScreen.NOT_SPLIT_WORDS` | `"When it falls due is counted at the next month's books: a load keeps the debt, " + "no...` | The month after a load, R2's line. |
-| 3832 | `SectorScreen.EQUITY_HEADS` | `{ "share capital", "kept, revalued", "total" }` | The equity statement's columns (R3). |
-| 3835 | `SectorScreen.REVALUED_INFO` | `"Whatever else moved its equity, worked out as what is left: a building bought " + "for...` | The equity statement's remainder's (i). |
-| 3886 | `SectorScreen.SCHEDULE_RATE` | `70, SCHEDULE_RUNS = 80` | The debt schedule's columns (R7): the kind (DEBT_KIND), five figures (DEBT_FIGURE), the rate and when the last of it falls due. |
-| 3889 | `SectorScreen.SCHEDULE_INFO` | `"What it owed of each kind at last month's sheet, what it borrowed, repaid and had " + ...` | The schedule's (i). |
-| 4032 | `SectorScreen.DEBT_KIND` | `130, DEBT_FIGURE = 100` | The debt card's columns: the kind, then owed, within a year, in one to five, after five, and the month's interest. |
-| 4035 | `SectorScreen.PANEL_KIND` | `116, PANEL_FIGURE = 66` | ...and in the panel (UX10): the kind and five figures in its card's inside. |
-| 4147 | `SectorScreen.EVERY_GATE_INFO` | `"Each building it can put up at every gate investors ask - ore, a licence, " + "staff, ...` | EVERY BUILDING AT EVERY GATE's (i): since 0.7.122 the last gate the interest on its whole cost, consider()'s brake (batch C1). |
-| 4158 | `SectorScreen.GATE_NAME` | `200, GATE_MARK = 44, GATE_FIGURE = 96, GATE_PAYBACK = 84, GATE_PAYS = 210` | The grid's columns: the building, a gate's mark, a figure, the payback, how it would pay. |
-| 4161 | `SectorScreen.GATE_HEADS` | `SectorsView.GATE_HEADS` | The gates' heads, in BuildCard.GateKind's order: the sixth, since 0.7.122, the interest on its whole cost, and the seventh (I13-L) the mortgage lender's test - a column only where a building of the... |
-| 4396 | `SectorScreen.SHARE_ROWS` | `{ new ShareRow("Shares", "n", SectorBooks.ShareFigures : : shares), new ShareRow("Earni...` |  |
-| 4448 | `SectorScreen.SHARE_LABEL` | `220, SHARE_FIGURE = 120` | The report's columns. |
-| 4655 | `SectorScreen.ShareLadder.LANE` | `15, ZONE = 18, BAND = 10, GAP = 8, HEIGHT = 3 * LANE + ZONE` |  |
-| 4657 | `SectorScreen.ShareLadder.LANES` | `{ { 0, 1, 2 }, { 0, 1, 2 }, { 1, 2, 0 }, { 1, 2, 0 }, { 1, 2, 0 } }` | The lanes a mark's label may stand in, best first: 0 over the line, 1 and 2 under it. |
-| 4777 | `SectorScreen.CONTROL_INFO` | `"None of this is yours to set.These are private companies deciding for " + "themselves ...` | WHAT YOU CONTROL's (i): the old page's last paragraph. |
-| 4782 | `SectorScreen.WAITING_INFO` | `"This business wants to build and there is nowhere to put it.It is the one " + "refusal...` | The waiting-on-ground alert's (i). |
-| 5172 | `SectorScreen.EQUIPMENT_INFO` | `"A piece is fitted only when it pays over its own life: what it saves a month, counted ...` | ITS EQUIPMENT's (i): research-design 2.2's rule, in two sentences. |
-| 5377 | `SectorScreen.FLOW_INFO` | `"Each row's money is the month the books closed on - the Income page's - and its " + "u...` | The flow's money and units: which month each is (SectorFlow's two months). |
-| 5448 | `SectorScreen.HOLDS_INFO` | `"The six things a plant is run at: its posts filled, the power, the water, the road, he...` | The (i) of WHAT HOLDS THE PLANT. |
-| 5453 | `SectorScreen.BINDS` | `{ { "Staffing binds", "its posts are %s filled" }, { "Power binds", "the grid gives it ...` | What the gate that binds says, by THROTTLES' index: "Roads bind: ..." - its first word and its verb, and what its ratio is the share of. |
-| 5625 | `SectorScreen.TONNES_INFO` | `"How this business's freight went in the month billed, good by good.Tonnes it " + "boug...` | What the strip's (i) says. |
-| 5635 | `SectorScreen.PELLET_INFO` | `"The Pelletising Plant's city legs at nameplate - every tonne of the bulk goods it uses...` | The siding line's (i) is its own sentence; the plant card's. |
-| 5642 | `SectorScreen.MOVE_NAME` | `150` | The width of a line's name column. |
-| 5732 | `SectorScreen.VANS_WORDS` | `"city leg: in the business's own vans, not a month's flow, so not counted"` | What a good with no city leg in the model says, in the panel. |
-| 5974 | `SectorScreen.REFINERY_HEAD` | `"THE REFINERY THIS MONTH"` | The card's heading, its line, and what its (i) says. |
-| 5976 | `SectorScreen.REFINERY_SUB` | `"where the crude went · ribbons to scale"` | ...the line beside the heading... |
-| 5978 | `SectorScreen.REFINERY_INFO` | `"The month's crude comes in on the left, from the wells, the reserve or the world." + "...` | ...and the (i)'s words: the picture read from left to right. |
-| 6320 | `SectorScreen.HATCHES` | `new java.util.HashMap<>()` | The hatchings made so far, by colour and opacity (hatch()'s cache). |
-| 6436 | `SectorScreen.INDUSTRY_INFO` | `"On the left is what the month worked: a mine's fields, each a vessel filled to " + "wh...` | What the materials card's (i) says: the picture read from left to right. |
-| 6668 | `SectorScreen.HOMES_INFO` | `"Each form of home standing in the city, or on site, is one row: its building's " + "pi...` |  |
-| 6888 | `SectorScreen.SECTOR_INFO` | `"On the left is what the month bought, by who sold it: another sector here, the househo...` | What the sector card's (i) says: the picture read from left to right. |
-| 6901 | `SectorScreen.SECTOR_STRIP_WORDS` | `"a works' bar its run, then what holds it · a feed's or a sale's bar the city's share "...` | The words beside the strip's heading under a sector's picture. |
-| 7210 | `SectorScreen.OIL_WELLS_INFO` | `"The city's wells by kind.A land well lifts the ground pool - the oil under the city's ...` | What the oil industry's (i)s say. |
-| 7216 | `SectorScreen.OIL_UNITS_INFO` | `"Every kind of refinery unit.Its spread is what it makes of a litre of its feed, less" ...` | ...THE REFINERY's, its units' table... |
-| 7221 | `SectorScreen.OIL_PRODUCTS_INFO` | `"Every product of the refinery, and crude: its price here and the world's, the" + " wor...` | ...PRODUCTS', crude's and the nine products' table... |
-| 7225 | `SectorScreen.OIL_RESERVE_INFO` | `"The city's own crude, in its Strategic Reserves' tanks.Fill orders crude for the next"...` | ...and THE STRATEGIC RESERVE's, which the Fill and Release cards' (i)s say too. |
-| 7231 | `SectorScreen.RESERVE_CAVEAT` | `"bought at the next clearing at what crude then costs; what the room cannot take lapses"` | The Fill card's caveat under its effects... |
-| 7233 | `SectorScreen.RESERVE_CAVEAT_INFO` | `"A fill is an order for the next clearing: the wells' crude pro rata with the" + " refi...` | ...and what its (i) says: an order for the next clearing, paid at the next strike. |
-| 7237 | `SectorScreen.RELEASE_CAVEAT` | `"offered to the refiners; what they do not take stays in the tanks"` | The Release card's caveat; its (i) is OIL_RESERVE_INFO. |
-| 7240 | `SectorScreen.RESERVE_LADDER` | `380` | The lever's ladder width on its dial card. |
-| 7663 | `SectorScreen.PANEL_PRODUCTS` | `{ 0, 66, 64, 64, 64, 64 }` | The products' columns in the panel: the product takes the rest. |
-| 7666 | `SectorScreen.PANEL_PRODUCT_HEADS` | `{ "Product", "price", "made", "used", "imports", "exports" }` | ...and their heads. |
-| 7809 | `SectorScreen.FREIGHT_STRIP_INFO` | `"Freight is three businesses in one set of books: Haulage's trucks, the " + "railway an...` | What the division strip's (i) says. |
-| 7815 | `SectorScreen.FREIGHT_LEGS_INFO` | `"Every tonne that crossed the city's boundary went the long haul by the " + "world's lo...` | The legs card's (i). |
-| 7823 | `SectorScreen.FREIGHT_SHIPPERS_INFO` | `"The shippers billed by this division this month, largest bill first: each sector's is ...` | The shippers card's (i). |
-| 8030 | `SectorScreen.LEG_NAME` | `120` | The width of a leg's name column. |
-| 8069 | `SectorScreen.LegBar.BAND` | `26` | The bar's height, in pixels: 26. |
-| 8218 | `SectorScreen.FREIGHT_TRUCKS_INFO` | `"The trucks Haulage owns against the trucks the plant standing asks for to " + "carry t...` | Haulage's fleet card's (i). |
-| 8223 | `SectorScreen.FREIGHT_HAULAGE_QUOTE_INFO` | `"What a tonne's city leg costs the shipper.The rule: Haulage's running " + "cost plus a...` | Haulage's price card's (i). |
-| 8370 | `SectorScreen.FREIGHT_RAIL_INFO` | `"The wagon sets the railway owns against the sets its track standing needs." + "The tra...` | The railway's fleet card's (i). |
-| 8377 | `SectorScreen.FREIGHT_RAIL_QUOTE_INFO` | `"What the railway charges a tonne, as a share of what a lorry charges the " + "same ton...` | The railway's price card's (i). |
-| 8407 | `SectorScreen.FREIGHT_PORTS_INFO` | `"The terminals standing by kind, the tonnes each kind handled this month " + "against w...` | The berths card's (i). |
-| 8551 | `SectorScreen.SHELF_INFO` | `"A basket is one person's groceries for a month.The shelf moves a sixth of the way " + ...` | THE SHELF's (i). |
-| 8689 | `SectorScreen.FLOW_TALL` | `200` | The least a Sankey stands on the books' Picture, px; taller where its rows' labels need it. |
-| 8725 | `SectorScreen.FOLD_PAST` | `6` | The goods a column folds into one row past this many (the shops' and the kitchens' thirteen foods). |
+| 130 | `SectorScreen.SECTOR_HOME` | `"The month"` | The page a business opens on, and falls back to for a page it does not know: its month (UX21). |
+| 134 | `SectorScreen.SECTOR_PAGES` | `{ "The month", "The books", "Investors" }` | The three pages, in the strip's order: The month, The books (its Picture and its Statement) and Investors. |
+| 143 | `SectorScreen.BOOKS` | `SECTOR_PAGES [ 1 ], INVESTORS = SECTOR_PAGES [ 2 ]` | The books' page and the investors', by the names the strip and the doors use. |
+| 146 | `SectorScreen.PAGE_ICONS` | `{ Icons.INDUSTRY, Icons.FINANCES, Icons.SECTOR }` | Each page's icon on its chip: the plant, the ledger, the investors. |
+| 149 | `SectorScreen.OLD_MONTH` | `"Operations"` | Today's page name for The month, which stays a door and is never drawn (UX21). |
+| 152 | `SectorScreen.STATEMENTS` | `{ "Income", "Balance sheet", "Cash & debt" }` | The books' three statements, in the order The books draws them; the old page names "Income", "Balance sheet" and "Cash & debt" are doors to their part. |
+| 187 | `SectorScreen.FRAME_CHROME` | `250` | How much of the stage a business's fixed frame takes above its page's scroller - the head with who it is, the four figures, the pages, and their gaps (the investors' line is Investors' alone since ... |
+| 190 | `SectorScreen.LIST_CHROME` | `232` | ...and the list's: its head, its three tabs and its four figures (0.7.30; UX21). |
+| 193 | `SectorScreen.CHAIN_CHROME` | `232` | ...and the chain's: its head, its three tabs and its four figures (UX21). |
+| 196 | `SectorScreen.STAGE_REST` | `36` | What the menu spends around the frame and the page: its padding over and under them and the gap between, and the four pixels of slack its height is held to (UserInterface's rootMenu) - so the page ... |
+| 199 | `SectorScreen.COUNT_MILLIS` | `400` | How long a figure takes to count from last month's to this month's (0.7.30). |
+| 202 | `SectorScreen.SWEEP_MILLIS` | `700` | ...and the plant's ring to sweep up from nothing (0.7.30). |
+| 350 | `SectorScreen.BOUND_TO_FRAME` | `"sector.frame", BOUND_TO_SCROLLER = "sector.scroller"` | The key in a kept scroller's properties for the frame its height is bound to, and in a kept page's for the scroller its width is bound to (frameOver()). |
+| 360 | `SectorScreen.LIST_INFO` | `"What the city's businesses kept this month, after tax - a row each for the businesses ...` | What the list's (i) holds. |
+| 368 | `SectorScreen.NOTHING_YET_LIST` | `"The sector books are written when a month closes.This city has not " + "closed one sin...` | The empty books' sentence (the old list's alert). |
+| 372 | `SectorScreen.NOTHING_YET_SECTOR` | `"This city has not closed a month since it was loaded, so there is no " + "statement to...` | ...and a business's (the old page's alert). |
+| 376 | `SectorScreen.TOP_PAGES` | `{ "The economy", "The list", "The chain" }` | Sectors' three tabs, the chips at the head of every form: The economy (UX20's page, Government's Output moved here), the list, the chain. |
+| 379 | `SectorScreen.TOP_ICONS` | `{ Icons.REPORTS, Icons.SECTOR, Icons.LINKED }` | Each tab's icon on its chip: the report's line, the sectors' mark, a link. |
+| 382 | `SectorScreen.ORDER_WORDS` | `{ "By family", "By what it kept", "By what it runs at" }` | The words on the list's three sorts' chips, in SectorsView.Order's order, and what the list says under them of the one on. |
+| 383 | `SectorScreen.ORDER_SAYS` | `{ "Build's families, the sectors in its market order", "the biggest first; the bar unde...` |  |
+| 388 | `SectorScreen.ROW_BAR_WIDE` | `120, ROW_BAR_HIGH = 4` | The width and height of the bar under a row's name (px). |
+| 391 | `SectorScreen.GATE_ICONS` | `{ Icons.STAFF, Icons.UTILITIES, Icons.DROP, Icons.ROADS, Icons.HEALTH, Icons.LORRY }` | The icon of each gate in SectorFlow.THROTTLES' order, on the line that says it. |
+| 463 | `SectorScreen.BOUGHT_INFO` | `"Everything the city's businesses bought this month, goods and services alike, and how ...` | BOUGHT ABROAD's (i). |
+| 467 | `SectorScreen.SOLD_INFO` | `"Everything the city's businesses sold this month, goods and work alike, and how much o...` | SOLD ABROAD's (i). |
+| 471 | `SectorScreen.CHAIN_INFO` | `"Every sector in its place in the chain, from the ground to the shops: to the left what...` | What the chain's head says of itself, behind its (i). |
+| 478 | `SectorScreen.CHAIN_VIEWS` | `{ "Picture", "By stage" }` | The combined Picture opens first (UX26); UX21's By stage stays beside it. |
+| 485 | `SectorScreen.CHAIN_BAR_WIDE` | `84, CHAIN_BAR_HIGH = 6, CHAIN_MID_WIDE = 168` | The width and height of the bar of a chain row (px), the width of the middle where the sector stands, and the two tones of a bar. |
+| 486 | `SectorScreen.CITY_TONE` | `Palette.PEOPLE, ABROAD_TONE = Palette.TEXT_LABEL` |  |
+| 489 | `SectorScreen.STAGE_ICONS` | `{ Icons.FARMS, Icons.INDUSTRY, Icons.GEAR, Icons.SHOPS }` | The Icons mark of each stage of the chain, in ChainView.Stage's order. |
+| 1103 | `SectorScreen.RUNNING_INFO` | `"How much of what its plants could make each business made this month: its " + "posts f...` | RUNNING AT's (i). |
+| 1410 | `SectorScreen.STATEMENT_CHIPS` | `{ "Profit or loss", "Financial position", "Cash flows", "Changes in equity", "Notes" }` | The Statement view's chips, in the page's order, and the part of the page each lands the scroll on: the old page names for the first three (what a door lands at), then the equity statement and the ... |
+| 1413 | `SectorScreen.CHANGES` | `"Changes in equity", NOTES = "Notes"` | The two parts of the Statement view that are no old page's: the equity statement and the notes. |
+| 1416 | `SectorScreen.CHIP_TARGETS` | `{ STATEMENTS [ 0 ], STATEMENTS [ 1 ], STATEMENTS [ 2 ], CHANGES, NOTES }` | What each chip lands on, by STATEMENT_CHIPS' order. |
+| 1419 | `SectorScreen.MONEY_INFO` | `"The month's money, left to right: what it sold, by good, abroad and in the town; its r...` | The money card's (i). |
+| 1424 | `SectorScreen.OWNS_INFO` | `"One scale for both bars: what it owns above, its lenders' claim and its owners' below....` | The sheet card's (i). |
+| 1428 | `SectorScreen.BRIDGE_INFO` | `"The cash it started the month with and ended it with, at the ends; between them the st...` | The cash card's (i). |
+| 1962 | `SectorScreen.MARGIN_NOTE` | `"of what it takes"` | MARGIN's note. |
+| 2465 | `SectorScreen.SHIPPER_COLUMN` | `80` | The width of one figure column of the shippers table. |
+| 2468 | `SectorScreen.SHIPPER_HEADS` | `{ ham.citybuildersim.sectors.Haulage.BILLED_AS, FreightView.RAIL_BILLED_AS, ham.citybui...` | The shippers table's column heads: the lines the bills are raised under, then the sum. |
+| 2818 | `SectorScreen.OPERATING_INFO` | `"What the business made from trading, after its sales tax and the ground it " + "stands...` | The operating line's (i): what it is, and the model's own operating income, which is before the ground and the sales tax (D4, D5). |
+| 2822 | `SectorScreen.REFUND_INFO` | `"The sales tax line is a REFUND this month: the credit on what this sector " + "bought ...` | The sales tax refund's (i). |
+| 2837 | `SectorScreen.RATIO` | `"cbs.ratio"` | A ratio row's mark, for ratioColumn(): its name and its (i) when there is none of it this month, else "". |
+| 3542 | `SectorScreen.WATCHED` | `"Past this the bank watches the sector's loans.", OWES_ALL = "Leverage 1: it owes what ...` | What the gauge's two marks are. |
+| 3692 | `SectorScreen.INCOME` | `"income", SHEET = "sheet", EQUITY = "equity", CASH = "cash"` | Each statement's key in a business's open set: an open note on one is "income:note:5" in linesOpen(). |
+| 3695 | `SectorScreen.OUTSIDE_INFO` | `"Money that reached its books outside its trading: the city's subsidy and the " + "arre...` | Note 6, and the equity statement's outside line: what the outside lines are (F1). |
+| 3704 | `SectorScreen.DERIVED_INFO` | `"Derived when the city was loaded: its save was made before share capital was " + "kept...` | Share capital's line and note, when a save from before 0.7.75 was loaded (R3). |
+| 3710 | `SectorScreen.CAPITAL_INFO` | `"What its owners put in: the book its founders' shares were issued against, and " + "ev...` | Share capital's line and note (R3). |
+| 3715 | `SectorScreen.STOCK_WORDS` | `"Stock is held at what it would fetch today, so a price collapse shrinks this " + "busi...` | Note 7: the stock. |
+| 3719 | `SectorScreen.LAND_WORDS` | `"Its land at today's prices, by the ground it stands on: a share of the city's flat " +...` | Note 11 (ET3, spec-earth2-terrain 5.3): its land by the ground it stands on. |
+| 3737 | `SectorScreen.ABROAD_WORDS` | `"What it has sent abroad for the world's rate, in the city's money at the rate it " + "...` | Note 9: what it holds abroad. |
+| 3742 | `SectorScreen.DUE_WORDS` | `"What its loans, bonds and mortgages ask at the twelve settles ahead: a loan whole in "...` | What falls due within a year (R2), behind its line's and its card's (i). |
+| 3747 | `SectorScreen.NOT_SPLIT_WORDS` | `"When it falls due is counted at the next month's books: a load keeps the debt, " + "no...` | The month after a load, R2's line. |
+| 3833 | `SectorScreen.EQUITY_HEADS` | `{ "share capital", "kept, revalued", "total" }` | The equity statement's columns (R3). |
+| 3836 | `SectorScreen.REVALUED_INFO` | `"Whatever else moved its equity, worked out as what is left: a building bought " + "for...` | The equity statement's remainder's (i). |
+| 3887 | `SectorScreen.SCHEDULE_RATE` | `70, SCHEDULE_RUNS = 80` | The debt schedule's columns (R7): the kind (DEBT_KIND), five figures (DEBT_FIGURE), the rate and when the last of it falls due. |
+| 3890 | `SectorScreen.SCHEDULE_INFO` | `"What it owed of each kind at last month's sheet, what it borrowed, repaid and had " + ...` | The schedule's (i). |
+| 4033 | `SectorScreen.DEBT_KIND` | `130, DEBT_FIGURE = 100` | The debt card's columns: the kind, then owed, within a year, in one to five, after five, and the month's interest. |
+| 4036 | `SectorScreen.PANEL_KIND` | `116, PANEL_FIGURE = 66` | ...and in the panel (UX10): the kind and five figures in its card's inside. |
+| 4148 | `SectorScreen.EVERY_GATE_INFO` | `"Each building it can put up at every gate investors ask - ore, a licence, " + "staff, ...` | EVERY BUILDING AT EVERY GATE's (i): since 0.7.122 the last gate the interest on its whole cost, consider()'s brake (batch C1). |
+| 4159 | `SectorScreen.GATE_NAME` | `200, GATE_MARK = 44, GATE_FIGURE = 96, GATE_PAYBACK = 84, GATE_PAYS = 210` | The grid's columns: the building, a gate's mark, a figure, the payback, how it would pay. |
+| 4162 | `SectorScreen.GATE_HEADS` | `SectorsView.GATE_HEADS` | The gates' heads, in BuildCard.GateKind's order: the sixth, since 0.7.122, the interest on its whole cost, and the seventh (I13-L) the mortgage lender's test - a column only where a building of the... |
+| 4397 | `SectorScreen.SHARE_ROWS` | `{ new ShareRow("Shares", "n", SectorBooks.ShareFigures : : shares), new ShareRow("Earni...` |  |
+| 4449 | `SectorScreen.SHARE_LABEL` | `220, SHARE_FIGURE = 120` | The report's columns. |
+| 4656 | `SectorScreen.ShareLadder.LANE` | `15, ZONE = 18, BAND = 10, GAP = 8, HEIGHT = 3 * LANE + ZONE` |  |
+| 4658 | `SectorScreen.ShareLadder.LANES` | `{ { 0, 1, 2 }, { 0, 1, 2 }, { 1, 2, 0 }, { 1, 2, 0 }, { 1, 2, 0 } }` | The lanes a mark's label may stand in, best first: 0 over the line, 1 and 2 under it. |
+| 4778 | `SectorScreen.CONTROL_INFO` | `"None of this is yours to set.These are private companies deciding for " + "themselves ...` | WHAT YOU CONTROL's (i): the old page's last paragraph. |
+| 4783 | `SectorScreen.WAITING_INFO` | `"This business wants to build and there is nowhere to put it.It is the one " + "refusal...` | The waiting-on-ground alert's (i). |
+| 5195 | `SectorScreen.EQUIPMENT_INFO` | `"A piece is fitted only when it pays over its own life: what it saves a month, counted ...` | ITS EQUIPMENT's (i): research-design 2.2's rule, in two sentences. |
+| 5400 | `SectorScreen.FLOW_INFO` | `"Each row's money is the month the books closed on - the Income page's - and its " + "u...` | The flow's money and units: which month each is (SectorFlow's two months). |
+| 5471 | `SectorScreen.HOLDS_INFO` | `"The six things a plant is run at: its posts filled, the power, the water, the road, he...` | The (i) of WHAT HOLDS THE PLANT. |
+| 5476 | `SectorScreen.BINDS` | `{ { "Staffing binds", "its posts are %s filled" }, { "Power binds", "the grid gives it ...` | What the gate that binds says, by THROTTLES' index: "Roads bind: ..." - its first word and its verb, and what its ratio is the share of. |
+| 5648 | `SectorScreen.TONNES_INFO` | `"How this business's freight went in the month billed, good by good.Tonnes it " + "boug...` | What the strip's (i) says. |
+| 5658 | `SectorScreen.PELLET_INFO` | `"The Pelletising Plant's city legs at nameplate - every tonne of the bulk goods it uses...` | The siding line's (i) is its own sentence; the plant card's. |
+| 5665 | `SectorScreen.MOVE_NAME` | `150` | The width of a line's name column. |
+| 5755 | `SectorScreen.VANS_WORDS` | `"city leg: in the business's own vans, not a month's flow, so not counted"` | What a good with no city leg in the model says, in the panel. |
+| 5997 | `SectorScreen.REFINERY_HEAD` | `"THE REFINERY THIS MONTH"` | The card's heading, its line, and what its (i) says. |
+| 5999 | `SectorScreen.REFINERY_SUB` | `"where the crude went · ribbons to scale"` | ...the line beside the heading... |
+| 6001 | `SectorScreen.REFINERY_INFO` | `"The month's crude comes in on the left, from the wells, the reserve or the world." + "...` | ...and the (i)'s words: the picture read from left to right. |
+| 6343 | `SectorScreen.HATCHES` | `new java.util.HashMap<>()` | The hatchings made so far, by colour and opacity (hatch()'s cache). |
+| 6459 | `SectorScreen.INDUSTRY_INFO` | `"On the left is what the month worked: a mine's fields, each a vessel filled to " + "wh...` | What the materials card's (i) says: the picture read from left to right. |
+| 6691 | `SectorScreen.HOMES_INFO` | `"Each form of home standing in the city, or on site, is one row: its building's " + "pi...` |  |
+| 6911 | `SectorScreen.SECTOR_INFO` | `"On the left is what the month bought, by who sold it: another sector here, the househo...` | What the sector card's (i) says: the picture read from left to right. |
+| 6924 | `SectorScreen.SECTOR_STRIP_WORDS` | `"a works' bar its run, then what holds it · a feed's or a sale's bar the city's share "...` | The words beside the strip's heading under a sector's picture. |
+| 7233 | `SectorScreen.OIL_WELLS_INFO` | `"The city's wells by kind.A land well lifts the ground pool - the oil under the city's ...` | What the oil industry's (i)s say. |
+| 7239 | `SectorScreen.OIL_UNITS_INFO` | `"Every kind of refinery unit.Its spread is what it makes of a litre of its feed, less" ...` | ...THE REFINERY's, its units' table... |
+| 7244 | `SectorScreen.OIL_PRODUCTS_INFO` | `"Every product of the refinery, and crude: its price here and the world's, the" + " wor...` | ...PRODUCTS', crude's and the nine products' table... |
+| 7248 | `SectorScreen.OIL_RESERVE_INFO` | `"The city's own crude, in its Strategic Reserves' tanks.Fill orders crude for the next"...` | ...and THE STRATEGIC RESERVE's, which the Fill and Release cards' (i)s say too. |
+| 7254 | `SectorScreen.RESERVE_CAVEAT` | `"bought at the next clearing at what crude then costs; what the room cannot take lapses"` | The Fill card's caveat under its effects... |
+| 7256 | `SectorScreen.RESERVE_CAVEAT_INFO` | `"A fill is an order for the next clearing: the wells' crude pro rata with the" + " refi...` | ...and what its (i) says: an order for the next clearing, paid at the next strike. |
+| 7260 | `SectorScreen.RELEASE_CAVEAT` | `"offered to the refiners; what they do not take stays in the tanks"` | The Release card's caveat; its (i) is OIL_RESERVE_INFO. |
+| 7263 | `SectorScreen.RESERVE_LADDER` | `380` | The lever's ladder width on its dial card. |
+| 7686 | `SectorScreen.PANEL_PRODUCTS` | `{ 0, 66, 64, 64, 64, 64 }` | The products' columns in the panel: the product takes the rest. |
+| 7689 | `SectorScreen.PANEL_PRODUCT_HEADS` | `{ "Product", "price", "made", "used", "imports", "exports" }` | ...and their heads. |
+| 7832 | `SectorScreen.FREIGHT_STRIP_INFO` | `"Freight is three businesses in one set of books: Haulage's trucks, the " + "railway an...` | What the division strip's (i) says. |
+| 7838 | `SectorScreen.FREIGHT_LEGS_INFO` | `"Every tonne that crossed the city's boundary went the long haul by the " + "world's lo...` | The legs card's (i). |
+| 7846 | `SectorScreen.FREIGHT_SHIPPERS_INFO` | `"The shippers billed by this division this month, largest bill first: each sector's is ...` | The shippers card's (i). |
+| 8053 | `SectorScreen.LEG_NAME` | `120` | The width of a leg's name column. |
+| 8092 | `SectorScreen.LegBar.BAND` | `26` | The bar's height, in pixels: 26. |
+| 8241 | `SectorScreen.FREIGHT_TRUCKS_INFO` | `"The trucks Haulage owns against the trucks the plant standing asks for to " + "carry t...` | Haulage's fleet card's (i). |
+| 8246 | `SectorScreen.FREIGHT_HAULAGE_QUOTE_INFO` | `"What a tonne's city leg costs the shipper.The rule: Haulage's running " + "cost plus a...` | Haulage's price card's (i). |
+| 8393 | `SectorScreen.FREIGHT_RAIL_INFO` | `"The wagon sets the railway owns against the sets its track standing needs." + "The tra...` | The railway's fleet card's (i). |
+| 8400 | `SectorScreen.FREIGHT_RAIL_QUOTE_INFO` | `"What the railway charges a tonne, as a share of what a lorry charges the " + "same ton...` | The railway's price card's (i). |
+| 8430 | `SectorScreen.FREIGHT_PORTS_INFO` | `"The terminals standing by kind, the tonnes each kind handled this month " + "against w...` | The berths card's (i). |
+| 8574 | `SectorScreen.SHELF_INFO` | `"A basket is one person's groceries for a month.The shelf moves a sixth of the way " + ...` | THE SHELF's (i). |
+| 8712 | `SectorScreen.FLOW_TALL` | `200` | The least a Sankey stands on the books' Picture, px; taller where its rows' labels need it. |
+| 8748 | `SectorScreen.FOLD_PAST` | `6` | The goods a column folds into one row past this many (the shops' and the kitchens' thirteen foods). |
 
 ### ServicesScreen.java ([map](map/ServicesScreen.md))
 
@@ -8142,7 +8175,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 37 | `SteadyBench.STILL` | `0.5` | A node that moves less than this between two measures has not moved (px): a layout's rounding. |
 | 40 | `SteadyBench.ARRIVE_MS` | `1500` | The longest a page is left after it opens before it is measured: its arrival's animations (a dial's arc, a waterfall's bars; the longest, 1.1 s) run their course (ms); it is measured sooner once st... |
 | 43 | `SteadyBench.SCROLLS` | `40` | A page scroller holds more than its window when its content is this much taller (px), as the pictures take it. |
-| 167 | `SteadyBench.HOOKS` | `List.of("map-card", "map-lit", "map-panel")` | The pages of the walk with something standing over the map (UX5): the card of a building, a set lit, a set lit beside a page. |
+| 165 | `SteadyBench.HOOKS` | `List.of("map-card", "map-lit", "map-panel")` | The pages of the walk with something standing over the map (UX5): the card of a building, a set lit, a set lit beside a page. |
 
 ### SummaryScreen.java ([map](map/SummaryScreen.md))
 
@@ -8432,7 +8465,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1033 | `ZoningScreen.PANEL_LADDER` | `PanelPieces.CARD_WIDE - 26` | A dial's ladder on a card in the panel (UX21): the panel card's width less its padding and edge, where the wide card's 520 runs past it. |
 | 1171 | `ZoningScreen.FOREST_INFO` | `LAW_INFO + " What it would do is the long run: the protected share of the forest's " + ...` | The law's (i) on its page. |
 
-## harnesses (3294 constants)
+## harnesses (3316 constants)
 
 ### AgricultureCheck.java ([map](map/AgricultureCheck.md))
 
@@ -8555,7 +8588,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 750 | `AshbourneMendsCheck.WINDOW_CLOSES` | `12` | Section 5c's order, its closing count (the review's case: EP1's window under a shop's closing count). |
 | 752 | `AshbourneMendsCheck.WINDOW_STAFFED` | `4, WINDOW_FROM = 5, WINDOW_TO = 10` | ...the counts under it its staffing gate passes, from one; and the window a bond opens above them, its interest carried from WINDOW_FROM to WINDOW_TO (EP1's month 1226: 1 to 4 failing, 5 to 10 pass... |
 | 754 | `AshbourneMendsCheck.WINDOW_DEARER` | `1e6` | How many times its whole cost the window's gate strikes a count outside the window on: nothing a stall earns carries that. |
-| 756 | `AshbourneMendsCheck.HALVING_FROM` | `6` | Where the window of section 5c's halving opens: a count above half its top, so the half the door's halving reaches fails its interest. |
+| 756 | `AshbourneMendsCheck.HALVING_FROM` | `6` | Where the door fixture's window opens: the first count beyond what the till buys. |
 
 ### AskProceedsCheck.java ([map](map/AskProceedsCheck.md))
 
@@ -8779,7 +8812,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 1031 | `BuildCardCheck.KIND_EXAMPLES` | `{ { "Built 2 Industrial Bakery - output short of demand", BuildCard.WordKind.BUILDING }...` | The examples: a word shaped as the model files it, and the kind it must read as. |
+| 1053 | `BuildCardCheck.KIND_EXAMPLES` | `{ { "Built 2 Industrial Bakery - output short of demand", BuildCard.WordKind.BUILDING }...` | The examples: a word shaped as the model files it, and the kind it must read as. |
 
 ### BuildMenuCheck.java ([map](map/BuildMenuCheck.md))
 
@@ -8806,11 +8839,13 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 1044 | `BuildingDataCheck.LEGIBLE` | `4` | How light a colour is against a ground, at the least, to be a line or an icon's stroke (WCAG's ratio; the chart lines' rule). |
-| 1047 | `BuildingDataCheck.FAMILIES_APART` | `6` | How far apart two families' own colours stand, in hundredths of OKLab: told apart side by side, with their groups' names beside them. |
-| 1050 | `BuildingDataCheck.FROM_A_VERDICT` | `5` | How far from a verdict every building's colour stands, in hundredths of OKLab. |
-| 1053 | `BuildingDataCheck.STEP` | `4.5` | How much lighter each step of a family is than the one before, in hundredths of OKLab's lightness. |
-| 1056 | `BuildingDataCheck.TELL_APART` | `12` | How many pixels of ink two kinds' icons differ by at 20 px, of the hundred or so each draws. |
+| 64 | `BuildingDataCheck.HISTORICAL_CREWS` | `""" 2 PB2=1/1 B5=0/0 3 electric-drive=0/0 5 PB2=4/2 B5=2/0 7 electric-drive=0/0 8 elect...` | Basic crew totals by recipe, and per-building crew deltas at full and half absence, from dceca0dc5. |
+| 120 | `BuildingDataCheck.MIXED_CREWS` | `""" 2 18 42 45 3 195 455 585 5 87 189 234 7 156 364 468 8 720 1680 2160 9 180 420 540 1...` | Original basic fleet sizes at dceca0dc5 for the stage and absence combinations below. |
+| 1276 | `BuildingDataCheck.LEGIBLE` | `4` | How light a colour is against a ground, at the least, to be a line or an icon's stroke (WCAG's ratio; the chart lines' rule). |
+| 1279 | `BuildingDataCheck.FAMILIES_APART` | `6` | How far apart two families' own colours stand, in hundredths of OKLab: told apart side by side, with their groups' names beside them. |
+| 1282 | `BuildingDataCheck.FROM_A_VERDICT` | `5` | How far from a verdict every building's colour stands, in hundredths of OKLab. |
+| 1285 | `BuildingDataCheck.STEP` | `4.5` | How much lighter each step of a family is than the one before, in hundredths of OKLab's lightness. |
+| 1288 | `BuildingDataCheck.TELL_APART` | `12` | How many pixels of ink two kinds' icons differ by at 20 px, of the hundred or so each draws. |
 
 ### BuildingStackCheck.java ([map](map/BuildingStackCheck.md))
 
@@ -9415,7 +9450,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 50 | `DriverlessTruckCheck.TRUCK` | `EquipmentCheck.TRUCK, KIT = "driverless-kit"` |  |
+| 51 | `DriverlessTruckCheck.TRUCK` | `EquipmentCheck.TRUCK, KIT = "driverless-kit"` |  |
 
 ### ER1Check.java ([map](map/ER1Check.md))
 
@@ -9574,10 +9609,10 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 55 | `ElectrolyserCheck.quiet` | `new PrintStream(OutputStream.nullOutputStream())` |  |
-| 56 | `ElectrolyserCheck.PIECE` | `"electrolyser"` |  |
-| 58 | `ElectrolyserCheck.WORKS` | `3` | The works section 3 to 5 stand: enough that "some of them" is more than none and less than all. |
-| 347 | `ElectrolyserCheck.GRID_WORKS` | `6` | The works section 7 stands: enough that the saving of all of them is a good part of a Coal Power Plant. |
+| 56 | `ElectrolyserCheck.quiet` | `new PrintStream(OutputStream.nullOutputStream())` |  |
+| 57 | `ElectrolyserCheck.PIECE` | `"electrolyser"` |  |
+| 59 | `ElectrolyserCheck.WORKS` | `3` | The works section 3 to 5 stand: enough that "some of them" is more than none and less than all. |
+| 375 | `ElectrolyserCheck.GRID_WORKS` | `6` | The works section 7 stands: enough that the saving of all of them is a good part of a Coal Power Plant. |
 
 ### EnsembleCheck.java ([map](map/EnsembleCheck.md))
 
@@ -9777,6 +9812,19 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 403 | `FittingCheck.BAKERY_MONTHS` | `60` | The months a pair of Bakeries is given to finish: 36 until R0d, whose 1900 village on 1901's wages (WageLadder) grows more slowly - 1,242 people at month 14 against 1,780 - and so builds more slowl... |
 | 436 | `FittingCheck.ORDER_COST` | `{ Double.NaN, Double.NaN }, ORDER_QUOTED = { Double.NaN, Double.NaN }, ORDER_STICKER = ...` | What the last order cost, by city: [the city founded the 1900 way, the default one]; what the model quoted for it just before (Game.quoteBuildOn(), which buildStack() charges); the quote's sticker,... |
 
+### FleetOrderSweepCheck.java ([map](map/FleetOrderSweepCheck.md))
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 16 | `FleetOrderSweepCheck.GRADES` | `JobType.values()` |  |
+| 17 | `FleetOrderSweepCheck.OUT` | `System.out` |  |
+| 18 | `FleetOrderSweepCheck.QUIET` | `new PrintStream(OutputStream.nullOutputStream())` |  |
+| 19 | `FleetOrderSweepCheck.BASELINE` | `9` |  |
+| 20 | `FleetOrderSweepCheck.CENT` | `.00001` |  |
+| 21 | `FleetOrderSweepCheck.UNITS` | `.0000001` |  |
+| 22 | `FleetOrderSweepCheck.SITE_OUTPUT` | `100_000_000` |  |
+| 25 | `FleetOrderSweepCheck.CASES` | `List.of(new Case("Mixed Farm", "Agriculture"), new Case("Grain Farm", "Agriculture"), n...` |  |
+
 ### FloatLinkCheck.java ([map](map/FloatLinkCheck.md))
 
 | line | constant | value | says |
@@ -9847,23 +9895,23 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 148 | `ForeignChoiceCheck.SHORT_CASH_SHARE` | `0.5` | Section 10(a)'s landlords hold this share of the gross extra they would pay, so that they must borrow the rest. |
 | 151 | `ForeignChoiceCheck.TREASURY_OVER` | `2, TREASURY_UNDER = 0.5` | Section 10(b)'s treasury holds this many times the card's extra when it can pay and this many when it cannot (the city never borrows: Game's government). |
 | 154 | `ForeignChoiceCheck.SCRATCH_SLOT` | `ConstructionTrapCheck.SCRATCH_SLOT` | The slot the saved city is written to, in its own scratch folder. |
-| 220 | `ForeignChoiceCheck.INF` | `Double.POSITIVE_INFINITY` |  |
-| 482 | `ForeignChoiceCheck.A_POINT` | `1, HALF_TICK =.5` | A half-built site's figures differ by a point of work at the least (work is done in whole points); half a point is read as rounding, so 1,629 owed of 1,630 on site is told apart and a figure read o... |
-| 924 | `ForeignChoiceCheck.RECORD_FIGURES` | `{ "points", "owed", "materials", "pace", "pricePerPoint", "paid", "monthsHome", "months...` | The figures a record keeps as numbers: the ones differ() compares. |
-| 1232 | `ForeignChoiceCheck.CLAIMED_SITE_SCHOOLS` | `48` | Section 11's site: the city's Middle Schools, about 100,000 points, and the points of it the city's crews can be quoted: the rest is past the threshold, on FC2's pooled book. |
-| 1233 | `ForeignChoiceCheck.CLAIMED_HOME_POINTS` | `5300` |  |
-| 1236 | `ForeignChoiceCheck.CLAIMED_SHARE` | `0.94` | The least of the site's points his book claims there: the share the Pulp Mill of docs/queue/FC3.md had, 85,064 of 90,400. |
-| 1239 | `ForeignChoiceCheck.CLAIMED_MOST_MONTHS` | `120, CLAIMED_BEFORE_THE_SAVE = 5` | The most months such a site is played to its end, and the months played before a save in the middle of a handover. |
-| 1242 | `ForeignChoiceCheck.SECOND_SCHOOLS` | `2` | Section 12's schools ordered on the site when the first handover is built: with his book all the queue there is, they go on at home whole. |
-| 1245 | `ForeignChoiceCheck.FAST_HOME_MONTH` | `20_000` | Section 14's site output: enough that the city's crews build the home part while the crews abroad are still on theirs. |
-| 1248 | `ForeignChoiceCheck.FAILING_HOUSES` | `1500` | Section 15's landlords' Houses, past the threshold by most of them, and the hole their till is put in, in the cost of all of them. |
-| 1249 | `ForeignChoiceCheck.FAILING_SHORT_OF_COST` | `2` |  |
-| 1252 | `ForeignChoiceCheck.UNEQUAL_CITY_HOUSES` | `600` | Section 18's city Houses, and the part of their material its yard holds when they are ordered: the landlords', ordered with the yard empty, draw all of theirs. |
-| 1253 | `ForeignChoiceCheck.UNEQUAL_YARD` | `0.9` |  |
-| 1255 | `ForeignChoiceCheck.UNEQUAL_APART` | `0.1` | The least the two splits of the units part by, of the wider: a fixture whose payers were alike would not tell them. |
-| 1258 | `ForeignChoiceCheck.SITES_MONTH` | `4500, HIS_MONTH = 4250` | Section 17's contractor: the sites' month, the points of it that are his, and his price in the site's own rate. |
-| 1259 | `ForeignChoiceCheck.HIS_DEAR_PRICE` | `4` |  |
-| 1262 | `ForeignChoiceCheck.A_CENT` | `1e-5` | A cent, in the city's money (thousands). |
+| 221 | `ForeignChoiceCheck.INF` | `Double.POSITIVE_INFINITY` |  |
+| 563 | `ForeignChoiceCheck.A_POINT` | `1, HALF_TICK =.5` | A half-built site's figures differ by a point of work at the least (work is done in whole points); half a point is read as rounding, so 1,629 owed of 1,630 on site is told apart and a figure read o... |
+| 1005 | `ForeignChoiceCheck.RECORD_FIGURES` | `{ "points", "owed", "materials", "pace", "pricePerPoint", "paid", "monthsHome", "months...` | The figures a record keeps as numbers: the ones differ() compares. |
+| 1313 | `ForeignChoiceCheck.CLAIMED_SITE_SCHOOLS` | `48` | Section 11's site: the city's Middle Schools, about 100,000 points, and the points of it the city's crews can be quoted: the rest is past the threshold, on FC2's pooled book. |
+| 1314 | `ForeignChoiceCheck.CLAIMED_HOME_POINTS` | `5300` |  |
+| 1317 | `ForeignChoiceCheck.CLAIMED_SHARE` | `0.94` | The least of the site's points his book claims there: the share the Pulp Mill of docs/queue/FC3.md had, 85,064 of 90,400. |
+| 1320 | `ForeignChoiceCheck.CLAIMED_MOST_MONTHS` | `120, CLAIMED_BEFORE_THE_SAVE = 5` | The most months such a site is played to its end, and the months played before a save in the middle of a handover. |
+| 1323 | `ForeignChoiceCheck.SECOND_SCHOOLS` | `2` | Section 12's schools ordered on the site when the first handover is built: with his book all the queue there is, they go on at home whole. |
+| 1326 | `ForeignChoiceCheck.FAST_HOME_MONTH` | `20_000` | Section 14's site output: enough that the city's crews build the home part while the crews abroad are still on theirs. |
+| 1329 | `ForeignChoiceCheck.FAILING_HOUSES` | `1500` | Section 15's landlords' Houses, past the threshold by most of them, and the hole their till is put in, in the cost of all of them. |
+| 1330 | `ForeignChoiceCheck.FAILING_SHORT_OF_COST` | `2` |  |
+| 1333 | `ForeignChoiceCheck.UNEQUAL_CITY_HOUSES` | `600` | Section 18's city Houses, and the part of their material its yard holds when they are ordered: the landlords', ordered with the yard empty, draw all of theirs. |
+| 1334 | `ForeignChoiceCheck.UNEQUAL_YARD` | `0.9` |  |
+| 1336 | `ForeignChoiceCheck.UNEQUAL_APART` | `0.1` | The least the two splits of the units part by, of the wider: a fixture whose payers were alike would not tell them. |
+| 1339 | `ForeignChoiceCheck.SITES_MONTH` | `4500, HIS_MONTH = 4250` | Section 17's contractor: the sites' month, the points of it that are his, and his price in the site's own rate. |
+| 1340 | `ForeignChoiceCheck.HIS_DEAR_PRICE` | `4` |  |
+| 1343 | `ForeignChoiceCheck.A_CENT` | `1e-5` | A cent, in the city's money (thousands). |
 
 ### ForeignCrewsCheck.java ([map](map/ForeignCrewsCheck.md))
 
@@ -10541,8 +10589,8 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 2251 | `InvestCheck.AHEAD_MONTHS` | `360` | Months the playtest's city is played with every order watched. |
-| 2331 | `InvestCheck.BOOK_HOUSES_STOOD` | `100, BOOK_DEPOTS_STOOD = 2, BOOK_MONTHS_PLAYED = 3, BOOK_HOUSES_ON_SITE = 5` | The young town's shape: the homes and the builders' depots stood by fiat, the months played before the order, and the houses then on site (the book). |
+| 2678 | `InvestCheck.AHEAD_MONTHS` | `360` | Months the playtest's city is played with every order watched. |
+| 2758 | `InvestCheck.BOOK_HOUSES_STOOD` | `100, BOOK_DEPOTS_STOOD = 2, BOOK_MONTHS_PLAYED = 3, BOOK_HOUSES_ON_SITE = 5` | The young town's shape: the homes and the builders' depots stood by fiat, the months played before the order, and the houses then on site (the book). |
 
 ### IslandLinkCheck.java ([map](map/IslandLinkCheck.md))
 
@@ -10649,13 +10697,13 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 9721 | `KeptCheck.PINNED_BAND` | `"The Treasury bill rate has reached its ceiling."` | The words of the band the ledger's pin raises (FinancesScreen.alertBands). |
 | 10269 | `KeptCheck.TRADE_FOLDS_IN_PANEL` | `java.util.Set.of("goods:all", "band:all", "partners:all", "partners:goods")` | The Trade folds the panel draws: where the wide page folds a table or a chart, the panel has the door to the wide page (UX12). |
 | 10552 | `KeptCheck.DIALS` | `KeptBench.CENTRAL_DIALS` | The central bank's The dials page (UX22): where the policy rate, the target, how strictly and the currency's reform are set. |
-| 12555 | `KeptCheck.CLOCK_MONTHS` | `3` | The months landed, each followed by the clock's redraw, on every screen in section 88. |
-| 13122 | `KeptCheck.PAPER_WAIT_MONTHS` | `CapitalFlows.PANIC_MONTHS + 6` | The months section 92 waits, at most, for a market that will take a piece: a world panic's length (PANIC_MONTHS) and half a year. |
-| 13360 | `KeptCheck.RANKINGS_READ_GUARD_MS` | `600_000` | How long a read of the saved cities is waited on before it is called hung (KRW1, FS5, the study's FS1-C): ten minutes, ten times the minute it had to land in. |
-| 13472 | `KeptCheck.SITE_COUNTS` | `{ 0, 1, 3 }` | The sites a state puts the city in: none, one (the tab says "1 site"), three (it says "3 sites"). |
-| 14050 | `KeptCheck.KEPT_HEAP_SHARE` | `.75` | A full KeptCheck's objects leave at least a quarter of its suite heap for the next pages (KP2c): the live heap after release, less the render targets the software renderer keeps on it (FS5, GB5's s... |
-| 14366 | `KeptCheck.FAMILIES_CARDS` | `"THE FAMILIES' CARDS", FAMILIES_MORTGAGES = "THE FAMILIES' MORTGAGES"` | Lending's two cards of the families, by their titles (BankScreen.cardBookCard(), mortgageBookCard()). |
-| 14896 | `KeptCheck.BOOKS_MONTHS` | `3` | The months section 113 steps a page that has to stay the same node through: three, the brief's least. |
+| 12557 | `KeptCheck.CLOCK_MONTHS` | `3` | The months landed, each followed by the clock's redraw, on every screen in section 88. |
+| 13124 | `KeptCheck.PAPER_WAIT_MONTHS` | `CapitalFlows.PANIC_MONTHS + 6` | The months section 92 waits, at most, for a market that will take a piece: a world panic's length (PANIC_MONTHS) and half a year. |
+| 13362 | `KeptCheck.RANKINGS_READ_GUARD_MS` | `600_000` | How long a read of the saved cities is waited on before it is called hung (KRW1, FS5, the study's FS1-C): ten minutes, ten times the minute it had to land in. |
+| 13474 | `KeptCheck.SITE_COUNTS` | `{ 0, 1, 3 }` | The sites a state puts the city in: none, one (the tab says "1 site"), three (it says "3 sites"). |
+| 14052 | `KeptCheck.KEPT_HEAP_SHARE` | `.75` | A full KeptCheck's objects leave at least a quarter of its suite heap for the next pages (KP2c): the live heap after release, less the render targets the software renderer keeps on it (FS5, GB5's s... |
+| 14368 | `KeptCheck.FAMILIES_CARDS` | `"THE FAMILIES' CARDS", FAMILIES_MORTGAGES = "THE FAMILIES' MORTGAGES"` | Lending's two cards of the families, by their titles (BankScreen.cardBookCard(), mortgageBookCard()). |
+| 14898 | `KeptCheck.BOOKS_MONTHS` | `3` | The months section 113 steps a page that has to stay the same node through: three, the brief's least. |
 
 ### KeptSizesCheck.java ([map](map/KeptSizesCheck.md))
 
@@ -11050,7 +11098,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 10443 | `LongPlaytest.MoneyFixtures.OWN_LINES` | `MoneyAudit.OWN_LINES` | The households' own lines (HL1), by the label MoneyAudit.households() notes them under. |
 | 10445 | `LongPlaytest.MoneyFixtures.UNPAID_LINE` | `"- sectors SalesUnpaid"` | The pools' line for the credit notes on the sales nobody paid (HL2, call 1): what the households' Unfunded line was. |
 | 10468 | `LongPlaytest.MoneyFixtures.ROUTES_IN_THE_CITY` | `java.util.List.of("Real Estate(rent, bays)", "Retail(shopping, fuel)", "the city(fees, ...` | The routes a bill nobody paid takes in the industrial city (routedMonth()): Real Estate, Retail, the city, the bank and the utility. |
-| 11622 | `LongPlaytest.MoneyFixtures.CausedMonth.BOUND` | `36` | The presses a caused month is waited for: three years, past any intake, post or loan the levers below set going. |
+| 11625 | `LongPlaytest.MoneyFixtures.CausedMonth.BOUND` | `36` | The presses a caused month is waited for: three years, past any intake, post or loan the levers below set going. |
 
 ### LuxuryRetailCheck.java ([map](map/LuxuryRetailCheck.md))
 
@@ -11459,13 +11507,13 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 801 | `MoneyReformCheck.OWNERS` | `List.of(Game.class, Borrowing.class, GapFunding.class, Bank.class, Exchange.class, Orde...` | The money classes, and their nested ones: the city, Borrow's and the funding quote's issues, the bank, the exchange, the order book, the fund, an investor. |
-| 1298 | `MoneyReformCheck.Flow.PRINT` | `"ham/citybuildersim/Game.moneyPrint:()[D"` | The window's money print: the fields it reads, on any path, are the money. |
-| 1304 | `MoneyReformCheck.Flow.PRICES` | `java.util.Set.of("ham/citybuildersim/Game.bankVolatility:()D", "ham/citybuildersim/Exch...` | The market's prices the print values the holdings at, and their inputs, not followed: a bond's model price, the bank's share mark and volatility, the policy rate, a debt's sum in the local money, t... |
-| 1309 | `MoneyReformCheck.Flow.MONEY` | `1, FRESH = 2, FIELD = 4, MADE = 8, P = 4` | A value's marks: a money field's collection or array, made here, read off a field, a callback made here; its parameters' from bit P. |
-| 1311 | `MoneyReformCheck.Flow.LOW` | `0xffffffffL` | The marks' own half of a value; the half above is where it came from (Flow.originOf). |
-| 1313 | `MoneyReformCheck.Flow.MUTATE` | `java.util.regex.Pattern.compile("add\|addAll\|addFirst\|addLast\|offer\|offerFirst\|offerLast...` | The JDK's methods that write the collection, map, array or box they are called on (or, static, the one handed first; arraycopy's third). |
-| 2137 | `MoneyReformCheck.EDGES` | `""" = door: a door(Game.Gated): takes the gesture's epoch, a draft or a quote, and the ...` | Every pinned edge, grouped by why: "= kind: why", then a door's or a read's signatures, or a bare form's "signature : its callers". |
+| 802 | `MoneyReformCheck.OWNERS` | `List.of(Game.class, Borrowing.class, GapFunding.class, Bank.class, Exchange.class, Orde...` | The money classes, and their nested ones: the city, Borrow's and the funding quote's issues, the bank, the exchange, the order book, the fund, an investor. |
+| 1349 | `MoneyReformCheck.Flow.PRINT` | `"ham/citybuildersim/Game.moneyPrint:()[D"` | The window's money print: the fields it reads, on any path, are the money. |
+| 1355 | `MoneyReformCheck.Flow.PRICES` | `java.util.Set.of("ham/citybuildersim/Game.bankVolatility:()D", "ham/citybuildersim/Exch...` | The market's prices the print values the holdings at, and their inputs, not followed: a bond's model price, the bank's share mark and volatility, the policy rate, a debt's sum in the local money, t... |
+| 1360 | `MoneyReformCheck.Flow.MONEY` | `1, FRESH = 2, FIELD = 4, MADE = 8, P = 4` | A value's marks: a money field's collection or array, made here, read off a field, a callback made here; its parameters' from bit P. |
+| 1362 | `MoneyReformCheck.Flow.LOW` | `0xffffffffL` | The marks' own half of a value; the half above is where it came from (Flow.originOf). |
+| 1364 | `MoneyReformCheck.Flow.MUTATE` | `java.util.regex.Pattern.compile("add\|addAll\|addFirst\|addLast\|offer\|offerFirst\|offerLast...` | The JDK's methods that write the collection, map, array or box they are called on (or, static, the one handed first; arraycopy's third). |
+| 2188 | `MoneyReformCheck.EDGES` | `""" = door: a door(Game.Gated): takes the gesture's epoch, a draft or a quote, and the ...` | Every pinned edge, grouped by why: "= kind: why", then a door's or a read's signatures, or a bare form's "signature : its callers". |
 
 ### MoneySignCheck.java ([map](map/MoneySignCheck.md))
 
@@ -11540,9 +11588,9 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 89 | `NewUnitCheck.out` | `System.out` |  |
-| 91 | `NewUnitCheck.ROBOT` | `"welding-robot"` |  |
-| 201 | `NewUnitCheck.NO` | `JobType.NO_DIPLOMA.ordinal()` |  |
+| 90 | `NewUnitCheck.out` | `System.out` |  |
+| 92 | `NewUnitCheck.ROBOT` | `"welding-robot"` |  |
+| 225 | `NewUnitCheck.NO` | `JobType.NO_DIPLOMA.ordinal()` |  |
 
 ### OilCheck.java ([map](map/OilCheck.md))
 
@@ -11550,14 +11598,14 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 |---:|---|---|---|
 | 243 | `OilCheck.FILES` | `new java.util.IdentityHashMap<>()` | Each fixture town's save folder, for the reloads (section 9). |
 | 676 | `OilCheck.DUTY` | `.000215 * PriceLevel.FACTOR` | The duty a litre the fixture sets, in thousands: the research's Canada-like default for petrol, 21.5 cents a litre (runs/research-pump.md 7). |
-| 1115 | `OilCheck.PRODUCTS` | `{ Good.LPG, Good.NAPHTHA, Good.PETROL, Good.JET, Good.DIESEL, Good.LUBRICANTS, Good.FUE...` | The nine products of 0.7.76 (spec-oil 2.1), in the spec's table's order. |
-| 1119 | `OilCheck.LITRES_A_TONNE` | `{ 1850, 1351, 1320, 1260, 1180, 1127, 1010, Double.NaN, Double.NaN }` | The spec's table (2.1): litres a tonne for the litre goods ([P35]; naphtha and lubricants est., JODI), NaN for the two in tonnes. |
-| 1122 | `OilCheck.LADDER` | `{.46, 1.0, 1.20, 1.28, 1.35, 1.89,.98, 1.08,.155 }` | ...and each one's ratio to crude's world middle (the research's ladder, the prototype's RATIO): a litre's, or a tonne's for bitumen and coke. |
-| 1125 | `OilCheck.PUMP_LITRE` | `Motoring.CAR_FUEL_PER_JOURNEY / Motoring.LITRES_PER_JOURNEY` | FUEL's import price, 0.7.62 to 0.7.75 (petrol's and diesel's at 0.7.76 and 0.7.77): a journey's pump price over its litres. |
-| 1128 | `OilCheck.PETROL_CUT_PCT` | `63, DIESEL_CUT_PCT = 59` | What the ladder takes off the pump price, as the spec gives it (spec-oil 1, item 4): petrol 63%, diesel 59%, to the percent. |
-| 1131 | `OilCheck.FOUR_FIGURES` | `5e-4` | The spec's four figures: a price within half a unit in its fourth significant figure. |
-| 2168 | `OilCheck.SEA_OIL_SEED` | `518` | The world whose founding site's nearest oil field in the sea is heavy and shallow enough for a jacket: 518, its field 3.5 km out - heavy, 12 sites (a jacket's slots), 58 m deep (fixW1-notes.md, the... |
-| 2171 | `OilCheck.FIAT_TONNES` | `1_000` | Tonnes of oil a fixture's centre is handed by fiat ahead of the field, so a lift crosses from it into the field: 1,000. |
+| 1131 | `OilCheck.PRODUCTS` | `{ Good.LPG, Good.NAPHTHA, Good.PETROL, Good.JET, Good.DIESEL, Good.LUBRICANTS, Good.FUE...` | The nine products of 0.7.76 (spec-oil 2.1), in the spec's table's order. |
+| 1135 | `OilCheck.LITRES_A_TONNE` | `{ 1850, 1351, 1320, 1260, 1180, 1127, 1010, Double.NaN, Double.NaN }` | The spec's table (2.1): litres a tonne for the litre goods ([P35]; naphtha and lubricants est., JODI), NaN for the two in tonnes. |
+| 1138 | `OilCheck.LADDER` | `{.46, 1.0, 1.20, 1.28, 1.35, 1.89,.98, 1.08,.155 }` | ...and each one's ratio to crude's world middle (the research's ladder, the prototype's RATIO): a litre's, or a tonne's for bitumen and coke. |
+| 1141 | `OilCheck.PUMP_LITRE` | `Motoring.CAR_FUEL_PER_JOURNEY / Motoring.LITRES_PER_JOURNEY` | FUEL's import price, 0.7.62 to 0.7.75 (petrol's and diesel's at 0.7.76 and 0.7.77): a journey's pump price over its litres. |
+| 1144 | `OilCheck.PETROL_CUT_PCT` | `63, DIESEL_CUT_PCT = 59` | What the ladder takes off the pump price, as the spec gives it (spec-oil 1, item 4): petrol 63%, diesel 59%, to the percent. |
+| 1147 | `OilCheck.FOUR_FIGURES` | `5e-4` | The spec's four figures: a price within half a unit in its fourth significant figure. |
+| 2218 | `OilCheck.SEA_OIL_SEED` | `518` | The world whose founding site's nearest oil field in the sea is heavy and shallow enough for a jacket: 518, its field 3.5 km out - heavy, 12 sites (a jacket's slots), 58 m deep (fixW1-notes.md, the... |
+| 2221 | `OilCheck.FIAT_TONNES` | `1_000` | Tonnes of oil a fixture's centre is handed by fiat ahead of the field, so a lift crosses from it into the field: 1,000. |
 
 ### OilViewCheck.java ([map](map/OilViewCheck.md))
 
@@ -11567,17 +11615,28 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 108 | `OilViewCheck.FILL` | `40_000` | The fill the sea town orders for its reserve. |
 | 111 | `OilViewCheck.SEA_MONTHS` | `14` | Months the sea town plays before it is read: past a year, so its platform's wells are in their plateau's second year. |
 
+### OpeningOrderCheck.java ([map](map/OpeningOrderCheck.md))
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 13 | `OpeningOrderCheck.HANDS` | `JobType.NO_DIPLOMA.ordinal()` |  |
+| 14 | `OpeningOrderCheck.WATCH` | `JobType.DIPLOMA.ordinal()` |  |
+| 15 | `OpeningOrderCheck.SCANNER` | `"barcode-scanner"` |  |
+| 16 | `OpeningOrderCheck.MILKER` | `"milking-machine"` |  |
+| 17 | `OpeningOrderCheck.BUYING_WAGE` | `.0109` |  |
+| 18 | `OpeningOrderCheck.MACHINERY_MARK` | `.55` |  |
+
 ### OpeningPoliciesCheck.java ([map](map/OpeningPoliciesCheck.md))
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 97 | `OpeningPoliciesCheck.out` | `System.out` |  |
-| 100 | `OpeningPoliciesCheck.BACK` | `"‹ Back", NEXT = "Next", START = "Start the city", FINE = "Fine-tune", HIDE = "Hide the...` | The page's own words: step 1's and step 2's panels, the foot's buttons and the links that open a second panel. |
-| 103 | `OpeningPoliciesCheck.NONE` | `"None", LEAN = "Lean", GENEROUS = "Generous"` | What a question's buttons say, in their order. |
-| 114 | `OpeningPoliciesCheck.QUESTIONS` | `List.of(new Question("Pensions", List.of("contrib", "pension"), new double[] { 0, 0 }, ...` | Jerus's table, 2026-12-14: "Just go with lean is they pay pension 4% and they get 60% and generous is they pay 1% and get 95%. |
-| 127 | `OpeningPoliciesCheck.DIALS` | `List.of(new Dial("contrib", "Pensions", "Set contributions", TaxPolicy : : getContribut...` |  |
-| 151 | `OpeningPoliciesCheck.WAIT_MS` | `120_000` | The longest a spot is given to be picked and measured, and a window to look for the Earth (ms). |
-| 154 | `OpeningPoliciesCheck.CLOCK_MS` | `6000` | How long the clock is left running under the page (ms): a month at its ordinary speed and more. |
+| 98 | `OpeningPoliciesCheck.out` | `System.out` |  |
+| 101 | `OpeningPoliciesCheck.BACK` | `"‹ Back", NEXT = "Next", START = "Start the city", FINE = "Fine-tune", HIDE = "Hide the...` | The page's own words: step 1's and step 2's panels, the foot's buttons and the links that open a second panel. |
+| 104 | `OpeningPoliciesCheck.NONE` | `"None", LEAN = "Lean", GENEROUS = "Generous"` | What a question's buttons say, in their order. |
+| 115 | `OpeningPoliciesCheck.QUESTIONS` | `List.of(new Question("Pensions", List.of("contrib", "pension"), new double[] { 0, 0 }, ...` | Jerus's table, 2026-12-14: "Just go with lean is they pay pension 4% and they get 60% and generous is they pay 1% and get 95%. |
+| 128 | `OpeningPoliciesCheck.DIALS` | `List.of(new Dial("contrib", "Pensions", "Set contributions", TaxPolicy : : getContribut...` |  |
+| 152 | `OpeningPoliciesCheck.WAIT_MS` | `120_000` | The longest a spot is given to be picked and measured, and a window to look for the Earth (ms). |
+| 155 | `OpeningPoliciesCheck.CLOCK_MS` | `6000` | How long the clock is left running under the page (ms): a month at its ordinary speed and more. |
 
 ### OrderBookCheck.java ([map](map/OrderBookCheck.md))
 
@@ -11615,14 +11674,14 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 132 | `OrderSearchCheck.COPY_MONTHS` | `24` | ...and the months the copy plays. |
 | 141 | `OrderSearchCheck.COPY_RATE` | `DEAR_RATE` | The policy rate the copy's months are held at (FR8, 2026-10-28): the long run's dear stretch's, DEAR_RATE. |
 | 157 | `OrderSearchCheck.TWIN_RATE` | `.40` | The policy rate the twin's months are held at (FW9, 2026-10-25). |
-| 303 | `OrderSearchCheck.TWIN_TILLS` | `{ 0,.25,.5 }` | Cash boundaries cause a refusal and deep trims on the native interest search. |
-| 306 | `OrderSearchCheck.TWIN_LEAST_ORDER` | `4 * Game.COUNTDOWN_SLICES` | Four counted ranges make the quarter-funded order a deep trim. |
-| 522 | `OrderSearchCheck.WINDOW_ORDER` | `94` | The order the window is caused in: Retail's Convenience Stores, more than the counted slices and past the doubling's steps (94, 78, 76, 72, 64, 48, 16, 1) of the window. |
-| 524 | `OrderSearchCheck.WINDOW_TILLS` | `{ 2, 4 }` | The slices the till pays for, which fail at the sector's own rate: two and four, so the doubling's last step (slice 1) is not in the window... |
-| 526 | `OrderSearchCheck.WINDOW_ROOMS` | `{ 3, 6, 9 }` | ...and how many slices past the till the bank's room reaches, which a bond raises whole and may pass: a window of that many at most. |
-| 528 | `OrderSearchCheck.WINDOW_PROFIT_FROM` | `.005` | The profit of a building the sweep starts at, as a share of a twelfth of its cost (a building that earns its cost a year at 100%)... |
-| 530 | `OrderSearchCheck.WINDOW_PROFIT_TO` | `1` | ...ends at... |
-| 532 | `OrderSearchCheck.WINDOW_PROFIT_STEP` | `1.04` | ...and steps by. |
+| 453 | `OrderSearchCheck.TWIN_TILLS` | `{ 0,.25,.5 }` | Cash boundaries cause a refusal and deep trims on the native interest search. |
+| 456 | `OrderSearchCheck.TWIN_LEAST_ORDER` | `4 * Game.COUNTDOWN_SLICES` | Four counted ranges make the quarter-funded order a deep trim. |
+| 673 | `OrderSearchCheck.WINDOW_ORDER` | `94` | The order the window is caused in: Retail's Convenience Stores, more than the counted slices and past the doubling's steps (94, 78, 76, 72, 64, 48, 16, 1) of the window. |
+| 675 | `OrderSearchCheck.WINDOW_TILLS` | `{ 2, 4 }` | The slices the till pays for, which fail at the sector's own rate: two and four, so the doubling's last step (slice 1) is not in the window... |
+| 677 | `OrderSearchCheck.WINDOW_ROOMS` | `{ 3, 6, 9 }` | ...and how many slices past the till the bank's room reaches, which a bond raises whole and may pass: a window of that many at most. |
+| 679 | `OrderSearchCheck.WINDOW_PROFIT_FROM` | `.005` | The profit of a building the sweep starts at, as a share of a twelfth of its cost (a building that earns its cost a year at 100%)... |
+| 681 | `OrderSearchCheck.WINDOW_PROFIT_TO` | `1` | ...ends at... |
+| 683 | `OrderSearchCheck.WINDOW_PROFIT_STEP` | `1.04` | ...and steps by. |
 
 ### OutsideCheck.java ([map](map/OutsideCheck.md))
 
@@ -11666,9 +11725,10 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1085 | `PackageCheck.BEHIND` | `0.02` | LP1: the share of its contract balance a leaver of the arrears fixture is behind on (principal owed beside the contract). |
 | 1087 | `PackageCheck.BEHIND_INTEREST_MONTHS` | `1` | LP1: the months of the contracts' interest a leaver of the arrears fixture owes besides, unpaid. |
 | 1089 | `PackageCheck.SALE_MONTHS` | `2` | LP1: the months the arrears fixture plays on: the one the leavers come in, and one more. |
-| 1091 | `PackageCheck.ROOM` | `0.9` | LP1: the share of its class's quote that what is owed on a home of a leaver of the arrears fixture may be at most, so that what the sale fetches pays all of it. |
-| 1291 | `PackageCheck.ADVANCED` | `0.1` | LP1: the share of its contract principal an owner of the partial-repayment fixture is behind on (the bank's advance): ten in a hundred. |
-| 1783 | `PackageCheck.MONTHS` | `15` | The months section 8's ring is played on: twelve to fill the ring's year, and three to read it after. |
+| 1091 | `PackageCheck.SALE_SHARE` | `0.2` | Fraction of the uninsured leavers' homes that Real Estate buys each month of the matched sale fixture. |
+| 1093 | `PackageCheck.ROOM` | `0.9` | LP1: the share of its class's quote that what is owed on a home of a leaver of the arrears fixture may be at most, so that what the sale fetches pays all of it. |
+| 1323 | `PackageCheck.ADVANCED` | `0.1` | LP1: the share of its contract principal an owner of the partial-repayment fixture is behind on (the bank's advance): ten in a hundred. |
+| 1815 | `PackageCheck.MONTHS` | `15` | The months section 8's ring is played on: twelve to fill the ring's year, and three to read it after. |
 
 ### PackagingCheck.java ([map](map/PackagingCheck.md))
 
@@ -11709,11 +11769,11 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 2142 | `PanelPagesCheck.GROUND_ALERT` | `"Every burial plot is taken: the ground is full"` | The head of People's alert on a full ground. |
 | 2169 | `PanelPagesCheck.GROUPS` | `{ { "WHO LIVES HERE", Icons.POPULATION }, { "THIS MONTH", Icons.ARRIVE }, { "WHY THEY C...` | The groups' heads in the page's order, each with the icon the page gives it. |
 | 2173 | `PanelPagesCheck.NOTHING_NEEDS` | `"Nothing needs you here"` | The line People draws when no alarm stands. |
-| 2640 | `PanelPagesCheck.retiredShown` | `new java.util.HashMap<>()` | The retired rows' cells as matrixCells() last read them, by form and view ("panel:left", "wide:cover"...), for retiredViewsAgree(). |
-| 3132 | `PanelPagesCheck.DOCK_WINDOWS` | `{ { 1536, 958 }, { 1536, 864 } }` | The windows the docked books are measured in (HHS1): Jerus's own, the picture's (2026-12-13), and the laptop's. |
-| 3135 | `PanelPagesCheck.DOCK_SHORT` | `24` | How far short of the Needs column the docked books may end and still stand "from the panel to the Needs column" (px): the alert row's gap and the dock's room for its bar. |
-| 3562 | `PanelPagesCheck.NARROWED` | `1400` | The narrower window 12d narrows Jerus's to with the books open and no month drawn (REV-HHS1-c 4). |
-| 4184 | `PanelPagesCheck.GAP_CHARACTERS` | `14` | "short US$98.4k": the longest a row's gap is, in characters. |
+| 2651 | `PanelPagesCheck.retiredShown` | `new java.util.HashMap<>()` | The retired rows' cells as matrixCells() last read them, by form and view ("panel:left", "wide:cover"...), for retiredViewsAgree(). |
+| 3143 | `PanelPagesCheck.DOCK_WINDOWS` | `{ { 1536, 958 }, { 1536, 864 } }` | The windows the docked books are measured in (HHS1): Jerus's own, the picture's (2026-12-13), and the laptop's. |
+| 3146 | `PanelPagesCheck.DOCK_SHORT` | `24` | How far short of the Needs column the docked books may end and still stand "from the panel to the Needs column" (px): the alert row's gap and the dock's room for its bar. |
+| 3573 | `PanelPagesCheck.NARROWED` | `1400` | The narrower window 12d narrows Jerus's to with the books open and no month drawn (REV-HHS1-c 4). |
+| 4195 | `PanelPagesCheck.GAP_CHARACTERS` | `14` | "short US$98.4k": the longest a row's gap is, in characters. |
 
 ### ParkingCheck.java ([map](map/ParkingCheck.md))
 
@@ -11978,7 +12038,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 840 | `PostwarRecipeCheck.OLD_PLANT_MORE_HOUSES` | `250` | The Houses stood beside the village's 400 for section 13's crews (RES3): a door holds one household, so the village's 400 Houses hold 1,534 people where main's held 2,139, and the builders' fill (0... |
+| 920 | `PostwarRecipeCheck.OLD_PLANT_MORE_HOUSES` | `325` | The Houses stood beside the village's 400 for section 13's crews (RES3): a door holds one household, so the village's 400 Houses hold 1,534 people where main's held 2,139, and the builders' fill (0... |
 
 ### PowerDispatchCheck.java ([map](map/PowerDispatchCheck.md))
 
@@ -12093,16 +12153,16 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1247 | `PowerWiresCheck.FRONTIER_MONTHS` | `36` | Section 8: the months run, the law on and off. |
 | 1304 | `PowerWiresCheck.CASH_DRAW` | `.97` | Section 8 (b): the town's peak today, as a share of the founding wires' carry: high, so that the plant's months start soon after it is ordered. |
 | 1307 | `PowerWiresCheck.CASH_UNITS` | `2` | Section 8 (b): the plant units the money pays for, fewer than the card, so that they open sooner. |
-| 1491 | `PowerWiresCheck.PROMISE_WORDS` | `"waits to preserve the opening of the wires Power's plants were ordered with"` |  |
-| 1625 | `PowerWiresCheck.TWO_CREWS` | `{ 3, 2, 2.5, 1.5 }` | Section 9 (b): the builders' output, as multiples of the town's, tried in turn for wires whose second unit opens about as the plant does. |
-| 1628 | `PowerWiresCheck.TWO_GRID_UNITS` | `5` | Section 9 (b): the distribution units on order, more than section 9's, so that the wires leave room for power's later orders past the plant's. |
-| 1758 | `PowerWiresCheck.HOME` | `"House"` | Section 9's second town: the homes going up by hand on the same crews before the pass, as many as leave the wires read carrying the promise by its month (each a few points: the finest load the crew... |
-| 1835 | `PowerWiresCheck.RUSHED_UNITS` | `3, RUSHED_PLANTS = 100` | Section 10: the units on the rushed site, the plants whose points share its crews (the chosen count, and those the search tried), and the months run counting the grid's units. |
-| 1836 | `PowerWiresCheck.RUSHED_SEARCH` | `{ RUSHED_PLANTS }` |  |
-| 1839 | `PowerWiresCheck.GRID_MONTHS` | `70` | Sections 10, 11: the months run counting the grid's units standing. |
-| 1911 | `PowerWiresCheck.ABROAD_UNITS` | `3` | Section 11: the units on the site handed abroad, and the months the foreign crews take on the first of them. |
-| 1912 | `PowerWiresCheck.ABROAD_FIRST_MONTHS` | `30` |  |
-| 1965 | `PowerWiresCheck.CANCELLED_UNITS` | `3` | Section 12: the units on the site that is cancelled. |
+| 1518 | `PowerWiresCheck.PROMISE_WORDS` | `"waits to preserve the opening of the wires Power's plants were ordered with"` |  |
+| 1652 | `PowerWiresCheck.TWO_CREWS` | `{ 3, 2, 2.5, 1.5 }` | Section 9 (b): the builders' output, as multiples of the town's, tried in turn for wires whose second unit opens about as the plant does. |
+| 1655 | `PowerWiresCheck.TWO_GRID_UNITS` | `5` | Section 9 (b): the distribution units on order, more than section 9's, so that the wires leave room for power's later orders past the plant's. |
+| 1785 | `PowerWiresCheck.HOME` | `"House"` | Section 9's second town: the homes going up by hand on the same crews before the pass, as many as leave the wires read carrying the promise by its month (each a few points: the finest load the crew... |
+| 1862 | `PowerWiresCheck.RUSHED_UNITS` | `3, RUSHED_PLANTS = 100` | Section 10: the units on the rushed site, the plants whose points share its crews (the chosen count, and those the search tried), and the months run counting the grid's units. |
+| 1863 | `PowerWiresCheck.RUSHED_SEARCH` | `{ RUSHED_PLANTS }` |  |
+| 1866 | `PowerWiresCheck.GRID_MONTHS` | `70` | Sections 10, 11: the months run counting the grid's units standing. |
+| 1938 | `PowerWiresCheck.ABROAD_UNITS` | `3` | Section 11: the units on the site handed abroad, and the months the foreign crews take on the first of them. |
+| 1939 | `PowerWiresCheck.ABROAD_FIRST_MONTHS` | `30` |  |
+| 1992 | `PowerWiresCheck.CANCELLED_UNITS` | `3` | Section 12: the units on the site that is cancelled. |
 
 ### PriceLevelCheck.java ([map](map/PriceLevelCheck.md))
 
@@ -12302,9 +12362,9 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 70 | `RecipeCheck.DRIVE` | `EquipmentCheck.DRIVE` |  |
-| 292 | `RecipeCheck.WORKS` | `""" {"buildings": [ {"id": 1, "name": "Test Works", "category": "INDUSTRIAL", "sector":...` |  |
-| 306 | `RecipeCheck.BAD` | `""" {"buildings": [ {"id": 1, "name": "Bad Works", "category": "INDUSTRIAL", "sector": ...` |  |
+| 72 | `RecipeCheck.DRIVE` | `EquipmentCheck.DRIVE` |  |
+| 317 | `RecipeCheck.WORKS` | `""" {"buildings": [ {"id": 1, "name": "Test Works", "category": "INDUSTRIAL", "sector":...` |  |
+| 331 | `RecipeCheck.BAD` | `""" {"buildings": [ {"id": 1, "name": "Bad Works", "category": "INDUSTRIAL", "sector": ...` |  |
 
 ### RefineryCheck.java ([map](map/RefineryCheck.md))
 
@@ -12410,9 +12470,9 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | line | constant | value | says |
 |---:|---|---|---|
 | 124 | `ResearchViewCheck.CAT` | `ResearchCatalog.get()` |  |
-| 299 | `ResearchViewCheck.NOW_SECTION_TWO` | `50` | A month well past the first discoveries, for the cores of section 2. |
-| 346 | `ResearchViewCheck.FINDS` | `Map.of("PE1", 4, "PE14", 150, "PE2", 20, "PE3", ResearchView.FIRST_MONTH, "PL5", Resear...` | The finds of section 3's research: PE1 and PE14 before history's date, PE2 after it, PE3 at the founding month and PL5 the month after it. |
-| 354 | `ResearchViewCheck.NOW` | `400` |  |
+| 300 | `ResearchViewCheck.NOW_SECTION_TWO` | `50` | A month well past the first discoveries, for the cores of section 2. |
+| 347 | `ResearchViewCheck.FINDS` | `Map.of("PE1", 4, "PE14", 150, "PE2", 20, "PE3", ResearchView.FIRST_MONTH, "PL5", Resear...` | The finds of section 3's research: PE1 and PE14 before history's date, PE2 after it, PE3 at the founding month and PL5 the month after it. |
+| 355 | `ResearchViewCheck.NOW` | `400` |  |
 
 ### RestaurantsCheck.java ([map](map/RestaurantsCheck.md))
 
@@ -12471,18 +12531,18 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | line | constant | value | says |
 |---:|---|---|---|
 | 42 | `SaveFileCheck.OTHER_PATH` | `Nations.DEFAULT_PATH = = Nations.Path.RANDOM ? Nations.Path.HISTORICAL : Nations.Path.R...` | The path a fixture founds on to be off the default, whichever Nations.DEFAULT_PATH is (WN3: the default became Random, Jerus 2026-10-29). |
-| 5052 | `SaveFileCheck.HAND_SLOT` | `10` |  |
-| 5322 | `SaveFileCheck.branchSources` | `new java.util.WeakHashMap<>()` |  |
-| 5491 | `SaveFileCheck.WholeState.NAMED` | `new java.util.LinkedHashMap<>()` | What may differ at a founding's load, each with its reason; a name ending in a star covers all that starts with it. |
-| 5529 | `SaveFileCheck.WholeState.RESEEDED` | `java.util.Set.of("bank.paidInPerBranch", "buildingManager.templates[].cashCost", "build...` | The founding constants a load divides by the unit (seedConstants()) where the reform multiplied the live city's by its scale: a rounding step apart in a reformed city, at any month. |
-| 6379 | `SaveFileCheck.REAL_OUT` | `System.out` | The console, as the harness found it: where quietly() puts the narration back. |
-| 6874 | `SaveFileCheck.HOME_POWER_GAP` | `MoneyAudit.CENT` | The most one figure of the loaded city's power may differ from the live city's: a cent (MoneyAudit's), the unit the money is kept to. |
-| 6918 | `SaveFileCheck.FRW1_DUST_MONTHS` | `12` | The most months FRW1's village plays on past its four billings for one whose rent halves carry subtraction dust (MED2: m23 carried none on its path). |
-| 7188 | `SaveFileCheck.BY_KIND` | `{ 3, 5, 7 }` | LP4: the orders of each kind the city that saves has standing (thousands), insured, uninsured and cards: each more than a month of its kind sells here. |
-| 7387 | `SaveFileCheck.CITY_WEIGHT_SEED` | `22` | The seed of the city the weight is caused in (WholesaleFundingCheck's), on the Random path. |
-| 7393 | `SaveFileCheck.CITY_WEIGHT_BORROW` | `1200` | ...the par of each of its three Term bonds, in thousands... |
-| 7395 | `SaveFileCheck.CITY_WEIGHT_YEARS` | `{ 30, 10, 5 }, CITY_WEIGHT_MONTHS = { 12, 20, 28 }` | ...their terms in years, and the month each is sold in: pieces of three maturities in the bank's book. |
-| 7397 | `SaveFileCheck.CITY_WEIGHT_LAST_MONTH` | `120` | ...and the last month the city plays looking for a month the desk bought onto that book. |
+| 5076 | `SaveFileCheck.HAND_SLOT` | `10` |  |
+| 5346 | `SaveFileCheck.branchSources` | `new java.util.WeakHashMap<>()` |  |
+| 5515 | `SaveFileCheck.WholeState.NAMED` | `new java.util.LinkedHashMap<>()` | What may differ at a founding's load, each with its reason; a name ending in a star covers all that starts with it. |
+| 5553 | `SaveFileCheck.WholeState.RESEEDED` | `java.util.Set.of("bank.paidInPerBranch", "buildingManager.templates[].cashCost", "build...` | The founding constants a load divides by the unit (seedConstants()) where the reform multiplied the live city's by its scale: a rounding step apart in a reformed city, at any month. |
+| 6403 | `SaveFileCheck.REAL_OUT` | `System.out` | The console, as the harness found it: where quietly() puts the narration back. |
+| 6898 | `SaveFileCheck.HOME_POWER_GAP` | `MoneyAudit.CENT` | The most one figure of the loaded city's power may differ from the live city's: a cent (MoneyAudit's), the unit the money is kept to. |
+| 6942 | `SaveFileCheck.FRW1_DUST_MONTHS` | `12` | The most months FRW1's village plays on past its four billings for one whose rent halves carry subtraction dust (MED2: m23 carried none on its path). |
+| 7212 | `SaveFileCheck.BY_KIND` | `{ 3, 5, 7 }` | LP4: the orders of each kind the city that saves has standing (thousands), insured, uninsured and cards: each more than a month of its kind sells here. |
+| 7411 | `SaveFileCheck.CITY_WEIGHT_SEED` | `22` | The seed of the city the weight is caused in (WholesaleFundingCheck's), on the Random path. |
+| 7416 | `SaveFileCheck.CITY_WEIGHT_BORROW` | `400` | Each auction's requested face in thousands. |
+| 7418 | `SaveFileCheck.CITY_WEIGHT_YEARS` | `{ 30, 5, 2 }, CITY_WEIGHT_MONTHS = { 12, 20, 28 }` | ...their terms in years, and the month each is sold in: pieces of three maturities in the bank's book. |
+| 7420 | `SaveFileCheck.CITY_WEIGHT_LAST_MONTH` | `60` | ...and the last month the city plays looking for a month the desk bought onto that book. |
 
 ### SaveSafetyCheck.java ([map](map/SaveSafetyCheck.md))
 
@@ -12539,28 +12599,27 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 228 | `ScaleCheck.REGISTER_WITHIN` | `1e-9` | The most a register may stand from what its holders hold of it, as a share of the larger: the shares, the corporate bonds and the city's paper against the households' own (section 9). |
 | 261 | `ScaleCheck.OWN_PROPERTY_TAX` | `.04` | The property tax rate, a year, that section 6's town sets in place of the founding's .015 (ST3). |
 | 264 | `ScaleCheck.OWN_PRESSURE` | `1.0` | The landlords' family pressure past which section 6's town builds Low-Rise Apartments (ST3). |
-| 1318 | `ScaleCheck.Figures.NAMES` | `{ "people", "cash", "savings", "gdp", "deposits", "prices", "unemployment", "policy" }` |  |
-| 1320 | `ScaleCheck.Figures.EXTENSIVE` | `{ true, true, true, true, true, false, false, false }` | Whether each figure is a quantity (K times the city's) or a level (the city's own). |
-| 1321 | `ScaleCheck.Figures.WITHIN` | `{ TRACK_PEOPLE, TRACK_CASH, TRACK_SAVINGS, TRACK_GDP, TRACK_DEPOSITS, TRACK_PRICES, TRA...` |  |
-| 1382 | `ScaleCheck.AFFORDABILITY_WITHIN` | `.01` | How far a free copy's affordability pull may stand from the city's in any month (0.7.55): the rents' multiplier on the migrants' target (Migration.affordabilityPull()). |
-| 1761 | `ScaleCheck.INTENSIVE` | `Pattern.compile("(price\|Price\|rate\|Rate\|month\|Month\|Months\|share\|Share\|ratio\|Ratio\|targ...` | A name the scaler leaves alone wherever it meets one, unless EXTENSIVE names it: a price, a rate, a month, an id, a share, a ratio or a target, as scale_save.py's SKIP read them, and since 0.7.54 t... |
-| 1801 | `ScaleCheck.EXTENSIVE` | `java.util.Set.of("recognisedThisMonth", "escalationThisMonth", "repairsThisMonth", "las...` | THE NAMES THE PATTERN READ WRONG (0.7.54). |
-| 1813 | `ScaleCheck.TOP` | `{ "cash", "householdSavings", "landOwned", "insurancePremiums", "propertyTaxCharged", "...` | The save's top-level keys scaled: scale_save.py's list, less the works yard. |
-| 1840 | `ScaleCheck.NAMED` | `java.util.Set.of("sectors", "markets", "businessDebts", "sectorBooks", "sectorBooksBefo...` | The five TOP keys scale_save.py handed sc() under a name of their own: the sectors, the markets, the business debts and the books, this month's and last's. |
+| 1395 | `ScaleCheck.Figures.NAMES` | `{ "people", "cash", "savings", "gdp", "deposits", "prices", "unemployment", "policy" }` |  |
+| 1397 | `ScaleCheck.Figures.EXTENSIVE` | `{ true, true, true, true, true, false, false, false }` | Whether each figure is a quantity (K times the city's) or a level (the city's own). |
+| 1398 | `ScaleCheck.Figures.WITHIN` | `{ TRACK_PEOPLE, TRACK_CASH, TRACK_SAVINGS, TRACK_GDP, TRACK_DEPOSITS, TRACK_PRICES, TRA...` |  |
+| 1459 | `ScaleCheck.AFFORDABILITY_WITHIN` | `.01` | How far a free copy's affordability pull may stand from the city's in any month (0.7.55): the rents' multiplier on the migrants' target (Migration.affordabilityPull()). |
+| 1864 | `ScaleCheck.INTENSIVE` | `Pattern.compile("(price\|Price\|rate\|Rate\|month\|Month\|Months\|share\|Share\|ratio\|Ratio\|targ...` | A name the scaler leaves alone wherever it meets one, unless EXTENSIVE names it: a price, a rate, a month, an id, a share, a ratio or a target, as scale_save.py's SKIP read them, and since 0.7.54 t... |
+| 1904 | `ScaleCheck.EXTENSIVE` | `java.util.Set.of("recognisedThisMonth", "escalationThisMonth", "repairsThisMonth", "las...` | THE NAMES THE PATTERN READ WRONG (0.7.54). |
+| 1916 | `ScaleCheck.TOP` | `{ "cash", "householdSavings", "landOwned", "insurancePremiums", "propertyTaxCharged", "...` | The save's top-level keys scaled: scale_save.py's list, less the works yard. |
+| 1943 | `ScaleCheck.NAMED` | `java.util.Set.of("sectors", "markets", "businessDebts", "sectorBooks", "sectorBooksBefo...` | The five TOP keys scale_save.py handed sc() under a name of their own: the sectors, the markets, the business debts and the books, this month's and last's. |
 
 ### SchoolAttendanceCheck.java ([map](map/SchoolAttendanceCheck.md))
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 37 | `SchoolAttendanceCheck.out` | `System.out` |  |
-| 38 | `SchoolAttendanceCheck.QUIET` | `new PrintStream(OutputStream.nullOutputStream())` |  |
-| 41 | `SchoolAttendanceCheck.MONTHS` | `36` | The months each village is played: three years, past the first pupils and the first diplomas. |
-| 44 | `SchoolAttendanceCheck.FIRST_YEAR` | `12` | The months of the 1900 village's first year, in which the share is one in ten (10.2% of 1900's teens over today's 95.8%, rising to 14.3% by 1910). |
-| 47 | `SchoolAttendanceCheck.ONE_IN_TEN_LOW` | `.10` | One in ten, the lower end of the first year's share... |
-| 50 | `SchoolAttendanceCheck.ONE_IN_TEN_HIGH` | `1 / 9.0` | ...and its upper end: under one in nine. |
-| 53 | `SchoolAttendanceCheck.GROSS_TO` | `1970` | The last knot's January the high school's ratio is a gross one (fall 1969's, at January 1970); from fall 1970 the table prints a rate. |
-| 56 | `SchoolAttendanceCheck.ROUNDING` | `.1` | How far a gross ratio worked from the table's rounded thousands may miss its printed tenth: a tenth of a point (1929-30's 4,741 of 9,341 is 50.76, printed 50.7). |
-| 59 | `SchoolAttendanceCheck.OPENS_AS_TODAY` | `1e-9` | How far the 1900 town's first-month coverage of a basic stage may sit from today's twin's: a part in a billion, the founding seating each stage at the year's share of today's seats. |
+| 40 | `SchoolAttendanceCheck.out` | `System.out` |  |
+| 41 | `SchoolAttendanceCheck.QUIET` | `new PrintStream(OutputStream.nullOutputStream())` |  |
+| 44 | `SchoolAttendanceCheck.MONTHS` | `36` | The months each village is played: three years, past the first pupils and the first diplomas. |
+| 47 | `SchoolAttendanceCheck.FIRST_YEAR` | `12` | The months of the 1900 village's first year, in which the share is one in ten (10.2% of 1900's teens over today's 95.8%, rising to 14.3% by 1910). |
+| 50 | `SchoolAttendanceCheck.ONE_IN_TEN_LOW` | `.10` | One in ten, the lower end of the first year's share... |
+| 53 | `SchoolAttendanceCheck.ONE_IN_TEN_HIGH` | `1 / 9.0` | ...and its upper end: under one in nine. |
+| 56 | `SchoolAttendanceCheck.GROSS_TO` | `1970` | The last knot's January the high school's ratio is a gross one (fall 1969's, at January 1970); from fall 1970 the table prints a rate. |
+| 59 | `SchoolAttendanceCheck.ROUNDING` | `.1` | How far a gross ratio worked from the table's rounded thousands may miss its printed tenth: a tenth of a point (1929-30's 4,741 of 9,341 is 50.76, printed 50.7). |
 | 62 | `SchoolAttendanceCheck.TO_THE_PERSON` | `1e-6` | How far a conserved count may miss, in heads: a millionth of a person. |
 | 77 | `SchoolAttendanceCheck.BASIC` | `{ EducationType.ELEMENTARY, EducationType.MIDDLE, EducationType.HIGH }` |  |
 
@@ -12713,6 +12772,18 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 281 | `StaleCheck.NAMES_DIFF` | `""" diff --git a/fixture/names.md b/fixture/names.md --- a/fixture/names.md +++ b/fixtu...` | The diff: a document's six lines (2 to 7), the Java file whole, and a generated page. |
 | 312 | `StaleCheck.SOUND` | `""" package ham.citybuildersim; /** * A fixture with nothing wrong with it. * * The one...` | The same shapes, all of them true. |
 
+### StandingThroughputCheck.java ([map](map/StandingThroughputCheck.md))
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 11 | `StandingThroughputCheck.PIECE` | `"long-kiln"` |  |
+| 12 | `StandingThroughputCheck.LIME` | `Good.LIME` |  |
+| 13 | `StandingThroughputCheck.COAL` | `Good.THERMAL_COAL` |  |
+| 14 | `StandingThroughputCheck.NAMEPLATE` | `18_000` |  |
+| 15 | `StandingThroughputCheck.OLD_COAL` | `5_400` |  |
+| 16 | `StandingThroughputCheck.NEW_COAL` | `3_600` |  |
+| 17 | `StandingThroughputCheck.COAL_AT_M45` | `.002015240` |  |
+
 ### SubstationCheck.java ([map](map/SubstationCheck.md))
 
 | line | constant | value | says |
@@ -12844,18 +12915,17 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 71 | `Village1900Check.QUIET` | `new PrintStream(OutputStream.nullOutputStream())` |  |
-| 81 | `Village1900Check.MONTHS` | `60` | The months the two cities are played: five years, the stall's start (R1d: 472 people at month 60, nobody arriving from month 55). |
-| 84 | `Village1900Check.GATE_MONTH` | `30` | The month the exporters' first plant is weighed: the end of the playtest's first skip, its first look after the founding's months by hand. |
-| 87 | `Village1900Check.QUIET_MONTHS` | `5` | The last months the arrivals are printed over, five, besides the two years the draw is read over (GROWTH_MONTHS): where a round of homes and posts falls, no longer a stop (EDU3: the 1900 village dr... |
-| 90 | `Village1900Check.GROWTH_MONTHS` | `24` | The last months the draw (section 4, since EDU3) and the 1900 home's village growing (section 5) are read over: two years, longer than one round of homes and posts (it stands at its target for five... |
-| 93 | `Village1900Check.DEAR_RENT` | `1.5` | How many times TARGET_RENT_BURDEN the 1900 village's households are asked at the least, a household alone: one and a half (R1g measured 2.0 at month 60). |
-| 96 | `Village1900Check.SHORT_OF_DIPLOMAS` | `1.5` | How many times its diploma workers the 1900 village's diploma posts number at the least: one and a half (R1g measured 2.4 at month 60, 0.9.256 2.09; EDU3 1.91, 144 for 75.5, its high school's diplo... |
-| 99 | `Village1900Check.CUTTING_CREWS` | `3` | How many times today's twin's diploma crew the 1900 Fabrication Shop wants at the least: three (R2d's cutting crews, 248 for 62). |
-| 102 | `Village1900Check.EXPORTER` | `"Manufacturing"` | The exporters' sector, the advisor's first word on the 1900 village's stall (R1g's probe: "could staff 0% of a Wire & Cable Works now"). |
-| 105 | `Village1900Check.FIRST_PLANT` | `"Fabrication Shop"` | The exporters' first plant. |
-| 108 | `Village1900Check.HOUSE` | `"House"` | The house the homes are weighed by: the village's own, 60 of them laid by hand at the founding. |
-| 111 | `Village1900Check.HOME` | `Recipes.HOMES_1900, APPRENTICES = PopulationManager.APPRENTICES_1900` | The switches as this run was started: each fix section's city plays at its own, so -Dr1g.home=off or -Dr1g.apprentices=off takes it out. |
+| 73 | `Village1900Check.QUIET` | `new PrintStream(OutputStream.nullOutputStream())` |  |
+| 83 | `Village1900Check.MONTHS` | `60` | The months the two cities are played: five years, the stall's start (R1d: 472 people at month 60, nobody arriving from month 55). |
+| 86 | `Village1900Check.GATE_MONTH` | `30` | The month the exporters' first plant is weighed: the end of the playtest's first skip, its first look after the founding's months by hand. |
+| 89 | `Village1900Check.QUIET_MONTHS` | `5` | The last months the arrivals are printed over, five, besides the two years the draw is read over (GROWTH_MONTHS): where a round of homes and posts falls, no longer a stop (EDU3: the 1900 village dr... |
+| 92 | `Village1900Check.GROWTH_MONTHS` | `24` | The last months the draw (section 4, since EDU3) and the 1900 home's village growing (section 5) are read over: two years, longer than one round of homes and posts (it stands at its target for five... |
+| 95 | `Village1900Check.DEAR_RENT` | `1.5` | How many times TARGET_RENT_BURDEN the 1900 village's households are asked at the least, a household alone: one and a half (R1g measured 2.0 at month 60). |
+| 98 | `Village1900Check.CENT` | `0.00001` | One cent in the ledger's thousands of currency units. |
+| 101 | `Village1900Check.EXPORTER` | `"Manufacturing"` | The exporters' sector, the advisor's first word on the 1900 village's stall (R1g's probe: "could staff 0% of a Wire & Cable Works now"). |
+| 104 | `Village1900Check.FIRST_PLANT` | `"Fabrication Shop"` | The exporters' first plant. |
+| 107 | `Village1900Check.HOUSE` | `"House"` | The house the homes are weighed by: the village's own, 60 of them laid by hand at the founding. |
+| 110 | `Village1900Check.HOME` | `Recipes.HOMES_1900, APPRENTICES = PopulationManager.APPRENTICES_1900` | The switches as this run was started: each fix section's city plays at its own, so -Dr1g.home=off or -Dr1g.apprentices=off takes it out. |
 
 ### WageLadderCheck.java ([map](map/WageLadderCheck.md))
 
@@ -12909,7 +12979,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 70 | `WaterStaffCheck.WAITED` | `12` | The fewest months the town has to wait on its works for the finding to be caused. |
 | 73 | `WaterStaffCheck.WIRES_MONTHS` | `16` | The most months the wires' town is played for: past the months its plants' orders step the wires already on site. |
 | 76 | `WaterStaffCheck.SHARE_FILLED` | `.5` | The share of the posts below a college graduate's that the short town's people can fill. |
-| 450 | `WaterStaffCheck.MIXED_SITE_PASSES` | `6` | The most funded passes section 8's town plays before its broke one, to have ordered all it would (MED2: three on its path). |
+| 452 | `WaterStaffCheck.MIXED_SITE_PASSES` | `6` | The most funded passes section 8's town plays before its broke one, to have ordered all it would (MED2: three on its path). |
 
 ### WellCheck.java ([map](map/WellCheck.md))
 

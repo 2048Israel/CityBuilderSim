@@ -60,6 +60,237 @@ public class BuildingDataCheck {
         return atFounding / PriceLevel.FACTOR;
     }
 
+    /** Basic crew totals by recipe, and per-building crew deltas at full and half absence, from dceca0dc5. */
+    private static final String HISTORICAL_CREWS = """
+            2 PB2=1/1 B5=0/0
+            3 electric-drive=0/0
+            5 PB2=4/2 B5=2/0
+            7 electric-drive=0/0
+            8 electric-drive=0/0
+            9 PE6=0/0 PE16=0/0
+            10 PE5=0/0
+            11 E9=5/2
+            12 E9=15/7 E18=0/0
+            14 shovel=57 hand-loaded=95
+            40 B1=3/2 B3=5/2
+            46 B1=12/6 B10=36/18
+            47 B1=30/15
+            49 PE2=496/248 PE22=186/93
+            50 PE2=571/286 PE22=214/107 B7=8/4
+            51 PE2=976/488 PE22=366/183
+            52 tractor=3 horses=3 PE18=4/2 PE20=0/0 E10=0/0 E21=0/0
+            53 tractor=4 horses=4 PE17=5/2 binder=14/7 PE20=0/0 E10=0/0 E21=0/0
+            55 tractor=12 horses=12 PE18=18/9
+            57 PE10=0/0
+            62 PE21=0/0
+            63 PE21=0/0
+            64 PE21=0/0
+            65 PE22=165/83 PE13=706/353 E8=200/100 B7=39/19
+            66 PE13=2932/1466 E8=830/415 B7=161/80
+            67 PE13=1378/689 E8=390/195 B7=76/38
+            68 electric-drive=0/0
+            73 E22=0/0
+            79 PE24=0/0 E11=0/0
+            80 PE24=0/0 E11=0/0
+            91 B5=0/0
+            95 hulett=406 hand=781
+            103 by-product=178 beehive=378
+            106 basic-oxygen=1602 open-hearth=2088 bessemer=2088 PE19=9450/4725 E9=201/100
+            107 E9=45/23 E18=0/0
+            108 shovel=350 hand-loaded=1310
+            113 machine-cut=350 hand-cut=470 PE15=131/65 E15=952/476
+            115 machine-drilled=21 hand-drilled=56
+            116 machine-drilled=109 hand-drilled=309
+            118 rotary=54 shaft-kiln=74 PE4=0/0 E2=0/0
+            119 PE4=0/0 E2=0/0
+            120 PE4=0/0
+            121 machine-drilled=114 hand-drilled=354 PE7=0/0
+            122 PE7=0/0
+            128 electric-drive=0/0
+            129 PE26=0/0
+            133 electric-drive=0/0
+            134 electric-drive=0/0
+            136 kraft=158 sulphite=158 groundwood=158
+            137 electric-drive=0/0
+            140 electric-drive=0/0
+            141 PE21=0/0
+            """;
+
+    /** Original basic fleet sizes at dceca0dc5 for the stage and absence combinations below. */
+    private static final String MIXED_CREWS = """
+            2 18 42 45
+            3 195 455 585
+            5 87 189 234
+            7 156 364 468
+            8 720 1680 2160
+            9 180 420 540
+            10 66 154 198
+            11 111 245 315
+            12 390 847 1080
+            14 210 246 434 630 549 819
+            40 54 98 117
+            46 1005 2163 2754
+            47 330 693 873
+            49 1941 2457 2718
+            50 2217 3220 3411
+            51 3843 4900 5427
+            52 12 18 35 42 45 45
+            53 57 36 126 147 135 153
+            55 72 90 119 140 144 162
+            57 18 42 54
+            62 495 1155 1485
+            63 1785 4165 5355
+            64 4230 9870 12690
+            65 1953 5026 5427
+            66 6726 17409 19053
+            67 3162 8183 8955
+            68 840 1960 2520
+            73 66 154 198
+            79 24 56 72
+            80 96 224 288
+            91 9 21 27
+            95 1593 1968 3220 5089 4032 6651
+            103 735 933 1449 2443 1800 3204
+            106 34044 16317 24879 40453 53018 62181 43659 57195 66357
+            107 1203 2632 3339
+            108 2010 2970 3409 8211 4113 10827
+            113 3468 4278 4865 6552 5571 7488
+            115 99 132 182 357 225 468
+            116 528 726 966 1960 1179 2583
+            118 183 201 399 497 504 648
+            119 402 938 1206
+            120 120 280 360
+            121 582 822 1036 2240 1269 2943
+            122 1182 2758 3546
+            128 1152 2688 3456
+            129 30 70 90
+            133 93 217 279
+            134 345 805 1035
+            136 474 474 474 1106 1106 1106 1422 1422 1422
+            137 285 665 855
+            140 114 266 342
+            141 423 987 1269
+            """;
+
+    private static int basicCrew(Recipe recipe) {
+        return recipe.getJobs(JobType.NO_DIPLOMA) + recipe.getJobs(JobType.DIPLOMA);
+    }
+
+    private static void historicalCrews(List<BuildingsTemplate> data) {
+        System.out.println("\n--- physical crews across the recipe catalogue ---");
+        Set<Integer> covered = new TreeSet<>();
+        for (String line : HISTORICAL_CREWS.lines().toList()) {
+            String[] tokens = line.split(" ");
+            BuildingsTemplate template = byId(data, Integer.parseInt(tokens[0]));
+            if (template == null) {
+                assertTrue("recipe template " + tokens[0] + " still exists", false);
+                continue;
+            }
+            covered.add(template.getId());
+            Recipe base = template.defaultRecipe();
+            Set<String> changes = new TreeSet<>(), recipes = new TreeSet<>();
+            for (int i = 1; i < tokens.length; i++) {
+                String[] pair = tokens[i].split("=");
+                String code = pair[0], label = template.getName() + " / " + code;
+                String[] counts = pair[1].split("/");
+                if (counts.length == 1) {
+                    recipes.add(code);
+                    Recipe recipe = template.getRecipe(code);
+                    check(label + " physical crew", recipe == null ? -1 : basicCrew(recipe), Integer.parseInt(counts[0]));
+                } else {
+                    changes.add(code);
+                    for (int denominator = 1; denominator <= 2; denominator++) {
+                        Recipe old = RecipeChanges.compose(template, base, Map.of(code, 1.0 / denominator), code);
+                        check(label + " crew delta at 1/" + denominator + " absence",
+                                basicCrew(old) - basicCrew(base), Integer.parseInt(counts[denominator - 1]));
+                    }
+                }
+            }
+            Set<String> actualRecipes = new TreeSet<>(), actualChanges = new TreeSet<>();
+            if (template.getRecipes().size() > 1) for (Recipe recipe : template.getRecipes()) actualRecipes.add(recipe.getId());
+            for (RecipeChange change : template.getRecipeChanges()) actualChanges.add(change.code());
+            if (!actualChanges.equals(changes) || !actualRecipes.equals(recipes)) {
+                System.out.println("FAIL " + template.getName() + " recipe coverage: " + actualRecipes + " / " + actualChanges);
+                fails++;
+            }
+        }
+        assertTrue("every recipe template has frozen physical crew expectations",
+                data.stream().filter(BuildingsTemplate::hasRecipeChoice).map(BuildingsTemplate::getId)
+                        .collect(java.util.stream.Collectors.toSet()).equals(covered));
+        assertTrue("every recipe template has mixed fleet expectations", mixedCrews(data).equals(covered));
+    }
+
+    private static Set<Integer> mixedCrews(List<BuildingsTemplate> data) {
+        Set<Integer> covered = new TreeSet<>();
+        JobType[] types = JobType.values();
+        double[] wages = new double[types.length];
+        for (int i = 0; i < types.length; i++) wages[i] = 1 + i;
+        Recipes.Prices payrollOnly = new Recipes.Prices(good -> 0, wages, 0, 0, 0);
+        BuildingManager buildings = new BuildingManager();
+        EconomyManager economy = new EconomyManager(buildings);
+        economy.updateWages(wages, new long[types.length]);
+        BusinessInvestment investment = new BusinessInvestment(buildings, economy);
+        for (String line : MIXED_CREWS.lines().toList()) {
+            String[] totals = line.split(" ");
+            BuildingsTemplate template = byId(data, Integer.parseInt(totals[0]));
+            if (template == null) continue;
+            List<Recipe> stages = template.getRecipes();
+            List<RecipeChange> changes = template.getRecipeChanges();
+            if (totals.length != 1 + 3 * stages.size()) continue;
+            covered.add(template.getId());
+            int expected = 1;
+            for (int quantity : new int[] {3, 7, 9}) {
+                for (int stage = 0; stage < stages.size(); stage++) {
+                    Recipe main = stages.get(stage), other = stages.get((stage + 1) % stages.size());
+                    String label = template.getName() + " " + main.getId() + " fleet of " + quantity;
+                    Map<String, Long> absent = new HashMap<>();
+                    Map<String, Double> absentProposed = new HashMap<>();
+                    double diploma = (quantity - 1L) * main.getJobs(JobType.DIPLOMA) + other.getJobs(JobType.DIPLOMA);
+                    double proposedDiploma = main.getJobs(JobType.DIPLOMA);
+                    for (int i = 0; i < changes.size(); i++) {
+                        RecipeChange change = changes.get(i);
+                        int missing = (stage + i + 1) % quantity + 1;
+                        absent.put(change.code(), (long) missing);
+                        double qualificationDelta = change.jobs().getOrDefault(JobType.DIPLOMA, 0.0) - change.diplomaTransfer();
+                        diploma += missing * qualificationDelta;
+                        if (missing % 2 == 1) {
+                            absentProposed.put(change.code(), 1.0);
+                            proposedDiploma += qualificationDelta;
+                        }
+                    }
+                    Recipe mixed = RecipeChanges.compose(template, main, quantity - 1, other, 1, absent, main.getId());
+                    int physical = Integer.parseInt(totals[expected++]);
+                    long crew = mixed.fleetJobs(JobType.NO_DIPLOMA, quantity) + mixed.fleetJobs(JobType.DIPLOMA, quantity);
+                    check(label + " basic posts", crew, physical);
+                    check(label + " diploma posts", mixed.fleetJobs(JobType.DIPLOMA, quantity), Math.round(diploma));
+
+                    BuildingsTemplate live = new BuildingsTemplate(template.getName(), template.getCategory());
+                    BuildingsStacks stack = new BuildingsStacks(live, quantity);
+                    live.runRecipes(mixed, quantity, null, 0);
+                    Recipe whole = RecipeChanges.compose(template, main, absentProposed, main.getId());
+                    // A standalone catalogue counterfactual before the planner has a city or an order.
+                    BuildingsTemplate standalone = new BuildingsTemplate(template.getName(), template.getCategory());
+                    standalone.runRecipes(whole, 1, null, 0);
+                    check(label + " standalone diploma posts", standalone.getJobs(JobType.DIPLOMA), Math.round(proposedDiploma));
+                    double fleetPayroll = 0, proposedPayroll = 0;
+                    for (JobType type : types) {
+                        long jobs = mixed.fleetJobs(type, quantity);
+                        check(label + " stack " + type, stack.getTotalJobs(type), jobs);
+                        check(label + " standing average " + type, live.averageJobs(type) * quantity, jobs);
+                        check(label + " standalone " + type, standalone.averageJobs(type), whole.getJobs(type));
+                        fleetPayroll += jobs * wages[type.ordinal()];
+                        proposedPayroll += whole.getJobs(type) * wages[type.ordinal()];
+                    }
+                    check(label + " standing recipe price", -Recipes.value(mixed, payrollOnly) * quantity, fleetPayroll);
+                    check(label + " standing investment payroll", investment.standingWageBill(live) * quantity, fleetPayroll);
+                    check(label + " proposed recipe price", -Recipes.value(whole, payrollOnly), proposedPayroll);
+                    check(label + " standalone investment payroll", investment.order(standalone, 1).payroll(), proposedPayroll);
+                }
+            }
+        }
+        return covered;
+    }
+
     public static void main(String[] args) {
 
         /* ---------- what the code says ---------- */
@@ -78,6 +309,7 @@ public class BuildingDataCheck {
             System.exit(1);
         }
         System.out.println("   from: " + catalog.getSource());
+        historicalCrews(data);
 
         System.out.println("\n--- coverage ---");
         assertTrue("same number of buildings (" + data.size() + ")", data.size() == code.size());

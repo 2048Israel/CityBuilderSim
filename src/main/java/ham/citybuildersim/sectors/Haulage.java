@@ -644,8 +644,7 @@ public final class Haulage {
          * street and wear STREET_WEAR faster (D6).
          */
         if (trucksKnown) {
-            double street = onStreet();
-            worn = (trucks() - street) / Sector.VAN_LIFE_MONTHS + street * STREET_WEAR / Sector.VAN_LIFE_MONTHS;
+            worn = truckWear(trucks(), depotRoom());
             freight.wearTrucks(worn);
         }
 
@@ -976,10 +975,14 @@ public final class Haulage {
         BuildingManager b = freight.buildings();
         // ...the DIPLOMA posts of the buildings it owns: the berths' dockers (FR3) are not drivers and are never laid off.
         long diploma = b == null ? 0 : b.getOwnedJobArrayBySector(freight.key())[JobType.DIPLOMA.ordinal()];
-        double idle = Math.floor(Math.max(0, depotRoom() - trucks())) * DRIVERS_A_TRUCK;
+        diplomaOffered = driverPostsShare(diploma, depotRoom(), trucks(), driverShare);
+    }
+
+    public static double driverPostsShare(long diploma, double room, double trucks, double driverShare) {
+        double idle = Math.floor(Math.max(0, room - trucks)) * DRIVERS_A_TRUCK;
         // ...and, in the driverless form (THE DRIVERLESS TRUCK), the posts the depots' driverless trucks no longer need: all but the oversight's.
-        if (driverShare < 1) idle += Math.min(trucks(), depotRoom()) * (1 - driverShare) * (DRIVERS_A_TRUCK - OVERSIGHT_A_TRUCK);
-        diplomaOffered = diploma > 0 ? Math.max(0, Math.min(1, (diploma - idle) / diploma)) : 1;
+        if (driverShare < 1) idle += Math.min(trucks, room) * (1 - driverShare) * (DRIVERS_A_TRUCK - OVERSIGHT_A_TRUCK);
+        return diploma > 0 ? Math.max(0, Math.min(1, (diploma - idle) / diploma)) : 1;
     }
 
     /** The share of Freight's posts of a job type on offer this month: the drivers' tier's as struck, every other's whole. */
@@ -1036,16 +1039,23 @@ public final class Haulage {
      * under no kit, and is driven (REV-R6b-1). With no truck held, the first ones go to the depots, if any stand.
      */
     public double driverlessShare() {
+        return driverlessShare(driverShare, trucks(), depotRoom());
+    }
+
+    private static double driverlessShare(double driverShare, double n, double room) {
         if (driverShare >= 1) return 0;
-        double n = trucks(), room = depotRoom();
         double kept = n > 0 ? Math.min(n, room) / n : (room > 0 ? 1 : 0);
         return (1 - driverShare) * kept;
     }
 
     /** The tonnes a truck of the fleet held carries in a month: TONNES_A_TRUCK_MONTH itself while every truck is driven, more as the driverless ones (driverlessShare()) work DRIVERLESS_HOURS where a driven one works SHIFT_HOURS. */
     public double tonnesATruck() {
+        return tonnesATruck(driverShare, trucks(), depotRoom());
+    }
+
+    private static double tonnesATruck(double driverShare, double trucks, double room) {
         if (driverShare >= 1) return TONNES_A_TRUCK_MONTH;
-        double d = driverlessShare();
+        double d = driverlessShare(driverShare, trucks, room);
         return TONNES_A_TRUCK_MONTH * ((1 - d) + d * DRIVERLESS_HOURS / SHIFT_HOURS);
     }
 
@@ -1140,9 +1150,34 @@ public final class Haulage {
 
     /** The carters Freight offers as posts this month: the teams the need at nameplate asks for, at CARTERS_A_TEAM each, rounded (the need as struck at the last haul); 0 with no share set. */
     public long getCarters() {
+        return carters(horseShare, need);
+    }
+
+    public static long carters(double horseShare, double need) {
         if (!(horseShare > 0) || !(need > 0)) return 0;
         double c = horseShare * need / TONNES_A_TEAM_MONTH * CARTERS_A_TEAM;
         return Double.isFinite(c) ? Math.round(Math.max(0, c)) : 0;
+    }
+
+    /** Service and physical inputs at the last struck demand and current owned truck stock. */
+    public record Service(double carried, double dieselLitres, double feedTonnes, double teams, double wear) {}
+
+    public Service projectedService(double horseShare, double driverShare, double room) {
+        return projectedService(horseShare, driverShare, room, trucks());
+    }
+
+    public Service projectedService(double horseShare, double driverShare, double room, double held) {
+        double capacity = held * tonnesATruck(driverShare, held, room);
+        double byTeam = capacity > 0 || horseShare >= 1 ? horseShare * need : 0;
+        double byTruck = Math.min(capacity, need - byTeam);
+        double teams = byTeam / TONNES_A_TEAM_MONTH;
+        return new Service(byTruck + byTeam, byTruck * DIESEL_LITRES_A_TONNE,
+                teams * HORSES_A_TEAM * HORSE_FEED_TONNES_A_MONTH, teams, trucksKnown ? truckWear(held, room) : 0);
+    }
+
+    private static double truckWear(double trucks, double room) {
+        double street = Math.max(0, trucks - room);
+        return (trucks - street) / Sector.VAN_LIFE_MONTHS + street * STREET_WEAR / Sector.VAN_LIFE_MONTHS;
     }
 
     /** The tonnes of the month billed the trucks carried, and the teams did: together getCarried(). */

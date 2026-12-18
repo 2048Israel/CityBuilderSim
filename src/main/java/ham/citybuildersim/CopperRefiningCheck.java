@@ -644,13 +644,13 @@ public class CopperRefiningCheck {
         BuildingsTemplate wire = b.getTemplate(Manufacturing.WIRE_CABLE_WORKS), shop = b.getTemplateByName("Fabrication Shop");
         double rate = BusinessInvestment.operatingRateOf(man.getOperatingRate());
         double factor = g.getMarkets().getExchangeRate(), tariff = g.getEconomyManager().getPricePerWatt();
-        double expect = plans.estimatedMakerProfit(man, wire) - SpreadPlanner.ownCosts(wire, rate, factor, tariff)
+        double expect = plans.order(man, wire, 1).makerProfit() - SpreadPlanner.ownCosts(wire, rate, factor, tariff)
                 - ProcessingSector.freightRunning(wire, SpreadPlanner.values(g.getMarkets()), rate, man.legPrice());
-        double got = man.estimatedMonthlyProfit(wire, plans);
+        double got = plans.order(man, wire, 1).profit();
         report("the wire works' estimate: the maker's, less its insulation (its consumables) at the exchange factor and its freight, to the"
                         + " bit - what the plan and Game.consider() read",
                 got == expect && SpreadPlanner.ownCosts(wire, rate, factor, tariff) > 0,
-                String.format("D$%,.1fk a month; the maker's alone D$%,.1fk", got, plans.estimatedMakerProfit(man, wire)));
+                String.format("D$%,.1fk a month; the maker's alone D$%,.1fk", got, plans.order(man, wire, 1).makerProfit()));
         // ...weighed with its city legs as every maker is since FR2's gate round (Sector.estimatedMonthlyProfit()), and since MA3 with its
         // other purchases, its industry's less its recipe's goods (docs/studies/manufacturing-margin.md 7.4), as the wire works' insulation.
         double legs = ProcessingSector.cityLegs(shop, rate, man.legPrice());
@@ -658,8 +658,8 @@ public class CopperRefiningCheck {
         report("...and a Fabrication Shop's, which buys its industry's other purchases since MA3, the maker's estimate less its consumables at"
                         + " the exchange factor and its city legs, to the bit",
                 shop.getConsumables() > 0 && others > 0 && legs > 0
-                        && man.estimatedMonthlyProfit(shop, plans) == plans.estimatedMakerProfit(man, shop) - others - legs,
-                String.format("D$%,.1fk a month; its consumables D$%,.1fk, its legs D$%,.1fk", man.estimatedMonthlyProfit(shop, plans), others, legs));
+                        && plans.order(man, shop, 1).profit() == plans.order(man, shop, 1).makerProfit() - others - legs,
+                String.format("D$%,.1fk a month; its consumables D$%,.1fk, its legs D$%,.1fk", plans.order(man, shop, 1).profit(), others, legs));
     }
 
     /* ============================ 8. a works buys inputs only for what it makes ============================ */

@@ -10,6 +10,7 @@ import ham.citybuildersim.NewUnit;
 import ham.citybuildersim.GoodsMarket;
 import ham.citybuildersim.InfrastructureManager;
 import ham.citybuildersim.JobType;
+import ham.citybuildersim.LicenceFees;
 import ham.citybuildersim.Markets;
 import ham.citybuildersim.PriceLevel;
 import ham.citybuildersim.Sector;
@@ -329,6 +330,8 @@ public final class Freight extends Sector {
     private double railSteamForInvoice = Double.NaN;
     /** Whether the imported PE21 service was in term when those goods were traded. */
     private Boolean railPatentForInvoice;
+    private Map<Integer, LicenceFees.TruckService> truckServiceForInvoice;
+    private double truckCapacityForInvoice;
 
     private double rTonnes, rHauled, rTruckBill, rHaulage, rFuel;
 
@@ -516,6 +519,20 @@ public final class Freight extends Sector {
         }
     }
 
+    public void captureTruckServiceForInvoice(Map<Integer, LicenceFees.TruckService> services) {
+        if (game == null || !game.foundedUnfitted()) return;
+        truckServiceForInvoice = new LinkedHashMap<>(services);
+        truckCapacityForInvoice = services.isEmpty() ? 0 : haulage().trucks() * haulage().tonnesATruck();
+    }
+
+    private void billTruckService() {
+        if (truckServiceForInvoice == null) return;
+        double utilisation = truckCapacityForInvoice > 0 ? Math.min(1, haulage().getTruckTonnes() / truckCapacityForInvoice) : 0;
+        LicenceFees.truckService(game, this, truckServiceForInvoice, utilisation);
+        truckServiceForInvoice = null;
+        truckCapacityForInvoice = 0;
+    }
+
     /** Eligibility is a liability of the produced month, before expiry or a later local find. */
     private boolean patentPayableForInvoice() {
         if (game == null || !game.foundedUnfitted()) return false;
@@ -669,6 +686,7 @@ public final class Freight extends Sector {
          * need and price) is closed at the bottom of this method.
          */
         haulage().billMonth(legsOf);
+        billTruckService();
 
         /*
          * ...AND THE QUAY (FR3): the Ports division bills the sea tonnes at the
@@ -1646,7 +1664,8 @@ public final class Freight extends Sector {
      * ...for one new building already resolved (QN1; NewUnit): its own posts, draw and steam share.
      */
     @Override
-    public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans) {
+    protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order) {
+        long n = order.count();
         BuildingsTemplate t = u == null ? null : u.template();
         if (t == null || plans == null) return 0;
         /*
@@ -1660,7 +1679,9 @@ public final class Freight extends Sector {
          * is left to it is TARGET_RETURN a month on what it cost, ground
          * included.
          */
-        if (t.getTruckRoom() > 0) return TARGET_RETURN * plans.getCostOf(t, 1);
+        if (t.getTruckRoom() > 0) {
+            return order.haulageContribution() - order.runningCosts() - n * plans.standingCostOf(this, t);
+        }
         /*
          * THE TONNES IT WOULD PICK UP ARE ITS OWN SHORTFALL'S (FR7), where they
          * were rTonnes less the capacity for every rung alike: a station's are
@@ -1674,7 +1695,7 @@ public final class Freight extends Sector {
         double size = t.isStation() ? t.getStationTonnes() : t.getRailCapacity();
         double measure = t.isStation() ? gap.station()
                 : t.isSiding() ? Math.min(gap.siding(), gap.track()) : gap.track();
-        double picked = Math.min(size, Math.max(0, measure));
+        double picked = Math.min(n * size, Math.max(0, measure));
         double revenue = picked * lorryRatePerTonne() * quote;
         // ...its fuel at what a litre costs to bring in today (0.7.62): the refiners' price or the world's - diesel's (0.7.76).
         double litre = markets == null ? Good.DIESEL.worldImportPrice() : markets.get(Good.DIESEL).landedPrice();
@@ -1682,7 +1703,7 @@ public final class Freight extends Sector {
         double steam = game != null && game.foundedUnfitted() ? u.steamRailShare() : 0;
         double fuel = picked * FUEL_LITRES_PER_TONNE * ((1 - steam) * (Double.isFinite(litre) ? Math.max(0, litre) : 0)
                 + steam * ham.citybuildersim.RecipeChanges.RAIL_COAL_TONNES_PER_DIESEL_LITRE * Math.max(0, coalPrice));
-        return revenue - fuel - plans.runningCostOf(u) - plans.standingCostOf(this, t);
+        return revenue - fuel - order.runningCosts() - n * plans.standingCostOf(this, t);
     }
 
     /**
@@ -1711,7 +1732,7 @@ public final class Freight extends Sector {
          */
         BuildingsTemplate depot = haulage.depotToOrder();
         if (depot != null) {
-            Staffing staffing = staffing(depot);
+            Staffing staffing = staffing(depot, 1);
             if (!staffing.passes()) {
                 return BusinessInvestment.Decision.unstaffed(sector, staffing, staffing.why(depot.getName()));
             }
@@ -1796,16 +1817,17 @@ public final class Freight extends Sector {
 
             // Every post fillable at MIN_STAFFABLE_TO_ORDER, and none in a band
             // nobody could fill (0.7.18; see Sector.staffing()).
-            Staffing staffing = staffing(t);
+            BusinessInvestment.OpeningOrder order = plans.order(this, t, 1);
+            Staffing staffing = order.staffing();
             double staffable = staffing.share;
             if (!staffing.passes()) {
                 staffingHold = Staffing.held(staffingHold, staffing);
                 continue;
             }
 
-            double cost = plans.getCostOf(t, 1);
+            double cost = order.cashCost();
             if (cost <= 0) continue;
-            double score = estimatedMonthlyProfit(t, plans) * staffable / cost;
+            double score = order.profit() * staffable / cost;
             if (t.isSiding()) {
                 if (score > bestSidingScore) {
                     bestSidingScore = score;
@@ -2139,6 +2161,13 @@ public final class Freight extends Sector {
             extras.put("railSteamForInvoice", railSteamForInvoice);
         if (game != null && game.foundedUnfitted() && railPatentForInvoice != null)
             extras.put("railPatentForInvoice", railPatentForInvoice ? 1.0 : 0.0);
+        if (truckServiceForInvoice != null) {
+            extras.put("haul.licenceCapacity", truckCapacityForInvoice);
+            truckServiceForInvoice.forEach((id, service) -> {
+                extras.put("haul.licenceDepots." + id, (double) service.depots());
+                extras.put("haul.licenceBill." + id, service.fullBill());
+            });
+        }
         extras.put("quote", quote);
         extras.put("fleetKnown", fleetKnown ? 1.0 : 0.0);
         for (Traffic stream : Traffic.values()) {
@@ -2188,6 +2217,15 @@ public final class Freight extends Sector {
         railSteamForInvoice = Math.max(0, Math.min(1, extras.getOrDefault("railSteamForInvoice", 0.0)));
         // Before R2d no rail patent bill had been captured for a prior period.
         railPatentForInvoice = extras.getOrDefault("railPatentForInvoice", 0.0) > 0;
+        truckServiceForInvoice = extras.containsKey("haul.licenceCapacity") ? new LinkedHashMap<>() : null;
+        truckCapacityForInvoice = extras.getOrDefault("haul.licenceCapacity", 0.0);
+        if (truckServiceForInvoice != null && buildings != null) for (BuildingsTemplate t : buildings.getTemplates()) {
+            int id = t.getId();
+            if (!(t.getTruckRoom() > 0)) continue;
+            double fee = extras.getOrDefault("haul.licenceBill." + id, 0.0);
+            long depots = extras.getOrDefault("haul.licenceDepots." + id, 0.0).longValue();
+            if (fee > 0 && depots > 0) truckServiceForInvoice.put(id, new LicenceFees.TruckService(depots, fee));
+        }
         quote = extras.getOrDefault("quote", OPENING_QUOTE);
         // Absent in a save from before rolling stock existed. See fleetKnown.
         fleetKnown = extras.getOrDefault("fleetKnown", 0.0) > 0;
@@ -2237,6 +2275,8 @@ public final class Freight extends Sector {
     public void forgetRailService() {
         railSteamForInvoice = Double.NaN;
         railPatentForInvoice = null;
+        truckServiceForInvoice = null;
+        truckCapacityForInvoice = 0;
     }
 
     @Override
@@ -2275,6 +2315,7 @@ public final class Freight extends Sector {
      */
     @Override
     protected void redenominateExtras(double scale) {
+        if (truckServiceForInvoice != null) truckServiceForInvoice.replaceAll((id, service) -> service.scale(scale));
         rTruckBill *= scale;
         rOfferedBill *= scale;
         rHaulage *= scale;

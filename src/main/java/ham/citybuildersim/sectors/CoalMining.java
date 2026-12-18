@@ -387,9 +387,10 @@ public final class CoalMining extends ExtractionSector {
      * ...for one new building already resolved (QN1; NewUnit): its own makes and consumables.
      */
     @Override
-    public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans) {
+    protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order) {
+        long n = order.count();
         BuildingsTemplate t = u == null ? null : u.template();
-        if (t == null || plans == null || !key().equals(t.getSector())) return super.estimatedMonthlyProfit(u, plans);
+        if (t == null || plans == null || !key().equals(t.getSector())) return super.openingProfit(u, plans, order);
         Map<Good, Double> made = madeBy(u), gains = new EnumMap<>(Good.class);
         double rate = plannedRate(u);
         double lost = 0;
@@ -397,8 +398,8 @@ public final class CoalMining extends ExtractionSector {
             if (e.getValue() > 0) gains.put(e.getKey(), e.getValue());
             else lost += lostValue(e.getKey(), -e.getValue(), plans);
         }
-        double maker = plans.estimatedMakerProfit(this, u, gains) - lost * rate;
-        return maker - SpreadPlanner.ownCosts(u, rate, exchangeFactor(), powerPriceFor(t), worksTariff()) - freightRunning(u, rate);
+        double maker = order.makerProfit(gains) - n * lost * rate;
+        return maker - n * (SpreadPlanner.ownCosts(u, rate, exchangeFactor(), powerPriceFor(t), worksTariff()) + freightRunning(u, rate));
     }
 
     /**
@@ -456,13 +457,13 @@ public final class CoalMining extends ExtractionSector {
         BuildingsTemplate best = null;
         double bestScore = 0;
         for (BuildingsTemplate t : buildings.getTemplatesBySector(sector)) {
-            if (!(t.getWash() > 0) || !staffing(t).passes()) continue;
+            if (!(t.getWash() > 0) || !staffing(t, 1).passes()) continue;
             double cost = plans.getCostOf(t, 1);
             if (cost <= 0) continue;
             // ...of one new plant as it would open (QN1, NewUnit): its own vans and its own earnings.
-            NewUnit unit = plans.newUnit(t);
+            NewUnit unit = plans.newUnit(t, 1);
             cost += fleetCapital(unit);
-            double earns = estimatedMonthlyProfit(unit, plans);
+            double earns = plans.order(this, unit, 1).profit();
             if (!planner().passesMoney(this, plans, game, t, 1, earns, cost)) continue;
             if (earns / cost > bestScore) {
                 bestScore = earns / cost;

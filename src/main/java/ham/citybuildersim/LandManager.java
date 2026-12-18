@@ -2184,6 +2184,22 @@ public class LandManager {
         return pricedByClass(plotByRelief(sqFt, use), sqFt, inZone, sector);
     }
 
+    /** The cheapest class at a real site, with at most the free ground in its zone. */
+    GroundPriceFloor groundPriceFloor(String sector) {
+        Zoning.Zone zone = zoning.zone(sector);
+        double unit = flatOnly() ? pricePerSqFt
+                : Math.min(pricePerSqFt, Math.min(getFoothillPricePerSqFt(), getSteepPricePerSqFt()));
+        return new GroundPriceFloor(unit, zone == null ? 0 : Math.max(0, heldBy(sector)),
+                zone == null ? 1 : Math.min(1, zone.priceShare()));
+    }
+
+    record GroundPriceFloor(double unit, double held, double share) {
+        double cost(double area) {
+            double inZone = Math.min(held, area);
+            return (area - inZone) * unit + (inZone * unit) * share;
+        }
+    }
+
     /**
      * What the city pays a sector for a plot it gives back (0.7.107): the
      * part out of its zone's used ground at the zone's price - the zone's

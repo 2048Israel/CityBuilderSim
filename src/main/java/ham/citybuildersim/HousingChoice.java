@@ -345,11 +345,19 @@ public final class HousingChoice {
     /** Books the outcome of internal emergency phases without clearing or pricing again. */
     public static Result summarize(List<Demand> demand,List<Offer> offers,List<Lease> leases,double kept,double normal,double crowded,
                                    Map<String,Double> remainingBudgets){
-        Map<HousingInventory.Key,Double> used=new HashMap<>();for(var l:leases)used.merge(l.home(),l.count(),Double::sum);
+        Map<HousingInventory.Key,Double> used=new HashMap<>();
+        Map<String,List<Lease>> byCell=new HashMap<>();
+        for(var l:leases){
+            used.merge(l.home(),l.count(),Double::sum);
+            byCell.computeIfAbsent(l.cell(),key->new ArrayList<>()).add(l);
+        }
         // The subtraction can leave a residue: it is no available door, just as in allocation.
         List<Offer> available=offers.stream().filter(o->o.count()-used.getOrDefault(o.key(),0.0)>FamilyModel.packingRounding(o.count())).toList();
         double poor=0,shortage=0,left=0;
-        for(var d:demand){double taken=leases.stream().filter(l->l.cell().equals(d.key())).mapToDouble(Lease::households).sum();
+        for(var d:demand){
+            var current=byCell.get(d.key());
+            // Keep the compensated sum in the same order as the lease book.
+            double taken=current==null?0.0:current.stream().mapToDouble(Lease::households).sum();
             double missing=Math.max(0,d.count()-taken);if(missing<=FamilyModel.packingRounding(d.count()))continue;
             Demand budget=new Demand(d.key(),d.count(),d.size(),d.children(),d.retired(),d.tier(),d.young(),remainingBudgets.getOrDefault(d.key(),d.budget()));
             boolean compatible=false,affordable=false;

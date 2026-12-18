@@ -1,4 +1,4 @@
-# ExtractionSector.java - 727 lines · 49 methods · 0 constants · sectors
+# ExtractionSector.java - 729 lines · 49 methods · 0 constants · sectors
 
 `ham/citybuildersim/sectors/ExtractionSector.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 > the flow goods. A good the sector stocks - Coal Mining's two coals, Copper
 > ... (9 more lines in the source)
 
-**Uses:** [BuildingsTemplate](BuildingsTemplate.md) (31), [LandManager](LandManager.md) (19), [Deposit](Deposit.md) (16), [BusinessInvestment](BusinessInvestment.md) (13), [SpreadPlanner](SpreadPlanner.md) (8), [NewUnit](NewUnit.md) (8), [Resource](Resource.md) (6), [Good](Good.md) (5), [ProcessingSector](ProcessingSector.md) (5), [MoneyText](MoneyText.md) (5), [Game](Game.md) (4), [Formats](Formats.md) (2), [Sector](Sector.md) (1), [BuildingType](BuildingType.md) (1)
+**Uses:** [BuildingsTemplate](BuildingsTemplate.md) (31), [LandManager](LandManager.md) (19), [Deposit](Deposit.md) (16), [BusinessInvestment](BusinessInvestment.md) (16), [SpreadPlanner](SpreadPlanner.md) (8), [Resource](Resource.md) (6), [NewUnit](NewUnit.md) (6), [Good](Good.md) (5), [ProcessingSector](ProcessingSector.md) (5), [MoneyText](MoneyText.md) (5), [Game](Game.md) (4), [Formats](Formats.md) (2), [Sector](Sector.md) (1), [BuildingType](BuildingType.md) (1)
 
 **Used by (23):** [BuildAdvice](BuildAdvice.md), [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [ChainView](ChainView.md), [ChainViewCheck](ChainViewCheck.md), [CoalMining](CoalMining.md), [CoalMiningCheck](CoalMiningCheck.md), [CopperMining](CopperMining.md), [CopperMiningCheck](CopperMiningCheck.md), [CurrencyCheck](CurrencyCheck.md), [Forestry](Forestry.md), [ForestryCheck](ForestryCheck.md), [GoldMining](GoldMining.md), [IndustryView](IndustryView.md), [IndustryViewCheck](IndustryViewCheck.md), [LicenceFees](LicenceFees.md), [MaterialsCheck](MaterialsCheck.md), [Mining](Mining.md), [OreView](OreView.md), [Quarrying](Quarrying.md), [QuarryingCheck](QuarryingCheck.md), [RecipeCheck](RecipeCheck.md)
 
@@ -75,11 +75,11 @@
 | 112 | · the ground |
 | 159 | · the ground a whole month's dig would have had (PL1; Sector.withWholePower()) |
 | 285 | · the estimate |
-| 358 | · the dig |
-| 375 | · the plan |
-| 576 | · the retirement |
-| 638 | · the page |
-| 668 | THE PICTOGRAMS' READS (0.7.141, batch I11; docs/studies/spec-materials.md |
+| 360 | · the dig |
+| 377 | · the plan |
+| 578 | · the retirement |
+| 640 | · the page |
+| 670 | THE PICTOGRAMS' READS (0.7.141, batch I11; docs/studies/spec-materials.md |
 
 ## Fields (state)
 
@@ -95,7 +95,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 93 | 635 | **type** `public abstract class ExtractionSector extends Sector` | A sector that digs or cuts one resource out of the ground the city owns: the template every extraction industry of the materials chains extends (0.7.112, batch I2; docs/studies/spec-materials.md 2.1 and 2.6b). |
+| 93 | 637 | **type** `public abstract class ExtractionSector extends Sector` | A sector that digs or cuts one resource out of the ground the city owns: the template every extraction industry of the materials chains extends (0.7.112, batch I2; docs/studies/spec-materials.md 2.1 and 2.6b). |
 | 101 | 4 | `protected ExtractionSector(String key, String label, BuildingType group, Resource resource)` |  |
 | 107 | 1 | `public final Resource resource()` | The resource whose ground it lifts. |
 | 110 | 1 | `public final Good groundGood()` | The good its ground limits: its resource's (Resource.good()). |
@@ -128,62 +128,62 @@
 | 267 | 14 | `List<Dig> digs(Good g)` | Its buildings standing that make `g`, by the type of field they stand on and their dig (a building with no site of its resource on ANY at a tonne a tonne), each kind's nameplate, in the catalogue's order. |
 | 283 | 1 | `public SpreadPlanner planner()` | Its spread planner (0.7.120): its money gate - a check or a probe sets the counterfactual on it. |
 
-### the estimate (lines 285-357)
+### the estimate (lines 285-359)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 288 | 3 | `public double exchangeFactor()` | What its mines' consumables are paid at: the exchange factor every world price is converted at; 1 with no markets. |
-| 304 | 8 | `public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans)` | What one more of its mines would clear a month (0.7.120, batch I3): the maker's estimate (Sector's - its good at home and abroad, its inputs, its wages, power, water, repairs and tax, at the rate its plant runs) less ... |
-| 338 | 3 | `public double freightRunning(BuildingsTemplate t, double rate)` | What the freight of one of `t` costs a month at `rate`: ProcessingSector.freightRunning() at what a van and a litre cost here and at Haulage's quote (legPrice()); none with no markets. |
-| 343 | 4 | `public double freightRunning(NewUnit t, double rate)` | ...for one new building already resolved (QN1): the freight of its own recipe. |
-| 349 | 3 | `public double fleetCapital(BuildingsTemplate t)` | ...and buying its vans: ProcessingSector.fleetCapital() (no truck is in a mine's cost: FR2); none with no markets. |
-| 354 | 3 | `public double fleetCapital(NewUnit t)` | ...for one new building already resolved (QN1): the vans of its own recipe. |
+| 304 | 10 | `protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order)` | What one more of its mines would clear a month (0.7.120, batch I3): the maker's estimate (Sector's - its good at home and abroad, its inputs, its wages, power, water, repairs and tax, at the rate its plant runs) less ... |
+| 340 | 3 | `public double freightRunning(BuildingsTemplate t, double rate)` | What the freight of one of `t` costs a month at `rate`: ProcessingSector.freightRunning() at what a van and a litre cost here and at Haulage's quote (legPrice()); none with no markets. |
+| 345 | 4 | `public double freightRunning(NewUnit t, double rate)` | ...for one new building already resolved (QN1): the freight of its own recipe. |
+| 351 | 3 | `public double fleetCapital(BuildingsTemplate t)` | ...and buying its vans: ProcessingSector.fleetCapital() (no truck is in a mine's cost: FR2); none with no markets. |
+| 356 | 3 | `public double fleetCapital(NewUnit t)` | ...for one new building already resolved (QN1): the vans of its own recipe. |
 
-### the dig (lines 358-374)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 361 | 3 | `public double getPotentialOutput()` | What its buildings could lift this month if the ground allowed it. |
-| 366 | 3 | `public long sitesOwned()` | The sites of its resource the city owns: how many of its buildings can stand. |
-| 371 | 3 | `public long sitesWorked()` | ...and those its buildings stand on, standing, on site or ordered (Game.committedOn()). |
-
-### the plan (lines 375-575)
+### the dig (lines 360-376)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 402 | 73 | `public BusinessInvestment.Decision plan(BusinessInvestment plans, Game game)` | Whether to open another mine. |
-| 477 | 5 | `MoneyText moneyRefusal(BusinessInvestment plans, Game game, BuildingsTemplate t, double earns, double cost)` | Names the building the money gate refused and keeps the amounts for a change of unit. |
-| 489 | 3 | `protected boolean lifts(BuildingsTemplate t)` | Whether a building of its lifts its ground - a mine the plan weighs and the retirement measures: one that makes its ground's good (Resource .good()). |
-| 494 | 3 | `public boolean fits(BuildingsTemplate t)` | Whether one more of `t` fits the city's ground now (0.7.124): fits() below against the works standing, on site or ordered (Game.claimsOn()) - what the plan asks of each candidate, and the build card may. |
-| 505 | 5 | `boolean fits(LandManager land, BuildingsTemplate t, List<LandManager.Claim> standing)` | Whether one more of `t` fits the city's ground beside the claims standing (0.7.124): a building that stands on its resource's sites needs ore of its type left (getRemaining(r, type)) and room for its sites on one fiel... |
-| 519 | 10 | `private String noField(LandManager land, BuildingsTemplate t)` | Why the first mine that does not fit cannot stand: its type worked out, or no field of its type with room for its sites - each in its own resource's words since 0.7.142 (batch I13; the docs pass's flag, CONFIRM 0.7.13... |
-| 535 | 4 | `public String fieldWanting(BuildingsTemplate t)` | Why one more of `t` cannot stand on the city's ground now, in the plan's words (noField()), or null when it fits (fits()): the build card's field, the planner's feed for a mine (0.7.142, batch I13). |
-| 541 | 3 | `static String typeWord(Deposit.FieldType type)` | A field type in words: "hematite", "magnetite". |
-| 551 | 11 | `public static String oreWords(Resource r, Deposit.FieldType type)` | What a resource's ground holds, of a type, in words (0.7.142): "hematite ore", "coking coal", "sulphide copper ore", "limestone", "hard rock"; of ANY (null) or a resource of one type its own - "iron ore", "coal", "cop... |
-| 564 | 11 | `public static String fieldWords(Resource r, Deposit.FieldType type)` | ...and one field of it (0.7.142): "hematite field", "thermal coal field", "oxide copper field", "limestone field"; "iron field", "stone field" of ANY. |
+| 363 | 3 | `public double getPotentialOutput()` | What its buildings could lift this month if the ground allowed it. |
+| 368 | 3 | `public long sitesOwned()` | The sites of its resource the city owns: how many of its buildings can stand. |
+| 373 | 3 | `public long sitesWorked()` | ...and those its buildings stand on, standing, on site or ordered (Game.committedOn()). |
 
-### the retirement (lines 576-637)
+### the plan (lines 377-577)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 594 | 10 | `public double[] retirementDemandAndCapacity(Game game)` | A price-taking exporter always sells what it lifts: it shrinks on distress only - WHILE THERE IS ORE. |
-| 606 | 10 | `double workedOutCapacity(LandManager land)` | Its nameplate standing on a type whose ore is worked out (0.7.124): the mines that lift nothing. |
-| 618 | 6 | `boolean workedOut(LandManager land, BuildingsTemplate t)` | Whether a building of its stands on ground with nothing left: its type's ore (ANY or no site: its resource's) worked out. |
-| 632 | 5 | `public boolean mayRetire(BuildingsTemplate t)` | ...and which of its mines may be sold (0.7.124): while any stands over a worked-out type, only those - by the spare-capacity rule above and by the distress rule alike, so a sector in trouble sells the mines that lift ... |
+| 404 | 73 | `public BusinessInvestment.Decision plan(BusinessInvestment plans, Game game)` | Whether to open another mine. |
+| 479 | 5 | `MoneyText moneyRefusal(BusinessInvestment plans, Game game, BuildingsTemplate t, double earns, double cost)` | Names the building the money gate refused and keeps the amounts for a change of unit. |
+| 491 | 3 | `protected boolean lifts(BuildingsTemplate t)` | Whether a building of its lifts its ground - a mine the plan weighs and the retirement measures: one that makes its ground's good (Resource .good()). |
+| 496 | 3 | `public boolean fits(BuildingsTemplate t)` | Whether one more of `t` fits the city's ground now (0.7.124): fits() below against the works standing, on site or ordered (Game.claimsOn()) - what the plan asks of each candidate, and the build card may. |
+| 507 | 5 | `boolean fits(LandManager land, BuildingsTemplate t, List<LandManager.Claim> standing)` | Whether one more of `t` fits the city's ground beside the claims standing (0.7.124): a building that stands on its resource's sites needs ore of its type left (getRemaining(r, type)) and room for its sites on one fiel... |
+| 521 | 10 | `private String noField(LandManager land, BuildingsTemplate t)` | Why the first mine that does not fit cannot stand: its type worked out, or no field of its type with room for its sites - each in its own resource's words since 0.7.142 (batch I13; the docs pass's flag, CONFIRM 0.7.13... |
+| 537 | 4 | `public String fieldWanting(BuildingsTemplate t)` | Why one more of `t` cannot stand on the city's ground now, in the plan's words (noField()), or null when it fits (fits()): the build card's field, the planner's feed for a mine (0.7.142, batch I13). |
+| 543 | 3 | `static String typeWord(Deposit.FieldType type)` | A field type in words: "hematite", "magnetite". |
+| 553 | 11 | `public static String oreWords(Resource r, Deposit.FieldType type)` | What a resource's ground holds, of a type, in words (0.7.142): "hematite ore", "coking coal", "sulphide copper ore", "limestone", "hard rock"; of ANY (null) or a resource of one type its own - "iron ore", "coal", "cop... |
+| 566 | 11 | `public static String fieldWords(Resource r, Deposit.FieldType type)` | ...and one field of it (0.7.142): "hematite field", "thermal coal field", "oxide copper field", "limestone field"; "iron field", "stone field" of ANY. |
 
-### the page (lines 638-667)
+### the retirement (lines 578-639)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 641 | 26 | `public List<Line> ownLines(Game game)` |  |
+| 596 | 10 | `public double[] retirementDemandAndCapacity(Game game)` | A price-taking exporter always sells what it lifts: it shrinks on distress only - WHILE THERE IS ORE. |
+| 608 | 10 | `double workedOutCapacity(LandManager land)` | Its nameplate standing on a type whose ore is worked out (0.7.124): the mines that lift nothing. |
+| 620 | 6 | `boolean workedOut(LandManager land, BuildingsTemplate t)` | Whether a building of its stands on ground with nothing left: its type's ore (ANY or no site: its resource's) worked out. |
+| 634 | 5 | `public boolean mayRetire(BuildingsTemplate t)` | ...and which of its mines may be sold (0.7.124): while any stands over a worked-out type, only those - by the spare-capacity rule above and by the distress rule alike, so a sector in trouble sells the mines that lift ... |
 
-### THE PICTOGRAMS' READS (0.7.141, batch I11; docs/studies/spec-materials.md (lines 668-727)
+### the page (lines 640-669)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 686 | 3 | `public boolean isWeighed(BuildingsTemplate t)` | Whether the plan weighs a building of its: one that lifts its ground (lifts()); Coal Mining's wash plants too. |
-| 696 | 6 | `protected String groundRefusal(BuildingsTemplate t)` | Its ground's refusal of one more `t`, in plan()'s words, or null when the ground has room for it: a site of its resource unworked, its ore not worked out, and room for its sites on one field of its type (fits(), noFie... |
-| 704 | 3 | `protected String groundRefusal(NewUnit u)` | ...for one new building already resolved (QN1): the ground's test is its template's, as it is here; a sector whose test reads its recipe's figures (Forestry's cut) overrides this. |
-| 715 | 6 | `public SpreadPlanner.Candidate appraise(BuildingsTemplate t, BusinessInvestment plans)` | One more of `t` weighed as plan() weighs it (above), every gate asked: its ground (groundRefusal()), the ground for the building, the staff, and the money on its whole cost - its order and its lorries (fleetCapital())... |
-| 723 | 4 | `public boolean isWorkedOut(BuildingsTemplate t)` | Whether a building of its stands over ground with nothing left of its type (workedOut()): a mine that lifts nothing; false with no city. |
+| 643 | 26 | `public List<Line> ownLines(Game game)` |  |
+
+### THE PICTOGRAMS' READS (0.7.141, batch I11; docs/studies/spec-materials.md (lines 670-729)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 688 | 3 | `public boolean isWeighed(BuildingsTemplate t)` | Whether the plan weighs a building of its: one that lifts its ground (lifts()); Coal Mining's wash plants too. |
+| 698 | 6 | `protected String groundRefusal(BuildingsTemplate t)` | Its ground's refusal of one more `t`, in plan()'s words, or null when the ground has room for it: a site of its resource unworked, its ore not worked out, and room for its sites on one field of its type (fits(), noFie... |
+| 706 | 3 | `protected String groundRefusal(NewUnit u)` | ...for one new building already resolved (QN1): the ground's test is its template's, as it is here; a sector whose test reads its recipe's figures (Forestry's cut) overrides this. |
+| 717 | 6 | `public SpreadPlanner.Candidate appraise(BuildingsTemplate t, BusinessInvestment plans)` | One more of `t` weighed as plan() weighs it (above), every gate asked: its ground (groundRefusal()), the ground for the building, the staff, and the money on its whole cost - its order and its lorries (fleetCapital())... |
+| 725 | 4 | `public boolean isWorkedOut(BuildingsTemplate t)` | Whether a building of its stands over ground with nothing left of its type (workedOut()): a mine that lifts nothing; false with no city. |
 

@@ -13,7 +13,7 @@ import java.util.Map;
  * Physical units are the template's; money is priced once on read.
  */
 public record RecipeChange(String code, String since, String piece, String after, String source, Map<Good, Double> makes,
-        Map<Good, Double> uses, Map<JobType, Double> jobs, double electricity, double gen,
+        Map<Good, Double> uses, Map<JobType, Double> jobs, int diplomaTransfer, double electricity, double gen,
         double water, double consumables, double production, double land, double steamRail,
         double crackerPetrol, double dig) {
 
@@ -22,9 +22,11 @@ public record RecipeChange(String code, String since, String piece, String after
         String entry = o.get("entry").getAsString();
         String code = o.has("id") ? o.get("id").getAsString() : entry;
         String since = o.has("since") ? o.get("since").getAsString() : entry;
-        if (ResearchCatalog.get().entry(entry) == null) throw new IllegalArgumentException("unknown entry " + entry);
         String piece = o.has("equipment") ? o.get("equipment").getAsString() : null;
         if (piece != null && t.getEquipment(piece) == null) throw new IllegalArgumentException("missing piece " + piece);
+        if (ResearchCatalog.get().entry(entry) == null
+                && (piece == null || Equipment.yearOf(entry) == null || !entry.equals(t.getEquipment(piece).getSince())))
+            throw new IllegalArgumentException("unknown entry " + entry);
         String after = o.has("after") ? o.get("after").getAsString() : null;
         if (code.equals(after)) throw new IllegalArgumentException("change depends on itself " + code);
         String source = o.get("source").getAsString();
@@ -34,8 +36,11 @@ public record RecipeChange(String code, String since, String piece, String after
         Map<JobType, Double> jobs = new EnumMap<>(JobType.class);
         if (d.has("jobs")) for (Map.Entry<String, JsonElement> e : d.getAsJsonObject("jobs").entrySet())
             jobs.put(JobType.valueOf(e.getKey()), finite(e.getValue()));
+        double transfer = number(d, "diplomaTransfer");
+        if (transfer != (int) transfer || transfer < 0 || transfer > 0 && piece == null)
+            throw new IllegalArgumentException("invalid diploma transfer for " + code);
         return new RecipeChange(code, since, piece, after, source, Map.copyOf(makes), Map.copyOf(uses), Map.copyOf(jobs),
-                number(d, "electricity"), number(d, "gen"), number(d, "water"),
+                (int) transfer, number(d, "electricity"), number(d, "gen"), number(d, "water"),
                 number(d, "consumables") * PriceLevel.FACTOR,
                 number(d, "production1"), number(d, "land"), number(d, "steamRail"),
                 number(d, "crackerPetrol"), number(d, "dig"));

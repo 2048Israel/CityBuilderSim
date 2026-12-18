@@ -112,14 +112,16 @@ public final class MapBuildings {
         BuildingManager bm = game.getBuildingManager();
         JobType[] types = JobType.values();
         double[] out = new double[types.length];
-        for (int j = 0; j < out.length; j++) out[j] = t.getJobs(types[j]);
+        for (int j = 0; j < out.length; j++) out[j] = t.averageJobs(types[j]);
         // The city's own offer every post but the grid units', and so does a sea terminal's crew, whatever its operator's own are (BuildingManager.getPostsOfferedBySector()).
         boolean grid = Substations.isSubstation(t);
         if (!grid && !t.isOwnedBySector()) return out;
         long[] all = new long[out.length], said = new long[out.length];
         if (grid) {
-            for (BuildingsTemplate s : bm.getTemplates()) if (Substations.isSubstation(s)) for (int j = 0; j < out.length; j++) all[j] += (long) s.getJobs(types[j]) * bm.getQuantity(s.getId());
-            for (int j = 0; j < out.length; j++) if (all[j] > 0) said[j] = bm.getGridPostsOffered(types[j]);
+            for (int j = 0; j < out.length; j++) {
+                all[j] = bm.gridPosts(types[j]);
+                if (all[j] > 0) said[j] = bm.getGridPostsOffered(types[j]);
+            }
         } else {
             all = bm.getJobArrayBySector(t.getSector());
             said = bm.getPostsOfferedBySector(t.getSector());

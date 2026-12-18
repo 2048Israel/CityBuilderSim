@@ -73,6 +73,13 @@ public final class Fittings {
     /** Whether nothing is on site. */
     public boolean isEmpty() { return jobs.isEmpty(); }
 
+    java.util.Set<Integer> templatesOnSite() {
+        if (jobs.isEmpty()) return java.util.Set.of();
+        var templates = new java.util.HashSet<Integer>();
+        for (Job job : jobs) templates.add(job.templateId);
+        return templates;
+    }
+
     /** The points of work still owed on every fitting on site. */
     public double pointsOwed() {
         double owed = 0;

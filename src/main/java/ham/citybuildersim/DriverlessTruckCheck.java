@@ -6,6 +6,7 @@ import ham.citybuildersim.sectors.Haulage;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The driverless truck (R6b, FE1): the Truck Depot's second piece of equipment, the kit that ends the driver's cab, and what a depot fitted with it does
@@ -231,12 +232,59 @@ public class DriverlessTruckCheck {
         double rent = LicenceFees.onGain(kit.getSince(), g.getMonth(), g.getResearch(), gross);
         check("FE1 is payable at its own month, so the rent is the patent's share of that gain (LicenceFees, unchanged)",
                 LicenceFees.payable("FE1", g.getMonth(), g.getResearch()) && rent == LicenceFees.SHARE * gross, rent + " of " + gross);
-        near("the verdict's gain is the gross less that rent", v.gain(), gross - rent, 1e-9 * Math.abs(gross));
+        check("empty depots make no driver savings, so the same kit holds despite positive nameplate economics",
+                haulage(g).trucks() == 0 && v.gain() == 0 && v.kind() == EquipmentFit.Kind.NOT_YET, v.toString());
         boolean rule = v.gain() > 0 && v.gain() * EquipmentFit.annuityFactor(kit.getLifeMonths(), v.realRate()) >= v.cost() && v.gain() >= v.hurdle();
         check("the verdict is PAYS exactly when EquipmentFit's rule holds (the gain's life earns back the cost and clears the hurdle): " + v.kind(),
                 (v.kind() == EquipmentFit.Kind.PAYS) == rule, "gain " + v.gain() + " cost " + v.cost() + " hurdle " + v.hurdle());
         System.out.printf("  the kit at month %d: gain %.2f a month on a cost of %.2f, earnsBack %.2f, hurdle %.2f: %s%n", g.getMonth(), v.gain(), v.cost(),
                 v.earnsBack(), v.hurdle(), v.kind());
+
+        Freight freight = g.getSectors().freight();
+        Haulage haul = freight.haulage();
+        depot.setUnfitted(TRUCK, 0);
+        freight.setPantry(Good.TRUCKS, haul.depotRoom());
+        g.getEquipmentForms().apply(g);
+        freight.setEnergyRatio(1);
+        freight.setWaterRatio(1);
+        freight.setRoadRatio(1);
+        freight.setHealthRatio(1);
+        double[] wages = g.getEconomyManager().getWageRates().clone();
+        int diploma = JobType.DIPLOMA.ordinal();
+        wages[diploma] = 1;
+        g.getEconomyManager().updateWages(wages, new long[wages.length]);
+        double[] fill = new double[wages.length];
+        java.util.Arrays.fill(fill, 1);
+        freight.updateJobFillRate(fill);
+        freight.updateWages(wages, g.getBuildingManager().getJobArrayBySector(freight.key()));
+        double dispatch = Math.min(1, freight.getOperatingRate());
+        long offKit = depot.getUnfitted(KIT), offTruck = depot.getUnfitted(TRUCK);
+        Set<String> fit = EquipmentFit.fittedForNew(g, dt, 1);
+        depot.addQuantity(1);
+        depot.setUnfitted(TRUCK, offTruck + (fit.contains(TRUCK) ? 0 : 1));
+        depot.setUnfitted(KIT, offKit + 1);
+        g.getEquipmentForms().apply(g);
+        haul.strikeDrivers();
+        double fullDemand = haul.getNeed() * (1 - haul.getHorseShare());
+        long before = g.getBuildingManager().getPostsOfferedBySector(freight.key())[diploma];
+        boolean hasRoom = haul.trucks() * haul.tonnesATruck() >= fullDemand;
+        depot.setUnfitted(KIT, offKit);
+        g.getEquipmentForms().apply(g);
+        haul.strikeDrivers();
+        long after = g.getBuildingManager().getPostsOfferedBySector(freight.key())[diploma];
+        depot.addQuantity(-1);
+        depot.setUnfitted(TRUCK, offTruck);
+        depot.setUnfitted(KIT, offKit);
+        g.getEquipmentForms().apply(g);
+        haul.strikeDrivers();
+        double openingRent = LicenceFees.onGain("FE1", g.getMonth(), g.getResearch(), (before - after) * wages[diploma]) * dispatch;
+        check("fixture: the equipment-only depot opens with a paying driverless kit at a positive activity rate",
+                !dt.hasRecipeChoice() && fit.contains(kit.getId()) && openingRent > 0 && hasRoom,
+                "activity " + dispatch + ", offered " + before + " to " + after + ", same truck demand " + fullDemand);
+        near("the private depot's operating-cost quote includes the imported kit's rent",
+                LicenceFees.forNew(g, dt), openingRent, 1e-9 * openingRent);
+        near("the depot's research card shows the same rent",
+                LicenceFees.rentOnNew(g, dt).perMonth(), openingRent, 1e-9 * openingRent);
 
         // A city whose research found FE1 before history's month knows the kit from that month.
         Game early = village("driverless-found", true);

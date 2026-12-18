@@ -284,6 +284,12 @@ public final class CpiCoverageFinding {
         check(label + " " + role + " cached observation preserves exact saved index state", Arrays.equals(indexBeforeObservation, index.toSaveArray()));
     }
 
+    private static boolean sameTaxPayroll(Game expected, Game actual) {
+        var a = expected.getEconomyManager().taxPayrollForSave();
+        var b = actual.getEconomyManager().taxPayrollForSave();
+        return Double.compare(a.total(), b.total()) == 0 && Arrays.equals(a.staffed(), b.staffed());
+    }
+
     private static void nativeTwins(Game g, GameFiles files, String label) throws Exception {
         saveNative(g, label + " original");
         String data = nativeText(files, false), history = nativeText(files, true);
@@ -293,6 +299,7 @@ public final class CpiCoverageFinding {
         Game fresh = new Game(files);
         quietly(() -> fresh.loadGameSave(10));
         cachedInputs(fresh, label, "fresh");
+        check(label + " fresh load preserves the exact staffed payroll and total tax bases", sameTaxPayroll(g, fresh));
         check(label + " fresh load preserves exact observed transport flows and money/claim/stock guards", expected.equals(guards(fresh)));
         check(label + " fresh load preserves current food/rent/transport acquisition inputs", inputs.equals(currentInputs(fresh)));
         saveNative(fresh, label + " fresh");
@@ -301,6 +308,7 @@ public final class CpiCoverageFinding {
         Game running = new Game(files);
         quietly(() -> { running.newGame(); running.simulateMonths(2); running.loadGameSave(10); });
         cachedInputs(running, label, "running");
+        check(label + " running load preserves the exact staffed payroll and total tax bases", sameTaxPayroll(g, running));
         check(label + " load into a running city replaces its old observations and exact guards", expected.equals(guards(running)));
         check(label + " running load preserves current food/rent/transport acquisition inputs", inputs.equals(currentInputs(running)));
         saveNative(running, label + " running");

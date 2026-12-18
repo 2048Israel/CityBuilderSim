@@ -629,7 +629,7 @@ public class ForeignCrewsCheck {
         // The plant: a year of the sites' month many times over.
         BuildingManager.OrderAbroad oa = g.abroadOfOrder(plant, 1);
         Game.BuildQuote qp = g.quoteBuild(plant, 1);
-        double each = Fitout.of(g, plant).points(), sites = g.getBuildingOutputAtEveryPost();
+        double each = Fitout.of(g, plant, 1).points(), sites = g.getBuildingOutputAtEveryPost();
         double from = oa.fromMonths(), step = oa.stepMonths(), threshold = oa.thresholdMonths(), share = oa.share();
         double home = (threshold - from) / step;
         double multiple = bm.orderPriceMultiplier(0, 0, each, 1, plant);
@@ -652,7 +652,7 @@ public class ForeignCrewsCheck {
                 bm.thresholdMonths() + (qp.prepPoints + qp.worksPoints + qp.bridgePoints + qp.deepWaterPoints) * home / sites, 1e-9);
 
         // Houses after it, with the queue at home at the threshold: abroad whole, on his book beside the plant's work.
-        double houseEach = Fitout.of(g, house).points();
+        double houseEach = Fitout.of(g, house, 1).points();
         long houses = housesToOutlast(g, house, houseEach);
         Game.BuildQuote qh = g.quoteBuild(house, houses);
         ok("fixture: the " + houses + " Houses are ordered", cityOrders(g, house, houses));
@@ -800,7 +800,7 @@ public class ForeignCrewsCheck {
         // the city's crews and his could build (the room grows by the city's crews' month, and his month falls with his book). LP1: the
         // wait reads the whole Houses that half the room holds, as the order below does: on LP1's path half the room stood 0.2 of a House
         // past the month (2,036 points) at month 31, and the 203 whole Houses in it fell under it.
-        double houseEach = Fitout.of(g, house).points();
+        double houseEach = Fitout.of(g, house, 1).points();
         int waited = 0;
         while (waited < MOST_MONTHS_TO_FINISH && housesInHalfTheRoom(g, houseEach) * houseEach <= monthOfEveryCrew(g, 0)) {
             month(g);
@@ -851,7 +851,7 @@ public class ForeignCrewsCheck {
         g.getCityLand().setCentreRelief(new double[] { 0, dry, 0, 0, 0 });
         Game.BuildQuote q = g.quoteBuild(works, 1);
         BuildingManager.OrderAbroad oa = g.abroadOfOrder(works, 1);
-        double each = Fitout.of(g, works).points(), parts = q.prepPoints + q.worksPoints + q.bridgePoints + q.deepWaterPoints;
+        double each = Fitout.of(g, works, 1).points(), parts = q.prepPoints + q.worksPoints + q.bridgePoints + q.deepWaterPoints;
         out.printf("  a %s on foothill: %,.0f points and %,.1f of its pad's preparation; %,.1f of its points past the threshold, %,.1f of its work quoted abroad%n",
                 WORKS, each, parts, oa == null ? Double.NaN : oa.points(), q.abroadPoints);
         ok("fixture: on foothill ground it carries its pad's preparation, and the threshold splits it", q.prepPoints > 0 && oa != null

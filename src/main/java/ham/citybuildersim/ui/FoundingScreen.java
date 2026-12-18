@@ -41,7 +41,7 @@ import static ham.citybuildersim.ui.Pieces.*;
  * away to draw its own. Jerus (GLB1, point 3): founding is the main screen's globe with a panel beside it. Step 1 is Where, Name, Starting
  * money and More options; step 2 is the starting policies (OpeningPolicies, whose promises go on the city as it is founded); a click on the
  * globe picks the spot (MenuGlobe's founding mode), and Start dives into it and founds. Nothing is founded until Start, and nothing here
- * scrolls: the rest of what the old page held - the money's name and sign, the amounts of a custom start, gold, the world, its equipment and
+ * scrolls: the rest of what the old page held - the money's name and sign, the amounts of a custom start, gold, the world and
  * its path - is More options, a second panel beside the first, of two columns where one would not fit a 720 px window.
  *
  * EVERY FIGURE IS THE MODEL'S. The currency's name, code and symbols are Currency.fromCityName() and Currency.typed(); the presets and the
@@ -105,8 +105,6 @@ public final class FoundingScreen {
     private String worldSeed = String.valueOf(Founding.DEFAULT_WORLD_SEED);
     /** The path of the world beyond the city (WN1): Historical or Random. */
     private Nations.Path path = Nations.DEFAULT_PATH;
-    /** The equipment chosen (R1d): the "1900" chip or "All fitted". The page opens on "1900" since the 1900 city grows (R1g; R1d call 2). */
-    private boolean historicalEquipment = true;
     /** The "start on gold" box beside the money (FB14; GD3-F, spec-gold-money 4.3): off until ticked, kept in the founding (Founding.withGold()). */
     private boolean startOnGold = false;
     /** The path's seed, as typed or rolled: not the ground's (WN1). */
@@ -318,7 +316,6 @@ public final class FoundingScreen {
         worldSeed = String.valueOf(Founding.rollWorldSeed());
         // ...and the path of the world beyond it (WN1): the default (Random since WN3), and a path seed rolled as the ground's is.
         path = Nations.DEFAULT_PATH;
-        historicalEquipment = true;
         pathSeed = String.valueOf(Founding.rollWorldSeed());
         startOnGold = false;
         // No spot, and the Earth not known yet: show() looks for it.
@@ -1162,17 +1159,17 @@ public final class FoundingScreen {
     }
 
     /**
-     * The second panel beside step 1: the money's name, the custom amounts, gold, the world, its equipment and its path, in one column of
+     * The second panel beside step 1: the money's name, the custom amounts, gold, the world and its path, in one column of
      * the panel's width - or, when that is taller than a 720 px window holds (FIT_HEIGHT; an own money and custom amounts open make it so),
-     * in two columns, the money's three and the world's three. It never scrolls.
+     * in two columns, with the money on the left and the world on the right. It never scrolls.
      */
     private void addMoreOptions() {
-        VBox one = panelOf(PANEL_W, moneyBlock(), amountsBlock(), goldBlock(), worldBlock(), equipmentBlock(), pathBlock());
+        VBox one = panelOf(PANEL_W, moneyBlock(), amountsBlock(), goldBlock(), worldBlock(), pathBlock());
         host.getChildren().add(one);
         host.applyCss();
         if (one.prefHeight(PANEL_W) <= FIT_HEIGHT) return;
         VBox left = new VBox(14, moneyBlock(), amountsBlock(), goldBlock());
-        VBox right = new VBox(14, worldBlock(), equipmentBlock(), pathBlock());
+        VBox right = new VBox(14, worldBlock(), pathBlock());
         for (VBox column : List.of(left, right)) {
             column.setPrefWidth(OpeningPolicies.PANEL_INNER);
             column.setMinWidth(OpeningPolicies.PANEL_INNER);
@@ -1360,20 +1357,6 @@ public final class FoundingScreen {
         HBox row = new HBox(0, e, g);
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
-    }
-
-    /** The 1900 founding and the all-fitted one, the page's default (R1d call 2), kept in the founding record; their words are the (i) by the caption. */
-    private VBox equipmentBlock() {
-        Button historical = kindChip("1900", historicalEquipment, true, true);
-        historical.setOnAction(e -> { historicalEquipment = true; rebuild(); });
-        Button fitted = kindChip("All fitted", !historicalEquipment, false, true);
-        fitted.setOnAction(e -> { historicalEquipment = false; rebuild(); });
-        HBox row = new HBox(0, historical, fitted);
-        String words = historicalEquipment
-                ? "Start on 1901's wages, with equipment fitted only when it pays. The household basket follows the year."
-                : "Start with today's wages, equipment and recipes. The household basket stays today's.";
-        // The paragraph under the chips is the (i)'s words alone (GLB1-B, Jerus 2026-12-17: "small text below buttons is basically banned").
-        return new VBox(8, captionWithInfo("Your city's equipment", words), row);
     }
 
     /** A section's caption with its (i) after it: the words a small line under the section's controls said. */
@@ -1767,14 +1750,14 @@ public final class FoundingScreen {
         return card.refusal();
     }
 
-    /** The founding as chosen on its seed's generated world: the city's own choices, which problem() asks first. */
+    /** The player's 1900 founding on its generated world, also used for the city's choices before choosing an Earth site. */
     private Founding generatedChoices() {
         Long seed = seed();
         Long pathSeed = pathSeed();
         Founding f = Founding.custom(cityName, cash(), reserveUsd(), WorldEconomy.DEFAULT_MEAN_INFLATION)
                 .withWorldSeed(seed != null ? seed : Founding.DEFAULT_WORLD_SEED)
                 .withPath(path, pathSeed != null ? pathSeed : Nations.DEFAULT_SEED)
-                .withUnfitted(historicalEquipment)
+                .withUnfitted(true)
                 .withGold(startOnGold);
         return f.withCurrency(currency()).withRate(rate());
     }

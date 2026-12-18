@@ -1048,8 +1048,8 @@ public final class RealEstate extends Sector {
      * ...for one new building already resolved (QN1; NewUnit): its dwellings, capacity and home size are the template's.
      */
     @Override
-    public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans) {
-        return estimatedMonthlyProfit(u, plans, null);
+    protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order) {
+        return rentForOrder(u.template(), order.count(), plans, null);
     }
 
     /**
@@ -1059,12 +1059,11 @@ public final class RealEstate extends Sector {
      * Whoever weighs several in one reading of the city builds one (forecast()) and hands it to each. It is nobody's to
      * keep: the next draw, or the next line of the month, builds its own.
      */
-    public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans, ham.citybuildersim.HousingMarket.Forecast forecast) {
-        BuildingsTemplate t = u == null ? null : u.template();
-        if(t!=null&&housingMarket.active())return forecast!=null?forecast.income(t,1):housingMarket.candidateIncome(game,t,1);
-        int units = t.getDwellings() > 0 ? t.getDwellings() : Math.max(1, t.getCapacity() / 4);
+    public double rentForOrder(BuildingsTemplate t, long count, BusinessInvestment plans, ham.citybuildersim.HousingMarket.Forecast forecast) {
+        if(t!=null&&housingMarket.active())return forecast!=null?forecast.income(t,count):housingMarket.candidateIncome(game,t,count);
+        double units = count * (double) (t.getDwellings() > 0 ? t.getDwellings() : Math.max(1, t.getCapacity() / 4));
         FamilyModel families = plans.families();
-        if (families == null) return t.getCapacity() * rentPrice;
+        if (families == null) return count * t.getCapacity() * rentPrice;
         double doors = Math.min(units, fillableDoors(t, latentHeadShortfall()));
         if (doors <= 0) doors = units * (families.marginalRentWeight(t.homeSize()) > 0 ? 1 : 0);
         return doors * FamilyModel.rentWeightOf(t.homeSize()) * priceForSegment(t);

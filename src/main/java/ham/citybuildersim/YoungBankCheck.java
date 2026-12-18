@@ -394,17 +394,17 @@ public final class YoungBankCheck {
         Game labour = young("youngbank-first", true, LABOUR_MONTHS);
         BuildingsTemplate plant = BankCheck.template(labour, FIRST_PLANT);
         Sector sector = labour.getSectors().byKey(plant.getSector());
-        NewUnit unit = labour.getBusinessInvestment().newUnit(plant);
+        NewUnit unit = labour.getBusinessInvestment().newUnit(plant, 1);
         boolean empty = sector.runsNothing() && sector.buildingsStanding() == 0 && sector.buildingsOnSite() == 0;
         double planned = sector.plannedRate(unit);
         double own = BusinessInvestment.operatingRateOf(sector.getOperatingRate());
         double[] fills = labour.getPopulationManager().getJobFillRate();
-        JobType[] types = JobType.values();
+        long[] crew = StackCrew.opening(labour, unit, 1);
         boolean short_ = false;
         long posts = 0;
-        for (int i = 0; i < types.length && i < fills.length; i++) {
-            posts += unit.getJobs(types[i]);
-            if (unit.getJobs(types[i]) > 0 && fills[i] < 1) short_ = true;
+        for (int i = 0; i < crew.length && i < fills.length; i++) {
+            posts += crew[i];
+            if (crew[i] > 0 && fills[i] < 1) short_ = true;
         }
         int month = labour.getMonth();
         Game.BuildResult placed = null;

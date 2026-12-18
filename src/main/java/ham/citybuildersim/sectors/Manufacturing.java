@@ -321,25 +321,26 @@ public final class Manufacturing extends Sector {
         Staffing staffingHold = null;
 
         for (BuildingsTemplate t : buildings.getTemplatesBySector(sector)) {
+            BusinessInvestment.OpeningOrder order = plans.order(this, t, 1);
+            NewUnit unit = order.unit();
 
             // Every post fillable at MIN_STAFFABLE_TO_ORDER, and none in a band
             // nobody could fill (0.7.18; see Sector.staffing()).
-            Staffing staffing = staffing(t);
+            Staffing staffing = order.staffing();
             double staffable = staffing.share;
             if (!staffing.passes()) {
                 staffingHold = Staffing.held(staffingHold, staffing);
                 continue;
             }
 
-            double cost = plans.getCostOf(t, 1);
+            double cost = order.cashCost();
             if (cost <= 0) continue;
             // ...the Wire & Cable Works' lorries with it (0.7.133, ★ as every works of the materials chains is weighed).
             // ...of one new works as it would open (QN1, NewUnit): its own vans and earnings.
-            NewUnit unit = plans.newUnit(t);
             if (t.getId() == WIRE_CABLE_WORKS) cost += fleetCapital(unit);
             // Still discounted as well as floored: the floor says whether any
             // of them is worth opening, the weight says which.
-            double score = estimatedMonthlyProfit(unit, plans) * staffable / cost;
+            double score = order.profit() * staffable / cost;
             if (score > bestScore) {
                 bestScore = score;
                 best = t;
@@ -390,16 +391,47 @@ public final class Manufacturing extends Sector {
      * ...for one new building already resolved (QN1; NewUnit): its own makes, uses, consumables and freight.
      */
     @Override
-    public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans) {
+    protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order) {
+        long n = order.count();
         BuildingsTemplate t = u == null ? null : u.template();
-        if (t == null || markets == null) return super.estimatedMonthlyProfit(u, plans);
-        double maker = plans.estimatedMakerProfit(this, u);
+        if (t == null || markets == null) return super.openingProfit(u, plans, order);
+        double maker = order.makerProfit();
         double rate = plannedRate(u);
         // The wire works its own freight (the materials chains'); every other works of its its bulk legs (Sector's).
         double freight = t.getId() == WIRE_CABLE_WORKS
                 ? ProcessingSector.freightRunning(u, SpreadPlanner.values(markets), rate, legPrice())
                 : ProcessingSector.cityLegs(u, rate, legPrice());
-        return maker - SpreadPlanner.ownCosts(u, rate, markets.getExchangeRate(), powerPriceFor(t), worksTariff()) - freight;
+        return maker - n * (SpreadPlanner.ownCosts(u, rate, markets.getExchangeRate(), powerPriceFor(t), worksTariff()) + freight);
+    }
+
+    @Override
+    public BusinessInvestment.OperatingCeiling openingEarningsCeiling(NewUnit u, BusinessInvestment plans) {
+        BuildingsTemplate t = u.template();
+        double margin = makerMarginAtMost(u, plans);
+        double freight, own;
+        if (!runsNothing() && markets != null) {
+            double rate = plannedRate(u);
+            freight = t.getId() == WIRE_CABLE_WORKS
+                    ? ProcessingSector.freightRunning(u, SpreadPlanner.values(markets), rate, legPrice())
+                    : ProcessingSector.cityLegs(u, rate, legPrice());
+            own = SpreadPlanner.ownCosts(u, rate, markets.getExchangeRate(), powerPriceFor(t), worksTariff());
+        } else if (t.getId() != WIRE_CABLE_WORKS || markets == null) {
+            // The city legs scale with the first plant's rate, between zero and full output.
+            freight = Math.min(0, ProcessingSector.cityLegs(u, 1, legPrice()));
+            own = 0;
+            if (markets != null) {
+                // The draw offset cannot exceed the whole draw, and sales cannot exceed generation.
+                // These are credits in ownCosts(), even for a first plant with no generator.
+                int draw = u.getElectricityConsumption();
+                double gen = u.getGen();
+                double tariff = powerPriceFor(t), works = worksTariff(), exchange = markets.getExchangeRate();
+                if (!(draw >= 0 && tariff >= 0 && works >= 0 && exchange >= 0)) return null;
+                own = -Math.nextUp(Math.nextUp(draw * tariff) + Math.nextUp(Math.max(0, gen) * works));
+            }
+        } else {
+            return null;
+        }
+        return new BusinessInvestment.OperatingCeiling(margin, plans.standingCostOf(this, t), own, freight);
     }
 
     /** The vans one of `t` must buy, at what a van costs here (ProcessingSector.fleetCapital()); none with no markets. */

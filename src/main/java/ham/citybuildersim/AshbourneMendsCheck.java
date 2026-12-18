@@ -494,7 +494,7 @@ public class AshbourneMendsCheck {
                 if (d.build && !shortByTheOldReading) inTheHeadroom++;
                 if (Retail.shortOf(f[sgs], supply) && !Retail.shortOf(f[cs], supply)) {
                     onlyLonger++;
-                    if (r.staffing(formats.get(cs)).passes()) {
+                    if (r.staffing(formats.get(cs), 1).passes()) {
                         csCould++;
                         if (!d.build) missed++;
                     }
@@ -559,7 +559,7 @@ public class AshbourneMendsCheck {
         String atPass = "";
         for (int m = 1; m <= FOUNDED_SCAN && fed < 0; m++) {
             if (firstPass < 0 && cs != null && r.townGoesShort()) {
-                Sector.Staffing s = r.staffing(cs);
+                Sector.Staffing s = r.staffing(cs, 1);
                 if (s.passes()) {
                     firstPass = m;
                     PopulationManager people = g.getPopulationManager();
@@ -679,15 +679,15 @@ public class AshbourneMendsCheck {
         BusinessInvestment bi = g.getBusinessInvestment();
         // The stall priced at its nameplate's share of a store, and the shelf priced so it earns STALL_EARNS times what the
         // store earns on its cost (the staffing gate reads neither): a one-post stall of 11 baskets otherwise loses its wage.
-        double share = stall.getCoverage() / (double) cs.getCoverage(), storeEarns = bi.estimatedMonthlyProfit(shop, cs) / bi.getCostOf(cs, 1);
+        double share = stall.getCoverage() / (double) cs.getCoverage(), storeEarns = bi.order(shop, cs, 1).profit() / bi.getCostOf(cs, 1);
         stall.setCashCost(cs.getCashCost() * share).setConstructionPoints((int) Math.max(1, Math.round(cs.getConstructionPoints() * share)))
                 .setConstructionMaterials((int) Math.round(cs.getConstructionMaterials() * share)).setLandSqFt(cs.getLandSqFt() * share);
-        double price = r.getStoreSellPrice(), at = bi.estimatedMonthlyProfit(shop, stall);
+        double price = r.getStoreSellPrice(), at = bi.order(shop, stall, 1).profit();
         r.setStoreSellPrice(price * 2);
-        double perPrice = (bi.estimatedMonthlyProfit(shop, stall) - at) / price;   // the profit's slope in the price
+        double perPrice = (bi.order(shop, stall, 1).profit() - at) / price;   // the profit's slope in the price
         r.setStoreSellPrice(price + (STALL_EARNS * storeEarns * bi.getCostOf(stall, 1) - at) / perPrice);
         System.out.printf("   the stall costs %.4f and earns %.4f a month at a shelf price of %.4f (the store %.4f on %.4f)%n",
-                bi.getCostOf(stall, 1), bi.estimatedMonthlyProfit(shop, stall), r.getStoreSellPrice(), bi.estimatedMonthlyProfit(shop, cs), bi.getCostOf(cs, 1));
+                bi.getCostOf(stall, 1), bi.order(shop, stall, 1).profit(), r.getStoreSellPrice(), bi.order(shop, cs, 1).profit(), bi.getCostOf(cs, 1));
         check("fixture: the stall is gated the same, one failing and the pair passing", !r.staffing(stall, 1).passes() && r.staffing(stall, d.closes).passes());
         List<BuildingsTemplate> all = g.getBuildingManager().getTemplates();
         all.add(stall);
@@ -752,7 +752,7 @@ public class AshbourneMendsCheck {
     static final int WINDOW_STAFFED = 4, WINDOW_FROM = 5, WINDOW_TO = 10;
     /** How many times its whole cost the window's gate strikes a count outside the window on: nothing a stall earns carries that. */
     static final double WINDOW_DEARER = 1e6;
-    /** Where the window of section 5c's halving opens: a count above half its top, so the half the door's halving reaches fails its interest. */
+    /** Where the door fixture's window opens: the first count beyond what the till buys. */
     static final int HALVING_FROM = 6;
 
     /**
@@ -776,7 +776,7 @@ public class AshbourneMendsCheck {
 
     /**
      * The review's case put to Game.consider(): an order of WINDOW_CLOSES stalls whose staffing gate (the planner's,
-     * BusinessInvestment.Decision.staffedBy(), here passing 1 to WINDOW_STAFFED and the closing count) and whose money
+     * BusinessInvestment.Decision.withStaffingWindow(), here passing 1 to WINDOW_STAFFED and the closing count) and whose money
      * (windowGate()) agree on no count under the order. With a till for the whole order none is built, where cutting the
      * window's 10 to a count the staffing gate passed bought 4 that fail their interest; with the window opening at
      * HALVING_FROM, the bank lending nothing more and a till (the order's own raise) for half the window's top, the door's
@@ -790,9 +790,9 @@ public class AshbourneMendsCheck {
         BusinessInvestment bi = g.getBusinessInvestment();
         java.util.function.LongPredicate staffed = n -> n <= WINDOW_STAFFED || n >= WINDOW_CLOSES;
         BusinessInvestment.Decision order = new BusinessInvestment.Decision(shop, stall, WINDOW_CLOSES, "the window's order", true)
-                .staffedBy(WINDOW_CLOSES, staffed);
+                .withStaffingWindow(WINDOW_STAFFED, WINDOW_CLOSES);
         BusinessInvestment.Decision wide = new BusinessInvestment.Decision(shop, stall, WINDOW_CLOSES, "the window's order", true)
-                .staffedBy(WINDOW_CLOSES, n -> n <= WINDOW_TO || n >= WINDOW_CLOSES);
+                .withStaffingWindow(WINDOW_TO, WINDOW_CLOSES);
         double[] watched = { Double.NaN, Double.NaN };
         Game.Afford[] found = { null };
         List<BuildingsTemplate> all = g.getBuildingManager().getTemplates();
@@ -835,25 +835,36 @@ public class AshbourneMendsCheck {
                             && line.startsWith("Declined") && line.contains(WINDOW_CLOSES + " that close the town's gap"),
                     (builtOf(g, stall) - before) + " built");
 
-            // THE DOOR'S HALVING: the staffing gate passing to the window's top, the window opening at HALVING_FROM so the
-            // half of its top fails its interest, the bank lending nothing more, and a till at the door - the order's own
-            // raise, which reaches it before the search - that pays for that half and not the top.
+            // The door cannot borrow and the largest count the till pays for fails its interest.
+            // Keep the register from raising enough to pay for an order inside the window.
             g.setOrderGate(windowGate(bi, stall, HALVING_FROM, WINDOW_TO));
             BusinessDebtManager credit = em.getBusinessDebtManager();
             credit.setCapitalRule(0, false);
             long half = WINDOW_TO / 2;
+            int listing = Equity.indexOf(shop);
+            for (int m = 0; m < Equity.RECORD_MONTHS; m++) g.getEquity().recordMonth(listing, -1, 0);
             g.getOutwardInvestment().recall(shop, em.getForeignAssets(shop), em);
-            em.setSectorCash(shop, Math.max(0, OrderDoorCheck.door(g, stall, half) - brings(g, stall, WINDOW_CLOSES)));
+            double[] doorPrices = new double[WINDOW_CLOSES + 1];
+            for (int n = 1; n <= WINDOW_CLOSES; n++) doorPrices[n] = OrderDoorCheck.door(g, stall, n);
+            em.setSectorCash(shop, (doorPrices[(int) half] + doorPrices[HALVING_FROM]) / 2);
             before = builtOf(g, stall);
             OrderDoorCheck.consider(g, wide);
             line = g.getLastInvestment(shop);
-            double till = watched[0], halfAtTheDoor = OrderDoorCheck.door(g, stall, half), topAtTheDoor = OrderDoorCheck.door(g, stall, WINDOW_TO);
+            double till = watched[0];
+            int mostCash = 0, mostCashAndInterest = 0;
+            for (int n = 1; n <= WINDOW_CLOSES; n++) {
+                if (doorPrices[n] > till) continue;
+                mostCash = n;
+                if (wide.staffs(n) && g.sliceFor(new BusinessInvestment.Decision(shop, stall, n, "", true), till, watched[1])
+                        .quantity() == n) mostCashAndInterest = n;
+            }
             System.out.printf("   the bank lends nothing more, a till of %.4f judged (%d at the door %.4f, %d %.4f): \"%s\"%n",
-                    till, half, halfAtTheDoor, WINDOW_TO, topAtTheDoor, line);
-            check("fixture: the till pays for half the window's top at the door, and not its top", till >= halfAtTheDoor && till < topAtTheDoor);
-            report("the door's halving holds the window's " + WINDOW_TO + ", not the " + half + " its till pays for that fail their interest",
+                    till, half, doorPrices[(int) half], HALVING_FROM, doorPrices[HALVING_FROM], line);
+            check("fixture: the till buys five stalls and no count the money window and staffing gate pass",
+                    mostCash == half && mostCashAndInterest == 0 && credit.projectFundingCeiling(shop) == 0);
+            report("the quote finds the window's " + WINDOW_TO + " and the door holds because its till buys no passing size",
                     builtOf(g, stall) == before && found[0] != null && found[0].quantity() == WINDOW_TO
-                            && line.startsWith("Holding: the lender would not finance " + WINDOW_TO + " "),
+                            && line.startsWith("Holding: the lender would not finance "),
                     (builtOf(g, stall) - before) + " built");
 
             // BOTH SIDES: the same order with a till for all of it: the window's top is built.

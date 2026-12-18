@@ -1,4 +1,4 @@
-# Manufacturing.java - 487 lines · 24 methods · 4 constants · sectors
+# Manufacturing.java - 519 lines · 25 methods · 4 constants · sectors
 
 `ham/citybuildersim/sectors/Manufacturing.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 > 
 > ... (10 more lines in the source)
 
-**Uses:** [Good](Good.md) (12), [BusinessInvestment](BusinessInvestment.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (4), [NewUnit](NewUnit.md) (4), [Game](Game.md) (3), [ProcessingSector](ProcessingSector.md) (3), [SpreadPlanner](SpreadPlanner.md) (3), [Sector](Sector.md) (2), [MoneyText](MoneyText.md) (2), [Formats](Formats.md) (2), [OldMetal](OldMetal.md) (1), [BuildingType](BuildingType.md) (1)
+**Uses:** [BusinessInvestment](BusinessInvestment.md) (14), [Good](Good.md) (12), [ProcessingSector](ProcessingSector.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (5), [NewUnit](NewUnit.md) (5), [SpreadPlanner](SpreadPlanner.md) (5), [Game](Game.md) (3), [Sector](Sector.md) (2), [MoneyText](MoneyText.md) (2), [Formats](Formats.md) (2), [OldMetal](OldMetal.md) (1), [BuildingType](BuildingType.md) (1)
 
 **Used by (8):** [BuildingDataCheck](BuildingDataCheck.md), [BuildingManager](BuildingManager.md), [CopperRefiningCheck](CopperRefiningCheck.md), [CurrencyCheck](CurrencyCheck.md), [GdpCheck](GdpCheck.md), [ManufacturingCheck](ManufacturingCheck.md), [MaterialsCheck](MaterialsCheck.md), [Sectors](Sectors.md)
 
@@ -74,7 +74,7 @@
 |---:|---|
 | 197 | · reading |
 | 270 | · plan |
-| 430 | · the screen |
+| 462 | · the screen |
 
 ## Constants
 
@@ -95,7 +95,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 89 | 399 | **type** `public final class Manufacturing extends Sector` | What the city makes out of its own steel, and ships. |
+| 89 | 431 | **type** `public final class Manufacturing extends Sector` | What the city makes out of its own steel, and ships. |
 | 98 | 1 | `public int getExpansionRecoveryMonths()` | Paying months in an armed recovery, or the expansion dial when no recovery hold is active (MR1). |
 | 112 | 7 | `protected void afterBank()` | THE MARKET'S OWN RECORD (MR1). |
 | 121 | 5 | `private boolean lentLossRunway()` | bank() closes before recordOperatingResult(): the saved streak here is through the previous close. |
@@ -119,20 +119,21 @@
 | 262 | 4 | `public double payrollShare()` | ...and the wage bill, the same way. |
 | 268 | 1 | `public double costShare()` | The three together, its goods, its other purchases and its wages, which is what has to stay under one: the statement's inputs and payroll over its revenue. |
 
-### plan (lines 270-429)
+### plan (lines 270-461)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 310 | 53 | `public BusinessInvestment.Decision plan(BusinessInvestment plans, Game game)` | Overridden for the reason Business Services and Heavy Industry override it: the generic planner forecasts from LOCAL demand, and BusinessInvestment says so in its own header - "the world is not demand". |
-| 393 | 11 | `public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans)` | What one more of its buildings would clear a month (0.7.133, batch I8): the maker's estimate (Sector's), less what it buys abroad that is not a good at the exchange factor (SpreadPlanner.ownCosts()) - the Wire & Cable... |
-| 406 | 3 | `double fleetCapital(BuildingsTemplate t)` | The vans one of `t` must buy, at what a van costs here (ProcessingSector.fleetCapital()); none with no markets. |
-| 411 | 3 | `double fleetCapital(NewUnit t)` | ...for one new building already resolved (QN1): the vans of its own recipe. |
-| 424 | 1 | `public double[] retirementDemandAndCapacity(Game game)` | A price taker with no stock: it shrinks on distress, not on a demand reading. |
-| 428 | 1 | `public boolean bleedsWhileLent()` | With no demand reading it shrinks on its losses alone, so it sells plant while still lent (AQ1: GW1's seed 2 lent it 96 months of them). |
+| 310 | 54 | `public BusinessInvestment.Decision plan(BusinessInvestment plans, Game game)` | Overridden for the reason Business Services and Heavy Industry override it: the generic planner forecasts from LOCAL demand, and BusinessInvestment says so in its own header - "the world is not demand". |
+| 394 | 12 | `protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order)` | What one more of its buildings would clear a month (0.7.133, batch I8): the maker's estimate (Sector's), less what it buys abroad that is not a good at the exchange factor (SpreadPlanner.ownCosts()) - the Wire & Cable... |
+| 408 | 28 | `public BusinessInvestment.OperatingCeiling openingEarningsCeiling(NewUnit u, BusinessInvestment plans)` |  |
+| 438 | 3 | `double fleetCapital(BuildingsTemplate t)` | The vans one of `t` must buy, at what a van costs here (ProcessingSector.fleetCapital()); none with no markets. |
+| 443 | 3 | `double fleetCapital(NewUnit t)` | ...for one new building already resolved (QN1): the vans of its own recipe. |
+| 456 | 1 | `public double[] retirementDemandAndCapacity(Game game)` | A price taker with no stock: it shrinks on distress, not on a demand reading. |
+| 460 | 1 | `public boolean bleedsWhileLent()` | With no demand reading it shrinks on its losses alone, so it sells plant while still lent (AQ1: GW1's seed 2 lent it 96 months of them). |
 
-### the screen (lines 430-487)
+### the screen (lines 462-519)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 433 | 54 | `public List<Sector.Line> ownLines(Game game)` |  |
+| 465 | 54 | `public List<Sector.Line> ownLines(Game game)` |  |
 

@@ -738,6 +738,9 @@ public class PopulationManager {
      * posts, which never out-pays anything) and returns the workers it leaves
      * for the bands below.
      */
+    private static final double FILL_LOW = 1e-3, FILL_HIGH = 1e6;
+    private static final int FILL_STEPS = 200;
+
     private double fillMarket(BandFill f, int hi, int lo, double carriedIn, double[] posts,
                               double[] own, double[] gated, double[] wage, int k) {
         double pool = carriedIn;
@@ -771,9 +774,9 @@ public class PopulationManager {
             low = Math.min(low, bandBase[b]);
             high = Math.max(high, bandBase[b]);
         }
-        low *= 1e-3;
-        high *= 1e6;
-        for (int it = 0; it < 200 && high / low > 1 + 1e-15; it++) {
+        low *= FILL_LOW;
+        high *= FILL_HIGH;
+        for (int it = 0; it < FILL_STEPS && high / low > 1 + 1e-15; it++) {
             double mid = Math.sqrt(low * high);
             if (heldAt(mid, hi, lo, posts, gated) > pool) low = mid; else high = mid;
         }
@@ -795,6 +798,29 @@ public class PopulationManager {
         }
         wage[k] = lambda;
         return Math.max(0, pool - held);
+    }
+
+    /** An upper bound on placements in any fill of up to this many posts. */
+    double fillCeiling(double posts, double workers) {
+        double low = Double.POSITIVE_INFINITY, high = 0;
+        for (double rate : bandBase) {
+            low = Math.min(low, rate);
+            high = Math.max(high, rate);
+        }
+        // Keep the geometric search in its normal finite domain. It halves the
+        // log width in each iteration, finishing within the wage tolerance and
+        // a few floating-point operations of the upper bracket.
+        if (!(low * FILL_LOW >= Math.sqrt(Double.MIN_NORMAL) && high * FILL_HIGH <= Math.sqrt(Double.MAX_VALUE)))
+            return Double.POSITIVE_INFINITY;
+        // A market carries its unplaced workers to the next one. If its upper
+        // bracket holds the pool, its possible excess placements are bounded
+        // by the tolerance of the solve times that pool. If the initial high
+        // bracket is too low, its posts still fill at most at that bracket's rate.
+        // A rounded licence can also place a fraction more than its pool holds.
+        double precision = 1 + 1e-12;
+        double overshoot = LabourMarket.tightnessAt(precision) - 1;
+        return (1 + bandBase.length * overshoot) * workers
+                + posts / LabourMarket.tightnessAt(FILL_HIGH / precision) + JobType.values().length;
     }
 
     /** The workers bands hi down to lo would hold if every one of their posts paid lambda. */

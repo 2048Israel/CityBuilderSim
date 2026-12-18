@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.DoubleConsumer;
 
 /**
  * The postwar engineering and business discoveries run their sourced earlier
@@ -39,6 +40,25 @@ public final class PostwarRecipeCheck {
 
     static boolean postwar(String code) { return code.matches("E[0-9]+|B[0-9]+"); }
 
+    private static Map<String, Double> withCrew(Map<String, Double> figures, double noDiploma, double diploma) {
+        Map<String, Double> result = new HashMap<>(figures);
+        result.put("jobs.NO_DIPLOMA", noDiploma);
+        result.put("jobs.DIPLOMA", diploma);
+        return result;
+    }
+
+    /** Recipe undo figures use the crew before the calendar transfer. */
+    private static Map<String, Double> undatedCrew(BuildingsTemplate t, Map<String, Double> figures) {
+        return withCrew(figures, t.undatedJobs(JobType.NO_DIPLOMA), t.undatedJobs(JobType.DIPLOMA));
+    }
+
+    /** Calendar qualifications redistribute these two bands of the same crew. */
+    static Map<String, Double> datedCrew(Map<String, Double> figures, double share) {
+        int diplomas = figures.get("jobs.DIPLOMA").intValue();
+        int transfer = JobQualifications.transferred(diplomas, share);
+        return withCrew(figures, figures.get("jobs.NO_DIPLOMA") + transfer, diplomas - transfer);
+    }
+
     static void transitions(JsonObject data) throws Exception {
         out.println("--- 1. every postwar undo on its standing template crosses its own month ---");
         Game game = town("R2e-rows", true);
@@ -60,25 +80,36 @@ public final class PostwarRecipeCheck {
                 fitted(template, stack);
                 run(game);
                 Map<String, Double> before = figures(template);
+                Map<String, Double> earlier = undatedCrew(template, before);
+                double earlierShare = template.qualificationsByYear() ? JobQualifications.share(date - 1) : 1;
+                double laterShare = template.qualificationsByYear() ? JobQualifications.share(date) : 1;
                 at(game, date);
                 String piece = change.has("equipment") ? change.get("equipment").getAsString() : null;
                 if (piece != null) {
                     stack.setUnfitted(piece, stack.getQuantity());
                     run(game);
-                    check(label + " knowledge alone keeps the earlier equipment figures", figures(template).equals(before), "");
+                    Map<String, Double> waiting = figures(template);
+                    check(label + " knowledge alone keeps the earlier equipment figures with the month's qualifications",
+                            undatedCrew(template, waiting).equals(earlier) && waiting.equals(datedCrew(earlier, laterShare)), "");
                     stack.setUnfitted(piece, 0);
                 }
                 run(game);
                 Map<String, Double> after = figures(template);
+                Map<String, Double> fitted = undatedCrew(template, after);
                 boolean tiny = code.equals("B5") && (template.getName().equals("Convenience Store") || template.getName().equals("Filling Station"));
                 check(label + " runs its sourced earlier figures before the month and today's after fitting",
                         template.getRecipeChanges().stream().anyMatch(c -> c.code().equals(code))
-                                && matchesUndo(before, after, change.getAsJsonObject("without"))
-                                && (tiny ? before.equals(after) : !before.equals(after)), "before=" + before + " after=" + after);
-                if (tiny) check(label + " the exact small crew delta rounds once to the same whole posts",
-                        change.getAsJsonObject("without").getAsJsonObject("jobs").entrySet().stream()
-                                .allMatch(e -> e.getValue().getAsDouble() > 0 && e.getValue().getAsDouble() < .5)
-                                && template.getEquipment(piece) != null && before.equals(after), "");
+                                && matchesUndo(earlier, fitted, change.getAsJsonObject("without"))
+                                && !earlier.equals(fitted) && !before.equals(after) && before.equals(datedCrew(earlier, earlierShare))
+                                && after.equals(datedCrew(fitted, laterShare)), "before=" + before + " after=" + after);
+                if (tiny) {
+                    var jobs = change.getAsJsonObject("without").getAsJsonObject("jobs");
+                    double crewDelta = jobs.get("NO_DIPLOMA").getAsDouble() + jobs.get("DIPLOMA").getAsDouble();
+                    double diplomaGain = after.get("jobs.DIPLOMA") - before.get("jobs.DIPLOMA");
+                    check(label + " the small crew delta rounds to the same headcount with more diploma posts",
+                            crewDelta > 0 && crewDelta < .5 && template.getEquipment(piece) != null && diplomaGain > 0
+                                    && before.get("jobs.NO_DIPLOMA") - after.get("jobs.NO_DIPLOMA") == diplomaGain, "");
+                }
                 count++;
             }
         }
@@ -345,10 +376,10 @@ public final class PostwarRecipeCheck {
         double full = preheater == null ? 0 : RecipeChanges.gain(kiln,
                 kiln.getRecipeChanges().stream().filter(c -> c.code().equals("E2")).findFirst().orElseThrow(), Recipes.pricesOf(game));
         check("fixture: the new plant's own long kiln pays at the positive coal price",
-                EquipmentFit.verdictForNew(game, kiln, longKiln).kind() == EquipmentFit.Kind.PAYS && full > 0, "");
+                EquipmentFit.verdictForNew(game, kiln, longKiln, 1).kind() == EquipmentFit.Kind.PAYS && full > 0, "");
         check("the absent old fleet does not suppress a new plant's paying prerequisite and preheater",
                 preheater != null && EquipmentFit.grossGainOf(game, kiln, preheater) == 0
-                        && HistoricalLicenceCheck.near(EquipmentFit.verdictForNew(game, kiln, preheater).gain(), full), "");
+                        && HistoricalLicenceCheck.near(EquipmentFit.verdictForNew(game, kiln, preheater, 1).gain(), full), "");
         stack.setUnfitted("long-kiln", stack.getQuantity() / 2);
         run(game);
         check("a half-fitted long-kiln fleet gives the preheater only its available prerequisite share",
@@ -363,13 +394,22 @@ public final class PostwarRecipeCheck {
             run(game);
             int posts = works.defaultRecipe().getJobs(JobType.NO_DIPLOMA);
             check(name + " preserves PE13's old hand-assembly crew before all three entries",
-                    works.getJobs(JobType.NO_DIPLOMA) == Math.round(posts * 12.5 / 1.55), "posts " + works.getJobs(JobType.NO_DIPLOMA));
+                    assemblyCrew(works, (int) Math.round(posts * 12.5 / 1.55)), "posts " + works.getJobs(JobType.NO_DIPLOMA));
             knownExcept(game, Set.of("E8", "B7"));
             cars.setUnfitted("welding-robot", cars.getQuantity());
             run(game);
             check(name + " after mass assembly runs the independent robot and lean undos",
-                    works.getJobs(JobType.NO_DIPLOMA) == Math.round(posts * (3 + 26.5 / 19.1 - 1)), "posts " + works.getJobs(JobType.NO_DIPLOMA));
+                    assemblyCrew(works, (int) Math.round(posts * (3 + 26.5 / 19.1 - 1))), "posts " + works.getJobs(JobType.NO_DIPLOMA));
         }
+    }
+
+    private static boolean assemblyCrew(BuildingsTemplate works, int noDiploma) {
+        Recipe base = works.defaultRecipe();
+        for (JobType type : JobType.values()) {
+            int posts = type == JobType.NO_DIPLOMA ? noDiploma : base.getJobs(type);
+            if (works.getJobs(type) != posts) return false;
+        }
+        return true;
     }
 
     static double entryGain(Game game, BuildingsTemplate template, RecipeChange entry) throws Exception {
@@ -384,8 +424,10 @@ public final class PostwarRecipeCheck {
     }
 
     static double actualValue(BuildingsTemplate template, Recipes.Prices prices) {
-        return Recipes.value(Recipe.topLevelOf(template), prices)
-                + template.crackerPetrol() * template.feedPerMonth()
+        Recipe current = Recipe.topLevelOf(template);
+        double value = Recipes.value(current, prices) - Recipes.lessPayroll(0, current, prices);
+        for (JobType type : JobType.values()) value -= template.averageJobs(type) * prices.wages()[type.ordinal()];
+        return value + template.crackerPetrol() * template.feedPerMonth()
                 * (prices.good().applyAsDouble(Good.PETROL) - prices.good().applyAsDouble(Good.FUEL_OIL));
     }
 
@@ -490,7 +532,7 @@ public final class PostwarRecipeCheck {
         run(game);
         Equipment cementKiln = cement.getEquipment("long-kiln");
         EquipmentFit.Verdict refit = EquipmentFit.verdict(game, cementStack, cementKiln);
-        EquipmentFit.Verdict fresh = EquipmentFit.verdictForNew(game, cement, cementKiln);
+        EquipmentFit.Verdict fresh = EquipmentFit.verdictForNew(game, cement, cementKiln, 1);
         var firm = game.getSectors().cementConcrete();
         double rate = Math.max(0, Math.min(1, firm.getOperatingRate()));
         double appraised = LicenceFees.forNew(game, cement);
@@ -550,7 +592,7 @@ public final class PostwarRecipeCheck {
         } catch (NoSuchMethodException before) {
             Set<String> fitted = new java.util.HashSet<>();
             for (Equipment piece : template.getEquipment())
-                if (EquipmentFit.verdictForNew(game, template, piece).kind() == EquipmentFit.Kind.PAYS) fitted.add(piece.getId());
+                if (EquipmentFit.verdictForNew(game, template, piece, 1).kind() == EquipmentFit.Kind.PAYS) fitted.add(piece.getId());
             return fitted;
         }
     }
@@ -579,25 +621,26 @@ public final class PostwarRecipeCheck {
         run(game);
         double partial = entryGain(game, large, longChange);
         boolean found = false;
-        double chosenPrice = 0;
-        for (int step = 0; step < 200 && !found; step++) {
-            chosenPrice = .01 * Math.pow(1.15, step);
-            priceForBothReaders(game, Good.MACHINERY, chosenPrice);
-            EquipmentFit.Verdict root = EquipmentFit.verdictForNew(game, large, longKiln);
-            EquipmentFit.Verdict child = EquipmentFit.verdictForNew(game, large, preheater);
+        DoubleConsumer kilnBuilderWages = HistoricalLicenceCheck.builderWageMultiple(game);
+        double chosenWage = 1;
+        for (int step = 0; step < 44 && !found; step++) {
+            chosenWage = Math.pow(1.3, step);
+            kilnBuilderWages.accept(chosenWage);
+            EquipmentFit.Verdict root = EquipmentFit.verdictForNew(game, large, longKiln, 1);
+            EquipmentFit.Verdict child = EquipmentFit.verdictForNew(game, large, preheater, 1);
             found = paysAt(longKiln, large, game, full, root) && !paysAt(longKiln, large, game, partial, root)
                     && !paysAt(preheater, large, game, heatNet, child);
         }
         check("fixture: full PE4 passes but rejected E2 leaves a real marginal gain below the same life/money gates",
-                found && full > partial && partial > 0, "full " + full + ", partial " + partial + ", machinery " + chosenPrice);
+                found && full > partial && partial > 0, "full " + full + ", partial " + partial + ", builders' wages x" + chosenWage);
         if (found) {
             Set<String> selected = proposedPieces(game, large);
-            EquipmentFit.Verdict root = EquipmentFit.verdictForNew(game, large, longKiln);
+            EquipmentFit.Verdict root = EquipmentFit.verdictForNew(game, large, longKiln, 1);
             check("the set selector re-evaluates PE4 after E2 goes and leaves both out",
                     !selected.contains("preheater") && !selected.contains("long-kiln") && root.kind() == EquipmentFit.Kind.NOT_YET
                             && HistoricalLicenceCheck.near(root.gain(), partial), selected + ", gain " + root.gain());
             check("the rejected new-plant set accrues no equipment patent appraisal", LicenceFees.forNew(game, large) == 0, "");
-            priceForBothReaders(game, Good.MACHINERY, .001);
+            kilnBuilderWages.accept(1);
             Set<String> cheap = proposedPieces(game, large);
             check("a later read at changed inputs chooses the paying set afresh, without carrying a plan",
                     cheap.contains("long-kiln") && cheap.contains("preheater") && !selected.contains("long-kiln"), cheap.toString());
@@ -610,11 +653,6 @@ public final class PostwarRecipeCheck {
         BuildingsTemplate works = HistoricalLicenceCheck.stand(cars, "Vehicle Works", 1);
         Equipment robot = works.getEquipment("welding-robot");
         run(cars);
-        boolean rejected = false;
-        for (int step = 0; step < 120 && !rejected; step++) {
-            priceForBothReaders(cars, Good.MACHINERY, .01 * Math.pow(1.5, step));
-            rejected = EquipmentFit.verdictForNew(cars, works, robot).kind() == EquipmentFit.Kind.NOT_YET;
-        }
         BuildingsStacks carStack = cars.getBuildingManager().getStack(works);
         carStack.setUnfitted("welding-robot", 1);
         at(cars, assemblyDate - 1);
@@ -626,12 +664,14 @@ public final class PostwarRecipeCheck {
         run(cars);
         double assemblyGain = actualValue(works, prices) - oldValue;
         double rate = Math.max(0, Math.min(1, cars.getSectors().automotive().getOperatingRate()));
+        DoubleConsumer carBuilderWages = HistoricalLicenceCheck.builderWageMultiple(cars);
+        EquipmentFit.Verdict robotOrder = HistoricalLicenceCheck.rejectAttached(cars, works, robot, carBuilderWages);
         Set<String> selected = proposedPieces(cars, works);
         check("fixture: real PE13 is known with B7, the robot is known and rejected, and the no-robot gain saves506 paid posts",
-                rejected && !selected.contains("welding-robot") && cars.getResearch().known("B7", cars.getMonth())
+                robotOrder.kind() == EquipmentFit.Kind.NOT_YET && !selected.contains("welding-robot") && cars.getResearch().known("B7", cars.getMonth())
                         && robot.knownAt(cars.getMonth(), cars.getResearch())
                         && oldPosts - works.getJobs(JobType.NO_DIPLOMA) == 506 && prices.wages()[JobType.NO_DIPLOMA.ordinal()] > 0 && rate > 0,
-                "crew " + oldPosts + " -> " + works.getJobs(JobType.NO_DIPLOMA) + ", rate " + rate);
+                "crew " + oldPosts + " -> " + works.getJobs(JobType.NO_DIPLOMA) + ", rate " + rate + ", " + robotOrder);
         double expected = LicenceFees.onGain("PE13", cars.getMonth(), cars.getResearch(), assemblyGain) * rate;
         double fee = LicenceFees.forNew(cars, works);
         check("real PE13's new-building royalty follows its catalogue's unpatented flag",
@@ -661,12 +701,14 @@ public final class PostwarRecipeCheck {
         run(cars);
         assemblyGain = actualValue(works, prices) - oldValue;
         rate = Math.max(0, Math.min(1, cars.getSectors().automotive().getOperatingRate()));
+        robotOrder = HistoricalLicenceCheck.rejectAttached(cars, works, robot, carBuilderWages);
         selected = proposedPieces(cars, works);
         expected = LicenceFees.onGain("E8", cars.getMonth(), cars.getResearch(), assemblyGain) * rate;
         fee = LicenceFees.forNew(cars, works);
         check("synthetic patented PE13-shaped control has an active fee code and a rejected known dependent",
                 ResearchCatalog.get().entry("E8").fee() && LicenceFees.payable("E8", cars.getMonth(), cars.getResearch())
-                        && !selected.contains("welding-robot") && assemblyGain > 0 && rate > 0, "");
+                        && robotOrder.kind() == EquipmentFit.Kind.NOT_YET && !selected.contains("welding-robot") && assemblyGain > 0 && rate > 0,
+                robotOrder.toString());
         check("synthetic patented recipe pays on the chosen no-robot set's real gain",
                 expected > 0 && HistoricalLicenceCheck.near(fee, expected), fee + " vs " + expected);
 
@@ -682,7 +724,11 @@ public final class PostwarRecipeCheck {
         run(shops);
         Recipes.Prices shopPrices = Recipes.pricesOf(shops);
         double before = actualValue(grocery, shopPrices) * storeStack.getQuantity();
+        long oldHands = storeStack.getTotalJobs(JobType.NO_DIPLOMA);
+        long oldDiploma = storeStack.getTotalJobs(JobType.DIPLOMA);
         Equipment scanner = grocery.getEquipment("barcode-scanner");
+        RecipeChange scannerChange = grocery.getRecipeChanges().stream()
+                .filter(c -> scanner.getId().equals(c.piece())).findFirst().orElseThrow();
         EquipmentFit.Verdict verdict = EquipmentFit.verdict(shops, storeStack, scanner);
         check("fixture: two stores stand with PB2 known, one scanner fitted and positive crew wages",
                 storeStack.getQuantity() == 2 && storeStack.getUnfitted("barcode-scanner") == 1
@@ -691,9 +737,40 @@ public final class PostwarRecipeCheck {
         storeStack.setUnfitted("barcode-scanner", 0);
         run(shops);
         double actual = actualValue(grocery, shopPrices) * storeStack.getQuantity() - before;
-        check("the next one-store scanner refit credits the fleet's real zero rounded-payroll change and is refused",
-                actual == 0 && verdict.gain() == 0 && verdict.kind() == EquipmentFit.Kind.NOT_YET,
+        long fittedHands = storeStack.getTotalJobs(JobType.NO_DIPLOMA);
+        long fittedDiploma = storeStack.getTotalJobs(JobType.DIPLOMA);
+        // At one unfitted store the original 0.565 extra diploma post offsets part of the ten-post transfer.
+        int diplomaChange = 9;
+        check("the half-fitted and fitted fleet both retain 25 ordinary and diploma posts per store",
+                oldHands + oldDiploma == 50 && fittedHands + fittedDiploma == 50
+                        && fittedHands == 2L * 15 && fittedDiploma == 2L * 10
+                        && fittedDiploma - oldDiploma == diplomaChange
+                        && oldHands - fittedHands == diplomaChange,
+                "old posts " + oldHands + "+" + oldDiploma + ", fitted posts " + fittedHands + "+" + fittedDiploma);
+        check("the next scanner refit quotes the fleet's actual payroll increase and is refused",
+                actual < 0 && HistoricalLicenceCheck.near(verdict.gain(), actual) && verdict.kind() == EquipmentFit.Kind.NOT_YET,
                 "actual " + actual + ", quoted " + verdict.gain() + ", " + verdict.kind());
+
+        // A single missing scanner spreads the changes over a fleet large enough that the per-store display cannot show the shift.
+        int storeCount = 2 * scannerChange.diplomaTransfer() + 1;
+        storeStack.addQuantity(storeCount - storeStack.getQuantity());
+        fitted(grocery, storeStack);
+        storeStack.setUnfitted("barcode-scanner", 1);
+        run(shops);
+        before = actualValue(grocery, shopPrices) * storeCount;
+        verdict = EquipmentFit.verdict(shops, storeStack, scanner);
+        check("the last missing scanner changes exact fleet posts even when the per-store count rounds it away",
+                storeStack.getQuantity() == storeCount && storeStack.getUnfitted("barcode-scanner") == 1
+                        && grocery.getJobs(JobType.NO_DIPLOMA) == 15 && grocery.getJobs(JobType.DIPLOMA) == 10
+                        && storeStack.getTotalJobs(JobType.NO_DIPLOMA) == 15L * storeCount + diplomaChange
+                        && storeStack.getTotalJobs(JobType.DIPLOMA) == 10L * storeCount - diplomaChange, "");
+        storeStack.setUnfitted("barcode-scanner", 0);
+        run(shops);
+        double lastGain = actualValue(grocery, shopPrices) * storeCount - before;
+        check("the last scanner's quote retains the same payroll loss and refuses the fit",
+                lastGain < 0 && HistoricalLicenceCheck.near(lastGain, actual)
+                        && HistoricalLicenceCheck.near(verdict.gain(), lastGain) && verdict.kind() == EquipmentFit.Kind.NOT_YET,
+                "actual " + lastGain + ", quoted " + verdict.gain() + ", " + verdict.kind());
 
         Game fleet = HistoricalLicenceCheck.town("R2e-rounded-standing-robot", true);
         allExcept(fleet, "E8");
@@ -734,7 +811,7 @@ public final class PostwarRecipeCheck {
         double withoutLong = actualValue(cement, prices);
         Equipment longKiln = cement.getEquipment("long-kiln");
         EquipmentFit.Verdict refit = EquipmentFit.verdict(kiln, cementStack, longKiln);
-        EquipmentFit.Verdict fresh = EquipmentFit.verdictForNew(kiln, cement, longKiln);
+        EquipmentFit.Verdict fresh = EquipmentFit.verdictForNew(kiln, cement, longKiln, 1);
         cementStack.setUnfitted("long-kiln", 0);
         run(kiln);
         double withLong = actualValue(cement, prices);
@@ -770,7 +847,7 @@ public final class PostwarRecipeCheck {
         silent(() -> steel.getRecipes().apply(steel));
         double noHearth = actualValue(oxygen, steelPrices);
         Equipment hearth = oxygen.getEquipment("open-hearth");
-        EquipmentFit.Verdict savedQuote = EquipmentFit.verdictForNew(steel, oxygen, hearth);
+        EquipmentFit.Verdict savedQuote = EquipmentFit.verdictForNew(steel, oxygen, hearth, 1);
         shop.setUnfitted("open-hearth", 0);
         silent(() -> steel.getRecipes().apply(steel));
         double savedGain = actualValue(oxygen, steelPrices) - noHearth;
@@ -805,21 +882,24 @@ public final class PostwarRecipeCheck {
         double before = actualValue(large, largePrices);
         Equipment sharedKiln = large.getEquipment("long-kiln");
         EquipmentFit.Verdict largeRefit = EquipmentFit.verdict(shared, largeStack, sharedKiln);
-        EquipmentFit.Verdict largeNew = EquipmentFit.verdictForNew(shared, large, sharedKiln);
+        EquipmentFit.Verdict largeNew = EquipmentFit.verdictForNew(shared, large, sharedKiln, 1);
         largeStack.setUnfitted("long-kiln", 0);
         run(shared);
         double gross = actualValue(large, largePrices) - before;
         double once = gross - LicenceFees.onGain("PE4", shared.getMonth(), shared.getResearch(), gross);
         var producer = shared.getSectors().cementConcrete();
+        Sector.Output output = producer.output(Good.CEMENT);
+        double observedShare = (output.produced + output.exportBound) / output.capacity;
         check("fixture: the Large Cement Plant and its kiln share imported PE4, with local E2 fitted and positive real production",
                 large.getSinceText().equals("PE4") && sharedKiln.getSince().equals("PE4")
                         && large.getEquipment("preheater") != null && largeStack.getUnfitted("preheater") == 0
                         && LicenceFees.payable("PE4", shared.getMonth(), shared.getResearch())
                         && !LicenceFees.payable("E2", shared.getMonth(), shared.getResearch())
                         && gross > 0 && producer.output(Good.CEMENT).produced > 0, "gross " + gross);
-        check("the shared PE4 code loses one entry fee in both fitting increments",
-                HistoricalLicenceCheck.near(largeRefit.gain(), once) && HistoricalLicenceCheck.near(largeNew.gain(), once),
-                largeRefit.gain() + ", " + largeNew.gain() + " vs " + once);
+        check("the shared PE4 code charges once, at measured production for refit and at design for opening",
+                observedShare > 0 && HistoricalLicenceCheck.near(largeRefit.gain(), once * observedShare)
+                        && HistoricalLicenceCheck.near(largeNew.gain(), once),
+                largeRefit.gain() + " vs " + once * observedShare + ", " + largeNew.gain() + " vs " + once);
         var bill = LicenceFees.class.getDeclaredMethod("stackBill", Game.class, BuildingsStacks.class, Sector.class, double.class);
         var buildingBill = LicenceFees.class.getDeclaredMethod("buildingFee", Game.class, BuildingsTemplate.class, Sector.class, boolean.class, double.class);
         bill.setAccessible(true);
@@ -835,9 +915,9 @@ public final class PostwarRecipeCheck {
     /**
      * The Houses stood beside the village's 400 for section 13's crews (RES3): a door holds one household, so the village's
      * 400 Houses hold 1,534 people where main's held 2,139, and the builders' fill (0.19) leaves the kiln 20 to 60 points a month
-     * - 842 of its 4,616 still owed after 120 months. 250 more (650 doors, about 2,500 people) is more than the 160 that make up main's people.
+     * - 842 of its 4,616 still owed after 120 months. With the changed staffing requirements, 325 more doors give the crew enough hands.
      */
-    static final int OLD_PLANT_MORE_HOUSES = 250;
+    static final int OLD_PLANT_MORE_HOUSES = 325;
 
     static void oldPlantRefits() throws Exception {
         out.println("--- 13. a Cement Plant standing before PE4 refits the long kiln on its works' order and earns PE4's royalty ---");

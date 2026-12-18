@@ -44,7 +44,7 @@
 
 **Uses:** [PriceIndex](PriceIndex.md) (88), [CityNeeds](CityNeeds.md) (48), [Game](Game.md) (15), [Sector](Sector.md) (15), [Pieces](Pieces.md) (9), [Retail](Retail.md) (8), [BuildingsTemplate](BuildingsTemplate.md) (7), [HouseholdBalance](HouseholdBalance.md) (5), [Founding](Founding.md) (4), [MoneyAudit](MoneyAudit.md) (3), [BusinessInvestment](BusinessInvestment.md) (3), [PopulationManager](PopulationManager.md) (2), [JobType](JobType.md) (2), [WageBand](WageBand.md) (1), [GameFiles](GameFiles.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [BuildingManager](BuildingManager.md) (1)
 
-**Used by (1):** [AshbourneMendsCheck](AshbourneMendsCheck.md)
+**Used by (2):** [AshbourneMendsCheck](AshbourneMendsCheck.md), [NewUnitCheck](NewUnitCheck.md)
 
 ## Sections
 

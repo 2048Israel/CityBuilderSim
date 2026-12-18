@@ -1,4 +1,4 @@
-# OilCheck.java - 2,421 lines · 48 methods · 10 constants · harnesses
+# OilCheck.java - 2,471 lines · 48 methods · 10 constants · harnesses
 
 `ham/citybuildersim/OilCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >   8. A REFINERY IS BUILT FOR THE CITY'S OWN FUEL OR ITS OWN CRUDE
 > ... (125 more lines in the source)
 
-**Uses:** [Good](Good.md) (170), [Refining](Refining.md) (106), [Game](Game.md) (68), [Resource](Resource.md) (43), [Sectors](Sectors.md) (39), [Retail](Retail.md) (38), [Sector](Sector.md) (29), [BuildingsTemplate](BuildingsTemplate.md) (21), [TaxPolicy](TaxPolicy.md) (16), [Motoring](Motoring.md) (16), [World](World.md) (15), [Deposit](Deposit.md) (15), [GameFiles](GameFiles.md) (12), [FuelSplit](FuelSplit.md) (10), [Freight](Freight.md) (10), [CityLand](CityLand.md) (9), [BusinessInvestment](BusinessInvestment.md) (9), [NationalAccounts](NationalAccounts.md) (8), [LandManager](LandManager.md) (7), [BuildingManager](BuildingManager.md) (6), [LandParcel](LandParcel.md) (5), [MoneyAudit](MoneyAudit.md) (5), [SpreadPlanner](SpreadPlanner.md) (5), [Founding](Founding.md) (4), [StrategicReserve](StrategicReserve.md) (4), [Oil](Oil.md) (4), [DecisionLog](DecisionLog.md) (4), [GoodsMarket](GoodsMarket.md) (4), [MiningCheck](MiningCheck.md) (3), [PriceLevel](PriceLevel.md) (3)... and 18 more
+**Uses:** [Good](Good.md) (170), [Refining](Refining.md) (106), [Game](Game.md) (70), [Resource](Resource.md) (43), [Sectors](Sectors.md) (39), [Retail](Retail.md) (38), [Sector](Sector.md) (32), [BuildingsTemplate](BuildingsTemplate.md) (23), [TaxPolicy](TaxPolicy.md) (16), [Motoring](Motoring.md) (16), [World](World.md) (15), [Deposit](Deposit.md) (15), [GameFiles](GameFiles.md) (12), [BusinessInvestment](BusinessInvestment.md) (10), [FuelSplit](FuelSplit.md) (10), [Freight](Freight.md) (10), [CityLand](CityLand.md) (9), [NationalAccounts](NationalAccounts.md) (8), [LandManager](LandManager.md) (7), [BuildingManager](BuildingManager.md) (6), [SpreadPlanner](SpreadPlanner.md) (6), [LandParcel](LandParcel.md) (5), [MoneyAudit](MoneyAudit.md) (5), [Founding](Founding.md) (4), [StrategicReserve](StrategicReserve.md) (4), [Oil](Oil.md) (4), [DecisionLog](DecisionLog.md) (4), [GoodsMarket](GoodsMarket.md) (4), [MiningCheck](MiningCheck.md) (3), [PriceLevel](PriceLevel.md) (3)... and 21 more
 
 **Used by (3):** [CpiReferenceFinding](CpiReferenceFinding.md), [KeptCheck](KeptCheck.md), [WellCheck](WellCheck.md)
 
@@ -78,18 +78,18 @@
 | 799 | 20. THE DRIVERS' PETROL, PAID ONCE (PD1, 2026-11-07) |
 | 936 | 13. THE PHASE-1 BUYERS (0.7.83) |
 | 1007 | 14. THE FORECOURTS (0.7.83) |
-| 1112 | 1. THE GOODS AND THE BUILDINGS |
-| 1257 | 2. A WELL LIFTS ONLY OWNED OIL |
-| 1326 | 3. THE OIL RUNS OUT |
-| 1364 | 4. THE REFINERY TAKES THE WELLS' CRUDE FIRST |
-| 1432 | 5. THE DRIVERS AND THE RAILWAY |
-| 1516 | 6. THE AUDIT |
-| 1772 | 7. NO REFINERY |
-| 1830 | 8. WHEN A REFINERY IS BUILT |
-| 1911 | 9. ACROSS A SAVE |
-| 1966 | 10. A SAVE FROM BEFORE 0.7.76 |
-| 2124 | 11. A REFINERY THAT CLOSES |
-| 2160 | 12. CRUDE BY GRADE (0.7.79) |
+| 1128 | 1. THE GOODS AND THE BUILDINGS |
+| 1273 | 2. A WELL LIFTS ONLY OWNED OIL |
+| 1342 | 3. THE OIL RUNS OUT |
+| 1380 | 4. THE REFINERY TAKES THE WELLS' CRUDE FIRST |
+| 1448 | 5. THE DRIVERS AND THE RAILWAY |
+| 1532 | 6. THE AUDIT |
+| 1788 | 7. NO REFINERY |
+| 1846 | 8. WHEN A REFINERY IS BUILT |
+| 1961 | 9. ACROSS A SAVE |
+| 2016 | 10. A SAVE FROM BEFORE 0.7.76 |
+| 2174 | 11. A REFINERY THAT CLOSES |
+| 2210 | 12. CRUDE BY GRADE (0.7.79) |
 
 ## Constants
 
@@ -97,14 +97,14 @@
 |---:|---|---|---|
 | 243 | `OilCheck.FILES` | `new java.util.IdentityHashMap<>()` | Each fixture town's save folder, for the reloads (section 9). |
 | 676 | `OilCheck.DUTY` | `.000215 * PriceLevel.FACTOR` | The duty a litre the fixture sets, in thousands: the research's Canada-like default for petrol, 21.5 cents a litre (runs/research-pump.md 7). |
-| 1115 | `OilCheck.PRODUCTS` | `{ Good.LPG, Good.NAPHTHA, Good.PETROL, Good.JET, Good.DIESEL, Good.LUBRICANTS...` | The nine products of 0.7.76 (spec-oil 2.1), in the spec's table's order. |
-| 1119 | `OilCheck.LITRES_A_TONNE` | `{ 1850, 1351, 1320, 1260, 1180, 1127, 1010, Double.NaN, Double.NaN }` | The spec's table (2.1): litres a tonne for the litre goods ([P35]; naphtha and lubricants est., JODI), NaN for the two in tonnes. |
-| 1122 | `OilCheck.LADDER` | `{.46, 1.0, 1.20, 1.28, 1.35, 1.89,.98, 1.08,.155 }` | ...and each one's ratio to crude's world middle (the research's ladder, the prototype's RATIO): a litre's, or a tonne's for bitumen and coke. |
-| 1125 | `OilCheck.PUMP_LITRE` | `Motoring.CAR_FUEL_PER_JOURNEY / Motoring.LITRES_PER_JOURNEY` | FUEL's import price, 0.7.62 to 0.7.75 (petrol's and diesel's at 0.7.76 and 0.7.77): a journey's pump price over its litres. |
-| 1128 | `OilCheck.PETROL_CUT_PCT` | `63, DIESEL_CUT_PCT = 59` | What the ladder takes off the pump price, as the spec gives it (spec-oil 1, item 4): petrol 63%, diesel 59%, to the percent. |
-| 1131 | `OilCheck.FOUR_FIGURES` | `5e-4` | The spec's four figures: a price within half a unit in its fourth significant figure. |
-| 2168 | `OilCheck.SEA_OIL_SEED` | `518` | The world whose founding site's nearest oil field in the sea is heavy and shallow enough for a jacket: 518, its field 3.5 km out - heavy, 12 sites (a jacket's slots), 58 m deep (fixW1-notes.md, the seed scan) - what s... |
-| 2171 | `OilCheck.FIAT_TONNES` | `1_000` | Tonnes of oil a fixture's centre is handed by fiat ahead of the field, so a lift crosses from it into the field: 1,000. |
+| 1131 | `OilCheck.PRODUCTS` | `{ Good.LPG, Good.NAPHTHA, Good.PETROL, Good.JET, Good.DIESEL, Good.LUBRICANTS...` | The nine products of 0.7.76 (spec-oil 2.1), in the spec's table's order. |
+| 1135 | `OilCheck.LITRES_A_TONNE` | `{ 1850, 1351, 1320, 1260, 1180, 1127, 1010, Double.NaN, Double.NaN }` | The spec's table (2.1): litres a tonne for the litre goods ([P35]; naphtha and lubricants est., JODI), NaN for the two in tonnes. |
+| 1138 | `OilCheck.LADDER` | `{.46, 1.0, 1.20, 1.28, 1.35, 1.89,.98, 1.08,.155 }` | ...and each one's ratio to crude's world middle (the research's ladder, the prototype's RATIO): a litre's, or a tonne's for bitumen and coke. |
+| 1141 | `OilCheck.PUMP_LITRE` | `Motoring.CAR_FUEL_PER_JOURNEY / Motoring.LITRES_PER_JOURNEY` | FUEL's import price, 0.7.62 to 0.7.75 (petrol's and diesel's at 0.7.76 and 0.7.77): a journey's pump price over its litres. |
+| 1144 | `OilCheck.PETROL_CUT_PCT` | `63, DIESEL_CUT_PCT = 59` | What the ladder takes off the pump price, as the spec gives it (spec-oil 1, item 4): petrol 63%, diesel 59%, to the percent. |
+| 1147 | `OilCheck.FOUR_FIGURES` | `5e-4` | The spec's four figures: a price within half a unit in its fourth significant figure. |
+| 2218 | `OilCheck.SEA_OIL_SEED` | `518` | The world whose founding site's nearest oil field in the sea is heavy and shallow enough for a jacket: 518, its field 3.5 km out - heavy, 12 sites (a jacket's slots), 58 m deep (fixW1-notes.md, the seed scan) - what s... |
+| 2221 | `OilCheck.FIAT_TONNES` | `1_000` | Tonnes of oil a fixture's centre is handed by fiat ahead of the field, so a lift crosses from it into the field: 1,000. |
 
 ## Fields (state)
 
@@ -113,20 +113,20 @@
 | 205 | `static int fails` |  |
 | 206 | `static PrintStream out` |  |
 | 207 | `static PrintStream quiet` |  |
-| 1674 | `double worstBalance` | Worst gap of the tanks' balance, in litres, with its product and month and that month's railway litres. |
-| 1675 | `Good worstBalanceGood` |  |
-| 1676 | `int worstBalanceMonth` |  |
-| 1677 | `int railMonths` |  |
-| 1679 | `double worstFill` | Worst miss of the fills against the takers' rows, in litres, and of the card's buyers against the row. |
-| 1680 | `Good worstFillGood` |  |
-| 1681 | `int worstFillMonth` |  |
-| 1682 | `boolean balanced` |  |
+| 1690 | `double worstBalance` | Worst gap of the tanks' balance, in litres, with its product and month and that month's railway litres. |
+| 1691 | `Good worstBalanceGood` |  |
+| 1692 | `int worstBalanceMonth` |  |
+| 1693 | `int railMonths` |  |
+| 1695 | `double worstFill` | Worst miss of the fills against the takers' rows, in litres, and of the card's buyers against the row. |
+| 1696 | `Good worstFillGood` |  |
+| 1697 | `int worstFillMonth` |  |
+| 1698 | `boolean balanced` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 203 | 2219 | **type** `public class OilCheck` | Fuel, from the oil in the ground to the drivers' tanks (0.7.62, batch K; the project's spec-land.md 2.7 and section 3's K entry). |
+| 203 | 2269 | **type** `public class OilCheck` | Fuel, from the oil in the ground to the drivers' tanks (0.7.62, batch K; the project's spec-land.md 2.7 and section 3's K entry). |
 | 209 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 214 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 219 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
@@ -175,95 +175,95 @@
 |---:|---:|---|---|
 | 946 | 60 | `static void phaseOneBuyers()` | A town that drives, with two filling stations, two fabrication shops, a machine works and a vehicle works, and a Paved Road ordered: its vans burn diesel, its factories lubricants, the road bitumen and its drivers pet... |
 
-### 14. THE FORECOURTS (0.7.83) (lines 1007-1111)
+### 14. THE FORECOURTS (0.7.83) (lines 1007-1127)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1009 | 102 | `static void theForecourts() throws Exception` |  |
+| 1009 | 118 | `static void theForecourts() throws Exception` |  |
 
-### 1. THE GOODS AND THE BUILDINGS (lines 1112-1256)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1133 | 123 | `static void goodsAndBuildings()` |  |
-
-### 2. A WELL LIFTS ONLY OWNED OIL (lines 1257-1325)
+### 1. THE GOODS AND THE BUILDINGS (lines 1128-1272)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1259 | 66 | `static void onlyOwnedOil()` |  |
+| 1149 | 123 | `static void goodsAndBuildings()` |  |
 
-### 3. THE OIL RUNS OUT (lines 1326-1363)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1328 | 35 | `static void theOilRunsOut()` |  |
-
-### 4. THE REFINERY TAKES THE WELLS' CRUDE FIRST (lines 1364-1431)
+### 2. A WELL LIFTS ONLY OWNED OIL (lines 1273-1341)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1366 | 65 | `static Game refineryTakesLocalCrude()` |  |
+| 1275 | 66 | `static void onlyOwnedOil()` |  |
 
-### 5. THE DRIVERS AND THE RAILWAY (lines 1432-1515)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1434 | 81 | `static void driversAndRailwayTakeLocalFuel(Game g)` |  |
-
-### 6. THE AUDIT (lines 1516-1771)
+### 3. THE OIL RUNS OUT (lines 1342-1379)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1518 | 146 | `static void theAudit(Game g)` |  |
-| 1672 | 99 | **type** `static final class FuelBooks` | What section 6's 24 months measured for sections 18 and 19 (FW5, 2026-10-25): reads only, taken as each month closes. |
-| 1685 | 5 | `static double railLocal(Game g)` _(in OilCheck.FuelBooks)_ | The railway's and its trucks' litres off the tanks, as RefineryViewCheck reads them. |
-| 1691 | 57 | `void month(Game g, int month, java.util.Map<Good, Double> opening)` _(in OilCheck.FuelBooks)_ |  |
-| 1749 | 10 | `void balanceOfTheTanks(int months)` _(in OilCheck.FuelBooks)_ |  |
-| 1760 | 10 | `void everyDrawIsAFill(int months)` _(in OilCheck.FuelBooks)_ |  |
+| 1344 | 35 | `static void theOilRunsOut()` |  |
 
-### 7. NO REFINERY (lines 1772-1829)
+### 4. THE REFINERY TAKES THE WELLS' CRUDE FIRST (lines 1380-1447)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1774 | 55 | `static void noRefinery()` |  |
+| 1382 | 65 | `static Game refineryTakesLocalCrude()` |  |
 
-### 8. WHEN A REFINERY IS BUILT (lines 1830-1910)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1832 | 69 | `static void whenARefineryIsBuilt()` |  |
-| 1903 | 7 | `static double packageEarns(Refining refiners, BusinessInvestment plans, Game g, Refining.Outlook o, double local, double imported)` | The Oil Refinery's package earnings at an outlook with its crude's two prices raised by `local` and `imported` (Refining.packageEstimate()). |
-
-### 9. ACROSS A SAVE (lines 1911-1965)
+### 5. THE DRIVERS AND THE RAILWAY (lines 1448-1531)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1913 | 52 | `static void acrossASave(Game g) throws Exception` |  |
+| 1450 | 81 | `static void driversAndRailwayTakeLocalFuel(Game g)` |  |
 
-### 10. A SAVE FROM BEFORE 0.7.76 (lines 1966-2123)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1969 | 13 | `static void foldUnits(com.google.gson.JsonObject parent, String key)` | A JSON map of numbers by good name: the nine folded into one FUEL figure, as a 0.7.75 refinery made only FUEL. |
-| 1984 | 19 | `static void foldMoney(com.google.gson.JsonObject parent, String key)` | ...and a map of money by good name, each side apart. |
-| 2004 | 6 | `static com.google.gson.JsonObject sectorOf(com.google.gson.JsonObject save, String key)` |  |
-| 2011 | 6 | `static com.google.gson.JsonObject marketOf(com.google.gson.JsonObject save, String good)` |  |
-| 2018 | 4 | `static double money(com.google.gson.JsonObject sector, String part, String map, String side)` |  |
-| 2034 | 89 | `static Game theSplit(Game g) throws Exception` | A FORMAT-33 SAVE (0.7.75's shape), made from the oil town by folding the nine products back into FUEL - its market (PETROL's price, the nine's strike and history summed), every sector's maps, and the goods held four w... |
-
-### 11. A REFINERY THAT CLOSES (lines 2124-2159)
+### 6. THE AUDIT (lines 1532-1787)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2132 | 27 | `static void aRefineryCloses(Game g)` | Its refinery bought out and pulled down (the player's hand, so no planner decides it): the next month its tanks are gone, and what they held - the dead stock of the products nobody here buys among it - is shipped at t... |
+| 1534 | 146 | `static void theAudit(Game g)` |  |
+| 1688 | 99 | **type** `static final class FuelBooks` | What section 6's 24 months measured for sections 18 and 19 (FW5, 2026-10-25): reads only, taken as each month closes. |
+| 1701 | 5 | `static double railLocal(Game g)` _(in OilCheck.FuelBooks)_ | The railway's and its trucks' litres off the tanks, as RefineryViewCheck reads them. |
+| 1707 | 57 | `void month(Game g, int month, java.util.Map<Good, Double> opening)` _(in OilCheck.FuelBooks)_ |  |
+| 1765 | 10 | `void balanceOfTheTanks(int months)` _(in OilCheck.FuelBooks)_ |  |
+| 1776 | 10 | `void everyDrawIsAFill(int months)` _(in OilCheck.FuelBooks)_ |  |
 
-### 12. CRUDE BY GRADE (0.7.79) (lines 2160-2421)
+### 7. NO REFINERY (lines 1788-1845)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2174 | 18 | `static Deposit nearestSeaOil(World w)` | The oil field in the sea nearest a world's founding site, among the nine cells round it; null when there is none. |
-| 2194 | 10 | `static double[] gradesBetween(double[][] runs, double from, double to)` | The grades of the oil from `from` to `to` tonnes into the city's, by its runs (LandManager.oilRuns()), in Deposit.Grade's order. |
-| 2205 | 209 | `static void crudeByGrade() throws Exception` |  |
-| 2415 | 6 | `static<T> T quietlyGet(java.util.function.Supplier<T> s)` |  |
+| 1790 | 55 | `static void noRefinery()` |  |
+
+### 8. WHEN A REFINERY IS BUILT (lines 1846-1960)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1848 | 103 | `static void whenARefineryIsBuilt()` |  |
+| 1953 | 7 | `static double packageEarns(Refining refiners, BusinessInvestment plans, Game g, Refining.Outlook o, double local, double imported)` | The Oil Refinery's package earnings at an outlook with its crude's two prices raised by `local` and `imported` (Refining.packageEstimate()). |
+
+### 9. ACROSS A SAVE (lines 1961-2015)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1963 | 52 | `static void acrossASave(Game g) throws Exception` |  |
+
+### 10. A SAVE FROM BEFORE 0.7.76 (lines 2016-2173)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2019 | 13 | `static void foldUnits(com.google.gson.JsonObject parent, String key)` | A JSON map of numbers by good name: the nine folded into one FUEL figure, as a 0.7.75 refinery made only FUEL. |
+| 2034 | 19 | `static void foldMoney(com.google.gson.JsonObject parent, String key)` | ...and a map of money by good name, each side apart. |
+| 2054 | 6 | `static com.google.gson.JsonObject sectorOf(com.google.gson.JsonObject save, String key)` |  |
+| 2061 | 6 | `static com.google.gson.JsonObject marketOf(com.google.gson.JsonObject save, String good)` |  |
+| 2068 | 4 | `static double money(com.google.gson.JsonObject sector, String part, String map, String side)` |  |
+| 2084 | 89 | `static Game theSplit(Game g) throws Exception` | A FORMAT-33 SAVE (0.7.75's shape), made from the oil town by folding the nine products back into FUEL - its market (PETROL's price, the nine's strike and history summed), every sector's maps, and the goods held four w... |
+
+### 11. A REFINERY THAT CLOSES (lines 2174-2209)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2182 | 27 | `static void aRefineryCloses(Game g)` | Its refinery bought out and pulled down (the player's hand, so no planner decides it): the next month its tanks are gone, and what they held - the dead stock of the products nobody here buys among it - is shipped at t... |
+
+### 12. CRUDE BY GRADE (0.7.79) (lines 2210-2471)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2224 | 18 | `static Deposit nearestSeaOil(World w)` | The oil field in the sea nearest a world's founding site, among the nine cells round it; null when there is none. |
+| 2244 | 10 | `static double[] gradesBetween(double[][] runs, double from, double to)` | The grades of the oil from `from` to `to` tonnes into the city's, by its runs (LandManager.oilRuns()), in Deposit.Grade's order. |
+| 2255 | 209 | `static void crudeByGrade() throws Exception` |  |
+| 2465 | 6 | `static<T> T quietlyGet(java.util.function.Supplier<T> s)` |  |
 

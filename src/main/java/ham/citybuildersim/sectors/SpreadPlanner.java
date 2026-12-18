@@ -403,6 +403,8 @@ public final class SpreadPlanner {
     public interface City {
         /** What one costs to order, its ground with it. */
         double cost(BuildingsTemplate t);
+        /** Capital of a resolved opening, with the ground and the equipment it will buy. */
+        default double openingCost(NewUnit u) { return cost(u.template()); }
         /** A month's wages, power and water for one, at today's prices. */
         double running(BuildingsTemplate t);
         /** ...for one new building already resolved (QN1): a frame that knows no unit answers running() of its template. */
@@ -607,9 +609,10 @@ public final class SpreadPlanner {
     public City city(Sector sector, BusinessInvestment plans, Game game) {
         return new City() {
             @Override public double cost(BuildingsTemplate t) { return plans.getCostOf(t, 1); }
-            @Override public double running(BuildingsTemplate t) { return plans.runningCostOf(t); }
-            @Override public double running(NewUnit u) { return plans.runningCostOf(u); }
-            @Override public NewUnit unit(BuildingsTemplate t) { return plans.newUnit(t); }
+            @Override public double openingCost(NewUnit u) { return plans.openingCapitalPerUnit(u); }
+            @Override public double running(BuildingsTemplate t) { return running(unit(t)); }
+            @Override public double running(NewUnit u) { return plans.openingRunningCostPerUnit(u); }
+            @Override public NewUnit unit(BuildingsTemplate t) { return plans.order(sector, t, 1).unit(); }
             @Override public double standing(BuildingsTemplate t) { return plans.standingCostOf(sector, t); }
             // The plant's rate: the refiners' run is not in it (0.7.105; Refining.plantRate(), THE RUN) - an order is weighed at the run it would take.
             @Override public double rate() {
@@ -623,7 +626,7 @@ public final class SpreadPlanner {
                 return plans.plotsAvailableFor(t) >= 1 ? null : plans.landReason(t);
             }
             @Override public String staff(BuildingsTemplate t) {
-                Sector.Staffing s = sector.staffing(t);
+                Sector.Staffing s = sector.staffing(t, 1);
                 return s.passes() ? null : s.why(t.getName());
             }
             @Override public String money(double earns, double cost) {

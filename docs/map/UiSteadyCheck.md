@@ -29,7 +29,7 @@
 >      window's root is never wider or taller than the window: "expands without stopping".
 > 
 >   4. A MONTH KEEPS THE PLACE. The page's scroller set a third of the way down, a month played and the page
->      redrawn as the clock does, the scroller is at the same pixel (Kept: "the scroll never moves").
+>      redrawn as the clock does, the surviving word stays where it was (KAN1). With none, the old offset is clamped to the new travel.
 > 
 >   5. WHAT STANDS OVER THE MAP STAYS (UX5). With a building's card open, and with a set of buildings lit, on the ground
 >      and beside a page in the panel, an unchanged redraw moves neither the card, the lit legend nor the map; a month
@@ -40,7 +40,7 @@
 > 
 > Every page is named on its line, so a red is one page's and a known red is scoped to it.
 
-**Uses:** [SteadyBench](SteadyBench.md) (25), [RendererBench](RendererBench.md) (3), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [Game](Game.md) (2), [PagePictures](PagePictures.md) (2), [FollowBench](FollowBench.md) (1), [LongPlaytest](LongPlaytest.md) (1), [ConsoleBench](ConsoleBench.md) (1), [KeptScrollReading](KeptScrollReading.md) (1), [Founding](Founding.md) (1)
+**Uses:** [SteadyBench](SteadyBench.md) (24), [RendererBench](RendererBench.md) (3), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [Game](Game.md) (2), [PagePictures](PagePictures.md) (2), [FollowBench](FollowBench.md) (1), [LongPlaytest](LongPlaytest.md) (1), [ConsoleBench](ConsoleBench.md) (1), [KeptScrollReading](KeptScrollReading.md) (1), [Founding](Founding.md) (1)
 
 ## Constants
 

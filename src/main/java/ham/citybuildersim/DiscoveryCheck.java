@@ -848,7 +848,7 @@ public class DiscoveryCheck {
         int month = g.getMonth();
         check("fixture: it is before PE11's and PE14's months", month < of("PE11").worldMonth() && month < of("PE14").worldMonth());
         check("history's reading holds in a city that found nothing: the Small Cracking Unit is not known and the tractor's verdict is NOT_KNOWN",
-                !g.knows(brick) && EquipmentFit.verdictForNew(g, grain, tractor).kind() == EquipmentFit.Kind.NOT_KNOWN);
+                !g.knows(brick) && EquipmentFit.verdictForNew(g, grain, tractor, 1).kind() == EquipmentFit.Kind.NOT_KNOWN);
 
         research.setGrant(Field.ENGINEERING, 40);
         research.setGrant(Field.LAW, 7);
@@ -856,7 +856,7 @@ public class DiscoveryCheck {
         check("fixture: the city's research has grants, posts, work piled and two finds", !research.isEmpty() && research.grant(Field.ENGINEERING) == 40 && research.posts(Field.ENGINEERING) == 3
                 && research.piles().containsKey("E1") && research.foundHere().size() == 2);
         check("the game asks the city's research: the Small Cracking Unit is known this month, and the tractor's verdict is no longer NOT_KNOWN",
-                g.knows(brick) && EquipmentFit.verdictForNew(g, grain, tractor).kind() != EquipmentFit.Kind.NOT_KNOWN);
+                g.knows(brick) && EquipmentFit.verdictForNew(g, grain, tractor, 1).kind() != EquipmentFit.Kind.NOT_KNOWN);
         check("...and the template's own reading, history's, is unchanged", !brick.knownAt(month) && brick.knownAt(month, research));
 
         quietly(g::newGame);
@@ -866,7 +866,7 @@ public class DiscoveryCheck {
                         && again.posts(Field.ENGINEERING) == 0 && again.piles().isEmpty() && again.foundHere().isEmpty());
         BuildingsTemplate brickAgain = g.getBuildingManager().getTemplate(79), grainAgain = g.getBuildingManager().getTemplateByName("Grain Farm");
         check("...and the city is back to history's reading: the Small Cracking Unit is unknown and the tractor NOT_KNOWN again",
-                !g.knows(brickAgain) && EquipmentFit.verdictForNew(g, grainAgain, grainAgain.getEquipment("tractor")).kind() == EquipmentFit.Kind.NOT_KNOWN);
+                !g.knows(brickAgain) && EquipmentFit.verdictForNew(g, grainAgain, grainAgain.getEquipment("tractor"), 1).kind() == EquipmentFit.Kind.NOT_KNOWN);
     }
 
     /* ============================================================================================================================================

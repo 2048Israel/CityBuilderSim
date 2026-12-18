@@ -13,8 +13,8 @@
 > 
 > It is an endowment as those are: what was already there. Nobody is on the payroll for it and it takes no worker, no plot and no upkeep, so it
 > is not discounted by the fill; it never closes; and the city holds one for each founding endowment (BuildingManager.getFoundingEndowments(),
-> FW9). Its pupils and students are billed as any are (Education.charge()), as the founding doctor's patients pay his fees. Its size is the use a
-> town of Healthcare.FOUNDING_CITY people makes of each level, in its year: the dials are Education's (THE FOUNDING SCHOOLS).
+> FW9). Its pupils and students are billed as any are (Education.charge()), as the founding doctor's patients pay his fees. Education's dials
+> give the three basic stages equal seats in 1900 and size the other places for a town of Healthcare.FOUNDING_CITY people.
 > 
 > The faculty are university-band staff who research in the time they keep for it (Research.FACULTY_SHARE) and make room for posts a grant buys
 > (Research.POSTS_PER_STAFF); the posts themselves are jobs, filled and paid as any post is (Game, THE CITY'S RESEARCH IN THE MONTH).
@@ -30,7 +30,7 @@
 | line | constant | says |
 |---:|---|---|
 | 26 | `FoundingSchools.NONE` | No founding school: a city saved before EDU2, and a BuildingManager no founding built. |
-| 29 | `FoundingSchools.Y1900` | A town of 1900's: the common school's two halves, and no high school or college; a station's scientists. |
+| 29 | `FoundingSchools.Y1900` | A town of 1900's: the common school's two halves, a high school and a station's scientists. |
 | 32 | `FoundingSchools.TODAY` | A town of today's: every child taught, and the students such a town has at a college and a university; one of a faculty for each field. |
 
 ## Constants

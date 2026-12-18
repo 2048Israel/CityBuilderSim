@@ -1,4 +1,4 @@
-# CurrencyCheck.java - 1,852 lines · 56 methods · 10 constants · harnesses
+# CurrencyCheck.java - 1,857 lines · 56 methods · 10 constants · harnesses
 
 `ham/citybuildersim/CurrencyCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      the sale and the equity line. And every month Game hands the currency
 > ... (31 more lines in the source)
 
-**Uses:** [ForeignAccounts](ForeignAccounts.md) (64), [Currency](Currency.md) (54), [Game](Game.md) (49), [DecisionLog](DecisionLog.md) (25), [Formats](Formats.md) (17), [Good](Good.md) (17), [DebtManager](DebtManager.md) (16), [ForeignCheck](ForeignCheck.md) (14), [BusinessInvestment](BusinessInvestment.md) (11), [SpreadPlanner](SpreadPlanner.md) (11), [BuildingsTemplate](BuildingsTemplate.md) (9), [KeptBench](KeptBench.md) (8), [CapitalFlows](CapitalFlows.md) (7), [GameFiles](GameFiles.md) (7), [GoodsMarket](GoodsMarket.md) (7), [CentralBank](CentralBank.md) (6), [Founding](Founding.md) (5), [PriceIndex](PriceIndex.md) (5), [PriceLevel](PriceLevel.md) (5), [MoneyAudit](MoneyAudit.md) (4), [Sectors](Sectors.md) (4), [Forestry](Forestry.md) (4), [NewUnit](NewUnit.md) (4), [TempDirs](TempDirs.md) (3), [LandManager](LandManager.md) (3), [Resource](Resource.md) (3), [Debt](Debt.md) (2), [CoalMining](CoalMining.md) (2), [Bank](Bank.md) (2), [FoodProcessing](FoodProcessing.md) (2)... and 15 more
+**Uses:** [ForeignAccounts](ForeignAccounts.md) (64), [Currency](Currency.md) (54), [Game](Game.md) (49), [DecisionLog](DecisionLog.md) (25), [Formats](Formats.md) (17), [Good](Good.md) (17), [DebtManager](DebtManager.md) (16), [BusinessInvestment](BusinessInvestment.md) (15), [ForeignCheck](ForeignCheck.md) (14), [SpreadPlanner](SpreadPlanner.md) (11), [BuildingsTemplate](BuildingsTemplate.md) (9), [KeptBench](KeptBench.md) (8), [CapitalFlows](CapitalFlows.md) (7), [GameFiles](GameFiles.md) (7), [GoodsMarket](GoodsMarket.md) (7), [CentralBank](CentralBank.md) (6), [Founding](Founding.md) (5), [PriceIndex](PriceIndex.md) (5), [PriceLevel](PriceLevel.md) (5), [MoneyAudit](MoneyAudit.md) (4), [Sectors](Sectors.md) (4), [Forestry](Forestry.md) (4), [TempDirs](TempDirs.md) (3), [LandManager](LandManager.md) (3), [Resource](Resource.md) (3), [FoodProcessing](FoodProcessing.md) (3), [Debt](Debt.md) (2), [CoalMining](CoalMining.md) (2), [Bank](Bank.md) (2), [NewUnit](NewUnit.md) (2)... and 15 more
 
 **Used by (6):** [CurrencyRegimeCheck](CurrencyRegimeCheck.md), [ExchangeRateCheck](ExchangeRateCheck.md), [ExpectationsCheck](ExpectationsCheck.md), [ForeignCheck](ForeignCheck.md), [InterventionCheck](InterventionCheck.md), [VaultMoneysCheck](VaultMoneysCheck.md)
 
@@ -109,7 +109,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 121 | 1732 | **type** `public class CurrencyCheck` | Proves the currency under a central bank (0.7.2): the rate answers to the real rate, the vault is spent defending it, and the dial and the carry appetite have lost their stops. |
+| 121 | 1737 | **type** `public class CurrencyCheck` | Proves the currency under a central bank (0.7.2): the rate answers to the real rate, the vault is spent defending it, and the dial and the carry appetite have lost their stops. |
 | 127 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 132 | 9 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 155 | 8 | `static MoneyAudit.Result month(double exports, double imports, double capitalIn, double capitalOut)` | A synthetic month: the trade and the financial account are all takeMonth() reads. |
@@ -176,7 +176,7 @@
 |---:|---:|---|---|
 | 1132 | 55 | `static void theSign()` |  |
 
-### 8. what a city keeps is written in its own money, whichever city the window shows (REV-UX8) (lines 1188-1852)
+### 8. what a city keeps is written in its own money, whichever city the window shows (REV-UX8) (lines 1188-1857)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -196,17 +196,17 @@
 | 1529 | 30 | `private static List<InvestmentHold> investmentHolds(Game city) throws ReflectiveOperationException` | File the planners' money refusals through the same path as the monthly investors. |
 | 1560 | 18 | `private static InvestmentHold branchFeeHold(Game city, Method consider) throws ReflectiveOperationException` |  |
 | 1579 | 4 | `private static String branchFeeWords(double fees, double cost, Currency own, double factor)` |  |
-| 1584 | 25 | `private static InvestmentHold steelPriceHold(Game city, Method consider) throws ReflectiveOperationException` |  |
-| 1610 | 35 | `private static InvestmentHold meatPriceHold(Game city, Method consider) throws ReflectiveOperationException` |  |
-| 1646 | 57 | `private static void fileFarmHold(Game city, Method consider, List<InvestmentHold> holds) throws ReflectiveOperationException` |  |
-| 1704 | 20 | `private static void extractionHolds(Game city, ExtractionSector sector, BuildingsTemplate building, Good product, Method consid...` |  |
-| 1725 | 5 | `private static void setQuote(Game city, Good good, double quote)` |  |
-| 1731 | 13 | `private static InvestmentHold fileExtractionHold(Game city, ExtractionSector sector, SpreadPlanner.Candidate candidate, String ...` |  |
-| 1745 | 25 | `private static void nestedHolds(Game city, Method consider, List<InvestmentHold> holds) throws ReflectiveOperationException` |  |
-| 1771 | 17 | `private static void fileNestedLoss(Game city, Method consider, BusinessInvestment.Decision decision, SpreadPlanner.Candidate ca...` |  |
-| 1789 | 8 | `private static void fileHold(Game city, Method consider, BusinessInvestment.Decision decision, InvestmentHold hold, boolean mon...` |  |
-| 1798 | 11 | `private static String holdWords(SpreadPlanner.Candidate candidate, double hurdle, SpreadPlanner planner, Currency own, double f...` |  |
-| 1810 | 3 | `private static String lossWords(String name, double earns, Currency own, double factor)` |  |
-| 1814 | 28 | `private static void checkHolds(Game city, List<InvestmentHold> holds, int factor, String stage)` |  |
-| 1844 | 8 | `private static void checkSavedWords(Path file) throws IOException` | No rendered local amounts or MoneyText.Writer tokens belong in the saved JSON. |
+| 1584 | 27 | `private static InvestmentHold steelPriceHold(Game city, Method consider) throws ReflectiveOperationException` |  |
+| 1612 | 39 | `private static InvestmentHold meatPriceHold(Game city, Method consider) throws ReflectiveOperationException` |  |
+| 1652 | 57 | `private static void fileFarmHold(Game city, Method consider, List<InvestmentHold> holds) throws ReflectiveOperationException` |  |
+| 1710 | 19 | `private static void extractionHolds(Game city, ExtractionSector sector, BuildingsTemplate building, Good product, Method consid...` |  |
+| 1730 | 5 | `private static void setQuote(Game city, Good good, double quote)` |  |
+| 1736 | 13 | `private static InvestmentHold fileExtractionHold(Game city, ExtractionSector sector, SpreadPlanner.Candidate candidate, String ...` |  |
+| 1750 | 25 | `private static void nestedHolds(Game city, Method consider, List<InvestmentHold> holds) throws ReflectiveOperationException` |  |
+| 1776 | 17 | `private static void fileNestedLoss(Game city, Method consider, BusinessInvestment.Decision decision, SpreadPlanner.Candidate ca...` |  |
+| 1794 | 8 | `private static void fileHold(Game city, Method consider, BusinessInvestment.Decision decision, InvestmentHold hold, boolean mon...` |  |
+| 1803 | 11 | `private static String holdWords(SpreadPlanner.Candidate candidate, double hurdle, SpreadPlanner planner, Currency own, double f...` |  |
+| 1815 | 3 | `private static String lossWords(String name, double earns, Currency own, double factor)` |  |
+| 1819 | 28 | `private static void checkHolds(Game city, List<InvestmentHold> holds, int factor, String stage)` |  |
+| 1849 | 8 | `private static void checkSavedWords(Path file) throws IOException` | No rendered local amounts or MoneyText.Writer tokens belong in the saved JSON. |
 
