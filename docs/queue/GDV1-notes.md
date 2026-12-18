@@ -81,3 +81,35 @@ The report is `docs/studies/GDV1.md`.
   growth exactly, and their covariance shares.
 - ★ Probes on the gate box, scratch clone `/home/jerus/cbs/scratch-GDV1` at `c0f7cd42b`, while
   `check-box.sh --status` showed it free; 8 JVMs at a time, my own PIDs (336248, 483283, 765315).
+- ★ Inventories are not the cause, against the brief's guess: their contribution moves 5% of GDP a
+  month but not with GDP (share 0.00), because GDP1's rule cancels an unsold import with the stock.
+  Built to the cause found: the builders' crews, priced by the home site and switched at the knee.
+- ★ Proposed, not built: (1) the crews' work abroad priced at the standing city's mix, (2) contracts
+  with a term and a taper toward the knee, (3) the one-month GDP places on screen shown as twelve or
+  three months, Jerus's design call. Not proposed: smoothing the books, flooring GDP, changing
+  inventories or the auto-builder. The proposed row is in the study, not queued (contract 1).
+- ★ The conceptual sources in section 4 of the study (2008 SNA chapter 10, BPM6 chapters 4 and 10,
+  ONS's three-month guidance, Statistics Norway's Mainland GDP, Ireland's CSO GNI* and modified
+  domestic demand, BEA's annual county GDP) are cited by name from the agencies' standing practice,
+  not fetched for this note; every figure in the tables is from a downloaded file in
+  `target/gdv1/real/raw/`.
+
+## The report
+
+`docs/studies/GDV1.md`, one line in `docs/studies/README.md`. Nothing in `src/`, the screens, the
+saves, the dials or the checks changed.
+
+## Checks
+
+- `./batch-check.sh --fast`: green (compile, maps, stale 0 firm, tree clean but the ship file).
+- `sh tools/pick.sh origin/main HEAD`: scope "leaves the simulation alone"; pick NONE of 330; review
+  not needed (no money, saves or threading in the diff). So no dry run is owed.
+- `sh tools/known-reds.sh GDV1 docs/queue/GDV1-ship.md`: exit 0.
+- The box's scratch clone `/home/jerus/cbs/scratch-GDV1` is kept until the ship, for a rerun if the
+  review asks; it holds only the probe's runs.
+
+## For the manual
+
+Nothing for the manual from this batch: no screen, figure or rule a player meets changed. If the
+proposed row is built, the manual's GDP page would say which figure is the month's and which the
+twelve months', and that the builders sell spare crews abroad on contracts.
