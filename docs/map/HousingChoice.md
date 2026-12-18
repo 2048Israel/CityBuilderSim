@@ -1,4 +1,4 @@
-# HousingChoice.java - 510 lines · 38 methods · 12 constants · model
+# HousingChoice.java - 518 lines · 38 methods · 12 constants · model
 
 `ham/citybuildersim/HousingChoice.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -31,15 +31,15 @@
 
 | line | field | says |
 |---:|---|---|
-| 503 | `final int to, cost` |  |
-| 503 | `double left` |  |
-| 503 | `Edge reverse` |  |
+| 511 | `final int to, cost` |  |
+| 511 | `double left` |  |
+| 511 | `Edge reverse` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 10 | 501 | **type** `public final class HousingChoice` | A bounded household-cell to dwelling-class allocation, retaining valid leases first. |
+| 10 | 509 | **type** `public final class HousingChoice` | A bounded household-cell to dwelling-class allocation, retaining valid leases first. |
 | 11 | 1 | `private HousingChoice()` |  |
 | 38 | 1 | `public static int line(int bedrooms)` | The most people a door of so many bedrooms holds at the census line (H55 4, D90 6, H120 8). |
 | 43 | 5 | **type** `public record Demand(String key, double count, int size, int children, boolean retired, int tier, boolean y...` |  |
@@ -79,20 +79,20 @@
 | 280 | 1 | **type** `private record ContractKey(String cell, HousingInventory.Key home)` |  |
 | 281 | 5 | `static List<Lease> coalesce(List<Lease> leases)` |  |
 | 287 | 58 | `static Completion completePaidExcess(List<Demand> demand, List<Offer> offers, List<Lease> old, int month)` | After all movers, keep old claims exact and move only paid-half excess to unused normal doors. |
-| 346 | 17 | `public static Result summarize(List<Demand> demand, List<Offer> offers, List<Lease> leases, double kept, double normal, double ...` | Books the outcome of internal emergency phases without clearing or pricing again. |
-| 363 | 1 | **type** `private record OfferSignature(int capacity, int bedrooms, double area, double quality, double garden, boole...` |  |
-| 365 | 13 | **type** `private record Grouping(List<Demand> ds, List<Offer> os, int[][] preferences, int[] activeRows)` | Physical attributes and the complete eligible preference order define a group's actual choices. |
-| 366 | 1 | `boolean demandActive(int i)` _(in HousingChoice.Grouping)_ |  |
-| 367 | 1 | `int preference(int i, int j)` _(in HousingChoice.Grouping)_ |  |
-| 368 | 4 | `DemandSignature demand(int i)` _(in HousingChoice.Grouping)_ |  |
-| 372 | 5 | `OfferSignature offer(int j)` _(in HousingChoice.Grouping)_ |  |
-| 379 | 31 | `private static Grouping grouping(List<Demand> ds, List<Offer> os, double[] demand, double[] supply, boolean emergency)` | Ordinal utility, including ties and exact affordability, is independent of a nominal money key. |
-| 411 | 1 | `private static double residual(double left, double source)` | A subtraction residue is measured against its original source, before it can create a graph node. |
-| 412 | 33 | `private static double allocate(List<Demand> ds, List<Offer> os, double[] need, double[] free, double[][] x, int month, boolean ...` |  |
-| 451 | 52 | `private static double completeEmergency(List<Demand> ds, List<Offer> os, double[] need, double[] free, double[][] x, double[][]...` | Complete the maximum normal matching through its residual paths. |
-| 503 | 1 | **type** `private static final class Edge` |  |
-| 503 | 1 | `Edge(int to, double left, int cost)` _(in HousingChoice.Edge)_ |  |
-| 504 | 4 | `private static long rotatedKey(String key, int month)` |  |
-| 508 | 1 | `private static Edge edge(List<List<Edge>> g, int u, int v, double cap)` |  |
-| 509 | 1 | `private static Edge costEdge(List<List<Edge>> g, int u, int v, double cap, int cost)` |  |
+| 346 | 25 | `public static Result summarize(List<Demand> demand, List<Offer> offers, List<Lease> leases, double kept, double normal, double ...` | Books the outcome of internal emergency phases without clearing or pricing again. |
+| 371 | 1 | **type** `private record OfferSignature(int capacity, int bedrooms, double area, double quality, double garden, boole...` |  |
+| 373 | 13 | **type** `private record Grouping(List<Demand> ds, List<Offer> os, int[][] preferences, int[] activeRows)` | Physical attributes and the complete eligible preference order define a group's actual choices. |
+| 374 | 1 | `boolean demandActive(int i)` _(in HousingChoice.Grouping)_ |  |
+| 375 | 1 | `int preference(int i, int j)` _(in HousingChoice.Grouping)_ |  |
+| 376 | 4 | `DemandSignature demand(int i)` _(in HousingChoice.Grouping)_ |  |
+| 380 | 5 | `OfferSignature offer(int j)` _(in HousingChoice.Grouping)_ |  |
+| 387 | 31 | `private static Grouping grouping(List<Demand> ds, List<Offer> os, double[] demand, double[] supply, boolean emergency)` | Ordinal utility, including ties and exact affordability, is independent of a nominal money key. |
+| 419 | 1 | `private static double residual(double left, double source)` | A subtraction residue is measured against its original source, before it can create a graph node. |
+| 420 | 33 | `private static double allocate(List<Demand> ds, List<Offer> os, double[] need, double[] free, double[][] x, int month, boolean ...` |  |
+| 459 | 52 | `private static double completeEmergency(List<Demand> ds, List<Offer> os, double[] need, double[] free, double[][] x, double[][]...` | Complete the maximum normal matching through its residual paths. |
+| 511 | 1 | **type** `private static final class Edge` |  |
+| 511 | 1 | `Edge(int to, double left, int cost)` _(in HousingChoice.Edge)_ |  |
+| 512 | 4 | `private static long rotatedKey(String key, int month)` |  |
+| 516 | 1 | `private static Edge edge(List<List<Edge>> g, int u, int v, double cap)` |  |
+| 517 | 1 | `private static Edge costEdge(List<List<Edge>> g, int u, int v, double cap, int cost)` |  |
 

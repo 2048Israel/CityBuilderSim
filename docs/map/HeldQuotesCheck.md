@@ -1,6 +1,6 @@
 # HeldQuotesCheck.java - 1,009 lines · 30 methods · 5 constants · harnesses
 
-`ham/citybuildersim/HeldQuotesCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HeldQuotesCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > The quotes one reading of the advice holds are the bare ones, to the bit, and are let go at its end (AP10, 2026-12-01;
 > docs/queue/AP10-notes.md).
@@ -50,7 +50,7 @@
 
 **Uses:** [WorksValue](WorksValue.md) (109), [Auction](Auction.md) (81), [BuildAdvice](BuildAdvice.md) (74), [Game](Game.md) (50), [BuildingsTemplate](BuildingsTemplate.md) (29), [NewUnit](NewUnit.md) (26), [InfrastructureManager](InfrastructureManager.md) (11), [WorksFinanceCheck](WorksFinanceCheck.md) (8), [YieldCurve](YieldCurve.md) (7), [GameFiles](GameFiles.md) (6), [LongPlaytest](LongPlaytest.md) (6), [ConstructionControl](ConstructionControl.md) (5), [Traffic](Traffic.md) (5), [Sector](Sector.md) (4), [UtilitiesHandler](UtilitiesHandler.md) (3), [AutoBuilder](AutoBuilder.md) (3), [HistorySave](HistorySave.md) (3), [BuildingType](BuildingType.md) (3), [FleetPlan](FleetPlan.md) (3), [LicenceFees](LicenceFees.md) (2), [BuildingManager](BuildingManager.md) (2), [CallTree](CallTree.md) (2), [BuildingsStacks](BuildingsStacks.md) (2), [TempDirs](TempDirs.md) (1), [DebtQuote](DebtQuote.md) (1), [Sectors](Sectors.md) (1), [Household](Household.md) (1), [DebtManager](DebtManager.md) (1), [LandManager](LandManager.md) (1), [FleetEconomics](FleetEconomics.md) (1)... and 5 more
 
-**Used by (1):** [NewUnitCheck](NewUnitCheck.md)
+**Used by (2):** [FitoutCheck](FitoutCheck.md), [NewUnitCheck](NewUnitCheck.md)
 
 ## Sections
 

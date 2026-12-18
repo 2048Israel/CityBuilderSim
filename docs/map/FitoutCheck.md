@@ -1,4 +1,4 @@
-# FitoutCheck.java - 904 lines · 37 methods · 3 constants · harnesses
+# FitoutCheck.java - 919 lines · 37 methods · 3 constants · harnesses
 
 `ham/citybuildersim/FitoutCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -41,7 +41,7 @@
 >   8. R1d's rules kept: the builders are credited what the treasury paid for an order, and a building delivered without a
 >      piece, given a fitting job and then scrapped, refunds nothing while an unfitted building is left for the job.
 
-**Uses:** [Game](Game.md) (41), [Fitout](Fitout.md) (25), [BuildingsStacks](BuildingsStacks.md) (18), [BuildingsTemplate](BuildingsTemplate.md) (17), [Good](Good.md) (15), [BuildingManager](BuildingManager.md) (12), [Equipment](Equipment.md) (11), [EquipmentFit](EquipmentFit.md) (11), [JobType](JobType.md) (11), [HistoricalRecipeCheck](HistoricalRecipeCheck.md) (8), [HistoricalLicenceCheck](HistoricalLicenceCheck.md) (6), [RecipeCheck](RecipeCheck.md) (6), [ResearchCatalog](ResearchCatalog.md) (2), [Founding](Founding.md) (2), [EconomyManager](EconomyManager.md) (2), [Sectors](Sectors.md) (2), [GameFiles](GameFiles.md) (2), [Construction](Construction.md) (2), [Sector](Sector.md) (2), [ConstructionControl](ConstructionControl.md) (2), [BuildersShort](BuildersShort.md) (2), [FittingCheck](FittingCheck.md) (2), [EquipmentCheck](EquipmentCheck.md) (2), [Forms1900Check](Forms1900Check.md) (2), [BusinessInvestment](BusinessInvestment.md) (1), [GoodsMarket](GoodsMarket.md) (1), [ResearchCheck](ResearchCheck.md) (1), [RecipeChanges](RecipeChanges.md) (1), [FleetPlan](FleetPlan.md) (1)
+**Uses:** [Game](Game.md) (43), [Fitout](Fitout.md) (25), [BuildingsStacks](BuildingsStacks.md) (18), [BuildingsTemplate](BuildingsTemplate.md) (17), [Good](Good.md) (15), [BuildingManager](BuildingManager.md) (12), [Equipment](Equipment.md) (11), [EquipmentFit](EquipmentFit.md) (11), [JobType](JobType.md) (11), [HistoricalRecipeCheck](HistoricalRecipeCheck.md) (8), [HistoricalLicenceCheck](HistoricalLicenceCheck.md) (6), [RecipeCheck](RecipeCheck.md) (6), [ResearchCatalog](ResearchCatalog.md) (2), [Founding](Founding.md) (2), [EconomyManager](EconomyManager.md) (2), [Sectors](Sectors.md) (2), [GameFiles](GameFiles.md) (2), [Construction](Construction.md) (2), [Sector](Sector.md) (2), [ConstructionControl](ConstructionControl.md) (2), [BuildersShort](BuildersShort.md) (2), [HeldQuotesCheck](HeldQuotesCheck.md) (2), [FittingCheck](FittingCheck.md) (2), [EquipmentCheck](EquipmentCheck.md) (2), [Forms1900Check](Forms1900Check.md) (2), [BusinessInvestment](BusinessInvestment.md) (1), [GoodsMarket](GoodsMarket.md) (1), [WorksValue](WorksValue.md) (1), [ResearchCheck](ResearchCheck.md) (1), [RecipeChanges](RecipeChanges.md) (1)... and 1 more
 
 **Used by (2):** [FleetOrderSweepCheck](FleetOrderSweepCheck.md), [OpeningOrderCheck](OpeningOrderCheck.md)
 
@@ -88,7 +88,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 64 | 841 | **type** `public final class FitoutCheck` | A new building's equipment is chosen and priced at its order, kept on its site, saved, and delivered at its finish (R1e): Fitout, BuildingsStacks' lots, Game.fitWhatFinished(). |
+| 64 | 856 | **type** `public final class FitoutCheck` | A new building's equipment is chosen and priced at its order, kept on its site, saved, and delivered at its finish (R1e): Fitout, BuildingsStacks' lots, Game.fitWhatFinished(). |
 | 73 | 6 | `static void check(String label, boolean ok, String detail)` |  |
 | 80 | 1 | `static void section(String title)` |  |
 | 82 | 1 | `static boolean near(double a, double b)` |  |
@@ -175,13 +175,13 @@
 |---:|---:|---|---|
 | 745 | 31 | `static void r1dKept() throws Exception` |  |
 
-### 9 (lines 777-904)
+### 9 (lines 777-919)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 779 | 36 | `static void runInvoice() throws Exception` |  |
-| 816 | 25 | `public static void main(String[] args) throws Exception` |  |
-| 842 | 46 | `private static void tenthCashMachine() throws Exception` |  |
-| 889 | 6 | `private static long[] branchJobs(Game g, BuildingsStacks fleet, String computer, String machine, int offComputer, int offMachine)` |  |
-| 896 | 8 | `private static double payrollDifference(long[] before, long[] after, double[] wages)` |  |
+| 779 | 51 | `static void runInvoice() throws Exception` |  |
+| 831 | 25 | `public static void main(String[] args) throws Exception` |  |
+| 857 | 46 | `private static void tenthCashMachine() throws Exception` |  |
+| 904 | 6 | `private static long[] branchJobs(Game g, BuildingsStacks fleet, String computer, String machine, int offComputer, int offMachine)` |  |
+| 911 | 8 | `private static double payrollDifference(long[] before, long[] after, double[] wages)` |  |
 

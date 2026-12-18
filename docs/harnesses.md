@@ -1,8 +1,8 @@
 # The harnesses
 
-Generated 2026-12-17 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-18 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**330 harness files, 43,038 labelled assertions.** AllChecks runs 330 of them.
+**330 harness files, 43,043 labelled assertions.** AllChecks runs 330 of them.
 
 ## Which harnesses read which class
 
@@ -553,7 +553,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Where](map/Where.md) | KeptCheck |
 | [WoodProducts](map/WoodProducts.md) | BankFailureCheck, BuildCardCheck, BuildingDataCheck, CurrencyCheck, GdpCheck, IndustryViewCheck, WoodProductsCheck |
 | [WorkingHousehold](map/WorkingHousehold.md) | BankCheck, CapitalGainsCheck, CardCheck, DenominationCheck, GroceryCheck, HoldersCheck, HomeMarketCheck, HouseholdCheck, HouseholdStageCheck, HousingChoiceCheck, HousingMarketCheck, HousingViewCheck, MoneyWordsCheck, OutsideCheck, PackageCheck, PanelPagesCheck, SaveFileCheck |
-| [WorksValue](map/WorksValue.md) | AshbourneMendsCheck, AutoBuildCheck, BuildAdviceCheck, ChildcareCheck, EssentialWorksCheck, HeldQuotesCheck, HomePowerCheck, LabourCheck, NewUnitCheck, PowerPlanCheck, PowerWiresCheck, SubstationCheck, WaterFirstCheck, WorksFinanceCheck |
+| [WorksValue](map/WorksValue.md) | AshbourneMendsCheck, AutoBuildCheck, BuildAdviceCheck, ChildcareCheck, EssentialWorksCheck, FitoutCheck, HeldQuotesCheck, HomePowerCheck, LabourCheck, NewUnitCheck, PowerPlanCheck, PowerWiresCheck, SubstationCheck, WaterFirstCheck, WorksFinanceCheck |
 | [World](map/World.md) | BridgeCheck, BridgeMapCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, CrossingCheck, DrawnEdgeCheck, EarthCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, FB13Check, FittingCheck, FleetOrderSweepCheck, ForestryCheck, GatewayCheck, GlobeCheck, GridCheck, HydroCheck, InterestAbroadCheck, IslandLinkCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, MapWaitCheck, MiningCheck, NewGameCheck, OilCheck, PartnerCallsCheck, PlanCheck, PortCheck, PowerPlanCheck, PowerPlantsCheck, PriceLevelCheck, QuarryingCheck, QuayRailCheck, RailDrawCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, SulphideLeachCheck, TruckRouteCheck, WaterCheck, WellCheck, WorldCheck, ZoningCheck |
 | [WorldChain](map/WorldChain.md) | WorldMarketCheck |
 | [WorldData](map/WorldData.md) | CopperRefiningCheck, DenominationCheck, DeterminismCheck, GlobeCheck, GoldPriceCheck, InterestAbroadCheck, LandNationsCheck, MapCheck, MoneyReformCheck, NationsCheck, PartnerCallsCheck, PartnersCheck, PegAnchorCheck, PriceLevelCheck, RES5Check, RankingsCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldDataCheck, WorldMarketCheck, WorldMeasuresCheck, WorldMoneysCheck |
@@ -15179,7 +15179,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2962 ...and opens no saves folder, and asks for no exit
   - L3004 fixture: another thread holds
 
-## FitoutCheck.java - 83 labelled assertions
+## FitoutCheck.java - 85 labelled assertions
 
 > A new building's equipment is chosen and priced at its order, kept on its site, saved, and delivered at its finish (R1e):
 > Fitout, BuildingsStacks' lots, Game.fitWhatFinished().
@@ -15272,12 +15272,14 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L780 9. a run's invoice is its orders placed one by one: each queued on its set's points, as bill() is handed them
   - L796 fixture: the builders are short, the queue past the knee, and a new farm goes without its combine
   - L799 premise: the depot's multiple moves with the farms' points ahead of it, their set's against the template's
-  - L811 fixture: the run's two orders placed in turn
-  - L812 the run's invoice is what placing its orders in turn charged: the depot priced on the farms' sets' points ahead of it
-  - L843 the tenth cash machine at dear diploma wages
-  - L877 fixture: the tenth branch's actual cash machine moves 23/87 to 20/90 and costs more in wages
-  - L881 the tenth branch refuses the cash machine when the computer is fitted and new wages exceed its savings
-  - L883 the native fitout omits the computer from the paying cash-only branch and charges its actual crew
+  - L813 holding current foreign terms keeps both orders' invoices exact
+  - L815 alternate fits share the sites-output read without repricing the basket
+  - L826 fixture: the run's two orders placed in turn
+  - L827 the run's invoice is what placing its orders in turn charged: the depot priced on the farms' sets' points ahead of it
+  - L858 the tenth cash machine at dear diploma wages
+  - L892 fixture: the tenth branch's actual cash machine moves 23/87 to 20/90 and costs more in wages
+  - L896 the tenth branch refuses the cash machine when the computer is fitted and new wages exceed its savings
+  - L898 the native fitout omits the computer from the paying cash-only branch and charges its actual crew
 
 ## FittingCheck.java - 243 labelled assertions
 
@@ -24355,7 +24357,7 @@ _(no printed sections or labelled assertions found)_
 - **L1321 an exact packing leaves nobody doubled up**
   - L1337 ...and the match places them all: nobody doubled up (
 
-## HousingChoiceCheck.java - 172 labelled assertions
+## HousingChoiceCheck.java - 175 labelled assertions
 
 > Caused cardinality, budget, preference, incumbent and fair-tie findings for typed housing.
 > WHY (RES3): neither a pooled price nor a catalogue table proves who obtains an actual home.
@@ -24477,80 +24479,84 @@ _(no printed sections or labelled assertions found)_
   - L483 an incompatible host cannot rename the real alternatives
 - **L488 a vacant-door residue changes no unplaced household's reason (HCT1)**
   - L492 fixture:
-- **L506 a normal residual is nobody in the clearing graph (HCT1)**
-  - L510 fixture: the extra is positive and below the full normal census packing bound
-  - L532 a normal residual key cannot change either real group's served household bits
-  - L533 an existing positive tiny claim keeps its household and rent bits
-  - L534 the normal clearing still accounts for the original census
-  - L541 fixture: the funded buyer shares equivalent paid offers before the ghost
-  - L552 a below-census budget ghost cannot partition the real buyer's equivalent paid offers
-  - L553 the paid-offer census still accounts for its positive ghost input
-  - L567 native paid order succeeds:
-  - L568 native order enters the work queue:
-- **L649 a paid catalogue town commits sponsored sharing, native save and three more months (HCT1)**
-  - L659 native bootstrap advances a full production month
-  - L663 native first clearing has five actually completed paid houses and seven real House sites
-  - L664 native city caused current recorded five-person sharing
-  - L669 new native shared target starts empty:
-  - L670 recorded native groups are the exact target contracts:
-  - L671 new shared target has its own exact sponsored funding and zero bill:
-  - L675 native acceptance is caused in new shared target cells, beyond aggregate sponsorship (groups
-  - L677 whole native scratch slot-ten save succeeds
-  - L678 native catalogue-aware load accepts the actual city
-  - L684 live and loaded cities each settle native month
-  - L688 both settled cities bill the same owner cell
-  - L689 both settled cities record the same owner bills
-  - L690 both settled cities pay the same owner bills
-  - L691 both settled cities leave the same unpaid owner bills
-  - L692 settled live owner bills close
-  - L693 settled loaded owner bills close
-  - L695 native production continuation completes:
-- **L713 suitable placements before preferences; studios cannot take children**
-  - L717 all compatible households placed
-  - L717 child family receives family door
-  - L719 compact surplus does not erase family shortage
-  - L719 children never assigned a studio
-- **L721 full recurring budgets and premium vacancy**
-  - L726 ordinary home reserved for affordable household
-  - L727 wealthy family chooses space, finish and garden
-  - L728 unoccupied premium homes generate no bill
-  - L729 unaffordable vacancy has a reason
-  - L731 all recurring obligations count before a preference
-- **L733 retired accessibility and retained incumbents**
-  - L736 known accessibility wins for retired household
-  - L738 valid affordable incumbent remains
-  - L738 soft preference does not force a move
-  - L741 unaffordable incumbent can move
-- **L743 rationed fractional demand and genuinely equivalent ties**
-  - L746 equivalent demand split pro rata
-  - L746 larger equivalent demand gets its share
-  - L747 equivalent offers split pro rata
-  - L749 reversing input order changes no lease
-  - L751 budgets give no priority on a genuinely free offer
-  - L752 otherwise equivalent free guests split pro rata
-  - L754 partial placement is conserved
-  - L754 remaining demand counted once
-  - L756 count scaling creates no additional assignment rows
-  - L757 scaled equivalent allocation is still pro rata
-  - L761 decimal pro-rata quantities never exceed four physical homes
-  - L763 decimal allocations and residual demand conserve the source
-  - L769 incomparable ties rotate across months without enum entitlement
-- **L771 emergency crowding is explicit, suitable placements happen first**
-  - L772 smaller family home is emergency crowding
-  - L772 crowding still occupies one real door
-  - L773 emergency never bypasses adults-only rule
-  - L776 fixture adult softly prefers the family space
-  - L778 residual emergency reassignment preserves one normal placement
-  - L779 residual emergency reassignment places the large family
-  - L780 soft adult preference cannot strand a compatible family
-  - L781 adult moves to the compact normal door
-  - L782 large family uses the undersized family door explicitly
-  - L784 emergency reassignment is independent of input order
-  - L787 emergency does not evict a valid incumbent
-  - L788 incumbent's family door stays occupied by that incumbent
-  - L789 blocked family is counted when an incumbent cannot move
-  - L794 an incumbent's one-ULP remainder creates no extra normal mover
-  - L795 rounding residual eligibility never invents an incumbent or a door
+- **L525 summarizing more census cells does not revisit the lease book**
+  - L542 mixed paid and half-share leases keep their quantities, funding and order
+  - L544 fractional cell totals and unmatched cells produce the exact unmet demand
+  - L547 two and fifty census rows both read the lease book with no extra visits (
+- **L553 a normal residual is nobody in the clearing graph (HCT1)**
+  - L557 fixture: the extra is positive and below the full normal census packing bound
+  - L579 a normal residual key cannot change either real group's served household bits
+  - L580 an existing positive tiny claim keeps its household and rent bits
+  - L581 the normal clearing still accounts for the original census
+  - L588 fixture: the funded buyer shares equivalent paid offers before the ghost
+  - L599 a below-census budget ghost cannot partition the real buyer's equivalent paid offers
+  - L600 the paid-offer census still accounts for its positive ghost input
+  - L614 native paid order succeeds:
+  - L615 native order enters the work queue:
+- **L696 a paid catalogue town commits sponsored sharing, native save and three more months (HCT1)**
+  - L706 native bootstrap advances a full production month
+  - L710 native first clearing has five actually completed paid houses and seven real House sites
+  - L711 native city caused current recorded five-person sharing
+  - L716 new native shared target starts empty:
+  - L717 recorded native groups are the exact target contracts:
+  - L718 new shared target has its own exact sponsored funding and zero bill:
+  - L722 native acceptance is caused in new shared target cells, beyond aggregate sponsorship (groups
+  - L724 whole native scratch slot-ten save succeeds
+  - L725 native catalogue-aware load accepts the actual city
+  - L731 live and loaded cities each settle native month
+  - L735 both settled cities bill the same owner cell
+  - L736 both settled cities record the same owner bills
+  - L737 both settled cities pay the same owner bills
+  - L738 both settled cities leave the same unpaid owner bills
+  - L739 settled live owner bills close
+  - L740 settled loaded owner bills close
+  - L742 native production continuation completes:
+- **L761 suitable placements before preferences; studios cannot take children**
+  - L765 all compatible households placed
+  - L765 child family receives family door
+  - L767 compact surplus does not erase family shortage
+  - L767 children never assigned a studio
+- **L769 full recurring budgets and premium vacancy**
+  - L774 ordinary home reserved for affordable household
+  - L775 wealthy family chooses space, finish and garden
+  - L776 unoccupied premium homes generate no bill
+  - L777 unaffordable vacancy has a reason
+  - L779 all recurring obligations count before a preference
+- **L781 retired accessibility and retained incumbents**
+  - L784 known accessibility wins for retired household
+  - L786 valid affordable incumbent remains
+  - L786 soft preference does not force a move
+  - L789 unaffordable incumbent can move
+- **L791 rationed fractional demand and genuinely equivalent ties**
+  - L794 equivalent demand split pro rata
+  - L794 larger equivalent demand gets its share
+  - L795 equivalent offers split pro rata
+  - L797 reversing input order changes no lease
+  - L799 budgets give no priority on a genuinely free offer
+  - L800 otherwise equivalent free guests split pro rata
+  - L802 partial placement is conserved
+  - L802 remaining demand counted once
+  - L804 count scaling creates no additional assignment rows
+  - L805 scaled equivalent allocation is still pro rata
+  - L809 decimal pro-rata quantities never exceed four physical homes
+  - L811 decimal allocations and residual demand conserve the source
+  - L817 incomparable ties rotate across months without enum entitlement
+- **L819 emergency crowding is explicit, suitable placements happen first**
+  - L820 smaller family home is emergency crowding
+  - L820 crowding still occupies one real door
+  - L821 emergency never bypasses adults-only rule
+  - L824 fixture adult softly prefers the family space
+  - L826 residual emergency reassignment preserves one normal placement
+  - L827 residual emergency reassignment places the large family
+  - L828 soft adult preference cannot strand a compatible family
+  - L829 adult moves to the compact normal door
+  - L830 large family uses the undersized family door explicitly
+  - L832 emergency reassignment is independent of input order
+  - L835 emergency does not evict a valid incumbent
+  - L836 incumbent's family door stays occupied by that incumbent
+  - L837 blocked family is counted when an incumbent cannot move
+  - L842 an incumbent's one-ULP remainder creates no extra normal mover
+  - L843 rounding residual eligibility never invents an incumbent or a door
 
 ## HousingDoorCheck.java - 20 labelled assertions
 
