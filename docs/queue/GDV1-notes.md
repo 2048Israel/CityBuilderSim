@@ -113,3 +113,9 @@ saves, the dials or the checks changed.
 Nothing for the manual from this batch: no screen, figure or rule a player meets changed. If the
 proposed row is built, the manual's GDP page would say which figure is the month's and which the
 twelve months', and that the builders sell spare crews abroad on contracts.
+
+## Gate stop, 2026-12-18 ~14:25
+
+The first gate (`/home/jerus/cbs/runs/cbs-gate-GDV1-unxzvAEp`) stopped at the records: the changelog
+heading had no `{next}` (it was written untagged, as XC1-S's study was) and the gate ran tagged.
+★ Mended by writing `{next}` in the heading, so the gate as run takes it; the marker restored.
