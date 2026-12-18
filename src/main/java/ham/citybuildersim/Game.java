@@ -11143,9 +11143,11 @@ public class Game {
     private BuildQuote quoteBuild(BuildingsTemplate selected, long quantity, long yardHolds, GroundAhead ahead, int asked) {
         boolean ordinary = ahead == NO_GROUND_AHEAD && asked == Landmasses.CHOSEN;
         if (quantity > 0 && Fitout.choosesOpening(this, selected)
-                && (!ordinary || yardHolds == buildingManager.getConstructionMaterials()))
+                && (!ordinary || yardHolds == buildingManager.getConstructionMaterials())) {
+            OpeningForeignTerms foreign = new OpeningForeignTerms();
             return EquipmentFit.openingQuote(this, selected, quantity, ordinary,
-                    fit -> quoteBuild(fit, quantity, yardHolds, ahead, asked), ahead.projected());
+                    fit -> quoteBuild(fit, quantity, yardHolds, ahead, asked, foreign), ahead.projected());
+        }
         long opening = Math.max(1, quantity);
         Fitout fit = ordinary ? Fitout.of(this, selected, opening) : Fitout.of(this, selected, opening,
                 alternative -> quoteBuild(alternative, opening, yardHolds, ahead, asked).total, ahead.projected());
@@ -11154,6 +11156,29 @@ public class Game {
 
     BuildQuote quoteBuildWithFitout(Fitout fit, long quantity) {
         return quoteBuild(fit, quantity, buildingManager.getConstructionMaterials(), NO_GROUND_AHEAD, Landmasses.CHOSEN);
+    }
+
+    /** Quotes for the alternatives in one equipment decision, at their own fit but the same current construction terms. */
+    java.util.function.ToDoubleFunction<Fitout> openingFitInvoices(long quantity) {
+        OpeningForeignTerms foreign = new OpeningForeignTerms();
+        return fit -> quoteBuild(fit, quantity, buildingManager.getConstructionMaterials(),
+                NO_GROUND_AHEAD, Landmasses.CHOSEN, foreign).total;
+    }
+
+    private final class OpeningForeignTerms {
+        private boolean read;
+        private BuildingManager.ForeignTerms terms;
+
+        BuildingManager.ForeignTerms current() {
+            // The fallback invoice may be outside the standing fit decision. The bare oracle must also read afresh.
+            if (!NewUnit.resolving() || WorksValue.bareReading() || LicenceFees.pricing())
+                return buildingManager.foreignTerms();
+            if (!read) {
+                terms = buildingManager.foreignTerms();
+                read = true;
+            }
+            return terms;
+        }
     }
 
     FleetPlan planOpening(Fitout fit, long count, int asked) {
@@ -11170,10 +11195,18 @@ public class Game {
     }
 
     private BuildQuote quoteBuild(Fitout fit, long quantity, long yardHolds, GroundAhead ahead, int asked) {
-        return quoteBuild(planOpening(fit, quantity, asked, ahead.projected()), yardHolds, ahead);
+        return quoteBuild(fit, quantity, yardHolds, ahead, asked, null);
+    }
+
+    private BuildQuote quoteBuild(Fitout fit, long quantity, long yardHolds, GroundAhead ahead, int asked, OpeningForeignTerms foreign) {
+        return quoteBuild(planOpening(fit, quantity, asked, ahead.projected()), yardHolds, ahead, foreign);
     }
 
     private BuildQuote quoteBuild(FleetPlan plan, long yardHolds, GroundAhead ahead) {
+        return quoteBuild(plan, yardHolds, ahead, null);
+    }
+
+    private BuildQuote quoteBuild(FleetPlan plan, long yardHolds, GroundAhead ahead, OpeningForeignTerms foreign) {
         Fitout fit = plan.fit();
         long quantity = plan.count();
         BuildingsTemplate selected = fit.template();
@@ -11208,7 +11241,8 @@ public class Game {
         // ...its buildings past the threshold at the foreign crews' share for the month they make them run, the order on
         // site in the base a point (REV-FC2; BuildingManager.abroadOfOrder()), and handed to them at that when it is billed.
         // ...read once for both (AP8): the multiple is the one orderPriceMultiplier() strikes on these same terms.
-        BuildingManager.OrderAbroad abroad = buildingManager.abroadOfOrder(ahead.queue(), ahead.abroad(), fit.points(), quantity, selected, ahead.site());
+        BuildingManager.ForeignTerms terms = foreign == null ? buildingManager.foreignTerms() : foreign.current();
+        BuildingManager.OrderAbroad abroad = buildingManager.abroadOfOrder(terms, ahead.queue(), ahead.abroad(), fit.points(), quantity, selected, ahead.site());
         double scarcity = buildingManager.orderPriceMultiplier(abroad, quantity);
         double prepCost = (prepPoints > 0 ? preparationCost(prepPoints) : 0) * scarcity;
         double sticker = buildingManager.nonMaterialCost(fit) * quantity * scarcity;

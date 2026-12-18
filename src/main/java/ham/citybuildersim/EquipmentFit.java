@@ -279,7 +279,7 @@ public final class EquipmentFit {
      */
     public static Verdict verdictForNew(Game game, BuildingsTemplate t, Equipment piece, long quantity) {
         if (quantity <= 0) throw new IllegalArgumentException("opening quantity must be positive");
-        java.util.function.ToDoubleFunction<Fitout> invoice = fit -> game.quoteBuildWithFitout(fit, quantity).total;
+        java.util.function.ToDoubleFunction<Fitout> invoice = game.openingFitInvoices(quantity);
         if (!game.foundedUnfitted() || !piece.knownAt(game.getMonth(), game.getResearch()))
             return priced(game, t, piece, quantity, new Opening(Set.of(), Set.of(), quantity, 0, false, invoice, FleetPlan.ProjectedCity.EMPTY));
         Set<String> chosen = fittedForNew(game, t, quantity);
@@ -295,7 +295,7 @@ public final class EquipmentFit {
     public static Set<String> fittedForNew(Game game, BuildingsTemplate t, long quantity) {
         if (quantity <= 0) throw new IllegalArgumentException("opening quantity must be positive");
         return NewUnit.fittedPieces(game, t, quantity,
-                () -> fittedForNew(game, t, quantity, fit -> game.quoteBuildWithFitout(fit, quantity).total));
+                () -> fittedForNew(game, t, quantity, game.openingFitInvoices(quantity)));
     }
 
     /** A distinct site, or a later order in a run, prices alternatives in its own quote context. */
@@ -334,13 +334,13 @@ public final class EquipmentFit {
     /** Legacy buildings with no saved fitout are already on the stack when their equipment is chosen. */
     static Set<String> fittedAtCompletion(Game game, BuildingsTemplate t, long completed) {
         return NewUnit.standingWhile(() -> chosenForNew(game, t, completed, completed, true,
-                fit -> game.quoteBuildWithFitout(fit, completed).total, FleetPlan.ProjectedCity.EMPTY));
+                game.openingFitInvoices(completed), FleetPlan.ProjectedCity.EMPTY));
     }
 
     /** A legacy site has no recorded fit. Preview the finish decision at today's prices. */
     static Set<String> fittedOnSite(Game game, BuildingsTemplate t, long loose) {
         return NewUnit.standingWhile(() -> chosenForNew(game, t, loose, 0, true,
-                fit -> game.quoteBuildWithFitout(fit, loose).total, FleetPlan.ProjectedCity.EMPTY));
+                game.openingFitInvoices(loose), FleetPlan.ProjectedCity.EMPTY));
     }
 
     private static Set<String> chosenForNew(Game game, BuildingsTemplate t, long quantity, long completing,

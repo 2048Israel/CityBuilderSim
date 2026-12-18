@@ -7246,8 +7246,9 @@ public class BuildingManager {
         return abroadOfOrder(now, 0, 0, pointsEach, n, of, java.util.Map.of());
     }
 
-    private OrderAbroad abroadOfOrder(ForeignTerms now, double pointsAhead, double abroadAhead, double pointsEach, long n,
-                                      BuildingsTemplate of, java.util.Map<BuildingsTemplate, Double> siteAhead) {
+    /** A fit decision holds the current terms while each alternative projects its own order and the run's earlier sites. */
+    OrderAbroad abroadOfOrder(ForeignTerms now, double pointsAhead, double abroadAhead, double pointsEach, long n,
+                              BuildingsTemplate of, java.util.Map<BuildingsTemplate, Double> siteAhead) {
         if (now == null) return null;
         double ahead = Double.isNaN(pointsAhead) ? 0 : Math.max(0, pointsAhead);
         double away = Double.isNaN(abroadAhead) ? 0 : Math.max(0, Math.min(ahead, abroadAhead));
