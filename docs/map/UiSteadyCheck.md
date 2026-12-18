@@ -1,4 +1,4 @@
-# UiSteadyCheck.java - 291 lines · 8 methods · 2 constants · harnesses
+# UiSteadyCheck.java - 297 lines · 8 methods · 2 constants · harnesses
 
 `ham/citybuildersim/UiSteadyCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -60,13 +60,13 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 52 | 240 | **type** `public class UiSteadyCheck` | The window holds still: a redraw with nothing changed changes nothing on screen, and a month keeps the player's place. |
+| 52 | 246 | **type** `public class UiSteadyCheck` | The window holds still: a redraw with nothing changed changes nothing on screen, and a month keeps the player's place. |
 | 57 | 4 | `static void check(String label, boolean ok)` |  |
 | 62 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 73 | 20 | `public static void main(String[] args) throws Exception` |  |
-| 94 | 170 | `static void run() throws Exception` |  |
-| 266 | 4 | `static String foundedAs(Game g)` | How the city was founded, as words: its name, its worlds' seeds, its equipment and its money (Game.getFounding() is a new record each time). |
-| 272 | 7 | `static String hooks(String page, double[] up, double[] redrawn)` | Section 5's lines for a page's redraw: what stood over the map before it, and after. |
-| 281 | 4 | `static boolean still(double[] a, double[] b)` | Whether two readings of hooks() are the same to a layout's rounding. |
-| 287 | 4 | `static String line(String label, boolean ok, String detail)` | One assertion's line, counted, for a section printed after the walk. |
+| 94 | 176 | `static void run() throws Exception` |  |
+| 272 | 4 | `static String foundedAs(Game g)` | How the city was founded, as words: its name, its worlds' seeds, its equipment and its money (Game.getFounding() is a new record each time). |
+| 278 | 7 | `static String hooks(String page, double[] up, double[] redrawn)` | Section 5's lines for a page's redraw: what stood over the map before it, and after. |
+| 287 | 4 | `static boolean still(double[] a, double[] b)` | Whether two readings of hooks() are the same to a layout's rounding. |
+| 293 | 4 | `static String line(String label, boolean ok, String detail)` | One assertion's line, counted, for a section printed after the walk. |
 

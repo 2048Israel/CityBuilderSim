@@ -172,13 +172,19 @@ public class UiSteadyCheck {
                         String.format("page %.1fx%.1f then up to %.1fx%.1f, root %.1fx%.1f in %.1fx%.1f",
                                 b.pageWidth, b.pageHeight, widest, tallest, last.rootWidth, last.rootHeight, last.windowWidth, last.windowHeight)));
 
-                if (bench.placePage(PLACE) >= 0) {
+                double before = bench.placePage(PLACE);
+                if (before >= 0) {
                     KeptScrollReading reading = bench.pageReading();
                     bench.month();
                     var held = bench.pageWordsHeld(reading);
-                    boolean ok = held.lost() == null;
-                    s4.append(line("4. " + page + ": a month keeps the words in view at their pixel", ok,
-                            held.witness() == null ? held.lost() : held.lost() + ", " + held.witness()));
+                    double[] after = bench.pageHold();
+                    boolean ok = after[0] >= 0 && held.lost() == null;
+                    String detail = held.lost() == null
+                            ? String.format("%.1f px before, %.1f after, of %.1f", before, after[0], after[1])
+                            : held.lost();
+                    s4.append(line("4. " + page + ": a month keeps the words in view on the page's scroller", ok,
+                            after[0] < 0 ? String.format("%.1f px before, no page scroller after", before)
+                                    : detail + (held.witness() != null ? " (" + held.witness() + ")" : "")));
                     if (!ok) placePages[0]++;
                 }
                 if (hooks) {

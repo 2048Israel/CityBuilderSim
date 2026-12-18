@@ -442,6 +442,12 @@ public class LandManager {
     /** The dry ground that is room for something (ET5): the owned less the unlinked landmasses' - getOwnedSqFt() while nothing is unlinked. What the free ground, the share used and the zones read. */
     public double getLinkedOwnedSqFt() { return linkedOwned(); }
 
+    /** The linked dry ground a building may stand on (flat and foothill, excluding steep slopes; REV-LND1-B #5): exact denominator of getUsedShare(). */
+    public double getLinkedBuildableDrySqFt() {
+        double slope = linkedSlopeSqFt();
+        return slope > 0 ? Math.max(0, linkedOwned() - slope) : linkedOwned();
+    }
+
     /** The built ground that is on linked landmasses (ET5): getAllocatedSqFt() while nothing is unlinked. */
     public double getLinkedAllocatedSqFt() { return linkedAllocated(); }
 

@@ -153,6 +153,7 @@ public final class SteadyBench {
         return FollowBench.fx(() -> ham.citybuildersim.KeptScrollReading.take(PagePictures.pageScroller(stage.getScene().getRoot())));
     }
 
+    /** The KAN1 anchoring verdict and surviving word measured on the same JavaFX turn. */
     public FrameBench.WordHold pageWordsHeld(ham.citybuildersim.KeptScrollReading before) throws Exception {
         return FollowBench.fx(() -> {
             ScrollPane sp = PagePictures.pageScroller(stage.getScene().getRoot());

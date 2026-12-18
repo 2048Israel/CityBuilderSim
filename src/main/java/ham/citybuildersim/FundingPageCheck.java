@@ -1134,73 +1134,71 @@ public final class FundingPageCheck {
                 p.close();
             }
         }
-        // The map's card: its bond's button and its note's chip, each the real node (REV-CUR1 delta 5, 5: the chip told nothing).
-        for (boolean note : new boolean[] {false, true}) {
-            LandPage p = (LandPage) page(true, "fp-sweep-map-" + (note ? "note" : "bond"), .5);
+        // LND1-B: quick pick on the main map -> Your pick "Buy for ... on credit" unfolds inline funding; loan buttons hold-refuse across currency reforms.
+        {
+            LandPage p = (LandPage) page(true, "fp-sweep-map-pick", .5);
             try {
-                for (BorrowBench.Hold hold : note ? List.of(BorrowBench.Hold.values()) : BorrowBench.Hold.CROSSING) {
-                    String on = "the map's card, its " + (note ? "note's chip" : "bond's button") + ", " + words(hold) + ": ";
-                    check(on + "fixture: the land office's tools are on the map", p.b.mapTools());
-                    check(on + "fixture: \"Select every offer\" puts the offers on the card", p.b.click(FundingBench.chipSays("Select every offer")));
-                    List<Integer> picks = p.b.mapPicks();
+                for (BorrowBench.Hold hold : BorrowBench.Hold.CROSSING) {
+                    String on = "the land panel's quick-pick funding, " + words(hold) + ": ";
+                    check(on + "fixture: the land office's buying tools are on beside the panel", p.b.mapTools());
+                    List<Integer> picks = p.b.pickLargestQuick();
+                    check(on + "fixture: largest quick pick lays parcels on the map", !picks.isEmpty());
+                    if (picks.isEmpty()) continue;
                     p.b.change(() -> p.g.setCashForTest(p.g.landPriceLocal(picks) * .5));
                     p.g.getInbox().reset();
                     List<String> presses = p.b.mapPresses(4_000);
-                    List<FundingBench.Card> loans = p.b.mapCards(picks);
-                    boolean offered = !picks.isEmpty() && loans.size() > (note ? 1 : 0) && presses.stream().anyMatch(w -> w.startsWith("Issue a "));
-                    check(on + "fixture: short, the card offers its loans (" + picks.size() + " offers, " + presses + ")", offered);
-                    if (!offered) continue;
-                    String noteName = note ? loans.get(1).name() + " · " : null;
-                    java.util.function.Predicate<javafx.scene.Node> which = note ? FundingBench.chipSays(noteName)
-                            : FundingBench.paper("Issue a ", " and buy");
-                    heldRefused(on, p, hold, which, () -> picks.stream().filter(id -> bought(p.g, id)).count(), () -> {
+                    check(on + "fixture: Your pick shows Buy ... on credit (" + presses + ")",
+                            presses.stream().anyMatch(w -> w.startsWith("Buy for ") && w.endsWith(" on credit")));
+                    check(on + "fixture: clicking Buy ... on credit unfolds funding for the picked parcels",
+                            p.b.click(FundingBench.paper("Buy for ", " on credit")) && picks.equals(p.b.landFunding()));
+                    String bondMain = null;
+                    for (FundingBench.Card c : p.b.landCards(picks)) if (c.way() == Way.BOND) bondMain = c.button();
+                    check(on + "fixture: the unfolded funding offers a bond card", bondMain != null);
+                    if (bondMain == null) continue;
+                    String wantBond = bondMain;
+                    heldRefused(on, p, hold, FundingBench.paper(wantBond), () -> picks.stream().filter(id -> bought(p.g, id)).count(), () -> {
                         p.b.mapPresses(4_000);
-                        List<FundingBench.Card> now = p.b.mapCards(picks);
-                        return !note ? FundingBench.paper("Issue a ", " and buy") : now.size() > 1 ? FundingBench.chipSays(now.get(1).name() + " · ") : null;
+                        for (FundingBench.Card c : p.b.landCards(picks)) if (c.way() == Way.BOND) return FundingBench.paper(c.button());
+                        return null;
                     });
-                    p.b.click(FundingBench.chipSays("Back to the land office"));
+                    p.b.leaveLandOffice();
                 }
             } finally {
                 p.close();
             }
         }
         bestOffer();
-        // The map's head (REV-CUR1 delta 5, 1): Select every offer, Fit and Back carry no money, built once, and work after a reform, the map
-        // reopened too; so do the card's "All the ways to pay" and the page's "More ways to borrow".
+        // LND1-B: the Land office panel's quick picks, Clear, Buy on credit, and closing the panel all work cleanly after currency reforms.
         LandPage p = (LandPage) page(true, "fp-sweep-head", .5);
         try {
             for (int round = 0; round < 2; round++) {
-                String on = round == 0 ? "after a reform, " : "after another, the map reopened, ";
-                check(on + "fixture: the land office's tools are on the map", p.b.mapTools());
+                String on = round == 0 ? "after a reform, " : "after another, the office reopened, ";
+                check(on + "fixture: the land office's buying tools are on beside the panel", p.b.mapTools());
                 p.b.change(() -> p.g.reformCurrencyForTest(10));
-                boolean every = p.b.click(FundingBench.chipSays("Select every offer"));
-                check(on + "\"Select every offer\" puts the offers on the card (" + p.b.mapPicks().size() + ")", every && !p.b.mapPicks().isEmpty());
-                double[] view = p.b.mapView();
-                if (view != null) p.b.mapLookAt(view[0] + 4_000, view[1] + 4_000, view[2] * 4);
-                double[] away = p.b.mapView();
-                boolean fit = p.b.click(FundingBench.chipSays("Fit"));
-                double[] fitted = p.b.mapView();
-                check(on + "\"Fit\" brings the view back (" + Arrays.toString(away) + " to " + Arrays.toString(fitted) + ")", fit && away != null && !Arrays.equals(away, fitted));
-                List<Integer> picks = p.b.mapPicks();
+                List<Integer> picks = p.b.pickLargestQuick();
+                check(on + "laying a quick pick puts parcels into Your pick (" + picks.size() + ")", !picks.isEmpty());
                 p.b.change(() -> p.g.setCashForTest(p.g.landPriceLocal(picks) * .5));
                 p.b.mapPresses(4_000);
-                boolean ways = p.b.click(FundingBench.chipSays("All the ways to pay"));
-                check(on + "the card's \"All the ways to pay\" opens the office's funding for the offers (" + p.b.landFunding() + ")", ways && picks.equals(p.b.landFunding()));
-                check(on + "fixture: the land office's tools are on the map again", p.b.mapTools());
-                boolean back = p.b.click(FundingBench.chipSays("Back to the land office"));
-                check(on + "\"Back to the land office\" puts the map away", back && !p.b.onMap());
+                boolean credit = p.b.click(FundingBench.paper("Buy for ", " on credit"));
+                check(on + "\"Buy for ... on credit\" unfolds funding for the picked parcels (" + p.b.landFunding() + ")", credit && picks.equals(p.b.landFunding()));
+                boolean clear = p.b.click(FundingBench.chipSays("Clear"));
+                check(on + "\"Clear\" clears the pick and folds funding", clear && p.b.mapPicks().isEmpty() && p.b.landFunding() == null);
+                p.b.leaveLandOffice();
+                check(on + "leaving the land office puts buying tools away", !p.b.onMap());
             }
-            // A press on Back held across a reform is aborted with every other (REV-CUR1 delta 6, A): its release does nothing, the inbox
-            // says so, and the next click on it works.
+            // A press on Clear held across a reform is aborted with every other (REV-CUR1 delta 6, A): its release does nothing, the inbox says so, and the next click works.
             for (BorrowBench.Hold hold : BorrowBench.Hold.CROSSING) {
-                String on = "\"Back to the land office\" held across a reform, " + words(hold) + ": ";
-                check(on + "fixture: the land office's tools are on the map", p.b.mapTools());
+                String on = "\"Clear\" held across a reform, " + words(hold) + ": ";
+                check(on + "fixture: the land office's buying tools are on beside the panel", p.b.mapTools());
+                List<Integer> picks = p.b.pickLargestQuick();
+                check(on + "fixture: a quick pick is active", !picks.isEmpty());
                 p.g.getInbox().reset();
-                int[] held = p.b.hold(hold, FundingBench.chipSays("Back to the land office"), () -> p.g.reformCurrencyForTest(10));
+                int[] held = p.b.hold(hold, FundingBench.chipSays("Clear"), () -> p.g.reformCurrencyForTest(10));
                 check(on + "fixture: held while a reform landed", held != null && held[1] > held[0]);
-                check(on + "its release does nothing: the map stays", p.b.onMap());
+                check(on + "its release does nothing: the pick stays", !p.b.mapPicks().isEmpty());
                 check(on + "...and the inbox says the money was reformed", refusedIn(p.g));
-                check(on + "...and a click after puts the map away", p.b.click(FundingBench.chipSays("Back to the land office")) && !p.b.onMap());
+                check(on + "...and a click after clears the pick", p.b.click(FundingBench.chipSays("Clear")) && p.b.mapPicks().isEmpty());
+                p.b.leaveLandOffice();
             }
         } finally {
             p.close();

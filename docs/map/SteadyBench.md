@@ -1,4 +1,4 @@
-# SteadyBench.java - 384 lines · 32 methods · 4 constants · interface
+# SteadyBench.java - 385 lines · 32 methods · 4 constants · interface
 
 `ham/citybuildersim/ui/SteadyBench.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -22,8 +22,8 @@
 
 | line | section |
 |---:|---|
-| 211 | · the measure |
-| 348 | · the fixtures: each fault caused, and seen |
+| 212 | · the measure |
+| 349 | · the fixtures: each fault caused, and seen |
 
 ## Constants
 
@@ -32,7 +32,7 @@
 | 37 | `SteadyBench.STILL` | `0.5` | A node that moves less than this between two measures has not moved (px): a layout's rounding. |
 | 40 | `SteadyBench.ARRIVE_MS` | `1500` | The longest a page is left after it opens before it is measured: its arrival's animations (a dial's arc, a waterfall's bars; the longest, 1.1 s) run their course (ms); it is measured sooner once still (Arrival, SSP1). |
 | 43 | `SteadyBench.SCROLLS` | `40` | A page scroller holds more than its window when its content is this much taller (px), as the pictures take it. |
-| 164 | `SteadyBench.HOOKS` | `List.of("map-card", "map-lit", "map-panel")` | The pages of the walk with something standing over the map (UX5): the card of a building, a set lit, a set lit beside a page. |
+| 165 | `SteadyBench.HOOKS` | `List.of("map-card", "map-lit", "map-panel")` | The pages of the walk with something standing over the map (UX5): the card of a building, a set lit, a set lit beside a page. |
 
 ## Fields (state)
 
@@ -42,17 +42,17 @@
 | 46 | `private UserInterface ui` |  |
 | 47 | `private Stage stage` |  |
 | 48 | `private List<PagePictures.Page> walk` |  |
-| 215 | `final Map<Node, double[]> nodes` |  |
-| 216 | `final Map<ScrollPane, Double> places` |  |
-| 218 | `public double pageWidth` | The page scroller's content (width, height), or NaN with no page scroller. |
-| 220 | `public double rootWidth, rootHeight, windowWidth, windowHeight` | The window's root, and the window (width, height). |
-| 304 | `public final List<String> moved` |  |
+| 216 | `final Map<Node, double[]> nodes` |  |
+| 217 | `final Map<ScrollPane, Double> places` |  |
+| 219 | `public double pageWidth` | The page scroller's content (width, height), or NaN with no page scroller. |
+| 221 | `public double rootWidth, rootHeight, windowWidth, windowHeight` | The window's root, and the window (width, height). |
+| 305 | `public final List<String> moved` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 34 | 351 | **type** `public final class SteadyBench` | The real window on a city, page by page, measured for UiSteadyCheck (UX1): every node on the scene, where it sits, and where every scroller stands, before and after a redraw. |
+| 34 | 352 | **type** `public final class SteadyBench` | The real window on a city, page by page, measured for UiSteadyCheck (UX1): every node on the scene, where it sits, and where every scroller stands, before and after a redraw. |
 | 51 | 3 | `public static String startJavaFx()` | Why JavaFX cannot start here, or null when it is up (FollowBench's one start, GB5). |
 | 56 | 21 | `public SteadyBench(Game g) throws Exception` | The game's window on this city, as it lands after a load. |
 | 79 | 3 | `public String size() throws Exception` | The window's size as the stage has it (a headless screen may give less than asked). |
@@ -64,37 +64,37 @@
 | 131 | 11 | `public double placePage(double fraction) throws Exception` | The page's own scroller set to a fraction of its run; its place then, in pixels from its top, or -1 when it does not scroll. |
 | 144 | 6 | `public double[] pageHold() throws Exception` | The page scroller's place and how far it can move, in pixels from its top; {-1, 0} when there is no page scroller. |
 | 152 | 3 | `public ham.citybuildersim.KeptScrollReading pageReading() throws Exception` | The words and scroll offset in the page's viewport before a month. |
-| 156 | 6 | `public FrameBench.WordHold pageWordsHeld(ham.citybuildersim.KeptScrollReading before) throws Exception` |  |
-| 170 | 20 | `public double[] hooks() throws Exception` | What stands over the map, and the map's place (UX5): the view's centre and scale, the open card's building {type, x, y} and box, and the lit legend's box - zeros for what is not up. |
-| 191 | 7 | `private static void box(Region r, double[] out, int at)` |  |
-| 200 | 4 | `static double run(ScrollPane sp)` | How far a scroller can move: its content's height over its window's (px). |
-| 206 | 4 | `static double place(ScrollPane sp)` | A scroller's place, in pixels from its top. |
+| 157 | 6 | `public FrameBench.WordHold pageWordsHeld(ham.citybuildersim.KeptScrollReading before) throws Exception` | The KAN1 anchoring verdict and surviving word measured on the same JavaFX turn. |
+| 171 | 20 | `public double[] hooks() throws Exception` | What stands over the map, and the map's place (UX5): the view's centre and scale, the open card's building {type, x, y} and box, and the lit legend's box - zeros for what is not up. |
+| 192 | 7 | `private static void box(Region r, double[] out, int at)` |  |
+| 201 | 4 | `static double run(ScrollPane sp)` | How far a scroller can move: its content's height over its window's (px). |
+| 207 | 4 | `static double place(ScrollPane sp)` | A scroller's place, in pixels from its top. |
 
-### the measure (lines 211-347)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 214 | 13 | **type** `public static final class Shape` | The window at one moment: every node on the scene with its bounds there, every scroller's place, the page's size. |
-| 223 | 3 | `public int count()` _(in SteadyBench.Shape)_ | How many nodes are on the scene. |
-| 229 | 1 | `public String screen() throws Exception` | The screen on show (UserInterface.currentScreen). |
-| 232 | 1 | `public static String foundingScreen()` | The name the founding page goes by as a screen. |
-| 235 | 7 | `public List<String> words() throws Exception` | Every word on show in the window, in the order drawn. |
-| 243 | 4 | `private static void wordsUnder(Node n, List<String> out)` |  |
-| 249 | 10 | `public List<String> answers() throws Exception` | What each of step 2's questions has lit, in their order ("None", "Lean", "Generous"; null where Fine-tune moved its dials off every answer). |
-| 261 | 1 | `public static List<String> dialNames()` | The words of Fine-tune's five dials, in their order: on show when it is open. |
-| 264 | 7 | `public String founding(String field) throws Exception` | What a field of the founding page holds, as the page names it ("worldSeed", "earth"): the world its picture stands on. |
-| 273 | 3 | `public Shape shape() throws Exception` | The window as it is now. |
-| 278 | 15 | `static Shape measure(Scene sc)` | Every node under a scene's root, and its scrollers (package-level, for the bench's own fixtures). |
-| 294 | 7 | `private static void walk(Node n, Shape s)` |  |
-| 303 | 8 | **type** `public static final class Diff` | What changed from one measure to the next: nodes moved or resized, made, let go, scrollers moved. |
-| 307 | 3 | `public static String few(List<String> l)` _(in SteadyBench.Diff)_ | The first few of a list, for a FAIL line: "Label "1,888" +12.0,+0.0; VBox ..." |
-| 313 | 26 | `public static Diff compare(Shape a, Shape b)` | From a to b: every node on both that moved or changed size, every node on one only, every scroller on both whose place moved. |
-| 341 | 6 | `static String name(Node n)` | A node as a FAIL line names it: its class, its text if it has one, its style class. |
-
-### the fixtures: each fault caused, and seen (lines 348-384)
+### the measure (lines 212-348)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 356 | 23 | `public static int[][] fixtures() throws Exception` | The measure's own proof, on a scene of its own: a page of labels in a scroller, measured, then each fault the harness looks for caused once - a label put in another's place (made and lost), a box made taller (moved: e... |
-| 381 | 3 | `public void close() throws Exception` | The stage put away. |
+| 215 | 13 | **type** `public static final class Shape` | The window at one moment: every node on the scene with its bounds there, every scroller's place, the page's size. |
+| 224 | 3 | `public int count()` _(in SteadyBench.Shape)_ | How many nodes are on the scene. |
+| 230 | 1 | `public String screen() throws Exception` | The screen on show (UserInterface.currentScreen). |
+| 233 | 1 | `public static String foundingScreen()` | The name the founding page goes by as a screen. |
+| 236 | 7 | `public List<String> words() throws Exception` | Every word on show in the window, in the order drawn. |
+| 244 | 4 | `private static void wordsUnder(Node n, List<String> out)` |  |
+| 250 | 10 | `public List<String> answers() throws Exception` | What each of step 2's questions has lit, in their order ("None", "Lean", "Generous"; null where Fine-tune moved its dials off every answer). |
+| 262 | 1 | `public static List<String> dialNames()` | The words of Fine-tune's five dials, in their order: on show when it is open. |
+| 265 | 7 | `public String founding(String field) throws Exception` | What a field of the founding page holds, as the page names it ("worldSeed", "earth"): the world its picture stands on. |
+| 274 | 3 | `public Shape shape() throws Exception` | The window as it is now. |
+| 279 | 15 | `static Shape measure(Scene sc)` | Every node under a scene's root, and its scrollers (package-level, for the bench's own fixtures). |
+| 295 | 7 | `private static void walk(Node n, Shape s)` |  |
+| 304 | 8 | **type** `public static final class Diff` | What changed from one measure to the next: nodes moved or resized, made, let go, scrollers moved. |
+| 308 | 3 | `public static String few(List<String> l)` _(in SteadyBench.Diff)_ | The first few of a list, for a FAIL line: "Label "1,888" +12.0,+0.0; VBox ..." |
+| 314 | 26 | `public static Diff compare(Shape a, Shape b)` | From a to b: every node on both that moved or changed size, every node on one only, every scroller on both whose place moved. |
+| 342 | 6 | `static String name(Node n)` | A node as a FAIL line names it: its class, its text if it has one, its style class. |
+
+### the fixtures: each fault caused, and seen (lines 349-385)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 357 | 23 | `public static int[][] fixtures() throws Exception` | The measure's own proof, on a scene of its own: a page of labels in a scroller, measured, then each fault the harness looks for caused once - a label put in another's place (made and lost), a box made taller (moved: e... |
+| 382 | 3 | `public void close() throws Exception` | The stage put away. |
 
