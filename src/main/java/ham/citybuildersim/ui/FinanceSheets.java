@@ -64,18 +64,18 @@ final class FinanceSheets {
         boolean dollars = FinancesScreen.holdsDollars(desk), floats = false;
         for (BookDesk.Line l : desk.lines()) floats |= l.debt() instanceof FloatingRateNote;
         List<Group> groups = new ArrayList<>();
-        groups.add(new Group("TO CLOSE IT NOW", List.of(Column.of("closed", "If closed now", in, 116), new Column("close", "", "", 98, true))));
-        if (dollars) groups.add(new Group("SINCE IT WAS SOLD", List.of(Column.of("move", Money.ours() + "'s move", in, 110))));
-        groups.add(new Group("THE LINE, AS SOLD", List.of(Column.of("face", "Face", in, 92), Column.of("coupon", "Coupon", "a year", floats ? 136 : 106), Column.of("issue", "Issue yield", "a year", 88))));
-        groups.add(new Group("THE MARKET TODAY", List.of(Column.of("price", "Price", "per 100", 78), Column.of("yield", "Yield", "a year", 82), Column.of("worth", "Worth", in, 92))));
-        groups.add(new Group("THE BOOKS", List.of(Column.of("carried", "Carried", in, 92), Column.of("vsFace", "Face less worth", in, 116))));
-        groups.add(new Group("RISK, AND WHO HOLDS IT", List.of(Column.of("duration", "Duration", "years", 78), new Column("holders", "Holders", "", 100, true))));
+        groups.add(new Group("BUYBACK AT FAIR VALUE", List.of(Column.of("closed", "Gain (loss)", in, 116), new Column("close", "", "", 98, true))));
+        if (dollars) groups.add(new Group("SINCE ISSUE", List.of(Column.of("move", Money.ours() + " effect", in, 110))));
+        groups.add(new Group("ISSUE", List.of(Column.of("face", "Face value", in, 92), Column.of("coupon", "Coupon", "Annual", floats ? 136 : 106), Column.of("issue", "Issue yield", "Annual", 88))));
+        groups.add(new Group("MARKET", List.of(Column.of("price", "Price", "per 100", 78), Column.of("yield", "Yield", "Annual", 82), Column.of("worth", "Market value", in, 92))));
+        groups.add(new Group("ACCOUNTING", List.of(Column.of("carried", "Book value", in, 92), Column.of("vsFace", "Face − market", in, 116))));
+        groups.add(new Group("RISK AND HOLDERS", List.of(Column.of("duration", "Duration", "years", 78), new Column("holders", "Holders", "", 100, true))));
         List<Row> rows = new ArrayList<>();
         for (BookDesk.Line l : desk.lines()) {
             Debt debt = l.debt();
             boolean linker = debt instanceof InflationLinkedBond, floater = debt instanceof FloatingRateNote;
             List<Cell> cells = new ArrayList<>();
-            cells.add(gain(l.ifClosedNow(), unit).over(ofCarried(l.ifClosedNowShare()), "What the statement books buying it back at today's fair price: " + signedWords(l.ifClosedNow()) + "."));
+            cells.add(gain(l.ifClosedNow(), unit).over(ofCarried(l.ifClosedNowShare()), "Gain (loss) at fair value · " + signedWords(l.ifClosedNow())));
             cells.add(Cell.drawn(Double.NaN, () -> closeButton(l, close)));
             if (dollars) cells.add(debt.isForeign() ? gain(l.exchangeSinceSold(), unit).over(ofCarried(l.exchangeShare()), null) : Cell.of("—", 0).in(Palette.TEXT_MUTED));
             cells.add(Cell.of(Formats.cell(l.face(), unit), l.face()).in(Palette.TEXT_HEAD));
@@ -90,7 +90,7 @@ final class FinanceSheets {
             cells.add(Cell.of(String.format("%.1f", l.duration()), l.duration()));
             cells.add(Cell.drawn(Double.NaN, () -> segmentBar(holderParts(l), 1, null, 80, 6)));
             rows.add(Row.of(debt, pieceName(debt), lineSub(l), cells, () -> open.accept(debt)).tagged(pieceTag(debt), bookKindColour(debt.getType()))
-                    .tipped(pieceName(debt) + ", " + lineSub(l) + ": a click opens its page."));
+                    .tipped(pieceName(debt) + ", " + lineSub(l)));
         }
         List<Cell> foot = new ArrayList<>();
         foot.add(gain(desk.ifClosedNow(), unit).over(ofCarried(desk.ifClosedNowShare()), null));
@@ -107,11 +107,11 @@ final class FinanceSheets {
         foot.add(Cell.words(""));
         foot.add(Cell.words(""));
         int n = desk.lines().size();
-        return new Sheet("Line", 272, groups, rows, Row.of("the book", "The book", n + (n == 1 ? " line, " : " lines, ") + Money.money(desk.coupon()) + " coupon a month", foot, null));
+        return new Sheet("Line", 272, groups, rows, Row.of("the book", "The book", n + (n == 1 ? " issue · " : " issues · ") + Money.money(desk.coupon()) + " monthly coupons", foot, null));
     }
 
-    private static final String FLOATER_YIELD = "A floater has no fixed yield: this is the return on the payments the market expects of it at today's price, the dial following its expected path.";
-    private static final String LINKED_YIELD = "A linked bond's real yield: the return over the price index. Its nominal yield is in its page.";
+    private static final String FLOATER_YIELD = "Yield uses expected policy rates and the current price. Floating rates can change.";
+    private static final String LINKED_YIELD = "Real yield excludes inflation. The issue shows the nominal yield.";
 
     /** A line's coupon in the table: a bill "discount", a floater "policy + 18 bp", a linker "1.63% real", the rest in hundredths, so no coupon is a fraction's glyph the figures' face has not got. */
     static String coupon(BookDesk.Line l) {
@@ -126,21 +126,21 @@ final class FinanceSheets {
     /** The line under a line's name: its term, when it was sold, what it has left, and whether it was reopened or can be called. */
     static String lineSub(BookDesk.Line l) {
         Debt debt = l.debt();
-        StringBuilder s = new StringBuilder(termWords(debt.getDuration())).append(" · sold ").append(CityCalendar.formatShort(debt.getMonthStarted()))
+        StringBuilder s = new StringBuilder(termWords(debt.getDuration())).append(" · Issued ").append(CityCalendar.formatShort(debt.getMonthStarted()))
                 .append(" · ").append(l.monthsLeft()).append(l.monthsLeft() == 1 ? " month left" : " months left");
-        if (debt.getSales().size() > 1) s.append(" · reopened");
-        if (debt instanceof LongTermBond bond && bond.isCallable()) s.append(" · call from ").append(CityCalendar.formatShort(bond.getFirstCallMonth()));
+        if (debt.getSales().size() > 1) s.append(" · Reopened");
+        if (debt instanceof LongTermBond bond && bond.isCallable()) s.append(" · Callable from ").append(CityCalendar.formatShort(bond.getFirstCallMonth()));
         return s.toString();
     }
 
     private static Button closeButton(BookDesk.Line l, Consumer<Debt> close) {
         Button b = Kept.of(Button.class, Button::new);
-        b.setText("Close it now");
+        b.setText("Buy back");
         b.setFocusTraversable(false);
         b.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         b.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT) + " -fx-padding: 3 6 3 6; -fx-background-radius: 6; -fx-border-radius: 6; -fx-background-color: "
                 + Palette.CONTROL + "; -fx-border-color: " + Palette.CONTROL_EDGE + "; -fx-cursor: hand;");
-        Kept.tip(b, "Close " + pieceName(l.debt()) + " now: the page for buying it back, in whole or in part. The figure beside it is at fair; the page shows what the auction would book, at the holders' asks.", 600);
+        Kept.tip(b, "Buy back " + pieceName(l.debt()) + ". Compare fair value with actual offers.", 600);
         Kept.give(b.onActionProperty(), e -> close.accept(l.debt()));
         // The click is the button's, not the row's: the rest of the row opens the line's page.
         Kept.give(b.onMouseClickedProperty(), javafx.scene.input.MouseEvent::consume);
@@ -174,7 +174,7 @@ final class FinanceSheets {
                 Cell.of(StatementView.change(amortised, unit), amortised)));
         if (repaid) foot.add(Cell.of(Formats.cell(back, unit), back));
         foot.add(Cell.words(""));
-        return new Sheet("Month", 86, List.of(new Group("", cols)), rows, Row.of("months", "In all", null, foot, null));
+        return new Sheet("Month", 86, List.of(new Group("", cols)), rows, Row.of("months", "Total", null, foot, null));
     }
 
     /* ----- the bond market ----- */
@@ -198,13 +198,13 @@ final class FinanceSheets {
         Formats.Unit unit = Formats.Unit.ofRows(market.totalFace());
         for (CorporateBond b : bonds) unit = unit == null ? Formats.Unit.ofRows(b.face()) : unit;
         String in = header(unit);
-        List<Column> holders = new ArrayList<>(List.of(Column.of("households", "Households", in, 98), Column.of("bank", "The bank", in, 92), Column.of("companies", "Companies", in, 92),
-                Column.of("world", "The world", in, 92), Column.of("city", "Your fund", in, 92)));
+        List<Column> holders = new ArrayList<>(List.of(Column.of("households", "Households", in, 98), Column.of("bank", "Bank", in, 92), Column.of("companies", "Companies", in, 92),
+                Column.of("world", "Abroad", in, 92), Column.of("city", "City fund", in, 92)));
         if (kept) holders.add(Column.of("custody", "Unclaimed", in, 92));
         List<Group> groups = List.of(
-                new Group("THE ISSUE", List.of(Column.of("face", "Owed", in, 92), Column.of("coupon", "Coupon", "a year", 108), new Column("due", "Falls due", "", 100, true))),
-                new Group("WHO HOLDS IT", holders),
-                new Group("THE MARKET TODAY", List.of(Column.of("worth", "Worth", "per 100", 80), Column.of("yield", "Its yield", "a year", 80), Column.of("last", "Last traded", "per 100", 96))));
+                new Group("ISSUE", List.of(Column.of("face", "Face value", in, 92), Column.of("coupon", "Coupon", "Annual", 108), new Column("due", "Due", "", 100, true))),
+                new Group("HOLDERS", holders),
+                new Group("MARKET", List.of(Column.of("worth", "Fair price", "per 100", 80), Column.of("yield", "Yield", "Annual", 80), Column.of("last", "Last trade", "per 100", 96))));
         List<Row> rows = new ArrayList<>();
         if (flat || some) {
             for (CorporateBond b : bonds) rows.add(bond(market, b, month, unit, kept, book));
@@ -226,7 +226,7 @@ final class FinanceSheets {
         if (kept) foot.add(held(custody, unit));
         foot.addAll(NO_MARKET);
         int n = bonds.size(), businesses = market.byIssuer().size();
-        Sheet sheet = new Sheet("Bond", 240, groups, rows, Row.of("the market", "The bond market", n + (n == 1 ? " bond of " : " bonds of ") + businesses + (businesses == 1 ? " business" : " businesses"), foot, null));
+        Sheet sheet = new Sheet("Bond", 240, groups, rows, Row.of("the market", "The bond market", n + (n == 1 ? " bond · " : " bonds · ") + businesses + (businesses == 1 ? " business" : " businesses"), foot, null));
         return some ? sheet.found(asked) : sheet;
     }
 
@@ -243,9 +243,9 @@ final class FinanceSheets {
         if (kept) cells.add(held(b.custody(), unit));
         cells.add(Cell.of(FinancesScreen.per100(worth), worth));
         cells.add(Cell.of(pct2(market.modelYield(b, month)), market.modelYield(b, month)));
-        cells.add(Double.isNaN(last) ? Cell.of("—", Double.NaN).in(Palette.TEXT_MUTED) : Cell.of(FinancesScreen.per100(last), last).over(pct2(market.lastYield(b, month)), "The yield at its last trade, " + CityCalendar.format(market.bookOf(b).lastTradeMonth()) + "."));
-        return Row.of("bond:" + b.id(), bondName(b), "sold " + CityCalendar.formatShort(b.issueMonth()) + " · " + CityCalendar.until(month, b.maturityMonth()), cells, () -> book.accept(b.id()))
-                .tipped(bondName(b) + ": a click opens its book.").askedBy(asked(b));
+        cells.add(Double.isNaN(last) ? Cell.of("—", Double.NaN).in(Palette.TEXT_MUTED) : Cell.of(FinancesScreen.per100(last), last).over(pct2(market.lastYield(b, month)), "Yield at last trade · " + CityCalendar.format(market.bookOf(b).lastTradeMonth())));
+        return Row.of("bond:" + b.id(), bondName(b), "Issued " + CityCalendar.formatShort(b.issueMonth()) + " · " + CityCalendar.until(month, b.maturityMonth()), cells, () -> book.accept(b.id()))
+                .tipped(bondName(b) + " · Open order book").askedBy(asked(b));
     }
 
     private static Cell held(double v, Formats.Unit unit) {
@@ -261,7 +261,7 @@ final class FinanceSheets {
         double most = 0;
         for (CorporateBond b : bonds) most = Math.max(most, b.face());
         Formats.Unit unit = Formats.Unit.ofRows(most);
-        List<Group> groups = List.of(new Group("", List.of(Column.of("face", "Owed", header(unit), 88), Column.of("coupon", "Coupon", "a year", 76), Column.of("worth", "Worth", "per 100", 76))));
+        List<Group> groups = List.of(new Group("", List.of(Column.of("face", "Face value", header(unit), 88), Column.of("coupon", "Coupon", "Annual", 76), Column.of("worth", "Fair price", "per 100", 76))));
         List<Row> rows = new ArrayList<>();
         for (CorporateBond b : bonds) {
             double worth = market.modelPrice(b, month);

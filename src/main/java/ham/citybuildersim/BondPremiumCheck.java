@@ -1207,21 +1207,21 @@ public class BondPremiumCheck {
         out.printf("   the bars: owns $%,.6fk, owes $%,.6fk; \"%s\" / \"%s\"%n", b.owns(), b.owes(), b.ownsWords(), b.owesWords());
         close("the owns bar, drawn whole, less what it has set aside, ends at the sheet's assets: the premium is not on it", b.owns() + allowance,
                 assets, tol);
-        Pieces.Tick setAside = SheetBars.named(b.ownsTicks(), "less set aside");
+        Pieces.Tick setAside = SheetBars.named(b.ownsTicks(), "Less allowance");
         if (allowance < 0 && fixture("fixture: ...its net tick is drawn", setAside != null)) {
             close("...its net tick at the sheet's assets", setAside.at(), assets, tol);
         }
         close("the owes bar, drawn whole, less the premium, ends at the sheet's liabilities and equity", b.owes() - premium, net, tol);
-        Pieces.Tick less = SheetBars.named(b.owesTicks(), "less its premium");
+        Pieces.Tick less = SheetBars.named(b.owesTicks(), "Less premium");
         if (fixture("fixture: ...the premium is the tick at its net, named", less != null)) {
             close("...that tick at the sheet's liabilities and equity (the key's and the statement's total)", less.at(), net, tol);
             close("...which is the owns bar's net: the two bars meet at one figure", less.at(), assets, tol);
-            assertTrue("...named with the premium the sheet carries", less.name().equals("less its premium " + b.money().apply(premium)));
+            assertTrue("...named with the premium the sheet carries", less.name().equals("Less premium " + b.money().apply(premium)));
         }
         assertTrue("the owns words say the sheet's assets (the key's and the statement's Total assets)",
-                b.ownsWords().startsWith("Owns " + b.money().apply(assets) + " "));
+                b.ownsWords().startsWith("Assets " + b.money().apply(assets) + " "));
         assertTrue("the owes words say the sheet's liabilities, net of the premium (the key's and the statement's Total liabilities)",
-                b.owesWords().startsWith("Owes " + b.money().apply(liabilities) + " "));
+                b.owesWords().startsWith("Liabilities " + b.money().apply(liabilities) + " "));
         Pieces.Tick ownsThen = SheetBars.named(b.ownsTicks(), null), owesThen = SheetBars.named(b.owesTicks(), null);
         if (fixture("fixture: a year ago is a tick on each bar", ownsThen != null && owesThen != null)) {
             close("a year ago the owns tick is the sheet's assets then", ownsThen.at(), bank.yearAgo(Bank.Sheet.ASSETS), tol);

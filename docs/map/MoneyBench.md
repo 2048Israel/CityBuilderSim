@@ -1,4 +1,4 @@
-# MoneyBench.java - 1,525 lines · 178 methods · 26 constants · interface
+# MoneyBench.java - 1,531 lines · 179 methods · 26 constants · interface
 
 `ham/citybuildersim/ui/MoneyBench.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -8,7 +8,7 @@
 > <p>WHY. A control can say a value the model does not hold - a reading rounded past its step, a chip left lit, a staged set half
 > dropped - and a page in 560 px fails by being cut: neither throws, and KeptBench, which compares a page with itself, sees neither.
 
-**Uses:** [FollowBench](FollowBench.md) (68), [BankScreen](BankScreen.md) (41), [TradeScreen](TradeScreen.md) (36), [CentralDials](CentralDials.md) (22), [CentralBankScreen](CentralBankScreen.md) (19), [Money](Money.md) (12), [SectorStatements](SectorStatements.md) (11), [StatementView](StatementView.md) (10), [Sankey](Sankey.md) (10), [TradeRiver](TradeRiver.md) (9), [PartnersView](PartnersView.md) (7), [SankeyPane](SankeyPane.md) (7), [Alerts](Alerts.md) (6), [FrameBench](FrameBench.md) (5), [PagePictures](PagePictures.md) (5), [PolicyScreen](PolicyScreen.md) (5), [Palette](Palette.md) (4), [Pieces](Pieces.md) (3), [FinancesScreen](FinancesScreen.md) (3), [Bank](Bank.md) (3), [CentralBankStatements](CentralBankStatements.md) (3), [CorporateBond](CorporateBond.md) (3), [FinancesBench](FinancesBench.md) (3), [UserInterface](UserInterface.md) (3), [Game](Game.md) (2), [KeptBench](KeptBench.md) (2), [Formats](Formats.md) (2), [FinanceSheets](FinanceSheets.md) (2), [MapBuildings](MapBuildings.md) (2), [PanelPieces](PanelPieces.md) (2)... and 15 more
+**Uses:** [FollowBench](FollowBench.md) (69), [BankScreen](BankScreen.md) (41), [TradeScreen](TradeScreen.md) (36), [CentralDials](CentralDials.md) (22), [CentralBankScreen](CentralBankScreen.md) (19), [Money](Money.md) (12), [SectorStatements](SectorStatements.md) (11), [StatementView](StatementView.md) (10), [Sankey](Sankey.md) (10), [TradeRiver](TradeRiver.md) (9), [PartnersView](PartnersView.md) (7), [SankeyPane](SankeyPane.md) (7), [Alerts](Alerts.md) (6), [FrameBench](FrameBench.md) (5), [PagePictures](PagePictures.md) (5), [PolicyScreen](PolicyScreen.md) (5), [Palette](Palette.md) (4), [Pieces](Pieces.md) (3), [FinancesScreen](FinancesScreen.md) (3), [Bank](Bank.md) (3), [CentralBankStatements](CentralBankStatements.md) (3), [CorporateBond](CorporateBond.md) (3), [FinancesBench](FinancesBench.md) (3), [UserInterface](UserInterface.md) (3), [Game](Game.md) (2), [Kept](Kept.md) (2), [KeptBench](KeptBench.md) (2), [Formats](Formats.md) (2), [FinanceSheets](FinanceSheets.md) (2), [DebtManager](DebtManager.md) (2)... and 15 more
 
 **Used by (8):** [AlertsBench](AlertsBench.md), [ConstructionBench](ConstructionBench.md), [FinancesBench](FinancesBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [MoneyReformCheck](MoneyReformCheck.md), [PolicyBench](PolicyBench.md), [PolicyPagesCheck](PolicyPagesCheck.md), [RankingsBench](RankingsBench.md)
 
@@ -22,9 +22,9 @@
 | 731 | · the central bank's Its books, Picture \| Statement (UX22) |
 | 791 | · the Bank's switch and the bond market (UX22) |
 | 857 | · the commercial bank's Overview and Lending (UX22) |
-| 1234 | · What we trade, by partner (UX22, mockup 19) |
-| 1413 | · the central bank's Overview and its dials (UX22) |
-| 1445 | · the nodes |
+| 1240 | · What we trade, by partner (UX22, mockup 19) |
+| 1419 | · the central bank's Overview and its dials (UX22) |
+| 1451 | · the nodes |
 
 ## Constants
 
@@ -49,13 +49,13 @@
 | 736 | `MoneyBench.CB_NILS` | `List.of(CentralBankScreen.NIL_INCOME, CentralBankScreen.NIL_SHEET, CentralBan...` |  |
 | 794 | `MoneyBench.PLACES` | `List.of(BankScreen.PLACES)` | The switch's three places, in its order, and the dock the bond market shows a bond's book under. |
 | 795 | `MoneyBench.COMMERCIAL` | `BankScreen.COMMERCIAL, CENTRAL = BankScreen.CENTRAL, BONDS = BankScreen.BONDS...` |  |
-| 867 | `MoneyBench.BORROWERS_LISTED` | `BankScreen.BORROWERS_LISTED` | The most borrowers the panel lists one by one, and how a leverage reads in a row. |
-| 868 | `MoneyBench.OVERVIEW_DOCK` | `BankScreen.OVERVIEW_DOCK, LENDING_DOCK = BankScreen.LENDING_DOCK, CREDIT_TITL...` |  |
-| 1184 | `MoneyBench.RATE_CARD` | `TradeScreen.RATE_CARD, FLOOR_DOCK = TradeScreen.FLOOR_DOCK, TRADE_DOCK = Trad...` | Trade's cards and docks, as the vault page and the Overview key them. |
-| 1195 | `MoneyBench.RIVER_IN` | `List.of("Sold abroad", "Income from abroad, net", "Capital in", "The month's ...` | The bands the river can have, and what is wrong with it drawn in the panel with every one of them, all but the first two px tall. |
-| 1400 | `MoneyBench.SOME_HOMES` | `BankScreen.SOME_HOMES` | Lending's least count of homes a line says (BankScreen.SOME_HOMES). |
-| 1407 | `MoneyBench.EXCHANGE` | `TradeScreen.EXCHANGE_CARD, COVER = TradeScreen.COVER, LEAVE = TradeScreen.LEA...` |  |
-| 1416 | `MoneyBench.INFLATION_CARD` | `CentralBankScreen.INFLATION_CARD, CENTRAL_DOCK = CentralBankScreen.OVERVIEW_D...` | The Overview's card of inflation and trust (a door lands on it), the dock the Overview and the dials dock under, and the dials' verdict, market's path and reform row. |
+| 873 | `MoneyBench.BORROWERS_LISTED` | `BankScreen.BORROWERS_LISTED` | The most borrowers the panel lists one by one, and how a leverage reads in a row. |
+| 874 | `MoneyBench.OVERVIEW_DOCK` | `BankScreen.OVERVIEW_DOCK, LENDING_DOCK = BankScreen.LENDING_DOCK, CREDIT_TITL...` |  |
+| 1190 | `MoneyBench.RATE_CARD` | `TradeScreen.RATE_CARD, FLOOR_DOCK = TradeScreen.FLOOR_DOCK, TRADE_DOCK = Trad...` | Trade's cards and docks, as the vault page and the Overview key them. |
+| 1201 | `MoneyBench.RIVER_IN` | `List.of("Sold abroad", "Income from abroad, net", "Capital in", "The month's ...` | The bands the river can have, and what is wrong with it drawn in the panel with every one of them, all but the first two px tall. |
+| 1406 | `MoneyBench.SOME_HOMES` | `BankScreen.SOME_HOMES` | Lending's least count of homes a line says (BankScreen.SOME_HOMES). |
+| 1413 | `MoneyBench.EXCHANGE` | `TradeScreen.EXCHANGE_CARD, COVER = TradeScreen.COVER, LEAVE = TradeScreen.LEA...` |  |
+| 1422 | `MoneyBench.INFLATION_CARD` | `CentralBankScreen.INFLATION_CARD, CENTRAL_DOCK = CentralBankScreen.OVERVIEW_D...` | The Overview's card of inflation and trust (a door lands on it), the dock the Overview and the dials dock under, and the dials' verdict, market's path and reform row. |
 
 ## Fields (state)
 
@@ -63,13 +63,13 @@
 |---:|---|---|
 | 65 | `public final FrameBench frame` |  |
 | 66 | `private final Game g` |  |
-| 999 | `private FinancesBench desk` |  |
+| 1005 | `private FinancesBench desk` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 33 | 1493 | **type** `public final class MoneyBench` | The Bank, the central bank and Trade in the game's own window, for MoneyPagesCheck: each page opened by its screen's own door, in the panel or wide, what does not fit on it, and each dial's slider, steps and chips wor... |
+| 33 | 1499 | **type** `public final class MoneyBench` | The Bank, the central bank and Trade in the game's own window, for MoneyPagesCheck: each page opened by its screen's own door, in the panel or wide, what does not fit on it, and each dial's slider, steps and chips wor... |
 | 68 | 4 | `public MoneyBench(Game g) throws Exception` |  |
 | 74 | 10 | `public List<String> pages()` | Every page of the two tabs: the Bank's bond market, the commercial bank's (Its books both ways, Picture and Statement), the central bank's, Trade's, and the first partner's. |
 | 86 | 14 | `public List<String> states()` | ...and what a page of Trade is with a choice made on it: the river, by business, every line of a table, the year, an ask, a sale, a nation nothing was traded with. |
@@ -183,116 +183,117 @@
 | 849 | 5 | `public int largestBond()` | The bond that is owed most, by its number, and its name as its book's title says it. |
 | 855 | 1 | `public String bondTitle(int id)` |  |
 
-### the commercial bank's Overview and Lending (UX22) (lines 857-1233)
+### the commercial bank's Overview and Lending (UX22) (lines 857-1239)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 860 | 1 | `public static String stanceWord(ham.citybuildersim.Bank bank)` | The verdict's chip and the gauge's figure, as the page says them. |
-| 861 | 1 | `public static String capital(ham.citybuildersim.Bank bank)` |  |
-| 864 | 1 | `public static String pts(double spread)` | A spread over prime as a borrower's row says it: "+2.06 pts". |
-| 871 | 7 | `public List<String> borrowerRows() throws Exception` | The sectors' names, in the order Lending's rows are drawn in: a row is a box with a click, its second child the name over what it says. |
-| 880 | 5 | `private static String rowKey(Node n)` | The key of the borrower a node is the row of, or null for any other node. |
-| 886 | 5 | `private Node rowOf(String key)` |  |
-| 893 | 8 | `public List<String> borrowerRow(String key) throws Exception` | Every word of one borrower's row, in order; empty with none. |
-| 903 | 1 | `public void unpick() throws Exception` | The borrower picked on Lending forgotten: the worst is the one docked again. |
-| 906 | 12 | `public boolean pressBorrower(String key) throws Exception` | A borrower's row pressed; false with none. |
-| 923 | 15 | `public double[] leverageBar(String key) throws Exception` | A borrower's leverage bar as it is laid: where its two lines stand and where its fill ends, each as a share of the bar's track ({the watch line, the default point, the fill}); null with no bar there. |
-| 940 | 16 | `public boolean pressDoor(String page) throws Exception` | A door of the Overview's six pressed, by its page's name: the card whose second row says it, and has the click; false with none. |
-| 958 | 1 | `public ham.citybuildersim.MapBuildings.Lit pageSet() throws Exception` | What the page on show asks the map to light (MapCards.pageSet()), or null with nothing. |
-| 961 | 1 | `public ham.citybuildersim.MapBuildings.Lit lit() throws Exception` | What the map has lit now (MapCards.lit()), or null with nothing. |
-| 964 | 9 | `public List<String> legendWords() throws Exception` | Every word of the map's legend, in order; empty while it is not shown. |
-| 975 | 12 | `public List<String> pageWords() throws Exception` | Every word of the page under the Bank's switch, in order: its figures, its chips and its cards, without the head and the switch's own three names. |
-| 989 | 9 | `public String dialWhere(String key) throws Exception` | Where a dial's card stands against its page's window, for a failing check to say: the card's top, the window's top and bottom (scene px) and how far it is scrolled. |
-| 1002 | 4 | `public FinancesBench desk() throws Exception` | The tables, boxes and figures of the page on show read as Finances' were: FinancesBench over this bench's own window (the bond market's, UX22). |
-| 1009 | 7 | `public List<String> wideLines() throws Exception` | The lines of the page that have an "Open wide" beside them. |
-| 1018 | 11 | `public boolean openWide(String line) throws Exception` | The "Open wide" beside a line pressed; false with no such line. |
-| 1030 | 5 | `private List<Label> wideButtons()` |  |
-| 1037 | 5 | `private static String lineOf(Label button)` | The first words of the row an "Open wide" is in. |
-| 1044 | 6 | `public void shutFolds() throws Exception` | Every fold of the Bank and of Trade shut. |
-| 1055 | 5 | `public boolean mapDoor(int nation) throws Exception` | The doors of the map's card of a nation, the row the card puts under its grid (MapView.nationDoors()), and its door to the nation's trade pressed there; false with no such door. |
-| 1062 | 15 | `public boolean pressLine(String label) throws Exception` | A statement's line pressed by its label: the row that opens (Statement.bookLine()), not a key or a legend that says the same words; false with none. |
-| 1079 | 7 | `public double ruleMark(String card) throws Exception` | Where a card's slider marks what the rule wants (its "rule" mark), as a value of the dial; NaN with no such mark. |
-| 1088 | 1 | `public boolean buying() throws Exception` | Whether the exchange is on buying. |
-| 1091 | 10 | `public String tradeThresholds() throws Exception` | The text actually installed on the shock card's (i), in the page on screen. |
-| 1103 | 3 | `public void exchangeOn(boolean buy) throws Exception` | The exchange's own toggle pressed, to buy or to sell. |
-| 1108 | 8 | `public List<String[]> tradeFigures() throws Exception` | What the Overview's four figures say in the panel, as the model has them (UX22; five over every page until then). |
-| 1118 | 8 | `public List<String[]> vaultFigures() throws Exception` | ...and the vault page's four (UX22): what it holds, what it must pay for, the $, what can leave. |
-| 1128 | 1 | `public boolean pressDocked(String starts) throws Exception` | A button or chip of the cards docked beside the panel pressed, by the start of its words; false with none. |
-| 1131 | 6 | `public String[] verdictWords() throws Exception` | The verdict as the screen words it: its headline, its tag and its colour ("" for none). |
-| 1139 | 10 | `public List<String[]> gauges() throws Exception` | The three gauges of Trade's verdict as the screen reads them, cover first: {reading, verdict word, colour} each (UX22). |
-| 1151 | 1 | `public String tradeD(double thousands) throws Exception` | Local money as Trade writes it, plain and signed ("$76.0B", "+$76.0B"). |
-| 1152 | 1 | `public String tradeSigned(double thousands) throws Exception` |  |
-| 1158 | 11 | `public boolean pressFloor(String starts) throws Exception` | A button or chip of the floor under the vault pressed, by the start of its words: on the card docked beside the panel, or on the card of the wide page's column (the one that holds "Keep the floor"); false with none. |
-| 1171 | 11 | `private Node floorCard()` | The card of the floor under the vault: the one docked beside the panel, or the wide page's own (the card that holds "Keep the floor"). |
-| 1188 | 5 | `public static List<String[]> nationFigures(List<ham.citybuildersim.NationsMap.Row> rows)` | A nation's figures as the strip has them, {label, figure}, of the map card's rows; and a row to give it. |
-| 1199 | 6 | `public List<List<String>> riverBands() throws Exception` | The bands of the river as it stands: {the in side's, the out side's}, read off TradeRiver's Sankey (UX24). |
-| 1207 | 25 | `public List<String> riverFaults() throws Exception` | What is wrong with the river drawn in the panel with all eight of its bands, all but the first two a hair tall (UX24: on the drawer). |
+| 863 | 3 | `public String mixWords() throws Exception` | The Mix option in Policy, under the regime and anchor now in force. |
+| 867 | 1 | `public static String capital(ham.citybuildersim.Bank bank)` |  |
+| 870 | 1 | `public static String pts(double spread)` | A spread over prime as a borrower's row says it: "+2.06 pts". |
+| 877 | 7 | `public List<String> borrowerRows() throws Exception` | The sectors' names, in the order Lending's rows are drawn in: a row is a box with a click, its second child the name over what it says. |
+| 886 | 5 | `private static String rowKey(Node n)` | The key of the borrower a node is the row of, or null for any other node. |
+| 892 | 5 | `private Node rowOf(String key)` |  |
+| 899 | 8 | `public List<String> borrowerRow(String key) throws Exception` | Every word of one borrower's row, in order; empty with none. |
+| 909 | 1 | `public void unpick() throws Exception` | The borrower picked on Lending forgotten: the worst is the one docked again. |
+| 912 | 12 | `public boolean pressBorrower(String key) throws Exception` | A borrower's row pressed; false with none. |
+| 929 | 15 | `public double[] leverageBar(String key) throws Exception` | A borrower's leverage bar as it is laid: where its two lines stand and where its fill ends, each as a share of the bar's track ({the watch line, the default point, the fill}); null with no bar there. |
+| 946 | 16 | `public boolean pressDoor(String page) throws Exception` | A door of the Overview's six pressed, by its page's name: the card whose second row says it, and has the click; false with none. |
+| 964 | 1 | `public ham.citybuildersim.MapBuildings.Lit pageSet() throws Exception` | What the page on show asks the map to light (MapCards.pageSet()), or null with nothing. |
+| 967 | 1 | `public ham.citybuildersim.MapBuildings.Lit lit() throws Exception` | What the map has lit now (MapCards.lit()), or null with nothing. |
+| 970 | 9 | `public List<String> legendWords() throws Exception` | Every word of the map's legend, in order; empty while it is not shown. |
+| 981 | 12 | `public List<String> pageWords() throws Exception` | Every word of the page under the Bank's switch, in order: its figures, its chips and its cards, without the head and the switch's own three names. |
+| 995 | 9 | `public String dialWhere(String key) throws Exception` | Where a dial's card stands against its page's window, for a failing check to say: the card's top, the window's top and bottom (scene px) and how far it is scrolled. |
+| 1008 | 4 | `public FinancesBench desk() throws Exception` | The tables, boxes and figures of the page on show read as Finances' were: FinancesBench over this bench's own window (the bond market's, UX22). |
+| 1015 | 7 | `public List<String> wideLines() throws Exception` | The lines of the page that have an "Open wide" beside them. |
+| 1024 | 11 | `public boolean openWide(String line) throws Exception` | The "Open wide" beside a line pressed; false with no such line. |
+| 1036 | 5 | `private List<Label> wideButtons()` |  |
+| 1043 | 5 | `private static String lineOf(Label button)` | The first words of the row an "Open wide" is in. |
+| 1050 | 6 | `public void shutFolds() throws Exception` | Every fold of the Bank and of Trade shut. |
+| 1061 | 5 | `public boolean mapDoor(int nation) throws Exception` | The doors of the map's card of a nation, the row the card puts under its grid (MapView.nationDoors()), and its door to the nation's trade pressed there; false with no such door. |
+| 1068 | 15 | `public boolean pressLine(String label) throws Exception` | A statement's line pressed by its label: the row that opens (Statement.bookLine()), not a key or a legend that says the same words; false with none. |
+| 1085 | 7 | `public double ruleMark(String card) throws Exception` | Where a card's slider marks what the rule wants (its "rule" mark), as a value of the dial; NaN with no such mark. |
+| 1094 | 1 | `public boolean buying() throws Exception` | Whether the exchange is on buying. |
+| 1097 | 10 | `public String tradeThresholds() throws Exception` | The text actually installed on the shock card's (i), in the page on screen. |
+| 1109 | 3 | `public void exchangeOn(boolean buy) throws Exception` | The exchange's own toggle pressed, to buy or to sell. |
+| 1114 | 8 | `public List<String[]> tradeFigures() throws Exception` | What the Overview's four figures say in the panel, as the model has them (UX22; five over every page until then). |
+| 1124 | 8 | `public List<String[]> vaultFigures() throws Exception` | ...and the vault page's four (UX22): what it holds, what it must pay for, the $, what can leave. |
+| 1134 | 1 | `public boolean pressDocked(String starts) throws Exception` | A button or chip of the cards docked beside the panel pressed, by the start of its words; false with none. |
+| 1137 | 6 | `public String[] verdictWords() throws Exception` | The verdict as the screen words it: its headline, its tag and its colour ("" for none). |
+| 1145 | 10 | `public List<String[]> gauges() throws Exception` | The three gauges of Trade's verdict as the screen reads them, cover first: {reading, verdict word, colour} each (UX22). |
+| 1157 | 1 | `public String tradeD(double thousands) throws Exception` | Local money as Trade writes it, plain and signed ("$76.0B", "+$76.0B"). |
+| 1158 | 1 | `public String tradeSigned(double thousands) throws Exception` |  |
+| 1164 | 11 | `public boolean pressFloor(String starts) throws Exception` | A button or chip of the floor under the vault pressed, by the start of its words: on the card docked beside the panel, or on the card of the wide page's column (the one that holds "Keep the floor"); false with none. |
+| 1177 | 11 | `private Node floorCard()` | The card of the floor under the vault: the one docked beside the panel, or the wide page's own (the card that holds "Keep the floor"). |
+| 1194 | 5 | `public static List<String[]> nationFigures(List<ham.citybuildersim.NationsMap.Row> rows)` | A nation's figures as the strip has them, {label, figure}, of the map card's rows; and a row to give it. |
+| 1205 | 6 | `public List<List<String>> riverBands() throws Exception` | The bands of the river as it stands: {the in side's, the out side's}, read off TradeRiver's Sankey (UX24). |
+| 1213 | 25 | `public List<String> riverFaults() throws Exception` | What is wrong with the river drawn in the panel with all eight of its bands, all but the first two a hair tall (UX24: on the drawer). |
 
-### What we trade, by partner (UX22, mockup 19) (lines 1234-1412)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1237 | 1 | `public boolean tradeMonth() throws Exception` | What we trade's Sankey draws the month (the chip's Month) rather than the year. |
-| 1240 | 15 | `private GridPane partnersTable(String first)` | The panel's Partners table: the grid whose first heading is `first` ("nation" on the table, "good" on a nation's page) and whose second is "exports"; null with none. |
-| 1257 | 10 | `public double partnersFigureWidth(String first) throws Exception` | The widest figure of the panel's Partners table, px: what its figure columns must be at the least (the cells' own widths, as laid out). |
-| 1272 | 3 | `public List<String> partnersColumnFaults(String first) throws Exception` | What is wrong with the columns of the panel's Partners table (the grid under the head `first`): a cell standing over the one beside it in its row, or a figure whose right edge is not its column's (a column narrower th... |
-| 1280 | 18 | `public List<String> partnersColumnFaultsWith(String first, String words, double wider) throws Exception` | ...with the first figure of the table's first row written in `words` for the length of the call, and the table laid out again: what the fit is worth (a fault too if the words are not wider than `wider` px). |
-| 1299 | 5 | `private void relayout()` |  |
-| 1305 | 29 | `private List<String> columnFaults(String first)` |  |
-| 1336 | 4 | `private static Bounds inkOf(Label l)` | Where a label's words are drawn, in the scene: its skin's Text, or the label itself before it has one. |
-| 1342 | 13 | `public List<String> sankeyWraps() throws Exception` | The names on the page's Sankeys that wrap to a second line (SankeyPane's label box is two lines, a name over a figure: a wrapped name cuts the figure under it). |
-| 1357 | 7 | `public List<String> cardWords(String card) throws Exception` | Every word of a card. |
-| 1366 | 3 | `public Double staged(String key) throws Exception` | What is staged on Policy under a key, or null with nothing. |
-| 1371 | 6 | `public void stage(String key, double v) throws Exception` | A value staged on Policy under a key, as its page would. |
-| 1379 | 6 | `public void dropStaged() throws Exception` | Everything staged dropped. |
-| 1387 | 1 | `public static String pct2(double v)` | The formatters and the steps the screens write with. |
-| 1388 | 1 | `public static String share(double v)` |  |
-| 1389 | 1 | `public static String months(double v)` |  |
-| 1390 | 1 | `public static double rateStep()` |  |
-| 1391 | 1 | `public static double targetStep()` |  |
-| 1392 | 1 | `public static double holdingsStep()` |  |
-| 1393 | 1 | `public static double advancesStep()` |  |
-| 1394 | 1 | `public static String regimeKey()` |  |
-| 1395 | 1 | `public static String anchorKey()` |  |
-| 1396 | 1 | `public static String rate(double v)` |  |
-| 1397 | 1 | `public static String money(double thousands)` |  |
-| 1398 | 1 | `public static String full(double thousands)` |  |
-| 1402 | 1 | `public static String homeCount(double n)` | A count of homes as Household money and Lending write it (PeopleScreen.homeCount). |
-| 1403 | 1 | `public static double quiet()` |  |
-| 1404 | 1 | `public static double over()` |  |
-| 1405 | 1 | `public static double falling()` |  |
-| 1406 | 1 | `public static String hand(boolean rules)` |  |
-| 1410 | 1 | `public static String you()` |  |
-| 1411 | 1 | `public static String rule()` |  |
-
-### the central bank's Overview and its dials (UX22) (lines 1413-1444)
+### What we trade, by partner (UX22, mockup 19) (lines 1240-1418)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1420 | 6 | `public String[] verdict() throws Exception` | The Overview's verdict as the screen words it: its headline, its tone, its tag and its sentence. |
-| 1428 | 6 | `public String[] dialsVerdict() throws Exception` | The dials' verdict, the gap between the dial and its rule: headline, tone, tag and sentence. |
-| 1436 | 1 | `public static String factor(double f)` | A reform factor's chip, and the formatters the cells and the previews are written with. |
-| 1437 | 1 | `public static String trust(double credibility)` |  |
-| 1438 | 1 | `public static String share1(double share)` |  |
-| 1439 | 1 | `public static String points(double spread)` |  |
-| 1440 | 1 | `public static String moved(double thousands)` |  |
-| 1441 | 1 | `public static String unitPrice(double thousands)` |  |
-| 1442 | 1 | `public static String fxRate(double rate)` |  |
-| 1443 | 1 | `public static String expectWords(ham.citybuildersim.DebtManager l, double credibility)` |  |
+| 1243 | 1 | `public boolean tradeMonth() throws Exception` | What we trade's Sankey draws the month (the chip's Month) rather than the year. |
+| 1246 | 15 | `private GridPane partnersTable(String first)` | The panel's Partners table: the grid whose first heading is `first` ("nation" on the table, "good" on a nation's page) and whose second is "exports"; null with none. |
+| 1263 | 10 | `public double partnersFigureWidth(String first) throws Exception` | The widest figure of the panel's Partners table, px: what its figure columns must be at the least (the cells' own widths, as laid out). |
+| 1278 | 3 | `public List<String> partnersColumnFaults(String first) throws Exception` | What is wrong with the columns of the panel's Partners table (the grid under the head `first`): a cell standing over the one beside it in its row, or a figure whose right edge is not its column's (a column narrower th... |
+| 1286 | 18 | `public List<String> partnersColumnFaultsWith(String first, String words, double wider) throws Exception` | ...with the first figure of the table's first row written in `words` for the length of the call, and the table laid out again: what the fit is worth (a fault too if the words are not wider than `wider` px). |
+| 1305 | 5 | `private void relayout()` |  |
+| 1311 | 29 | `private List<String> columnFaults(String first)` |  |
+| 1342 | 4 | `private static Bounds inkOf(Label l)` | Where a label's words are drawn, in the scene: its skin's Text, or the label itself before it has one. |
+| 1348 | 13 | `public List<String> sankeyWraps() throws Exception` | The names on the page's Sankeys that wrap to a second line (SankeyPane's label box is two lines, a name over a figure: a wrapped name cuts the figure under it). |
+| 1363 | 7 | `public List<String> cardWords(String card) throws Exception` | Every word of a card. |
+| 1372 | 3 | `public Double staged(String key) throws Exception` | What is staged on Policy under a key, or null with nothing. |
+| 1377 | 6 | `public void stage(String key, double v) throws Exception` | A value staged on Policy under a key, as its page would. |
+| 1385 | 6 | `public void dropStaged() throws Exception` | Everything staged dropped. |
+| 1393 | 1 | `public static String pct2(double v)` | The formatters and the steps the screens write with. |
+| 1394 | 1 | `public static String share(double v)` |  |
+| 1395 | 1 | `public static String months(double v)` |  |
+| 1396 | 1 | `public static double rateStep()` |  |
+| 1397 | 1 | `public static double targetStep()` |  |
+| 1398 | 1 | `public static double holdingsStep()` |  |
+| 1399 | 1 | `public static double advancesStep()` |  |
+| 1400 | 1 | `public static String regimeKey()` |  |
+| 1401 | 1 | `public static String anchorKey()` |  |
+| 1402 | 1 | `public static String rate(double v)` |  |
+| 1403 | 1 | `public static String money(double thousands)` |  |
+| 1404 | 1 | `public static String full(double thousands)` |  |
+| 1408 | 1 | `public static String homeCount(double n)` | A count of homes as Household money and Lending write it (PeopleScreen.homeCount). |
+| 1409 | 1 | `public static double quiet()` |  |
+| 1410 | 1 | `public static double over()` |  |
+| 1411 | 1 | `public static double falling()` |  |
+| 1412 | 1 | `public static String hand(boolean rules)` |  |
+| 1416 | 1 | `public static String you()` |  |
+| 1417 | 1 | `public static String rule()` |  |
 
-### the nodes (lines 1445-1525)
+### the central bank's Overview and its dials (UX22) (lines 1419-1450)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1447 | 5 | `private Slider slider(String card, String under)` |  |
-| 1454 | 12 | `private Node part(String card, String under)` | A card, or of a card of many the part headed by these words: the nearest node over the heading that holds a control. |
-| 1467 | 5 | `private List<Label> chipsOf(String card, String under)` |  |
-| 1474 | 3 | `private static boolean isChip(Label l)` | A step chip: a pressable label inside a flow of them. |
-| 1479 | 1 | `private static boolean lit(Label l)` | The chip in force: the one underlined in the accent (Pieces.stepChip()). |
-| 1481 | 17 | `private void act(Runnable r) throws Exception` |  |
-| 1500 | 6 | `private static void every(Node n, java.util.function.Consumer<Node> see)` | Every node shown under one, itself first. |
-| 1508 | 4 | `static boolean pastSide(Node n, Bounds b, double left, double right)` | A node's ink, at `b` in the scene, past a side (left, right): words nearer it than INSET, other ink past it by more than EDGE. |
-| 1514 | 7 | `private static boolean clipped(Node n)` | Whether something under the page's scroller clips a node (a chart's window). |
-| 1522 | 1 | `private static String flat(String s)` |  |
-| 1524 | 1 | `private static String name(Node n)` |  |
+| 1426 | 6 | `public String[] verdict() throws Exception` | The Overview's verdict as the screen words it: its headline, its tone, its tag and its sentence. |
+| 1434 | 6 | `public String[] dialsVerdict() throws Exception` | The dials' verdict, the gap between the dial and its rule: headline, tone, tag and sentence. |
+| 1442 | 1 | `public static String factor(double f)` | A reform factor's chip, and the formatters the cells and the previews are written with. |
+| 1443 | 1 | `public static String trust(double credibility)` |  |
+| 1444 | 1 | `public static String share1(double share)` |  |
+| 1445 | 1 | `public static String points(double spread)` |  |
+| 1446 | 1 | `public static String moved(double thousands)` |  |
+| 1447 | 1 | `public static String unitPrice(double thousands)` |  |
+| 1448 | 1 | `public static String fxRate(double rate)` |  |
+| 1449 | 1 | `public static String expectWords(ham.citybuildersim.DebtManager l, double credibility)` |  |
+
+### the nodes (lines 1451-1531)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1453 | 5 | `private Slider slider(String card, String under)` |  |
+| 1460 | 12 | `private Node part(String card, String under)` | A card, or of a card of many the part headed by these words: the nearest node over the heading that holds a control. |
+| 1473 | 5 | `private List<Label> chipsOf(String card, String under)` |  |
+| 1480 | 3 | `private static boolean isChip(Label l)` | A step chip: a pressable label inside a flow of them. |
+| 1485 | 1 | `private static boolean lit(Label l)` | The chip in force: the one underlined in the accent (Pieces.stepChip()). |
+| 1487 | 17 | `private void act(Runnable r) throws Exception` |  |
+| 1506 | 6 | `private static void every(Node n, java.util.function.Consumer<Node> see)` | Every node shown under one, itself first. |
+| 1514 | 4 | `static boolean pastSide(Node n, Bounds b, double left, double right)` | A node's ink, at `b` in the scene, past a side (left, right): words nearer it than INSET, other ink past it by more than EDGE. |
+| 1520 | 7 | `private static boolean clipped(Node n)` | Whether something under the page's scroller clips a node (a chart's window). |
+| 1528 | 1 | `private static String flat(String s)` |  |
+| 1530 | 1 | `private static String name(Node n)` |  |
 

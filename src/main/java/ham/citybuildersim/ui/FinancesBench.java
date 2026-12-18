@@ -1,6 +1,7 @@
 package ham.citybuildersim.ui;
 
 import ham.citybuildersim.Game;
+import ham.citybuildersim.TreasuryFund;
 import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.control.Labeled;
@@ -515,7 +516,7 @@ public final class FinancesBench {
     }
 
     /** Words typed in the fund's search box, over the map of what it holds. */
-    public void typeInSearch(String words) throws Exception { frame.act(() -> boxPrompted("find a company").setText(words)); }
+    public void typeInSearch(String words) throws Exception { frame.act(() -> boxPrompted("Company, coupon or year").setText(words)); }
 
     /** Words typed in the holdings table's own box. */
     public void typeInHoldings(String words) throws Exception { frame.act(() -> boxPrompted("Find a holding").setText(words)); }
@@ -1141,6 +1142,23 @@ public final class FinancesBench {
     /* =====================================================================
        THE CITY'S FUND, ONE PAGE, ITS RULES DOCKED (UX22)
        ===================================================================== */
+
+    /** The amounts printed on the order and its action, without placing it. */
+    public java.util.Map<String, String> fundBuy(String key, double ask, boolean byAmount, boolean review) throws Exception {
+        return frame.read(() -> {
+            FundScreen.Ticket ticket = FundScreen.ticket(g, key, true, byAmount, ask, FundScreen.FAIR, 0, review);
+            java.util.Map<String, String> values = new java.util.LinkedHashMap<>();
+            for (FundScreen.PositionLine line : ticket.lines()) values.put(line.label(), line.value());
+            values.put("Action", ticket.press().main());
+            return values;
+        });
+    }
+
+    public String transferNote() throws Exception {
+        return frame.read(() -> FundScreen.hero(g, null).transferNote());
+    }
+
+    public static String excessTransfer(TreasuryFund fund) { return FundScreen.excessTransfer(fund); }
 
     /** The fund's area, its pages as the walk lists them, and the key its rules are docked under (FundScreen's). */
     public static final String FUND = FundScreen.AREA, FUND_DOCK = FundScreen.DOCK;

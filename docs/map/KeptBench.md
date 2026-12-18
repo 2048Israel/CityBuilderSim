@@ -741,7 +741,7 @@
 | 4527 | 3 | `public static Auction.Cap yieldCapOf(String typed)` | The cap a typed yield names, as Enter in the yield box sets it (CapChips.fromWords, in per cent): "4.5" is the cap at 4.5% (KP2b). |
 | 4532 | 3 | `public Auction.Cap borrowCap()` | The highest yield Borrow's sale will take, as the page keeps it (KP2b). |
 | 4537 | 3 | `public void financesCapDefault()` | The highest yield the sale will take put back to what Borrow opens with (fair and the tail). |
-| 4542 | 7 | `public int paidLines()` | How many holdings the fund's page says paid something in the month just landed ("paid +D$26k this month"). |
+| 4542 | 7 | `public int paidLines()` | How many holdings the fund's page says paid something in the month just landed ("Income +D$26k this month"). |
 | 4551 | 4 | `public void forgetMoney()` | The Bank tab forgotten and the Finances tab forgotten, as another city opened would leave them. |
 
 ### SECTORS (KP4): the list and a business's five pages, kept and built new, the hands on what reshapes them, the (lines 4556-4713)

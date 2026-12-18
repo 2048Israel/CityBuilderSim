@@ -95,6 +95,7 @@ public final class Ladder {
     private String itIs;
     private boolean endsLine = true;
     private boolean greyed;
+    private boolean compact;
     private double wide = STATEMENT;
     private double[] markAt = new double[0];
     private String[] markNames = new String[0];
@@ -174,6 +175,10 @@ public final class Ladder {
 
     /** Drawn but not moveable, and dimmed: a dial with nothing under it, such as a kind of school the city has not built. */
     public Ladder greyed(boolean yes) { greyed = yes; return this; }
+
+    /** On money pages the reading carries the range, step, live value and timing in its tooltip. */
+    Ladder compact() { compact = true; return this; }
+    boolean isCompact() { return compact; }
 
     /** The whole ladder's width; the slider takes what the buttons and the reading leave. STATEMENT by default. */
     public Ladder wide(double width) { wide = width; return this; }
@@ -323,9 +328,15 @@ public final class Ladder {
             tick.relocate(BUTTON + GAP + Marks.INSET - 1 + (slider - 2 * Marks.INSET) * (reference - min) / (max - min), 0);
             row.getChildren().add(tick);
         }
-        if (inline && (details == null || !endsLine)) return Kept.column(0, row);
+        boolean showEnds = endsLine && !compact;
+        if (compact) {
+            Kept.tip(reading, reads.apply(min) + " – " + reads.apply(max) + "  ·  Step " + stepReads.apply(step)
+                    + (off ? "  ·  Current " + (itIs != null ? itIs : reads.apply(current)) : "")
+                    + (apply != null ? "  ·  Immediate" : ""), 150);
+        }
+        if (inline && (!showEnds || details == null)) return Kept.column(0, row);
 
-        Label ends = !endsLine ? null : Kept.label(reads.apply(min) + " to " + reads.apply(max)
+        Label ends = !showEnds ? null : Kept.label(reads.apply(min) + " to " + reads.apply(max)
                 + "   ·   one step is " + stepReads.apply(step)
                 + (off ? "   ·   it is " + (itIs != null ? itIs : reads.apply(current)) : "")
                 + (apply != null ? "   ·   set at once" : ""));

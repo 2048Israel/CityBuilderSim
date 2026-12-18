@@ -1,10 +1,10 @@
-# ReformDials.java - 515 lines · 30 methods · 5 constants · model
+# ReformDials.java - 522 lines · 31 methods · 5 constants · model
 
 `ham/citybuildersim/ReformDials.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > The paths a policy amount takes from a real step button to the proposed value in the new currency.
 
-**Uses:** [KeptBench](KeptBench.md) (42), [Game](Game.md) (13), [ForeignAccounts](ForeignAccounts.md) (12), [DecisionLog](DecisionLog.md) (12), [Denomination](Denomination.md) (11), [MoneyWordsCheck](MoneyWordsCheck.md) (7), [PriceIndex](PriceIndex.md) (6), [Currency](Currency.md) (5), [ResearchView](ResearchView.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (4), [TaxPolicy](TaxPolicy.md) (4), [Formats](Formats.md) (4), [Founding](Founding.md) (3), [GameFiles](GameFiles.md) (2), [LandManager](LandManager.md) (2), [LongTermBond](LongTermBond.md) (2), [GoodsMarket](GoodsMarket.md) (2), [Good](Good.md) (2), [BooksBench](BooksBench.md) (2), [LabourMarket](LabourMarket.md) (1), [Debt](Debt.md) (1), [BusinessInvestment](BusinessInvestment.md) (1), [BuildCard](BuildCard.md) (1), [Sectors](Sectors.md) (1)
+**Uses:** [KeptBench](KeptBench.md) (44), [Game](Game.md) (13), [ForeignAccounts](ForeignAccounts.md) (12), [DecisionLog](DecisionLog.md) (12), [Denomination](Denomination.md) (11), [MoneyWordsCheck](MoneyWordsCheck.md) (7), [PriceIndex](PriceIndex.md) (6), [Currency](Currency.md) (5), [ResearchView](ResearchView.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (4), [TaxPolicy](TaxPolicy.md) (4), [Formats](Formats.md) (4), [Founding](Founding.md) (3), [GameFiles](GameFiles.md) (2), [LandManager](LandManager.md) (2), [LongTermBond](LongTermBond.md) (2), [GoodsMarket](GoodsMarket.md) (2), [Good](Good.md) (2), [BooksBench](BooksBench.md) (2), [LabourMarket](LabourMarket.md) (1), [Debt](Debt.md) (1), [BusinessInvestment](BusinessInvestment.md) (1), [BuildCard](BuildCard.md) (1), [Sectors](Sectors.md) (1)
 
 **Used by (1):** [MoneyWordsCheck](MoneyWordsCheck.md)
 
@@ -22,7 +22,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 25 | 491 | **type** `final class ReformDials` | The paths a policy amount takes from a real step button to the proposed value in the new currency. |
+| 25 | 498 | **type** `final class ReformDials` | The paths a policy amount takes from a real step button to the proposed value in the new currency. |
 | 26 | 1 | `private ReformDials()` |  |
 | 38 | 4 | **type** `private record Grid(double min, double max, double step)` |  |
 | 39 | 1 | `Grid dividedBy(double factor)` _(in ReformDials.Grid)_ |  |
@@ -50,9 +50,10 @@
 | 421 | 31 | `private static void checkDial(KeptBench bench, String when, double factor, Dial dial)` |  |
 | 453 | 7 | `private static Button button(Slider bar, String text)` |  |
 | 461 | 4 | `private static String reading(Slider bar)` |  |
-| 466 | 12 | `private static boolean positiveStep(Slider bar)` |  |
-| 479 | 18 | `private static void checkExchange(KeptBench bench, KeptBench.Page page, String when, String name, String key, double current, d...` |  |
-| 498 | 8 | `private static String exchangeReading(KeptBench bench, String chip)` |  |
-| 507 | 4 | `private static boolean positive(String words)` |  |
-| 512 | 3 | `private static boolean close(double actual, double expected)` |  |
+| 466 | 14 | `private static boolean positiveStep(Slider bar)` |  |
+| 481 | 4 | `private static boolean positiveAmount(String step)` |  |
+| 486 | 18 | `private static void checkExchange(KeptBench bench, KeptBench.Page page, String when, String name, String key, double current, d...` |  |
+| 505 | 8 | `private static String exchangeReading(KeptBench bench, String chip)` |  |
+| 514 | 4 | `private static boolean positive(String words)` |  |
+| 519 | 3 | `private static boolean close(double actual, double expected)` |  |
 

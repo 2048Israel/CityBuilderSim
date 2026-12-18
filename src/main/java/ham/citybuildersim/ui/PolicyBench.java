@@ -99,6 +99,21 @@ public final class PolicyBench {
     /** Whether the top of a dial's card on The dials stands in the window of the page's scroller: where a door that names the dial lands. */
     public boolean dialInView(String key) throws Exception { return money.dialInView(key); }
 
+    /** Range keys actually installed on the visible slider readings. */
+    public List<String> rangeTips() throws Exception {
+        return frame.read(() -> {
+            List<String> tips = new ArrayList<>();
+            walkPage(n -> {
+                if (n instanceof Slider && PagePictures.shown(n)
+                        && n.getProperties().get("kept.reading") instanceof Labeled reading && PagePictures.shown(reading)) {
+                    javafx.scene.control.Tooltip tip = Kept.tipOf(reading);
+                    if (tip != null) tips.add(tip.getText());
+                }
+            });
+            return tips;
+        });
+    }
+
     /** Where Services stands, its area and page ("Education/After school"), whatever screen is on show: where a door out of Policy went. */
     public String servicesAt() throws Exception {
         return FollowBench.fx(() -> frame.ui.servicesScreen.serviceArea + "/" + frame.ui.servicesScreen.servicePage);
@@ -1572,7 +1587,7 @@ public final class PolicyBench {
             if (problem != null) problems.add(new ProblemView((String) problem, labelsOf(m)));
             if (lever != null) {
                 boolean[] shut = {false};
-                FrameBench.walk(m, k -> shut[0] |= k instanceof javafx.scene.control.Slider && k.isDisable());
+                FrameBench.walk(m, k -> shut[0] |= k instanceof Slider && k.isDisable());
                 levers.add(new LeverLine((String) lever, labelsOf(m), shut[0]));
             }
         });

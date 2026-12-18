@@ -86,14 +86,10 @@ final class ResearchScreen {
     static final String[] PAGE_ICONS = {Icons.FLASK};
 
     /** The area's (i). */
-    static final String AREA_INFO = "What could be found here, field by field: the problems in reach of the city's researchers, named for what each would "
-            + "unlock, and the prize and the grant of each field - a grant pays posts at the schools that host the field, a prize is paid only on a find "
-            + "and brings Research Labs to a problem worth their while - and what the city knows: every discovery on one timeline by field, a hollow dot "
-            + "from abroad, a filled one found here.";
+    static final String AREA_INFO = "Grants fund research posts. Prizes attract labs and pay only for local discoveries.";
 
     /** The page's one section's (i): the problems, then the two levers. */
-    static final String FIELDS_INFO = "Each field's problems in reach - the discoveries its researchers could make now, each named for what it touches - "
-            + "then the prize and the grant of the field. A field with nothing in reach is one row. ";
+    static final String FIELDS_INFO = "Each project lists the buildings it affects. ";
 
     /**
      * What the page's nodes carry in their properties, for the bench that reads the page as the player sees it (PolicyBench.researchPage()): a field's card its
@@ -124,39 +120,37 @@ final class ResearchScreen {
         ResearchView.Overview ov = ResearchView.overview(g);
         boolean researching = g.foundedUnfitted();
         Map<Field, ResearchView.Funding> funding = new EnumMap<>(Field.class);
-        boolean room = false, levers = false;
+        boolean levers = false;
         for (ResearchView.FieldReach r : ov.fields()) {
             ResearchView.Funding fu = ResearchView.funding(g, r.field());
             funding.put(r.field(), fu);
-            room |= fu.roomPosts() > 0;
             levers |= drawsLevers(r, fu);
         }
         prizeLine = null;
         page.getChildren().add(Kept.scope("figures", () -> figures(ov)));
         if (nobodyAtResearch(ov)) {
-            final boolean hosted = room, drawn = levers;
-            page.getChildren().add(Kept.scope("alarm", () -> alarm(ov, hosted, drawn)));
+            final boolean drawn = levers;
+            page.getChildren().add(Kept.scope("alarm", () -> alarm(ov, drawn)));
         }
         if (!researching) page.getChildren().add(Kept.scope("default", () -> defaultCard(ov)));
         boolean any = false;
         for (ResearchView.FieldReach r : ov.fields()) any |= researching || drawsLevers(r, funding.get(r.field()));
-        if (any) page.getChildren().add(Kept.scope("fields head", () -> sectionHead("WHAT COULD BE FOUND HERE", FIELDS_INFO + GRANT_INFO + " " + PRIZE_INFO,
-                PolicyScreen.quiet("by field · a prize is paid only on a find"))));
+        if (any) page.getChildren().add(Kept.scope("fields head", () -> sectionHead("RESEARCH PROJECTS", FIELDS_INFO + GRANT_INFO + " " + PRIZE_INFO,
+                null)));
         for (ResearchView.FieldReach r : ov.fields()) {
             ResearchView.Funding fu = funding.get(r.field());
             if (researching || drawsLevers(r, fu)) page.getChildren().add(Kept.scope("field:" + r.field(), () -> fieldCard(r, fu, researching)));
         }
         if (researching) {
             List<Discovery> timeline = ResearchView.timeline(g);
-            page.getChildren().add(Kept.scope("known head", () -> sectionHead("WHAT THE CITY KNOWS", TIMELINE_INFO,
-                    PolicyScreen.quiet("hollow: from abroad · filled: found here"))));
+            page.getChildren().add(Kept.scope("known head", () -> sectionHead("DISCOVERIES", TIMELINE_INFO,
+                    timeline.isEmpty() ? null : PolicyScreen.quiet("○ Abroad · ● Local"))));
             if (timeline.isEmpty()) {
-                page.getChildren().add(Kept.scope("known none", () -> PolicyScreen.muted("Nothing found here and nothing come from abroad yet.")));
+                page.getChildren().add(Kept.scope("known none", () -> PolicyScreen.muted("No discoveries yet")));
             } else {
                 page.getChildren().add(Kept.scope("timeline", () -> timelineCard(timeline)));
             }
-            page.getChildren().add(Kept.scope("to come", () -> PolicyScreen.muted(ResearchView.stillToCome(g)
-                    + " more arrive on history's date, or sooner if the city's own researchers get there first.")));
+            page.getChildren().add(Kept.scope("to come", () -> PolicyScreen.muted("Future discoveries  " + ResearchView.stillToCome(g))));
             page.getChildren().add(Kept.scope("in use", this::inUse));
         }
     }
@@ -164,10 +158,10 @@ final class ResearchScreen {
     /** The three figures on top: the problems in reach, who is at work on them and what it costs a month, what was found here and what came from abroad. */
     HBox figures(ResearchView.Overview ov) {
         return PolicyScreen.statRow(
-                Kept.scope("reach", () -> PolicyScreen.stat("IN REACH", String.valueOf(ov.inReach()), Palette.TEXT_HEAD, ov.inReach() == 1 ? "problem" : "problems")),
-                Kept.scope("working", () -> PolicyScreen.stat("AT WORK ON THEM", people(ov.working()), Palette.TEXT_HEAD,
+                Kept.scope("reach", () -> PolicyScreen.stat("IN REACH", String.valueOf(ov.inReach()), Palette.TEXT_HEAD, ov.inReach() == 1 ? "project" : "projects")),
+                Kept.scope("working", () -> PolicyScreen.stat("ACTIVE", people(ov.working()), Palette.TEXT_HEAD,
                         (Math.round(ov.working()) == 1 ? "researcher" : "researchers") + " · " + money(ov.researchBill()) + " a month")),
-                Kept.scope("found", () -> PolicyScreen.stat("FOUND HERE", String.valueOf(ov.foundHere()), Palette.TEXT_HEAD, ov.fromAbroad() + " from abroad")));
+                Kept.scope("found", () -> PolicyScreen.stat("LOCAL DISCOVERIES", String.valueOf(ov.foundHere()), Palette.TEXT_HEAD, ov.fromAbroad() + " from abroad")));
     }
 
     /**
@@ -175,19 +169,17 @@ final class ResearchScreen {
      * there are some; amber where there are none), and the two ways in - a school (Build's education, the hub's own door) and a prize (the first prize line
      * on the page, where a field has one).
      */
-    HBox alarm(ResearchView.Overview ov, boolean hosted, boolean levers) {
+    HBox alarm(ResearchView.Overview ov, boolean levers) {
         boolean reach = ov.inReach() > 0;
         String tone = reach ? Palette.BAD : Palette.WARN;
         Label big = PolicyScreen.figure(reach ? String.valueOf(ov.inReach()) : people(ov.working()), Palette.SIZE_LEAD, tone);
-        Label what = PolicyScreen.words(reach ? (ov.inReach() == 1 ? "problem in reach, nobody on it" : "problems in reach, nobody on them")
-                : "researchers at work, nothing in reach", Palette.SIZE_BODY + 1, Palette.TEXT_HEAD);
+        Label what = PolicyScreen.words(reach ? (ov.inReach() == 1 ? "project without researchers" : "projects without researchers")
+                : "researchers without projects", Palette.SIZE_BODY + 1, Palette.TEXT_HEAD);
         HBox said = Kept.row(Palette.GAP, big, what);
         said.setAlignment(Pos.BASELINE_LEFT);
-        Label why = PolicyScreen.muted(hosted ? "nobody is funded: a grant posts researchers, a prize brings labs"
-                : "no school hosts research: a grant buys nothing, a prize brings labs");
         HBox ways = Kept.row(6);
         ways.getChildren().add(Kept.scope("school", () -> {
-            HBox pill = doorPill("A school", Icons.SCHOOLHOUSE, Palette.BUILDING, () -> policy.go(SCHOOL_DOOR));
+            HBox pill = doorPill("Education", Icons.SCHOOLHOUSE, Palette.BUILDING, () -> policy.go(SCHOOL_DOOR));
             pill.getProperties().put(WAY_OF, SCHOOL_DOOR.area() + "/" + SCHOOL_DOOR.page());
             return pill;
         }));
@@ -198,7 +190,7 @@ final class ResearchScreen {
                 return pill;
             }));
         }
-        VBox text = Kept.column(4, said, why, ways);
+        VBox text = Kept.column(4, said, ways);
         text.setMinWidth(0);
         HBox.setHgrow(text, Priority.ALWAYS);
         HBox row = Kept.row(10, Kept.scope("icon", () -> iconSquare(Icons.FLASK, tone, 30, 16)), text);
@@ -230,10 +222,9 @@ final class ResearchScreen {
     VBox defaultCard(ResearchView.Overview ov) {
         // One line each (the long account of how many were known goes to the card's (i)): prose under a figure is one line at most.
         VBox card = PolicyScreen.card(
-                PolicyScreen.cardHead(Icons.FLASK, Palette.DISCOVERY, "NOTHING TO RESEARCH", ResearchView.foundedKnowingWords(ui.game)
-                        + " A grant still buys research posts, whose researchers have nothing to work on.", null),
+                PolicyScreen.cardHead(Icons.FLASK, Palette.DISCOVERY, "NOTHING TO RESEARCH", ResearchView.foundedKnowingWords(ui.game) + " Grants still fund positions.", null),
                 PolicyScreen.words(LEGACY_DISCOVERIES, Palette.SIZE_BODY + 1, Palette.TEXT_LABEL),
-                PolicyScreen.muted("A grant still buys posts, with nothing for them to work on."));
+                PolicyScreen.muted("Grants pay for idle posts."));
         // ...the posts claimed only where a grant bought some (R3b's review): a University with no grant gives its faculty's own research, which costs nothing.
         if (ov.researchers() > 0) {
             card.getChildren().add(Kept.scope("posts", () -> PolicyScreen.muted(ov.posts() > 0
@@ -254,7 +245,7 @@ final class ResearchScreen {
         if (r.foundHere() > 0 && r.fromAbroad() > 0) return r.foundHere() + " found here, " + r.fromAbroad() + " from abroad";
         if (r.foundHere() > 0) return r.foundHere() + " found here";
         if (r.fromAbroad() > 0) return r.fromAbroad() + " from abroad";
-        return "nothing found yet";
+        return "No discoveries";
     }
 
     /** How wide a lever's dial is drawn beside its name in the panel, and how wide the name's cell is. */
@@ -273,7 +264,7 @@ final class ResearchScreen {
         Region gap = Kept.region();
         HBox.setHgrow(gap, Priority.ALWAYS);
         HBox head = Kept.row(10, Kept.scope("icon", () -> iconSquare(fieldIcon(f), fieldColour(f), 30, 15)),
-                Kept.column(1, name, PolicyScreen.muted(r.schoolsWords() + " · " + findsWords(r))), gap,
+                name, PolicyScreen.words(r.schoolsWords() + " · " + findsWords(r), Palette.SIZE_BODY, Palette.TEXT_LABEL), gap,
                 // Two scopes, one a state: the chip and the muted words are two kinds of label (the words wrap, the chip's does not), and a label one state
                 // kept would bring its wrap into the other's when a month moves a field's problems from none to some (KeptCheck 95: "1 in reach" wrapped).
                 r.inReach() > 0 ? Kept.scope("reach", () -> chip(r.inReach() + " in reach", Palette.WARN))
@@ -296,19 +287,19 @@ final class ResearchScreen {
         PolicyScreen.Lever prize = new PolicyScreen.Lever(prizeKey(f), fieldName(f) + " prize", fu.prize(),
                 Ladder.money(pd.min(), pd.max(), pd.step(), denomination), Money::unitPrice, v -> setPrize(f, v));
         boolean hosted = fu.roomPosts() > 0;
-        Ladder grantLadder = policy.ladderOf(grant).greyed(!hosted);
-        if (hosted) grantLadder.marks(new double[] {fu.grantToFillRoom()}, new String[] {"room"});
-        Ladder prizeLadder = policy.ladderOf(prize);
-        if (!Double.isNaN(fu.labThreshold())) prizeLadder.marks(new double[] {fu.labThreshold()}, new String[] {"labs come at " + unitPrice(fu.labThreshold())});
+        Ladder grantLadder = policy.ladderOf(grant).compact().greyed(!hosted);
+        if (hosted) grantLadder.marks(new double[] {fu.grantToFillRoom()}, new String[] {"Capacity"});
+        Ladder prizeLadder = policy.ladderOf(prize).compact();
+        if (!Double.isNaN(fu.labThreshold())) prizeLadder.marks(new double[] {fu.labThreshold()}, new String[] {"Lab threshold " + unitPrice(fu.labThreshold())});
         // Each dial is built in a scope of its own: the room mark and the lab mark come and go, and a Row for the mark's lane made for one dial must not
         // become another node's at the next draw.
-        HBox prizeRow = leverLine(prizeKey(f), "Prize, a find", Kept.scope("prize dial", () -> prizeLadder.wide(LEVER_W).build()));
-        HBox grantRow = leverLine(grantKey(f), "Grant, a month", Kept.scope("grant dial", () -> grantLadder.wide(LEVER_W).build()));
+        HBox prizeRow = leverLine(prizeKey(f), "Discovery prize", Kept.scope("prize dial", () -> prizeLadder.wide(LEVER_W).build()));
+        HBox grantRow = leverLine(grantKey(f), "Monthly grant", Kept.scope("grant dial", () -> grantLadder.wide(LEVER_W).build()));
         if (prizeLine == null) prizeLine = prizeRow;
         card.getChildren().add(prizeRow);
         if (Double.isNaN(fu.labThreshold())) card.getChildren().add(Kept.scope("prize says", () -> PolicyScreen.muted(prizeSub(fu, researching))));
         card.getChildren().add(grantRow);
-        card.getChildren().add(Kept.scope("grant says", () -> PolicyScreen.muted(hosted ? grantSub(fu) : "a grant buys nothing until a school hosts the field")));
+        card.getChildren().add(Kept.scope("grant says", () -> PolicyScreen.muted(grantSub(fu))));
         return card;
     }
 
@@ -350,7 +341,7 @@ final class ResearchScreen {
     HBox inUse() {
         List<ResearchView.RecipeUse> recipes = ResearchView.recipesInUse(ui.game);
         List<ResearchView.PieceRow> pieces = ResearchView.equipment(ui.game, null);
-        String said = recipes.isEmpty() && pieces.isEmpty() ? "Nothing new is in use yet: no building runs a new way and no piece is fitted."
+        String said = recipes.isEmpty() && pieces.isEmpty() ? "No new processes or equipment in use"
                 : "In use: " + recipes.size() + (recipes.size() == 1 ? " recipe" : " recipes") + ", " + pieces.size()
                         + (pieces.size() == 1 ? " piece of equipment" : " pieces of equipment");
         for (ResearchView.PieceRow p : pieces) {
@@ -398,17 +389,11 @@ final class ResearchScreen {
         return "researchPrize:" + f.name();
     }
 
-    static final String GRANT_INFO = "A month's money for research posts at the schools that host the field: one post a step of the dial, a researcher, "
-            + "the support staff they need and the lab's other costs. The dashed mark is the room - what the schools have space for. A grant past it "
-            + "buys nothing, and a post nobody fills costs nothing.";
+    static final String GRANT_INFO = "Each step funds one research post. Schools limit capacity. Vacant posts cost nothing.";
 
-    static final String PRIZE_INFO = "What the city pays for a discovery made here, once, and only on a find: nothing is spent while nothing is found. "
-            + "Research Labs come to a field when the prize pays the posts of a problem they can finish before the world does, so it is the labs' "
-            + "dial: the mark is the least prize that brings one.";
+    static final String PRIZE_INFO = "The mark shows the minimum prize to attract a lab. Only local discoveries earn prizes.";
 
-    static final String TRAY_INFO = "Everything staged on this page, applied together by one press: each field's grant and prize. THE BUDGET is last "
-            + "month's balance and what it would be with the staged grants' posts on the payroll; a prize is paid only on a find, so it moves "
-            + "nothing here. A staged change goes when the page does.";
+    static final String TRAY_INFO = "Apply all grants and prizes together. The budget includes grants only. Leaving cancels changes.";
 
     /** What is staged on the page, as the model's preview takes it. */
     ResearchView.Staged stagedSet() {
@@ -423,8 +408,8 @@ final class ResearchScreen {
     /** THE BUDGET of the tray: the balance as the books have it, and with the staged grants' posts (ResearchView.budget()). */
     Effect budgetEffect() {
         ResearchView.Budget b = ResearchView.budget(ui.game, stagedSet());
-        return Effect.of("THE BUDGET, a month", b.before(), b.after(), v -> signedTight(v, false)).delta(d -> signedTight(d, false))
-                .info(PolicyScreen.BUDGET_INFO + " Here it is the research bill alone: a prize is paid on a find.");
+        return Effect.of("Budget, a month", b.before(), b.after(), v -> signedTight(v, false)).delta(d -> signedTight(d, false))
+                .info("Only grants affect this estimate. Prizes are paid on discovery.");
     }
 
     /** A grant set at a dial, and logged as the other promises are. */
@@ -447,16 +432,16 @@ final class ResearchScreen {
 
     /** Under the grant dial: the room, and what a post costs. */
     static String grantSub(ResearchView.Funding fu) {
-        if (fu.roomPosts() == 0) return "no school hosts this field yet: a grant buys nothing";
-        String room = "room for " + fu.roomPosts() + (fu.roomPosts() == 1 ? " post: " : " posts: ") + unitPrice(fu.grantToFillRoom());
-        return fu.postCost() > 0 ? room + " · a post costs " + unitPrice(fu.postCost()) : room;
+        if (fu.roomPosts() == 0) return "Grant unavailable. No school offers this field.";
+        String room = "Capacity  " + fu.roomPosts() + (fu.roomPosts() == 1 ? " post: " : " posts: ") + unitPrice(fu.grantToFillRoom());
+        return fu.postCost() > 0 ? room + " · Unit cost " + unitPrice(fu.postCost()) : room;
     }
 
     /** Under the prize dial: where labs come, and that it is paid only on a find. */
     static String prizeSub(ResearchView.Funding fu, boolean researching) {
-        if (!researching) return "nothing to find: a prize is never paid";
-        if (Double.isNaN(fu.labThreshold())) return "no lab could finish a problem before the world · paid only on a find";
-        return "labs come at " + unitPrice(fu.labThreshold()) + " or more · paid only on a find";
+        if (!researching) return "No research available. No prize payout.";
+        if (Double.isNaN(fu.labThreshold())) return "No competitive lab. Only discoveries earn prizes.";
+        return "Lab threshold " + unitPrice(fu.labThreshold()) + " · Payment on discovery";
     }
 
     /** "2 labs". */
@@ -506,9 +491,7 @@ final class ResearchScreen {
        THE FOUND PAGE (mockup 3)
        ===================================================================== */
 
-    static final String TIMELINE_INFO = "Every discovery the city has come to know since its founding, a row a field. A hollow dot came from abroad "
-            + "on history's date. A filled dot was found here, before the world had it: its line runs to the date the world got it, and the figure "
-            + "beside it is how many years ahead the city was. Hover a dot for what it touches and what it does.";
+    static final String TIMELINE_INFO = "A line shows how many years a local discovery preceded its arrival from abroad.";
 
     /* ----- the words ----- */
 

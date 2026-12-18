@@ -20,10 +20,10 @@ final class HoldingsRulesPane {
         double gdp = game.getEconomyManager().getNationalAccounts().getAnnualGdp();
         double lately = game.getCentralBank().getFinancedLately();
         double premium = game.getExpectations().getFinancingPremium();
-        if (!(lately > 0)) return "It has lent the treasury nothing at auction lately. Up to "
-                + PolicyScreen.pct0(Expectations.FINANCING_ANCHORED) + " of GDP a year costs no trust; "
-                + PolicyScreen.pct0(Expectations.FINANCING_UNANCHORED) + " a year costs its full, as in Argentina 2020 and Ghana 2022.";
-        return "It has lent the treasury " + (gdp > 0 ? Money.pct2(lately / gdp) + " of a year's GDP" : "money")
-                + " at auction lately, which adds " + Money.points(premium) + " to the inflation people expect.";
+        if (!(lately > 0)) return "No recent auction loans · Trust unaffected through "
+                + PolicyScreen.pct0(Expectations.FINANCING_ANCHORED) + " of annual GDP · Full penalty at "
+                + PolicyScreen.pct0(Expectations.FINANCING_UNANCHORED);
+        return "Recent auction lending" + (gdp > 0 ? " · " + Money.pct2(lately / gdp) + " of annual GDP" : "")
+                + " · Expected inflation adjustment " + Money.points(premium);
     }
 }

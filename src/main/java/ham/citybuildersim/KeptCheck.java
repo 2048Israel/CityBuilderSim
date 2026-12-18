@@ -8183,7 +8183,7 @@ public class KeptCheck {
 
             String sym = town.getCurrency().symbol();
             double face = ofDown.stream().mapToDouble(FundLedger.Activity::units).sum(), realized = ofDown.stream().mapToDouble(FundLedger.Activity::realized).sum();
-            String said = "Written down: " + ofDown.size() + " " + down + " bonds, " + KeptBench.fundMoney(town, face) + " of their face, 1 of them written off";
+            String said = "Written down · " + ofDown.size() + " " + down + " bonds · " + KeptBench.fundMoney(town, face) + " face value · 1 written off";
             List<KeptBench.FundLine> lines = KeptBench.fundLines(town, null).stream().filter(l -> l.month() == in && l.what().startsWith("Written ")).toList();
             for (KeptBench.FundLine l : lines) System.out.println("  " + l.what() + " | " + l.realized() + " | " + l.inside().size() + " inside");
             KeptBench.FundLine one = lines.stream().filter(l -> l.what().equals(said)).findFirst().orElse(null);
@@ -8198,7 +8198,7 @@ public class KeptCheck {
             check("...each lot's own page keeps its own line (" + lots.size() + ")", lots.size() == ofDown.size());
             check("...and the line opens to those, each once, and to no other sector's", one.inside().stream().map(KeptBench.FundLine::what).sorted().toList().equals(lots.stream().sorted().toList())
                     && one.inside().stream().allMatch(l -> l.inside().isEmpty()));
-            check("the other sector's month is a line of its own", lines.stream().filter(l -> l.what().startsWith("Written down: " + others.size() + " " + other + " bonds, ")
+            check("the other sector's month is a line of its own", lines.stream().filter(l -> l.what().startsWith("Written down · " + others.size() + " " + other + " bonds · ")
                     && l.inside().size() == others.size()).count() == 1);
             check("a sector's one lot and a company's shares gone stay plain lines (" + lines.size() + " lines in all)", lines.size() == 4
                     && lines.stream().filter(l -> l.inside().isEmpty()).count() == 2);
@@ -8240,7 +8240,7 @@ public class KeptCheck {
             ledger.gone(off.get(1), in);
             bench.drawKept(page);
             bench.settle();
-            String more = bench.chipWith(w -> w.startsWith("▾ Written down: " + (ofDown.size() + 1) + " " + down + " bonds, ") && w.endsWith(", 2 of them written off"));
+            String more = bench.chipWith(w -> w.startsWith("▾ Written down · " + (ofDown.size() + 1) + " " + down + " bonds · ") && w.endsWith(" · 2 written off"));
             check("a lot more written off in that month leaves the line open, with its new count", more != null);
             check("a press shuts it again", more != null && bench.pressChip(more) && lots.stream().noneMatch(w -> has(bench.signature(), label(w))));
             return null;
@@ -11950,10 +11950,10 @@ public class KeptCheck {
         int dials = fx(() -> defaultBench.policySliders().size());
         check("the page's only card says later discoveries are unavailable (" + ResearchView.knownAtFounding(g) + " known at the founding), without a field's card",
                 has(quiet, label("NOTHING TO RESEARCH")) && has(quiet, label("Later discoveries are unavailable in this city."))
-                        && !has(quiet, label("WHAT COULD BE FOUND HERE")) && !has(quiet, label("WHAT THE CITY KNOWS")));
+                        && !has(quiet, label("RESEARCH PROJECTS")) && !has(quiet, label("DISCOVERIES")));
         // (UX23: a field draws its grant and its prize where a problem is in reach or a lever is set, so a default city's page has no dial and no sentence a card.)
         check("...saying a grant still buys posts with nothing for them to work on, and drawing no grant or prize dial (" + dials + " sliders) and no tray with nothing staged",
-                has(quiet, label("A grant still buys posts, with nothing for them to work on.")) && dials == 0 && fx(() -> defaultBench.policyTray()) == null);
+                has(quiet, label("Grants pay for idle posts.")) && dials == 0 && fx(() -> defaultBench.policyTray()) == null);
 
         // A city founded the default way with a University and a grant that bought posts: the page says what the posts are doing, and keeps the grant's line where it
         // can be taken back and a grant staged against.
@@ -11974,7 +11974,7 @@ public class KeptCheck {
         check("the page, with a grant set, says what its posts are doing: " + Money.people(dov.researchers()) + " researchers, " + dov.posts() + " posts, " + Money.people(dov.idle()) + " of them idle, " + Money.money(dov.researchBill()) + " a month",
                 has(posts, label("NOTHING TO RESEARCH")) && has(posts, label(researchersWord(dov.researchers()) + " at work, " + Money.people(dov.idle()) + " idle · the " + dov.posts()
                         + (dov.posts() == 1 ? " post costs " : " posts cost ") + Money.money(dov.researchBill()) + " a month")));
-        check("...and keeps the grant where it can be taken back: the field's card and its grant line", has(posts, label("WHAT COULD BE FOUND HERE")) && has(posts, label("Grant, a month")));
+        check("...and keeps the grant where it can be taken back: the field's card and its grant line", has(posts, label("RESEARCH PROJECTS")) && has(posts, label("Monthly grant")));
         // The played city's researchers are the founding faculty (EDU2), with no grant's post, and it says so; the city with no researcher is founded without them.
         check("...the played city's researchers are the founding faculty (" + Money.people(ov.researchers()) + "), said to be the schools' own staff at no cost, and no post a grant bought",
                 ov.researchers() > 0 && ov.posts() == 0 && has(quiet, label(researchersWord(ov.researchers()) + " at work, " + Money.people(ov.idle()) + " idle · the schools' own staff, at no cost"))
@@ -12023,7 +12023,7 @@ public class KeptCheck {
         check("...the posts it buys, as the model counts them (" + at.grantPosts() + " of " + dfu.roomPosts() + "; " + dfu.grantPosts() + " now), the dial at the grant staged, the page equal to a page built new",
                 at.grantPosts() > dfu.grantPosts() && dialAt != null && Math.abs(dialAt[0] - staged) <= dialAt[1] + 1e-9 && r[4] == null);
         if (r[4] != null) System.out.println("  " + r[4]);
-        check("...and its prize line says there is nothing to find", has(sig, label("nothing to find: a prize is never paid")));
+        check("...and its prize line says there is nothing to find", has(sig, label("No research available. No prize payout.")));
         nothingSet(dBench, dResearch, "Policy, Research in a default city with a school, a grant staged", b -> { b.policyStage(KeptBench.researchGrantKey(eng), staged); return null; });
 
         // R3b's gate review: the same town with its grant taken away. Its University's faculty still research, and the card must not say a grant bought posts.
@@ -12066,12 +12066,12 @@ public class KeptCheck {
         // The three figures. (UX23: the idle and the researchers to each 1,000 workers, the doors to Funding and Found and a row a kind of school went with the
         // Overview; the schools' research posts are Services > Education's, section 101.)
         check("IN REACH is the problems open (" + ov.inReach() + ")",
-                has(sig, label("IN REACH")) && has(sig, label(String.valueOf(ov.inReach()))) && has(sig, label(ov.inReach() == 1 ? "problem" : "problems")));
-        check("AT WORK ON THEM is the people at work on a problem (" + Money.people(ov.working()) + "), the researchers' word and the research bill (" + Money.money(ov.researchBill()) + " a month)",
-                has(sig, label("AT WORK ON THEM")) && has(sig, label(Money.people(ov.working())))
+                has(sig, label("IN REACH")) && has(sig, label(String.valueOf(ov.inReach()))) && has(sig, label(ov.inReach() == 1 ? "project" : "projects")));
+        check("ACTIVE is the people at work on a problem (" + Money.people(ov.working()) + "), the researchers' word and the research bill (" + Money.money(ov.researchBill()) + " a month)",
+                has(sig, label("ACTIVE")) && has(sig, label(Money.people(ov.working())))
                         && has(sig, label((Math.round(ov.working()) == 1 ? "researcher" : "researchers") + " · " + Money.money(ov.researchBill()) + " a month")));
-        check("FOUND HERE is the finds (" + ov.foundHere() + ") with those from abroad (" + ov.fromAbroad() + ")",
-                has(sig, label("FOUND HERE")) && has(sig, label(String.valueOf(ov.foundHere()))) && has(sig, label(ov.fromAbroad() + " from abroad")));
+        check("LOCAL DISCOVERIES is the finds (" + ov.foundHere() + ") with those from abroad (" + ov.fromAbroad() + ")",
+                has(sig, label("LOCAL DISCOVERIES")) && has(sig, label(String.valueOf(ov.foundHere()))) && has(sig, label(ov.fromAbroad() + " from abroad")));
 
         // What reshapes the page: the hub and another area and back, and a month on either side.
         List<Choice> choices = new ArrayList<>();
@@ -12129,9 +12129,9 @@ public class KeptCheck {
                     && has(sig, label(row.inReach() > 0 ? row.inReach() + " in reach" : "none in reach"));
             for (ResearchCatalog.Entry e : town.getResearch().openProblems(f, town.getMonth())) ok &= has(sig, label(e.name()));
             if (KeptBench.researchDrawsLevers(row, fu)) {
-                ok &= has(sig, label("Prize, a find")) && has(sig, label("Grant, a month"))
-                        && has(sig, label(fu.roomPosts() > 0 ? KeptBench.researchGrantSub(fu) : "a grant buys nothing until a school hosts the field"))
-                        && (Double.isNaN(fu.labThreshold()) ? has(sig, label(KeptBench.researchPrizeSub(fu, true))) : has(sig, "labs come at " + Money.unitPrice(fu.labThreshold())));
+                ok &= has(sig, label("Discovery prize")) && has(sig, label("Monthly grant"))
+                        && has(sig, label(fu.roomPosts() > 0 ? KeptBench.researchGrantSub(fu) : "Grant unavailable. No school offers this field."))
+                        && (Double.isNaN(fu.labThreshold()) ? has(sig, label(KeptBench.researchPrizeSub(fu, true))) : has(sig, "Lab threshold " + Money.unitPrice(fu.labThreshold())));
             }
             if (!ok) off += f + "; ";
             cards &= ok;
@@ -12180,7 +12180,7 @@ public class KeptCheck {
         @SuppressWarnings("unchecked") List<String> chips = (List<String>) one[2];
         double[] oneAt = (double[]) one[5];
         check("a grant staged three posts up on engineering: the tray with its chip (\"" + chips + "\"), and THE BUDGET beside it", (boolean) one[1] && chips.size() == 1
-                && chips.get(0).equals("Engineering grant " + Money.unitPrice(engFu.grant()) + " → " + Money.unitPrice(more)) && has(sigOne, "THE BUDGET, a month"));
+                && chips.get(0).equals("Engineering grant " + Money.unitPrice(engFu.grant()) + " → " + Money.unitPrice(more)) && has(sigOne, "Budget, a month"));
         ResearchView.Budget budget = ResearchView.budget(town, s1);
         check("...THE BUDGET is the balance with the posts' bill (" + Money.signedTight(budget.before(), false) + " → " + Money.signedTight(budget.after(), false) + ")",
                 has(sigOne, label(Money.signedTight(budget.before(), false))) && has(sigOne, label(Money.signedTight(budget.after(), false))) && budget.after() < budget.before());
@@ -12194,7 +12194,7 @@ public class KeptCheck {
         ResearchView.Staged s2 = ResearchView.Staged.none().withGrant(eng, past);
         ResearchView.Card c2 = ResearchView.card(town, eng, s2, ov.fields().get(0), asIs, ResearchView.preview(town, s2));
         check("a grant past the room buys the room and no more (" + c2.grantPostsAfter() + " of " + c2.roomPosts() + "): the model reads the room full and part of the grant not spent, and the tray holds it with its budget",
-                c2.roomFull() && c2.unspends() && has(pastSig, "THE BUDGET, a month"));
+                c2.roomFull() && c2.unspends() && has(pastSig, "Budget, a month"));
         List<String> lowSig = shownWith(bench, page, stageLow);
         double[] lowAt = fx(() -> {
             javafx.scene.control.Slider s = bench.researchSlider(KeptBench.researchPrizeKey(eng));
@@ -12202,8 +12202,8 @@ public class KeptCheck {
         });
         ResearchView.Staged s3 = ResearchView.Staged.none().withPrize(eng, lowPrize);
         ResearchView.Card c3 = ResearchView.card(town, eng, s3, ov.fields().get(0), asIs, ResearchView.preview(town, s3));
-        check("a prize under what a lab needs: the model reads it moved, the dial stands at it (" + Money.money(lowPrize) + ") and the mark \"labs come at " + Money.unitPrice(engFu.labThreshold()) + "\" stays on the dial",
-                c3.prizeMoved() && lowAt != null && Math.abs(lowAt[0] - lowPrize) <= lowAt[1] + 1e-9 && has(lowSig, "labs come at " + Money.unitPrice(engFu.labThreshold())));
+        check("a prize under what a lab needs: the model reads it moved, the dial stands at it (" + Money.money(lowPrize) + ") and the mark \"Lab threshold " + Money.unitPrice(engFu.labThreshold()) + "\" stays on the dial",
+                c3.prizeMoved() && lowAt != null && Math.abs(lowAt[0] - lowPrize) <= lowAt[1] + 1e-9 && has(lowSig, "Lab threshold " + Money.unitPrice(engFu.labThreshold())));
 
         // What reshapes the page: each stage, the discard, two dials at once, a month after each.
         pageReshapedCaused(town, bench, page, 100, List.of(
@@ -12277,7 +12277,7 @@ public class KeptCheck {
         check("an Engineering Research Lab standing (" + labFu.labsStanding() + ") has its researchers at work: " + Money.people(labCard.labResearchersNow()) + " in labs, 1 lab",
                 labFu.labsStanding() == 1 && labCard.labsNow() == 1 && labCard.labResearchersNow() > 0);
         // (UX23: the card's "in Research Labs" row went; the lab's people are in the figure of those at work.)
-        check("...and AT WORK ON THEM counts the field's and the lab's (" + Money.people(withLab.working()) + ")", has(labSig, label("AT WORK ON THEM")) && has(labSig, label(Money.people(withLab.working()))));
+        check("...and ACTIVE counts the field's and the lab's (" + Money.people(withLab.working()) + ")", has(labSig, label("ACTIVE")) && has(labSig, label(Money.people(withLab.working()))));
         nothingSet(bench, page, "Policy, Research in the town with a lab standing");
     }
 
@@ -12392,7 +12392,7 @@ public class KeptCheck {
         });
         check("the older city's only card says later discoveries are unavailable (" + ResearchView.knownAtFounding(g) + " known at the founding), with no timeline and no field's card",
                 has(quietPage, label("NOTHING TO RESEARCH")) && has(quietPage, label("Later discoveries are unavailable in this city."))
-                        && !has(quietPage, label("WHAT THE CITY KNOWS")) && !has(quietPage, label("WHAT COULD BE FOUND HERE")));
+                        && !has(quietPage, label("DISCOVERIES")) && !has(quietPage, label("RESEARCH PROJECTS")));
         check("...and City History draws no discovery flag there", ResearchView.flagEntries(g).isEmpty());
 
         Game town = fx(ResearchViewCheck::researchTown);
@@ -12427,8 +12427,8 @@ public class KeptCheck {
         int here = ResearchView.count(timeline, ResearchView.Source.HERE), abroad = ResearchView.count(timeline, ResearchView.Source.ABROAD);
         check("fixture: the town has a find here, discoveries from abroad, a recipe in use and a piece of equipment (" + here + " here, " + abroad
                 + " abroad, " + recipes.size() + " recipes, " + pieces.size() + " pieces)", here >= 1 && abroad >= 2 && !recipes.isEmpty() && !pieces.isEmpty());
-        check("FOUND HERE counts them: " + here + " found here, " + abroad + " from abroad (the figure and the words under it)",
-                has(sig, label("FOUND HERE")) && has(sig, label(String.valueOf(here))) && has(sig, label(abroad + " from abroad")));
+        check("LOCAL DISCOVERIES counts them: " + here + " found here, " + abroad + " from abroad (the figure and the words under it)",
+                has(sig, label("LOCAL DISCOVERIES")) && has(sig, label(String.valueOf(here))) && has(sig, label(abroad + " from abroad")));
 
         boolean tips = true;
         for (ResearchView.Discovery d : timeline) {
@@ -14368,7 +14368,7 @@ public class KeptCheck {
        ===================================================================== */
 
     /** Lending's two cards of the families, by their titles (BankScreen.cardBookCard(), mortgageBookCard()). */
-    static final String FAMILIES_CARDS = "THE FAMILIES' CARDS", FAMILIES_MORTGAGES = "THE FAMILIES' MORTGAGES";
+    static final String FAMILIES_CARDS = "CREDIT CARDS", FAMILIES_MORTGAGES = "HOME MORTGAGES";
 
     /** Whether a page says a figure as the screen words it (PeopleScreen.homeFigures): its label, and close after the label its value and its note. */
     static boolean saysFigure(List<String> words, String[] figure) {
@@ -14497,14 +14497,14 @@ public class KeptCheck {
             HousingView.Homes h = HousingView.homes(g);
             HousingView.Credit k = h.credit();
             List<String> want = List.of(FAMILIES_CARDS, FAMILIES_MORTGAGES, Money.money(k.cardBook()), Money.money(k.mortgageBook()),
-                    Money.ratePerYear(k.cardRate()) + " · the cap " + Money.ratePct(k.cardCap()), Money.ratePerYear(h.owning().bookRate()));
+                    Money.ratePerYear(k.cardRate()) + " · Cap " + Money.ratePct(k.cardCap()), Money.ratePerYear(h.owning().bookRate()));
             List<String> missing = want.stream().filter(w -> !shown.contains(w)).toList();
             return missing.isEmpty() && shown.indexOf(FAMILIES_CARDS) < shown.indexOf(FAMILIES_MORTGAGES) ? null : "the page lacks " + missing;
         };
         check("Lending " + form + ": ...the books' big figures and rates are the view's now (the card book, the mortgage book, the card's rate under its cap, the book's rate)",
                 says.apply(words) == null, String.valueOf(says.apply(words)));
         homesMonths(g, bench, lending, bench::shownScroller, "Lending " + form + ", the families' two books",
-                List.of(FAMILIES_CARDS, FAMILIES_MORTGAGES, "owed on the families' cards", "owed on the families' homes", "Its rate today"), () -> HousingView.credit(g) + " " + HousingView.owning(g).bookRate(),
+                List.of(FAMILIES_CARDS, FAMILIES_MORTGAGES, "Card balance", "Mortgage balance", "Card rate"), () -> HousingView.credit(g) + " " + HousingView.owning(g).bookRate(),
                 says, scrolls, () -> bankDraw(bench));
     }
 

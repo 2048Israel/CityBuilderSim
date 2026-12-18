@@ -64,6 +64,7 @@ public final class ConsoleBench {
             // The baseline still reports the finding, rather than throwing on a missing field.
             if (!present) return checks.fails;
             if (Boolean.getBoolean("cbs.consolePlacesOnly")) {
+                issueForScroll(game, bench, checks);
                 section(checks, "console and construction places", () -> places(game, bench, checks));
                 return checks.fails;
             }
@@ -430,6 +431,23 @@ public final class ConsoleBench {
                 && inner[0] + inner[2] <= outer[0] + outer[2] + .5 && inner[1] + inner[3] <= outer[1] + outer[3] + .5;
     }
 
+    // The shorter rollover card fits in 720 px with an empty book. Use two maturities for travel at both font scales.
+    private static void issueForScroll(Game city, FrameBench bench, Checks checks) throws Exception {
+        if (!bench.read(() -> city.getDebtManager().getDebt().isEmpty())) return;
+        for (int term : new int[] {6, 12}) {
+            Borrowing.Booked issued = bench.read(() -> issueBill(city, term));
+            checks.that("the debt card has a " + term + "-month bill before scrolling", issued.issued()
+                    && bench.read(() -> city.getDebtManager().getDebt().stream().anyMatch(d -> d.getMaturityMonth() == city.getMonth() + term)));
+        }
+        bench.redraw();
+    }
+
+    private static Borrowing.Booked issueBill(Game city, int term) {
+        Borrowing.Ask empty = new Borrowing.Ask("Note", null, ShortTermTBill.nearestTerm(term), 0, Auction.Cap.DEFAULT, false, false);
+        Borrowing.Ask ask = empty.with(4 * Borrowing.minimum(city, empty));
+        return Borrowing.issue(city, ask, Borrowing.quote(city, ask));
+    }
+
     private static void figures(Game game, FrameBench bench, Checks checks) throws Exception {
         checks.out.println("--- 7. console figures are the public getters, and a kept month equals a new draw ---");
         checkFigures(game, bench, checks);
@@ -439,6 +457,7 @@ public final class ConsoleBench {
                 before.equals(bench.read(() -> nodes(console(bench).wings.getChildren().get(1)))));
         checkFigures(game, bench, checks);
         fresh(bench, checks, "the two wings at month " + game.getMonth());
+        issueForScroll(game, bench, checks);
         click(bench, () -> console(bench).wings.getChildren().get(1));
         // As small as the window is let be, here and below (480 tall until TOUR2 gave the window a least; 1024 wide until WIN1 grew it to 1280 x 720).
         bench.size(LeastWindow.WIDE, LeastWindow.HIGH);
@@ -1516,11 +1535,7 @@ public final class ConsoleBench {
         Game city = FollowBench.fx(() -> moneyFixture("console-discount-display"));
         GamePrefs prefs = GamePrefs.load(city.getGameFiles());
         prefs.setFullScreen(false); prefs.save(city.getGameFiles());
-        Borrowing.Booked issued = FollowBench.fx(() -> {
-            Borrowing.Ask empty = new Borrowing.Ask("Note", null, ShortTermTBill.nearestTerm(6), 0, Auction.Cap.DEFAULT, false, false);
-            Borrowing.Ask ask = empty.with(4 * Borrowing.minimum(city, empty));
-            return Borrowing.issue(city, ask, Borrowing.quote(city, ask));
-        });
+        Borrowing.Booked issued = FollowBench.fx(() -> issueBill(city, 6));
         checks.that("the display fixture actually issues its zero-coupon bill", issued.issued());
         FrameBench bench = new FrameBench(city);
         try {
