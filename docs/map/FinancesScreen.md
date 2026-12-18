@@ -1,4 +1,4 @@
-# FinancesScreen.java - 7,433 lines · 347 methods · 137 constants · interface
+# FinancesScreen.java - 7,244 lines · 347 methods · 136 constants · interface
 
 `ham/citybuildersim/ui/FinancesScreen.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
@@ -35,7 +35,7 @@
 > THE DEBT RESULT - what an issue booked, shown after it - came here from
 > the build cards on 2026-09-18, because it is this tab's.
 
-**Uses:** [Palette](Palette.md) (673), [Kept](Kept.md) (498), [DebtManager](DebtManager.md) (66), [Icons](Icons.md) (55), [Debt](Debt.md) (54), [CityCalendar](CityCalendar.md) (42), [CityNeeds](CityNeeds.md) (38), [Buyback](Buyback.md) (38), [Game](Game.md) (36), [Money](Money.md) (33), [Auction](Auction.md) (25), [PanelPieces](PanelPieces.md) (25), [BookDesk](BookDesk.md) (25), [Rollover](Rollover.md) (24), [FinanceFigures](FinanceFigures.md) (22), [ForeignAccounts](ForeignAccounts.md) (18), [Formats](Formats.md) (15), [OrderBook](OrderBook.md) (15), [FundScreen](FundScreen.md) (12), [Pieces](Pieces.md) (11), [CorporateBond](CorporateBond.md) (11), [LongTermBond](LongTermBond.md) (10), [CallTree](CallTree.md) (10), [SheetTable](SheetTable.md) (10), [MoneyDraft](MoneyDraft.md) (9), [InflationLinkedBond](InflationLinkedBond.md) (8), [HistoryScreen](HistoryScreen.md) (8), [CityBalance](CityBalance.md) (8), [FinanceSheets](FinanceSheets.md) (8), [BondMarket](BondMarket.md) (8)... and 34 more
+**Uses:** [Palette](Palette.md) (671), [Kept](Kept.md) (498), [DebtManager](DebtManager.md) (66), [Icons](Icons.md) (55), [Debt](Debt.md) (54), [CityCalendar](CityCalendar.md) (42), [CityNeeds](CityNeeds.md) (38), [Buyback](Buyback.md) (38), [Game](Game.md) (36), [Money](Money.md) (29), [Auction](Auction.md) (25), [PanelPieces](PanelPieces.md) (25), [BookDesk](BookDesk.md) (25), [Rollover](Rollover.md) (23), [FinanceFigures](FinanceFigures.md) (22), [ForeignAccounts](ForeignAccounts.md) (18), [Formats](Formats.md) (15), [OrderBook](OrderBook.md) (15), [FundScreen](FundScreen.md) (12), [Pieces](Pieces.md) (11), [CorporateBond](CorporateBond.md) (11), [LongTermBond](LongTermBond.md) (10), [CallTree](CallTree.md) (10), [SheetTable](SheetTable.md) (10), [MoneyDraft](MoneyDraft.md) (9), [InflationLinkedBond](InflationLinkedBond.md) (8), [HistoryScreen](HistoryScreen.md) (8), [CityBalance](CityBalance.md) (8), [FinanceSheets](FinanceSheets.md) (8), [BondMarket](BondMarket.md) (8)... and 34 more
 
 **Used by (26):** [AlertsScreen](AlertsScreen.md), [BankScreen](BankScreen.md), [BorrowBench](BorrowBench.md), [BorrowScreen](BorrowScreen.md), [BorrowTicket](BorrowTicket.md), [BottomConsole](BottomConsole.md), [BuildScreen](BuildScreen.md), [CapChips](CapChips.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [ConsoleBench](ConsoleBench.md), [FinanceFigures](FinanceFigures.md), [FinanceSheets](FinanceSheets.md), [FinancesBench](FinancesBench.md), [FinancesPanel](FinancesPanel.md), [FirstHourBench](FirstHourBench.md), [Frame](Frame.md), [FundScreen](FundScreen.md), [GovernmentScreen](GovernmentScreen.md), [KeptBench](KeptBench.md), [MoneyBench](MoneyBench.md), [PagePictures](PagePictures.md), [Settings](Settings.md), [SingleEdgesBench](SingleEdgesBench.md), [SummaryScreen](SummaryScreen.md), [UserInterface](UserInterface.md)
 
@@ -45,38 +45,38 @@
 |---:|---|
 | 113 | FINANCES |
 | 303 | · the floating-rate note and the inflation-linked bond on the screens (CD5, spec-city-debt.md 2.4, 2.5, 5.4 and 7) |
-| 798 | · THE FIVE FIGURES (0.7.32; four until then) |
-| 996 | · THE ALERT BANDS (0.7.32): the hub's standing warnings, as one red line |
-| 1070 | · the screen's own pieces |
-| 1118 | · the city's paper in any of the eight moneys (CD8): the mark, the words and the figure of the money a piece is written in |
-| 1361 | THE HUB (0.7.32; the city's balance sheet since UX22) |
-| 1414 | · the city's balance sheet (UX22) |
-| 1718 | · the debt service on its band (UX22) |
-| 1855 | · when it falls due |
-| 1896 | · the standing orders, as chips (UX22) |
-| 2116 | · next due |
-| 2213 | · the two settings |
-| 2215 | · ROLLING WHAT FALLS DUE (0.7.13) |
-| 2420 | · WHEN THE BANK FAILS (0.7.14) |
-| 2516 | · the four doors (UX22; the six areas until then) |
-| 2560 | THE POSITION (0.7.32; one page of cards since UX22) |
-| 2798 | DEBT SERVICE (0.7.32) |
-| 2960 | HOME AND ABROAD (0.7.32) |
-| 3086 | YOUR RATE, TAKEN APART (0.7.32; the curve first since CD6, 2026-10-23) |
-| 3679 | THE BOOK (0.7.32; a desk since CD6, 2026-10-23) |
-| 3751 | · the books (CD3) |
-| 4040 | · every line a card (UX22, mockup 4) |
-| 4288 | · a line's page (CD6, board 2) |
-| 4417 | A LINE'S TICKET, DOCKED (UX22, mockup 4 of study UX19C) |
-| 4952 | · the desk's pictures (CD6) |
-| 5369 | CLOSE IT NOW (CD4, 2026-10-23) |
-| 6146 | BORROW'S WORDS AND ITS AUCTION (0.7.32; the page BorrowScreen's since |
-| 6274 | · the highest yield (CD2) |
-| 6285 | · the ask, typed (0.7.40) |
-| 6409 | · the auction, shown (CD2) |
-| 6891 | THE BOND MARKET (0.7.12; redrawn 0.7.32; the Bank's third place since UX22) |
-| 7324 | THE CITY'S FUND (0.7.14; redrawn 0.7.32; its own class since 0.7.39) |
-| 7338 | THE DEBT RESULT |
+| 793 | · THE FIVE FIGURES (0.7.32; four until then) |
+| 991 | · THE ALERT BANDS (0.7.32): the hub's standing warnings, as one red line |
+| 1065 | · the screen's own pieces |
+| 1113 | · the city's paper in any of the eight moneys (CD8): the mark, the words and the figure of the money a piece is written in |
+| 1356 | THE HUB (0.7.32; the city's balance sheet since UX22) |
+| 1409 | · the city's balance sheet (UX22) |
+| 1711 | · the debt service on its band (UX22) |
+| 1848 | · when it falls due |
+| 1889 | · the standing orders, as chips (UX22) |
+| 2109 | · next due |
+| 2206 | · the two settings |
+| 2208 | · ROLLING WHAT FALLS DUE (0.7.13) |
+| 2382 | · WHEN THE BANK FAILS (0.7.14) |
+| 2478 | · the four doors (UX22; the six areas until then) |
+| 2522 | THE POSITION (0.7.32; one page of cards since UX22) |
+| 2749 | DEBT SERVICE (0.7.32) |
+| 2899 | HOME AND ABROAD (0.7.32) |
+| 3009 | YOUR RATE, TAKEN APART (0.7.32; the curve first since CD6, 2026-10-23) |
+| 3578 | THE BOOK (0.7.32; a desk since CD6, 2026-10-23) |
+| 3644 | · the books (CD3) |
+| 3895 | · every line a card (UX22, mockup 4) |
+| 4143 | · a line's page (CD6, board 2) |
+| 4261 | A LINE'S TICKET, DOCKED (UX22, mockup 4 of study UX19C) |
+| 4791 | · the desk's pictures (CD6) |
+| 5208 | CLOSE IT NOW (CD4, 2026-10-23) |
+| 5966 | BORROW'S WORDS AND ITS AUCTION (0.7.32; the page BorrowScreen's since |
+| 6094 | · the highest yield (CD2) |
+| 6105 | · the ask, typed (0.7.40) |
+| 6229 | · the auction, shown (CD2) |
+| 6711 | THE BOND MARKET (0.7.12; redrawn 0.7.32; the Bank's third place since UX22) |
+| 7135 | THE CITY'S FUND (0.7.14; redrawn 0.7.32; its own class since 0.7.39) |
+| 7149 | THE DEBT RESULT |
 
 ## Constants
 
@@ -106,119 +106,118 @@
 | 433 | `FinancesScreen.FRAME_CHROME` | `232` | How much of the stage the fixed frame takes above the page's scroller - the head, the five figures with THE RATE's change, the pages, and their gaps - until the frame is laid out and its own height is read (0.7.32; Go... |
 | 436 | `FinancesScreen.STAGE_REST` | `36` | What the menu spends around the frame and the page: its padding over and under them and the gap between, and the four pixels of slack its height is held to (UserInterface's rootMenu) - GovernmentScreen's, for the same... |
 | 716 | `FinancesScreen.BOUND_TO_FRAME` | `"finances.frame", BOUND_TO_SCROLLER = "finances.scroller"` | The key in a kept scroller's properties for the frame its height is bound to, and in a kept page's for the scroller its width is bound to (frameOver()). |
-| 730 | `FinancesScreen.HEAD_INFO` | `"Issued debt excludes overdrafts and central bank advances." + "The chart sho...` | The tab's (i): what the hub is, in a breath. |
-| 735 | `FinancesScreen.AREA_INFO` | `{ "What the city holds, what it owes, and why the rate is the rate: the balan...` | Each area's (i), in AREAS' order: the landing's blurbs until 0.7.32 (the spec's T2), with what the card shows. |
-| 758 | `FinancesScreen.BUY_BACK_INFO` | `"Closing a line buys it back from its holders at what they ask for it, paid f...` | Buy back's (i), on its door: what the cash pays and where the close is asked. |
-| 766 | `FinancesScreen.DOORS` | `List.of(new Door("Borrow at home", "Borrow", "At home", Icons.HOMES, Palette....` | The hub's four doors, what you can do (UX22, mockups 9 and 10): UX15's two Borrow doors as they stand, Buy back (it opens The book, where a line is closed) and the fund. |
-| 1047 | `FinancesScreen.RESOLVE_INFO` | `"The city covers any capital deficit and provides the capital to reopen." + "...` | What resolving a failed bank does (the spec's T41). |
-| 1417 | `FinancesScreen.OWES_BY` | `{ "By line", "By holder" }` | The two ways the owes column is cut, as the switch has them. |
-| 1420 | `FinancesScreen.BALANCE_HEIGHT` | `236` | How tall the two stacks of the hub's balance sheet stand, in px: what the city owns and what it owes are cut on this one height (mockup 9). |
-| 1423 | `FinancesScreen.SLIVER` | `14` | A block of the balance sheet under this many px is a sliver: a thin bar, its words above it or in its tooltip. |
-| 1426 | `FinancesScreen.SLIVER_BAR` | `4` | How thick the thinnest bar is drawn, in px: a block of almost nothing is still a bar. |
-| 1429 | `FinancesScreen.SLIVER_WORDS` | `3` | How many slivers of one stack carry their words above them (the rest keep them in a tooltip): a book of forty thin lines would stand taller than the card is drawn. |
-| 1432 | `FinancesScreen.SERVICE_TOP` | `.5` | How far the hub's service band runs, as a share of the take: its constrained line is its half, as the Debt service page's gauge draws it. |
-| 1435 | `FinancesScreen.BLOCK` | `"finances.block", SHOWN = "finances.shown"` | The keys in a balance-sheet block's properties for what it is ("treasury", "fund", "net", "line:3", "holder:BANK") and for the figure it says, for a bench to find them by. |
-| 1438 | `FinancesScreen.BAND` | `"finances.band", BAND_LINE = "finances.band.line", BAND_MARK = "finances.band...` | The keys in a service band's properties that mark it, each of its two lines (the share of the take it stands at) and each of its marks (the share it marks). |
-| 1441 | `FinancesScreen.STANDING` | `"finances.standing"` | The key in a standing order's chip properties for which one it is, for a bench to find it by. |
-| 1444 | `FinancesScreen.STANDING_ROLLOVER` | `"rollover", STANDING_CAP = "cap", STANDING_RESCUE = "rescue"` | The three standing orders: the rollover, the highest yield it may pay, and what is done when the bank fails. |
-| 1447 | `FinancesScreen.HUB_DOCK` | `"finances-hub"` | The page's key in the dock, which the check reads. |
-| 1450 | `FinancesScreen.HUB_BALANCE_INFO` | `"The balance compares treasury cash and the city's fund with the carrying val...` | The balance sheet's (i): what owns and owes are, and what the blocks open. |
-| 1775 | `FinancesScreen.ServiceBand.TRACK` | `10, UP = 16, DOWN = 16, STICK = 3, MARK = 4` |  |
-| 1858 | `FinancesScreen.LADDER_INFO` | `"Each column shows principal and coupons due in a calendar year, starting nex...` | The ladder's (i): the spec's T12, and why a column is a calendar year. |
-| 1863 | `FinancesScreen.NOTHING_DUE` | `"No scheduled payments on issued debt."` | The ladder with nothing on it (the spec's T11). |
-| 1866 | `FinancesScreen.WALL_WORDS` | `"Payments exceed half of annualised revenue.Consider refinancing before they ...` | A wall on the ladder (the spec's T13), in the heaviest year's tooltip. |
-| 1869 | `FinancesScreen.LATER_BREAK` | `2` | How many times the tallest year "later" may be before it is drawn broken (0.7.34): past it, on one scale, the twelve would be slivers. |
-| 1872 | `FinancesScreen.LATER_CAP` | `1.2` | ...and how tall a broken "later" stands, in tallest years: a little above the tallest, so it still reads as the most. |
-| 1984 | `FinancesScreen.LADDER_NARROW` | `150` | How high the ladder stands in the panel (UX11). |
-| 2233 | `FinancesScreen.ROLLOVER_CHIPS` | `{ "By hand", Rollover.LIKE_FOR_LIKE.substring(0, 1).toUpperCase(java.util.Loc...` | The rollover's three settings as chips, in Rollover.Mode's order. |
-| 2237 | `FinancesScreen.ROLLOVER_LINES` | `{ "Nothing automatic: what falls due is paid from the cash, and what it can't...` | Each setting's one line (the spec's T35). |
-| 2245 | `FinancesScreen.ROLLOVER_TIPS` | `{ "Nothing automatic: what falls due is paid out of the treasury's cash, and ...` | ...and each in full, on its chip (the old block's sentences). |
-| 2256 | `FinancesScreen.ROLLOVER_INFO` | `"By hand, nothing is automatic: what falls due is paid out of the treasury's ...` | The rollover's (i): the three settings, the central bank's own roll (T36) and the new paper's size (T39). |
-| 2276 | `FinancesScreen.ROLLOVER_CAP_TITLE` | `"THE HIGHEST YIELD IT WILL TAKE"` | The rollover's cap block: its caption, and its (i), which says what the cap is and what a short sale does (D28, D29). |
-| 2277 | `FinancesScreen.ROLLOVER_CAP_INFO` | `"The most the rollover will pay to sell what it refinances: fair plus a " + "...` |  |
-| 2429 | `FinancesScreen.RESCUE_CHIPS` | `{ "Automatic", "Wait for my button" }` | The rescue's two settings as chips, in TreasuryFund.RescueMode's order. |
-| 2432 | `FinancesScreen.RESCUE_LINES` | `{ "The month it fails, the city resolves it and it reopens.", "New lending st...` | Each setting's one line (the spec's T40). |
-| 2438 | `FinancesScreen.RESCUE_INFO` | `"Automatic resolution reopens the bank in the month it fails." + "With Wait f...` | The rescue's (i): both settings in full (the old block's T40). |
-| 2558 | `FinancesScreen.DOOR` | `"finances.door"` | The key in a hub door's properties for its name, for a bench to find it by. |
-| 2644 | `FinancesScreen.BALANCE_INFO` | `"A negative net position is not by itself a problem - a city that borrows to ...` | THE BALANCE's (i): the spec's T7. |
-| 2653 | `FinancesScreen.PAPER_VALUES_INFO` | `"The same paper three ways.Its face is what falls due.What the books " + "car...` | The line under THE BALANCE's bars: three readings of the same paper. |
-| 2716 | `FinancesScreen.ECONOMY_NAME_NARROW` | `112` | How wide a name of AGAINST THE ECONOMY's rows is in the panel: "A year of revenue" in one line, a longer one in two. |
-| 2822 | `FinancesScreen.SERVICE_WORDS` | `{ "Low", "Moderate", "High" }` | The band words, by CityNeeds.serviceLevel(). |
-| 2825 | `FinancesScreen.DEBT_SERVICE_TITLE` | `"DEBT SERVICE", DEBT_SERVICE_ABOUT = "what the paper asks, against the take"` | The debt service card's title and what it is about (mockup 3), the same with a take and with none. |
-| 2828 | `FinancesScreen.SERVICE_INFO` | `"The monthly measure compares coupons with revenue." + "The annual measure co...` | The gauge's (i): the spec's T15 and T17, on two marks. |
-| 2883 | `FinancesScreen.LAST_MONTH_INFO` | `"Only the interest is an expense; the principal is a balance-sheet movement."...` | LAST MONTH's (i): the spec's T14. |
-| 2891 | `FinancesScreen.UPLIFT_INFO` | `"A linked bond's principal follows the price index, and the books catch up wi...` | The inflation uplift line's (i) on LAST MONTH (CD5, spec-city-debt.md 5.4). |
-| 2939 | `FinancesScreen.FOREIGN_INFO` | `"Foreign paper is repaid in somebody else's money, and the only way the city ...` | FOREIGN's (i): the spec's T16. |
-| 2970 | `FinancesScreen.HOLDERS_INFO` | `"Domestic paper is bought at home, so its coupon is income at home and none o...` | WHO HOLDS IT's (i): the spec's T19 and T29. |
-| 3030 | `FinancesScreen.DOLLAR_INFO` | `"Owed in dollars, which do not move; worth in the city's money whatever the "...` | THE DOLLAR DEBT's (i): the spec's T20, both ways. |
-| 3062 | `FinancesScreen.BEHIND_INFO` | `"Reserves are the city's dollars.Import cover is how many months of imports "...` | WHAT IS BEHIND IT's (i): the spec's T21 and T22, as the model reads cover (ForeignAccounts.COMFORTABLE_COVER). |
-| 3278 | `FinancesScreen.CURVE_INFO` | `"Each point is what the city pays to borrow for that term: the zero rate.The ...` | THE CITY'S CURVE's (i): the spec's T24, and what each line on the chart is (CD6, board 5). |
-| 3398 | `FinancesScreen.CurveChart.LEFT` | `46, RIGHT = 14, TOP = 18, FOOT = 26` |  |
-| 3486 | `FinancesScreen.EXPECT_INFO` | `"The dial the market expects, month by month, is the path the whole curve is ...` | WHAT THE MARKET EXPECTS THE DIAL TO DO's (i): the path the curve is built on (CD6, board 5, note A). |
-| 3496 | `FinancesScreen.LEAN` | `.0005` | The gap under which two rates are the same to the eye in the page's sentences: a twentieth of a point. |
-| 3546 | `FinancesScreen.PARTS_INFO` | `"The ten-year zero rate is the sum of its parts, to rounding: the dial the ma...` | THE 10-YEAR RATE's (i): what the bar is made of. |
-| 3591 | `FinancesScreen.REAL_INFO` | `"A linked bond pays a real coupon on a principal that grows with the price in...` | REAL RATES's (i): what the two lines are and what the dots are. |
-| 3747 | `FinancesScreen.NOTE_INFO` | `"No coupon.The lender's return was the discount, taken out of the proceeds at...` | A bill's (i): the spec's T28. |
-| 3754 | `FinancesScreen.CARRIED_INFO` | `"What the books hold the piece at, and the rate they charge it at.It starts "...` | The "carried · effective" line on a line's page: its (i). |
-| 3761 | `FinancesScreen.LINKED_BOOKS_INFO` | `"What the books hold the piece at, and the rate they charge it at.The books "...` | The same line on an inflation-linked bond's card (CD6): its rate is a real rate. |
-| 3768 | `FinancesScreen.PREMIUM_INFO` | `"Buying a piece back pays its holders what it is worth today.Under its face, ...` | A price against face, in words (the spec's T33, D16). |
-| 3775 | `FinancesScreen.CALLABLE_INFO` | `"The city sold this line with the right to call it: from its first call date ...` | A callable line's (i) on its card (CD4, spec-city-debt.md 2.6 and 6.4). |
-| 3780 | `FinancesScreen.FLOATING_INFO` | `"The coupon is the policy rate plus the margin the sale fixed, a twelfth of i...` | A floating-rate note's coupon line's (i) on its card (CD5, spec-city-debt.md 2.4). |
-| 3787 | `FinancesScreen.INDEXED_INFO` | `"The real coupon is paid every month on the principal as the price index has ...` | An inflation-linked bond's coupon line's (i) on its card (CD5, spec-city-debt.md 2.5). |
-| 3794 | `FinancesScreen.WORTH_CALLING_INFO` | `"The present value the call would save: what this line's remaining payments "...` | "Worth calling"'s (i) (D24). |
-| 3800 | `FinancesScreen.DESK_CURVE_INFO` | `"Today's zero curve is the line: what the city pays to borrow for each term.E...` | THE CURVE card's (i) (CD6, board 1): what the dots are and what is left off. |
-| 3935 | `FinancesScreen.BOOK_KIND_NAMES` | `{ "bills", "amortizing bonds", "bonds", "floating-rate notes", "inflation-lin...` | The kinds of paper as the desk names them, in DebtManager.BOOK_KINDS' order. |
-| 4043 | `FinancesScreen.LINE_CARD` | `"finances.line", LINE_SHOWN = "finances.lineShown"` | The keys in a line card's properties for the line it is (a Debt) and the close figure it says, for a bench to find them by. |
-| 4046 | `FinancesScreen.BOOK_DOCK` | `"finances-book"` | The page's key in the dock, which the check reads: the book's one ticket. |
-| 4204 | `FinancesScreen.ACROSS_TABLE` | `"finances.table", TABLE_ACROSS = "finances.across"` | The keys a scroller keeps the table it holds under, and a table the scroller that holds it (acrossWhenNarrow()). |
-| 4318 | `FinancesScreen.LINE_PRICE_INFO` | `"The price is the market's: what the line's remaining payments are worth on "...` | THE PRICE card's (i): board 2, note A. |
-| 4334 | `FinancesScreen.LINE_BOOKS_INFO` | `"The books in full: what the line is carried at when the month opens, the " +...` | THE NEXT SIX MONTHS' (i): board 2, note C. |
-| 4341 | `FinancesScreen.LINE_SALES_INFO` | `"Each sale into the line: when, how much face, what it raised, the price it "...` | ITS SALES, AND ITS RISK's (i). |
-| 4347 | `FinancesScreen.LINE_PAGE` | `"A line"` | The name a line's page had under The book (CD6): since UX22 it is no page, and a door that names it opens the book with that line's ticket open (drawPage()). |
-| 4434 | `FinancesScreen.TICKET` | `"finances.ticket"` | The keys in a ticket part's properties for what it is ("card", "fair", "asks", "cash", "pays", "buy", "close", "fig:face"...), for a bench to find it by. |
-| 4437 | `FinancesScreen.CASH_PAYS` | `"what the cash pays"` | What the ticket's new chip is called (mockup 4): the face its cash pays, with the share of the whole close it covers (Game.bookCashCovers()) after it. |
-| 5088 | `FinancesScreen.DeskCurve.H` | `232, LEFT = 46, RIGHT = 14, TOP = 12, FOOT = 26` |  |
-| 5190 | `FinancesScreen.DeskBars.H` | `158, LEFT = 84, RIGHT = 76, TOP = 26, ROW = 42, BAR = 26` |  |
-| 5191 | `FinancesScreen.DeskBars.ROWS` | `{ "at face", "carried", "worth today" }` |  |
-| 5249 | `FinancesScreen.PathChart.H` | `212, LEFT = 40, RIGHT = 16, TOP = 14, FOOT = 26` |  |
-| 5429 | `FinancesScreen.CLOSE_BOOKS_INFO` | `"The auction pays each holder its own ask, so what the books would show is th...` | WHAT THIS BUYBACK WOULD BOOK's (i): BB1, CD6-C ★1. |
-| 5435 | `FinancesScreen.CLOSE_INFO` | `"Closing a piece early is a reverse auction, not one price.Name the face you ...` | THE TICKET's (i): the spec's 6.2. |
-| 5444 | `FinancesScreen.OFFERS_INFO` | `"Each bar is one slice a holder offers: its length is the slice's face, the n...` | THE OFFERS' (i). |
-| 5450 | `FinancesScreen.COMPARE_INFO` | `"One buyback, read three ways.Against carrying value is the figure the books ...` | THE THREE COMPARISONS' (i): the spec's 6.3. |
-| 5458 | `FinancesScreen.CALL_INFO` | `"From its first call date the city can pay every holder 100 for each 100 of f...` | THE CALL's (i): the spec's 6.4 and D22 to D24. |
-| 5587 | `FinancesScreen.CLOSE_SHOWN` | `"finances.closeShown"` | The key a Close it now box keeps the text the page was last drawn on under, for its focus listener (closeBox()). |
-| 5971 | `FinancesScreen.BuybackLadder.LEFT` | `74, FACE_ROOM = 76, MARKS = 134, TOP = 26, FOOT = 10, FIRST_W = 720, LEAST_W ...` | The margins, in pixels: the prices at the left; at the right the room for a slice's face (FACE_ROOM) and for the marks' names (MARKS). |
-| 5985 | `FinancesScreen.BuybackLadder.PIXEL_QUANTUM` | `.25` | The finest a length is drawn at, in pixels: a bar a fraction of a quarter pixel different is the same bar. |
-| 6164 | `FinancesScreen.TERMS_INFO` | `"Each column is today's fair yield for this paper at that term: what the curv...` | The terms' (i): the spec's T55, on the auction's fair yield (CD2). |
-| 6174 | `FinancesScreen.CAP_INFO` | `"The most the city will pay to sell this: fair plus a point, a yield you name...` | THE HIGHEST YIELD's (i): the spec's 4.1 and 4.3 in two sentences. |
-| 6182 | `FinancesScreen.LOTS_INFO` | `"Each kind's lot follows this month's price level, rounded down to 1, 2 or 5 ...` | The ask's (i): the spec's T56. |
-| 6188 | `FinancesScreen.NO_ASK` | `"Ask for something and the quote appears here - at home the auction itself, r...` | The quote's empty state: the spec's T57. |
-| 6193 | `FinancesScreen.PROCEEDS_INFO` | `"A bill's ask is the cash it should raise.Its face rounds up to lots large " ...` | What the ask is: the spec's T58 (a bill's ask is the cash; a bond's is the face). |
-| 6198 | `FinancesScreen.BUYERS_INFO` | `"Each bidder bids by the rule it follows elsewhere in the game.The households...` | Who bids: the spec's T61 and 4.2 (CD2). |
-| 6208 | `FinancesScreen.DOLLARS_INFO` | `"Spending it leaves a dollar debt with nothing behind it, and the next " + "d...` | Where the dollars go: the spec's T62. |
-| 6265 | `FinancesScreen.CALLABLE_SALE_INFO` | `"A bond of ten years or more can be sold callable: from its first call date "...` | The CALLABLE switch's (i) (CD4, spec-city-debt.md 2.6 and D22 to D24). |
-| 6412 | `FinancesScreen.STOP_INFO` | `"The one yield at which the bids first cover the issue - never under fair, ne...` | STOPS AT's (i): the stop and the tail (the spec's 4.3). |
-| 6417 | `FinancesScreen.COVER_INFO` | `"What was bid up to your highest yield, each bidder counted at most the issue...` | BIDS' (i): the cover. |
-| 6592 | `FinancesScreen.AuctionChart.WHO_COLOURS` | `{ Palette.PEOPLE, Palette.BUSINESS, Palette.ORE, Palette.MONEY }` | The bidders' colours in Auction.Fill's order, as the holders' bar has them. |
-| 6594 | `FinancesScreen.AuctionChart.WHO` | `{ "households", "the firms", "the world", "the bank" }` | ...and their names, in the same order. |
-| 6596 | `FinancesScreen.AuctionChart.H` | `240, LEFT = 62, RIGHT = 16, TOP = 16, FOOT = 26, FIRST_W = 720, LEAST_W = 420` | Its height and its margins, in pixels; the width it is first drawn at, and the least it is drawn at. |
-| 6598 | `FinancesScreen.AuctionChart.SAMPLES` | `60` | How many yields the bids are read at across the axis. |
-| 6600 | `FinancesScreen.AuctionChart.PATH_GRID` | `256` | How many positions a pixel is divided into for a shape's path: 256, the horizontal subpixel positions Marlin, JavaFX's shape rasterizer, places an edge at (prism.marlin.subPixel_log2_X, 8). |
-| 6602 | `FinancesScreen.AuctionChart.FACE_AT_TOP` | `1.4` | The share of the face the chart's top stands at: the plot runs from nothing to this many faces. |
-| 6834 | `FinancesScreen.DEFAULT_INFO` | `"Walking away from every dollar the city owes abroad.The gain is immediate an...` | The default page's (i). |
-| 6887 | `FinancesScreen.M2_INFO` | `"M2 is the bank's deposits - the households', the businesses' and the world's...` | M2's (i): the spec's T69. |
-| 6917 | `FinancesScreen.NO_BONDS` | `"None outstanding.A business sells a bond when the book would take it for no ...` | No bond outstanding: the spec's T70. |
-| 6922 | `FinancesScreen.PRICES_INFO` | `"The price is per 100 of face, at the last trade on its book; * where it has ...` | The prices' (i): the spec's T71. |
-| 6927 | `FinancesScreen.BOOKS_INFO` | `"Everybody posts buy and sell orders at prices, and an order fills only when ...` | The order books' (i): the spec's T74. |
-| 6935 | `FinancesScreen.BOND_HOLDERS` | `{ "households", "the bank", "companies", "the world", "the city's fund" }` | The bonds' holders, in a bar's order: the households, the bank, the companies, the world, the city's fund. |
-| 6937 | `FinancesScreen.BOND_HOLDER_COLOURS` | `{ Palette.PEOPLE, Palette.MONEY, Palette.BUSINESS, Palette.ORE, Palette.MONEY...` | ...and their colours on it. |
-| 6958 | `FinancesScreen.BOND_DOCK` | `"bank-bonds"` | The key the docked book of a bond is shown under (UX22): the Bank's third place, whose page is this one. |
-| 7065 | `FinancesScreen.EVERY_BOND` | `"bonds:each"` | The key under which every bond is a row of its own, by when it falls due. |
-| 7068 | `FinancesScreen.ISSUES_BY` | `{ "By business", "By due date" }` | How the issues are laid, as the switch has them. |
-| 7112 | `FinancesScreen.ISSUERS_NAMED` | `6` | How many of the market's businesses the panel names. |
-| 7201 | `FinancesScreen.DEPTH_INFO` | `"What rests on the book after the month's step: a bid under every ask, since ...` | A bond's book's (i): the spec's T75, T77 and T78. |
-| 7207 | `FinancesScreen.PICKS` | `10, PICKS_NARROW = 6` | How many bonds the picker lists before a word is typed, and how many the panel lists of those a word finds. |
-| 7230 | `FinancesScreen.DEPTH_DOCKED` | `Math.floor((PageDock.WIDTH - 2 * 14 - 70 - 2 * 6) / 2)` | The room for a depth row's bars on each side of its price (px) in the dock: the card's width less its two paddings (14), the price (70) and the two gaps (6). |
+| 730 | `FinancesScreen.HEAD_INFO` | `"Issued debt excludes overdrafts and central bank advances.Next due lists up ...` | The tab's (i): what the hub is, in a breath. |
+| 734 | `FinancesScreen.AREA_INFO` | `{ "Compare assets, debt payments, bondholders and borrowing costs.", "Compare...` | Each area's (i), in AREAS' order: the landing's blurbs until 0.7.32 (the spec's T2), with what the card shows. |
+| 754 | `FinancesScreen.BUY_BACK_INFO` | `"The treasury pays the accepted offers in cash.Select an issue in The book fo...` | Buy back's (i), on its door: what the cash pays and where the close is asked. |
+| 761 | `FinancesScreen.DOORS` | `List.of(new Door("Borrow at home", "Borrow", "At home", Icons.HOMES, Palette....` | The hub's four doors, what you can do (UX22, mockups 9 and 10): UX15's two Borrow doors as they stand, Buy back (it opens The book, where a line is closed) and the fund. |
+| 1042 | `FinancesScreen.RESOLVE_INFO` | `"The city covers any capital deficit and provides the capital to reopen." + "...` | What resolving a failed bank does (the spec's T41). |
+| 1412 | `FinancesScreen.OWES_BY` | `{ "By line", "By holder" }` | The two ways the owes column is cut, as the switch has them. |
+| 1415 | `FinancesScreen.BALANCE_HEIGHT` | `236` | How tall the two stacks of the hub's balance sheet stand, in px: what the city owns and what it owes are cut on this one height (mockup 9). |
+| 1418 | `FinancesScreen.SLIVER` | `14` | A block of the balance sheet under this many px is a sliver: a thin bar, its words above it or in its tooltip. |
+| 1421 | `FinancesScreen.SLIVER_BAR` | `4` | How thick the thinnest bar is drawn, in px: a block of almost nothing is still a bar. |
+| 1424 | `FinancesScreen.SLIVER_WORDS` | `3` | How many slivers of one stack carry their words above them (the rest keep them in a tooltip): a book of forty thin lines would stand taller than the card is drawn. |
+| 1427 | `FinancesScreen.SERVICE_TOP` | `.5` | How far the hub's service band runs, as a share of the take: its constrained line is its half, as the Debt service page's gauge draws it. |
+| 1430 | `FinancesScreen.BLOCK` | `"finances.block", SHOWN = "finances.shown"` | The keys in a balance-sheet block's properties for what it is ("treasury", "fund", "net", "line:3", "holder:BANK") and for the figure it says, for a bench to find them by. |
+| 1433 | `FinancesScreen.BAND` | `"finances.band", BAND_LINE = "finances.band.line", BAND_MARK = "finances.band...` | The keys in a service band's properties that mark it, each of its two lines (the share of the take it stands at) and each of its marks (the share it marks). |
+| 1436 | `FinancesScreen.STANDING` | `"finances.standing"` | The key in a standing order's chip properties for which one it is, for a bench to find it by. |
+| 1439 | `FinancesScreen.STANDING_ROLLOVER` | `"rollover", STANDING_CAP = "cap", STANDING_RESCUE = "rescue"` | The three standing orders: the rollover, the highest yield it may pay, and what is done when the bank fails. |
+| 1442 | `FinancesScreen.HUB_DOCK` | `"finances-hub"` | The page's key in the dock, which the check reads. |
+| 1445 | `FinancesScreen.HUB_BALANCE_INFO` | `"Cash includes overdrafts.The balance excludes physical assets and central ba...` | The balance sheet's (i): what owns and owes are, and what the blocks open. |
+| 1768 | `FinancesScreen.ServiceBand.TRACK` | `10, UP = 16, DOWN = 16, STICK = 3, MARK = 4` |  |
+| 1851 | `FinancesScreen.LADDER_INFO` | `"Schedule from next month.Later combines years after the first twelve.A break...` | The ladder's (i): the spec's T12, and why a column is a calendar year. |
+| 1856 | `FinancesScreen.NOTHING_DUE` | `"No scheduled payments on issued debt."` | The ladder with nothing on it (the spec's T11). |
+| 1859 | `FinancesScreen.WALL_WORDS` | `"Payments exceed half of annualised revenue.Consider refinancing before they ...` | A wall on the ladder (the spec's T13), in the heaviest year's tooltip. |
+| 1862 | `FinancesScreen.LATER_BREAK` | `2` | How many times the tallest year "later" may be before it is drawn broken (0.7.34): past it, on one scale, the twelve would be slivers. |
+| 1865 | `FinancesScreen.LATER_CAP` | `1.2` | ...and how tall a broken "later" stands, in tallest years: a little above the tallest, so it still reads as the most. |
+| 1977 | `FinancesScreen.LADDER_NARROW` | `150` | How high the ladder stands in the panel (UX11). |
+| 2226 | `FinancesScreen.ROLLOVER_CHIPS` | `{ "Manual", Rollover.LIKE_FOR_LIKE.substring(0, 1).toUpperCase(java.util.Loca...` | The rollover's three settings as chips, in Rollover.Mode's order. |
+| 2230 | `FinancesScreen.ROLLOVER_TIPS` | `{ "The treasury pays at maturity.The central bank advances any shortfall.", "...` | Rollover options, on hover. |
+| 2238 | `FinancesScreen.ROLLOVER_INFO` | `"Automatic rollover uses similar debt" + " or domestic " + Rollover.BILL_MONT...` | The rollover's (i): the three settings, the central bank's own roll (T36) and the new paper's size (T39). |
+| 2247 | `FinancesScreen.ROLLOVER_CAP_TITLE` | `"ROLLOVER YIELD LIMIT"` | The rollover's cap block: its caption, and its (i), which says what the cap is and what a short sale does (D28, D29). |
+| 2248 | `FinancesScreen.ROLLOVER_CAP_INFO` | `"The default limit is fair yield plus one percentage point per issue.A custom...` |  |
+| 2391 | `FinancesScreen.RESCUE_CHIPS` | `{ "Automatic", "Manual" }` | The rescue's two settings as chips, in TreasuryFund.RescueMode's order. |
+| 2394 | `FinancesScreen.RESCUE_LINES` | `{ "The bank reopens in the month it fails.", "New lending stops until earning...` | Setting tips and the warning shown for manual resolution (the spec's T40). |
+| 2400 | `FinancesScreen.RESCUE_INFO` | `"Automatic resolution reopens the bank immediately.Manual resolution suspends...` | The rescue's (i): both settings in full (the old block's T40). |
+| 2520 | `FinancesScreen.DOOR` | `"finances.door"` | The key in a hub door's properties for its name, for a bench to find it by. |
+| 2606 | `FinancesScreen.BALANCE_INFO` | `"Net position is treasury cash less issued debt at carrying value and central...` | THE BALANCE's (i): the spec's T7. |
+| 2610 | `FinancesScreen.PAPER_VALUES_INFO` | `"Carrying value includes unamortised discounts and premiums.Market value refl...` | The line under THE BALANCE's bars: three readings of the same paper. |
+| 2668 | `FinancesScreen.ECONOMY_NAME_NARROW` | `112` | How wide a name of AGAINST THE ECONOMY's rows is in the panel: "A year of revenue" in one line, a longer one in two. |
+| 2773 | `FinancesScreen.SERVICE_WORDS` | `{ "Low", "Moderate", "High" }` | The band words, by CityNeeds.serviceLevel(). |
+| 2776 | `FinancesScreen.DEBT_SERVICE_TITLE` | `"DEBT SERVICE", DEBT_SERVICE_ABOUT = "Share of revenue"` | The debt service card's title and what it is about (mockup 3), the same with a take and with none. |
+| 2779 | `FinancesScreen.SERVICE_INFO` | `"Compare monthly coupons with revenue and the next 12 months of payments with...` | The gauge's (i): the spec's T15 and T17, on two marks. |
+| 2831 | `FinancesScreen.LAST_MONTH_INFO` | `"Interest expense includes cash coupons and amortised discounts or premiums.P...` | LAST MONTH's (i): the spec's T14. |
+| 2835 | `FinancesScreen.UPLIFT_INFO` | `"Monthly changes in indexed principal are separate expenses.Falling prices ca...` | The inflation uplift line's (i) on LAST MONTH (CD5, spec-city-debt.md 5.4). |
+| 2880 | `FinancesScreen.FOREIGN_INFO` | `"Foreign borrowing closes when exports cannot cover annual debt service in fo...` | FOREIGN's (i): the spec's T16. |
+| 2909 | `FinancesScreen.HOLDERS_INFO` | `"Domestic debt includes foreign investors’ holdings in local currency.Foreign...` | WHO HOLDS IT's (i): the spec's T19 and T29. |
+| 2957 | `FinancesScreen.DOLLAR_INFO` | `"The US$ principal is fixed.A weaker local currency increases its local value...` | THE DOLLAR DEBT's (i): the spec's T20, both ways. |
+| 2986 | `FinancesScreen.BEHIND_INFO` | `"Import cover measures how long foreign reserves can pay for imports.At " +(i...` | WHAT IS BEHIND IT's (i): the spec's T21 and T22, as the model reads cover (ForeignAccounts.COMFORTABLE_COVER). |
+| 3196 | `FinancesScreen.CURVE_INFO` | `"The zero rate includes expected policy rates, the credit spread and a term p...` | THE CITY'S CURVE's (i): the spec's T24, and what each line on the chart is (CD6, board 5). |
+| 3310 | `FinancesScreen.CurveChart.LEFT` | `46, RIGHT = 14, TOP = 18, FOOT = 26` |  |
+| 3398 | `FinancesScreen.EXPECT_INFO` | `"Markets expect policy rates to approach the rule as inflation converges towa...` | WHAT THE MARKET EXPECTS THE DIAL TO DO's (i): the path the curve is built on (CD6, board 5, note A). |
+| 3406 | `FinancesScreen.LEAN` | `.0005` | The gap under which two rates are the same to the eye in the page's sentences: a twentieth of a point. |
+| 3454 | `FinancesScreen.PARTS_INFO` | `"The 10-year zero rate combines expected policy rates, the credit spread and ...` | THE 10-YEAR RATE's (i): what the bar is made of. |
+| 3496 | `FinancesScreen.REAL_INFO` | `"The real rate is the coupon on a new inflation-linked bond at par.Breakeven ...` | REAL RATES's (i): what the two lines are and what the dots are. |
+| 3642 | `FinancesScreen.NOTE_INFO` | `"Bills pay no coupon.The discount accrues as interest until the full face val...` | A bill's (i): the spec's T28. |
+| 3647 | `FinancesScreen.CARRIED_INFO` | `"Carrying value starts at issue proceeds.Interest accrues at the effective yi...` | The "carried · effective" line on a line's page: its (i). |
+| 3651 | `FinancesScreen.LINKED_BOOKS_INFO` | `"The effective yield is real.The schedule assumes a constant price index.Prin...` | The same line on an inflation-linked bond's card (CD6): its rate is a real rate. |
+| 3655 | `FinancesScreen.PREMIUM_INFO` | `"A premium raises the cost above face value.A discount lowers it.Gain or loss...` | A price against face, in words (the spec's T33, D16). |
+| 3659 | `FinancesScreen.CALLABLE_INFO` | `"From the first call date the city can redeem the entire issue at 100 per 100...` | A callable line's (i) on its card (CD4, spec-city-debt.md 2.6 and 6.4). |
+| 3663 | `FinancesScreen.FLOATING_INFO` | `"The coupon resets monthly to the policy rate plus a fixed margin, with a min...` | A floating-rate note's coupon line's (i) on its card (CD5, spec-city-debt.md 2.4). |
+| 3667 | `FinancesScreen.INDEXED_INFO` | `"Monthly coupons use the indexed principal.Indexation is recognised monthly a...` | An inflation-linked bond's coupon line's (i) on its card (CD5, spec-city-debt.md 2.5). |
+| 3671 | `FinancesScreen.WORTH_CALLING_INFO` | `"Present value savings equal the value of an equivalent noncallable bond less...` | "Worth calling"'s (i) (D24). |
+| 3676 | `FinancesScreen.DESK_CURVE_INFO` | `"The line shows current zero rates.Dots show yields by remaining term.Open do...` | THE CURVE card's (i) (CD6, board 1): what the dots are and what is left off. |
+| 3793 | `FinancesScreen.BOOK_KIND_NAMES` | `{ "bills", "amortizing bonds", "bonds", "floating-rate notes", "inflation-lin...` | The kinds of paper as the desk names them, in DebtManager.BOOK_KINDS' order. |
+| 3898 | `FinancesScreen.LINE_CARD` | `"finances.line", LINE_SHOWN = "finances.lineShown"` | The keys in a line card's properties for the line it is (a Debt) and the close figure it says, for a bench to find them by. |
+| 3901 | `FinancesScreen.BOOK_DOCK` | `"finances-book"` | The page's key in the dock, which the check reads: the book's one ticket. |
+| 4059 | `FinancesScreen.ACROSS_TABLE` | `"finances.table", TABLE_ACROSS = "finances.across"` | The keys a scroller keeps the table it holds under, and a table the scroller that holds it (acrossWhenNarrow()). |
+| 4173 | `FinancesScreen.LINE_PRICE_INFO` | `"Month-end price per 100 of face value reflects the yield curve.Carrying valu...` | THE PRICE card's (i): board 2, note A. |
+| 4183 | `FinancesScreen.LINE_BOOKS_INFO` | `"Interest accrues at the effective rate.Interest less the coupon is amortised...` | THE NEXT SIX MONTHS' (i): board 2, note C. |
+| 4187 | `FinancesScreen.LINE_SALES_INFO` | `"Reopened issues have multiple sales.Rate sensitivity shows the drop in value...` | ITS SALES, AND ITS RISK's (i). |
+| 4191 | `FinancesScreen.LINE_PAGE` | `"A line"` | The name a line's page had under The book (CD6): since UX22 it is no page, and a door that names it opens the book with that line's ticket open (drawPage()). |
+| 4278 | `FinancesScreen.TICKET` | `"finances.ticket"` | The keys in a ticket part's properties for what it is ("card", "fair", "asks", "cash", "pays", "buy", "close", "fig:face"...), for a bench to find it by. |
+| 4281 | `FinancesScreen.CASH_PAYS` | `"Cash coverage"` | What the ticket's new chip is called (mockup 4): the face its cash pays, with the share of the whole close it covers (Game.bookCashCovers()) after it. |
+| 4927 | `FinancesScreen.DeskCurve.H` | `232, LEFT = 46, RIGHT = 14, TOP = 12, FOOT = 26` |  |
+| 5029 | `FinancesScreen.DeskBars.H` | `158, LEFT = 84, RIGHT = 76, TOP = 26, ROW = 42, BAR = 26` |  |
+| 5030 | `FinancesScreen.DeskBars.ROWS` | `{ "face value", "carrying value", "market value" }` |  |
+| 5088 | `FinancesScreen.PathChart.H` | `212, LEFT = 40, RIGHT = 16, TOP = 14, FOOT = 26` |  |
+| 5268 | `FinancesScreen.CLOSE_BOOKS_INFO` | `"The auction pays each accepted asking price, starting with the lowest.Gain o...` | WHAT THIS BUYBACK WOULD BOOK's (i): BB1, CD6-C ★1. |
+| 5272 | `FinancesScreen.CLOSE_INFO` | `"Choose face value and an optional price limit per 100.The reverse auction ac...` | THE TICKET's (i): the spec's 6.2. |
+| 5277 | `FinancesScreen.OFFERS_INFO` | `"Each bar shows face value at the price per 100 on the left.Solid bars show a...` | THE OFFERS' (i). |
+| 5281 | `FinancesScreen.COMPARE_INFO` | `"The journal records carrying value less cost.Face value less cost compares d...` | THE THREE COMPARISONS' (i): the spec's 6.3. |
+| 5286 | `FinancesScreen.CALL_INFO` | `"A call redeems the entire issue at 100 per 100 of face value, including cent...` | THE CALL's (i): the spec's 6.4 and D22 to D24. |
+| 5414 | `FinancesScreen.CLOSE_SHOWN` | `"finances.closeShown"` | The key a Close it now box keeps the text the page was last drawn on under, for its focus listener (closeBox()). |
+| 5791 | `FinancesScreen.BuybackLadder.LEFT` | `74, FACE_ROOM = 76, MARKS = 134, TOP = 26, FOOT = 10, FIRST_W = 720, LEAST_W ...` | The margins, in pixels: the prices at the left; at the right the room for a slice's face (FACE_ROOM) and for the marks' names (MARKS). |
+| 5805 | `FinancesScreen.BuybackLadder.PIXEL_QUANTUM` | `.25` | The finest a length is drawn at, in pixels: a bar a fraction of a quarter pixel different is the same bar. |
+| 5984 | `FinancesScreen.TERMS_INFO` | `"Each column is today's fair yield for this paper at that term: what the curv...` | The terms' (i): the spec's T55, on the auction's fair yield (CD2). |
+| 5994 | `FinancesScreen.CAP_INFO` | `"The most the city will pay to sell this: fair plus a point, a yield you name...` | THE HIGHEST YIELD's (i): the spec's 4.1 and 4.3 in two sentences. |
+| 6002 | `FinancesScreen.LOTS_INFO` | `"Each kind's lot follows this month's price level, rounded down to 1, 2 or 5 ...` | The ask's (i): the spec's T56. |
+| 6008 | `FinancesScreen.NO_ASK` | `"Ask for something and the quote appears here - at home the auction itself, r...` | The quote's empty state: the spec's T57. |
+| 6013 | `FinancesScreen.PROCEEDS_INFO` | `"A bill's ask is the cash it should raise.Its face rounds up to lots large " ...` | What the ask is: the spec's T58 (a bill's ask is the cash; a bond's is the face). |
+| 6018 | `FinancesScreen.BUYERS_INFO` | `"Each bidder bids by the rule it follows elsewhere in the game.The households...` | Who bids: the spec's T61 and 4.2 (CD2). |
+| 6028 | `FinancesScreen.DOLLARS_INFO` | `"Spending it leaves a dollar debt with nothing behind it, and the next " + "d...` | Where the dollars go: the spec's T62. |
+| 6085 | `FinancesScreen.CALLABLE_SALE_INFO` | `"A bond of ten years or more can be sold callable: from its first call date "...` | The CALLABLE switch's (i) (CD4, spec-city-debt.md 2.6 and D22 to D24). |
+| 6232 | `FinancesScreen.STOP_INFO` | `"The one yield at which the bids first cover the issue - never under fair, ne...` | STOPS AT's (i): the stop and the tail (the spec's 4.3). |
+| 6237 | `FinancesScreen.COVER_INFO` | `"What was bid up to your highest yield, each bidder counted at most the issue...` | BIDS' (i): the cover. |
+| 6412 | `FinancesScreen.AuctionChart.WHO_COLOURS` | `{ Palette.PEOPLE, Palette.BUSINESS, Palette.ORE, Palette.MONEY }` | The bidders' colours in Auction.Fill's order, as the holders' bar has them. |
+| 6414 | `FinancesScreen.AuctionChart.WHO` | `{ "households", "the firms", "the world", "the bank" }` | ...and their names, in the same order. |
+| 6416 | `FinancesScreen.AuctionChart.H` | `240, LEFT = 62, RIGHT = 16, TOP = 16, FOOT = 26, FIRST_W = 720, LEAST_W = 420` | Its height and its margins, in pixels; the width it is first drawn at, and the least it is drawn at. |
+| 6418 | `FinancesScreen.AuctionChart.SAMPLES` | `60` | How many yields the bids are read at across the axis. |
+| 6420 | `FinancesScreen.AuctionChart.PATH_GRID` | `256` | How many positions a pixel is divided into for a shape's path: 256, the horizontal subpixel positions Marlin, JavaFX's shape rasterizer, places an edge at (prism.marlin.subPixel_log2_X, 8). |
+| 6422 | `FinancesScreen.AuctionChart.FACE_AT_TOP` | `1.4` | The share of the face the chart's top stands at: the plot runs from nothing to this many faces. |
+| 6654 | `FinancesScreen.DEFAULT_INFO` | `"Walking away from every dollar the city owes abroad.The gain is immediate an...` | The default page's (i). |
+| 6707 | `FinancesScreen.M2_INFO` | `"M2 is the bank's deposits - the households', the businesses' and the world's...` | M2's (i): the spec's T69. |
+| 6737 | `FinancesScreen.NO_BONDS` | `"No bonds outstanding.Businesses compare bond costs, including fees over ten ...` | No bond outstanding: the spec's T70. |
+| 6741 | `FinancesScreen.PRICES_INFO` | `"Last price per 100 of face value.An asterisk marks a model price based on th...` | The prices' (i): the spec's T71. |
+| 6745 | `FinancesScreen.BOOKS_INFO` | `"Orders trade at the earlier order’s price when a bid meets an ask.Unfilled o...` | The order books' (i): the spec's T74. |
+| 6749 | `FinancesScreen.BOND_HOLDERS` | `{ "Households", "Bank", "Companies", "Foreign investors", "The city's fund" }` | The bonds' holders, in a bar's order: the households, the bank, the companies, the world, the city's fund. |
+| 6751 | `FinancesScreen.BOND_HOLDER_COLOURS` | `{ Palette.PEOPLE, Palette.MONEY, Palette.BUSINESS, Palette.ORE, Palette.MONEY...` | ...and their colours on it. |
+| 6772 | `FinancesScreen.BOND_DOCK` | `"bank-bonds"` | The key the docked book of a bond is shown under (UX22): the Bank's third place, whose page is this one. |
+| 6878 | `FinancesScreen.EVERY_BOND` | `"bonds:each"` | The key under which every bond is a row of its own, by when it falls due. |
+| 6881 | `FinancesScreen.ISSUES_BY` | `{ "By business", "By due date" }` | How the issues are laid, as the switch has them. |
+| 6925 | `FinancesScreen.ISSUERS_NAMED` | `6` | How many of the market's businesses the panel names. |
+| 7014 | `FinancesScreen.DEPTH_INFO` | `"Unfilled bids appear on the left and asks on the right.Bar length shows face...` | A bond's book's (i): the spec's T75, T77 and T78. |
+| 7018 | `FinancesScreen.PICKS` | `10, PICKS_NARROW = 6` | How many bonds the picker lists before a word is typed, and how many the panel lists of those a word finds. |
+| 7041 | `FinancesScreen.DEPTH_DOCKED` | `Math.floor((PageDock.WIDTH - 2 * 14 - 70 - 2 * 6) / 2)` | The room for a depth row's bars on each side of its price (px) in the dock: the card's width less its two paddings (14), the price (70) and the two gaps (6). |
 
 ## Fields (state)
 
@@ -261,52 +260,52 @@
 | 421 | `private boolean wasNarrow` | Whether the page's last draw was the panel's: one laid wide after it scrolls its table to the year the panel listed. |
 | 424 | `private final java.util.Map<Object, Node> targets` | The nodes a door on this tab can scroll to, by the same keys, as the page draws them. |
 | 427 | `javafx.scene.control.ScrollPane body` | The page's scroller. |
-| 1004 | `static Runnable bandsRead` | Bench observation of the moment a draw reads its alert bands, null during ordinary play (KBQ1's receipt). |
-| 1776 | `private final Region[] zones` |  |
-| 1777 | `private final Region[] lines` |  |
-| 1778 | `private final Region month` |  |
-| 1779 | `private final Label[] up` |  |
-| 1780 | `private final Label[] down` |  |
-| 1781 | `private double monthShare, yearShare` |  |
-| 3400 | `private int[] axis` |  |
-| 3401 | `private List<Series> series` |  |
-| 3402 | `private List<Dot> dots` |  |
-| 3403 | `private final double height` |  |
-| 4350 | `Debt lineOpen` | The line whose ticket is open on the book (UX22: a line's page and Close it now are one ticket), by identity; null while none is. |
-| 4353 | `boolean closeFromLine` | Whether Close it now was opened from a line's page, so its back door returned there (CD6). |
-| 4959 | `private final double first` |  |
-| 4960 | `private double drawnAt` |  |
-| 4962 | `private Object[] told` | The figures it was last told (Kept, KP5): a picture on a kept page is told each month's by set(), and draws again only where they moved. |
-| 5090 | `private int[] tenors` |  |
-| 5091 | `private double[] zero` |  |
-| 5092 | `private List<Dot> dots` |  |
-| 5193 | `private double[][] byKind` |  |
-| 5194 | `private double worth` |  |
-| 5195 | `private java.util.function.DoubleFunction<String> money` |  |
-| 5251 | `private double[] price` |  |
-| 5252 | `private int firstMonth` |  |
-| 5973 | `private Buyback.Result q` |  |
-| 5974 | `private double maxPer100` |  |
-| 5975 | `private java.util.function.DoubleFunction<String> money` |  |
-| 5977 | `private double row` | A row's pitch, and the width it is drawn at now (0 before the first). |
-| 5978 | `private double drawnAt` |  |
-| 5980 | `private boolean told` | Whether it has been told a quote (Kept, KP5). |
-| 5982 | `private Reading drawn` | What the picture on show was drawn from: only a quote that reads differently draws it again (FB2, KL1). |
-| 6604 | `private Auction.Result r` |  |
-| 6605 | `private Auction.Bidders bidders` |  |
-| 6606 | `private java.util.function.DoubleFunction<String> money` |  |
-| 6607 | `private Reading picture` |  |
-| 6608 | `private double pictureWidth` |  |
-| 6609 | `private final Tooltip stopTip` |  |
-| 7062 | `String bondAsked` | The words the bond market's boxes were asked for: a bond by its issuer, its number, its year (UX11). |
-| 7198 | `int bookBondId` | The bond picked, whose book is docked, by its number; -1 with none (UX22: the page no longer opens on the largest). |
-| 7336 | `ham.citybuildersim.MoneyDraft fundAsk` | What the player's hand is asking to pay into the fund or draw out of it, on Rules & cash (FundScreen.moveCard()). |
+| 999 | `static Runnable bandsRead` | Bench observation of the moment a draw reads its alert bands, null during ordinary play (KBQ1's receipt). |
+| 1769 | `private final Region[] zones` |  |
+| 1770 | `private final Region[] lines` |  |
+| 1771 | `private final Region month` |  |
+| 1772 | `private final Label[] up` |  |
+| 1773 | `private final Label[] down` |  |
+| 1774 | `private double monthShare, yearShare` |  |
+| 3312 | `private int[] axis` |  |
+| 3313 | `private List<Series> series` |  |
+| 3314 | `private List<Dot> dots` |  |
+| 3315 | `private final double height` |  |
+| 4194 | `Debt lineOpen` | The line whose ticket is open on the book (UX22: a line's page and Close it now are one ticket), by identity; null while none is. |
+| 4197 | `boolean closeFromLine` | Whether Close it now was opened from a line's page, so its back door returned there (CD6). |
+| 4798 | `private final double first` |  |
+| 4799 | `private double drawnAt` |  |
+| 4801 | `private Object[] told` | The figures it was last told (Kept, KP5): a picture on a kept page is told each month's by set(), and draws again only where they moved. |
+| 4929 | `private int[] tenors` |  |
+| 4930 | `private double[] zero` |  |
+| 4931 | `private List<Dot> dots` |  |
+| 5032 | `private double[][] byKind` |  |
+| 5033 | `private double worth` |  |
+| 5034 | `private java.util.function.DoubleFunction<String> money` |  |
+| 5090 | `private double[] price` |  |
+| 5091 | `private int firstMonth` |  |
+| 5793 | `private Buyback.Result q` |  |
+| 5794 | `private double maxPer100` |  |
+| 5795 | `private java.util.function.DoubleFunction<String> money` |  |
+| 5797 | `private double row` | A row's pitch, and the width it is drawn at now (0 before the first). |
+| 5798 | `private double drawnAt` |  |
+| 5800 | `private boolean told` | Whether it has been told a quote (Kept, KP5). |
+| 5802 | `private Reading drawn` | What the picture on show was drawn from: only a quote that reads differently draws it again (FB2, KL1). |
+| 6424 | `private Auction.Result r` |  |
+| 6425 | `private Auction.Bidders bidders` |  |
+| 6426 | `private java.util.function.DoubleFunction<String> money` |  |
+| 6427 | `private Reading picture` |  |
+| 6428 | `private double pictureWidth` |  |
+| 6429 | `private final Tooltip stopTip` |  |
+| 6875 | `String bondAsked` | The words the bond market's boxes were asked for: a bond by its issuer, its number, its year (UX11). |
+| 7011 | `int bookBondId` | The bond picked, whose book is docked, by its number; -1 with none (UX22: the page no longer opens on the largest). |
+| 7147 | `ham.citybuildersim.MoneyDraft fundAsk` | What the player's hand is asking to pay into the fund or draw out of it, on Rules & cash (FundScreen.moveCard()). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 58 | 7376 | **type** `final class FinancesScreen` | The Finances tab: what the city owes and when it falls due, what its paper costs and who holds it, why its money costs what it does, every piece and what it would cost to retire, borrowing at home and abroad, the mone... |
+| 58 | 7187 | **type** `final class FinancesScreen` | The Finances tab: what the city owes and when it falls due, what its paper costs and who holds it, why its money costs what it does, every piece and what it would cost to retire, borrowing at home and abroad, the mone... |
 | 63 | 9 | `FinancesScreen(UserInterface ui)` |  |
 | 80 | 1 | `boolean narrow()` | Whether the page is drawn in the panel rather than on the wide sheet (UX11): the frame's to say, asked at each draw. |
 | 86 | 3 | `void forget()` | Every node is made new at the next draw - the pictures on the pages with them: another city opened (UserInterface.anotherCity()). |
@@ -321,7 +320,7 @@
 | 218 | 9 | `static String[] iconsOf(String area)` | ...and their icons on the chips. |
 | 249 | 3 | **type** `record Instrument(String key, String name, String short_, int[] terms, String unit, String blurb, String co...` | One kind of paper the city can sell. |
 
-### the floating-rate note and the inflation-linked bond on the screens (CD5, spec-city-debt.md 2.4, 2.5, 5.4 and 7) (lines 303-797)
+### the floating-rate note and the inflation-linked bond on the screens (CD5, spec-city-debt.md 2.4, 2.5, 5.4 and 7) (lines 303-792)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -349,501 +348,501 @@
 | 689 | 25 | `void frameOver(VBox frame, VBox page)` | The fixed frame over a scrolling page, at the page's width, the page as tall as what is left under the frame as laid out (GovernmentScreen's, 0.7.31). |
 | 719 | 3 | `void scrollTo(Node target)` | Scroll the page to a node on it (InfrastructureScreen's). |
 | 724 | 4 | `void showOnHub(String target)` | On the hub, scroll to `target` where it is; anywhere else, the hub opened on it. |
-| 748 | 4 | `static String areaInfo(String area)` | An area's (i) by its name. |
-| 754 | 1 | **type** `record Door(String name, String area, String page, String icon, String tint, String info)` | One of the hub's doors (UX11): its name, the area and the page it opens, its icon, the icon's colour, and what is behind it. |
-| 777 | 4 | `HBox head()` | The wide sheet's head: the page's own name with the money blue's swatch and its (i), and at its right the debt and the rate over the years, in City History. |
-| 783 | 14 | `static Label backDoor(String text, Runnable go)` | A door back: "‹ Finances", in the accent, underlined under the pointer (Pieces.door()'s, pointing the other way). |
+| 744 | 4 | `static String areaInfo(String area)` | An area's (i) by its name. |
+| 750 | 1 | **type** `record Door(String name, String area, String page, String icon, String tint, String info)` | One of the hub's doors (UX11): its name, the area and the page it opens, its icon, the icon's colour, and what is behind it. |
+| 772 | 4 | `HBox head()` | The wide sheet's head: the page's own name with the money blue's swatch and its (i), and at its right the debt and the rate over the years, in City History. |
+| 778 | 14 | `static Label backDoor(String text, Runnable go)` | A door back: "‹ Finances", in the accent, underlined under the pointer (Pieces.door()'s, pointing the other way). |
 
-### THE FIVE FIGURES (0.7.32; four until then) (lines 798-995)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 815 | 1 | **type** `record Kpi(String label, String value, String note, String tone, String where, String alarm)` | One of the five figures, worked out without drawing it: its label, its figure, its note, its colour, where its click goes, and the red line under it (null: none). |
-| 821 | 8 | `String couponNote()` | What is said of the coupon, here and on Borrow's strip. |
-| 831 | 61 | `List<Kpi> kpis(List<CityNeeds.Need> all)` | The five figures (pure: the probe reads them as the strip shows them). |
-| 894 | 4 | `static String treasuryTone(List<CityNeeds.Need> all)` | TREASURY's colour: NEEDS YOU's, wherever the figure stands. |
-| 900 | 3 | `static String owedTone(List<CityNeeds.Need> all)` | OWED's colour: red when the market has priced the city out. |
-| 904 | 28 | `HBox vitals(List<CityNeeds.Need> all)` |  |
-| 934 | 25 | `void withSpark(VBox cell, String series, String change)` | A limit cell with a year of a History series as a sparkline at the right of its figure, and a line under the note when `change` is not null (GovernmentScreen.withSpark()'s shape). |
-| 961 | 13 | `String rateChange()` | YOUR RATE's move on last month, from History's last two points: "▲ 0.01 pts on last month"; null with fewer than two or under half a hundredth of a point (the spec's section 5). |
-| 976 | 7 | `Debt soonest()` | The piece that falls due soonest, or null with nothing owed. |
-| 985 | 4 | `static String urgency(int monthsOff)` | A maturity's colour, by how many months off it is: red inside FALLS DUE's line (NEEDS YOU's), amber inside FALLS_DUE_SOON_MONTHS, the headings' ink after. |
-| 991 | 4 | `static int needLevel(List<CityNeeds.Need> all, CityNeeds.Kind kind)` | NEEDS YOU's level for a kind: 0 green, 1 amber, 2 red, -1 not measured. |
-
-### THE ALERT BANDS (0.7.32): the hub's standing warnings, as one red line (lines 996-1069)
+### THE FIVE FIGURES (0.7.32; four until then) (lines 793-990)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1006 | 39 | `List<Node> alertBands()` |  |
-| 1052 | 17 | `static HBox alertBand(String line, String whole, Node door)` | One alert band: a red ground, the alert icon, one line, its (i), and a door at the right (null: none). |
+| 810 | 1 | **type** `record Kpi(String label, String value, String note, String tone, String where, String alarm)` | One of the five figures, worked out without drawing it: its label, its figure, its note, its colour, where its click goes, and the red line under it (null: none). |
+| 816 | 8 | `String couponNote()` | What is said of the coupon, here and on Borrow's strip. |
+| 826 | 61 | `List<Kpi> kpis(List<CityNeeds.Need> all)` | The five figures (pure: the probe reads them as the strip shows them). |
+| 889 | 4 | `static String treasuryTone(List<CityNeeds.Need> all)` | TREASURY's colour: NEEDS YOU's, wherever the figure stands. |
+| 895 | 3 | `static String owedTone(List<CityNeeds.Need> all)` | OWED's colour: red when the market has priced the city out. |
+| 899 | 28 | `HBox vitals(List<CityNeeds.Need> all)` |  |
+| 929 | 25 | `void withSpark(VBox cell, String series, String change)` | A limit cell with a year of a History series as a sparkline at the right of its figure, and a line under the note when `change` is not null (GovernmentScreen.withSpark()'s shape). |
+| 956 | 13 | `String rateChange()` | YOUR RATE's move on last month, from History's last two points: "▲ 0.01 pts on last month"; null with fewer than two or under half a hundredth of a point (the spec's section 5). |
+| 971 | 7 | `Debt soonest()` | The piece that falls due soonest, or null with nothing owed. |
+| 980 | 4 | `static String urgency(int monthsOff)` | A maturity's colour, by how many months off it is: red inside FALLS DUE's line (NEEDS YOU's), amber inside FALLS_DUE_SOON_MONTHS, the headings' ink after. |
+| 986 | 4 | `static int needLevel(List<CityNeeds.Need> all, CityNeeds.Kind kind)` | NEEDS YOU's level for a kind: 0 green, 1 amber, 2 red, -1 not measured. |
 
-### the screen's own pieces (lines 1070-1117)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1073 | 1 | `String sym()` | The city's sign, for the tab's prose. |
-| 1076 | 1 | `String d(double thousands)` | Local money: "$2.4M", "−$725k". |
-| 1079 | 1 | `String dFull(double thousands)` | ...the same since UX8, as Money.moneyFull() is. |
-| 1082 | 1 | `String signedD(double thousands)` | ...signed, as a movement: "+$1.2M", "−$3.5M", "$0". |
-| 1090 | 4 | **type** `record Gain(String money, String percent, String tone)` | What closing a line (or the book) would book, as the screen writes it (CD6, Jerus 2026-10-23: "show green or red, and a % value and dollar value"): the money with its sign, the share of the carrying value with its sig... |
-| 1092 | 1 | `String both()` _(in FinancesScreen.Gain)_ | "+$5.1M · +33.8%", "−$725k · −4.2%", or just "$0". |
-| 1096 | 8 | `Gain gainOf(double gain, double share)` | `gain` (carried less worth, thousands) and its `share` of the carrying value (the model's ifClosedNowShare()) written and coloured: see Gain. |
-| 1106 | 5 | `HBox gainLine(String label, Gain gain, String info)` | A line of a card whose figure is a gain or a loss: the words at the left, the figure bold and in its colour at the right, an (i) after the words when `info` is not null. |
-| 1113 | 1 | `String perUsd(double rate)` | An exchange rate with its unit, as the land office writes it: "$0.7035 per US$" (the spec's B10). |
-| 1116 | 1 | `private MoneyReform mr()` | The moneys' units (CUR1): the model keeps every foreign figure in its money's founding unit, and a screen shows and reads them through this. |
-
-### the city's paper in any of the eight moneys (CD8): the mark, the words and the figure of the money a piece is written in (lines 1118-1360)
+### THE ALERT BANDS (0.7.32): the hub's standing warnings, as one red line (lines 991-1064)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1121 | 4 | `static String markOf(String code)` | The mark a figure in one of the eight's moneys is written with, by code: "US$", "€", "¥", "CHF " (ForeignAccounts.markOf()). |
-| 1127 | 1 | `static String pieceMark(Debt debt)` | The mark of the money a piece is written in. |
-| 1130 | 1 | `static String inMoney(String code, double thousands)` | A figure in the model's thousands in one of the eight's moneys: "US$2.4M" (Money.usd() to the letter), "€2.4M", "¥310M". |
-| 1133 | 1 | `static String inPiece(Debt debt, double thousands)` | ...in the money a piece is written in. |
-| 1136 | 1 | `static java.util.function.DoubleFunction<String> figuresIn(String code)` | inMoney() as a function, for the formatter a card hands its figures to. |
-| 1139 | 3 | `static String pieceTag(Debt debt)` | What a tag says of a piece's money and kind: "US$ BOND" abroad in dollars, "€ BOND" in euros, "BOND" at home. |
-| 1144 | 4 | `static String moneyWords(String code)` | A money in the words that follow "in": "dollars" for the US$, as the screen has always said it, then "euros", "yen", "Canadian dollars" (ForeignAccounts.MONEY_PLURAL). |
-| 1150 | 4 | `static String paperWord(String code)` | A money's paper, lower case: "dollar paper" for the US$, as the screen has always said it, then "euro paper", "yen paper", "Canadian dollar paper". |
-| 1156 | 1 | `static String upFirst(String words)` | ...a sentence's first letter in capitals. |
-| 1159 | 1 | `String perMoney(String code, double rate)` | An exchange rate with its unit for any of the eight: "$1.0731 per €", "$0.7035 per US$" (perUsd() to the letter). |
-| 1162 | 1 | `static String pc(double share)` | A share as a whole per cent: "58%". |
-| 1165 | 1 | `static String pc1(double share)` | ...to one place: "1.5%". |
-| 1168 | 1 | `static String pts(double rate)` | Points of a rate, signed: "+0.02 pts". |
-| 1171 | 1 | `static String pct3(double rate)` | A yield to three places, as an auction stops: "3.602%". |
-| 1174 | 1 | `static String bp(double rate)` | A tail in basis points: "28 bp". |
-| 1177 | 3 | `static Label words(String text, double size, String tone)` | Words that wrap, at a size, in a colour. |
-| 1182 | 7 | `static Label wordsStyled(String text, String style)` | Words that wrap, in a style of their own (KP2b: a piece's name, strong): made so, not made as words and set again. |
-| 1191 | 8 | `static Label words(String text, double size, String tone, boolean hand)` | ...with the hand when it is a door (KP2b: made so, not made without it and given it after). |
-| 1201 | 6 | `static Label figure(String text, double size, String tone)` | A figure that is never cut, at a size, in a colour. |
-| 1209 | 9 | `static HBox caption(String text, String info)` | A picture's caption: a few words in capitals, with an (i) after them when `info` is not null. |
-| 1220 | 9 | `static HBox caption(String text, String info, Node right)` | ...with words at its right. |
-| 1231 | 3 | `static VBox card(Node...rows)` | A card on Build's ground: RAISED, radius 8, a 1 px edge, padding 14. |
-| 1236 | 7 | `static VBox cardOn(String style, Node...rows)` | ...in a style of its own (KP2b: the alarm's, the raised one): made so, not made in the plain style and set again. |
-| 1245 | 3 | `static String cardStyle(String edge)` | The card's ground, with its edge in a colour - red when the card is in alarm. |
-| 1250 | 4 | `static String cardStyle(String ground, String edge)` | ...on a ground of its own: the PINNED card of a page's raised one (Your rate's, CD6). |
-| 1256 | 3 | `static HBox cardLine(String label, String value, String tone)` | A line of a card: words at the left, wrapping, and a figure at the right. |
-| 1261 | 9 | `static HBox cardLine(String label, String value, String tone, double size)` | ...its figure at a size of its own (KP2b: a gain's, bolder than the words), made so and not set again. |
-| 1272 | 5 | `static HBox cardLine(String label, String value, String tone, String info)` | ...with an (i) after its words. |
-| 1279 | 3 | `static HBox noteLine(String shown, String whole, double wide)` | A muted line with its whole behind an (i), wrapping at `wide`. |
-| 1284 | 1 | `static Label line(String text)` | A plain line of words in a card, wrapping. |
-| 1287 | 1 | `static Label muted(String text)` | ...muted. |
-| 1290 | 6 | `static VBox column(Node...rows)` | A statement column, for a fold: the old rows at their old width (the spec's D10). |
-| 1298 | 4 | `VBox fold(String key, String caption, java.util.function.Supplier<Node> inside)` | A fold kept on this screen: "details ▸ caption". |
-| 1304 | 8 | `static GridPane pair(Node left, Node right)` | Two nodes side by side in equal columns, each as tall as the taller. |
-| 1314 | 3 | `Region two(Node left, Node right)` | Two cards side by side on the wide sheet, and one under the other in the panel (UX11). |
-| 1319 | 3 | `static HBox swatch(String colour, String name, boolean ghost)` | A key's entry: a swatch and a name, the swatch outlined when `ghost`. |
-| 1324 | 3 | `static Segment seg(double amount, String colour, String tip)` | A stretch of a segment bar with its tooltip. |
-| 1329 | 3 | `static Segment ghost(double amount, String colour, String label, String tip)` | ...hollow: what would be there, or what is not. |
-| 1334 | 5 | `static javafx.scene.layout.FlowPane keyRow(Node...entries)` | A row of a key: entries with a gap, wrapping. |
-| 1341 | 7 | `void openPolicy(String area, String page)` | Policy, on one of its areas and pages, at its top (GovernmentScreen.openPolicy()'s). |
-| 1354 | 6 | `void openTrade(String area, String page)` | Trade, on the page an area names: "The currency" and "The reserves" were Trade's areas until 0.7.35 and are its pages now - TradeScreen reads tradeArea as the page, so `page` is overwritten. |
+| 1001 | 39 | `List<Node> alertBands()` |  |
+| 1047 | 17 | `static HBox alertBand(String line, String whole, Node door)` | One alert band: a red ground, the alert icon, one line, its (i), and a door at the right (null: none). |
 
-### THE HUB (0.7.32; the city's balance sheet since UX22) (lines 1361-1413)
+### the screen's own pieces (lines 1065-1112)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1379 | 18 | `void hubPage(VBox page, List<CityNeeds.Need> all)` |  |
-| 1402 | 11 | `private javafx.scene.layout.FlowPane movedLine()` | The hub's line under its doors (UX22): Money and the bond market are the Bank's now, and a door to each. |
+| 1068 | 1 | `String sym()` | The city's sign, for the tab's prose. |
+| 1071 | 1 | `String d(double thousands)` | Local money: "$2.4M", "−$725k". |
+| 1074 | 1 | `String dFull(double thousands)` | ...the same since UX8, as Money.moneyFull() is. |
+| 1077 | 1 | `String signedD(double thousands)` | ...signed, as a movement: "+$1.2M", "−$3.5M", "$0". |
+| 1085 | 4 | **type** `record Gain(String money, String percent, String tone)` | What closing a line (or the book) would book, as the screen writes it (CD6, Jerus 2026-10-23: "show green or red, and a % value and dollar value"): the money with its sign, the share of the carrying value with its sig... |
+| 1087 | 1 | `String both()` _(in FinancesScreen.Gain)_ | "+$5.1M · +33.8%", "−$725k · −4.2%", or just "$0". |
+| 1091 | 8 | `Gain gainOf(double gain, double share)` | `gain` (carried less worth, thousands) and its `share` of the carrying value (the model's ifClosedNowShare()) written and coloured: see Gain. |
+| 1101 | 5 | `HBox gainLine(String label, Gain gain, String info)` | A line of a card whose figure is a gain or a loss: the words at the left, the figure bold and in its colour at the right, an (i) after the words when `info` is not null. |
+| 1108 | 1 | `String perUsd(double rate)` | An exchange rate with its unit, as the land office writes it: "$0.7035 per US$" (the spec's B10). |
+| 1111 | 1 | `private MoneyReform mr()` | The moneys' units (CUR1): the model keeps every foreign figure in its money's founding unit, and a screen shows and reads them through this. |
 
-### the city's balance sheet (UX22) (lines 1414-1717)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1455 | 1 | **type** `private record Block(String key, String icon, String name, String shown, String ground, double height, Runn...` | One block of the balance sheet, worked out without drawing it: what it is, its icon, its words and the figure they say, its ground, its height and what a click opens. |
-| 1458 | 3 | `private static double blockHeight(double sum, double scale)` | A height in px for a sum of money on the balance sheet's one scale; a block gives up its 2 px of the stack's gap. |
-| 1467 | 23 | `VBox citySheetCard()` | WHAT THE CITY OWNS, AND WHAT IT OWES: the two stacks on one scale, owns on the left (the treasury, the fund, and where it owes past both a red block of the gap) and owes on the right, by line or by holder, with a gree... |
-| 1492 | 15 | `private VBox ownsColumn(CityBalance cb, double scale)` | The owns column: its head, the treasury, the fund (a dashed door to pay in while it is empty), and the red hole where it owes past both. |
-| 1509 | 29 | `private VBox owesColumn(CityBalance cb, double scale)` | The owes column: its head, the paper by line or by holder, and the green gap where it owns past what it owes. |
-| 1540 | 7 | `private VBox stack()` | A stack of blocks: one on another with a 2 px gap, as tall as the column it stands in, which its flexible block fills. |
-| 1549 | 15 | `private HBox columnHead(String name, String key, String total, Runnable go)` | A column's head: its name at the left, its total large at the right, a click opening the page it is the total of. |
-| 1569 | 45 | `private Node blockNode(Block p, boolean words)` | One block: a row of its icon, its name and its figure on its ground at its height; under SLIVER px a thin bar with its words above it (the first few of a stack) or in its tooltip. |
-| 1615 | 6 | `private Label figureLabel(String text, int size)` |  |
-| 1622 | 5 | `private Region spring()` |  |
-| 1629 | 24 | `private Node emptyBlock(String key, String svg, String name, String door, Runnable go)` | An empty place on a stack: a dashed outline with its words, and the door at its right when it has one (the fund's "pay in"). |
-| 1658 | 24 | `private VBox gapBlock(CityBalance cb)` | The gap between what it owns and what it owes, the stack's flexible block: red on the owns side where it owes past both (net below nothing), green on the owes side where it owns past what it owes. |
-| 1684 | 10 | `private static String lineIcon(Debt debt)` | A line's icon: its kind's, and the globe for paper owed abroad. |
-| 1695 | 10 | `private static String holderIcon(CityBalance.Holder h)` |  |
-| 1707 | 10 | `private static String holderGround(CityBalance.Holder h)` | A holder's block colour: WHO HOLDS IT's, on the position's Home & abroad page. |
-
-### the debt service on its band (UX22) (lines 1718-1854)
+### the city's paper in any of the eight moneys (CD8): the mark, the words and the figure of the money a piece is written in (lines 1113-1355)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1726 | 41 | `Node serviceBand()` | THE COUPON AGAINST THE TAKE: the one alarm the hub raises. |
-| 1774 | 79 | **type** `static final class ServiceBand extends javafx.scene.layout.Pane` | The service band: three zones from nothing to SERVICE_TOP of the take, comfortable to the model's SERVICE_FELT, felt to its SERVICE_CONSTRAINED, constrained past it, a line at each (a region carrying BAND_LINE: the sh... |
-| 1783 | 26 | `ServiceBand()` _(in FinancesScreen.ServiceBand)_ |  |
-| 1811 | 6 | `void set(double monthShare, double yearShare)` _(in FinancesScreen.ServiceBand)_ | The month's coupon and the next twelve months' payments, as shares of the take. |
-| 1819 | 1 | `protected double computePrefHeight(double width)` _(in FinancesScreen.ServiceBand)_ |  |
-| 1822 | 18 | `protected void layoutChildren()` _(in FinancesScreen.ServiceBand)_ |  |
-| 1842 | 4 | `private void mark(Region m, double share, double thick, double high, double w)` _(in FinancesScreen.ServiceBand)_ | A mark at a share of the take, kept on the band though the share runs past its end. |
-| 1848 | 4 | `private static void centre(Label l, double at, double y, double w)` _(in FinancesScreen.ServiceBand)_ | A label centred on a place, kept inside the band's width. |
+| 1116 | 4 | `static String markOf(String code)` | The mark a figure in one of the eight's moneys is written with, by code: "US$", "€", "¥", "CHF " (ForeignAccounts.markOf()). |
+| 1122 | 1 | `static String pieceMark(Debt debt)` | The mark of the money a piece is written in. |
+| 1125 | 1 | `static String inMoney(String code, double thousands)` | A figure in the model's thousands in one of the eight's moneys: "US$2.4M" (Money.usd() to the letter), "€2.4M", "¥310M". |
+| 1128 | 1 | `static String inPiece(Debt debt, double thousands)` | ...in the money a piece is written in. |
+| 1131 | 1 | `static java.util.function.DoubleFunction<String> figuresIn(String code)` | inMoney() as a function, for the formatter a card hands its figures to. |
+| 1134 | 3 | `static String pieceTag(Debt debt)` | What a tag says of a piece's money and kind: "US$ BOND" abroad in dollars, "€ BOND" in euros, "BOND" at home. |
+| 1139 | 4 | `static String moneyWords(String code)` | A money in the words that follow "in": "dollars" for the US$, as the screen has always said it, then "euros", "yen", "Canadian dollars" (ForeignAccounts.MONEY_PLURAL). |
+| 1145 | 4 | `static String paperWord(String code)` | A money's paper, lower case: "dollar paper" for the US$, as the screen has always said it, then "euro paper", "yen paper", "Canadian dollar paper". |
+| 1151 | 1 | `static String upFirst(String words)` | ...a sentence's first letter in capitals. |
+| 1154 | 1 | `String perMoney(String code, double rate)` | An exchange rate with its unit for any of the eight: "$1.0731 per €", "$0.7035 per US$" (perUsd() to the letter). |
+| 1157 | 1 | `static String pc(double share)` | A share as a whole per cent: "58%". |
+| 1160 | 1 | `static String pc1(double share)` | ...to one place: "1.5%". |
+| 1163 | 1 | `static String pts(double rate)` | Points of a rate, signed: "+0.02 pts". |
+| 1166 | 1 | `static String pct3(double rate)` | A yield to three places, as an auction stops: "3.602%". |
+| 1169 | 1 | `static String bp(double rate)` | A tail in basis points: "28 bp". |
+| 1172 | 3 | `static Label words(String text, double size, String tone)` | Words that wrap, at a size, in a colour. |
+| 1177 | 7 | `static Label wordsStyled(String text, String style)` | Words that wrap, in a style of their own (KP2b: a piece's name, strong): made so, not made as words and set again. |
+| 1186 | 8 | `static Label words(String text, double size, String tone, boolean hand)` | ...with the hand when it is a door (KP2b: made so, not made without it and given it after). |
+| 1196 | 6 | `static Label figure(String text, double size, String tone)` | A figure that is never cut, at a size, in a colour. |
+| 1204 | 9 | `static HBox caption(String text, String info)` | A picture's caption: a few words in capitals, with an (i) after them when `info` is not null. |
+| 1215 | 9 | `static HBox caption(String text, String info, Node right)` | ...with words at its right. |
+| 1226 | 3 | `static VBox card(Node...rows)` | A card on Build's ground: RAISED, radius 8, a 1 px edge, padding 14. |
+| 1231 | 7 | `static VBox cardOn(String style, Node...rows)` | ...in a style of its own (KP2b: the alarm's, the raised one): made so, not made in the plain style and set again. |
+| 1240 | 3 | `static String cardStyle(String edge)` | The card's ground, with its edge in a colour - red when the card is in alarm. |
+| 1245 | 4 | `static String cardStyle(String ground, String edge)` | ...on a ground of its own: the PINNED card of a page's raised one (Your rate's, CD6). |
+| 1251 | 3 | `static HBox cardLine(String label, String value, String tone)` | A line of a card: words at the left, wrapping, and a figure at the right. |
+| 1256 | 9 | `static HBox cardLine(String label, String value, String tone, double size)` | ...its figure at a size of its own (KP2b: a gain's, bolder than the words), made so and not set again. |
+| 1267 | 5 | `static HBox cardLine(String label, String value, String tone, String info)` | ...with an (i) after its words. |
+| 1274 | 3 | `static HBox noteLine(String shown, String whole, double wide)` | A muted line with its whole behind an (i), wrapping at `wide`. |
+| 1279 | 1 | `static Label line(String text)` | A plain line of words in a card, wrapping. |
+| 1282 | 1 | `static Label muted(String text)` | ...muted. |
+| 1285 | 6 | `static VBox column(Node...rows)` | A statement column, for a fold: the old rows at their old width (the spec's D10). |
+| 1293 | 4 | `VBox fold(String key, String caption, java.util.function.Supplier<Node> inside)` | A fold kept on this screen: "details ▸ caption". |
+| 1299 | 8 | `static GridPane pair(Node left, Node right)` | Two nodes side by side in equal columns, each as tall as the taller. |
+| 1309 | 3 | `Region two(Node left, Node right)` | Two cards side by side on the wide sheet, and one under the other in the panel (UX11). |
+| 1314 | 3 | `static HBox swatch(String colour, String name, boolean ghost)` | A key's entry: a swatch and a name, the swatch outlined when `ghost`. |
+| 1319 | 3 | `static Segment seg(double amount, String colour, String tip)` | A stretch of a segment bar with its tooltip. |
+| 1324 | 3 | `static Segment ghost(double amount, String colour, String label, String tip)` | ...hollow: what would be there, or what is not. |
+| 1329 | 5 | `static javafx.scene.layout.FlowPane keyRow(Node...entries)` | A row of a key: entries with a gap, wrapping. |
+| 1336 | 7 | `void openPolicy(String area, String page)` | Policy, on one of its areas and pages, at its top (GovernmentScreen.openPolicy()'s). |
+| 1349 | 6 | `void openTrade(String area, String page)` | Trade, on the page an area names: "The currency" and "The reserves" were Trade's areas until 0.7.35 and are its pages now - TradeScreen reads tradeArea as the page, so `page` is overwritten. |
 
-### when it falls due (lines 1855-1895)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1874 | 21 | `VBox ladderCard()` |  |
-
-### the standing orders, as chips (UX22) (lines 1896-2115)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1899 | 7 | `String rolloverWords()` | The rollover as the chip says it: what is done with what falls due. |
-| 1908 | 9 | `String capWords()` | The highest yield the rollover will pay, as the chip says it: the chips' own words for the cap in force. |
-| 1919 | 5 | `String rescueWords()` | What is done when the bank fails, as the chip says it. |
-| 1930 | 13 | `private Node standingRow()` | "rules in force": the three standing orders as chips, each with its icon and its setting in words. |
-| 1944 | 12 | `private Label standingChip(String key, String svg, String words, String tone)` |  |
-| 1962 | 20 | `private VBox standingCard(String key, boolean docked)` | One standing order's choices, today's card's content inside the dock's card shape (PanelPieces.dockCard): docked beside the panel, or `docked` false laid under the chips on the wide sheet. |
-| 2005 | 28 | `Pieces.Columns ladderChart(DebtManager.Ladder ladder, String extraColour, String extraName, double height)` | The ladder as columns (Pieces.columns()): a column a calendar year, each kind's payments stacked from the foot - notes, serial bonds, term loans, Palette.LADDER's three - the part owed in dollars striped down its edge... |
-| 2035 | 5 | `static double tallestYear(DebtManager.Ladder ladder)` | The tallest of the twelve years' columns, a proposed issue's ghost included. |
-| 2042 | 4 | `static boolean laterBroken(DebtManager.Ladder ladder)` | Whether "later" is drawn broken (0.7.34): more than LATER_BREAK times the tallest year. |
-| 2048 | 5 | `static double ladderScale(DebtManager.Ladder ladder)` | The ladder's scale: the tallest column - or, "later" broken, LATER_CAP tallest years, so the years fill the height. |
-| 2055 | 11 | `List<Segment> rungParts(DebtManager.Rung r, String extraColour)` | A rung's segments, foot first: each kind at home, then its dollar part striped; then a proposed issue's, as a ghost. |
-| 2068 | 16 | `String rungTip(DebtManager.Rung r, double revenueYear, String extraName)` | A column's tooltip: "2210 · D$579.0M: bonds D$579.0M, D$563.3M of it in dollars · 30% of a year's take" (the spec's section 3). |
-| 2086 | 29 | `HBox ladderKey(DebtManager.Ladder ladder, String extraColour, String extraName)` | The ladder's key: only the kinds drawn, "in dollars" when any is, the proposed issue's ghost; at the right, everything still to pay. |
-
-### next due (lines 2116-2212)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2133 | 36 | `VBox nextDueCard()` | NEXT DUE: the next five pieces to fall due, beside the ladder (0.7.32; a card at the top of the hub from 0.7.24, the window's foot until then). |
-| 2171 | 28 | `HBox nextDueRow(Debt debt, int month)` | One piece on NEXT DUE: its amount in its urgency, its kind's tag and its date; a click opens the line's page (CD6). |
-| 2201 | 11 | `String fellDueWords()` | What fell due at the last press, for the month after it (the spec's section 5): "D$272.0M fell due · rolled", off the rollover's record or, by hand, the principal the treasury repaid; null when nothing did. |
-
-### the two settings (lines 2213-2214)
-
-### ROLLING WHAT FALLS DUE (0.7.13) (lines 2215-2419)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2287 | 7 | `static String rolloverCapWords(Rollover.Mode mode)` | The line under the rollover's chips: what the cap is for, and what a short sale does (D29); by hand, that nothing is sold for you. |
-| 2296 | 3 | `double rolloverFair()` | What the rollover's "at …" chip starts from: the 10-year bond's fair yield today, since the rollover sells many papers and has no one fair. |
-| 2300 | 3 | `VBox rolloverCard()` |  |
-| 2305 | 7 | `VBox rolloverCard(CapChips chips, Runnable redraw, boolean narrow)` | The same rollover choice over the map (UX14), with its surface's own cap controls and redraw. |
-| 2314 | 11 | `private VBox rolloverModes(String title, Runnable redraw)` | The rollover's three settings under `title` (none for null): the card's first row (UX22: the dock draws it without a title of its own). |
-| 2327 | 6 | `private List<Node> rolloverCap(CapChips chips, boolean titled)` | THE CAP (CD2, D28): the same three chips as Borrow, on the rollover's own cap, and what a short sale does (D29); with its caption when `titled`, the dock's card being the caption's own. |
-| 2335 | 27 | `private List<Node> rolloverPlan(double wide)` | NEXT MONTH as the rollover's card draws it: what falls due as one bar, how it is paid, and the last rollover, the note wrapped at `wide`. |
-| 2364 | 25 | `String planWords(Rollover.Plan plan)` | NEXT MONTH in one line (the spec's T37): what falls due and where each part of it goes - the bar's parts in words, so the bar needs no key. |
-| 2391 | 14 | `String surplusWords(Rollover.Plan plan)` | NEXT MONTH's (i): the year's surplus and what is used of it, and the central bank's part (the old block's lines). |
-| 2411 | 8 | `String lastRollWords()` | The last rollover, in a muted line (the spec's T38), or null when none has run: dated by the month what it rolled fell due in - the month after the press it ran at, Rollover.getLastMonth(). |
-
-### WHEN THE BANK FAILS (0.7.14) (lines 2420-2515)
+### THE HUB (0.7.32; the city's balance sheet since UX22) (lines 1356-1408)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2442 | 3 | `VBox rescueCard()` |  |
-| 2450 | 44 | `List<Node> rescueRows(String title)` | The rescue's choices, a row each (UX22: the card's content, which the dock and the full card both draw): its two settings under `title` (none for null), and where the bank has failed what resolving it costs with its b... |
-| 2496 | 11 | `String settingsWords()` | The rollover and the rescue, as Borrow and the fund's Rules & cash (its Holdings until 0.7.39) point at them (the spec's D3): "What falls due rolls like for like; a failed bank is resolved automatically." |
-| 2509 | 6 | `HBox settingsPointer()` | ...as a line with its door to the hub's two cards. |
+| 1374 | 18 | `void hubPage(VBox page, List<CityNeeds.Need> all)` |  |
+| 1397 | 11 | `private javafx.scene.layout.FlowPane movedLine()` | The hub's line under its doors (UX22): Money and the bond market are the Bank's now, and a door to each. |
 
-### the four doors (UX22; the six areas until then) (lines 2516-2559)
+### the city's balance sheet (UX22) (lines 1409-1710)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2519 | 1 | **type** `record AreaCard(String area, String figure, String figureTone, String line, String lineTone, String chip)` | One door's tile, worked out without drawing it: its figure and the colour it is drawn in, its line and the line's colour, and an amber chip (null: none). |
-| 2525 | 19 | `List<AreaCard> areaWords(List<CityNeeds.Need> all)` | The four doors' figures, in DOORS' order (pure: the check reads them as the tiles show them): the two Borrow doors' rates as UX15 left them, the cash a buyback pays from in the treasury's own colour (`all` is NEEDS YO... |
-| 2546 | 10 | `void doorLook(VBox c, Door door)` | A door's card or tile: its ground, the edge the pointer lights, and the page a click opens. |
+| 1449 | 1 | **type** `private record Block(String key, String icon, String name, String shown, String ground, double height, Runn...` | One block of the balance sheet, worked out without drawing it: what it is, its icon, its words and the figure they say, its ground, its height and what a click opens. |
+| 1452 | 3 | `private static double blockHeight(double sum, double scale)` | A height in px for a sum of money on the balance sheet's one scale; a block gives up its 2 px of the stack's gap. |
+| 1461 | 22 | `VBox citySheetCard()` | WHAT THE CITY OWNS, AND WHAT IT OWES: the two stacks on one scale, owns on the left (the treasury, the fund, and where it owes past both a red block of the gap) and owes on the right, by line or by holder, with a gree... |
+| 1485 | 15 | `private VBox ownsColumn(CityBalance cb, double scale)` | The owns column: its head, the treasury, the fund (a dashed door to pay in while it is empty), and the red hole where it owes past both. |
+| 1502 | 29 | `private VBox owesColumn(CityBalance cb, double scale)` | The owes column: its head, the paper by line or by holder, and the green gap where it owns past what it owes. |
+| 1533 | 7 | `private VBox stack()` | A stack of blocks: one on another with a 2 px gap, as tall as the column it stands in, which its flexible block fills. |
+| 1542 | 15 | `private HBox columnHead(String name, String key, String total, Runnable go)` | A column's head: its name at the left, its total large at the right, a click opening the page it is the total of. |
+| 1562 | 45 | `private Node blockNode(Block p, boolean words)` | One block: a row of its icon, its name and its figure on its ground at its height; under SLIVER px a thin bar with its words above it (the first few of a stack) or in its tooltip. |
+| 1608 | 6 | `private Label figureLabel(String text, int size)` |  |
+| 1615 | 5 | `private Region spring()` |  |
+| 1622 | 24 | `private Node emptyBlock(String key, String svg, String name, String door, Runnable go)` | An empty place on a stack: a dashed outline with its words, and the door at its right when it has one (the fund's "pay in"). |
+| 1651 | 24 | `private VBox gapBlock(CityBalance cb)` | The gap between what it owns and what it owes, the stack's flexible block: red on the owns side where it owes past both (net below nothing), green on the owes side where it owns past what it owes. |
+| 1677 | 10 | `private static String lineIcon(Debt debt)` | A line's icon: its kind's, and the globe for paper owed abroad. |
+| 1688 | 10 | `private static String holderIcon(CityBalance.Holder h)` |  |
+| 1700 | 10 | `private static String holderGround(CityBalance.Holder h)` | A holder's block colour: WHO HOLDS IT's, on the position's Home & abroad page. |
 
-### THE POSITION (0.7.32; one page of cards since UX22) (lines 2560-2797)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2583 | 18 | `void positionPage(VBox page, List<CityNeeds.Need> all)` |  |
-| 2603 | 6 | `private VBox positionSection(String card, String scope, java.util.function.Supplier<VBox> draw)` | One of the position's sections: a scope of its own that is the card a chip and an old page's name scroll to (targets), marked CARD for the bench. |
-| 2611 | 10 | `HBox jumpChips()` | The jump chips under the head (mockup 3): one to each card, each with its icon, and at the right the debt and the rate over the years in City History. |
-| 2623 | 3 | `void jumpTo(String chip)` | A jump chip pressed: the page scrolled to the card it names. |
-| 2631 | 11 | `static HBox positionCaption(String svg, String title, String about, String info, Node right)` | A position card's head (UX22, mockup 3): its icon, its title in capitals with an (i), what it is about in muted words, and at its right a tag, a door or a figure (null for none). |
-| 2659 | 44 | `VBox balanceCard()` | THE BALANCE: the cash against what is owed, two bars on one scale, and the net position (the spec's section 3 B). |
-| 2705 | 9 | `String economyInfo(double ratio)` | AGAINST THE ECONOMY's (i): the spec's T9, rewritten from the market's own measure (B4). |
-| 2719 | 42 | `VBox economyCard()` | AGAINST THE ECONOMY: the debt, a year of its coupon and a year of revenue, each a share of a year's output, on one scale. |
-| 2763 | 34 | `VBox owedChartCard()` | OWED AND YOUR RATE: City History's public debt and borrowing rate on two axes, the borrowing decisions as flags (the spec's section 5). |
-
-### DEBT SERVICE (0.7.32) (lines 2798-2959)
+### the debt service on its band (UX22) (lines 1711-1847)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2814 | 6 | `VBox debtServiceCards()` | The position's first card (UX22): the gauge, then last month's interest and principal and, with dollar paper, a year of its service. |
-| 2838 | 43 | `Node serviceCard()` | WHAT THE PAPER ASKS, AGAINST THE TAKE: the gauge on the three bands with its two marks, and the key to them. |
-| 2898 | 39 | `VBox lastMonthCard()` | LAST MONTH: the interest on the city's paper (the coupon paid and the discount wearing off), and the principal that fell due at the last press split as the rollover booked it. |
-| 2944 | 15 | `VBox foreignCard()` | FOREIGN: a year of the dollar paper's service on a bar of a year of exports, red only when the world has shut its window. |
+| 1719 | 41 | `Node serviceBand()` | THE COUPON AGAINST THE TAKE: the one alarm the hub raises. |
+| 1767 | 79 | **type** `static final class ServiceBand extends javafx.scene.layout.Pane` | The service band: three zones from nothing to SERVICE_TOP of the take, comfortable to the model's SERVICE_FELT, felt to its SERVICE_CONSTRAINED, constrained past it, a line at each (a region carrying BAND_LINE: the sh... |
+| 1776 | 26 | `ServiceBand()` _(in FinancesScreen.ServiceBand)_ |  |
+| 1804 | 6 | `void set(double monthShare, double yearShare)` _(in FinancesScreen.ServiceBand)_ | The month's coupon and the next twelve months' payments, as shares of the take. |
+| 1812 | 1 | `protected double computePrefHeight(double width)` _(in FinancesScreen.ServiceBand)_ |  |
+| 1815 | 18 | `protected void layoutChildren()` _(in FinancesScreen.ServiceBand)_ |  |
+| 1835 | 4 | `private void mark(Region m, double share, double thick, double high, double w)` _(in FinancesScreen.ServiceBand)_ | A mark at a share of the take, kept on the band though the share runs past its end. |
+| 1841 | 4 | `private static void centre(Label l, double at, double y, double w)` _(in FinancesScreen.ServiceBand)_ | A label centred on a place, kept inside the band's width. |
 
-### HOME AND ABROAD (0.7.32) (lines 2960-3085)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2985 | 22 | `VBox holdersCards()` | The position's second card (UX22): the one bar of who holds the paper and, with dollar paper, the dollar debt and what is behind it. |
-| 3009 | 19 | `VBox holdersCard(double all)` | WHO HOLDS IT: the households, the bank, the central bank, the businesses (CD2, slice 4) and the world, one bar, each with its amount and share. |
-| 3036 | 4 | `static String abroadInfo()` | ...and once the city owes in another of the eight (CD8): the same card, every money counted in US$. |
-| 3042 | 18 | `VBox dollarDebtCard()` | THE DOLLAR DEBT: dollars times the rate is the local figure; what the currency did to it last month as a chip. |
-| 3069 | 16 | `VBox behindCard()` | WHAT IS BEHIND IT: the reserves, and the import cover on a year's bar with the model's comfortable line. |
-
-### YOUR RATE, TAKEN APART (0.7.32; the curve first since CD6, 2026-10-23) (lines 3086-3678)
+### when it falls due (lines 1848-1888)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3141 | 14 | `VBox yourRateCards()` | The position's third card (UX22): your rate as the sum it is, then the rate built up on its band. |
-| 3161 | 20 | `VBox yourRateCard()` | YOUR RATE: what the city borrows at as a sum, the floor (the dial, when the floor is the dial) and what its debt adds, with the month and its credibility under it, and the ten-year zero rate, the real ten-year and the... |
-| 3183 | 5 | `static VBox rateFigure(String name, String value, String what)` | One of the rate card's three figures: its name in capitals, the figure, and what it is. |
-| 3190 | 17 | `static GridPane wideAndNarrow(Node left, Node right)` | Two cards in the page's wide and narrow columns, two thirds and one third, each as tall as the taller. |
-| 3209 | 15 | `String floorInfo()` | The floor's (i): the spec's T23, rewritten (B13), and the central bank's share (0.7.15). |
-| 3226 | 39 | `VBox builtUpCard()` | YOUR RATE, BUILT UP: the floor and the two measures on the band from nothing to the ceiling, the dial and the city's rate marked, then each part with what moves it. |
-| 3267 | 9 | `static VBox rateCell(String name, String value, String moves, Node door, String colour)` | One part of the rate: its swatch and name, its figure, what moves it, and its door. |
-| 3291 | 45 | `VBox curveCard()` | THE CITY'S CURVE: today's zero rates by maturity, a year ago and two years ago, the world's for dollar paper and the dial the market expects, with each line named under it. |
-| 3338 | 5 | `static Label captionWords(String text)` | A caption-sized muted line of words that does not wrap: an entry of a key. |
-| 3345 | 18 | `static HBox lineKey(String colour, double width, double[] dash, String name)` | A key's entry for a line: a short stroke in the line's colour, width and dash, and its name. |
-| 3365 | 16 | `static HBox dotKey(String colour, String name)` | A key's entry for a dot off the lines: a dot in the colour, as the chart draws it, and its name. |
-| 3388 | 96 | **type** `static final class CurveChart extends Drawn` | Lines on the curve's chart (CD6, board 5), months across to the square root as the desk's curve draws them, so the two curve pictures are one family: any number of series, each at its own months with its own colour, w... |
-| 3393 | 1 | **type** `record Series(String name, int[] months, double[] values, String colour, double width, double[] dash, Strin...` _(in FinancesScreen.CurveChart)_ | One line: its name (a tooltip's), the months each value is at, the values, its colour, its width, its dash (empty: solid), its name at its end (null: none), and whether each of its points is marked with a dot. |
-| 3396 | 1 | **type** `record Dot(double months, double value, String colour, String tip)` _(in FinancesScreen.CurveChart)_ | A mark off the lines: months, value, colour and what its tooltip says. |
-| 3406 | 4 | `CurveChart(double height)` _(in FinancesScreen.CurveChart)_ | A chart `height` px tall, with its lines to come from set() (Kept, KP5: a kept chart is told each month's lines and draws again only where they moved). |
-| 3412 | 13 | `void set(int[] axis, List<Series> series, List<Dot> dots)` _(in FinancesScreen.CurveChart)_ | The chart of these lines on an axis that ends at the last of `axis`' tenors: drawn again only when a figure of them moved. |
-| 3426 | 57 | `void draw(double w)` _(in FinancesScreen.CurveChart)_ |  |
-| 3502 | 25 | `static String expectWords(DebtManager l, double credibility)` | The board's flag in the game's words: which way the rule and the path lean, and that the inflation the city expects settles off the target by as much as credibility falls short. |
-| 3529 | 7 | `static String beliefWords(DebtManager l, double credibility)` | The belief sentence: where the city expects inflation to settle, and why it is off the target when it is (pure of drawing; the model's figures). |
-| 3538 | 6 | `static VBox flag(String text, String ground)` | A note on a card: words on a ground a step off the card's, with an edge. |
-| 3555 | 27 | `VBox partsCard(boolean docked)` | THE 10-YEAR RATE, TAKEN APART: a bar of its parts and a line each, with the thirty-year point's sentence under it and the ten-year zero rate, the total, at the card's head (UX22, mockup 3). |
-| 3584 | 5 | `static HBox partLine(String colour, boolean ghost, String label, String value)` | One part of the rate: its swatch (outlined when it is what is taken off), its words and its figure. |
-| 3598 | 43 | `VBox realCard()` | REAL RATES, AND THE INFLATION THE MARKET PRICES: by maturity from a year out, the real rate a linked bond would sell at and the inflation priced, the target across, a dot a linked line on the book. |
-| 3643 | 6 | `static String measuresInfo()` | WHAT EACH MEASURE HAS USED's (i): the spec's T25. |
-| 3651 | 15 | `VBox measuresCard()` | WHAT EACH MEASURE HAS USED: how much of its worst case each of the two measures has used, and a default's scar abroad. |
-| 3668 | 10 | `static VBox stressRow(String label, double stress)` | One measure: its name, a bar of how much of its worst case it has used, and the share. |
+| 1867 | 21 | `VBox ladderCard()` |  |
 
-### THE BOOK (0.7.32; a desk since CD6, 2026-10-23) (lines 3679-3750)
+### the standing orders, as chips (UX22) (lines 1889-2108)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3733 | 12 | `String bookInfo()` | The book's (i): the spec's T32 and T34. |
+| 1892 | 7 | `String rolloverWords()` | The rollover as the chip says it: what is done with what falls due. |
+| 1901 | 9 | `String capWords()` | The highest yield the rollover will pay, as the chip says it: the chips' own words for the cap in force. |
+| 1912 | 5 | `String rescueWords()` | What is done when the bank fails, as the chip says it. |
+| 1923 | 13 | `private Node standingRow()` | "rules in force": the three standing orders as chips, each with its icon and its setting in words. |
+| 1937 | 12 | `private Label standingChip(String key, String svg, String words, String tone)` |  |
+| 1955 | 20 | `private VBox standingCard(String key, boolean docked)` | One standing order's choices, today's card's content inside the dock's card shape (PanelPieces.dockCard): docked beside the panel, or `docked` false laid under the chips on the wide sheet. |
+| 1998 | 28 | `Pieces.Columns ladderChart(DebtManager.Ladder ladder, String extraColour, String extraName, double height)` | The ladder as columns (Pieces.columns()): a column a calendar year, each kind's payments stacked from the foot - notes, serial bonds, term loans, Palette.LADDER's three - the part owed in dollars striped down its edge... |
+| 2028 | 5 | `static double tallestYear(DebtManager.Ladder ladder)` | The tallest of the twelve years' columns, a proposed issue's ghost included. |
+| 2035 | 4 | `static boolean laterBroken(DebtManager.Ladder ladder)` | Whether "later" is drawn broken (0.7.34): more than LATER_BREAK times the tallest year. |
+| 2041 | 5 | `static double ladderScale(DebtManager.Ladder ladder)` | The ladder's scale: the tallest column - or, "later" broken, LATER_CAP tallest years, so the years fill the height. |
+| 2048 | 11 | `List<Segment> rungParts(DebtManager.Rung r, String extraColour)` | A rung's segments, foot first: each kind at home, then its dollar part striped; then a proposed issue's, as a ghost. |
+| 2061 | 16 | `String rungTip(DebtManager.Rung r, double revenueYear, String extraName)` | A column's tooltip: "2210 · D$579.0M: bonds D$579.0M, D$563.3M of it in dollars · 30% of a year's take" (the spec's section 3). |
+| 2079 | 29 | `HBox ladderKey(DebtManager.Ladder ladder, String extraColour, String extraName)` | The ladder's key: only the kinds drawn, "in dollars" when any is, the proposed issue's ghost; at the right, everything still to pay. |
 
-### the books (CD3) (lines 3751-4039)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3807 | 7 | `static String deskBarsInfo()` | THE THREE BARS' (i): the board's paragraph. |
-| 3816 | 6 | `static String gainInfo()` | The (i) beside a gain or a loss on a line's page (CD6, Jerus 2026-10-23): what the colours mean. |
-| 3824 | 6 | `static String exchangeInfo()` | The (i) beside the D$'s move since a dollar piece was sold, on the desk's card and a line's page (CD7): what the figure and its colours mean. |
-| 3832 | 8 | `static String deskInfo()` | THE DESK's (i): the two readings under the table. |
-| 3848 | 53 | `void bookPage(VBox page)` | THE BOOK, AS ONE PAGE (CD6, spec-city-debt.md section 7, board 1; UX22, mockup 4): the book's figures at its head, every line a card by when it falls due - what closing it would book at fair, green or red, on each -, ... |
-| 3907 | 17 | `static GridPane figureStrip(String[][] cells)` | Figures in the strip's look (CD6): a label, a figure and a note in each of equal columns on the strip's ground, a hairline between. |
-| 3926 | 7 | `static String bookKindColour(String type)` | A kind's colour on the desk (CD6): the ladder's three for the bills, the amortizing bonds and the bonds, and a floater's and a linker's of their own, which the ladder folds into the bonds. |
-| 3938 | 4 | `static int bookKindOf(String type)` | A type's place in DebtManager.BOOK_KINDS; a type that is none of them is a term loan's (the manager's own reading). |
-| 3944 | 9 | `static List<Node> kindKey(boolean[] present)` | The kinds a key names: a swatch for each kind that is in `present`, in the kinds' colours. |
-| 3955 | 34 | `VBox deskCurveCard(BookDesk desk, DebtManager ledger)` | WHERE EACH LINE SITS ON THE CURVE: today's zero curve at DebtManager.CURVE_TENORS, a dot a line at (months left, yield). |
-| 3991 | 27 | `VBox deskBarsCard(BookDesk desk)` | AT FACE, CARRIED, AND WORTH TODAY: three bars on one scale, each stacked by kind, and what the book is worth across all three. |
-| 4020 | 4 | `static boolean holdsDollars(BookDesk desk)` | CD7: whether the book holds any dollar paper (a foreign line): the desk's exchange column and the card's exchange lines show only then. |
-| 4026 | 13 | `VBox deskCard(BookDesk desk)` | EVERY LINE, IN COLUMNS: the book's table (FinanceSheets.book(), UX11), a row a line by when it falls due; a click on a row opens the line's ticket (UX22), and the ladder's columns and NEXT DUE scroll to its card, or i... |
-
-### every line a card (UX22, mockup 4) (lines 4040-4287)
+### next due (lines 2109-2205)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4055 | 47 | `VBox linesColumn(BookDesk desk, Debt ticket)` | EVERY LINE as cards (UX22, mockup 4): a card a line by when it falls due - its kind's icon, its name, what it is, its face, its life as a bar (sold, today, due), its coupon, price, yield and worth, and what closing it... |
-| 4104 | 68 | `private VBox lineCard(BookDesk.Line l, boolean on)` | One line's card (UX22, mockup 4): see linesColumn(). |
-| 4178 | 24 | `static Node acrossWhenNarrow(javafx.scene.layout.Region table)` | A table that scrolls across when the window is narrower than it, and fills the card when it is wider. |
-| 4207 | 9 | `private static void fitAcross(Object scroller)` | The scroller told the height its table laid out at, and room for its bar when the table is wider than it (the pair as the last draw left it). |
-| 4218 | 8 | `static List<Segment> holderParts(BookDesk.Line l)` | A line's holders as shares of its face, in the holders bar's colours: the households, the bank, the central bank, the businesses and the world. |
-| 4232 | 9 | `static String couponWords(double coupon)` | A coupon in eighths of a point, the way a bond is quoted: 0.035 is "3½%", 0.04125 "4⅛%", 0.00125 "⅛%". |
-| 4252 | 22 | `static String pieceName(Debt debt)` | A piece's name in words (CD2): a bond at home is its line, "3½% Jan 2211" - its coupon in eighths and the month and year it falls due, as a treasury names a line -; a bill "6-month bill"; an amortizing bond "20-year a... |
-| 4276 | 11 | `Node holdersBar(Debt debt)` | Who holds a piece, one bar (the card's, and the Close it now page's): the households, the bank, the central bank, the businesses and the world; "held abroad" for a dollar piece. |
+| 2126 | 36 | `VBox nextDueCard()` | NEXT DUE: the next five pieces to fall due, beside the ladder (0.7.32; a card at the top of the hub from 0.7.24, the window's foot until then). |
+| 2164 | 28 | `HBox nextDueRow(Debt debt, int month)` | One piece on NEXT DUE: its amount in its urgency, its kind's tag and its date; a click opens the line's page (CD6). |
+| 2194 | 11 | `String fellDueWords()` | What fell due at the last press, for the month after it (the spec's section 5): "D$272.0M fell due · rolled", off the rollover's record or, by hand, the principal the treasury repaid; null when nothing did. |
 
-### a line's page (CD6, board 2) (lines 4288-4416)
+### the two settings (lines 2206-2207)
+
+### ROLLING WHAT FALLS DUE (0.7.13) (lines 2208-2381)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4325 | 7 | `static String lineCloseInfo()` | IF YOU CLOSED IT TODAY's (i): board 2, note B. |
-| 4356 | 3 | `boolean lineOpenNow()` | True while a ticket is open on a line that is still on the books. |
-| 4361 | 4 | `void openLine(Debt debt)` | A door's, a table row's or NEXT DUE's: the book with this line's ticket open and the page scrolled to its card (UX22; a line's page until then). |
-| 4367 | 5 | `private void setTicket(Debt debt)` | This line's ticket is the open one; its two boxes (the face, the most to pay) start empty unless they are its own already. |
-| 4374 | 4 | `void pressLine(Debt debt)` | A card pressed (UX22): its ticket open where the page stands, the scroll kept. |
-| 4380 | 4 | `void askHalf(Debt debt)` | The ticket's face asked at half of what is on offer, as its "a half" chip asks it: for the pictures (PagePictures), which show a ticket with a part of its line asked. |
-| 4386 | 10 | `static String kindNoun(Debt debt)` | A line named by its term and kind: "10-year bond", "6-month bill", "2-year floating-rate note", "5-year bond in dollars", "5-year bond in euros". |
-| 4402 | 14 | `String honestSentence(Debt debt, Buyback.Result q)` | THE HONEST LINE's sentence (CD6, spec-city-debt.md 6.3), for a buyback of this quote: what it stops a month of coupon and what the price paid, borrowed again at today's rate for the months the line has left, would cos... |
+| 2253 | 6 | `static String rolloverCapWords(Rollover.Mode mode)` | The line under the rollover's chips: what the cap is for, and what a short sale does (D29); by hand, that nothing is sold for you. |
+| 2261 | 3 | `double rolloverFair()` | What the rollover's "at …" chip starts from: the 10-year bond's fair yield today, since the rollover sells many papers and has no one fair. |
+| 2265 | 3 | `VBox rolloverCard()` |  |
+| 2270 | 7 | `VBox rolloverCard(CapChips chips, Runnable redraw, boolean narrow)` | The same rollover choice over the map (UX14), with its surface's own cap controls and redraw. |
+| 2279 | 11 | `private VBox rolloverModes(String title, Runnable redraw)` | The rollover's three settings under `title` (none for null): the card's first row (UX22: the dock draws it without a title of its own). |
+| 2292 | 6 | `private List<Node> rolloverCap(CapChips chips, boolean titled)` | THE CAP (CD2, D28): the same three chips as Borrow, on the rollover's own cap, and what a short sale does (D29); with its caption when `titled`, the dock's card being the caption's own. |
+| 2300 | 27 | `private List<Node> rolloverPlan(double wide)` | NEXT MONTH as the rollover's card draws it: what falls due as one bar, how it is paid, and the last rollover, the note wrapped at `wide`. |
+| 2329 | 24 | `String planWords(Rollover.Plan plan)` | NEXT MONTH in one line (the spec's T37): what falls due and where each part of it goes - the bar's parts in words, so the bar needs no key. |
+| 2355 | 12 | `String surplusWords(Rollover.Plan plan)` | NEXT MONTH's (i): the year's surplus and what is used of it, and the central bank's part (the old block's lines). |
+| 2373 | 8 | `String lastRollWords()` | The last rollover, in a muted line (the spec's T38), or null when none has run: dated by the month what it rolled fell due in - the month after the press it ran at, Rollover.getLastMonth(). |
 
-### A LINE'S TICKET, DOCKED (UX22, mockup 4 of study UX19C) (lines 4417-4951)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4440 | 35 | `VBox lineTerms(Debt debt, BookDesk.Line l, double termsWide)` | A line's terms (CD6; the ticket's since UX22): the coupon's own lines where the kind has any, the carrying value and the effective rate, and the call's date. |
-| 4477 | 22 | `VBox linePrice(Debt debt)` | ITS PRICE SINCE IT WAS SOLD (CD6, board 2): the price per 100 of face against what it is carried at, once the line has two months on the books. |
-| 4501 | 27 | `VBox lineAtFair(Debt debt, BookDesk.Line l, Buyback.Result whole)` | IF YOU CLOSED IT TODAY (CD6, board 2): the whole line at fair - worth, carried, the gain, against face - and, where the reverse auction takes something, what it books and the honest line. |
-| 4530 | 9 | `private static String buybackHolderIcon(Buyback.Holder h)` | A holder's icon on the ticket (UX22): the bank's scales, the households' homes, the businesses' offices, the world's globe. |
-| 4541 | 8 | `private HBox holderTaken(Buyback.Holder h, double face, double paid)` | One holder's line on the ticket (UX22): its icon in its colour and name, what was taken from it for what it is paid. |
-| 4551 | 15 | `private Node ticketFigures(BookDesk.Line l)` | The ticket's figures (UX22, mockup 4): the line's four, then its yield, the yield it was sold at and its price; each cell marked for a bench. |
-| 4568 | 13 | `private GridPane figureCells(List<String[]> cells)` | A row of equal cells, each a label over a figure over its note. |
-| 4583 | 4 | `void closeTicket()` | The ticket's box open on the line is shut: the book with no ticket, where the page stands. |
-| 4593 | 268 | `VBox ticketCard(Debt debt, boolean docked)` | A line's ticket (UX22, mockup 4): the line's page and Close it now as one card, in the dock's shape (PanelPieces.dockCard). |
-| 4863 | 15 | `VBox booksCard(Debt debt, int month, BookDesk.Line l)` | THE NEXT SIX MONTHS ON THE BOOKS: Debt.booksAhead(6) - opening, interest, coupon, amortised, repaid (only when any is) and closing. |
-| 4880 | 4 | `static Formats.Unit booksUnit(List<Debt.BooksMonth> ahead)` | The one unit the books' table takes (UX8): what its largest figure needs. |
-| 4886 | 24 | `VBox holdersCard(Debt debt, BookDesk.Line l)` | WHO HOLDS IT: the holders bar and a line a holder with its face and its share. |
-| 4912 | 8 | `static HBox holderLine(String who, String colour, String text)` | One holder's line: its swatch and name at the left, its face and its share at the right. |
-| 4922 | 29 | `VBox salesCard(Debt debt, BookDesk.Line l)` | ITS SALES, AND ITS RISK: each sale as it was made, then its duration and the value of a point. |
-
-### the desk's pictures (CD6) (lines 4952-5368)
+### WHEN THE BANK FAILS (0.7.14) (lines 2382-2477)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4958 | 119 | **type** `abstract static class Drawn extends javafx.scene.layout.Pane` | A picture that draws itself again at whatever width it is given and a fixed height (BuybackLadder's way): the desk's curve and bars and a line's price path sit in half a page, at 900 px or at 1,480. |
-| 4964 | 6 | `Drawn(double least, double first, double height)` _(in FinancesScreen.Drawn)_ |  |
-| 4972 | 1 | `abstract void draw(double w)` _(in FinancesScreen.Drawn)_ | Everything in the picture, drawn at this width: the children have been cleared. |
-| 4978 | 5 | `final boolean moved(Object...figures)` _(in FinancesScreen.Drawn)_ | Whether these figures are other than the ones the picture was last drawn on - compared by content, arrays and nested arrays included - and remembered: the first telling is always a move. |
-| 4985 | 5 | `final void drawAgain()` _(in FinancesScreen.Drawn)_ | Everything drawn again, at the width it stands at (the first width before it has stood anywhere): its figures have moved. |
-| 4991 | 9 | `protected void layoutChildren()` _(in FinancesScreen.Drawn)_ |  |
-| 5002 | 13 | `final Label put(String text, double x, double y, double width, Pos align, String style)` _(in FinancesScreen.Drawn)_ | Words at a place, their top left at (x, y); in a box `width` wide, aligned, when width is above nothing. |
-| 5017 | 1 | `static String wordsIn(String tone)` _(in FinancesScreen.Drawn)_ | The caption's words in a tone. |
-| 5020 | 1 | `static String figureIn(String tone)` _(in FinancesScreen.Drawn)_ | A figure's, in a tone. |
-| 5023 | 8 | `final javafx.scene.shape.Line stroke(double x1, double y1, double x2, double y2, String colour, double width, double...dash)` _(in FinancesScreen.Drawn)_ | A straight stroke. |
-| 5033 | 5 | `static Tooltip tip(String text)` _(in FinancesScreen.Drawn)_ | A tooltip that shows at once. |
-| 5040 | 3 | `static String tenorName(int months)` _(in FinancesScreen.Drawn)_ | A tenor as the axis writes it: "3m", "1y". |
-| 5048 | 16 | `final void tenorAxis(int[] tenors, java.util.function.DoubleUnaryOperator x, double plotB)` _(in FinancesScreen.Drawn)_ | The tenors' axis along `plotB` (CD6): every tenor has its tick, and the labels claim room round ones first (a year, five, ten, thirty...), none within 26 px of another. |
-| 5066 | 10 | `static double niceStep(double span, int ticks, double...steps)` _(in FinancesScreen.Drawn)_ | A round number to put the axis's steps on: the smallest of these that fits the span into `ticks` steps or fewer. |
-| 5084 | 100 | **type** `static final class DeskCurve extends Drawn` | WHERE EACH LINE SITS ON THE CURVE (CD6, board 1): today's zero curve at the tenors, months across (to the square root, as the board draws it, so the short end has room) and the yield up; each line a dot at (months lef... |
-| 5086 | 1 | **type** `record Dot(double months, double yield, String colour, boolean hollow, String tip, String name)` _(in FinancesScreen.DeskCurve)_ | One line on the curve: its months left, its yield, its colour, whether it is dollar paper (hollow), what its tooltip says, and its name beside the dot (null: none). |
-| 5095 | 3 | `DeskCurve()` _(in FinancesScreen.DeskCurve)_ | The picture, its curve and dots to come from set() (Kept, KP5). |
-| 5100 | 7 | `void set(int[] tenors, double[] zero, List<Dot> dots)` _(in FinancesScreen.DeskCurve)_ | Today's curve at its tenors and a dot a line: drawn again only when a figure moved. |
-| 5108 | 6 | `private static boolean overlaps(double[] box, List<double[]> taken)` _(in FinancesScreen.DeskCurve)_ |  |
-| 5115 | 68 | `void draw(double w)` _(in FinancesScreen.DeskCurve)_ |  |
-| 5189 | 53 | **type** `static final class DeskBars extends Drawn` | AT FACE, CARRIED, AND WORTH TODAY (CD6, board 1): three bars on one scale, each stacked by kind in the kinds' colours with its total at its end, and what the book is worth marked across all three as a dashed line. |
-| 5198 | 3 | `DeskBars()` _(in FinancesScreen.DeskBars)_ | The picture, its bars to come from set() (Kept, KP5). |
-| 5203 | 7 | `void set(double[][] byKind, double worth, java.util.function.DoubleFunction<String> money)` _(in FinancesScreen.DeskBars)_ | The three bars by kind and what the book is worth: drawn again only when a figure moved. |
-| 5211 | 30 | `void draw(double w)` _(in FinancesScreen.DeskBars)_ |  |
-| 5248 | 120 | **type** `static final class PathChart extends Drawn` | ITS PRICE SINCE IT WAS SOLD (CD6, board 2): the price per 100 of face a month, in the money blue, and what the line is carried at per 100, muted and dashed, against a horizontal at 100, the axis in years. |
-| 5255 | 3 | `PathChart()` _(in FinancesScreen.PathChart)_ | The picture, its two paths to come from set() (Kept, KP5). |
-| 5260 | 7 | `void set(double[] price, double[] carried, int firstMonth)` _(in FinancesScreen.PathChart)_ | The price and what is carried, month by month from `firstMonth`: drawn again only when a figure moved. |
-| 5269 | 4 | `private static boolean ticked(int month, int step)` _(in FinancesScreen.PathChart)_ | Whether a month carries a tick of this step: January's of the years it counts in, or the months it counts in. |
-| 5274 | 82 | `void draw(double w)` _(in FinancesScreen.PathChart)_ |  |
-| 5357 | 10 | `private void polyline(double[] values, java.util.function.IntToDoubleFunction x, java.util.function.DoubleUnaryOperator y, Stri...` _(in FinancesScreen.PathChart)_ |  |
+| 2404 | 3 | `VBox rescueCard()` |  |
+| 2412 | 44 | `List<Node> rescueRows(String title)` | The rescue's choices, a row each (UX22: the card's content, which the dock and the full card both draw): its two settings under `title` (none for null), and where the bank has failed what resolving it costs with its b... |
+| 2458 | 11 | `String settingsWords()` | The rollover and the rescue, as Borrow and the fund's Rules & cash (its Holdings until 0.7.39) point at them (the spec's D3). |
+| 2471 | 6 | `HBox settingsPointer()` | ...as a line with its door to the hub's two cards. |
 
-### CLOSE IT NOW (CD4, 2026-10-23) (lines 5369-6145)
+### the four doors (UX22; the six areas until then) (lines 2478-2521)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5464 | 9 | `static String holderColour(Buyback.Holder holder)` | The colour a holder has on the Close it now page: the same as on the card's holders bar. |
-| 5475 | 9 | `static String holderName(Buyback.Holder holder)` | ...and its name. |
-| 5486 | 9 | `static double perHundredFromWords(String typed)` | A most-to-pay typed: dollars for each 100 of face, "98.5" (a comma may stand for the point); NaN when it is not a number above nothing and under a thousand. |
-| 5497 | 4 | `static String termWords(int months)` | A term of this many months in words, as the honest line names the rate: "6-month", "10-year", "7.5-year". |
-| 5503 | 1 | `void openClose(Debt debt)` | Close it now on a piece (UX22): the book with this line's ticket open, which is where a line is closed now; the ticket's two boxes empty (everything on offer, no limit). |
-| 5506 | 5 | `void prepareClose(Debt debt)` | Selects the same buyback ticket without opening a page: the console's other door (UX14). |
-| 5513 | 3 | `private void setCloseBox(int which, String text)` | One of the two boxes set to this, or emptied, and the page drawn on it. |
-| 5517 | 1 | `private void setCloseBox(int which, String text, Runnable redraw)` |  |
-| 5520 | 16 | `private void setCloseBox(int which, String text, int epoch, Runnable redraw)` | ...the face set from figures of the money's `epoch`. |
-| 5544 | 3 | `private javafx.scene.control.TextField closeBox(int which, String prompt)` | One of the Close it now page's boxes (1 the face, 2 the most to pay): the house's search box, its text kept on the screen as it is typed so a month's redraw puts it back, and the focus with it. |
-| 5548 | 37 | `private javafx.scene.control.TextField closeBox(int which, String prompt, Runnable redraw)` |  |
-| 5590 | 9 | `private static double cashBuybackFace(Game g, Debt debt, double face, double maxPer100, double cash)` | Keeps the cash preset payable if rounding the cost of its slices puts it over cash. |
-| 5604 | 7 | `String bankBuybackWords(Game g, Debt debt, Buyback.Result q)` | What this buyback costs the commercial bank, in a line (ASH3, Ashbourne finding 13): the loss (or the gain) on the slices it gives up, struck against what its book carries them at, and its capital ratio before and aft... |
-| 5617 | 9 | `String whyTheyDiffer(Buyback.Result q)` | Why the gain at the holders' asks is not the gain at fair, in a sentence (BB1, CD6-C ★1), from the quote's own figures: the offers taken are at fair, so the two agree, or the holders ask this much over fair, the one t... |
-| 5632 | 21 | `String closeWhyNot(Buyback.Result q, Debt debt, double offerable, double asked, double typedMax)` | Why a ticket takes nothing, in a sentence (null when it takes something): nothing on offer, nothing asked, a sale not yet settled that can only go whole, or a limit under the cheapest offer. |
-| 5659 | 3 | `void closePage(VBox page, Runnable redraw, Runnable booked, boolean narrow)` | The buyback form on its own surface (the Close it now page of CD4 until UX22; the console's since UX14): one piece's ticket, its offers, the three comparisons and the journal, the honest line and, on a callable line, ... |
-| 5663 | 223 | `private void closePage(VBox page, Runnable redraw, java.util.function.Consumer<Debt> booked, boolean narrow, double callWidth)` |  |
-| 5888 | 8 | `HBox takenLine(String who, String colour, double face, double paid)` | One holder's line on the ticket: its swatch and name, what was taken from it, and what it is paid. |
-| 5903 | 3 | `VBox callCard(LongTermBond bond)` | THE CALL (spec-city-debt.md 6.4, D22 to D24), on a callable line's page: from when it can be called, what it costs, the gain or loss against carrying value (carrying less the face), what it saves in present value and ... |
-| 5907 | 50 | `private VBox callCard(LongTermBond bond, Runnable booked, double infoWidth)` |  |
-| 5969 | 176 | **type** `static final class BuybackLadder extends javafx.scene.layout.Pane` | The reverse auction's offers, drawn (board 3): a row a slice, the cheapest first, the price for each 100 at the left and the slice's face after its bar; a colour a holder, the slice outlined and faintly filled as a gh... |
-| 5991 | 1 | **type** `record Slice(Buyback.Holder holder, String price, String face, double length, double solid, String tip)` _(in FinancesScreen.BuybackLadder)_ | One slice as the picture reads it: who offers it, the price and the face as they are written, the bar's length and the solid part's (-1: none of it is taken) at PIXEL_QUANTUM, and the tooltip's words. |
-| 5997 | 1 | **type** `record Reading(List<Slice> slices, String fair, int lastTaken, String stop, int lastWithin, String most)` _(in FinancesScreen.BuybackLadder)_ | Everything draw() reads of a quote at a width, at the resolution it is drawn at: the slices, the fair price as written, the last slice taken and the stop's name, the last slice at or under the most to pay and the line... |
-| 6000 | 1 | `BuybackLadder()` _(in FinancesScreen.BuybackLadder)_ | The picture, its offers to come from set() (Kept, KP5: a kept ladder is told each month's quote and draws again only where it moved). |
-| 6003 | 17 | `void set(Buyback.Result q, double maxPer100, java.util.function.DoubleFunction<String> money)` _(in FinancesScreen.BuybackLadder)_ | The quote to draw and the most to pay: drawn again, and its height set to its slices, only when what they read of it moved. |
-| 6027 | 3 | `private static double snap(double pixels)` _(in FinancesScreen.BuybackLadder)_ | A length at the picture's resolution. |
-| 6032 | 25 | `private Reading reading(Buyback.Result q, double maxPer100, double w)` _(in FinancesScreen.BuybackLadder)_ | What a quote reads as at a width: the figures draw() puts on the picture, as written and at pixel resolution. |
-| 6058 | 5 | `protected void layoutChildren()` _(in FinancesScreen.BuybackLadder)_ |  |
-| 6065 | 56 | `private void draw(double w)` _(in FinancesScreen.BuybackLadder)_ | The ladder at a width: everything in it, drawn again from the quote. |
-| 6123 | 7 | `private void horizontal(double y, double right, String colour)` _(in FinancesScreen.BuybackLadder)_ | A dashed horizontal line across the plot at a height, in a colour. |
-| 6132 | 12 | `private void label(String text, double x, double y, javafx.geometry.Pos align, double wide, String colour)` _(in FinancesScreen.BuybackLadder)_ | A label: `x` is where the text starts, ends or centres by `align`, in a box `wide` pixels across (AuctionChart's). |
+| 2481 | 1 | **type** `record AreaCard(String area, String figure, String figureTone, String line, String lineTone, String chip)` | One door's tile, worked out without drawing it: its figure and the colour it is drawn in, its line and the line's colour, and an amber chip (null: none). |
+| 2487 | 19 | `List<AreaCard> areaWords(List<CityNeeds.Need> all)` | The four doors' figures, in DOORS' order (pure: the check reads them as the tiles show them): the two Borrow doors' rates as UX15 left them, the cash a buyback pays from in the treasury's own colour (`all` is NEEDS YO... |
+| 2508 | 10 | `void doorLook(VBox c, Door door)` | A door's card or tile: its ground, the edge the pointer lights, and the page a click opens. |
 
-### BORROW'S WORDS AND ITS AUCTION (0.7.32; the page BorrowScreen's since (lines 6146-6273)
+### THE POSITION (0.7.32; one page of cards since UX22) (lines 2522-2748)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6213 | 9 | `static String dollarsInfo(String money)` | ...where the money borrowed is another of the eight (CD8): the same trade, said in that money. |
-| 6224 | 5 | `static String whichMoneyInfo()` | IN WHICH MONEY's (i): what the figure under a money is, and what owing in it risks. |
-| 6236 | 27 | `String lineNote(Borrowing.Ask ask)` | What the term's line is, in a sentence, under the columns (the board's bw-line): a bond sold into the line it reopens, or opening a new one; a bill, an amortizing bond, a floater or a linker is always its own. |
+| 2545 | 18 | `void positionPage(VBox page, List<CityNeeds.Need> all)` |  |
+| 2565 | 6 | `private VBox positionSection(String card, String scope, java.util.function.Supplier<VBox> draw)` | One of the position's sections: a scope of its own that is the card a chip and an old page's name scroll to (targets), marked CARD for the bench. |
+| 2573 | 10 | `HBox jumpChips()` | The jump chips under the head (mockup 3): one to each card, each with its icon, and at the right the debt and the rate over the years in City History. |
+| 2585 | 3 | `void jumpTo(String chip)` | A jump chip pressed: the page scrolled to the card it names. |
+| 2593 | 11 | `static HBox positionCaption(String svg, String title, String about, String info, Node right)` | A position card's head (UX22, mockup 3): its icon, its title in capitals with an (i), what it is about in muted words, and at its right a tag, a door or a figure (null for none). |
+| 2614 | 44 | `VBox balanceCard()` | THE BALANCE: the cash against what is owed, two bars on one scale, and the net position (the spec's section 3 B). |
+| 2660 | 6 | `String economyInfo(double ratio)` | AGAINST THE ECONOMY's (i): the spec's T9, rewritten from the market's own measure (B4). |
+| 2671 | 41 | `VBox economyCard()` | AGAINST THE ECONOMY: the debt, a year of its coupon and a year of revenue, each a share of a year's output, on one scale. |
+| 2714 | 34 | `VBox owedChartCard()` | OWED AND YOUR RATE: City History's public debt and borrowing rate on two axes, the borrowing decisions as flags (the spec's section 5). |
 
-### the highest yield (CD2) (lines 6274-6284)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 6281 | 3 | `List<Node> capControls(double fair)` | THE HIGHEST YIELD: fair + a point (the default), a yield the player types in per cent, or Fill it - the cap chips (CapChips), bound to the Borrow page's own cap. |
-
-### the ask, typed (0.7.40) (lines 6285-6408)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 6288 | 10 | `static String askTypedInfo()` | HOW MUCH's (i): what the box takes - the case rules - and what the buttons do. |
-| 6300 | 5 | `static String askTypedInfo(String money)` | ...abroad in one of the eight's moneys (CD8): the same rules, the amount in that money, its mark ignored in front. |
-| 6311 | 13 | `private static java.util.regex.Pattern askWords()` | A typed amount: an optional mark (D$, US$, $, or one of the eight's - €, ¥, £, CN¥, C$, A$, CHF - or what the page writes it with where that is the city's own sign, "EUR" or "euro"), digits (grouped by commas or not),... |
-| 6326 | 17 | `static double askFromWords(String typed)` | The ask a typed amount sets, in the model's thousands (Money.toDollars()'s unit), by askTypedInfo()'s rules; NaN when it is not an amount. |
-| 6345 | 12 | `void askBoxDrawn(javafx.scene.control.TextField box)` | The ask's box as the draw made it: the one a month landing puts the focus back in where the page was built anew under the typing. |
-| 6359 | 4 | `static String askRefusal(String typed)` | What the box says under itself when an entry cannot be read. |
-| 6365 | 8 | `static String abroadBlurb(Instrument kit, String money)` | ...and its (i): what paper abroad is, in the money it is asked in (CD8; the US$'s words are the ones it has always had). |
-| 6375 | 7 | `static String totalWords(Instrument kit)` | The cost of the credit's label (CD5): a floater's is at today's dial, a linker's before any indexation; the rest, all in. |
-| 6388 | 14 | `String settlesAt(Auction.Result r)` | What a sale settles at, in a line: a bill's yield and its price for 100; a bond's coupon, line and yield; the amortizing bond's one coupon; a floater's margin over the policy rate, reset monthly, and the coupon it mak... |
-| 6404 | 4 | `static String tailTone(Auction.Result r)` | The tail's colour: none is good, some is amber, the highest yield reached is red. |
-
-### the auction, shown (CD2) (lines 6409-6890)
+### DEBT SERVICE (0.7.32) (lines 2749-2898)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6428 | 70 | `VBox auctionCard(Auction.Result r, String callWords, boolean narrow)` | THE AUCTION: the four bids against yield with the issue, fair and the highest yield drawn (AuctionChart), then the result line by line, and the bank's room. |
-| 6500 | 3 | `HBox fillLine(String who, double face, double sold)` | One bidder's fill: its face, and its share of what was sold. |
-| 6510 | 24 | `Node shortCard(Auction.Result r)` | THE RED CARD (the spec's section 7, board 4): a sale the bids would not cover. |
-| 6541 | 35 | `List<Node> bankRoomRows(Auction.Result r)` | THE BANK'S ROOM, under the auction (what WHO BUYS IT's bar was, before CD2): its book, risk-weighted, against its room, with what the bank takes of this sale as a ghost; or why it bids nothing - failed, or no room. |
-| 6590 | 228 | **type** `static final class AuctionChart extends Drawn` | The four bids against yield, drawn (board 4): the households, the firms, the world and the bank stacked from the foot, so the top edge is the four summed, over a yield axis from fair less a fifth of a point to the hig... |
-| 6612 | 1 | **type** `private record Reading(List<Ink> ink)` _(in FinancesScreen.AuctionChart)_ | AU1: equality and painting consume these same values, never a Result's bookkeeping or a bidder's identity. |
-| 6613 | 1 | **type** `private interface Ink` _(in FinancesScreen.AuctionChart)_ |  |
-| 6613 | 1 | `void paint(AuctionChart chart)` _(in FinancesScreen.AuctionChart.Ink)_ |  |
-| 6614 | 9 | **type** `private record Stroke(double x1, double y1, double x2, double y2, String colour, double width, List<Double>...` _(in FinancesScreen.AuctionChart)_ |  |
-| 6615 | 7 | `public void paint(AuctionChart chart)` _(in FinancesScreen.AuctionChart.Stroke)_ |  |
-| 6623 | 9 | **type** `private record Band(List<Double> points, String colour) implements Ink` _(in FinancesScreen.AuctionChart)_ |  |
-| 6624 | 7 | `public void paint(AuctionChart chart)` _(in FinancesScreen.AuctionChart.Band)_ |  |
-| 6632 | 9 | **type** `private record Total(List<Double> points) implements Ink` _(in FinancesScreen.AuctionChart)_ |  |
-| 6633 | 7 | `public void paint(AuctionChart chart)` _(in FinancesScreen.AuctionChart.Total)_ |  |
-| 6641 | 3 | **type** `private record Words(String text, double left, double top, javafx.geometry.Pos align, double wide, String c...` _(in FinancesScreen.AuctionChart)_ |  |
-| 6642 | 1 | `public void paint(AuctionChart chart)` _(in FinancesScreen.AuctionChart.Words)_ |  |
-| 6644 | 8 | **type** `private record StopDot(double x, double y) implements Ink` _(in FinancesScreen.AuctionChart)_ |  |
-| 6645 | 6 | `public void paint(AuctionChart chart)` _(in FinancesScreen.AuctionChart.StopDot)_ |  |
-| 6661 | 1 | `private static double path(double v)` _(in FinancesScreen.AuctionChart)_ | A shape's coordinate on the grid of 1/PATH_GRID pixel, the finest the rasterizer places an edge at: JavaFX's shape peers keep floats, finer than Marlin reads, so a float's own rounding is no picture's change and must ... |
-| 6663 | 3 | `private static Stroke line(double x1, double y1, double x2, double y2, String colour, double width, Double...dash)` _(in FinancesScreen.AuctionChart)_ |  |
-| 6667 | 4 | `private static Words words(String text, double x, double y, javafx.geometry.Pos align, double wide, String colour)` _(in FinancesScreen.AuctionChart)_ |  |
-| 6673 | 6 | `AuctionChart()` _(in FinancesScreen.AuctionChart)_ | The picture, its sale to come from set() (Kept, KP5). |
-| 6681 | 11 | `void set(Auction.Result r, Auction.Bidders bidders, java.util.function.DoubleFunction<String> money)` _(in FinancesScreen.AuctionChart)_ | Keep the latest inputs for resize; repaint only changed draw commands, and refresh tooltip-only words independently. |
-| 6694 | 7 | `void draw(double w)` _(in FinancesScreen.AuctionChart)_ | A resize prepares again from the latest inputs; set() and draw() consume the identical representation at any one width. |
-| 6703 | 6 | `static double[] yieldRange(Auction.Result r)` _(in FinancesScreen.AuctionChart)_ | The yields a sale's axis runs over, {from, to}: fair less a fifth of a point to the stop (Fill it) or the highest yield plus half a point, at least a hundredth wide. |
-| 6711 | 3 | `static double heightOf(double amount, double face)` _(in FinancesScreen.AuctionChart)_ | The y, in pixels from the chart's top, an amount stands at against the face: divided by the face before the fixed scale, so 0, half and one have invariant positions, avoiding scale-induced dust in label layout's doubles. |
-| 6715 | 89 | `private Reading prepare(double w)` _(in FinancesScreen.AuctionChart)_ |  |
-| 6806 | 11 | `private void label(Words words)` _(in FinancesScreen.AuctionChart)_ | The label's exact words and double-precision layout, already prepared for comparison, in its alignment's room. |
-| 6820 | 12 | `HBox foreignDoor()` | The door marked do not open, outlined in red. |
-| 6844 | 5 | `void showForeignDefaultMenu()` | Asking twice, with the bill written out: "Finances › Default abroad" (0.7.32, the spec's D14), two equal cards in the same type, "Keep paying" first. |
-| 6851 | 34 | `void drawForeignDefault()` | The default page itself, put in the window through setPage(): what keepMenu runs as a kept draw, and what KeptBench runs kept and built new. |
+| 2765 | 6 | `VBox debtServiceCards()` | The position's first card (UX22): the gauge, then last month's interest and principal and, with dollar paper, a year of its service. |
+| 2788 | 41 | `Node serviceCard()` | WHAT THE PAPER ASKS, AGAINST THE TAKE: the gauge on the three bands with its two marks, and the key to them. |
+| 2839 | 39 | `VBox lastMonthCard()` | LAST MONTH: the interest on the city's paper (the coupon paid and the discount wearing off), and the principal that fell due at the last press split as the rollover booked it. |
+| 2883 | 15 | `VBox foreignCard()` | FOREIGN: a year of the dollar paper's service on a bar of a year of exports, red only when the world has shut its window. |
 
-### THE BOND MARKET (0.7.12; redrawn 0.7.32; the Bank's third place since UX22) (lines 6891-7323)
+### HOME AND ABROAD (0.7.32) (lines 2899-3008)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6912 | 3 | `static String per100(double ratio)` | A bond's price, per 100 of face. |
-| 6940 | 16 | `Node holdersBar(double[] held, double band, boolean key)` | A holders bar over five amounts, each keyed when `key` is set. |
-| 6964 | 39 | `void bondMarketPage(VBox page)` | The page of the Bank's third place (UX22): who holds the bonds, who issues them, a box to find one and the month; a bond picked has its book docked beside the panel, or drawn in a column of the page laid wide, under t... |
-| 7005 | 1 | `private void bondsAgain()` | The page redrawn where it stands: the Bank's third place is the only page that draws the bond market (UX22), so a box typed in or a fold opened redraws the Bank. |
-| 7008 | 3 | `private VBox bondFold(String key, String caption, java.util.function.Supplier<Node> inside)` | A fold of the bond market's page, kept on this screen's set of open ones and redrawing the Bank. |
-| 7013 | 1 | `CorporateBond pickedBond()` | The bond picked, whose book is docked: null with none picked, or when the one picked is gone (a bond repaid or written off closes its book). |
-| 7016 | 5 | `void closeBondBook()` | The bond's book closed: nothing picked, nothing asked for. |
-| 7027 | 33 | `VBox bondBookCard(CorporateBond b, boolean docked)` | A bond's book as a card (UX22): its figures at the head, its coupon and dates, the depth and who holds it. |
-| 7071 | 8 | `private javafx.scene.control.TextField bondBox(double wide, java.util.function.Supplier<SheetTable.Sheet> found)` | The box a bond is found with; Enter opens the first of those it has found (`found`: the table it is over). |
-| 7081 | 16 | `private VBox issuesCard(Game g)` | EVERY ISSUE as a table (UX11, mockup 3): a business a row that opens to its bonds, or every bond by its date, found by a word, the market's totals under them. |
-| 7099 | 4 | `private void foldRow(String key)` | A row that opens pressed: open, or shut again. |
-| 7105 | 5 | `void openBondBook(int id)` | A bond's book opened from a table. |
-| 7115 | 13 | `private VBox issuersCard(Game g, BondMarket market)` | THE LARGEST ISSUERS in the panel, and the way to the whole table. |
-| 7129 | 22 | `private HBox issuerRow(BondMarket.Issuer is)` |  |
-| 7153 | 27 | `VBox bondMonthCard(BondMarket market)` | THIS MONTH on the bond market: sold, coupons, repaid, written off, and the last issue. |
-| 7182 | 14 | `VBox orderBooksCard(BondMarket market)` | THE ORDER BOOKS, last month: offered for sale, how much of it sold, and how many sellers waited. |
-| 7210 | 18 | `private VBox pickCard(Game g, CorporateBond b)` | FIND A BOND: a box and a table to pick one from (UX11; twelve chips of 173 until then), the one picked on show in the panel when it is the panel (b is null with none). |
-| 7233 | 27 | `Node depthChart(OrderBook book, CorporateBond b, int month, boolean docked)` | The book's depth: a row a price level, the asks over the bids, best nearest the middle; bids drawn leftward, asks rightward, face as length. |
-| 7262 | 27 | `Node depthRow(OrderBook.Level l, boolean bid, double most, CorporateBond b, int month, boolean docked)` | One price level of the depth chart. |
-| 7291 | 32 | `Node levelGrids(OrderBook book, CorporateBond b, int month)` | The old page's bid and ask tables, in the fold. |
+| 2914 | 20 | `VBox holdersCards()` | The position's second card (UX22): the one bar of who holds the paper and, with dollar paper, the dollar debt and what is behind it. |
+| 2936 | 19 | `VBox holdersCard(double all)` | WHO HOLDS IT: the households, the bank, the central bank, the businesses (CD2, slice 4) and the world, one bar, each with its amount and share. |
+| 2961 | 3 | `static String abroadInfo()` | ...and once the city owes in another of the eight (CD8): the same card, every money counted in US$. |
+| 2966 | 18 | `VBox dollarDebtCard()` | THE DOLLAR DEBT: dollars times the rate is the local figure; what the currency did to it last month as a chip. |
+| 2992 | 16 | `VBox behindCard()` | WHAT IS BEHIND IT: the reserves, and the import cover on a year's bar with the model's comfortable line. |
 
-### THE CITY'S FUND (0.7.14; redrawn 0.7.32; its own class since 0.7.39) (lines 7324-7337)
-
-### THE DEBT RESULT (lines 7338-7433)
+### YOUR RATE, TAKEN APART (0.7.32; the curve first since CD6, 2026-10-23) (lines 3009-3577)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7357 | 6 | `void showDebtResultMenu(DebtQuote quote, boolean foreign, String money, String summary, String moved)` | Shows the terms the player just agreed to: the quote booked as a receipt, and the ladder with it on the books; or what the booking said when nothing was booked. |
-| 7365 | 68 | `void drawDebtResult(DebtQuote quote, boolean foreign, String money, String summary, String moved)` | The receipt itself, put in the window through setPage(): what keepMenu runs as a kept draw, and what KeptBench runs kept and built new. |
+| 3064 | 14 | `VBox yourRateCards()` | The position's third card (UX22): your rate as the sum it is, then the rate built up on its band. |
+| 3084 | 20 | `VBox yourRateCard()` | YOUR RATE: what the city borrows at as a sum, the floor (the dial, when the floor is the dial) and what its debt adds, with the month and its credibility under it, and the ten-year zero rate, the real ten-year and the... |
+| 3106 | 5 | `static VBox rateFigure(String name, String value)` | One of the rate card's three figures: its name in capitals, the figure, and what it is. |
+| 3113 | 17 | `static GridPane wideAndNarrow(Node left, Node right)` | Two cards in the page's wide and narrow columns, two thirds and one third, each as tall as the taller. |
+| 3132 | 11 | `String floorInfo()` | The floor's (i): the spec's T23, rewritten (B13), and the central bank's share (0.7.15). |
+| 3145 | 39 | `VBox builtUpCard()` | YOUR RATE, BUILT UP: the floor and the two measures on the band from nothing to the ceiling, the dial and the city's rate marked, then each part with what moves it. |
+| 3186 | 8 | `static VBox rateCell(String name, String value, Node door, String colour)` | One part of the rate: its swatch and name, its figure and its door. |
+| 3203 | 45 | `VBox curveCard()` | THE CITY'S CURVE: today's zero rates by maturity, a year ago and two years ago, the world's for dollar paper and the dial the market expects, with each line named under it. |
+| 3250 | 5 | `static Label captionWords(String text)` | A caption-sized muted line of words that does not wrap: an entry of a key. |
+| 3257 | 18 | `static HBox lineKey(String colour, double width, double[] dash, String name)` | A key's entry for a line: a short stroke in the line's colour, width and dash, and its name. |
+| 3277 | 16 | `static HBox dotKey(String colour, String name)` | A key's entry for a dot off the lines: a dot in the colour, as the chart draws it, and its name. |
+| 3300 | 96 | **type** `static final class CurveChart extends Drawn` | Lines on the curve's chart (CD6, board 5), months across to the square root as the desk's curve draws them, so the two curve pictures are one family: any number of series, each at its own months with its own colour, w... |
+| 3305 | 1 | **type** `record Series(String name, int[] months, double[] values, String colour, double width, double[] dash, Strin...` _(in FinancesScreen.CurveChart)_ | One line: its name (a tooltip's), the months each value is at, the values, its colour, its width, its dash (empty: solid), its name at its end (null: none), and whether each of its points is marked with a dot. |
+| 3308 | 1 | **type** `record Dot(double months, double value, String colour, String tip)` _(in FinancesScreen.CurveChart)_ | A mark off the lines: months, value, colour and what its tooltip says. |
+| 3318 | 4 | `CurveChart(double height)` _(in FinancesScreen.CurveChart)_ | A chart `height` px tall, with its lines to come from set() (Kept, KP5: a kept chart is told each month's lines and draws again only where they moved). |
+| 3324 | 13 | `void set(int[] axis, List<Series> series, List<Dot> dots)` _(in FinancesScreen.CurveChart)_ | The chart of these lines on an axis that ends at the last of `axis`' tenors: drawn again only when a figure of them moved. |
+| 3338 | 57 | `void draw(double w)` _(in FinancesScreen.CurveChart)_ |  |
+| 3412 | 24 | `static String expectWords(DebtManager l, double credibility)` | The board's flag in the game's words: which way the rule and the path lean, and that the inflation the city expects settles off the target by as much as credibility falls short. |
+| 3438 | 6 | `static String beliefWords(DebtManager l, double credibility)` | The belief sentence: where the city expects inflation to settle, and why it is off the target when it is (pure of drawing; the model's figures). |
+| 3446 | 6 | `static VBox flag(String text, String ground)` | A note on a card: words on a ground a step off the card's, with an edge. |
+| 3461 | 26 | `VBox partsCard(boolean docked)` | THE 10-YEAR RATE, TAKEN APART: a bar of its parts and a line each, with the thirty-year point's sentence under it and the ten-year zero rate, the total, at the card's head (UX22, mockup 3). |
+| 3489 | 5 | `static HBox partLine(String colour, boolean ghost, String label, String value)` | One part of the rate: its swatch (outlined when it is what is taken off), its words and its figure. |
+| 3501 | 41 | `VBox realCard()` | REAL RATES, AND THE INFLATION THE MARKET PRICES: by maturity from a year out, the real rate a linked bond would sell at and the inflation priced, the target across, a dot a linked line on the book. |
+| 3544 | 4 | `static String measuresInfo()` | WHAT EACH MEASURE HAS USED's (i): the spec's T25. |
+| 3550 | 15 | `VBox measuresCard()` | WHAT EACH MEASURE HAS USED: how much of its worst case each of the two measures has used, and a default's scar abroad. |
+| 3567 | 10 | `static VBox stressRow(String label, double stress)` | One measure: its name, a bar of how much of its worst case it has used, and the share. |
+
+### THE BOOK (0.7.32; a desk since CD6, 2026-10-23) (lines 3578-3643)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3632 | 8 | `String bookInfo()` | The book's (i): the spec's T32 and T34. |
+
+### the books (CD3) (lines 3644-3894)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3681 | 2 | `static String deskBarsInfo()` | THE THREE BARS' (i): the board's paragraph. |
+| 3685 | 3 | `static String gainInfo()` | The (i) beside a gain or a loss on a line's page (CD6, Jerus 2026-10-23): what the colours mean. |
+| 3690 | 3 | `static String exchangeInfo()` | The (i) beside the D$'s move since a dollar piece was sold, on the desk's card and a line's page (CD7): what the figure and its colours mean. |
+| 3695 | 3 | `static String deskInfo()` | THE DESK's (i): the two readings under the table. |
+| 3706 | 53 | `void bookPage(VBox page)` | THE BOOK, AS ONE PAGE (CD6, spec-city-debt.md section 7, board 1; UX22, mockup 4): the book's figures at its head, every line a card by when it falls due - what closing it would book at fair, green or red, on each -, ... |
+| 3765 | 17 | `static GridPane figureStrip(String[][] cells)` | Figures in the strip's look (CD6): a label, a figure and a note in each of equal columns on the strip's ground, a hairline between. |
+| 3784 | 7 | `static String bookKindColour(String type)` | A kind's colour on the desk (CD6): the ladder's three for the bills, the amortizing bonds and the bonds, and a floater's and a linker's of their own, which the ladder folds into the bonds. |
+| 3796 | 4 | `static int bookKindOf(String type)` | A type's place in DebtManager.BOOK_KINDS; a type that is none of them is a term loan's (the manager's own reading). |
+| 3802 | 9 | `static List<Node> kindKey(boolean[] present)` | The kinds a key names: a swatch for each kind that is in `present`, in the kinds' colours. |
+| 3813 | 34 | `VBox deskCurveCard(BookDesk desk, DebtManager ledger)` | WHERE EACH LINE SITS ON THE CURVE: today's zero curve at DebtManager.CURVE_TENORS, a dot a line at (months left, yield). |
+| 3849 | 26 | `VBox deskBarsCard(BookDesk desk)` | AT FACE, CARRIED, AND WORTH TODAY: three bars on one scale, each stacked by kind, and what the book is worth across all three. |
+| 3877 | 4 | `static boolean holdsDollars(BookDesk desk)` | CD7: whether the book holds any dollar paper (a foreign line): the desk's exchange column and the card's exchange lines show only then. |
+| 3883 | 11 | `VBox deskCard(BookDesk desk)` | EVERY LINE, IN COLUMNS: the book's table (FinanceSheets.book(), UX11), a row a line by when it falls due; a click on a row opens the line's ticket (UX22), and the ladder's columns and NEXT DUE scroll to its card, or i... |
+
+### every line a card (UX22, mockup 4) (lines 3895-4142)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3910 | 47 | `VBox linesColumn(BookDesk desk, Debt ticket)` | EVERY LINE as cards (UX22, mockup 4): a card a line by when it falls due - its kind's icon, its name, what it is, its face, its life as a bar (sold, today, due), its coupon, price, yield and worth, and what closing it... |
+| 3959 | 68 | `private VBox lineCard(BookDesk.Line l, boolean on)` | One line's card (UX22, mockup 4): see linesColumn(). |
+| 4033 | 24 | `static Node acrossWhenNarrow(javafx.scene.layout.Region table)` | A table that scrolls across when the window is narrower than it, and fills the card when it is wider. |
+| 4062 | 9 | `private static void fitAcross(Object scroller)` | The scroller told the height its table laid out at, and room for its bar when the table is wider than it (the pair as the last draw left it). |
+| 4073 | 8 | `static List<Segment> holderParts(BookDesk.Line l)` | A line's holders as shares of its face, in the holders bar's colours: the households, the bank, the central bank, the businesses and the world. |
+| 4087 | 9 | `static String couponWords(double coupon)` | A coupon in eighths of a point, the way a bond is quoted: 0.035 is "3½%", 0.04125 "4⅛%", 0.00125 "⅛%". |
+| 4107 | 22 | `static String pieceName(Debt debt)` | A piece's name in words (CD2): a bond at home is its line, "3½% Jan 2211" - its coupon in eighths and the month and year it falls due, as a treasury names a line -; a bill "6-month bill"; an amortizing bond "20-year a... |
+| 4131 | 11 | `Node holdersBar(Debt debt)` | Who holds a piece, one bar (the card's, and the Close it now page's): the households, the bank, the central bank, the businesses and the world; "held abroad" for a dollar piece. |
+
+### a line's page (CD6, board 2) (lines 4143-4260)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4177 | 4 | `static String lineCloseInfo()` | IF YOU CLOSED IT TODAY's (i): board 2, note B. |
+| 4200 | 3 | `boolean lineOpenNow()` | True while a ticket is open on a line that is still on the books. |
+| 4205 | 4 | `void openLine(Debt debt)` | A door's, a table row's or NEXT DUE's: the book with this line's ticket open and the page scrolled to its card (UX22; a line's page until then). |
+| 4211 | 5 | `private void setTicket(Debt debt)` | This line's ticket is the open one; its two boxes (the face, the most to pay) start empty unless they are its own already. |
+| 4218 | 4 | `void pressLine(Debt debt)` | A card pressed (UX22): its ticket open where the page stands, the scroll kept. |
+| 4224 | 4 | `void askHalf(Debt debt)` | The ticket's face asked at half of what is on offer, as its "a half" chip asks it: for the pictures (PagePictures), which show a ticket with a part of its line asked. |
+| 4230 | 10 | `static String kindNoun(Debt debt)` | A line named by its term and kind: "10-year bond", "6-month bill", "2-year floating-rate note", "5-year bond in dollars", "5-year bond in euros". |
+| 4246 | 14 | `String honestSentence(Debt debt, Buyback.Result q)` | THE HONEST LINE's sentence (CD6, spec-city-debt.md 6.3), for a buyback of this quote: what it stops a month of coupon and what the price paid, borrowed again at today's rate for the months the line has left, would cos... |
+
+### A LINE'S TICKET, DOCKED (UX22, mockup 4 of study UX19C) (lines 4261-4790)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4284 | 35 | `VBox lineTerms(Debt debt, BookDesk.Line l, double termsWide)` | A line's terms (CD6; the ticket's since UX22): the coupon's own lines where the kind has any, the carrying value and the effective rate, and the call's date. |
+| 4321 | 20 | `VBox linePrice(Debt debt)` | ITS PRICE SINCE IT WAS SOLD (CD6, board 2): the price per 100 of face against what it is carried at, once the line has two months on the books. |
+| 4343 | 27 | `VBox lineAtFair(Debt debt, BookDesk.Line l, Buyback.Result whole)` | IF YOU CLOSED IT TODAY (CD6, board 2): the whole line at fair - worth, carried, the gain, against face - and, where the reverse auction takes something, what it books and the honest line. |
+| 4372 | 9 | `private static String buybackHolderIcon(Buyback.Holder h)` | A holder's icon on the ticket (UX22): the bank's scales, the households' homes, the businesses' offices, the world's globe. |
+| 4383 | 8 | `private HBox holderTaken(Buyback.Holder h, double face, double paid)` | One holder's line on the ticket (UX22): its icon in its colour and name, what was taken from it for what it is paid. |
+| 4393 | 15 | `private Node ticketFigures(BookDesk.Line l)` | The ticket's figures (UX22, mockup 4): the line's four, then its yield, the yield it was sold at and its price; each cell marked for a bench. |
+| 4410 | 13 | `private GridPane figureCells(List<String[]> cells)` | A row of equal cells, each a label over a figure over its note. |
+| 4425 | 4 | `void closeTicket()` | The ticket's box open on the line is shut: the book with no ticket, where the page stands. |
+| 4435 | 265 | `VBox ticketCard(Debt debt, boolean docked)` | A line's ticket (UX22, mockup 4): the line's page and Close it now as one card, in the dock's shape (PanelPieces.dockCard). |
+| 4702 | 15 | `VBox booksCard(Debt debt, int month, BookDesk.Line l)` | THE NEXT SIX MONTHS ON THE BOOKS: Debt.booksAhead(6) - opening, interest, coupon, amortised, repaid (only when any is) and closing. |
+| 4719 | 4 | `static Formats.Unit booksUnit(List<Debt.BooksMonth> ahead)` | The one unit the books' table takes (UX8): what its largest figure needs. |
+| 4725 | 24 | `VBox holdersCard(Debt debt, BookDesk.Line l)` | WHO HOLDS IT: the holders bar and a line a holder with its face and its share. |
+| 4751 | 8 | `static HBox holderLine(String who, String colour, String text)` | One holder's line: its swatch and name at the left, its face and its share at the right. |
+| 4761 | 29 | `VBox salesCard(Debt debt, BookDesk.Line l)` | ITS SALES, AND ITS RISK: each sale as it was made, then its duration and the value of a point. |
+
+### the desk's pictures (CD6) (lines 4791-5207)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4797 | 119 | **type** `abstract static class Drawn extends javafx.scene.layout.Pane` | A picture that draws itself again at whatever width it is given and a fixed height (BuybackLadder's way): the desk's curve and bars and a line's price path sit in half a page, at 900 px or at 1,480. |
+| 4803 | 6 | `Drawn(double least, double first, double height)` _(in FinancesScreen.Drawn)_ |  |
+| 4811 | 1 | `abstract void draw(double w)` _(in FinancesScreen.Drawn)_ | Everything in the picture, drawn at this width: the children have been cleared. |
+| 4817 | 5 | `final boolean moved(Object...figures)` _(in FinancesScreen.Drawn)_ | Whether these figures are other than the ones the picture was last drawn on - compared by content, arrays and nested arrays included - and remembered: the first telling is always a move. |
+| 4824 | 5 | `final void drawAgain()` _(in FinancesScreen.Drawn)_ | Everything drawn again, at the width it stands at (the first width before it has stood anywhere): its figures have moved. |
+| 4830 | 9 | `protected void layoutChildren()` _(in FinancesScreen.Drawn)_ |  |
+| 4841 | 13 | `final Label put(String text, double x, double y, double width, Pos align, String style)` _(in FinancesScreen.Drawn)_ | Words at a place, their top left at (x, y); in a box `width` wide, aligned, when width is above nothing. |
+| 4856 | 1 | `static String wordsIn(String tone)` _(in FinancesScreen.Drawn)_ | The caption's words in a tone. |
+| 4859 | 1 | `static String figureIn(String tone)` _(in FinancesScreen.Drawn)_ | A figure's, in a tone. |
+| 4862 | 8 | `final javafx.scene.shape.Line stroke(double x1, double y1, double x2, double y2, String colour, double width, double...dash)` _(in FinancesScreen.Drawn)_ | A straight stroke. |
+| 4872 | 5 | `static Tooltip tip(String text)` _(in FinancesScreen.Drawn)_ | A tooltip that shows at once. |
+| 4879 | 3 | `static String tenorName(int months)` _(in FinancesScreen.Drawn)_ | A tenor as the axis writes it: "3m", "1y". |
+| 4887 | 16 | `final void tenorAxis(int[] tenors, java.util.function.DoubleUnaryOperator x, double plotB)` _(in FinancesScreen.Drawn)_ | The tenors' axis along `plotB` (CD6): every tenor has its tick, and the labels claim room round ones first (a year, five, ten, thirty...), none within 26 px of another. |
+| 4905 | 10 | `static double niceStep(double span, int ticks, double...steps)` _(in FinancesScreen.Drawn)_ | A round number to put the axis's steps on: the smallest of these that fits the span into `ticks` steps or fewer. |
+| 4923 | 100 | **type** `static final class DeskCurve extends Drawn` | WHERE EACH LINE SITS ON THE CURVE (CD6, board 1): today's zero curve at the tenors, months across (to the square root, as the board draws it, so the short end has room) and the yield up; each line a dot at (months lef... |
+| 4925 | 1 | **type** `record Dot(double months, double yield, String colour, boolean hollow, String tip, String name)` _(in FinancesScreen.DeskCurve)_ | One line on the curve: its months left, its yield, its colour, whether it is dollar paper (hollow), what its tooltip says, and its name beside the dot (null: none). |
+| 4934 | 3 | `DeskCurve()` _(in FinancesScreen.DeskCurve)_ | The picture, its curve and dots to come from set() (Kept, KP5). |
+| 4939 | 7 | `void set(int[] tenors, double[] zero, List<Dot> dots)` _(in FinancesScreen.DeskCurve)_ | Today's curve at its tenors and a dot a line: drawn again only when a figure moved. |
+| 4947 | 6 | `private static boolean overlaps(double[] box, List<double[]> taken)` _(in FinancesScreen.DeskCurve)_ |  |
+| 4954 | 68 | `void draw(double w)` _(in FinancesScreen.DeskCurve)_ |  |
+| 5028 | 53 | **type** `static final class DeskBars extends Drawn` | AT FACE, CARRIED, AND WORTH TODAY (CD6, board 1): three bars on one scale, each stacked by kind in the kinds' colours with its total at its end, and what the book is worth marked across all three as a dashed line. |
+| 5037 | 3 | `DeskBars()` _(in FinancesScreen.DeskBars)_ | The picture, its bars to come from set() (Kept, KP5). |
+| 5042 | 7 | `void set(double[][] byKind, double worth, java.util.function.DoubleFunction<String> money)` _(in FinancesScreen.DeskBars)_ | The three bars by kind and what the book is worth: drawn again only when a figure moved. |
+| 5050 | 30 | `void draw(double w)` _(in FinancesScreen.DeskBars)_ |  |
+| 5087 | 120 | **type** `static final class PathChart extends Drawn` | ITS PRICE SINCE IT WAS SOLD (CD6, board 2): the price per 100 of face a month, in the money blue, and what the line is carried at per 100, muted and dashed, against a horizontal at 100, the axis in years. |
+| 5094 | 3 | `PathChart()` _(in FinancesScreen.PathChart)_ | The picture, its two paths to come from set() (Kept, KP5). |
+| 5099 | 7 | `void set(double[] price, double[] carried, int firstMonth)` _(in FinancesScreen.PathChart)_ | The price and what is carried, month by month from `firstMonth`: drawn again only when a figure moved. |
+| 5108 | 4 | `private static boolean ticked(int month, int step)` _(in FinancesScreen.PathChart)_ | Whether a month carries a tick of this step: January's of the years it counts in, or the months it counts in. |
+| 5113 | 82 | `void draw(double w)` _(in FinancesScreen.PathChart)_ |  |
+| 5196 | 10 | `private void polyline(double[] values, java.util.function.IntToDoubleFunction x, java.util.function.DoubleUnaryOperator y, Stri...` _(in FinancesScreen.PathChart)_ |  |
+
+### CLOSE IT NOW (CD4, 2026-10-23) (lines 5208-5965)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5291 | 9 | `static String holderColour(Buyback.Holder holder)` | The colour a holder has on the Close it now page: the same as on the card's holders bar. |
+| 5302 | 9 | `static String holderName(Buyback.Holder holder)` | ...and its name. |
+| 5313 | 9 | `static double perHundredFromWords(String typed)` | A most-to-pay typed: dollars for each 100 of face, "98.5" (a comma may stand for the point); NaN when it is not a number above nothing and under a thousand. |
+| 5324 | 4 | `static String termWords(int months)` | A term of this many months in words, as the honest line names the rate: "6-month", "10-year", "7.5-year". |
+| 5330 | 1 | `void openClose(Debt debt)` | Close it now on a piece (UX22): the book with this line's ticket open, which is where a line is closed now; the ticket's two boxes empty (everything on offer, no limit). |
+| 5333 | 5 | `void prepareClose(Debt debt)` | Selects the same buyback ticket without opening a page: the console's other door (UX14). |
+| 5340 | 3 | `private void setCloseBox(int which, String text)` | One of the two boxes set to this, or emptied, and the page drawn on it. |
+| 5344 | 1 | `private void setCloseBox(int which, String text, Runnable redraw)` |  |
+| 5347 | 16 | `private void setCloseBox(int which, String text, int epoch, Runnable redraw)` | ...the face set from figures of the money's `epoch`. |
+| 5371 | 3 | `private javafx.scene.control.TextField closeBox(int which, String prompt)` | One of the Close it now page's boxes (1 the face, 2 the most to pay): the house's search box, its text kept on the screen as it is typed so a month's redraw puts it back, and the focus with it. |
+| 5375 | 37 | `private javafx.scene.control.TextField closeBox(int which, String prompt, Runnable redraw)` |  |
+| 5417 | 9 | `private static double cashBuybackFace(Game g, Debt debt, double face, double maxPer100, double cash)` | Keeps the cash preset payable if rounding the cost of its slices puts it over cash. |
+| 5431 | 7 | `String bankBuybackWords(Game g, Debt debt, Buyback.Result q)` | What this buyback costs the commercial bank, in a line (ASH3, Ashbourne finding 13): the loss (or the gain) on the slices it gives up, struck against what its book carries them at, and its capital ratio before and aft... |
+| 5444 | 9 | `String whyTheyDiffer(Buyback.Result q)` | Why the gain at the holders' asks is not the gain at fair, in a sentence (BB1, CD6-C ★1), from the quote's own figures: the offers taken are at fair, so the two agree, or the holders ask this much over fair, the one t... |
+| 5459 | 20 | `String closeWhyNot(Buyback.Result q, Debt debt, double offerable, double asked, double typedMax)` | Why a ticket takes nothing, in a sentence (null when it takes something): nothing on offer, nothing asked, a sale not yet settled that can only go whole, or a limit under the cheapest offer. |
+| 5485 | 3 | `void closePage(VBox page, Runnable redraw, Runnable booked, boolean narrow)` | The buyback form on its own surface (the Close it now page of CD4 until UX22; the console's since UX14): one piece's ticket, its offers, the three comparisons and the journal, the honest line and, on a callable line, ... |
+| 5489 | 217 | `private void closePage(VBox page, Runnable redraw, java.util.function.Consumer<Debt> booked, boolean narrow, double callWidth)` |  |
+| 5708 | 8 | `HBox takenLine(String who, String colour, double face, double paid)` | One holder's line on the ticket: its swatch and name, what was taken from it, and what it is paid. |
+| 5723 | 3 | `VBox callCard(LongTermBond bond)` | THE CALL (spec-city-debt.md 6.4, D22 to D24), on a callable line's page: from when it can be called, what it costs, the gain or loss against carrying value (carrying less the face), what it saves in present value and ... |
+| 5727 | 50 | `private VBox callCard(LongTermBond bond, Runnable booked, double infoWidth)` |  |
+| 5789 | 176 | **type** `static final class BuybackLadder extends javafx.scene.layout.Pane` | The reverse auction's offers, drawn (board 3): a row a slice, the cheapest first, the price for each 100 at the left and the slice's face after its bar; a colour a holder, the slice outlined and faintly filled as a gh... |
+| 5811 | 1 | **type** `record Slice(Buyback.Holder holder, String price, String face, double length, double solid, String tip)` _(in FinancesScreen.BuybackLadder)_ | One slice as the picture reads it: who offers it, the price and the face as they are written, the bar's length and the solid part's (-1: none of it is taken) at PIXEL_QUANTUM, and the tooltip's words. |
+| 5817 | 1 | **type** `record Reading(List<Slice> slices, String fair, int lastTaken, String stop, int lastWithin, String most)` _(in FinancesScreen.BuybackLadder)_ | Everything draw() reads of a quote at a width, at the resolution it is drawn at: the slices, the fair price as written, the last slice taken and the stop's name, the last slice at or under the most to pay and the line... |
+| 5820 | 1 | `BuybackLadder()` _(in FinancesScreen.BuybackLadder)_ | The picture, its offers to come from set() (Kept, KP5: a kept ladder is told each month's quote and draws again only where it moved). |
+| 5823 | 17 | `void set(Buyback.Result q, double maxPer100, java.util.function.DoubleFunction<String> money)` _(in FinancesScreen.BuybackLadder)_ | The quote to draw and the most to pay: drawn again, and its height set to its slices, only when what they read of it moved. |
+| 5847 | 3 | `private static double snap(double pixels)` _(in FinancesScreen.BuybackLadder)_ | A length at the picture's resolution. |
+| 5852 | 25 | `private Reading reading(Buyback.Result q, double maxPer100, double w)` _(in FinancesScreen.BuybackLadder)_ | What a quote reads as at a width: the figures draw() puts on the picture, as written and at pixel resolution. |
+| 5878 | 5 | `protected void layoutChildren()` _(in FinancesScreen.BuybackLadder)_ |  |
+| 5885 | 56 | `private void draw(double w)` _(in FinancesScreen.BuybackLadder)_ | The ladder at a width: everything in it, drawn again from the quote. |
+| 5943 | 7 | `private void horizontal(double y, double right, String colour)` _(in FinancesScreen.BuybackLadder)_ | A dashed horizontal line across the plot at a height, in a colour. |
+| 5952 | 12 | `private void label(String text, double x, double y, javafx.geometry.Pos align, double wide, String colour)` _(in FinancesScreen.BuybackLadder)_ | A label: `x` is where the text starts, ends or centres by `align`, in a box `wide` pixels across (AuctionChart's). |
+
+### BORROW'S WORDS AND ITS AUCTION (0.7.32; the page BorrowScreen's since (lines 5966-6093)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6033 | 9 | `static String dollarsInfo(String money)` | ...where the money borrowed is another of the eight (CD8): the same trade, said in that money. |
+| 6044 | 5 | `static String whichMoneyInfo()` | IN WHICH MONEY's (i): what the figure under a money is, and what owing in it risks. |
+| 6056 | 27 | `String lineNote(Borrowing.Ask ask)` | What the term's line is, in a sentence, under the columns (the board's bw-line): a bond sold into the line it reopens, or opening a new one; a bill, an amortizing bond, a floater or a linker is always its own. |
+
+### the highest yield (CD2) (lines 6094-6104)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6101 | 3 | `List<Node> capControls(double fair)` | THE HIGHEST YIELD: fair + a point (the default), a yield the player types in per cent, or Fill it - the cap chips (CapChips), bound to the Borrow page's own cap. |
+
+### the ask, typed (0.7.40) (lines 6105-6228)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6108 | 10 | `static String askTypedInfo()` | HOW MUCH's (i): what the box takes - the case rules - and what the buttons do. |
+| 6120 | 5 | `static String askTypedInfo(String money)` | ...abroad in one of the eight's moneys (CD8): the same rules, the amount in that money, its mark ignored in front. |
+| 6131 | 13 | `private static java.util.regex.Pattern askWords()` | A typed amount: an optional mark (D$, US$, $, or one of the eight's - €, ¥, £, CN¥, C$, A$, CHF - or what the page writes it with where that is the city's own sign, "EUR" or "euro"), digits (grouped by commas or not),... |
+| 6146 | 17 | `static double askFromWords(String typed)` | The ask a typed amount sets, in the model's thousands (Money.toDollars()'s unit), by askTypedInfo()'s rules; NaN when it is not an amount. |
+| 6165 | 12 | `void askBoxDrawn(javafx.scene.control.TextField box)` | The ask's box as the draw made it: the one a month landing puts the focus back in where the page was built anew under the typing. |
+| 6179 | 4 | `static String askRefusal(String typed)` | What the box says under itself when an entry cannot be read. |
+| 6185 | 8 | `static String abroadBlurb(Instrument kit, String money)` | ...and its (i): what paper abroad is, in the money it is asked in (CD8; the US$'s words are the ones it has always had). |
+| 6195 | 7 | `static String totalWords(Instrument kit)` | The cost of the credit's label (CD5): a floater's is at today's dial, a linker's before any indexation; the rest, all in. |
+| 6208 | 14 | `String settlesAt(Auction.Result r)` | What a sale settles at, in a line: a bill's yield and its price for 100; a bond's coupon, line and yield; the amortizing bond's one coupon; a floater's margin over the policy rate, reset monthly, and the coupon it mak... |
+| 6224 | 4 | `static String tailTone(Auction.Result r)` | The tail's colour: none is good, some is amber, the highest yield reached is red. |
+
+### the auction, shown (CD2) (lines 6229-6710)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6248 | 70 | `VBox auctionCard(Auction.Result r, String callWords, boolean narrow)` | THE AUCTION: the four bids against yield with the issue, fair and the highest yield drawn (AuctionChart), then the result line by line, and the bank's room. |
+| 6320 | 3 | `HBox fillLine(String who, double face, double sold)` | One bidder's fill: its face, and its share of what was sold. |
+| 6330 | 24 | `Node shortCard(Auction.Result r)` | THE RED CARD (the spec's section 7, board 4): a sale the bids would not cover. |
+| 6361 | 35 | `List<Node> bankRoomRows(Auction.Result r)` | THE BANK'S ROOM, under the auction (what WHO BUYS IT's bar was, before CD2): its book, risk-weighted, against its room, with what the bank takes of this sale as a ghost; or why it bids nothing - failed, or no room. |
+| 6410 | 228 | **type** `static final class AuctionChart extends Drawn` | The four bids against yield, drawn (board 4): the households, the firms, the world and the bank stacked from the foot, so the top edge is the four summed, over a yield axis from fair less a fifth of a point to the hig... |
+| 6432 | 1 | **type** `private record Reading(List<Ink> ink)` _(in FinancesScreen.AuctionChart)_ | AU1: equality and painting consume these same values, never a Result's bookkeeping or a bidder's identity. |
+| 6433 | 1 | **type** `private interface Ink` _(in FinancesScreen.AuctionChart)_ |  |
+| 6433 | 1 | `void paint(AuctionChart chart)` _(in FinancesScreen.AuctionChart.Ink)_ |  |
+| 6434 | 9 | **type** `private record Stroke(double x1, double y1, double x2, double y2, String colour, double width, List<Double>...` _(in FinancesScreen.AuctionChart)_ |  |
+| 6435 | 7 | `public void paint(AuctionChart chart)` _(in FinancesScreen.AuctionChart.Stroke)_ |  |
+| 6443 | 9 | **type** `private record Band(List<Double> points, String colour) implements Ink` _(in FinancesScreen.AuctionChart)_ |  |
+| 6444 | 7 | `public void paint(AuctionChart chart)` _(in FinancesScreen.AuctionChart.Band)_ |  |
+| 6452 | 9 | **type** `private record Total(List<Double> points) implements Ink` _(in FinancesScreen.AuctionChart)_ |  |
+| 6453 | 7 | `public void paint(AuctionChart chart)` _(in FinancesScreen.AuctionChart.Total)_ |  |
+| 6461 | 3 | **type** `private record Words(String text, double left, double top, javafx.geometry.Pos align, double wide, String c...` _(in FinancesScreen.AuctionChart)_ |  |
+| 6462 | 1 | `public void paint(AuctionChart chart)` _(in FinancesScreen.AuctionChart.Words)_ |  |
+| 6464 | 8 | **type** `private record StopDot(double x, double y) implements Ink` _(in FinancesScreen.AuctionChart)_ |  |
+| 6465 | 6 | `public void paint(AuctionChart chart)` _(in FinancesScreen.AuctionChart.StopDot)_ |  |
+| 6481 | 1 | `private static double path(double v)` _(in FinancesScreen.AuctionChart)_ | A shape's coordinate on the grid of 1/PATH_GRID pixel, the finest the rasterizer places an edge at: JavaFX's shape peers keep floats, finer than Marlin reads, so a float's own rounding is no picture's change and must ... |
+| 6483 | 3 | `private static Stroke line(double x1, double y1, double x2, double y2, String colour, double width, Double...dash)` _(in FinancesScreen.AuctionChart)_ |  |
+| 6487 | 4 | `private static Words words(String text, double x, double y, javafx.geometry.Pos align, double wide, String colour)` _(in FinancesScreen.AuctionChart)_ |  |
+| 6493 | 6 | `AuctionChart()` _(in FinancesScreen.AuctionChart)_ | The picture, its sale to come from set() (Kept, KP5). |
+| 6501 | 11 | `void set(Auction.Result r, Auction.Bidders bidders, java.util.function.DoubleFunction<String> money)` _(in FinancesScreen.AuctionChart)_ | Keep the latest inputs for resize; repaint only changed draw commands, and refresh tooltip-only words independently. |
+| 6514 | 7 | `void draw(double w)` _(in FinancesScreen.AuctionChart)_ | A resize prepares again from the latest inputs; set() and draw() consume the identical representation at any one width. |
+| 6523 | 6 | `static double[] yieldRange(Auction.Result r)` _(in FinancesScreen.AuctionChart)_ | The yields a sale's axis runs over, {from, to}: fair less a fifth of a point to the stop (Fill it) or the highest yield plus half a point, at least a hundredth wide. |
+| 6531 | 3 | `static double heightOf(double amount, double face)` _(in FinancesScreen.AuctionChart)_ | The y, in pixels from the chart's top, an amount stands at against the face: divided by the face before the fixed scale, so 0, half and one have invariant positions, avoiding scale-induced dust in label layout's doubles. |
+| 6535 | 89 | `private Reading prepare(double w)` _(in FinancesScreen.AuctionChart)_ |  |
+| 6626 | 11 | `private void label(Words words)` _(in FinancesScreen.AuctionChart)_ | The label's exact words and double-precision layout, already prepared for comparison, in its alignment's room. |
+| 6640 | 12 | `HBox foreignDoor()` | The door marked do not open, outlined in red. |
+| 6664 | 5 | `void showForeignDefaultMenu()` | Asking twice, with the bill written out: "Finances › Default abroad" (0.7.32, the spec's D14), two equal cards in the same type, "Keep paying" first. |
+| 6671 | 34 | `void drawForeignDefault()` | The default page itself, put in the window through setPage(): what keepMenu runs as a kept draw, and what KeptBench runs kept and built new. |
+
+### THE BOND MARKET (0.7.12; redrawn 0.7.32; the Bank's third place since UX22) (lines 6711-7134)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6732 | 3 | `static String per100(double ratio)` | A bond's price, per 100 of face. |
+| 6754 | 16 | `Node holdersBar(double[] held, double band, boolean key)` | A holders bar over five amounts, each keyed when `key` is set. |
+| 6778 | 39 | `void bondMarketPage(VBox page)` | The page of the Bank's third place (UX22): who holds the bonds, who issues them, a box to find one and the month; a bond picked has its book docked beside the panel, or drawn in a column of the page laid wide, under t... |
+| 6819 | 1 | `private void bondsAgain()` | The page redrawn where it stands: the Bank's third place is the only page that draws the bond market (UX22), so a box typed in or a fold opened redraws the Bank. |
+| 6822 | 3 | `private VBox bondFold(String key, String caption, java.util.function.Supplier<Node> inside)` | A fold of the bond market's page, kept on this screen's set of open ones and redrawing the Bank. |
+| 6827 | 1 | `CorporateBond pickedBond()` | The bond picked, whose book is docked: null with none picked, or when the one picked is gone (a bond repaid or written off closes its book). |
+| 6830 | 5 | `void closeBondBook()` | The bond's book closed: nothing picked, nothing asked for. |
+| 6841 | 32 | `VBox bondBookCard(CorporateBond b, boolean docked)` | A bond's book as a card (UX22): its figures at the head, its coupon and dates, the depth and who holds it. |
+| 6884 | 8 | `private javafx.scene.control.TextField bondBox(double wide, java.util.function.Supplier<SheetTable.Sheet> found)` | The box a bond is found with; Enter opens the first of those it has found (`found`: the table it is over). |
+| 6894 | 16 | `private VBox issuesCard(Game g)` | EVERY ISSUE as a table (UX11, mockup 3): a business a row that opens to its bonds, or every bond by its date, found by a word, the market's totals under them. |
+| 6912 | 4 | `private void foldRow(String key)` | A row that opens pressed: open, or shut again. |
+| 6918 | 5 | `void openBondBook(int id)` | A bond's book opened from a table. |
+| 6928 | 13 | `private VBox issuersCard(Game g, BondMarket market)` | THE LARGEST ISSUERS in the panel, and the way to the whole table. |
+| 6942 | 22 | `private HBox issuerRow(BondMarket.Issuer is)` |  |
+| 6966 | 27 | `VBox bondMonthCard(BondMarket market)` | THIS MONTH on the bond market: sold, coupons, repaid, written off, and the last issue. |
+| 6995 | 14 | `VBox orderBooksCard(BondMarket market)` | THE ORDER BOOKS, last month: offered for sale, how much of it sold, and how many sellers waited. |
+| 7021 | 18 | `private VBox pickCard(Game g, CorporateBond b)` | FIND A BOND: a box and a table to pick one from (UX11; twelve chips of 173 until then), the one picked on show in the panel when it is the panel (b is null with none). |
+| 7044 | 27 | `Node depthChart(OrderBook book, CorporateBond b, int month, boolean docked)` | The book's depth: a row a price level, the asks over the bids, best nearest the middle; bids drawn leftward, asks rightward, face as length. |
+| 7073 | 27 | `Node depthRow(OrderBook.Level l, boolean bid, double most, CorporateBond b, int month, boolean docked)` | One price level of the depth chart. |
+| 7102 | 32 | `Node levelGrids(OrderBook book, CorporateBond b, int month)` | The old page's bid and ask tables, in the fold. |
+
+### THE CITY'S FUND (0.7.14; redrawn 0.7.32; its own class since 0.7.39) (lines 7135-7148)
+
+### THE DEBT RESULT (lines 7149-7244)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7168 | 6 | `void showDebtResultMenu(DebtQuote quote, boolean foreign, String money, String summary, String moved)` | Shows the terms the player just agreed to: the quote booked as a receipt, and the ladder with it on the books; or what the booking said when nothing was booked. |
+| 7176 | 68 | `void drawDebtResult(DebtQuote quote, boolean foreign, String money, String summary, String moved)` | The receipt itself, put in the window through setPage(): what keepMenu runs as a kept draw, and what KeptBench runs kept and built new. |
 

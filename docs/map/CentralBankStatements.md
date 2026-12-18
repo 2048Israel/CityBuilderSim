@@ -21,7 +21,7 @@
 
 **Uses:** [CentralBank](CentralBank.md) (109), [SectorStatements](SectorStatements.md) (14), [DebtManager](DebtManager.md) (3)
 
-**Used by (8):** [CentralBankCostCheck](CentralBankCostCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [CentralBankScreen](CentralBankScreen.md), [CentralBankStatementCheck](CentralBankStatementCheck.md), [CentralDials](CentralDials.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [ReformPanelTwin](ReformPanelTwin.md)
+**Used by (9):** [BankLabels](BankLabels.md), [CentralBankCostCheck](CentralBankCostCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [CentralBankScreen](CentralBankScreen.md), [CentralBankStatementCheck](CentralBankStatementCheck.md), [CentralDials](CentralDials.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [ReformPanelTwin](ReformPanelTwin.md)
 
 ## Sections
 

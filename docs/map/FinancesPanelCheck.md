@@ -1,4 +1,4 @@
-# FinancesPanelCheck.java - 1,739 lines · 68 methods · 16 constants · harnesses
+# FinancesPanelCheck.java - 1,740 lines · 68 methods · 16 constants · harnesses
 
 `ham/citybuildersim/FinancesPanelCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      stands in the page's own column.
 > ... (15 more lines in the source)
 
-**Uses:** [FinancesBench](FinancesBench.md) (96), [Money](Money.md) (79), [FundView](FundView.md) (48), [LoanPackage](LoanPackage.md) (39), [FollowBench](FollowBench.md) (19), [TreasuryFund](TreasuryFund.md) (18), [BookDesk](BookDesk.md) (13), [Debt](Debt.md) (10), [LongTermBond](LongTermBond.md) (9), [CityCalendar](CityCalendar.md) (8), [BondMarket](BondMarket.md) (5), [Rollover](Rollover.md) (5), [FrameBench](FrameBench.md) (4), [Game](Game.md) (4), [GameFiles](GameFiles.md) (4), [GamePrefs](GamePrefs.md) (4), [LongPlaytest](LongPlaytest.md) (4), [Sectors](Sectors.md) (4), [CorporateBond](CorporateBond.md) (3), [DebtManager](DebtManager.md) (3), [CityBalance](CityBalance.md) (3), [Buyback](Buyback.md) (3), [FundLedger](FundLedger.md) (3), [OrderBook](OrderBook.md) (2), [NationalAccounts](NationalAccounts.md) (2), [InflationLinkedBond](InflationLinkedBond.md) (2), [CityNeeds](CityNeeds.md) (2), [Exchange](Exchange.md) (1), [HistorySave](HistorySave.md) (1), [Ladder](Ladder.md) (1)... and 1 more
+**Uses:** [FinancesBench](FinancesBench.md) (96), [Money](Money.md) (80), [FundView](FundView.md) (48), [LoanPackage](LoanPackage.md) (39), [FollowBench](FollowBench.md) (19), [TreasuryFund](TreasuryFund.md) (18), [BookDesk](BookDesk.md) (13), [Debt](Debt.md) (10), [LongTermBond](LongTermBond.md) (9), [CityCalendar](CityCalendar.md) (8), [BondMarket](BondMarket.md) (5), [Rollover](Rollover.md) (5), [FrameBench](FrameBench.md) (4), [Game](Game.md) (4), [GameFiles](GameFiles.md) (4), [GamePrefs](GamePrefs.md) (4), [LongPlaytest](LongPlaytest.md) (4), [Sectors](Sectors.md) (4), [CorporateBond](CorporateBond.md) (3), [DebtManager](DebtManager.md) (3), [CityBalance](CityBalance.md) (3), [Buyback](Buyback.md) (3), [FundLedger](FundLedger.md) (3), [OrderBook](OrderBook.md) (2), [NationalAccounts](NationalAccounts.md) (2), [InflationLinkedBond](InflationLinkedBond.md) (2), [CityNeeds](CityNeeds.md) (2), [Exchange](Exchange.md) (1), [HistorySave](HistorySave.md) (1), [Ladder](Ladder.md) (1)... and 1 more
 
 ## Sections
 
@@ -103,10 +103,10 @@
 | 824 | `FinancesPanelCheck.AROUND` | `30` | The lines section 11 puts before the year it has the wide table scroll to, and after it: each more than the window holds. |
 | 1044 | `FinancesPanelCheck.ON_POSITION` | `FinancesBench.POSITION + " › " + FinancesBench.POSITION_PAGE` | Where the bench says the position's one page is, and the key of its first card, the debt service. |
 | 1045 | `FinancesPanelCheck.DEBT_SERVICE_CARD` | `FinancesBench.POSITION_CARDS.get(0)` |  |
-| 1048 | `FinancesPanelCheck.MARKET_PATH` | `"WHAT THE MARKET EXPECTS THE DIAL TO DO"` | The title the page used to say on its Your rate tab for the market's path: it is the central bank's page now. |
+| 1048 | `FinancesPanelCheck.MARKET_PATH` | `"EXPECTED POLICY RATE"` | The title the page used to say on its Your rate tab for the market's path: it is the central bank's page now. |
 | 1255 | `FinancesPanelCheck.ONE_FUND` | `"finances-the-city-s-fund-portfolio"` | The fund's one page, as the walk names it. |
 | 1258 | `FinancesPanelCheck.TILE_PX` | `1.0` | How far a block's area may stand from its worth's share of the pane (px along its two sides: a pixel each way). |
-| 1451 | `FinancesPanelCheck.LOANS_TITLE` | `"THE BANK'S LOANS", MONTH_TITLE = "ITS CASH LAST MONTH", HOLDS_TITLE = "WHAT ...` | The card's title, and the titles of the cards it stands after: the month's in the panel, what the fund holds laid wide. |
+| 1451 | `FinancesPanelCheck.LOANS_TITLE` | `"THE BANK'S LOANS", MONTH_TITLE = "CASH FLOW LAST MONTH", HOLDS_TITLE = "ASSE...` | The card's title, and the titles of the cards it stands after: the month's in the panel, what the fund holds laid wide. |
 | 1454 | `FinancesPanelCheck.OFFERED_INSURED` | `800, FUND_INSURED = 300, ABROAD_INSURED = 500, PRICE_INSURED = 102.32, OFFERE...` | The month's sale the fixture gives the bank's book, in thousands: insured offered 800, of which the fund bought 300 at 102.32 and investors abroad 500; uninsured offered 400, all of it abroad; cards none. |
 | 1457 | `FinancesPanelCheck.HELD_SHARES` | `{.010,.005,.002 }` | What the fixture's fund holds of each kind (insured, uninsured, cards), a share of its worth. |
 
@@ -123,7 +123,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 93 | 1647 | **type** `public class FinancesPanelCheck` | Finances holds in the panel and on the wide sheet: every page opens in both and fits, every figure at a page's head is the model's and the row's it stands over, every table adds up to its totals row, and what the fund... |
+| 93 | 1648 | **type** `public class FinancesPanelCheck` | Finances holds in the panel and on the wide sheet: every page opens in both and fits, every figure at a page's head is the model's and the row's it stands over, every table adds up to its totals row, and what the fund... |
 | 98 | 1 | `static void check(String label, boolean ok)` |  |
 | 100 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 108 | 1 | `static boolean same(double a, double b)` |  |
@@ -262,7 +262,7 @@
 | 1262 | 1 | `static void setRule(TreasuryFund.WithdrawalRule rule) throws Exception` |  |
 | 1264 | 181 | `static void oneFund() throws Exception` |  |
 
-### 17: THE BANK'S LOANS, A CARD OF THE FUND'S PAGE (LP4) (lines 1446-1739)
+### 17: THE BANK'S LOANS, A CARD OF THE FUND'S PAGE (LP4) (lines 1446-1740)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -278,8 +278,8 @@
 | 1545 | 5 | `static void loansCash(double step) throws Exception` | The fund's free cash made at least six of the ticket's steps, from the treasury. |
 | 1552 | 10 | `static void sale(LoanPackage.Book book)` | The bank's book with its month's sale as the fixture says it (OFFERED_INSURED...): a state the loans' card has to say, whatever the city's bank sold. |
 | 1564 | 8 | `static void held(LoanPackage.Book book, LoanPackage.Kind kind, double balance)` | A package of a kind the fund holds, at this balance. |
-| 1574 | 37 | `static void loansSaid(String state, String form) throws Exception` | The card on show says the desk's figures: the rule's room, a row a kind with its holding, its sale and its order, the order of any kind, and the free cash. |
-| 1612 | 66 | `static void loans() throws Exception` |  |
-| 1680 | 32 | `static void loansOrders(String form, double step) throws Exception` | The ticket: a kind chip, a step chip and the Order button place the fund's order of that kind and hold its cash; Cancel withdraws it. |
-| 1714 | 25 | `static void loansAndMonth(String form, double step) throws Exception` | Orders placed through the model show on their kind's row and on a line of any kind's; a month played takes them all away. |
+| 1574 | 38 | `static void loansSaid(String state, String form) throws Exception` | The card on show says the desk's figures: the rule's room, a row a kind with its holding, its sale and its order, the order of any kind, and the free cash. |
+| 1613 | 66 | `static void loans() throws Exception` |  |
+| 1681 | 32 | `static void loansOrders(String form, double step) throws Exception` | The ticket: a kind chip, a step chip and the Order button place the fund's order of that kind and hold its cash; Cancel withdraws it. |
+| 1715 | 25 | `static void loansAndMonth(String form, double step) throws Exception` | Orders placed through the model show on their kind's row and on a line of any kind's; a month played takes them all away. |
 

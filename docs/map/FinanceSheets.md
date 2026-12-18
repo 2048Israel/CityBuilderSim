@@ -26,8 +26,8 @@
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 113 | `FinanceSheets.FLOATER_YIELD` | `"A floater has no fixed yield: this is the return on the payments the market ...` |  |
-| 114 | `FinanceSheets.LINKED_YIELD` | `"A linked bond's real yield: the return over the price index.Its nominal yiel...` |  |
+| 113 | `FinanceSheets.FLOATER_YIELD` | `"Yield uses expected policy rates and the current price.Floating rates can ch...` |  |
+| 114 | `FinanceSheets.LINKED_YIELD` | `"Real yield excludes inflation.The issue shows the nominal yield."` |  |
 | 237 | `FinanceSheets.NO_MARKET` | `List.of(Cell.words(""), Cell.words(""), Cell.words(""))` | A row of many bonds has no one price. |
 | 351 | `FinanceSheets.HOLDING_WIDE` | `320` |  |
 | 399 | `FinanceSheets.ACTIVITY_WIDE` | `640` |  |

@@ -26,6 +26,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Automotive](map/Automotive.md) | BuildingDataCheck, CarCheck |
 | [BalanceSheet](map/BalanceSheet.md) | BooksCheck, CreditCheck, SupplierCreditCheck |
 | [Bank](map/Bank.md) | AlertsCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BondPremiumCheck, BuildCardCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CentralBankCheck, CoalMiningCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, DenominationCheck, EquityCheck, ExchangeCheck, ExpectationsCheck, FloatLinkCheck, ForeignDebtCheck, ForestryCheck, FormatsCheck, FundCheck, FundLedgerCheck, GoldStandardCheck, GovernmentPlayerCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HouseholdCheck, HousingMarketCheck, HousingViewCheck, InterestAbroadCheck, KeptCheck, LargeExposureCheck, LongPlaytest, MarketCheck, ModernRowsCheck, MonetaryCheck, MoneyPagesCheck, MoneyReformCheck, MoneyWordsCheck, MortgageCheck, NewUnitCheck, OutsideCheck, PackageCheck, PolicyPagesCheck, PolicyPreviewCheck, QuarryingCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorStatementCheck, ShortSellingCheck, WholesaleFundingCheck, WoodProductsCheck, YoungBankCheck |
+| [BankLabels](map/BankLabels.md) | **none** |
 | [BankPanel](map/BankPanel.md) | **none** |
 | [BankRules](map/BankRules.md) | BankCheck, BankRulesCheck, CreditCrunchCheck, GoldStandardCheck, KeptCheck, LargeExposureCheck, LongPlaytest, MoneyPagesCheck, MortgageCheck, PolicyPagesCheck, SaveFileCheck, WholesaleFundingCheck |
 | [BankRulesPane](map/BankRulesPane.md) | **none** |
@@ -14773,7 +14774,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1368 ...and foot to the month's change: what came in less what went out (
   - L1372 laid wide the rules stand in the page's own column and dock nothing
   - L1374 in the panel the rules are docked beside it:
-  - L1376 the switch has the two rules, A share of its worth first
+  - L1376 the switch has the two rules, % of value first
   - L1377 the model starts on A share of its worth, with the steps dial drawn
   - L1378 ...and what it owes is the model's figure,
   - L1382 pressing What it earns sets the model's rule
@@ -14806,35 +14807,35 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1585 with no room the card says its rule buys no insured loans now
   - L1606 the ticket says the free cash for an order,
   - L1608 the ticket says an order is held to the free cash, not to the rule's room, so it can take the fund past its share of its worth (REV-LP4)
-- **L1614 17: fixture**
-  - L1618 fixture: the fund has no order for loans waiting, of a kind or of any
-  - L1625 fixture: the fund has free cash for orders, three of the ticket's steps (
-  - L1633 THE BANK'S LOANS stands on the one page, after
-  - L1634 ...and before the card of the kinds the fund has held, laid wide
-  - L1645 fixture: the bank offered insured loans and uninsured, the fund bought some of the first and none of the second, nothing was offered of cards, and the rule h...
-  - L1650 fits: the card with its figures, nothing past the page's side, cut, over other words or under the least type
-  - L1655 a block opens the loans' own page
-  - L1659 ...it has THE BANK'S LOANS in its right column, under the position card
-  - L1662 ...and Back lands on the one page
-  - L1668 fixture: the fund holds more of its worth in loans than the rule's share, so the rule has no room
-  - L1674 the bank's book is put back as it was: each kind's sale and holding the city's own
-  - L1684 the ticket's switch has the three kinds
-  - L1685 the ticket starts with nothing chosen: the figure is
-  - L1688 with nothing chosen the button says so, and pressing it places no order
-  - L1692 a step chip puts its step in the figure,
-  - L1693 ...and the button, with the Cards chip pressed, names the kind: Order
-  - L1698 pressing Order places the fund's order of cards by the amount the figure showed (
-  - L1700 ...and the fund's free cash fell by it
-  - L1702 ...the figure is back to nothing
-  - L1703 the card shows \"Your order for next month\" on the cards' row and on no other
-  - L1707 Cancel withdraws it: the order is
-  - L1709 ...and its cash is free again
-  - L1719 an order placed through the model,
-  - L1724 an order of any kind,
-  - L1730 with no free cash to order with the button holds, and pressing it places nothing
-  - L1731 ...it says the fund's free cash is
-  - L1734 a month played takes every order from the fund, of any kind and of each
-  - L1735 ...and from the card: no row has its order, no line is any kind's, no Cancel stands
+- **L1615 17: fixture**
+  - L1619 fixture: the fund has no order for loans waiting, of a kind or of any
+  - L1626 fixture: the fund has free cash for orders, three of the ticket's steps (
+  - L1634 THE BANK'S LOANS stands on the one page, after
+  - L1635 ...and before the card of the kinds the fund has held, laid wide
+  - L1646 fixture: the bank offered insured loans and uninsured, the fund bought some of the first and none of the second, nothing was offered of cards, and the rule h...
+  - L1651 fits: the card with its figures, nothing past the page's side, cut, over other words or under the least type
+  - L1656 a block opens the loans' own page
+  - L1660 ...it has THE BANK'S LOANS in its right column, under the position card
+  - L1663 ...and Back lands on the one page
+  - L1669 fixture: the fund holds more of its worth in loans than the rule's share, so the rule has no room
+  - L1675 the bank's book is put back as it was: each kind's sale and holding the city's own
+  - L1685 the ticket's switch has the three kinds
+  - L1686 the ticket starts with nothing chosen: the figure is
+  - L1689 with nothing chosen the button says so, and pressing it places no order
+  - L1693 a step chip puts its step in the figure,
+  - L1694 ...and the button, with the Cards chip pressed, names the kind: Order
+  - L1699 pressing Order places the fund's order of cards by the amount the figure showed (
+  - L1701 ...and the fund's free cash fell by it
+  - L1703 ...the figure is back to nothing
+  - L1704 the card shows \"Your order for next month\" on the cards' row and on no other
+  - L1708 Cancel withdraws it: the order is
+  - L1710 ...and its cash is free again
+  - L1720 an order placed through the model,
+  - L1725 an order of any kind,
+  - L1731 with no free cash to order with the button holds, and pressing it places nothing
+  - L1732 ...it says the fund's free cash is
+  - L1735 a month played takes every order from the fund, of any kind and of each
+  - L1736 ...and from the card: no row has its order, no line is any kind's, no Cancel stands
 
 ## FirstGoalCheck.java - 26 labelled assertions
 
@@ -28276,8 +28277,8 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L12041 99: the Research page in a city founded the 1900 way, kept: three figures and a card a field**
   - L12050 fixture: the town has researchers at work, a bill, and problems in reach in some field and none in others
   - L12055 IN REACH is the problems open (
-  - L12057 AT WORK ON THEM is the people at work on a problem (
-  - L12060 FOUND HERE is the finds (
+  - L12057 ACTIVE is the people at work on a problem (
+  - L12060 LOCAL DISCOVERIES is the finds (
   - L12075 the hub's Research card: its title,
   - L12080 ...a door: a press on the card opens the Research area on its one page (
 - **L12087 100: the field cards' grant and prize dials, kept: a grant and a prize staged through Policy's set and tray**
@@ -28294,7 +28295,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L12220 Apply all through the tray's own path sets the engineering grant (
   - L12224 ...each change logged as the promises are (
   - L12264 an Engineering Research Lab standing (
-  - L12267 ...and AT WORK ON THEM counts the field's and the lab's (
+  - L12267 ...and ACTIVE counts the field's and the lab's (
 - **L12273 101: Services > Education's research posts, Government's Research line and payroll, and the wage floor: the research staff counted**
   - L12291 fixture: the research bill is above nothing and is in the accounts' total expenses (
   - L12295 the Spending list has a Research line (
@@ -28312,7 +28313,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L12383 ...and City History draws no discovery flag there
 - **L12400 95: what the page shows, from the model's own reads**
   - L12415 fixture: the town has a find here, discoveries from abroad, a recipe in use and a piece of equipment (
-  - L12417 FOUND HERE counts them:
+  - L12417 LOCAL DISCOVERIES counts them:
   - L12428 every discovery is a dot whose tooltip names it and says how the city came to know it, in the model's own month and years ahead
   - L12444 what is in use is one line: the recipes run and the pieces fitted, the first piece not all fitted with the sector's verdict (\"
   - L12447 the timeline is one pane, a row a field that has a find (
@@ -34222,7 +34223,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L374 fixture: the rate is the city's own
   - L376 the policy rate
   - L380 the policy rate: a step up is staged and moves nothing of the model's
-  - L382 ...its reading is the staged value, and the line under it the city's
+  - L382 ...its reading is the staged value, and its tooltip shows the city's
   - L386 ...Leave it as it is drops it
   - L387 ...and nothing else that is staged
   - L389 ...Apply sets it, by the player's hand
@@ -34368,7 +34369,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1335 a bond's number finds its row
   - L1338 ...and only the rows that have it
   - L1339 ...with no totals row, whose totals are the whole market's
-  - L1341 a word no bond has says so
+  - L1341 a search with no matching bond says so
   - L1344 fixture: a bond sold in a year it does not fall due in
   - L1355 \"
   - L1362 \"
@@ -34449,10 +34450,10 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1754 ...its figures are the model's: what it holds, this month, the re-mark
   - L1759 Its books has the desk as a door to the Overview, not as a card, and docks no desk
   - L1771 fixture: the borrower in stage 2 is one of the
-  - L1780 Lending's four figures: ON THE BOOK is the book
-  - L1781 ...SET ASIDE is the allowance
-  - L1782 ...CREDIT LOSSES is the year's rate
-  - L1783 ...IT LENDS is the stance's word
+  - L1780 Lending's four figures: PORTFOLIO is the book
+  - L1781 ...ALLOWANCE is the allowance
+  - L1782 ...PROVISIONS is the year's rate
+  - L1783 ...LOAN POLICY is the stance's word
   - L1787 the rows are
   - L1788 ...the worst first: stage 2, then shut out, then the most leveraged
   - L1789 ...the borrower in stage 2 is the first row
@@ -34466,7 +34467,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1818 a row pressed docks its card instead
   - L1821 ...and it stays the one docked through a redraw
   - L1847 the map is lit by nothing of Lending's until the switch is on
-  - L1848 pressing \"Its buildings lit\" asks the map for a set
+  - L1848 pressing \"Highlight stage 2 borrowers\" asks the map for a set
   - L1857 ...it lights exactly the buildings of the borrowers in stage 2 (
   - L1859 ...in amber
   - L1860 ...its title is the map by credit stage
@@ -39300,76 +39301,76 @@ _(no printed sections or labelled assertions found)_
   - L821 ...and the one that is not Policy's is not among them
   - L829 fixture: History's chart shows months
   - L834 pressing \"
-  - L1258 a line 560 px wide whose last zone is
-  - L1265 at the highest wage mark the first zone still shows its whole name on a 480 px line
-  - L1314 the old-door pages (drawn wide, Frame.policyPanel asks PolicyScreen.oldDoorPage) are Money > The currency alone (Zoning left for the Land office with UX21: n...
-  - L1320 the old Promises landing page opens Transfers
-  - L1322 an old Promises link keeps its destination
-  - L1324 open(Wages, The ladder) lands on the floor, whose line sends the ladder to Education's After school (UX20)
-  - L1327 open(Money, Bank rules) lands on Credit's page
-  - L1328 the names set on The dials are Money's policy rate, its reform and Money with no page; its currency page and Bank rules are Policy's
-  - L1335 open(Money,
-  - L1340 open(Money, The currency) lands on Policy's Money > The currency
-  - L1349 open(Zoning,
-  - L1351 ...and the office's strip puts it back on Buy ground
-  - L1465 fixture: the young city's five, laid two at a time at 590 px, each pair needs two rows: every name meets every other
-  - L1481 at
-  - L1483 ...a young city's five within a few dollars in every order:
-  - L1485 ...five far apart in every order: all in one row
-  - L1499 ...with the knob on the tick whose name is in its tooltip, in every order: the mouse over the tick reaches that name, the knob taking no mouse
-  - L1513 Credit's track: the bank and its target at one value, in either order, each drawn in a row of its own
-  - L1694 fixture: the city of millions has a bank with a book (a rule binds only against one)
-  - L1703 the leverage floor at its lowest and the capital minimum at its highest: capital binds (
-  - L1710 the other way, the leverage floor at its highest and the capital minimum at its lowest: leverage binds (
-  - L2144 positive band dragged to zero before release
-  - L2148 the band still has taxable pay after the redraw
-  - L2150 the same thumb still moves with no proposal
-  - L2153 release stages the zero rate
-  - L2157 Apply sets the band's rate
-  - L2161 drag back out of the zero group with the estimate closed
-  - L2163 release to restore the band
-  - L2165 original offset restored
-  - L2169 every band is visible in the open list
-  - L2171 closing the zero group keeps the restored band visible
-  - L2532 fixture: a positive EI promise stages without changing the current rate or the books
-  - L2535 fixture: the native Apply sets the model's default EI replacement and records the promise
-  - L2541 fixture: native insured job loss has a positive cheque at the town's wage
-  - L2548 fixture: closing insured posts causes eligible claimants through the native EI month
-  - L2550 fixture: today's native claim differs from the unchanged last-month books
-  - L2557 fixture: the young town has claimants (
-  - L2560 the EI dial says what its figure is: \"now\", the claimants as they stand at today's cheque (
-  - L2563 ...and the cover says last month's books, the EI paid (
-  - L2566 ...and the row says last month's books with the same figure
-  - L2580 the EI words fixture restores the native ring, dial and entire proposal without changing the books
-  - L2588 only native Apply decisions remain: the temporary promise and its restoration, with their native kind, month and labels
-  - L2679 fixture: food help is
-  - L2688 hungry with no food help: the hungry row's level is the alarm's (
-  - L2692 ...and its figure is the hunger the hub's row names (
-  - L2707 fixture: the shelf's price is back, food help is
-  - L2709 fed: the hungry row's level falls to the alarm's (0), from
-  - L2710 ...the order moved with it (
-  - L2732 fixture: the premiums were at $0 and named a zero (
-  - L2734 the premiums are a node of the drawn flow now, and no zero names them
-  - L2736 the head's raised() is
-  - L2784 fixture:
-  - L2885 Research is ONE page, Policy > Research: the three tabs are gone from the area's pages
-  - L2887 fixture: the young town is founded the default way: every discovery known, none in reach
-  - L2896 fixture: the 1900 town is founded the 1900 way, so problems are in reach (
-  - L3054 fixture: the 1900 town has nobody at research (
-  - L3055 the alarm is up on the 1900 town, and the hub's row with it
-  - L3061 CAUSED: a business grant is set where no school hosts the field (room
-  - L3070 CAUSED: a Business School stands (room for
-  - L3081 fixture: somebody is at work on a problem now (
-  - L3084 fixture: no find in medicine yet, so no lane for it
-  - L3086 fixture: the find stands (
-  - L3089 the medicine lane is drawn now
-  - L3092 ...and gone with it
-  - L3094 Research, the 1900 town
-  - L3114 fixture: the town has a zone (
-  - L3116 Taxes
-  - L3117 Taxes
-  - L3118 Transfers > Schools
-  - L3119 Zoning, a zone's page
+  - L1259 a line 560 px wide whose last zone is
+  - L1266 at the highest wage mark the first zone still shows its whole name on a 480 px line
+  - L1315 the old-door pages (drawn wide, Frame.policyPanel asks PolicyScreen.oldDoorPage) are Money > The currency alone (Zoning left for the Land office with UX21: n...
+  - L1321 the old Promises landing page opens Transfers
+  - L1323 an old Promises link keeps its destination
+  - L1325 open(Wages, The ladder) lands on the floor, whose line sends the ladder to Education's After school (UX20)
+  - L1328 open(Money, Bank rules) lands on Credit's page
+  - L1329 the names set on The dials are Money's policy rate, its reform and Money with no page; its currency page and Bank rules are Policy's
+  - L1336 open(Money,
+  - L1341 open(Money, The currency) lands on Policy's Money > The currency
+  - L1350 open(Zoning,
+  - L1352 ...and the office's strip puts it back on Buy ground
+  - L1466 fixture: the young city's five, laid two at a time at 590 px, each pair needs two rows: every name meets every other
+  - L1482 at
+  - L1484 ...a young city's five within a few dollars in every order:
+  - L1486 ...five far apart in every order: all in one row
+  - L1500 ...with the knob on the tick whose name is in its tooltip, in every order: the mouse over the tick reaches that name, the knob taking no mouse
+  - L1514 Credit's track: the bank and its target at one value, in either order, each drawn in a row of its own
+  - L1695 fixture: the city of millions has a bank with a book (a rule binds only against one)
+  - L1704 the leverage floor at its lowest and the capital minimum at its highest: capital binds (
+  - L1711 the other way, the leverage floor at its highest and the capital minimum at its lowest: leverage binds (
+  - L2145 positive band dragged to zero before release
+  - L2149 the band still has taxable pay after the redraw
+  - L2151 the same thumb still moves with no proposal
+  - L2154 release stages the zero rate
+  - L2158 Apply sets the band's rate
+  - L2162 drag back out of the zero group with the estimate closed
+  - L2164 release to restore the band
+  - L2166 original offset restored
+  - L2170 every band is visible in the open list
+  - L2172 closing the zero group keeps the restored band visible
+  - L2533 fixture: a positive EI promise stages without changing the current rate or the books
+  - L2536 fixture: the native Apply sets the model's default EI replacement and records the promise
+  - L2542 fixture: native insured job loss has a positive cheque at the town's wage
+  - L2549 fixture: closing insured posts causes eligible claimants through the native EI month
+  - L2551 fixture: today's native claim differs from the unchanged last-month books
+  - L2558 fixture: the young town has claimants (
+  - L2561 the EI dial says what its figure is: \"now\", the claimants as they stand at today's cheque (
+  - L2564 ...and the cover says last month's books, the EI paid (
+  - L2567 ...and the row says last month's books with the same figure
+  - L2581 the EI words fixture restores the native ring, dial and entire proposal without changing the books
+  - L2589 only native Apply decisions remain: the temporary promise and its restoration, with their native kind, month and labels
+  - L2680 fixture: food help is
+  - L2689 hungry with no food help: the hungry row's level is the alarm's (
+  - L2693 ...and its figure is the hunger the hub's row names (
+  - L2708 fixture: the shelf's price is back, food help is
+  - L2710 fed: the hungry row's level falls to the alarm's (0), from
+  - L2711 ...the order moved with it (
+  - L2733 fixture: the premiums were at $0 and named a zero (
+  - L2735 the premiums are a node of the drawn flow now, and no zero names them
+  - L2737 the head's raised() is
+  - L2785 fixture:
+  - L2887 Research is ONE page, Policy > Research: the three tabs are gone from the area's pages
+  - L2889 fixture: the young town is founded the default way: every discovery known, none in reach
+  - L2898 fixture: the 1900 town is founded the 1900 way, so problems are in reach (
+  - L3056 fixture: the 1900 town has nobody at research (
+  - L3057 the alarm is up on the 1900 town, and the hub's row with it
+  - L3063 CAUSED: a business grant is set where no school hosts the field (room
+  - L3072 CAUSED: a Business School stands (room for
+  - L3083 fixture: somebody is at work on a problem now (
+  - L3086 fixture: no find in medicine yet, so no lane for it
+  - L3088 fixture: the find stands (
+  - L3091 the medicine lane is drawn now
+  - L3094 ...and gone with it
+  - L3096 Research, the 1900 town
+  - L3116 fixture: the town has a zone (
+  - L3118 Taxes
+  - L3119 Taxes
+  - L3120 Transfers > Schools
+  - L3121 Zoning, a zone's page
 
 ## PolicyPreviewCheck.java - 263 labelled assertions
 
