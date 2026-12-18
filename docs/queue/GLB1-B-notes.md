@@ -463,3 +463,61 @@ mail of 2026-12-17 23:11 (cur\20261217-231155-135-orchestrator-2195).
   and UiSteadyCheck by name, suite OK - 6 harnesses (on the laptop, the
   box held SCH1's dry: its seconds are load, not cost); the three new
   labels OK; Stale 0 firm.
+
+### The reviewer's verdict on round 2, verbatim
+
+(Its notes as kept at Temp\REV-GLB1-B-r2-verdict-notes.md.)
+
+**HOLD on 4 and 17.** I checked the six commits after dd8881c5c against
+the round 1 list, the recorded runs and the mutation sources. I ran no
+build, JVM or harness.
+
+- **4.** `OpeningPolicies.java:344` now stages the held thumb correctly.
+  But `set` only writes the map. The lit answer (280–288) and Off every
+  wage (315) still wait for release. From None, hold the contribution
+  at 3% and press Enter. The panel still shows None and 15% while
+  `FoundingScreen.java:680` takes a contribution that brings the deduction
+  to 18% (`TaxPolicy.java:1441`). Refresh the figure and selection in place
+  as the thumb moves. In `OpeningPoliciesCheck.java:957–971`, compare the
+  visible deduction before release with the city started by Enter. The
+  current test goes Back before checking the contribution and uses food
+  assistance for Enter, so it cannot catch this difference.
+- **17.** The assertions are back at `OpeningPoliciesCheck.java:422–445`
+  and pass. The copy in `target/rd/m1src` changes two sites in
+  `EconomyManager.java` together. Line 2114 adds 1e-6 to EI premiums and
+  line 2439 returns zero pensions. `rd/mut1.txt` shows all three expected
+  failures in that one run. Record the isolated failures with each change
+  alone to support the one-site claim at lines 409–410 above.
+
+The remaining round 1 fixes pass review. I checked the recorded failures
+in `checks/ra-red3.txt`, `checks/run-RB-red.txt`, `checks/red-RC-12.txt`,
+`rd/red-us.txt` and `rd/red-opc.txt` under the builder's target. The
+retained RB run stops at the missing Fine-tune button after P. For the
+later thumb and fence failures I relied on the RB ledger and old code.
+The final OpeningPoliciesCheck, FirstHourCheck and UiSteadyCheck logs
+are green. The only suite failure is the known DenominationCheck.
+For 18 and 19 the copies each change one site. Dropping gold fails the
+save comparison through month 3 and dropping 5% fails both Start and
+Enter. The changed panels follow Few words. EI's limits are in tooltips,
+and the field checks pass at both sizes.
+
+Two observations outside the holds. The picture fixture leaves the city
+name blank (`FoundingScreen.java:273–282,298–299`), so Start looks
+disabled in those pictures. Changing the seed before quick start answers
+can leave “Choosing a place…” on screen after the answer is discarded
+(`FoundingScreen.java:773,953,1172`). A manual pick still works.
+
+## REV-GLB1-B round 3 (38ab726d1): SHIP
+
+The orchestrator's mail of 2026-12-18 00:48 (cur\20261218-004855-894-
+orchestrator-b381), the reviewer's words:
+- (4): with the contribution held at 3%, None now clears and both the
+  panel and the city read 18%;
+- (17): the separate mutations are verified, and the notes match both.
+
+The round-2 verdict's two observations outside the holds are not mended
+in this batch (the SHIP is on this tree, and round 3 checked only the
+holds): the picture pages' founding fixture leaves the city name blank,
+so Start looks disabled in those two pictures; and a seed changed before
+the quick start answers can leave "Choosing a place…" on show after the
+answer is dropped (a pick by hand still works). Told the orchestrator; no row queued here.
