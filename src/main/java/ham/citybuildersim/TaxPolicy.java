@@ -1691,12 +1691,22 @@ public class TaxPolicy {
      *         which is the city that save was.
      */
     public boolean restorePolicyState(double[] state) {
+        return restorePolicyState(state, 1, WageLadder.TODAY);
+    }
+
+    /** CUR2. The fare, fuel duty and fixed grant are capped in the saved unit, even before the rest of the city is loaded. */
+    boolean restorePolicyState(double[] state, double unit, WageLadder ladder) {
 
         if (state == null || state.length < STATE_BEFORE_EI || state.length > STATE_SLOTS) return false;
         // The loader puts back the saved market after restoring the policy.
         Runnable callback = payrollRevenueChanged;
         payrollRevenueChanged = null;
         try {
+            setMoneyUnit(unit);
+            // The real grant cap is one founding wage in this unit. Game restrikes the current level after load.
+            setLadder(ladder);
+            seedConstants(unit);
+            setExpectedLevel(1);
             readPolicyState(state);
         } finally {
             payrollRevenueChanged = callback;
@@ -1706,9 +1716,6 @@ public class TaxPolicy {
 
     private void readPolicyState(double[] state) {
 
-        // The fare is clamped at the cap over the unit, and the load re-strikes
-        // the unit after this (Game.restrikeMoneyConstants()): founding's until then.
-        moneyUnit = 1.0;
         int i = 0;
         // All three income bases at the one rate slot 0 carries; a save from
         // 0.7.4 on overrides each from the end of the array below.

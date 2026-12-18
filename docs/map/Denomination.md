@@ -1,4 +1,4 @@
-# Denomination.java - 200 lines · 11 methods · 3 constants · model
+# Denomination.java - 219 lines · 15 methods · 3 constants · model
 
 `ham/citybuildersim/Denomination.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -21,10 +21,9 @@
 > 
 > ==================== WHAT A REFORM IS ====================
 > 
-> One new dollar of the city's money is worth `unit` founding ones - one new
-> Arden dollar is `unit` founding Arden dollars (the city names its money since
-> 0.7.10; Currency). It starts at
-> one and multiplies by ten, a hundred or a thousand each time the player
+> One local unit is worth 'unit' base dollars. At founding this is the
+> reciprocal of the chosen local units per US dollar, one at par. It
+> multiplies by ten, a hundred or a thousand each time the player
 > reforms. Everything nominal - every price, wage, balance, debt, reserve and
 > exchange rate in the city - is divided by the same factor at the same moment,
 > so that:
@@ -62,52 +61,58 @@
 > 
 > ==================== WHEN THE BUTTON APPEARS ====================
 > 
-> ... (9 more lines in the source)
+> Jerus asked for it to unlock past a threshold and then be the player's
+> ... (8 more lines in the source)
 
-**Uses:** [Currency](Currency.md) (2)
+**Uses:** [ForeignAccounts](ForeignAccounts.md) (3), [Currency](Currency.md) (2)
 
-**Used by (26):** [BorrowScreenCheck](BorrowScreenCheck.md), [CentralDials](CentralDials.md), [DenominationCheck](DenominationCheck.md), [FinancialOwnerFinding](FinancialOwnerFinding.md), [FundLedgerCheck](FundLedgerCheck.md), [Game](Game.md), [Ladder](Ladder.md), [MagnitudeSteps](MagnitudeSteps.md), [Money](Money.md), [MoneyPagesCheck](MoneyPagesCheck.md), [MoneyReformCheck](MoneyReformCheck.md), [NewGameCheck](NewGameCheck.md), [PolicyScreen](PolicyScreen.md), [ReformDials](ReformDials.md), [ReformFlowTwin](ReformFlowTwin.md), [ReformPanelTwin](ReformPanelTwin.md), [ReformPayments](ReformPayments.md), [ReformTwin](ReformTwin.md), [ResearchScreen](ResearchScreen.md), [ResearchView](ResearchView.md), [SaveFileCheck](SaveFileCheck.md), [SavedCities](SavedCities.md), [SectorsView](SectorsView.md), [SectorsViewCheck](SectorsViewCheck.md), [StepsCheck](StepsCheck.md), [VaultMoneysCheck](VaultMoneysCheck.md)
+**Used by (27):** [BorrowScreenCheck](BorrowScreenCheck.md), [CentralDials](CentralDials.md), [DataSave](DataSave.md), [DenominationCheck](DenominationCheck.md), [FinancialOwnerFinding](FinancialOwnerFinding.md), [FundLedgerCheck](FundLedgerCheck.md), [Game](Game.md), [Ladder](Ladder.md), [MagnitudeSteps](MagnitudeSteps.md), [Money](Money.md), [MoneyPagesCheck](MoneyPagesCheck.md), [MoneyReformCheck](MoneyReformCheck.md), [NewGameCheck](NewGameCheck.md), [PolicyScreen](PolicyScreen.md), [ReformDials](ReformDials.md), [ReformFlowTwin](ReformFlowTwin.md), [ReformPanelTwin](ReformPanelTwin.md), [ReformPayments](ReformPayments.md), [ReformTwin](ReformTwin.md), [ResearchScreen](ResearchScreen.md), [ResearchView](ResearchView.md), [SaveFileCheck](SaveFileCheck.md), [SavedCities](SavedCities.md), [SectorsView](SectorsView.md), [SectorsViewCheck](SectorsViewCheck.md), [StepsCheck](StepsCheck.md), [VaultMoneysCheck](VaultMoneysCheck.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 189 | · carrying |
+| 201 | · carrying |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 102 | `Denomination.UNLOCK_AT` | `10.0` | How far prices have to have risen before the button appears. |
-| 105 | `Denomination.FACTORS` | `{ 10, 100, 1000 }` | The factors the player may choose between. |
-| 117 | `Denomination.MAX_UNIT` | `1e12` | The ceiling on the unit, and it is a numeric guard rather than a policy. |
+| 111 | `Denomination.UNLOCK_AT` | `10.0` | How far prices have to have risen before the button appears. |
+| 114 | `Denomination.FACTORS` | `{ 10, 100, 1000 }` | The factors the player may choose between. |
+| 126 | `Denomination.MAX_UNIT` | `1e12` | The ceiling on the unit, and it is a numeric guard rather than a policy. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 85 | `private double unit` | How many FOUNDING dollars one of today's dollars is worth. |
-| 88 | `private int reforms` | How many reforms this city has been through. |
+| 84 | `private double unit` | How many FOUNDING dollars one of today's dollars is worth. |
+| 85 | `private double foundingRate` |  |
+| 97 | `private int reforms` | How many reforms this city has been through. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 76 | 125 | **type** `public class Denomination` | The currency's unit, and the power to lop zeros off it. |
-| 119 | 1 | `public double getUnit()` |  |
-| 120 | 1 | `public int getReforms()` |  |
-| 129 | 3 | `public double money(double foundingDollars)` | A founding-dollar constant, expressed in today's money. |
-| 134 | 3 | `public boolean unlocked(double priceIndex)` | Whether the reform button should be offered, given the city's price level. |
-| 139 | 3 | `public boolean canLop(double factor)` | Whether a particular factor may be applied. |
-| 148 | 5 | `public void lop(double factor)` | Records the reform. |
-| 165 | 4 | `public String name(Currency money)` | What the money is called, which changes when it is reformed. |
-| 171 | 4 | `public String describeUnit(Currency money)` | What one of today's dollars is worth in founding money, for the screen. |
-| 176 | 12 | `private static String ordinal(int n)` |  |
+| 75 | 145 | **type** `public class Denomination` | The currency's unit, and the power to lop zeros off it. |
+| 88 | 4 | `void foundAt(double rate)` | CUR2. |
+| 94 | 1 | `double reformFactor()` | How many of the city's original units one buys now. |
+| 128 | 1 | `public double getUnit()` |  |
+| 129 | 1 | `public int getReforms()` |  |
+| 138 | 3 | `public double money(double foundingDollars)` | A founding-dollar constant, expressed in today's money. |
+| 143 | 1 | `public boolean roomForReform()` | Even the smallest offered reform must fit inside the unit limit. |
+| 146 | 3 | `public boolean unlocked(double priceIndex)` | Whether the reform button should be offered, given the city's price level. |
+| 151 | 3 | `public boolean canLop(double factor)` | Whether a particular factor may be applied. |
+| 160 | 5 | `public void lop(double factor)` | Records the reform. |
+| 177 | 4 | `public String name(Currency money)` | What the money is called, which changes when it is reformed. |
+| 183 | 4 | `public String describeUnit(Currency money)` | What one of today's dollars is worth in founding money, for the screen. |
+| 188 | 12 | `private static String ordinal(int n)` |  |
 
-### carrying (lines 189-200)
+### carrying (lines 201-219)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 191 | 3 | `public double[] toSaveArray()` |  |
-| 195 | 5 | `public void restore(double[] saved)` |  |
+| 203 | 5 | `public double[] toSaveArray()` |  |
+| 209 | 3 | `static double foundingRate(double[] saved)` |  |
+| 213 | 6 | `public void restore(double[] saved)` |  |
 

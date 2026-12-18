@@ -744,6 +744,35 @@ public final class OpeningBench {
     public String searchShown() throws Exception { return read(() -> ((javafx.scene.control.TextField) field("searchField")).getText()); }
     public void typeSearch(String words) throws Exception { act(() -> ((javafx.scene.control.TextField) field("searchField")).setText(words)); }
 
+    public void quickStart() throws Exception { act(() -> ui.foundingScreen.quickStart()); }
+    public Founding choices() throws Exception { return read(() -> ui.foundingScreen.choices()); }
+
+    public void picture() throws Exception {
+        act(() -> ui.foundingScreen.showPicture(new MenuGlobe(List.of(), (v, c) -> { }),
+                Founding.DEFAULT_WORLD_SEED, OpeningPolicies.Choice.NONE, false));
+    }
+
+    private TextInputControl moneyInput(String id) {
+        return (TextInputControl) page().lookup("#" + id);
+    }
+
+    public void focusMoney(String id) throws Exception { act(() -> moneyInput(id).requestFocus()); }
+    public String moneyText(String id) throws Exception { return read(() -> moneyInput(id).getText()); }
+    public void typeMoney(String id, String text) throws Exception { act(() -> moneyInput(id).setText(text)); }
+
+    public void typeTreasury(String millions) throws Exception {
+        act(() -> ((javafx.scene.control.TextField) under(page(), n -> n instanceof javafx.scene.control.TextField f
+                && "treasury, US$ millions".equals(f.getPromptText()))).setText(millions));
+    }
+
+    /** The window retains FoundingScreen across visits. No detached page should remain on it. */
+    public boolean releasedFoundingPage() throws Exception {
+        return read(() -> field("host") == null && field("rateField") == null && field("nameField") == null
+                && field("searchField") == null && field("moneyField") == null && field("codeField") == null
+                && field("signField") == null && field("currencyLine") == null && field("primary") == null
+                && ((java.util.Map<?, ?>) field("cardFigures")).isEmpty());
+    }
+
     /** The world's seed field (More options open) typed into, and the seed the page holds. */
     public void typeSeed(String seed) throws Exception { act(() -> ((javafx.scene.control.TextField) field("seedField")).setText(seed)); }
     public String worldSeed() throws Exception { return read(() -> (String) field("worldSeed")); }

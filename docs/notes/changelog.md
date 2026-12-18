@@ -18,6 +18,16 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.358 — CUR2, the city's starting currency — 2026-12-18, ready, see docs/queue/CUR2-notes.md
+Pick a place on Earth and the city starts with its own version of the
+country's money at the latest rate in the game. Bogotá starts in pesos.
+Move the city and the money follows until you edit it. Set the number
+of local units per US dollar, pick another currency under More options,
+or click Dollar 1:1. A generated world starts at one to one. Changing
+the rate scales local prices, wages and balances together. It leaves
+the city's land, supplies and US dollars alone.
+Cost at the gate: on box: month 14.22 yardsticks (main 13.87, +2.5%), +0.4% at matched load (main scaled to 14.17, the yardstick 6.29 ms against 5.88), 89.4 ms (main 81.6, +9.6%), at 3849646 people, 25 sectors, 449 home-market rows; 315 harnesses, 31.8 s a harness (main 31.8, +0.2%), 10021 s summed, 2938 s wall. The conversion runs once at founding. A reform date uses the factor since founding. No new monthly pass or harness. The currency cases share OpeningPoliciesCheck's section 10 window and NewGameCheck's snapshot and scratch files. Five opening comparisons reuse one city and one reference instead of building five pairs or playing years. The merged run took 299 s on the box for 14 named checks, including the automatic reform cases and the save twin at 49. No assertion was cut.
+
 ### 0.9.357 — LST1, sale listings in a long city — 2026-12-18, ready, see docs/queue/LST1-notes.md
 The housing market now looks up each class's asking prices in order.
 Once a buyer has found the cheapest offers it can finance up to the

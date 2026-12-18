@@ -633,6 +633,12 @@ public class InfrastructureManager {
      */
     public void redenominateFare(double scale) { fareDial *= scale; }
 
+    /** No month has charged this fare yet. A direct load may have a dial in another unit. */
+    void restoreFoundingFare(double dial) {
+        fareDial = dial;
+        fareShare = 1;
+    }
+
     /**
      * The share of a cell that chooses transit, driving at one cost and
      * riding at the other: 1/2 at equal costs, 1 at a ride of half the drive

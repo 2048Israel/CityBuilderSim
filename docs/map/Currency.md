@@ -1,4 +1,4 @@
-# Currency.java - 450 lines · 33 methods · 12 constants · model
+# Currency.java - 467 lines · 34 methods · 12 constants · model
 
 `ham/citybuildersim/Currency.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -49,7 +49,7 @@
 >     Arden gives the A$.
 > 
 > WHAT IS TYPED BY HAND (typed()): a name and a three-letter code. The code
-> must be exactly three letters A-Z and never the foreign one (codeProblem()).
+> must be exactly three letters A-Z and not a world code (codeProblem()).
 > The plural is the name with an "s" unless it already ends in one - English
 > has irregular plurals this cannot know, and the player can type the name so
 > the plural reads ("crown" gives "crowns"); the symbol stays "$" unless a
@@ -64,9 +64,9 @@
 > Jerus, 2026-11-02: his Rotterdam typed "fRotterdam Guilder" for the sign,
 > ... (22 more lines in the source)
 
-**Uses:** [ForeignAccounts](ForeignAccounts.md) (1)
+**Uses:** [FoundingMoney](FoundingMoney.md) (7), [ForeignAccounts](ForeignAccounts.md) (1)
 
-**Used by (63):** [Alerts](Alerts.md), [AlertsCheck](AlertsCheck.md), [AuctionCheck](AuctionCheck.md), [AutoBuilder](AutoBuilder.md), [BooksPanelCheck](BooksPanelCheck.md), [BorrowScreen](BorrowScreen.md), [Borrowing](Borrowing.md), [BuildMenuCheck](BuildMenuCheck.md), [BuildScreen](BuildScreen.md), [BusinessDebtManager](BusinessDebtManager.md), [CurrencyCheck](CurrencyCheck.md), [DataSave](DataSave.md), [DebtQuote](DebtQuote.md), [DecisionLog](DecisionLog.md), [Denomination](Denomination.md), [DenominationCheck](DenominationCheck.md), [EconomyManager](EconomyManager.md), [FinancesScreen](FinancesScreen.md), [FittingCheck](FittingCheck.md), [ForeignAccounts](ForeignAccounts.md), [ForeignCouponView](ForeignCouponView.md), [Formats](Formats.md), [FormatsCheck](FormatsCheck.md), [Founding](Founding.md), [FoundingScreen](FoundingScreen.md), [FundCheck](FundCheck.md), [Game](Game.md), [HistoryCheck](HistoryCheck.md), [HistoryScreen](HistoryScreen.md), [Household](Household.md), [Inbox](Inbox.md), [KeptCheck](KeptCheck.md), [LandCheck](LandCheck.md), [LandClassCheck](LandClassCheck.md), [LandClassView](LandClassView.md), [LandManager](LandManager.md), [LandMap](LandMap.md), [LandScreen](LandScreen.md), [LongPlaytest](LongPlaytest.md), [Money](Money.md), [MoneySignCheck](MoneySignCheck.md), [MoneyText](MoneyText.md), [MoneyWordsCheck](MoneyWordsCheck.md), [NewGameCheck](NewGameCheck.md), [Notice](Notice.md), [OilView](OilView.md), [PolicyScreen](PolicyScreen.md), [PopulationManager](PopulationManager.md), [RankingsScreen](RankingsScreen.md), [ReadPathCheck](ReadPathCheck.md), [RefineryView](RefineryView.md), [ReformDials](ReformDials.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveFileCheck](SaveFileCheck.md), [SaveSafetyCheck](SaveSafetyCheck.md), [SavedCities](SavedCities.md), [ShadowBasket](ShadowBasket.md), [SummaryScreen](SummaryScreen.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [UtilitiesHandler](UtilitiesHandler.md), [YearBook](YearBook.md), [YearBookCheck](YearBookCheck.md)
+**Used by (65):** [Alerts](Alerts.md), [AlertsCheck](AlertsCheck.md), [AuctionCheck](AuctionCheck.md), [AutoBuilder](AutoBuilder.md), [BooksPanelCheck](BooksPanelCheck.md), [BorrowScreen](BorrowScreen.md), [Borrowing](Borrowing.md), [BuildMenuCheck](BuildMenuCheck.md), [BuildScreen](BuildScreen.md), [BusinessDebtManager](BusinessDebtManager.md), [CurrencyCheck](CurrencyCheck.md), [CurrencyTable](CurrencyTable.md), [DataSave](DataSave.md), [DebtQuote](DebtQuote.md), [DecisionLog](DecisionLog.md), [Denomination](Denomination.md), [DenominationCheck](DenominationCheck.md), [EconomyManager](EconomyManager.md), [FinancesScreen](FinancesScreen.md), [FittingCheck](FittingCheck.md), [ForeignAccounts](ForeignAccounts.md), [ForeignCouponView](ForeignCouponView.md), [Formats](Formats.md), [FormatsCheck](FormatsCheck.md), [Founding](Founding.md), [FoundingScreen](FoundingScreen.md), [FundCheck](FundCheck.md), [Game](Game.md), [HistoryCheck](HistoryCheck.md), [HistoryScreen](HistoryScreen.md), [Household](Household.md), [Inbox](Inbox.md), [KeptCheck](KeptCheck.md), [LandCheck](LandCheck.md), [LandClassCheck](LandClassCheck.md), [LandClassView](LandClassView.md), [LandManager](LandManager.md), [LandMap](LandMap.md), [LandScreen](LandScreen.md), [LongPlaytest](LongPlaytest.md), [Money](Money.md), [MoneySignCheck](MoneySignCheck.md), [MoneyText](MoneyText.md), [MoneyWordsCheck](MoneyWordsCheck.md), [NewGameCheck](NewGameCheck.md), [Notice](Notice.md), [OilView](OilView.md), [OpeningPoliciesCheck](OpeningPoliciesCheck.md), [PolicyScreen](PolicyScreen.md), [PopulationManager](PopulationManager.md), [RankingsScreen](RankingsScreen.md), [ReadPathCheck](ReadPathCheck.md), [RefineryView](RefineryView.md), [ReformDials](ReformDials.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveFileCheck](SaveFileCheck.md), [SaveSafetyCheck](SaveSafetyCheck.md), [SavedCities](SavedCities.md), [ShadowBasket](ShadowBasket.md), [SummaryScreen](SummaryScreen.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [UtilitiesHandler](UtilitiesHandler.md), [YearBook](YearBook.md), [YearBookCheck](YearBookCheck.md)
 
 ## Sections
 
@@ -77,8 +77,8 @@
 | 132 | · the one a city had before 0.7.10 |
 | 144 | · the value |
 | 288 | · derived from the city |
-| 352 | · typed by hand |
-| 436 | · as a value |
+| 369 | · typed by hand |
+| 453 | · as a value |
 
 ## Constants
 
@@ -109,7 +109,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 91 | 360 | **type** `public final class Currency` | What the city's money is called, and how it is written. |
+| 91 | 377 | **type** `public final class Currency` | What the city's money is called, and how it is written. |
 
 ### the world's (lines 93-105)
 
@@ -144,32 +144,33 @@
 | 283 | 1 | `public String rateUnit()` | "Arden dollars per USD", as the exchange rate's unit. |
 | 286 | 1 | `public String describe()` | "the Arden dollar, $, ARD" - the founding screen's line. |
 
-### derived from the city (lines 288-351)
+### derived from the city (lines 288-368)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 295 | 5 | `public static Currency fromCityName(String city)` | The city's money named after the city: "Arden" gives the Arden dollar, A$, ARD. |
-| 317 | 10 | `public static String deriveCode(String city)` | The code a city's name gives its money: its first three letters A-Z, upper-cased. |
-| 329 | 10 | `static String initial(String name)` | The first letter of a name, upper-cased - any script - or the pad when it has none. |
-| 341 | 10 | `private static String asciiLetters(String s)` | The name's letters A-Z, accents folded and upper-cased, everything else dropped. |
+| 317 | 21 | `public static String deriveCode(String city)` | The code a city's name gives its money: its first three letters A-Z, upper-cased. |
+| 340 | 10 | `static String initial(String name)` | The first letter of a name, upper-cased - any script - or the pad when it has none. |
+| 352 | 10 | `private static String asciiLetters(String s)` | The name's letters A-Z, accents folded and upper-cased, everything else dropped. |
+| 364 | 4 | `public static String cityCode(String city, String typed)` | Replace a reserved code as a whole. |
 
-### typed by hand (lines 352-435)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 359 | 3 | `public static Currency typed(String name, String code)` | The money as the player named it, with the "$" before the figure, or null when either half does not pass (nameProblem(), codeProblem()). |
-| 369 | 8 | `public static Currency typed(String name, String code, String sign, boolean after)` | The money as the player named it and signed it, or null when any of the three does not pass (nameProblem(), codeProblem(), signProblem()). |
-| 385 | 10 | `public static String signProblem(String sign)` | Why a typed sign will not do, in the player's words, or null when it will: at least one and at most MAX_SIGN_LENGTH characters once trimmed, none of them a digit, a space or one of + - − . |
-| 403 | 6 | `public static boolean needsLetter(String sign)` | Whether a sign is also one the vault's moneys are written with, so a figure in it is ambiguous the moment a foreign one is in sight: "$", or a sign that is, or ends, one of ForeignAccounts.MONEY_MARK trimmed ("¥" ends... |
-| 411 | 3 | `public static String qualifiedFor(String name, String sign)` | The sign a figure is written with where a foreign figure is in sight: the money's first letter before it where needsLetter() says so (D$, T¥), else the sign alone. |
-| 416 | 7 | `public static String nameProblem(String name)` | Why a typed name will not do, in the player's words, or null when it will. |
-| 429 | 6 | `public static String codeProblem(String code)` | Why a typed code will not do, in the player's words, or null when it will: exactly CODE_LENGTH letters A-Z (upper-cased first), and never FOREIGN_CODE - the world's money is not the city's to issue. |
-
-### as a value (lines 436-450)
+### typed by hand (lines 369-452)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 439 | 5 | `public boolean equals(Object o)` |  |
-| 446 | 1 | `public int hashCode()` |  |
-| 449 | 1 | `public String toString()` |  |
+| 376 | 3 | `public static Currency typed(String name, String code)` | The money as the player named it, with the "$" before the figure, or null when either half does not pass (nameProblem(), codeProblem()). |
+| 386 | 8 | `public static Currency typed(String name, String code, String sign, boolean after)` | The money as the player named it and signed it, or null when any of the three does not pass (nameProblem(), codeProblem(), signProblem()). |
+| 402 | 10 | `public static String signProblem(String sign)` | Why a typed sign will not do, in the player's words, or null when it will: at least one and at most MAX_SIGN_LENGTH characters once trimmed, none of them a digit, a space or one of + - − . |
+| 420 | 6 | `public static boolean needsLetter(String sign)` | Whether a sign is also one the vault's moneys are written with, so a figure in it is ambiguous the moment a foreign one is in sight: "$", or a sign that is, or ends, one of ForeignAccounts.MONEY_MARK trimmed ("¥" ends... |
+| 428 | 3 | `public static String qualifiedFor(String name, String sign)` | The sign a figure is written with where a foreign figure is in sight: the money's first letter before it where needsLetter() says so (D$, T¥), else the sign alone. |
+| 433 | 7 | `public static String nameProblem(String name)` | Why a typed name will not do, in the player's words, or null when it will. |
+| 446 | 6 | `public static String codeProblem(String code)` | Why a typed code will not do, in the player's words, or null when it will: exactly CODE_LENGTH letters A-Z (upper-cased first), and never a code already used by the world. |
+
+### as a value (lines 453-467)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 456 | 5 | `public boolean equals(Object o)` |  |
+| 463 | 1 | `public int hashCode()` |  |
+| 466 | 1 | `public String toString()` |  |
 

@@ -50,7 +50,7 @@ import java.text.Normalizer;
  *     Arden gives the A$.
  *
  * WHAT IS TYPED BY HAND (typed()): a name and a three-letter code. The code
- * must be exactly three letters A-Z and never the foreign one (codeProblem()).
+ * must be exactly three letters A-Z and not a world code (codeProblem()).
  * The plural is the name with an "s" unless it already ends in one - English
  * has irregular plurals this cannot know, and the player can type the name so
  * the plural reads ("crown" gives "crowns"); the symbol stays "$" unless a
@@ -319,10 +319,21 @@ public final class Currency {
         StringBuilder code = new StringBuilder(letters.substring(0, Math.min(CODE_LENGTH, letters.length())));
         int next = code.length();
         while (code.length() < CODE_LENGTH) code.append(CODE_PAD);
-        if (code.toString().equals(FOREIGN_CODE)) {
-            code.setCharAt(CODE_LENGTH - 1, next < letters.length() ? letters.charAt(next) : CODE_PAD);
-        }
-        return code.toString();
+        while (FoundingMoney.reserved(code.toString()) && next < letters.length())
+            code.setCharAt(CODE_LENGTH - 1, letters.charAt(next++));
+        if (!FoundingMoney.reserved(code.toString())) return code.toString();
+        code.setCharAt(CODE_LENGTH - 1, CODE_PAD);
+        if (!FoundingMoney.reserved(code.toString())) return code.toString();
+        // Even the padded code can belong to a country. Try every suffix, preserving the prefix where possible.
+        String prefix = code.substring(0, CODE_LENGTH - 1);
+        for (char last = 'A'; last <= 'Z'; last++)
+            if (!FoundingMoney.reserved(prefix + last)) return prefix + last;
+        for (char a = 'A'; a <= 'Z'; a++)
+            for (char b = 'A'; b <= 'Z'; b++) {
+                String spare = "" + CODE_PAD + a + b;
+                if (!FoundingMoney.reserved(spare)) return spare;
+            }
+        throw new IllegalStateException("No free city currency code");
     }
 
     /** The first letter of a name, upper-cased - any script - or the pad when it has none. */
@@ -347,6 +358,12 @@ public final class Currency {
             if (ch >= 'A' && ch <= 'Z') out.append(ch);
         }
         return out.toString();
+    }
+
+    /** Replace a reserved code as a whole. A malformed one is still an error. */
+    public static String cityCode(String city, String typed) {
+        String code = typed == null ? "" : typed.trim().toUpperCase(java.util.Locale.ROOT);
+        return FoundingMoney.reserved(code) ? deriveCode(city) : code;
     }
 
     /* ------------------------------------------------------------ typed by hand */
@@ -424,12 +441,12 @@ public final class Currency {
     /**
      * Why a typed code will not do, in the player's words, or null when it
      * will: exactly CODE_LENGTH letters A-Z (upper-cased first), and never
-     * FOREIGN_CODE - the world's money is not the city's to issue.
+     * a code already used by the world.
      */
     public static String codeProblem(String code) {
         String c = code == null ? "" : code.trim().toUpperCase(java.util.Locale.ROOT);
         if (!c.matches("[A-Z]{" + CODE_LENGTH + "}")) return "A currency code is exactly three letters, A to Z.";
-        if (c.equals(FOREIGN_CODE)) return FOREIGN_CODE + " is the world's money; the city's needs its own code.";
+        if (FoundingMoney.reserved(c)) return c + " is already in use.";
         return null;
     }
 
