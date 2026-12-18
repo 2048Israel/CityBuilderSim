@@ -1,4 +1,4 @@
-# ElectrolyserCheck.java - 479 lines · 24 methods · 4 constants · harnesses
+# ElectrolyserCheck.java - 507 lines · 24 methods · 4 constants · harnesses
 
 `ham/citybuildersim/ElectrolyserCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -40,7 +40,7 @@
 > Every fixture is HydrogenSteelCheck.town1900(), a city founded the 1900 way with its clock at FE4's month, its works placed by hand and said over by
 > unfitTheFounding(), in a GameFiles.scratch() directory (no save slot is written); its clock is moved by ResearchCheck.atMonth() where a date is the premise.
 
-**Uses:** [HeavyIndustry](HeavyIndustry.md) (38), [EquipmentFit](EquipmentFit.md) (28), [Game](Game.md) (20), [ResearchCatalog](ResearchCatalog.md) (12), [BuildingsStacks](BuildingsStacks.md) (8), [BuildingsTemplate](BuildingsTemplate.md) (8), [Equipment](Equipment.md) (7), [BuildingManager](BuildingManager.md) (5), [PowerDispatch](PowerDispatch.md) (5), [Good](Good.md) (4), [PolicyDates](PolicyDates.md) (4), [LicenceFees](LicenceFees.md) (4), [HydrogenSteelCheck](HydrogenSteelCheck.md) (3), [HydroSites](HydroSites.md) (3), [ResearchCheck](ResearchCheck.md) (2), [CityCalendar](CityCalendar.md) (1), [ResearchViewCheck](ResearchViewCheck.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [SubstationCheck](SubstationCheck.md) (1), [Substations](Substations.md) (1)
+**Uses:** [HeavyIndustry](HeavyIndustry.md) (39), [EquipmentFit](EquipmentFit.md) (30), [Game](Game.md) (20), [ResearchCatalog](ResearchCatalog.md) (12), [BuildingsStacks](BuildingsStacks.md) (8), [BuildingsTemplate](BuildingsTemplate.md) (8), [Equipment](Equipment.md) (7), [LicenceFees](LicenceFees.md) (7), [BuildingManager](BuildingManager.md) (5), [PowerDispatch](PowerDispatch.md) (5), [Good](Good.md) (4), [PolicyDates](PolicyDates.md) (4), [HydrogenSteelCheck](HydrogenSteelCheck.md) (3), [HydroSites](HydroSites.md) (3), [ResearchCheck](ResearchCheck.md) (2), [CityCalendar](CityCalendar.md) (1), [ResearchViewCheck](ResearchViewCheck.md) (1), [SpreadPlanner](SpreadPlanner.md) (1), [EquipmentCheck](EquipmentCheck.md) (1), [HistoricalRecipeCheck](HistoricalRecipeCheck.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [SubstationCheck](SubstationCheck.md) (1), [Substations](Substations.md) (1)
 
 **Used by (1):** [PowerDrawCheck](PowerDrawCheck.md)
 
@@ -48,93 +48,93 @@
 
 | line | section |
 |---:|---|
-| 148 | 1. the row and its dials |
-| 183 | 2. the entry |
-| 204 | 3. known in its window and not before |
-| 242 | 4. its kWh read by FE4's works |
-| 287 | 5. the saving against the model's own constants |
-| 344 | 7. the grid is sized on what is drawn |
-| 422 | 6. before the window, and today's way |
+| 149 | 1. the row and its dials |
+| 184 | 2. the entry |
+| 205 | 3. known in its window and not before |
+| 243 | 4. its kWh read by FE4's works |
+| 288 | 5. the saving against the model's own constants |
+| 372 | 7. the grid is sized on what is drawn |
+| 450 | 6. before the window, and today's way |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 55 | `ElectrolyserCheck.quiet` | `new PrintStream(OutputStream.nullOutputStream())` |  |
-| 56 | `ElectrolyserCheck.PIECE` | `"electrolyser"` |  |
-| 58 | `ElectrolyserCheck.WORKS` | `3` | The works section 3 to 5 stand: enough that "some of them" is more than none and less than all. |
-| 347 | `ElectrolyserCheck.GRID_WORKS` | `6` | The works section 7 stands: enough that the saving of all of them is a good part of a Coal Power Plant. |
+| 56 | `ElectrolyserCheck.quiet` | `new PrintStream(OutputStream.nullOutputStream())` |  |
+| 57 | `ElectrolyserCheck.PIECE` | `"electrolyser"` |  |
+| 59 | `ElectrolyserCheck.WORKS` | `3` | The works section 3 to 5 stand: enough that "some of them" is more than none and less than all. |
+| 375 | `ElectrolyserCheck.GRID_WORKS` | `6` | The works section 7 stands: enough that the saving of all of them is a good part of a Coal Power Plant. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 52 | `static int fails` |  |
-| 53 | `static int passes` |  |
+| 53 | `static int fails` |  |
+| 54 | `static int passes` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 50 | 430 | **type** `public class ElectrolyserCheck` | Electrolysis at 46 kWh a kilogram (R6d, FE10: the US energy department's target for a PEM system, 55 today; projected 2034, window 2031-2037): the Hydrogen Steel Works' piece of equipment, the 46 kWh electrolyser, and... |
-| 60 | 4 | `static void check(String label, boolean ok)` |  |
-| 65 | 4 | `static void check(String label, boolean ok, String found)` |  |
-| 70 | 3 | `static void near(String label, double actual, double expected, double tolerance)` |  |
-| 74 | 5 | `static void quietly(Runnable r)` |  |
-| 81 | 3 | `static void play(Game g, int months)` | One press of the clock, quietly. |
-| 86 | 3 | `static int fe10()` | FE10's month in history: the model's own, never a literal. |
-| 90 | 3 | `static void at(Game g, int month)` |  |
-| 94 | 3 | `static BuildingsStacks works(Game g)` |  |
-| 98 | 3 | `static Equipment piece(Game g)` |  |
-| 103 | 11 | `static Game city(String label, int n)` | A 1900 city at FE4's month with `n` Hydrogen Steel Works placed by hand and every piece unfitted on them; the sector billed one unit of power a unit at the grid's whole ratio, so that its bill is its draw. |
-| 115 | 7 | `static void billAtOne(Game g)` |  |
-| 124 | 3 | `static double raw(Game g)` | What the buildings' templates sum to for Heavy Industry, in units: every works it has standing at the draw its template bills (EconomyManager's own sum), whatever the played months have added. |
-| 129 | 4 | `static double draw(Game g)` | Heavy Industry's draw in units: its bill at one unit of power a unit and the grid's whole ratio and the mean season. |
-| 134 | 13 | `public static void main(String[] args) throws Exception` |  |
+| 51 | 457 | **type** `public class ElectrolyserCheck` | Electrolysis at 46 kWh a kilogram (R6d, FE10: the US energy department's target for a PEM system, 55 today; projected 2034, window 2031-2037): the Hydrogen Steel Works' piece of equipment, the 46 kWh electrolyser, and... |
+| 61 | 4 | `static void check(String label, boolean ok)` |  |
+| 66 | 4 | `static void check(String label, boolean ok, String found)` |  |
+| 71 | 3 | `static void near(String label, double actual, double expected, double tolerance)` |  |
+| 75 | 5 | `static void quietly(Runnable r)` |  |
+| 82 | 3 | `static void play(Game g, int months)` | One press of the clock, quietly. |
+| 87 | 3 | `static int fe10()` | FE10's month in history: the model's own, never a literal. |
+| 91 | 3 | `static void at(Game g, int month)` |  |
+| 95 | 3 | `static BuildingsStacks works(Game g)` |  |
+| 99 | 3 | `static Equipment piece(Game g)` |  |
+| 104 | 11 | `static Game city(String label, int n)` | A 1900 city at FE4's month with `n` Hydrogen Steel Works placed by hand and every piece unfitted on them; the sector billed one unit of power a unit at the grid's whole ratio, so that its bill is its draw. |
+| 116 | 7 | `static void billAtOne(Game g)` |  |
+| 125 | 3 | `static double raw(Game g)` | What the buildings' templates sum to for Heavy Industry, in units: every works it has standing at the draw its template bills (EconomyManager's own sum), whatever the played months have added. |
+| 130 | 4 | `static double draw(Game g)` | Heavy Industry's draw in units: its bill at one unit of power a unit and the grid's whole ratio and the mean season. |
+| 135 | 13 | `public static void main(String[] args) throws Exception` |  |
 
-### 1. the row and its dials (lines 148-182)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 150 | 32 | `static void one()` |  |
-
-### 2. the entry (lines 183-203)
+### 1. the row and its dials (lines 149-183)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 185 | 18 | `static void two()` |  |
+| 151 | 32 | `static void one()` |  |
 
-### 3. known in its window and not before (lines 204-241)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 206 | 35 | `static void three(Game g)` |  |
-
-### 4. its kWh read by FE4's works (lines 242-286)
+### 2. the entry (lines 184-204)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 244 | 42 | `static void four(Game g)` |  |
+| 186 | 18 | `static void two()` |  |
 
-### 5. the saving against the model's own constants (lines 287-343)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 289 | 47 | `static void five()` |  |
-| 337 | 6 | `static double twice(Game g, BuildingsTemplate t, Equipment e, double price)` |  |
-
-### 7. the grid is sized on what is drawn (lines 344-421)
+### 3. known in its window and not before (lines 205-242)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 350 | 4 | **type** `record Grid(double demand, double billed, double ratio, double drawn, PowerDispatch.Month month)` | The city's demand, the draw invoiced, the grid's ratio and the sector's own draw, as a counted state leaves them; and the merit order's month (PW1), its half-blocks' loads. |
-| 352 | 1 | `double peak()` _(in ElectrolyserCheck.Grid)_ | The peak block's load, the losses in: what a grid must carry to serve the month whole (PW1, PowerDispatch). |
-| 361 | 19 | `static Grid grid(Game g, long fitted, double supply)` | The city with `fitted` of the works carrying the piece: the counts set, the forms said, the services updated and, where `supply` is a number, the grid's production written over the buildings' so that it is exactly tha... |
-| 381 | 40 | `static void seven()` |  |
+| 207 | 35 | `static void three(Game g)` |  |
 
-### 6. before the window, and today's way (lines 422-479)
+### 4. its kWh read by FE4's works (lines 243-287)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 424 | 55 | `static void six()` |  |
+| 245 | 42 | `static void four(Game g)` |  |
+
+### 5. the saving against the model's own constants (lines 288-371)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 290 | 74 | `static void five()` |  |
+| 365 | 6 | `static double twice(Game g, BuildingsTemplate t, Equipment e, double price)` |  |
+
+### 7. the grid is sized on what is drawn (lines 372-449)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 378 | 4 | **type** `record Grid(double demand, double billed, double ratio, double drawn, PowerDispatch.Month month)` | The city's demand, the draw invoiced, the grid's ratio and the sector's own draw, as a counted state leaves them; and the merit order's month (PW1), its half-blocks' loads. |
+| 380 | 1 | `double peak()` _(in ElectrolyserCheck.Grid)_ | The peak block's load, the losses in: what a grid must carry to serve the month whole (PW1, PowerDispatch). |
+| 389 | 19 | `static Grid grid(Game g, long fitted, double supply)` | The city with `fitted` of the works carrying the piece: the counts set, the forms said, the services updated and, where `supply` is a number, the grid's production written over the buildings' so that it is exactly tha... |
+| 409 | 40 | `static void seven()` |  |
+
+### 6. before the window, and today's way (lines 450-507)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 452 | 55 | `static void six()` |  |
 

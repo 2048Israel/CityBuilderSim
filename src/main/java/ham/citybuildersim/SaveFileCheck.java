@@ -3791,8 +3791,13 @@ public class SaveFileCheck {
                 p -> p.setEiPremiumRate(TaxPolicy.MAX_EI_PREMIUM / 2));
         sweep.taxDialCrossesASave(PolicyDial.EI_BENEFIT, live, TaxPolicy::getEiBenefitRate,
                 p -> p.setEiBenefitRate(TaxPolicy.MAX_EI_BENEFIT));
-        sweep.taxDialCrossesASave(PolicyDial.HEALTH_PREMIUM, live, TaxPolicy::getHealthPremiumRate,
-                p -> p.setHealthPremiumRate(TaxPolicy.MAX_HEALTH_PREMIUM / 2));
+        sweep.taxDialCrossesASave(PolicyDial.HEALTH_PREMIUM, live, TaxPolicy::getHealthPremiumRate, p -> {
+            double priorTax = economy.getTaxIncomeNow();
+            p.setHealthPremiumRate(TaxPolicy.MAX_HEALTH_PREMIUM / 2);
+            double liveTax = economy.getTaxIncomeNow();
+            assertTrue("the health premium changes the live market's tax base on staffed wages",
+                    Double.compare(liveTax, priorTax) != 0 && Double.compare(debt.getMonthlyTaxRevenue(), liveTax) == 0);
+        });
         sweep.taxDialCrossesASave(PolicyDial.HEALTH_FEE, live, TaxPolicy::getHealthFeeScale,
                 p -> p.setHealthFeeScale(TaxPolicy.DEFAULT_HEALTH_FEE_SCALE * 2));
         sweep.taxDialCrossesASave(PolicyDial.FOOD_ASSISTANCE, live, TaxPolicy::getFoodAssistance,
@@ -4096,13 +4101,23 @@ public class SaveFileCheck {
     private static void currencyReformCrossesASave(PolicySaveSweep sweep, Game source) throws IOException {
         Game city = policySaveBranch(source, "reform");
         if (city == null) return;
-        sweep.policyDialCrossesASave(PolicyDial.CURRENCY_REFORM, city, g -> g.getDenomination().getUnit(),
+        var payroll = city.getEconomyManager().taxPayrollForSave();
+        assertTrue("reform fixture has a total payroll and staffed wages",
+                payroll.total() > 0 && Arrays.stream(payroll.staffed()).anyMatch(wages -> wages > 0));
+        double factor = Denomination.FACTORS[1];
+        Game back = sweep.policyDialCrossesASave(PolicyDial.CURRENCY_REFORM, city, g -> g.getDenomination().getUnit(),
                 () -> {
-                    double factor = Denomination.FACTORS[1];
                     double unitBefore = city.getDenomination().getUnit();
                     assertTrue("the chosen reform was issued", city.reformCurrencyForTest(factor));
                     same("reform installed the chosen unit", city.getDenomination().getUnit(), unitBefore * factor);
                 });
+        if (back == null) return;
+        double scale = 1 / factor;
+        var expected = new EconomyManager.TaxPayroll(payroll.total() * scale,
+                Arrays.stream(payroll.staffed()).map(wages -> wages * scale).toArray());
+        var json = com.google.gson.JsonParser.parseString(Files.readString(city.getGameFiles().saveFile(10))).getAsJsonObject();
+        assertTrue("reform wrote the exact scaled total and staffed payroll bases",
+                new com.google.gson.Gson().toJsonTree(expected).equals(json.get("taxPayroll")));
     }
 
     /** Leave the preceding city and its slot alone while a group takes its own path. */
@@ -4259,7 +4274,7 @@ public class SaveFileCheck {
                 [{"key":"transit","title":"Bus fares","body":["Bus fares paid this month."],"raised":1}]
                 """));
         for (String field : List.of("interestBooked", "studentLoansLent", "studentLoansRepaid", "studentLoansWrittenOff",
-                "fedByAssistance", "handOnWageTaxPerTier")) json.remove(field);
+                "fedByAssistance", "handOnWageTaxPerTier", "taxPayroll")) json.remove(field);
         assertTrue("the pre-MKT1 save still carries the priced market and a debt book",
                 gson.toJsonTree(pricedMarket).equals(json.get("debtMarket"))
                         && !json.getAsJsonArray("debts").isEmpty());
@@ -4395,6 +4410,15 @@ public class SaveFileCheck {
                 Arrays.equals(completed, back.getEconomyManager().getNationalAccounts().governmentToSave()));
 
         samePolicyBooks(dial + " completed", back, live);
+        if (reform) {
+            var savedPayroll = live.getEconomyManager().taxPayrollForSave();
+            var loadedPayroll = back.getEconomyManager().taxPayrollForSave();
+            assertTrue("reform restored both payroll bases exactly before settlement",
+                    Double.compare(loadedPayroll.total(), savedPayroll.total()) == 0
+                            && Arrays.equals(loadedPayroll.staffed(), savedPayroll.staffed()));
+            assertTrue("reform load prices the market from the current payroll dials",
+                    Double.compare(back.getDebtManager().getMonthlyTaxRevenue(), back.getEconomyManager().getTaxIncomeNow()) == 0);
+        }
         double ask = policyBillAsk(live), rounding = policyBillRounding(live);
         DebtQuote want = quietlyGet(() -> live.quoteTBill(ask, 6, rounding));
         DebtQuote got = quietlyGet(() -> back.quoteTBill(ask, 6, rounding));
@@ -5709,7 +5733,7 @@ public class SaveFileCheck {
         quietly(() -> live.simulateMonths(1)); // Settle staffing and output after the fixture's closures, with its planners still held.
         for (String sector : Sectors.KEYS) live.getBusinessInvestment().releaseSector(sector);
         live.getSectors().retail().setCash(Founding.WEALTHY_CASH);
-        var res3RetailStaffing = live.getSectors().retail().staffing(shop);
+        var res3RetailStaffing = live.getSectors().retail().staffing(shop, 1);
         System.out.printf("   AW2 staffing %.6f now, %.6f with migration; closed %d shops, %d medical schools, %d universities"
                         + " and %d bakeries and care services%n",
                 res3RetailStaffing.shareNow, res3RetailStaffing.share, removed, closed, universitiesClosed, worksClosed);
@@ -7386,15 +7410,14 @@ public class SaveFileCheck {
     /** The seed of the city the weight is caused in (WholesaleFundingCheck's), on the Random path. */
     static final int CITY_WEIGHT_SEED = 22;
     /**
-     * ...the par of each of its three Term bonds, in thousands... MA2: 1,200, not 400: the households sell the desk what they hold of the city's
-     * paper, and at the held world prices they sold it 0.55 at m49 (main 6.6), the two weights never parting by the fixture's 1e-3 in 240 months
-     * (4.4e-4 at most); three times the paper is caused at m50 on main (7.4 bought, 0.150 apart) and m102 on MA2 (34.4 bought, 0.198 apart).
+     * Each auction's requested face in thousands. With a two-year bond among the terms, the desk's month-53 purchase
+     * has a different maturity mix from the bank's own book.
      */
-    static final double CITY_WEIGHT_BORROW = 1200;
+    static final double CITY_WEIGHT_BORROW = 400;
     /** ...their terms in years, and the month each is sold in: pieces of three maturities in the bank's book. */
-    static final int[] CITY_WEIGHT_YEARS = {30, 10, 5}, CITY_WEIGHT_MONTHS = {12, 20, 28};
+    static final int[] CITY_WEIGHT_YEARS = {30, 5, 2}, CITY_WEIGHT_MONTHS = {12, 20, 28};
     /** ...and the last month the city plays looking for a month the desk bought onto that book. */
-    static final int CITY_WEIGHT_LAST_MONTH = 120;
+    static final int CITY_WEIGHT_LAST_MONTH = 60;
 
     /** The bank's city book as its weight table shows it. */
     static Bank.WeightRow cityRow(Bank b) {
@@ -7489,17 +7512,23 @@ public class SaveFileCheck {
                 edited && old.getLoadFailure() == null && Double.compare(cityRow(o).weighted(), cityWeightRederived(old)) == 0
                         && Double.compare(cityRow(o).weighted(), rederived) == 0 && Double.compare(o.getCityBook(), b.getCityBook()) == 0);
 
-        // A month on: the running city, its reload and the old save's.
-        quietly(g::toggleNextMonth);
-        quietly(back::toggleNextMonth);
-        quietly(old::toggleNextMonth);
-        Bank gn = g.getBank(), bn = back.getBank(), on = old.getBank();
-        assertTrue("LE1: a month on, the reloaded city's bank lines, funding and weighted book are the running city's, to the bit",
-                java.util.Arrays.equals(gn.monthLinesToSave(), bn.monthLinesToSave()) && java.util.Arrays.equals(gn.fundingToSave(), bn.fundingToSave())
-                        && Double.compare(gn.getWeightedBook(), bn.getWeightedBook()) == 0);
-        assertTrue("LE1: ...and the old save's too: its bank stood over its capital target, so the rule its first month read at the top was free on either weight, and the month's first refresh struck the running city's book",
-                liveRatio > b.capitalTarget() && java.util.Arrays.equals(gn.monthLinesToSave(), on.monthLinesToSave())
-                        && Double.compare(gn.getWeightedBook(), on.getWeightedBook()) == 0);
+        // The old save reads its re-derived book on the first press, but either weight leaves the lending limit free.
+        boolean legacyLimitUnchanged = liveRatio > b.capitalTarget() && o.capitalRatio() > o.capitalTarget()
+                && Double.compare(o.lendingGrowthLimit(), liveGrowth) == 0;
+        for (int months = 1; months <= 2; months++) {
+            quietly(g::toggleNextMonth);
+            quietly(back::toggleNextMonth);
+            quietly(old::toggleNextMonth);
+            Bank gn = g.getBank(), bn = back.getBank(), on = old.getBank();
+            assertTrue("LE1: at month +" + months + " the reloaded city's bank lines, funding and weighted book are the running city's, to the bit",
+                    java.util.Arrays.equals(gn.monthLinesToSave(), bn.monthLinesToSave())
+                            && java.util.Arrays.equals(gn.fundingToSave(), bn.fundingToSave())
+                            && Double.compare(gn.getWeightedBook(), bn.getWeightedBook()) == 0);
+            assertTrue("LE1: at month +" + months + " the old save's first refresh has restored the running city's book, bank lines and funding, to the bit",
+                    legacyLimitUnchanged && java.util.Arrays.equals(gn.monthLinesToSave(), on.monthLinesToSave())
+                            && java.util.Arrays.equals(gn.fundingToSave(), on.fundingToSave())
+                            && Double.compare(gn.getWeightedBook(), on.getWeightedBook()) == 0);
+        }
         g.awaitSaves();
         back.awaitSaves();
         old.awaitSaves();

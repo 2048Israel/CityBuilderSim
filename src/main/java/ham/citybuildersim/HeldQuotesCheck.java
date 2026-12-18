@@ -719,7 +719,7 @@ public final class HeldQuotesCheck {
         quietly(() -> { young.run(); young.simulateMonths(2); });
         BuildingsTemplate fitted = null;
         for (BuildingsTemplate t : young.getBuildingManager().getTemplates()) {
-            if (t.getCategory() == BuildingType.ELECTRICITY || !t.hasRecipeChoice() || NewUnit.of(young, t).getElectricityConsumption() == NewUnit.standing(t).getElectricityConsumption()) continue;
+            if (t.getCategory() == BuildingType.ELECTRICITY || !t.hasRecipeChoice() || NewUnit.of(young, t, 1).getElectricityConsumption() == NewUnit.standing(t).getElectricityConsumption()) continue;
             young.setCashForTest(1e14);
             quietly(() -> young.buildStack(t, 2, false));
             BuildingsStacks stack = young.getBuildingManager().getStack(t);
@@ -727,10 +727,15 @@ public final class HeldQuotesCheck {
         }
         check("fixture: a 1900 city is building " + (fitted == null ? "nothing" : fitted.getName()) + " whose new unit draws unlike its template", fitted != null);
         if (fitted == null) return;
-        double far = 1_200;
+        double open = young.onSiteMonths(fitted);
+        check("fixture: the two units on site have a finite finish date", Double.isFinite(open) && open > 0);
+        if (!Double.isFinite(open) || open <= 0) return;
+        double far = Math.max(1_200, Math.ceil(open) + 1);
         double order = WorksValue.pendingPowerLoad(young, far), standing = NewUnit.standingWhile(() -> WorksValue.pendingPowerLoad(young, far)),
                 licence = licencePricing(() -> WorksValue.pendingPowerLoad(young, far));
-        check("fixture: its site draws one amount for an order, another inside a proposal's pricing and a licence's", order != standing && order != licence);
+        check("fixture: its site draws one amount for an order, another inside a proposal's pricing and a licence's"
+                + " (" + order + ", " + standing + ", " + licence + " at " + open + " months)",
+                order != standing && order != licence);
         for (int k = 0; k < 2; k++) {
             boolean orderFirst = k == 0;
             check("...each is its own in one reading, " + (orderFirst ? "the order first" : "the pricing first"), WorksValue.quotesHeldWhile(young, () -> {
@@ -741,7 +746,18 @@ public final class HeldQuotesCheck {
             }));
         }
         BuildingsTemplate t = fitted;
-        NewUnit unit = NewUnit.of(young, t), std = NewUnit.standing(t);
+        Supplier<OpeningTerms> appraisal = () -> {
+            Game.BuildQuote invoice = young.quoteBuild(t, 2);
+            var orderTerms = young.getBusinessInvestment().order(young.getSectors().byKey(t.getOperator()), invoice);
+            return new OpeningTerms(orderTerms.crew(), orderTerms.payroll(), orderTerms.unit().getElectricityConsumption(),
+                    orderTerms.power(), orderTerms.runningCosts());
+        };
+        OpeningTerms bare = WorksValue.bareWhile(appraisal);
+        check("fixture: the fitted order adds crew, payroll and power demand",
+                java.util.Arrays.stream(bare.crew()).anyMatch(jobs -> jobs > 0) && bare.payroll() > 0 && bare.watts() > 0);
+        check("the held opening's crew, payroll and power match the bare terms before and after warming",
+                WorksValue.quotesHeldWhile(young, () -> same(bare, appraisal.get()) && same(bare, appraisal.get())));
+        NewUnit unit = NewUnit.of(young, t, 1), std = NewUnit.standing(t);
         double billUnit = BuildAdvice.rawRunningCostAt(young, unit, 1), billStd = BuildAdvice.rawRunningCostAt(young, std, 1);
         check("fixture: the fitted unit's bill is not its template's", billUnit != billStd);
         check("...and each is its own in one reading, either first", WorksValue.quotesHeldWhile(young, () -> BuildAdvice.rawRunningCostAt(young, unit, 1) == billUnit
@@ -756,6 +772,8 @@ public final class HeldQuotesCheck {
                         && WorksValue.quotesHeldWhile(young, () -> same(outside, NewUnit.standingWhile(three)) && same(outside, licencePricing(three)) && same(outside, three.get())));
     }
 
+    private record OpeningTerms(long[] crew, double payroll, double watts, FleetEconomics.PowerChange power, double runningCosts) { }
+
     /** The works' power, each standing plant's output and the added ones', summed as powerSupplyDemand() says, against what it finds. */
     static boolean firmWrittenOut(Game g, Map<BuildingsTemplate, Long> added) {
         UtilitiesHandler u = g.getServicesManager().getUtilitiesHandler();
@@ -768,8 +786,8 @@ public final class HeldQuotesCheck {
             firm += stack.getQuantity() * t.getProduction1() * BuildAdvice.credit(g, t, share) * (t.isHydro() ? (staffed > 0 ? 1 : 0) : staffed);
         }
         for (Map.Entry<BuildingsTemplate, Long> e : added.entrySet()) {
-            NewUnit nu = NewUnit.of(g, e.getKey());
-            double staffed = BuildAdvice.staffing(nu, fill);
+            NewUnit nu = NewUnit.of(g, e.getKey(), 1);
+            double staffed = BuildAdvice.staffing(StackCrew.staged(g, nu, 0, e.getValue()), fill);
             if (e.getKey().getCategory() == BuildingType.ELECTRICITY)
                 firm += e.getValue() * nu.getProduction1() * BuildAdvice.credit(g, e.getKey(), share) * (e.getKey().isHydro() ? (staffed > 0 ? 1 : 0) : staffed);
         }
@@ -785,7 +803,7 @@ public final class HeldQuotesCheck {
         double cost = 0;
         for (Map.Entry<BuildingsTemplate, Long> e : change.entrySet()) {
             boolean more = e.getValue() > 0;
-            if (e.getValue() != 0) cost += e.getValue() * billOf(g, more ? NewUnit.of(g, e.getKey()) : NewUnit.standing(e.getKey()), more ? r1.getUtilisation() : r0.getUtilisation());
+            if (e.getValue() != 0) cost += e.getValue() * billOf(g, more ? NewUnit.of(g, e.getKey(), 1) : NewUnit.standing(e.getKey()), more ? r1.getUtilisation() : r0.getUtilisation());
         }
         for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) {
             if (!ConstructionControl.paves(t)) continue;
@@ -966,10 +984,16 @@ public final class HeldQuotesCheck {
         }
         // Read by what it offers: its pricer and its schedule are how it is priced, a fresh function each time (Auction.Ask.equals()).
         if (a instanceof Auction.Ask) return a.equals(b);
-        if (a instanceof Record || a instanceof Game.BuildQuote) {
+        if (a instanceof Record || a instanceof Game.BuildQuote
+                || a instanceof FleetPlan || a instanceof FleetPlan.ProjectedCity) {
             for (Class<?> c = a.getClass(); c != null && c != Object.class && c != Record.class; c = c.getSuperclass()) {
                 for (Field f : c.getDeclaredFields()) {
                     if (Modifier.isStatic(f.getModifiers())) continue;
+                    // The fitted-order fixture also compares the figures these caches return.
+                    if (a instanceof FleetPlan && switch (f.getName()) {
+                        case "opening", "economics", "power", "powerPriced" -> true;
+                        default -> false;
+                    }) continue;
                     try {
                         f.setAccessible(true);
                         if (!same(f.get(a), f.get(b))) return false;

@@ -1,4 +1,4 @@
-# SchoolAttendance.java - 143 lines · 5 methods · 4 constants · model
+# SchoolAttendance.java - 142 lines · 5 methods · 4 constants · model
 
 `ham/citybuildersim/SchoolAttendance.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -15,14 +15,13 @@
 > 
 > THE SHARE IS THE YEAR'S RATIO OVER TODAY'S, held at one. The model's today is every child and teen at school who has a seat (the seats say
 > how many: Education.FOUNDING_HIGH is the 95.8% of 2021's teens at high school, today's town's seats for them; FOUNDING_ELEMENTARY and
-> FOUNDING_MIDDLE seat every child). So a year's share is its ratio against today's own, and the 1900 founding seats each stage at its year's
-> share of today's seats (Education's FOUNDING_..._1900): a 1900 town's high places for its 10.2% are filled at today's 95.8% coverage and
-> its common school's for its .758 of the children at today's one, as today's town's are. From the last knot's January on the share is one,
-> the model every other city is on: the year each ratio first stood at today's.
+> FOUNDING_MIDDLE seat every child). A year's share is its ratio against today's own. The 1900 founding gives all three stages the same
+> seat count (Education.FOUNDING_BASIC_SEATS_1900), and more of those places can fill as attendance rises. From the last knot's January on
+> the share is one, the model every other city is on: the year each ratio first stood at today's.
 > 
 > TWO SERIES. The high school: grades 9-12 enrolled against the population aged 14 to 17, every school, public and private. The common
-> school's two stages (elementary and middle, one series, as EDU2's dials have them: the common school's upper grades taught the middle ones
-> until the junior high came in 1909): the public schools' enrolment against the population aged 5 to 17, the series EDU2's 71.9% is from.
+> school's two stages (elementary and middle, one series: the common school's upper grades taught the middle ones until the junior high came
+> in 1909): the public schools' enrolment against the population aged 5 to 17.
 > It counts the public schools alone, so the parochial schools' growth after 1940 reads as a dip (84.4 in 1939-40, 82.2 in 1959-60), and
 > its today, 94.9%, stands for the model's every child: the ratio to it is the share at school, private schools with the public.
 > 
@@ -36,47 +35,47 @@
 
 **Uses:** [ArrivalMix](ArrivalMix.md) (4), [EducationType](EducationType.md) (2), [Education](Education.md) (1)
 
-**Used by (3):** [Education](Education.md), [Game](Game.md), [SchoolAttendanceCheck](SchoolAttendanceCheck.md)
+**Used by (2):** [Game](Game.md), [SchoolAttendanceCheck](SchoolAttendanceCheck.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 49 | THE HIGH SCHOOL: grades 9-12 over the population aged 14 to 17 [D22-201.20] |
-| 67 | THE COMMON SCHOOL: the public schools over the population aged 5 to 17 [D22-201.10] |
-| 99 | THE LOOK-UP |
+| 48 | THE HIGH SCHOOL: grades 9-12 over the population aged 14 to 17 [D22-201.20] |
+| 66 | THE COMMON SCHOOL: the public schools over the population aged 5 to 17 [D22-201.10] |
+| 98 | THE LOOK-UP |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 52 | `SchoolAttendance.HIGH_TODAY` | `Education.FOUNDING_HIGH` | Today's high-school ratio, which the model's every teen stands for: fall 2021's 95.8%, the figure Education.FOUNDING_HIGH is (the same table and year). |
-| 55 | `SchoolAttendance.HIGH` | `List.of(new Knot(1900, 10.2, "1899-1900: 630 thousand in grades 9-12 of 6,152...` | The high school's knots, in year order; the last is the first year the ratio stood at today's, and from its January on the share is one. |
-| 70 | `SchoolAttendance.COMMON_TODAY` | `.949` | Today's common-school ratio, which the model's every child stands for: 2019-20's 94.9%, the table's latest. |
-| 73 | `SchoolAttendance.COMMON` | `List.of(new Knot(1900, 71.9, "1899-1900: the 71.9% Education.FOUNDING_ELEMENT...` | The common school's knots, elementary and middle alike, in year order; the last is today's, from whose January the share is one. |
+| 51 | `SchoolAttendance.HIGH_TODAY` | `Education.FOUNDING_HIGH` | Today's high-school ratio, which the model's every teen stands for: fall 2021's 95.8%, the figure Education.FOUNDING_HIGH is (the same table and year). |
+| 54 | `SchoolAttendance.HIGH` | `List.of(new Knot(1900, 10.2, "1899-1900: 630 thousand in grades 9-12 of 6,152...` | The high school's knots, in year order; the last is the first year the ratio stood at today's, and from its January on the share is one. |
+| 69 | `SchoolAttendance.COMMON_TODAY` | `.949` | Today's common-school ratio, which the model's every child stands for: 2019-20's 94.9%, the table's latest. |
+| 72 | `SchoolAttendance.COMMON` | `List.of(new Knot(1900, 71.9, "1899-1900: public school enrolment among 5- to ...` | The common school's knots, elementary and middle alike, in year order; the last is today's, from whose January the share is one. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 38 | 106 | **type** `public final class SchoolAttendance` | Who goes to school by year: the share of a basic stage's age who would take a seat there, in a city founded the 1900 way. |
-| 40 | 1 | `private SchoolAttendance()` |  |
-| 47 | 1 | **type** `public record Knot(int year, double percent, String note)` | One school year's ratio, at January of its year (the 1899-1900 school year at January 1900; a fall's at the January after it), as the table prints it, a percentage. |
+| 37 | 106 | **type** `public final class SchoolAttendance` | Who goes to school by year: the share of a basic stage's age who would take a seat there, in a city founded the 1900 way. |
+| 39 | 1 | `private SchoolAttendance()` |  |
+| 46 | 1 | **type** `public record Knot(int year, double percent, String note)` | One school year's ratio, at January of its year (the 1899-1900 school year at January 1900; a fall's at the January after it), as the table prints it, a percentage. |
 
-### THE HIGH SCHOOL: grades 9-12 over the population aged 14 to 17 [D22-201.20] (lines 49-66)
+### THE HIGH SCHOOL: grades 9-12 over the population aged 14 to 17 [D22-201.20] (lines 48-65)
 
-### THE COMMON SCHOOL: the public schools over the population aged 5 to 17 [D22-201.10] (lines 67-98)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 88 | 10 | `static { ... }` |  |
-
-### THE LOOK-UP (lines 99-143)
+### THE COMMON SCHOOL: the public schools over the population aged 5 to 17 [D22-201.10] (lines 66-97)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 102 | 8 | `public static List<Knot> seriesOf(EducationType type)` | The series a basic stage reads, or null for any other: the common school's for elementary and middle, the high school's for high. |
-| 112 | 3 | `public static double todayOf(List<Knot> series)` | Today's ratio a series is read against. |
-| 117 | 3 | `public static double shareOf(Knot knot, List<Knot> series)` | One knot's share: its ratio over today's, held at one. |
-| 126 | 17 | `public static double at(EducationType type, int month)` | The share of a basic stage's age who would go, in a game month (month 1 is January 1900, ArrivalMix.januaryOf()), in a city founded the 1900 way: the first knot's before its January; between two knots the shares inter... |
+| 87 | 10 | `static { ... }` |  |
+
+### THE LOOK-UP (lines 98-142)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 101 | 8 | `public static List<Knot> seriesOf(EducationType type)` | The series a basic stage reads, or null for any other: the common school's for elementary and middle, the high school's for high. |
+| 111 | 3 | `public static double todayOf(List<Knot> series)` | Today's ratio a series is read against. |
+| 116 | 3 | `public static double shareOf(Knot knot, List<Knot> series)` | One knot's share: its ratio over today's, held at one. |
+| 125 | 17 | `public static double at(EducationType type, int month)` | The share of a basic stage's age who would go, in a game month (month 1 is January 1900, ArrivalMix.januaryOf()), in a city founded the 1900 way: the first knot's before its January; between two knots the shares inter... |
 

@@ -665,16 +665,71 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
      */
     public double bankYield(String issuer, int months, double extraBonds, double dealDebt, double extraAssets) {
         if (bank == null || readings == null) return Double.POSITIVE_INFINITY;
-        double policy = readings.policyRate();
         BusinessDebtManager c = credit();
         double deal = Math.max(Math.max(0, extraBonds), dealDebt);
         double owed = c == null ? 0 : c.quarterPrincipal(issuer) + deal;
         double owned = c == null ? 0 : extraAssets > 0 ? Math.max(0, c.quarterAssets(issuer)) + extraAssets : c.quarterAssets(issuer);
         double lev = BusinessDebtManager.pricingLeverage(owed, owned);
+        return bankYieldAtLeverage(issuer, months, lev);
+    }
+
+    private double bankYieldAtLeverage(String issuer, int months, double lev) {
+        if (bank == null || readings == null) return Double.POSITIVE_INFINITY;
+        double policy = readings.policyRate();
+        BusinessDebtManager c = credit();
         return bank.loanRate(policy, months, Bank.RISK_BUSINESS)
                 + bank.concentrationCharge(policy, months, issuer)
                 + BusinessDebtManager.expectedLossSpread(lev, BusinessDebtManager.BOND_LOSS_GIVEN_DEFAULT)
                 + (c == null ? 0 : c.getRecordSurcharge(issuer));
+    }
+
+    /** Below this coupon neither the non-bank bidders nor the bank put in a bid. */
+    double projectCouponFloor(String sector, double loanRoom, double borrowed) {
+        double expectedLoss = defaultRate(sector, loanRoom, borrowed) * BusinessDebtManager.BOND_LOSS_GIVEN_DEFAULT;
+        return couponFloor(expectedLoss, bankYield(sector, CorporateBond.TERM_MONTHS, loanRoom, loanRoom, borrowed));
+    }
+
+    /** The same lower bound before the size of the project and its loan are known. */
+    double projectCouponFloor(String sector) {
+        return couponFloor(DEFAULT_RATE_FLOOR * BusinessDebtManager.BOND_LOSS_GIVEN_DEFAULT,
+                bankYieldAtLeverage(sector, CorporateBond.TERM_MONTHS, 0));
+    }
+
+    private double couponFloor(double expectedLoss, double bankFloor) {
+        if (readings == null) return bankFloor;
+        double nonBank = expectedLoss + Math.max(0, Math.min(readings.depositRate(), readings.worldRate()));
+        // Bidders subtract the loss and then their benchmark rate.
+        return Math.min(Math.nextDown(nonBank), bankFloor);
+    }
+
+    /** No cheaper issue can pay a higher coupon. Issuing costs per dollar fall as face grows. */
+    double projectCouponCeiling(double loanRate, double maxBond) {
+        return loanAllIn(loanRate) - issueCost(maxBond) / maxBond / TERM_YEARS;
+    }
+
+    /** The quoted bond can be ruled out without solving for its clearing yield. */
+    boolean projectCannotCarry(Bidders bidders, double loanRoom, double offered, double borrowed,
+                               double loanRate, double floor, java.util.function.DoublePredicate carries) {
+        if (carries.test(loanRate)) return false;
+        Demand whole = new Demand(bidders, offered, offered, loanRoom, borrowed);
+        Issue issue = cheaperIssue(whole, loanAllIn(loanRate));
+        if (issue == null || issueCost(issue.face()) >= issue.face()) return true;
+        double lo = floor, hi = issue.threshold();
+        if (carries.test(blendedProjectRate(issue, loanRate, hi))) return false;
+        for (int i = 0; i < 40 && hi - lo > 1e-12; i++) {
+            double mid = (lo + hi) / 2;
+            if (carries.test(blendedProjectRate(issue, loanRate, mid))) lo = mid;
+            else hi = mid;
+        }
+        // A failing coupon below the clearing yield and the issue's cap proves the order fails.
+        return issue.demand().total(hi) < issue.face() * (1 - 1e-12);
+    }
+
+    private static double blendedProjectRate(Issue issue, double loanRate, double coupon) {
+        double face = issue.face();
+        double loan = Math.max(0, issue.demand().deal - face);
+        double monthly = (face * coupon + (loan > 0 ? loan * loanRate : 0)) / 12;
+        return monthly * 12 / (face + loan);
     }
 
     /** True while the bank stands, has a branch, and is over its capital target: the only bank that buys. */
@@ -812,7 +867,7 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
     final class Demand {
         final Bidders who;
         final String issuer;
-        final double size, offered, el, deposit, world, premium, yearOfOutput, faceOutstanding, householdSpare;
+        final double size, offered, deal, extraAssets, el, deposit, world, premium, yearOfOutput, faceOutstanding, householdSpare;
         final String[] companies;
         final double[] cash, wealth, othersFace;
         final double bankYield, bankRoom;
@@ -835,7 +890,8 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
             this.issuer = who.issuer;
             this.size = size;
             this.offered = Math.max(size, offered);
-            double deal = Math.max(size, dealDebt);
+            this.deal = Math.max(size, dealDebt);
+            this.extraAssets = extraAssets;
             double pd = defaultRate(issuer, deal, extraAssets);
             // ...at a bond's loss given default (0.7.12, round 2).
             this.el = pd * BusinessDebtManager.BOND_LOSS_GIVEN_DEFAULT;
@@ -972,19 +1028,8 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
         Demand whole = new Demand(who, bondRoom, bondRoom, deal, extraAssets);
         double clearing = clearingYield(whole, bondRoom);
 
-        // The largest bond cheaper than the bank: from the top, the most the
-        // bids fill at the coupon that would still be cheaper at that size.
-        double s = bondRoom;
-        double bond = 0, threshold = Double.NaN;
-        Demand at = null;
-        for (int i = 0; i < 100 && s > 0; i++) {
-            Demand dm = i == 0 ? whole : new Demand(who, s, bondRoom, deal, extraAssets);
-            double t = loanAllIn - issueCost(s) / s / TERM_YEARS;
-            double filled = Math.min(bondRoom, dm.total(t));
-            if (filled >= s * (1 - ISSUE_ROUNDING)) { bond = s; threshold = t; at = dm; break; }
-            if (!(filled > 0)) break;
-            s = filled;
-        }
+        Issue issue = cheaperIssue(whole, loanAllIn);
+        double bond = issue == null ? 0 : issue.face();
         double coupon = Double.NaN;
         if (bond > 0) {
             /*
@@ -998,7 +1043,7 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
              * read strictly, "cheaper" refused every such bond on a rounding
              * error, and with it every issue whose marginal buyer was the world.
              */
-            coupon = Math.min(clearingYield(at, bond), threshold);
+            coupon = Math.min(clearingYield(issue.demand(), bond), issue.threshold());
             // A bond that raises less than it costs is not a bond anybody brings,
             // nor one dearer than the loan.
             if (Double.isNaN(coupon) || issueCost(bond) >= bond || allIn(bond, coupon) > loanAllIn + CHEAPER_BY) bond = 0;
@@ -1007,6 +1052,21 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
         double loan = Math.min(amount, loanRoom) - bond;
         return new BusinessDebtManager.Plan(sector, amount, bond, coupon, allIn(bond, coupon),
                 Math.max(0, loan), loanRate, loanAllIn, issueCost(bond), clearing, extraAssets, deal, bondRoom);
+    }
+
+    private record Issue(double face, double threshold, Demand demand) {}
+
+    /** The largest bond cheaper than the bank, from the top down to what the bids fill. */
+    private Issue cheaperIssue(Demand whole, double loanAllIn) {
+        double size = whole.offered;
+        for (int i = 0; i < 100 && size > 0; i++) {
+            Demand demand = i == 0 ? whole : new Demand(whole.who, size, whole.offered, whole.deal, whole.extraAssets);
+            double threshold = loanAllIn - issueCost(size) / size / TERM_YEARS;
+            double filled = Math.min(whole.offered, demand.total(threshold));
+            if (filled >= size * (1 - ISSUE_ROUNDING)) return new Issue(size, threshold, demand);
+            size = filled;
+        }
+        return null;
     }
 
     /**

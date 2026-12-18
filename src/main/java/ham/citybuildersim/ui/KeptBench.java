@@ -2968,6 +2968,39 @@ public final class KeptBench {
         return find(column, Label.class, x -> x.getText() != null && x.getText().contains(part)) != null;
     }
 
+    /** The heading, number and breakdown in the selected Build card's staff figure. */
+    public List<String> buildStaffFigure() {
+        VBox figure = find(column, VBox.class, box -> box.getChildren().size() == 3
+                && box.getChildren().getFirst() instanceof Label title
+                && ("STAFF".equals(title.getText()) || "NET STAFF".equals(title.getText())));
+        return figure == null ? List.of() : List.of(((Label) figure.getChildren().getFirst()).getText(),
+                ((Label) ((HBox) figure.getChildren().get(1)).getChildren().getLast()).getText(),
+                ((Label) figure.getChildren().getLast()).getText());
+    }
+
+    /** The order bar's needs label, under the combined price. */
+    public String buildOrderNeeds() {
+        VBox quote = find(column, VBox.class, box -> box.getChildren().size() == 3
+                && box.getChildren().get(1) instanceof Label price && price.getText().contains(" total · Treasury ")
+                && box.getChildren().getLast() instanceof Label);
+        return quote == null ? "" : ((Label) quote.getChildren().getLast()).getText();
+    }
+
+    /** Whether the selected card's open needs line starts with these posts. */
+    public boolean buildCardNeedsSays(String posts) {
+        return find(column, Label.class, label -> label.getText() != null && label.getText().startsWith(posts)
+                && (label.getText().contains(" · Upkeep and wages ") || label.getText().contains(" · saves ")
+                    || label.getText().endsWith(" · No upkeep or wages"))) != null;
+    }
+
+    /** The value next to the named stat in the open Build card. */
+    public String buildStatValue(String name) {
+        HBox row = find(column, HBox.class, box -> box.getChildren().size() == 3
+                && box.getChildren().getFirst() instanceof Label title && name.equals(title.getText())
+                && box.getChildren().getLast() instanceof Label);
+        return row == null ? null : ((Label) row.getChildren().getLast()).getText();
+    }
+
     /** What is dialled up of a building now (BuildScreen.orderQty). */
     public long buildDialled(String building) {
         return ui.buildScreen.orderQty.getOrDefault(building, 0L);

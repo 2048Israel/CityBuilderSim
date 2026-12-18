@@ -3,6 +3,7 @@ package ham.citybuildersim.sectors;
 import ham.citybuildersim.BuildingType;
 import ham.citybuildersim.BuildingsTemplate;
 import ham.citybuildersim.BusinessInvestment;
+import ham.citybuildersim.Fitout;
 import ham.citybuildersim.Formats;
 import ham.citybuildersim.Game;
 import ham.citybuildersim.Good;
@@ -735,7 +736,7 @@ public final class Retail extends Sector {
         Staffing staffingHold = null;
         BuildingsTemplate best = null;
         double bestScore = 0, demandAtOpening = 0;
-        long bestCloses = 0;
+        int bestQuantity = 0;
 
         /*
          * EVERY FORMAT IS WEIGHED ON ONE SHORTAGE, AND ORDERED WITH THE HEADROOM TO SPARE (ASH3, Ashbourne finding 6).
@@ -760,29 +761,31 @@ public final class Retail extends Sector {
             double forecast = forecastOf[i++];
             if (t.getCoverage() <= 0 || !shortSomewhere) continue;
 
-            double monthlyIncome = t.getCoverage() * rate * (storeSellPrice - getFoodPrice());
-            // ...and one the city could staff (0.7.18; see Sector.staffing()), or the order that closes the town's gap
-            // could, where one could not (REV-ASH3; Sector.staffableCount(): with 500 baskets short one 480-basket store at
-            // 79% fails, and the pair that closes the gap, at 75%, does all of it).
-            Staffing staffing = staffing(t);
+            int wanted = plans.orderSize(forecast * (1 + BusinessInvestment.TARGET_HEADROOM) - supply,
+                    t.getCoverage() * rate, t);
             long closes = unitsAtTheFill(t);
-            boolean atItsClose = false;
-            if (!staffing.passes() && closes > 1) {
-                Staffing closing = staffing(t, closes);
-                if (closing.passes()) atItsClose = true;
+            // A store that can meet the hunger gate only at the close may order that many (REV-ASH3).
+            Staffing one = closes > wanted || wanted == 0 ? staffing(t, 1) : null;
+            boolean atItsClose = one != null && !one.passes() && closes > Math.max(1, wanted)
+                    && staffing(t, closes).passes();
+            if (atItsClose) wanted = (int) Math.min(closes, plans.plotsAvailableFor(t));
+            int staffed = staffableCount(t, wanted);
+            if (staffed == 0) {
+                if (one == null) one = staffing(t, 1);
+                if (wanted > 0 || !(one.passes() || atItsClose)) {
+                    staffingHold = Staffing.held(staffingHold, one);
+                    continue;
+                }
             }
-            if (!staffing.passes() && !atItsClose) {
-                staffingHold = Staffing.held(staffingHold, staffing);
-                continue;
-            }
-            double cost = plans.getCostOf(t, 1);
+            BusinessInvestment.OpeningOrder order = plans.order(this, t, Math.max(1, staffed));
+            double cost = order.cashCost();
             if (cost <= 0) continue;
-            double score = monthlyIncome / cost;
+            double score = order.count() * grossMargin(t, plans) / cost;
             if (score > bestScore) {
                 bestScore = score;
                 best = t;
                 demandAtOpening = forecast;
-                bestCloses = atItsClose ? closes : 0;
+                bestQuantity = staffed;
             }
         }
 
@@ -793,28 +796,10 @@ public final class Retail extends Sector {
             return BusinessInvestment.Decision.no(sector, "what the shops can hand over is ahead of what is wanted");
         }
 
-        int quantity = plans.orderSize(demandAtOpening * (1 + BusinessInvestment.TARGET_HEADROOM) - supply,
-                best.getCoverage() * rate, best);
-        if (quantity <= 0) return BusinessInvestment.Decision.noLand(sector, plans.landReason(best));
-        // A format the city could staff only as the order that closes the gap is ordered at least that many, as the land
-        // allows (REV-ASH3)...
-        if (bestCloses > quantity) quantity = (int) Math.min(bestCloses, plans.plotsAvailableFor(best));
-        // No more of them than the city could staff together (0.7.18)...
-        quantity = staffableCount(best, quantity);
-        // ...and none where the land holds fewer than close the gap: held as the one store is.
-        if (quantity <= 0) {
-            Staffing one = staffing(best);
-            return BusinessInvestment.Decision.unstaffed(sector, one, one.why());
-        }
-
-        BusinessInvestment.Decision order = new BusinessInvestment.Decision(sector, best, quantity,
+        if (bestQuantity <= 0) return BusinessInvestment.Decision.noLand(sector, plans.landReason(best));
+        return staffedOrder(new BusinessInvestment.Decision(sector, best, bestQuantity,
                 String.format("%,.0f baskets forecast against %,.0f the shops can hand over", demandAtOpening, supply),
-                true);
-        // ...carrying the gate itself, asked of each count the money would cut it to, and the count that closes the gap where
-        // the order is at or past it (REV-ASH3's third look; BusinessInvestment.Decision.staffs()): the pass is two stretches.
-        long closesBest = unitsAtTheFill(best);
-        BuildingsTemplate format = best;
-        return order.staffedBy(closesBest > 1 && quantity >= closesBest ? closesBest : 0, n -> staffing(format, n).passes());
+                true));
     }
 
     /**
@@ -937,11 +922,17 @@ public final class Retail extends Sector {
 
     /** What a store would clear a month: the baskets it can hand over at the operating rate, at the shelf price over the food (0.7.43; every covered customer until then), less its staff at today's wages (0.7.106) - and a Filling Station's margin on the litres it can sell (0.7.83; stationEarns()) less its staff. The investment test's figure. ...for one new building already resolved (QN1): its own posts are the staff. */
     @Override
-    public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans) {
+    protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order) {
+        long n = order.count();
         BuildingsTemplate t = u == null ? null : u.template();
-        double staff = plans == null ? 0 : plans.wageBillFor(u);
-        if (isStation(t)) return stationEarns(t, plans) - staff;
-        return t.getCoverage() * handOverRate() * (storeSellPrice - getFoodPrice()) - staff;
+        double margin = isStation(t) ? stationEarns(t, plans, n, order.fit(), 0) : n * grossMargin(t, plans);
+        return margin - order.payroll();
+    }
+
+    /** The margin per store or station before its opening payroll, independent of the count ordered. */
+    public double grossMargin(BuildingsTemplate t, BusinessInvestment plans) {
+        if (isStation(t)) return stationEarns(t, plans);
+        return t.getCoverage() * handOverRate() * (storeSellPrice - getFoodPrice());
     }
 
     /** A Filling Station is not sold by the shops' rules (0.7.83, star O6): it serves the drivers' litres, not the baskets they measure. */
@@ -1246,20 +1237,36 @@ public final class Retail extends Sector {
     /**
      * A station's earnings a month, for the interest test (0.7.83): the
      * litres it would sell - its typical throughput at the operating rate
-     * (handOverRate(), full with no rate yet), or the forecast's litres the
-     * stations standing cannot sell, if fewer (litresForecast()) - at what it
+     * (handOverRate(), full with no rate yet), or the forecast's litres past
+     * the stations standing and already committed, if fewer - at what it
      * keeps of a litre: the pump price less the sales tax it remits and the
      * wholesale, which is the wholesale times PUMP_MARGIN, at today's
      * wholesale. Gross of its posts, as a shop's margin is. A 350,000-litre
      * station in a village that burns 15,000 earns on the 15,000.
      */
     public double stationEarns(BuildingsTemplate t, BusinessInvestment plans) {
-        if (!isStation(t)) return 0;
-        double litre = markets == null ? Double.NaN : markets.get(Good.PETROL).landedPrice();
-        if (!Double.isFinite(litre) || litre <= 0) return 0;
+        return stationEarns(t, plans, 1, null, 0);
+    }
+
+    /** Value one whole forecourt order against the shared gap. A site's own pumps may already be counted. */
+    public double stationEarns(BuildingsTemplate t, BusinessInvestment plans, long count, Fitout fit, long onSite) {
+        if (!isStation(t) || count <= 0) return 0;
+        double margin = stationMarginPerLitre();
+        if (!(margin > 0)) return 0;
         double rate = handOverRate();
-        double unsold = Math.max(0, litresForecast(t, plans) - stationLitres() * rate);
-        return Math.min(t.pumpLitres() * rate, unsold) * litre * PUMP_MARGIN;
+        double supplied = (stationLitres() + stationLitresOnSite() - onSite * t.pumpLitres()) * rate;
+        double unsold = Math.max(0, litresForecast(t, plans, count, fit) - supplied);
+        return Math.min(count * t.pumpLitres() * rate, unsold) * margin;
+    }
+
+    /** A search ceiling valid even when a larger order sees more drivers at its later opening. */
+    public double stationMarginAtCapacity(BuildingsTemplate t) {
+        return t.pumpLitres() * handOverRate() * stationMarginPerLitre();
+    }
+
+    private double stationMarginPerLitre() {
+        double litre = markets == null ? Double.NaN : markets.get(Good.PETROL).landedPrice();
+        return Double.isFinite(litre) && litre > 0 ? litre * PUMP_MARGIN : 0;
     }
 
     /**
@@ -1269,11 +1276,19 @@ public final class Retail extends Sector {
      * to what the city could house. Without a city to read, last month's.
      */
     public double litresForecast(BuildingsTemplate station, BusinessInvestment plans) {
+        return litresForecast(station, plans, 1, null);
+    }
+
+    private double litresForecast(BuildingsTemplate station, BusinessInvestment plans, long count, Fitout fit) {
         double litres = rPumpLitres + rQueueLitres;
         if (game == null || plans == null || station == null || population <= 0) return litres;
-        double lead = plans.leadTime(station, 1, game.getBuildingOutputAtEveryPost());
+        double growth = plans.getPopulationGrowth();
+        if (growth == 0) return litres;
+        double siteOutput = game.getBuildingOutputAtEveryPost();
+        double lead = fit == null ? plans.leadTime(station, count, siteOutput)
+                : plans.leadTime(station, count, siteOutput, fit);
         double months = lead + BusinessInvestment.horizonFor(lead);
-        double projected = Math.min(population + plans.getPopulationGrowth() * months,
+        double projected = Math.min(population + growth * months,
                 Math.max(population, plans.reachablePopulation()));
         return litres * projected / population;
     }
@@ -1302,17 +1317,19 @@ public final class Retail extends Sector {
         if (!(forecast > supply * (1 + BusinessInvestment.TARGET_HEADROOM))) {
             return BusinessInvestment.Decision.no(sector, "the stations can sell what the drivers burn");
         }
-        Staffing staffing = staffing(best);
-        if (!staffing.passes()) return BusinessInvestment.Decision.unstaffed(sector, staffing, staffing.why(best.getName()));
-        if (!(stationEarns(best, plans) > 0) || plans.getCostOf(best, 1) <= 0) {
+        int wanted = plans.orderSize(forecast - supply, best.pumpLitres() * rate, best);
+        int quantity = staffableCount(best, wanted);
+        if (quantity <= 0) {
+            Staffing one = staffing(best, 1);
+            if (wanted > 0 || !one.passes()) return BusinessInvestment.Decision.unstaffed(sector, one, one.why(best.getName()));
+        }
+        if (!(stationMarginPerLitre() > 0) || plans.getCostOf(best, 1) <= 0) {
             return BusinessInvestment.Decision.no(sector, "no wholesale petrol price to sell at");
         }
-        int quantity = plans.orderSize(forecast - supply, best.pumpLitres() * rate, best);
-        if (quantity <= 0) return BusinessInvestment.Decision.noLand(sector, plans.landReason(best));
-        quantity = staffableCount(best, quantity);
-        return new BusinessInvestment.Decision(sector, best, quantity,
+        if (wanted <= 0) return BusinessInvestment.Decision.noLand(sector, plans.landReason(best));
+        return staffedOrder(new BusinessInvestment.Decision(sector, best, quantity,
                 String.format("%,.0f L of petrol a month forecast against %,.0f L the stations can sell", forecast, supply),
-                true);
+                true));
     }
 
     /* ===================================================================

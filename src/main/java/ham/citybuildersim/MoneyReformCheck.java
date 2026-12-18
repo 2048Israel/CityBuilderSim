@@ -200,6 +200,7 @@ public class MoneyReformCheck {
         modelGates();
         pressGates();
         gateGuard();
+        heldBuildAndRefit();
 
         out.println();
         if (fails == 0) {
@@ -1046,6 +1047,54 @@ public class MoneyReformCheck {
         readsProved(pinned, members, doors);
     }
 
+    private static void heldBuildAndRefit() {
+        Game g = new Game(GameFiles.scratch("money-reform-held-build-and-refit"));
+        PrintStream was = System.out;
+        System.setOut(new PrintStream(java.io.OutputStream.nullOutputStream()));
+        boolean ready, unchanged, heldRun, heldRefit, heldFunding, heldGesture, fresh;
+        try {
+            g.run();
+            BuildingManager buildings = g.getBuildingManager();
+            BuildingsTemplate bakery = buildings.getTemplateByName("Bakery");
+            if (buildings.getStack(bakery) == null) buildings.addStack(bakery, 1, true);
+            String drive = FittingCheck.DRIVE;
+            buildings.getStack(bakery).setUnfitted(drive, 1);
+            Map<BuildingsTemplate, Long> requests = Map.of(buildings.getTemplateByName("Gravel Road"), 1L);
+            Game.BuildRun run = g.quoteBuildRun(requests);
+            Game.CityRefit fitting = g.quoteCityRefit(bakery, drive);
+            Auction.Cap cap = Auction.Cap.FILL;
+            g.setCashForTest(run.readyInvoice() - 1);
+            GapFunding.Quote bill = GapFunding.bill(g, 1, Game.BUILD_NOTE_MONTHS, cap);
+            int before = g.moneyEpoch();
+            ready = run.ready() == 1 && run.readyInvoice() > 1 && fitting.cost() > 0 && bill.covers();
+            g.reformCurrencyForTest(10);
+            int now = g.moneyEpoch();
+            Game.BuildRun currentRun = g.quoteBuildRun(requests);
+            Game.CityRefit currentFitting = g.quoteCityRefit(bakery, drive);
+            double[] print = g.moneyPrint();
+            int receipts = g.getReceiptSerial();
+            long refused = g.gatesRefused();
+            heldRun = g.placeBuildRun(now, run, null, null) == null;
+            heldRefit = g.placeCityRefit(now, fitting).refusal() != null;
+            heldFunding = g.placeBuildRun(now, currentRun, bill, cap) == null;
+            heldGesture = g.placeBuildRun(before, currentRun, null, null) == null
+                    && g.placeCityRefit(before, currentFitting).refusal() != null;
+            unchanged = g.gatesRefused() == refused + 5 && java.util.Arrays.equals(print, g.moneyPrint())
+                    && g.getReceiptSerial() == receipts && g.getFittings().onSite(bakery.getId(), drive) == 0;
+            g.setCashForTest(Founding.WEALTHY_CASH / 10);
+            Game.BuildRunResult built = g.placeBuildRun(now, g.quoteBuildRun(requests), null, null);
+            Game.CityRefitResult fitted = g.placeCityRefit(now, g.quoteCityRefit(bakery, drive));
+            fresh = built.placed() == 1 && fitted.refusal() == null && fitted.replacement() == null
+                    && g.getFittings().onSite(bakery.getId(), drive) == 1;
+        } finally {
+            System.setOut(was);
+        }
+        assertTrue("fixture: the held build, fitting and capped bill were valid before the reform", ready);
+        assertTrue("an old build offer, refit offer, funding quote and gesture are each refused", heldRun && heldRefit && heldFunding && heldGesture);
+        assertTrue("the five refusals kept cash, debt, and construction unchanged", unchanged);
+        assertTrue("a fresh offer and gesture can build and fit once in the new unit", fresh);
+    }
+
     /**
      * Every pinned read proved by its code, not tried (REV-CUR1 delta 10): no path from it, through any override, callee or callback it may
      * run, writes a field the window's money print reads (Flow). Delta 9 ran each read once with plain arguments and counted a throw as a
@@ -1112,6 +1161,8 @@ public class MoneyReformCheck {
             else if (p == MoneyDraft.class) a[i] = new MoneyDraft(1, epochAt < 0 ? stale : now);
             else if (p == List.class) a[i] = List.of();
             else if (p == Game.class) a[i] = g;
+            else if (p == Game.BuildRun.class) a[i] = g.quoteBuildRun(Map.of());
+            else if (p == Game.CityRefit.class) a[i] = g.quoteCityRefit(null, null);
             else if (p == GapFunding.Quote.class) a[i] = quote;
             else if (p == Auction.Cap.class) a[i] = Auction.Cap.DEFAULT;
             else if (p == Borrowing.Ask.class) a[i] = new Borrowing.Ask("Term", null, 10, 1, Auction.Cap.DEFAULT, false, false);
@@ -2151,6 +2202,8 @@ public class MoneyReformCheck {
             Game.handleForeignForCash(int,java.lang.String,double,int,double,boolean)java.lang.String
             Game.handleForeignForCash(int,java.lang.String,java.lang.String,double,int,double,boolean)java.lang.String
             Game.onTheOverdraft(int,double,java.util.function.Supplier,java.lang.Object)java.lang.Object Game.paveRoads(int,long)boolean
+            Game.placeBuildRun(int,Game.BuildRun,GapFunding.Quote,Auction.Cap)Game.BuildRunResult
+            Game.placeCityRefit(int,Game.CityRefit)Game.CityRefitResult
             Game.reformCurrency(double,int)boolean Game.resolveBank(int)double Game.restartShell(int,int)boolean
             Game.sellForeignCurrency(MoneyDraft,java.lang.String)double GapFunding.issue(Game,GapFunding.Quote,Auction.Cap)java.lang.String
             GapFunding.issueThen(Game,GapFunding.Quote,Auction.Cap,java.lang.Runnable)boolean
@@ -2444,10 +2497,14 @@ public class MoneyReformCheck {
             Game.doorPriceOf(BuildingsTemplate,long)double
             Game.grantPerStudentUnder(TaxPolicy.GrantBasis,double)double Game.honestLine(Debt,Buyback.Result)Buyback.HonestLine
             Game.interestTest(java.lang.String,BuildingsTemplate,long,double,double)Game.InterestTest Game.landCashGap(java.util.List)double
+            Game.financingOf(java.lang.String,BusinessInvestment.OpeningOrder)double[]
             Game.landTopUpCovers(java.util.List)boolean
             Game.lenderTest(java.lang.String,BuildingsTemplate,double,HousingMarket.Forecast)Game.LenderTest
             Game.preferredOfferNoWarrants()java.lang.String Game.preferredOfferShortBy()double Game.quoteBuild(BuildingsTemplate,long)Game.BuildQuote
             Game.quoteBuildOn(BuildingsTemplate,long,int)Game.BuildQuote Game.quoteBuyOut(BuildingsTemplate,long)Game.BuyOutQuote
+            Game.quoteBuildRun(java.util.Map)Game.BuildRun Game.quoteBuildWithFitout(Fitout,long)Game.BuildQuote
+            Game.quoteBuildWithPlan(FleetPlan)Game.BuildQuote Game.planOpening(Fitout,long,int)FleetPlan
+            Game.quoteCityRefit(BuildingsTemplate,java.lang.String)Game.CityRefit
             Game.quoteBuyback(Debt,double,double)Buyback.Result Game.quoteBuybackAtRest(Debt,double,double)Buyback.Result
             Game.quoteDemolition(BuildingsTemplate,long)Game.DemolitionQuote Game.quoteForeign(java.lang.String,double,int,double)DebtQuote
             Game.quoteFitting(Equipment)double Game.quoteFloatingNote(double,int,double,Auction.Cap)DebtQuote
@@ -2464,6 +2521,18 @@ public class MoneyReformCheck {
             GapFunding.name(GapFunding.Way,int)java.lang.String GapFunding.overdraft(Game,double)GapFunding.Quote
             GapFunding.paper(Game,GapFunding.Way,double,int,Auction.Cap)GapFunding.Quote GapFunding.terms(GapFunding.Way)int[] GapFunding.termsInMonths(GapFunding.Way)int[]
             TreasuryFund.valueAfterToRaise(double)double
+            = read: fit alternatives are priced in the current unit, with foreign terms held for one decision. The next decision after a reform quotes in the new unit. The settlement gate checks the epochs and reprices before payment.
+            Game.openingFitInvoices(long)java.util.function.ToDoubleFunction
+            = read: the construction and fitting quotes and their result records expose the terms and what was placed; their settlement has its own gate
+            Bank.feesForNewBranches(long,long)double Game.buildersSalesRate()double Game.fittingSupplierRate(Good)double
+            Game.BuildQuote.plan()FleetPlan Game.BuildQuote.unitsBeyondYard()double
+            Game.BuildRun.needs()double[] Game.BuildRun.ready()int Game.BuildRun.readyInvoice()double
+            Game.BuildRun.requested()java.util.Map Game.BuildRun.rows()java.util.Map Game.BuildRun.stop()Game.BuildResult Game.BuildRun.total()double
+            Game.BuildRunResult.issued()boolean Game.BuildRunResult.placed()int Game.BuildRunResult.replacement()Game.BuildRun
+            Game.BuildRunResult.stop()Game.BuildResult Game.CityRefit.cost()double Game.CityRefit.epoch()int Game.CityRefit.gain()double
+            Game.CityRefit.jobs()java.util.List Game.CityRefit.plan()FleetPlan Game.CityRefit.purchases()java.util.Map
+            Game.CityRefitResult.refusal()MoneyText Game.CityRefitResult.replacement()Game.CityRefit
+            GapFunding.Quote.term()int GapFunding.Quote.way()GapFunding.Way Investor.getName()java.lang.String
             = read: a value's own parts: a record's, a quote's or a plan's fields and sums
             Bank.EquityMovement.absorbed()double Bank.EquityMovement.addsUp()boolean Bank.EquityMovement.allowanceOpened()double
             Bank.EquityMovement.boughtBack()double Bank.EquityMovement.closing()double Bank.EquityMovement.discountRestruck()double
@@ -2562,7 +2631,7 @@ public class MoneyReformCheck {
             Bank.Preferred.copy()Bank.Preferred : DataSave
             Exchange.State.copy()Exchange.State : DataSave
             Game.<init>()void : ui/UserInterface
-            Game.<init>(GameFiles)void : CpiCoverageFinding CpiReferenceFinding KeptPaperFixture LongPlaytest ReformFields ReformFlowTwin ReformPanelTwin ReformPayments ReformTwin ReplayCity ShadowBasket ui/PagePictures ui/UiProbe ui/UserInterface
+            Game.<init>(GameFiles)void : CpiCoverageFinding CpiReferenceFinding KeptPaperFixture LongPlaytest OrderSettlementCases ReformFields ReformFlowTwin ReformPanelTwin ReformPayments ReformTwin ReplayCity ShadowBasket ui/PagePictures ui/UiProbe ui/UserInterface
             Game.<init>(GameFiles,Founding)void : LongPlaytest ReformDials
             Game.autosave(java.lang.String)void : ui/UiProbe
             Game.autosaveStatus()java.lang.String : ui/UserInterface
@@ -2571,12 +2640,12 @@ public class MoneyReformCheck {
             Game.exitAllowed(GameFiles.Result)boolean : ui/UserInterface
             Game.keepAutosaveIn(int,SaveHeader,java.util.function.Consumer)void : ui/UserInterface
             Game.keepReplayMap()Game.ReplayMap : ReplayCity
-            Game.licenceFeesForSave()java.util.Map : RecipeChanges
+            Game.licenceFeesForSave()java.util.Map : LicenceFees RecipeChanges
             Game.loadGame(int)void : LongPlaytest ui/PagePictures
             Game.loadGameSave(int)void : CpiCoverageFinding KeptPaperFixture LongPlaytest ReformFields ReformPayments ReplayCity ui/UiProbe ui/UserInterface
             Game.markReplayCopy()void : ReplayCity
             Game.newGame()void : CpiCoverageFinding ReformFlowTwin ReformPanelTwin ReformPayments ReformTwin
-            Game.newGame(Founding)void : CpiReferenceFinding ui/UserInterface
+            Game.newGame(Founding)void : CpiReferenceFinding OrderSettlementCases ui/UserInterface
             Game.prepareSaveForChecks(int,java.lang.String)SaveWriter.Job : KeptPaperFixture
             Game.recordingFolder()java.nio.file.Path : ui/InputRecorder ui/LaunchNoteBench ui/MapBench ui/ReplayMode ui/ReplayMoveProbe
             Game.reformCurrency(double)boolean : ReformDials
@@ -2661,6 +2730,7 @@ public class MoneyReformCheck {
             Game.handleLongBondForCash(double,int,double,Auction.Cap)java.lang.String : AutoBuilder
             Game.handleLongBondLogic(double,int,double)java.lang.String : LongPlaytest
             Game.handleLongBondLogic(double,int,double,Auction.Cap)java.lang.String : ReformPayments ReformTwin
+            Game.largestMonotoneSlice(long,long,java.util.function.LongPredicate)long : AutoBuilder
             Game.handleMediumBondLogic(double,int,double)java.lang.String : LongPlaytest
             Game.handleMediumBondLogic(double,int,double,Auction.Cap)java.lang.String : ReformTwin
             Game.handleTBillLogic(double,int,double)java.lang.String : LongPlaytest
@@ -2690,7 +2760,7 @@ public class MoneyReformCheck {
             Game.resolveBank()double : LongPlaytest
             Game.restoreTreasuryMonth(double[])void : ReformFields
             Game.setAutoSubsidised(java.lang.String,boolean)void : LongPlaytest
-            Game.setCashForTest(double)void : CpiReferenceFinding KeptPaperFixture LongPlaytest ReformDials ReformFields ReformFlowTwin ReformPayments ReformTwin
+            Game.setCashForTest(double)void : CpiReferenceFinding KeptPaperFixture LongPlaytest OrderSettlementCases ReformDials ReformFields ReformFlowTwin ReformPayments ReformTwin
             Game.settleConstructionControl(ConstructionControl.Events)void : SimulationEngine
             Game.settleCrewsOnSites()void : SimulationEngine
             Game.settleForeignCrews(Game.ForeignOffer,double)void : SimulationEngine

@@ -195,24 +195,32 @@ public final class EquipmentFit {
      * a fitted building of the template could run less that of the best an unfitted one could, at the city's prices (Recipes.gainOf()), and
      * nothing for one that is not the template's recipe piece.
      */
-    private static double gainOf(Game game, BuildingsTemplate t, Equipment piece, Set<String> proposed) {
-        if (!game.foundedUnfitted()) return grossGainOf(game, t, piece);
+    private record Opening(Set<String> fitted, Set<String> looseFitted, long quantity, long completing, boolean legacy,
+                           java.util.function.ToDoubleFunction<Fitout> invoice, FleetPlan.ProjectedCity ahead) {}
+
+    static double gainForRefit(Game game, BuildingsTemplate t, Equipment piece, FleetPlan plan) {
+        return gainOf(game, t, piece, null, plan);
+    }
+
+    private static double gainOf(Game game, BuildingsTemplate t, Equipment piece, Opening proposed, FleetPlan refit) {
+        if (!game.foundedUnfitted()) return grossGainOf(game, t, piece) * (proposed == null ? 1 : proposed.quantity());
         boolean recipePiece = piece.getId().equals(t.recipePieceId());
         // A piece that ends a form keeps its form's gain though a recipe needs it (R1c; RecipeCheck 6), but the horse form's gain is a recipe
         // change, the feed and hands it saves less the tractor's fuel (R1d call 7), so the tractor is judged on that comparison, its rent with it.
-        if (t.changeNeeds(piece.getId()) || recipePiece && (piece.getEnds() == null || piece.getEnds() == Equipment.Form.FARM_HORSES)) {
-            return proposed == null ? RecipeChanges.netGainForRefit(game, t, piece)
-                    : RecipeChanges.netGainForSet(game, t, piece, proposed);
+        if (t.changeNeeds(piece.getId()) || recipePiece || piece.getEnds() != null) {
+            return proposed == null ? RecipeChanges.netGainForRefit(game, t, piece, refit)
+                    : RecipeChanges.netGainForSet(game, t, piece, proposed.fitted(), proposed.looseFitted(),
+                            proposed.quantity(), proposed.completing(), proposed.legacy(), proposed.ahead());
         }
-        if (piece.getEnds() == null) return 0;
-        double gross = grossGainOf(game, t, piece);
-        return gross - (game.foundedUnfitted()
-                ? LicenceFees.onGain(piece.getSince(), game.getMonth(), game.getResearch(), gross) : 0);
+        return 0;
     }
 
     /** Gain before patent rent, also used to bill the pieces actually fitted (R2c). */
     static double grossGainOf(Game game, BuildingsTemplate t, Equipment piece) {
-        if (game.foundedUnfitted() && t.changeNeeds(piece.getId())) return RecipeChanges.gainOf(game, t, piece);
+        if (game.foundedUnfitted() && t.changeNeeds(piece.getId())) {
+            double gain = RecipeChanges.gainOf(game, t, piece);
+            return piece.getEnds() == Equipment.Form.STEAM ? gain + steamGainOf(game, t) : gain;
+        }
         if (game.foundedUnfitted() && piece.getEnds() == Equipment.Form.FARM_HORSES)
             return RecipeChanges.gainForSet(game, t, piece,
                     t.getEquipment().stream().map(Equipment::getId).collect(java.util.stream.Collectors.toSet()));
@@ -227,7 +235,7 @@ public final class EquipmentFit {
         }
         switch (piece.getEnds()) {
             case STEAM:
-                return steamGain(t, cityPrice(game, Good.THERMAL_COAL), game.getEconomyManager().getPowerPriceFor(t));
+                return steamGainOf(game, t);
             case CART_HORSES: {
                 Haulage haulage = game.getSectors().freight().haulage();
                 return cartGain(t.getTruckRoom(), haulage.horseEstimate(), haulage.truckRunningEstimate());
@@ -247,6 +255,10 @@ public final class EquipmentFit {
         }
     }
 
+    static double steamGainOf(Game game, BuildingsTemplate template) {
+        return steamGain(template, cityPrice(game, Good.THERMAL_COAL), game.getEconomyManager().getPowerPriceFor(template));
+    }
+
     /**
      * The verdict on ONE building of a stack for a piece: FITTED when no building of the stack lacks it, NOT_KNOWN when it is not known in the
      * city's month, else its gain and cost at the city's prices (the cost's work at what the builders are paid a point,
@@ -256,7 +268,7 @@ public final class EquipmentFit {
      * judged at a rate of 0. Reads, prices and books nothing; the month never calls it.
      */
     public static Verdict verdict(Game game, BuildingsStacks stack, Equipment piece) {
-        return priced(game, stack.getBuilding(), piece, stack.getUnfitted(piece.getId()), null);
+        return assess(game, stack.getBuilding(), piece, stack.getUnfitted(piece.getId()), null).verdict();
     }
 
     /**
@@ -265,29 +277,83 @@ public final class EquipmentFit {
      * only NOT_KNOWN, PAYS or NOT_YET. Game.fitWhatFinished() reads it when a building opens in a city founded the 1900 way. Reads, prices and
      * books nothing.
      */
-    public static Verdict verdictForNew(Game game, BuildingsTemplate t, Equipment piece) {
+    public static Verdict verdictForNew(Game game, BuildingsTemplate t, Equipment piece, long quantity) {
+        if (quantity <= 0) throw new IllegalArgumentException("opening quantity must be positive");
+        java.util.function.ToDoubleFunction<Fitout> invoice = game.openingFitInvoices(quantity);
         if (!game.foundedUnfitted() || !piece.knownAt(game.getMonth(), game.getResearch()))
-            return priced(game, t, piece, 1, Set.of());
-        Set<String> chosen = fittedForNew(game, t);
+            return priced(game, t, piece, quantity, new Opening(Set.of(), Set.of(), quantity, 0, false, invoice, FleetPlan.ProjectedCity.EMPTY));
+        Set<String> chosen = fittedForNew(game, t, quantity);
         Set<String> candidate = new java.util.HashSet<>(chosen);
         candidate.add(piece.getId());
-        Verdict value = priced(game, t, piece, 1, candidate);
+        Verdict value = priced(game, t, piece, quantity, new Opening(candidate, chosen, quantity, 0, false, invoice, FleetPlan.ProjectedCity.EMPTY));
         if (chosen.contains(piece.getId()) || value.kind() != Kind.PAYS) return value;
         return new Verdict(Kind.NOT_YET, value.templateId(), value.pieceId(), value.gain(), value.cost(), value.lifeMonths(),
                 value.realRate(), value.factor(), value.earnsBack(), value.hurdle(), value.earningsOnCost());
     }
 
     /** Ephemeral new-building choice: remove one worst failure, in catalogue order on ties, then re-evaluate. */
-    public static Set<String> fittedForNew(Game game, BuildingsTemplate t) {
-        return NewUnit.fittedPieces(game, t, EquipmentFit::priceForNew);
+    public static Set<String> fittedForNew(Game game, BuildingsTemplate t, long quantity) {
+        if (quantity <= 0) throw new IllegalArgumentException("opening quantity must be positive");
+        return NewUnit.fittedPieces(game, t, quantity,
+                () -> fittedForNew(game, t, quantity, game.openingFitInvoices(quantity)));
     }
 
-    private static Set<String> priceForNew(Game game, BuildingsTemplate t) {
-        // ...its pricing reading every template as it stands (QN1, NewUnit.standingWhile()), wherever it is asked from.
-        return NewUnit.standingWhile(() -> chosenForNew(game, t));
+    /** A distinct site, or a later order in a run, prices alternatives in its own quote context. */
+    static Set<String> fittedForNew(Game game, BuildingsTemplate t, long quantity,
+                                    java.util.function.ToDoubleFunction<Fitout> invoice) {
+        return fittedForNew(game, t, quantity, invoice, FleetPlan.ProjectedCity.EMPTY);
     }
 
-    private static Set<String> chosenForNew(Game game, BuildingsTemplate t) {
+    static Set<String> fittedForNew(Game game, BuildingsTemplate t, long quantity,
+                                    java.util.function.ToDoubleFunction<Fitout> invoice, FleetPlan.ProjectedCity ahead) {
+        return NewUnit.standingWhile(() -> chosenForNew(game, t, quantity, 0, false, invoice, ahead));
+    }
+
+    /** Keep the complete invoices for this one order's fit decision and reuse the selected alternative. */
+    static Game.BuildQuote openingQuote(Game game, BuildingsTemplate t, long quantity, boolean ordinary,
+                                        java.util.function.Function<Fitout, Game.BuildQuote> quote,
+                                        FleetPlan.ProjectedCity ahead) {
+        java.util.Map<Fitout, Game.BuildQuote> invoices = new java.util.HashMap<>();
+        java.util.function.Supplier<Set<String>> choose = () -> NewUnit.standingWhile(() ->
+                chooseNew(game, t, quantity, 0, false, fit -> invoices.computeIfAbsent(fit, quote).total, ahead));
+        Set<String> pieces = ordinary ? NewUnit.fittedPieces(game, t, quantity, choose) : choose.get();
+        // A held fit or an order with no known equipment may have no invoice from this decision.
+        Fitout selected = Fitout.fromFitted(t, pieces);
+        Game.BuildQuote compared = invoices.get(selected);
+        return compared == null ? quote.apply(selected) : compared;
+    }
+
+    /** Equipment with no known alternative has the same opening fit at every order size. */
+    static boolean choosesForOrder(Game game, BuildingsTemplate t) {
+        if (t == null || game == null || !game.foundedUnfitted()) return false;
+        for (Equipment piece : t.getEquipment())
+            if (piece.knownAt(game.getMonth(), game.getResearch())) return true;
+        return false;
+    }
+
+    /** Legacy buildings with no saved fitout are already on the stack when their equipment is chosen. */
+    static Set<String> fittedAtCompletion(Game game, BuildingsTemplate t, long completed) {
+        return NewUnit.standingWhile(() -> chosenForNew(game, t, completed, completed, true,
+                game.openingFitInvoices(completed), FleetPlan.ProjectedCity.EMPTY));
+    }
+
+    /** A legacy site has no recorded fit. Preview the finish decision at today's prices. */
+    static Set<String> fittedOnSite(Game game, BuildingsTemplate t, long loose) {
+        return NewUnit.standingWhile(() -> chosenForNew(game, t, loose, 0, true,
+                game.openingFitInvoices(loose), FleetPlan.ProjectedCity.EMPTY));
+    }
+
+    private static Set<String> chosenForNew(Game game, BuildingsTemplate t, long quantity, long completing,
+                                            boolean legacy, java.util.function.ToDoubleFunction<Fitout> invoice,
+                                            FleetPlan.ProjectedCity ahead) {
+        java.util.Map<Fitout, Double> invoices = new java.util.HashMap<>();
+        return chooseNew(game, t, quantity, completing, legacy,
+                fit -> invoices.computeIfAbsent(fit, invoice::applyAsDouble), ahead);
+    }
+
+    private static Set<String> chooseNew(Game game, BuildingsTemplate t, long quantity, long completing,
+                                         boolean legacy, java.util.function.ToDoubleFunction<Fitout> invoice,
+                                         FleetPlan.ProjectedCity ahead) {
         Set<String> chosen = new LinkedHashSet<>();
         for (Equipment piece : t.getEquipment())
             if (!game.foundedUnfitted() || piece.knownAt(game.getMonth(), game.getResearch())) chosen.add(piece.getId());
@@ -295,9 +361,10 @@ public final class EquipmentFit {
         while (!chosen.isEmpty()) {
             Equipment worst = null;
             double margin = Double.POSITIVE_INFINITY;
+            Opening proposed = new Opening(chosen, chosen, quantity, completing, legacy, invoice, ahead);
             for (Equipment piece : t.getEquipment()) {
                 if (!chosen.contains(piece.getId())) continue;
-                Verdict value = priced(game, t, piece, 1, chosen);
+                Verdict value = priced(game, t, piece, quantity, proposed);
                 if (value.kind() == Kind.PAYS) continue;
                 double shortfall = Double.isFinite(value.gain()) ? value.gain() - value.hurdle() : Double.NEGATIVE_INFINITY;
                 if (worst == null || shortfall < margin) {
@@ -312,25 +379,42 @@ public final class EquipmentFit {
     }
 
     /** verdict()'s and verdictForNew()'s one pricing: the template, the piece and how many of the buildings asked about lack it (0 for none: FITTED). */
-    private static Verdict priced(Game game, BuildingsTemplate t, Equipment piece, long unfitted, Set<String> proposed) {
+    private static Verdict priced(Game game, BuildingsTemplate t, Equipment piece, long unfitted, Opening proposed) {
+        return assess(game, t, piece, unfitted, proposed).verdict();
+    }
+
+    private record Assessment(Verdict verdict, FleetPlan refit) {}
+
+    private static Assessment assess(Game game, BuildingsTemplate t, Equipment piece, long unfitted, Opening proposed) {
         return NewUnit.standingWhile(() -> pricedAsStanding(game, t, piece, unfitted, proposed));
     }
 
-    private static Verdict pricedAsStanding(Game game, BuildingsTemplate t, Equipment piece, long unfitted, Set<String> proposed) {
+    private static Assessment pricedAsStanding(Game game, BuildingsTemplate t, Equipment piece, long unfitted, Opening proposed) {
         int month = game.getMonth();
         Research found = game.getResearch();
-        if (settled(piece, month, unfitted, found) != null) return judge(piece, t, month, unfitted, Double.NaN, Double.NaN, 0, 0, found);
+        if (settled(piece, month, unfitted, found) != null)
+            return new Assessment(judge(piece, t, month, unfitted, Double.NaN, Double.NaN, 0, 0, found), null);
 
-        double gain = gainOf(game, t, piece, proposed);
-        double cost = cost(piece, good -> cityPrice(game, good), game.getBuildingManager().nonMaterialPricePerPoint())
-                / (1 - game.getEconomyManager().getTaxPolicy().effectiveSalesRate(game.getSectors().construction()));
+        FleetPlan refit = proposed == null ? FleetPlan.refit(game, t, piece) : null;
+        double gain = gainOf(game, t, piece, proposed, refit);
+        double cost = refit != null ? refit.equipmentCost() : openingCost(t, piece, proposed);
         Sector sector = game.getSectors().byKey(t.getSector());
         BusinessInvestment plans = game.getBusinessInvestment();
         BusinessDebtManager credit = game.getEconomyManager().getBusinessDebtManager();
         double amount = game.orderGate().testedOn(cost, sector == null ? 0 : sector.getCash());
         double rate = amount > 0 && sector != null && credit != null ? credit.projectRate(sector.key(), amount) : 0;
         double hurdle = amount > 0 ? plans.interestHurdle(amount, rate) : 0;
-        return judge(piece, t, month, unfitted, gain, cost, plans.realTestRate(rate), hurdle, found);
+        return new Assessment(judge(piece, t, month, unfitted, gain, cost, plans.realTestRate(rate), hurdle, found), refit);
+    }
+
+    private static double openingCost(BuildingsTemplate t, Equipment piece, Opening opening) {
+        Set<String> fitted = new java.util.HashSet<>(opening.fitted());
+        fitted.add(piece.getId());
+        Set<String> without = new java.util.HashSet<>(fitted);
+        without.remove(piece.getId());
+        double with = opening.invoice().applyAsDouble(Fitout.fromFitted(t, fitted));
+        double bare = opening.invoice().applyAsDouble(Fitout.fromFitted(t, without));
+        return Math.max(0, with - bare);
     }
 
     /** How R1b orders what pays: earnings on cost, the best first; the same earnings by template id and then piece id, so that no list order biases it. */
@@ -343,17 +427,25 @@ public final class EquipmentFit {
      * buildings (choose() ranks them beside new buildings in SpreadPlanner.best()); empty for a sector with none to fit. A fresh list.
      */
     public static List<Verdict> rank(Game game, Sector sector) {
-        List<Verdict> pays = new ArrayList<>();
+        List<Verdict> verdicts = new ArrayList<>();
+        for (Assessment fitting : rankRefits(game, sector)) verdicts.add(fitting.verdict());
+        return verdicts;
+    }
+
+    private static List<Assessment> rankRefits(Game game, Sector sector) {
+        List<Assessment> pays = new ArrayList<>();
         Fittings onSite = game.getFittings();
         for (BuildingsStacks stack : game.getBuildingManager().getStacksView()) {
-            if (!stack.hasUnfitted() || !sector.key().equals(stack.getBuilding().getSector())) continue;
-            for (Equipment piece : stack.getBuilding().getEquipment()) {
-                if (stack.getUnfitted(piece.getId()) - onSite.onSite(stack.getBuilding().getId(), piece.getId()) <= 0) continue;
-                Verdict v = verdict(game, stack, piece);
-                if (v.kind() == Kind.PAYS) pays.add(v);
+            BuildingsTemplate template = stack.getBuilding();
+            if (!stack.hasUnfitted() || !sector.key().equals(template.getSector())) continue;
+            for (Equipment piece : template.getEquipment()) {
+                long unfitted = stack.getUnfitted(piece.getId()) - onSite.onSite(template.getId(), piece.getId());
+                if (unfitted <= 0) continue;
+                Assessment fitting = assess(game, template, piece, unfitted, null);
+                if (fitting.verdict().kind() == Kind.PAYS) pays.add(fitting);
             }
         }
-        pays.sort(BEST_FIRST);
+        pays.sort(Comparator.comparing(Assessment::verdict, BEST_FIRST));
         return pays;
     }
 
@@ -369,8 +461,8 @@ public final class EquipmentFit {
      * The two are SpreadPlanner.Candidates built by the record's constructor and not by SpreadPlanner.judge(), because every gate they would be asked is
      * already answered: the plan asked the building its feed, ground, staff and money gates (the Decision builds), and the fitting needs none of the
      * first three and passed the money gate as step 4 of its verdict (it PAYS). The building is listed first, so that a tie keeps the building. The
-     * building's earnings are the investors' own estimate of one (BusinessInvestment.estimatedMonthlyProfit(), what Game.consider() reads) on its cost
-     * of one (getCostOf()); the fitting's the verdict's gain on its cost. A fitting that costs nothing is not a ratio and wins outright.
+     * expansion's earnings and cost are those of its full proposed quantity, including the posts it would add and the builders' price for the order.
+     * The fitting's are the verdict's gain and cost. A fitting that costs nothing wins outright.
      */
     public static BusinessInvestment.Decision choose(Game game, Sector sector, BusinessInvestment.Decision plan) {
         if (plan == null || game.getFittings().hasOnSite(sector.key())) return plan;
@@ -379,26 +471,27 @@ public final class EquipmentFit {
             if (stack.hasUnfitted() && sector.key().equals(stack.getBuilding().getSector())) { anyUnfitted = true; break; }
         }
         if (!anyUnfitted) return plan;
-        List<Verdict> ranked = rank(game, sector);
+        List<Assessment> ranked = rankRefits(game, sector);
         if (ranked.isEmpty()) return plan;
 
-        Verdict best = ranked.get(0);
-        BuildingsTemplate fitted = game.getBuildingManager().getTemplate(best.templateId());
-        Equipment piece = fitted == null ? null : fitted.getEquipment(best.pieceId());
-        if (piece == null) return plan;
+        Assessment chosen = ranked.get(0);
+        Verdict best = chosen.verdict();
+        FleetPlan refit = chosen.refit();
+        BuildingsTemplate fitted = refit.template();
+        Equipment piece = refit.refitPiece();
         BusinessInvestment plans = game.getBusinessInvestment();
         SpreadPlanner.Candidate fitting = new SpreadPlanner.Candidate(fitted, best.gain(), best.cost(), null, null, java.util.Map.of(), List.of());
         List<SpreadPlanner.Candidate> weighed = new ArrayList<>();
         if (plan.build && plan.template != null && plan.piece == null) {
-            weighed.add(new SpreadPlanner.Candidate(plan.template, plans.estimatedMonthlyProfit(sector.key(), plan.template),
-                    plans.getCostOf(plan.template, 1), null, null, java.util.Map.of(), List.of()));
+            BusinessInvestment.OpeningOrder opening = plans.order(sector, plan.template, plan.quantity);
+            weighed.add(new SpreadPlanner.Candidate(plan.template, opening.profit(), opening.cashCost(), null, null, java.util.Map.of(), List.of()));
         }
         weighed.add(fitting);
         boolean wins = best.cost() > 0 ? SpreadPlanner.best(weighed) == fitting : true;
         if (!wins) return plan;
         String name = fitted.getName(), what = piece.getName();
         MoneyText.Writer w = new MoneyText.Writer();
-        return BusinessInvestment.Decision.fit(sector.key(), fitted, piece, w.keep(String.format(
+        return BusinessInvestment.Decision.fit(sector.key(), refit, w.keep(String.format(
                 "the %s on %s %s earns %s a month on %s at the city's prices, %.2f%% a month",
                 what.isEmpty() ? what : Character.toLowerCase(what.charAt(0)) + what.substring(1),
                 "AEIOUaeiou".indexOf(name.isEmpty() ? 'x' : name.charAt(0)) >= 0 ? "an" : "a", name,

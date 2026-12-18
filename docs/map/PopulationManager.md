@@ -1,13 +1,13 @@
-# PopulationManager.java - 1,407 lines · 76 methods · 1 constants · model
+# PopulationManager.java - 1,433 lines · 77 methods · 3 constants · model
 
 `ham/citybuildersim/PopulationManager.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > The working population: the workforce by skill band, the city's posts and
 > their wages by job type, and who fills which post (fillByBand()).
 
-**Uses:** [JobType](JobType.md) (31), [WageBand](WageBand.md) (27), [LabourMarket](LabourMarket.md) (10), [WageLadder](WageLadder.md) (7), [WorksValue](WorksValue.md) (5), [PayTier](PayTier.md) (3), [EducationType](EducationType.md) (2), [Currency](Currency.md) (1)
+**Uses:** [JobType](JobType.md) (32), [WageBand](WageBand.md) (27), [LabourMarket](LabourMarket.md) (12), [WageLadder](WageLadder.md) (7), [WorksValue](WorksValue.md) (5), [PayTier](PayTier.md) (3), [EducationType](EducationType.md) (2), [Currency](Currency.md) (1)
 
-**Used by (57):** [Alerts](Alerts.md), [AshbourneMendsCheck](AshbourneMendsCheck.md), [BankCheck](BankCheck.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BusinessServicesCheck](BusinessServicesCheck.md), [ChildcareCheck](ChildcareCheck.md), [CityNeeds](CityNeeds.md), [ConstructionControlCheck](ConstructionControlCheck.md), [CrimeCheck](CrimeCheck.md), [Education](Education.md), [EducationCheck](EducationCheck.md), [EssentialWorksCheck](EssentialWorksCheck.md), [FloorView](FloorView.md), [ForeignCrewsCheck](ForeignCrewsCheck.md), [Game](Game.md), [HealthCheck](HealthCheck.md), [HistorySave](HistorySave.md), [HungerCheck](HungerCheck.md), [InvestCheck](InvestCheck.md), [LabourCheck](LabourCheck.md), [LandlordPortCheck](LandlordPortCheck.md), [LongPlaytest](LongPlaytest.md), [ManufacturingCheck](ManufacturingCheck.md), [MaterialsCheck](MaterialsCheck.md), [Migration](Migration.md), [MoneyAudit](MoneyAudit.md), [NewGameCheck](NewGameCheck.md), [NewUnitCheck](NewUnitCheck.md), [OutsideCheck](OutsideCheck.md), [OwnerCheck](OwnerCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [PopulationCheck](PopulationCheck.md), [PrizeCheck](PrizeCheck.md), [PromisesFlowCheck](PromisesFlowCheck.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md), [SchoolingLadder](SchoolingLadder.md), [SchoolingLadderCheck](SchoolingLadderCheck.md), [SchoolingPageCheck](SchoolingPageCheck.md), [SchoolingProbe](SchoolingProbe.md), [Sector](Sector.md), [ServicesScreen](ServicesScreen.md), [SimulationEngine](SimulationEngine.md), [StaffingDrawCheck](StaffingDrawCheck.md), [StaffingTieCheck](StaffingTieCheck.md), [SummaryScreen](SummaryScreen.md), [UserInterface](UserInterface.md), [Village1900Check](Village1900Check.md), [WageLadderCheck](WageLadderCheck.md), [WantedPostsCheck](WantedPostsCheck.md), [WaterStaffCheck](WaterStaffCheck.md), [WorksValue](WorksValue.md), [YearBookCheck](YearBookCheck.md), [ZoningCheck](ZoningCheck.md)
+**Used by (62):** [Alerts](Alerts.md), [AshbourneMendsCheck](AshbourneMendsCheck.md), [BankCheck](BankCheck.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildCard](BuildCard.md), [BusinessServicesCheck](BusinessServicesCheck.md), [ChildcareCheck](ChildcareCheck.md), [CityNeeds](CityNeeds.md), [ConstructionControlCheck](ConstructionControlCheck.md), [CrimeCheck](CrimeCheck.md), [Education](Education.md), [EducationCheck](EducationCheck.md), [EssentialWorksCheck](EssentialWorksCheck.md), [FleetOrderSweepCheck](FleetOrderSweepCheck.md), [FloorView](FloorView.md), [ForeignCrewsCheck](ForeignCrewsCheck.md), [Game](Game.md), [HealthCheck](HealthCheck.md), [HistorySave](HistorySave.md), [HungerCheck](HungerCheck.md), [InvestCheck](InvestCheck.md), [LabourCheck](LabourCheck.md), [LandlordPortCheck](LandlordPortCheck.md), [LongPlaytest](LongPlaytest.md), [ManufacturingCheck](ManufacturingCheck.md), [MaterialsCheck](MaterialsCheck.md), [Migration](Migration.md), [MoneyAudit](MoneyAudit.md), [NewGameCheck](NewGameCheck.md), [NewUnitCheck](NewUnitCheck.md), [OilCheck](OilCheck.md), [OpeningOrderCheck](OpeningOrderCheck.md), [OutsideCheck](OutsideCheck.md), [OwnerCheck](OwnerCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [PopulationCheck](PopulationCheck.md), [PrizeCheck](PrizeCheck.md), [PromisesFlowCheck](PromisesFlowCheck.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md), [SchoolingLadder](SchoolingLadder.md), [SchoolingLadderCheck](SchoolingLadderCheck.md), [SchoolingPageCheck](SchoolingPageCheck.md), [SchoolingProbe](SchoolingProbe.md), [Sector](Sector.md), [ServicesScreen](ServicesScreen.md), [SimulationEngine](SimulationEngine.md), [StaffingDrawCheck](StaffingDrawCheck.md), [StaffingTieCheck](StaffingTieCheck.md), [SubstationCheck](SubstationCheck.md), [SummaryScreen](SummaryScreen.md), [UserInterface](UserInterface.md), [Village1900Check](Village1900Check.md), [WageLadderCheck](WageLadderCheck.md), [WantedPostsCheck](WantedPostsCheck.md), [WaterStaffCheck](WaterStaffCheck.md), [WorksValue](WorksValue.md), [YearBookCheck](YearBookCheck.md), [ZoningCheck](ZoningCheck.md)
 
 ## Sections
 
@@ -15,17 +15,19 @@
 |---:|---|
 | 26 | WHO THE WORKFORCE ACTUALLY IS |
 | 495 | WORKERS TAKE THE BEST-PAID JOB THEY QUALIFY FOR (0.7.18) |
-| 1138 | · THE APPRENTICES (R1g, 2026-11-19; docs/queue/R1g-notes.md, the cause and the fix) |
-| 1294 | · · POPULATION OVERVIEW |
-| 1302 | · · LABOR MARKET SUMMARY |
-| 1323 | · · JOB DISTRIBUTION TABLE |
-| 1351 | · · LABOR MARKET STATUS |
+| 1164 | · THE APPRENTICES (R1g, 2026-11-19; docs/queue/R1g-notes.md, the cause and the fix) |
+| 1320 | · · POPULATION OVERVIEW |
+| 1328 | · · LABOR MARKET SUMMARY |
+| 1349 | · · JOB DISTRIBUTION TABLE |
+| 1377 | · · LABOR MARKET STATUS |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 1378 | `PopulationManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
+| 741 | `PopulationManager.FILL_LOW` | `1e-3, FILL_HIGH = 1e6` | Fills bands hi down to lo as one market: sets what each holds, its supply and the market it is in, puts the market's wage in wage[k] (as a multiple of the unskilled base; minus infinity for a market with no posts, whi... |
+| 742 | `PopulationManager.FILL_STEPS` | `200` |  |
+| 1404 | `PopulationManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
 
 ## Fields (state)
 
@@ -48,17 +50,17 @@
 | 614 | `public final double[] supply` | Each band's supply: its posts over this are its tightness, the figure LabourMarket prices. |
 | 616 | `public final long[] licensedIn` | Licence holders in each gated job type's posts, by JobType ordinal: whole people, booked first. |
 | 618 | `public final int[] market` | The highest band of the market each band was filled in: its own when alone, the top of the tie when joined. |
-| 899 | `private double imprisoned` | Adults serving a sentence, set from Crime each month. |
-| 904 | `private double owners` | Adults of the owner families (two a company, BO1), who take no job; set from the line each month. |
-| 909 | `private double[] studying` | Adults studying full time, by band, set from Education each month. |
-| 1152 | `public static boolean APPRENTICES_1900` | R1g's switch for the apprentices, on unless -Dr1g.apprentices=off: the controls' lever while the fix is Jerus's call, and Village1900Check's. |
-| 1155 | `private double lastApprentices` | The young who learnt a trade at work last month (R1g): for the harnesses and the trace; not saved, the heads being. |
+| 925 | `private double imprisoned` | Adults serving a sentence, set from Crime each month. |
+| 930 | `private double owners` | Adults of the owner families (two a company, BO1), who take no job; set from the line each month. |
+| 935 | `private double[] studying` | Adults studying full time, by band, set from Education each month. |
+| 1178 | `public static boolean APPRENTICES_1900` | R1g's switch for the apprentices, on unless -Dr1g.apprentices=off: the controls' lever while the fix is Jerus's call, and Village1900Check's. |
+| 1181 | `private double lastApprentices` | The young who learnt a trade at work last month (R1g): for the harnesses and the trace; not saved, the heads being. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 13 | 1395 | **type** `public class PopulationManager` | The working population: the workforce by skill band, the city's posts and their wages by job type, and who fills which post (fillByBand()). |
+| 13 | 1421 | **type** `public class PopulationManager` | The working population: the workforce by skill band, the city's posts and their wages by job type, and who fills which post (fillByBand()). |
 
 ### WHO THE WORKFORCE ACTUALLY IS (lines 26-494)
 
@@ -91,7 +93,7 @@
 | 422 | 16 | `long[] vacancyInputs()` | Every number getJobVacancy()'s fill reads (AP5), as raw bits: the posts and the licences by job type, the skilled heads, the workforce, the prisoners, the owner families, the students (their count first, -1 for none) ... |
 | 440 | 54 | `long[] getJobVacancyDrawn()` | The vacancies by job type as the bands stand, filled afresh: getJobVacancy() outside a pass, and the figure a held one is compared with (AP5). |
 
-### WORKERS TAKE THE BEST-PAID JOB THEY QUALIFY FOR (0.7.18) (lines 495-1137)
+### WORKERS TAKE THE BEST-PAID JOB THEY QUALIFY FOR (0.7.18) (lines 495-1163)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -105,51 +107,52 @@
 | 637 | 3 | `public BandFill fillByBand()` | The fill against this month's posts offered. |
 | 646 | 79 | `public BandFill fillByBand(double[] posts)` | The fill against a given count of staffable posts per band: this month's (staffablePostsByBand()), or a planner's, which also counts the posts no employer offers this month (Sector.staffing()). |
 | 727 | 6 | `private static boolean hiring(BandFill f, double[] posts, int hi, int lo)` | Whether any band in a market has posts it has not filled. |
-| 741 | 58 | `private double fillMarket(BandFill f, int hi, int lo, double carriedIn, double[] posts, double[] own, double[] gated, double[] ...` | Fills bands hi down to lo as one market: sets what each holds, its supply and the market it is in, puts the market's wage in wage[k] (as a multiple of the unskilled base; minus infinity for a market with no posts, whi... |
-| 801 | 9 | `private double heldAt(double lambda, int hi, int lo, double[] posts, double[] gated)` | The workers bands hi down to lo would hold if every one of their posts paid lambda. |
-| 818 | 6 | `public static boolean isGated(JobType job)` | True for a job no amount of general education qualifies anybody for. |
-| 834 | 63 | `public double[] workforceByBand()` | The workforce split by skill. |
-| 900 | 1 | `public void setImprisoned(double adults)` |  |
-| 901 | 1 | `public double getImprisoned()` |  |
-| 905 | 1 | `public void setOwners(double adults)` |  |
-| 906 | 1 | `public double getOwners()` |  |
-| 910 | 1 | `public void setStudying(double[] byBand)` |  |
-| 911 | 5 | `public double getStudyingTotal()` |  |
-| 918 | 7 | `public double[] postsByBand()` | Posts that exist at each skill level. |
-| 947 | 10 | `public double[] staffablePostsByBand()` | Posts a band's own members could actually be put into. |
-| 976 | 3 | `public double[] supplyByBand()` | Workers actually available to each band: what the labour market prices against, a band's staffable posts over this being its tightness. |
-| 981 | 3 | `public double[] supplyByBand(double[] posts)` | The same fill against a given count of posts per band - a planner's, which counts posts no employer offers this month (0.7.17; Sector.staffing()). |
-| 998 | 4 | `public double surplusInBand(WageBand band)` | How many more workers of this band the city has than posts for them. |
-| 1004 | 9 | `public double[] getBandShare()` | The mix as shares, for anything that wants proportions. |
-| 1015 | 1 | `public double[] getSkilledHeads()` | The carried skilled counts, for the save. |
-| 1017 | 3 | `public double getLicensed(JobType job)` |  |
-| 1021 | 1 | `public double[] getLicensedHeads()` |  |
-| 1033 | 11 | `public double spareLicences(JobType job)` | Licence holders the city is not already working. |
-| 1045 | 4 | `public void restoreLicensed(double[] saved)` |  |
-| 1057 | 6 | `public void addLicences(double[] newly)` | New graduates of the professional schools. |
-| 1083 | 6 | `public void retireSkilled(double leaveRate)` | Death and retirement, which take the skilled along with everybody else. |
-| 1099 | 15 | `public void trimLicencesToBand()` | Keeps the licensed counts inside the band that contains them. |
-| 1115 | 5 | `public void restoreSkilledHeads(double[] saved)` |  |
-| 1131 | 6 | `public void applyBandFlow(double[] flow)` | This month's schooling, as a net movement between bands. |
+| 744 | 58 | `private double fillMarket(BandFill f, int hi, int lo, double carriedIn, double[] posts, double[] own, double[] gated, double[] ...` |  |
+| 804 | 21 | `double fillCeiling(double posts, double workers)` | An upper bound on placements in any fill of up to this many posts. |
+| 827 | 9 | `private double heldAt(double lambda, int hi, int lo, double[] posts, double[] gated)` | The workers bands hi down to lo would hold if every one of their posts paid lambda. |
+| 844 | 6 | `public static boolean isGated(JobType job)` | True for a job no amount of general education qualifies anybody for. |
+| 860 | 63 | `public double[] workforceByBand()` | The workforce split by skill. |
+| 926 | 1 | `public void setImprisoned(double adults)` |  |
+| 927 | 1 | `public double getImprisoned()` |  |
+| 931 | 1 | `public void setOwners(double adults)` |  |
+| 932 | 1 | `public double getOwners()` |  |
+| 936 | 1 | `public void setStudying(double[] byBand)` |  |
+| 937 | 5 | `public double getStudyingTotal()` |  |
+| 944 | 7 | `public double[] postsByBand()` | Posts that exist at each skill level. |
+| 973 | 10 | `public double[] staffablePostsByBand()` | Posts a band's own members could actually be put into. |
+| 1002 | 3 | `public double[] supplyByBand()` | Workers actually available to each band: what the labour market prices against, a band's staffable posts over this being its tightness. |
+| 1007 | 3 | `public double[] supplyByBand(double[] posts)` | The same fill against a given count of posts per band - a planner's, which counts posts no employer offers this month (0.7.17; Sector.staffing()). |
+| 1024 | 4 | `public double surplusInBand(WageBand band)` | How many more workers of this band the city has than posts for them. |
+| 1030 | 9 | `public double[] getBandShare()` | The mix as shares, for anything that wants proportions. |
+| 1041 | 1 | `public double[] getSkilledHeads()` | The carried skilled counts, for the save. |
+| 1043 | 3 | `public double getLicensed(JobType job)` |  |
+| 1047 | 1 | `public double[] getLicensedHeads()` |  |
+| 1059 | 11 | `public double spareLicences(JobType job)` | Licence holders the city is not already working. |
+| 1071 | 4 | `public void restoreLicensed(double[] saved)` |  |
+| 1083 | 6 | `public void addLicences(double[] newly)` | New graduates of the professional schools. |
+| 1109 | 6 | `public void retireSkilled(double leaveRate)` | Death and retirement, which take the skilled along with everybody else. |
+| 1125 | 15 | `public void trimLicencesToBand()` | Keeps the licensed counts inside the band that contains them. |
+| 1141 | 5 | `public void restoreSkilledHeads(double[] saved)` |  |
+| 1157 | 6 | `public void applyBandFlow(double[] flow)` | This month's schooling, as a net movement between bands. |
 
-### THE APPRENTICES (R1g, 2026-11-19; docs/queue/R1g-notes.md, the cause and the fix) (lines 1138-1407)
+### THE APPRENTICES (R1g, 2026-11-19; docs/queue/R1g-notes.md, the cause and the fix) (lines 1164-1433)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1165 | 9 | `public double apprentice(double comingOfAge, double tradeShare, double schooled)` | The month's apprentices: of the young who came of age, the year's trade share, less the schools' diploma-holders of the month, into the diploma band. |
-| 1176 | 1 | `public double getLastApprentices()` | The young who learnt a trade at work last month (apprentice()). |
-| 1186 | 7 | `public void applySkilledFlows(double[] arrivals, double[] departures)` | Who moved in and who moved out, by skill. |
-| 1203 | 12 | `public void inferBandShareFromJobs()` | Reads a plausible skill mix off the jobs the city is currently staffing. |
-| 1217 | 4 | `public double[] getJobFillRate()` | Each job type's filled posts over its posts, 1 with none, a fresh array: found once in a reading of the advice (AP12, WorksValue's THE DEAREST READS). |
-| 1222 | 13 | `private double[] jobFillRateNow()` |  |
-| 1236 | 3 | `public long getWorkforce()` |  |
-| 1255 | 3 | `public long getUnemployed()` | Adults who want work and have none. |
-| 1270 | 5 | `public double getLabourForce()` | Adults who could take a post this month: the workforce less the full-time students. |
-| 1277 | 4 | `public double getUnemploymentRate()` | Unemployed as a share of everyone who could work, 0-1. |
-| 1282 | 3 | `public long[] getJobs()` |  |
-| 1286 | 3 | `public double getAdultPercent()` |  |
-| 1290 | 79 | `public void printPopulationInfo()` |  |
-| 1370 | 7 | `public void resetPopulationManager()` |  |
-| 1380 | 4 | `static { ... }` |  |
-| 1402 | 4 | `public void redenominate(double scale)` | The wage table, in the new unit. |
+| 1191 | 9 | `public double apprentice(double comingOfAge, double tradeShare, double schooled)` | The month's apprentices: of the young who came of age, the year's trade share, less the schools' diploma-holders of the month, into the diploma band. |
+| 1202 | 1 | `public double getLastApprentices()` | The young who learnt a trade at work last month (apprentice()). |
+| 1212 | 7 | `public void applySkilledFlows(double[] arrivals, double[] departures)` | Who moved in and who moved out, by skill. |
+| 1229 | 12 | `public void inferBandShareFromJobs()` | Reads a plausible skill mix off the jobs the city is currently staffing. |
+| 1243 | 4 | `public double[] getJobFillRate()` | Each job type's filled posts over its posts, 1 with none, a fresh array: found once in a reading of the advice (AP12, WorksValue's THE DEAREST READS). |
+| 1248 | 13 | `private double[] jobFillRateNow()` |  |
+| 1262 | 3 | `public long getWorkforce()` |  |
+| 1281 | 3 | `public long getUnemployed()` | Adults who want work and have none. |
+| 1296 | 5 | `public double getLabourForce()` | Adults who could take a post this month: the workforce less the full-time students. |
+| 1303 | 4 | `public double getUnemploymentRate()` | Unemployed as a share of everyone who could work, 0-1. |
+| 1308 | 3 | `public long[] getJobs()` |  |
+| 1312 | 3 | `public double getAdultPercent()` |  |
+| 1316 | 79 | `public void printPopulationInfo()` |  |
+| 1396 | 7 | `public void resetPopulationManager()` |  |
+| 1406 | 4 | `static { ... }` |  |
+| 1428 | 4 | `public void redenominate(double scale)` | The wage table, in the new unit. |
 

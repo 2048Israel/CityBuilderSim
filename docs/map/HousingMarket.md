@@ -1,4 +1,4 @@
-# HousingMarket.java - 1,276 lines · 95 methods · 1 constants · model
+# HousingMarket.java - 1,286 lines · 95 methods · 1 constants · model
 
 `ham/citybuildersim/HousingMarket.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -6,7 +6,7 @@
 > WHY (RES3): pooled rents attributed a cheap flat's demand to a vacant premium
 > home. Quotes are asks; only occupied assignments create rental receipts.
 
-**Uses:** [HousingChoice](HousingChoice.md) (205), [FamilyModel](FamilyModel.md) (50), [HousingInventory](HousingInventory.md) (43), [Game](Game.md) (17), [HouseholdBalance](HouseholdBalance.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (9), [PayTier](PayTier.md) (7), [Household](Household.md) (7), [RealEstate](RealEstate.md) (7), [WorkingHousehold](WorkingHousehold.md) (6), [HousingForms](HousingForms.md) (6), [HousingRecipe](HousingRecipe.md) (5), [JobType](JobType.md) (4), [FamilyStructure](FamilyStructure.md) (4), [AgeBand](AgeBand.md) (3), [MoneyAudit](MoneyAudit.md) (3), [Parking](Parking.md) (1), [Sectors](Sectors.md) (1), [StudentHousehold](StudentHousehold.md) (1), [UnemployedHousehold](UnemployedHousehold.md) (1), [WageBand](WageBand.md) (1), [AdultStage](AdultStage.md) (1), [HomePower](HomePower.md) (1), [Retail](Retail.md) (1), [BuildingManager](BuildingManager.md) (1)
+**Uses:** [HousingChoice](HousingChoice.md) (207), [FamilyModel](FamilyModel.md) (50), [HousingInventory](HousingInventory.md) (44), [Game](Game.md) (17), [HouseholdBalance](HouseholdBalance.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (9), [PayTier](PayTier.md) (7), [Household](Household.md) (7), [RealEstate](RealEstate.md) (7), [WorkingHousehold](WorkingHousehold.md) (6), [HousingForms](HousingForms.md) (6), [HousingRecipe](HousingRecipe.md) (5), [JobType](JobType.md) (4), [FamilyStructure](FamilyStructure.md) (4), [AgeBand](AgeBand.md) (3), [MoneyAudit](MoneyAudit.md) (3), [Parking](Parking.md) (1), [Sectors](Sectors.md) (1), [StudentHousehold](StudentHousehold.md) (1), [UnemployedHousehold](UnemployedHousehold.md) (1), [WageBand](WageBand.md) (1), [AdultStage](AdultStage.md) (1), [HomePower](HomePower.md) (1), [Retail](Retail.md) (1), [BuildingManager](BuildingManager.md) (1)
 
 **Used by (21):** [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildTiles](BuildTiles.md), [CreditCrunchCheck](CreditCrunchCheck.md), [DataSave](DataSave.md), [Game](Game.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdBalance](HouseholdBalance.md), [HousingCheck](HousingCheck.md), [HousingChoiceCheck](HousingChoiceCheck.md), [HousingMarketCheck](HousingMarketCheck.md), [HousingView](HousingView.md), [HousingViewCheck](HousingViewCheck.md), [KeptCheck](KeptCheck.md), [MonetaryCheck](MonetaryCheck.md), [ParkingCheck](ParkingCheck.md), [PopulationCheck](PopulationCheck.md), [RealEstate](RealEstate.md), [SectorView](SectorView.md), [Village1900Check](Village1900Check.md)
 
@@ -65,16 +65,16 @@
 | 81 | `private List<Board> owed` | The board each boarding cell owes this clearing, by the home it boards in (overcrowding()), settled at the next month's household settlement on the census the leases were struck on, with the rents (strikeBoard()); saved. |
 | 85 | `private double pastTheStock` | The most door-equivalents this clearing's trim held to the standing stock past its packing resolution (holdToStock()). |
 | 161 | `private RentIndex rentIndex` |  |
-| 984 | `static long forecasts` | How many forecasts have been built (KT3): a harness's count, so that a reading of many homes can be shown to build one. |
-| 1065 | `private final Game city` |  |
-| 1066 | `private final List<HousingChoice.Demand> remaining` |  |
-| 1067 | `private final Map<HousingInventory.Key, Double> asks` |  |
+| 994 | `static long forecasts` | How many forecasts have been built (KT3): a harness's count, so that a reading of many homes can be shown to build one. |
+| 1075 | `private final Game city` |  |
+| 1076 | `private final List<HousingChoice.Demand> remaining` |  |
+| 1077 | `private final Map<HousingInventory.Key, Double> asks` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 12 | 1265 | **type** `public final class HousingMarket` | One monthly residential quote and clearing, with saved class prices and actual leases. |
+| 12 | 1275 | **type** `public final class HousingMarket` | One monthly residential quote and clearing, with saved class prices and actual leases. |
 | 16 | 2 | **type** `public record Sharing(String source, String target, double groups, double sourceCount, double targetCount, ...` | A monthly transfer between existing cells, not a permanent preference or financial axis. |
 | 18 | 17 | **type** `public static final class ClassState` |  |
 | 30 | 1 | `HousingInventory.Key key()` _(in HousingMarket.ClassState)_ |  |
@@ -134,7 +134,7 @@
 | 437 | 13 | `private List<HousingChoice.Offer> supply(Game game)` | Every known class's standing doors at its ask, as the clearing offers them. |
 | 459 | 5 | `static Set<String> sitting(Game game)` | TENURE (RES3c, 2026-11-25). |
 
-### host places within the census line (RES3c, 2026-11-25) (lines 465-1276)
+### host places within the census line (RES3c, 2026-11-25) (lines 465-1286)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -156,35 +156,35 @@
 | 746 | 6 | `private static List<HousingChoice.Demand> remaining(List<HousingChoice.Demand> left, List<HousingChoice.Lease> taken)` | What a pass left of its households. |
 | 754 | 1 | **type** `private record EmergencyRoom(HousingChoice.Offer home, HostKey host)` | A doubling node: a home's places beside one host size, or (host null) its vacant doors' paid halves. |
 | 756 | 3 | `private static HousingInventory.Key emergencyKey(HousingChoice.Offer home, int host)` | Stable flow-node identity: an unrelated room must not renumber a real home's monthly tie key. |
-| 760 | 43 | `private void emergencyDoubling(Game game, double source)` | Guests and hosts retain separate household counts while sharing one actual door and rent bill. |
-| 804 | 39 | `private boolean completeNormalFootprints()` | Same-class normal space follows all movers; only actual paid-half contracts can expand. |
-| 851 | 6 | `static double stillCrowded(double crowded, double moved, double hosted, String pass)` | The households crowded still, once `moved` of them have a whole door: the crowded less the moved, never less than the hosted (guests pay no half and stay with their hosts). |
-| 858 | 1 | **type** `private record Pool(Household source, HousingChoice.Demand original, HousingChoice.Demand target)` |  |
-| 860 | 8 | `private boolean completePaidExcess(int currentMonth)` | New normal contracts follow every mover and same-class completion, without releasing old claims. |
-| 868 | 3 | `private static HousingChoice.Demand with(HousingChoice.Demand d, double count, double budget)` |  |
-| 872 | 12 | `private static List<HousingChoice.Lease> acceptSharing(Game game, List<HousingChoice.Lease> placed, Map<String, Pool> pools, Ma...` | Accept only actually placed groups, before their leases can fund host room or consume a host's share. |
-| 885 | 83 | `private void emergencySharing(Game game, double source)` | Normal placements and their valid incumbents are settled before this emergency phase. |
-| 969 | 12 | `private List<HousingChoice.Lease> bounded(List<HousingChoice.Lease> input)` | Keeps exact physical upper bounds while tolerating only the existing packing-rounding scale. |
-| 982 | 1 | `public double candidateIncome(Game game, BuildingsTemplate t, long quantity)` | Forecast only: one disjoint source per current household and per incoming worker cohort. |
-| 986 | 78 | `public Forecast forecast(Game game)` | One planner read reserves standing homes and funded sites once for every alternative. |
-| 1064 | 46 | **type** `public final class Forecast` |  |
-| 1068 | 2 | `private Forecast(Game city, List<HousingChoice.Demand> remaining)` _(in HousingMarket.Forecast)_ |  |
-| 1070 | 3 | `public double income(BuildingsTemplate t, long quantity)` _(in HousingMarket.Forecast)_ |  |
-| 1074 | 4 | **type** `public record Take(double rent, double bill)` _(in HousingMarket.Forecast)_ | What {@code quantity} blocks of a form would let: the rent their leases bill and the power bill their tenants pay the utility (PW8). |
-| 1076 | 1 | `public double gross()` _(in HousingMarket.Forecast.Take)_ | The tenants' whole cost of the doors let, rent and power: what a new block clears its hurdle with (EconomyManager.housingBuildHurdle()). |
-| 1083 | 8 | `public Take take(BuildingsTemplate t, long quantity)` _(in HousingMarket.Forecast)_ | The rent and the tenants' power bill on the doors {@code quantity} blocks would let, off one match: each lease's homes at their door's draw (HomePower.drawPerHome(), the building's shared by the dwellings' cost weight... |
-| 1092 | 10 | `public int quantityNeeded(BuildingsTemplate t)` _(in HousingMarket.Forecast)_ | Enough actual recipe units for the remaining compatible, affordable demand; no fictitious head-capacity demand. |
-| 1102 | 7 | `private HousingChoice.Result match(BuildingsTemplate t, long quantity)` _(in HousingMarket.Forecast)_ |  |
-| 1110 | 21 | `public void sold()` |  |
-| 1144 | 1 | `private static double unbuiltQuote(ClassState c, double anchor)` | THE QUOTE OF A CLASS NOT YET BUILT (RES3c, 2026-11-26): the gross comparator, or what a landlord would build the class for, its actual operating carry and the margin every build is held to (EconomyManager.housingBuild... |
-| 1146 | 19 | `public void reprice(double expectedMonthly)` | Existing lease-length log adjustment and expected-inflation drift, class by class. |
-| 1165 | 4 | `public State forSave()` |  |
-| 1169 | 1 | `private static void nonnegative(double n)` |  |
-| 1170 | 75 | `private static void validate(State s)` |  |
-| 1245 | 1 | `private static Map<String, Double> scaled(Map<String, Double> m, double scale)` |  |
-| 1246 | 1 | `private static Map<String, Double> kept(Map<String, Double> m)` |  |
-| 1247 | 4 | `public void restore(State s)` |  |
-| 1252 | 11 | `public void restore(State s, BuildingManager buildings)` | The native load additionally checks the complete physical catalogue, including unavailable quotes. |
-| 1263 | 1 | `public void reset()` |  |
-| 1264 | 12 | `public void redenominate(double scale)` |  |
+| 760 | 53 | `private void emergencyDoubling(Game game, double source)` | Guests and hosts retain separate household counts while sharing one actual door and rent bill. |
+| 814 | 39 | `private boolean completeNormalFootprints()` | Same-class normal space follows all movers; only actual paid-half contracts can expand. |
+| 861 | 6 | `static double stillCrowded(double crowded, double moved, double hosted, String pass)` | The households crowded still, once `moved` of them have a whole door: the crowded less the moved, never less than the hosted (guests pay no half and stay with their hosts). |
+| 868 | 1 | **type** `private record Pool(Household source, HousingChoice.Demand original, HousingChoice.Demand target)` |  |
+| 870 | 8 | `private boolean completePaidExcess(int currentMonth)` | New normal contracts follow every mover and same-class completion, without releasing old claims. |
+| 878 | 3 | `private static HousingChoice.Demand with(HousingChoice.Demand d, double count, double budget)` |  |
+| 882 | 12 | `private static List<HousingChoice.Lease> acceptSharing(Game game, List<HousingChoice.Lease> placed, Map<String, Pool> pools, Ma...` | Accept only actually placed groups, before their leases can fund host room or consume a host's share. |
+| 895 | 83 | `private void emergencySharing(Game game, double source)` | Normal placements and their valid incumbents are settled before this emergency phase. |
+| 979 | 12 | `private List<HousingChoice.Lease> bounded(List<HousingChoice.Lease> input)` | Keeps exact physical upper bounds while tolerating only the existing packing-rounding scale. |
+| 992 | 1 | `public double candidateIncome(Game game, BuildingsTemplate t, long quantity)` | Forecast only: one disjoint source per current household and per incoming worker cohort. |
+| 996 | 78 | `public Forecast forecast(Game game)` | One planner read reserves standing homes and funded sites once for every alternative. |
+| 1074 | 46 | **type** `public final class Forecast` |  |
+| 1078 | 2 | `private Forecast(Game city, List<HousingChoice.Demand> remaining)` _(in HousingMarket.Forecast)_ |  |
+| 1080 | 3 | `public double income(BuildingsTemplate t, long quantity)` _(in HousingMarket.Forecast)_ |  |
+| 1084 | 4 | **type** `public record Take(double rent, double bill)` _(in HousingMarket.Forecast)_ | What {@code quantity} blocks of a form would let: the rent their leases bill and the power bill their tenants pay the utility (PW8). |
+| 1086 | 1 | `public double gross()` _(in HousingMarket.Forecast.Take)_ | The tenants' whole cost of the doors let, rent and power: what a new block clears its hurdle with (EconomyManager.housingBuildHurdle()). |
+| 1093 | 8 | `public Take take(BuildingsTemplate t, long quantity)` _(in HousingMarket.Forecast)_ | The rent and the tenants' power bill on the doors {@code quantity} blocks would let, off one match: each lease's homes at their door's draw (HomePower.drawPerHome(), the building's shared by the dwellings' cost weight... |
+| 1102 | 10 | `public int quantityNeeded(BuildingsTemplate t)` _(in HousingMarket.Forecast)_ | Enough actual recipe units for the remaining compatible, affordable demand; no fictitious head-capacity demand. |
+| 1112 | 7 | `private HousingChoice.Result match(BuildingsTemplate t, long quantity)` _(in HousingMarket.Forecast)_ |  |
+| 1120 | 21 | `public void sold()` |  |
+| 1154 | 1 | `private static double unbuiltQuote(ClassState c, double anchor)` | THE QUOTE OF A CLASS NOT YET BUILT (RES3c, 2026-11-26): the gross comparator, or what a landlord would build the class for, its actual operating carry and the margin every build is held to (EconomyManager.housingBuild... |
+| 1156 | 19 | `public void reprice(double expectedMonthly)` | Existing lease-length log adjustment and expected-inflation drift, class by class. |
+| 1175 | 4 | `public State forSave()` |  |
+| 1179 | 1 | `private static void nonnegative(double n)` |  |
+| 1180 | 75 | `private static void validate(State s)` |  |
+| 1255 | 1 | `private static Map<String, Double> scaled(Map<String, Double> m, double scale)` |  |
+| 1256 | 1 | `private static Map<String, Double> kept(Map<String, Double> m)` |  |
+| 1257 | 4 | `public void restore(State s)` |  |
+| 1262 | 11 | `public void restore(State s, BuildingManager buildings)` | The native load additionally checks the complete physical catalogue, including unavailable quotes. |
+| 1273 | 1 | `public void reset()` |  |
+| 1274 | 12 | `public void redenominate(double scale)` |  |
 

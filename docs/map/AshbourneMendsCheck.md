@@ -1,4 +1,4 @@
-# AshbourneMendsCheck.java - 962 lines · 30 methods · 28 constants · harnesses
+# AshbourneMendsCheck.java - 973 lines · 30 methods · 28 constants · harnesses
 
 `ham/citybuildersim/AshbourneMendsCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -48,9 +48,9 @@
 > 
 >   6. THE MONEY AUDIT is exact to the cent in every month every city here played.
 
-**Uses:** [Game](Game.md) (36), [BuildingsTemplate](BuildingsTemplate.md) (21), [Retail](Retail.md) (21), [BusinessInvestment](BusinessInvestment.md) (18), [OrderDoorCheck](OrderDoorCheck.md) (18), [BuildAdvice](BuildAdvice.md) (14), [CityNeeds](CityNeeds.md) (11), [HungerCheck](HungerCheck.md) (10), [TreasuryCheck](TreasuryCheck.md) (9), [BuybackCheck](BuybackCheck.md) (9), [Debt](Debt.md) (9), [JobType](JobType.md) (9), [Sector](Sector.md) (7), [DebtManager](DebtManager.md) (5), [Rollover](Rollover.md) (5), [Buyback](Buyback.md) (4), [WorksValue](WorksValue.md) (4), [Bank](Bank.md) (3), [PopulationManager](PopulationManager.md) (3), [Founding](Founding.md) (3), [CentralBank](CentralBank.md) (2), [WageBand](WageBand.md) (2), [EducationType](EducationType.md) (2), [EconomyManager](EconomyManager.md) (2), [BusinessDebtManager](BusinessDebtManager.md) (2), [SpreadPlanner](SpreadPlanner.md) (2), [HoldingsRules](HoldingsRules.md) (1), [BusinessServices](BusinessServices.md) (1), [BuildAdviceCheck](BuildAdviceCheck.md) (1), [AgeBand](AgeBand.md) (1)... and 3 more
+**Uses:** [Game](Game.md) (36), [BuildingsTemplate](BuildingsTemplate.md) (21), [Retail](Retail.md) (21), [BusinessInvestment](BusinessInvestment.md) (19), [OrderDoorCheck](OrderDoorCheck.md) (16), [BuildAdvice](BuildAdvice.md) (14), [CityNeeds](CityNeeds.md) (11), [HungerCheck](HungerCheck.md) (10), [TreasuryCheck](TreasuryCheck.md) (9), [BuybackCheck](BuybackCheck.md) (9), [Debt](Debt.md) (9), [JobType](JobType.md) (9), [Sector](Sector.md) (7), [DebtManager](DebtManager.md) (5), [Rollover](Rollover.md) (5), [Buyback](Buyback.md) (4), [WorksValue](WorksValue.md) (4), [Bank](Bank.md) (3), [PopulationManager](PopulationManager.md) (3), [Founding](Founding.md) (3), [CentralBank](CentralBank.md) (2), [WageBand](WageBand.md) (2), [EducationType](EducationType.md) (2), [EconomyManager](EconomyManager.md) (2), [BusinessDebtManager](BusinessDebtManager.md) (2), [SpreadPlanner](SpreadPlanner.md) (2), [Equity](Equity.md) (2), [HoldingsRules](HoldingsRules.md) (1), [BusinessServices](BusinessServices.md) (1), [BuildAdviceCheck](BuildAdviceCheck.md) (1)... and 4 more
 
-**Used by (3):** [HomeMarketCheck](HomeMarketCheck.md), [HousingViewCheck](HousingViewCheck.md), [PackageCheck](PackageCheck.md)
+**Used by (4):** [HomeMarketCheck](HomeMarketCheck.md), [HousingViewCheck](HousingViewCheck.md), [NewUnitCheck](NewUnitCheck.md), [PackageCheck](PackageCheck.md)
 
 ## Sections
 
@@ -95,7 +95,7 @@
 | 750 | `AshbourneMendsCheck.WINDOW_CLOSES` | `12` | Section 5c's order, its closing count (the review's case: EP1's window under a shop's closing count). |
 | 752 | `AshbourneMendsCheck.WINDOW_STAFFED` | `4, WINDOW_FROM = 5, WINDOW_TO = 10` | ...the counts under it its staffing gate passes, from one; and the window a bond opens above them, its interest carried from WINDOW_FROM to WINDOW_TO (EP1's month 1226: 1 to 4 failing, 5 to 10 passing). |
 | 754 | `AshbourneMendsCheck.WINDOW_DEARER` | `1e6` | How many times its whole cost the window's gate strikes a count outside the window on: nothing a stall earns carries that. |
-| 756 | `AshbourneMendsCheck.HALVING_FROM` | `6` | Where the window of section 5c's halving opens: a count above half its top, so the half the door's halving reaches fails its interest. |
+| 756 | `AshbourneMendsCheck.HALVING_FROM` | `6` | Where the door fixture's window opens: the first count beyond what the till buys. |
 
 ## Fields (state)
 
@@ -107,7 +107,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 55 | 908 | **type** `public class AshbourneMendsCheck` | Four small mends from Ashbourne, and the founding year's hunger (ASH3; Jerus's Ashbourne findings 13, 15, 10 and 6, docs/queue/ASH-findings.md, and HG2, HG1's left-over). |
+| 55 | 919 | **type** `public class AshbourneMendsCheck` | Four small mends from Ashbourne, and the founding year's hunger (ASH3; Jerus's Ashbourne findings 13, 15, 10 and 6, docs/queue/ASH-findings.md, and HG2, HG1's left-over). |
 | 59 | 4 | `static void check(String label, boolean ok)` |  |
 | 64 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 69 | 4 | `static void close(String label, double actual, double expected, double tol)` |  |
@@ -166,11 +166,11 @@
 | 663 | 4 | `static double brings(Game g, BuildingsTemplate t, long n)` | What reaches the shops' till before the door on an order of n: the register's raise and what they hold abroad (as OrderDoorCheck's). |
 | 674 | 72 | `static void moneyCuts(Game g, Retail r, BuildingsTemplate cs, BuildingsTemplate stall, BusinessInvestment.Decision d, int added...` | The planner's pair put to Game.consider() as the month puts it, with a till that pays for TILL_STALLS stalls at the door: under a borrowing ban, where the slice that carries its interest is the one its own cash buys, ... |
 
-### 5c. a bond's window under the closing count: every count built passes every gate (REV-ASH3's third look) (lines 747-962)
+### 5c. a bond's window under the closing count: every count built passes every gate (REV-ASH3's third look) (lines 747-973)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 764 | 12 | `static ham.citybuildersim.sectors.SpreadPlanner.MoneyGate windowGate(BusinessInvestment bi, BuildingsTemplate t, long from, lon...` | EP1's window by count, through the seam the game has for another money rule (Game.setOrderGate(); OrderSearchCheck.windowGate() makes it of a till and a bank's room): a count from `from` to `to` is struck on nothing, ... |
-| 786 | 91 | `static void bondWindow(Game g, BuildingsTemplate stall)` | The review's case put to Game.consider(): an order of WINDOW_CLOSES stalls whose staffing gate (the planner's, BusinessInvestment.Decision.staffedBy(), here passing 1 to WINDOW_STAFFED and the closing count) and whose... |
-| 878 | 84 | `static void closingCount()` |  |
+| 786 | 102 | `static void bondWindow(Game g, BuildingsTemplate stall)` | The review's case put to Game.consider(): an order of WINDOW_CLOSES stalls whose staffing gate (the planner's, BusinessInvestment.Decision.withStaffingWindow(), here passing 1 to WINDOW_STAFFED and the closing count) ... |
+| 889 | 84 | `static void closingCount()` |  |
 

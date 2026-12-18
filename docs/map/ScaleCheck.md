@@ -1,4 +1,4 @@
-# ScaleCheck.java - 2,536 lines · 70 methods · 33 constants · harnesses
+# ScaleCheck.java - 2,639 lines · 76 methods · 33 constants · harnesses
 
 `ham/citybuildersim/ScaleCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      whole and adding up, money conserved to RELATIVE_RESIDUAL of what
 > ... (36 more lines in the source)
 
-**Uses:** [Game](Game.md) (51), [LongPlaytest](LongPlaytest.md) (39), [GameFiles](GameFiles.md) (29), [MoneyAudit](MoneyAudit.md) (29), [CityLand](CityLand.md) (10), [JobType](JobType.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (7), [Sector](Sector.md) (7), [TreasuryCheck](TreasuryCheck.md) (7), [Motoring](Motoring.md) (6), [PriceIndex](PriceIndex.md) (6), [PopulationManager](PopulationManager.md) (5), [Equity](Equity.md) (5), [BuildingManager](BuildingManager.md) (4), [HistorySave](HistorySave.md) (4), [EducationType](EducationType.md) (4), [WageLadder](WageLadder.md) (4), [Haulage](Haulage.md) (4), [BusinessInvestment](BusinessInvestment.md) (4), [Substations](Substations.md) (3), [HouseholdBalance](HouseholdBalance.md) (3), [LandManager](LandManager.md) (3), [Formats](Formats.md) (3), [Bank](Bank.md) (3), [Crime](Crime.md) (3), [Timing](Timing.md) (2), [TreasuryFund](TreasuryFund.md) (2), [Sectors](Sectors.md) (2), [SubstationCheck](SubstationCheck.md) (2), [Household](Household.md) (2)... and 27 more
+**Uses:** [Game](Game.md) (64), [LongPlaytest](LongPlaytest.md) (39), [GameFiles](GameFiles.md) (29), [MoneyAudit](MoneyAudit.md) (29), [BuildingsTemplate](BuildingsTemplate.md) (11), [CityLand](CityLand.md) (10), [JobType](JobType.md) (9), [BusinessInvestment](BusinessInvestment.md) (7), [Sector](Sector.md) (7), [TreasuryCheck](TreasuryCheck.md) (7), [Motoring](Motoring.md) (6), [PriceIndex](PriceIndex.md) (6), [PopulationManager](PopulationManager.md) (5), [Equity](Equity.md) (5), [BuildingManager](BuildingManager.md) (4), [DecisionLog](DecisionLog.md) (4), [HistorySave](HistorySave.md) (4), [EducationType](EducationType.md) (4), [WageLadder](WageLadder.md) (4), [Haulage](Haulage.md) (4), [Substations](Substations.md) (3), [HouseholdBalance](HouseholdBalance.md) (3), [LandManager](LandManager.md) (3), [Formats](Formats.md) (3), [Bank](Bank.md) (3), [Crime](Crime.md) (3), [Timing](Timing.md) (2), [TreasuryFund](TreasuryFund.md) (2), [Sectors](Sectors.md) (2), [SubstationCheck](SubstationCheck.md) (2)... and 30 more
 
 **Used by (3):** [BuildingStackCheck](BuildingStackCheck.md), [OrderSearchCheck](OrderSearchCheck.md), [ParkingCheck](ParkingCheck.md)
 
@@ -72,18 +72,18 @@
 
 | line | section |
 |---:|---|
-| 415 | · 1. the fixture, and its copy K times over |
-| 462 | · 2. the counts read back whole |
-| 509 | · 3. posts, doors and household places |
-| 519 | · 4. three months at that size |
-| 540 | · 5. the save round-trips them |
-| 574 | · 6. the sectors free, at 5 and 10 billion |
-| 637 | · 7. money at that size reads |
-| 640 | · 8. the audit's floor at size |
-| 643 | · 9. a copy tracks its city month by month |
-| 1735 | THE STUDY'S SCALING (scale_save.py, 2026-10-06), on a save's JSON |
-| 2026 | · THE MONEY AND THE QUANTITIES THE STUDY'S LIST LEFT AT ONE CITY'S SIZE (FW9, 2026-10-25) |
-| 2425 | · the helpers the blocks above are written with |
+| 492 | · 1. the fixture, and its copy K times over |
+| 539 | · 2. the counts read back whole |
+| 586 | · 3. posts, doors and household places |
+| 596 | · 4. three months at that size |
+| 617 | · 5. the save round-trips them |
+| 651 | · 6. the sectors free, at 5 and 10 billion |
+| 714 | · 7. money at that size reads |
+| 717 | · 8. the audit's floor at size |
+| 720 | · 9. a copy tracks its city month by month |
+| 1838 | THE STUDY'S SCALING (scale_save.py, 2026-10-06), on a save's JSON |
+| 2129 | · THE MONEY AND THE QUANTITIES THE STUDY'S LIST LEFT AT ONE CITY'S SIZE (FW9, 2026-10-25) |
+| 2528 | · the helpers the blocks above are written with |
 
 ## Constants
 
@@ -114,14 +114,14 @@
 | 228 | `ScaleCheck.REGISTER_WITHIN` | `1e-9` | The most a register may stand from what its holders hold of it, as a share of the larger: the shares, the corporate bonds and the city's paper against the households' own (section 9). |
 | 261 | `ScaleCheck.OWN_PROPERTY_TAX` | `.04` | The property tax rate, a year, that section 6's town sets in place of the founding's .015 (ST3). |
 | 264 | `ScaleCheck.OWN_PRESSURE` | `1.0` | The landlords' family pressure past which section 6's town builds Low-Rise Apartments (ST3). |
-| 1318 | `ScaleCheck.Figures.NAMES` | `{ "people", "cash", "savings", "gdp", "deposits", "prices", "unemployment", "...` |  |
-| 1320 | `ScaleCheck.Figures.EXTENSIVE` | `{ true, true, true, true, true, false, false, false }` | Whether each figure is a quantity (K times the city's) or a level (the city's own). |
-| 1321 | `ScaleCheck.Figures.WITHIN` | `{ TRACK_PEOPLE, TRACK_CASH, TRACK_SAVINGS, TRACK_GDP, TRACK_DEPOSITS, TRACK_P...` |  |
-| 1382 | `ScaleCheck.AFFORDABILITY_WITHIN` | `.01` | How far a free copy's affordability pull may stand from the city's in any month (0.7.55): the rents' multiplier on the migrants' target (Migration.affordabilityPull()). |
-| 1761 | `ScaleCheck.INTENSIVE` | `Pattern.compile("(price\|Price\|rate\|Rate\|month\|Month\|Months\|share\|Share\|ratio\|...` | A name the scaler leaves alone wherever it meets one, unless EXTENSIVE names it: a price, a rate, a month, an id, a share, a ratio or a target, as scale_save.py's SKIP read them, and since 0.7.54 the seven ratios at i... |
-| 1801 | `ScaleCheck.EXTENSIVE` | `java.util.Set.of("recognisedThisMonth", "escalationThisMonth", "repairsThisMo...` | THE NAMES THE PATTERN READ WRONG (0.7.54). |
-| 1813 | `ScaleCheck.TOP` | `{ "cash", "householdSavings", "landOwned", "insurancePremiums", "propertyTaxC...` | The save's top-level keys scaled: scale_save.py's list, less the works yard. |
-| 1840 | `ScaleCheck.NAMED` | `java.util.Set.of("sectors", "markets", "businessDebts", "sectorBooks", "secto...` | The five TOP keys scale_save.py handed sc() under a name of their own: the sectors, the markets, the business debts and the books, this month's and last's. |
+| 1395 | `ScaleCheck.Figures.NAMES` | `{ "people", "cash", "savings", "gdp", "deposits", "prices", "unemployment", "...` |  |
+| 1397 | `ScaleCheck.Figures.EXTENSIVE` | `{ true, true, true, true, true, false, false, false }` | Whether each figure is a quantity (K times the city's) or a level (the city's own). |
+| 1398 | `ScaleCheck.Figures.WITHIN` | `{ TRACK_PEOPLE, TRACK_CASH, TRACK_SAVINGS, TRACK_GDP, TRACK_DEPOSITS, TRACK_P...` |  |
+| 1459 | `ScaleCheck.AFFORDABILITY_WITHIN` | `.01` | How far a free copy's affordability pull may stand from the city's in any month (0.7.55): the rents' multiplier on the migrants' target (Migration.affordabilityPull()). |
+| 1864 | `ScaleCheck.INTENSIVE` | `Pattern.compile("(price\|Price\|rate\|Rate\|month\|Month\|Months\|share\|Share\|ratio\|...` | A name the scaler leaves alone wherever it meets one, unless EXTENSIVE names it: a price, a rate, a month, an id, a share, a ratio or a target, as scale_save.py's SKIP read them, and since 0.7.54 the seven ratios at i... |
+| 1904 | `ScaleCheck.EXTENSIVE` | `java.util.Set.of("recognisedThisMonth", "escalationThisMonth", "repairsThisMo...` | THE NAMES THE PATTERN READ WRONG (0.7.54). |
+| 1916 | `ScaleCheck.TOP` | `{ "cash", "householdSavings", "landOwned", "insurancePremiums", "propertyTaxC...` | The save's top-level keys scaled: scale_save.py's list, less the works yard. |
+| 1943 | `ScaleCheck.NAMED` | `java.util.Set.of("sectors", "markets", "businessDebts", "sectorBooks", "secto...` | The five TOP keys scale_save.py handed sc() under a name of their own: the sectors, the markets, the business debts and the books, this month's and last's. |
 
 ## Fields (state)
 
@@ -130,28 +130,30 @@
 | 118 | `static int fails` |  |
 | 119 | `static PrintStream out` |  |
 | 120 | `static PrintStream quiet` |  |
-| 1323 | `final long people` |  |
-| 1324 | `final double[] v` |  |
-| 1391 | `final double crowding, premium, ground, sale, homesBuilt` |  |
-| 1392 | `final long peopleBefore, peopleAfter` |  |
-| 1393 | `final double[] affordability` |  |
-| 1395 | `final double[] takeHome` | Its households' take-home a person each month (takeHome()), what the copy's asking rents are read on. |
-| 1440 | `final java.util.Map<String, double[]> worst` | {worst miss, the largest figure, months the old tolerance missed, misses of the new} for each identity, by name. |
-| 1441 | `final java.util.Map<String, Double> old` |  |
-| 1442 | `final java.util.Set<String> missedThisMonth` |  |
-| 1443 | `double previousClosing` |  |
-| 1444 | `int arrearsMonths` |  |
-| 1595 | `int orders, passed, heldForDownPayment, declinedOnRent` |  |
-| 1614 | `int invested, mortgaged, mostDesk` |  |
-| 1614 | `long largestInvested, largestMortgage` |  |
-| 1615 | `int overDesk` |  |
-| 1616 | `final Lender lender` |  |
+| 1400 | `final long people` |  |
+| 1401 | `final double[] v` |  |
+| 1468 | `final double crowding, premium, ground, sale, homesBuilt` |  |
+| 1469 | `final long peopleBefore, peopleAfter` |  |
+| 1470 | `final double[] affordability` |  |
+| 1472 | `final double[] takeHome` | Its households' take-home a person each month (takeHome()), what the copy's asking rents are read on. |
+| 1517 | `final java.util.Map<String, double[]> worst` | {worst miss, the largest figure, months the old tolerance missed, misses of the new} for each identity, by name. |
+| 1518 | `final java.util.Map<String, Double> old` |  |
+| 1519 | `final java.util.Set<String> missedThisMonth` |  |
+| 1520 | `double previousClosing` |  |
+| 1521 | `int arrearsMonths` |  |
+| 1672 | `int orders, passed, heldForDownPayment, declinedOnRent` |  |
+| 1691 | `int invested, mortgaged, mostDesk` |  |
+| 1691 | `long largestInvested, largestMortgage` |  |
+| 1692 | `int overDesk` |  |
+| 1693 | `final Lender lender` |  |
+| 1694 | `long worstPrivateProbes, worstPrivateNanos, largestPrivateProbes, largestPrivateNanos` |  |
+| 1695 | `long measuredPrivateSize, probesOnOrder, nanosOnOrder` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 116 | 2421 | **type** `public class ScaleCheck` | A city past 2^31 people (0.7.53): its counts read back whole, its posts, doors and household places add up to the last one, and a save gives them all back. |
+| 116 | 2524 | **type** `public class ScaleCheck` | A city past 2^31 people (0.7.53): its counts read back whole, its posts, doors and household places add up to the last one, and a save gives them all back. |
 | 230 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 235 | 5 | `static void same(String label, long actual, long expected)` |  |
 | 241 | 5 | `static void quietly(Runnable r)` |  |
@@ -160,86 +162,92 @@
 | 293 | 16 | `static void playTown(Game g, int months)` | Section 6's town played on by keepAhead()'s plan to its month, a month at a time and quietly (ST3; FS2 split it from ownTown() for the strike). |
 | 311 | 19 | `static void keepAhead(Game g)` | One month of the plan (ST3): the ground, then each service, and the apartments, whose own need is on and none on site. |
 | 331 | 3 | `static void ahead(Game g, boolean need, String name)` |  |
-| 335 | 13 | `public static void main(String[] args) throws Exception` |  |
-| 350 | 43 | `static void paperDeskRemainder(Path root) throws Exception` | The desk drains a book through its native spread rule, including its last small holdings. |
-| 394 | 17 | `static void usedTradeScale(Path root, Path nativeSource) throws Exception` |  |
-| 412 | 235 | `static void run(Path root) throws Exception` |  |
-| 649 | 97 | `static void historicalScale(Path root) throws Exception` | R1f: keep this historical fixture separate from the all-fitted scale laws above. |
-| 748 | 99 | `static void historicalTracks(Path root, GameFiles saved) throws Exception` | Whole posts have an absolute rounding bound, not today's town's empirical relative tolerances. |
-| 855 | 26 | `static void auditFloor()` | Section 8 (0.7.64, batch L; the floor itself since 0.7.63, at 8 steps; fixK-notes 7 d): MoneyAudit.tolerance()'s floor at the size of the figures. |
-| 883 | 14 | `static void reads()` | Section 7: Formats at ten billion - no unit past T (UX8; "Q" until then), and cash() past the whole dollars a double holds. |
-| 898 | 5 | `static void sameText(String label, String actual, String expected)` |  |
-| 905 | 3 | `static double takeHome(Game g)` | A city's households' take-home a person, the month just played: the rent burden's denominator (Game, Migration). |
-| 980 | 98 | `static void free(Path root, GameFiles small, long pop1, double target, Original original) throws Exception` | Section 6: a city's save (`small`, of `pop1` people) copied to `target` people and played with every sector free to build. |
-| 1164 | 55 | `static void tracks(Path root, GameFiles grown) throws Exception` | Section 9 (FW9, 2026-10-25): a copy K = TRACK_TIMES times over plays its city's months. |
-| 1226 | 17 | `static Game trackCopy(Path root, GameFiles sites, long k, String name, java.util.function.Consumer<JsonObject> fault) throws Ex...` | A copy section 9 reads (FW9; FS2 made it one method for the city side, its copy and the fault): the sites-empty save through scale() at k, the save then changed by fault where one is given, loaded on the literals with... |
-| 1249 | 31 | `static GameFiles emptySites(Path root, GameFiles grown) throws Exception` | The grown city saved again with nothing under construction (BA1, 2026-11-04; tracks() says why): its save is loaded at K = 1, every sector held, and played until its building sites are empty, at most TRACK_SITE_MONTHS... |
-| 1292 | 19 | `static double registersMiss(Game g)` | The worst a register stands from what the households hold of it: the shares of each company, the corporate bonds' face and the city's paper, as a share of the larger - a company's shares as a share of its issue. |
-| 1312 | 3 | `static double apart(double a, double b)` |  |
-| 1317 | 32 | **type** `static final class Figures` | The figures section 9 reads each month, by the getters a screen reads them by. |
-| 1326 | 11 | `Figures(Game g)` _(in ScaleCheck.Figures)_ |  |
-| 1339 | 9 | `double[] missAgainst(Figures city, long k)` _(in ScaleCheck.Figures)_ | Each figure's miss: a quantity's as a share of K times the city's, the price level's as a share of the city's, a rate's in rate points. |
-| 1351 | 23 | `static boolean sumsAgree(Game g)` | addsUp()'s sums, as a verdict rather than a list of lines: section 6 asks it every month. |
-| 1390 | 39 | **type** `static final class Original` | THE CITY THE COPIES ARE READ AGAINST (0.7.55): the town at FREE_FIXTURE_MONTHS, played its own FREE_MONTHS after it was saved - its ground as its first month struck it, its affordability pull each month, the homes it ... |
-| 1397 | 25 | `Original(Game city)` _(in ScaleCheck.Original)_ |  |
-| 1424 | 4 | `boolean calm()` _(in ScaleCheck.Original)_ | Whether the city's own rents priced nobody out in any of its months (0.7.62; FREE_FIXTURE_MONTHS). |
-| 1438 | 150 | **type** `static final class Books` | THE CITY'S BOOKS AT TEN BILLION (0.7.54): the identities the harnesses hold a played city to every month, read here at this size, each against the absolute tolerance its harness held it to before 0.7.54 and against Mo... |
-| 1455 | 3 | `static double roundedToTheCent(double half, double size)` _(in ScaleCheck.Books)_ | A figure the history rounds to the cent (HistorySave's round2()) misses its own by up to `half` and the steps of the double it was rounded in, which past 2^27 units are no longer under the floor's old 1e-9 (0.7.105, b... |
-| 1465 | 9 | `void miss(String name, double oldTolerance, double newFloor, double miss, double size)` _(in ScaleCheck.Books)_ | One reading of an identity: what it missed by, the size of the figures it is made of, the tolerance its harness held it to before 0.7.54 (oldTolerance; for one already relative, that at this size) and the floor MoneyA... |
-| 1475 | 5 | `void month(Game g, double opening)` _(in ScaleCheck.Books)_ |  |
-| 1481 | 93 | `void readings(Game g)` _(in ScaleCheck.Books)_ |  |
-| 1575 | 12 | `void verdicts()` _(in ScaleCheck.Books)_ |  |
-| 1594 | 17 | **type** `static final class Lender implements BusinessInvestment.OrderWatch` | The landlords' orders as the mortgage lender meets them (SC1): how many were decided, how many the lender passed, how many it held for the down payment and how many it declined on the rent. |
-| 1598 | 7 | `public void mortgaged(long asked, java.util.function.LongToDoubleFunction costOf, double cash, double noiPerUnit, double annual...` _(in ScaleCheck.Lender)_ |  |
-| 1606 | 4 | `void verdicts(String whose)` _(in ScaleCheck.Lender)_ |  |
-| 1613 | 32 | **type** `static final class Orders implements BusinessInvestment.OrderWatch` | Every order the free copy decides: how big, and how many times it asked the bond desk (the order's size reads no wait since BA1). |
-| 1619 | 1 | `long largestNeeded()` _(in ScaleCheck.Orders)_ | The largest order decided, whichever way it is judged: what a sector's shortfall asked for and the plots allowed (BusinessInvestment.orderSize()), the size the old "needed" counted. |
-| 1622 | 6 | `public void invested(BusinessInvestment.Decision d, double cash, double perUnitProfit, Game.Afford found)` _(in ScaleCheck.Orders)_ |  |
-| 1630 | 6 | `public void mortgaged(long asked, java.util.function.LongToDoubleFunction costOf, double cash, double noiPerUnit, double annual...` _(in ScaleCheck.Orders)_ |  |
-| 1637 | 7 | `void verdicts()` _(in ScaleCheck.Orders)_ |  |
-| 1653 | 22 | `static void orderSizeAtScale(Game g)` | ORDER SIZE AT SCALE (BA1). |
-| 1681 | 30 | `static void addsUp(Game g, String when)` | Every way of adding up the posts, the doors and the household places agrees, to the last one - a long sum of K-times counts is exact where an int sum would have wrapped. |
-| 1713 | 5 | `static long everyPost(Game g)` | Every post the buildings have, offered or not. |
-| 1719 | 5 | `static long postsPast(BuildingManager bm)` |  |
-| 1725 | 3 | `static long last(List<Long> series)` |  |
-| 1729 | 5 | `static boolean quietlyGet(java.util.function.BooleanSupplier s)` |  |
+| 335 | 14 | `public static void main(String[] args) throws Exception` |  |
+| 351 | 26 | `static void sliceWorstCase() throws Exception` | A million-plots order near its real financing boundary, where outward rounding leaves every probe necessary. |
+| 378 | 21 | `static double prepareWorstSlice(Game game, BuildingsTemplate shop, int cap)` |  |
+| 400 | 7 | `static java.util.List<DecisionLog.Entry> moreOrderHistory(Game game, int count)` |  |
+| 408 | 7 | `static Game.SliceWork quoteWorstSlice(Game game, BuildingsTemplate shop, int width, double cash)` |  |
+| 416 | 9 | `private static Game.SliceWork worstSlice(Game game, BuildingsTemplate shop, int width, double cash)` |  |
+| 427 | 43 | `static void paperDeskRemainder(Path root) throws Exception` | The desk drains a book through its native spread rule, including its last small holdings. |
+| 471 | 17 | `static void usedTradeScale(Path root, Path nativeSource) throws Exception` |  |
+| 489 | 235 | `static void run(Path root) throws Exception` |  |
+| 726 | 97 | `static void historicalScale(Path root) throws Exception` | R1f: keep this historical fixture separate from the all-fitted scale laws above. |
+| 825 | 99 | `static void historicalTracks(Path root, GameFiles saved) throws Exception` | Whole posts have an absolute rounding bound, not today's town's empirical relative tolerances. |
+| 932 | 26 | `static void auditFloor()` | Section 8 (0.7.64, batch L; the floor itself since 0.7.63, at 8 steps; fixK-notes 7 d): MoneyAudit.tolerance()'s floor at the size of the figures. |
+| 960 | 14 | `static void reads()` | Section 7: Formats at ten billion - no unit past T (UX8; "Q" until then), and cash() past the whole dollars a double holds. |
+| 975 | 5 | `static void sameText(String label, String actual, String expected)` |  |
+| 982 | 3 | `static double takeHome(Game g)` | A city's households' take-home a person, the month just played: the rent burden's denominator (Game, Migration). |
+| 1057 | 98 | `static void free(Path root, GameFiles small, long pop1, double target, Original original) throws Exception` | Section 6: a city's save (`small`, of `pop1` people) copied to `target` people and played with every sector free to build. |
+| 1241 | 55 | `static void tracks(Path root, GameFiles grown) throws Exception` | Section 9 (FW9, 2026-10-25): a copy K = TRACK_TIMES times over plays its city's months. |
+| 1303 | 17 | `static Game trackCopy(Path root, GameFiles sites, long k, String name, java.util.function.Consumer<JsonObject> fault) throws Ex...` | A copy section 9 reads (FW9; FS2 made it one method for the city side, its copy and the fault): the sites-empty save through scale() at k, the save then changed by fault where one is given, loaded on the literals with... |
+| 1326 | 31 | `static GameFiles emptySites(Path root, GameFiles grown) throws Exception` | The grown city saved again with nothing under construction (BA1, 2026-11-04; tracks() says why): its save is loaded at K = 1, every sector held, and played until its building sites are empty, at most TRACK_SITE_MONTHS... |
+| 1369 | 19 | `static double registersMiss(Game g)` | The worst a register stands from what the households hold of it: the shares of each company, the corporate bonds' face and the city's paper, as a share of the larger - a company's shares as a share of its issue. |
+| 1389 | 3 | `static double apart(double a, double b)` |  |
+| 1394 | 32 | **type** `static final class Figures` | The figures section 9 reads each month, by the getters a screen reads them by. |
+| 1403 | 11 | `Figures(Game g)` _(in ScaleCheck.Figures)_ |  |
+| 1416 | 9 | `double[] missAgainst(Figures city, long k)` _(in ScaleCheck.Figures)_ | Each figure's miss: a quantity's as a share of K times the city's, the price level's as a share of the city's, a rate's in rate points. |
+| 1428 | 23 | `static boolean sumsAgree(Game g)` | addsUp()'s sums, as a verdict rather than a list of lines: section 6 asks it every month. |
+| 1467 | 39 | **type** `static final class Original` | THE CITY THE COPIES ARE READ AGAINST (0.7.55): the town at FREE_FIXTURE_MONTHS, played its own FREE_MONTHS after it was saved - its ground as its first month struck it, its affordability pull each month, the homes it ... |
+| 1474 | 25 | `Original(Game city)` _(in ScaleCheck.Original)_ |  |
+| 1501 | 4 | `boolean calm()` _(in ScaleCheck.Original)_ | Whether the city's own rents priced nobody out in any of its months (0.7.62; FREE_FIXTURE_MONTHS). |
+| 1515 | 150 | **type** `static final class Books` | THE CITY'S BOOKS AT TEN BILLION (0.7.54): the identities the harnesses hold a played city to every month, read here at this size, each against the absolute tolerance its harness held it to before 0.7.54 and against Mo... |
+| 1532 | 3 | `static double roundedToTheCent(double half, double size)` _(in ScaleCheck.Books)_ | A figure the history rounds to the cent (HistorySave's round2()) misses its own by up to `half` and the steps of the double it was rounded in, which past 2^27 units are no longer under the floor's old 1e-9 (0.7.105, b... |
+| 1542 | 9 | `void miss(String name, double oldTolerance, double newFloor, double miss, double size)` _(in ScaleCheck.Books)_ | One reading of an identity: what it missed by, the size of the figures it is made of, the tolerance its harness held it to before 0.7.54 (oldTolerance; for one already relative, that at this size) and the floor MoneyA... |
+| 1552 | 5 | `void month(Game g, double opening)` _(in ScaleCheck.Books)_ |  |
+| 1558 | 93 | `void readings(Game g)` _(in ScaleCheck.Books)_ |  |
+| 1652 | 12 | `void verdicts()` _(in ScaleCheck.Books)_ |  |
+| 1671 | 17 | **type** `static final class Lender implements BusinessInvestment.OrderWatch` | The landlords' orders as the mortgage lender meets them (SC1): how many were decided, how many the lender passed, how many it held for the down payment and how many it declined on the rent. |
+| 1675 | 7 | `public void mortgaged(long asked, java.util.function.LongToDoubleFunction costOf, double cash, double noiPerUnit, double annual...` _(in ScaleCheck.Lender)_ |  |
+| 1683 | 4 | `void verdicts(String whose)` _(in ScaleCheck.Lender)_ |  |
+| 1690 | 58 | **type** `static final class Orders implements BusinessInvestment.OrderWatch` | Every order the free copy decides: how big, and how many times it asked the bond desk (the order's size reads no wait since BA1). |
+| 1698 | 1 | `long largestNeeded()` _(in ScaleCheck.Orders)_ | The largest order decided, whichever way it is judged: what a sector's shortfall asked for and the plots allowed (BusinessInvestment.orderSize()), the size the old "needed" counted. |
+| 1701 | 15 | `public void sliceSearched(BusinessInvestment.Decision d, Game.SlicePhase phase, Game.SliceWork work)` _(in ScaleCheck.Orders)_ |  |
+| 1718 | 9 | `public void invested(BusinessInvestment.Decision d, double cash, double perUnitProfit, Game.Afford found)` _(in ScaleCheck.Orders)_ |  |
+| 1729 | 6 | `public void mortgaged(long asked, java.util.function.LongToDoubleFunction costOf, double cash, double noiPerUnit, double annual...` _(in ScaleCheck.Orders)_ |  |
+| 1736 | 11 | `void verdicts()` _(in ScaleCheck.Orders)_ |  |
+| 1756 | 22 | `static void orderSizeAtScale(Game g)` | ORDER SIZE AT SCALE (BA1). |
+| 1784 | 30 | `static void addsUp(Game g, String when)` | Every way of adding up the posts, the doors and the household places agrees, to the last one - a long sum of K-times counts is exact where an int sum would have wrapped. |
+| 1816 | 5 | `static long everyPost(Game g)` | Every post the buildings have, offered or not. |
+| 1822 | 5 | `static long postsPast(BuildingManager bm)` |  |
+| 1828 | 3 | `static long last(List<Long> series)` |  |
+| 1832 | 5 | `static boolean quietlyGet(java.util.function.BooleanSupplier s)` |  |
 
-### THE STUDY'S SCALING (scale_save.py, 2026-10-06), on a save's JSON (lines 1735-2025)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1843 | 182 | `static void scale(Path in, Path to, long k) throws Exception` |  |
-
-### THE MONEY AND THE QUANTITIES THE STUDY'S LIST LEFT AT ONE CITY'S SIZE (FW9, 2026-10-25) (lines 2026-2424)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2057 | 132 | `static void registers(JsonObject d, long k)` |  |
-| 2197 | 37 | `static void bank(JsonObject d, long k)` | The bank: one bank for the city, so every figure it carries is K times, but for its rates, its months and flags and the per-branch figures (the upkeep a later branch carries and the pricing's months). |
-| 2236 | 17 | `static void registerOfShares(JsonObject d, long k)` | The register of shares (Equity.SLOTS a company, in toSaveArray()'s order): the shares and the money, K times; the price, the target share and the counts stay. |
-| 2255 | 11 | `static void book(JsonObject b, long k)` | One order book: the orders' quantities and the month's, K times; every price, the last trade's month and the counts stay. |
-| 2268 | 20 | `static void exchange(JsonObject d, long k)` | The exchange: every book, the leavers' shares and the buyback budgets, the money fair value was struck on (EM1), and the record's money and volumes; the fair values and split factors are per share. |
-| 2290 | 14 | `static void bonds(JsonObject d, long k)` | The corporate bond market: each bond's issue, face and holders, its books, and the month's and life's money; the coupons, months and ids stay. |
-| 2306 | 13 | `static void fund(JsonObject d, long k)` | The city's fund: its cash and what it paid in and drew, its resolutions, orders and ledger; its dial, its months and its limits and prices stay. |
-| 2321 | 6 | `static void ledger(JsonElement value, long k)` | The same average-cost ledger on either owner: book amounts and acquired units grow; months, IDs and prices stay. |
-| 2329 | 20 | `static void investmentTaxesAndCustody(JsonObject d, long k)` | HT1's aggregate stocks/receipts grow with the city; per-household cell basis/claims stay on the cells above. |
-| 2351 | 7 | `static void oldMetal(JsonObject m, long k)` | The old metal's tonnes and the money paid for them; the price and the months stay. |
-| 2363 | 61 | `static void people(JsonObject d, long k)` | The people and what is done with them: the care and the burials, the police and the prisoners, the schools' pipeline, the licensed heads and last month's migration. |
-
-### the helpers the blocks above are written with (lines 2425-2536)
+### THE STUDY'S SCALING (scale_save.py, 2026-10-06), on a save's JSON (lines 1838-2128)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2428 | 3 | `static void scalar(JsonObject d, String key, long k)` | One number at a key, K times; a key the save does not have is left. |
-| 2433 | 3 | `static void whole(JsonObject d, String key, long k)` | Every number under a key, K times: a number, an array of them or a map of them. |
-| 2438 | 12 | `static JsonElement everyTimes(JsonElement v, long k)` | Every number in a value K times (a flag or a name is not a number and stays). |
-| 2452 | 5 | `static void slots(JsonObject d, String key, long k, int...at)` | The slots of an array at a key that scale; the others stay. |
-| 2459 | 7 | `static void allBut(JsonObject d, String key, long k, int...stay)` | Every slot of an array at a key but the ones named. |
-| 2468 | 5 | `static void fromTo(JsonObject d, String key, long k, int first, int end)` | The slots of an array at a key from one to before another. |
-| 2475 | 5 | `static void fromSlot(JsonObject d, String key, long k, int first)` | Every slot of an array at a key from one on. |
-| 2482 | 13 | `static void named(JsonElement v, long k, String...names)` | Each number under one of the names, wherever an object holds one, K times (a name's array or map of numbers too); the rest of the object stays. |
-| 2497 | 4 | `static void expect(JsonArray a, int length, String key)` | A layout read by position has the length it was read at; a slot added to the model must be classed here, so the scaler stops and says so. |
-| 2502 | 17 | `static JsonElement sc(JsonElement v, String name, long k)` |  |
-| 2521 | 6 | `static JsonElement times(JsonElement v, long k)` | A number times K: a whole number stays whole and exact, a fraction is a double. |
-| 2529 | 7 | `static void cleanUp(Path root)` |  |
+| 1946 | 182 | `static void scale(Path in, Path to, long k) throws Exception` |  |
+
+### THE MONEY AND THE QUANTITIES THE STUDY'S LIST LEFT AT ONE CITY'S SIZE (FW9, 2026-10-25) (lines 2129-2527)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2160 | 132 | `static void registers(JsonObject d, long k)` |  |
+| 2300 | 37 | `static void bank(JsonObject d, long k)` | The bank: one bank for the city, so every figure it carries is K times, but for its rates, its months and flags and the per-branch figures (the upkeep a later branch carries and the pricing's months). |
+| 2339 | 17 | `static void registerOfShares(JsonObject d, long k)` | The register of shares (Equity.SLOTS a company, in toSaveArray()'s order): the shares and the money, K times; the price, the target share and the counts stay. |
+| 2358 | 11 | `static void book(JsonObject b, long k)` | One order book: the orders' quantities and the month's, K times; every price, the last trade's month and the counts stay. |
+| 2371 | 20 | `static void exchange(JsonObject d, long k)` | The exchange: every book, the leavers' shares and the buyback budgets, the money fair value was struck on (EM1), and the record's money and volumes; the fair values and split factors are per share. |
+| 2393 | 14 | `static void bonds(JsonObject d, long k)` | The corporate bond market: each bond's issue, face and holders, its books, and the month's and life's money; the coupons, months and ids stay. |
+| 2409 | 13 | `static void fund(JsonObject d, long k)` | The city's fund: its cash and what it paid in and drew, its resolutions, orders and ledger; its dial, its months and its limits and prices stay. |
+| 2424 | 6 | `static void ledger(JsonElement value, long k)` | The same average-cost ledger on either owner: book amounts and acquired units grow; months, IDs and prices stay. |
+| 2432 | 20 | `static void investmentTaxesAndCustody(JsonObject d, long k)` | HT1's aggregate stocks/receipts grow with the city; per-household cell basis/claims stay on the cells above. |
+| 2454 | 7 | `static void oldMetal(JsonObject m, long k)` | The old metal's tonnes and the money paid for them; the price and the months stay. |
+| 2466 | 61 | `static void people(JsonObject d, long k)` | The people and what is done with them: the care and the burials, the police and the prisoners, the schools' pipeline, the licensed heads and last month's migration. |
+
+### the helpers the blocks above are written with (lines 2528-2639)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2531 | 3 | `static void scalar(JsonObject d, String key, long k)` | One number at a key, K times; a key the save does not have is left. |
+| 2536 | 3 | `static void whole(JsonObject d, String key, long k)` | Every number under a key, K times: a number, an array of them or a map of them. |
+| 2541 | 12 | `static JsonElement everyTimes(JsonElement v, long k)` | Every number in a value K times (a flag or a name is not a number and stays). |
+| 2555 | 5 | `static void slots(JsonObject d, String key, long k, int...at)` | The slots of an array at a key that scale; the others stay. |
+| 2562 | 7 | `static void allBut(JsonObject d, String key, long k, int...stay)` | Every slot of an array at a key but the ones named. |
+| 2571 | 5 | `static void fromTo(JsonObject d, String key, long k, int first, int end)` | The slots of an array at a key from one to before another. |
+| 2578 | 5 | `static void fromSlot(JsonObject d, String key, long k, int first)` | Every slot of an array at a key from one on. |
+| 2585 | 13 | `static void named(JsonElement v, long k, String...names)` | Each number under one of the names, wherever an object holds one, K times (a name's array or map of numbers too); the rest of the object stays. |
+| 2600 | 4 | `static void expect(JsonArray a, int length, String key)` | A layout read by position has the length it was read at; a slot added to the model must be classed here, so the scaler stops and says so. |
+| 2605 | 17 | `static JsonElement sc(JsonElement v, String name, long k)` |  |
+| 2624 | 6 | `static JsonElement times(JsonElement v, long k)` | A number times K: a whole number stays whole and exact, a fraction is a double. |
+| 2632 | 7 | `static void cleanUp(Path root)` |  |
 

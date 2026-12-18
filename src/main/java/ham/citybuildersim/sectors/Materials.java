@@ -1,7 +1,9 @@
 package ham.citybuildersim.sectors;
 
 import ham.citybuildersim.BuildingType;
+import ham.citybuildersim.BusinessInvestment;
 import ham.citybuildersim.Good;
+import ham.citybuildersim.NewUnit;
 import ham.citybuildersim.Sector;
 
 /**
@@ -42,6 +44,41 @@ public final class Materials extends Sector {
 
     @Override
     public double firstPlantUtilisation() { return FIRST_PLANT_UTILISATION; }
+
+    @Override
+    public BusinessInvestment.OperatingCeiling openingEarningsCeiling(NewUnit unit, BusinessInvestment plans) {
+        if (markets == null || unit.goodsMade().size() != 1 || !(unit.makes(Good.MATERIALS) > 0)
+                || !unit.goodsUsed().isEmpty()) return null;
+        var material = markets.get(Good.MATERIALS);
+        // More plants sell a smaller share locally. This bounds their price
+        // when exports pay no more than the recorded local price.
+        if (!(material.getLocalPrice() >= Math.max(0, material.netExportPrice()))) return null;
+        return makerEarningsCeiling(unit, plans);
+    }
+
+    @Override
+    public BusinessInvestment.OperatingCeiling refineOpeningEarningsCeiling(NewUnit unit, BusinessInvestment plans,
+            long lo, long hi, BusinessInvestment.OperatingCeiling ceiling) {
+        double each = makerMarginPerBuilding(unit, plans, lo);
+        // The plant sells one good with no traded inputs. Round up the
+        // split between home and export and the division over the order.
+        each += 32 * Math.ulp(each);
+        double margin = plans.marginAtMost(this, unit, each);
+        double freight = ceiling.otherCost();
+        if (runsNothing() && game != null && !game.foundedUnfitted()) {
+            // All-fitted plants add the same posts per building. Staffing
+            // fill divides by total posts and the other first-plant ratios
+            // are read for the template, so the rate is shared by the order.
+            double rate = plannedRate(unit);
+            if (rate > 1e-9 && rate < 1) {
+                double rounding = 32 * Math.ulp(rate);
+                margin = each * (each >= 0 ? Math.min(1, rate + rounding) : rate - rounding);
+                double legs = ProcessingSector.cityLegs(unit, 1, legPrice());
+                freight = Math.nextDown(legs * (legs >= 0 ? rate - rounding : Math.min(1, rate + rounding)));
+            }
+        }
+        return new BusinessInvestment.OperatingCeiling(Math.nextUp(margin), ceiling.standing(), freight, ceiling.freight());
+    }
 
     /**
      * ITS CUSTOMERS' ORDER BOOK IS PUBLIC. What the sites still owe in

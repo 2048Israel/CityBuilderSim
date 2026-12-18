@@ -347,22 +347,23 @@ public final class Quarrying extends ExtractionSector {
      * ...for one new building already resolved (QN1; NewUnit): its own makes and consumables.
      */
     @Override
-    public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans) {
+    protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order) {
+        long n = order.count();
         BuildingsTemplate t = u == null ? null : u.template();
-        if (t == null || plans == null || markets == null || !key().equals(t.getSector())) return super.estimatedMonthlyProfit(u, plans);
+        if (t == null || plans == null || markets == null || !key().equals(t.getSector())) return super.openingProfit(u, plans, order);
         Map<Good, Double> made = madeBy(u);
         double limestone = made.getOrDefault(Good.LIMESTONE, 0.0);
         if (limestone > 0) {
             GoodsMarket m = markets.get(Good.LIMESTONE);
             double room = m == null ? 0
                     : Math.max(0, plans.forecast(this, m) - getCapacity(Good.LIMESTONE) - getPipeline(Good.LIMESTONE));
-            double home = Math.min(limestone, room);
+            double home = Math.min(limestone, room / n);
             made.put(Good.LIMESTONE, home);
             if (limestone > home) made.merge(Good.AGGREGATE, limestone - home, Double::sum);
         }
         double rate = plannedRate(u);
-        return plans.estimatedMakerProfit(this, u, made) - SpreadPlanner.ownCosts(u, rate, exchangeFactor(), powerPriceFor(t), worksTariff())
-                - freightRunning(u, rate);
+        return order.makerProfit(made) - n * (SpreadPlanner.ownCosts(u, rate, exchangeFactor(), powerPriceFor(t), worksTariff())
+                + freightRunning(u, rate));
     }
 
     /* ----- the plan and the retirement ----- */

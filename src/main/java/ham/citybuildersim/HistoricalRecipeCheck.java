@@ -98,6 +98,8 @@ public final class HistoricalRecipeCheck {
         for (String key : old.keySet()) {
             double want = modern.get(key) + expected.getOrDefault(key, 0.0) * (key.equals("consumables") ? PriceLevel.FACTOR : 1);
             if (key.startsWith("jobs.") || key.equals("electricity")) want = Math.round(want);
+            if (key.equals("jobs.NO_DIPLOMA")) want += expected.getOrDefault("diplomaTransfer", 0.0);
+            if (key.equals("jobs.DIPLOMA")) want -= expected.getOrDefault("diplomaTransfer", 0.0);
             if (Math.abs(old.get(key) - want) > 1e-8 * Math.max(1, Math.abs(want))) return false;
         }
         return true;
@@ -194,6 +196,143 @@ public final class HistoricalRecipeCheck {
         g.getRecipes().restore(saved);
         silent(() -> g.getRecipes().apply(g));
         check("saved choices plus independent unfitted counts replay the same figures, without a save slot", figures(t).equals(before), "");
+        qualifications(g);
+    }
+
+    static void qualifications(Game g) throws Exception {
+        out.println("--- diploma posts follow the month on works whose equipment does not set their qualifications ---");
+        var buildings = g.getBuildingManager();
+        qualificationConservation(g);
+        var rail = buildings.getTemplateByName("Rail Depot");
+        var apartments = buildings.getTemplateByName("Studio Apartments");
+        var iron = buildings.getTemplateByName("Iron Mine");
+        var trucks = buildings.getTemplateByName("Truck Depot");
+        at(g, PolicyDates.monthOf(1900, 1));
+        RecipeCheck.stand(g, rail, 1, new int[1]);
+        RecipeCheck.stand(g, apartments, 1, new int[1]);
+        RecipeCheck.stand(g, iron, 1, new int[1]);
+        var railStack = buildings.getStack(rail);
+        var ironStack = buildings.getStack(iron);
+        var railModern = rail.defaultRecipe();
+        var apartmentsModern = apartments.defaultRecipe();
+        var ironOld = iron.getRecipe("hand-loaded");
+        railStack.setUnfitted("diesel-locomotive", railStack.getQuantity());
+        ironStack.setUnfitted(iron.recipePieceId(), ironStack.getQuantity());
+        run(g);
+        check("the fixture stands a steam depot, plain apartments and a hand-loaded mine",
+                railStack.getQuantity() > 0 && rail.steamRailShare() == 1 && buildings.getStack(apartments).getQuantity() > 0
+                        && ironStack.getQuantity() > 0 && iron.runningRecipeIds()[1].equals(ironOld.getId()), "");
+        check("the 52 templates with equipment keep their process qualifications",
+                buildings.getTemplates().stream().filter(t -> !t.qualificationsByYear()).count() == 52
+                        && !trucks.qualificationsByYear()
+                        && trucks.getJobs(JobType.DIPLOMA) == trucks.defaultRecipe().getJobs(JobType.DIPLOMA), "");
+        check("whole unfitted and fitted mine recipes keep their own diplomas at the same date",
+                ironOld.getJobs(JobType.DIPLOMA) > 0 && RecipeCheck.runs(iron, ironOld), "");
+        ironStack.setUnfitted(iron.recipePieceId(), 0);
+        run(g);
+        check("fitting the shovel gives the mine its modern qualifications", RecipeCheck.runs(iron, iron.defaultRecipe()), "");
+
+        int[] years = {1900, 1910, 1940, 1950, 1960, 1970, 1980, 2019};
+        double[] attainment = {13.5, 13.5, 24.5, 34.3, 41.1, 55.2, 68.6, 90.1};
+        boolean dates = true, crews = true, proposals = true, pricing = true;
+        for (int i = 0; i < years.length; i++) {
+            at(g, PolicyDates.monthOf(years[i], 1));
+            g.getRecipes().apply(g);
+            double share = attainment[i] / attainment[attainment.length - 1];
+            dates &= Math.abs(JobQualifications.share(g.getMonth()) - share) < 1e-12;
+            NewUnit unit = NewUnit.of(g, apartments, 1);
+            int diplomas = (int) Math.round(apartmentsModern.getJobs(JobType.DIPLOMA) * share);
+            int noDiploma = basicCrew(apartmentsModern) - diplomas;
+            crews &= RecipeCheck.runs(rail, railModern) && apartments.getJobs(JobType.DIPLOMA) == diplomas
+                    && apartments.getJobs(JobType.NO_DIPLOMA) == noDiploma
+                    && apartments.defaultRecipe().getJobs(JobType.DIPLOMA) == apartmentsModern.getJobs(JobType.DIPLOMA);
+            long[] opening = StackCrew.opening(g, unit, 1);
+            proposals &= java.util.Arrays.stream(opening).sum() == apartments.getTotalJobs();
+            proposals &= buildings.getStack(apartments).getQuantity() > 0;
+            double payroll = 0;
+            Recipes.Prices prices = Recipes.pricesOf(g, apartments);
+            for (JobType type : JobType.values()) {
+                long added = switch (type) {
+                    case DIPLOMA -> diplomas;
+                    case NO_DIPLOMA -> noDiploma;
+                    default -> apartments.getJobs(type);
+                };
+                proposals &= opening[type.ordinal()] == added;
+                if (type != JobType.DIPLOMA && type != JobType.NO_DIPLOMA) crews &= apartments.getJobs(type) == apartmentsModern.getJobs(type);
+                payroll += apartments.getJobs(type) * prices.wages()[type.ordinal()];
+            }
+            pricing &= Math.abs(Recipes.lessPayroll(0, apartmentsModern, prices) + payroll) < 1e-9;
+        }
+        int from = PolicyDates.monthOf(1940, 1), to = PolicyDates.monthOf(1980, 1);
+        boolean increasing = true;
+        for (int m = from + 1; m <= to; m++) increasing &= JobQualifications.share(m) > JobQualifications.share(m - 1);
+        double mid = JobQualifications.share(PolicyDates.monthOf(1945, 1));
+        check("high-school attainment is held at founding, then climbs by month to the 2019 catalogue",
+                dates && increasing && Math.abs(mid - (attainment[2] + attainment[3]) / (2 * attainment[7])) < 1e-12, "");
+        check("dated standing crews conserve the two lower bands and every higher band",
+                crews && RecipeCheck.runs(apartments, apartmentsModern), "");
+        check("apartment orders add the stack's dated posts and recipe pricing keeps the supplied crew", proposals && pricing, "");
+        at(g, from);
+        g.getRecipes().apply(g);
+        var dated = figures(apartments);
+        g.getRecipes().apply(g);
+        check("applying the same date again leaves the standing figures and recipe anchor intact",
+                figures(apartments).equals(dated) && apartments.defaultRecipe().getJobs(JobType.DIPLOMA) == apartmentsModern.getJobs(JobType.DIPLOMA)
+                        && apartments.getJobs(JobType.DIPLOMA) < apartmentsModern.getJobs(JobType.DIPLOMA), "");
+    }
+
+    /** A fitting reassigns existing work, including an odd number of posts shared across two sites. */
+    static void qualificationConservation(Game game) throws Exception {
+        var buildings = game.getBuildingManager();
+        at(game, 1);
+        allExcept(game, "");
+        for (String name : List.of("Locomotive Works", "Bakery", "Coal Power Plant", "Large Quarry")) {
+            BuildingsTemplate t = buildings.getTemplateByName(name);
+            String piece = t.getEquipment().getFirst().getId();
+            silent(() -> buildings.addStack(t, 2, true));
+            BuildingsStacks stack = buildings.getStack(t);
+            if (stack.getQuantity() > 2) stack.removeQuantity(stack.getQuantity() - 2);
+            stack.setUnfitted(piece, 0);
+            run(game);
+            Recipe fitted = t.defaultRecipe();
+            check(name + " standing and quoted fully fitted posts match the catalogue in 1900",
+                    t.getJobs(JobType.NO_DIPLOMA) == fitted.getJobs(JobType.NO_DIPLOMA)
+                            && t.getJobs(JobType.DIPLOMA) == fitted.getJobs(JobType.DIPLOMA)
+                            && StackCrew.opening(game, RecipeChanges.newUnit(game, t, java.util.Set.of(piece)), 1)[JobType.DIPLOMA.ordinal()]
+                            == fitted.getJobs(JobType.DIPLOMA), "standing " + t.getJobs(JobType.NO_DIPLOMA) + "/" + t.getJobs(JobType.DIPLOMA));
+            stack.setUnfitted(piece, 1);
+            run(game);
+            long expected = 2L * basicCrew(fitted) + (name.equals("Large Quarry") ? 200 : 0);
+            long total = stack.getTotalJobs(JobType.NO_DIPLOMA) + stack.getTotalJobs(JobType.DIPLOMA);
+            check(name + " half-fitted fleet has exactly its physical crew", total == expected, total + " vs " + expected);
+            if (name.equals("Locomotive Works")) {
+                double[] wages = Recipes.pricesOf(game, t).wages();
+                double payrollGain = 85 * (wages[JobType.NO_DIPLOMA.ordinal()] - wages[JobType.DIPLOMA.ordinal()]);
+                Equipment drive = t.getEquipment(piece);
+                check("a mixed locomotive fleet has 445/115 posts and the next refit includes steam and payroll",
+                        stack.getTotalJobs(JobType.NO_DIPLOMA) == 445 && stack.getTotalJobs(JobType.DIPLOMA) == 115
+                                && HistoricalLicenceCheck.near(EquipmentFit.verdict(game, stack, drive).gain(),
+                                        EquipmentFit.steamGainOf(game, t) + payrollGain), "");
+                stack.setUnfitted(piece, 2);
+                run(game);
+                long[] old = StackCrew.opening(game, RecipeChanges.newUnit(game, t, java.util.Set.of()), 1);
+                check("steam locomotive works stand and quote 265/15 posts",
+                        t.getJobs(JobType.NO_DIPLOMA) == 265 && t.getJobs(JobType.DIPLOMA) == 15
+                                && old[JobType.NO_DIPLOMA.ordinal()] == 265 && old[JobType.DIPLOMA.ordinal()] == 15, "");
+            }
+            if (name.equals("Bakery")) {
+                stack.setUnfitted(piece, 2);
+                run(game);
+                long[] old = StackCrew.opening(game, RecipeChanges.newUnit(game, t, java.util.Set.of()), 1);
+                check("the steam Bakery keeps its 52 production posts and requires four diplomas standing or proposed",
+                        t.getJobs(JobType.NO_DIPLOMA) == 48 && t.getJobs(JobType.DIPLOMA) == 4
+                                && old[JobType.NO_DIPLOMA.ordinal()] == 48 && old[JobType.DIPLOMA.ordinal()] == 4, "");
+            }
+        }
+    }
+
+    private static int basicCrew(Recipe recipe) {
+        return recipe.getJobs(JobType.NO_DIPLOMA) + recipe.getJobs(JobType.DIPLOMA);
     }
 
     static void defaults(JsonObject data) throws Exception {
@@ -205,6 +344,9 @@ public final class HistoricalRecipeCheck {
         RecipeCheck.step(g, 3);
         boolean equal = true;
         for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) equal &= initial.get(t.getId()).equals(figures(t));
+        var rail = g.getBuildingManager().getTemplateByName("Rail Depot");
+        equal &= RecipeCheck.runs(rail, rail.defaultRecipe())
+                && StackCrew.opening(g, NewUnit.of(g, rail, 1), 1)[JobType.DIPLOMA.ordinal()] == rail.defaultRecipe().getJobs(JobType.DIPLOMA);
         check("three real months and an explicit driver call keep every default template byte-for-byte modern",
                 !g.foundedUnfitted() && equal && g.getRecipes().forSave().isEmpty(), "");
     }
@@ -372,19 +514,47 @@ public final class HistoricalRecipeCheck {
                 opened == 1 && g.getMonth() < date && stack.getQuantity() == 1, "opened " + opened + ", month " + g.getMonth());
         check("the completed works left carbide tools off and runs its 1900 cutting figures",
                 stack.getUnfitted("carbide-tools") == 1
-                        && t.getJobs(JobType.DIPLOMA) > t.defaultRecipe().getJobs(JobType.DIPLOMA),
+                        && t.getJobs(JobType.DIPLOMA) < t.defaultRecipe().getJobs(JobType.DIPLOMA),
                 "unfitted " + stack.getUnfitted("carbide-tools") + ", posts " + t.getJobs(JobType.DIPLOMA));
         at(g, date);
         run(g);
         int oldPosts = t.getJobs(JobType.DIPLOMA);
+        int oldHands = t.getJobs(JobType.NO_DIPLOMA);
         check("knowledge alone did not fit the completed works", stack.getUnfitted("carbide-tools") == 1, "");
         String[] refusal = new String[1];
         silent(() -> refusal[0] = g.fitForCity(t, "carbide-tools"));
         check("fixture: the known carbide-tools refit was ordered and paid for", refusal[0] == null, String.valueOf(refusal[0]));
         for (int i = 0; i < 90 && stack.getUnfitted("carbide-tools") > 0; i++) RecipeCheck.step(g, 1);
-        check("the actual refit completed, and only then removed the carbide undo",
-                stack.getUnfitted("carbide-tools") == 0 && t.getJobs(JobType.DIPLOMA) < oldPosts,
+        check("the actual carbide refit raises diploma posts and shrinks the total cutting crew",
+                stack.getUnfitted("carbide-tools") == 0 && t.getJobs(JobType.DIPLOMA) > oldPosts
+                        && t.getJobs(JobType.NO_DIPLOMA) + t.getJobs(JobType.DIPLOMA) < oldHands + oldPosts,
                 "unfitted " + stack.getUnfitted("carbide-tools") + ", posts " + oldPosts + " -> " + t.getJobs(JobType.DIPLOMA));
+
+        // Run the known pieces individually on this same standing works.
+        fitted(t, stack);
+        run(g);
+        Map<String, Double> modern = figures(t);
+        check("both tools fitted run the exact modern recipe", RecipeCheck.runs(t, t.defaultRecipe()), "");
+        stack.setUnfitted("high-speed-tools", 1);
+        stack.setUnfitted("carbide-tools", 1);
+        run(g);
+        oldPosts = t.getJobs(JobType.DIPLOMA);
+        check("the works with neither tool requires fewer diploma posts than either fitted state",
+                oldPosts >= 0 && oldPosts < t.defaultRecipe().getJobs(JobType.DIPLOMA), "posts " + oldPosts);
+        for (String piece : List.of("high-speed-tools", "carbide-tools")) {
+            int diploma = t.getJobs(JobType.DIPLOMA);
+            int hands = t.getJobs(JobType.NO_DIPLOMA);
+            stack.setUnfitted(piece, 0);
+            run(g);
+            Map<String, Double> after = figures(t);
+            check(piece + " independently raises diploma posts and reduces total posts for the same output",
+                    t.getJobs(JobType.DIPLOMA) > diploma
+                            && t.getJobs(JobType.NO_DIPLOMA) + t.getJobs(JobType.DIPLOMA) < hands + diploma
+                            && modern.entrySet().stream().allMatch(e -> e.getKey().equals("jobs.NO_DIPLOMA")
+                                    || e.getKey().equals("jobs.DIPLOMA") || e.getValue().equals(after.get(e.getKey()))),
+                    "diploma posts " + diploma + " -> " + t.getJobs(JobType.DIPLOMA));
+        }
+        check("the two fits return the works to the modern numbers", figures(t).equals(modern), "");
     }
 
 
@@ -440,7 +610,7 @@ public final class HistoricalRecipeCheck {
                 String id = c.get("equipment").getAsString();
                 Equipment piece = t.getEquipment(id);
                 check(t.getName() + "/" + id + ": sourced output gain is priced in its own utility unit",
-                        piece != null && Math.abs(EquipmentFit.verdictForNew(g, t, piece).gain()
+                        piece != null && Math.abs(EquipmentFit.verdictForNew(g, t, piece, 1).gain()
                                 + c.getAsJsonObject("without").get("production1").getAsDouble()
                                 * (t.getCategory() == BuildingType.WATER ? prices.pricePerWaterUnit() : prices.pricePerWatt())) < 1e-9, "");
             }
@@ -448,33 +618,109 @@ public final class HistoricalRecipeCheck {
     }
 
 
-    static void oneRounding(JsonObject data) throws Exception {
+    static void oneRounding() throws Exception {
         out.println("--- 11. process and equipment contributions round together once ---");
         Game g = town("R2d-one-rounding", true);
         allExcept(g, "");
         at(g, PolicyDates.monthOf(1950, 1));
-        BuildingsTemplate t = g.getBuildingManager().getTemplateByName("Underground Coal Mine");
-        RecipeCheck.stand(g, t, 7, new int[1]);
-        BuildingsStacks stack = g.getBuildingManager().getStack(t);
-        fitted(t, stack);
-        stack.setUnfitted("coal-cutter", 3);
-        stack.setUnfitted("coal-loader", 2);
-        double loader = 0;
-        for (JsonElement b : data.getAsJsonArray("buildings"))
-            if (b.getAsJsonObject().get("name").getAsString().equals(t.getName()))
-                for (JsonElement c : b.getAsJsonObject().getAsJsonArray("recipeChanges"))
-                    if (c.getAsJsonObject().get("entry").getAsString().equals("PE15"))
-                        loader = c.getAsJsonObject().getAsJsonObject("without").getAsJsonObject("jobs").get("NO_DIPLOMA").getAsDouble();
+        double[] wages = new double[JobType.values().length];
+        for (JobType type : JobType.values()) wages[type.ordinal()] = 1 + type.ordinal();
+        g.getEconomyManager().updateWages(wages, new long[wages.length]);
+        BuildingsTemplate mine = g.getBuildingManager().getTemplateByName("Underground Coal Mine");
+        RecipeCheck.stand(g, mine, 3, new int[1]);
+        BuildingsStacks mines = g.getBuildingManager().getStack(mine);
+        fitted(mine, mines);
+        // Physical counts from dceca0dc5. The hand-cut stage moves 28 posts and a missing loader moves 44.
+        coalCrew(g, mines, 3, 2, 1, 1422, 230);
+        coalCrew(g, mines, 3, 2, 0, 1290, 274);
+        RecipeCheck.stand(g, mine, 7, new int[1]);
+        fitted(mine, mines);
+        coalCrew(g, mines, 7, 3, 2, 3073, 598);
+        coalCrew(g, mines, 7, 4, 1, 3059, 614);
+
+        BuildingsTemplate bank = g.getBuildingManager().getTemplateByName("Commercial Bank");
+        RecipeCheck.stand(g, bank, 9, new int[1]);
+        BuildingsStacks branches = g.getBuildingManager().getStack(bank);
+        fitted(bank, branches);
+        branches.setUnfitted("cash-machine", 1);
         run(g);
-        double process = (4.0 * t.getRecipe("machine-cut").getJobs(JobType.NO_DIPLOMA)
-                + 3.0 * t.getRecipe("hand-cut").getJobs(JobType.NO_DIPLOMA)) / 7;
-        double loading = 2 * loader / 7;
-        long expected = Math.round(process + loading);
-        check("fixture: seven mines, three missing cutters and two missing loaders cause a nonintegral process mix",
-                stack.getQuantity() == 7 && stack.getUnfitted("coal-cutter") == 3 && stack.getUnfitted("coal-loader") == 2
-                        && Math.round(Math.round(process) + loading) != expected && loader > 0, "");
-        check("unskilled posts round once after adding the loader contribution",
-                t.getJobs(JobType.NO_DIPLOMA) == expected, t.getJobs(JobType.NO_DIPLOMA) + " vs " + expected);
+        check("fixture: all nine branches have computers, one still lacks a cash machine",
+                branches.getQuantity() == 9 && branches.getUnfitted("business-computer") == 0
+                        && branches.getUnfitted("cash-machine") == 1, "");
+        Recipe modern = bank.defaultRecipe();
+        Recipe mixed = RecipeChanges.compose(bank, modern, 9, modern, 0, Map.of("B3", 1L), modern.getId());
+        checkFleetCrew(g, branches, mixed, "nine branches before the last cash machine", 108, 78);
+        double quotedGain = RecipeChanges.grossGainForRefit(g, bank, bank.getEquipment("cash-machine"));
+        branches.setUnfitted("cash-machine", 0);
+        run(g);
+        checkFleetCrew(g, branches, modern, "nine branches after the last cash machine", 99, 81);
+        double payrollGain = 12 * wages[JobType.NO_DIPLOMA.ordinal()] - 3 * wages[JobType.DIPLOMA.ordinal()];
+        check("the last cash machine's refit quote includes its actual twelve fewer ordinary posts and three more diploma posts",
+                HistoricalLicenceCheck.near(quotedGain, payrollGain), quotedGain + " vs " + payrollGain);
+
+        BuildingsTemplate furnace = g.getBuildingManager().getTemplateByName("Electric Arc Furnace");
+        RecipeCheck.stand(g, furnace, 100, new int[1]);
+        BuildingsStacks furnaces = g.getBuildingManager().getStack(furnace);
+        furnaces.setUnfitted("continuous-caster", 55);
+        run(g);
+        long diploma = furnaces.getTotalJobs(JobType.DIPLOMA);
+        check("55 unfitted casters in a fleet of 100 round 622.5 diploma posts up to 623",
+                furnaces.getQuantity() == 100 && furnaces.getUnfitted("continuous-caster") == 55 && diploma == 623, "posts " + diploma);
+        double quote = RecipeChanges.grossGainForRefit(g, furnace, furnace.getEquipment("continuous-caster"));
+        g.getEconomyManager().updateWages(new double[wages.length], new long[wages.length]);
+        double noPayroll = RecipeChanges.grossGainForRefit(g, furnace, furnace.getEquipment("continuous-caster"));
+        g.getEconomyManager().updateWages(wages, new long[wages.length]);
+        long hands = furnaces.getTotalJobs(JobType.NO_DIPLOMA);
+        furnaces.setUnfitted("continuous-caster", 54);
+        run(g);
+        long nextDiploma = furnaces.getTotalJobs(JobType.DIPLOMA);
+        double actual = (diploma - nextDiploma) * wages[JobType.DIPLOMA.ordinal()]
+                + (hands - furnaces.getTotalJobs(JobType.NO_DIPLOMA)) * wages[JobType.NO_DIPLOMA.ordinal()];
+        check("the caster refit quote uses the change in the actual crew's payroll",
+                nextDiploma == 633 && HistoricalLicenceCheck.near(quote - noPayroll, actual), (quote - noPayroll) + " vs " + actual);
+    }
+
+    private static void coalCrew(Game game, BuildingsStacks mines, int quantity, int cutters, int loaders,
+                                 int physical, int diplomas) {
+        BuildingsTemplate mine = mines.getBuilding();
+        mines.setUnfitted("coal-cutter", cutters);
+        mines.setUnfitted("coal-loader", loaders);
+        run(game);
+        String label = quantity + " mines without " + cutters + " of their cutters and " + loaders + " of their loaders";
+        check("fixture: " + label + " have all shields fitted", mines.getQuantity() == quantity
+                && mines.getUnfitted("coal-cutter") == cutters && mines.getUnfitted("coal-loader") == loaders
+                && mines.getUnfitted("longwall-shields") == 0, "");
+        Recipe machine = mine.getRecipe("machine-cut"), hand = mine.getRecipe("hand-cut");
+        Recipe mixed = RecipeChanges.compose(mine, machine, quantity - cutters, hand, cutters,
+                Map.of("PE15", (long) loaders), machine.getId());
+        checkFleetCrew(game, mines, mixed, label, physical, diplomas);
+    }
+
+    private static void checkFleetCrew(Game game, BuildingsStacks stack, Recipe recipe, String label,
+                                       int physical, int diplomas) {
+        BuildingsTemplate template = stack.getBuilding();
+        long quantity = stack.getQuantity();
+        long actualHands = stack.getTotalJobs(JobType.NO_DIPLOMA), actualDiplomas = stack.getTotalJobs(JobType.DIPLOMA);
+        check(label + " preserve the physical crew", actualHands + actualDiplomas == physical,
+                (actualHands + actualDiplomas) + " vs " + physical);
+        check(label + " have the required diploma posts", actualDiplomas == diplomas, actualDiplomas + " vs " + diplomas);
+        Recipes.Prices prices = Recipes.pricesOf(game, template);
+        Recipe modern = template.defaultRecipe();
+        double payroll = 0;
+        boolean sameCrew = true;
+        for (JobType type : JobType.values()) {
+            long expected = switch (type) {
+                case NO_DIPLOMA -> physical - diplomas;
+                case DIPLOMA -> diplomas;
+                default -> quantity * modern.getJobs(type);
+            };
+            long actual = stack.getTotalJobs(type);
+            sameCrew &= actual == expected && recipe.fleetJobs(type, quantity) == actual
+                    && Math.abs(template.averageJobs(type) * quantity - actual) < 1e-9;
+            payroll += expected * prices.wages()[type.ordinal()];
+        }
+        check(label + " agree with the standing average, recipe and payroll in every band", sameCrew
+                && HistoricalLicenceCheck.near(-quantity * Recipes.lessPayroll(0, recipe, prices), payroll), "");
     }
 
     static void recoveryDepletion() throws Exception {
@@ -731,7 +977,7 @@ public final class HistoricalRecipeCheck {
         completedPiece();
         savedPriceChoice();
         utilityUnits(data);
-        oneRounding(data);
+        oneRounding();
         recoveryDepletion();
         boundedCrackingMean();
         thermalAppraisal();

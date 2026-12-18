@@ -6,7 +6,6 @@ import ham.citybuildersim.BuildingsTemplate;
 import ham.citybuildersim.CityNeeds;
 import ham.citybuildersim.Game;
 import ham.citybuildersim.HousingMarket;
-import ham.citybuildersim.JobType;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -141,9 +140,7 @@ public final class BuildTiles {
 
         /** The posts one opens with. */
         public long posts() {
-            long n = 0;
-            for (JobType j : JobType.values()) n += figures.newUnit().getJobs(j);
-            return n;
+            return figures.totalPosts();
         }
 
         /** The city has something of its own in it: the kind is its own, or it has an order on its site. */

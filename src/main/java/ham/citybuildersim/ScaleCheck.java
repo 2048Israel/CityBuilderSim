@@ -338,12 +338,89 @@ public class ScaleCheck {
         quiet = new PrintStream(new OutputStream() { @Override public void write(int b) { } });
         Path root = TempDirs.create("scalecheck");
         try {
-            run(root);
+            if (args.length == 1 && "--slice-worst-case".equals(args[0])) sliceWorstCase();
+            else run(root);
         } finally {
             cleanUp(root);
         }
         out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
+    }
+
+    /** A million-plots order near its real financing boundary, where outward rounding leaves every probe necessary. */
+    static void sliceWorstCase() throws Exception {
+        Game game = InvestCheck.groceryOrderCity();
+        BuildingsTemplate shop = game.getBuildingManager().getTemplateByName("Small Grocery Store");
+        int cap = 1_000_000;
+        double cash = prepareWorstSlice(game, shop, cap);
+        worstSlice(game, shop, 25_000, cash);
+        worstSlice(game, shop, 250_000, cash);
+        worstSlice(game, shop, cap, cash);
+        var original = new java.util.ArrayList<>(game.getDecisions().entries());
+        var older = moreOrderHistory(game, 10_000);
+        long[] shortHistory = new long[5], longHistory = new long[5];
+        for (int i = 0; i < shortHistory.length; i++) {
+            game.getDecisions().restore(original);
+            Game.SliceWork shortWork = worstSlice(game, shop, 25_000, cash);
+            game.getDecisions().restore(older);
+            Game.SliceWork longWork = worstSlice(game, shop, 25_000, cash);
+            assertTrue("history changes neither the probes nor the verdict at the same range",
+                    shortWork.candidates() == longWork.candidates() && shortWork.result().equals(longWork.result()));
+            shortHistory[i] = shortWork.nanos();
+            longHistory[i] = longWork.nanos();
+        }
+        java.util.Arrays.sort(shortHistory);
+        java.util.Arrays.sort(longHistory);
+        out.printf("      median 25,000-probe run: %.3f ms with %,d saved decisions, %.3f ms with %,d%n",
+                shortHistory[2] / 1e6, original.size(), longHistory[2] / 1e6, older.size());
+    }
+
+    static double prepareWorstSlice(Game game, BuildingsTemplate shop, int cap) {
+        BusinessInvestment plans = game.getBusinessInvestment();
+        EconomyManager economy = game.getEconomyManager();
+        var credit = economy.getBusinessDebtManager();
+        var retail = game.getSectors().retail();
+        double[] wages = economy.getWageRates();
+        java.util.Arrays.fill(wages, .5);
+        economy.updateWages(wages, new long[wages.length]);
+        credit.setPrimeRate(.05);
+        plans.setOrderWaitOutput(null);
+        game.getBuildingManager().setConstructionMaterials((long) cap * shop.getConstructionMaterials());
+        plans.setLandAvailable(cap * 2.0 * shop.getLandSqFt(), 0);
+        double coverage = retail.unitsOf(shop);
+        double prime = credit.getPrimeRate() + credit.getRecordSurcharge(retail.key());
+        double market = credit.projectRate(retail.key(), 0);
+        double interest = plans.interestHurdle(plans.orderCostPerUnitFloor(shop, 1), Math.min(market, prime));
+        double payroll = plans.order(plans.newUnit(shop, 1), 1).payroll();
+        // A loss smaller than the interval floor's outward allowance, but bigger than a candidate's last-place rounding.
+        retail.setStoreSellPrice(retail.getFoodPrice() + (interest * (1 - 1e-13) + payroll) / coverage);
+        return plans.getCostOf(shop, cap) * 2;
+    }
+
+    static java.util.List<DecisionLog.Entry> moreOrderHistory(Game game, int count) {
+        var older = new java.util.ArrayList<DecisionLog.Entry>();
+        for (int i = 0; i < count; i++)
+            older.add(new DecisionLog.Entry(game.getMonth() - (count - i + 99) / 100, DecisionLog.CONSTRUCTION, "Recorded order"));
+        older.addAll(game.getDecisions().entries());
+        return older;
+    }
+
+    static Game.SliceWork quoteWorstSlice(Game game, BuildingsTemplate shop, int width, double cash) {
+        double coverage = game.getSectors().retail().unitsOf(shop);
+        int asked = game.getBusinessInvestment().orderSize(width * coverage, coverage, shop);
+        var order = new BusinessInvestment.Decision(shop.getSector(), shop, asked, "near-prime shelf margin", true);
+        if (asked != width) throw new IllegalStateException("The fixture needs room for " + width + " stores");
+        return game.sliceFor(order, cash);
+    }
+
+    private static Game.SliceWork worstSlice(Game game, BuildingsTemplate shop, int width, double cash) {
+        Game.SliceWork work = quoteWorstSlice(game, shop, width, cash);
+        out.printf("      month %,d, %,d past decisions, %,d plots: %,d exact probes, %,d excluded in %.3f ms%n",
+                game.getMonth(), game.getDecisions().size(), width, work.candidates(), work.excludedQuantities(), work.nanos() / 1e6);
+        assertTrue("the native worst case reaches the whole range and rejects every quantity",
+                work.result().quantity() == 0 && !work.result().atPrime()
+                        && work.candidates() == width && work.excludedQuantities() == 0);
+        return work;
     }
 
     /** The desk drains a book through its native spread rule, including its last small holdings. */
@@ -1614,16 +1691,38 @@ public class ScaleCheck {
         int invested, mortgaged, mostDesk; long largestInvested, largestMortgage;
         int overDesk;
         final Lender lender = new Lender();
+        long worstPrivateProbes, worstPrivateNanos, largestPrivateProbes, largestPrivateNanos;
+        long measuredPrivateSize, probesOnOrder, nanosOnOrder;
 
         /** The largest order decided, whichever way it is judged: what a sector's shortfall asked for and the plots allowed (BusinessInvestment.orderSize()), the size the old "needed" counted. */
         long largestNeeded() { return Math.max(largestInvested, largestMortgage); }
+
+        @Override
+        public void sliceSearched(BusinessInvestment.Decision d, Game.SlicePhase phase, Game.SliceWork work) {
+            if (phase == Game.SlicePhase.SEARCH) {
+                probesOnOrder = 0;
+                nanosOnOrder = 0;
+            }
+            probesOnOrder += work.candidates();
+            nanosOnOrder += work.nanos();
+            worstPrivateProbes = Math.max(worstPrivateProbes, probesOnOrder);
+            worstPrivateNanos = Math.max(worstPrivateNanos, nanosOnOrder);
+            if (d.quantity >= measuredPrivateSize) {
+                measuredPrivateSize = d.quantity;
+                largestPrivateProbes = probesOnOrder;
+                largestPrivateNanos = nanosOnOrder;
+            }
+        }
 
         @Override
         public void invested(BusinessInvestment.Decision d, double cash, double perUnitProfit, Game.Afford found) {
             invested++;
             largestInvested = Math.max(largestInvested, d.quantity);
             mostDesk = Math.max(mostDesk, found.deskCalls());
-            if (found.deskCalls() > Game.deskCallsMost(d.quantity)) overDesk++;
+            if (found.deskCalls() > Game.deskCallsMost(d.quantity)) {
+                out.printf("      desk excess: %s %,d, %s%n", d.template.getName(), d.quantity, found);
+                overDesk++;
+            }
         }
 
         @Override
@@ -1638,6 +1737,10 @@ public class ScaleCheck {
             out.printf("      orders: the largest decided %,d, %,d judged on their"
                     + " interest (the largest %,d, at most %d asks of the bond desk), %,d on a mortgage (the largest %,d)%n",
                     largestNeeded(), invested, largestInvested, mostDesk, mortgaged, largestMortgage);
+            out.printf("      private financing probes incl. rechecks/retries: largest order %,d, %,d probes in %.3f ms;"
+                            + " per-order maxima %,d probes and %.3f ms%n",
+                    measuredPrivateSize, largestPrivateProbes, largestPrivateNanos / 1e6,
+                    worstPrivateProbes, worstPrivateNanos / 1e6);
             lender.verdicts("the copy's");
             same("no order judged on its interest asked the bond desk more than Game.deskCallsMost() times", overDesk, 0);
         }

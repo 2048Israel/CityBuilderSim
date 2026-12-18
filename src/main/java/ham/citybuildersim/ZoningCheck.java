@@ -533,13 +533,13 @@ public class ZoningCheck {
         double[] posts = people.staffablePostsByBand(), supply = people.supplyByBand(posts);
         int unskilled = WageBand.NONE.ordinal();
         BuildingsTemplate farm = LongPlaytest.template(g, "Mixed Farm");
-        Sector.Staffing staffed = fields.staffing(farm);
+        Sector.Staffing staffed = fields.staffing(farm, 1);
         double gateSpare = staffed.spare()[unskilled];
         long hands = 0;
         for (int round = 0; round < HAND_ROUNDS && !staffed.passes(); round++) {
             hands += (long) Math.ceil(Math.max(0, staffed.wanted()[unskilled] - staffed.spare()[unskilled])) + FARM_HANDS;
             people.restoreWorkforce(workforce + hands);
-            staffed = fields.staffing(farm);
+            staffed = fields.staffing(farm, 1);
         }
         quietly(() -> g.setZone(Sectors.AGRICULTURE, Zoning.Size.KM2, 2, 0));
         BusinessInvestment.Decision zoned = fields.plan(plans, g);

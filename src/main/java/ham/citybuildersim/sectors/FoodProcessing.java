@@ -237,6 +237,7 @@ public final class FoodProcessing extends Sector {
 
         BuildingsTemplate best = null;
         double bestScore = 0;
+        long bestQuantity = 0;
 
         /* Why not, in the order the floors are applied - so the refusal names
          * the wall the sector actually hit rather than the last one it tried. */
@@ -249,22 +250,24 @@ public final class FoodProcessing extends Sector {
         for (BuildingsTemplate t : buildings.getTemplatesBySector(sector)) {
 
             // ...of one new plant as it would open (QN1, NewUnit): what it makes and uses is its own recipe's.
-            NewUnit unit = plans.newUnit(t);
+            NewUnit unit = plans.newUnit(t, 1);
             double fill = fillFor(unit);
             if (fill < FILLED) {
                 if (fill >= bestFill) { bestFill = fill; fullest = t.getName(); }
                 continue;
             }
-            // ...and one the city could staff (0.7.18; see Sector.staffing()).
-            Staffing staffing = staffing(t);
-            if (!staffing.passes()) {
+            // A passing one admits the format. A failed one still leaves the rest of its order to try.
+            Staffing staffing = staffing(t, 1);
+            long quantity = staffableFoodOrder(plans, unit);
+            if ((!staffing.passes() || plans.plotsAvailableFor(t) > 0) && quantity == 0) {
                 staffingHold = Staffing.held(staffingHold, staffing);
                 continue;
             }
 
-            double cost = plans.getCostOf(t, 1);
+            BusinessInvestment.OpeningOrder order = plans.order(this, t, Math.max(1, quantity));
+            double cost = order.cashCost();
             if (cost <= 0) continue;
-            double income = estimatedMonthlyProfit(unit, plans);
+            double income = order.profit();
             if (income <= 0) {
                 if (unprofitable == null) {
                     unprofitable = t.getName();
@@ -276,7 +279,7 @@ public final class FoodProcessing extends Sector {
             // Income over what it costs to put up, which is the score every
             // other maker in the game is chosen by.
             double score = income / cost;
-            if (score > bestScore) { bestScore = score; best = t; }
+            if (score > bestScore) { bestScore = score; best = t; bestQuantity = quantity; }
         }
 
         if (best == null) {
@@ -305,12 +308,18 @@ public final class FoodProcessing extends Sector {
             return BusinessInvestment.Decision.noLand(sector, plans.landReason(best));
         }
         // ...as many as the city eats, each FILLED with the ones before it counted (OG1), and no more than the plots or the staff.
-        NewUnit unit = plans.newUnit(best);
-        long eaten = BusinessInvestment.largestThatPasses(plans.plotsAvailableFor(best), n -> fillFor(unit, n - 1) >= FILLED);
-        long quantity = plans.gapOrder(this, best, eaten);
-        return new BusinessInvestment.Decision(sector, best, quantity,
+        long quantity = bestQuantity;
+        return staffedOrder(new BusinessInvestment.Decision(sector, best, quantity,
                 quantity > 1 ? String.format("the city already eats what %,d would make", quantity)
-                        : "the city already eats what one would make", true);
+                        : "the city already eats what one would make", true));
+    }
+
+    private long staffableFoodOrder(BusinessInvestment plans, NewUnit unit) {
+        BuildingsTemplate t = unit.template();
+        int plots = plans.plotsAvailableFor(t);
+        if (plots <= 0) return 0;
+        long eaten = BusinessInvestment.largestThatPasses(plots, n -> fillFor(unit, n - 1) >= FILLED);
+        return plans.gapOrder(this, t, eaten);
     }
 
     /* =====================================================================
@@ -374,16 +383,57 @@ public final class FoodProcessing extends Sector {
 
     /** ...for one new building already resolved (QN1): its own makes, uses and running cost. */
     @Override
-    public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans) {
+    protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order) {
+        long n = order.count();
         BuildingsTemplate t = u == null ? null : u.template();
         if (markets == null || t == null) return 0;
 
+        FoodMargin margin = foodMargin(u, n, n);
+        double rate = plannedRate(u);
+        return margin.beforeRate() * rate
+                - order.runningCosts() - n * plans.standingCostOf(this, t) - margin.vat();
+    }
+
+    @Override
+    public BusinessInvestment.OperatingCeiling openingEarningsCeiling(NewUnit u, BusinessInvestment plans) {
+        if (markets == null) return null;
+        return refineOpeningEarningsCeiling(u, plans, 1, 1, null);
+    }
+
+    @Override
+    public BusinessInvestment.OperatingCeiling refineOpeningEarningsCeiling(NewUnit u, BusinessInvestment plans,
+            long lo, long hi, BusinessInvestment.OperatingCeiling ceiling) {
+        if (lo == 1 && hi == 1 && ceiling != null) return ceiling;
+        // The local share and its premium over exports both fall with count.
+        // Input expense and credits per building stay fixed, so VAT per
+        // building also falls. Use the favorable ends for the range.
+        FoodMargin bounds = foodMargin(u, lo, hi);
+        double rounding = bounds.rounding();
+        double margin = plans.marginAtMost(this, u, (bounds.beforeRate() + rounding) / lo);
+        double vat = (bounds.vat() - rounding) / hi;
+        double standing = ceiling == null ? plans.standingCostOf(this, u.template()) : ceiling.standing();
+        return new BusinessInvestment.OperatingCeiling(Math.nextUp(margin), standing, Math.max(0, Math.nextDown(vat)), 0);
+    }
+
+    private static final double OPENING_MARGIN_ROUNDING = 32.0 * Good.values().length;
+    private record FoodMargin(double revenue, double inputs, double tax, double credit) {
+        double beforeRate() { return revenue - inputs; }
+        double vat() { return Math.max(0, tax - credit); }
+        double rounding() {
+            // Round at the scale of the gross terms before subtracting two
+            // nearly equal values. Only a few operations per recipe line.
+            double scale = Math.max(Math.abs(revenue) + Math.abs(inputs), Math.abs(tax) + Math.abs(credit));
+            return OPENING_MARGIN_ROUNDING * Math.ulp(scale);
+        }
+    }
+
+    private FoodMargin foodMargin(NewUnit u, long count, long taxCount) {
         double revenue = 0, localSales = 0;
         for (java.util.Map.Entry<Good, Double> e : u.goodsMade().entrySet()) {
             Good g = e.getKey();
             if (!g.traded()) continue;
             GoodsMarket m = markets.get(g);
-            double made = e.getValue();
+            double made = count * e.getValue();
             double running = getCapacity(g) + getPipeline(g);
             double demand = Math.max(0, m.getDemandTrend());
             double supply = running + made;
@@ -395,7 +445,12 @@ public final class FoodProcessing extends Sector {
             double atHome = Math.min(made, Math.max(0, demand - running));
             double abroad = g.exportable() ? made - atHome : 0;
             revenue += atHome * settled + abroad * lo;
-            localSales += atHome * settled;
+            if (taxCount == count) localSales += atHome * settled;
+            else {
+                double taxMade = taxCount * e.getValue(), taxSupply = running + taxMade;
+                double taxPosition = demand + taxSupply > 0 ? demand / (demand + taxSupply) : .5;
+                localSales += Math.min(taxMade, Math.max(0, demand - running)) * (lo + (hi - lo) * taxPosition);
+            }
         }
 
         double inputs = 0, credited = 0;
@@ -404,7 +459,7 @@ public final class FoodProcessing extends Sector {
             Good g = e.getKey();
             if (!g.traded()) continue;
             GoodsMarket m = markets.get(g);
-            double bill = e.getValue() * m.getLocalPrice();
+            double bill = count * e.getValue() * m.getLocalPrice();
             inputs += bill;
             /*
              * AND HOW MUCH OF IT THE CITY COULD ACTUALLY SUPPLY. Only the
@@ -417,15 +472,13 @@ public final class FoodProcessing extends Sector {
             double served = m.getLocalFilled() + m.getImported();
             double localShare = served > 0 ? m.getLocalFilled() / served : 0;
             if (tax != null && supplier != null) {
-                credited += bill * localShare * tax.effectiveSalesRate(supplier);
+                double taxBill = count == taxCount ? bill : taxCount * e.getValue() * m.getLocalPrice();
+                credited += taxBill * localShare * tax.effectiveSalesRate(supplier);
             }
         }
 
-        double rate = plannedRate(u);
-        double vat = tax == null ? 0 : Math.max(0, localSales * tax.effectiveSalesRate(this) - credited);
-
-        return (revenue - inputs) * rate
-                - plans.runningCostOf(u) - plans.standingCostOf(this, t) - vat;
+        double outputTax = tax == null ? 0 : localSales * tax.effectiveSalesRate(this);
+        return new FoodMargin(revenue, inputs, outputTax, credited);
     }
 
     /* ------------------------------------------------------------ the screen */

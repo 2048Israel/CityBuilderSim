@@ -312,8 +312,8 @@ public class FoodProcessingCheck {
          * come out lower.
          */
         BuildingsTemplate wanted = first.build ? first.template : bottle;
-        double generic = game.getBusinessInvestment().estimatedMakerProfit(fp, wanted);
-        double own     = fp.estimatedMonthlyProfit(wanted, game.getBusinessInvestment());
+        double generic = game.getBusinessInvestment().order(fp, wanted, 1).makerProfit();
+        double own     = game.getBusinessInvestment().order(fp, wanted, 1).profit();
         report("a first " + wanted.getName() + " is not valued at the ceiling it will destroy",
                 own < generic,
                 String.format("sector %s a month against the generic %s",
@@ -331,17 +331,17 @@ public class FoodProcessingCheck {
          * not in there.
          */
         TaxPolicy tax = game.getEconomyManager().getTaxPolicy();
-        double before = fp.estimatedMonthlyProfit(wanted, game.getBusinessInvestment());
+        double before = game.getBusinessInvestment().order(fp, wanted, 1).profit();
         double wasRate = tax.getIncomeTaxRate();
         tax.setIncomeTaxRate(wasRate + .20);
-        double after = fp.estimatedMonthlyProfit(wanted, game.getBusinessInvestment());
+        double after = game.getBusinessInvestment().order(fp, wanted, 1).profit();
         tax.setIncomeTaxRate(wasRate);
         report("twenty points on the sales tax moves what a plant is thought to earn",
                 after < before - 1e-9,
                 String.format("%s a month becomes %s",
                         Formats.INSTANCE.cash(before), Formats.INSTANCE.cash(after)));
         report("...and putting the rate back puts the estimate back",
-                Math.abs(fp.estimatedMonthlyProfit(wanted, game.getBusinessInvestment()) - before) < 1e-9,
+                Math.abs(game.getBusinessInvestment().order(fp, wanted, 1).profit() - before) < 1e-9,
                 "");
 
         /* ============ 5. the meat price is the bet, and it is real ============ */
@@ -469,12 +469,12 @@ public class FoodProcessingCheck {
         }
         for (Good g : meat.goodsMade().keySet()) takesNone &= markets.get(g).getDemandTrend() == 0;
         // ...the rate the estimate weighs it at: with nothing running, its first plant's (OE1; Sector.plannedRate()).
-        double nameplate = fp.plannedRate(game.getBusinessInvestment().newUnit(meat));
+        double nameplate = fp.plannedRate(game.getBusinessInvestment().newUnit(meat, 1));
 
         meatMarket.setLocalPrice(meatMarket.ceiling());
-        double imported = fp.estimatedMonthlyProfit(meat, game.getBusinessInvestment());
+        double imported = game.getBusinessInvestment().order(fp, meat, 1).profit();
         meatMarket.setLocalPrice(meatMarket.floor());
-        double homegrown = fp.estimatedMonthlyProfit(meat, game.getBusinessInvestment());
+        double homegrown = game.getBusinessInvestment().order(fp, meat, 1).profit();
 
         economy.updateWages(cityWages, bankPosts);
         fp.setEnergyRatio(cityRatios[0]);

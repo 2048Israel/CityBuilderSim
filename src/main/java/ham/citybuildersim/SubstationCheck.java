@@ -102,6 +102,82 @@ public final class SubstationCheck {
         double starter = without.getLatestRows().stream().filter(r -> "grid".equals(r.name)).mapToDouble(r -> r.kw).sum();
         check("a city without substations carries only its existing free 10 MW starter grid", without.getEnergyRatio() < 1
                 && near(generated(without, 4), starter));
+        demolition(g);
+    }
+
+    static void demolition(Game g) {
+        OUT.println("--- grid demolitions remove the posts offered at the current load ---");
+        BuildingManager bm = g.getBuildingManager();
+        BuildingsTemplate district = bm.getTemplate(Substations.ID), distribution = bm.getTemplate(Substations.DISTRIBUTION_ID);
+        int diploma = JobType.DIPLOMA.ordinal(), engineering = JobType.COLLEGE_ENGINEERING.ordinal();
+        int highTech = JobType.UNIV_HIGHTECH_ENG.ordinal();
+        dispatch(g, CARRY * .5).strikeWiresShare();
+        staffGrid(g);
+        Staffing before = demolitionStaffing(g);
+        Game.DemolitionQuote half = g.quoteDemolition(district, 1);
+        check("fixture: a modern Substation has 140 posts, with 50 diploma, 15 engineering and 5 high-tech posts offered and filled at half load",
+                near(before.share(), .5) && Arrays.stream(JobType.values()).mapToLong(bm::gridPosts).sum() == 140
+                        && before.offered()[diploma] == 50 && before.offered()[engineering] == 15
+                        && before.offered()[highTech] == 5 && Arrays.stream(before.fill()).allMatch(fill -> fill == 1));
+        check("quoting a Substation leaves its stock and offered crew in place", bm.getQuantity(Substations.ID) == 1
+                && bm.getControl().closingOf(Substations.ID) == 0 && before.equals(Staffing.of(g)));
+        bm.retire(district, 1);
+        Staffing after = demolitionStaffing(g);
+        check("a half-loaded Substation's quote matches its 70 lost offers and both actual payroll decreases",
+                half.posts() == 70 && near(after.gridPayroll(), 0) && demolitionMatches(district, half, before, after));
+
+        bm.addStack(district, 1, true);
+        bm.addStack(distribution, 1, true);
+        double carry = CARRY + Substations.unitKw(distribution);
+        dispatch(g, carry * .24).strikeWiresShare();
+        staffGrid(g);
+        before = demolitionStaffing(g);
+        Game.DemolitionQuote first = g.quoteDemolition(distribution, 1);
+        boolean[] ordered = new boolean[1];
+        quietly(() -> ordered[0] = g.demolish(distribution, 1));
+        Game.DemolitionQuote second = g.quoteDemolition(district, 1);
+        check("the distribution demolition is ordered while both grid templates still stand",
+                ordered[0] && bm.getControl().closingOf(Substations.DISTRIBUTION_ID) == 1
+                        && bm.getQuantity(Substations.DISTRIBUTION_ID) == 1 && bm.getQuantity(Substations.ID) == 1);
+        bm.retire(distribution, 1);
+        Staffing one = demolitionStaffing(g);
+        bm.retire(district, 1);
+        after = demolitionStaffing(g);
+        check("pooled rounding removes a diploma and an engineering offer when the distribution unit closes",
+                near(before.share(), .24) && before.offered()[diploma] - one.offered()[diploma] == 1
+                        && before.offered()[engineering] - one.offered()[engineering] == 1
+                        && BuildingManager.postsOffered(distribution.getJobs(JobType.COLLEGE_ENGINEERING), before.share()) == 0
+                        && first.posts() == 2 && demolitionMatches(distribution, first, before, one));
+        check("the next quote releases the remaining Substation's offered posts after the distribution closure",
+                second.posts() == 33 && demolitionMatches(district, second, one, after));
+    }
+
+    static void staffGrid(Game g) {
+        PopulationManager people = g.getPopulationManager();
+        long[] jobs = g.getBuildingManager().getJobArrayPerCategory(BuildingType.ELECTRICITY);
+        long workers = Arrays.stream(jobs).sum();
+        people.updateJobs(jobs);
+        people.setStudying(null);
+        people.setImprisoned(0);
+        people.setOwners(0);
+        Arrays.fill(people.getLicensedHeads(), workers);
+        people.restoreWorkforce(workers);
+        people.inferBandShareFromJobs();
+    }
+
+    static Staffing demolitionStaffing(Game g) {
+        ServicesManager services = g.getServicesManager();
+        services.updateServiceWages(g.getPopulationManager().getWagesPerType());
+        services.updateJobFillRate(g.getPopulationManager().getJobFillRate());
+        quietly(services::updateServices);
+        return Staffing.of(g);
+    }
+
+    static boolean demolitionMatches(BuildingsTemplate unit, Game.DemolitionQuote quote, Staffing before, Staffing after) {
+        double saved = quote.runningCost() - unit.getUpkeep();
+        return before.share() == after.share() && Arrays.equals(before.fill(), after.fill())
+                && quote.posts() == Arrays.stream(before.offered()).sum() - Arrays.stream(after.offered()).sum()
+                && near(saved, before.gridPayroll() - after.gridPayroll()) && near(saved, before.payroll() - after.payroll());
     }
 
     static JsonObject costs(UtilitiesHandler.Book book) {

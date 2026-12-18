@@ -1436,7 +1436,7 @@ public class BankCheck {
          * is asked first, and what it could staff is read against the
          * model's own bar, Sector.MIN_STAFFABLE_TO_ORDER.
          */
-        Sector.Staffing asFounded = unattended.getSectors().retail().staffing(template(unattended, "Commercial Bank"));
+        Sector.Staffing asFounded = unattended.getSectors().retail().staffing(template(unattended, "Commercial Bank"), 1);
         out.printf("   the town as it stands could staff %.0f%% of a branch; the bar is %.0f%%%n",
                 asFounded.share * 100, Sector.MIN_STAFFABLE_TO_ORDER * 100);
         assertTrue("fixture: the town could not staff a branch", !asFounded.passes());
@@ -1462,7 +1462,7 @@ public class BankCheck {
         heads[WageBand.UNIVERSITY.ordinal()] += 50;
         tellers.restoreSkilledHeads(heads);
         assertTrue("fixture: the town could staff a branch",
-                unattended.getSectors().retail().staffing(template(unattended, "Commercial Bank")).passes());
+                unattended.getSectors().retail().staffing(template(unattended, "Commercial Bank"), 1).passes());
         BusinessInvestment.Decision wanted = unattended.getBusinessInvestment().planBank();
         out.printf("   the advisor wants one: %s - \"%s\"%n", wanted.build, wanted.reason);
 
@@ -4989,7 +4989,7 @@ public class BankCheck {
         branch.setJobs(JobType.UNIV_FINANCE, 50_000);
         Bank bank = town.getBank();
         long standing = town.getBuildingManager().countByName("Commercial Bank");
-        Sector.Staffing staffing = town.getSectors().retail().staffing(branch);
+        Sector.Staffing staffing = town.getSectors().retail().staffing(branch, 1);
         String statusBefore = bank.status();
         double bookBefore = bank.getWeightedBook();
         double[] workforceBefore = town.getPopulationManager().workforceByBand().clone();

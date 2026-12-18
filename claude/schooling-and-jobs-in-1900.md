@@ -1,0 +1,7 @@
+# Schooling and jobs in a 1900 city
+
+A town can have high school seats and still have very few high school graduates. The founding gives it 200 places at each of elementary, middle and high school. In 1900 only about a tenth of its teens attend high school. As attendance and the town grow, the Education page identifies which stage runs short. A diploma earned at school still counts toward the year's share of young adults entering a trade.
+
+A Fabrication Shop shows why the entry requirement for work matters. Hands who learnt at the machine can work there before the city acquires high-speed and carbide tools. With neither set fitted, nine posts require a diploma. Fitting the high-speed tools raises that to 43. With both sets fitted, the shop's smaller crew includes the original 62 diploma posts. At a Construction Depot the catalogue has no piece that would set a builder's schooling requirement. Its requirements follow the spread of high school instead, rising from two diploma posts at the founding to eleven in 1980 and fifteen in 2019.
+
+Every city founded from the player screen starts with 1900 equipment. An older city founded with all its equipment fitted can still open and continue with that equipment. The batch notes give the historical sources, the buildings that follow the year and the checks on both kinds of city. [Schooling and jobs batch notes](../docs/queue/SCH1-notes.md)

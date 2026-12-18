@@ -565,9 +565,10 @@ public final class Oil extends Sector {
         return atSea != null && atSea.build ? atSea : onLand;
     }
 
-    /** Whether an order carries the interest on its whole cost, as Game.consider() will ask it (0.7.113): its estimate times its count against the cost of them all. */
+    /** Whether the whole order's earnings carry the interest on its cost, as Game.consider() will ask it. */
     private boolean carriesItsWholeCost(BusinessInvestment.Decision d, BusinessInvestment plans, Game game) {
-        return game.carriesItsWholeCost(key(), d.template, d.quantity, estimatedMonthlyProfit(d.template, plans) * d.quantity,
+        return game.carriesItsWholeCost(key(), d.template, d.quantity,
+                plans.order(this, plans.newUnit(d.template, 1), d.quantity).profit(),
                 plans.getCostOf(d.template, d.quantity));
     }
 
@@ -599,17 +600,17 @@ public final class Oil extends Sector {
         Staffing staffingHold = null;
         for (BuildingsTemplate t : buildings.getTemplatesBySector(sector)) {
             // One new well as it would open (QN1, NewUnit): the crude it lifts is its own recipe's, not the fleet's mix.
-            NewUnit unit = plans.newUnit(t);
+            NewUnit unit = plans.newUnit(t, 1);
             if (unit.makes(Good.CRUDE) <= 0 || !isLandWell(t)) continue;
             // ...and one the city could staff (0.7.18; see Sector.staffing()).
-            Staffing staffing = staffing(t);
+            Staffing staffing = staffing(t, 1);
             if (!staffing.passes()) {
                 staffingHold = Staffing.held(staffingHold, staffing);
                 continue;
             }
             double cost = plans.getCostOf(t, 1);
             if (cost <= 0) continue;
-            double score = estimatedMonthlyProfit(unit, plans) / cost;
+            double score = plans.order(this, unit, 1).profit() / cost;
             if (score > bestScore) {
                 bestScore = score;
                 best = t;
@@ -1325,7 +1326,7 @@ public final class Oil extends Sector {
             if (p.cell() < 0) continue;
             double depth = depthOf(fields, p.cell(), p.index());
             if (!isFloating(depth)) continue;
-            if (running == 0) running = game.getBusinessInvestment().runningCostOf(jacket);
+            if (running == 0) running = game.getBusinessInvestment().order(jacket, 1).runningCosts();
             sum += (upkeepFactor(depth, slotsEach()) - 1) * running;
         }
         return sum;
@@ -1601,7 +1602,8 @@ public final class Oil extends Sector {
         if (f < 0) return null;
         int n = Math.min(slotsEach(), freeSites(ps, fields, slotsEach())[f]);
         double depth = fields.get(f).depth();
-        double earns = n * estimatedMonthlyProfit(well, plans) - plans.runningCostOf(jacket) * upkeepFactor(depth, slotsEach())
+        double earns = plans.order(this, plans.newUnit(well, n), n).profit()
+                - plans.order(jacket, 1).runningCosts() * upkeepFactor(depth, slotsEach())
                 - plans.standingCostOf(this, jacket);
         double cost = plans.getCostOfAt(jacket, 1, platformCostFactor(depth, slotsEach())) + plans.getCostOfAt(well, n, wellCostFactor(depth));
         return new JacketCase(fields.get(f), n, earns, cost);
@@ -1627,18 +1629,19 @@ public final class Oil extends Sector {
      * ...for one new building already resolved (QN1; NewUnit): a platform well's own makes and crude; the jacket's and the pipe's cases are of their templates.
      */
     @Override
-    public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans) {
+    protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order) {
+        long n = order.count();
         BuildingsTemplate t = u == null ? null : u.template();
-        if (t == null || plans == null || !t.standsAtSea()) return super.estimatedMonthlyProfit(u, plans);
-        if (t.isPlatformWell()) return super.estimatedMonthlyProfit(u, plans) - shuttleOnOneMore(u, plans);
+        if (t == null || plans == null || !t.standsAtSea()) return super.openingProfit(u, plans, order);
+        if (t.isPlatformWell()) return super.openingProfit(u, plans, order) - n * shuttleOnOneMore(u, plans);
         if (t.isPlatform()) {
             JacketCase c = jacketCase(plans);
-            if (c == null || !(c.cost() > 0)) return super.estimatedMonthlyProfit(u, plans);
-            return c.earns() * plans.getCostOfAt(t, 1, platformCostFactor(c.field().depth(), slotsEach())) / c.cost();
+            if (c == null || !(c.cost() > 0)) return super.openingProfit(u, plans, order);
+            return c.earns() * plans.getCostOfAt(t, n, platformCostFactor(c.field().depth(), slotsEach())) / c.cost();
         }
         PipeCase c = pipeFor != null ? pipeCaseOf(pipeFor, plans) : bestPipe(plans);
-        if (c == null || c.km() <= 0) return super.estimatedMonthlyProfit(u, plans);
-        return (c.freight() * c.tonnes() - c.standing()) / c.km();
+        if (c == null || c.km() <= 0) return super.openingProfit(u, plans, order);
+        return (c.freight() * c.tonnes() - c.standing()) * Math.min(n, c.km()) / c.km();
     }
 
     /** The pipe case of the field a record names, or null when the city holds it no longer. */
@@ -1662,8 +1665,8 @@ public final class Oil extends Sector {
         long free = well == null ? 0 : game.sitesFor(well) - platformWellsCommitted();
         BusinessInvestment.Decision held = null;
         if (free > 0) {
-            Staffing staffing = staffing(well);
-            double cost = plans.getCostOf(well, 1), earns = estimatedMonthlyProfit(well, plans);
+            Staffing staffing = staffing(well, 1);
+            double cost = plans.getCostOf(well, 1), earns = plans.order(this, well, 1).profit();
             if (!staffing.passes()) {
                 held = BusinessInvestment.Decision.unstaffed(sector, staffing, staffing.why(well.getName()));
             } else if (cost > 0 && game.carriesItsWholeCost(sector, well, 1, earns, cost)) {
@@ -1692,7 +1695,7 @@ public final class Oil extends Sector {
         BuildingsTemplate jacket = platformTemplate();
         JacketCase c = jacketCase(plans);
         if (jacket != null && c != null && game.hasDepositFor(jacket, 1)) {
-            Staffing staffing = staffing(jacket);
+            Staffing staffing = staffing(jacket, 1);
             if (!staffing.passes()) return BusinessInvestment.Decision.unstaffed(sector, staffing, staffing.why(jacket.getName()));
             if (game.carriesItsWholeCost(sector, jacket, 1, c.earns(), c.cost())) {
                 return new BusinessInvestment.Decision(sector, jacket, 1,
