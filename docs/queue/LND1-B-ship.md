@@ -5,7 +5,7 @@ Opening the Land office now turns free-pick buying tools on immediately over the
 
 ## cost
 model: surgical REV-LND1-B fixes only (Game.buyLandParcels draft hold during multi-parcel buys, LandMarket.holdDrafts, LandManager.getLinkedBuildableDrySqFt getter); LongPlaytest default trace byte-identical to origin/main (4,992,216 people at m2405); no save changes.
-no new harness; LandCheck §33 and REV-LND1-B checks added across PanelPagesCheck, MapWaitCheck, MapHooksCheck, NeedsBarCheck, FundingPageCheck; tools/pick.sh reports ALL (327 harnesses) -> dry run on gatebox after REV-LND1-B round 2 SHIP.
+no new harness; LandCheck §33 and REV-LND1-B checks added across PanelPagesCheck, MapWaitCheck, MapHooksCheck, NeedsBarCheck, FundingPageCheck; tools/pick.sh reports ALL (327 harnesses) -> dry run on gatebox after REV-LND1-B round 3 SHIP.
 
 ## pending
 

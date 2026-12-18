@@ -1,4 +1,4 @@
-# LandCheck.java - 4,867 lines · 75 methods · 5 constants · harnesses
+# LandCheck.java - 4,917 lines · 76 methods · 5 constants · harnesses
 
 `ham/citybuildersim/LandCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 > listing, the going rate or a save, re-priced with the month and dropped once the city owns
 > ... (15 more lines in the source)
 
-**Uses:** [LandManager](LandManager.md) (243), [CityLand](CityLand.md) (230), [LandParcel](LandParcel.md) (179), [Game](Game.md) (114), [World](World.md) (112), [Resource](Resource.md) (109), [LandMarket](LandMarket.md) (68), [LandMap](LandMap.md) (50), [LongPlaytest](LongPlaytest.md) (45), [Deposit](Deposit.md) (26), [LandGrid](LandGrid.md) (21), [LandQuickPicks](LandQuickPicks.md) (21), [Sectors](Sectors.md) (17), [PriceLevel](PriceLevel.md) (16), [GameFiles](GameFiles.md) (16), [LandDrawing](LandDrawing.md) (14), [OreView](OreView.md) (13), [MiningCheck](MiningCheck.md) (12), [Formats](Formats.md) (10), [CityNeeds](CityNeeds.md) (10), [Mining](Mining.md) (9), [EarthData](EarthData.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (8), [Founding](Founding.md) (8), [MoneyAudit](MoneyAudit.md) (8), [ForeignAccounts](ForeignAccounts.md) (7), [Research](Research.md) (7), [GridOffers](GridOffers.md) (6), [EarthCheck](EarthCheck.md) (6), [GapFunding](GapFunding.md) (6)... and 23 more
+**Uses:** [LandManager](LandManager.md) (250), [CityLand](CityLand.md) (235), [LandParcel](LandParcel.md) (182), [Game](Game.md) (115), [World](World.md) (112), [Resource](Resource.md) (109), [LandMarket](LandMarket.md) (68), [LandMap](LandMap.md) (50), [LongPlaytest](LongPlaytest.md) (45), [Deposit](Deposit.md) (26), [LandGrid](LandGrid.md) (21), [LandQuickPicks](LandQuickPicks.md) (21), [Sectors](Sectors.md) (17), [PriceLevel](PriceLevel.md) (16), [GameFiles](GameFiles.md) (16), [LandDrawing](LandDrawing.md) (14), [OreView](OreView.md) (13), [MiningCheck](MiningCheck.md) (12), [Formats](Formats.md) (10), [CityNeeds](CityNeeds.md) (10), [Mining](Mining.md) (9), [EarthData](EarthData.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (8), [Founding](Founding.md) (8), [MoneyAudit](MoneyAudit.md) (8), [ForeignAccounts](ForeignAccounts.md) (7), [Research](Research.md) (7), [GridOffers](GridOffers.md) (6), [EarthCheck](EarthCheck.md) (6), [GapFunding](GapFunding.md) (6)... and 24 more
 
 **Used by (11):** [CoalMiningCheck](CoalMiningCheck.md), [CopperMiningCheck](CopperMiningCheck.md), [EarthTerrainCheck](EarthTerrainCheck.md), [FundingPageCheck](FundingPageCheck.md), [LandmassCheck](LandmassCheck.md), [LicenceFeesCheck](LicenceFeesCheck.md), [MapCheck](MapCheck.md), [MaterialsCheck](MaterialsCheck.md), [QuarryingCheck](QuarryingCheck.md), [SaveFileCheck](SaveFileCheck.md), [SulphideLeachCheck](SulphideLeachCheck.md)
 
@@ -134,7 +134,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 82 | 4786 | **type** `public class LandCheck` | Verifies the land ledger: what the city owns, what it can allocate, what it charges, and that the three numbers never drift apart. |
+| 82 | 4836 | **type** `public class LandCheck` | Verifies the land ledger: what the city owns, what it can allocate, what it charges, and that the three numbers never drift apart. |
 | 86 | 7 | `static void check(String label, double actual, double expected)` |  |
 | 94 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 99 | 4 | `static void report(String label, boolean ok, String detail)` |  |
@@ -327,13 +327,14 @@
 | 3996 | 3 | `static boolean saysZeroArea(String s)` | True when `s` writes a standalone "0 m²" (never matching "900 m²" or "1,800 m²"). |
 | 4000 | 374 | `static void waterReceiptsAndBestDry() throws Exception` |  |
 
-### 33. QUICK PICKS ON THE MAIN MAP AND NO HOUSES (LND1-B) (lines 4375-4867)
+### 33. QUICK PICKS ON THE MAIN MAP AND NO HOUSES (LND1-B) (lines 4375-4917)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4377 | 410 | `static void quickPicksAndNoHouses() throws Exception` |  |
-| 4789 | 26 | `private static java.util.List<Integer> pickLShapeDrafts(Game g)` | Picks 3 connected blocks forming an L-shape (2 separate draft rectangles) on the city's frontier. |
-| 4817 | 28 | `private static java.util.List<Integer> pickOfferPlusDraft(Game g)` | Picks a standing offer plus one adjacent draft block (1 positive id + 1 negative draft id). |
-| 4846 | 14 | `private static java.util.List<Long> findFrontierForTest(CityLand land, int level)` |  |
-| 4861 | 5 | `static<T> T quietly(java.util.function.Supplier<T> work, boolean quiet)` |  |
+| 4377 | 454 | `static void quickPicksAndNoHouses() throws Exception` |  |
+| 4833 | 26 | `private static java.util.List<Integer> pickLShapeDrafts(Game g)` | Picks 3 connected blocks forming an L-shape (2 separate draft rectangles) on the city's frontier. |
+| 4861 | 28 | `private static java.util.List<Integer> pickOfferPlusDraft(Game g)` | Picks a standing offer plus one adjacent draft block (1 positive id + 1 negative draft id). |
+| 4890 | 14 | `private static java.util.List<Long> findFrontierForTest(CityLand land, int level)` |  |
+| 4905 | 5 | `private static double totalDebtPrincipal(Game g)` |  |
+| 4911 | 5 | `static<T> T quietly(java.util.function.Supplier<T> work, boolean quiet)` |  |
 
