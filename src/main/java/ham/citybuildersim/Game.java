@@ -24465,7 +24465,9 @@ public class Game {
        // ...the wage table the founding struck, off the ladder the load has laid: the market's own are taken at the first press (layTheLadder()).
        // That table is in founding money: a city reformed before its first press has it in its own unit, as the reform divided the live city's.
        populationManager.setWagesPerType();
-       if (denomination.getUnit() != 1) populationManager.redenominate(1.0 / denomination.getUnit());
+       // Use the original multiplier before play. Reconstructing 49 from its reciprocal gives 49.00000000000001.
+       if (denomination.getUnit() != 1) populationManager.redenominate(
+               denomination.getReforms() == 0 ? founding.getRate() : 1.0 / denomination.getUnit());
        // The saved network dial is already in local money. Before the first month its fallback is the opening fare.
        getInfrastructureManager().restoreFoundingFare(Double.isNaN(carriedFare)
                ? denomination.money(TaxPolicy.DEFAULT_TRANSIT_FARE) : carriedFare);
@@ -25456,13 +25458,6 @@ public class Game {
              */
             // Unit one also resets constants retained from a reformed active city.
             seedMoneyConstants(unit);
-            // Arithmetic tolerances track only the currency unit, including when this city is reused.
-            bank.seedMoneyTolerance(unit);
-            centralBank.seedMoneyTolerance(unit);
-            exchange.seedMoneyTolerance(unit);
-            bondMarket.seedMoneyTolerance(unit);
-            buildingManager.seedMoneyTolerance(unit);
-            education.seedMoneyTolerance(unit);
             // ...and the ones that price something, at the level the saved
             // month struck them at as well as the unit (0.7.42) - every month
             // does the same at its top - and what the anchor hands on.
@@ -26912,6 +26907,13 @@ public class Game {
         outward.seedConstants(unit);
         householdBalance.seedConstants(unit);
         bondMarket.seedConstants(unit);
+        // Arithmetic tolerances track only the currency unit, including when this city is reused.
+        bank.seedMoneyTolerance(unit);
+        centralBank.seedMoneyTolerance(unit);
+        exchange.seedMoneyTolerance(unit);
+        bondMarket.seedMoneyTolerance(unit);
+        buildingManager.seedMoneyTolerance(unit);
+        education.seedMoneyTolerance(unit);
     }
 
     public Denomination getDenomination() { return denomination; }
@@ -27269,6 +27271,14 @@ public class Game {
         if (rate == ForeignAccounts.OPENING_RATE) return;
         denomination.foundAt(rate);
         scaleCityMoney(rate);
+        // Unsaved constants must use the same division by the unit as a reload, down to the last bit.
+        double unit = denomination.getUnit();
+        seedMoneyConstants(unit);
+        // Load sets these four separately when each book comes back.
+        priceIndex.seedMoneyTolerance(unit);
+        householdBalance.seedMoneyTolerance(unit);
+        fund.getLedger().seedMoneyTolerance(unit);
+        estateCustody.getLedger().seedMoneyTolerance(unit);
     }
 
     /** One conversion for founding and reform. Foreign amounts, goods and the price index keep their units. */

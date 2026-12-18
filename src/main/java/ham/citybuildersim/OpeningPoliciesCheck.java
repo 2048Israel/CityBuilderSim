@@ -638,7 +638,18 @@ public final class OpeningPoliciesCheck {
                 }
             }
         }
+        savedQuote();
         fails += SaveFileCheck.fails - before;
+    }
+
+    /** CUR2. Unlike 60, this quote changes by one bit when reconstructed from its reciprocal. */
+    static void savedQuote() throws Exception {
+        double rate = 49;
+        Game live = game("quote");
+        quietly(() -> { live.newGame(Founding.defaults().withRate(rate)); return null; });
+        check("the exact opening quote differs from the inverse of the unit",
+                live.getForeignAccounts().getRate() == rate && 1 / live.getDenomination().getUnit() != rate);
+        SaveFileCheck.handPlaysOn("opening-quote", live, game("quote-copy"));
     }
 
     /* ----- 7 ----- */

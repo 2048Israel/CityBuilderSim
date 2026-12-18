@@ -308,8 +308,9 @@ final class CentralDials {
                 cardLine("Prices since founding", String.format("%s of %s", Formats.times(index), Formats.times(Denomination.UNLOCK_AT)), null),
                 bulletBar(index, Denomination.UNLOCK_AT, Palette.MONEY, 0, "prices since founding, against where a reform unlocks"));
         if (!g.canReformCurrency()) {
-            String reason = !unit.roomForReform()
-                    ? "Even the smallest reform would exceed the currency limit."
+            String reason = unit.getUnit() >= Denomination.MAX_UNIT
+                    ? "The currency unit has reached its maximum. Further reform is unavailable."
+                    : !unit.roomForReform() ? "Even the smallest reform would exceed the currency limit."
                     : String.format("Not yet: at %.0f times founding prices this becomes available, and until then "
                             + "a reform would be a change of units nobody asked for.", Denomination.UNLOCK_AT);
             c.getChildren().add(Kept.scope("notYet", () -> muted(reason)));
