@@ -406,8 +406,15 @@ names the Earth): a generated world has no place on it, so nothing here.
   stands on these tooltips; the Policy tab's (section 8) was kept.
 - 17 restored in started(): == on the dials, first-month pensions paid
   > 0 and per senior, the contribution, Generous' getEiPremiums() == 0.
-  Red by one-site mutations (a copied EconomyManager: pensions paid 0;
-  premiums + 1e-6).
+  Red by one-site mutations, each run apart (round 2): a copied
+  EconomyManager with only getPensionsPaid() returning 0
+  (target/rd/m1asrc, its run target/rd/mut1a.txt) turned only "Lean on
+  all three: the first month paid its seniors the pension promised" and
+  the same for Generous red ("paid 0.0", RD 2 FAILED); one with only
+  totalEiPremiums = eiPremiums + 1e-6 (m1bsrc, mut1b.txt) turned only
+  "Generous on all three: the second month, its first payroll, took the
+  pension contribution and the EI premium: $11.47 and $0.00" red (RD 1
+  FAILED). Round 1's m1src held both sites at once (mut1.txt).
 - 18 none() and started() found through the page on Founding.defaults()
   and 1900 on gold (toStepTwo(b, Founding), typePathSeed); the comparison
   city is newGame of the harness's own Founding. Red by mutation: a
@@ -432,3 +439,22 @@ by name, on the box (1706 s): exit 3, the only red main's
 DenominationCheck (gate.txt). --fast: compile OK, Stale 0 firm, tree 0.
 known-reds.sh 0. Seconds: UiSteadyCheck 255.5, OpeningPoliciesCheck
 236.0, FirstHourCheck 204.7, NewGameCheck 35.6.
+
+## REV-GLB1-B round 2 (dc94a7b86): HOLD on round 1's 4 and 17
+
+The reviewer passed the other eighteen and Few words; the orchestrator's
+mail of 2026-12-17 23:11 (cur\20261217-231155-135-orchestrator-2195).
+
+- 4. With a Fine-tune thumb held, RB staged the rate shown but step 2's
+  lights and "Off every wage" stayed as last built: from None, the
+  contribution held at 3% and Enter, the panel showed None and 15% and
+  the city took 18%. OpeningPoliciesCheck 11, "the figure shown with a
+  thumb held", red on dc94a7b86 (target/rd/r2-red-opc.log): "with the
+  contribution's thumb held at 3.00%, no answer to Pensions is lit"
+  (None), "...and "Off every wage" has moved with the thumb" (15.00%),
+  "Enter with the thumb held: the city's payslip loses 18.00%, the figure
+  the panel showed" (15.00% shown, 18.00% charged). Mend: OpeningPolicies
+  keeps step 2's question buttons and its figure, and the held thumb's
+  onTrack writes them in place (shown(): a light restyled, the figure's
+  text set, no node made); the release still rebuilds as before.
+- 17. Evidence only: the two mutations run apart, above under Slice RD.

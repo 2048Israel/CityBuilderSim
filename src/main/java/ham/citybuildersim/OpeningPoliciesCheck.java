@@ -82,7 +82,8 @@ import java.util.concurrent.Callable;
  *
  *  11. THE KEYS AND THE THUMB (REV-GLB1-B round 1, findings 4, 11 and 20): P does nothing on step 2 or in the dive, and the clock running
  *      under either plays no month of the open city; Enter, Back and Esc with a Fine-tune thumb held found and keep the rate its reading
- *      shows; the page keeps no fence of its own, so an Enter after the window's fence is let down is the page's.
+ *      shows, and while it is held the questions' lights and "Off every wage" follow it, so the figure shown is the one the city charges
+ *      (round 2); the page keeps no fence of its own, so an Enter after the window's fence is let down is the page's.
  *
  *  12. THE FOUNDING GLOBE (REV-GLB1-B round 1, findings 5, 10 and 12): its close ground is repainted for the seed the page names, typed or
  *      rolled; a click picks only the ground the picture on show has, so none left of the picture, and after the window is made larger and
@@ -970,6 +971,25 @@ public final class OpeningPoliciesCheck {
             check("Enter with the thumb held founds the rate its reading showed: food assistance " + OpeningBench.reads("foodAssistance", .45),
                     landed && Math.abs(policy(g).getFoodAssistance() - .45) < 1e-9, b.screen() + " " + policy(g).getFoodAssistance());
             check("...and the contribution Back kept: " + OpeningBench.reads("contrib", .03), landed && Math.abs(policy(g).getContributionRate() - .03) < 1e-9, String.valueOf(policy(g).getContributionRate()));
+            return null;
+        });
+        // 4 (round 2): what the panel shows with a thumb held is what the city charges: the question's light and "Off every wage" follow the thumb.
+        caseOf("the figure shown with a thumb held", () -> {
+            toStepTwo(b);
+            fixture("step 2 opens on " + NONE + ", nothing staged, \"Off every wage\" the founding's " + OpeningBench.foundingShare(),
+                    NONE.equals(b.chosen("Pensions")) && b.promises().isEmpty() && OpeningBench.foundingShare().equals(b.offEveryWage()),
+                    b.chosen("Pensions") + " " + b.promises() + " " + b.offEveryWage());
+            b.press(FINE);
+            b.drag("contrib", .03);
+            String shown = b.offEveryWage(), lit = b.chosen("Pensions");
+            check("with the contribution's thumb held at " + OpeningBench.reads("contrib", .03) + ", no answer to Pensions is lit: the dials are off every answer",
+                    lit == null, String.valueOf(lit));
+            check("...and \"Off every wage\" has moved with the thumb, off the founding's " + OpeningBench.foundingShare(), !OpeningBench.foundingShare().equals(shown), shown);
+            quietly(() -> { b.key(KeyCode.ENTER); return null; });
+            boolean landed = b.until(30_000, () -> b.screen().equals(OpeningBench.mapScreen()));
+            String charged = OpeningBench.pct2(policy(g).payslipShare(null));
+            check("Enter with the thumb held: the city's payslip loses " + charged + ", the figure the panel showed", landed && charged.equals(shown),
+                    shown + " shown, " + charged + " charged, on " + b.screen());
             return null;
         });
 

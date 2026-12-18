@@ -130,6 +130,13 @@ final class OpeningPolicies {
     /** What the player has set, by the dials' keys: only a value that is not the founding value is held, so a city on None all down stages nothing. */
     private final Map<String, Double> staged = new LinkedHashMap<>();
 
+    /**
+     * Step 2's nodes a held thumb writes in place (REV-GLB1-B round 2, 4): each question's three buttons, and the figure under "Off every wage".
+     * The panel last built holds them; a thumb that stages as it moves is not let go, so nothing is built until it is, and these say what it staged.
+     */
+    private final Map<Question, Button[]> lights = new LinkedHashMap<>();
+    private Label wageFigure;
+
     /** Nothing staged: the next city starts on its own answers (UserInterface.leaveTheLastCity()). */
     void reset() { staged.clear(); }
 
@@ -257,6 +264,8 @@ final class OpeningPolicies {
      * or closes Fine-tune. Drawn of plain nodes at PANEL_INNER wide; any choice calls changed, and the founding page redraws whole.
      */
     Node policies(Runnable changed, Runnable fineTune, boolean fineOpen) {
+        lights.clear();
+        wageFigure = null;
         VBox page = new VBox(14);
         page.setPrefWidth(PANEL_INNER);
         page.setMinWidth(PANEL_INNER);
@@ -282,6 +291,7 @@ final class OpeningPolicies {
         buttons.setAlignment(Pos.CENTER_LEFT);
         buttons.getProperties().put(ROW, q.name());
         Choice[] all = Choice.values();
+        Button[] lit = new Button[all.length];
         for (int i = 0; i < all.length; i++) {
             Choice c = all[i];
             Button b = choiceButton(c.label, c == chosen, i, all.length);
@@ -289,31 +299,60 @@ final class OpeningPolicies {
             double[] preset = q.values().get(c);
             b.setTooltip(tip(line(q, key -> preset[q.keys().indexOf(key)])));
             buttons.getChildren().add(b);
+            lit[i] = b;
         }
+        lights.put(q, lit);
         return new VBox(5, caption(q.name()), buttons);
     }
 
     /** One of a question's joined buttons, as the founding page's chips are: the chosen one filled in the accent, the ends rounded. */
     private static Button choiceButton(String words, boolean on, int at, int of) {
         Button b = new Button(words);
-        String radius = at == 0 ? "8 0 0 8" : at == of - 1 ? "0 8 8 0" : "0";
         double width = PANEL_INNER / of;
         b.setPrefWidth(width);
         b.setMinWidth(width);
         b.setMaxWidth(width);
         b.setFocusTraversable(false);
-        b.setStyle("-fx-font-size: 13px; -fx-font-weight: bold;"
+        b.setStyle(choiceStyle(on, at, of));
+        return b;
+    }
+
+    /** A question's button's look, lit (filled in the accent) or not, its ends rounded by where it stands among `of`. */
+    private static String choiceStyle(boolean on, int at, int of) {
+        String radius = at == 0 ? "8 0 0 8" : at == of - 1 ? "0 8 8 0" : "0";
+        return "-fx-font-size: 13px; -fx-font-weight: bold;"
                 + " -fx-text-fill: " + (on ? Palette.ON_FILL : Palette.TEXT_LABEL) + ";"
                 + " -fx-background-color: " + (on ? Palette.ACCENT : Palette.RAISED) + ";"
                 + " -fx-background-radius: " + radius + "; -fx-border-radius: " + radius + ";"
-                + " -fx-border-color: " + Palette.EDGE + "; -fx-padding: 7 0 7 0; -fx-cursor: hand;");
-        return b;
+                + " -fx-border-color: " + Palette.EDGE + "; -fx-padding: 7 0 7 0; -fx-cursor: hand;";
+    }
+
+    /**
+     * What is staged written into step 2 as it stands, no node made (REV-GLB1-B round 2, 4): each question's light, the answer the dials now
+     * match or none, and the figure under "Off every wage". A held Fine-tune thumb stages as it moves and calls this, so the panel never shows
+     * a light or a figure the city would not be founded with.
+     */
+    private void shown() {
+        Choice[] all = Choice.values();
+        for (Map.Entry<Question, Button[]> e : lights.entrySet()) {
+            Choice chosen = chosen(e.getKey());
+            Button[] lit = e.getValue();
+            for (int i = 0; i < lit.length; i++) {
+                String look = choiceStyle(all[i] == chosen, i, all.length);
+                if (!look.equals(lit[i].getStyle())) lit[i].setStyle(look);
+            }
+        }
+        if (wageFigure != null) {
+            String figure = Money.pct2(offEveryWage());
+            if (!figure.equals(wageFigure.getText())) wageFigure.setText(figure);
+        }
     }
 
     /** What comes off every wage: the figure and the wage tax within it; who pays the rest is the box's tooltip (GLB1-B, Jerus: "small text below buttons is basically banned"). */
     private Node wage() {
         Label figure = new Label(Money.pct2(offEveryWage()));
         figure.setStyle(Palette.figure(Palette.SIZE_LEAD, Palette.TEXT_HEAD));
+        wageFigure = figure;
         Label tax = new Label(Money.pct2(wageTax()) + " is the wage tax");
         tax.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_LABEL));
         HBox figures = new HBox(10, figure, tax);
@@ -340,8 +379,9 @@ final class OpeningPolicies {
                     .current(founding(d.key()))
                     .showing(value(d.key()))
                     // What the reading shows is what is staged (REV-GLB1-B round 1, 4): a thumb held and not let go is staged as it moves, so Enter, Next,
-                    // Back and Start take the rate shown. Staged and not redrawn: the release is what redraws.
-                    .onTrack(v -> set(d.key(), v))
+                    // Back and Start take the rate shown. Not rebuilt (the release is what redraws), but step 2's lights and "Off every wage" are
+                    // written in place as it moves, so the panel shows what the city would be charged (round 2, 4).
+                    .onTrack(v -> { set(d.key(), v); shown(); })
                     .stages(v -> { set(d.key(), v); changed.run(); })
                     // No line under the slider at all (GLB1-B, Jerus 2026-12-17: "small text below buttons is basically banned"; no "it is" before it, desk-chat).
                     .endsLine(false)

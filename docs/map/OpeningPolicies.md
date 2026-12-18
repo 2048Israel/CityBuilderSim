@@ -1,6 +1,6 @@
-# OpeningPolicies.java - 388 lines · 31 methods · 8 constants · interface
+# OpeningPolicies.java - 428 lines · 33 methods · 8 constants · interface
 
-`ham/citybuildersim/ui/OpeningPolicies.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/OpeningPolicies.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > Step 2 of founding a city, "Starting policies": the model and the two panels of the page where the player answers three questions - pensions,
 > EI and food assistance, each None, Lean or Generous - sees what comes off every wage, and may fine-tune the five dials under them. The founding
@@ -19,7 +19,7 @@
 > exists to stage on. The figure it shows is read of a policy built as a city is founded (openingPolicy()) with the staged values put on it
 > through PolicyScreen.onCopy(), the setters' own door, so what the page says comes off every wage is what the founded city's payslip loses.
 
-**Uses:** [Palette](Palette.md) (28), [TaxPolicy](TaxPolicy.md) (18), [PolicyScreen](PolicyScreen.md) (8), [Ladder](Ladder.md) (7), [Money](Money.md) (4), [Levers](Levers.md) (3), [Unemployment](Unemployment.md) (2), [UserInterface](UserInterface.md) (1)
+**Uses:** [Palette](Palette.md) (28), [TaxPolicy](TaxPolicy.md) (18), [PolicyScreen](PolicyScreen.md) (8), [Ladder](Ladder.md) (7), [Money](Money.md) (5), [Levers](Levers.md) (3), [Unemployment](Unemployment.md) (2), [UserInterface](UserInterface.md) (1)
 
 **Used by (6):** [FirstHourBench](FirstHourBench.md), [FoundingScreen](FoundingScreen.md), [OpeningBench](OpeningBench.md), [PagePictures](PagePictures.md), [SteadyBench](SteadyBench.md), [UserInterface](UserInterface.md)
 
@@ -30,8 +30,8 @@
 | 56 | · the dials, as PolicyScreen's Levers have them |
 | 86 | · the three questions |
 | 128 | · what is staged |
-| 206 | · the words |
-| 253 | · the panels |
+| 213 | · the words |
+| 260 | · the panels |
 
 ## Enum constants
 
@@ -60,12 +60,14 @@
 |---:|---|---|
 | 93 | `final String label` | The words on its button. |
 | 131 | `private final Map<String, Double> staged` | What the player has set, by the dials' keys: only a value that is not the founding value is held, so a city on None all down stages nothing. |
+| 137 | `private final Map<Question, Button[]> lights` | Step 2's nodes a held thumb writes in place (REV-GLB1-B round 2, 4): each question's three buttons, and the figure under "Off every wage". |
+| 138 | `private Label wageFigure` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 42 | 347 | **type** `final class OpeningPolicies` | Step 2 of founding a city, "Starting policies": the model and the two panels of the page where the player answers three questions - pensions, EI and food assistance, each None, Lean or Generous - sees what comes off e... |
+| 42 | 387 | **type** `final class OpeningPolicies` | Step 2 of founding a city, "Starting policies": the model and the two panels of the page where the player answers three questions - pensions, EI and food assistance, each None, Lean or Generous - sees what comes off e... |
 | 54 | 1 | `OpeningPolicies(UserInterface ui)` | The window it belongs to: kept for UserInterface's field, which builds it so; this step draws through the Runnable the founding page hands it. |
 
 ### the dials, as PolicyScreen's Levers have them (lines 56-85)
@@ -85,44 +87,46 @@
 | 99 | 1 | **type** `record Question(String name, List<String> keys, Map<Choice, double[]> values)` | One question: its name (the Policy tab's own page name), the dials it sets and, for each choice, the value of each of those dials in the order of its keys. |
 | 120 | 7 | `private static Map<Choice, double[]> table(double[] none, double[] lean, double[] generous)` |  |
 
-### what is staged (lines 128-205)
+### what is staged (lines 128-212)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 134 | 1 | `void reset()` | Nothing staged: the next city starts on its own answers (UserInterface.leaveTheLastCity()). |
-| 137 | 1 | `Map<String, Double> promises()` | The promises to put on the city as it is founded: every dial that is not at its founding value, a copy that a later change here does not reach. |
-| 140 | 4 | `double value(String key)` | A dial's value as the founded city would have it: the staged one, or the founding value. |
-| 146 | 3 | `void set(String key, double v)` | A dial set by hand (Fine-tune's): staged, or taken out of the staged when it is the founding value again. |
-| 151 | 12 | `Choice chosen(Question q)` | What a question's dials say now: the choice whose values they all are, or null when they are none of them (fine-tuned). |
-| 165 | 4 | `void choose(Question q, Choice c)` | A question answered: each of its dials set to the choice's value. |
-| 171 | 8 | `List<String> changes()` | What is staged, as words a harness reads: "Pension contribution 0.00% → 4.00%", the dials in their order. |
-| 184 | 5 | `static TaxPolicy openingPolicy()` | The policy a city is founded with, built as Founding.foundingBuildersRate() builds it: a new TaxPolicy, opened as at a founding. |
-| 191 | 1 | `private static double founding(String key)` | A dial's founding value. |
-| 194 | 5 | `TaxPolicy previewPolicy()` | The founding policy with every staged value put on it through PolicyScreen.onCopy(): what the city would be on Start. |
-| 201 | 1 | `double offEveryWage()` | What comes off every wage with everything staged: the wage tax and the premiums (TaxPolicy.payslipShare()). |
-| 204 | 1 | `double wageTax()` | The wage tax rate alone, as the city would have it. |
+| 141 | 1 | `void reset()` | Nothing staged: the next city starts on its own answers (UserInterface.leaveTheLastCity()). |
+| 144 | 1 | `Map<String, Double> promises()` | The promises to put on the city as it is founded: every dial that is not at its founding value, a copy that a later change here does not reach. |
+| 147 | 4 | `double value(String key)` | A dial's value as the founded city would have it: the staged one, or the founding value. |
+| 153 | 3 | `void set(String key, double v)` | A dial set by hand (Fine-tune's): staged, or taken out of the staged when it is the founding value again. |
+| 158 | 12 | `Choice chosen(Question q)` | What a question's dials say now: the choice whose values they all are, or null when they are none of them (fine-tuned). |
+| 172 | 4 | `void choose(Question q, Choice c)` | A question answered: each of its dials set to the choice's value. |
+| 178 | 8 | `List<String> changes()` | What is staged, as words a harness reads: "Pension contribution 0.00% → 4.00%", the dials in their order. |
+| 191 | 5 | `static TaxPolicy openingPolicy()` | The policy a city is founded with, built as Founding.foundingBuildersRate() builds it: a new TaxPolicy, opened as at a founding. |
+| 198 | 1 | `private static double founding(String key)` | A dial's founding value. |
+| 201 | 5 | `TaxPolicy previewPolicy()` | The founding policy with every staged value put on it through PolicyScreen.onCopy(): what the city would be on Start. |
+| 208 | 1 | `double offEveryWage()` | What comes off every wage with everything staged: the wage tax and the premiums (TaxPolicy.payslipShare()). |
+| 211 | 1 | `double wageTax()` | The wage tax rate alone, as the city would have it. |
 
-### the words (lines 206-252)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 209 | 12 | `static String line(Question q, ToDoubleFunction<String> value)` | What a question says of the values given its dials (a choice's, for its button's tooltip), read through the dials' own readings and their `of` words; a question whose dials are all at nothing says so. |
-| 227 | 4 | `static String eiLimits()` | What the game applies to a claim besides the share (Unemployment): up to the insured maximum, for up to EI_MONTHS months. |
-| 233 | 3 | `private static boolean on(String key, ToDoubleFunction<String> value)` | Whether a dial is above nothing. |
-| 238 | 4 | `private static String says(String key, ToDoubleFunction<String> value)` | What a dial reads and what it is of: "4.00% of every wage". |
-| 244 | 3 | `private static String pays(String key, ToDoubleFunction<String> value)` | What workers pay, of a premium or contribution dial: "Workers pay 4.00% of every wage." or "Workers pay nothing.". |
-| 249 | 3 | `private static String lead()` | The line under the title: where these can be changed later (GLB1-B, Jerus 2026-12-17: "small text below buttons is basically banned" - the city's name question went). |
-
-### the panels (lines 253-388)
+### the words (lines 213-259)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 259 | 15 | `Node policies(Runnable changed, Runnable fineTune, boolean fineOpen)` | Step 2's panel: the lead, the three questions each with its three buttons (what a choice sets is its button's tooltip), what comes off every wage, and the link that opens or closes Fine-tune. |
-| 279 | 16 | `private Node question(Question q, Runnable changed)` | One question: its caption and its three joined buttons (the chosen one in the accent; none when the dials were fine-tuned). |
-| 297 | 15 | `private static Button choiceButton(String words, boolean on, int at, int of)` | One of a question's joined buttons, as the founding page's chips are: the chosen one filled in the accent, the ends rounded. |
-| 314 | 13 | `private Node wage()` | What comes off every wage: the figure and the wage tax within it; who pays the rest is the box's tooltip (GLB1-B, Jerus: "small text below buttons is basically banned"). |
-| 332 | 31 | `Node fineTune(Runnable changed)` | Fine-tune: the five dials in their order, each its name and what it is of over PolicyScreen's own Ladder (as PolicyScreen.ownLadder() makes one: the founding value ticked, the staged one shown, a move staged), PANEL_I... |
-| 365 | 6 | `private static Tooltip tip(String words)` | A tooltip that wraps: the EI sentence is longer than a line. |
-| 373 | 5 | `private static Label caption(String text)` | A section's caption over its controls, as the founding page sets them. |
-| 380 | 8 | `private static Label words(String text, int size, String tone)` | Words that wrap inside the panel's width, at a size, in a colour. |
+| 216 | 12 | `static String line(Question q, ToDoubleFunction<String> value)` | What a question says of the values given its dials (a choice's, for its button's tooltip), read through the dials' own readings and their `of` words; a question whose dials are all at nothing says so. |
+| 234 | 4 | `static String eiLimits()` | What the game applies to a claim besides the share (Unemployment): up to the insured maximum, for up to EI_MONTHS months. |
+| 240 | 3 | `private static boolean on(String key, ToDoubleFunction<String> value)` | Whether a dial is above nothing. |
+| 245 | 4 | `private static String says(String key, ToDoubleFunction<String> value)` | What a dial reads and what it is of: "4.00% of every wage". |
+| 251 | 3 | `private static String pays(String key, ToDoubleFunction<String> value)` | What workers pay, of a premium or contribution dial: "Workers pay 4.00% of every wage." or "Workers pay nothing.". |
+| 256 | 3 | `private static String lead()` | The line under the title: where these can be changed later (GLB1-B, Jerus 2026-12-17: "small text below buttons is basically banned" - the city's name question went). |
+
+### the panels (lines 260-428)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 266 | 17 | `Node policies(Runnable changed, Runnable fineTune, boolean fineOpen)` | Step 2's panel: the lead, the three questions each with its three buttons (what a choice sets is its button's tooltip), what comes off every wage, and the link that opens or closes Fine-tune. |
+| 288 | 19 | `private Node question(Question q, Runnable changed)` | One question: its caption and its three joined buttons (the chosen one in the accent; none when the dials were fine-tuned). |
+| 309 | 10 | `private static Button choiceButton(String words, boolean on, int at, int of)` | One of a question's joined buttons, as the founding page's chips are: the chosen one filled in the accent, the ends rounded. |
+| 321 | 8 | `private static String choiceStyle(boolean on, int at, int of)` | A question's button's look, lit (filled in the accent) or not, its ends rounded by where it stands among `of`. |
+| 335 | 15 | `private void shown()` | What is staged written into step 2 as it stands, no node made (REV-GLB1-B round 2, 4): each question's light, the answer the dials now match or none, and the figure under "Off every wage". |
+| 352 | 14 | `private Node wage()` | What comes off every wage: the figure and the wage tax within it; who pays the rest is the box's tooltip (GLB1-B, Jerus: "small text below buttons is basically banned"). |
+| 371 | 32 | `Node fineTune(Runnable changed)` | Fine-tune: the five dials in their order, each its name and what it is of over PolicyScreen's own Ladder (as PolicyScreen.ownLadder() makes one: the founding value ticked, the staged one shown, a move staged), PANEL_I... |
+| 405 | 6 | `private static Tooltip tip(String words)` | A tooltip that wraps: the EI sentence is longer than a line. |
+| 413 | 5 | `private static Label caption(String text)` | A section's caption over its controls, as the founding page sets them. |
+| 420 | 8 | `private static Label words(String text, int size, String tone)` | Words that wrap inside the panel's width, at a size, in a colour. |
 
